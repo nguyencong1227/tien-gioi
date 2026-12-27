@@ -50,15 +50,15 @@ describe("isSalonNpc (nhận ra Thợ Tóc, #2000 L5 phần 3 lát 3)", () => {
 describe("WorldScene: nối Thợ Tóc (canh mã nguồn)", () => {
   const scene = readFileSync(new URL("./scenes/WorldScene.ts", import.meta.url), "utf8");
 
-  it("nói chuyện với Thợ Tóc mở hộp đổi diện mạo CHỈ khi bật ?avatar=lop, sau Thủ Môn và trước hộp thoại thường", () => {
+  it("nói chuyện với Thợ Tóc mở hộp đổi diện mạo CHỈ khi bật ?avatar=lop, sau Thủ Môn và trước hộp thoại thường (giữa hai chỗ chỉ được chen khối người bán phục sức)", () => {
     expect(scene).toMatch(
-      /if \(TOWER_NPCS\.includes\(this\.closestNpcId\)\) \{[\s\S]*?\}\s*\/\/[^\n]*\n\s*if \(avatarLayersOn\(\) && isSalonNpc\(this\.closestNpcId\)\) \{\s*ui\.openSalon\(this\.closestNpcId\);\s*return;\s*\}\s*this\.room\.send\("talk", \{ npcId: this\.closestNpcId \}\);/,
+      /if \(TOWER_NPCS\.includes\(this\.closestNpcId\)\) \{[\s\S]*?\}\s*\/\/[^\n]*\n\s*if \(avatarLayersOn\(\) && isSalonNpc\(this\.closestNpcId\)\) \{\s*ui\.openSalon\(this\.closestNpcId\);\s*return;\s*\}\s*(?:\/\/[^\n]*\n\s*if \(avatarLayersOn\(\) && isCosShopNpc\(this\.closestNpcId\)\) \{\s*ui\.openCosShop\(this\.closestNpcId\);\s*return;\s*\}\s*)?this\.room\.send\("talk", \{ npcId: this\.closestNpcId \}\);/,
     );
   });
 
   it("hộp mở thì chặn bấm xuyên xuống bản đồ", () => {
     expect(scene).toMatch(
-      /ui\.isTowerGateOpen\(\) \|\|\s*ui\.isSalonOpen\(\) \|\|\s*ui\.isDialogOpen\(\)/,
+      /ui\.isTowerGateOpen\(\) \|\|\s*ui\.isSalonOpen\(\) \|\|\s*(?:ui\.isCosShopOpen\(\) \|\|\s*)?ui\.isDialogOpen\(\)/,
     );
   });
 

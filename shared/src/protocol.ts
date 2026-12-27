@@ -44,8 +44,11 @@
  * Client cũ không biết các id mới nên không vẽ hiệu ứng / không hiện huy hiệu và đoán sai tốc độ lúc vận khí (giật nhẹ <= 2,5 s); sát thương vẫn đúng (máy chủ quyết). `MIN_PROTOCOL_VERSION` KHÔNG đổi.
  * 7 (vùng ẩn #2663, `docs/VUNG_AN.md`): bản đồ `han_mai_lu` và vật đặt tay (`MapDef.props`): client cũ không dựng được bản đồ đích của `travelTo`. Trước khi đặt `HIDDEN_ZONE_SECRET` ở bản thật
  * thì `MIN_PROTOCOL_VERSION` phải >= 7 (người vận hành nâng).
+ * 8 (đảo bay, #2989): vài ô hồ ở Thiên Môn Hạ thành đảo / cầu đi được; client cũ còn đoán là nước nên bị giật về. `MIN_PROTOCOL_VERSION` KHÔNG đổi.
+ * 9 (khu dân cư, mục 114 / 115, #3175): Lạc Hà Trấn và Uy Vân Kinh có vùng trấn, nhà, tường, suối, chỗ đứng NPC mới; client cũ đoán theo địa hình cũ
+ * nên bị giật về ở nhà / tường và thấy NPC chỗ cũ. Cùng bản 9: tám trấn nữa ở mục 117 (Lang Hoang, Triều Khư, U Hồn Điện, Kiếm Trạch, Thiên Môn Hạ, Hàn Vân, Âm Sương, Hắc Phong). `MIN_PROTOCOL_VERSION` KHÔNG đổi.
  */
-export const PROTOCOL_VERSION = 7;
+export const PROTOCOL_VERSION = 9;
 
 /** Phiên bản thấp nhất server còn nhận. 0 = nhận cả client chưa biết tới `v`. */
 export const MIN_PROTOCOL_VERSION = 0;

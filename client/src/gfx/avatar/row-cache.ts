@@ -7,10 +7,11 @@
 //
 // Khoá hàng = `<lookKey>|<trạng thái>[-<hướng>]`: ai trùng `lookKey` (ngoại hình + đồ theo trang bị) dùng CHUNG hàng. Chỉ ba hướng thật (`down` / `up` / `right`); hướng trái là
 // lật ngang ở sprite (không có hàng riêng, đỡ một phần ba bộ nhớ).
-import { avatarRowKey, type AvatarState } from "@tien-gioi/shared";
+import type { AvatarState } from "@tien-gioi/shared";
 import type { AvatarAnchors, BakedDir } from "./anchors";
 import type { LayerImages, LayerPalettes, RawImage } from "./compose";
 import type { RowAtlas, RowSlot } from "./row-atlas";
+import { NO_PAD, type CellPad } from "./compose";
 import { composeRowInto, rowFrameCount } from "./row-compose";
 
 /** Mọi thứ cần để ghép các hàng của MỘT ngoại hình: bảng neo, ảnh các lớp (đã giải mã), bảng nhuộm từng lớp. */
@@ -21,8 +22,10 @@ export interface LookAssets {
 }
 
 export interface RowCacheHooks {
-  /** Tài nguyên của ngoại hình `lookKey`; `null` = chưa tải xong (hàng chờ, thử lại lượt sau). */
-  assets(lookKey: string): LookAssets | null;
+  /**
+   * Tài nguyên của ngoại hình `lookKey` cho hoạt ảnh `state` (gói bản 2 chia tờ theo nhóm động tác: chỉ nạp nhóm của `state`); `null` = chưa tải xong (hàng chờ, thử lại lượt sau).
+   */
+  assets(lookKey: string, state?: AvatarState): LookAssets | null;
   /**
    * Ghi hàng đã ghép (`pixels`: ảnh đúng cỡ `frames` x khung, hàng cao một khung) vào trang `slot.page` tại `(slot.x, slot.y)`; bên gọi lo `refresh` (<= một trang mỗi khung). Trả `true` nếu lần ghi
    * này vừa TẠO TRANG mới (đắt, #2136): `tick` dừng ghép thêm hàng trong khung đó và không lấy chi phí hàng này làm mẫu ước lượng.
@@ -81,12 +84,13 @@ interface Job {
   seq: number;
 }
 
-const BAKED = new Set<string>(["down", "up", "right"]);
+const BAKED = new Set<string>(["down", "up", "right", "down_right", "up_right"]);
 /** Chờ bao lâu trước khi xin chỗ lại khi trang đầy toàn hàng đang dùng. */
 export const ROW_RETRY_MS = 250;
 
 export function rowCacheKey(lookKey: string, state: AvatarState, dir: BakedDir | null): string {
-  return `${lookKey}|${avatarRowKey(state, dir)}`;
+  // cùng dạng khoá với `avatarRowKey` của shared (`<trạng thái>` hoặc `<trạng thái>-<hướng>`), nhưng nhận cả hai hàng chéo của gói tám hướng
+  return `${lookKey}|${dir === null ? state : `${state}-${dir}`}`;
 }
 
 /** Khoá hàng này là hàng NIỆM CHIÊU (`cast_<tư thế>[-<hướng>]`)? `lookKey` không chứa `|` nên lấy sau dấu `|` CUỐI. */
@@ -104,8 +108,10 @@ export class AvatarRowCache {
   constructor(
     private readonly atlas: RowAtlas,
     private readonly hooks: RowCacheHooks,
-    /** Cỡ MỘT khung (px), phải trùng cỡ ô của `atlas`. */
+    /** Cỡ MỘT ô (px, đã gồm lề `pad`), phải trùng cỡ ô của `atlas`. */
     private readonly cell: { w: number; h: number },
+    /** Lề quanh khung nguồn trong ô (kiếm vươn ra ngoài khung): xem `CellPad`; mặc định không lề. */
+    private readonly pad: CellPad = NO_PAD,
   ) {}
 
   /**
@@ -244,7 +250,7 @@ export class AvatarRowCache {
   // ---------------------------------------------------------------- nội bộ
 
   private compose(j: Job, now: number, out: TickResult): void {
-    const assets = this.hooks.assets(j.lookKey);
+    const assets = this.hooks.assets(j.lookKey, j.state);
     if (!assets) return; // lớp chưa tải xong: để chờ, KHÔNG đặt `retryAt` (kiểm lại rẻ mỗi lượt)
     const frames = rowFrameCount(assets.anchors, j.dir ?? "down", j.state);
     if (frames < 1 || frames > this.atlas.cols) {
@@ -273,6 +279,7 @@ export class AvatarRowCache {
       assets.palettes,
       j.dir ?? "down",
       j.state,
+      this.pad,
     );
     this.heavyWrite = this.hooks.write(j.key, got.slot, frames, px) === true;
     this.setStatus(j, "ready");

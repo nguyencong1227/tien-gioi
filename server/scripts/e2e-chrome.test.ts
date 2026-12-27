@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { launchChrome, cdpWaitMs, DEFAULT_CDP_TIMEOUT_MS } from "./e2e-chrome";
+import { launchChrome, cdpWaitMs, DEFAULT_CDP_TIMEOUT_MS, usableCdpPort } from "./e2e-chrome";
 import { writeExecutable } from "../../tools/test/write-executable";
 import { orphanGuard } from "../../tools/test/orphan-guard";
 
@@ -44,6 +44,28 @@ describe("e2e-chrome: helper dựng Chrome với chẩn đoán và tự thử l�
     } catch {
       /* bỏ qua */
     }
+  });
+
+  it("cổng CDP nằm trong danh sách bị fetch chặn (10080) được đổi sang cổng kế, cổng thường giữ nguyên", async () => {
+    expect(usableCdpPort(10080)).toBe(10081);
+    expect(usableCdpPort(6665)).toBe(6670);
+    expect(usableCdpPort(9800)).toBe(9800);
+    // dây nối: launchChrome đưa cho Chrome cổng ĐÃ đổi (Chrome giả thoát ngay nên chỉ cần xem cổng được truyền)
+    const seen: number[] = [];
+    await expect(
+      launchChrome({
+        cdpPort: 10080,
+        userDataDir: path.join(tmpDir, "user-data"),
+        executable: process.execPath,
+        customArgs: (p) => {
+          seen.push(p);
+          return ["-e", "process.exit(1)"];
+        },
+        timeoutMs: 3000,
+        log: () => {},
+      }),
+    ).rejects.toThrow(/Chrome DevTools/);
+    expect(seen).toEqual([10081, 10081]);
   });
 
   it("Ca 1: Chrome giả mở cổng CDP muộn -> thành công ở lần dựng đầu tiên", async () => {

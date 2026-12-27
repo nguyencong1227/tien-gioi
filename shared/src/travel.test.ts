@@ -81,6 +81,8 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
       "vo_nhai", // Thủ Môn Vô Nhai (Diêu Không, #2055 lát T4): NPC mở tháp Vô Nhai Uyên ở Lạc Hà Trấn
       "lao_dan", // Lò đan (nghề nhỏ lát 1, #763): NPC trạm alchemy ở Lạc Hà Trấn
       "lao_phu", // Bàn phù (nghề nhỏ lát 2, #817): NPC trạm talisman ở Lạc Hà Trấn
+      "tong_cam_nhi", // Ngoại trang (#2003): người bán phục sức
+      "cam_tu_guong", // Ngoại trang (#2003): Thợ Tóc
     ]);
     expect(npcsOfMap(HAC_PHONG_ID).map((n) => n.id)).toEqual(["lai_buon", "tran_uy"]); // D7 #755: thêm trạm úy giao việc hằng ngày
     expect(npcsOfMap(AM_SUONG_ID).map((n) => n.id)).toEqual([
@@ -93,6 +95,8 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
       "lai_buon_han",
       "tho_ren_han",
       "uy_tri_han", // mục 83 #2036: sứ giả Huyền Vũ Môn (điểm đến tông môn nguồn) + 2 việc phụ
+      "to_kiem_thanh", // mục 83 #3132: sứ giả Thanh Vân Kiếm Tông (điểm đến tông môn nguồn) + 1 việc phụ
+      "yen_bac_quy", // mục 83 #3132 PR2: kiếm khách Ngân Hạc Kiếm Tông (liên lạc Ngân Hạc ↔ Huyền Vũ) + 1 việc phụ
     ]);
     // Lang Hoang: ẩn giả Sương Canh (kỳ ngộ #2037 lát 2) + thợ rèn Tuyết Đao (bộ V Hóa Thần, D1 #1466 lát A2) + ba NPC giao việc phụ (#1465 giai đoạn 2 lát 1) + hai cao nhân chuỗi chính (lát 2); Uy Vân Kinh chưa có NPC
     expect(npcsOfMap(LANG_HOANG_ID).map((n) => n.id)).toEqual([
@@ -154,15 +158,17 @@ describe("chuyển bản đồ: hợp đồng (M3 bước 1)", () => {
       "tram_truong_tranh_cuong",
       "tho_san_tranh_cuong",
     ]);
-    // Hồ Lâm Hải (#2106 lát 1): hai NPC Mị Ảnh Trạm (trạm trưởng giao hai việc, chủ quán trà giao một việc)
+    // Hồ Lâm Hải (#2106): hai NPC Mị Ảnh Trạm (trạm trưởng giao hai việc, chủ quán trà giao một việc) + ẩn giả kỳ ngộ Tịch Yên (lát 4)
     expect(npcsOfMap(HO_LAM_HAI_ID).map((n) => n.id)).toEqual([
       "tram_truong_mi_anh",
       "ba_tra_mi_anh",
+      "an_gia_tich_yen",
     ]);
-    // Ma Xà Hoang (#2036 lô 2): hai NPC trạm Hương Hỏa — CHỈ lời thoại + móc truyện, KHÔNG việc phụ
+    // Ma Xà Hoang (#2036 lô 2 + lô ii): hai NPC trạm Hương Hỏa (CHỈ lời thoại) + sứ giả Huệ Nghiêm giao một việc phụ Kim Cương Tự (lô ii, #2820; việc phụ thứ hai để sau)
     expect(npcsOfMap(MA_XA_HOANG_ID).map((n) => n.id)).toEqual([
       "huong_hoa_tram_truong",
       "huong_hoa_mi_dien",
+      "hue_nghiem",
     ]);
     // Linh Viên Sơn (#2499): hai NPC trạm, chỉ lời thoại
     expect(npcsOfMap(LINH_VIEN_SON_ID).map((n) => n.id)).toEqual([

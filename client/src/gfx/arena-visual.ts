@@ -75,9 +75,9 @@ export function visualFromTiles(
   };
 }
 
-/** Bản đồ không có `visual.json` nướng sẵn: dựng lớp hình tại chỗ và rải bằng catalog đã lọc (đấu trường #1136, vùng ẩn #2663). */
+/** Bản đồ không có `visual.json` nướng sẵn: dựng lớp hình tại chỗ và rải bằng catalog đã lọc (đấu trường #1136, vùng ẩn #2663, bí cảnh #2885). */
 export const buildsVisualInPlace = (kind: MapDef["kind"]): boolean =>
-  kind === "arena" || kind === "hidden";
+  kind === "arena" || kind === "hidden" || kind === "dungeon";
 
 /** Cây / đá trong đấu trường cao tối đa chừng này ô. Cảnh báo đòn vẽ sát đất (`WARN_DEPTH`), bộ mờ chỉ mờ tán che NGƯỜI / QUÁI: cổ thụ cao 3-4 ô sẽ che mất vùng báo đòn. */
 export const ARENA_MAX_HEIGHT = 2;
@@ -85,8 +85,9 @@ export const ARENA_MAX_HEIGHT = 2;
 /**
  * Catalog cảnh quan cho đấu trường, để sân thoáng và thấy rõ cảnh báo đòn: bỏ vật cảnh KHÔNG chặn (đình, tượng, cổng... chỉ hợp ở trấn / cổng của vùng gốc) và mọi thứ cao hơn
  * `ARENA_MAX_HEIGHT` (vùng mà loài cây nền nào cũng cao hơn thì lấy mức của loài nền thấp nhất, để mọi ô cây vẫn có hình). Cây, đá thấp (nằm trên ô chặn sẵn) và thảm sát đất giữ nguyên.
+ * Bí cảnh cũng lọc theo chiều cao, nhưng vật cảnh `free` trong gói là của CHÍNH nó (cổng, bia, đèn, trụ ở sân vào và ven đường) nên giữ lại cái nào thấp (`keepFree`).
  */
-export function arenaSceneryCatalog(catalog: SceneryCatalog): SceneryCatalog {
+export function arenaSceneryCatalog(catalog: SceneryCatalog, keepFree = false): SceneryCatalog {
   // loài NỀN: phủ được mọi ô cây ở mọi bậc đồ hoạ (bậc Thấp chỉ dùng ưu tiên 1; loài ven nước / ven đường không mọc khắp nơi)
   const base = catalog.kinds.filter(
     (k) =>
@@ -98,7 +99,7 @@ export function arenaSceneryCatalog(catalog: SceneryCatalog): SceneryCatalog {
     kinds: catalog.kinds.filter(
       (k) =>
         k.height <= (k.group === "cay" ? max : ARENA_MAX_HEIGHT) &&
-        (k.group !== "canh" || k.blocks),
+        (k.group !== "canh" || k.blocks || (keepFree && k.free === true)),
     ),
   };
 }

@@ -53,6 +53,23 @@ export function buildPrecacheUrls(distDir, allFiles) {
       // (67 tệp ~ 375 KB và còn tăng khi I thêm áo / kiếm). Vẫn chạy được: tệp không precache đi qua đường fetch của `sw.js` (lấy mạng, lưu cache lúc dùng).
       !rel.startsWith("/assets/avatar/") &&
       !rel.startsWith("/assets/avatar-fx/") &&
+      !rel.startsWith("/assets/avatar-v2-fx/") &&
+      !rel.startsWith("/assets/avatar-v2/") && // gói hình phiên bản 2 (#2985): tải lười theo món và nhóm động tác
+      // Hình chiêu HU-01..93 (#2869 L1): 93 tờ ~2 MB, tải LƯỜI theo chiêu đang dùng / đang thấy (kho LRU theo bậc đồ hoạ), không bao giờ precache cả bộ
+      !rel.startsWith("/assets/fx-hu/") &&
+      !rel.startsWith("/assets/fx-ct/") && // hình chiêu trùm CT (#2987): 47 tờ ~1,2 MB, tải lười theo trùm đang đánh (kho LRU theo bậc)
+      !rel.startsWith("/assets/fx-bac/") && // hoa văn trận (#2842): chỉ bậc Cao, tải theo hệ
+      !rel.startsWith("/assets/cong/") && // cổng theo vùng (#2941): mỗi bản đồ chỉ tải một tờ
+      !rel.startsWith("/assets/cua/") && // cửa bí cảnh (#2941): chỉ Lạc Hà
+      !rel.startsWith("/assets/mon-fx/") && // đòn của quái (#2942): nạp theo loài đang có mặt
+      !rel.startsWith("/assets/bao-truoc/") && // khe nứt của vùng báo trước đòn (#2942): từ bậc Vừa, thiếu thì có hình cũ thay
+      !rel.startsWith("/assets/sinh-vat/") && // sinh vật nền (#2901): từ bậc Vừa
+      !rel.startsWith("/assets/npc-dt/") && // NPC nhiều khung (#3114): nạp theo bản đồ, từ bậc Vừa
+      !rel.startsWith("/assets/boss-moment/") && // khoảnh khắc trùm (#2900): chỉ tải ở bản đồ có trùm đó
+      !rel.startsWith("/assets/kn/") && // khoảnh khắc nhân vật (#2895): thiếu thì có hạt cũ thay
+      !rel.startsWith("/assets/dau/") && // dấu nhiệm vụ, quầng đồ rơi (#2941): thiếu thì có hình cũ thay
+      !rel.startsWith("/assets/ky-canh/") && // kỳ cảnh: chỉ tải ở bản đồ của nó
+      !rel.startsWith("/assets/khu-dan-cu/") && // khu dân cư (#3175): chỉ tải ở bản đồ của nó
       !/^\/assets\/ui-debug-mock-[\w-]+\.js$/.test(rel),
   );
   const precacheUrls = ["/", ...normalFiles];

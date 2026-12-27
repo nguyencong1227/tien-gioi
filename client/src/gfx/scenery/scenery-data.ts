@@ -179,6 +179,8 @@ export function sanitizeScenery(
     return bad("tall phải là mảng 1..16 tên khung có trong frames");
   if (raw.jitter !== undefined && typeof raw.jitter !== "boolean")
     return bad("jitter phải là boolean");
+  if (raw.noFlip !== undefined && typeof raw.noFlip !== "boolean")
+    return bad("noFlip phải là boolean");
 
   // ---- cụm
   const clusterList: unknown = raw.clusters ?? [];
@@ -250,6 +252,7 @@ export function sanitizeScenery(
       fx,
       ...(tall !== undefined ? { tall: [...(tall as string[])] } : {}),
       ...(raw.jitter === true ? { jitter: true } : {}),
+      ...(raw.noFlip === true ? { noFlip: true } : {}),
     },
   };
 }

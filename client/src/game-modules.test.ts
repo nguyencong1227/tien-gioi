@@ -7,6 +7,7 @@ import {
   PREFETCH_IDLE_TIMEOUT_MS,
   createGameLoader,
   createLazyLoader,
+  prefetchThen,
   schedulePrefetch,
 } from "./game-modules";
 
@@ -180,6 +181,45 @@ describe("schedulePrefetch: hẹn tải sẵn lúc rảnh", () => {
   });
 });
 
+describe("prefetchThen: tải nền kém gấp chờ gói trò chơi (#3165)", () => {
+  /** `requestIdleCallback` giả chạy ngay + lời hứa tải do test điều khiển. */
+  const setup = () => {
+    let ok!: () => void;
+    let fail!: (e: Error) => void;
+    const p = new Promise<void>((a, b) => ((ok = a), (fail = b)));
+    const load = vi.fn(() => p);
+    const then = vi.fn();
+    return { ok, fail, load, then };
+  };
+  const now = { requestIdleCallback: (cb: () => void) => (cb(), 1), setTimeout: vi.fn() };
+
+  it("chưa về thì CHƯA chạy; về rồi chạy đúng một lần", async () => {
+    const { ok, load, then } = setup();
+    prefetchThen(load, then, now);
+    await new Promise((r) => setTimeout(r));
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(then).not.toHaveBeenCalled();
+    ok();
+    await new Promise((r) => setTimeout(r));
+    expect(then).toHaveBeenCalledTimes(1);
+  });
+
+  it("gói trò chơi tải lỗi: vẫn chạy đúng một lần (ô chọn không mất ảnh)", async () => {
+    const { fail, load, then } = setup();
+    prefetchThen(load, then, now);
+    fail(new Error("mạng"));
+    await new Promise((r) => setTimeout(r));
+    expect(then).toHaveBeenCalledTimes(1);
+  });
+
+  it("Tiết kiệm dữ liệu: không tải sẵn gói, chạy ngay", () => {
+    const { load, then } = setup();
+    prefetchThen(load, then, { ...now, saveData: true });
+    expect(load).not.toHaveBeenCalled();
+    expect(then).toHaveBeenCalledTimes(1);
+  });
+});
+
 /** Các tệp CHỈ cảnh trò chơi được dùng (import Phaser lúc chạy): nằm ở chunk game, không được lọt vào gói khởi động. */
 const GAME_ONLY = [
   "scenes/WorldScene.ts",
@@ -271,7 +311,9 @@ describe("gói khởi động KHÔNG kéo Phaser / WorldScene về (#1097)", () 
     const src = fs.readFileSync(main, "utf8");
     expect(src).toMatch(/import type \{ WorldScene \} from "\.\/scenes\/WorldScene"/);
     expect(src).toContain("loadGameModules()");
-    expect(src).toMatch(/\}\);\s*\n\s*\/\/[^\n]*\n\s*prefetchGameModulesWhenIdle\(\);/);
+    expect(src).toMatch(
+      /\}\);\s*\n\s*\/\/[^\n]*\n\s*prefetchGameModulesWhenIdle\(loadGenderPreviews\);/,
+    );
     expect(src).toContain("room.leave?.()");
   });
 });

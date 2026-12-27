@@ -28,6 +28,7 @@ import {
   type GameMap,
   type MonsterKind,
   type PortalDef,
+  type TownRect,
 } from "@tien-gioi/shared";
 
 /** Ô quanh cổng / trấn mà quái không sinh ra (khớp `spawnMonster`: `inSafe(x, y, 160)`). */
@@ -103,7 +104,14 @@ export interface MapOverview {
   readonly portals: readonly PortalInfo[];
   readonly npcs: readonly NpcInfo[];
   /** Khu an toàn (trấn / trạm) hoặc `null` nếu bán kính 0 */
-  readonly town: Readonly<{ x: number; y: number; r: number; name: string }> | null;
+  /** `zone` (ô) khi trấn có hình riêng: khi đó vẽ theo vùng, `r` không dùng. */
+  readonly town: Readonly<{
+    x: number;
+    y: number;
+    r: number;
+    name: string;
+    zone?: readonly TownRect[];
+  }> | null;
   readonly lair: Readonly<{ x: number; y: number; r: number }> | null;
 }
 
@@ -251,6 +259,14 @@ export function getMapOverview(mapId: string): MapOverview | undefined {
   return ov;
 }
 
+/** Loại ô của cả bản đồ; ô nền có nhà hay tường đứng lên thì ghi `NHA_TUONG` (nước, cây, đá giữ nguyên). */
+function overviewTerrain(map: GameMap): Uint8Array {
+  const { w } = map.def;
+  return map.tiles.map((t, i) =>
+    !BLOCKING.has(t as T) && map.tileBlocked(i % w, Math.floor(i / w)) ? NHA_TUONG : t,
+  );
+}
+
 /** Dựng dữ liệu tổng quan từ một `GameMap` (không nhớ; dùng `getMapOverview` ở chỗ thường). */
 export function buildMapOverview(map: GameMap): MapOverview {
   const { zones, zoneOfCell, bosses } = buildZones(map);
@@ -261,7 +277,7 @@ export function buildMapOverview(map: GameMap): MapOverview {
     name: map.def.name,
     w: map.def.w,
     h: map.def.h,
-    terrain: Uint8Array.from(map.tiles),
+    terrain: overviewTerrain(map),
     zoneOfCell,
     zones,
     bosses,
@@ -273,7 +289,16 @@ export function buildMapOverview(map: GameMap): MapOverview {
       x: n.x,
       y: n.y,
     })),
-    town: t.r > 0 ? { x: t.x, y: t.y, r: t.r, name: map.townName } : null,
+    town:
+      t.r > 0
+        ? {
+            x: t.x,
+            y: t.y,
+            r: t.r,
+            name: map.townName,
+            ...(map.def.town.zone ? { zone: map.def.town.zone } : {}),
+          }
+        : null,
     lair: lair ? { x: lair.x, y: lair.y, r: lair.r } : null,
   };
 }
@@ -281,6 +306,11 @@ export function buildMapOverview(map: GameMap): MapOverview {
 // ---------------------------------------------------------------- Địa hình -> ảnh
 
 export type Rgb = readonly [number, number, number];
+
+/** Mã ô "nhà / tường khu dân cư" (`MapDef.walls`) trong `MapOverview.terrain`: chỉ bản đồ nhỏ và bản đồ lớn dùng, không phải một `T`. */
+export const NHA_TUONG = 255;
+/** Màu mái ngói: tách khỏi nền trấn, đường đất và đá. */
+export const NHA_TUONG_MAU: Rgb = [146, 72, 56];
 
 /**
  * Bảng màu địa hình TƯƠNG PHẢN cho bản đồ (nước xanh đậm, đá / núi xám sáng, cây xanh thẫm, đường đất vàng nâu sáng nổi trên cỏ,
@@ -299,7 +329,7 @@ export const MAP_PALETTE: Readonly<Record<T, Rgb>> = {
 
 /**
  * Độ ưu tiên khi hạ mẫu (số lớn thắng): thứ cản đường và thứ dẫn đường nổi hơn cỏ nền.
- * Nước > đá > cây > đường đất > nền trấn > cát > cỏ cao > cỏ.
+ * Nhà, tường (`NHA_TUONG`) > nước > đá > cây > đường đất > nền trấn > cát > cỏ cao > cỏ.
  */
 const TERRAIN_PRIORITY: Readonly<Record<T, number>> = {
   [T.Water]: 7,
@@ -337,14 +367,15 @@ export function terrainRGBA(
       for (let y = y0; y < y1 && y < ov.h; y++) {
         for (let x = x0; x < x1 && x < ov.w; x++) {
           const tile = ov.terrain[y * ov.w + x] as T;
-          const p = TERRAIN_PRIORITY[tile] ?? 0;
+          const p =
+            ov.terrain[y * ov.w + x] === NHA_TUONG ? NHA_TUONG : (TERRAIN_PRIORITY[tile] ?? 0);
           if (p > bestP) {
             bestP = p;
             best = tile;
           }
         }
       }
-      const c = palette[best] ?? palette[T.Grass];
+      const c = bestP === NHA_TUONG ? NHA_TUONG_MAU : (palette[best] ?? palette[T.Grass]);
       const o = (py * outW + px) * 4;
       out[o] = c[0];
       out[o + 1] = c[1];
@@ -363,11 +394,6 @@ export function overviewSize(
 ): { w: number; h: number } {
   const s = Math.min(maxW / ov.w, maxH / ov.h);
   return { w: Math.max(1, Math.floor(ov.w * s)), h: Math.max(1, Math.floor(ov.h * s)) };
-}
-
-/** Ô có chặn đường không (nước / cây / đá): lớp vẽ dùng để chọn chỗ đặt nhãn tránh ô chặn. */
-export function isBlockingTerrain(tile: number): boolean {
-  return BLOCKING.has(tile as T);
 }
 
 // ---------------------------------------------------------------- Sơ đồ nối bản đồ

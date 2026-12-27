@@ -44,6 +44,8 @@ export interface WindupPlan {
   ms: number;
   tint: number;
   mine: boolean;
+  /** Tầng chiêu `lv` của tin `cast` (thô: `spectacleLevelOf` làm sạch lúc dùng); giữ qua lúc vận để lúc đáp vẫn hào nhoáng đúng tầng. */
+  lv?: unknown;
 }
 
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
@@ -71,6 +73,7 @@ export function planWindup(raw: unknown, def: SkillDef, mine: boolean): WindupPl
     ms,
     tint: castTint(def.element),
     mine,
+    ...(m.lv === undefined ? {} : { lv: m.lv }),
   };
 }
 

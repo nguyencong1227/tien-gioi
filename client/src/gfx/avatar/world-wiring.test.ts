@@ -3,6 +3,8 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { AVATAR_HOLD_MS } from "./avatar-controller";
+import { BREAK_WAIT_MS } from "./avatar-state";
 
 const scene = fs.readFileSync(
   fileURLToPath(new URL("../../scenes/WorldScene.ts", import.meta.url)),
@@ -20,9 +22,12 @@ describe("WorldScene nối ngoại hình theo lớp (cờ ?avatar=lop)", () => {
     expect(scene).toMatch(/this\.avatar\?\.destroy\(\);\s*this\.avatar = undefined;/);
   });
 
-  it("chỉ MỘT chỗ truy cập thẳng `this.avatar.` (không `?.`) và nó nằm trong khối đã kiểm `this.avatar && e.avatarLook`: cờ tắt thì đường cũ nguyên vẹn", () => {
-    expect((scene.match(/this\.avatar\.[a-z]/g) ?? []).length).toBe(1);
-    expect(idx("if (this.avatar && e.avatarLook) {")).toBeLessThan(idx("this.avatar.frame("));
+  it("chỉ HAI chỗ truy cập thẳng `this.avatar.` (không `?.`: `diagonals()` rồi `frame(`) và cả hai nằm trong khối đã kiểm `this.avatar && e.avatarLook`: cờ tắt thì đường cũ nguyên vẹn", () => {
+    expect((scene.match(/this\.avatar\.[a-z]/g) ?? []).length).toBe(2);
+    const guard = idx("if (this.avatar && e.avatarLook) {");
+    expect(guard).toBeLessThan(idx("this.avatar.diagonals("));
+    expect(idx("this.avatar.diagonals(")).toBeLessThan(idx("this.avatar.frame("));
+    expect(guard).toBeLessThan(idx("this.avatar.frame("));
   });
 
   it("mỗi khung ghép hàng đang chờ (tick) ở cuối syncPlayers, và người rời thì thả hàng", () => {
@@ -83,7 +88,7 @@ describe("tư thế niệm chiêu + nhuộm vệt theo hệ (#2365 PR 4)", () =>
 
   it("đường hình ghép hỏi hàng theo `avatarWantedState(state, e.cast, now)` (không đè gục / bị đánh) và vệt theo trạng thái thân THẬT SỰ phát (`f.state`)", () => {
     expect(scene).toMatch(
-      /avatarWantedState\(state, e\.cast, this\.time\.now, \{\s*meditating: ext\?\.meditating === true,\s*running: tr\.running,\s*\}\)/,
+      /avatarWantedState\(state, e\.cast, this\.time\.now, \{\s*breaking: e\.breakAnim !== undefined,\s*meditating: ext\?\.meditating === true,\s*running: tr\.running,\s*\}\)/,
     );
     // vận tốc đo từ vị trí vẽ, có độ trễ vào / ra; tốc độ cơ bản = `statsFor` (cùng công thức với dự đoán di chuyển), đả tọa = `p.meditating`, ở CẢ hai chỗ gọi (mình + người khác)
     expect(scene).toContain(
@@ -94,15 +99,34 @@ describe("tư thế niệm chiêu + nhuộm vệt theo hệ (#2365 PR 4)", () =>
         /\{ base: statsFor\(p\.realm, p\.tier, p\)\.speed, meditating: Boolean\(p\.meditating\) \}/g,
       )?.length,
     ).toBe(2);
-    expect(scene).toContain('this.syncFxTrail(e, who === "me", f.state ?? avState, dir);');
+    expect(scene).toContain('this.syncFxTrail(e, who === "me", f.state ?? avState, dir, av.dir);');
     // bản dựng sẵn vẫn theo trạng thái cũ (`animKey` dùng `state`, không phải `avState`)
     expect(scene).toContain("const animKey = playerAnimKey(prefix, state, dir);");
   });
 
+  it("đột phá: tin `levelup` có `major` đánh dấu NGƯỜI đột phá; giờ chạy tính khi hàng `dot_pha` lên hình; đi / niệm chiêu thì bỏ hẳn", () => {
+    expect(scene).toContain("if (m.major) this.markBreakthrough(this.players.get(m.by));");
+    expect(scene).toContain(
+      "if (this.avatar && e?.avatarShown && e.root.visible && !getQuality().reducedMotion)",
+    );
+    expect(scene).toMatch(
+      /if \(f\.state !== "dot_pha"\)\s*this\.dropBreakAnim\(e\);[^\n]*\n\s*else \{\s*markBreakShown\(e\.breakAnim, this\.time\.now\);\s*if \(breakFxDue\(e\.breakAnim, this\.time\.now\)\)/,
+    );
+    expect(scene).toMatch(/if \(breaking\) breaking\.fx = show;\s*else show\(\);/);
+    expect(scene).toMatch(
+      /e\.breakAnim = undefined;\s*if \(b && !breakFxStale\(b, this\.time\.now\)\) b\.fx\?\.\(\);/,
+    );
+    expect(scene).toMatch(/state !== "idle" \|\| casting \|\| !breakAnimActive\(e\.breakAnim/);
+    // hết chờ TRƯỚC khi bộ điều khiển thả hàng cũ: người không chớp về bản dựng sẵn trong lúc tờ đang tải
+    expect(BREAK_WAIT_MS).toBeLessThan(AVATAR_HOLD_MS);
+  });
+
   it("tải sẵn cả sáu tờ vệt (`FX_ANIM_LIST`) khi cờ bật; vệt nhuộm theo hệ trừ đòn đánh thường `slash` (giữ sắc gốc)", () => {
     expect(scene).toContain("for (const anim of FX_ANIM_LIST) this.fxStore?.get(anim);");
-    expect(scene).toContain('const element = f.anim === "slash" ? undefined : e.castElement;');
-    expect(scene).toContain("const key = fxTextureKey(f.anim, element);");
-    expect(scene).toContain("tintedFxImage(f.ready, element)");
+    expect(scene).toContain(
+      'const element = anim === "slash" || anim.startsWith("slash-") ? undefined : e.castElement;', // `slash-len` (gói v2) cũng giữ sắc gốc
+    );
+    expect(scene).toContain("const key = fxTextureKey(anim, element);");
+    expect(scene).toContain("tintedFxImage(ready, element)");
   });
 });

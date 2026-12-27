@@ -33,6 +33,7 @@ export const TO_BAN_DO = [
   "u_hung_linh",
   "liet_ho_hoang",
   "linh_vien_son",
+  "bi_canh_linh_hu",
 ];
 /** Chiều cao `tileset_world.png` trước khi nối tờ (28 hàng ô 16 px đùn mép: 28 x 18) và trần ảnh sau khi nối (THIET_KE_CANH_DA_DANG mục 6.2). */
 export const TILESET_CAO = 504;
@@ -81,10 +82,10 @@ export function gomMau(sheet, tam = TAM_GOM_MAU) {
 
 /** Tờ + bảng khung của `mapId` dưới dạng hai tệp `{ png: Buffer, json: string }` (tất định). */
 export function toCua(mapId, docsDir) {
-  const { sheet, frames, kinds } = xepTo(veBanDo(mapId, docsDir));
-  if (TILESET_CAO + sheet.h > ANH_CAO_TOI_DA)
+  const { sheet, frames, kinds, dai } = xepTo(veBanDo(mapId, docsDir));
+  if (TILESET_CAO + dai.tu > ANH_CAO_TOI_DA)
     throw new Error(
-      `${mapId}: tờ cao ${sheet.h}, ảnh sau khi nối ${TILESET_CAO + sheet.h} > ${ANH_CAO_TOI_DA}`,
+      `${mapId}: tờ cao ${dai.tu}, ảnh sau khi nối ${TILESET_CAO + dai.tu} > ${ANH_CAO_TOI_DA}`,
     );
   // Bảng khung ĐÃ GHI: `row` của khung trên lưới (và của từng ô trong `cells`) tính trong ảnh ĐÃ NỐI (hợp đồng với B, #2162): `y + offsetY === 1 + 18 * row`, `gid = firstgid + row * 22 + col`.
   const hangGoc = TILESET_CAO / BUOC_LUOI;
@@ -107,10 +108,11 @@ export function toCua(mapId, docsDir) {
         .map((id) => [id, VUNG[mapId].HINH[id.split(".").pop()].dang]),
     );
     rieng.tall = idCoCao(mapId);
+    if (VUNG[mapId].KHONG_LAT) rieng.noFlip = true; // cây, cỏ ngả cùng một hướng gió: bộ rải không lật ngang
     rieng.colors = gomMau(sheet); // có khoá này thì `dung-tileset-world.py` lưu ảnh ô bằng bảng màu
   }
-  const json = `${JSON.stringify({ mapId, w: TO_RONG, h: sheet.h, offsetY: TILESET_CAO, frames: ghi, kinds, ...rieng }, null, 2)}\n`;
-  return { png: sheet.toPNG(), json, sheet, frames, kinds };
+  const json = `${JSON.stringify({ mapId, w: TO_RONG, h: sheet.h, offsetY: TILESET_CAO, dai, frames: ghi, kinds, ...rieng }, null, 2)}\n`;
+  return { png: sheet.toPNG(), json, sheet, frames, kinds, dai };
 }
 
 export function run({ check = false, dir = TO_DIR } = {}) {

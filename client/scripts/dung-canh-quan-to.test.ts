@@ -379,6 +379,24 @@ describe("bảng khung tờ SAI thì báo rõ (không đoán, không ghi nửa c
     expect(msg(s)).toMatch(/trùng "lac_ha_cay_tung_0" sau khi đổi dấu/);
   });
 
+  it("`dai`: khung ở các hàng cuối tờ dời về dải trống của ảnh ô gốc, khung khác vẫn cộng offsetY; vắt qua ranh giới hoặc dai sai là lỗi", () => {
+    const s = fixtureSheet("lac_ha", MD) as FixtureSheet & { dai?: unknown };
+    const ten = "lac_ha.cay.tung#1";
+    const tu = s.h;
+    const f = s.frames[ten]!;
+    s.h = tu + 126;
+    s.dai = { tu, den: 252, h: 126 };
+    const khac = (buildWith(s) as Built).frames["lac_ha_cay_tung_0"]!;
+    expect(khac.y).toBe(s.frames["lac_ha.cay.tung#0"]!.y + 504);
+    s.frames[ten] = { ...f, y: tu + 2 };
+    expect((buildWith(s) as Built).frames["lac_ha_cay_tung_1"]!.y).toBe(254);
+    s.frames[ten] = { ...f, y: tu - 1 };
+    expect(msg(s)).toMatch(/vắt qua ranh giới dải/);
+    s.frames[ten] = f;
+    for (const dai of [{ tu, den: 400, h: 126 }, { tu: tu - 1, den: 252, h: 126 }, 5])
+      expect(msg({ ...s, dai })).toMatch(/dai phải là/);
+  });
+
   it("mapId lệch, thiếu offsetY, không phải đối tượng, thiếu frames / kinds", () => {
     expect(msg({ ...fresh(), mapId: "kiem_trach" })).toMatch(/mapId kiem_trach khác bản đồ lac_ha/);
     const noOff: Partial<FixtureSheet> = fresh();

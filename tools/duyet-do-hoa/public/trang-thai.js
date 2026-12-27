@@ -33,3 +33,17 @@ export function banMoi(qd, phuongAn) {
 
 export const daDuyetThe = (qd, phuongAn) =>
   conHieuLuc(qd, phuongAn) && banMoi(qd, phuongAn).length === 0;
+
+/**
+ * Trang đích (chỉ số từ 0) khi người dùng gõ số vào ô "Đến trang" của thanh phân trang (#2841, QUYET_DINH_M3 mục 101). `giaTri` là chuỗi gõ vào, `hienTai` là chỉ số trang đang xem,
+ * `soTrang` là tổng số trang (>= 1). Số ngoài khoảng 1…soTrang thì KẸP vào khoảng; ô trống hoặc không phải số thì GIỮ nguyên trang đang xem. Số thập phân bị cắt phần lẻ.
+ */
+export function trangDen(giaTri, hienTai, soTrang) {
+  const tong = Number.isInteger(soTrang) && soTrang >= 1 ? soTrang : 1;
+  const giu = Number.isInteger(hienTai) ? Math.min(Math.max(hienTai, 0), tong - 1) : 0;
+  const s = typeof giaTri === "string" ? giaTri.trim() : "";
+  if (!/^[+-]?\d+(\.\d+)?$/.test(s)) return giu;
+  const n = Math.trunc(Number(s)); // chuỗi số cực dài ra ±Infinity: vẫn kẹp được về hai đầu
+  if (Number.isNaN(n)) return giu;
+  return Math.min(Math.max(n, 1), tong) - 1;
+}

@@ -1,0 +1,32 @@
+{
+  "ma": "NH-14",
+  "id": "map_am_suong",
+  "tep": "NH-14-102.flac",
+  "loai": "nhac",
+  "model": [
+    "diffusion_models/acestep_v1.5_turbo.safetensors",
+    "text_encoders/qwen_0.6b_ace15.safetensors",
+    "text_encoders/qwen_1.7b_ace15.safetensors",
+    "vae/ace_1.5_vae.safetensors"
+  ],
+  "giay_phep": "ACE-Step 1.5 (MIT; bản tách tệp Comfy-Org/ACE-Step-1.5, Apache-2.0) - được dùng thương mại",
+  "loi_nhac": "Chinese traditional, xianxia, breathy xiao, sparse guqin harmonics, low drone, cold marsh in fog, lonely and eerie, soft sustained strings, continuous, game soundtrack",
+  "giay": 120,
+  "seed": 102,
+  "buoc": 8,
+  "cong_cu": "ComfyUI trên nguyencong, ~/TT/ops/bin/tao-am-thanh",
+  "ngay": "2026-12-26 12:29",
+  "giay_tep": 120,
+  "giay_bat_dau_co_tieng": 1.16,
+  "giay_het_tieng": 116.94,
+  "loi": "[Instrumental]",
+  "bpm": 60,
+  "khoa": "A minor",
+  "nhip": "4",
+  "cat": {
+    "tu_giay": 48.46,
+    "dai_giay": 66.99,
+    "o_nhip": 16,
+    "diem": 1
+  }
+}

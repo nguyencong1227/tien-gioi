@@ -150,7 +150,7 @@ async function main() {
       evalJs(`(() => {
         const ne = window.__scene.npcs.get(${JSON.stringify(npcId)});
         if (!ne) return null;
-        return { text: ne.markerText.text, color: ne.markerText.style.color, visible: ne.markerText.visible, scale: ne.markerText.scaleX, auraScale: ne.markerAura.scaleX };
+        return { text: ne.markerText.text, color: ne.markerText.style.color, visible: ne.markerText.visible, scale: ne.markerText.scaleX, auraScale: ne.markerAura.scaleX, art: ne.mark?.visible ? ne.mark.texture.key : null };
       })()`);
     const shot = async (name) => {
       if (!shotsDir) return;
@@ -206,7 +206,11 @@ async function main() {
       // (4) dấu "?" vàng, to hơn "!"
       await sleep(500); // cảnh gọi syncNpcs mỗi khung
       const q = await markerOf("truong_tran");
-      check(q && q.visible && q.text === "?", `Trưởng trấn có dấu "?" hiện (${JSON.stringify(q)})`);
+      // Tờ VT-09 (#2941) đã về thì thay chữ; chưa về thì chữ phải còn. Không bao giờ cả hai, không bao giờ trống.
+      check(
+        q && q.text === "?" && (q.art ? !q.visible && q.art.startsWith("dau:vt-09") : q.visible),
+        `Trưởng trấn có dấu "?" hiện (${JSON.stringify(q)})`,
+      );
       check(q && q.color === "#ffec4d", `dấu "?" màu VÀNG #ffec4d (${q?.color})`);
       check(q && q.scale > 1.2 && q.auraScale > 1.2, "dấu \"?\" to hơn dấu '!' (co giãn 1.3)");
       await shot(`nhiem-vu-da-du-${vp.name}.webp`);

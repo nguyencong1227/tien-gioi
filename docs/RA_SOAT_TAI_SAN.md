@@ -24,7 +24,7 @@
 
 ---
 
-<!-- AUTO-RA-SOAT-HEADER:START -->## 2. Bảng thống kê chi tiết tài sản (403 tệp tĩnh; các mô-đun vẽ bằng mã ở mục 2c)<!-- AUTO-RA-SOAT-HEADER:END -->
+## 2. Bảng thống kê chi tiết tài sản (tệp tĩnh; các mô-đun vẽ bằng mã ở mục 2c)
 
 | STT | Đường dẫn tệp | Loại tài nguyên | Nguồn gốc / Tác giả | Giấy phép | Tình trạng |
 |:---:|---|---|---|:---:|:---:|
@@ -331,17 +331,21 @@
 | 300 | `client/public/assets/items/kinh_huyen_hon_tru_mo.png` | Icon kinh quyển `kinh_huyen_hon_tru_mo` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
 | 301 | `client/public/assets/items/kinh_minh_khong_miet_hon.png` | Icon kinh quyển `kinh_minh_khong_miet_hon` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
 | 302 | `client/public/assets/items/kinh_vong_xuyen_hu_mo.png` | Icon kinh quyển `kinh_vong_xuyen_hu_mo` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 303 | `client/public/assets/items/kinh_bang_tien_vu.png` | Icon kinh quyển `kinh_bang_tien_vu` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 304 | `client/public/assets/items/kinh_cuong_phong_vu.png` | Icon kinh quyển `kinh_cuong_phong_vu` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 305 | `client/public/assets/items/kinh_han_thi_chuong.png` | Icon kinh quyển `kinh_han_thi_chuong` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 306 | `client/public/assets/items/kinh_han_tiem_phuc.png` | Icon kinh quyển `kinh_han_tiem_phuc` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 307 | `client/public/assets/items/kinh_phong_huyen_hao.png` | Icon kinh quyển `kinh_phong_huyen_hao` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
+| 308 | `client/public/assets/items/kinh_phong_lam_phuc.png` | Icon kinh quyển `kinh_phong_lam_phuc` | Do nhóm Tiên Giới sinh bằng `client/scripts/gen-assets.mjs` | **CC0 1.0** | ✓ Hợp lệ |
 <!-- AUTO-RA-SOAT-ITEM-ROWS:END -->
 
 > Hàng 2-3 (atlas) chứa toàn bộ khung nhân vật, quái, NPC, vật phẩm (xem 2b). Hàng 4-19 và các hàng từ 28 trở đi chứa biểu tượng vật phẩm và kinh quyển trong thế giới: 69 khớp 69 mặt hàng trong `ITEMS` của `shared/` (gồm 3 đan hộ đạo hàng 87-89, #763, vẽ SAU dữ liệu của Dev D, và 9 phù hàng 90-98, #817, vẽ SAU dữ liệu của Dev G) (mọi vật phẩm đều có icon riêng, không món nào dùng ảnh thay thế) + 12 icon Hàn Vân Lĩnh (hàng 69-80, M7.5 #506) + 6 icon kinh quyển đợt 2 (hàng 81-86, #654, A) vẽ TRƯỚC vật phẩm trong `shared/` + 6 icon kinh quyển Kim / Thổ (hàng 99-104, CT6 lát 1 #1051, A) + 6 icon chiêu dạng mới (hàng 105-110, CT9 lát 1 #1054, A) + 7 icon kinh quyển hệ Mộc/Thủy (hàng 111-117, CT7 #1052, E) + 6 icon kinh quyển Hỏa / Băng / Âm / Lôi / Phong (hàng 118-123, CT8 lát 1, A) và 5 icon kinh quyển Nguyên Anh (hàng 124-128, CT8 lát 2, A) và 5 icon kinh quyển vô sắc (hàng 129-133, CT8 lát 3, A) và 4 icon kinh quyển Kim / Thổ (hàng 134-137, CT17 lát 1, G) và 2 icon kinh quyển Mộc (hàng 138-139, CT17 lát 2, G) và 2 icon kinh quyển Lôi (hàng 140-141, CT15 đợt 2, #1185, D; B vẽ SAU dữ liệu) vẽ TRƯỚC dữ liệu (id chưa có trong `ITEMS` thì vô hại; A / Dev D / Dev E thêm dữ liệu sau).
-
-> **Quái nhiều khung (25/12/2026, Dev J đóng gói, #2824; gói tải theo bản đồ, NGOÀI phạm vi quét `assets/`, `icons/`, `fonts/` ở trên):** 17 gói `client/public/packs/atlas-mot_*/` (73 loài đã duyệt), mỗi gói `atlas.png` + `atlas.json` + `mon-motion.json`, trần 256 KB mỗi gói (`npm run check:budget`). Sinh bằng `npm run quai-khung:dong-goi -w server`, tự vẽ bằng mã, CC0 1.0, dòng ghi công ở `CREDITS.md`.
 
 > **Atlas Hóa Thần (29/11/2026, Dev B; gói tải theo nhu cầu, NGOÀI phạm vi quét `assets/`, `icons/`, `fonts/` ở trên):** `client/public/packs/atlas-hoa_than/atlas.png` + `atlas.json` (gói `atlas:hoa_than` trong `client/public/packs/manifest.json`, kiểm bằng `npm run check:budget`: trần 256 KB mỗi gói, KHÔNG precache). Sinh bằng `gen-assets.mjs` (`drawWolfLord`, `buildHoaThanAtlas`) như atlas chính, CC0 1.0, dòng ghi công ở `CREDITS.md`. Atlas chính GIỮ <= 2048 px cao và không thêm khung quái; khung nào chưa vẽ riêng thì mượn BÍ DANH (không tốn điểm ảnh). Hiện có 10 loài (Lang Vương, Thiên Lang Vương, sáu quái + hai trùm Uy Vân Kinh; mỗi loài 10 khung). **Mỗi chương một gói** (30/11/2026): sáu quái thường + ba trùm Giao Triều Khư (ba loài Giao + ba hồn nước + Giao Hoàng, Long Huyết Giao Vương, Trầm Uyên Lão Giao) nằm ở gói RIÊNG `atlas:luyen_hu` (`client/public/packs/atlas-luyen_hu/`, ~80 KB; bảng `MONSTER_ATLAS_PACKS` ở `client/src/gfx/atlas-overlay.ts`), để người chơi Lang Hoang / Uy Vân không tải hình của bản đồ chưa tới; U Hồn Điện (Hạt tộc: sáu quái thường + hai trùm Hạt, hàm `drawHat`) có gói thứ ba RIÊNG `atlas:hop_the` (`client/public/packs/atlas-hop_the/`, ~81 KB, `maps = ['u_hon_dien']`, 30/11/2026); khung BÍ DANH của các loài này ở atlas chính GIỮ làm hình mượn khi chưa có gói; test `client/src/atlas-hoa-than.test.ts` canh và `client/scripts/check-atlas-hoa-than.mjs` (Chrome thật, ca 2 / 2b / 2c) kiểm đường tải thật.
 >
 > **Ấn kinh quyển (#1303, B):** quyển KHÔNG có dấu vẽ tay trong bảng `BOOKS` (`gen-assets.mjs`) tự có "ấn" 7 x 7 đối xứng sinh tất định từ id (`client/scripts/book-marks.mjs`; luật chống chữ Hán: không nét liền dài từ 4 điểm trở lên), nên quyển mới của G / D / E không phải vẽ tay. `client/scripts/book-marks.test.ts` giữ bất biến cho mọi quyển học được: không hai icon giống hệt, không cùng (bìa, viền, dấu), và hai quyển bìa + viền gần nhau phải khác nhau từ 10 điểm ảnh ở vùng dấu (trùng thì thêm `salt` ở phần tử thứ tư của mục `BOOKS`). Số khung atlas không đổi (mỗi quyển đã có khung).
 
-<!-- AUTO-RA-SOAT-ATLAS-HEADER:START -->### 2b. Khung atlas (tệp 2-3) sau NPC `tran_uy` (D7 #755, E): 1235 khung, toàn bộ sinh bằng `gen-assets.mjs`<!-- AUTO-RA-SOAT-ATLAS-HEADER:END -->
+<!-- AUTO-RA-SOAT-ATLAS-HEADER:START -->### 2b. Khung atlas (tệp 2-3) sau NPC `tran_uy` (D7 #755, E): 1247 khung, toàn bộ sinh bằng `gen-assets.mjs`<!-- AUTO-RA-SOAT-ATLAS-HEADER:END -->
 
 | Nhóm khung | Số khung | Nội dung |
 |---|:---:|---|
@@ -349,7 +353,7 @@
 | `robe-*` | 123 | Ba bộ pháp bào `tho_nhung_bao`, `hac_ho_bao`, `xich_lan_bao` (3 x 41 khung như trên) |
 | `mon-*` | 140 | **9 yêu thú x 10 khung** (đứng, đi 0-1, đánh `atk-0..1`, bị đánh `hurt`, gục `die-0..3`): `tho`, `lang`, `ho`, `mang` và **M6 #407** `suong_ho`, `thach_quy`, `doc_thiem`, `hac_giao`, `yeu_vuong` và **M7.5b #506** (B, vẽ TRƯỚC khi loài vào `shared/`) `han_lang` (sói băng), `phong_nha` (chim nanh thép), `cot_tuong` (voi xương), `doc_tuoc` (sẻ độc), `thien_han_vuong` (trùm sư tử băng): **14 loài x 10 khung** (không còn "9 yêu thú x 10") |
 | `npc-*` | 15 | `truong_tran`, `duoc_su`, `tho_ren`, `cao_thi`, `lai_buon`, `thu_mon` và **M6** `tram_truong`, `lai_buon_suong`, `tho_ren_suong` và **#763** `lao_dan` (Mộc Diên, lão đan sư ôm lò đan) và **#817** `lao_phu` (Tô Linh Ấn, lão phù sư giơ dải phù) và **D7 #755** `tran_uy` (trạm úy Hắc Phong, cầm thương) |
-<!-- AUTO-RA-SOAT-ATLAS-ITEM-ROW:START -->| `item-*` | 291 | Biểu tượng vật phẩm trong thế giới (rơi trên đất), một khung cho mỗi icon ở bảng trên |<!-- AUTO-RA-SOAT-ATLAS-ITEM-ROW:END -->
+<!-- AUTO-RA-SOAT-ATLAS-ITEM-ROW:START -->| `item-*` | 297 | Biểu tượng vật phẩm trong thế giới (rơi trên đất), một khung cho mỗi icon ở bảng trên |<!-- AUTO-RA-SOAT-ATLAS-ITEM-ROW:END -->
 | `swordbeam`, `dot` | 1 + 1 | Kiếm khí, chấm nhỏ dùng chung |
 
 Tư thế đánh / bị đánh / gục của yêu thú và nhân vật suy từ khung đi / đứng bằng biến đổi + đổi màu NGAY trong script (không có ảnh ngoài).
@@ -372,25 +376,90 @@ Tư thế đánh / bị đánh / gục của yêu thú và nhân vật suy từ 
 
 ---
 
-### 2e. Tài sản có AI sinh nháp (SDXL base)
+### 2e. Tài sản có AI sinh nháp (SDXL base, FLUX.3 Klein)
 
-- Số tệp ảnh AI trong `client/public/assets/ai/`: **6 tệp** (`login_bg.webp`, nền màn đăng nhập, ảnh AI đầu tiên của game; và 5 thẻ minh hoạ bản đồ của lô 1: `the_lac_ha`, `the_hac_phong`, `the_linh_hu`, `the_am_suong`, `the_han_van`; đường kiểm tự động có từ TRƯỚC khi ảnh đầu tiên vào).
-- **Gói tải theo nhu cầu `art:trum`** (`client/public/packs/art-trum/`, KHÔNG đếm vào con số trên): **4 tệp** thẻ trùm của lô 2 (`the_xich_mang`, `the_hac_giao`, `the_thien_han_vuong`, `the_yeu_vuong`, 384x384, <= 30 KB mỗi ảnh), cùng luật nguồn như `assets/ai` (`check:credits` `aiAssetDirs`); bảng dưới liệt kê chung.
-- Mỗi ảnh vào đây phải có: tệp nguồn `docs/art/nguon/<tên>.json` (đủ trường mục 9.3 của `docs/KE_HOACH_DO_HOA_AI.md`, `finalSha256` khớp), một dòng ở `CREDITS.md` mục 7, không siêu dữ liệu (PNG không `tEXt` / `iTXt` / `zTXt` / `eXIf`, WebP không `EXIF` / `XMP `), chỉ model SDXL base và không LoRA, người duyệt xác nhận không chữ và không giống game khác, dung lượng <= trần `static.aiAssets` (mỗi ảnh 150 KB, tổng 300 KB).
+- Số tệp ảnh AI trong `client/public/assets/ai/`: **6 tệp** (`login_bg.webp`, nền màn đăng nhập; và 5 thẻ minh hoạ bản đồ, cả sáu thay bằng ảnh FLUX.3 Klein ngày 26/12/2026 (mục 109): `the_lac_ha`, `the_hac_phong`, `the_linh_hu`, `the_am_suong`, `the_han_van`; đường kiểm tự động có từ TRƯỚC khi ảnh đầu tiên vào).
+- **Gói tải theo nhu cầu `art:trum`** (`client/public/packs/art-trum/`, KHÔNG đếm vào con số trên): **29 tệp** thẻ trùm: 4 của lô 2 (`the_xich_mang`, `the_hac_giao`, `the_thien_han_vuong`, `the_yeu_vuong`, 384x384, <= 30 KB mỗi ảnh) và 25 của lô 4 (FLUX.3 Klein, 192x192, <= 12 KB, #3222), cùng luật nguồn như `assets/ai` (`check:credits` `aiAssetDirs`); bảng dưới liệt kê chung.
+- **Gói tải theo nhu cầu `art:npc`** (`client/public/packs/art-npc/`, KHÔNG đếm vào con số trên): **27 tệp** chân dung NPC vẽ bằng FLUX.3 Klein (256x256, nền trong, <= 20 KB mỗi ảnh; QUYET_DINH_M3 mục 109, 113), cùng luật nguồn như `assets/ai`.
+- **Gói tải theo nhu cầu `art:map_<mapId>`** (`client/public/packs/art-map_<mapId>/`, KHÔNG đếm vào con số trên): **11 gói, mỗi gói một tệp** thẻ bản đồ (FLUX.3 Klein, 624x416, <= 40 KB, #3222), cùng luật nguồn như `assets/ai`.
+- Mỗi ảnh vào đây phải có: tệp nguồn `docs/art/nguon/<tên>.json` (đủ trường mục 9.3 của `docs/KE_HOACH_DO_HOA_AI.md`, `finalSha256` khớp), một dòng ở `CREDITS.md` mục 7, không siêu dữ liệu (PNG không `tEXt` / `iTXt` / `zTXt` / `eXIf`, WebP không `EXIF` / `XMP `), chỉ model SDXL base hoặc FLUX.3 Klein và không LoRA, người duyệt xác nhận không chữ và không giống game khác, dung lượng <= trần `static.aiAssets` (mỗi ảnh 150 KB, tổng 300 KB).
 - Bảng ảnh (thêm hàng khi có ảnh; `credits.test.ts` đếm số tệp thật và so với con số "N tệp" ở trên):
 
 | Ảnh | Tệp nguồn | Ngày | Người duyệt |
 |---|---|---|---|
-| `client/public/assets/ai/login_bg.webp` | `docs/art/nguon/login_bg.json` | 2026-11-17 (sinh 2026-11-15) | Dev B (xem cả ảnh và bốn góc phóng 200 %: không chữ / ký tự giả, không người, không logo) |
-| `client/public/assets/ai/the_lac_ha.webp` | `docs/art/nguon/the_lac_ha.json` | 2026-11-17 (sinh 2026-11-17) | Dev B (xem cả 15 ảnh thô của lô 1, ảnh cuối ở cỡ thật và bốn góc phóng 200 %: không chữ / ký tự giả / chữ ký, không người, không logo) |
-| `client/public/assets/ai/the_hac_phong.webp` | `docs/art/nguon/the_hac_phong.json` | 2026-11-17 (sinh 2026-11-17) | Dev B (xem cả 15 ảnh thô của lô 1, ảnh cuối ở cỡ thật và bốn góc phóng 200 %: không chữ / ký tự giả / chữ ký, không người, không logo) |
-| `client/public/assets/ai/the_linh_hu.webp` | `docs/art/nguon/the_linh_hu.json` | 2026-11-17 (sinh 2026-11-17) | Dev B (xem cả 15 ảnh thô của lô 1, ảnh cuối ở cỡ thật và bốn góc phóng 200 %: không chữ / ký tự giả / chữ ký, không người, không logo) |
-| `client/public/assets/ai/the_am_suong.webp` | `docs/art/nguon/the_am_suong.json` | 2026-11-17 (sinh 2026-11-17) | Dev B (xem cả 15 ảnh thô của lô 1, ảnh cuối ở cỡ thật và bốn góc phóng 200 %: không chữ / ký tự giả / chữ ký, không người, không logo) |
-| `client/public/assets/ai/the_han_van.webp` | `docs/art/nguon/the_han_van.json` | 2026-11-17 (sinh 2026-11-17) | Dev B (xem cả 15 ảnh thô của lô 1, ảnh cuối ở cỡ thật và bốn góc phóng 200 %: không chữ / ký tự giả / chữ ký, không người, không logo) |
+| `client/public/assets/ai/login_bg.webp` | `docs/art/nguon/login_bg.json` | 2026-12-26 (sinh 2026-12-26) | Dev N (xem cả ảnh ở cỡ thật và phóng các chỗ nghi có chữ: không chữ / ký tự giả / chữ ký, không người, không logo) |
+| `client/public/assets/ai/the_lac_ha.webp` | `docs/art/nguon/the_lac_ha.json` | 2026-12-26 (sinh 2026-12-26) | Dev N (xem cả ảnh ở cỡ thật và phóng các chỗ nghi có chữ: không chữ / ký tự giả / chữ ký, không người, không logo) |
+| `client/public/assets/ai/the_hac_phong.webp` | `docs/art/nguon/the_hac_phong.json` | 2026-12-26 (sinh 2026-12-26) | Dev N (xem cả ảnh ở cỡ thật và phóng các chỗ nghi có chữ: không chữ / ký tự giả / chữ ký, không người, không logo) |
+| `client/public/assets/ai/the_linh_hu.webp` | `docs/art/nguon/the_linh_hu.json` | 2026-12-26 (sinh 2026-12-26) | Dev N (xem cả ảnh ở cỡ thật và phóng các chỗ nghi có chữ: không chữ / ký tự giả / chữ ký, không người, không logo) |
+| `client/public/assets/ai/the_am_suong.webp` | `docs/art/nguon/the_am_suong.json` | 2026-12-26 (sinh 2026-12-26) | Dev N (xem cả ảnh ở cỡ thật và phóng các chỗ nghi có chữ: không chữ / ký tự giả / chữ ký, không người, không logo) |
+| `client/public/assets/ai/the_han_van.webp` | `docs/art/nguon/the_han_van.json` | 2026-12-26 (sinh 2026-12-26) | Dev N (xem cả ảnh ở cỡ thật và phóng các chỗ nghi có chữ: không chữ / ký tự giả / chữ ký, không người, không logo) |
 | `client/public/packs/art-trum/the_xich_mang.webp` | `docs/art/nguon/the_xich_mang.json` | 2026-11-17 (sinh 2026-11-17) | Dev B (xem cả 16 ảnh thô của lô 2, hai ứng viên cuối ở 640 px, ảnh cuối ở cỡ thật và thu nhỏ 64 px: không chữ / ký tự giả / chữ ký, không người, không logo) |
 | `client/public/packs/art-trum/the_hac_giao.webp` | `docs/art/nguon/the_hac_giao.json` | 2026-11-17 (sinh 2026-11-17) | Dev B (xem cả 16 ảnh thô của lô 2, hai ứng viên cuối ở 640 px, ảnh cuối ở cỡ thật và thu nhỏ 64 px: không chữ / ký tự giả / chữ ký, không người, không logo) |
 | `client/public/packs/art-trum/the_thien_han_vuong.webp` | `docs/art/nguon/the_thien_han_vuong.json` | 2026-11-17 (sinh 2026-11-17) | Dev B (xem cả 16 ảnh thô của lô 2, hai ứng viên cuối ở 640 px, ảnh cuối ở cỡ thật và thu nhỏ 64 px: không chữ / ký tự giả / chữ ký, không người, không logo) |
 | `client/public/packs/art-trum/the_yeu_vuong.webp` | `docs/art/nguon/the_yeu_vuong.json` | 2026-11-17 (sinh 2026-11-17) | Dev B (xem cả 16 ảnh thô của lô 2, hai ứng viên cuối ở 640 px, ảnh cuối ở cỡ thật và thu nhỏ 64 px: không chữ / ký tự giả / chữ ký, không người, không logo) |
+| `client/public/packs/art-npc/npc_truong_tran.webp` | `docs/art/nguon/npc_truong_tran.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_duoc_su.webp` | `docs/art/nguon/npc_duoc_su.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_tho_ren.webp` | `docs/art/nguon/npc_tho_ren.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_lai_buon.webp` | `docs/art/nguon/npc_lai_buon.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_tran_uy.webp` | `docs/art/nguon/npc_tran_uy.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_tram_truong.webp` | `docs/art/nguon/npc_tram_truong.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_lai_buon_suong.webp` | `docs/art/nguon/npc_lai_buon_suong.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_tho_ren_suong.webp` | `docs/art/nguon/npc_tho_ren_suong.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_tram_truong_han.webp` | `docs/art/nguon/npc_tram_truong_han.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_lai_buon_han.webp` | `docs/art/nguon/npc_lai_buon_han.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_tho_ren_han.webp` | `docs/art/nguon/npc_tho_ren_han.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_thu_mon.webp` | `docs/art/nguon/npc_thu_mon.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_lao_dan.webp` | `docs/art/nguon/npc_lao_dan.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_lao_phu.webp` | `docs/art/nguon/npc_lao_phu.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_tho_ren_tuyet_dao.webp` | `docs/art/nguon/npc_tho_ren_tuyet_dao.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_quan_uy_tuyet_dao.webp` | `docs/art/nguon/npc_quan_uy_tuyet_dao.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_lai_buon_tuyet_dao.webp` | `docs/art/nguon/npc_lai_buon_tuyet_dao.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_do_thap_tam_nuong.webp` | `docs/art/nguon/npc_do_thap_tam_nuong.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_doan_moc_thu.webp` | `docs/art/nguon/npc_doan_moc_thu.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_lac_thanh_son.webp` | `docs/art/nguon/npc_lac_thanh_son.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_do_uy_uy_van.webp` | `docs/art/nguon/npc_do_uy_uy_van.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_dam_ba.webp` | `docs/art/nguon/npc_dam_ba.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_co_tan.webp` | `docs/art/nguon/npc_co_tan.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_dao_co_do_tin.webp` | `docs/art/nguon/npc_dao_co_do_tin.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_phong_chu.webp` | `docs/art/nguon/npc_phong_chu.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_tho_ren_uy_van.webp` | `docs/art/nguon/npc_tho_ren_uy_van.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-npc/npc_tho_ren_ben_vong_xuyen.webp` | `docs/art/nguon/npc_tho_ren_ben_vong_xuyen.json` | 2026-12-26 (sinh 2026-12-26) | Người dùng duyệt tự động (mục 109); Dev N xem ở 256 / 96 / 64 px, phóng 400 % chỗ giống chữ |
+| `client/public/packs/art-map_ho_lam_hai/the_ho_lam_hai.webp` | `docs/art/nguon/the_ho_lam_hai.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ thật, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-map_kiem_trach/the_kiem_trach.webp` | `docs/art/nguon/the_kiem_trach.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ thật, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-map_lang_hoang/the_lang_hoang.webp` | `docs/art/nguon/the_lang_hoang.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ thật, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-map_liet_ho_hoang/the_liet_ho_hoang.webp` | `docs/art/nguon/the_liet_ho_hoang.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ thật, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-map_linh_vien_son/the_linh_vien_son.webp` | `docs/art/nguon/the_linh_vien_son.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ thật, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-map_ma_xa_hoang/the_ma_xa_hoang.webp` | `docs/art/nguon/the_ma_xa_hoang.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ thật, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-map_thien_mon_ha/the_thien_mon_ha.webp` | `docs/art/nguon/the_thien_mon_ha.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ thật, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-map_trieu_khu/the_trieu_khu.webp` | `docs/art/nguon/the_trieu_khu.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ thật, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-map_u_hon_dien/the_u_hon_dien.webp` | `docs/art/nguon/the_u_hon_dien.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ thật, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-map_u_hung_linh/the_u_hung_linh.webp` | `docs/art/nguon/the_u_hung_linh.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ thật, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-map_uy_van/the_uy_van.webp` | `docs/art/nguon/the_uy_van.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ thật, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-trum/the_bach_mieu_xa_vuong.webp` | `docs/art/nguon/the_bach_mieu_xa_vuong.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-trum/the_bach_sat_ho_vuong.webp` | `docs/art/nguon/the_bach_sat_ho_vuong.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-trum/the_co_chien_khoi_tuong.webp` | `docs/art/nguon/the_co_chien_khoi_tuong.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-trum/the_doan_thien_chien_hon.webp` | `docs/art/nguon/the_doan_thien_chien_hon.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-trum/the_giao_hoang.webp` | `docs/art/nguon/the_giao_hoang.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-trum/the_hat_hoang_thu_lang.webp` | `docs/art/nguon/the_hat_hoang_thu_lang.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-trum/the_ho_hoang_tan_hon.webp` | `docs/art/nguon/the_ho_hoang_tan_hon.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-trum/the_huyen_lan_xa_quan.webp` | `docs/art/nguon/the_huyen_lan_xa_quan.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-trum/the_huyet_hai_lao_ma.webp` | `docs/art/nguon/the_huyet_hai_lao_ma.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-trum/the_huyet_ma_ho_phap.webp` | `docs/art/nguon/the_huyet_ma_ho_phap.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-trum/the_lang_vuong.webp` | `docs/art/nguon/the_lang_vuong.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-trum/the_long_huyet_giao_vuong.webp` | `docs/art/nguon/the_long_huyet_giao_vuong.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-trum/the_ngoc_dien_ho_co.webp` | `docs/art/nguon/the_ngoc_dien_ho_co.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-trum/the_ngu_to_tan_tran.webp` | `docs/art/nguon/the_ngu_to_tan_tran.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-trum/the_tan_bang_lao_to.webp` | `docs/art/nguon/the_tan_bang_lao_to.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-trum/the_tan_hon_yeu_hoang.webp` | `docs/art/nguon/the_tan_hon_yeu_hoang.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-trum/the_thanh_xa.webp` | `docs/art/nguon/the_thanh_xa.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-trum/the_thien_lang_vuong.webp` | `docs/art/nguon/the_thien_lang_vuong.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-trum/the_thinh_phap_vien_vuong.webp` | `docs/art/nguon/the_thinh_phap_vien_vuong.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-trum/the_tram_uyen_lao_giao.webp` | `docs/art/nguon/the_tram_uyen_lao_giao.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-trum/the_tu_sa_hat_vuong.webp` | `docs/art/nguon/the_tu_sa_hat_vuong.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-trum/the_u_hung_vuong.webp` | `docs/art/nguon/the_u_hung_vuong.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-trum/the_van_kiem_oan_hon.webp` | `docs/art/nguon/the_van_kiem_oan_hon.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-trum/the_van_tuong_ho_vuong.webp` | `docs/art/nguon/the_van_tuong_ho_vuong.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-trum/the_vien_lao_to.webp` | `docs/art/nguon/the_vien_lao_to.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
 
 ---
 
@@ -425,7 +494,7 @@ Danh sách HIỆN HÀNH, lấy từ dữ liệu của `shared/` (bản M4 ghi id
 
 | Hạng mục | Kết quả |
 |---|---|
-<!-- AUTO-RA-SOAT-SUMMARY-ROW:START -->| Tệp tĩnh quét (`client/public/assets`, `icons`, `fonts`) | **403 tệp** (3 trong `assets/` + 6 ảnh AI `assets/ai/` (`login_bg.webp` + 5 thẻ bản đồ) + 291 icon + 5 icon PWA + 5 phông), **0 tệp thiếu nguồn / tác giả / giấy phép** |<!-- AUTO-RA-SOAT-SUMMARY-ROW:END -->
+| Tệp tĩnh quét (`client/public/assets`, `icons`, `fonts`) | số tệp do `npm run check:credits` in ra; **0 tệp thiếu nguồn / tác giả / giấy phép** |
 | Tài sản bên thứ ba có SHA-256 khớp `CREDITS.md` mục 6 | 5 / 5 (4 tệp `woff2` + `OFL.txt`) |
 | Giấy phép | CC0 1.0 (Tiên Giới tự tạo) cho 39 tệp; SIL OFL 1.1 cho 5 tệp phông (Noto Serif); không có CC-BY mới |
 | Mô-đun đồ hoạ / âm thanh vẽ bằng mã | 7 dòng (mô-đun hoặc nhóm mô-đun) ở 2c, không có tài sản ngoài |

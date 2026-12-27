@@ -1592,7 +1592,7 @@ describe("gd-tulam.css", () => {
       /, inset 0 -\d+px \d+px -\d+px var\(--gd-quang, transparent\)$/,
     );
     // nối thật: thẻ có đồ được gắn dấu + `--rar` bằng applyRarityBadge, và rarity.ts đặt đúng hai thứ đó
-    const ui = read("./ui.ts");
+    const ui = read("./panels/char-modal.ts");
     expect(ui).toMatch(
       /btn\.className = `equip-slot-card\$\{def \? " filled" : v\.locked \? " locked" : " empty"\}`;[\s\S]{0,200}applyRarityBadge\(btn, def\.rarity\);/,
     );

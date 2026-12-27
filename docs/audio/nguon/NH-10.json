@@ -1,0 +1,32 @@
+{
+  "ma": "NH-10",
+  "id": "title",
+  "tep": "NH-10-103.flac",
+  "loai": "nhac",
+  "model": [
+    "diffusion_models/acestep_v1.5_turbo.safetensors",
+    "text_encoders/qwen_0.6b_ace15.safetensors",
+    "text_encoders/qwen_1.7b_ace15.safetensors",
+    "vae/ace_1.5_vae.safetensors"
+  ],
+  "giay_phep": "ACE-Step 1.5 (MIT; bản tách tệp Comfy-Org/ACE-Step-1.5, Apache-2.0) - được dùng thương mại",
+  "loi_nhac": "Chinese traditional, xianxia, solo guqin opening, xiao flute above slow strings, distant temple bell, vast sea of clouds at dawn, solemn and hopeful, soft sustained strings, continuous, game soundtrack",
+  "giay": 120,
+  "seed": 103,
+  "buoc": 8,
+  "cong_cu": "ComfyUI trên nguyencong, ~/TT/ops/bin/tao-am-thanh",
+  "ngay": "2026-12-26 12:37",
+  "giay_tep": 120,
+  "giay_bat_dau_co_tieng": 2.57,
+  "giay_het_tieng": 119.47,
+  "loi": "[Instrumental]",
+  "bpm": 66,
+  "khoa": "G major",
+  "nhip": "4",
+  "cat": {
+    "tu_giay": 45.09,
+    "dai_giay": 61.19,
+    "o_nhip": 16,
+    "diem": 1.05
+  }
+}

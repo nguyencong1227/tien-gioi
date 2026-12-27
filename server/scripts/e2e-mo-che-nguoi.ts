@@ -69,7 +69,8 @@ async function main() {
     // L5 PR3: cảnh quan BẬT mặc định và thay `visualTrees` giữa chừng; ca này kiểm độ mờ của cây MẶC ĐỊNH nên mọi lệnh mở trang TẮT tường minh bằng `&scenery=0`
     // (cây cảnh quan bị che người là việc của `e2e:canh-quan` + `occlusion.test.ts`).
     const open = async (query: string) => {
-      await T.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/?${query}` });
+      // Kiếm Trạch có khu dân cư (mục 117): nhà luôn mờ khi che người nên cảnh có sẵn bộ mờ; ca này chỉ đo CÂY nên tắt khu dân cư
+      await T.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/?${query}&khudancu=0` });
       await T.waitFor(
         `!!window.__scene && !!window.__scene.game && !!window.__scene.state?.players`,
         "cảnh dựng xong",

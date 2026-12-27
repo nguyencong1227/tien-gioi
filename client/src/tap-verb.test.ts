@@ -20,7 +20,9 @@ describe("chữ tĩnh của index.html và chữ động của ui.ts không còn
   const flat = (x: string) => x.replace(/\s+/g, "");
   const html = flat(readFileSync(new URL("../index.html", import.meta.url), "utf-8"));
   const css = readFileSync(new URL("./style.css", import.meta.url), "utf-8");
-  const ui = readFileSync(new URL("./ui.ts", import.meta.url), "utf-8");
+  const ui =
+    readFileSync(new URL("./ui.ts", import.meta.url), "utf-8") +
+    readFileSync(new URL("./panels/char-modal.ts", import.meta.url), "utf-8");
   const T = '<span class="tap-t">Chạm</span><span class="tap-m">Nhấp</span>';
   const t = '<span class="tap-t">chạm</span><span class="tap-m">nhấp</span>';
 

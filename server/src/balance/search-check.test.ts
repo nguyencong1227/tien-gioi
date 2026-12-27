@@ -1,6 +1,7 @@
 // Đo thời gian TÌM quái bằng mã server thật (#406 mục 7): tìm đường, thợ săn, bảng đối chiếu, độ nhạy.
 import { describe, expect, it } from "vitest";
 import { MONSTER_BY_ID, TILE, getMap } from "@tien-gioi/shared";
+import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
 import { ASSUME } from "./simulate";
 import {
   SEARCH_KILLS,
@@ -22,6 +23,9 @@ import {
   viewOfScreen,
   type SearchRow,
 } from "./search-check";
+
+// Đo trên bản đồ Tiled người chơi thật sự đứng, cùng nguồn với bảng `docs/CAN_BANG.md` (#3226); không nhận thì `getMap` trả bản sinh theo seed.
+adoptTiledMapFiles();
 
 /** Lưới từ hình vẽ: '#' chặn, '.' đi được. */
 function grid(rows: string[]) {
@@ -125,6 +129,12 @@ describe("vùng nhìn theo fitZoom của client (B, review #459)", () => {
       expect(v.hw * 2, `${w}x${h}`).toBeLessThanOrEqual(1900 + 1e-6);
       expect(v.hh * 2, `${w}x${h}`).toBeLessThanOrEqual(1100 + 1e-6);
     }
+  });
+});
+
+describe("bản đồ đem đo", () => {
+  it("getMap là bản dựng từ tệp Tiled (Âm Sương có vùng sinh Thạch Quy), không phải bản sinh theo seed", () => {
+    expect(getMap("am_suong")!.spawnZonesOf("thach_quy").length).toBeGreaterThan(0);
   });
 });
 

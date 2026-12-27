@@ -185,7 +185,10 @@ describe("Trùm tự làm: khung chung (T-17..)", () => {
         ].filter((f) => fs.existsSync(f));
         for (const f of atlases) {
           const a = JSON.parse(fs.readFileSync(f, "utf-8")) as { frames: Record<string, unknown> };
-          expect(Object.keys(a.frames).filter((k) => k.startsWith(`mon-${id}-`))).toEqual([]);
+          // chỉ canh khung HAI NHỊP của bản T (`mon-<id>-0/1`): trùm bản U nhiều khung (`mon-<id>-idle-0`, `-walk-0`...; gói `quai-khung:dong-goi`, #2824) là hình KHÁC, đã vào game
+          expect(
+            Object.keys(a.frames).filter((k) => new RegExp(`^mon-${id}-[01]$`).test(k)),
+          ).toEqual([]);
         }
         const game = fs.readFileSync(GAME_TS, "utf-8");
         const khoi = game.slice(game.indexOf(`id: "${id}"`));

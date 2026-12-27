@@ -1,0 +1,32 @@
+{
+  "ma": "NH-40",
+  "id": "town_trieu_khu",
+  "tep": "NH-40-104.flac",
+  "loai": "nhac",
+  "model": [
+    "diffusion_models/acestep_v1.5_turbo.safetensors",
+    "text_encoders/qwen_0.6b_ace15.safetensors",
+    "text_encoders/qwen_1.7b_ace15.safetensors",
+    "vae/ace_1.5_vae.safetensors"
+  ],
+  "giay_phep": "ACE-Step 1.5 (MIT; bản tách tệp Comfy-Org/ACE-Step-1.5, Apache-2.0) - được dùng thương mại",
+  "loi_nhac": "Chinese traditional, xianxia, xiao melody over constantly rippling guzheng arpeggios, gentle hand drum, old ferry landing at night, wistful and flowing, soft sustained strings, continuous, game soundtrack",
+  "giay": 120,
+  "seed": 104,
+  "buoc": 8,
+  "cong_cu": "ComfyUI trên nguyencong, ~/TT/ops/bin/tao-am-thanh",
+  "ngay": "2026-12-26 15:40",
+  "giay_tep": 120,
+  "giay_bat_dau_co_tieng": 0,
+  "giay_het_tieng": 106.74,
+  "loi": "[Instrumental]",
+  "bpm": 64,
+  "khoa": "D minor",
+  "nhip": "4",
+  "cat": {
+    "tu_giay": 26.12,
+    "dai_giay": 48,
+    "o_nhip": 12,
+    "diem": 1.09
+  }
+}

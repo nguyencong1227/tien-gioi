@@ -793,6 +793,7 @@ export const HU_LOI_AM = {
     h: 172,
     so_khung: 9,
     neo: [88, 138],
+    pha: { lap: [2, 6] },
     ve: honPhienTuong,
     chu_thich:
       "Hồn Phiên Tượng (Âm, totem): VẼ RIÊNG: cây phiên đen cắm giữa trận, rèm xổ xuống hiện mặt quỷ, oan hồn chui ra lượn quanh vồ kẻ lại gần",

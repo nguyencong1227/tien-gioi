@@ -26,6 +26,10 @@ import {
   type QuestsMsg,
   type QuestCtx,
 } from "./index";
+import { adoptTiledMapFiles } from "./map-files";
+
+// NPC đứng theo bản đồ người chơi thấy (tệp Tiled), không phải bản sinh theo seed (mục 114)
+adoptTiledMapFiles();
 
 const ctx = (realm = 0, tier = 0, inv = emptyInventory()): QuestCtx => ({ realm, tier, inv });
 const log = (p: Partial<QuestsMsg> = {}): QuestsMsg => ({
@@ -185,7 +189,7 @@ describe("nội dung nhiệm vụ (#19)", () => {
     return out;
   };
 
-  it("chuỗi chính: Luyện Khí (8 nhiệm vụ) -> Trúc Cơ (2) -> Kim Đan (5) -> Nguyên Anh (8) -> Hóa Thần chương 5 (3) -> chương 6 (3); mọi nhiệm vụ không lặp nằm trong chuỗi, trừ các việc phụ mang_hoan, giao_hoan (trùm theo đội), ba việc phụ ở Hàn Vân (#725), ba việc phụ ở Âm Sương (#756), ba việc phụ ở Hắc Phong (#1450) và hai việc phụ sứ giả Huyền Vũ Môn ở Hàn Vân (#2036); Luyện Khí kết thúc ở tầng 9", () => {
+  it("chuỗi chính: Luyện Khí (8 nhiệm vụ) -> Trúc Cơ (2) -> Kim Đan (5) -> Nguyên Anh (8) -> Hóa Thần chương 5 (3) -> chương 6 (3); mọi nhiệm vụ không lặp nằm trong chuỗi, trừ các việc phụ mang_hoan, giao_hoan (trùm theo đội), ba việc phụ ở Hàn Vân (#725), ba việc phụ ở Âm Sương (#756), ba việc phụ ở Hắc Phong (#1450), hai việc phụ sứ giả Huyền Vũ Môn ở Hàn Vân + một việc phụ sứ giả Kim Cương Tự ở Ma Xà Hoang (lô ii, #2820; việc phụ thứ hai để lô sau); Luyện Khí kết thúc ở tầng 9", () => {
     const ids = chain();
     expect(ids).toHaveLength(41); // 23 tới `thien_han_hoan` + ba nhiệm vụ chương 5 (#1465 lát 2) + ba nhiệm vụ chương 6 (lát 3) + ba nhiệm vụ chương 7 (#1663 lát 7-C) + ba nhiệm vụ chương 8 (lát 8-C) + ba nhiệm vụ chương 9 (#1703 lát 9-C) + ba nhiệm vụ chương 10 (lát 10-C)
     // Việc phụ không có người đứng trước và không nằm trong chuỗi: hạ Xích Mãng (không an toàn khi solo) KHÔNG được chặn chuỗi chính
@@ -220,6 +224,9 @@ describe("nội dung nhiệm vụ (#19)", () => {
         "hc_mo_than_giu_nuoc",
         "huyen_vu_tu_luyen_lap_uy",
         "huyen_vu_ve_tram_bang_nguyen",
+        "hx_tay_ue_xa_mieu", // Việc phụ sứ giả Kim Cương Tự #2036 lô ii: Huệ Nghiêm (Ma Xà Hoang); việc phụ thứ hai để lô sau (#2820)
+        "tv_kiem_han_van", // Việc phụ sứ giả Thanh Vân Kiếm Tông #3132: Tô Kiếm Thanh (Hàn Vân); điểm đến tông môn nguồn
+        "ybq_tin_huyen_vu", // Việc phụ kiếm khách Yến Bắc Quy #3132 PR2: Ngân Hạc Kiếm Tông (Hàn Vân); liên lạc Ngân Hạc ↔ Huyền Vũ
         "kt_kiem_lanh_giua_dam",
         "kt_linh_tuan_khong_nghi",
         "kt_quan_dem_thieu",
@@ -229,6 +236,7 @@ describe("nội dung nhiệm vụ (#19)", () => {
         "ky_ngu_binh_tro", // Kỳ ngộ #2037 lát 2: ẩn giả Tro Viễn (bến Vong Xuyên)
         "ky_ngu_thanh_xa", // Kỳ ngộ #2037 lát 3: ẩn giả Thành Xa (thành ảo giữa trưa, Vọng Quan)
         "ky_ngu_tam_thuy", // Kỳ ngộ #2037 lát 3: ẩn giả Tầm Thủy (ốc đảo biết đi, Vọng Quan)
+        "ky_ngu_tieng_goi", // Kỳ ngộ Hồ Lâm Hải #2106 lát 4: ẩn giả Tịch Yên (bên hồ lặng Mị Ảnh Trạm, Trúc Cơ)
         "mi_anh_tieng_cuoi", // Việc phụ Hồ Lâm Hải #2106 lát 1: Cung Vọng Nguyệt (Trúc Cơ)
         "mi_anh_mat_ho", // Việc phụ Hồ Lâm Hải #2106 lát 1: Cung Vọng Nguyệt (Kim Đan sơ kỳ)
         "mi_anh_nguoi_deo_mat", // Việc phụ Hồ Lâm Hải #2106 lát 1: Bà Diệp (Kim Đan trung kỳ)
@@ -304,6 +312,7 @@ describe("nội dung nhiệm vụ (#19)", () => {
       "hc_mo_than_giu_nuoc",
       "huyen_vu_tu_luyen_lap_uy",
       "huyen_vu_ve_tram_bang_nguyen",
+      "hx_tay_ue_xa_mieu",
       "kt_kiem_lanh_giua_dam",
       "kt_linh_tuan_khong_nghi",
       "kt_quan_dem_thieu",
@@ -312,6 +321,7 @@ describe("nội dung nhiệm vụ (#19)", () => {
       "ky_ngu_suong_canh",
       "ky_ngu_tam_thuy",
       "ky_ngu_thanh_xa",
+      "ky_ngu_tieng_goi",
       "ky_ngu_vach_da",
       "lac_ha_bia_khong_chu",
       "lac_ha_bong_bang",
@@ -334,8 +344,10 @@ describe("nội dung nhiệm vụ (#19)", () => {
       "tmh_khach_ao_xam",
       "tmh_ngon_den_hao_quang",
       "tranh_cuong_da_ho",
+      "tv_kiem_han_van",
       "uv_chuong_thu_hon",
       "uv_dan_huyet_te",
+      "ybq_tin_huyen_vu",
     ]);
     for (const q of side) expect(q.desc.startsWith("Việc phụ (không bắt buộc)"), q.id).toBe(true);
     for (const q of QUESTS)

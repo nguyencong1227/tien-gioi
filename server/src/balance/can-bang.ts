@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
 import {
   WILD_MONSTERS,
   PK_DAMAGE_MULT,
@@ -57,6 +58,9 @@ import {
   simulateReincarnationMilestones,
   simulateReincarnationProgression,
 } from "./simulate";
+
+// Đo trên bản đồ người chơi thật sự đứng (tệp Tiled, có bản sửa tay), không phải bản sinh theo seed; phải gọi trước mọi phép đo
+adoptTiledMapFiles();
 
 // Mốc "trước M6" chụp cố định (kim-dan-truoc.ts): không đổi theo nội dung mới, để #406 so trước / sau
 const kimDanTruocSection = renderKimDan(

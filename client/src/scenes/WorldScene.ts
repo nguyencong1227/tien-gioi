@@ -3,12 +3,18 @@ import { welcomeText } from "../welcome";
 import { createFxSystem, type FxSystem } from "../gfx/fx/fx";
 import { fxLayerDepth } from "../gfx/fx/fx-depth";
 import { planCastFx } from "../gfx/fx/cast-fx";
+import { spectacleOf } from "../gfx/fx/spectacle";
+import { AuraLayer, dapPlanOf, flashPlanOf } from "../gfx/fx/aura";
+import { shakeCamera } from "../gfx/fx/shake";
 import { fxTuLam } from "../gfx/fx/fx-variant";
 import { veVetChemGoc, veVetChemTuLam } from "../gfx/fx/vet-chem";
 import {
   PIP_ROW_Y,
   PIP_ROW_Y_BOSS,
   drawPips,
+  MARK_ICON_R,
+  markRow,
+  PIP_R,
   pipRowTop,
   pipsLabel,
   pipsOf,
@@ -16,9 +22,20 @@ import {
 } from "../monster-status";
 import { parseChainPts, planChainFx, planComboBurst } from "../gfx/fx/ct2-fx";
 import { TelegraphLayer } from "../gfx/fx/telegraph-layer";
+import { loadWarnArt, makeWarnImage } from "../gfx/fx/warn-art";
+import { WARN_MAX_MS } from "../gfx/fx/telegraph";
 import { PBoltLayer } from "../gfx/fx/pbolt-layer";
 import { WindupLayer, type WindupWatchResult } from "../gfx/fx/windup-layer";
+import { headClear } from "../gfx/fx/head-clear";
 import { PersistLayer, type PersistAnchor } from "../gfx/fx/persist-layer";
+import { browserHuIoDeps, createHuTextureIo } from "../gfx/fx/hu-io";
+import { CtLayer } from "../gfx/fx/ct-layer";
+import { CtTextures } from "../gfx/fx/ct-textures";
+import { HuLayer } from "../gfx/fx/hu-layer";
+import { NpcDtLayer } from "../gfx/npc/npc-dt-layer";
+import { HuTextures } from "../gfx/fx/hu-textures";
+import { TrLayer, type TrOwn, type TrSceneLike } from "../gfx/fx/tr-layer";
+import { TrTextures } from "../gfx/fx/tr-textures";
 import { parsePersist, parsePersistEnd, persistPlan, planPersistPop } from "../gfx/fx/persist-fx";
 import { planWindup, type WindupPlan } from "../gfx/fx/windup-fx";
 import { parsePBolt, pboltEnd, pboltPlan, planPBoltEnd } from "../gfx/fx/pbolt-fx";
@@ -53,6 +70,23 @@ import {
   type HitInput,
   type MyAttack,
 } from "../gfx/fx/combat-fx";
+import { PORTAL_ANCHOR, PORTAL_FRAME, portalPlace } from "../gfx/portal/portal-art";
+import { loadPortalSheet } from "../gfx/portal/portal-sheet";
+import { DungeonGate } from "../gfx/dungeon-gate/dungeon-gate";
+import type { BossMoments } from "../gfx/boss-moment/boss-moments";
+import type { PlayerMoment, PlayerMoments } from "../gfx/player-moment/player-moments";
+import {
+  MomentQueue,
+  PICKUP_WINDOW_MS,
+  QUEST_DONE_DELAY_MS,
+  pickupMoment,
+} from "../gfx/player-moment/moment-queue";
+import { MeleeLayer } from "../gfx/mon-fx/melee-layer";
+import { boltPart, meleePart } from "../gfx/mon-fx/mon-fx-art";
+import { MonFxStore } from "../gfx/mon-fx/mon-fx-store";
+import { GATE_MAP, GATE_NPC } from "../gfx/dungeon-gate/gate-art";
+import { HALO_Y, haloArt, QUEST_ART, QUEST_MARK_Y, type MarkArt } from "../gfx/mark/mark-art";
+import { loadMarkSheets, markKey, wearMark } from "../gfx/mark/mark-sheet";
 import { getQuality, onQualityChange } from "../gfx/quality";
 import { MonMotionTracker, monFrameName, type MonMotionDef } from "../gfx/anim/mon-motion";
 import {
@@ -78,11 +112,12 @@ import {
   type OccSubject,
   type Occluder,
 } from "../gfx/scenery/occlusion";
-import { LootDepth } from "../gfx/scenery/loot-depth";
+import { LootDepth, laNguonBaoDon } from "../gfx/scenery/loot-depth";
 import { SceneryJob } from "../gfx/scenery/scenery-job";
 import { sceneryFromPackJson, sceneryPackPath } from "../gfx/scenery/scenery-pack";
 import { npcSpotsOf } from "../gfx/scenery/scenery-place";
 import {
+  nudgeTiles,
   planFloorTiles,
   planRocks,
   planTallTiles,
@@ -153,8 +188,15 @@ import {
   privateTilesetUrl,
   tilesetKeyFor,
 } from "../gfx/private-tileset";
-import { groundWanted } from "../gfx/ground/ground-gate";
+import { groundHalf, groundWanted, wavesWanted } from "../gfx/ground/ground-gate";
 import type { GroundLayer } from "../gfx/ground/ground-layer";
+import { khuDanCuWanted, taiLai } from "../gfx/khu-dan-cu/khu-dan-cu-gate";
+import type { KhuDanCuLayer } from "../gfx/khu-dan-cu/khu-dan-cu-layer";
+import { kyCanhWanted } from "../gfx/ky-canh/ky-canh-gate";
+import { skyCells, skyPatches, skyTiles } from "../gfx/ky-canh/sky-flat";
+import type { KyCanhLayer } from "../gfx/ky-canh/ky-canh-layer";
+import { CritterHost } from "../gfx/critters/critter-gate";
+import { WeatherArt } from "../gfx/weather-art/weather-gate";
 import { arenaSceneryCatalog, buildsVisualInPlace, visualFromTiles } from "../gfx/arena-visual";
 import { planTileTint, styleIdFor, styleKeyOf, styleOf } from "../gfx/map-style";
 import { lairLabel, townSubLabel } from "../gfx/map-labels";
@@ -215,6 +257,7 @@ import {
   type CastMsg,
   type SkillDef,
   skillOf,
+  statusMask,
   statusOf,
   type SkillSlot,
   type SkillsMsg,
@@ -267,7 +310,6 @@ import {
   type SectPresenceMsg,
   type SectInvitedMsg,
   T,
-  BLOCKING,
   type AvatarDir,
   type Element as SkillElement, // tên khác để không che kiểu `Element` của DOM dùng ở nơi khác trong tệp
   avatarAnimOf,
@@ -278,9 +320,11 @@ import { mapHint } from "../map-hint";
 import { ui } from "../ui";
 import { playerLabelText } from "../player-label";
 import { genderOfPlayer, playerLook } from "../gender-pick";
-import { avatarLayersOn } from "../gfx/avatar/avatar-flag";
+import { avatar8On, avatarLayersOn } from "../gfx/avatar/avatar-flag";
+import { isCosShopNpc } from "../cosshop-npc";
 import { isSalonNpc } from "../salon-npc";
 import { AvatarSystem } from "../gfx/avatar/avatar-system";
+import { frameShiftInto, type FrameShift } from "../gfx/avatar/anchors";
 import { sharedLayerStore } from "../gfx/avatar/shared-store";
 import { decodePngUrl, fetchJsonUrl } from "../gfx/avatar/layer-store";
 import { AVATAR_ART_L0 } from "../gfx/avatar/look-assets";
@@ -295,6 +339,12 @@ import {
 } from "../gfx/avatar/fx-trail";
 import {
   avatarWantedState,
+  breakAnimActive,
+  breakFxDue,
+  breakFxStale,
+  markBreakShown,
+  newBreakAnim,
+  type BreakAnim,
   newSpeedTrack,
   nextRunning,
   stepSpeedTrack,
@@ -302,9 +352,23 @@ import {
   type SpeedTrack,
 } from "../gfx/avatar/avatar-state";
 import { castPoseOf } from "../gfx/avatar/cast-pose";
-import type { AvatarControllerScene, AvatarUser } from "../gfx/avatar/avatar-controller";
-import { PLAYER_LABEL_Y } from "../gfx/avatar/avatar-offsets";
+import { avatarDirFor, type Dir8 } from "../gfx/avatar/dir8";
 import {
+  VET_V2_BASE_URL,
+  VetPlainStore,
+  vetFrameV2,
+  type VetFrame,
+  type VetReady,
+} from "../gfx/avatar/vet-v2";
+import {
+  AVATAR_PAGE_KEY_PREFIX,
+  type AvatarControllerScene,
+  type AvatarUser,
+} from "../gfx/avatar/avatar-controller";
+import { NO_PAD } from "../gfx/avatar/compose";
+import { PLAYER_LABEL_Y, occlusionSize } from "../gfx/avatar/avatar-offsets";
+import {
+  BODY_FOOT_Y,
   bodyOffsets,
   bodyPacksWanted,
   robePackFor,
@@ -353,10 +417,13 @@ import { towerFallenDeathText } from "../tower";
 import { MOCK_SESSION_ID } from "../mock-map";
 import { respawnDeathText } from "../death-text";
 import { dropSourceIn, hopLabel, nextHop, questGoal, type NavHop } from "../quest-nav";
-import { npcMarkerStyle } from "../npc-marker";
+import { npcMarkerStyle, type NpcMarkerKind } from "../npc-marker";
 import { clientCanChallenge } from "../duel";
 import { replayEarlyMessages } from "../early-messages";
 import { sound } from "../audio";
+import { TRIBULATION_HOLD_MS, heardTown } from "../am-thanh/chon-nhac";
+import { Strides } from "../am-thanh/buoc-chan";
+import { distanceVolume } from "../am-thanh/chong-don";
 import { joystick, setupJoystick } from "../joystick";
 import { keepLock, pickNextPlayer, pickNextTarget } from "../target-lock";
 import {
@@ -390,6 +457,7 @@ import {
   type ActionId,
 } from "../keybinds";
 import { getMapOverview, mapGraph, type MapOverview } from "../map-overview";
+import { hasTown, huntPoint } from "../map-town";
 import { MapCameraControl, attachMapInput } from "../map-input";
 import {
   COMPACT_CANVAS_CSS_PX,
@@ -494,11 +562,18 @@ interface Entity {
   avatarUser?: AvatarUser;
   avatarLook?: string;
   avatarShown?: boolean;
+  /** Hướng tám phía lần trước của hình ghép (chỉ khi gói có hàng chéo): chỉ để tính độ trễ ở ranh giới hướng (`avatarDirFor`). */
+  dir8?: Dir8;
   /** Vệt chiêu bám neo của thân ghép theo lớp (#2365 PR 3; chỉ khi cờ `?avatar=lop` bật): ảnh con của `root`, ngay trên `sprite`; dựng lười lần đầu có vệt. */
   fxTrail?: Phaser.GameObjects.Image;
   /** Tư thế niệm chiêu đang diễn ra (#2365 PR 4; chỉ khi cờ `?avatar=lop` bật): đặt ở `castVisuals`, hết ở `castUntil`; `castElement` = hệ của chiêu, để nhuộm vệt. */
   cast?: CastInfo;
   castElement?: SkillElement;
+  /** Lượt hoạt ảnh đột phá đang chờ hình / đang phát (chỉ hình ghép theo lớp); đi, đánh, niệm chiêu, trúng đòn thì bỏ. */
+  breakAnim?: BreakAnim;
+  /** Khoảnh khắc gục / sống lại (#2895): lần trước thấy đang gục hay không, và lúc cuối còn trong trận thách đấu. */
+  wasDead?: boolean;
+  duelAt?: number;
   lastEquipKey?: string;
   /** Phần cao thêm trên đầu khi người chơi dùng thân Xianxia cao hơn chibi (`gfx/body-pack.ts`): thanh máu dời lên chừng này. 0 / thiếu = chibi. */
   bodyExtraH?: number;
@@ -547,8 +622,15 @@ interface Entity {
   spriteBaseY?: number;
   tweenPhase?: number;
   tweenActive?: boolean;
+  /** Độ dời hình theo khung của gói v2 (`doi`, `frameShiftInto`) ĐANG áp lên sprite (x, y) và bóng (x, y), px: mỗi khung chỉ áp phần chênh; hết động tác thì về 0 đúng một lần. */
+  doiX?: number;
+  doiY?: number;
+  doiBX?: number;
+  doiBY?: number;
   /** Bậc ánh đỏ cam đang áp lên sprite trùm khi vận chiêu (0 = không; `boss-cast-anim.ts`), để chỉ gọi `setTint` khi đổi bậc */
   bossGlow?: number;
+  /** Quái đang gồng đòn tới lúc này (`time.now`, #2938): không để cây che. */
+  warnUntil?: number;
   /** Khoảng cách tới nhân vật của mình (px) do `animDue` tính ở khung này; `stepTween` dùng lại (không tính `Math.hypot` lần nữa). */
   distMe?: number;
 }
@@ -580,7 +662,10 @@ interface SwordFxItem {
 
 interface LootEntity {
   root: Phaser.GameObjects.Container;
+  /** Vòng màu độ hiếm: chỉ còn dùng khi chưa có tờ quầng. */
   ring: Phaser.GameObjects.Arc;
+  /** Quầng nhiều khung theo độ hiếm (VT-10..14); có nó thì `ring` ẩn. */
+  halo?: Phaser.GameObjects.Sprite;
   icon: Phaser.GameObjects.Image;
   label: Phaser.GameObjects.Text;
   itemId: string;
@@ -602,6 +687,8 @@ interface NpcEntity {
   titleLabel: Phaser.GameObjects.Text;
   markerText: Phaser.GameObjects.Text;
   markerAura: Phaser.GameObjects.Arc;
+  /** Dấu nhiệm vụ nhiều khung (VT-08, VT-09); hiện thì chữ và vòng tròn ẩn. */
+  mark?: Phaser.GameObjects.Sprite;
   x: number;
   y: number;
 }
@@ -624,6 +711,12 @@ function motionSeedOf(id: string): number {
   return h;
 }
 
+interface PortalView {
+  readonly p: PortalDef;
+  readonly spr: Phaser.GameObjects.Sprite;
+  readonly label: Phaser.GameObjects.Text;
+}
+
 export class WorldScene extends Phaser.Scene {
   private players = new Map<string, Entity>();
   private monsters = new Map<string, Entity>();
@@ -634,6 +727,12 @@ export class WorldScene extends Phaser.Scene {
   private lootFxFrom = 0;
   /** Lần nhặt gần nhất của chính mình: đồ biến mất ngay sau đó thì mới nổ hiệu ứng nhặt. */
   private lastPickup: { id: string; at: number } | null = null;
+  /** Lúc bấm nhặt gần nhất (giờ cảnh): tin túi đồ tới ngay sau đó là đồ nhặt dưới đất. */
+  private pickedAt = -Infinity;
+  /** Nhiệm vụ vừa bấm nhận, chờ sổ của máy chủ xác nhận. */
+  private questAsked: string | null = null;
+  /** Khoảnh khắc của mình đợi lúc không còn gì che (#2895). */
+  private readonly momentQueue = new MomentQueue();
   private portalFxAt = new Map<string, number>();
   private npcs = new Map<string, NpcEntity>();
   /** Phím di chuyển theo `event.code` (không theo `keyCode` của Phaser: bộ gõ tiếng Việt làm `keyCode` = 229, mục 25) */
@@ -643,6 +742,15 @@ export class WorldScene extends Phaser.Scene {
   /** Trùm (mục 42, T4 #873): trạng thái theo `fx` (`bossCast` / `bossPhase` / `bossEnrage`) + thanh máu trùm (DOM, `boss-bar-ui.ts`), cập nhật ~10 lần / giây */
   private bossFx = new BossFxTracker();
   private bossBar = new BossBarDom(document);
+  /** Có trùm trên thanh trùm: nhạc giao chiến (`syncAudioZone`) */
+  private bossNear = false;
+  private bossLate = false;
+  /** Nhạc đột phá: hộp hỏi đột phá đang mở, hoặc còn trong hạn (`performance.now()`) */
+  private breakAsk = false;
+  private breakMusicUntil = 0;
+  /** `heardTown` */
+  private townHeard = "";
+  private strides = new Strides();
   private nextBossBarAt = 0;
 
   // Đoán trước di chuyển của chính mình
@@ -763,16 +871,42 @@ export class WorldScene extends Phaser.Scene {
   private avatar?: AvatarSystem;
   /** Kho tờ vệt chiêu bám neo (#2365 PR 3): cùng điều kiện với `avatar` (cờ `?avatar=lop`). */
   private fxStore?: FxTrailStore;
+  /** Kho tờ vệt MỚI của gói v2 (`<đòn>-len` / `<đòn>-cheo`, chỉ PNG): chỉ dựng khi `?avatar8=1` bật (`vetFrameV2`). */
+  private vetStore?: VetPlainStore;
   /** Những người đang hiện vệt (để đếm trần `FX_TRAIL_MAX`). Thực thể bị gỡ / huỷ phải RA khỏi tập này ngay (`syncPlayers`, `clearEntities`); vòng đếm vẫn lọc `root.active` cho chắc. */
   private readonly fxShown = new Set<Entity>();
   /** Báo trước đòn + đạn tầm xa của quái (M7.7, #508): Graphics từ pool, không tốn ngân sách hạt */
   telegraphs!: TelegraphLayer;
   /** Đạn bay của người chơi (`fx` `pbolt`, CT11b bước 2): vẽ theo từng đoạn máy chủ gửi, không mô phỏng */
   pbolts!: PBoltLayer;
+  /** Hình đòn của quái thường (#2942): kho tờ và lớp vẽ đòn gần; đạn vẽ ở `telegraphs`. Công khai cho kịch bản kiểm. */
+  monFx!: MonFxStore;
+  melee!: MeleeLayer;
+  /** Xuất hiện / chuyển pha / gục của trùm (#2900): mô-đun nạp lười ở bản đồ có trùm; chưa có thì giữ hiệu ứng cũ. */
+  bossMoments?: BossMoments;
+  /** Khoảnh khắc của nhân vật (#2895), nạp lười; vắng thì giữ hạt cũ. */
+  playerMoments?: PlayerMoments;
+  /** `lifeMoment` của `gfx/player-moment`, có khi mô-đun đã nạp. */
+  private lifeMomentOf?: (typeof import("../gfx/player-moment/player-moments"))["lifeMoment"];
+  /** Mốc vào phòng / sống lại gần nhất: ngay sau đó mọi trùm ở gần đều "vừa vào state" nên không coi là vừa sinh ra. */
+  private momentsFrom = 0;
   /** Vòng tụ khí của chiêu vận (`SkillDef.windupMs`, CT11b bước 3): hiệu ứng đáp hoãn tới hết `windupMs`, bỏ nếu người vận bị huỷ */
   windups!: WindupLayer;
   /** Vật thể bền `zone` / `trap` / `totem` / `aura` (`fx` + `fxEnd`, CT11b bước 3b): vẽ theo tin máy chủ, tự tắt khi hết `ms` hoặc khi có `fxEnd` */
   persists!: PersistLayer;
+  /** Hình chiêu vẽ riêng (HU, #2869 L2a): kho tờ + lớp phát sprite; chiêu chưa có tờ vẫn chỉ phát hạt */
+  private huTex!: HuTextures;
+  private hu!: HuLayer;
+  /** Quầng chân + vành của thang hào nhoáng (#2842 lát 3a). */
+  private auras!: AuraLayer;
+  /** Dấu hiệu trạng thái TR-01..07 bám thân quái (#2987 lát 2): kho tờ + lớp vẽ; bậc Thấp / tờ chưa nạp giữ chấm cũ */
+  private trTex!: TrTextures;
+  /** NPC nhiều khung (#3114): đổi texture sprite NPC sang dải đứng thở / động tác theo nghề, nạp lười theo bản đồ */
+  private npcDt!: NpcDtLayer;
+  /** Hình chiêu TRÙM CT-xx (#2987): kho tờ + lớp vẽ, nối `fx` `bossCast` / `warn` */
+  private ctTex!: CtTextures;
+  private ctLayer!: CtLayer;
+  private trLayer!: TrLayer;
   /** Số tiếng báo "đang trong vùng nguy hiểm" đã phát (script kiểm `?debug`) */
   dangerCues = 0;
   /**
@@ -823,12 +957,25 @@ export class WorldScene extends Phaser.Scene {
   ground?: GroundLayer;
   /** Chống đua: chunk nền về sau khi đã gỡ / đổi bản đồ thì bị bỏ. */
   private groundSeq = 0;
+  /** Kỳ cảnh (đảo bay... mục 104.3; `?kycanh=1` tới khi được duyệt); công khai cho script chụp. */
+  kyCanh?: KyCanhLayer;
+  /** Đồ trấn (#2943) của vùng đã có kỳ cảnh: tờ riêng `<vùng>-tran`. */
+  doTran?: KyCanhLayer;
+  /** Sinh vật nền (#2901, `?sinhvat=0` để tắt): tự tải, tự dựng lại khi đổi bản đồ. */
+  critters = new CritterHost(window.location.search);
+  /** Hạt thời tiết tự làm + mưa (#2901, `?thoitiet=0` về hình cũ, `mua` xem mưa). */
+  private weatherArt = new WeatherArt(window.location.search);
   /** Cây nguyên khối của lớp hình Tiled (mục 73): mỗi ô thân cây là một sprite neo ở gốc, xếp lớp theo y */
   private visualTrees: Phaser.GameObjects.Image[] = [];
   /** Hình vật đặt tay (`MapDef.props`, #2663): sống tới khi đổi bản đồ, không dựng lại cùng nền. */
   private propImages: { im: Phaser.GameObjects.Image; standing: boolean }[] = [];
   private propsSeq = 0;
   private propSheet?: PropSheet;
+  /** Khu dân cư (mục 114; `?khudancu=1` tới khi được duyệt): sống tới khi đổi bản đồ như vật đặt tay, không phụ thuộc cờ cảnh kiểu mới; công khai cho script chụp. */
+  khuDanCu?: KhuDanCuLayer;
+  /** Nền nhà vẽ tạm theo `MapDef.walls` khi tờ khu dân cư tải hỏng: chỗ chặn đường không bao giờ vô hình. */
+  private nenNha?: Phaser.GameObjects.Graphics;
+  private khuSeq = 0;
   /** Mờ khi che người (L3 của #2146, `gfx/scenery/occlusion.ts`): chỉ có khi có sprite cao >= ngưỡng (mặc định 3 ô; hiện chưa có vật nào, nên không tốn gì). */
   private occ?: { fader: OcclusionFader };
   /** Độ sâu đồ rơi: món nằm sau cây / đá được vẽ trên vật che (#2777). */
@@ -847,7 +994,7 @@ export class WorldScene extends Phaser.Scene {
     /** Khung của catalog (khung thật của tờ cảnh quan nếu gói có, L4). */
     frames: ReadonlyMap<string, SceneryFrame>;
     /** Phần thêm của bản đồ vẽ riêng (mục 96): khóm cỏ cao và xê dịch cây. */
-    extra: { tall?: readonly string[]; jitter: boolean };
+    extra: { tall?: readonly string[]; jitter: boolean; noFlip?: boolean };
     mapId: string;
     startedAt: number;
   };
@@ -945,6 +1092,11 @@ export class WorldScene extends Phaser.Scene {
   private weatherNextAt: number | undefined;
   private townVisuals: Phaser.GameObjects.GameObject[] = [];
   private portalVisuals: Phaser.GameObjects.GameObject[] = [];
+  /** Khoá tờ cổng đang vẽ (`gfx/portal`); rỗng = hình tròn cũ. Công khai cho kịch bản kiểm. */
+  portalArt = "";
+  private portalSeq = 0;
+  /** Cửa bí cảnh cạnh Thủ môn (VT-07), chỉ ở Lạc Hà. Công khai cho kịch bản kiểm. */
+  dungeonGate?: DungeonGate;
   private nearPortal: PortalDef | null = null;
   /** Lúc (ms, performance.now) bấm Dùng vật phẩm gần nhất: chip chế phẩm mới hiện ngay sau đó thì báo thành công (`useSuccessText`, #514) */
   private lastUseAt: number | null = null;
@@ -972,6 +1124,14 @@ export class WorldScene extends Phaser.Scene {
     this.detectRenderer(); // TRƯỚC mọi lớp phủ: Canvas2D không có `setTint` (#2149)
     makeTextures(this);
 
+    // NPC nhiều khung (#3114): dựng TRƯỚC `buildMapVisuals()` (nó dựng NPC của bản đồ và `spawnNpcs` gọi `npcDt.bind`)
+    this.npcDt = new NpcDtLayer({
+      io: createHuTextureIo(browserHuIoDeps(this.textures, () => undefined)),
+      tier: () => getQuality().tier,
+      reduced: () => getQuality().reducedMotion,
+      now: () => this.time.now,
+      inView: (x, y, pad) => this.inView(x, y, pad),
+    });
     this.dropMapProps(); // cảnh khởi động lại: hình của lượt trước đã huỷ cùng cảnh
     this.buildMapVisuals();
     ui.setCurrentMapId(this.map.def.id);
@@ -987,6 +1147,7 @@ export class WorldScene extends Phaser.Scene {
     // Lớp hình Tiled (S3b): gói `map:<id>` có `visual.json` + ảnh tileset thì vẽ thay lớp ô cũ; về muộn thì dựng lại MỘT lần
     this.refreshMapVisual();
     this.refreshMapProps();
+    this.startKhuDanCu();
     // Người chơi bật / tắt "Cảnh bản đồ kiểu mới" ở Cài đặt: dựng lại nền ngay
     const offVisualPref = onMapVisualPref(() => this.applyMapVisualPref());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, offVisualPref);
@@ -1004,6 +1165,7 @@ export class WorldScene extends Phaser.Scene {
         scene: this as unknown as AvatarControllerScene,
         tier: getQuality().tier,
         store: sharedLayerStore(), // dùng chung kho ảnh với màn tạo nhân vật: gói hình chỉ giải mã một lần cho cả phiên
+        v2: avatar8On() ? {} : undefined, // gói tám hướng cho ngoại hình đủ tờ (mặc định BẬT, `?avatar8=0` tắt)
       });
     // `?fx=goc` (mục 94.4): quay về hiệu ứng cũ thì KHÔNG dựng kho vệt (không tải, không vẽ); hình nhân vật theo lớp vẫn giữ
     if (this.avatar && fxTuLam())
@@ -1013,9 +1175,22 @@ export class WorldScene extends Phaser.Scene {
         fetchJson: fetchJsonUrl,
         decode: decodePngUrl,
       });
+    if (this.avatar && this.fxStore && avatar8On())
+      this.vetStore = new VetPlainStore({
+        baseUrl: VET_V2_BASE_URL,
+        size: AVATAR_ART_L0.size,
+        decode: decodePngUrl,
+      });
     for (const anim of FX_ANIM_LIST) this.fxStore?.get(anim); // tải sẵn sáu tờ vệt (đòn đánh + năm tư thế niệm, mỗi tờ hai tệp nhỏ ~1,5 KB) để đòn / chiêu ĐẦU TIÊN đã có vệt
     this.fx = createFxSystem(this, { getProfile: getQuality, depth: () => this.map.worldH });
+    this.monFx = new MonFxStore(this, () => getQuality().tier !== "low");
+    this.melee = new MeleeLayer(this, () => getQuality().reducedMotion);
+    this.momentsFrom = this.time.now;
+    this.startBossMoments();
+    this.startPlayerMoments();
     this.telegraphs = new TelegraphLayer(this, {
+      boltSkin: (element) => this.monFx.ready(boltPart(element)),
+      warnImage: () => makeWarnImage(this),
       emitterBudget: () => getQuality().emitterBudget,
       reduced: () => getQuality().reducedMotion,
       inView: (x, y, pad) => this.inView(x, y, pad),
@@ -1029,6 +1204,7 @@ export class WorldScene extends Phaser.Scene {
         sound.warn();
       },
     });
+    if (getQuality().tier !== "low") loadWarnArt(this);
     this.pbolts = new PBoltLayer(this, {
       emitterBudget: () => getQuality().emitterBudget,
       reduced: () => getQuality().reducedMotion,
@@ -1046,6 +1222,49 @@ export class WorldScene extends Phaser.Scene {
       reduced: () => getQuality().reducedMotion,
       inView: (x, y, pad) => this.inView(x, y, pad),
       anchor: (by, mine) => this.persistAnchor(by, mine),
+      huOn: (id) => this.hu.persistActive(id),
+      huDrop: (id) => this.hu.dropPersist(id),
+    });
+    this.huTex = new HuTextures({
+      io: createHuTextureIo(browserHuIoDeps(this.textures, (key) => this.hu?.dropKey(key))),
+      tier: () => getQuality().tier,
+      now: () => this.time.now,
+    });
+    this.trTex = new TrTextures({
+      io: createHuTextureIo(browserHuIoDeps(this.textures, (key) => this.trLayer?.dropKey(key))),
+      tier: () => getQuality().tier,
+      now: () => this.time.now,
+    });
+    this.trLayer = new TrLayer(this as unknown as TrSceneLike, {
+      textures: this.trTex,
+      tier: () => getQuality().tier,
+      reduced: () => getQuality().reducedMotion,
+      now: () => this.time.now,
+    });
+    this.hu = new HuLayer(this, {
+      textures: this.huTex,
+      tier: () => getQuality().tier,
+      reduced: () => getQuality().reducedMotion,
+      alive: (key) => this.textures.exists(key),
+    });
+    this.ctTex = new CtTextures({
+      io: createHuTextureIo(browserHuIoDeps(this.textures, (key) => this.ctLayer?.dropKey(key))),
+      tier: () => getQuality().tier,
+      now: () => this.time.now,
+    });
+    this.ctLayer = new CtLayer(this, {
+      textures: this.ctTex,
+      tier: () => getQuality().tier,
+      reduced: () => getQuality().reducedMotion,
+      alive: (key) => this.textures.exists(key),
+      anchor: (by) => {
+        const r = this.monsters.get(by)?.root;
+        return r ? { x: r.x, y: r.y, depth: r.depth } : undefined;
+      },
+    });
+    this.auras = new AuraLayer(this, {
+      tier: () => getQuality().tier,
+      anchor: (by, mine) => this.persistAnchor(by, mine),
     });
     ensureShadowTexture(this);
     this.weatherPaused =
@@ -1058,20 +1277,40 @@ export class WorldScene extends Phaser.Scene {
       this.applyLight();
       this.applyFog();
       this.syncMotionTier();
+      this.syncMonFxTier();
+      this.ground?.setHalf(groundHalf(getQuality().tier));
+      this.syncKyCanh();
+      this.syncDoTran();
+      // Đổi bậc lúc đang chơi: gỡ tờ TR dư theo trần mới (về Thấp thì gỡ hết, chấm cũ quay lại). `TrLayer.sync` ở bậc Thấp trả về sớm nên không tới `get()` để tự gỡ (A, review #3066)
+      this.trTex?.syncTier();
+      this.npcDt?.syncTier(); // NPC nhiều khung (#3114): về Thấp thì trả hình đứng + gỡ dải
+      this.ctTex?.syncTier(); // CT (#2987): về Thấp thì gỡ hết tờ, hình báo trước cũ vẫn còn
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off("resize", this.applyCameraFrame, this);
       offQuality();
+      this.critters.destroy();
       this.unregisterRendererStat?.();
       this.unregisterRendererStat = undefined;
       this.avatar?.destroy();
       this.avatar = undefined;
       this.fxStore = undefined;
+      this.vetStore = undefined;
       this.fx.destroy();
+      this.bossMoments?.clear(true);
+      this.bossMoments = undefined;
+      this.playerMoments?.clear();
+      this.playerMoments = undefined;
       this.telegraphs.destroy();
       this.pbolts.destroy();
       this.windups.destroy();
       this.persists.destroy();
+      this.hu.destroy();
+      this.huTex.clear();
+      this.trTex.clear();
+      this.npcDt.destroy();
+      this.ctLayer.destroy();
+      this.ctTex.clear();
     });
 
     // Mũi tên chỉ hướng nhiệm vụ xoay quanh người chơi
@@ -1107,8 +1346,10 @@ export class WorldScene extends Phaser.Scene {
       onSkillsOpen: () => this.refreshSkillsPanel(),
       onDialogAction: (action) => {
         if (this.isReconnecting) return;
-        if (action.kind === "accept") this.room.send("questAccept", { questId: action.questId });
-        else if (action.kind === "turnIn")
+        if (action.kind === "accept") {
+          this.questAsked = action.questId;
+          this.room.send("questAccept", { questId: action.questId });
+        } else if (action.kind === "turnIn")
           this.room.send("questTurnIn", { questId: action.questId });
         else if (action.kind === "trade") this.room.send("trade", { tradeId: action.tradeId });
         else if (action.kind === "dungeon") {
@@ -1169,6 +1410,8 @@ export class WorldScene extends Phaser.Scene {
       onLookSet: (msg) => !this.isReconnecting && this.room.send(LOOK_MSG.set, msg),
       // Hộp thoại Thợ Tóc (#2000 L5 phần 3): máy chủ kiểm tầm NPC + vai `salon` + phí, làm sạch `look` theo luật `salon`, rồi gửi lại `wardrobe` (kể cả khi từ chối)
       onLookSalon: (msg) => !this.isReconnecting && this.room.send(LOOK_MSG.salon, msg),
+      // Hộp thoại cửa hàng phục sức (#2658 d): máy chủ kiểm tầm NPC + vai `shop` + mục bán + ví (trừ ví -> lưu -> cấp kho), rồi gửi toast + `wardrobe` + ví mới
+      onLookBuy: (msg) => !this.isReconnecting && this.room.send(LOOK_MSG.buy, msg),
       getMyAppearance: () => {
         const me = this.me();
         return me
@@ -1369,11 +1612,13 @@ export class WorldScene extends Phaser.Scene {
   private emitWeather(now: number) {
     if (this.weatherPaused) return;
     const prof = getQuality();
+    const view = this.cameras.main.worldView;
+    if (this.weatherArt.step(this, this.fx, this.map.def.id, prof, view, now)) return;
     const plan = planWeather(
       styleOf(this.styleId()).weather,
       prof.weather,
       prof.reducedMotion,
-      this.cameras.main.worldView,
+      view,
       now,
       this.weatherNextAt,
     );
@@ -1497,8 +1742,13 @@ export class WorldScene extends Phaser.Scene {
     this.groundSeq++;
     this.ground?.destroy();
     this.ground = undefined;
+    this.kyCanh?.destroy();
+    this.kyCanh = undefined;
+    this.doTran?.destroy();
+    this.doTran = undefined;
     for (const l of this.visualLayers) l.destroy();
     for (const t of this.visualTilemaps) t.destroy();
+    this.occ?.fader.reset(); // vật đặt tay và nhà sống tiếp: không để kẹt ở mức mờ
     for (const tr of this.visualTrees) tr.destroy();
     this.occ = undefined; // sprite vật che đã bị huỷ cùng `visualTrees`
     this.lootDepth = undefined;
@@ -1654,12 +1904,52 @@ export class WorldScene extends Phaser.Scene {
     this.buildOccluders();
   }
 
+  /** Khu dân cư (mục 114): nạp lười chunk + tờ hình ở MỌI bậc đồ hoạ, vì nhà chặn đường thì phải thấy được. Đổi bản đồ lúc đang tải thì `con()` sai và lần tải bị bỏ. */
+  private startKhuDanCu() {
+    const { id } = this.map.def;
+    if (!khuDanCuWanted(window.location.search, id)) return;
+    const seq = ++this.khuSeq;
+    const con = () => seq === this.khuSeq && this.sys.isActive();
+    void taiLai(
+      () =>
+        import("../gfx/khu-dan-cu/khu-dan-cu-layer").then(({ taiKhuDanCu }) =>
+          taiKhuDanCu(this, id, con),
+        ),
+      con,
+      () => this.veNenNha(),
+    ).then((l) => {
+      if (!l) return;
+      this.nenNha?.destroy();
+      this.nenNha = undefined;
+      this.khuDanCu = l;
+      this.buildOccluders();
+    });
+  }
+
+  /** Mỗi căn nhà, đoạn tường là một nền phẳng đúng các ô nó chặn; nằm sát đất, dưới mọi bóng. */
+  private veNenNha() {
+    const { walls } = this.map.def;
+    if (!walls?.length || this.nenNha) return;
+    const g = this.add.graphics().setDepth(-7.5);
+    g.fillStyle(0x6b4a3a).lineStyle(4, 0x3a2620);
+    for (const q of walls) {
+      g.fillRect(q.x * TILE, q.y * TILE, q.w * TILE, q.h * TILE);
+      g.strokeRect(q.x * TILE + 2, q.y * TILE + 2, q.w * TILE - 4, q.h * TILE - 4);
+    }
+    this.nenNha = g;
+  }
+
   /** Bỏ hình vật đặt tay của bản đồ vừa rời, kể cả lần tải đang dở. */
   private dropMapProps() {
     this.propsSeq++;
     this.propSheet = undefined;
     for (const p of this.propImages) p.im.destroy();
     this.propImages = [];
+    this.khuSeq++;
+    this.khuDanCu?.destroy();
+    this.khuDanCu = undefined;
+    this.nenNha?.destroy();
+    this.nenNha = undefined;
     const { id } = this.map.def;
     const key = propTextureKey(id);
     if (this.textures.exists(key)) this.textures.remove(key);
@@ -1725,22 +2015,128 @@ export class WorldScene extends Phaser.Scene {
           .setDepth(s.y),
       );
     }
-    this.startGround(mapArtId(id));
+    this.paintSkyIsland(false);
+    this.startGround(mapArtId(id), id);
+    this.startKyCanh(id);
+    this.syncDoTran();
     this.buildOccluders();
     this.startScenery();
     return true;
   }
 
   /** Nền tự nhiên (mục 100): tải chunk vẽ nền khi vùng này dùng, rồi dựng lớp mảnh. Tải lỗi / vùng chưa có bảng màu thì giữ lớp ô nền như cũ. */
-  private startGround(artId: string) {
-    if (!groundWanted(window.location.search, artId)) return;
+  private startGround(groundId: string, mapId: string) {
+    if (!groundWanted(window.location.search, groundId, mapId)) return;
     const seq = ++this.groundSeq;
     void import("../gfx/ground/ground-pack")
       .then(({ createGround }) => {
         if (seq !== this.groundSeq || !this.sys.isActive()) return;
-        this.ground = createGround(this, this.map, artId) ?? undefined;
+        this.ground =
+          createGround(this, this.skyGroundMap(), groundId, groundHalf(getQuality().tier)) ??
+          undefined;
       })
       .catch(() => {});
+  }
+
+  /** Đổi bậc đồ hoạ giữa chừng: xuống bậc Thấp thì gỡ kỳ cảnh ngay (bộ nhớ hình bậc này sát trần), lên lại thì dựng. */
+  private syncKyCanh() {
+    const id = this.map.def.id;
+    const muon =
+      this.visualLayers.length > 0 && kyCanhWanted(window.location.search, id, getQuality().tier);
+    if (!muon) {
+      this.kyCanh?.destroy();
+      if (!this.kyCanh) return;
+      this.kyCanh = undefined;
+      this.redrawSkyIsland(); // gỡ ảnh đảo thì vẽ phẳng lại ngay, kẻo ô đứng được thành vô hình
+      this.tiaCayKyCanh();
+    } else if (!this.kyCanh) this.startKyCanh(id);
+  }
+
+  /** Kỳ cảnh vừa hiện / vừa gỡ, hoặc cảnh quan vừa rải xong: ẩn / hiện lại cây trong vùng kỳ cảnh xin tỉa (mục 108.1). Chỉ đụng gốc ở ô CÂY, va chạm không đổi. */
+  private tiaCayKyCanh() {
+    const w = this.map.def.w;
+    for (const im of this.visualTrees) {
+      // gốc ở giữa đáy khuôn chân; lùi nửa ô để rơi vào trong ô gốc dù cây có xê dịch
+      const x = Math.floor(im.x / TILE);
+      const y = Math.floor((im.y - TILE / 2) / TILE);
+      if (this.map.tiles[y * w + x] !== T.Tree) continue;
+      im.setVisible(!this.kyCanh?.tiaCay(x, y));
+    }
+  }
+
+  /** Kỳ cảnh (#2964): nạp lười chunk + ảnh khi bản đồ có và được xem; lỗi thì bản đồ như cũ. */
+  private startKyCanh(id: string) {
+    if (!kyCanhWanted(window.location.search, id, getQuality().tier)) return;
+    const seq = this.groundSeq;
+    const con = () =>
+      seq === this.groundSeq &&
+      this.sys.isActive() &&
+      this.map.def.id === id &&
+      !this.kyCanh && // đổi bậc qua lại lúc đang tải: chỉ giữ lớp đầu tiên
+      kyCanhWanted(window.location.search, id, getQuality().tier);
+    void import("../gfx/ky-canh/ky-canh-layer")
+      .then(({ taiKyCanh }) => taiKyCanh(this, id, con))
+      .then((l) => {
+        if (!con()) return l?.destroy();
+        this.kyCanh = l ?? undefined;
+        if (!l) return;
+        this.redrawSkyIsland(); // ảnh đảo đã hiện: ô đảo dưới nó vẽ thành nước (đảo bay #2989)
+        this.tiaCayKyCanh();
+      })
+      .catch(() => {});
+  }
+
+  /** Dựng / gỡ đồ trấn theo công tắc và bậc đồ hoạ; chỉ là hình, không dính tới đảo bay hay tỉa cây. */
+  private syncDoTran() {
+    const to = `${this.map.def.id}-tran`;
+    const muon = () =>
+      this.visualLayers.length > 0 && kyCanhWanted(window.location.search, to, getQuality().tier);
+    if (!muon()) {
+      this.doTran?.destroy();
+      this.doTran = undefined;
+      return;
+    }
+    if (this.doTran) return;
+    const seq = this.groundSeq;
+    const con = () => seq === this.groundSeq && this.sys.isActive() && !this.doTran && muon();
+    void import("../gfx/ky-canh/ky-canh-layer")
+      .then(({ taiKyCanh }) => taiKyCanh(this, to, con))
+      .then((l) => {
+        if (con()) this.doTran = l ?? undefined;
+        else l?.destroy();
+      })
+      .catch(() => {});
+  }
+
+  /** Đảo bay (#2989): vẽ lại ô đảo theo việc ảnh đảo đang hiện hay không; bản đồ có đảo thì nền tự nhiên đã dựng cũng dựng lại. */
+  private redrawSkyIsland() {
+    this.paintSkyIsland(this.kyCanh !== undefined);
+    const { id } = this.map.def;
+    if (!this.ground || skyCells(id).length === 0) return;
+    this.ground.destroy();
+    this.ground = undefined;
+    this.startGround(mapArtId(id), id);
+  }
+
+  /** Đảo bay (#2989): ghi lại ô đảo trên hai lớp hình Tiled; `art` = ảnh đảo đang hiện (vẽ nước) hay chưa (vẽ phẳng mặt đảo). Không đổi `map.tiles`. */
+  private paintSkyIsland(art: boolean) {
+    const [ground, decor] = this.visualLayers;
+    if (!ground || !decor) return;
+    const { id, w, h } = this.map.def;
+    for (const p of skyPatches(this.map.tiles, id, w, h, art)) {
+      ground.putTileAt(p.ground, p.x, p.y);
+      if (p.decor === -1) decor.removeTileAt(p.x, p.y);
+      else if (p.decor !== undefined) decor.putTileAt(p.decor, p.x, p.y);
+    }
+  }
+
+  /** Bản đồ đưa cho bộ vẽ nền tự nhiên: cùng bản đồ, chỉ khác lưới ô ở chỗ đảo bay. */
+  private skyGroundMap() {
+    const { id, w } = this.map.def;
+    const tiles = skyTiles(this.map.tiles, id, w, this.kyCanh !== undefined);
+    return tiles === this.map.tiles
+      ? this.map
+      : (Object.create(this.map, { tiles: { value: tiles } }) as typeof this.map);
   }
 
   /**
@@ -1815,7 +2211,7 @@ export class WorldScene extends Phaser.Scene {
   ) {
     if (this.scenery) this.scenery.source = source;
     const catalog = buildsVisualInPlace(this.map.def.kind)
-      ? arenaSceneryCatalog(tc.catalog)
+      ? arenaSceneryCatalog(tc.catalog, mapArtId(id) === id)
       : tc.catalog;
     this.sceneryRun = {
       job: new SceneryJob(this.map, catalog, getQuality().tier, npcSpotsOf(id), () =>
@@ -1823,7 +2219,11 @@ export class WorldScene extends Phaser.Scene {
       ),
       looks: tc.looks,
       frames: tc.catalog.frames,
-      extra: { tall: tc.catalog.tall, jitter: tc.catalog.jitter === true },
+      extra: {
+        tall: tc.catalog.tall,
+        jitter: tc.catalog.jitter === true,
+        noFlip: tc.catalog.noFlip,
+      },
       mapId: id,
       startedAt: this.time.now,
     };
@@ -1886,7 +2286,7 @@ export class WorldScene extends Phaser.Scene {
     looks: ReadonlyMap<string, TempLook>,
     frames: ReadonlyMap<string, SceneryFrame>,
     job: SceneryJob,
-    extra: { tall?: readonly string[]; jitter: boolean },
+    extra: { tall?: readonly string[]; jitter: boolean; noFlip?: boolean },
   ) {
     const t0 = performance.now();
     const key = visualTextureKey(mapArtId(this.map.def.id));
@@ -1939,7 +2339,7 @@ export class WorldScene extends Phaser.Scene {
     // Đá 1x1 có khung trên lưới tileset, và đá nhiều ô (đá tảng 2x2) có `cells` mà MỌI ô che là ô chặn, vẽ bằng Ô của lớp `decor` (cùng một lô với nền, không vỡ lô như sprite xen theo `y`); khung ngoài lưới / thiếu `cells` / ô che không chặn vẫn là `Image`
     const grid = this.tileGrid(key);
     const plan = planRocks(rocksOk ? rocks : [], frames, grid, (x, y) =>
-      BLOCKING.has(this.map.tiles[y * this.map.def.w + x] as T),
+      this.map.tileBlocked(x, y),
     );
     // Thảm 16x16 (lát 3b-2) cũng là Ô của lớp `decor`, CHỈ ở ô nguồn TRỐNG của `visual.json` (không đè cỏ cao / đá / thân cây): sát đất nên không vi phạm quy tắc "Ô hay Image"
     const vm = this.visualMap!;
@@ -2005,15 +2405,29 @@ export class WorldScene extends Phaser.Scene {
         return this.map.tiles[i] === T.TallGrass && vm.decor[i] !== 0;
       },
       (x, y) => hash01(seed, x, y, 0x72),
+      extra.noFlip,
     );
     st.tallTiles = tall.length;
-    this.pendingGridTiles = [...tham.tiles, ...tall];
+    const land = (x: number, y: number) => {
+      const t =
+        x < 0 || y < 0 || x >= vm.width || y >= vm.height ? -1 : this.map.tiles[y * vm.width + x];
+      return t === T.TallGrass ? T.Grass : t;
+    };
+    const soft = [...tham.tiles, ...tall];
+    this.pendingGridTiles = extra.jitter
+      ? nudgeTiles(
+          soft,
+          (x, y, nx, ny) => land(x, y) === land(nx, ny),
+          (x, y, k) => hash01(seed, x, y, 0x74 + k),
+        )
+      : soft;
     st.thamPending = this.pendingGridTiles.length;
     st.thamTiles = tham.tiles.length;
     st.thamOccupied = tham.occupied;
     st.thamUndrawable = tham.undrawable;
     const t2 = performance.now();
     this.visualTrees = fresh; // gồm cả sprite cảnh chặn (cùng độ sâu theo `y`, không vào bộ mờ vì thấp hơn 3 ô)
+    this.tiaCayKyCanh();
     this.buildOccluders(); // cổ thụ cao >= 3 ô vào bộ mờ che người (L3)
     st.state = "done";
     const t3 = performance.now();
@@ -2044,7 +2458,11 @@ export class WorldScene extends Phaser.Scene {
     if (!decor) return;
     for (const t of tiles) {
       const tile = decor.putTileAt(t.gid, t.x, t.y, false);
-      if (tile && t.flip) tile.setFlip(true, false);
+      if (!tile) continue;
+      if (t.flip) tile.setFlip(true, false);
+      // bộ vẽ lớp ô lấy chỗ vẽ từ `pixelX` / `pixelY`: dịch ở đây thì hình lệch khỏi lưới mà vẫn chung một lô
+      tile.pixelX = tile.x * tile.baseWidth + (t.dx ?? 0);
+      tile.pixelY = tile.y * tile.baseHeight + (t.dy ?? 0);
     }
   }
 
@@ -2123,7 +2541,12 @@ export class WorldScene extends Phaser.Scene {
     // độ sâu âm = nằm trên đất (sàn, thảm): không che ai
     const standing = this.visualTrees.filter((t) => t.depth > 0);
     for (const p of this.propImages) if (p.standing) standing.push(p.im);
-    this.lootDepth = new LootDepth(standing.map(occluderOfImage), this.map.worldW);
+    const nha = this.khuDanCu?.che ?? [];
+    this.lootDepth = new LootDepth(
+      [...standing.map(occluderOfImage), ...nha.map((c) => c.o)],
+      this.map.worldW,
+    );
+    this.occ?.fader.reset(); // hình còn sống mà đang mờ dở thì trả về rõ, kẻo bộ mới không biết mà mờ mãi
     this.occ = undefined;
     const minTiles = occluderMinTiles(typeof window === "undefined" ? "" : window.location.search);
     if (minTiles === null) return;
@@ -2134,6 +2557,11 @@ export class WorldScene extends Phaser.Scene {
       images.push(im);
       // (x, y) là điểm neo = gốc thân (hình tạm: giữa đáy; khung thật có thể neo lệch giữa); độ sâu = y
       occluders.push(occluderOfImage(im));
+    }
+    for (const c of nha) {
+      if (!c.mo) continue;
+      images.push(c.im);
+      occluders.push(c.o);
     }
     if (images.length === 0) return;
     const grid = new OccluderGrid(occluders, OCCLUDER_CELL_PX, this.map.worldW);
@@ -2155,8 +2583,14 @@ export class WorldScene extends Phaser.Scene {
       // hình của thực thể phủ phía trên chân: sprite đặt ở y = -12 so với gốc, nên cao hiệu dụng = 12 + nửa chiều cao sprite
       s.x = e.root.x;
       s.y = e.root.y;
-      s.w = e.sprite.displayWidth;
-      s.h = 12 + e.sprite.displayHeight / 2;
+      // hình ghép của gói v2 nằm trong ô có LỀ trong suốt: bù lề để cây không mờ sớm hơn thân thật (hình dựng sẵn / bản 1: không lề, kết quả như cũ)
+      const sp = e.sprite;
+      const pad = sp.texture.key.startsWith(AVATAR_PAGE_KEY_PREFIX)
+        ? (this.avatar?.cellPad() ?? NO_PAD)
+        : NO_PAD;
+      const t = occlusionSize(sp.displayWidth, sp.displayHeight, sp.scaleX, sp.scaleY, pad);
+      s.w = t.w;
+      s.h = 12 + t.halfH;
       n++;
     };
     add(this.players.get(this.sid));
@@ -2227,12 +2661,13 @@ export class WorldScene extends Phaser.Scene {
 
     // 2. Dựng nền: lớp hình Tiled nếu đã sẵn sàng (S3b), ngược lại cách cũ (lớp ô + trang trí + nước)
     if (!tiled) {
+      if (this.khuDanCu) this.buildOccluders(); // nhà vẫn còn khi tắt cảnh kiểu mới
       // 2a. Dựng tilemap mới
       const data: number[][] = [];
       const mw = this.map.def.w;
       const mh = this.map.def.h;
-      for (let y = 0; y < mh; y++)
-        data.push(Array.from(this.map.tiles.subarray(y * mw, (y + 1) * mw)));
+      const nen = skyTiles(this.map.tiles, this.map.def.id, mw, false);
+      for (let y = 0; y < mh; y++) data.push(Array.from(nen.subarray(y * mw, (y + 1) * mw)));
       this.mapTilemap = this.make.tilemap({ data, tileWidth: TILE, tileHeight: TILE });
       // Nền từ gói riêng (mục 63) nếu đã nạp xong, ngược lại hình thay thế `tileset.png` (`gfx/private-tileset.ts`)
       const tilesetKey = tilesetKeyFor((k) => this.textures.exists(k), TILESET_KEY);
@@ -2294,7 +2729,8 @@ export class WorldScene extends Phaser.Scene {
     // 3. Dựng nhãn và vòng an toàn của trấn / trạm (nếu có trấn)
     for (const obj of this.townVisuals) obj.destroy();
     this.townVisuals = [];
-    if (this.map.townPx.r > 0) {
+    // Trấn có hình riêng (`town.zone`, mục 114): ranh giới là tường, cổng, bờ nước, không vẽ vòng tròn và tên trên đất (HUD đã hiện tên)
+    if (hasTown(this.map) && !this.map.def.town.zone) {
       // Tên trấn bằng tiếng Việt (không chữ Hán, QUYET_DINH_M3 mục 12); Lạc Hà Trấn lấy từ `MapDef.townName` như mọi bản đồ
       const townLabel = this.map.townName;
       const t1 = this.add
@@ -2355,6 +2791,7 @@ export class WorldScene extends Phaser.Scene {
     // 4. Dựng các cổng truyền tống của bản đồ
     for (const obj of this.portalVisuals) obj.destroy();
     this.portalVisuals = [];
+    const gates: PortalView[] = [];
     for (const p of this.map.portals) {
       const safeCircle = this.add
         .circle(p.x, p.y, p.safeR, 0, 0)
@@ -2384,7 +2821,11 @@ export class WorldScene extends Phaser.Scene {
         .setDepth(this.map.worldH + 1); // trên mọi cây / vật cảnh (sâu theo y): cây đứng trước cổng không che tên cổng
 
       this.portalVisuals.push(safeCircle, spr, label);
+      gates.push({ p, spr, label });
     }
+    this.startPortalArt(gates);
+    this.startDungeonGate();
+    void loadMarkSheets(this, ui.isLowFx(), () => this.sys.isActive());
 
     // 5. Khởi tạo / cập nhật lại các NPC của bản đồ hiện tại
     this.spawnNpcs();
@@ -2492,6 +2933,15 @@ export class WorldScene extends Phaser.Scene {
         y: npc.y,
       });
     }
+    // NPC nhiều khung (#3114): chỉ NPC đang dùng hình đứng `npc-<id>` của atlas chính (thân riêng / chấm màu thì giữ nguyên)
+    this.npcDt.bind(
+      mapNpcs.flatMap((n) => {
+        const ne = this.npcs.get(n.id);
+        return ne && ne.sprite.texture.key === `npc-${n.id}` && !hasPrivateNpcArt(n.id)
+          ? [{ id: n.id, sprite: ne.sprite, staticKey: `npc-${n.id}`, x: n.x, y: n.y }]
+          : [];
+      }),
+    );
   }
 
   private createNavArrow() {
@@ -2638,6 +3088,7 @@ export class WorldScene extends Phaser.Scene {
         ui.isSocialModalOpen() ||
         ui.isTowerGateOpen() ||
         ui.isSalonOpen() ||
+        ui.isCosShopOpen() ||
         ui.isDialogOpen()
       )
         return;
@@ -3326,6 +3777,7 @@ export class WorldScene extends Phaser.Scene {
     const me = this.me();
     if (!me || me.dead || !this.nearestLootId) return;
     this.lastPickup = { id: this.nearestLootId, at: this.time.now };
+    this.pickedAt = this.time.now;
     this.room.send("pickup", { lootId: this.nearestLootId });
   }
 
@@ -3345,6 +3797,11 @@ export class WorldScene extends Phaser.Scene {
     // Thợ Tóc (`COSMETIC_NPCS` vai `salon`, dữ liệu của E): hộp đổi diện mạo thay hộp thoại thường (#2000 L5 phần 3 lát 3). CHỈ khi bật `?avatar=lop`: cờ tắt thì đổi mặt / tóc không thấy gì, nên NPC nói chuyện như thường.
     if (avatarLayersOn() && isSalonNpc(this.closestNpcId)) {
       ui.openSalon(this.closestNpcId);
+      return;
+    }
+    // Người bán phục sức (`COSMETIC_NPCS` vai `shop`): hộp mặc thử + mua thay hộp thoại thường (#2658 d); cùng điều kiện `?avatar=lop` với Thợ Tóc (cờ tắt thì không có lớp để mặc thử)
+    if (avatarLayersOn() && isCosShopNpc(this.closestNpcId)) {
+      ui.openCosShop(this.closestNpcId);
       return;
     }
     this.room.send("talk", { npcId: this.closestNpcId });
@@ -3384,6 +3841,7 @@ export class WorldScene extends Phaser.Scene {
       this.room.send("breakthrough");
       return;
     }
+    this.breakAsk = true;
     ui.askConfirm(
       plan.spec,
       () => {
@@ -3392,6 +3850,7 @@ export class WorldScene extends Phaser.Scene {
           ui.toast({ text: "Điều kiện đột phá vừa đổi, chưa đột phá. Hãy thử lại.", tone: "info" });
           return;
         }
+        this.breakMusicUntil = performance.now() + 3000; // chờ kết quả: nhạc không nhảy về nhạc vùng rồi quay lại
         this.room.send("breakthrough");
       },
       opener,
@@ -3557,6 +4016,7 @@ export class WorldScene extends Phaser.Scene {
     if (!m) return;
     e.motion = new MonMotionTracker(m.def, 1, motionSeedOf(id), this.time.now);
     e.sprite.anims.stop();
+    this.resetMonTint(e); // hình riêng thay hình mượn: bỏ màu nhuộm
     this.setMotionFrame(e, monFrameName(kind, "idle", 0));
   }
 
@@ -3566,6 +4026,7 @@ export class WorldScene extends Phaser.Scene {
     e.motion = undefined;
     e.motionFrame = undefined;
     e.monAnimState = undefined; // `updateMonsterAnim` phát lại hoạt ảnh cũ ở lần cập nhật kế
+    this.resetMonTint(e); // về hình mượn: nhuộm lại
     const kind = e.monKind;
     if (kind) {
       const frame = `mon-${kind}`;
@@ -3648,7 +4109,8 @@ export class WorldScene extends Phaser.Scene {
 
   // ---------------- Mạng & Tự nối lại (#117) ----------------
 
-  public setReconnecting(reconnecting: boolean) {
+  /** Chặn / mở điều khiển khi không có phòng. `traveling`: đang qua cổng (có màn chuyển cảnh riêng) nên không hiện banner mất kết nối. */
+  public setReconnecting(reconnecting: boolean, traveling = false) {
     this.isReconnecting = reconnecting;
     if (reconnecting) {
       ui.closeTravelConfirm();
@@ -3658,7 +4120,8 @@ export class WorldScene extends Phaser.Scene {
       this.dungeonFallUntil = 0;
       ui.death(null);
       ui.hideDuelHud();
-      ui.showReconnectNotice("Mất kết nối, đang nối lại...");
+      if (traveling) ui.holdControls();
+      else ui.showReconnectNotice("Mất kết nối, đang nối lại...");
     } else {
       ui.hideReconnectNotice();
     }
@@ -3674,6 +4137,9 @@ export class WorldScene extends Phaser.Scene {
     const samePack = mapPackId(this.map.def.id) === mapPackId(newMap.def.id);
     if (!samePack) packs().release(mapPackId(this.map.def.id));
     this.dropMapVisual(samePack);
+    // vào / ra đấu trường không qua cổng; đầu thai có cảnh riêng
+    if (!samePack && !this.momentQueue.has("rebirth"))
+      this.momentQueue.push("portalOut", this.time.now);
     this.map = newMap;
     // Qua cổng KHÔNG tạo lại scene: dựng lại sơ đồ nối (nút "đang đứng", ẩn trong bí cảnh) và đưa bản đồ lớn về xem bản đồ mình đứng.
     // `mapWasOpen = false` để nếu bản đồ lớn đang mở thì khung hình sau đặt lại camera / tiêu đề theo bản đồ mới.
@@ -3686,7 +4152,11 @@ export class WorldScene extends Phaser.Scene {
     this.refreshPrivateNpcs();
     this.refreshMapVisual();
     this.refreshMapProps();
+    this.startKhuDanCu();
     this.attachRoom(room);
+    this.monFx.release(); // sau `clearEntities` như dòng dưới; quái của bản đồ mới tự xin lại
+    this.bossMoments?.clear(true);
+    this.startBossMoments();
     this.releaseMotionPacks(); // sau `clearEntities` (trong `attachRoom`): gỡ gói chuyển động của bản đồ cũ, giữ gói bản đồ mới cần
     this.syncAudioZone();
     this.prefetchPacks();
@@ -3698,6 +4168,7 @@ export class WorldScene extends Phaser.Scene {
   public attachRoom(room: Room) {
     this.room = room;
     this.clearEntities();
+    this.momentsFrom = this.time.now;
     // hasMe = false: lấy lại vị trí từ state của Room mới ở lần reconcile đầu
     this.hasMe = false;
     this.pending.length = 0;
@@ -3745,16 +4216,19 @@ export class WorldScene extends Phaser.Scene {
   private clearEntities() {
     this.reapDying();
     for (const [, e] of this.players) {
+      this.trLayer.release(e.root);
       e.root.destroy();
     }
     this.players.clear();
     this.fxShown.clear(); // cùng lý do với đường gỡ người chơi ở `syncPlayers`
 
     for (const [, e] of this.monsters) {
+      this.trLayer.release(e.root);
       e.root.destroy();
     }
     this.monsters.clear();
     this.bossFx.clear();
+    this.bossNear = false;
     this.bossBar.update(null);
     this.recentHit.clear();
     this.setLockedTarget(null);
@@ -3769,10 +4243,15 @@ export class WorldScene extends Phaser.Scene {
       this.slashPool.push(it.g);
     }
     this.activeSlashes.length = 0;
+    this.playerMoments?.clear();
+    this.bossMoments?.clear();
+    this.melee.clear();
     this.telegraphs.clear();
     this.pbolts.clear();
     this.windups.clear();
     this.persists.clear();
+    this.hu.clear();
+    this.ctLayer.clear();
 
     for (const it of this.activeSwords) {
       it.img.setVisible(false);
@@ -3847,7 +4326,10 @@ export class WorldScene extends Phaser.Scene {
     let filled = 0;
     for (const slot of BAR_SLOTS) {
       const v = slotView(slot, this.skills, me, stunned, now);
-      if (v.def) filled++;
+      if (v.def) {
+        filled++;
+        this.hu.prefetch(v.def.id, v.def.shape); // tải sẵn tờ HU của chiêu trên thanh (mỗi chiêu một lần)
+      }
       this.skillBar.render(v, this.slotKeys[slot]);
     }
     this.skillBar.renderGroup(filled);
@@ -3965,9 +4447,22 @@ export class WorldScene extends Phaser.Scene {
     reg(NET_MSG.shield, (m: unknown) => this.onNetShield(m));
     reg("chat", (m: ChatOut) => ui.chat(m));
     reg("toast", (m: ToastMsg) => ui.toast(m));
-    reg("inv", (m: InvMsg) => ui.onInv(m));
-    reg("quests", (m: QuestsMsg) => ui.onQuests(m));
-    reg("questReward", (m: unknown) => ui.onQuestReward(m));
+    reg("inv", (m: InvMsg) => {
+      ui.onInv(m);
+      if (!m.gained?.length || this.time.now - this.pickedAt > PICKUP_WINDOW_MS) return;
+      const id = pickupMoment(m.gained);
+      if (id) this.playPlayerMoment(id, this.sid);
+    });
+    reg("quests", (m: QuestsMsg) => {
+      ui.onQuests(m);
+      if (!m.active.some((a) => a.id === this.questAsked)) return;
+      this.questAsked = null;
+      this.momentQueue.push("questTake", this.time.now);
+    });
+    reg("questReward", (m: unknown) => {
+      if (ui.onQuestReward(m))
+        this.momentQueue.push("questDone", this.time.now, QUEST_DONE_DELAY_MS);
+    });
     reg("dialog", (m: DialogMsg) => ui.onDialog(m));
     reg("party", (m: PartyMsg) => ui.onParty(m));
     reg("partyInvited", (m: PartyInvitedMsg) => ui.onPartyInvited(m));
@@ -3979,7 +4474,10 @@ export class WorldScene extends Phaser.Scene {
       ui.updateSoul(m);
       ui.setKiep(m.kiep);
     });
-    reg("reborn", (m: RebornMsg) => ui.showReborn(m.kiep));
+    reg("reborn", (m: RebornMsg) => {
+      ui.showReborn(m.kiep);
+      this.momentQueue.push("rebirth", this.time.now);
+    });
     // Ba lựa chọn cuối của truyện (#1703 lát 10-E): `ui` tự làm sạch, tự mở hộp đúng MỘT lần mỗi phiên trang (qua cổng máy chủ gửi lại tin này)
     reg(FINAL_CHOICE_MSG.state, (m: unknown) => ui.onFinalChoiceState(m));
     reg(DUNGEON_MSG.invite, (m: DungeonInviteMsg) => ui.onDungeonInvite(m));
@@ -4053,6 +4551,7 @@ export class WorldScene extends Phaser.Scene {
       this.corrX = 0;
       this.corrY = 0;
       this.snapMe = true;
+      this.momentsFrom = this.time.now;
       // Chết thường: đóng mọi bảng ở MỖI lần (cố ý). Ở Hoàng Tuyền (`dead` giữ true) thì KHÔNG đóng lặp lại: sẽ đóng cả hộp xác nhận Đầu thai (#2328, `dead-modals.ts`)
       if (shouldCloseModalsWhileDead(me.dead, ui.isLimboOpen())) ui.closeAllModals();
       return;
@@ -4138,14 +4637,20 @@ export class WorldScene extends Phaser.Scene {
     // Hệ số tăng tốc / tê cóng: CÙNG `moveSpeedMul` với server (`applyInputs`), nên đoán trước khớp
     const speed =
       statsFor(me.realm, me.tier, me).speed * this.status.speedMul(now) * (TICK_MS / 1000);
+    const { predX: x0, predY: y0 } = this;
     ({ x: this.predX, y: this.predY } = this.map.moveWithCollision(
-      this.predX,
-      this.predY,
+      x0,
+      y0,
       dx * speed,
       dy * speed,
       PLAYER_RADIUS,
     ));
     this.facing = Math.atan2(dy, dx);
+    if (this.strides.walk(Math.hypot(this.predX - x0, this.predY - y0)))
+      sound.step(
+        this.map.tileAt(Math.floor(this.predX / TILE), Math.floor(this.predY / TILE)),
+        this.strides.left,
+      );
   }
 
   // ---------------- Vòng lặp vẽ ----------------
@@ -4179,6 +4684,23 @@ export class WorldScene extends Phaser.Scene {
     this.stepOcclusion(deltaMs);
     this.stepScenery();
     this.ground?.step();
+    this.ground?.stepWaves(this.time.now, wavesWanted(window.location.search, getQuality()));
+    this.dungeonGate?.step(this.predX, this.predY, this.time.now, getQuality().reducedMotion);
+    this.kyCanh?.step(this.time.now, getQuality().reducedMotion);
+    this.doTran?.step(this.time.now, getQuality().reducedMotion);
+    if (this.khuDanCu) {
+      const q = getQuality();
+      this.khuDanCu.step(this.time.now, q.tier !== "low" && !q.reducedMotion);
+    }
+    this.critters.step(
+      this,
+      this.map,
+      getQuality(),
+      this.time.now,
+      deltaMs,
+      this.predX,
+      this.predY,
+    );
     this.syncBossBar(this.time.now);
     this.tickAutoTarget();
     this.syncShield();
@@ -4186,6 +4708,7 @@ export class WorldScene extends Phaser.Scene {
     this.syncTargetBtnIdle();
     this.syncLoot();
     this.stepTransientFx(this.time.now);
+    this.npcDt.update(); // NPC nhiều khung (#3114): đổi khung theo giờ (mỗi khung: nhịp 95-190 ms, không để theo `lastAuxSync` 150 ms)
     if (this.time.now - this.lastAuxSync >= 150) {
       this.lastAuxSync = this.time.now;
       this.syncNpcs();
@@ -4320,9 +4843,28 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
+  /** Âm lượng (0..1) của tiếng phát ra ở (x, y): xa người chơi thì nhỏ dần */
+  private hearing(x: number, y: number): number {
+    return distanceVolume(Math.hypot(x - this.predX, y - this.predY));
+  }
+
   private syncAudioZone() {
     const inTown = this.map.inTown(this.predX, this.predY);
-    sound.setZone(inTown ? "town" : "wild");
+    this.townHeard = heardTown(this.map, this.predX, this.predY, this.townHeard);
+    this.breakAsk &&= ui.isActConfirmOpen();
+    sound.setScene({
+      mapId: this.map.def.id,
+      kind: this.map.def.kind,
+      inTown: this.townHeard !== "",
+      boss: this.bossNear,
+      bossLate: this.bossLate,
+      duel: ui.isDuelActive(),
+      tower: ui.isTowerActive(),
+      limbo: ui.isLimboOpen(),
+      sect: ui.isSectOpen(),
+      tribulation: this.breakAsk || performance.now() < this.breakMusicUntil,
+    });
+    sound.prepareCasts(this.skills.equipped());
     ui.setZoneName(inTown ? this.map.townName : this.map.wildName);
   }
 
@@ -4344,9 +4886,156 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
+  /** Dựng cửa bí cảnh ở bản đồ có Thủ môn; nạp lỗi thì không có cửa, vào bí cảnh vẫn như cũ. */
+  private startDungeonGate() {
+    this.dungeonGate?.destroy();
+    this.dungeonGate = undefined;
+    if (this.map.def.id !== GATE_MAP) return;
+    const npc = npcsOfMap(GATE_MAP).find((n) => n.id === GATE_NPC);
+    if (!npc) return;
+    const seq = this.portalSeq;
+    const alive = () => seq === this.portalSeq && this.sys.isActive();
+    void DungeonGate.load(this, npc, ui.isLowFx(), alive)
+      .then((g) => (this.dungeonGate = g ?? undefined))
+      .catch(() => {});
+  }
+
+  /** Vẽ dấu nhiệm vụ bằng tờ nhiều khung; `false` khi tờ chưa về (chỗ gọi vẽ chữ trên vòng tròn). */
+  private showQuestMark(ne: NpcEntity, art: MarkArt): boolean {
+    const key = markKey(this, art);
+    if (!key) return false;
+    if (!ne.mark) {
+      ne.mark = this.add.sprite(0, QUEST_MARK_Y, key);
+      ne.root.add(ne.mark);
+      wearMark(ne.mark, art, key, isReducedMotion());
+    } else if (ne.mark.texture.key !== key) wearMark(ne.mark, art, key, isReducedMotion());
+    ne.mark.setVisible(true);
+    return true;
+  }
+
+  /** Quầng dưới món đồ khi tờ của bậc hiếm đã về; nằm dưới icon và tên. */
+  private addLootHalo(le: LootEntity): void {
+    const art = haloArt(ITEM_BY_ID[le.itemId]?.rarity);
+    const key = markKey(this, art);
+    if (!key) return;
+    le.halo = this.add.sprite(0, HALO_Y, key);
+    le.root.addAt(le.halo, 0);
+    wearMark(le.halo, art, key, isReducedMotion());
+  }
+
+  /** Thay hình tròn bằng cổng của vùng khi tờ hình về tới; không có hình hay nạp lỗi thì hình tròn ở lại. */
+  private startPortalArt(gates: readonly PortalView[]) {
+    const seq = ++this.portalSeq;
+    this.portalArt = "";
+    const alive = () => seq === this.portalSeq && this.sys.isActive();
+    void loadPortalSheet(this, this.map.def.id, getQuality().tier === "low", alive)
+      .then((key) => {
+        if (!key || !alive()) return;
+        this.portalArt = key;
+        for (const { p, spr, label } of gates) {
+          const at = portalPlace(p);
+          this.tweens.killTweensOf(spr);
+          spr
+            .setAngle(0)
+            .setTexture(key, 0)
+            .setOrigin(PORTAL_ANCHOR.x / PORTAL_FRAME.w, PORTAL_ANCHOR.y / PORTAL_FRAME.h)
+            .setPosition(at.x, at.y)
+            .setDepth(at.depth);
+          if (!isReducedMotion()) spr.play(key);
+          label.setY(at.labelY);
+        }
+      })
+      .catch(() => {}); // mất mạng: giữ hình tròn
+  }
+
+  /** Đổi bậc đồ hoạ: xuống Thấp thì gỡ ngay hình đòn quái (#2942), lên lại thì xin cho quái đang có mặt. */
+  private syncMonFxTier() {
+    if (getQuality().tier === "low") {
+      this.melee.clear();
+      this.telegraphs.dropSkins();
+      this.bossMoments?.clear(true);
+      this.playerMoments?.clear();
+      this.monFx.release();
+      return;
+    }
+    for (const e of this.monsters.values()) if (e.monKind) this.monFx.want(e.monKind);
+    this.startBossMoments();
+    this.startPlayerMoments();
+  }
+
+  /** Bản đồ có trùm sinh sẵn: tải trước tờ xuất hiện để lần sinh đầu tiên đã có; trùm đang có mặt thì tải đủ. */
+  private startBossMoments() {
+    const isBoss = (id: string) => !!MONSTER_BY_ID[id]?.boss;
+    const cap = this.map.monsterCap;
+    this.wantBossMoments(
+      Object.keys(cap).filter((id) => cap[id]! > 0 && isBoss(id)),
+      true,
+    );
+    const here = [...this.monsters.values()].flatMap((e) => e.monKind ?? []);
+    this.wantBossMoments(here.filter(isBoss));
+  }
+
+  /** Bộ hình khoảnh khắc của nhân vật (#2895): nhẹ, dùng ở mọi bản đồ nên tải sẵn một lần khi vào cảnh. */
+  private startPlayerMoments() {
+    const q = getQuality();
+    if (q.tier === "low" || q.reducedMotion) return;
+    void import("../gfx/player-moment/player-moments")
+      .then(({ PlayerMoments, lifeMoment }) => {
+        if (!this.sys.isActive()) return;
+        this.lifeMomentOf = lifeMoment;
+        this.playerMoments ??= new PlayerMoments(this, getQuality, BODY_FOOT_Y);
+        this.playerMoments.want();
+      })
+      .catch(() => {}); // mất mạng: giữ hiệu ứng cũ
+  }
+
+  /** Phát khoảnh khắc `id` trên người `by`; `false` (chưa có hình, người ngoài màn hình...) thì chỗ gọi giữ hạt cũ. */
+  private playPlayerMoment(id: PlayerMoment, by: string): boolean {
+    const e = this.players.get(by);
+    if (!e?.root.visible) return false;
+    const behind = () => e.breakAnim !== undefined;
+    return this.playerMoments?.play(id, e.root, by === this.sid, this.time.now, behind) ?? false;
+  }
+
+  /** Màn chuyển cảnh khép vào / mở ra từ chỗ mình đứng trên màn hình. */
+  private aimTransition() {
+    const at = this.players.get(this.sid)?.root;
+    const v = this.cameras.main.worldView;
+    if (at && v.width > 0) ui.aimTransition((at.x - v.x) / v.width, (at.y - v.y) / v.height);
+  }
+
+  /** Sắp sang bản đồ `to`: người khép vào kén sáng trong lúc màn chuyển cảnh khép (`main.ts` `travelTo`). Đấu trường và đầu thai thì không. */
+  public playPortalIn(to: GameMap) {
+    this.aimTransition();
+    if (mapPackId(this.map.def.id) === mapPackId(to.def.id)) return;
+    if (this.me()?.dead || this.momentQueue.has("rebirth")) return;
+    this.playPlayerMoment("portalIn", this.sid);
+  }
+
+  /** Gục -> hồn lìa xác, sống lại -> chồi non; bị hạ trong thách đấu thì không. Gọi mỗi khung cho mọi người chơi đang hiện. */
+  private syncLifeMoment(e: Entity, id: string, dead: boolean, duel: boolean) {
+    if (duel) e.duelAt = this.time.now;
+    const recentDuel = e.duelAt !== undefined && this.time.now - e.duelAt < DUEL_KO_MS + 1000; // cờ `duel` tắt trước khi trạng thái gục tới
+    const m = this.lifeMomentOf?.(e.wasDead, dead, recentDuel);
+    e.wasDead = dead;
+    if (m) this.playPlayerMoment(m, id);
+  }
+
+  private wantBossMoments(kinds: readonly string[], appearOnly = false) {
+    const q = getQuality();
+    if (kinds.length === 0 || q.tier === "low" || q.reducedMotion) return;
+    void import("../gfx/boss-moment/boss-moments")
+      .then(({ BossMoments }) => {
+        if (!this.sys.isActive()) return;
+        this.bossMoments ??= new BossMoments(this, getQuality);
+        for (const kind of kinds) this.bossMoments.want(kind, appearOnly ? ["appear"] : undefined);
+      })
+      .catch(() => {}); // mất mạng: giữ hiệu ứng cũ
+  }
+
   /** Cổng truyền tống xoáy: đốm sáng tím trôi lên từ hai điểm quay quanh cổng (ngân sách hiệu ứng, ưu tiên 0). */
   private emitPortalSwirls() {
-    if (ui.isLowFx()) return;
+    if (ui.isLowFx() || this.portalArt) return; // tờ cổng đã có xoáy riêng, đúng màu của vùng
     const now = this.time.now;
     for (const p of this.map.portals) {
       if (!this.inView(p.x, p.y, 48)) continue;
@@ -4375,15 +5064,17 @@ export class WorldScene extends Phaser.Scene {
       const style = npcMarkerStyle(marker);
       if (style) {
         // "?" (đã đủ, về trả) VÀNG tươi và to hơn "!" (mục 66): npc-marker.ts
-        ne.markerText.setText(marker).setVisible(true).setColor(style.text).setScale(style.scale);
+        const drawn = this.showQuestMark(ne, QUEST_ART[marker as NpcMarkerKind]);
+        ne.markerText.setText(marker).setVisible(!drawn).setColor(style.text).setScale(style.scale);
         ne.markerAura
-          .setVisible(true)
+          .setVisible(!drawn)
           .setFillStyle(style.aura, style.auraAlpha)
           .setStrokeStyle(1.6, style.aura, 0.9)
           .setScale(style.scale);
       } else {
         ne.markerText.setVisible(false);
         ne.markerAura.setVisible(false);
+        ne.mark?.setVisible(false);
       }
 
       const d = Math.hypot(ne.x - this.predX, ne.y - this.predY);
@@ -4404,6 +5095,13 @@ export class WorldScene extends Phaser.Scene {
     // như Thủ Môn: rời tầm Thợ Tóc mà hộp đang mở cho (hoặc sang NPC khác) thì hộp tự đóng; hộp thử `window.__mockSalon` mở cho NPC không thuộc `COSMETIC_NPCS` không bị đóng ở khung kế
     if (ui.isSalonOpen() && isSalonNpc(ui.getSalonNpc()) && bestNpc?.id !== ui.getSalonNpc())
       ui.toggleSalon(false);
+    // như Thợ Tóc: rời tầm người bán phục sức mà hộp đang mở cho (hoặc sang NPC khác) thì hộp tự đóng; hộp thử `window.__mockCosShop` mở cho NPC không thuộc `COSMETIC_NPCS` không bị đóng ở đây
+    if (
+      ui.isCosShopOpen() &&
+      isCosShopNpc(ui.getCosShopNpc()) &&
+      bestNpc?.id !== ui.getCosShopNpc()
+    )
+      ui.toggleCosShop(false);
     if (bestNpc) {
       const npcDef = NPC_BY_ID[bestNpc.id];
       ui.talkPrompt(npcDef?.name ?? "");
@@ -4412,11 +5110,6 @@ export class WorldScene extends Phaser.Scene {
       if (ui.isForgeModalOpen()) ui.toggleForgeModal(false);
       if (ui.isShopModalOpen()) ui.toggleShopModal(false);
     }
-  }
-
-  /** Bán kính tính từ tâm trấn ứng với ngưỡng dangerAt(x, y) = minDanger */
-  private dangerRadiusPx(minDanger: number): number {
-    return this.map.dangerRadius(minDanger);
   }
 
   /** Tìm con quái gần nhất cùng loại trong state.monsters; nếu chưa có thì chỉ ra vòng minDanger theo hướng đang đứng. */
@@ -4435,25 +5128,12 @@ export class WorldScene extends Phaser.Scene {
 
     const def = MONSTER_BY_ID[monsterKind];
     if (!def) return null;
-    const ringR = Math.max(this.map.townPx.r + 48, this.dangerRadiusPx(def.minDanger) + 32);
     const fromTownDist = Math.hypot(this.predX - this.map.townPx.x, this.predY - this.map.townPx.y);
     const dirAngle =
       fromTownDist > 16
         ? Math.atan2(this.predY - this.map.townPx.y, this.predX - this.map.townPx.x)
         : this.facing;
-    const pad = TILE * 2;
-    return {
-      x: Phaser.Math.Clamp(
-        this.map.townPx.x + Math.cos(dirAngle) * ringR,
-        pad,
-        this.map.worldW - pad,
-      ),
-      y: Phaser.Math.Clamp(
-        this.map.townPx.y + Math.sin(dirAngle) * ringR,
-        pad,
-        this.map.worldH - pad,
-      ),
-    };
+    return huntPoint(this.map, dirAngle, def.minDanger);
   }
 
   private resolveQuestTarget(questId: string): { x: number; y: number; hop?: NavHop } | null {
@@ -4859,25 +5539,49 @@ export class WorldScene extends Phaser.Scene {
       const tr = (e.speedTrack ??= newSpeedTrack());
       const v = stepSpeedTrack(tr, e.root.x, e.root.y, this.time.now);
       tr.running = nextRunning(tr.running, isMoving ? v : 0, ext?.base ?? 0);
+      const casting = e.cast !== undefined && this.time.now < e.cast.until;
+      if (
+        e.breakAnim &&
+        (state !== "idle" || casting || !breakAnimActive(e.breakAnim, this.time.now))
+      )
+        this.dropBreakAnim(e); // bị ngắt là thôi hẳn, không phát lại từ đầu khi đứng yên
       const avState = avatarWantedState(state, e.cast, this.time.now, {
+        breaking: e.breakAnim !== undefined,
         meditating: ext?.meditating === true,
         running: tr.running,
       });
+      // Tám phía khi gói có hàng chéo (kể cả đòn: vệt theo `vet` của bảng neo, `syncFxTrail`); bốn phía như cũ khi không (gói bản 1: hành vi KHÔNG đổi)
+      const av = avatarDirFor(angle, dir, this.avatar.diagonals(e.avatarLook), e.dir8);
+      e.dir8 = av.dir8;
       const f = this.avatar.frame(
         (e.avatarUser ??= {}),
         e.avatarLook,
         avState,
-        dir,
+        av.dir,
         e.avatarShown === true,
         this.time.now,
         -(e.distMe ?? 0),
       );
       if (f.step === "use" && f.anim) {
         this.setAvatarShown(e, true);
+        if (e.breakAnim) {
+          if (f.state !== "dot_pha")
+            this.dropBreakAnim(e); // gói không có tờ đột phá: phát hiệu ứng ngay, không chờ
+          else {
+            markBreakShown(e.breakAnim, this.time.now);
+            if (breakFxDue(e.breakAnim, this.time.now)) {
+              const fx = e.breakAnim.fx!;
+              e.breakAnim.fx = undefined;
+              fx();
+            }
+          }
+        }
         if (e.sprite.anims.currentAnim?.key !== f.anim.key) e.sprite.play(f.anim.key, true);
         e.sprite.setFlipX(f.anim.flip);
         // vệt theo ĐÚNG hoạt ảnh thân đang phát (gói thiếu thân niệm chiêu thì thân lùi về `slash`, vệt cũng vậy)
-        this.syncFxTrail(e, who === "me", f.state ?? avState, dir);
+        // dời hình theo khung (`doi`: lao tới, nhảy) TRƯỚC vệt: vệt đặt theo vị trí sprite đã dời nên bám theo thân
+        this.syncFrameShift(e, f.state ?? avState, av.dir);
+        this.syncFxTrail(e, who === "me", f.state ?? avState, dir, av.dir);
         return;
       }
       if (f.step === "keep") return;
@@ -4913,12 +5617,43 @@ export class WorldScene extends Phaser.Scene {
    * `-lề` so với khung thân (tâm ô trùng tâm khung: cùng gốc quay `origin` quy đổi theo lề), lật theo hướng `left`, luôn NGAY TRÊN thân. Hiện nay chỉ `slash` có thân
    * (gói L0: idle / walk / slash); tư thế niệm chiêu tự chạy khi thân `cast_*` vào. Giảm chuyển động tắt hẳn; bậc Thấp chỉ người của mình; trần `FX_TRAIL_MAX`.
    */
-  private syncFxTrail(e: Entity, isMe: boolean, state: string, dir: AvatarDir) {
+  private syncFxTrail(
+    e: Entity,
+    isMe: boolean,
+    state: string,
+    dir: AvatarDir,
+    /** Hướng của hình ghép (tám phía khi gói v2 có hàng chéo); thiếu thì như `dir`. */
+    dirAv: AvatarDir | Dir8 = dir,
+  ) {
     const store = this.fxStore;
     const idx = (e.sprite.anims.currentFrame?.index ?? 0) - 1; // chỉ số khung Phaser tính từ 1
-    const f = store && idx >= 0 ? fxFrameOf(store, state, dir, idx) : null;
+    // Gói v2: MỖI khung bảng neo tự khai vệt (`vet`: tờ, cột, dời), tờ mới `-len` / `-cheo` cho hướng lên và hai góc chéo (`vetFrameV2`); gói bản 1: tra theo chỉ số khung thân như cũ.
+    // Gói v2 mà khung không khai vệt thì KHÔNG vẽ (không lùi về cách cũ: chỉ số khung v2 không ứng với cột tờ cũ).
+    let anim = "";
+    let draw: VetFrame["draw"] | null = null;
+    let ready: VetReady | null = null;
+    let dx = 0;
+    let dy = 0;
+    const va = idx >= 0 && e.avatarLook ? this.avatar?.v2Anchors(e.avatarLook) : null;
+    if (va) {
+      const v = vetFrameV2({ old: store, plain: this.vetStore }, va, dirAv, state, idx);
+      if (v) {
+        anim = v.sheet;
+        draw = v.draw;
+        ready = v.ready;
+        dx = v.dx;
+        dy = v.dy;
+      }
+    } else if (store && idx >= 0) {
+      const o = fxFrameOf(store, state, dir, idx);
+      if (o) {
+        anim = o.anim;
+        draw = o.draw;
+        ready = o.ready;
+      }
+    }
     // Hàm này chạy mỗi lần `updatePlayerAnim` cho MỌI người chơi: không có ô vệt thì thoát NGAY (không đếm), và đếm bằng vòng lặp (không dựng mảng mới trong vòng nóng)
-    if (!f) {
+    if (!draw || !ready) {
       this.hideFxTrail(e);
       return;
     }
@@ -4929,12 +5664,12 @@ export class WorldScene extends Phaser.Scene {
       this.hideFxTrail(e);
       return;
     }
-    const { sheet } = f.ready;
-    // chiêu có hệ thì nhuộm ba sắc quy ước của tờ sang dải màu hệ (một texture cho mỗi cặp tờ x hệ, dựng lười MỘT lần); đòn đánh thường `slash` giữ sắc gốc
-    const element = f.anim === "slash" ? undefined : e.castElement;
-    const key = fxTextureKey(f.anim, element);
+    const { sheet } = ready;
+    // chiêu có hệ thì nhuộm ba sắc quy ước của tờ sang dải màu hệ (một texture cho mỗi cặp tờ x hệ, dựng lười MỘT lần); đòn đánh thường `slash` (và `slash-len`) giữ sắc gốc
+    const element = anim === "slash" || anim.startsWith("slash-") ? undefined : e.castElement;
+    const key = fxTextureKey(anim, element);
     if (!this.textures.exists(key)) {
-      const image = tintedFxImage(f.ready, element);
+      const image = tintedFxImage(ready, element);
       const c = document.createElement("canvas");
       c.width = image.w;
       c.height = image.h;
@@ -4946,8 +5681,8 @@ export class WorldScene extends Phaser.Scene {
       this.textures.addCanvas(key, c);
     }
     const tex = this.textures.get(key);
-    const frame = `${f.draw.sx},${f.draw.sy}`;
-    if (!tex.has(frame)) tex.add(frame, 0, f.draw.sx, f.draw.sy, f.draw.sw, f.draw.sh);
+    const frame = `${draw.sx},${draw.sy}`;
+    if (!tex.has(frame)) tex.add(frame, 0, draw.sx, draw.sy, draw.sw, draw.sh);
     const img = e.fxTrail ?? this.add.image(0, 0, key, frame);
     if (!e.fxTrail) {
       e.fxTrail = img;
@@ -4960,9 +5695,51 @@ export class WorldScene extends Phaser.Scene {
       (sheet.margin.x + s.originX * sheet.body.w) / sheet.cell.w,
       (sheet.margin.y + s.originY * sheet.body.h) / sheet.cell.h,
     );
-    img.setPosition(s.x, s.y).setScale(s.scaleX, s.scaleY).setAlpha(s.alpha);
-    img.setFlipX(f.draw.flipX).setVisible(true);
+    img
+      .setPosition(s.x + dx * s.scaleX, s.y + dy * s.scaleY)
+      .setScale(s.scaleX, s.scaleY)
+      .setAlpha(s.alpha);
+    img.setFlipX(draw.flipX).setVisible(true);
     this.fxShown.add(e);
+  }
+
+  /** Chỗ nhận độ dời khung đang tính (một đối tượng dùng lại: vòng nóng không cấp object). */
+  private readonly shiftScratch: FrameShift = { x: 0, y: 0, lift: 0, bongX: 0, bongY: 0 };
+
+  /**
+   * Dời HÌNH theo khung của gói v2 (`doi` của bảng neo: chém lao tới, đâm phóng người, bậc cao nhảy lên): sprite lệch `(x, y - cao)`, bóng lệch `(dx + can, dy)` và KHÔNG theo `cao` nên người
+   * rời đất còn bóng ở lại mặt đất. Chỉ là hình: vị trí thật, ô trúng đòn, nhãn / thanh máu không đổi. Giảm chuyển động hoặc gói bản 1 / khung không có `doi` thì về 0.
+   */
+  private syncFrameShift(e: Entity, state: string, dirAv: AvatarDir | Dir8) {
+    const idx = (e.sprite.anims.currentFrame?.index ?? 0) - 1; // chỉ số khung Phaser tính từ 1
+    const a = idx >= 0 && e.avatarLook ? this.avatar?.v2Anchors(e.avatarLook) : null;
+    const s = this.shiftScratch;
+    if (a && !getQuality().reducedMotion) frameShiftInto(s, a, dirAv, state, idx);
+    else s.x = s.y = s.bongX = s.bongY = 0;
+    this.applyFrameShift(e, s.x, s.y, s.bongX, s.bongY);
+  }
+
+  /** Áp độ dời mới lên sprite và bóng bằng PHẦN CHÊNH so với lần trước (đường khác như `stepTween` ghi `y` tuyệt đối đã cộng `doiY`). */
+  private applyFrameShift(e: Entity, x: number, y: number, bx: number, by: number) {
+    const px = e.doiX ?? 0;
+    const py = e.doiY ?? 0;
+    const pbx = e.doiBX ?? 0;
+    const pby = e.doiBY ?? 0;
+    if (x === px && y === py && bx === pbx && by === pby) return;
+    e.sprite.x += x - px;
+    e.sprite.y += y - py;
+    if (e.shadow) {
+      e.shadow.x += bx - pbx;
+      e.shadow.y += by - pby;
+    }
+    e.doiX = x;
+    e.doiY = y;
+    e.doiBX = bx;
+    e.doiBY = by;
+  }
+
+  private resetFrameShift(e: Entity) {
+    if (e.doiX || e.doiY || e.doiBX || e.doiBY) this.applyFrameShift(e, 0, 0, 0, 0);
   }
 
   private hideFxTrail(e: Entity) {
@@ -4974,6 +5751,7 @@ export class WorldScene extends Phaser.Scene {
   private setAvatarShown(e: Entity, on: boolean) {
     if ((e.avatarShown === true) === on) return;
     e.avatarShown = on;
+    if (!on) this.resetFrameShift(e); // bản dựng sẵn không có `doi`: trả sprite / bóng về chỗ cũ
     const p = e.pid === undefined ? undefined : this.state.players.get(e.pid);
     if (!p) return;
     e.lastEquipKey = undefined;
@@ -5153,6 +5931,7 @@ export class WorldScene extends Phaser.Scene {
         e.root.x += (e.tx - e.root.x) * k;
         e.root.y += (e.ty - e.root.y) * k;
         if (!this.inView(e.root.x, e.root.y, 48)) {
+          e.wasDead = undefined; // gục lúc khuất mắt: khi thấy lại không phát muộn
           if (e.root.visible) e.root.setVisible(false);
           if (e.sprite.anims.isPlaying) e.sprite.anims.pause();
           return;
@@ -5195,8 +5974,21 @@ export class WorldScene extends Phaser.Scene {
         }
       }
       e.root.setDepth(e.root.y);
+      this.syncLifeMoment(e, id, Boolean(p.dead), Boolean(p.duel));
+      const veil = isMe ? this.playerMoments?.veil(e.root) : undefined;
       if (isMe) {
-        e.root.setAlpha(p.dead ? 0.35 : 1);
+        e.root.setAlpha(veil?.body ? 0 : p.dead ? 0.35 : 1);
+        // Dấu hiệu trạng thái của chính mình (TR, cả có lợi): máy chủ chỉ gửi danh sách cho chủ (`StatusMsg`), người khác không có `fx` công khai nên chỉ mình thấy hình.
+        // Không dính gì thì `sync(..., 0)` chỉ tra một WeakMap (không cấp phát); huy hiệu DOM của mình vẫn là kênh chính, hình chỉ là dấu thêm trên thân.
+        let mask = 0;
+        let own: TrOwn | undefined;
+        if (!this.status.empty) {
+          const ids: string[] = [];
+          own = { ids, sprite: e.sprite };
+          for (const st of this.status.active(performance.now())) ids.push(st[0]);
+          mask = statusMask(ids);
+        }
+        this.trLayer.sync(e.root, mask, PLAYER_RADIUS, own);
       }
       const showAura = Boolean(p.meditating && !lowFx);
       e.aura!.setVisible(showAura);
@@ -5220,7 +6012,8 @@ export class WorldScene extends Phaser.Scene {
         }
       }
       const distToMe = isMe ? 0 : Math.hypot(e.root.x - this.predX, e.root.y - this.predY);
-      const showLabel = labelVisible(isMe, hideNames, distToMe, getQuality().nameLabelRadius);
+      const showLabel =
+        !veil?.label && labelVisible(isMe, hideNames, distToMe, getQuality().nameLabelRadius);
       this.syncShadow(e);
       e.label!.setVisible(showLabel);
       if (showLabel) {
@@ -5258,10 +6051,31 @@ export class WorldScene extends Phaser.Scene {
       if (!seen.has(id)) {
         if (e.avatarUser) this.avatar?.unbind(e.avatarUser);
         this.fxShown.delete(e); // không giữ thực thể đã huỷ (nit của A ở #2401)
+        this.trLayer.release(e.root); // hình trạng thái của mình (nếu có): huỷ + trả sổ
         e.root.destroy();
         this.players.delete(id);
       }
     this.avatar?.tick(this.time.now); // ghép các hàng đang chờ trong ngân sách + tải trang lên GPU (tối đa N trang mỗi khung)
+  }
+
+  /** Quái nằm ngay gốc vùng báo vừa nhận là con đang gồng: trong `ms` đó nó không được khuất sau cây (#2938). */
+  private markWarning(m: { x: number; y: number; ms: number }) {
+    const until = this.time.now + Math.min(m.ms, WARN_MAX_MS);
+    for (const e of this.monsters.values())
+      if (laNguonBaoDon(e.tx, e.ty, m.x, m.y)) e.warnUntil = Math.max(e.warnUntil ?? 0, until);
+  }
+
+  /** Xếp lớp theo `y`; trùm và quái đang gồng đòn thì nâng lên trên cây che nó (#2938, `LootDepth.unit`). */
+  private monsterDepth(e: Entity, boss: boolean): number {
+    const seeThrough = boss || (e.warnUntil !== undefined && this.time.now < e.warnUntil);
+    if (!seeThrough || !this.lootDepth) return e.root.y;
+    // hình quái phủ phía trên chân như ở `stepOcclusion`: sprite đặt ở y = -12 so với gốc
+    return this.lootDepth.unit(
+      e.root.x,
+      e.root.y,
+      e.sprite.displayWidth / 2,
+      12 + e.sprite.displayHeight / 2,
+    );
   }
 
   private syncMonsters(k: number) {
@@ -5275,6 +6089,20 @@ export class WorldScene extends Phaser.Scene {
         e = this.makeEntity(`mon-${m.kind}`, m.x, m.y, false, monsterShadow(def.radius), m.kind);
         e.monKind = m.kind;
         this.resetMonTint(e); // quái mượn hình (`MonsterKind.art.tint`): nhuộm màu riêng ngay từ lúc sinh
+        this.monFx.want(m.kind);
+        sound.prepareMon(m.kind, def.boss);
+        if (def.boss) {
+          const dist = Math.hypot(m.x - this.predX, m.y - this.predY);
+          const settledMs = this.time.now - this.momentsFrom;
+          this.bossMoments?.appear(
+            m.kind,
+            e.root,
+            { dist, hp: m.hp, maxHp: m.maxHp, settledMs },
+            this.time.now,
+            e.shadow?.y, // bóng nằm ngang chân
+          );
+          this.wantBossMoments([m.kind]);
+        }
         const monPack = packOfKind(m.kind);
         if (monPack) this.wantMonsterPack(monPack); // quái thuộc gói xuất hiện ở bản đồ khác (vd trùm thế giới): xin gói
         e.monAnim = newMonAnimClock();
@@ -5328,7 +6156,7 @@ export class WorldScene extends Phaser.Scene {
         pose,
       );
       this.syncShadow(e);
-      e.root.setDepth(e.root.y);
+      e.root.setDepth(this.monsterDepth(e, !!def.boss));
       e.sprite.setFlipX(Math.cos(m.angle) < 0);
       if (e.eliteAura) {
         // Nhịp chung của cảnh (không tween riêng từng con); giảm chuyển động thì đứng yên
@@ -5346,11 +6174,14 @@ export class WorldScene extends Phaser.Scene {
         elite || m.hp < m.maxHp,
         elite,
       );
-      this.syncMonsterStatus(e, m.fx, m.mark, def.radius, !!def.boss || elite);
+      // hình trạng thái (TR) thay chấm của trạng thái ĐÃ có hình; phần còn lại giữ chấm
+      const trReady = this.trLayer.sync(e.root, typeof m.fx === "number" ? m.fx : 0, def.radius);
+      this.syncMonsterStatus(e, m.fx, m.mark, def.radius, !!def.boss || elite, trReady);
       if (def.boss) this.syncBossArmor(e, id, def.radius);
     });
     for (const [id, e] of this.monsters) {
       if (seen.has(id)) continue;
+      this.trLayer.release(e.root); // hình trạng thái của quái này: huỷ + trả sổ (không để sót bản ghi khi `root` bị huỷ)
       this.stepTween(e, false, false, true, -1, -1); // gục: trả sprite về tỉ lệ gốc (nhát chí mạng đang nén dở thì không kẹt tỉ lệ lệch)
       if (e.bossGlow) {
         e.bossGlow = 0;
@@ -5361,11 +6192,15 @@ export class WorldScene extends Phaser.Scene {
         // Chỉ khi còn gần mình: quái rời vùng nhìn của server (xa hơn 1100 px) cũng biến khỏi state nhưng KHÔNG gục
         if (isMonsterDeath(Math.hypot(e.root.x - this.predX, e.root.y - this.predY))) {
           // Trùm nổ lớn hơn, quái Kim Đan đổi màu hạt, quái cũ như trước (gfx/fx/combat-fx.ts `planMonsterDeath`)
+          // Trùm có tờ gục riêng (#2900) thì tờ đó thay hạt
           const death = planMonsterDeath(e.monKind);
-          this.fx.play(death.recipe, e.root.x, e.root.y - 8, {
-            priority: death.priority,
-            tint: death.tint,
-          });
+          sound.mon(e.monKind, "guc", this.hearing(e.root.x, e.root.y));
+          if (MONSTER_BY_ID[e.monKind ?? ""]?.boss) sound.bossDown();
+          if (!this.bossMoments?.play(e.monKind, "fall", e.root, this.time.now, e.shadow?.y))
+            this.fx.play(death.recipe, e.root.x, e.root.y - 8, {
+              priority: death.priority,
+              tint: death.tint,
+            });
         }
         const dieKey = e.monKind ? monAnimKey(e.monKind, "die") : "";
         if (e.motion?.has("die") && !animReducedMotion()) {
@@ -5417,6 +6252,7 @@ export class WorldScene extends Phaser.Scene {
       }
       this.monsters.delete(id);
       this.bossFx.forget(id);
+      this.ctLayer.cancel(id, true); // trùm chết / bị gỡ: hình chiêu của nó (kể cả giáp đang lặp) không còn đáng vẽ
     }
   }
 
@@ -5433,7 +6269,12 @@ export class WorldScene extends Phaser.Scene {
     });
     const me = this.hasMe ? { x: this.predX, y: this.predY } : null;
     const pick = pickBossForBar(cands, me, { always: isDungeonMap(this.map.def.id) });
-    this.bossBar.update(pick ? this.bossFx.modelOf(pick, now) : null);
+    this.bossNear = pick !== null;
+    const model = pick ? this.bossFx.modelOf(pick, now) : null;
+    this.bossLate = model !== null && model.phase > 0 && model.phase === model.phaseCount - 1;
+    this.bossBar.update(model);
+    // Hình chiêu trùm CT (#2987): trùm gần người chơi thì tải sẵn tờ của nó, để lần vận chiêu đầu tiên đã có hình
+    if (pick) this.ctLayer.prefetch(pick.kind);
   }
 
   /** Phát hoạt ảnh theo máy trạng thái (gfx/anim/mon-anim.ts); chỉ đổi khi trạng thái đổi. */
@@ -5522,8 +6363,10 @@ export class WorldScene extends Phaser.Scene {
         le.z = this.lootDepth?.at(l.x, l.y) ?? l.y - 2;
       }
       le.root.setDepth(le.z);
-      le.ring.setVisible(!lowFx);
-      if (!lowFx) {
+      if (!le.halo && !lowFx) this.addLootHalo(le);
+      le.halo?.setVisible(!lowFx);
+      le.ring.setVisible(!lowFx && !le.halo);
+      if (le.ring.visible) {
         const s = 1 + 0.3 * this.lootWave;
         le.ring.setScale(s, s).setAlpha(0.18 + 0.17 * this.lootWave);
       }
@@ -5602,9 +6445,9 @@ export class WorldScene extends Phaser.Scene {
       .setAlpha(Math.min(1, 0.35 + 0.65 * Math.min(1, a.frac * 3)) * (0.75 + 0.25 * pulse));
   }
 
-  /** Trả màu của sprite quái về MÀU GỐC của nó: quái mượn hình có `art.tint` thì nhuộm lại màu đó, còn lại bỏ nhuộm. */
+  /** Trả màu của sprite quái về MÀU GỐC của nó: quái mượn hình có `art.tint` thì nhuộm lại màu đó, còn lại bỏ nhuộm. Quái đang vẽ bằng gói nhiều khung có hình RIÊNG đúng màu nên không nhuộm. */
   private resetMonTint(e: Entity): void {
-    const tint = e.monKind ? MONSTER_BY_ID[e.monKind]?.art?.tint : undefined;
+    const tint = e.monKind && !e.motion ? MONSTER_BY_ID[e.monKind]?.art?.tint : undefined;
     if (tint === undefined) e.sprite.clearTint();
     else e.sprite.setTint(tint);
   }
@@ -5654,7 +6497,7 @@ export class WorldScene extends Phaser.Scene {
       e.tweenActive = false;
     } else e.tweenActive = true;
     e.sprite.setScale(t.sx, t.sy);
-    e.sprite.y = (e.spriteBaseY ?? 0) + t.dy + footPlant(e.sprite.height, t.sy);
+    e.sprite.y = (e.spriteBaseY ?? 0) + t.dy + footPlant(e.sprite.height, t.sy) + (e.doiY ?? 0);
   }
 
   /** Đã bao lâu kể từ lúc người chơi bắt đầu bị đánh (tween), -1 nếu không (mốc 0 = chưa từng, không tính từ đầu cảnh). */
@@ -5731,7 +6574,15 @@ export class WorldScene extends Phaser.Scene {
    * Huy hiệu trạng thái có hại trên đầu quái từ `Monster.fx` (mặt nạ bit công khai, #559): chỉ vẽ lại khi mặt nạ ĐỔI (hiếm), Graphics dựng lười ở lần đầu cần.
    * Máy chủ cũ chưa có `fx` (undefined) hoặc giá trị rác thì coi như 0. Trùm có tên ở -radius-22 nên hàng chấm nằm cao hơn một nấc.
    */
-  private syncMonsterStatus(e: Entity, fx: unknown, mark: unknown, radius: number, boss: boolean) {
+  private syncMonsterStatus(
+    e: Entity,
+    fx: unknown,
+    mark: unknown,
+    radius: number,
+    boss: boolean,
+    /** mặt nạ bit các trạng thái ĐANG vẽ bằng hình TR (không vẽ chấm cho các bit này) */
+    trReady = 0,
+  ) {
     const mask = typeof fx === "number" && Number.isInteger(fx) && fx > 0 ? fx : 0;
     // DẤU hệ (`Monster.mark`, mục 51 CT2): chỉ số 1-9; máy chủ cũ chưa có trường (undefined) hoặc giá trị rác thì coi như 0. Nhớ dấu cuối còn thấy để vụ nổ combo biết màu
     // (máy chủ gỡ dấu cùng lúc đánh nên lúc `dmg.combo` tới state có thể đã về 0).
@@ -5741,24 +6592,30 @@ export class WorldScene extends Phaser.Scene {
       e.lastMark = mk;
       e.lastMarkAt = this.time.now;
     }
-    const key = mask * 16 + mk;
+    const ready = trReady & mask;
+    // dấu hệ có hình (TR-16) thì đứng cuối hàng chấm thay vòng màu; chưa nạp / bậc Thấp thì vẫn vòng màu
+    const markImg = this.trLayer.syncMark(e.root, mk);
+    const key = ((mask * 16 + mk) * 128 + ready) * 2 + (markImg ? 1 : 0);
     if (key === (e.lastFx ?? 0)) return;
     e.lastFx = key;
-    const pips = pipsOf(mask, mk);
-    e.pipCount = pips.length;
-    e.pipText = pipsLabel(pips);
+    const all = pipsOf(mask & ~ready, mk);
+    e.pipCount = all.length;
+    e.pipText = pipsLabel(all);
+    e.pipTop = all.length ? pipRowTop(radius, boss) + (markImg ? MARK_ICON_R - PIP_R - 2 : 0) : 0;
+    const pips = markImg ? all.slice(0, -1) : all;
+    const rowY = -radius - (boss ? PIP_ROW_Y_BOSS : PIP_ROW_Y);
+    const row = markRow(pips.length);
+    markImg?.setPosition(row.markX, rowY);
     if (pips.length === 0) {
-      e.pipTop = 0;
       e.statusG?.clear().setVisible(false);
       return;
     }
-    e.pipTop = pipRowTop(radius, boss);
     if (!e.statusG) {
       e.statusG = this.add.graphics();
       e.root.add(e.statusG);
     }
     e.statusG.setVisible(true);
-    drawPips(e.statusG, pips, -radius - (boss ? PIP_ROW_Y_BOSS : PIP_ROW_Y));
+    drawPips(e.statusG, pips, rowY, markImg ? row.pipDx : 0);
     e.pipDraws = (e.pipDraws ?? 0) + 1;
   }
 
@@ -5771,7 +6628,7 @@ export class WorldScene extends Phaser.Scene {
     return {
       n: e.pipCount ?? 0,
       text: e.pipText ?? "",
-      visible: !!e.statusG?.visible,
+      visible: (e.pipCount ?? 0) > 0,
       draws: e.pipDraws ?? 0,
     };
   }
@@ -5861,10 +6718,27 @@ export class WorldScene extends Phaser.Scene {
 
   private stepTransientFx(now: number) {
     // 0. Báo trước đòn + đạn của quái: vẽ lại theo đồng hồ cảnh (vị trí đạn tính từ lúc bắn, không từ khung)
+    this.bossMoments?.update(now);
+    // hàng chờ thường trống: khỏi đọc DOM (`isWorldCovered`) mỗi khung
+    if (!this.momentQueue.empty) {
+      const mine = this.players.get(this.sid)?.root;
+      const busy = !mine || this.playerMoments?.busy(mine) === true; // trả rồi nhận nhiệm vụ kế: phát lần lượt
+      const waiting = this.momentQueue.take(
+        now,
+        busy || this.isReconnecting || ui.isWorldCovered(),
+      );
+      if (waiting === "portalOut") this.aimTransition();
+      if (waiting) this.playPlayerMoment(waiting, this.sid);
+    }
+    this.playerMoments?.update(now);
+    this.melee.update(now);
     this.telegraphs.update(now);
     this.pbolts.update(now);
     this.windups.update(now);
     this.persists.update(now);
+    this.hu.update(now);
+    this.ctLayer.update(now);
+    this.auras.update(now);
 
     // 1. Vệt chém (180ms)
     for (let i = this.activeSlashes.length - 1; i >= 0; i--) {
@@ -5911,6 +6785,7 @@ export class WorldScene extends Phaser.Scene {
       this.recordCombat();
     }
     if (!m.toPlayer) this.recentHit.set(m.target, this.time.now);
+    if (m.toPlayer) this.telegraphs.boltHit(m.x, m.y + 20, this.time.now); // máy chủ gửi y cao hơn chân 20 px (chỗ hiện số)
     if (!this.inView(m.x, m.y, 96)) return;
     if (!animReducedMotion()) {
       if (m.toPlayer) {
@@ -5967,6 +6842,9 @@ export class WorldScene extends Phaser.Scene {
         if (mon?.monAnim && !animReducedMotion()) markMonAttack(mon.monAnim, this.time.now);
         if (mon?.motion && !animReducedMotion()) mon.motion.markAttack(this.time.now);
         if (!this.inView(m.x, m.y, 96)) return;
+        sound.mon(mon?.monKind, "danh", this.hearing(m.x, m.y));
+        const art = this.monFx.ready(meleePart(mon?.monKind));
+        if (art) return this.melee.play(art, m.x, m.y, m.angle, this.time.now);
         return this.fxSlash(m.x, m.y, m.angle, 0xff6050, 0.6);
       }
       case "cast": {
@@ -5980,7 +6858,7 @@ export class WorldScene extends Phaser.Scene {
           this.windups.begin(wind, this.time.now);
           return;
         }
-        return this.castVisuals(def, m.by, m.x, m.y, m.angle, m.range);
+        return this.castVisuals(def, m.by, m.x, m.y, m.angle, m.range, m.lv);
       }
       case "chain": {
         // Sét lan (mục 51, CT11b): tia nối tiếp từng đoạn giữa các mục tiêu máy chủ đã chọn, màu theo hệ; client chỉ vẽ, sát thương đã có `dmg`. Tin hỏng: bỏ cả tin
@@ -5988,6 +6866,8 @@ export class WorldScene extends Phaser.Scene {
         const pts = parseChainPts(m.pts);
         if (!def || !pts) return;
         if (!this.inView(m.x, m.y, 480)) return;
+        // Hình chiêu vẽ riêng (HU) nếu tờ đã sẵn: một sprite cho mỗi đoạn; hạt bên dưới VẪN phát
+        this.hu.playChain({ skill: def.id, pts, mine: m.by === this.sid, now: this.time.now });
         return this.playFxPoints(
           planChainFx({
             skill: def,
@@ -6007,6 +6887,13 @@ export class WorldScene extends Phaser.Scene {
         // nhìn thấy khi điểm đầu HOẶC điểm cuối trong tầm (đạn bay ngang màn hình)
         if (!this.inView(p.x, p.y, 480) && !this.inView(end.x, end.y, 480)) return;
         const plan = pboltPlan(p, def.element, p.by === this.sid);
+        // Hình chiêu vẽ riêng (HU): tờ sẵn + có pha bay / trúng thì sprite thay Graphics của viên này (hạt cuối đoạn bên dưới vẫn phát)
+        plan.hu = this.hu.playBolt({
+          skill: def.id,
+          seg: p,
+          mine: plan.mine,
+          now: this.time.now,
+        });
         this.pbolts.add(plan, this.time.now);
         return this.playFxPoints(planPBoltEnd(plan));
       }
@@ -6021,7 +6908,20 @@ export class WorldScene extends Phaser.Scene {
         if (!def || !p) return;
         const near = p.kind === "aura" ? (this.persistAnchor(p.by, false) ?? p) : p;
         if (!this.inView(near.x, near.y, p.r + 160)) return;
-        this.persists.add(persistPlan(p, def, p.by === this.sid), this.time.now);
+        const plan = persistPlan(p, def, p.by === this.sid);
+        // thêm TRƯỚC (vượt trần thì thả sprite của cái bị thay), rồi xin sprite HU cho vùng mới: tờ sẵn thì `PersistLayer` chỉ còn vẽ vòng biên, chưa sẵn thì giữ hình Graphics đầy đủ
+        this.persists.add(plan, this.time.now);
+        this.hu.playPersist({
+          skill: def.id,
+          kind: p.kind,
+          id: p.id,
+          x: p.x,
+          y: p.y,
+          r: p.r,
+          ms: p.ms,
+          mine: plan.mine,
+          now: this.time.now,
+        });
         return;
       }
       case "fxEnd": {
@@ -6029,6 +6929,7 @@ export class WorldScene extends Phaser.Scene {
         const e = parsePersistEnd(m);
         if (!e) return;
         const ended = this.persists.endOne(e.id, e.why, this.time.now);
+        this.hu.endPersist(e.id, e.why, this.time.now);
         if (ended && e.why === "pop")
           this.playFxPoints(planPersistPop(ended.plan, ended.x, ended.y));
         return;
@@ -6036,7 +6937,17 @@ export class WorldScene extends Phaser.Scene {
       case "warn":
         // Báo trước đòn của quái (M7.7, #508): vùng tô đặc lớn dần tới lúc đòn đáp xuống; client chỉ vẽ, máy chủ quyết định trúng / trượt
         // Đếm tới "đầy" rút ngắn theo RTT (`net-latency.ts`, #873): cùng một nguồn RTT với thanh gồng của trùm bên dưới
-        this.telegraphs.warn(m, this.time.now, this.rttMs());
+        if (this.telegraphs.warn(m, this.time.now, this.rttMs())) this.markWarning(m);
+        // Hình chiêu trùm CT (#2987): tâm vùng của chiêu rơi tại chỗ / vũng / dịch chuyển, hoặc một vòng mưa; `CtLayer` tự đối chiếu với `bossCast` đang chờ
+        if (m.shape === "circle")
+          this.ctLayer.onWarn({
+            x: m.x,
+            y: m.y,
+            r: m.r,
+            ms: m.ms,
+            shownMs: warnShownMs(m.ms, this.rttMs()),
+            now: this.time.now,
+          });
         return;
       case "bossCast":
         // Trùm bắt đầu vận chiêu (mục 42): tên chiêu lên thanh máu trùm; vùng cảnh báo trên đất do `fx` `warn` đi kèm lo.
@@ -6049,16 +6960,38 @@ export class WorldScene extends Phaser.Scene {
           this.state.monsters.get(m.by)?.hp, // khí huyết lúc bắt đầu vận: chiêu hồi máu cho biết đội đã dồn bao nhiêu để cắt
         );
         this.bossCastSound(m);
+        // Hình chiêu trùm CT (#2987): hiện đúng lúc đòn nổ; `angle` thiếu (máy chủ cũ) = 0
+        this.ctLayer.onCast({
+          by: m.by,
+          boss: this.monsters.get(m.by)?.monKind ?? "",
+          ability: m.ability,
+          x: m.x,
+          y: m.y,
+          angle: m.angle,
+          ms: m.ms,
+          shownMs: warnShownMs(m.ms, this.rttMs()),
+          now: this.time.now,
+        });
         return;
       case "bossPhase":
         // Trùm chuyển giai đoạn: thanh chớp + rung nhẹ khung hình (bỏ rung khi giảm chuyển động)
         this.bossFx.onPhase(m.by, this.time.now);
+        // máy chủ bỏ chiêu đang vận khi sang giai đoạn mới (`enterPhase`): hình chiêu chưa nổ không được nổ
+        this.ctLayer.cancel(m.by);
         if (!getQuality().reducedMotion && this.inView(m.x, m.y, 240))
-          this.cameras.main.shake(320, 0.004);
-        if (this.inView(m.x, m.y, BOSS_SFX_VIEW)) sound.boss("phase");
+          shakeCamera(this.cameras.main, 320, 0.004);
+        if (this.inView(m.x, m.y, 240)) {
+          const boss = this.monsters.get(m.by);
+          if (boss)
+            this.bossMoments?.play(boss.monKind, "phase", boss.root, this.time.now, boss.shadow?.y);
+        }
+        if (this.inView(m.x, m.y, BOSS_SFX_VIEW))
+          if (!sound.mon(this.monsters.get(m.by)?.monKind, "gam", this.hearing(m.x, m.y)))
+            sound.boss("phase", undefined, this.hearing(m.x, m.y));
         return;
       case "bossEnrage":
         this.bossFx.onEnrage(m.by, this.time.now);
+        sound.mon(this.monsters.get(m.by)?.monKind, "gam");
         sound.boss("enrage"); // một lần duy nhất (bí cảnh), cả đội cần nghe dù đang đứng xa
         return;
       case "bossArmor":
@@ -6066,31 +6999,34 @@ export class WorldScene extends Phaser.Scene {
         this.bossFx.onArmor(m.by, m.ms, m.mult, this.time.now);
         if (this.inView(m.x, m.y, BOSS_SFX_VIEW)) {
           this.fx.play("boss-armor", m.x, m.y - 8, { priority: 1 });
-          sound.boss("armor");
+          sound.boss("armor", undefined, this.hearing(m.x, m.y));
         }
         return;
       case "bossHeal":
         // Kết quả chiêu hồi máu của trùm (#1606): dòng "Trùm hồi +N" / "Đã CẮT hồi máu" trên thanh trùm vài giây; vận công đã hiện qua `bossCast` (tên chiêu + thanh gồng + chữ nhắc cắt)
         this.bossFx.onHeal(m.by, m.state, m.amount, this.time.now);
+        // chiêu hồi máu bị CẮT: dừng hình vận công
+        if (m.state === "cut") this.ctLayer.cancel(m.by);
         return;
       case "bossSummon":
         // Trùm gọi quái con: chữ "Gọi N quái con" trên thanh trùm + hồn bốc lên ở chỗ trùm đứng + tiếng; quái con tự hiện qua state như quái thường
         this.bossFx.onSummon(m.by, m.n, this.time.now);
         if (this.inView(m.x, m.y, BOSS_SFX_VIEW)) {
           this.fx.play("boss-summon", m.x, m.y - 8, { priority: 1 });
-          sound.boss("summon");
+          sound.boss("summon", undefined, this.hearing(m.x, m.y));
         }
         return;
       case "bolt":
         // Đạn tầm xa của quái: client tự bay theo `speed` / `angle` tới hết `range` (đạn không là state)
         this.telegraphs.bolt(m, this.time.now);
-        if (this.inView(m.x, m.y, 160)) sound.bolt(m.element);
+        if (this.inView(m.x, m.y, 160)) sound.bolt(m.element, this.hearing(m.x, m.y));
         return;
       case "levelup":
-        return this.fxLevelUp(m.x, m.y, m.major, m.by === this.sid);
+        if (m.major) this.markBreakthrough(this.players.get(m.by));
+        return this.fxLevelUp(m.x, m.y, m.major, m.by);
       case "breakfail":
         if (!this.inView(m.x, m.y, 120)) return;
-        return this.fxBreakFail(m.x, m.y, m.by === this.sid);
+        return this.fxBreakFail(m.x, m.y, m.by);
     }
   }
 
@@ -6104,14 +7040,16 @@ export class WorldScene extends Phaser.Scene {
     sound.boss("cast", el);
     const ms = Number.isFinite(m.ms) ? Math.min(Math.max(m.ms, 0), 8000) : 0;
     this.time.delayedCall(ms, () => {
-      if (this.inView(m.x, m.y, BOSS_SFX_VIEW)) sound.boss("strike", el);
+      if (this.inView(m.x, m.y, BOSS_SFX_VIEW)) sound.boss("strike", el, this.hearing(m.x, m.y));
     });
   }
 
   private fxSlash(x: number, y: number, angle: number, color: number, scale = 1, mine = false) {
     const g = this.slashPool.pop() ?? this.add.graphics();
     g.clear();
-    g.setPosition(x, y - 8)
+    // nhìn LÊN thì vệt nâng thêm `headClear` để nằm trước mặt, trên đầu (mục 106.4)
+    const nang = headClear(angle);
+    g.setPosition(x, y - 8 - nang)
       .setDepth(y + 1)
       .setAlpha(1)
       .setScale(1)
@@ -6131,7 +7069,7 @@ export class WorldScene extends Phaser.Scene {
       this.playFxPoints(
         planSlashEdges(
           x,
-          y,
+          y - nang,
           angle,
           SKILLS.slash.range,
           SKILLS.slash.arc,
@@ -6169,6 +7107,7 @@ export class WorldScene extends Phaser.Scene {
     y: number,
     angle: number,
     range: number,
+    lv?: unknown,
   ) {
     const mine = by === this.sid;
     if (mine) {
@@ -6182,8 +7121,45 @@ export class WorldScene extends Phaser.Scene {
     }
     this.markCast(this.players.get(by), def);
     // Tiếng chiêu (#508 (a), tổng hợp bằng mã): của mình luôn nghe; của người khác chỉ khi trong tầm nhìn (nhỏ hơn)
-    if (mine || this.inView(x, y, range + 96)) sound.cast(def.element, def.shape, mine);
+    if (mine || this.inView(x, y, range + 96)) sound.cast(def, mine, this.hearing(x, y));
     if (!this.inView(x, y, range + 96)) return;
+    // Thang hào nhoáng (#2842): cỡ hạt theo cảnh giới học của chiêu + tầng `lv` của tin (thiếu / hỏng = 1), rung màn (chỉ của mình, bậc 4 trở lên), quầng chân + vành.
+    // Trần `hat` chỉ dành cho lớp mới có hạt (dư ảnh, trận, chớp, đáp đòn: lát sau)
+    const q = getQuality();
+    const spec = spectacleOf(def, lv, {
+      tier: q.tier,
+      shake: q.shake,
+      flashes: q.flashes,
+      reducedMotion: q.reducedMotion,
+      mine,
+    });
+    // Hình chiêu vẽ riêng (HU) nếu tờ đã sẵn; hạt bên dưới VẪN phát (chưa có tờ / chưa nạp xong / giảm chuyển động thì chỉ có hạt)
+    this.hu.play({
+      skill: def.id,
+      shape: def.shape,
+      reach: def.reach,
+      x,
+      y,
+      angle,
+      range,
+      mine,
+      by,
+      now: this.time.now,
+      ghosts: spec.duAnh,
+    });
+    if (spec.rung) shakeCamera(this.cameras.main, spec.rung.ms, spec.rung.bien);
+    this.auras.play({
+      spec,
+      element: def.element,
+      by,
+      mine,
+      reducedMotion: q.reducedMotion,
+      now: this.time.now,
+    });
+    const flash = spec.chop ? flashPlanOf(def, x, y, angle, range, spec.co) : null;
+    if (flash) this.auras.flash(flash, def.element, this.time.now);
+    const dap = spec.dap ? dapPlanOf(def, x, y, angle, range) : null;
+    if (dap) this.auras.dap(dap, def.element, by, mine, q.reducedMotion, this.time.now);
     return this.playFxPoints(
       planCastFx({
         skill: def,
@@ -6192,7 +7168,8 @@ export class WorldScene extends Phaser.Scene {
         angle,
         range,
         mine,
-        emitterBudget: getQuality().emitterBudget,
+        emitterBudget: q.emitterBudget,
+        scale: spec.co,
       }),
     );
   }
@@ -6223,7 +7200,7 @@ export class WorldScene extends Phaser.Scene {
   /** Vận xong không bị huỷ: hiệu ứng + tiếng đáp tại chỗ người vận đứng LÚC NÀY (như máy chủ). Chiêu đã bị gỡ khỏi bảng giữa chừng thì bỏ. */
   private onWindupRelease(plan: WindupPlan, x: number, y: number) {
     const def = skillOf(plan.skill);
-    if (def) this.castVisuals(def, plan.by, x, y, plan.angle, plan.range);
+    if (def) this.castVisuals(def, plan.by, x, y, plan.angle, plan.range, plan.lv);
   }
 
   private playFxPoints(points: FxPoint[]) {
@@ -6233,6 +7210,7 @@ export class WorldScene extends Phaser.Scene {
           priority: p.priority,
           tint: p.tint,
           angle: p.angle,
+          scale: p.scale,
         });
       if (p.delayMs <= 0) play();
       else this.time.delayedCall(p.delayMs, play);
@@ -6271,13 +7249,35 @@ export class WorldScene extends Phaser.Scene {
     );
   }
 
-  private fxLevelUp(x: number, y: number, major: boolean, mine: boolean) {
+  /** Người `e` vừa đột phá thành công: hình ghép phát động tác `dot_pha` một lượt khi đang đứng yên. Giảm chuyển động thì không. */
+  private markBreakthrough(e: Entity | undefined) {
+    if (this.avatar && e?.avatarShown && e.root.visible && !getQuality().reducedMotion)
+      e.breakAnim = newBreakAnim(this.time.now);
+  }
+
+  /** Thôi động tác đột phá; hiệu ứng đi kèm chưa phát thì phát ngay (trừ khi đã trễ quá: người đó ở ngoài màn hình suốt lượt). */
+  private dropBreakAnim(e: Entity) {
+    const b = e.breakAnim;
+    e.breakAnim = undefined;
+    if (b && !breakFxStale(b, this.time.now)) b.fx?.();
+  }
+
+  private fxLevelUp(x: number, y: number, major: boolean, by: string) {
+    const mine = by === this.sid;
     if (mine) sound.levelup(major);
-    if (mine || this.inView(x, y, 160)) {
-      // Công thức dữ liệu (gfx/fx/recipes-cultivation.ts): vòng sóng + hạt sáng; đột phá thêm cột sáng + chớp nhẹ (chỉ của mình)
-      const plan = planLevelUp(major, mine);
-      for (const id of plan.recipes) this.fx.play(id, x, y - 8, { priority: plan.priority });
-    }
+    if (mine && major) this.breakMusicUntil = performance.now() + TRIBULATION_HOLD_MS;
+    const show = () => {
+      if (this.playPlayerMoment(major ? "breakthrough" : "tier", by)) {
+        // đã có hình riêng (KN-01, KN-02)
+      } else if (mine || this.inView(x, y, 160)) {
+        // Công thức dữ liệu (gfx/fx/recipes-cultivation.ts): vòng sóng + hạt sáng; đột phá thêm cột sáng + chớp nhẹ (chỉ của mình)
+        const plan = planLevelUp(major, mine);
+        for (const id of plan.recipes) this.fx.play(id, x, y - 8, { priority: plan.priority });
+      }
+    };
+    const breaking = major ? this.players.get(by)?.breakAnim : undefined;
+    if (breaking) breaking.fx = show;
+    else show();
     if (mine) {
       const me = this.me();
       ui.toast({
@@ -6289,8 +7289,11 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
-  private fxBreakFail(x: number, y: number, mine: boolean) {
-    sound.breakfail();
+  private fxBreakFail(x: number, y: number, by: string) {
+    const mine = by === this.sid;
+    sound.breakfail(mine ? 1 : this.hearing(x, y));
+    if (mine) this.breakMusicUntil = 0;
+    if (this.playPlayerMoment("breakFail", by)) return;
     const plan = planBreakFail(mine);
     for (const id of plan.recipes) this.fx.play(id, x, y - 10, { priority: plan.priority });
   }

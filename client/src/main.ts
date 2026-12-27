@@ -65,7 +65,7 @@ import { joinWithRedirect, isClientOutdatedError } from "./connection";
 import { clearPendingGender, readPendingGender } from "./gender-pick";
 import { clearPendingLook, readPendingLook } from "./look-pick";
 import { clearToken, getToken } from "./auth";
-import { initAuthUi, switchAuthView } from "./auth-ui";
+import { initAuthUi, loadGenderPreviews, switchAuthView } from "./auth-ui";
 import { setupPwa, canReloadSafely, isNativeApp, type PwaGameState } from "./pwa";
 import { setupNativeApp, getOutdatedUiConfig, getAppUpdateUrl } from "./native-app";
 import { HeartbeatController } from "./heartbeat";
@@ -395,6 +395,7 @@ initAuthUi({
     const { Client: ColyseusClient } = await loadColyseus();
     const client = new ColyseusClient(serverUrl());
     activeClient = client;
+    sound.setJoining(true); // sau khi có thư viện: tải nó hỏng thì ném lỗi ra ngoài `try`, nhạc đăng nhập không được im luôn
     try {
       const { room, mapId } = await joinWithRedirect({
         client,
@@ -409,6 +410,7 @@ initAuthUi({
       if (charName) localStorage.setItem(NAME_KEY, charName);
       await start(room, mapId);
     } catch (e: any) {
+      sound.setJoining(false);
       if (isClientOutdatedError(e)) {
         showOutdatedModal(e.minVersion);
         return;
@@ -426,6 +428,7 @@ initAuthUi({
     const { Client: ColyseusClient } = await loadColyseus();
     const client = new ColyseusClient(serverUrl());
     activeClient = client;
+    sound.setJoining(true); // sau khi có thư viện: tải nó hỏng thì ném lỗi ra ngoài `try`, nhạc đăng nhập không được im luôn
     try {
       const { room, mapId } = await joinWithRedirect({
         client,
@@ -440,6 +443,7 @@ initAuthUi({
       localStorage.setItem(NAME_KEY, name);
       await start(room, mapId);
     } catch (e: any) {
+      sound.setJoining(false);
       if (isClientOutdatedError(e)) {
         showOutdatedModal(e.minVersion);
         return;
@@ -449,10 +453,14 @@ initAuthUi({
   },
 });
 
-// Màn đăng nhập đã dựng xong: tải sẵn Phaser + cảnh thế giới lúc rảnh để bấm Vào không phải chờ (#1097)
-prefetchGameModulesWhenIdle();
+// Màn đăng nhập đã dựng xong: tải sẵn Phaser + cảnh thế giới lúc rảnh để bấm Vào không phải chờ (#1097); ảnh xem trước Nam / Nữ chỉ tải sau đó (#3165)
+prefetchGameModulesWhenIdle(loadGenderPreviews);
 // Chunk các bảng UI nạp lười (`ui-panels-*.js`, #1702 P2): tải sẵn lúc rảnh để lần mở đầu của bảng không phải chờ
 prefetchUiPanelsWhenIdle();
+
+// Trang nghe thử âm thanh theo mã (mục 111.5)
+if (new URLSearchParams(location.search).has("nghe"))
+  void import("./am-thanh/nghe").then((m) => m.openNghe());
 
 // Giả lập hiển thị modal phiên bản quá cũ khi có cờ ?outdated=N (phục vụ kiểm thử và nghiệm thu giao diện, M4 2.5)
 if (
@@ -661,7 +669,9 @@ function setupRoomLifecycle(room: Room) {
 
     isTraveling = true;
     stopLiveness();
-    activeScene?.setReconnecting(true);
+    // chặn điều khiển như lúc nối lại, nhưng KHÔNG báo "Mất kết nối": đổi phòng là chủ động
+    activeScene?.setReconnecting(true, true);
+    activeScene?.playPortalIn(targetMap);
     // chọn Chiến ở hộp thoại chặn đường: máy chủ KHÔNG gửi `ambushEnd` lúc bắt đầu trận, hộp thoại ("Đang xử lý…") còn mở tới lúc đổi phòng -> đóng ngay, không để nó đè lên màn chuyển cảnh và phòng mới
     ui.hideAmbush();
     ui.showTransition(targetMap.def.name, msg.mapId);
@@ -992,6 +1002,17 @@ async function start(room: Room, mapId: string) {
       },
       useTable: (t: unknown) => loadUiPanels().then((p) => p.salon.setTable(t as never)),
     };
+    // Hộp thoại cửa hàng phục sức (#2658 d): phòng giả mở hộp ở người bán giả `tiem_y_phuc` (không cần NPC thật ở `COSMETIC_NPCS`). `open` gửi tin `wardrobe` mẫu (kho) + ví đúng đường tin của cảnh
+    // rồi mở hộp; `useTable` đặt bảng ngoại trang mẫu (bảng thật có thể chưa có mục `shop`). Máy chủ giả KHÔNG đáp `lookBuy` (script kiểm ghi lại tin và tự gửi `wardrobe` / ví mới như máy chủ thật).
+    (window as any).__mockCosShop = {
+      open: (o: { owned?: string[]; coin?: number } = {}) => {
+        const r = room as unknown as { emit?: (type: string, m: unknown) => void };
+        r.emit?.(LOOK_MSG.wardrobe, { owned: o.owned ?? [], salonFree: true, salonFee: 200 });
+        if (o.coin !== undefined) ui.onWallet({ coin: o.coin });
+        ui.openCosShop("tiem_y_phuc");
+      },
+      useTable: (t: unknown) => loadUiPanels().then((p) => p.cosShop.setTable(t as never)),
+    };
     (window as any).__mockDuel = {
       showInvite: (from = "Ngô Tử Khiêm") => ui.onDuelInvited(MOCK_DUEL_SAMPLES.invited(from)),
       showCountdown: (opponent = "Ngô Tử Khiêm") =>
@@ -1062,6 +1083,7 @@ async function start(room: Room, mapId: string) {
     render: { batchSize: 8192 },
     scale: { mode: Phaser.Scale.NONE, width: size0.width, height: size0.height, zoom: 1 / rs0 },
     input: { activePointers: 3 },
+    audio: { noAudio: true }, // âm thanh do `audio.ts` lo; bản build còn bỏ hẳn bộ Sound của Phaser (`build/phaser-slim.ts`)
     // Tiết kiệm pin = ~30 FPS: ngưỡng 31 (ngưỡng 30 ra ~21 FPS ở 60 Hz: đo thật), đổi được lúc chạy bởi attachScale
     fps: { limit: fpsLimitFor(q0.targetFps) },
     scene: [activeScene],

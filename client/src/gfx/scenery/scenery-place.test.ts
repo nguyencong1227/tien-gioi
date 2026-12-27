@@ -3,7 +3,15 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { DUNGEON_MAPS, MAPS, T, TILE, getMap, type PortalDef } from "@tien-gioi/shared";
+import {
+  DEFAULT_MAP,
+  DUNGEON_MAPS,
+  MAPS,
+  T,
+  TILE,
+  getMap,
+  type PortalDef,
+} from "@tien-gioi/shared";
 import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
 import type { Tier } from "../quality";
 import { blockerFootprints, sceneryViolations } from "./scenery-check";
@@ -96,8 +104,8 @@ describe("16 bản đồ THẬT x 4 bậc: sceneryViolations rỗng", () => {
   it("khoá kết quả (đổi quy tắc / bản đồ là đổi băm CÓ CHỦ Ý, không trôi im lặng; D3 của A, #2155)", () => {
     const fp = (id: string, tier: Tier) =>
       placeScenery(getMap(id)!, sampleCatalog(id), tier, npcSpotsOf(id)).fingerprint;
-    expect(fp("lac_ha", "high")).toBe("e66cfccc"); // đổi CÓ CHỦ Ý (#2037 lát 1: thêm 2 ẩn giả NPC ở Lạc Hà → cảnh tránh vị trí NPC, E 20/12)
-    expect(fp("kiem_trach", "high")).toBe("8bcc27dc");
+    expect(fp("lac_ha", "high")).toBe("862ba689"); // đổi CÓ CHỦ Ý: Lạc Hà thành khu dân cư (mục 114): ô nền, vùng trấn, tường, chỗ NPC
+    expect(fp("kiem_trach", "high")).toBe("65df3a98"); // đổi CÓ CHỦ Ý: Tiểu Phong Quan thành khu dân cư (mục 114)
     expect(fp("bi_canh_linh_hu", "low")).toBe("3c1a183f");
   });
 
@@ -140,7 +148,13 @@ function mkMap(
   });
   return {
     tiles,
-    def: { id: "synthetic", w, h, seed: o.seed ?? 7 } as unknown as SceneryMap["def"],
+    def: {
+      id: "synthetic",
+      w,
+      h,
+      seed: o.seed ?? 7,
+      town: { cx: 0, cy: 0, r: 0 }, // vẽ theo `townPx`; ở đây chỉ để biết trấn không có vùng riêng
+    } as unknown as SceneryMap["def"],
     portals: (o.portals ?? []).map(
       (p, i) =>
         ({ id: `p${i}`, name: "c", ...p, toMap: "x", toX: 0, toY: 0 }) as unknown as PortalDef,
@@ -258,6 +272,33 @@ describe("vùng trống, trấn, hành lang đường chính", () => {
     expect(z[2 * w + 20]! & ZONE_TOWN).toBeFalsy();
     expect(z[2 * w + 56]! & ZONE_CLEAR).toBeTruthy();
     expect(z[2 * w + 40]! & ZONE_CLEAR).toBeFalsy();
+  });
+
+  it("khu dân cư (mục 114): không rải gì trong vùng trấn và trên ô tường; cùng chỗ đó, trấn tròn thì có", () => {
+    const m = DEFAULT_MAP; // Lạc Hà sinh theo seed: trấn tròn, không tường
+    // danh mục THẬT: có bia đá, đèn đá mọc trong trấn (danh mục mẫu không có loài nào như vậy)
+    const tep = new URL("../../../public/packs/map-lac_ha/scenery.json", import.meta.url);
+    const raw = JSON.parse(fs.readFileSync(fileURLToPath(tep), "utf8"));
+    const doc = sanitizeScenery(raw, "lac_ha", DEFAULT_SCENERY_LIMITS);
+    if (!doc.ok) throw new Error(doc.error);
+    const cat = doc.catalog;
+    const { cx, cy } = m.def.town;
+    const vung = { x: cx - 4, y: cy - 4, w: 8, h: 8 }; // trọn trong trấn tròn
+    const tuong = { x: cx - 30, y: cy + 8, w: 60, h: 2 };
+    const khu = Object.create(m, {
+      def: { value: { ...m.def, town: { ...m.def.town, zone: [vung] }, walls: [tuong] } },
+    }) as SceneryMap;
+    const trong = (map: SceneryMap, q: typeof vung) => {
+      const set = placeScenery(map, cat, "ultra", []);
+      return [...set.objects, ...set.floor]
+        .filter((p) => !p.kind.blocks)
+        .flatMap(cellsOf)
+        .filter(([x, y]) => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h).length;
+    };
+    expect(trong(m, vung)).toBeGreaterThan(0); // đối chứng: ca không vô nghĩa
+    expect(trong(m, tuong)).toBeGreaterThan(0);
+    expect(trong(khu, vung)).toBe(0);
+    expect(trong(khu, tuong)).toBe(0);
   });
 
   it("không vật không chặn cao >= 2 trên hành lang (bia cao 2 chỉ ở chỗ KHÔNG phải đường)", () => {

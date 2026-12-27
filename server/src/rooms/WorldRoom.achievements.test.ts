@@ -200,7 +200,8 @@ describe("thành tựu qua phòng thật", () => {
     const again = await spawn(name);
     await waitFor(() => me(again).title === "tr1", 3000, "danh hiệu sau khi vào lại");
     again.room.send(SOCIAL_MSG.titleSet, { id: null });
-    await waitFor(() => me(again).title === "", 3000, "gỡ danh hiệu");
+    // Nới thời gian chờ gỡ danh hiệu (3s -> 8s): ca này vào lại rồi gửi titleSet null, máy chủ phải ghi tệp soul (bất đồng bộ) + tick + bản vá về client. Dưới tải full-suite (nhiều dev chạy vitest song song) chuỗi đó có thể vượt 3s -> flake "Hết thời gian chờ gỡ danh hiệu" (#3166). Logic gỡ ĐÃ XÁC MINH đúng (handler titleSet đặt title=null, wornTitle(null)=""; c/p đều tồn tại sau spawn) -> đây là nới thời gian chờ vì CI chậm, KHÔNG phải che lỗi thật. Ngưỡng 8s vẫn bắt một ca gỡ hỏng thật (không bao giờ về "" trong 8s).
+    await waitFor(() => me(again).title === "", 8000, "gỡ danh hiệu");
     expect((await soulOf(again))!.social!.title).toBeNull();
   });
 

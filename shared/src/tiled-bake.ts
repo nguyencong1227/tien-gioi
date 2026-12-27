@@ -1,7 +1,7 @@
 // Xuất một `GameMap` (sinh theo `seed`) ra tệp Tiled (docs/THIET_KE_BAN_DO_TILED.md, lát cắt S2). Dùng cho công cụ `npm run map:bake -w server` và cho test "đồng hồ chuẩn":
 // `GameMap` dựng lại từ tệp phải giống bản sinh theo `seed` từng ô / cổng / trấn. Chỉ xuất bản CHẠY logic (`<id>.logic.json`: lớp `logic` + `objects`, chưa có lớp hình, mục 4a).
 // Toạ độ đối tượng ghi bằng px CỦA TỆP (`TILED_TILE_PX`), `parseTiledMap` nhân ngược `TILE / tilewidth` khi đọc.
-import { TILE, type GameMap } from "./map";
+import { TILE, type GameMap, type TownRect } from "./map";
 import { TILED_SCHEMA, type TiledMap, type TiledProperty } from "./tiled";
 
 /** px của một ô trong tệp (ảnh 16 px phóng ×2 = `TILE` 32; docs mục 4) */
@@ -23,6 +23,10 @@ export function bakeTiledMap(map: GameMap): TiledMap {
   ];
   // Chỉ ghi khi bản đồ KHAI RIÊNG: không khai thì vẫn theo `MONSTER_CAP` mặc định của game.ts (đổi mặc định thì mọi bản đồ không khai đổi theo, như trước)
   if (def.monsterCap) props.push(prop("monsterCap", JSON.stringify(def.monsterCap)));
+  const rects = (name: string, l: readonly TownRect[] | undefined) =>
+    l?.length && props.push(prop(name, JSON.stringify(l.map((q) => [q.x, q.y, q.w, q.h]))));
+  rects("townZone", def.town.zone);
+  rects("walls", def.walls);
   return {
     type: "map",
     orientation: "orthogonal",

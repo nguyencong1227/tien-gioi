@@ -18,6 +18,7 @@ import {
   UY_VAN_ID,
 } from "./map";
 import type { CraftStation } from "./craft-station";
+import { KHU_DAN_CU_NPC } from "./khu-dan-cu";
 
 export interface NpcDef {
   id: string;
@@ -40,7 +41,7 @@ export interface NpcDef {
   color: number;
 }
 
-export const NPCS: NpcDef[] = [
+const NPC_GOC: NpcDef[] = [
   {
     id: "truong_tran",
     name: "Lâm Thanh Tùng",
@@ -338,6 +339,44 @@ export const NPCS: NpcDef[] = [
       "Tông ta hệ đất và thủy, trấn thủ biên ải bao đời. Đá xếp trước miếu là lời nhắc còn có người nhớ. Ngươi lập uy ở đây, ta dẫn ngươi gặp bậc cao hơn tông.",
     ],
     color: 0x3a6a7a,
+  },
+  // Sứ giả Thanh Vân Kiếm Tông (Đại Ung, điểm đến tông môn mục 83 #3132): đệ tử Thanh Vân được đại tông sai tới Hàn Vân trạm xem biên sự.
+  // Đại Ung (nhà Thanh Vân) CHƯA dựng bản đồ → mượn trạm bắc như sứ giả Huyền Vũ `uy_tri_han`; hợp cảnh giới thưởng Nguyên Anh (việc phụ `tv_kiem_han_van`).
+  // Nguồn thoại: viết lại `docs/SO_LORE_DOT_4.md` mục 2 (kiếm để dùng không để treo; hệ kim chính đạo; hòa ước chỉ là giấy nếu không có người cầm kiếm) — KHÔNG chữ Hán, KHÔNG tên riêng truyện/game khác.
+  // Sứ giả + việc phụ là MỘT đơn vị (dòng 3 hứa thưởng) — dựng cùng lúc với `tv_kiem_han_van`. Đứng NW tâm trạm (1975, 3585): trong trấn r160, cách 4 NPC hiện >64px (data-integrity giữ).
+  {
+    id: "to_kiem_thanh",
+    mapId: HAN_VAN_ID,
+    name: "Tô Kiếm Thanh",
+    title: "Sứ giả Thanh Vân",
+    x: 2005,
+    y: 3625,
+    dialog: [
+      "Ta Tô Kiếm Thanh, sứ giả Thanh Vân Kiếm Tông. Đại tông sai ta tới Hàn Vân xem biên sự — kiếm của chúng ta là để dùng, không phải để treo, nên ta tìm kẻ dám ra tay.",
+      "Thanh Vân Kiếm Tông ở giữa trung nguyên, hệ kim, chính đạo, kiếm khí rạch mây làm đôi. Hòa ước với các môn phái chỉ là giấy nếu không có người cầm kiếm đằng sau.",
+      "Băng nguyên ngoài trạm có Cốt Tượng, xương dày máu bền. Hạ vài con, mang cốt về trạm, ta nhìn được tay kiếm của ngươi — làm tròn thì có thưởng.",
+      "Đại sư huynh thường nói: kiếm giỏi chưa gì, biết dùng kiếm đúng chỗ mới là giỏi. Ngươi lập uy ở đây, ta sẽ tiến cử ngươi với bậc tiền bối trong tông.",
+    ],
+    color: 0x7a8ab0,
+  },
+  // Kiếm khách Yến Bắc Quy (Ngân Hạc Kiếm Tông, điểm đến nhánh bắc phụ thuộc Huyền Vũ, mục 83 #3132 PR2): tông nhỏ hệ hỏa, tham lam, đệ tử xuống núi phải thắng đủ trăm trận.
+  // Đặt ở Hàn Vân Trạm — nối việc liên lạc Ngân Hạc ↔ Huyền Vũ (issue gợi ý "nối việc liên lạc với uy_tri_han"); trạm là khu an toàn, mốc cảnh giới chỉ chặn *nhận* việc (minRealm Trúc Cơ), KHÔNG chặn di chuyển vào trấn.
+  // Nguồn thoại: viết lại `docs/SO_LORE_DOT_4.md` mục 3 (Yến Bắc Quy tự quảng cáo "người có mắt tốt… cần một tri kỷ"; giọng buôn bán quan hệ) — KHÔNG chữ Hán, KHÔNG xưng "bạn", KHÔNG tên riêng truyện/game khác.
+  // Chưa vẽ mới (E không làm đồ hoạ; Dev I vẽ riêng sau): mượn khung kiếm nhân giả `kiem_nhan_gia` như sứ giả Thanh Vân (pushAlias trong gen-assets.mjs). Đứng SE tâm trạm (2110, 3600): trong trấn, không cản, cách 5 NPC hiện >64px (data-integrity giữ).
+  {
+    id: "yen_bac_quy",
+    mapId: HAN_VAN_ID,
+    name: "Yến Bắc Quy",
+    title: "Kiếm khách Ngân Hạc",
+    x: 2110,
+    y: 3600,
+    dialog: [
+      "Ta Yến Bắc Quy, kiếm khách Ngân Hạc Kiếm Tông. Đạo hữu có đôi mắt tốt — người có mắt tốt, sớm muộn cũng cần một tri kỷ như ta.",
+      "Ngân Hạc ta là tông nhỏ dưới trướng Huyền Vũ Môn, hệ hỏa. Đệ tử xuống núi phải thắng đủ trăm trận mới được về — ta đã thắng chín mươi chín, đang gác kiếm chờ trận cuối.",
+      "Đạo hữu muốn bước vào cửa này, ta dẫn được. Chỉ là chuyện buôn bán mà thôi — ta thích đầu tư vào người có tương lai, chứ không phải lòng.",
+      "Ta có tin cần gửi về Huyền Vũ Môn nhưng thân khách xứ, vào cửa đại tông thì mất công. Chịu mang tới cho Úy Trì Hàn ở trạm thì ta nhớ ơn — làm xong có quà cho đạo hữu.",
+    ],
+    color: 0xb07a5a,
   },
   // Tuyết Đao Quan (Lang Hoang, D1 #1466 lát A2): thợ rèn bộ V. Tâm trạm (2048, 3136), r 160 px; đứng bên phải tâm (+130, +30) như thợ rèn Lạc Hà (ô đi lại được, trong trạm: `data-integrity.test.ts` giữ).
   // Nhân vật GỐC Tiên Giới (`docs/KICH_BAN_CHUONG_5_6.md` mục 3.1); đã có tranh RIÊNG (mũ lông trắng, búa nhỏ + kìm kẹp sắt nung; #1465, rà soát #1806).
@@ -888,10 +927,29 @@ export const NPCS: NpcDef[] = [
     ],
     color: 0x8a5a3a,
   },
-  // Hương Hỏa Trạm (Ma Xà Hoang, #2036 lô 2; A chốt (b) Kim Cương Tự ở Ma Xà Hoang, 23/12): hai NPC trạm — CHỈ lời thoại + móc truyện, KHÔNG việc phụ / exp (chờ trần Kim Đan nới).
-  // Tâm trấn (2048, 3136, r 160) là điểm HỒI SINH: không đặt đè, đứng ô đi được trong trấn (`circleBlocked` bán kính 14), cách tâm 128 / 91 px (> 48), cách nhau 90 px (> 64) — toạ độ quét lưới quanh townPx.
-  // Lời thoại viết lại từ sổ lore Kim Cương Tự `docs/SO_LORE_DOT_4.md` mục 6 (Huệ Nghiêm / Thích Không Thiền Sư / bia tổ sư / trừ tà) + lore Xà tộc, KHÔNG chữ Hán. Sứ giả Huệ Nghiêm + việc phụ để lát sau (soạn sẵn ở nhánh, chưa mở PR).
-  // CHỈ lời thoại: KHÔNG hứa thưởng / đổi đồ / việc phụ (NPC này chưa có shop / quest — A review #2462). Huệ Nghiêm CHƯA đặt trong game → thoại nhắc ngài viết "chưa tới / đi vắng"; KHI lô ii thêm `hue_nghiem` PHẢI sửa lại 2 dòng đó (trạm trưởng dòng 4 + giữ miếu dòng 5) thành "đã tới".
+  // Kỳ ngộ Hồ Lâm Hải (#2106, mục 83; A chốt 25/12): ẩn giả Tịch Yên ngồi bên hồ lặng ở rìa đông-nam Mị Ảnh Trạm (chỗ vắng, hướng rừng mị).
+  // Mượn flavor Hồ tộc dụ người bằng tiếng gọi / mị thuật (docs/SO_LORE_YEU_TOC.md mục 1: Mị Hồ "tiếng cười như nữ nhân gọi tên ngươi từ sau bụi cây"),
+  // viết lại Tiên Giới, KHÔNG chữ Hán. Đứng (2128,3216) — trong trấn r 160px, ô đi được, cách 2 NPC trạm > 64px (`ky-ngo` test + `data-integrity` giữ).
+  {
+    id: "an_gia_tich_yen",
+    name: "Tịch Yên",
+    title: "Ẩn giả Hồ Lâm",
+    mapId: HO_LAM_HAI_ID,
+    // (2128, 3216): đông-nam tâm trấn 113 px, góc vắng hướng rừng mị
+    x: 2128,
+    y: 3216,
+    dialog: [
+      "Rừng này gọi ngươi bằng chính tiếng người ngươi nhớ. Ta từng đáp — và đánh mất cả một đời đi theo một tiếng gọi không bao giờ có thật.",
+      "Hồ Lâm Hải không nguy hiểm vì quái. Nguy hiểm vì nó biết ngươi thiếu gì, rồi hóa thành thứ đó đứng trước mặt ngươi.",
+      "Ta ngồi đây vì hồ trước mặt lặng: nước không nói, không gọi, không hóa. Nhìn lâu vào đó rồi ngươi hiểu — mị thuật mạnh nhất là thứ nghe như thật.",
+      "Ngươi muốn ngồi một lát? Đừng đáp tiếng nào gọi tên ngươi trên đường về. Ở đây an toàn, vì hồ lặng không biết gọi ai.",
+    ],
+    color: 0x6a7a8a,
+  },
+  // Hương Hỏa Trạm (Ma Xà Hoang, #2036 lô 2; A chốt (b) Kim Cương Tự ở Ma Xà Hoang, 23/12): hai NPC trạm + sứ giả Huệ Nghiêm (lô ii).
+  // Tâm trấn (2048, 3136, r 160) là điểm HỒI SINH: không đặt đè, đứng ô đi được trong trấn (`circleBlocked` bán kính 14), cách tâm > 48, cách NPC khác > 64 — toạ độ quét lưới quanh townPx.
+  // Lời thoại viết lại từ sổ lore Kim Cương Tự `docs/SO_LORE_DOT_4.md` mục 6 (Huệ Nghiêm / Thích Không Thiền Sư / bia tổ sư / trừ tà) + lore Xà tộc, KHÔNG chữ Hán.
+  // CHỈ lời thoại + móc truyện: KHÔNG hứa thưởng / đổi đồ (NPC trạm KHÔNG có shop / quest — A review #2462). Khi lô ii thêm sứ giả `hue_nghiem` (dưới), thoại nhắc ngài ở đây đã "tới đóng trạm" (trước là "chưa thấy bóng / chờ tới").
   {
     id: "huong_hoa_tram_truong",
     mapId: MA_XA_HOANG_ID,
@@ -904,7 +962,7 @@ export const NPCS: NpcDef[] = [
       "Hương Hỏa Trạm là chốt cuối trước khi vào bãi Ma Xà. Vào rồi thì bám theo đường đất; lạc khỏi vòng đèn là gặp rắn.",
       "Xà tộc thờ rắn làm thần, đốt miếu thì chúng kéo cả bầy tới. Ta đóng ở đây là để chúng nhớ: còn người không sợ mùi hương khói của chúng.",
       "Thanh Lân Mãng gồng rồi lao — thấy nó ngẩng đầu thì lùi. Ma Xà Thủ vảy đen, đòn nặng, đừng để nó quấn tới.",
-      "Kim Cương Tự đồn tin sẽ sai sư phụ tới trấn thủ biên này — đến nay vẫn chưa thấy bóng. Thí chủ muốn quy y trừ tà, cứ đợi; ta chỉ giữ trạm, không dạy quyền.",
+      "May thay Kim Cương Tự đã sai Huệ Nghiêm sư phụ tới trấn thủ biên này. Thí chủ muốn quy y trừ tà, cứ tìm ngài ở trạm; ta chỉ giữ trạm, không dạy quyền.",
       "Kẻ vào bãi rồi sống sót nguyên vẹn trở ra đã là chuyện hiếm. Qua được một đêm ở đây mà còn đứng thẳng, đó đã đủ với kẻ thường.",
     ],
     color: 0x8a6a3a,
@@ -922,9 +980,28 @@ export const NPCS: NpcDef[] = [
       "Sau miếu có bia tổ sư. Dòng cuối bia đã bị đục đi — người ta nói khắc lại hai lần. Ta chỉ quét bụi, không dám đọc.",
       "Phật pháp không phải để nói, là để trừ. Các sư phụ ở đây ít nói, chỉ xách thiền trượng ra bãi rắn khi mùi hương hoá đen.",
       "Kẻ ăn hương hỏa là kẻ cướp. Thí chủ đến miếu vì Phật hay vì chùa, tự biết trong lòng; ta giữ bia, chẳng hỏi.",
-      "Chờ sư phụ Kim Cương Tự nào đó tới thì miếu này mới đông. Có chuyện gì nặng, thí chủ tự liệu — ta một người giữ miếu, chỉ biết thắp hương.",
+      "Sư phụ Huệ Nghiêm Kim Cương Tự đã tới đóng ở trạm, miếu này mới đông. Có chuyện gì nặng, thí chủ tự liệu — ta một người giữ miếu, chỉ biết thắp hương.",
     ],
     color: 0x6a6a5a,
+  },
+  // Sứ giả Kim Cương Tự (Viêm Quốc, điểm đến phía nam, mục 83 #2036 lô ii): phương trượng Huệ Nghiêm đóng ở Hương Hỏa Trạm — Ma Xà Hoang là biên ải Viêm Quốc hợp địa lý + cảnh giới Kim Đan.
+  // Nguồn: `content/npc/su_mon.yaml` `npc.hue_nghiem` (loi_gap: "Kẻ ăn hương hỏa là kẻ cướp. Thí chủ đến đây vì Phật hay vì chùa?") + `npc.hue_chan` (giọng trừ ma "Phật pháp không phải để nói, là để trừ"); tên + giọng viết lại Tiên Giới, KHÔNG chữ Hán.
+  // Đứng nam-đông tâm trấn (2144, 3232) ~136 px (trong bán kính trấn 160, KHÔNG đè điểm hồi sinh), cách Trầm Thạch 244 / Chu Bảo 226 px (> 64), ô đi được (`data-integrity.test.ts` / `ma-xa-hoang.test.ts` giữ).
+  // Sứ giả + việc phụ (`hx_tay_ue_xa_mieu` trong quests.ts; `hx_tru_huyen_lan` để lô sau theo #2820 A chốt) là MỘT đơn vị: thoại dòng 3 hứa thưởng → dựng cùng lúc, đừng đặt sứ giả không việc phụ.
+  {
+    id: "hue_nghiem",
+    mapId: MA_XA_HOANG_ID,
+    name: "Huệ Nghiêm",
+    title: "Sứ giả Kim Cương",
+    x: 2144,
+    y: 3232,
+    dialog: [
+      "Ta Huệ Nghiêm, sứ giả Kim Cương Tự. Đại tự sai ta đóng ở đây quan sát biên sự — thí chủ đến vì Phật hay vì chùa, cứ nói thật.",
+      "Kim Cương Tự đứng đầu Viêm Quốc, hệ kim và thổ, trừ ma hộ nước bao đời. Ngươi muốn quy y? Được, nhưng đi đâu làm gì, ta phải biết.",
+      "Biên ải ngoài kia ma khí nặng. Hạ yêu thú, mang nguyên liệu về, ta nhìn được năng lực thật. Làm tròn thì ta có phần thưởng cho ngươi.",
+      "Phật pháp không phải để nói, là để trừ. Ngươi lập uy ở đây, ta dẫn ngươi gặp bậc cao hơn tự môn.",
+    ],
+    color: 0xc9a227,
   },
   // Thính Kinh Trạm (Linh Viên Sơn, #2499): hai NPC trạm, CHỈ lời thoại + móc truyện, KHÔNG việc phụ / cửa hàng / rèn (trần việc phụ Hóa Thần hết chỗ, #2496) nên thoại không hứa thưởng hay dịch vụ.
   // Tên tự đặt; lời thoại viết lại từ sổ lore Viên tộc `docs/SO_LORE_YEU_TOC.md` mục 5. Đứng trong trấn, không đè điểm hồi sinh (kiểm ở `thinh-kinh-tram.test.ts`).
@@ -1176,7 +1253,44 @@ export const NPCS: NpcDef[] = [
     ],
     color: 0x4a4a5a,
   },
+  // Hai NPC ngoại trang (#2003, mục 81 L6): người bán phục sức và Thợ Tóc, phía nam trấn; vai khai ở `COSMETIC_NPCS`.
+  {
+    id: "tong_cam_nhi",
+    name: "Tống Cẩm Nhi",
+    title: "Người bán phục sức",
+    x: TOWN_PX.x - 140,
+    y: TOWN_PX.y + 160,
+    dialog: [
+      "Phục sức ở đây đều do tay ta may, đạo hữu thích mẫu nào cứ nói.",
+      "Linh thạch đổi mũ đẹp, phụ kiện xinh, nhưng đồ đẹp chỉ xứng với người dám vào sâu.",
+      "Áo viền đen là thưởng cho kẻ đặt chân lên đỉnh Hắc Phong, hiếm mà quý.",
+      "Mũ cánh chim chỉ dành cho người góp công nhiều nhất trong trận trùm, đạo hữu có dám thi?",
+      "Muốn đổi kiểu tóc hay khuôn mặt thì ghé gương đồng của Cầm Tú.",
+    ],
+    color: 0xb07a4a,
+  },
+  {
+    id: "cam_tu_guong",
+    name: "Cầm Tú",
+    title: "Thợ tóc",
+    x: TOWN_PX.x + 45,
+    y: TOWN_PX.y + 175,
+    dialog: [
+      "Gương đồng này soi đủ mọi kiểu tóc, khuôn mặt. Đạo hữu muốn đổi dáng vẻ nào?",
+      "Lần đầu đổi hình là miễn phí, sau đó thu một chút Linh thạch.",
+      "Màu da cũng đổi được ở đây, chỉ giới tính là định sẵn từ khi nhập thế.",
+      "Muốn thêm mũ hay phụ kiện thì ghé sạp của Tống Cẩm Nhi bên kia.",
+      "Trộm vía tay ta cắt tóc trăm người vẫn vững, đạo hữu yên tâm mà đổi.",
+    ],
+    color: 0x6b8e9c,
+  },
 ];
+
+/** Mọi NPC; nơi đã áp khu dân cư (mục 114) thì chỗ đứng lấy theo bố cục mới. */
+export const NPCS: NpcDef[] = NPC_GOC.map((n) => ({
+  ...n,
+  ...KHU_DAN_CU_NPC[n.mapId ?? DEFAULT_MAP_ID]?.[n.id],
+}));
 
 export const NPC_BY_ID: Record<string, NpcDef> = Object.fromEntries(NPCS.map((n) => [n.id, n]));
 

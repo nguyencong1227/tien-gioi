@@ -290,7 +290,11 @@ describe("trang duyệt: DH-01 (địa hình Lạc Hà)", () => {
         ma: Record<string, Entry>;
       }
     ).ma;
-    expect(repo["DH-01"]).toEqual(made["DH-01"]);
+    // phương án U (nền tự nhiên, mục 100) là ảnh chụp trong game, không do `--tu-lam` sinh: chỉ so phần T
+    const repoT = repo["DH-01"]!;
+    expect({ ...repoT, phuong_an: repoT.phuong_an.filter((p) => p.chu === "T") }).toEqual(
+      made["DH-01"],
+    );
     for (const f of ["T.png", "hien-tai.png"])
       expect(
         fs
@@ -334,6 +338,20 @@ describe("DH-02..15: địa hình tự làm của 14 bản đồ còn lại (QUY
             .equals(fs.readFileSync(path.join(dir, ma, f))),
           `${ma}/${f}`,
         ).toBe(true);
+  });
+
+  it("cả 15 bản đồ có phương án U (nền tự nhiên, mục 100) kèm ảnh chụp trong game, mỗi bản đồ một ảnh riêng", () => {
+    const ma = (
+      JSON.parse(fs.readFileSync(path.join(REPO_DIR, "manifest.json"), "utf-8")) as {
+        ma: Record<string, { phuong_an: { chu: string; anh: string }[] }>;
+      }
+    ).ma;
+    const bam = ["DH-01", ...MA_DIA_HINH.map((m) => m[0])].map((k) => {
+      const u = ma[k]!.phuong_an.find((p) => p.chu === "U");
+      expect(u?.anh, k).toBe(`${k}/U.webp`);
+      return fs.readFileSync(path.join(REPO_DIR, u!.anh)).toString("base64");
+    });
+    expect(new Set(bam).size).toBe(15);
   });
 
   it("CHƯA vào game khi chưa được tick: tờ vá không khai trong `DIA_HINH_TU_LAM` của script dựng tileset", () => {

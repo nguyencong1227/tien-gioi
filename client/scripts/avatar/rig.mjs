@@ -592,10 +592,24 @@ export function lerpPose(a, b, t) {
   return out;
 }
 
+const C45 = Math.SQRT1_2;
 /** Chiếu một điểm 3D ra màn hình theo hướng nhìn: trả `{x, y, d}` (`d` lớn = gần người xem). */
 function project(S, dir, p) {
   if (dir === "down") return { x: S.cx - p.x, y: p.y + p.z * 0.34, d: p.z };
   if (dir === "up") return { x: S.cx + p.x, y: p.y - p.z * 0.34, d: -p.z };
+  // góc chéo 45 độ (mục 106 điểm 2): bên phải nhân vật luôn là bên GẦN người xem
+  if (dir === "down_right")
+    return {
+      x: S.cx + (p.z - p.x) * C45,
+      y: p.y + (p.z * 0.34 + p.x * 0.14) * C45,
+      d: (p.z + p.x) * C45,
+    };
+  if (dir === "up_right")
+    return {
+      x: S.cx + (p.z + p.x) * C45,
+      y: p.y + (p.x * 0.14 - p.z * 0.34) * C45,
+      d: (p.x - p.z) * C45,
+    };
   return { x: S.cx + p.z + p.x * 0.1, y: p.y, d: p.x };
 }
 
@@ -609,16 +623,18 @@ export function skeleton(S, gender, dir, anim, f, P = pose(anim, f)) {
   const G0 = S.g.nam; // khoá đất theo một giới để hai giới chung bảng neo
   const hipY = 0;
   // `back`: lùi gốc người ra sau (đòn với xa vẫn nằm trong khung)
-  const hipC = { x: 0, y: hipY, z: -P.back * (S.W / 48) };
-  const up = vec(180 - P.lean, 0); // trục sống lưng (ngả trước khi `lean` > 0)
+  const lac = P.lac ?? 0; // người đổ sang chân trụ (px, dương = bên phải nhân vật)
+  const hipC = { x: lac, y: hipY, z: -P.back * (S.W / 48) };
+  const ng = P.nghieng ?? 0; // cả thân trên nghiêng sang bên (độ, dương = bên phải nhân vật)
+  const up = vec(180 - P.lean, ng); // trục sống lưng (ngả trước khi `lean` > 0)
   const shC = add(hipC, up, S.torso - P.breath);
   const neckTop = add(shC, up, S.neck);
-  const head = add(neckTop, vec(180 - P.lean * P.dau, 0), S.headR);
+  const head = add(neckTop, vec(180 - P.lean * P.dau, ng * 0.5), S.headR);
   const tw = rad(P.twist);
   // khớp vai dùng CHUNG hai giới (`shJX`) để điểm neo tay / vũ khí trùng nhau; bề rộng thân mới khác theo giới
   const sh = (side) => ({
     x: shC.x + side * S.shJX * Math.cos(tw),
-    y: shC.y + 1,
+    y: shC.y + 1 + side * S.shJX * Math.sin(rad(ng)),
     z: shC.z + side * S.shJX * Math.sin(tw),
   });
   const arm = (side, A) => {
@@ -628,7 +644,7 @@ export function skeleton(S, gender, dir, anim, f, P = pose(anim, f)) {
     return { sh: s0, elbow, hand };
   };
   const leg = (side, A) => {
-    const hip = { x: side * S.hipJX, y: hipY, z: hipC.z };
+    const hip = { x: side * S.hipJX + lac, y: hipY, z: hipC.z };
     const knee = add(hip, vec(A.a, A.s ?? 0), S.thigh, side);
     const ankle = add(knee, vec(A.a - A.k, A.s2 ?? 0), S.shin, side);
     const toe = add(ankle, { x: 0, y: 0.25, z: 1 }, S.footLen);
@@ -674,8 +690,22 @@ export function skeleton(S, gender, dir, anim, f, P = pose(anim, f)) {
       J.armR.hand.y + G0.rArm - S.footH,
       J.armL.hand.y + G0.rArm - S.footH,
     );
+  // `goi`: gối gập sâu (quỳ một chân, co gối giữa không trung) cũng không chìm dưới đường chân
+  if (P.goi)
+    low = Math.max(low, ...[J.legR, J.legL].map((G) => G.knee.y + G0.rLeg + 1.4 - S.footH));
+  // `tru`: hông cao cố định trên đường chân thay cho khoá đất (bàn chân đưa ra trước không làm cả người nhún theo khi nhìn thẳng)
+  if (P.tru !== undefined) {
+    // đơn vị = chiều dài đùi; nhìn thẳng / sau lưng thì chừa chỗ cho nửa bước chân phía gần người xem
+    low = P.tru * S.thigh + (dir === "right" ? 0 : (P.sai ?? 0) * S.thigh * 0.2);
+    for (const G of [J.legR, J.legL]) {
+      G.toe.y -= Math.max(0, G.ankle.y - low);
+      G.ankle.y = Math.min(G.ankle.y, low);
+    }
+  }
   const dy = S.ground - S.footH - low - P.lift * (S.W / 48);
+  const can = P.can ?? 0; // dời cả hình trong khung (px): tay dang, kiếm vươn khỏi bị cắt; nơi phát bù lại bằng `doi`
   const shift = (p) => {
+    p.x += can;
     p.y += dy;
   };
   for (const k of ["hipC", "waistC", "shC", "neckTop", "head", "wpTip"]) shift(J[k]);
@@ -683,6 +713,7 @@ export function skeleton(S, gender, dir, anim, f, P = pose(anim, f)) {
   // điểm neo ĐẦU là số nguyên (ô tóc / mặt / mũ đặt đúng điểm ảnh)
   J.headAnchor = { x: Math.round(J.head.x), y: Math.round(J.head.y) };
   J.pose = P;
+  J.anim = anim;
   J.dir = dir;
   J.G = G;
   // góc vũ khí trên màn hình, lượng tử 8 hướng (0 = chỉ sang phải, tăng theo chiều kim đồng hồ, bước 45 độ)
@@ -690,9 +721,10 @@ export function skeleton(S, gender, dir, anim, f, P = pose(anim, f)) {
   J.weapon = {
     x: Math.round(J.armR.hand.x),
     y: Math.round(J.armR.hand.y),
-    ang: ((Math.round(wa / (Math.PI / 4)) % 8) + 8) % 8,
+    ang: P.kiem?.ang ?? ((Math.round(wa / (Math.PI / 4)) % 8) + 8) % 8,
     // gần người xem hơn thân thì vẽ TRÊN mọi lớp, ngược lại vẽ DƯỚI mọi lớp
-    z: (J.wpTip.d + J.armR.hand.d) / 2 >= J.shC.d - 0.5 ? "front" : "back",
+    // (`P.kiem` = giữ một ô kiếm + một phía suốt vòng lặp, khỏi chớp trước / sau thân)
+    z: P.kiem?.z ?? ((J.wpTip.d + J.armR.hand.d) / 2 >= J.shC.d - 0.5 ? "front" : "back"),
   };
   return J;
 }

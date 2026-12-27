@@ -111,8 +111,8 @@ async function main() {
     const ev = (expr: string) => T.ev(expr) as Promise<any>;
 
     // ---- Chọn cặp ô (chặn, đi được) gần chỗ xuất hiện nhất, đủ xa người chơi để sprite không che ----
-    const GROUND = new Set<number>([TILE_T.Grass, TILE_T.Dirt, TILE_T.Sand, TILE_T.TallGrass]);
     type Probe = { kind: string; bx: number; by: number; gx: number; gy: number };
+    // Chỉ đo cạnh cỏ: ngưỡng 3 so hai bản đồ với nhau, mà đá cạnh đường đất hay nước cạnh cát tương phản hơn hẳn khi cạnh cỏ, nên phải cùng loại nền mới so được
     const findProbes = (mapId: string, from: { x: number; y: number }): Probe[] => {
       const m = getMap(mapId)!;
       const { w, h } = m.def;
@@ -123,6 +123,11 @@ async function main() {
         ["đá", TILE_T.Rock],
         ["cây", TILE_T.Tree],
       ];
+      // hình khu dân cư (cổng, nhà, tường cao vài ô) che nền quanh trấn: ô cách vùng trấn dưới 6 ô thì không đo
+      const nearTown = (x: number, y: number) =>
+        (m.def.town.zone ?? []).some(
+          (z) => x >= z.x - 6 && x < z.x + z.w + 6 && y >= z.y - 6 && y < z.y + z.h + 6,
+        );
       const out2: Probe[] = [];
       for (const [kind, tt] of kinds) {
         let best: (Probe & { d: number }) | null = null;
@@ -130,7 +135,7 @@ async function main() {
           for (let x = 1; x < w - 1; x++) {
             if (m.tiles[y * w + x] !== tt) continue;
             const d = Math.hypot(x - fx, y - fy);
-            if (d < 5 || d > 60 || (best && d >= best.d)) continue;
+            if (d < 5 || d > 60 || (best && d >= best.d) || nearTown(x, y)) continue;
             // ô chặn kề (4 hướng) một ô đi được, và hai ô cùng nằm ngoài trấn / cổng (không có trang trí che)
             for (const [dx, dy] of [
               [1, 0],
@@ -139,7 +144,7 @@ async function main() {
               [0, -1],
             ]) {
               const g = m.tiles[(y + dy) * w + (x + dx)];
-              if (GROUND.has(g)) {
+              if (g === TILE_T.Grass) {
                 best = { kind, bx: x, by: y, gx: x + dx, gy: y + dy, d };
                 break;
               }

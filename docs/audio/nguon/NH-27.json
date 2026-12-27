@@ -1,0 +1,32 @@
+{
+  "ma": "NH-27",
+  "id": "sect",
+  "tep": "NH-27-101.flac",
+  "loai": "nhac",
+  "model": [
+    "diffusion_models/acestep_v1.5_turbo.safetensors",
+    "text_encoders/qwen_0.6b_ace15.safetensors",
+    "text_encoders/qwen_1.7b_ace15.safetensors",
+    "vae/ace_1.5_vae.safetensors"
+  ],
+  "giay_phep": "ACE-Step 1.5 (MIT; bản tách tệp Comfy-Org/ACE-Step-1.5, Apache-2.0) - được dùng thương mại",
+  "loi_nhac": "Chinese traditional, xianxia, guqin and xiao duet, morning bell, courtyard sword practice, dignified and calm, soft sustained strings, continuous, game soundtrack",
+  "giay": 120,
+  "seed": 101,
+  "buoc": 8,
+  "cong_cu": "ComfyUI trên nguyencong, ~/TT/ops/bin/tao-am-thanh",
+  "ngay": "2026-12-26 12:25",
+  "giay_tep": 120,
+  "giay_bat_dau_co_tieng": 0,
+  "giay_het_tieng": 112.37,
+  "loi": "[Instrumental]",
+  "bpm": 70,
+  "khoa": "G major",
+  "nhip": "4",
+  "cat": {
+    "tu_giay": 36.59,
+    "dai_giay": 71.57,
+    "o_nhip": 20,
+    "diem": 1.09
+  }
+}

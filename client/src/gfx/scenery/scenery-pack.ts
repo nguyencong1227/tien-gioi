@@ -160,6 +160,7 @@ export function sceneryFromPackJson(
         fx,
         ...(tall ? { tall: [...tall] } : {}),
         ...(o.jitter === true ? { jitter: true } : {}),
+        ...(o.noFlip === true ? { noFlip: true } : {}),
       },
       looks,
     };

@@ -89,7 +89,7 @@ describe("đóng gói áo theo tên món", () => {
     expect(fs.readFileSync(path.join(ra, "outfit-dao_bao-nam.png"), "utf8")).toBe("khac");
   });
 
-  it("bật ĐỦ mười hai áo: mọi tờ cùng cỡ y phục đang có, đổi được sang chỉ số màu, cả gói vẫn vừa trần kho 24 MB", async () => {
+  it("bật ĐỦ mười hai áo: mọi tờ cùng cỡ y phục đang có, đổi được sang chỉ số màu, riêng mười hai áo + một ngoại hình vẫn vừa trần kho 24 MB", async () => {
     const ra = path.join(tam, "du");
     const het = Object.fromEntries(
       [...new Set(Object.values(THE_CUA_AO))].map((m) => [m, { phuong_an: "T" }]),
@@ -109,9 +109,8 @@ describe("đóng gói áo theo tên món", () => {
       expect(b.co, f).toEqual(co);
       tong += b.n;
     }
-    const moi = new Set(MA_AO_MON.flatMap(tepAo));
-    for (const f of fs.readdirSync(THU_MUC_GAME))
-      if (f.endsWith(".png") && !moi.has(f)) tong += byte(THU_MUC_GAME, f).n;
+    // cả gói được phép lớn hơn trần (kho bỏ tờ dùng lâu nhất, #2542); một ngoại hình <= 1,6 MB (`check:budget` mục 3b)
+    tong += 1.6 * 1024 * 1024;
     expect(tong).toBeLessThan(AVATAR_STORE_CAP_MB * 1024 * 1024);
   });
 });
@@ -132,8 +131,9 @@ describe("áo theo tên món TRONG GAME", () => {
         ).toBe(true);
   });
 
-  // Chưa có tick nào: game KHÔNG đổi. Người dùng tick rồi đóng gói thì bỏ ca này (cùng PR đó).
-  it("chưa có tick: danh sách rỗng", () => {
-    expect(bat).toEqual([]);
+  // Người dùng tick NV-03 và AO-04 .. AO-12 ngày 25/12/2026: đủ mười hai áo, mỗi áo hai tờ.
+  it("đủ mười hai áo đã duyệt", () => {
+    expect(new Set(bat).size).toBe(12);
+    expect(bat).toHaveLength(12);
   });
 });

@@ -142,6 +142,12 @@ describe("dây resetMonTint ở WorldScene", () => {
     expect(src).toMatch(/e\.bossGlow = 0;\s*\n\s*this\.resetMonTint\(e\);/);
   });
 
+  it("quái đang vẽ bằng gói nhiều khung (hình riêng) thì không nhuộm; gắn / gỡ gói đều đặt lại màu (#2824)", () => {
+    expect(region("private resetMonTint(")).toContain("e.monKind && !e.motion ?");
+    expect(region("private attachMotion(")).toContain("this.resetMonTint(e);");
+    expect(region("private detachMotion(")).toContain("this.resetMonTint(e);");
+  });
+
   it("gọi khi hết ánh gồng ở bossPose, và bossPose không clearTint trần", () => {
     const body = region("private bossPose(");
     expect(body).toContain("if (step === 0) this.resetMonTint(e);");

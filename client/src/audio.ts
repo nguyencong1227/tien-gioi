@@ -1,38 +1,126 @@
-// Hệ thống nhạc nền (trấn / hoang dã chuyển mượt) và âm thanh hiệu ứng bằng Web Audio API.
-// Không cần file âm thanh nặng, tuân thủ chính sách autoplay của trình duyệt và lưu trạng thái tắt tiếng vào localStorage.
+// Hệ thống âm thanh (mục 111): nhạc nền + lớp môi trường dạng tệp theo bản đồ / tình huống (`am-thanh/`), tiếng dạng tệp, và tiếng tổng hợp bằng Web Audio.
+// Tệp tải dần sau khi vào game, thiếu tệp thì lùi về bản tổng hợp. Tuân thủ chính sách autoplay của trình duyệt và lưu trạng thái tắt tiếng vào localStorage.
 
-import { SFX_MIN_GAP_S, boltSfx, bossSfx, castSfx, statusSfx, type SfxRecipe } from "./sfx-recipes";
+import type { SkillDef, T } from "@tien-gioi/shared";
+import {
+  Catalog,
+  loadCatalog,
+  type AudioFile,
+  type MusicId,
+  type SampleId,
+} from "./am-thanh/danh-muc";
+import { COMBAT_HOLD_MS, isCombat, pickMusic, type AudioScene } from "./am-thanh/chon-nhac";
+import { LoopPlayer, type LoopEnv } from "./am-thanh/loop-player";
+import { VoiceCap } from "./am-thanh/chong-don";
+import { stepSfx } from "./am-thanh/buoc-chan";
+import { CastVoices, loadCastLib } from "./am-thanh/tieng-chieu";
+import { WorldSounds, loadWorldData, type MonEvent } from "./am-thanh/tieng-quai";
+import {
+  SFX_MAX_S,
+  SFX_MIN_GAP_S,
+  boltSfx,
+  bossSfx,
+  castSfx,
+  statusSfx,
+  type SfxRecipe,
+} from "./sfx-recipes";
 
-export type BgmZone = "town" | "wild";
+/** Vừa vào thế giới thì chờ chừng này (ms) mới tải nhạc / tiếng: nhường mạng yếu cho hình bản đồ; trong lúc chờ nghe nhạc tổng hợp. */
+const START_DELAY_MS = 4000;
 
 const MUTE_KEY = "tg_muted";
 const BGM_VOL_KEY = "tg_bgm_vol";
 const SFX_VOL_KEY = "tg_sfx_vol";
 
 // Ngũ cung cổ phong (C4 D4 E4 G4 A4 C5 D5 E5 G5 A5)
-const TOWN_NOTES = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25];
-// Ngũ cung trầm huyền bí ngoài hoang dã (A3 C4 D4 E4 G4 A4 C5)
-const WILD_NOTES = [220.0, 261.63, 293.66, 329.63, 392.0, 440.0, 523.25];
+const SYNTH_NOTES = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25];
 
-const TOWN_MELODY = [0, 2, 4, 5, 4, 2, 1, 2, 3, 5, 6, 4, 3, 1, 0, -1];
-const WILD_MELODY = [0, 3, 2, 4, 1, 3, 0, -1, 2, 5, 4, 3, 1, 2, 0, -1];
+const SYNTH_MELODY = [0, 2, 4, 5, 4, 2, 1, 2, 3, 5, 6, 4, 3, 1, 0, -1];
+
+const saveData = (): boolean =>
+  (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+
+/** Hai bàn `<audio>` của một lớp (nhạc / môi trường) nối vào `out`. */
+function loopEnv(ctx: AudioContext, out: AudioNode): LoopEnv {
+  return {
+    makeDeck() {
+      const el = new Audio();
+      const g = ctx.createGain();
+      g.gain.value = 0;
+      ctx.createMediaElementSource(el).connect(g);
+      g.connect(out);
+      return {
+        el,
+        fade(v, s) {
+          const now = ctx.currentTime;
+          g.gain.cancelScheduledValues(now);
+          g.gain.setValueAtTime(s > 0 ? g.gain.value : v, now);
+          if (s > 0) g.gain.linearRampToValueAtTime(v, now + s);
+        },
+      };
+    },
+    async load(url) {
+      const r = await fetch(url);
+      // máy chủ trả `index.html` cho đường dẫn lạ: không coi là nhạc
+      if (!r.ok || r.headers.get("content-type")?.includes("text/html"))
+        throw new Error(`HTTP ${r.status}`);
+      return URL.createObjectURL(await r.blob());
+    },
+    unload: (u) => URL.revokeObjectURL(u),
+    now: () => ctx.currentTime,
+  };
+}
 
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
   private bgmBus: GainNode | null = null;
-  private townGain: GainNode | null = null;
-  private wildGain: GainNode | null = null;
+  private synthGain: GainNode | null = null;
   private sfxGain: GainNode | null = null;
   private unlocked = false;
   private muted = false;
   private bgmVolume = 0.7;
   private sfxVolume = 0.8;
-  private zone: BgmZone = "town";
+  private duckGain: GainNode | null = null;
+  private duckUntil = 0;
+  private music: LoopPlayer | null = null;
+  private amb: LoopPlayer | null = null;
+  private scene: AudioScene | null = null;
+  private forced: AudioFile | null = null;
+  private combatUntil = 0;
+  private combatTrack: MusicId | null = null;
+  /** Mốc tính `START_DELAY_MS`: lúc âm thanh mở ở màn đăng nhập, rồi lúc vào thế giới */
+  private enteredAt = 0;
+  private joining = false;
+  private paused = false;
+  private synthOn = false;
+  private buffers = new Map<string, AudioBuffer>();
+  private samplesAsked: Promise<void> | null = null;
+  private voices = new VoiceCap();
+  private castVoices = new CastVoices<AudioBuffer>({
+    load: loadCastLib,
+    toBuffer: (pcm) => {
+      const b = this.ctx!.createBuffer(1, pcm.length, 32000); // `RATE` của `dung-tieng.ts` (chunk nạp sau)
+      b.getChannelData(0).set(pcm);
+      return b;
+    },
+    later: (fn, ms) => void setTimeout(fn, ms),
+    now: () => performance.now(),
+  });
+  /** Danh mục nhạc và tiếng dạng tệp */
+  catalog = new Catalog(loadCatalog, () => performance.now());
+  private hasTrack = (id: string) => this.catalog.music.has(id);
+  /** Tiếng quái / trùm / nghề, lớp môi trường */
+  world = new WorldSounds<AudioBuffer>(
+    loadWorldData,
+    (u) => this.fetchBuffer(u),
+    () => performance.now(),
+  );
   private stepIdx = 0;
   private bgmTimer: number | null = null;
   private lastBlipAt = 0;
   private lastWarnAt = -1;
+  private lastHitAt = -1;
   /** Lần phát gần nhất (giây theo đồng hồ Web Audio) của từng loại tiếng chiến đấu M7 ("cast" của mình / "cast-other" của người khác / "bolt" / "status"): chống dồn (`SFX_MIN_GAP_S`) */
   private lastSfxAt: Record<string, number> = {};
   /** Đệm nhiễu trắng dùng chung cho các công thức có nhiễu (dựng lười một lần) */
@@ -63,16 +151,20 @@ class SoundEngine {
       if (this.ctx && this.ctx.state === "suspended") {
         void this.ctx.resume();
       }
+      this.music?.unlock();
+      this.amb?.unlock();
       if (this.ctx && this.ctx.state === "running") {
         this.unlocked = true;
         window.removeEventListener("pointerdown", unlock);
         window.removeEventListener("keydown", unlock);
         window.removeEventListener("touchstart", unlock);
+        window.removeEventListener("touchend", unlock);
       }
     };
     window.addEventListener("pointerdown", unlock, { passive: true });
     window.addEventListener("keydown", unlock, { passive: true });
     window.addEventListener("touchstart", unlock, { passive: true });
+    window.addEventListener("touchend", unlock, { passive: true }); // Safari iOS chỉ coi `touchend` là cử chỉ được phép phát tiếng
   }
 
   private ensureContext(): AudioContext | null {
@@ -87,19 +179,26 @@ class SoundEngine {
       this.ctx = ctx;
       this.masterGain = ctx.createGain();
       this.masterGain.gain.value = this.muted ? 0 : 0.75;
-      this.masterGain.connect(ctx.destination);
+      // Chặn đỉnh: nhiều tiếng chồng nhau không vỡ
+      const limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.value = -8;
+      limiter.ratio.value = 12;
+      limiter.attack.value = 0.003;
+      limiter.release.value = 0.15;
+      this.masterGain.connect(limiter);
+      limiter.connect(ctx.destination);
 
       this.bgmBus = ctx.createGain();
       this.bgmBus.gain.value = this.bgmVolume;
       this.bgmBus.connect(this.masterGain);
+      this.duckGain = ctx.createGain();
+      this.duckGain.connect(this.bgmBus);
+      this.music = new LoopPlayer(loopEnv(ctx, this.duckGain));
+      this.amb = new LoopPlayer(loopEnv(ctx, this.duckGain));
 
-      this.townGain = ctx.createGain();
-      this.townGain.gain.value = this.zone === "town" ? 0.22 : 0;
-      this.townGain.connect(this.bgmBus);
-
-      this.wildGain = ctx.createGain();
-      this.wildGain.gain.value = this.zone === "wild" ? 0.22 : 0;
-      this.wildGain.connect(this.bgmBus);
+      this.synthGain = ctx.createGain();
+      this.synthGain.gain.value = 0;
+      this.synthGain.connect(this.duckGain);
 
       this.sfxGain = ctx.createGain();
       this.sfxGain.gain.value = 0.55 * this.sfxVolume;
@@ -126,6 +225,7 @@ class SoundEngine {
   private startBgmLoop() {
     if (this.bgmTimer !== null || typeof window === "undefined") return;
     this.bgmTimer = window.setInterval(() => {
+      this.refreshMusic();
       if (!this.ctx || this.ctx.state !== "running" || this.muted) return;
       this.tickBgm();
     }, 460);
@@ -133,27 +233,17 @@ class SoundEngine {
 
   private tickBgm() {
     const ctx = this.ctx;
-    if (!ctx || !this.townGain || !this.wildGain) return;
+    if (!ctx || !this.synthGain) return;
     const now = ctx.currentTime;
     const idx = this.stepIdx++ % 16;
 
     // Giai điệu đàn cổ tranh / tiêu trong Lạc Hà Trấn
-    const tNoteIdx = TOWN_MELODY[idx];
-    if (tNoteIdx >= 0 && this.townGain.gain.value > 0.01) {
-      const freq = TOWN_NOTES[tNoteIdx % TOWN_NOTES.length];
-      this.playPluck(freq, now, 0.85, "triangle", this.townGain, 0.35);
+    const tNoteIdx = SYNTH_MELODY[idx];
+    if (tNoteIdx >= 0 && this.synthGain.gain.value > 0.01) {
+      const freq = SYNTH_NOTES[tNoteIdx % SYNTH_NOTES.length];
+      this.playPluck(freq, now, 0.85, "triangle", this.synthGain, 0.35);
       if (idx % 4 === 0) {
-        this.playPluck(freq * 0.5, now, 1.4, "sine", this.townGain, 0.22);
-      }
-    }
-
-    // Giai điệu hoang dã u trầm ngoài Vân Mộng Sơn
-    const wNoteIdx = WILD_MELODY[idx];
-    if (wNoteIdx >= 0 && this.wildGain.gain.value > 0.01) {
-      const freq = WILD_NOTES[wNoteIdx % WILD_NOTES.length];
-      this.playPluck(freq, now, 0.45, "sine", this.wildGain, 0.32);
-      if (idx % 4 === 0) {
-        this.playPluck(110, now, 1.2, "triangle", this.wildGain, 0.25);
+        this.playPluck(freq * 0.5, now, 1.4, "sine", this.synthGain, 0.22);
       }
     }
   }
@@ -180,23 +270,174 @@ class SoundEngine {
     osc.stop(startTime + dur + 0.02);
   }
 
-  /** Đổi vùng nhạc nền (trấn <-> hoang dã) có hiệu ứng fade 1.2 giây. */
-  setZone(zone: BgmZone) {
-    if (this.zone === zone) return;
-    this.zone = zone;
-    if (!this.ctx || !this.townGain || !this.wildGain) return;
-    const now = this.ctx.currentTime;
-    const fadeSec = 1.2;
-    this.townGain.gain.cancelScheduledValues(now);
-    this.wildGain.gain.cancelScheduledValues(now);
-    this.townGain.gain.setValueAtTime(this.townGain.gain.value, now);
-    this.wildGain.gain.setValueAtTime(this.wildGain.gain.value, now);
-    this.townGain.gain.linearRampToValueAtTime(zone === "town" ? 0.22 : 0.0001, now + fadeSec);
-    this.wildGain.gain.linearRampToValueAtTime(zone === "wild" ? 0.22 : 0.0001, now + fadeSec);
+  /** Cảnh chơi báo bản đồ + tình huống (~7 lần / giây): đổi bản đồ thì có tiếng dịch chuyển, nhạc và lớp môi trường tự chọn lại. */
+  setScene(s: AudioScene) {
+    const travelled = this.scene !== null && this.scene.mapId !== s.mapId;
+    if (!this.scene) this.enteredAt = performance.now();
+    this.scene = s;
+    if (isCombat(s)) {
+      this.combatUntil = performance.now() + COMBAT_HOLD_MS;
+      this.combatTrack = pickMusic(s, this.hasTrack);
+    } else if (travelled || s.limbo) this.combatUntil = 0;
+    if (travelled) this.sample("teleport");
+    this.refreshMusic();
   }
 
-  getZone(): BgmZone {
-    return this.zone;
+  /** Đang vào thế giới: nhường mạng, không bắt đầu tải nhạc màn đăng nhập (đang phát rồi thì phát tiếp). */
+  setJoining(on: boolean) {
+    this.joining = on;
+    this.enteredAt = 0;
+  }
+
+  /** Mã bản nhạc đang phát (trang nghe thử, kiểm thử); null = im / nhạc tổng hợp */
+  playingCode(): string | null {
+    return this.music?.current()?.code ?? null;
+  }
+
+  /** Trang nghe thử `?nghe=1`: ép phát một bản (null = theo cảnh) */
+  preview(t: AudioFile | null) {
+    this.forced = t;
+    this.ensureContext();
+    this.refreshMusic();
+  }
+
+  /** Tắt tiếng / âm lượng 0 / tiết kiệm dữ liệu thì KHÔNG tải tệp nào (mục 111.6). */
+  private refreshMusic() {
+    if (!this.music || !this.amb || this.ctx?.state !== "running" || this.paused) return;
+    const on = !this.muted && this.bgmVolume > 0 && (this.forced !== null || !saveData());
+    this.enteredAt ||= performance.now();
+    const early = performance.now() - this.enteredAt < START_DELAY_MS;
+    const s = early ? null : this.scene;
+    const title =
+      !s && (this.music.current()?.id === "title" || !(early || this.joining || this.scene));
+    const held = performance.now() < this.combatUntil ? this.combatTrack : null;
+    const id = s ? pickMusic(s, this.hasTrack, held) : title ? "title" : null;
+    if ((on && id) || (s && !this.muted && this.sfxVolume > 0)) this.catalog.load();
+    const want = on ? (this.forced ?? this.catalog.music.get(id ?? "") ?? null) : null;
+    const amb = on && !this.forced && s ? this.world.amb(s) : null;
+    this.music.setTrack(want);
+    this.amb.setTrack(amb);
+    this.music.hold(this.muted);
+    this.amb.hold(this.muted);
+    this.music.tick();
+    this.amb.tick();
+    // Nhạc tổng hợp (`tickBgm`) chỉ còn cho lúc không có tệp: màn đăng nhập, tiết kiệm dữ liệu, tải lỗi
+    // (danh mục chưa tải xong thì im, không chen giai điệu này vào)
+    const synth = on ? (want ? this.music.failed(want) : !id) : saveData();
+    if (synth !== this.synthOn) {
+      this.synthOn = synth;
+      this.synthGain?.gain.setTargetAtTime(synth ? 0.22 : 0, this.ctx.currentTime, 0.4);
+    }
+    if (s && !this.muted) {
+      this.world.load();
+      if (this.sfxVolume > 0) void this.loadSamples();
+    }
+  }
+
+  private async loadSamples(): Promise<void> {
+    // chưa có danh mục thì đừng ghi là đã xin: nhịp sau hỏi lại
+    if (this.catalog.ready) await (this.samplesAsked ??= this.fetchSamples());
+  }
+
+  private async fetchSamples() {
+    for (const f of this.catalog.samples.values()) {
+      try {
+        this.buffers.set(f.id, await this.fetchBuffer(f.url));
+      } catch {
+        // thiếu tệp nào thì tiếng đó dùng bản tổng hợp
+      }
+    }
+  }
+
+  private async fetchBuffer(url: string): Promise<AudioBuffer> {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return this.ctx!.decodeAudioData(await r.arrayBuffer());
+  }
+
+  /** Quái vào tầm nhìn: tải sẵn tiếng của loài. */
+  prepareMon(kind: string, boss = false) {
+    if (!this.muted && this.sfxVolume > 0 && this.ctx)
+      for (const e of ["danh", "guc", ...(boss ? (["gam"] as const) : [])] as const)
+        this.world.mon(kind, e);
+  }
+
+  /** Quái ra đòn / gục, trùm gầm; `far` 0..1 theo khoảng cách. Trả false khi chưa có tiếng. */
+  mon(kind: unknown, ev: MonEvent, far = 1): boolean {
+    if (typeof kind !== "string" || !this.ready()) return false;
+    const h = this.world.mon(kind, ev);
+    if (!h) return false;
+    const now = this.ctx!.currentTime;
+    // bầy quái cùng cắn: mỗi loại sự kiện tối đa ~7 tiếng / giây
+    if (now - (this.lastSfxAt[ev] ?? -1) < 0.14) return true;
+    const minor = ev !== "gam";
+    if (!this.voices.take(now, h.buf.duration / h.rate, minor)) return true;
+    this.lastSfxAt[ev] = now;
+    if (!minor) this.duck(1.5, 0.5);
+    this.playBuffer(h.buf, far * (minor ? 0.5 : 0.9), h.rate);
+    return true;
+  }
+
+  /** Một tiếng trong `tieng-quai.json` theo id (tiếng nghề...); false khi chưa tải xong. */
+  playWorld(id: string, volume = 1): boolean {
+    const b = this.ready() && this.world.get(id);
+    if (!b) return false;
+    this.playBuffer(b, 0.8 * volume);
+    return true;
+  }
+
+  /** Trang nghe thử: tải các tiếng nếu chưa có rồi phát. */
+  async playFile(id: SampleId) {
+    this.ensureContext();
+    await this.loadSamples();
+    this.sample(id);
+  }
+
+  /** Phát một tiếng dạng tệp; trả false khi chưa tải / không phát được để nơi gọi dùng tiếng tổng hợp. */
+  sample(id: SampleId, volume = 1): boolean {
+    const buf = this.buffers.get(id);
+    if (!buf || !this.ready() || !this.ctx || !this.sfxGain) return false;
+    if (!this.voices.take(this.ctx.currentTime, buf.duration)) return true;
+    this.playBuffer(buf, (this.catalog.samples.get(id)?.gain ?? 1) * volume);
+    return true;
+  }
+
+  private playBuffer(buf: AudioBuffer, volume: number, rate = 1) {
+    const src = this.ctx!.createBufferSource();
+    const g = this.ctx!.createGain();
+    src.buffer = buf;
+    src.playbackRate.value = rate;
+    g.gain.value = volume;
+    src.connect(g);
+    g.connect(this.sfxGain!);
+    src.start();
+  }
+
+  /** Hạ nhạc nền còn `to` trong `s` giây rồi trả lại: tiếng lớn (trùm, đột phá) không bị nhạc che. */
+  private duck(s: number, to = 0.35) {
+    if (!this.ctx || !this.duckGain) return;
+    const now = this.ctx.currentTime;
+    const g = this.duckGain.gain;
+    this.duckUntil = Math.max(this.duckUntil, now + s);
+    g.cancelScheduledValues(now);
+    g.setTargetAtTime(to, now, 0.06);
+    g.setTargetAtTime(1, this.duckUntil, 0.5);
+  }
+
+  /** Trùm gục */
+  bossDown() {
+    if (this.sample("kill")) this.duck(0.8);
+  }
+
+  duelEnd(won: boolean) {
+    this.duck(1.5);
+    if (this.sample(won ? "win" : "lose")) return;
+    if (won) this.questDone();
+    else this.hit();
+  }
+
+  click() {
+    this.sample("click");
   }
 
   isMuted(): boolean {
@@ -215,6 +456,7 @@ class SoundEngine {
       this.masterGain.gain.cancelScheduledValues(now);
       this.masterGain.gain.setValueAtTime(m ? 0 : 0.75, now);
     }
+    this.refreshMusic();
     for (const fn of this.listeners) fn(this.muted);
   }
 
@@ -273,6 +515,7 @@ class SoundEngine {
 
   /** Tiếng mặc / tháo trang bị */
   equip() {
+    if (this.sample("equip")) return;
     if (!this.ready() || !this.ctx || !this.sfxGain) return;
     const now = this.ctx.currentTime;
     this.playPluck(440, now, 0.14, "triangle", this.sfxGain, 0.28);
@@ -318,6 +561,9 @@ class SoundEngine {
   hit(crit = false) {
     if (!this.ready() || !this.ctx || !this.sfxGain) return;
     const now = this.ctx.currentTime;
+    if (!crit && now - this.lastHitAt < 0.04) return; // đòn quét trúng cả bầy: một tiếng là đủ
+    if (!this.voices.take(now, 0.14, !crit)) return;
+    this.lastHitAt = now;
     const osc = this.ctx.createOscillator();
     const g = this.ctx.createGain();
     osc.type = crit ? "sawtooth" : "triangle";
@@ -367,6 +613,9 @@ class SoundEngine {
     const now = ctx.currentTime;
     const last = this.lastSfxAt[kind];
     if (last !== undefined && now - last < SFX_MIN_GAP_S) return;
+    const step = kind === "step";
+    const minor = step || kind === "cast-other" || kind === "bolt";
+    if (!this.voices.take(now, step ? 0.2 : SFX_MAX_S, minor)) return;
     this.lastSfxAt[kind] = now;
     const vol = Math.max(0, Math.min(1, volume));
     for (const q of r.partials) {
@@ -416,15 +665,49 @@ class SoundEngine {
     }
   }
 
-  /** Tiếng DÙNG CHIÊU theo hệ + hình (`castSfx`); `mine` = chiêu của chính mình (to), người khác trong tầm nhìn nhỏ hơn. */
-  cast(element: unknown, shape: unknown, mine: boolean) {
+  /**
+   * Tiếng RIÊNG của chiêu (`am-thanh/tieng-chieu.json`), chưa dựng xong thì dùng tiếng chung theo hệ + hình (`castSfx`); `mine` = chiêu của chính mình (to), người khác trong tầm nhìn nhỏ hơn và nhỏ dần theo khoảng cách (`far` 0..1).
+   * Chiêu từ Hóa Thần trở lên của mình thì nhạc nền lùi xuống.
+   */
+  cast(def: Pick<SkillDef, "id" | "element" | "shape" | "reqRealm">, mine: boolean, far = 1) {
+    if (!this.ready() || !this.ctx || !this.sfxGain) return;
     // khoá chống dồn TÁCH: một người khác ra chiêu trong 50 ms TRƯỚC chiêu của mình không được làm mất tiếng của mình (phản hồi cho chính hành động của mình là tiếng quan trọng nhất; A, review #699)
-    this.playSfx(castSfx(element, shape), mine ? "cast" : "cast-other", mine ? 1 : 0.4);
+    const kind = mine ? "cast" : "cast-other";
+    const volume = mine ? 1 : 0.4 * far;
+    const buf = this.castVoices.get(def.id, def.reqRealm);
+    if (!buf) return this.playSfx(castSfx(def.element, def.shape), kind, volume);
+    const now = this.ctx.currentTime;
+    const last = this.lastSfxAt[kind];
+    if (last !== undefined && now - last < SFX_MIN_GAP_S) return;
+    if (!this.voices.take(now, buf.duration, !mine)) return;
+    this.lastSfxAt[kind] = now;
+    this.playBuffer(buf, volume);
+    if (mine && def.reqRealm >= 5) this.duck(buf.duration * 0.6, 0.45);
+  }
+
+  /** Trang nghe thử: chờ dựng xong (tối đa 3 giây) rồi phát. */
+  async previewCast(def: Parameters<SoundEngine["cast"]>[0]) {
+    this.ensureContext();
+    for (let i = 0; i < 60 && !this.castVoices.get(def.id, def.reqRealm); i++)
+      await new Promise((r) => setTimeout(r, 50));
+    this.cast(def, true);
+  }
+
+  /** Dựng sẵn tiếng các chiêu mình đã học, để lần dùng đầu đã đúng tiếng. */
+  prepareCasts(defs: ReadonlyArray<Pick<SkillDef, "id" | "reqRealm">>) {
+    if (this.muted || this.sfxVolume <= 0 || !this.ctx) return;
+    for (const d of defs) this.castVoices.want(d.id, d.reqRealm);
+  }
+
+  /** Một bước chân của mình trên ô `tile` */
+  step(tile: T, left: boolean) {
+    const r = this.sfxVolume > 0 && stepSfx(tile, left);
+    if (r) this.playSfx(r, "step", 1);
   }
 
   /** Tiếng đạn tầm xa của quái bắn ra (`boltSfx`, hệ của đạn nếu có). */
-  bolt(element?: unknown) {
-    this.playSfx(boltSfx(element), "bolt", 0.8);
+  bolt(element?: unknown, volume = 1) {
+    this.playSfx(boltSfx(element), "bolt", 0.8 * volume);
   }
 
   /**
@@ -433,11 +716,17 @@ class SoundEngine {
    */
   boss(kind: unknown, element?: unknown, volume = 1) {
     const r = bossSfx(kind, element);
-    if (r) this.playSfx(r, `boss-${String(kind)}`, volume);
+    if (!r) return;
+    this.playSfx(r, `boss-${String(kind)}`, volume);
+    if (kind === "phase" || kind === "enrage") this.duck(1.2);
+    else if (kind === "strike") this.duck(0.35, 0.6);
   }
 
   /** Tiếng khi MÌNH dính một trạng thái mới (`statusSfx`); loại lạ thì im. */
   status(kind: unknown, harmful: boolean) {
+    if (kind === "stun" && this.sample("control")) return;
+    if (kind === "shield" && this.sample("shield")) return;
+    if (kind === "regen" && this.sample("heal")) return;
     const r = statusSfx(kind, harmful);
     if (r) this.playSfx(r, "status", 0.9);
   }
@@ -452,6 +741,10 @@ class SoundEngine {
 
   /** Tiếng lên tầng hoặc đột phá cảnh giới */
   levelup(major: boolean) {
+    if (major) {
+      this.duck(5, 0.2);
+      if (this.sample("breakthrough")) return;
+    }
     if (!this.ready() || !this.ctx || !this.sfxGain) return;
     const now = this.ctx.currentTime;
     const notes = major ? [261.63, 329.63, 392.0, 523.25, 659.25] : [329.63, 392.0, 523.25];
@@ -460,12 +753,13 @@ class SoundEngine {
     });
   }
 
-  /** Tiếng đột phá thất bại */
-  breakfail() {
+  /** Tiếng đột phá thất bại (`volume`: của người khác thì nhỏ dần theo khoảng cách) */
+  breakfail(volume = 1) {
+    if (this.playWorld("lo_no", volume)) return;
     if (!this.ready() || !this.ctx || !this.sfxGain) return;
     const now = this.ctx.currentTime;
-    this.playPluck(180, now, 0.35, "sawtooth", this.sfxGain, 0.28);
-    this.playPluck(130, now + 0.14, 0.45, "sawtooth", this.sfxGain, 0.3);
+    this.playPluck(180, now, 0.35, "sawtooth", this.sfxGain, 0.28 * volume);
+    this.playPluck(130, now + 0.14, 0.45, "sawtooth", this.sfxGain, 0.3 * volume);
   }
 
   /** Tiếng mở hộp thoại / hoàn thành nhiệm vụ */
@@ -489,6 +783,9 @@ class SoundEngine {
 
   /** Tạm dừng AudioContext khi ứng dụng xuống nền (M4.2b). */
   suspend() {
+    this.paused = true;
+    this.music?.hold(true);
+    this.amb?.hold(true);
     if (this.ctx && this.ctx.state === "running") {
       void this.ctx.suspend();
     }
@@ -496,6 +793,7 @@ class SoundEngine {
 
   /** Phục hồi AudioContext khi ứng dụng quay lại tiền cảnh (M4.2b). */
   resume() {
+    this.paused = false;
     if (this.ctx && this.ctx.state === "suspended" && this.unlocked) {
       void this.ctx.resume();
     }

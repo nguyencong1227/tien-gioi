@@ -5,6 +5,8 @@
 // Phần thuần của logic (chọn hàng, lật hướng trái, mốc "đã thấy được") test bằng cảnh giả; chỉ cần giao diện hẹp của `anims` / `textures` (không import Phaser).
 import { avatarAnimOf, isAvatarState, type AvatarDir, type AvatarState } from "@tien-gioi/shared";
 import type { BakedDir } from "./anchors";
+import type { CellPad } from "./compose";
+import { bakedRowOf8, type Dir8 } from "./dir8";
 import {
   AvatarRowCache,
   isCastRowKey,
@@ -30,11 +32,17 @@ export interface AvatarControllerScene extends SurfaceScene {
   anims: AnimsApi;
 }
 
+/** Tiền tố khoá texture của trang ghép ngoại hình (sprite dùng hình ghép có khoá texture bắt đầu bằng tiền tố này). */
+export const AVATAR_PAGE_KEY_PREFIX = "avatar-page-";
+
 export interface AvatarControllerOptions {
   scene: AvatarControllerScene;
   /** Tài nguyên ghép của ngoại hình `lookKey` (`null` = lớp chưa tải xong). */
-  assets: (lookKey: string) => LookAssets | null;
+  assets: (lookKey: string, state?: AvatarState) => LookAssets | null;
+  /** Cỡ MỘT ô trong trang (px): khung nguồn cộng lề `pad` hai bên. */
   cell: { w: number; h: number };
+  /** Lề quanh khung nguồn trong ô (xem `CellPad`): gói v2 cần để mũi kiếm không bị cắt; thiếu = không lề. */
+  pad?: CellPad;
   pageW: number;
   pageH: number;
   /** Trần số trang theo bậc chất lượng (Thấp 2 / Vừa 4 / Cao 8 / Rất cao 16 là khởi điểm của thiết kế mục 7). */
@@ -250,7 +258,7 @@ export class AvatarController {
       maxPages: o.maxPages,
     });
     this.surface = new AvatarRowSurface(o.scene, {
-      keyPrefix: o.pagePrefix ?? "avatar-page-",
+      keyPrefix: o.pagePrefix ?? AVATAR_PAGE_KEY_PREFIX,
       cell: o.cell,
       pageW: o.pageW,
       pageH: o.pageH,
@@ -260,11 +268,12 @@ export class AvatarController {
     this.cache = new AvatarRowCache(
       this.atlas,
       {
-        assets: (k) => o.assets(k),
+        assets: (k, st) => o.assets(k, st),
         write: (key, slot, frames, px) => this.surface.write(key, slot, frames, px),
         evict: (key) => this.dropRow(key),
       },
       o.cell,
+      o.pad,
     );
   }
 
@@ -304,7 +313,7 @@ export class AvatarController {
     user: AvatarUser,
     lookKey: string,
     state: AvatarState,
-    dir: AvatarDir,
+    dir: AvatarDir | Dir8,
     now: number,
     priority: number,
   ): boolean {
@@ -312,8 +321,7 @@ export class AvatarController {
     const perSec = this.o.castRowsPerSec;
     if (perSec === undefined || !Number.isFinite(perSec)) return true;
     if (priority >= (this.o.castNearPriority ?? AVATAR_CAST_NEAR_PRIORITY)) return true;
-    const baked: BakedDir = dir === "left" ? "right" : (dir as BakedDir);
-    const key = rowCacheKey(lookKey, state, baked);
+    const key = rowCacheKey(lookKey, state, bakedRowOf8(dir).row);
     const locked = user.castDecision;
     if (locked !== undefined && locked.key === key && now < locked.until) return locked.allowed;
     const allowed = this.decideCast(user, key, state, now);
@@ -353,7 +361,7 @@ export class AvatarController {
     user: AvatarUser,
     lookKey: string,
     state: AvatarState,
-    dir: AvatarDir,
+    dir: AvatarDir | Dir8,
     now: number,
     priority = 0,
   ): AvatarAnim | null {
@@ -370,12 +378,9 @@ export class AvatarController {
       user.seatRetryAt = now + SEAT_RETRY_MS;
     }
     if (user.seatedAt === undefined && !this.takeSeat(user, now)) return null; // hết chỗ ngồi: bản dựng sẵn, không xin hàng
-    const flip = dir === "left";
-    const baked: BakedDir | null = def.directional
-      ? dir === "left"
-        ? "right"
-        : (dir as BakedDir)
-      : null;
+    // Tám phía (gói có hàng chéo): hướng trái là LẬT NGANG hàng phải tương ứng (`left` -> `right`, `down_left` -> `down_right`, `up_left` -> `up_right`)
+    const { row, flip } = bakedRowOf8(dir);
+    const baked: BakedDir | null = def.directional ? row : null;
     const prev = user.want;
     if (!prev || prev.lookKey !== lookKey || prev.state !== state || prev.dir !== baked) {
       // Hàng cũ ĐANG HIỆN (cảnh còn phát hoạt ảnh của nó) thì GIỮ tham chiếu tới khi hàng mới được trả; chưa hiện bao giờ thì thả ngay
@@ -584,7 +589,7 @@ export class AvatarController {
     if (this.o.scene.anims.exists(animKey)) this.o.scene.anims.remove(animKey);
     const state = rowKey
       .slice(rowKey.lastIndexOf("|") + 1)
-      .replace(/-(down|up|right)$/, "") as AvatarState;
+      .replace(/-(down_right|up_right|down|up|right)$/, "") as AvatarState;
     const def = avatarAnimOf(state);
     this.o.scene.anims.create({
       key: animKey,

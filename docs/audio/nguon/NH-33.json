@@ -1,0 +1,32 @@
+{
+  "ma": "NH-33",
+  "id": "limbo",
+  "tep": "NH-33-102.flac",
+  "loai": "nhac",
+  "model": [
+    "diffusion_models/acestep_v1.5_turbo.safetensors",
+    "text_encoders/qwen_0.6b_ace15.safetensors",
+    "text_encoders/qwen_1.7b_ace15.safetensors",
+    "vae/ace_1.5_vae.safetensors"
+  ],
+  "giay_phep": "ACE-Step 1.5 (MIT; bản tách tệp Comfy-Org/ACE-Step-1.5, Apache-2.0) - được dùng thương mại",
+  "loi_nhac": "Chinese traditional, xianxia, solo xiao, faint water, very slow bells, ferry across the river of forgetting, grief turning to peace, soft sustained strings, continuous, game soundtrack",
+  "giay": 120,
+  "seed": 102,
+  "buoc": 8,
+  "cong_cu": "ComfyUI trên nguyencong, ~/TT/ops/bin/tao-am-thanh",
+  "ngay": "2026-12-26 12:36",
+  "giay_tep": 120,
+  "giay_bat_dau_co_tieng": 0,
+  "giay_het_tieng": 96.68,
+  "loi": "[Instrumental]",
+  "bpm": 50,
+  "khoa": "A minor",
+  "nhip": "4",
+  "cat": {
+    "tu_giay": 6.04,
+    "dai_giay": 51,
+    "o_nhip": 10,
+    "diem": 0.96
+  }
+}

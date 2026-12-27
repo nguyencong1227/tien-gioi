@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 // ô vẫn nằm dưới mép, cuộn thêm cho nút cuối chạm mép dưới. Phần chạy thật được kiểm bằng Chrome (`check-skills-panel.mjs`, khung `mobile-xs`); client không có DOM trong
 // vitest nên test này canh MÃ NGUỒN để không ai bỏ khối cuộn thêm, đổi điều kiện "chỉ khi nút bị cắt" hay bỏ chặn "không quá nút đầu".
 describe("Công pháp: cuộn nút gắn ô của chiêu vừa mở vào khung", () => {
-  const ui = readFileSync(new URL("./ui.ts", import.meta.url), "utf-8");
+  const ui = readFileSync(new URL("./panels/skills-modal.ts", import.meta.url), "utf-8");
   const body = ui.slice(ui.indexOf("function setSkillsOpen("), ui.indexOf("function skillRowEl("));
 
   it("sau cuộn đầu hàng, đo hộp của MỌI nút `.sk-slot-btn` trong hàng vừa mở", () => {

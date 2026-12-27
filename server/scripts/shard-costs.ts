@@ -37,6 +37,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:hud": 93, // đo CI trung vị 08/12 (76 -> 93; trung vị CI 92.3 s (3 lượt))
   "e2e:skill-book": 43, // 18/12 trung vị 5 lượt nightly: 55 -> 43 (42,7 s)
   "e2e:chan-duong": 65,
+  "e2e:look": 120, // ƯỚC ban đầu (2 tab Chrome + 3 login + ca 1/ca 3); cập nhật bằng trung vị CI >=5 lượt khi nối nightly
   "e2e:doc-duoc": 82, // 18/12 trung vị 4 lượt nightly XANH: 64 -> 82 (81,7 s)
   "e2e:skills-panel": 71, // đo CI trung vị 08/12 (61 -> 96; trung vị CI 95.1 s (3 lượt)); 11/12 trung vị 3 lượt 7 shard: 96 -> 71
   "e2e:act-confirm": 76, // 21/12 runner Chrome 159, trung vị 3 lượt CI: 60 -> 76 (76,0 s)
@@ -70,6 +71,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:chieu-dau": 31, // đo CI trung vị 08/12 (32 -> 46; trung vị CI 45.7 s (3 lượt)); 09/12 trung vị 5 lượt: 46 -> 31
   "e2e:boss-card": 29,
   "e2e:chieu-moi": 29,
+  "e2e:chieu-bang-phong": 40, // ước (chưa có số đo CI đầy đủ): 4 dạng mới (bẫy/vùng/hào quang/đạn bay) server thật + Chrome; tương đương chieu-moi (29) + một ca, đo lại khi có lượt CI đầu
   "e2e:khac-nguon": 40, // đo CI trung vị 08/12 (27 -> 40; trung vị CI 39.6 s (3 lượt))
   "e2e:net-shield": 26,
   "e2e:tai-khoan": 11, // đo CI trung vị 08/12 (26 -> 11; trung vị CI 10.8 s (3 lượt))
@@ -79,7 +81,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:map-zoom": 23,
   "e2e:fx": 21,
   "e2e:npc-portrait": 21,
-  "e2e:chan-dung-xianxia": 9, // đo CI trung vị 08/12 (19 -> 9; trung vị CI 8.2 s (3 lượt))
+  "e2e:chan-dung-npc": 20, // ước từ 9 s của bản 7 NPC / 2 khung; nay 27 NPC / 3 khung, đo lại ở CI
   "e2e:than-nu": 29, // đo CI trung vị 08/12 (47 -> 29; trung vị CI 28.4 s (3 lượt))
   "e2e:quest-reward": 20,
   "e2e:tong-mon": 30, // đo CI trung vị 08/12 (19 -> 30; trung vị CI 29.9 s (3 lượt))
@@ -99,8 +101,10 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:quick-labels": 12,
   "e2e:keycap": 5, // 23/12 trung vị 5 lượt CI only=keycap no_retry (51353451093 / 51354221258 / 51354737161 / 51355248652 / 51355761295: 10,2 / 3,1 / 4,2 / 5,0 / 3,3 s): 15 (ước) -> 5 (4,2 s)
   "e2e:chat-luong": 22, // 11/12 trung vị 3 lượt 7 shard: 11 -> 22
-  "e2e:sfx": 30, // 09/12 trung vị 5 lượt: 40 -> 30
+  "e2e:sfx": 80, // 26/12: 30 -> 80 sau khi thêm ca tiếng riêng từng chiêu (#3171); hai lượt CI 80,5 / 77,2 s (51908645488 / 51910731062)
+  "e2e:nhac": 80, // 26/12 (#3248: thêm ca bấm đủ 106 tệp): 28 -> 80, ba lượt CI 79 / 78 / 78 s (51933913957); trước đó trung vị 5 lượt CI 22,9 s (51901165437 / 51902236981 / 51903511606 / 51908121210 / 51908645488: 13,3 / 20,8 / 23,2 / 29,9 / 22,9), cộng ~5 s cho ca tiếng quái (#3173)
   "e2e:lod": 36, // 11/12 trung vị 3 lượt 7 shard: 50 -> 36
+  "e2e:khu-dan-cu": 30, // ước từ ~15 s trên máy; đo lại bằng shard-costs-suggest khi có 3 lượt CI
   "e2e:tween": 19, // đo CI trung vị 08/12 (46 -> 30; trung vị CI 29.9 s (3 lượt)); 11/12 trung vị 3 lượt 7 shard: 30 -> 19
   "e2e:windup-fx": 58, // trung vị CI 75,6 s (4 lượt); 11/12 trung vị 3 lượt 7 shard: 76 -> 58
   "e2e:world-fx": 132, // 21/12 runner Chrome 159, trung vị 3 lượt CI: 90 -> 132 (131,8 s; 50772654192 đo 145,2 s)
@@ -125,6 +129,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:tao-nv": 22, // đo CI trung vị 17/12 (ước 90 -> 22; trung vị CI 21,7 s (5 lượt `no_retry` XANH: 14,5 / 20,1 / 21,7 / 26,9 / 30,0 s))
   "e2e:ngoai-hinh-lop": 26, // đo CI trung vị 17/12 (ước 25 -> 26; trung vị CI 25,7 s (5 lượt `no_retry` XANH trên đầu 3b274844: 7,4 / 25,3 / 25,7 / 31,6 / 42,6 s; 5 lượt trước trên đầu b07d1c71, trước khi đổi tên mô-đun: 15,8 / 17,7 / 25,2 / 40,4 / 50,6 s); 3 x lớn nhất = 152 s < 300 nên không cần hạn riêng))
   "e2e:salon": 44, // đo CI trung vị 17/12 (ước 15 -> 44; trung vị CI 44,4 s (5 lượt `no_retry` XANH: 17,2 / 43,9 / 44,4 / 45,3 / 49,1 s; 3 x lớn nhất = 147 s < 300 nên không cần hạn riêng))
+  "e2e:phuc-suc": 51, // đo CI trung vị 25/12 (ước 60 -> 51; trung vị CI 51,4 s (5 lượt `no_retry` XANH liền nhau trên đầu 08987dc4, runs 51725603494 / 51726858123 / 51728749032 / 51729494191 / 51730228573: 43,2 / 47,6 / 51,4 / 55,7 / 77,5 s; 3 x lớn nhất = 233 s < 300 nên không cần hạn riêng))
   "e2e:tu-do": 125, // đo CI trung vị 17/12 (ước 60 -> 125; trung vị CI 125,0 s (5 lượt `no_retry` XANH: 68,8 / 109,9 / 125,0 / 137,5 / 182,2 s))
   "e2e:hide-ghost-click-a": 120, // 18/12 trung vị 5 lượt nightly: 143 -> 120 (119,1 s)
   "e2e:hide-ghost-click-b": 144, // trung vị CI 144,0 s (cùng 5 lượt: 119,4 / 132,5 / 144,0 / 156,5 / 164,6 s; 3 x lớn nhất = 494 s > 300 nên có sàn 540)
@@ -141,15 +146,23 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:minimap-zone": 4,
   "e2e:pwa": 2,
   "e2e:lua-chon-cuoi": 31, // đo CI trung vị 08/12 (mới; trung vị CI 31 s (3 lượt))
+  "e2e:dao-bay": 140, // 25/12 (J, #2964): chưa có trung vị CI; ba lượt ghim một lõi ở máy 139-172 s
   "e2e:lua-chon-cuoi-that": 12, // đo CI trung vị 08/12 (mới; trung vị CI 11.1 s (3 lượt))
-  "e2e:canh-quan": 168, // 19/12 đủ 12 gói thật + ca 6e (#2286 / #2296 / #2300): trung vị 6 lượt CI `only=canh-quan no_retry=true` (runs 50454425114 / 50455335790 / 50455821825 / 50456472271 / 50456897810 / 50466223493): 85 -> 168 (167,9 s; dải 118,3-209,3 s)
+  "e2e:canh-quan": 163, // 27/12 chia ba (bản nguyên > 600 s): trung vị 5 lượt CI `only=<3 phần> no_retry` (runs 52032445827 / 52033230695 / 52033700933 / 52034290848 / 52034691914): 117,1-197,8 s
+  "e2e:canh-quan-goi-1": 101, // cùng 5 lượt: 79,2-172,0 s
+  "e2e:canh-quan-goi-2": 132, // cùng 5 lượt: 108,8-265,1 s
   "e2e:mo-che-nguoi": 16, // 18/12 đo CI nightly 50182878933 (16 s; trước đó dispatch 23-26 s)
   "e2e:ke-phim-dau-ban": 12, // 18/12 trung vị 2 lượt nightly (11,8 s)
   "e2e:snap-touch": 31, // #2740: trung vị 5 lượt CI only=snap-touch,snap-sheet,leak-test no_retry (51638362921 / 51638805215 / 51639300214 / 51640039964 / 51640640887): 28,6-37,0 s
   "e2e:snap-sheet": 66, // cùng 5 lượt: 57,7-66,9 s
   "e2e:leak-test": 35, // cùng 5 lượt: 24,2-36,9 s
   "e2e:quai-khung": 102, // #2744 phần 2: trung vị 5 lượt CI only=quai-khung no_retry (51656274410 / 51656807681 / 51657308116 / 51657972573 / 51658643422): 79,1-129,3 s (79,1 / 84,5 / 102,1 / 122,0 / 129,3)
+  "e2e:hu-fx": 41, // #2953: trung vị 5 lượt CI only=hu-fx,quai-cay no_retry (51763628433 / 51764171957 / 51764501723 / 51764932221 / 51765227050): 34,5-57,9 s
+  "e2e:quai-cay": 8, // cùng 5 lượt: 2,7-13,4 s
   "e2e:canvas2d": 7, // 18/12 đo CI nightly 50182878933 (6,5 s)
+  "e2e:avatar8": 68, // #3147: trung vị 5 lượt CI only=avatar8,ct,npc-dt no_retry (51871761029 / 51872173509 / 51872537241 / 51872905251 / 51873266841): 67,3 s
+  "e2e:ct": 34, // cùng 5 lượt: 33,8 s
+  "e2e:npc-dt": 30, // cùng 5 lượt: 29,4 s
 };
 
 /** Chi phí giả định (giây) cho kịch bản chưa có dòng trong `SCRIPT_COST_SEC`. */

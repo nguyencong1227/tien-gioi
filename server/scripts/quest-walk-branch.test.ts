@@ -1,7 +1,16 @@
 // quest-walk với bản đồ NHÁNH PHỤ (#2106 lát 1: Hồ Lâm Hải, cha Hắc Phong Cốc): `BRANCH_PARENT` / `QUEST_MAP_IDS` giữ `MAP_ORDER` là chuỗi tuyến tính nhưng bot vẫn
 // đi tới được nhánh bằng cổng phụ, ra khỏi nhánh qua cha, và `isMapReachableForQuest` / `findMapForMonster` biết nhánh.
 import { describe, expect, it } from "vitest";
-import { DEFAULT_MAP_ID, HAC_PHONG_ID, HO_LAM_HAI_ID, getMap } from "@tien-gioi/shared";
+import {
+  DEFAULT_MAP_ID,
+  HAC_PHONG_ID,
+  HO_LAM_HAI_ID,
+  LANG_HOANG_ID,
+  LIET_HO_HOANG_ID,
+  MA_XA_HOANG_ID,
+  AM_SUONG_ID,
+  getMap,
+} from "@tien-gioi/shared";
 import {
   BRANCH_PARENT,
   MAP_ORDER,
@@ -13,8 +22,12 @@ import {
 
 describe("quest-walk: bản đồ nhánh phụ Hồ Lâm Hải", () => {
   it("QUEST_MAP_IDS = MAP_ORDER + nhánh phụ; MAP_ORDER KHÔNG chứa nhánh (vẫn là chuỗi tuyến tính)", () => {
-    expect(BRANCH_PARENT).toEqual({ [HO_LAM_HAI_ID]: HAC_PHONG_ID, liet_ho_hoang: "lang_hoang" });
-    expect(QUEST_MAP_IDS).toEqual([...MAP_ORDER, HO_LAM_HAI_ID, "liet_ho_hoang"]);
+    expect(BRANCH_PARENT).toEqual({
+      [HO_LAM_HAI_ID]: HAC_PHONG_ID,
+      [LIET_HO_HOANG_ID]: LANG_HOANG_ID,
+      [MA_XA_HOANG_ID]: AM_SUONG_ID,
+    });
+    expect(QUEST_MAP_IDS).toEqual([...MAP_ORDER, HO_LAM_HAI_ID, LIET_HO_HOANG_ID, MA_XA_HOANG_ID]);
     expect(MAP_ORDER as readonly string[]).not.toContain(HO_LAM_HAI_ID);
   });
 

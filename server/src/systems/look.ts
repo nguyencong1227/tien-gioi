@@ -183,7 +183,7 @@ function hasRole(w: World, npcId: string, role: "salon" | "shop"): boolean {
 }
 
 /**
- * `lookSalon { npcId, look }`: đổi ô GỐC (mặt, mắt, tóc, màu tóc; KHÔNG da) ở Thợ Tóc trong `NPC_RANGE`. Lần đầu của mỗi nhân vật MIỄN PHÍ (`SavedPlayer.lookFreeUsed`, nhân vật cũ cũng được một lần),
+ * `lookSalon { npcId, look }`: đổi ô GỐC (da, mặt, mắt, tóc, màu tóc; KHÔNG giới tính) ở Thợ Tóc trong `NPC_RANGE`. Lần đầu của mỗi nhân vật MIỄN PHÍ (`SavedPlayer.lookFreeUsed`, nhân vật cũ cũng được một lần),
  * các lần sau thu `LOOK_SALON_FEE`. Không đổi được gì (ô sai, trùng hiện có) thì KHÔNG thu tiền và không tiêu lần miễn phí. Trừ ví và đổi ngoại hình xảy ra ĐỒNG BỘ (không `await` chen giữa:
  * hai tin sát nhau không thu hai lần hay đổi hai lần), rồi lưu hồ sơ ngay (ví và ngoại hình cùng nằm trong MỘT hồ sơ nên lưu một lần là đủ).
  */

@@ -111,8 +111,8 @@ export function sourceText(source: CosmeticSource): string {
 }
 
 /**
- * Mục có hình lớp RIÊNG trong gói hình hiện có không: mặt / tóc / hài / ngoại hình vũ khí tra danh sách mã có hình của `manifest`; các ô còn lại (y phục, mũ, áo choàng, quần váy, phụ kiện)
- * chưa có hình riêng (bộ ghép vẽ như ô mặc định). Mục không có hình thì ĐEO ĐƯỢC nhưng người chơi KHÔNG thấy gì đổi: giao diện phải nói rõ để không ai mua / mặc nhầm tưởng đã đổi hình.
+ * Mục có hình lớp RIÊNG trong gói hình hiện có không: mỗi ô tra danh sách mã có hình của `manifest`; quần váy chưa có lớp nào
+ * (bộ ghép vẽ như ô mặc định). Mục không có hình thì ĐEO ĐƯỢC nhưng người chơi KHÔNG thấy gì đổi: giao diện phải nói rõ để không ai mua / mặc nhầm tưởng đã đổi hình.
  */
 export function hasLayerArt(
   slot: CosmeticSlot,
@@ -128,6 +128,14 @@ export function hasLayerArt(
       return manifest.boots.includes(code);
     case "weaponSkin":
       return manifest.weapon.includes(code);
+    case "outfit":
+      return manifest.outfitCodes?.includes(code) ?? false;
+    case "cloak":
+      return manifest.cloak?.includes(code) ?? false;
+    case "hat":
+      return manifest.hat?.includes(code) ?? false;
+    case "accessory":
+      return manifest.accessory?.includes(code) ?? false;
     default:
       return false;
   }

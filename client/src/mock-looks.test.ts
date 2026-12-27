@@ -25,6 +25,7 @@ import {
   MOCK_ACCESSORY_CODES,
   MOCK_BOOTS_CODES,
   MOCK_CLOAK_CODES,
+  codesOf,
   MOCK_FACE_CODES,
   MOCK_HAIR_CODES,
   MOCK_HAT_CODES,
@@ -111,17 +112,41 @@ describe("mockLookOf", () => {
     expect(dyeA.size).toBeGreaterThanOrEqual(4); // và nhuộm A đổi qua nhiều giá trị chứ không đứng yên
   });
 
-  it("xoay đủ tóc, mặt, hài, 6 bậc pháp bào + 3 y phục ngoại trang, 2 áo choàng, kiếm mẫu + 12 kiếm trang bị + kiếm ngoại trang (phủ trọn 100% PNG trong gói) ngay trong 50 bot đầu", () => {
-    expect([...MOCK_HAIR_CODES]).toEqual([...AVATAR_ART_L0.hair]);
-    expect([...MOCK_FACE_CODES]).toEqual([...AVATAR_ART_L0.face]);
-    expect(MOCK_BOOTS_CODES.map((c) => artCode(c, AVATAR_ART_L0.boots))).toEqual([
-      ...AVATAR_ART_L0.boots,
-    ]);
-    expect(MOCK_OUTFIT_CODES.filter((c) => c > 0)).toEqual([...(AVATAR_ART_L0.outfitCodes ?? [])]);
-    expect(MOCK_CLOAK_CODES.filter((c) => c > 0)).toEqual([...(AVATAR_ART_L0.cloak ?? [])]);
-    // mũ, phụ kiện: gói có thể đi TRƯỚC bảng ngoại trang; tờ của mã chưa có món thì không ai mặc được nên không đòi phủ
+  it("xoay đủ tóc, mặt, hài, 6 bậc pháp bào + mọi y phục, áo choàng ngoại trang đúng giới, kiếm mẫu + 12 kiếm trang bị + mọi kiếm ngoại trang (phủ trọn 100% PNG trong gói) ngay trong vòng xoay đầu tiên", () => {
+    // mọi ô: gói có thể đi TRƯỚC bảng ngoại trang; tờ của mã chưa có món thì không ai mặc được nên không đòi phủ
     const noItem = new Set<string>();
     for (const [slot, mock, art, files] of [
+      [
+        "hair",
+        MOCK_HAIR_CODES,
+        AVATAR_ART_L0.hair,
+        (c: number) => [`hair-${c}-back.png`, `hair-${c}-front.png`],
+      ],
+      ["face", MOCK_FACE_CODES, AVATAR_ART_L0.face, (c: number) => [`face-${c}.png`]],
+      [
+        "boots",
+        MOCK_BOOTS_CODES,
+        AVATAR_ART_L0.boots.filter((c) => c > 1), // 1 = hài mẫu
+        (c: number) => [`boots-${c}-nam.png`, `boots-${c}-nu.png`],
+      ],
+      [
+        "outfit",
+        MOCK_OUTFIT_CODES,
+        AVATAR_ART_L0.outfitCodes,
+        (c: number) => [`outfit-${c}-nam.png`, `outfit-${c}-nu.png`],
+      ],
+      [
+        "cloak",
+        MOCK_CLOAK_CODES,
+        AVATAR_ART_L0.cloak,
+        (c: number) => [`cloak-${c}-nam.png`, `cloak-${c}-nu.png`],
+      ],
+      [
+        "weaponSkin",
+        MOCK_WEAPON_SKIN_CODES,
+        AVATAR_ART_L0.weapon.filter((c) => c > 1), // 1 = kiếm mẫu
+        (c: number) => [`weapon-${c}.png`],
+      ],
       ["hat", MOCK_HAT_CODES, AVATAR_ART_L0.hat, (c: number) => [`hat-${c}.png`]],
       [
         "accessory",
@@ -130,15 +155,18 @@ describe("mockLookOf", () => {
         (c: number) => [`accessory-${c}-nam.png`, `accessory-${c}-nu.png`],
       ],
     ] as const) {
-      const items = COSMETICS.filter((c) => c.slot === slot).map((c) => c.code);
-      expect(mock, slot).toEqual([0, ...items]);
+      const items = COSMETICS.filter((c) => c.slot === slot)
+        .map((c) => c.code)
+        .sort((a, b) => a - b);
+      expect(mock, slot).toEqual(slot === "hair" || slot === "face" ? items : [0, ...items]);
       for (const c of items) expect(art ?? [], `${slot} ${c} có hình`).toContain(c);
       for (const c of (art ?? []).filter((x) => !items.includes(x)))
         for (const f of files(c)) noItem.add(f);
+      // món của riêng một giới: tờ thân của giới kia không ai mặc (tóc, mặt, kiếm, mũ dùng chung một tờ)
+      for (const c of COSMETICS.filter((x) => x.slot === slot && x.for !== "chung"))
+        for (const f of files(c.code))
+          if (f.endsWith(c.for === "nu" ? "-nam.png" : "-nu.png")) noItem.add(f);
     }
-    expect(MOCK_WEAPON_SKIN_CODES.filter((c) => c > 0)).toEqual(
-      AVATAR_ART_L0.weapon.filter((c) => c > 1),
-    );
     expect(MOCK_WEAPON_IDS.filter((id) => id !== "")).toEqual([
       ...(AVATAR_ART_L0.weaponItems ?? []),
     ]);
@@ -158,8 +186,25 @@ describe("mockLookOf", () => {
     const bootsByGender = [new Set<number>(), new Set<number>()];
     const outfitsByGender = [new Set<string>(), new Set<string>()];
     const cloaksByGender = [new Set<number>(), new Set<number>()];
+    // Chu kỳ xoay của mỗi ô theo giới = số mã của ô (rồi `k % chu_ky`); y phục / kiếm có thêm offset pháp bào /
+    // vũ khí (`MOCK_ROBE_IDS` / `MOCK_WEAPON_IDS`). Tự tính để khỏi ghi cứng con số — thêm mã ô nào cũng đủ phủ.
+    const periodOfGioi = (gc: 0 | 1): number => {
+      const gioi = genderOfCode(gc);
+      return Math.max(
+        codesOf("hair", gioi).length,
+        codesOf("face", gioi).length,
+        MOCK_ROBE_IDS.length + codesOf("outfit", gioi).length,
+        1 + codesOf("cloak", gioi).length,
+        1 + codesOf("hat", gioi).length,
+        1 + codesOf("accessory", gioi).length,
+        MOCK_WEAPON_IDS.length + codesOf("weaponSkin", gioi).length,
+      );
+    };
+    // Đủ bot để vòng xoay đầu tiên chạm đủ mọi tờ lớp: số bot = 2 × (chu kỳ lớn nhất của mọi ô theo giới).
+    // Hai giới xen kẽ nên cần >= 2 × chu kỳ lớn nhất để mọi mã mọi giới đều có bot chạm; ít hơn thì mã cuối không ai gặp.
+    const BOT_COVER = 2 * Math.max(periodOfGioi(0), periodOfGioi(1));
     const touchedFiles = new Set<string>();
-    for (let i = 0; i < 50; i++) {
+    for (let i = 0; i < BOT_COVER; i++) {
       const m = mockLookOf(i);
       const gender = genderOfCode(m.gender);
       const l = decodeLook(m.look, gender);
@@ -184,18 +229,14 @@ describe("mockLookOf", () => {
         if (f) touchedFiles.add(f);
       }
     }
-    const wantOutfits = [
-      ...AVATAR_ART_L0.outfits,
-      ...(AVATAR_ART_L0.outfitCodes ?? []).map(String),
-    ].sort();
     for (const g of [0, 1] as const) {
-      expect([...hairsByGender[g]!].sort((a, b) => a - b)).toEqual([...AVATAR_ART_L0.hair]);
-      expect([...facesByGender[g]!].sort((a, b) => a - b)).toEqual([...AVATAR_ART_L0.face]);
-      expect([...bootsByGender[g]!].sort((a, b) => a - b)).toEqual([...AVATAR_ART_L0.boots]);
+      const gioi = genderOfCode(g);
+      const wantOutfits = [...AVATAR_ART_L0.outfits, ...codesOf("outfit", gioi).map(String)].sort();
+      expect([...hairsByGender[g]!].sort((a, b) => a - b)).toEqual(codesOf("hair", gioi));
+      expect([...facesByGender[g]!].sort((a, b) => a - b)).toEqual(codesOf("face", gioi));
+      expect([...bootsByGender[g]!].sort((a, b) => a - b)).toEqual([1, ...codesOf("boots", gioi)]);
       expect([...outfitsByGender[g]!].sort()).toEqual(wantOutfits);
-      expect([...cloaksByGender[g]!].sort((a, b) => a - b)).toEqual([
-        ...(AVATAR_ART_L0.cloak ?? []),
-      ]);
+      expect([...cloaksByGender[g]!].sort((a, b) => a - b)).toEqual(codesOf("cloak", gioi));
     }
     // So thẳng với toàn bộ PNG thật trong gói (`client/public/assets/avatar/40x52/`): 50 bot đầu phải chạm đủ 100% tờ lớp (ép áp lực LRU > 24 MB)
     const packDir = path.resolve(

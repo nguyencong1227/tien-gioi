@@ -20,6 +20,7 @@ import {
   type GameMap,
   type Look,
 } from "@tien-gioi/shared";
+import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
 import { WorldState } from "../schema";
 import { World } from "../world";
 import { addPlayer } from "../systems/test-helpers";
@@ -800,6 +801,7 @@ export interface BenchOutput {
 }
 
 if (process.argv[1]?.endsWith("bench.ts")) {
+  adoptTiledMapFiles(); // đo trên bản đồ người chơi thật sự đứng (tệp Tiled, có bản sửa tay), không phải bản sinh theo seed
   const seconds = arg("seconds", 60);
   const mode: BenchMode = process.argv.includes("--crowd") ? "crowd" : "hunt";
   const mapArg = process.argv.find((a) => a.startsWith("--map="));

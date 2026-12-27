@@ -11,6 +11,9 @@
 //           xuất hiện gần người giao (sai bản đồ, hoặc quái chưa bật sinh).
 //   Luật 5: mọi bản đồ ĐĂNG KÝ (trừ `BRANCH_MAP_IDS` — yêu tộc MỞ NHƯNG TRỐNG, chưa NPC) có ≥1 NPC ở trạm.
 //   Luật 6: "Kỳ ngộ: ..." (COT_TRUYEN 11.4: điểm kỳ ngộ CỐ ĐỊNH, mỗi kiếp MỘT lần) KHÔNG được `daily`.
+//   Luật 7: mọi bước `collect` đòi vật phẩm RƠI ĐƯỢC (cap > 0) từ quái ở bản đồ của NPC giao — mở rộng Luật 4
+//           từ `kill` sang `collect`: bắt "gom X" mà X không ai rơi gần người giao (ví dụ lỗi hx_tay_ue_xa_mieu
+//           đòi vay_mang nhưng Ma Xà Hoang chỉ có Xà tộc, KHÔNG loài nào rơi vay_mang).
 // Chưa làm (ghi lại để lần sau): vị trí NPC trên ô đi được / không chồng / trong tầm lối đi (data-integrity
 // đã canh inTown + circleBlocked + cách >64px); thưởng `items` có thật (itemSourceViolations đã canh); việc
 // phụ mỗi bản đồ dưới trần (`QUEST_EXP_CAP_SIDE` chưa là hằng `shared/`); NPC ở bản đồ hợp bước `talk`.
@@ -19,9 +22,21 @@ import type { NpcDef } from "./npcs";
 import { NPCS } from "./npcs";
 import type { QuestDef } from "./quests";
 import { QUESTS } from "./quests";
-import { BRANCH_MAP_IDS, DEFAULT_MAP_ID, getMap, MAPS } from "./map";
+import { DROP_TABLES } from "./items";
+import { BRANCH_MAP_IDS, DEFAULT_MAP_ID, getMap, MAPS, type GameMap } from "./map";
 
 const hasOwn = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k);
+
+/**
+ * Vật phẩm `itemId` có rơi từ ít nhất một loài quái SINH ĐƯỢC (cap > 0) ở `map` không (Luật 7).
+ * Duyệt bảng rơi `DROP_TABLES` (key = id quái, giá = danh sách vật phẩm rơi); một loài vừa phải có cap > 0
+ * ở bản đồ, vừa phải rơi `itemId`. Trả false nếu `map` không có loài nào rơi nó → việc `collect` KHÔNG làm được tại chỗ.
+ */
+const collectDropsHere = (map: GameMap, itemId: string): boolean =>
+  Object.keys(DROP_TABLES).some(
+    (monsterId) =>
+      map.monsterCapOf(monsterId) > 0 && DROP_TABLES[monsterId].some((d) => d.itemId === itemId),
+  );
 
 /**
  * Lỗi kiểm chéo nội dung NPC ↔ bản đồ ↔ nhiệm vụ (rỗng = hợp lệ). Mỗi dòng ghi id nhiệm vụ / NPC / bản đồ để
@@ -84,6 +99,24 @@ export function noiDungCheoViolations(
       if (step.kind === "kill" && map.monsterCapOf(step.monster) === 0) {
         errs.push(
           `nhiệm vụ ${q.id}: giết '${step.monster}' nhưng quái KHÔNG sinh ở bản đồ ${map.def.id} của NPC '${q.giver}' (cap 0 — sai bản đồ hoặc quái chưa bật sinh)`,
+        );
+      }
+    }
+  }
+
+  // Luật 7: mọi bước `collect` đòi vật phẩm phải RƠI ĐƯỢC (từ quái có cap > 0) ở bản đồ của NPC giao — mở rộng
+  // Luật 4 từ `kill` sang `collect`. Bắt "gom X" mà X không ai rơi gần người giao: người chơi làm việc tại bản
+  // đồ người giao rồi mãi không ra đồ, phải chạy sang bản đồ khác (quest-walk xanh vì bot qua cổng được). Dữ liệu
+  // thật hiện tại: mọi bước collect đều có nguồn rơi tại chỗ (KHÔNG cần ngoại lệ đan / cửa hàng).
+  for (const q of quests) {
+    const giver = hasOwn(npcById, q.giver) ? npcById[q.giver] : undefined;
+    if (!giver) continue; // luật 1 đã báo giver sai; đừng báo trùng.
+    const map = getMap(giver.mapId ?? DEFAULT_MAP_ID);
+    if (!map) continue; // bản đồ NPC đứng KHÔNG tồn tại: để data-integrity bắt (ở đây không có map để tra quái).
+    for (const step of q.steps) {
+      if (step.kind === "collect" && !collectDropsHere(map, step.itemId)) {
+        errs.push(
+          `nhiệm vụ ${q.id}: gom '${step.itemId}' nhưng KHÔNG có quái nào rơi nó ở bản đồ ${map.def.id} của NPC '${q.giver}' (cap 0 — sai bản đồ hoặc quái chưa bật rơi)`,
         );
       }
     }

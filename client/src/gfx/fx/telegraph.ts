@@ -193,6 +193,40 @@ export function warnCovers(plan: WarnPlan, px: number, py: number, pad = 0): boo
   return angleDiff(Math.atan2(py - plan.y, px - plan.x), plan.angle) <= plan.arc / 2 + slack;
 }
 
+/** Một nhịp hoạt hình của hình báo trước BD (ms): 8 khung một vòng (`NB_GONG` ở `bao-truoc.mjs`). */
+export const WARN_ART_FRAME_MS = 140;
+
+/**
+ * Số đo cho shader BD (`warn-art.ts`), ghi vào `out` (12 số, không cấp phát): r, [r0 | góc mở | bề rộng], góc, dáng (0 tròn, 1 vành khuyên, 2 quạt, 3 đường); tiến độ, khung,
+ * khung đáp (0 = chưa đáp, 1..3), đang đứng trong; góc trên trái và cỡ khung chữ nhật bọc vùng (hướng sang phải, dư 2 px).
+ */
+export function warnArtParams(
+  out: number[],
+  plan: WarnPlan,
+  elapsed: number,
+  danger: boolean,
+): number[] {
+  const { shape, r, r0, arc, w } = plan;
+  const line = shape === "line";
+  const cone = shape === "cone";
+  const half = line ? w / 2 : cone && arc < Math.PI ? r * Math.sin(arc / 2) : r;
+  const x0 = (line ? -half : cone && arc < Math.PI ? 0 : -r) - 2;
+  out[0] = r;
+  out[1] = line ? w : cone ? arc : r0;
+  out[2] = shape === "circle" ? 0 : plan.angle;
+  out[3] = line ? 3 : cone ? 2 : r0 > 0 ? 1 : 0;
+  out[4] = warnProgress(elapsed, plan.ms);
+  out[5] = Math.floor(elapsed / WARN_ART_FRAME_MS) % 8;
+  out[6] =
+    elapsed < plan.ms ? 0 : Math.min(3, 1 + Math.floor(((elapsed - plan.ms) / WARN_FADE_MS) * 3));
+  out[7] = danger ? 1 : 0;
+  out[8] = x0;
+  out[9] = -half - 2;
+  out[10] = (line ? r + half : r) + 2 - x0;
+  out[11] = half * 2 + 4;
+  return out;
+}
+
 export interface Pt {
   x: number;
   y: number;
@@ -208,7 +242,7 @@ export function warnArcSteps(emitterBudget: number): number {
  * Ghi đa giác của vùng `cone` / `line` vào `out` (toạ độ TƯƠNG ĐỐI với (x, y) của vùng), `scale` 0..1 co chiều dài / bán kính (vùng tô đặc lớn dần). Trả số đỉnh đã ghi
  * (0 với `circle`: vẽ bằng hình tròn). Không cấp phát mảng mới: `out` phải có sẵn >= WARN_MAX_ARC_STEPS + 2 phần tử.
  *  - `cone`: tâm rồi các điểm trên cung (steps + 1 điểm) từ angle - arc/2 tới angle + arc/2;
- *  - `line`: hình chữ nhật dài `r * scale`, rộng `w`, bắt đầu từ tâm, dọc theo `angle` (như vùng máy chủ kiểm trúng).
+ *  - `line`: hình viên thuốc quanh đoạn dài `r * scale` từ tâm theo `angle`, nửa bề rộng `w / 2`, hai đầu TRÒN (như vùng máy chủ kiểm trúng, `segDist`; #3035).
  */
 export function warnPolygon(out: Pt[], plan: WarnPlan, scale: number, steps: number): number {
   const s = clamp(scale, 0, 1);
@@ -226,20 +260,21 @@ export function warnPolygon(out: Pt[], plan: WarnPlan, scale: number, steps: num
     return n + 2;
   }
   if (plan.shape === "line") {
-    const c = Math.cos(plan.angle);
-    const sn = Math.sin(plan.angle);
+    // hai nửa cung (>= 4 đoạn: bậc thấp cũng không hụt quá vài px): đầu xa trước, rồi đầu gần; hai cạnh thẳng là đoạn nối giữa chúng
+    const n = clamp(Math.floor(steps / 2), 4, WARN_MAX_ARC_STEPS / 2);
     const len = plan.r * s;
     const hw = plan.w / 2;
-    // (0, ±hw) quay theo góc rồi cộng (len, 0) quay theo góc
-    out[0].x = -sn * hw;
-    out[0].y = c * hw;
-    out[1].x = c * len - sn * hw;
-    out[1].y = sn * len + c * hw;
-    out[2].x = c * len + sn * hw;
-    out[2].y = sn * len - c * hw;
-    out[3].x = sn * hw;
-    out[3].y = -c * hw;
-    return 4;
+    const ex = Math.cos(plan.angle) * len;
+    const ey = Math.sin(plan.angle) * len;
+    for (let i = 0; i <= n; i++) {
+      const a = plan.angle + Math.PI / 2 - (Math.PI * i) / n;
+      out[i].x = ex + Math.cos(a) * hw;
+      out[i].y = ey + Math.sin(a) * hw;
+      // đầu gần đối xứng tâm với đầu xa
+      out[n + 1 + i].x = -Math.cos(a) * hw;
+      out[n + 1 + i].y = -Math.sin(a) * hw;
+    }
+    return 2 * n + 2;
   }
   return 0;
 }

@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { AvatarState } from "@tien-gioi/shared";
 import { parseAnchors, type BakedDir } from "./anchors";
-import type { LayerImages, LayerPalettes, RawImage } from "./compose";
+import type { CellPad, LayerImages, LayerPalettes, RawImage } from "./compose";
 import { dyePaletteOf } from "./palettes";
 import { RowAtlas, type RowSlot } from "./row-atlas";
 import {
@@ -74,13 +74,17 @@ function harness(opts: { pageW?: number; pageH?: number; maxPages?: number } = {
   const evicts: string[] = [];
   const ready = new Set<string>(["A", "B", "C", "D"]);
   const assetsOf = new Map<string, LookAssets>();
+  /** Mọi lần cache xin tài nguyên: (khoá ngoại hình, hoạt ảnh) - gói bản 2 chọn nhóm tờ theo hoạt ảnh. */
+  const asked: [string, AvatarState | undefined][] = [];
   const cache = new AvatarRowCache(
     atlas,
     {
-      assets: (k) =>
+      assets: (k, st) => (
+        asked.push([k, st]),
         ready.has(k)
           ? (assetsOf.get(k) ?? { ...base, palettes: palettesFor(k.charCodeAt(0)) })
-          : null,
+          : null
+      ),
       write: (key, slot, frames, px) => {
         writes.push({ key, slot, frames });
         let page = pages.get(slot.page);
@@ -106,7 +110,7 @@ function harness(opts: { pageW?: number; pageH?: number; maxPages?: number } = {
   const clock = { now: 0, step: 0, read: () => (t += clock.step) };
   const tick = (now: number, budgetMs = 1000, maxRows = 100) =>
     cache.tick(now, { budgetMs, maxRows, clock: clock.read });
-  return { atlas, cache, pages, writes, evicts, ready, assetsOf, tick, clock };
+  return { atlas, cache, pages, writes, evicts, ready, assetsOf, asked, tick, clock };
 }
 
 /** Điểm ảnh của hàng trong trang ghép (đọc từ trang giả). */
@@ -127,6 +131,69 @@ const want = (look: string, state: AvatarState = "walk", dir: BakedDir | null = 
   lookKey: look,
   state,
   dir,
+});
+
+describe("AvatarRowCache: ô có lề (gói v2, kiếm vươn khỏi khung, #2987)", () => {
+  it("cache có `pad`: hàng ghi ra rộng đúng `frames x ô lớn`, điểm ảnh == ghép trực tiếp với CÙNG lề (không phải ghép không lề rồi cắt)", () => {
+    const pad: CellPad = { x: 5, y: 3 };
+    const cell = { w: 48 + 2 * pad.x, h: 64 + 2 * pad.y };
+    const atlas = new RowAtlas({
+      cellW: cell.w,
+      cellH: cell.h,
+      pageW: 1024,
+      pageH: 1024,
+      maxPages: 1,
+    });
+    const got: RawImage[] = [];
+    const cache = new AvatarRowCache(
+      atlas,
+      {
+        assets: (k) => ({ ...base, palettes: palettesFor(k.charCodeAt(0)) }),
+        write: (_key, _slot, _frames, px) => {
+          got.push({ w: px.w, h: px.h, data: new Uint8ClampedArray(px.data) });
+        },
+        evict: () => undefined,
+      },
+      cell,
+      pad,
+    );
+    cache.want(want("A", "walk", "right"), 0);
+    cache.tick(0, { budgetMs: 1000, maxRows: 10, clock: () => 0 });
+    expect(got).toHaveLength(1);
+    expect([got[0]!.w, got[0]!.h]).toEqual([6 * cell.w, cell.h]);
+    const direct = {
+      w: 6 * cell.w,
+      h: cell.h,
+      data: new Uint8ClampedArray(6 * cell.w * cell.h * 4),
+    };
+    composeRowInto(
+      direct,
+      0,
+      0,
+      base.anchors,
+      base.images,
+      palettesFor("A".charCodeAt(0)),
+      "right",
+      "walk",
+      pad,
+    );
+    expect(
+      Buffer.from(got[0]!.data.subarray(0, direct.data.length)).equals(Buffer.from(direct.data)),
+    ).toBe(true);
+    // và khác bản không lề (thân bị dời vào trong ô): chứng minh `pad` thật sự được truyền xuống
+    const flat = { w: direct.w, h: direct.h, data: new Uint8ClampedArray(direct.data.length) };
+    composeRowInto(
+      flat,
+      0,
+      0,
+      base.anchors,
+      base.images,
+      palettesFor("A".charCodeAt(0)),
+      "right",
+      "walk",
+    );
+    expect(Buffer.from(flat.data).equals(Buffer.from(direct.data))).toBe(false);
+  });
 });
 
 describe("AvatarRowCache: luồng cơ bản", () => {
@@ -228,6 +295,20 @@ describe("AvatarRowCache: luồng cơ bản", () => {
     expect(rowCacheKey("A", "walk", "right")).not.toBe(rowCacheKey("A", "walk", "down"));
     expect(rowCacheKey("A", "walk", "right")).not.toBe(rowCacheKey("B", "walk", "right"));
     expect(rowCacheKey("A", "die", null)).toBe("A|die");
+  });
+});
+
+describe("AvatarRowCache: xin tài nguyên theo hoạt ảnh (nhóm tờ, anchors v2)", () => {
+  it("mỗi hàng ghép xin `assets(lookKey, trạng thái của hàng)`: gói bản 2 nhờ đó chỉ nạp nhóm tờ của hoạt ảnh đó", () => {
+    const h = harness();
+    h.cache.want({ lookKey: "A", state: "idle", dir: "down" }, 0);
+    h.cache.want({ lookKey: "A", state: "slash", dir: "right" }, 0);
+    h.cache.want({ lookKey: "B", state: "cast_sweep", dir: "up" }, 0);
+    h.tick(0);
+    expect(h.asked).toContainEqual(["A", "idle"]);
+    expect(h.asked).toContainEqual(["A", "slash"]);
+    expect(h.asked).toContainEqual(["B", "cast_sweep"]);
+    expect(h.asked.every(([, st]) => st !== undefined)).toBe(true);
   });
 });
 

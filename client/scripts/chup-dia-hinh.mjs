@@ -14,8 +14,11 @@ const argOf = (n, d) => {
   const i = process.argv.indexOf(n);
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : d;
 };
-const OUT = argOf("--out", "");
 const MAP = argOf("--map", "trieu_khu");
+// bí cảnh không vào được bằng `?map=`: phòng giả "gục" dựng thẳng bản đồ đó, và khi tắt nền mới thì chỉ có lớp ô cũ
+const CAVE = MAP === "bi_canh_linh_hu";
+const ENTRY = CAVE ? "dungeon=fallen" : `dungeon=mock&map=${MAP}`;
+const OUT = argOf("--out", "");
 const AT = argOf("--at", "64:102")
   .split(",")
   .map((p) => p.split(":").map(Number));
@@ -78,10 +81,12 @@ try {
   ]) {
     await send("Page.navigate", { url: "about:blank" });
     await send("Page.navigate", {
-      url: `${BASE_URL}/?dungeon=mock&debug=1&visual=1&map=${MAP}&scenery=1&diahinh=${flag}`,
+      url: `${BASE_URL}/?${ENTRY}&debug=1&visual=1&scenery=1&diahinh=${flag}`,
     });
     await until(
-      `window.__scene && window.__scene.visualLayers?.length >= 3 && !document.getElementById("ui")?.hidden`,
+      CAVE && half === "cu"
+        ? `window.__scene?.mapLayer`
+        : `window.__scene && window.__scene.visualLayers?.length >= 3 && !document.getElementById("ui")?.hidden`,
       "cảnh sẵn sàng",
     );
     await until(
@@ -91,7 +96,7 @@ try {
     if (half === "moi") await until(`window.__scene.ground`, "chunk nền tự nhiên");
     await new Promise((r) => setTimeout(r, 2000));
     await ev(
-      `(() => { for (const sel of ["#ui", "#dungeon-mock-badge", "#duel-mock-badge", "#chat", "#toast"]) { const e = document.querySelector(sel); if (e) e.style.visibility = "hidden"; } const sc = window.__scene; sc.room.send = () => {}; sc.cameras.main.stopFollow(); return 1; })()`,
+      `(() => { for (const sel of ["#ui", "#dungeon-mock-badge", "#duel-mock-badge", "#chat", "#toast", "#death"]) { const e = document.querySelector(sel); if (e) e.style.visibility = "hidden"; } const sc = window.__scene; sc.room.send = () => {}; sc.cameras.main.stopFollow(); return 1; })()`,
     );
     for (const [x, y] of AT) {
       const t =

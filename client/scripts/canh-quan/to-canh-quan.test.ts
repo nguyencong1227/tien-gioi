@@ -12,6 +12,7 @@ import { ANH_CAO_TOI_DA, TILESET_CAO, TO_BAN_DO, TO_DIR, run, toCua } from "./du
 import {
   BUOC_LUOI,
   COT_LUOI,
+  DAI_TRONG,
   idCoCao,
   O_LUOI,
   TO_RONG,
@@ -116,15 +117,17 @@ describe("tờ cảnh quan: vẽ từ danh mục md", () => {
   });
 
   it.each(IDS)(
-    "%s: xếp tờ rộng 396, khung nằm trong tờ, cách nhau >= 2 px, ảnh sau khi nối <= 1008",
+    "%s: xếp tờ rộng 396, khung nằm trong tờ, cách nhau >= 2 px, ảnh sau khi nối <= 1008, không khung nào vắt qua ranh giới dải",
     (id) => {
-      const { sheet, frames, kinds } = xepTo(veBanDo(id)) as {
+      const { sheet, frames, kinds, dai } = xepTo(veBanDo(id)) as {
         sheet: { w: number; h: number };
         frames: Record<string, Frame>;
         kinds: Record<string, string[]>;
+        dai: { tu: number; den: number; h: number };
       };
       expect(sheet.w).toBe(TO_RONG);
-      expect(TILESET_CAO + sheet.h).toBeLessThanOrEqual(ANH_CAO_TOI_DA);
+      expect(dai).toEqual({ tu: sheet.h - DAI_TRONG.h, den: DAI_TRONG.y, h: DAI_TRONG.h });
+      expect(TILESET_CAO + dai.tu).toBeLessThanOrEqual(ANH_CAO_TOI_DA);
       const fs_ = Object.values(frames);
       for (const f of fs_) {
         // khung trên lưới ô (16 x 16) sát mép 1 px (đùn mép); khung tự do cách mép >= 2 px
@@ -133,6 +136,10 @@ describe("tờ cảnh quan: vẽ từ danh mục md", () => {
         expect(f.y).toBeGreaterThanOrEqual(m);
         expect(f.x + f.w).toBeLessThanOrEqual(sheet.w - m);
         expect(f.y + f.h).toBeLessThanOrEqual(sheet.h - m);
+        // hẳn trong phần nối dưới, hoặc hẳn trong dải (cách mép dải 2 px: phía trên là ô nền)
+        expect(f.y + f.h <= dai.tu - m || f.y >= dai.tu + 2, "khung vắt qua ranh giới dải").toBe(
+          true,
+        );
       }
       for (let i = 0; i < fs_.length; i++)
         for (let j = i + 1; j < fs_.length; j++) {
@@ -423,7 +430,7 @@ describe("tờ cảnh quan đã ghi + nối vào gói bản đồ", () => {
   });
 
   it.each(TO_BAN_DO as string[])(
-    "%s: tileset_world.png của gói = ảnh nền 396 x 504 + ĐÚNG tờ đã ghi ở dưới; tờ chỉ có điểm đặc / trong suốt",
+    "%s: tileset_world.png của gói = ảnh nền 396 x 504 + ĐÚNG tờ đã ghi (phần đầu ở dưới, `dai` ở dải trống); tờ chỉ có điểm đặc / trong suốt",
     (id) => {
       const to = decodePNG(fs.readFileSync(path.join(TO_DIR, `to-${id}.png`))) as {
         w: number;
@@ -433,9 +440,16 @@ describe("tờ cảnh quan đã ghi + nối vào gói bản đồ", () => {
       const pack = decodePNG(
         fs.readFileSync(path.join(DEFAULT_PACKS_DIR, `map-${id}/tileset_world.png`)),
       ) as { w: number; h: number; data: Uint8Array };
-      expect([pack.w, pack.h]).toEqual([TO_RONG, TILESET_CAO + to.h]);
+      const { dai } = JSON.parse(fs.readFileSync(path.join(TO_DIR, `to-${id}.json`), "utf8")) as {
+        dai: { tu: number; den: number; h: number };
+      };
+      expect([pack.w, pack.h]).toEqual([TO_RONG, TILESET_CAO + dai.tu]);
       expect(pack.h).toBeLessThanOrEqual(ANH_CAO_TOI_DA);
-      const duoi = pack.data.subarray(TILESET_CAO * pack.w * 4);
+      const hang = pack.w * 4;
+      const duoi = Buffer.concat([
+        pack.data.subarray(TILESET_CAO * hang),
+        pack.data.subarray(dai.den * hang, (dai.den + dai.h) * hang),
+      ]);
       let lech = 0;
       let dac = 0;
       for (let i = 0; i < to.data.length; i += 4) {
@@ -465,9 +479,9 @@ describe("tờ cảnh quan đã ghi + nối vào gói bản đồ", () => {
         frames: Record<string, Frame>;
       };
       expect([j.w, j.h]).toEqual([to.w, to.h]);
-      // hợp đồng với B (#2231): `offsetY` = chiều cao ảnh tileset TRƯỚC khi nối tờ, nên `offsetY + h` = chiều cao ảnh trong gói
+      // hợp đồng với B (#2231): `offsetY` = chiều cao ảnh tileset TRƯỚC khi nối tờ, nên `offsetY + dai.tu` = chiều cao ảnh trong gói
       expect(j.offsetY).toBe(TILESET_CAO);
-      expect(j.offsetY + j.h).toBe(pack.h);
+      expect(j.offsetY + dai.tu).toBe(pack.h);
       // hợp đồng lưới với B (#2162): khung có `col` / `row` thì 16 x 16, `x = 1 + 18 col`, và `row` tính trong ảnh ĐÃ NỐI (`y + offsetY = 1 + 18 row`, nên row >= 28); khung khác KHÔNG có col / row
       let luoi = 0;
       for (const [name, f0] of Object.entries(j.frames)) {
@@ -492,6 +506,7 @@ describe("tờ cảnh quan đã ghi + nối vào gói bản đồ", () => {
         const f = f0 as Frame & { cells?: Cell[] };
         if (!f.cells) continue;
         const nx = f.w / O_LUOI;
+        const fy = f.y < dai.tu ? f.y + j.offsetY : f.y - dai.tu + dai.den;
         expect(f.cells, name).toHaveLength(nx * (f.h / O_LUOI));
         f.cells.forEach((c, i) => {
           oCat++;
@@ -502,10 +517,7 @@ describe("tờ cảnh quan đã ghi + nối vào gói bản đồ", () => {
             for (let dx = 0; dx < O_LUOI; dx++) {
               const a = ((1 + BUOC_LUOI * c.row + dy) * pack.w + 1 + BUOC_LUOI * c.col + dx) * 4;
               const b =
-                ((f.y + j.offsetY + Math.floor(i / nx) * O_LUOI + dy) * pack.w +
-                  f.x +
-                  (i % nx) * O_LUOI +
-                  dx) *
+                ((fy + Math.floor(i / nx) * O_LUOI + dy) * pack.w + f.x + (i % nx) * O_LUOI + dx) *
                 4;
               for (let k = 0; k < 4; k++) if (pack.data[a + k] !== pack.data[b + k]) lechO++;
             }

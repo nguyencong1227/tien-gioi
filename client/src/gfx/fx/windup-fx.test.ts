@@ -57,6 +57,11 @@ describe("planWindup: kế hoạch từ tin `fx cast`", () => {
     expect(planWindup(cast, wind(50), false)!.ms).toBe(SKILL_LIMITS.windupMin);
     expect(planWindup(cast, wind(800), false)!.mine).toBe(false);
   });
+  it("giữ `lv` THÔ của tin qua lúc vận (lúc đáp mới làm sạch), thiếu thì không có khoá (thang hào nhoáng #2842)", () => {
+    expect(planWindup({ ...cast, lv: 4 }, wind(800), true)!.lv).toBe(4);
+    expect(planWindup({ ...cast, lv: "x" }, wind(800), true)!.lv).toBe("x");
+    expect("lv" in planWindup(cast, wind(800), true)!).toBe(false);
+  });
   it("tầm âm kẹp về 0", () => {
     expect(planWindup({ ...cast, range: -30 }, wind(800), true)!.range).toBe(0);
   });

@@ -1812,6 +1812,9 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: bookIdOf("bang_co_ngoc_cot"), chance: 0.006, min: 1, max: 1 },
     { itemId: bookIdOf("han_phach_chu"), chance: 0.006, min: 1, max: 1 },
     { itemId: bookIdOf("cau_hon_toa"), chance: 0.006, min: 1, max: 1 },
+    // Băng + Phong Trúc Cơ, Huyền phẩm (CT9 lát 2 #1054, G): rơi hiếm từ Xích Mãng (trùm Trúc Cơ), KHÔNG từ Hắc Hổ (giữ balance/dungeon.test.ts). Hàn Tiêm Phục (bẫy băng) + Phong Lâm Phục (bẫy gió)
+    { itemId: bookIdOf("han_tiem_phuc"), chance: 0.006, min: 1, max: 1 },
+    { itemId: bookIdOf("phong_lam_phuc"), chance: 0.006, min: 1, max: 1 },
   ],
   // Thanh Xà: trùm CẦM ĐƯỜNG Lạc Hà bậc Luyện Khí (CD5 #1065). Ambush-only, thưởng chính là payRewards của cảnh chặn đường; rơi phụ đan thường khi hạ
   thanh_xa: [
@@ -2086,6 +2089,9 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "doc_nang", chance: 0.8, min: 1, max: 2 },
     { itemId: "dai_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
     { itemId: "tu_khi_dan", chance: 0.5, min: 1, max: 1 },
+    // Băng + Phong Kim Đan, Huyền phẩm (CT9 lát 2 #1054, G): rơi hiếm từ Hắc Giao (trùm Kim Đan); hac_giao trước KHÔNG rơi sách → thêm ở đây (hợp bậc Kim Đan, giữ balance/dungeon.test.ts, KHÔNG đụng Hắc Hổ)
+    { itemId: bookIdOf("bang_tien_vu"), chance: 0.006, min: 1, max: 1 }, // Băng Tiễn Vũ (đạn bay băng)
+    { itemId: bookIdOf("cuong_phong_vu"), chance: 0.006, min: 1, max: 1 }, // Cuồng Phong Vũ (đạn bay gió)
   ],
   // Quái Nguyên Anh (M7.5b / M7.5c; số đo ở docs/CAN_BANG.md): mỗi loài rơi nguyên liệu của mình + chút đan cấp 3 và kinh quyển hiếm
   han_lang: [
@@ -2164,6 +2170,8 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "tu_khi_dan", chance: 0.6, min: 1, max: 2 },
     // Trùm rơi kinh quyển chiêu cao cấp nhất (M7.9, #654): Liệt Hỏa Kiếm, hiếm nhưng là phần thưởng hạ trùm
     { itemId: bookIdOf("liet_hoa_kiem"), chance: 0.25, min: 1, max: 1 },
+    // Băng Nguyên Anh, Địa phẩm (CT9 lát 2 #1054, G): Hàn Thi Tỏa Mạch (vùng băng làm chậm) rơi hiếm từ Thiên Hàn Vương (trùm Nguyên Anh băng)
+    { itemId: bookIdOf("han_thi_chuong"), chance: 0.006, min: 1, max: 1 },
   ],
   // Trùm Nguyên Anh U Hùng Lĩnh (Hùng-A2 #2290): rơi theo khuôn `thien_han_vuong` — Nguyên Anh châu (nguyên liệu vũ khí bộ IV) + đan hồi + sách chiêu hiếm
   u_hung_vuong: [
@@ -2173,6 +2181,8 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
     { itemId: "tu_khi_dan", chance: 0.6, min: 1, max: 2 },
     { itemId: bookIdOf("liet_hoa_kiem"), chance: 0.25, min: 1, max: 1 },
+    // Phong Nguyên Anh, Địa phẩm (CT9 lát 2 #1054, G): Phong Huyền Hào (chiêu vận aura gió) rơi hiếm từ U Hùng Vương (trùm Nguyên Anh U Hùng Lĩnh)
+    { itemId: bookIdOf("phong_huyen_hao"), chance: 0.006, min: 1, max: 1 },
   ],
   // Quái Hóa Thần của Lang Hoang (D1 #1466 lát A1): CHƯA sinh ngoài hoang. Lát A2: nguyên liệu Hóa Thần riêng (`docs/QUAI_HOA_THAN_DE_XUAT.md` mục 5.1) + đan cấp 3 có sẵn;
   // lát C thêm sách chiêu `reqRealm` 5, lát B thêm trùm (cốt Lang Vương / hồn tinh rơi chắc từ Thiên Lang Vương).

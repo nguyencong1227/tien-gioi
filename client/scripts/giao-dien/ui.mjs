@@ -1,6 +1,7 @@
-// HÌNH GIAO DIỆN TỰ LÀM (lô 4 của 137 mã GIU, mục 89, #2381): phần `?gd=tulam` (CSS) CHƯA phủ. UI-05 con trỏ chuột, UI-09 huy hiệu trạng thái.
-// CHỜ DUYỆT: chỉ ra trang duyệt qua `gen-ui.mjs`; game vẫn dùng con trỏ hệ thống và ô chữ "tên + số giây" cho tới khi người dùng tick T.
+// HÌNH GIAO DIỆN TỰ LÀM (lô 4 của 137 mã GIU, mục 89, #2381): phần `?gd=tulam` (CSS) CHƯA phủ. UI-05 con trỏ chuột, UI-09 huy hiệu trạng thái, UI-10 phù / dấu của tám hệ còn lại (#3151, CHỜ DUYỆT, chưa vào dải của game).
+// ĐÃ DUYỆT (người dùng tick T 25/12, mục 102.2, #2840): `gen-ui.mjs` vẫn chỉ ghi ra trang duyệt; `gen-assets.mjs` gọi `veDaiHuyHieu` để sinh dải huy hiệu của game (16 khung của mẫu UI-09).
 import { mix, Ve } from "../so-sanh-opus/ve.mjs";
+import { TRANG_THAI_HE } from "./huy-hieu-he.mjs";
 
 export const UI_NGAY = "2026-12-23";
 
@@ -407,7 +408,7 @@ function de(v, hai) {
 }
 
 export function veHuyHieu(id) {
-  const t = TRANG_THAI.find((x) => x.id === id);
+  const t = [...TRANG_THAI, ...TRANG_THAI_HE].find((x) => x.id === id);
   if (!t) throw new Error(`veHuyHieu: không có trạng thái '${id}'`);
   const v = new Ve(HUY_HIEU.w, HUY_HIEU.h);
   de(v, t.hai);
@@ -417,6 +418,19 @@ export function veHuyHieu(id) {
     }),
   );
   return v.s;
+}
+
+/**
+ * THỨ TỰ các khung trên dải huy hiệu của game (`assets/status/huy-hieu.png`, 20 px một khung, xếp ngang): 16 khung của `UI-09/T.png` (`TRANG_THAI`) rồi 16 khung của `UI-10/T.png` (`TRANG_THAI_HE`).
+ * Client tra chỉ số bằng `BADGE_FRAME_ORDER` ở `status-badges.ts` (test `huy-hieu-vao-game.test.ts` canh khớp). Khung mới thêm vào CUỐI sau khi duyệt.
+ */
+export const HUY_HIEU_THU_TU = [...TRANG_THAI, ...TRANG_THAI_HE].map((t) => t.id);
+
+/** Dải ngang mọi huy hiệu của game (`HUY_HIEU_THU_TU.length` khung 20x20). */
+export function veDaiHuyHieu() {
+  const dai = new Ve(HUY_HIEU.w * HUY_HIEU_THU_TU.length, HUY_HIEU.h);
+  HUY_HIEU_THU_TU.forEach((id, i) => dai.s.blit(veHuyHieu(id), i * HUY_HIEU.w, 0));
+  return dai.s;
 }
 
 /** Mã trang duyệt -> các khung + chú thích. */
@@ -430,5 +444,13 @@ export const UI_TU_LAM = {
     khung: () => TRANG_THAI.map((t) => veHuyHieu(t.id)),
     chu_thich:
       "huy hiệu 20x20 đứng cạnh tên + số giây: đế vát son = có hại, đế tròn ngọc = có lợi; 14 trạng thái + mẫu phù hệ và dấu hệ (Hỏa)",
+  },
+  "UI-10": {
+    doi_tuong: "Huy hiệu phù hệ / dấu hệ (tám hệ còn thiếu của UI-09)",
+    nhom: "UI",
+    ngay: "2026-12-26",
+    khung: () => TRANG_THAI_HE.map((t) => veHuyHieu(t.id)),
+    chu_thich:
+      "cùng khuôn mẫu Hỏa đã duyệt; mỗi hệ một cặp phù + dấu: kim kiếm, mộc lá, thuỷ hai giọt nước, thổ núi, băng tuyết, phong gió, lôi sét, âm trăng khuyết",
   },
 };

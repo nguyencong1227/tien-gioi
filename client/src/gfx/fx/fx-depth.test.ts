@@ -9,7 +9,8 @@ vi.mock("./atlas", () => ({
   FX_FONT_KEY: "fx-font",
 }));
 
-import { createFxSystem } from "./fx";
+import { createFxSystem, holdAlpha } from "./fx";
+import { getRecipe } from "./recipes";
 import { FX_ADD_LIFT, fxLayerDepth } from "./fx-depth";
 import type { QualityProfile } from "../quality";
 
@@ -19,12 +20,14 @@ const BASE = 3200;
 interface FakeEmitter {
   blend: number;
   depth: number;
+  key?: string;
+  frame?: string[];
 }
 
 let made: FakeEmitter[] = [];
 let floats: { depth: number }[] = [];
 
-function makeFx() {
+function makeFx(particleBudget = 10_000) {
   const chain = (o: { depth: number }): unknown =>
     new Proxy(o, {
       get: (t, k) =>
@@ -39,8 +42,13 @@ function makeFx() {
     time: { now: 0 },
     cameras: { main: { shake() {}, flash() {} } },
     add: {
-      particles: (_x: number, _y: number, _k: string, cfg: { blendMode: number }) => {
-        const e = { blend: cfg.blendMode, depth: 0 };
+      particles: (
+        _x: number,
+        _y: number,
+        key: string,
+        cfg: { blendMode: number; frame: string[] },
+      ) => {
+        const e = { blend: cfg.blendMode, depth: 0, key, frame: cfg.frame };
         made.push(e);
         return chain(e);
       },
@@ -52,7 +60,7 @@ function makeFx() {
     },
   };
   const profile = {
-    particleBudget: 10_000,
+    particleBudget,
     emitterBudget: 1_000,
     damageNumbers: 20,
     reducedMotion: false,
@@ -106,5 +114,31 @@ describe("gfx/fx: độ sâu theo kiểu hoà trộn", () => {
     expect(floats.length).toBeGreaterThan(0);
     for (const f of floats) expect(f.depth).toBeGreaterThan(made[0].depth);
     fx.destroy();
+  });
+
+  it("hình thay thế (`skin`): dùng texture, khung và độ sâu riêng, id lạ cũng phát được, vẫn bị ngân sách chặn", () => {
+    const base = getRecipe("weather-sand")!;
+    const skin = {
+      texture: "hinh",
+      frames: ["a", "b"],
+      depth: -1,
+      recipe: { ...base, id: "x-art" },
+    };
+    const fx = makeFx(base.particles!.count);
+    expect(fx.hasSkin("x")).toBe(false);
+    expect(fx.play("x", 0, 0)).toBe(false);
+    fx.skin("x", skin);
+    expect(fx.hasSkin("x")).toBe(true);
+    expect(fx.play("x", 0, 0, { priority: 1 })).toBe(true);
+    expect(made).toEqual([{ blend: 0, depth: -1, key: "hinh", frame: ["a", "b"] }]);
+    expect(fx.play("x", 0, 0, { priority: 1 })).toBe(false);
+    fx.destroy();
+  });
+
+  it("`hold`: hiện nhanh, giữ đậm giữa đời, tan hết ở cuối", () => {
+    expect(holdAlpha(0.9, 0)).toBe(0);
+    for (const t of [0.1, 0.4, 0.75]) expect(holdAlpha(0.9, t)).toBeCloseTo(0.9);
+    expect(holdAlpha(0.9, 0.9)).toBeLessThan(0.5);
+    expect(holdAlpha(0.9, 1)).toBe(0);
   });
 });

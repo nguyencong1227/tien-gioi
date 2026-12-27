@@ -1,12 +1,13 @@
 // Bản đồ thử cho test tìm đường (mục 48, #1012): `GameMap` thật, `tiles` san phẳng rồi vẽ tường cây. Sửa `tiles` TRƯỚC khi hỏi tìm đường lần đầu (mặt nạ dựng lười, giữ theo bản đồ).
-import { GameMap, T } from "@tien-gioi/shared";
+import { GameMap, T, type TownRect } from "@tien-gioi/shared";
 
 let seq = 0;
-/** Bản đồ phẳng w x h ô, viền đá, trấn nhỏ ở góc (không ảnh hưởng tìm đường). Mỗi lần gọi một bản đồ mới (không dính bộ nhớ đệm). */
+/** Bản đồ phẳng w x h ô, viền đá, trấn nhỏ ở góc (không ảnh hưởng tìm đường); `walls` = nhà / tường khu dân cư (ô). Mỗi lần gọi một bản đồ mới (không dính bộ nhớ đệm). */
 export function flatMap(
   w = 40,
   h = 30,
   town: { cx: number; cy: number; r: number } = { cx: 3, cy: 3, r: 2 },
+  walls?: readonly TownRect[],
 ): GameMap {
   const map = new GameMap({
     id: `test_nav_${++seq}`,
@@ -15,6 +16,7 @@ export function flatMap(
     w,
     h,
     town,
+    walls,
   });
   map.tiles.fill(T.Grass);
   for (let x = 0; x < w; x++) {

@@ -300,13 +300,14 @@ describe("thong-ke-tien-do: mô hình tối ưu simulate & buildProgressReport",
     const model = getOptimalModel();
     // #1333 bước 2 (mục 66.4): thưởng nhiệm vụ một lần nâng lên sàn 5 % / 2 % thanh bậc nhận rút ngắn Trúc Cơ ~2,4 phút, Kim Đan Hậu kỳ ~4 %, hết Kim Đan ~4 %
     // (trước: 2,86 / 5,97 / 8,21 giờ, ngưỡng 5,03 / 6,86 giờ; #756 từng rút ~4 phút bằng việc phụ Âm Sương +1500 exp)
-    expect(model.preKdFinishHours).toBeCloseTo(2.77, 1); // #2106 lát 1: thêm việc phụ Hồ Lâm Hải (Trúc Cơ +100 exp, Kim Đan +2.150): 2,78 -> 2,77
-    expect(model.kdHauKyReachHours).toBeCloseTo(5.62, 1); // 5,68 -> 5,62
-    expect(model.kdFinishHours).toBeCloseTo(7.75, 1); // 7,83 -> 7,75
-    // Ngưỡng Kim Đan Hậu kỳ = preKd + 0.7 * (kdHauKyReach - preKd) ~ 4.86h
-    expect(model.kdHauKyThresholdHours).toBeCloseTo(4.77, 1);
-    // Ngưỡng hết Kim Đan = preKd + 4.0 = ~6.82h
-    expect(model.postKdThresholdHours).toBeCloseTo(6.77, 1);
+    // #3132 PR2: việc phụ Yến Bắc Quy (Trúc Cơ +350 exp) rút ngắn hoàn Trúc Cơ, dịch MỌI mốc sau theo (hoàn sớm -> vào Kim Đan sớm -> hết Kim Đan sớm; ngưỡng tính theo preKd nên cũng dịch)
+    expect(model.preKdFinishHours).toBeCloseTo(2.7, 1); // #2106 lát 1: thêm việc phụ Hồ Lâm Hải (Trúc Cơ +100 exp, Kim Đan +2.150): 2,78 -> 2,77 -> #3132 PR2: 2,70
+    expect(model.kdHauKyReachHours).toBeCloseTo(5.54, 1); // 5,68 -> 5,62 -> #3132 PR2: 5,54
+    expect(model.kdFinishHours).toBeCloseTo(7.65, 1); // 7,83 -> 7,75 (#2106 lát 1) -> 7,70 (#2106 lát 4: kỳ ngộ 'Tiếng gọi' exp 100) -> #3132 PR2: 7,65
+    // Ngưỡng Kim Đan Hậu kỳ = preKd + 0.7 * (kdHauKyReach - preKd)
+    expect(model.kdHauKyThresholdHours).toBeCloseTo(4.69, 1); // ~4.86h trước -> #3132 PR2: 4,69
+    // Ngưỡng hết Kim Đan = preKd + 4.0
+    expect(model.postKdThresholdHours).toBeCloseTo(6.7, 1); // ~6.82h trước -> #3132 PR2: 6,70
   });
 
   it("cảnh báo QUÁ NHANH khi trung vị Kim Đan Hậu kỳ < ngưỡng ~4.77h", () => {

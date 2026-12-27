@@ -4,14 +4,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { MONSTER_BY_ID, NPC_BY_ID } from "@tien-gioi/shared";
+import { MONSTER_BY_ID, MONSTERS, NPC_BY_ID } from "@tien-gioi/shared";
 import { MAP_STYLES } from "../../src/gfx/map-style";
+import { BOSS_CARDS } from "../../src/boss-card";
+import { MAP_CARDS, MAP_PACK_CARDS, mapCardTarget } from "../../src/map-card";
 import { parsePackDir } from "../build-packs.mjs";
+import { BOSS_CARD_FLUX_BATCH, MAP_CARD_FLUX_BATCH } from "./lo-flux.mjs";
 import { CJK_REGEX, validateAiSource } from "../check-credits.mjs";
 import {
   BANNED_PROMPT_TERMS,
   BOSS_CARD_BATCH,
-  NPC_FACE_CLAUSE,
   NPC_PORTRAIT_BATCH,
   MAP_CARD_BATCH,
   NEGATIVE_PROMPT,
@@ -36,7 +38,11 @@ describe("promptViolations: luật từ khoá cấm / bắt buộc", () => {
     const j = JSON.parse(
       fs.readFileSync(path.join(REPO, "docs/art/nguon/login_bg.json"), "utf8"),
     ) as { prompt: string; negativePrompt: string };
-    expect(promptViolations(j.prompt, j.negativePrompt)).toEqual([]);
+    expect(promptViolations(j.prompt, j.negativePrompt, "flux")).toEqual([]);
+    // Chỉ cụm "cultivation fantasy game" được phép; "game" đứng chỗ khác vẫn bị bắt
+    expect(promptViolations(`${j.prompt} Like a mobile game.`, "", "flux").join()).toContain(
+      "game",
+    );
   });
 
   it("MỌI từ cấm bị bắt khi đứng riêng trong một mệnh đề (đối chứng: không từ nào bị bỏ sót vì lỗi so khớp)", () => {
@@ -203,13 +209,16 @@ describe("lô 1 (thẻ bản đồ) và tài liệu khớp mã", () => {
     expect(raw.w % 64).toBe(0);
     expect(raw.h % 64).toBe(0);
     expect(final.w).toBeLessThan(raw.w);
-    // login_bg thật + 5 thẻ ở trần của chúng <= tổng; mỗi thẻ <= trần mỗi ảnh
-    const loginKb =
-      fs.statSync(path.join(REPO, "client/public/assets/ai/login_bg.webp")).size / 1024;
+    // Cỡ THẬT của login_bg + 5 thẻ <= tổng; mỗi thẻ <= trần của lô, trần của lô <= trần mỗi ảnh
+    const kb = (id: string) =>
+      fs.statSync(path.join(REPO, `client/public/assets/ai/${id}.webp`)).size / 1024;
     expect(final.maxKb).toBeLessThanOrEqual(budget.static.aiAssets.maxFileKb);
-    expect(loginKb + items.length * final.maxKb).toBeLessThanOrEqual(
-      budget.static.aiAssets.totalKb,
-    );
+    let total = kb("login_bg");
+    for (const it of items as Array<{ id: string }>) {
+      expect(kb(it.id), it.id).toBeLessThanOrEqual(final.maxKb);
+      total += kb(it.id);
+    }
+    expect(total).toBeLessThanOrEqual(budget.static.aiAssets.totalKb);
   });
 
   it("tài liệu liệt kê ĐỦ: mọi màu, mọi từ cấm, mọi từ bắt buộc, prompt âm, prompt + hạt giống của từng thẻ", () => {
@@ -312,88 +321,154 @@ describe("lô 2 (thẻ trùm) khớp trò chơi, luật prompt, ngân sách gói
   });
 });
 
-describe("lô 3 (chân dung NPC) khớp trò chơi, luật prompt, ngân sách gói art và tài liệu", () => {
+describe("lô 3 (chân dung NPC, FLUX.3 Klein) khớp trò chơi, luật prompt, ngân sách gói art và tài liệu", () => {
   const { items, raw, final } = NPC_PORTRAIT_BATCH;
-  type Item = { id: string; npcId: string; seeds: number[]; prompt: string };
-  const list = items as Item[];
-  const budget = JSON.parse(
-    fs.readFileSync(path.join(REPO, "client/perf-budget.json"), "utf8"),
-  ) as {
-    packs: { art: { maxKb: number; maxFileKb: number } };
-  };
+  const list = items as { id: string; npcId: string; ma: string }[];
+  const nguon = (id: string) =>
+    JSON.parse(fs.readFileSync(path.join(REPO, `docs/art/nguon/${id}.json`), "utf8"));
 
-  it("mười hai NPC THẬT của shared (không có cao_thi: bảng cáo thị), mỗi NPC một chân dung, ba hạt giống không trùng với bất kỳ ảnh nào của ba lô", () => {
-    expect(list.map((i) => i.npcId).sort()).toEqual(
-      [
-        "duoc_su",
-        "lai_buon",
-        "lai_buon_han",
-        "lai_buon_suong",
-        "lao_dan",
-        "thu_mon",
-        "tho_ren",
-        "tho_ren_han",
-        "tho_ren_suong",
-        "tram_truong",
-        "tram_truong_han",
-        "truong_tran",
-      ].sort(),
+  it("27 NPC THẬT của shared (không có cao_thi: bảng cáo thị), mã CD-01..27 theo thứ tự, tên tệp = npc_<id>", () => {
+    expect(list.map((i) => i.ma)).toEqual(
+      Array.from({ length: 27 }, (_, i) => `CD-${String(i + 1).padStart(2, "0")}`),
     );
+    expect(new Set(list.map((i) => i.npcId)).size).toBe(27);
     for (const it of list) {
       expect(NPC_BY_ID[it.npcId], `${it.id}: NPC ${it.npcId} không có trong shared`).toBeDefined();
-      expect(it.id, "tên tệp = tên JSON nguồn").toMatch(/^npc_[a-z_]+$/);
+      expect(it.npcId).not.toBe("cao_thi");
       expect(it.id).toBe(`npc_${it.npcId}`);
-      expect(it.seeds).toHaveLength(3);
-      expect(promptViolations(it.prompt, NEGATIVE_PROMPT), it.id).toEqual([]);
     }
-    const all = [
-      ...MAP_CARD_BATCH.items.flatMap((i: { seeds: number[] }) => i.seeds),
-      ...BOSS_CARD_BATCH.items.flatMap((i: { seeds: number[] }) => i.seeds),
-      ...list.flatMap((i) => i.seeds),
-    ];
-    expect(new Set(all).size).toBe(all.length);
-    const ids = [...MAP_CARD_BATCH.items, ...BOSS_CARD_BATCH.items, ...list].map(
-      (i: { id: string }) => i.id,
-    );
-    expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("thẻ vuông, cỡ thô bội 64, nằm trong gói `art:npc` đúng thư mục và trong ngân sách `packs.art`", () => {
+  it("tệp nguồn từng ảnh: model FLUX.3 Klein, lược đồ sạch, ảnh thô không trùng nhau, không còn mệnh đề mặt khuất bóng", () => {
+    const raws = new Set<string>();
+    for (const it of list) {
+      const j = nguon(it.id);
+      expect(j.model.name, it.id).toMatch(/^flux3-image-klein/);
+      expect(validateAiSource(j), it.id).toEqual([]);
+      expect(j.prompt, it.id).not.toContain("face hidden in shadow");
+      raws.add(j.rawSha256);
+    }
+    expect(raws.size).toBe(list.length);
+  });
+
+  it("luật prompt của FLUX: chỉ nới đúng hai cụm và neo pixel art, không có prompt âm; SDXL giữ luật cũ", () => {
+    const ok =
+      "Detailed pixel art character portrait. Ancient Chinese fantasy setting. No text, no frame. A scholar with a calligraphy brush.";
+    expect(promptViolations(ok, "", "flux")).toEqual([]);
+    expect(promptViolations(ok, "", "sdxl").join()).toContain('"chinese"');
+    expect(promptViolations(ok, "text", "flux").join()).toContain("cfg 1");
+    expect(promptViolations(`${ok} Chinese calligraphy on a wall.`, "", "flux").join()).toMatch(
+      /"calligraphy".*"chinese"/,
+    );
+    expect(promptViolations(`${ok} Like genshin.`, "", "flux").join()).toContain("genshin");
+    expect(promptViolations(ok.replace("No text, ", ""), "", "flux").join()).toContain("no text");
+    expect(promptViolations(ok.replace("pixel art ", ""), "", "flux").join()).toContain("neo");
+  });
+
+  it("ảnh vuông, nằm trong gói `art:npc` đúng thư mục; từng ảnh trong trần của lô, cả gói trong ngân sách `packs.art`", () => {
+    const budget = JSON.parse(
+      fs.readFileSync(path.join(REPO, "client/perf-budget.json"), "utf8"),
+    ) as { packs: { art: { maxKb: number; maxFileKb: number } } };
     expect(raw.w).toBe(raw.h);
-    expect(final.w).toBe(final.h);
-    expect(raw.w % 64).toBe(0);
-    expect(final.w).toBeLessThan(raw.w);
+    expect([final.w, final.h]).toEqual([256, 256]);
     expect(NPC_PORTRAIT_BATCH.pack).toBe("art:npc");
     expect(parsePackDir(path.basename(NPC_PORTRAIT_BATCH.dir))).toEqual({
       id: "art:npc",
       kind: "art",
     });
     expect(final.maxKb).toBeLessThanOrEqual(budget.packs.art.maxFileKb);
-    expect(list.length * final.maxKb).toBeLessThanOrEqual(budget.packs.art.maxKb);
-  });
-
-  it("NPC là NGƯỜI nên mặt PHẢI khuất bóng: mọi prompt có mệnh đề mặt-khuất-bóng, không 'no people', không từ tả nét mặt", () => {
-    expect(NPC_FACE_CLAUSE).toBe("face hidden in shadow");
+    let tong = 0;
     for (const it of list) {
-      expect(it.prompt.split(", "), it.id).toContain(NPC_FACE_CLAUSE);
-      expect(it.prompt, it.id).not.toContain("no people");
-      expect(
-        /\b(smiling|smile|eyes|eyebrows|beautiful|handsome|pretty|young woman|young man|girl|boy|king|queen|celebrity)\b/i.test(
-          it.prompt,
-        ),
-        it.id,
-      ).toBe(false);
+      const { size } = fs.statSync(path.join(REPO, NPC_PORTRAIT_BATCH.dir, `${it.id}.webp`));
+      expect(size, it.id).toBeLessThanOrEqual(final.maxKb * 1024);
+      tong += size;
     }
+    expect(tong).toBeLessThanOrEqual(budget.packs.art.maxKb * 1024);
   });
 
-  it("tài liệu (mục 5c) liệt kê ĐỦ prompt, hạt giống, cỡ và gói của lô 3", () => {
+  it("tài liệu (mục 5c) liệt kê ĐỦ ảnh, NPC, mã thẻ, cỡ và gói của lô 3", () => {
     for (const it of list) {
-      expect(DOC, `prompt ${it.id}`).toContain(it.prompt);
-      expect(DOC, `mục ${it.id}`).toContain(`### \`${it.id}\` (NPC \`${it.npcId}\``);
-      for (const s of it.seeds) expect(DOC, `seed ${s}`).toContain(`\`${s}\``);
+      expect(DOC, it.id).toContain(
+        `| \`${it.id}\` | \`${it.npcId}\` (${NPC_BY_ID[it.npcId].name}) | ${it.ma} |`,
+      );
     }
     expect(DOC).toContain("## 5c. LÔ 3");
     expect(DOC).toContain(NPC_PORTRAIT_BATCH.dir);
     expect(DOC).toContain(`${final.w}x${final.h}`);
+  });
+});
+
+describe("hai lô FLUX (#3222): 11 thẻ bản đồ và 25 thẻ trùm", () => {
+  type Item = { id: string; mapId?: string; bossId?: string; prompt: string; seeds: number[] };
+  const maps = MAP_CARD_FLUX_BATCH.items as Item[];
+  const bosses = BOSS_CARD_FLUX_BATCH.items as Item[];
+  const art = (
+    JSON.parse(fs.readFileSync(path.join(REPO, "client/perf-budget.json"), "utf8")) as {
+      packs: { art: { maxKb: number; maxFileKb: number } };
+    }
+  ).packs.art;
+
+  it("cộng với thẻ đang có thì phủ ĐỦ mọi bản đồ có kiểu riêng và mọi trùm", () => {
+    const has = (o: object, ids: (string | undefined)[]) => new Set([...Object.keys(o), ...ids]);
+    const m = has(
+      { ...MAP_CARDS, ...MAP_PACK_CARDS },
+      maps.map((i) => i.mapId),
+    );
+    expect([...m].sort()).toEqual(Object.keys(MAP_STYLES).sort());
+    const b = has(
+      BOSS_CARDS,
+      bosses.map((i) => i.bossId),
+    );
+    expect([...b].sort()).toEqual(
+      MONSTERS.filter((k) => k.boss)
+        .map((k) => k.id)
+        .sort(),
+    );
+  });
+
+  it("lời nhắc qua luật FLUX, không trùng nhau; tên tệp không trùng thẻ đã có", () => {
+    const all = [...maps, ...bosses];
+    for (const it of all) {
+      expect(promptViolations(it.prompt, "", "flux"), it.id).toEqual([]);
+      expect(it.id).toMatch(/^the_[a-z_]+$/);
+      expect(new Set(it.seeds).size, it.id).toBe(2);
+    }
+    expect(new Set(all.map((i) => i.prompt)).size).toBe(all.length);
+    const ids = [...all, ...MAP_CARD_BATCH.items, ...BOSS_CARD_BATCH.items].map(
+      (i: { id: string }) => i.id,
+    );
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const it of maps) expect(it.prompt, it.id).toContain("No people");
+  });
+
+  it("ảnh đã vào game: lời nhắc, hạt giống ở tệp nguồn khớp lô; đúng cỡ, trong trần mỗi ảnh", () => {
+    for (const [lo, list] of [
+      [MAP_CARD_FLUX_BATCH, maps],
+      [BOSS_CARD_FLUX_BATCH, bosses],
+    ] as const)
+      for (const it of list) {
+        const j = JSON.parse(
+          fs.readFileSync(path.join(REPO, `docs/art/nguon/${it.id}.json`), "utf8"),
+        );
+        expect(validateAiSource(j), it.id).toEqual([]);
+        expect(j.prompt, it.id).toBe(it.prompt);
+        expect(it.seeds, it.id).toContain(j.seed);
+        expect(j.postProcess[0].params.size, it.id).toEqual([lo.final.w, lo.final.h]);
+        const kb = fs.statSync(path.join(REPO, j.asset)).size / 1024;
+        expect(kb, it.id).toBeLessThanOrEqual(lo.final.maxKb);
+      }
+  });
+
+  it("vừa trần gói `art` mà không nâng; mã gói bản đồ khớp `mapCardTarget` và tên thư mục", () => {
+    const { final: f } = MAP_CARD_FLUX_BATCH;
+    expect(f.w * 2).toBe(f.h * 3);
+    expect(f.maxKb).toBeLessThanOrEqual(art.maxFileKb);
+    const dir = path.join(REPO, BOSS_CARD_BATCH.dir);
+    const now = fs.readdirSync(dir).reduce((s, n) => s + fs.statSync(path.join(dir, n)).size, 0);
+    const missing = bosses.filter((i) => !(i.bossId! in BOSS_CARDS)).length;
+    expect(now / 1024 + missing * BOSS_CARD_FLUX_BATCH.final.maxKb).toBeLessThanOrEqual(art.maxKb);
+    const t = mapCardTarget("uy_van", { uy_van: "the_uy_van.webp" })!;
+    expect(t.packId).toBe(`art:${MAP_CARD_FLUX_BATCH.packPrefix}uy_van`);
+    expect(parsePackDir(path.dirname(t.file))).toEqual({ id: t.packId, kind: "art" });
   });
 });

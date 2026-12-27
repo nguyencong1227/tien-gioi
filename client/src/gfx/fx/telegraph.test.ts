@@ -24,6 +24,7 @@ import {
   planWarn,
   telegraphLimits,
   warnAlive,
+  warnArtParams,
   warnCovers,
   warnArcSteps,
   warnBurst,
@@ -198,33 +199,40 @@ describe("telegraph: hình học vùng báo", () => {
     expect(warnPolygon(scratch(), plan, 1, 999)).toBe(WARN_MAX_ARC_STEPS + 2);
   });
 
-  it("line: hình chữ nhật dài r, rộng w, xuất phát từ tâm theo hướng angle", () => {
-    const out = scratch();
-    // hướng phải
-    let plan = planWarn(warn({ shape: "line", r: 200, w: 40, angle: 0 }))!;
-    expect(warnPolygon(out, plan, 1, 8)).toBe(4);
-    const pts = out.slice(0, 4).map((p) => [Math.round(p.x) || 0, Math.round(p.y) || 0]);
-    expect(pts).toEqual([
-      [0, 20],
-      [200, 20],
-      [200, -20],
-      [0, -20],
-    ]);
-    // hướng xuống (angle = pi/2): chiều dài chạy theo +y
-    plan = planWarn(warn({ shape: "line", r: 200, w: 40, angle: Math.PI / 2 }))!;
-    warnPolygon(out, plan, 1, 8);
-    const down = out.slice(0, 4).map((p) => [Math.round(p.x) || 0, Math.round(p.y) || 0]);
-    expect(down).toEqual([
-      [-20, 0],
-      [-20, 200],
-      [20, 200],
-      [20, 0],
-    ]);
-    // scale co chiều dài, KHÔNG co bề rộng
-    plan = planWarn(warn({ shape: "line", r: 200, w: 40, angle: 0 }))!;
-    warnPolygon(out, plan, 0.25, 8);
-    expect(out[1].x).toBeCloseTo(50);
-    expect(Math.abs(out[1].y - out[2].y)).toBeCloseTo(40);
+  // #3035: máy chủ tính trúng theo khoảng cách tới đoạn thẳng nên hình vẽ phải là viên thuốc, không phải chữ nhật
+  it("line: viên thuốc quanh đoạn dài r; đa giác khớp warnCovers ở mọi điểm (mọi bậc, mọi góc)", () => {
+    const inside = (pts: Pt[], x: number, y: number) => {
+      let odd = false;
+      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        const a = pts[i];
+        const b = pts[j];
+        if (a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) odd = !odd;
+      }
+      return odd;
+    };
+    for (const angle of [0, Math.PI / 2, 2.2, -0.7])
+      for (const steps of [5, 8, 12])
+        for (const scale of [0.25, 1]) {
+          const plan = planWarn(warn({ shape: "line", r: 200, w: 90, angle }))!;
+          const out = scratch();
+          const pts = out.slice(0, warnPolygon(out, plan, scale, steps));
+          const zone = { ...plan, x: 0, y: 0, r: plan.r * scale };
+          let bad = 0;
+          for (let x = -260; x <= 260; x += 3)
+            for (let y = -260; y <= 260; y += 3) {
+              const drawn = inside(pts, x, y);
+              // cung xấp xỉ bằng dây: cho lệch tối đa 4 px phía trong ranh giới, KHÔNG được thừa ra ngoài
+              if (drawn && !warnCovers(zone, x, y, 0.01)) bad++;
+              if (!drawn && warnCovers({ ...zone, w: zone.w - 8 }, x, y)) bad++;
+            }
+          expect(bad, `angle ${angle} steps ${steps} scale ${scale}`).toBe(0);
+        }
+  });
+
+  it("line: số đỉnh theo bậc, không ghi quá mảng", () => {
+    const plan = planWarn(warn({ shape: "line" }))!;
+    expect(warnPolygon(scratch(), plan, 1, 5)).toBe(10);
+    expect(warnPolygon(scratch(), plan, 1, 999)).toBe(WARN_MAX_ARC_STEPS + 2);
   });
 
   it("warnArcSteps: bậc thấp thô hơn bậc cao, có chặn trên và dưới", () => {
@@ -499,5 +507,56 @@ describe("telegraph: VÀNH KHUYÊN (r0, mục 42 trùm)", () => {
     expect(warnCovers(solid, 100, 100, 0)).toBe(true);
     expect(warnCovers(solid, 220, 100, 0)).toBe(true);
     expect(warnCovers(solid, 221, 100, 0)).toBe(false);
+  });
+});
+
+describe("warnArtParams (số đo cho shader BD, #2942)", () => {
+  const so = (o: Partial<WarnMsg>, t = 0, d = false) =>
+    warnArtParams([], planWarn(warn({ ms: 1000, ...o } as Partial<WarnMsg>))!, t, d);
+
+  it("bốn dáng: số đo máy chủ gửi, mã dáng, góc; tròn thì bỏ góc", () => {
+    expect(so({ r: 90, angle: 1 }).slice(0, 4)).toEqual([90, 0, 0, 0]);
+    expect(so({ r: 100, r0: 60 } as never).slice(0, 4)).toEqual([100, 60, 0, 1]);
+    expect(so({ shape: "cone", r: 100, arc: 1.5, angle: 0.5 }).slice(0, 4)).toEqual([
+      100, 1.5, 0.5, 2,
+    ]);
+    expect(so({ shape: "line", r: 200, w: 60, angle: 0.5 }).slice(0, 4)).toEqual([200, 60, 0.5, 3]);
+  });
+
+  it("khung chữ nhật bọc trọn vùng (dư 2 px), kể cả quạt rộng hơn nửa vòng", () => {
+    for (const o of [
+      { r: 90 },
+      { shape: "cone", r: 100, arc: 1.5 },
+      { shape: "cone", r: 100, arc: 4 },
+      { shape: "line", r: 200, w: 60 },
+    ] as Partial<WarnMsg>[]) {
+      const plan = planWarn(warn({ x: 0, y: 0, angle: 0, ...o } as Partial<WarnMsg>))!;
+      const [x0, y0, w, h] = warnArtParams([], plan, 0, false).slice(8) as [
+        number,
+        number,
+        number,
+        number,
+      ];
+      let [a, b, c, d] = [0, 0, 0, 0];
+      for (let x = -320; x <= 320; x++)
+        for (let y = -120; y <= 120; y++)
+          if (warnCovers(plan, x, y))
+            [a, b, c, d] = [Math.min(a, x), Math.min(b, y), Math.max(c, x), Math.max(d, y)];
+      const du = [a - x0, b - y0, x0 + w - c, y0 + h - d];
+      for (const v of du) expect(v, JSON.stringify([o, du])).toBeGreaterThanOrEqual(1);
+      // quạt rộng hơn nửa vòng: khung lấy cả hình tròn, dư bên trái
+      if (!(o.arc! > Math.PI))
+        for (const v of du) expect(v, JSON.stringify([o, du])).toBeLessThanOrEqual(4);
+    }
+  });
+
+  it("đầy đúng lúc đòn đáp, rồi ba khung đáp trong WARN_FADE_MS; tám khung một vòng", () => {
+    const g = (t: number) => so({}, t).slice(4, 7);
+    expect(g(0)).toEqual([0, 0, 0]);
+    expect(g(999)[2]).toBe(0);
+    expect(g(1000)[0]).toBe(1);
+    expect([1000, 1050, 1100, 1139].map((t) => g(t)[2])).toEqual([1, 2, 3, 3]);
+    expect([140, 980, 1120].map((t) => so({ ms: 3000 }, t)[5])).toEqual([1, 7, 0]);
+    expect(so({}, 0, true)[7]).toBe(1);
   });
 });

@@ -8,6 +8,7 @@ import {
   validateManifest,
   exitCodeOf,
   formatStepFindings,
+  netErrorLine,
   pickViewports,
   DEFAULT_VIEWPORTS,
   type Finding,
@@ -296,6 +297,25 @@ describe("formatStepFindings: in chi tiết findings + console cho bước ĐỎ
       consoleErrors: ["a", "b", "c", "d", "e"],
     });
     expect(lines).toEqual(["    console: a", "    console: b", "    console: c"]);
+  });
+  it("lỗi mạng: in tối đa 3 dòng `network: <msg>` (bước đỏ chỉ vì mạng không được câm)", () => {
+    const lines = formatStepFindings({
+      findings: [],
+      consoleErrors: [],
+      networkErrors: ["a", "b", "c", "d"],
+    });
+    expect(lines).toEqual(["    network: a", "    network: b", "    network: c"]);
+  });
+  it("netErrorLine: đường dẫn không kèm máy chủ / query + lý do Chrome", () => {
+    expect(
+      netErrorLine("http://127.0.0.1:36123/assets/a.png?t=1", {
+        requestId: "9.1",
+        type: "Image",
+        errorText: "net::ERR_ABORTED",
+        canceled: true,
+      }),
+    ).toBe("NET /assets/a.png Image net::ERR_ABORTED (canceled)");
+    expect(netErrorLine(undefined, { requestId: "9.2" })).toBe("NET 9.2 ? failed");
   });
   it("detail / console quá dài bị cắt ~300 ký tự + dấu …", () => {
     const long = "x".repeat(400);

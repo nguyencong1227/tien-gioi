@@ -118,6 +118,16 @@ declare module "*gen-notices.mjs" {
   export function buildNotices(root?: string): string;
 }
 
+/** Hai lô thẻ FLUX (`client/scripts/art/lo-flux.mjs`, #3222). */
+declare module "*/art/lo-flux.mjs" {
+  interface LoFlux<K extends string> {
+    raw: { w: number; h: number };
+    final: { w: number; h: number; maxKb: number };
+    items: Array<{ id: string; prompt: string; seeds: number[] } & Record<K, string>>;
+  }
+  export const MAP_CARD_FLUX_BATCH: LoFlux<"mapId"> & { packPrefix: string };
+  export const BOSS_CARD_FLUX_BATCH: LoFlux<"bossId"> & { pack: string };
+}
 /** Luật prompt ảnh AI (`client/scripts/art/prompt-rules.mjs`, docs/art/PHONG_CACH_MINH_HOA.md). */
 declare module "*prompt-rules.mjs" {
   export interface StylePaletteEntry {
@@ -160,12 +170,10 @@ declare module "*prompt-rules.mjs" {
     final: { w: number; h: number; maxKb: number };
     items: BossCardItem[];
   };
-  export const NPC_FACE_CLAUSE: string;
   export interface NpcPortraitItem {
     id: string;
     npcId: string;
-    seeds: number[];
-    prompt: string;
+    ma: string;
   }
   export const NPC_PORTRAIT_BATCH: {
     class: string;
@@ -176,7 +184,13 @@ declare module "*prompt-rules.mjs" {
     final: { w: number; h: number; maxKb: number };
     items: NpcPortraitItem[];
   };
-  export function promptViolations(prompt: unknown, negativePrompt: unknown): string[];
+  export function promptViolations(
+    prompt: unknown,
+    negativePrompt: unknown,
+    kieu?: "sdxl" | "flux",
+  ): string[];
+  export const FLUX_STYLE_ANCHORS: readonly string[];
+  export const FLUX_ALLOWED_PHRASES: readonly string[];
 }
 
 declare module "*sync-asset-docs.mjs" {

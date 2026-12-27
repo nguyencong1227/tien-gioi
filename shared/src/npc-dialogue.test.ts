@@ -32,6 +32,15 @@ const ORIG_INTROS: Record<string, string> = {
   // Sứ giả Huyền Vũ Môn (mục 83 #2036): NPC mới điểm đến tông môn nguồn, chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
   uy_tri_han:
     "Ta Úy Trì Hàn, trưởng lão tuần biên Huyền Vũ Môn. Bắc Minh sai ta đóng ở Hàn Vân dạy đồ đệ tự luyện: sống sót thì về kể, đừng mong ta dạy.",
+  // Sứ giả Kim Cương Tự (mục 83 #2036 lô ii): NPC mới điểm đến tông môn nguồn Ma Xà Hoang, chốt chặn giữ dòng giới thiệu
+  hue_nghiem:
+    "Ta Huệ Nghiêm, sứ giả Kim Cương Tự. Đại tự sai ta đóng ở đây quan sát biên sự — thí chủ đến vì Phật hay vì chùa, cứ nói thật.",
+  // Sứ giả Thanh Vân Kiếm Tông (Đại Ung, điểm đến tông môn mục 83 #3132): NPC mới, chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
+  to_kiem_thanh:
+    "Ta Tô Kiếm Thanh, sứ giả Thanh Vân Kiếm Tông. Đại tông sai ta tới Hàn Vân xem biên sự — kiếm của chúng ta là để dùng, không phải để treo, nên ta tìm kẻ dám ra tay.",
+  // Kiếm khách Yến Bắc Quy (Ngân Hạc Kiếm Tông, điểm đến nhánh bắc mục 83 #3132 PR2): NPC mới, chốt chặn giữ dòng giới thiệu khi mở rộng lời thoại
+  yen_bac_quy:
+    "Ta Yến Bắc Quy, kiếm khách Ngân Hạc Kiếm Tông. Đạo hữu có đôi mắt tốt — người có mắt tốt, sớm muộn cũng cần một tri kỷ như ta.",
   thu_mon: "Linh Hư Bí Cảnh mở cho đội tu sĩ đồng tâm. Một mình vào đó chỉ là nạp mạng.",
   // Lò đan (nghề nhỏ lát 1, #763): chốt chặn giữ dòng giới thiệu của NPC mới không đổi khi mở rộng lời thoại
   lao_dan:
@@ -127,6 +136,9 @@ const ORIG_INTROS: Record<string, string> = {
   // Hai ẩn giả kỳ ngộ (#2037 lát 1, mục 83): chốt chặn giữ dòng giới thiệu của NPC mới không đổi khi mở rộng lời thoại
   an_gia_van_mong:
     "Góc tây bắc trấn, trên vách đá Vân Mộng, ta ngồi khắc vạch từ khi tóc đen thành bạc.",
+  // Hai NPC ngoại trang (#2003, mục 81 L6)
+  tong_cam_nhi: "Phục sức ở đây đều do tay ta may, đạo hữu thích mẫu nào cứ nói.",
+  cam_tu_guong: "Gương đồng này soi đủ mọi kiểu tóc, khuôn mặt. Đạo hữu muốn đổi dáng vẻ nào?",
   an_gia_ho_dan:
     "Buổi chiều trên bến hồ lặng lắm. Ngươi có nghe thấy gì không — tiếng đàn từ dưới nước vọng lên?",
   // Hai ẩn giả kỳ ngộ (#2037 lát 2, mục 83): chốt chặn giữ dòng giới thiệu của NPC mới không đổi khi mở rộng lời thoại
@@ -139,6 +151,9 @@ const ORIG_INTROS: Record<string, string> = {
     "Giữa trưa, chân trời sa mạc dựng lên một tòa thành. Cửa mở, chợ họp đông, mà không một bóng người thật — chỉ có tiếng ồn của kẻ không tồn tại.",
   an_gia_tam_thuy:
     "Chiều qua ta nghỉ bên một ao sen giữa cát. Sáng nay ao đã dời đi ba dặm. Chỗ nó từng nằm chỉ còn một vệt cỏ ướt, kéo dài về phía tây.",
+  // Ẩn giả kỳ ngộ Hồ Lâm Hải (#2106 lát 4, mục 83): chốt chặn giữ dòng giới thiệu của NPC mới không đổi khi mở rộng lời thoại
+  an_gia_tich_yen:
+    "Rừng này gọi ngươi bằng chính tiếng người ngươi nhớ. Ta từng đáp — và đánh mất cả một đời đi theo một tiếng gọi không bao giờ có thật.",
   // Hai NPC Mị Ảnh Trạm (#2106 lát 1): chốt chặn giữ dòng giới thiệu không đổi khi mở rộng lời thoại
   tram_truong_mi_anh:
     "Mị Ảnh Trạm dựng ở đầu rừng, đèn thắp suốt đêm để người lạc biết đường về. Ra ngoài vòng đèn thì đừng tin tiếng ai gọi tên mình.",

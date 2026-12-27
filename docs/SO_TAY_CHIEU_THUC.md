@@ -2,7 +2,7 @@
 
 > File này **SINH TỰ ĐỘNG** từ `server/src/balance/so-tay-chieu.ts`, đọc dữ liệu thật ở `shared/` (`LEARNABLE_SKILLS`, `DROP_TABLES`,
 > `SHOPS`, `SECT_SHOP`, `QUESTS`, ...). Sau khi sửa số liệu chiêu / rơi đồ / cửa hàng / tông môn / nhiệm vụ, chạy `npm run so-tay-chieu -w server` để cập nhật;
-> test `server/src/balance/so-tay-chieu-sync.test.ts` bắt tài liệu lệch bản sinh. Trạng thái: **128 chiêu** trên 10 hệ.
+> test `server/src/balance/so-tay-chieu-sync.test.ts` bắt tài liệu lệch bản sinh. Trạng thái: **134 chiêu** trên 10 hệ.
 
 ---
 
@@ -106,7 +106,7 @@
 | **Giáp Cát Hộ Thể** | `giap_cat_ho_the` | Hợp Thể | Địa | Hộ thể quanh mình | 15s | Hộ thể 7,5s (chắn 45% khí huyết tối đa), cho bản thân | Rơi từ Cửu Tiết Hạt 0,6%, Tử Sa Hạt Vương 20% |
 | **Khôi Lỗi Hộ Pháp** | `khoi_loi_ho_phap` | Đại Thừa | Địa | Hộ thể quanh mình | 15s | Hộ thể 7,5s (chắn 50% khí huyết tối đa), cho bản thân | Rơi từ Cổ Chiến Khôi Binh 0,6%, Cổ Chiến Khôi Lỗi 0,8%, Cổ Chiến Khôi Tướng 20%, Đoạn Thiên Chiến Hồn 20% |
 
-### Băng (14 chiêu)
+### Băng (17 chiêu)
 
 | Chiêu | ID | Cảnh giới | Phẩm | Hình | Hồi chiêu | Hiệu ứng | Cách có được |
 |---|---|---|---|---|---|---|---|
@@ -117,15 +117,18 @@
 | **Hàn Giao Tiễn** | `giao_can_cung` | Trúc Cơ | Huyền | Đạn bay | 3s | Tê cóng 3s (giảm tốc 10%), xác suất 40% | Rơi từ Xích Mãng 0,6% |
 | **Hàn Băng Nhất Chưởng** | `han_bang_nhat_chuong` | Trúc Cơ | Huyền | Quạt trước mặt | 3s | Tê cóng 3s (giảm tốc 10%), xác suất 50% | Rơi từ Hắc Hổ 0,35% |
 | **Hàn Phách Tỏa Âm** | `han_phach_chu` | Trúc Cơ | Huyền | Quạt trước mặt | 3s | Tê cóng 3s (giảm tốc 10%), xác suất 50% | Rơi từ Xích Mãng 0,6% |
+| **Hàn Tiêm Phục** | `han_tiem_phuc` | Trúc Cơ | Huyền | Bẫy | 6s | Tê cóng 3s (giảm tốc 20%), xác suất 60% | Rơi từ Xích Mãng 0,6% |
 | **Lạc Tuyết Phân Phi** | `lac_tuyet_phan_phi` | Trúc Cơ | Huyền | Toả nhiều tia | 3,5s | Tê cóng 3s (giảm tốc 30%), xác suất 50% | Rơi từ Sương Hồ 2%, Hàn Lang 2%, Linh Hư Yêu Vương 30%; Đổi ở Tàng Kinh Các tông môn (58 cống hiến, từ cấp tông 4) |
+| **Băng Tiễn Vũ** | `bang_tien_vu` | Kim Đan | Huyền | Đạn bay | 5,5s | Tê cóng 3s (giảm tốc 15%), xác suất 50% | Rơi từ Hắc Giao 0,6% |
 | **Hàn Sương Phong Mạch** | `han_suong_toa` | Kim Đan | Huyền | Bẫy | 9s | Tê cóng 4,5s (giảm tốc 10%), xác suất 60% | Rơi từ Sương Hồ 0,6% |
 | **Băng Phách Xuyên Tâm** | `bang_phach_than_cham` | Nguyên Anh | Địa | Đạn bay | 5s | Tê cóng 3s (giảm tốc 12%), xác suất 70% | Rơi từ Hàn Lang 0,6% |
 | **Hàn Quang Tiễn** | `han_quang_tien` | Nguyên Anh | Huyền | Tia thẳng | 3s | Tê cóng 3s (giảm tốc 30%), xác suất 55% | Rơi từ Hàn Lang 2%, Phong Nha 1,2%; Đổi ở Tàng Kinh Các tông môn (48 cống hiến, từ cấp tông 4); Thưởng nhiệm vụ "Lập uy băng nguyên" |
+| **Hàn Thi Tỏa Mạch** | `han_thi_chuong` | Nguyên Anh | Địa | Vùng duy trì | 7s | Tê cóng 3s (giảm tốc 15%), xác suất 60% | Rơi từ Thiên Hàn Vương 0,6% |
 | **Băng Hoa Loạn** | `bang_hoa_loan` | Nguyên Anh | Địa | Toả nhiều tia | 3,8s | Tê cóng 3s (giảm tốc 30%), xác suất 50% | Rơi từ Phong Nha 2%; Đổi ở Tàng Kinh Các tông môn (80 cống hiến, từ cấp tông 5) |
 | **Cửu U Hàn Ma Vực** | `cuu_u_han_ma_kinh` | Hóa Thần | Địa | Vùng duy trì | 7,5s | Tê cóng 4,5s (giảm tốc 35%), xác suất 70% | Rơi từ Huyết Nguyệt Lang 0,8% |
 | **Thái Âm Hàn Vực** | `thai_am_han_vuc` | Luyện Hư | Địa | Vùng duy trì | 9s | Tê cóng 4,5s (giảm tốc 35%), xác suất 70% | Rơi từ Huyền Băng Giao 0,8%, Giao Hoàng 25% |
 
-### Phong (11 chiêu)
+### Phong (14 chiêu)
 
 | Chiêu | ID | Cảnh giới | Phẩm | Hình | Hồi chiêu | Hiệu ứng | Cách có được |
 |---|---|---|---|---|---|---|---|
@@ -134,8 +137,11 @@
 | **Phong Nguyệt Quyết** | `phong_nguyet_quyet` | Luyện Khí | Hoàng | Hộ thể quanh mình | 7s | Tăng tốc 4,5s (tăng tốc 15%), cho bản thân; Hồi phục 4,5s (hồi 4% khí huyết tối đa mỗi giây), cho bản thân | Bán ở Hà lão, Mạc Thông (90 Linh thạch) |
 | **Quỷ Ảnh Mê Tung** | `quy_anh_me_tung` | Luyện Khí | Hoàng | Hộ thể quanh mình | 3s | Tăng tốc 3s (tăng tốc 30%), cho bản thân | Bán ở Hà lão, Mạc Thông (80 Linh thạch) |
 | **Mê Tung Bộ** | `me_tung_bo` | Trúc Cơ | Huyền | Hộ thể quanh mình | 8s | Tăng tốc 3s (tăng tốc 35%), cho bản thân | Rơi từ Độc Thiềm 2%, Độc Tước 2%; Đổi ở Tàng Kinh Các tông môn (30 cống hiến, từ cấp tông 4) |
+| **Phong Lâm Phục** | `phong_lam_phuc` | Trúc Cơ | Huyền | Bẫy | 8s | Chảy máu 3s (20% sát thương gốc mỗi giây), xác suất 60% | Rơi từ Xích Mãng 0,6% |
 | **Âm Phong Quyển Hồn** | `am_phong_quyen_hon` | Kim Đan | Huyền | Toả nhiều tia | 7s | Choáng 0,75s, xác suất 50% | Rơi từ Thạch Quy 0,5% |
+| **Cuồng Phong Vũ** | `cuong_phong_vu` | Kim Đan | Huyền | Đạn bay | 5,5s | Chảy máu 3s (20% sát thương gốc mỗi giây), xác suất 50% | Rơi từ Hắc Giao 0,6% |
 | **Hồi Phong Liên Chưởng** | `hoi_phong_lien_chuong` | Kim Đan | Huyền | Quạt trước mặt | 3s | Tăng tốc 1,5s (tăng tốc 30%), cho bản thân | Rơi từ Sương Hồ 0,5% |
+| **Phong Huyền Hào** | `phong_huyen_hao` | Nguyên Anh | Địa | Hào quang quanh thân | 8s | Suy Yếu 4,5s (gây ít hơn 15% sát thương, trùm chỉ chịu một nửa), xác suất 60% | Rơi từ U Hùng Vương 0,6% |
 | **Bách Thú Khiếu Phong** | `bach_thu_khieu_phong` | Nguyên Anh | Địa | Hộ thể quanh mình | 7s | Tăng tốc 4,5s (tăng tốc 25%), cho cả phe; Hồi phục 4,5s (hồi 5% khí huyết tối đa mỗi giây), cho cả phe | Rơi từ Phong Nha 0,6% |
 | **Vân Hành Bộ** | `van_hanh_bo` | Nguyên Anh | Huyền | Hộ thể quanh mình | 8s | Tăng tốc 3s (tăng tốc 40%), cho bản thân | Rơi từ Cốt Tượng 1,5%, Độc Tước 1,2%; Đổi ở Tàng Kinh Các tông môn (60 cống hiến, từ cấp tông 4); Thưởng nhiệm vụ "Lướt gió Hàn Vân" |
 | **Thanh Minh Phong Vũ** | `thanh_minh_phong_kinh` | Hóa Thần | Địa | Toả nhiều tia | 5s | — | Rơi từ Hắc Phong Lang 0,8% |
@@ -203,12 +209,12 @@
 | Thủy | – | 2 | 2 | 2 | 2 | 1 | 1 | – | – | – | 10 |
 | Hỏa | – | 6 | 1 | 3 | 3 | 3 | 1 | – | – | 1 | 18 |
 | Thổ | – | 3 | 2 | 2 | 3 | 1 | 1 | 2 | 1 | – | 15 |
-| Băng | – | 2 | 6 | 1 | 3 | 1 | 1 | – | – | – | 14 |
-| Phong | – | 4 | 1 | 2 | 2 | 1 | 1 | – | – | – | 11 |
+| Băng | – | 2 | 7 | 2 | 4 | 1 | 1 | – | – | – | 17 |
+| Phong | – | 4 | 2 | 3 | 3 | 1 | 1 | – | – | – | 14 |
 | Lôi | – | – | 2 | 3 | 3 | 1 | 1 | – | – | 1 | 11 |
 | Âm | – | 1 | 2 | 1 | 3 | 1 | 2 | – | 1 | – | 11 |
 | Vô sắc | – | 1 | 2 | 2 | 3 | 1 | 1 | 1 | 1 | 1 | 13 |
-| **Tổng** | 0 | 23 | 25 | 20 | 25 | 12 | 11 | 4 | 4 | 4 | 128 |
+| **Tổng** | 0 | 23 | 27 | 22 | 27 | 12 | 11 | 4 | 4 | 4 | 134 |
 
 > Cột Phàm Nhân: chưa có chiêu nào đòi cảnh giới này.
 

@@ -17,7 +17,7 @@ import {
 } from "./map";
 import { NPCS } from "./npcs";
 
-const NPC_IDS = ["huong_hoa_tram_truong", "huong_hoa_mi_dien"] as const;
+const NPC_IDS = ["huong_hoa_tram_truong", "huong_hoa_mi_dien", "hue_nghiem"] as const;
 
 let amSuong: GameMap;
 let maXa: GameMap;
@@ -113,11 +113,11 @@ describe("Ma Xà Hoang: đăng ký bản đồ yêu tộc thứ hai (mục 83 A5
 });
 
 describe("Hương Hỏa Trạm (Ma Xà Hoang, #2036 lô 2; A chốt (b) Kim Cương Tự, 23/12)", () => {
-  // Hai NPC trạm — CHỈ lời thoại + móc truyện, KHÔNG việc phụ / exp (chờ trần Kim Đan nới).
+  // Hai NPC trạm (CHỈ lời thoại + móc truyện) + sứ giả Huệ Nghiêm (#2036 lô ii) — sứ giả có 1 việc phụ (lô ii, #2820; việc phụ thứ hai để sau) (kim-cuong-sidequests.test.ts).
   // Đứng trong trấn, ô đi được, KHÔNG đè điểm hồi sinh (`townPx`), cách nhau > 64 px (bài học nit B ở #2357).
   const npcs = () => NPC_IDS.map((id) => NPCS.find((n) => n.id === id)!);
 
-  it("có đúng hai NPC của Ma Xà Hoang, mỗi người đủ tên / danh xưng / lời thoại 4-5 dòng", () => {
+  it("có đúng ba NPC của Ma Xà Hoang (hai trạm + sứ giả), mỗi người đủ tên / danh xưng / lời thoại 4-5 dòng", () => {
     expect(NPCS.filter((n) => n.mapId === MA_XA_HOANG_ID).map((n) => n.id)).toEqual([...NPC_IDS]);
     for (const n of npcs()) {
       expect(n, "tồn tại").toBeDefined();
@@ -139,8 +139,13 @@ describe("Hương Hỏa Trạm (Ma Xà Hoang, #2036 lô 2; A chốt (b) Kim Cư�
         `${n.id} cách tâm trấn`,
       ).toBeGreaterThan(48);
     }
-    const [a, b] = npcs();
-    expect(Math.hypot(a.x - b.x, a.y - b.y), "hai NPC cách nhau").toBeGreaterThan(64);
+    const list = npcs();
+    for (let i = 0; i < list.length; i++)
+      for (let j = i + 1; j < list.length; j++)
+        expect(
+          Math.hypot(list[i].x - list[j].x, list[i].y - list[j].y),
+          `${list[i].id} và ${list[j].id} cách nhau`,
+        ).toBeGreaterThan(64);
   });
 
   it("lời thoại KHÔNG xưng 'bạn', KHÔNG lộ tên thật Thích Không (chân tướng để dành chương 10; A review #2462)", () => {

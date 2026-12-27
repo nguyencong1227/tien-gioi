@@ -945,6 +945,62 @@ function tamKiemVoHinh(k) {
   return m;
 }
 
+/**
+ * HU-09, bản cho game: máy chủ bắn BA viên đạn rời (quạt hẹp), nên mỗi tờ chỉ vẽ MỘT phi kiếm, mũi ở neo (92, 32). Khung 0-3 bay (lặp khít nhịp 4): dải khí thẳng
+ * của kiếm vàng, hai sợi bạc xoắn quanh, đốm lửa đồng đỏ rơi lại; khung 4-8 trúng: hoa kiếm tám cánh nở rồi rỗng ruột.
+ */
+function phiKiemDon(k) {
+  const m = new Man(124, 64);
+  const [tx, ty] = [92, 32];
+  const V = [0xffffff, 0xffe99a, 0xe8a830, 0x90560e];
+  const B = [0xdce8f6, 0x8ea4c4];
+  const D = [0xffbc8c, 0xd4683c];
+  if (k < 4) {
+    const goc = tx - 50; // chuôi
+    const T = new Truong(m.w, m.h);
+    T.net([[3, ty], [goc + 8, ty]], (t) => 4 * t, (t) => t); // prettier-ignore
+    m.do(T, [
+      [0.6, V[1], 230],
+      [0.3, V[2], 180],
+      [0, V[3], 100],
+    ]);
+    for (const b of [-1, 1]) {
+      const T2 = new Truong(m.w, m.h);
+      const ds = Array.from({ length: 40 }, (_, j) => [goc - j, ty + sin(j * 0.36 - (k / 4) * PI * 2) * 4.6 * b * (j / 40 + 0.3)]); // prettier-ignore
+      T2.net(ds, (t) => 1.2 * (1 - t) + 0.2);
+      m.do(T2, [
+        [0.3, B[0], 235],
+        [0, B[1], 180],
+      ]);
+    }
+    // đốm lửa trôi ngược: mỗi khung lùi một phần tư quãng nên khung 3 nối khít khung 0
+    for (let j = 0; j < 8; j++) {
+      const u = (j * 5 + (k / 4) * 40) % 40;
+      m.phu(goc - u, ty + (bam(j, 3) - 0.5) * (6 + u * 0.4), D[j % 2], 250 - u * 5);
+    }
+    m.kiem(tx, ty, 0, 50, 2.7, { sang: V[1], giua: V[0], toi: V[2], chan: V[3], chuoi: 0x7a2418 }, 255); // prettier-ignore
+    if (k % 2 === 0) m.sao(tx, ty, 3, V[1], V[0]);
+    return m;
+  }
+  const t = (k - 4) / 4;
+  const mo = [1, 1, 0.85, 0.6, 0.32][k - 4];
+  const T = new Truong(m.w, m.h);
+  for (let j = 0; j < 8; j++) {
+    const g = (j / 8) * PI * 2 + 0.2;
+    const xa = (j % 2 ? 9 : 17) * em(-0.8, 0.7, t);
+    T.net([doi(tx, ty, g, 1 + t * 9), doi(tx, ty, g, 4 + t * 7 + xa)], (u) => 2.6 * (1 - u) * (1.25 - t * 0.4)); // prettier-ignore
+  }
+  m.do(T, [[0.45, V[0], 255], [0.15, V[1], 245], [0, V[2], 215]], mo); // prettier-ignore
+  // mảnh sáng ba màu vàng, bạc, đồng văng ra
+  for (let j = 0; j < 12; j++)
+    m.phu(
+      ...doi(tx, ty, j * 0.55, 7 + t * 14 + bam(j, 1) * 6),
+      [V[1], B[0], D[0]][j % 3],
+      245 * mo,
+    );
+  return m;
+}
+
 /** Mã -> cỡ khung, số khung, neo người dùng, hàm vẽ riêng, chú thích trang duyệt. */
 export const HU_KIM = {
   "HU-01": {
@@ -1017,6 +1073,17 @@ export const HU_KIM = {
     so_khung: 8,
     neo: [4, 88],
     ve: phiKiemTamLien,
+    u: {
+      ten: "bản cho game: mỗi viên đạn một kiếm",
+      w: 124,
+      h: 64,
+      so_khung: 9,
+      neo: [92, 32],
+      pha: { bay: [0, 3], trung: [4, 8] },
+      ve: phiKiemDon,
+      chu_thich:
+        "Trong game chiêu bắn ba viên đạn rời, nên mỗi viên một phi kiếm vàng quấn hai sợi khí bạc, đốm lửa đồng rơi sau (4 khung bay lặp) + hoa kiếm khi trúng (5 khung)",
+    },
     chu_thich:
       "Phi Kiếm Tam Liên (Kim, bolt): VẼ RIÊNG, 8 khung: ba phi kiếm vàng, bạc, đồng đỏ lệch nhịp, đuôi khí khác nhau, nối bằng sợi chỉ khí",
   },

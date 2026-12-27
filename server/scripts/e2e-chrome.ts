@@ -142,6 +142,22 @@ export interface LaunchChromeOptions {
 }
 
 /**
+ * Cổng (từ 1024 trở lên) nằm trong danh sách "bad port" của chuẩn Fetch: `fetch` của Node từ chối, nên Chrome nghe được mà ta không bao giờ đọc được `/json`
+ * (E2E đêm 26/12: `e2e:nhip-tim` bốc ngẫu nhiên 10080, chờ 60 s rồi đỏ).
+ */
+const FETCH_BAD_PORTS = new Set([
+  1719, 1720, 1723, 2049, 3659, 4045, 4190, 5060, 5061, 6000, 6566, 6665, 6666, 6667, 6668, 6669,
+  6679, 6697, 10080,
+]);
+
+/** Cổng CDP dùng được với `fetch`: bị chặn thì lấy cổng kế tiếp không bị chặn. */
+export function usableCdpPort(port: number): number {
+  let p = port;
+  while (FETCH_BAD_PORTS.has(p)) p++;
+  return p;
+}
+
+/**
  * Khởi động Chrome headless với đầy đủ cờ chuẩn của Tiên Giới và chờ cổng CDP sẵn sàng.
  * Tự động thử lại đúng một lần nếu lần đầu thất bại (tiến trình chết hoặc hết hạn mở cổng).
  */
@@ -172,6 +188,7 @@ export async function launchChrome(opts: LaunchChromeOptions): Promise<LaunchedC
       }
     }
 
+    currentPort = usableCdpPort(currentPort);
     const args = opts.customArgs
       ? opts.customArgs(currentPort, opts.userDataDir)
       : [

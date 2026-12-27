@@ -441,6 +441,10 @@ export function checkAiAssets(aiDir, limits) {
   return { files, totalBytes, totalKb, limits, ok: errors.length === 0, errors };
 }
 
+/** Ảnh chỉ DOM trong `assets/` (đường dẫn kiểu `/`): không tính từng tệp vào VRAM trong trận, xem `calculateStaticTextureMemory`. */
+export const DOM_ONLY_LOGIN_BG = "ai/login_bg.webp";
+export const DOM_ONLY_MAP_CARD = /^ai\/the_[a-z0-9_]+\.webp$/;
+
 /**
  * Tính toán bộ nhớ texture tĩnh (ảnh PNG tải từ assets + texture sinh bằng mã)
  * Mỗi điểm ảnh RGBA chiếm 4 bytes trong bộ nhớ VRAM.
@@ -458,8 +462,37 @@ export function calculateStaticTextureMemory(assetsDir) {
     for (const entry of entries) {
       const fullPath = path.join(dir, entry.name);
       if (entry.isDirectory()) {
-        // Tờ lớp ngoại hình (`avatar/`) được giải mã ra RAM (`layer-store.ts`), KHÔNG phải texture GPU: tính riêng ở `checkAvatarMemory`
-        if (path.relative(assetsDir, fullPath) !== "avatar") scanTextures(fullPath);
+        // Tờ lớp ngoại hình (`avatar/`) được giải mã ra RAM (`layer-store.ts`), KHÔNG phải texture GPU: tính riêng ở `checkAvatarMemory`.
+        // Dấu hiệu trạng thái TR (`fx-tr/`, #2987) tải LƯỜI vào kho theo bậc (Thấp không nạp): tính riêng ở `checkTrFxMemory`.
+        // Hình chiêu trùm CT (`fx-ct/`, #2987) tải LƯỜI theo trùm đang đánh vào kho LRU theo bậc (Thấp không nạp): tính riêng ở `checkCtFxMemory`.
+        // Tờ hình chiêu HU (`fx-hu/`, #2869) tải LƯỜI vào kho LRU theo bậc (không nằm sẵn trong VRAM cả 93 tờ): tính riêng ở `checkHuFxMemory`, ca xấu nhất theo bậc.
+        const rel = path.relative(assetsDir, fullPath);
+        // Cổng theo vùng (`cong/`, #2941): mỗi lúc chỉ một tờ, bậc Thấp nửa số khung: tính ở `portalBytesByTier`.
+        // Kỳ cảnh (`ky-canh/`, #2964) chỉ nạp ở bản đồ của nó, bậc Thấp không nạp: tính theo bản đồ ở `mapOnlyBytes`.
+        // Khu dân cư (`khu-dan-cu/`, #3175) chỉ nạp ở bản đồ của nó, bậc Thấp nạp tờ chính: cũng ở `mapOnlyBytes`.
+        // Dấu nhiệm vụ + quầng đồ rơi (`dau/`, #2941): bậc Thấp chỉ nạp dấu, nửa số khung: tính ở `markBytesByTier`.
+        // Hoa văn trận của thang hào nhoáng (`fx-bac/`, #2842) tải lười, chỉ bậc Cao trở lên: tính ở `tranBytesByTier`.
+        if (
+          ![
+            "avatar",
+            "avatar-v2",
+            "fx-hu",
+            "fx-tr",
+            "fx-ct",
+            "fx-bac",
+            "cong",
+            "cua",
+            "dau",
+            "ky-canh",
+            "khu-dan-cu",
+            "mon-fx",
+            "sinh-vat",
+            "npc-dt",
+            "boss-moment",
+            "kn",
+          ].includes(rel)
+        )
+          scanTextures(fullPath);
       } else if (entry.isFile()) {
         const ext = path.extname(entry.name).toLowerCase();
         if (ext === ".png" || ext === ".webp") {
@@ -483,6 +516,22 @@ export function calculateStaticTextureMemory(assetsDir) {
   }
 
   scanTextures(assetsDir);
+
+  // Ảnh chỉ DOM (#3030, A đồng ý): đổi PHÉP ĐO, không phải giảm tải. Nền đăng nhập là CSS `body:has(#login:not([hidden]))` nên trong trận không vẽ; thẻ bản đồ là `<img>` chỉ gắn `src` khi
+  // bảng bản đồ mở / đang chuyển cảnh (`ui.ts`), mỗi lúc một ảnh. Không ảnh nào thành texture Phaser (`check-perf-budget.test.ts` canh). Tệp khác trong `ai/` vẫn tính như cũ.
+  let largestCard = null;
+  for (let i = items.length - 1; i >= 0; i--) {
+    const rel = items[i].name.split(path.sep).join("/");
+    const isCard = DOM_ONLY_MAP_CARD.test(rel);
+    if (!isCard && rel !== DOM_ONLY_LOGIN_BG) continue;
+    const [item] = items.splice(i, 1);
+    totalBytes -= item.bytes;
+    if (isCard && (!largestCard || item.bytes > largestCard.bytes)) largestCard = item;
+  }
+  if (largestCard) {
+    totalBytes += largestCard.bytes;
+    items.push({ ...largestCard, name: `${largestCard.name} (một thẻ lớn nhất, DOM)` });
+  }
 
   // 2. Texture sinh bằng mã lúc chạy (từ gfx/fx và gfx/decor-tileset)
   const codeGenerated = [
@@ -517,16 +566,298 @@ export function calculateStaticTextureMemory(assetsDir) {
 }
 
 /**
- * Mặc định khi `perf-budget.json` không khai `static.avatar`. Cỡ trang, số trang và trần kho phải khớp `AVATAR_PAGE_COLS` / `AVATAR_PAGE_LINES` /
+ * Mặc định khi `perf-budget.json` không khai `static.huFx` (A chốt ở #2869: kho LRU theo bậc, bậc Thấp nạp nửa độ phân giải = 1/4 số điểm ảnh). Số tờ giữ lại phải khớp
+ * `HU_STORE_CAP_BY_TIER` / `HU_LOW_SCALE` ở `client/src/gfx/fx/hu-store.ts` (`hu-store.test.ts` canh).
+ */
+export const DEFAULT_HU_FX_LIMITS = {
+  capByTier: { low: 2, mid: 12, high: 24, ultra: 24 },
+  lowScale: 0.25,
+};
+
+/**
+ * Bộ nhớ texture CA XẤU NHẤT của kho tờ hình chiêu HU (`assets/fx-hu/`) theo bậc: kho giữ tối đa `capByTier[bậc]` tờ, ca xấu nhất là các tờ LỚN NHẤT nằm cùng lúc;
+ * bậc Thấp nhân `lowScale` (nạp nửa độ phân giải). Cộng vào VRAM ca xấu nhất qua `tierExtraBytes`. Thiếu manifest thì 0.
+ * @returns {{ sheetCount: number, totalMb: number, bytesByTier: Record<string, number> }}
+ */
+export function checkHuFxMemory(assetsDir, limits = DEFAULT_HU_FX_LIMITS) {
+  const file = path.join(assetsDir, "fx-hu", "manifest.json");
+  const sizes = [];
+  const cut = []; // bậc nguyên độ phân giải nạp tờ đã cắt khoảng trống (`cat`, #3112); bậc Thấp nạp nửa cỡ cả khung
+  if (fs.existsSync(file)) {
+    const m = JSON.parse(fs.readFileSync(file, "utf8"));
+    for (const e of Object.values(m.sheets ?? {})) {
+      const full = e.w * e.frames * e.h * 4;
+      sizes.push(full);
+      cut.push(e.cat ? e.cat.w * e.cat.h * 4 : full);
+    }
+  }
+  const MB = 1024 * 1024;
+  sizes.sort((a, b) => b - a);
+  cut.sort((a, b) => b - a);
+  const bytesByTier = Object.fromEntries(
+    Object.entries(limits.capByTier).map(([tier, cap]) => {
+      const raw = (tier === "low" ? sizes : cut).slice(0, cap).reduce((a, b) => a + b, 0);
+      return [tier, Math.round(tier === "low" ? raw * limits.lowScale : raw)];
+    }),
+  );
+  return {
+    sheetCount: sizes.length,
+    totalMb: Number((cut.reduce((a, b) => a + b, 0) / MB).toFixed(2)),
+    bytesByTier,
+  };
+}
+
+/** Byte texture của tờ PNG lớn nhất trong `dir` (0 khi không có thư mục). */
+function maxSheetBytes(dir) {
+  let max = 0;
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
+    const d = f.endsWith(".png") ? readPngDimensions(fs.readFileSync(path.join(dir, f))) : null;
+    if (d) max = Math.max(max, d.width * d.height * 4);
+  }
+  return max;
+}
+
+/**
+ * Mặc định khi `perf-budget.json` không khai `static.trFx` (A / B, #2987): kho tờ dấu hiệu trạng thái TR-01..16 theo bậc. Khớp `TR_STORE_CAP_BY_TIER` ở `client/src/gfx/fx/tr-store.ts`
+ * (`tr-store.test.ts` canh). Bậc Thấp 0 tờ (giữ chấm cũ): VRAM Thấp sát trần 48 MB.
+ */
+export const DEFAULT_TR_FX_LIMITS = { capByTier: { low: 0, mid: 10, high: 16, ultra: 16 } };
+
+/**
+ * Bộ nhớ texture CA XẤU NHẤT của kho tờ dấu hiệu trạng thái (`assets/fx-tr/`) theo bậc: kho giữ tối đa `capByTier[bậc]` tờ, ca xấu nhất là các tờ LỚN NHẤT nằm cùng lúc (không hạ độ
+ * phân giải). Cộng vào VRAM ca xấu nhất qua `tierExtraBytes`. Thiếu manifest thì 0.
+ * @returns {{ sheetCount: number, totalMb: number, bytesByTier: Record<string, number> }}
+ */
+export function checkTrFxMemory(assetsDir, limits = DEFAULT_TR_FX_LIMITS) {
+  const file = path.join(assetsDir, "fx-tr", "manifest.json");
+  const sizes = [];
+  if (fs.existsSync(file)) {
+    const m = JSON.parse(fs.readFileSync(file, "utf8"));
+    for (const e of Object.values(m.sheets ?? {}))
+      sizes.push((e.cat ? e.cat.w * e.cat.h : e.w * e.frames * e.h) * 4); // tờ có bảng cắt: chỉ phần có hình lên GPU
+  }
+  const MB = 1024 * 1024;
+  sizes.sort((a, b) => b - a);
+  const bytesByTier = Object.fromEntries(
+    Object.entries(limits.capByTier).map(([tier, cap]) => [
+      tier,
+      sizes.slice(0, cap).reduce((a, b) => a + b, 0),
+    ]),
+  );
+  return {
+    sheetCount: sizes.length,
+    totalMb: Number((sizes.reduce((a, b) => a + b, 0) / MB).toFixed(2)),
+    bytesByTier,
+  };
+}
+
+/**
+ * Mặc định khi `perf-budget.json` không khai `static.ctFx` (B, #2987): kho tờ hình chiêu trùm CT theo bậc. Khớp `CT_STORE_CAP_BY_TIER` ở `client/src/gfx/fx/ct-store.ts` (`ct-store.test.ts` canh).
+ * Bậc Thấp 0 tờ (giữ vẽ cũ): VRAM Thấp sát trần 48 MB.
+ */
+export const DEFAULT_CT_FX_LIMITS = { capByTier: { low: 0, mid: 4, high: 12, ultra: 12 } };
+
+/**
+ * Bộ nhớ texture CA XẤU NHẤT của kho tờ hình chiêu trùm (`assets/fx-ct/`) theo bậc: kho giữ tối đa `capByTier[bậc]` tờ, ca xấu nhất là các tờ LỚN NHẤT nằm cùng lúc (không hạ độ phân giải; tờ vẽ nửa cỡ
+ * `ti_le` đã nhỏ sẵn trong tệp). Cộng vào VRAM ca xấu nhất qua `tierExtraBytes`. Thiếu manifest thì 0.
+ * @returns {{ sheetCount: number, totalMb: number, bytesByTier: Record<string, number> }}
+ */
+export function checkCtFxMemory(assetsDir, limits = DEFAULT_CT_FX_LIMITS) {
+  const file = path.join(assetsDir, "fx-ct", "manifest.json");
+  const sizes = [];
+  if (fs.existsSync(file)) {
+    const m = JSON.parse(fs.readFileSync(file, "utf8"));
+    // tờ có bảng cắt khoảng trống (`cat`, #3112 của M) chỉ nạp phần có hình: texture rộng `cat.w` x cao `cat.h` (bậc Thấp của CT không nạp nên không cần nhánh nửa cỡ)
+    for (const e of Object.values(m.sheets ?? {}))
+      sizes.push(e.cat ? e.cat.w * e.cat.h * 4 : e.w * e.frames * e.h * 4);
+  }
+  const MB = 1024 * 1024;
+  sizes.sort((a, b) => b - a);
+  const bytesByTier = Object.fromEntries(
+    Object.entries(limits.capByTier).map(([tier, cap]) => [
+      tier,
+      sizes.slice(0, cap).reduce((a, b) => a + b, 0),
+    ]),
+  );
+  return {
+    sheetCount: sizes.length,
+    totalMb: Number((sizes.reduce((a, b) => a + b, 0) / MB).toFixed(2)),
+    bytesByTier,
+  };
+}
+
+/**
+ * Bộ nhớ texture của cổng theo vùng (`assets/cong/`, #2941): mỗi bản đồ một tờ nên lấy tờ LỚN NHẤT; bậc Thấp giữ nửa số khung (`portalFrames`).
+ * @param {string} assetsDir
+ * @returns {Record<string, number>}
+ */
+export function portalBytesByTier(assetsDir) {
+  const max = maxSheetBytes(path.join(assetsDir, "cong"));
+  return { low: max / 2, mid: max, high: max, ultra: max };
+}
+
+/** Số tờ khoảnh khắc trùm phát cùng lúc theo bậc (`MOMENT_LIVE` ở `gfx/boss-moment/moment-art.ts`; test canh). */
+export const BOSS_MOMENT_LIVE = { low: 0, mid: 1, high: 2, ultra: 2 };
+
+/**
+ * Bộ nhớ texture của khoảnh khắc trùm (`assets/boss-moment/`, #2900): texture chỉ sống lúc phát và rộng một trong tám khung của tờ (`boss-moments.ts`), nhân số tờ phát cùng lúc; bản đồ nào cũng có thể có trùm.
+ * @param {string} assetsDir
+ * @returns {Record<string, number>}
+ */
+export function bossMomentBytesByTier(assetsDir) {
+  const max = maxSheetBytes(path.join(assetsDir, "boss-moment")) / 8;
+  return Object.fromEntries(Object.entries(BOSS_MOMENT_LIVE).map(([t, n]) => [t, max * n]));
+}
+
+/** Số khoảnh khắc nhân vật phát cùng lúc theo bậc (`KN_LIVE` ở `gfx/player-moment/player-moments.ts`; test canh). */
+export const PLAYER_MOMENT_LIVE = { low: 0, mid: 3, high: 5, ultra: 5 };
+
+/**
+ * Bộ nhớ texture của khoảnh khắc nhân vật (`assets/kn/`, #2895): như khoảnh khắc trùm, texture rộng MỘT khung; mỗi tờ có 8 hoặc 9 khung, chia 8 là mức cao.
+ * @param {string} assetsDir
+ * @returns {Record<string, number>}
+ */
+export function playerMomentBytesByTier(assetsDir) {
+  const max = maxSheetBytes(path.join(assetsDir, "kn")) / 8;
+  return Object.fromEntries(Object.entries(PLAYER_MOMENT_LIVE).map(([t, n]) => [t, max * n]));
+}
+
+/** Byte hình đòn của quái thường (`assets/mon-fx/`, #2942) mà mỗi bản đồ cần; `mon-fx.test.ts` tính lại từ bảng quái và đỏ khi lệch. */
+export const MON_FX_MAPS_FILE = path.resolve(CLIENT_DIR, "scripts/mon-fx-maps.json");
+
+/** Byte tờ NPC nhiều khung (`assets/npc-dt/`, #3114) của các NPC đứng ở mỗi bản đồ; `npc-dong-goi.test.ts` tính lại từ bảng NPC và đỏ khi lệch. */
+export const NPC_DT_MAPS_FILE = path.resolve(CLIENT_DIR, "scripts/npc-dt-maps.json");
+
+/** Cửa bí cảnh (`gfx/dungeon-gate/gate-art.ts`; test canh cả ba số): bản đồ có cửa, số khung trong tờ, số khung giữ ở bậc Thấp. */
+const GATE = { map: "lac_ha", frames: 16, lowFrames: 2 };
+
+/**
+ * Bộ nhớ texture của thứ chỉ nạp ở MỘT bản đồ và được gỡ khi rời đi: kỳ cảnh (`ky-canh/<bản đồ>.png`, #2964, bậc Thấp không nạp), khu dân cư (`khu-dan-cu/`, #3175) và cửa bí cảnh (`cua/`, #2941).
+ * Cùng bản đồ có nhiều thứ thì CỘNG. Hình đòn của quái (`mon-fx/`, #2942, bậc Thấp không nạp) lấy từ `MON_FX_MAPS_FILE`, NPC nhiều khung (`npc-dt/`, #3114, bậc Thấp không nạp) lấy từ `NPC_DT_MAPS_FILE`.
+ * @param {string} assetsDir
+ * @returns {Record<string, Record<string, number>>} bản đồ -> bậc -> byte
+ */
+export function mapOnlyBytes(assetsDir) {
+  const out = {};
+  const add = (mapId, low, full) => {
+    const o = (out[mapId] ??= { low: 0, mid: 0, high: 0, ultra: 0 });
+    o.low += low;
+    for (const t of ["mid", "high", "ultra"]) o[t] += full;
+  };
+  const size = (file) => {
+    const d = readPngDimensions(fs.readFileSync(file));
+    return d ? d.width * d.height * 4 : 0;
+  };
+  const ky = path.join(assetsDir, "ky-canh");
+  for (const f of fs.existsSync(ky) ? fs.readdirSync(ky) : [])
+    if (f.endsWith(".png")) add(f.slice(0, -4).replace(/-tran$/, ""), 0, size(path.join(ky, f)));
+  // khu dân cư: mọi bậc nạp tờ chính, từ bậc Vừa thêm tờ chuyển động
+  const khu = path.join(assetsDir, "khu-dan-cu");
+  for (const f of fs.existsSync(khu) ? fs.readdirSync(khu) : [])
+    if (f.endsWith(".png")) {
+      const b = size(path.join(khu, f));
+      add(f.slice(0, -4).replace(/-dong$/, ""), f.endsWith("-dong.png") ? 0 : b, b);
+    }
+  const gate = path.join(assetsDir, "cua", "vt-07.png");
+  if (fs.existsSync(gate)) add(GATE.map, (size(gate) * GATE.lowFrames) / GATE.frames, size(gate));
+  for (const [goi, bang] of [
+    ["mon-fx", MON_FX_MAPS_FILE],
+    ["npc-dt", NPC_DT_MAPS_FILE],
+  ])
+    if (fs.existsSync(path.join(assetsDir, goi)))
+      for (const [mapId, b] of Object.entries(JSON.parse(fs.readFileSync(bang, "utf8"))))
+        add(mapId, 0, b);
+  return out;
+}
+
+/** Tờ hạt thời tiết (`gfx/weather-art/weather-sheet.ts`, #2901) nằm trong gói JS dạng nhúng, bậc Thấp không nạp; test canh bằng cỡ ảnh thật. */
+export const WEATHER_ART_BYTES = 380 * 19 * 4;
+
+/**
+ * Sinh vật nền (#2901): bản đồ -> byte ở bậc Vừa trở lên. Hình nhúng trong gói JS nên đọc danh sách loài từ mã nguồn; lớp vẽ chỉ giữ hàng của loài có ở bản đồ đang đứng.
+ * @returns {Record<string, number>}
+ */
+export function critterBytesByMap() {
+  const src = fs.readFileSync(
+    path.join(path.dirname(fileURLToPath(import.meta.url)), "../src/gfx/critters/critter-sheet.ts"),
+    "utf8",
+  );
+  const [, w, h, cols] = /CRITTER_SHEET = \{ w: (\d+), h: (\d+), cols: (\d+)/.exec(src).map(Number);
+  const out = {};
+  for (const [, list] of src.matchAll(/maps: \[([^\]]*)\]/g))
+    for (const [, id] of list.matchAll(/"([^"]+)"/g)) out[id] = (out[id] ?? 0) + w * h * cols * 4;
+  return out;
+}
+
+/** Cộng byte của sinh vật nền vào bảng theo bản đồ (bậc Thấp không có). */
+function withCritters(byMap) {
+  const out = { ...byMap };
+  for (const [id, b] of Object.entries(critterBytesByMap())) {
+    const o = out[id] ?? { low: 0, mid: 0, high: 0, ultra: 0 };
+    out[id] = { low: o.low, mid: o.mid + b, high: o.high + b, ultra: o.ultra + b };
+  }
+  return out;
+}
+
+/** Số hàng giữ trong bộ nhớ của từng quầng (`HALO_ART[].rows` ở `gfx/mark/mark-art.ts`; test canh); tờ không có ở đây giữ cả khung. */
+export const MARK_ROWS = {
+  "vt-10.png": 14,
+  "vt-11.png": 18,
+  "vt-12.png": 38,
+  "vt-13.png": 49,
+  "vt-14.png": 61,
+};
+
+/** Tờ nạp ở bậc Thấp (`marksToLoad` ở `gfx/mark/mark-art.ts`; test canh). */
+export const LOW_TIER_MARKS = ["vt-08.png", "vt-09.png"];
+
+/**
+ * Bộ nhớ texture của hoa văn trận (`assets/fx-bac/`, #2842): ca xấu nhất là đủ mười hệ cùng nằm; CHỈ bậc Cao trở lên nạp (`TRAN_TIERS` ở `gfx/fx/aura.ts`).
+ * @param {string} assetsDir
+ * @returns {Record<string, number>}
+ */
+export function tranBytesByTier(assetsDir) {
+  const dir = path.join(assetsDir, "fx-bac");
+  let sum = 0;
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
+    const d = f.endsWith(".png") ? readPngDimensions(fs.readFileSync(path.join(dir, f))) : null;
+    if (d) sum += d.width * d.height * 4;
+  }
+  return { low: 0, mid: 0, high: sum, ultra: sum };
+}
+
+/**
+ * Bộ nhớ texture của dấu nhiệm vụ + quầng đồ rơi (`assets/dau/`, #2941): nạp cả bộ; bậc Thấp chỉ hai dấu, nửa số khung.
+ * @param {string} assetsDir
+ * @returns {Record<string, number>}
+ */
+export function markBytesByTier(assetsDir) {
+  const dir = path.join(assetsDir, "dau");
+  let all = 0;
+  let low = 0;
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
+    const d = f.endsWith(".png") ? readPngDimensions(fs.readFileSync(path.join(dir, f))) : null;
+    if (!d) continue;
+    all += d.width * (MARK_ROWS[f] ?? d.height) * 4;
+    if (LOW_TIER_MARKS.includes(f)) low += d.width * d.height * 2;
+  }
+  return { low, mid: all, high: all, ultra: all };
+}
+
+/**
+ * Mặc định khi `perf-budget.json` không khai `static.avatar`. Cỡ trang là trang của gói v2 (tám hướng, bật mặc định), số trang và trần kho phải khớp `AVATAR_V2_PAGE_COLS` / `AVATAR_V2_PAD` / `AVATAR_PAGE_LINES` /
  * `AVATAR_TIER_BUDGET` ở `gfx/avatar/avatar-system.ts` và `AVATAR_STORE_CAP_MB` ở `gfx/avatar/layer-store.ts` (`scripts/avatar-budget.test.ts` canh).
  */
 export const DEFAULT_AVATAR_LIMITS = {
   decodedMaxMb: 32,
   storeCapMb: 24,
-  pageW: 1000,
-  pageH: 416,
+  pageW: 992,
+  pageH: 544,
   pagesByTier: { low: 2, mid: 4, high: 8, ultra: 16 },
 };
+
+/** Tên nhóm tờ của gói bản 2 (`nhom` ở `anchors.json`; đuôi `-<nhóm>` của tên tệp tờ lưới khung): khớp `look-assets.ts` (`groupFileSuffix`), `goi-avatar-game.test.ts` canh khi gói có anchors bản 2. */
+export const AVATAR_SHEET_GROUPS = ["chieu", "chieu_cao", "dot_pha"];
 
 /** "Ô" của một tờ lớp: mọi biến thể của cùng một lớp (body-nam / body-nu, outfit-<bộ>-<giới>, hair-<mã>-back...) chung một ô; một ngoại hình dùng MỖI ô đúng một tờ. */
 function avatarSheetSlot(fileName) {
@@ -543,11 +874,12 @@ function avatarSheetSlot(fileName) {
  * - VRAM: chỉ các trang ghép hàng được tải lên GPU, tối đa `pagesByTier` trang theo bậc.
  */
 /**
- * Byte RAM thực giữ của MỘT tờ lớp đã giải mã, đúng cách kho tính (`client/src/gfx/avatar/indexed.ts`, `imageBytes`, #2580): đổi được sang dạng CHỈ SỐ MÀU (mọi điểm alpha 0 hoặc 255,
- * <= 255 màu đặc) thì `w * h` byte chỉ số + 4 byte mỗi mục bảng màu (kể cả mục 0 không dùng); không đổi được (hoặc PNG không giải mã được ở đây) thì RGBA `w * h * 4`.
- * `client/src/goi-avatar-game.test.ts` canh số này khớp `imageBytes(toIndexed(...))` trên gói thật.
+ * Byte RAM thực giữ của MỘT tờ lớp đã giải mã, đúng cách kho tính (`client/src/gfx/avatar/indexed.ts`, `imageBytes` của `toStored`, #2580 / #3007): đổi được sang dạng CHỈ SỐ MÀU (mọi điểm
+ * alpha 0 hoặc 255, <= 255 màu đặc) thì `w * h` byte chỉ số + 4 byte mỗi mục bảng màu (kể cả mục 0 không dùng); không đổi được (hoặc PNG không giải mã được ở đây) thì RGBA `w * h * 4`.
+ * `cell` (`{ w, h }`, chỉ truyền cho tờ LƯỚI KHUNG: thân / hài / y phục / áo choàng / phụ kiện) thì kho còn cắt lề trống từng ô: mỗi ô chỉ giữ hộp bao phần đặc (`rộng x cao` byte) cộng
+ * thư mục 12 byte mỗi ô (`toCropped`). `client/src/goi-avatar-game.test.ts` canh số này khớp `imageBytes(toStored(...))` trên gói thật.
  */
-export function decodedSheetBytes(buf, dim) {
+export function decodedSheetBytes(buf, dim, cell = null) {
   const rgba = dim.width * dim.height * 4;
   try {
     const { data } = decodePNG(buf);
@@ -559,16 +891,69 @@ export function decodedSheetBytes(buf, dim) {
       seen.add((data[i] << 16) | (data[i + 1] << 8) | data[i + 2]);
       if (seen.size > 255) return rgba;
     }
-    return dim.width * dim.height + (seen.size + 1) * 4;
+    const pal = (seen.size + 1) * 4;
+    const okCell = (n) => Number.isInteger(n) && n >= 1 && n <= 65535;
+    if (!cell || !okCell(cell.w) || !okCell(cell.h)) return dim.width * dim.height + pal;
+    const { width: w, height: h } = dim;
+    const cols = Math.ceil(w / cell.w);
+    const rows = Math.ceil(h / cell.h);
+    let boxes = 0;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x0 = c * cell.w;
+        const y0 = r * cell.h;
+        const x1 = Math.min(w, x0 + cell.w);
+        const y1 = Math.min(h, y0 + cell.h);
+        let minX = x1;
+        let maxX = -1;
+        let minY = y1;
+        let maxY = -1;
+        for (let y = y0; y < y1; y++) {
+          for (let x = x0; x < x1; x++) {
+            if (data[(y * w + x) * 4 + 3] === 0) continue;
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            maxY = y;
+          }
+        }
+        if (maxX >= 0) boxes += (maxX - minX + 1) * (maxY - minY + 1);
+      }
+    }
+    return boxes + pal + cols * rows * 12;
   } catch {
     return rgba;
   }
 }
 
-export function checkAvatarMemory(assetsDir, limits = DEFAULT_AVATAR_LIMITS) {
+/** Nhớ kết quả theo NỘI DUNG tệp + ô khung: một tiến trình (test) gọi `checkAvatarMemory` nhiều lần trên cùng gói hàng trăm tờ, giải mã lại mỗi lần là quá hạn ở máy CI. */
+const nhoByte = new Map();
+function decodedSheetBytesNho(buf, dim, cell) {
+  const k = `${crypto.createHash("sha1").update(buf).digest("hex")}|${cell ? `${cell.w}x${cell.h}` : ""}`;
+  let n = nhoByte.get(k);
+  if (n === undefined) nhoByte.set(k, (n = decodedSheetBytes(buf, dim, cell)));
+  return n;
+}
+
+/** Ô khung của tờ lớp ở `file` (trong `.../avatar/<rộng>x<cao>/<tên>.png`) nếu là tờ LƯỚI KHUNG, không thì `null`: khớp `FRAME_GRID_LAYERS` + `cellOfSize` ở `indexed.ts` (`goi-avatar-game.test.ts` canh). */
+export function avatarSheetCell(file) {
+  const slot = avatarSheetSlot(file);
+  if (!["body", "boots", "outfit", "cloak", "accessory"].includes(slot)) return null;
+  const m = /^(\d{1,4})x(\d{1,4})$/.exec(path.basename(path.dirname(file)));
+  if (!m) return null;
+  const cell = { w: Number(m[1]), h: Number(m[2]) };
+  return cell.w >= 1 && cell.h >= 1 ? cell : null;
+}
+
+export function checkAvatarMemory(
+  assetsDir,
+  limits = DEFAULT_AVATAR_LIMITS,
+  goi = ["avatar", "avatar-v2"], // các gói cùng nằm trong game; gói phiên bản 2 (#2985) chỉ được chứa tờ lớp (`goi-avatar-v2-game.test.ts` canh)
+) {
   let bytes = 0;
   let maxSheetBytes = 0;
   const maxBySlot = new Map();
+  const byVariant = new Map();
   const walk = (dir) => {
     if (!fs.existsSync(dir)) return;
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -580,15 +965,27 @@ export function checkAvatarMemory(assetsDir, limits = DEFAULT_AVATAR_LIMITS) {
         const buf = fs.readFileSync(full);
         const dim = readImageDimensions(buf, ext);
         if (!dim) continue;
-        const n = ext === ".png" ? decodedSheetBytes(buf, dim) : dim.width * dim.height * 4;
+        const n =
+          ext === ".png"
+            ? decodedSheetBytesNho(buf, dim, avatarSheetCell(full))
+            : dim.width * dim.height * 4;
         bytes += n;
         maxSheetBytes = Math.max(maxSheetBytes, n);
+        // Gói bản 2 tách tờ lưới khung theo nhóm động tác (`<tờ>-chieu.png`, `<tờ>-chieu_cao.png`): một ngoại hình có thể nạp CẢ ba nhóm của cùng một tờ, nên bộ nhớ một biến thể = TỔNG các nhóm.
+        const variant = path
+          .basename(e.name, ext)
+          .replace(new RegExp(`-(${AVATAR_SHEET_GROUPS.join("|")})$`), "");
         const slot = avatarSheetSlot(e.name);
-        maxBySlot.set(slot, Math.max(maxBySlot.get(slot) ?? 0, n));
+        const k = `${path.dirname(full)}|${variant}`;
+        const cur = byVariant.get(k) ?? { slot, bytes: 0 };
+        cur.bytes += n;
+        byVariant.set(k, cur);
       }
     }
   };
-  walk(path.join(assetsDir, "avatar"));
+  for (const g of goi) walk(path.join(assetsDir, g));
+  for (const { slot, bytes } of byVariant.values())
+    maxBySlot.set(slot, Math.max(maxBySlot.get(slot) ?? 0, bytes));
   const MB = 1024 * 1024;
   const round2 = (n) => Number((n / MB).toFixed(2));
   const decodedMb = round2(bytes);
@@ -650,7 +1047,7 @@ export function calculateEffectiveFileSize(filePath) {
 
 /** Các giới hạn khớp bộ nạp client (client/src/gfx/packs.ts) */
 export const PACK_ID_RE = /^[a-z0-9_:.-]{1,64}$/i;
-export const MAX_PACKS = 64;
+export const MAX_PACKS = 128;
 export const MAX_FILES_PER_PACK = 512;
 /** Trần mặc định của gói ảnh minh hoạ AI `art:*` (mỗi gói) và của MỖI ảnh trong đó, khi `perf-budget.json` thiếu `packs.art`. */
 export const DEFAULT_ART_PACK_KB = 512;
@@ -776,9 +1173,9 @@ export function checkPacksBudget(opts = {}) {
       }
     }
 
-    // Mọi tệp trên đĩa phải có trong manifest
+    // Mọi tệp trên đĩa phải có trong manifest (trừ âm thanh dạng tệp: danh mục riêng `tep.json`, `danh-muc.test.ts` đối chiếu từng tệp)
     for (const [rel] of diskMap) {
-      if (!manifestMap.has(rel)) {
+      if (!manifestMap.has(rel) && !AUDIO_DIRS.includes(rel.split("/")[0])) {
         errors.push(`Tệp trên đĩa '${rel}' không được khai báo trong manifest.json!`);
       }
     }
@@ -953,6 +1350,44 @@ export function checkPacksBudget(opts = {}) {
   };
 }
 
+/** Thư mục âm thanh dưới `packs/`: nhạc, môi trường, tiếng ngắn. */
+export const AUDIO_DIRS = ["nhac", "moi-truong", "tieng"];
+
+/**
+ * Ngân sách ÂM THANH (QUYET_DINH_M3 mục 111.6): nhạc / môi trường tải theo bản đồ nên trần tính trên MỖI tệp, tiếng ngắn (`tieng/`) tải chung một lượt nên trần tính trên TỔNG.
+ * Ba thư mục này không phải gói (`parsePackDir` trả null): client tải thẳng theo `client/src/am-thanh/tep.json`.
+ * @returns {{ ok: boolean, coreKb: number, files: Array<{ file: string, kb: number }>, errors: string[] }}
+ */
+export function checkAudioBudget({
+  packsDir = path.join(CLIENT_DIR, "public/packs"),
+  limits = {},
+} = {}) {
+  const { trackMaxKb = 2048, coreMaxKb = 1024 } = limits;
+  const scan = (dir) => {
+    const root = path.join(packsDir, dir);
+    if (!fs.existsSync(root)) return [];
+    return fs
+      .readdirSync(root, { recursive: true, withFileTypes: true })
+      .filter((e) => e.isFile())
+      .map((e) => {
+        const p = path.join(e.parentPath, e.name);
+        return {
+          file: path.relative(packsDir, p),
+          kb: Number((fs.statSync(p).size / 1024).toFixed(1)),
+        };
+      });
+  };
+  const tracks = [...scan("nhac"), ...scan("moi-truong")];
+  const core = scan("tieng");
+  const coreKb = Number(core.reduce((a, f) => a + f.kb, 0).toFixed(1));
+  const errors = tracks
+    .filter((f) => f.kb > trackMaxKb)
+    .map((f) => `Bản nhạc '${f.file}' (${f.kb} KB) vượt trần mỗi bản ${trackMaxKb} KB!`);
+  if (coreKb > coreMaxKb)
+    errors.push(`Gói tiếng 'tieng/' (${coreKb} KB) vượt ngân sách ${coreMaxKb} KB!`);
+  return { ok: errors.length === 0, coreKb, files: [...tracks, ...core], errors };
+}
+
 /** Danh sách gói quái nhiều khung (tệp sinh bởi `quai-khung/dong-goi.ts`, client đọc cùng tệp này qua `MOTION_PACKS`). */
 export const MOTION_PACK_LIST_FILE = path.resolve(CLIENT_DIR, "src/gfx/anim/mon-motion-packs.json");
 
@@ -962,11 +1397,11 @@ export function readMotionPackList(file = MOTION_PACK_LIST_FILE) {
 }
 
 /**
- * Bộ nhớ texture của gói quái nhiều khung ở BẢN ĐỒ NẶNG NHẤT: client gỡ gói của bản đồ cũ khi sang bản đồ khác (`motionPacksToRelease`, A chốt #2744) nên không cộng dồn mọi bản đồ.
- * Cộng NGUYÊN GÓI (texture nạp theo gói). Gói không khai bản đồ nào thì không biết lúc nào gỡ: luôn cộng.
- * @returns {{ bytes: number, mapId: string | null, ids: Set<string> }}
+ * Bộ nhớ texture của gói quái nhiều khung ở TỪNG bản đồ: client gỡ gói của bản đồ cũ khi sang bản đồ khác (`motionPacksToRelease`, A chốt #2744) nên không cộng dồn mọi bản đồ.
+ * Cộng NGUYÊN GÓI (texture nạp theo gói). Gói không khai bản đồ nào thì không biết lúc nào gỡ: vào `always`.
+ * @returns {{ always: number, byMap: Map<string, number>, ids: Set<string> }}
  */
-export function motionVramWorstMap(packs, motionPacks) {
+export function motionVramByMap(packs, motionPacks) {
   const vram = new Map(packs.map((p) => [p.id, p.vramBytes || 0]));
   const byMap = new Map();
   let always = 0;
@@ -978,31 +1413,27 @@ export function motionVramWorstMap(packs, motionPacks) {
     if (m.maps.length === 0) always += v;
     for (const mapId of new Set(m.maps)) byMap.set(mapId, (byMap.get(mapId) ?? 0) + v);
   }
-  let worst = 0;
-  let mapId = null;
-  for (const [id, v] of byMap)
-    if (v > worst) {
-      worst = v;
-      mapId = id;
-    }
-  return { bytes: worst + always, mapId, ids };
+  return { always, byMap, ids };
 }
 
 /**
- * Kiểm tra bộ nhớ texture ca xấu nhất lúc chạy (Worst-case Texture Memory) theo từng bậc đồ hoạ:
- * - Các bậc Thấp (low), Vừa (mid), Cao (high): static textures + core + icons + max(map) + TỔNG mọi gói atlas (`atlas:*` tải theo nhu cầu, ca xấu nhất là đã nạp hết)
- * - Bậc Rất cao (ultra): static textures + (hd:core ?? core) + (hd:icons ?? icons) + max(hd:map ?? map) + TỔNG mọi gói atlas
- * - Gói quái nhiều khung (`motionPacks`) KHÔNG cộng dồn: chỉ bản đồ nặng nhất, và bậc Thấp không nạp (`motionTierAllowed`)
+ * Kiểm tra bộ nhớ texture ca xấu nhất lúc chạy (Worst-case Texture Memory) theo từng bậc đồ hoạ. Tính tổng ở TỪNG bản đồ rồi lấy bản đồ nặng nhất (A chốt 25/12, #2941),
+ * vì gói cảnh, gói quái nhiều khung, kỳ cảnh và cửa bí cảnh của bản đồ cũ đều được gỡ khi sang bản đồ khác:
+ * - Mọi bản đồ đều cộng: texture tĩnh + core + icons + MỌI gói atlas không phải gói quái nhiều khung + `tierExtraBytes`
+ * - Riêng bản đồ: gói cảnh + gói quái nhiều khung (bậc Thấp không nạp, `motionTierAllowed`) + `mapExtraBytes`
+ * - Bản đồ không có gói cảnh riêng (đấu trường, vùng ẩn mượn hình vùng khác) thì tính gói cảnh LỚN NHẤT
+ * - Bậc Rất cao (ultra) dùng `hd:*` khi có
  * @param {{
  *   staticTextureBytes: number,
  *   packs: Array<{ id: string, kind: string, mapId?: string, vramBytes?: number }>,
  *   tierLimits?: { low?: number, mid?: number, high?: number, ultra?: number },
  *   tierExtraBytes?: Record<string, number>,
+ *   mapExtraBytes?: Record<string, Record<string, number>>,
  *   motionPacks?: Array<{ name: string, maps: string[] }>
  * }} params
  * @returns {{
  *   ok: boolean,
- *   tiers: Record<string, { tier: string, staticMb: number, packMb: number, totalMb: number, limitMb: number, ok: boolean }>,
+ *   tiers: Record<string, { tier: string, mapId: string | null, mapOnlyMb: number, staticMb: number, packMb: number, totalMb: number, limitMb: number, ok: boolean }>,
  *   errors: string[]
  * }}
  */
@@ -1011,6 +1442,7 @@ export function checkWorstCaseTextureMemoryByTier({
   packs = [],
   tierLimits = { low: 48, mid: 80, high: 256, ultra: 512 },
   tierExtraBytes = {},
+  mapExtraBytes = {},
   motionPacks = [],
 }) {
   const packMap = new Map();
@@ -1021,53 +1453,68 @@ export function checkWorstCaseTextureMemoryByTier({
   const corePack = packMap.get("core");
   const iconsPack = packMap.get("icons");
   const mapPacks = packs.filter((p) => p.kind === "map");
-  const maxMapVram = mapPacks.length > 0 ? Math.max(...mapPacks.map((p) => p.vramBytes || 0)) : 0;
+  const mapPackOf = new Map(mapPacks.map((p) => [p.mapId ?? p.id.replace(/^map:/, ""), p]));
 
-  // Gói atlas (quái Hóa Thần vẽ riêng...) nạp THÊM khi vào bản đồ cần: ca xấu nhất cộng cả tổng, không chỉ gói lớn nhất
-  const motion = motionVramWorstMap(packs, motionPacks);
+  // Gói atlas (quái Hóa Thần vẽ riêng...) nạp THÊM khi vào bản đồ cần và KHÔNG gỡ: ca xấu nhất cộng cả tổng, không chỉ gói lớn nhất
+  const motion = motionVramByMap(packs, motionPacks);
   const atlasVram = packs
     .filter((p) => p.kind === "atlas" && !motion.ids.has(p.id))
     .reduce((sum, p) => sum + (p.vramBytes || 0), 0);
 
-  const normalWorstPackVram =
-    (corePack?.vramBytes || 0) + (iconsPack?.vramBytes || 0) + maxMapVram + atlasVram;
+  // Bậc Rất cao: dùng bản HD nếu có
+  const vramOf = (pack, ultra) =>
+    ((ultra ? packMap.get(`hd:${pack?.id}`)?.vramBytes : undefined) ?? pack?.vramBytes) || 0;
 
-  // Ultra: dùng HD nếu có
-  const hdCorePack = packMap.get("hd:core");
-  const hdIconsPack = packMap.get("hd:icons");
-  const ultraCoreVram = (hdCorePack?.vramBytes ?? corePack?.vramBytes) || 0;
-  const ultraIconsVram = (hdIconsPack?.vramBytes ?? iconsPack?.vramBytes) || 0;
-
-  let maxUltraMapVram = 0;
-  if (mapPacks.length > 0) {
-    for (const m of mapPacks) {
-      const hdMap = packMap.get(`hd:${m.id}`);
-      const v = (hdMap?.vramBytes ?? m.vramBytes) || 0;
-      if (v > maxUltraMapVram) maxUltraMapVram = v;
+  const mapIds = new Set([
+    ...mapPackOf.keys(),
+    ...motion.byMap.keys(),
+    ...Object.keys(mapExtraBytes),
+  ]);
+  /** Bản đồ nặng nhất ở `tier`: gói (cảnh + quái) và phần riêng của bản đồ. */
+  const heaviest = (tier) => {
+    const ultra = tier === "ultra";
+    const maxMap = Math.max(0, ...mapPacks.map((p) => vramOf(p, ultra)));
+    let best = { mapId: null, pack: maxMap, extra: 0 };
+    let bestSum = -1;
+    for (const mapId of mapIds) {
+      const own = mapPackOf.get(mapId);
+      const pack =
+        (own ? vramOf(own, ultra) : maxMap) + (tier === "low" ? 0 : (motion.byMap.get(mapId) ?? 0));
+      const extra = mapExtraBytes[mapId]?.[tier] ?? 0;
+      if (pack + extra > bestSum) {
+        bestSum = pack + extra;
+        best = { mapId, pack, extra };
+      }
     }
-  }
-
-  const ultraWorstPackVram = ultraCoreVram + ultraIconsVram + maxUltraMapVram + atlasVram;
+    return best;
+  };
 
   const results = {};
   const tiers = ["low", "mid", "high", "ultra"];
   const errors = [];
 
   for (const tier of tiers) {
+    const ultra = tier === "ultra";
+    const map = heaviest(tier);
     const packVram =
-      (tier === "ultra" ? ultraWorstPackVram : normalWorstPackVram) +
-      (tier === "low" ? 0 : motion.bytes);
-    const totalBytes = staticTextureBytes + packVram + (tierExtraBytes[tier] ?? 0);
+      vramOf(corePack, ultra) +
+      vramOf(iconsPack, ultra) +
+      atlasVram +
+      (tier === "low" ? 0 : motion.always) +
+      map.pack;
+    const totalBytes = staticTextureBytes + packVram + map.extra + (tierExtraBytes[tier] ?? 0);
     const totalMb = Number((totalBytes / (1024 * 1024)).toFixed(2));
     const limitMb = tierLimits[tier] ?? (tier === "ultra" ? 512 : 48);
     const ok = totalMb <= limitMb;
     if (!ok) {
       errors.push(
-        `Bộ nhớ texture ca xấu nhất ở bậc ${tier} (${totalMb} MB) vượt ngân sách ${limitMb} MB!`,
+        `Bộ nhớ texture ca xấu nhất ở bậc ${tier} (${totalMb} MB${map.mapId ? `, bản đồ ${map.mapId}` : ""}) vượt ngân sách ${limitMb} MB!`,
       );
     }
     results[tier] = {
       tier,
+      mapId: map.mapId,
+      mapOnlyMb: Number((map.extra / (1024 * 1024)).toFixed(2)),
       staticMb: Number((staticTextureBytes / (1024 * 1024)).toFixed(2)),
       packMb: Number((packVram / (1024 * 1024)).toFixed(2)),
       totalMb,
@@ -1081,6 +1528,19 @@ export function checkWorstCaseTextureMemoryByTier({
     tiers: results,
     errors,
   };
+}
+
+/**
+ * Byte texture phát sinh lúc chạy theo bậc: trang ghép ngoại hình + các mảnh nền bản đồ tự nhiên (`static.ground.maxMbByTier`, mục 100).
+ * @param {Record<string, number>} pageBytesByTier
+ * @param {Record<string, number>} [groundMbByTier]
+ * @returns {Record<string, number>}
+ */
+export function runtimeTextureBytesByTier(pageBytesByTier, groundMbByTier = {}) {
+  const out = {};
+  for (const tier of ["low", "mid", "high", "ultra"])
+    out[tier] = (pageBytesByTier[tier] ?? 0) + (groundMbByTier[tier] ?? 0) * 1024 * 1024;
+  return out;
 }
 
 /**
@@ -1178,6 +1638,9 @@ export function checkPerfBudget(opts = {}) {
 
   // 3b. Ngoại hình theo lớp: trần RAM cho tờ đã giải mã; trang ghép (VRAM) cộng vào ca xấu nhất ở mục 5
   const avatar = checkAvatarMemory(assetsDir, budget.static.avatar ?? DEFAULT_AVATAR_LIMITS);
+  const huFx = checkHuFxMemory(assetsDir, budget.static.huFx ?? DEFAULT_HU_FX_LIMITS);
+  const trFx = checkTrFxMemory(assetsDir, budget.static.trFx ?? DEFAULT_TR_FX_LIMITS);
+  const ctFx = checkCtFxMemory(assetsDir, budget.static.ctFx ?? DEFAULT_CT_FX_LIMITS);
   if (!avatar.retainedOk) {
     errors.push(
       avatar.storeCapMb === null
@@ -1201,6 +1664,10 @@ export function checkPerfBudget(opts = {}) {
     errors.push(...packs.errors);
   }
 
+  // 4b. Âm thanh dạng tệp (mục 111.6)
+  const audio = checkAudioBudget({ packsDir, limits: budget.packs?.sound });
+  errors.push(...audio.errors);
+
   // 5. Kiểm tra Bộ nhớ texture ca xấu nhất theo từng bậc (M7.15, N3)
   const staticLimits = budget.static?.textureMemoryMb || {};
   const runtimeTiers = budget.runtime?.tiers || {};
@@ -1210,11 +1677,43 @@ export function checkPerfBudget(opts = {}) {
     high: staticLimits.high ?? runtimeTiers.high?.maxTextureMemoryMb ?? 256,
     ultra: staticLimits.ultra ?? runtimeTiers.ultra?.maxTextureMemoryMb ?? 512,
   };
+  const groundMbByTier = budget.static.ground?.maxMbByTier ?? {};
+  const portal = portalBytesByTier(assetsDir);
+  const mark = markBytesByTier(assetsDir);
+  const tran = tranBytesByTier(assetsDir);
+  const moment = bossMomentBytesByTier(assetsDir);
+  const kn = playerMomentBytesByTier(assetsDir);
   const worstCaseTexture = checkWorstCaseTextureMemoryByTier({
     staticTextureBytes: texture.totalBytes,
     packs: packs.packs,
     tierLimits,
-    tierExtraBytes: avatar.pageBytesByTier,
+    tierExtraBytes: runtimeTextureBytesByTier(
+      Object.fromEntries(
+        Object.keys({
+          ...avatar.pageBytesByTier,
+          ...huFx.bytesByTier,
+          ...trFx.bytesByTier,
+          ...ctFx.bytesByTier,
+          ...portal,
+          ...mark,
+          ...tran,
+        }).map((t) => [
+          t,
+          (avatar.pageBytesByTier[t] ?? 0) +
+            (huFx.bytesByTier[t] ?? 0) +
+            (trFx.bytesByTier[t] ?? 0) +
+            (ctFx.bytesByTier[t] ?? 0) +
+            (portal[t] ?? 0) +
+            (mark[t] ?? 0) +
+            (tran[t] ?? 0) +
+            (moment[t] ?? 0) +
+            (kn[t] ?? 0) +
+            (t === "low" ? 0 : WEATHER_ART_BYTES),
+        ]),
+      ),
+      groundMbByTier,
+    ),
+    mapExtraBytes: withCritters(mapOnlyBytes(assetsDir)),
     motionPacks: readMotionPackList(motionListPath),
   });
   if (!worstCaseTexture.ok) {
@@ -1229,7 +1728,13 @@ export function checkPerfBudget(opts = {}) {
     aiAssets,
     texture: { ...texture, limitMb: textureLimitMb, ok: textureOk },
     avatar,
+    huFx,
+    trFx,
+    ctFx,
+    portal,
+    mark,
     packs,
+    groundMbByTier,
     worstCaseTexture,
     errors,
     warnings,
@@ -1323,6 +1828,37 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       );
     }
 
+    console.log(`\n3c. Tờ hình chiêu HU (tải lười, kho LRU theo bậc; ca xấu nhất cộng vào mục 5):`);
+    console.log(
+      `   • ${res.huFx.sheetCount} tờ, nếu nạp hết ${res.huFx.totalMb} MB RGBA (KHÔNG bao giờ nạp hết). Ca xấu nhất theo bậc: ${Object.entries(
+        res.huFx.bytesByTier,
+      )
+        .map(([t, b]) => `${t} ${(b / 1048576).toFixed(2)} MB`)
+        .join(", ")}`,
+    );
+
+    console.log(
+      `\n3d. Dấu hiệu trạng thái TR (tải lười, kho theo bậc, Thấp không nạp; ca xấu nhất cộng vào mục 5):`,
+    );
+    console.log(
+      `   • ${res.trFx.sheetCount} tờ, nếu nạp hết ${res.trFx.totalMb} MB RGBA. Ca xấu nhất theo bậc: ${Object.entries(
+        res.trFx.bytesByTier,
+      )
+        .map(([t, b]) => `${t} ${(b / 1048576).toFixed(2)} MB`)
+        .join(", ")}`,
+    );
+
+    console.log(
+      `\n3e. Hình chiêu trùm CT (tải lười theo trùm đang đánh, kho LRU theo bậc, Thấp không nạp; ca xấu nhất cộng vào mục 5):`,
+    );
+    console.log(
+      `   • ${res.ctFx.sheetCount} tờ, nếu nạp hết ${res.ctFx.totalMb} MB RGBA. Ca xấu nhất theo bậc: ${Object.entries(
+        res.ctFx.bytesByTier,
+      )
+        .map(([t, b]) => `${t} ${(b / 1048576).toFixed(2)} MB`)
+        .join(", ")}`,
+    );
+
     console.log(`\n4. Các gói tài nguyên tải theo nhu cầu (Packs):`);
     if (res.packs.packs.length === 0) {
       console.log(`   ✓ Chưa có gói tải nào trong client/public/packs/ (manifest rỗng là hợp lệ).`);
@@ -1337,7 +1873,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`\n5. Bộ nhớ Texture ca xấu nhất theo bậc đồ hoạ (Worst-case VRAM):`);
     for (const [tier, r] of Object.entries(res.worstCaseTexture.tiers)) {
       console.log(
-        `   ${r.ok ? "✓" : "✗"} Bậc ${tier}: ${r.totalMb} MB (Tĩnh: ${r.staticMb} MB + Gói: ${r.packMb} MB + Trang ghép ngoại hình: ${((res.avatar.pageBytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB) / Ngân sách: <= ${r.limitMb} MB`,
+        `   ${r.ok ? "✓" : "✗"} Bậc ${tier}: ${r.totalMb} MB ở ${r.mapId} (Tĩnh: ${r.staticMb} MB + Gói: ${r.packMb} MB + Trang ghép ngoại hình: ${((res.avatar.pageBytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Kho tờ chiêu HU: ${((res.huFx.bytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Dấu trạng thái TR: ${((res.trFx.bytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Hình chiêu trùm CT: ${((res.ctFx.bytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Cổng: ${((res.portal[tier] ?? 0) / 1048576).toFixed(2)} MB + Dấu, quầng: ${((res.mark[tier] ?? 0) / 1048576).toFixed(2)} MB + Kỳ cảnh, cửa bí cảnh, đòn quái, sinh vật: ${r.mapOnlyMb} MB + Nền tự nhiên: ${res.groundMbByTier[tier] ?? 0} MB) / Ngân sách: <= ${r.limitMb} MB`,
       );
     }
 

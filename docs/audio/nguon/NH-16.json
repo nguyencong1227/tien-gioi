@@ -1,0 +1,32 @@
+{
+  "ma": "NH-16",
+  "id": "map_lang_hoang",
+  "tep": "NH-16-101.flac",
+  "loai": "nhac",
+  "model": [
+    "diffusion_models/acestep_v1.5_turbo.safetensors",
+    "text_encoders/qwen_0.6b_ace15.safetensors",
+    "text_encoders/qwen_1.7b_ace15.safetensors",
+    "vae/ace_1.5_vae.safetensors"
+  ],
+  "giay_phep": "ACE-Step 1.5 (MIT; bản tách tệp Comfy-Org/ACE-Step-1.5, Apache-2.0) - được dùng thương mại",
+  "loi_nhac": "Chinese traditional, xianxia, morin khuur style fiddle, hand drums, wide steppe under wolf moon, restless, soft sustained strings, continuous, game soundtrack",
+  "giay": 120,
+  "seed": 101,
+  "buoc": 8,
+  "cong_cu": "ComfyUI trên nguyencong, ~/TT/ops/bin/tao-am-thanh",
+  "ngay": "2026-12-26 12:21",
+  "giay_tep": 120,
+  "giay_bat_dau_co_tieng": 0,
+  "giay_het_tieng": 111.32,
+  "loi": "[Instrumental]",
+  "bpm": 92,
+  "khoa": "A minor",
+  "nhip": "4",
+  "cat": {
+    "tu_giay": 2.28,
+    "dai_giay": 102.13,
+    "o_nhip": 38,
+    "diem": 1.03
+  }
+}

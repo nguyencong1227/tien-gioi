@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_MAP_ID, MAPS, getMap, isDungeonMap } from "@tien-gioi/shared";
+import { DEFAULT_MAP_ID, LINH_HU_MAP_ID, MAPS, getMap, isDungeonMap } from "@tien-gioi/shared";
 import { mockSpawnOf, mockStartMapId, mockSyncsState } from "./mock-map";
 
 describe("mockStartMapId (?map=<id> của chế độ mock)", () => {
@@ -16,10 +16,14 @@ describe("mockStartMapId (?map=<id> của chế độ mock)", () => {
     }
   });
 
-  it("bản đồ bí cảnh / id lạ / id độc quay về bản đồ mặc định", () => {
-    for (const d of MAPS.filter((x) => isDungeonMap(x.id))) {
-      expect(mockStartMapId(`?debug=1&map=${d.id}`, false)).toBe(DEFAULT_MAP_ID);
-    }
+  it("vào được bí cảnh, đứng giữa sân an toàn", () => {
+    expect(mockStartMapId(`?debug=1&map=${LINH_HU_MAP_ID}`, false)).toBe(LINH_HU_MAP_ID);
+    const p = mockSpawnOf(LINH_HU_MAP_ID);
+    expect(getMap(LINH_HU_MAP_ID)!.inTown(p.x, p.y)).toBe(true);
+    expect(getMap(LINH_HU_MAP_ID)!.isBlockedPx(p.x, p.y)).toBe(false);
+  });
+
+  it("id lạ / id độc quay về bản đồ mặc định", () => {
     for (const bad of ["", "khong_co", "constructor", "__proto__", "toString", "hasOwnProperty"]) {
       expect(mockStartMapId(`?debug=1&map=${bad}`, false)).toBe(DEFAULT_MAP_ID);
     }

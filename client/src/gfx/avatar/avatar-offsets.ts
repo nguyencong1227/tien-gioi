@@ -34,3 +34,24 @@ export function avatarOffsets(a: AvatarAnchors): AvatarOffsets {
   const extraH = Math.max(0, Math.round(figureHeight(a)) - CHIBI_TOP_ABOVE_GROUND);
   return { baseY, extraH, labelY: PLAYER_LABEL_Y - extraH };
 }
+
+/**
+ * Cỡ HIỆU DỤNG của hình người (px thế giới) để xét che khuất sau cây / vật cao: sprite ghép theo lớp của gói v2 nằm trong ô có LỀ trong suốt (`AVATAR_V2_PAD`), nên `displayWidth / displayHeight` lớn hơn
+ * thân thật và cây mờ sớm hơn một chút (A, nit ở #3119). Trừ lề hai bên ngang và lề trên (lề dưới nằm dưới chân, không ảnh hưởng chiều cao phủ phía trên) theo tỉ lệ phóng hiện tại.
+ * Sprite không dùng ô có lề (bản dựng sẵn, gói bản 1) thì giữ nguyên.
+ * @returns `w` = bề ngang thật; `halfH` = nửa chiều cao thật phủ phía TRÊN gốc sprite (gốc ở giữa ô, lề trên = lề dưới = `pad.y` x tỉ lệ phóng).
+ */
+export function occlusionSize(
+  displayW: number,
+  displayH: number,
+  scaleX: number,
+  scaleY: number,
+  pad: { x: number; y: number },
+): { w: number; halfH: number } {
+  const sx = Number.isFinite(scaleX) ? Math.abs(scaleX) : 1;
+  const sy = Number.isFinite(scaleY) ? Math.abs(scaleY) : 1;
+  const w = Math.max(0, displayW - 2 * pad.x * sx);
+  // sprite gốc giữa ô: nửa cao phủ phía TRÊN gốc = displayH / 2 - lề trên (lề trên = lề dưới = pad.y * sy: đối xứng)
+  const halfH = Math.max(0, displayH / 2 - pad.y * sy);
+  return { w, halfH };
+}

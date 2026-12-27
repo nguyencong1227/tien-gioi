@@ -10,7 +10,7 @@
 
 ## Đã vào mã (#2003, mục 98.2)
 
-`hat_phat_quan`, `acc_ngoc_boi` (nguồn `start`, để màn tạo nhân vật có cái chọn; hai mục sau trước đây đề xuất bán 1200) và `hat_thien_phong`, `acc_quan_uy`, `acc_giao_hoan`, `acc_chi_hong` (thành tựu). Các bảng dưới giữ làm tham chiếu. **Còn chờ:** mọi mục `shop` cần NPC bán (`cosmeticViolations`), mà hai NPC (thẻ `NT-01`, `NT-02`) chưa được tick; y phục / áo choàng / ngoại hình vũ khí shop và `boots_*` chưa có hình lớp. Hài mã 1 có hình nhưng trùng hài mặc định nên không đưa làm mục khởi đầu.
+`hat_phat_quan`, `acc_ngoc_boi` (nguồn `start`, để màn tạo nhân vật có cái chọn; hai mục sau trước đây đề xuất bán 1200) và `hat_thien_phong`, `acc_quan_uy`, `acc_giao_hoan`, `acc_chi_hong` (thành tựu). Các bảng dưới giữ làm tham chiếu. Hai NPC (thẻ `NT-01`, `NT-02`, tick 25/12) đã vào `NPCS` + `COSMETIC_NPCS`, cùng bốn mục shop `hat_toa_la`, `hat_ngoc_nghi`, `acc_dai_lua`, `acc_mat_nac` (lời thoại đã sửa cho khớp hàng bán; Cầm Tú đứng ở `TOWN_PX` +45, +175 để không sát Dạ Giang). **Còn chờ:** y phục / áo choàng / ngoại hình vũ khí shop và `boots_*` (hình chưa được tick / chưa vào gói). Hài mã 1 có hình nhưng trùng hài mặc định nên không đưa làm mục khởi đầu.
 
 ## Quy ước dữ liệu
 
@@ -88,7 +88,7 @@
 
 > Chờ hình lớp của các mục shop + sprite NPC (mục 82). Khi đưa vào: thêm vào `shared/src/npcs.ts` (`NPCS`), khai vai trong `COSMETIC_NPCS`, vẽ sprite ở `client/scripts/gen-assets.mjs` (`drawNpcSprite` cfg + danh sách atlas), giữ dòng giới thiệu đầu trong `shared/src/npc-dialogue.test.ts` (`ORIG_INTROS`), kiểm độ dài / không chữ Hán / không xưng "bạn" như các NPC khác. Vị trí `x/y` tương đối theo `TOWN_PX` (điều chỉnh khi dựng sprite).
 
-> Hình đã vẽ xong, chờ người dùng tick ở trang duyệt: thẻ `NT-01` (Tống Cẩm Nhi) và `NT-02` (Cầm Tú), sinh bằng `drawNpcSpriteTuLam` (`NPC_NGOAI_TRANG_CHO` ở `client/scripts/gen-assets.mjs`). Khi đưa NPC vào `shared/`: chuyển cấu hình sang `NPC_TU_LAM` và thêm vào danh sách atlas.
+> Hình ĐÃ DUYỆT 25/12/2026 (thẻ `NT-01` Tống Cẩm Nhi, `NT-02` Cầm Tú) và đã có khung `npc-tong_cam_nhi`, `npc-cam_tu_guong` trong atlas (`NPC_NGOAI_TRANG` ở `client/scripts/gen-assets.mjs`). Khi đưa NPC vào `shared/` không cần đụng hình.
 
 ### Tống Cẩm Nhi — Người bán phục sức (`shop`)
 
@@ -108,13 +108,13 @@
 
 - **id:** `cam_tu_guong`
 - **title:** "Thợ tóc"
-- **vai:** `salon` (đổi ô GỐC trừ da: mặt / mắt / tóc / màu tóc qua tin `lookSalon`; lần đầu mỗi nhân vật miễn phí, sau thu `LOOK_SALON_FEE`)
+- **vai:** `salon` (đổi ô GỐC: da / mặt / mắt / tóc / màu tóc qua tin `lookSalon`; lần đầu mỗi nhân vật miễn phí, sau thu `LOOK_SALON_FEE`)
 - **vị trí:** `x: TOWN_PX.x + 140`, `y: TOWN_PX.y + 160`
 - **màu:** `0x6b8e9c`
 - **lời thoại** (dòng đầu = giới thiệu, giữ nguyên khi mở rộng):
   1. "Gương đồng này soi đủ mọi kiểu tóc, khuôn mặt. Đạo hữu muốn đổi dáng vẻ nào?"
   2. "Lần đầu đổi hình là miễn phí, sau đó thu một chút Linh thạch."
-  3. "Màu da và giới tính thì định sẵn từ khi nhập thế, không đổi được đâu nhé."
+  3. "Màu da cũng đổi được ở đây, chỉ giới tính là định sẵn từ khi nhập thế."
   4. "Muốn kiểu tóc lạ hơn thì ra tiệm của Tống Cẩm Nhi mua, rồi vào đây đội thử."
   5. "Trộm vía tay ta cắt tóc trăm người vẫn vững, đạo hữu yên tâm mà đổi."
 

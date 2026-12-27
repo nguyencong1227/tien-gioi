@@ -77,7 +77,7 @@ describe("công thức hạt tự làm (M4)", () => {
 
   it("lõi phát qua recipeFor với đúng công tắc (không gọi thẳng getRecipe)", () => {
     const src = readFileSync(new URL("./fx.ts", import.meta.url), "utf8");
-    expect(src).toContain("const r = recipeFor(id, fxTuLam());");
+    expect(src).toContain("const r = skin?.recipe ?? recipeFor(id, fxTuLam());");
     expect(src).not.toMatch(/\bgetRecipe\(/);
   });
 });

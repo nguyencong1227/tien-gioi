@@ -49,11 +49,22 @@ function trungKe(s: ScenerySet): number {
 }
 
 describe.each([
-  [ID, 5],
-  ["u_hung_linh", 4],
-  ["liet_ho_hoang", 5],
-  ["linh_vien_son", 5],
-] as const)("rải nhiều dáng (%s thật)", (id, loaiDong) => {
+  [ID, 5, 20],
+  ["u_hung_linh", 4, 20],
+  ["liet_ho_hoang", 5, 20],
+  ["linh_vien_son", 5, 20],
+  ["hac_phong", 3, 10],
+  ["am_suong", 3, 10],
+  ["han_van", 3, 10],
+  ["lang_hoang", 3, 10],
+  ["kiem_trach", 3, 10],
+  ["trieu_khu", 3, 10],
+  ["u_hon_dien", 3, 10],
+  ["uy_van", 3, 10],
+  ["ma_xa_hoang", 3, 10],
+  ["thien_mon_ha", 3, 10],
+  ["bi_canh_linh_hu", 2, 5],
+] as const)("rải nhiều dáng (%s thật)", (id, loaiDong, canhItNhat) => {
   const raw = doc(id);
   const s = set(raw, id);
 
@@ -77,7 +88,7 @@ describe.each([
 
   it("cảnh không chặn có `free` được giữ lại; bỏ khoá thì không vẽ (bản đồ chưa vẽ riêng giữ như cũ)", () => {
     const n = s.floor.filter((p) => p.kind.free).length;
-    expect(n).toBeGreaterThan(20);
+    expect(n).toBeGreaterThan(canhItNhat);
     const cu = JSON.parse(JSON.stringify(raw));
     for (const k of cu.kinds) delete k.free;
     expect(set(cu, id).floor.filter((p) => p.kind.group === "canh" && !p.kind.blocks)).toHaveLength(
@@ -86,22 +97,51 @@ describe.each([
   });
 });
 
-it.each(["u_hung_linh", "liet_ho_hoang", "linh_vien_son"])(
-  "%s: không cây nào phủ tán lên cổng",
-  (id) => {
-    const m = getMap(id)!;
-    expect(m.portals.length).toBeGreaterThan(0);
-    for (const c of m.portals) {
-      // tâm cổng nằm đúng mép hai ô: cả hai cột đều là chỗ cổng hiện
-      const [x0, x1, cy] = [Math.floor((c.x - 1) / 32), Math.floor(c.x / 32), Math.floor(c.y / 32)];
-      const che = set(doc(m.def.id), m.def.id).objects.filter(
-        ({ kind: k, x, y }) =>
-          x1 >= x && x0 < x + k.w && y + k.d - 1 > cy && y + k.d - k.height <= cy,
-      );
-      expect(che.map((p) => `${p.kind.id}@${p.x},${p.y}`)).toEqual([]);
-    }
-  },
-);
+describe("noFlip: vùng gió vẽ mọi thứ ngả một hướng", () => {
+  const lat = (s: ScenerySet) => [...s.objects, ...s.floor].filter((p) => p.flip).length;
+  it("Hắc Phong không lật vật nào; bỏ khoá thì lật khoảng một nửa, chỗ và loài không đổi", () => {
+    const co = set(doc("hac_phong"), "hac_phong");
+    expect(lat(co)).toBe(0);
+    const r = doc("hac_phong");
+    delete r.noFlip;
+    const khong = set(r, "hac_phong");
+    const tong = khong.objects.length + khong.floor.length;
+    expect(lat(khong) / tong).toBeGreaterThan(0.35);
+    const cho = (s: ScenerySet) => s.objects.map((p) => `${p.kind.id}@${p.x},${p.y}`);
+    expect(cho(co)).toEqual(cho(khong));
+  });
+  it("bản đồ không có khoá vẫn lật như cũ", () => {
+    expect(lat(set(raw, ID))).toBeGreaterThan(100);
+  });
+});
+
+it.each([
+  "u_hung_linh",
+  "liet_ho_hoang",
+  "linh_vien_son",
+  "hac_phong",
+  "am_suong",
+  "han_van",
+  "lang_hoang",
+  "kiem_trach",
+  "trieu_khu",
+  "u_hon_dien",
+  "uy_van",
+  "ma_xa_hoang",
+  "thien_mon_ha",
+])("%s: không cây nào phủ tán lên cổng", (id) => {
+  const m = getMap(id)!;
+  expect(m.portals.length).toBeGreaterThan(0);
+  for (const c of m.portals) {
+    // tâm cổng nằm đúng mép hai ô: cả hai cột đều là chỗ cổng hiện
+    const [x0, x1, cy] = [Math.floor((c.x - 1) / 32), Math.floor(c.x / 32), Math.floor(c.y / 32)];
+    const che = set(doc(m.def.id), m.def.id).objects.filter(
+      ({ kind: k, x, y }) =>
+        x1 >= x && x0 < x + k.w && y + k.d - 1 > cy && y + k.d - k.height <= cy,
+    );
+    expect(che.map((p) => `${p.kind.id}@${p.x},${p.y}`)).toEqual([]);
+  }
+});
 
 describe("sanitizeScenery: khoá của bản đồ vẽ riêng", () => {
   const M = "kiem_trach";
@@ -126,6 +166,7 @@ describe("sanitizeScenery: khoá của bản đồ vẽ riêng", () => {
     expect(loi((r) => (r.kinds[0].free = true))).toMatch(/free/); // cây
     expect(loi((r) => (r.tall = ["khong_co"]))).toMatch(/tall/);
     expect(loi((r) => (r.jitter = 1))).toMatch(/jitter/);
+    expect(loi((r) => (r.noFlip = 1))).toMatch(/noFlip/);
   });
 });
 
@@ -168,6 +209,38 @@ describe("planTallTiles", () => {
     const hong = new Map(F).set("t1", { x: 20, y: 505, w: 16, h: 16 });
     expect(planTallTiles(ten, hong, G, 2, 2, moi, () => 0)).toEqual([]);
   });
+});
+
+it("cỏ cao của vùng gió không lật (`noFlip`), và WorldScene truyền khoá của gói xuống", () => {
+  const F = new Map<string, SceneryFrame>([["t0", { x: 1, y: 505, w: 16, h: 16 }]]);
+  const G: TileGrid = {
+    firstgid: 10,
+    columns: 22,
+    baseRows: 28,
+    margin: 1,
+    spacing: 2,
+    imageW: 396,
+    imageH: 1008,
+  };
+  const lat = (noFlip?: boolean) =>
+    planTallTiles(
+      ["t0"],
+      F,
+      G,
+      4,
+      4,
+      () => true,
+      () => 0.001,
+      noFlip,
+    ).filter((t) => t.flip).length;
+  expect(lat()).toBe(16);
+  expect(lat(true)).toBe(0);
+  const src = fs.readFileSync(
+    fileURLToPath(new URL("../../scenes/WorldScene.ts", import.meta.url)),
+    "utf8",
+  );
+  expect(src).toMatch(/noFlip: tc\.catalog\.noFlip/);
+  expect(src).toMatch(/hash01\(seed, x, y, 0x72\),\s*extra\.noFlip,/);
 });
 
 describe("treeJitter", () => {

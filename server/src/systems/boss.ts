@@ -642,6 +642,7 @@ function beginCast(w: World, id: string, m: Monster, bs: BossCtrl, cast: BossCas
     y: m.y,
     ability: ab.id,
     ms: cast.hitAt - cast.startAt,
+    angle: m.angle, // hướng đã lượng tử, để client xoay hình chiêu (#2987)
   });
   emitWarn(w, cast);
 }

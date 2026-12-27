@@ -19,13 +19,13 @@ import { Server, matchMaker } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { Client, type Room } from "colyseus.js";
 import {
-  DEFAULT_MAP,
   DEFAULT_MAP_ID,
   DUEL_INVITES_MAX,
   DUEL_KO_HP_PCT,
   DUEL_KO_MS,
   DUEL_MSG,
   MONSTERS,
+  getMap,
   roomNameOf,
   type DuelEndMsg,
   type DuelInvitedMsg,
@@ -36,6 +36,7 @@ import type { WorldState } from "../src/schema";
 import { auditSavesDirectory } from "./audit-saves";
 
 import { listenWithRetry } from "../src/test-port";
+import { choHoang } from "../src/test-wild";
 
 // cổng do hệ điều hành cấp ở beforeAll (`listenWithRetry`): tự động thử lại nếu gặp EADDRINUSE giữa các tệp chạy song song
 let PORT = 0;
@@ -95,13 +96,17 @@ interface Hero {
   me: () => any;
 }
 
-/** Tìm điểm không vướng vật cản gần toạ độ mong muốn. */
+/** Bản đồ thật của phòng (tệp Tiled, `defineRooms` đã nạp), và bãi hoang gần trấn để dàn các cặp đấu. */
+const banDo = () => getMap(DEFAULT_MAP_ID)!;
+const bai = () => choHoang(banDo(), 100);
+
+/** Tìm điểm ngoài vùng an toàn, không vướng vật cản, gần toạ độ mong muốn. */
 function findClearSpot(nearX: number, nearY: number): { x: number; y: number } {
   for (let r = 0; r < 200; r += 16) {
     for (let a = 0; a < Math.PI * 2; a += Math.PI / 4) {
       const x = nearX + Math.cos(a) * r;
       const y = nearY + Math.sin(a) * r;
-      if (!DEFAULT_MAP.circleBlocked(x, y, 16)) return { x, y };
+      if (!banDo().circleBlocked(x, y, 16) && !banDo().inSafe(x, y)) return { x, y };
     }
   }
   return { x: nearX, y: nearY };
@@ -143,8 +148,8 @@ async function spawnHero(
   await waitFor(() => h.me(), 4000, "vào phòng");
 
   const p = serverState(room).players.get(room.sessionId)!;
-  const targetX = opts?.x ?? DEFAULT_MAP.townPx.x + DEFAULT_MAP.townPx.r + 80 + (slot % 4) * 35;
-  const targetY = opts?.y ?? DEFAULT_MAP.townPx.y - 60 + Math.floor(slot / 4) * 35;
+  const targetX = opts?.x ?? bai().x - 52 + (slot % 4) * 35;
+  const targetY = opts?.y ?? bai().y - 17 + Math.floor(slot / 4) * 35;
   const spot = findClearSpot(targetX, targetY);
   p.x = spot.x;
   p.y = spot.y;
@@ -175,8 +180,8 @@ describe("thử tải & stress test PK thách đấu (M3.5, Issue #219)", () => 
 
     // Tạo 6 cặp đấu ở các vị trí cách xa nhau ngoài trấn (khoảng cách 120px giữa các cặp)
     for (let i = 0; i < pairCount; i++) {
-      const baseX = DEFAULT_MAP.townPx.x + DEFAULT_MAP.townPx.r + 60 + (i % 3) * 110;
-      const baseY = DEFAULT_MAP.townPx.y - 80 + Math.floor(i / 3) * 110;
+      const baseX = bai().x - 110 + (i % 3) * 110;
+      const baseY = bai().y - 55 + Math.floor(i / 3) * 110;
       const spotA = findClearSpot(baseX, baseY);
       const spotB = findClearSpot(spotA.x + 35, spotA.y);
       const a = await spawnHero(0, `Dau Si A${i}`, { x: spotA.x, y: spotA.y });
@@ -216,8 +221,9 @@ describe("thử tải & stress test PK thách đấu (M3.5, Issue #219)", () => 
 
     // Cả 6 bên A cùng tấn công bên B tới khi KO
     for (let round = 0; round < 10; round++) {
-      for (const [a] of pairs) {
-        a.room.send("attack", { angle: 0 }); // chém sang phải về phía B
+      for (const [a, b] of pairs) {
+        const [pa, pb] = [a, b].map((h) => serverState(h.room).players.get(sidOf(h))!);
+        a.room.send("attack", { angle: Math.atan2(pb!.y - pa!.y, pb!.x - pa!.x) }); // chém về phía B
       }
       await sleep(50);
       if (pairs.every(([_, b]) => b.ends.length > 0)) break;
@@ -302,7 +308,11 @@ describe("thử tải & stress test PK thách đấu (M3.5, Issue #219)", () => 
 
     // Người mời E di chuyển xa ra ngoài tầm (> 450px) tới toạ độ thông thoáng
     const pe = serverState(e.room).players.get(sidOf(e))!;
-    const farSpot = findClearSpot(pe.x + 460, pe.y);
+    const farSpot = [0, 1, 2, 3, 4, 5, 6, 7]
+      .map((k) => (k * Math.PI) / 4)
+      .map((g) => ({ x: pe.x + Math.cos(g) * 460, y: pe.y + Math.sin(g) * 460 }))
+      .find((q) => !banDo().circleBlocked(q.x, q.y, 16) && !banDo().inSafe(q.x, q.y))!;
+    expect(farSpot, "chỗ trống cách 460 px").toBeDefined();
     pe.x = farSpot.x;
     pe.y = farSpot.y;
 
@@ -474,8 +484,8 @@ describe("thử tải & stress test PK thách đấu (M3.5, Issue #219)", () => 
 
     // Người chơi B chạy vào khu an toàn (trấn Lạc Hà)
     const pb = serverState(b.room).players.get(sidOf(b))!;
-    pb.x = DEFAULT_MAP.townPx.x;
-    pb.y = DEFAULT_MAP.townPx.y;
+    pb.x = banDo().townPx.x;
+    pb.y = banDo().townPx.y;
 
     // Cho World tick kiểm tra bỏ chạy
     await sleep(100);

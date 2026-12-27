@@ -9,7 +9,7 @@
  * Mỗi `<img>` chỉ phục vụ MỘT yêu cầu tại một thời điểm: gọi lại (đổi trùm, đổi NPC) thì yêu cầu cũ bị bỏ, kể cả khi nó về sau.
  */
 
-import { applyMapCard, type CardImg } from "./map-card";
+import { applyMapCard, mapCardTarget, mapCardUrl, type CardImg } from "./map-card";
 import { packs, type PackController } from "./gfx/packs";
 
 /** Chờ gói tối đa chừng này (ms) trước khi bỏ cuộc (việc tải vẫn tiếp tục và áp dụng nếu về muộn). */
@@ -75,4 +75,22 @@ export function showArtImage(img: CardImg, opt: ShowArtOptions): () => void {
     unsub?.();
     unsub = null;
   };
+}
+
+/**
+ * Áp thẻ của một bản đồ (`null` = gỡ thẻ): thẻ trong gói thì tải theo nhu cầu, thẻ cũ thì dùng ảnh tĩnh, không có thẻ thì ẩn. Luôn huỷ
+ * yêu cầu gói trước đó của cùng `<img>`, nên gói về muộn không đè thẻ của bản đồ đang hiện.
+ */
+export function showMapCard(
+  img: CardImg,
+  mapId: unknown,
+  target = mapCardTarget(mapId),
+  ctl?: PackController,
+): void {
+  if (target) {
+    showArtImage(img, { ...target, ctl });
+    return;
+  }
+  latest.delete(img);
+  applyMapCard(img, mapCardUrl(mapId));
 }

@@ -108,6 +108,36 @@ export class Surface {
       chunk("IEND", Buffer.alloc(0)),
     ]);
   }
+  /** PNG bảng màu 8 bit (không mất nét, nhẹ hơn RGBA khoảng 30 %); quá 256 màu thì trả về bản RGBA. Điểm trong suốt gộp về chỉ mục 0. */
+  toPNGBang() {
+    const px = new Uint32Array(this.data.buffer, this.data.byteOffset, this.w * this.h);
+    const so = new Map([[0, 0]]);
+    const raw = Buffer.alloc((this.w + 1) * this.h);
+    for (let y = 0, i = 0; y < this.h; y++)
+      for (let x = 0; x < this.w; x++, i++) {
+        const c = this.data[i * 4 + 3] ? px[i] : 0;
+        let k = so.get(c);
+        if (k === undefined) {
+          if (so.size === 256) return this.toPNG();
+          so.set(c, (k = so.size));
+        }
+        raw[y * (this.w + 1) + 1 + x] = k;
+      }
+    const mau = Buffer.from(Uint32Array.from(so.keys()).buffer);
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(this.w, 0);
+    ihdr.writeUInt32BE(this.h, 4);
+    ihdr[8] = 8;
+    ihdr[9] = 3;
+    return Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      chunk("IHDR", ihdr),
+      chunk("PLTE", Buffer.from(mau.filter((_, i) => i % 4 !== 3))),
+      chunk("tRNS", Buffer.from(mau.filter((_, i) => i % 4 === 3))),
+      chunk("IDAT", zlib.deflateSync(raw, { level: 9 })),
+      chunk("IEND", Buffer.alloc(0)),
+    ]);
+  }
 }
 
 /** Giải mã PNG RGBA, RGB hoặc BẢNG MÀU 8 bit không xen kẽ (atlas của repo là RGBA, ảnh chụp của Chrome là RGB: alpha 255, ảnh ô của bản đồ vẽ riêng là bảng màu). */
@@ -147,33 +177,37 @@ export function decodePNG(buf) {
   };
   for (let y = 0; y < h; y++) {
     const ft = raw[y * (bpl + 1)];
+    if (ft === 0) {
+      // dòng không lọc (mọi tờ do `toPNGBang` ghi): chép thẳng
+      px.set(raw.subarray(y * (bpl + 1) + 1, (y + 1) * (bpl + 1)), y * bpl);
+      continue;
+    }
     for (let i = 0; i < bpl; i++) {
       const x = raw[y * (bpl + 1) + 1 + i];
       const a = i >= n ? px[y * bpl + i - n] : 0;
       const b = y ? px[(y - 1) * bpl + i] : 0;
       const c = y && i >= n ? px[(y - 1) * bpl + i - n] : 0;
       const v =
-        ft === 0
-          ? x
-          : ft === 1
-            ? x + a
-            : ft === 2
-              ? x + b
-              : ft === 3
-                ? x + ((a + b) >> 1)
-                : x + paeth(a, b, c);
+        ft === 1 ? x + a : ft === 2 ? x + b : ft === 3 ? x + ((a + b) >> 1) : x + paeth(a, b, c);
       px[y * bpl + i] = v & 255;
     }
   }
+  // ghi từng byte, không `set(subarray())`: hai mảng con mỗi điểm làm `check:budget` chậm hàng giây
+  const d = out.data;
   if (n === 3)
-    for (let i = 0; i < w * h; i++) {
-      out.data.set(px.subarray(i * 3, i * 3 + 3), i * 4);
-      out.data[i * 4 + 3] = 255;
+    for (let i = 0, o4 = 0, o3 = 0; i < w * h; i++, o4 += 4, o3 += 3) {
+      d[o4] = px[o3];
+      d[o4 + 1] = px[o3 + 1];
+      d[o4 + 2] = px[o3 + 2];
+      d[o4 + 3] = 255;
     }
   if (n === 1)
-    for (let i = 0; i < w * h; i++) {
-      out.data.set(bang.subarray(px[i] * 3, px[i] * 3 + 3), i * 4);
-      out.data[i * 4 + 3] = trong[px[i]] ?? 255;
+    for (let i = 0, o4 = 0; i < w * h; i++, o4 += 4) {
+      const m = px[i] * 3;
+      d[o4] = bang[m];
+      d[o4 + 1] = bang[m + 1];
+      d[o4 + 2] = bang[m + 2];
+      d[o4 + 3] = trong[px[i]] ?? 255;
     }
   return out;
 }

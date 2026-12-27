@@ -23,7 +23,7 @@ jobs:
   release:
     name: Build, Kiểm thử & Đẩy ảnh Docker lên GHCR
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
 
     steps:
       # Thẻ phiên bản: `inputs.tag` (chạy tay) hoặc tên thẻ vừa đẩy. KHÔNG viết `github.ref_name || inputs.tag`: `ref_name` luôn có giá trị

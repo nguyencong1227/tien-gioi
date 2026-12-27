@@ -2,15 +2,17 @@
 // `lookKey` (bảng neo + ảnh + bảng nhuộm). Thiếu tệp / sai bảng neo / lỗi mạng thì `assets` trả `null` (cảnh giữ bản dựng sẵn, người vẫn hiện) và thử lại sau `retryMs`;
 // KHÔNG ném lỗi. Việc tải / giải mã đi qua hàm TIÊM VÀO (`fetchJson`, `decode`) nên phần logic test được bằng Node; bản chạy trình duyệt là `fetchJsonUrl` / `decodePngUrl`.
 //
-// TRẦN RAM (#2542, mục 81): mỗi tờ lớp đã giải mã chiếm `w * h * 4` byte (tờ thân / áo / hài 2080 x 156 = 1,24 MiB) và gói có thể lớn hơn trần 32 MB của `static.avatar`,
+// TRẦN RAM (#2542, mục 81): mỗi tờ lớp đã giải mã chiếm `w * h * 4` byte (tờ thân / áo / hài 2080 x 156 = 1,24 MiB; kho giữ dạng chỉ số màu rồi cắt lề trống từng ô: `indexed.ts`) và gói có thể lớn hơn trần 32 MB của `static.avatar`,
 // nên kho chỉ GIỮ tối đa `capBytes` (mặc định `AVATAR_STORE_CAP_MB`): vượt trần thì bỏ tờ dùng LÂU NHẤT (đếm lượt chạm `register` / `assets` theo thứ tự, không theo giờ),
 // kèm các bản dựng `LookAssets` đang tham chiếu tờ đó; ngoại hình cần lại thì `assets` trả `null` trong lúc nạp lại (hàng ghép chờ như lúc chưa tải xong). Tờ của ngoại hình
 // vừa chạm là mới nhất nên bị bỏ SAU CÙNG: bộ ghép dùng `LookAssets` đồng bộ ngay trong cuộc gọi `assets`, không ai giữ tờ đã bỏ. `check:budget` (mục 3b) đo đúng trần này.
+import type { AvatarState } from "@tien-gioi/shared";
 import { parseAnchors, type AvatarAnchors, type LayerName } from "./anchors";
 import type { LayerImages, RawImage } from "./compose";
-import { imageBytes, toIndexed, type LayerImage } from "./indexed";
+import { cellOfSize, FRAME_GRID_LAYERS, imageBytes, toStored, type LayerImage } from "./indexed";
 import {
   avatarLookKey,
+  BASE_SHEET_GROUP,
   layerFilesOf,
   layerPalettesOf,
   outfitFallbackOf,
@@ -56,8 +58,11 @@ export class AvatarLayerStore {
   private readonly images = new Map<string, Slot<LayerImage>>();
   /** Tệp đã tải LỖI và chưa tải được lần nào sau đó: áo theo tên món có tờ ở đây thì vẽ bằng bộ theo bậc (`drawnSpec`). */
   private readonly missing = new Set<string>();
-  /** Khoá đang vẽ bằng bộ theo bậc vì tờ áo theo tên món lỗi -> tệp còn thiếu. Thường rỗng. */
-  private readonly fallback = new Map<string, string>();
+  /**
+   * Khoá đang vẽ bằng bộ theo bậc vì tờ áo theo tên món lỗi -> (tệp còn thiếu -> nhóm tờ của tệp đó, `null` = nhóm gốc). Thường rỗng. Mỗi nhóm tờ (anchors v2) có thể lỗi riêng nên một khoá
+   * giữ nhiều tệp.
+   */
+  private readonly fallback = new Map<string, Map<string, string | null>>();
   /** Khoá từng vẽ thay thế -> khoá mới sau khi tờ của món tải lại được (`latest`). */
   private readonly renamed = new Map<string, string>();
   /** Tệp lớp của từng khoá (tính một lần ở `register`): chạm / bỏ tờ tra ở đây, khỏi dựng lại bảng mỗi lần gọi. */
@@ -98,23 +103,30 @@ export class AvatarLayerStore {
     if (this.fallback.size === 0 && this.renamed.size === 0) return lookKey;
     let key = lookKey;
     for (let k = this.renamed.get(key); k !== undefined; k = this.renamed.get(key)) key = k;
-    const file = this.fallback.get(key);
-    if (file !== undefined && this.stale(this.images.get(file) ?? null, this.clock()))
-      this.ensureLoading(key);
+    const files = this.fallback.get(key);
+    if (files)
+      for (const [file, group] of files)
+        if (this.stale(this.images.get(file) ?? null, this.clock())) this.ensureLoading(key, group);
     return key;
   }
 
-  /** Móc `assets` của `AvatarRowCache`: `null` khi chưa nạp xong / có tệp lỗi / khoá lạ. Kết quả dựng một lần cho mỗi khoá (bảng nhuộm giữ ĐỊNH DANH ổn định). */
-  assets(lookKey: string): LookAssets | null {
-    this.touch(lookKey);
-    const have = this.built.get(lookKey);
+  /**
+   * Móc `assets` của `AvatarRowCache`: `null` khi chưa nạp xong / có tệp lỗi / khoá lạ. Kết quả dựng một lần cho mỗi khoá (bảng nhuộm giữ ĐỊNH DANH ổn định).
+   * Gói bản 2 chia tờ lưới khung theo NHÓM động tác (`nhom`: `co_ban`, `chieu`, `chieu_cao`): `state` cho biết hoạt ảnh sắp ghép nên kho chỉ nạp tờ của NHÓM ĐÓ (lần đầu ai đó đánh / niệm
+   * chiêu mới nạp `<tờ>-chieu.png`, bậc cao mới nạp `-chieu_cao`); trong lúc nạp trả `null` như lúc chưa tải xong. Thiếu `state` / gói bản 1 (không nhóm) / chưa có bảng neo: nhóm gốc, y như cũ.
+   */
+  assets(lookKey: string, state?: AvatarState): LookAssets | null {
+    const group = this.groupOfState(state);
+    const ck = group ? `${lookKey}#${group}` : lookKey;
+    this.touch(ck);
+    const have = this.built.get(ck);
     if (have) return have;
     const spec = this.specs.get(lookKey);
     if (!spec) return null;
-    this.ensureLoading(lookKey);
+    this.ensureLoading(lookKey, group);
     if (this.anchors?.state !== "ready") return null;
-    const drawn = this.drawnSpec(spec);
-    const files = layerFilesOf(drawn, this.o.manifest);
+    const drawn = this.drawnSpec(spec, group);
+    const files = layerFilesOf(drawn, this.o.manifest, group);
     const images: Partial<Record<LayerName, LayerImage>> = {};
     for (const [layer, file] of Object.entries(files) as [LayerName, string][]) {
       const s = this.images.get(file);
@@ -126,9 +138,22 @@ export class AvatarLayerStore {
       images: images as LayerImages,
       palettes: layerPalettesOf(drawn, this.o.manifest),
     };
-    this.built.set(lookKey, out);
-    if (drawn !== spec) this.fallback.set(lookKey, layerFilesOf(spec, this.o.manifest).outfit);
+    this.built.set(ck, out);
+    if (drawn !== spec) {
+      const m = this.fallback.get(lookKey) ?? new Map<string, string | null>();
+      m.set(layerFilesOf(spec, this.o.manifest, group).outfit, group);
+      this.fallback.set(lookKey, m);
+    }
     return out;
+  }
+
+  /** Nhóm tờ (không phải nhóm gốc) của hoạt ảnh `state`, hoặc `null` (nhóm gốc / gói không chia nhóm / chưa có bảng neo / hoạt ảnh lạ). */
+  private groupOfState(state: AvatarState | undefined): string | null {
+    if (state === undefined || this.anchors?.state !== "ready") return null;
+    const a = this.anchors.value;
+    if (a.groups.size === 0) return null;
+    const g = a.anims.get(state)?.group ?? null;
+    return g === null || g === BASE_SHEET_GROUP ? null : g;
   }
 
   /** Bảng neo đã nạp (cho `avatarOffsets` và cỡ khung); `null` nếu chưa. */
@@ -149,13 +174,20 @@ export class AvatarLayerStore {
 
   // ---------------------------------------------------------------- nội bộ
 
-  /** Ngoại hình THẬT SỰ vẽ: như `spec`, trừ khi tờ áo theo tên món tải lỗi thì là bộ theo bậc (hình cũ) thay vì chờ mãi / về bản dựng sẵn. */
-  private drawnSpec(spec: AvatarLookSpec): AvatarLookSpec {
+  /**
+   * Ngoại hình THẬT SỰ vẽ ở nhóm tờ `group`: như `spec`, trừ khi tờ áo theo tên món tải lỗi thì là bộ theo bậc (hình cũ) thay vì chờ mãi / về bản dựng sẵn. Lỗi tính cả ở tờ GỐC của món: món không có
+   * tờ nào thì mọi nhóm cùng lùi (không để đứng mặc áo món, đánh mặc áo bậc), và lỗi RIÊNG của tờ nhóm chiêu / chiêu cao chỉ lùi nhóm đó.
+   */
+  private drawnSpec(spec: AvatarLookSpec, group: string | null = null): AvatarLookSpec {
     const cu = outfitFallbackOf(spec, this.o.manifest);
-    return cu && this.missing.has(layerFilesOf(spec, this.o.manifest).outfit) ? cu : spec;
+    if (!cu) return spec;
+    const hong =
+      this.missing.has(layerFilesOf(spec, this.o.manifest).outfit) ||
+      (group !== null && this.missing.has(layerFilesOf(spec, this.o.manifest, group).outfit));
+    return hong ? cu : spec;
   }
 
-  private ensureLoading(lookKey: string): void {
+  private ensureLoading(lookKey: string, group: string | null = null): void {
     const spec = this.specs.get(lookKey);
     if (!spec) return;
     const now = this.clock();
@@ -176,13 +208,25 @@ export class AvatarLayerStore {
           if (this.anchors === slot) this.anchors = { state: "failed", at: this.clock() };
         });
     }
-    const drawn = this.drawnSpec(spec);
-    const files = new Set(Object.values(layerFilesOf(spec, this.o.manifest))); // kể cả tờ đang lỗi: hết `retryMs` thì thử lại
+    const drawn = this.drawnSpec(spec, group);
+    const byLayer = layerFilesOf(spec, this.o.manifest, group);
+    const files = new Set(Object.values(byLayer)); // kể cả tờ đang lỗi: hết `retryMs` thì thử lại
+    const ck = group ? `${lookKey}#${group}` : lookKey;
+    const grid = new Set<string>(); // tờ LƯỚI KHUNG (thân / hài / y phục...) của ngoại hình này: cắt lề theo ô khi giữ (#3007)
+    for (const [layer, file] of Object.entries(byLayer) as [LayerName, string][])
+      if (FRAME_GRID_LAYERS.has(layer)) grid.add(file);
     if (drawn !== spec) {
-      files.add(layerFilesOf(drawn, this.o.manifest).outfit);
-      this.filesOf.set(lookKey, [...files]); // chạm / bỏ tờ phải tính cả tờ ĐANG vẽ, không thì tờ thay thế bị bỏ ngay khi kho đầy
-      this.touch(lookKey);
+      const cu = layerFilesOf(drawn, this.o.manifest, group).outfit;
+      files.add(cu);
+      grid.add(cu);
+      this.filesOf.set(ck, [...files]); // chạm / bỏ tờ phải tính cả tờ ĐANG vẽ, không thì tờ thay thế bị bỏ ngay khi kho đầy
+      this.touch(ck);
+    } else if (group && !this.filesOf.has(ck)) {
+      // khoá của nhóm tờ này (`<khoá>#<nhóm>`): ghi nhớ tệp để chạm / bỏ tờ và xoá bản dựng khi tờ bị bỏ
+      this.filesOf.set(ck, [...files]);
+      this.touch(ck);
     }
+    const cell = cellOfSize(this.o.manifest.size);
     for (const file of files) {
       if (!this.stale(this.images.get(file) ?? null, now)) continue;
       const slot: Slot<LayerImage> = { state: "loading" };
@@ -195,8 +239,8 @@ export class AvatarLayerStore {
             this.fail(file);
             return;
           }
-          // dạng chỉ số màu khi đổi được (một byte / điểm thay vì bốn, #2580); không đổi được thì giữ RGBA
-          const kept = toIndexed(img) ?? img;
+          // dạng chỉ số màu khi đổi được (một byte / điểm thay vì bốn, #2580), tờ lưới khung còn cắt lề trống từng ô (#3007); không đổi được thì giữ RGBA
+          const kept = toStored(img, grid.has(file) ? cell : null);
           this.images.set(file, { state: "ready", value: kept });
           if (this.missing.delete(file)) this.recover(file);
           this.heldBytes += imageBytes(kept);
@@ -210,8 +254,8 @@ export class AvatarLayerStore {
 
   /** Tờ từng lỗi đã về: mọi khoá đang vẽ thay thế vì nó có khoá mới, dựng lại từ đầu bằng tờ của món. */
   private recover(file: string): void {
-    for (const [key, f] of this.fallback) {
-      if (f !== file) continue;
+    for (const [key, files] of this.fallback) {
+      if (!files.has(file)) continue;
       const spec = this.specs.get(key)!;
       const next = `${key}#`;
       this.specs.set(next, spec);

@@ -24,7 +24,6 @@ import {
   validateAiSource,
   webpChunks,
 } from "../scripts/check-credits.mjs";
-import robeItems from "./gfx/avatar/robe-items.json";
 import { NEGATIVE_PROMPT } from "../scripts/art/prompt-rules.mjs";
 
 describe("Rà soát tài sản và giấy phép (check-credits)", () => {
@@ -158,42 +157,39 @@ describe("SHA-256 của tài sản bên thứ ba (check-credits, #331)", () => {
   });
 });
 
-describe("Tài liệu rà soát khớp số tệp thật (M6, #411)", () => {
+describe("Tài liệu rà soát khớp tệp thật (M6, #411)", () => {
   const rootDir = path.resolve(__dirname, "../..");
   const { scanned } = auditAssets(path.resolve(rootDir, "CREDITS.md"));
   const doc = (rel: string) => fs.readFileSync(path.resolve(rootDir, rel), "utf8");
 
-  it("CREDITS.md mục 4 và docs/RA_SOAT_TAI_SAN.md ghi ĐÚNG số tệp tĩnh quét được (thêm tài sản mà quên cập nhật tài liệu thì đỏ)", () => {
-    expect(doc("CREDITS.md")).toContain(
-      `quét qua script tự động (\`npm run check:credits\`):** ${scanned.length} tệp`,
+  // Tên từng tệp đã do `auditAssets` canh; ở đây canh thêm THƯ MỤC: tệp tên chung chung (`manifest.json`...) trong thư mục mới không được ăn theo dòng của thư mục khác.
+  // Không đếm số tệp: con số viết tay làm mọi PR thêm hình xung đột nhau.
+  const thieuDong = (credits: string, dirs: string[]) =>
+    dirs.filter(
+      (d) => !credits.split("\n").some((l) => l.startsWith("|") && l.includes(`${ASSETS}${d}/`)),
     );
-    expect(doc("docs/RA_SOAT_TAI_SAN.md")).toContain(`(${scanned.length} tệp tĩnh`);
-    expect(doc("docs/RA_SOAT_TAI_SAN.md")).toContain(`**${scanned.length} tệp**`);
+  const ASSETS = "client/public/assets/";
+  const thuMuc = fs
+    .readdirSync(path.resolve(rootDir, ASSETS), { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => e.name);
+
+  it("mỗi thư mục con của assets/ có một hàng nguồn trong bảng của CREDITS.md", () => {
+    expect(thuMuc.length).toBeGreaterThanOrEqual(10);
+    expect(thieuDong(doc("CREDITS.md"), thuMuc)).toEqual([]);
+    expect(thieuDong(doc("CREDITS.md"), [...thuMuc, "thu-muc-la"])).toEqual(["thu-muc-la"]);
   });
 
-  it("số tệp theo thư mục khớp tài liệu: assets, icons 5, fonts 5; icon vật phẩm tính từ đĩa", () => {
+  it("biểu tượng ứng dụng 5 tệp, phông 5 tệp; tệp lẻ ngay dưới assets/ chỉ có tileset và atlas", () => {
     const under = (d: string) =>
       scanned.filter((f) => f.replace(/\\/g, "/").includes(`client/public/${d}/`));
-    const items = under("assets").filter((f) => f.replace(/\\/g, "/").includes("/items/"));
-    // `assets/ai/` (ảnh AI, mục 7 CREDITS.md / 2e RA_SOAT) tính trong "assets" nhưng đếm riêng
-    const ai = under("assets/ai");
-    expect(ai).toHaveLength(6); // login_bg.webp + 5 thẻ bản đồ (#513)
-    // `assets/avatar/` = gói hình ngoại hình theo lớp (L0, cỡ U 40x52; #2365 PR 1b), sao byte-giống `docs/art/ngoai-hinh/{l0,y-phuc,hai,ngoai-trang,mu,phu-kien}/<cỡ>/` (`goi-avatar-game.test.ts` canh); tính trong "assets" nhưng đếm riêng
-    const avatar = under("assets/avatar");
-    expect(avatar).toHaveLength(81 + robeItems.length * 2); // anchors.json + 2 thân + 2 kiểu hài x 2 + 6 mặt + 8 kiểu tóc x 2 + (6 + 3) bộ y phục x 2 + 2 áo choàng x 2 + 4 mũ + 6 phụ kiện x 2 + 14 kiếm; mỗi áo theo tên món đã tick thêm 2
-    // `assets/avatar-fx/` = sáu tờ vệt chiêu bám neo (cỡ U; #2365 PR 3), sao byte-giống `docs/art/ngoai-hinh/fx/<cỡ>/` (`goi-vet-game.test.ts` canh): mỗi tờ một `.json` + một `.png`
-    const vet = under("assets/avatar-fx");
-    expect(vet).toHaveLength(12);
-    // 3 tệp tĩnh: tileset.png, atlas.png, atlas.json
-    expect(under("assets")).toHaveLength(items.length + ai.length + avatar.length + vet.length + 3);
     expect(under("icons")).toHaveLength(5);
     expect(under("fonts")).toHaveLength(5);
-    expect(items.length).toBe(
-      scanFiles(path.resolve(rootDir, "client/public/assets/items")).length,
-    );
-    const credits = doc("CREDITS.md");
-    expect(credits).toContain(`\`client/public/assets/\`: ${under("assets").length} tệp`);
-    expect(credits).toContain(`${items.length} biểu tượng vật phẩm`);
+    const le = fs
+      .readdirSync(path.resolve(rootDir, ASSETS), { withFileTypes: true })
+      .filter((e) => e.isFile())
+      .map((e) => e.name);
+    expect(le.sort()).toEqual(["atlas.json", "atlas.png", "tileset.png"]);
   });
 
   it("mọi icon vật phẩm có một hàng trong bảng của docs/RA_SOAT_TAI_SAN.md (thiếu hàng thì đỏ)", () => {
@@ -237,6 +233,12 @@ const ORIGINAL_SKILL_IDS: string[] = [
   "xich_phong_an_toa",
   "hao_quang_chieu_the",
   "loi_kiep_giang_the",
+  // 6 chiêu Băng + Phong DẠNG MỚI (CT9 lát 2 #1054, G): 5 chiêu GỐC Tiên Giới (han_thi_chuong là nguồn VKTT, khai ở bảng NGUON_NOI_DUNG), mỗi chiêu một hình (vùng, đạn bay, bẫy, chiêu vận)
+  "bang_tien_vu",
+  "han_tiem_phuc",
+  "phong_lam_phuc",
+  "cuong_phong_vu",
+  "phong_huyen_hao",
   // 3 chiêu none (vô sắc) cảnh giới cao Đợt 10 (#2039): VKTT không có công pháp `canh_gioi` 6-8 nên ô none r7/r8/r9 lấp bằng chiêu GỐC (hư không / hồn ma), hình cone/zone/ground cũ
   "huyen_hon_tru_mo",
   "vong_xuyen_hu_mo",
@@ -990,6 +992,33 @@ describe("Ảnh do AI sinh: nguồn, băm, siêu dữ liệu, dòng CREDITS (che
       delete copy[k];
       expect(validateAiSource(copy).length, `thiếu ${k}`).toBeGreaterThan(0);
     }
+  });
+
+  it("FLUX.3 Klein là model thứ hai được phép (mục 109): ghim băm + giấy phép, không prompt âm; tên FLUX với băm khác hoặc bản khác bị từ chối", () => {
+    // Băm viết LẠI ở đây (đối chiếu `sha256sum` của tệp trên máy chủ 26/12), không suy từ tập hằng
+    const FLUX = "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2";
+    const model = {
+      name: "flux3-image-klein-int8-convrot.safetensors",
+      sha256: FLUX,
+      license: "FLUX Kommunity License",
+    };
+    const v = (over: Record<string, unknown>) =>
+      validateAiSource(
+        validSource(ASSET, HEX, {
+          model,
+          prompt: "Detailed pixel art character portrait, no text",
+          negativePrompt: "",
+          ...over,
+        }),
+      );
+    expect(v({})).toEqual([]);
+    expect(v({ model: { ...model, sha256: HEX } }).join()).toContain("FLUX_KLEIN_SHA256");
+    expect(v({ model: { ...model, license: undefined } }).join()).toContain("model.license");
+    expect(v({ model: { ...model, name: "flux1-dev.safetensors" } }).join()).toContain(
+      "không phải SDXL base hay FLUX.3 Klein",
+    );
+    expect(v({ negativePrompt: "blurry" }).join()).toContain("cfg 1");
+    expect(v({ lora: ["x.safetensors"] }).join()).toContain("lora");
   });
 
   it("pngChunks / webpChunks / auditImageMetadata đọc đúng khối và từ chối ảnh hỏng", () => {

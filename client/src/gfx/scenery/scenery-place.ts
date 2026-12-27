@@ -10,6 +10,7 @@
  * Vật không chặn tính bằng catalog đầy đủ rồi LỌC theo ưu tiên và làm THƯA bằng cùng giá trị băm (không gieo lại: vị trí vật còn lại không đổi).
  */
 import { DEFAULT_MAP_ID, NPCS, T, TILE } from "@tien-gioi/shared";
+import { townDist } from "../../map-town";
 import type { Tier } from "../quality";
 import { hash01, hashId } from "../map-decor";
 import {
@@ -233,7 +234,7 @@ function* placeAllGen(
   const bigRects: { x0: number; y0: number; x1: number; y1: number }[] = [];
 
   const flipOf = (x: number, y: number): boolean =>
-    ((Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) & 1) === 1;
+    !catalog.noFlip && ((Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) & 1) === 1;
   const variantOf = (k: SceneryKind, x: number, y: number): number => {
     const n = k.frames.length;
     if (n === 1) return 0;
@@ -251,7 +252,9 @@ function* placeAllGen(
   const sigOf = (k: SceneryKind, v: number): number => kindIndex.get(k.id)! * 32 + v + 1;
   const sigAt = (x: number, y: number): number =>
     x < 0 || y < 0 || x >= w || y >= h ? 0 : sig[y * w + x]!;
+  // không lật thì mất một nửa số hình: hai ô KỀ nhau cùng khung đã thấy lặp, không đợi tới ba ô liền
   const repeats = (x: number, y: number, sg: number): boolean =>
+    (catalog.noFlip === true && (sigAt(x - 1, y) === sg || sigAt(x, y - 1) === sg)) ||
     (sigAt(x - 1, y) === sg && sigAt(x - 2, y) === sg) ||
     (sigAt(x, y - 1) === sg && sigAt(x, y - 2) === sg);
 
@@ -557,9 +560,8 @@ function whereOk(
     d2 >= lo * lo * TILE * TILE && d2 <= hi * hi * TILE * TILE;
   switch (where) {
     case "quanh_tran": {
-      if (map.townPx.r <= 0) return false;
-      const r = map.townPx.r / TILE;
-      return between(cellDist2(x, y, map.townPx.x, map.townPx.y), r + 3, r + 10);
+      const d = townDist(map, (x + 0.5) * TILE, (y + 0.5) * TILE);
+      return d >= 3 * TILE && d <= 10 * TILE; // không có trấn thì d vô hạn
     }
     case "doc_duong":
       return (z & ZONE_ROAD) === 0 && roadAdjacent(zones, w, h, x, y);

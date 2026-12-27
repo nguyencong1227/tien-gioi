@@ -140,16 +140,29 @@ function clip(s: string): string {
   return s.length > MAX_DETAIL_CHARS ? s.slice(0, MAX_DETAIL_CHARS) + "…" : s;
 }
 
+/** Một dòng cho sự kiện `Network.loadingFailed`: đường dẫn (bỏ máy chủ / query), loại, lý do của Chrome. */
+export function netErrorLine(
+  url: string | undefined,
+  p: { requestId?: string; type?: string; errorText?: string; canceled?: boolean },
+): string {
+  const where = url ? url.replace(/^[a-z]+:\/\/[^/]*/i, "").replace(/[?#].*$/, "") : p.requestId;
+  return `NET ${where} ${p.type ?? "?"} ${p.errorText || "failed"}${p.canceled ? " (canceled)" : ""}`;
+}
+
 /**
  * Định dạng chi tiết findings + console errors của MỘT bước thành các dòng in ra stdout — để log CI đọc được ngay bước nào / lỗi gì.
  * Trước đây `play.ts` chỉ in SỐ lượng findings; artifact CI (`e2e-logs-shard-1`) KHÔNG chứa `manifest.json` nên mỗi lượt đỏ là hộp đen,
  * không biết bước nào hết giờ (bài học A, #2326). Gọi CHỈ khi bước ĐỎ (`!r.ok`); KHÔNG đổi hành vi lúc xanh. THUẦN.
  * Mỗi finding một dòng `finding <kind>: <detail>`; console errors tối đa 3 dòng đầu. Test đột biến ở `manifest.test.ts`.
  */
-export function formatStepFindings(r: Pick<StepResult, "findings" | "consoleErrors">): string[] {
+export function formatStepFindings(
+  r: Pick<StepResult, "findings" | "consoleErrors"> & Partial<Pick<StepResult, "networkErrors">>,
+): string[] {
   const lines: string[] = [];
   for (const f of r.findings) lines.push(`    finding ${f.kind}: ${clip(f.detail)}`);
   for (const e of r.consoleErrors.slice(0, 3)) lines.push(`    console: ${clip(e)}`);
+  // Lỗi mạng cũng làm bước đỏ (`ioErrorsBlockOk`): không in thì log CI chỉ thấy "findings 0 | console 0".
+  for (const e of (r.networkErrors ?? []).slice(0, 3)) lines.push(`    network: ${clip(e)}`);
   return lines;
 }
 

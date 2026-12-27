@@ -103,6 +103,25 @@ export function theDau() {
   ];
 }
 
+/** Hài nhân theo mẫu HM đã duyệt (mục 115 điểm 3): thẻ kèm bản trước (`hien-tai.png`, ảnh TĨNH cùng dải khung, không sinh lại) để so trước | sau. */
+const HAI_TRUOC = "bản trước bị trả về: ống chân trơ ra, hai bàn chân chập nhau, chưa có góc chéo";
+const HAI_CU = /^HAI-(0[4-9]|1\d)$/;
+/**
+ * Món đã được tick T rồi mới vẽ lại theo góp ý: `T.png` là ảnh TĨNH của bản đã duyệt (không sinh lại), bản mới (mã vẽ `<mã>u` ở bảng `*_U`) vào phương án U; mã trần vẫn vẽ bản đã duyệt nên gói game và gói 8 hướng sinh lại được.
+ * Trang duyệt so theo NGÀY nên sửa đè T trong cùng ngày thì vẫn hiện "đã duyệt", người dùng không được hỏi lại. Giá trị: chú thích của bản T.
+ */
+export const VE_LAI_SAU_DUYET = {
+  "MU-18":
+    "đầu hổ tai tròn, vằn trán, răng nanh trên trán, vạt vằn che gáy. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+  "TOC-42":
+    "tóc búi xoè như quạt sau đỉnh đầu, nan vàng, mép ngọc. Khung 40x52: đứng 4, đi phải 6, đi lên 6; màu tóc và dây đổi theo người chơi",
+  "VK-30":
+    "mâu lưỡi lượn ba khúc như rắn trườn, sống trắng. Khung 40x52: đứng 4, chém phải 5, quét ngang 4, giơ tay niệm 4",
+};
+/** Mã vẽ mà thẻ `ma` dùng: món đang chờ tick lại thì vẽ bản U (`42u`...), mã trần luôn là bản đã duyệt. */
+export const maVe = (the, m) => (the in VE_LAI_SAU_DUYET ? `${m}u` : m);
+/** Tên ảnh của thẻ mà mã sinh ra. */
+export const anhSinh = (ma) => (ma in VE_LAI_SAU_DUYET ? "U.png" : "T.png");
 /** Ghi các thẻ `{ ma, doi_tuong, khung, chu_thich }` vào thư mục trang duyệt, giữ nguyên mọi mã khác của manifest. */
 export function ghiThe(dir, ds, ngay) {
   const file = path.join(dir, "manifest.json");
@@ -111,21 +130,32 @@ export function ghiThe(dir, ds, ngay) {
     : { phien_ban: 1, ma: {} };
   for (const t of ds) {
     fs.mkdirSync(path.join(dir, t.ma), { recursive: true });
-    fs.writeFileSync(path.join(dir, t.ma, "T.png"), ghep(t.khung).toPNG());
+    fs.writeFileSync(path.join(dir, t.ma, anhSinh(t.ma)), ghep(t.khung).toPNG());
+    const chung = {
+      co_goc: [t.khung[0].w, t.khung[0].h],
+      so_khung: t.khung.length,
+      ...(t.dong_tac && { dong_tac: t.dong_tac }),
+      ngay: t.ngay ?? ngay,
+    };
+    const T = {
+      chu: "T",
+      ten: HAI_CU.test(t.ma) ? "theo mẫu HM" : "tự làm v1",
+      anh: `${t.ma}/T.png`,
+    };
+    const cu = VE_LAI_SAU_DUYET[t.ma];
+    const U = { chu: "U", ten: "vẽ lại theo góp ý", anh: `${t.ma}/U.png` };
     manifest.ma[t.ma] = {
       doi_tuong: t.doi_tuong,
       nhom: "NV",
-      phuong_an: [
-        {
-          chu: "T",
-          ten: "tự làm v1",
-          anh: `${t.ma}/T.png`,
-          chu_thich: t.chu_thich,
-          co_goc: [t.khung[0].w, t.khung[0].h],
-          so_khung: t.khung.length,
-          ngay,
-        },
-      ],
+      ...(HAI_CU.test(t.ma) && {
+        hien_tai: { anh: `${t.ma}/hien-tai.png`, chu_thich: HAI_TRUOC },
+      }),
+      phuong_an: cu
+        ? [
+            { ...T, chu_thich: cu, ...chung },
+            { ...U, chu_thich: t.chu_thich, ...chung },
+          ]
+        : [{ ...T, chu_thich: t.chu_thich, ...chung }],
     };
   }
   // `co_goc` viết trên một dòng như Prettier

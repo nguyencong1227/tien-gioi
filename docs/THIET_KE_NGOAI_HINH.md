@@ -29,7 +29,7 @@ Thứ tự vẽ từ dưới lên trên (`z`) của bảng dưới là thứ t�
 | --- | --- | --- | --- | --- | --- |
 | 1 | `cloak` phần sau | chung thân | ngoại trang | 3 | (D); phần trước (vạt, dây) là lớp phụ cùng mã |
 | 2 | `hair` phần sau | chung đầu | gốc | 8 kiểu x 12 màu | màu tóc = bảng màu `HAIR_COLORS` (D) |
-| 3 | `body` | riêng mỗi giới | gốc | 8 tông da | thân trần theo `skin` (D) |
+| 3 | `body` | riêng mỗi giới | gốc | 12 tông da | thân trần theo `skin` (D) |
 | 4 | `legs` | riêng mỗi giới | ngoại trang | 0 (đợt 2) | quần / váy lót dưới y phục |
 | 5 | `boots` | riêng mỗi giới | ngoại trang | 4 | (D) |
 | 6 | `outfit` | riêng mỗi giới | ngoại trang / theo áo bào | 6 + 1 bộ theo từng bậc áo bào | (D), mục 4.3 |
@@ -113,7 +113,7 @@ Một nguyên tắc: **ngoại trang là danh dự và sưu tầm, không là s�
 
 | Nguồn | Ví dụ | Đợt |
 | --- | --- | --- |
-| `start` (miễn phí) | bộ khởi đầu mỗi ô, 8 tông da, 12 màu tóc, 16 màu nhuộm | 1 |
+| `start` (miễn phí) | bộ khởi đầu mỗi ô, 12 tông da, 12 màu tóc, 16 màu nhuộm | 1 |
 | `shop` (Linh thạch, NPC phục sức ở Lạc Hà Trấn) | kiểu tóc / mũ / áo thường | 1 |
 | `achievement` (thành tựu, kể cả luân hồi, trùm, khám phá) | áo choàng "Phá Hàn", mũ "Tiên Phong" (danh hiệu cùng bộ) | 1 |
 | `quest` (nhiệm vụ nhánh / chuỗi truyện) | trang phục nhân vật theo truyện (nội dung gốc / Vạn Kiếp theo mục 75) | 1 |

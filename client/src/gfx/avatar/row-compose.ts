@@ -2,17 +2,24 @@
 // và lớp Phaser dùng. Thuần (không Phaser / DOM). Khung thứ `i` nằm ở `ox + i * rộng khung`; dùng bảng tra màu đã nhớ theo định danh bảng nhuộm của `compose.ts`
 // nên ghép cả hàng chỉ dựng bảng tra một lần cho mỗi bảng nhuộm (không phải mỗi lớp mỗi khung).
 import type { AvatarDir } from "@tien-gioi/shared";
-import type { AvatarAnchors, BakedDir } from "./anchors";
-import { composeFrameInto, type LayerImages, type LayerPalettes, type RawImage } from "./compose";
+import type { AvatarAnchors } from "./anchors";
+import { bakedRowOf8, type Dir8 } from "./dir8";
+import {
+  composeFrameInto,
+  NO_PAD,
+  type CellPad,
+  type LayerImages,
+  type LayerPalettes,
+  type RawImage,
+} from "./compose";
 
 /** Số khung của hàng `(dir, anim)` theo bảng neo; 0 nếu hoạt ảnh / hướng không có (người gọi giữ bản dựng sẵn). `left` đếm theo `right`. */
-export function rowFrameCount(anchors: AvatarAnchors, dir: AvatarDir, anim: string): number {
-  const baked: BakedDir = dir === "left" ? "right" : (dir as BakedDir);
-  return anchors.frames.get(baked)?.get(anim)?.length ?? 0;
+export function rowFrameCount(anchors: AvatarAnchors, dir: AvatarDir | Dir8, anim: string): number {
+  return anchors.frames.get(bakedRowOf8(dir).row)?.get(anim)?.length ?? 0;
 }
 
 /**
- * Ghép cả hàng vào `dst` tại `(ox, oy)` (góc trên-trái khung đầu), mỗi khung `anchors.frame.w` rộng; vùng đích nên được xoá trước. Trả số khung đã ghép
+ * Ghép cả hàng vào `dst` tại `(ox, oy)` (góc trên-trái ô đầu), mỗi ô `anchors.frame.w + 2 * pad.x` rộng (`pad`: lề quanh khung, xem `CellPad`); vùng đích nên được xoá trước. Trả số khung đã ghép
  * (0 = hàng không có trong bảng neo: KHÔNG ghi gì). Đích nhỏ hơn hàng thì phần ngoài bị cắt êm (như `composeFrameInto`).
  */
 export function composeRowInto(
@@ -22,12 +29,13 @@ export function composeRowInto(
   anchors: AvatarAnchors,
   images: LayerImages,
   palettes: LayerPalettes,
-  dir: AvatarDir,
+  dir: AvatarDir | Dir8,
   anim: string,
+  pad: CellPad = NO_PAD,
 ): number {
   const n = rowFrameCount(anchors, dir, anim);
-  const fw = anchors.frame.w;
+  const cw = anchors.frame.w + 2 * pad.x;
   for (let f = 0; f < n; f++)
-    composeFrameInto(dst, ox + f * fw, oy, anchors, images, palettes, dir, anim, f);
+    composeFrameInto(dst, ox + f * cw, oy, anchors, images, palettes, dir, anim, f, pad);
   return n;
 }

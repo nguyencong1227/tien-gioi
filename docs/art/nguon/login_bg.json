@@ -1,64 +1,62 @@
 {
   "asset": "client/public/assets/ai/login_bg.webp",
-  "finalSha256": "660925fb6ec43c3af89af2361b97787bf0e6084d02e4c84eaf7930c86f177599",
-  "rawSha256": "dfa1c42d0f9ec836425c86199391cc8f2fc236131442176f406ed974cd541407",
-  "rawFile": "/mnt/data/comfyui/output/login_bg_raw_04_00001_.png (ngoài repo; ảnh thô được chọn nên chuyển sang thư mục chosen/ ở /mnt/data, repo chỉ giữ băm)",
+  "finalSha256": "fb4a120c5aadbe6e225812b6bf38b4e5b8d822bcc647adc5fe10c989f2f457e1",
+  "rawSha256": "90cf50993f8385d796776740bf1a106bf65138e5dcab9051ea5b6fdcc0704b53",
+  "rawFile": "/mnt/data/comfyui/ComfyUI/output/nen-login_bg-11_00001_.png (ngoài repo; repo chỉ giữ băm)",
   "model": {
-    "name": "sd_xl_base_1.0.safetensors",
-    "sha256": "31e35c80fc4829d14f90153f4c74cd59c90b779f6afe05a74cd6120b893f7e5b"
+    "name": "flux3-image-klein-int8-convrot.safetensors",
+    "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2",
+    "license": "FLUX Kommunity License"
   },
   "lora": [],
   "comfyui": {
-    "comfyui": "0.43.2",
-    "python": "3.12.16",
-    "pytorch": "2.14.1+cu130",
-    "driver": "615.71.09",
+    "comfyui": "0.48.2",
     "gpu": "NVIDIA GeForce RTX 5060 8 GB"
   },
   "workflow": {
-    "path": "scripts/art/gen-raw-pilot.mjs",
-    "sha256": "9236af12ee5c67e6e34ffdf055ef2449781744b901ab4c1178b71f79d757a2c9",
-    "note": "Workflow dựng trong hàm buildWorkflow của script này (băm của tệp ở thời điểm ghi nguồn): KSampler euler / normal, 25 bước, cfg 7, denoise 1, ảnh trống 1024x1024, VAE trong checkpoint.",
+    "path": "~/TT/ops/chan-dung/tao-nen.py",
+    "sha256": "09beaa83c9434e7300e8221b05db0b9c44aac3fe0473f4202a32664133a53388",
+    "note": "Script gửi đồ thị ComfyUI, nằm ngoài repo ở máy chủ của nhóm (điều phối chạy ngày 26/12/2026).",
     "params": {
-      "sampler": "euler",
-      "scheduler": "normal",
-      "steps": 25,
-      "cfg": 7,
+      "sampler": "er_sde",
+      "scheduler": "simple",
+      "steps": 16,
+      "cfg": 1,
       "denoise": 1,
       "width": 1024,
       "height": 1024
     }
   },
-  "prompt": "sacred peak at dawn overlooking vast sea of clouds, traditional ancient wooden cultivation pagoda on edge of cliff, flying spirit cranes in distance, gentle sunlight illuminating morning mist, calm meditative ambience, oriental landscape painting, no people, no text",
-  "negativePrompt": "text, letters, words, watermark, signature, logo, cjk, chinese characters, blurry, lowres, distorted, modern, futuristic, photorealistic human face, western fantasy",
-  "seed": 2026111504,
+  "prompt": "Painterly soft ink wash and gouache landscape illustration for an eastern mountain cultivation fantasy game, rich atmospheric depth, luminous mist, refined brushwork, harmonious muted colours, highly detailed, cinematic composition. A sacred peak at dawn above a vast sea of clouds, an ancient wooden multi-tiered pagoda on the edge of a cliff with a twisted pine, floating rock islands with thin waterfalls in the distance, a few white cranes gliding, gentle golden sunlight through the morning mist, calm open sky in the centre. No people, no text, no letters, no frame.",
+  "negativePrompt": "",
+  "seed": 11,
   "postProcess": [
     {
       "script": "client/scripts/art/hau-ky-webp.py",
       "params": {
         "crop": null,
         "size": null,
-        "quality": 86,
+        "quality": 66,
         "method": 6
       },
       "result": {
         "width": 1024,
         "height": 1024,
-        "bytes": 73974,
+        "bytes": 116952,
         "chunks": ["VP8 "],
         "pillow": "10.2.0",
         "libwebp": "1.3.2"
       },
-      "note": "Chỉ mã hoá lại thành WebP sạch (không cắt, không đổi cỡ, không EXIF / XMP / ICC). Tất định: cùng ảnh thô + tham số + Pillow / libwebp cho cùng finalSha256."
+      "note": "Chỉ mã hoá lại thành WebP sạch (không cắt, không đổi cỡ)."
     }
   ],
   "reviewed": {
-    "by": "Dev B (Claude Code, chạy đêm)",
-    "date": "2026-11-17",
+    "by": "Dev N (Claude Code, chạy đêm)",
+    "date": "2026-12-26",
     "noText": true,
     "noOtherGameLikeness": true,
-    "note": "Xem cả ảnh và bốn góc phóng 200 % (Lanczos): không chữ, không ký tự giả, không người, không logo / chữ ký. Phong cảnh tháp gỗ + biển mây, không lấy nhân vật / phong cách của game nào. Chọn ảnh số 4 trong 4 ảnh nháp vì ít chi tiết, màu dịu, nén nhỏ nhất và hợp trấn Lạc Hà."
+    "note": "Hình do điều phối chọn, người dùng đã duyệt (QUYET_DINH_M3 mục 109). Dev N xem cả ảnh ở cỡ dùng thật và phóng các chỗ nghi có chữ: không thấy chữ, ký tự giả, chữ ký hay người trong ảnh cuối."
   },
-  "date": "2026-11-15",
+  "date": "2026-12-26",
   "use": "Nền màn đăng nhập (client/src/style.css, body:has(#login:not([hidden])))"
 }

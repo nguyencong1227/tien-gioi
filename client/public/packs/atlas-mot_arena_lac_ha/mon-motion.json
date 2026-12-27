@@ -1,0 +1,1 @@
+{"thanh_xa":{"v":1,"w":64,"h":64,"idle":{"n":4,"ms":220},"walk":{"n":8,"ms":90,"stride":16.4},"run":{"n":6,"ms":70,"stride":16.4},"attack":{"n":6,"ms":75,"hit":3},"hurt":{"n":3,"ms":90},"die":{"n":6,"ms":110},"special":{"n":6,"ms":130,"name":"Quật đuôi","everyMs":9000}}}

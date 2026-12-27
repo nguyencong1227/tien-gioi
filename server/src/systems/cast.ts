@@ -7,6 +7,7 @@ import {
   PLAYER_RADIUS,
   SKILL_BY_ID,
   SKILL_LIMITS,
+  SKILL_TIER_MAX,
   elementMult,
   parseCast,
   realmLabel,
@@ -346,6 +347,7 @@ export function cast(w: World, sid: string, raw: unknown) {
     y: p.y,
     angle: m.angle,
     range: fxRange(def),
+    lv: Math.min(SKILL_TIER_MAX, Math.max(1, Math.floor(level))), // thang hào nhoáng (#2887): chỉ để vẽ
   });
   // CHIÊU VẬN (CT5 lát 2): tiêu hao + hồi chiêu đã tính ở trên, `fx cast` đã báo cho người ở gần; hiệu ứng hình + sát thương chỉ tới LÚC ĐÁP (`tickWindup` gọi `release`)
   const wind = windupMsOf(def);

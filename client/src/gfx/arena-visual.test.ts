@@ -2,12 +2,22 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { ARENA_MAPS, MAPS, T, TILE, getMap, mapDefFromTiled } from "@tien-gioi/shared";
+import {
+  ARENA_MAPS,
+  LINH_HU_MAP_ID,
+  MAPS,
+  T,
+  TILE,
+  getMap,
+  mapDefFromTiled,
+} from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
+import { nuongHinh } from "../../scripts/canh-quan/nuong-hinh";
 import { arenaSceneryCatalog, buildsVisualInPlace, visualFromTiles } from "./arena-visual";
 import { sanitizeVisualMap } from "./map-visual";
 import { mapArtId, mapPackId } from "./packs";
 import { SceneryJob } from "./scenery/scenery-job";
+import { npcSpotsOf, placeScenery } from "./scenery/scenery-place";
 import { blockingScenes } from "./scenery/scenery-sprite";
 import { sceneryFromPackJson } from "./scenery/scenery-pack";
 
@@ -25,6 +35,14 @@ describe("visualFromTiles", () => {
     );
     expect(baked).not.toBeNull();
     expect(visualFromTiles(def.tiles!, def.w, def.h)).toEqual(baked);
+  });
+  it("Linh Hư Bí Cảnh (sinh theo seed): visual.json khớp từng byte bản nướng lại từ lưới ô", () => {
+    expect(
+      fs.readFileSync(
+        path.join(root, `client/public/packs/map-${LINH_HU_MAP_ID}/visual.json`),
+        "utf8",
+      ),
+    ).toBe(nuongHinh(LINH_HU_MAP_ID));
   });
 });
 
@@ -64,16 +82,42 @@ describe("đấu trường dùng hình vùng gốc", () => {
 describe("arenaSceneryCatalog", () => {
   it("bỏ ĐÚNG vật cảnh không chặn (đình, tượng...) và vật cao hơn 2 ô, giữ cây, đá thấp, thảm và phần còn lại của catalog", () => {
     const c = sceneryFromPackJson(
-      json("client/public/packs/map-lac_ha/scenery.json"),
-      "lac_ha",
+      json("client/public/packs/map-hac_phong/scenery.json"),
+      "hac_phong",
     )!.catalog;
-    const low = c.kinds.filter((k) => k.height <= 2);
-    expect(low.length).toBeLessThan(c.kinds.length); // Lạc Hà có cây cao, ca này không rỗng
+    const low = c.kinds.filter((k) => k.height <= 2 && (k.group !== "canh" || k.blocks));
+    expect(low.length).toBeLessThan(c.kinds.length); // Hắc Phong có cây cao lẫn cây nền thấp, ca này không rỗng
     const rock = low.find((k) => k.group === "canh" && k.blocks)!;
-    const kinds = [...c.kinds, { ...rock, id: "lac_ha.canh.dinh_thu", blocks: false }];
+    const kinds = [...c.kinds, { ...rock, id: "hac_phong.canh.dinh_thu", blocks: false }];
     const out = arenaSceneryCatalog({ ...c, kinds });
     expect(out).toEqual({ ...c, kinds: low });
     expect(new Set(out.kinds.map((k) => k.group))).toEqual(new Set(["cay", "tham", "canh"]));
+  });
+});
+
+describe("bí cảnh Linh Hư lọc catalog của chính nó", () => {
+  const id = LINH_HU_MAP_ID;
+  const map = getMap(id)!;
+  const goc = sceneryFromPackJson(json(`client/public/packs/map-${id}/scenery.json`), id)!.catalog;
+
+  it("không cây / vật nào cao hơn 2 ô (che cảnh báo đòn trùm), dù gói có cổ thụ 4 ô; cảnh điểm nhấn thấp vẫn được vẽ ở mọi bậc", () => {
+    expect(Math.max(...goc.kinds.map((k) => k.height))).toBe(4); // ca này không rỗng
+    const loc = arenaSceneryCatalog(goc, true);
+    expect(Math.max(...loc.kinds.map((k) => k.height))).toBe(2);
+    expect(loc.kinds.filter((k) => k.free)).toEqual(goc.kinds.filter((k) => k.free));
+    for (const tier of ["low", "mid", "high", "ultra"] as const) {
+      const set = placeScenery(map, loc, tier, npcSpotsOf(id));
+      const o = (nhom: readonly { kind: { w: number; d: number } }[]) =>
+        nhom.reduce((n, p) => n + p.kind.w * p.kind.d, 0);
+      const dem = (t: number) => map.tiles.reduce((n, v) => n + (v === t ? 1 : 0), 0);
+      expect(o(set.objects.filter((p) => p.kind.group === "cay"))).toBe(dem(T.Tree));
+      expect(o(blockingScenes(set))).toBe(dem(T.Rock));
+      expect(set.floor.filter((p) => p.kind.free).length, tier).toBeGreaterThan(0);
+    }
+  });
+
+  it("đấu trường mượn hình vùng gốc thì vẫn bỏ cảnh điểm nhấn", () => {
+    expect(arenaSceneryCatalog(goc).kinds.some((k) => k.free)).toBe(false);
   });
 });
 
@@ -87,10 +131,10 @@ describe("nối ở WorldScene", () => {
   it("đấu trường dựng lớp hình tại chỗ và rải bằng catalog đã lọc", () => {
     expect(src).toMatch(/buildsVisualInPlace\(kind\)\s*\? Promise\.resolve\(visualFromTiles\(/);
     expect(src).toMatch(
-      /buildsVisualInPlace\(this\.map\.def\.kind\)\s*\? arenaSceneryCatalog\(tc\.catalog\)\s*: tc\.catalog/,
+      /buildsVisualInPlace\(this\.map\.def\.kind\)\s*\? arenaSceneryCatalog\(tc\.catalog, mapArtId\(id\) === id\)\s*: tc\.catalog/,
     );
     expect(
       (["arena", "hidden", "world", "dungeon", undefined] as const).map(buildsVisualInPlace),
-    ).toEqual([true, true, false, false, false]);
+    ).toEqual([true, true, false, true, false]);
   });
 });

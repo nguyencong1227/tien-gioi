@@ -2,7 +2,15 @@
 // Giao diện trang duyệt đồ hoạ (QUYET_DINH_M3 mục 74 / 77). Mọi chữ lấy từ dữ liệu (tên, ghi chú, chú thích) đều đặt bằng `textContent` / thuộc tính, KHÔNG dùng innerHTML.
 // Tick là duyệt: bấm một phương án (hoặc "Giữ hình hiện tại") là máy chủ ghi ngay vào tệp quyết định và gửi thư cho Dev I và Dev A; bấm "Bỏ duyệt" để rút lại.
 // Bản "tự làm" của Dev I (phương án T-Z, #1831) hiện NGAY CẠNH hình hiện tại; nhiều khung thì có bản xem chạy; nền ô caro / tối / sáng để thấy viền và nền trong suốt.
-import { banDangHien, banMoi, conHieuLuc, daDuyetThe, khoaBan, laTuLam } from "./trang-thai.js";
+import {
+  banDangHien,
+  banMoi,
+  conHieuLuc,
+  daDuyetThe,
+  khoaBan,
+  laTuLam,
+  trangDen,
+} from "./trang-thai.js";
 
 const PAGE = 12;
 const $ = (id) => document.getElementById(id);
@@ -375,6 +383,37 @@ function ve() {
     box.append(h("p", { class: "khuyen-nghi", text: "Không có mã nào khớp bộ lọc." }));
 
   const nav = $("phan-trang");
+  // Ô nhập số trang (#2841, mục 101): gõ số rồi bấm "Đến" hoặc Enter; ngoài khoảng thì kẹp, trống / không phải số thì giữ trang (`trangDen`). Chỉ `textContent` / thuộc tính, giữ CSP.
+  const oSo = h("input", {
+    type: "text",
+    id: "phan-trang-so",
+    class: "phan-trang-so",
+    inputmode: "numeric",
+    pattern: "[0-9]*",
+    autocomplete: "off",
+    spellcheck: "false",
+    size: String(String(soTrang).length + 1),
+    value: String(state.trang + 1),
+    "aria-label": `Số trang, từ 1 đến ${soTrang}`,
+    on: {
+      keydown: (e) => {
+        if (e.key !== "Enter" || e.isComposing) return; // Enter chốt chữ của bộ gõ không được tính là "Đến"
+        e.preventDefault();
+        den();
+      },
+    },
+  });
+  const den = () => {
+    const dich = trangDen(oSo.value, state.trang, soTrang);
+    if (dich === state.trang) {
+      oSo.value = String(state.trang + 1); // giữ trang: trả ô về số đang xem
+      return;
+    }
+    doiTrang(dich);
+    const moi = $("phan-trang-so");
+    moi.focus({ preventScroll: true }); // gõ tiếp số khác ngay được
+    moi.select();
+  };
   nav.replaceChildren(
     h("button", {
       type: "button",
@@ -382,7 +421,10 @@ function ve() {
       disabled: state.trang === 0,
       on: { click: () => doiTrang(state.trang - 1) },
     }),
-    h("span", { text: `Trang ${state.trang + 1} / ${soTrang} (${ds.length} mã)` }),
+    h("span", { text: "Trang" }),
+    oSo,
+    h("span", { text: `/ ${soTrang} (${ds.length} mã)` }),
+    h("button", { type: "button", text: "Đến", on: { click: den } }),
     h("button", {
       type: "button",
       text: "Sau ›",

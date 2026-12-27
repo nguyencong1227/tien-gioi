@@ -1,0 +1,26 @@
+{
+  "ma": "AT-303",
+  "id": "lang_danh",
+  "tep": "AT-303-1.flac",
+  "loai": "tieng",
+  "model": [
+    "checkpoints/stable_audio_3_small_sfx.safetensors",
+    "text_encoders/t5gemma_b_b_ul2.safetensors"
+  ],
+  "giay_phep": "Stable Audio 3 Small SFX (Stability AI Community License) - được dùng thương mại khi doanh thu dưới 1 triệu USD / năm",
+  "loi_nhac": "wolf snarl and bite, short, aggressive",
+  "giay": 2,
+  "seed": 1,
+  "buoc": 8,
+  "cong_cu": "ComfyUI trên nguyencong, ~/TT/ops/bin/tao-am-thanh",
+  "ngay": "2026-12-26 13:20",
+  "giay_tep": 2.04,
+  "giay_bat_dau_co_tieng": 0,
+  "giay_het_tieng": 1.25,
+  "loi_nhac_tranh": "music, melody, speech, voice, distortion, clipping, low quality",
+  "cat": {
+    "tu_giay": 0.19,
+    "dai_giay": 1.01,
+    "diem": 0.93
+  }
+}

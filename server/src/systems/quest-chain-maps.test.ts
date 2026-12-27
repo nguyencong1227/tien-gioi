@@ -9,6 +9,7 @@ import {
   HO_LAM_HAI_ID,
   LANG_HOANG_ID,
   LIET_HO_HOANG_ID,
+  MA_XA_HOANG_ID,
   UY_VAN_ID,
   TRIEU_KHU_ID,
   U_HON_DIEN_ID,
@@ -62,6 +63,8 @@ function fourRooms() {
     [HO_LAM_HAI_ID]: mk(HO_LAM_HAI_ID),
     // Phòng thứ mười hai (#2496): trạm trưởng Tranh Cường giao một việc phụ Liệt Hổ Hoang (nhánh phụ của Lang Hoang)
     [LIET_HO_HOANG_ID]: mk(LIET_HO_HOANG_ID),
+    // Phòng thứ mười ba (#2036 lô ii): sứ giả Huệ Nghiêm giao hai việc phụ Kim Cương Tự ở Hương Hỏa Trạm (Ma Xà Hoang)
+    [MA_XA_HOANG_ID]: mk(MA_XA_HOANG_ID),
   };
   const all = Object.values(rooms);
   const base = all[0];

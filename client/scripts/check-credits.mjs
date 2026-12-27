@@ -521,7 +521,7 @@ export function auditContentSources(
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Ảnh do AI sinh (SDXL base, nhóm tự sinh; docs/KE_HOACH_DO_HOA_AI.md mục 9.3-9.4, M7.12 #513)
+// Ảnh do AI sinh (SDXL base, FLUX.3 Klein, nhóm tự sinh; docs/KE_HOACH_DO_HOA_AI.md mục 9.3-9.4, M7.12 #513)
 // ---------------------------------------------------------------------------------------------------------------
 
 /** Thư mục RIÊNG của ảnh AI trong gói phát hành, và thư mục tệp nguồn (mỗi ảnh một JSON cùng tên). */
@@ -570,6 +570,15 @@ const HEX64 = /^[0-9a-f]{64}$/;
 export const SDXL_BASE_SHA256 = new Set([
   "31e35c80fc4829d14f90153f4c74cd59c90b779f6afe05a74cd6120b893f7e5b",
 ]);
+/**
+ * FLUX.3 Image Klein bản int8 (`flux3-image-klein-int8-convrot.safetensors`), model THỨ HAI được phép (QUYET_DINH_M3 mục 109, người dùng 26/12/2026; FLUX Kommunity License).
+ * Băm đã đối chiếu `sha256sum` của tệp trên máy chủ. Tệp nguồn phải ghi thêm `model.license`.
+ */
+export const FLUX_KLEIN_SHA256 = new Set([
+  "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2",
+]);
+export const FLUX_KLEIN_LICENSE = "FLUX Kommunity License";
+const isFluxKlein = (m) => /^flux3-image-klein/i.test(m?.name ?? "");
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 /**
@@ -652,7 +661,7 @@ export function auditImageMetadata(buf, ext) {
 
 /**
  * Kiểm lược đồ `docs/art/nguon/<tên>.json` (docs/KE_HOACH_DO_HOA_AI.md mục 9.3). Trả danh sách vấn đề (rỗng = hợp lệ).
- * Quy tắc cứng (AGENTS.md mục Asset, nguồn 2): chỉ SDXL BASE, không LoRA; người duyệt xác nhận không chữ và không giống game khác.
+ * Quy tắc cứng (AGENTS.md mục Asset, nguồn 2): chỉ SDXL BASE hoặc FLUX.3 Klein (mục 109), không LoRA; người duyệt xác nhận không chữ và không giống game khác.
  * @param {any} j
  * @returns {string[]}
  */
@@ -671,13 +680,18 @@ export function validateAiSource(j) {
     !HEX64.test(j.model.sha256 ?? "")
   )
     bad.push("`model` phải có `name` và `sha256` (64 hex)");
-  else {
+  else if (isFluxKlein(j.model)) {
+    if (!FLUX_KLEIN_SHA256.has(j.model.sha256))
+      bad.push("`model.sha256` không phải băm của FLUX.3 Klein (xem `FLUX_KLEIN_SHA256`)");
+    if (j.model.license !== FLUX_KLEIN_LICENSE)
+      bad.push(`\`model.license\` phải là "${FLUX_KLEIN_LICENSE}" với ảnh FLUX.3 Klein`);
+  } else {
     if (
       !/(sd[-_ ]?xl|stable[-_ ]?diffusion[-_ ]?xl)/i.test(j.model.name) ||
       !/base/i.test(j.model.name)
     )
       bad.push(
-        `\`model.name\` "${j.model.name}" không phải SDXL base (chỉ được SDXL base, AGENTS.md)`,
+        `\`model.name\` "${j.model.name}" không phải SDXL base hay FLUX.3 Klein (AGENTS.md)`,
       );
     if (!SDXL_BASE_SHA256.has(j.model.sha256))
       bad.push(
@@ -701,7 +715,10 @@ export function validateAiSource(j) {
     bad.push("`workflow` phải có `path` và `sha256` (64 hex)");
   if (!str(j.prompt)) bad.push("thiếu `prompt`");
   // Luật prompt của phong cách minh hoạ (docs/art/PHONG_CACH_MINH_HOA.md): từ cấm / bắt buộc, prompt âm đủ chữ-chữ ký-logo-CJK
-  else bad.push(...promptViolations(j.prompt, j.negativePrompt));
+  else
+    bad.push(
+      ...promptViolations(j.prompt, j.negativePrompt, isFluxKlein(j.model) ? "flux" : "sdxl"),
+    );
   if (typeof j.negativePrompt !== "string")
     bad.push("`negativePrompt` phải là chuỗi (có thể rỗng)");
   if (!(Number.isInteger(j.seed) || (typeof j.seed === "string" && /^-?\d+$/.test(j.seed))))

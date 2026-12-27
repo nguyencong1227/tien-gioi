@@ -185,10 +185,10 @@ describe("mockSkillsMsg quay vòng tầng theo tầng tối đa của chính chi
 
 describe("không còn hằng 3 cứng ở chỗ hiện tầng", () => {
   const src = (f: string) => readFileSync(new URL(f, import.meta.url), "utf8");
-  it("ui.ts đọc `row.maxLevel` cho câu 'Tầng N trên M' và không dùng SKILL_MAX_LEVEL", () => {
-    const ui = src("./ui.ts");
+  it("bảng Công pháp đọc `row.maxLevel` cho câu 'Tầng N trên M' và không dùng SKILL_MAX_LEVEL", () => {
+    const ui = src("./panels/skills-modal.ts");
     expect(ui).toContain("trên ${row.maxLevel}");
-    expect(ui).not.toContain("SKILL_MAX_LEVEL");
+    expect(src("./ui.ts") + ui).not.toContain("SKILL_MAX_LEVEL");
   });
   it("ô chiêu và bảng truyền tầng tối đa của chiêu vào pipsText", () => {
     expect(src("./skill-bar-dom.ts")).toContain("pipsText(v.level, v.maxLevel)");

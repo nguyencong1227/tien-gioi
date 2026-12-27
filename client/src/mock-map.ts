@@ -1,4 +1,4 @@
-import { DEFAULT_MAP_ID, getMap, isDungeonMap } from "@tien-gioi/shared";
+import { DEFAULT_MAP_ID, getMap } from "@tien-gioi/shared";
 
 /** Điểm đứng của người chơi trong chế độ mock ở bản đồ mặc định (giữ nguyên để các ảnh / số đo cũ không đổi). */
 const DEFAULT_MOCK_SPAWN = { x: 512, y: 896 } as const;
@@ -7,7 +7,7 @@ const DEFAULT_MOCK_SPAWN = { x: 512, y: 896 } as const;
  * Bản đồ chế độ mock (`?dungeon=mock`, `?duel=mock`, `?crowd=N`) khởi đầu: `?map=<id>` chọn bản đồ thường (Hắc Phong, Âm Sương...)
  * để harness đo (`perf:mobile`, `capture-viewports`) đi qua bản đồ mới mà không cần server thật (#408 bước 4).
  *
- * Chỉ nhận id của bản đồ NGOÀI (không phải phòng bí cảnh: bí cảnh có mock riêng `?dungeon=fallen`); id lạ / thiếu, hoặc không phải
+ * Nhận cả bí cảnh (có gói cảnh quan riêng nên phải xem / đo được; màn "gục" vẫn ở `?dungeon=fallen`); id lạ / thiếu, hoặc không phải
  * DEV lẫn `?debug`, quay về bản đồ mặc định. `getMap` tra theo bảng nên id độc ("constructor", "__proto__") trả `undefined`.
  */
 export function mockStartMapId(
@@ -17,7 +17,7 @@ export function mockStartMapId(
   const params = new URLSearchParams(search);
   if (!(isDev || params.has("debug"))) return DEFAULT_MAP_ID;
   const id = params.get("map");
-  if (!id || isDungeonMap(id) || !getMap(id)) return DEFAULT_MAP_ID;
+  if (!id || !getMap(id)) return DEFAULT_MAP_ID;
   return id;
 }
 

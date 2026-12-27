@@ -105,7 +105,7 @@ describe("M7.15: stamp-sw (Đóng dấu Service Worker và chỉ precache gói c
     }
   });
 
-  it("tờ ngoại hình theo lớp (`/assets/avatar/`, `/assets/avatar-fx/`; tải lười theo người đang thấy) KHÔNG vào PRECACHE_URLS, tệp lân cận có tên gần giống thì vẫn vào", () => {
+  it("tờ ngoại hình theo lớp (`/assets/avatar/`, `/assets/avatar-fx/`, `/assets/avatar-v2/`; tải lười theo người đang thấy) KHÔNG vào PRECACHE_URLS, tệp lân cận có tên gần giống thì vẫn vào", () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-stamp-avt-"));
     try {
       const all = [
@@ -116,15 +116,105 @@ describe("M7.15: stamp-sw (Đóng dấu Service Worker và chỉ precache gói c
         "/assets/avatar/40x52/anchors.json",
         "/assets/avatar-fx/40x52/slash.png",
         "/assets/avatar-fx/40x52/slash.json",
+        "/assets/avatar-v2/40x52/body-nam-chieu.png",
+        "/assets/avatar-v2-fx/40x52/slash-len.png",
+        "/assets/avatar-v2x.png",
         "/assets/avatars.json", // tên gần giống (không phải thư mục avatar/)
         "/assets/avatar-fake.png",
         "/assets/atlas-avatar/x.png",
       ];
       const precache = buildPrecacheUrls(tmpDir, all);
-      for (const gone of all.filter((f) => /^\/assets\/avatar(-fx)?\//.test(f)))
+      for (const gone of all.filter((f) => /^\/assets\/avatar(-fx|-v2|-v2-fx)?\//.test(f)))
         expect(precache, gone).not.toContain(gone);
-      for (const keep of all.filter((f) => !/^\/assets\/avatar(-fx)?\//.test(f)))
+      for (const keep of all.filter((f) => !/^\/assets\/avatar(-fx|-v2|-v2-fx)?\//.test(f)))
         expect(precache, keep).toContain(keep);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("cổng theo vùng (`/assets/cong/`, #2941; mỗi bản đồ một tờ) KHÔNG vào PRECACHE_URLS", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-stamp-cong-"));
+    try {
+      const p = buildPrecacheUrls(tmpDir, [
+        "/assets/cong/vt-01.png",
+        "/assets/dau/vt-08.png",
+        "/assets/cua/vt-07.png",
+        "/assets/mon-fx/dq-01.png",
+        "/assets/bao-truoc/nut.png",
+        "/assets/sinh-vat/sinh-vat.png",
+        "/assets/npc-dt/npc-14.png",
+        "/assets/boss-moment/kt-04.png",
+        "/assets/kn/kn-01.png",
+        "/assets/cong.png",
+      ]);
+      expect(p).not.toContain("/assets/dau/vt-08.png");
+      expect(p).not.toContain("/assets/cua/vt-07.png");
+      expect(p).not.toContain("/assets/mon-fx/dq-01.png");
+      expect(p).not.toContain("/assets/bao-truoc/nut.png");
+      expect(p).not.toContain("/assets/sinh-vat/sinh-vat.png");
+      expect(p).not.toContain("/assets/npc-dt/npc-14.png");
+      expect(p).not.toContain("/assets/boss-moment/kt-04.png");
+      expect(p).not.toContain("/assets/kn/kn-01.png");
+      expect(p).not.toContain("/assets/cong/vt-01.png");
+      expect(p).toContain("/assets/cong.png");
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("tờ hình chiêu HU (`/assets/fx-hu/`; tải lười theo chiêu, kho LRU) KHÔNG vào PRECACHE_URLS, tệp lân cận có tên gần giống thì vẫn vào", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-stamp-hu-"));
+    try {
+      const all = [
+        "/index.html",
+        "/assets/atlas.png",
+        "/assets/fx-hu/manifest.json",
+        "/assets/fx-hu/bach_kim_trao.png",
+        "/assets/fx-hu.json", // tên gần giống (không phải thư mục fx-hu/)
+        "/assets/fx-hu-fake.png",
+        "/assets/fx/x.png",
+      ];
+      const precache = buildPrecacheUrls(tmpDir, all);
+      for (const gone of all.filter((f) => f.startsWith("/assets/fx-hu/")))
+        expect(precache, gone).not.toContain(gone);
+      for (const keep of all.filter((f) => !f.startsWith("/assets/fx-hu/")))
+        expect(precache, keep).toContain(keep);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("hình chiêu trùm CT (`/assets/fx-ct/`, #2987; tải lười theo trùm đang đánh) KHÔNG vào PRECACHE_URLS, tệp lân cận có tên gần giống thì vẫn vào", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-stamp-ct-"));
+    try {
+      const all = [
+        "/index.html",
+        "/assets/fx-ct/manifest.json",
+        "/assets/fx-ct/ct_01.png",
+        "/assets/fx-ct.json", // tên gần giống (không phải thư mục fx-ct/)
+        "/assets/fx-ct-fake.png",
+      ];
+      const precache = buildPrecacheUrls(tmpDir, all);
+      for (const gone of all.filter((f) => f.startsWith("/assets/fx-ct/")))
+        expect(precache, gone).not.toContain(gone);
+      for (const keep of all.filter((f) => !f.startsWith("/assets/fx-ct/")))
+        expect(precache, keep).toContain(keep);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it("kỳ cảnh (`/assets/ky-canh/`, #2964; chỉ tải ở bản đồ của nó) KHÔNG vào PRECACHE_URLS", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-stamp-kc-"));
+    try {
+      const p = buildPrecacheUrls(tmpDir, ["/assets/ky-canh/x.png", "/assets/ky-canh.png"]);
+      expect(p).not.toContain("/assets/ky-canh/x.png");
+      expect(p).toContain("/assets/ky-canh.png");
+      // khu dân cư (#3175) cũng vậy
+      expect(buildPrecacheUrls(tmpDir, ["/assets/khu-dan-cu/x.png"])).not.toContain(
+        "/assets/khu-dan-cu/x.png",
+      );
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }

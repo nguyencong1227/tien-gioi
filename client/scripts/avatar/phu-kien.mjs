@@ -1,7 +1,8 @@
 // PHỤ KIỆN của nhân vật theo lớp (ô `accessory`, #2001 L3): sáu món, cùng lưới khung với y phục nên bám đúng ngực / hông / cổ tay ở mọi tư thế.
 // Tên món theo `docs/NGOAI_TRANG_DE_XUAT.md` (phần của D). `COSMETICS` CHƯA có mục nào của ô này nên mã 1-6 là ĐỀ XUẤT; tờ đã vào gói game, chờ `COSMETICS` có món.
 // Cả sáu món dùng MỘT vị trí lớp: ngay DƯỚI `hairFront` (trên áo, áo choàng và mặt; dưới mái tóc nên mặt nạ luồn dưới tóc mái).
-import { drawHead, headHalf, HOLE, Layer, lerp, RAMP } from "./layers.mjs";
+import { khungNet, drawHead, headHalf, HOLE, Layer, lerp, RAMP } from "./layers.mjs";
+import { phatTheoToc } from "./toc.mjs";
 
 export const PHU_KIEN = {
   1: { ten: "Ngọc bội thanh tâm", id: "acc_ngoc_boi" },
@@ -23,7 +24,8 @@ export const PHU_KIEN_MAU = {
 export const MA_PHU_KIEN = Object.keys(PHU_KIEN);
 
 /** Lớp phụ kiện mã `ma` của một khung. */
-export function phuKienLayer(S, J, ma) {
+export function phuKienLayer(S, J0, ma) {
+  const J = khungNet(J0);
   if (!PHU_KIEN[ma]) throw new Error(`phuKienLayer: không có phụ kiện '${ma}'`);
   const L = new Layer(S.W, S.H);
   const k = S.W / 48;
@@ -91,7 +93,7 @@ export function phuKienLayer(S, J, ma) {
 
   if (ma === "2") {
     // dải lụa: vắt qua lưng, choàng ngoài hai khuỷu tay, hai đuôi bay; đuôi phất theo nhịp tóc và theo bước chạy
-    const phat = (J.pose.hair ? 1.4 : 0) * k;
+    const phat = 1.4 * phatTheoToc(J.pose.hair) * k;
     const buoc = Math.min(5 * k, Math.abs(J.legR.ankle.x - J.legL.ankle.x) * 0.25);
     const kep = (x) => Math.max(3, Math.min(S.W - 4, x));
     const day = S.ground - 5 * k;
@@ -165,7 +167,12 @@ export function phuKienLayer(S, J, ma) {
     const R = S.headR;
     const { x: ax, y: ay } = J.headAnchor;
     const d = J.head.d + 5;
-    const mat = ngang ? ax + Math.round(R * 0.3) : ax - Math.round(R * 0.46) - 1;
+    const cheo = !!J.cheo;
+    const mat = ngang
+      ? ax + Math.round(R * 0.3)
+      : cheo
+        ? ax - Math.round(R * 0.3)
+        : ax - Math.round(R * 0.46) - 1;
     const cao = R >= 7 ? 2 : 1;
     const tren = ay - Math.round(R * 0.5);
     const duoi = ay + Math.round(R * 0.6);
@@ -174,8 +181,8 @@ export function phuKienLayer(S, J, ma) {
       // mép trong cong như trăng khuyết: rộng ở ngang mắt, thon ở hai đầu
       const v = (y - ay - 0.5) / (R * 0.75);
       const bung = Math.round((1 - v * v) * 1.6);
-      const x0 = ngang ? ax + 1 - bung : ax - Math.floor(hw);
-      const x1 = ngang ? ax + Math.floor(hw / 1.12) - 1 : ax - 2 + bung;
+      const x0 = ngang ? ax + 1 - bung : ax - Math.floor(cheo ? Math.min(hw, R * 0.55) : hw);
+      const x1 = ngang ? ax + Math.floor(hw / 1.12) - 1 : ax - 2 + bung + (cheo ? 2 : 0);
       for (let x = x0; x <= x1; x++) {
         if (y > ay && y <= ay + cao && x >= mat && x < mat + 2) continue;
         const vien = y === tren || y === duoi || x === (ngang ? x0 : x1);
@@ -254,7 +261,7 @@ export function phuKienLayer(S, J, ma) {
             80,
           );
       const dai = Math.round(11 * k);
-      const pha = (J.pose.hair ? 1.2 : 0) + (s > 0 ? 0.6 : 0);
+      const pha = 1.2 * phatTheoToc(J.pose.hair) + (s > 0 ? 0.6 : 0);
       for (let i = 0; i < dai; i++) {
         const x = c.x + s * (r + i * 0.55) + Math.sin(i * 0.8 + pha) * 0.9;
         const y = c.y + i * 0.75;

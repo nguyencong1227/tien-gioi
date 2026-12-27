@@ -290,6 +290,143 @@ try {
     mine.admitted >= 1 && own.last && own.range === 150 && own.slash,
     `chiêu của mình: có hạt, lastAttack.range = 150, hoạt ảnh đánh (${JSON.stringify(own)})`,
   );
+  // --- THANG HÀO NHOÁNG (#2842 lát 2): cỡ hạt theo tầng `lv` của tin (bậc Thấp đang mở); thiếu / hỏng coi là tầng 1, kẹp vào 1..6 ---
+  console.log("--- thang hào nhoáng: cỡ hạt theo tầng `lv` (bậc Thấp đang mở) ---");
+  const scaleOf = async (skill, lvExpr) => {
+    await settle();
+    return evalJs(`(() => { const sc = window.__scene; window.__fx.clear();
+      for (const e of sc.children.list) if (e.type === "ParticleEmitter") e.killAll();
+      sc.room.emit("fx", { kind: "cast", by: "mock-bot-1", skill: ${JSON.stringify(skill)}, x: sc.predX, y: sc.predY, angle: 0, range: 150${lvExpr} });
+      const ps = [];
+      for (const e of sc.children.list) if (e.type === "ParticleEmitter") for (const p of e.alive ?? []) ps.push(p.scaleX);
+      return ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : 0; })()`);
+  };
+  const gan = (a, b, tol = 0.02) => b > 0 && Math.abs(a / b - 1) <= tol;
+  for (const skill of ["hoa_van_kiem", "cuu_cung_khon_sat"]) {
+    const s1 = await scaleOf(skill, ", lv: 1");
+    const s6 = await scaleOf(skill, ", lv: 6");
+    check(
+      s1 > 0 && gan(s6 / s1, 1.2, 0.03),
+      `${skill}: tầng 6 lớn hơn tầng 1 đúng 1 + 0,04 x 5 = 1,2 lần (${s6.toFixed(3)} / ${s1.toFixed(3)} = ${(s6 / s1).toFixed(3)})`,
+    );
+    for (const [nhan, expr, mong] of [
+      ["thiếu lv", "", s1],
+      ["lv chuỗi", ', lv: "abc"', s1],
+      ["lv số lẻ 2,5", ", lv: 2.5", s1],
+      ["lv null", ", lv: null", s1],
+      ["lv 99 (kẹp về 6)", ", lv: 99", s6],
+      ["lv 0 (kẹp về 1)", ", lv: 0", s1],
+    ]) {
+      const v = await scaleOf(skill, expr);
+      check(
+        gan(v, mong),
+        `${skill}: ${nhan} cho cỡ như tầng ${mong === s6 ? 6 : 1} (${v.toFixed(3)} so với ${mong.toFixed(3)})`,
+      );
+    }
+  }
+  // chiêu cảnh giới cao to hơn chiêu Luyện Khí CÙNG công thức hạt: cùng `fx`, khác `reqRealm`; so ở tầng 1
+  console.log("--- thang hào nhoáng: rung màn (bậc Cao) ---");
+  await open("high");
+  await evalJs(`(() => { const sc = window.__scene; window.__rungGoi = []; const g = sc.cameras.main.shake.bind(sc.cameras.main);
+    sc.cameras.main.shake = (...a) => { window.__rungGoi.push(a.slice(0, 2)); return g(...a); }; return 1; })()`);
+  const rung = async (skill, by) => {
+    await settle();
+    // cổng rung (`shakeCamera`) bỏ lệnh yếu hơn khi camera còn đang rung: chờ rung trước tắt hẳn (khung chậm thì 200 ms kéo dài hơn lúc hạt tắt)
+    await until(
+      async () => (await evalJs("window.__scene.cameras.main.shakeEffect.isRunning")) === false,
+    );
+    return JSON.parse(
+      await evalJs(`(() => { const sc = window.__scene; window.__rungGoi.length = 0;
+        sc.room.emit("fx", { kind: "cast", by: ${by === "me" ? "sc.sid" : JSON.stringify(by)}, skill: ${JSON.stringify(skill)}, x: sc.predX, y: sc.predY, angle: 0, range: 150, lv: 1 });
+        return JSON.stringify(window.__rungGoi.filter(([ms, bien]) => (ms === 120 && bien === 0.002) || (ms === 200 && bien === 0.004))); })()`),
+    );
+  };
+  const r5 = await rung("van_kiem_quy_phong", "me");
+  check(
+    r5.length === 1 && r5[0][0] === 200 && r5[0][1] === 0.004,
+    `chiêu của mình bậc 5 (Hợp Thể): rung 200 ms / 0,004 (${JSON.stringify(r5)})`,
+  );
+  const r4 = await rung("thanh_minh_phong_kinh", "me");
+  check(
+    r4.length === 1 && r4[0][0] === 120 && r4[0][1] === 0.002,
+    `chiêu của mình bậc 4 (Hóa Thần): rung 120 ms / 0,002 (${JSON.stringify(r4)})`,
+  );
+  const r1 = await rung("hoa_van_kiem", "me");
+  check(
+    r1.length === 0,
+    `chiêu của mình bậc 1 (Luyện Khí): KHÔNG rung thang bậc (${JSON.stringify(r1)})`,
+  );
+  const rk = await rung("van_kiem_quy_phong", "mock-bot-1");
+  check(rk.length === 0, `chiêu bậc 5 của NGƯỜI KHÁC: không rung (${JSON.stringify(rk)})`);
+
+  // --- QUẦNG CHÂN + VÀNH (#2842 lát 3a): đếm trong CÙNG lượt chạy với tin, rồi chờ vòng cập nhật thật của cảnh tự tắt (dây nối `auras.update`) ---
+  console.log("--- thang hào nhoáng: quầng chân + vành ---");
+  const quang = async (skill) => {
+    await settle();
+    await until(async () => (await evalJs("window.__scene.auras.alive")) === 0);
+    return evalJs(`(() => { const sc = window.__scene;
+      sc.room.emit("fx", { kind: "cast", by: sc.sid, skill: ${JSON.stringify(skill)}, x: sc.predX, y: sc.predY, angle: 0, range: 150, lv: 1 });
+      return sc.auras.alive; })()`);
+  };
+  check((await quang("hoa_van_kiem")) === 0, "chiêu bậc 1: không có quầng");
+  check((await quang("van_kiem_quy_phong")) === 1, "chiêu bậc 5 của mình: có quầng dưới chân");
+  if (process.env.AURA_SHOT) {
+    const png = await send("Page.captureScreenshot", { format: "png" });
+    fs.writeFileSync(process.env.AURA_SHOT, Buffer.from(png.result.data, "base64"));
+  }
+  await until(async () => (await evalJs("window.__scene.auras.alive")) === 0);
+  check(true, "vòng cập nhật của cảnh tự tắt quầng khi hết giờ");
+
+  // hoa văn trận (lát 3d): tờ tải thật qua bộ nạp của cảnh; lần dùng sau khi tờ đã về phải hiện ảnh ngay trong cùng lượt chạy
+  await until(
+    async () =>
+      await evalJs(`window.__scene.textures.getTextureKeys().some((k) => k.startsWith("tran-"))`),
+  );
+  await settle();
+  await until(async () => (await evalJs("window.__scene.auras.alive")) === 0);
+  // phát và đọc trong CÙNG lượt chạy: quầng chỉ sống 420 ms
+  const tran = await evalJs(`(() => { const sc = window.__scene;
+    sc.room.emit("fx", { kind: "cast", by: sc.sid, skill: "van_kiem_quy_phong", x: sc.predX, y: sc.predY, angle: 0, range: 150, lv: 1 });
+    return sc.auras.items.filter((i) => i.tran?.visible && i.tran.texture.key.startsWith("tran-") && i.tran.width === 96).length; })()`);
+  check(tran === 1, `chiêu bậc 5 ở hồ sơ Cao: hoa văn trận 96 px hiện dưới chân (${tran})`);
+  await until(async () => (await evalJs("window.__scene.auras.alive")) === 0);
+  check(
+    (await evalJs(`window.__scene.auras.items.every((i) => !i.tran?.visible)`)) === true,
+    "hết giờ thì hoa văn trận ẩn",
+  );
+
+  // đáp đòn thứ hai (lát 3e): bậc 5, tờ 5 khung 100 px bung ở chỗ trúng sau khung trúng rồi tự ẩn
+  await until(
+    async () =>
+      await evalJs(`window.__scene.textures.getTextureKeys().some((k) => k.startsWith("dap-"))`),
+  );
+  await settle();
+  await quang("van_kiem_quy_phong");
+  await until(
+    async () =>
+      await evalJs(`window.__scene.auras.daps.some((d) => d.img?.visible && d.img.width === 100)`),
+  );
+  check(true, "chiêu bậc 5 ở hồ sơ Cao: vòng đáp đòn 100 px hiện ở chỗ trúng");
+  await until(async () => (await evalJs("window.__scene.auras.dapping")) === 0);
+  check(
+    (await evalJs(`window.__scene.auras.daps.every((d) => !d.img?.visible)`)) === true,
+    "hết giờ thì vòng đáp đòn ẩn",
+  );
+
+  const chop = async (skill, by) => {
+    await settle();
+    await until(async () => (await evalJs("window.__scene.auras.flashing")) === false);
+    return evalJs(`(() => { const sc = window.__scene;
+      sc.room.emit("fx", { kind: "cast", by: ${by === "me" ? "sc.sid" : JSON.stringify(by)}, skill: ${JSON.stringify(skill)}, x: sc.predX, y: sc.predY, angle: 0, range: 150, lv: 1 });
+      return sc.auras.flashing; })()`);
+  };
+  check(
+    (await chop("van_kiem_quy_phong", "me")) === true,
+    "chiêu bậc 5 của mình: chớp tại chỗ trúng",
+  );
+  check((await chop("van_kiem_quy_phong", "mock-bot-1")) === false, "của người khác: không chớp");
+  check((await chop("hoa_van_kiem", "me")) === false, "chiêu bậc 1: không chớp");
+
   check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
   ws.close();
 } catch (err) {

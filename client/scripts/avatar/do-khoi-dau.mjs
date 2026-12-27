@@ -1,15 +1,15 @@
-// Y phục 9-12 và hài 7-9 cho màn tạo nhân vật (QUYET_DINH_M3 mục 96.4, #2003 lát 2): bộ KHỞI ĐẦU để người mới có cái chọn, CHỜ DUYỆT, CHƯA vào gói game.
+// Y phục 9-12 và hài 7-9 cho màn tạo nhân vật (QUYET_DINH_M3 mục 96.4, #2003 lát 2): bộ KHỞI ĐẦU để người mới có cái chọn, y phục đã duyệt 25/12/2026 và vào gói game (#2845), hài CHỜ DUYỆT.
 // Để RIÊNG khỏi `OUTFITS_NT` / `HAI` vì hai bảng đó phải khớp từng mã với `COSMETICS`; khi món vào `shared/` thì dời dòng sang bảng kia.
 // Cùng dạng bảng với `OUTFITS` / `HAI`; nét riêng vẽ bằng `ve` trên chính lớp đó (dải màu quy ước, nhuộm được). `cho` = giới nên khai ở `for`.
+import { chanTheoHai } from "./hai-mau.mjs";
 import { drawLeg, Layer, lerp, PART, RAMP } from "./layers.mjs";
 
 const { MAIN, SUB, WHITE, GOLD } = RAMP;
 const THAN = [PART.TORSO, PART.SKIRT];
 const TAY = [PART.ARM_R, PART.ARM_L];
-const du = (n, m) => ((n % m) + m) % m;
 
 /** Duyệt mọi điểm đã có của các phần `parts`: `fn(x, y, phần, dải, sắc)`. */
-function qua(L, parts, fn) {
+export function qua(L, parts, fn) {
   for (let y = 0; y < L.h; y++)
     for (let x = 0; x < L.w; x++) {
       const i = y * L.w + x;
@@ -17,7 +17,9 @@ function qua(L, parts, fn) {
     }
 }
 /** Quần dài dưới vạt ngắn: ống quần màu phụ, cẳng chân quấn xà cạp trắng. Chỉ lấp chỗ vạt áo để trống, dừng ở miệng hài. */
-function quan(L, S, J) {
+export function quan(L, S, J0) {
+  // bộ động tác mới: ống chân nối tới chỗ đặt hài, xà cạp quấn xuống tận miệng hài
+  const J = chanTheoHai(S, J0);
   const nen = J.hipC.d - 0.6;
   for (const [side, part, G, K] of [
     [1, PART.LEG_R, J.legR, J.legL],
@@ -25,9 +27,12 @@ function quan(L, S, J) {
   ]) {
     const P = new Layer(S.W, S.H);
     drawLeg(P, S, J, side, SUB, 0.8, 0, 1.2);
-    drawLeg(P, S, J, side, WHITE, 0.45, 1.05, 1.5, 0.1);
+    drawLeg(P, S, J, side, WHITE, 0.45, 1.05, J === J0 ? 1.5 : 2, 0.1);
     const xa = G.knee.d < K.knee.d ? 0.4 : 0;
+    // chừa bốn hàng bàn chân cho hài
+    const het = J === J0 ? S.H : Math.round(G.ankle.y - 3.2);
     qua(P, [part], (x, y, p, r, t) => {
+      if (y > het) return;
       if (L.at(x, y) >= 0 && THAN.concat(TAY).includes(L.part[y * L.w + x])) return;
       if (x > 0 && x < S.W - 1) L.put(x, y, r, t, p, nen - xa);
     });
@@ -245,66 +250,16 @@ export const OUTFITS_KD_MAU = {
   12: [0xe8e6de, 0x3a3f56],
 };
 
-/** Hàng đế: điểm áp chót mỗi cột của bàn chân (điểm chót là nét viền). */
-function de(L, S, G, part, ramp) {
-  const y0 = Math.round(G.ankle.y);
-  for (let x = 0; x < S.W; x++)
-    for (let y = S.H - 1; y >= y0; y--)
-      if (L.at(x, y) >= 0 && L.part[y * S.W + x] === part) {
-        L.decal(x, y - 1, ramp, part, 0);
-        break;
-      }
-}
+// Hình ở `hai-gon.mjs` (khuôn điểm ảnh, mục 106 điểm 6); bảng này chỉ giữ tên, mã và giới.
 export const HAI_KD = {
-  // thân vải, đế trắng dày, cổ thấp
-  7: {
-    ten: "Hài vải đế bằng",
-    id: "boots_vai",
-    cho: "chung",
-    co: 1.46,
-    no: 0.4,
-    vien: 1,
-    ve: (L, S, J, { G, part }) => de(L, S, G, part, WHITE),
-  },
-  // bện cỏ: tất trắng, quai bắt chéo, sợi bện ở mũi
-  8: {
-    ten: "Giày cỏ bện",
-    id: "boots_co",
-    cho: "chung",
-    co: 1.44,
-    no: 0.3,
-    vien: 1,
-    ve(L, S, J, { G, part }) {
-      const ay = Math.round(G.ankle.y);
-      const ax = Math.round(G.ankle.x);
-      qua(L, [part], (x, y, p, r) => {
-        if (r !== MAIN) return;
-        if (y < ay) L.decal(x, y, du(x - ax + y - ay, 3) === 0 ? MAIN : WHITE, p);
-        else if (du(x - ax + y - ay, 2) === 0) L.decal(x, y, SUB, p, 0);
-      });
-    },
-  },
-  // ống lửng trên cổ chân, hai đai khoá ngang
-  9: {
-    ten: "Ủng da hai đai",
-    id: "boots_ung_da",
-    cho: "chung",
-    co: 1.36,
-    no: 0.5,
-    vien: 1,
-    ve(L, S, J, { G, part }) {
-      const ay = Math.round(G.ankle.y);
-      for (const v of [-2, 0])
-        qua(L, [part], (x, y, p) => {
-          if (y === ay + v) L.decal(x, y, SUB, p, x < G.ankle.x ? 0 : 1);
-        });
-    },
-  },
+  7: { ten: "Hài vải đế bằng", id: "boots_vai", cho: "chung" },
+  8: { ten: "Giày cỏ bện", id: "boots_co", cho: "chung" },
+  9: { ten: "Ủng da hai đai", id: "boots_ung_da", cho: "chung" },
 };
 export const HAI_KD_MAU = {
-  7: [0x3d5a80, 0xe8dcc0],
-  8: [0xc9a45c, 0x8a6a30],
-  9: [0x4a3428, 0xc89048],
+  7: [0x44566e, 0xb8ae98],
+  8: [0x94804e, 0x6c5634],
+  9: [0x4a382e, 0x94744a],
 };
 
 export const MA_OUTFIT_KD = Object.keys(OUTFITS_KD);

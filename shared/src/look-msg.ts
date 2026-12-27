@@ -2,8 +2,8 @@
 //
 // Hợp đồng (máy chủ đăng ký bằng `this.on(...)` có giới hạn tần suất, `rate-limit.ts`, ở PR máy chủ L1b #1998):
 //  - `lookSet` (client -> máy chủ): đổi ô NGOẠI TRANG (tủ đồ). Máy chủ chạy `sanitizeLook(..., mode: "wear")`: ô sai thì GIỮ giá trị cũ, không ném lỗi.
-//  - `lookSalon` (client -> máy chủ): đổi ô GỐC (mặt, mắt, tóc, màu tóc) ở Thợ Tóc `npcId` (phải đứng trong `NPC_RANGE`), mất `LOOK_SALON_FEE`
-//    Linh thạch trừ lần miễn phí đầu; `skin` và giới tính không đổi được.
+//  - `lookSalon` (client -> máy chủ): đổi ô GỐC (da, mặt, mắt, tóc, màu tóc; `LOOK_MODE_KEYS.salon`) ở Thợ Tóc `npcId` (phải đứng trong `NPC_RANGE`), mất `LOOK_SALON_FEE`
+//    Linh thạch trừ lần miễn phí đầu; chỉ giới tính không đổi được.
 //  - `lookBuy` (client -> máy chủ): mua mục `shop` `id` ở NPC phục sức `npcId`: trừ ví -> LƯU hồ sơ -> cấp vào kho (chỉ được MẤT, không bao giờ tăng).
 //  - `wardrobe` (máy chủ -> CHỦ, riêng tư): các `id` ngoại trang đang sở hữu (KHÔNG gửi `code`: `code` chỉ duy nhất trong một ô). Gửi khi vào phòng,
 //    sau cấp / mua / `lookSet` / `lookSalon` (kể cả khi bị từ chối, để client đồng bộ lại).

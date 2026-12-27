@@ -22,9 +22,12 @@ import {
   MONSTER_BY_ID,
   PROTOCOL_VERSION,
   ROOM_NAME,
+  DEFAULT_MAP_ID,
+  getMap,
   type BossDef,
 } from "@tien-gioi/shared";
 import { listenWithRetry } from "../src/test-port";
+import { choHoang } from "../src/test-wild";
 import { placeMonster } from "../src/systems/monster-place";
 import { tickMonsters } from "../src/systems/monsters";
 import { syncPublicPos } from "../src/systems/movement";
@@ -565,9 +568,10 @@ describe("Kịch bản thử tải Bot né vùng cảnh báo trùm (M42 T7, Issu
   });
 
   it("9. [Máy chủ Colyseus thật + BOSS_MOVES=on] Trùm Xích Mãng thật thi triển chiêu, đo mất HP thực tế của bot", async () => {
-    // Khởi tạo bot né và bot đứng yên trong cùng 1 phòng Colyseus thật tại bãi trống rộng rãi (1300, 1070)
-    const { room: r1, bot: botEvade } = await createTestBot(true, 1300, 1070);
-    const { room: r2, bot: _botStand } = await createTestBot(false, 1300, 1070, r1.roomId);
+    // Khởi tạo bot né và bot đứng yên trong cùng 1 phòng Colyseus thật tại bãi trống, dưới trùm 70 px
+    const { x: bx, y: by } = choHoang(getMap(DEFAULT_MAP_ID)!, 150);
+    const { room: r1, bot: botEvade } = await createTestBot(true, bx, by + 70);
+    const { room: r2, bot: _botStand } = await createTestBot(false, bx, by + 70, r1.roomId);
     const sr = serverRoom(r1);
 
     // Bật bossMoves trên máy chủ Colyseus thật
@@ -577,8 +581,8 @@ describe("Kịch bản thử tải Bot né vùng cảnh báo trùm (M42 T7, Issu
     r1.send("input", { seq: 1, dx: 0, dy: 0 });
     await waitFor(() => serverPlayer(r1)?.lastSeq === 1, 2000, "r1 test input received");
 
-    // Sinh trùm Xích Mãng tại bãi trống (1300, 1000)
-    const bossId = placeMonster(sr.world, MONSTER_BY_ID["mang"]!, 1300, 1000);
+    // Sinh trùm Xích Mãng ở giữa bãi trống
+    const bossId = placeMonster(sr.world, MONSTER_BY_ID["mang"]!, bx, by);
     const mc = sr.world.mctrl.get(bossId)!;
     expect(mc.boss).toBeDefined();
 
@@ -588,7 +592,7 @@ describe("Kịch bản thử tải Bot né vùng cảnh báo trùm (M42 T7, Issu
     // ĐÚNG warn quat_duoi (tránh flake: bản cũ chỉ khoá cuon_minh → trùm đôi khi ra phun_doc/vũng độc hình học khác,
     // nón/warn bot nhận KHÔNG ổn định → đột biến "bỏ r1.send" chỉ đỏ ~3/8). Nhắm r1 để nón bao phủ pEvade ĐỨNG YÊN:
     // đột biến bỏ input né -> pEvade ở lại trong nón -> DETERMINISTIC ĐỎ (pEvade mất HP); KHÔNG đột biến -> bot né ra
-    // khỏi nón -> xanh. pStand (cùng vị trí ban đầu 1300,1070) vẫn trong nón -> assertion bot đứng vẫn qua. Khoảng cách
+    // khỏi nón -> xanh. pStand (cùng vị trí ban đầu) vẫn trong nón -> assertion bot đứng vẫn qua. Khoảng cách
     // bot - trùm 70 px thỏa mãn cond.maxDist (170) của quat_duoi. Mẫu theo forceQuatDuoi (WorldRoom.boss.test.ts).
     mc.target = r1.sessionId;
     mc.boss!.engaged = true;
@@ -713,17 +717,18 @@ describe("Kịch bản thử tải Bot né vùng cảnh báo trùm (M42 T7, Issu
       w.now = 10_000;
       w.bossMoves = true;
 
-      // Bot đứng tại (1300, 1130), cách trùm 130 px (thỏa mãn cả quat_duoi maxDist 170 và cuon_minh minDist 120)
+      const { x: bx, y: by } = choHoang(w.map, 150);
+      // Bot đứng dưới, cách trùm 130 px (thỏa mãn cả quat_duoi maxDist 170 và cuon_minh minDist 120)
       const { p: botP } = addPlayer(w, "bot");
-      botP.x = 1300;
-      botP.y = 1130;
+      botP.x = bx;
+      botP.y = by + 130;
       botP.hp = botP.maxHp = 100000;
 
       const bot: BotState = {
         name: "bot",
         room: null as any,
-        predX: 1300,
-        predY: 1130,
+        predX: bx,
+        predY: by + 130,
         evade: branch !== "stand",
         reflexMs: 400,
         warns: [],
@@ -733,7 +738,7 @@ describe("Kịch bản thử tải Bot né vùng cảnh báo trùm (M42 T7, Issu
         warnsHitCount: 0,
       } as unknown as BotState;
 
-      const bossId = placeMonster(w, MONSTER_BY_ID["mang"]!, 1300, 1000);
+      const bossId = placeMonster(w, MONSTER_BY_ID["mang"]!, bx, by);
       const mc = w.mctrl.get(bossId)!;
       mc.target = "bot";
       mc.boss!.engaged = true;
@@ -775,8 +780,8 @@ describe("Kịch bản thử tải Bot né vùng cảnh báo trùm (M42 T7, Issu
             bot.evadeCount++;
           } else if (branch === "evade") {
             const stepPx = speed * (dt / 1000);
-            const toBossX = 1300 - bot.predX;
-            const toBossY = 1000 - bot.predY;
+            const toBossX = bx - bot.predX;
+            const toBossY = by - bot.predY;
             const d = Math.hypot(toBossX, toBossY);
             if (d > 130) {
               const testNextX = bot.predX + (toBossX / d) * stepPx;
@@ -788,8 +793,8 @@ describe("Kịch bản thử tải Bot né vùng cảnh báo trùm (M42 T7, Issu
             }
           }
         } else if (bot.warns.length === 0) {
-          bot.predX = 1300;
-          bot.predY = 1130;
+          bot.predX = bx;
+          bot.predY = by + 130;
         }
 
         bot.predX += dx * speed * (dt / 1000);
@@ -799,8 +804,8 @@ describe("Kịch bản thử tải Bot né vùng cảnh báo trùm (M42 T7, Issu
         botP.hp = 100000;
 
         const bossM = w.state.monsters.get(bossId)!;
-        bossM.x = 1300;
-        bossM.y = 1000;
+        bossM.x = bx;
+        bossM.y = by;
         mc.target = "bot";
         mc.nextAttack = Number.MAX_SAFE_INTEGER;
         mc.boss!.engaged = true;

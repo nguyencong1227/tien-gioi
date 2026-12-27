@@ -68,8 +68,8 @@ export function glowBlade(S, anim, dir, f) {
   return [w.x + R * Math.cos(th), w.y + R * Math.sin(th)];
 }
 
-/** Lớp quầng của khung `f`: cùng dạng trả về với `slashFx` (`{ tone, w, h, le, ly, cat }`), tô bằng `paintFx`. */
-export function glowFx(S, anim, dir, f) {
+/** Lớp quầng của khung `f`: cùng dạng trả về với `slashFx` (`{ tone, w, h, le, ly, cat }`), tô bằng `paintFx`. `tam` = tâm quầng (góc chéo truyền tâm riêng, `fx-cheo.mjs`). */
+export function glowFx(S, anim, dir, f, tam = glowHand(S, anim, dir, f)) {
   const le = fxLe(S);
   const ly = fxLeY(S);
   const W = S.W + 2 * le;
@@ -78,7 +78,7 @@ export function glowFx(S, anim, dir, f) {
   const N = GL_KHUNG.includes(f) ? GL[anim].nhip[f] : null;
   if (!N) return { tone, w: W, h: H, le, ly, cat: 0 };
   const k = S.W / 48;
-  const [hx, hy] = glowHand(S, anim, dir, f);
+  const [hx, hy] = tam;
   // tâm làm tròn về điểm ảnh: quầng đối xứng, không nhoè nửa điểm
   const cx = Math.round(hx) + le;
   const cy = Math.round(hy) + ly;

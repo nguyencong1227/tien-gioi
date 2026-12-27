@@ -74,10 +74,11 @@ export class Layer {
   /** Đoạn bo tròn hai đầu, bán kính đổi dần `r0` -> `r1` (tay, chân, ống tay áo). */
   capsule(a, b, r0, r1, ramp, part, bias = 0, toneAdd = 0) {
     const rm = Math.max(r0, r1) + 1;
-    const x0 = Math.floor(Math.min(a.x, b.x) - rm);
-    const x1 = Math.ceil(Math.max(a.x, b.x) + rm);
-    const y0 = Math.floor(Math.min(a.y, b.y) - rm);
-    const y1 = Math.ceil(Math.max(a.y, b.y) + rm);
+    // kẹp vào khung: `put` bỏ điểm ngoài khung
+    const x0 = Math.max(0, Math.floor(Math.min(a.x, b.x) - rm));
+    const x1 = Math.min(this.w - 1, Math.ceil(Math.max(a.x, b.x) + rm));
+    const y0 = Math.max(0, Math.floor(Math.min(a.y, b.y) - rm));
+    const y1 = Math.min(this.h - 1, Math.ceil(Math.max(a.y, b.y) + rm));
     const vx = b.x - a.x;
     const vy = b.y - a.y;
     const len2 = vx * vx + vy * vy || 1e-6;
@@ -89,8 +90,8 @@ export class Layer {
         const r = r0 + (r1 - r0) * t;
         const dx = px - (a.x + vx * t);
         const dy = py - (a.y + vy * t);
-        const dist = Math.hypot(dx, dy);
-        if (dist > r) continue;
+        // loại sớm điểm chắc chắn ở ngoài; sát mép vẫn so bằng `hypot` để hình giống hệt từng điểm
+        if (dx * dx + dy * dy > r * r + 1e-6 || Math.hypot(dx, dy) > r) continue;
         const tone = Math.min(
           2,
           Layer.lit(dx / Math.max(r, 0.01), dy / Math.max(r, 0.01)) + toneAdd,
@@ -120,12 +121,6 @@ export class Layer {
    */
   finish() {
     const { w, h } = this;
-    const N = [
-      [1, 0],
-      [-1, 0],
-      [0, 1],
-      [0, -1],
-    ];
     const tone2 = new Uint8Array(this.tone);
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
@@ -133,13 +128,13 @@ export class Layer {
         if (this.ramp[i] < 0) continue;
         let edge = false;
         let gap = 0;
-        for (const [dx, dy] of N) {
-          const r = this.at(x + dx, y + dy);
-          if (r === EMPTY) {
+        for (let k = 0; k < 4; k++) {
+          const trong = k === 0 ? x + 1 < w : k === 1 ? x > 0 : k === 2 ? y + 1 < h : y > 0;
+          const j = k === 0 ? i + 1 : k === 1 ? i - 1 : k === 2 ? i + w : i - w;
+          if (!trong || this.ramp[j] === EMPTY) {
             edge = true;
             continue;
           }
-          const j = (y + dy) * w + x + dx;
           if (this.part[j] !== this.part[i]) gap = Math.max(gap, this.depth[j] - this.depth[i]);
         }
         if (edge || gap > 1.6) tone2[i] = 3;
@@ -175,6 +170,37 @@ export const PART = {
   VAI: 11,
   CHOANG: 12,
 };
+/** Nhìn ngang và nhìn chéo: tay chân trái ở phía xa, tối hơn một bậc. */
+const xa = (J, side) => (J.dir !== "down" && J.dir !== "up" && side < 0 ? 1 : 0);
+/**
+ * Khung xương cho NÉT TRANG TRÍ ở góc chéo (#2985): hoạ tiết của mọi món viết theo ba hướng thẳng, nên góc chéo trước dùng nét nhìn thẳng và chéo sau dùng nét sau lưng,
+ * còn tâm ngực / eo / hông dời tới đúng chỗ mặt trước (mặt sau) của thân sau khi xoay 45 độ. Tay, chân, đầu giữ nguyên vị trí thật.
+ * Bề ngang vai, hông thu lại theo góc xoay. `sauLung` = lấy tâm ở mặt SAU của thân (món đeo lưng nhìn từ chéo trước vẫn phải nằm phía lưng).
+ * `lechVat` = tâm vạt nằm ở bao nhiêu phần bề ngang (0,5 = giữa); `cheo` = hướng thật.
+ */
+export function khungNet(J, sauLung = false) {
+  if (!laGocCheo(J.dir)) return J;
+  const truoc = J.dir === "down_right";
+  const doi = (c, day) => ({
+    ...c,
+    x: c.x + (truoc && !sauLung ? 1 : -1) * day * Math.SQRT1_2 * (sauLung ? 1.3 : 0.8),
+  });
+  return {
+    ...J,
+    dir: truoc ? "down" : "up",
+    cheo: J.dir,
+    G: {
+      ...J.G,
+      shHW: J.G.shHW * 0.62 + J.G.chestD * 0.42,
+      hipHW: J.G.hipHW * 0.62 + J.G.hipD * 0.42,
+    },
+    lechVat: truoc ? 0.62 : 0.38,
+    shC: doi(J.shC, J.G.chestD),
+    waistC: doi(J.waistC, J.G.waistD),
+    hipC: doi(J.hipC, J.G.hipD),
+  };
+}
+export const laGocCheo = (d) => d === "down_right" || d === "up_right";
 export const lerp = (a, b, t) => a + (b - a) * t;
 const mix = (p, q, t) => ({ x: lerp(p.x, q.x, t), y: lerp(p.y, q.y, t), d: lerp(p.d, q.d, t) });
 /** Nội suy từng khúc qua các mốc `[t, giá trị]`. */
@@ -204,6 +230,16 @@ function torsoHalf(J, grow = 0) {
         [0.64, G.waistHW],
         [1, G.hipHW],
       ];
+  if (laGocCheo(J.dir)) {
+    // nhìn chéo: bề ngang giữa vai và ngực
+    const ben = [
+      [0, G.chestD - 0.6],
+      [0.28, G.chestD + G.bust],
+      [0.64, G.waistD],
+      [1, G.hipD],
+    ];
+    return (t) => curve(pts, t) * 0.6 + curve(ben, t) * 0.42 + grow;
+  }
   return (t) => curve(pts, t) + grow;
 }
 
@@ -236,6 +272,9 @@ export function drawHead(L, S, J, ramp) {
   }
   if (J.dir === "right")
     L.put(ax + Math.round(R / 1.12), ay + Math.round(R * 0.3), ramp, 1, PART.HEAD, d);
+  if (J.dir === "up_right")
+    // chéo sau: vành tai bên phải
+    for (let y = ay; y <= ay + 1; y++) L.put(ax + Math.round(R * 0.4), y, ramp, 2, PART.HEAD, d);
   if (J.dir === "down")
     for (const sx of [-1, 1]) {
       // vành tai
@@ -250,13 +289,13 @@ function drawArm(L, S, J, side, ramp, grow = 0, bias = 0) {
   const part = side > 0 ? PART.ARM_R : PART.ARM_L;
   const r = J.G.rArm + grow;
   // nhìn ngang: tay phía xa tối hơn một bậc
-  const far = J.dir === "right" && side < 0 ? 1 : 0;
+  const far = xa(J, side);
   L.capsule(A.sh, A.elbow, r + 0.2, r, ramp, part, 0.5 + bias, far);
   L.capsule(A.elbow, A.hand, r, r - 0.2, ramp, part, 0.5 + bias, far);
 }
 export function drawHand(L, S, J, side, ramp, bias = 0) {
   const A = side > 0 ? J.armR : J.armL;
-  const far = J.dir === "right" && side < 0 ? 1 : 0;
+  const far = xa(J, side);
   const r = J.G.rArm + 0.15;
   L.capsule(A.hand, A.hand, r, r, ramp, side > 0 ? PART.HAND_R : PART.HAND_L, 0.6 + bias, far);
 }
@@ -264,7 +303,7 @@ export function drawLeg(L, S, J, side, ramp, grow = 0, from = 0, to = 2, bias = 
   const G = side > 0 ? J.legR : J.legL;
   const part = side > 0 ? PART.LEG_R : PART.LEG_L;
   const r = J.G.rLeg + grow;
-  const far = J.dir === "right" && side < 0 ? 1 : 0;
+  const far = xa(J, side);
   // `from` / `to` tính theo chiều dài: 0..1 = đùi, 1..2 = ống chân
   const seg = (p, q, s0, s1, ra, rb) => {
     const a = Math.max(from, s0);
@@ -286,7 +325,7 @@ export function drawLeg(L, S, J, side, ramp, grow = 0, from = 0, to = 2, bias = 
 }
 export function drawFoot(L, S, J, side, ramp, grow = 0, bias = 0) {
   const G = side > 0 ? J.legR : J.legL;
-  const far = J.dir === "right" && side < 0 ? 1 : 0;
+  const far = xa(J, side);
   const r = S.footH / 2 + 0.55 + grow;
   // đế bàn chân không bao giờ thấp hơn đường chân (hàng cuối của hình là `ground - 1`)
   const cap = S.ground - 0.3 - r;
@@ -294,6 +333,29 @@ export function drawFoot(L, S, J, side, ramp, grow = 0, bias = 0) {
   const b = { x: G.toe.x, y: Math.min(cap, G.toe.y + S.footH / 2), d: G.toe.d };
   L.capsule(a, b, r, r - 0.2, ramp, side > 0 ? PART.LEG_R : PART.LEG_L, -0.4 + bias, far);
 }
+
+/**
+ * Chỗ đặt BÀN CHÂN GỌN của một bên (mục 106 điểm 6): `(c, r)` = cột tính từ giữa cổ chân, hàng tính từ đế lên (0 = đế) -> điểm ảnh `[x, y]`.
+ * Nhìn ngang: cột dương về phía mũi; chân sau nhấc GÓT còn mũi giữ đất, chân trước chạm gót thì mũi hơi chếch lên. Nhìn thẳng / sau lưng: cột dương về phía TRONG.
+ */
+export function datBanChan(S, J, side) {
+  const G = side > 0 ? J.legR : J.legL;
+  const dat = S.ground - 1;
+  const x0 = Math.floor(G.ankle.x);
+  const de = Math.min(dat, Math.round(G.ankle.y + S.footH - 1));
+  // hai góc chéo (#2985): mũi cả hai bàn chân cùng chếch về bên phải
+  if (J.dir === "down_right" || J.dir === "up_right") return (c, r) => [x0 + c, de - r];
+  if (J.dir !== "right") {
+    const trong = G.ankle.x > J.hipC.x || (G.ankle.x === J.hipC.x && side < 0) ? -1 : 1;
+    return (c, r) => [x0 + c * trong, de - r];
+  }
+  const nhac = dat - de;
+  const sau = G.ankle.x < G.hip.x - 1;
+  const nghieng = sau ? Math.min(3, nhac) : G.ankle.x > G.hip.x + 1 && nhac > 0 ? -1 : 0;
+  return (c, r) => [x0 + c, de - r + Math.round((nghieng * Math.max(0, Math.min(4, c + 1))) / 4)];
+}
+/** Cột bàn chân thân trần ở từng hàng (đế, giữa, cổ), nằm lọt trong mọi khuôn hài của `hai.mjs`. */
+const O_BAN_CHAN = { right: [[-1, 2], [-1, 3], [-1, 1]], down: [[-1, 2], [-1, 2], [-1, 1]], up: [[-1, 1], [-1, 1], [-1, 1]], down_right: [[-1, 2], [-1, 2], [-1, 1]], up_right: [[-1, 2], [-1, 1], [-1, 1]] }; // prettier-ignore
 
 /** Lớp THÂN (z 3): thân trần theo dải da, có đồ lót trắng cố định. Riêng mỗi giới. */
 export function bodyLayer(S, J) {
@@ -303,7 +365,17 @@ export function bodyLayer(S, J) {
   L.column({ ...J.shC, y: J.shC.y - 0.5 }, J.hipC, torsoHalf(J), RAMP.SKIN, PART.TORSO);
   for (const side of [1, -1]) {
     drawLeg(L, S, J, side, RAMP.SKIN);
-    drawFoot(L, S, J, side, RAMP.SKIN);
+    // bàn chân GỌN: chỉ những điểm lọt trong khuôn hài, và không vượt khối bàn chân cũ (hài mẫu 1, hài 3 vẫn phủ kín)
+    const khoi = new Layer(S.W, S.H);
+    drawFoot(khoi, S, J, side, RAMP.SKIN);
+    const dat = datBanChan(S, J, side);
+    O_BAN_CHAN[J.dir].forEach(([c0, c1], r) => {
+      for (let c = c0; c <= c1; c++) {
+        const [x, y] = dat(c, r);
+        const i = y * S.W + x;
+        if (khoi.at(x, y) >= 0) L.put(x, y, RAMP.SKIN, khoi.tone[i], khoi.part[i], khoi.depth[i]);
+      }
+    });
     drawArm(L, S, J, side, RAMP.SKIN);
     drawHand(L, S, J, side, RAMP.SKIN);
     // đồ lót: quần ngắn
@@ -329,6 +401,13 @@ function occluders(L, S, J, { arms = false } = {}) {
   }
 }
 
+/** Gấu áo cách đường chân bao nhiêu điểm ở bộ động tác mới: chừa đúng phần bàn chân, che cổ hài và ống chân (mẫu HM, mục 115). */
+export const GAU_MAU = 4;
+/** Áo váy ngắn tới đâu thì ở bộ động tác mới cũng kéo vạt xuống che cổ chân. */
+export const VAT_MAU = 1.6;
+/** Vạt ngắn từ đây trở xuống là áo ngắn mặc với quần dài: giữ nguyên độ dài. */
+export const AO_NGAN = 1.1;
+
 /**
  * Y phục sinh từ DỮ LIỆU (áo mới = một bảng số, không vẽ tay từng khung): thân áo ôm khối thân, ống tay theo tay, vạt theo hai chân.
  * `def`: `sleeve` (độ dài ống tay 0..1 của cẳng tay, `flare` loe cổ tay), `skirt` (`len` 0..2 theo chân, `flare`), `collar`, `belt`, `hem`, `cuff`.
@@ -343,7 +422,8 @@ export function outfitLayer(S, J, def) {
   L.column({ ...J.shC, y: J.shC.y - 1 }, J.hipC, torsoHalf(J, 0.8), RAMP.MAIN, PART.TORSO, 0.1);
   // vạt: phủ theo hai chân rồi lấp giữa hai chân từng hàng
   const sk = new Layer(S.W, S.H);
-  const hemT = g.skirt.len;
+  // bộ động tác mới: áo váy (không phải áo ngắn mặc với quần) dài ít nhất tới che cổ chân
+  const hemT = J.pose.phu && g.skirt.len > AO_NGAN ? Math.max(VAT_MAU, g.skirt.len) : g.skirt.len;
   for (const side of [1, -1]) {
     const G = side > 0 ? J.legR : J.legL;
     const r = J.G.rLeg + 1.1 * k;
@@ -372,13 +452,23 @@ export function outfitLayer(S, J, def) {
     rows.push([y, Math.max(m, lo), Math.min(S.W - 1 - m, hi)]);
     bottom = y;
   }
+  if (J.pose.phu && hemT > 1.25) {
+    ruVat(S, J, rows);
+    // gấu không xuống dưới đường chân, và nhấc nhẹ khi bước (`pose.gau`) để ló mũi hài
+    const day = Math.min(bottom, S.ground - 1 - Math.max(GAU_MAU, J.pose.gau ?? 0));
+    while (rows.at(-1)[0] > day) rows.pop();
+    bottom = day;
+  }
+  bayVat(S, J, rows, top, bottom);
+  const nep = J.pose.nep ?? 0;
   for (const [y, lo, hi] of rows) {
     const v = (y - top) / Math.max(1, bottom - top);
     for (let x = lo; x <= hi; x++) {
       const u = (x - lo) / Math.max(1, hi - lo);
       let tone = u < 0.2 ? 0 : u > 0.78 ? 2 : 1;
       // nếp gấp dọc ở nửa dưới vạt
-      if (v > 0.3 && (Math.abs(u - 0.38) < 0.045 || Math.abs(u - 0.64) < 0.045)) tone = 2;
+      if (v > 0.3 && (Math.abs(u - 0.38 - nep * v) < 0.045 || Math.abs(u - 0.64 - nep * v) < 0.045))
+        tone = 2;
       L.put(x, y, RAMP.MAIN, tone, PART.SKIRT, skD);
     }
   }
@@ -392,15 +482,22 @@ export function outfitLayer(S, J, def) {
           n++;
         } else if (n) break;
     }
-  hoaTietVat(L, S, J, def, rows, top, bottom);
+  const N = khungNet(J);
+  hoaTietVat(L, S, N, def, rows, top, bottom);
   // ống tay
   for (const side of [1, -1]) {
     const A = side > 0 ? J.armR : J.armL;
     const part = side > 0 ? PART.ARM_R : PART.ARM_L;
-    const far = J.dir === "right" && side < 0 ? 1 : 0;
+    const far = xa(J, side);
     const r = J.G.rArm + 0.9 * k;
     const fl = g.sleeve.flare * k;
     const end = mix(A.elbow, A.hand, g.sleeve.len);
+    // góc chéo, tay vươn hết cỡ: miệng tay áo rộng co vào trong khung chứ không bị cắt phẳng
+    if (laGocCheo(J.dir)) {
+      const le = r + fl + 1.6;
+      end.x = Math.max(le, Math.min(S.W - le, end.x));
+      end.y = Math.max(le, end.y);
+    }
     L.capsule(A.sh, A.elbow, r + 0.3, r + fl * 0.4, RAMP.MAIN, part, 0.6, far);
     L.capsule(A.elbow, end, r + fl * 0.4, r + fl, RAMP.MAIN, part, 0.6, far);
     if (def.cuff)
@@ -417,7 +514,23 @@ export function outfitLayer(S, J, def) {
   const cx = Math.round(J.shC.x);
   const wx = Math.round(J.waistC.x);
   if (def.collar === "cheo") {
-    if (J.dir === "down") {
+    if (J.dir === "down_right") {
+      // giao lĩnh nhìn chéo: chỗ giao dời theo ngực về phía mặt quay, vạt gần thấy dài, vạt xa ngắn
+      const n = yW - yS;
+      for (let i = 0; i <= n; i++) {
+        const t = i / Math.max(1, n);
+        const xa = Math.round(lerp(cx + 3.6 * k, wx - 0.5 * k, t));
+        L.decal(xa, yS + i, RAMP.SUB, PART.TORSO);
+        if (t < 0.45) {
+          const xb = Math.round(lerp(cx - 1.4 * k, cx + 1.4 * k, t / 0.45));
+          L.decal(xb, yS + i, RAMP.SUB, PART.TORSO);
+          for (let x = xb + 1; x < xa; x++) L.decal(x, yS + i, RAMP.WHITE, PART.TORSO, 1);
+        }
+      }
+    } else if (J.dir === "up_right") {
+      for (let x = cx - Math.round(2 * k); x < cx + Math.round(3 * k); x++)
+        for (let y = yS; y < yS + beltH; y++) L.decal(x, y, RAMP.SUB, PART.TORSO);
+    } else if (J.dir === "down") {
       // giao lĩnh: vạt trái đè vạt phải, khe cổ lộ lớp áo trong màu trắng
       const n = yW - yS;
       for (let i = 0; i <= n; i++) {
@@ -445,17 +558,58 @@ export function outfitLayer(S, J, def) {
     }
   }
   // dây đai buông trước vạt (nhìn thẳng)
-  if (def.belt && J.dir === "down")
+  if (def.belt && (J.dir === "down" || J.dir === "down_right"))
     for (let i = 0; i < Math.round(6 * k); i++) {
-      L.decal(wx - Math.round(2 * k), yW + beltH + i, RAMP.SUB, PART.SKIRT);
-      L.decal(wx - Math.round(2 * k), yW + beltH + i, RAMP.SUB, PART.TORSO);
+      const x = wx + Math.round((J.dir === "down" ? -2 : 1) * k);
+      L.decal(x, yW + beltH + i, RAMP.SUB, PART.SKIRT);
+      L.decal(x, yW + beltH + i, RAMP.SUB, PART.TORSO);
     }
-  if (def.boi) khoaDai(L, S, J, yW, beltH);
+  if (def.boi) khoaDai(L, S, N, yW, beltH);
   if (def.vai) khoacVai(L, S, J, def);
   // nét riêng của áo theo trang bị (`ao-trang-bi.mjs`)
-  def.ve?.(L, S, J, { rows, yW, top, bottom });
+  def.ve?.(L, S, N, { rows, yW, top, bottom });
   occluders(L, S, J);
   return L.finish();
+}
+
+/**
+ * Áo DÀI rủ tự nhiên (`pose.phu`): chân nhấc lên thì gấu áo không co theo chân, mỗi hàng chỉ được hẹp hơn hàng trên một chút.
+ * Nhờ vậy khi bước chỉ lộ mũi hài, không hở cổ chân (QUYET_DINH_M3 mục 102.3). Áo ngắn và lúc quỳ / ngồi thì không áp.
+ */
+function ruVat(S, J, rows) {
+  const thu = J.dir === "right" ? 0.9 : laGocCheo(J.dir) ? 0.3 : 0.35;
+  for (let i = 1; i < rows.length; i++) {
+    rows[i][1] = Math.min(rows[i][1], rows[i - 1][1] + thu);
+    rows[i][2] = Math.max(rows[i][2], rows[i - 1][2] - thu);
+  }
+  for (const r of rows) {
+    r[1] = Math.round(r[1]);
+    r[2] = Math.round(r[2]);
+  }
+}
+
+/**
+ * Vạt áo bay TRỄ theo chuyển động (`pose.vat`, không có thì giữ nguyên): `sau` = gấu kéo dài về phía sau khi nhìn ngang (px), `lac` = gấu đưa sang một bên khi nhìn
+ * thẳng / sau lưng (px, dương = bên phải nhân vật), `xoe` = gấu phồng đều ra hai bên, mép gợn sóng (px; khí bung lúc đột phá). Chỉ NỚI mép vạt nên không bao giờ hở chân.
+ */
+function bayVat(S, J, rows, top, bottom) {
+  const vat = J.pose.vat;
+  if (!vat) return;
+  for (const r of rows) {
+    const v = ((r[0] - top) / Math.max(1, bottom - top)) ** 1.15;
+    if (vat.xoe) {
+      const gon = vat.xoe * v + Math.sin(v * 7 + (vat.lac ?? 0)) * Math.min(1, vat.xoe * 0.25);
+      r[1] = Math.max(1, Math.round(r[1] - Math.max(0, gon)));
+      r[2] = Math.min(S.W - 2, Math.round(r[2] + Math.max(0, gon * (J.dir === "right" ? 0.5 : 1))));
+    }
+    if (J.dir === "right" || laGocCheo(J.dir))
+      r[1] = Math.max(1, r[1] - Math.round((vat.sau ?? 0) * v));
+    else {
+      const d = Math.round((vat.lac ?? 0) * v * (J.dir === "down" ? -1 : 1));
+      if (d < 0) r[1] = Math.max(1, r[1] + d);
+      else r[2] = Math.min(S.W - 2, r[2] + d);
+    }
+  }
 }
 
 /** Hoạ tiết trên VẠT áo: `rows` = các hàng `[y, trái, phải]` của vạt từ hông (`top`) tới gấu (`bottom`). */
@@ -465,7 +619,7 @@ function hoaTietVat(L, S, J, def, rows, top, bottom) {
   for (const [y, lo, hi] of rows) {
     const v = (y - top) / Math.max(1, bottom - top);
     // nhìn ngang thì đường giữa áo nằm ở mép trước
-    const giua = ngang ? hi - 2 : Math.round((lo + hi) / 2);
+    const giua = ngang ? hi - 2 : Math.round(lerp(lo, hi, J.lechVat ?? 0.5));
     if (def.xe && J.dir !== "up" && v > 0.22) {
       const nua = Math.min((hi - lo) * 0.24, 0.6 + v * 2.6);
       for (let x = Math.ceil(giua - nua); x <= giua + nua; x++)
@@ -561,10 +715,13 @@ function khoacVai(L, S, J, def) {
   const R = S.headR;
   const y0 = Math.round(J.shC.y) - 1;
   const cx = J.shC.x;
-  const hw = (J.dir === "right" ? J.G.chestD : J.G.shHW) + (def.vai === "nhon" ? 2.6 : 1.9);
+  const cheo = laGocCheo(J.dir);
+  const hw =
+    (J.dir === "right" ? J.G.chestD : cheo ? J.G.shHW * 0.6 + J.G.chestD * 0.42 - 0.4 : J.G.shHW) +
+    (def.vai === "nhon" ? 2.6 : 1.9);
   const cao = R * (def.vai === "tron" ? 0.62 : 0.86);
   // nhìn ngang: vai tay GẦN nhô trước thân, khoác vai phải phủ lên nó (cẳng tay đưa ra trước vẫn thấy vì nằm ngoài bề ngang khoác)
-  const sau = (J.dir === "right" ? Math.max(J.armR.sh.d, J.shC.d) : J.shC.d) + 1.05;
+  const sau = (J.dir === "right" || cheo ? Math.max(J.armR.sh.d, J.shC.d) : J.shC.d) + 1.05;
   const day = (au) => {
     if (def.vai === "mui") return cao * (0.72 + 0.28 * Math.cos(au * Math.PI * 3));
     if (def.vai === "long") return cao * (au > 0.86 ? 0.5 : 0.62);
@@ -795,4 +952,9 @@ export const Z_ORDER = {
   down: ["hairBack", "body", "boots", "outfit", "cloak", "face", "accessory", "hairFront", "hat"],
   right: ["hairBack", "body", "boots", "outfit", "cloak", "face", "accessory", "hairFront", "hat"],
   up: ["body", "boots", "outfit", "cloak", "accessory", "hairFront", "hairBack", "hat"],
+};
+/** Thứ tự lớp của hai góc chéo (`goc-cheo.mjs`): chéo trước như nhìn thẳng, chéo sau như nhìn sau lưng. */
+export const Z_CHEO = {
+  down_right: Z_ORDER.down,
+  up_right: Z_ORDER.up,
 };

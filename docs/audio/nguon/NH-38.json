@@ -1,0 +1,32 @@
+{
+  "ma": "NH-38",
+  "id": "town_lang_hoang",
+  "tep": "NH-38-102.flac",
+  "loai": "nhac",
+  "model": [
+    "diffusion_models/acestep_v1.5_turbo.safetensors",
+    "text_encoders/qwen_0.6b_ace15.safetensors",
+    "text_encoders/qwen_1.7b_ace15.safetensors",
+    "vae/ace_1.5_vae.safetensors"
+  ],
+  "giay_phep": "ACE-Step 1.5 (MIT; bản tách tệp Comfy-Org/ACE-Step-1.5, Apache-2.0) - được dùng thương mại",
+  "loi_nhac": "Chinese traditional, xianxia, steady frame drums, low suona far away, plucked sanxian, frontier fortress at dusk, banners in the wind, steadfast soldiers, soft sustained strings, continuous, game soundtrack",
+  "giay": 120,
+  "seed": 102,
+  "buoc": 8,
+  "cong_cu": "ComfyUI trên nguyencong, ~/TT/ops/bin/tao-am-thanh",
+  "ngay": "2026-12-26 15:32",
+  "giay_tep": 120,
+  "giay_bat_dau_co_tieng": 2.4,
+  "giay_het_tieng": 115.71,
+  "loi": "[Instrumental]",
+  "bpm": 86,
+  "khoa": "C major",
+  "nhip": "4",
+  "cat": {
+    "tu_giay": 16.04,
+    "dai_giay": 92.3,
+    "o_nhip": 32,
+    "diem": 1.05
+  }
+}

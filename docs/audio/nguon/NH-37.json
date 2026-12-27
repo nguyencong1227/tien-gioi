@@ -1,0 +1,32 @@
+{
+  "ma": "NH-37",
+  "id": "town_han_van",
+  "tep": "NH-37-102.flac",
+  "loai": "nhac",
+  "model": [
+    "diffusion_models/acestep_v1.5_turbo.safetensors",
+    "text_encoders/qwen_0.6b_ace15.safetensors",
+    "text_encoders/qwen_1.7b_ace15.safetensors",
+    "vae/ace_1.5_vae.safetensors"
+  ],
+  "giay_phep": "ACE-Step 1.5 (MIT; bản tách tệp Comfy-Org/ACE-Step-1.5, Apache-2.0) - được dùng thương mại",
+  "loi_nhac": "Chinese traditional, xianxia, warm erhu, soft yangqin, muffled hand drum, mountain inn by the fire while snow falls outside, cosy and nostalgic, soft sustained strings, continuous, game soundtrack",
+  "giay": 120,
+  "seed": 102,
+  "buoc": 8,
+  "cong_cu": "ComfyUI trên nguyencong, ~/TT/ops/bin/tao-am-thanh",
+  "ngay": "2026-12-26 15:31",
+  "giay_tep": 120,
+  "giay_bat_dau_co_tieng": 0,
+  "giay_het_tieng": 114.23,
+  "loi": "[Instrumental]",
+  "bpm": 72,
+  "khoa": "D minor",
+  "nhip": "4",
+  "cat": {
+    "tu_giay": 10.87,
+    "dai_giay": 56.34,
+    "o_nhip": 16,
+    "diem": 0.94
+  }
+}

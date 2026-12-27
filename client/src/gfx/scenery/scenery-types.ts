@@ -124,6 +124,8 @@ export interface SceneryCatalog {
   tall?: readonly string[];
   /** Cây 1x1 xê dịch vài px quanh ô cho khỏi thẳng hàng (chỉ hình, va chạm không đổi). */
   jitter?: boolean;
+  /** Không lật ngang khung nào: bản đồ vẽ cây, cỏ, cờ ngả cùng MỘT hướng gió. */
+  noFlip?: boolean;
 }
 
 /** Giới hạn khi kiểm tệp: cỡ ảnh tileset ĐÃ NỐI DÀI và các trần của thiết kế mục 6.2. */

@@ -1,8 +1,8 @@
-// Hài theo ngoại trang ô `boots` (#2001 L3): mỗi mã một dòng số, cùng khung xương và cùng cách đặt với hài mẫu L0 (mã 1).
+// Hài theo ngoại trang ô `boots` (#2001 L3): mỗi mã một dòng số, cùng khung xương và cùng cách đặt với hài mẫu L0 (mã 1). Hài 4-19 là khuôn điểm ảnh ở `hai-gon.mjs`.
 // Bảng màu RIÊNG như hài mẫu: chính = da hài, phụ = viền cổ + mũi bọc (`HAI_MAU`), không đi theo màu áo.
-import { HAI_KD } from "./do-khoi-dau.mjs";
+import { MA_HAI_GON, haiGonLayer } from "./hai-gon.mjs";
+import { haiMauLayer } from "./hai-mau.mjs";
 import { Layer, PART, RAMP, bootsLayer, drawFoot, drawLeg } from "./layers.mjs";
-import { HAI_SHOP } from "./shop.mjs";
 
 /**
  * - `co`: ống hài bắt đầu ở đâu trên chân (1 = gối, 2 = cổ chân; hài mẫu 1,45; hài không cao quá khoảng 1,35 để không thành ủng kéo lên gối: QUYET_DINH_M3 mục 102.3)
@@ -32,18 +32,6 @@ function vay(L, S, G, part) {
     }
 }
 
-/** Vân mây thêu ở cổ chân: MỘT cuộn nhỏ màu phụ, tính từ cổ chân như vảy nên đi theo chân. */
-const VAN = [
-  [-1, -2],
-  [0, -2],
-  [1, -1],
-];
-function vanMay(L, G, part) {
-  const ax = Math.round(G.ankle.x);
-  const ay = Math.round(G.ankle.y);
-  for (const [dx, dy] of VAN) L.decal(ax + dx, ay + dy, RAMP.SUB, part, 0);
-}
-
 /** Viền cổ: `vien` px trên cùng của ống, đo DỌC ống chân nên chân co hay duỗi viền vẫn nằm đúng miệng hài. */
 function vienCo(L, S, G, part, H) {
   const dx = G.ankle.x - G.knee.x;
@@ -55,14 +43,18 @@ function vienCo(L, S, G, part, H) {
       if (L.at(x, y) >= 0 && L.part[y * S.W + x] === part)
         doc.push([x, y, ((x + 0.5 - G.knee.x) * dx + (y + 0.5 - G.knee.y) * dy) / n]);
   const dau = Math.min(...doc.map((d) => d[2]));
-  for (const [x, y, t] of doc)
-    if (t < dau + H.vien) L.decal(x, y, H.long ? RAMP.WHITE : RAMP.SUB, part, H.long ? 0 : -1);
+  for (const [x, y, t] of doc) if (t < dau + H.vien) L.decal(x, y, RAMP.SUB, part, -1);
 }
 
 /** Lớp hài mã `ma` của một khung. */
 export function haiLayer(S, J, ma = "1") {
+  // bộ động tác mới (gói bản 2, tư thế có `phu`): mọi hài theo mẫu đã duyệt (mục 115); gói bản 1 giữ hài 1, 3 như cũ
+  const moi = J.pose.phu !== undefined;
+  if (ma === "mau" || (moi && String(ma) === "1")) return haiMauLayer(S, J);
+  if (moi && String(ma) === "3") return haiGonLayer(S, J, ma);
   if (String(ma) === "1") return bootsLayer(S, J);
-  const H = HAI[ma] ?? HAI_SHOP[ma] ?? HAI_KD[ma];
+  if (MA_HAI_GON.includes(String(ma))) return haiGonLayer(S, J, ma);
+  const H = HAI[ma];
   const L = new Layer(S.W, S.H);
   for (const side of [1, -1]) {
     const G = side > 0 ? J.legR : J.legL;
@@ -81,9 +73,6 @@ export function haiLayer(S, J, ma = "1") {
     }
     vienCo(L, S, G, part, H);
     if (H.vay) vay(L, S, G, part);
-    if (H.van) vanMay(L, G, part);
-    // nét riêng của hài khởi đầu (`do-khoi-dau.mjs`)
-    H.ve?.(L, S, J, { G, part });
   }
   return L.finish();
 }

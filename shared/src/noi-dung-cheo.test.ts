@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { noiDungCheoViolations } from "./noi-dung-cheo";
 import type { NpcDef } from "./npcs";
 import type { QuestDef } from "./quests";
-import { MAPS, BRANCH_MAP_IDS, DEFAULT_MAP_ID } from "./map";
+import { MAPS, BRANCH_MAP_IDS, DEFAULT_MAP_ID, MA_XA_HOANG_ID } from "./map";
 
 /** NPC tối thiểu hợp lệ (đủ trường bắt buộc của NpcDef). */
 function npc(id: string, over: Partial<NpcDef> = {}): NpcDef {
@@ -122,6 +122,43 @@ describe("noiDungCheoViolations — răng từng luật với bảng hỏng", ()
     const quests = [
       quest("ky_ngoi_ok", { title: "Kỳ ngộ: Giọt sương đầu mùa" }), // không daily
       quest("viec_ngay", { title: "Dán cáo thị", daily: true }), // daily nhưng KHÔNG phải kỳ ngộ
+    ];
+    expect(noiDungCheoViolations(worldNpcs(), quests)).toEqual([]);
+  });
+
+  it("luật 7: bước collect đòi vật phẩm KHÔNG ai rơi ở bản đồ NPC giao → báo id nhiệm vụ + itemId + bản đồ", () => {
+    // Đột biến ĐỎ — lặp đúng lỗi thật hx_tay_ue_xa_mieu @ ed4f6b476: người giao ở Ma Xà Hoang, gom `vay_mang`
+    // nhưng Ma Xà Hoang chỉ có Xà tộc (thanh_lan_mang / xa_tram / ...), KHÔNG loài nào rơi vay_mang → việc KHÔNG làm được tại chỗ.
+    const mxh = npc("hue_nghiem_sim", { mapId: MA_XA_HOANG_ID });
+    const quests = [
+      quest("gom_sai_map", {
+        giver: "hue_nghiem_sim",
+        steps: [{ kind: "collect", itemId: "vay_mang", count: 6 }],
+      }),
+    ];
+    const errs = noiDungCheoViolations([...worldNpcs(), mxh], quests);
+    expect(errs.length).toBe(1);
+    expect(errs[0]).toContain("gom_sai_map");
+    expect(errs[0]).toContain("vay_mang");
+    expect(errs[0]).toContain("ma_xa_hoang");
+  });
+
+  it("luật 7: bước collect đòi vật phẩm RƠI ĐƯỢC ở bản đồ NPC giao → KHÔNG lỗi (ca sửa: xa_thue rơi từ Xà tộc Ma Xà Hoang)", () => {
+    // `xa_thue` rơi 0,4 từ thanh_lan_mang / xa_tram — cả hai cap>0 ở Ma Xà Hoang → hợp lệ.
+    const mxh = npc("hue_nghiem_sim", { mapId: MA_XA_HOANG_ID });
+    const quests = [
+      quest("gom_dung_map", {
+        giver: "hue_nghiem_sim",
+        steps: [{ kind: "collect", itemId: "xa_thue", count: 6 }],
+      }),
+    ];
+    expect(noiDungCheoViolations([...worldNpcs(), mxh], quests)).toEqual([]);
+  });
+
+  it("luật 7: collect vật phẩm sinh ở Lạc Hà (bản đồ mặc định của truong_tran) → hợp lệ, KHÔNG dương tính giả", () => {
+    // `long_tho` rơi từ `tho` sinh ở Lạc Hà → hợp lệ; worldNpcs() đủ NPC cho Luật 5 yên lặng.
+    const quests = [
+      quest("gom_lac_ha", { steps: [{ kind: "collect", itemId: "long_tho", count: 3 }] }),
     ];
     expect(noiDungCheoViolations(worldNpcs(), quests)).toEqual([]);
   });

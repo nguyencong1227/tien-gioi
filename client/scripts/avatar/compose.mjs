@@ -1,19 +1,50 @@
 // Bộ ghép THAM CHIẾU của mẫu nhân vật theo lớp (mục 81, #1996): ghép các lớp theo `Z_ORDER` + điểm neo, tô bằng bảng màu thật.
 // Client (Dev B, L2) ghép theo đúng cách này từ PNG lớp + bảng neo; ở đây chỉ dùng để dựng ảnh mẫu và kiểm thử.
-import { bodyLayer, headTileSize, MARKER, outfitLayer, RAMP, Z_ORDER } from "./layers.mjs";
+import { bodyLayer, headTileSize, MARKER, outfitLayer, RAMP, Z_CHEO, Z_ORDER } from "./layers.mjs";
 import { OUTFITS_TB } from "./ao-trang-bi.mjs";
 import { OUTFITS_TB2 } from "./ao-trang-bi-2.mjs";
 import { CHOANG, choangLayer } from "./ao-choang.mjs";
 import { OUTFITS_KD } from "./do-khoi-dau.mjs";
+import { MA_HAI_GON } from "./hai-gon.mjs";
 import { haiLayer } from "./hai.mjs";
+import { chanTheoHai, giauBanChan } from "./hai-mau.mjs";
 import { kiemTile } from "./kiem.mjs";
 import { matTile } from "./mat.mjs";
 import { MU, muTile } from "./mu.mjs";
 import { PHU_KIEN, phuKienLayer } from "./phu-kien.mjs";
+import { PHU_KIEN_2, phuKienLayer2 } from "./phu-kien-2.mjs";
+import { PHU_KIEN_3 } from "./phu-kien-3.mjs";
+import { PHU_KIEN_4 } from "./lo-4.mjs";
+import { PHU_KIEN_5 } from "./lo-5.mjs";
+import { PHU_KIEN_6 } from "./lo-6.mjs";
+import { PHU_KIEN_7 } from "./lo-7.mjs";
+import { PHU_KIEN_8 } from "./lo-8.mjs";
+import { PHU_KIEN_10 } from "./lo-10.mjs";
+import { PHU_KIEN_11 } from "./lo-11.mjs";
+import { PHU_KIEN_12 } from "./lo-12.mjs";
+import { PHU_KIEN_13 } from "./lo-13.mjs";
+import { PHU_KIEN_14 } from "./lo-14.mjs";
+import { PHU_KIEN_15 } from "./lo-15.mjs";
+import { PHU_KIEN_9 } from "./lo-9.mjs";
 import { skeleton } from "./rig.mjs";
 import { CHOANG_SHOP, OUTFITS_SHOP } from "./shop.mjs";
 import { Surface } from "./surface.mjs";
-import { tocSau, tocTruoc } from "./toc.mjs";
+import { tocLay, tocTruoc } from "./toc.mjs";
+import { CHOANG_TP2, MU_TP2, OUTFITS_TP2 } from "./trang-phuc-2.mjs";
+import { CHOANG_TP3, MU_TP3, OUTFITS_TP3 } from "./trang-phuc-3.mjs";
+import { CHOANG_TP4, MU_TP4, OUTFITS_TP4 } from "./trang-phuc-4.mjs";
+import { CHOANG_TP5, MU_TP5, MU_TP5_U, OUTFITS_TP5 } from "./trang-phuc-5.mjs";
+import { CHOANG_TP6, MU_TP6, OUTFITS_TP6 } from "./trang-phuc-6.mjs";
+import { CHOANG_TP7, MU_TP7, OUTFITS_TP7 } from "./trang-phuc-7.mjs";
+import { CHOANG_TP8, MU_TP8, OUTFITS_TP8 } from "./trang-phuc-8.mjs";
+import { CHOANG_TP10, MU_TP10, OUTFITS_TP10 } from "./trang-phuc-10.mjs";
+import { CHOANG_TP11 } from "./trang-phuc-11.mjs";
+import { CHOANG_TP12 } from "./trang-phuc-12.mjs";
+import { CHOANG_TP13 } from "./trang-phuc-13.mjs";
+import { CHOANG_TP14 } from "./trang-phuc-14.mjs";
+import { CHOANG_TP15 } from "./trang-phuc-15.mjs";
+import { CHOANG_TP16 } from "./trang-phuc-16.mjs";
+import { CHOANG_TP9, MU_TP9, OUTFITS_TP9 } from "./trang-phuc-9.mjs";
 
 /** Dải bốn sắc [sáng, gốc, tối, mực] sinh từ MỘT màu gốc (quy ước nhuộm: `docs/art/NGOAI_HINH_LOP.md`). */
 export function rampOf(hex) {
@@ -194,43 +225,125 @@ function palette(look, layer) {
   return p;
 }
 
-/** Các lớp của một khung (hướng `down` / `up` / `right`), mỗi lớp `{ layer, x, y }` (toạ độ đặt trong khung). */
-export function frameLayers(S, look, dir, anim, f) {
-  const J = skeleton(S, look.gender, dir, anim, f);
+/** Hàng của ô đầu mà từ đó trở LÊN tóc bị giấu khi đội mũ phủ đỉnh đầu (`o_dau.cat_toc` của `anchors.json`): ngay trên chân tóc, chỗ mọi mũ đều che. */
+export const hangCatToc = (S) => headTileSize(S).oy - Math.round(S.headR * 0.95);
+
+/** Mũ có phủ đỉnh đầu không: cột giữa đầu có điểm đặc phía trên hàng cắt. Dải buộc trán để hở đỉnh đầu nên tóc giữ nguyên. */
+export function phuDinh(mu, T, cat) {
+  for (let y = 0; y < cat; y++) if (mu.alpha(T.ox, y)) return true;
+  return false;
+}
+
+/**
+ * Các lớp của một khung (hướng `down` / `up` / `right`), mỗi lớp `{ layer, x, y, tu? }` (toạ độ đặt trong khung; `tu` = bỏ các hàng trên hàng này: tóc dưới mũ).
+ * `P` (tuỳ chọn): tư thế thay cho `pose(anim, f)` (bộ động tác mới, `dong-tac.mjs`).
+ */
+export function frameLayers(S, look, dir, anim, f, P) {
+  const J = skeleton(S, look.gender, dir, anim, f, P);
   const T = headTileSize(S);
   const hx = J.headAnchor.x - T.ox;
   const hy = J.headAnchor.y - T.oy;
   // `kiem: null` = tay không (thẻ duyệt y phục / hài: kiếm che mất áo)
   const wt = kiemTile(S, J.weapon.ang, look.kiem ?? undefined);
+  // `ao` (tuỳ chọn): bảng áo đưa thẳng thay cho mã `outfit` (mẫu hài kéo dài vạt)
   const parts = {
-    body: { layer: bodyLayer(S, J), x: 0, y: 0 },
+    body: {
+      layer:
+        P?.phu !== undefined || MA_HAI_GON.includes(String(look.hai))
+          ? giauBanChan(S, bodyLayer(S, chanTheoHai(S, J)), J)
+          : bodyLayer(S, J),
+      x: 0,
+      y: 0,
+    },
     boots: { layer: haiLayer(S, J, look.hai), x: 0, y: 0 },
     outfit: {
       layer: outfitLayer(
         S,
         J,
-        OUTFITS[look.outfit] ??
+        look.ao ??
+          OUTFITS[look.outfit] ??
           OUTFITS_NT[look.outfit] ??
           OUTFITS_SHOP[look.outfit] ??
           OUTFITS_KD[look.outfit] ??
+          OUTFITS_TP2[look.outfit] ??
+          OUTFITS_TP3[look.outfit] ??
+          OUTFITS_TP4[look.outfit] ??
+          OUTFITS_TP5[look.outfit] ??
+          OUTFITS_TP6[look.outfit] ??
+          OUTFITS_TP7[look.outfit] ??
+          OUTFITS_TP8[look.outfit] ??
+          OUTFITS_TP9[look.outfit] ??
+          OUTFITS_TP10[look.outfit] ??
           OUTFITS_TB[look.outfit] ??
           OUTFITS_TB2[look.outfit],
       ),
       x: 0,
       y: 0,
     },
-    hairBack: { layer: tocSau(S, dir, J.pose.hair, look.toc), x: hx, y: hy },
+    hairBack: { layer: tocLay(S, dir, J.pose.hair, look.toc), x: hx, y: hy },
     hairFront: { layer: tocTruoc(S, dir, look.toc), x: hx, y: hy },
     face: { layer: matTile(S, dir, J.pose.mat, look.mat), x: hx, y: hy },
     weapon: { layer: wt, x: J.weapon.x - wt.w / 2, y: J.weapon.y - wt.h / 2 },
   };
-  if (CHOANG[look.choang] ?? CHOANG_SHOP[look.choang])
+  if (
+    CHOANG[look.choang] ??
+    CHOANG_SHOP[look.choang] ??
+    CHOANG_TP2[look.choang] ??
+    CHOANG_TP3[look.choang] ??
+    CHOANG_TP4[look.choang] ??
+    CHOANG_TP5[look.choang] ??
+    CHOANG_TP6[look.choang] ??
+    CHOANG_TP7[look.choang] ??
+    CHOANG_TP8[look.choang] ??
+    CHOANG_TP9[look.choang] ??
+    CHOANG_TP10[look.choang] ??
+    CHOANG_TP11[look.choang] ??
+    CHOANG_TP12[look.choang] ??
+    CHOANG_TP13[look.choang] ??
+    CHOANG_TP14[look.choang] ??
+    CHOANG_TP15[look.choang] ??
+    CHOANG_TP16[look.choang]
+  )
     parts.cloak = { layer: choangLayer(S, J, look.choang), x: 0, y: 0 };
-  if (MU[look.mu]) parts.hat = { layer: muTile(S, dir, look.mu), x: hx, y: hy };
+  if (
+    MU[look.mu] ??
+    MU_TP2[look.mu] ??
+    MU_TP3[look.mu] ??
+    MU_TP4[look.mu] ??
+    MU_TP5[look.mu] ??
+    MU_TP6[look.mu] ??
+    MU_TP7[look.mu] ??
+    MU_TP8[look.mu] ??
+    MU_TP9[look.mu] ??
+    MU_TP10[look.mu] ??
+    MU_TP5_U[look.mu]
+  ) {
+    parts.hat = { layer: muTile(S, dir, look.mu), x: hx, y: hy };
+    const cat = hangCatToc(S);
+    if (phuDinh(parts.hat.layer.paint(), T, cat))
+      for (const k of ["hairBack", "hairFront"]) parts[k].tu = cat;
+  }
   if (PHU_KIEN[look.phuKien])
     parts.accessory = { layer: phuKienLayer(S, J, look.phuKien), x: 0, y: 0 };
+  if (
+    PHU_KIEN_2[look.phuKien] ??
+    PHU_KIEN_3[look.phuKien] ??
+    PHU_KIEN_4[look.phuKien] ??
+    PHU_KIEN_5[look.phuKien] ??
+    PHU_KIEN_6[look.phuKien] ??
+    PHU_KIEN_7[look.phuKien] ??
+    PHU_KIEN_8[look.phuKien] ??
+    PHU_KIEN_9[look.phuKien] ??
+    PHU_KIEN_10[look.phuKien] ??
+    PHU_KIEN_11[look.phuKien] ??
+    PHU_KIEN_12[look.phuKien] ??
+    PHU_KIEN_13[look.phuKien] ??
+    PHU_KIEN_14[look.phuKien] ??
+    PHU_KIEN_15[look.phuKien]
+  )
+    parts.accessory = { layer: phuKienLayer2(S, J, look.phuKien), x: 0, y: 0 };
   // không mặc áo choàng / không đeo phụ kiện / không đội mũ thì không có lớp đó (client: thiếu tờ thì bỏ qua)
-  const order = Z_ORDER[dir].filter((n) => parts[n]);
+  const order = (Z_ORDER[dir] ?? Z_CHEO[dir]).filter((n) => parts[n]);
   if (look.kiem === null) return { J, parts, order };
   if (J.weapon.z === "front") order.push("weapon");
   else order.unshift("weapon");
@@ -238,13 +351,16 @@ export function frameLayers(S, look, dir, anim, f) {
 }
 
 /** Một khung đã ghép, tô màu thật. Hướng `left` = gương của `right`. */
-export function composeFrame(S, look, dir, anim, f) {
-  const src = dir === "left" ? "right" : dir;
-  const { parts, order } = frameLayers(S, look, src, anim, f);
+export function composeFrame(S, look, dir, anim, f, P) {
+  const lat = dir.endsWith("left");
+  const src = lat ? dir.replace("left", "right") : dir;
+  const { parts, order } = frameLayers(S, look, src, anim, f, P);
   const out = new Surface(S.W, S.H);
   for (const name of order) {
     const p = parts[name];
-    out.blit(p.layer.paint(palette(look, name)), p.x, p.y);
+    const im = p.layer.paint(palette(look, name));
+    if (p.tu) im.data.fill(0, 0, p.tu * im.w * 4);
+    out.blit(im, p.x, p.y);
   }
-  return dir === "left" ? out.flipX() : out;
+  return lat ? out.flipX() : out;
 }

@@ -27,6 +27,7 @@ const MAP_IDS = [
   "u_hung_linh",
   "liet_ho_hoang",
   "linh_vien_son",
+  "bi_canh_linh_hu",
 ];
 const hasPillow =
   spawnSync("python3", ["-I", "-c", "import PIL"], { encoding: "utf8" }).status === 0;
@@ -58,7 +59,7 @@ describe("dung-tileset-world.py: cam kết bố cục (đọc mã, chạy đư�
     expect(builder).toMatch(/spacing: 2\b/);
   });
 
-  it("đủ mười lăm bản đồ có bảng màu riêng, mỗi bản đồ đủ nhóm màu (cỏ, đất, bụi, cát, nước)", () => {
+  it("đủ mười sáu bản đồ có bảng màu riêng, mỗi bản đồ đủ nhóm màu (cỏ, đất, bụi, cát, nước)", () => {
     for (const id of MAP_IDS) {
       expect(code).toContain(`"${id}": {`);
     }
@@ -125,7 +126,7 @@ describe.skipIf(!can)("dung-tileset-world.py: dựng thật + tự kiểm", () =
       // tờ cảnh quan tự làm (mục 84, #2141; `with_canh_quan`): bản đồ có `docs/art/tu-lam/canh-quan/to-<id>.json` thì ảnh cao thêm ĐÚNG chiều cao tờ (THIET_KE_CANH_DA_DANG mục 6.2: <= 1008, +~60 KB PNG)
       const to = path.join(here, `../../../docs/art/tu-lam/canh-quan/to-${id}.json`);
       const toH = fs.existsSync(to)
-        ? (JSON.parse(fs.readFileSync(to, "utf8")) as { h: number }).h
+        ? (JSON.parse(fs.readFileSync(to, "utf8")) as { dai: { tu: number } }).dai.tu
         : 0;
       expect(b.readUInt32BE(20), `${id} cao`).toBe(504 + toH); // 2 + 28*16 + 27*2
       expect(504 + toH, `${id} trần ảnh`).toBeLessThanOrEqual(1008);

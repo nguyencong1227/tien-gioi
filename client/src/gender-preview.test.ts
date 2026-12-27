@@ -249,10 +249,13 @@ describe("nối dây (canh mã nguồn; hành vi trong trang thật: e2e:tai-kho
     expect(authUi).toContain("fillGenderPreviews(");
     expect(authUi).toContain('document.querySelectorAll<HTMLElement>(".gender-preview")');
     expect(authUi).toContain("xianxiaMaleEnabled(location.search)");
-    // gọi SAU khi chèn HTML ô chọn (không thì không có phần tử để điền)
-    expect(authUi.indexOf("insertAdjacentHTML")).toBeLessThan(
-      authUi.indexOf("fillGenderPreviews("),
+    // `main.ts` gọi SAU `initAuthUi` (ô chọn đã chèn, không thì không có phần tử để điền); màn đăng nhập KHÔNG tự tải ảnh, để không giành băng thông với gói trò chơi (#3165)
+    const main = read("./main.ts");
+    expect(main.indexOf("\ninitAuthUi({")).toBeGreaterThan(0);
+    expect(main.indexOf("\ninitAuthUi({")).toBeLessThan(
+      main.indexOf("prefetchGameModulesWhenIdle(loadGenderPreviews)"),
     );
+    expect(authUi.match(/loadGenderPreviews\(/g)).toHaveLength(1);
     const css = read("./style.css");
     expect(css).toMatch(/\.gender-preview\[hidden\]\s*\{\s*display:\s*none;/);
     expect(css).toMatch(/\.gender-preview\s*\{[^}]*image-rendering:\s*pixelated;/);

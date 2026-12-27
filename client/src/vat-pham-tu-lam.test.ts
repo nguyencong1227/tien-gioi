@@ -331,8 +331,8 @@ const CASES = [
   ["kinh_vong_xuyen_hu_mo", "VP-272", 0x241a12],
   ["kinh_minh_khong_miet_hon", "VP-273", 0x241a12],
 ] as const;
-/** Lần duyệt 14/12 (QUYET_DINH_M3 mục 81) gồm VP-001..236 và lần duyệt 21/12 (mục 86, #2366) gồm VP-237..264: các mã này ĐÃ vào game. `CHO_TICK` = mã CHỜ người dùng tick (chỉ ở trang duyệt, `VAT_PHAM_CHO_TICK` trong gen-assets.mjs): VP-265..273 (đợt 8 + đợt 9 + đợt 10, #2039). */
-const MA_DA_DUYET_TOI = 264;
+/** Lần duyệt 14/12 (QUYET_DINH_M3 mục 81) gồm VP-001..236 và lần duyệt 21/12 (mục 86, #2366) gồm VP-237..264, lần duyệt 25/12 (mục 102.2, #2840) gồm VP-265..273: các mã này ĐÃ vào game. `CHO_TICK` = mã CHỜ người dùng tick (chỉ ở trang duyệt, `VAT_PHAM_CHO_TICK` trong gen-assets.mjs): VP-265..273 (đợt 8 + đợt 9 + đợt 10, #2039). */
+const MA_DA_DUYET_TOI = 273;
 const DA_TICK = CASES.filter(([, ma]) => Number(ma.slice(3)) <= MA_DA_DUYET_TOI);
 const CHO_TICK = CASES.filter(([, ma]) => Number(ma.slice(3)) > MA_DA_DUYET_TOI);
 const FANG = 0xf6f0e2;
@@ -517,27 +517,23 @@ describe("icon vật phẩm tự làm: khung chung", () => {
       expect(build![0]).not.toMatch(/const icon = drawItemIcon\(id\)/);
     },
   );
-  it("bảng `VAT_PHAM_CHO_TICK` của gen-assets.mjs khớp đúng các dòng `CASES` chưa tick (VP-001..264 đã duyệt, đã vào game; VP-265..273 chờ tick)", () => {
+  it("bảng `VAT_PHAM_CHO_TICK` của gen-assets.mjs khớp đúng các dòng `CASES` chưa tick (VP-001..273 đã duyệt, đã vào game; hiện KHÔNG còn mã nào chờ tick)", () => {
     const m = /const VAT_PHAM_CHO_TICK = new Set\(\[([\s\S]*?)\]\);/.exec(SCRIPT_TEXT);
     expect(m, "không thấy VAT_PHAM_CHO_TICK").not.toBeNull();
     expect([...m![1]!.matchAll(/"([a-z_]+)"/g)].map((x) => x[1])).toEqual(
       CHO_TICK.map(([id]) => id),
     );
-    expect(CHO_TICK.map(([, ma]) => ma)).toEqual([
-      "VP-265",
-      "VP-266",
-      "VP-267",
-      "VP-268",
-      "VP-269",
-      "VP-270",
-      "VP-271",
-      "VP-272",
-      "VP-273",
-    ]);
-    expect(DA_TICK.length).toBe(264);
+    expect(CHO_TICK).toEqual([]);
+    expect(DA_TICK.length).toBe(273);
+  });
+  it("lần duyệt 25/12 (mục 102.2, #2840): đủ 9 mã VP-265..273 ĐÃ vào game", () => {
+    const moi9 = DA_TICK.filter(([, ma]) => Number(ma.slice(3)) >= 265);
+    expect(moi9.map(([, ma]) => ma)).toEqual(Array.from({ length: 9 }, (_, i) => `VP-${265 + i}`));
   });
   it("lần duyệt 21/12 (mục 86): đủ 28 mã VP-237..264 ĐÃ vào game", () => {
-    const moi28 = DA_TICK.filter(([, ma]) => Number(ma.slice(3)) >= 237);
+    const moi28 = DA_TICK.filter(
+      ([, ma]) => Number(ma.slice(3)) >= 237 && Number(ma.slice(3)) <= 264,
+    );
     expect(moi28.map(([, ma]) => ma)).toEqual(
       Array.from({ length: 28 }, (_, i) => `VP-${237 + i}`),
     );

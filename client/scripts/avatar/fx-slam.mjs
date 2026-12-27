@@ -39,8 +39,8 @@ export function slamBlade(S, dir, f) {
   return { tay: [w.x, w.y], th, mui: [w.x + R * Math.cos(th), w.y + R * Math.sin(th)] };
 }
 
-/** Lớp vệt của khung `f`: cùng dạng trả về với `slashFx` (`{ tone, w, h, le, ly, cat }`), tô bằng `paintFx`. */
-export function slamFx(S, dir, f) {
+/** Lớp vệt của khung `f`: cùng dạng trả về với `slashFx` (`{ tone, w, h, le, ly, cat }`), tô bằng `paintFx`. `B` = kiếm mà vệt bám (góc chéo truyền kiếm riêng, `fx-cheo.mjs`). */
+export function slamFx(S, dir, f, B = slamBlade(S, dir, SL_BO)) {
   const le = fxLe(S);
   const ly = fxLeY(S);
   const W = S.W + 2 * le;
@@ -48,7 +48,6 @@ export function slamFx(S, dir, f) {
   const tone = new Int8Array(W * H).fill(-1);
   const N = SL_NHIP[f];
   if (!N) return { tone, w: W, h: H, le, ly, cat: 0 };
-  const B = slamBlade(S, dir, SL_BO);
   const R = reach(S);
   const k = S.W / 48;
   const ux = Math.cos(B.th);

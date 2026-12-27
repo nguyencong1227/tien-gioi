@@ -167,7 +167,10 @@ export function fxTextureKey(anim: string, element: unknown): string {
  * Ảnh nguyên tờ đã NHUỘM theo hệ (bản SAO, không đụng ảnh gốc trong kho); không có dải nhuộm thì trả chính ảnh gốc. Chỉ điểm ảnh đặc mang đúng ba sắc quy ước bị đổi
  * (`recolorFx`: alpha giữ nguyên), nên khói / quầng bán trong suốt giữ nguyên.
  */
-export function tintedFxImage(ready: FxReady, element: unknown): RawImage {
+export function tintedFxImage(
+  ready: { sheet: Pick<FxSheet, "tints">; image: RawImage },
+  element: unknown,
+): RawImage {
   const ramp = fxElementRamp(element);
   if (ramp === null) return ready.image;
   const data = new Uint8ClampedArray(ready.image.data);

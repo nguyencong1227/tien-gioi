@@ -14,12 +14,36 @@ import * as hoLamHai from "./vung/ho-lam-hai.mjs";
 import * as uHungLinh from "./vung/u-hung-linh.mjs";
 import * as lietHoHoang from "./vung/liet-ho-hoang.mjs";
 import * as linhVienSon from "./vung/linh-vien-son.mjs";
+import * as lacHa from "./vung/lac-ha.mjs";
+import * as hacPhong from "./vung/hac-phong.mjs";
+import * as amSuong from "./vung/am-suong.mjs";
+import * as hanVan from "./vung/han-van.mjs";
+import * as langHoang from "./vung/lang-hoang.mjs";
+import * as kiemTrach from "./vung/kiem-trach.mjs";
+import * as trieuKhu from "./vung/trieu-khu.mjs";
+import * as uHonDien from "./vung/u-hon-dien.mjs";
+import * as uyVan from "./vung/uy-van.mjs";
+import * as maXaHoang from "./vung/ma-xa-hoang.mjs";
+import * as thienMonHa from "./vung/thien-mon-ha.mjs";
+import * as linhHu from "./vung/linh-hu.mjs";
 
 /**
  * Bản đồ đã VẼ RIÊNG (QUYET_DINH_M3 mục 96 điểm 5): `HINH[slug] = { dang, ve(màu, dáng) }` thay bộ vẽ chung; mỗi màu của md có `dang` khung liền nhau
  * (khung thứ `màu * dang + dáng`). `CO_CAO` = các khóm thay bụi cỏ cao lặp lại. Bản đồ không có ở đây giữ nguyên từng byte.
  */
 export const VUNG = {
+  lac_ha: lacHa,
+  hac_phong: hacPhong,
+  am_suong: amSuong,
+  han_van: hanVan,
+  lang_hoang: langHoang,
+  kiem_trach: kiemTrach,
+  trieu_khu: trieuKhu,
+  u_hon_dien: uHonDien,
+  uy_van: uyVan,
+  ma_xa_hoang: maXaHoang,
+  thien_mon_ha: thienMonHa,
+  bi_canh_linh_hu: linhHu,
   ho_lam_hai: hoLamHai,
   u_hung_linh: uHungLinh,
   liet_ho_hoang: lietHoHoang,
@@ -154,6 +178,8 @@ export function veBanDo(mapId, docsDir = DOCS) {
 export const O_LUOI = 16;
 export const BUOC_LUOI = 18;
 export const COT_LUOI = 22;
+/** Dải không ô nào dùng trong ảnh ô gốc (hàng lưới 14..20, trống ở MỌI bản đồ): chứa bớt khung lớn để ảnh thấp đi 126 px (trần bộ nhớ bậc Thấp). */
+export const DAI_TRONG = { y: 252, h: 126 };
 const laO = (e) => e.surf.w === O_LUOI && e.surf.h === O_LUOI;
 /** CẢNH lớn hơn một ô mà vừa khít số nguyên ô (đá tảng 2x2 = 32 x 32, bến gỗ 32 x 16...): ngoài khung liền ở phần tự do còn được CẮT thành từng ô 16 x 16 trên lưới (`cells`). */
 const laNhieuO = (e) => e.canh && !laO(e) && e.surf.w % O_LUOI === 0 && e.surf.h % O_LUOI === 0;
@@ -162,7 +188,7 @@ const laNhieuO = (e) => e.canh && !laO(e) && e.surf.w % O_LUOI === 0 && e.surf.h
  * Xếp khung thành tờ rộng `TO_RONG`. PHẦN LƯỚI ở trên: mọi khung 16 x 16 (thảm, đá thấp) theo thứ tự của md ở `x = 1 + 18 * col`, `y = 1 + 18 * row`, đùn mép 1 px
  * (bảng khung có thêm `col`, `row`; tờ nối dưới ảnh cao 504 = 28 x 18 nên hàng ô trong ảnh đã nối = 28 + `row`). Ngay sau đó, vẫn trên lưới: BẢN CẮT theo ô của
  * cảnh nhiều ô (`laNhieuO`), khung của nó có thêm `cells: [{ col, row }]` theo thứ tự hàng trước (ô thứ `i` là phần `(i % (w / 16), floor(i / (w / 16)))` của hình),
- * mỗi ô đùn mép riêng. PHẦN TỰ DO ở dưới: khung lớn hơn xếp kệ (cao trước, khe `KHE` px quanh mỗi khung để lọc / phóng không lem); `x, y, w, h` của cảnh nhiều ô
+ * mỗi ô đùn mép riêng. PHẦN TỰ DO ở dưới: khung lớn hơn xếp khít (cao trước, khe `KHE` px quanh mỗi khung để lọc / phóng không lem), một phần vào `DAI_TRONG` (nằm cuối tờ, xem `dai`); `x, y, w, h` của cảnh nhiều ô
  * vẫn là khung LIỀN ở phần này (vẽ bằng Image như cũ).
  */
 export function xepTo(entries) {
@@ -194,20 +220,39 @@ export function xepTo(entries) {
   const order = entries
     .filter((e) => !laO(e))
     .sort((a, b) => b.surf.h - a.surf.h || b.surf.w - a.surf.w || (a.name < b.name ? -1 : 1));
-  let x = KHE;
-  let y = caoLuoi + KHE;
-  let rowH = 0;
+  // đường chân trời: mỗi cột nhớ đã chiếm tới đâu; khung vào chỗ cao nhất còn vừa (dải trống trước, rồi phần tự do)
+  const vung = (cao) => {
+    const day = new Array(TO_RONG).fill(KHE);
+    return (w, h) => {
+      let tot = null;
+      for (let x = KHE; x + w + KHE <= TO_RONG; x++) {
+        let y = KHE;
+        for (let i = x; i < x + w; i++) y = Math.max(y, day[i]);
+        if (y + h + KHE <= cao && (!tot || y < tot.y)) tot = { x, y };
+      }
+      if (tot)
+        for (let i = tot.x - KHE; i < tot.x + w + KHE; i++)
+          day[i] = Math.max(day[i], tot.y + h + KHE);
+      return tot;
+    };
+  };
+  const trongDai = vung(DAI_TRONG.h);
+  const duoi = vung(Infinity);
+  let cao = caoLuoi;
+  const oDai = [];
   for (const e of order) {
-    if (x + e.surf.w + KHE > TO_RONG) {
-      x = KHE;
-      y += rowH + KHE;
-      rowH = 0;
-    }
-    frames[e.name] = { x, y, w: e.surf.w, h: e.surf.h, ax: e.ax, ay: e.ay };
-    x += e.surf.w + KHE;
-    rowH = Math.max(rowH, e.surf.h);
+    const f = { x: 0, y: 0, w: e.surf.w, h: e.surf.h, ax: e.ax, ay: e.ay };
+    const d = trongDai(f.w, f.h);
+    const c = d ?? duoi(f.w, f.h);
+    f.x = c.x;
+    f.y = c.y + (d ? 0 : caoLuoi);
+    if (d) oDai.push(f);
+    else cao = Math.max(cao, f.y + f.h + KHE);
+    frames[e.name] = f;
   }
-  const sheet = new Surface(TO_RONG, y + rowH + KHE);
+  // dải trống nằm CUỐI tờ; `dung-tileset-world.py` và `readSheet` dời nó về chỗ thật trong ảnh ô
+  for (const f of oDai) f.y += cao;
+  const sheet = new Surface(TO_RONG, cao + DAI_TRONG.h);
   for (const e of entries) sheet.blit(e.surf, frames[e.name].x, frames[e.name].y);
   // Một ô trên lưới = phần 16 x 16 của `surf` từ (ox, oy), ĐÙN MÉP 1 px (như `extrude` của dung-tileset-world.py): chép hàng / cột biên ra ngoài, kể cả bốn góc.
   const veO = (surf, ox, oy, col, row) => {
@@ -235,5 +280,5 @@ export function xepTo(entries) {
   // tên khung của từng loại theo thứ tự biến thể
   const kinds = {};
   for (const e of entries) (kinds[e.kind] ??= [])[e.variant] = e.name;
-  return { sheet, frames, kinds };
+  return { sheet, frames, kinds, dai: { tu: cao, den: DAI_TRONG.y, h: DAI_TRONG.h } };
 }

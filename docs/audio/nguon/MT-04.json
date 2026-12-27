@@ -1,0 +1,26 @@
+{
+  "ma": "MT-04",
+  "id": "cat",
+  "tep": "MT-04-3.flac",
+  "loai": "tieng",
+  "model": [
+    "checkpoints/stable_audio_3_small_sfx.safetensors",
+    "text_encoders/t5gemma_b_b_ul2.safetensors"
+  ],
+  "giay_phep": "Stable Audio 3 Small SFX (Stability AI Community License) - được dùng thương mại khi doanh thu dưới 1 triệu USD / năm",
+  "loi_nhac": "desert wind ambience, sand blowing, dry, seamless",
+  "giay": 30,
+  "seed": 3,
+  "buoc": 8,
+  "cong_cu": "ComfyUI trên nguyencong, ~/TT/ops/bin/tao-am-thanh",
+  "ngay": "2026-12-26 13:26",
+  "giay_tep": 30.09,
+  "giay_bat_dau_co_tieng": 0,
+  "giay_het_tieng": 29.48,
+  "loi_nhac_tranh": "music, melody, speech, voice, distortion, clipping, low quality",
+  "cat": {
+    "tu_giay": 0,
+    "dai_giay": 29,
+    "diem": 0.88
+  }
+}

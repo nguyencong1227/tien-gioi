@@ -33,6 +33,7 @@ import {
   type SeedPlayer,
 } from "./server-spawn";
 import { chapterRoute } from "./chuong-map";
+import { diemKeTiep } from "./duong-di";
 import { selectSteps, splitList } from "./select";
 import { scaleTimeout, slowFrameMs, slowFrameSource } from "./slow-frame";
 import {
@@ -40,6 +41,7 @@ import {
   validateManifest,
   exitCodeOf,
   formatStepFindings,
+  netErrorLine,
   currentCommit,
   pickViewports,
   type Manifest,
@@ -114,6 +116,7 @@ class PlayTab {
   private pending = new Map<number, (r: any) => void>();
   readonly errors: string[] = []; // console error + exception
   readonly networkErrors: string[] = [];
+  private requestUrls = new Map<string, string>();
   /** Ảnh chụp thêm giữa bước (`snap`), theo thứ tự; `runStep` ghép vào `shots` trước ảnh cuối bước. */
   readonly extraShots: string[] = [];
   /** Nơi / định dạng / tiền tố tên tệp của `snap` (do `runStep` đặt trước khi chạy hành động). */
@@ -149,9 +152,10 @@ class PlayTab {
         }
         if (d.method === "Network.loadingFailed") {
           const p = d.params;
-          this.networkErrors.push(
-            `NET ${p.requestId} ${p.type ?? "?"} ${(p.errorText ?? p.canceled) ? "canceled" : "failed"}`,
-          );
+          this.networkErrors.push(netErrorLine(this.requestUrls.get(p.requestId), p));
+        }
+        if (d.method === "Network.requestWillBeSent") {
+          this.requestUrls.set(d.params.requestId, d.params.request?.url ?? "");
         }
       } catch {
         /* bỏ qua thông điệp không parse được */
@@ -572,7 +576,7 @@ function npcStand(npc: NpcDef, offset = 20): { x: number; y: number } {
 }
 
 /**
- * Đi bộ (WASD thật) từ vị trí hiện tại tới gần điểm `target` (cách < `nearPx`), hoặc tới khi `until()` đúng (nếu có). Ném nếu hết thời gian
+ * Đi bộ (WASD thật, vòng qua nhà / cây chắn đường: `diemKeTiep`) từ vị trí hiện tại tới gần điểm `target` (cách < `nearPx`), hoặc tới khi `until()` đúng (nếu có). Ném nếu hết thời gian
  * (không tới nơi) — bước đỏ kèm lý do, không im lặng bỏ qua. NHẢ MỌI phím trước khi trả / khi lỗi. Dùng chung cho đi tới NPC / cổng / trạm.
  */
 async function walkToPoint(
@@ -589,6 +593,7 @@ async function walkToPoint(
     for (const k of held) await tab.up(k);
     held = [];
   };
+  const map = getMap(String(await tab.ev(`window.__scene?.map?.def?.id ?? ""`)));
   try {
     let arrived = false;
     while (Date.now() < deadline) {
@@ -599,7 +604,8 @@ async function walkToPoint(
         arrived = true;
         break;
       }
-      const want = walkKeysToward(dx, dy);
+      const next = map ? diemKeTiep(map, pos, target) : target;
+      const want = walkKeysToward(next.x - pos.x, next.y - pos.y);
       // chỉ bấm / nhả các phím THAY ĐỔI (giữ ổn định, tránh gõ lặp làm lệch hướng)
       for (const k of held) if (!want.some((w) => w.code === k.code)) await tab.up(k);
       for (const k of want) if (!held.some((x) => x.code === k.code)) await tab.down(k);
@@ -621,8 +627,12 @@ async function walkToNpc(
   label: string,
   opts: { timeout?: number; nearPx?: number; offset?: number } = {},
 ): Promise<void> {
-  await walkToPoint(tab, npcStand(npc, opts.offset), label, {
-    timeout: opts.timeout,
+  const dich = npcStand(npc, opts.offset);
+  const tu = await samplePred(tab);
+  // hạn theo quãng đường: khu dân cư đặt NPC xa nhau hơn (Trưởng trấn -> Hà lão ~640 px), máy CI chậm đi hết hơn 20 s
+  const hanDi = Math.max(20000, 8000 + 50 * Math.hypot(dich.x - tu.x, dich.y - tu.y));
+  await walkToPoint(tab, dich, label, {
+    timeout: opts.timeout ?? hanDi,
     nearPx: opts.nearPx,
   });
   await tab.waitFor(
@@ -1138,10 +1148,10 @@ const AMBUSH_STEPS: StepDef[] = [
     viewports: ["412x915"],
     forceAmbush: true, // BUỘC chạy với cờ --ambush (server AMBUSH=on); guard test play-ambush canh
     seed: (() => {
-      // Toạ độ hoang Lạc Hà ngay rìa trấn (kiểm bằng script: dangerAt ~0,17 > 0, KHÔNG inSafe, KHÔNG chặn đường): vừa đủ danger để
+      // Toạ độ hoang Lạc Hà ngay rìa trấn (kiểm bằng script: dangerAt > 0, KHÔNG inSafe, KHÔNG chặn đường): vừa đủ danger để
       // lần tung cưỡng bức trúng (random=0 < ambushRollP(danger>0)), vừa ít trùm gần — dù sao `forceAmbush` cũng đẩy trùm trong tầm
       // 900px ra (vị trí trùm sinh ngẫu nhiên mỗi phòng, KHÔNG phải điều kiện thử). coin gieo ví đủ cho nút Bỏ chạy trả Linh thạch.
-      return { realm: 1, tier: 8, mapId: DEFAULT_MAP_ID, x: 1986, y: 1536, coin: 20000 };
+      return { realm: 1, tier: 8, mapId: DEFAULT_MAP_ID, x: 1516, y: 1996, coin: 20000 };
     })(),
     action: async (tab) => {
       // 1. Chờ hộp thoại chặn đường hiện (forceAmbush đã ném trúng + bỏ hồi vào phòng).
@@ -1189,7 +1199,7 @@ const REBIRTH_STEPS: StepDef[] = [
     seed: (() => {
       // Cùng toạ độ hoang Lạc Hà như ambush-wild (dangerAt > 0, KHÔNG inSafe, KHÔNG chặn vòng tròn): CHẾT Ở HOANG = mất kiếp thật (chết ở trấn KHÔNG mất kiếp,
       // không vào Hoàng Tuyền). KHÔNG gieo Linh thạch: kiếp mới giữ tối đa coinCarryCap, không cần ví để kiểm luồng đầu thai thuần.
-      return { realm: 1, tier: 8, mapId: DEFAULT_MAP_ID, x: 1986, y: 1536 };
+      return { realm: 1, tier: 8, mapId: DEFAULT_MAP_ID, x: 1516, y: 1996 };
     })(),
     action: async (tab) => {
       // BỌC showReborn thành cờ bền TRƯỚC khi bấm Đầu thai (KHÔNG thay thế): khi tin `reborn` thật tới, handler `reg("reborn")` gọi ui.showReborn → hàm THẬT chạy

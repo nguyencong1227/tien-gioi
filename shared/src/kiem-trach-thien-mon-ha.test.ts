@@ -54,7 +54,7 @@ describe("Kiếm Trạch và Thiên Môn Hạ: đăng ký bản đồ thứ chí
       "Thiên Môn Hạ",
     ]);
     for (const m of [kt, tmh]) {
-      expect(m.def.town).toEqual({ cx: 64, cy: 98, r: 5 });
+      expect(m.def.town).toMatchObject({ cx: 64, cy: 98, r: 5 });
       expect(m.def.lair).toBeUndefined();
       expect(m.inSafe(m.townPx.x, m.townPx.y)).toBe(true);
     }

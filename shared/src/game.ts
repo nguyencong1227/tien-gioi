@@ -2494,7 +2494,20 @@ export type FxMsg =
   | { kind: "levelup"; by: string; x: number; y: number; major: boolean }
   | { kind: "breakfail"; by: string; x: number; y: number }
   /** Người chơi dùng chiêu `skill` (id `SkillDef`, client tra `fx` + hệ để vẽ) tại (x, y) theo hướng `angle`; `range` là tầm thật server tính (px) */
-  | { kind: "cast"; by: string; skill: string; x: number; y: number; angle: number; range: number }
+  | {
+      kind: "cast";
+      by: string;
+      skill: string;
+      x: number;
+      y: number;
+      angle: number;
+      range: number;
+      /**
+       * Tầng chiêu của người dùng, 1..`SKILL_TIER_MAX` (`docs/THANG_HAO_NHOANG.md` mục 3, #2887): chỉ để client vẽ hào nhoáng hơn, KHÔNG đổi tầm / sát thương.
+       * TUỲ CHỌN (không tăng `PROTOCOL_VERSION`): client coi thiếu / hỏng là 1 và kẹp vào khoảng; client cũ bỏ qua trường lạ.
+       */
+      lv?: number;
+    }
   /** Báo trước đòn của quái (telegraph): vùng `circle` (bán kính `r`), `cone` (`r`, `angle`, `arc`) hoặc `line` (`r` dài, `w` rộng, `angle`) tồn tại `ms`, rồi mới đáp đòn */
   | {
       kind: "warn";
@@ -2513,8 +2526,19 @@ export type FxMsg =
       r0?: number;
       ms: number;
     }
-  /** Trùm (mục 42) bắt đầu vận chiêu `ability` (id trong `BossDef.abilities`): thanh máu trùm hiện tên chiêu trong `ms`. (x, y) = chỗ trùm đứng (để `sendNear` chỉ gửi cho người ở gần). Client cũ bỏ qua `fx` lạ. */
-  | { kind: "bossCast"; by: string; x: number; y: number; ability: string; ms: number }
+  /**
+   * Trùm (mục 42) bắt đầu vận chiêu `ability` (id trong `BossDef.abilities`): thanh máu trùm hiện tên chiêu trong `ms`. (x, y) = chỗ trùm đứng (để `sendNear` chỉ gửi cho người ở gần). Client cũ bỏ qua `fx` lạ.
+   * `angle` (rad, đã lượng tử như `Monster.angle`): hướng đòn khoá lúc bắt đầu vận, để xoay hình chiêu (#2987). Máy chủ cũ không gửi: client coi là 0; client cũ bỏ qua trường lạ.
+   */
+  | {
+      kind: "bossCast";
+      by: string;
+      x: number;
+      y: number;
+      ability: string;
+      ms: number;
+      angle?: number;
+    }
   /** Trùm chuyển sang giai đoạn `phase` (chỉ số trong `BossDef.phases`): tiếng gầm, hiệu ứng, cập nhật thanh máu. */
   | { kind: "bossPhase"; by: string; x: number; y: number; phase: number }
   /** Trùm bí cảnh vào cuồng nộ (đánh quá lâu). */

@@ -1,5 +1,6 @@
 // Thế giới Kim Đan (M6, #404): ba bản đồ nối nhau, quái chỉ sinh ở Âm Sương Trạch, nhiệm vụ làm được từ đầu tới cuối.
 import { describe, expect, it } from "vitest";
+import { adoptTiledMapFiles } from "./map-files";
 import {
   AM_SUONG_ID,
   BLOCKING,
@@ -107,6 +108,8 @@ describe("Âm Sương Trạch: bản đồ thứ ba", () => {
   });
 
   it("ba NPC Vọng Sương đứng trong trạm, trên ô đi lại được; có thợ rèn và lái buôn dùng được", () => {
+    adoptTiledMapFiles(); // vùng trạm thật nằm ở tệp Tiled
+    const m = getMap(AM_SUONG_ID)!;
     expect(npcsOfMap(AM_SUONG_ID).map((n) => n.id)).toEqual([
       "tram_truong",
       "lai_buon_suong",
@@ -131,8 +134,8 @@ describe("Âm Sương Trạch: bản đồ thứ ba", () => {
 });
 
 describe("giao thức", () => {
-  it("PROTOCOL_VERSION = 7 (3: M7.1 chiêu thức / hành vi quái / kinh quyển; 4: nghề nhỏ #514 vật phẩm `status` + trạm Lò đan / Bàn phù; 5: chặn đường #1061 tin ambush* + bản đồ arena; 6: thêm chiêu thức CT1b #1076 hình / trạng thái / fx mới; 7: vùng ẩn #2663); MIN_PROTOCOL_VERSION KHÔNG đổi (người vận hành quyết lúc phát hành)", () => {
-    expect(PROTOCOL_VERSION).toBe(7);
+  it("PROTOCOL_VERSION = 9 (3: M7.1 chiêu thức / hành vi quái / kinh quyển; 4: nghề nhỏ #514 vật phẩm `status` + trạm Lò đan / Bàn phù; 5: chặn đường #1061 tin ambush* + bản đồ arena; 6: thêm chiêu thức CT1b #1076 hình / trạng thái / fx mới; 7: vùng ẩn #2663; 8: đảo bay #2989; 9: khu dân cư #3175); MIN_PROTOCOL_VERSION KHÔNG đổi (người vận hành quyết lúc phát hành)", () => {
+    expect(PROTOCOL_VERSION).toBe(9);
     expect(MIN_PROTOCOL_VERSION).toBe(0);
   });
 });

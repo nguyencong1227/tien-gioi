@@ -12,6 +12,7 @@
  * - Đột phá thất bại: khói tím <= 10 hạt, điểm ảnh vẽ thật vượt nhiễu nền > 150;
  * - Đả tọa thiền định: đốm sáng xuất hiện liên tục định kỳ, thôi đả tọa thì tắt sạch;
  * - Giảm chuyển động: ít hạt hơn (<= 14), không chớp;
+ * - Các ca trên đo đường LÙI (hạt): khoảnh khắc KN bị tắt lúc đo. Ca cuối bật lại: lên tầng, đột phá, thất bại, gục, sống lại phát đúng tờ đúng chỗ chân, không kèm hạt, hết thì gỡ texture;
  * - 0 lỗi JS trên trang ở cả hai khung nhìn (1280x720 và 844x390).
  *
  * Chuẩn hoá khuôn nightly Lô 32 (#1432 / #1577):
@@ -366,6 +367,9 @@ try {
     const fxJs = (o) =>
       `{ const o = ${JSON.stringify(o)}; if (o.by === "me") o.by = sc.sid; sc.onFx(Object.assign({ x: sc.predX, y: sc.predY }, o)); }`;
 
+    // Khoảnh khắc nhân vật (KN, #2895) thay hạt khi đã tải: cất đi (kèm động tác đột phá, vốn hoãn hiệu ứng tới lúc bung khí) để đo đường hạt trước, ca 7 trả lại
+    await until("Boolean(window.__scene.playerMoments)", 30000);
+    await evalJs("(() => { const sc = window.__scene; window.__kn = sc.playerMoments; sc.playerMoments = undefined; sc.markBreakthrough = () => {}; return 1; })()"); // prettier-ignore
     await settle();
     check((await alive()) === 0, `[${vp.name}] ban đầu không hạt`);
 
@@ -529,6 +533,66 @@ try {
     await evalJs(
       `(() => { const c = document.getElementById("set-reduced-motion"); if (c) { c.checked = false; c.dispatchEvent(new Event("change")); } })()`,
     );
+
+    // 7) Khoảnh khắc nhân vật (KN-01..12): mỗi ca một lượt trong trang, theo đồng hồ cảnh
+    await settle();
+    await until("[...window.__kn.files.values()].every((f) => f.complete && f.naturalWidth > 0)", 30000); // prettier-ignore
+    const nhat = (id) =>
+      `sc.pickedAt = sc.time.now; sc.room.emit("inv", { slots: [], gained: [{ itemId: "${id}", qty: 1 }] })`;
+    await evalJs(
+      "window.__scene.playerMoments = window.__kn; delete window.__scene.markBreakthrough; 1",
+    );
+    const kn = (js) =>
+      evalJs(`new Promise((resolve) => {
+        const sc = window.__scene, me = sc.state.players.get(sc.sid), root = sc.players.get(sc.sid).root;
+        const ten = sc.players.get(sc.sid).label, kq = { tep: "", chan: 0, hat: 0, khung: 0, an: 0, anTen: 0 }, t0 = sc.time.now;
+        ${js};
+        const tick = () => {
+          const it = window.__kn.live[0];
+          if (it && !kq.tep) kq.tep = it.sheet.file;
+          if (it) { kq.khung = Math.max(kq.khung, it.frame); kq.chan = Math.max(kq.chan, Math.hypot(it.img.x - root.x, it.img.y - root.y - 8)); }
+          if (it && root.alpha === 0) kq.an++;
+          if (it && !ten.visible) kq.anTen++;
+          kq.hat = Math.max(kq.hat, sc.children.list.filter((c) => c.type === "ParticleEmitter").reduce((n, e) => n + e.getAliveParticleCount(), 0));
+          if ((it || !kq.tep) && sc.time.now - t0 < 4000) return void requestAnimationFrame(tick);
+          kq.con = window.__kn.count + Object.keys(sc.textures.list).filter((k) => k.startsWith("kn:")).length;
+          requestAnimationFrame(() => requestAnimationFrame(() => { kq.lai = root.alpha > 0 && ten.visible; resolve(kq); }));
+        };
+        requestAnimationFrame(tick);
+      })`);
+    for (const [ten, tep, js] of [
+      ["lên tầng", "kn-01", fxJs({ kind: "levelup", by: "me", major: false })],
+      ["đột phá", "kn-02", fxJs({ kind: "levelup", by: "me", major: true })],
+      ["đột phá thất bại", "kn-03", fxJs({ kind: "breakfail", by: "me" })],
+      ["gục", "kn-04", "me.dead = true"],
+      ["sống lại", "kn-05", "me.dead = false"],
+      ["đầu thai", "kn-06", `sc.momentQueue.push("rebirth", sc.time.now)`],
+      ["vào cổng", "kn-07", `sc.playPlayerMoment("portalIn", sc.sid)`],
+      ["ra cổng", "kn-08", `sc.momentQueue.push("portalOut", sc.time.now)`],
+      ["nhặt đồ tím", "kn-09", nhat("doc_nang")],
+      ["nhặt đồ cam", "kn-10", nhat("thien_han_chau")],
+      [
+        "nhận nhiệm vụ",
+        "kn-11",
+        `sc.questAsked = "q"; sc.room.emit("quests", { active: [{ id: "q", counts: [0] }], done: [], dailyDone: [] })`,
+      ],
+      ["trả nhiệm vụ", "kn-12", `sc.momentQueue.push("questDone", sc.time.now)`],
+    ]) {
+      const r = await kn(js);
+      check(
+        r.tep === tep && r.khung >= 6 && r.chan < 2 && r.con === 0,
+        `[${vp.name}] ${ten}: tờ ${r.tep}, tới khung ${r.khung}, lệch chân ${r.chan.toFixed(1)} px, còn sót ${r.con}`,
+      );
+      const qua = tep === "kn-07" || tep === "kn-08";
+      check(
+        r.an > 0 === qua,
+        `[${vp.name}] ${ten}: ${qua ? "có" : "không"} giấu người (${r.an} khung)`,
+      );
+      check(r.anTen > 0 === tep > "kn-10", `[${vp.name}] ${ten}: ẩn bảng tên ${r.anTen} khung`);
+      check(r.lai, `[${vp.name}] ${ten}: xong thì người và bảng tên hiện lại`);
+      if (tep < "kn-04")
+        check(r.hat === 0, `[${vp.name}] ${ten}: có hình thì không phát hạt (${r.hat})`);
+    }
   }
 
   check(pageErrors === 0, `không ngoại lệ trong trang (${pageErrors})`);

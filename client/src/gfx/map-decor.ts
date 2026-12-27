@@ -11,6 +11,7 @@
  * Mỗi ô tối đa MỘT trang trí: một lần gieo xúc xắc rồi tra ngưỡng cộng dồn theo thứ tự cố định.
  */
 import { T, TILE, type GameMap } from "@tien-gioi/shared";
+import { townCell } from "../map-town";
 import { DECOR_KINDS, DECOR_VARIANTS, type DecorKind, type MapStyle } from "./map-style";
 
 /** Giá trị "không có trang trí" trong lưới. */
@@ -127,10 +128,7 @@ export function decorAtTile(map: Tiles, style: MapStyle, x: number, y: number): 
   if (x < 0 || y < 0 || x >= w || y >= h) return NO_DECOR;
   const t = map.tiles[y * w + x] as T;
   if (inClearZone(map, x, y)) return NO_DECOR;
-  if (map.townPx.r > 0) {
-    const d = Math.hypot((x + 0.5) * TILE - map.townPx.x, (y + 0.5) * TILE - map.townPx.y);
-    if (d <= map.townPx.r) return NO_DECOR;
-  }
+  if (townCell(map, x, y)) return NO_DECOR;
   const s = (seed ^ hashId(map.def.id)) | 0;
   const roll = hash01(s, x, y, SALT_ROLL);
   const n = smoothNoise(SALT_MEADOW, s, x, y, MEADOW_CELL);

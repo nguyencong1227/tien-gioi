@@ -1882,6 +1882,90 @@ export const QUESTS: QuestDef[] = [
       ],
     },
   },
+  // Việc phụ sứ giả Thanh Vân Kiếm Tông (Tô Kiếm Thanh, mục 83 #3132): điểm đến tông môn nguồn ở Hàn Vân Trạm. Thanh Vân là kiếm tông hệ kim chính đạo,
+  // nên việc phụ là thử kiếm — hạ Cốt Tượng (máu dày, đánh không đau chỉ mất kiên nhẫn) ở băng nguyên + mang cốt về trạm làm bằng chứng tay kiếm. Thưởng exp + đan có sẵn, KHÔNG kinh quyển / trang bị mới.
+  // Monster / vật phẩm sinh ở Hàn Vân (monsterCapOf > 0: `cot_tuong`/`tuong_cot`, dùng trong chuỗi chính `cot_tuong_cot`); exp 7,200 (dải việc phụ Nguyên Anh 5,760-8,000, trên sàn 2 % bậc nhận). Sau khi cộng việc này: tổng việc phụ Nguyên Anh 40,284 / trần 5 % thanh = 50,004 → còn dư 9,720; tổng thưởng 1-lần (chính+phụ) 13,50 % tổng thanh 3 bậc < trần 16,5 % (đo quest-caps.test.ts / quest-reward.test.ts).
+  // Sứ giả + việc phụ là MỘT đơn vị (npcs.ts `to_kiem_thanh` thoại dòng 3 hứa thưởng) — dựng cùng lúc.
+  {
+    id: "tv_kiem_han_van",
+    title: "Kiếm uy Hàn Vân",
+    giver: "to_kiem_thanh",
+    desc: "Việc phụ (không bắt buộc): sứ giả Thanh Vân thử tay kiếm, sai hạ Cốt Tượng nơi băng nguyên, gom cốt mang về trạm làm bằng chứng.",
+    steps: [
+      { kind: "kill", monster: "cot_tuong", count: 10 },
+      { kind: "collect", itemId: "tuong_cot", count: 8 },
+    ],
+    rewards: {
+      exp: 7200,
+      items: [{ itemId: "thuong_hoi_huyet_dan", qty: 3 }],
+    },
+    minRealm: { realm: 4, tier: 0 },
+    talk: {
+      offer: [
+        "Cốt Tượng máu dày như núi, đánh không đau chỉ mất kiên nhẫn. Kiếm của Thanh Vân là để dùng — ra băng nguyên, hạ mười con, ta nhìn được tay ngươi.",
+        "Mang về tám khúc cốt làm bằng chứng. Làm tròn, ta có thưởng cho kẻ dám dùng kiếm.",
+      ],
+      progress: ["Cốt Tượng chậm, cứ đánh đều tay. Đừng để Phong Nha vây khi đang mải đánh nó."],
+      complete: [
+        "Cốt còn nguyên, đúng tay kiếm khách sống sót. Ngươi xứng với danh kiếm của Thanh Vân.",
+        "Ba viên Thượng Hồi Huyết Đan, phòng thân lúc lâm trận. Cầm lấy — biên ải ngoài kia không nể kiếm ai.",
+      ],
+    },
+  },
+  // Việc phụ kiếm khách Yến Bắc Quy (Ngân Hạc Kiếm Tông, mục 83 #3132 PR2): tông nhỏ phụ thuộc Huyền Vũ → việc liên lạc giữa hai tông (issue gợi ý ý tưởng 3 "mang tin về Huyền Vũ").
+  // Kiểu talk-only (nói với Yến Bắc Quy nhận lời gửi → mang tới nói với sứ giả Huyền Vũ uy_tri_han → về báo): KHÔNG kill quái Nguyên Anh ở Hàn Vân nên KHÔNG đụng monster-realm; mốc cảnh giới chỉ chặn *nhận* việc (minRealm Trúc Cơ).
+  // exp 350 = trên sàn 2 % Trúc Cơ (305), trong số dư trần side 413 (809 + 350 = 1159 <= trần 1222, #2641); talk-only nên thưởng nhỏ, KHÔNG kinh quyển / trang bị. Sứ giả + việc phụ là MỘT đơn vị (npcs.ts `yen_bac_quy` thoại dòng 4 hứa quà).
+  {
+    id: "ybq_tin_huyen_vu",
+    title: "Tin gửi Huyền Vũ",
+    giver: "yen_bac_quy",
+    desc: "Việc phụ (không bắt buộc): Yến Bắc Quy nhờ mang một lời gửi về Huyền Vũ Môn cho sứ giả Úy Trì Hàn đang đóng ở Hàn Vân trạm.",
+    steps: [{ kind: "talk", npcId: "uy_tri_han" }],
+    rewards: { exp: 350 },
+    minRealm: { realm: 2, tier: 0 },
+    talk: {
+      offer: [
+        "Ta có một lời cần gửi về Huyền Vũ Môn, nhưng thân là kiếm khách khách xứ, bước vào cửa đại tông thì mất thì giờ. Đạo hữu chịu mang tới cho Úy Trì Hàn ở trạm, ta nhớ ơn.",
+        "Ngân Hạc ta nhỏ, phải dựa Huyền Vũ mà đứng. Lời ta gửi không lớn, nhưng đúng lúc thì giá trị hơn một túi Linh thạch.",
+      ],
+      progress: ["Tìm Úy Trì Hàn — sứ giả Huyền Vũ đứng phía nam tâm Hàn Vân trạm."],
+      complete: [
+        "Úy Trì Hàn đã nhận lời gửi của ta à? Tốt. Đạo hữu là người đáng tin — đáng để ta đầu tư.",
+        "Nắm tay kiếm khách như đạo hữu, sớm muộn cũng có dùng. Cầm lấy chút tu vi này, coi như lời cảm ơn của ta.",
+      ],
+    },
+  },
+  // Việc phụ sứ giả Kim Cương Tự (Huệ Nghiêm, mục 83 #2036 lô ii): điểm đến tông môn nguồn ở Hương Hỏa Trạm (Ma Xà Hoang).
+  // Sứ giả dạy đồ đệ trừ ma hộ biên, nên việc phụ là tẩy uế xà miếu — thưởng exp sàn + đan có sẵn, KHÔNG thưởng kinh quyển / trang bị mới (ràng buộc #2036).
+  // Monster / vật phẩm sinh ở Ma Xà Hoang; exp ở SÀN 2 % Kim Đan (960 = ceil(2 % thanh bậc nhận)), dưới trần side 8 % (#2641) và tổng 1-lần 16,5 %; đo thật kim-dan-world.test.ts / quest-reward.test.ts.
+  // LƯU (#2820, A 25/12): mốc Kim Đan >= 3,8 giờ (mục 30) bị việc phụ đẩy XUỐNG — hai việc phụ (tổng 2064) ở SÀN 2 % vẫn cho mô hình 3,7899 giờ (< 3,8). A chốt KHÔNG hạ mốc / KHÔNG nới sàn: LÔ NÀY CHỈ giữ MỘT việc phụ (trừ `hx_tru_huyen_lan`, để lô sau), còn `hx_tay_ue_xa_mieu` (exp 960) → mô hình ~3,815h (>= 3,8). Sàn 2 % / mốc 3,8 / mô hình giữ nguyên.
+  // LƯU (#2820, A 15:22): bước collect từng là `vay_mang` — KHÔNG loài Ma Xà Hoang rơi nó (chỉ `mang`/`yeu_vuong`), việc KHÔNG làm được tại chỗ. Đổi sang `xa_thue` (Xà Thuế, xác rắn lột): rơi 0,4 từ `thanh_lan_mang`/`xa_tram` (đều có `monsterCapOf > 0` ở Ma Xà Hoang). Kim-cuong-sidequests.test.ts canh: mọi collect rơi từ ít nhất một loài sinh ở bản đồ người giao.
+  // Sứ giả + việc phụ là MỘT đơn vị (npcs.ts `hue_nghiem` thoại dòng 3 hứa thưởng) — dựng cùng lúc.
+  {
+    id: "hx_tay_ue_xa_mieu",
+    title: "Tẩy uế xà miếu",
+    giver: "hue_nghiem",
+    desc: "Việc phụ (không bắt buộc): Xà miếu trước trạm nhiễm ma khí, hương tàn lạnh. Thu sáu xác rắn lột ngươi kiếm được, ta tẩy uế miếu cho làng yên.",
+    steps: [{ kind: "collect", itemId: "xa_thue", count: 6 }],
+    rewards: {
+      exp: 960,
+      items: [{ itemId: "hoi_huyet_dan", qty: 3 }],
+    },
+    minRealm: { realm: 3, tier: 0 },
+    talk: {
+      offer: [
+        "Xà miếu trước trạm xưa là nơi làng cúng tế, nay ma khí đọng lại, hương tàn lạnh. Dẹp ma trước, rồi mới tế được.",
+        "Xác rắn lột là vật tẩy uế tốt. Giết sáu con Xà ở bãi, nhặt sáu xác lột về, ta làm lễ sạch miếu cho làng yên.",
+      ],
+      progress: [
+        "Xác lột tươi nhất là xác vừa rụng, còn nguyên hình. Thu đủ sáu, đừng lấy xác khô nát.",
+      ],
+      complete: [
+        "Ma khí tan, hương lại thơm. Làng sẽ ngủ yên đêm nay — ngươi làm việc thật cẩn thận, thí chủ.",
+        "Bãi vẫn còn một con rắn lớn hơn cả đàn, Huyền Lân Xà Quân, đầu đàn. Nó làm tổ gần miếu. Muốn làng thật yên thì hãy tìm trừ nó.",
+      ],
+    },
+  },
 
   // ---------- Việc phụ Lạc Hà (Luyện Khí, D6 #754): mỗi NPC một việc, một tầng, KHÔNG thuộc chuỗi chính ----------
   // Việc phụ KHÔNG bắt buộc: thưởng cho công sức săn quái thêm. exp nhỏ (đã trên sàn 2 %; trần việc phụ 4 % tổng thanh Luyện Khí, xem kim-dan-world.test.ts),
@@ -2288,6 +2372,31 @@ export const QUESTS: QuestDef[] = [
       complete: [
         "Ngươi ngồi xuống bên lão, chẳng nói. Tiếng đàn dưới nước chậm lại, rồi lặng. Đêm đó hồ yên đến sáng.",
         "Rời bến, ngươi chợt hiểu: có những tiếng đàn chỉ vang khi ai đó chịu ngồi im mà nhớ. Đêm nay, ít ra Dạ Giang không nghe một mình.",
+      ],
+    },
+  },
+  // Kỳ ngộ Hồ Lâm Hải (#2106, mục 83; A chốt 25/12): MỘT kỳ ngộ Trúc Cơ talk-only, minRealm realm 2 tier 0, exp 100 (sàn 88, trần 176 — khớp dải ky-ngo test).
+  // A KHÔNG cho phương án exp 0 / Linh thạch (test sàn kim-dan-world.test.ts mục 66.4 đòi mọi quest KHÔNG daily có exp >= 2% thanh bậc); KHÔNG thêm kỳ ngộ Kim Đan
+  // (dư exp việc phụ Kim Đan đã dành cho việc phụ #2820 theo mốc 3,8h). Mượn flavor VKTT Hồ tộc dụ người bằng tiếng gọi (docs/SO_LORE_YEU_TOC.md mục 1: Mị Hồ
+  // "gọi tên ngươi từ sau bụi cây"), viết lại Tiên Giới, KHÔNG chữ Hán. Giver an_gia_tich_yen đứng chỗ vắng Mị Ảnh Trạm (Hồ Lâm Hải). Đột biến canh ở ky-ngo-lat1.test.ts.
+  {
+    id: "ky_ngu_tieng_goi",
+    title: "Kỳ ngộ: Tiếng gọi",
+    giver: "an_gia_tich_yen",
+    desc: "Việc phụ (không bắt buộc): nghe ẩn giả Tịch Yên kể về tiếng gọi trong rừng mị — và vì sao kẻ thoát mị là kẻ dám không đáp.",
+    steps: [{ kind: "talk", npcId: "an_gia_tich_yen" }],
+    rewards: { exp: 100 },
+    minRealm: { realm: 2, tier: 0 },
+    talk: {
+      offer: [
+        "Rừng này gọi ngươi bằng chính tiếng người ngươi nhớ. Ta từng đáp, và đánh mất cả một đời đi theo một tiếng gọi không thật.",
+        "Hồ Lâm Hải nguy hiểm không vì quái, mà vì nó biết ngươi thiếu gì rồi hóa thành thứ đó đứng trước mặt. Tiếng gọi sau bụi là mị thuật, không phải người.",
+        "Ta ngồi bên hồ lặng vì nước không nói, không gọi, không hóa. Nhìn lâu vào đó rồi hiểu: mị thuật mạnh nhất là thứ nghe như thật.",
+      ],
+      progress: ["Tịch Yên vẫn ngồi bên hồ lặng. Ngồi xuống bên lão mà nghe hết chuyện."],
+      complete: [
+        "Lão chỉ mặt hồ: 'Về mà nhớ — tiếng nào gọi tên ngươi trên đường về, đừng đáp. Đáp là rơi vào rừng mị.'",
+        "Ngươi rời hồ lặng. Lần đầu, tiếng gọi từ sau bụi cây nghe chỉ là gió — vì ngươi đã nhớ mình là ai.",
       ],
     },
   },

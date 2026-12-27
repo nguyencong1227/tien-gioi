@@ -20,7 +20,7 @@ describe("canh nối mã: chiêu vận ở WorldScene.ts", () => {
     expect(body).toContain("planWindup(m, def, m.by === this.sid)");
     const begin = body.indexOf("this.windups.begin(wind, this.time.now)");
     const ret = body.indexOf("return;", begin);
-    const vis = body.indexOf("this.castVisuals(def, m.by, m.x, m.y, m.angle, m.range)");
+    const vis = body.indexOf("this.castVisuals(def, m.by, m.x, m.y, m.angle, m.range, m.lv)"); // `lv` của tin (thang hào nhoáng #2842)
     expect(begin).toBeGreaterThan(0);
     expect(ret, "chiêu vận phải return trước castVisuals").toBeGreaterThan(begin);
     expect(vis, "chiêu tức thời phải gọi castVisuals").toBeGreaterThan(ret);
@@ -30,13 +30,13 @@ describe("canh nối mã: chiêu vận ở WorldScene.ts", () => {
     const i = scene.indexOf("private onWindupRelease(");
     expect(i).toBeGreaterThan(0);
     const fn = scene.slice(i, i + 400);
-    expect(fn).toContain("this.castVisuals(def, plan.by, x, y, plan.angle, plan.range)");
+    expect(fn).toContain("this.castVisuals(def, plan.by, x, y, plan.angle, plan.range, plan.lv)"); // giữ `lv` qua lúc vận
     expect(fn).not.toContain("plan.x");
   });
 
   it("tô số sát thương của mình + hoạt ảnh chém nằm trong castVisuals (lúc ĐÁP với chiêu vận, không lúc bắt đầu)", () => {
     const i = scene.indexOf("private castVisuals(");
-    const fn = scene.slice(i, i + 1500);
+    const fn = scene.slice(i, scene.indexOf("private windupWatch(", i)); // cả thân hàm (dài hơn từ khi có hình HU + thang hào nhoáng)
     expect(fn).toContain("this.lastAttack = { at: this.time.now, range }");
     expect(fn).toContain("slashUntil");
     expect(fn).toContain("sound.cast(");

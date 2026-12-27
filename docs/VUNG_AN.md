@@ -32,3 +32,7 @@ Toạ độ tính bằng px, điểm neo theo `PropDef` (giữa cạnh đáy). N
 1. K (#2663): loại `da_khe`, bản đồ, `HIDDEN_ZONES`, test. PR tăng `PROTOCOL_VERSION` lên 7 (PR đụng `shared/` làm riêng, một dev khác xem).
 2. J (#2742): hình cho `da_khe` và các vật trong vùng.
 3. Trước khi đặt `HIDDEN_ZONE_SECRET` ở bản thật: người dùng xem vùng mẫu, `MIN_PROTOCOL_VERSION >= 7`.
+
+---
+
+**Phụ lục khảo sát (Dev G, nguồn VKTT):** `docs/VUNG_AN_G_KHAO_SAT.md` (PR #2957) — khảo sát cách truyện tu tiên GIẤU và bố trí nơi đặt truyền thừa (cửa đá khóa cơ quan / khe nứt ẩn / núi sụt lộ cửa; vào vô tình theo bản đồ đào được; điều kiện cảnh giới + đứng đúng chỗ đúng kỳ + đồng lực; thủ hộ thú + sát trận + vực chết có dấu báo trước), chữ nguyên văn VKTT trích làm ví dụ minh hoạ khuôn. Giữ riêng làm phụ lục (KHÔNG gộp vào tài liệu này theo A); tham khảo khi mở rộng vùng ẩn ngoài mẫu 1.

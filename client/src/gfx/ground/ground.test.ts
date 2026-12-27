@@ -1,10 +1,19 @@
 // Nền tự nhiên (QUYET_DINH_M3 mục 100): mảnh khớp mép, biên không theo lưới ô, hình không lệch quá xa va chạm, vẽ chia lát, chỉ hiện khi được duyệt / có cờ.
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { getMap, T, TILE } from "@tien-gioi/shared";
 import { GROUND_CHUNK, GroundPainter, Mat } from "./ground-paint";
 import fs from "node:fs";
-import { GROUND_APPROVED_MAPS, groundWanted } from "./ground-gate";
-import { GROUND_DEPTH, GroundLayer, wantedChunks } from "./ground-layer";
+import { mapArtId, mapPackId } from "../packs";
+import { GROUND_APPROVED_MAPS, groundHalf, groundWanted } from "./ground-gate";
+import {
+  GROUND_DEPTH,
+  GROUND_SPARE,
+  GroundLayer,
+  groundChunkBytes,
+  wantedChunks,
+} from "./ground-layer";
+import { halve } from "./ground-chunk";
+import { VIEW_MAX_H, VIEW_MAX_W } from "../scale";
 import { createGround } from "./ground-pack";
 import { GROUND_PALETTES } from "./ground-palette";
 
@@ -29,12 +38,14 @@ function fakeScene() {
     },
   );
   const live = new Set<string>();
+  const sizes = new Set<number>();
   const at = new Map<object, string>();
   const view = { x: 0, y: 0, width: 200, height: 200 };
   const scene = {
     cameras: { main: { worldView: view } },
     textures: {
-      createCanvas: (key: string) => {
+      createCanvas: (key: string, w: number) => {
+        sizes.add(w);
         expect(live.has(key)).toBe(false);
         live.add(key);
         return { key, context: { putImageData: () => {} }, refresh: () => {} };
@@ -42,18 +53,27 @@ function fakeScene() {
       remove: (key: string) => live.delete(key),
     },
     add: {
+      graphics: () => {
+        const g = new Proxy({} as Record<string, () => unknown>, {
+          get: (_, k) => (k === "destroy" ? () => at.delete(g) : () => g),
+        });
+        at.set(g, "nước");
+        return g;
+      },
       image: () => {
         const im = {
           setOrigin: () => im,
           setDepth: (d: number) => (expect(d).toBe(GROUND_DEPTH), im),
           setPosition: (x: number, y: number) => (at.set(im, `${x},${y}`), im),
+          setScale: () => im,
+          setVisible: () => im,
           destroy: () => at.delete(im),
         };
         return im;
       },
     },
   };
-  return { scene: scene as never, view, live, at };
+  return { scene: scene as never, view, live, at, sizes };
 }
 
 describe("GroundPainter", () => {
@@ -161,6 +181,95 @@ describe("GroundLayer", () => {
     ).toBe(true);
   });
 
+  it("bậc Thấp: nửa độ phân giải, một phần tư bộ nhớ", () => {
+    const out = new Uint8ClampedArray(4);
+    halve(
+      new Uint8ClampedArray([0, 10, 20, 255, 40, 10, 20, 255, 80, 10, 20, 255, 120, 10, 60, 255]),
+      2,
+      out,
+    );
+    expect([...out]).toEqual([60, 10, 30, 255]);
+    expect(groundChunkBytes(false)).toBe(groundChunkBytes(true) * 4);
+  });
+
+  it("bộ nhớ ở khung nhìn lớn nhất không vượt mức khai trong perf-budget.json (`static.ground`), mức khai không thừa quá 10 %", () => {
+    const budget = JSON.parse(
+      fs.readFileSync(new URL("../../../perf-budget.json", import.meta.url), "utf8"),
+    ) as { static: { ground: { maxMbByTier: Record<string, number> } } };
+    let n = 0;
+    for (let d = 0; d < GROUND_CHUNK; d += 8) {
+      const view = { x: 2048 + d, y: 2048 + d, width: VIEW_MAX_W, height: VIEW_MAX_H };
+      n = Math.max(n, wantedChunks(view, 16384, 16384).length + GROUND_SPARE);
+    }
+    for (const tier of ["low", "mid", "high", "ultra"] as const) {
+      const mb = (n * groundChunkBytes(groundHalf(tier))) / 1048576;
+      const max = budget.static.ground.maxMbByTier[tier]!;
+      expect(mb, tier).toBeLessThanOrEqual(max);
+      expect(max, tier).toBeLessThan(mb * 1.1);
+    }
+  });
+
+  it("đổi bậc đồ hoạ giữa chừng: bỏ hết mảnh cũ rồi vẽ lại đúng độ phân giải; cùng độ phân giải thì giữ nguyên", () => {
+    const { scene, live, at, sizes } = fakeScene();
+    const g = new GroundLayer(scene, map, GROUND_PALETTES.trieu_khu!);
+    g.step(() => 0);
+    const n = g.count;
+    expect(n).toBeGreaterThan(0);
+    g.setHalf(false);
+    expect(g.count).toBe(n);
+    g.setHalf(true);
+    expect([g.count, live.size, at.size]).toEqual([0, 0, 0]);
+    sizes.clear();
+    g.step(() => 0);
+    expect(g.count).toBe(n);
+    expect([...sizes]).toEqual([(GROUND_CHUNK + 2) / 2]);
+    g.destroy();
+    vi.unstubAllGlobals();
+    const src = fs.readFileSync(new URL("../../scenes/WorldScene.ts", import.meta.url), "utf8");
+    expect(src).toMatch(
+      /onQualityChange\(\(\) => \{[^}]*this\.ground\?\.setHalf\(groundHalf\(getQuality\(\)\.tier\)\);/,
+    );
+    expect(src).toContain(
+      "createGround(this, this.skyGroundMap(), groundId, groundHalf(getQuality().tier))",
+    );
+    expect((["low", "mid", "high", "ultra"] as const).map(groundHalf)).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ]);
+  });
+
+  it("nước động: bật thì có đúng một lớp nét, tắt / huỷ nền thì gỡ; nước đóng băng không có", () => {
+    const { scene, at } = fakeScene();
+    const water = () => [...at.values()].filter((v) => v === "nước").length;
+    const g = new GroundLayer(scene, map, GROUND_PALETTES.trieu_khu!);
+    g.stepWaves(0, true);
+    g.stepWaves(500, true);
+    expect(water()).toBe(1);
+    g.stepWaves(600, false);
+    expect(water()).toBe(0);
+    g.stepWaves(700, true);
+    g.destroy();
+    expect(water()).toBe(0);
+    const ice = new GroundLayer(scene, map, GROUND_PALETTES.han_van!);
+    expect(GROUND_PALETTES.han_van!.ice).toBe(true);
+    ice.stepWaves(0, true);
+    expect(water()).toBe(0);
+    vi.unstubAllGlobals();
+  });
+
+  it("bảng màu mọi vùng: id có thật, nước khác hẳn cát để người chơi thấy chỗ bị chặn", () => {
+    const far = (a: number, b: number) =>
+      Math.hypot((a >> 16) - (b >> 16), ((a >> 8) & 255) - ((b >> 8) & 255), (a & 255) - (b & 255));
+    for (const [id, p] of Object.entries(GROUND_PALETTES)) {
+      expect(getMap(id), id).toBeDefined();
+      for (const land of [p.sand.base, p.dirt.base, p.grass.base])
+        expect(far(p.water.base, land), id).toBeGreaterThan(30);
+      expect(far(p.dirt.base, p.grass.base), id).toBeGreaterThan(30);
+    }
+  });
+
   it("camera đổi hướng khi mảnh ở vành đang vẽ dở: không vẽ hai lần một mảnh, không bỏ rơi hình / texture", () => {
     const { scene, view, live, at } = fakeScene();
     const g = new GroundLayer(scene, map, GROUND_PALETTES.trieu_khu!);
@@ -195,5 +304,34 @@ describe("GroundLayer", () => {
     expect(live.size + at.size).toBe(0);
     expect(GROUND_CHUNK % TILE).toBe(0);
     vi.unstubAllGlobals();
+  });
+});
+
+describe("mục 104: nền tự nhiên bật mặc định", () => {
+  const LH = "bi_canh_linh_hu";
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("mọi vùng có bảng màu đều đã duyệt và ngược lại: không cờ thì vẽ, `diahinh=0` tắt", () => {
+    expect([...GROUND_APPROVED_MAPS].sort()).toEqual(Object.keys(GROUND_PALETTES).sort());
+    for (const id of GROUND_APPROVED_MAPS) {
+      expect(groundWanted("", id), id).toBe(true);
+      expect(groundWanted("?diahinh=0", id), id).toBe(false);
+    }
+  });
+
+  it("vùng ẩn mượn hình chưa được duyệt: chỉ cờ tường minh mới vẽ", () => {
+    expect(mapArtId("han_mai_lu")).toBe("han_van");
+    expect(groundWanted("", "han_van", "han_mai_lu")).toBe(false);
+    expect(groundWanted("?diahinh=1", "han_van", "han_mai_lu")).toBe(true);
+    const scene = fs.readFileSync(new URL("../../scenes/WorldScene.ts", import.meta.url), "utf-8");
+    expect(scene).toContain("this.startGround(mapArtId(id), id);");
+    expect(scene).toContain("groundWanted(window.location.search, groundId, mapId)");
+  });
+
+  it("bí cảnh Linh Hư dùng gói hình RIÊNG (#2933), không mượn vùng khác dù bật hay tắt nền", () => {
+    for (const search of ["", "?diahinh=0", "?diahinh=1"]) {
+      vi.stubGlobal("location", { search });
+      expect(mapPackId(LH), search).toBe(`map:${LH}`);
+    }
   });
 });

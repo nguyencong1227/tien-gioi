@@ -131,11 +131,13 @@ describe("dây nối bảng thưởng (canh mã nguồn)", () => {
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 
   it("WorldScene đăng ký tin `questReward` (qua reg: tin tới sớm được phát lại) và chuyển cho ui", () => {
-    expect(scene).toMatch(/reg\("questReward",\s*\(m: unknown\) => ui\.onQuestReward\(m\)\)/);
+    expect(scene).toMatch(
+      /reg\("questReward",\s*\(m: unknown\) => \{\s*if \(ui\.onQuestReward\(m\)\)/,
+    );
   });
 
   it("ui.onQuestReward làm sạch tin rồi mới vẽ, và phát tiếng hoàn thành ở ĐÂY (không còn ở lúc bấm Trả)", () => {
-    const i = ui.indexOf("onQuestReward(raw: unknown) {");
+    const i = ui.indexOf("onQuestReward(raw: unknown): boolean {");
     expect(i).toBeGreaterThan(0);
     const body = ui.slice(i, ui.indexOf("\n  },", i));
     expect(body).toContain("sanitizeQuestRewardMsg(raw)");

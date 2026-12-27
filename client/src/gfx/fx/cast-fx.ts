@@ -6,6 +6,7 @@
 import { elementOf, type SkillDef } from "@tien-gioi/shared";
 import { elementColor } from "../../skill-bar";
 import type { FxPriority } from "./budget";
+import { headClear } from "./head-clear";
 import { castRecipeId } from "./recipes-cast";
 import type { FxPoint } from "./skill-fx";
 
@@ -39,6 +40,9 @@ function along(x: number, y: number, angle: number, dist: number, n: number) {
   return pts;
 }
 
+/** Hình có hướng mọc từ người dùng (nón, đường, quạt, lao): nhìn lên thì gốc nâng thêm `headClear` để hình nằm trước mặt, trên đầu (mục 106.4). Hình tại chỗ / đặt đất / vòng không nâng. */
+const CO_HUONG: ReadonlySet<string> = new Set(["cone", "line", "fan", "dash"]);
+
 export interface CastFxInput {
   skill: SkillDef;
   /** Vị trí và hướng lúc dùng (từ tin `cast`), tầm thật máy chủ tính (px): ground = reach + bán kính, dash = quãng lao, còn lại = tầm */
@@ -49,6 +53,8 @@ export interface CastFxInput {
   /** Của chính mình (ưu tiên 2, không bị bỏ khi đông) hay của người khác (ưu tiên 1) */
   mine: boolean;
   emitterBudget: number;
+  /** Hệ số cỡ hạt của thang hào nhoáng (`spectacleOf(...).co`): áp lên MỌI điểm; thiếu / không hợp lệ / 1 thì không ghi (điểm giữ nguyên hình dạng cũ). */
+  scale?: number;
 }
 
 /**
@@ -66,6 +72,8 @@ export function planCastFx(input: CastFxInput): FxPoint[] {
   const recipe = castRecipeId(def.fx);
   const tint = castTint(def.element);
   const cap = castPointsFor(input.emitterBudget);
+  const k = input.scale;
+  const scaled = typeof k === "number" && Number.isFinite(k) && k > 0 && k !== 1;
   const pt = (px: number, py: number, delayMs = 0, a?: number): FxPoint => ({
     recipe,
     x: px,
@@ -74,8 +82,10 @@ export function planCastFx(input: CastFxInput): FxPoint[] {
     priority,
     delayMs: Math.round(delayMs),
     ...(a === undefined ? {} : { angle: a }),
+    ...(scaled ? { scale: k } : {}),
   });
-  const gy = y + CAST_Y_OFFSET;
+  const nang = CO_HUONG.has(def.shape) ? headClear(angle) : 0;
+  const gy = y + CAST_Y_OFFSET - nang;
   const out: FxPoint[] = [];
 
   switch (def.shape) {
@@ -91,7 +101,13 @@ export function planCastFx(input: CastFxInput): FxPoint[] {
       break;
     }
     case "line": {
-      for (const p of along(x, y, angle, range, Math.min(cap, Math.max(1, Math.ceil(range / 70)))))
+      for (const p of along(
+        x,
+        y - nang,
+        angle,
+        range,
+        Math.min(cap, Math.max(1, Math.ceil(range / 70))),
+      ))
         out.push(pt(p.x, p.y, CAST_TRAVEL_MS * p.t, angle));
       break;
     }
@@ -132,7 +148,8 @@ export function planCastFx(input: CastFxInput): FxPoint[] {
       break;
     }
     case "dash": {
-      for (const p of along(x, y, angle, range, cap)) out.push(pt(p.x, p.y, CAST_TRAVEL_MS * p.t));
+      for (const p of along(x, y - nang, angle, range, cap))
+        out.push(pt(p.x, p.y, CAST_TRAVEL_MS * p.t));
       break;
     }
   }

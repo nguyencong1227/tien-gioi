@@ -1,7 +1,7 @@
 # Quái nhiều khung: hợp đồng client (mục 97, #2659)
 
 > **Dùng cho ai:** Dev I / J (vẽ, đóng gói khung), Dev B (client chọn động tác), Dev A (duyệt hợp đồng, trạng thái server).
-> **Trạng thái:** 73 loài quái thường đã vào game từ 25/12/2026 (#2824), 17 gói. Hình mới chỉ vào gói khi người dùng tick (QUYET_DINH_M3 mục 97); loài chưa tick (mọi trùm, Q-08, Q-09, Q-10, Q-12, Q-26, Q-27, Q-28, `hao_quang_linh`) vẫn dùng đường cũ `mon-anim.ts` (hai khung đi + bốn hoạt ảnh một lần).
+> **Trạng thái:** 110 loài (81 quái thường + 29 trùm) đã vào game từ 25/12/2026 (#2824: 73 quái đợt đầu, rồi 8 quái + 29 trùm sau lần tick 08:30), 28 gói. Hình mới chỉ vào gói khi người dùng tick (QUYET_DINH_M3 mục 97, 102.2); loài chưa vẽ hoặc chưa tick vẫn dùng đường cũ `mon-anim.ts` (hai khung đi + bốn hoạt ảnh một lần).
 
 ## 1. Nguyên tắc
 
@@ -64,7 +64,18 @@ Bản U trên trang duyệt (`docs/art/tu-lam/manifest.json`, `dong_tac`) là M�
 - **Gỡ gói khi đổi bản đồ (A chốt #2744, B làm):** Phaser giữ texture cả phiên nên client phải TỰ gỡ. `WorldScene.changeMap` gọi `releaseMotionPacks()` SAU `attachRoom` (đã `clearEntities`: không còn sprite dùng texture): gói KHÔNG khai bản đồ mới (`pack.maps`) và không có quái sống thuộc gói (trùm thế giới từ bản đồ khác tới) bị gỡ texture + manifest JSON (`releaseMotionTextures`), xoá `motionOf` của loài trong gói, `packs().release(packId)` (về `idle`: vào lại thì tải lại từ bộ nhớ đệm). Gói về MUỘN sau khi đã sang bản đồ khác thì `installMotionDefs` không cài mà gỡ ngay. Hệ quả: ca xấu nhất tính THEO BẢN ĐỒ, nhưng **cả GÓI cùng nạp** (texture nạp theo gói, không theo loài): người đóng gói (Dev I) nên chia gói theo bản đồ / họ để không kéo loài thừa; `motion-budget.ts` ước theo loài trên cùng bản đồ (lạc quan hơn khi một gói chứa loài của nhiều bản đồ). Kiểm: `quai-khung:check` phần 9 (Chrome thật), `motionPacksToRelease` / `releaseMotionTextures` (đơn vị), nối dây ở `mon-motion-wiring.test.ts`.
 - **Bộ nhớ theo bậc (#2744):** dự báo trước khi có gói thật ở `docs/BAO_CAO_BO_NHO_QUAI_NHIEU_KHUNG.md` (`npm run quai-khung:bo-nho -w server`, test `client/scripts/motion-budget.test.ts`): bậc Cao / Rất cao đủ chỗ; bậc Vừa vượt 80 MB nếu cộng dồn mọi loài (client không gỡ texture), đạt nếu gỡ gói bản đồ cũ khi sang bản đồ khác (A chốt).
 - **Gói thật trong kịch bản Chrome (#2824):** `check-quai-khung.mjs` chặn gói thật ở phần 1-9 (gói giả của kịch bản dùng loài `tho`) và kiểm gói thật ở phần 10; `check-tween.mjs` chặn gói thật vì đo co giãn của đường cũ. Câu trả lời chặn phải có `Cache-Control: no-store`: `packs.ts` tải bằng `force-cache` nên 404 bị nhớ lại.
-- **Chưa làm:** đo điện thoại giả lập với gói thật.
+- **Đo điện thoại giả lập với gói thật (B, #2659; 25/12/2026):** `node client/scripts/perf-quai-khung.mjs [bản đồ] [số bản mỗi loài] [hệ số chậm CPU]` (Chrome thật, 390x844 DPR 2 cảm ứng, CPU chậm N lần; mọi loài của gói bản đồ x `copies` quái đứng trong khung nhìn và đi qua đi lại; ba bậc Thấp / Vừa / Cao; 6 giây khung rAF). Kiếm Trạch (bản đồ nặng nhất, 3 gói, 10 loài, tổng texture 8,06 MB RGBA, KHỚP số dự báo ở `check:budget`):
+
+  | Quái x CPU chậm | Bậc | FPS | khung p95 / lớn nhất (ms) | quái dùng gói | texture gói | heap JS |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | 30 x 4 | Thấp (đường cũ) | 60 | 16,7 / 16,8 | 0 / 30 | 0 | 59 MB |
+  | 30 x 4 | Vừa | 60 | 16,7 / 16,8 | 30 / 30 | 8,06 MB | 62 MB |
+  | 30 x 4 | Cao | 60 | 16,7 / 16,8 | 30 / 30 | 8,06 MB | 90 MB |
+  | 60 x 6 | Thấp | 60 | 16,7 / 16,8 | 0 / 60 | 0 | 56 MB |
+  | 60 x 6 | Vừa | 60 | 16,7 / 16,8 | 60 / 60 | 8,06 MB | 53 MB |
+  | 60 x 6 | Cao | 58 | 16,8 / 33,4 | 60 / 60 | 8,06 MB | 107 MB |
+
+  Kết luận: gói thật không làm chậm phần JS / đặt khung (bậc Vừa giữ 60 FPS, khung p95 16,7 ms ở cả hai ca); heap bậc Vừa chênh bậc Thấp trong khoảng -3 .. +3 MB (nhiễu của GC giữa hai lượt, không phải chi phí của gói); heap bậc Cao cao hơn hẳn (90-107 MB) do hiệu ứng cảnh của bậc đó chứ không do gói (cùng 8,06 MB texture như bậc Vừa); một khung lỡ 33 ms ở ca căng nhất (bậc Cao, 60 quái, CPU chậm 6x). **Giới hạn:** CHỈ CPU được giả lập chậm, GPU là của máy đo (RTX), nên số này không nói gì về GPU điện thoại yếu hay VRAM thật; VRAM vẫn theo `check:budget` (bậc Vừa 51,4 / 80 MB). Máy phải rảnh khi đo.
 
 ## 6. Đóng gói sau khi người dùng tick (#2762)
 
