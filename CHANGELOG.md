@@ -6,6 +6,7 @@
 
 ### Người chơi
 
+- **Động tác đột phá cảnh giới (N, #3115, QUYET_DINH_M3 mục 116):** đột phá thành công khi đang đứng yên thì nhân vật ngồi xuống vận khí, nhấc khỏi mặt đất, khí bung ra rồi đáp xuống; đài sen vàng nở đúng lúc khí bung. Đi, đánh hay trúng đòn thì động tác dừng ngay.
 - **Khoảnh khắc của nhân vật có hình riêng (N, #2895, QUYET_DINH_M3 mục 116):** lên tầng có dải chân khí xoắn quanh người; đột phá thành công nở đài sen vàng và vầng đạo sau đầu; thất bại thì vầng đạo vỡ, sen ngả tím; gục thấy hồn rời xác; sống lại thì chồi non mọc quanh chân. Từ bậc Vừa; bậc Thấp và khi giảm chuyển động giữ hiệu ứng cũ.
 - **Mọi chiêu của mọi trùm có hình riêng (M nối vào game, QUYET_DINH_M3 mục 116.1, `Refs #2987`):** thêm 71 hình (CT-53..123) cho 17 trùm từ Giao Hoàng tới Bạch Sát Hổ Vương; tải theo trùm đang đánh, bậc Thấp giữ hình báo trước như cũ.
 - **Mười lăm chiêu và khoảnh khắc rồng / rắn có hình mới (M nối vào game, I vẽ, QUYET_DINH_M3 mục 115.4, `Refs #2986`, `Refs #2900`):** sáu chiêu người chơi (Triền Xà Tỏa Hầu, Long Tượng Hộ Thể, Tỏa Long Cầm Nã, Hàn Giao Tiễn, Quy Xà Hộ Thể, Lôi Kiếp Giáng Thế) và năm chiêu trùm (Thanh Xà, Hắc Giao, Thiên Hàn Vương, hai chiêu của Long Huyết Giao Vương) hiện rồng / rắn vẽ lại thay cho hạt; trùm họ Xà có hiệu ứng xuất hiện, lột xác, gục riêng; trùm họ Giao gục thì long hồn bay lên. Bậc Thấp vẫn giữ hiệu ứng cũ ở chiêu trùm và khoảnh khắc trùm.
