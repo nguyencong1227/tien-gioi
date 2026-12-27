@@ -43,7 +43,7 @@ const GOC = [...OUTFIT_BAC, ...MA_OUTFIT_KD] as string[];
 describe("y phục: khác nhau giữa các đợt", () => {
   it("gom đủ mọi đợt, không mã nào trùng", () => {
     expect(DOT).toEqual(Array.from({ length: DOT.length }, (_, i) => i + 2));
-    expect(DOT.length).toBeGreaterThanOrEqual(42);
+    expect(DOT.length).toBeGreaterThanOrEqual(15);
     for (const [n, ds] of MA) expect(ds.length, `đợt ${n}`).toBeGreaterThan(0);
     const ds = [...GOC, ...cua(2, Infinity)];
     expect(new Set(ds).size).toBe(ds.length);

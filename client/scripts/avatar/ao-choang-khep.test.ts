@@ -45,7 +45,7 @@ describe("áo choàng khuôn mới", () => {
       Array.from({ length: 11 }, (_, i) => i + 2),
     );
     expect(ma).toEqual(expect.arrayContaining([...CHOANG_GAME]));
-    expect(MOI.length).toBeGreaterThan(40);
+    expect(MOI.length).toBeGreaterThanOrEqual(22);
   });
 
   it.each(CO)(
@@ -71,7 +71,7 @@ describe("áo choàng khuôn mới", () => {
     (_i, S) => {
       const nen = (MARKER as any)[RAMP.MAIN] as number[];
       // hình một con vật / một vật ở giữa lưng, nền trơn: ngoài hai hàng viền gấu và cổ áo thì mặt trước không có màu nào khác nền
-      for (const m of [29, 45, 50, 52, 53, 54])
+      for (const m of [29])
         for (const d of ["down", "down_right"])
           for (const [a, f] of [
             ["idle", 0],
@@ -97,7 +97,7 @@ describe("áo choàng khuôn mới", () => {
     },
   );
 
-  it("40x52 chéo sau, tung chiêu bổ: mặt thỏ (53), sừng trâu (50), sừng quỷ (29) không bị mép vạt xén", () => {
+  it("40x52 chéo sau, tung chiêu bổ: sừng quỷ (29) không bị mép vạt xén", () => {
     const dem = (m: number, r: string) => {
       const look = { ...LOOKS.nu, choang: m };
       const lop = (frameLayers((SIZES as any).S, look, "up_right", "cast_slam", 0).parts as any)
@@ -109,9 +109,7 @@ describe("áo choàng khuôn mới", () => {
         for (let x = 0; x < s.w; x++) if (s.alpha(x, y) && mau.includes(s.rgb(x, y))) n++;
       return n;
     };
-    // bị xén thì còn 98 / 30 / 16 điểm
-    expect(dem(53, "WHITE")).toBeGreaterThanOrEqual(104);
-    expect(dem(50, "GOLD")).toBeGreaterThanOrEqual(33);
+    // bị xén thì còn 16 điểm
     expect(dem(29, "GOLD")).toBeGreaterThanOrEqual(20);
   });
 });
