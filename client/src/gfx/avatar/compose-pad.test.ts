@@ -178,10 +178,12 @@ it("vũ khí CHỜ DUYỆT (chưa vào gói) cũng nằm trọn trong lề ô: t
     fileURLToPath(new URL(`../../../scripts/avatar/${f}`, import.meta.url));
   const { toKiem } = (await import(goi("goi-v2.mjs"))) as { toKiem: (m: string) => { toPNG(): Buffer } }; // prettier-ignore
   const cho = new Set<string>();
+  let thay = 0; // số tờ vũ khí quét được
   const goc = path.join(ROOT, "docs/art/ngoai-hinh");
   for (const lo of fs.readdirSync(goc).filter((d) => /^lo-\d+$/.test(d)))
     for (const f of fs.readdirSync(path.join(goc, lo, "40x52"))) {
       const m = /^weapon-(.+)\.png$/.exec(f);
+      if (m) thay++;
       if (m && !weapons.has(m[1]!)) cho.add(m[1]!);
     }
   const loi: string[] = [];
@@ -197,6 +199,7 @@ it("vũ khí CHỜ DUYỆT (chưa vào gói) cũng nằm trọn trong lề ô: t
     weapons.clear();
     for (const [k, v] of cu) weapons.set(k, v);
   }
-  expect(cho.size).toBeGreaterThan(0);
+  // sau mục 116 mọi vũ khí còn lại đã vào gói nên `cho` có thể rỗng; vòng quét thì không được rỗng
+  expect(thay).toBeGreaterThan(0);
   expect(loi).toEqual([]);
 }, 60000);

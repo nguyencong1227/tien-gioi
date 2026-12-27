@@ -1,5 +1,5 @@
-// Lô ngoại hình mười ba (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 69-72, mặt 67-70, phụ kiện 51-54, ngoại hình vũ khí 56-59. CHỜ DUYỆT, CHƯA vào gói game.
-// Cùng dạng bảng và bút vẽ với `lo-12.mjs`; món nào người dùng tick thì mới nối vào gói.
+// Lô ngoại hình mười ba (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 69-72, mặt 67-70, phụ kiện 51-54. Đã duyệt (mục 116), nằm trong gói game.
+// Cùng dạng bảng và bút vẽ với `lo-12.mjs`.
 import { benBay, canhDau, dangNam } from "./ben-mon.mjs";
 import { RAMP } from "./layers.mjs";
 
@@ -293,87 +293,3 @@ export const PHU_KIEN_13_MAU = {
   54: [0xb4c4dc, 0x58a8e8],
 };
 export const MA_PHU_KIEN_13 = Object.keys(PHU_KIEN_13);
-
-/** Ngoại hình vũ khí 56-59: `hinh(p)` như `KIEM_LO_3`. */
-export const KIEM_LO_13 = {
-  // cần câu: cần trúc thon có đốt, đầu cần treo một con cá
-  56: {
-    ten: "Ngư can",
-    id: "ws_ngu_can",
-    chan: "khong",
-    mau_chan: GOLD,
-    tua: SUB,
-    can: 4,
-    hinh({ t, s, dai }) {
-      // cá: thân bầu dục dọc theo dây, đuôi xoè
-      const [a, b] = [t - (dai - 3.9), s - 6];
-      if (Math.hypot(a / 2.9, b / 2.5) < 1) return b < -1 && Math.abs(a) < 0.8 ? [WHITE, 0] : [MAIN, a < 0 ? 0 : 1]; // prettier-ignore
-      if (b > 1.6 && b < 4.6 && Math.abs(a) < (b - 0.8) * 0.85) return [SUB, a < 0 ? 0 : 1];
-      if (s > 0 && s < 4 && Math.abs(t - (dai - 1.4)) < 0.7) return [WHITE, 1];
-      return Math.abs(s) < 1.5 ? [GRIP, du(Math.floor(t), 4) === 0 ? 0 : s < 0 ? 1 : 2] : null;
-    },
-  },
-  // chảo sắt cán gỗ, trong lòng có quả trứng ốp la
-  57: {
-    ten: "Thiết oa",
-    id: "ws_thiet_oa",
-    chan: "khong",
-    mau_chan: GOLD,
-    tua: SUB,
-    hinh({ t, s, dai }) {
-      const [a, b] = [t - (dai - 6.2), s];
-      const e = Math.hypot(a, b);
-      if (e < 6.2) {
-        const trung = Math.hypot(a - 0.2, b + 0.3) + Math.sin(Math.atan2(b, a) * 3) * 0.5;
-        if (Math.hypot(a, b + 0.3) < 1.5) return [SUB, 0];
-        return trung < 3.6 ? [WHITE, 0] : [MAIN, e > 4.8 ? (b < 0 ? 0 : 1) : 2];
-      }
-      return a < 0 && Math.abs(s) < 1.5 ? [GRIP, s < 0 ? 0 : 1] : null;
-    },
-  },
-  // củ nhân sâm: thân bầu có ngấn, hai rễ tay, hai rễ chân, lá ở gốc
-  58: {
-    ten: "Thiên niên sâm",
-    id: "ws_nhan_sam",
-    chan: "khong",
-    mau_chan: GOLD,
-    tua: SUB,
-    hinh({ s, v }) {
-      const a = Math.abs(s);
-      if (v < 0.2) return a < 1.2 + Math.sin(v * 30) ** 2 * 2.6 ? [SUB, s < 0 ? 0 : 1] : null;
-      if (v > 0.68) {
-        const p = (v - 0.68) / 0.32;
-        return Math.abs(a - 1.7 - p * 2.2) < 2.2 * (1 - p * 0.3) ? [MAIN, s < 0 ? 0 : 1] : null;
-      }
-      const w = 2.5 + Math.sin(((v - 0.2) / 0.48) * Math.PI) * 1.3;
-      const tay = Math.abs(v - 0.44 - (a - 3) * 0.05) < 0.13 && a < 6;
-      if (a > w && !tay) return null;
-      const ngan = a < w * 0.6 && du(Math.floor(v * 14), 3) === 0;
-      return [MAIN, ngan ? 2 : s < 0 ? 0 : 1];
-    },
-  },
-  // lưỡi cưa cá mập: bản dẹt đầu bầu, răng trắng nhọn hai mép
-  59: {
-    ten: "Sa ngư cự",
-    id: "ws_sa_ngu",
-    chan: "ngan",
-    mau_chan: SUB,
-    tua: SUB,
-    hinh({ s, v }) {
-      // sống lưỡi liền, ba răng to vát một chiều ở MỘT mép (răng dưới ba điểm bị viền mực nuốt mất màu)
-      const thu = v > 0.86 ? Math.sqrt(Math.max(0, (1 - v) / 0.14)) : 1;
-      if (s < 0.6 && s > -3.4 * thu) return s < -1.4 || v > 0.8 ? [MAIN, 0] : [SUB, 1];
-      if (s < 0 || v < 0 || v > 0.99) return null;
-      const p = (v * 3) % 1;
-      return s < 0.6 + 5 * (1 - p) ? [WHITE, 0] : null;
-    },
-  },
-};
-/** Màu thật (chính, phụ). */
-export const KIEM_LO_13_MAU = {
-  56: [0x68b0d8, 0xe86450],
-  57: [0x586070, 0xf8b830],
-  58: [0xecc488, 0x58a048],
-  59: [0x6888a0, 0x2c4c68],
-};
-export const MA_KIEM_LO_13 = Object.keys(KIEM_LO_13);

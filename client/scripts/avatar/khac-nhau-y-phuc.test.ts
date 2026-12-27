@@ -16,7 +16,7 @@ const DOT = fs
   .filter((n) => n >= 2)
   .sort((a, b) => a - b);
 const MA = new Map<number, string[]>();
-for (const n of DOT) MA.set(n, (await import(`./trang-phuc-${n}.mjs`))[`MA_OUTFIT_TP${n}`]);
+for (const n of DOT) MA.set(n, (await import(`./trang-phuc-${n}.mjs`))[`MA_OUTFIT_TP${n}`] ?? []);
 const cua = (tu: number, den: number) =>
   [...MA].flatMap(([n, ds]) => (n >= tu && n <= den ? ds : []));
 /** Khoá theo điểm nhìn thấy (vị trí + màu) của một lớp: hai món cùng khoá là hai món trùng hình. */
@@ -44,7 +44,9 @@ describe("y phục: khác nhau giữa các đợt", () => {
   it("gom đủ mọi đợt, không mã nào trùng", () => {
     expect(DOT).toEqual(Array.from({ length: DOT.length }, (_, i) => i + 2));
     expect(DOT.length).toBeGreaterThanOrEqual(15);
-    for (const [n, ds] of MA) expect(ds.length, `đợt ${n}`).toBeGreaterThan(0);
+    // từ đợt 11 chỉ còn áo choàng (mục 116): không có y phục
+    for (const [n, ds] of MA) if (n <= 10) expect(ds.length, `đợt ${n}`).toBeGreaterThan(0);
+    expect(cua(11, Infinity)).toEqual([]);
     const ds = [...GOC, ...cua(2, Infinity)];
     expect(new Set(ds).size).toBe(ds.length);
   });

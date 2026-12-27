@@ -10,6 +10,7 @@
  *   - NĂM THẺ THẬT của lô 1 (đáp án viết lại trong script): hiện SAU KHI tải xong, ảnh thật 624x416, đúng 3:2, nằm giữa, nằm trọn
  *     khung nhìn CÙNG với tên + dòng phụ (không đè, không tràn dọc / ngang), rộng không quá 420 px / 86 % khung, trang trí
  *     (`alt=""`, `aria-hidden`, không bắt chuột);
+ *   - thẻ ở gói tải theo nhu cầu (#3222): lấy từ `/packs/art-map_<mapId>/`, URL có băm, cùng luật hình học;
  *   - ảnh lỗi (đường dẫn không có, dùng `window.__mapCardOverride` chỉ có ở `?debug`): thẻ vẫn ẩn, không ô ảnh vỡ;
  *   - đổi sang bản đồ KHÔNG có thẻ ngay sau bản đồ có thẻ: thẻ ẩn NGAY, `src` bị bỏ (không nháy ảnh cũ);
  *   - mapId lạ ("constructor"): không thẻ, không lỗi; `hideTransition`: lớp phủ ẩn hẳn.
@@ -49,6 +50,21 @@ const REAL_CARDS = [
   ["bi_canh_linh_hu", "the_linh_hu.webp", "Linh Hư Bí Cảnh"],
   ["am_suong", "the_am_suong.webp", "Âm Sương Trạch"],
   ["han_van", "the_han_van.webp", "Hàn Vân Lĩnh"],
+];
+
+/** Mười một thẻ ở gói tải theo nhu cầu (#3222), mỗi bản đồ một gói. Cũng viết LẠI ở đây, độc lập với `MAP_PACK_CARDS`. */
+const PACK_CARDS = [
+  ["ho_lam_hai", "the_ho_lam_hai.webp", "Hồ Lâm Hải"],
+  ["kiem_trach", "the_kiem_trach.webp", "Kiếm Trạch"],
+  ["lang_hoang", "the_lang_hoang.webp", "Lang Hoang"],
+  ["liet_ho_hoang", "the_liet_ho_hoang.webp", "Liệt Hổ Hoang"],
+  ["linh_vien_son", "the_linh_vien_son.webp", "Linh Viên Sơn"],
+  ["ma_xa_hoang", "the_ma_xa_hoang.webp", "Ma Xà Hoang"],
+  ["thien_mon_ha", "the_thien_mon_ha.webp", "Thiên Môn Hạ"],
+  ["trieu_khu", "the_trieu_khu.webp", "Triều Khư"],
+  ["u_hon_dien", "the_u_hon_dien.webp", "U Hồn Điện"],
+  ["u_hung_linh", "the_u_hung_linh.webp", "U Hùng Lĩnh"],
+  ["uy_van", "the_uy_van.webp", "Uy Vân Kinh"],
 ];
 
 async function main() {
@@ -301,20 +317,26 @@ async function main() {
       check(m.cardHidden && !m.card.shown, 'mapId "constructor": không có thẻ, không lỗi');
       await hide();
 
-      // ---- 5b. HAI BẢN ĐỒ MỚI của mục 75 (đã đăng ký, CHƯA có thẻ AI: miễn ở map-card.test.ts, chờ quy trình ảnh AI): thẻ ẩn, tên hiện, không tràn ----
-      // Có ảnh thẻ cho bản đồ nào thì chuyển bản đồ đó sang REAL_CARDS và bỏ khỏi danh sách này.
-      for (const [mapId, name] of [
-        ["lang_hoang", "Lang Hoang"],
-        ["uy_van", "Uy Vân Kinh"],
-      ]) {
+      // ---- 5b. THẺ Ở GÓI TẢI THEO NHU CẦU (#3222): gói tải xong thì hiện đúng tệp, URL có băm. Đủ 11 thẻ ở 1280x720, khung khác hai thẻ ----
+      for (const [mapId, file, name] of vp.name === "1280x720"
+        ? PACK_CARDS
+        : PACK_CARDS.slice(0, 2)) {
         await show(name, mapId);
-        m = await measure();
-        check(m.cardHidden && !m.card.shown && m.cardSrc === null, `${mapId}: chưa có thẻ, thẻ ẩn`);
-        check(
-          m.name.shown && m.nameText === name && m.name.r <= m.vw + 0.5 && m.scrollW <= m.vw + 1,
-          `${mapId}: tên '${name}' hiện, không tràn ngang (rộng ${Math.round(m.name.w)} / ${m.vw})`,
+        await waitUntilTrue(
+          () => evalJs(`!document.getElementById("transition-card").hidden`),
+          10000,
+          100,
         );
+        m = await measure();
+        check(
+          new RegExp(`^/packs/art-map_${mapId}/${file}\\?v=[0-9a-f]{12}$`).test(m.cardSrc ?? ""),
+          `${mapId}: thẻ lấy từ gói (${m.cardSrc})`,
+        );
+        cardChecks(m, mapId);
+        if (vp.name === "1280x720") await snap(`man-qua-cong-${mapId}-${vp.name}`);
         await hide();
+        m = await measure();
+        check(m.cardSrc === null, `${mapId}: màn mở ra thì gỡ thẻ`);
       }
 
       // ---- 6. THẺ Ở ĐẦU BẢNG SƠN HÀ ĐỒ (`M`): theo bản đồ ĐANG XEM; điện thoại ngang thấp (<= 480 px cao) bỏ hẳn ----
