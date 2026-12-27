@@ -216,7 +216,7 @@ try {
       ),
       `mỗi ô có role=img và nhãn đọc "tên: tác dụng, còn N giây" (${c0[0].aria})`,
     );
-    // Hình huy hiệu (UI-09, #2840): phần tử giả `::before` là khung 20x20 cắt từ dải `assets/status/huy-hieu.png` theo `--st-i` (chỉ số trong BADGE_FRAME_ORDER); dải tải được, đủ 16 khung; hình KHÔNG làm đổi chữ
+    // Hình huy hiệu (UI-09, #2840): phần tử giả `::before` là khung 20x20 cắt từ dải `assets/status/huy-hieu.png` theo `--st-i` (chỉ số trong BADGE_FRAME_ORDER); dải tải được, đủ 32 khung; hình KHÔNG làm đổi chữ
     const hinh = JSON.parse(
       await evalJs(`(async () => {
         const out = [...document.querySelectorAll('#hud-status .st-badge')].map((c) => {
@@ -244,10 +244,10 @@ try {
       `mỗi ô có hình 20x20 cắt đúng khung của trạng thái (${hinh.out.map((o) => `${o.id}: --st-i ${o.i}, x ${o.x}`).join(" | ")})`,
     );
     check(
-      hinh.dim[0] === 16 * 20 && hinh.dim[1] === 20,
-      `dải huy hiệu tải được, đủ 16 khung 20x20 (${hinh.dim.join("x")})`,
+      hinh.dim[0] === 32 * 20 && hinh.dim[1] === 20,
+      `dải huy hiệu tải được, đủ 32 khung 20x20 (${hinh.dim.join("x")})`,
     );
-    // Trạng thái CHƯA có hình (phù hệ Lôi, tám hệ ngoài Hỏa: I vẽ ở #3151) giữ ô chữ như cũ; phù hệ Hỏa đã duyệt thì có hình (khung 14)
+    // Phù các hệ: Hỏa ở nửa đầu dải (UI-09, khung 14), Lôi ở nửa sau (UI-10, khung 28)
     await open(W, H, { status: "amp_hoa:5:0.2,amp_loi:5:0.2" });
     await until(async () => (await chips()).length === 2);
     const mix = JSON.parse(
@@ -260,15 +260,11 @@ try {
     const loi = mix.find((o) => o.id === "amp_loi");
     check(
       hoa && /\bco-hinh\b/.test(hoa.cls) && hoa.i === "14" && /flex/.test(hoa.disp), // `inline-flex` con của hàng flex được tính thành `flex`
-      `phù hệ Hỏa (đã duyệt) có hình: khung 14, flex (${JSON.stringify(hoa)})`,
+      `phù hệ Hỏa có hình: khung 14, flex (${JSON.stringify(hoa)})`,
     );
     check(
-      loi &&
-        !/\bco-hinh\b/.test(loi.cls) &&
-        loi.i === "" &&
-        !/flex/.test(loi.disp) &&
-        (loi.content === "none" || loi.content === "normal"),
-      `phù hệ Lôi (chưa có hình) giữ ô chữ như cũ: không lớp co-hinh, không --st-i, không ::before (${JSON.stringify(loi)})`,
+      loi && /\bco-hinh\b/.test(loi.cls) && loi.i === "28" && /flex/.test(loi.disp),
+      `phù hệ Lôi có hình: khung 28, flex (${JSON.stringify(loi)})`,
     );
     await open(W, H, { status: "burn:6,haste:8:0.3,stun:1.2" });
     await until(async () => (await chips()).length === 3);
