@@ -3,6 +3,7 @@ import { leuDa, nhaSan, nhaTuyet, nhaVan, O, raoCoc, thuyenQuan } from "./nha-vu
 import { leuQuy, nhaAi, nhaKiem, tuongKiem } from "./nha-vung-2.mjs";
 import { congAi, leuLinh, soaiPhu, vongLauAi } from "./nha-ai.mjs";
 import { nhaBang, nhaCao, nhaGau, nhaHo, nhaRan, nhaVuon } from "./nha-vung-3.mjs";
+import { congTroi, dinhBang, dinhBia, kiemDuong, kiemLu, nhaDo, vanCac } from "./nha-vung-4.mjs";
 
 interface Hinh {
   w: number;
@@ -24,6 +25,12 @@ const NHA: [string, Ve, readonly number[]][] = [
   ["lều lính cửa khép", (rong) => leuLinh({ rong, mo: false, mau: "xam", hat: 2 }), [3, 4]],
   ["vọng lâu lửa hiệu", (rong) => vongLauAi({ rong }), [3, 4]],
   ["vọng lâu trống trận", (rong) => vongLauAi({ rong, chuong: false }), [3, 4]],
+  ["Kiếm đường", (rong) => kiemDuong({ rong }), [6, 7]],
+  ["kiếm lư", (rong) => kiemLu({ rong }), [5, 6]],
+  ["đình bia", (rong) => dinhBia({ rong }), [3, 4]],
+  ["Vân các", (rong) => vanCac({ rong }), [6, 7]],
+  ["nhà đò", (rong) => nhaDo({ rong }), [4, 5]],
+  ["đình băng", (rong) => dinhBang({ rong }), [3, 4]],
   ["soái phủ", (rong) => soaiPhu({ rong }), [6, 7]],
   ["lều quỷ thị", (rong) => leuQuy({ rong }), [3, 4, 5]],
   ["nhà cáo", (rong) => nhaCao({ rong }), [4, 5, 6]],
@@ -91,10 +98,14 @@ describe("nhà theo vùng (mục 114)", () => {
       expect(lau).toBeGreaterThan(cao(t as Hinh) + 12);
   });
 
-  it.each([3, 5])(
-    "cổng ải lòng %i ô: chân đúng 1 ô mỗi bên, lòng trống cho người đi qua",
-    (rong) => {
-      const t = congAi({ rong }) as Hinh;
+  it.each([
+    ["cổng ải lòng 3 ô", congAi, 3],
+    ["cổng ải lòng 5 ô", congAi, 5],
+    ["cổng trời lòng 5 ô", congTroi, 5],
+  ] as [string, (o: { rong: number }) => unknown, number][])(
+    "%s: chân đúng 1 ô mỗi bên, lòng trống cho người đi qua",
+    (_ten, cong, rong) => {
+      const t = cong({ rong }) as Hinh;
       const cx = t.w / 2;
       const lo = (rong * O) / 2;
       for (let i = 14; i <= 40; i++) {
@@ -123,6 +134,10 @@ describe("nhà theo vùng (mục 114)", () => {
       nhaVan({ rong: 4 }),
       nhaAi({ rong: 4 }),
       leuLinh({ rong: 4 }),
+      kiemLu({ rong: 4 }),
+      dinhBia({ rong: 4 }),
+      nhaDo({ rong: 4 }),
+      dinhBang({ rong: 4 }),
       leuQuy({}),
       nhaKiem({ rong: 4 }),
       nhaCao({ rong: 4 }),
