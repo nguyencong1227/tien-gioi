@@ -63,7 +63,7 @@ export function parseCtHinh(raw: unknown): CtHinh | undefined {
   if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return undefined;
   const r = raw as Record<string, unknown>;
   if (typeof r.t !== "string" || !HINH_T.has(r.t)) return undefined;
-  const tele = posNum(r.tele);
+  const tele = r.tele === 0 ? 0 : posNum(r.tele); // 0: hộ thể ra ngay, không báo trước
   if (tele === undefined) return undefined;
   const h: CtHinh = { t: r.t, tele };
   for (const k of ["r", "ttlMs", "ms", "count", "gapMs"] as const) {

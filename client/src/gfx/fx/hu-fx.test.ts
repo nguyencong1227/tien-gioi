@@ -1,4 +1,4 @@
-// Đặt hình chiêu HU tức thời (#2869 L2a): công thức vị trí / xoay / tỉ lệ, bậc Thấp, đầu vào lạ, và kiểm trên CẢ tờ thật (122) (không tờ nào cho tỉ lệ ngoài khoảng cho phép hay vượt tầm thật).
+// Đặt hình chiêu HU tức thời (#2869 L2a): công thức vị trí / xoay / tỉ lệ, bậc Thấp, đầu vào lạ, và kiểm trên CẢ tờ thật (128) (không tờ nào cho tỉ lệ ngoài khoảng cho phép hay vượt tầm thật).
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { LEARNABLE_SKILLS } from "@tien-gioi/shared";
@@ -191,7 +191,7 @@ describe("hu-fx: mọi tờ thật", () => {
         expect(p!.scale * extent, id).toBeCloseTo(real, 6);
       }
     }
-    expect(dem).toBe(99); // cone 52 + self 17 + line 10 + fan 11 + ground 8 + dash 1 (122 tờ: HU-01..128 trừ sáu mã rút lại; còn lại là bolt 7, zone 10, trap 4, totem 1, chain 1)
+    expect(dem).toBe(104); // cone 54 + self 19 + line 10 + fan 11 + ground 9 + dash 1 (128 tờ; còn lại là bolt 8, zone 10, trap 4, totem 1, chain 1)
   });
 });
 
