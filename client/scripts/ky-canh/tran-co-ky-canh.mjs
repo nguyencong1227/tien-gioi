@@ -71,44 +71,43 @@ function banCo(k) {
 
 /** Bia tập bắn: vòng rơm trên giá gỗ, ba mũi tên còn rung, tua đỏ. */
 function biaBan(k) {
-  const t = to(44, 60);
+  // cao bằng người: vành rơm, hai vòng, hồng tâm
+  const t = to(30, 38);
   for (const s of [-1, 1])
     for (const d of [0, 1])
       t.net(
         [
-          [21 + s * 6 + d, 26],
-          [21 + s * 15 + d, 56],
+          [14 + s * 4 + d, 18],
+          [14 + s * 9 + d, 35],
         ],
         GO[d ? 1 : 3],
       );
-  hop(t, 9, 47, 34, 48, (x, y) => GO[y === 47 ? 3 : 1]);
-  for (let y = 4; y < 44; y++)
-    for (let x = 2; x < 42; x++) {
-      const r = Math.hypot(x - 21.5, y - 24);
-      if (r > 18.4) continue;
-      const rom = bam(Math.round((Math.atan2(y - 24, x - 21.5) / TAU) * 40), Math.floor(r / 2), 4);
+  hop(t, 6, 30, 23, 31, (x, y) => GO[y === 30 ? 3 : 1]);
+  for (let y = 2; y < 27; y++)
+    for (let x = 2; x < 28; x++) {
+      const r = Math.hypot(x - 14.5, y - 14);
+      if (r > 11.4) continue;
+      const rom = bam(Math.round((Math.atan2(y - 14, x - 14.5) / TAU) * 28), Math.floor(r / 2), 4);
       const c =
-        r < 3
+        r < 2
           ? DO[2]
-          : r < 7
+          : r < 4.5
             ? 0xfaf0d8
-            : r < 11
+            : r < 6.8
               ? LAM[2]
-              : r < 14.6
+              : r < 8.8
                 ? 0xfaf0d8
                 : [0xa07c34, 0xc8a04c, 0xe4c478][Math.floor(rom * 3)];
-      t.px(x, y, x + y > 54 && r >= 3 && r < 14.6 ? (c === LAM[2] ? LAM[1] : 0xdccdaa) : c);
+      t.px(x, y, x + y > 34 && r >= 2 && r < 8.8 ? (c === LAM[2] ? LAM[1] : 0xdccdaa) : c);
     }
   for (const [x, y, p] of [
-    [23, 22, 0],
-    [15, 29, 2],
-    [27, 33, 4],
+    [15, 13, 0],
+    [10, 18, 3],
   ]) {
-    const g = Math.sin((k / N) * TAU * 2 + p) * 0.9;
-    for (let i = 0; i < 12; i++) t.px(x + i * 0.9, y - i * 0.35 + (g * i) / 12, GO[0]);
-    for (let i = 9; i < 13; i++)
-      for (const d of [-1, 1])
-        t.px(x + i * 0.9, y - i * 0.35 + d + (g * i) / 12, DO[d < 0 ? 3 : 2]);
+    const g = Math.sin((k / N) * TAU * 2 + p) * 0.8;
+    for (let i = 0; i < 9; i++) t.px(x + i * 0.9, y - i * 0.35 + (g * i) / 9, GO[0]);
+    for (let i = 7; i < 10; i++)
+      for (const d of [-1, 1]) t.px(x + i * 0.9, y - i * 0.35 + d + (g * i) / 9, DO[d < 0 ? 3 : 2]);
   }
   return vien(t, MUC);
 }
@@ -377,7 +376,7 @@ export const VAT_TRAN = {
     den_long: den({ MAI: DA_SOI, VO: LUA }),
     co_phuon: co({ R: DA_SOI, van: nanh, VAN: 0xfff6e0, gio: 1.4 }),
     ban_co: { khung: khung(banCo), neo: [28, 40] },
-    bia_ban: { khung: khung(biaBan), neo: [21, 56] },
+    bia_ban: { khung: khung(biaBan), neo: [14, 35] },
     lo_ren: lo(),
     sap_da: sapHang(DA_SOI, daThu),
     hoa_dan: dan({ gio: 0.7 }),

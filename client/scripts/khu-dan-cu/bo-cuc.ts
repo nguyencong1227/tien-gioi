@@ -340,7 +340,7 @@ const trai = (
   yChan: number,
   rong: number,
   p = {},
-  v: "nha_vung" | "leu" | "phu" = "nha_vung",
+  v: "nha_vung" | "leu" | "phu" | "vong_lau_ai" = "nha_vung",
 ): Cong => ({ ...nha(ten, x, yChan, rong, p), v });
 
 /** Tuyết Đao Quan: ải quan tựa vách đá phía tây, giữ nguyên ao băng và khối đá có tượng sói (kỳ cảnh KC-06). */
@@ -414,8 +414,8 @@ export const LANG_HOANG: BoCuc = {
     tuongDoc(80, 97, 6),
     tuongDoc(57, 102, 1),
     tuongDoc(48, 93, 2),
-    trai("Vọng lâu tây", 45, 76, 3, { tang: 2, hat: 2 }),
-    trai("Vọng lâu đông", 77, 76, 3, { tang: 2, hat: 5 }),
+    trai("Vọng lâu tây", 45, 76, 3, { chuong: true, hat: 2 }, "vong_lau_ai"),
+    trai("Vọng lâu đông", 77, 76, 3, { chuong: false, hat: 5 }, "vong_lau_ai"),
     // trại lính phía bắc
     trai("Lều lính", 50, 76, 4, { hat: 3, mau: "lam" }, "leu"),
     trai("Lều lính", 56, 76, 4, { hat: 6, mo: false }, "leu"),
@@ -434,9 +434,9 @@ export const LANG_HOANG: BoCuc = {
     ["den_long", 61.4, 92.8],
     ["den_long", 67.6, 92.8, true],
     ["ban_co", 69.9, 94.8],
-    ["bia_ban", 46.6, 82.6],
-    ["bia_ban", 49, 82.6],
-    ["bia_ban", 51.4, 82.6],
+    ["bia_ban", 46.9, 82.4],
+    ["bia_ban", 49, 82.4],
+    ["bia_ban", 51.1, 82.4],
     ["hoa_dan", 49.6, 94.7],
     ["hoa_dan", 79.2, 97.7],
     ["sap_da", 59.6, 99.6],
