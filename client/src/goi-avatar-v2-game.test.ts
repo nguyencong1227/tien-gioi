@@ -99,7 +99,8 @@ describe("gói nhân vật phiên bản 2 trong game", () => {
     for (const phan of ["nam", "nu", "chung"]) expect(D.lechNguon(goc, phan, doc)).toEqual([]);
   });
 
-  it("năm hướng đều có hình ở mọi tờ lưới khung, và một ngoại hình đủ nhóm vừa kho lớp", () => {
+  // Hai ca dưới giải nén hàng trăm tờ (~1 và ~4,5 giây trên máy, gấp ba ở máy CI) và không đo thời gian: hạn 60 giây như các ca đọc cả gói khác.
+  it("năm hướng đều có hình ở mọi tờ lưới khung", () => {
     expect(FRAME_GRID_LAYERS.size).toBe(5);
     for (const f of png.filter((t) => /^(body|outfit)-/.test(t))) {
       const im = decodePNG(fs.readFileSync(path.join(GOI, f))) as Hinh;
@@ -109,8 +110,11 @@ describe("gói nhân vật phiên bản 2 trong game", () => {
         expect(n, `${f} hàng ${r}`).toBeGreaterThan(2000);
       }
     }
+  }, 60_000);
+
+  it("một ngoại hình đủ nhóm vừa kho lớp", () => {
     const bo = checkAvatarMemory(path.dirname(path.dirname(GOI)));
     expect(bo.maxLookMb).toBeGreaterThan(1);
     expect(bo.maxLookMb).toBeLessThan(AVATAR_STORE_CAP_MB);
-  });
+  }, 60_000);
 });
