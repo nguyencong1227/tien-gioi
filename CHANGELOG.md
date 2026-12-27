@@ -6,6 +6,7 @@
 
 ### Người chơi
 
+- **Trạng thái có lợi hiện trên người, dấu hệ có hình riêng (N, #2944, QUYET_DINH_M3 mục 116):** hộ thể, tăng tốc, hồi phục, hộ đạo, cường lực, vận khí, phù tốc chiêu và phù chín hệ có hình động quanh nhân vật của mình; dấu hệ trên đầu quái là đĩa màu có hình của hệ. Ô chữ ở góc màn hình giữ nguyên; bậc Thấp như cũ.
 - **Động tác đột phá cảnh giới (N, #3115, QUYET_DINH_M3 mục 116):** đột phá thành công khi đang đứng yên thì nhân vật ngồi xuống vận khí, nhấc khỏi mặt đất, khí bung ra rồi đáp xuống; đài sen vàng nở đúng lúc khí bung. Đi, đánh hay trúng đòn thì động tác dừng ngay.
 - **Bảy khoảnh khắc nữa của nhân vật có hình (N, #2895, QUYET_DINH_M3 mục 116):** đầu thai có bánh xe luân hồi, qua cổng thì khép vào kén sáng rồi bước ra từ khe sáng, nhặt đồ bậc tím / cam, nhận và trả nhiệm vụ. Đang mở hộp thoại thì đợi đóng rồi mới hiện. Màn chuyển cảnh khép vào và mở ra từ chỗ nhân vật đứng, không còn từ giữa màn hình. Từ mức đồ hoạ Vừa.
 - **Khoảnh khắc của nhân vật có hình riêng (N, #2895, QUYET_DINH_M3 mục 116):** lên tầng có dải chân khí xoắn quanh người; đột phá thành công nở đài sen vàng và vầng đạo sau đầu; thất bại thì vầng đạo vỡ, sen ngả tím; gục thấy hồn rời xác; sống lại thì chồi non mọc quanh chân. Từ bậc Vừa; bậc Thấp và khi giảm chuyển động giữ hiệu ứng cũ.
