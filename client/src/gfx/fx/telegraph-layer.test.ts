@@ -88,6 +88,9 @@ class FakeImg {
   rotation = 0;
   flipY = false;
   key = "";
+  so?: number[];
+  size = [0, 0];
+  origin = [0, 0];
   destroyed = false;
   frame = { name: "0" };
   setTexture(k: string, f: number) {
@@ -98,7 +101,12 @@ class FakeImg {
     this.frame = { name: String(f) };
     return this;
   }
-  setOrigin() {
+  setOrigin(x: number, y: number) {
+    this.origin = [x, y];
+    return this;
+  }
+  setDisplaySize(w: number, h: number) {
+    this.size = [w, h];
     return this;
   }
   setRotation(a: number) {
@@ -137,6 +145,7 @@ function make(
   isBlocked?: (x: number, y: number) => boolean,
   canopyDepth?: (x: number, y: number, r: number) => number | null,
   boltSkin?: (element: unknown) => string | null,
+  art = false,
 ) {
   const me = { value: null as { x: number; y: number; r: number } | null };
   const dangers: number[] = [];
@@ -167,6 +176,7 @@ function make(
     isBlocked,
     canopyDepth,
     boltSkin,
+    warnImage: art ? () => scene.add.image() as never : undefined,
   });
   return { layer, made, imgs, budget: b, reduced, view, me, dangers };
 }
@@ -175,6 +185,68 @@ const warn = (o: Partial<WarnMsg> = {}): WarnMsg =>
   ({ kind: "warn", shape: "circle", x: 100, y: 200, r: 60, ms: 800, ...o }) as WarnMsg;
 const bolt = (o: Partial<BoltMsg> = {}): BoltMsg =>
   ({ kind: "bolt", x: 100, y: 200, angle: 0, speed: 300, range: 450, ...o }) as BoltMsg;
+
+describe("hình báo trước BD (#2942)", () => {
+  const art = (budget = 24, canopy?: () => number) =>
+    make(budget, undefined, undefined, canopy, undefined, true);
+
+  it("từ bậc Vừa: hình thay nét, đúng chỗ, đúng cỡ, dưới mọi thực thể; hết hạn thì về pool và dùng lại", () => {
+    const { layer, made, imgs } = art(10);
+    layer.warn(warn({ x: 321, y: 654, r: 90, ms: 1000 }), 0);
+    layer.update(400);
+    expect(imgs).toHaveLength(1);
+    const o = imgs[0]!;
+    expect(o).toMatchObject({ x: 321, y: 654, depth: WARN_DEPTH, visible: true, rotation: 0 });
+    expect(o.size).toEqual([184, 184]);
+    expect(o.origin).toEqual([0.5, 0.5]);
+    expect(o.so!.slice(0, 8)).toEqual([90, 0, 0, 0, 0.4, 2, 0, 0]);
+    expect([made[0]!.visible, made[0]!.calls]).toEqual([false, []]);
+    layer.update(1000 + WARN_FADE_MS);
+    expect([layer.stats().warns, o.visible]).toEqual([0, false]);
+    layer.warn(warn({ shape: "line", r: 200, w: 60, angle: 0.5 }), 2000);
+    expect(imgs).toHaveLength(1);
+    expect(o).toMatchObject({ visible: true, rotation: 0.5 });
+    expect(o.size).toEqual([264, 64]);
+    expect(o.origin[0]).toBeCloseTo(32 / 264, 9);
+    layer.clear();
+    expect(o.visible).toBe(false);
+    layer.destroy();
+    expect(o.destroyed).toBe(true);
+  });
+
+  it("bậc Thấp, giảm chuyển động: vẽ bằng nét như cũ, không dựng hình", () => {
+    const thap = art(4);
+    thap.layer.warn(warn(), 0);
+    const giam = art();
+    giam.reduced.value = true;
+    giam.layer.warn(warn(), 0);
+    for (const t of [thap, giam]) {
+      expect(t.imgs).toHaveLength(0);
+      expect(t.made[0]!.visible).toBe(true);
+      expect(t.made[0]!.calls).toContain("fillCircle");
+    }
+  });
+
+  it("đứng trong vùng thì báo shader; viền trên tán cây vẫn vẽ; ngoài khung nhìn thì ẩn cả hai", () => {
+    const { layer, imgs, made, me, dangers, view } = art(24, () => 9000);
+    me.value = { x: 100, y: 200, r: 11 };
+    layer.warn(warn(), 0);
+    expect(imgs[0]!.so![7]).toBe(1);
+    expect(dangers).toHaveLength(1);
+    expect(made[1]).toMatchObject({ depth: 9000, visible: true });
+    expect(made[1]!.calls).toContain("strokeCircle");
+    view.value = false;
+    layer.update(100);
+    expect([imgs[0]!.visible, made[1]!.visible]).toEqual([false, false]);
+  });
+
+  it("vượt trần: tái dùng cả hình, không để hình cũ treo lại", () => {
+    const { layer, imgs } = art(10); // trần 7
+    for (let i = 0; i < 12; i++) layer.warn(warn({ x: i }), i);
+    expect(imgs).toHaveLength(7);
+    expect(imgs.map((o) => o.x).sort((a, b) => a - b)).toEqual([5, 6, 7, 8, 9, 10, 11]);
+  });
+});
 
 describe("TelegraphLayer: vùng báo trước", () => {
   it("nhận tin hợp lệ: đặt đúng vị trí, nằm DƯỚI mọi thực thể (độ sâu âm), có vẽ", () => {

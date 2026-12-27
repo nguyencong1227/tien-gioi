@@ -486,6 +486,7 @@ export function calculateStaticTextureMemory(assetsDir) {
             "ky-canh",
             "khu-dan-cu",
             "mon-fx",
+            "sinh-vat",
             "npc-dt",
             "boss-moment",
             "kn",
