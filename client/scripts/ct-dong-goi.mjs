@@ -1,8 +1,8 @@
-// Đóng gói HÌNH CHIÊU TRÙM CT-xx đã duyệt vào game (#2987, hạ tầng CT; `docs/THIET_KE_DO_HOA_TU_LAM.md` mục "Hiệu ứng riêng cho chiêu TRÙM"): chép NGUYÊN BYTE `docs/art/tu-lam/CT-xx/T.png`
+// Đóng gói HÌNH CHIÊU TRÙM CT-xx đã duyệt vào game (#2987, hạ tầng CT; `docs/THIET_KE_DO_HOA_TU_LAM.md` mục "Hiệu ứng riêng cho chiêu TRÙM"): chép NGUYÊN BYTE `docs/art/tu-lam/CT-xx/T.png` (năm mã rồng / rắn: `U.png`)
 // sang `client/public/assets/fx-ct/ct_xx.png` (tên theo mã, chữ thường, gạch dưới) và ghi `manifest.json` (dạng `HuManifest` của `gfx/fx/hu-store.ts` cộng các trường của chiêu trùm) từ bảng `CT_RIENG`
 // của `hieu-ung/ct.mjs`. Chạy: `npm run ct:dong-goi -w client` (ghi), `... -- --kiem` (chỉ kiểm, đỏ nếu tệp trong game lệch nguồn).
-// CHỈ mã có trong `CT_DA_DUYET` (người dùng tick ở `~/TT/orchestra/DUYET_DO_HOA.json`, phương án T; dev chỉ đọc): CT-01..05, 08..13, 15..48, 51, 52 tick 25/12/2026 19:12; các mã còn lại
-// (06, 07, 14, 49, 50 và từ 53 trở đi) CHƯA tick nên chưa vào gói. Mỗi cặp (trùm, chiêu) có đúng MỘT tờ: khoá tra của client là `<trùm>/<chiêu>` (id `BossDef.kind` / `BossAbility.id` ở `shared/src/bosses.ts`).
+// CHỈ mã có trong `CT_DA_DUYET` (người dùng tick ở `~/TT/orchestra/DUYET_DO_HOA.json`; dev chỉ đọc): CT-01..52; từ 53 trở đi CHƯA tick nên chưa vào gói.
+// Mỗi cặp (trùm, chiêu) có đúng MỘT tờ: khoá tra của client là `<trùm>/<chiêu>` (id `BossDef.kind` / `BossAbility.id` ở `shared/src/bosses.ts`).
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
@@ -16,14 +16,15 @@ const ROOT = path.resolve(HERE, "../..");
 export const NGUON = path.join(ROOT, "docs/art/tu-lam");
 export const DICH = path.join(ROOT, "client/public/assets/fx-ct");
 
-/** Mã CT người dùng đã tick (phương án T). Thêm mã khi `DUYET_DO_HOA.json` có tick; test `ct-goi-game.test.ts` canh bản này khớp thư mục game. */
-export const CT_DA_DUYET = [
-  ...Array.from({ length: 5 }, (_, i) => i + 1), // 01..05
-  ...Array.from({ length: 6 }, (_, i) => i + 8), // 08..13
-  ...Array.from({ length: 34 }, (_, i) => i + 15), // 15..48
-  51,
-  52,
-].map((n) => `CT-${String(n).padStart(2, "0")}`);
+/** Mã CT người dùng đã duyệt. Thêm mã khi `DUYET_DO_HOA.json` có tick; test `ct-goi-game.test.ts` canh bản này khớp thư mục game. */
+export const CT_DA_DUYET = Array.from(
+  { length: 52 },
+  (_, i) => `CT-${String(i + 1).padStart(2, "0")}`,
+);
+/** Năm chiêu rồng / rắn vẽ lại, duyệt phương án U ngày 27/12/2026 (QUYET_DINH_M3 mục 115.4); còn lại là T. */
+export const CT_DUNG_U = new Set(["CT-06", "CT-07", "CT-14", "CT-49", "CT-50"]);
+/** Tờ đã duyệt của mã `ma` ở trang duyệt. */
+export const nguonCua = (ma) => path.join(NGUON, ma, CT_DUNG_U.has(ma) ? "U.png" : "T.png");
 
 /** `CT-01` -> `ct_01` (id kho / tên tệp: `HU_ID_RE` không nhận gạch ngang). */
 export const idCua = (ma) => ma.toLowerCase().replace("-", "_");
@@ -78,7 +79,7 @@ export function dungGoi() {
     const khoa = `${t.boss}/${t.chieu}`;
     if (cap.has(khoa)) throw new Error(`${ma}: trùng cặp ${khoa} với ${cap.get(khoa)}`);
     cap.set(khoa, ma);
-    const nguon = path.join(NGUON, ma, "T.png");
+    const nguon = nguonCua(ma);
     const buf = fs.readFileSync(nguon);
     const w = buf.readUInt32BE(16);
     const h = buf.readUInt32BE(20);
