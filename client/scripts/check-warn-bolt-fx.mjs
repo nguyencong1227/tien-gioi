@@ -252,7 +252,7 @@ try {
    */
   const hideNpcs = () =>
     evalJs(`(() => { const sc = window.__scene; let n = 0;
-      if (sc.npcs && typeof sc.npcs.values === "function") for (const ne of sc.npcs.values()) { ne.root.setVisible(false); n++; }
+      if (sc.npcs && typeof sc.npcs.values === "function") for (const ne of sc.npcs.values()) { ne.root.setVisible(false); ne.nhan.setVisible(false); n++; }
       return n; })()`);
   /**
    * Tìm chỗ YÊN TĨNH để đo hộp bao: trong trấn có NPC cử động, ngoài trấn có nước / vòng an toàn nhấp nháy, nên chụp hai ảnh cách nhau 1 s (giờ CẢNH) ở từng ứng viên và lấy chỗ

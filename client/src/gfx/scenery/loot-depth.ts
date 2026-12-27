@@ -13,6 +13,9 @@ const TREN = 14;
 const DUOI = 13;
 /** Phần dưới chân quái (px) còn coi là hình của nó. */
 const DUOI_QUAI = 4;
+/** Nhãn NPC chiếm khoảng này (px) phía trên chân: từ đáy chức danh tới đỉnh dấu nhiệm vụ. */
+const NHAN_DUOI = 22;
+const NHAN_TREN = 78;
 /** `warn` không mang id quái: con đứng cách gốc vùng báo trong chừng này (px, mỗi trục) là con đang gồng (nó đứng yên lúc gồng, chỉ lệch tối đa một nhịp đồng bộ). */
 export const GOC_BAO_DON = 16;
 
@@ -41,6 +44,11 @@ export class LootDepth {
   /** Độ sâu cho quái cần thấy, chân ở (`x`, `y`), hình rộng `2 * nuaRong`, cao `cao` phía trên chân: `y` như thường, hoặc trên vật che nó (#2938). */
   unit(x: number, y: number, nuaRong: number, cao: number): number {
     return this.tren(y, x - nuaRong, y - cao, x + nuaRong, y + DUOI_QUAI);
+  }
+
+  /** Độ sâu cho nhãn (tên, chức danh, dấu nhiệm vụ) của NPC đứng ở (`x`, `y`), rộng `2 * nuaRong`: `y` như thường, hoặc trên vật che chạm vào nhãn (#3363). */
+  nhan(x: number, y: number, nuaRong: number): number {
+    return this.tren(y, x - nuaRong, y - NHAN_TREN, x + nuaRong, y - NHAN_DUOI);
   }
 
   /** `z`, hoặc ngay trên vật che đứng trước nhất trong số các vật che chạm hộp (`x0`, `y0`)-(`x1`, `y1`). Không cấp phát. */
