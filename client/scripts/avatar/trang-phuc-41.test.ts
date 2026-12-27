@@ -410,14 +410,16 @@ describe("mũ 127-129", () => {
       expect(Math.abs(tb(ngoc, 0) - tb(vo, 0)), `${d}: ngọc ở giữa`).toBeLessThan(1);
       const beV = cacHang(vo).map((y) => rong(hangX(vo, y)));
       const toV = Math.max(...beV);
-      expect(toV - beV.at(-1)!, `${d}: vỏ thu ở gốc`).toBeGreaterThanOrEqual(6);
-      expect(toV - beV[0]!, `${d}: vỏ bo ở đỉnh`).toBeGreaterThanOrEqual(d === "right" ? 7 : 8);
+      expect(toV - beV.at(-1)!, `${d}: vỏ thu ở gốc`).toBeGreaterThanOrEqual(
+        d === "right" ? 10 : 8,
+      );
+      expect(toV - beV[0]!, `${d}: vỏ bo ở đỉnh`).toBeGreaterThanOrEqual(d === "right" ? 9 : 10);
       const nan = hangX(vo, cao(vo) + 2).sort((a, b) => a[0] - b[0]).map((q) => q[2] === dai("MAIN")[2] || q[2] === dai("MAIN")[3]); // prettier-ignore
       expect(
         nan.filter((v, i) => i && v !== nan[i - 1]).length,
         `${d}: nan đổi sắc`,
       ).toBeGreaterThanOrEqual(8);
-      expect(rong(deV) - beV.at(-1)!, `${d}: đế sò`).toBeGreaterThanOrEqual(d === "right" ? 3 : 4);
+      expect(rong(deV) - beV.at(-1)!, `${d}: đế sò`).toBeGreaterThanOrEqual(d === "right" ? 7 : 6);
       expect(cao(deV), `${d}: đế dưới vỏ`).toBeGreaterThan(day_(vo));
       // 129: quả cầu tròn đứng trên đế vàng, chóp trục vàng nhô lên, lục địa bốn hàng lệch bên (nhìn sau lật)
       const [bien, dat, truc] = lay("129", "MAIN", "SUB", "GOLD") as [Diem[], Diem[], Diem[]];
@@ -608,22 +610,22 @@ describe("áo choàng 83-84", () => {
       const J = skeleton(S, g, "up", "idle", 0) as any;
       const ch = (m: number) => lop(S, { choang: m }, g, "up", "idle", 0, "cloak").filter((q) => q[1] > J.shC.y + 6); // prettier-ignore
       const HINH = {
-        // sợi tơ, tám chân gập hai bên, vân lưng trắng, hai mắt sẫm, nanh vàng
+        // sợi tơ trắng, tám chân sẫm gập hai bên, hai vân lưng màu phụ, mắt trắng, nanh vàng
         83: [
           ".......ww.......",
-          "..s....ww....s..",
-          ".s.s..ssss..s.s.",
-          "s...ssswwsss...s",
-          "s.ssssswwsssss.s",
-          ".s..sswwwwss..s.",
-          "s..sssswwssss..s",
-          "s.s.ssssssss.s.s",
-          ".s.ssssssssss.s.",
-          "..s..skssks..s..",
-          ".s...skssks...s.",
-          ".s....ssss....s.",
-          "s.....g..g.....s",
-          "s..............s",
+          ".......ww.......",
+          "..k....ww....k..",
+          ".k.k..kkkk..k.k.",
+          "k..kkkkkkkkkk..k",
+          "k...kkksskkk...k",
+          "..kkkkksskkkkk..",
+          ".k..kkkkkkkk..k.",
+          "k..kkkksskkkk..k",
+          "k.k.kkkkkkkk.k.k",
+          "..k..kkkkkk..k..",
+          ".k...kwkkwk...k.",
+          ".k....kkkk....k.",
+          "......g..g......",
           "................",
         ],
         // mái đốm trắng, tường trắng, cửa sẫm tay nắm vàng, cửa sổ và thềm vàng
@@ -653,12 +655,7 @@ describe("áo choàng 83-84", () => {
         const xT =
           Math.min(...net.filter((q) => q[1] === y0).map((q) => q[0])) - h[0]!.search(/[^.]/);
         const co = luoi(p, day(xT, xT + 15), day(y0, y0 + 14));
-        // ở 40x52 hàng thứ hai của áo hẹp nên mút chân nhện trên cùng bị cắt
-        const bo = m === "83" && S.W === 40 ? 1 : -1;
-        expect(
-          co.filter((_r, i) => i !== bo),
-          `${m} ${g}`,
-        ).toEqual(h.filter((_r, i) => i !== bo));
+        expect(co, `${m} ${g}`).toEqual(h);
       }
     }
   });
