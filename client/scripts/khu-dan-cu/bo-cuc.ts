@@ -366,6 +366,7 @@ export const LANG_HOANG: BoCuc = {
     [T.Grass, [48, 94, 33, 4]],
     [T.Grass, [57, 98, 24, 6]],
     [T.Grass, [60, 104, 9, 3]],
+    [T.Rock, [67, 85, 1, 2]], // chân tượng sói: vẫn phải chặn
     // đường nối ra ngoài: bắc, tây, đông
     [T.Dirt, [62, 69, 8, 3]],
     [T.Dirt, [38, 97, 10, 3]],
