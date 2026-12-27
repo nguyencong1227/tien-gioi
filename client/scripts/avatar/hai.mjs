@@ -48,8 +48,11 @@ function vienCo(L, S, G, part, H) {
 
 /** Lớp hài mã `ma` của một khung. */
 export function haiLayer(S, J, ma = "1") {
+  // bộ động tác mới (gói bản 2, tư thế có `phu`): mọi hài theo mẫu đã duyệt (mục 115); gói bản 1 giữ hài 1, 3 như cũ
+  const moi = J.pose.phu !== undefined;
+  if (ma === "mau" || (moi && String(ma) === "1")) return haiMauLayer(S, J);
+  if (moi && String(ma) === "3") return haiGonLayer(S, J, ma);
   if (String(ma) === "1") return bootsLayer(S, J);
-  if (ma === "mau") return haiMauLayer(S, J);
   if (MA_HAI_GON.includes(String(ma))) return haiGonLayer(S, J, ma);
   const H = HAI[ma];
   const L = new Layer(S.W, S.H);

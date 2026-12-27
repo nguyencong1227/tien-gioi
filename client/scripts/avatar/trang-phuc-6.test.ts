@@ -352,7 +352,7 @@ describe("áo choàng 13-14, hài 18-19", () => {
 });
 
 describe("thẻ duyệt và tệp sinh", () => {
-  it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói game chưa có tệp nào của lô", () => {
+  it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói game mới có hài (#2986)", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "trang-phuc-6-"));
     try {
       writeTrangPhuc6(path.join(dir, "lop"));
@@ -366,7 +366,9 @@ describe("thẻ duyệt và tệp sinh", () => {
             fs.readFileSync(path.join(b, f)).equals(fs.readFileSync(path.join(a, f))),
             `${S.id}/${f} lệch: chạy node client/scripts/avatar/gen-avatar.mjs`,
           ).toBe(true);
-          expect(fs.existsSync(repo(`client/public/assets/avatar/${S.id}/${f}`)), f).toBe(false);
+          expect(fs.existsSync(repo(`client/public/assets/avatar/${S.id}/${f}`)), f).toBe(
+            S.id === "40x52" && f.startsWith("boots-"),
+          );
         }
       }
       writeTrangPhuc6TuLam(dir);

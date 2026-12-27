@@ -1,7 +1,7 @@
 // MẪU HÀI LÀM LẠI (QUYET_DINH_M3 mục 108 điểm 5, #2986): MỘT đôi nam, MỘT đôi nữ để người dùng xem trước; ưng thì mới nhân ra HAI-04..19.
 // Khác `hai-gon.mjs` ở ba chỗ: (1) nhìn thẳng / sau lưng / chéo hai bàn chân luôn đứng CẠNH NHAU, không chập theo ống chân;
 // (2) gấu áo (kể cả áo ngắn) rủ che cổ chân, chừa đúng phần bàn chân; (3) chân trước vẽ đủ, chân sau lùi lên khuất một phần dưới gấu và tối hơn.
-import { Layer, PART, RAMP } from "./layers.mjs";
+import { GAU_MAU, Layer, PART, RAMP, VAT_MAU } from "./layers.mjs";
 import { tuThe } from "./dong-tac.mjs";
 import { SIZES } from "./rig.mjs";
 
@@ -39,11 +39,7 @@ const KHUON = {
     up_right: ["kzzk.", "kabk.", "kaabk", "kabbk", ".kkk."],
   },
 };
-/** Gấu áo cách đường chân bao nhiêu điểm: chừa bốn hàng dưới của khuôn (hàng cổ hài nằm dưới gấu). */
-export const GAU_MAU = 4;
-/** Áo ngắn tới đâu thì mẫu cũng kéo vạt xuống che cổ chân. */
-export const VAT_MAU = 1.6;
-
+export { GAU_MAU };
 /** Cả hai cổ chân nhấc quá chừng này điểm (khung 40x52) thì là đang bay, không phải bước hay chạy. */
 const BAY = 5;
 const guongKhuon = (K) => K.map((h) => [...h].reverse().join(""));
@@ -111,6 +107,32 @@ export function choDat(S, J, mau = { hang: KHUON[nua(J)][J.dir] }) {
   return ra.sort((a, b) => b.sau - a.sau || a.d - b.d);
 }
 
+/**
+ * Khớp xương với hai ống chân nối tới đúng chỗ đặt hài (`choDat`): thân trần và ống quần của bộ động tác mới dùng cái này, để ống chân không chìa ra chỗ khác với bàn chân.
+ * Vạt áo váy vẫn theo khớp gốc. Ngồi, ngã sấp thì giữ nguyên.
+ */
+export function chanTheoHai(S, J) {
+  if (J.pose.phu === undefined || J.pose.ngoi) return J;
+  const ra = { ...J };
+  for (const { G, part, x, y, khuon } of choDat(S, J)) {
+    const w = khuon[0].length;
+    const co = {
+      x: J.dir === "right" ? x + 2 : x + w / 2,
+      y: Math.min(y - S.footH + 1.5, S.ground - S.footH),
+    };
+    const doi = { x: co.x - G.ankle.x, y: co.y - G.ankle.y };
+    const ankle = { ...G.ankle, ...co };
+    const toe = { ...G.toe, x: G.toe.x + doi.x, y: G.toe.y + doi.y };
+    const giua = { x: (G.hip.x + co.x) / 2, y: (G.hip.y + co.y) / 2 };
+    const knee =
+      J.dir === "right"
+        ? G.knee
+        : { ...G.knee, x: (G.knee.x + 2 * giua.x) / 3, y: (G.knee.y + giua.y) / 2 };
+    ra[part === PART.LEG_R ? "legR" : "legL"] = { ...G, knee, ankle, toe };
+  }
+  return ra;
+}
+
 /** Vẽ khuôn vào hai bàn chân: mỗi chân một bộ phận, chân ở sau tối hơn một bậc. */
 export function datKhuon(S, J, mau) {
   const L = new Layer(S.W, S.H);
@@ -129,9 +151,13 @@ export function datKhuon(S, J, mau) {
 /** Lớp hài của mẫu. */
 export const haiMauLayer = (S, J) => datKhuon(S, J);
 
-/** Thân trần của mẫu: bỏ bàn chân cũ (đặt theo cổ chân) để không lòi da cạnh hài. Nhân ra thật thì thân trần vẽ bàn chân ở đúng `choDat`. */
-export function giauBanChan(S, L) {
-  for (let i = (S.ground - GAU_MAU - 1) * S.W; i < L.ramp.length; i++)
+/**
+ * Thân trần không vẽ bàn chân (đặt theo cổ chân) để không lòi da cạnh hài. `J` ở bộ động tác mới: bỏ luôn cả hai chân từ gối xuống,
+ * vì vạt áo hoặc ống quần nào cũng che tới miệng hài (`dong-tac.test.ts` canh), để lại thì lòi viền da bên ống quần.
+ */
+export function giauBanChan(S, L, J) {
+  const goi = J?.pose.phu ? Math.round(Math.min(J.legR.knee.y, J.legL.knee.y)) : S.H;
+  for (let i = Math.min(goi, S.ground - GAU_MAU - 1) * S.W; i < L.ramp.length; i++)
     if (L.part[i] === PART.LEG_R || L.part[i] === PART.LEG_L) L.ramp[i] = -1;
   return L;
 }
