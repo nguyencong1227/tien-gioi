@@ -10,7 +10,7 @@ import { leuDa, nhaSan, nhaTuyet, nhaVan, raoCoc, thuyenQuan } from "./nha-vung.
 import { leuQuy, nhaAi, nhaKiem, tuongKiem } from "./nha-vung-2.mjs";
 import { congAi, leuLinh, soaiPhu, vongLauAi } from "./nha-ai.mjs";
 import { nhaBang, nhaCao, nhaGau, nhaHo, nhaRan, nhaVuon } from "./nha-vung-3.mjs";
-import { congTroi, kiemDuong } from "./nha-vung-4.mjs";
+import { congTroi, dinhBang, dinhBia, kiemDuong, kiemLu, nhaDo, vanCac } from "./nha-vung-4.mjs";
 
 const HANG = [
   [
@@ -47,8 +47,9 @@ const HANG = [
       leuQuy({ rong: 5, mau: "huyet", hang: "sach", hat: 3 }),
     ],
   ],
-  [0x8c9ca0, [kiemDuong()]],
-  [0xb4d0e4, [congTroi(), nhaBang({ rong: 4 })]],
+  [0x8c9ca0, [kiemDuong(), kiemLu(), dinhBia()]],
+  [0xb4d0e4, [congTroi(), dinhBang(), nhaDo()]],
+  [0xb4d0e4, [vanCac(), nhaBang({ rong: 4 })]],
   [0x8c9ca0, [nhaKiem({ rong: 4 }), nhaKiem({ rong: 5, hat: 2 }), tuongKiem(6)]],
   [
     0x86a878,
