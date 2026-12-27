@@ -1,4 +1,4 @@
-// Kế hoạch vẽ hình chiêu TRÙM CT (#2987, CT lát 2): chỗ đặt, xoay, giờ, khung hiện; đối chiếu 52 tờ THẬT với hình chiêu thật ở `shared/src/bosses.ts`.
+// Kế hoạch vẽ hình chiêu TRÙM CT (#2987, CT lát 2): chỗ đặt, xoay, giờ, khung hiện; đối chiếu 123 tờ THẬT với hình chiêu thật ở `shared/src/bosses.ts`.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -211,14 +211,14 @@ describe("ctRainPlan: một vòng mưa", () => {
   });
 });
 
-describe("52 tờ THẬT đối chiếu hình chiêu thật của trùm", () => {
+describe("123 tờ THẬT đối chiếu hình chiêu thật của trùm", () => {
   const rows = Object.entries(manifest.sheets).map(([id, s]) => {
     const ab = BOSS_BY_KIND[s.boss]?.abilities.find((a) => a.id === s.chieu);
     return { id, s, ab };
   });
 
   it("mỗi tờ trỏ tới một chiêu CÓ THẬT của một trùm có thật", () => {
-    expect(rows).toHaveLength(52);
+    expect(rows).toHaveLength(123);
     expect(rows.filter((r) => !r.ab).map((r) => r.id)).toEqual([]);
   });
 

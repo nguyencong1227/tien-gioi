@@ -23203,17 +23203,67 @@
       "nhom": "NV",
       "hien_tai": {
         "anh": "HAI-04/hien-tai.png",
-        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+        "chu_thich": "bản trước bị trả về: ống chân trơ ra, hai bàn chân chập nhau, chưa có góc chéo"
       },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "vẽ lại, gọn",
+          "ten": "theo mẫu HM",
           "anh": "HAI-04/T.png",
-          "chu_thich": "da nâu trầm, cổ gập sáng, tất trắng dưới gấu áo. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6 (nữ), mặc áo vải ngắn",
+          "chu_thich": "da nâu trầm, cổ gập sáng, tất trắng dưới gấu áo. Hai bàn chân cạnh nhau dưới gấu áo, đủ góc chéo; cắt phần chân 28x24, áo ngắn rồi áo dài",
           "co_goc": [28, 24],
-          "so_khung": 18,
-          "ngay": "2026-12-25"
+          "so_khung": 62,
+          "dong_tac": [
+            {
+              "ten": "Đi xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi ngang",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chạy ngang, áo dài",
+              "khung": 6,
+              "ms": 65,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-27"
         }
       ]
     },
@@ -23222,17 +23272,67 @@
       "nhom": "NV",
       "hien_tai": {
         "anh": "HAI-05/hien-tai.png",
-        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+        "chu_thich": "bản trước bị trả về: ống chân trơ ra, hai bàn chân chập nhau, chưa có góc chéo"
       },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "vẽ lại, gọn",
+          "ten": "theo mẫu HM",
           "anh": "HAI-05/T.png",
-          "chu_thich": "xanh than, vân mây ở mu, mũi hơi vểnh. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6 (nữ), mặc áo vải ngắn",
+          "chu_thich": "xanh than, vân mây ở mu, mũi hơi vểnh. Hai bàn chân cạnh nhau dưới gấu áo, đủ góc chéo; cắt phần chân 28x24, áo ngắn rồi áo dài",
           "co_goc": [28, 24],
-          "so_khung": 18,
-          "ngay": "2026-12-25"
+          "so_khung": 62,
+          "dong_tac": [
+            {
+              "ten": "Đi xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi ngang",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chạy ngang, áo dài",
+              "khung": 6,
+              "ms": 65,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-27"
         }
       ]
     },
@@ -23241,17 +23341,67 @@
       "nhom": "NV",
       "hien_tai": {
         "anh": "HAI-06/hien-tai.png",
-        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+        "chu_thich": "bản trước bị trả về: ống chân trơ ra, hai bàn chân chập nhau, chưa có góc chéo"
       },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "vẽ lại, gọn",
+          "ten": "theo mẫu HM",
           "anh": "HAI-06/T.png",
-          "chu_thich": "xanh xám, cổ lông trắng. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6 (nữ), mặc áo vải ngắn",
+          "chu_thich": "xanh xám, cổ lông trắng. Hai bàn chân cạnh nhau dưới gấu áo, đủ góc chéo; cắt phần chân 28x24, áo ngắn rồi áo dài",
           "co_goc": [28, 24],
-          "so_khung": 18,
-          "ngay": "2026-12-25"
+          "so_khung": 62,
+          "dong_tac": [
+            {
+              "ten": "Đi xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi ngang",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chạy ngang, áo dài",
+              "khung": 6,
+              "ms": 65,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-27"
         }
       ]
     },
@@ -23260,17 +23410,67 @@
       "nhom": "NV",
       "hien_tai": {
         "anh": "HAI-07/hien-tai.png",
-        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+        "chu_thich": "bản trước bị trả về: ống chân trơ ra, hai bàn chân chập nhau, chưa có góc chéo"
       },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "vẽ lại, gọn",
+          "ten": "theo mẫu HM",
           "anh": "HAI-07/T.png",
-          "chu_thich": "thân vải, đế trắng ngà. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6 (nữ), mặc áo vải ngắn",
+          "chu_thich": "thân vải, đế trắng ngà. Hai bàn chân cạnh nhau dưới gấu áo, đủ góc chéo; cắt phần chân 28x24, áo ngắn rồi áo dài",
           "co_goc": [28, 24],
-          "so_khung": 18,
-          "ngay": "2026-12-25"
+          "so_khung": 62,
+          "dong_tac": [
+            {
+              "ten": "Đi xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi ngang",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chạy ngang, áo dài",
+              "khung": 6,
+              "ms": 65,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-27"
         }
       ]
     },
@@ -23279,17 +23479,67 @@
       "nhom": "NV",
       "hien_tai": {
         "anh": "HAI-08/hien-tai.png",
-        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+        "chu_thich": "bản trước bị trả về: ống chân trơ ra, hai bàn chân chập nhau, chưa có góc chéo"
       },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "vẽ lại, gọn",
+          "ten": "theo mẫu HM",
           "anh": "HAI-08/T.png",
-          "chu_thich": "sợi cỏ bện, quai chéo trên tất trắng. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6 (nữ), mặc áo vải ngắn",
+          "chu_thich": "sợi cỏ bện, quai chéo trên tất trắng. Hai bàn chân cạnh nhau dưới gấu áo, đủ góc chéo; cắt phần chân 28x24, áo ngắn rồi áo dài",
           "co_goc": [28, 24],
-          "so_khung": 18,
-          "ngay": "2026-12-25"
+          "so_khung": 62,
+          "dong_tac": [
+            {
+              "ten": "Đi xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi ngang",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chạy ngang, áo dài",
+              "khung": 6,
+              "ms": 65,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-27"
         }
       ]
     },
@@ -23298,17 +23548,67 @@
       "nhom": "NV",
       "hien_tai": {
         "anh": "HAI-09/hien-tai.png",
-        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+        "chu_thich": "bản trước bị trả về: ống chân trơ ra, hai bàn chân chập nhau, chưa có góc chéo"
       },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "vẽ lại, gọn",
+          "ten": "theo mẫu HM",
           "anh": "HAI-09/T.png",
-          "chu_thich": "ống cao, hai đai khoá ngang. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6 (nữ), mặc áo vải ngắn",
+          "chu_thich": "ống cao, hai đai khoá ngang. Hai bàn chân cạnh nhau dưới gấu áo, đủ góc chéo; cắt phần chân 28x24, áo ngắn rồi áo dài",
           "co_goc": [28, 24],
-          "so_khung": 18,
-          "ngay": "2026-12-25"
+          "so_khung": 62,
+          "dong_tac": [
+            {
+              "ten": "Đi xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi ngang",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chạy ngang, áo dài",
+              "khung": 6,
+              "ms": 65,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-27"
         }
       ]
     },
@@ -24079,17 +24379,67 @@
       "nhom": "NV",
       "hien_tai": {
         "anh": "HAI-10/hien-tai.png",
-        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+        "chu_thich": "bản trước bị trả về: ống chân trơ ra, hai bàn chân chập nhau, chưa có góc chéo"
       },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "vẽ lại, gọn",
+          "ten": "theo mẫu HM",
           "anh": "HAI-10/T.png",
-          "chu_thich": "lụa hồng trầm, một bông thêu ở mu, mũi cong. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
+          "chu_thich": "lụa hồng trầm, một bông thêu ở mu, mũi cong. Hai bàn chân cạnh nhau dưới gấu áo, đủ góc chéo; cắt phần chân 28x24, áo ngắn rồi áo dài",
           "co_goc": [28, 24],
-          "so_khung": 18,
-          "ngay": "2026-12-25"
+          "so_khung": 62,
+          "dong_tac": [
+            {
+              "ten": "Đi xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi ngang",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chạy ngang, áo dài",
+              "khung": 6,
+              "ms": 65,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-27"
         }
       ]
     },
@@ -24098,17 +24448,67 @@
       "nhom": "NV",
       "hien_tai": {
         "anh": "HAI-11/hien-tai.png",
-        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+        "chu_thich": "bản trước bị trả về: ống chân trơ ra, hai bàn chân chập nhau, chưa có góc chéo"
       },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "vẽ lại, gọn",
+          "ten": "theo mẫu HM",
           "anh": "HAI-11/T.png",
-          "chu_thich": "ống bó xanh, đôi cánh nhỏ ép sát cổ chân. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
+          "chu_thich": "ống bó xanh, đôi cánh nhỏ ép sát cổ chân. Hai bàn chân cạnh nhau dưới gấu áo, đủ góc chéo; cắt phần chân 28x24, áo ngắn rồi áo dài",
           "co_goc": [28, 24],
-          "so_khung": 18,
-          "ngay": "2026-12-25"
+          "so_khung": 62,
+          "dong_tac": [
+            {
+              "ten": "Đi xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi ngang",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chạy ngang, áo dài",
+              "khung": 6,
+              "ms": 65,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-27"
         }
       ]
     },
@@ -26926,17 +27326,67 @@
       "nhom": "NV",
       "hien_tai": {
         "anh": "HAI-12/hien-tai.png",
-        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+        "chu_thich": "bản trước bị trả về: ống chân trơ ra, hai bàn chân chập nhau, chưa có góc chéo"
       },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "vẽ lại, gọn",
+          "ten": "theo mẫu HM",
           "anh": "HAI-12/T.png",
-          "chu_thich": "guốc gỗ quai đỏ, tất trắng. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
+          "chu_thich": "guốc gỗ quai đỏ, tất trắng. Hai bàn chân cạnh nhau dưới gấu áo, đủ góc chéo; cắt phần chân 28x24, áo ngắn rồi áo dài",
           "co_goc": [28, 24],
-          "so_khung": 18,
-          "ngay": "2026-12-25"
+          "so_khung": 62,
+          "dong_tac": [
+            {
+              "ten": "Đi xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi ngang",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chạy ngang, áo dài",
+              "khung": 6,
+              "ms": 65,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-27"
         }
       ]
     },
@@ -26945,17 +27395,67 @@
       "nhom": "NV",
       "hien_tai": {
         "anh": "HAI-13/hien-tai.png",
-        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+        "chu_thich": "bản trước bị trả về: ống chân trơ ra, hai bàn chân chập nhau, chưa có góc chéo"
       },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "vẽ lại, gọn",
+          "ten": "theo mẫu HM",
           "anh": "HAI-13/T.png",
-          "chu_thich": "ống sắt từng đốt, cổ và mũi bọc đồng. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
+          "chu_thich": "ống sắt từng đốt, cổ và mũi bọc đồng. Hai bàn chân cạnh nhau dưới gấu áo, đủ góc chéo; cắt phần chân 28x24, áo ngắn rồi áo dài",
           "co_goc": [28, 24],
-          "so_khung": 18,
-          "ngay": "2026-12-25"
+          "so_khung": 62,
+          "dong_tac": [
+            {
+              "ten": "Đi xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi ngang",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chạy ngang, áo dài",
+              "khung": 6,
+              "ms": 65,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-27"
         }
       ]
     },
@@ -29940,17 +30440,67 @@
       "nhom": "NV",
       "hien_tai": {
         "anh": "HAI-14/hien-tai.png",
-        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+        "chu_thich": "bản trước bị trả về: ống chân trơ ra, hai bàn chân chập nhau, chưa có góc chéo"
       },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "vẽ lại, gọn",
+          "ten": "theo mẫu HM",
           "anh": "HAI-14/T.png",
-          "chu_thich": "lụa mận, bông tua nhỏ ở mũi. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
+          "chu_thich": "lụa mận, bông tua nhỏ ở mũi. Hai bàn chân cạnh nhau dưới gấu áo, đủ góc chéo; cắt phần chân 28x24, áo ngắn rồi áo dài",
           "co_goc": [28, 24],
-          "so_khung": 18,
-          "ngay": "2026-12-25"
+          "so_khung": 62,
+          "dong_tac": [
+            {
+              "ten": "Đi xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi ngang",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chạy ngang, áo dài",
+              "khung": 6,
+              "ms": 65,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-27"
         }
       ]
     },
@@ -29959,17 +30509,67 @@
       "nhom": "NV",
       "hien_tai": {
         "anh": "HAI-15/hien-tai.png",
-        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+        "chu_thich": "bản trước bị trả về: ống chân trơ ra, hai bàn chân chập nhau, chưa có góc chéo"
       },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "vẽ lại, gọn",
+          "ten": "theo mẫu HM",
           "anh": "HAI-15/T.png",
-          "chu_thich": "ủng sẫm, than hồng ở đế. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
+          "chu_thich": "ủng sẫm, than hồng ở đế. Hai bàn chân cạnh nhau dưới gấu áo, đủ góc chéo; cắt phần chân 28x24, áo ngắn rồi áo dài",
           "co_goc": [28, 24],
-          "so_khung": 18,
-          "ngay": "2026-12-25"
+          "so_khung": 62,
+          "dong_tac": [
+            {
+              "ten": "Đi xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi ngang",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chạy ngang, áo dài",
+              "khung": 6,
+              "ms": 65,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-27"
         }
       ]
     },
@@ -30497,17 +31097,67 @@
       "nhom": "NV",
       "hien_tai": {
         "anh": "HAI-16/hien-tai.png",
-        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+        "chu_thich": "bản trước bị trả về: ống chân trơ ra, hai bàn chân chập nhau, chưa có góc chéo"
       },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "vẽ lại, gọn",
+          "ten": "theo mẫu HM",
           "anh": "HAI-16/T.png",
-          "chu_thich": "đế toà sen, cánh trắng ôm quanh bàn chân. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
+          "chu_thich": "đế toà sen, cánh trắng ôm quanh bàn chân. Hai bàn chân cạnh nhau dưới gấu áo, đủ góc chéo; cắt phần chân 28x24, áo ngắn rồi áo dài",
           "co_goc": [28, 24],
-          "so_khung": 18,
-          "ngay": "2026-12-25"
+          "so_khung": 62,
+          "dong_tac": [
+            {
+              "ten": "Đi xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi ngang",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chạy ngang, áo dài",
+              "khung": 6,
+              "ms": 65,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-27"
         }
       ]
     },
@@ -30516,17 +31166,67 @@
       "nhom": "NV",
       "hien_tai": {
         "anh": "HAI-17/hien-tai.png",
-        "chu_thich": "bản v1 bị chê: bàn chân to, mũi sáng chìa hai bên"
+        "chu_thich": "bản trước bị trả về: ống chân trơ ra, hai bàn chân chập nhau, chưa có góc chéo"
       },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "vẽ lại, gọn",
+          "ten": "theo mẫu HM",
           "anh": "HAI-17/T.png",
-          "chu_thich": "ủng chân thú, cổ lông trắng, ba vuốt ngà ở mũi. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
+          "chu_thich": "ủng chân thú, cổ lông trắng, ba vuốt ngà ở mũi. Hai bàn chân cạnh nhau dưới gấu áo, đủ góc chéo; cắt phần chân 28x24, áo ngắn rồi áo dài",
           "co_goc": [28, 24],
-          "so_khung": 18,
-          "ngay": "2026-12-25"
+          "so_khung": 62,
+          "dong_tac": [
+            {
+              "ten": "Đi xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi ngang",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chạy ngang, áo dài",
+              "khung": 6,
+              "ms": 65,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-27"
         }
       ]
     },
@@ -31396,15 +32096,69 @@
     "HAI-18": {
       "doi_tuong": "Hài: Phong hoả luân (nam và nữ)",
       "nhom": "NV",
+      "hien_tai": {
+        "anh": "HAI-18/hien-tai.png",
+        "chu_thich": "bản trước bị trả về: ống chân trơ ra, hai bàn chân chập nhau, chưa có góc chéo"
+      },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "tự làm v1",
+          "ten": "theo mẫu HM",
           "anh": "HAI-18/T.png",
-          "chu_thich": "hài sẫm, đế viền đồng lửa, đốm lửa bay sau gót. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
+          "chu_thich": "hài sẫm, đế viền đồng lửa, đốm lửa bay sau gót. Hai bàn chân cạnh nhau dưới gấu áo, đủ góc chéo; cắt phần chân 28x24, áo ngắn rồi áo dài",
           "co_goc": [28, 24],
-          "so_khung": 18,
-          "ngay": "2026-12-25"
+          "so_khung": 62,
+          "dong_tac": [
+            {
+              "ten": "Đi xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi ngang",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chạy ngang, áo dài",
+              "khung": 6,
+              "ms": 65,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-27"
         }
       ]
     },
@@ -31558,15 +32312,69 @@
     "HAI-19": {
       "doi_tuong": "Hài: Thảo hài hành cước (nam và nữ)",
       "nhom": "NV",
+      "hien_tai": {
+        "anh": "HAI-19/hien-tai.png",
+        "chu_thich": "bản trước bị trả về: ống chân trơ ra, hai bàn chân chập nhau, chưa có góc chéo"
+      },
       "phuong_an": [
         {
           "chu": "T",
-          "ten": "tự làm v1",
+          "ten": "theo mẫu HM",
           "anh": "HAI-19/T.png",
-          "chu_thich": "dép cỏ đế rơm, chân quấn vải tới trên cổ chân, dây cỏ buộc từng vòng. Cắt phần chân 28x24: đi xuống 6, đi phải 6, chạy phải 6, mặc áo vải ngắn",
+          "chu_thich": "dép cỏ đế rơm, chân quấn vải tới trên cổ chân, dây cỏ buộc từng vòng. Hai bàn chân cạnh nhau dưới gấu áo, đủ góc chéo; cắt phần chân 28x24, áo ngắn rồi áo dài",
           "co_goc": [28, 24],
-          "so_khung": 18,
-          "ngay": "2026-12-25"
+          "so_khung": 62,
+          "dong_tac": [
+            {
+              "ten": "Đi xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi ngang",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo lên",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Đi xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chéo xuống, áo dài",
+              "khung": 8,
+              "ms": 65,
+              "lap": true
+            },
+            {
+              "ten": "Chạy ngang, áo dài",
+              "khung": 6,
+              "ms": 65,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-27"
         }
       ]
     },
