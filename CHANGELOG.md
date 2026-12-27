@@ -6,6 +6,7 @@
 
 ### Người chơi
 
+- **Qua cổng không còn báo "Mất kết nối, đang nối lại..." (N):** đổi bản đồ chỉ hiện màn chuyển cảnh; dòng báo đỏ chỉ dành cho lúc rớt mạng thật.
 - **Ngoại hình lô bốn mươi lăm, chờ duyệt (I, #2830; người chơi CHƯA thấy đổi):** bốn kiểu tóc (tê giác, máy giặt, máy hát, điện thoại quay số), bốn mặt nạ (chấm bi, khoá kéo, bò tót, cá voi sát thủ), bốn phụ kiện (bọ cạp, vượn cáo, heo vòi, cá ngựa), bốn ngoại hình vũ khí (đinh vít, măng tây, vòi sen, kẹp phơi). Sửa PK-178 cá đuối (vây khép hình thoi), VK-178 cành dương xỉ (chót lá sáng) và TOC-191 khủng long (mắt rõ khi nhìn chéo).
 
 ## [0.7.4] — 27/12/2026: chân dung NPC mới, nền đăng nhập và thẻ bản đồ vẽ lại, nhân vật tám hướng, âm thanh mới
