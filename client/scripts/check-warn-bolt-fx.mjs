@@ -192,7 +192,8 @@ try {
       deviceScaleFactor: 1,
       mobile: false,
     });
-    await send("Page.navigate", { url: `${BASE_URL}/?skills=mock&n=4&debug=1` });
+    // Tắt HÌNH khu dân cư (mục 114): nhà vẽ đè lên lớp báo như NPC, mà ở đây chỉ đo hình học của lớp báo. Tường của trấn vẫn có thật.
+    await send("Page.navigate", { url: `${BASE_URL}/?skills=mock&n=4&debug=1&khudancu=0` });
     const sceneReady = await until(
       () =>
         evalJs(
@@ -576,7 +577,8 @@ try {
     await freeze();
     await clear();
     const bx = (await evalJs("window.__scene.predX")) - 380;
-    const by = (await evalJs("window.__scene.predY")) + 120;
+    // dọc phố lớn (hàng 49): thấp hơn nữa là phố chợ, đạn sinh trong nhà thì bị tường chặn ngay
+    const by = (await evalJs("window.__scene.predY")) + 24;
     const bolt = { kind: "bolt", x: bx, y: by, angle: 0, speed: 260, range: 640, element: "thuy" };
     await act("window.__scene.telegraphs.clear()", "boltbase");
     // phát tin rồi vẽ ở THỜI ĐIỂM ẢO T0 + 300 ms, chụp ở khung kế tiếp

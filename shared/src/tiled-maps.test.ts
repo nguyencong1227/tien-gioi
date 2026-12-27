@@ -92,7 +92,11 @@ describe("bốn bản đồ thường đọc từ tệp Tiled == bản sinh theo
           const file = getMap(def.id)!;
           const reg = new GameMap(def);
           expect([file.def.w, file.def.h]).toEqual([reg.def.w, reg.def.h]);
-          expect(file.def.town).toEqual(reg.def.town);
+          // `zone` (khu dân cư, mục 114) chỉ khai ở tệp
+          expect({ ...file.def.town, zone: undefined }).toEqual({
+            ...reg.def.town,
+            zone: undefined,
+          });
           expect(file.townPx).toEqual(reg.townPx);
           expect(file.townName).toBe(reg.townName);
           expect(file.wildName).toBe(reg.wildName);

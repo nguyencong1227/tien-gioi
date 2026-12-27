@@ -31,12 +31,12 @@ function loadMapTiles(mapId: string): { tiles: Uint8Array; width: number; height
 describe("Quy tắc lớp hình bản đồ Tiled (S4b, Issue #1222)", () => {
   describe("1. Số đo trên 4 bản đồ thật (khớp 100% số đo của Dev B)", () => {
     it("đo chính xác tỷ lệ tán cây đè lên thân cây khác (42-46%)", () => {
-      // lac_ha: 559 / 1205
+      // lac_ha: 531 / 1140 (khu dân cư, mục 114)
       const lacHa = loadMapTiles("lac_ha");
       const resLacHa = analyzeTreeCanopyOverlaps(lacHa.tiles, lacHa.width, lacHa.height);
-      expect(resLacHa.totalTrees).toBe(1205);
-      expect(resLacHa.overlapCount).toBe(559);
-      expect(Math.round(resLacHa.overlapRate * 1000) / 10).toBe(46.4);
+      expect(resLacHa.totalTrees).toBe(1140);
+      expect(resLacHa.overlapCount).toBe(531);
+      expect(Math.round(resLacHa.overlapRate * 1000) / 10).toBe(46.6);
 
       // hac_phong: 748 / 1722
       const hacPhong = loadMapTiles("hac_phong");
@@ -64,13 +64,13 @@ describe("Quy tắc lớp hình bản đồ Tiled (S4b, Issue #1222)", () => {
       expect(Math.round(resHanVan.overlapRate * 1000) / 10).toBe(42.2);
     });
 
-    it("đo chính xác số ô cát thuộc dải hẹp rộng 1 ô (175 / 240 / 441 / 236)", () => {
-      // lac_ha: 175 / 353
+    it("đo chính xác số ô cát thuộc dải hẹp rộng 1 ô (164 / 240 / 441 / 236)", () => {
+      // lac_ha: 164 / 341
       const lacHa = loadMapTiles("lac_ha");
       const resLacHa = analyzeNarrowSandStrips(lacHa.tiles, lacHa.width, lacHa.height);
-      expect(resLacHa.totalSand).toBe(353);
-      expect(resLacHa.narrowCount).toBe(175);
-      expect(Math.round(resLacHa.narrowRate * 1000) / 10).toBe(49.6);
+      expect(resLacHa.totalSand).toBe(341);
+      expect(resLacHa.narrowCount).toBe(164);
+      expect(Math.round(resLacHa.narrowRate * 1000) / 10).toBe(48.1);
 
       // hac_phong: 240 / 437
       const hacPhong = loadMapTiles("hac_phong");
@@ -94,12 +94,12 @@ describe("Quy tắc lớp hình bản đồ Tiled (S4b, Issue #1222)", () => {
       expect(Math.round(resHanVan.narrowRate * 1000) / 10).toBe(38.2);
     });
 
-    it("đo chính xác số cặp cạnh tiếp giáp cát - nước (304 / 402 / 836 / 404)", () => {
-      // lac_ha: 304 cặp
+    it("đo chính xác số cặp cạnh tiếp giáp cát - nước (288 / 402 / 836 / 404)", () => {
+      // lac_ha: 288 cặp
       const lacHa = loadMapTiles("lac_ha");
       const resLacHa = analyzeSandWaterBorders(lacHa.tiles, lacHa.width, lacHa.height);
-      expect(resLacHa.borderPairs).toBe(304);
-      expect(resLacHa.sandAdjacentToWaterCount).toBe(233);
+      expect(resLacHa.borderPairs).toBe(288);
+      expect(resLacHa.sandAdjacentToWaterCount).toBe(222);
 
       // hac_phong: 402 cặp
       const hacPhong = loadMapTiles("hac_phong");

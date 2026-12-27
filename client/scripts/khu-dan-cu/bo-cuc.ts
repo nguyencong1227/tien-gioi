@@ -195,7 +195,8 @@ export const LAC_HA: BoCuc = {
   npc: {
     truong_tran: [43, 37.2],
     an_gia_van_mong: [54.5, 37.6],
-    thu_mon: [49.7, 32.9],
+    // cửa đá bí cảnh vẽ chếch sau lưng Thủ môn (`gatePlace`): tựa vào chân núi đá phía bắc phố tây
+    thu_mon: [34.4, 48.1],
     vo_nhai: [46.3, 32.9],
     lao_dan: [43, 44.6],
     lao_phu: [52, 44.4],

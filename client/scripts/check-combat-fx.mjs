@@ -688,6 +688,10 @@ try {
     await settle();
 
     // Gục: trùm nổ lớn
+    // Hắc Giao có tờ gục riêng (#2900): tờ tải xong thì thay hạt, chưa xong thì phát hạt. Ca này đo HẠT nên giả như chưa có tờ, không để tuỳ lúc tải xong.
+    await evalJs(
+      `(() => { const b = window.__scene.bossMoments; if (b) b.play = () => false; return 1; })()`,
+    );
     await act(`sc.state.monsters.delete("t-boss")`, "d1");
     lp = await lastPlay();
     n = await evalJs("window.__actPeakAlive");
