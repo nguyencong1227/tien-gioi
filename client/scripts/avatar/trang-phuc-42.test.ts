@@ -399,6 +399,9 @@ describe("mũ 130-132", () => {
       ];
       const vong = vang.filter((q) => q[1] >= day_(vang) - 1);
       const gay = vang.filter((q) => q[1] < day_(vang) - 1);
+      expect(rong(vong), `${d}: vành vàng không rộng hơn khi nhìn ngang`).toBeLessThanOrEqual(
+        rong(cua(mu(S, "130", "down"), "GOLD")),
+      );
       if (d === "up") {
         expect([kinh.length, loa.length], `${d}: sau gáy không có kính`).toEqual([0, 0]);
         expect(demHang(gay), `${d}: hai vạch gáy`).toEqual([2, 2, 2, 2]);

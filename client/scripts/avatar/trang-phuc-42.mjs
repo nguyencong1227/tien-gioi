@@ -143,7 +143,9 @@ export const MU_TP42 = {
         50,
         5,
       );
-      khoi(-0.96, -0.72, () => R * 1.16, GOLD, 51, 6, { sac: (u) => (u > 0.4 ? 1 : 0) });
+      khoi(-0.96, -0.72, () => R * (ngang && R > 6 ? 1.1 : 1.16), GOLD, 51, 6, {
+        sac: (u) => (u > 0.4 ? 1 : 0),
+      });
       const x = Math.round(cx - 0.5 + (ngang ? R * (R > 6 ? 0.3 : 0.2) : 0));
       const y = Y(-1.98);
       if (sau) {

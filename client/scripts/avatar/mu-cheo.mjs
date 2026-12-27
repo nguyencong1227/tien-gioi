@@ -162,10 +162,16 @@ export const CHEO_MU = {
     nho: (x, y, r, { v, sau }) => (r === RAMP.WHITE && v > -1.3 ? "giu" : sau ? -0.16 : 0.16),
   },
   132: { nho: (x, y, r, { v, sau }) => (r === RAMP.SUB || v < -1.4 ? "giu" : sau ? -0.16 : 0.16) },
-  133: { nho: (x, y, r, { sau }) => (sau ? -0.16 : 0.16) },
+  133: {
+    nho: (x, y, r, { v, sau }) => (v < -1.7 ? "giu" : sau ? -0.16 : 0.16),
+  },
   // chùm tai trên đỉnh và ăng-ten đứng yên, chỉ vảy và màn hình dời
   134: { nho: (x, y, r, { v, sau }) => (v < -1.6 ? "giu" : sau ? -0.16 : 0.16) },
   135: { nho: (x, y, r, { v, sau }) => (v < -1.6 ? "giu" : sau ? -0.16 : 0.16) },
+  136: { nho: "giu" },
+  137: { nho: (x, y, r, { sau }) => (sau ? -0.16 : 0.16) },
+  // đầu đường ngang phía đi giữ nguyên, không thò khỏi quả bóng
+  138: { nho: (x, y, r, { u, sau }) => ((sau ? -u : u) > 0.74 ? "giu" : sau ? -0.16 : 0.16) },
 };
 
 /** Lớp ghi riêng từng bộ phận, để phần bị che vẫn còn nguyên khi dời. */

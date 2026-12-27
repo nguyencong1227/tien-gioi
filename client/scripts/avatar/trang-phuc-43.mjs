@@ -14,6 +14,8 @@ const AO = { collar: "cheo", belt: true, chua_mep: true, hem: true, cuff: true, 
 
 // mặt số và núm vặn đồng hồ (MU-133), chùm tai và vảy thanh long (MU-134), màn hình và khe tản nhiệt (MU-135)
 const MAT_SO = [".wwwww.", "wwwkwww", "wwwkkww", "wwwwwww", ".wwwww."];
+const CHUONG = [".eeekkkeee.", "eggGekeggGe"];
+const CHUONG_NHO = [".eekkkee.", "egGekegGe"];
 const NUM = [".......", "..sss..", "...s...", "..sss.."];
 const TUM = ["..e.e.e..", ".esesese.", "..sssss.."];
 const VAY = [".e", "ss", "eS"];
@@ -77,18 +79,18 @@ export const OUTFITS_TP43 = {
     ...AO,
     ve: hinhVat(
       [
-        "....ggggG....",
-        ".....kkk.....",
-        "...sssssSS...",
-        "..ssgggggSS..",
-        "..sggwwwggS..",
-        "..sggwwwggS..",
-        "..ssgggggSS..",
+        "...ggggggG...",
+        "....kkkkk....",
+        "....kkkkk....",
         "..sssssssSS..",
-        ".wwwwwwwwwww.",
-        ".gwwwwwwwwwg.",
-        "..kskskskSk..",
-        ".skskskskSkS.",
+        ".sskkkkkkkSS.",
+        ".sskkwwwkkSS.",
+        ".sskkwgwkkSS.",
+        ".sskkwwwkkSS.",
+        ".ssskkkkkSSS.",
+        "ggggggggggggG",
+        ".kwkwkwkwkwk.",
+        "kwwkwkwkwkwwk",
       ],
       1,
     ),
@@ -143,11 +145,20 @@ export const MU_TP43 = {
         5,
       );
       khoi(-0.96, -0.72, () => R * 1.12, SUB, 51, 6);
-      for (const s of [-1, 1])
-        khoi(-2.46, -2.1, (t) => R * (0.2 + 0.16 * t), GOLD, 52, 6, {
-          lech: () => s * R * 0.62,
-          sac: (u) => (u > 0.3 ? 1 : 0),
-        });
+      // hai chuông liền nhau, búa ở giữa (tách rời thì đọc ra tai mèo)
+      const g = Math.round(cx - 0.5);
+      const cum = R > 6 ? CHUONG : CHUONG_NHO;
+      cum.forEach((r, j) =>
+        [...r].forEach((c, i) => {
+          if (c !== ".")
+            nho.push([
+              g - (r.length >> 1) + i,
+              Y(-2.16) - cum.length + j,
+              c === "k" ? GRIP : GOLD,
+              c === "g" ? 0 : c === "G" ? 1 : 3,
+            ]);
+        }),
+      );
       const x = Math.round(cx - 0.5 + (ngang ? R * (R > 6 ? 0.3 : 0.2) : 0));
       const y = Y(-1.9);
       const h = sau ? NUM : MAT_SO;
@@ -172,8 +183,9 @@ export const MU_TP43 = {
     ve({ R, cx, Y, sau, khoi, nho }) {
       const s = sau ? -1 : 1;
       const x = Math.round(cx - 0.5);
+      const dinh = R > 6 ? -2.18 : -2.06;
       khoi(
-        -2.06,
+        dinh,
         -0.72,
         (t) => R * 1.12 * Math.sqrt(Math.max(0.3, 1 - ((t - 0.6) / 0.66) ** 2)),
         MAIN,
@@ -183,7 +195,7 @@ export const MU_TP43 = {
       );
       TUM.forEach((r, j) =>
         [...r].forEach((c, i) => {
-          if (c !== ".") nho.push([x - 4 + i, Y(-2.06) - 2 + j, SUB, c === "e" ? 3 : 0]);
+          if (c !== ".") nho.push([x - 4 + i, Y(dinh) - 2 + j, SUB, c === "e" ? 3 : 0]);
         }),
       );
       for (const [i, v] of [

@@ -251,21 +251,21 @@ describe("y phục 187-190", () => {
             "wwwwwwww.",
             "..wwww...",
           ],
-          // ống khói vành vàng, đèn pha trắng viền vàng, thanh chắn trắng, lưới gạt
+          // ống khói dày vành vàng, mặt nồi sẫm, đèn pha trắng nhỏ, thanh vàng, lưới gạt
           189: [
             ".........",
-            "..ggggg..",
-            "...kkk...",
-            ".sssssss.",
-            "ssgggggss",
-            "sggwwwggs",
-            "sggwwwggs",
-            "ssgggggss",
+            ".ggggggg.",
+            "..kkkkk..",
+            "..kkkkk..",
             "sssssssss",
-            "wwwwwwwww",
-            "wwwwwwwww",
-            "ksksksksk",
-            "ksksksksk",
+            "skkkkkkks",
+            "skkwwwkks",
+            "skkwgwkks",
+            "skkwwwkks",
+            "sskkkkkss",
+            "ggggggggg",
+            "wkwkwkwkw",
+            "wkwkwkwkw",
           ],
           // sừng trắng cong, tai cụp, mõm trắng hai lỗ mũi, khoen vàng
           190: [
@@ -395,14 +395,16 @@ describe("mũ 133-135", () => {
       const day_ = (p: Diem[]) => Math.max(...p.map((q) => q[1]));
       const giuaX = (p: Diem[]) =>
         (Math.max(...p.map((q) => q[0])) + Math.min(...p.map((q) => q[0])) + 1) / 2;
-      // 133: thân tròn, hai chuông vàng rời nhau, đế màu phụ; trước có mặt số trắng hai kim (nhìn ngang dời về phía mặt), sau chỉ có núm vặn
+      // 133: thân tròn, cụm hai chuông vàng liền nhau có búa sẫm ở giữa, đế màu phụ; trước có mặt số trắng hai kim (nhìn ngang dời về phía mặt), sau chỉ có núm vặn
       const [than, phu, so, chuong] = lay("133", "MAIN", "SUB", "WHITE", "GOLD") as [
         Diem[],
         Diem[],
         Diem[],
         Diem[],
       ];
-      const kim = cua(mu(S, "133", d), "GRIP");
+      const samD = cua(mu(S, "133", d), "GRIP");
+      const kim = samD.filter((q) => q[1] >= cao(than));
+      const bua = samD.filter((q) => q[1] < cao(than));
       const de = phu.filter((q) => q[1] >= day_(phu) - 1);
       const num = phu.filter((q) => q[1] < day_(phu) - 1);
       if (d === "up") {
@@ -419,11 +421,17 @@ describe("mũ 133-135", () => {
       const [traiC, phaiC] = [-1, 1].map((h) =>
         chuong.filter((q) => (q[0] + 0.5 - giuaX(chuong)) * h > 0),
       ) as [Diem[], Diem[]];
-      expect(Math.min(traiC.length, phaiC.length), `${d}: chuông`).toBeGreaterThanOrEqual(9);
-      expect(
-        Math.min(...phaiC.map((q) => q[0])) - Math.max(...traiC.map((q) => q[0])),
-        `${d}: hai chuông rời nhau`,
-      ).toBeGreaterThanOrEqual(4);
+      const lonC = S.id === "48x64";
+      expect([traiC.length, phaiC.length], `${d}: hai chuông cân`).toEqual(lonC ? [8, 8] : [6, 6]);
+      expect(demHang(bua), `${d}: búa giữa hai chuông`).toEqual([3, 1]);
+      expect(giuaX(bua), `${d}: búa ở giữa`).toBe(giuaX(chuong));
+      const cumC = [...chuong, ...bua];
+      for (const y of cacHang(cumC))
+        expect(rong(hangX(cumC, y)) + 1, `${d}: cụm chuông liền, không hở`).toBe(
+          hangX(cumC, y).length,
+        );
+      expect(cacHang(cumC).at(-1)! + 1, `${d}: chuông sát thân`).toBe(cao(than));
+      expect(Math.abs(giuaX(cumC) - giuaX(than)), `${d}: chuông giữa thân`).toBeLessThan(1.2);
       expect(cao(chuong), `${d}: chuông trên thân`).toBeLessThan(cao(than));
       expect(rong(de), `${d}: đế không hẹp hơn thân`).toBeGreaterThanOrEqual(rong(than));
       // 134: bầu tròn, chùm ba tai trên đỉnh, bốn vảy rải hai bên (nhìn sau lật)
@@ -441,6 +449,10 @@ describe("mũ 133-135", () => {
       const ca = [...bau, ...tai];
       const beB = cacHang(bau).map((y) => rong(hangX(ca, y)));
       expect(Math.max(...beB) - beB[0]!, `${d}: đỉnh thanh long bo`).toBeGreaterThanOrEqual(6);
+      expect(
+        cacHang(ca).length,
+        `${d}: thân đủ cao, không dẹt thành mũ nấm`,
+      ).toBeGreaterThanOrEqual(10);
       expect(Math.max(...beB) - beB.at(-1)!, `${d}: đáy thanh long bo`).toBeGreaterThanOrEqual(4);
       // 135: hộp vuông, ăng-ten vàng; trước có màn hình tối, hai mắt màu phụ, hàng răng trắng, sau chỉ có hai khe
       const [hop, matM, rang, ang] = lay("135", "MAIN", "SUB", "WHITE", "GOLD") as [
