@@ -1121,11 +1121,11 @@
         },
         {
           "path": "map-kiem_trach/visual.json",
-          "bytes": 129240,
-          "sha256": "f49f42431c727cc29f5c717a89edac384c494929cb40f652f893a1df5686ac10"
+          "bytes": 129232,
+          "sha256": "252e77f9e0d9e5f8b7f7a63adb1deeb902a2b36de5cf95919a8bdc6995a49036"
         }
       ],
-      "bytes": 218063
+      "bytes": 218055
     },
     {
       "id": "map:lac_ha",
@@ -1259,11 +1259,11 @@
         },
         {
           "path": "map-thien_mon_ha/visual.json",
-          "bytes": 125334,
-          "sha256": "ebd31aaf356f58662b414c12c4c8ac2cf5732927f874c4910a31ae271e54f290"
+          "bytes": 125022,
+          "sha256": "e9dfd31da80f4bf52286110b96159cbd67bc687f8de2fb850295f461d15518c0"
         }
       ],
-      "bytes": 208588
+      "bytes": 208276
     },
     {
       "id": "map:trieu_khu",

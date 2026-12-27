@@ -132,11 +132,12 @@ describe("cổng", () => {
     expect(mat("?kycanh=1&khudancu=0")).toEqual([]);
     // hai nơi này đã duyệt (mục 115): mặc định là khu dân cư
     expect(mat("?kycanh=1")).toEqual(["lac_ha", "uy_van-tran"]);
-    // Tuyết Đao Quan, Triều Khư, U Hồn Điện, Kiếm Trạch chờ duyệt: xem trước mới đổi; tượng sói (tờ `lang_hoang`) vẫn vẽ
+    // Tuyết Đao Quan, Triều Khư, U Hồn Điện, Kiếm Trạch, Thiên Môn Hạ chờ duyệt: xem trước mới đổi; tượng sói (tờ `lang_hoang`) vẫn vẽ
     expect(mat("?kycanh=1&khudancu=1")).toEqual([
       "kiem_trach-tran",
       "lac_ha",
       "lang_hoang-tran",
+      "thien_mon_ha-tran",
       "trieu_khu-tran",
       "u_hon_dien-tran",
       "uy_van-tran",
