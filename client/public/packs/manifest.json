@@ -126,11 +126,11 @@
       "files": [
         {
           "path": "art-map_uy_van/the_uy_van.webp",
-          "bytes": 40010,
-          "sha256": "ea76f32f0d8b2bc2a93dd481a00e5511678a39e953a55fd3163a3b0376d9b3d7"
+          "bytes": 39528,
+          "sha256": "a2a3de02e702fc35160d304dc54cbfbbdec6317608d19c6ba5798db32f936e9e"
         }
       ],
-      "bytes": 40010
+      "bytes": 39528
     },
     {
       "id": "art:npc",

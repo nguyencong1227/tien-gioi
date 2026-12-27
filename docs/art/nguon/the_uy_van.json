@@ -1,8 +1,8 @@
 {
   "asset": "client/public/packs/art-map_uy_van/the_uy_van.webp",
-  "finalSha256": "ea76f32f0d8b2bc2a93dd481a00e5511678a39e953a55fd3163a3b0376d9b3d7",
-  "rawSha256": "4c15563245c056a5c8b38773c01865a6b96ea50a2544fd949f78d18bb1f70a48",
-  "rawFile": "/mnt/data/comfyui/ComfyUI/output/lo-banDo-the_uy_van-22_00001_.png (ngoài repo; repo chỉ giữ băm)",
+  "finalSha256": "a2a3de02e702fc35160d304dc54cbfbbdec6317608d19c6ba5798db32f936e9e",
+  "rawSha256": "553326d600349c1671415fb1f7da409d64d2791d714c891945b63f49f3d7b4f2",
+  "rawFile": "/mnt/data/comfyui/ComfyUI/output/lo-banDo-the_uy_van-11_00001_.png (ngoài repo; repo chỉ giữ băm)",
   "model": {
     "name": "flux3-image-klein-int8-convrot.safetensors",
     "sha256": "847d8933548afd93df4af2cac2498e70891bf28d9dae06d695f536992e168fe2",
@@ -29,33 +29,33 @@
   },
   "prompt": "Painterly soft ink wash and gouache landscape illustration for an eastern mountain cultivation fantasy game, rich atmospheric depth, luminous mist, refined brushwork, harmonious muted colours, highly detailed, cinematic composition. An old imperial city on a plain at dusk, long dark red walls and layered palace roofs, two tall watch towers on either side of a wide avenue, the eastern tower broken with its top floating in the air, a huge faintly glowing red circle on the ground outside the gate, dark crimson and plum shadows. No people, no text, no letters, no frame.",
   "negativePrompt": "",
-  "seed": 22,
+  "seed": 11,
   "postProcess": [
     {
       "script": "client/scripts/art/hau-ky-webp.py",
       "params": {
-        "crop": [50, 0, 1110, 740],
+        "crop": [120, 144, 960, 640],
         "size": [624, 416],
-        "quality": 76,
+        "quality": 72,
         "method": 6
       },
       "result": {
-        "rawSha256": "4c15563245c056a5c8b38773c01865a6b96ea50a2544fd949f78d18bb1f70a48",
-        "finalSha256": "ea76f32f0d8b2bc2a93dd481a00e5511678a39e953a55fd3163a3b0376d9b3d7",
+        "rawSha256": "553326d600349c1671415fb1f7da409d64d2791d714c891945b63f49f3d7b4f2",
+        "finalSha256": "a2a3de02e702fc35160d304dc54cbfbbdec6317608d19c6ba5798db32f936e9e",
         "width": 624,
         "height": 416,
-        "bytes": 40010,
+        "bytes": 39528,
         "chunks": ["VP8 "],
         "params": {
-          "crop": [50, 0, 1110, 740],
+          "crop": [120, 144, 960, 640],
           "size": [624, 416],
-          "quality": 76,
+          "quality": 72,
           "method": 6
         },
         "pillow": "10.2.0",
         "libwebp": "1.3.2"
       },
-      "note": "Cắt 50,0,1110,740 (đúng 3:2, bỏ mép giấy trắng ở góc dưới) rồi đổi cỡ 624x416 (Lanczos) và mã hoá WebP sạch."
+      "note": "Cắt 120,144,960,640 (đúng 3:2, bỏ mép giấy trắng và mấy mảnh ngói lơ lửng trên đỉnh tháp) rồi đổi cỡ 624x416 (Lanczos) và mã hoá WebP sạch."
     }
   ],
   "reviewed": {
@@ -63,7 +63,7 @@
     "date": "2026-12-27",
     "noText": true,
     "noOtherGameLikeness": true,
-    "note": "Hình do điều phối chọn, duyệt tự động (QUYET_DINH_M3 mục 109). Dev N xem ảnh cuối ở cỡ thật: không thấy chữ, ký tự giả hay chữ ký. Có một bóng nhỏ như người đi trên cầu, vài điểm ảnh, không ra mặt mũi."
+    "note": "Ảnh do điều phối sinh cùng lô, cùng lời nhắc (QUYET_DINH_M3 mục 109). Dev J xem bản hạt giống 22 thấy vòng trận giống dấu khoanh chú thích nên Dev N đổi sang hạt giống 11 ngày 27/12/2026. Dev N xem ảnh cuối phóng đôi: không thấy chữ, ký tự giả hay chữ ký."
   },
   "date": "2026-12-27",
   "use": "Thẻ minh hoạ bản đồ `uy_van` ở màn qua cổng và đầu Sơn Hà Đồ (client/src/map-card.ts, MAP_PACK_CARDS; gói tải theo nhu cầu `art:map_uy_van`)"
