@@ -137,7 +137,7 @@ const CUA_RAN: Hop[] = [
   [50, 94, 1, 3],
   [79, 100, 1, 3],
 ];
-/** Ma Xà Hoang, trạm Hương Hoả: tường đất rắn bò uốn chữ S, tháp rắn phía tây bắc, sân hương ở khúc giữa. */
+/** Ma Xà Hoang, trạm Hương Hỏa: tường đất rắn bò uốn chữ S, tháp rắn phía tây bắc, sân hương ở khúc giữa. */
 export const MA_XA_HOANG: BoCuc = {
   map: "ma_xa_hoang",
   kieu: "ma_xa_hoang",
@@ -172,7 +172,7 @@ export const MA_XA_HOANG: BoCuc = {
   do: [
     ["dinh_huong", 64.6, 95.6],
     ["den_long", 60.4, 94],
-    ["vong_huong", 68.8, 94.4],
+    ["vong_huong", 69, 98.2],
     ["mieu", 52.6, 96.7],
     ["co_phuon", 58.8, 99.8],
     ["den_long", 72.4, 102.8],
@@ -241,7 +241,7 @@ export const U_HUNG_LINH: BoCuc = {
   do: [
     ["coc_the", 61.2, 92.4],
     ["ban_so", 61.7, 95.2],
-    ["hoa_dan", 59.2, 98.7],
+    ["hoa_dan", 69, 96.4],
     ["hoa_dan", 51.8, 95.6],
     ["co_phuon", 67.4, 102.6],
   ],
