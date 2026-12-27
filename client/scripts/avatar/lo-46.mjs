@@ -76,8 +76,8 @@ const PHI_CO = [
   "wwSSSSkGgGkSSSSww",
   "wwSSSSSgggSSSSSww",
   ".....sssgSSS.....",
-  "......ssgSS......",
   ".....kk.g.kk.....",
+  "..sssssssssssSS..",
   "..hhhhhhhhhhhhh..",
 ];
 // nhìn sau lưng: đuôi đứng và cánh đuôi, không thấy cánh quạt
@@ -91,8 +91,8 @@ const PHI_CO_SAU = [
   "wwssssssssSssssww",
   "wwSSSSssssSSSSSww",
   ".....ssssSSS.....",
-  "......ssSSS......",
-  ".....kk...kk.....",
+  ".....kksSSkk.....",
+  "..sssssssssssSS..",
   "..hhhhhhhhhhhhh..",
 ];
 const LONG_CHIM = [
@@ -129,7 +129,7 @@ export const TOC_LO_46 = {
   201: { ten: "ngạc ngư kế", lien_khoi: true, bop_xa: 0.86, cho: "nam", dai: 1.7, rong: 1.0, mai: "lech", mai_ben: 1.0, ...kieu(CA_SAU, -0.72, CA_SAU_SAU) }, // prettier-ignore
   // đàn dương cầm đứng màu dây: bản nhạc trắng, hàng phím trắng đen, bàn đạp vàng
   202: { ten: "cương cầm kế", lien_khoi: true, bop_xa: 0.86, cho: "nu", dai: 2.3, rong: 1.0, mai: "lech", mai_ben: 1.4, ...kieu(DUONG_CAM, -0.72, DUONG_CAM_SAU) }, // prettier-ignore
-  // máy bay cánh quạt nhìn thẳng: thân màu dây, cánh ngang chót trắng, cánh quạt vàng dựng giữa mũi
+  // máy bay cánh quạt nhìn thẳng: thân màu dây, cánh ngang chót trắng, cánh quạt vàng dựng giữa mũi, đỗ trên đường băng
   203: { ten: "phi cơ kế", lien_khoi: true, bop_xa: 0.86, cho: "nam", dai: 1.6, rong: 1.0, mai: "vuot", mai_ben: 1.0, ...kieu(PHI_CO, -0.72, PHI_CO_SAU) }, // prettier-ignore
   // lồng chim nan vàng, chim nhỏ màu dây ngực trắng đậu bên trong
   204: { ten: "điểu lung kế", lien_khoi: true, bop_xa: 0.86, cho: "nu", dai: 2.4, rong: 1.0, mai: "thua", mai_ben: 1.5, ...kieu(LONG_CHIM, -0.72, LONG_CHIM_SAU) }, // prettier-ignore
@@ -160,8 +160,8 @@ export const MAT_LO_46 = {
     them(c) {
       const a = giua(c);
       phu(c, -4, c.my + 4, (x, v) => {
-        const gap = c.my - 2;
-        const tam = v < gap ? 1.5 - (v + 4) * 0.8 : v === gap ? 0 : 2.5 - (v - gap) * 0.9;
+        const gap = c.my - 1;
+        const tam = v < gap ? 1.5 - (v + 4) * 0.6 : v === gap ? 0 : 2.5 - (v - gap) * 0.9;
         const chop = Math.abs(x - a - tam) < (v === gap ? 4 : v < gap ? 1.7 : 1.4);
         c.cham(x, v, chop ? GOLD : STEEL, chop ? 0 : 3);
       });
@@ -174,9 +174,9 @@ export const MAT_LO_46 = {
     them(c) {
       const a = giua(c);
       phu(c, -4, c.my + 4, (x, v) => {
-        const i = Math.floor(Math.abs(x - a) + 0.5);
+        const i = Math.floor(Math.abs(x - a));
         const tren = i < 1 ? -2 : i < 2 ? -4 : i < 3 ? -1 : -2;
-        const duoi = i < 1 ? c.my + 1 : c.my - 1 - (i % 3 === 0 ? 2 : i % 3 === 1 ? 0 : 1);
+        const duoi = i < 1 ? c.my : c.my - 1 - (i % 3 === 0 ? 2 : i % 3 === 1 ? 0 : 1);
         const doi = v >= tren && v <= duoi;
         c.cham(x, v, doi ? GRIP : WHITE, doi ? 3 : 0);
       });
@@ -242,9 +242,9 @@ export const PHU_KIEN_46 = {
     id: "acc_an_kien",
     ve: conBenChan(
       [
+        "................",
         ".kk.............",
-        "kssk............",
-        "ksssk.kkkk......",
+        "kssk..kkkk......",
         "ksssskmmmmkkk...",
         "ksssmmmmmmmmkmk.",
         "kssmmmmwwmmmmmmk",
@@ -256,12 +256,12 @@ export const PHU_KIEN_46 = {
       ],
       [
         "................",
-        ".kkk............",
-        "kssskkkkkk......",
+        "................",
+        ".kkkkkkkkk......",
         "kssssmmmmmkkk...",
         "ksssmmmmmmmmkmk.",
-        ".kssmmmwwmmmmmmk",
-        "..kmmmwwmmmkkkmk",
+        "kssmmmmwwmmmmmmk",
+        ".kkmmmwwmmmkkkmk",
         "...kmmmmmmk..kk.",
         "...kkmmkmmk.....",
         "....kmkkmk......",
@@ -296,7 +296,7 @@ export const PHU_KIEN_46 = {
         ".kmmmssssssskwk.",
         "kmmmmsssssskssk.",
         "kmmmmssssssssskk",
-        ".kmmmmmsssssskmm",
+        ".kmmmmmssssskmkk",
         ".kmmkmmsssskkkk.",
         "..kmkkmkkk......",
         "..kmk.kmk.......",
