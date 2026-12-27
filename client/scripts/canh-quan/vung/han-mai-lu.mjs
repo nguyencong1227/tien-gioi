@@ -911,6 +911,35 @@ function vach(_m, d) {
   );
   return v;
 }
+/** Tuyết (màu 0, phía sân) hoặc sương băng (màu 1, trong phòng) dồn ở chân vách, lẫn băng vụn: xoá đường cắt thẳng giữa vách và nền. Rộng hơn ô 2 điểm mỗi bên để gối nhau. */
+function tuyetDon(m, d) {
+  const v = new Tranh(36, 16);
+  const M = m ? [...BANG.slice(2), TUYET[5]] : TUYET.slice(1);
+  const day = 12;
+  for (let x = 0; x < 36; x++) {
+    // hai đầu thấp dần để nối êm với mảnh bên cạnh
+    const mep = Math.min(1, (Math.min(x, 35 - x) + 1) / 5);
+    const g = Math.sin(x * 0.31 + d * 2.1) + 0.6 * Math.sin(x * 0.73 + d * 4.3);
+    const cao = Math.max(1, Math.round((4.5 + g * 1.9) * (0.45 + 0.55 * mep)));
+    const lan = Math.round((1.4 + Math.sin(x * 0.42 + d * 3.7 + 1)) * mep);
+    for (let y = day - cao; y <= day + lan; y++) {
+      const p = (y - day + cao) / (cao + lan + 1);
+      if (y === day + lan && bam(x, d, 41) < 0.4) continue; // mép dưới sờn
+      v.px(x, y, M[p < 0.2 ? 4 : p < 0.55 ? 3 : p < 0.85 ? 2 : 1]);
+    }
+  }
+  // băng vụn cắm nghiêng trong tuyết
+  for (let i = 0; i < 3 + m; i++) {
+    const x = 4 + Math.floor(bam(i, d, 43 + m) * 27);
+    const n = 2 + Math.floor(bam(i, d, 47 + m) * 4);
+    const y1 = day - Math.floor(bam(i, d, 53) * 2);
+    for (let k = 0; k <= n; k++) {
+      v.px(x, y1 - k, BANG[k === n ? 5 : 4]);
+      if (k < n) v.px(x + 1, y1 - k, BANG[k ? 3 : 2]);
+    }
+  }
+  return v;
+}
 /** Đá tảng đội tuyết. */
 function da(_m, d) {
   const v = new Tranh(32, 28);
@@ -1130,6 +1159,7 @@ function sanBang() {
 export const XEP_CANH = {
   san_bang: 1,
   vach_bang: 1,
+  tuyet_don: 2,
   tung_ganh_tuyet: 1,
   mai_co: 2,
   da_doi_tuyet: 1,
@@ -1159,4 +1189,5 @@ export const HINH = {
   tran_do: { dang: 2, ve: tranDo },
   dai_truyen_thua: { dang: 2, ve: dai },
   vach_bang: { dang: 3, ve: vach },
+  tuyet_don: { dang: 3, ve: tuyetDon },
 };
