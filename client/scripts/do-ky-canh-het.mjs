@@ -1,6 +1,7 @@
 /* global console, setTimeout */
 // Đo khi BẬT HẾT kỳ cảnh + đồ trấn, kể cả thẻ chưa duyệt (#3117): node client/scripts/do-ky-canh-het.mjs --url <client> [--map a,b] [--giay 1.5] [--lan 4]
 // `--lop khu`: bật / tắt lớp KHU DÂN CƯ thay cho kỳ cảnh (#3366); mỗi trấn chỉ đo chỗ đứng đầu (giữa trấn).
+// Đo kỳ cảnh thì tắt khu dân cư: khu đang hiện thay luôn tờ kỳ cảnh / đồ trấn của trấn đó.
 // Màn 390x844, CPU chậm 4 lần, 30 người giả. Mỗi chỗ đứng tải trang MỘT lần rồi tắt / bật xen kẽ chính các lớp đang có, nên hai bên cùng cảnh, cùng đám đông.
 import process from "node:process";
 import WebSocket from "ws";
@@ -99,7 +100,7 @@ try {
   for (const map of MAPS) {
     await send("Emulation.setCPUThrottlingRate", { rate: 1 });
     await send("Page.navigate", {
-      url: `${URL_}/?map=${map}&crowd=30&debug=1&visual=1&scenery=1&diahinh=1&kycanh=1`,
+      url: `${URL_}/?map=${map}&crowd=30&debug=1&visual=1&scenery=1&diahinh=1&kycanh=1${KHU ? "" : "&khudancu=0"}`,
     });
     await ngu(800);
     const xong = await waitUntilTrue(
@@ -113,7 +114,10 @@ try {
       150,
     );
     if (!xong) {
-      console.log(`| ${map} | không dựng xong |`);
+      const tt = await ev(
+        `(()=>{const s=window.__scene;return JSON.stringify({canh:s?.scenery?.state,cho:s?.pendingGridTiles?.length,kyCanh:!!s?.kyCanh,doTran:!!s?.doTran,khu:!!s?.khuDanCu})})()`,
+      );
+      console.log(`| ${map} | không dựng xong: ${tt} |`);
       loi = 1;
       continue;
     }
