@@ -224,6 +224,8 @@ describe("hàng chờ của chính mình", () => {
       "questTake",
       null,
     ]);
+    q.push("questDone", 300, 300);
+    expect([q.take(599, false), q.take(600, false)]).toEqual([null, "questDone"]);
     q.push("rebirth", 0);
     expect(q.has("rebirth")).toBe(true);
     expect(q.take(MOMENT_WAIT_MS, false)).toBeNull();
@@ -246,10 +248,11 @@ describe("chỗ nối ở WorldScene", () => {
       /this\.time\.now - this\.pickedAt > PICKUP_WINDOW_MS\) return;\s*const id = pickupMoment\(m\.gained\);\s*if \(id\) this\.playPlayerMoment\(id, this\.sid\);/,
       /this\.questAsked = action\.questId;\s*this\.room\.send\("questAccept"/,
       /if \(!m\.active\.some\(\(a\) => a\.id === this\.questAsked\)\) return;\s*this\.questAsked = null;\s*this\.momentQueue\.push\("questTake"/,
-      /if \(ui\.onQuestReward\(m\)\) this\.momentQueue\.push\("questDone"/,
+      /if \(ui\.onQuestReward\(m\)\)\s*this\.momentQueue\.push\("questDone", this\.time\.now, QUEST_DONE_DELAY_MS\)/,
       /ui\.showReborn\(m\.kiep\);\s*this\.momentQueue\.push\("rebirth"/,
       /if \(!samePack && !this\.momentQueue\.has\("rebirth"\)\)\s*this\.momentQueue\.push\("portalOut"/,
-      /this\.momentQueue\.take\(now, busy \|\| this\.isReconnecting \|\| ui\.isWorldCovered\(\)\);\s*if \(waiting\) this\.playPlayerMoment\(waiting, this\.sid\);/,
+      /this\.momentQueue\.take\(now, busy \|\| this\.isReconnecting \|\| ui\.isWorldCovered\(\)\);\s*if \(waiting === "portalOut"\) this\.aimTransition\(\);\s*if \(waiting\) this\.playPlayerMoment\(waiting, this\.sid\);/,
+      /playPortalIn\(to: GameMap\) \{\s*this\.aimTransition\(\);/,
       /e\.root\.setAlpha\(veil\?\.body \? 0 : p\.dead \? 0\.35 : 1\);/,
       /!veil\?\.label && labelVisible\(/,
     ])

@@ -71,7 +71,12 @@ import { loadPortalSheet } from "../gfx/portal/portal-sheet";
 import { DungeonGate } from "../gfx/dungeon-gate/dungeon-gate";
 import type { BossMoments } from "../gfx/boss-moment/boss-moments";
 import type { PlayerMoment, PlayerMoments } from "../gfx/player-moment/player-moments";
-import { MomentQueue, PICKUP_WINDOW_MS, pickupMoment } from "../gfx/player-moment/moment-queue";
+import {
+  MomentQueue,
+  PICKUP_WINDOW_MS,
+  QUEST_DONE_DELAY_MS,
+  pickupMoment,
+} from "../gfx/player-moment/moment-queue";
 import { MeleeLayer } from "../gfx/mon-fx/melee-layer";
 import { boltPart, meleePart } from "../gfx/mon-fx/mon-fx-art";
 import { MonFxStore } from "../gfx/mon-fx/mon-fx-store";
@@ -4397,7 +4402,8 @@ export class WorldScene extends Phaser.Scene {
       this.momentQueue.push("questTake", this.time.now);
     });
     reg("questReward", (m: unknown) => {
-      if (ui.onQuestReward(m)) this.momentQueue.push("questDone", this.time.now);
+      if (ui.onQuestReward(m))
+        this.momentQueue.push("questDone", this.time.now, QUEST_DONE_DELAY_MS);
     });
     reg("dialog", (m: DialogMsg) => ui.onDialog(m));
     reg("party", (m: PartyMsg) => ui.onParty(m));
@@ -4933,8 +4939,16 @@ export class WorldScene extends Phaser.Scene {
     return this.playerMoments?.play(id, e.root, by === this.sid, this.time.now, behind) ?? false;
   }
 
+  /** Màn chuyển cảnh khép vào / mở ra từ chỗ mình đứng trên màn hình. */
+  private aimTransition() {
+    const at = this.players.get(this.sid)?.root;
+    const v = this.cameras.main.worldView;
+    if (at && v.width > 0) ui.aimTransition((at.x - v.x) / v.width, (at.y - v.y) / v.height);
+  }
+
   /** Sắp sang bản đồ `to`: người khép vào kén sáng trong lúc màn chuyển cảnh khép (`main.ts` `travelTo`). Đấu trường và đầu thai thì không. */
   public playPortalIn(to: GameMap) {
+    this.aimTransition();
     if (mapPackId(this.map.def.id) === mapPackId(to.def.id)) return;
     if (this.me()?.dead || this.momentQueue.has("rebirth")) return;
     this.playPlayerMoment("portalIn", this.sid);
@@ -6642,6 +6656,7 @@ export class WorldScene extends Phaser.Scene {
     const mine = this.players.get(this.sid)?.root;
     const busy = !mine || this.playerMoments?.busy(mine) === true; // trả rồi nhận nhiệm vụ kế: phát lần lượt
     const waiting = this.momentQueue.take(now, busy || this.isReconnecting || ui.isWorldCovered());
+    if (waiting === "portalOut") this.aimTransition();
     if (waiting) this.playPlayerMoment(waiting, this.sid);
     this.playerMoments?.update(now);
     this.melee.update(now);

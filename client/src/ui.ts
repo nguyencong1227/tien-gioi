@@ -4275,6 +4275,14 @@ export const ui = {
     if (cardEl instanceof HTMLImageElement && mapModalOpen) showMapCard(cardEl, mapId);
   },
 
+  /** Tâm mống mắt theo phần màn hình (0..1): cổng thường ở mép bản đồ nên nhân vật không đứng giữa màn hình. */
+  aimTransition(x: number, y: number) {
+    const pc = (v: number) => `${Math.round(Math.min(1, Math.max(0, v)) * 1000) / 10}%`;
+    const { style } = $("transition-overlay");
+    style.setProperty("--iris-x", pc(x));
+    style.setProperty("--iris-y", pc(y));
+  },
+
   showTransition(mapName: string, mapId?: string) {
     const overlay = $("transition-overlay");
     const nameEl = $("transition-map-name");

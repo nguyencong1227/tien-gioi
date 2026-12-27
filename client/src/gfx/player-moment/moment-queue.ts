@@ -7,14 +7,17 @@ import type { PlayerMoment } from "./player-moments";
 
 /** Chờ tối đa (ms): đủ đọc lời NPC, đủ một lần qua cổng mạng chậm. */
 export const MOMENT_WAIT_MS = 20_000;
+/** Lời cảm ơn của NPC tới ngay SAU tin thưởng: đợi hộp thoại kịp mở, đừng phát rồi bị che. */
+export const QUEST_DONE_DELAY_MS = 300;
 /** Tin túi đồ tới trong chừng này sau lúc bấm nhặt thì là đồ nhặt dưới đất (không phải mua, rèn, thưởng). */
 export const PICKUP_WINDOW_MS = 1500;
 
 export class MomentQueue {
-  private items: { id: PlayerMoment; until: number }[] = [];
+  private items: { id: PlayerMoment; from: number; until: number }[] = [];
 
-  push(id: PlayerMoment, now: number): void {
-    if (!this.has(id)) this.items.push({ id, until: now + MOMENT_WAIT_MS });
+  /** `delay`: chưa phát trước chừng này ms (tin mở hộp thoại còn đang tới sau). */
+  push(id: PlayerMoment, now: number, delay = 0): void {
+    if (!this.has(id)) this.items.push({ id, from: now + delay, until: now + MOMENT_WAIT_MS });
   }
 
   has(id: PlayerMoment): boolean {
@@ -25,7 +28,10 @@ export class MomentQueue {
   take(now: number, blocked: boolean): PlayerMoment | null {
     if (this.items.length === 0) return null;
     while (this.items[0] && now >= this.items[0].until) this.items.shift();
-    return blocked ? null : (this.items.shift()?.id ?? null);
+    const first = this.items[0];
+    if (blocked || !first || now < first.from) return null;
+    this.items.shift();
+    return first.id;
   }
 }
 
