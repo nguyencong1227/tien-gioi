@@ -20,6 +20,7 @@
 - **Tám trấn nữa thành khu dân cư (J, M, A; #3175, QUYET_DINH_M3 mục 117):** Tuyết Đao Quan, Triều Khư, Vọng Quan (U Hồn Điện), Tiểu Phong Quan (Kiếm Trạch), Thiên Môn Hạ, Hàn Vân, Âm Sương và Hắc Phong bỏ sân tròn, mỗi nơi có tường rào, nhà cửa và chỗ làm việc riêng của NPC. Nhà và tường chặn đường như ở Lạc Hà. Giao thức vẫn là 9 (bản 9 chưa phát hành).
 - **Tên NPC trong trấn luôn đọc được (J, #3363):** tên, chức danh và dấu nhiệm vụ không còn bị mái cổng, quầy hàng, bia đá đứng trước che mất chữ. Dây đèn, dây cờ, giàn phơi, giá binh khí có bóng ở từng chân thay vì một vệt bóng trơ giữa khoảng trống.
 - **Không còn đi xuyên đồ to trong trấn (J, #3363):** lò rèn, lò đan, sạp hàng, bàn, bia, trống, chuông, hoả đàn, giá binh khí... ở mười trấn nay chặn đường; cột đèn, cờ và dây treo vẫn đi qua được. Ai đang lưu vị trí trên chỗ mới chặn thì được dời ra ô trống gần đó. Vũng nước một ô khó thấy ở Hàn Vân thành nền thường.
+- **Lối ra vào năm trấn liền mạch hơn (J, #3366):** cổng bắc U Hồn Điện không còn cây chắn nửa lối đi; đường đất ở cổng Lang Hoang, Lạc Hà nối khớp với cổng; bỏ mảng đất thừa cạnh cổng Uy Vân và cây che cổng dịch chuyển Triều Khư.
 - **Đảo bay Thiên Môn Hạ ở bậc đồ hoạ Thấp nhìn gọn hơn (J, #2964):** chỉ còn một hàng đá quanh sân đứng được, phía sau là nền tuyết, không còn cả mảng đá giống hệt nhau xếp lưới trên hồ.
 - **Qua cổng không còn báo "Mất kết nối, đang nối lại..." (N):** đổi bản đồ chỉ hiện màn chuyển cảnh; dòng báo đỏ chỉ dành cho lúc rớt mạng thật.
 
