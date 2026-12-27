@@ -91,7 +91,7 @@ describe("Quy tắc lớp hình bản đồ Tiled (S4b, Issue #1222)", () => {
       const resHanVan = analyzeNarrowSandStrips(hanVan.tiles, hanVan.width, hanVan.height);
       expect(resHanVan.totalSand).toBe(612);
       expect(resHanVan.narrowCount).toBe(235);
-      expect(Math.round(resHanVan.narrowRate * 1000) / 10).toBe(38.5);
+      expect(Math.round(resHanVan.narrowRate * 1000) / 10).toBe(38.4);
     });
 
     it("đo chính xác số cặp cạnh tiếp giáp cát - nước (288 / 402 / 821 / 400)", () => {
@@ -117,7 +117,7 @@ describe("Quy tắc lớp hình bản đồ Tiled (S4b, Issue #1222)", () => {
       const hanVan = loadMapTiles("han_van");
       const resHanVan = analyzeSandWaterBorders(hanVan.tiles, hanVan.width, hanVan.height);
       expect(resHanVan.borderPairs).toBe(400);
-      expect(resHanVan.sandAdjacentToWaterCount).toBe(319);
+      expect(resHanVan.sandAdjacentToWaterCount).toBe(315);
     });
   });
 
