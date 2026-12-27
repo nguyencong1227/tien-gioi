@@ -23,6 +23,7 @@
     "preview": "vite preview --host",
     "assets": "node scripts/gen-assets.mjs",
     "canh-quan": "node scripts/dung-canh-quan.mjs",
+    "vat-dat-tay": "tsx scripts/canh-quan/dung-vat.mjs",
     "ky-canh": "tsx scripts/ky-canh/gen-ky-canh.ts",
     "khu-dan-cu": "tsx scripts/khu-dan-cu/gen-khu-dan-cu.ts",
     "assets:sync": "node scripts/sync-asset-docs.mjs",

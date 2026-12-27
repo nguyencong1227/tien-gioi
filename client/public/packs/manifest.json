@@ -1316,10 +1316,38 @@
       "bytes": 189142
     },
     {
+      "id": "map:han_mai_lu",
+      "kind": "map",
+      "mapId": "han_mai_lu",
+      "files": [
+        {
+          "path": "map-han_mai_lu/props.json",
+          "bytes": 20811,
+          "sha256": "bc3bf02f4e957830c0d9541b730e88e085b084939c71f3e6582ca441c9bdfc4a"
+        },
+        {
+          "path": "map-han_mai_lu/props.png",
+          "bytes": 24119,
+          "sha256": "d4f04f9cca185deaa5efb96b0ab874495f557f9b7bba36e0f90fb86001236ce9"
+        }
+      ],
+      "bytes": 44930
+    },
+    {
       "id": "map:han_van",
       "kind": "map",
       "mapId": "han_van",
       "files": [
+        {
+          "path": "map-han_van/props.json",
+          "bytes": 97,
+          "sha256": "b05fb3ce0227ee912570aa973e1539b2ab951634cd3d33265368d7c59cd1e950"
+        },
+        {
+          "path": "map-han_van/props.png",
+          "bytes": 1319,
+          "sha256": "879f65e2ee3a5e9007d5252384ca1cceba2c4ba635211a1dddedef951c01d125"
+        },
         {
           "path": "map-han_van/scenery.json",
           "bytes": 37977,
@@ -1336,7 +1364,7 @@
           "sha256": "4ae00865bf7dd29d6651a64484be9d7b5b72e4f3a2cab72731dd5f1d33203e91"
         }
       ],
-      "bytes": 222310
+      "bytes": 223726
     },
     {
       "id": "map:ho_lam_hai",
