@@ -434,14 +434,17 @@ describe("kiểu tóc 189-192", () => {
       expect(daK.length, "đầu khủng long").toBeGreaterThanOrEqual(101);
       expect(gaiK.length, "gai").toBeGreaterThanOrEqual(truocMat ? 14 : 27);
       if (truocMat) {
-        expect((tb(gaiK, 0) - tb(daK, 0)) * ho, "gai phía gáy").toBeGreaterThanOrEqual(6.8);
-        expect(doK.length, "miệng đỏ").toBeGreaterThanOrEqual(5);
-        expect((tb(daK, 0) - tb(doK, 0)) * ho, "miệng phía trước").toBeGreaterThanOrEqual(4.9);
-        const rang = trK.filter((q) => q[1] === cao(doK) - 1);
-        expect(rang.length, "răng").toBeGreaterThanOrEqual(3);
-        expect(doan(rang, cao(doK) - 1), "răng rời").toBe(rang.length);
-        expect(matK.length, "một mắt").toBe(1);
-        expect(cao(matK), "mắt trên miệng").toBeLessThan(cao(doK) - 1);
+        expect((tb(gaiK, 0) - tb(daK, 0)) * ho, "gai phía gáy").toBeGreaterThanOrEqual(6.9);
+        expect(doK.length, "miệng đỏ").toBeGreaterThanOrEqual(10);
+        expect((tb(daK, 0) - tb(doK, 0)) * ho, "miệng phía trước").toBeGreaterThanOrEqual(4.1);
+        const rang = trK.filter((q) => q[1] === cao(doK));
+        expect(rang.length, "răng").toBeGreaterThanOrEqual(4);
+        expect(doan(rang, cao(doK)), "răng rời").toBe(rang.length);
+        expect(
+          [matK.length, cum(matK), trK.length - rang.length],
+          "một mắt to có đốm sáng",
+        ).toEqual([3, 1, 1]);
+        expect(day(matK), "mắt trên miệng").toBeLessThan(cao(doK) - 1);
       } else {
         expect([...trK, ...doK, ...matK], "gáy trơn").toEqual([]);
         for (const y of hang(gaiK)) expect(doan(gaiK, y), `gai gáy hàng ${y}`).toBe(1);
@@ -937,30 +940,31 @@ describe("ngoại hình vũ khí 176-179", () => {
     expect(min(trB, 1) < min(diaB, 1) && max(trB, 0) > max(diaB, 0), "viền ngoài mặt").toBe(true);
     expect(rong(cotB), "cột mảnh").toBeLessThanOrEqual(2);
     expect(cotB.length, "cột biển").toBeGreaterThanOrEqual(4);
-    // 178: cuống mảnh, lá xiên hai bên cân nhau, từng cặp rời nhau, ngắn dần về chót
+    // 178: cuống mảnh, một phiến lá liền mép răng cưa, gân sẫm cách quãng, nhọn dần về chót, hai bên cân nhau
     const dx = o0("178");
     const [laD, cuongD] = [cua(dx, "MAIN"), cua(dx, "SUB")];
-    expect(laD.length, "lá").toBeGreaterThanOrEqual(32);
+    expect(laD.length, "lá").toBeGreaterThanOrEqual(36);
+    expect([cum(laD), cum([...laD, ...cuongD])], "hai nửa lá và chót liền vào cuống").toEqual([
+      3, 1,
+    ]);
     expect(rong(cuongD), "cuống mảnh").toBeLessThanOrEqual(2);
     expect(hang(cuongD, 0).length, "cuống dài").toBeGreaterThanOrEqual(10);
-    for (const y of [-3, 2]) expect(doan(laD, y), `cặp lá hàng ${y}`).toBeGreaterThanOrEqual(2);
-    const [dauD, cuoiD] = [
-      laD.filter((q) => q[0] > max(laD, 0) - 3),
-      laD.filter((q) => q[0] <= max(laD, 0) - 3),
-    ];
-    expect(rong(cuoiD) - rong(dauD), "ngắn dần về chót").toBeGreaterThanOrEqual(6);
+    expect(laD.filter((q) => q[2] === dai("MAIN")[2]).length, "gân sẫm").toBeGreaterThanOrEqual(4);
+    const beD = hang(laD, 0)
+      .sort((a, b) => a - b)
+      .map((x) => laD.filter((q) => q[0] === x).length);
+    expect(
+      beD.filter((v, i) => i > 0 && i < beD.length - 1 && v < beD[i - 1] && v < beD[i + 1]).length,
+      "mép răng cưa",
+    ).toBeGreaterThanOrEqual(1);
+    expect(Math.max(...beD), "phiến rộng").toBeGreaterThanOrEqual(8);
+    expect(Math.max(...beD) - (beD.at(-1) as number), "nhọn về chót").toBeGreaterThanOrEqual(4);
+    expect(Math.max(...beD) - (beD[0] as number), "thon về cuống").toBeGreaterThanOrEqual(4);
     for (const q of laD)
       expect(
         laD.some((v) => v[0] === q[0] && v[1] === -1 - q[1]),
         `lá cân (${q[0]},${q[1]})`,
       ).toBe(true);
-    // lá xiên: mép ngoài của mỗi cặp lùi về chót hoặc về cuống so với gốc lá
-    const goc_ = (y: number) =>
-      tb(
-        laD.filter((q) => q[1] === y),
-        0,
-      );
-    expect(Math.abs(goc_(1) - goc_(4)), "lá xiên").toBeGreaterThanOrEqual(0.7);
     // 179: ô vuông màu chính cách nhau bằng rãnh sẫm, giấy bạc răng cưa, vỏ màu phụ có đai trắng
     const sc = o0("179");
     const [oS, bacS, daiS, voS] = [
