@@ -46037,6 +46037,141 @@
         }
       ]
     },
+    "YP-183": {
+      "doi_tuong": "Y phục: Kim điều bào (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-183/T.png",
+          "chu_thich": "hộp khoai tây chiên que vàng so le. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "YP-184": {
+      "doi_tuong": "Y phục: Bính tam quần (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-184/T.png",
+          "chu_thich": "miếng bánh nướng phủ phô mai, xúc xích. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "YP-185": {
+      "doi_tuong": "Y phục: Hà mã bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-185/T.png",
+          "chu_thich": "đầu hà mã mõm bè, hai răng trắng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "YP-186": {
+      "doi_tuong": "Y phục: Thái đản bào (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "YP-186/T.png",
+          "chu_thich": "quả trứng tô màu dải gấp khúc. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6; nhuộm được hai màu",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "MU-130": {
+      "doi_tuong": "Mũ: Thiên du khôi (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-130/T.png",
+          "chu_thich": "mũ phi hành gia kính xanh, vòng cổ vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "MU-131": {
+      "doi_tuong": "Mũ: Tuyết cầu mạo (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-131/T.png",
+          "chu_thich": "quả cầu tuyết có cây thông, đế vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "MU-132": {
+      "doi_tuong": "Mũ: Lê quả mạo (nam và nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "MU-132/T.png",
+          "chu_thich": "quả lê vàng xanh có cuống và lá. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "AC-85": {
+      "doi_tuong": "Áo choàng: Phong diên phi phong (nam)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-85/T.png",
+          "chu_thich": "cánh diều hình thoi, đuôi nơ vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
+    "AC-86": {
+      "doi_tuong": "Áo choàng: Kim ngư phi phong (nữ)",
+      "nhom": "NV",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "AC-86/T.png",
+          "chu_thich": "bể kính tròn nuôi cá vàng. Khung 40x52: đứng 4, đi phải 6, đi xuống 6, đi lên 6",
+          "co_goc": [40, 52],
+          "so_khung": 22,
+          "ngay": "2026-12-27"
+        }
+      ]
+    },
     "TOC-193": {
       "doi_tuong": "Kiểu tóc hùng kê kế (nam)",
       "nhom": "NV",

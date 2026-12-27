@@ -163,8 +163,8 @@ export const MU_TP41 = {
         (t) =>
           R *
           (t < 0.42
-            ? 1.34 * Math.sqrt(1 - ((0.42 - t) / 0.42) ** 2 * 0.72)
-            : 1.34 - 1.0 * (t - 0.42)),
+            ? 1.34 * Math.sqrt(1 - ((0.42 - t) / 0.42) ** 2 * 0.86)
+            : 1.34 - 1.5 * (t - 0.42)),
         MAIN,
         50,
         5,
@@ -217,7 +217,7 @@ export const MU_TP41_MAU = {
 };
 
 export const CHOANG_TP41 = {
-  // nhện lớn màu phụ thả mình từ sợi tơ trắng, vân trắng trên lưng, nanh vàng
+  // nhện đen lớn thả mình từ sợi tơ trắng, vân màu phụ trên lưng, mắt trắng, nanh vàng
   83: {
     ten: "Tri thù phi phong",
     id: "cloak_nhen",
@@ -229,19 +229,19 @@ export const CHOANG_TP41 = {
     ve: tranh(
       [
         ".......ww.......",
-        "..s....ww....s..",
-        ".s.s..ssss..s.s.",
-        "s...ssswwssS...s",
-        "s.ssssswwsssss.s",
-        ".s..sswwwwsS..s.",
-        "s..sssswwssSs..s",
-        "s.s.sssssssS.s.s",
-        ".s.ssssssssSs.s.",
-        "..s..skssks..s..",
-        ".s...skssks...s.",
-        ".s....ssss....s.",
-        "s.....g..g.....s",
-        "s..............s",
+        ".......ww.......",
+        "..k....ww....k..",
+        ".k.k..kkkk..k.k.",
+        "k..kkkkkkkkkk..k",
+        "k...kkksskkk...k",
+        "..kkkkksskkkkk..",
+        ".k..kkkkkkkk..k.",
+        "k..kkkksskkkk..k",
+        "k.k.kkkkkkkk.k.k",
+        "..k..kkkkkk..k..",
+        ".k...kwkkwk...k.",
+        ".k....kkkk....k.",
+        "......g..g......",
         "................",
       ],
       8,
@@ -282,7 +282,7 @@ export const CHOANG_TP41 = {
     ),
   },
 };
-export const CHOANG_TP41_MAU = { 83: [0x484060, 0xe05050], 84: [0x509078, 0xe06050] };
+export const CHOANG_TP41_MAU = { 83: [0xa098b8, 0xe05050], 84: [0x509078, 0xe06050] };
 
 export const MA_OUTFIT_TP41 = Object.keys(OUTFITS_TP41);
 export const MA_MU_TP41 = Object.keys(MU_TP41);
