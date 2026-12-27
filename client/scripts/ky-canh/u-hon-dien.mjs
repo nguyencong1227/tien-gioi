@@ -108,21 +108,37 @@ function tang(nua, caoThan, lo, seed, dinh, sang) {
   return vien(t, MUC);
 }
 
-/** Chính điện đổ nát: nền gạch vỡ đáy, sáu cột (hai cột gãy), mái thủng lỗ lớn để lửa hồn bốc lên, cửa lớn cháy sáng. */
+/** Chính điện đổ nát: nền gạch vỡ đáy, sáu cột (hai cột gãy), mái thủng. Lòng điện TỐI, xà gãy chắn ngang cửa, treo một ngọn đèn hồn: cửa sáng trông như lối vào mà không vào được (mục 116.7). */
 function chinhDien(sang) {
   const t = new Tranh(132, 106);
   const cx = 66;
   const yD = 78;
-  // tường trong tối, cửa lửa hồn
+  // tường trong tối, lòng cửa tối hẳn; đèn hồn chỉ hắt một quầng nhỏ quanh nó
   hop(t, 20, 40, 111, yD, (x, y) => tron(gach(5)(x, y), MUC, 0.42));
   for (let y = 46; y <= yD; y++)
     for (let x = cx - 14; x < cx + 14; x++) {
       const u = (x + 0.5 - cx) / 14;
       if (y < 46 + 9 * (1 - Math.sqrt(Math.max(0, 1 - u * u)))) continue;
-      const lua = Math.sin(x * 0.7 + sang * 6.28) + Math.sin(y * 0.45 - sang * 6.28 + x * 0.2);
-      const q = (yD - y) / 32 + Math.abs(u) * 0.5 - lua * 0.13;
-      t.px(x, y, HON[q < 0.3 ? 4 : q < 0.55 ? 3 : q < 0.85 ? 2 : q < 1.1 ? 1 : 0]);
+      const d = Math.hypot(x + 0.5 - cx, y + 0.5 - 60) + Math.sin(sang * 6.28) * 0.8;
+      t.px(x, y, tron(MUC, HON[0], d < 7 ? 0.5 : d < 11 ? 0.26 : 0.06));
     }
+  // xà gãy chắn chéo cửa
+  for (let k = 0; k < 4; k++)
+    t.net(
+      [
+        [cx - 14, 66 + k],
+        [cx + 13, 74 + k],
+      ],
+      SA[k === 0 ? 3 : k < 3 ? 1 : 0],
+    );
+  // đèn hồn treo giữa cửa
+  hop(t, cx - 1, 46, cx - 1, 54, DONG[1]);
+  hop(t, cx - 4, 55, cx + 2, 56, (x) => DONG[x < cx ? 3 : 1]);
+  hop(t, cx - 3, 57, cx + 1, 62, (x, y) => {
+    const s = Math.abs(x + 1 - cx - Math.sin(sang * 6.28 + y * 0.6) * 0.7);
+    return s < 1.1 ? HON[4] : s < 2 ? HON[3] : HON[2];
+  });
+  hop(t, cx - 4, 63, cx + 2, 63, (x) => DONG[x < cx ? 3 : 1]);
   hop(t, cx - 16, 44, cx - 15, yD, (x) => DONG[x === cx - 16 ? 3 : 1]);
   hop(t, cx + 14, 44, cx + 15, yD, (x) => DONG[x === cx + 14 ? 3 : 1]);
   cot(t, 14, 7, 38, yD, 1);
@@ -161,13 +177,6 @@ function chinhDien(sang) {
       );
   hop(t, 53, 18, 78, 24, (x, y) => tron(gach(9)(x, y), MUC, 0.3));
   mai(t, 65, 23, 19, 9, 4, 10, 0.6, 47);
-  // lửa hồn bốc qua lỗ mái
-  for (let i = 0; i < 70; i++) {
-    const s = ((i / 70 + sang) % 1) * 26;
-    const x = 88 + Math.sin(i * 2.4 + s * 0.25) * (7 - s * 0.18);
-    const y = 34 - s;
-    if (y > 1) t.phu(x, y, HON[s < 9 ? 3 : 2], 0.75 * (1 - s / 27));
-  }
   return vien(t, MUC);
 }
 
