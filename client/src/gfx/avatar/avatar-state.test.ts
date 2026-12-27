@@ -12,7 +12,9 @@ import { AVATAR_ART_L0 } from "./look-assets";
 import {
   avatarStateFor,
   BREAK_WAIT_MS,
+  BREAK_FX_AT_MS,
   breakAnimActive,
+  breakFxDue,
   markBreakShown,
   newBreakAnim,
   avatarStep,
@@ -250,5 +252,16 @@ describe("đột phá (`dot_pha`)", () => {
     expect(b.until).toBe(het);
     expect(breakAnimActive(b, het - 1)).toBe(true);
     expect(breakAnimActive(b, het)).toBe(false);
+  });
+
+  it("đột phá: hiệu ứng đi kèm chờ hình lên rồi mới tính giờ, phát đúng lúc bung khí", () => {
+    const b = newBreakAnim(1000);
+    b.fx = () => {};
+    expect(breakFxDue(b, 1900)).toBe(false); // hình chưa tải xong
+    markBreakShown(b, 1500);
+    expect(breakFxDue(b, 1500 + BREAK_FX_AT_MS - 5)).toBe(false);
+    expect(breakFxDue(b, 1500 + BREAK_FX_AT_MS)).toBe(true);
+    b.fx = undefined; // đã phát
+    expect(breakFxDue(b, 1500 + BREAK_FX_AT_MS)).toBe(false);
   });
 });

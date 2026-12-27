@@ -106,10 +106,14 @@ describe("tư thế niệm chiêu + nhuộm vệt theo hệ (#2365 PR 4)", () =>
 
   it("đột phá: tin `levelup` có `major` đánh dấu NGƯỜI đột phá; giờ chạy tính khi hàng `dot_pha` lên hình; đi / niệm chiêu thì bỏ hẳn", () => {
     expect(scene).toContain("if (m.major) this.markBreakthrough(this.players.get(m.by));");
-    expect(scene).toContain("if (this.avatar && e && !getQuality().reducedMotion)");
     expect(scene).toContain(
-      'if (e.breakAnim && f.state === "dot_pha") markBreakShown(e.breakAnim, this.time.now);',
+      "if (this.avatar && e?.avatarShown && e.root.visible && !getQuality().reducedMotion)",
     );
+    expect(scene).toMatch(
+      /if \(f\.state !== "dot_pha"\) this\.dropBreakAnim\(e\);[^\n]*\n\s*else \{\s*markBreakShown\(e\.breakAnim, this\.time\.now\);\s*if \(breakFxDue\(e\.breakAnim, this\.time\.now\)\)/,
+    );
+    expect(scene).toMatch(/if \(breaking\) breaking\.fx = show;\s*else show\(\);/);
+    expect(scene).toMatch(/e\.breakAnim = undefined;\s*fx\?\.\(\);/);
     expect(scene).toMatch(/state !== "idle" \|\| casting \|\| !breakAnimActive\(e\.breakAnim/);
     // hết chờ TRƯỚC khi bộ điều khiển thả hàng cũ: người không chớp về bản dựng sẵn trong lúc tờ đang tải
     expect(BREAK_WAIT_MS).toBeLessThan(AVATAR_HOLD_MS);

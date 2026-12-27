@@ -35,7 +35,17 @@ export interface BreakAnim {
   waitUntil: number;
   /** Mốc hết lượt, có từ lúc hàng `dot_pha` lên hình. */
   until?: number;
+  /** Hiệu ứng đi kèm (KN-02 hoặc hạt) chưa phát: chờ tới khung khí bung, bị ngắt thì phát ngay. */
+  fx?: () => void;
 }
+const breakMs = (): number => {
+  const a = avatarAnimOf("dot_pha")!;
+  return Math.round((a.frames * 1000) / a.fps);
+};
+/** Phát KN-02 sau khi động tác bắt đầu chừng này: hai khung tụ khí của nó xong đúng lúc người bung khí (khung 9 của động tác, 110 ms mỗi khung). */
+export const BREAK_FX_AT_MS = 9 * 110 - 2 * 110;
+export const breakFxDue = (b: BreakAnim, now: number): boolean =>
+  b.fx !== undefined && b.until !== undefined && now >= b.until - breakMs() + BREAK_FX_AT_MS;
 export const BREAK_WAIT_MS = 1200;
 export const newBreakAnim = (now: number): BreakAnim => ({ waitUntil: now + BREAK_WAIT_MS });
 export const breakAnimActive = (b: BreakAnim | undefined, now: number): boolean =>
@@ -43,8 +53,7 @@ export const breakAnimActive = (b: BreakAnim | undefined, now: number): boolean 
 /** Gọi khi cảnh vừa phát hàng `dot_pha`: lần đầu thì bắt đầu tính đủ một lượt, các lần sau không đổi. */
 export function markBreakShown(b: BreakAnim, now: number): void {
   if (b.until !== undefined) return;
-  const a = avatarAnimOf("dot_pha")!;
-  b.until = now + Math.round((a.frames * 1000) / a.fps);
+  b.until = now + breakMs();
 }
 
 /**
