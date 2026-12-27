@@ -191,6 +191,21 @@ describe("BossMoments", () => {
     expect(imgs[1]).toMatchObject({ Depth: [261], Scale: [1.5] });
   });
 
+  it("neo của tờ đặt đúng CHÂN trùm (gốc của thân là giữa hình), cả lúc đi lẫn khi gục", () => {
+    const { bm, imgs, body } = gia("high");
+    const b = body(100, 200);
+    bm.want("yeu_vuong");
+    const m = { dist: 300, hp: 9, maxHp: 9, settledMs: 9999 };
+    expect(bm.appear("yeu_vuong", b, m, 0, 21)).toBe(true);
+    expect(imgs[0]).toMatchObject({ Position: [100, 221], Depth: [201] });
+    b.y = 240;
+    bm.update(100);
+    expect(imgs[0]).toMatchObject({ Position: [100, 261] });
+    // cảnh đưa vị trí chân (bóng) vào cả ba khoảnh khắc
+    const goi = scene.match(/bossMoments\?\.(?:play|appear)\([^;]*?shadow\?\.y/g) ?? [];
+    expect(goi).toHaveLength(3);
+  });
+
   it("quá số tờ cùng lúc thì bỏ tờ cũ nhất, và trùm đang ẩn của nó hiện lại ngay", () => {
     const { bm, tex, body } = gia("mid");
     const [a, b] = [body(), body()];
@@ -243,8 +258,8 @@ describe("canh nối mã ở WorldScene.ts", () => {
   it("ba lúc đều gọi, gục không có tờ thì giữ hạt cũ", () => {
     co(
       /if \(def\.boss\) \{[^}]*const settledMs = this\.time\.now - this\.momentsFrom;\s*this\.bossMoments\?\.appear\(/,
-      /if \(!this\.bossMoments\?\.play\(e\.monKind, "fall", e\.root, this\.time\.now\)\)\s*this\.fx\.play\(death\.recipe/,
-      /this\.bossMoments\?\.play\(boss\.monKind, "phase", boss\.root, this\.time\.now\)/,
+      /if \(!this\.bossMoments\?\.play\(e\.monKind, "fall", e\.root, this\.time\.now, e\.shadow\?\.y\)\)\s*this\.fx\.play\(death\.recipe/,
+      /this\.bossMoments\?\.play\(boss\.monKind, "phase", boss\.root, this\.time\.now, boss\.shadow\?\.y\)/,
       /\n {4}this\.bossMoments\?\.update\(now\);/,
     );
   });
