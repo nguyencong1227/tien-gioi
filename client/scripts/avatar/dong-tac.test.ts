@@ -17,7 +17,6 @@ import {
   LOOKS,
   OUTFIT_BAC,
   OUTFITS_NT,
-  rampOf,
 } from "./compose.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import {
@@ -47,7 +46,7 @@ import { MA_HAI } from "./hai.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { MA_SHOP } from "./shop.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
-import { MARKER } from "./layers.mjs";
+import { MARKER, PART } from "./layers.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { MA_PHU_KIEN } from "./phu-kien.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
@@ -308,7 +307,7 @@ describe("ra chiêu cử động cả người (QUYET_DINH_M3 mục 106 điểm 
             let khac = 0;
             for (let k = 3; k < hinh[i].data.length; k += 4)
               if (!hinh[i].data[k] !== !hinh[j].data[k]) khac++;
-            expect(khac, `${ds[i]} / ${ds[j]} ${d}`).toBeGreaterThan(90);
+            expect(khac, `${ds[i]} / ${ds[j]} ${d}`).toBeGreaterThan(d === "up" ? 60 : 90); // sau lưng: tóc và vạt che gần hết chân
           }
       }
   });
@@ -450,38 +449,83 @@ describe("áo dài phủ tự nhiên (QUYET_DINH_M3 mục 102.3)", () => {
               expect(rong(day) / rong(day - 4), `${id} ${g} ${a} ${d} ${f}`).toBeGreaterThan(0.7);
             }
   });
-  it("đứng yên phủ kín hài (tối đa 3 điểm); đi, chạy ló mũi hài ở MỌI khung nhìn ngang, không quá 24 điểm", () => {
-    // hai màu không lớp nào khác dùng: đếm đúng điểm hài còn thấy sau khi ghép
-    const haiMau = [0x00ff00, 0xff00ff];
-    const mau = new Set(haiMau.flatMap((c) => rampOf(c) as number[]));
-    const lo = (g: string, id: string, d: string, a: string, f: number) => {
-      const look = { ...LOOKS[g], outfit: id, hai: "1", haiMau, kiem: null };
-      const { data } = composeFrame(S, look, d, a, f, tuThe(a, f, d));
-      let n = 0;
-      for (let i = 0; i < data.length; i += 4)
-        if (data[i + 3] && mau.has((data[i] << 16) | (data[i + 1] << 8) | data[i + 2])) n++;
-      return n;
-    };
-    for (const id of ["dao_bao", "phap_y", "kim_van", "vu_y", "tien_bao"])
+  it("đứng, đi, chạy: gấu áo cách đất đúng bốn điểm, thấy bàn chân mà không thấy ống chân (mẫu hài, mục 115)", () => {
+    for (const id of ["vai_tho", "dao_bao", "phap_y", "kim_van", "vu_y", "tien_bao"])
       for (const g of ["nam", "nu"])
         for (const d of DIRS)
-          for (let f = 0; f < 8; f++) {
-            expect(lo(g, id, d, "idle", f), `${id} ${g} đứng ${d} ${f}`).toBeLessThanOrEqual(3);
-            for (const a of ["walk", "run"]) {
-              const n = lo(g, id, d, a, f);
-              expect(n, `${id} ${g} ${a} ${d} ${f}`).toBeLessThanOrEqual(24);
-              if (d === "right") expect(n, `${id} ${g} ${a} ${d} ${f}`).toBeGreaterThanOrEqual(5);
+          for (const a of ["idle", "walk", "run"])
+            for (let f = 0; f < 8; f++) {
+              const nhan = `${id} ${g} ${a} ${d} ${f}`;
+              const { parts } = frameLayers(
+                S,
+                { ...LOOKS[g], outfit: id },
+                d,
+                a,
+                f,
+                tuThe(a, f, d),
+              );
+              const [ao, hai, than] = ["outfit", "boots", "body"].map((l) => parts[l].layer);
+              const day = Math.floor(ao.ramp.findLastIndex((r: number) => r >= 0) / S.W);
+              // nhịp bay của chạy: áo vải thô không với tới, hở thêm nhiều nhất một điểm
+              expect([4, 5], nhan).toContain(S.ground - 1 - day);
+              if (a !== "run") expect(S.ground - 1 - day, nhan).toBe(4);
+              let [chan, ho] = [0, 0];
+              for (let i = 0; i < ao.ramp.length; i++) {
+                if (ao.ramp[i] >= 0) continue;
+                if (hai.ramp[i] >= 0) chan++;
+                else if (than.ramp[i] >= 0 && [PART.LEG_R, PART.LEG_L].includes(than.part[i])) ho++;
+              }
+              expect(chan, nhan).toBeGreaterThanOrEqual(12);
+              expect(ho, `${nhan}: ống chân hở`).toBe(0);
             }
-          }
   });
-  it("áo ngắn (vải thô nam, võ phục) giữ dáng cũ, không bị kéo dài", () => {
-    for (const id of ["vai_tho", "9"]) {
-      const look = { ...LOOKS.nam, outfit: id };
-      const P = tuThe("walk", 2, "down");
-      const hinh = (phu: boolean) =>
-        frameLayers(S, look, "down", "walk", 2, { ...P, phu }).parts.outfit.layer.ramp;
-      expect(hinh(true)).toEqual(hinh(false));
-    }
+  it("áo ngắn mặc với quần (võ phục, dạ hành...) giữ vạt ngắn; áo vải thô kéo dài che cổ chân", () => {
+    const vat = (id: string, phu: boolean) => {
+      const P = { ...tuThe("walk", 2, "down"), phu };
+      const L = frameLayers(S, { ...LOOKS.nam, outfit: id }, "down", "walk", 2, P).parts.outfit
+        .layer;
+      return L.ramp.filter((r: number, i: number) => r >= 0 && L.part[i] === PART.SKIRT).length;
+    };
+    for (const id of ["9", "13", "22", "25"]) expect(vat(id, true), id).toBe(vat(id, false));
+    expect(vat("vai_tho", true)).toBeGreaterThan(vat("vai_tho", false) + 15);
+  });
+  it("áo ngắn: ống quần nối liền tới hài ở mọi hướng, không trơ da chân, không đè lên hài", () => {
+    for (const id of ["9", "13", "25"])
+      for (const g of ["nam", "nu"])
+        for (const d of [...DIRS, "down_right", "up_right"])
+          for (const a of ["idle", "walk", "run", "slash", "cast_thrust", "cast_thrust_cao"])
+            for (let f = 0; f < DONG_TAC[a].khung; f++) {
+              const nhan = `${id} ${g} ${a} ${d} ${f}`;
+              const { parts } = frameLayers(
+                S,
+                { ...LOOKS[g], outfit: id },
+                d,
+                a,
+                f,
+                tuThe(a, f, d),
+              );
+              const [ao, hai, than] = ["outfit", "boots", "body"].map((l) => parts[l].layer);
+              let [ho, thay] = [0, 0];
+              // hàng trên cùng của từng chiếc hài
+              const mieng = new Map<number, [number, number[]]>();
+              for (let i = 0; i < ao.ramp.length; i++) {
+                const [x, y] = [i % S.W, Math.floor(i / S.W)];
+                if (hai.ramp[i] >= 0) {
+                  if (ao.ramp[i] < 0) thay++;
+                  const m = mieng.get(hai.part[i]) ?? [y, []];
+                  if (m[0] === y) m[1].push(x);
+                  mieng.set(hai.part[i], m);
+                } else if (ao.ramp[i] < 0 && than.ramp[i] >= 0)
+                  if ([PART.LEG_R, PART.LEG_L].includes(than.part[i])) ho++;
+              }
+              expect(ho, `${nhan}: da chân`).toBe(0);
+              expect(thay, `${nhan}: hài thấy được`).toBeGreaterThanOrEqual(12);
+              for (const [y, xs] of mieng.values())
+                expect(
+                  xs.some((x) => ao.at(x, y - 1) >= 0 || ao.at(x, y) >= 0),
+                  `${nhan}: ống quần rời hài`,
+                ).toBe(true);
+            }
   });
 });
 
@@ -502,8 +546,8 @@ describe("mọi lớp đang có đều mặc được", () => {
           if (im.data[i + 3] !== 255 || !CO_DINH.has(c))
             throw new Error(`${lop} ${JSON.stringify(look)} ${g} ${a} ${d} ${f}: màu lẻ`);
         }
-        // hài 4 trở lên: ngồi, ngã sấp nhìn từ trước thì thân che hết bàn chân
-        if (!dem && lop === "boots" && +(look.hai ?? 1) > 3 && d.startsWith("down") && tuThe(a, f, d).ngoi) return; // prettier-ignore
+        // ngồi, ngã sấp nhìn từ trước thì thân che hết bàn chân
+        if (!dem && lop === "boots" && d.startsWith("down") && tuThe(a, f, d).ngoi) return; // prettier-ignore
         if (dem < 6) throw new Error(`${lop} ${JSON.stringify(look)} ${g} ${a} ${d} ${f}: rỗng`);
       });
   };
