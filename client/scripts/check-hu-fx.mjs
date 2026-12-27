@@ -11,6 +11,7 @@
 //   - bẫy (`fx trap`, L2b-3b): sprite ở tâm bẫy giữ khung CHỜ 0, `fxEnd pop` phát cảnh nổ (khung >= 1) rồi trả pool; tượng (`fx totem`): cỡ cố định ở chân, độ sâu y + 1, vòng 2..7, `fxEnd gone` trả pool;
 //   - chuỗi sét (`fx chain`, L2b-3c): MỘT sprite mỗi đoạn, đoạn nảy sau ẩn tới giờ rồi hiện (xoay theo đoạn), hết khung trả về pool, hạt vẫn phát;
 //   - giảm chuyển động (`tg_reduced_motion=1`): không sprite, KHÔNG tải tờ, `limited` tăng, hạt vẫn phát;
+//   - tờ VẬT ĐỨNG (cờ `dung`, #3332): tám hướng không xoay, lật ngang khi đánh sang trái, đánh ngang trùng chỗ với cách vẽ cũ;
 //   - không lỗi JS trên trang. Có thể chụp ảnh: `--shots <thư mục>`.
 // Phục vụ `client/dist` bằng máy chủ tĩnh của script: chạy `npm run build -w client` trước.
 //   node client/scripts/check-hu-fx.mjs [--shots /tmp/tg-b-shots] [--slow-frame <ms>]
@@ -67,6 +68,8 @@ const SHOTS = argOf("--shots", "");
 /** Chiêu có tờ HU: nón (depth theo y), vùng đặt đất (depth cố định dưới lớp báo trước), ba chiêu để thử trần kho. */
 const CONE = ["hoa_van_kiem", "cone"];
 const GROUND = ["cuu_cung_khon_sat", "ground"];
+/** Nón có tờ VẬT ĐỨNG (chuông, #3332). */
+const DUNG = ["chuong_vu_phong_lam", "cone"];
 const THREE = ["hoa_van_kiem", "ung_trao", "bon_thach_quyen"];
 /** Ứng viên cho ca "người khác dùng chiêu CHƯA nạp" (có tờ HU; lọc động những chiêu thanh chiêu mock đã tải sẵn). */
 const CHUA_NAP = [
@@ -235,7 +238,10 @@ try {
       const h1 = sc.hu.stats(), a1 = window.__fx.stats().admitted;
       const sprites = sc.children.list
         .filter((o) => o.type === "Sprite" && o.visible && typeof o.texture?.key === "string" && o.texture.key.startsWith("hu-"))
-        .map((o) => ({ key: o.texture.key, depth: o.depth, scale: o.scaleX, sy: o.scaleY, x: o.x, y: o.y, dx: o.x - sc.predX, dy: o.y - sc.predY }));
+        .map((o) => ({ key: o.texture.key, depth: o.depth, scale: o.scaleX, sy: o.scaleY, x: o.x, y: o.y, dx: o.x - sc.predX, dy: o.y - sc.predY,
+          rot: o.rotation, ...(() => { const g = Math.cos(o.rotation), h = Math.sin(o.rotation);
+            const ox = (0.5 - o.originX) * o.width * o.scaleX, oy = (0.5 - o.originY) * o.height * o.scaleY;
+            return { cx: o.x + ox * g - oy * h - sc.predX, cy: o.y + ox * h + oy * g - sc.predY }; })() }));
       return { played: h1.played - h0.played, limited: h1.limited - h0.limited, notReady: h1.notReady - h0.notReady,
         active: h1.active, admitted: a1 - a0, sprites, px: sc.predX, py: sc.predY };
     })()`);
@@ -321,6 +327,57 @@ try {
         Math.abs(dyLen + HU_ANCHOR_LIFT + HEAD_CLEAR_MAX) <= 1.5,
       `nhìn lên nâng gốc hình nón khỏi đầu: neo cách người dùng ${dyLen?.toFixed(1)} px (mong đợi ${-HU_ANCHOR_LIFT - HEAD_CLEAR_MAX}), nhìn ngang ${dyNgang?.toFixed(1)} (mong đợi ${-HU_ANCHOR_LIFT})`,
     );
+
+    // vật đứng (cờ `dung`, #3332): tám hướng không xoay, đánh sang trái lật ngang, hình nằm về phía đánh; đánh ngang trùng chỗ với cùng tờ khi bỏ cờ
+    {
+      check(await preload([DUNG]), `tờ vật đứng nạp xong: ${DUNG[0]}`);
+      const datCo = (co) =>
+        evalJs(
+          `(() => { window.__scene.huTex.get("${DUNG[0]}").info.dung = ${co ? "true" : "undefined"}; return 1; })()`,
+        );
+      const phat = async (angle) => {
+        await settle();
+        return (await burst([{ skill: DUNG[0], by: "me", angle, range: 118 }])).sprites[0];
+      };
+      const gan = (a, b) => Math.abs(a - b) <= 1;
+      const sai = [];
+      await datCo(true);
+      for (let k = 0; k < 8; k++) {
+        const a = (k * Math.PI) / 4;
+        const s = await phat(a);
+        const trai = k >= 3 && k <= 5;
+        const truoc = s ? s.cx * Math.cos(a) + (s.cy + HU_ANCHOR_LIFT) * Math.sin(a) : -1;
+        // k = 6 (thẳng lên) đi ngay sau k = 5 (chéo trái): giữ bên trái, không lật lại
+        const lat = trai || k === 6;
+        // k = 2 (thẳng xuống) đi sau k = 1 (chéo phải): giữ bên phải
+        if (!s || Math.abs(s.rot) > 1e-6 || s.sy <= 0 || s.scale < 0 !== lat || truoc <= 5)
+          sai.push(`${k}: ${JSON.stringify(s)}`);
+        if (k % 2 === 0) {
+          await frames(3);
+          await shot(`${q}-dung-${k}`);
+        }
+      }
+      check(
+        sai.length === 0,
+        `vật đứng: 8/8 hướng đứng thẳng, lật đúng bên, về phía đánh ${sai.join(" ")}`,
+      );
+      const co = [await phat(0), await phat(Math.PI)];
+      await datCo(false);
+      const khong = [await phat(0), await phat(Math.PI)];
+      const len = await phat(-Math.PI / 2);
+      check(
+        [0, 1].every((i) => gan(co[i].cx, khong[i].cx) && gan(co[i].cy, khong[i].cy)),
+        `đánh ngang trái / phải: tâm hình trùng cách vẽ cũ (${co.map((s) => `${s.cx.toFixed(1)},${s.cy.toFixed(1)}`).join(" | ")})`,
+      );
+      check(
+        Math.abs(Math.abs(len.rot) - Math.PI / 2) < 1e-3,
+        `đối chứng: bỏ cờ thì đánh lên xoay hình như cũ (${len.rot.toFixed(2)} rad)`,
+      );
+      await datCo(true);
+      // bậc Thấp kho chỉ giữ 2 tờ: tờ vừa thử đã đẩy một tờ ra, mở lại trang để các ca sau có kho sạch
+      await open(q, false);
+      check(await preload([CONE, GROUND]), "mở lại trang, nạp lại hai tờ của các ca sau");
+    }
 
     await settle();
     const both = await burst([

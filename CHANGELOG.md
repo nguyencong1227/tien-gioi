@@ -6,6 +6,7 @@
 
 ### Người chơi
 
+- **Hiệu ứng vật đứng không còn nằm ngang (N, dữ liệu của I, #3332):** mười ba chiêu vẽ một vật có trên có dưới (nến, chuông, sóng, núi, rắn...) giữ hình đứng thẳng khi đánh lên, xuống hoặc chéo; đánh sang trái thì lật ngang.
 - **Trạng thái có lợi hiện trên người, dấu hệ có hình riêng (N, #2944, QUYET_DINH_M3 mục 116):** hộ thể, tăng tốc, hồi phục, hộ đạo, cường lực, vận khí, phù tốc chiêu và phù chín hệ có hình động quanh nhân vật của mình; dấu hệ trên đầu quái là đĩa màu có hình của hệ. Ô chữ ở góc màn hình giữ nguyên; bậc Thấp như cũ.
 - **Phù và dấu của mọi hệ có hình trên HUD (N nối, I vẽ, #3151, QUYET_DINH_M3 mục 116):** tám hệ ngoài Hỏa trước đây chỉ có ô chữ, nay có huy hiệu riêng đứng cạnh tên và số giây.
 - **Động tác đột phá cảnh giới (N, #3115, QUYET_DINH_M3 mục 116):** đột phá thành công khi đang đứng yên thì nhân vật ngồi xuống vận khí, nhấc khỏi mặt đất, khí bung ra rồi đáp xuống; đài sen vàng nở đúng lúc khí bung. Đi, đánh hay trúng đòn thì động tác dừng ngay.
