@@ -5,11 +5,11 @@ import { DA, DONG, MUC, to } from "../ky-canh/do-tran.mjs";
 import { hop, vien } from "../ky-canh/net-chung.mjs";
 import { chon, cuaVao, den, DEN, mai, O, van } from "./nha-vung.mjs";
 
-const TUNG = [0x2a2322, 0x4b3a32, 0x6d5646, 0x937760, 0xbfa386];
-const DA_AI = [0x3a4048, 0x565e68, 0x757e88, 0x98a0a6, 0xc2c8c8];
-const NGOI_AI = [0x22262e, 0x363d48, 0x505a66, 0x727e8a, 0xa2aeb4];
+export const TUNG = [0x2a2322, 0x4b3a32, 0x6d5646, 0x937760, 0xbfa386];
+export const DA_AI = [0x3a4048, 0x565e68, 0x757e88, 0x98a0a6, 0xc2c8c8];
+export const NGOI_AI = [0x22262e, 0x363d48, 0x505a66, 0x727e8a, 0xa2aeb4];
 /** Đá hộc xếp so le, mạch tối; `R` bảng năm sắc. */
-const daXay =
+export const daXay =
   (R, hat = 1, w = 11, h = 6) =>
   (x, y) => {
     const hang = Math.floor((y + 300) / h);
@@ -21,7 +21,7 @@ const daXay =
     );
   };
 /** Cờ tam giác bay trên cán. */
-function co(t, x, y, cao, R, h = 1) {
+export function co(t, x, y, cao, R, h = 1) {
   hop(t, x, y, x, y + cao, TUNG[3]);
   for (let i = 0; i < 13; i++)
     for (let j = 0; j < 9 - i * 0.65; j++) {
@@ -239,7 +239,7 @@ export function leuQuy({ rong = 4, mau = "tim", hang = "lo", hat = 1 } = {}) {
   return vien(t, 0x120e1a);
 }
 
-const THEP = [0x3c4654, 0x66788a, 0x94a8b6, 0xc4d4da, 0xf4fbfc];
+export const THEP = [0x3c4654, 0x66788a, 0x94a8b6, 0xc4d4da, 0xf4fbfc];
 /** Kiếm cắm đứng, mũi xuống đất: `h` chiều cao, `gay` = gãy mất đầu chuôi. Chân kiếm ở (x, y). */
 function kiem(t, x, y, h, gay, nghieng = 0) {
   const X = (k) => x + nghieng * (k / h);
