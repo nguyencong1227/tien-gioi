@@ -20,6 +20,10 @@ export class MomentQueue {
     if (!this.has(id)) this.items.push({ id, from: now + delay, until: now + MOMENT_WAIT_MS });
   }
 
+  get empty(): boolean {
+    return this.items.length === 0;
+  }
+
   has(id: PlayerMoment): boolean {
     return this.items.some((q) => q.id === id);
   }

@@ -12,6 +12,9 @@ import {
   PIP_ROW_Y,
   PIP_ROW_Y_BOSS,
   drawPips,
+  MARK_ICON_R,
+  markRow,
+  PIP_R,
   pipRowTop,
   pipsLabel,
   pipsOf,
@@ -31,7 +34,7 @@ import { CtTextures } from "../gfx/fx/ct-textures";
 import { HuLayer } from "../gfx/fx/hu-layer";
 import { NpcDtLayer } from "../gfx/npc/npc-dt-layer";
 import { HuTextures } from "../gfx/fx/hu-textures";
-import { TrLayer, type TrSceneLike } from "../gfx/fx/tr-layer";
+import { TrLayer, type TrOwn, type TrSceneLike } from "../gfx/fx/tr-layer";
 import { TrTextures } from "../gfx/fx/tr-textures";
 import { parsePersist, parsePersistEnd, persistPlan, planPersistPop } from "../gfx/fx/persist-fx";
 import { planWindup, type WindupPlan } from "../gfx/fx/windup-fx";
@@ -329,6 +332,7 @@ import {
   avatarWantedState,
   breakAnimActive,
   breakFxDue,
+  breakFxStale,
   markBreakShown,
   newBreakAnim,
   type BreakAnim,
@@ -5925,15 +5929,17 @@ export class WorldScene extends Phaser.Scene {
       const veil = isMe ? this.playerMoments?.veil(e.root) : undefined;
       if (isMe) {
         e.root.setAlpha(veil?.body ? 0 : p.dead ? 0.35 : 1);
-        // Dấu hiệu trạng thái CÓ HẠI của chính mình (TR lát 2): máy chủ chỉ gửi danh sách cho chủ (`StatusMsg`), người khác không có `fx` công khai nên chỉ mình thấy hình.
+        // Dấu hiệu trạng thái của chính mình (TR, cả có lợi): máy chủ chỉ gửi danh sách cho chủ (`StatusMsg`), người khác không có `fx` công khai nên chỉ mình thấy hình.
         // Không dính gì thì `sync(..., 0)` chỉ tra một WeakMap (không cấp phát); huy hiệu DOM của mình vẫn là kênh chính, hình chỉ là dấu thêm trên thân.
         let mask = 0;
+        let own: TrOwn | undefined;
         if (!this.status.empty) {
           const ids: string[] = [];
+          own = { ids, sprite: e.sprite };
           for (const st of this.status.active(performance.now())) ids.push(st[0]);
           mask = statusMask(ids);
         }
-        this.trLayer.sync(e.root, mask, PLAYER_RADIUS);
+        this.trLayer.sync(e.root, mask, PLAYER_RADIUS, own);
       }
       const showAura = Boolean(p.meditating && !lowFx);
       e.aura!.setVisible(showAura);
@@ -6538,24 +6544,29 @@ export class WorldScene extends Phaser.Scene {
       e.lastMarkAt = this.time.now;
     }
     const ready = trReady & mask;
-    const key = (mask * 16 + mk) * 128 + ready;
+    // dấu hệ có hình (TR-16) thì đứng cuối hàng chấm thay vòng màu; chưa nạp / bậc Thấp thì vẫn vòng màu
+    const markImg = this.trLayer.syncMark(e.root, mk);
+    const key = ((mask * 16 + mk) * 128 + ready) * 2 + (markImg ? 1 : 0);
     if (key === (e.lastFx ?? 0)) return;
     e.lastFx = key;
-    const pips = pipsOf(mask & ~ready, mk);
-    e.pipCount = pips.length;
-    e.pipText = pipsLabel(pips);
+    const all = pipsOf(mask & ~ready, mk);
+    e.pipCount = all.length;
+    e.pipText = pipsLabel(all);
+    e.pipTop = all.length ? pipRowTop(radius, boss) + (markImg ? MARK_ICON_R - PIP_R - 2 : 0) : 0;
+    const pips = markImg ? all.slice(0, -1) : all;
+    const rowY = -radius - (boss ? PIP_ROW_Y_BOSS : PIP_ROW_Y);
+    const row = markRow(pips.length);
+    markImg?.setPosition(row.markX, rowY);
     if (pips.length === 0) {
-      e.pipTop = 0;
       e.statusG?.clear().setVisible(false);
       return;
     }
-    e.pipTop = pipRowTop(radius, boss);
     if (!e.statusG) {
       e.statusG = this.add.graphics();
       e.root.add(e.statusG);
     }
     e.statusG.setVisible(true);
-    drawPips(e.statusG, pips, -radius - (boss ? PIP_ROW_Y_BOSS : PIP_ROW_Y));
+    drawPips(e.statusG, pips, rowY, markImg ? row.pipDx : 0);
     e.pipDraws = (e.pipDraws ?? 0) + 1;
   }
 
@@ -6568,7 +6579,7 @@ export class WorldScene extends Phaser.Scene {
     return {
       n: e.pipCount ?? 0,
       text: e.pipText ?? "",
-      visible: !!e.statusG?.visible,
+      visible: (e.pipCount ?? 0) > 0,
       draws: e.pipDraws ?? 0,
     };
   }
@@ -6659,11 +6670,17 @@ export class WorldScene extends Phaser.Scene {
   private stepTransientFx(now: number) {
     // 0. Báo trước đòn + đạn của quái: vẽ lại theo đồng hồ cảnh (vị trí đạn tính từ lúc bắn, không từ khung)
     this.bossMoments?.update(now);
-    const mine = this.players.get(this.sid)?.root;
-    const busy = !mine || this.playerMoments?.busy(mine) === true; // trả rồi nhận nhiệm vụ kế: phát lần lượt
-    const waiting = this.momentQueue.take(now, busy || this.isReconnecting || ui.isWorldCovered());
-    if (waiting === "portalOut") this.aimTransition();
-    if (waiting) this.playPlayerMoment(waiting, this.sid);
+    // hàng chờ thường trống: khỏi đọc DOM (`isWorldCovered`) mỗi khung
+    if (!this.momentQueue.empty) {
+      const mine = this.players.get(this.sid)?.root;
+      const busy = !mine || this.playerMoments?.busy(mine) === true; // trả rồi nhận nhiệm vụ kế: phát lần lượt
+      const waiting = this.momentQueue.take(
+        now,
+        busy || this.isReconnecting || ui.isWorldCovered(),
+      );
+      if (waiting === "portalOut") this.aimTransition();
+      if (waiting) this.playPlayerMoment(waiting, this.sid);
+    }
     this.playerMoments?.update(now);
     this.melee.update(now);
     this.telegraphs.update(now);
@@ -7188,11 +7205,11 @@ export class WorldScene extends Phaser.Scene {
       e.breakAnim = newBreakAnim(this.time.now);
   }
 
-  /** Thôi động tác đột phá; hiệu ứng đi kèm chưa phát thì phát ngay. */
+  /** Thôi động tác đột phá; hiệu ứng đi kèm chưa phát thì phát ngay (trừ khi đã trễ quá: người đó ở ngoài màn hình suốt lượt). */
   private dropBreakAnim(e: Entity) {
-    const fx = e.breakAnim?.fx;
+    const b = e.breakAnim;
     e.breakAnim = undefined;
-    fx?.();
+    if (b && !breakFxStale(b, this.time.now)) b.fx?.();
   }
 
   private fxLevelUp(x: number, y: number, major: boolean, by: string) {

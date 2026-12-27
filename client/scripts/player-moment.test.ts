@@ -251,7 +251,7 @@ describe("chỗ nối ở WorldScene", () => {
       /if \(ui\.onQuestReward\(m\)\)\s*this\.momentQueue\.push\("questDone", this\.time\.now, QUEST_DONE_DELAY_MS\)/,
       /ui\.showReborn\(m\.kiep\);\s*this\.momentQueue\.push\("rebirth"/,
       /if \(!samePack && !this\.momentQueue\.has\("rebirth"\)\)\s*this\.momentQueue\.push\("portalOut"/,
-      /this\.momentQueue\.take\(now, busy \|\| this\.isReconnecting \|\| ui\.isWorldCovered\(\)\);\s*if \(waiting === "portalOut"\) this\.aimTransition\(\);\s*if \(waiting\) this\.playPlayerMoment\(waiting, this\.sid\);/,
+      /this\.momentQueue\.take\(\s*now,\s*busy \|\| this\.isReconnecting \|\| ui\.isWorldCovered\(\),?\s*\);\s*if \(waiting === "portalOut"\) this\.aimTransition\(\);\s*if \(waiting\) this\.playPlayerMoment\(waiting, this\.sid\);/,
       /playPortalIn\(to: GameMap\) \{\s*this\.aimTransition\(\);/,
       /e\.root\.setAlpha\(veil\?\.body \? 0 : p\.dead \? 0\.35 : 1\);/,
       /!veil\?\.label && labelVisible\(/,

@@ -1,10 +1,10 @@
-// Gói dấu hiệu trạng thái TR-01..07 TRONG GAME (#2987; QUYET_DINH_M3 mục 106.1): `client/public/assets/fx-tr/` là bản SAO BYTE-GIỐNG `docs/art/tu-lam/TR-xx/T.png` (nguồn sinh:
-// `client/scripts/hieu-ung/tr-co-hai.mjs`, Dev I), sinh bằng `npm run tr:dong-goi -w client`. Test canh hai bản không lệch, và mã chưa được người dùng tick KHÔNG vào gói.
+// Gói dấu hiệu trạng thái TR-01..16 TRONG GAME (#2987; QUYET_DINH_M3 mục 106.1): `client/public/assets/fx-tr/` là bản SAO BYTE-GIỐNG `docs/art/tu-lam/TR-xx/T.png` (nguồn sinh:
+// `client/scripts/hieu-ung/tr-co-hai.mjs`, `tr-co-loi.mjs`), sinh bằng `npm run tr:dong-goi -w client`. Test canh hai bản không lệch, và mã chưa được người dùng tick KHÔNG vào gói.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { TR_DRAW_ORDER } from "./gfx/fx/tr-store";
+import { TR_SHEETS } from "./gfx/fx/tr-store";
 
 const repo = (rel: string) => fileURLToPath(new URL(`../../${rel}`, import.meta.url));
 const GAME = repo("client/public/assets/fx-tr");
@@ -23,11 +23,16 @@ describe("gói TR trong game", () => {
     expect(g.kiemGoi()).toEqual([]);
   });
 
-  it("đúng bảy mã đã tick (TR-01..07), mã chưa tick (TR-08..16) KHÔNG nằm trong gói; tên tệp = trạng thái có hình của client", async () => {
+  it("đúng 16 mã đã tick (TR-01..07 ngày 25/12, TR-08..16 ngày 27/12); tên tệp = tờ client biết vẽ", async () => {
     const g = await goi();
-    expect(g.TR_DA_DUYET).toEqual(["TR-01", "TR-02", "TR-03", "TR-04", "TR-05", "TR-06", "TR-07"]);
+    expect(g.TR_DA_DUYET).toHaveLength(16);
+    expect([g.TR_DA_DUYET[0], g.TR_DA_DUYET[8], g.TR_DA_DUYET[15]]).toEqual([
+      "TR-01",
+      "TR-09",
+      "TR-16",
+    ]);
     const files = fs.readdirSync(GAME).sort();
-    expect(files).toEqual([...TR_DRAW_ORDER.map((id) => `${id}.png`), "manifest.json"].sort());
+    expect(files).toEqual([...TR_SHEETS.map((id) => `${id}.png`), "manifest.json"].sort());
     const m = g.dungGoi().manifest;
     expect(
       Object.values(m.sheets)
