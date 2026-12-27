@@ -617,10 +617,10 @@ function maxSheetBytes(dir) {
 }
 
 /**
- * Mặc định khi `perf-budget.json` không khai `static.trFx` (A / B, #2987): kho tờ dấu hiệu trạng thái TR-01..07 theo bậc. Khớp `TR_STORE_CAP_BY_TIER` ở `client/src/gfx/fx/tr-store.ts`
+ * Mặc định khi `perf-budget.json` không khai `static.trFx` (A / B, #2987): kho tờ dấu hiệu trạng thái TR-01..16 theo bậc. Khớp `TR_STORE_CAP_BY_TIER` ở `client/src/gfx/fx/tr-store.ts`
  * (`tr-store.test.ts` canh). Bậc Thấp 0 tờ (giữ chấm cũ): VRAM Thấp sát trần 48 MB.
  */
-export const DEFAULT_TR_FX_LIMITS = { capByTier: { low: 0, mid: 4, high: 7, ultra: 7 } };
+export const DEFAULT_TR_FX_LIMITS = { capByTier: { low: 0, mid: 10, high: 16, ultra: 16 } };
 
 /**
  * Bộ nhớ texture CA XẤU NHẤT của kho tờ dấu hiệu trạng thái (`assets/fx-tr/`) theo bậc: kho giữ tối đa `capByTier[bậc]` tờ, ca xấu nhất là các tờ LỚN NHẤT nằm cùng lúc (không hạ độ
@@ -632,7 +632,8 @@ export function checkTrFxMemory(assetsDir, limits = DEFAULT_TR_FX_LIMITS) {
   const sizes = [];
   if (fs.existsSync(file)) {
     const m = JSON.parse(fs.readFileSync(file, "utf8"));
-    for (const e of Object.values(m.sheets ?? {})) sizes.push(e.w * e.frames * e.h * 4);
+    for (const e of Object.values(m.sheets ?? {}))
+      sizes.push((e.cat ? e.cat.w * e.cat.h : e.w * e.frames * e.h) * 4); // tờ có bảng cắt: chỉ phần có hình lên GPU
   }
   const MB = 1024 * 1024;
   sizes.sort((a, b) => b - a);

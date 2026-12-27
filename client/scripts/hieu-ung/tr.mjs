@@ -1,5 +1,5 @@
 // Bảng DẤU HIỆU TRẠNG THÁI (#2944, mục 100.4): mã `TR-xx` -> `{trang_thai, w, h, so_khung, neo, khung(k) -> Man, cho, ten, chu_thich, dong_tac}`.
-// Mã đã giao người dùng KHÔNG đổi nghĩa; lô mới nối số ở cuối. Chỉ lên trang duyệt, game chưa đọc.
+// Mã đã giao người dùng KHÔNG đổi nghĩa; lô mới nối số ở cuối. Vào game qua `client/scripts/tr-dong-goi.mjs`.
 import { Man, mang } from "./but.mjs";
 import { TR_CO_HAI } from "./tr-co-hai.mjs";
 import { MAU_HE, TR_CO_LOI } from "./tr-co-loi.mjs";

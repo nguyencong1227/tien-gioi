@@ -2247,7 +2247,7 @@ describe("checkTrFxMemory: kho dấu hiệu trạng thái TR (#2987)", () => {
       expect(r.sheetCount).toBe(7);
       expect(r.bytesByTier).toEqual({
         low: 0,
-        mid: 4 * full,
+        mid: 6 * full + 56 * 4 * 44 * 4,
         high: 6 * full + 56 * 4 * 44 * 4,
         ultra: 6 * full + 56 * 4 * 44 * 4,
       });
@@ -2257,6 +2257,17 @@ describe("checkTrFxMemory: kho dấu hiệu trạng thái TR (#2987)", () => {
         mid: full,
       });
       expect(DEFAULT_TR_FX_LIMITS.capByTier.low).toBe(0);
+      // tờ có bảng cắt: tính phần lên GPU, không tính cả dải
+      fs.writeFileSync(
+        path.join(dir, "fx-tr", "manifest.json"),
+        JSON.stringify({ sheets: { p: { w: 56, h: 44, frames: 54, cat: { w: 100, h: 20 } } } }),
+      );
+      expect(checkTrFxMemory(dir).bytesByTier).toEqual({
+        low: 0,
+        mid: 8000,
+        high: 8000,
+        ultra: 8000,
+      });
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

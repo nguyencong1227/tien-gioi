@@ -31,8 +31,8 @@
       "lowScale": 0.25
     },
     "trFx": {
-      "_ghiChu": "Dấu hiệu trạng thái TR-01..07 (#2987, người dùng tick 25/12): 7 tờ `assets/fx-tr/<trạng thái>.png` (56 x 44, 4-8 khung, ~0,5 MB RGBA cả bảy) tải LƯỜI vào kho theo bậc, KHÔNG tính vào textureMemoryMb tĩnh (`check:budget` bỏ qua thư mục này khi quét); ca xấu nhất cộng vào VRAM theo bậc = `capByTier[bậc]` tờ LỚN NHẤT nằm cùng lúc, không hạ độ phân giải. Bậc Thấp 0 tờ (giữ chấm cũ trên thanh máu: VRAM Thấp 47,74 / 48 MB), Vừa 4 (dư VRAM Vừa chỉ ~0,5 MB), Cao / Rất cao 7. Số tờ phải khớp `TR_STORE_CAP_BY_TIER` ở `client/src/gfx/fx/tr-store.ts` (`tr-store.test.ts` canh). Thêm tờ TR-08.. (chưa tick) thì đo lại.",
-      "capByTier": { "low": 0, "mid": 4, "high": 7, "ultra": 7 }
+      "_ghiChu": "Dấu hiệu trạng thái TR-01..16 (#2987 tick 25/12, #2944 tick 27/12): 16 tờ `assets/fx-tr/<tên>.png` tải LƯỜI vào kho theo bậc, KHÔNG tính vào textureMemoryMb tĩnh (`check:budget` bỏ qua thư mục này khi quét); tờ có bảng cắt `cat` tính theo phần thật sự lên GPU, cả 16 tờ ~0,74 MB. Ca xấu nhất cộng vào VRAM theo bậc = `capByTier[bậc]` tờ LỚN NHẤT nằm cùng lúc. Bậc Thấp 0 tờ (giữ chấm cũ trên thanh máu), Vừa 10, Cao / Rất cao 16. Số tờ phải khớp `TR_STORE_CAP_BY_TIER` ở `client/src/gfx/fx/tr-store.ts` (`tr-store.test.ts` canh).",
+      "capByTier": { "low": 0, "mid": 10, "high": 16, "ultra": 16 }
     },
     "ctFx": {
       "_ghiChu": "Hình chiêu trùm CT (#2987, người dùng tick 25/12 và 27/12): 52 tờ `assets/fx-ct/ct_xx.png` (lớn nhất 1,27 MB, 4 tờ lớn nhất 5,0 MB RGBA, 1,2 MB PNG; tổng 31,8 MB nếu nạp hết) tải LƯỜI theo trùm đang đánh vào kho LRU theo bậc, KHÔNG tính vào textureMemoryMb tĩnh (`check-perf-budget.mjs` `checkCtFxMemory`: ca xấu nhất = các tờ lớn nhất nằm cùng lúc, cộng vào VRAM ca xấu nhất). Khớp `CT_STORE_CAP_BY_TIER` ở `client/src/gfx/fx/ct-store.ts` (`ct-store.test.ts` canh). Thấp 0 tờ (giữ vẽ cũ, VRAM Thấp sát trần 48 MB), Vừa 4 tờ (dư VRAM Vừa ~6 MB), Cao / Rất cao 12 tờ (trùm nhiều chiêu nhất có 7).",
