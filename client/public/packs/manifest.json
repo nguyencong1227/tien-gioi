@@ -1121,11 +1121,11 @@
         },
         {
           "path": "map-kiem_trach/visual.json",
-          "bytes": 129588,
-          "sha256": "62804ad774d35f897e3eded4901822e4a2ddfd5824387984b7bc2d1e54e10128"
+          "bytes": 129240,
+          "sha256": "f49f42431c727cc29f5c717a89edac384c494929cb40f652f893a1df5686ac10"
         }
       ],
-      "bytes": 218411
+      "bytes": 218063
     },
     {
       "id": "map:lac_ha",

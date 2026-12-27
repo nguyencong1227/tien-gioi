@@ -340,7 +340,7 @@ const trai = (
   yChan: number,
   rong: number,
   p = {},
-  v: "nha_vung" | "leu" | "phu" | "vong_lau_ai" = "nha_vung",
+  v: string = "nha_vung",
 ): Cong => ({ ...nha(ten, x, yChan, rong, p), v });
 
 /** Tuyết Đao Quan: ải quan tựa vách đá phía tây, giữ nguyên ao băng và khối đá có tượng sói (kỳ cảnh KC-06). */
@@ -558,7 +558,7 @@ export const TRIEU_KHU: BoCuc = {
   do: [
     ["den_bien", 60.4, 94.2],
     ["den_bien", 68.6, 93.4],
-    ["gia_ca", 59.4, 101.6],
+    ["gia_ca", 58.6, 101.2],
     ["lo_ren", 71, 94],
     ["den_chai", 57.4, 96.5],
     ["den_chai", 52.4, 102.6, true],
@@ -681,7 +681,100 @@ export const U_HON_DIEN: BoCuc = {
     an_gia_tam_thuy: [67.4, 97.4],
   },
 };
-export const BO_CUC = [LAC_HA, UY_VAN, LANG_HOANG, TRIEU_KHU, U_HON_DIEN] as const;
+/** Kiếm Trạch, Tiểu Phong Quan: tường kiếm gãy quây ba mặt, hồ tây nam chặn góc; kiếm đường và sân luyện phía tây, lư xá và kiếm lư phía đông. */
+export const KIEM_TRACH: BoCuc = {
+  map: "kiem_trach",
+  kieu: "kiem_trach",
+  vung: [
+    [49, 83, 32, 18],
+    [60, 101, 21, 3],
+    [61, 104, 7, 3], // sân trước cổng nam, nối ra cổng dịch chuyển
+  ],
+  nen: [
+    [T.Grass, [49, 83, 32, 18]],
+    [T.Grass, [60, 101, 21, 3]],
+    [T.Grass, [61, 104, 7, 3]],
+    // đường nối ra ngoài
+    [T.Dirt, [61, 80, 5, 3]],
+    [T.Dirt, [45, 95, 4, 3]],
+    [T.Dirt, [81, 96, 4, 3]],
+    // đường bắc nam, phố ngang, quảng trường
+    [T.Stone, [61, 83, 5, 11]],
+    [T.Stone, [62, 100, 5, 7]],
+    [T.Stone, [59, 93, 12, 9]],
+    [T.Stone, [49, 95, 11, 3]],
+    [T.Stone, [70, 96, 11, 3]],
+    // lối trước nhà
+    [T.Dirt, [67, 88, 13, 1]],
+    [T.Dirt, [65, 102, 15, 1]],
+  ],
+  duong: [
+    [61, 83, 5, 11],
+    [62, 98, 5, 9],
+    [49, 95, 12, 3],
+    [66, 96, 15, 3],
+  ],
+  cua: [
+    [61, 83, 5, 1],
+    [61, 104, 7, 3],
+    [49, 95, 1, 3],
+    [80, 96, 1, 3],
+  ],
+  nha: [
+    vat("Cổng bắc", "cong", [60, 83, 7, 1], { rong: 5 }, [
+      [60, 83, 1, 1],
+      [66, 83, 1, 1],
+    ]),
+    vat("Cổng nam", "cong", [61, 103, 7, 1], { rong: 5 }, [
+      [61, 103, 1, 1],
+      [67, 103, 1, 1],
+    ]),
+    tuong(49, 83, 11),
+    tuong(67, 83, 14),
+    tuongDoc(49, 84, 11),
+    tuongDoc(80, 84, 12),
+    tuongDoc(49, 98, 2),
+    tuongDoc(80, 99, 4),
+    tuong(49, 100, 11),
+    tuongDoc(60, 100, 3),
+    tuong(60, 103, 1),
+    tuong(68, 103, 13),
+    // tây: kiếm đường, sân luyện
+    trai("Kiếm đường", 51, 91, 7, {}, "kiem_duong"),
+    { ten: "Sân luyện kiếm", v: "san_dai", o: [51, 91, 7, 3], p: { n: 7, m: 3 }, dat: true },
+    // đông: lư xá, đình bia, kiếm lư
+    trai("Lư xá", 68, 88, 5, { hat: 2 }),
+    trai("Lư xá", 74, 88, 5, { hat: 5 }),
+    trai("Đình bia", 68, 94, 3, {}, "dinh_bia"),
+    trai("Kiếm lư", 73, 95, 5, {}, "kiem_lu"),
+    trai("Khách xá", 69, 102, 5, { hat: 8 }),
+    trai("Kho kiếm", 75, 102, 4, { hat: 3 }),
+  ],
+  do: [
+    ["den_long", 60.3, 93.4],
+    ["den_long", 66.8, 90, true],
+    ["co_phuon", 50.4, 94.6],
+    ["co_phuon", 58.8, 94.4, true],
+    ["trong_tran", 52.8, 99],
+    ["gia_kiem", 76.5, 90.7],
+  ],
+  cay: [
+    ["*", 50, 86],
+    ["*", 59, 86],
+    ["*", 73, 91],
+    ["*", 59, 90],
+    ["*", 55, 99],
+    ["*", 79, 100],
+  ],
+  npc: {
+    quan_thu_tieu_phong: [54.5, 92.6],
+    kiem_nhan_gia: [57.8, 98.2],
+    sa_di_giu_bia: [67.2, 94.4],
+    doi_truong_tuan_tieu_phong: [61, 95.4],
+    tho_ren_tieu_phong_quan: [75.6, 96.2],
+  },
+};
+export const BO_CUC = [LAC_HA, UY_VAN, LANG_HOANG, TRIEU_KHU, U_HON_DIEN, KIEM_TRACH] as const;
 
 /** Mảnh bắc trên nước mà người đi được. */
 export const BAC_NUOC: readonly string[] = ["cau", "san", "cau_van"];

@@ -14,7 +14,8 @@ import { congPhuong } from "./cong-phuong.mjs";
 import { cauVan, sanDai } from "./loi-di-vung.mjs";
 import { congAi, leuLinh, soaiPhu, vongLauAi } from "./nha-ai.mjs";
 import { nhaSan, thuyenQuan } from "./nha-vung.mjs";
-import { leuQuy, nhaAi } from "./nha-vung-2.mjs";
+import { leuQuy, nhaAi, nhaKiem } from "./nha-vung-2.mjs";
+import { dinhBia, kiemDuong, kiemLu } from "./nha-vung-4.mjs";
 import * as N from "./nha.mjs";
 import { congVung, raoDoc, raoNgang } from "./ranh-vung.mjs";
 
@@ -43,6 +44,7 @@ export const ve: Record<
 const NHA_VUNG: Record<string, (p: any) => { s: Surface }> = {
   lang_hoang: nhaAi,
   u_hon_dien: leuQuy,
+  kiem_trach: nhaKiem,
   trieu_khu: (p) => nhaSan("trieu_khu", p),
 };
 /** Mảnh theo vùng thay cho mảnh chung cùng tên. */
@@ -54,6 +56,9 @@ const veVung = (map: string): typeof ve => ({
   leu: (_, p) => leuLinh(p),
   phu: (_, p) => soaiPhu(p),
   vong_lau_ai: (_, p) => vongLauAi(p),
+  kiem_duong: (_, p) => kiemDuong(p),
+  kiem_lu: (_, p) => kiemLu(p),
+  dinh_bia: (_, p) => dinhBia(p),
   cau_van: (_, p) => cauVan(map, p.n, p.m, p),
   thuyen_quan: (_, p) => thuyenQuan(p),
   san_dai: (_, p) => sanDai(map, p.n, p.m),

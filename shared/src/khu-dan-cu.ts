@@ -54,4 +54,11 @@ export const KHU_DAN_CU_NPC: Readonly<
     an_gia_thanh_xa: { x: 2506, y: 3158 },
     an_gia_tam_thuy: { x: 2157, y: 3117 },
   },
+  kiem_trach: {
+    quan_thu_tieu_phong: { x: 1744, y: 2963 },
+    kiem_nhan_gia: { x: 1850, y: 3142 },
+    sa_di_giu_bia: { x: 2150, y: 3021 },
+    doi_truong_tuan_tieu_phong: { x: 1952, y: 3053 },
+    tho_ren_tieu_phong_quan: { x: 2419, y: 3078 },
+  },
 };
