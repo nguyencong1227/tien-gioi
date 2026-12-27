@@ -3,6 +3,7 @@ import { leuDa, nhaSan, nhaTuyet, nhaVan, O, raoCoc, thuyenQuan } from "./nha-vu
 import { leuQuy, nhaAi, nhaKiem, tuongKiem } from "./nha-vung-2.mjs";
 import { congAi, leuLinh, soaiPhu, vongLauAi } from "./nha-ai.mjs";
 import { nhaBang, nhaCao, nhaGau, nhaHo, nhaRan, nhaVuon } from "./nha-vung-3.mjs";
+import { congTroi, kiemDuong } from "./nha-vung-4.mjs";
 
 interface Hinh {
   w: number;
@@ -24,6 +25,7 @@ const NHA: [string, Ve, readonly number[]][] = [
   ["lều lính cửa khép", (rong) => leuLinh({ rong, mo: false, mau: "xam", hat: 2 }), [3, 4]],
   ["vọng lâu lửa hiệu", (rong) => vongLauAi({ rong }), [3, 4]],
   ["vọng lâu trống trận", (rong) => vongLauAi({ rong, chuong: false }), [3, 4]],
+  ["Kiếm đường", (rong) => kiemDuong({ rong }), [6, 7]],
   ["soái phủ", (rong) => soaiPhu({ rong }), [6, 7]],
   ["lều quỷ thị", (rong) => leuQuy({ rong }), [3, 4, 5]],
   ["nhà cáo", (rong) => nhaCao({ rong }), [4, 5, 6]],
@@ -91,10 +93,14 @@ describe("nhà theo vùng (mục 114)", () => {
       expect(lau).toBeGreaterThan(cao(t as Hinh) + 12);
   });
 
-  it.each([3, 5])(
-    "cổng ải lòng %i ô: chân đúng 1 ô mỗi bên, lòng trống cho người đi qua",
-    (rong) => {
-      const t = congAi({ rong }) as Hinh;
+  it.each([
+    ["cổng ải lòng 3 ô", congAi, 3],
+    ["cổng ải lòng 5 ô", congAi, 5],
+    ["cổng trời lòng 5 ô", congTroi, 5],
+  ] as [string, (o: { rong: number }) => unknown, number][])(
+    "%s: chân đúng 1 ô mỗi bên, lòng trống cho người đi qua",
+    (_ten, cong, rong) => {
+      const t = cong({ rong }) as Hinh;
       const cx = t.w / 2;
       const lo = (rong * O) / 2;
       for (let i = 14; i <= 40; i++) {

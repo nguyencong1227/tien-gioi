@@ -10,6 +10,7 @@ import { leuDa, nhaSan, nhaTuyet, nhaVan, raoCoc, thuyenQuan } from "./nha-vung.
 import { leuQuy, nhaAi, nhaKiem, tuongKiem } from "./nha-vung-2.mjs";
 import { congAi, leuLinh, soaiPhu, vongLauAi } from "./nha-ai.mjs";
 import { nhaBang, nhaCao, nhaGau, nhaHo, nhaRan, nhaVuon } from "./nha-vung-3.mjs";
+import { congTroi, kiemDuong } from "./nha-vung-4.mjs";
 
 const HANG = [
   [
@@ -46,6 +47,8 @@ const HANG = [
       leuQuy({ rong: 5, mau: "huyet", hang: "sach", hat: 3 }),
     ],
   ],
+  [0x8c9ca0, [kiemDuong()]],
+  [0xb4d0e4, [congTroi(), nhaBang({ rong: 4 })]],
   [0x8c9ca0, [nhaKiem({ rong: 4 }), nhaKiem({ rong: 5, hat: 2 }), tuongKiem(6)]],
   [
     0x86a878,
@@ -54,7 +57,7 @@ const HANG = [
   [0x9c9a70, [nhaGau({ rong: 4 }), nhaGau({ rong: 5, hat: 2 }), nhaHo({ rong: 5 })]],
   [0xb8d0dc, [nhaVuon({ rong: 4 }), nhaVuon({ rong: 5, hat: 2 }), nhaBang({ rong: 5 })]],
 ];
-const [W, H] = [720, 330];
+const [W, H] = [720, 360];
 const to = new Surface(W, H * HANG.length);
 HANG.forEach(([nen, ds], j) => {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) to.set(x, j * H + y, nen);
