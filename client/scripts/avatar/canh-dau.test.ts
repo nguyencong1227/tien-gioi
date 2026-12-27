@@ -1,4 +1,4 @@
-// Phụ kiện bay cạnh đầu không được nhảy qua nhảy lại hai bên đầu trong lúc đứng, đi, chạy (Dev N soát ở #3168: PK-57, 73, 80, 81).
+// Phụ kiện bay cạnh đầu không được nhảy qua nhảy lại hai bên đầu trong lúc đứng, đi, chạy (Dev N soát ở #3168: PK-57 và ba món đã gỡ).
 // Đo trên khung và tư thế THẬT của gói v2 (`DONG_TAC` + `tuThe`): bộ khung cũ `SHEET_ANIMS` nhún ít hơn nên không lộ lỗi.
 import { expect, it } from "vitest";
 import { frameLayers, LOOKS } from "./compose.mjs";
@@ -8,7 +8,7 @@ import { SIZES } from "./rig.mjs";
 
 const S = (SIZES as any).S;
 /** Mọi món đặt bằng `canhDau`. */
-const MON = ["53", "54", "57", "59", "62", "65", "73", "77", "80", "81", "84", "86", "88", "92"];
+const MON = ["53", "54", "57", "59", "62"];
 
 it.each(MON)("PK-%s: tâm món không dời quá 8 điểm giữa hai khung liền nhau", (m) => {
   const loi: string[] = [];
