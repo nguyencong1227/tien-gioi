@@ -143,6 +143,7 @@ describe("M7.15: stamp-sw (Đóng dấu Service Worker và chỉ precache gói c
         "/assets/mon-fx/dq-01.png",
         "/assets/npc-dt/npc-14.png",
         "/assets/boss-moment/kt-04.png",
+        "/assets/kn/kn-01.png",
         "/assets/cong.png",
       ]);
       expect(p).not.toContain("/assets/dau/vt-08.png");
@@ -150,6 +151,7 @@ describe("M7.15: stamp-sw (Đóng dấu Service Worker và chỉ precache gói c
       expect(p).not.toContain("/assets/mon-fx/dq-01.png");
       expect(p).not.toContain("/assets/npc-dt/npc-14.png");
       expect(p).not.toContain("/assets/boss-moment/kt-04.png");
+      expect(p).not.toContain("/assets/kn/kn-01.png");
       expect(p).not.toContain("/assets/cong/vt-01.png");
       expect(p).toContain("/assets/cong.png");
     } finally {
