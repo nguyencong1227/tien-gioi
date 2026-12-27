@@ -12,7 +12,7 @@ import { format, resolveConfig } from "prettier";
 import { formatTiledJson, getMap, T, TILE, type TiledMap } from "@tien-gioi/shared";
 import { KHU_DAN_CU_NPC } from "../../../shared/src/khu-dan-cu";
 import { adoptTiledMapFiles } from "../../../shared/src/map-files";
-import { BO_CUC, nenMoi, type BoCuc } from "./bo-cuc";
+import { BAC_NUOC, BO_CUC, nenMoi, type BoCuc } from "./bo-cuc";
 
 const SHARED = fileURLToPath(new URL("../../../shared/", import.meta.url));
 
@@ -21,7 +21,7 @@ export function nenGame(bc: BoCuc): Uint8Array {
   const o = nenMoi(bc);
   const w = getMap(bc.map)!.def.w;
   for (const c of bc.nha) {
-    if (c.v !== "cau" && c.v !== "san") continue;
+    if (!BAC_NUOC.includes(c.v)) continue;
     const [x, y, a, b] = c.o;
     for (let j = y; j < y + b; j++)
       o.fill(c.v === "cau" && !c.p?.go ? T.Stone : T.Dirt, j * w + x, j * w + x + a);

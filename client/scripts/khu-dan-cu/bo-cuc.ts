@@ -463,8 +463,127 @@ export const LANG_HOANG: BoCuc = {
     an_gia_suong_canh: [59.5, 85.6],
   },
 };
-export const BO_CUC = [LAC_HA, UY_VAN, LANG_HOANG] as const;
 
+/** Cầu ván bắc trên nước, đi được. */
+const cauVan = (x: number, y: number, n: number, m: number, doc = false): Cong => ({
+  ten: "Cầu ván",
+  v: "cau_van",
+  o: [x, y, n, m],
+  p: { n, m, doc },
+  dat: true,
+});
+const thuyen = (ten: string, x: number, y: number, rong: number): Cong => ({
+  ten,
+  v: "thuyen_quan",
+  o: [x, y, rong, 1],
+  p: { rong },
+  chan: [[x, y, rong, 1]],
+});
+
+/** Triều Khư, bến Vong Xuyên: vịnh nước mở về phía tây, cầu ván nối đường tây vào bến, nhà sàn hai bên, thuyền neo làm quán. */
+export const TRIEU_KHU: BoCuc = {
+  map: "trieu_khu",
+  kieu: "trieu_khu",
+  vung: [
+    [46, 88, 12, 16],
+    [58, 86, 20, 18],
+    [60, 104, 7, 3], // sân trước cổng nam, nối ra cổng dịch chuyển
+  ],
+  nen: [
+    [T.Grass, [58, 87, 20, 17]],
+    [T.Grass, [58, 86, 11, 1]],
+    [T.Grass, [60, 104, 7, 3]],
+    // vịnh, thông xuống hồ tây nam
+    [T.Water, [46, 88, 12, 16]],
+    [T.Water, [42, 100, 4, 4]],
+    [T.Water, [44, 90, 2, 5]],
+    [T.Water, [45, 104, 8, 2]],
+    [T.Sand, [58, 88, 2, 15]],
+    // đường nối ra ngoài
+    [T.Dirt, [42, 96, 4, 3]],
+    [T.Dirt, [62, 82, 6, 4]],
+    [T.Dirt, [78, 94, 2, 5]],
+    // đường bắc nam, phố đông, sân bến
+    [T.Stone, [62, 86, 5, 7]],
+    [T.Stone, [61, 100, 5, 7]],
+    [T.Stone, [66, 94, 12, 3]],
+    [T.Stone, [60, 92, 10, 10]],
+    [T.Dirt, [67, 90, 10, 1]],
+    [T.Dirt, [70, 100, 7, 2]],
+  ],
+  duong: [
+    [62, 86, 5, 7],
+    [61, 98, 5, 9],
+    [66, 94, 12, 3],
+    [60, 92, 10, 10],
+    [46, 96, 12, 3],
+    [52, 99, 3, 4],
+  ],
+  cua: [
+    [62, 86, 5, 1],
+    [60, 104, 7, 3],
+    [46, 96, 1, 3],
+    [77, 94, 1, 3],
+  ],
+  nha: [
+    vat("Cổng bắc", "cong", [61, 86, 7, 1], { rong: 5 }, [
+      [61, 86, 1, 1],
+      [67, 86, 1, 1],
+    ]),
+    vat("Cổng nam", "cong", [60, 103, 7, 1], { rong: 5 }, [
+      [60, 103, 1, 1],
+      [66, 103, 1, 1],
+    ]),
+    tuong(58, 86, 3),
+    tuong(68, 86, 1),
+    tuong(58, 103, 2),
+    tuong(67, 103, 11),
+    tuongDoc(58, 87, 1),
+    tuongDoc(77, 87, 7),
+    tuongDoc(77, 97, 6),
+    // trên vịnh: cầu ván, nhà sàn, thuyền
+    cauVan(46, 96, 12, 3),
+    cauVan(52, 99, 3, 4, true),
+    trai("Nhà chài", 47, 96, 4, { do: "luoi", hat: 2 }),
+    trai("Nhà chài", 52, 96, 5, { hat: 4 }),
+    thuyen("Thuyền rượu", 47, 101, 5),
+    thuyen("Thuyền chài", 49, 90, 4),
+    // trên bờ
+    trai("Nhà Lão Đò", 58, 91, 3, { hat: 3 }),
+    trai("Nhà kho bến", 69, 90, 4, { do: "luoi", hat: 6 }),
+    trai("Lò rèn bến", 72, 94, 4, { hat: 8 }),
+    trai("Quán trọ Triều Lên", 71, 100, 5, { hat: 5 }),
+  ],
+  do: [
+    ["den_bien", 60.4, 94.2],
+    ["den_bien", 68.6, 93.4],
+    ["gia_ca", 59.4, 101.6],
+    ["lo_ren", 71, 94],
+    ["den_chai", 57.4, 96.5],
+    ["den_chai", 52.4, 102.6],
+    ["den_chai", 69.4, 100.6, true],
+  ],
+  cay: [
+    ["*", 60, 88],
+    ["*", 68, 88],
+    ["*", 75, 88],
+    ["*", 68, 101],
+    ["*", 76, 98],
+  ],
+  npc: {
+    lao_do: [53.8, 101.6],
+    ong_chai_trieu_khu: [49.4, 97],
+    minh_do: [62, 92.6],
+    nguoi_giu_den_ben: [61.8, 95.4],
+    quy_tram: [67.8, 97.8],
+    tho_ren_ben_vong_xuyen: [73.6, 94.8],
+    an_gia_binh_tro: [75.6, 101.4],
+  },
+};
+export const BO_CUC = [LAC_HA, UY_VAN, LANG_HOANG, TRIEU_KHU] as const;
+
+/** Mảnh bắc trên nước mà người đi được. */
+export const BAC_NUOC: readonly string[] = ["cau", "san", "cau_van"];
 export const trong = ([x, y, w, h]: Hop, a: number, b: number) =>
   a >= x && a < x + w && b >= y && b < y + h;
 
