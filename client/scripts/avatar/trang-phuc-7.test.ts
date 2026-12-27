@@ -1,4 +1,4 @@
-// Trang phục đợt bảy (QUYET_DINH_M3 mục 100.4, #2831): y phục 43-46, mũ 25-27, áo choàng 15-16.
+// Trang phục đợt bảy (QUYET_DINH_M3 mục 100.4, #2831): y phục 43-46, mũ 25, 27, áo choàng 15-16.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";

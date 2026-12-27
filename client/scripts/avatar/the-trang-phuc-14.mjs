@@ -1,4 +1,4 @@
-// Thẻ YP-71..74, MU-46..48, AC-29..30 ở trang duyệt (QUYET_DINH_M3 mục 100.4, #2831), trên nhân vật lớp khung 40x52.
+// Thẻ AC-29..30 ở trang duyệt (QUYET_DINH_M3 mục 100.4, #2831), trên nhân vật lớp khung 40x52.
 // `node client/scripts/avatar/the-trang-phuc-14.mjs [thư mục tu-lam] [thư mục ảnh xem]`. Tờ lớp do `gen-avatar.mjs --trang-phuc-14` sinh.
 import fs from "node:fs";
 import path from "node:path";

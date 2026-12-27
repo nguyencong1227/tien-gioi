@@ -1,4 +1,4 @@
-// Trang phục đợt mười lăm (QUYET_DINH_M3 mục 100.4, #2831): y phục 75-78, mũ 49-51, áo choàng 31-32.
+// Trang phục đợt mười lăm (QUYET_DINH_M3 mục 100.4, #2831): áo choàng 31-32.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";

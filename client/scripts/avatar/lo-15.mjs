@@ -1,12 +1,12 @@
-// Lô ngoại hình mười lăm (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 77-80, mặt 75-78, phụ kiện 59-62, ngoại hình vũ khí 64-67. CHỜ DUYỆT, CHƯA vào gói game.
-// Cùng dạng bảng và bút vẽ với `lo-14.mjs`; món nào người dùng tick thì mới nối vào gói.
+// Lô ngoại hình mười lăm (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): phụ kiện 59-60. Đã duyệt (mục 116), nằm trong gói game.
+// Cùng dạng bảng và bút vẽ với `lo-14.mjs`.
 import { benBay, canhDau } from "./ben-mon.mjs";
 import { RAMP } from "./layers.mjs";
 import { chamMat, dong } from "./lo-13.mjs";
 
 const { MAIN, SUB, GOLD, WHITE, GRIP } = RAMP;
 
-/** Phụ kiện 59-62: `ve(c)` như `PHU_KIEN_4`. */
+/** Phụ kiện 59, 60: `ve(c)` như `PHU_KIEN_4`. */
 export const PHU_KIEN_15 = {
   // rồng con mập bay cạnh đầu, vỗ cánh
   59: {

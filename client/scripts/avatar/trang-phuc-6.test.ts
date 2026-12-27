@@ -1,4 +1,4 @@
-// Trang phục đợt sáu (QUYET_DINH_M3 mục 100.4, #2831): y phục 37-42, mũ 21-24, áo choàng 13-14, hài 18-19.
+// Trang phục đợt sáu (QUYET_DINH_M3 mục 100.4, #2831): y phục 37-42, mũ 21, 23-24, áo choàng 13-14, hài 18-19.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";

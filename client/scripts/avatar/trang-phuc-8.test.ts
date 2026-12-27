@@ -1,4 +1,4 @@
-// Trang phục đợt tám (QUYET_DINH_M3 mục 100.4, #2831): y phục 47-50, mũ 28-30, áo choàng 17-18.
+// Trang phục đợt tám (QUYET_DINH_M3 mục 100.4, #2831): y phục 47-50, mũ 30, áo choàng 17-18.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -177,9 +177,6 @@ describe("mũ 30", () => {
   });
 
   it.each(CO)("%s: nét riêng: quan lửa", (_i, S) => {
-    const T = headTileSize(S);
-    const R = S.headR;
-    const X = (q: Diem) => q[0] + 0.5 - T.ox;
     for (const d of DRAWN_DIRS) {
       for (const m of TP.MA_MU_TP8) {
         const p = frameLayers(S, { ...(LOOKS as any).nu, mu: m, toc: 3 }, d, "idle", 0).parts as any; // prettier-ignore

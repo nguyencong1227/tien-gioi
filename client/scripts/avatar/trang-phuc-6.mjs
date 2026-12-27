@@ -1,5 +1,5 @@
-// Trang phục đợt sáu (QUYET_DINH_M3 mục 100.4 + 102.4, #2831): y phục 37-42, mũ 21-24, áo choàng 13-14, hài 18-19. CHỜ DUYỆT, CHƯA vào gói game.
-// Cùng dạng bảng và cùng dải màu quy ước với `trang-phuc-5.mjs`; món nào người dùng tick thì mới nối vào gói.
+// Trang phục đợt sáu (QUYET_DINH_M3 mục 100.4 + 102.4, #2831): y phục 37-42, mũ 21, 23-24, áo choàng 13-14, hài 18-19. Đã duyệt (mục 116), nằm trong gói game.
+// Cùng dạng bảng và cùng dải màu quy ước với `trang-phuc-5.mjs`.
 import { qua, quan } from "./do-khoi-dau.mjs";
 import { lerp, PART, RAMP } from "./layers.mjs";
 import { dau, du, tamVat, vat, vatNu } from "./trang-phuc-2.mjs";

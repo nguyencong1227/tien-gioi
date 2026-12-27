@@ -1,5 +1,5 @@
-// Lô ngoại hình mười bốn (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 73-76, mặt 71-74, phụ kiện 55-58, ngoại hình vũ khí 60-63. CHỜ DUYỆT, CHƯA vào gói game.
-// Cùng dạng bảng và bút vẽ với `lo-13.mjs`; món nào người dùng tick thì mới nối vào gói.
+// Lô ngoại hình mười bốn (QUYET_DINH_M3 mục 100.4 + 102.4, #2830): kiểu tóc 73-75, phụ kiện 55-58. Đã duyệt (mục 116), nằm trong gói game.
+// Cùng dạng bảng và bút vẽ với `lo-13.mjs`.
 import { benBay, canhDau, dangNam } from "./ben-mon.mjs";
 import { lerp, RAMP } from "./layers.mjs";
 import { dong, dungTrenDau } from "./lo-13.mjs";

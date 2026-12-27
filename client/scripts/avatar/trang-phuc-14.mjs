@@ -1,5 +1,5 @@
-// Trang phục đợt mười bốn (QUYET_DINH_M3 mục 100.4 + 102.4, #2831): y phục 71-74, mũ 46-48, áo choàng 29-30. CHỜ DUYỆT, CHƯA vào gói game. Không có hài: khuôn hài mới (HM-01, 02) còn chờ duyệt.
-// Cùng dạng bảng và cùng dải màu quy ước với `trang-phuc-13.mjs`; món nào người dùng tick thì mới nối vào gói.
+// Trang phục đợt mười bốn (QUYET_DINH_M3 mục 100.4 + 102.4, #2831): áo choàng 29-30. Đã duyệt (mục 116), nằm trong gói game.
+// Cùng dạng bảng và cùng dải màu quy ước với `trang-phuc-13.mjs`.
 import { PART, RAMP } from "./layers.mjs";
 import { du } from "./trang-phuc-2.mjs";
 

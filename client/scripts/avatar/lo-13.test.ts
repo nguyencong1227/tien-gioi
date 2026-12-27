@@ -1,4 +1,4 @@
-// Lô ngoại hình mười ba (QUYET_DINH_M3 mục 100.4, #2830): kiểu tóc 69-72, mặt 67-70, phụ kiện 51-54, ngoại hình vũ khí 56-59.
+// Lô ngoại hình mười ba (QUYET_DINH_M3 mục 100.4, #2830): kiểu tóc 69-72, mặt 67-70, phụ kiện 51-54.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";

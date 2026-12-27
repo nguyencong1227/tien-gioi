@@ -1,4 +1,4 @@
-// Thẻ TOC-69..72, MAT-67..70, PK-51..54, VK-56..59 ở trang duyệt (QUYET_DINH_M3 mục 100.4, #2830), trên nhân vật lớp khung 40x52.
+// Thẻ TOC-69..72, MAT-67..70, PK-51..54 ở trang duyệt (QUYET_DINH_M3 mục 100.4, #2830), trên nhân vật lớp khung 40x52.
 // `node client/scripts/avatar/the-lo-13.mjs [thư mục tu-lam] [thư mục ảnh xem]`. Tờ lớp do `gen-avatar.mjs --lo-13` sinh.
 import fs from "node:fs";
 import path from "node:path";

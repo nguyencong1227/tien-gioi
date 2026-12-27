@@ -1,4 +1,4 @@
-// Lô ngoại hình mười lăm (QUYET_DINH_M3 mục 100.4, #2830): kiểu tóc 77-80, mặt 75-78, phụ kiện 59-62, ngoại hình vũ khí 64-67.
+// Lô ngoại hình mười lăm (QUYET_DINH_M3 mục 100.4, #2830): phụ kiện 59-60.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -80,7 +80,7 @@ describe("phụ kiện 59, 60", () => {
             for (let f = 0; f < (n as number); f++) {
               const { x: ax, y: ay } = (skeleton(S, g, d, a, f) as any).headAnchor;
               const moi = MA_PHU_KIEN_15.map((m: string) => ve(S, m, g, d, a, f)) as Diem[][];
-              // so trùng với món cũ ở khung đầu mỗi động tác, còn mọi khung chỉ xét bốn món mới cho nhẹ máy
+              // so trùng với món cũ ở khung đầu mỗi động tác, còn mọi khung chỉ xét hai món mới cho nhẹ máy
               const cu = f ? [] : [
                 ...MA_PHU_KIEN_2,
                 ...MA_PHU_KIEN_3,
@@ -97,7 +97,7 @@ describe("phụ kiện 59, 60", () => {
                 ...MA_PHU_KIEN_14,
               ].map((m) => ve(S, m, g, d, a, f)); // prettier-ignore
               const het = [...cu, ...moi].map((p) => JSON.stringify(p));
-              expect(new Set(het).size).toBe(f ? 4 : 56);
+              expect(new Set(het).size).toBe(f ? 2 : 54);
               moi.forEach((p, i) => {
                 const nhan = `${MA_PHU_KIEN_15[i]} ${g} ${d} ${a} ${f}`;
                 if (p.length < 9) loi.push(`${nhan}: còn ${p.length} điểm`);
@@ -113,7 +113,7 @@ describe("phụ kiện 59, 60", () => {
     },
   );
 
-  it.each(CO)("%s: nét riêng: rồng con / vòng lửa / rương báu / bong bóng", (_i, S) => {
+  it.each(CO)("%s: nét riêng: rồng con / vòng lửa", (_i, S) => {
     for (const g of GENDERS)
       for (const d of DRAWN_DIRS) {
         const nhan = `${g} ${d}`;
@@ -142,22 +142,6 @@ describe("phụ kiện 59, 60", () => {
         expect(cao(lua), nhan).toBeGreaterThan(J.hipC.y);
         for (const s of [-1, 1]) expect(lua.filter((q) => (q[0] + 0.5 - J.hipC.x) * s > 5).length, `${nhan} ${s}`).toBeGreaterThanOrEqual(15); // prettier-ignore
         expect(cua(lua, "SUB", "GOLD").length, nhan).toBeGreaterThanOrEqual(10);
-        // 61: rương sát đất, liền khối ở mọi nhịp; nắp hé thì có một hàng vàng thêm và rương cao lên
-        const ruong = nhip("61");
-        for (const p of ruong) {
-          expect(Math.max(...p.map((q) => q[1])), nhan).toBeGreaterThanOrEqual(S.ground - 3);
-          expect(cum(p), nhan).toBe(1);
-        }
-        const cao61 = ruong.map(cao);
-        expect(Math.max(...cao61) - Math.min(...cao61), `${nhan}: hé nắp`).toBe(d === "up" ? 0 : 1);
-        // 62: ba bóng ba màu cao ngang đầu trở lên, dây thả xuống dưới vai
-        const bong = ve(S, "62", g, d);
-        for (const r of ["MAIN", "SUB", "GOLD"]) {
-          expect(cua(bong, r).length, `${nhan} ${r}`).toBeGreaterThanOrEqual(12);
-          expect(tb(cua(bong, r), 1), `${nhan} ${r}`).toBeLessThan(J.headAnchor.y + 1);
-        }
-        expect(cum(bong), nhan).toBe(1);
-        expect(Math.max(...bong.map((q) => q[1])), nhan).toBeGreaterThan(J.shC.y);
       }
   });
 });

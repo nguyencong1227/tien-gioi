@@ -1,5 +1,5 @@
-// Trang phục đợt tám (QUYET_DINH_M3 mục 100.4 + 102.4, #2831): y phục 47-50, mũ 28-30, áo choàng 17-18. CHỜ DUYỆT, CHƯA vào gói game. Không có hài: khuôn hài mới (HM-01, 02) còn chờ duyệt.
-// Cùng dạng bảng và cùng dải màu quy ước với `trang-phuc-7.mjs`; món nào người dùng tick thì mới nối vào gói.
+// Trang phục đợt tám (QUYET_DINH_M3 mục 100.4 + 102.4, #2831): y phục 47-50, mũ 30, áo choàng 17-18. Đã duyệt (mục 116), nằm trong gói game.
+// Cùng dạng bảng và cùng dải màu quy ước với `trang-phuc-7.mjs`.
 import { qua } from "./do-khoi-dau.mjs";
 import { lerp, PART, RAMP } from "./layers.mjs";
 import { du, vat, vatNu } from "./trang-phuc-2.mjs";
