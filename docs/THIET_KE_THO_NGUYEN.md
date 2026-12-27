@@ -63,6 +63,9 @@ Tắt cờ thì tuổi giữ nguyên trong tệp, không mất. Bật ở bản 
 - Người khác: một trường `Player.grey` (uint8, 0..3), đổi rất hiếm. Không đưa tuổi chính xác vào state chung.
 - Mức tóc bạc theo `tuổi / Thọ_r` [ĐỀ XUẤT]: dưới 60% là 0, 60% là 1, 75% là 2, 90% là 3. Lên cảnh giới thì tóc đen lại.
 - Luyện Hư trở lên: hiện tuổi, không hiện thọ tối đa, tóc theo mức 0.
+- Cách vẽ: không thêm tệp hình; bạc dần theo sắc của dải màu `hair` lúc ghép (mức 1 sắc sáng, mức 2 thêm sắc gốc, mức 3 gần trắng, giữ viền mực), phủ mọi kiểu tóc và hướng.
+- Người chọn sẵn màu bạc / bạch phát gần như không thấy bạc thêm: chấp nhận, tuổi vẫn hiện bằng số.
+- Chỗ xem trước ngoại hình (tủ đồ, cửa hàng, thợ tóc) hiện màu tóc gốc; chỉ nhân vật trong cảnh mới bạc.
 
 ## 3. Đợt 1: hiện và đo (làm ngay sau review)
 
@@ -72,6 +75,7 @@ Tắt cờ thì tuổi giữ nguyên trong tệp, không mất. Bật ở bản 
 | 2 | Máy chủ: cờ, `ageMy` + `outMs`, đếm trong tick, tin nhắn, `Player.grey`, audit, test, bench trước / sau | E | lát 1 |
 | 3 | Client: tuổi / thọ trong bảng nhân vật, ghi chú "tuổi không trôi trong trấn" | G | lát 1, 2 |
 | 4 | Hình tóc bạc 3 mức bằng mã cho mọi kiểu tóc đang giữ; ảnh mẫu cho người dùng duyệt TRƯỚC khi nối | M | lát 1 |
+| 4b | Sau khi người dùng duyệt ảnh: nối `Player.grey` vào phần ghép nhân vật VÀ vào `avatarLookKey` (quên khoá thì hai người cùng ngoại hình khác mức bạc dùng chung hình), có test | M | lát 2, 4 |
 | 5 | Script đọc tệp lưu + nhật ký kiểm toán: phân bố `outMs`, tuổi theo cảnh giới, tỉ lệ thời gian trong trấn | H | lát 2 |
 
 Số đo (lát 2): sự kiện `life.realm` lúc đột phá thành công và lúc mất kiếp: cảnh giới, `outMs` của cảnh giới đó, `playMs`, tuổi. Không ghi tên mới ngoài những gì audit đang ghi.
