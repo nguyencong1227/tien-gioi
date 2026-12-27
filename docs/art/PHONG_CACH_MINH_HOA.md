@@ -165,8 +165,8 @@ Thay lô 12 ảnh SDXL dự kiến trước đây (chưa sinh ảnh nào) và b�
 | `npc_tho_ren_uy_van` | `tho_ren_uy_van` (Mặc Lão Thiết) | CD-26 |
 | `npc_tho_ren_ben_vong_xuyen` | `tho_ren_ben_vong_xuyen` (Hải Lão Thiết) | CD-27 |
 
-## 5d. LÔ 4: thẻ của 11 bản đồ và 25 trùm còn thiếu (FLUX.3 Klein, #3222): CHỜ SINH
-- **Lời nhắc và hạt giống:** `client/scripts/art/lo-flux.mjs`; `node client/scripts/art/lo-flux.mjs` in cả hai lô dưới dạng JSON (`banDo`, `trum`). Dev không tự bật ComfyUI: điều phối sinh, chọn ảnh rồi giao như đợt trước (ảnh thô PNG + `nguon.json`).
+## 5d. LÔ 4: thẻ của 11 bản đồ và 25 trùm còn thiếu (FLUX.3 Klein, #3222): ĐÃ VÀO GAME (27/12/2026)
+- **Lời nhắc và hạt giống:** `client/scripts/art/lo-flux.mjs`; `node client/scripts/art/lo-flux.mjs` in cả hai lô dưới dạng JSON (`banDo`, `trum`). Dev không tự bật ComfyUI: điều phối sinh và chọn ảnh ngày 27/12/2026 (`/mnt/data/comfyui/ban-giao/the-ban-do`, `the-trum`). Vùng cắt và mức nén từng ảnh ở `docs/art/nguon/the_<id>.json`: thẻ bản đồ cắt 3:2 bỏ mép giấy trắng, thẻ trùm cắt vuông quanh đầu và ngực.
 - **Thẻ bản đồ:** thô 1216x832, cuối 624x416 WebP <= 40 KB. Mỗi bản đồ một gói `art:map_<mapId>` (`client/public/packs/art-map_<mapId>/`) để qua cổng chỉ tải một ảnh. Khai ở `MAP_PACK_CARDS` (`client/src/map-card.ts`) CÙNG PR với ảnh.
 - **Thẻ trùm:** thô 1024x1024, cuối 192x192 WebP <= 12 KB (ô hiện chỉ 40 px), thêm vào gói `art:trum`: tối đa ~384 KB / trần 512 KB. Khai ở `BOSS_CARDS`.
 

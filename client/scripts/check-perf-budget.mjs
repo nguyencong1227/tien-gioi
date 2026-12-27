@@ -1047,7 +1047,7 @@ export function calculateEffectiveFileSize(filePath) {
 
 /** Các giới hạn khớp bộ nạp client (client/src/gfx/packs.ts) */
 export const PACK_ID_RE = /^[a-z0-9_:.-]{1,64}$/i;
-export const MAX_PACKS = 64;
+export const MAX_PACKS = 128;
 export const MAX_FILES_PER_PACK = 512;
 /** Trần mặc định của gói ảnh minh hoạ AI `art:*` (mỗi gói) và của MỖI ảnh trong đó, khi `perf-budget.json` thiếu `packs.art`. */
 export const DEFAULT_ART_PACK_KB = 512;

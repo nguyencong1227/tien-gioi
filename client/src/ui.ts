@@ -4665,7 +4665,11 @@ export const ui = {
     banner.classList.remove("failed");
     $("reconnect-reload").hidden = true;
     $("reconnect-banner-text").textContent = text;
+    this.holdControls();
+  },
 
+  /** Không có phòng để gửi lệnh (đang nối lại, đang qua cổng): ẩn nút điều khiển, đóng mọi bảng. `hideReconnectNotice` mở lại. */
+  holdControls() {
     document.body.classList.add("reconnecting");
     this.closeAllModals();
     this.closeDuelEndModal();

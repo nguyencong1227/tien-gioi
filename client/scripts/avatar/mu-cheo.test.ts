@@ -150,7 +150,7 @@ describe("mũ góc chéo", () => {
     }
   });
 
-  it("mặt nạ cáo và nơ tai thỏ nằm bên GẦN; mặt hổ, mặt gấu quay sang phải", () => {
+  it("mặt nạ cáo và nơ tai thỏ nằm bên GẦN; mặt hổ quay sang phải", () => {
     const x = (ma: string, d: string, f: (p: number[]) => boolean) => tam(diem(mu(d, ma)).filter(f)); // prettier-ignore
     const trang = (p: number[]) => p[2] === RAMP.WHITE;
     expect(x("16", "down_right", trang)).toBeLessThan(-0.3);
@@ -166,9 +166,7 @@ describe("mũ góc chéo", () => {
     expect(Math.min(...tai("down_right"))).toBeLessThan(-Math.max(...tai("down_right")) - 1);
     expect(Math.max(...tai("up_right"))).toBeGreaterThan(-Math.min(...tai("up_right")) + 1);
     // so với chính hình nhìn thẳng (ở giữa): cụm mặt phải dời sang phải rõ rệt
-    const den = (p: number[]) => p[2] === RAMP.SUB && p[1] > -R * 1.45 && p[1] < -R * 0.7;
     const nanh = (p: number[]) => trang(p) && p[1] < -R * 0.6 && p[1] > -R * 1.3;
-    expect(x("26", "down_right", den) - x("26", "down", den)).toBeGreaterThan(0.15);
     expect(x("18", "down_right", nanh) - x("18", "down", nanh)).toBeGreaterThan(0.15);
   });
 

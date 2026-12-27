@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { sanitizeManifest } from "../src/gfx/packs";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -271,7 +272,16 @@ describe("M7.15: build-packs (Trình tạo và kiểm tra manifest các gói t�
     expect(PACK_ID_RE.test("invalid@id")).toBe(false);
     expect(PACK_ID_RE.test("")).toBe(false);
 
-    expect(MAX_PACKS).toBe(64);
+    // ba nơi khai cùng một trần (#3222): lệch thì gói cuối danh sách bị client bỏ mà không báo gì
+    for (const rel of ["../src/gfx/packs.ts", "check-perf-budget.mjs"])
+      expect(
+        /const MAX_PACKS = (\d+);/.exec(fs.readFileSync(path.join(__dirname, rel), "utf8"))?.[1],
+        rel,
+      ).toBe(String(MAX_PACKS));
+    const real = JSON.parse(
+      fs.readFileSync(path.join(__dirname, "../public/packs/manifest.json"), "utf8"),
+    ) as { packs: unknown[] };
+    expect(sanitizeManifest(real).packs).toHaveLength(real.packs.length);
     expect(MAX_FILES_PER_PACK).toBe(512);
   });
 });

@@ -4060,7 +4060,8 @@ export class WorldScene extends Phaser.Scene {
 
   // ---------------- Mạng & Tự nối lại (#117) ----------------
 
-  public setReconnecting(reconnecting: boolean) {
+  /** Chặn / mở điều khiển khi không có phòng. `traveling`: đang qua cổng (có màn chuyển cảnh riêng) nên không hiện banner mất kết nối. */
+  public setReconnecting(reconnecting: boolean, traveling = false) {
     this.isReconnecting = reconnecting;
     if (reconnecting) {
       ui.closeTravelConfirm();
@@ -4070,7 +4071,8 @@ export class WorldScene extends Phaser.Scene {
       this.dungeonFallUntil = 0;
       ui.death(null);
       ui.hideDuelHud();
-      ui.showReconnectNotice("Mất kết nối, đang nối lại...");
+      if (traveling) ui.holdControls();
+      else ui.showReconnectNotice("Mất kết nối, đang nối lại...");
     } else {
       ui.hideReconnectNotice();
     }

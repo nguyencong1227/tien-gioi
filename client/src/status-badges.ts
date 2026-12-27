@@ -1,7 +1,7 @@
 // Huy hiệu trạng thái của CHÍNH MÌNH ở HUD (M7.7 bước 3a, #508): mỗi trạng thái đang có (kể cả buff) là một ô nhỏ "tên + số giây còn lại", màu theo có hại / có lợi,
 // dưới hàng Linh thạch / số đạo hữu. Dữ liệu từ `StatusTracker.active(now)` (server gửi `status`, client tự đếm lùi). Lớp THUẦN (mô hình + vẽ vào đối tượng DOM tối thiểu)
 // nên test được không cần jsdom. Chỉ GHI DOM khi dấu hiệu đổi (id, số giây làm tròn lên, cường độ): gọi mỗi khung vẫn rẻ và trình đọc màn hình không bị đọc lại liên tục.
-// Hình huy hiệu (UI-09, người dùng duyệt 25/12, mẫu 16 khung): ô của trạng thái CÓ khung duyệt thì thêm hình 20x20 đứng TRƯỚC chữ, cắt từ dải `assets/status/huy-hieu.png` bằng CSS
+// Hình huy hiệu (UI-09 duyệt 25/12: 16 khung; UI-10 duyệt 27/12: phù và dấu tám hệ còn lại, 16 khung): ô của trạng thái CÓ khung duyệt thì thêm hình 20x20 đứng TRƯỚC chữ, cắt từ dải `assets/status/huy-hieu.png` bằng CSS
 // (`.st-badge.co-hinh::before`, chỉ số `--st-i`); trạng thái chưa có khung (tám hệ ngoài Hỏa của phù / dấu: I vẽ ở #3151) giữ ô chữ như cũ. Hình thuần trang trí (phần tử giả không vào
 // cây trợ năng): tên, số giây, câu cho trình đọc màn hình giữ nguyên.
 // Huy hiệu trên đầu quái / người khác cần `Monster.fx` công khai (hợp đồng đã có `STATUS_BIT`, schema ở M7.3 #504) nên làm ở bước sau.
@@ -18,9 +18,8 @@ import {
 export const BADGE_ICON_SIZE = 20;
 
 /**
- * THỨ TỰ khung trên dải `huy-hieu.png`: 16 khung của mẫu đã duyệt (UI-09/T.png), ĐÚNG thứ tự `HUY_HIEU_THU_TU` ở `client/scripts/giao-dien/ui.mjs` (test `huy-hieu-vao-game.test.ts` canh khớp).
- * Trạng thái KHÔNG có trong danh sách này (phù / dấu của tám hệ ngoài Hỏa) chưa có hình: ô giữ cách hiển thị chữ như cũ, không để ô trống. Khi I vẽ thêm khung (#3151) và người dùng duyệt thì
- * thêm vào CUỐI danh sách này và cuối dải (không đổi chỉ số khung đã có).
+ * THỨ TỰ khung trên dải `huy-hieu.png`: 16 khung của `UI-09/T.png` rồi 16 khung của `UI-10/T.png`, ĐÚNG thứ tự `HUY_HIEU_THU_TU` ở `client/scripts/giao-dien/ui.mjs` (test
+ * `huy-hieu-vao-game.test.ts` canh khớp). Trạng thái không có trong danh sách giữ ô chữ, không để ô trống. Thêm khung thì thêm vào CUỐI, cuối dải (không đổi chỉ số khung đã có).
  */
 export const BADGE_FRAME_ORDER: readonly string[] = [
   "burn",
@@ -39,6 +38,10 @@ export const BADGE_FRAME_ORDER: readonly string[] = [
   "windup",
   "amp_hoa",
   "mark_hoa",
+  ...["kim", "moc", "thuy", "tho", "bang", "phong", "loi", "am"].flatMap((he) => [
+    `amp_${he}`,
+    `mark_${he}`,
+  ]),
 ];
 const ICON_INDEX = new Map<string, number>(BADGE_FRAME_ORDER.map((id, i) => [id, i]));
 /** Chỉ số khung hình của trạng thái `id` trên dải, hoặc `null` khi chưa có khung duyệt (ô chữ như cũ). */
