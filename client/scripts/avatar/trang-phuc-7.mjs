@@ -1,5 +1,5 @@
-// Trang phục đợt bảy (QUYET_DINH_M3 mục 100.4 + 102.4, #2831): y phục 43-46, mũ 25-27, áo choàng 15-16. CHỜ DUYỆT, CHƯA vào gói game. Không có hài: khuôn hài gọn (mục 106) còn chờ duyệt.
-// Cùng dạng bảng và cùng dải màu quy ước với `trang-phuc-6.mjs`; món nào người dùng tick thì mới nối vào gói.
+// Trang phục đợt bảy (QUYET_DINH_M3 mục 100.4 + 102.4, #2831): y phục 43-46, mũ 25, 27, áo choàng 15-16. Đã duyệt (mục 116), nằm trong gói game.
+// Cùng dạng bảng và cùng dải màu quy ước với `trang-phuc-6.mjs`.
 import { qua, quan } from "./do-khoi-dau.mjs";
 import { lerp, PART, RAMP } from "./layers.mjs";
 import { dau, du, vat, vatNu } from "./trang-phuc-2.mjs";
@@ -192,52 +192,6 @@ export const MU_TP7 = {
       if (!sau) ngoc(Math.round(cx + (ngang ? R * 0.62 : cheo ? R * 0.45 : 0)) - 1, Y(-0.8), 9);
     },
   },
-  // mũ gấu trúc tròn: tai đen, quầng mắt đen, mũi nhỏ
-  26: {
-    ten: "Mũ gấu trúc",
-    id: "hat_gau_truc",
-    cho: "chung",
-    ve({ L, R, T, cx, ngang, sau, Y, nho }) {
-      const [y0, y1] = [Y(-1.95), Y(-0.6)];
-      const vanh = R * 1.22;
-      // tai tròn ở sau vòm
-      for (const [u, v] of ngang
-        ? [[-0.55, -1.72]]
-        : [
-            [-0.9, -1.72],
-            [0.9, -1.72],
-          ]) {
-        // prettier-ignore
-        const [ax, ay, r] = [cx + u * R, T.oy + v * R, R * 0.46];
-        for (let y = Math.floor(ay - r); y <= ay + r; y++)
-          for (let x = Math.floor(ax - r); x <= ax + r; x++)
-            if (Math.hypot(x + 0.5 - ax, y + 0.5 - ay) <= r && x > 0 && x < T.w - 1 && y > 0) L.put(x, y, SUB, x + 0.5 < ax ? 1 : 2, 51, ngang ? 6 : 4.6); // prettier-ignore
-      }
-      for (let y = y0; y <= y1; y++) {
-        const t = (y - y0) / (y1 - y0);
-        const hw = vanh * Math.sqrt(1 - (1 - t) ** 2 * 0.86);
-        for (let x = Math.floor(cx - hw); x < Math.ceil(cx + hw); x++) {
-          const e = x + 0.5 - cx;
-          if (Math.abs(e) > hw || x < 1 || x > T.w - 2) continue;
-          L.put(x, y, MAIN, e < -hw * 0.4 ? 0 : e > hw * 0.5 ? 2 : t < 0.5 ? 0 : 1, 50, 5);
-        }
-      }
-      if (sau) return;
-      // mặt gấu trên vành mũ: quầng mắt nghiêng ra ngoài, đốm sáng, mũi
-      const c = Math.round(cx) + (ngang ? Math.round(R * 0.45) : 0);
-      const ym = Y(-1.32);
-      const mat = (x, s) => {
-        for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1], [2, 1], [1, 2], [2, 2]]) nho.push([x + s * i, ym + j, SUB, 2]); // prettier-ignore
-        nho.push([x + s, ym + 1, WHITE, 0]);
-      };
-      if (ngang) mat(c - 1, -1);
-      else {
-        mat(c - 3, -1);
-        mat(c + 2, 1);
-      }
-      for (const [i, j] of ngang ? [[1, 2], [2, 2]] : [[-1, 2], [0, 2]]) nho.push([c + i, ym + j, SUB, 3]); // prettier-ignore
-    },
-  },
   // mũ bảo tháp hai tầng mái cong, chóp vàng, chuông treo đầu mái
   27: {
     ten: "Bảo tháp quan",
@@ -273,7 +227,6 @@ export const MU_TP7 = {
 };
 export const MU_TP7_MAU = {
   25: [0xa4dcf6, 0x5a9ae0],
-  26: [0xf4f2ee, 0x2c2c38],
   27: [0xb8382e, 0x7a4a30],
 };
 

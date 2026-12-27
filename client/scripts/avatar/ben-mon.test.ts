@@ -14,9 +14,9 @@ import { HUONG_VE, khungCua, NHOM } from "./goi-v2.mjs";
 import { SIZES } from "./rig.mjs";
 
 /** Con vật, đồ đặt bên chân (đo so với hông). PK-26 cùng loại nhưng ĐANG ở trong gói game nên giữ hình cũ, chờ người dùng quyết. */
-const BEN_CHAN = [29, 32, 35, 41, 52, 55, 61]; // prettier-ignore
+const BEN_CHAN = [29, 32, 35, 41, 52, 55]; // prettier-ignore
 /** Món bay cạnh đầu (đo so với đầu). */
-const CANH_DAU = [38, 42, 53, 54, 57, 59, 62]; // prettier-ignore
+const CANH_DAU = [38, 42, 53, 54, 57, 59]; // prettier-ignore
 
 type Khung = {
   nhan: string;
