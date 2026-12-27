@@ -73,7 +73,9 @@ function dung(
     reduced: over.reduced ?? false,
   };
   const alive = new Set<string>();
-  const anchors = new Map<string, { x: number; y: number }>([["b1", { x: 500, y: 600 }]]);
+  const anchors = new Map<string, { x: number; y: number; depth: number }>([
+    ["b1", { x: 500, y: 600, depth: 600 }],
+  ]);
   const textures: CtTexApi = {
     idOf: (b, c) => (st.manifest ? MAN.byKey.get(`${b}/${c}`) : undefined),
     info: (id) => MAN.sheets[id],
@@ -212,7 +214,7 @@ describe("CtLayer.cancel: máy chủ bỏ chiêu đang vận (đổi giai đoạ
 
   it("chỉ huỷ của trùm đó: trùm khác vẫn vẽ; huỷ khi chẳng có gì thì không ném", () => {
     const h = dung();
-    h.anchors.set("b2", { x: 900, y: 900 });
+    h.anchors.set("b2", { x: 900, y: 900, depth: 900 });
     h.layer.cancel("khong_ai");
     h.layer.onCast(cast("mang", "quat_duoi", { by: "b1" }));
     h.layer.onCast(cast("mang", "quat_duoi", { by: "b2", x: 900, y: 900 }));
@@ -321,6 +323,11 @@ describe("CtLayer: nón / đường / lao (không cần `warn`)", () => {
     h.layer.update(1000);
     expect(h.sprites[0]!.depth).toBe(601);
     expect(h.sprites[1]!.depth).toBe(CT_GROUND_DEPTH);
+    const g = dung();
+    g.anchors.set("b1", { x: 500, y: 600, depth: 660 });
+    g.layer.onCast(cast("mang", "quat_duoi"));
+    g.layer.update(1000);
+    expect(g.sprites[0]!.depth, "trùm được nâng lên trên cây").toBe(661);
   });
 
   it("vành (ring): tâm là thân trùm dù không có `warn`", () => {
@@ -446,10 +453,13 @@ describe("CtLayer: bám thân (lao), tờ về muộn, mất texture, hạn ch�
     const s = h.sprites[0]!;
     expect([s.x, s.y]).toEqual([520, 610]);
     const delay = abil("mang", "cuon_minh").telegraphMs - 100;
-    h.anchors.set("b1", { x: 800, y: 900 }); // trùm lao đi
+    h.anchors.set("b1", { x: 800, y: 900, depth: 900 }); // trùm lao đi
     h.layer.update(1000 + delay + 10);
     expect([s.x, s.y]).toEqual([820, 910]);
     expect(s.depth).toBe(911);
+    h.anchors.set("b1", { x: 800, y: 900, depth: 960 }); // trùm đứng sau cây: thân được nâng lên trên cây
+    h.layer.update(1000 + delay + 11);
+    expect(s.depth, "đầu rồng / rắn vẫn nằm trên thân trùm").toBe(961);
     h.anchors.delete("b1");
     h.layer.update(1000 + delay + 20);
     expect(h.layer.stats().active).toBe(0);

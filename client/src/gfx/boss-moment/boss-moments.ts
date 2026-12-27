@@ -20,6 +20,8 @@ const MOMENTS: readonly Moment[] = ["appear", "phase", "fall"];
 export interface MomentBody {
   x: number;
   y: number;
+  /** Trùm đứng sau cây được nâng độ sâu nên khác `y` */
+  depth: number;
   setAlpha(a: number): unknown;
 }
 
@@ -132,7 +134,7 @@ export class BossMoments {
   }
 
   private place(it: Item): void {
-    it.img.setPosition(it.body.x, it.body.y).setDepth(it.body.y + (it.back ? -1 : 1));
+    it.img.setPosition(it.body.x, it.body.y).setDepth(it.body.depth + (it.back ? -1 : 1));
   }
 
   private reveal(it: Item): void {

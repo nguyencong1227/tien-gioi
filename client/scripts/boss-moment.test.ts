@@ -140,7 +140,7 @@ describe("BossMoments", () => {
       },
     };
     const body = (x = 10, y = 20) => {
-      const b = { x, y, alpha: 1, setAlpha: (a: number) => (b.alpha = a) };
+      const b = { x, y, depth: y, alpha: 1, setAlpha: (a: number) => (b.alpha = a) };
       return b;
     };
     return { bm: new BossMoments(sc as never, () => q), files, tex, imgs, q, body, ve };
@@ -183,11 +183,12 @@ describe("BossMoments", () => {
     bm.want("van_kiem_oan_hon");
     bm.play("tan_hon_yeu_hoang", "phase", b, 0);
     b.x = 130;
+    b.depth = 260; // trùm đứng sau cây: thân được nâng lên trên cây, hình đi theo
     bm.update(100);
-    expect(imgs[0]).toMatchObject({ Position: [130, 200], Depth: [199], Scale: [1] });
+    expect(imgs[0]).toMatchObject({ Position: [130, 200], Depth: [259], Scale: [1] });
     expect(b.alpha).toBe(1);
     bm.play("van_kiem_oan_hon", "fall", b, 0);
-    expect(imgs[1]).toMatchObject({ Depth: [201], Scale: [1.5] });
+    expect(imgs[1]).toMatchObject({ Depth: [261], Scale: [1.5] });
   });
 
   it("quá số tờ cùng lúc thì bỏ tờ cũ nhất, và trùm đang ẩn của nó hiện lại ngay", () => {
