@@ -35,7 +35,7 @@ Công thức `docs/THIET_KE_THO_NGUYEN.md` mục 2.3: **phút chơi / năm tuổ
 | Nguyên Anh | 1,100 | 550 | 3.9 | 46.6 | 1.29 | 1.29 |
 | Hóa Thần | 2,200 | 1,100 | 3.7 | 99.1 | 0.61 | 0.61 |
 
-**Đọc bảng.** Cột **"Phút chơi/năm (CÓ sàn)"** là con số A nên dùng: đã gồm sàn nên hai cảnh giới đầu KHÔNG giết người mới (Phàm Nhân 33,33 phút/năm → hết 54 năm cần ~30 giờ ngoài trấn, đúng sàn). Cột **"KHÔNG sàn"** minh hoạ tại sao cần sàn: Phàm Nhân chỉ 0,00 phút/năm (giờ cần ≈ 0) nghĩa là tuổi trôi nhanh vô hạn — đứng ngoài trấn vài phút là hết 70 tuổi. **Người mới Phàm Nhân CÓ thể chết già nếu đứng treo máy ngoài trấn** (tuổi trôi theo giờ, KHÔNG theo việc đã đột phá chưa); sàn 30 giờ + mục 4.4 (Phàm Nhân suy lão dừng nấc 3, KHÔNG tọa hóa) đảm bảo người mới KHÔNG mất nhân vật vì già.
+**Đọc bảng.** Cột **"Phút chơi/năm (CÓ sàn)"** là con số A nên dùng: đã gồm sàn nên hai cảnh giới đầu KHÔNG giết người chơi chơi rất ít (Phàm Nhân 33.33 phút/năm → hết 54 năm cần ~30 giờ ngoài trấn, đúng sàn). Cột **"KHÔNG sàn"** minh hoạ tại sao cần sàn: Phàm Nhân chỉ 0.08 phút/năm — đứng ngoài trấn chừng 4.2 phút là hết 54 năm thọ (từ 16 đến 70 tuổi). **Người mới Phàm Nhân CÓ thể hết thọ nếu đứng treo máy ngoài trấn** (tuổi trôi theo giờ, KHÔNG theo việc đã đột phá chưa) — hết thọ thì vào suy lão, KHÔNG chết ngay; theo mục 4.4 (**ĐỀ XUẤT, người dùng CHƯA duyệt**) Phàm Nhân suy lão dừng nấc 3, KHÔNG tọa hóa, nên người mới KHÔNG mất nhân vật vì già (nhưng vẫn vào suy lão nếu chơi ngoài trấn ít hơn sàn 30 giờ).
 
 ## 3. Một tốc độ chung cho mọi cảnh giới (bảng tích luỹ)
 
@@ -50,7 +50,9 @@ Nếu muốn MỘT tốc độ trôi TOÀN CỤC duy nhất (không theo cảnh 
 | Nguyên Anh | 10.3 | 409.1 | 1,100 | 22.1 | 5.61 |
 | Hóa Thần | 14.0 | 550.0 | 2,200 | 47.0 | 12.71 |
 
-**Kết luận.** Tốc độ chung lớn nhất an toàn ≈ **38.1 năm/giờ** (in chính xác trong mã), **chặt nhất ở Kim Đan** (cột "Gấp mấy lần cần" = 3.00 ≈ 3). Ở tốc độ này MỌI cảnh giới đều còn >= 3 lần thời gian cần để lên cảnh giới kế — thoả mục 118 bằng MỘT hằng số, KHÔNG cần tốc độ theo cảnh giới. Chọn chậm hơn (ví dụ làm tròn xuống) thì biên độ lớn hơn 3× ở mọi cảnh giới, an toàn hơn.
+**Kết luận.** Tốc độ chung lớn nhất an toàn ≈ **38.1 năm/giờ** (in chính xác trong mã), **chặt nhất ở Kim Đan** (cột "Gấp mấy lần cần" = 3.00 ≈ 3). Ở tốc độ này MỌI cảnh giới đều còn >= 3 lần thời gian cần để lên cảnh giới kế — thoả **công thức mục 2.3 KHÔNG sàn** bằng MỘT hằng số.
+
+**NHƯNG một hằng số KHÔNG thoả thiết kế ở hai cảnh giới đầu.** "Gấp 3 lần" đúng theo phép tính KHÔNG sàn, nhưng ở 38.1 năm/giờ, giờ dự phòng thực tế chỉ 1.4 giờ ở Phàm Nhân và 2.7 giờ ở Luyện Khí — trong khi thiết kế mục 2.3 đề xuất **sàn 30 / 20 giờ** cho hai cảnh giới này. "3 lần" đúng về phép tính nhưng MỘT hằng số KHÔNG giữ được sàn; muốn GIỮ sàn (không giết người chơi chơi rất ít) thì dùng **tốc độ theo cảnh giới ở mục 2** (CÓ sàn), KHÔNG phải một hằng số chung.
 
 ## 4. Về hai cách tính ngân sách thọ (đọc kỹ trước khi chốt)
 

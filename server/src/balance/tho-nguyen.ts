@@ -289,7 +289,7 @@ Công thức \`docs/THIET_KE_THO_NGUYEN.md\` mục 2.3: **phút chơi / năm tu�
 |---|---:|---:|---:|---:|---:|---:|
 ${rateRows.join("\n")}
 
-**Đọc bảng.** Cột **"Phút chơi/năm (CÓ sàn)"** là con số A nên dùng: đã gồm sàn nên hai cảnh giới đầu KHÔNG giết người mới (Phàm Nhân 33,33 phút/năm → hết 54 năm cần ~30 giờ ngoài trấn, đúng sàn). Cột **"KHÔNG sàn"** minh hoạ tại sao cần sàn: Phàm Nhân chỉ 0,00 phút/năm (giờ cần ≈ 0) nghĩa là tuổi trôi nhanh vô hạn — đứng ngoài trấn vài phút là hết 70 tuổi. **Người mới Phàm Nhân CÓ thể chết già nếu đứng treo máy ngoài trấn** (tuổi trôi theo giờ, KHÔNG theo việc đã đột phá chưa); sàn 30 giờ + mục 4.4 (Phàm Nhân suy lão dừng nấc 3, KHÔNG tọa hóa) đảm bảo người mới KHÔNG mất nhân vật vì già.
+**Đọc bảng.** Cột **"Phút chơi/năm (CÓ sàn)"** là con số A nên dùng: đã gồm sàn nên hai cảnh giới đầu KHÔNG giết người chơi chơi rất ít (Phàm Nhân ${n2(rates[0]!.minutesPerYearFloored)} phút/năm → hết ${n0(incrementalAge(0))} năm cần ~${n0(HOUR_FLOOR[0]!)} giờ ngoài trấn, đúng sàn). Cột **"KHÔNG sàn"** minh hoạ tại sao cần sàn: Phàm Nhân chỉ ${n2(rates[0]!.minutesPerYearUnfloored)} phút/năm — đứng ngoài trấn chừng ${n1(incrementalAge(0) * rates[0]!.minutesPerYearUnfloored)} phút là hết ${n0(incrementalAge(0))} năm thọ (từ 16 đến 70 tuổi). **Người mới Phàm Nhân CÓ thể hết thọ nếu đứng treo máy ngoài trấn** (tuổi trôi theo giờ, KHÔNG theo việc đã đột phá chưa) — hết thọ thì vào suy lão, KHÔNG chết ngay; theo mục 4.4 (**ĐỀ XUẤT, người dùng CHƯA duyệt**) Phàm Nhân suy lão dừng nấc 3, KHÔNG tọa hóa, nên người mới KHÔNG mất nhân vật vì già (nhưng vẫn vào suy lão nếu chơi ngoài trấn ít hơn sàn ${n0(HOUR_FLOOR[0]!)} giờ).
 
 ## 3. Một tốc độ chung cho mọi cảnh giới (bảng tích luỹ)
 
@@ -299,7 +299,9 @@ Nếu muốn MỘT tốc độ trôi TOÀN CỤC duy nhất (không theo cảnh 
 |---|---:|---:|---:|---:|---:|
 ${cumRows.join("\n")}
 
-**Kết luận.** Tốc độ chung lớn nhất an toàn ≈ **${n1(rate)} năm/giờ** (in chính xác trong mã), **chặt nhất ở ${tightest.name}** (cột "Gấp mấy lần cần" = ${n2(tightest.marginTimes)} ≈ 3). Ở tốc độ này MỌI cảnh giới đều còn >= 3 lần thời gian cần để lên cảnh giới kế — thoả mục 118 bằng MỘT hằng số, KHÔNG cần tốc độ theo cảnh giới. Chọn chậm hơn (ví dụ làm tròn xuống) thì biên độ lớn hơn 3× ở mọi cảnh giới, an toàn hơn.
+**Kết luận.** Tốc độ chung lớn nhất an toàn ≈ **${n1(rate)} năm/giờ** (in chính xác trong mã), **chặt nhất ở ${tightest.name}** (cột "Gấp mấy lần cần" = ${n2(tightest.marginTimes)} ≈ 3). Ở tốc độ này MỌI cảnh giới đều còn >= 3 lần thời gian cần để lên cảnh giới kế — thoả **công thức mục 2.3 KHÔNG sàn** bằng MỘT hằng số.
+
+**NHƯNG một hằng số KHÔNG thoả thiết kế ở hai cảnh giới đầu.** "Gấp 3 lần" đúng theo phép tính KHÔNG sàn, nhưng ở ${n1(rate)} năm/giờ, giờ dự phòng thực tế chỉ ${n1(cum[0]!.bufferHours)} giờ ở Phàm Nhân và ${n1(cum[1]!.bufferHours)} giờ ở Luyện Khí — trong khi thiết kế mục 2.3 đề xuất **sàn 30 / 20 giờ** cho hai cảnh giới này. "3 lần" đúng về phép tính nhưng MỘT hằng số KHÔNG giữ được sàn; muốn GIỮ sàn (không giết người chơi chơi rất ít) thì dùng **tốc độ theo cảnh giới ở mục 2** (CÓ sàn), KHÔNG phải một hằng số chung.
 
 ## 4. Về hai cách tính ngân sách thọ (đọc kỹ trước khi chốt)
 
