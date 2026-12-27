@@ -403,7 +403,6 @@ describe("mũ 136-138", () => {
       const hangX = (p: Diem[], y: number) => p.filter((q) => q[1] === y);
       const rong = (p: Diem[]) => Math.max(...p.map((q) => q[0])) - Math.min(...p.map((q) => q[0]));
       const lay = (m: string, ...r: string[]) => r.map((k) => cua(mu(S, m, d), k));
-      const s_ = d === "up" ? -1 : 1;
       const cacHang = (p: Diem[]) => [...new Set(p.map((q) => q[1]))].sort((a, b) => a - b);
       const demHang = (p: Diem[]) => cacHang(p).map((y) => hangX(p, y).length);
       const day_ = (p: Diem[]) => Math.max(...p.map((q) => q[1]));
@@ -578,7 +577,7 @@ describe("áo choàng 89-90", () => {
   });
 
   it.each(CO)(
-    "%s: góc chéo: mỏ mép mũ không hàng nào thò ra so với nhìn thẳng, trái tim, vệt loá và đường nối dời theo góc",
+    "%s: góc chéo: mỏ mép mũ không hàng nào thò ra so với nhìn thẳng, trái tim, ô màu và đường nối dời theo góc",
     (_i, S) => {
       const o = (m: string, d: string) => diem(muTile(S, d, m).paint());
       for (const m of ["136", "137", "138"])
@@ -616,7 +615,7 @@ describe("áo choàng 89-90", () => {
       for (const m of ["136", "137", "138"])
         for (const d of [...DRAWN_DIRS, "down_right", "up_right"])
           expect(thung(o(m, d)), `${m} ${d}: thủng`).toEqual([]);
-      // góc chéo: trái tim, vệt loá và đường nối bóng dời về phía đi; ô màu đứng yên để không lòi khỏi khối
+      // góc chéo: trái tim, vệt loá và đường nối bóng dời về phía đi
       for (const [cheo, thang, s_] of [
         ["down_right", "down", 1],
         ["up_right", "up", -1],
@@ -634,7 +633,20 @@ describe("áo choàng 89-90", () => {
             net(m, thang, r).length * 0.8,
           );
         }
-        expect(o("136", cheo), `136 ${cheo}: khối đứng yên`).toEqual(o("136", thang));
+        // khối lập phương: ô dời một cột, cột ngoài cùng phía đi hẹp còn hai điểm, vẫn đủ chín ô trong khối
+        const [kc, kt] = [cheo, thang].map((h) => net("136", h, "GRIP")) as [Diem[], Diem[]];
+        const cotDoc = (k: Diem[]) =>
+          [...new Set(k.map((q) => q[1]))]
+            .map((y) =>
+              k
+                .filter((q) => q[1] === y)
+                .map((q) => q[0])
+                .sort((a, b) => a - b),
+            )
+            .find((c) => c.length === 2)!;
+        expect(cotDoc(kc), `136 ${cheo}: vạch dọc dời một cột`).toEqual(
+          cotDoc(kt).map((c) => c + s_),
+        );
       }
     },
   );
