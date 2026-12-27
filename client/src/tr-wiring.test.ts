@@ -55,7 +55,7 @@ describe("canh nối mã: dấu hiệu trạng thái TR ở WorldScene.ts", () =
     expect(clear.indexOf("e.root.destroy();", k)).toBeGreaterThan(k);
   });
   it("nhân vật của MÌNH: mặt nạ lấy từ `StatusTracker` (chỉ khi còn trạng thái, qua `statusMask`), đưa cho `trLayer.sync` với `PLAYER_RADIUS`; người khác KHÔNG gọi (không có `fx` công khai)", () => {
-    const me = body("if (isMe) {\n        e.root.setAlpha(p.dead", "const showAura");
+    const me = body("if (isMe) {\n        e.root.setAlpha(veil?.body", "const showAura");
     expect(me).toContain("if (!this.status.empty)");
     expect(me).toContain("this.status.active(performance.now())");
     expect(me).toContain("mask = statusMask(ids);");

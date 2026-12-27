@@ -1,4 +1,4 @@
-// Khoảnh khắc của nhân vật trong game (#2895, KN-01..05): tệp, bảng khung, luật chọn, vòng đời texture và chỗ nối ở WorldScene.
+// Khoảnh khắc của nhân vật trong game (#2895, KN-01..12): tệp, bảng khung, luật chọn, vòng đời texture và chỗ nối ở WorldScene.
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -9,6 +9,9 @@ import {
   lifeMoment,
   PlayerMoments,
 } from "../src/gfx/player-moment/player-moments";
+import { MOMENT_WAIT_MS, MomentQueue, pickupMoment } from "../src/gfx/player-moment/moment-queue";
+import { ITEMS } from "@tien-gioi/shared";
+import main from "../src/main.ts?raw";
 import scene from "../src/scenes/WorldScene.ts?raw";
 import {
   calculateStaticTextureMemory,
@@ -33,7 +36,7 @@ describe("dữ liệu", () => {
       );
       expect([a.readUInt32BE(16), a.readUInt32BE(20)], ma).toEqual([s.w * s.count, s.h]);
       const v = KHOANH_KHAC_NHAN_VAT[ma];
-      expect([v.w, v.h, ...v.neo, v.so_khung, v.ms], ma).toEqual([s.w, s.h, s.ax, s.ay, s.count, s.ms]); // prettier-ignore
+      expect([v.w, v.h, ...v.neo, v.so_khung, v.ms], ma).toEqual([s.w, s.h, s.ax, s.ay, s.count, ma === "KN-07" ? 90 : s.ms]); // prettier-ignore
     }
   });
 
@@ -143,6 +146,29 @@ describe("PlayerMoments", () => {
     expect(imgs[0]!.Depth).toEqual([21]);
   });
 
+  it("qua cổng giấu người đúng khung, nhiệm vụ ẩn bảng tên; hết lượt thì hiện lại, không đụng người khác", () => {
+    const { pm } = gia();
+    const [b, khac] = [
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+    ];
+    const an = (t: number) => (pm.update(t), pm.veil(b).body);
+    pm.want();
+    pm.play("portalIn", b, true, 0);
+    expect([0, 274, 275, 439, 440].map(an)).toEqual([false, false, true, true, false]);
+    expect(KN.portalIn.hide[0] * KN.portalIn.ms).toBeLessThan(400); // giấu xong trước khi màn chuyển cảnh khép
+    pm.play("portalOut", b, true, 1000);
+    expect([1000, 1089, 1090].map(an)).toEqual([true, true, false]);
+    pm.play("questTake", b, true, 2000);
+    expect([pm.veil(b), pm.veil(khac)]).toEqual([
+      { body: false, label: true },
+      { body: false, label: false },
+    ]);
+    expect([pm.busy(b), pm.busy(khac)]).toEqual([true, false]);
+    pm.update(3000);
+    expect([pm.busy(b), pm.veil(b).label]).toEqual([false, false]);
+  });
+
   it("mỗi người một cái; hết chỗ thì của mình lấy chỗ người khác, của người khác bị bỏ", () => {
     const { pm, tex, imgs } = gia("mid");
     const [a, b, c, d] = [1, 2, 3, 4].map((x) => ({ x, y: 0 }));
@@ -167,15 +193,15 @@ describe("PlayerMoments", () => {
     expect(go()).toBe(false);
     pm.want();
     pm.want();
-    expect(files).toHaveLength(5);
+    expect(files).toHaveLength(12);
     for (const f of files) f.complete = false;
     expect(go()).toBe(false);
     pm.want();
-    expect(files).toHaveLength(5); // đang tải thì không xin lại
+    expect(files).toHaveLength(12); // đang tải thì không xin lại
     for (const f of files) Object.assign(f, { complete: true, naturalWidth: 0 });
     expect(go()).toBe(false);
     pm.want();
-    expect(files).toHaveLength(10);
+    expect(files).toHaveLength(24);
     q.tier = "low";
     expect(go()).toBe(false);
     Object.assign(q, { tier: "mid", reducedMotion: true });
@@ -186,7 +212,56 @@ describe("PlayerMoments", () => {
   });
 });
 
+describe("hàng chờ của chính mình", () => {
+  it("bị che thì đợi, hết che thì phát theo thứ tự, không trùng, quá hạn thì bỏ", () => {
+    const q = new MomentQueue();
+    q.push("questDone", 0);
+    q.push("questDone", 10);
+    q.push("questTake", 20);
+    expect(q.take(100, true)).toBeNull();
+    expect([q.take(200, false), q.take(201, false), q.take(202, false)]).toEqual([
+      "questDone",
+      "questTake",
+      null,
+    ]);
+    q.push("questDone", 300, 300);
+    expect([q.take(599, false), q.take(600, false)]).toEqual([null, "questDone"]);
+    q.push("rebirth", 0);
+    expect(q.has("rebirth")).toBe(true);
+    expect(q.take(MOMENT_WAIT_MS, false)).toBeNull();
+    expect(q.has("rebirth")).toBe(false);
+  });
+
+  it("nhặt nhiều món: theo món bậc cao nhất; dưới bậc tím hoặc id lạ thì không", () => {
+    const mon = (r: number) => ({ itemId: ITEMS.find((i) => i.rarity === r)!.id });
+    expect(pickupMoment([mon(0), mon(2)])).toBeNull();
+    expect(pickupMoment([mon(3), mon(1)])).toBe("lootPurple");
+    expect(pickupMoment([mon(3), mon(4), mon(0)])).toBe("lootOrange");
+    expect(pickupMoment([{ itemId: "constructor" }, { itemId: "khong_co" }])).toBeNull();
+  });
+});
+
 describe("chỗ nối ở WorldScene", () => {
+  it("KN-06..12: đúng tin, đợi hết che, giấu người và bảng tên, không phát khi đổi phòng cùng bản đồ", () => {
+    for (const d of [
+      /this\.pickedAt = this\.time\.now;\n {4}this\.room\.send\("pickup"/,
+      /this\.time\.now - this\.pickedAt > PICKUP_WINDOW_MS\) return;\s*const id = pickupMoment\(m\.gained\);\s*if \(id\) this\.playPlayerMoment\(id, this\.sid\);/,
+      /this\.questAsked = action\.questId;\s*this\.room\.send\("questAccept"/,
+      /if \(!m\.active\.some\(\(a\) => a\.id === this\.questAsked\)\) return;\s*this\.questAsked = null;\s*this\.momentQueue\.push\("questTake"/,
+      /if \(ui\.onQuestReward\(m\)\)\s*this\.momentQueue\.push\("questDone", this\.time\.now, QUEST_DONE_DELAY_MS\)/,
+      /ui\.showReborn\(m\.kiep\);\s*this\.momentQueue\.push\("rebirth"/,
+      /if \(!samePack && !this\.momentQueue\.has\("rebirth"\)\)\s*this\.momentQueue\.push\("portalOut"/,
+      /this\.momentQueue\.take\(now, busy \|\| this\.isReconnecting \|\| ui\.isWorldCovered\(\)\);\s*if \(waiting === "portalOut"\) this\.aimTransition\(\);\s*if \(waiting\) this\.playPlayerMoment\(waiting, this\.sid\);/,
+      /playPortalIn\(to: GameMap\) \{\s*this\.aimTransition\(\);/,
+      /e\.root\.setAlpha\(veil\?\.body \? 0 : p\.dead \? 0\.35 : 1\);/,
+      /!veil\?\.label && labelVisible\(/,
+    ])
+      expect(scene).toMatch(d);
+    expect(main).toMatch(
+      /activeScene\?\.playPortalIn\(targetMap\);[\s\S]*?ui\.showTransition\(targetMap/,
+    );
+  });
+
   it("có hình thì thay hạt, không thì giữ hạt; vòng cập nhật và dọn đủ chỗ", () => {
     for (const d of [
       /if \(this\.playPlayerMoment\(major \? "breakthrough" : "tier", by\)\) \{[^}]*\} else if \(mine \|\| this\.inView\(x, y, 160\)\)/,
