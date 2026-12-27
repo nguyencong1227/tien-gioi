@@ -86,15 +86,15 @@ describe("Quy tắc lớp hình bản đồ Tiled (S4b, Issue #1222)", () => {
       expect(resAmSuong.narrowCount).toBe(432);
       expect(Math.round(resAmSuong.narrowRate * 1000) / 10).toBe(48.1);
 
-      // han_van: 235 / 611
+      // han_van: 235 / 612 (#3363: vũng nước một ô (59, 97) thành cát)
       const hanVan = loadMapTiles("han_van");
       const resHanVan = analyzeNarrowSandStrips(hanVan.tiles, hanVan.width, hanVan.height);
-      expect(resHanVan.totalSand).toBe(611);
+      expect(resHanVan.totalSand).toBe(612);
       expect(resHanVan.narrowCount).toBe(235);
       expect(Math.round(resHanVan.narrowRate * 1000) / 10).toBe(38.5);
     });
 
-    it("đo chính xác số cặp cạnh tiếp giáp cát - nước (288 / 402 / 821 / 404)", () => {
+    it("đo chính xác số cặp cạnh tiếp giáp cát - nước (288 / 402 / 821 / 400)", () => {
       // lac_ha: 288 cặp
       const lacHa = loadMapTiles("lac_ha");
       const resLacHa = analyzeSandWaterBorders(lacHa.tiles, lacHa.width, lacHa.height);
@@ -113,10 +113,10 @@ describe("Quy tắc lớp hình bản đồ Tiled (S4b, Issue #1222)", () => {
       expect(resAmSuong.borderPairs).toBe(821);
       expect(resAmSuong.sandAdjacentToWaterCount).toBe(605);
 
-      // han_van: 404 cặp
+      // han_van: 400 cặp
       const hanVan = loadMapTiles("han_van");
       const resHanVan = analyzeSandWaterBorders(hanVan.tiles, hanVan.width, hanVan.height);
-      expect(resHanVan.borderPairs).toBe(404);
+      expect(resHanVan.borderPairs).toBe(400);
       expect(resHanVan.sandAdjacentToWaterCount).toBe(319);
     });
   });
