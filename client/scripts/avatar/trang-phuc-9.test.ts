@@ -157,7 +157,7 @@ describe("mũ 31-33", () => {
         ...MA_MU_TP8,
         ...TP.MA_MU_TP9,
       ].map((m) => mu(S, m, d));
-      expect(new Set(het.map((p) => JSON.stringify(p))).size, d).toBe(33);
+      expect(new Set(het.map((p) => JSON.stringify(p))).size, d).toBe(29);
       for (const m of TP.MA_MU_TP9) {
         const p = mu(S, m, d);
         for (const [x, y, c] of p)

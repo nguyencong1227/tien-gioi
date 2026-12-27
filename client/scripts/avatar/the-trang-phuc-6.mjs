@@ -1,4 +1,4 @@
-// Thẻ YP-37..42, MU-21..24, AC-13..14, HAI-18..19 ở trang duyệt (QUYET_DINH_M3 mục 100.4, #2831), trên nhân vật lớp khung 40x52.
+// Thẻ YP-37..42, MU-21, MU-23..24, AC-13..14, HAI-18..19 ở trang duyệt (QUYET_DINH_M3 mục 100.4, #2831), trên nhân vật lớp khung 40x52.
 // `node client/scripts/avatar/the-trang-phuc-6.mjs [thư mục tu-lam] [thư mục ảnh xem]`. Tờ lớp do `gen-avatar.mjs --trang-phuc-6` sinh.
 import fs from "node:fs";
 import path from "node:path";
@@ -34,7 +34,6 @@ const TA = {
   },
   MU: {
     21: "mũ quan hai tầng, cặp cánh chuồn chìa ngang, ngọc giữa trán",
-    22: "tán nấm đỏ chấm trắng, mép dưới có hàng phiến kem",
     23: "vầng hào quang vàng sau đầu, tia nhọn, hở ở đỉnh, xích ngọc trên trán; giữ nguyên kiểu tóc",
     24: "đôi tai thỏ: một tai dựng, một tai gập, băng đô có nơ; giữ nguyên kiểu tóc",
   },

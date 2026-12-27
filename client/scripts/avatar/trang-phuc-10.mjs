@@ -1,18 +1,11 @@
-// Trang phục đợt mười (QUYET_DINH_M3 mục 100.4 + 102.4, #2831): y phục 55-58, mũ 34-36, áo choàng 21-22. CHỜ DUYỆT, CHƯA vào gói game. Không có hài: khuôn hài mới (HM-01, 02) còn chờ duyệt.
-// Cùng dạng bảng và cùng dải màu quy ước với `trang-phuc-9.mjs`; món nào người dùng tick thì mới nối vào gói.
+// Trang phục đợt mười (QUYET_DINH_M3 mục 100.4 + 102.4, #2831): y phục 55, mũ 34, 36, áo choàng 21-22. Đã duyệt (mục 116), nằm trong gói game.
+// Cùng dạng bảng và cùng dải màu quy ước với `trang-phuc-9.mjs`.
 import { qua } from "./do-khoi-dau.mjs";
 import { lerp, PART, RAMP } from "./layers.mjs";
 import { du, vat, vatNu } from "./trang-phuc-2.mjs";
 
 const { MAIN, SUB, WHITE, GOLD, GRIP } = RAMP;
 const THAN = [PART.TORSO, PART.SKIRT];
-const TAY = [PART.ARM_R, PART.ARM_L];
-/** Đóng hình ký tự lên các mảng `parts`, góc trên trái (x0, y0). */
-const dong = (L, parts, hang, B, x0, y0) =>
-  qua(L, parts, (x, y, p) => {
-    const m = B[hang[y - y0]?.[x - x0]];
-    if (m) L.decal(x, y, m[0], p, m[1]);
-  });
 /** Hai tâm gần nhất của (x, y) trong `tam` `[x, y]`: `[chỉ số gần nhất, d2 - d1]`; hiệu nhỏ = đường ranh giữa hai ô. */
 const oGan = (tam, x, y) => {
   let [i1, d1, d2] = [-1, 1e9, 1e9];
@@ -60,125 +53,10 @@ export const OUTFITS_TP10 = {
       });
     },
   },
-  // hướng dương: ba bông lớn mọc từ gấu lên, cuống và lá sáng
-  56: {
-    ten: "Hướng dương hoa quần",
-    id: "outfit_huong_duong",
-    cho: "nu",
-    collar: "tim",
-    belt: true,
-    chua_mep: true,
-    hem: true,
-    cuff: true,
-    nam: { sleeve: { len: 0.9, flare: 2 }, skirt: vat(2.2) },
-    nu: { sleeve: { len: 0.9, flare: 2.5 }, skirt: vatNu(3) },
-    ve(L, S, J, { yW, bottom }) {
-      const cx = Math.round(J.hipC.x);
-      const cao = bottom - yW;
-      const HOA = [[-5, 0.62, 4.7], [5.5, 0.72, 4.4], [1, 0.3, 4]]; // prettier-ignore
-      qua(L, [PART.SKIRT], (x, y, p) => {
-        const [a, b] = [x + 0.5 - cx, y + 0.5];
-        for (const [u, v, R] of HOA) {
-          const [i, j] = [a - u, b - (yW + cao * v)];
-          const e = Math.hypot(i, j);
-          // tám cánh nhọn quanh nhuỵ nâu
-          const canh = Math.abs(du(Math.atan2(j, i) / (Math.PI / 4), 1) - 0.5) * 2;
-          if (e < R * 0.44) return L.decal(x, y, GRIP, p, i + j < -1 ? 1 : 3);
-          if (e < R * (0.72 + canh * 0.34)) return L.decal(x, y, GOLD, p, e < R * 0.6 ? 2 : i + j < 0 ? 0 : 1); // prettier-ignore
-        }
-        // cuống thẳng xuống gấu, mỗi cuống một cặp lá
-        for (const [u, v] of HOA) {
-          const y0 = yW + cao * v;
-          if (b > y0 && Math.abs(a - u) < 1) return L.decal(x, y, SUB, p, 1);
-          if (Math.hypot((Math.abs(a - u) - 2.4) / 1.9, b - y0 - cao * 0.3) < 1.1) return L.decal(x, y, SUB, p, 0); // prettier-ignore
-        }
-      });
-    },
-  },
-  // giáp đồng cổ: mặt thú trừng mắt trên vạt, đai gờ vàng, phiến tay
-  57: {
-    ten: "Thanh đồng thú diện giáp",
-    id: "outfit_thanh_dong",
-    cho: "nam",
-    collar: "tron",
-    belt: true,
-    chua_mep: true,
-    hem: true,
-    cuff: true,
-    nam: { sleeve: { len: 0.78, flare: 1.3 }, skirt: vat(1.8) },
-    nu: { sleeve: { len: 0.8, flare: 1.5 }, skirt: vatNu(2.3) },
-    ve(L, S, J, { yW, bottom }) {
-      const cx = Math.round(J.hipC.x);
-      qua(L, [...THAN, ...TAY], (x, y, p, r, tone) => {
-        if (r !== MAIN) return;
-        if (TAY.includes(p)) {
-          const h = du(y, 4);
-          if (h < 2) L.decal(x, y, h ? MAIN : GOLD, p, h ? 2 : 1);
-          return;
-        }
-        // phiến đồng so le, mép dưới mỗi phiến một khe sẫm
-        const h = Math.floor((y - yW + 60) / 5);
-        const khe = du(y - yW + 60, 5) === 4 || du(x - cx + 60 + (h & 1 ? 3 : 0), 6) === 0;
-        L.decal(x, y, MAIN, p, khe ? 3 : Math.min(tone, 1));
-      });
-      const B = { g: [GOLD, 0], h: [GOLD, 1], k: [GRIP, 3], s: [SUB, 0], t: [SUB, 1], w: [WHITE, 0], d: [SUB, 2] }; // prettier-ignore
-      // sừng cuộn, mắt lồi, sống mũi, hàng nanh
-      const THU = [
-        "gg.........hh",
-        "g.gg.sst.hh.h",
-        "gggssssttthhh",
-        "ksssssstttttk",
-        "ksgggsstgggtk",
-        "kggkkgtgkkghk",
-        "ksgggsstgggtk",
-        "kkssstttttdkk",
-        ".kstkkkkktdk.",
-        ".kkwkwkwkwkk.",
-        "..kkkkkkkkk..",
-      ];
-      dong(L, [PART.SKIRT], THU, B, cx - 6, Math.round(yW + (bottom - yW) * 0.26));
-    },
-  },
-  // rừng đêm: cỏ lau ở gấu, đom đóm sáng bay lên, quầng sáng quanh mỗi con
-  58: {
-    ten: "Huỳnh hoả dạ y",
-    id: "outfit_huynh_hoa",
-    cho: "chung",
-    collar: "cheo",
-    belt: true,
-    chua_mep: true,
-    hem: false,
-    cuff: true,
-    nam: { sleeve: { len: 0.92, flare: 2.2 }, skirt: vat(2.1) },
-    nu: { sleeve: { len: 0.94, flare: 2.7 }, skirt: vatNu(2.8) },
-    ve(L, S, J, { yW, bottom }) {
-      const cx = Math.round(J.hipC.x);
-      const cao = bottom - yW;
-      const DOM = [[-7, 0.42], [-2, 0.2], [4, 0.36], [0, 0.58], [7, 0.62], [-5, 0.72]]; // prettier-ignore
-      qua(L, [PART.SKIRT], (x, y, p, r) => {
-        if (r !== MAIN) return;
-        const v = (y - yW) / cao;
-        L.decal(x, y, MAIN, p, v > 0.55 ? 1 : 2);
-        for (const [u, t] of DOM) {
-          const [i, j] = [x - cx - u, y - Math.round(yW + cao * t)];
-          const e = Math.max(Math.abs(i - 0.5), Math.abs(j - 0.5));
-          if (e < 1) return L.decal(x, y, i + j ? GOLD : WHITE, p, 0);
-          if (Math.abs(i - 0.5) + Math.abs(j - 0.5) < 2.6) L.decal(x, y, MAIN, p, 0);
-        }
-        // lau: ngọn cao thấp so le, bông lau sáng ở đầu
-        const n = du((x - cx) * 5 + 60, 11);
-        const h = cao * (0.12 + (n / 11) * 0.3);
-        if (bottom - y < h && du(x - cx, 3) !== 1) L.decal(x, y, SUB, p, h - (bottom - y) < 2 ? 0 : du(x - cx, 3) ? 2 : 1); // prettier-ignore
-      });
-    },
-  },
 };
 /** Màu gốc (chính, phụ) khi chưa nhuộm. */
 export const OUTFITS_TP10_MAU = {
   55: [0x7c4418, 0xe07818],
-  56: [0x4a90b8, 0x5cae48],
-  57: [0x3f8070, 0x64b498],
-  58: [0x2c4468, 0x3f9068],
 };
 
 /** Đóng hình ký tự lên mũ sau khi viền mực. */
@@ -219,33 +97,6 @@ export const MU_TP10 = {
       else dongNho(nho, ["gg......gg", ".ggg..ggg.", ".wwg..gww.", ".wks..skw.", "...ssss...", "kkkSSSSkkk"], B, c - 5, Y(-1.95)); // prettier-ignore
     },
   },
-  // vỏ ốc xoắn úp trên đầu, đỉnh nghiêng, rãnh xoắn chéo, chuỗi ngọc trai quanh miệng ốc
-  35: {
-    ten: "Hải loa quan",
-    id: "hat_hai_loa",
-    cho: "nu",
-    ve({ L, R, T, cx, ngang, sau, cheo, Y, nho }) {
-      const [y0, y1] = [Y(-2.28), Y(-0.72)];
-      const s = sau ? -1 : 1;
-      // chóp chĩa về trước-trái: nhìn chéo thấy nghiêng nhiều nhất
-      const nghieng = cheo ? 0.62 : 0.42;
-      for (let y = y0; y <= y1; y++) {
-        const t = (y - y0) / (y1 - y0);
-        // mỗi tầng xoắn phồng ra rồi thắt lại
-        const tang = du(t * 3.2, 1);
-        const hw = lerp(1, R * 1.1, t ** 0.8) + Math.sin(tang * Math.PI) * 0.9;
-        const c = cx + s * R * nghieng * (1 - t) ** 1.4;
-        for (let x = Math.floor(c - hw); x < Math.ceil(c + hw); x++) {
-          const u = (x + 0.5 - c) / hw;
-          if (Math.abs(u) > 1 || x < 1 || x > T.w - 2) continue;
-          const ranh = du(t * 3.2 - s * u * 0.18, 1) < 0.24;
-          L.put(x, y, ranh ? SUB : MAIN, ranh ? (u < 0 ? 0 : 1) : u < -0.3 ? 0 : u > 0.5 ? 2 : 1, 50, 5); // prettier-ignore
-        }
-      }
-      const n = Math.round(R * (ngang ? 0.95 : 1.05));
-      for (let i = -n; i < n; i++) if (du(i, 3) !== 2) nho.push([Math.round(cx) + i, y1 - 1, WHITE, du(i, 3)]); // prettier-ignore
-    },
-  },
   // lồng đèn lụa tròn úp đầu: nan dọc cong, vành vàng trên dưới, móc treo và hai chùm tua
   36: {
     ten: "Mũ hoa đăng",
@@ -272,7 +123,6 @@ export const MU_TP10 = {
 };
 export const MU_TP10_MAU = {
   34: [0xd83428, 0xf08c2c],
-  35: [0xf4d8c4, 0xe88c84],
   36: [0xe04030, 0xf8b848],
 };
 
