@@ -226,6 +226,20 @@ describe("hình chiêu HU vào game: gói thật", () => {
     expect(Object.values(manifest.sheets).filter((e) => e.pha).length).toBeGreaterThanOrEqual(5);
   });
 
+  it("cờ `dung` (vật đứng, client không xoay theo hướng đánh, #3332): ĐÚNG mười ba tờ; hình không có hướng thì bộ đóng gói từ chối", () => {
+    const co = Object.values(manifest.sheets).filter((e) => "dung" in e);
+    expect(co.map((e) => e.ma).sort()).toEqual(
+      [11, 20, 21, 34, 35, 36, 64, 69, 77, 80, 82, 84, 87].map((n) => `HU-${n}`),
+    );
+    for (const e of co) expect(e.dung, e.ma).toBe(true);
+    const lap = (chuThich: string) =>
+      lapKeHoach([{ ...nguon("HU-01", chuThich), dung: true as const }], SKILLS);
+    const non = lap("Ưng Trảo (Kim, cone): x");
+    expect(non.loi).toEqual([]);
+    expect(non.sheets[0]!.dung).toBe(true);
+    expect(lap("Băng Tâm (Băng, self): y").loi.join(" | ")).toContain("cờ `dung`");
+  });
+
   it("từ chối tờ KHÔNG có neo hoặc neo ngoài khung (L2 không đoán chỗ người dùng đứng)", () => {
     const thieu = lapKeHoach(
       [{ ...nguon("HU-01", "Ưng Trảo (Kim, cone): x"), neo: undefined }],
