@@ -1,7 +1,7 @@
 // Hiệu ứng CHIÊU TRÙM lô 9 (#2894, mục 100.4): bốn chiêu của Giao Hoàng (nước chàm sâu, vây và lân viền vàng, ngọc trai).
 // Ba chiêu trùng tên với Trầm Uyên Lão Giao / Long Huyết Giao Vương nên cố ý khác hẳn dáng. KHÔNG vẽ đầu rồng (Dev I làm mẫu đầu, mục 106.5).
 import { Man, bam, cong, cung, doi, mang, net, nhieu } from "./but.mjs";
-import { manh, the, xenTron } from "./ct-but.mjs";
+import { khungHuong, manh, the, xenTron } from "./ct-but.mjs";
 
 const { PI, abs, atan2, cos, hypot, max, min, sin } = Math;
 const TAU = PI * 2;
@@ -16,13 +16,15 @@ const C = {
 const V = { trang: 0xfffbd8, sang: 0xffdc6c, vua: 0xe0a028, toi: 0x8c5414 };
 
 /** CT-53 Hàn Triều Phúc Hải: chín vây lưng khổng lồ lần lượt xé nước dựng lên rồi lặn xuống dọc đường, hai mép rẽ sóng. */
-function vayRe(k) {
-  const m = new Man(250, 60);
+function vayRe(k, huong = "phai") {
+  const K = khungHuong(huong, 250, 60, [2, 30]); // đánh lên / xuống: nước theo hướng đòn, vây vẫn dựng thẳng
+  const m = new Man(K.w, K.h);
   const [nx, ny] = [2, 30];
   const X = [30, 72, 116, 160, 204, 238, 246, 246][k];
   const mo = [1, 1, 1, 1, 1, 0.95, 0.6, 0.26][k];
   // mặt nước chàm phía sau vây: trong, có gợn dài
-  m.to((x, y) => {
+  m.to((X0, Y0) => {
+    const [x, y] = K.vao(X0, Y0);
     const dy = abs(y - ny);
     const mep = min(26, 6 + (X - x) * 0.5) - 3 * nhieu(x * 0.12, y > ny ? 3 : 8, 5);
     if (x < nx || x > X || dy > mep) return null;
@@ -32,12 +34,17 @@ function vayRe(k) {
     const s = nhieu(x * 0.05 - k * 0.4, y * 0.3, 2);
     return s > 0.56 ? [0x5a68f0, 118 * dam] : [s > 0.42 ? 0x3c34c8 : 0x241c88, 158 * dam]; // vệt nước loang sáng, trong hơn
   });
-  for (let i = 0; i < 9; i++) {
-    const x = 16 + i * 26.5;
-    const q = ([30, 72, 116, 160, 204, 246, 289, 330][k] - x) / 43; // số khung đã qua kể từ lúc trồi
+  for (let n = 0; n < 9; n++) {
+    const i = huong === "len" ? 8 - n : n; // vây xa vẽ trước
+    const doc = 16 + i * 26.5; // chỗ của vây dọc đường
+    const q = ([30, 72, 116, 160, 204, 246, 289, 330][k] - doc) / 43; // số khung đã qua kể từ lúc trồi
     if (q < -0.1) continue;
     const len = q < 0.5 ? 0.7 : q < 1.3 ? 1 : max(0, 1 - (q - 1.3) * 0.8);
-    const day = ny + 17;
+    // gốc vây: tờ hướng phải ở gần mép dưới; đánh lên / xuống ở giữa đường, lùi / tiến để thân vây nằm giữa chỗ của nó, không vượt hai đầu đường
+    const [x, day] =
+      huong === "phai"
+        ? [doc, ny + 17]
+        : K.ra(huong === "len" ? min(doc - 17, 247 - 43 * len) : doc + 8, ny);
     if (len > 0.12) {
       // vây quạt: năm tia xương vàng xoè ngả về sau, màng giữa hai tia lõm vào
       const h = 43 * len * (0.88 + 0.12 * sin(i * 2.1));
@@ -91,12 +98,14 @@ function vayRe(k) {
   }
   if (k >= 4)
     for (let i = 0; i < 14; i++) {
-      const [x, y] = doi(X - 14, ny, i * 0.449, 8 + (k - 3) * 4 + bam(i, 4) * 6);
+      const [x, y] = doi(...K.ra(X - 14, ny), i * 0.449, 8 + (k - 3) * 4 + bam(i, 4) * 6);
       m.sao(x, y, 1, C.sang, C.bot, 245 * mo);
     }
-  for (let y = 0; y < 60; y++)
-    for (let x = 0; x < 250; x++)
-      if (abs(y + 0.5 - ny) > 27.4 || x > 247) m.data[(y * 250 + x) * 4 + 3] = 0;
+  for (let y = 0; y < K.h; y++)
+    for (let x = 0; x < K.w; x++) {
+      const [u, v] = K.vao(x + 0.5, y + 0.5);
+      if (abs(v - ny) > 27.4 || u > 248) m.data[(y * K.w + x) * 4 + 3] = 0;
+    }
   return m;
 }
 
@@ -302,7 +311,7 @@ export const CT_GIAO_HOANG = {
     vayRe,
     "Giao Hoàng: Hàn Triều Phúc Hải (line)",
     "chín vây lưng khổng lồ gân vàng lần lượt xé nước dựng lên rồi lặn dọc đường, hai mép rẽ sóng (vẽ nửa cỡ)",
-    { ti_le: 2 },
+    { ti_le: 2, doc: true },
   ),
   "CT-54": the(
     GH,

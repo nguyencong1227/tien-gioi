@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { BOSS_BY_KIND, type BossShape } from "@tien-gioi/shared";
 import { parseCtManifest, type CtSheetInfo } from "./ct-store";
-import { CT_FRAME_MS, ctFrameAt, ctPlanOf, ctRainPlan, type CtPlan } from "./ct-plan";
+import { CT_FRAME_MS, ctFrameAt, ctHuong, ctPlanOf, ctRainPlan, type CtPlan } from "./ct-plan";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
 const manifest = parseCtManifest(
@@ -151,6 +151,38 @@ describe("ctPlanOf: hình có đoạn lặp (vũng, giáp, hồi máu)", () => {
   });
 });
 
+describe("tờ phụ lên / xuống cho chiêu có vật đứng (#3337)", () => {
+  const D = Math.PI / 180;
+  const LINE: BossShape = { t: "line", len: 480, w: 100 } as BossShape;
+
+  it("ctHuong: gần trục dọc thì lên / xuống; ngang, đúng 45 độ, hướng hỏng, hình không xoay thì dùng tờ gốc", () => {
+    const h = (do_: number) => ctHuong("line", do_ * D);
+    expect([-90, -46, -134, 270].map(h)).toEqual(["len", "len", "len", "len"]);
+    expect([90, 46, 134, -270].map(h)).toEqual(["xuong", "xuong", "xuong", "xuong"]);
+    for (const g of [0, 180, 44, -44, 45, -45, 135, -135]) expect(h(g), `${g}`).toBeUndefined();
+    expect(ctHuong("cone", -90 * D)).toBe("len");
+    expect(ctHuong("ring", -90 * D)).toBeUndefined();
+    expect(ctHuong("line", NaN)).toBeUndefined();
+    expect(ctHuong("line", undefined)).toBeUndefined();
+  });
+
+  it("đánh thẳng lên / xuống: không xoay, không lật; đánh chếch: chỉ xoay phần lệch (tối đa 45 độ), sang trái thì lật ngang", () => {
+    const p = (g: number) => {
+      const a = g * D;
+      const q = ctPlanOf("x", info(), LINE, { ...cast, angle: a }, undefined, ctHuong("line", a))!;
+      return [Math.round(q.rotation / D) + 0, q.flipX]; // + 0: bỏ dấu của -0
+    };
+    expect(p(-90)).toEqual([0, false]);
+    expect(p(90)).toEqual([0, false]);
+    expect(p(270)).toEqual([0, false]);
+    expect(p(-60)).toEqual([30, false]);
+    expect(p(-120)).toEqual([-30, true]);
+    expect(p(60)).toEqual([-30, false]);
+    expect(p(120)).toEqual([30, true]);
+    expect(p(180)).toEqual([180, false]); // ngang: tờ gốc, xoay như cũ
+  });
+});
+
 describe("ctFrameAt: khung hiện theo thời gian", () => {
   const shot = ctPlanOf("ct_01", info(), CONE, cast)!; // chờ 1000, 6 khung x 80
   it("một lần: -1 trước giờ, khung 0..5 theo nhịp, -1 sau khi hết", () => {
@@ -218,7 +250,7 @@ describe("123 tờ THẬT đối chiếu hình chiêu thật của trùm", () =>
   });
 
   it("mỗi tờ trỏ tới một chiêu CÓ THẬT của một trùm có thật", () => {
-    expect(rows).toHaveLength(123);
+    expect(rows).toHaveLength(129); // 123 tờ + 6 tờ lên / xuống
     expect(rows.filter((r) => !r.ab).map((r) => r.id)).toEqual([]);
   });
 

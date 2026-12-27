@@ -9,6 +9,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { BOSS_BY_KIND } from "@tien-gioi/shared";
 import { catKhung } from "./hieu-ung/cat-khung.mjs";
+import { khungHuong } from "./hieu-ung/ct-but.mjs";
 import { CT_RIENG } from "./hieu-ung/ct.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -112,6 +113,27 @@ export function dungGoi() {
       ...(cat ? { cat: { w: cat.w, h: cat.h, o: cat.o } } : {}),
     };
     tep.push({ ten: `${id}.png`, nguon });
+    // Chiêu có vật đứng (#3337): thêm tờ vẽ cho đòn lên / xuống. Mục riêng trong manifest, trỏ về tờ gốc bằng `goc`; giờ, hình chiêu, tỉ lệ lấy của tờ gốc
+    for (const huong of t.doc ? ["len", "xuong"] : []) {
+      const k = khungHuong(huong, t.w, t.h, t.neo);
+      const f = path.join(NGUON, ma, `T-${huong}.png`);
+      const b = fs.readFileSync(f);
+      if (b.readUInt32BE(16) !== k.w * t.so_khung || b.readUInt32BE(20) !== k.h)
+        throw new Error(`${ma} ${huong}: tờ sai cỡ, bảng đòi ${k.w * t.so_khung}x${k.h}`);
+      const c = catKhung(b, k.w, k.h, t.so_khung);
+      sheets[`${id}_${huong}`] = {
+        ma,
+        w: k.w,
+        h: k.h,
+        frames: t.so_khung,
+        shape: "chieu_trum",
+        element: t.boss,
+        goc: id,
+        neo: k.neo,
+        ...(c ? { cat: { w: c.w, h: c.h, o: c.o } } : {}),
+      };
+      tep.push({ ten: `${id}_${huong}.png`, nguon: f });
+    }
   }
   return { manifest: { version: 1, sheets }, tep };
 }

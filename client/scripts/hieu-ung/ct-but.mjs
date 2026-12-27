@@ -66,16 +66,36 @@ export const bui = (m, x, y, r, a, c = 0xd8bc90) =>
     return d < 1 ? [d < 0.5 ? 0xf0dcb8 : c, a * (d < 0.62 ? 1 : 0.6)] : null;
   });
 
-/** Xén vài điểm lấn ra ngoài NÓN của chiêu (bán kính `R`, nửa góc `nua`); sát gốc thì tha vì nằm dưới thân trùm. */
-export function xenNon(m, [nx, ny], R, nua) {
+/**
+ * Khung của tờ khi trùm đánh LÊN (`"len"`) / XUỐNG (`"xuong"`), cho chiêu có vật ĐỨNG (#3337): nền vẽ theo hướng đòn còn vật vẫn đứng, thay vì xoay cả tờ hướng phải làm vật nằm ngang.
+ * `w`, `h`, `neo` là của tờ hướng phải (`"phai"`: giữ nguyên). `vao` đổi điểm của tờ này về toạ độ tờ hướng phải, `ra` đổi ngược lại; `g` là góc của hướng đòn.
+ */
+export function khungHuong(huong, w, h, [nx, ny]) {
+  if (huong === "len")
+    return { w: h, h: w, neo: [ny, w - nx], g: -PI / 2, vao: (x, y) => [w - y, x], ra: (x, y) => [y, w - x] }; // prettier-ignore
+  if (huong === "xuong")
+    return { w: h, h: w, neo: [h - ny, nx], g: PI / 2, vao: (x, y) => [y, h - x], ra: (x, y) => [h - y, x] }; // prettier-ignore
+  return { w, h, neo: [nx, ny], g: 0, vao: (x, y) => [x, y], ra: (x, y) => [x, y] };
+}
+/** Tờ phụ của thẻ `v` (`v.doc`) theo hướng: cùng dạng với thẻ để `dai()` của `gen-hu.mjs` vẽ thành dải khung. */
+export const theHuong = (v, huong) => {
+  const { w, h, neo } = khungHuong(huong, v.w, v.h, v.neo);
+  return { ...v, w, h, neo, khung: (k) => v.ve(k, huong) };
+};
+
+/** Xén vài điểm lấn ra ngoài NÓN của chiêu (bán kính `R`, nửa góc `nua`, hướng `g0`); sát gốc thì tha vì nằm dưới thân trùm. */
+export function xenNon(m, [nx, ny], R, nua, g0 = 0) {
   for (let y = 0; y < m.h; y++)
     for (let x = 0; x < m.w; x++) {
       const [dx, dy] = [x + 0.5 - nx, y + 0.5 - ny];
       const r = hypot(dx, dy);
-      if (r > R || (r > 24 && abs(atan2(dy, dx)) > nua)) m.data[(y * m.w + x) * 4 + 3] = 0;
+      if (r > R || (r > 24 && abs(g0 ? goc(atan2(dy, dx) - g0) : atan2(dy, dx)) > nua))
+        m.data[(y * m.w + x) * 4 + 3] = 0;
     }
   return m;
 }
+/** Đưa góc về (-PI, PI]. */
+const goc = (g) => atan2(Math.sin(g), Math.cos(g));
 /** Xén vài điểm lấn ra ngoài ĐƯỜNG LAO rộng `w`, đầu tròn quanh chỗ trùm. */
 export function xenLan(m, [nx, ny], w) {
   for (let y = 0; y < m.h; y++)
