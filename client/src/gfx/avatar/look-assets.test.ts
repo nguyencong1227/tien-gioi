@@ -141,10 +141,12 @@ describe("avatarLookKey", () => {
 
 describe("hài theo mã ngoại trang `boots` (#2001: mã 3 = hài Xích Mãng, B 23/12)", () => {
   it("mã CÓ hình ra đúng tệp `boots-<mã>-<giới>.png`; mã 0 / 1 / 2 chưa có hình / rác về hài mẫu (mục đầu)", () => {
-    expect(AVATAR_ART_L0.boots).toEqual([1, 3]);
+    expect(AVATAR_ART_L0.boots).toEqual([1, ...Array.from({ length: 17 }, (_, i) => i + 3)]);
+    expect(Object.keys(BOOTS_COLORS).map(Number)).toEqual(AVATAR_ART_L0.boots);
+    expect(layerFilesOf(spec({ boots: 19 }, "nu"), AVATAR_ART_L0).boots).toBe("boots-19-nu.png");
     expect(layerFilesOf(spec({ boots: 3 }, "nu"), AVATAR_ART_L0).boots).toBe("boots-3-nu.png");
     expect(layerFilesOf(spec({ boots: 3 }, "nam"), AVATAR_ART_L0).boots).toBe("boots-3-nam.png");
-    for (const v of [0, 1, 2, 4, 99, -1, 2.5, NaN])
+    for (const v of [0, 1, 2, 20, 99, -1, 2.5, NaN])
       expect(layerFilesOf(spec({ boots: v }), AVATAR_ART_L0).boots, String(v)).toBe(
         "boots-1-nam.png",
       );

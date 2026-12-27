@@ -302,7 +302,7 @@ describe("áo choàng 7-8, hài 12-13", () => {
 });
 
 describe("thẻ duyệt và tệp sinh", () => {
-  it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói game chưa có tệp nào của lô", () => {
+  it("tờ lớp và thẻ đã commit đúng bằng đầu ra của mã; gói game có đủ tờ 40x52, không có cỡ 48x64", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "trang-phuc-3-"));
     try {
       writeTrangPhuc3(path.join(dir, "lop"));
@@ -317,7 +317,7 @@ describe("thẻ duyệt và tệp sinh", () => {
             `${S.id}/${f} lệch: chạy node client/scripts/avatar/gen-avatar.mjs`,
           ).toBe(true);
           expect(fs.existsSync(repo(`client/public/assets/avatar/${S.id}/${f}`)), f).toBe(
-            S.id === "40x52" && !f.startsWith("boots-"),
+            S.id === "40x52",
           );
         }
       }

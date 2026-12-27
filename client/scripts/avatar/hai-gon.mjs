@@ -5,6 +5,21 @@ import { datKhuon } from "./hai-mau.mjs";
 
 /** `le`: số cột nằm NGOÀI bàn chân ở bên trái khuôn (cánh, đuôi lửa); nhìn thẳng / sau lưng phần thừa luôn ở mép ngoài (bên phải khuôn). */
 const KHUON = {
+  // hài xích mãng: vảy đan so le
+  3: {
+    down: ["kssk.", "kasak", "ksask", "kasak", "kkkkk"],
+    up: ["kzzk.", "kazak", "kzazk", "kazbk", ".kkk."],
+    right: ["kssk...", "kasak..", "ksasakk", "kasasak", "kkkkkkk"],
+    down_right: ["kssk..", "kasak.", "ksasak", "kasabk", ".kkkkk"],
+    up_right: ["kzzk..", "kazak.", "kzazbk", "kazabk", ".kkkk."],
+    nu: {
+      down: ["kssk", "kask", "ksak", "kask", ".kk."],
+      up: ["kzzk", "kazk", "kzak", "kazk", ".kk."],
+      right: ["kssk..", "kask..", "ksaskk", "kasask", ".kkkk."],
+      down_right: ["kssk.", "kask.", "ksask", "kasak", ".kkk."],
+      up_right: ["kzzk.", "kazk.", "kzazk", "kazbk", ".kkk."],
+    },
+  },
   // hài da nhẹ: cổ gập màu sáng
   4: {
     down: ["kssk.", "kSssk", "kAaak", "kaabk", "kkkkk"],
@@ -157,7 +172,8 @@ const KHUON = {
     up_right: ["nvvn..", "nvwvn.", "zszszn", "nvvvvn", "bababa"],
   },
 };
-export const MA_HAI_GON = Object.keys(KHUON);
+/** Hài đã có dạng cũ trong gói bản 1 (mã 1 = mẫu, 3 = xích mãng) thì chỉ bộ động tác mới dùng khuôn: xem `haiLayer`. */
+export const MA_HAI_GON = Object.keys(KHUON).filter((m) => +m > 3);
 
 const boCot = (h, c) => h.slice(0, c) + h.slice(c + 1);
 const doiCot = (h, c) => h.slice(0, c + 1) + h[c] + h.slice(c + 1);

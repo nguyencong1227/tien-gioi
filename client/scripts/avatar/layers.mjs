@@ -401,6 +401,13 @@ function occluders(L, S, J, { arms = false } = {}) {
   }
 }
 
+/** Gấu áo cách đường chân bao nhiêu điểm ở bộ động tác mới: chừa đúng phần bàn chân, che cổ hài và ống chân (mẫu HM, mục 115). */
+export const GAU_MAU = 4;
+/** Áo váy ngắn tới đâu thì ở bộ động tác mới cũng kéo vạt xuống che cổ chân. */
+export const VAT_MAU = 1.6;
+/** Vạt ngắn từ đây trở xuống là áo ngắn mặc với quần dài: giữ nguyên độ dài. */
+export const AO_NGAN = 1.1;
+
 /**
  * Y phục sinh từ DỮ LIỆU (áo mới = một bảng số, không vẽ tay từng khung): thân áo ôm khối thân, ống tay theo tay, vạt theo hai chân.
  * `def`: `sleeve` (độ dài ống tay 0..1 của cẳng tay, `flare` loe cổ tay), `skirt` (`len` 0..2 theo chân, `flare`), `collar`, `belt`, `hem`, `cuff`.
@@ -415,7 +422,8 @@ export function outfitLayer(S, J, def) {
   L.column({ ...J.shC, y: J.shC.y - 1 }, J.hipC, torsoHalf(J, 0.8), RAMP.MAIN, PART.TORSO, 0.1);
   // vạt: phủ theo hai chân rồi lấp giữa hai chân từng hàng
   const sk = new Layer(S.W, S.H);
-  const hemT = g.skirt.len;
+  // bộ động tác mới: áo váy (không phải áo ngắn mặc với quần) dài ít nhất tới che cổ chân
+  const hemT = J.pose.phu && g.skirt.len > AO_NGAN ? Math.max(VAT_MAU, g.skirt.len) : g.skirt.len;
   for (const side of [1, -1]) {
     const G = side > 0 ? J.legR : J.legL;
     const r = J.G.rLeg + 1.1 * k;
@@ -447,7 +455,7 @@ export function outfitLayer(S, J, def) {
   if (J.pose.phu && hemT > 1.25) {
     ruVat(S, J, rows);
     // gấu không xuống dưới đường chân, và nhấc nhẹ khi bước (`pose.gau`) để ló mũi hài
-    const day = Math.min(bottom, S.ground - 1 - (J.pose.gau ?? 0));
+    const day = Math.min(bottom, S.ground - 1 - Math.max(GAU_MAU, J.pose.gau ?? 0));
     while (rows.at(-1)[0] > day) rows.pop();
     bottom = day;
   }
