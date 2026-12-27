@@ -80,9 +80,11 @@ import {
   type AmbushFleeMsg,
   type AmbushSeenMsg,
   type FinalChoiceId,
+  type LifeInfo,
   type TowerEnterMsg,
 } from "@tien-gioi/shared";
 import { chatPlaceholderText, chatSpeaker } from "./chat-view";
+import { sanitizeLifeInfo } from "./tho-nguyen-view";
 import {
   TOWER_LEAVE_CONFIRM_TEXT,
   readTowerBest,
@@ -425,6 +427,9 @@ let currentName = "";
 let currentRealm = 0;
 let currentTier = 0;
 let currentEquip: FullEquip = equipmentOf(null);
+// Thọ nguyên (#3350 lát 3): tin `{age, max, stage}` gần nhất đã dọn (`sanitizeLifeInfo`); `null` = cờ off / chưa có tin → bảng nhân vật ẩn khung tuổi.
+// `ui.onLife` (receiver client) gán vào đây khi nhận tin `"life"`; máy chủ (lát 2, `#3349`) chưa gửi nên khung hiện ẩn cho tới khi lát 2 merge.
+let currentLife: LifeInfo | null = null;
 let questLog: QuestsMsg = { active: [], done: [], dailyDone: [] };
 /** Theo dõi nhiệm vụ VỪA đủ mục tiêu để báo MỘT lần (mục 66; mốc chỉ lập sau khi đã nhận cả túi lẫn sổ lần đầu: `QuestReadyWatcher`). */
 const questReadyWatcher = new QuestReadyWatcher();
@@ -1676,6 +1681,7 @@ const charDeps: CharPanelDeps = {
   realm: () => currentRealm,
   tier: () => currentTier,
   name: () => currentName,
+  life: () => currentLife,
   invSlots: () => invSlots,
   previewId: () => previewEquipItemId,
   setPreviewId: (id) => {
@@ -4082,6 +4088,13 @@ export const ui = {
     if (shopModalOpen) {
       renderShopModal();
     }
+  },
+
+  // Thọ nguyên (#3350 lát 3): nhận tin riêng `{age, max, stage}` của máy chủ (lát 2, `#3349`), dọn rồi lưu; bảng nhân vật đang mở thì vẽ lại khung tuổi / thọ.
+  // Sai kiểu / cờ off (không có tin) → `currentLife` về `null`, khung ẩn (không hiện gì).
+  onLife(raw: unknown) {
+    currentLife = sanitizeLifeInfo(raw);
+    if (charModalOpen) renderCharModal();
   },
 
   getCurrentCoin(): number {
