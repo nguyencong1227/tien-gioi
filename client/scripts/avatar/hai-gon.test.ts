@@ -7,7 +7,8 @@ import { frameLayers, LOOKS, OUTFITS } from "./compose.mjs";
 import { HAI_KD_MAU } from "./do-khoi-dau.mjs";
 import { DONG_TAC } from "./dong-tac.mjs";
 import { MA_HAI_GON, haiGonLayer, khuonHai } from "./hai-gon.mjs";
-import { aoMau, choDat, tuTheMau } from "./hai-mau.mjs";
+import { haiLayer } from "./hai.mjs";
+import { aoMau, choDat, haiMauLayer, tuTheMau } from "./hai-mau.mjs";
 import { PART } from "./layers.mjs";
 import { SIZES, skeleton } from "./rig.mjs";
 import { SHOP_MAU } from "./shop.mjs";
@@ -118,6 +119,21 @@ describe("hài 4-19 theo mẫu", () => {
             }
           }
     expect(dem).toBeGreaterThan(5000);
+  });
+
+  it("bộ động tác mới: hài 1 theo mẫu HM, hài 3 có vảy; bộ cũ giữ hai hài đó như trước", () => {
+    const S = (SIZES as any).S;
+    const hinh = (L: any) => JSON.stringify([...L.ramp, ...L.tone]);
+    for (const g of GIOI)
+      for (const d of HUONG) {
+        const J = skeleton(S, g, d, "walk", 2, tuTheMau("walk", 2, d)) as any;
+        expect(hinh(haiLayer(S, J, "1")), `${g} ${d}`).toBe(hinh(haiMauLayer(S, J)));
+        expect(hinh(haiLayer(S, J, "3")), `${g} ${d}`).toBe(hinh(haiGonLayer(S, J, "3")));
+        if (d.endsWith("_right")) continue;
+        const cu = skeleton(S, g, d, "walk", 2) as any;
+        expect(hinh(haiLayer(S, cu, "1")), `${g} ${d}`).not.toBe(hinh(haiMauLayer(S, cu)));
+        expect(hinh(haiLayer(S, cu, "3")), `${g} ${d}`).not.toBe(hinh(haiGonLayer(S, cu, "3")));
+      }
   });
 
   it("bay lên thì hai bàn chân lên theo người; bước thì chân trụ giữ đất", () => {
