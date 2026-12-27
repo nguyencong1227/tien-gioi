@@ -8,6 +8,7 @@
  *
  * Tờ chưa sẵn (chưa nạp xong / chiêu chưa có hình / lỗi) thì `play` trả `false` và xin nạp; mã gọi giữ hạt hiện có. Texture bị gỡ giữa chừng (đổi bậc) thì sprite dùng nó được thả TRƯỚC (`dropKey`).
  */
+import { uprightScale } from "../mon-fx/mon-fx-art";
 import type Phaser from "phaser";
 import { HuPlayLimiter, isHuImmediate, planHuCast } from "./hu-fx";
 import { huBoltAt, planHuBolt, type HuBoltPlan, type HuBoltState } from "./hu-bolt";
@@ -199,7 +200,7 @@ export class HuLayer {
       s.setPosition(plan.x, plan.y)
         .setOrigin(plan.originX, plan.originY)
         .setRotation(plan.rotation)
-        .setScale(plan.scale)
+        .setScale(plan.scale, uprightScale(plan.rotation, plan.scale))
         .setDepth(i ? depth - 0.01 * i : depth)
         .setAlpha(i ? HU_GHOST_ALPHA[i - 1]! : 1)
         .setVisible(i === 0)
@@ -258,7 +259,7 @@ export class HuLayer {
     s.setPosition(st.x, st.y)
       .setOrigin(plan.originX, plan.originY)
       .setRotation(plan.rotation)
-      .setScale(plan.scale)
+      .setScale(plan.scale, uprightScale(plan.rotation, plan.scale))
       .setDepth(st.y - PBOLT_Y_OFFSET + HU_BOLT_DEPTH_OFFSET)
       .setAlpha(1)
       .setVisible(true)
