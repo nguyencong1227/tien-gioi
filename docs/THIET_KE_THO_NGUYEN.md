@@ -63,7 +63,7 @@ Tắt cờ thì tuổi giữ nguyên trong tệp, không mất. Bật ở bản 
 - Người khác: một trường `Player.grey` (uint8, 0..3), đổi rất hiếm. Không đưa tuổi chính xác vào state chung.
 - Mức tóc bạc theo `tuổi / Thọ_r` [ĐỀ XUẤT]: dưới 60% là 0, 60% là 1, 75% là 2, 90% là 3. Lên cảnh giới thì tóc đen lại.
 - Luyện Hư trở lên: hiện tuổi, không hiện thọ tối đa, tóc theo mức 0.
-- Cách vẽ: không thêm tệp hình; bạc dần theo sắc của dải màu `hair` lúc ghép (mức 1 sắc sáng, mức 2 thêm sắc gốc, mức 3 gần trắng, giữ viền mực), phủ mọi kiểu tóc và hướng.
+- Cách vẽ: không thêm tệp hình; bạc dần theo sắc của dải màu `hair` lúc ghép (mức 1 sắc sáng, mức 2 thêm sắc gốc, mức 3 gần trắng; viền mực ngả xám đá từ mức 2 vì lọn tóc buông của nhiều kiểu vẽ toàn bằng viền), râu và lông mày bạc theo, phủ mọi kiểu tóc và hướng.
 - Người chọn sẵn màu bạc / bạch phát gần như không thấy bạc thêm: chấp nhận, tuổi vẫn hiện bằng số.
 - Chỗ xem trước ngoại hình (tủ đồ, cửa hàng, thợ tóc) hiện màu tóc gốc; chỉ nhân vật trong cảnh mới bạc.
 
