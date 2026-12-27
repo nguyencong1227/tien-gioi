@@ -12,6 +12,7 @@ import { DRAWN_DIRS, SHEET_ANIMS, writeTrangPhuc6 } from "./gen-avatar.mjs";
 import { HAI } from "./hai.mjs";
 import { headTileSize, MARKER, RAMP } from "./layers.mjs";
 import { MA_MAT, matTile } from "./mat.mjs";
+import { duocGiu } from "./mon-giu.mjs";
 import { MA_MU, muTile } from "./mu.mjs";
 import { SIZES, skeleton } from "./rig.mjs";
 import { MA_SHOP } from "./shop.mjs";
@@ -367,7 +368,7 @@ describe("thẻ duyệt và tệp sinh", () => {
             `${S.id}/${f} lệch: chạy node client/scripts/avatar/gen-avatar.mjs`,
           ).toBe(true);
           expect(fs.existsSync(repo(`client/public/assets/avatar/${S.id}/${f}`)), f).toBe(
-            S.id === "40x52" && f.startsWith("boots-"),
+            S.id === "40x52" && duocGiu(f),
           );
         }
       }
