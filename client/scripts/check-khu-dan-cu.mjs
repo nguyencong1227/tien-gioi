@@ -61,7 +61,7 @@ async function main() {
   const shots = arg("--shots");
   const maps = arg("--map")
     ? [arg("--map")]
-    : ["lac_ha", "uy_van", "lang_hoang", "han_van", "trieu_khu"];
+    : ["lac_ha", "uy_van", "lang_hoang", "han_van", "trieu_khu", "linh_vien_son"];
   const xin = [];
   let chan = false; // máy chủ giả làm hỏng tệp khu dân cư
   const server = http.createServer((req, res) => {

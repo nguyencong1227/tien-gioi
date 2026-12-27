@@ -3,6 +3,7 @@
  * `docs/THIET_KE_KHU_DAN_CU.md` nói cách đưa vào game; `kiem.ts` kiểm bố cục trên địa hình thật (đường đi, chỗ NPC, tên không chồng nhau).
  */
 import { T, getMap, type GameMap } from "@tien-gioi/shared";
+import { NAM_TRAM } from "./bo-cuc-tram";
 
 export type Hop = readonly [x: number, y: number, w: number, h: number];
 /** Một hình đứng: `ve` = tên trong bộ mảnh, `chan` = phần chặn đường (bỏ trống là đi qua được), chân hình ở giữa cạnh dưới của `o`. */
@@ -1131,6 +1132,7 @@ export const BO_CUC = [
   HAN_VAN,
   AM_SUONG,
   HAC_PHONG,
+  ...NAM_TRAM,
 ] as const;
 
 /** Mảnh bắc trên nước mà người đi được. */
