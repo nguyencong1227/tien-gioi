@@ -367,9 +367,9 @@ try {
     const fxJs = (o) =>
       `{ const o = ${JSON.stringify(o)}; if (o.by === "me") o.by = sc.sid; sc.onFx(Object.assign({ x: sc.predX, y: sc.predY }, o)); }`;
 
-    // Khoảnh khắc nhân vật (KN, #2895) thay hạt khi đã tải: cất đi để đo đường hạt trước, ca 7 trả lại
+    // Khoảnh khắc nhân vật (KN, #2895) thay hạt khi đã tải: cất đi (kèm động tác đột phá, vốn hoãn hiệu ứng tới lúc bung khí) để đo đường hạt trước, ca 7 trả lại
     await until("Boolean(window.__scene.playerMoments)", 30000);
-    await evalJs("(() => { const sc = window.__scene; window.__kn = sc.playerMoments; sc.playerMoments = undefined; return 1; })()"); // prettier-ignore
+    await evalJs("(() => { const sc = window.__scene; window.__kn = sc.playerMoments; sc.playerMoments = undefined; sc.markBreakthrough = () => {}; return 1; })()"); // prettier-ignore
     await settle();
     check((await alive()) === 0, `[${vp.name}] ban đầu không hạt`);
 
@@ -537,7 +537,9 @@ try {
     // 7) Khoảnh khắc nhân vật (KN-01..05): mỗi ca một lượt trong trang, theo đồng hồ cảnh
     await settle();
     await until("[...window.__kn.files.values()].every((f) => f.complete && f.naturalWidth > 0)", 30000); // prettier-ignore
-    await evalJs("window.__scene.playerMoments = window.__kn; 1");
+    await evalJs(
+      "window.__scene.playerMoments = window.__kn; delete window.__scene.markBreakthrough; 1",
+    );
     const kn = (js) =>
       evalJs(`new Promise((resolve) => {
         const sc = window.__scene, me = sc.state.players.get(sc.sid), root = sc.players.get(sc.sid).root;

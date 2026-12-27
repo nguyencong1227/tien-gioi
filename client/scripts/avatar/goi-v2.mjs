@@ -27,6 +27,7 @@ export const NHOM = {
   co_ban: ["idle", "walk", "run", "hurt", "die", "meditate"],
   chieu: ["slash", ...NIEM],
   chieu_cao: NIEM_CAO,
+  dot_pha: ["dot_pha"],
 };
 export const tenTo = (to, nhom) => (nhom === "co_ban" ? `${to}.png` : `${to}-${nhom}.png`);
 const soCot = (nhom) => NHOM[nhom].reduce((n, a) => n + DONG_TAC[a].khung, 0);
