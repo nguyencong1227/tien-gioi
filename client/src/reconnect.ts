@@ -9,6 +9,30 @@
 // thành công muộn: bỏ nó mà thử lại thì token đã bị dùng, mất luôn phiên. Phòng nào về sau khi đã có người thắng thì giao cho
 // `onLate` (client gọi `leave`) để không để lại kết nối thừa.
 
+/** Hạn của riêng yêu cầu `POST /matchmake/reconnect` (xem `limitReconnectPost`). */
+export const RECONNECT_POST_TIMEOUT_MS = 8000;
+
+interface PostClient {
+  http: { post(path: string, options?: any): Promise<any> };
+}
+
+/**
+ * Cho yêu cầu nối lại một hạn chờ (#3161): `colyseus.js` gửi nó bằng XHR KHÔNG hạn, nên yêu cầu rơi vào socket chết giữ socket đó mãi.
+ * Đủ 6 cái (giới hạn socket mỗi máy chủ của Chrome, HTTP/1.1) thì mọi lần thử sau xếp hàng và không bao giờ đi. Quá hạn thì XHR bị huỷ,
+ * trình duyệt bỏ socket, lần thử sau mở kết nối mới. Server không "tiêu" token ở bước POST nên huỷ không mất phiên.
+ */
+export function limitReconnectPost<C extends PostClient>(client: C): C {
+  const post = client.http.post.bind(client.http);
+  client.http.post = (path, options) =>
+    post(
+      path,
+      path.startsWith("matchmake/reconnect/")
+        ? { ...options, timeout: RECONNECT_POST_TIMEOUT_MS }
+        : options,
+    );
+  return client;
+}
+
 /** Tham số của vòng nối lại; mọi thời gian tính bằng mili-giây. */
 export interface ReconnectOptions<R> {
   /** Một lần thử nối lại (thường `() => client.reconnect(token)`). Trả `null` / `undefined` = chưa được, thử lại. */

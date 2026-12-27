@@ -70,7 +70,7 @@ import { setupPwa, canReloadSafely, isNativeApp, type PwaGameState } from "./pwa
 import { setupNativeApp, getOutdatedUiConfig, getAppUpdateUrl } from "./native-app";
 import { HeartbeatController } from "./heartbeat";
 import { NET_BACK_TEXT, NetSlowMonitor } from "./net-slow";
-import { runReconnect } from "./reconnect";
+import { limitReconnectPost, runReconnect } from "./reconnect";
 import { sound } from "./audio";
 import { initDisplay } from "./gfx/display";
 import { initSheetSwipe } from "./gfx/sheet-swipe";
@@ -393,7 +393,7 @@ prefetchColyseus();
 initAuthUi({
   onTokenAuth: async (token, charName) => {
     const { Client: ColyseusClient } = await loadColyseus();
-    const client = new ColyseusClient(serverUrl());
+    const client = limitReconnectPost(new ColyseusClient(serverUrl()));
     activeClient = client;
     sound.setJoining(true); // sau khi có thư viện: tải nó hỏng thì ném lỗi ra ngoài `try`, nhạc đăng nhập không được im luôn
     try {
@@ -426,7 +426,7 @@ initAuthUi({
   },
   onLegacyAuth: async (name) => {
     const { Client: ColyseusClient } = await loadColyseus();
-    const client = new ColyseusClient(serverUrl());
+    const client = limitReconnectPost(new ColyseusClient(serverUrl()));
     activeClient = client;
     sound.setJoining(true); // sau khi có thư viện: tải nó hỏng thì ném lỗi ra ngoài `try`, nhạc đăng nhập không được im luôn
     try {

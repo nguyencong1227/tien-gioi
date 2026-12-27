@@ -6,6 +6,7 @@
 
 ### Người chơi
 
+- **Nối lại không còn kẹt khi mạng đổi (A, #3161):** yêu cầu nối lại rơi vào kết nối đã chết nay bị bỏ sau 8 giây, trước đây sáu yêu cầu như vậy làm việc nối lại đứng tới hết thời gian giữ chỗ.
 - **Chiêu trùm có vật đứng không còn nằm ngang (I, #3337):** đội tượng binh của Ngũ Tổ Tàn Trận, hàng vây của Giao Hoàng và rừng tre của Bạch Sát Hổ Vương giữ dáng đứng khi trùm đánh lên hoặc xuống; đánh chéo thì nghiêng nhẹ hơn trước.
 - **Hiệu ứng vật đứng không còn nằm ngang (N, dữ liệu của I, #3332):** mười ba chiêu vẽ một vật có trên có dưới (nến, chuông, sóng, núi, rắn...) giữ hình đứng thẳng khi đánh lên, xuống hoặc chéo; đánh sang trái thì lật ngang.
 - **Trạng thái có lợi hiện trên người, dấu hệ có hình riêng (N, #2944, QUYET_DINH_M3 mục 116):** hộ thể, tăng tốc, hồi phục, hộ đạo, cường lực, vận khí, phù tốc chiêu và phù chín hệ có hình động quanh nhân vật của mình; dấu hệ trên đầu quái là đĩa màu có hình của hệ. Ô chữ ở góc màn hình giữ nguyên; bậc Thấp như cũ.
@@ -21,6 +22,7 @@
 - **Năm trạm yêu tộc thành khu dân cư (M, J; #3176, QUYET_DINH_M3 mục 114, 115):** trạm Mị Ảnh (cáo), Hương Hỏa (rắn), Thệ Ấn (gấu), Tranh Cường (hổ) và Thính Kinh (vượn) bỏ sân tròn; nhà, cổng và rào của mỗi trạm mang dáng của tộc đó. Nhà, tường và đồ to (lò rèn, hoả đàn, chuông, bàn, giá...) chặn đường, đi sau nhà thì nhà mờ đi; NPC đổi chỗ đứng. Giao thức vẫn là 9 (bản 9 chưa phát hành).
 - **Tên NPC trong trấn luôn đọc được (J, #3363):** tên, chức danh và dấu nhiệm vụ không còn bị mái cổng, quầy hàng, bia đá đứng trước che mất chữ. Dây đèn, dây cờ, giàn phơi, giá binh khí có bóng ở từng chân thay vì một vệt bóng trơ giữa khoảng trống.
 - **Không còn đi xuyên đồ to trong trấn (J, #3363):** lò rèn, lò đan, sạp hàng, bàn, bia, trống, chuông, hoả đàn, giá binh khí... ở mười trấn nay chặn đường; cột đèn, cờ và dây treo vẫn đi qua được. Ai đang lưu vị trí trên chỗ mới chặn thì được dời ra ô trống gần đó. Vũng nước một ô khó thấy ở Hàn Vân thành nền thường.
+- **Lối ra vào năm trấn liền mạch hơn (J, #3366):** cổng bắc U Hồn Điện không còn cây chắn nửa lối đi; đường đất ở cổng Lang Hoang, Lạc Hà nối khớp với cổng; bỏ mảng đất thừa cạnh cổng Uy Vân và cây che cổng dịch chuyển Triều Khư.
 - **Đảo bay Thiên Môn Hạ ở bậc đồ hoạ Thấp nhìn gọn hơn (J, #2964):** chỉ còn một hàng đá quanh sân đứng được, phía sau là nền tuyết, không còn cả mảng đá giống hệt nhau xếp lưới trên hồ.
 - **Qua cổng không còn báo "Mất kết nối, đang nối lại..." (N):** đổi bản đồ chỉ hiện màn chuyển cảnh; dòng báo đỏ chỉ dành cho lúc rớt mạng thật.
 
