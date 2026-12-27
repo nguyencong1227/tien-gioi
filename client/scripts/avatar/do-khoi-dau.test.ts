@@ -47,7 +47,7 @@ const moiKhung = (fn: (g: string, d: string, a: string, f: number) => void) => {
 };
 
 describe("bộ khởi đầu: y phục 9-12, hài 7-9", () => {
-  it("mã nối tiếp mười món shop, mỗi món một cặp màu; `COSMETICS` có đủ y phục đúng id + giới, CHƯA có hài (chờ duyệt)", () => {
+  it("mã nối tiếp mười món shop, mỗi món một cặp màu; `COSMETICS` có đủ y phục + hài đúng id + giới (#3314)", () => {
     expect(MA_OUTFIT_KD).toEqual(["9", "10", "11", "12"].sort((a, b) => +a - +b));
     expect(MA_HAI_KD).toEqual(["7", "8", "9"]);
     expect(Object.keys(OUTFITS_KD_MAU)).toEqual(MA_OUTFIT_KD);
@@ -59,12 +59,16 @@ describe("bộ khởi đầu: y phục 9-12, hài 7-9", () => {
       for (const m of ma) {
         expect(cu).not.toContain(m);
         const c = COSMETICS.find((k) => k.slot === o && String(k.code) === m);
-        const d = (OUTFITS_KD as any)[m];
-        expect(c && [c.id, c.for], `${o} ${m}`).toEqual(o === "outfit" ? [d.id, d.cho] : undefined);
+        // Y phục + hài bộ khởi đầu đã nối `COSMETICS` (#3314): đều phải khớp id + giới của bảng hình.
+        const d = (o === "outfit" ? (OUTFITS_KD as any) : (HAI_KD as any))[m];
+        expect(c && [c.id, c.for], `${o} ${m}`).toEqual([d.id, d.cho]);
       }
-    const hai = Object.values(HAI_KD).map((d: any) => d.id);
-    expect(new Set([...hai, ...COSMETICS.map((c) => c.id)]).size).toBe(
-      hai.length + COSMETICS.length,
+    // Hài bộ khởi đầu đã nối `COSMETICS` (#3314): chỉ những mã hài art CHƯA nối mới phải rời `COSMETICS`.
+    const chuaNoi = Object.values(HAI_KD)
+      .map((d: any) => d.id)
+      .filter((x: string) => !COSMETICS.some((c) => c.id === x));
+    expect(new Set([...chuaNoi, ...COSMETICS.map((c) => c.id)]).size).toBe(
+      chuaNoi.length + COSMETICS.length,
     );
   });
 
