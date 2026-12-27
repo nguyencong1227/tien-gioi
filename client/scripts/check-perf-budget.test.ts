@@ -1,5 +1,5 @@
 import type { KhuDanCuData } from "../src/gfx/khu-dan-cu/data";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { MAPS } from "@tien-gioi/shared";
@@ -55,6 +55,9 @@ import { CRITTER_ROWS, CRITTER_SHEET } from "../src/gfx/critters/critter-sheet";
 import { WEATHER_PNG } from "../src/gfx/weather-art/weather-sheet";
 import { writePacksManifest } from "./build-packs.mjs";
 import { Surface } from "./avatar/surface.mjs";
+
+// Lần gọi `checkPerfBudget` đầu tiên giải mã cả gói ngoại hình (hàng trăm tờ): runner CI chậm vượt hạn chung 15 giây.
+vi.setConfig({ testTimeout: 60_000 });
 
 describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", () => {
   it("readPngDimensions: đọc chính xác kích thước PNG từ header IHDR", () => {
