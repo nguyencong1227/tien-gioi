@@ -1,7 +1,7 @@
 // Hiệu ứng CHIÊU TRÙM lô 12 (#2894, mục 100.4): năm chiêu của Ngũ Tổ Tàn Trận (trận đồ vàng cũ, năm màu ngũ hành, tượng binh gốm). Không vẽ thân trùm.
 // "Cổ Chiến Trảm" và "Liên Quân Trận" trùng tên với Cổ Chiến Khôi Tướng (CT-64, CT-66) nên cố ý khác hẳn dáng.
 import { Man, bam, cung, doi, gay, mang, net } from "./but.mjs";
-import { DO, bui, manh, the, xenNon, xenTron } from "./ct-but.mjs";
+import { DO, bui, khungHuong, manh, the, xenNon, xenTron } from "./ct-but.mjs";
 
 const { PI, abs, atan2, cos, floor, hypot, max, sin } = Math;
 const TAU = PI * 2;
@@ -93,11 +93,22 @@ const CHAN = [
   ["..ssgg..", "..sggt..", "...sgt..", "...tttt."],
 ];
 const GOM = { h: 0xf05028, v: 0xf0b040, s: 0xf0c098, g: 0xb87450, t: 0x70402c, m: MUC };
+/** Mũi giáo của tượng binh, tính từ chân lính. */
+const MUI_GIAO = [
+  [11, -11, 0xffffff],
+  [12, -11, 0xffffff],
+  [13, -12, 0xffffff],
+  [11, -12, 0xb8c4d0],
+  [12, -12, 0xffffff],
+  [12, -10, V.vien],
+  [13, -11, V.vien],
+  [11, -10, V.vien],
+];
 /**
  * Tượng binh gốm: chân (x, y), nhịp bước `b`; viền tối 1 điểm quanh từng khối nên nền cát, nền vàng vẫn tách hình.
  * Thân mờ như bóng ma, chỉ mũ và mũi giáo đặc. `vo` > 0: đầu, thân, chân rời nhau và lăn đi.
  */
-function tuongBinh(m, x, y, b, mo, vo = 0, hat = 0) {
+function tuongBinh(m, x, y, b, mo, vo = 0, hat = 0, huong = "phai") {
   const cham = (u, v, c, a) => {
     // ghi thẳng để hai mảng chồng nhau không cộng độ đục
     if (u < 0 || v < 0 || u >= m.w || v >= m.h) return;
@@ -121,40 +132,73 @@ function tuongBinh(m, x, y, b, mo, vo = 0, hat = 0) {
       }
   }
   if (vo) return;
+  // đánh lên / xuống: giáo chĩa theo hướng đòn (xoay quanh tay cầm, hơi ngả ra ngoài), người vẫn đứng
+  if (huong !== "phai") {
+    const s = huong === "len" ? -1 : 1;
+    for (let t = -5; t < 11; t++) {
+      const [u, v] = [floor(x + 3 + t / 3), floor(y - 7 + s * t)];
+      cham(u, v, 0xd89848, 235 * mo);
+      cham(u + 1, v, V.vien, 156 * mo);
+    }
+    for (const [u, v, c] of MUI_GIAO) cham(floor(x + 3 - v - 7), floor(y - 7 + s * u), c, 255 * mo);
+    return;
+  }
   // giáo chúc về trước, cán có viền dưới
   for (let t = -5; t < 11; t++) {
     const [u, v] = [floor(x + t), floor(y - 7 - t / 3)];
     cham(u, v, 0xd89848, 235 * mo);
     cham(u, v + 1, V.vien, 156 * mo);
   }
-  for (const [u, v, c] of [
-    [11, -11, 0xffffff],
-    [12, -11, 0xffffff],
-    [13, -12, 0xffffff],
-    [11, -12, 0xb8c4d0],
-    [12, -12, 0xffffff],
-    [12, -10, V.vien],
-    [13, -11, V.vien],
-    [11, -10, V.vien],
-  ])
-    // prettier-ignore
-    cham(floor(x + u), floor(y + v), c, 255 * mo);
+  for (const [u, v, c] of MUI_GIAO) cham(floor(x + u), floor(y + v), c, 255 * mo);
+}
+/** CT-76 đánh LÊN / XUỐNG: cùng đội hình và nền, lính đứng, hàng xa vẽ trước. */
+function tuongTranDoc(k, huong) {
+  const K = khungHuong(huong, 252, 62, [4, 31]);
+  const m = new Man(K.w, K.h);
+  const mo = [1, 1, 1, 1, 1, 1, 0.85, 0.3][k];
+  const dau = [34, 78, 122, 166, 210, 232, 232, 232][k];
+  const duoi = max(8, dau - 176);
+  m.to((X, Y) => nenTran(...K.vao(X, Y), k, dau, mo));
+  const L = [];
+  for (let h = 0; h < 3; h++)
+    for (let i = 5; i >= 0; i--) {
+      const u = dau - 9 - i * 29 - h * 7;
+      // chân lính lùi nửa thân về phía trùm / tiến ra để thân nằm giữa chỗ của nó như tờ hướng phải
+      const [x, y] = K.ra(huong === "len" ? u - 6 : u + 8, 31 + (h - 1) * 18);
+      if (u >= duoi && y >= 18) L.push([x - 2, y, i, h]);
+    }
+  L.sort((a, b) => a[1] - b[1]);
+  for (const [x, y, i, h] of L)
+    if (k <= 5) tuongBinh(m, x, y + ((i + k) % 2), (i + k + h) % 2, mo, 0, 0, huong);
+    else {
+      tuongBinh(m, x, y, 0, mo, k === 6 ? 0.8 : 1.3, bam(i, h, 5));
+      for (let j = 0; j < 3; j++)
+        manh(m, x + (bam(i, j, h) - 0.6) * (12 + (k - 6) * 10), y - 3 - bam(j, i, h) * 9, 2.8, i + j, [0xe8b088, 0x8c5034, V.vien], 250 * mo); // prettier-ignore
+    }
+  for (let Y = 0; Y < K.h; Y++)
+    for (let X = 0; X < K.w; X++) {
+      const [x, y] = K.vao(X + 0.5, Y + 0.5);
+      if (abs(y - 31) > 29.6 || x > 247) m.data[(Y * K.w + X) * 4 + 3] = 0;
+    }
+  return m;
+}
+/** Nền trận ở toạ độ tờ hướng phải: bụi đường + hai vạch biên. */
+function nenTran(x, y, k, dau, mo) {
+  const dy = abs(y - 31);
+  if (x < 4 || x > dau + 6 || dy > 28.4) return null;
+  if (dy > 26.6) return [floor((x - k * 4) / 7) % 2 ? V.sang : V.toi, 215 * mo];
+  const s = bam(floor(x / 5 + k), floor(y / 3), 3);
+  return s > 0.72 ? [0xe0c088, 92 * mo] : [0x9c7440, 58 * mo];
 }
 /** CT-76 Liên Quân Trận: ba hàng tượng binh gốm từ chỗ trùm xông ra, chúc giáo chạy hết đường rồi rã thành đầu, thân, chân. */
-function tuongTran(k) {
+function tuongTran(k, huong = "phai") {
+  if (huong !== "phai") return tuongTranDoc(k, huong);
   const m = new Man(252, 62);
   const [nx, ny] = [4, 31];
   const mo = [1, 1, 1, 1, 1, 1, 0.85, 0.3][k];
   const dau = [34, 78, 122, 166, 210, 232, 232, 232][k];
   const duoi = max(nx + 4, dau - 176);
-  // bụi đường + hai vạch biên trận
-  m.to((x, y) => {
-    const dy = abs(y - ny);
-    if (x < nx || x > dau + 6 || dy > 28.4) return null;
-    if (dy > 26.6) return [floor((x - k * 4) / 7) % 2 ? V.sang : V.toi, 215 * mo];
-    const s = bam(floor(x / 5 + k), floor(y / 3), 3);
-    return s > 0.72 ? [0xe0c088, 92 * mo] : [0x9c7440, 58 * mo];
-  });
+  m.to((x, y) => nenTran(x, y, k, dau, mo));
   for (let h = 0; h < 3; h++)
     for (let i = 5; i >= 0; i--) {
       const x = dau - 9 - i * 29 - h * 7;
@@ -354,7 +398,7 @@ const NT = "ngu_to_tan_tran";
 const TEN = "Ngũ Tổ Tàn Trận";
 export const CT_NGU_TO = {
   "CT-75": the(NT, "co_chien_tram", 154, 262, 6, [3, 131], namBinh, `${TEN}: Cổ Chiến Trảm (cone)`, "năm món binh khí tổ sư (côn, đao, chuỳ, kiếm, xoa) lần lượt bổ xuống từ trên xuống dưới, mỗi món một màu"), // prettier-ignore
-  "CT-76": the(NT, "lien_quan_tran", 252, 62, 8, [4, 31], tuongTran, `${TEN}: Liên Quân Trận (line)`, "ba hàng tượng binh gốm xông ra chúc giáo chạy hết đường rồi rã thành đầu, thân, chân gốm (vẽ nửa cỡ)", { ti_le: 2 }), // prettier-ignore
+  "CT-76": the(NT, "lien_quan_tran", 252, 62, 8, [4, 31], tuongTran, `${TEN}: Liên Quân Trận (line)`, "ba hàng tượng binh gốm xông ra chúc giáo chạy hết đường rồi rã thành đầu, thân, chân gốm (vẽ nửa cỡ)", { ti_le: 2, doc: true }), // prettier-ignore
   "CT-77": the(NT, "ngu_loi", 114, 114, 8, [57, 57], nguLoi, `${TEN}: Ngũ Lôi (rain)`, "năm mặt trống sấm quanh vành, sét nối thành sao năm cánh rồi giáng một cột vào tâm (hình của một vòng)"), // prettier-ignore
   "CT-78": the(NT, "ngu_hanh_phong_an", 258, 258, 5, [129, 129], phongAn, `${TEN}: Ngũ Hành Phong Ấn (ring)`, "vành ấn vàng khắc vạch, năm ấn ngũ hành sáng lần lượt, dải tương sinh nối vòng rồi khoá (vẽ nửa cỡ)", { ti_le: 2 }), // prettier-ignore
   "CT-79": the(NT, "than_giap_ngu_to", 120, 120, 8, [60, 62], thanGiap, `${TEN}: Thần Giáp Ngũ Tổ (buff)`, "năm mảnh cổ giáp vàng (mũ trụ, hai vai, hai chân) bay vào quanh thân, tia vàng nối các mảnh", { bam: true, pha: { lap: [2, 5] } }), // prettier-ignore

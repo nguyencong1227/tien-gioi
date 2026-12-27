@@ -85,6 +85,7 @@ Từ mục 82 (Dev I tắt) quái mới do D / E / G thêm KHÔNG có hình riê
 - Mỗi chiêu một hàm vẽ ở `client/scripts/hieu-ung/ct-<nhóm trùm>.mjs`, gom ở `ct.mjs`, sinh thẻ bằng `node client/scripts/hieu-ung/gen-ct.mjs --tu-lam`; test `client/src/ct-rieng.test.ts`. Chỉ lên trang duyệt, game chưa đọc.
 - Vẽ 1:1 với tầm thật của `shape` (`shared/src/bosses.ts`), không điểm nào ra ngoài vùng trúng; hình là lúc đòn NỔ, vẽ sau khi vùng báo trước đầy nên không che báo đòn. Trần mỗi chiêu 1,0 MB giải nén (chiêu người chơi 0,8 MB).
 - `neo`: chỗ trùm đứng (nón, lao), tâm vùng (vũng) hoặc chỗ quái con chui ra (gọi quái). `bam: true` = hình đi theo trùm lúc lao. `pha.lap` = đoạn khung lặp suốt thời gian vũng tồn tại.
+- **Chiêu nón / đường / lao có vật ĐỨNG trên nền** (lính, cây, vây; #3337): game xoay cả tờ theo hướng đòn nên đánh lên / xuống thì vật nằm ngang. Khai `doc: true` ở thẻ và cho hàm vẽ nhận tham số thứ hai `"len"` / `"xuong"` (`khungHuong` ở `ct-but.mjs` lo cỡ, neo, đổi toạ độ): nền theo hướng, vật vẫn đứng, vật xa vẽ trước. `gen-ct.mjs` sinh `T-len.png`, `T-xuong.png`; đóng gói thành `ct_xx_len`, `ct_xx_xuong`; `ct-plan.ts` chọn tờ gần hướng đòn nhất rồi xoay phần lệch (tối đa 45 độ). Hiện có: CT-53, CT-76, CT-120.
 - Lô 1: CT-01..04 Xích Mãng, CT-05..06 Thanh Xà.
 - Lô 2: CT-07..09 Hắc Giao, CT-10..12 Linh Hư Yêu Vương ("Phân thân huyễn ảnh" ở lô sau). Chiêu tầm lớn (bán kính từ 180, đường từ 360) vẽ NỬA CỠ, khai `ti_le: 2`, game phóng x2; trần 1,35 MB.
 - Lô 3: CT-13..18 Thiên Hàn Vương. CT-15 là hình của MỘT vòng mưa, game lặp lại ở từng chỗ rơi.
