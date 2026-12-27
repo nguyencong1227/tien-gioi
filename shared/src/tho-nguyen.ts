@@ -11,14 +11,15 @@ export const START_AGE = 16;
 export const THO_MAX_AGE: readonly number[] = [70, 120, 280, 550, 1100, 2200];
 
 /**
- * Sàn giờ-mỗi-năm (giờ ngoài trấn tối thiểu cho một năm) của hai cảnh giới qua rất nhanh, nơi `3 × H_r` chỉ vài giờ sẽ giết người mới:
+ * Sàn TỔNG giờ ngoài trấn của cảnh giới (so với `3 × H_r` — tổng giờ cần để qua cảnh giới đó) của hai cảnh giới qua rất nhanh, nơi `3 × H_r` chỉ vài giờ sẽ giết người mới:
  * Phàm Nhân 30 giờ, Luyện Khí 20 giờ. Trúc Cơ trở lên vắng → sàn coi là 0, công thức chỉ còn `3 × H_r`. [ĐỀ XUẤT] mục 2.3.
  */
 export const THO_FLOOR_HOURS: readonly number[] = [30, 20];
 
 /**
- * Số giờ ngoài trấn cần qua cảnh giới r (`H_r`, #3340), BẢN TẠM — #3340 chưa merge nên dùng số đoán; lát 2 thay bằng số đo.
- * Đợt 1 không hậu quả nên sai số tạm không hại ai. Chỉ số theo `REALMS`; Trúc Cơ trở lên nếu thiếu thì coi `H_r` = 0 (tuổi gần như không trôi, an toàn).
+ * Số giờ ngoài trấn cần qua cảnh giới r (`H_r`, #3340/#3356), BẢN TẠM — #3340 chưa merge nên dùng số đoán; lát 2 thay bằng số đo.
+ * Đợt 1 không hậu quả nên sai số tạm không hại ai. Chỉ số theo `REALMS`, ĐỘ DÀI BẰNG `THO_MAX_AGE`: mọi cảnh giới có thọ tối đa PHẢI có `H_r > 0`
+ * (test giữ) — nếu thiếu (`H_r` = 0) và không có sàn thì `thoMinutesPerYear` trả 0 phút / năm, tức tuổi trôi vô hạn (lát 2 chia cho nó), KHÔNG an toàn.
  */
 export const THO_H_HOURS_TMP: readonly number[] = [1, 2, 8, 12, 20, 40];
 
@@ -30,7 +31,8 @@ export function thoMaxAgeOf(realm: number): number | undefined {
 /**
  * Phút ngoài trấn tương ứng một năm tu ở cảnh giới `realm` (công thức mục 2.3):
  * `max(3 × H_r, SÀN_r) × 60 / (Thọ_r − Thọ_{r−1})`, với `Thọ_{−1} = START_AGE`.
- * Chia cho phần thọ TĂNG THÊM nên người lên cảnh giới r ở tuổi muộn nhất (đúng `Thọ_{r−1}`) vẫn còn đủ `3 × H_r`; lên sớm thì dư thêm.
+ * `totalHours` = `max(3 × H_r, SÀN_r)` là TỔNG giờ ngoài trấn kỳ vọng cho một lần qua cảnh giới (dư gấp 3 lần cần, có sàn); nhân 60 ra phút rồi chia phần thọ TĂNG THÊM
+ * nên người lên cảnh giới r ở tuổi muộn nhất (đúng `Thọ_{r−1}`) vẫn còn đủ `3 × H_r`; lên sớm thì dư thêm.
  * `undefined` cho cảnh giới ngoài bảng (Luyện Hư trở lên: không già, không cần tốc độ).
  */
 export function thoMinutesPerYear(realm: number): number | undefined {
@@ -39,8 +41,8 @@ export function thoMinutesPerYear(realm: number): number | undefined {
   const maxPrev = realm === 0 ? START_AGE : THO_MAX_AGE[realm - 1];
   const hHours = realm >= 0 && realm < THO_H_HOURS_TMP.length ? THO_H_HOURS_TMP[realm] : 0;
   const floorHours = realm >= 0 && realm < THO_FLOOR_HOURS.length ? THO_FLOOR_HOURS[realm] : 0;
-  const hoursPerYear = Math.max(3 * hHours, floorHours);
-  return (hoursPerYear * 60) / (maxNow - maxPrev);
+  const totalHours = Math.max(3 * hHours, floorHours);
+  return (totalHours * 60) / (maxNow - maxPrev);
 }
 
 /** Tuổi hiển thị từ `ageMy` (phần nghìn năm đã trôi kể từ `START_AGE`, mục 2.1): `START_AGE + floor(ageMy / 1000)`. */
@@ -48,11 +50,14 @@ export function ageFromMy(ageMy: number): number {
   return START_AGE + Math.floor(ageMy / 1000);
 }
 
+/** Mức tóc bạc (0..3): client (lát 3 / 4b) dùng chung kiểu này, thay cho bản khai riêng ở `client/src/gfx/avatar/grey-hair.ts`. */
+export type GreyStage = 0 | 1 | 2 | 3;
+
 /**
- * Mức tóc bạc (0..3) theo `tuổi / thọ tối đa` (mục 2.5): <60% → 0, ≥60% → 1, ≥75% → 2, ≥90% → 3. Lên cảnh giới thì tỉ số giảm → tóc đen lại.
+ * Mức tóc bạc theo `tuổi / thọ tối đa` (mục 2.5): <60% → 0, ≥60% → 1, ≥75% → 2, ≥90% → 3. Lên cảnh giới thì tỉ số giảm → tóc đen lại.
  * Luyện Hư trở lên (không thọ tối đa) luôn mức 0: hiện tuổi, không hiện thọ, không bạc.
  */
-export function greyLevelOf(age: number, realm: number): 0 | 1 | 2 | 3 {
+export function greyLevelOf(age: number, realm: number): GreyStage {
   const max = thoMaxAgeOf(realm);
   if (max === undefined || max <= 0) return 0;
   const ratio = age / max;
@@ -73,7 +78,7 @@ export type LifeFlag = "off" | "show" | "full";
 export interface LifeInfo {
   age: number;
   max: number | null;
-  stage: 0 | 1 | 2 | 3;
+  stage: GreyStage;
 }
 
 /** Chỉ số `REALMS` đầu tiên KHÔNG có thọ tối đa (Luyện Hư = 6); dùng để duyệt / test, tránh ghi con số cứng. */

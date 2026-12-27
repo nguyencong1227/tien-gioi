@@ -9,6 +9,8 @@ import {
   thoMaxAgeOf,
   thoMinutesPerYear,
 } from "./tho-nguyen";
+// Import qua barrel `./index` (không phải thẳng `./tho-nguyen`) để giữ `export * from "./tho-nguyen"` trong index.ts — server (lát 2) / client (lát 3) dùng cách này.
+import { START_AGE as START_AGE_FROM_INDEX, thoMaxAgeOf as thoMaxAgeOfFromIndex } from "./index";
 
 describe("thoMaxAgeOf", () => {
   it("khớp bảng thọ mục 1 [CHỐT] từng cảnh giới 0-5", () => {
@@ -80,6 +82,16 @@ describe("thoMinutesPerYear", () => {
       expect((m as number) > 0).toBe(true);
     }
   });
+
+  it("mọi cảnh giới có thọ đều có H_r > 0; bảng H_r dài bằng bảng thọ (tránh phút/năm = 0 → tuổi trôi vô hạn)", () => {
+    // Độ dài hai bảng bằng nhau: mọi cảnh giới có thọ tối đa đều có H_r tương ứng.
+    expect(THO_H_HOURS_TMP.length).toBe(THO_MAX_AGE.length);
+    // Mọi H_r > 0: nếu bằng 0 và không sàn thì thoMinutesPerYear trả 0 phút/năm (chia cho nó ở lát 2 → vô hạn).
+    THO_H_HOURS_TMP.forEach((h, r) => {
+      expect(h > 0).toBe(true);
+      expect(thoMinutesPerYear(r)).not.toBe(0);
+    });
+  });
 });
 
 describe("greyLevelOf", () => {
@@ -121,5 +133,14 @@ describe("greyLevelOf", () => {
     expect(greyLevelOf(0, 0)).toBe(0);
     expect(greyLevelOf(70, 0)).toBe(3); // đúng thọ tối đa
     expect(greyLevelOf(100, 0)).toBe(3); // vượt thọ vẫn chỉ mức cao nhất
+  });
+});
+
+describe("export qua shared/src/index.ts (barrel)", () => {
+  it("module tho-nguyen được xuất để server / client import qua @tien-gioi/shared", () => {
+    // Giữ `export * from "./tho-nguyen"` trong index.ts: thiếu thì lát 2 / lát 3 import thất bại.
+    expect(START_AGE_FROM_INDEX).toBe(16);
+    expect(thoMaxAgeOfFromIndex(0)).toBe(70);
+    expect(thoMaxAgeOfFromIndex(6)).toBeUndefined();
   });
 });
