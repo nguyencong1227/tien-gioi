@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { COSMETICS } from "../../../shared/src/cosmetics";
 import { CHOANG } from "./ao-choang.mjs";
-import { frameLayers, LOOKS, OUTFIT_BAC } from "./compose.mjs";
+import { frameLayers, LOOKS } from "./compose.mjs";
 import { MA_OUTFIT_KD } from "./do-khoi-dau.mjs";
 import { DRAWN_DIRS, SHEET_ANIMS, writeTrangPhuc42 } from "./gen-avatar.mjs";
 import { headTileSize, MARKER, RAMP } from "./layers.mjs";
@@ -130,57 +130,12 @@ describe("mã", () => {
 
 describe("y phục 183-186", () => {
   it.each(CO)(
-    "%s: MỌI khung: không chạm mép, chỉ màu quy ước, khác nhau và khác áo cũ",
+    "%s: MỌI khung: không chạm mép, chỉ màu quy ước, khác nhau (với áo cũ: khac-nhau-y-phuc)",
     (_i, S) => {
       const ok = new Set(["MAIN", "SUB", "WHITE", "GOLD", "GRIP"].flatMap(dai));
       moiKhung((g, d, a, f) => {
         const nhan = `${g} ${d} ${a} ${f}`;
-        // so với áo cũ ở khung đầu mỗi động tác, còn mọi khung chỉ xét bốn áo mới cho nhẹ máy
-        const cu = [
-          ...OUTFIT_BAC,
-          ...MA_OUTFIT_KD,
-          ...MA_OUTFIT_TP2,
-          ...MA_OUTFIT_TP3,
-          ...MA_OUTFIT_TP4,
-          ...MA_OUTFIT_TP5,
-          ...MA_OUTFIT_TP6,
-          ...MA_OUTFIT_TP7,
-          ...MA_OUTFIT_TP8,
-          ...MA_OUTFIT_TP9,
-          ...MA_OUTFIT_TP10,
-          ...MA_OUTFIT_TP11,
-          ...MA_OUTFIT_TP12,
-          ...MA_OUTFIT_TP13,
-          ...MA_OUTFIT_TP14,
-          ...MA_OUTFIT_TP15,
-          ...MA_OUTFIT_TP16,
-          ...MA_OUTFIT_TP17,
-          ...MA_OUTFIT_TP18,
-          ...MA_OUTFIT_TP19,
-          ...MA_OUTFIT_TP20,
-          ...MA_OUTFIT_TP21,
-          ...MA_OUTFIT_TP22,
-          ...MA_OUTFIT_TP23,
-          ...MA_OUTFIT_TP24,
-          ...MA_OUTFIT_TP25,
-          ...MA_OUTFIT_TP26,
-          ...MA_OUTFIT_TP27,
-          ...MA_OUTFIT_TP28,
-          ...MA_OUTFIT_TP29,
-          ...MA_OUTFIT_TP30,
-          ...MA_OUTFIT_TP31,
-          ...MA_OUTFIT_TP32,
-          ...MA_OUTFIT_TP33,
-          ...MA_OUTFIT_TP34,
-          ...MA_OUTFIT_TP35,
-          ...MA_OUTFIT_TP36,
-          ...MA_OUTFIT_TP37,
-          ...MA_OUTFIT_TP38,
-          ...MA_OUTFIT_TP39,
-          ...MA_OUTFIT_TP40,
-          ...MA_OUTFIT_TP41,
-        ];
-        const ma = [...(f ? [] : cu), ...TP.MA_OUTFIT_TP42];
+        const ma = TP.MA_OUTFIT_TP42;
         const hinh = ma.map((o: string) => lop(S, { outfit: o }, g, d, a, f));
         expect(new Set(hinh.map((p) => JSON.stringify(p))).size, nhan).toBe(ma.length);
         const ngoi = a === "meditate" || a === "die";
@@ -492,64 +447,24 @@ describe("mũ 130-132", () => {
 
 describe("áo choàng 85-86", () => {
   it.each(CO)(
-    "%s: MỌI khung: không chạm mép, chỉ màu quy ước, khác nhau và khác món đợt ba tới bốn mươi mốt",
+    "%s: MỌI khung: không chạm mép, chỉ màu quy ước, khác nhau (với đợt cũ: khac-nhau-choang)",
     (_i, S) => {
       const ok = new Set(["MAIN", "SUB", "WHITE", "GOLD", "GRIP"].flatMap(dai));
       moiKhung((g, d, a, f) => {
         const nhan = `${g} ${d} ${a} ${f}`;
-        const ch = [
-          "4",
-          ...MA_CHOANG_TP3,
-          ...MA_CHOANG_TP4,
-          ...MA_CHOANG_TP5,
-          ...MA_CHOANG_TP6,
-          ...MA_CHOANG_TP7,
-          ...MA_CHOANG_TP8,
-          ...MA_CHOANG_TP9,
-          ...MA_CHOANG_TP10,
-          ...MA_CHOANG_TP11,
-          ...MA_CHOANG_TP12,
-          ...MA_CHOANG_TP13,
-          ...MA_CHOANG_TP14,
-          ...MA_CHOANG_TP15,
-          ...MA_CHOANG_TP16,
-          ...MA_CHOANG_TP17,
-          ...MA_CHOANG_TP18,
-          ...MA_CHOANG_TP19,
-          ...MA_CHOANG_TP20,
-          ...MA_CHOANG_TP21,
-          ...MA_CHOANG_TP22,
-          ...MA_CHOANG_TP23,
-          ...MA_CHOANG_TP24,
-          ...MA_CHOANG_TP25,
-          ...MA_CHOANG_TP26,
-          ...MA_CHOANG_TP27,
-          ...MA_CHOANG_TP28,
-          ...MA_CHOANG_TP29,
-          ...MA_CHOANG_TP30,
-          ...MA_CHOANG_TP31,
-          ...MA_CHOANG_TP32,
-          ...MA_CHOANG_TP33,
-          ...MA_CHOANG_TP34,
-          ...MA_CHOANG_TP35,
-          ...MA_CHOANG_TP36,
-          ...MA_CHOANG_TP37,
-          ...MA_CHOANG_TP38,
-          ...MA_CHOANG_TP39,
-          ...MA_CHOANG_TP40,
-          ...MA_CHOANG_TP41,
-          ...TP.MA_CHOANG_TP42,
-        ].map((m) => lop(S, { choang: m }, g, d, a, f, "cloak"));
+        const ch = ["4", ...TP.MA_CHOANG_TP42].map((m) =>
+          lop(S, { choang: m }, g, d, a, f, "cloak"),
+        );
         {
           const ds = ch;
           // nằm ngửa chỉ còn thấy cổ áo choàng: hai món cùng kiểu cổ được trùng (màu nhuộm vẫn khác)
           // ngồi thiền nhìn thẳng: vạt chỉ lộ vài điểm nền, hình ở lưng không thấy
           if (a !== "die" && !(a === "meditate" && d === "down"))
-            expect(new Set(ds.map((p) => JSON.stringify(p))).size, nhan).toBe(81);
-          for (const p of ds.slice(79))
+            expect(new Set(ds.map((p) => JSON.stringify(p))).size, nhan).toBe(3);
+          for (const p of ds.slice(1))
             for (const q of p) if (!ok.has(q[2])) expect.fail(`${nhan} #${q[2].toString(16)}`);
         }
-        for (const p of ch.slice(79))
+        for (const p of ch.slice(1))
           for (const [x, y] of p)
             if (x === 0 || x === S.W - 1 || y === 0) expect.fail(`choàng ${nhan} (${x},${y})`);
       });
