@@ -14,7 +14,7 @@ import { congPhuong } from "./cong-phuong.mjs";
 import { cauVan, sanDai } from "./loi-di-vung.mjs";
 import { congAi, leuLinh, soaiPhu, vongLauAi } from "./nha-ai.mjs";
 import { nhaSan, thuyenQuan } from "./nha-vung.mjs";
-import { nhaAi } from "./nha-vung-2.mjs";
+import { leuQuy, nhaAi } from "./nha-vung-2.mjs";
 import * as N from "./nha.mjs";
 import { congVung, raoDoc, raoNgang } from "./ranh-vung.mjs";
 
@@ -42,6 +42,7 @@ export const ve: Record<
 /** Nhà của từng vùng (bộ mảnh của M); rào, cổng, sân lấy theo id bản đồ ở `ranh-vung.mjs`, `loi-di-vung.mjs`. */
 const NHA_VUNG: Record<string, (p: any) => { s: Surface }> = {
   lang_hoang: nhaAi,
+  u_hon_dien: leuQuy,
   trieu_khu: (p) => nhaSan("trieu_khu", p),
 };
 /** Mảnh theo vùng thay cho mảnh chung cùng tên. */

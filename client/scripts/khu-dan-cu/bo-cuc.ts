@@ -581,7 +581,107 @@ export const TRIEU_KHU: BoCuc = {
     an_gia_binh_tro: [75.6, 101.4],
   },
 };
-export const BO_CUC = [LAC_HA, UY_VAN, LANG_HOANG, TRIEU_KHU] as const;
+/** U Hồn Điện, Vọng Quan: quỷ thị họp đêm dưới chân hai hồ có tháp hồn. Rào cọc xương quây hình thoi khuyết góc, lều quầy chụm quanh sân bia. */
+export const U_HON_DIEN: BoCuc = {
+  map: "u_hon_dien",
+  kieu: "u_hon_dien",
+  vung: [
+    [56, 89, 20, 3],
+    [50, 92, 31, 9],
+    [56, 101, 20, 3],
+    [60, 104, 7, 3], // sân trước cổng nam, nối ra cổng dịch chuyển
+  ],
+  nen: [
+    [T.Grass, [56, 89, 20, 3]],
+    [T.Grass, [50, 92, 31, 9]],
+    [T.Grass, [56, 101, 20, 3]],
+    [T.Grass, [60, 104, 7, 3]],
+    // đường nối ra ngoài
+    [T.Dirt, [63, 88, 4, 1]],
+    [T.Dirt, [46, 96, 4, 4]],
+    [T.Dirt, [81, 96, 4, 3]],
+    // đường bắc nam, phố ngang, sân bia
+    [T.Stone, [63, 89, 5, 5]],
+    [T.Stone, [61, 100, 5, 7]],
+    [T.Stone, [59, 93, 12, 8]],
+    [T.Dirt, [50, 96, 9, 3]],
+    [T.Dirt, [71, 96, 10, 3]],
+    // lối trước quầy
+    [T.Dirt, [57, 102, 3, 1]],
+    [T.Dirt, [66, 102, 9, 1]],
+    [T.Dirt, [69, 93, 6, 1]],
+  ],
+  duong: [
+    [63, 89, 5, 5],
+    [61, 98, 5, 9],
+    [50, 96, 31, 3],
+  ],
+  cua: [
+    [63, 89, 5, 1],
+    [60, 104, 7, 3],
+    [50, 96, 1, 3],
+    [80, 96, 1, 3],
+  ],
+  nha: [
+    vat("Cổng bắc", "cong", [62, 89, 7, 1], { rong: 5 }, [
+      [62, 89, 1, 1],
+      [68, 89, 1, 1],
+    ]),
+    vat("Cổng nam", "cong", [60, 103, 7, 1], { rong: 5 }, [
+      [60, 103, 1, 1],
+      [66, 103, 1, 1],
+    ]),
+    tuong(56, 89, 6),
+    tuong(69, 89, 7),
+    tuongDoc(56, 90, 2),
+    tuongDoc(75, 90, 2),
+    tuong(50, 92, 6),
+    tuong(76, 92, 5),
+    tuongDoc(50, 93, 3),
+    tuongDoc(80, 93, 3),
+    tuongDoc(50, 99, 1),
+    tuongDoc(80, 99, 1),
+    tuong(50, 100, 6),
+    tuong(76, 100, 5),
+    tuongDoc(56, 101, 2),
+    tuongDoc(75, 101, 2),
+    tuong(56, 103, 4),
+    tuong(67, 103, 9),
+    // quầy quỷ thị
+    trai("Quầy mặt nạ", 57, 93, 4, { mau: "tim", hang: "mat_na", hat: 2 }),
+    trai("Lều rèn Vọng Quan", 69, 93, 4, { mau: "huyet", hang: "lo", hat: 5 }),
+    trai("Quầy tin đêm", 51, 96, 4, { mau: "cham", hang: "sach", hat: 3 }),
+    trai("Quầy Mạc Thanh", 76, 96, 4, { mau: "tim", hang: "lo", hat: 7 }),
+    trai("Lều thợ mộ", 57, 102, 3, { mau: "cham", hang: "lo", hat: 4 }),
+    trai("Quầy bùa", 68, 102, 4, { mau: "huyet", hang: "sach", hat: 6 }),
+    trai("Lều ngủ trọ", 72, 102, 3, { mau: "tim", hang: "mat_na", hat: 8 }),
+  ],
+  do: [
+    ["bia", 61.4, 96.4],
+    ["lo_ren", 74, 94.2],
+    ["co_phuon", 61.9, 92.8],
+    ["co_phuon", 68.6, 92.8, true],
+    ["chum_nuoc", 55.8, 96],
+    ["hoa_dan", 51.7, 99.4],
+    ["hoa_dan", 79.3, 99.4],
+  ],
+  cay: [
+    ["*", 73, 91],
+    ["*", 55, 99],
+    ["*", 76, 99],
+  ],
+  npc: {
+    quan_uy_vong_quan: [66.8, 91.8],
+    tho_ren_vong_quan: [71.4, 94.5],
+    thu_bia_hat: [63.2, 96.2],
+    lai_buon_vong_quan: [76.6, 96.8],
+    bang_that: [53, 97],
+    tho_mo_ho_tam_chi: [54.6, 98.6],
+    an_gia_thanh_xa: [78.3, 98.7],
+    an_gia_tam_thuy: [67.4, 97.4],
+  },
+};
+export const BO_CUC = [LAC_HA, UY_VAN, LANG_HOANG, TRIEU_KHU, U_HON_DIEN] as const;
 
 /** Mảnh bắc trên nước mà người đi được. */
 export const BAC_NUOC: readonly string[] = ["cau", "san", "cau_van"];

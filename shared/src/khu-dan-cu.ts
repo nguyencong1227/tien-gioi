@@ -44,4 +44,14 @@ export const KHU_DAN_CU_NPC: Readonly<
     tho_ren_ben_vong_xuyen: { x: 2355, y: 3034 },
     an_gia_binh_tro: { x: 2419, y: 3245 },
   },
+  u_hon_dien: {
+    quan_uy_vong_quan: { x: 2138, y: 2938 },
+    tho_ren_vong_quan: { x: 2285, y: 3024 },
+    thu_bia_hat: { x: 2022, y: 3078 },
+    lai_buon_vong_quan: { x: 2451, y: 3098 },
+    bang_that: { x: 1696, y: 3104 },
+    tho_mo_ho_tam_chi: { x: 1747, y: 3155 },
+    an_gia_thanh_xa: { x: 2506, y: 3158 },
+    an_gia_tam_thuy: { x: 2157, y: 3117 },
+  },
 };

@@ -93,9 +93,12 @@ export function kiemBoCuc(bc: BoCuc): string[] {
       loi.push(`NPC ${id} đứng chỗ không tới được`);
     if (Math.hypot(x * TILE - map.townPx.x, y * TILE - map.townPx.y) < 48)
       loi.push(`NPC ${id} đứng trên điểm hồi sinh`);
-    for (const [id2, [a, b]] of ds.slice(i + 1))
+    for (const [id2, [a, b]] of ds.slice(i + 1)) {
+      // cùng ngưỡng với `data-integrity.test.ts`: bấm nói chuyện không nhầm người
+      if (Math.hypot(x - a, y - b) * TILE <= 64) loi.push(`${id} đứng sát ${id2}`);
       if (Math.abs(x - a) * TILE < NHAN.w && Math.abs(y - b) * TILE < NHAN.h)
         loi.push(`tên ${id} chồng tên ${id2}`);
+    }
   });
   // nhà không đè nhau
   const khoi = bc.nha.flatMap((c) => (c.chan ?? []).map((r) => [c.ten, r] as const));

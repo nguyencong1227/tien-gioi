@@ -1305,11 +1305,11 @@
         },
         {
           "path": "map-u_hon_dien/visual.json",
-          "bytes": 128030,
-          "sha256": "e0f596f5633e17889a80da2de715164b226ac12a4019362a24eb76f060ad2e4e"
+          "bytes": 127833,
+          "sha256": "b6e45eb0983432cdee5d43033f557fdd89e16cbe1427c99d23ddb882bfe826a4"
         }
       ],
-      "bytes": 207027
+      "bytes": 206830
     },
     {
       "id": "map:u_hung_linh",
