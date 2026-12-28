@@ -617,57 +617,10 @@ describe("rớt mạng và nối lại (#116)", () => {
     }
     expect(count()).toEqual(base);
   }, 15_000);
-
-  it("nối lại: client MỚI nhận tin `life` dù số server KHÔNG đổi (sendLifeNow ở khối nối lại, #3349)", async () => {
-    const a = await join("Noi Lai Song");
-    const sr = serverRoom(a.room) as any;
-    // `w.thoNguyen` đặt trong onCreate (chạy MỘT lần khi phòng "world" dùng chung được tạo với env off); bật TRỰC TIẾP để kiểm đường nối lại.
-    sr.world.thoNguyen = "show";
-    try {
-      const sid = a.room.sessionId;
-      a.lifes.length = 0; // bỏ tin (nếu có) từ tick gửi cho client CŨ trước khi ngắt
-      // Hủy kết nối: hồn lìa xác (không già) → nối lại tuổi server KHÔNG đổi; sendLifeIfChanged sẽ bị dedup (lifeSent vẫn còn)
-      dropConnection(a.room);
-      await waitFor(() => !a.room.connection.isOpen);
-      await waitGhost(a);
-      await sleep(300);
-      const r2 = await reconnectTo(a.room);
-      expect(r2.room.sessionId).toBe(sid);
-      // Chỉ `sendLifeNow` trong khối nối lại mới gửi được (sendLifeIfChanged dedup): client mới có giá trị tuổi/thọ/tóc ngay
-      const r2life = await waitFor(() => r2.lifes[0], 3000, "tin life sau nối lại");
-      expect(typeof r2life.age).toBe("number");
-      expect(typeof r2life.max).toBe("number");
-      expect(typeof r2life.stage).toBe("number");
-    } finally {
-      // reconnect giữ nguyên roomId → `serverRoom(a.room)` vẫn chỉ phòng đó; trả về off để cờ show KHÔNG rò sang ca khác
-      sr.world.thoNguyen = "off";
-      delete process.env.THO_NGUYEN;
-    }
-  });
 });
 
-// Thọ nguyên lát 2 — tin `life` {age,max,stage} RIÊNG cho chủ qua KẾT NỐI THẬT (A, #3349): gửi HIỆN TẠI mỗi lần vào phòng
-// (`sendLifeNow` trong onJoin, kể cả nối lại) khi `THO_NGUYEN=show|full`; cờ off (mặc định) thì KHÔNG gửi gì (byte/tick = 0).
-describe("thọ nguyên: tin `life` qua kết nối thật (#3349)", () => {
-  it("vào phòng (onJoin): client MỚI nhận tin `life` khi cờ bật (sendLifeNow trong onJoin, #3349)", async () => {
-    const a = await join("Song Life");
-    const sr = serverRoom(a.room) as any;
-    // `w.thoNguyen` đặt trong onCreate (chạy MỘT lần, phòng "world" dùng chung tạo với env off); bật TRỰC TIẾP — onJoin của client MỚI sẽ gửi.
-    sr.world.thoNguyen = "show";
-    try {
-      // Client MỚI vào CÙNG phòng → onJoin chạy lại với cờ show → gửi tin `life` HIỆN TẠI không điều kiện (unit test lo phần dedup/logic).
-      const b = await join("Song Life 2");
-      const life = await waitFor(() => b.lifes[0], 3000, "tin life khi vào phòng");
-      expect(typeof life.age).toBe("number");
-      expect(typeof life.max).toBe("number"); // realm 0 có thọ tối đa
-      expect(typeof life.stage).toBe("number"); // mức tóc bạc
-    } finally {
-      // KHÔNG để cờ rò sang ca khác (mặc định off): cờ đặt trực tiếp trên phòng → trả về off; xóa env phòng ca khác bị bẩn.
-      sr.world.thoNguyen = "off";
-      delete process.env.THO_NGUYEN;
-    }
-  });
-});
+// Thọ nguyên lát 2 (tin `life` {age,max,stage}): hai ca có RĂNG ở tệp riêng `WorldRoom.tho-nguyen.test.ts`
+// (đặt THO_NGUYEN=show TRƯỚC khi phòng tạo + dừng tick, nên ba đột biến đều ĐỎ). Không để ca thiếu răng ở đây.
 
 describe("di chuyển", () => {
   it("mỗi input là một bước, server cập nhật vị trí và lastSeq", async () => {

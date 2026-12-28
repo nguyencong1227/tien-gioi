@@ -52,6 +52,8 @@ import {
   roomNameOf,
   wrongMapMessage,
   addCoin,
+  ageFromMy,
+  greyLevelOf,
   LOOK_MSG,
   LIFE_MSG,
   cosmeticOf,
@@ -958,6 +960,11 @@ export class WorldRoom extends Room<WorldState> {
     p.title = wornTitle(soul.social); // danh hiệu đang đeo (M9.5), chỉ khi còn hợp lệ
     p.gender = genderCode(sanitizeGender(save.gender)); // không tin file: thiếu / lạ = nam; gán MỘT lần, không patch lúc chơi
     p.look = encodeLook(loadLook(save, new Set(soul.wardrobe?.owned ?? []), this.world.cosmetics)); // ngoại hình theo lớp (mục 81): làm sạch từ hồ sơ, thiếu = bộ khởi đầu của giới
+    // Thọ nguyên (mục 118): làm sạch bộ đếm kiếp MỘT lần ở đây, dùng cho cả grey (onJoin) lẫn `ctrl.life` (không kẹp hai lần).
+    const life = sanitizeLife(save.life);
+    // Gán mức tóc bạc CÔNG KHAI NGAY khi vào phòng (trước state.players.set) để người khác vẽ đúng liền, khỏi chớp đen→bạc lượt tick
+    // đầu (M, #3349). Tuổi lấy từ hồ sơ đã làm sạch (ctrl chưa dựng ở đây); tickWorld vẫn là nơi cập nhật khi tuổi trôi. Cờ off → giữ 0.
+    if (this.world.thoNguyen !== "off") p.grey = greyLevelOf(ageFromMy(life.ageMy ?? 0), p.realm);
     this.state.players.set(client.sessionId, p);
     this.world.ctrl.set(client.sessionId, {
       testExpMult: testMult > 1 ? testMult : undefined,
@@ -982,7 +989,7 @@ export class WorldRoom extends Room<WorldState> {
       skills: sanitizeSkillBook(save.skills, p.realm),
       skillCd: [0, 0, 0, 0],
       lifeId: sanitizeLifeId(save.lifeId),
-      life: sanitizeLife(save.life),
+      life, // làm sạch rồi ở trên (cùng giá trị cho grey onJoin + ctrl)
       limbo,
       origin,
       mult,
