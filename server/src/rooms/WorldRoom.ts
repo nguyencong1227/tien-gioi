@@ -1880,8 +1880,12 @@ export class WorldRoom extends Room<WorldState> {
     // Không lưu vị trí trong trấn hoặc lúc trọng thương: lần sau vào thì xuất hiện ở trấn
     // Bí cảnh (phòng tạm): không bao giờ ghi bản đồ / vị trí trong đó, chỉ bản đồ vào (Lạc Hà), không toạ độ (xuất hiện ở trấn)
     const inRun = this.world.runId !== null;
+    // `at` cũng phải qua `savePos` trên bản đồ ĐÍCH: điểm số thực của `safeSpot` (rời bí cảnh...) làm tròn thường có thể lấn vào tường
+    const dest = at && getMap(at.mapId);
     const pos = at
-      ? { x: Math.round(at.x), y: Math.round(at.y) }
+      ? dest
+        ? savePos(dest, at.x, at.y)
+        : { x: Math.round(at.x), y: Math.round(at.y) }
       : p.dead || inRun || this.world.map.inTown(p.x, p.y)
         ? {}
         : savePos(this.world.map, p.x, p.y);
