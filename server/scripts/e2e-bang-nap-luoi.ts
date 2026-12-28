@@ -7,8 +7,8 @@
 //  D. Màn Hoàng Tuyền (PR 3): chunk chặn thì lớp phủ vẫn HIỆN ngay (DOM đồng bộ: `isLimboOpen()`, `in-limbo`, Esc đúng) + toast báo, đóng được; bỏ chặn thì nội dung được vẽ; đã nạp thì vẽ đồng bộ.
 // Chạy: `npm run build -w client && npm run e2e:bang-nap-luoi -w server` (cần google-chrome). Mọi chờ đều theo ĐIỀU KIỆN (`waitFor`); chỗ duy nhất phải đợi một khoảng là kiểm 'KHÔNG hiện lại'
 // (phủ định không có điều kiện để chờ), và chỉ bắt đầu sau khi chunk đã nạp xong.
-import { execSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdtempSync } from "node:fs";
+import { type ChildProcess } from "node:child_process";
+import { mkdtempSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -16,7 +16,14 @@ import { fileURLToPath } from "node:url";
 import express from "express";
 import { Server } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
-import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
+import {
+  Tab,
+  sleep,
+  listenWithRetry,
+  removeTmpDirs,
+  killChrome,
+  ensureClientDist,
+} from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { freePort } from "../src/test-port.js";
 
@@ -34,9 +41,7 @@ async function main() {
   const CDP = await freePort();
   let PORT = await freePort();
   out("=== E2E THẬT nạp lười bảng UI: server Colyseus thật + Chrome headless ===");
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-nap-luoi-data-"));
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-nap-luoi-chrome-"));
   process.env.DATA_DIR = dataDir;

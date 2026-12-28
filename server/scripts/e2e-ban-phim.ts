@@ -12,8 +12,8 @@
 // 10. Nói chuyện NPC chỉ bằng phím: F mở hộp thoại, Enter tua chữ, mũi tên vào dòng lựa chọn, phím số chọn dòng (nhận nhiệm vụ).
 // 11. Cửa hàng chỉ bằng phím: phím số mở "Cửa hàng", mũi tên tới nút +, Enter tăng số lượng (focus KHÔNG rơi khi bảng vẽ lại), Enter Mua (Linh thạch giảm, túi tăng).
 // Chạy: `npm run build && npm run e2e:ban-phim -w server`.
-import { execSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { type ChildProcess } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -30,7 +30,7 @@ import {
   roomNameOf,
   getMap,
 } from "@tien-gioi/shared";
-import { Tab, sleep, shown, listenWithRetry, removeTmpDirs } from "./e2e-kit";
+import { Tab, sleep, shown, listenWithRetry, removeTmpDirs, ensureClientDist } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { ACT_CONFIRM_GUARD_MS } from "../../client/src/act-confirm";
 
@@ -176,10 +176,7 @@ async function typeText(tab: Tab, text: string) {
 
 async function main() {
   out("=== E2E THẬT chơi bằng bàn phím: Chrome headless + server Colyseus thật ===");
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    out("client/dist chưa có: đang build client...");
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-kb-data-"));
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-kb-chrome-"));
   process.env.DATA_DIR = dataDir;

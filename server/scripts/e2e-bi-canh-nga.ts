@@ -6,9 +6,9 @@
 // A không vào lại được run -> B cũng gục: run thua `all_dead`, B về Lạc Hà, run được dọn. Không lỗi console. Thoát 0 khi đạt, 1 khi sai.
 //
 // Chạy: `npm run build && npm run e2e:bi-canh-nga -w server` (cần google-chrome; client/dist phải là bản build mới).
-import { execSync, type ChildProcess } from "node:child_process";
+import { type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -23,7 +23,15 @@ import {
   NPC_BY_ID,
   dayKey,
 } from "@tien-gioi/shared";
-import { Tab, shown, sleep, listenWithRetry, removeTmpDirs, waitVulnerable } from "./e2e-kit";
+import {
+  Tab,
+  shown,
+  sleep,
+  listenWithRetry,
+  removeTmpDirs,
+  waitVulnerable,
+  ensureClientDist,
+} from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -52,10 +60,7 @@ const B = {
 
 async function main() {
   out("=== E2E THẬT gục trong bí cảnh: hai tab Chrome headless + server Colyseus thật ===");
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    out("client/dist chưa có: đang build client...");
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-nga-data-"));
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-nga-chrome-"));
   // `store.ts` đọc DATA_DIR LÚC NẠP MODULE: nạp WorldRoom / combat SAU khi đặt biến môi trường

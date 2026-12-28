@@ -4,8 +4,8 @@
 // đổi chất lượng đổi renderScale, xoay máy, màn 4K không phá vùng nhìn của server (VIEW_ENTER = 1100), Tiết kiệm pin ra đúng ~30 FPS
 // (ngưỡng Phaser 30 ra ~21 FPS) rồi trả về ~60 FPS, 0 lỗi console.
 // Chạy: `npm run build && npm run e2e:dpr -w server` (cần google-chrome).
-import { execSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdtempSync } from "node:fs";
+import { type ChildProcess } from "node:child_process";
+import { mkdtempSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -13,7 +13,15 @@ import { fileURLToPath } from "node:url";
 import express from "express";
 import { Server } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
-import { Tab, sleep, shown, killChrome, removeTmpDirs, listenWithRetry } from "./e2e-kit";
+import {
+  Tab,
+  sleep,
+  shown,
+  killChrome,
+  removeTmpDirs,
+  listenWithRetry,
+  ensureClientDist,
+} from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { freePort } from "../src/test-port.js";
 import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame";
@@ -30,9 +38,7 @@ const SLOW_MS = slowFrameMs();
 
 async function main() {
   out("=== E2E THẬT Scale + DPR + FPS: server Colyseus thật + Chrome headless ===");
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-dpr-data-"));
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-dpr-chrome-"));
   process.env.DATA_DIR = dataDir;

@@ -11,7 +11,7 @@
 //   6. Không có lỗi console / exception; ảnh chụp lúc đi chéo và lúc ra đòn (E2E_SHOTS) để đọc bằng mắt.
 // Thoát 0 khi đạt, 1 khi sai.
 // Chạy: `npm run build -w client && npm run e2e:avatar8 -w server [-- --avatar8=none|1|0] [--slow-frame <ms>]` (cần google-chrome; hoặc `cd server && npx tsx scripts/e2e-avatar8.ts ...`). `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`) giả khung chậm của runner.
-import { execSync, type ChildProcess } from "node:child_process";
+import { type ChildProcess } from "node:child_process";
 import { existsSync, mkdtempSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
@@ -21,7 +21,14 @@ import express from "express";
 import { Server } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { DEFAULT_MAP_ID } from "@tien-gioi/shared";
-import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
+import {
+  Tab,
+  sleep,
+  listenWithRetry,
+  removeTmpDirs,
+  killChrome,
+  ensureClientDist,
+} from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame";
 import { freePort } from "../src/test-port.js";
@@ -61,9 +68,7 @@ async function main() {
   out(
     `=== E2E THẬT nhân vật tám hướng (chế độ cờ: ${MODE}): server Colyseus thật + Chrome headless ===`,
   );
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   if (!existsSync(path.join(clientDist, "assets/avatar-v2/40x52/manifest.json")))
     throw new Error("client/dist thiếu assets/avatar-v2 (cần bản build có gói v2)");
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-av8-data-"));

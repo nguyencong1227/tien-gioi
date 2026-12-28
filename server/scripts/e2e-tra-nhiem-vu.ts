@@ -10,8 +10,8 @@
 // Mỗi bước còn kiểm KHÔNG có lỗi / cảnh báo console. Chờ theo điều kiện (không `sleep` cố định, trừ cửa sổ chặn "không có gì xảy ra" ở bước 5 dùng ping làm rào chắn:
 // máy chủ xử lý tin theo thứ tự nên pong về nghĩa là `questTurnIn` gửi trước đó đã xử lý xong).
 // Chạy: `npm run build -w client && npm run e2e:tra-nhiem-vu -w server` (cần google-chrome).
-import { execSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdtempSync } from "node:fs";
+import { type ChildProcess } from "node:child_process";
+import { mkdtempSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -28,7 +28,15 @@ import {
   QUEST_BY_ID,
   questReady,
 } from "@tien-gioi/shared";
-import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome, shown } from "./e2e-kit";
+import {
+  Tab,
+  sleep,
+  listenWithRetry,
+  removeTmpDirs,
+  killChrome,
+  shown,
+  ensureClientDist,
+} from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { freePort } from "../src/test-port.js";
 
@@ -81,9 +89,7 @@ async function main() {
   out(
     "=== E2E THẬT trả nhiệm vụ -> bảng thưởng: server Colyseus thật + Chrome headless + phím thật ===",
   );
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-tnv-data-"));
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-tnv-chrome-"));
   process.env.DATA_DIR = dataDir;

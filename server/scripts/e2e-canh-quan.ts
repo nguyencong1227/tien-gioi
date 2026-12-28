@@ -15,15 +15,22 @@
 // `goi1` / `goi2` (`e2e:canh-quan-goi-1` / `-2`: ca 5 chia đôi danh sách bản đồ có gói thật theo vị trí chẵn / lẻ, nên bản đồ mới tự vào; `goi2` thêm ca "không cờ").
 // Đột biến: bỏ `stepScenery` khỏi `update` thì ca 1 đỏ; thay cây không kiểm phủ thì ca 2 đỏ khi catalog thiếu; bỏ kiểm khung trong ảnh (`frameInsideImage`) thì ca 7b đỏ; `treeSpriteOf` luôn trả hình tạm thì ca 7a đỏ.
 // Chạy: `npm run build -w client && npm run e2e:canh-quan -w server` (cần google-chrome).
-import { execSync, type ChildProcess } from "node:child_process";
+import { type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import express from "express";
-import { Tab, killChrome, listenWithRetry, removeTmpDirs, sleep } from "./e2e-kit";
+import {
+  Tab,
+  killChrome,
+  listenWithRetry,
+  removeTmpDirs,
+  sleep,
+  ensureClientDist,
+} from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { getMap, SKY_ISLAND_BLOCKED, SKY_ISLAND_TILES } from "@tien-gioi/shared";
 import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame";
@@ -52,9 +59,7 @@ const PHAN = (phanIdx < 0 ? "loi" : process.argv[phanIdx + 1]) as (typeof PHAN_H
 async function main() {
   if (!PHAN_HOP_LE.includes(PHAN)) throw new Error(`--phan phải là ${PHAN_HOP_LE.join(" | ")}`);
   out(`=== E2E THẬT cảnh quan đa dạng (L2): Chrome headless, CPU 4x, phần "${PHAN}" ===`);
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-canh-quan-chrome-"));
   const app = express();
   // L1b: gói `map:kiem_trach` giả có / không `scenery.json` (manifest sửa theo chế độ; tệp phục vụ từ bộ nhớ, KHÔNG ghi vào client/dist).

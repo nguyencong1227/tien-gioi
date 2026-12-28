@@ -6,8 +6,8 @@
 //   4. Cuồng Phong Vũ (Phong, đạn bay): ba `fx bolt` (count 3), quái trên đường bay mất máu (xuyên pierce).
 // Mọi kết quả (sát thương, nổ bẫy, hết hạn) do máy chủ quyết định; client KHÔNG mô phỏng. 0 lỗi console là điều kiện đạt. Thoát 0 khi đạt, 1 khi sai.
 // Chạy: `npm run build -w client && npm run e2e:chieu-bang-phong -w server` (cần google-chrome). Mất ~1 phút.
-import { execSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdtempSync } from "node:fs";
+import { type ChildProcess } from "node:child_process";
+import { mkdtempSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -16,7 +16,14 @@ import express from "express";
 import { Server, matchMaker } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { DEFAULT_MAP_ID, skillOf } from "@tien-gioi/shared";
-import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
+import {
+  Tab,
+  sleep,
+  listenWithRetry,
+  removeTmpDirs,
+  killChrome,
+  ensureClientDist,
+} from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { freePort } from "../src/test-port.js";
 
@@ -62,9 +69,7 @@ async function main() {
   out(
     "=== E2E THẬT bốn chiêu HÌNH MỚI CT9 lát 2 (Băng + Phong, #1054): server thật + Chrome headless ===",
   );
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   for (const id of [TRAP, ZONE, AURA, BOLT])
     if (!skillOf(id)) throw new Error(`Chiêu ${id} chưa có trong shared`);
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-bangphong-data-"));

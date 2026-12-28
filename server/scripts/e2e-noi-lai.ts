@@ -6,7 +6,7 @@
 //  2. Rớt quá hạn grace (reconnectGraceS = 2): thử lại thất bại dứt khoát, hiện banner lỗi kèm nút Tải lại trang, hồ sơ đã lưu, không còn ghost.
 //  3. Thoát chủ động (room.leave()): KHÔNG hiện banner nối lại.
 // Chạy: `npm run build && npm run e2e:noi-lai -w server` (cần google-chrome).
-import { execSync, type ChildProcess } from "node:child_process";
+import { type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import http from "node:http";
@@ -17,7 +17,15 @@ import { fileURLToPath } from "node:url";
 import express from "express";
 import { Server, matchMaker } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
-import { Tab, sleep, shown, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
+import {
+  Tab,
+  sleep,
+  shown,
+  listenWithRetry,
+  removeTmpDirs,
+  killChrome,
+  ensureClientDist,
+} from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -126,10 +134,7 @@ class TcpProxy {
 
 async function main() {
   out("=== E2E THẬT nối lại sau rớt mạng: Chrome headless + Proxy TCP + Server Colyseus thật ===");
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    out("client/dist chưa có: đang build client...");
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
 
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-reconnect-data-"));
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-reconnect-chrome-"));

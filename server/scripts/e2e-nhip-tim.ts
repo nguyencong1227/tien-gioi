@@ -14,8 +14,8 @@
 //     (nhờ ping) và tắt khi nối lại xong.
 // Chạy: `npm run build && npm run e2e:nhip-tim -w server` (cần google-chrome).
 
-import { execSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdtempSync } from "node:fs";
+import { type ChildProcess } from "node:child_process";
+import { mkdtempSync } from "node:fs";
 import http from "node:http";
 import net from "node:net";
 import os from "node:os";
@@ -28,7 +28,15 @@ import { HEARTBEAT_TIMEOUT_MS, NET_BEAT_MS, RESUME_TIMEOUT_MS } from "@tien-gioi
 // Ngưỡng báo "Mạng chậm" của client (chip báo sớm hơn nhịp tim, QUYET_DINH_M3 mục 25): nhập từ mã client để script và mã dùng MỘT con số
 // `SLOW_STALE_POLL_MS` (ngưỡng poll trễ của detector) cũng nhập — Ca 5 so độ đứng hình với nó (đúng cơ chế detector đặt lại mốc).
 import { SLOW_AFTER_MS, SLOW_POLL_MS, SLOW_STALE_POLL_MS } from "../../client/src/net-slow";
-import { Tab, sleep, shown, killChrome, removeTmpDirs, listenWithRetry } from "./e2e-kit";
+import {
+  Tab,
+  sleep,
+  shown,
+  killChrome,
+  removeTmpDirs,
+  listenWithRetry,
+  ensureClientDist,
+} from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 
 /**
@@ -285,10 +293,7 @@ async function main() {
   out(
     "=== E2E THẬT nhịp tim ứng dụng (ping / pong): Chrome headless + Proxy TCP Blackhole + Server Colyseus thật ===",
   );
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    out("client/dist chưa có: đang build client...");
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
 
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-heartbeat-data-"));
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-heartbeat-chrome-"));

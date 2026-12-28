@@ -7,14 +7,14 @@
 //      Hiệu chuẩn (#2149, 390x844, Chrome 159): bản CÓ lỗi góc 212-214 / trung bình 189-196; bản sửa góc 140-150 / trung bình 148-158; ngưỡng ở giữa hai cụm.
 // Đột biến: bỏ `overlayFlags` khỏi `applyLight` / `applyFog` (hoặc `detectRenderer`) thì ca 2 và 3 ĐỎ.
 // Chạy: `npm run build -w client && npm run e2e:canvas2d -w server` (cần google-chrome). Tuỳ chọn: `--measure-only` (chỉ in số đo, không khẳng định).
-import { execSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdtempSync } from "node:fs";
+import { type ChildProcess } from "node:child_process";
+import { mkdtempSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
-import { Tab, listenWithRetry, removeTmpDirs, sleep } from "./e2e-kit";
+import { Tab, listenWithRetry, removeTmpDirs, sleep, ensureClientDist } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -52,9 +52,7 @@ const MEASURE_JS = `(() => {
 
 async function main() {
   out("=== E2E THẬT Canvas2D (không WebGL) không trắng xoá: Chrome headless + client đã build ===");
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-canvas2d-chrome-"));
   const app = express();
   app.use(express.static(clientDist));

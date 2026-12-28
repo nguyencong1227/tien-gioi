@@ -8,7 +8,7 @@
 // (kiểu `han_van`), chỗ xuất hiện đúng cạnh Hồi Sương Quan (cổng nam, trong khu an toàn), quay về đúng cổng bắc Âm Sương.
 // Chạy: `npm run build && npm run e2e:chuyen-canh -w server` (cần google-chrome).
 import { spawnSync, execSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdtempSync } from "node:fs";
+import { mkdtempSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 import express from "express";
 import { Server, matchMaker } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
-import { Tab, sleep, listenWithRetry, removeTmpDirs } from "./e2e-kit";
+import { Tab, sleep, listenWithRetry, removeTmpDirs, ensureClientDist } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { freePort } from "../src/test-port.js";
 import { getMap, DEFAULT_MAP_ID } from "@tien-gioi/shared";
@@ -36,9 +36,7 @@ async function main() {
   const CDP = await freePort();
   PORT = await freePort();
   out("=== E2E THẬT chuyển cảnh qua cổng: server Colyseus thật + Chrome headless ===");
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-chuyen-canh-data-"));
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-chuyen-canh-chrome-"));
   process.env.DATA_DIR = dataDir;
