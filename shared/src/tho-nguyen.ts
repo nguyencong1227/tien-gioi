@@ -83,3 +83,9 @@ export interface LifeInfo {
 
 /** Chỉ số `REALMS` đầu tiên KHÔNG có thọ tối đa (Luyện Hư = 6); dùng để duyệt / test, tránh ghi con số cứng. */
 export const THO_NO_MAX_REALM = THO_MAX_AGE.length;
+
+/**
+ * Tên tin nhắn riêng cho chủ nhân vật (mục 2.5): server gửi `room.send(LIFE_MSG, {age,max,stage})`, client (lát 3) lắng nghe
+ * `this.on(LIFE_MSG, ...)` — một nguồn cho cả hai bên, tránh lệch tên. Giá trị `"life"` (hợp đồng Dev G đã dựng client theo).
+ */
+export const LIFE_MSG = "life";

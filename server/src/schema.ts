@@ -52,6 +52,12 @@ export class Player extends Schema {
    * (hiếm), nên 0 patch ở trạng thái ổn định; người mới vào vùng nhìn nhận một lần. Client cũ không đọc; trường rỗng (máy chủ cũ) client vẽ bộ khởi đầu (`displayLook`).
    */
   @type("string") look = "";
+  /**
+   * Mức tóc bạc (mục 118, `shared/src/tho-nguyen.ts` `greyLevelOf`): uint8 0..3 theo `tuổi / thọ tối đa` cảnh giới, công khai để người khác vẽ đúng.
+   * Đổi RẤT HIẾM (tuổi trôi qua ngưỡng 60/75/90% thọ, hoặc lên cảnh giới làm tóc đen lại) nên gần như 0 patch; cờ `THO_NGUYEN` off thì luôn 0.
+   * Tuổi chính xác KHÔNG vào state chung — chủ nhận qua tin riêng `life` (`shared/src/tho-nguyen.ts` `LIFE_MSG`).
+   */
+  @type("uint8") grey = 0;
   // input cuối server đã xử lý (để client đối chiếu); chỉ chủ nhân vật nhận
   @view(TAG_OWNER) @type("uint32") lastSeq = 0;
   // Đồ đang mặc (itemId, "" = trống). Công khai để mọi người thấy ngoại hình; kiểu Equipment trong shared/src/items.ts.
