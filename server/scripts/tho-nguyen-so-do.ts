@@ -254,14 +254,14 @@ export function measureThoNguyen(sample: ThoNguyenSample): ThoNguyenReport {
       // Mất kiếp: đếm riêng, KHÔNG kéo H_r.
       resetCount++;
       if (e.realm >= 0 && e.realm < resetByRealm.length) resetByRealm[e.realm]++;
-    } else if (e.outMs === 0) {
-      // breakthrough nhưng outMs = 0 (cờ THO_NGUYEN tắt khi tích outMs, audit vẫn ghi): KHÔNG đưa vào H_r
-      // (ba sự kiện 0, 0, 3_600_000 → trung vị 0 — sai). Đếm riêng (A, lượt 295).
-      hrsExcluded++;
     } else if (e.realm >= 0 && e.realm < MAX_REALM_IDX) {
-      // breakthrough hợp lệ: đóng góp vào H_r của cảnh giới VỪA hoàn tất.
-      brOut[e.realm].push(e.outMs);
-      brAge[e.realm].push(e.age);
+      // breakthrough dưới Luyện Hư mà outMs = 0 (cờ THO_NGUYEN tắt khi tích, audit vẫn ghi): KHÔNG đưa vào H_r, đếm riêng.
+      // Từ Luyện Hư trở lên vốn không tích outMs nên bỏ hẳn, không tính là "cờ tắt".
+      if (e.outMs === 0) hrsExcluded++;
+      else {
+        brOut[e.realm].push(e.outMs);
+        brAge[e.realm].push(e.age);
+      }
     }
   }
 
@@ -314,7 +314,8 @@ export function measureThoNguyen(sample: ThoNguyenSample): ThoNguyenReport {
     `(có tổng outMs > 0 và dưới Luyện Hư); ${inTownExcluded} bị loại (chơi khi cờ THO_NGUYEN tắt, hoặc Luyện Hư trở lên không tích outMs). ` +
     `H_r lấy từ sự kiện audit breakthrough (đột phá hoàn tất cảnh giới) CÓ outMs > 0; ` +
     `${hrsExcluded} breakthrough có outMs = 0 (cờ tắt khi tích, audit vẫn ghi) đếm riêng, KHÔNG kéo trung vị H_r về 0; ` +
-    `reset (mất kiếp) đếm riêng, KHÔNG trộn.`;
+    `reset (mất kiếp) đếm riêng, KHÔNG trộn. ` +
+    `Cờ bật giữa chừng một cảnh giới thì outMs của cảnh giới đó chỉ tính một phần, script không phát hiện được.`;
 
   return {
     playerCount: players.length,
