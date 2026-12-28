@@ -100,16 +100,17 @@ describe("e2e-canvas2d: phân tích khung hình Canvas2D (#2149, #3392)", () => 
     expect(s.mean).toBeLessThan(MAX_MEAN_LUMA);
   });
 
-  it("kịch bản e2e-canvas2d.ts phủ đủ các yêu cầu đường lùi Canvas2D của #3392", () => {
-    expect(scriptSrc).toContain("--disable-3d-apis");
-    expect(scriptSrc).toContain("type === 1");
-    expect(scriptSrc).toContain("ensureClientDist(repoRoot)");
-    expect(scriptSrc).toContain('shape: "circle"');
-    expect(scriptSrc).toContain('shape: "cone"');
-    expect(scriptSrc).toContain('shape: "line"');
-    expect(scriptSrc).toContain('kind: "bolt"');
-    expect(scriptSrc).toContain("skills-modal");
-    expect(scriptSrc).toContain("map-modal");
-    expect(scriptSrc).toContain("T.errors.length === 0");
+  it("kịch bản e2e-canvas2d.ts phủ đủ các yêu cầu đường lùi Canvas2D của #3392 (không khớp nhầm comment)", () => {
+    const codeOnly = scriptSrc.replace(/^\s*\/\/.*$/gm, "");
+    expect(codeOnly).toContain('"--disable-3d-apis"');
+    expect(codeOnly).toContain("type === 1");
+    expect(codeOnly).toContain("ensureClientDist(repoRoot)");
+    expect(codeOnly).toContain('shape: "circle"');
+    expect(codeOnly).toContain('shape: "cone"');
+    expect(codeOnly).toContain('shape: "line"');
+    expect(codeOnly).toContain('kind: "bolt"');
+    expect(codeOnly).toContain("skills-modal");
+    expect(codeOnly).toContain("map-modal");
+    expect(codeOnly).toContain("T.errors.length === 0");
   });
 });
