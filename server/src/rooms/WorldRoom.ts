@@ -52,7 +52,10 @@ import {
   roomNameOf,
   wrongMapMessage,
   addCoin,
+  ageFromMy,
+  greyLevelOf,
   LOOK_MSG,
+  LIFE_MSG,
   cosmeticOf,
   defaultLook,
   encodeLook,
@@ -245,6 +248,7 @@ import {
 } from "../systems/hidden-zone";
 import { audit, auditCoinThreshold } from "../audit";
 import { bossMovesOf } from "../systems/boss-config";
+import { lifeFlagFromEnv, sendLifeNow } from "../systems/tho-nguyen-msg";
 import { ambushBotsOn, ambushMinPotions, ambushOn } from "../systems/ambush-config";
 import {
   ambushDropOffer,
@@ -430,12 +434,15 @@ export class WorldRoom extends Room<WorldState> {
         worldBoss: (sid, msg) => this.sendTo(sid, SOCIAL_MSG.worldBoss, msg),
         finalChoiceState: (sid, msg) => this.sendTo(sid, FINAL_CHOICE_MSG.state, msg),
         wardrobe: (sid, msg) => this.sendTo(sid, LOOK_MSG.wardrobe, msg),
+        life: (sid, msg) => this.sendTo(sid, LIFE_MSG, msg), // thọ nguyên: tin riêng cho chủ (mục 2.5)
       },
       map,
       this.hub,
     );
     // Chết do quái = luân hồi: lưu hồ sơ ở trạng thái Hoàng Tuyền, cộng Duyên, gửi màn hình Hoàng Tuyền
     w.reincarnate = true;
+    // Thọ nguyên (mục 118, lát 2): mặc định `off` (không đếm); `THO_NGUYEN=show|full` để bật. Bật ở bản thật cần người dùng đồng ý riêng.
+    w.thoNguyen = lifeFlagFromEnv(process.env);
     w.bossMoves = bossMovesOf(process.env); // bộ chiêu trùm (mục 42): mặc định tắt, `BOSS_MOVES=on` để bật
     // Gặp chặn đường (mục 52): mặc định TẮT (`w.ambush` null), `AMBUSH=on` để bật; ngẫu nhiên do phòng tiêm vào (system không gọi `Math.random` trong tick)
     if (ambushOn(process.env)) {
@@ -953,6 +960,11 @@ export class WorldRoom extends Room<WorldState> {
     p.title = wornTitle(soul.social); // danh hiệu đang đeo (M9.5), chỉ khi còn hợp lệ
     p.gender = genderCode(sanitizeGender(save.gender)); // không tin file: thiếu / lạ = nam; gán MỘT lần, không patch lúc chơi
     p.look = encodeLook(loadLook(save, new Set(soul.wardrobe?.owned ?? []), this.world.cosmetics)); // ngoại hình theo lớp (mục 81): làm sạch từ hồ sơ, thiếu = bộ khởi đầu của giới
+    // Thọ nguyên (mục 118): làm sạch bộ đếm kiếp MỘT lần ở đây, dùng cho cả grey (onJoin) lẫn `ctrl.life` (không kẹp hai lần).
+    const life = sanitizeLife(save.life);
+    // Gán mức tóc bạc CÔNG KHAI NGAY khi vào phòng (trước state.players.set) để người khác vẽ đúng liền, khỏi chớp đen→bạc lượt tick
+    // đầu (M, #3349). Tuổi lấy từ hồ sơ đã làm sạch (ctrl chưa dựng ở đây); tickWorld vẫn là nơi cập nhật khi tuổi trôi. Cờ off → giữ 0.
+    if (this.world.thoNguyen !== "off") p.grey = greyLevelOf(ageFromMy(life.ageMy ?? 0), p.realm);
     this.state.players.set(client.sessionId, p);
     this.world.ctrl.set(client.sessionId, {
       testExpMult: testMult > 1 ? testMult : undefined,
@@ -977,7 +989,7 @@ export class WorldRoom extends Room<WorldState> {
       skills: sanitizeSkillBook(save.skills, p.realm),
       skillCd: [0, 0, 0, 0],
       lifeId: sanitizeLifeId(save.lifeId),
-      life: sanitizeLife(save.life),
+      life, // làm sạch rồi ở trên (cùng giá trị cho grey onJoin + ctrl)
       limbo,
       origin,
       mult,
@@ -996,6 +1008,7 @@ export class WorldRoom extends Room<WorldState> {
     sendSkills(this.world, client.sessionId, true); // ÉP kèm `mastery` (`{}` nếu chưa có): client hiện thanh luyện 0 / N ngay, không đợi điểm đầu tiên (B, #1112)
     sendWallet(this.world, client.sessionId);
     sendWardrobe(this.world, client.sessionId); // kho ngoại trang + Thợ Tóc (mục 81), chỉ chủ
+    sendLifeNow(this.world, client.sessionId, p, this.world.ctrl.get(client.sessionId)!); // thọ nguyên: gửi tuổi/thọ/tóc HIỆN TẠI mỗi lần vào phòng (kể cả qua cổng / nối lại — client mới cần giá trị, A #3349)
     this.world.events.soul(client.sessionId, soulView(soul)); // HUD ghi "Kiếp N" ngay từ lúc vào (không chỉ sau khi mua)
     // Thành tựu (M9.5): ghi nhận MỘT lần cho cả nhóm (bản đồ đã tới, kiếp, cảnh giới cao nhất); chân linh cũ được cấp thành tựu đến hạn ngay lần vào đầu tiên
     if (WorldRoom.achievements)
@@ -1081,6 +1094,7 @@ export class WorldRoom extends Room<WorldState> {
         sendSkills(this.world, sid, true); // nối lại: phòng mới, client mới nhận lại cả điểm luyện
         sendStatus(this.world, sid); // client mất hệ số tốc độ sau rớt mạng sẽ bị kéo giật nếu không gửi lại
         sendWallet(this.world, sid);
+        sendLifeNow(this.world, sid, p, c); // thọ nguyên: nối lại = client MỚI, phải gửi lại tuổi/thọ/tóc dù số server KHÔNG đổi (lifeSent vẫn còn, A #3349)
         ambushResend(this.world, sid); // đang giữa hộp thoại chặn đường: gửi LẠI (cùng id, thời gian còn thật) cho Room mới
         arenaResend(this.world, sid); // đang giữa trận ở đấu trường: gửi LẠI trạng thái (hoặc kết cục) cho Room mới
         this.sendWorldBoss(sid); // trùm thế giới (M9.4): sự kiện bắt đầu / kết thúc lúc rớt mạng thì Room mới vẫn biết (thưởng + `ended` không bị lỡ)
