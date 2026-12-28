@@ -13,7 +13,7 @@ Tài liệu hướng dẫn quy trình build, đồng bộ và phát triển ứn
   - `capacitor.config.ts`: Cấu hình chính cho bản phát hành (`appId: "site.hethongtm.tiengioi"`, `appName: "Tiên Giới"`, `androidScheme: "https"`, trỏ tới `../client/dist`).
   - `capacitor.config.debug.ts`: Cấu hình debug nội bộ khi `CAP_DEBUG=1` (cho phép HTTP LAN / cleartext).
   - `android/`: Mã nguồn dự án Android Studio nguyên bản (đã cấu hình `allowBackup="false"`, `usesCleartextTraffic="false"`, `adjustResize`, `sensorLandscape`).
-- `client/.env.native`: Cấu hình môi trường bản native (`VITE_SERVER_URL=wss://tiengioi.hethongtm.site`, `VITE_NATIVE=1`). Khi có cờ này, client tự động tắt Service Worker PWA (`setupPwa`) để tránh xung đột bộ nhớ đệm WebView.
+- `client/.env.native`: Cấu hình môi trường bản native (`VITE_SERVER_URL=wss://tiengioi.hethongtm.site`, `VITE_NATIVE=1`). Khi có cờ này, client tự động tắt Service Worker PWA (`setupPwa`) để tránh xung đột bộ nhớ đệm WebView; bản dựng `build:native` loại thư mục `packs/nhac` (~35 MB) khỏi `client/dist` (nhạc nền tải từ máy chủ theo `VITE_SERVER_URL` qua CORS `/packs/nhac` + `origin-guard`, mất mạng / tải lỗi tự lùi về nhạc tổng hợp; tiếng ngắn `packs/tieng` và môi trường `packs/moi-truong` vẫn giữ trong APK, #3201).
 
 ---
 

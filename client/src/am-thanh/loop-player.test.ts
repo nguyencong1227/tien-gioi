@@ -121,6 +121,30 @@ describe("LoopPlayer", () => {
     expect(h.p.failed(a)).toBe(false);
   });
 
+  it("đang phát bản cũ mà bản mới tải lỗi (mất mạng khi đổi bản đồ): dừng bản cũ để lùi về nhạc tổng hợp không chồng tiếng", async () => {
+    const a = track("a");
+    const b = track("b");
+    h.p.setTrack(a);
+    await settle();
+    expect(h.p.current()?.id).toBe("a");
+    expect(h.loud()).toHaveLength(1);
+
+    h.st.fail = true;
+    h.p.setTrack(b);
+    await settle();
+    expect(h.p.failed(b)).toBe(true);
+    expect(h.p.current()).toBeNull();
+    expect(h.loud()).toHaveLength(0);
+
+    // Quay về bản a (còn trong bộ nhớ đệm) vẫn phát bình thường, sang lại bản b trong thời gian chờ thử lại cũng dừng a sạch
+    h.p.setTrack(a);
+    expect(h.p.current()?.id).toBe("a");
+    expect(h.loud()).toHaveLength(1);
+    h.p.setTrack(b);
+    expect(h.p.current()).toBeNull();
+    expect(h.loud()).toHaveLength(0);
+  });
+
   it("hold: dừng mọi bàn, nhả ra thì phát tiếp", async () => {
     h.p.setTrack(track("a"));
     await settle();

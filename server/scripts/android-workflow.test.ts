@@ -194,6 +194,19 @@ export function validateAndroidWorkflow(content: string): AndroidWorkflowValidat
   if (!/npx cap sync android/.test(code)) {
     errors.push("Thiếu bước đồng bộ tài nguyên sang Android ('npx cap sync android')");
   }
+  if (!/assets\/public\/packs\/nhac/.test(code)) {
+    errors.push(
+      "Thiếu bước kiểm tra bản Android / APK không chứa 'assets/public/packs/nhac' (#3201)",
+    );
+  }
+  if (!/jar tf .*debug\.apk.*packs\/nhac/.test(code)) {
+    errors.push("Thiếu bước kiểm tra tệp APK Debug không chứa 'assets/public/packs/nhac/' (#3201)");
+  }
+  if (!/jar tf .*release\.apk.*packs\/nhac/.test(code)) {
+    errors.push(
+      "Thiếu bước kiểm tra tệp APK Release không chứa 'assets/public/packs/nhac/' (#3201)",
+    );
+  }
   if (!/\.\/gradlew assembleDebug/.test(code)) {
     errors.push("Thiếu bước dựng bản Debug APK ('./gradlew assembleDebug')");
   }
@@ -413,6 +426,28 @@ describe("Kiểm tra tĩnh Workflow Dựng APK Android (.github/workflows/androi
       const res = validateAndroidWorkflow(mutated);
       expect(res.valid).toBe(false);
       expect(res.errors.some((e) => e.includes("env cấp job"))).toBe(true);
+    });
+
+    it("Đột biến 16: bỏ bước kiểm tra APK Debug không chứa packs/nhac -> BỊ CHẶN", () => {
+      const mutated = workflowContent.replace(
+        /if jar tf "tien-gioi-\$\{TAG_NAME\}-debug\.apk"[\s\S]*?fi\n/,
+        "",
+      );
+      expect(mutated).not.toBe(workflowContent);
+      const res = validateAndroidWorkflow(mutated);
+      expect(res.valid).toBe(false);
+      expect(res.errors.some((e) => e.includes("APK Debug không chứa"))).toBe(true);
+    });
+
+    it("Đột biến 17: bỏ bước kiểm tra APK Release không chứa packs/nhac -> BỊ CHẶN", () => {
+      const mutated = workflowContent.replace(
+        /if jar tf "tien-gioi-\$\{TAG_NAME\}-release\.apk"[\s\S]*?fi\n/,
+        "",
+      );
+      expect(mutated).not.toBe(workflowContent);
+      const res = validateAndroidWorkflow(mutated);
+      expect(res.valid).toBe(false);
+      expect(res.errors.some((e) => e.includes("APK Release không chứa"))).toBe(true);
     });
   });
 });

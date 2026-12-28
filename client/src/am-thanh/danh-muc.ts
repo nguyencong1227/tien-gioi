@@ -5,6 +5,8 @@
  */
 import type tep from "./tep.json";
 import url from "./tep.json?url";
+import { getHttpBaseUrl, serverUrlToHttpBase } from "../auth";
+import { isNativeApp } from "../pwa";
 
 export type MusicId = keyof typeof tep.nhac;
 export type SampleId = keyof typeof tep.tieng;
@@ -30,11 +32,21 @@ export interface AudioFile {
 
 export const RETRY_MS = 30_000;
 
-const toFiles = (rows: Record<string, Row>) =>
+/**
+ * Địa chỉ gốc HTTP cho `packs/nhac` (#3201):
+ * - Web: `""` (tải cùng nguồn `/packs/nhac/...`, giữ nguyên hành vi cũ).
+ * - Bản APK (`VITE_NATIVE=1`): APK không kèm `packs/nhac`, nên tải nhạc từ máy chủ theo `VITE_SERVER_URL` (`wss://` -> `https://`, `ws://` -> `http://`).
+ */
+export function musicBaseUrl(native: boolean = isNativeApp(), serverUrl?: string | null): string {
+  if (!native) return "";
+  return serverUrl !== undefined ? serverUrlToHttpBase(serverUrl) : getHttpBaseUrl();
+}
+
+const toFiles = (rows: Record<string, Row>, base = "") =>
   new Map(
     Object.entries(rows).map(([id, r]): [string, AudioFile] => [
       id,
-      { id, code: r.ma, gain: r.gain, url: `/packs/${r.path}?v=${r.v}`, dur: r.dur },
+      { id, code: r.ma, gain: r.gain, url: `${base}/packs/${r.path}?v=${r.v}`, dur: r.dur },
     ]),
   );
 
@@ -47,6 +59,7 @@ export class Catalog {
   constructor(
     private json: () => Promise<CatalogData>,
     private now: () => number,
+    private musicBase: () => string = () => musicBaseUrl(),
   ) {}
 
   /** Gọi bao nhiêu lần cũng được: đang tải / vừa hỏng thì bỏ qua. */
@@ -60,7 +73,7 @@ export class Catalog {
 
   set(d: CatalogData) {
     // dựng đủ cả hai bảng rồi mới gán: dữ liệu hỏng thì coi như chưa tải
-    const music = toFiles(d.nhac);
+    const music = toFiles(d.nhac, this.musicBase());
     this.samples = toFiles(d.tieng);
     this.music = music;
     this.ready = true;

@@ -112,8 +112,11 @@ export class LoopPlayer {
     if (!t || this.playing?.id === t.id || this.held) return;
     if (this.files.has(t.url)) return this.start(t, SWITCH_FADE_S, this.resumeAt.get(t.id) ?? 0);
     const failed = this.failedAt.get(t.url);
-    if (this.loading.has(t.url) || (failed !== undefined && this.env.now() - failed < RETRY_S))
+    if (failed !== undefined && this.env.now() - failed < RETRY_S) {
+      if (this.playing && this.playing.id !== t.id) this.stopCurrent(SWITCH_FADE_S);
       return;
+    }
+    if (this.loading.has(t.url)) return;
     this.loading.add(t.url);
     this.env
       .load(t.url)
@@ -123,7 +126,12 @@ export class LoopPlayer {
           this.files.set(t.url, u);
           this.trim();
         },
-        () => void this.failedAt.set(t.url, this.env.now()),
+        () => {
+          this.failedAt.set(t.url, this.env.now());
+          // Bản mới tải lỗi (vd đổi bản đồ khi mất mạng ở APK): dừng bản cũ để nhạc tổng hợp lùi vào sạch, không chồng tiếng
+          if (this.want?.id === t.id && this.playing && this.playing.id !== t.id)
+            this.stopCurrent(SWITCH_FADE_S);
+        },
       )
       .finally(() => {
         this.loading.delete(t.url);
