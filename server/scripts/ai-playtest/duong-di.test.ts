@@ -30,6 +30,53 @@ function di(map: GameMap, tu: Diem, dich: Diem, chon = diemKeTiep): number {
   return Infinity;
 }
 
+/**
+ * Mô phỏng `walkToPoint` CÙNG trễ phím `tre` nhịp (máy chủ bước 50 ms, bot đổi phím theo `NHIP_DI`, phím tới
+ * sau `tre` bước) với mã điều hướng GỐC của `walkToPoint`: mỗi nhịp tính lại `diemKeTiep` từ vị trí mới (KHÔNG
+ * hysteresis — l306 đã quét chứng minh mọi biến thể "giữ waypoint" đều kẹt NHIỀU HƠN mã gốc, xem tmp/l306-findings.md).
+ * Trả true nếu tới `dich` trong hạn. Gương đúng vòng lặp của `walkToPoint` (play.ts) để răng bảo vệ mã thật.
+ */
+function diTre(map: GameMap, tu: Diem, dich: Diem, tre: number): boolean {
+  let p = { x: tu.x, y: tu.y };
+  let luot = 0,
+    ke = 0;
+  const cho: (readonly string[])[] = [];
+  let bam: readonly string[] = [];
+  let giu: readonly string[] = [];
+  for (let t = 0; t < 400; t++) {
+    if (Math.hypot(dich.x - p.x, dich.y - p.y) < GAN) return true;
+    if (t * 50 >= ke) {
+      ke += NHIP_DI[luot++ % NHIP_DI.length]!;
+      // mã GỐC của walkToPoint: tính lại diemKeTiep MỌI nhịp đổi phím (KHÔNG hysteresis — l306 chứng minh
+      // biến thể "giữ waypoint" là REGRESSION, kẹt NHIỀU HƠN; đó là đột biến chứng minh răng test này, tmp/l306-findings.md).
+      const d = diemKeTiep(map, p, dich);
+      bam = walkKeysToward(d.x - p.x, d.y - p.y, LECH_BO_QUA).map((k) => k.code);
+    }
+    cho.push(bam);
+    if (cho.length > tre) giu = cho.shift()!;
+    const dx = Number(giu.includes("KeyD")) - Number(giu.includes("KeyA"));
+    const dy = Number(giu.includes("KeyS")) - Number(giu.includes("KeyW"));
+    const n = Math.hypot(dx, dy) || 1;
+    p = map.moveWithCollision(p.x, p.y, (dx / n) * 7.5, (dy / n) * 7.5, PLAYER_RADIUS);
+  }
+  return false;
+}
+
+/**
+ * Các ca kẹt ĐÃ PHÂN LOẠI — giới hạn đã biết của heuristic `diemKeTiep` ở góc đường, KHÔNG phải lỗi dữ liệu trấn
+ * (hành lang rộng, có đường thật, trễ=0 tới được) KHÔNG phải lỗi game (`diemKeTiep` chỉ dùng trong playtest tool).
+ * l306 quét mọi cặp NPC × trễ {0,2,4} (~1413 ca) với mã gốc: CHỈ những ca này kẹt, tất cả ở bản đồ `uy_van`, do
+ * `diemKeTiep` dao động giữa ô lên KHÔNG tới được và ô cùng hàng tại một góc (trễ phím khóa thành dao động ổn định).
+ * Key = `${mapId}:${npcId}:tre${tre}` (không kèm nguồn, vì nguồn = tâm trấn + mọi NPC, ổn định theo safeSpot).
+ */
+const KET_DA_PHAN_LOAI = new Set([
+  "uy_van:tho_ren_uy_van:tre2",
+  "uy_van:tho_ren_uy_van:tre4",
+  "uy_van:dam_ba:tre4",
+  "uy_van:dao_co_do_tin:tre2",
+  "uy_van:dao_co_do_tin:tre4",
+]);
+
 describe("diemKeTiep: bot chơi thử đi vòng qua nhà", () => {
   it("từ tâm trấn tới được MỌI NPC của mọi bản đồ, và từ NPC này sang NPC kia", () => {
     const hong: string[] = [];
@@ -89,6 +136,43 @@ describe("diemKeTiep: bot chơi thử đi vòng qua nhà", () => {
         }
     expect(so).toBeGreaterThan(100);
     expect(ket).toEqual([]);
+  });
+
+  it("mọi cặp NPC trễ phím: ca kẹt CHỈ giới hạn ở danh sách đã phân loại (#3177)", () => {
+    // #3177: mô phỏng đi MỌI cặp NPC (nguồn = tâm trấn + mọi NPC) × NPC đích × trễ phím {0,2,4} (~1413 ca) với mã
+    // điều hướng GỐC của walkToPoint. Răng: nếu ai đổi điều hướng làm THÊM ca kẹt mới (không có trong
+    // KET_DA_PHAN_LOAI) -> đỏ (đột biến ví dụ: thêm hysteresis "giữ waypoint" làm 23 ca kẹt -> đỏ, tmp/l306-findings.md).
+    //
+    // Kết quả l306: CHỈ 5 ca kẹt, TẤT CẢ ở `uy_van`, là giới hạn đã PHÂN LOẠI của heuristic diemKeTiep ở góc đường
+    // (KHÔNG phải dữ liệu trấn — hành lang rộng 7 ô, có đường thật, trễ=0 tới được; KHÔNG phải lỗi game). Đứng yên
+    // trước khi thêm ca mới vào KET_DA_PHAN_LOAI — mỗi ca phải kèm bằng chứng phân loại như comment của set đó.
+    const ket: string[] = [];
+    let so = 0;
+    for (const { id } of MAPS) {
+      const map = getMap(id)!;
+      const npcs = npcsOfMap(id).filter((n) => map.inTown(n.x, n.y));
+      // nguồn: tâm trấn + mọi NPC
+      const nguon: Diem[] = [
+        safeSpot(map, map.townPx.x, map.townPx.y),
+        ...npcs.map((n) => safeSpot(map, n.x, n.y)),
+      ];
+      for (const tu of nguon) {
+        if (map.circleBlocked(tu.x, tu.y, PLAYER_RADIUS)) continue;
+        for (const n of npcs) {
+          const dich = { x: n.x, y: n.y + 20 };
+          if (Math.hypot(tu.x - dich.x, tu.y - dich.y) < GAN) continue; // bỏ cặp trùng/kề
+          for (const tre of [0, 2, 4]) {
+            so++;
+            if (!diTre(map, tu, dich, tre)) ket.push(`${id}:${n.id}:tre${tre}`);
+          }
+        }
+      }
+    }
+    expect(so).toBeGreaterThan(1000);
+    // ca kẹt KHÔNG được vượt quá danh sách đã phân loại; in ra để dễ thấy ca mới nếu có
+    const moi = ket.filter((k) => !KET_DA_PHAN_LOAI.has(k));
+    if (moi.length) console.error("[#3177] ca kẹt MỚI chưa phân loại: " + moi.join(", "));
+    expect(moi).toEqual([]);
   });
 
   it("nhà chắn giữa: đi thẳng thì kẹt, đi vòng thì tới", () => {
