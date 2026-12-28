@@ -2,10 +2,28 @@
 
 Định dạng theo từng bản phát hành (thẻ `vX.Y.Z`). Số `#` là PR / issue trên GitHub.
 
-## [Chưa phát hành] — sau v0.7.4
+## [Chưa phát hành] — sau v0.7.4 (nháp bản kế, #3396)
+
+> **Bản nháp chuẩn bị phát hành (chưa gắn thẻ, chưa nâng số phiên bản):** khi người dùng chốt phát hành, đổi tiêu đề này thành `## [0.7.5] — <ngày>` kèm nâng đồng loạt `package.json` / `package-lock.json` / `app/android/app/build.gradle` (`versionCode`).
+
+Giao thức **8 → 9** (`MIN_PROTOCOL_VERSION` giữ nguyên; không đổi `Dockerfile` / `docker-compose.yml`).
+
+- **Người chơi THẤY:** mười trấn thành khu dân cư thật có nhà cửa / tường rào / đồ lớn chặn đường (Lạc Hà, Uy Vân Kinh, Tuyết Đao Quan, Triều Khư, U Hồn Điện, Kiếm Trạch, Thiên Môn Hạ, Hàn Vân, Âm Sương, Hắc Phong; ai đứng trên chỗ mới chặn tự được dời ra ô trống gần nhất); 12 khoảnh khắc nhân vật + động tác đột phá cảnh giới; trạng thái có lợi trên người & huy hiệu đủ 9 hệ; 11 bản đồ + 25 trùm còn lại có tranh riêng; hiệu ứng vật đứng không nằm ngang; nối lại mạng không kẹt & qua cổng không báo đỏ mất kết nối; ngoại trang đợt 1 đủ toàn bộ các ô (`#2003`, thêm hài `boots_*`, khuôn mặt, vũ khí lô 1 `#3387`); giảm mạnh cỡ gói tải JS (`-30,97 KB` gzip) và nhẹ ~10 MB bộ nhớ nền bậc Cao.
+- **Người chơi KHÔNG thấy (mặc định TẮT / chờ duyệt):** vùng ẩn Hàn Mai Lư (`HIDDEN_ZONE_SECRET`), thọ nguyên đợt 1 (chưa nối máy chủ / mặc định `THO_NGUYEN=off`), năm trạm yêu tộc thành khu dân cư, trùm thế giới theo giờ (`WORLD_BOSS=off`), các mục ghi "chờ duyệt".
+- **Lưu ý triển khai & thứ tự phát hành (QUAN TRỌNG):**
+  1. **Nâng máy chủ TRƯỚC khi phát APK mới (`#3201`, `#3380`):** APK Android không còn đóng gói `packs/nhac/` (~35 MB), nhạc tải từ máy chủ qua CORS chỉ đọc `/packs/nhac` + `origin-guard`. Nếu phát APK trước khi máy chủ có đường CORS `/packs/nhac`, app Android sẽ không tải được nhạc tệp và rơi về nhạc tổng hợp.
+  2. **Giao thức 8 → 9 (`#3175`):** 10 trấn đổi sang khu dân cư nên nên cập nhật máy chủ và client web cùng lúc (client cũ đoán va chạm cũ ở chỗ nhà / tường sẽ bị giật về; `MIN_PROTOCOL_VERSION` giữ nguyên trừ khi người dùng quyết chặn bản cũ).
+  3. **Bản chạy thật giữ nguyên mọi cờ** `.env.production` (chỉ đổi `TIEN_GIOI_TAG` khi người dùng đồng ý phát hành).
+- **Bằng chứng kiểm trước bản kế (`#3396`, đo trên `main` `d72879e0b`):**
+  - `npm run check:budget`: XANH — Tổng JS `568,37 / 600 KB` (dư `31,63 KB`), khởi động `175,74 / 220 KB`, `map-files 42,50 / 48 KB`, `ui-panels 42,51 / 45 KB`, `ui-sect-panel 9,49 / 11 KB`.
+  - `npm run leak:test`: XANH — Textures `633 -> 633` (VRAM `31,40 MB`), GameObjects `316 -> 321`, Heap `62,2 -> 63,7 MB` (`+2,36% <= 10%`).
+  - `soak` 10 phút nhiều bản đồ (`100` bot `--m7 --boss --sect`): XANH (`0` rớt bot, VmRSS `201,94 -> 210,47 -> 211,39 MB`, tăng sau warmup `+0,92 MB`, dốc `+0,14 MB/phút`, tick p95 TB `1,13 ms` / max `1,38 ms`, `0` overrun, loop lag p99 `52,6 ms`, WS TB `102 B/tick` / p95 `150 B/tick`, `0` lỗi `kiem-save`, `4/4` chiêu trùm `93` lượt, `935` lượt qua cổng phủ đủ `15/15` bản đồ + bí cảnh).
+  - `e2e.yml` đầy đủ 8/8 shard trên `main`: chờ gắn mã lượt chạy sau khi dispatch ở `#3396`.
 
 ### Người chơi
 
+- **Ngoại trang đợt 1 đủ mọi ô (G, E, I, A; #2003, #2999, #3314, #3316, #3387):** thêm hài `boots_*` (`17` mục), khuôn mặt (`42` mục), vũ khí ngoại hình lô 1 (`8` mục mới, tổng `12` vũ khí) và cập nhật danh mục ngoại trang đợt 1 (`176` mục không `retired`).
+- **Tối ưu dung lượng tải JS và APK Android (C, #3388, #3389, #3201, #3380):** thu hẹp thêm phân hệ Phaser không dùng (`disablePreFX`/`disablePostFX`, bỏ 14 shader FX, toán 3D, trình đọc Tiled/CSV/Impact, `DynamicTexture`, `KeyboardManager`) giảm tổng JS từ `598,83` xuống `568,37 KB` (`-30,97 KB`, giữ nguyên đường lùi Canvas2D đã kiểm toàn luồng ở `#3392`); APK Android bỏ `packs/nhac/` (~35 MB), tải nhạc theo bản đồ từ máy chủ qua CORS chỉ đọc và lùi êm về nhạc tổng hợp khi mất mạng.
 - **Nối lại không còn kẹt khi mạng đổi (A, #3161):** yêu cầu nối lại rơi vào kết nối đã chết nay bị bỏ sau 8 giây, trước đây sáu yêu cầu như vậy làm việc nối lại đứng tới hết thời gian giữ chỗ.
 - **Chiêu trùm có vật đứng không còn nằm ngang (I, #3337):** đội tượng binh của Ngũ Tổ Tàn Trận, hàng vây của Giao Hoàng và rừng tre của Bạch Sát Hổ Vương giữ dáng đứng khi trùm đánh lên hoặc xuống; đánh chéo thì nghiêng nhẹ hơn trước.
 - **Hiệu ứng vật đứng không còn nằm ngang (N, dữ liệu của I, #3332):** mười ba chiêu vẽ một vật có trên có dưới (nến, chuông, sóng, núi, rắn...) giữ hình đứng thẳng khi đánh lên, xuống hoặc chéo; đánh sang trái thì lật ngang.
@@ -25,6 +43,20 @@
 - **Đảo bay Thiên Môn Hạ ở bậc đồ hoạ Thấp nhìn gọn hơn (J, #2964):** chỉ còn một hàng đá quanh sân đứng được, phía sau là nền tuyết, không còn cả mảng đá giống hệt nhau xếp lưới trên hồ.
 - **Nhẹ bộ nhớ hơn ở bậc đồ hoạ Cao (N, #3373):** nền tự nhiên thôi giữ một bản chép điểm ảnh không ai dùng, bớt khoảng 10 MB bộ nhớ khi chơi; hình không đổi.
 - **Qua cổng không còn báo "Mất kết nối, đang nối lại..." (N):** đổi bản đồ chỉ hiện màn chuyển cảnh; dòng báo đỏ chỉ dành cho lúc rớt mạng thật.
+
+### Máy chủ
+
+- **Lưu toạ độ khi qua cổng / rời bí cảnh không còn kẹt sát tường (A, #3383):** `WorldRoom.persist(at)` đi qua `savePos` trên bản đồ đích thay vì làm tròn thô, tránh điểm `safeSpot` sát tường thành `pos_blocked`.
+- **Thọ nguyên đợt 1 — khung dữ liệu, giao diện bảng nhân vật và tài liệu thiết kế (A, E, G, M; #3342, #3340, #3341, #3348, #3350, #3351, `Refs #3349`; người chơi CHƯA thấy đổi, mặc định tắt):** chốt thiết kế `docs/THIET_KE_THO_NGUYEN.md`, bảng tuổi / thọ / tốc độ ở `shared/src/tho-nguyen.ts`, đo giờ ngoài trấn `docs/THO_NGUYEN_SO_DO.md`, bảng nhân vật phía client hiện tuổi & ghi chú "tuổi không trôi trong trấn" khi có tin từ máy chủ, và hàm tính màu tóc bạc 3 mức (lát máy chủ `#3377` chưa merge).
+- **Chặn đường và trùm nhường đường khu dân cư (J, #3104, #3357, #3358):** bãi sinh quái và điểm phục kích không đè lên nhà cửa / đồ lớn ở mười trấn mới.
+
+### Công cụ & kiểm thử
+
+- **Tự dựng lại `client/dist` trong kịch bản E2E (C, #3385, #3386):** `ensureClientDist` / `inspectClientDist` ở `server/scripts/e2e-kit.ts` tự dựng khi thiếu hoặc cũ hơn mã nguồn (`client/` + `shared/`), bỏ qua khi đã mới.
+- **Kiểm đường lùi Canvas2D toàn luồng chơi thật (C, #3392, #3395):** mở rộng `e2e:canvas2d` chạy máy chủ Colyseus thật với `--disable-3d-apis` (vào game, đánh quái `J`/`K`, 4 dáng `warn` + `bolt`, 6 bảng UI gồm Bản đồ lớn, đổi bản đồ `lac_ha -> hac_phong`, 0 lỗi console, mọi khung không trống).
+- **Chia 2 shard cho bậc `high` của `perf-scenery.yml` & `perf-gate` báo chỉ số JS cặp cảnh quan dạng cảnh báo (C, #3374, #3376, #3378, #3379):** mỗi shard `high` hoàn thành `21–30` phút (dư ~30 phút so với trần 60 phút), gộp artifact đủ 16/16 cặp (96 lượt); giữ cứng draw call / hạt / emitter / heap.
+- **Nén lớp ô bản đồ Tiled trong gói client (M, #3176, #3367):** `compact-map-tiles` giảm chunk `map-files` từ `48,14` xuống `42,50 / 48 KB`.
+- **Chẩn đoán test chập chờn CI (F, #3161, #3330, #3384, #3390):** thêm đo page-clock cho Ca 6 `e2e-nhip-tim` và thông báo chẩn đoán chi tiết cho `fledViaProgress` ở `quest-walk-kit.test.ts`.
 
 ## [0.7.4] — 27/12/2026: chân dung NPC mới, nền đăng nhập và thẻ bản đồ vẽ lại, nhân vật tám hướng, âm thanh mới
 
