@@ -12,7 +12,8 @@ import { FileAccountStore, FileSessionStore } from "./account-store";
 import { hashSecretScrypt, needsRehash, verifyScrypt } from "./auth";
 import { mountAuth } from "./auth-http";
 import type { Kdf } from "./auth-service";
-import { CORS_PATHS, corsOriginsOf, mountCors } from "./cors";
+import { CORS_PATHS, CORS_STATIC_PATHS, corsOriginsOf, mountCors } from "./cors";
+import { originGuardMiddleware, originPolicyOf } from "./origin-guard";
 import { FileSoulStore } from "./soul";
 import { startupWarnings } from "./startup";
 import type { PlayerStore } from "./player-store";
@@ -113,6 +114,14 @@ async function serve(corsOrigins: string | undefined) {
     souls: new FileSoulStore(path.join(dir, "souls")),
     kdf,
   });
+  app.get("/packs/nhac/ai/title.mp3", (_req, res) =>
+    res.type("audio/mpeg").send(Buffer.from("mp3-gia")),
+  );
+  app.get("/packs/manifest.json", (_req, res) => res.json({ packs: [] }));
+  app.get("/packs/tieng/vktt/click.wav", (_req, res) => res.send("wav"));
+  app.get("/packs/moi-truong/ai/cho.mp3", (_req, res) => res.send("mt"));
+  app.get("/packs/nhac-khac/a.mp3", (_req, res) => res.send("khac"));
+  app.get("/assets-private/manifest.json", (_req, res) => res.json({ packs: [] }));
   app.get("/metrics", (_req, res) => res.json({ giam: "sat" })); // đường ngoài danh sách chịu CORS
   app.get("/ngoai", (_req, res) => res.send("trang"));
   const server = http.createServer(app);
@@ -241,13 +250,101 @@ describe("bật CORS_ORIGINS", () => {
     expect(o.status).toBe(404);
   });
 
-  it("chỉ /health và /api: /metrics và đường khác KHÔNG nhận CORS dù nguồn được phép", async () => {
+  it("chỉ /health, /api và /packs/nhac: đường khác (/metrics, /packs/* khác, /assets-private) KHÔNG nhận CORS dù nguồn được phép", async () => {
     expect([...CORS_PATHS]).toEqual(["/health", "/api"]);
+    expect([...CORS_STATIC_PATHS]).toEqual(["/packs/nhac"]);
     const s = await serve(ORIGIN);
-    for (const p of ["/metrics", "/ngoai", "/healthz"]) {
+    for (const p of [
+      "/metrics",
+      "/ngoai",
+      "/healthz",
+      "/packs/manifest.json",
+      "/packs/tieng/vktt/click.wav",
+      "/packs/moi-truong/ai/cho.mp3",
+      "/packs/nhac-khac/a.mp3",
+      "/assets-private/manifest.json",
+    ]) {
       const r = await fetch(s.base + p, { headers: { Origin: ORIGIN } });
       expect(acao(r), p).toBeNull();
       expect(r.headers.get("vary"), p).toBeNull();
     }
+  });
+
+  it("tệp nhạc tĩnh /packs/nhac/* (#3201): nguồn được phép nhận đúng nguồn (chỉ đọc GET/HEAD/OPTIONS, không '*' và không Allow-Credentials); tắt CORS_ORIGINS thì không gắn", async () => {
+    const off = await serve(undefined);
+    const rOff = await fetch(`${off.base}/packs/nhac/ai/title.mp3?v=cc346b9e0b93`, {
+      headers: { Origin: ORIGIN },
+    });
+    expect(rOff.status).toBe(200);
+    expect(acao(rOff)).toBeNull();
+    expect(rOff.headers.get("vary")).toBeNull();
+
+    const s = await serve(`${ORIGIN},capacitor://localhost`);
+    const ok = await fetch(`${s.base}/packs/nhac/ai/title.mp3?v=cc346b9e0b93`, {
+      headers: { Origin: ORIGIN },
+    });
+    expect(ok.status).toBe(200);
+    expect(acao(ok)).toBe(ORIGIN);
+    expect(ok.headers.get("vary")).toMatch(/Origin/i);
+    expect(ok.headers.get("access-control-allow-credentials")).toBeNull();
+
+    // Preflight trên /packs/nhac: chỉ GET, HEAD, OPTIONS; KHÔNG mở POST hay Authorization
+    const pre = await fetch(`${s.base}/packs/nhac/ai/title.mp3`, {
+      method: "OPTIONS",
+      headers: { Origin: ORIGIN, "Access-Control-Request-Method": "GET" },
+    });
+    expect(pre.status).toBe(204);
+    expect(acao(pre)).toBe(ORIGIN);
+    expect(pre.headers.get("access-control-allow-methods")).toBe("GET, HEAD, OPTIONS");
+    expect(pre.headers.get("access-control-allow-headers")).toBeNull();
+
+    // Nguồn lạ: không nhận ACAO và preflight 403
+    const evil = await fetch(`${s.base}/packs/nhac/ai/title.mp3`, {
+      headers: { Origin: "https://evil.example.com" },
+    });
+    expect(acao(evil)).toBeNull();
+    const evilPre = await fetch(`${s.base}/packs/nhac/ai/title.mp3`, {
+      method: "OPTIONS",
+      headers: { Origin: "https://evil.example.com", "Access-Control-Request-Method": "GET" },
+    });
+    expect(evilPre.status).toBe(403);
+    expect(acao(evilPre)).toBeNull();
+  });
+
+  it("ghép với originGuardMiddleware (production như index.ts): APK (CORS_ORIGINS) tải được /packs/nhac/*, nguồn lạ bị chặn 403 ngay ở origin-guard", async () => {
+    const env: NodeJS.ProcessEnv = { NODE_ENV: "production", CORS_ORIGINS: ORIGIN };
+    const app = express();
+    app.use(originGuardMiddleware(originPolicyOf(env)));
+    mountCors(app, env);
+    app.get("/packs/nhac/ai/title.mp3", (_req, res) =>
+      res.type("audio/mpeg").send(Buffer.from("mp3-gia")),
+    );
+    app.get("/packs/tieng/vktt/click.wav", (_req, res) => res.send("wav"));
+    const server = http.createServer(app);
+    await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+    closers.push(() => new Promise<void>((r) => server.close(() => r())));
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+
+    // WebView APK (https://localhost trong CORS_ORIGINS): qua origin-guard + nhận ACAO cho /packs/nhac
+    const apk = await fetch(`${base}/packs/nhac/ai/title.mp3?v=cc346b9e0b93`, {
+      headers: { Origin: ORIGIN },
+    });
+    expect(apk.status).toBe(200);
+    expect(acao(apk)).toBe(ORIGIN);
+
+    // Đường tĩnh khác (/packs/tieng): không nới CORS
+    const other = await fetch(`${base}/packs/tieng/vktt/click.wav`, {
+      headers: { Origin: ORIGIN },
+    });
+    expect(other.status).toBe(200);
+    expect(acao(other)).toBeNull();
+
+    // Trang lạ: bị origin-guard chặn 403 trước cả CORS / tệp tĩnh
+    const evil = await fetch(`${base}/packs/nhac/ai/title.mp3?v=cc346b9e0b93`, {
+      headers: { Origin: "https://evil.example.com" },
+    });
+    expect(evil.status).toBe(403);
+    expect(acao(evil)).toBeNull();
+    expect(await evil.json()).toEqual({ error: "origin_not_allowed" });
   });
 });

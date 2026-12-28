@@ -1,4 +1,4 @@
-// CORS theo DANH SÁCH CHO PHÉP cho `/health` và `/api/*` (M4.2a-1, docs/THIET_KE_APP_ANDROID.md mục 5.2).
+// CORS theo DANH SÁCH CHO PHÉP cho `/health`, `/api/*` và tệp nhạc tĩnh `/packs/nhac/*` (M4.2a-1, #3201, docs/THIET_KE_APP_ANDROID.md mục 5.2).
 //
 // Vì sao cần: ở web client và server cùng nguồn nên không có CORS. Trong app đóng gói (Capacitor) trang chạy ở nguồn riêng
 // (`https://localhost`, `http://localhost`, `capacitor://localhost`) và gọi HTTP sang địa chỉ server khác, trình duyệt chặn
@@ -58,13 +58,32 @@ export function corsOriginsOf(env: NodeJS.ProcessEnv): CorsConfig {
   return { origins, warnings };
 }
 
+export interface CorsRule {
+  /** Danh sách phương thức cho phép ở preflight */
+  methods: string;
+  /** Danh sách tiêu đề cho phép ở preflight (bỏ trống cho đường tĩnh chỉ đọc) */
+  headers?: string;
+}
+
+const API_CORS_RULE: CorsRule = {
+  methods: "GET, POST, OPTIONS",
+  headers: "Content-Type, Authorization",
+};
+
+const STATIC_CORS_RULE: CorsRule = {
+  methods: "GET, HEAD, OPTIONS",
+};
+
 /**
  * Middleware CORS cho danh sách `origins` (đã chuẩn hoá). Luôn thêm `Vary: Origin` (phản hồi phụ thuộc nguồn). Yêu cầu không
  * có `Origin` (cùng nguồn qua GET, curl, giám sát) đi qua nguyên vẹn.
  * - Nguồn được phép: `Access-Control-Allow-Origin: <đúng nguồn đó>`; preflight (`OPTIONS`) trả 204 kèm phương thức / tiêu đề cố định.
  * - Nguồn lạ: không thêm tiêu đề CORS nào (yêu cầu thường vẫn chạy như cũ); preflight bị từ chối 403 để lỗi hiện rõ.
  */
-export function corsMiddleware(origins: readonly string[]): RequestHandler {
+export function corsMiddleware(
+  origins: readonly string[],
+  rule: CorsRule = API_CORS_RULE,
+): RequestHandler {
   const allowed = new Set(origins);
   return (req, res, next) => {
     res.vary("Origin");
@@ -82,11 +101,12 @@ export function corsMiddleware(origins: readonly string[]): RequestHandler {
     }
     res.set("Access-Control-Allow-Origin", origin);
     if (preflight) {
-      res.set({
-        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-        "Access-Control-Allow-Headers": "Content-Type, Authorization",
+      const hdrs: Record<string, string> = {
+        "Access-Control-Allow-Methods": rule.methods,
         "Access-Control-Max-Age": "600",
-      });
+      };
+      if (rule.headers) hdrs["Access-Control-Allow-Headers"] = rule.headers;
+      res.set(hdrs);
       res.status(204).end();
       return;
     }
@@ -94,16 +114,19 @@ export function corsMiddleware(origins: readonly string[]): RequestHandler {
   };
 }
 
-/** Các đường chịu CORS (và chỉ những đường này): kiểm tình trạng và API tài khoản. `/metrics` là cho máy giám sát, không cho trình duyệt. */
+/** Các đường API chịu CORS: kiểm tình trạng và API tài khoản. `/metrics` là cho máy giám sát, không cho trình duyệt. */
 export const CORS_PATHS = ["/health", "/api"] as const;
+/** Đường tệp tĩnh chỉ đọc chịu CORS: app Android không đóng gói `packs/nhac`, tải nhạc từ máy chủ (#3201); không nới cho đường tĩnh khác. */
+export const CORS_STATIC_PATHS = ["/packs/nhac"] as const;
 
 /**
- * Gắn CORS cho `/health` và `/api/*` khi `CORS_ORIGINS` có ít nhất một nguồn hợp lệ; không thì KHÔNG gắn gì. Phải gọi TRƯỚC
- * `mountAuth` (và trước trang tĩnh).
+ * Gắn CORS cho `/health`, `/api/*` và `/packs/nhac/*` khi `CORS_ORIGINS` có ít nhất một nguồn hợp lệ; không thì KHÔNG gắn gì.
+ * Phải gọi SAU `originGuardMiddleware` và TRƯỚC `mountAuth` / `express.static`.
  */
 export function mountCors(app: Express, env: NodeJS.ProcessEnv): CorsConfig & { enabled: boolean } {
   const cfg = corsOriginsOf(env);
   if (cfg.origins.length === 0) return { ...cfg, enabled: false };
-  app.use([...CORS_PATHS], corsMiddleware(cfg.origins));
+  app.use([...CORS_PATHS], corsMiddleware(cfg.origins, API_CORS_RULE));
+  app.use([...CORS_STATIC_PATHS], corsMiddleware(cfg.origins, STATIC_CORS_RULE));
   return { ...cfg, enabled: true };
 }
