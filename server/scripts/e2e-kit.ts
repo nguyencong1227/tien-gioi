@@ -1,6 +1,6 @@
 // Khung dùng chung cho các E2E thật hai tab Chrome (CDP): lớp `Tab` (gom lỗi console, evaluate, chờ điều kiện, ảnh chụp).
 // Tách từ `e2e-pk.ts` cho E2E mới (`e2e-tong-mon.ts`); các E2E cũ giữ bản sao riêng của chúng.
-import type { ChildProcess } from "node:child_process";
+import { execSync, type ChildProcess } from "node:child_process";
 import type net from "node:net";
 import fs, { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -96,6 +96,136 @@ export function getChromeGpuFlags(): string[] {
     /* bỏ qua */
   }
   return [...SWIFTSHADER_FALLBACK_FLAGS];
+}
+
+/**
+ * Các thư mục / tệp nguồn ảnh hưởng tới `client/dist` (#3385): chỉ cần một tệp (không tính `*.test.ts`/`*.spec.ts`)
+ * mới hơn `client/dist/index.html` thì bản dựng đã cũ và cần dựng lại trước khi chạy E2E.
+ */
+export const CLIENT_BUILD_INPUTS = [
+  "client/src",
+  "client/public",
+  "client/build",
+  "client/index.html",
+  "client/vite.config.ts",
+  "shared/src",
+  "shared/maps",
+] as const;
+
+export interface ClientDistStatus {
+  /** `client/dist/index.html` có tồn tại không */
+  exists: boolean;
+  /** `true` nếu thiếu `client/dist/index.html` hoặc có tệp nguồn mới hơn nó */
+  stale: boolean;
+  /** Lý do cần dựng lại (`null` nếu bản dựng hiện tại còn mới) */
+  reason: "missing" | "stale" | null;
+  /** `mtimeMs` của `client/dist/index.html` (0 nếu thiếu) */
+  distMtimeMs: number;
+  /** `mtimeMs` lớn nhất trong các đầu vào nguồn (0 nếu chưa quét / không có tệp) */
+  latestSourceMtimeMs: number;
+  /** Đường dẫn tương đối (POSIX) của tệp nguồn mới nhất để in chẩn đoán */
+  latestSourcePath: string | null;
+}
+
+/**
+ * Quét đệ quy tìm tệp có `mtimeMs` lớn nhất trong danh sách đường dẫn tương đối `inputs` dưới `repoRoot`.
+ * Bỏ qua tệp/thư mục ẩn, `node_modules`, và tệp test (`*.test.ts`, `*.spec.ts` không vào gói `client/dist`).
+ */
+export function newestFileIn(
+  repoRoot: string,
+  inputs: readonly string[] = CLIENT_BUILD_INPUTS,
+): { mtimeMs: number; relPath: string | null } {
+  let maxMs = 0;
+  let relPath: string | null = null;
+  const walk = (abs: string) => {
+    let st: fs.Stats;
+    try {
+      st = fs.statSync(abs);
+    } catch {
+      return;
+    }
+    if (st.isFile()) {
+      if (st.mtimeMs > maxMs) {
+        maxMs = st.mtimeMs;
+        relPath = path.relative(repoRoot, abs).split(path.sep).join("/");
+      }
+      return;
+    }
+    if (!st.isDirectory()) return;
+    let entries: fs.Dirent[];
+    try {
+      entries = fs.readdirSync(abs, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
+      if (entry.isFile() && /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(entry.name)) continue;
+      walk(path.join(abs, entry.name));
+    }
+  };
+  for (const rel of inputs) walk(path.join(repoRoot, rel));
+  return { mtimeMs: maxMs, relPath };
+}
+
+/** Kiểm tra `client/dist/index.html` còn mới hơn mọi tệp nguồn trong `CLIENT_BUILD_INPUTS` hay không (#3385). */
+export function inspectClientDist(
+  repoRoot: string,
+  inputs: readonly string[] = CLIENT_BUILD_INPUTS,
+): ClientDistStatus {
+  const distHtml = path.join(repoRoot, "client/dist/index.html");
+  if (!fs.existsSync(distHtml)) {
+    return {
+      exists: false,
+      stale: true,
+      reason: "missing",
+      distMtimeMs: 0,
+      latestSourceMtimeMs: 0,
+      latestSourcePath: null,
+    };
+  }
+  const distMtimeMs = fs.statSync(distHtml).mtimeMs;
+  const latest = newestFileIn(repoRoot, inputs);
+  const stale = latest.mtimeMs > distMtimeMs;
+  return {
+    exists: true,
+    stale,
+    reason: stale ? "stale" : null,
+    distMtimeMs,
+    latestSourceMtimeMs: latest.mtimeMs,
+    latestSourcePath: latest.relPath,
+  };
+}
+
+/**
+ * Đảm bảo `client/dist` tồn tại và KHÔNG cũ hơn mã nguồn trước khi chạy kịch bản E2E (#3385).
+ * - Thiếu `client/dist/index.html` hoặc có tệp nguồn mới hơn -> chạy `npm run build -w client`.
+ * - Bản dựng còn mới (`mtime >= nguồn mới nhất`, vd CI vừa build xong) -> không dựng lại thừa.
+ */
+export function ensureClientDist(
+  repoRoot: string,
+  opts: {
+    inputs?: readonly string[];
+    build?: (cwd: string) => void;
+    log?: (msg: string) => void;
+  } = {},
+): { rebuilt: boolean; status: ClientDistStatus } {
+  const status = inspectClientDist(repoRoot, opts.inputs);
+  if (!status.stale) return { rebuilt: false, status };
+  const log = opts.log ?? console.log;
+  if (status.reason === "missing") {
+    log("- client/dist chưa có: đang chạy `npm run build -w client`...");
+  } else {
+    log(
+      `- client/dist cũ hơn ${status.latestSourcePath ?? "mã nguồn"}: đang chạy \`npm run build -w client\`...`,
+    );
+  }
+  if (opts.build) {
+    opts.build(repoRoot);
+  } else {
+    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
+  }
+  return { rebuilt: true, status };
 }
 
 /**

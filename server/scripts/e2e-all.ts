@@ -15,19 +15,11 @@
 //   npm run e2e:all -w server -- --dry-run
 //   npm run e2e:all -w server -- --no-retry
 import { spawn, execSync } from "node:child_process";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { ensureClientDist, inspectClientDist } from "./e2e-kit.js";
 import { costSecFor } from "./shard-costs.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -347,49 +339,19 @@ export function parseCliArgs(args: string[]): E2eAllOptions {
   return options;
 }
 
-/** Lấy thời điểm mtime lớn nhất của tất cả file trong một thư mục đệ quy */
-function getMaxMtime(dirPath: string): number {
-  if (!existsSync(dirPath)) return 0;
-  let maxTime = 0;
-  try {
-    const entries = readdirSync(dirPath, { withFileTypes: true });
-    for (const entry of entries) {
-      const fullPath = path.join(dirPath, entry.name);
-      if (entry.isDirectory()) {
-        const subMax = getMaxMtime(fullPath);
-        if (subMax > maxTime) maxTime = subMax;
-      } else if (entry.isFile()) {
-        const stat = statSync(fullPath);
-        if (stat.mtimeMs > maxTime) maxTime = stat.mtimeMs;
-      }
-    }
-  } catch {
-    // Bỏ qua lỗi đọc thư mục nếu có
-  }
-  return maxTime;
-}
-
-/** Kiểm tra tình trạng client/dist so với client/src */
+/** Kiểm tra tình trạng client/dist so với toàn bộ mã nguồn client/shared (#3385) */
 export function checkClientDist(rootDir: string): {
   exists: boolean;
   outdated: boolean;
   srcMtime: number;
   distMtime: number;
 } {
-  const distHtml = path.join(rootDir, "client/dist/index.html");
-  const srcDir = path.join(rootDir, "client/src");
-
-  if (!existsSync(distHtml)) {
-    return { exists: false, outdated: true, srcMtime: 0, distMtime: 0 };
-  }
-
-  const distMtime = statSync(distHtml).mtimeMs;
-  const srcMtime = getMaxMtime(srcDir);
+  const s = inspectClientDist(rootDir);
   return {
-    exists: true,
-    outdated: distMtime < srcMtime,
-    srcMtime,
-    distMtime,
+    exists: s.exists,
+    outdated: s.stale,
+    srcMtime: s.latestSourceMtimeMs,
+    distMtime: s.distMtimeMs,
   };
 }
 
@@ -767,18 +729,12 @@ export async function runE2eAll(args: string[] = process.argv.slice(2)): Promise
     return 0;
   }
 
-  // Kiểm tra client/dist
-  const distCheck = checkClientDist(repoRoot);
-  if (options.build || distCheck.outdated) {
-    if (options.build) {
-      out("\n📦 Đang build client (`npm run build -w client` theo cờ --build)...");
-      execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-    } else {
-      out(
-        "\n⚠️  CẢNH BÁO: client/dist cũ hơn client/src hoặc chưa được build!\n" +
-          "   Nên chạy `npm run build` trước khi chạy E2E hoặc thêm cờ `--build`.\n",
-      );
-    }
+  // Kiểm tra client/dist: --build luôn dựng lại; không thì chỉ dựng một lần khi có script chạy và dist thiếu/cũ hơn mã nguồn (#3385; CI vừa build xong hoặc shard rỗng sẽ không dựng thừa)
+  if (options.build) {
+    out("\n📦 Đang build client (`npm run build -w client` theo cờ --build)...");
+    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
+  } else if (toRun.length > 0) {
+    ensureClientDist(repoRoot, { log: out });
   }
 
   // Tạo thư mục log

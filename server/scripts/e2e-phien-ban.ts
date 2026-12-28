@@ -1,8 +1,8 @@
 // E2E THẬT phiên bản giao thức (M4 2.5): server Colyseus thật nâng `WorldRoom.minProtocol` lên cao hơn client, Chrome headless mở client
 // thật. Luồng: client cũ vào -> màn hình "Phiên Bản Đã Cũ" (KHÔNG thử lại, không tạo nhân vật) -> server hạ mức -> bấm "Tải Lại Trang"
 // -> vào game được. Chạy: `npm run build && npm run e2e:phien-ban -w server` (cần google-chrome).
-import { execSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { type ChildProcess } from "node:child_process";
+import { mkdtempSync, readdirSync, rmSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -11,7 +11,14 @@ import express from "express";
 import { Server } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { PROTOCOL_VERSION } from "@tien-gioi/shared";
-import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
+import {
+  Tab,
+  sleep,
+  listenWithRetry,
+  removeTmpDirs,
+  killChrome,
+  ensureClientDist,
+} from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -26,10 +33,7 @@ const SECRET = "e2e_secret_phien_ban_abcdefghij";
 
 async function main() {
   out("=== E2E THẬT phiên bản giao thức: Chrome headless + server Colyseus thật ===");
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    out("client/dist chưa có: đang build client...");
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-ver-data-"));
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-ver-chrome-"));
   process.env.DATA_DIR = dataDir;

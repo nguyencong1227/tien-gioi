@@ -11,9 +11,9 @@
 //  5. Phím L dùng chiêu thật: máy chủ đặt hồi chiêu, client nhận `fx cast` (tầm thật); rời phòng chủ động rồi đọc hồ sơ trên đĩa: đã học tầng 1, ô 2 giữ chiêu, nhiệm vụ đã ghi xong.
 // Mỗi bước còn kiểm KHÔNG có lỗi / cảnh báo console.
 // Chạy: `npm run build -w client && npm run e2e:nguoi-moi -w server` (cần google-chrome).
-import { execSync, type ChildProcess } from "node:child_process";
+import { type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -22,7 +22,15 @@ import express from "express";
 import { Server, matchMaker } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { DEFAULT_MAP_ID, NPC_BY_ID, QUEST_BY_ID, questReady, skillOf } from "@tien-gioi/shared";
-import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome, shown } from "./e2e-kit";
+import {
+  Tab,
+  sleep,
+  listenWithRetry,
+  removeTmpDirs,
+  killChrome,
+  shown,
+  ensureClientDist,
+} from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { freePort } from "../src/test-port.js";
 import { ACT_CONFIRM_GUARD_MS } from "../../client/src/act-confirm";
@@ -84,9 +92,7 @@ async function main() {
   out(
     "=== E2E THẬT người mới -> chiêu đầu tiên: server Colyseus thật + Chrome headless + phím thật ===",
   );
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-nm-data-"));
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-nm-chrome-"));
   process.env.DATA_DIR = dataDir;

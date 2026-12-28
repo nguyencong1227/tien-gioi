@@ -13,13 +13,13 @@
 // Ca 1 dùng `client/dist` mặc định (dựng nếu chưa có); ca 2-3 dùng bản build riêng vào thư mục tạm (mất thêm ~10 giây).
 // Chạy: `npm run e2e:khac-nguon -w server` (cần google-chrome). Mất ~45 giây. Thoát 0 khi đạt, 1 khi sai.
 import { spawn, execSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdtempSync } from "node:fs";
+import { mkdtempSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
-import { Tab, sleep, removeTmpDirs, killChrome } from "./e2e-kit";
+import { Tab, sleep, removeTmpDirs, killChrome, ensureClientDist } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { freePort } from "../src/test-port.js";
 
@@ -27,7 +27,6 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../..");
 const serverDir = path.resolve(repoRoot, "server");
 const clientDir = path.resolve(repoRoot, "client");
-const clientDist = path.resolve(clientDir, "dist");
 const out = (m: string) => console.log(m);
 /** Bậc đồ hoạ GHIM (như các e2e khác): bậc "Tự động" đổi theo phần cứng. */
 const QUALITY = process.env.E2E_QUALITY ?? "high";
@@ -56,9 +55,7 @@ async function main() {
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-kn-chrome-"));
   const crossDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-kn-dist-"));
 
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   out(`- build client KHÁC NGUỒN (VITE_SERVER_URL=ws://127.0.0.1:${serverPort}) -> ${crossDir}`);
   execSync(`npx vite build --outDir ${JSON.stringify(crossDir)} --emptyOutDir`, {
     cwd: clientDir,

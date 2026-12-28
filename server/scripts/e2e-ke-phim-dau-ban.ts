@@ -24,8 +24,8 @@
 // do KỊCH BẢN đặt qua CDP ngay trước khi gửi phím (KHÔNG đặt trong mã game — F không sửa mã trò chơi), để đột biến đếm chỉ tính các
 // bước SAU khi giữ phím. `--slow-frame <ms>` / `TG_SLOW_FRAME_MS` giả lập khung chậm (client/scripts/slow-frame.mjs).
 // Chạy: `npm run e2e:ke-phim-dau-ban -w server` [--slow-frame 150] [E2E_KE_PHIM_MUTATE=stall:20|slowdown:0.7].
-import { execSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { type ChildProcess } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -34,7 +34,7 @@ import express from "express";
 import { Server, matchMaker } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { DEFAULT_MAP_ID, roomNameOf, statsFor } from "@tien-gioi/shared";
-import { Tab, sleep, listenWithRetry } from "./e2e-kit";
+import { Tab, sleep, listenWithRetry, ensureClientDist } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame"; // giả lập khung chậm (bản TS của client/scripts/slow-frame.mjs)
 
@@ -179,10 +179,7 @@ function mutateSlowdownSource(f: number) {
 
 async function main() {
   out(`=== E2E giữ phím di chuyển liên tục ${HOLD_MS} ms → vị trí tăng đều (mục 25) ===`);
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    out("client/dist chưa có: đang build client...");
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-kph-data-"));
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-kph-chrome-"));
   process.env.DATA_DIR = dataDir;

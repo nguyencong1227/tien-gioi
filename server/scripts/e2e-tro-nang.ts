@@ -7,8 +7,8 @@
 //  4. Tab bị giữ trong bảng đang mở (focus trap), Shift+Tab cũng vậy.
 //  5. Bảng có `role="dialog"` + `aria-modal`; nút mở có `aria-expanded` đúng; mở bảng thì focus vào trong bảng.
 // Mọi kiểm "thấy" dùng hiển thị THẬT (`checkVisibility`), không chỉ `!hidden`. Chạy: `npm run build && npm run e2e:tro-nang -w server`.
-import { execSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { type ChildProcess } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -16,7 +16,15 @@ import { fileURLToPath } from "node:url";
 import express from "express";
 import { Server } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
-import { Tab, sleep, shown, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
+import {
+  Tab,
+  sleep,
+  shown,
+  listenWithRetry,
+  removeTmpDirs,
+  killChrome,
+  ensureClientDist,
+} from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -67,10 +75,7 @@ const active = `(() => { const a = document.activeElement; return a ? (a.id || a
 
 async function main() {
   out("=== E2E THẬT trợ năng bàn phím: Chrome headless + server Colyseus thật ===");
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    out("client/dist chưa có: đang build client...");
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-a11y-data-"));
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-a11y-chrome-"));
   process.env.DATA_DIR = dataDir;

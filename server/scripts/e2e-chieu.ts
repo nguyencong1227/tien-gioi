@@ -23,9 +23,9 @@
 //     hình tròn (tâm ở chỗ quái, bán kính và thời gian đúng số liệu), người đứng yên trúng đúng `round(atk x 2)` MỘT lần (không đánh thường lúc gồng), vùng báo mờ hết sau khi đòn đáp;
 //     người bước ra khỏi vòng trong lúc gồng thì KHÔNG trúng.
 // Chạy: `npm run build -w client && npm run e2e:chieu -w server` (cần google-chrome).
-import { execSync, type ChildProcess } from "node:child_process";
+import { type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -40,7 +40,15 @@ import {
   skillOf,
   type Soul,
 } from "@tien-gioi/shared";
-import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome, shown } from "./e2e-kit";
+import {
+  Tab,
+  sleep,
+  listenWithRetry,
+  removeTmpDirs,
+  killChrome,
+  shown,
+  ensureClientDist,
+} from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { freePort } from "../src/test-port.js";
 import { ACT_CONFIRM_GUARD_MS } from "../../client/src/act-confirm";
@@ -102,9 +110,7 @@ async function main() {
   out(
     "=== E2E THẬT chiêu thức (khắc chân linh + bảng Công pháp): server Colyseus thật + Chrome headless ===",
   );
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-chieu-data-"));
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-chieu-chrome-"));
   process.env.DATA_DIR = dataDir;

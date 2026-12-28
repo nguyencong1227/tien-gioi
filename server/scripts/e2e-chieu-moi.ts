@@ -12,8 +12,8 @@
 // Ảnh: đặt `E2E_SHOTS=<thư mục>`. Thoát 0 khi đạt, 1 khi sai. Không ghi vào `server/data/players` thật.
 //
 // Chạy: `npm run build -w client && npm run e2e:chieu-moi -w server` (cần google-chrome; client/dist phải là bản build mới). Mất ~1 phút.
-import { execSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdtempSync } from "node:fs";
+import { type ChildProcess } from "node:child_process";
+import { mkdtempSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -22,7 +22,14 @@ import express from "express";
 import { Server, matchMaker } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { DEFAULT_MAP_ID, skillOf } from "@tien-gioi/shared";
-import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
+import {
+  Tab,
+  sleep,
+  listenWithRetry,
+  removeTmpDirs,
+  killChrome,
+  ensureClientDist,
+} from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { freePort } from "../src/test-port.js";
 
@@ -68,9 +75,7 @@ async function main() {
   const CDP = await freePort();
   let PORT = await freePort();
   out("=== E2E THẬT sáu chiêu hình mới (CT9 lát 1): server Colyseus thật + Chrome headless ===");
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   for (const id of [TRAP, BOLT, ZONE, CHAIN, TOTEM, WINDUP])
     if (!skillOf(id)) throw new Error(`Chiêu ${id} chưa có trong shared (cần #1148 đã vào main)`);
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-cm-data-"));
