@@ -23,6 +23,7 @@
 - **Không còn đi xuyên đồ to trong trấn (J, #3363):** lò rèn, lò đan, sạp hàng, bàn, bia, trống, chuông, hoả đàn, giá binh khí... ở mười trấn nay chặn đường; cột đèn, cờ và dây treo vẫn đi qua được. Ai đang lưu vị trí trên chỗ mới chặn thì được dời ra ô trống gần đó. Vũng nước một ô khó thấy ở Hàn Vân thành nền thường.
 - **Lối ra vào năm trấn liền mạch hơn (J, #3366):** cổng bắc U Hồn Điện không còn cây chắn nửa lối đi; đường đất ở cổng Lang Hoang, Lạc Hà nối khớp với cổng; bỏ mảng đất thừa cạnh cổng Uy Vân và cây che cổng dịch chuyển Triều Khư.
 - **Đảo bay Thiên Môn Hạ ở bậc đồ hoạ Thấp nhìn gọn hơn (J, #2964):** chỉ còn một hàng đá quanh sân đứng được, phía sau là nền tuyết, không còn cả mảng đá giống hệt nhau xếp lưới trên hồ.
+- **Nhẹ bộ nhớ hơn ở bậc đồ hoạ Cao (N, #3373):** nền tự nhiên thôi giữ một bản chép điểm ảnh không ai dùng, bớt khoảng 10 MB bộ nhớ khi chơi; hình không đổi.
 - **Qua cổng không còn báo "Mất kết nối, đang nối lại..." (N):** đổi bản đồ chỉ hiện màn chuyển cảnh; dòng báo đỏ chỉ dành cho lúc rớt mạng thật.
 
 ## [0.7.4] — 27/12/2026: chân dung NPC mới, nền đăng nhập và thẻ bản đồ vẽ lại, nhân vật tám hướng, âm thanh mới
