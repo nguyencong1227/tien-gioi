@@ -37,6 +37,7 @@ import {
 } from "./look-assets";
 import { AVATAR_PACK_BASE_URL } from "./shared-store";
 import { dir4Of8, isDiagonal8, type Dir8 } from "./dir8";
+import { greyStageOf } from "./grey-hair";
 import {
   AVATAR_V2_BASE_URL,
   V2_KEY_PREFIX,
@@ -136,6 +137,8 @@ export interface AvatarPlayerView {
   robe?: unknown;
   /** id vũ khí đang trang bị (`Player.weapon`): chọn tờ kiếm + màu kiếm. */
   weapon?: unknown;
+  /** Mức tóc bạc theo tuổi (`Player.grey`, 0..3); thiếu / số lạ = 0. */
+  grey?: unknown;
 }
 
 export interface AvatarFrame {
@@ -255,6 +258,7 @@ export class AvatarSystem {
       bac: robeBacOf(p.robe),
       robe: typeof p.robe === "string" ? p.robe : "",
       weapon: typeof p.weapon === "string" ? p.weapon : "",
+      grey: greyStageOf(p.grey),
     };
     const key = this.store.register(spec);
     if (!this.v2Enabled) return key; // không bật tám hướng: y như trước

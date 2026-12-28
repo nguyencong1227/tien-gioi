@@ -36,11 +36,13 @@ describe("WorldScene nối ngoại hình theo lớp (cờ ?avatar=lop)", () => {
     expect(rm).toBeLessThan(idx("e.root.destroy();\n        this.players.delete(id);") + 1);
   });
 
-  it("khoá trang bị gồm `look` khi bật cờ (chỉ đổi ngoại hình cũng dựng lại); cờ tắt giữ khoá cũ", () => {
-    expect(scene).toContain('const fullKey = avatar ? `${equipKey}|${p.look ?? ""}` : equipKey;');
+  it("khoá trang bị gồm `look` và mức tóc bạc khi bật cờ (chỉ đổi ngoại hình / chỉ bạc thêm cũng dựng lại); cờ tắt giữ khoá cũ", () => {
+    expect(scene).toContain(
+      'const fullKey = avatar ? `${equipKey}|${p.look ?? ""}|${grey}` : equipKey;',
+    );
     expect(scene).toContain("if (e.lastEquipKey === fullKey) return;");
     expect(scene).toContain(
-      "e.avatarLook = avatar.lookKeyFor({ look: p.look, gender, robe, weapon });",
+      "e.avatarLook = avatar.lookKeyFor({ look: p.look, gender, robe, weapon, grey });",
     );
   });
 

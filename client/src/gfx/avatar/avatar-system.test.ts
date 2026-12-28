@@ -138,6 +138,20 @@ describe("AvatarSystem", () => {
     expect(urls).toHaveLength(loaded);
   });
 
+  it("tóc bạc theo tuổi (#3351): `grey` 1..3 đổi khoá ngoại hình và KHÔNG tải thêm tệp; thiếu / số lạ như chưa bạc", async () => {
+    const { sys, urls } = make();
+    const den = sys.lookKeyFor(view());
+    await flush();
+    const daTai = urls.length;
+    expect(daTai).toBeGreaterThan(0);
+    const bac = [1, 2, 3].map((grey) => sys.lookKeyFor({ ...view(), grey }));
+    expect(new Set([den, ...bac]).size).toBe(4);
+    for (const grey of [undefined, 0, 4, -1, "2", NaN])
+      expect(sys.lookKeyFor({ ...view(), grey }), String(grey)).toBe(den);
+    await flush();
+    expect(urls).toHaveLength(daTai);
+  });
+
   it("áo bào theo tên món (#2378): món đã bật thì xin đúng tờ của món, gói chưa bật món nào thì xin tờ theo bậc", () => {
     for (const [bat, tep] of [
       [["suong_ho_bao"], "outfit-suong_ho_bao-nu.png"],

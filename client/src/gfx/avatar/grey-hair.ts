@@ -1,7 +1,7 @@
 // Tóc bạc theo tuổi (QUYET_DINH_M3 mục 118, `docs/THIET_KE_THO_NGUYEN.md` mục 2.5, #3351): bạc dần theo SẮC của dải `hair` lúc nhuộm, không thêm tệp hình.
 // Mức 1 chỉ sắc sáng (lác đác sợi bạc), mức 2 thêm sắc gốc (hoa râm), mức 3 cả sắc tối (gần trắng).
 // Mực viền ngả xám đá từ mức 2: lọn tóc buông hai bên của nhiều kiểu vẽ mảnh toàn bằng mực, giữ đen thì đầu bạc mà lọn vẫn đen. Vẫn đủ tối để tách khỏi nền và để thấy mắt, mày.
-// Râu dùng chung dải `hair` nên bạc theo. Phần ghép nhận mức qua `AvatarLookSpec.grey`; CHƯA nối vào game: chờ người dùng duyệt ảnh mẫu rồi `avatar-system.ts` mới truyền `Player.grey`.
+// Râu dùng chung dải `hair` nên bạc theo. Phần ghép nhận mức qua `AvatarLookSpec.grey` (từ `Player.grey`, qua `AvatarSystem.lookKeyFor`).
 import type { GreyStage } from "@tien-gioi/shared";
 import { mixRgb, type Ramp, type Rgb } from "./dye";
 
