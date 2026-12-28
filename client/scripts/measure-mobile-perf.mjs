@@ -63,9 +63,11 @@ import {
   parseOverlayTier,
   parseRepeat,
   parseSceneryReady,
+  parseShard,
   planSceneryWrite,
   sceneryPairScenarios,
   sceneryReadyJs,
+  sliceSceneryPairsByShard,
   tierMismatchNote,
 } from "./scenery-perf.mjs";
 import { freePort } from "./free-port.mjs";
@@ -128,6 +130,12 @@ if (!repeatParsed.ok) {
   process.exit(2);
 }
 const repeatRuns = repeatParsed.value;
+const shardParsed = parseShard(getArg("shard"));
+if (!shardParsed.ok) {
+  console.error(shardParsed.error);
+  process.exit(2);
+}
+const shardSpec = shardParsed.value;
 
 // Đọc ngân sách nếu có
 let budget = null;
@@ -177,14 +185,6 @@ const gpuInfo = detectGpu();
 console.log(
   `- WebGL Renderer: ${gpuInfo.hasGpu ? "NVIDIA RTX 5060 (Tăng tốc phần cứng GPU)" : "SwiftShader (Phần mềm)"}`,
 );
-
-// Chrome qua `launchChrome` (chờ page target, thử lại một lần, dọn CẢ NHÓM tiến trình khi node thoát / nhận tín hiệu, kể cả `process.exit(2)` ở các kiểm tham số bên dưới: #2621, #2625);
-// giữ cờ `--disable-dev-shm-usage` như trước
-const launched = await launchChrome({
-  name: "perf-mobile",
-  extraArgs: ["--disable-dev-shm-usage"],
-});
-const CDP_PORT = launched.cdpPort;
 
 /** Địa chỉ của kịch bản "bản đồ ngoài, hiệu ứng môi trường bật": `?debug` tắt sương / thời tiết / nước nên phải bật lại bằng `=1`. */
 const AMBIENT_QUERY = (mapId) => `map=${mapId}&crowd=20&debug=1&perf=1&weather=1&fog=1&water=1`;
@@ -562,11 +562,39 @@ if (filterOnly) {
   scenariosToRun = scenariosToRun.filter((s) => wanted.has(s.id));
 }
 
+// `--shard k/n` (#3374): chia theo từng cặp (base + cand luôn cùng shard) TRƯỚC khi nhân `--repeat`
+if (shardSpec) {
+  scenariosToRun = sliceSceneryPairsByShard(scenariosToRun, shardSpec);
+  if (scenariosToRun.length === 0) {
+    if (filterOnly) {
+      console.log(
+        `- Shard ${shardSpec.index}/${shardSpec.total} không có cặp nào khớp --only (${filterOnly}): bỏ qua.`,
+      );
+      server.close();
+      process.exit(0);
+    }
+    console.error(`--shard ${shardSpec.index}/${shardSpec.total}: không có kịch bản nào để chạy.`);
+    server.close();
+    process.exit(2);
+  }
+  console.log(
+    `- Shard ${shardSpec.index}/${shardSpec.total}: chạy ${scenariosToRun.length} kịch bản (${scenariosToRun.filter((s) => s.role === "base").length} cặp) x ${repeatRuns} lượt.`,
+  );
+}
+
 // `--repeat N`: lặp CẢ danh sách N lượt (nền / ứng viên xen kẽ trong mỗi lượt, tải máy chia đều); cổng chênh lệch lấy trung vị các lượt
 if (repeatRuns > 1) {
   const once = scenariosToRun;
   scenariosToRun = Array.from({ length: repeatRuns }, () => once).flat();
 }
+
+// Chrome qua `launchChrome` (chờ page target, thử lại một lần, dọn CẢ NHÓM tiến trình khi node thoát / nhận tín hiệu: #2621, #2625);
+// giữ cờ `--disable-dev-shm-usage` như trước và chỉ mở khi đã chắc có kịch bản cần chạy
+const launched = await launchChrome({
+  name: "perf-mobile",
+  extraArgs: ["--disable-dev-shm-usage"],
+});
+const CDP_PORT = launched.cdpPort;
 
 const results = [];
 // Kịch bản không tải được / không có mẫu: đếm để thoát mã 1 (nightly #330 không được xanh giả khi thiếu số đo)
@@ -1121,7 +1149,8 @@ const isFiltered =
   wantSceneryPairs ||
   Boolean(filterTier) ||
   Boolean(filterCpu) ||
-  Boolean(filterOnly);
+  Boolean(filterOnly) ||
+  Boolean(shardSpec);
 // Kịch bản `optIn` (ngoại hình theo lớp) KHÔNG vào bảng ma trận chính / JSON chính: chúng có bảng và JSON riêng (xem khối "NGOẠI HÌNH THEO LỚP" bên dưới). Chạy chỉ gồm chúng thì không ghi bảng chính.
 const optInIds = new Set(ALL_SCENARIOS.filter((s) => s.optIn).map((s) => s.id));
 const mainResults = results.filter((r) => !optInIds.has(r.id));
@@ -1195,7 +1224,12 @@ if (pairItems.length > 0) {
     const PAIR_JSON_PATH = path.join(REPO, "docs/perf-scenery-results.json");
     // Chạy MỘT PHẦN (`--only` / `--tier` / `--cpu` / `--quick`): GHÉP vào tệp mốc cũ theo `id` thay vì ghi đè chỉ còn phần vừa đo (đo lại cả bộ thì ghi đè như cũ)
     const plan = planSceneryWrite({
-      partial: isQuick || Boolean(filterOnly) || Boolean(filterTier) || Boolean(filterCpu),
+      partial:
+        isQuick ||
+        Boolean(filterOnly) ||
+        Boolean(filterTier) ||
+        Boolean(filterCpu) ||
+        Boolean(shardSpec),
       existingText: fs.existsSync(PAIR_JSON_PATH) ? fs.readFileSync(PAIR_JSON_PATH, "utf-8") : null,
       fresh: pairItems,
     });
