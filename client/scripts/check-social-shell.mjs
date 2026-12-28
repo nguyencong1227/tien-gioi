@@ -162,11 +162,15 @@ async function main() {
       await send("Page.navigate", {
         url: `http://127.0.0.1:${HTTP_PORT}/?dungeon=mock&debug=1${query}`,
       });
+      // Chờ `window.__game` (duy nhất đặt trong WorldScene.create() SAU `ui.init()`): `window.__ui` VÀ `window.__scene` đều được gán
+      // ở main.ts CÙNG một khối đồng bộ ngay sau `new WorldScene(...)`, TRƯỚC khi Phaser gọi `create()` — nên chờ `__scene` tương đương
+      // chờ `__ui`, trả về SỚM khi nút HUD Xã hội (un-hide trong `ui.init`) chưa kịp hiện → ca "HUD HIỆN" đỏ oan khi runner tải nặng.
+      // `__game` mới là tín hiệu "init đã xong": gán ở WorldScene.ts trong `create()` ngay sau `ui.init()`, luôn có vì openPage luôn navigate `?debug=1`.
       const ready = Boolean(
         await waitUntilTrue(async () =>
           Boolean(
             await evalJs(
-              `Boolean(!window.__isOldPage && window.__ui && !document.getElementById("ui")?.hidden)`,
+              `Boolean(!window.__isOldPage && window.__ui && window.__game && !document.getElementById("ui")?.hidden)`,
             ),
           ),
         ),
