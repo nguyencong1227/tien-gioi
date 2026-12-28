@@ -159,7 +159,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:quai-khung": 102, // #2744 phần 2: trung vị 5 lượt CI only=quai-khung no_retry (51656274410 / 51656807681 / 51657308116 / 51657972573 / 51658643422): 79,1-129,3 s (79,1 / 84,5 / 102,1 / 122,0 / 129,3)
   "e2e:hu-fx": 41, // #2953: trung vị 5 lượt CI only=hu-fx,quai-cay no_retry (51763628433 / 51764171957 / 51764501723 / 51764932221 / 51765227050): 34,5-57,9 s
   "e2e:quai-cay": 8, // cùng 5 lượt: 2,7-13,4 s
-  "e2e:canvas2d": 7, // 18/12 đo CI nightly 50182878933 (6,5 s)
+  "e2e:canvas2d": 15, // 28/12 mở rộng thêm Phần 2 máy chủ thật (#3392; cục bộ ~9 s, ước CI ~15 s)
   "e2e:avatar8": 68, // #3147: trung vị 5 lượt CI only=avatar8,ct,npc-dt no_retry (51871761029 / 51872173509 / 51872537241 / 51872905251 / 51873266841): 67,3 s
   "e2e:ct": 34, // cùng 5 lượt: 33,8 s
   "e2e:npc-dt": 30, // cùng 5 lượt: 29,4 s

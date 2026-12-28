@@ -1,0 +1,115 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import {
+  MAX_CORNER_LUMA,
+  MAX_MEAN_LUMA,
+  MIN_COLOR_BUCKETS,
+  MIN_FRAME_STDDEV,
+  analyzeCanvasFrame,
+} from "./e2e-canvas2d.js";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const scriptSrc = readFileSync(path.join(here, "e2e-canvas2d.ts"), "utf8");
+
+/** Tạo bộ đệm RGBA đồng nhất một màu (r, g, b, 255). */
+function solidFrame(w: number, h: number, r: number, g: number, b: number): Uint8ClampedArray {
+  const out = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0; i < out.length; i += 4) {
+    out[i] = r;
+    out[i + 1] = g;
+    out[i + 2] = b;
+    out[i + 3] = 255;
+  }
+  return out;
+}
+
+/** Tạo bộ đệm RGBA đa sắc độ giả lập cảnh game có nền, cây, nhân vật và HUD. */
+function richFrame(w: number, h: number): Uint8ClampedArray {
+  const out = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      out[i] = (x * 7 + y * 3) & 0xff;
+      out[i + 1] = (x * 5 + y * 11 + 40) & 0xff;
+      out[i + 2] = (x * 13 + y * 2 + 80) & 0xff;
+      out[i + 3] = 255;
+    }
+  }
+  return out;
+}
+
+describe("e2e-canvas2d: phân tích khung hình Canvas2D (#2149, #3392)", () => {
+  it("khung hình 1 màu trơn (đen, trắng hoặc màu nền) bị đánh dấu isBlank = true", () => {
+    for (const [r, g, b] of [
+      [0, 0, 0],
+      [255, 255, 255],
+      [43, 38, 32],
+    ] as const) {
+      const s = analyzeCanvasFrame(solidFrame(64, 64, r, g, b), 64, 64);
+      expect(s.isBlank).toBe(true);
+      expect(s.stddev).toBeCloseTo(0, 4);
+      expect(s.distinctBuckets).toBe(1);
+    }
+  });
+
+  it("khung hình rỗng kích thước 0 bị đánh dấu isBlank = true", () => {
+    const s = analyzeCanvasFrame(new Uint8ClampedArray(0), 0, 0);
+    expect(s.isBlank).toBe(true);
+  });
+
+  it("khung hình trắng xoá toàn màn bị nhận diện gần trắng 100% và vượt trần chói", () => {
+    const s = analyzeCanvasFrame(solidFrame(64, 64, 245, 245, 245), 64, 64);
+    expect(s.nearWhite).toBe(1);
+    expect(s.corners).toBeGreaterThan(MAX_CORNER_LUMA);
+    expect(s.mean).toBeGreaterThan(MAX_MEAN_LUMA);
+  });
+
+  it("khung hình đa sắc độ (giả lập cảnh game) có isBlank = false, stddev và số nhóm màu vượt ngưỡng", () => {
+    const s = analyzeCanvasFrame(richFrame(128, 128), 128, 128);
+    expect(s.isBlank).toBe(false);
+    expect(s.stddev).toBeGreaterThanOrEqual(MIN_FRAME_STDDEV);
+    expect(s.distinctBuckets).toBeGreaterThanOrEqual(MIN_COLOR_BUCKETS);
+    expect(s.mean).toBeGreaterThan(40);
+    expect(s.mean).toBeLessThan(210);
+  });
+
+  it("khung hình có bốn góc trắng nhưng giữa tối vẫn bị phát hiện qua chỉ số corners", () => {
+    const w = 100;
+    const h = 100;
+    const buf = solidFrame(w, h, 40, 50, 45);
+    // Tô 4 góc 12x12 màu trắng tinh như lỗi setTint vignette
+    for (const [x0, y0] of [
+      [0, 0],
+      [88, 0],
+      [0, 88],
+      [88, 88],
+    ] as const) {
+      for (let y = y0; y < y0 + 12; y++) {
+        for (let x = x0; x < x0 + 12; x++) {
+          const i = (y * w + x) * 4;
+          buf[i] = 250;
+          buf[i + 1] = 250;
+          buf[i + 2] = 250;
+        }
+      }
+    }
+    const s = analyzeCanvasFrame(buf, w, h);
+    expect(s.corners).toBeGreaterThan(MAX_CORNER_LUMA);
+    expect(s.mean).toBeLessThan(MAX_MEAN_LUMA);
+  });
+
+  it("kịch bản e2e-canvas2d.ts phủ đủ các yêu cầu đường lùi Canvas2D của #3392", () => {
+    expect(scriptSrc).toContain("--disable-3d-apis");
+    expect(scriptSrc).toContain("type === 1");
+    expect(scriptSrc).toContain("ensureClientDist(repoRoot)");
+    expect(scriptSrc).toContain('shape: "circle"');
+    expect(scriptSrc).toContain('shape: "cone"');
+    expect(scriptSrc).toContain('shape: "line"');
+    expect(scriptSrc).toContain('kind: "bolt"');
+    expect(scriptSrc).toContain("skills-modal");
+    expect(scriptSrc).toContain("map-modal");
+    expect(scriptSrc).toContain("T.errors.length === 0");
+  });
+});
