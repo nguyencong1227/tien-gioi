@@ -217,3 +217,20 @@ Canh: `client/build/phaser-slim.test.ts` đỏ khi `client/src` dùng `input.key
 ## 11. 28/12/2026 (M, #3176): lớp ô bản đồ gọn hơn, dữ liệu bản đồ 47,68 -> 42,5 KiB
 
 Áp luật chặn đồ to cho năm trạm làm chunk `map-files` lên 48,14 / 48 KiB. Không nâng trần: `client/build/compact-map-tiles.ts` ghi lớp ô thành chuỗi chữ số (`"666111"`) thay cho mảng `[6,6,6,1,1,1]`, lúc chạy giải ra đúng mảng cũ. Chỉ `vite build`; tệp trong `shared/maps`, máy chủ, dev và test không đổi. Ô có số từ 10 trở lên thì lớp đó giữ nguyên mảng.
+
+## 12. 28/12/2026 (C, #3388): thu hẹp thêm Phaser chọn lọc, tổng MÃ 598,83 -> 567,86 KiB (-30,97 KiB)
+
+Đo trên `main` `4c17cf976` trước khi thêm các lô `COSMETICS` còn lại của `#2999`:
+
+- **Tổng JS tính vào trần `600 KB` (21 tệp):** `598,83 KB` (còn `1,17 KB`, vượt mốc cảnh báo `592 KB`). Thành phần chính: `phaser-entry` `208,11`, `index` `175,21`, `WorldScene` `127,43`, `esm` (Colyseus) `31,08`, `skills-panel` (avatar + sổ chiêu) `18,00`, `ground-pack` `10,67`, `ground-worker` `5,79`, `@capacitor/core` `3,33`, `critter-pack` `3,28`, `ui-debug-mock` `2,12`, `dung-tieng` `1,99`, `weather-pack` `1,84`, `khu-dan-cu-layer` `1,70`, `boss-moments` `1,63`, `ky-canh-layer` `1,56`, `player-moments` `1,43`, `nghe` `1,41`, và 4 chunk nhỏ (`ambush` `0,86`, `social-world-boss` `0,82`, `web` `0,40`, `_commonjsHelpers` `0,18`).
+- **Ba loại chunk tách trần riêng (không nâng):** `map-files` `42,50 / 48 KB`, `ui-panels` `42,51 / 45 KB`, `ui-sect-panel` `9,49 / 11 KB`.
+- **Cắt thật (`phaser-entry.js` + `phaser-slim.ts` + `main.ts`, giữ nguyên mọi trần ở `perf-budget.json`):**
+  1. Tắt `disablePreFX: true`, `disablePostFX: true` ở `main.ts` và bỏ 14 PostFX pipeline + 14 bộ shader GLSL + `FXPipeline` + 14 controller `src/fx/*` + `BitmapMaskPipeline` / `LightPipeline` / `PointLightPipeline` / `RopePipeline` trong `PipelineManager` / `PostPipeline` / `gameobjects/components/index.js` (giữ `UtilityPipeline`, `MultiPipeline`, `SinglePipeline` cho `warn-art.ts`, `MobilePipeline` và `CanvasRenderer`).
+  2. Thu hẹp `phaser-entry.js` (`Math`, `Renderer`, `Textures`, `Core`, `Scenes`, bỏ xuất `Tilemaps` & `TilemapFactory`, giữ `TilemapCreator` và các plugin tự đăng ký `PluginCache`) + thu hẹp `math/index.js` về `{ RandomDataGenerator, RND }` (bỏ toán 3D `Euler`, `Quaternion`, `Vector3/4`, `Matrix3`, `RotateVec3` và bộ hàm không dùng).
+  3. Bỏ trình đọc Tiled JSON / Impact / CSV trong `tilemaps/parsers/Parse.js` (game tự đọc Tiled ở `shared/src/tiled.ts` và chỉ gọi `make.tilemap({ data })`), bỏ `DynamicTexture` / `create/GenerateTexture` / trình đọc ảnh `AtlasXML` / `KTX` / `PVR` / `UnityYAML` trong `TextureManager.js`, và bỏ `KeyboardManager` + `KeyCodes` trong `InputManager.js` (kèm `input.keyboard: false` ở `main.ts`, khớp `#3096`).
+- **Kết quả đo (`npm run build -w client && npm run check:budget`):**
+  - `phaser-entry-*.js`: `208,11 -> 177,11 KB` gzip (`736,07 -> 620,89 KB` thô).
+  - **Tổng JS:** `598,83 -> 567,86 KB` (**-30,97 KB**, dư **`32,14 KB`** dưới trần `600 KB` và **`24,14 KB`** dưới mốc cảnh báo `592 KB`).
+  - Khởi động `index`: `175,25 / 220 KB`; `map-files` `42,50 / 48 KB`; `ui-panels` `42,50 / 45 KB`; `ui-sect-panel` `9,49 / 11 KB`.
+- **Ước lượng các lô `COSMETICS` còn lại của `#2999`:** `cosmetics.ts` hiện có `168` mục (`10,40 KB` gzip riêng lẻ; ~`62 B/mục` tính cả cấu trúc nền, ~`30–40 B/mục` biên độ gia tăng). Phần còn lại của `#2999` gồm khoảng `54` mục (`30` kiểu tóc mã `15–44` + `24` vũ khí mã `08–31`, trong đó PR `#3387` thêm `8` vũ khí đầu tiên): mỗi lô `8` mục tốn ~`0,30–0,50 KB` gzip, toàn bộ `54` mục còn lại tốn ~`1,5–2,5 KB` gzip (hoàn toàn lọt sâu trong khoảng dư `32,14 KB`).
+- **Canh chống gãy khi mở rộng / nâng Phaser:** `client/build/phaser-slim.test.ts` quét cấp lồng trên `Phaser.*`, cấm `client/src` gọi các API đã bỏ, chạy từng bộ thu hẹp trên tệp thật của `node_modules/phaser/src/` (ném lỗi ngay nếu Phaser đổi nguồn).

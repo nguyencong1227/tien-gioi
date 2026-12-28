@@ -25,19 +25,20 @@ require("../../node_modules/phaser/src/gameobjects/shape/rectangle/RectangleFact
 require("../../node_modules/phaser/src/gameobjects/sprite/SpriteFactory");
 require("../../node_modules/phaser/src/gameobjects/text/TextFactory");
 require("../../node_modules/phaser/src/tilemaps/TilemapCreator");
-require("../../node_modules/phaser/src/tilemaps/TilemapFactory");
 require("../../node_modules/phaser/src/loader/filetypes/AtlasJSONFile");
 require("../../node_modules/phaser/src/loader/filetypes/ImageFile");
 require("../../node_modules/phaser/src/loader/filetypes/JSONFile");
-// `scene.data`
+// Các plugin Scene tự đăng ký vào `PluginCache` khi được nạp (`phaser-slim.test.ts` canh)
+require("../../node_modules/phaser/src/cameras/2d/CameraManager");
 require("../../node_modules/phaser/src/data/DataManagerPlugin");
+require("../../node_modules/phaser/src/events/EventEmitter");
+require("../../node_modules/phaser/src/scene/ScenePlugin");
+require("../../node_modules/phaser/src/time/Clock");
+require("../../node_modules/phaser/src/tweens/TweenManager");
 
 var Phaser = {
-  Animations: require("../../node_modules/phaser/src/animations"),
   BlendModes: require("../../node_modules/phaser/src/renderer/BlendModes"),
-  Cameras: { Scene2D: require("../../node_modules/phaser/src/cameras/2d") },
-  Core: require("../../node_modules/phaser/src/core"),
-  Events: require("../../node_modules/phaser/src/events"),
+  Core: { Events: require("../../node_modules/phaser/src/core/events") },
   Game: require("../../node_modules/phaser/src/core/Game"),
   GameObjects: {
     DisplayList: require("../../node_modules/phaser/src/gameobjects/DisplayList"),
@@ -59,15 +60,28 @@ var Phaser = {
     require("../../node_modules/phaser/src/input/const"),
   ),
   Loader: { LoaderPlugin: require("../../node_modules/phaser/src/loader/LoaderPlugin") },
-  Math: require("../../node_modules/phaser/src/math"),
-  Renderer: require("../../node_modules/phaser/src/renderer"),
+  // Chỉ nạp đúng phần `Phaser.Math` mà `client/src` dùng (#3388): bỏ 3D math (`Euler`, `Quaternion`, `Vector3/4`, `Matrix3`, `RotateVec3`) và bộ hàm không dùng
+  Math: {
+    Angle: { Wrap: require("../../node_modules/phaser/src/math/angle/Wrap") },
+    Between: require("../../node_modules/phaser/src/math/Between"),
+    Clamp: require("../../node_modules/phaser/src/math/Clamp"),
+    RadToDeg: require("../../node_modules/phaser/src/math/RadToDeg"),
+    Vector2: require("../../node_modules/phaser/src/math/Vector2"),
+  },
+  // Chỉ xuất `SinglePipeline` (`warn-art.ts`) và `WebGLRenderer`; không kéo cả `pipelines/index.js` và `shaders/index.js` (#3388)
+  Renderer: {
+    WebGL: {
+      Pipelines: {
+        SinglePipeline: require("../../node_modules/phaser/src/renderer/webgl/pipelines/SinglePipeline"),
+      },
+      WebGLRenderer: require("../../node_modules/phaser/src/renderer/webgl/WebGLRenderer"),
+    },
+  },
   Scale: require("../../node_modules/phaser/src/scale"),
   Scene: require("../../node_modules/phaser/src/scene/Scene"),
-  Scenes: require("../../node_modules/phaser/src/scene"),
-  Textures: require("../../node_modules/phaser/src/textures"),
-  Tilemaps: require("../../node_modules/phaser/src/tilemaps"),
-  Time: require("../../node_modules/phaser/src/time"),
-  Tweens: require("../../node_modules/phaser/src/tweens"),
+  Scenes: { Events: require("../../node_modules/phaser/src/scene/events") },
+  // Chỉ xuất `FilterMode` (`warn-art.ts`); `Game.js` tự nạp `TextureManager` (#3388: không kéo `DynamicTexture` / `parsers/index.js`)
+  Textures: { FilterMode: require("../../node_modules/phaser/src/textures/const") },
 };
 
 Phaser = Extend(false, Phaser, CONST);
