@@ -256,6 +256,45 @@ describe("measureThoNguyen", () => {
     expect(h.outMs.mean).toBe(10_000_000);
   });
 
+  it("A l295: breakthrough outMs=0 KHÔNG kéo trung vị H_r về 0 (ca [0, 0, 3_600_000])", () => {
+    const r = measureThoNguyen({
+      players: [],
+      lifeRealmEvents: [
+        // Hai đột phá có outMs = 0 (cờ THO_NGUYEN tắt khi tích, audit vẫn ghi) — KHÔNG đáng tin.
+        { realm: 2, why: "breakthrough", outMs: 0, playMs: 18_000_000, age: 76 },
+        { realm: 2, why: "breakthrough", outMs: 0, playMs: 18_000_000, age: 76 },
+        // Một đột phá hợp lệ: outMs > 0 — duy nhất đóng góp H_r.
+        { realm: 2, why: "breakthrough", outMs: 3_600_000, playMs: 18_000_000, age: 76 },
+      ],
+    });
+    // 2 sự kiện outMs=0 đếm riêng, KHÔNG vào hrsByRealm.
+    expect(r.hrsExcluded).toBe(2);
+    // hrsByRealm Trúc Cơ chỉ có 1 mẫu hợp lệ (outMs = 3_600_000), trung vị KHÔNG phải 0.
+    const h = r.hrsByRealm.find((x) => x.realm === 2)!;
+    expect(h.count).toBe(1);
+    expect(h.outMs.count).toBe(1);
+    expect(h.outMs.median).toBe(3_600_000);
+    expect(h.outMs.median).not.toBe(0);
+    expect(h.outMs.mean).toBe(3_600_000);
+  });
+
+  it("đột biến: bỏ nhánh outMs=0 → hrsExcluded=0 và trung vị H_r bị kéo về 0 (test có răng)", () => {
+    // Răng của test: nếu KHÔNG loại outMs=0 khỏi H_r, ba sự kiện [0, 0, 3_600_000] cho
+    // hrsExcluded=0 và trung vị H_r = 0 (sai). Test này phải ĐỎ khi nhánh `e.outMs === 0` bị bẻ.
+    const r = measureThoNguyen({
+      players: [],
+      lifeRealmEvents: [
+        { realm: 2, why: "breakthrough", outMs: 0, playMs: 18_000_000, age: 76 },
+        { realm: 2, why: "breakthrough", outMs: 0, playMs: 18_000_000, age: 76 },
+        { realm: 2, why: "breakthrough", outMs: 3_600_000, playMs: 18_000_000, age: 76 },
+      ],
+    });
+    expect(r.hrsExcluded).toBe(2);
+    const h = r.hrsByRealm.find((x) => x.realm === 2)!;
+    expect(h.count).toBe(1);
+    expect(h.outMs.median).not.toBe(0);
+  });
+
   it("đột biến: đổi breakthrough → reset làm hrsByRealm giảm / resets tăng (test có răng)", () => {
     const before = measureThoNguyen(base);
     const mutated: ThoNguyenSample = {
@@ -324,8 +363,9 @@ describe("sampleData", () => {
     const r = measureThoNguyen(sampleData());
     expect(r.playerCount).toBe(4); // 3 tích cực + tatCo (outMs = [])
     expect(r.totalOutMs).toBeGreaterThan(0);
-    expect(r.lifeRealmEvents).toBe(4); // 3 breakthrough + 1 reset
+    expect(r.lifeRealmEvents).toBe(5); // 4 breakthrough + 1 reset
     expect(r.resets.count).toBe(1); // 1 mất kiếp (Trúc Cơ)
+    expect(r.hrsExcluded).toBe(1); // 1 breakthrough có outMs = 0 (cờ tắt khi tích) đếm riêng
     expect(r.inTownExcluded).toBe(1); // tatCo (outMs = []) bị loại
     // Có cảnh giới Phàm Nhân, Luyện Khí, Trúc Cơ.
     expect(r.ageByRealm.map((a) => a.realm).sort()).toEqual([0, 1, 2]);
