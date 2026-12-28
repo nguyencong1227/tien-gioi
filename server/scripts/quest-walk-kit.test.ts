@@ -997,7 +997,18 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     //     => ĐỎ. Ca đúng: +D đã thám thông => bot chạy thoát >= 40px => ended via progress => GREEN, robust dưới tải full-suite (#2031: ca cũ
     //     cố định thả sói ĐÔNG + bắt rút TÂY, bot rơi điểm tây chặn thì fleeAngle xoay đông → dx=+81 đỏ oan; nay thả sói về -D của hướng thoát
     //     thông nên luôn flee vào khoảng trống).
-    expect(fledViaProgress).toBe(true);
+    // CHẨN ĐOÁN LÚC ĐỎ (#3381, Refs #2031): ca đỏ CI (run 52265528915) nhận fledViaProgress=false — cửa sổ kết thúc BY TIMEOUT chứ KHÔNG by
+    // progress. In đầy đủ các phép đo để lượt đỏ SAU tự chẩn (không cần tải log thủ công): fleeProgress/sentFleeCount so ngưỡng + thời gian quan
+    // sát thực so hạn FLEE_OBSERVE_MAX_MS. Red => bot KHÔNG tích đủ tiến độ trong hạn dưới tải full-suite => tái hiện + sửa gốc rễ, KHÔNG chỉ nới hạn.
+    expect(
+      fledViaProgress,
+      `fledViaProgress=false: cửa sổ quan sát kết thúc KHÔNG bằng tiến độ rút (by timeout). ` +
+        `fleeProgress=${fleeProgress.toFixed(1)}px (cần >= ${FLEE_MOVED_PX}) | ` +
+        `sentFleeCount=${sentFleeCount} (cần >= ${FLEE_DIR_MIN}) | ` +
+        `botFleeStats.frames=${botFleeStats.frames} | ` +
+        `quan sat ${observeFrom > 0 ? Math.round(Date.now() - observeFrom) + "ms" : "chưa bắt đầu"} (hạn FLEE_OBSERVE_MAX_MS=${FLEE_OBSERVE_MAX_MS}) | ` +
+        `botDied=${botDied}. #3381: red under load => bot KHÔNG tích đủ fleeProgress trong hạn => tái hiện tải + sửa gốc rễ, KHÔNG chỉ nới hạn.`,
+    ).toBe(true);
     // (b) Bot gửi >= FLEE_DIR_MIN input rút (răng: vào branch gửi input rút, KHÔNG bỏ) VÀ tổng chiếu hướng gửi lên +D dương mạnh
     //     (bot CHỦ ĐỘNG flee vào khoảng trống, KHÔNG chỉ trôi): mỗi input flee chiếu ~1, >= 8 khung => > 3; đột biến gửi sai hướng => ĐỎ.
     expect(sentFleeCount).toBeGreaterThanOrEqual(FLEE_DIR_MIN);
