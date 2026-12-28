@@ -157,6 +157,131 @@ export function parseSceneryReady(raw) {
 export const MAX_REPEAT = 10;
 
 /**
+ * Đọc cờ `--shard <index>/<total>` (ví dụ `1/2`, `2/2` cho #3374: chia job `high` thành nhiều shard để mỗi shard dư thời gian rộng).
+ * Không truyền cờ (`null` / `undefined`) -> `{ ok: true, value: null }`; sai định dạng, rỗng, có khoảng trắng hoặc ngoài `1 <= index <= total` -> `{ ok: false, error }`.
+ * @param {string | null | undefined} raw
+ * @returns {{ ok: true, value: { index: number, total: number } | null } | { ok: false, error: string }}
+ */
+export function parseShard(raw) {
+  if (raw === null || raw === undefined) return { ok: true, value: null };
+  const s = String(raw);
+  const m = /^(\d+)\/(\d+)$/.exec(s);
+  if (!m) {
+    return { ok: false, error: `--shard phải có dạng <k>/<n> (ví dụ 1/2), nhận "${raw}".` };
+  }
+  const index = Number(m[1]);
+  const total = Number(m[2]);
+  if (
+    !Number.isInteger(index) ||
+    !Number.isInteger(total) ||
+    total < 1 ||
+    index < 1 ||
+    index > total
+  ) {
+    return {
+      ok: false,
+      error: `--shard cần 1 <= k <= n (n >= 1), nhận "${raw}".`,
+    };
+  }
+  return { ok: true, value: { index, total } };
+}
+
+/**
+ * Chia danh sách kịch bản cặp cảnh quan theo **từng cặp** (`pair` + `tier` + `cpuRate`) vào shard `index/total` (#3374):
+ * - KHÔNG BAO GIỜ tách rời `base` và `cand` của cùng một cặp (cả hai nửa vẫn đo liền nhau trên cùng máy để hiệu ứng viên - nền triệt tiêu nhiễu).
+ * - Chia kiểu round-robin (`pairIdx % total === index - 1`) để cặp đầu (`kiem_trach`, index 0) và cặp cuối (`kiem_trach-rung-day`, index 15) tự động rơi vào hai shard khác nhau, cân đều thời gian.
+ * - Kịch bản không thuộc cặp (`!s.pair`) giữ nguyên không cắt.
+ * @param {any[]} scenarios
+ * @param {{ index: number, total: number } | null | undefined} shard
+ */
+export function sliceSceneryPairsByShard(scenarios, shard) {
+  if (!shard || shard.total <= 1) return [...scenarios];
+  /** @type {Map<string, number>} */
+  const pairIndex = new Map();
+  let nextIdx = 0;
+  const out = [];
+  for (const s of scenarios) {
+    if (!s || !s.pair) {
+      out.push(s);
+      continue;
+    }
+    const key = `${s.pair}|${s.tier}|${s.cpuRate}`;
+    let idx = pairIndex.get(key);
+    if (idx === undefined) {
+      idx = nextIdx++;
+      pairIndex.set(key, idx);
+    }
+    if (idx % shard.total === shard.index - 1) out.push(s);
+  }
+  return out;
+}
+
+/**
+ * Gộp mảng kết quả JSON từ các shard của cùng một bậc (#3374) và kiểm tính toàn vẹn:
+ * - Không được có hai shard khác nhau cùng chứa chung một `id` (`duplicates`);
+ * - Nếu truyền `expectedIds` (khi không lọc `--only`), mọi `id` kỳ vọng phải có mặt trong mảng gộp (`missing`).
+ * @param {{ shardArrays: any[][], expectedIds?: string[] }} opts
+ * @returns {{ ok: boolean, merged: any[], missing: string[], duplicates: string[], errors: string[] }}
+ */
+export function mergeSceneryShardResults({ shardArrays, expectedIds = [] }) {
+  const merged = [];
+  const errors = [];
+  const duplicates = [];
+  if (!Array.isArray(shardArrays) || shardArrays.length === 0) {
+    return {
+      ok: false,
+      merged: [],
+      missing: [...expectedIds],
+      duplicates: [],
+      errors: ["Không có tệp kết quả shard nào để gộp."],
+    };
+  }
+  /** @type {Set<string>} */
+  const seenAcrossShards = new Set();
+  for (let i = 0; i < shardArrays.length; i++) {
+    const arr = shardArrays[i];
+    if (!Array.isArray(arr)) {
+      errors.push(`Shard #${i + 1} không phải mảng JSON.`);
+      continue;
+    }
+    /** @type {Set<string>} */
+    const inThisShard = new Set();
+    for (const r of arr) {
+      merged.push(r);
+      if (typeof r?.id === "string") inThisShard.add(r.id);
+    }
+    for (const id of inThisShard) {
+      if (seenAcrossShards.has(id) && !duplicates.includes(id)) {
+        duplicates.push(id);
+      }
+      seenAcrossShards.add(id);
+    }
+  }
+  if (duplicates.length > 0) {
+    errors.push(`Trùng kịch bản giữa các shard: ${duplicates.join(", ")}`);
+  }
+  const missing = expectedIds.filter((id) => !seenAcrossShards.has(id));
+  if (missing.length > 0) {
+    errors.push(`Thiếu ${missing.length} kịch bản sau khi gộp shard: ${missing.join(", ")}`);
+  }
+  const expectedSet = expectedIds.length > 0 ? new Set(expectedIds) : null;
+  const unexpected = expectedSet ? [...seenAcrossShards].filter((id) => !expectedSet.has(id)) : [];
+  if (unexpected.length > 0) {
+    errors.push(
+      `Có ${unexpected.length} kịch bản lạ không thuộc tập kỳ vọng: ${unexpected.join(", ")}`,
+    );
+  }
+  return {
+    ok: errors.length === 0 && merged.length > 0,
+    merged,
+    missing,
+    duplicates,
+    unexpected,
+    errors,
+  };
+}
+
+/**
  * Đọc giá trị `--repeat` (chuỗi từ dòng lệnh, hoặc `null` khi không có cờ): số nguyên 1-`MAX_REPEAT`, viết toàn chữ số. Hàm thuần để test, KHÔNG test bằng cách chạy harness
  * (đột biến làm lọt giá trị xấu sẽ khởi động Chrome thật).
  * @param {string | null | undefined} raw
