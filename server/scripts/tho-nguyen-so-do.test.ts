@@ -295,6 +295,18 @@ describe("measureThoNguyen", () => {
     expect(h.outMs.median).not.toBe(0);
   });
 
+  it("đột phá từ Luyện Hư trở lên (vốn không tích outMs) KHÔNG tính vào hrsExcluded; note nói rõ cảnh giới tính một phần", () => {
+    const r = measureThoNguyen({
+      players: [],
+      lifeRealmEvents: [
+        { realm: THO_NO_MAX_REALM, why: "breakthrough", outMs: 0, playMs: 1, age: 200 },
+      ],
+    });
+    expect(r.hrsExcluded).toBe(0);
+    expect(r.hrsByRealm).toEqual([]);
+    expect(r.note).toContain("chỉ tính một phần");
+  });
+
   it("đột biến: đổi breakthrough → reset làm hrsByRealm giảm / resets tăng (test có răng)", () => {
     const before = measureThoNguyen(base);
     const mutated: ThoNguyenSample = {
