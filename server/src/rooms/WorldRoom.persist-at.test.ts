@@ -21,7 +21,9 @@ describe("persist(at): toạ độ đích không được làm tròn vào tườ
     };
     const player = { realm: 1, tier: 0, exp: 0 };
     const ctrl = { save: {}, life: { playMs: 0 }, travelling: false };
-    const persist = (WorldRoom.prototype as unknown as Record<string, Function>).persist!;
+    const persist = (
+      WorldRoom.prototype as unknown as Record<string, (...args: unknown[]) => Promise<void>>
+    ).persist!;
     await persist.call(room, player, ctrl, at);
 
     expect(saved).toBeDefined();
