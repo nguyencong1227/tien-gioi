@@ -37,6 +37,7 @@ import {
   type LimboMsg,
   type SoulMsg,
   type RebornMsg,
+  type LifeInfo,
   type SkillsMsg,
   type StatusMsg,
   moveSpeedMul,
@@ -68,6 +69,7 @@ import {
   parseWrongMap,
   roomNameOf,
   TRAVEL_COOLDOWN_MS,
+  THO_NO_MAX_REALM,
   type TravelToMsg,
 } from "@tien-gioi/shared";
 import { setAuditSink } from "../audit";
@@ -154,6 +156,8 @@ async function join(
   room.onMessage("limbo", (m: LimboMsg) => limbos.push(m));
   room.onMessage("soul", (m: SoulMsg) => souls.push(m));
   room.onMessage("reborn", (m: RebornMsg) => reborns.push(m));
+  const lifes: LifeInfo[] = [];
+  room.onMessage("life", (m: LifeInfo) => lifes.push(m)); // thọ nguyên: tin riêng cho chủ (gửi mỗi lần vào phòng)
   room.onMessage("quests", (m: QuestsMsg) => quests.push(m));
   room.onMessage("dialog", (m: DialogMsg) => dialogs.push(m));
   room.onMessage("chat", (m: ChatOut) => chat.push(m));
@@ -177,6 +181,7 @@ async function join(
     limbos,
     souls,
     reborns,
+    lifes,
     me: () => (room.state as any).players.get(room.sessionId),
   };
 }
@@ -297,11 +302,13 @@ describe("rớt mạng và nối lại (#116)", () => {
     const quests: QuestsMsg[] = [];
     const skills: SkillsMsg[] = [];
     const statuses: StatusMsg[] = [];
+    const lifes: LifeInfo[] = [];
     room.onMessage("inv", (m: InvMsg) => invs.push(m));
     room.onMessage("wallet", (m: WalletMsg) => wallets.push(m));
     room.onMessage("quests", (m: QuestsMsg) => quests.push(m));
     room.onMessage("skills", (m: SkillsMsg) => skills.push(m));
     room.onMessage("status", (m: StatusMsg) => statuses.push(m));
+    room.onMessage("life", (m: LifeInfo) => lifes.push(m)); // thọ nguyên: nối lại = client mới, phải gửi lại tuổi/thọ/tóc
     for (const t of ["chat", "toast", "fx", "dmg", "party", "partyInvited", "dialog"])
       room.onMessage(t, () => {});
     rooms.push(room);
@@ -313,6 +320,7 @@ describe("rớt mạng và nối lại (#116)", () => {
       quests,
       skills,
       statuses,
+      lifes,
       me: () => (room.state as any).players.get(room.sessionId),
     };
   }
@@ -610,6 +618,9 @@ describe("rớt mạng và nối lại (#116)", () => {
     expect(count()).toEqual(base);
   }, 15_000);
 });
+
+// Thọ nguyên lát 2 (tin `life` {age,max,stage}): hai ca có RĂNG ở tệp riêng `WorldRoom.tho-nguyen.test.ts`
+// (đặt THO_NGUYEN=show TRƯỚC khi phòng tạo + dừng tick, nên ba đột biến đều ĐỎ). Không để ca thiếu răng ở đây.
 
 describe("di chuyển", () => {
   it("mỗi input là một bước, server cập nhật vị trí và lastSeq", async () => {
@@ -3266,7 +3277,14 @@ describe("chân linh và bộ đếm kiếp (M3 bước 2)", () => {
     await leave(b);
     const after = JSON.parse(readFileSync(pf, "utf8"));
     expect(after.lifeId).toBeTruthy();
-    expect(after.life).toEqual({ playMs: expect.any(Number), kills: 0, bossKills: 0 });
+    // hồ sơ cũ KHÔNG có life → sanitizeLife dựng life mới: tuổi về START_AGE (ageMy 0), outMs mảng 0 (mục 2.1 [CHỐT])
+    expect(after.life).toEqual({
+      playMs: expect.any(Number),
+      kills: 0,
+      bossKills: 0,
+      ageMy: 0,
+      outMs: Array.from({ length: THO_NO_MAX_REALM }, () => 0),
+    });
   });
 
   it("bộ đếm được lưu: thời gian chơi cộng dồn qua các lần vào, quái và trùm đã hạ được tính", async () => {

@@ -8,6 +8,7 @@ import {
   DEFAULT_ORIGIN,
   ITEM_BY_ID,
   REALMS,
+  THO_NO_MAX_REALM,
   getMap,
   isArenaMap,
   isDungeonMap,
@@ -177,6 +178,17 @@ export interface LifeCounters {
   kills: number;
   /** Trong đó số trùm */
   bossKills: number;
+  /**
+   * Thọ nguyên (mục 118, lát 2 #3349): phần nghìn năm đã trôi kể từ `START_AGE`, CHỈ cộng khi ở NGOÀI trấn (theo `thoMinutesPerYear` từng cảnh giới).
+   * Tuổi hiển thị = `START_AGE + floor(ageMy / 1000)`; lên cảnh giới thì tỉ số tuổi/thọ giảm → tóc đen lại. Cờ `THO_NGUYEN=off` thì không đổi.
+   * Nhân vật cũ / kiếp mới bắt đầu từ 0 (không quy ngược tuổi, mục 2.1 [CHỐT]). `sanitizeLife` / `emptyLife` LUÔN điền (đọc dùng `?? 0`). CHỈ phía máy chủ, không vào state chung.
+   */
+  ageMy?: number;
+  /**
+   * Thời gian (ms) đã ở NGOÀI trấn tính theo từng cảnh giới (độ dài `THO_NO_MAX_REALM`, chỉ số theo `REALMS`), để đo đợt 1 và chỉnh tốc độ trôi (mục 2.3).
+   * Cờ tắt thì không cộng. `sanitizeLife` / `emptyLife` LUÔN điền mảng 0 (đọc dùng `?? []`). CHỈ phía máy chủ.
+   */
+  outMs?: number[];
 }
 
 /** Đọc bộ đếm từ file lưu: không tin giá trị trong file (kiểu sai, âm, NaN, vô cùng, số lẻ đều về số nguyên hợp lệ). */
@@ -187,7 +199,30 @@ export function sanitizeLife(raw: unknown): LifeCounters {
       ? Math.min(LIFE_CAP, Math.max(0, Math.floor(v)))
       : 0;
   const kills = n(r.kills);
-  return { playMs: n(r.playMs), kills, bossKills: Math.min(kills, n(r.bossKills)) };
+  // Thọ nguyên (lát 2): ageMy mặc định 0 (nhân vật cũ / kiếp mới bắt đầu từ START_AGE, không quy ngược); outMs là mảng 0 theo số cảnh giới có thọ tối đa.
+  const outMsRaw = Array.isArray(r.outMs) ? r.outMs : [];
+  const outMs = Array.from({ length: THO_NO_MAX_REALM }, (_, i) => n(outMsRaw[i]));
+  return {
+    playMs: n(r.playMs),
+    kills,
+    bossKills: Math.min(kills, n(r.bossKills)),
+    ageMy: n(r.ageMy),
+    outMs,
+  };
+}
+
+/**
+ * Bộ đếm kiếp mới/trống (tuổi từ `START_AGE`, chưa ngoài trấn): dùng lúc vào game (`sanitizeLife` đã đủ) và ĐẶT LẠI khi mất kiếp
+ * (beginLimbo: tuổi về 16, mục 2.1 [CHỐT]). Giữ độ dài `outMs` đúng `THO_NO_MAX_REALM` để mọi nơi chung một mẫu, không ghi số cứng.
+ */
+export function emptyLife(): LifeCounters {
+  return {
+    playMs: 0,
+    kills: 0,
+    bossKills: 0,
+    ageMy: 0,
+    outMs: Array.from({ length: THO_NO_MAX_REALM }, () => 0),
+  };
 }
 
 /** Định danh kiếp mới. */
