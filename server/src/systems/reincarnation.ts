@@ -100,7 +100,9 @@ export function beginLimbo(w: World, sid: string, p: Player, c: PlayerCtrl) {
   });
   // Số đo thọ nguyên (mục 3): mất kiếp — ghi cảnh giới đang ở, ms ngoài trấn của cảnh giới đó, thời gian chơi, tuổi. Chụp TRƯỚC khi
   // `c.life = emptyLife()` đặt lại tuổi về START_AGE. Chỉ ghi khi audit bật (null trong test/bench nên an toàn).
+  // `why: "reset"` để phân biệt với `why: "breakthrough"` (đột phá, progression.ts) khi đo H_r (A, #3349).
   w.audit?.("life.realm", {
+    why: "reset",
     realm: life.realm,
     outMs: c.life.outMs?.[life.realm] ?? 0,
     playMs: c.life.playMs,

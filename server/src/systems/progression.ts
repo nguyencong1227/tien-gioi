@@ -115,7 +115,9 @@ export function breakthrough(w: World, sid: string) {
     w.events.sys(`⚡ ${p.name} đột phá thành công, bước vào ${REALMS[p.realm].name}!`);
     // Số đo thọ nguyên (mục 3): đột phá thành công — ghi cảnh giới vừa hoàn tất, ms ngoài trấn của cảnh giới đó, thời gian chơi, tuổi.
     // Chỉ ghi khi audit bật (null trong test/bench nên an toàn). Không ghi tên mới ngoài những gì audit cho phép.
+    // `why: "breakthrough"` để phân biệt với `why: "reset"` (mất kiếp, reincarnation.ts) khi đo H_r (A, #3349).
     w.audit?.("life.realm", {
+      why: "breakthrough",
       realm: fromRealm,
       outMs: c.life.outMs?.[fromRealm] ?? 0,
       playMs: c.life.playMs,

@@ -400,6 +400,7 @@ describe("nhật ký kiểm toán: chết thật và đầu thai (M4 2.4, lát 3
     const rec = log.find((x) => x.ev === "life.realm");
     expect(rec).toBeDefined();
     expect(rec!.f).toMatchObject({
+      why: "reset", // phân biệt với `breakthrough` (đột phá) khi đo H_r (A, #3349)
       realm: 1, // cảnh giới đang ở (Luyện Khí), chụp TRƯỚC khi đặt lại về Phàm Nhân
       outMs: 5 * 60_000,
       playMs: 48 * 60_000,

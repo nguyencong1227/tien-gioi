@@ -14,21 +14,20 @@ export function lifeInfoOf(ageMy: number, realm: number): LifeInfo {
   return { age, max, stage };
 }
 
-/** Hai tin thọ nguyên bằng nhau (để tránh gửi trùng): tuổi / thọ / mức tóc bạc giống thì KHÔNG gửi lại. */
-function lifeSame(a: LifeInfo, b: LifeInfo): boolean {
-  return a.age === b.age && a.max === b.max && a.stage === b.stage;
-}
-
 /**
  * Gửi tin thọ nguyên cho CHỦ nếu cờ bật VÀ một trong ba số (tuổi / thọ / tóc bạc) đổi kể từ lần gửi gần nhất.
  * Gọi trong `tickWorld` sau khi đã cộng tuổi; `w.events.life` chỉ có ở phòng thật (test dựng qua `makeWorld`).
  * Cờ `off` (mặc định) thì thoát ngay — không tốn gì, byte/tick như cũ.
+ * So sánh ba số nguyên THÔ với `c.lifeSent` TRƯỚC khi dựng object — tick mà không đổi thì KHÔNG alloc gì (A, #3349).
  */
 export function sendLifeIfChanged(w: World, sid: string, p: Player, c: PlayerCtrl): void {
   if (w.thoNguyen === "off") return;
-  const info = lifeInfoOf(c.life.ageMy ?? 0, p.realm);
+  const age = ageFromMy(c.life.ageMy ?? 0);
+  const max = thoMaxAgeOf(p.realm) ?? null;
+  const stage = greyLevelOf(age, p.realm);
   const prev = c.lifeSent;
-  if (prev && lifeSame(prev, info)) return; // không đổi → KHÔNG gửi (tiết kiệm băng thông)
+  if (prev && prev.age === age && prev.max === max && prev.stage === stage) return; // không đổi → KHÔNG gửi, KHÔNG dựng object
+  const info: LifeInfo = { age, max, stage }; // chỉ alloc khi thật sự đổi
   c.lifeSent = info;
   w.events.life(sid, info);
 }

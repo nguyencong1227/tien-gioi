@@ -74,6 +74,19 @@ describe("thọ nguyên: đếm tuổi trong tickWorld", () => {
     expect(c.life.outMs?.[2]).toBe(DT);
     expect(c.life.outMs?.[0]).toBe(0); // không ghi nhầm sang cảnh giới khác
   });
+
+  it("hồn lìa xác / rớt mạng (`w.ghosts`): KHÔNG cộng tuổi, KHÔNG ghi outMs, KHÔNG cộng playMs dù cờ bật + ngoài trấn", () => {
+    // Return hồn lìa xác ở tickWorld đứng TRƯỚC block đếm tuổi: người chơi rớt mạng / chết do quái chờ đầu thai phải bất tử, không già (A, #3349).
+    const { w } = makeWorld(getMap(DEFAULT_MAP_ID)!);
+    w.thoNguyen = "show";
+    const { p, c } = addPlayer(w, "A"); // realm 0, vị trí mặc định ngoài trấn
+    expect(w.map.inSafe(p.x, p.y)).toBe(false);
+    w.ghosts.add("A"); // vào trạng thái hồn lìa xác
+    step(w, 60_000); // 1 phút thật — tuổi KHÔNG được trôi
+    expect(c.life.ageMy).toBe(0);
+    expect(c.life.outMs?.[0]).toBe(0);
+    expect(c.life.playMs).toBe(0); // return trước cả `playMs += dtMs`
+  });
 });
 
 // Thọ nguyên lát 2 — `Player.grey` (mức tóc bạc công khai, uint8 0..3) cập nhật trong tickWorld khi cờ bật.

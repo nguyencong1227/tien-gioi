@@ -130,6 +130,7 @@ describe("luồng thật: chế → dùng → đột phá (dữ liệu thật)",
     const rec = log.find((x) => x.ev === "life.realm");
     expect(rec).toBeDefined();
     expect(rec!.f).toMatchObject({
+      why: "breakthrough", // phân biệt với `reset` (mất kiếp) khi đo H_r (A, #3349)
       realm: 1, // cảnh giới VỪA hoàn tất (LK), KHÔNG phải TC mới vừa bước vào
       outMs: 3 * 60_000,
       playMs: 30 * 60_000,
