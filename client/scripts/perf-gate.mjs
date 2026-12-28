@@ -68,10 +68,16 @@ export function parseOverlayCounts(text) {
 /**
  * @param {any[]} results mảng kết quả của measure-mobile-perf.mjs
  * @param {any} budget nội dung client/perf-budget.json
- * @param {{ timeSlack?: number }} [opts]
- * @returns {{ ok: boolean, violations: {id: string, metric: string, actual: number | string, limit: number | string}[], rows: any[] }}
+ * @param {{ timeSlack?: number, jsReportOnly?: boolean, strictJs?: boolean }} [opts]
+ *   - `jsReportOnly` (và không `strictJs`): với kết quả CẶP CẢNH QUAN (`r.pair != null`), JS p95 vượt trần tuyệt đối chỉ là cảnh báo
+ *     (vẫn in số ở bảng và warnings; số thiếu / sai kiểu vẫn đỏ; draw call / hạt / emitter giữ cứng; kết quả không có `pair` như `perf:mobile` giữ nguyên).
+ * @returns {{ ok: boolean, violations: {id: string, metric: string, actual: number | string, limit: number | string}[], rows: any[], warnings: string[] }}
  */
-export function evaluatePerfResults(results, budget, { timeSlack = 1 } = {}) {
+export function evaluatePerfResults(
+  results,
+  budget,
+  { timeSlack = 1, jsReportOnly = false, strictJs = false } = {},
+) {
   const violations = [];
   const rows = [];
   const warnings = [];
@@ -83,7 +89,17 @@ export function evaluatePerfResults(results, budget, { timeSlack = 1 } = {}) {
   for (const r of results) {
     const id = String(r?.id ?? "?");
     const tier = budget?.runtime?.tiers?.[r?.tier];
-    const row = { id, scenario: r?.scenario, tier: r?.tier, cpu: r?.cpu, fps: r?.fpsAvg, bad: [] };
+    const isPair = r?.pair !== undefined && r?.pair !== null;
+    const softAbsJs = isPair && jsReportOnly && !strictJs;
+    const row = {
+      id,
+      scenario: r?.scenario,
+      tier: r?.tier,
+      cpu: r?.cpu,
+      fps: r?.fpsAvg,
+      bad: [],
+      warn: [],
+    };
     rows.push(row);
     if (!tier) {
       violations.push({
@@ -145,8 +161,15 @@ export function evaluatePerfResults(results, budget, { timeSlack = 1 } = {}) {
         violations.push({ id, metric, actual: String(actual), limit: `số <= ${limit}` });
         row.bad.push(metric);
       } else if (actual > limit) {
-        violations.push({ id, metric, actual, limit });
-        row.bad.push(metric);
+        if (metric === "JS update p95 (ms)" && softAbsJs) {
+          warnings.push(
+            `\`${id}\`: ${metric} = ${actual} > ${limit} (chỉ báo vì js-report-only trên cặp cảnh quan)`,
+          );
+          row.warn.push(metric);
+        } else {
+          violations.push({ id, metric, actual, limit });
+          row.bad.push(metric);
+        }
       }
     }
     // Bắn hiệu ứng thật mà phát được quá ít, hoặc đỉnh bằng 0 dù đã phát: bộ bắn / bộ đọc đỉnh hỏng, KHÔNG được xanh giả
@@ -253,8 +276,13 @@ export function formatSummary(evaluation, { timeSlack = 1 } = {}) {
   ];
   for (const r of evaluation.rows) {
     const f = (v) => (v === undefined || v === null ? "?" : String(v));
+    const cellStatus = r.bad.length
+      ? "❌ " + r.bad.join(", ")
+      : r.warn?.length
+        ? "⚠️ " + r.warn.join(", ")
+        : "✅";
     lines.push(
-      `| ${f(r.scenario ?? r.id)} (\`${r.id}\`) | ${f(r.tier)} | ${f(r.cpu)} | ${f(r.p95)} / ${f(r.p95Limit)} ms | ${f(r.drawCalls)} / ${f(r.drawCallsLimit)} (${f(r.drawCallsAvg)}) | ${r.fxPlan ? "-" : `${f(r.particles)} / ${f(r.particleLimit)}`} | ${r.fxPlan ? "-" : `${f(r.emitters)} / ${f(r.emitterLimit)}`} | ${fxCell(r)} | ${f(r.fps)} | ${r.bad.length ? "❌ " + r.bad.join(", ") : "✅"} |`,
+      `| ${f(r.scenario ?? r.id)} (\`${r.id}\`) | ${f(r.tier)} | ${f(r.cpu)} | ${f(r.p95)} / ${f(r.p95Limit)} ms | ${f(r.drawCalls)} / ${f(r.drawCallsLimit)} (${f(r.drawCallsAvg)}) | ${r.fxPlan ? "-" : `${f(r.particles)} / ${f(r.particleLimit)}`} | ${r.fxPlan ? "-" : `${f(r.emitters)} / ${f(r.emitterLimit)}`} | ${fxCell(r)} | ${f(r.fps)} | ${cellStatus} |`,
     );
   }
   for (const w of evaluation.warnings ?? []) lines.push("", `⚠️ ${w}`);
@@ -291,8 +319,8 @@ if (process.argv[1] === __filename) {
   const slackRaw = argOf(args, "time-slack") ?? process.env.PERF_TIME_SLACK ?? "1";
   const timeSlack = Number(slackRaw);
   const summaryPath = argOf(args, "summary") ?? process.env.GITHUB_STEP_SUMMARY ?? null;
-  // `--strict-js` (hoặc PERF_STRICT_JS=1): cổng chênh lệch cảnh quan chặn cứng cả JS p95 dù tải máy cao (chỉ dùng trên runner rảnh);
-  // `--js-report-only` (hoặc PERF_JS_REPORT_ONLY=1): JS p95 vượt trần luôn chỉ cảnh báo kể cả tải <= 4 (runner CI 4 vCPU SwiftShader); mặc định JS vượt trần lúc tải cao chỉ cảnh báo
+  // `--strict-js` (hoặc PERF_STRICT_JS=1): chặn cứng cả JS p95 tuyệt đối lẫn chênh lệch của cặp cảnh quan (chỉ dùng trên runner rảnh);
+  // `--js-report-only` (hoặc PERF_JS_REPORT_ONLY=1): với kết quả cặp cảnh quan (`pair`), JS p95 vượt trần (cả tuyệt đối lẫn chênh lệch) chỉ cảnh báo; `perf:mobile` không có `pair` giữ nguyên
   const strictJs = args.includes("--strict-js") || process.env.PERF_STRICT_JS === "1";
   const jsReportOnly = args.includes("--js-report-only") || process.env.PERF_JS_REPORT_ONLY === "1";
   try {
@@ -301,7 +329,7 @@ if (process.argv[1] === __filename) {
     }
     const results = JSON.parse(fs.readFileSync(resultsPath, "utf8"));
     const budget = JSON.parse(fs.readFileSync(budgetPath, "utf8"));
-    const evaluation = evaluatePerfResults(results, budget, { timeSlack });
+    const evaluation = evaluatePerfResults(results, budget, { timeSlack, jsReportOnly, strictJs });
     const md = formatSummary(evaluation, { timeSlack });
     console.log(md);
     for (const w of evaluation.warnings) console.log(`::warning::${w}`);

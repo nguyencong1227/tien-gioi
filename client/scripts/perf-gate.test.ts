@@ -521,7 +521,11 @@ describe("M5.1 #330: perf-gate (cổng ngân sách cho perf:mobile)", () => {
   });
 
   describe("CLI (mã thoát)", () => {
-    const run = (results: unknown, ...extra: string[]) => {
+    const run = (
+      results: unknown,
+      extra: string[] = [],
+      envOver: Record<string, string | undefined> = {},
+    ) => {
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-perf-gate-"));
       try {
         const file = path.join(dir, "r.json");
@@ -529,6 +533,12 @@ describe("M5.1 #330: perf-gate (cổng ngân sách cho perf:mobile)", () => {
         const env = { ...process.env };
         delete env.GITHUB_STEP_SUMMARY;
         delete env.PERF_TIME_SLACK;
+        delete env.PERF_STRICT_JS;
+        delete env.PERF_JS_REPORT_ONLY;
+        for (const [k, v] of Object.entries(envOver)) {
+          if (v === undefined) delete env[k];
+          else env[k] = v;
+        }
         return spawnSync(process.execPath, [gateScript, file, ...extra], { encoding: "utf8", env });
       } finally {
         fs.rmSync(dir, { recursive: true, force: true });
@@ -545,11 +555,11 @@ describe("M5.1 #330: perf-gate (cổng ngân sách cho perf:mobile)", () => {
     it("--time-slack nới ngân sách thời gian; giá trị rác -> exit 1; ghi bản tóm tắt vào --summary", () => {
       const slow = [ok("a", "low", { updateP95Ms: 12 })];
       expect(run(slow).status).toBe(1);
-      expect(run(slow, "--time-slack", "1.5").status).toBe(0);
-      expect(run(slow, "--time-slack", "abc").status).toBe(1);
+      expect(run(slow, ["--time-slack", "1.5"]).status).toBe(0);
+      expect(run(slow, ["--time-slack", "abc"]).status).toBe(1);
       const sum = path.join(os.tmpdir(), `tg-perf-sum-${process.pid}.md`);
       try {
-        expect(run(slow, "--summary", sum).status).toBe(1);
+        expect(run(slow, ["--summary", sum]).status).toBe(1);
         expect(fs.readFileSync(sum, "utf8")).toContain("perf:mobile");
       } finally {
         fs.rmSync(sum, { force: true });
@@ -561,6 +571,149 @@ describe("M5.1 #330: perf-gate (cổng ngân sách cho perf:mobile)", () => {
         encoding: "utf8",
       });
       expect(r.status).toBe(1);
+    });
+
+    describe("#3376: jsReportOnly cho JS p95 tuyệt đối của cặp cảnh quan (4 nhánh + giữ cứng chỉ số khác)", () => {
+      const pairSample = (over: Record<string, unknown> = {}) =>
+        ok("lac_ha-high-base", "high", {
+          pair: "lac_ha:high",
+          role: "base",
+          updateP95Ms: 22.4,
+          particles: 30,
+          emitters: 8,
+          heapMb: 40,
+          heapGcMb: 36,
+          ready: true,
+          tierActual: "high",
+          loadAvg1: 4.5,
+          ...over,
+        });
+
+      const pairBoth = (
+        baseOver: Record<string, unknown> = {},
+        candOver: Record<string, unknown> = {},
+      ) => [
+        pairSample(baseOver),
+        pairSample({
+          id: "lac_ha-high-cand",
+          role: "cand",
+          updateP95Ms: 22.5,
+          ...candOver,
+        }),
+      ];
+
+      it("nhánh 1 (pair + jsReportOnly + !strictJs): JS p95 vượt trần tuyệt đối chỉ cảnh báo, vẫn in số ở Job Summary", () => {
+        const ev = evaluatePerfResults([pairSample()], budget, {
+          timeSlack: 1.5,
+          jsReportOnly: true,
+          strictJs: false,
+        });
+        expect(ev.ok).toBe(true);
+        expect(ev.violations).toEqual([]);
+        expect(ev.warnings).toHaveLength(1);
+        expect(ev.warnings[0]).toContain("lac_ha-high-base");
+        expect(ev.warnings[0]).toContain("22.4");
+        expect(ev.warnings[0]).toContain("19.5");
+        const md = formatSummary(ev, { timeSlack: 1.5 });
+        expect(md).toContain("22.4 / 19.5 ms");
+        expect(md).toContain("⚠️ JS update p95 (ms)");
+      });
+
+      it("nhánh 2 (pair + jsReportOnly + strictJs): strictJs thắng jsReportOnly -> vẫn ĐỎ", () => {
+        const ev = evaluatePerfResults([pairSample()], budget, {
+          timeSlack: 1.5,
+          jsReportOnly: true,
+          strictJs: true,
+        });
+        expect(ev.ok).toBe(false);
+        expect(ev.violations.map((v) => v.metric)).toEqual(["JS update p95 (ms)"]);
+      });
+
+      it("nhánh 3 (không pair + jsReportOnly + !strictJs): perf:mobile KHÔNG hạ sang cảnh báo -> vẫn ĐỎ", () => {
+        const ev = evaluatePerfResults(
+          [ok("crowd-high-4x", "high", { updateP95Ms: 22.4, particles: 30, emitters: 8 })],
+          budget,
+          { timeSlack: 1.5, jsReportOnly: true, strictJs: false },
+        );
+        expect(ev.ok).toBe(false);
+        expect(ev.violations.map((v) => v.metric)).toEqual(["JS update p95 (ms)"]);
+      });
+
+      it("nhánh 4 (không pair + jsReportOnly + strictJs) và mặc định (pair + !jsReportOnly): vẫn ĐỎ", () => {
+        const nonPairStrict = evaluatePerfResults(
+          [ok("crowd-high-4x", "high", { updateP95Ms: 22.4, particles: 30, emitters: 8 })],
+          budget,
+          { timeSlack: 1.5, jsReportOnly: true, strictJs: true },
+        );
+        expect(nonPairStrict.ok).toBe(false);
+        const pairDefault = evaluatePerfResults([pairSample()], budget, { timeSlack: 1.5 });
+        expect(pairDefault.ok).toBe(false);
+        expect(pairDefault.violations.map((v) => v.metric)).toEqual(["JS update p95 (ms)"]);
+      });
+
+      it("giữ cứng mọi chốt khác khi jsReportOnly trên pair: draw call vượt trần hoặc updateP95Ms thiếu/sai kiểu vẫn ĐỎ", () => {
+        const badDraw = evaluatePerfResults(
+          [pairSample({ drawCallsP95: budget.runtime.tiers.high.drawCalls + 1 })],
+          budget,
+          { timeSlack: 1.5, jsReportOnly: true, strictJs: false },
+        );
+        expect(badDraw.ok).toBe(false);
+        expect(badDraw.violations.map((v) => v.metric)).toEqual(["draw call p95 mỗi khung"]);
+
+        const missingJs = evaluatePerfResults([pairSample({ updateP95Ms: undefined })], budget, {
+          timeSlack: 1.5,
+          jsReportOnly: true,
+          strictJs: false,
+        });
+        expect(missingJs.ok).toBe(false);
+        expect(missingJs.violations.map((v) => v.metric)).toEqual(["JS update p95 (ms)"]);
+      });
+
+      it("CLI nối PERF_JS_REPORT_ONLY / --js-report-only và PERF_STRICT_JS / --strict-js tới cả evaluatePerfResults", () => {
+        // Cặp nền + ứng viên vượt 19,5 ms (giống lượt 52192323327) nhưng draw call / heap / ready / tierActual đạt
+        const pair = pairBoth();
+        const softEnv = run(pair, ["--time-slack", "1.5"], {
+          PERF_JS_REPORT_ONLY: "1",
+          PERF_STRICT_JS: "0",
+        });
+        expect(softEnv.status, softEnv.stderr).toBe(0);
+        expect(softEnv.stdout).toContain("22.4 / 19.5 ms");
+        expect(softEnv.stdout).toContain("::warning::");
+
+        const softFlag = run(pair, ["--time-slack", "1.5", "--js-report-only"]);
+        expect(softFlag.status, softFlag.stderr).toBe(0);
+
+        const strictEnv = run(pair, ["--time-slack", "1.5"], {
+          PERF_JS_REPORT_ONLY: "1",
+          PERF_STRICT_JS: "1",
+        });
+        expect(strictEnv.status).toBe(1);
+        expect(strictEnv.stderr).toContain("✗ lac_ha-high-base: JS update p95 (ms) = 22.4");
+
+        // Không có pair (perf:mobile) dù PERF_JS_REPORT_ONLY=1 vẫn thoát mã 1
+        const mobileRes = run(
+          [ok("crowd-high-4x", "high", { updateP95Ms: 22.4, particles: 30, emitters: 8 })],
+          ["--time-slack", "1.5"],
+          { PERF_JS_REPORT_ONLY: "1" },
+        );
+        expect(mobileRes.status).toBe(1);
+
+        // Cặp có draw call vượt trần, ready=false hoặc tierActual lệch dù PERF_JS_REPORT_ONLY=1 vẫn thoát mã 1
+        const badReady = run(pairBoth({}, { ready: false }), ["--time-slack", "1.5"], {
+          PERF_JS_REPORT_ONLY: "1",
+        });
+        expect(badReady.status).toBe(1);
+        const badTier = run(pairBoth({}, { tierActual: "mid" }), ["--time-slack", "1.5"], {
+          PERF_JS_REPORT_ONLY: "1",
+        });
+        expect(badTier.status).toBe(1);
+        const badDraw = run(
+          pairBoth({ drawCallsP95: budget.runtime.tiers.high.drawCalls + 1 }),
+          ["--time-slack", "1.5"],
+          { PERF_JS_REPORT_ONLY: "1" },
+        );
+        expect(badDraw.status).toBe(1);
+      });
     });
   });
 });
