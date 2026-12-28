@@ -14,11 +14,12 @@ Giao thức **8 → 9** (`MIN_PROTOCOL_VERSION` giữ nguyên; không đổi `Do
   1. **Nâng máy chủ TRƯỚC khi phát APK mới (`#3201`, `#3380`):** APK Android không còn đóng gói `packs/nhac/` (~35 MB), nhạc tải từ máy chủ qua CORS chỉ đọc `/packs/nhac` + `origin-guard`. Nếu phát APK trước khi máy chủ có đường CORS `/packs/nhac`, app Android sẽ không tải được nhạc tệp và rơi về nhạc tổng hợp.
   2. **Giao thức 8 → 9 (`#3175`):** 10 trấn đổi sang khu dân cư nên cập nhật máy chủ và client web cùng lúc (client cũ đoán va chạm cũ ở chỗ nhà / tường sẽ bị giật về; `MIN_PROTOCOL_VERSION` giữ nguyên trừ khi người dùng quyết chặn bản cũ).
   3. **Bản chạy thật giữ nguyên mọi cờ** `.env.production` (chỉ đổi `TIEN_GIOI_TAG` khi người dùng đồng ý phát hành).
-- **Bằng chứng kiểm trước bản kế (`#3396`, đo trên `main` `d72879e0b`):**
+- **Bằng chứng kiểm trước bản kế (`#3396`, đo trên `main` `d72879e0b` / `cc3e516a7`):**
+  - CI `main` (`cc3e516a7`): XANH — lượt `52300093180`.
   - `npm run check:budget`: XANH — Tổng JS `568,37 / 600 KB` (dư `31,63 KB`), khởi động `175,74 / 220 KB`, `map-files 42,50 / 48 KB`, `ui-panels 42,51 / 45 KB`, `ui-sect-panel 9,49 / 11 KB`.
   - `npm run leak:test`: XANH — Textures `633 -> 633` (VRAM `31,40 MB`), GameObjects `316 -> 321`, Heap `62,2 -> 63,7 MB` (`+2,36% <= 10%`).
   - `soak` 10 phút nhiều bản đồ (`100` bot `--m7 --boss --sect`): XANH (`0` rớt bot, VmRSS `201,94 -> 210,47 -> 211,39 MB`, tăng sau warmup `+0,92 MB`, dốc `+0,14 MB/phút`, tick p95 TB `1,13 ms` / max `1,38 ms`, `0` overrun, loop lag p99 `52,6 ms`, WS TB `102 B/tick` / p95 `150 B/tick`, `0` lỗi `kiem-save`, `4/4` chiêu trùm `93` lượt, `935` lượt qua cổng phủ đủ `15/15` bản đồ + bí cảnh).
-  - `e2e.yml` đầy đủ 8/8 shard trên `main`: chờ gắn mã lượt chạy sau khi dispatch ở `#3396`.
+  - `e2e.yml` đầy đủ trên `main` (`cc3e516a7`): XANH **8/8 shard** — lượt `52301948574` (`18m35s–26m16s`).
 
 ### Người chơi
 
