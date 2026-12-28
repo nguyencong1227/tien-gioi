@@ -8,6 +8,7 @@ import {
   MIN_COLOR_BUCKETS,
   MIN_FRAME_STDDEV,
   analyzeCanvasFrame,
+  measureCanvasExpr,
 } from "./e2e-canvas2d.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -100,11 +101,71 @@ describe("e2e-canvas2d: phân tích khung hình Canvas2D (#2149, #3392)", () => 
     expect(s.mean).toBeLessThan(MAX_MEAN_LUMA);
   });
 
-  it("kịch bản e2e-canvas2d.ts phủ đủ các yêu cầu đường lùi Canvas2D của #3392 (không khớp nhầm comment)", () => {
+  it("biểu thức chạy trong trình duyệt (measureCanvasExpr) chạy độc lập không cần biến ngoài và cho kết quả trùng khớp analyzeCanvasFrame", () => {
+    const expr = measureCanvasExpr("mockCanvas");
+    // Không chứa trợ giúp nội bộ của trình biên dịch (như __name của esbuild keepNames khi chạy dưới tsx)
+    expect(expr).not.toContain("__name");
+    const evalInPage = (canvas: unknown) => {
+      // Đánh giá trong phạm vi cô lập như trang trình duyệt (chỉ có biến `mockCanvas`, không kế thừa biến module)
+      const fn = new Function("mockCanvas", `return ${expr};`);
+      return JSON.parse(String(fn(canvas)));
+    };
+    const makeMockCanvas = (w: number, h: number, data: Uint8ClampedArray) => ({
+      width: w,
+      height: h,
+      getContext: (kind: string) =>
+        kind === "2d" ? { getImageData: () => ({ data, width: w, height: h }) } : null,
+    });
+
+    const fourWhiteCorners = solidFrame(100, 100, 40, 50, 45);
+    for (const [x0, y0] of [
+      [0, 0],
+      [88, 0],
+      [0, 88],
+      [88, 88],
+    ] as const) {
+      for (let y = y0; y < y0 + 12; y++) {
+        for (let x = x0; x < x0 + 12; x++) {
+          const i = (y * 100 + x) * 4;
+          fourWhiteCorners[i] = 250;
+          fourWhiteCorners[i + 1] = 250;
+          fourWhiteCorners[i + 2] = 250;
+        }
+      }
+    }
+
+    // Khớp tuyệt đối trên nhiều mẫu khung hình: 1 màu, trắng xoá, đa sắc, 4 góc trắng
+    const cases: readonly [string, number, number, Uint8ClampedArray][] = [
+      ["đen trơn", 64, 64, solidFrame(64, 64, 0, 0, 0)],
+      ["trắng xoá", 64, 64, solidFrame(64, 64, 245, 245, 245)],
+      ["đa sắc độ", 128, 128, richFrame(128, 128)],
+      ["4 góc trắng", 100, 100, fourWhiteCorners],
+    ];
+    for (const [label, w, h, data] of cases) {
+      const expected = analyzeCanvasFrame(data, w, h);
+      const got = evalInPage(makeMockCanvas(w, h, data));
+      expect(got, `mẫu ${label}`).toEqual({ ok: true, ...expected });
+    }
+
+    // Trường hợp lỗi canvas null / kích thước 0 / không có context 2d
+    expect(evalInPage(null).ok).toBe(false);
+    expect(evalInPage({ width: 0, height: 0, getContext: () => null }).ok).toBe(false);
+    expect(evalInPage({ width: 64, height: 64, getContext: () => null }).ok).toBe(false);
+  });
+
+  it("kịch bản e2e-canvas2d.ts phủ đủ các yêu cầu đường lùi Canvas2D của #3392 và khẳng định hiệu ứng / chữ sát thương J/K (không khớp nhầm comment)", () => {
     const codeOnly = scriptSrc.replace(/^\s*\/\/.*$/gm, "");
     expect(codeOnly).toContain('"--disable-3d-apis"');
     expect(codeOnly).toContain("type === 1");
     expect(codeOnly).toContain("ensureClientDist(repoRoot)");
+    expect(codeOnly).toContain("analyzeCanvasFrameCore.toString()");
+    expect(codeOnly).toContain('textures.exists("fx-atlas")');
+    expect(codeOnly).toContain('bitmapFont.exists("fx-font")');
+    expect(codeOnly).toContain("activeSlashes");
+    expect(codeOnly).toContain("activeSwords");
+    expect(codeOnly).toContain('c.type === "BitmapText"');
+    expect(codeOnly).toContain("floatsCreated");
+    expect(codeOnly).toContain("floatsActive");
     expect(codeOnly).toContain('shape: "circle"');
     expect(codeOnly).toContain('shape: "cone"');
     expect(codeOnly).toContain('shape: "line"');

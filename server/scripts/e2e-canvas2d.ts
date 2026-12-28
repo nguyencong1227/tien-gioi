@@ -63,13 +63,16 @@ export interface CanvasFrameStats {
 }
 
 /**
- * Phân tích bộ đệm RGBA từ `ctx.getImageData(0, 0, w, h).data` của canvas 2D thật:
- * tính độ chói trung bình, độ chói 4 góc (12 % x 12 %), tỉ lệ điểm gần trắng, độ lệch chuẩn độ chói và số nhóm màu (lượng tử 4 bit/kênh) để nhận diện khung trống.
+ * Hàm thuần cốt lõi phân tích bộ đệm RGBA từ `ctx.getImageData(0, 0, w, h).data`:
+ * KHÔNG tham chiếu biến ngoài phạm vi để dùng chung một nguồn chân lý duy nhất cho cả Node (`analyzeCanvasFrame`)
+ * lẫn trình duyệt (`measureCanvasExpr` tuần tự hoá trực tiếp qua `.toString()`).
  */
-export function analyzeCanvasFrame(
+function analyzeCanvasFrameCore(
   data: Uint8ClampedArray | Uint8Array | readonly number[],
   w: number,
   h: number,
+  minStddev: number,
+  minBuckets: number,
 ): CanvasFrameStats {
   const n = w * h;
   if (n <= 0 || data.length < n * 4) {
@@ -84,7 +87,6 @@ export function analyzeCanvasFrame(
       isBlank: true,
     };
   }
-  const luma = (i: number) => 0.2126 * data[i]! + 0.7152 * data[i + 1]! + 0.0722 * data[i + 2]!;
   let sum = 0;
   let sumSq = 0;
   let white = 0;
@@ -94,12 +96,15 @@ export function analyzeCanvasFrame(
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4;
-      const yv = luma(i);
+      const r = data[i]!;
+      const g = data[i + 1]!;
+      const b = data[i + 2]!;
+      const yv = 0.2126 * r + 0.7152 * g + 0.0722 * b;
       sum += yv;
       sumSq += yv * yv;
-      if (data[i]! >= 235 && data[i + 1]! >= 235 && data[i + 2]! >= 235) white++;
+      if (r >= 235 && g >= 235 && b >= 235) white++;
       if (x % step === 0 && y % step === 0) {
-        const key = ((data[i]! >> 4) << 8) | ((data[i + 1]! >> 4) << 4) | (data[i + 2]! >> 4);
+        const key = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
         buckets.add(key);
       }
     }
@@ -110,17 +115,21 @@ export function analyzeCanvasFrame(
 
   const cw = Math.max(1, Math.floor(w * 0.12));
   const ch = Math.max(1, Math.floor(h * 0.12));
-  let cs = 0;
-  let cn = 0;
-  for (const [x0, y0] of [
+  const cornerOrigins = [
     [0, 0],
     [w - cw, 0],
     [0, h - ch],
     [w - cw, h - ch],
-  ] as const) {
+  ];
+  let cs = 0;
+  let cn = 0;
+  for (let k = 0; k < cornerOrigins.length; k++) {
+    const x0 = cornerOrigins[k]![0]!;
+    const y0 = cornerOrigins[k]![1]!;
     for (let y = y0; y < y0 + ch; y++) {
       for (let x = x0; x < x0 + cw; x++) {
-        cs += luma((y * w + x) * 4);
+        const ci = (y * w + x) * 4;
+        cs += 0.2126 * data[ci]! + 0.7152 * data[ci + 1]! + 0.0722 * data[ci + 2]!;
         cn++;
       }
     }
@@ -134,15 +143,27 @@ export function analyzeCanvasFrame(
     nearWhite: white / n,
     stddev,
     distinctBuckets,
-    isBlank: stddev < MIN_FRAME_STDDEV || distinctBuckets < MIN_COLOR_BUCKETS,
+    isBlank: stddev < minStddev || distinctBuckets < minBuckets,
   };
 }
 
 /**
- * Đo khung hình canvas 2D ngay trong trình duyệt (cùng công thức với `analyzeCanvasFrame` để tránh tuần tự hoá hàng triệu byte RGBA qua CDP).
+ * Phân tích bộ đệm RGBA từ `ctx.getImageData(0, 0, w, h).data` của canvas 2D thật:
+ * tính độ chói trung bình, độ chói 4 góc (12 % x 12 %), tỉ lệ điểm gần trắng, độ lệch chuẩn độ chói và số nhóm màu (lượng tử 4 bit/kênh) để nhận diện khung trống.
+ */
+export function analyzeCanvasFrame(
+  data: Uint8ClampedArray | Uint8Array | readonly number[],
+  w: number,
+  h: number,
+): CanvasFrameStats {
+  return analyzeCanvasFrameCore(data, w, h, MIN_FRAME_STDDEV, MIN_COLOR_BUCKETS);
+}
+
+/**
+ * Sinh biểu thức đo khung hình canvas 2D chạy ngay trong trình duyệt (dùng chính `analyzeCanvasFrameCore` để không nhân bản công thức và tránh tuần tự hoá hàng triệu byte RGBA qua CDP).
  * Nhận biểu thức JS trả về `HTMLCanvasElement | null`.
  */
-function measureCanvasExpr(canvasExpr: string): string {
+export function measureCanvasExpr(canvasExpr: string): string {
   return `(() => {
     const c = ${canvasExpr};
     if (!c || !c.width || !c.height) return JSON.stringify({ ok: false, why: "không thấy canvas hoặc kích thước 0" });
@@ -150,32 +171,8 @@ function measureCanvasExpr(canvasExpr: string): string {
     if (!ctx) return JSON.stringify({ ok: false, why: "không đọc được canvas 2D" });
     const w = c.width, h = c.height;
     const d = ctx.getImageData(0, 0, w, h).data;
-    const n = w * h;
-    const luma = (i) => 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
-    let sum = 0, sumSq = 0, white = 0;
-    const buckets = new Set();
-    const step = Math.max(1, Math.floor(Math.sqrt(n / 16000)));
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const i = (y * w + x) * 4;
-        const yv = luma(i);
-        sum += yv;
-        sumSq += yv * yv;
-        if (d[i] >= 235 && d[i + 1] >= 235 && d[i + 2] >= 235) white++;
-        if (x % step === 0 && y % step === 0) buckets.add(((d[i] >> 4) << 8) | ((d[i + 1] >> 4) << 4) | (d[i + 2] >> 4));
-      }
-    }
-    const mean = sum / n;
-    const stddev = Math.sqrt(Math.max(0, sumSq / n - mean * mean));
-    const cw = Math.max(1, Math.floor(w * 0.12)), ch = Math.max(1, Math.floor(h * 0.12));
-    let cs = 0, cn = 0;
-    for (const [x0, y0] of [[0, 0], [w - cw, 0], [0, h - ch], [w - cw, h - ch]])
-      for (let y = y0; y < y0 + ch; y++) for (let x = x0; x < x0 + cw; x++) { cs += luma((y * w + x) * 4); cn++; }
-    const distinctBuckets = buckets.size;
-    return JSON.stringify({
-      ok: true, w, h, mean, corners: cs / cn, nearWhite: white / n, stddev, distinctBuckets,
-      isBlank: stddev < ${MIN_FRAME_STDDEV} || distinctBuckets < ${MIN_COLOR_BUCKETS},
-    });
+    const analyze = ${analyzeCanvasFrameCore.toString()};
+    return JSON.stringify({ ok: true, ...analyze(d, w, h, ${MIN_FRAME_STDDEV}, ${MIN_COLOR_BUCKETS}) });
   })()`;
 }
 
@@ -397,6 +394,17 @@ async function main() {
         45000,
       );
       await assertCanvas2D("vào game thật");
+      const fxAssets = JSON.parse(
+        String(
+          await ev(
+            `JSON.stringify({ atlas: !!window.__scene.textures.exists("fx-atlas"), font: !!window.__scene.cache.bitmapFont.exists("fx-font") })`,
+          ),
+        ),
+      );
+      must(
+        fxAssets.atlas && fxAssets.font,
+        `thiếu tài nguyên hiệu ứng trên Canvas2D: ${JSON.stringify(fxAssets)}`,
+      );
       await waitFrames(T, 4);
       const startFrame = await measureFrame();
       must(
@@ -404,7 +412,7 @@ async function main() {
         `khung hình vào game trống (stddev=${startFrame.stddev.toFixed(1)}, buckets=${startFrame.distinctBuckets})`,
       );
       ok(
-        `vào game thật trên Canvas2D (${startFrame.w}x${startFrame.h}, stddev ${startFrame.stddev.toFixed(1)}, ${startFrame.distinctBuckets} nhóm màu)`,
+        `vào game thật trên Canvas2D (${startFrame.w}x${startFrame.h}, fx-atlas/fx-font đủ, stddev ${startFrame.stddev.toFixed(1)}, ${startFrame.distinctBuckets} nhóm màu)`,
       );
 
       // 2.2 Đánh quái thật + hiệu ứng + báo trước đòn 4 dáng (đường lùi Graphics thay shader WebGL)
@@ -429,25 +437,88 @@ async function main() {
       me.y = wildY;
       syncPublicPos(me);
       const mob = addMonster(world, "tho", me.x + 42, me.y);
+      // Giữ đủ máu để cả 2 đòn J (chém) và K (kiếm khí) đều trúng quái sống, xác nhận rõ từng hiệu ứng và chữ sát thương bay
+      mob.m.maxHp = 5000;
+      mob.m.hp = 5000;
       const mobMaxHp = mob.m.hp;
       world.mctrl.get(mob.id).nextWander = Infinity;
       world.ctrl.get(sid).lastHitAt = 0;
 
       await T.waitFor(
-        `(() => { const s = window.__scene; const sm = s.state.players.get(s.sid); return s.monsters.size === 1 && !!sm && Math.abs(sm.px - ${wildX}) <= 2 && Math.abs(sm.py - ${wildY}) <= 2; })()`,
+        `(() => { const s = window.__scene; const sm = s.state.players.get(s.sid); const ms = s.state.monsters.get(${JSON.stringify(mob.id)}); return s.monsters.size === 1 && s.monsters.has(${JSON.stringify(mob.id)}) && !!ms && ms.hp === ${mobMaxHp} && !!sm && Math.abs(sm.px - ${wildX}) <= 2 && Math.abs(sm.py - ${wildY}) <= 2; })()`,
         "người chơi và quái xuất hiện ngoài trấn",
       );
       await waitFrames(T, 3);
 
-      // Bấm J (đánh thường) + K (kiếm khí) qua phím thật
+      const fxBefore = JSON.parse(String(await ev(`JSON.stringify(window.__fx.stats())`))) as {
+        admitted: number;
+        floatsCreated: number;
+        emitters: number;
+      };
+
+      // Bấm J (đánh thường): khẳng định quái mất máu + dựng vệt chém + phát hạt hiệu ứng + hiện đúng chữ sát thương BitmapText của đòn J
       await pressKey(T, "j", "KeyJ", 74);
-      await sleep(250);
+      await T.waitFor(
+        `(() => {
+          const s = window.__scene, st = window.__fx.stats();
+          const ms = s.state.monsters.get(${JSON.stringify(mob.id)});
+          if (!ms || ms.hp >= ${mobMaxHp}) return false;
+          const dmgJ = ${mobMaxHp} - ms.hp;
+          const slashBuilt = (s.activeSlashes?.length || 0) + (s.slashPool?.length || 0) >= 1;
+          const dmgTextShown = s.children.list.some((c) => c.type === "BitmapText" && c.visible && c.text.includes(String(dmgJ)));
+          return slashBuilt && st.admitted > ${fxBefore.admitted} && st.emitters >= 1 && st.floatsCreated > ${fxBefore.floatsCreated} && st.floatsActive >= 1 && dmgTextShown;
+        })()`,
+        "phím J trúng quái và vẽ vệt chém + hạt + đúng chữ sát thương trên Canvas2D",
+      );
+      const afterJ = JSON.parse(
+        String(
+          await ev(
+            `JSON.stringify({
+              hp: window.__scene.state.monsters.get(${JSON.stringify(mob.id)})?.hp ?? 0,
+              st: window.__fx.stats(),
+              texts: window.__scene.children.list.filter((c) => c.type === "BitmapText" && c.visible && /\\d/.test(c.text)).map((c) => c.text),
+            })`,
+          ),
+        ),
+      ) as {
+        hp: number;
+        st: { admitted: number; floatsCreated: number; emitters: number };
+        texts: string[];
+      };
+
+      // Bấm K (kiếm khí): khẳng định quái mất thêm máu + dựng luồng kiếm khí + phát thêm hạt + hiện đúng chữ sát thương của đòn K
+      await sleep(150);
       await pressKey(T, "k", "KeyK", 75);
       await T.waitFor(
-        `(() => { const m = window.__scene.monsters.get(${JSON.stringify(mob.id)}); return !m || m.hp < ${mobMaxHp}; })()`,
-        "đánh quái trúng (mất máu / hạ quái) trên Canvas2D",
+        `(() => {
+          const s = window.__scene, st = window.__fx.stats();
+          const ms = s.state.monsters.get(${JSON.stringify(mob.id)});
+          if (!ms || ms.hp >= ${afterJ.hp}) return false;
+          const dmgK = ${afterJ.hp} - ms.hp;
+          const swordBuilt = (s.activeSwords?.length || 0) + (s.swordPool?.length || 0) >= 1;
+          const dmgTextShown = s.children.list.some((c) => c.type === "BitmapText" && c.visible && c.text.includes(String(dmgK)));
+          return swordBuilt && st.admitted > ${afterJ.st.admitted} && st.floatsActive >= 1 && dmgTextShown;
+        })()`,
+        "phím K trúng quái và vẽ kiếm khí + hạt + đúng chữ sát thương trên Canvas2D",
       );
-      ok("đánh quái thật bằng phím J/K tạo hiệu ứng + chữ sát thương bay trên Canvas2D");
+      const afterK = JSON.parse(
+        String(
+          await ev(
+            `JSON.stringify({
+              hp: window.__scene.state.monsters.get(${JSON.stringify(mob.id)})?.hp ?? 0,
+              st: window.__fx.stats(),
+              texts: window.__scene.children.list.filter((c) => c.type === "BitmapText" && c.visible && /\\d/.test(c.text)).map((c) => c.text),
+            })`,
+          ),
+        ),
+      ) as {
+        hp: number;
+        st: { admitted: number; floatsCreated: number; emitters: number };
+        texts: string[];
+      };
+      ok(
+        `phím J/K trên Canvas2D: HP quái ${mobMaxHp} -> ${afterJ.hp} -> ${afterK.hp}, hạt admitted ${fxBefore.admitted} -> ${afterJ.st.admitted} -> ${afterK.st.admitted} (${afterK.st.emitters} emitter), chữ sát thương [${afterJ.texts.join(",")}] / [${afterK.texts.join(",")}]`,
+      );
 
       // Phát đủ 4 dáng báo trước đòn (`circle`, vành khuyên `r0`, `cone`, `line`) + 1 đạn `bolt` qua đúng kênh máy chủ
       const warnMsgs = [
@@ -513,13 +584,16 @@ async function main() {
         await pressKey(T, "Escape", "Escape", 27);
         await T.waitFor(`!(${shown(modalId)})`, `đóng bảng ${label}`);
       }
-      // Bản đồ lớn (phím M): kiểm tra luôn canvas 2D vẽ bản đồ lớn không trống
+      // Bản đồ lớn (phím M): chờ theo điều kiện canvas 2D vẽ bản đồ lớn hoàn tất (thay vì đếm vài khung cố định dễ lệch nhịp vẽ lại)
       await pressKey(T, "m", "KeyM", 77);
       await T.waitFor(shown("map-modal"), "mở bảng Bản đồ lớn");
-      await waitFrames(T, 3);
-      const mapCanvasFrame = await measureFrame(
-        measureCanvasExpr(`document.querySelector("#map-modal canvas")`),
+      const mapCanvasExpr = measureCanvasExpr(`document.querySelector("#map-modal canvas")`);
+      await T.waitFor(
+        `(() => { const m = JSON.parse(${mapCanvasExpr}); return m.ok === true && !m.isBlank; })()`,
+        "canvas Bản đồ lớn vẽ xong và không trống",
+        5000,
       );
+      const mapCanvasFrame = await measureFrame(mapCanvasExpr);
       must(
         !mapCanvasFrame.isBlank,
         `canvas Bản đồ lớn trống (stddev=${mapCanvasFrame.stddev.toFixed(1)}, buckets=${mapCanvasFrame.distinctBuckets})`,
