@@ -146,10 +146,10 @@ import { decodePNG } from "./surface.mjs";
 import { COT_MAT, MA_MAT, MAT, matTile } from "./mat.mjs";
 import { MA_TOC_MOI } from "./dau-moi.mjs";
 import { MA_MAT_MOI_2 } from "./dau-moi-2.mjs";
-import { MA_MAT_LO_3 } from "./lo-3.mjs";
-import { MA_MAT_LO_4 } from "./lo-4.mjs";
-import { MA_MAT_LO_5 } from "./lo-5.mjs";
-import { MA_MAT_LO_6 } from "./lo-6.mjs";
+import { KIEM_LO_3, KIEM_LO_3_MAU, MA_MAT_LO_3 } from "./lo-3.mjs";
+import { KIEM_LO_4, KIEM_LO_4_MAU, MA_MAT_LO_4 } from "./lo-4.mjs";
+import { KIEM_LO_5, KIEM_LO_5_MAU, MA_MAT_LO_5 } from "./lo-5.mjs";
+import { KIEM_LO_6, KIEM_LO_6_MAU, MA_MAT_LO_6 } from "./lo-6.mjs";
 import { MA_TOC, TOC, tocSau, tocTruoc } from "./toc.mjs";
 
 const repo = (rel: string) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
@@ -901,7 +901,26 @@ describe("kiếm theo vũ khí đang cầm + ngoại trang (L3, #2001)", () => {
 
   it("đủ MỌI vũ khí của shared + mọi mã ô `weaponSkin`; ngoại trang có màu riêng; kiếm 1 giữ nguyên mẫu L0", () => {
     const vk = Object.values(ITEM_BY_ID).filter((i) => i.equip?.slot === "weapon");
-    const nt = COSMETICS.filter((c) => c.slot === "weaponSkin").map((c) => String(c.code));
+    // Vũ khí lô 3-6 (mã 8-31, #2999) mở bán dần: mã nào vào `COSMETICS` thì phải có hình, có màu và đúng `id` của bảng hình; KHÔNG chép sang `SHOP`.
+    // Khung của các lô này KHÔNG xét ở tệp này: gói v2 trong game có lề ô, `client/src/gfx/avatar/compose-pad.test.ts` đo mọi vũ khí trên lề thật.
+    const lo: Record<string, { id: string }> = {
+      ...KIEM_LO_3,
+      ...KIEM_LO_4,
+      ...KIEM_LO_5,
+      ...KIEM_LO_6,
+    };
+    const loMau: Record<string, number[]> = {
+      ...KIEM_LO_3_MAU,
+      ...KIEM_LO_4_MAU,
+      ...KIEM_LO_5_MAU,
+      ...KIEM_LO_6_MAU,
+    };
+    const skin = COSMETICS.filter((c) => c.slot === "weaponSkin");
+    for (const c of skin.filter((x) => x.code in lo)) {
+      expect(lo[c.code]!.id, c.id).toBe(c.id);
+      expect(loMau[c.code], c.id).toHaveLength(2);
+    }
+    const nt = skin.map((c) => String(c.code)).filter((m) => !(m in lo));
     expect(vk.length).toBeGreaterThan(0);
     expect([...MA_KIEM, ...MA_SHOP.weaponSkin!].sort()).toEqual(
       ["1", ...nt, ...vk.map((i) => i.id)].sort(),
