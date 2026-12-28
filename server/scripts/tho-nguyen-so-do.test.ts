@@ -18,7 +18,7 @@ describe("parseLifeMeasure", () => {
     expect(m).toEqual({ realm: 2, ageMy: 60_000, outMs: [1, 2, 3], playMs: 1000 });
   });
 
-  it("nhân vật cũ KHÔNG có life → null", () => {
+  it("nhân vật cũ KHÔNG có life → null (docstring khớp mã)", () => {
     expect(parseLifeMeasure({ name: "A", realm: 1 })).toBeNull();
     expect(parseLifeMeasure({})).toBeNull();
     expect(parseLifeMeasure(null)).toBeNull();
@@ -46,7 +46,7 @@ describe("parseLifeMeasure", () => {
 });
 
 describe("parseAuditLine", () => {
-  it("parse dòng audit life.realm", () => {
+  it("parse dòng audit life.realm (không có why → why=null, coi breakthrough)", () => {
     const line = JSON.stringify({
       t: 1,
       audit: 1,
@@ -56,25 +56,74 @@ describe("parseAuditLine", () => {
       playMs: 100,
       age: 40,
     });
-    expect(parseAuditLine(line)).toEqual({ realm: 3, outMs: 42, playMs: 100, age: 40 });
+    expect(parseAuditLine(line)).toEqual({
+      realm: 3,
+      why: null,
+      outMs: 42,
+      playMs: 100,
+      age: 40,
+    });
+  });
+
+  it("giữ lại why=breakthrough / reset (A#1, C#1)", () => {
+    const br = JSON.stringify({
+      ev: "life.realm",
+      realm: 2,
+      why: "breakthrough",
+      outMs: 5,
+      playMs: 6,
+      age: 30,
+    });
+    const rs = JSON.stringify({
+      ev: "life.realm",
+      realm: 2,
+      why: "reset",
+      outMs: 5,
+      playMs: 6,
+      age: 30,
+    });
+    expect(parseAuditLine(br)).toEqual({
+      realm: 2,
+      why: "breakthrough",
+      outMs: 5,
+      playMs: 6,
+      age: 30,
+    });
+    expect(parseAuditLine(rs)).toEqual({ realm: 2, why: "reset", outMs: 5, playMs: 6, age: 30 });
+  });
+
+  it("A#3: sự kiện hỏng cảnh giới → bỏ dòng (KHÔNG về Phàm Nhân)", () => {
+    expect(
+      parseAuditLine(JSON.stringify({ ev: "life.realm", realm: 99, outMs: 1, playMs: 1, age: 1 })),
+    ).toBeNull();
+    expect(
+      parseAuditLine(JSON.stringify({ ev: "life.realm", realm: -1, outMs: 1, playMs: 1, age: 1 })),
+    ).toBeNull();
+    // realm KHÔNG nguyên → bỏ.
+    expect(
+      parseAuditLine(JSON.stringify({ ev: "life.realm", realm: 1.5, outMs: 1, playMs: 1, age: 1 })),
+    ).toBeNull();
   });
 
   it("bỏ qua dòng KHÔNG phải life.realm", () => {
     expect(parseAuditLine(JSON.stringify({ ev: "soul.limbo", realm: 1 }))).toBeNull();
     expect(parseAuditLine("không phải json")).toBeNull();
     expect(parseAuditLine("")).toBeNull();
-    // Dòng chứa chuỗi "life.realm" nhưng JSON khác ev → null
+    // Dòng chứa chuỗi "life.realm" nhưng JSON khác ev → null.
     expect(parseAuditLine(JSON.stringify({ ev: "room.join", note: "life.realm note" }))).toBeNull();
   });
 });
 
 describe("calcStats", () => {
-  it("mảng rỗng → toàn 0", () => {
-    expect(calcStats([])).toEqual({ min: 0, max: 0, median: 0, mean: 0 });
+  it("mảng rỗng → count 0 + toàn 0", () => {
+    expect(calcStats([])).toEqual({ count: 0, min: 0, max: 0, median: 0, mean: 0 });
   });
-  it("min/max/median/mean đúng", () => {
+  it("count/min/max/median/mean đúng", () => {
     const s = calcStats([3, 1, 2, 4]);
-    expect(s).toEqual({ min: 1, max: 4, median: 2.5, mean: 2.5 });
+    expect(s).toEqual({ count: 4, min: 1, max: 4, median: 2.5, mean: 2.5 });
+  });
+  it("mảng lẻ → median là phần giữa", () => {
+    expect(calcStats([5, 1, 3])).toEqual({ count: 3, min: 1, max: 5, median: 3, mean: 3 });
   });
 });
 
@@ -86,7 +135,9 @@ describe("measureThoNguyen", () => {
       // Trúc Cơ: lớn tuổi, ngoài trấn chiếm phần lớn.
       { realm: 2, ageMy: 60_000, outMs: [0, 0, 10_000_000, 0, 0, 0], playMs: 18_000_000 },
     ],
-    lifeRealmEvents: [{ realm: 2, outMs: 10_000_000, playMs: 18_000_000, age: 76 }],
+    lifeRealmEvents: [
+      { realm: 2, why: "breakthrough", outMs: 10_000_000, playMs: 18_000_000, age: 76 },
+    ],
   };
 
   it("gộp outMs theo cảnh giới qua mọi nhân vật", () => {
@@ -97,6 +148,29 @@ describe("measureThoNguyen", () => {
     expect(r0?.ms).toBe(60_000);
     expect(r2?.ms).toBe(10_000_000);
     expect(r.totalOutMs).toBe(10_060_000);
+  });
+
+  it("C#2: perPlayer = phân bố ms theo nhân vật CÓ outMs[i] > 0", () => {
+    const r = measureThoNguyen({
+      players: [
+        { realm: 1, ageMy: 0, outMs: [100, 1_000], playMs: 1_000_000 },
+        { realm: 1, ageMy: 0, outMs: [100, 3_000], playMs: 1_000_000 },
+        { realm: 1, ageMy: 0, outMs: [0, 0], playMs: 1_000_000 }, // outMs[1]=0 → KHÔNG tính
+      ],
+      lifeRealmEvents: [],
+    });
+    const d = r.outMsByRealm.find((x) => x.realm === 1)!;
+    // chỉ 2 nhân vật có outMs[1] > 0: [1_000, 3_000].
+    expect(d.perPlayer).toEqual({ count: 2, min: 1_000, max: 3_000, median: 2_000, mean: 2_000 });
+    expect(d.ms).toBe(4_000); // tổng chỉ tính outMs[1]
+  });
+
+  it("C#3: tên cảnh giới = REALMS[i].name, KHÔNG kèm bậc nhỏ", () => {
+    const r = measureThoNguyen(base);
+    for (const d of r.outMsByRealm) expect(d.name).toBe(REALMS[d.realm].name);
+    for (const h of r.hrsByRealm) expect(h.name).toBe(REALMS[h.realm].name);
+    // Trúc Cơ = "Trúc Cơ" (KHÔNG phải "Trúc Cơ Tầng ...").
+    expect(r.hrsByRealm[0].name).toBe("Trúc Cơ");
   });
 
   it("tuổi = START_AGE + floor(ageMy/1000), nhóm theo cảnh giới", () => {
@@ -142,13 +216,77 @@ describe("measureThoNguyen", () => {
     expect(r.inTownRatio.min).toBe(0);
   });
 
+  it("A#2: loại nhân vật không tích outMs / Luyện Hư khỏi tỉ lệ trong trấn", () => {
+    const r = measureThoNguyen({
+      players: [
+        { realm: 0, ageMy: 0, outMs: [100_000], playMs: 1_000_000 }, // đủ điều kiện
+        { realm: 1, ageMy: 0, outMs: [], playMs: 1_000_000 }, // outMs = 0 → loại (chơi khi cờ tắt)
+        { realm: 6, ageMy: 0, outMs: [], playMs: 1_000_000 }, // Luyện Hư → loại
+      ],
+      lifeRealmEvents: [],
+    });
+    expect(r.inTownExcluded).toBe(2);
+    expect(r.inTownRatio.count).toBe(1); // chỉ 1 nhân vật đủ điều kiện
+    // (1_000_000 − 100_000)/1_000_000 = 0.9.
+    expect(r.inTownRatio.mean).toBeCloseTo(0.9, 5);
+  });
+
+  it("hrsByRealm: H_r từ audit breakthrough (outMs + tuổi theo cảnh giới)", () => {
+    const r = measureThoNguyen(base);
+    const h = r.hrsByRealm.find((x) => x.realm === 2)!;
+    expect(h.count).toBe(1);
+    expect(h.name).toBe("Trúc Cơ");
+    expect(h.outMs.mean).toBe(10_000_000);
+    expect(h.age.mean).toBe(76);
+  });
+
+  it("A#1/C#1: reset (mất kiếp) đếm riêng, KHÔNG vào H_r", () => {
+    const r = measureThoNguyen({
+      players: [],
+      lifeRealmEvents: [
+        { realm: 2, why: "breakthrough", outMs: 10_000_000, playMs: 18_000_000, age: 76 },
+        { realm: 2, why: "reset", outMs: 2_000_000, playMs: 18_000_000, age: 76 },
+      ],
+    });
+    expect(r.resets.count).toBe(1);
+    expect(r.resets.byRealm[2]).toBe(1);
+    // chỉ breakthrough đóng góp H_r Trúc Cơ (KHÔNG gộp 2_000_000 của reset).
+    const h = r.hrsByRealm.find((x) => x.realm === 2)!;
+    expect(h.count).toBe(1);
+    expect(h.outMs.mean).toBe(10_000_000);
+  });
+
+  it("đột biến: đổi breakthrough → reset làm hrsByRealm giảm / resets tăng (test có răng)", () => {
+    const before = measureThoNguyen(base);
+    const mutated: ThoNguyenSample = {
+      players: base.players,
+      lifeRealmEvents: base.lifeRealmEvents.map((e) =>
+        e.realm === 2 && e.why === "breakthrough" ? { ...e, why: "reset" } : e,
+      ),
+    };
+    const after = measureThoNguyen(mutated);
+    expect(after.resets.count).not.toBe(before.resets.count);
+    // breakthrough bị chuyển → Trúc Cơ KHÔNG còn H_r.
+    expect(after.hrsByRealm.find((x) => x.realm === 2)).toBeUndefined();
+  });
+
+  it("đột biến: đổi lifeRealmEvents → hrsByRealm thay đổi (test có răng)", () => {
+    const before = measureThoNguyen(base).hrsByRealm.find((x) => x.realm === 2)!.outMs.mean;
+    const mutated: ThoNguyenSample = {
+      players: base.players,
+      lifeRealmEvents: [
+        { realm: 2, why: "breakthrough", outMs: 5_000_000, playMs: 18_000_000, age: 76 },
+      ],
+    };
+    const after = measureThoNguyen(mutated).hrsByRealm.find((x) => x.realm === 2)!.outMs.mean;
+    expect(after).not.toBe(before);
+    expect(after).toBe(5_000_000);
+  });
+
   it("đột biến: đổi outMs cảnh giới 2 → phân bố đổi (test có răng)", () => {
     const before = measureThoNguyen(base);
     const mutated: ThoNguyenSample = {
-      players: [
-        base.players[0],
-        { ...base.players[1], outMs: [0, 0, 2_000_000, 0, 0, 0] }, // giảm outMs cảnh giới 2
-      ],
+      players: [base.players[0], { ...base.players[1], outMs: [0, 0, 2_000_000, 0, 0, 0] }],
       lifeRealmEvents: [],
     };
     const after = measureThoNguyen(mutated);
@@ -176,18 +314,22 @@ describe("sampleData", () => {
     for (const p of s.players) {
       expect(Object.keys(p).sort()).toEqual(["ageMy", "outMs", "playMs", "realm"]);
     }
+    // Mọi LifeRealmEvent có why (breakthrough/reset) — KHÔNG có field tên.
+    for (const e of s.lifeRealmEvents) {
+      expect(Object.keys(e).sort()).toEqual(["age", "outMs", "playMs", "realm", "why"]);
+    }
   });
 
   it("chạy đo trên mẫu cho báo cáo hợp lệ", () => {
     const r = measureThoNguyen(sampleData());
-    expect(r.playerCount).toBe(3);
+    expect(r.playerCount).toBe(4); // 3 tích cực + tatCo (outMs = [])
     expect(r.totalOutMs).toBeGreaterThan(0);
-    expect(r.lifeRealmEvents).toBe(1);
+    expect(r.lifeRealmEvents).toBe(4); // 3 breakthrough + 1 reset
+    expect(r.resets.count).toBe(1); // 1 mất kiếp (Trúc Cơ)
+    expect(r.inTownExcluded).toBe(1); // tatCo (outMs = []) bị loại
     // Có cảnh giới Phàm Nhân, Luyện Khí, Trúc Cơ.
     expect(r.ageByRealm.map((a) => a.realm).sort()).toEqual([0, 1, 2]);
-    // Mọi cảnh giới trong dải THO_NO_MAX_REALM đều có tên hợp lệ.
-    for (const d of r.outMsByRealm) {
-      expect(REALMS[d.realm]).toBeTruthy();
-    }
+    // Tên cảnh giới = REALMS[i].name (C#3).
+    for (const d of r.outMsByRealm) expect(d.name).toBe(REALMS[d.realm].name);
   });
 });
