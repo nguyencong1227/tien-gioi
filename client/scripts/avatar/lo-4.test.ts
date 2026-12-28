@@ -45,18 +45,15 @@ const TOC_HET = [...MA_TOC, ...MA_TOC_MOI, ...MA_TOC_MOI_2, ...MA_TOC_LO_3, ...M
 const MAT_HET = [...MA_MAT, ...MA_MAT_MOI, ...MA_MAT_MOI_2, ...MA_MAT_LO_3, ...MA_MAT_LO_4];
 const day = (p: Diem[]) => Math.max(...p.map((q) => q[1]));
 
-it("mã nối tiếp các lô trước, chưa có trong `COSMETICS`, mỗi giới ba kiểu tóc, mỗi vũ khí / phụ kiện một cặp màu", () => {
+it("mã nối tiếp các lô trước, tóc chưa có trong `COSMETICS`, mỗi giới ba kiểu tóc, mỗi vũ khí / phụ kiện một cặp màu", () => {
   expect(MA_TOC_LO_4).toEqual([27, 28, 29, 30, 31, 32]);
   expect(MA_KIEM_LO_4).toEqual(["14", "15", "16", "17", "18", "19"]);
   expect(Object.keys(KIEM_LO_4_MAU)).toEqual(MA_KIEM_LO_4);
   expect(MA_MAT_LO_4).toEqual([25, 26, 27, 28, 29, 30]);
   expect(MA_PHU_KIEN_4).toEqual(["15", "16", "17", "18"]);
   expect(Object.keys(PHU_KIEN_4_MAU)).toEqual(MA_PHU_KIEN_4);
-  // Phụ kiện lô 4 + mặt lô 13-42 (#2999) ĐÃ nối `COSMETICS`; chỉ kiểm tóc / vũ khí CHƯA nối.
-  for (const [o, ds] of [
-    ["hair", MA_TOC_LO_4],
-    ["weaponSkin", MA_KIEM_LO_4.map(Number)],
-  ] as const)
+  // Phụ kiện lô 4 + mặt lô 13-42 (#2999) ĐÃ nối `COSMETICS`; vũ khí nối dần, `avatar.test.ts` canh id + màu; chỉ kiểm tóc CHƯA nối.
+  for (const [o, ds] of [["hair", MA_TOC_LO_4]] as const)
     for (const c of COSMETICS.filter((k) => k.slot === o)) expect(ds).not.toContain(c.code);
   for (const g of ["nam", "nu"])
     expect(Object.values(TOC_LO_4).filter((d: any) => d.cho === g)).toHaveLength(3);
