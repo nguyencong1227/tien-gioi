@@ -1,15 +1,19 @@
 // KỲ NGỘ dọc đường (QUYET_DINH_M3 mục 121 B1; `docs/THIET_KE_DOT_5.md`): máy chủ chọn sự kiện, hỏi chủ, giải quyết lựa chọn, nhớ hồi / cờ.
 // Đồng hồ là THỜI GIAN CHƠI của kiếp (`life.playMs`): đăng nhập lại không rút ngắn hồi. Hộp thoại không khoá người chơi: hết giờ hoặc bị đánh thì đóng, không hậu quả.
-// Lát này CHƯA làm đánh tàn hồn (`fight`), suy yếu (`weakenMs`) và chỉ số thức hải (`stat`): sự kiện dùng chúng bị bỏ qua khi chọn (`supported`).
+// `fight` sinh một quái RIÊNG của người đó (chỉ chủ đánh được và chỉ nhắm chủ; không tu vi / đồ / nhiệm vụ): thắng -> `ok`, thua / bỏ đi / quá giờ -> `fail`. Đang đánh mà sắp gục thì KHÔNG mất kiếp (`kyNgoFall`).
+// CHƯA làm suy yếu (`weakenMs`) và chỉ số thức hải (`stat`): sự kiện dùng chúng bị bỏ qua khi chọn (`supported`).
 import {
   ITEM_BY_ID,
   KY_NGO_COIN_DAY_CAP,
   KY_NGO_COIN_MAX,
   KY_NGO_TU_VI_PCT_MAX,
+  MONSTER_BY_ID,
+  PLAYER_RADIUS,
   REALMS,
   dayKey,
   type KetCucKyNgo,
   type KyNgoOfferMsg,
+  type LuaChonKyNgo,
   type SuKienKyNgo,
 } from "@tien-gioi/shared";
 import type { Player } from "../schema";
@@ -17,6 +21,7 @@ import type { PlayerCtrl, World } from "../world";
 import { fighting } from "./ambush";
 import { giveItem } from "./inventory";
 import { byId } from "./lookup";
+import { placeMonster } from "./monster-place";
 import { gainExp } from "./progression";
 import { changeCoin } from "./wallet";
 
@@ -28,6 +33,13 @@ export const KY_NGO_RETRY_MS = 30_000;
 export const KY_NGO_OFFER_MS = 60_000;
 /** Trần số id nhớ trong hồ sơ (file hỏng không phình vô hạn). */
 const MEMORY_MAX = 500;
+
+/** Đi xa chỗ bắt đầu quá chừng này (px) coi là bỏ chạy. */
+export const KY_NGO_FIGHT_LEASH = 600;
+export const KY_NGO_FIGHT_MS = 120_000;
+/** Khí huyết sau khi gục trong trận kỳ ngộ, và hộ thể ngắn để đứng dậy rút đi. */
+export const KY_NGO_FALL_HP_PCT = 30;
+export const KY_NGO_FALL_SHIELD_MS = 3_000;
 
 export interface KyNgoRuntime {
   events: readonly SuKienKyNgo[];
@@ -54,6 +66,14 @@ export interface KyNgoCtrl {
   /** Bản đã làm sạch của `save.kyNgo`. */
   mem: KyNgoSave;
   offer?: { event: SuKienKyNgo; openedAt: number };
+  fight?: {
+    monsterId: string;
+    event: SuKienKyNgo;
+    choice: LuaChonKyNgo;
+    startedAt: number;
+    x: number;
+    y: number;
+  };
 }
 
 const num = (v: unknown, max: number): number =>
@@ -97,6 +117,7 @@ export function sanitizeKyNgo(raw: unknown, lifeId: string, playMs: number): KyN
 function ctrlOf(w: World, sid: string, c: PlayerCtrl): KyNgoCtrl {
   if (c.kyNgo && c.kyNgo.mem.life === c.lifeId) return c.kyNgo;
   if (c.kyNgo?.offer) w.events.kyNgoOffer(sid, null); // sang kiếp mới: hộp của kiếp cũ không được kẹt trên client
+  if (c.kyNgo?.fight) removeFoe(w, c.kyNgo);
   c.kyNgo = { mem: sanitizeKyNgo(c.save.kyNgo, c.lifeId, c.life.playMs) };
   c.save = { ...c.save, kyNgo: c.kyNgo.mem };
   return c.kyNgo;
@@ -105,10 +126,19 @@ function ctrlOf(w: World, sid: string, c: PlayerCtrl): KyNgoCtrl {
 const outcomes = (e: SuKienKyNgo): KetCucKyNgo[] =>
   e.choices.flatMap((c) => (c.fail ? [c.ok, c.fail] : [c.ok]));
 
+/** Loài hợp làm tàn hồn một đấu một: có trong bảng và không phải trùm (trùm có chiêu / quái con riêng). */
+function fightable(monsterId: string): boolean {
+  const def = byId(MONSTER_BY_ID, monsterId);
+  return def !== undefined && def.boss !== true;
+}
+
 /** Sự kiện lát này giải quyết được trọn vẹn (không hứa thứ máy chủ chưa trao). */
 export function supported(e: SuKienKyNgo): boolean {
+  const hasFight = e.choices.some((c) => c.fight);
   return (
-    e.choices.every((c) => !c.fight) &&
+    // Trong trấn (`noi: "tran"`) là khu an toàn: quái không nhắm được (`monsters.ts` gỡ mục tiêu ngay), sự kiện có fight sẽ kẹt
+    !(hasFight && e.noi === "tran") &&
+    e.choices.every((c) => !c.fight || fightable(c.fight.monsterId)) &&
     outcomes(e).every((k) => k.weakenMs === undefined && k.stat === undefined)
   );
 }
@@ -187,11 +217,82 @@ function close(w: World, sid: string, k: KyNgoCtrl): void {
   w.events.kyNgoOffer(sid, null);
 }
 
+function removeFoe(w: World, k: KyNgoCtrl): void {
+  if (!k.fight) return;
+  w.state.monsters.delete(k.fight.monsterId);
+  w.mctrl.delete(k.fight.monsterId);
+  k.fight = undefined;
+}
+
+function startFight(
+  w: World,
+  sid: string,
+  p: Player,
+  k: KyNgoCtrl,
+  event: SuKienKyNgo,
+  choice: LuaChonKyNgo,
+): void {
+  const def = MONSTER_BY_ID[choice.fight!.monsterId]!;
+  // cạnh người chơi; vướng vật cản thì đứng ngay chỗ người chơi
+  const spawnX = [64, -64]
+    .map((d) => p.x + d)
+    .find((sx) => !w.map.circleBlocked(sx, p.y, PLAYER_RADIUS));
+  const monsterId = placeMonster(w, def, spawnX ?? p.x, p.y);
+  const mc = w.mctrl.get(monsterId)!;
+  mc.kyNgo = sid;
+  mc.target = sid;
+  k.fight = { monsterId, event, choice, startedAt: w.now, x: p.x, y: p.y };
+}
+
+/** Kết thúc trận: gỡ quái (nếu còn) và trao đúng một kết cục. */
+function endFight(w: World, sid: string, p: Player, k: KyNgoCtrl, won: boolean): void {
+  const f = k.fight;
+  if (!f) return;
+  removeFoe(w, k);
+  grant(w, sid, p, k.mem, won ? f.choice.ok : f.choice.fail!);
+  w.audit?.("kyNgo.fight", { name: p.name, event: f.event.id, won });
+}
+
+/** Quái của trận kỳ ngộ vừa bị hạ (gọi từ `killMonster`). */
+export function kyNgoWon(w: World, sid: string, monsterId: string): void {
+  const k = w.ctrl.get(sid)?.kyNgo;
+  const p = w.state.players.get(sid);
+  if (p && k?.fight?.monsterId === monsterId) endFight(w, sid, p, k, true);
+}
+
+/** Đòn chí tử lúc đang trong trận kỳ ngộ (từ BẤT KỲ nguồn nào): thua trận, không mất kiếp. Trả `true` nếu đã đỡ. */
+export function kyNgoFall(w: World, sid: string, p: Player, c: PlayerCtrl): boolean {
+  if (!c.kyNgo?.fight) return false;
+  p.hp = Math.max(1, Math.round((p.maxHp * KY_NGO_FALL_HP_PCT) / 100));
+  c.shieldUntil = Math.max(c.shieldUntil ?? 0, w.now + KY_NGO_FALL_SHIELD_MS);
+  w.shielded.add(sid);
+  endFight(w, sid, p, c.kyNgo, false);
+  return true;
+}
+
+/** Rời phòng giữa trận: chỉ gỡ quái, không kết cục (hồi đã tính lúc hỏi). */
+export function kyNgoLeave(w: World, sid: string): void {
+  const k = w.ctrl.get(sid)?.kyNgo;
+  if (k) removeFoe(w, k);
+}
+
 /** Gọi mỗi tick cho mỗi người đang chơi (đường nóng: khi chưa đến hạn chỉ so hai số). */
 export function tickKyNgo(w: World, sid: string, p: Player, c: PlayerCtrl): void {
   const rt = w.kyNgo;
   if (rt === null) return;
   const k = ctrlOf(w, sid, c);
+  const f = k.fight;
+  if (f) {
+    const fled =
+      w.ghosts.has(sid) ||
+      interrupted(w, sid, p, c, Infinity) ||
+      w.map.inSafe(p.x, p.y, 20) || // vào khu an toàn: quái gỡ mục tiêu ngay (monsters.ts), không để đứng im ăn đòn miễn phí
+      Math.hypot(p.x - f.x, p.y - f.y) > KY_NGO_FIGHT_LEASH ||
+      w.now - f.startedAt >= KY_NGO_FIGHT_MS ||
+      !w.mctrl.has(f.monsterId);
+    if (fled) endFight(w, sid, p, k, false);
+    return;
+  }
   const o = k.offer;
   if (o) {
     if (w.now - o.openedAt >= KY_NGO_OFFER_MS || interrupted(w, sid, p, c, o.openedAt))
@@ -236,7 +337,8 @@ export function onKyNgoChoose(w: World, sid: string, m: unknown): void {
   const choice = event.choices.find((ch) => ch.id === choiceId)!;
   close(w, sid, k);
   if (event.oncePerLife && !k.mem.done.includes(event.id)) k.mem.done.push(event.id);
-  grant(w, sid, p, k.mem, choice.ok);
+  if (choice.fight) startFight(w, sid, p, k, event, choice);
+  else grant(w, sid, p, k.mem, choice.ok);
   w.audit?.("kyNgo.choose", { name: p.name, event: event.id, choice: choice.id });
 }
 

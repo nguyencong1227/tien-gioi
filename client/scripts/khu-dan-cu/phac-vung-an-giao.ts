@@ -21,7 +21,7 @@ export const THUA: Diem = [24.5, 9.5];
 export const VUNG_QUAI: readonly (readonly [ten: string, tam: Diem, rx: number, ry: number])[] = [
   ["Bờ hồ vực phía tây", [9, 30], 3, 6],
   ["Bờ hồ vực phía đông", [40, 30], 3, 6],
-  ["Thất rồng tổ", [24.5, 12], 9, 3],
+  ["Thất rồng tổ", [24.5, 10.5], 9, 2.5],
 ];
 
 /** Vật đặt tay: tên hàm vẽ, chân (ô), tham số, ô chặn [x, y, rộng, sâu]. */
@@ -56,6 +56,7 @@ function o(x: number, y: number): T {
   const n = 0.045 * Math.sin(x * 0.9 + y * 0.4) + 0.045 * Math.sin(y * 1.1 - x * 0.5); // mép hang lượn nhẹ
   if (x < 2 || y < 2 || x >= W - 2 || y >= H - 2) return T.Rock;
   if (x >= 23 && x <= 25 && y >= 15 && y <= 41) return T.Stone; // trục cửa vực, cầu, lối nam
+  if (x >= 21 && x <= 27 && y < 6) return T.Rock; // sau sọ rồng: hình che kín người nên không cho đứng
   if (bau(x, y, [24.5, 10.5], 14, 6.6) + n < 1) return T.Stone; // thất rồng tổ
   if (y < 20) return T.Rock;
   if (bau(x, y, [24.5, 30], 12.5, 6.4) + n < 1) return T.Water;

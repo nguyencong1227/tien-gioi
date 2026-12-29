@@ -24,6 +24,7 @@ function strike(w: World, id: string, m: Monster, mc: MonsterCtrl, x: number, y:
   // Gom trước rồi mới gây sát thương: `hurtPlayer` có thể làm người chơi chết / đổi `w.state.players` (luân hồi)
   const hit: string[] = [];
   w.state.players.forEach((p, sid) => {
+    if (mc.kyNgo !== undefined && mc.kyNgo !== sid) return; // quái kỳ ngộ: chỉ chủ bị trúng (mục 121 B1)
     if (w.map.inSafe(p.x, p.y, 20)) return;
     if (Math.hypot(p.x - x, p.y - y) <= reach) hit.push(sid);
   });
