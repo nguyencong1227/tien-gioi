@@ -4,8 +4,8 @@
 //  3. Hạ xuống bậc Thấp giữa chừng (đang đứng trên đảo): ảnh gỡ hết, mặt đảo vẽ phẳng, vẫn đi tiếp được; lên lại thì ảnh trở lại.
 //  4. Khung điện thoại 390x844: ảnh hiện, nhân vật nằm trong màn hình.
 // Chạy: `npm run build -w client && npm run e2e:dao-bay -w server [-- --slow-frame <ms>]` (cần google-chrome). `E2E_SHOTS=<thư mục>` để lấy ảnh.
-import { execSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdtempSync } from "node:fs";
+import { type ChildProcess } from "node:child_process";
+import { mkdtempSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -14,7 +14,14 @@ import express from "express";
 import { matchMaker, Server } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { onSkyIsland, THIEN_MON_HA_ID, TILE } from "@tien-gioi/shared";
-import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
+import {
+  Tab,
+  sleep,
+  listenWithRetry,
+  removeTmpDirs,
+  killChrome,
+  ensureClientDist,
+} from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame";
 import { freePort } from "../src/test-port.js";
@@ -43,8 +50,7 @@ async function main() {
   const CDP = await freePort();
   PORT = await freePort();
   out("=== E2E THẬT đảo bay Thiên Môn Hạ: máy chủ Colyseus thật + Chrome + phím thật ===");
-  if (!existsSync(path.join(clientDist, "index.html")))
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
+  ensureClientDist(repoRoot);
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-daobay-data-"));
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-daobay-chrome-"));
   process.env.DATA_DIR = dataDir;

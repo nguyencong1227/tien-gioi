@@ -104,6 +104,13 @@ jobs:
         working-directory: app
         run: npx cap sync android
 
+      - name: Kiểm tra bản Android không chứa packs/nhac
+        run: |
+          if [ -e app/android/app/src/main/assets/public/packs/nhac ]; then
+            echo "::error::app/android/app/src/main/assets/public/packs/nhac vẫn tồn tại sau cap sync (APK không được kèm nhạc)"
+            exit 1
+          fi
+
       # 9. Cấp quyền thực thi và dựng APK Debug
       - name: Cấp quyền thực thi cho gradlew
         run: chmod +x app/android/gradlew
@@ -117,6 +124,10 @@ jobs:
           TAG_NAME: ${{ steps.tag.outputs.tag }}
         run: |
           cp app/android/app/build/outputs/apk/debug/app-debug.apk "tien-gioi-${TAG_NAME}-debug.apk"
+          if jar tf "tien-gioi-${TAG_NAME}-debug.apk" | grep -q 'assets/public/packs/nhac/'; then
+            echo "::error::APK Debug vẫn chứa assets/public/packs/nhac/ (nhạc phải tải từ máy chủ)"
+            exit 1
+          fi
           sha256sum "tien-gioi-${TAG_NAME}-debug.apk" > "tien-gioi-${TAG_NAME}-debug.apk.sha256"
           echo "Mã băm SHA-256 của bản Debug APK:"
           cat "tien-gioi-${TAG_NAME}-debug.apk.sha256"
@@ -163,6 +174,10 @@ jobs:
             "$ALIGNED_APK"
 
           rm -f "$ALIGNED_APK"
+          if jar tf "tien-gioi-${TAG_NAME}-release.apk" | grep -q 'assets/public/packs/nhac/'; then
+            echo "::error::APK Release vẫn chứa assets/public/packs/nhac/ (nhạc phải tải từ máy chủ)"
+            exit 1
+          fi
           "$BUILD_TOOLS_DIR/apksigner" verify "tien-gioi-${TAG_NAME}-release.apk"
           sha256sum "tien-gioi-${TAG_NAME}-release.apk" > "tien-gioi-${TAG_NAME}-release.apk.sha256"
           echo "Mã băm SHA-256 của bản Release APK:"

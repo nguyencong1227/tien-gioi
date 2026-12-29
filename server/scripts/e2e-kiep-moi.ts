@@ -12,9 +12,9 @@
 //  5. Rời phòng chủ động, đọc đĩa: chân linh kiếp 2 với `engraved = [hoa_van_kiem]`, hồ sơ nhân vật chiêu tầng 1 ở ô 2, không còn `limbo`.
 // Mỗi bước còn kiểm KHÔNG có lỗi / cảnh báo console.
 // Chạy: `npm run build -w client && npm run e2e:kiep-moi -w server` (cần google-chrome).
-import { execSync, type ChildProcess } from "node:child_process";
+import { type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -31,6 +31,7 @@ import {
   killChrome,
   shown,
   waitVulnerable,
+  ensureClientDist,
 } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { freePort } from "../src/test-port.js";
@@ -85,9 +86,7 @@ async function main() {
   out(
     "=== E2E THẬT kiếp mới giữ chiêu khắc: chết thật -> Hoàng Tuyền -> khắc -> kiếp mới -> gắn lại -> dùng ===",
   );
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-km-data-"));
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-km-chrome-"));
   process.env.DATA_DIR = dataDir;

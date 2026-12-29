@@ -4,8 +4,8 @@
 // (chiếm bao nhiêu % chiều rộng / chiều cao khung nhìn) in ra bảng để đối chiếu với ngân sách ~25-30 % chiều rộng.
 // Chạy: `npm run build -w client && npm run shot:layout -w server -- <thư-mục-ảnh> [nhãn]` (cần google-chrome). Ảnh: `<nhãn>-<rộng>x<cao>.png`.
 // Không phải test: không có kiểm đỏ / xanh, chỉ sinh ảnh + bảng số đo.
-import { execSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { type ChildProcess } from "node:child_process";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -13,7 +13,14 @@ import { fileURLToPath } from "node:url";
 import express from "express";
 import { Server } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
-import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
+import {
+  Tab,
+  sleep,
+  listenWithRetry,
+  removeTmpDirs,
+  killChrome,
+  ensureClientDist,
+} from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { PANELS, VIEWPORTS, applyViewport, crowdHud, viewportOf } from "./layout-kit";
 
@@ -30,9 +37,7 @@ async function main() {
   const tag = process.argv[3] ?? "anh";
   mkdirSync(outDir, { recursive: true });
   out("=== Chụp bố cục nhiều cỡ màn hình: server Colyseus thật + Chrome headless ===");
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-shot-data-"));
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-shot-chrome-"));
   process.env.DATA_DIR = dataDir;

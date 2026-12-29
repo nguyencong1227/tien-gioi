@@ -1,6 +1,6 @@
 // Khung dùng chung cho các E2E thật hai tab Chrome (CDP): lớp `Tab` (gom lỗi console, evaluate, chờ điều kiện, ảnh chụp).
 // Tách từ `e2e-pk.ts` cho E2E mới (`e2e-tong-mon.ts`); các E2E cũ giữ bản sao riêng của chúng.
-import type { ChildProcess } from "node:child_process";
+import { execSync, type ChildProcess } from "node:child_process";
 import type net from "node:net";
 import fs, { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -18,6 +18,52 @@ export const FAILURE_SHOTS = process.env.E2E_SHOTS
     ? path.resolve(process.env.E2E_LOG_DIR)
     : undefined;
 export const TIMEOUT = 15000;
+
+/**
+ * Vòng chờ điều kiện: gọi `ev()` tới khi nó trả `true` hoặc hết hạn. `ev` (thường là `Runtime.evaluate` với `awaitPromise`) có thể BLOCK LÂU
+ * khi luồng chính trang jank (E2E_JANK_MS, render nặng); thời gian BLOCK đó là trang bị bóp, KHÔNG phải ta chậm phát hiện, nên KHÔNG tính vào
+ * hạn — ngược lại một lần `ev` chặn dài hơn hạn còn lại sẽ làm vòng thoát "hết thời gian chờ" OAN dù điều kiện sắp thoả (#3161, họ ca flake
+ * `waitFor` canh trạng thái hẹn giờ: net-slow / khiên / dải Mất kết nối...). `blockedMs` cộng dồn thời gian `ev` bloque; hết hạn tính theo
+ * thời gian THẬT TRỪ thời gian bloque, nên vẫn thoát khi jank kéo dài (mỗi lượt `sleep` đóng một phần hạn). Inject `now`/`sleep` để test_unit
+ * chạy determinstic không cần Chrome.
+ *
+ * **Trần giờ tường CỨNG** (`hardCapMs`, mặc định `3 × timeoutMs`; A.1 #3330): bù jank chỉ hợp lý cho đứng hình LUỒNG CHÍNH vài giây. Nếu `ev`
+ * bloque THẬT (kết nối CDP treo, KHÔNG phải jank) mỗi lượt vài giây, tổng giờ tường = hạn × số lượt có thể tới ~25 phút (10 s/lượt × 150 lượt
+ * với hạn 15 s), ăn hết timeout job. Nên đặt trần tuyệt đối theo giờ tường THẬT (KHÔNG trừ `blockedMs`): vượt thì ném sớm — đó là lỗi hạ tầng,
+ * KHÔNG phải jank cần bù. Ngưỡng 3× cho dư địa đủ bù jank kéo dài nhưng chặn đứng vòng chạy vô hạn khi `ev` treo.
+ */
+export async function pollUntil(
+  ev: () => Promise<boolean>,
+  timeoutMs: number,
+  sleepMs: number,
+  deps: { now: () => number; sleep: (ms: number) => Promise<unknown>; hardCapMs?: number } = {
+    now: Date.now,
+    sleep,
+  },
+): Promise<void> {
+  const { now, sleep: slp } = deps;
+  const start = now();
+  const hardCapMs = deps.hardCapMs ?? 3 * timeoutMs;
+  let blockedMs = 0;
+  for (;;) {
+    const elapsed = now() - start;
+    if (elapsed >= hardCapMs)
+      throw new Error(
+        `pollUntil vượt trần giờ tường (${hardCapMs}ms): ev bloque thật, KHÔNG phải jank (#3161, A.1 #3330)`,
+      );
+    if (elapsed - blockedMs >= timeoutMs) throw new Error(`Hết thời gian chờ (${timeoutMs}ms)`);
+    const t0 = now();
+    let ok = false;
+    try {
+      ok = await ev();
+    } catch {
+      /* đang chờ điều kiện thoả mãn */
+    }
+    blockedMs += now() - t0; // thời gian ev bloque (trang jank) KHÔNG tính vào hạn
+    if (ok) return;
+    await slp(sleepMs);
+  }
+}
 
 /**
  * Cờ fallback WebGL phần mềm (SwiftShader) khi không có GPU / trên CI (#2130).
@@ -50,6 +96,136 @@ export function getChromeGpuFlags(): string[] {
     /* bỏ qua */
   }
   return [...SWIFTSHADER_FALLBACK_FLAGS];
+}
+
+/**
+ * Các thư mục / tệp nguồn ảnh hưởng tới `client/dist` (#3385): chỉ cần một tệp (không tính `*.test.ts`/`*.spec.ts`)
+ * mới hơn `client/dist/index.html` thì bản dựng đã cũ và cần dựng lại trước khi chạy E2E.
+ */
+export const CLIENT_BUILD_INPUTS = [
+  "client/src",
+  "client/public",
+  "client/build",
+  "client/index.html",
+  "client/vite.config.ts",
+  "shared/src",
+  "shared/maps",
+] as const;
+
+export interface ClientDistStatus {
+  /** `client/dist/index.html` có tồn tại không */
+  exists: boolean;
+  /** `true` nếu thiếu `client/dist/index.html` hoặc có tệp nguồn mới hơn nó */
+  stale: boolean;
+  /** Lý do cần dựng lại (`null` nếu bản dựng hiện tại còn mới) */
+  reason: "missing" | "stale" | null;
+  /** `mtimeMs` của `client/dist/index.html` (0 nếu thiếu) */
+  distMtimeMs: number;
+  /** `mtimeMs` lớn nhất trong các đầu vào nguồn (0 nếu chưa quét / không có tệp) */
+  latestSourceMtimeMs: number;
+  /** Đường dẫn tương đối (POSIX) của tệp nguồn mới nhất để in chẩn đoán */
+  latestSourcePath: string | null;
+}
+
+/**
+ * Quét đệ quy tìm tệp có `mtimeMs` lớn nhất trong danh sách đường dẫn tương đối `inputs` dưới `repoRoot`.
+ * Bỏ qua tệp/thư mục ẩn, `node_modules`, và tệp test (`*.test.ts`, `*.spec.ts` không vào gói `client/dist`).
+ */
+export function newestFileIn(
+  repoRoot: string,
+  inputs: readonly string[] = CLIENT_BUILD_INPUTS,
+): { mtimeMs: number; relPath: string | null } {
+  let maxMs = 0;
+  let relPath: string | null = null;
+  const walk = (abs: string) => {
+    let st: fs.Stats;
+    try {
+      st = fs.statSync(abs);
+    } catch {
+      return;
+    }
+    if (st.isFile()) {
+      if (st.mtimeMs > maxMs) {
+        maxMs = st.mtimeMs;
+        relPath = path.relative(repoRoot, abs).split(path.sep).join("/");
+      }
+      return;
+    }
+    if (!st.isDirectory()) return;
+    let entries: fs.Dirent[];
+    try {
+      entries = fs.readdirSync(abs, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
+      if (entry.isFile() && /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(entry.name)) continue;
+      walk(path.join(abs, entry.name));
+    }
+  };
+  for (const rel of inputs) walk(path.join(repoRoot, rel));
+  return { mtimeMs: maxMs, relPath };
+}
+
+/** Kiểm tra `client/dist/index.html` còn mới hơn mọi tệp nguồn trong `CLIENT_BUILD_INPUTS` hay không (#3385). */
+export function inspectClientDist(
+  repoRoot: string,
+  inputs: readonly string[] = CLIENT_BUILD_INPUTS,
+): ClientDistStatus {
+  const distHtml = path.join(repoRoot, "client/dist/index.html");
+  if (!fs.existsSync(distHtml)) {
+    return {
+      exists: false,
+      stale: true,
+      reason: "missing",
+      distMtimeMs: 0,
+      latestSourceMtimeMs: 0,
+      latestSourcePath: null,
+    };
+  }
+  const distMtimeMs = fs.statSync(distHtml).mtimeMs;
+  const latest = newestFileIn(repoRoot, inputs);
+  const stale = latest.mtimeMs > distMtimeMs;
+  return {
+    exists: true,
+    stale,
+    reason: stale ? "stale" : null,
+    distMtimeMs,
+    latestSourceMtimeMs: latest.mtimeMs,
+    latestSourcePath: latest.relPath,
+  };
+}
+
+/**
+ * Đảm bảo `client/dist` tồn tại và KHÔNG cũ hơn mã nguồn trước khi chạy kịch bản E2E (#3385).
+ * - Thiếu `client/dist/index.html` hoặc có tệp nguồn mới hơn -> chạy `npm run build -w client`.
+ * - Bản dựng còn mới (`mtime >= nguồn mới nhất`, vd CI vừa build xong) -> không dựng lại thừa.
+ */
+export function ensureClientDist(
+  repoRoot: string,
+  opts: {
+    inputs?: readonly string[];
+    build?: (cwd: string) => void;
+    log?: (msg: string) => void;
+  } = {},
+): { rebuilt: boolean; status: ClientDistStatus } {
+  const status = inspectClientDist(repoRoot, opts.inputs);
+  if (!status.stale) return { rebuilt: false, status };
+  const log = opts.log ?? console.log;
+  if (status.reason === "missing") {
+    log("- client/dist chưa có: đang chạy `npm run build -w client`...");
+  } else {
+    log(
+      `- client/dist cũ hơn ${status.latestSourcePath ?? "mã nguồn"}: đang chạy \`npm run build -w client\`...`,
+    );
+  }
+  if (opts.build) {
+    opts.build(repoRoot);
+  } else {
+    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
+  }
+  return { rebuilt: true, status };
 }
 
 /**
@@ -199,16 +375,17 @@ export class Tab {
   }
 
   async waitFor(expr: string, label: string, timeout = TIMEOUT) {
-    const end = Date.now() + timeout;
-    while (Date.now() < end) {
-      try {
-        if (await this.ev(expr)) return;
-      } catch {
-        /* đang chờ điều kiện thoả mãn */
-      }
-      await sleep(100);
+    try {
+      // `ev` bloque khi trang jank; pollUntil bù thời gian bloque vào hạn nên jank KHÔNG làm hết hạn oan (#3161).
+      await pollUntil(() => this.ev(expr), timeout, 100);
+    } catch (e) {
+      // Giữ lại thông báo GỐC của pollUntil — đặc biệt "vượt trần giờ tường" khi ev bloque thật (CDP treo), cần chẩn đoán
+      // đúng lúc (#3161 A.2): KHÔNG bọc mù vào message chung làm MẤT nguyên nhân. Đính kèm message + `cause` (cả hai cách A gợi ý).
+      const detail = e instanceof Error ? e.message : String(e);
+      throw new Error(`Hết thời gian chờ (${timeout}ms) ở ${this.label}: ${label} — ${detail}`, {
+        cause: e,
+      });
     }
-    throw new Error(`Hết thời gian chờ (${timeout}ms) ở ${this.label}: ${label}`);
   }
 
   /** Chụp ảnh. Thường lệ chỉ khi có `E2E_SHOTS`; `onFailure: true` (ảnh chẩn đoán lúc đã đỏ, không còn gì để làm hỏng) cũng ghi vào thư mục log CI. */

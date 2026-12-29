@@ -17,11 +17,13 @@ name: Đo cặp cảnh quan (perf-scenery)
 #   `u_hon_dien` `loadAvg1 = 3,78` ngay cạnh dJs -0,8 ms). Ngược lại, `draw call` (dDraw = 0 mọi
 #   cặp) và `heap` (-1,0..+1,4 MB) ổn định tuyệt đối 273/273 cặp qua toàn bộ 7 lượt CI cổng mới.
 # - Vì vậy CỔNG CỨNG CI = draw call + heap (+ ready / tierActual), `strict_js` mặc định `false`
-#   và truyền `--js-report-only` / `PERF_JS_REPORT_ONLY=1` để JS p95 LUÔN chỉ báo + cảnh báo
-#   không phụ thuộc ngưỡng `load > 4`. Giữ tuỳ chọn `strict_js: true` để thử lại trên runner rảnh.
-# - Ngân sách thời gian: `timeout-minutes: 60` (50 -> 60 khi lên 15 bản đồ; trước đó nâng 30 -> 40 -> 50 sau khi #2264 thêm thảm 16x16
-#   vào `DRAWABLE_GROUPS` đẩy job `high` lên `30m11s` ở SwiftShader 4,3 FPS, kết hợp nới hạn chờ
-#   `pairReady` 30 s -> 60 s để lượt `han_van` không bị cắt non khi còn huỷ cây cũ).
+#   và truyền `--js-report-only` / `PERF_JS_REPORT_ONLY=1` để JS p95 (cả tuyệt đối lẫn chênh lệch
+#   cặp cảnh quan, #3376) LUÔN chỉ báo + cảnh báo không phụ thuộc ngưỡng `load > 4`. Giữ tuỳ chọn
+#   `strict_js: true` để thử lại trên runner rảnh.
+# - Ngân sách thời gian (#3374): `timeout-minutes: 60` giữ nguyên, chia riêng job `high` thành **2 shard**
+#   (`1/2` và `2/2`, mỗi shard 8 cặp x 3 lượt = 48 lần Chrome, ~28-32 phút — dư ~28-30 phút so với trần 60 phút,
+#   thay vì chạy 1 job 96 lần tốn 59m12s ở lượt 52182780647) rồi gộp ở job `scenery-perf-merge` (~15 s)
+#   thành một artifact `perf-scenery-high-...` đủ 16/16 cặp kèm bảng Job Summary tổng hợp.
 on:
   schedule:
     # 19:00 UTC = 02:00 AM giờ Việt Nam (chạy trước e2e.yml lúc 03:00 AM và bench.yml lúc 04:00 AM)
@@ -47,12 +49,12 @@ on:
         required: false
         default: ""
       strict_js:
-        description: "Chặn cứng JS p95 vượt trần chênh lệch (mặc định false trên CI SwiftShader: truyền --js-report-only / PERF_JS_REPORT_ONLY=1 để JS p95 luôn chỉ báo do tải 3,7-5,9 gây nhiễu; cổng cứng là draw call + heap + ready + tierActual; bật true chỉ khi thử trên runner rảnh)"
+        description: "Chặn cứng JS p95 vượt trần (cả tuyệt đối lẫn chênh lệch; mặc định false trên CI SwiftShader: truyền --js-report-only / PERF_JS_REPORT_ONLY=1 để JS p95 luôn chỉ báo do tải 3,7-5,9 gây nhiễu; cổng cứng là draw call + heap + ready + tierActual; bật true chỉ khi thử trên runner rảnh)"
         type: boolean
         required: false
         default: false
       time_slack:
-        description: "Hệ số nới ngân sách JS TUYỆT ĐỐI của perf-gate (>= 1; KHÔNG nới trần chênh lệch cảnh quan)"
+        description: "Hệ số nới ngân sách JS TUYỆT ĐỐI của perf-gate (>= 1; chỉ chặn khi strict_js=true, mặc định là mốc cảnh báo; KHÔNG nới trần chênh lệch cảnh quan)"
         required: false
         default: "1.5"
 
@@ -67,10 +69,9 @@ jobs:
   scenery-perf:
     # CHỈ chạy 3 bậc low / mid / high: bậc ultra (Rất cao) đòi hỏi máy tính có GPU rời + >= 8 lõi
     # (`isUltraCapable` ở `client/src/gfx/quality.ts`), trên runner CI không có GPU sẽ âm thầm hạ bậc
-    # và bị `tierMismatchNote` đánh hỏng. Chia ma trận theo bậc (3 job song song) để mỗi job đo đủ
-    # 15 bản đồ + ca camera rừng dày (`kiem_trach-rung-day`) x 3 lượt = 96 lần Chrome (12 bản đồ, 78 lần: ~14-35 phút)
-    # (đặt `timeout-minutes: 60` cho job `high`: 50 -> 60 khi thêm ba bản đồ; lượt 12 bản đồ 51464791532 dài 37 phút — đã 30m11s ở lượt 50448175338 sau thảm #2264 và hạn chờ `pairReady` 60 s), KHÔNG thử lại (`no_retry`).
-    name: Cảnh quan perf (${{ matrix.tier }})
+    # và bị `tierMismatchNote` đánh hỏng. Chia ma trận theo (bậc, shard): low 1/1, mid 1/1, high 1/2 & 2/2
+    # (#3374: mỗi shard high chạy 8/16 cặp x 3 lượt = 48 lần Chrome ~28-32 phút, dư >= 15 phút dưới trần 60 phút), KHÔNG thử lại (`no_retry`).
+    name: Cảnh quan perf (${{ matrix.target.tier }}${{ matrix.target.total > 1 && format(' {0}/{1}', matrix.target.shard, matrix.target.total) || '' }})
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -78,7 +79,7 @@ jobs:
       matrix:
         # Dùng ma trận động bằng `fromJSON` thay vì `if:` mức job vì `jobs.<id>.if` chỉ có
         # github / needs / vars / inputs (KHÔNG có context `matrix`).
-        tier: ${{ fromJSON((!inputs.tier || inputs.tier == 'all') && '["low","mid","high"]' || format('["{0}"]', inputs.tier)) }}
+        target: ${{ fromJSON((!inputs.tier || inputs.tier == 'all') && '[{"tier":"low","shard":1,"total":1},{"tier":"mid","shard":1,"total":1},{"tier":"high","shard":1,"total":2},{"tier":"high","shard":2,"total":2}]' || (inputs.tier == 'high' && '[{"tier":"high","shard":1,"total":2},{"tier":"high","shard":2,"total":2}]' || format('[{"tier":"{0}","shard":1,"total":1}]', inputs.tier))) }}
 
     steps:
       - name: Checkout mã nguồn
@@ -102,14 +103,16 @@ jobs:
           google-chrome --version || echo "Không có google-chrome trong PATH"
           echo "CPU lõi: $(nproc) | uptime: $(uptime)"
 
-      - name: Đo bộ cặp cảnh quan (${{ matrix.tier }}, --scenery-pairs, không thử lại)
+      - name: Đo bộ cặp cảnh quan (${{ matrix.target.tier }} shard ${{ matrix.target.shard }}/${{ matrix.target.total }}, --scenery-pairs, không thử lại)
         id: measure
         env:
           IN_REPEAT: ${{ inputs.repeat || '3' }}
           IN_ONLY: ${{ inputs.only }}
           IN_STRICT_JS: ${{ inputs.strict_js }}
           IN_TIME_SLACK: ${{ inputs.time_slack || '1.5' }}
-          TIER: ${{ matrix.tier }}
+          TIER: ${{ matrix.target.tier }}
+          SHARD_INDEX: ${{ matrix.target.shard }}
+          SHARD_TOTAL: ${{ matrix.target.total }}
         run: |
           if [[ ! "$IN_REPEAT" =~ ^[1-9][0-9]*$ ]] || [ "$IN_REPEAT" -gt 10 ]; then
             echo "Lỗi: input 'repeat' phải là số nguyên 1..10: $IN_REPEAT" >&2
@@ -124,7 +127,7 @@ jobs:
               echo "Lỗi: input 'only' chứa ký tự không hợp lệ: $IN_ONLY" >&2
               exit 1
             fi
-            # Chặn id sai chính tả hoặc cố truyền bậc ultra (chỉ chạy low/mid/high trên CI), tránh cả 3 job bỏ qua im lặng -> xanh giả
+            # Chặn id sai chính tả hoặc cố truyền bậc ultra (chỉ chạy low/mid/high trên CI), tránh cả 3 bậc bỏ qua im lặng -> xanh giả
             matched=""
             IFS=',' read -ra ids <<< "$IN_ONLY"
             for id in "${ids[@]}"; do
@@ -147,9 +150,11 @@ jobs:
 
           # Xoá tệp mốc GPU thật đã commit trong repo để KHÔNG bao giờ trộn số cũ với số CI SwiftShader mới đo
           rm -f docs/perf-scenery-results.json
-          echo "ran=true" >> "$GITHUB_OUTPUT"
 
           args=(--scenery-pairs --tier "$TIER" --repeat "$IN_REPEAT" --write)
+          if [ "$SHARD_TOTAL" -gt 1 ]; then
+            args+=(--shard "${SHARD_INDEX}/${SHARD_TOTAL}")
+          fi
           if [ -n "$IN_ONLY" ]; then
             args+=(--only "$IN_ONLY")
           fi
@@ -159,7 +164,14 @@ jobs:
             args+=(--js-report-only)
           fi
 
-          node client/scripts/measure-mobile-perf.mjs "${args[@]}"
+          rc=0
+          node client/scripts/measure-mobile-perf.mjs "${args[@]}" || rc=$?
+          if [ -f docs/perf-scenery-results.json ]; then
+            echo "ran=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ran=false" >> "$GITHUB_OUTPUT"
+          fi
+          exit $rc
 
       - name: Chạy cổng perf-gate (tuyệt đối + chênh lệch cảnh quan) và ghi Job Summary
         if: ${{ (success() || failure()) && steps.measure.outputs.ran == 'true' }}
@@ -169,11 +181,62 @@ jobs:
           PERF_JS_REPORT_ONLY: ${{ inputs.strict_js == true && '0' || '1' }}
         run: node client/scripts/perf-gate.mjs docs/perf-scenery-results.json
 
-      - name: Lưu artifact kết quả cặp cảnh quan (${{ matrix.tier }})
+      - name: Lưu artifact kết quả cặp cảnh quan (${{ matrix.target.tier }}${{ matrix.target.total > 1 && format(' s{0}of{1}', matrix.target.shard, matrix.target.total) || '' }})
         if: ${{ always() && steps.measure.outputs.ran == 'true' }}
         uses: actions/upload-artifact@v4
         with:
-          name: perf-scenery-${{ matrix.tier }}-${{ github.run_id }}-${{ github.sha }}
+          name: ${{ matrix.target.total > 1 && format('perf-scenery-{0}-s{1}of{2}-{3}-{4}', matrix.target.tier, matrix.target.shard, matrix.target.total, github.run_id, github.sha) || format('perf-scenery-{0}-{1}-{2}', matrix.target.tier, github.run_id, github.sha) }}
+          path: docs/perf-scenery-results.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  scenery-perf-merge:
+    # Gộp các shard bậc `high` thành MỘT artifact `perf-scenery-high-...` đủ toàn bộ 16/16 cặp + bảng Job Summary tổng hợp (#3374).
+    # Không cần `npm ci`: merge-scenery-shards.mjs và perf-gate.mjs là pure Node ESM không phụ thuộc ngoài (~10-15 s).
+    name: Tổng hợp cặp cảnh quan (high)
+    needs: scenery-perf
+    if: ${{ !cancelled() && (needs.scenery-perf.result == 'success' || needs.scenery-perf.result == 'failure') && (!inputs.tier || inputs.tier == 'all' || inputs.tier == 'high') && (!inputs.only || contains(inputs.only, '-high-')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài đặt Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Tải artifact các shard bậc high
+        uses: actions/download-artifact@v4
+        with:
+          pattern: perf-scenery-high-s*-${{ github.run_id }}-${{ github.sha }}
+          path: tmp-high-shards
+
+      - name: Gộp kết quả các shard bậc high và kiểm đủ mọi cặp
+        env:
+          IN_ONLY: ${{ inputs.only }}
+        run: |
+          rm -f docs/perf-scenery-results.json
+          args=(--tier high --in-dir tmp-high-shards --out docs/perf-scenery-results.json)
+          if [ -n "$IN_ONLY" ]; then
+            args+=(--only "$IN_ONLY")
+          fi
+          node client/scripts/merge-scenery-shards.mjs "${args[@]}"
+
+      - name: Chạy cổng perf-gate trên tệp gộp bậc high và ghi Job Summary tổng hợp
+        env:
+          PERF_TIME_SLACK: ${{ inputs.time_slack || '1.5' }}
+          PERF_STRICT_JS: ${{ inputs.strict_js == true && '1' || '0' }}
+          PERF_JS_REPORT_ONLY: ${{ inputs.strict_js == true && '0' || '1' }}
+        run: node client/scripts/perf-gate.mjs docs/perf-scenery-results.json
+
+      - name: Lưu artifact tổng bậc high đủ mọi cặp
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-scenery-high-${{ github.run_id }}-${{ github.sha }}
           path: docs/perf-scenery-results.json
           if-no-files-found: warn
           retention-days: 30

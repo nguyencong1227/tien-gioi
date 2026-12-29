@@ -1081,8 +1081,11 @@ async function start(room: Room, mapId: string) {
     parent: "game",
     backgroundColor: "#2b2620",
     render: { batchSize: 8192 },
+    // Không dùng PreFX / PostFX của Phaser: tắt sớm để không cấp phát hàng chục RenderTarget và không biên dịch 14 shader FX lúc boot (#3388)
+    disablePreFX: true,
+    disablePostFX: true,
     scale: { mode: Phaser.Scale.NONE, width: size0.width, height: size0.height, zoom: 1 / rs0 },
-    input: { activePointers: 3 },
+    input: { activePointers: 3, keyboard: false }, // phím đi qua DOM (`move-keys.ts`); bản build bỏ `KeyboardManager` (#3096, #3388)
     audio: { noAudio: true }, // âm thanh do `audio.ts` lo; bản build còn bỏ hẳn bộ Sound của Phaser (`build/phaser-slim.ts`)
     // Tiết kiệm pin = ~30 FPS: ngưỡng 31 (ngưỡng 30 ra ~21 FPS ở 60 Hz: đo thật), đổi được lúc chạy bởi attachScale
     fps: { limit: fpsLimitFor(q0.targetFps) },

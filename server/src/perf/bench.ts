@@ -204,6 +204,7 @@ export function runBench(
         worldBoss: () => {},
         finalChoiceState: () => {},
         wardrobe: () => {},
+        life: () => {}, // thọ nguyên: tin riêng cho chủ (cờ off mặc định nên không gửi)
       },
       map,
     );
@@ -579,6 +580,7 @@ export function runMultiMapBench(
           worldBoss: () => {},
           finalChoiceState: () => {},
           wardrobe: () => {},
+          life: () => {}, // thọ nguyên: tin riêng cho chủ (cờ off mặc định nên không gửi)
         },
         map,
       );

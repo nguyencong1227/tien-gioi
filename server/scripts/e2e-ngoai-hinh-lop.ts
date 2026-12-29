@@ -33,7 +33,15 @@ import {
   type SkillDef,
 } from "@tien-gioi/shared";
 import { castPoseOf } from "../../client/src/gfx/avatar/cast-pose";
-import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome, waitVulnerable } from "./e2e-kit";
+import {
+  Tab,
+  sleep,
+  listenWithRetry,
+  removeTmpDirs,
+  killChrome,
+  waitVulnerable,
+  ensureClientDist,
+} from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame";
 import { freePort } from "../src/test-port.js";
@@ -46,6 +54,7 @@ async function main() {
   const CDP = await freePort();
   let PORT = await freePort();
   out("=== E2E THẬT ngoại hình theo lớp (?avatar=lop): server Colyseus thật + Chrome headless ===");
+  ensureClientDist(repoRoot, { log: out });
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-av-data-"));
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-av-chrome-"));
   process.env.DATA_DIR = dataDir; // `store.ts` đọc DATA_DIR lúc nạp module: nạp SAU khi đặt

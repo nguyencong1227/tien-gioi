@@ -7,17 +7,9 @@
 // Thoát 0 khi đạt, 1 khi sai. Không ghi vào `server/data/players` thật.
 //
 // Chạy: `npm run build && npm run e2e:bi-canh` (cần google-chrome; client/dist phải là bản build mới).
-import { execSync, type ChildProcess } from "node:child_process";
+import { type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -34,7 +26,7 @@ import {
   dayKey,
   dungeonOf,
 } from "@tien-gioi/shared";
-import { shown, listenWithRetry, removeTmpDirs } from "./e2e-kit";
+import { shown, listenWithRetry, removeTmpDirs, pollUntil, ensureClientDist } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -133,16 +125,17 @@ class Tab {
   }
 
   async waitFor(expr: string, label: string, timeout = TIMEOUT) {
-    const end = Date.now() + timeout;
-    while (Date.now() < end) {
-      try {
-        if (await this.ev(expr)) return;
-      } catch {
-        /* đang chờ điều kiện thoả mãn */
-      }
-      await sleep(100);
+    try {
+      // `ev` bloque khi trang jank; pollUntil bù thời gian bloque vào hạn nên jank KHÔNG làm hết hạn oan (#3161).
+      await pollUntil(() => this.ev(expr), timeout, 100);
+    } catch (e) {
+      // Giữ lại thông báo GỐC (kể cả "vượt trần giờ tường" khi ev bloque thật — CDP treo) làm cause, KHÔNG bọc mù
+      // mất nguyên nhân chẩn đoán (#3161, giống Tab.waitFor trong e2e-kit).
+      const detail = e instanceof Error ? e.message : String(e);
+      throw new Error(`Hết thời gian chờ (${timeout}ms) ở ${this.label}: ${label} — ${detail}`, {
+        cause: e,
+      });
     }
-    throw new Error(`Hết thời gian chờ (${timeout}ms) ở ${this.label}: ${label}`);
   }
 
   async shot(file: string) {
@@ -166,10 +159,7 @@ class Tab {
 
 async function main() {
   out("=== E2E THẬT Bí cảnh: hai tab Chrome headless + server Colyseus thật ===");
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    out("client/dist chưa có: đang build client...");
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-bc-data-"));
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-bc-chrome-"));
   // `store.ts` đọc DATA_DIR LÚC NẠP MODULE: nạp WorldRoom (kéo theo store) SAU khi đặt biến môi trường

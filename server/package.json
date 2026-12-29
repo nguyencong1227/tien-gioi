@@ -8,6 +8,7 @@
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts",
     "can-bang": "tsx src/balance/can-bang.ts",
+    "tho-nguyen-so-do": "tsx scripts/tho-nguyen-so-do.ts",
     "chi-phi-shard": "tsx scripts/shard-costs-suggest.ts",
     "so-tay-chieu": "tsx src/balance/so-tay-chieu.ts",
     "so-tay-quai": "tsx src/balance/so-tay-quai.ts",

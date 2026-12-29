@@ -8,7 +8,7 @@
 //  6. Gửi thẳng tin `finalChoice` lần hai trong cùng kiếp (client không còn nút): máy chủ TỪ CHỐI (toast), lựa chọn vẫn `mo_ra`, hộp không bật lại.
 // Mỗi bước kiểm KHÔNG có lỗi / cảnh báo console (kể cả "onMessage() not registered"). Chờ theo điều kiện (không `sleep` cố định, trừ nhịp cho DOM vẽ sau phím).
 // Chạy: `npm run build -w client && npm run e2e:lua-chon-cuoi-that -w server` (cần google-chrome).
-import { execSync, type ChildProcess } from "node:child_process";
+import { type ChildProcess } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
@@ -29,7 +29,15 @@ import {
   QUEST_BY_ID,
   THIEN_MON_HA_ID,
 } from "@tien-gioi/shared";
-import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome, shown } from "./e2e-kit";
+import {
+  Tab,
+  sleep,
+  listenWithRetry,
+  removeTmpDirs,
+  killChrome,
+  shown,
+  ensureClientDist,
+} from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { freePort } from "../src/test-port.js";
 
@@ -79,9 +87,7 @@ async function main() {
   const CDP = await freePort();
   PORT = await freePort();
   out("=== E2E THẬT ba lựa chọn cuối: server Colyseus thật + Chrome headless + phím thật ===");
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-lcc-data-"));
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-lcc-chrome-"));
   process.env.DATA_DIR = dataDir;

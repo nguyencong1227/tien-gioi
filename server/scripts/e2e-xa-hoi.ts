@@ -7,9 +7,9 @@
 // Ảnh: đặt `E2E_SHOTS=<thư mục>` (mỗi tab một tiền tố A- / B-). Thoát 0 khi đạt, 1 khi sai. Không ghi vào `server/data/players` thật.
 //
 // Chạy: `npm run build && npm run e2e:xa-hoi -w server` (cần google-chrome; client/dist phải là bản build mới). Mất ~2 phút (chờ mốc phút của lịch).
-import { execSync, type ChildProcess } from "node:child_process";
+import { type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -18,7 +18,14 @@ import express from "express";
 import { Server, matchMaker } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { DEFAULT_MAP_ID, roomNameOf, type WorldBossSlot, getMap } from "@tien-gioi/shared";
-import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
+import {
+  Tab,
+  sleep,
+  listenWithRetry,
+  removeTmpDirs,
+  killChrome,
+  ensureClientDist,
+} from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -39,10 +46,7 @@ const WAIT_MS = 200_000; // mốc phút của lịch cách tối đa ~2 phút
 
 async function main() {
   out("=== E2E THẬT Xã hội + trùm thế giới: hai tab Chrome headless + server Colyseus thật ===");
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    out("client/dist chưa có: đang build client...");
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-xh-data-"));
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-xh-chrome-"));
   process.env.DATA_DIR = dataDir; // `store.ts` / `soul.ts` đọc DATA_DIR khi dùng: đặt TRƯỚC khi nạp WorldRoom

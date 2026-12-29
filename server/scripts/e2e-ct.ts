@@ -10,7 +10,7 @@
 // Ảnh chụp lúc đòn nổ: đặt `E2E_SHOTS=<thư mục>` (mỗi ca một ảnh để đọc bằng mắt). Thoát 0 khi đạt, 1 khi sai. Không ghi vào `server/data/players` thật.
 //
 // Chạy: `npm run build -w client && cd server && npx tsx scripts/e2e-ct.ts` (cần google-chrome; client/dist phải là bản build mới). Mất ~1 phút. `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`) giả khung chậm của runner; lệnh: `npm run e2e:ct -w server`.
-import { execSync, type ChildProcess } from "node:child_process";
+import { type ChildProcess } from "node:child_process";
 import { existsSync, mkdtempSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
@@ -20,7 +20,14 @@ import express from "express";
 import { Server, matchMaker } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { BOSS_BY_KIND, DEFAULT_MAP_ID } from "@tien-gioi/shared";
-import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
+import {
+  Tab,
+  sleep,
+  listenWithRetry,
+  removeTmpDirs,
+  killChrome,
+  ensureClientDist,
+} from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame";
 import { freePort } from "../src/test-port.js";
@@ -35,9 +42,7 @@ async function main() {
   const CDP = await freePort();
   let PORT = await freePort();
   out("=== E2E THẬT hình chiêu trùm CT: server Colyseus thật + Chrome headless ===");
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   if (!existsSync(path.join(clientDist, "assets/fx-ct/manifest.json")))
     throw new Error("client/dist thiếu assets/fx-ct (cần bản build có CT lát 1)");
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-ct-data-"));

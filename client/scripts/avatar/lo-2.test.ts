@@ -4,7 +4,6 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { COSMETICS } from "../../../shared/src/cosmetics";
 import { composeFrame, LOOKS } from "./compose.mjs";
 import { MA_MAT_MOI, MA_TOC_MOI } from "./dau-moi.mjs";
 import { MA_MAT_MOI_2, MA_TOC_MOI_2, MAT_MOI_2, TOC_MOI_2 } from "./dau-moi-2.mjs";
@@ -40,14 +39,12 @@ const TOC_HET = [...MA_TOC, ...MA_TOC_MOI, ...MA_TOC_MOI_2];
 const MAT_HET = [...MA_MAT, ...MA_MAT_MOI, ...MA_MAT_MOI_2];
 
 describe("mã", () => {
-  it("nối tiếp lô trước, chưa có trong `COSMETICS` (chưa vào game), mỗi giới có kiểu riêng", () => {
+  it("nối tiếp lô trước, mỗi giới có kiểu riêng (tóc 15-20 đã nối `COSMETICS` #2999)", () => {
     expect(MA_TOC_MOI_2).toEqual([15, 16, 17, 18, 19, 20]);
     expect(MA_MAT_MOI_2).toEqual([13, 14, 15, 16, 17, 18]);
     expect(MA_PHU_KIEN_2).toEqual(["7", "8", "9", "10"]);
     expect(Object.keys(PHU_KIEN_2_MAU)).toEqual(MA_PHU_KIEN_2);
-    // Phụ kiện lô 2 + mặt lô 13-42 (#2999) ĐÃ nối `COSMETICS`; chỉ kiểm tóc CHƯA nối.
-    for (const [o, ds] of [["hair", MA_TOC_MOI_2]] as const)
-      for (const c of COSMETICS.filter((k) => k.slot === o)) expect(ds).not.toContain(c.code);
+    // Phụ kiện lô 2 + mặt 13-42 + tóc 15-44 (#2999) ĐÃ nối `COSMETICS`; bijection tóc/mặt do `avatar.test.ts` canh.
     for (const bang of [TOC_MOI_2, MAT_MOI_2])
       for (const g of ["nam", "nu"])
         expect(Object.values(bang).filter((d: any) => d.cho === g).length).toBeGreaterThan(1);

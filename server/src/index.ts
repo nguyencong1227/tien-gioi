@@ -94,7 +94,7 @@ async function main() {
   const app = express();
   app.use(frameGuardMiddleware);
   app.use(originGuardMiddleware(originPolicy));
-  // CORS theo danh sách cho phép (CORS_ORIGINS, mặc định TẮT) cho /health và /api/*: gắn TRƯỚC mountAuth (app đóng gói khác nguồn)
+  // CORS theo danh sách cho phép (CORS_ORIGINS, mặc định TẮT) cho /health, /api/* và tệp nhạc tĩnh /packs/nhac/*: gắn SAU originGuardMiddleware, TRƯỚC mountAuth và trang tĩnh (app đóng gói khác nguồn, #3201)
   const cors = mountCors(app, process.env);
   if (cors.enabled)
     console.log(`CORS: cho phép ${cors.origins.length} nguồn (${cors.origins.join(", ")})`);

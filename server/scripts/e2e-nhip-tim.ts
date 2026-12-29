@@ -14,8 +14,8 @@
 //     (nhờ ping) và tắt khi nối lại xong.
 // Chạy: `npm run build && npm run e2e:nhip-tim -w server` (cần google-chrome).
 
-import { execSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdtempSync } from "node:fs";
+import { type ChildProcess } from "node:child_process";
+import { mkdtempSync } from "node:fs";
 import http from "node:http";
 import net from "node:net";
 import os from "node:os";
@@ -28,7 +28,15 @@ import { HEARTBEAT_TIMEOUT_MS, NET_BEAT_MS, RESUME_TIMEOUT_MS } from "@tien-gioi
 // Ngưỡng báo "Mạng chậm" của client (chip báo sớm hơn nhịp tim, QUYET_DINH_M3 mục 25): nhập từ mã client để script và mã dùng MỘT con số
 // `SLOW_STALE_POLL_MS` (ngưỡng poll trễ của detector) cũng nhập — Ca 5 so độ đứng hình với nó (đúng cơ chế detector đặt lại mốc).
 import { SLOW_AFTER_MS, SLOW_POLL_MS, SLOW_STALE_POLL_MS } from "../../client/src/net-slow";
-import { Tab, sleep, shown, killChrome, removeTmpDirs, listenWithRetry } from "./e2e-kit";
+import {
+  Tab,
+  sleep,
+  shown,
+  killChrome,
+  removeTmpDirs,
+  listenWithRetry,
+  ensureClientDist,
+} from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 
 /**
@@ -285,10 +293,7 @@ async function main() {
   out(
     "=== E2E THẬT nhịp tim ứng dụng (ping / pong): Chrome headless + Proxy TCP Blackhole + Server Colyseus thật ===",
   );
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    out("client/dist chưa có: đang build client...");
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
 
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-heartbeat-data-"));
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-heartbeat-chrome-"));
@@ -954,6 +959,24 @@ async function main() {
       throw new Error("Ca 6: ghost oan khi mạng bình thường");
     out(`  ✓ Máy chủ ghi nhận beatMs=${sp6.ctrl.beatMs} của client; mạng thông: không ghost oan`);
     const t6 = Date.now();
+    // Chẩn đoán Ca 6 lúc đỏ (#3161, A 01:15Z): gắn TRONG TRANG (như Ca 5 #2317) rAF ghi ĐỒNG LÚC thời điểm #net-slow ĐẦU hiện trên DOM
+    // (chipShownAt, đồng hồ TRANG Date.now) + `__stall` đo độ đứng hình lớn nhất luồng chính. chip6Ms = chipShownAt - __bhMs trên CÙNG
+    // đồng hồ TRANG => KHÔNG jank như waitFor của Node (hết hạn đếm Date.now Node bị chặn DURING wait — root-cause flake l291). Đặt CÙNG
+    // lệnh setStall: __bhMs là mốc page-clock ngay trước khi đứng. CHỈ chẩn đoán — KHÔNG đổi ngưỡng 5500, KHÔNG bù giờ (A: socket chết ~8s im lặng).
+    await tab.ev(`
+      window.__stall = { max: 0, last: performance.now() };
+      setInterval(() => { const n = performance.now(); window.__stall.max = Math.max(window.__stall.max, n - window.__stall.last); window.__stall.last = n; }, 100);
+      window.__netSlowMarks = null;
+      (function loop() {
+        const chip = document.getElementById('net-slow');
+        if (chip && !chip.hidden && window.__netSlowMarks === null) {
+          const b = document.getElementById('reconnect-banner');
+          window.__netSlowMarks = { chipShownAt: Date.now(), bannerHidden: !b || b.hidden };
+        }
+        requestAnimationFrame(loop);
+      })();
+      (window.__bhMs = Date.now(), 1)
+    `);
     proxy.setStall(true);
     // E2E_JANK_MS (mặc định 0): chặn luồng chính của trang chừng này ms GIỮA lúc đứng, mô phỏng runner CI chậm (E2E đêm 23/11: luồng chính Chrome bị chặn > SLOW_STALE_POLL_MS
     // khi ping kẹt => bộ phát hiện từng bỏ mốc chờ và chip không bao giờ hiện). Chip vẫn phải hiện (sau quãng chặn + SLOW_AFTER_MS), trước banner nối lại ở giây 8.
@@ -980,7 +1003,51 @@ async function main() {
       `  ✓ Máy chủ: hồn lìa xác sau ${ghostMs}ms im lặng, socket vẫn mở (bất tử, quái bỏ mục tiêu)`,
     );
     // 5500 ms (không phải 4000): runner CI chậm hiện dải muộn hơn; hiện lúc nào cũng trả về ngay, còn socket chỉ chết sau 8 s im lặng (banner nối lại, kiểm ngay sau)
-    await tab.waitFor(shown("net-slow"), 'dải "Mất kết nối" hiện trong lúc đứng', 5500);
+    // CHẨN ĐOÁN LÚC ĐỎ (#3161, A 01:15Z): waitFor đếm đồng hồ Node — jank DURING wait làm hết hạn OAN dù chip đã hiện trễ trên đồng hồ TRANG.
+    // Bắt lỗi rồi đọc `__netSlowMarks` (chip có hiện trên page-clock không, sau bao lâu) + `__stall` (đứng hình) + banner + ghostMs/elapsed để
+    // phân "flake jank" (chip hiện trễ, ĐÃ hiện trên page) vs "lỗi thật" (chip KHÔNG hiện). KHÔNG nới 5500, KHÔNG bù giờ (theo A).
+    try {
+      await tab.waitFor(shown("net-slow"), 'dải "Mất kết nối" hiện trong lúc đứng', 5500);
+    } catch (wfErr) {
+      const d = await tab.ev(`(() => {
+        const chip = document.getElementById('net-slow');
+        const b = document.getElementById('reconnect-banner');
+        const m = window.__netSlowMarks;
+        return {
+          chipHidden: !chip || chip.hidden,
+          chipPageMs: m && window.__bhMs ? Math.round(m.chipShownAt - window.__bhMs) : null,
+          bannerHidden: !b || b.hidden,
+          stallMax: window.__stall ? Math.round(window.__stall.max) : 0,
+        };
+      })()`);
+      const elapsed6 = Date.now() - t6;
+      const chipDesc =
+        d.chipPageMs === null
+          ? `CHƯA HIỆN trên đồng hồ TRANG (hidden=${d.chipHidden}, stall ${d.stallMax}ms, banner hidden=${d.bannerHidden})`
+          : `HIỆN trễ ${d.chipPageMs}ms sau __bhMs trên đồng hồ TRANG (hidden=${d.chipHidden}, stall ${d.stallMax}ms)`;
+      throw new Error(
+        `Ca 6 ĐỎ — chẩn đoán #3161 (A 01:15Z): waitFor net-slow hết hạn 5500ms (đồng hồ Node). ` +
+          `ghostMs=${ghostMs}ms; từ t6 đến đỏ=${elapsed6}ms; banner nối lại hidden=${d.bannerHidden} (không được hiện). ` +
+          `Dải net-slow: ${chipDesc}. ` +
+          `${
+            d.chipPageMs === null
+              ? "=> chip KHÔNG hiện: xét sửa client/test."
+              : "=> chip HIỆN trễ trên đồng hồ TRANG, waitFor Node jank OAN (flake tải CI, KHÔNG phải regression)."
+          } ` +
+          `Gốc: ${wfErr instanceof Error ? wfErr.message : String(wfErr)}`,
+        { cause: wfErr },
+      );
+    }
+    // Thành công: ghi thời điểm chip hiện trên đồng hồ TRANG (tham chiếu — xác nhận waitFor Node khớp đồng hồ TRANG dưới tải thường)
+    const chip6PageMs = Number(
+      await tab.ev(
+        `window.__netSlowMarks && window.__bhMs ? Math.round(window.__netSlowMarks.chipShownAt - window.__bhMs) : -1`,
+      ),
+    );
+    const chip6Stall = Number(await tab.ev(`window.__stall ? Math.round(window.__stall.max) : 0`));
+    out(
+      `  ✓ Client: dải "Mất kết nối" hiện (waitFor Node OK); trên đồng hồ TRANG chip hiện sau ~${chip6PageMs}ms kể __bhMs, đứng hình max ~${chip6Stall}ms`,
+    );
     if (await tab.ev(`!document.getElementById('reconnect-banner')?.hidden`)) {
       throw new Error("Ca 6: banner nối lại hiện (socket chưa chết, chỉ đứng)");
     }

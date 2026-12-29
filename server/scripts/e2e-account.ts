@@ -19,7 +19,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
-import { shown } from "./e2e-kit";
+import { ensureClientDist, shown } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -79,6 +79,8 @@ writeFileSync(
 );
 const playersDir = path.join(REPO, "server/data/players");
 const filesBefore = existsSync(playersDir) ? readdirSync(playersDir).length : 0;
+
+ensureClientDist(REPO, { log: out });
 
 const server = spawn("npx", ["tsx", "src/index.ts"], {
   cwd: REPO + "/server",

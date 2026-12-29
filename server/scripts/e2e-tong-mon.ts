@@ -6,7 +6,7 @@
 // kho phải rỗng). Không lỗi console, không cảnh báo mất tin. Thoát 0 khi đạt, 1 khi sai. Không ghi vào `server/data/players` thật.
 //
 // Chạy: `npm run build && npm run e2e:tong-mon -w server` (cần google-chrome; client/dist phải là bản build mới).
-import { execSync, type ChildProcess } from "node:child_process";
+import { type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   existsSync,
@@ -47,6 +47,7 @@ import {
   removeTmpDirs,
   killChrome,
   waitVulnerable,
+  ensureClientDist,
 } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { ACT_CONFIRM_GUARD_MS } from "../../client/src/act-confirm";
@@ -78,10 +79,7 @@ const SECT = { name: "Thanh Van Mon", tag: "TV" };
 
 async function main() {
   out("=== E2E THẬT Tông môn: hai tab Chrome headless + server Colyseus thật ===");
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    out("client/dist chưa có: đang build client...");
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-sect-data-"));
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-sect-chrome-"));
   // `store.ts` / `sect-store.ts` đọc DATA_DIR khi dùng: đặt TRƯỚC khi nạp WorldRoom

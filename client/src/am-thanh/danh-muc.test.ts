@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import tep from "./tep.json";
 import tepDo from "./tep-do.json";
 import world from "./tieng-quai.json";
-import { Catalog, RETRY_MS, type CatalogData, type FileId } from "./danh-muc";
+import { Catalog, RETRY_MS, musicBaseUrl, type CatalogData, type FileId } from "./danh-muc";
 
 vi.stubGlobal("navigator", {});
 const { SYNTH } = await import("./nghe");
@@ -130,5 +130,59 @@ describe("tải danh mục", () => {
     cat.load();
     await flush();
     expect([c.calls, cat.ready]).toEqual([2, true]);
+  });
+});
+
+describe("địa chỉ tải nhạc từ máy chủ cho bản APK (#3201)", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("musicBaseUrl: web trả rỗng (cùng nguồn); native đổi wss/ws sang https/http và cắt '/' cuối", () => {
+    expect(musicBaseUrl(false, "wss://tiengioi.hethongtm.site")).toBe("");
+    expect(musicBaseUrl(false, "http://192.168.1.5:2597")).toBe("");
+    expect(musicBaseUrl(true, "wss://tiengioi.hethongtm.site")).toBe(
+      "https://tiengioi.hethongtm.site",
+    );
+    expect(musicBaseUrl(true, "wss://tiengioi.hethongtm.site///")).toBe(
+      "https://tiengioi.hethongtm.site",
+    );
+    expect(musicBaseUrl(true, "ws://192.168.1.5:2597/")).toBe("http://192.168.1.5:2597");
+    expect(musicBaseUrl(true, "https://tiengioi.hethongtm.site")).toBe(
+      "https://tiengioi.hethongtm.site",
+    );
+    expect(musicBaseUrl(true, "")).toBe("");
+    expect(musicBaseUrl(true, "ftp://la.example")).toBe("");
+  });
+
+  it("bản native (VITE_NATIVE=1 + VITE_SERVER_URL): mọi bản nhạc trỏ đúng máy chủ, tiếng ngắn vẫn cục bộ trong APK", () => {
+    vi.stubEnv("VITE_NATIVE", "1");
+    vi.stubEnv("VITE_SERVER_URL", "wss://tiengioi.hethongtm.site");
+    const nativeCat = new Catalog(
+      async () => tep,
+      () => 0,
+    );
+    nativeCat.set(tep);
+    expect(nativeCat.music.size).toBeGreaterThan(0);
+    for (const [id, m] of nativeCat.music) {
+      expect(m.url, id).toBe(
+        `https://tiengioi.hethongtm.site/packs/${tep.nhac[id as keyof typeof tep.nhac].path}?v=${tep.nhac[id as keyof typeof tep.nhac].v}`,
+      );
+    }
+    expect(nativeCat.samples.size).toBeGreaterThan(0);
+    for (const [id, s] of nativeCat.samples) {
+      expect(s.url, id).toBe(
+        `/packs/${tep.tieng[id as keyof typeof tep.tieng].path}?v=${tep.tieng[id as keyof typeof tep.tieng].v}`,
+      );
+    }
+  });
+
+  it("bản web (không có VITE_NATIVE, dù có VITE_SERVER_URL): nhạc vẫn dùng đường dẫn cùng nguồn /packs/nhac/", () => {
+    vi.stubEnv("VITE_NATIVE", "");
+    vi.stubEnv("VITE_SERVER_URL", "wss://tiengioi.hethongtm.site");
+    const webCat = new Catalog(
+      async () => tep,
+      () => 0,
+    );
+    webCat.set(tep);
+    expect(webCat.music.get("title")?.url).toBe(`/packs/nhac/ai/title.mp3?v=${tep.nhac.title.v}`);
   });
 });
