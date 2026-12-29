@@ -565,8 +565,9 @@ describe("đoạt xá: thần thức / đạo tâm (#3408)", () => {
 
   it("trần ngày: mỗi nguồn +2, mỗi chỉ số +5; sang ngày mới thì cộng tiếp; không quá tổng 100", () => {
     const s = setupDx();
-    for (const source of ["a", "a", "b", "c", "d"])
-      gainThucHai(s.w, "s", s.p, s.c, { thanThuc: 5 }, source);
+    for (const source of ["a", "a"]) gainThucHai(s.w, "s", s.p, s.c, { thanThuc: 5 }, source);
+    expect(thanThucOf(s.c).thanThuc).toBe(2);
+    for (const source of ["b", "c", "d"]) gainThucHai(s.w, "s", s.p, s.c, { thanThuc: 5 }, source);
     expect(thanThucOf(s.c).thanThuc).toBe(5);
     s.w.now += 24 * 3_600_000;
     gainThucHai(s.w, "s", s.p, s.c, { thanThuc: 5 }, "a");
@@ -592,6 +593,7 @@ describe("đoạt xá: thần thức / đạo tâm (#3408)", () => {
       { life: "k", thanThuc: -5, daoTam: 1e9, today: { thanThuc: -100, "thanThuc:a": "x" } },
       "k",
     );
-    expect(got).toMatchObject({ thanThuc: 0, daoTam: 100, today: {} });
+    expect(got).toMatchObject({ thanThuc: 0, daoTam: 100 });
+    expect(got.today).toEqual({});
   });
 });
