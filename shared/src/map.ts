@@ -1621,9 +1621,15 @@ export function adoptTiledMaps(sources: Readonly<Record<string, unknown>>): stri
       throw new Error(
         `adoptTiledMaps: '${id}' khai town.zone / walls ở sổ đăng ký; khai trong tệp Tiled`,
       );
-    // vật đặt tay khai ở sổ đăng ký, tệp Tiled không có
-    const { props } = worldDefs[idx]!;
-    const def = { ...file, ...(props ? { props } : {}) };
+    // vật đặt tay và phần mở rộng (mục 131) khai ở sổ đăng ký, tệp Tiled không có
+    const { props, core, outerZones, waypoints } = worldDefs[idx]!;
+    const def = {
+      ...file,
+      ...(props ? { props } : {}),
+      ...(core ? { core } : {}),
+      ...(outerZones ? { outerZones } : {}),
+      ...(waypoints ? { waypoints } : {}),
+    };
     worldDefs[idx] = def;
     mapById[id] = def;
     mapCache.delete(id);

@@ -1,6 +1,16 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CROWD_MAX_FACTOR, crowdFactor } from "./crowd";
-import { GameMap, MAPS, T, TILE, type MapDef, type OuterZoneDef } from "./map";
+import {
+  adoptTiledMaps,
+  GameMap,
+  MAP_BY_ID,
+  MAPS,
+  T,
+  TILE,
+  type MapDef,
+  type OuterZoneDef,
+} from "./map";
 
 const co = (w: number): Uint8Array =>
   Uint8Array.from({ length: w * w }, (_, i) =>
@@ -89,6 +99,23 @@ describe("vùng quái mở rộng và điểm dịch chuyển", () => {
   it("id điểm dịch chuyển không trùng giữa các bản đồ", () => {
     const ids = MAPS.flatMap((d) => (d.waypoints ?? []).map((w) => w.id));
     expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe("nhận tệp Tiled", () => {
+  it("giữ core / outerZones / waypoints khai ở sổ đăng ký", () => {
+    const sua = MAPS as MapDef[];
+    const i = sua.findIndex((d) => d.id === "lac_ha");
+    const them = {
+      core: { x: 0, y: 0, w: sua[i]!.w, h: sua[i]!.h },
+      outerZones: [],
+      waypoints: [{ id: "d1", name: "Một", x: 100, y: 100 }],
+    };
+    sua[i] = { ...sua[i]!, ...them };
+    const file = new URL("../maps/lac_ha.logic.json", import.meta.url);
+    adoptTiledMaps({ lac_ha: JSON.parse(readFileSync(file, "utf8")) });
+    expect(MAP_BY_ID.lac_ha).toMatchObject(them);
+    expect(MAP_BY_ID.lac_ha!.tiles).toBeDefined();
   });
 });
 
