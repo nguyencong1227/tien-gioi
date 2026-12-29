@@ -109,6 +109,14 @@ export function kyNgoViolations(list: readonly SuKienKyNgo[]): string[] {
       ketCuc(c.ok, c.id);
       if (c.fail) ketCuc(c.fail, c.id);
       if (c.fight && !own(MONSTER_BY_ID, c.fight.monsterId)) bad(`quái lạ ${c.fight.monsterId}`);
+      // Trùm có chiêu / quái con riêng: server `fightable()` từ chối => `supported()===false` => sự kiện bị loại NGẪM, KHÔNG bao giờ
+      // xuất hiện dù bảng khai báo hợp lệ. Bắt ngay ở check:content để khỏi để bảng khai báo trùm mà máy chủ lặng lẽ bỏ (Refs #3470 —
+      // C bắt `huyet_hai_lao_ma` bị loại; khớp server `systems/ky-ngo.ts` `fightable()`).
+      if (c.fight) {
+        const m = MONSTER_BY_ID[c.fight.monsterId];
+        if (m?.boss === true)
+          bad(`quái trùm ${c.fight.monsterId} (kỳ ngộ chỉ đánh tàn hồn thường, KHÔNG dùng trùm)`);
+      }
       if (!!c.fight !== !!c.fail) bad(`${c.id}: fight và fail đi cùng nhau`);
     }
   }
