@@ -178,9 +178,10 @@ export interface PlayerCtrl {
   coin: number;
   /**
    * Phần hồi khí huyết / linh lực chưa đủ 1 đơn vị (xem takeWhole), và tu vi đả tọa
-   * đang để dành, ghi vào state mỗi EXP_FLUSH_MS (expAt = lần ghi kế tiếp).
+   * đang để dành, ghi vào state mỗi EXP_FLUSH_MS (expAt = lần ghi kế tiếp). `sit` = giây đả tọa tích dồn (mục 129, bước 2),
+   * mỗi giây nguyên ghi vào count bước `sit` của nhiệm vụ rồi trừ dư (tickRecovery).
    */
-  frac: { hp: number; mp: number; exp: number; expAt: number };
+  frac: { hp: number; mp: number; exp: number; expAt: number; sit: number };
   /**
    * Hệ số tu vi THỬ NGHIỆM (`TEST_EXP_MULT`, QUYET_DINH_M3 mục 34 / 36, `server/src/test-exp.ts`): chỉ có (2-10) khi đạo hiệu nằm trong cấu hình; `WorldRoom.onJoin` đặt MỘT lần.
    * CHỈ ở phía máy chủ (không vào state, không gửi client: người dùng bỏ nhãn ở mục 36); `gainExp` nhân sau cùng.

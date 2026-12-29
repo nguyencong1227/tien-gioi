@@ -1014,7 +1014,7 @@ export class WorldRoom extends Room<WorldState> {
       mult,
       soul,
       coin: addCoin(0, save.coin ?? 0),
-      frac: { hp: 0, mp: 0, exp: 0, expAt: 0 },
+      frac: { hp: 0, mp: 0, exp: 0, expAt: 0, sit: 0 },
     });
     this.limiters.set(client.sessionId, new RateLimiter(Date.now()));
     // Vùng nhìn: phải gán client.view trong onJoin, trước khi Colyseus gửi state đầy đủ
