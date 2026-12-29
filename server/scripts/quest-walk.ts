@@ -741,7 +741,7 @@ export function buildFullBestGear(realm: number, tier: number): Equipment {
 }
 
 export interface PlannedStep {
-  kind: "kill" | "collect" | "talk" | "reachRealm";
+  kind: "kill" | "collect" | "talk" | "reachRealm" | "sit";
   target: string;
   count: number;
   mapId?: string;
@@ -1055,6 +1055,19 @@ export function planQuestSteps(q: QuestDef): PlannedQuest {
         target: `${s.realm}.${s.tier}`,
         count: 1,
         feasible: validRealm,
+        needsGive: false,
+      });
+    } else if (s.kind === "sit") {
+      // Đả tọa đếm giây thật (máy chủ tích dt khi meditating): bước khả thi, chỉ cần ngồi yên, không cần give đồ
+      const validSeconds = Number.isInteger(s.seconds) && s.seconds > 0;
+      if (!validSeconds) {
+        issues.push(`Bước ${idx + 1}: số giây đả tọa (${s.seconds}) không hợp lệ (cần số nguyên > 0).`);
+      }
+      plannedSteps.push({
+        kind: "sit",
+        target: String(s.seconds),
+        count: Math.ceil(s.seconds),
+        feasible: validSeconds,
         needsGive: false,
       });
     }
@@ -2793,6 +2806,17 @@ export async function walkSingleQuest(
           currentStepIdx: stepIdx,
         });
         log(`Đã hạ đủ ${step.count} '${step.monster}'.`);
+      } else if (step.kind === "sit") {
+        // Đả tọa đếm giây THẬT: máy chủ tích dt mỗi tick khi meditating, nên phải ngồi yên đủ `seconds` giây thật (thêm buffer cho độ trễ gửi + nhịp tick cuối)
+        currentStepDesc = `Đả tọa ${step.seconds} giây`;
+        log(`Đả tọa ${step.seconds} giây để tích bước sit...`);
+        room.send("meditate", { on: true });
+        await new Promise((res) => setTimeout(res, step.seconds * 1000 + 1500));
+        checkAbort();
+        room.send("meditate", { on: false }); // đứng dậy: dừng tích, count đã ghi giữ nguyên
+        await new Promise((res) => setTimeout(res, 200));
+        checkAbort();
+        log(`Đã đả tọa ${step.seconds} giây.`);
       }
 
       stepsDone++;
