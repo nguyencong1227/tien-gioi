@@ -9,6 +9,7 @@ import {
 } from "@tien-gioi/shared";
 import type { World } from "../world";
 import { placeMonster } from "./monster-place";
+import { nearWaypoint } from "./monsters";
 import { gainExp } from "./progression";
 import { changeCoin } from "./wallet";
 
@@ -58,9 +59,11 @@ function rimSpot(w: World, radius: number): { x: number; y: number } | null {
 /** Một chỗ trống xa trấn, đủ nguy hiểm cho loài `def`. */
 function farSpot(w: World, def: MonsterKind): { x: number; y: number } | null {
   for (let i = 0; i < 200; i++) {
-    const x = 64 + Math.random() * (w.map.worldW - 128),
-      y = 64 + Math.random() * (w.map.worldH - 128);
+    const c = w.map.corePx;
+    const x = c.x + 64 + Math.random() * (c.w - 128),
+      y = c.y + 64 + Math.random() * (c.h - 128);
     if (w.map.inSafe(x, y, 160) || w.map.circleBlocked(x, y, def.radius)) continue;
+    if (nearWaypoint(w.map, x, y)) continue;
     if (w.map.dangerAt(x, y) >= def.minDanger) return { x, y };
   }
   return null;
