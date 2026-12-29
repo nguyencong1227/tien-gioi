@@ -703,6 +703,36 @@ describe("gói v2 cạnh gói bản 1 (#2987)", () => {
     expect(sys.v2Anchors("khong-co-khoa")).toBeNull();
   });
 
+  it("nhịp phát theo SỐ CỦA GÓI (mục 122, NV-06..08): người v2 đứng 170 / đi 65 / chạy 52 ms mỗi khung, 8 khung; người bản 1 giữ nhịp `AVATAR_ANIMS`; `animMs` = một lượt của gói", async () => {
+    const v2 = makeV2();
+    const v1 = makeV2({ manifestFails: true }); // cùng người, gói v2 tải lỗi: ở lại bản 1
+    const k1 = v2.sys.lookKeyFor(eligible());
+    const k2 = v1.sys.lookKeyFor(eligible());
+    expect(v2.sys.animMs(k1, "cast_thrust"), "chưa có v2").toBeNull();
+    await flush();
+    const show = async ({ sys, anims }: typeof v2, k: string, st: "idle" | "walk" | "run") => {
+      const u: AvatarUser = {};
+      sys.frame(u, k, st, "down", true, 0);
+      await flush();
+      let got = null as ReturnType<typeof sys.frame> | null;
+      for (let t = 1000; t < 4000 && !got?.anim; t += 200) {
+        sys.frame(u, k, st, "down", true, t);
+        await flush();
+        sys.tick(t);
+        got = sys.frame(u, k, st, "down", true, t + 1);
+      }
+      const a = anims.get(got!.anim!.key) as unknown as { frameRate: number; frames: unknown[] };
+      return [Math.round(1000 / a.frameRate), a.frames.length];
+    };
+    expect(await show(v2, k1, "idle")).toEqual([170, 8]);
+    expect(await show(v2, k1, "walk")).toEqual([65, 8]);
+    expect(await show(v2, k1, "run")).toEqual([52, 8]);
+    expect(await show(v1, k2, "walk"), "bản 1").toEqual([100, 6]);
+    expect(v2.sys.animMs(k1, "cast_thrust")).toBe(450);
+    expect(v2.sys.animMs(k1, "cast_channel")).toBe(600);
+    expect(v1.sys.animMs(k2, "cast_thrust"), "bản 1 không khai nhịp").toBeNull();
+  });
+
   it("người ĐÃ nâng lên v2 mà cảnh vẫn giữ khoá bản 1: mỗi khung hỏi lại `latest` của kho v2, tờ v2 từng lỗi nay tải được thì đổi sang khoá mới (nit của A ở #3078)", async () => {
     const { sys } = makeV2();
     await flush();

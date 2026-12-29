@@ -326,7 +326,7 @@ import { isSalonNpc } from "../salon-npc";
 import { AvatarSystem } from "../gfx/avatar/avatar-system";
 import { greyStageOf } from "../gfx/avatar/grey-hair";
 import { frameShiftInto, type FrameShift } from "../gfx/avatar/anchors";
-import { sharedLayerStore } from "../gfx/avatar/shared-store";
+import { sharedLayerStore, sharedV2 } from "../gfx/avatar/shared-store";
 import { decodePngUrl, fetchJsonUrl } from "../gfx/avatar/layer-store";
 import { AVATAR_ART_L0 } from "../gfx/avatar/look-assets";
 import {
@@ -1168,7 +1168,7 @@ export class WorldScene extends Phaser.Scene {
         scene: this as unknown as AvatarControllerScene,
         tier: getQuality().tier,
         store: sharedLayerStore(), // dùng chung kho ảnh với màn tạo nhân vật: gói hình chỉ giải mã một lần cho cả phiên
-        v2: avatar8On() ? {} : undefined, // gói tám hướng cho ngoại hình đủ tờ (mặc định BẬT, `?avatar8=0` tắt)
+        v2: avatar8On() ? { shared: sharedV2 } : undefined, // gói tám hướng cho ngoại hình đủ tờ (mặc định BẬT, `?avatar8=0` tắt)
       });
     // `?fx=goc` (mục 94.4): quay về hiệu ứng cũ thì KHÔNG dựng kho vệt (không tải, không vẽ); hình nhân vật theo lớp vẫn giữ
     if (this.avatar && fxTuLam())
@@ -7104,16 +7104,19 @@ export class WorldScene extends Phaser.Scene {
 
   /** Phát các điểm hạt của một kế hoạch (có trễ thì hẹn giờ theo đồng hồ cảnh; đóng cảnh thì tự huỷ). */
   /**
-   * Đánh dấu người `e` vừa niệm chiêu `def` để đường hình ghép (cờ `?avatar=lop`) vẽ tư thế `cast_<tư thế>` đủ một hoạt ảnh (số khung / fps của `AVATAR_ANIMS`) và nhuộm vệt theo hệ
+   * Đánh dấu người `e` vừa niệm chiêu `def` để đường hình ghép (cờ `?avatar=lop`) vẽ tư thế `cast_<tư thế>` đủ một hoạt ảnh (nhịp của gói hình, `AvatarSystem.animMs`; gói bản 1 theo `AVATAR_ANIMS`) và nhuộm vệt theo hệ
    * (#2365 PR 4). Cờ tắt thì KHÔNG làm gì (không đổi trạng thái thực thể): đường bản dựng sẵn vẫn chỉ dùng `slashUntil`.
    */
   private markCast(e: Entity | undefined, def: SkillDef) {
     if (!this.avatar || !e) return;
     const pose = castPoseOf(def);
-    const a = avatarAnimOf(castStateOf(pose));
+    const st = castStateOf(pose);
+    const a = avatarAnimOf(st);
+    // gói bản 2 có số khung và nhịp riêng: giữ tư thế đủ một lượt của gói, không cắt giữa đòn
+    const ms = e.avatarLook ? this.avatar?.animMs(e.avatarLook, st) : null;
     e.cast = {
       pose,
-      until: this.time.now + (a ? Math.round((a.frames * 1000) / a.fps) : SLASH_MS),
+      until: this.time.now + (ms ?? (a ? Math.round((a.frames * 1000) / a.fps) : SLASH_MS)),
     };
     e.castElement = def.element;
   }

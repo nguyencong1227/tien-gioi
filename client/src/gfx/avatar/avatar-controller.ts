@@ -39,6 +39,8 @@ export interface AvatarControllerOptions {
   scene: AvatarControllerScene;
   /** Tài nguyên ghép của ngoại hình `lookKey` (`null` = lớp chưa tải xong). */
   assets: (lookKey: string, state?: AvatarState) => LookAssets | null;
+  /** Thời lượng MỘT khung (ms) do gói hình khai cho trạng thái này (`ms` của bảng neo bản 2); `undefined` = theo `fps` của `AVATAR_ANIMS` (gói bản 1). */
+  frameMs?: (lookKey: string, state: AvatarState) => number | undefined;
   /** Cỡ MỘT ô trong trang (px): khung nguồn cộng lề `pad` hai bên. */
   cell: { w: number; h: number };
   /** Lề quanh khung nguồn trong ô (xem `CellPad`): gói v2 cần để mũi kiếm không bị cắt; thiếu = không lề. */
@@ -587,14 +589,17 @@ export class AvatarController {
     if (names.length === 0 || page === undefined) return;
     const animKey = this.animKeyOf(rowKey);
     if (this.o.scene.anims.exists(animKey)) this.o.scene.anims.remove(animKey);
+    const cut = rowKey.lastIndexOf("|");
     const state = rowKey
-      .slice(rowKey.lastIndexOf("|") + 1)
+      .slice(cut + 1)
       .replace(/-(down_right|up_right|down|up|right)$/, "") as AvatarState;
     const def = avatarAnimOf(state);
+    // gói bản 2 có số khung và nhịp riêng (đi 8 khung x 65 ms): phát theo số của gói, không theo nhịp của bộ cũ
+    const ms = this.o.frameMs?.(rowKey.slice(0, cut), state);
     this.o.scene.anims.create({
       key: animKey,
       frames: names.map((frame) => ({ key: this.surface.pageKey(page), frame })),
-      frameRate: def?.fps ?? 8,
+      frameRate: ms ? 1000 / ms : (def?.fps ?? 8),
       repeat: def?.loop === false ? 0 : -1,
     });
   }
