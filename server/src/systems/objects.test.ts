@@ -1,8 +1,18 @@
 // VẬT THỂ BỀN (mục 51, CT4 #1049): vùng (`zone`), bẫy (`trap`), hào quang (`aura`), tượng (`totem`). World giả; `Math.random` được ghim; đồng hồ phòng `w.now` trôi bằng tay.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SKILL_BY_ID, SKILL_LIMITS, TICK_MS, type FxMsg, type SkillDef } from "@tien-gioi/shared";
+import {
+  MONSTER_BY_ID,
+  MONSTER_BOX_PX,
+  SKILL_BY_ID,
+  SKILL_LIMITS,
+  TICK_MS,
+  monsterBody,
+  type FxMsg,
+  type SkillDef,
+} from "@tien-gioi/shared";
 import { cast } from "./cast";
 import {
+  BODY_SLACK,
   PERSIST_KIND_MAX,
   TRAP_SCAN_MS,
   isPersistShape,
@@ -473,5 +483,32 @@ describe("không có vật thể", () => {
     const t = setup();
     expect(() => tickObjects(t.w)).not.toThrow();
     expect(t.fx).toEqual([]);
+  });
+});
+
+describe("vật thể bền xét theo thân quái (mục 128)", () => {
+  const kind = "van_kiem_oan_hon";
+  // đỉnh đầu nhô vào vùng dù tâm nằm ngoài "bán kính vùng + bán kính va chạm"
+  const top = -monsterBody(kind, 0, 0, MONSTER_BY_ID[kind]!.radius).y0;
+  for (const shape of ["zone", "trap", "aura", "totem"] as const)
+    it(`${shape}: chạm đỉnh đầu thì trúng, hở ra thì không`, () => {
+      for (const [gap, hit] of [
+        [-2, true],
+        [3, false],
+      ] as const) {
+        const t = setup();
+        def(t, { shape, range: 40, durationMs: 3000, tickMs: 500, armMs: 100 });
+        const m = addMonster(t.w, kind, 1000, 1000 + 40 + top + gap);
+        m.m.hp = m.m.maxHp = 1e12;
+        expect(40 + top + gap).toBeGreaterThan(40 + MONSTER_BY_ID[kind]!.radius);
+        use(t);
+        advance(t, 1500);
+        expect(dmgTo(t, m.id).length > 0).toBe(hit);
+        vi.restoreAllMocks();
+      }
+    });
+
+  it("lọc thô đủ rộng cho mọi hộp thân", () => {
+    expect(Math.max(...Object.values(MONSTER_BOX_PX).flat())).toBeLessThanOrEqual(BODY_SLACK);
   });
 });
