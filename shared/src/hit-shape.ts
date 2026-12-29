@@ -62,6 +62,8 @@ function touches(b: HitBody, ox: number, oy: number, dist: (x: number, y: number
   if (distToBox(b, ox, oy) === 0) return true;
   const w = b.x1 - b.x0,
     h = b.y1 - b.y0;
+  // Loại sớm: `dist` là khoảng cách thật tới hình nên đổi không quá 1 px mỗi px đi xa. Tâm hộp cách hình hơn nửa đường chéo thì không điểm mép nào chạm được.
+  if (dist(b.x0 + w / 2, b.y0 + h / 2) > Math.hypot(w, h) / 2 + EPS) return false;
   const nx = Math.max(1, Math.ceil(w / STEP)),
     ny = Math.max(1, Math.ceil(h / STEP));
   for (let i = 0; i <= nx; i++) {
