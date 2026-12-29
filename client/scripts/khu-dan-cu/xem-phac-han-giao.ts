@@ -13,7 +13,7 @@ import { bam } from "../canh-quan/net.mjs";
 import { CO_CAO } from "../canh-quan/vung/han-giao-linh.mjs";
 import * as D from "./do-giao.mjs";
 import { congGiao, dienGiao, nhaGiao, raoGiaoDoc, raoGiaoNgang } from "./giao-toc.mjs";
-import * as P from "./phac-han-giao";
+import * as P from "./phac-han-giao-rong";
 import { kheNut } from "./do-vuc.mjs";
 import { KHE } from "./phac-vung-an-giao";
 import { khungNhin } from "./phoi-canh";
@@ -50,6 +50,9 @@ const quang = ([x, y]: readonly [number, number]) => {
 };
 for (const [ten, cho] of P.MOC) console.log(ten, cho.join(","), "đi bộ", quang(cho));
 for (const [ten, , , , trum] of P.VUNG_QUAI) if (trum) console.log("trùm:", ten, quang(trum));
+for (const [ten, cho] of P.DICH_CHUYEN) console.log("dịch chuyển:", ten, quang(cho));
+for (const c of [...P.HAI, ...P.KY_NGO])
+  if (d[Math.floor(c[1]) * W + Math.floor(c[0])]! < 0) console.log("KHÔNG TỚI", c.join(","));
 for (const [vai, cho] of P.NPC) console.log("npc:", vai, d[Math.floor(cho[1]) * W + Math.floor(cho[0])]); // prettier-ignore
 
 const anh = veNen(g, W, H, 20350001, MAU);
@@ -63,6 +66,17 @@ const datTham = (s: Surface, x: number, y: number, z?: number) => {
   dat(s, (x + 0.5) * TILE + lech(x, y, 43) * 2.1, py, z ?? py);
 };
 const xong = new Set<number>();
+// tường gãy của Thuỷ Phủ: đoạn ngang và cột dọc của rào Giao tộc, không cổng, không mái
+const gay = (x: number, y: number) => g[y * W + x] === T.Rock && P.tuongGay(x, y);
+for (let y = 0; y < H; y++)
+  for (let x = 0; x < W; x++) {
+    if (!gay(x, y) || xong.has(y * W + x)) continue;
+    let [n, m] = [1, 1];
+    while (gay(x + n, y)) n++;
+    if (n === 1) while (gay(x, y + m) && !gay(x + 1, y + m)) m++;
+    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) xong.add((y + j) * W + x + i);
+    dat((n > 1 ? raoGiaoNgang(n) : raoGiaoDoc(m)).s, (x + n / 2) * TILE, (y + m) * TILE);
+  }
 /** Khối `a` x `b` ô từ (x, y) toàn ô `loai` chưa dùng. */
 const khoiO = (x: number, y: number, a: number, b: number, loai = T.Rock) => {
   const l: number[] = [];
@@ -94,7 +108,7 @@ for (let y = 0; y < H; y++)
       dat(hinhLoai(ten === "da_vay" ? [ten, "da_vay_lam", "da_vun"][Math.floor(bam(x, y, 49) * 3)]! : ten, x, y), (x + a / 2) * TILE + lech(x, y, 43) * 1.7, (y + b) * TILE + lech(x, y, 44) * 1.5); // prettier-ignore
     } else if (t === T.TallGrass) {
       datTham(CO_CAO.ve(Math.floor(r * CO_CAO.so)).s, x, y); // prettier-ignore
-    } else if (t === T.Water && y < 60 && x > 85 && r < 0.16) {
+    } else if (t === T.Water && P.coSen(x, y) && r < 0.16) {
       datTham(hinhLoai("sen_lanh", x, y), x, y, y * TILE - 40);
     } else if (t === T.Sand && quanh(T.Water) && r < 0.4) {
       datTham(hinhLoai("lau_gia", x, y), x, y);
@@ -107,7 +121,7 @@ for (let y = 0; y < H; y++)
     }
   }
 const cau = D.cauXuong(16);
-dat(cau.s, 54.5 * TILE, 77 * TILE, -1);
+dat(cau.s, P.CAU[0] * TILE, P.CAU[1] * TILE, -1);
 const veDo = D as unknown as Record<string, (...p: unknown[]) => { s: Surface }>;
 for (const [ten, [x, y], p = []] of P.DO)
   dat((ten === "cong" ? congGiao(...(p as [number])) : veDo[ten]!(...p)).s, x * TILE, y * TILE, ten === "senLanh" ? y * TILE - 40 : y * TILE); // prettier-ignore
@@ -130,7 +144,7 @@ for (let y = 0; y < H; y++)
       dat(raoGiaoDoc(n).s, (x + 0.5) * TILE, (y + n) * TILE);
     }
   }
-dat(congGiao(5).s, 104.5 * TILE, 101 * TILE);
+dat(congGiao(5).s, P.CONG_TRAI[0] * TILE, P.CONG_TRAI[1] * TILE);
 // bốn NPC: hình một khung của thẻ chờ duyệt, cỡ và chỗ đặt như `spawnNpcs` của game (1x, tâm hình cao hơn chân 12 px)
 for (const [, [x, y], ma] of P.NPC) {
   const h = decodePNG(
@@ -178,23 +192,23 @@ for (const [ten, [x, y]] of P.KHUNG) {
   writeFileSync(path.join(ra, "khung-khe-an.png"), khungNhin({ anh: giu, X0: 0, Y0: 0 }, x, y, 1366, 768).toPNG()); // prettier-ignore
 }
 writeFileSync(path.join(ra, "nen.png"), thu([0, 0, W, H], 4).toPNG());
-const KT = [86, 68, 38, 44] as const;
+const KT = [86 + P.OX, 68 + P.OY, 38, 44] as const;
 writeFileSync(path.join(ra, "trai.png"), thu(KT, 2).toPNG());
 
 // ảnh có chữ
 const so = (n: number | string, x: number, y: number, c = "") => `<b class="${c}" style="left:${x}px;top:${y}px">${n}</b>`; // prettier-ignore
 const vung = P.VUNG_QUAI.map(([, [x, y], rx, ry, t], i) => `<i style="left:${(x - rx) * 8}px;top:${(y - ry) * 8}px;width:${rx * 16}px;height:${ry * 16}px"></i>${so("Q" + (i + 1), (x + rx * 0.7) * 8, (y - ry * 0.7) * 8, "q")}${t ? so("T", t[0] * 8, t[1] * 8, "t") : ""}`).join(""); // prettier-ignore
 const html = `<!doctype html><meta charset="utf-8"><style>
-body{margin:0;width:1660px;background:#1d2730;color:#e9eff2;font:17px/1.45 "Noto Sans","DejaVu Sans",sans-serif}
+body{margin:0;width:2172px;background:#1d2730;color:#e9eff2;font:17px/1.45 "Noto Sans","DejaVu Sans",sans-serif}
 .k{position:relative;display:inline-block;vertical-align:top}img{display:block}
 b{position:absolute;transform:translate(-50%,-50%);min-width:18px;padding:1px 6px;border-radius:14px;background:#fff;color:#16222b;text-align:center;border:2px solid #16222b;font-size:16px}
-b.q{background:#ffe08a}b.t{background:#d8453b;color:#fff}b.n{background:#9fe3c0}
+b.q{background:#ffe08a}b.t{background:#d8453b;color:#fff}b.n{background:#9fe3c0}b.d{background:#6fb7ff}b.k2{background:#d9b3ff}
 i{position:absolute;border:2px dashed #ffe08a;border-radius:50%;box-sizing:border-box}
 .p{display:inline-block;width:612px;vertical-align:top;padding-left:16px}h1{font-size:23px;margin:10px 14px}h2{font-size:18px;margin:10px 0 2px}ol{margin:0;padding-left:26px}p{margin:4px 0}
-</style><h1>Hàn Giao Lĩnh: bản phác bố cục, 128 × 112 ô (chưa nối vào game)</h1>
-<div class="k"><img src="nen.png">${vung}${P.MOC.map(([, [x, y]], i) => so(i + 1, x * 8, y * 8)).join("")}</div><div class="p">
+</style><h1>Hàn Giao Lĩnh: bản phác bố cục, 192 × 168 ô (chưa nối vào game)</h1>
+<div class="k"><img src="nen.png">${vung}${P.MOC.map(([, [x, y]], i) => so(i + 1, x * 8, y * 8)).join("")}${P.DICH_CHUYEN.map(([, [x, y]]) => so("D", x * 8, y * 8, "d")).join("")}${P.HAI.map(([x, y]) => so("H", x * 8, y * 8, "n")).join("")}${P.KY_NGO.map(([x, y]) => so("K", x * 8, y * 8, "k2")).join("")}</div><div class="p">
 <div class="k"><img src="trai.png">${P.NPC.map(([, [x, y]], i) => so("N" + (i + 1), (x - KT[0]) * 16, (y - KT[1]) * 16, "n")).join("")}</div>
 <p>NPC: ${P.NPC.map(([v], i) => `N${i + 1} ${v}`).join(" · ")}</p></div>
 <div style="columns:2;padding:0 14px 14px"><h2>Điểm mốc</h2><ol>${P.MOC.map(([t]) => `<li>${t}</li>`).join("")}</ol>
-<h2 style="break-before:column">Vùng quái đề xuất (T đỏ: chỗ trùm)</h2>${P.VUNG_QUAI.map(([t, , , , c], i) => `<p>Q${i + 1} ${t}${c ? " (trùm)" : ""}</p>`).join("")}</div>`; // prettier-ignore
+<h2 style="break-before:column">Vùng quái đề xuất (T đỏ: chỗ trùm; D: điểm dịch chuyển; H: điểm hái; K: kỳ ngộ)</h2>${P.VUNG_QUAI.map(([t, , , , c], i) => `<p>Q${i + 1} ${t}${c ? " (trùm)" : ""}</p>`).join("")}</div>`; // prettier-ignore
 writeFileSync(path.join(ra, "phac.html"), html);

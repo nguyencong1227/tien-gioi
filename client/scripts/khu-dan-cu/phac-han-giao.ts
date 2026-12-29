@@ -1,5 +1,6 @@
 /**
- * BẢN PHÁC bố cục Hàn Giao Lĩnh (mục 121 A1, #3426), game chưa đọc: lưới ô 128 x 112, trại, điểm mốc, vùng quái đề xuất.
+ * LÕI của bản phác Hàn Giao Lĩnh (mục 121 A1, #3426), phần người dùng đã duyệt; bản đồ đầy đủ 192 x 168 bọc quanh nó ở `phac-han-giao-rong.ts` (mục 131).
+ * Game chưa đọc: lưới ô 128 x 112, trại, điểm mốc, vùng quái đề xuất.
  * Ô sinh bằng hàm (không gieo ngẫu nhiên) nên chạy lại ra đúng lưới này. Vẽ ảnh: `npx tsx client/scripts/khu-dan-cu/xem-phac-han-giao.ts <thư mục ra>`.
  */
 import { BLOCKING, T } from "@tien-gioi/shared";
@@ -8,7 +9,7 @@ import type { Hop } from "./bo-cuc";
 
 export const W = 128;
 export const H = 112;
-type Diem = readonly [x: number, y: number];
+export type Diem = readonly [x: number, y: number];
 
 /** Tâm cổng dịch chuyển (ô), đầu nam đường qua cổng trại. */
 export const CONG: Diem = [104.5, 107.5];
@@ -171,23 +172,23 @@ const NUI: readonly (readonly [Diem, Diem, number])[] = [
 ]; // prettier-ignore
 
 /** Khoảng cách từ (x, y) tới đoạn thẳng. */
-function xa(x: number, y: number, [ax, ay]: Diem, [bx, by]: Diem) {
+export function xa(x: number, y: number, [ax, ay]: Diem, [bx, by]: Diem) {
   const [dx, dy] = [bx - ax, by - ay];
   const k = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
   return Math.hypot(x - ax - k * dx, y - ay - k * dy);
 }
 /** Nhiễu mượt -1..1, chu kỳ `c` ô. */
-function nhieu(x: number, y: number, c: number, k: number) {
+export function nhieu(x: number, y: number, c: number, k: number) {
   const [a, b] = [Math.floor(x / c), Math.floor(y / c)];
   const m = (t: number) => t * t * (3 - 2 * t);
   const [u, v] = [m(x / c - a), m(y / c - b)];
   const [p, q] = [bam(a, b, k) * (1 - u) + bam(a + 1, b, k) * u, bam(a, b + 1, k) * (1 - u) + bam(a + 1, b + 1, k) * u]; // prettier-ignore
   return (p * (1 - v) + q * v) * 2 - 1;
 }
-const trong = ([a, b, w, h]: Hop, x: number, y: number) =>
+export const trong = ([a, b, w, h]: Hop, x: number, y: number) =>
   x >= a && x < a + w && y >= b && y < b + h;
 /** Khoảng cách chuẩn hoá tới tâm bầu dục: < 1 là bên trong. */
-const bau = (x: number, y: number, [cx, cy]: Diem, rx: number, ry: number) =>
+export const bau = (x: number, y: number, [cx, cy]: Diem, rx: number, ry: number) =>
   Math.hypot((x - cx) / rx, (y - cy) / ry);
 
 /** Ô của trại (rào tính riêng ở `raoTrai`). */
@@ -200,7 +201,7 @@ export function raoTrai(x: number, y: number) {
 }
 
 /** Hợp mềm các bầu dục: chỗ hai khối gặp nhau tạo eo và vịnh thay vì một hình tròn. */
-const hop = (x: number, y: number, ds: readonly (readonly [Diem, number, number])[]) =>
+export const hop = (x: number, y: number, ds: readonly (readonly [Diem, number, number])[]) =>
   -Math.log(ds.reduce((a, [c, rx, ry]) => a + Math.exp(-7 * bau(x, y, c, rx, ry)), 0)) / 7;
 /** Hàn Đàm: thân hồ lệch, vịnh tây bắc dài, vịnh đông, bụng nam quanh cầu. */
 const HO: readonly (readonly [Diem, number, number])[] = [
@@ -226,14 +227,15 @@ const DAO: readonly (readonly [Diem, number, number])[] = [
 /** Đá ngầm nhô lên giữa hồ. */
 const DA_NGAM = new Set(["42,55", "43,55", "43,56", "66,52", "67,52", "61,64", "46,64", "46,65"]);
 
-function o(x: number, y: number): T {
+/** Loại ô của lõi. `mo`: bỏ vành núi ở rìa tây, bắc, đông để bản 192 x 168 (`phac-han-giao-rong.ts`) nối đất ra ngoài. */
+export function o(x: number, y: number, mo = false): T {
   const n = nhieu(x, y, 7, 3) + nhieu(x, y, 3, 4) * 0.5;
   if (trongTrai(x, y)) {
     if (trong([102, 86, 5, 15], x, y) || trong([92, 88, 22, 3], x, y)) return T.Stone; // trục cổng và phố ngang
     if (trong([99, 81, 11, 5], x, y) || trong([98, 76, 3, 12], x, y)) return T.Stone; // sân điện, lối bắc
     return T.Grass;
   }
-  if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) return T.Rock;
+  if (y >= H - 1 || (!mo && (x < 1 || y < 1 || x >= W - 1))) return T.Rock;
   const duong = Math.min(...DUONG.flatMap((d) => d.slice(1).map((b, i) => xa(x, y, d[i]!, b))));
   // cầu xương sống và đàn tế giữa hồ
   const dao = hop(x, y, DAO) + nhieu(x, y, 3, 14) * 0.13;
@@ -262,7 +264,7 @@ function o(x: number, y: number): T {
   if (neo < 1) return n > 0.45 && duong > 3 ? T.Rock : n > 0 ? T.Sand : T.Grass;
   const nui = Math.min(...NUI.map(([a, b, d]) => xa(x, y, a, b) / d)) + n * 0.16;
   if (nui < 1 && duong > 2.4) return T.Rock;
-  const ria = Math.min(x, y, W - 1 - x, H - 1 - y) + n * 2;
+  const ria = (mo ? H - 1 - y : Math.min(x, y, W - 1 - x, H - 1 - y)) + n * 2;
   if (ria < 3 && duong > 3) return T.Rock;
   if (duong < 2.6) return T.Grass;
   // mộ rồng: thung lũng trơ, chỉ đá lẻ
@@ -290,20 +292,22 @@ export function chanO(g: Uint8Array, x: number, y: number) {
   ); // prettier-ignore
 }
 
-/** Số bước đi bộ (bốn hướng) từ cổng tới từng ô; -1 là không tới được. */
-export function buocTuCong(g: Uint8Array): Int32Array {
-  const d = new Int32Array(W * H).fill(-1);
-  const hang = [Math.floor(CONG[1]) * W + Math.floor(CONG[0])];
+/** Loang bốn hướng từ ô `dau` trên lưới w x h: số bước tới từng ô, -1 là không tới được. */
+export function loangO(w: number, h: number, dau: Diem, chan: (x: number, y: number) => boolean) {
+  const d = new Int32Array(w * h).fill(-1);
+  const hang = [Math.floor(dau[1]) * w + Math.floor(dau[0])];
   d[hang[0]!] = 0;
   for (let i = 0; i < hang.length; i++) {
     const c = hang[i]!;
-    const [x, y] = [c % W, Math.floor(c / W)];
+    const [x, y] = [c % w, Math.floor(c / w)];
     for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
-      const k = (y + b) * W + x + a;
-      if (chanO(g, x + a, y + b) || d[k] !== -1) continue;
+      const k = (y + b) * w + x + a;
+      if (chan(x + a, y + b) || d[k] !== -1) continue;
       d[k] = d[c]! + 1;
       hang.push(k);
     }
   } // prettier-ignore
   return d;
 }
+/** Số bước đi bộ từ cổng tới từng ô của lõi. */
+export const buocTuCong = (g: Uint8Array) => loangO(W, H, CONG, (x, y) => chanO(g, x, y));

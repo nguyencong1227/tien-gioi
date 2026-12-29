@@ -7,7 +7,7 @@ import * as G from "./do-giao.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import * as V from "./do-vuc.mjs";
 import { chu, mang, type Hinh } from "./kiem-hinh";
-import * as N from "./phac-han-giao";
+import * as N from "./phac-han-giao-rong";
 import * as P from "./phac-vung-an-giao";
 
 const g = P.luoi();
