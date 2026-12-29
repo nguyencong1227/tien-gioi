@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { Surface } from "../avatar/surface.mjs";
 import { DONG_TAC } from "./dong-tac.mjs";
+import { BOI_SON_QUY } from "./boi-son-quy.mjs";
 import { CO_AN_LINH } from "./co-an-linh.mjs";
 import { HAN_SON_QUY } from "./han-son-quy.mjs";
 import { GIAO_THU_MO } from "./trum-giao-thu-mo.mjs";
@@ -28,6 +29,7 @@ export const QUAI_HAN_GIAO = {
   "han-son-quy": HAN_SON_QUY,
   "co-an-linh": CO_AN_LINH,
   "tran-mon-thach-tuong": TRAN_MON_THACH_TUONG,
+  "boi-son-quy": BOI_SON_QUY,
 };
 const NEN = 0x83969a;
 
