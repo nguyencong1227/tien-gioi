@@ -1,10 +1,10 @@
 # Khu dân cư thay sân trấn hình tròn (QUYET_DINH_M3 mục 114)
 
-> Dùng cho: J (bố cục, hình), M (hình nhà / tường / cổng), A (vùng an toàn, review logic), D–H (dữ liệu, chạy kiểm). **Trạng thái: Lạc Hà, Uy Vân (mục 115) và tám nơi Tuyết Đao Quan, Triều Khư, U Hồn Điện, Kiếm Trạch, Thiên Môn Hạ, Hàn Vân, Âm Sương, Hắc Phong (mục 117, 27/12) đã được duyệt và bật mặc định; năm trạm yêu tộc làm ở PR riêng, chờ người dùng xem ảnh.**
+> Dùng cho: J (bố cục, hình), M (hình nhà / tường / cổng), A (vùng an toàn, review logic), D–H (dữ liệu, chạy kiểm). **Trạng thái: Lạc Hà, Uy Vân (mục 115) và tám nơi Tuyết Đao Quan, Triều Khư, U Hồn Điện, Kiếm Trạch, Thiên Môn Hạ, Hàn Vân, Âm Sương, Hắc Phong (mục 117, 27/12) đã được duyệt và bật mặc định; năm trạm yêu tộc bật cùng PR riêng của M (#3176), chỉ merge sau khi người dùng duyệt ảnh trong game.**
 
 ## 1. Có gì trong bản phác
 
-- `client/scripts/khu-dan-cu/bo-cuc.ts`: bố cục Lạc Hà Trấn và Uy Vân Kinh, toạ độ ô của bản đồ thật.
+- `client/scripts/khu-dan-cu/bo-cuc.ts`: bố cục Lạc Hà Trấn và Uy Vân Kinh, toạ độ ô của bản đồ thật. Năm trạm yêu tộc ở `bo-cuc-tram.ts`: rào tự quây theo mép vùng, đồ trấn lấy của chính trạm (KC).
 - `nha.mjs`: bộ mảnh dùng chung (nhà 1 tới 3 tầng, tường, vọng lâu, cổng, cầu, giếng, đình, vườn thuốc, đài thử linh căn...). Vùng mới thêm một bảng màu trong `KIEU`.
 - `ranh-vung.mjs`: rào / tường ngang, dọc và cổng của tám nơi còn lại (`raoNgang`, `raoDoc`, `congVung`), đi cùng nhà theo vùng của M (`nha-vung*.mjs`). Tờ xem: `docs/screenshots/khu-dan-cu/ranh-vung.png`. Chỉ là bộ mảnh; bố cục các nơi đó làm sau khi hai mẫu được duyệt.
 - `loi-di-vung.mjs`: lối đi nằm sát đất: cầu ván (`cauVan`), bậc thềm (`bacThem`), sân đài (`sanDai`: võ trường Lang Hoang, đài luận kiếm Kiếm Trạch, sân băng Thiên Môn Hạ, sân tuyết Hàn Vân). Ô dưới cầu, thềm, sân phải đi được. Tờ xem: `docs/screenshots/khu-dan-cu/loi-di-vung.png`.
@@ -14,6 +14,11 @@
 | Nơi | Vùng | Ý tưởng |
 | --- | --- | --- |
 | Lạc Hà Trấn | 39 x 29 ô, khuyết góc tây bắc vì là núi đá | Suối chảy qua trấn xuống hồ, cầu đá và cầu gỗ, phố chợ ba sạp, quảng trường có đài thử linh căn, dược đường và vườn thuốc ở bờ đông |
+| Mị Ảnh, Hồ Lâm Hải | 30 x 17 ô bát giác, thêm sân trước cổng nam | Rào đuôi cáo, Điện Cửu Vĩ, giá mặt nạ, ao trăng góc đông nam, quán trà ở phố tây |
+| Hương Hỏa, Ma Xà Hoang | Chữ S 30 x 17 ô, thêm sân trước cổng nam | Tường đất rắn bò uốn hai khúc, tháp rắn, sân hương ở khúc giữa, miếu nhỏ cạnh cửa tây |
+| Thệ Ấn, U Hùng Lĩnh | 20 x 16 ô tựa hồ băng, cầu gỗ 6 ô ra cửa đông | Rào gỗ chẻ, sảnh gấu dưới gò cỏ, cọc thẻ thề và bàn sổ cạnh sảnh |
+| Tranh Cường, Liệt Hổ Hoang | 31 x 18 ô vuông vức, cổng nam lệch đông theo cổng dịch chuyển | Rào cọc vằn, lầu trống trận kề võ đài cát có mộc nhân, sân rèn góc đông nam |
+| Thính Kinh, Linh Viên Sơn | 31 x 18 ô khuyết góc, suối chảy qua | Giậu hoa quả, nhà hồ lô ở bờ tây, nhà cây hai bờ, cầu gỗ, chuông và bàn chép kinh |
 | Hàn Vân | 29 x 20 ô, nửa bắc hẹp hơn, thêm sân trước cổng nam | Trạm núi ở ngã tư đường tuyết: trạm mái nhọn gắn sừng hươu, quán trọ, chuồng ngựa, chuông đồng, dây cờ; cổng bắc lệch đông theo đường lên núi |
 | Âm Sương | 26 x 16 ô sát đầm phía bắc, thêm sân trước cổng nam | Làng chài bên đầm: nhà hội chài mái là con thuyền úp, sàn phơi cá, bốn nhà sàn mái cỏ; vào từ bắc bằng con đường giữa hai hồ |
 | Hắc Phong | 27 x 14 ô, thêm sân trước cửa nam | Trại cản gió sau miệng hẻm đá: điện trại đầu trâu, nhà ván đè đá, lều da, hai chong chóng gió; cửa nam không có xà vì điểm hồi sinh ở sát đó |
