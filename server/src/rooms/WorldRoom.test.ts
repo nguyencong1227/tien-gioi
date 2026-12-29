@@ -354,6 +354,27 @@ describe("rớt mạng và nối lại (#116)", () => {
     };
   };
 
+  it("nối lại thì nhận lại danh sách điểm dịch chuyển đã mở (mục 131)", async () => {
+    const a = await join("Diem Cu");
+    const sr = serverRoom(a.room) as any;
+    const map = sr.world.map;
+    const cu = map.waypoints;
+    // bản đồ thật chưa khai điểm nào: gắn tạm một điểm trong trấn (mở sẵn)
+    map.waypoints = [{ id: "thu", name: "Thử", x: map.townPx.x, y: map.townPx.y }];
+    try {
+      dropConnection(a.room);
+      await waitGhost(a);
+      const r2 = await new Client(`ws://localhost:${PORT}`).reconnect(a.room.reconnectionToken);
+      const got: { ids: string[] }[] = [];
+      r2.onMessage("waypoints", (m: { ids: string[] }) => got.push(m));
+      await waitFor(() => got.length > 0, 3000);
+      expect(got[0]!.ids).toEqual(["thu"]);
+      await r2.leave();
+    } finally {
+      map.waypoints = cu;
+    }
+  });
+
   it("nối lại trong thời gian chờ: cùng sessionId, nhân vật còn nguyên, nhận lại túi / ví, vùng nhìn đúng, điều khiển được", async () => {
     const a = await join("Noi Lai");
     const b = await join("Hang Xom");

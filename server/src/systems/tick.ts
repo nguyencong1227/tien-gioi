@@ -19,6 +19,7 @@ import { tickTreasure } from "./treasure";
 import { tickNetGuard } from "./net-guard";
 import { tickAmbush, trackAmbushWalk } from "./ambush";
 import { tickKyNgo } from "./ky-ngo";
+import { discoverWaypoints } from "./waypoint";
 import { tickArena } from "./arena";
 import { tickWorldBoss } from "./world-boss";
 import { tickTheCuc } from "./the-cuc";
@@ -56,6 +57,7 @@ export function tickWorld(w: World, dtMs: number) {
       if (p.grey !== stage) p.grey = stage;
     }
     w.inputStats.dropped += applyInputs(w.map, p, c, dtMs); // ngân sách bước theo thời gian thật (`dtMs` đồng hồ phòng), không +1 mỗi tick; input cũ vượt backlog bị bỏ (mục 41)
+    if (w.map.waypoints.length > 0) discoverWaypoints(w, sid, p, c); // mục 131: tới gần thì mở điểm dịch chuyển
     if (w.ambush !== null) trackAmbushWalk(w, sid, p, c); // chặn đường (mục 52): cộng quãng đi THẬT sau khi áp input; tính năng tắt thì không tốn gì
     if (c.inputs.length >= INPUT_BACKLOG_WARN) w.inputStats.backlogTicks++;
     if ((w.tick + c.posPhase) % POS_SYNC_EVERY_TICKS === 0) syncPublicPos(p);
