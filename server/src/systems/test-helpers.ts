@@ -236,7 +236,7 @@ export function addPlayer(w: World, sid: string, realm = 0, tier = 0) {
     life: emptyLife(),
     soul: newSoul(sid.toLowerCase(), "t"),
     coin: 0,
-    frac: { hp: 0, mp: 0, exp: 0, expAt: 0 },
+    frac: { hp: 0, mp: 0, exp: 0, expAt: 0, sit: 0 },
   };
   w.state.players.set(sid, p);
   w.ctrl.set(sid, c);

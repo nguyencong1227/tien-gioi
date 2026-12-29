@@ -1311,7 +1311,7 @@ Thời gian thật = giây mô phỏng / 0.6 (né làm đánh chậm đi; `ASSUM
 | Xích Mãng | bậc 12 (khí huyết 1.147) | không hạ nổi | 0,2 phút, 2 chiêu (100% thắng, 0 chết) | 0,1 phút, 1 chiêu (100% thắng, 0 chết) | 0,1 phút, 0,9 chiêu (100% thắng, 0 chết) |
 | Hắc Giao | bậc 15 (khí huyết 2.236) | không hạ nổi | không hạ nổi | 1,6 phút, 14 chiêu (13% thắng, 2,8 chết) | 1,1 phút, 10 chiêu (100% thắng, 1,9 chết) |
 | Thiên Hàn Vương | bậc 18 (khí huyết 3.798) | không hạ nổi | không hạ nổi | 1,5 phút, 12,1 chiêu (100% thắng, 0,9 chết) | 1 phút, 8 chiêu (100% thắng, 0 chết) |
-| U Hùng Vương | bậc 18 (khí huyết 3.798) | không hạ nổi | không hạ nổi | 1,7 phút, 12,8 chiêu (100% thắng, 0 chết) | 1,1 phút, 9 chiêu (100% thắng, 0 chết) |
+| U Hùng Vương | bậc 18 (khí huyết 3.798) | không hạ nổi | không hạ nổi | 2,2 phút, 17 chiêu (88% thắng, 0,9 chết) | 1,6 phút, 12 chiêu (100% thắng, 0 chết) |
 | Linh Hư Yêu Vương | bậc 9 (khí huyết 620) | không hạ nổi | không hạ nổi | không hạ nổi | 4,5 phút, 45,5 chiêu (100% thắng, 0,3 chết) |
 | Thanh Xà | bậc 7 (khí huyết 476) | 0,6 phút, 3 chiêu (100% thắng, 0 chết) | 0,3 phút, 2 chiêu (100% thắng, 0 chết) | 0,2 phút, 1 chiêu (100% thắng, 0 chết) | 0,1 phút, 1 chiêu (100% thắng, 0 chết) |
 | Lang Vương | bậc 21 (khí huyết 6.825) | 1,8 phút, 13 chiêu (100% thắng, 0 chết) | 0,9 phút, 6,6 chiêu (100% thắng, 0 chết) | 0,6 phút, 5 chiêu (100% thắng, 0 chết) | 0,4 phút, 3 chiêu (100% thắng, 0 chết) |
@@ -1336,7 +1336,7 @@ Thời gian thật = giây mô phỏng / 0.6 (né làm đánh chậm đi; `ASSUM
 | Bách Miếu Xà Vương | bậc 15 (khí huyết 2.236) | không hạ nổi | không hạ nổi | 1,8 phút, 17,8 chiêu (100% thắng, 0 chết) | 1,1 phút, 11 chiêu (100% thắng, 0 chết) |
 | Đại Thánh Viên | bậc 21 (khí huyết 6.825) | 1,8 phút, 13,3 chiêu (100% thắng, 0 chết) | 0,9 phút, 7 chiêu (100% thắng, 0 chết) | 0,6 phút, 5 chiêu (100% thắng, 0 chết) | 0,4 phút, 3 chiêu (100% thắng, 0 chết) |
 | Thính Pháp Viên Vương | bậc 21 (khí huyết 6.825) | không hạ nổi | không hạ nổi | 1,5 phút, 15,4 chiêu (100% thắng, 0,3 chết) | 1,1 phút, 11 chiêu (100% thắng, 0,5 chết) |
-| Bạch Sát Hổ Vương | bậc 21 (khí huyết 6.825) | không hạ nổi | 2,4 phút, 23 chiêu (25% thắng, 1,6 chết) | 1,5 phút, 15,4 chiêu (100% thắng, 0 chết) | 1,1 phút, 11,4 chiêu (100% thắng, 0,1 chết) |
+| Bạch Sát Hổ Vương | bậc 21 (khí huyết 6.825) | không hạ nổi | không hạ nổi | 2 phút, 20,5 chiêu (100% thắng, 0,8 chết) | 1,4 phút, 14,5 chiêu (100% thắng, 0 chết) |
 
 ### 2. Sát thương mỗi đòn và cuồng nộ
 
@@ -1416,7 +1416,7 @@ Số lần trùm HỒI được / số lần đội CẮT được, trung bình 
 
 | Trùm | 1 người | 2 người | 3 người | 4 người |
 |---|---|---|---|---|
-| U Hùng Vương | 3 / 0 | 0,5 / 2 | 1 / 1 | 0 / 2 |
+| U Hùng Vương | 3 / 0 | 3,6 / 0 | 1,4 / 1,1 | 1 / 1 |
 | Thiên Lang Vương | 0 / 0 | 0,8 / 0,3 | 0,1 / 0,8 | 0 / 0 |
 | Huyết Hải Lão Ma | 0 / 2 | 0 / 1 | 0 / 1 | 0 / 1 |
 | Long Huyết Giao Vương | 0,5 / 2,5 | 0 / 2 | 0 / 1 | 0 / 1 |
@@ -1425,7 +1425,7 @@ Số lần trùm HỒI được / số lần đội CẮT được, trung bình 
 | Tàn hồn Yêu Hoàng | 0 / 0 | 0 / 1 | 0 / 1 | 0 / 0,3 |
 | Vạn Tướng Hồ Vương | 0 / 0 | 0 / 0 | 0 / 1 | 0 / 0,8 |
 | Thính Pháp Viên Vương | 1,1 / 0 | 1,5 / 0,9 | 0 / 1,3 | 0 / 1 |
-| Bạch Sát Hổ Vương | 3 / 0 | 1 / 2 | 0,3 / 1,8 | 0 / 1 |
+| Bạch Sát Hổ Vương | 3 / 0 | 3,1 / 0 | 0 / 2,1 | 0 / 2 |
 
 **Không vi phạm bất biến nào** (mọi đòn <= ngưỡng, bot né hoàn hảo không bị trúng, bot đứng yên bị trúng).
 

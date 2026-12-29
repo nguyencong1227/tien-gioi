@@ -19,7 +19,7 @@ import {
 } from "@tien-gioi/shared";
 import type { Player } from "../schema";
 import { takeWhole, type World, type PlayerCtrl } from "../world";
-import { refreshQuests } from "./quests";
+import { bumpSitSeconds, refreshQuests } from "./quests";
 import { consumeBreakAid } from "./status";
 import { trackSocial } from "./social";
 
@@ -155,6 +155,14 @@ export function tickRecovery(w: World, sid: string, p: Player, c: PlayerCtrl, dt
       gainExp(w, sid, p, c.frac.exp, expMultOf(c.soul.unlocks));
       c.frac.exp = 0;
       c.frac.expAt = w.now + EXP_FLUSH_MS;
+    }
+    // Đả tọa đếm giây cho bước "sit" của nhiệm vụ (mục 129, bước 2): tích dt (giây), mỗi giây nguyên ghi vào count rồi ghi lại sổ.
+    // dt có thể > 1 nếu tick chậm → Math.floor lấy hết các giây đủ; đứng dậy (meditating=false) dừng tích, count đã ghi giữ nguyên.
+    c.frac.sit += dt;
+    if (c.frac.sit >= 1) {
+      const secs = Math.floor(c.frac.sit);
+      c.frac.sit -= secs;
+      bumpSitSeconds(w, sid, secs);
     }
   } else if (w.now - c.lastHitAt > 5000) {
     hpRate = w.map.inTown(p.x, p.y) ? 0.08 : 0.01;

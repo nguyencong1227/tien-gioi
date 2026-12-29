@@ -1,5 +1,7 @@
 import {
   KY_NGO_COIN_DAY_CAP,
+  KY_NGO_EVENTS,
+  MONSTER_REALM,
   SKILL_BY_ID,
   type SkillDef,
   type SuKienKyNgo,
@@ -520,6 +522,34 @@ describe("kỳ ngộ: hồ sơ và cờ", () => {
     expect(kyNgoOn({})).toBe(false);
     expect(kyNgoOn({ KY_NGO: "bat" })).toBe(false);
     expect(kyNgoOn({ KY_NGO: "on" })).toBe(true);
+  });
+});
+
+describe("kỳ ngộ: dữ liệu thật luôn giải quyết được (review C #3470)", () => {
+  // `supported()` sai (trùm / weakenMs / stat / fight trong trấn) thì sự kiện bị bỏ yên — không bao giờ xuất hiện.
+  // minRealm 0 cho phép gặp kỳ ngộ ngay Luyện Khí tầng 1; quái fight bậc CAO HƠN minRealm thì người đủ minRealm chưa đánh thắng.
+  it("mọi sự kiện: supported(), minRealm>=1, quái fight KHÔNG trùm và bậc <= minRealm", () => {
+    for (const e of KY_NGO_EVENTS) {
+      expect(
+        supported(e),
+        `${e.id}: không supported (trùm / weakenMs / stat / fight trong trấn)`,
+      ).toBe(true);
+      expect(e.minRealm, `${e.id}: minRealm phải >= 1`).toBeGreaterThanOrEqual(1);
+      for (const c of e.choices) {
+        if (!c.fight) continue;
+        const realm = MONSTER_REALM[c.fight.monsterId];
+        expect(
+          typeof realm === "number",
+          `${e.id}: quái fight ${c.fight.monsterId} phải có bậc trong MONSTER_REALM`,
+        ).toBe(true);
+        if (typeof realm === "number") {
+          expect(
+            realm <= e.minRealm,
+            `${e.id}: quái ${c.fight.monsterId} bậc ${realm} > minRealm ${e.minRealm}`,
+          ).toBe(true);
+        }
+      }
+    }
   });
 });
 
