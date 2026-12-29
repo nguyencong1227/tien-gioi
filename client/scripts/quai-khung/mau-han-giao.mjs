@@ -1,11 +1,12 @@
 /* global process */
-// Tờ mẫu trùm Hàn Giao Lĩnh (#3434), CHỜ DUYỆT, chưa vào game: `node client/scripts/quai-khung/mau-han-giao.mjs [thư mục ra]` (mặc định `docs/screenshots/han-giao`).
-// Mỗi trùm một tờ: mỗi hàng một động tác theo thứ tự `DONG_TAC`, phóng 2 lần, nền là màu đất của vùng.
+// Tờ mẫu trùm (#3434) và quái thường (#3440) Hàn Giao Lĩnh, CHỜ DUYỆT, chưa vào game: `node client/scripts/quai-khung/mau-han-giao.mjs [thư mục ra]` (mặc định `docs/screenshots/han-giao`).
+// Mỗi con một tờ: mỗi hàng một động tác theo thứ tự `DONG_TAC`, phóng 2 lần, nền là màu đất của vùng.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { Surface } from "../avatar/surface.mjs";
 import { DONG_TAC } from "./dong-tac.mjs";
+import { HAN_SON_QUY } from "./han-son-quy.mjs";
 import { GIAO_THU_MO } from "./trum-giao-thu-mo.mjs";
 import { HAI_CA_NGU_CO } from "./trum-hai-ca-ngu-co.mjs";
 import { NGU_NHAN_THONG_LINH } from "./trum-ngu-nhan-thong-linh.mjs";
@@ -19,6 +20,10 @@ export const TRUM_HAN_GIAO = {
   "hai-ca-ngu-co": HAI_CA_NGU_CO,
   "phuc-hai-giao": PHUC_HAI_GIAO,
   "giao-thu-mo": GIAO_THU_MO, // tên tạm, chờ sổ lore #3424
+};
+/** Quái thường của vùng (#3440), khoá là tên tệp ảnh mẫu; id chờ bảng #3425. */
+export const QUAI_HAN_GIAO = {
+  "han-son-quy": HAN_SON_QUY,
 };
 const NEN = 0x83969a;
 
@@ -37,6 +42,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       fileURLToPath(new URL("../../../docs/screenshots/han-giao", import.meta.url)),
   );
   fs.mkdirSync(ra, { recursive: true });
-  for (const [ten, v] of Object.entries(TRUM_HAN_GIAO))
+  for (const [ten, v] of Object.entries({ ...TRUM_HAN_GIAO, ...QUAI_HAN_GIAO }))
     fs.writeFileSync(path.join(ra, `${ten}.png`), toMau(v).toPNG());
 }
