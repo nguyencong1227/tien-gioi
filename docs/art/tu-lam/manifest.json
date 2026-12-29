@@ -36649,6 +36649,25 @@
           "ngay": "2026-12-29"
         }
       ]
+    },
+    "KC-32": {
+      "doi_tuong": "Hàn Giao Lĩnh: Hẻm Băng Vọng",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "đá rời rải thưa (như ở KC-30, KC-31)",
+          "anh": "KC-32/T.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trái: khung nhìn trong game; phải: cả khu",
+          "ngay": "2026-12-29"
+        },
+        {
+          "chu": "U",
+          "ten": "khe núi hẹp, vách băng hai bên",
+          "anh": "KC-32/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trái: khung nhìn trong game; phải: cả khu. Đường, chỗ hái, chỗ kỳ ngộ và điểm dịch chuyển giữ nguyên",
+          "ngay": "2026-12-29"
+        }
+      ]
     }
   }
 }
