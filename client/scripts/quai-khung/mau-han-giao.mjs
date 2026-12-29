@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { Surface } from "../avatar/surface.mjs";
 import { DONG_TAC } from "./dong-tac.mjs";
+import { CO_AN_LINH } from "./co-an-linh.mjs";
 import { HAN_SON_QUY } from "./han-son-quy.mjs";
 import { GIAO_THU_MO } from "./trum-giao-thu-mo.mjs";
 import { HAI_CA_NGU_CO } from "./trum-hai-ca-ngu-co.mjs";
@@ -24,6 +25,7 @@ export const TRUM_HAN_GIAO = {
 /** Quái thường của vùng (#3440), khoá là tên tệp ảnh mẫu; id chờ bảng #3425. */
 export const QUAI_HAN_GIAO = {
   "han-son-quy": HAN_SON_QUY,
+  "co-an-linh": CO_AN_LINH,
 };
 const NEN = 0x83969a;
 
