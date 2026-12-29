@@ -31220,6 +31220,56 @@
         }
       ]
     },
+    "NPC-72": {
+      "doi_tuong": "Thạch Quản Sự — Giữ sổ động phủ",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-72/T.png",
+          "chu_thich": "người giữ sổ động phủ 36x42: mũ cánh chuồn, áo xanh rêu, xâu chìa khoá ngọc bên hông; tay trái xách đèn búp sen, tay phải cầm lệnh bài ngọc; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "NPC-72-DT": {
+      "doi_tuong": "Người giữ sổ động phủ Thạch Quản Sự: đứng thở + giơ lệnh bài mở cửa đá",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-72-DT/hien-tai.png",
+        "chu_thich": "bản một khung ở thẻ NPC-72 (cũng đang chờ duyệt)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-72-DT/T.png",
+          "chu_thich": "khung gốc là thẻ NPC-72; 8 khung đứng thở (chớp mắt) + 8 khung giơ lệnh bài mở cửa đá",
+          "co_goc": [62, 48],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Giơ lệnh bài mở cửa đá",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
     "YP-25": {
       "doi_tuong": "Y phục: Vảy giáp chiến bào (nam)",
       "nhom": "NV",
@@ -36791,6 +36841,30 @@
           "ten": "đài lửa, cự mã, cờ báo, bầy thú trong bụi",
           "anh": "KC-41/U.webp",
           "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đặt thử ở trấn Lạc Hà. Dưới: tờ hình. phong hoả đài, cự mã, cờ báo, dấu chân, bầy thú trong bụi chạy theo ba hướng; trấn luôn an toàn",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-42": {
+      "doi_tuong": "Động phủ: phòng riêng một người",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "phòng trong lòng núi",
+          "anh": "KC-42/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Bốn luống linh dược bên rãnh nước (một trống, một đang mọc, hai chín), kệ sách, rương cất đồ, đài bế quan có người đang ngồi, bàn trà, cửa ra ở dưới",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-43": {
+      "doi_tuong": "Động phủ: tờ hình luống linh dược, rương, đài bế quan, đồ bày",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tờ hình rời",
+          "anh": "KC-43/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Hai hàng trên: luống trống, bốn loài đang mọc rồi chín. Hàng ba: rương đóng / mở, đài để không và đang bế quan. Hàng dưới: đồ bày",
           "ngay": "2026-12-29"
         }
       ]
