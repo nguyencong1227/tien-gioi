@@ -38,6 +38,7 @@ Hình đứng (chuông, núi, đầu lâu) khi đánh ngang, lên, xuống, ché
 
 - **Tia, lao, đạn:** đã thu bề ngang về quầng lố khoảng 6 px mỗi bên (`dep` trong `manifest.json`, A chốt ở #3461), không thu quá 0,6 lần để còn ra hình; đạn chỉ thu lúc bay, khung trúng giữ cỡ thật. Còn lố nhiều nhất là `loi_dinh_nhat_miet` (37 px, sét dựng đứng trên đường đánh; cần vẽ lại tờ này).
 - **Nón, toả, vùng:** đã thu hình (`tam` trong `manifest.json`, `DUNG_NUA_MAX`), chỗ lố quá tầm nhiều nhất từ 49 px còn 13 px. Phần còn lại là góc trên của bốn hình đứng cao khi đánh ngang (chuông, núi...).
+- **Lố ngoài góc của nón, toả** (tới 82 px) hầu hết là vật ở ngay chỗ người đánh (cổng, xương tay, cán kiếm); phần đánh ra nằm trong góc nên không bóp hình. Riêng bụi trúc của Tử Trúc Phi Diệp cao gấp năm lần người, có bản vẽ lại (HU-104, phương án U) chờ duyệt.
 - **Hình đứng (`dung`)** nay thu nhỏ khi đánh dọc để nằm trọn trong tầm: tờ cao nhất còn khoảng 0,6 lần cỡ khi đánh ngang.
 - **Đạn sét giáng (`cuu_tieu_than_loi`, `thien_loi_cuu_giang`)** còn lố 11 px ở tia lửa phía trước viên đạn. Cột sét lúc trúng nay luôn đứng thẳng; trước đây nó xoay theo hướng bắn.
 
