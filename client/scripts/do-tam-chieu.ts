@@ -345,8 +345,13 @@ const BA = [
   xep[xep.length - 1]!,
 ];
 
-const man = JSON.parse(readFileSync(resolve(PUB, "assets/fx-hu/manifest.json"), "utf8"))
-  .sheets as Record<string, HuSheetInfo>;
+/** `--fx <thư mục>`: đo gói hình khác gói đang dùng (vd bản U chờ duyệt, dựng bằng `dong-goi-hu.ts --ra <thư mục> --thu-u <mã>`). */
+const iFx = process.argv.indexOf("--fx");
+const FX = resolve(iFx > 0 ? process.argv[iFx + 1]! : resolve(PUB, "assets/fx-hu"));
+const man = JSON.parse(readFileSync(resolve(FX, "manifest.json"), "utf8")).sheets as Record<
+  string,
+  HuSheetInfo
+>;
 
 const R0 = (tam: number) => Math.ceil(tam + 160);
 const gocCua = (i: number) => (i * Math.PI) / 4;
@@ -355,7 +360,7 @@ function doChieu(def: SkillDef): Dong | undefined {
   const info = man[def.id];
   if (!info || def.shape === "chain" || def.shape === "totem" || def.shape === "self")
     return undefined;
-  const anh = docAnh(resolve(PUB, `assets/fx-hu/${def.id}.png`));
+  const anh = docAnh(resolve(FX, `${def.id}.png`));
   const reach = def.reach ?? 0;
   const vung = def.shape === "zone" || def.shape === "trap";
   const tam =

@@ -2331,11 +2331,11 @@ describe("bản cho game (phương án U) và pha của bẫy / trụ", () => {
     const dam = (k: number) => dem(khung("HU-54", k), (_c, a) => a > 240);
     for (let k = 2; k <= 6; k++) expect(dam(k), `${k}`).toBeGreaterThan(dam(7) * 2);
   });
-  it("trang duyệt có đúng mười tám phương án U, tệp khớp bản sinh", async () => {
+  it("trang duyệt có đúng hai mươi phương án U, tệp khớp bản sinh", async () => {
     const out = await banSinh();
     const m = JSON.parse(fs.readFileSync(path.join(REPO, "manifest.json"), "utf-8")).ma;
     const co = MA.filter((ma) => m[ma].phuong_an.some((p: any) => p.chu === "U"));
-    expect(co.sort()).toEqual(["HU-09", "HU-11", "HU-48", "HU-57", "HU-59", "HU-62", "HU-63", "HU-65", "HU-66", "HU-68", "HU-75", "HU-78", "HU-84", "HU-85", "HU-91", "HU-104", "HU-109", "HU-127"].sort()); // prettier-ignore
+    expect(co.sort()).toEqual(["HU-09", "HU-11", "HU-48", "HU-57", "HU-59", "HU-62", "HU-63", "HU-65", "HU-66", "HU-68", "HU-75", "HU-78", "HU-84", "HU-85", "HU-91", "HU-103", "HU-104", "HU-109", "HU-115", "HU-127"].sort()); // prettier-ignore
     for (const ma of co) {
       const a = fs.readFileSync(path.join(REPO, ma, "U.png"));
       expect(a.equals(fs.readFileSync(path.join(out, ma, "U.png"))), ma).toBe(true);
@@ -2365,6 +2365,31 @@ describe("bản cho game (phương án U) và pha của bẫy / trụ", () => {
       }
     }
   });
+  it.each(["HU-103", "HU-115"])(
+    "%s U: đạn sét lúc bay vừa bề ngang trúng đòn (mục 128), năm khung trúng giống hệt bản T",
+    (ma) => {
+      const t = HU_RIENG[ma]!;
+      const { ve } = u(ma);
+      const [x, y] = t.neo;
+      // bán kính đạn 8 + quầng được lố 6
+      const lo = (_c: number, a: number, px: number, py: number) =>
+        a >= 128 && (Math.abs(py + 0.5 - y) > 14 || px + 0.5 - x > 14);
+      for (let k = 0; k < t.so_khung; k++) {
+        const [a, b] = [ve(k) as Khung, t.ve(k)];
+        expect([a.w, a.h]).toEqual([b.w, b.h]);
+        if (k > t.pha!.bay[1]) {
+          expect(Buffer.from(a.data).equals(Buffer.from(b.data)), `khung ${k}`).toBe(true);
+          continue;
+        }
+        expect(dem(a, lo), `khung ${k}`).toBe(0);
+        expect(dem(b, lo), `khung ${k} bản T`).toBeGreaterThan(20);
+        // vẫn ra viên đạn: đầu đặc quanh neo, đuôi kéo sau hơn 35 px
+        expect(dem(a, (_c, al, px, py) => al > 200 && Math.hypot(px - x, py - y) < 9)).toBeGreaterThan(120); // prettier-ignore
+        expect(dem(a, (_c, al, px) => al > 60 && px < x - 35)).toBeGreaterThan(8);
+        if (k) expect(Buffer.from(a.data).equals(Buffer.from(ve(k - 1).data))).toBe(false);
+      }
+    },
+  );
   it("HU-09 U: một kiếm, mũi đứng yên ở neo suốt pha bay; trúng thì nở quanh neo", () => {
     const { ve, neo, pha } = u("HU-09");
     const [x, y] = neo;

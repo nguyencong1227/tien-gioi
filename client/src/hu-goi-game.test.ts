@@ -79,6 +79,34 @@ describe("hình chiêu HU vào game: chỉ tờ ĐÃ TICK", () => {
   });
 });
 
+describe("hình chiêu HU: đóng gói thử bản U chờ duyệt (`--thu-u`, mục 128)", () => {
+  const CHO = [38, 48, 103, 115];
+  it("chỉ các mã được xin mới đổi sang U; tia, đạn vẽ lại vừa vùng trúng nên không còn hệ số thu `dep`", () => {
+    const thu = lapKeHoach(docNguon(NGUON, new Set(CHO)));
+    expect(thu.loi).toEqual([]);
+    const doi = thu.sheets.filter((s, i) => s.phuongAn !== kh.sheets[i]!.phuongAn);
+    expect(doi.map((s) => Number(s.ma.slice(3))).sort((a, b) => a - b)).toEqual(CHO);
+    const m = manifestHu(doi).sheets;
+    for (const s of doi) expect(m[s.skillId]!.dep, s.ma).toBeUndefined();
+    // HU-38: bản T 5 khung, bản U 8 khung; tờ này không có pha nên được phép khác
+    expect(m.huyen_bang_chi).toMatchObject({ ma: "HU-38", w: 208, h: 36, frames: 8, neo: [6, 18] });
+  });
+  it("bản U khác số khung mà pha vẫn lấy của bản T: báo lỗi, không đóng gói lệch pha", () => {
+    const that = JSON.parse(fs.readFileSync(path.join(NGUON, "manifest.json"), "utf8"));
+    const the = that.ma["HU-103"];
+    the.phuong_an.find((p: { chu: string }) => p.chu === "U").so_khung = 8;
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hu-pha-"));
+    try {
+      const tep = path.join(dir, "manifest.json");
+      fs.writeFileSync(tep, JSON.stringify({ phien_ban: 1, ma: { "HU-103": the } }));
+      expect(() => docNguon(dir, new Set([103]))).toThrow(/khác số khung bản T mà pha/);
+      expect(docNguon(dir)).toHaveLength(1);
+    } finally {
+      fs.rmSync(dir, { recursive: true });
+    }
+  });
+});
+
 describe("hình chiêu HU vào game: gói thật", () => {
   it(`ánh xạ theo tên KHÔNG có lỗi: ${SO_TO} tờ, mỗi tờ một chiêu học được, hệ + hình khớp \`SkillDef\``, () => {
     expect(kh.loi).toEqual([]);
