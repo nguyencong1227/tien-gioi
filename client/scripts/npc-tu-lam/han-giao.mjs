@@ -55,10 +55,6 @@ const vongBang = (s, x, y, r, a) => {
 /** Lao móc: tay nắm ở (x, y), mũi theo `g`; tua đỏ dưới mũi đung đưa theo nhịp `co`. */
 const laoMoc = (s, x, y, g, co = 0) => {
   const o = (u, v = 0) => diem(x, y, g, u, v);
-  const [tx, ty] = o(12.4);
-  const dua = Math.sin(co * 1.57) * 0.9;
-  s.tri(tx - 2, ty, tx + 2, ty, tx + dua - 1, ty + 5.4, 0xc83c34);
-  s.line(tx + 0.8, ty, tx + dua + 1, ty + 5, 0x8a2420, 1);
   s.line(...o(-12), ...o(14), 0x6e4a2c, 2);
   s.line(...o(-11, -0.6), ...o(13, -0.6), 0xb08050, 0.8);
   s.circle(...o(-12), 1.2, THEP_D);
@@ -67,6 +63,12 @@ const laoMoc = (s, x, y, g, co = 0) => {
   // hai ngạnh ngược
   s.line(...o(17, 0), ...o(13.6, 2.8), THEP, 1.2);
   s.line(...o(17, 0), ...o(13.6, -2.8), 0x94a2ae, 1.2);
+  const [tx, ty] = o(12.6);
+  const dua = Math.sin(co * 1.57) * 0.9;
+  s.tri(tx - 3, ty, tx + 3, ty, tx + dua, ty + 6, 0xc83c34);
+  s.rect(Math.round(tx) - 2, Math.round(ty), 5, 2, 0xc83c34);
+  s.line(tx + 1.6, ty + 0.6, tx + dua + 0.6, ty + 5, 0x8a2420, 1);
+  s.set(Math.round(tx) - 1, Math.round(ty) + 1, 0xf07a68);
   s.line(...o(15), ...o(20), 0xffffff, 0.7);
 };
 /** Dây gai võng từ a tới b, độ võng `v`. */
@@ -215,19 +217,19 @@ export const NPC_HAN_GIAO = {
       },
     },
   },
-  // Đỗ Tam: thợ săn của phường săn giao; búi tóc cài trâm, áo giao lĩnh, áo tơi, da thú vắt vai; phóng lao móc rồi giật dây về
+  // Đỗ Tam: thợ săn của phường săn giao; búi tóc cài trâm, áo giao lĩnh, áo tơi khoác vai; phóng lao móc rồi giật dây về
   han_giao_tho_san: {
     ma: "NPC-69",
     ten: "Đỗ Tam — Thợ săn phường giao",
     robe: 0x4c6058,
     trim: 0xe0d4b0,
-    hair: 0x2a2428,
-    skin: 0xd8a074,
+    hair: 0x3a2c2c,
+    skin: 0xdca67a,
     prop: "lao_moc",
-    beard: "goatee",
+    beard: "clean",
     giauTay: true,
     chu_thich:
-      "thợ săn giao 36x42: búi tóc cài trâm xương, dải buộc trán, áo giao lĩnh xanh rêu cổ kem, áo tơi lá sau lưng, da sói vắt vai; tay phải dựng lao móc tua đỏ, tay trái xách cuộn dây gai; cùng phong cách NPC-01",
+      "thợ săn giao 36x42: búi tóc cài trâm xương, dải buộc trán, áo giao lĩnh xanh rêu cổ kem, áo tơi lá khoác vai; tay phải dựng lao móc tua đỏ, tay trái xách cuộn dây gai; cùng phong cách NPC-01",
     ve: {
       sau(s, K, P) {
         // áo tơi lá: hai lớp rủ sau lưng, mép tua lay nhẹ theo `co`
@@ -256,10 +258,13 @@ export const NPC_HAN_GIAO = {
         s.rect(14, 28, 2, 5, 0x6a4028);
         s.rect(21, 28, 4, 4, 0x8a5a34);
         s.rect(21, 28, 4, 1, 0xc08a54);
-        // da sói vắt vai trái: lông xám mép răng cưa
-        s.ellipse(11.4, 20.6, 4.8, 2.8, 0x8c8a88);
-        s.ellipse(10.8, 19.8, 3.4, 1.5, 0xc0bcb6);
-        for (const x of [7.6, 10, 12.4]) s.tri(x, 22, x + 2.4, 22, x + 1, 25, 0x74706e);
+        // vai áo tơi: lớp lá rủ hai bên, chừa cổ chéo ở giữa
+        for (const h of [-1, 1]) {
+          const X = (u) => 18 + h * u;
+          K.quad(s, X(5), 18.6, X(8), 18.6, X(12.6), 26, X(7), 25, h < 0 ? 0xb8984e : 0x8c7038);
+          for (const [i, u] of [6, 7.6, 9.2, 10.8].entries())
+            s.line(X(5.4 + i * 0.7), 19, X(u + 0.8), 26.4 + (i % 2), h < 0 ? [0xe0c67c, 0x927434][i % 2] : [0xb0924e, 0x66502a][i % 2], 1); // prettier-ignore
+        }
         // cuộn dây gai ở tay trái
         const { lao, co = 0 } = P.rieng ?? {};
         const t = theo(s, P, "tayT");
@@ -276,14 +281,17 @@ export const NPC_HAN_GIAO = {
       },
       dau(s, K, P) {
         s.erase(14, 0, 9, 4);
-        // tóc chải ngược, búi trên đỉnh
-        s.ellipse(18, 8, 7, 4, 0x2a2428);
-        s.ellipse(16, 6.6, 3.6, 1.2, 0x5a5058);
-        s.circle(18, 4.8, 2.6, 0x2a2428);
-        s.circle(17.2, 4, 1, 0x6a6068);
-        s.rect(16, 6, 5, 1, 0x9a6440);
+        // tóc chải ngược ôm đầu, búi nhỏ dựng trên đỉnh có dây buộc
+        s.erase(9, 3, 19, 4);
+        s.ellipse(18, 8.8, 6.4, 2.9, 0x3a2c2c);
+        s.line(14, 7.6, 17, 6.8, 0x7a6460, 1);
+        s.line(20, 7, 22, 8, 0x5c4a48, 1);
+        s.rect(17, 5, 3, 1, 0xd08858);
+        s.ellipse(18.5, 3.6, 2.4, 1.6, 0x3a2c2c);
+        s.set(17, 3, 0x7a6460);
         // trâm xương xuyên búi tóc
-        s.line(12.6, 4.8, 23.6, 3, XUONG, 1.1);
+        s.rect(14, 4, 10, 1, XUONG);
+        s.rect(17, 4, 4, 1, 0x5c4a48);
         // dải buộc trán, đuôi dải bay sau tai
         s.rect(12, 9, 12, 1, 0xa05a38);
         s.rect(12, 9, 6, 1, 0xd08858);
@@ -295,7 +303,10 @@ export const NPC_HAN_GIAO = {
         // mày rậm xếch, sẹo mảnh trên má
         d.line(14, 12, 16.4, 11.4, 0x2a2428, 0.9);
         d.line(20, 11.4, 22.4, 12, 0x2a2428, 0.9);
-        d.line(22, 15, 23, 16.6, 0xf4c8a4, 0.7);
+        d.set(22, 15, 0xf8d0b0);
+        d.set(22, 16, 0xf8d0b0);
+        // chòm râu ngắn dưới cằm
+        d.rect(17, 19, 2, 1, 0x4a3834);
         const { lao, khuyu, tay, day, co = 0 } = P.rieng ?? {};
         if (!lao) return;
         if (day !== undefined) dayVong(s, [10, 31], diem(lao[0], lao[1], lao[2], -12), day);
