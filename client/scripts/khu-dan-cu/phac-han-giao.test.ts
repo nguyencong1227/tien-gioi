@@ -61,6 +61,18 @@ describe("bản phác Hàn Giao Lĩnh", () => {
     }
   });
 
+  it("đồ cảnh: sen nổi trên nước, đồ khác đứng trên cạn; không đè NPC, sân trùm hay lòng đường nam bắc của trại", () => {
+    for (const [ten, [x, y]] of P.DO) {
+      const nuoc = g[Math.floor(y - 0.3) * P.W + Math.floor(x)] === T.Water;
+      expect(nuoc, `${ten} ${x},${y}`).toBe(ten === "senLanh");
+      for (const [vai, [a, b]] of P.NPC) expect(Math.hypot(x - a, y - b), `${ten} ${vai}`).toBeGreaterThan(1.5); // prettier-ignore
+      if (ten !== "suonRong")
+        for (const [vung, , , , t] of P.VUNG_QUAI)
+          if (t) expect(Math.hypot(x - t[0], y - t[1]), `${ten} ${vung}`).toBeGreaterThan(2.5);
+      if (y > 82) expect(x > 101.5 && x < 107.5, `${ten} ${x},${y}`).toBe(false);
+    }
+  });
+
   it("đàn tế giữa hồ chỉ vào bằng cầu", () => {
     const cat = g.slice();
     for (let x = 0; x < P.W; x++) if (cat[70 * P.W + x] === T.Stone) cat[70 * P.W + x] = T.Water;

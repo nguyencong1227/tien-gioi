@@ -52,11 +52,11 @@ export const MOC: readonly (readonly [ten: string, cho: Diem])[] = [
   ["Đầm Sen Lạnh, bốn đàn canh", [103, 42]],
   ["Cao nguyên Gọi Triều", [62, 15]],
   ["Bãi Neo Đắm: thuyền vỡ, mỏ neo", [22, 88]],
-  ["Rừng thông băng", [64, 95]],
+  ["Rừng tùng và san hô đá", [64, 95]],
 ];
 /** Vùng sinh quái đề xuất (tâm, bán kính ngang và dọc, ô) để D xếp loài; `trum` là chỗ trùm. */
 export const VUNG_QUAI: readonly (readonly [ten: string, tam: Diem, rx: number, ry: number, trum?: Diem])[] = [
-  ["Rừng thông băng", [66, 96], 17, 9],
+  ["Rừng tùng và san hô đá", [66, 96], 17, 9],
   ["Bờ hồ đông", [81, 62], 6, 13],
   ["Đầm Sen Lạnh", [103, 42], 17, 13, [103, 29]],
   ["Bãi Neo Đắm", [23, 86], 14, 12, [15, 92]],
@@ -65,6 +65,45 @@ export const VUNG_QUAI: readonly (readonly [ten: string, tam: Diem, rx: number, 
   ["Thung lũng Mộ Rồng", [25, 16], 16, 10, [20, 15]],
   ["Đàn tế giữa hồ", [54.5, 56], 5, 4, [54.5, 55]],
 ]; // prettier-ignore
+
+/** Đồ cảnh: tên hàm ở `do-giao.mjs` (hoặc `cong` là cổng xương), chân hình ở ô (x, y), tham số. Đứng ngoài lòng đường. */
+export const DO: readonly (readonly [ten: string, cho: Diem, p?: readonly (number | boolean)[]])[] =
+  [
+    ["coLenh", [99, 103.6], [1]],
+    ["coLenh", [109.4, 103.6], [3]],
+    ["biaLuat", [101, 87.4]],
+    ["cong", [38.5, 37], [3]],
+    ["biaLuat", [35, 40.5]],
+    ["biaLuat", [42.6, 38.4]],
+    ["suonRong", [31.5, 25], [5]],
+    ["suonRong", [26, 21.4], [5, true]],
+    ["suonRong", [20.6, 17.4], [5]],
+    ["biaVay", [15.4, 11.4]],
+    ["danCanh", [92.6, 34.6]],
+    ["danCanh", [112.6, 37.6]],
+    ["danCanh", [98, 49.8]],
+    ["danCanh", [117.6, 53.6]],
+    ["senLanh", [99.5, 41], [1]],
+    ["senLanh", [103, 43.5], [2]],
+    ["senLanh", [106.4, 40.4], [3]],
+    ["senLanh", [97.4, 36], [3]],
+    ["senLanh", [110.6, 48.6], [1]],
+    ["senLanh", [113, 50.4], [2]],
+    ["thuyenVo", [28, 95.4]],
+    ["thuyenVo", [11.6, 84]],
+    ["mocNeo", [18.4, 82], [1]],
+    ["mocNeo", [24.5, 90], [2]],
+    ["mocNeo", [33.6, 88.6], [1]],
+    ["coLenh", [50.6, 78.4], [1]],
+    ["coLenh", [57.6, 78.4], [3]],
+  ];
+/** Loài cây theo chỗ, xếp từ hay gặp tới hiếm. */
+export function loaiCay(x: number, y: number): readonly string[] {
+  if (bau(x, y, [21, 88], 19, 17) < 1) return ["tao_dong_bang", "san_ho_da"];
+  if (bau(x, y, [104, 43], 18, 16) < 1) return ["lieu_bang", "san_ho_da"];
+  if (bau(x, y, [54, 57], 27, 22) < 1) return ["lieu_bang", "tung_nga_gio", "tao_dong_bang"];
+  return ["tung_nga_gio", "tung_nga_gio", "san_ho_da"];
+}
 
 /** Đường đất: các đoạn gấp khúc rộng ba ô. */
 const DUONG: readonly (readonly Diem[])[] = [
