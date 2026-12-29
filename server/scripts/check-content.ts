@@ -26,6 +26,8 @@ import {
   ambushViolations,
   bossViolations,
   cosmeticViolations,
+  DOAT_XA_EVENTS,
+  doatXaViolations,
   itemSourceViolations,
   KY_NGO_EVENTS,
   kyNgoViolations,
@@ -165,6 +167,13 @@ export const CHECKS: readonly Check[] = [
     file: "shared/src/ky-ngo-data.ts",
     run: () => kyNgoViolations(KY_NGO_EVENTS),
   },
+  {
+    // Đoạt xá lát X4 (#3407): bảng sự kiện DX-1 + DX-3 — dùng chung khung kỳ ngộ (luật cứng KHÔNG mất kiếp).
+    func: "doatXaViolations",
+    name: "đoạt xá (DOAT_XA_EVENTS)",
+    file: "shared/src/doat-xa-data.ts",
+    run: () => doatXaViolations(DOAT_XA_EVENTS),
+  },
 ];
 
 /**
@@ -173,10 +182,6 @@ export const CHECKS: readonly Check[] = [
  * định mỗi tên hoặc ở `CHECKS` hoặc ở đây — để hàm kiểm mới của D / E / G KHÔNG lọt khỏi `check:content` mà không ai biết.
  */
 export const EXCLUDED_VIOLATION_FUNCS: ReadonlyArray<{ func: string; why: string }> = [
-  {
-    func: "doatXaViolations",
-    why: "chưa có bảng sự kiện đoạt xá (dữ liệu DX-1 / DX-3 là #3407); PR thêm bảng PHẢI chuyển dòng này sang CHECKS; hiện kiểm trong shared/src/doat-xa.test.ts",
-  },
   {
     func: "ambushCoverageViolations",
     why: "độ phủ chặn đường KHÔNG bắt buộc từng PR (hộp thoại chưa dựng được là lỗ hổng nội dung, KHÔNG phải lỗi dữ liệu); dữ liệu hiện còn lac_ha/leader chưa phủ; giữ trong shared/src/ambush-data.test.ts",
