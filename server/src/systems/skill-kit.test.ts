@@ -202,6 +202,7 @@ describe.each(LEARNABLE_SKILLS.map((d) => [d.id, d] as const))(
           x: tm.m.x,
           y: tm.m.y,
           r: tm.mc.def.radius,
+          body: monsterBody(tm.m.kind, tm.m.x, tm.m.y, tm.mc.def.radius),
         }));
         const expectedHits: Record<string, number> = {};
         const expectedLegs: { x: number; y: number; angle: number; ms: number }[] = [];
@@ -544,6 +545,7 @@ describe("skill-kit: ca riêng cho bolt (đạn hẹn giờ)", () => {
         x: m.m.x,
         y: m.m.y,
         r: m.mc.def.radius,
+        body: monsterBody(m.m.kind, m.m.x, m.m.y, m.mc.def.radius),
       }));
       const plan = planBolt({
         x: t.p.x,
