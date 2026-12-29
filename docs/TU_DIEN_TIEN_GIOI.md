@@ -78,6 +78,9 @@
 | Hoàng Tuyền | Hoang Tuyen, hoang tuyen | Chết thật (mất kiếp); KHÔNG thiếu dấu ("hoang tuyen") hay dính chữ "Hoànguyền". |
 | Tam Sinh Thạch | Tam Sinh Thach, tam sinh thach | Bảng mở khóa lợi ích vĩnh viễn của luân hồi. |
 | chân linh | chan linh | Linh hồn đầu thai qua kiếp; viết thường, KHÔNG thiếu dấu. (Chưa thêm "Duyên": "cơ duyên" dễ báo oan — để khi có cơ chế khử nhập nhằng.) |
+| Đạo tâm | Dao tam, dao tam | Một trong hai chỉ số đoạt xá (mục 6, `docs/THIET_KE_THO_NGUYEN.md`); cộng cơ hội bế tử quan. |
+| Đoạt xá | Doat xa, doat xa | Kỳ ngộ đấu Thần thức / Đạo tâm trong Thức hải (mục 6); thua KHÔNG mất kiếp. |
+| Thức hải | Thuc hai, thuc hai | Nơi diễn ra đoạt xá (đấu Thần thức); phòng riêng, KHÔNG đụng máu / công / PK. |
 | Thiên Môn | Thien Mon, thien mon | Cửa trời ngăn Nhân giới và Linh giới (mục 75, `docs/COT_TRUYEN.md`). |
 | Đoạn Thiên | Doan Thien, doan thien | Ngày Ngũ Tổ chém Yêu Hoàng rồi phong Thiên Môn; chiến trường Kiếm Trạch. |
 | Tầm Thiên Hội | Tam Thien Hoi, tam thien hoi | Hội kín muốn mở lại Thiên Môn (phe phản diện). |
