@@ -83,7 +83,7 @@ const TU_THE = {
         than: 1.74,
         dau: 0.06,
         tay: [
-          [-7, -20],
+          [-15, -8],
           [16, 4],
         ],
         xoa: 2,
@@ -93,7 +93,7 @@ const TU_THE = {
         than: 1.82,
         dau: 0.08,
         tay: [
-          [-8, -22],
+          [-17, -10],
           [18, 2],
         ],
         xoa: 3,
@@ -684,8 +684,22 @@ function xoaNuoc(v, n, [a, b]) {
       const [m, o] = [Math.round(a + Math.cos(g) * l), Math.round(b + Math.sin(g) * l)];
       if (trong(m, o)) v.phu(m, o, NUOC[2 + (i % 2)], 0.9);
     }
-  if (n === 2) chiaNuoc(v, [a, b], -0.24, 17, 0.8);
-  if (n === 3) chiaNuoc(v, [a, b], -0.1, 25, 1);
+  if (n === 2 || n === 3) {
+    // tay giơ ra SAU đầu, chĩa dựng chếch: mặt và mũ san hô lộ trọn
+    chiaNuoc(v, [a, b], n === 2 ? -1.6 : -1.75, n === 2 ? 17 : 23, n === 2 ? 0.8 : 1);
+    // bàn tay nắm đè lên cán
+    for (const [d, e, c] of [
+      [-1, -1, 3],
+      [0, -1, 3],
+      [1, -1, 2],
+      [-1, 0, 3],
+      [0, 0, 2],
+      [1, 0, 1],
+      [-1, 1, 1],
+      [0, 1, 1],
+    ])
+      v.px(a + d, b + e, DA[Math.min(c, DA.length - 1)]);
+  }
   if (n === 4 || n === 5) {
     const o = n === 4 ? [88, 47] : [94, 52];
     // vệt nước xoắn sau chĩa
