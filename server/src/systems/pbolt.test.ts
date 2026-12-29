@@ -383,7 +383,7 @@ describe("cast bolt: bắn", () => {
     const a = mon(t, 1200, 1000);
     const b = mon(t, 1350, 1000);
     cast(t.w, "a", { slot: 2, angle: 0 });
-    const tA = (stopAt(1200, a.mc.def.radius) / 500) * 1000;
+    const tA = (stopAt(1200, a.mc.def.radius, a.m.kind) / 500) * 1000;
     advance(t, tA + 1);
     expect(dmgTo(t, a.id)).toHaveLength(1);
     expect(dmgTo(t, b.id)).toEqual([]);
@@ -534,7 +534,7 @@ describe("cast bolt: dữ liệu sai và thứ tự việc hẹn giờ", () => {
     const b = mon(t, 1300, 1000);
     const c = mon(t, 1300, 1090);
     cast(t.w, "a", { slot: 2, angle: 0 });
-    const tA = (stopAt(1150, a.mc.def.radius) / 500) * 1000;
+    const tA = (stopAt(1150, a.mc.def.radius, a.m.kind) / 500) * 1000;
     const tB = (stopAt(1300, b.mc.def.radius, b.m.kind) / 500) * 1000;
     advance(t, tA + 1);
     expect(dmgTo(t, a.id)).toHaveLength(1); // a trúng SỚM, trước khi tới b / chỗ nảy
