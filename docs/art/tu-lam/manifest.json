@@ -36988,6 +36988,30 @@
           "ngay": "2026-12-29"
         }
       ]
+    },
+    "TP-05": {
+      "doi_tuong": "Trụ trận dịch chuyển trong bản đồ (ba trạng thái)",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "bệ đá, trụ khắc, tinh thạch xanh lam",
+          "anh": "TP-05/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: chưa mở, đã mở, đang dùng, cạnh cổng sang bản đồ khác để so. Dưới: các khung",
+          "ngay": "2026-12-30"
+        }
+      ]
+    },
+    "TP-06": {
+      "doi_tuong": "Dấu điểm dịch chuyển trên Sơn Hà Đồ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trụ nhỏ: xanh là đã mở, xám rỗng là chưa mở",
+          "anh": "TP-06/U.webp",
+          "chu_thich": "ảnh mẫu trên bản đồ Lạc Hà cỡ mới. Trái: bản đồ lớn. Phải: bản đồ nhỏ và dấu phóng to. Chấm vàng: NPC, chấm lục: cổng",
+          "ngay": "2026-12-30"
+        }
+      ]
     }
   }
 }
