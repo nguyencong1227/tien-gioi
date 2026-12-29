@@ -5,9 +5,12 @@ import {
   type SuKienKyNgo,
 } from "@tien-gioi/shared";
 import { afterEach, describe, expect, it } from "vitest";
+import { fireBolt, tickBolts } from "./bolt";
 import { cast, chainTargets } from "./cast";
+import { chargerStep } from "./charge";
 import { dealMonsterDamage, hurtPlayer } from "./combat";
 import { tickMonsters } from "./monsters";
+import { slamStep } from "./slam";
 import {
   KY_NGO_FIGHT_LEASH,
   KY_NGO_FIGHT_MS,
@@ -22,7 +25,7 @@ import {
 } from "./ky-ngo";
 import { kyNgoOn } from "./ky-ngo-config";
 import { tickWorld } from "./tick";
-import { addPlayer, makeWorld } from "./test-helpers";
+import { addMonster, addPlayer, makeWorld } from "./test-helpers";
 
 const event = (over: Partial<SuKienKyNgo> = {}): SuKienKyNgo => ({
   id: "thu",
@@ -346,6 +349,60 @@ describe("kỳ ngộ: cô lập quái của trận (review C #3443)", () => {
     expect(chainTargets(t.w, { range: 1000, bounces: 0 }, m.x, m.y, 0).hits).toEqual([
       { id, n: 1, scale: 1 },
     ]); // không truyền sid: không lọc (giữ hành vi test cũ)
+  });
+
+  it("charge.ts: quái kỳ ngộ lao trúng ĐÚNG chủ, không trúng người khác đứng trên đường lao", () => {
+    const w = makeWorld().w;
+    const { p: owner } = addPlayer(w, "s");
+    const { p: other } = addPlayer(w, "o");
+    owner.x = 150;
+    owner.y = 64;
+    other.x = 90;
+    other.y = 64; // cùng đứng trên đường lao (angle 0, từ (64,64))
+    const { id: mid, m, mc } = addMonster(w, "lang", 64, 64); // "lang": behavior charger
+    mc.kyNgo = "s";
+    mc.ai = { phase: "windup", until: w.now - 1, angle: 0 }; // bỏ qua chờ gồng thật: đáp đòn NGAY lượt này
+    const ownerHp = owner.hp;
+    const otherHp = other.hp;
+    chargerStep(w, mid, m, mc, { x: owner.x, y: owner.y }, 86, false);
+    expect(other.hp).toBe(otherHp); // không trúng người khác
+    expect(owner.hp).toBeLessThan(ownerHp); // vẫn trúng đúng chủ
+  });
+
+  it("slam.ts: quái kỳ ngộ đập đất trúng ĐÚNG chủ, không trúng người khác trong vòng", () => {
+    const w = makeWorld().w;
+    const { p: owner } = addPlayer(w, "s");
+    const { p: other } = addPlayer(w, "o");
+    owner.x = 64;
+    owner.y = 64;
+    other.x = 64;
+    other.y = 64; // cùng tâm vòng đập đất: ai không phải chủ cũng không được trúng
+    const { id: mid, m, mc } = addMonster(w, "thuong_nguyet_lang", 64, 64); // loài có `slam`, không phải trùm
+    mc.kyNgo = "s";
+    mc.slam = { until: w.now - 1, x: m.x, y: m.y }; // bỏ qua chờ gồng thật
+    const ownerHp = owner.hp;
+    const otherHp = other.hp;
+    slamStep(w, mid, m, mc, 0, false);
+    expect(other.hp).toBe(otherHp);
+    expect(owner.hp).toBeLessThan(ownerHp);
+  });
+
+  it("bolt.ts: đạn của quái kỳ ngộ chỉ trúng ĐÚNG chủ, không trúng người khác trên đường bay", () => {
+    const w = makeWorld().w;
+    const { p: owner } = addPlayer(w, "s");
+    const { p: other } = addPlayer(w, "o");
+    owner.x = 250;
+    owner.y = 64;
+    other.x = 150;
+    other.y = 64; // đứng gần quái hơn, trên cùng đường bay (angle 0)
+    const { m, mc } = addMonster(w, "suong_ho", 64, 64); // loài tầm xa, boltRange 300
+    mc.kyNgo = "s";
+    const ownerHp = owner.hp;
+    const otherHp = other.hp;
+    expect(fireBolt(w, m, mc.def, 0, mc)).toBe(true);
+    tickBolts(w, 5); // đủ thời gian bay hết tầm trong một lượt
+    expect(other.hp).toBe(otherHp);
+    expect(owner.hp).toBeLessThan(ownerHp);
   });
 
   describe("cast() của người KHÁC không đụng được quái kỳ ngộ (sát thương / trạng thái / luyện chiêu)", () => {
