@@ -1,0 +1,32 @@
+/* global process */
+// Tờ mẫu trùm Hàn Giao Lĩnh (#3434), CHỜ DUYỆT, chưa vào game: `node client/scripts/quai-khung/mau-han-giao.mjs [thư mục ra]` (mặc định `docs/screenshots/han-giao`).
+// Mỗi trùm một tờ: mỗi hàng một động tác theo thứ tự `DONG_TAC`, phóng 2 lần, nền là màu đất của vùng.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath, URL } from "node:url";
+import { Surface } from "../avatar/surface.mjs";
+import { DONG_TAC } from "./dong-tac.mjs";
+import { NGU_NHAN_THONG_LINH } from "./trum-ngu-nhan-thong-linh.mjs";
+
+/** Trùm của vùng, khoá là tên tệp ảnh mẫu; id trong game chờ bảng #3425. */
+export const TRUM_HAN_GIAO = { "ngu-nhan-thong-linh": NGU_NHAN_THONG_LINH };
+const NEN = 0x83969a;
+
+export function toMau(v, n = 2) {
+  const cot = Math.max(...DONG_TAC.map((d) => d.khung));
+  const to = new Surface(cot * v.w, DONG_TAC.length * v.h).fill(NEN);
+  DONG_TAC.forEach((d, y) => {
+    for (let k = 0; k < d.khung; k++) to.blit(v.ve(d.id, k), k * v.w, y * v.h);
+  });
+  return to.scale(n);
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  const ra = path.resolve(
+    process.argv[2] ??
+      fileURLToPath(new URL("../../../docs/screenshots/han-giao", import.meta.url)),
+  );
+  fs.mkdirSync(ra, { recursive: true });
+  for (const [ten, v] of Object.entries(TRUM_HAN_GIAO))
+    fs.writeFileSync(path.join(ra, `${ten}.png`), toMau(v).toPNG());
+}
