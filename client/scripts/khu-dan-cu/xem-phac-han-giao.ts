@@ -85,6 +85,11 @@ const hinh = (ten: string, x: number, y: number) => {
   return kho.get(khoa)!;
 };
 const lech = (x: number, y: number, k: number) => (bam(x, y, k) - 0.5) * 14;
+/** Đặt thảm lệch cả hai trục tới gần nửa ô như `nudgeTiles` của game, để khóm cỏ không thẳng hàng. */
+const datTham = (s: Surface, x: number, y: number, z?: number) => {
+  const py = (y + 1) * TILE + lech(x, y, 44) * 2.1;
+  dat(s, (x + 0.5) * TILE + lech(x, y, 43) * 2.1, py, z ?? py);
+};
 const xong = new Set<number>();
 /** Khối `a` x `b` ô từ (x, y) toàn ô `loai` chưa dùng. */
 const khoiO = (x: number, y: number, a: number, b: number, loai = T.Rock) => {
@@ -116,17 +121,17 @@ for (let y = 0; y < H; y++)
       if (bam(x, y, 48) < 0.14) continue; // hở vài chỗ để bãi đá không thành hàng gạch
       dat(hinh(ten === "da_vay" ? [ten, "da_vay_lam", "da_vun"][Math.floor(bam(x, y, 49) * 3)]! : ten, x, y), (x + a / 2) * TILE + lech(x, y, 43) * 1.7, (y + b) * TILE + lech(x, y, 44) * 1.5); // prettier-ignore
     } else if (t === T.TallGrass) {
-      dat(CO_CAO.ve(Math.floor(r * CO_CAO.so)).s, (x + 0.5) * TILE + lech(x, y, 43), (y + 1) * TILE); // prettier-ignore
+      datTham(CO_CAO.ve(Math.floor(r * CO_CAO.so)).s, x, y); // prettier-ignore
     } else if (t === T.Water && y < 60 && x > 85 && r < 0.16) {
-      dat(hinh("sen_lanh", x, y), (x + 0.5) * TILE + lech(x, y, 43), (y + 1) * TILE, y * TILE - 40);
+      datTham(hinh("sen_lanh", x, y), x, y, y * TILE - 40);
     } else if (t === T.Sand && quanh(T.Water) && r < 0.4) {
-      dat(hinh("lau_gia", x, y), (x + 0.5) * TILE + lech(x, y, 43), (y + 1) * TILE);
+      datTham(hinh("lau_gia", x, y), x, y);
     } else if (t === T.Grass && quanh(T.Rock) && r < 0.35) {
-      dat(hinh("reu_bang", x, y), (x + 0.5) * TILE + lech(x, y, 43), (y + 1) * TILE, y * TILE);
+      datTham(hinh("reu_bang", x, y), x, y, y * TILE);
     } else if (t === T.Grass && r < 0.13) {
       const n = bam(x, y, 47);
       const ten = n < 0.55 ? "co_bac" : n < 0.7 ? "hoa_muoi" : n < 0.86 ? "bang_vun" : n < 0.93 ? "vay_giao_rung" : "vo_oc_xuong_ca"; // prettier-ignore
-      dat(hinh(ten, x, y), (x + 0.5) * TILE + lech(x, y, 43), (y + 1) * TILE, y * TILE);
+      datTham(hinh(ten, x, y), x, y, y * TILE);
     }
   }
 const cau = D.cauXuong(16);

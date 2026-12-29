@@ -18,6 +18,7 @@ import { tickWindup } from "./windup";
 import { tickTreasure } from "./treasure";
 import { tickNetGuard } from "./net-guard";
 import { tickAmbush, trackAmbushWalk } from "./ambush";
+import { tickKyNgo } from "./ky-ngo";
 import { tickArena } from "./arena";
 import { tickWorldBoss } from "./world-boss";
 import { tickHiddenZones } from "./hidden-zone";
@@ -31,6 +32,7 @@ export function tickWorld(w: World, dtMs: number) {
     if (!c) return;
     if (c.windup !== undefined) tickWindup(w, sid, p, c); // chiêu vận (CT5): huỷ / đáp TRƯỚC các return sớm (chết, Hoàng Tuyền, hồn lìa xác vẫn phải huỷ vận)
     if (c.beatMs !== undefined || c.shieldUntil !== undefined) tickNetGuard(w, sid, c); // mục 33: im lặng -> hồn lìa xác, hết hạn hộ thể (client cũ không tốn gì)
+    if (w.kyNgo !== null) tickKyNgo(w, sid, p, c); // kỳ ngộ (mục 121 B1); trước các return sớm: chết / Hoàng Tuyền phải đóng hộp
     if (c.limbo) return; // ở Hoàng Tuyền: không hồi sinh theo đồng hồ, chỉ đầu thai khi người chơi chọn
     if (p.dead) return tickRespawn(w, p, c);
     if (w.ghosts.size > 0 && w.ghosts.has(sid)) return; // hồn lìa xác: đứng yên, không hồi phục, không tu luyện
