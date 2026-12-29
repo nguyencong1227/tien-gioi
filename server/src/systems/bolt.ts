@@ -29,6 +29,8 @@ export interface Bolt {
   kind: string;
   /** Hiệu ứng gắn lên người trúng đạn (`poisoner`: độc), chỉ khi đạn THẬT SỰ trúng (qua luật né / bất tử) */
   effect?: SkillEffect;
+  /** Quái bắn là quái RIÊNG của một trận kỳ ngộ (`MonsterCtrl.kyNgo`, mục 121 B1): đạn chỉ trúng đúng người này. */
+  kyNgo?: string;
 }
 
 /** Độc của quái `poisoner` (M7.3): mỗi giây `ratio` x sát thương gốc của đòn trong `ms`; số khởi đầu, M7.9 hiệu chỉnh. Không giết người (dot không giết) và khu an toàn thanh tẩy. */
@@ -96,6 +98,7 @@ export function fireBolt(
       : Math.max(1, Math.round(def.atk)), // `weaken` (mục 51) lúc BẮN
     kind: def.id,
     effect: onHitEffectOf(def),
+    ...(mc?.kyNgo !== undefined ? { kyNgo: mc.kyNgo } : {}),
   });
   // Màu đạn: `boltElement` (chỉ để tô màu, không đổi `elementMult`) rồi tới `element` của quái, rồi màu trung tính
   w.events.fx({
@@ -182,6 +185,7 @@ export function tickBolts(w: World, dt: number) {
       let hitSid: string | null = null;
       let hitD = Infinity;
       w.state.players.forEach((p, sid) => {
+        if (b.kyNgo !== undefined && sid !== b.kyNgo) return; // quái kỳ ngộ: đạn chỉ trúng chủ (mục 121 B1)
         if (p.dead || (w.ghosts.size > 0 && w.ghosts.has(sid))) return;
         // Loại nhanh người ở xa đoạn bay trước khi tính khoảng cách chính xác
         if (Math.abs(p.x - nx) > step + reach + 4 && Math.abs(p.x - b.x) > step + reach + 4) return;

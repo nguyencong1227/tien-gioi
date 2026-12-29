@@ -251,7 +251,7 @@ import { audit, auditCoinThreshold } from "../audit";
 import { bossMovesOf } from "../systems/boss-config";
 import { lifeFlagFromEnv, sendLifeNow } from "../systems/tho-nguyen-msg";
 import { kyNgoOn } from "../systems/ky-ngo-config";
-import { kyNgoResend, onKyNgoChoose } from "../systems/ky-ngo";
+import { kyNgoLeave, kyNgoResend, onKyNgoChoose } from "../systems/ky-ngo";
 import { ambushBotsOn, ambushMinPotions, ambushOn } from "../systems/ambush-config";
 import {
   ambushDropOffer,
@@ -1144,6 +1144,7 @@ export class WorldRoom extends Room<WorldState> {
     const leaver = this.state.players.get(sid);
     const run = leaver ? runOfWorld(this.world) : undefined;
     if (leaver && run) memberLeft(this.world, run, leaver.name.toLowerCase());
+    kyNgoLeave(this.world, sid); // trận kỳ ngộ dở: gỡ quái riêng
     this.state.players.delete(sid);
     this.state.online = this.state.players.size;
     this.world.interest.leave(sid);
