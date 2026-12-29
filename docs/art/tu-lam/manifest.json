@@ -36868,6 +36868,78 @@
           "ngay": "2026-12-29"
         }
       ]
+    },
+    "LT-01": {
+      "doi_tuong": "Linh thú: Bạch Linh Hồ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "hồ ly nhỏ trắng, một đuôi chóp hồng, mắt hổ phách",
+          "anh": "LT-01/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đi theo người ở Lạc Hà (góc phải là quái Nhị Vĩ Linh Hồ để so). Dưới: nghỉ, đi ba hướng, trứng, cỡ so với người. Dây đỏ chuông vàng để không lẫn với quái",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "LT-02": {
+      "doi_tuong": "Linh thú: Kim Mao Thử",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "chuột nhắt lông vàng, má phồng, đuôi dài gấp đôi thân",
+          "anh": "LT-02/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đi theo người ở Lạc Hà. Dưới: nghỉ, đi ba hướng, trứng, cỡ so với người. Dây đỏ chuông vàng để không lẫn với quái",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "LT-03": {
+      "doi_tuong": "Linh thú: Ngân Nguyệt Ấu Lang",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "sói con bạc, trán sẫm có vệt trăng non",
+          "anh": "LT-03/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đi theo người ở Lạc Hà (góc phải: quái sói, Ngân Nguyệt Lang). Dưới: nghỉ, đi ba hướng, trứng, cỡ so với người. Dây đỏ chuông vàng để không lẫn với quái",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "LT-04": {
+      "doi_tuong": "Linh thú: Bạch Văn Ấu Hổ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "hổ con trắng vằn đen, cỡ mèo nhà",
+          "anh": "LT-04/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đi theo người ở Lạc Hà (góc phải là quái hổ để so). Dưới: nghỉ, đi ba hướng, trứng, cỡ so với người. Dây đỏ chuông vàng để không lẫn với quái",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "LT-05": {
+      "doi_tuong": "Linh thú: Thanh Ngọc Linh Xà",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "rắn nhỏ xanh ngọc, hai u sừng; nghỉ thì cuộn, đi thì trườn",
+          "anh": "LT-05/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đi theo người ở Lạc Hà (góc phải: quái Thanh Lân Xà). Dưới: nghỉ, đi ba hướng, trứng, cỡ so với người. Dây đỏ chuông vàng để không lẫn với quái",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "LT-06": {
+      "doi_tuong": "Linh thú: Bạch Hạc Linh",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "hạc trắng cổ dài, nghỉ co một chân",
+          "anh": "LT-06/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đi theo người ở Lạc Hà. Dưới: nghỉ, đi ba hướng, trứng, cỡ so với người. Dây đỏ chuông vàng để không lẫn với quái",
+          "ngay": "2026-12-29"
+        }
+      ]
     }
   }
 }
