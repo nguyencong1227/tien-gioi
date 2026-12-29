@@ -55,10 +55,8 @@ export function tanHonFrame(src: RawImage, { phase = 0, eyes = [] }: TanHonOptio
   if (bottom < 0) return { w, h, data: out };
   const glow = new Set(eyes);
   const cache = new Map<Rgb, Rgb>();
-  const turn =
-    ((((phase % TAN_HON_PHASES) + TAN_HON_PHASES) % TAN_HON_PHASES) / TAN_HON_PHASES) * 2;
   const fadeY = top + (bottom - top) * FADE_FROM;
-  const at = Math.PI * turn;
+  const at = ((phase % TAN_HON_PHASES) / TAN_HON_PHASES) * Math.PI * 2;
   const mid = (left + right) / 2;
   const halfW = (right - left + 1) / 2;
   for (let y = top; y <= bottom; y++) {

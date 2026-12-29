@@ -78,6 +78,17 @@ describe("tàn hồn", () => {
       for (let x = 0; x < src.w; x++) if (alpha(src, x, y)) expect(alpha(out, x, y)).toBe(225);
   });
 
+  it("viền sáng ôm ngoài đầu và thân để tóc tối không chìm vào nước", () => {
+    const out = tanHonFrame(src);
+    for (let y = box.y + 2; y < box.y + box.h * 0.4; y++) {
+      const xs = Array.from({ length: src.w }, (_, x) => x).filter((x) => alpha(src, x, y));
+      for (const x of [xs[0]! - 1, xs.at(-1)! + 1]) {
+        expect(alpha(out, x, y), `hàng ${y}`).toBe(130);
+        expect(luma(out, x, y)).toBeGreaterThan(150);
+      }
+    }
+  });
+
   it("chân tan thành đuôi: hàng dưới hẹp và mờ hơn thân", () => {
     const out = tanHonFrame(src);
     const row = (y: number) => {
