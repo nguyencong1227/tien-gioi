@@ -51,7 +51,9 @@ describe("progression", () => {
     for (let i = 0; i < 20; i++) tickRecovery(w, "a", p, c, 1); // ngồi 20 giây
     // Client nhận MỘT tin quests mỗi giây với count tăng dần (KHÔNG phải 0/30 suốt rồi nhảy thẳng sang bước sau — review A #3510)
     const sitCounts = quests.filter((q) => q.sid === "a").map((q) => q.msg.active[0]?.count);
-    expect(sitCounts).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
+    expect(sitCounts).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+    ]);
     expect(c.quests.active[0]).toEqual({ id: "tinh_toa", step: 0, count: 20 });
     // Đứng dậy: dừng tích dt, count đã ghi giữ nguyên (đặc điểm "đứng dậy rồi ngồi lại vẫn tính")
     p.meditating = false;

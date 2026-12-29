@@ -1061,7 +1061,9 @@ export function planQuestSteps(q: QuestDef): PlannedQuest {
       // Đả tọa đếm giây thật (máy chủ tích dt khi meditating): bước khả thi, chỉ cần ngồi yên, không cần give đồ
       const validSeconds = Number.isInteger(s.seconds) && s.seconds > 0;
       if (!validSeconds) {
-        issues.push(`Bước ${idx + 1}: số giây đả tọa (${s.seconds}) không hợp lệ (cần số nguyên > 0).`);
+        issues.push(
+          `Bước ${idx + 1}: số giây đả tọa (${s.seconds}) không hợp lệ (cần số nguyên > 0).`,
+        );
       }
       plannedSteps.push({
         kind: "sit",
