@@ -6,6 +6,7 @@
 // `lua` = [cao, nghiêng] của lửa lò; `quang` = độ lớn quầng đèn; `sau` / `truoc` / `cuoi` = nét riêng vẽ sau lưng, trước thân (dưới râu), trên cùng.
 
 import { NPC_DONG_TAC_CHO_DUYET } from "./dong-tac-an-gia.mjs";
+import { NPC_DONG_TAC_DONG_PHU } from "./dong-tac-dong-phu.mjs";
 import { NPC_DONG_TAC_HAN_GIAO } from "./dong-tac-han-giao.mjs";
 import { NPC_DONG_TAC_UY_VAN } from "./dong-tac-uy-van.mjs";
 
@@ -669,14 +670,18 @@ export const NPC_DONG_TAC = {
     nghe: { ten: "Chải tóc soi gương", ms: 150, khung: chaiToc },
   },
 };
-export { NPC_DONG_TAC_CHO_DUYET, NPC_DONG_TAC_HAN_GIAO };
+export { NPC_DONG_TAC_CHO_DUYET, NPC_DONG_TAC_DONG_PHU, NPC_DONG_TAC_HAN_GIAO };
 export const SO_KHUNG = 8;
 export const THO_MS = 190;
 export const NPC_DT_NGAY = "2026-12-25";
 
 /** Tư thế của một khung: `kieu` = `tho` (đứng thở) hoặc `nghe` (động tác theo nghề). */
 export function tuTheNpc(id, kieu, f) {
-  const v = NPC_DONG_TAC[id] ?? NPC_DONG_TAC_CHO_DUYET[id] ?? NPC_DONG_TAC_HAN_GIAO[id];
+  const v =
+    NPC_DONG_TAC[id] ??
+    NPC_DONG_TAC_CHO_DUYET[id] ??
+    NPC_DONG_TAC_HAN_GIAO[id] ??
+    NPC_DONG_TAC_DONG_PHU[id];
   const P = kieu === "tho" ? { ...tho(f), ...v.tho?.(f) } : v.nghe.khung(f);
   return { co: v.co, goc: v.goc, ...P };
 }

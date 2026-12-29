@@ -31220,6 +31220,56 @@
         }
       ]
     },
+    "NPC-72": {
+      "doi_tuong": "Thạch Quản Sự — Giữ sổ động phủ",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-72/T.png",
+          "chu_thich": "người giữ sổ động phủ 36x42: mũ cánh chuồn, áo xanh rêu, xâu chìa khoá ngọc bên hông; tay trái xách đèn búp sen, tay phải cầm lệnh bài ngọc; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "NPC-72-DT": {
+      "doi_tuong": "Người giữ sổ động phủ Thạch Quản Sự: đứng thở + giơ lệnh bài mở cửa đá",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-72-DT/hien-tai.png",
+        "chu_thich": "bản một khung ở thẻ NPC-72 (cũng đang chờ duyệt)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-72-DT/T.png",
+          "chu_thich": "khung gốc là thẻ NPC-72; 8 khung đứng thở (chớp mắt) + 8 khung giơ lệnh bài mở cửa đá",
+          "co_goc": [62, 48],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Giơ lệnh bài mở cửa đá",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
     "YP-25": {
       "doi_tuong": "Y phục: Vảy giáp chiến bào (nam)",
       "nhom": "NV",

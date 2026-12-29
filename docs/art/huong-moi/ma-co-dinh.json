@@ -14,6 +14,7 @@
     "n:han_giao_tho_san": "GIỮ CHỖ, không phải mã bỏ: NPC của bản đồ mới Hàn Giao Lĩnh (#3426) chờ `shared/` nối bản đồ; nối xong thì gỡ dòng này",
     "n:han_giao_giao_nhan": "GIỮ CHỖ, không phải mã bỏ: NPC của bản đồ mới Hàn Giao Lĩnh (#3426) chờ `shared/` nối bản đồ; nối xong thì gỡ dòng này",
     "n:han_giao_lai_buon": "GIỮ CHỖ, không phải mã bỏ: NPC của bản đồ mới Hàn Giao Lĩnh (#3426) chờ `shared/` nối bản đồ; nối xong thì gỡ dòng này",
+    "n:dong_phu_quan_su": "GIỮ CHỖ, không phải mã bỏ: NPC dẫn vào Động phủ (#3496, mục 121 B3) chờ `shared/` có tính năng; nối xong thì gỡ dòng này",
     "t:ngu_nhan_thong_linh": "GIỮ CHỖ, không phải mã bỏ: trùm của bản đồ mới Hàn Giao Lĩnh (#3434) chờ dữ liệu trong `shared/`; có dữ liệu thì gỡ dòng này",
     "t:tran_uyen_giao": "GIỮ CHỖ, không phải mã bỏ: trùm của bản đồ mới Hàn Giao Lĩnh (#3434) chờ dữ liệu trong `shared/`; có dữ liệu thì gỡ dòng này",
     "t:hai_ca_ngu_co": "GIỮ CHỖ, không phải mã bỏ: trùm của bản đồ mới Hàn Giao Lĩnh (#3434) chờ dữ liệu trong `shared/`; có dữ liệu thì gỡ dòng này",
@@ -625,6 +626,7 @@
     "han_giao_truong_trai": 68,
     "han_giao_tho_san": 69,
     "han_giao_giao_nhan": 70,
-    "han_giao_lai_buon": 71
+    "han_giao_lai_buon": 71,
+    "dong_phu_quan_su": 72
   }
 }
