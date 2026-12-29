@@ -16,6 +16,7 @@ import {
   nhieu,
   Truong,
 } from "./but.mjs";
+import { loiDinhNhatMietU, TIA_KHUNG } from "./hu-tia-2.mjs";
 
 const { PI, cos, sin, hypot, max, min, floor, abs, sqrt } = Math;
 const VANG = 0.618034;
@@ -740,6 +741,14 @@ export const HU_LOI_AM = {
     so_khung: 8,
     neo: [20, 100],
     ve: loiDinhNhatMiet,
+    u: {
+      ...TIA_KHUNG,
+      ten: "vẽ lại vừa vùng trúng",
+      ngay: "2026-12-29",
+      ve: loiDinhNhatMietU,
+      chu_thich:
+        "Vẽ lại cho vừa bề ngang trúng đòn (sét của bản T cao gấp mấy lần vùng trúng): mắt lửa mở, liếc một vệt vàng, sét chạy dọc vệt ấy ra hết tầm và nổ năm nhịp nối nhau, tan thành tia vụn và vệt gió",
+    },
     chu_thich:
       "Lôi Đình Nhất Miết (Lôi, line): VẼ RIÊNG: lửa lòng dồn lên khoé mắt, mắt mở, liếc một vệt là năm nhát sét giáng nối nhau ra xa; người đã lướt đi, để lại vệt gió",
   },

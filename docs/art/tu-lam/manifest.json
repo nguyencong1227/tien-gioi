@@ -3525,6 +3525,15 @@
           "co_goc": [96, 32],
           "so_khung": 5,
           "ngay": "2026-12-23"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ lại vừa vùng trúng",
+          "anh": "HU-38/U.png",
+          "chu_thich": "Vẽ lại cho phủ hết tầm (bản T chỉ tới khoảng hai phần ba) và vừa bề ngang trúng đòn: hàn khí dồn ra đầu ngón thành ngọn thương băng, tinh thể mọc ngả theo mũi, ba vòng băng trắng khép lại rồi vỡ vụn",
+          "co_goc": [208, 36],
+          "so_khung": 8,
+          "ngay": "2026-12-29"
         }
       ]
     },
@@ -3655,6 +3664,15 @@
           "co_goc": [248, 124],
           "so_khung": 8,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ lại vừa vùng trúng",
+          "anh": "HU-48/U.png",
+          "chu_thich": "Vẽ lại cho vừa bề ngang trúng đòn (sét của bản T cao gấp mấy lần vùng trúng): mắt lửa mở, liếc một vệt vàng, sét chạy dọc vệt ấy ra hết tầm và nổ năm nhịp nối nhau, tan thành tia vụn và vệt gió",
+          "co_goc": [208, 36],
+          "so_khung": 8,
+          "ngay": "2026-12-29"
         }
       ]
     },
