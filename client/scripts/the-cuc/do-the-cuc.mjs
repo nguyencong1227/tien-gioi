@@ -90,6 +90,27 @@ export function dayDen(k) {
   return vien(t, MUC);
 }
 
+/** Hoa cắt giấy: `o` viền sẫm, `+` cánh, `*` nhuỵ. Vẽ tay từng điểm vì cỡ này nét tự sinh dễ ra hình giống chữ. */
+const SEN_CAT = [
+  "......o......",
+  ".....o+o.....",
+  "..oo.o+o.oo..",
+  "..o+oo+oo+o..",
+  "o..o++*++o..o",
+  "+oo.o+*+o.oo+",
+  ".o++oo*oo++o.",
+  "..oo+++++oo..",
+  "....ooooo....",
+];
+const MAI_CAT = ["..ooo..", ".oo+oo.", "oo+*+oo", "o+***+o", "oo+*+oo", ".o+o+o.", ".oo.oo."];
+function catGiay(t, cx, cy, mau) {
+  mau.forEach((h, b) =>
+    [...h].forEach((c, a) => {
+      if (c !== ".") t.px(cx + a - (h.length >> 1), cy + b - (mau.length >> 1), c === "o" ? DO[0] : c === "+" ? HONG[1] : DONG[4]); // prettier-ignore
+    }),
+  );
+}
+
 /** Tháp đèn bốn tầng giữa quảng trường: khung gỗ son, mặt giấy vẽ hoa sen, cá, mây; đỉnh là búp sen. Chặn 3 x 2 ô. */
 export function thapDen(k) {
   const t = to(64, 128);
@@ -115,8 +136,7 @@ export function thapDen(k) {
       }
     // hình cắt giấy ở ô giữa
     const [cx, cy] = [x, round((y0 + y + 6) / 2)];
-    if (i === 0) for (const [a, b] of [[-3, 1], [0, 0], [3, 1]]) t.da([[cx + a - 2, cy + 4], [cx + a * 1.6, cy - 4 + abs(a)], [cx + a + 2, cy + 4 - b]], HONG[0]); // prettier-ignore
-    else if (i === 1) for (let c = 0; c < 5; c++) t.khoi([[cx + 0.5 + cos((c / 5) * TAU - 1.57) * 2.7, cy + 0.5 + sin((c / 5) * TAU - 1.57) * 2.7, 1.5]], () => DO[1], { day: 1 }); // prettier-ignore
+    if (i < 2) catGiay(t, cx, cy, i === 0 ? SEN_CAT : MAI_CAT);
     else if (i === 2) for (const [a, b] of [[-2, 1], [-1, 0], [0, 1], [1, 0], [2, 1]]) t.px(cx + a, cy + b, LAM[1]); // prettier-ignore
     // mái: diềm cong hai đầu hếch, ngói lam
     for (let p = round(x - nua - 5); p <= x + nua + 5; p++) {
@@ -285,10 +305,77 @@ export function dauChan(k) {
   return t;
 }
 
-/** Bụi mù cuốn tới, bóng thú và mắt đỏ lẫn bên trong: đặt ở mép rừng phía thú tràn ra. */
-export function buiThu(k) {
+/** Thú chạy XUỐNG (mặt về người xem): vai gù cao hơn đầu, bờm dựng; con lẻ có sừng, con chẵn có tai. `c`, `d` tính theo cỡ con thú `r`. */
+function thuXuong(t, x, y, r, i) {
+  const e = (p, q, a, b, u, v) => hypot((p - x - a * r) / (u * r), (q - y - b * r) / (v * r)) < 1;
+  for (let q = 0; q < 54; q++)
+    for (let p = round(x - r * 2.2); p <= x + r * 2.2; p++) {
+      const lung = e(p, q + (bam(p >> 1, i, 2) - 0.5) * 3, 0.5, -0.5, 1.5, 1.1);
+      const dau = e(p, q, 0, 0.25, 0.72, 0.66) || e(p, q, 0, 0.85, 0.42, 0.5);
+      const d = abs(p - x) / r;
+      const c = (q - y) / r;
+      const sung = i % 2 ? d > 0.5 && d < 1.25 && abs(c + 0.1 + (d - 0.5) ** 1.5 * 1.3) < 0.2 * (1.45 - d) : d > 0.34 && d < 0.95 && c > -0.75 + (d - 0.34) * 0.1 && c < 0 && abs(d - 0.62 + c * 0.28 + 0.1) < (c + 0.8) * 0.34; // prettier-ignore
+      if (sung) t.px(p, q, i % 2 ? SUNG : 0x1c1418);
+      else if (dau) t.px(p, q, c > 1.1 ? 0x140e12 : LONG[0]);
+      else if (lung && q < 48) t.phu(p, q, LONG[1], 0.9);
+    }
+  for (const h of [-1, 1]) for (let a = 0; a < 3; a++) t.px(x + h * (r * 0.24 + a), y + r * 0.12 - a * 0.6, a === 1 ? 0xffe080 : 0xff3c28); // prettier-ignore
+  for (const h of [-1, 1]) t.px(x + h * r * 0.24, y + r * 1.12, 0xe8dcc0);
+}
+const SUNG = 0xc8b48c;
+const LONG = [0x2c1e20, 0x43302c, 0x5e463a];
+/** Thú chạy LÊN (lưng về người xem): mông trước, gù vai sau, sừng / tai ló hai bên gáy; đuôi quất, chân sau đạp. */
+function thuLen(t, x, y, r, i, k) {
+  const e = (p, q, a, b, u, v) => hypot((p + 0.5 - x - a * r) / (u * r), (q + 0.5 - y - b * r) / (v * r)) < 1; // prettier-ignore
+  const chan = sin(pha(k, i)) * 0.28;
+  // sừng cong ra hai bên / tai vểnh, vẽ trước nên gốc khuất sau gáy
+  for (const h of [-1, 1]) {
+    if (i % 2) t.khoi([[x + h * r * 0.5, y - r * 0.95, r * 0.2, x + h * r * 1.25, y - r * 1.15, r * 0.15], [x + h * r * 1.25, y - r * 1.15, r * 0.14, x + h * r * 1.4, y - r * 1.75, r * 0.05]], () => SUNG, { day: 2 }); // prettier-ignore
+    else t.da([[x + h * r * 0.2, y - r], [x + h * r * 0.8, y - r * 1.75], [x + h * r * 0.95, y - r * 0.8]], 0x1c1418); // prettier-ignore
+  }
+  for (let q = 0; q < 55; q++)
+    for (let p = round(x - r * 1.8); p <= x + r * 1.8; p++) {
+      const d = (p + 0.5 - x) / r;
+      const c = (q + 0.5 - y) / r;
+      const long = (bam(p >> 1, i, 2) - 0.5) * 1.6;
+      const gu = e(p, q + long, 0, -0.35, 1.22, 0.92);
+      const mong = e(p, q, 0, 0.5, 0.98, 0.86);
+      const dui = [-1, 1].some((h) => e(p, q, h * 0.58, 1.25 + h * chan, 0.34, 0.62));
+      if (mong) t.px(p, q, c < 0.05 && abs(d) < 0.7 ? LONG[2] : d > 0.55 ? LONG[0] : LONG[1]);
+      else if (dui) t.px(p, q, LONG[0]);
+      else if (gu) t.px(p, q, abs(d) < 0.2 || (c < -0.9 && bam(p, q, i) > 0.6) ? 0x1c1418 : d < -0.5 && c < -0.3 ? LONG[2] : LONG[1]); // prettier-ignore
+    }
+  // đuôi quất sang bên, chùm lông ở chót
+  for (let b = 0; b < r * 1.1; b++) {
+    const cx = x + sin(pha(k, i) + b * 0.18) * b * 0.55;
+    t.px(cx, y + r * 0.15 + b, 0x1c1418);
+    if (b > r * 0.75) t.px(cx + 1, y + r * 0.15 + b, 0x1c1418);
+  }
+}
+/** Thú chạy NGANG sang phải (client lật cho bên kia): đầu cúi phía trước, gù vai, chân sải. */
+function thuNgang(t, x, y, r, i, k) {
+  const e = (p, q, a, b, u, v) => hypot((p - x - a * r) / (u * r), (q - y - b * r) / (v * r)) < 1;
+  const s = sin(pha(k, i));
+  for (const [a, h] of [[-1.15, 1], [-0.8, -1], [0.5, -1], [0.85, 1]]) t.khoi([[x + a * r, y + r * 0.4, r * 0.26, x + (a + h * s * 0.55) * r, y + r * 1.5, r * 0.13]], () => (h > 0 ? LONG[0] : 0x1c1418), { day: 2 }); // prettier-ignore
+  for (let q = 0; q < 55; q++)
+    for (let p = round(x - r * 2.2); p <= x + r * 2.4; p++) {
+      const xu = (bam(p >> 1, i, 2) - 0.5) * 3;
+      const [a, c] = [(p + 0.5 - x) / r, (q - y) / r];
+      const than = e(p, q, -0.35, 0.05, 1.25, 0.66) || e(p, q + xu, 0.45, -0.25, 0.95, 0.86);
+      const dau = e(p, q, 1.4, 0.3, 0.55, 0.42) || e(p, q, 1.8, 0.52, 0.36, 0.28);
+      const sung = i % 2 ? a > 1.3 && a < 2.1 && abs(c - 0.05 + (a - 1.3) ** 1.5 * 1.1) < 0.16 * (2.3 - a) : a > 1.0 && a < 1.5 && c > -0.62 && c < 0 && abs(a - 1.25) < (c + 0.65) * 0.34; // prettier-ignore
+      if (sung) t.px(p, q, i % 2 ? SUNG : 0x1c1418);
+      else if (dau) t.px(p, q, LONG[0]);
+      else if (than) t.px(p, q, c < -0.45 && bam(p, q >> 1, i) > 0.35 ? LONG[2] : LONG[1]);
+    }
+  t.px(x + r * 1.55, y + r * 0.2, 0xff3c28);
+  t.px(x + r * 1.55 + 1, y + r * 0.2, 0xffe080);
+  for (let b = 0; b < r * 0.9; b++) t.px(x - r * 1.5 - b * 0.8, y - r * 0.1 + s * b * 0.25 - b * 0.2, 0x1c1418); // prettier-ignore
+}
+/** Bầy thú cuốn bụi tràn tới. `huong` là hướng chạy: `xuong` (từ phía bắc), `len` (từ phía nam), `ngang` (sang phải; client lật cho bên kia). */
+export function buiThu(k, huong = "xuong") {
   const t = to(144, 56);
-  const dau = [[26, 34, 9], [60, 28, 12], [98, 32, 10], [124, 37, 7]]; // prettier-ignore
+  const dau = huong === "ngang" ? [[34, 29, 8], [72, 25, 10], [109, 29, 8.4]] : [[26, 34, 9], [60, 28, 12], [98, 32, 10], [124, 37, 7]]; // prettier-ignore
   for (let q = 0; q < 56; q++)
     for (let p = 0; p < 144; p++) {
       const mep = min(1, p / 22, (143 - p) / 22);
@@ -301,34 +388,21 @@ export function buiThu(k) {
       const m = kep(1 + sin(p * 0.2 + q * 0.3 + pha(k)) * 0.9 + (n - 0.5) + (q < song + 10 ? 1 : 0), 3); // prettier-ignore
       t.px(p, q, BUI[m], round(a * 255));
     }
-  dau.forEach(([x, y0, r], i) => {
-    const y = y0 + round(sin(pha(k, i * 2)) * 1.4);
-    // thú cúi đầu lao tới: vai và lưng gù cao hơn đầu, bờm dựng; con lẻ có sừng, con chẵn có tai
-    const e = (p, q, a, b, u, v) => hypot((p - x - a * r) / (u * r), (q - y - b * r) / (v * r)) < 1;
-    for (let q = 0; q < 54; q++)
-      for (let p = round(x - r * 2.2); p <= x + r * 2.2; p++) {
-        const lung = e(p, q + (bam(p >> 1, i, 2) - 0.5) * 3, 0.5, -0.5, 1.5, 1.1);
-        const dau = e(p, q, 0, 0.25, 0.72, 0.66) || e(p, q, 0, 0.85, 0.42, 0.5);
-        const d = abs(p - x) / r;
-        const c = (q - y) / r;
-        const sung = i % 2 ? d > 0.5 && d < 1.25 && abs(c + 0.1 + (d - 0.5) ** 1.5 * 1.3) < 0.2 * (1.45 - d) : d > 0.34 && d < 0.95 && c > -0.75 + (d - 0.34) * 0.1 && c < 0 && abs(d - 0.62 + c * 0.28 + 0.1) < (c + 0.8) * 0.34; // prettier-ignore
-        if (sung) t.px(p, q, i % 2 ? 0xc8b48c : 0x1c1418);
-        else if (dau) t.px(p, q, c > 1.1 ? 0x140e12 : 0x2c1e20);
-        else if (lung && q < 48) t.phu(p, q, 0x43302c, 0.9);
-      }
-    for (const h of [-1, 1]) for (let a = 0; a < 3; a++) t.px(x + h * (r * 0.24 + a), y + r * 0.12 - a * 0.6, a === 1 ? 0xffe080 : 0xff3c28); // prettier-ignore
-    for (const h of [-1, 1]) t.px(x + h * r * 0.24, y + r * 1.12, 0xe8dcc0);
-  });
-  // cuộn bụi trước chân thú
-  for (let i = 0; i < 13; i++) {
+  const ve = { xuong: thuXuong, len: thuLen, ngang: thuNgang }[huong];
+  dau.forEach(([x, y0, r], i) => ve(t, x, y0 + round(sin(pha(k, i * 2)) * 1.4), r, i, k)); // prettier-ignore
+  // cuộn bụi quanh chân thú: sáng ở phía trên trái, tối ở đáy; `xa` vẽ trước, `gan` đè lên
+  for (let i = 0; i < 17; i++) {
     const v = (k / N + bam(i, 7)) % 1;
-    const cx = 14 + i * 9.6 + (bam(i, 3) - 0.5) * 6;
-    const r = (4 + bam(i, 9) * 5 + v * 2) * min(1, 0.5 + min(i, 12 - i) * 0.25);
+    const cx = 12 + ((i * 7.4 * 5) % 120) + (bam(i, 3) - 0.5) * 6;
+    const r = (3.6 + bam(i, 9) * 4 + v * 3) * min(1, 0.55 + min(cx - 8, 136 - cx) * 0.03);
+    const cy = (huong === "ngang" ? 47 : 45) + (i / 17) * 6 - v * 5;
     for (let b = -10; b <= 10; b++)
-      for (let a = -11; a <= 11; a++) {
-        const d = hypot(a / 1.25, b) / r;
-        const [p, q] = [round(cx + a), round(47 + bam(i, 12) * 5 - v * 4 + b)];
-        if (d < 1 && t.s.inside(p, q)) t.phu(p, q, BUI[a + b < -r * 0.35 ? 3 : a + b < r * 0.35 ? 2 : 1], (1 - v * 0.6) * 0.8 * min(1, (56 - q) / 5)); // prettier-ignore
+      for (let a = -12; a <= 12; a++) {
+        const d = hypot(a / 1.2, b) / r;
+        const [p, q] = [round(cx + a), round(cy + b)];
+        if (d >= 1 || !t.s.inside(p, q)) continue;
+        const l = hypot(a / 1.2 + r * 0.28, b + r * 0.42) / r;
+        t.phu(p, q, BUI[l < 0.5 ? 3 : l < 0.95 ? 2 : 1], (1 - v ** 2) * 0.85 * min(1, (56 - q) / 5)); // prettier-ignore
       }
   }
   return t;
@@ -459,18 +533,30 @@ export function trangNuoc(k) {
   }
   return t;
 }
-/** Sát khí dưới chân quái lúc huyết nguyệt: quầng đỏ sát đất, tua khói bốc lên. */
+/** Sát khí quanh chân quái lúc huyết nguyệt: vệt tối loang không đều, tua khói tím sẫm bốc lên. KHÔNG vòng kín, không đỏ sáng: đó là dấu báo đòn (`telegraph-layer.ts`). */
+const SAT_KHI = [0x140818, 0x34123a, 0x642a5c, 0x94467c];
 export function satKhi(k) {
-  const t = to(44, 30);
-  for (let q = 0; q < 30; q++)
-    for (let p = 0; p < 44; p++) {
-      const d = hypot((p + 0.5 - 22) / 21, (q + 0.5 - 21) / 8.4);
-      if (d < 1) t.px(p, q, d > 0.82 ? 0xff5038 : 0xa01c20, round(d > 0.82 ? 170 + 50 * sin(pha(k)) : 40 + 110 * d)); // prettier-ignore
+  const t = to(48, 44);
+  const [x, y] = [24, 34];
+  for (let q = 20; q < 44; q++)
+    for (let p = 0; p < 48; p++) {
+      const g = atan2((q + 0.5 - y) * 2.4, p + 0.5 - x);
+      const bien = 0.72 + 0.18 * sin(g * 3 + 1) + 0.1 * sin(g * 5 + pha(k));
+      const d = hypot((p + 0.5 - x) / 23, (q + 0.5 - y) / 9.4) / bien;
+      if (d < 1) t.px(p, q, SAT_KHI[d < 0.55 ? 0 : 1], round(215 * (1 - d) ** 0.55));
     }
-  for (let i = 0; i < 7; i++) {
+  // tua khói: gốc dày, uốn sóng, nhọn dần; hai bên cao hơn giữa để không che mặt quái
+  for (let i = 0; i < 9; i++) {
     const v = (k / N + bam(i, 3)) % 1;
-    const p = 4 + i * 6;
-    for (let b = 0; b < 6 * (1 - v); b++) t.px(p + sin(v * 6 + i + b * 0.5), 21 + abs(3 - i) * -0.6 - v * 15 - b, b < 2 ? 0xff7a50 : 0xc02c28, round(255 * (1 - v * 0.7))); // prettier-ignore
+    const goc = (i / 9) * TAU + 0.3;
+    const [px, py] = [x + cos(goc) * 17, y + sin(goc) * 5];
+    const dai = (7 + abs(cos(goc)) * 9) * sin(min(1, v + 0.08) * Math.PI);
+    for (let b = 0; b < dai; b++) {
+      const u = b / dai;
+      const cx = px + sin(b * 0.42 + i * 2 + pha(k)) * (0.4 + u * 2.2);
+      const w = 2.1 * (1 - u) ** 0.8;
+      for (let a = -2; a <= 2; a++) if (abs(a) <= w) t.phu(cx + a, py - v * 5 - b, SAT_KHI[a < 0 && u < 0.8 ? 3 : u < 0.5 ? 2 : 1], (1 - v * 0.5) * 0.85); // prettier-ignore
+    }
   }
   return t;
 }
@@ -532,6 +618,8 @@ export const HINH = {
   cu_ma: cuMa,
   dau_chan: dauChan,
   bui_thu: buiThu,
+  bui_thu_len: (k) => buiThu(k, "len"),
+  bui_thu_ngang: (k) => buiThu(k, "ngang"),
   nen_nut: nenNut,
   cot_sang: cotSang,
   hop_bau: hopBau,
@@ -539,6 +627,15 @@ export const HINH = {
   sat_khi: satKhi,
 };
 /** Hình ánh sáng / khói: được có điểm mờ. */
-export const SANG_MO = ["phong_hoa_dai", "bui_thu", "nen_nut", "cot_sang", "trang_nuoc", "sat_khi"];
+export const SANG_MO = [
+  "phong_hoa_dai",
+  "bui_thu",
+  "bui_thu_len",
+  "bui_thu_ngang",
+  "nen_nut",
+  "cot_sang",
+  "trang_nuoc",
+  "sat_khi",
+];
 /** Hình không động: khung nào cũng như nhau. */
 export const TINH = ["cu_ma"];

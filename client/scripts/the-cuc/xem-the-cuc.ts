@@ -103,7 +103,7 @@ const CANH: Record<Loai, () => Surface> = {
   huyet_nguyet() {
     const c = new Canh(46, 54);
     c.hinh(ve("trang_nuoc", 2), 60.8, 59.6, { z: 1 });
-    for (const [id, x, y] of [["lang", 62.6, 65.6], ["ho", 69.4, 66.6], ["da_lang", 67.4, 70], ["lang", 72.6, 63.4]] as const) c.hinh(ve("sat_khi", 3), x, y + 0.32, { z: 1 }).hinh(quai(id), x, y, { co: 1 }); // prettier-ignore
+    for (const [id, x, y] of [["lang", 62.6, 65.6], ["ho", 69.4, 66.6], ["da_lang", 67.4, 70], ["lang", 72.6, 63.4]] as const) c.hinh(ve("sat_khi", 3), x, y + 0.42, { z: 1 }).hinh(quai(id), x, y, { co: 1 }); // prettier-ignore
     c.hinh(nguoi("right"), 65, 67.4, { co: 1 }).soi(48, 57.6, 60);
     return c.xong(T.PHU.huyet_nguyet);
   },
@@ -120,7 +120,7 @@ const CANH: Record<Loai, () => Surface> = {
     c.hinh(ve("phong_hoa_dai", 2), 43, 62.6).hinh(ve("co_bao", 1), 46.2, 62.4).hinh(ve("co_bao", 5), 52.4, 62.4); // prettier-ignore
     for (const x of [41.6, 46, 55.4]) c.hinh(ve("cu_ma"), x, 65);
     c.hinh(ve("dau_chan", 0), 49.8, 67.6, { z: -1 }).hinh(ve("dau_chan", 1), 43.6, 68.4, { z: -1 }).hinh(ve("dau_chan", 3), 56, 68, { z: -1 }); // prettier-ignore
-    c.hinh(ve("bui_thu", 1), 42.2, 71.4).hinh(ve("bui_thu", 5), 50.4, 72.2).hinh(ve("bui_thu", 3), 34.6, 72.4).hinh(ve("bui_thu", 6), 58.8, 71.6); // prettier-ignore
+    c.hinh(ve("bui_thu_len", 1), 42.2, 71.4).hinh(ve("bui_thu_len", 5), 50.4, 72.2).hinh(ve("bui_thu_len", 6), 58.8, 71.6).hinh(ve("bui_thu_ngang", 3), 35.6, 68.2); // prettier-ignore
     c.hinh(nguoi("down"), 49, 65.8, { co: 1 }).hinh(nguoi("down", "nu"), 51.4, 65.4, { co: 1 });
     return c.xong();
   },
@@ -130,7 +130,7 @@ const TO: Record<Loai, [string, number[]][]> = {
   le_hoi: [["thap_den", [0, 4]], ["day_den", [0]], ["trong_hoi", [0, 3]], ["co_hoi", [0, 4]], ["hoa_dang", [0]], ["hoa_dang_vang", [0]], ["hoa_dang_lam", [0]], ["thien_dang", [0, 3]]], // prettier-ignore
   huyet_nguyet: [["trang_nuoc", [0, 3, 6]], ["sat_khi", [0, 3, 6]]], // prettier-ignore
   bao_vat: [["hop_bau", [0, 4]], ["nen_nut", [0]], ["cot_sang", [0, 4]]], // prettier-ignore
-  thu_trieu: [["phong_hoa_dai", [0, 3]], ["co_bao", [0, 4]], ["cu_ma", [0]], ["dau_chan", [0, 3]], ["bui_thu", [0]]], // prettier-ignore
+  thu_trieu: [["phong_hoa_dai", [0, 3]], ["co_bao", [0, 4]], ["cu_ma", [0]], ["dau_chan", [0, 3]], ["bui_thu", [0]], ["bui_thu_len", [0]], ["bui_thu_ngang", [0]]], // prettier-ignore
 };
 function toHinh(loai: Loai) {
   const ds: Surface[] = [T.bieu(loai).s as Surface];

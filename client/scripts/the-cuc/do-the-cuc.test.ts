@@ -13,7 +13,7 @@ const SANG_MO = new Set<string>(T.SANG_MO);
 const TINH = new Set<string>(T.TINH);
 const LOAI = ["thu_trieu", "huyet_nguyet", "bao_vat", "le_hoi"];
 /** Hình vẽ sát đất hoặc bay: không cần chân chạm đáy khung. */
-const KHONG_CHAN = new Set(["dau_chan", "nen_nut", "trang_nuoc", "sat_khi", "hoa_dang", "hoa_dang_vang", "hoa_dang_lam", "thien_dang", "cot_sang", "hop_bau", "bui_thu"]); // prettier-ignore
+const KHONG_CHAN = new Set(["dau_chan", "nen_nut", "trang_nuoc", "sat_khi", "hoa_dang", "hoa_dang_vang", "hoa_dang_lam", "thien_dang", "cot_sang", "hop_bau", "bui_thu", "bui_thu_len", "bui_thu_ngang"]); // prettier-ignore
 /** Trống nảy đúng nhịp gõ ở khung 0: cố ý giật. */
 const GIAT = new Set(["trong_hoi"]);
 const diem = (s: Mat) =>
@@ -61,6 +61,29 @@ describe("hình bốn thế cục (#3495)", () => {
       if (!KHONG_CHAN.has(ten)) expect(day, `${k}`).toBeGreaterThanOrEqual(s.h - 3);
     }
   }); // prettier-ignore
+
+  it("sát khí không giống dấu báo đòn: không điểm đỏ sáng, mép không khép thành vòng đậm", () => {
+    for (let k = 0; k < 8; k++) {
+      const s = T.satKhi(k).s as Mat;
+      let mepDam = 0;
+      for (let x = 0; x < s.w; x++) {
+        for (let y = 0; y < s.h; y++)
+          if (s.alpha(x, y)) expect(s.rgb(x, y) >> 16, `${k}: ${x},${y}`).toBeLessThan(0xa0);
+        // điểm thấp nhất của mỗi cột là mép dưới quầng: phải loang mờ
+        let y = s.h - 1;
+        while (y >= 0 && !s.alpha(x, y)) y--;
+        if (y >= 0 && s.alpha(x, y) > 130) mepDam++;
+      }
+      expect(mepDam, `${k}`).toBeLessThan(s.w * 0.25);
+    }
+  });
+
+  it("bầy thú: chạy lên thì không thấy mắt, chạy xuống và chạy ngang thì thấy", () => {
+    const mat = (h: string) => diem(T.buiThu(0, h).s).filter((v) => v >= 0 && Math.floor(v / 256) === 0xff3c28).length; // prettier-ignore
+    expect(mat("len")).toBe(0);
+    expect(mat("xuong")).toBeGreaterThan(8);
+    expect(mat("ngang")).toBe(3);
+  });
 
   it("mỗi loại thế cục một huy hiệu, bốn cái khác nhau", () => {
     const h = LOAI.map((l) => T.bieu(l).s as Mat);
