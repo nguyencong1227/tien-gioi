@@ -29,6 +29,10 @@ DUYET_HOST=127.0.0.1 DUYET_PORT=8099 DUYET_ALLOW_LOOPBACK=1 DUYET_JSON=$M/duyet.
   DUYET_TULAM=$M/tu-lam/manifest.json DUYET_OUT=/tmp/duyet-thu.json DUYET_SEND=/bin/true npm run duyet-do-hoa
 ```
 
+## Ẩn thẻ hết cần duyệt (mục 123)
+
+Danh sách ở `ma-an.mjs`, mỗi nhóm mã kèm lý do. Thẻ nào hết cần duyệt thì thêm mã vào đó **trong cùng PR**. Chỉ ẩn thẻ: KHÔNG xoá hình, mã vẽ hay dòng manifest, KHÔNG ghi tick thay. Mã ẩn cũng không tick được; vẽ bản mới cần hỏi lại thì bỏ mã khỏi danh sách.
+
 ## Chạy
 
 ```bash
