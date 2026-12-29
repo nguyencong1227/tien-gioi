@@ -13,6 +13,7 @@
     "so-tay-quai": "tsx src/balance/so-tay-quai.ts",
     "can-bang:kim-dan-truoc": "tsx src/balance/kim-dan-truoc.ts",
     "tho-nguyen": "tsx src/balance/tho-nguyen.ts",
+    "doat-xa-x2": "tsx src/balance/doat-xa-x2.ts",
     "bench": "tsx src/perf/bench.ts",
     "bots": "tsx scripts/bots.ts",
     "quest-walk": "tsx scripts/quest-walk.ts",
