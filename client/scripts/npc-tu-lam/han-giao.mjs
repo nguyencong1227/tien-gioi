@@ -158,8 +158,8 @@ export const NPC_HAN_GIAO = {
         t.line(6, 31, 13, 31, 0x8a5a34, 1);
         for (const [i, x] of [4, 8, 12].entries()) {
           t.rect(x, 32 - (i === 1 ? 0 : 1), 3, 5, i === 2 ? 0xd4c6a4 : XUONG);
-          t.rect(x + 1, 33 - (i === 1 ? 0 : 1), 1, 1, 0x7a4a30);
-          t.rect(x + (i % 2), 35 - (i === 1 ? 0 : 1), 2, 1, 0x7a4a30);
+          // một vạch dọc giữa thẻ: đối xứng, không đọc thành chữ số
+          t.rect(x + 1, 34 - (i === 1 ? 0 : 1), 1, 2, 0x7a4a30);
         }
         t.ellipse(9.8, 28.8, 2.6, 1.4, K.trim);
         t.circle(9.8, 30.4, 1.6, K.SKIN);
