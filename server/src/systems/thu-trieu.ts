@@ -92,12 +92,11 @@ function despawn(w: World, rt: ThuTrieuRuntime): void {
 }
 
 function reward(w: World, rt: ThuTrieuRuntime): void {
-  const paid = new Set<string>();
+  const paid = new Set<string>(); // một linh hồn một lần, ghi TRƯỚC khi trao
   w.state.players.forEach((p, sid) => {
     const key = w.ctrl.get(sid)?.identity.soulKey;
     if (!key || paid.has(key) || (rt.damage.get(key) ?? 0) < rt.minDamage) return;
     paid.add(key);
-    rt.damage.delete(key); // ghi đã nhận TRƯỚC khi trao: chỉ được mất, không nhân đôi
     gainExp(w, sid, p, Math.round((p.expMax * KY_NGO_TU_VI_PCT_MAX) / 100));
     changeCoin(w, sid, KY_NGO_COIN_MAX);
     w.events.toast(sid, { text: "Đẩy lui thú triều: được thưởng.", tone: "info" });

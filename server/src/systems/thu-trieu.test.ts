@@ -58,6 +58,7 @@ describe("thú triều", () => {
     const t = setup();
     t.at(OPEN);
     const { exp, expMax } = t.p;
+    const idle = addPlayer(t.w, "b"); // không góp: không thưởng
     t.killAll();
     expect(t.p.exp).toBe(exp);
     expect(t.c.coin ?? 0).toBe(0);
@@ -68,6 +69,7 @@ describe("thú triều", () => {
     t.at(OPEN + 14 * 60_000 + 1000);
     expect(t.p.exp).toBe(exp + Math.round((expMax * 2) / 100));
     expect(t.c.coin).toBe(20);
+    expect(idle.p.exp).toBe(0);
     expect(t.w.theCuc!.thuTrieu).toBeUndefined();
     t.at(OPEN + 15 * 60_000);
     expect(t.p.exp).toBe(exp + Math.round((expMax * 2) / 100));
