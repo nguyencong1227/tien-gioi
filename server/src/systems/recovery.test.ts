@@ -75,6 +75,25 @@ describe("hồi phục chậm từ Luyện Khí tầng 5 (mục 130)", () => {
     expect(perSecond({ tier: 3, town: true, sinceHit: 0 }).t.recoveries).toEqual([]);
   });
 
+  it("đang chờ ở trấn rồi đả tọa (mốc chờ ngắn hơn) thì gửi lại thời gian chờ mới", () => {
+    const r = perSecond({ tier: 4, town: true, sinceHit: 1_000 });
+    r.p.meditating = true;
+    tickRecovery(r.t.w, "a", r.p, r.c, 0.05);
+    expect(r.t.recoveries.map((x) => x.msg)).toEqual([{ waitMs: 9_000 }, { waitMs: 7_000 }]);
+  });
+
+  it("trong trấn, đầy máu chỉ thiếu linh lực: đứng thì không báo chờ, đả tọa thì báo", () => {
+    const r = perSecond({ tier: 4, town: true });
+    r.p.hp = r.p.maxHp;
+    r.p.mp = 0;
+    r.c.lastHitAt = r.t.w.now;
+    tickRecovery(r.t.w, "a", r.p, r.c, 0.05);
+    expect(r.t.recoveries).toEqual([]);
+    r.p.meditating = true;
+    tickRecovery(r.t.w, "a", r.p, r.c, 0.05);
+    expect(r.t.recoveries.map((x) => x.msg)).toEqual([{ waitMs: 8_000 }]);
+  });
+
   it("vừa lên tầng 5 thì báo một câu", () => {
     const t = makeWorld();
     const { p } = addPlayer(t.w, "a", 1, 3);

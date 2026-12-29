@@ -162,7 +162,9 @@ export function tickRecovery(w: World, sid: string, p: Player, c: PlayerCtrl, dt
     const calm = p.meditating ? SLOW_RECOVERY.meditateCalmMs : SLOW_RECOVERY.townCalmMs;
     waitMs = Math.max(0, Math.max(c.lastHitAt, c.lastDealtAt ?? 0) + calm - w.now);
   }
-  tellRecovery(w, sid, c, p.hp < p.maxHp || p.mp < p.maxMp ? waitMs : 0);
+  // Ngoài đả tọa, linh lực vẫn hồi nền nên chỉ thiếu linh lực thì không có gì đang bị chặn
+  const blocked = p.hp < p.maxHp || (p.meditating && p.mp < p.maxMp);
+  tellRecovery(w, sid, c, blocked ? waitMs : 0);
   if (p.meditating) {
     if (!slow) {
       hpRate = MEDITATE.hpRegenPct;
@@ -193,12 +195,12 @@ export function tickRecovery(w: World, sid: string, p: Player, c: PlayerCtrl, dt
 }
 
 /**
- * Báo cho RIÊNG người chơi vì sao chưa hồi (mục 130): chỉ gửi khi mốc hết chặn dời ít nhất 1 giây (client tự đếm lùi), và gửi 0 khi hết chặn sớm (đứng dậy, rời trấn, đầy máu).
+ * Báo cho RIÊNG người chơi vì sao chưa hồi (mục 130): chỉ gửi khi mốc hết chặn dời ít nhất 1 giây (sớm hơn hay muộn hơn) (client tự đếm lùi), và gửi 0 khi hết chặn sớm (đứng dậy, rời trấn, đầy máu).
  */
 function tellRecovery(w: World, sid: string, c: PlayerCtrl, waitMs: number) {
   const until = waitMs > 0 ? w.now + waitMs : 0;
   const told = c.recoveryTold ?? 0;
-  if (until > 0 ? until - told >= 1000 : told > w.now) {
+  if (until > 0 ? told === 0 || Math.abs(until - told) >= 1000 : told > w.now) {
     w.events.recovery(sid, { waitMs });
     c.recoveryTold = until;
   } else if (until === 0 && told !== 0) c.recoveryTold = 0;
