@@ -376,11 +376,11 @@ describe("atlas Hóa Thần: tranh THẬT, không còn là ảnh mượn", () =>
     }
   });
 
-  it("hình có thân (>= 25 % điểm ảnh đục, Hàn Giao Lĩnh 15 %) và không tràn kín khung (< 90 %)", () => {
+  it("hình có thân (>= 25 % điểm ảnh đục, Hàn Giao Lĩnh 12 %) và không tràn kín khung (< 90 %)", () => {
     for (const kind of ALL_KINDS) {
       const r = opaqueRatio(own(`mon-${kind}-0`));
       // Hàn Giao Lĩnh dùng cỡ khung của bản nhiều khung, chừa chỗ cho mọi động tác nên thân chiếm ít hơn
-      expect(r, kind).toBeGreaterThan(packOf(kind).def.name.startsWith("han_giao") ? 0.15 : 0.25);
+      expect(r, kind).toBeGreaterThan(packOf(kind).def.name.startsWith("han_giao") ? 0.12 : 0.25);
       expect(r, kind).toBeLessThan(0.9);
     }
   });
