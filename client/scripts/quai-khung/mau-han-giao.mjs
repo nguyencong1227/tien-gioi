@@ -7,9 +7,13 @@ import { fileURLToPath, URL } from "node:url";
 import { Surface } from "../avatar/surface.mjs";
 import { DONG_TAC } from "./dong-tac.mjs";
 import { NGU_NHAN_THONG_LINH } from "./trum-ngu-nhan-thong-linh.mjs";
+import { TRAN_UYEN_GIAO } from "./trum-tran-uyen-giao.mjs";
 
 /** Trùm của vùng, khoá là tên tệp ảnh mẫu; id trong game chờ bảng #3425. */
-export const TRUM_HAN_GIAO = { "ngu-nhan-thong-linh": NGU_NHAN_THONG_LINH };
+export const TRUM_HAN_GIAO = {
+  "ngu-nhan-thong-linh": NGU_NHAN_THONG_LINH,
+  "tran-uyen-giao": TRAN_UYEN_GIAO,
+};
 const NEN = 0x83969a;
 
 export function toMau(v, n = 2) {
