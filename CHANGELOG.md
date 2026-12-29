@@ -2,18 +2,17 @@
 
 Định dạng theo từng bản phát hành (thẻ `vX.Y.Z`). Số `#` là PR / issue trên GitHub.
 
-## [Chưa phát hành] — sau v0.7.4 (nháp bản kế, #3396)
-
-> **Bản nháp chuẩn bị phát hành (chưa gắn thẻ, chưa nâng số phiên bản):** khi người dùng chốt phát hành, đổi tiêu đề này thành `## [0.7.5] — <ngày>` kèm nâng đồng loạt `package.json` / `package-lock.json` / `app/android/app/build.gradle` (`versionCode`).
+## [0.7.5] — 29/12/2026
 
 Giao thức **8 → 9** (`MIN_PROTOCOL_VERSION` giữ nguyên; không đổi `Dockerfile` / `docker-compose.yml`).
 
 - **Người chơi THẤY:** mười trấn và năm trạm yêu tộc thành khu dân cư thật có nhà cửa / tường rào / đồ lớn chặn đường (Lạc Hà, Uy Vân Kinh, Tuyết Đao Quan, Triều Khư, U Hồn Điện, Kiếm Trạch, Thiên Môn Hạ, Hàn Vân, Âm Sương, Hắc Phong; ai đứng trên chỗ mới chặn tự được dời ra ô trống gần nhất); 12 khoảnh khắc nhân vật + động tác đột phá cảnh giới; trạng thái có lợi trên người & huy hiệu đủ 9 hệ; 11 bản đồ + 25 trùm còn lại có tranh riêng; hiệu ứng vật đứng không nằm ngang; nối lại mạng không kẹt & qua cổng không báo đỏ mất kết nối; ngoại trang đợt 1 đủ toàn bộ các ô (`#2003`: thêm 16 đôi hài `boots_*` `1 → 17`, 30 khuôn mặt `13–42` từ `12 → 42`, và 8 vũ khí lô 1 từ `4 → 12` `#3387`); giảm mạnh cỡ gói tải JS (`-30,97 KB` gzip) và nhẹ ~10 MB bộ nhớ nền bậc Cao.
-- **Người chơi KHÔNG thấy (mặc định TẮT / chờ duyệt):** vùng ẩn Hàn Mai Lư (`HIDDEN_ZONE_SECRET`), thọ nguyên đợt 1 (chưa nối máy chủ / mặc định `THO_NGUYEN=off`), trùm thế giới theo giờ (`WORLD_BOSS=off`), các mục ghi "chờ duyệt".
+- **Người chơi KHÔNG thấy (mặc định TẮT / chờ duyệt):** vùng ẩn Hàn Mai Lư (`HIDDEN_ZONE_SECRET`), thọ nguyên đợt 1 (mặc định `THO_NGUYEN=off`), hình đoạt xá (chưa nối vào game), trùm thế giới theo giờ (`WORLD_BOSS=off`), các mục ghi "chờ duyệt".
 - **Lưu ý triển khai & thứ tự phát hành (QUAN TRỌNG):**
   1. **Nâng máy chủ TRƯỚC khi phát APK mới (`#3201`, `#3380`):** APK Android không còn đóng gói `packs/nhac/` (~35 MB), nhạc tải từ máy chủ qua CORS chỉ đọc `/packs/nhac` + `origin-guard`. Nếu phát APK trước khi máy chủ có đường CORS `/packs/nhac`, app Android sẽ không tải được nhạc tệp và rơi về nhạc tổng hợp.
   2. **Giao thức 8 → 9 (`#3175`):** 10 trấn và năm trạm yêu tộc đổi sang khu dân cư nên cập nhật máy chủ và client web cùng lúc (client cũ đoán va chạm cũ ở chỗ nhà / tường sẽ bị giật về; `MIN_PROTOCOL_VERSION` giữ nguyên trừ khi người dùng quyết chặn bản cũ).
   3. **Bản chạy thật giữ nguyên mọi cờ** `.env.production` (chỉ đổi `TIEN_GIOI_TAG` khi người dùng đồng ý phát hành).
+- **Kiểm sau cùng ở đúng commit phát hành:** CI và `e2e.yml` đầy đủ (xem PR phát hành).
 - **Bằng chứng kiểm trước bản kế (`#3396`, đo trên `main` `d72879e0b` / `cc3e516a7`):**
   - CI `main` (`cc3e516a7`): XANH — lượt `52300093180`.
   - `npm run check:budget`: XANH — Tổng JS `568,37 / 600 KB` (dư `31,63 KB`), khởi động `175,74 / 220 KB`, `map-files 42,50 / 48 KB`, `ui-panels 42,51 / 45 KB`, `ui-sect-panel 9,49 / 11 KB`.
@@ -23,6 +22,7 @@ Giao thức **8 → 9** (`MIN_PROTOCOL_VERSION` giữ nguyên; không đổi `Do
 
 ### Người chơi
 
+- **Thêm ngoại trang (G; #2999, #3400, #3401, #3403):** 30 kiểu tóc (mã 15–44) và 16 vũ khí ngoại hình (mã 16–31) mua được ở cửa hàng; sửa mô tả 12 món cho khớp hình.
 - **Ngoại trang đợt 1 đủ mọi ô (G, E, I, A; #2003, #2999, #3314, #3316, #3387):** thêm 16 đôi hài `boots_*` (`1 → 17`), 30 khuôn mặt `13–42` (`12 → 42`), 8 vũ khí ngoại hình lô 1 (`4 → 12`) — tổng cộng thêm 54 mục mới so với `v0.7.4` — và cập nhật danh mục ngoại trang đợt 1 (`176` mục không `retired`).
 - **Tối ưu dung lượng tải JS và APK Android (C, #3388, #3389, #3201, #3380):** thu hẹp thêm phân hệ Phaser không dùng (`disablePreFX`/`disablePostFX`, bỏ 14 shader FX, toán 3D, trình đọc Tiled/CSV/Impact, `DynamicTexture`, `KeyboardManager`) giảm tổng JS từ `598,83` xuống `568,37 KB` (`-30,97 KB`, giữ nguyên đường lùi Canvas2D đã kiểm toàn luồng ở `#3392`); APK Android bỏ `packs/nhac/` (~35 MB), tải nhạc theo bản đồ từ máy chủ qua CORS chỉ đọc và lùi êm về nhạc tổng hợp khi mất mạng.
 - **Nối lại không còn kẹt khi mạng đổi (A, #3161):** yêu cầu nối lại rơi vào kết nối đã chết nay bị bỏ sau 8 giây, trước đây sáu yêu cầu như vậy làm việc nối lại đứng tới hết thời gian giữ chỗ.
