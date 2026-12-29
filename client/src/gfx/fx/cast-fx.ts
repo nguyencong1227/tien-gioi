@@ -3,10 +3,9 @@
  * hạt. Hàm thuần (không Phaser), `WorldScene.onFx` chỉ gọi và phát bằng `fx.play` (như `planSwordBeam`). Không thêm tin / trường đồng bộ, KHÔNG chạm vào kết quả
  * trận đánh (máy chủ quyết định): đây chỉ là hình ảnh. Số điểm bị chặn theo ngân sách emitter của bậc chất lượng để một chiêu không nuốt hết ngân sách.
  */
-import { elementOf, type SkillDef } from "@tien-gioi/shared";
+import { attackOrigin, elementOf, type SkillDef } from "@tien-gioi/shared";
 import { elementColor } from "../../skill-bar";
 import type { FxPriority } from "./budget";
-import { headClear } from "./head-clear";
 import { castRecipeId } from "./recipes-cast";
 import type { FxPoint } from "./skill-fx";
 
@@ -17,7 +16,7 @@ export function castPointsFor(emitterBudget: number): number {
   return Math.max(1, Math.min(CAST_MAX_POINTS, Math.floor(emitterBudget / 4)));
 }
 
-/** Hạt bay lệch lên một chút so với chân nhân vật (khớp kiếm khí: y - 10). */
+/** Hạt của chiêu quanh người (`self`, `nova`) lệch lên giữa thân. Hình có hướng mọc từ `attackOrigin`, vùng đặt đất nằm đúng tâm vùng (mục 128). */
 export const CAST_Y_OFFSET = -10;
 /** Thời gian hạt đi hết đường của chiêu có đường đi (tia, bộ pháp), ms: các điểm trễ dần theo vị trí. */
 export const CAST_TRAVEL_MS = 200;
@@ -35,13 +34,13 @@ function along(x: number, y: number, angle: number, dist: number, n: number) {
   const pts: Array<{ x: number; y: number; t: number }> = [];
   for (let i = 1; i <= n; i++) {
     const t = i / n;
-    pts.push({ x: x + c * dist * t, y: y + CAST_Y_OFFSET + s * dist * t, t });
+    pts.push({ x: x + c * dist * t, y: y + s * dist * t, t });
   }
   return pts;
 }
 
-/** Hình có hướng mọc từ người dùng (nón, đường, quạt, lao): nhìn lên thì gốc nâng thêm `headClear` để hình nằm trước mặt, trên đầu (mục 106.4). Hình tại chỗ / đặt đất / vòng không nâng. */
-const CO_HUONG: ReadonlySet<string> = new Set(["cone", "line", "fan", "dash"]);
+/** Hình có hướng mọc từ người dùng (nón, đường, quạt, lao): gốc là `attackOrigin`, CÙNG gốc với phép xét trúng của máy chủ (mục 128). */
+export const CO_HUONG: ReadonlySet<string> = new Set(["cone", "line", "fan", "dash"]);
 
 export interface CastFxInput {
   skill: SkillDef;
@@ -84,8 +83,11 @@ export function planCastFx(input: CastFxInput): FxPoint[] {
     ...(a === undefined ? {} : { angle: a }),
     ...(scaled ? { scale: k } : {}),
   });
-  const nang = CO_HUONG.has(def.shape) ? headClear(angle) : 0;
-  const gy = y + CAST_Y_OFFSET - nang;
+  const gy = CO_HUONG.has(def.shape)
+    ? attackOrigin(x, y, angle).y
+    : def.shape === "ground"
+      ? y
+      : y + CAST_Y_OFFSET;
   const out: FxPoint[] = [];
 
   switch (def.shape) {
@@ -101,13 +103,7 @@ export function planCastFx(input: CastFxInput): FxPoint[] {
       break;
     }
     case "line": {
-      for (const p of along(
-        x,
-        y - nang,
-        angle,
-        range,
-        Math.min(cap, Math.max(1, Math.ceil(range / 70))),
-      ))
+      for (const p of along(x, gy, angle, range, Math.min(cap, Math.max(1, Math.ceil(range / 70)))))
         out.push(pt(p.x, p.y, CAST_TRAVEL_MS * p.t, angle));
       break;
     }
@@ -148,8 +144,7 @@ export function planCastFx(input: CastFxInput): FxPoint[] {
       break;
     }
     case "dash": {
-      for (const p of along(x, y - nang, angle, range, cap))
-        out.push(pt(p.x, p.y, CAST_TRAVEL_MS * p.t));
+      for (const p of along(x, gy, angle, range, cap)) out.push(pt(p.x, p.y, CAST_TRAVEL_MS * p.t));
       break;
     }
   }

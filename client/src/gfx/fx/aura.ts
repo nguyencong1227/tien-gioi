@@ -6,11 +6,10 @@
  * Quầng, vành, trận ở dưới CHÂN người dùng (đi theo người), dưới lớp cảnh báo đòn (`WARN_DEPTH`).
  * Lát 3e thêm ĐÁP ĐÒN THỨ HAI (`dap-<hệ>.png`, 5 khung 100x100): vòng hoạ tiết bung ở CHỖ TRÚNG, đứng yên, từ bậc 5, cùng hạng máy với trận.
  */
-import type { SkillDef } from "@tien-gioi/shared";
+import { attackOrigin, type SkillDef } from "@tien-gioi/shared";
 import type Phaser from "phaser";
 import type { Tier } from "../quality";
-import { CAST_Y_OFFSET } from "./cast-fx";
-import { headClear } from "./head-clear";
+import { CAST_Y_OFFSET, CO_HUONG } from "./cast-fx";
 import { HU_FRAME_MS } from "./hu-fx";
 import type { Spectacle } from "./spectacle";
 
@@ -96,6 +95,9 @@ export interface FlashPlan {
 }
 
 const HUONG: ReadonlySet<string> = new Set(["cone", "fan", "line", "dash", "chain"]);
+/** Cùng gốc với hạt của chiêu (`planCastFx`): có hướng thì `attackOrigin`, đặt đất thì đúng tâm vùng. */
+const gocY = (shape: string, x: number, y: number, angle: number): number =>
+  CO_HUONG.has(shape) ? attackOrigin(x, y, angle).y : VUNG.has(shape) ? y : y + CAST_Y_OFFSET;
 const VUNG: ReadonlySet<string> = new Set(["ground", "zone", "trap", "totem"]);
 
 /**
@@ -118,8 +120,7 @@ export function flashPlanOf(
   const room = huong ? range * 0.27 : (range - reach) * 0.45;
   const r = Math.min(FLASH_R * co, room);
   if (!(r > 0)) return null;
-  // cùng gốc nâng với hạt của chiêu (`planCastFx`)
-  const gy = y + CAST_Y_OFFSET - (huong && def.shape !== "chain" ? headClear(angle) : 0);
+  const gy = gocY(def.shape, x, y, angle);
   return { x: x + Math.cos(angle) * dist, y: gy + Math.sin(angle) * dist, r };
 }
 
@@ -186,7 +187,7 @@ export function dapPlanOf(
   }
   r = Math.min(r, DAP_R_MAX);
   if (!(r > 0)) return null;
-  const gy = y + CAST_Y_OFFSET - (huong && def.shape !== "chain" ? headClear(angle) : 0);
+  const gy = gocY(def.shape, x, y, angle);
   return { x: x + Math.cos(angle) * dist, y: gy + Math.sin(angle) * dist, r, than: false };
 }
 

@@ -123,8 +123,8 @@ const PAGE_HELPERS = `
 const OTHERS_MAX = { low: 2, high: 10 };
 const STORE_CAP = { low: 2, high: 24 };
 const HU_GROUND_DEPTH = -4.5;
-/** Khớp `HU_ANCHOR_LIFT` (hu-fx.ts) và `HEAD_CLEAR_MAX` (head-clear.ts); test đơn vị của hai tệp đó canh số gốc. */
-const HU_ANCHOR_LIFT = 10;
+/** Khớp `ATTACK_LIFT` và `HEAD_CLEAR_MAX` (`shared/src/hit-shape.ts`); test đơn vị của hai tệp đó canh số gốc. */
+const ATTACK_LIFT = 8;
 const HEAD_CLEAR_MAX = 18;
 
 let launched = null;
@@ -313,7 +313,7 @@ try {
     const pooled = await evalJs("window.__scene.hu.stats().pooled");
     check(pooled >= 1, `sprite được giữ lại để dùng lại (pool ${pooled})`);
 
-    // nhìn LÊN (mục 106.4): gốc hình có hướng nâng thêm HEAD_CLEAR_MAX để hình nằm trước mặt, trên đầu; nhìn ngang thì không (neo = chân - HU_ANCHOR_LIFT)
+    // nhìn LÊN (mục 106.4): gốc hình có hướng nâng thêm HEAD_CLEAR_MAX để hình nằm trước mặt, trên đầu; nhìn ngang thì không (neo = chân - ATTACK_LIFT)
     await settle();
     const ngang = await burst([{ skill: CONE[0], by: "me", angle: 0 }]);
     await settle();
@@ -323,9 +323,9 @@ try {
     check(
       dyNgang !== undefined &&
         dyLen !== undefined &&
-        Math.abs(dyNgang + HU_ANCHOR_LIFT) <= 1.5 &&
-        Math.abs(dyLen + HU_ANCHOR_LIFT + HEAD_CLEAR_MAX) <= 1.5,
-      `nhìn lên nâng gốc hình nón khỏi đầu: neo cách người dùng ${dyLen?.toFixed(1)} px (mong đợi ${-HU_ANCHOR_LIFT - HEAD_CLEAR_MAX}), nhìn ngang ${dyNgang?.toFixed(1)} (mong đợi ${-HU_ANCHOR_LIFT})`,
+        Math.abs(dyNgang + ATTACK_LIFT) <= 1.5 &&
+        Math.abs(dyLen + ATTACK_LIFT + HEAD_CLEAR_MAX) <= 1.5,
+      `nhìn lên nâng gốc hình nón khỏi đầu: neo cách người dùng ${dyLen?.toFixed(1)} px (mong đợi ${-ATTACK_LIFT - HEAD_CLEAR_MAX}), nhìn ngang ${dyNgang?.toFixed(1)} (mong đợi ${-ATTACK_LIFT})`,
     );
 
     // vật đứng (cờ `dung`, #3332): tám hướng không xoay, đánh sang trái lật ngang, hình nằm về phía đánh; đánh ngang trùng chỗ với cùng tờ khi bỏ cờ
@@ -346,7 +346,7 @@ try {
         const a = (k * Math.PI) / 4;
         const s = await phat(a);
         const trai = k >= 3 && k <= 5;
-        const truoc = s ? s.cx * Math.cos(a) + (s.cy + HU_ANCHOR_LIFT) * Math.sin(a) : -1;
+        const truoc = s ? s.cx * Math.cos(a) + (s.cy + ATTACK_LIFT) * Math.sin(a) : -1;
         // k = 6 (thẳng lên) đi ngay sau k = 5 (chéo trái): giữ bên trái, không lật lại
         const lat = trai || k === 6;
         // k = 2 (thẳng xuống) đi sau k = 1 (chéo phải): giữ bên phải
