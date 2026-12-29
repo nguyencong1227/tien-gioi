@@ -1591,10 +1591,10 @@ Bảng 1-3 đo ở giả định CHUẨN (8 đan + đồ tốt nhất đủ bậ
 |---|--:|--:|--:|--:|---|--:|---|
 | đồ tốt nhất đủ bậc | 8 (chuẩn) | 0% | 0% | 0,4% | 0% / 0% | 0 / 74 | lac_ha_soi_le (chết 0%) |
 | đồ tốt nhất đủ bậc | 2 (thận trọng) | 0% | 0% | 0,4% | 0% / 0% | 0 / 74 | lac_ha_soi_le (chết 0%) |
-| đồ tốt nhất đủ bậc | 0 | 9,3% | 0% | 15,9% | 69% / 0% | 12 / 74 | hac_phong_yeu_vuong (chết 100%) |
-| KHÔNG đồ | 8 | 5,8% | 0,1% | 19,5% | 51% / 1% | 9 / 74 | hac_phong_yeu_vuong (chết 100%) |
-| KHÔNG đồ | 2 | 5,8% | 0,1% | 20,8% | 51% / 1% | 9 / 74 | hac_phong_yeu_vuong (chết 100%) |
-| KHÔNG đồ | 0 | 42,7% | 4,6% | 60,6% | 100% / 43% | 37 / 74 | lac_ha_thanh_xa_chan_loi (chết 100%) |
+| đồ tốt nhất đủ bậc | 0 | 9,3% | 0% | 16,6% | 69% / 0% | 12 / 74 | hac_phong_yeu_vuong (chết 100%) |
+| KHÔNG đồ | 8 | 6,6% | 0,1% | 19,6% | 56% / 1% | 10 / 74 | hac_phong_yeu_vuong (chết 100%) |
+| KHÔNG đồ | 2 | 6,6% | 0,1% | 20,9% | 56% / 1% | 10 / 74 | hac_phong_yeu_vuong (chết 100%) |
+| KHÔNG đồ | 0 | 42,8% | 4,6% | 60,6% | 100% / 43% | 37 / 74 | lac_ha_thanh_xa_chan_loi (chết 100%) |
 
 Giả định thận trọng (2 đan + đồ đúng bậc) LÀ chuẩn để quyết bật `AMBUSH` (A chốt 22/11): **không bầy nào vi phạm** (chết <= 5%, thắng >= mục tiêu của mức).
 
