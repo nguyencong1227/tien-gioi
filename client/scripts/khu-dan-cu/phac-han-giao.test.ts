@@ -108,6 +108,52 @@ describe("bản phác Hàn Giao Lĩnh", () => {
     }
   });
 
+  it("bờ Hàn Đàm và đảo giữa hồ lồi lõm, không gần tròn (mục 127): diện tích kém hẳn bao lồi", () => {
+    const loang = (x0: number, y0: number, f: (t: number) => boolean) => {
+      const da = new Set([y0 * P.W + x0]);
+      for (const k of da)
+        for (const m of [k + 1, k - 1, k + P.W, k - P.W])
+          if (f(g[m]!) && Math.floor(m / P.W) < 73) da.add(m);
+      return [...da].map((k) => [k % P.W, Math.floor(k / P.W)] as const);
+    };
+    /** Phần của bao lồi (theo góc ô) mà hình lấp đầy; hình tròn là gần 1. */
+    const dac = (o: (readonly [number, number])[]) => {
+      const s = o
+        .flatMap(
+          ([x, y]) =>
+            [
+              [x, y],
+              [x + 1, y],
+              [x, y + 1],
+              [x + 1, y + 1],
+            ] as const,
+        )
+        .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const nua = (l: typeof s) => {
+        const v: typeof s = [];
+        for (const c of l) {
+          while (v.length > 1) {
+            const [a, b] = [v[v.length - 2]!, v[v.length - 1]!];
+            if ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0) break;
+            v.pop();
+          }
+          v.push(c);
+        }
+        return v.slice(0, -1);
+      };
+      const v = [...nua(s), ...nua(s.reverse())];
+      const s2 = v.reduce((t, a, i) => t + a[0] * v[(i + 1) % v.length]![1] - v[(i + 1) % v.length]![0] * a[1], 0); // prettier-ignore
+      return o.length / (Math.abs(s2) / 2);
+    };
+    // hồ tính cả đảo, cầu và đá ngầm bên trong
+    const dao = loang(54, 56, (t) => t === T.Stone || t === T.Sand).filter(([, y]) => y < 60);
+    const ho = loang(45, 58, (t) => t === T.Water || t === T.Stone);
+    expect(dao.length).toBeGreaterThan(50);
+    expect(ho.length).toBeGreaterThan(600);
+    expect(dac(ho), "hồ").toBeLessThan(0.82);
+    expect(dac(dao), "đảo").toBeLessThan(0.92);
+  });
+
   it("đàn tế giữa hồ chỉ vào bằng cầu", () => {
     const cat = g.slice();
     for (let x = 0; x < P.W; x++) if (cat[70 * P.W + x] === T.Stone) cat[70 * P.W + x] = T.Water;
