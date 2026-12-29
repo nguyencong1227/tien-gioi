@@ -1,6 +1,6 @@
 // Đoạt xá X2: mô phỏng THẦN THỨC đạt ngưỡng phong ấn tàn hồn (mục 119, #3406) — CHỈ mô phỏng + tài liệu + ĐỀ XUẤT số, KHÔNG đổi mã trò chơi.
 // Test này (1) khoá các hằng số ĐỀ XUẤT (ngưỡng, trần ngày, nền theo cảnh giới) và các INVARIANT của mô hình (need = max(0, 25−nền);
-// ngày = ceil(need/giải每日); Prằng Anh/Hóa Thần nền đã đủ; người chỉ số thấp có thể KHÔNG đạt — vẫn đánh tàn hồn được),
+// ngày = ceil(need/cộng mỗi ngày); Nguyên Anh/Hóa Thần nền đã đủ; người chỉ số thấp có thể KHÔNG đạt — vẫn đánh tàn hồn được),
 // và (2) buộc `docs/DOAT_XA_MO_PHONG.md` khớp bản sinh (nếu đỏ: chạy `npm run doat-xa-x2 -w server` rồi commit).
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
