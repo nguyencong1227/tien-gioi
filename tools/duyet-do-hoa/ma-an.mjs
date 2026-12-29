@@ -20,6 +20,10 @@ export const NHOM_AN = Object.freeze([
     ma: dai("KC", 7, 21),
   },
   {
+    ly_do: "Năm trùm Hàn Giao Lĩnh: người dùng đã duyệt hình 29/12 (mục 127)",
+    ma: dai("T", 30, 34),
+  },
+  {
     ly_do: "Năm quái thường Hàn Giao Lĩnh: người dùng đã duyệt hình 29/12 (mục 127)",
     ma: dai("Q", 82, 86),
   },
