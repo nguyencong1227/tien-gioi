@@ -108,6 +108,7 @@ function bump(w: World, sid: string, match: (prog: QuestProgress) => boolean): s
 
 /**
  * Đả tọa đếm giây (mục 129, bước 2): cộng `secs` giây nguyên vào bước `sit` HIỆN TẠI của mọi nhiệm vụ đang làm, rồi chuyển bước.
+ * Mỗi giây cộng vào count đều `sendQuests` (tin riêng cho chủ) để client thấy tiến độ từng giây — KHÔNG chỉ khi qua bước (như `bump` với kill).
  * `secs` là số giây nguyên đã tích trong `c.frac.sit` (máy chủ đếm khi `meditating`); đứng dậy rồi ngồi lại KHÔNG đổi count đã ghi,
  * nên số tích dồn được giữ. Count nằm trong `QuestSave` (lưu file) nên đăng nhập lại cũng giữ. Không có bước sit hiện tại thì KHÔNG gì xảy ra.
  */
@@ -122,7 +123,8 @@ export function bumpSitSeconds(w: World, sid: string, secs: number): void {
     const s = questDefAny(a.id)?.steps[a.step];
     if (s?.kind === "sit") {
       a.count += secs;
-      changed = advance(a, ctx) || changed;
+      changed = true; // có giây sit mới → gửi sổ để client thấy tiến độ từng giây (mục 129, bước 2), KHÔNG chỉ khi qua bước
+      changed = advance(a, ctx) || changed; // và/hoặc chuyển bước
     }
   }
   if (changed) sendQuests(w, sid);

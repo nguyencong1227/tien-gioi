@@ -43,16 +43,19 @@ describe("progression", () => {
   });
 
   // Đả tọa đếm giây cho bước "sit" (mục 129, bước 2): máy chủ tích dt khi meditating, mỗi giây nguyên ghi vào count.
-  it("đả tọa đếm giây bước sit: ngồi đủ 30 giây qua bước, đứng dậy ngồi lại giữ số giây đã ngồi", () => {
-    const { w } = makeWorld();
+  it("đả tọa đếm giây bước sit: gửi tiến độ từng giây cho client, ngồi đủ 30 giây qua bước, đứng dậy ngồi lại giữ số giây", () => {
+    const { w, quests } = makeWorld();
     const { p, c } = addPlayer(w, "a"); // Phàm Nhân: ngồi 35s không đầy thanh tu vi → không đột phá, không can thiệp bước
     c.quests.active.push({ id: "tinh_toa", step: 0, count: 0 }); // bước 1 = sit 30 giây
     p.meditating = true;
     for (let i = 0; i < 20; i++) tickRecovery(w, "a", p, c, 1); // ngồi 20 giây
+    // Client nhận MỘT tin quests mỗi giây với count tăng dần (KHÔNG phải 0/30 suốt rồi nhảy thẳng sang bước sau — review A #3510)
+    const sitCounts = quests.filter((q) => q.sid === "a").map((q) => q.msg.active[0]?.count);
+    expect(sitCounts).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
     expect(c.quests.active[0]).toEqual({ id: "tinh_toa", step: 0, count: 20 });
     // Đứng dậy: dừng tích dt, count đã ghi giữ nguyên (đặc điểm "đứng dậy rồi ngồi lại vẫn tính")
     p.meditating = false;
-    tickRecovery(w, "a", p, c, 5); // ngồi thêm 5 giây nhưng không meditating → KHÔNG cộng
+    tickRecovery(w, "a", p, c, 5); // ngồi thêm 5 giây nhưng không meditating → KHÔNG cộng, KHÔNG gửi
     expect(c.quests.active[0]).toEqual({ id: "tinh_toa", step: 0, count: 20 });
     // Ngồi tiếp 15 giây: dồn lên 35 >= 30 → qua bước 1; bước 2 (reachRealm LK3) chưa đạt nên dừng ở step 1, count về 0
     p.meditating = true;
@@ -62,7 +65,7 @@ describe("progression", () => {
 
   it("bumpSitSeconds bỏ qua khi không có bước sit hiện tại", () => {
     const { w } = makeWorld();
-    const { p, c } = addPlayer(w, "a");
+    const { c } = addPlayer(w, "a");
     c.quests.active.push({ id: "tinh_toa", step: 1, count: 0 }); // đang ở bước reachRealm, KHÔNG phải sit
     bumpSitSeconds(w, "a", 30);
     expect(c.quests.active[0]).toEqual({ id: "tinh_toa", step: 1, count: 0 }); // KHÔNG cộng gì
