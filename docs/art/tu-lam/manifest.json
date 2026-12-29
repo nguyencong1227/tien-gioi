@@ -4516,6 +4516,15 @@
           "co_goc": [120, 184],
           "so_khung": 9,
           "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "lôi châu gọn, tia vuốt ra sau",
+          "anh": "HU-103/U.png",
+          "chu_thich": "Lôi châu lúc bay thu vừa bề ngang trúng đòn, tia sét vuốt ra sau: ở bản T, tia bật ra trước và hai bên nên có lúc chạm quái mà không trúng. Năm khung trúng (chín tầng mây, thần lôi) giữ nguyên",
+          "co_goc": [120, 184],
+          "so_khung": 9,
+          "ngay": "2026-12-29"
         }
       ]
     },
@@ -4714,6 +4723,15 @@
           "co_goc": [120, 180],
           "so_khung": 9,
           "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "dấu sét gọn, điện vuốt ra sau",
+          "anh": "HU-115/U.png",
+          "chu_thich": "Dấu sét lúc bay thu vừa bề ngang trúng đòn, vệt điện chụm về sau: ở bản T, tia điện toả ra trước và hai bên nên có lúc chạm quái mà không trúng. Năm khung trúng (chín đạo lôi) giữ nguyên",
+          "co_goc": [120, 180],
+          "so_khung": 9,
+          "ngay": "2026-12-29"
         }
       ]
     },
