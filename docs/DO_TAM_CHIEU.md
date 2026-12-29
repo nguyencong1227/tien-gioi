@@ -55,6 +55,8 @@ Máy chủ cho trúng khi tâm người chơi cách tâm quái không quá `atta
 
 ![Trước và sau; vòng trắng là người chơi ở chỗ xa nhất còn bị đánh trúng](screenshots/muc-128/don-quai.webp)
 
+**Chiêu có báo trước của trùm** (99 tờ `fx-ct` có vùng đánh): đã khớp, không phải sửa. Vùng báo vẽ cùng công thức với phép xét của máy chủ. Hình lúc nổ phủ 0,85-1,1 tầm; lố nhiều nhất 6 px (CT-39). Hai đường nước (CT-07, CT-47) dài hơn tầm khoảng 10 % vì đầu tròn của vùng trúng cũng vươn thêm nửa bề ngang. Không tính tầm cho 18 chiêu lao vì hình bám theo thân trùm.
+
 ## Cách đọc bảng
 
 - **Lố:** phần hình đậm (độ đục từ một nửa) nằm ngoài vùng trúng của hàm chung, tính bằng px tới mép vùng, ở hướng tệ nhất. Bỏ qua 24 điểm ảnh xa nhất. Hướng: P phải, T trái, L lên, X xuống; ghép lại là hướng chéo (LP lên phải, XT xuống trái).
@@ -67,7 +69,7 @@ Máy chủ cho trúng khi tâm người chơi cách tâm quái không quá `atta
 - Chỉ đo chiều "hình chạm mà trượt". Chiều ngược lại (trúng khi hình chưa chạm, do hộp thân rộng hơn thân thật ở các góc) chưa đo.
 - Đạn được giả định bay từ chỗ client đang vẽ; gốc thật của đạn chờ lát L3.
 - Vệt vũ khí của gói nhân vật v2 không đo từng điểm ảnh: ô vệt chém lớn nhất chỉ vươn 54 px từ tâm thân, chưa tới tầm chém 64 px, nên không vẽ quá tầm.
-- Chưa đo: hạt và quầng, chiêu có báo trước của trùm lên người chơi, độ trễ vị trí giữa máy khách và máy chủ. Không đo chiêu quanh thân, sét lan và tượng vì hình của chúng không chỉ một vùng đánh.
+- Chưa đo: hạt và quầng, độ trễ vị trí giữa máy khách và máy chủ. Không đo chiêu quanh thân, sét lan và tượng vì hình của chúng không chỉ một vùng đánh.
 
 ## Bảng đầy đủ (lố nhiều nhất ở trên)
 
