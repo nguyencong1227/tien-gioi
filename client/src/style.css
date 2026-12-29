@@ -10369,7 +10369,7 @@ body.in-arena .boss-bar {
   color: inherit;
   font: inherit;
   font-size: 14px;
-  cursor: pointer;
+  cursor: var(--con-tro-bam, pointer);
 }
 .ky-ngo-choices .ky-ngo-later {
   margin-left: auto;
