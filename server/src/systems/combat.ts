@@ -25,6 +25,7 @@ import { onMonsterKilled } from "./quests";
 import { killShares } from "./party";
 import { dungeonFall } from "./dungeon";
 import { kyNgoFall, kyNgoWon } from "./ky-ngo";
+import { theCucDmg } from "./the-cuc";
 import { arenaFall } from "./arena";
 import { isShielded, spareFromNetDeath } from "./net-guard";
 import { beginLimbo } from "./reincarnation";
@@ -244,7 +245,7 @@ export function hurtPlayer(
     sid,
     p,
     c,
-    dmg,
+    theCucDmg(w, from.kind, dmg),
     `Bị ${MONSTER_BY_ID[from.kind].name} ${how === "bolt" ? "bắn" : "đánh"} trọng thương, tạm ngã xuống.`,
   );
   return true;

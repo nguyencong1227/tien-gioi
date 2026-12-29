@@ -1,8 +1,16 @@
 import { THE_CUC_NOTICE_MS, THE_CUC_SLOT_MS, type TheCucDef } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
-import { sendTheCuc, tickTheCuc } from "./the-cuc";
+import { hurtPlayer } from "./combat";
+import {
+  HUYET_NGUYET_DMG,
+  HUYET_NGUYET_DROP,
+  sendTheCuc,
+  theCucDmg,
+  theCucDrop,
+  tickTheCuc,
+} from "./the-cuc";
 import { theCucOn } from "./the-cuc-config";
-import { makeWorld } from "./test-helpers";
+import { addPlayer, makeWorld } from "./test-helpers";
 
 const def: TheCucDef = {
   id: "trang",
@@ -70,5 +78,45 @@ describe("thế cục: thông báo", () => {
     t.at(END);
     sendTheCuc(t.w, "a");
     expect(t.theCucs).toHaveLength(2); // lúc tan gửi null cho cả phòng, người vào sau không nhận gì
+  });
+});
+
+describe("thế cục: huyết nguyệt", () => {
+  const LIVE = START + THE_CUC_NOTICE_MS;
+
+  it("chỉ lúc đang diễn ra, đúng bản đồ, không phải phòng riêng, trùm giữ nguyên", () => {
+    const t = setup(START);
+    expect([theCucDmg(t.w, "lang", 100), theCucDrop(t.w, "lang")]).toEqual([100, 1]);
+    t.at(LIVE);
+    expect(theCucDmg(t.w, "lang", 100)).toBe(100 * HUYET_NGUYET_DMG);
+    expect(theCucDrop(t.w, "lang")).toBe(HUYET_NGUYET_DROP);
+    expect(theCucDmg(t.w, "huyet_hai_lao_ma", 100)).toBe(100);
+    expect(theCucDrop(t.w, "huyet_hai_lao_ma")).toBe(1);
+    t.at(END);
+    expect(theCucDmg(t.w, "lang", 100)).toBe(100);
+  });
+
+  it("bản đồ khác hoặc phòng đấu trường: không đổi", () => {
+    const other = setup(START);
+    other.w.theCuc = { events: [{ ...def, mapId: "hac_phong" }] };
+    other.at(LIVE);
+    expect(theCucDmg(other.w, "lang", 100)).toBe(100);
+    const room = setup(START);
+    room.w.runId = "r1";
+    room.at(LIVE);
+    expect(theCucDmg(room.w, "lang", 100)).toBe(100);
+  });
+
+  it("đòn quái thật lên người đau hơn", () => {
+    const lost = (live: boolean) => {
+      const t = setup(START);
+      const { p } = addPlayer(t.w, "a", 2, 0);
+      t.at(LIVE);
+      if (!live) t.w.theCuc!.huyetNguyet = false;
+      const before = p.hp;
+      hurtPlayer(t.w, "a", p, 20, { kind: "lang" });
+      return before - p.hp;
+    };
+    expect(lost(true)).toBeGreaterThan(lost(false));
   });
 });
