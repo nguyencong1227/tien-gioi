@@ -36746,6 +36746,54 @@
           "ngay": "2026-12-29"
         }
       ]
+    },
+    "KC-38": {
+      "doi_tuong": "Thế cục: huyết nguyệt",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "phủ đỏ, bóng trăng, sát khí",
+          "anh": "KC-38/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đặt thử ở trấn Lạc Hà. Dưới: tờ hình. phủ đỏ cả cảnh, bóng trăng máu trên mặt nước, sát khí tím sẫm quanh chân quái, huy hiệu báo trước",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-39": {
+      "doi_tuong": "Thế cục: bảo vật xuất thế",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "hộp báu, cột sáng, vòng đất nứt",
+          "anh": "KC-39/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đặt thử ở trấn Lạc Hà. Dưới: tờ hình. hộp ngọc lơ lửng, cột sáng, vòng đất nứt; vòng mờ ở dưới là lúc báo trước. Trùm giữ báu trong ảnh chỉ để minh hoạ",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-40": {
+      "doi_tuong": "Thế cục: lễ hội",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đèn, cờ, trống, hoa đăng",
+          "anh": "KC-40/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đặt thử ở trấn Lạc Hà. Dưới: tờ hình. tháp đèn, dây đèn, cờ, trống, hoa đăng trên nước, thiên đăng; trời chuyển chạng vạng trong lúc lễ hội",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-41": {
+      "doi_tuong": "Thế cục: dấu báo thú triều ở rìa trấn",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đài lửa, cự mã, cờ báo, bầy thú trong bụi",
+          "anh": "KC-41/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đặt thử ở trấn Lạc Hà. Dưới: tờ hình. phong hoả đài, cự mã, cờ báo, dấu chân, bầy thú trong bụi chạy theo ba hướng; trấn luôn an toàn",
+          "ngay": "2026-12-29"
+        }
+      ]
     }
   }
 }
