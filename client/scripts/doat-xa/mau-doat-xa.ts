@@ -9,7 +9,7 @@ import { drawNhapHon, NHAP_HON_FRAMES } from "../../src/gfx/doat-xa/nhap-hon";
 import { TAN_HON_PHASES, tanHonFrame } from "../../src/gfx/doat-xa/tan-hon";
 import { drawThucHai } from "../../src/gfx/doat-xa/thuc-hai";
 import { composeFrame, LOOKS } from "../avatar/compose.mjs";
-import { SIZES } from "../avatar/rig.mjs";
+import { ANIMS, SIZES } from "../avatar/rig.mjs";
 import { Surface } from "../avatar/surface.mjs";
 
 type Mat = InstanceType<typeof Surface>;
@@ -22,18 +22,26 @@ export function tuAnh(img: RawImage, x0 = 0, w = img.w): Mat {
     s.data.set(img.data.subarray((y * img.w + x0) * 4, (y * img.w + x0 + w) * 4), y * w * 4);
   return s;
 }
-const nguoi = (g: "nam" | "nu", huong: string, them = {}): Mat =>
-  composeFrame(S, { ...LOOKS[g], ...them }, huong, "idle", 0);
-const hon = (m: Mat, phase: number) =>
-  tuAnh(tanHonFrame(m, { phase, eyes: EYE_COLORS.flatMap((c) => rampOf(c)) }));
+type Gioi = "nam" | "nu";
+export const nguoi = (g: Gioi, huong: string, them = {}, tt = "idle", khung = 0): Mat =>
+  composeFrame(S, { ...LOOKS[g], ...them }, huong, tt, khung);
+const TAY_KHONG = { kiem: null };
+/** Tàn hồn của khung đó, ghép thêm bản tay không để kiếm không bị thuôn theo chân. */
+export const hon = (g: Gioi, huong: string, phase: number, tt = "idle", khung = 0): Mat =>
+  tuAnh(
+    tanHonFrame(nguoi(g, huong, {}, tt, khung), {
+      phase,
+      eyes: EYE_COLORS.flatMap((c) => rampOf(c)),
+      body: nguoi(g, huong, TAY_KHONG, tt, khung),
+    }),
+  );
 
 /** Cảnh trong phòng: người chơi đối mặt tàn hồn của mình trên linh đài. */
 export function canhThucHai(): Mat {
   const nen = tuAnh(drawThucHai());
   const minh = nguoi("nam", "right");
-  const ta = nguoi("nam", "right").flipX();
   nen.blit(minh, 384 - 70 - S.W / 2, 300 - S.H);
-  nen.blit(hon(ta, 1), 384 + 70 - S.W / 2, 300 - S.H);
+  nen.blit(hon("nam", "right", 1).flipX(), 384 + 70 - S.W / 2, 300 - S.H);
   return nen;
 }
 
@@ -50,16 +58,29 @@ export function bangTanHon(): Mat {
   (["nam", "nu"] as const).forEach((g, y) => {
     HUONG.forEach((d, x) => {
       to.blit(nguoi(g, d), x * 2 * S.W, y * S.H);
-      to.blit(hon(nguoi(g, d), x), (x * 2 + 1) * S.W, y * S.H);
+      to.blit(hon(g, d, x), (x * 2 + 1) * S.W, y * S.H);
     });
   });
-  for (let p = 0; p < TAN_HON_PHASES; p++) to.blit(hon(nguoi("nu", "down"), p), p * S.W, 2 * S.H);
+  for (let p = 0; p < TAN_HON_PHASES; p++) to.blit(hon("nu", "down", p), p * S.W, 2 * S.H);
+  return to;
+}
+
+/** Trọn nhịp chém: mỗi hàng một hướng, từng cặp người và hồn. */
+export function bangChem(): Mat {
+  const n = ANIMS.slash;
+  const to = new Surface(n * 2 * S.W, 3 * S.H).fill(0x283162);
+  HUONG.forEach((d, y) => {
+    for (let f = 0; f < n; f++) {
+      to.blit(nguoi("nam", d, {}, "slash", f), f * 2 * S.W, y * S.H);
+      to.blit(hon("nam", d, f, "slash", f), (f * 2 + 1) * S.W, y * S.H);
+    }
+  });
   return to;
 }
 
 /** Tám khung nhập hồn quanh một người (nền cỏ), chân người ở đúng điểm neo. */
 export function bangNhapHon(): Mat {
-  const m = nguoi("nam", "down", { kiem: null });
+  const m = nguoi("nam", "down", TAY_KHONG);
   const box = khungThay(m);
   const fx = drawNhapHon(box.w, box.h);
   const to = new Surface(fx.w * (NHAP_HON_FRAMES / 2), fx.h * 2).fill(0x6f8f5a);
@@ -99,5 +120,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   fs.writeFileSync(path.join(ra, "doat-xa-thuc-hai.png"), canh.toPNGBang());
   fs.writeFileSync(path.join(ra, "doat-xa-doi-mat.png"), catGiua(canh).scale(4).toPNGBang());
   fs.writeFileSync(path.join(ra, "doat-xa-tan-hon.png"), bangTanHon().scale(4).toPNGBang());
+  fs.writeFileSync(path.join(ra, "doat-xa-tan-hon-chem.png"), bangChem().scale(3).toPNGBang());
   fs.writeFileSync(path.join(ra, "doat-xa-nhap-hon.png"), bangNhapHon().scale(3).toPNGBang());
 }

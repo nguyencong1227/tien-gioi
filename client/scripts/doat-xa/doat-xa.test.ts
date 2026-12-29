@@ -11,8 +11,8 @@ import {
   THUC_HAI_WALL,
 } from "../../src/gfx/doat-xa/thuc-hai";
 import { composeFrame, LOOKS } from "../avatar/compose.mjs";
-import { SIZES } from "../avatar/rig.mjs";
-import { khungThay } from "./mau-doat-xa";
+import { ANIMS, SIZES } from "../avatar/rig.mjs";
+import { khungThay, nguoi } from "./mau-doat-xa";
 
 const luma = (img: RawImage, x: number, y: number) => {
   const i = (y * img.w + x) * 4;
@@ -107,6 +107,38 @@ describe("tàn hồn", () => {
     for (let i = 1; i < all.length; i++) expect(same(all[i]!, all[i - 1]!)).toBe(false);
     expect(same(tanHonFrame(src, { phase: TAN_HON_PHASES }), all[0]!)).toBe(true);
     expect(same(tanHonFrame(src, { phase: -1 }), all[TAN_HON_PHASES - 1]!)).toBe(true);
+  });
+
+  // J bắt được ở bản đầu: lưỡi kiếm chém thấp bị phần thuôn cắt cụt, vung kiếm thì đuôi khói lệch trục
+  it.each(["down", "right", "up"])(
+    "chém hướng %s: kiếm còn trọn, thân y như lúc tay không",
+    (d) => {
+      let low = 0;
+      for (let f = 0; f < ANIMS.slash; f++) {
+        const armed = nguoi("nam", d, {}, "slash", f) as RawImage;
+        const bare = nguoi("nam", d, { kiem: null }, "slash", f) as RawImage;
+        const out = tanHonFrame(armed, { phase: f, body: bare });
+        const ghost = tanHonFrame(bare, { phase: f });
+        const px = (img: RawImage, i: number) => img.data.slice(i, i + 4).join();
+        let blade = 0;
+        for (let i = 0; i < out.data.length; i += 4) {
+          const at = `khung ${f} điểm ${(i / 4) % out.w},${Math.floor(i / 4 / out.w)}`;
+          if (px(armed, i) !== px(bare, i) && armed.data[i + 3]) {
+            blade++;
+            if (Math.floor(i / 4 / out.w) > box.y + box.h * 0.7) low++;
+            expect(out.data[i + 3], at).toBe(225);
+          } else if (out.data[i + 3] !== 130 || ghost.data[i + 3] === 130)
+            expect(px(out, i), at).toBe(px(ghost, i)); // ngoài viền của kiếm
+        }
+        if (d !== "up") expect(blade, `khung ${f}`).toBeGreaterThan(5);
+      }
+      if (d !== "up") expect(low, "phải có khung kiếm hạ dưới gối").toBeGreaterThan(0);
+    },
+  );
+
+  it("khung tay không khác cỡ thì báo lỗi", () => {
+    const body = { w: src.w + 1, h: src.h, data: new Uint8ClampedArray((src.w + 1) * src.h * 4) };
+    expect(() => tanHonFrame(src, { body })).toThrow(RangeError);
   });
 
   it("chỉ điểm đúng màu mắt mới thành mắt đỏ", () => {
