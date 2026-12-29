@@ -56,6 +56,8 @@ export interface HuSheetInfo {
   neo: [number, number];
   /** Tờ vẽ VẬT ĐỨNG (nến, chuông, núi..., #3332): không xoay theo hướng đánh, đánh sang trái thì lật ngang (`planHuCast`). */
   dung?: true;
+  /** Hình vươn xa neo nhất bao nhiêu px, chỉ có khi hơn số suy từ cỡ khung (tờ cao: góc khung xa hơn mép phải; vùng dẹt: rộng hơn nửa cạnh nhỏ). `planHuCast`, `planHuPersist` lấy số này để không vẽ quá tầm (mục 128). */
+  tam?: number;
   pha?: HuPha;
   /** Có thì bậc nguyên độ phân giải nạp tờ ĐÃ CẮT (ít VRAM, hình y như cũ); bậc Thấp vẫn nạp nửa cỡ cả khung. */
   cat?: HuCat;
@@ -155,6 +157,7 @@ export function parseHuManifest(raw: unknown, maxFrames = 16): HuManifest | unde
       element: e.element,
       neo: [neo[0], neo[1]],
       ...(e.dung === true ? { dung: true as const } : {}),
+      ...(isInt(e.tam, 1, 600) ? { tam: e.tam } : {}),
       ...(pha ? { pha } : {}),
       ...(cat ? { cat } : {}),
     };
