@@ -11,6 +11,7 @@
 - **Dáng đứng, đi, chạy và ra chiêu đúng nhịp bản đã duyệt (N, #3414):** trước đây hình mới phát chậm theo nhịp bộ cũ (đi và chạy chậm hơn khoảng một phần ba, ra chiêu bị cắt giữa đòn); nay mỗi động tác chạy theo nhịp của gói hình.
 - **Tóc bạc dần theo tuổi (M, #3351, QUYET_DINH_M3 mục 118; chỉ thấy khi máy chủ bật `THO_NGUYEN`, mặc định tắt):** qua 60 %, 75 %, 90 % thọ thì tóc và râu bạc thêm một mức, người khác cũng thấy; lên cảnh giới thì tóc đen lại.
 - **Tên mục tiêu gọn hơn (M, QUYET_DINH_M3 mục 124, 125):** trên đầu mục tiêu chỉ còn tên, bỏ phần trăm máu; đang nhắm ai thì luôn thấy thanh máu của họ, kể cả khi đầy. Quái tinh anh bỏ dòng chữ "★ … tinh anh"; nhận ra bằng vòng sáng dưới chân (viền đậm hơn, rõ trên mọi nền đất) và thanh máu cam.
+- **Bản vẽ năm trùm Hàn Giao Lĩnh (M, #3434; chờ duyệt, CHƯA vào game):** Ngư Nhân Thống Lĩnh, Trấn Uyên Giao, Hải Ca Ngư Cơ, Phúc Hải Giao, Giao Thủ Mộ (tên tạm), mỗi trùm 39 khung; ảnh mẫu ở `docs/screenshots/han-giao/`.
 
 ## [0.7.5] — 29/12/2026
 
