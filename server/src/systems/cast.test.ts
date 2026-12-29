@@ -16,7 +16,7 @@ import {
 } from "@tien-gioi/shared";
 import { MESSAGE_LIMITS } from "../rate-limit";
 import type { PlayerCtrl } from "../world";
-import { cast, shapeHits } from "./cast";
+import { cast, shapeHits as shapeHitsBody } from "./cast";
 import { hurtPlayer } from "./combat";
 import { addMonster, addPlayer, makeWorld } from "./test-helpers";
 
@@ -52,6 +52,18 @@ function equip(c: PlayerCtrl, slot: 2 | 3 | 4 | 5, id: string, level = 1) {
 const dmgOf = (t: ReturnType<typeof setup>, id: string) =>
   t.dmgs.filter((d) => d.target === id).map((d) => d.amount);
 
+/** Mục tiêu hộp vuông cạnh 2r quanh (tx, ty). */
+const shapeHits = (
+  def: Parameters<typeof shapeHitsBody>[0],
+  ox: number,
+  oy: number,
+  angle: number,
+  tx: number,
+  ty: number,
+  r: number,
+) =>
+  shapeHitsBody(def, ox, oy, angle, { x0: tx - r, x1: tx + r, y0: ty - r, y1: ty + r }, tx, ty, r);
+
 describe("shapeHits: hình trúng thuần", () => {
   const cone = REAL("hoa_van_kiem"); // range 90, arc 2,2 rad
   const R = 13;
@@ -62,7 +74,7 @@ describe("shapeHits: hình trúng thuần", () => {
     expect(shapeHits(cone, 0, 0, 0, -50, 0, R)).toBe(0); // sau lưng
     expect(shapeHits(cone, 0, 0, 0, 0, 200, R)).toBe(0); // quá tầm
     expect(shapeHits(cone, 0, 0, 0, 90 + R, 0, R)).toBe(1); // mép tầm (tính cả bán kính)
-    expect(shapeHits(cone, 0, 0, 0, 90 + R + 1, 0, R)).toBe(0);
+    expect(shapeHits(cone, 0, 0, 0, 90 + R + 3, 0, R)).toBe(0);
     expect(shapeHits(cone, 0, 0, 0, -5, 0, R)).toBe(1); // chồng lên người đánh: không xét hướng
     expect(shapeHits(cone, 100, 100, Math.PI, 50, 100, R)).toBe(1); // hướng đánh quay lại
   });
@@ -70,9 +82,10 @@ describe("shapeHits: hình trúng thuần", () => {
   it("line: trong bề rộng + tầm; ngoài bề rộng, quá tầm, sau lưng thì không", () => {
     const line = REAL("huyen_bang_chi"); // range 200, width 20
     expect(shapeHits(line, 0, 0, 0, 150, 5, R)).toBe(1);
-    expect(shapeHits(line, 0, 0, 0, 150, 10 + R, R)).toBe(1); // mép bề rộng
-    expect(shapeHits(line, 0, 0, 0, 150, 10 + R + 1, R)).toBe(0);
-    expect(shapeHits(line, 0, 0, 0, 200 + R + 1, 0, R)).toBe(0);
+    // mép bề rộng tính từ trục của hình: gốc đòn cao 8 px (mục 128)
+    expect(shapeHits(line, 0, 0, 0, 150, -8 + 10 + R, R)).toBe(1);
+    expect(shapeHits(line, 0, 0, 0, 150, -8 + 10 + R + 3, R)).toBe(0);
+    expect(shapeHits(line, 0, 0, 0, 200 + R + 3, 0, R)).toBe(0);
     expect(shapeHits(line, 0, 0, 0, -20, 0, R)).toBe(0);
     expect(shapeHits(line, 0, 0, Math.PI / 2, 0, 150, R)).toBe(1); // xoay hướng
   });
