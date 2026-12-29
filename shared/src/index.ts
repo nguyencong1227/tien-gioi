@@ -24,6 +24,7 @@ export * from "./reincarnation";
 export * from "./tho-nguyen";
 export * from "./final-choice";
 export * from "./ky-ngo";
+export * from "./ky-ngo-data";
 export * from "./doat-xa";
 export * from "./limbo-dream";
 export * from "./social";
