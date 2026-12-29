@@ -1791,7 +1791,7 @@ Chiêu gây sát thương: trung vị **1.25×**, cao nhất **1.34×** (1 mục
 | **Hóa Huyết Phệ Nguyên** | none | cone | sát thương | 5.0s | 0.020 | 1.34× | 1.19× |
 | **Thực Phách Âm Trảo** | am | cone | sát thương | 5.0s | 0.020 | 1.13× | 1.11× |
 | **Âm Phong Quyển Hồn** | phong | fan | khống chế | 7.0s | 0.017 | 1.13× | 1.10× |
-| **Hàn Sương Phong Mạch** | bang | trap | khống chế | 9.0s | 0.017 | 1.21× | 1.09× |
+| **Hàn Sương Phong Mạch** | bang | trap | khống chế | 9.0s | 0.017 | 1.21× | 1.14× |
 | **Tử Điện Xuyên Vân** | loi | bolt | sát thương | 5.0s | 0.036 | 1.20× | 1.02× |
 | **Băng Tiễn Vũ** | bang | bolt | khống chế | 5.5s | 0.024 | 1.25× | 1.07× |
 | **Cuồng Phong Vũ** | phong | bolt | sát thương | 5.5s | 0.024 | 1.28× | 1.09× |
@@ -1828,7 +1828,7 @@ Chiêu gây sát thương: trung vị **1.24×**, cao nhất **1.36×** (1 mục
 | **Khô Mạch Đoạn Lưu** | am | cone | sát thương | 5.0s | 0.030 | 1.29× | 1.13× |
 | **Băng Phách Xuyên Tâm** | bang | bolt | khống chế | 5.0s | 0.040 | 1.19× | 1.05× |
 | **Hàn Thi Tỏa Mạch** | bang | zone | khống chế | 7.0s | 0.026 | 1.29× | 1.22× |
-| **Phong Huyền Hào** | phong | aura | khống chế | 8.0s | 0.022 | 1.22× | 1.12× |
+| **Phong Huyền Hào** | phong | aura | khống chế | 8.0s | 0.022 | 1.22× | 1.15× |
 | **Hồn Phiên Tượng** | am | totem | khống chế | 12.0s | 0.017 | 1.24× | 1.03× |
 | **Phá Sơn Nhất Kích** | tho | ground | khống chế | 9.0s | 0.022 | 1.19× | 1.22× |
 
@@ -1844,7 +1844,7 @@ Chiêu gây sát thương: trung vị **1.22×**, cao nhất **1.48×** (1 mục
 | **Thái Sơn Áp Đỉnh** | tho | ground | khống chế | 7.5s | 0.020 | 1.15× | 1.12× |
 | **Huyết Ma Thôn Thiên** | hoa | cone | sát thương | 6.0s | 0.023 | 1.36× | 1.28× |
 | **Âm Hỏa Thiêu Cốt** | hoa | zone | sát thương | 9.0s | 0.018 | 1.27× | 1.19× |
-| **Huyết Lao Khốn Thiên** | thuy | trap | khống chế | 9.0s | 0.018 | 1.19× | 1.10× |
+| **Huyết Lao Khốn Thiên** | thuy | trap | khống chế | 9.0s | 0.018 | 1.19× | 1.17× |
 | **Khô Hồn Ấn Thân** | am | cone | khống chế | 5.0s | 0.034 | 1.21× | 1.11× |
 | **Cửu Tiêu Thần Lôi** | loi | bolt | sát thương | 5.0s | 0.034 | 1.18× | 1.04× |
 | **Tử Trúc Phi Diệp** | moc | fan | sát thương | 5.5s | 0.029 | 1.39× | 1.19× |
@@ -1859,7 +1859,7 @@ Chiêu gây sát thương: trung vị **1.27×**, cao nhất **1.39×** (1 mục
 | **Thái Âm Hàn Vực** | bang | zone | khống chế | 9.0s | 0.018 | 1.21× | 1.14× |
 | **Cửu Minh Truy Hồn** | am | bolt | khống chế | 5.8s | 0.024 | 1.18× | 1.05× |
 | **Quy Xà Hộ Thể** | thuy | self | thủ | 14.0s | 0.010 | 1.07× | 1.00× |
-| **Ám Nguyệt Phược Hồn** | am | trap | khống chế | 10.0s | 0.017 | 1.15× | 1.04× |
+| **Ám Nguyệt Phược Hồn** | am | trap | khống chế | 10.0s | 0.017 | 1.15× | 1.10× |
 | **Phần Thiên Liệt Diễm** | hoa | zone | sát thương | 7.0s | 0.034 | 1.36× | 1.25× |
 | **Huyết Sơn Bất Động** | tho | self | thủ | 12.0s | 0.020 | 1.07× | 1.00× |
 | **Thi Hống Chấn Hồn** | kim | cone | khống chế | 5.5s | 0.029 | 1.31× | 1.22× |
