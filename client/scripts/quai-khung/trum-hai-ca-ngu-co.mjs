@@ -5,7 +5,7 @@ import { bam, tong, tron, Tranh } from "../so-sanh-opus-56/net.mjs";
 import { he, lop } from "./bon-chan.mjs";
 import { lerp } from "./dong-tac.mjs";
 import { veVuKhi } from "./giap.mjs";
-import { soKhung, theMoi, veDai } from "./xuong-nguoi.mjs";
+import { soKhung, veDai } from "./xuong-nguoi.mjs";
 
 const W = 112;
 const H = 96;
@@ -766,7 +766,7 @@ function haiCa(v, k, [x, y]) {
 
 export const HAI_CA_NGU_CO = {
   ma: "HG-03",
-  the: { ...theMoi("HG-03", "Hải Ca Ngư Cơ", W, H), nhom: "T" },
+  the: { doi_tuong: "Hải Ca Ngư Cơ", nhom: "T" },
   w: W,
   h: H,
   rieng: "Hải Ca Mê Hồn",

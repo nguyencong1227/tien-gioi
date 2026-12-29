@@ -4,7 +4,6 @@
 import { bam, tong, Tranh } from "../so-sanh-opus-56/net.mjs";
 import { lop } from "./bon-chan.mjs";
 import { veDauGiao, veMatGiao } from "./xuong-giao.mjs";
-import { theMoi } from "./xuong-nguoi.mjs";
 import { bongRan, phaCua, toThan, xuongRan } from "./xuong-ran.mjs";
 
 const W = 138;
@@ -315,7 +314,7 @@ function banLan(v, n, truoc) {
 
 export const PHUC_HAI_GIAO = {
   ma: "HG-04",
-  the: { ...theMoi("HG-04", "Phúc Hải Giao", W, H), nhom: "T" },
+  the: { doi_tuong: "Phúc Hải Giao", nhom: "T" },
   w: W,
   h: H,
   rieng: "Băng Lân Phong Hải",

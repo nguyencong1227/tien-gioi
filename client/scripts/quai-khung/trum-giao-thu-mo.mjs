@@ -5,7 +5,6 @@ import { bam, tong, Tranh } from "../so-sanh-opus-56/net.mjs";
 import { lop } from "./bon-chan.mjs";
 import { gai } from "./trum-thu.mjs";
 import { bongGiao, veDauGiao, xuongGiao } from "./xuong-giao.mjs";
-import { theMoi } from "./xuong-nguoi.mjs";
 import { chanGai, toThan } from "./xuong-ran.mjs";
 
 const W = 138;
@@ -440,7 +439,7 @@ function ve(id, k0) {
 
 export const GIAO_THU_MO = {
   ma: "HG-05",
-  the: { ...theMoi("HG-05", "Giao Thủ Mộ", W, H), nhom: "T" },
+  the: { doi_tuong: "Giao Thủ Mộ", nhom: "T" },
   w: W,
   h: H,
   rieng: "Long Cốt Hộ Mộ",

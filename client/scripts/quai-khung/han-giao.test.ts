@@ -1,4 +1,4 @@
-// Trùm (#3434) và quái thường (#3440) Hàn Giao Lĩnh, CHỜ DUYỆT: hình chưa nằm trong `QUAI_KHUNG` nên `client/src/quai-khung.test.ts` không soi tới; ca này giữ cùng điều kiện khung.
+// Trùm (#3434) và quái thường (#3440) Hàn Giao Lĩnh. Trùm đã vào `QUAI_KHUNG`; quái thường thì chưa nên `client/src/quai-khung.test.ts` không soi tới, ca này giữ cùng điều kiện khung.
 import { describe, expect, it } from "vitest";
 
 interface Mat {
@@ -33,14 +33,15 @@ const chuoi = (f: Mat) => Buffer.from(f.data).toString("base64");
 
 describe.each(Object.entries({ ...TRUM_HAN_GIAO, ...QUAI_HAN_GIAO }))(
   "Hàn Giao Lĩnh: %s",
-  (_ten, v) => {
+  (ten, v) => {
     const khung = DONG_TAC.map((d) => ({
       d,
       f: Array.from({ length: d.khung }, (_, k) => v.ve(d.id, k)),
     }));
 
-    it("chưa vào danh sách quái của game khi người dùng chưa duyệt", () => {
-      expect(Object.values(QUAI_KHUNG)).not.toContain(v);
+    it("trùm đã vào danh sách quái của game với id theo tên tệp, quái thường thì chưa", () => {
+      if (ten in TRUM_HAN_GIAO) expect(QUAI_KHUNG[ten.replaceAll("-", "_")]).toBe(v);
+      else expect(Object.values(QUAI_KHUNG)).not.toContain(v);
       expect(v.rieng.length).toBeLessThanOrEqual(24);
       expect(v.chu_thich.length).toBeLessThanOrEqual(200);
     });

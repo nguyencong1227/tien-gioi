@@ -4,7 +4,7 @@
 import { bam, tong } from "../so-sanh-opus-56/net.mjs";
 import { he, lop } from "./bon-chan.mjs";
 import { giapVai, soDoNga, veVuKhi } from "./giap.mjs";
-import { soKhung, theMoi, veDai, veNguoi } from "./xuong-nguoi.mjs";
+import { soKhung, veDai, veNguoi } from "./xuong-nguoi.mjs";
 import { haiChan, haiTay, tuTheVien, xuongVien } from "./xuong-vien.mjs";
 
 const W = 104;
@@ -526,7 +526,7 @@ const sdKhung = (id, k) => soDoNga(SO_DO, id, k, [0, 0, 2, 0, -3, -3]);
 
 export const NGU_NHAN_THONG_LINH = {
   ma: "HG-01",
-  the: { ...theMoi("HG-01", "Ngư Nhân Thống Lĩnh", W, H), nhom: "T" },
+  the: { doi_tuong: "Ngư Nhân Thống Lĩnh", nhom: "T" },
   w: W,
   h: H,
   rieng: "Cắm Neo Dậy Sóng",

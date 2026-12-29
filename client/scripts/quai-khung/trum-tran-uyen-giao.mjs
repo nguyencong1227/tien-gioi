@@ -5,7 +5,7 @@ import { bam, tong, tron, Tranh } from "../so-sanh-opus-56/net.mjs";
 import { lop } from "./bon-chan.mjs";
 import { gai } from "./trum-thu.mjs";
 import { veDauGiao, veMatGiao } from "./xuong-giao.mjs";
-import { theMoi, veDai } from "./xuong-nguoi.mjs";
+import { veDai } from "./xuong-nguoi.mjs";
 import { bongRan, chanGai, phaCua, toThan, xuongRan } from "./xuong-ran.mjs";
 
 const W = 116;
@@ -426,7 +426,7 @@ function hoiVan(v, n) {
 
 export const TRAN_UYEN_GIAO = {
   ma: "HG-02",
-  the: { ...theMoi("HG-02", "Trấn Uyên Giao", W, H), nhom: "T" },
+  the: { doi_tuong: "Trấn Uyên Giao", nhom: "T" },
   w: W,
   h: H,
   rieng: "Nhất Vấn Thành Băng",
