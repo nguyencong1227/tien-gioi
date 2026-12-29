@@ -36574,6 +36574,54 @@
           "ngay": "2026-12-29"
         }
       ]
+    },
+    "KC-28": {
+      "doi_tuong": "Lạc Hà mở rộng 160 x 160: toàn cảnh",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "mở sang đông và nam, phần cũ giữ nguyên",
+          "anh": "KC-28/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Khung nét đứt là bản đồ hiện nay; thêm năm khu: vườn đào, hồ sen, đồi đá, cổ miếu, rừng hoè. D: điểm dịch chuyển, H: điểm hái, K: chỗ kỳ ngộ",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-29": {
+      "doi_tuong": "Lạc Hà mở rộng: sáu khung nhìn trong game",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "năm khu mới và cầu đá nam trấn",
+          "anh": "KC-29/U.webp",
+          "chu_thich": "chụp trong game với bản đồ thử: vườn đào, hồ sen, đồi đá, cổ miếu, rừng hoè, cầu qua Hà Thuỷ",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-30": {
+      "doi_tuong": "Hàn Giao Lĩnh cỡ 192 x 168: toàn cảnh",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "giữ bố cục đã duyệt, thêm năm khu vòng ngoài",
+          "anh": "KC-30/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Khu mới là các số 11 tới 15; không thêm trùm. D: điểm dịch chuyển, H: điểm hái, K: chỗ kỳ ngộ",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-31": {
+      "doi_tuong": "Hàn Giao Lĩnh cỡ 192 x 168: khung nhìn các khu mới",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "năm khu mới và cầu xương",
+          "anh": "KC-31/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game: phủ nước hoang, bãi vảy rồng, hẻm băng, chuỗi hồ, rừng san hô, cầu ra đàn tế",
+          "ngay": "2026-12-29"
+        }
+      ]
     }
   }
 }
