@@ -13,7 +13,8 @@ import { ELEMENT_BY_ID, LEARNABLE_SKILLS, type SkillDef } from "@tien-gioi/share
 // @ts-expect-error mô-đun .mjs của kịch bản vẽ không có tệp khai báo kiểu
 import { HU_TAT_CA } from "./hu.mjs";
 // @ts-expect-error mô-đun .mjs không có tệp khai báo kiểu
-import { catKhung } from "./cat-khung.mjs";
+import { catKhung, nuaNgang, tamHinh } from "./cat-khung.mjs";
+import { planHuCast } from "../../src/gfx/fx/hu-fx";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(here, "../../..");
@@ -70,6 +71,18 @@ export interface HuKeHoach {
 
 /** Hình chiêu mà client xoay theo hướng đánh: chỉ ở đây cờ `dung` mới có nghĩa. */
 const HINH_CO_HUONG: ReadonlySet<string> = new Set(["cone", "line", "fan", "dash"]);
+/** Hình được khai `dung`: thêm đạn bay, ở đó chỉ các khung TRÚNG đứng thẳng (cột sét giáng từ trời). */
+const HINH_DUNG: ReadonlySet<string> = new Set([...HINH_CO_HUONG, "bolt"]);
+
+/** Vùng đặt đất: client so bán kính thật với nửa cạnh nhỏ của khung. */
+const HINH_DAT: ReadonlySet<string> = new Set(["ground", "zone", "trap"]);
+
+/** Quầng mỗi bên được lố ra ngoài bề ngang xét trúng (A chốt ở #3461), và mức thu mạnh nhất: thu nữa thì không còn ra hình. */
+export const QUANG_LO = 6;
+export const DEP_MIN = 0.6;
+/** Nửa bề ngang máy chủ xét của chiêu lao (`DASH_HIT_RADIUS`) và đạn (`PBOLT_RADIUS`); chép số vì mã client không nhập được mã máy chủ, `hu-goi-game.test.ts` canh hai bên khớp. */
+export const LAO_BAN_KINH = 24;
+export const DAN_BAN_KINH = 8;
 
 /** Tách "Tên (Hệ, hình): mô tả" -> tên, hệ, hình; không đúng dạng thì `null`. */
 export function tachChuThich(ct: string): { name: string; element: string; shape: string } | null {
@@ -132,7 +145,7 @@ export function lapKeHoach(
     }
     if (!(n.neo[0] >= 0 && n.neo[0] <= n.w && n.neo[1] >= 0 && n.neo[1] <= n.h))
       loi.push(`${n.ma}: neo (${n.neo.join(", ")}) nằm ngoài khung ${n.w}x${n.h}`);
-    if (n.dung && !HINH_CO_HUONG.has(sk.shape))
+    if (n.dung && !HINH_DUNG.has(sk.shape))
       loi.push(
         `${n.ma}: cờ \`dung\` không dùng cho hình "${sk.shape}" (client không xoay hình này)`,
       );
@@ -166,11 +179,37 @@ export function manifestHu(sheets: readonly HuTo[], nguonDir: string = NGUON) {
       s.h,
       s.frames,
     ) as HuCatGhi | undefined;
+  /** Chỉ ghi khi hình vươn xa hơn số client tự suy từ cỡ khung: mép phải (hình xoay theo hướng đánh), nửa cạnh nhỏ (vùng đặt đất). */
+  const tamCua = (s: HuTo): number | undefined => {
+    const dat = HINH_DAT.has(s.shape);
+    if (s.dung || !(dat || HINH_CO_HUONG.has(s.shape))) return undefined;
+    const tep = path.join(nguonDir, s.ma, `${s.phuongAn}.png`);
+    const t = tamHinh(fs.readFileSync(tep), s.w, s.h, s.frames, s.neo, dat) as number;
+    return t > (dat ? Math.min(s.w, s.h) / 2 : s.w - s.neo[0]) ? t : undefined;
+  };
+  /** Hệ số thu bề ngang của tia, lao (chỉ chiều ngang) và đạn (cả hình lúc bay) để vừa bề ngang máy chủ xét. */
+  const depCua = (s: HuTo, tam?: number): number | undefined => {
+    const def = LEARNABLE_SKILLS.find((k) => k.id === s.skillId);
+    const bay = s.shape === "bolt";
+    if (!def || (bay ? !s.pha?.bay : s.shape !== "line" && s.shape !== "dash")) return undefined;
+    const [tu, den] = bay ? s.pha!.bay! : [0, s.frames - 1];
+    const png = fs.readFileSync(path.join(nguonDir, s.ma, `${s.phuongAn}.png`));
+    const nua = nuaNgang(png, s.w, s.h, s.neo[1], tu, den) as number;
+    const range = s.shape === "dash" ? (def.reach ?? def.range) : def.range;
+    const tiLe = bay
+      ? 1
+      : planHuCast({ info: { ...s, tam }, shape: s.shape, x: 0, y: 0, angle: 0, range, half: false })!.scale; // prettier-ignore
+    const rong = bay ? 2 * DAN_BAN_KINH : s.shape === "dash" ? 2 * LAO_BAN_KINH : (def.width ?? 0);
+    const dep = Math.floor((100 * (rong / 2 + QUANG_LO)) / (nua * tiLe)) / 100;
+    return dep < 1 ? Math.max(DEP_MIN, dep) : undefined;
+  };
   return {
     version: 1,
     sheets: Object.fromEntries(
       sheets.map((s) => {
         const cat = catCua(s);
+        const tam = tamCua(s);
+        const dep = depCua(s, tam);
         return [
           s.skillId,
           {
@@ -183,6 +222,8 @@ export function manifestHu(sheets: readonly HuTo[], nguonDir: string = NGUON) {
             neo: s.neo,
             ...(s.pha ? { pha: s.pha } : {}),
             ...(s.dung ? { dung: true } : {}),
+            ...(tam ? { tam } : {}),
+            ...(dep ? { dep } : {}),
             ...(cat ? { cat } : {}),
           },
         ];

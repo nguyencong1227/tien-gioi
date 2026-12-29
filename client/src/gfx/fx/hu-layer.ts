@@ -209,7 +209,10 @@ export class HuLayer {
       s.setPosition(plan.x, plan.y)
         .setOrigin(plan.originX, plan.originY)
         .setRotation(plan.rotation)
-        .setScale(plan.flipX ? -plan.scale : plan.scale, uprightScale(plan.rotation, plan.scale))
+        .setScale(
+          plan.flipX ? -plan.scale : plan.scale,
+          uprightScale(plan.rotation, plan.scale * plan.dep),
+        )
         .setDepth(i ? depth - 0.01 * i : depth)
         .setAlpha(i ? HU_GHOST_ALPHA[i - 1]! : 1)
         .setVisible(i === 0)
@@ -475,6 +478,10 @@ export class HuLayer {
           continue;
         }
         it.s.setPosition(st.x, st.y).setDepth(st.y - PBOLT_Y_OFFSET + HU_BOLT_DEPTH_OFFSET);
+        if (st.phase === "hit" && it.frame < it.bolt.hitFrom)
+          it.s
+            .setRotation(it.bolt.hitRotation)
+            .setScale(it.bolt.hitScale, uprightScale(it.bolt.hitRotation, it.bolt.hitScale));
         if (st.frame !== it.frame) {
           it.frame = st.frame;
           it.s.setFrame(st.frame);

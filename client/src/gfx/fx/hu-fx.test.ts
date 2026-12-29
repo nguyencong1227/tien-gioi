@@ -1,17 +1,17 @@
 // Đặt hình chiêu HU tức thời (#2869 L2a): công thức vị trí / xoay / tỉ lệ, bậc Thấp, đầu vào lạ, và kiểm trên CẢ tờ thật (128) (không tờ nào cho tỉ lệ ngoài khoảng cho phép hay vượt tầm thật).
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
-import { LEARNABLE_SKILLS } from "@tien-gioi/shared";
+import { ATTACK_LIFT, attackOrigin, LEARNABLE_SKILLS } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
 import {
   castFacesLeft,
-  HU_ANCHOR_LIFT,
   HU_FRAME_MS,
   HU_IMMEDIATE_SHAPES,
   HU_LOW_LINEAR,
   HU_OTHERS_MAX,
   HuPlayLimiter,
   HU_SCALE_MAX,
+  DUNG_NUA_MAX,
   HU_SCALE_MIN,
   isHuImmediate,
   planHuCast,
@@ -71,7 +71,7 @@ describe("hu-fx: hình tức thời", () => {
     for (const shape of ["cone", "line", "fan", "dash"]) {
       const p = planHuCast(base({ shape, angle: Math.PI / 2 }))!;
       expect(p.x, shape).toBeCloseTo(100);
-      expect(p.y, shape).toBeCloseTo(200 - HU_ANCHOR_LIFT);
+      expect(p.y, shape).toBeCloseTo(200 - ATTACK_LIFT);
       expect(p.rotation, shape).toBeCloseTo(Math.PI / 2);
       expect([p.originX, p.originY], shape).toEqual([10 / 200, 50 / 100]);
       expect(p.frames).toBe(8);
@@ -93,17 +93,17 @@ describe("hu-fx: hình tức thời", () => {
       base({ shape: "ground", info: i, angle: Math.PI / 2, reach: 120, range: 120 + 100 }),
     )!;
     expect(p.x).toBeCloseTo(100);
-    expect(p.y).toBeCloseTo(200 - HU_ANCHOR_LIFT + 120);
+    expect(p.y).toBeCloseTo(200 + 120);
     expect(p.rotation).toBe(0);
     expect(p.scale).toBeCloseTo(1); // bán kính thật 100 / nửa cạnh 100
     // cả hai trục: góc 0 (chỉ x đổi) và góc chéo (cả hai)
     const g0 = planHuCast(base({ shape: "ground", info: i, angle: 0, reach: 120, range: 220 }))!;
-    expect([g0.x, g0.y]).toEqual([100 + 120, 200 - HU_ANCHOR_LIFT]);
+    expect([g0.x, g0.y]).toEqual([100 + 120, 200]);
     const gc = planHuCast(
       base({ shape: "ground", info: i, angle: Math.PI / 4, reach: 100, range: 200 }),
     )!;
     expect(gc.x).toBeCloseTo(100 + 100 * Math.SQRT1_2);
-    expect(gc.y).toBeCloseTo(200 - HU_ANCHOR_LIFT + 100 * Math.SQRT1_2);
+    expect(gc.y).toBeCloseTo(200 + 100 * Math.SQRT1_2);
     const to = planHuCast(base({ shape: "ground", info: i, reach: 0, range: 150 }))!;
     expect(to.scale).toBeCloseTo(1.5);
     const nho = planHuCast(base({ shape: "ground", info: i, reach: 100, range: 150 }))!;
@@ -119,6 +119,39 @@ describe("hu-fx: hình tức thời", () => {
     // vùng phủ thực = scale x bề rộng: không bao giờ vượt tầm thật khi chưa chạm kẹp
     const p = planHuCast(base({ range: 152 }))!;
     expect(p.scale * 190).toBeLessThanOrEqual(152 + 1e-9);
+  });
+
+  it("tờ khai `tam` (góc khung xa neo hơn mép phải): khớp theo `tam`, góc xa nhất dừng đúng tầm", () => {
+    const p = planHuCast(base({ range: 190, info: info({ tam: 250 }) }))!;
+    expect(p.scale * 250).toBeCloseTo(190);
+    expect(planHuCast(base({ range: 190, info: info({ tam: 20 }) }))!.scale).toBeCloseTo(1);
+  });
+
+  it("`dep` chỉ thu chiều ngang của tia và lao, chiều dài giữ nguyên; hình khác bỏ qua", () => {
+    const i = info({ dep: 0.6 });
+    for (const shape of ["line", "dash"]) {
+      expect(planHuCast(base({ shape, info: i }))!.dep, shape).toBe(0.6);
+      expect(planHuCast(base({ shape, info: i }))!.scale).toBe(planHuCast(base({ shape }))!.scale);
+      expect(planHuCast(base({ shape }))!.dep, shape).toBe(1);
+    }
+    for (const shape of ["cone", "fan", "self"])
+      expect(planHuCast(base({ shape, info: i }))!.dep, shape).toBe(1);
+  });
+
+  it("vật đứng: mép xa theo mọi hướng đánh không quá tầm và tâm hình không lùi ra sau lưng, cả bậc Thấp", () => {
+    const i = info({ w: 124, h: 212, neo: [6, 106], dung: true });
+    for (const half of [false, true])
+      for (let k = 0; k < 16; k++) {
+        const a = (k * Math.PI) / 8;
+        const p = planHuCast(base({ info: i, angle: a, range: 110, half }))!;
+        const r = p.scale * (half ? HU_LOW_LINEAR : 1);
+        const goc = attackOrigin(100, 200, a);
+        const day = (p.x - goc.x) * Math.cos(a) + (p.y - goc.y) * Math.sin(a);
+        const nua = Math.hypot(62 * Math.cos(a), 106 * Math.sin(a)) * r;
+        expect(day + nua, `${k}`).toBeLessThanOrEqual(110.01);
+        expect(day, `${k}`).toBeGreaterThan(110 * 0.4);
+        expect(nua, `${k}`).toBeLessThanOrEqual(110 * DUNG_NUA_MAX + 0.01);
+      }
   });
 
   it("bậc Thấp (nạp nửa độ phân giải): phóng thêm gấp đôi để cỡ trên màn không đổi; gốc không đổi", () => {
@@ -188,11 +221,33 @@ describe("hu-fx: mọi tờ thật", () => {
       // chưa chạm kẹp thì bề rộng hiển thị đúng bằng tầm thật (không vượt)
       if (def.shape !== "self" && p!.scale > HU_SCALE_MIN && p!.scale < HU_SCALE_MAX) {
         const real = def.shape === "ground" ? def.range : nominal;
-        const extent = def.shape === "ground" ? Math.min(e.w, e.h) / 2 : e.w - e.neo[0];
-        expect(p!.scale * extent, id).toBeCloseTo(real, 6);
+        const extent = Math.max(def.shape === "ground" ? Math.min(e.w, e.h) / 2 : e.w - e.neo[0], e.tam ?? 0); // prettier-ignore
+        if (e.dung) expect(p!.scale * extent, id).toBeLessThanOrEqual(real + 1e-6);
+        else expect(p!.scale * extent, id).toBeCloseTo(real, 6);
       }
     }
     expect(dem).toBe(104); // cone 54 + self 19 + line 10 + fan 11 + ground 9 + dash 1 (128 tờ; còn lại là bolt 8, zone 10, trap 4, totem 1, chain 1)
+  });
+
+  it("vật đứng trên tờ thật: mép xa không quá tầm ở cả 16 hướng (giảm tầm chiêu tới mức hình chạm sàn thu nhỏ là đỏ)", () => {
+    let dem = 0;
+    for (const [id, e] of Object.entries(manifest.sheets)) {
+      const { shape, range } = byId.get(id)!;
+      if (!e.dung || !isHuImmediate(shape)) continue;
+      dem++;
+      for (let k = 0; k < 16; k++) {
+        const a = (k * Math.PI) / 8;
+        const p = planHuCast(base({ info: e, shape, angle: a, range }))!;
+        const goc = attackOrigin(100, 200, a);
+        // phần bù neo lệch giữa khung (chỉ theo phương dọc) không tính vào tầm
+        const bu = (e.h / 2 - e.neo[1]) * p.scale * Math.abs(Math.cos(a));
+        const day = (p.x - goc.x) * Math.cos(a) + (p.y - bu - goc.y) * Math.sin(a);
+        const nua = Math.hypot((e.w / 2) * Math.cos(a), (e.h / 2) * Math.sin(a)) * p.scale;
+        expect(day + nua, `${id} hướng ${k}`).toBeLessThanOrEqual(range + 0.5);
+        expect(nua, `${id} hướng ${k}: chạm sàn`).toBeLessThanOrEqual(range * DUNG_NUA_MAX + 0.5);
+      }
+    }
+    expect(dem).toBe(13);
   });
 });
 
@@ -301,16 +356,16 @@ describe("tờ `dung` (vật đứng, #3332): không xoay theo hướng đánh",
 
   it("tờ cao (HU-69: 164x236): tâm không bị đẩy quá nửa tầm thật ở mọi hướng", () => {
     const cao = info({ w: 164, h: 236, neo: [6, 118], dung: true });
-    let cham = 0;
     for (let k = 0; k < 64; k++) {
       const angle = (k * Math.PI) / 32;
       const p = plan(cao, angle, { range: 158 });
       const goc = plan({ ...cao, dung: undefined }, angle, { range: 158 });
       const xa = Math.hypot(p.x - goc.x, p.y - goc.y);
       expect(xa, `góc ${k}`).toBeLessThanOrEqual(79 + 1e-6);
-      if (xa > 78.9) cham++;
     }
-    expect(cham).toBeGreaterThan(0); // trần có tác dụng thật
+    // đánh dọc: hình thu nhỏ thật (nửa cao đúng `DUNG_NUA_MAX` tầm), đánh ngang thì không
+    expect(plan(cao, Math.PI / 2, { range: 158 }).scale * 118).toBeCloseTo(158 * DUNG_NUA_MAX);
+    expect(plan(cao, 0, { range: 158 }).scale).toBeCloseTo(1);
   });
 
   it("bậc Thấp chỉ đổi tỉ lệ; cờ khác `true` hoặc hình không có hướng thì giữ cách cũ", () => {

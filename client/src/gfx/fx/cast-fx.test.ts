@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  ATTACK_LIFT,
   SKILL_FX_IDS,
   SKILLS_M7,
   skillOf,
@@ -155,7 +156,7 @@ describe("planCastFx: hình học theo hình chiêu", () => {
       mine: false,
       emitterBudget: 24,
     });
-    const gy = 200 + CAST_Y_OFFSET;
+    const gy = 200 - ATTACK_LIFT;
     const front = pts[0];
     expect(front.x).toBeCloseTo(100 + d.range * 0.7, 6);
     expect(front.y).toBeCloseTo(gy, 6);
@@ -181,7 +182,7 @@ describe("planCastFx: hình học theo hình chiêu", () => {
       expect(pts.length).toBeGreaterThanOrEqual(1);
       const last = pts[pts.length - 1];
       expect(last.x).toBeCloseTo(0, 6); // hướng xuống: x không đổi
-      expect(last.y).toBeCloseTo(CAST_Y_OFFSET + range, 6);
+      expect(last.y).toBeCloseTo(-ATTACK_LIFT + range, 6);
       expect(last.delayMs).toBe(CAST_TRAVEL_MS);
       for (let i = 1; i < pts.length; i++)
         expect(pts[i].delayMs).toBeGreaterThan(pts[i - 1].delayMs);

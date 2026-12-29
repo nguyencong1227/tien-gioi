@@ -66,7 +66,7 @@ export function planHuPersist(input: HuPersistInput): HuPersistPlan | undefined 
   if (!isHuPersist(kind) || info.shape !== kind) return undefined;
   if (!fin(r, info.w, info.h, info.frames, info.neo[0], info.neo[1])) return undefined;
   if (!(r > 0) || info.w <= 0 || info.h <= 0 || info.frames <= 0) return undefined;
-  const extent = Math.min(info.w, info.h) / 2;
+  const extent = Math.max(Math.min(info.w, info.h) / 2, info.tam ?? 0);
   const raw = r / extent;
   const ratio =
     kind === "totem"

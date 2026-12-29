@@ -2,6 +2,7 @@
  * Kế hoạch hiệu ứng CÔNG PHÁP (M5.2, #329): điểm phát hạt dọc đường kiếm khí và ở hai đầu cung chém. Hàm thuần (không Phaser)
  * để test; `WorldScene` chỉ gọi và phát bằng `fx.play`. Không thêm tin / trường đồng bộ.
  */
+import { attackOrigin } from "@tien-gioi/shared";
 import type { FxPriority } from "./budget";
 
 export interface FxPoint {
@@ -38,8 +39,8 @@ export function slashEdgesFor(emitterBudget: number): 1 | 2 {
   return Number.isFinite(emitterBudget) && emitterBudget <= 4 ? 1 : 2;
 }
 
-/** Kiếm khí bay lệch lên một chút so với chân nhân vật (khớp `fxSword`: y - 10). */
-export const QI_Y_OFFSET = -10;
+/** Nửa chiều dài ảnh `swordbeam` (48 x 16, tâm ở điểm bay): ảnh dừng sớm chừng này để MŨI kiếm tới đúng tầm, không thò ra ngoài (mục 128). */
+export const QI_HALF_LEN = 24;
 
 /**
  * Kiếm khí: `sword-qi` rải đều dọc đường bay (không điểm nào ở gốc, để khỏi chồng lên nhân vật) và `sword-tip` ở mũi.
@@ -59,6 +60,7 @@ export function planSwordBeam(
   const priority: FxPriority = mine ? 2 : 1;
   const cap = Math.max(1, Math.min(QI_MAX_POINTS, Math.floor(maxQi)));
   const n = Math.max(1, Math.min(cap, Math.ceil(range / QI_STEP_PX)));
+  const gy = attackOrigin(x, y, angle).y;
   const c = Math.cos(angle);
   const s = Math.sin(angle);
   const pts: FxPoint[] = [];
@@ -67,7 +69,7 @@ export function planSwordBeam(
     pts.push({
       recipe: "sword-qi",
       x: x + c * d,
-      y: y + QI_Y_OFFSET + s * d,
+      y: gy + s * d,
       angle,
       tint,
       priority,
@@ -77,7 +79,7 @@ export function planSwordBeam(
   pts.push({
     recipe: "sword-tip",
     x: x + c * range,
-    y: y + QI_Y_OFFSET + s * range,
+    y: gy + s * range,
     tint,
     priority,
     delayMs: QI_TRAVEL_MS,
@@ -85,7 +87,7 @@ export function planSwordBeam(
   return pts;
 }
 
-/** Cung chém: tia lửa ở hai đầu cung (góc ± nửa cung, ở ~90 % tầm). */
+/** Cung chém: tia lửa ở hai đầu cung (góc ± nửa cung, ở ~90 % tầm). (`x`, `y`) là gốc đòn `attackOrigin`. */
 export function planSlashEdges(
   x: number,
   y: number,
@@ -104,7 +106,7 @@ export function planSlashEdges(
     return {
       recipe: "slash-edge",
       x: x + Math.cos(a) * r,
-      y: y - 8 + Math.sin(a) * r,
+      y: y + Math.sin(a) * r,
       tint,
       priority,
       delayMs: 0,
