@@ -63,6 +63,15 @@ export function describeStep(
   }
 }
 
+/**
+ * True khi đang làm nhiệm vụ Tĩnh tọa dưỡng khí (`tinh_toa`) ở bước đả tọa (bước sit, bước đầu).
+ * Dùng để làm nổi nút Đả tọa trên HUD — hướng dẫn trong game (QUYET_DINH_M3 mục 129, bước 3):
+ * gợi ý người chơi ngồi đả tọa khi nhiệm vụ đang yêu cầu. Pure, dễ test; bên gọi đặt class `hint` cho `#sk-med`.
+ */
+export function doingSitGuidance(active: readonly QuestProgress[]): boolean {
+  return active.some((q) => q.id === "tinh_toa" && q.step === 0);
+}
+
 /** Vẽ lại bảng theo dõi nhiệm vụ trên HUD; trả nhiệm vụ đang được theo dõi sau khi tự chọn mặc định (nhiệm vụ đầu tiên) nếu chưa chọn / không còn. */
 export function renderQuestTrackerView(opts: {
   active: readonly QuestProgress[];

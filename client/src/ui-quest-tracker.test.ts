@@ -11,7 +11,7 @@ import {
   type QuestDef,
   type QuestProgress,
 } from "@tien-gioi/shared";
-import { describeStep, renderQuestTrackerView } from "./ui-quest-tracker";
+import { describeStep, doingSitGuidance, renderQuestTrackerView } from "./ui-quest-tracker";
 import { QUEST_KIND_BADGE, questKind, questReadyText } from "./quest-log";
 
 const ctx = (): QuestCtx => ({ realm: 0, tier: 0, inv: emptyInventory() });
@@ -20,6 +20,19 @@ const firstWith = (kind: string): QuestDef => {
   if (!d) throw new Error(`không có nhiệm vụ nào bắt đầu bằng bước ${kind}`);
   return d;
 };
+
+describe("doingSitGuidance (làm nổi nút Đả tọa — mục 129 bước 3)", () => {
+  it("true khi đang làm tinh_toa ở bước sit (bước 0)", () => {
+    expect(doingSitGuidance([{ id: "tinh_toa", step: 0, count: 5 }])).toBe(true);
+  });
+  it("false khi tinh_toa đã qua bước sit (bước 1 — sang đạt cảnh giới)", () => {
+    expect(doingSitGuidance([{ id: "tinh_toa", step: 1, count: 0 }])).toBe(false);
+  });
+  it("false khi không có nhiệm vụ tinh_toa hoặc chưa nhận nhiệm vụ", () => {
+    expect(doingSitGuidance([{ id: "nanh_soi_ren_kiem", step: 0, count: 0 }])).toBe(false);
+    expect(doingSitGuidance([])).toBe(false);
+  });
+});
 
 describe("describeStep (chữ bước đang làm của nhiệm vụ)", () => {
   it("kill: 'Hạ <tên quái>: có / cần', chưa sẵn sàng", () => {

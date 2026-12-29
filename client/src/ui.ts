@@ -268,7 +268,7 @@ import { showMapCard } from "./art-image";
 import { NpcPortraitSlot } from "./npc-portrait";
 import { packs } from "./gfx/packs";
 import { renderPrivateCredits } from "./private-credits";
-import { describeStep, renderQuestTrackerView } from "./ui-quest-tracker";
+import { describeStep, doingSitGuidance, renderQuestTrackerView } from "./ui-quest-tracker";
 import { createQtyStepper, type QtyStepper } from "./qty-stepper";
 import { createTapDedupe } from "./tap-dedupe";
 import { installHideGhostClick } from "./hide-ghost-click";
@@ -1302,6 +1302,8 @@ function renderQuestTracker() {
       callbacks?.onTrackQuest?.(id);
     },
   });
+  // Hướng dẫn trong game (QUYET_DINH_M3 mục 129, bước 3): làm nổi nút Đả tọa khi đang làm nhiệm vụ Tĩnh tọa dưỡng khí ở bước đả tọa.
+  $("sk-med").classList.toggle("hint", doingSitGuidance(questLog.active));
 }
 
 /** Vẽ một dòng toast và gỡ sau `ms` mili giây. KHÔNG đụng trạng thái chờ máy chủ (`ui.toast` mới là chỗ coi toast là lời đáp của thao tác kho / Nội vụ / đầu thai). */
