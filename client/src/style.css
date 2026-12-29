@@ -4501,6 +4501,15 @@ html[data-input="touch"] #set-prefer-row {
   color: #fff6dc;
   text-align: center;
 }
+.waypoint-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 45vh;
+  overflow-y: auto;
+  margin-bottom: 8px;
+}
+
 .travel-confirm-btns {
   display: flex;
   gap: 8px;

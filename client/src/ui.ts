@@ -146,7 +146,8 @@ import {
   questReadyToast,
   rewardParts,
 } from "./quest-log";
-import { pickupBtnText, portalBtnText, talkBtnText } from "./ctx-btn";
+import { pickupBtnText, portalBtnText, talkBtnText, waypointBtnText } from "./ctx-btn";
+import { renderWaypointList, type WaypointChoice } from "./waypoint-menu";
 import { sound } from "./audio";
 import {
   bookTeach,
@@ -2295,6 +2296,7 @@ export const ui = {
     bindTap("btn-pickup", () => callbacks?.onPickup());
     bindTap("btn-talk", () => callbacks?.onTalk());
     bindTap("btn-portal", () => portalCallback?.());
+    bindTap("waypoint-close", () => this.closeWaypointMenu());
 
     // Tổ đội (#75, #91): thu gọn được, nhớ lựa chọn (`tg_party_open`; khoá cũ `tg_party_collapsed` chỉ đọc khi chưa có), mặc định thu gọn ở màn hẹp
     const partyPanelEl = $("party-panel");
@@ -4207,6 +4209,28 @@ export const ui = {
     } else {
       portalCallback = null;
     }
+  },
+
+  /** Nút dịch chuyển dùng chung chỗ với nút cổng (cổng ưu tiên: chỗ gọi không bật cả hai). `null` = ẩn và đóng bảng. */
+  waypointPrompt(name: string | null, onOpen?: () => void) {
+    this.portalPrompt(name, onOpen);
+    if (name === null) return this.closeWaypointMenu();
+    const t = waypointBtnText(name);
+    $("portal-label").textContent = t.label;
+    $("btn-portal").title = t.title;
+    $("btn-portal").setAttribute("aria-label", t.aria);
+  },
+
+  openWaypointMenu(choices: readonly WaypointChoice[], onPick: (id: string) => void) {
+    renderWaypointList($("waypoint-list"), choices, (id) => {
+      this.closeWaypointMenu();
+      onPick(id);
+    });
+    $("waypoint-menu").hidden = false;
+  },
+
+  closeWaypointMenu() {
+    $("waypoint-menu").hidden = true;
   },
 
   /**
