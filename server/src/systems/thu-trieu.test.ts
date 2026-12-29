@@ -1,4 +1,10 @@
-import { THE_CUC_NOTICE_MS, THE_CUC_SLOT_MS, type TheCucDef } from "@tien-gioi/shared";
+import {
+  getMap,
+  THE_CUC_EVENTS,
+  THE_CUC_NOTICE_MS,
+  THE_CUC_SLOT_MS,
+  type TheCucDef,
+} from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
 import { dealMonsterDamage } from "./combat";
 import { topUpMonsters } from "./monsters";
@@ -108,5 +114,68 @@ describe("thú triều", () => {
     expect(t.w.theCuc!.thuTrieu).toBeUndefined();
     expect(t.p.exp).toBe(exp);
     expect(t.c.coin ?? 0).toBe(0);
+  });
+});
+
+describe("bảo vật xuất thế", () => {
+  const baoVat: TheCucDef = { ...def, id: "bao_vat", loai: "bao_vat", title: "Bảo vật" };
+
+  function setupBaoVat() {
+    const t = setup();
+    t.w.theCuc!.events = [baoVat];
+    t.at(OPEN);
+    const id = t.trieu()[0]!;
+    return { ...t, id, m: t.w.state.monsters.get(id)! };
+  }
+
+  it("một thủ vệ xa trấn, khí huyết bằng một đợt, không sinh thêm đợt", () => {
+    const t = setupBaoVat();
+    const kind = thuTrieuKinds(t.w).at(-1)!;
+    expect(t.trieu()).toEqual([t.id]);
+    expect(t.m.kind).toBe(kind.id);
+    expect(t.m.maxHp).toBe(kind.hp * (THU_TRIEU_BASE + THU_TRIEU_PER_PLAYER));
+    expect(t.m.hp).toBe(t.m.maxHp);
+    expect(t.w.map.inSafe(t.m.x, t.m.y, 160)).toBe(false);
+    t.at(OPEN + 7 * 60_000);
+    expect(t.trieu()).toEqual([t.id]);
+  });
+
+  it("hạ thủ vệ: người góp đủ được thưởng một lần, người góp thiếu thì không", () => {
+    const t = setupBaoVat();
+    const weak = addPlayer(t.w, "b");
+    const { exp, expMax } = t.p;
+    const nguong = thuTrieuKinds(t.w).at(-1)!.hp;
+    dealMonsterDamage(t.w, t.id, t.m, "b", nguong - 1, false);
+    t.killAll();
+    t.at(OPEN + 1000);
+    t.at(OPEN + 2000);
+    expect(t.p.exp).toBe(exp + Math.round((expMax * 2) / 100));
+    expect(t.c.coin).toBe(20);
+    expect(weak.p.exp).toBe(0);
+    expect(weak.c.coin ?? 0).toBe(0);
+    expect(t.w.theCuc!.thuTrieu).toBeUndefined();
+  });
+
+  it("hết giờ: thủ vệ biến mất, không thưởng", () => {
+    const t = setupBaoVat();
+    const exp = t.p.exp;
+    t.at(END);
+    expect(t.trieu()).toEqual([]);
+    expect(t.p.exp).toBe(exp);
+  });
+
+  it("bản đồ nào trong bảng có bảo vật cũng sinh được thủ vệ", () => {
+    const maps = THE_CUC_EVENTS.filter((e) => e.loai === "bao_vat").map((e) => e.mapId);
+    expect(maps.length).toBeGreaterThan(0);
+    for (const mapId of maps)
+      for (let i = 0; i < 20; i++) {
+        const t = makeWorld(getMap(mapId)!);
+        t.w.theCuc = { events: [{ ...baoVat, mapId }] };
+        for (const ms of [START, OPEN]) {
+          t.w.now = ms;
+          tickTheCuc(t.w);
+        }
+        expect([...t.w.mctrl.values()].filter((mc) => mc.trieu)).toHaveLength(1);
+      }
   });
 });

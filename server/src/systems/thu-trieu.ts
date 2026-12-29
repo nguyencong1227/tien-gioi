@@ -1,4 +1,4 @@
-// Thú triều (mục 121 B2.1, `docs/THIET_KE_DOT_5.md`): ba đợt quái ngoài rìa trấn ở bản đồ của sự kiện; thắng thì mỗi LINH HỒN góp đủ máu nhận thưởng một lần.
+// Thú triều và bảo vật xuất thế (mục 121 B2.1 / B2.2, `docs/THIET_KE_DOT_5.md`). Thú triều: ba đợt quái ngoài rìa trấn ở bản đồ của sự kiện; bảo vật: MỘT thủ vệ ở vùng xa; thắng thì mỗi LINH HỒN góp đủ máu nhận thưởng một lần.
 // Quái thú triều không rơi đồ, không cho tu vi, không tính nhiệm vụ: thưởng chỉ đi một đường ở đây. Sổ nằm trong bộ nhớ của phòng (khởi động lại giữa lượt = bỏ lượt).
 import {
   KY_NGO_COIN_MAX,
@@ -21,6 +21,7 @@ export const THU_TRIEU_MAX = 30;
 export const THU_TRIEU_MIN_KILLS = 2;
 
 export interface ThuTrieuRuntime {
+  loai: "thu_trieu" | "bao_vat";
   slot: number;
   title: string;
   startMs: number;
@@ -54,13 +55,50 @@ function rimSpot(w: World, radius: number): { x: number; y: number } | null {
   return null;
 }
 
+/** Một chỗ trống xa trấn, đủ nguy hiểm cho loài `def`. */
+function farSpot(w: World, def: MonsterKind): { x: number; y: number } | null {
+  for (let i = 0; i < 200; i++) {
+    const x = 64 + Math.random() * (w.map.worldW - 128),
+      y = 64 + Math.random() * (w.map.worldH - 128);
+    if (w.map.inSafe(x, y, 160) || w.map.circleBlocked(x, y, def.radius)) continue;
+    if (w.map.dangerAt(x, y) >= def.minDanger) return { x, y };
+  }
+  return null;
+}
+
+/** Hướng của (x, y) nhìn từ trấn, để người chơi biết đường tìm. */
+function huong(w: World, x: number, y: number): string {
+  const { x: cx, y: cy } = w.map.townPx;
+  const names = ["đông", "đông nam", "nam", "tây nam", "tây", "tây bắc", "bắc", "đông bắc"];
+  return names[(Math.round(Math.atan2(y - cy, x - cx) / (Math.PI / 4)) + 8) % 8]!;
+}
+
+/** Thủ vệ bảo vật: tinh anh của loài dữ nhất, khí huyết bằng cả một đợt thú triều. */
+function spawnGuardian(w: World, rt: ThuTrieuRuntime): void {
+  const def = thuTrieuKinds(w).at(-1);
+  const spot = def && farSpot(w, def);
+  if (!def || !spot) return;
+  const id = placeMonster(w, def, spot.x, spot.y, true);
+  w.mctrl.get(id)!.trieu = true;
+  const m = w.state.monsters.get(id)!;
+  m.maxHp = Math.max(m.maxHp, def.hp * waveSize(w));
+  m.hp = m.maxHp;
+  rt.ids.push(id);
+  rt.minDamage = def.hp;
+  w.events.sys(`Thế cục «${rt.title}»: thủ vệ hiện ở phía ${huong(w, spot.x, spot.y)} trấn!`);
+}
+
+function waveSize(w: World): number {
+  return Math.min(THU_TRIEU_MAX, THU_TRIEU_BASE + THU_TRIEU_PER_PLAYER * w.state.players.size);
+}
+
+const wavesOf = (rt: ThuTrieuRuntime): readonly number[] =>
+  rt.loai === "bao_vat" ? [0] : THU_TRIEU_WAVE_MIN;
+
 function spawnWave(w: World, rt: ThuTrieuRuntime): void {
   const kinds = thuTrieuKinds(w);
   if (kinds.length === 0) return;
-  const count = Math.min(
-    THU_TRIEU_MAX,
-    THU_TRIEU_BASE + THU_TRIEU_PER_PLAYER * w.state.players.size,
-  );
+  const count = waveSize(w);
   const last = rt.wave === THU_TRIEU_WAVE_MIN.length - 1;
   let hp = 0,
     n = 0;
@@ -102,13 +140,16 @@ function reward(w: World, rt: ThuTrieuRuntime): void {
     paid.add(key);
     gainExp(w, sid, p, Math.round((p.expMax * KY_NGO_TU_VI_PCT_MAX) / 100));
     changeCoin(w, sid, KY_NGO_COIN_MAX);
-    w.events.toast(sid, { text: "Đẩy lui thú triều: được thưởng.", tone: "info" });
+    const text =
+      rt.loai === "bao_vat" ? "Đoạt được bảo vật: được thưởng." : "Đẩy lui thú triều: được thưởng.";
+    w.events.toast(sid, { text, tone: "info" });
   });
 }
 
 /** Mở lượt mới. Người gọi chỉ gọi khi phòng đã chạy từ trước lúc sự kiện bắt đầu. */
 export function startThuTrieu(cur: TheCucNow): ThuTrieuRuntime {
   return {
+    loai: cur.event.loai === "bao_vat" ? "bao_vat" : "thu_trieu",
     slot: cur.slot,
     title: cur.event.title,
     startMs: cur.until - cur.event.durationMin * 60_000,
@@ -124,21 +165,28 @@ export function startThuTrieu(cur: TheCucNow): ThuTrieuRuntime {
 export function stepThuTrieu(w: World, rt: ThuTrieuRuntime): boolean {
   if (w.now >= rt.endMs) {
     despawn(w, rt);
-    w.events.sys(`Thú triều «${rt.title}» đã rút, chưa đẩy lui được.`);
+    w.events.sys(
+      rt.loai === "bao_vat"
+        ? `Thế cục «${rt.title}»: bảo quang đã tắt, không ai đoạt được.`
+        : `Thú triều «${rt.title}» đã rút, chưa đẩy lui được.`,
+    );
     return false;
   }
   rt.ids = rt.ids.filter((id) => w.state.monsters.has(id));
-  const due = THU_TRIEU_WAVE_MIN[rt.wave];
+  const due = wavesOf(rt)[rt.wave];
   if (due !== undefined) {
     if (w.now >= rt.startMs + due * 60_000) {
-      spawnWave(w, rt);
+      if (rt.loai === "bao_vat") spawnGuardian(w, rt);
+      else spawnWave(w, rt);
       rt.wave++;
     }
     return true;
   }
   if (rt.ids.length > 0) return true;
   reward(w, rt);
-  w.events.sys(`Thú triều «${rt.title}» đã bị đẩy lui!`);
+  // không sinh được thủ vệ (bản đồ không có chỗ) thì minDamage vẫn vô cực: không ai được thưởng, cũng không báo đã đoạt
+  if (rt.loai === "thu_trieu") w.events.sys(`Thú triều «${rt.title}» đã bị đẩy lui!`);
+  else if (rt.minDamage < Infinity) w.events.sys(`Thế cục «${rt.title}»: thủ vệ đã gục!`);
   return false;
 }
 
