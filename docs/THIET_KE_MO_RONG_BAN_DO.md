@@ -8,15 +8,18 @@ Hai công thức đang tính theo cỡ CẢ bản đồ, nên chỉ nới `w` / 
 - `GameMap.dangerAt`: khoảng chia là nửa cạnh ngắn của bản đồ trừ bán kính trấn. Lạc Hà 96 -> 160 ô thì độ nguy hiểm ở mọi chỗ cũ tụt xuống, `minDanger` sinh quái lệch theo.
 - `spawnMonster` cách cũ: rải ngẫu nhiên trên `worldW` x `worldH`, mật độ phần cũ còn khoảng 1/2,8.
 
-Thêm `MapDef.core?: { w, h }` (ô, tính từ góc tây bắc). Có `core` thì `dangerAt` / `dangerRadius` và cách sinh cũ (cả trùm thế giới) dùng cỡ lõi; bỏ trống thì như hiện nay. Lạc Hà mở sang đông và nam, Hàn Giao giữ độ dời J đã chọn: nếu phần cũ không ở góc tây bắc thì `core` thêm `x, y`.
+Thêm `MapDef.core?: { x, y, w, h }` (ô, phải chứa tâm trấn). Có `core` thì khoảng chia của `dangerAt` / `dangerRadius` và cách sinh cũ tính theo cỡ lõi; bỏ trống thì như hiện nay. Lạc Hà: `0, 0, 96, 96`. Hàn Giao (192x168): `32, 56, 128, 112` (số của J).
 
-Ngoài lõi `dangerAt` bằng 1. Không dùng `dangerAt` để quyết gì ở vùng mới.
+Công thức `dangerAt` giữ nguyên, không ép bằng 1 ngoài lõi: trấn Lạc Hà tính theo vùng nên mép lõi có chỗ mới 0,70, ép sẽ thành bậc nhảy. Ra ngoài nó tăng tiếp rồi tự chạm trần 1.
+
+Những nơi đang quét cả bản đồ cũng phải giới hạn trong lõi (PR 2): thú triều (`farSpot`), trùm thế giới, `search-check`, `bench`, Sơn Hà Đồ (`client/src/map-overview.ts`; đất mới lấy loài từ `outerZones`). Phục kích (`ambush.ts`) không xảy ra ngoài lõi, để khu mới không bị mức cao nhất và thu nhập không đổi.
 
 ## 2. Vùng quái mới: danh sách riêng
 `spawnZones` không dùng được: loài có vùng thì CHỈ sinh trong vùng, khai `lang` ở khu mới là phần cũ hết sói. Thêm `MapDef.outerZones?: readonly { monster, shape, x, y, w, h, count }[]`:
 
 - mỗi vùng tự giữ `count` con (đếm theo vùng, `MonsterCtrl` nhớ chỉ số vùng), không tính vào `monsterCap`;
 - con thuộc `outerZones` không làm đổi số con của phần cũ;
+- nằm hẳn ngoài lõi;
 - không chứa trùm (kiểm ở `GameMap`): trùm vẫn tối đa 6 mỗi bản đồ.
 
 Mật độ mỗi vùng mới không cao hơn bãi cùng bậc ở lõi, để người chơi một mình không thu thêm.
@@ -34,6 +37,8 @@ Hệ số `k(n)` với `n` là số người đang ở NGOÀI khu an toàn của
 - Tin nhắn mới `waypoint { id }` (đăng ký bằng `this.on`, tương thích ngược, không tăng `PROTOCOL_VERSION`).
 - Điều kiện máy chủ kiểm: còn sống, đang đứng trong bán kính một điểm đã mở, đích đã mở và cùng bản đồ, 10 giây không giao chiến (cùng định nghĩa mục 130), không đang PK.
 - Phải đứng ở điểm mới đi được, để nó không thành cách thoát thân giữa đồng. Người dùng muốn đi từ bất cứ đâu thì bỏ điều kiện này.
+- Điểm ở trấn / trại mở sẵn cho mọi người.
+- Không sinh quái trong 320 px quanh mỗi điểm (kiểm ở chỗ chọn điểm sinh, `outerZones` không phải khoét hình). Toạ độ đề xuất: bảng của J ở #3520.
 - Dịch chuyển xong: `syncPublicPos`, `forgetTarget`.
 
 ## 5. Đo trước khi bật
