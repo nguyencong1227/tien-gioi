@@ -844,7 +844,8 @@ export function auditPlayerSaveData(rawText: string, byteLength: number): AuditE
           });
         }
       }
-      if (day !== undefined && !isValidDayKey(day)) {
+      // "" = chưa nhận Linh thạch kỳ ngộ ngày nào (`sanitizeKyNgo` ghi vậy ngay từ đầu), chỉ hợp khi coin 0
+      if (day !== undefined && !(day === "" && !coin) && !isValidDayKey(day)) {
         errors.push({
           code: "invalid_ky_ngo_day",
           message: `kyNgo.day (${typeof day === "string" ? `<chuỗi ${day.length} ký tự>` : show(day)}) phải là chuỗi ngày YYYY-MM-DD hợp lệ`,
