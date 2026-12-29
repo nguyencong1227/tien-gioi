@@ -6,20 +6,20 @@ import { SuKienKyNgo } from "./ky-ngo";
 
 export const KY_NGO_EVENTS: SuKienKyNgo[] = [
   {
-    id: "ky_ngo_bia_da_cot_dau",
+    id: "ky_ngo_bia_da_cut_dau",
     title: "Bia đá cụt đầu",
     noi: "duong",
-    minRealm: 0,
+    minRealm: 1,
     maxRealm: 5,
     weight: 3,
     cooldownPlayMs: 60 * 60_000,
-    text: "Giữa phế tích có tấm bia gãy mất đầu, mặt bia kín chữ cổ. Đọc được vài dòng thì là chuyện thời đại địa còn liền một khối, trước khi Trung Châu chìm xuống biển.",
+    text: "Giữa phế tích có tấm bia gãy mất đầu, mặt bia kín chữ cổ. Đọc được vài dòng thì là chuyện thời đại địa còn liền một khối, trước khi thế giới này chìm xuống biển.",
     choices: [
       {
         id: "chep",
         label: "Chép lại lời bia",
         ok: {
-          log: "Bia kể Trung Châu chìm thành biển, người sống sót chạy ra hai bờ. Chép xong thì trời đã tối, trong lòng nặng trĩu.",
+          log: "Bia kể thuở xưa mặt đất chìm thành biển, người sống sót chạy ra hai bờ. Chép xong thì trời đã tối, trong lòng nặng trĩu.",
           tuViPct: 0.5,
         },
       },
@@ -66,7 +66,7 @@ export const KY_NGO_EVENTS: SuKienKyNgo[] = [
     id: "ky_ngo_dao_boi_di_tich",
     title: "Đào bới di tích",
     noi: "duong",
-    minRealm: 0,
+    minRealm: 1,
     maxRealm: 5,
     weight: 4,
     cooldownPlayMs: 60 * 60_000,
@@ -77,7 +77,7 @@ export const KY_NGO_EVENTS: SuKienKyNgo[] = [
         label: "Xuống lối dốc",
         fight: { monsterId: "tho" },
         ok: {
-          log: "Trong mộ có một bộ hài cốt ngồi dựa tường, tay còn nắm nửa quyển sách. Ngươi cẩn thận lấy đi, để người ấy yên.",
+          log: "Trong mộ có một bộ hài cốt ngồi dựa tường, tay còn nắm nửa quyển sách rách. Ngươi để lại quyển sách đó, chỉ nhặt vài viên linh thạch và một viên đan hồi linh, rồi lấp mộ cho yên.",
           coin: 2,
           itemId: "hoi_linh_dan",
         },
@@ -106,8 +106,8 @@ export const KY_NGO_EVENTS: SuKienKyNgo[] = [
         id: "canh",
         label: "Canh lúc phù tắt mà vào",
         ok: {
-          log: "Ngươi bước vào đúng nhịp phù tắt, mở hộp đá lấy được một lá phù trấn an. Phù văn quanh đó rồi cũng tàn hẳn.",
-          itemId: "an_phong_tiep",
+          log: "Ngươi bước vào đúng nhịp phù tắt, mở hộp đá lấy được một viên đan hồi linh. Phù văn quanh đó rồi cũng tàn hẳn.",
+          itemId: "hoi_linh_dan",
           tuViPct: 0.3,
         },
       },
@@ -132,7 +132,7 @@ export const KY_NGO_EVENTS: SuKienKyNgo[] = [
         id: "rut",
         label: "Rút thăm chia đôi",
         ok: {
-          log: "Ngươi rút trúng nửa hộp, mang về được một quyển phổ và vài viên linh thạch. Hai kẻ kia cãi nhau mãi rồi cũng tan.",
+          log: "Ngươi rút trúng nửa hộp, mang về được vài viên linh thạch. Hai kẻ kia cãi nhau mãi rồi cũng tan.",
           coin: 5,
         },
       },
@@ -141,7 +141,7 @@ export const KY_NGO_EVENTS: SuKienKyNgo[] = [
         label: "Giành cả hộp",
         fight: { monsterId: "han_lang" },
         ok: {
-          log: "Đánh ngã hai kẻ, ngươi ôm hộp đi. Trong hộp là một quyển phổ và một viên đan hồi huyết.",
+          log: "Đánh ngã hai kẻ, ngươi ôm hộp đi. Trong hộp là một viên đan hồi huyết.",
           itemId: "hoi_huyet_dan",
           coin: 3,
         },
@@ -164,8 +164,9 @@ export const KY_NGO_EVENTS: SuKienKyNgo[] = [
         label: "Khiêu chiến giao hoàng",
         fight: { monsterId: "da_lang" },
         ok: {
-          log: "Ngươi đánh ngã giao hoàng, bứt được một mảng vảy tổ tiên. Mặt hồ băng tan dần như thở ra một hơi dài.",
-          itemId: "giao_lan",
+          log: "Ngươi đánh ngã giao hoàng, bứt được một mảng vảy tổ tiên rồi để lại — vảy ấy là tín vật của cả một tộc, không nên mang đi. Mặt hồ băng tan dần như thở ra, linh khí tỏa ra giúp ngươi cảm ngộ thêm.",
+          tuViPct: 1,
+          coin: 3,
         },
         fail: {
           log: "Sức không đủ, ngươi bị hất văng khỏi mặt hồ băng, may còn giữ được hơi thở.",
@@ -193,7 +194,7 @@ export const KY_NGO_EVENTS: SuKienKyNgo[] = [
       {
         id: "danh_duoi",
         label: "Đánh đuổi hắn",
-        fight: { monsterId: "ran_con" },
+        fight: { monsterId: "lang" },
         ok: {
           log: "Ngươi đánh ngã kẻ trộm, nó bỏ chạy xuống hố để lại vài viên linh thạch. Ngươi nhặt lấy rồi lấp lại huyệt cho yên phần người chết.",
           coin: 2,
@@ -207,7 +208,7 @@ export const KY_NGO_EVENTS: SuKienKyNgo[] = [
         label: "Đòi chia phần",
         ok: {
           log: "Nó càu nhàu, dúi cho ngươi hai viên linh thạch rồi ôm đồ chui vào bóng tối. Ngươi coi như mua sự yên ổn.",
-          coin: 1,
+          coin: 2,
         },
       },
       {
@@ -244,7 +245,7 @@ export const KY_NGO_EVENTS: SuKienKyNgo[] = [
           coin: 2,
         },
         fail: {
-          log: "Bóng giáp quay đầu, uy áp khiến ngươi lùi lại. Ngươi để nấm mộ yên nghỉ, dắt ngựa đi xa.",
+          log: "Bóng giáp quay đầu, uy áp khiến ngươi lùi lại. Ngươi để nấm mộ yên nghỉ, rảo bước đi xa.",
         },
       },
       {
@@ -258,7 +259,7 @@ export const KY_NGO_EVENTS: SuKienKyNgo[] = [
     id: "ky_ngo_bai_kiem_gay",
     title: "Bãi kiếm gãy",
     noi: "duong",
-    minRealm: 0,
+    minRealm: 1,
     maxRealm: 5,
     weight: 2,
     cooldownPlayMs: 60 * 60_000,
@@ -324,7 +325,7 @@ export const KY_NGO_EVENTS: SuKienKyNgo[] = [
     id: "ky_ngo_thu_chua_gui",
     title: "Lá thư chưa gửi",
     noi: "duong",
-    minRealm: 0,
+    minRealm: 1,
     maxRealm: 5,
     weight: 2,
     cooldownPlayMs: 60 * 60_000,
@@ -390,7 +391,7 @@ export const KY_NGO_EVENTS: SuKienKyNgo[] = [
     id: "ky_ngo_tran_phap_cu",
     title: "Trận pháp cũ",
     noi: "duong",
-    minRealm: 2,
+    minRealm: 3,
     maxRealm: 4,
     weight: 3,
     cooldownPlayMs: 60 * 60_000,
@@ -460,7 +461,7 @@ export const KY_NGO_EVENTS: SuKienKyNgo[] = [
     id: "ky_ngo_quan_tai_xich",
     title: "Quan tài xích sắt",
     noi: "duong",
-    minRealm: 3,
+    minRealm: 5,
     maxRealm: 5,
     weight: 3,
     cooldownPlayMs: 90 * 60_000,
@@ -475,11 +476,11 @@ export const KY_NGO_EVENTS: SuKienKyNgo[] = [
           itemId: "hoi_huyet_dan",
         },
         fail: {
-          log: "Nắp quan bật lên, một cỗ thi thể vươn tay chụp lấy, ngươi phải lùi thối ra khỏi hầm.",
+          log: "Nắp quan bật lên, một cỗ thi thể vươn tay chụp lấy, ngươi phải rút lui ra khỏi hầm.",
         },
       },
       {
-        id: "quyen_xich",
+        id: "quan_xich",
         label: "Quấn lại xích",
         ok: {
           log: "Ngươi kéo căng xích, buộc lại hai vòng đứt. Tiếng cào trong quan tắt dần. Ngươi rời hầm với lòng nặng trĩu, để nó yên trong đó.",
@@ -496,7 +497,7 @@ export const KY_NGO_EVENTS: SuKienKyNgo[] = [
     id: "ky_ngo_dinh_dong",
     title: "Đinh đồng gọi tên",
     noi: "duong",
-    minRealm: 3,
+    minRealm: 5,
     maxRealm: 5,
     weight: 2,
     cooldownPlayMs: 90 * 60_000,
@@ -537,7 +538,7 @@ export const KY_NGO_EVENTS: SuKienKyNgo[] = [
     maxRealm: 5,
     weight: 2,
     cooldownPlayMs: 90 * 60_000,
-    text: "Lan Đài xưa là kho sách Trung Châu, giờ chỉ còn giá đá đổ. Bộ xương người giữ kho ngồi giữa đài, ngón tay đeo chiếc nhẫn sáng như mới. Trước mặt nó, một khôi lỗi vẫn đứng gác.",
+    text: "Ngày xưa đây là kho sách lớn của giới này, giờ chỉ còn giá đá đổ. Bộ xương người giữ kho ngồi giữa đài, ngón tay đeo chiếc nhẫn sáng như mới. Trước mặt nó, một khôi lỗi vẫn đứng gác.",
     choices: [
       {
         id: "vuot_khoi_lay_nhan",
@@ -563,13 +564,13 @@ export const KY_NGO_EVENTS: SuKienKyNgo[] = [
   },
   {
     id: "ky_ngo_tan_phong",
-    title: "Kiếm gãy trên Tàn Phong",
+    title: "Kiếm gãy trên đỉnh cụt",
     noi: "duong",
-    minRealm: 4,
+    minRealm: 5,
     maxRealm: 5,
     weight: 2,
     cooldownPlayMs: 90 * 60_000,
-    text: "Đỉnh Tàn Phong cụt ngang như bị chém, mây đen phủ trên không bao giờ tan. Giữa đỉnh, một bộ xương nắm chặt nửa thanh kiếm gãy chĩa lên trời; sét đánh xuống mũi kiếm suốt ngày đêm mà xương không cháy.",
+    text: "Đỉnh núi cụt ngang như bị chém, mây đen phủ trên không bao giờ tan. Giữa đỉnh, một bộ xương nắm chặt nửa thanh kiếm gãy chĩa lên trời; sét đánh xuống mũi kiếm suốt ngày đêm mà xương không cháy.",
     choices: [
       {
         id: "go_kiem",
@@ -594,10 +595,10 @@ export const KY_NGO_EVENTS: SuKienKyNgo[] = [
     ],
   },
   {
-    id: "ky_ngo_mo_khong_dotng_tuyet",
+    id: "ky_ngo_mo_khong_dong_tuyet",
     title: "Mộ không đọng tuyết",
     noi: "duong",
-    minRealm: 4,
+    minRealm: 5,
     maxRealm: 5,
     weight: 2,
     cooldownPlayMs: 90 * 60_000,
@@ -638,7 +639,7 @@ export const KY_NGO_EVENTS: SuKienKyNgo[] = [
       {
         id: "go_chuong",
         label: "Gỡ chuông xuống",
-        fight: { monsterId: "huyet_hai_lao_ma" },
+        fight: { monsterId: "huyet_mi" },
         ok: {
           log: "Chuông vừa rời móc, mọi bóng trong băng quay mặt về phía ngươi. Băng nứt, oán hồn trào ra. Ngươi đánh tan chúng rồi chôn vùi trủng băng, để các bóng được yên nghỉ.",
           coin: 2,
