@@ -11,6 +11,7 @@ import { chargerStep } from "./charge";
 import { dealMonsterDamage, hurtPlayer } from "./combat";
 import { tickMonsters } from "./monsters";
 import { fireBolts, tickPBolts } from "./pbolt";
+import { applyRebirth, beginLimbo } from "./reincarnation";
 import { slamStep } from "./slam";
 import {
   KY_NGO_FIGHT_LEASH,
@@ -25,6 +26,8 @@ import {
   tickKyNgo,
 } from "./ky-ngo";
 import { kyNgoOn } from "./ky-ngo-config";
+import { doatXaOn } from "./doat-xa-config";
+import { gainThucHai, sanitizeThanThuc, sendThanThuc, thanThucOf } from "./than-thuc";
 import { tickWorld } from "./tick";
 import { addMonster, addPlayer, makeWorld } from "./test-helpers";
 
@@ -517,5 +520,91 @@ describe("kỳ ngộ: hồ sơ và cờ", () => {
     expect(kyNgoOn({})).toBe(false);
     expect(kyNgoOn({ KY_NGO: "bat" })).toBe(false);
     expect(kyNgoOn({ KY_NGO: "on" })).toBe(true);
+  });
+});
+
+describe("đoạt xá: thần thức / đạo tâm (#3408)", () => {
+  const dx = () =>
+    event({
+      hint: { minThanThuc: 12, text: "Lạnh gáy." },
+      choices: [
+        { id: "nhan", label: "Nhận", ok: { log: "Nhận.", stat: { thanThuc: 5, daoTam: 1 } } },
+        { id: "can", label: "Cần", requires: { stat: "thanThuc", min: 12 }, ok: { log: "x" } },
+      ],
+    });
+  const setupDx = () => {
+    const s = setup([dx()]);
+    s.w.kyNgo!.stats = true;
+    return s;
+  };
+
+  it("cờ mặc định tắt: sự kiện cộng chỉ số bị bỏ qua, không ghi, không gửi", () => {
+    expect(doatXaOn({})).toBe(false);
+    expect(doatXaOn({ DOAT_XA: "on" })).toBe(true);
+    expect(supported(dx())).toBe(false);
+    const s = setup([dx()]);
+    s.due();
+    expect(s.offers()).toEqual([]);
+    gainThucHai(s.w, "s", s.p, s.c, { thanThuc: 2 }, "kyNgo");
+    sendThanThuc(s.w, "s");
+    expect(s.c.save.thanThuc).toBeUndefined();
+    expect(s.thanThucs).toEqual([]);
+  });
+
+  it("chọn thì cộng qua trần nguồn +2, gửi riêng cho chủ; chỉ số đủ thì thấy gợi ý và lựa chọn ẩn", () => {
+    const s = setupDx();
+    s.due();
+    expect(s.offers()[0]!.choices.map((c) => c.id)).toEqual(["nhan"]); // nền Phàm Nhân 10 < 12
+    onKyNgoChoose(s.w, "s", { eventId: "thu", choiceId: "nhan" });
+    expect(s.thanThucs).toEqual([{ sid: "s", msg: { thanThuc: 2, daoTam: 1 } }]);
+    s.c.life.playMs = s.c.kyNgo!.mem.ready.thu!;
+    s.tick();
+    const offer = s.offers().at(-1)!;
+    expect(offer.lines).toContain("Lạnh gáy.");
+    expect(offer.choices.map((c) => c.id)).toEqual(["nhan", "can"]);
+  });
+
+  it("trần ngày: mỗi nguồn +2, mỗi chỉ số +5; sang ngày mới thì cộng tiếp; không quá tổng 100", () => {
+    const s = setupDx();
+    for (const source of ["a", "a"]) gainThucHai(s.w, "s", s.p, s.c, { thanThuc: 5 }, source);
+    expect(thanThucOf(s.c).thanThuc).toBe(2);
+    for (const source of ["b", "c", "d"]) gainThucHai(s.w, "s", s.p, s.c, { thanThuc: 5 }, source);
+    expect(thanThucOf(s.c).thanThuc).toBe(5);
+    s.w.now += 24 * 3_600_000;
+    gainThucHai(s.w, "s", s.p, s.c, { thanThuc: 5 }, "a");
+    expect(thanThucOf(s.c).thanThuc).toBe(7);
+    thanThucOf(s.c).thanThuc = 89; // nền 10
+    s.w.now += 24 * 3_600_000;
+    gainThucHai(s.w, "s", s.p, s.c, { thanThuc: 5 }, "a");
+    expect(thanThucOf(s.c).thanThuc).toBe(90);
+  });
+
+  it("sang kiếp: thần thức mất phần cộng, đạo tâm giữ 20% (một lần), sổ ngày giữ nguyên", () => {
+    const s = setupDx();
+    gainThucHai(s.w, "s", s.p, s.c, { thanThuc: 2 }, "a");
+    thanThucOf(s.c).daoTam = 40;
+    s.c.lifeId = "kiep-2";
+    expect(thanThucOf(s.c)).toMatchObject({ thanThuc: 0, daoTam: 8, today: { thanThuc: 2 } });
+    expect(thanThucOf(s.c).daoTam).toBe(8);
+    expect(s.c.save.thanThuc).toMatchObject({ life: "kiep-2", daoTam: 8 });
+  });
+
+  it("đầu thai tại chỗ: gửi phần giữ lại cho chủ và ghi vào hồ sơ theo kiếp mới", () => {
+    const s = setupDx();
+    thanThucOf(s.c).thanThuc = 7;
+    thanThucOf(s.c).daoTam = 40;
+    beginLimbo(s.w, "s", s.p, s.c);
+    applyRebirth(s.w, "s", s.p, s.c, { origin: s.c.origin, keep: [] });
+    expect(s.thanThucs.at(-1)).toEqual({ sid: "s", msg: { thanThuc: 0, daoTam: 8 } });
+    expect(s.c.save.thanThuc).toMatchObject({ life: s.c.lifeId, thanThuc: 0, daoTam: 8 });
+  });
+
+  it("hồ sơ hỏng: số âm trong sổ ngày không nới trần", () => {
+    const got = sanitizeThanThuc(
+      { life: "k", thanThuc: -5, daoTam: 1e9, today: { thanThuc: -100, "thanThuc:a": "x" } },
+      "k",
+    );
+    expect(got).toMatchObject({ thanThuc: 0, daoTam: 100 });
+    expect(got.today).toEqual({});
   });
 });
