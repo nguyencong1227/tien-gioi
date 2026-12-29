@@ -11,6 +11,7 @@ import {
   COIN_CAP,
   AMBUSH_DAY_CAP,
   DUNGEON_DAILY_REWARDS,
+  KY_NGO_COIN_DAY_CAP,
   EQUIP_SLOTS,
   INVENTORY_SLOTS,
   ITEM_BY_ID,
@@ -791,6 +792,77 @@ export function auditPlayerSaveData(rawText: string, byteLength: number): AuditE
       code: "invalid_ambush_return_at",
       message: `ambushReturnAt (${typeof data.ambushReturnAt === "string" ? `<chuỗi ${data.ambushReturnAt.length} ký tự>` : show(data.ambushReturnAt)}) phải là số hữu hạn (ms)`,
     });
+  }
+
+  // 12c. Kỳ ngộ dọc đường (mục 121 B1): kyNgo { life, nextAt, ready, flags, done, day, coin } (xem `sanitizeKyNgo`, systems/ky-ngo.ts)
+  if (data.kyNgo !== undefined) {
+    if (typeof data.kyNgo !== "object" || data.kyNgo === null || Array.isArray(data.kyNgo)) {
+      errors.push({ code: "invalid_ky_ngo", message: "kyNgo phải là một JSON Object" });
+    } else {
+      const { life, nextAt, ready, day, coin } = data.kyNgo;
+      if (life !== undefined && (typeof life !== "string" || !/^[\x21-\x7e]{8,64}$/.test(life))) {
+        errors.push({
+          code: "invalid_ky_ngo_life",
+          message: "kyNgo.life phải là chuỗi ASCII 8–64 ký tự hợp lệ",
+        });
+      }
+      if (nextAt !== undefined && (typeof nextAt !== "number" || !Number.isFinite(nextAt))) {
+        errors.push({
+          code: "invalid_ky_ngo_next_at",
+          message: `kyNgo.nextAt (${show(nextAt)}) phải là số hữu hạn (ms)`,
+        });
+      }
+      if (ready !== undefined) {
+        if (typeof ready !== "object" || ready === null || Array.isArray(ready)) {
+          errors.push({
+            code: "invalid_ky_ngo_ready",
+            message: "kyNgo.ready phải là một JSON Object",
+          });
+        } else if (
+          Object.entries(ready).some(
+            ([k, v]) => k.length > 64 || typeof v !== "number" || !Number.isFinite(v),
+          )
+        ) {
+          errors.push({
+            code: "invalid_ky_ngo_ready",
+            message: "kyNgo.ready: mọi khoá phải <= 64 ký tự, mọi giá trị là số hữu hạn",
+          });
+        }
+      }
+      for (const [field, code] of [
+        ["flags", "invalid_ky_ngo_flags"],
+        ["done", "invalid_ky_ngo_done"],
+      ] as const) {
+        const v = (data.kyNgo as Record<string, unknown>)[field];
+        if (
+          v !== undefined &&
+          (!Array.isArray(v) || v.some((x) => typeof x !== "string" || x.length > 64))
+        ) {
+          errors.push({
+            code,
+            message: `kyNgo.${field} phải là mảng chuỗi, mỗi chuỗi <= 64 ký tự`,
+          });
+        }
+      }
+      if (day !== undefined && !isValidDayKey(day)) {
+        errors.push({
+          code: "invalid_ky_ngo_day",
+          message: `kyNgo.day (${typeof day === "string" ? `<chuỗi ${day.length} ký tự>` : show(day)}) phải là chuỗi ngày YYYY-MM-DD hợp lệ`,
+        });
+      }
+      if (
+        coin !== undefined &&
+        (typeof coin !== "number" ||
+          !Number.isInteger(coin) ||
+          coin < 0 ||
+          coin > KY_NGO_COIN_DAY_CAP)
+      ) {
+        errors.push({
+          code: "invalid_ky_ngo_coin",
+          message: `kyNgo.coin (${show(coin)}) phải là số nguyên trong khoảng [0, ${KY_NGO_COIN_DAY_CAP}]`,
+        });
+      }
+    }
   }
 
   // 13. Sổ chiêu (skills, M7.2, #503)
