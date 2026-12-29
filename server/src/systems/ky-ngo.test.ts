@@ -1,9 +1,14 @@
 import { KY_NGO_COIN_DAY_CAP, type SuKienKyNgo } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
+import { dealMonsterDamage, hurtPlayer } from "./combat";
+import { tickMonsters } from "./monsters";
 import {
+  KY_NGO_FIGHT_LEASH,
+  KY_NGO_FIGHT_MS,
   KY_NGO_GAP_MS,
   KY_NGO_OFFER_MS,
   KY_NGO_RETRY_MS,
+  kyNgoLeave,
   onKyNgoChoose,
   sanitizeKyNgo,
   supported,
@@ -97,8 +102,9 @@ describe("kỳ ngộ: chọn và hỏi", () => {
   it("sự kiện lát này chưa giải quyết được thì không hỏi", () => {
     const fail = { log: "thua" };
     const unsupported = [
+      // trùm có chiêu / quái con riêng: không hợp làm tàn hồn một đấu một
       event({
-        choices: [{ id: "d", label: "Đánh", fight: { monsterId: "lang" }, ok: fail, fail }],
+        choices: [{ id: "d", label: "Đánh", fight: { monsterId: "thanh_xa" }, ok: fail, fail }],
       }),
       event({ choices: [{ id: "w", label: "W", ok: { log: "x", weakenMs: 1 } }] }),
       event({ choices: [{ id: "t", label: "T", ok: { log: "x", stat: { daoTam: 1 } } }] }),
@@ -185,6 +191,118 @@ describe("kỳ ngộ: giải quyết", () => {
     onKyNgoChoose(s.w, "s", { eventId: "thu", choiceId: "nhan" });
     s.due();
     expect(s.offers().at(-1)?.eventId).toBe("sau");
+  });
+});
+
+describe("kỳ ngộ: đánh tàn hồn (fight)", () => {
+  const dUp = { log: "Thắng.", coin: 5 };
+  const dDown = { log: "Thua." };
+  const fightEvent = (monsterId = "lang") =>
+    event({
+      choices: [{ id: "d", label: "Đánh", fight: { monsterId }, ok: dUp, fail: dDown }],
+    });
+
+  it("fight với quái thường thì hỗ trợ được; với trùm thì không", () => {
+    expect(supported(fightEvent("lang"))).toBe(true);
+    expect(supported(fightEvent("thanh_xa"))).toBe(false);
+    expect(supported(fightEvent("loai_la"))).toBe(false);
+  });
+
+  it("chọn 'Đánh' sinh một quái riêng, chỉ chủ nhắm được; người khác đánh không trúng", () => {
+    const s = setup([fightEvent()]);
+    s.due();
+    onKyNgoChoose(s.w, "s", { eventId: "thu", choiceId: "d" });
+    const id = s.c.kyNgo!.fight!.monsterId;
+    const mc = s.w.mctrl.get(id)!;
+    expect(mc.target).toBe("s");
+    expect(mc.kyNgo).toBe("s");
+    const hpBefore = s.w.state.monsters.get(id)!.hp;
+    // người khác không gây được sát thương lên quái riêng của s
+    addPlayer(s.w, "o");
+    dealMonsterDamage(s.w, id, s.w.state.monsters.get(id)!, "o", 9999, false);
+    expect(s.w.state.monsters.get(id)!.hp).toBe(hpBefore);
+  });
+
+  it("vòng gây hấn không gán quái kỳ ngộ sang người khác dù đứng sát và chủ đã mất mục tiêu", () => {
+    const s = setup([fightEvent()]);
+    s.due();
+    onKyNgoChoose(s.w, "s", { eventId: "thu", choiceId: "d" });
+    const id = s.c.kyNgo!.fight!.monsterId;
+    const mc = s.w.mctrl.get(id)!;
+    mc.target = null; // giả mục tiêu vừa bị gỡ (ví dụ hộ thể sau nối lại)
+    const { p: op } = addPlayer(s.w, "o");
+    const m = s.w.state.monsters.get(id)!;
+    op.x = m.x;
+    op.y = m.y; // đứng ngay sát, chắc chắn trong tầm gây hấn
+    tickMonsters(s.w, 0.05);
+    expect(mc.target).not.toBe("o");
+  });
+
+  it("thắng (chủ hạ quái): trao thưởng 'ok', dọn quái, không tính kiếp / thưởng quái thường", () => {
+    const s = setup([fightEvent()]);
+    s.due();
+    onKyNgoChoose(s.w, "s", { eventId: "thu", choiceId: "d" });
+    const id = s.c.kyNgo!.fight!.monsterId;
+    const expBefore = s.p.exp;
+    dealMonsterDamage(s.w, id, s.w.state.monsters.get(id)!, "s", 999_999, false);
+    expect(s.w.state.monsters.has(id)).toBe(false);
+    expect(s.c.coin).toBe(5);
+    expect(s.c.kyNgo!.fight).toBeUndefined();
+    expect(s.p.exp).toBe(expBefore); // 'ok' ở đây không có tuViPct
+  });
+
+  it("thua (khí huyết về 0): trao 'fail', KHÔNG mất kiếp, đứng dậy ĐÚNG 30% máu, hộ thể ngắn", () => {
+    const s = setup([fightEvent()]);
+    s.due();
+    onKyNgoChoose(s.w, "s", { eventId: "thu", choiceId: "d" });
+    const id = s.c.kyNgo!.fight!.monsterId;
+    const maxHp = s.p.maxHp;
+    s.p.hp = 1;
+    hurtPlayer(s.w, "s", s.p, 999_999, { kind: "lang" });
+    expect(s.p.dead).toBe(false);
+    expect(s.p.hp).toBe(Math.max(1, Math.round(maxHp * 0.3)));
+    expect(s.c.shieldUntil).toBeGreaterThan(s.w.now);
+    expect(s.c.kyNgo!.fight).toBeUndefined();
+    expect(s.w.state.monsters.has(id)).toBe(false);
+    expect(s.c.coin).toBe(0); // 'fail' ở đây không có coin
+  });
+
+  it("chết KHÔNG trong trận kỳ ngộ: kyNgoFall không can thiệp, vẫn gục / nằm chờ hồi sinh như cũ", () => {
+    const s = setup(); // world test mặc định w.reincarnate = false: gục đi nhánh hồi sinh tại trấn, không beginLimbo
+    s.p.hp = 1;
+    hurtPlayer(s.w, "s", s.p, 999_999, { kind: "lang" });
+    expect(s.p.dead).toBe(true);
+    expect(s.c.kyNgo?.fight).toBeUndefined();
+  });
+
+  it("đi xa hơn tầm, hoặc hết giờ: dọn quái, trao 'fail', không mất kiếp", () => {
+    const far: (s: ReturnType<typeof setup>) => void = (s) => {
+      s.p.x += KY_NGO_FIGHT_LEASH + 1;
+    };
+    const timeout: (s: ReturnType<typeof setup>) => void = (s) => {
+      s.w.now += KY_NGO_FIGHT_MS;
+    };
+    for (const cut of [far, timeout]) {
+      const s = setup([fightEvent()]);
+      s.due();
+      onKyNgoChoose(s.w, "s", { eventId: "thu", choiceId: "d" });
+      const id = s.c.kyNgo!.fight!.monsterId;
+      cut(s);
+      s.tick();
+      expect(s.w.state.monsters.has(id)).toBe(false);
+      expect(s.c.kyNgo!.fight).toBeUndefined();
+    }
+  });
+
+  it("kyNgoLeave (rời phòng giữa trận): chỉ gỡ quái, KHÔNG trao kết cục nào (hồi đã tính lúc hỏi)", () => {
+    const s = setup([fightEvent()]);
+    s.due();
+    onKyNgoChoose(s.w, "s", { eventId: "thu", choiceId: "d" });
+    const id = s.c.kyNgo!.fight!.monsterId;
+    kyNgoLeave(s.w, "s");
+    expect(s.w.state.monsters.has(id)).toBe(false);
+    expect(s.c.kyNgo!.fight).toBeUndefined();
+    expect(s.c.coin).toBe(0);
   });
 });
 

@@ -244,6 +244,8 @@ export interface MonsterCtrl {
   addOf?: string;
   /** TRÙM THẾ GIỚI theo giờ (M9.4, `systems/world-boss.ts`): KHÔNG tu vi / rơi đồ / Linh thạch theo đường quái thường; thưởng chia theo đóng góp khi chết (`worldBossKilled`). */
   wboss?: true;
+  /** Quái riêng của một trận kỳ ngộ (`systems/ky-ngo.ts`): sessionId chủ. Chỉ chủ đánh được, chỉ nhắm chủ, không thưởng theo đường quái thường. */
+  kyNgo?: string;
   /** Quái của ĐẤU TRƯỜNG chặn đường (`systems/arena.ts`): KHÔNG tu vi, KHÔNG rơi đồ / Linh thạch, KHÔNG tính nhiệm vụ (thưởng đi qua một đường riêng khi thắng); chỉ biến mất khi chết. */
   arena?: true;
   /**

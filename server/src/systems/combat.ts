@@ -20,6 +20,7 @@ import { towerKilled } from "./tower";
 import { onMonsterKilled } from "./quests";
 import { killShares } from "./party";
 import { dungeonFall } from "./dungeon";
+import { kyNgoFall, kyNgoWon } from "./ky-ngo";
 import { arenaFall } from "./arena";
 import { isShielded, spareFromNetDeath } from "./net-guard";
 import { beginLimbo } from "./reincarnation";
@@ -111,7 +112,7 @@ export function dealMonsterDamage(
   combo = false,
 ) {
   const mc = w.mctrl.get(id);
-  if (!mc) return;
+  if (!mc || (mc.kyNgo !== undefined && by !== mc.kyNgo)) return;
   if (mc.st && mc.st.list.length > 0) dmg = Math.max(1, Math.round(dmg * takenMult(mc.st, w.now)));
   if (mc.boss) dmg = Math.max(1, Math.round(dmg * bossArmorMult(mc, w.now))); // giáp của trùm (`buff`, mục 42)
   const hpBefore = mon.hp;
@@ -157,6 +158,12 @@ export function killMonster(w: World, id: string, mc: MonsterCtrl) {
     // Quái của đấu trường chặn đường (mục 52): KHÔNG tu vi / đồ / Linh thạch / nhiệm vụ (thưởng đi một đường riêng khi thắng, `arena.ts`); chỉ biến mất
     w.state.monsters.delete(id);
     w.mctrl.delete(id);
+    return;
+  }
+  if (mc.kyNgo !== undefined) {
+    w.state.monsters.delete(id);
+    w.mctrl.delete(id);
+    kyNgoWon(w, mc.kyNgo, id);
     return;
   }
   // Hệ số tu vi của từng người (đội chia đều có thưởng, người lẻ theo sát thương: xem killShares)
@@ -286,6 +293,7 @@ function damagePlayer(
   if (p.hp <= 0) {
     // Mạng chập chờn (client im lặng từ 2 giây trước): TỪ CHỐI cho chết, hồi ở điểm an toàn (mục 33; trước bí cảnh vì ở đó gục vẫn mất lượt)
     if (spareFromNetDeath(w, sid, p, c)) return;
+    if (kyNgoFall(w, sid, p, c)) return; // trận kỳ ngộ: thua không mất kiếp
     // Trong phòng bí cảnh: gục KHÔNG mất kiếp (bị đẩy ra, mất lượt; quyết định 11/11/2026, systems/dungeon.ts `dungeonFall`)
     if (dungeonFall(w, sid, p, c)) return;
     // Trong ĐẤU TRƯỜNG chặn đường: khi luân hồi bật, gục lúc đang đánh = CHẾT THẬT (mục 53): `arenaFall` trả false để `beginLimbo` chạy ngay sau;
