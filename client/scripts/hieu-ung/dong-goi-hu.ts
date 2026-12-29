@@ -273,6 +273,9 @@ export function docNguon(dir: string = NGUON, thuU: ReadonlySet<number> = new Se
     >;
   };
   const out: HuNguon[] = [];
+  // mã xin thử mà không có trong gói (gõ sai, chưa duyệt bản nào): báo lỗi, kẻo đo nhầm bản T mà tưởng bản U
+  const la = [...thuU].filter((n) => !huDaDuyet(n) || !m.ma[`HU-${String(n).padStart(2, "0")}`]);
+  if (la.length > 0) throw new Error(`không có mã HU trong gói để lấy bản U: ${la.join(", ")}`);
   for (const ma of Object.keys(m.ma)
     .filter((k) => /^HU-\d+$/.test(k) && huDaDuyet(Number(k.slice(3))))
     .sort()) {
@@ -371,7 +374,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     );
     process.exit(1);
   }
-  const thuU = iU >= 0 ? new Set((process.argv[iU + 1] ?? "").split(",").map(Number)) : undefined;
+  const thuU =
+    iU >= 0
+      ? new Set((process.argv[iU + 1] ?? "").split(",").map((s) => Number(s.trim() || NaN)))
+      : undefined;
   const kh = ghi(ra ?? DICH, NGUON, ra === null, thuU);
   if (kh.loi.length > 0) {
     console.error(`Không đóng gói được (${kh.loi.length} lỗi):\n- ${kh.loi.join("\n- ")}`);
