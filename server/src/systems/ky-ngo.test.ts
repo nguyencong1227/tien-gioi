@@ -461,7 +461,7 @@ describe("kỳ ngộ: cô lập quái của trận (review C #3443)", () => {
         speed: 500,
         pierce: 0,
         bounce: 0,
-        effects: [],
+        effects: [{ status: "stun", chance: 1, ms: 1000, ratio: 0 }],
       } as unknown as SkillDef;
       (SKILL_BY_ID as Record<string, SkillDef>)[BOLT_ID] = boltDef;
       cc.skills.learned[BOLT_ID] = 1;
@@ -470,6 +470,7 @@ describe("kỳ ngộ: cô lập quái của trận (review C #3443)", () => {
       t.w.now += 10_000; // đủ thời gian đạn bay hết tầm
       tickPBolts(t.w);
       expect(t.dmgs.some((d) => d.target === id)).toBe(false);
+      expect(t.w.mctrl.get(id)!.st?.list ?? []).toEqual([]);
     });
   });
 });
