@@ -17,7 +17,7 @@ const diem = (f: Khung, nguong = 30) => {
 };
 
 describe.each([
-  ["HU-38", huyenBangChiU, 2],
+  ["HU-38", huyenBangChiU, 0],
   ["HU-48", loiDinhNhatMietU, 10],
 ] as [string, (k: number) => Khung, number][])("%s U: tia vừa vùng trúng", (_ma, ve, lech) => {
   const ds = Array.from({ length: 8 }, (_, k) => ve(k));
