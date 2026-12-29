@@ -252,7 +252,7 @@ export const TOWER_REWARD: Readonly<Record<TowerBand, Readonly<Record<TowerKind,
   thap: {
     lau_la: { coin: 150, items: [{ itemId: "dai_hoi_huyet_dan", qty: 1, chance: 0.5 }] },
     tinh_anh: {
-      coin: 220,
+      coin: 205,
       items: [
         { itemId: "dai_hoi_huyet_dan", qty: 1, chance: 0.5 },
         { itemId: "dai_hoi_linh_dan", qty: 1, chance: 0.3 },

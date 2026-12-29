@@ -29,12 +29,12 @@ const slot = (over: Partial<WorldBossSlot>): WorldBossSlot => ({
 });
 
 describe("perPlayerDps", () => {
-  it("Thiên Hàn Vương: DPS thật mỗi người ~457 (đo từ trận đội nhỏ x uptime), Hắc Giao thấp hơn; loài không phải trùm có bộ chiêu thì null", () => {
+  it("Thiên Hàn Vương: DPS thật mỗi người ~502 (đo từ trận đội nhỏ x uptime), Hắc Giao thấp hơn; loài không phải trùm có bộ chiêu thì null", () => {
     const han = perPlayerDps("thien_han_vuong")!;
     const giao = perPlayerDps("hac_giao")!;
-    // 24 hạt giống A đo: THV 456,7 (độ lệch ~1%), Hắc Giao 290,0 (~1%): khoảng +-1,5% quanh số đó (gom đủ `dpsRuns` trận ĐẠT, không phụ thuộc 4 hạt giống đầu)
-    expect(han).toBeGreaterThan(450);
-    expect(han).toBeLessThan(464);
+    // 24 hạt giống A đo: THV 502 (sau mục 128; trước 456,7) (độ lệch ~1%), Hắc Giao 290,0 (~1%): khoảng +-1,5% quanh số đó (gom đủ `dpsRuns` trận ĐẠT, không phụ thuộc 4 hạt giống đầu)
+    expect(han).toBeGreaterThan(495);
+    expect(han).toBeLessThan(510);
     expect(giao).toBeGreaterThan(285);
     expect(giao).toBeLessThan(295);
     expect(ASSUME_WORLD_BOSS.dpsRuns).toBe(8);
@@ -53,20 +53,20 @@ describe("measureSlot", () => {
     expect(r.dodgeMinutes[50]!).toBeCloseTo(t5 / 10, 9);
   });
 
-  it("hpMult tuyến tính: gấp đôi hệ số thì gấp đôi thời gian và ~gấp đôi số người tối thiểu; số cụ thể ở x35 (6 người, 50 người ~3,1 phút)", () => {
-    const a = measureSlot(slot({ hpMult: 35 }));
-    const b = measureSlot(slot({ hpMult: 70 }));
+  it("hpMult tuyến tính: gấp đôi hệ số thì gấp đôi thời gian và ~gấp đôi số người tối thiểu; số cụ thể ở x38 (6 người, 50 người ~3,1 phút)", () => {
+    const a = measureSlot(slot({ hpMult: 38 }));
+    const b = measureSlot(slot({ hpMult: 76 }));
     expect(b.dodgeMinutes[20]!).toBeCloseTo(a.dodgeMinutes[20]! * 2, 9);
     expect(a.minPlayers).toBe(6);
-    expect(b.minPlayers).toBe(11); // 8,61 triệu máu / (~457 x 1800 giây) = 10,5 -> 11
+    expect(b.minPlayers).toBe(11); // 9,35 triệu máu / (~502 x 1800 giây) = 10,3 -> 11
     expect(a.dodgeMinutes[50]!).toBeGreaterThan(3);
     expect(a.dodgeMinutes[50]!).toBeLessThan(3.3);
     expect(a.dodgeMinutes[5]!).toBeGreaterThan(30); // 5 người né hoàn hảo vẫn KHÔNG kịp 30 phút
   });
 
   it("thời lượng dài hơn thì cần ÍT người hơn (cùng hệ số)", () => {
-    const short = measureSlot(slot({ hpMult: 35, durationMin: 30 }));
-    const long = measureSlot(slot({ hpMult: 35, durationMin: 60 }));
+    const short = measureSlot(slot({ hpMult: 38, durationMin: 30 }));
+    const long = measureSlot(slot({ hpMult: 38, durationMin: 60 }));
     expect(long.minPlayers!).toBeLessThan(short.minPlayers!);
   });
 
@@ -86,7 +86,7 @@ describe("measureSlot", () => {
 
 describe("thưởng quy ra phút săn", () => {
   it("săn tốt nhất ở bậc 18 ~396 tu vi / phút, bậc 15 ~536; thưởng một người = quỹ / số người / tu vi mỗi phút (số tính tay)", () => {
-    const han = measureSlot(slot({ hpMult: 35 }));
+    const han = measureSlot(slot({ hpMult: 38 }));
     expect(han.huntExpPerMin).toBeGreaterThan(380);
     expect(han.huntExpPerMin).toBeLessThan(415);
     expect(han.expEquivMinutes[10]!).toBeCloseTo(70_000 / 10 / han.huntExpPerMin, 9);
@@ -101,32 +101,32 @@ describe("thưởng quy ra phút săn", () => {
 
   it("quỹ quá nhỏ (khung mẫu 1000 tu vi) hoặc quá lớn bị bắt; trong khoảng 12-25 phút thì đạt", () => {
     const tiny = worldBossBalanceViolations([
-      measureSlot(slot({ hpMult: 35, reward: { exp: 1000, coin: 200 } })),
+      measureSlot(slot({ hpMult: 38, reward: { exp: 1000, coin: 200 } })),
     ]).join("\n");
     expect(tiny).toContain("thưởng tu vi của một người");
     const huge = worldBossBalanceViolations([
-      measureSlot(slot({ hpMult: 35, reward: { exp: 400_000, coin: 50_000 } })),
+      measureSlot(slot({ hpMult: 38, reward: { exp: 400_000, coin: 50_000 } })),
     ]).join("\n");
     expect(huge).toContain("thưởng tu vi của một người");
     expect(
       worldBossBalanceViolations([
-        measureSlot(slot({ hpMult: 35, reward: { exp: 60_000, coin: 50_000 } })),
+        measureSlot(slot({ hpMult: 38, reward: { exp: 60_000, coin: 50_000 } })),
       ]),
     ).toEqual([]);
     expect(
       worldBossBalanceViolations([
-        measureSlot(slot({ hpMult: 35, reward: { exp: 95_000, coin: 50_000 } })),
+        measureSlot(slot({ hpMult: 38, reward: { exp: 95_000, coin: 50_000 } })),
       ]),
     ).toEqual([]);
   });
 });
 
 describe("worldBossBalanceViolations", () => {
-  it("máu gốc (quá dễ) vi phạm cả hai mục tiêu; x35 đạt; x200 (quá khó) bị bắt", () => {
+  it("máu gốc (quá dễ) vi phạm cả hai mục tiêu; x38 đạt; x200 (quá khó) bị bắt", () => {
     const easy = worldBossBalanceViolations([measureSlot(slot({ hpMult: undefined }))]).join("\n");
     expect(easy).toContain("cần ít nhất 1 người");
     expect(easy).toContain("đội 50 người hạ trong");
-    expect(worldBossBalanceViolations([measureSlot(slot({ hpMult: 35 }))])).toEqual([]);
+    expect(worldBossBalanceViolations([measureSlot(slot({ hpMult: 38 }))])).toEqual([]);
     const hard = worldBossBalanceViolations([measureSlot(slot({ hpMult: 200 }))]).join("\n");
     expect(hard).toContain("cần ít nhất");
     expect(hard).not.toContain("đội 50 người hạ trong");
@@ -149,7 +149,7 @@ describe("renderWorldBossBalance", () => {
   });
   it("có lịch: bảng có id khung, trùm, người tối thiểu, hai mô hình; vi phạm hiện kèm tên khung", () => {
     const md = renderWorldBossBalance([
-      slot({ id: "mau_kho", hpMult: 35 }),
+      slot({ id: "mau_kho", hpMult: 38 }),
       slot({ id: "mau_de" }),
     ]);
     expect(md).toContain("| mau_kho |");
@@ -189,7 +189,7 @@ describe("đơn vị và biên của số đo (bản vá B, review #1238)", () =
   });
 
   it("Linh thạch / phút săn = tổng Linh thạch kỳ vọng một con / giây mỗi con x 60 (đơn vị phút); quỹ Linh thạch / số người / giá trị đó", () => {
-    const row = measureSlot(slot({ hpMult: 35 }));
+    const row = measureSlot(slot({ hpMult: 38 }));
     const def = BOSSES.find((b) => b.kind === base.boss)!;
     const { realm, tier } = bossStep(def);
     const opt = bestOption(realm, tier);
@@ -203,14 +203,14 @@ describe("đơn vị và biên của số đo (bản vá B, review #1238)", () =
   });
 
   describe("worldBossBalanceViolations: biên của mục tiêu (hàng dựng từ số đo thật, ghi đè từng trường)", () => {
-    const real = measureSlot(slot({ hpMult: 35 }));
+    const real = measureSlot(slot({ hpMult: 38 }));
     const bad = (over: Partial<WorldBossRow>) => worldBossBalanceViolations([{ ...real, ...over }]);
     const eq10 = (m: number) => ({
       ...real.expEquivMinutes,
       [ASSUME_WORLD_BOSS.typicalPlayers]: m,
     });
 
-    it("số liệu thật của khung x35 đạt (nền đối chứng cho các ca dưới)", () => {
+    it("số liệu thật của khung x38 đạt (nền đối chứng cho các ca dưới)", () => {
       expect(bad({})).toEqual([]);
     });
 

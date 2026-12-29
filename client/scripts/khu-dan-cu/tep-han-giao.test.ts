@@ -2,7 +2,7 @@
 import { GameMap, TILE, mapDefFromTiled } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
 import { checkTiledMapComplete } from "../../../server/src/systems/map-visual-checks";
-import * as P from "./phac-han-giao";
+import * as P from "./phac-han-giao-rong";
 import { gopO, tepBanDo } from "./tep-han-giao";
 
 const map = new GameMap(mapDefFromTiled(tepBanDo(), TILE));
@@ -24,8 +24,8 @@ describe("tệp Tiled Hàn Giao Lĩnh", () => {
   });
 
   it("vùng an toàn là đúng hình trại; chỗ hiện ra ở cổng đứng được; bốn NPC đứng trong trại", () => {
-    expect(map.inTown(giua(104), giua(88))).toBe(true);
-    expect(map.inTown(giua(90), giua(89))).toBe(false); // ngoài cửa tây
+    expect(map.inTown(giua(P.OX + 104), giua(P.OY + 88))).toBe(true);
+    expect(map.inTown(giua(P.OX + 90), giua(P.OY + 89))).toBe(false); // ngoài cửa tây
     const c = map.def.portals![0]!;
     expect([c.toMap, c.toPortal]).toEqual(["trieu_khu", "trieu_khu_tay"]);
     expect(map.circleBlocked(c.spawn.x, c.spawn.y, 14)).toBe(false);

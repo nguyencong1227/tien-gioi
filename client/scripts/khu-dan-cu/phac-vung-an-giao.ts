@@ -5,6 +5,7 @@
  */
 import { BLOCKING, T } from "@tien-gioi/shared";
 import { bam } from "../canh-quan/net.mjs";
+import { OX, OY } from "./phac-han-giao-rong";
 
 export const W = 48;
 export const H = 56;
@@ -42,11 +43,11 @@ export const DO: readonly (readonly [ten: string, cho: Diem, p: readonly (number
 
 /** Năm chỗ ứng viên của lối vào trên bản đồ Hàn Giao Lĩnh (ô, chân hình khe nứt), cùng một hình; người chơi đứng cách một ô về phía nam. */
 export const KHE: readonly (readonly [noi: string, cho: Diem])[] = [
-  ["Thung lũng Mộ Rồng", [27.5, 13]],
-  ["Cao nguyên Gọi Triều", [74.5, 7]],
-  ["Đầm Sen Lạnh", [116.5, 39]],
-  ["Bờ hồ tây", [20.5, 59]],
-  ["Bờ hồ đông", [87.5, 65]],
+  ["Thung lũng Mộ Rồng", [27.5 + OX, 13 + OY]],
+  ["Cao nguyên Gọi Triều", [74.5 + OX, 7 + OY]],
+  ["Đầm Sen Lạnh", [116.5 + OX, 39 + OY]],
+  ["Bờ hồ tây", [20.5 + OX, 59 + OY]],
+  ["Bờ hồ đông", [87.5 + OX, 65 + OY]],
 ];
 
 const bau = (x: number, y: number, [cx, cy]: Diem, rx: number, ry: number) =>
