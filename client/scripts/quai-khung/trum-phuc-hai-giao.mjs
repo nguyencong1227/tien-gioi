@@ -1,10 +1,9 @@
-// Phúc Hải Giao (HG-04), 138x100: TRÙM Cao nguyên Gọi Triều ở Hàn Giao Lĩnh (#3434), CHỜ DUYỆT, chưa vào game; mã và số đo còn chờ bảng #3425.
+// Phúc Hải Giao (T-33), 138x100: TRÙM Cao nguyên Gọi Triều ở Hàn Giao Lĩnh (#3434), CHỜ DUYỆT, chưa vào game; mã và số đo còn chờ bảng #3425.
 // Giao khổng lồ KHÔNG chân, KHÔNG sừng: thân lục ngọc xám nhô thành từng khúc như sóng, vây BUỒM hổ phách dựng dọc lưng, vây má xoè, râu trê, hàm rộng. Chỗ nó nằm đất đóng băng thành hình vảy.
 // Đánh: dựng cổ rồi quật cả đầu xuống đất, băng vỡ toé. Động tác riêng: BĂNG LÂN PHONG HẢI, giương hết buồm, các tấm băng hình vảy trồi lên thành hàng hai phía. Chết: đổ dài, buồm xẹp.
 import { bam, tong, Tranh } from "../so-sanh-opus-56/net.mjs";
 import { lop } from "./bon-chan.mjs";
 import { veDauGiao, veMatGiao } from "./xuong-giao.mjs";
-import { theMoi } from "./xuong-nguoi.mjs";
 import { bongRan, phaCua, toThan, xuongRan } from "./xuong-ran.mjs";
 
 const W = 138;
@@ -314,8 +313,8 @@ function banLan(v, n, truoc) {
 }
 
 export const PHUC_HAI_GIAO = {
-  ma: "HG-04",
-  the: { ...theMoi("HG-04", "Phúc Hải Giao", W, H), nhom: "T" },
+  ma: "T-33",
+  the: { doi_tuong: "Phúc Hải Giao", nhom: "T" },
   w: W,
   h: H,
   rieng: "Băng Lân Phong Hải",
