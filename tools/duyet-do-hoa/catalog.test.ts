@@ -52,6 +52,26 @@ describe("catalog", () => {
     expect(c.nhom[0].ma).toEqual(["NV-01", "NV-02"]);
   });
 
+  it("catalogForClient: tham số `hidden` bỏ mã khỏi `the` và `ma` nhóm, giữ nguyên nhóm (idx)", () => {
+    const c = catalogForClient(buildCatalog(fixtureJson()), [], new Set(["NV-01"]));
+    expect(Object.keys(c.the)).toEqual(["NV-02", "VP-01"]); // NV-01 bị lọc khỏi `the`
+    expect(c.nhom[0].ma).toEqual(["NV-02"]); // lọc theo trong `ma` nhóm
+    expect(c.nhom.map((g: { idx: number }) => g.idx)).toEqual([0, 1]); // KHÔNG bỏ / đổi thứ tự nhóm
+  });
+
+  it("catalogForClient: mã ẩn mặc định (mục 123) ẩn CD-01 khỏi trang dù dữ liệu có thẻ đó", () => {
+    const j = fixtureJson();
+    j.nhom[0].ma.push({
+      ma: "CD-01",
+      doi_tuong: "Chân dung hộp thoại cũ",
+      hien_tai: { anh: "duyet/CD-01/hien-tai.png" },
+    });
+    const c = catalogForClient(buildCatalog(j)); // dùng HIDDEN_CODES mặc định
+    expect(c.the["CD-01"]).toBeUndefined();
+    expect(Object.keys(c.the)).toEqual(["NV-01", "NV-02", "VP-01"]);
+    expect(c.nhom[0].ma).toEqual(["NV-01", "NV-02"]); // CD-01 đã thêm vào nhóm A nhưng bị lọc
+  });
+
   it("duyet.json THẬT của repo (#1476): dựng được, 383 mã duy nhất, KHÔNG phương án gói ngoài, mọi hình hiện tại là tệp có thật trong repo", async () => {
     const real = JSON.parse(await fs.readFile(REAL, "utf8"));
     const c = buildCatalog(real);

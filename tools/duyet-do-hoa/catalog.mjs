@@ -4,6 +4,8 @@
 // Mỗi mã (NV-01, NPC-16, VP-...) ở đây chỉ có hình HIỆN TẠI; phương án duy nhất để chọn là bản TỰ LÀM của Dev I, gộp vào sau bởi `tu-lam.mjs` (QUYET_DINH_M3 mục 95: gỡ hết phương án
 // lấy từ gói ngoài). Mã duy nhất nhưng `id` của NHÓM thì KHÔNG (nhiều nhóm cùng id "14"), nên nhóm được định danh bằng VỊ TRÍ (`idx`).
 
+import { HIDDEN_CODES } from "./ma-an.mjs";
+
 /** Đuôi ảnh được phép phục vụ (cũng là lớp chặn cuối của `images.mjs`). */
 export const IMAGE_EXTENSIONS = Object.freeze([".png", ".jpg", ".jpeg", ".webp", ".gif"]);
 
@@ -75,13 +77,16 @@ export function buildCatalog(json) {
 
 /**
  * Bản gửi cho trình duyệt: danh mục không kèm Map (mỗi mã nằm trong `the`, tra theo mã ở phía trang). `tuLamLoi` = các dòng lỗi của manifest bản tự làm (`tu-lam.mjs`), trang hiện ở đầu để
- * Dev I thấy ngay mã nào hỏng.
+ * Dev I thấy ngay mã nào hỏng. `hidden` = các mã ẩn (mục 123): bỏ khỏi `the` và khỏi `ma` từng nhóm nên thẻ ẩn KHÔNG hiện trên trang; giữ nguyên các nhóm (không bỏ nhóm) để `idx` vẫn khớp vị trí.
  */
-export function catalogForClient(catalog, tuLamLoi = []) {
+export function catalogForClient(catalog, tuLamLoi = [], hidden = HIDDEN_CODES) {
+  const the = {};
+  for (const [ma, thẻ] of catalog.codes) if (!hidden.has(ma)) the[ma] = thẻ;
+  const nhom = catalog.nhom.map((g) => ({ ...g, ma: g.ma.filter((m) => !hidden.has(m)) }));
   return {
     phien_ban: catalog.phien_ban,
-    nhom: catalog.nhom,
-    the: Object.fromEntries(catalog.codes),
+    nhom,
+    the,
     tu_lam_loi: tuLamLoi,
   };
 }
