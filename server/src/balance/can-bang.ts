@@ -35,6 +35,7 @@ import { renderQuestReward } from "./quest-reward";
 import { renderThapBalance } from "./thap";
 import { renderBossBalance } from "./trum";
 import { renderWorldBossBalance } from "./trum-the-gioi";
+import { renderTheCucEconomy } from "./the-cuc-kinh-te";
 import { renderSkillBalanceMarkdown } from "./skills-model";
 import { renderSkillDpsMarkdown } from "./skills-dps";
 import { PK_TARGET_SECONDS, representativeLevels, summarizeDuels } from "./pk";
@@ -501,6 +502,8 @@ ${renderSectEconomy()}
 ${renderBossBalance()}
 
 ${renderWorldBossBalance()}
+
+${renderTheCucEconomy()}
 
 ${renderAmbushBalance()}
 
