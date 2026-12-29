@@ -10,6 +10,8 @@ import type { AvatarAnchors } from "./anchors";
 export const CHIBI_TOP_ABOVE_GROUND = 40;
 /** Vị trí nhãn tên (đáy chữ) so với root của người chơi khi không có phần cao thêm. */
 export const PLAYER_LABEL_Y = -54;
+/** Mép trên thanh máu người chơi (px phía TRÊN gốc, chưa cộng `extraH`). */
+export const PLAYER_BAR_Y = 30;
 
 export interface AvatarOffsets {
   /** y của sprite trong root (sprite gốc giữa ô): chân khớp mặt đất `BODY_FOOT_Y`. */

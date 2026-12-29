@@ -367,7 +367,7 @@ import {
   type AvatarUser,
 } from "../gfx/avatar/avatar-controller";
 import { NO_PAD } from "../gfx/avatar/compose";
-import { PLAYER_LABEL_Y, occlusionSize } from "../gfx/avatar/avatar-offsets";
+import { PLAYER_BAR_Y, PLAYER_LABEL_Y, occlusionSize } from "../gfx/avatar/avatar-offsets";
 import {
   BODY_FOOT_Y,
   bodyOffsets,
@@ -401,7 +401,6 @@ import {
   eliteAuraDims,
   eliteAuraPulse,
   eliteBarWidth,
-  eliteLabelText,
   eliteName,
   eliteSightText,
   isElite,
@@ -582,6 +581,8 @@ interface Entity {
   /** Tinh anh (M7.3 bước 6, `Monster.elite`): cờ đã áp dụng + vầng sáng dưới chân (dựng lười một lần, `elite.ts`) */
   elite?: boolean;
   eliteAura?: Phaser.GameObjects.Ellipse;
+  /** Nét sáng bên trong vầng của tinh anh, cùng nhịp với `eliteAura`. */
+  eliteRing?: Phaser.GameObjects.Ellipse;
   /** Vầng giáp của TRÙM đang có giáp (`bossArmor`, T4 #873): vòng tròn bao quanh thân, dựng lười, ẩn khi giáp hết */
   armorAura?: Phaser.GameObjects.Arc;
   /** Huy hiệu trạng thái có hại trên đầu quái (M7.7 bước 3b, #508): Graphics dựng lười, mặt nạ `Monster.fx` đã vẽ và số chấm */
@@ -3550,16 +3551,14 @@ export class WorldScene extends Phaser.Scene {
     this.syncTargetInfo(id, e, r);
   }
 
-  /** Tên + khí huyết (%) nhỏ ngay trên vòng đánh dấu: người chơi thấy rõ mình đang nhắm ai (mục 26). Chỉ vẽ lại chữ khi nội dung đổi. */
+  /** Tên nhỏ ngay trên vòng đánh dấu: người chơi thấy rõ mình đang nhắm ai. Máu xem ở thanh máu, luôn hiện khi đang nhắm (mục 124). Chỉ vẽ lại chữ khi nội dung đổi. */
   private syncTargetInfo(id: string, e: Entity, ringR: number) {
     const isPlayer = id.startsWith(WorldScene.PLAYER_TARGET);
-    const st: any = isPlayer
-      ? this.state.players.get(id.slice(WorldScene.PLAYER_TARGET.length))
-      : this.state.monsters.get(id);
-    const hpMax = Number(st?.maxHp);
-    const pct =
-      hpMax > 0 ? Math.max(0, Math.min(100, Math.round((Number(st?.hp) / hpMax) * 100))) : null;
-    const key = `${id}|${pct}|${this.lockedTargetId === id ? "" : "?"}`;
+    // Trùm đã có tên cố định đúng chỗ này: thêm nhãn nữa là hai tên đè nhau
+    if (!isPlayer && e.label) {
+      this.targetInfo?.setVisible(false);
+      return;
+    }
     if (!this.targetInfo) {
       this.targetInfo = this.add
         .text(0, 0, "", {
@@ -3572,14 +3571,17 @@ export class WorldScene extends Phaser.Scene {
         .setOrigin(0.5, 1)
         .setDepth(this.map.worldH + 1);
     }
-    if (key !== this.targetInfoKey) {
-      this.targetInfoKey = key;
-      this.targetInfo.setText(
-        pct === null ? this.targetName(id) : `${this.targetName(id)} · ${pct}%`,
-      );
+    // Tinh anh cũng chỉ ghi tên loài: dấu hiệu là vòng sáng dưới chân (mục 125)
+    const name = isPlayer
+      ? this.targetName(id)
+      : (MONSTER_BY_ID[e.monKind ?? ""]?.name ?? "Mục tiêu");
+    if (name !== this.targetInfoKey) {
+      this.targetInfoKey = name;
+      this.targetInfo.setText(name);
     }
+    const barTop = isPlayer ? PLAYER_BAR_Y + (e.bodyExtraH ?? 0) : 0;
     this.targetInfo
-      .setPosition(e.root.x, e.root.y - targetLabelRise(ringR, e.pipTop ?? 0))
+      .setPosition(e.root.x, e.root.y - targetLabelRise(ringR, e.pipTop ?? 0, barTop))
       .setVisible(true);
   }
 
@@ -6056,9 +6058,9 @@ export class WorldScene extends Phaser.Scene {
         e,
         p.hp / p.maxHp,
         isMe ? 0x6ad06a : 0xd0a040,
-        -30 - (e.bodyExtraH ?? 0),
+        -PLAYER_BAR_Y - (e.bodyExtraH ?? 0),
         28,
-        p.hp < p.maxHp,
+        p.hp < p.maxHp || this.lockedTargetId === WorldScene.PLAYER_TARGET + id,
       );
 
       // Cập nhật máu đối thủ trong HUD quyết đấu nếu đang trong trận PK (M3.5, #218)
@@ -6184,6 +6186,7 @@ export class WorldScene extends Phaser.Scene {
         // Nhịp chung của cảnh (không tween riêng từng con); giảm chuyển động thì đứng yên
         const pulse = eliteAuraPulse(this.auraWave, animReducedMotion());
         e.eliteAura.setScale(pulse.scale).setAlpha(pulse.alpha);
+        e.eliteRing?.setScale(pulse.scale).setAlpha(pulse.alpha);
       }
       if (elite) this.hintEliteParty(m.kind, def.name);
       // Tinh anh: thanh máu to hơn, màu cam viền vàng, LUÔN hiện (kể cả khi đầy) để thấy từ xa
@@ -6193,12 +6196,12 @@ export class WorldScene extends Phaser.Scene {
         elite ? ELITE_STYLE.bar : 0xc0392b,
         -def.radius - 10,
         elite ? eliteBarWidth(def.radius) : Math.max(24, def.radius * 2),
-        elite || m.hp < m.maxHp,
+        elite || m.hp < m.maxHp || this.lockedTargetId === id, // đang nhắm thì thấy thanh cả khi đầy máu (mục 124)
         elite,
       );
       // hình trạng thái (TR) thay chấm của trạng thái ĐÃ có hình; phần còn lại giữ chấm
       const trReady = this.trLayer.sync(e.root, typeof m.fx === "number" ? m.fx : 0, def.radius);
-      this.syncMonsterStatus(e, m.fx, m.mark, def.radius, !!def.boss || elite, trReady);
+      this.syncMonsterStatus(e, m.fx, m.mark, def.radius, !!def.boss, trReady);
       if (def.boss) this.syncBossArmor(e, id, def.radius);
     });
     for (const [id, e] of this.monsters) {
@@ -6683,48 +6686,25 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /**
-   * Bật / tắt dấu hiệu tinh anh trên một con quái (M7.3 bước 6, `Monster.elite`; nhìn rõ từ xa vì từ Kim Đan tinh anh hạ được cả người đứng yên): vầng sáng cam dưới chân
-   * (dựng lười MỘT lần, chèn dưới sprite), chữ vàng "★ <tên> tinh anh" trên đầu (dùng lại nhãn của trùm nếu có). Cờ chỉ đổi hiếm (đặt một lần lúc sinh) nên chỗ này không nóng.
-   * Reset khoá vẽ thanh máu / chấm trạng thái để vẽ lại đúng kiểu và độ cao nhãn mới.
+   * Bật / tắt dấu hiệu tinh anh trên một con quái (M7.3 bước 6, `Monster.elite`): vòng sáng dưới chân (dựng lười MỘT lần, chèn dưới sprite) và thanh máu to luôn hiện.
+   * KHÔNG có chữ trên đầu (QUYET_DINH_M3 mục 125), nên vòng gồm nền cam viền sẫm + nét sáng bên trong để thấy trên mọi nền đất. Cờ chỉ đổi hiếm (đặt một lần lúc sinh) nên chỗ này không nóng.
    */
   private setMonsterElite(e: Entity, def: MonsterKind, elite: boolean) {
     e.elite = elite;
-    e.lastBarKey = undefined;
-    e.lastFx = undefined;
-    if (elite) {
-      if (!e.eliteAura) {
-        const d = eliteAuraDims(def.radius);
-        e.eliteAura = this.add
-          .ellipse(0, d.y, d.w, d.h, ELITE_STYLE.auraFill, 0.5)
-          .setStrokeStyle(2, ELITE_STYLE.auraLine, 0.95);
-        e.root.addAt(e.eliteAura, 1); // dưới sprite, trên bóng
-      }
-      e.eliteAura.setVisible(true);
-      const text = eliteLabelText(def.name);
-      if (e.label) {
-        e.label.setText(text).setColor(ELITE_STYLE.label);
-      } else {
-        e.label = this.add
-          .text(0, -def.radius - 22, text, {
-            fontFamily: '"Noto Serif", Georgia, serif',
-            fontSize: "13px",
-            color: ELITE_STYLE.label,
-            stroke: "#000",
-            strokeThickness: 3,
-          })
-          .setOrigin(0.5);
-        e.root.add(e.label);
-      }
-    } else {
-      e.eliteAura?.setVisible(false);
-      if (e.label) {
-        if (def.boss) e.label.setText(def.name).setColor("#ffb0a0");
-        else {
-          e.label.destroy();
-          e.label = undefined;
-        }
-      }
+    e.lastBarKey = undefined; // thanh máu vẽ lại đúng kiểu
+    if (elite && !e.eliteAura) {
+      const d = eliteAuraDims(def.radius);
+      e.eliteAura = this.add
+        .ellipse(0, d.y, d.w, d.h, ELITE_STYLE.auraFill, 0.55)
+        .setStrokeStyle(3, ELITE_STYLE.auraEdge, 1);
+      e.eliteRing = this.add
+        .ellipse(0, d.y, d.w - 5, d.h - 5)
+        .setStrokeStyle(2, ELITE_STYLE.auraLine, 1);
+      e.root.addAt(e.eliteAura, 1); // dưới sprite, trên bóng
+      e.root.addAt(e.eliteRing, 2);
     }
+    e.eliteAura?.setVisible(elite);
+    e.eliteRing?.setVisible(elite);
   }
 
   /**
