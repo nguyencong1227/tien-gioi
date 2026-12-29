@@ -25,6 +25,8 @@ const diem = (s: Mat) =>
   });
 /** Hai màu bóng tiếp đất (trên cỏ, trên sân đá): được loang tới mép khung. */
 const BONG = new Set([0x5c8244, 0x7c7660]);
+/** Cỏ mọc sát chân: không tính vào bề rộng chân. */
+const CO = new Set([0x46702e, 0x6a983c, 0x98c058]);
 const sang = (c: number) => ((c >> 16) & 255) + ((c >> 8) & 255) + (c & 255);
 
 describe("đồ cảnh năm khu mới của Lạc Hà (#3483)", () => {
@@ -62,12 +64,21 @@ describe("đồ cảnh năm khu mới của Lạc Hà (#3483)", () => {
       }
   }); // prettier-ignore
 
-  it("ô chặn không rộng hơn hình", () => {
-    for (const [ten, { ve, chan }] of LOAI) {
-      const { s } = ve(0, 0);
-      expect(chan[0] * 16, ten).toBeLessThanOrEqual(s.w);
-      expect(chan[1] * 16, ten).toBeLessThanOrEqual(s.h);
-      expect(chan[0] === 0, ten).toBe(chan[1] === 0);
-    }
-  });
+  /** Cọc chống cành và rễ nổi thò xa thân: người chơi đi đè lên được, chỉ thân là chặn. */
+  const CHAN_THO = new Set(["dao_co_thu", "hoe_rong"]);
+  it.each(LOAI)("%s: ô chặn khớp bề rộng chân ở mọi dáng, không thừa không thiếu", (t, { dang, mau, ve, chan }) => {
+    expect(chan[0] === 0).toBe(chan[1] === 0);
+    if (!chan[0]) return;
+    for (let m = 0; m < mau; m++)
+      for (let d = 0; d < dang; d++) {
+        const { s } = ve(m, d);
+        const xs: number[] = [];
+        for (let y = s.h - 6; y < s.h; y++) for (let x = 0; x < s.w; x++) if (s.alpha(x, y) && !BONG.has(s.rgb(x, y)) && !CO.has(s.rgb(x, y))) xs.push(x); // prettier-ignore
+        // điểm chân lòi ra ngoài ô chặn (dương) hoặc chặn thừa ra ngoài chân (âm), tính mỗi bên
+        const du = (Math.max(...xs) - Math.min(...xs) + 1 - chan[0] * 16) / 2;
+        expect(du, `${m}/${d}`).toBeLessThanOrEqual(CHAN_THO.has(t) ? 12 : 3);
+        expect(du, `${m}/${d}`).toBeGreaterThanOrEqual(-5);
+        expect(chan[1] * 16).toBeLessThanOrEqual(s.h);
+      }
+  }); // prettier-ignore
 });
