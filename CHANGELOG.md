@@ -21,6 +21,7 @@
 - **Bản vẽ năm trùm Hàn Giao Lĩnh (M, #3434; đã duyệt, hiện trong game khi bản đồ có dữ liệu):** Ngư Nhân Thống Lĩnh, Trấn Uyên Giao, Hải Ca Ngư Cơ, Phúc Hải Giao, Giao Thủ Mộ (tên tạm), mỗi trùm 39 khung; ảnh mẫu ở `docs/screenshots/han-giao/`.
 - **Gói khung tĩnh cho mười loài Hàn Giao Lĩnh (I, #3478; chưa thấy trong game tới khi có dữ liệu và bản đồ):** năm quái thường và năm trùm đã duyệt có đủ khung đi, đánh, trúng đòn, gục, dùng khi bộ nhiều khung chưa tải xong.
 - **Bản vẽ bảy quái thường Hàn Giao Lĩnh (I, #3440; CHƯA vào game):** Hàn Sơn Quỷ, Cổ Ấn Linh, Trấn Môn Thạch Tướng, Bối Sơn Quy, Liệt Không Ưng đã duyệt (mục 127), hình đã vào bộ quái nhiều khung, chờ dữ liệu và bản đồ; Tiểu Hàn Giao, Thanh Lân Giao chờ duyệt. Mỗi con 39 khung; ảnh mẫu ở `docs/screenshots/han-giao/`.
+- **Bản vẽ Động phủ (N, #3496; mục 121 B3; chờ duyệt, CHƯA vào game):** phòng riêng một người với bốn luống linh dược (trống / mọc / chín, cây non mỗi loài một dáng), rãnh nước có phiến đá bắc qua, rương cất đồ, đài bế quan (thẻ KC-42, KC-43) và Thạch Quản Sự (tên tạm), người giữ sổ dẫn vào, đứng thở 8 khung và giơ lệnh bài mở cửa đá 8 khung (thẻ NPC-72, NPC-72-DT).
 - **Bản vẽ bốn người ở trại Hàn Giao Lĩnh (J, #3426; chờ duyệt, CHƯA vào game):** Hàn Lão Cô, Đỗ Tam, Liên Châu, Mạc Hải (tên tạm), mỗi người đứng thở 8 khung và một động tác riêng 8 khung; thẻ NPC-68..71 trên trang duyệt.
 
 ## [0.7.5] — 29/12/2026

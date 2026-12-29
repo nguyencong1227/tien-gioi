@@ -26,6 +26,19 @@ Nguồn: `world/the_cuc` (15 mục).
 - Đợt đầu bốn loại: **thú triều** đánh một trấn (quái tràn tới rìa trấn, thưởng theo đóng góp, trấn vẫn an toàn); **huyết nguyệt** (quái mạnh hơn, rơi nhiều hơn); **bảo vật xuất thế** (một điểm trên bản đồ, đánh trùm giữ); **lễ hội** vùng (NPC, cửa hàng tạm).
 - Lịch và chia thưởng dùng lại cách của trùm thế giới (`Hub.worldBoss`: ghi sổ trước khi trao). Cờ `THE_CUC`.
 
+### B2.1 Thú triều (đề xuất, chưa viết mã)
+
+Lịch và lời báo đã có (`theCucAt`, sự kiện `thu_trieu_lac_ha`, cờ `THE_CUC`). Phần còn lại chỉ chạy trong phòng của `mapId`; mỗi bản đồ một phòng nên sổ nằm trong `TheCucRuntime`, không cần `Hub`.
+
+- **Ba đợt quái** sinh lúc bắt đầu, phút thứ 7 và phút thứ 14, ngay ngoài rìa trấn (`inTown` sai, ô không chặn). Quái không bước vào trấn (luật có sẵn), đợt cuối có một con đầu đàn (không phải trùm thế giới).
+- **Loài:** quái thường đã có ở bản đồ đó (bậc hợp bản đồ), không thêm loài. Số con mỗi đợt tăng theo số người trong phòng, có trần (đề xuất 6 + 2 mỗi người, tối đa 30) để giữ ngân sách tick và băng thông.
+- **Quái thú triều** không hồi sinh, không chiếm chỗ `monsterCap` (`topUpMonsters` bỏ qua chúng khi đếm, như trùm thế giới), không rơi đồ, không cho tu vi, không tính nhiệm vụ: thưởng chỉ đi một đường, tránh cày. Đánh chết người chơi thì như quái thường. Hết giờ thì quái còn lại biến mất.
+- **Đóng góp** ghi theo linh hồn: sát thương thật trừ vào máu (không tính phần thừa). Đủ ngưỡng: tổng sát thương ít nhất bằng máu của hai con quái đợt đầu.
+- **Thưởng** một lần mỗi linh hồn mỗi lượt khi thắng (hạ hết đợt cuối): tu vi tối đa `KY_NGO_TU_VI_PCT_MAX` (2%) thanh bậc và tối đa 20 Linh thạch qua `changeCoin`. Ghi đã nhận TRƯỚC khi trao. Thua (hết giờ): không thưởng, không phạt.
+- **Người ở ngoài phòng** (qua cổng, rớt mạng) lúc chốt: mất phần thưởng.
+- **Khởi động lại giữa lượt:** phòng dựng sau giờ bắt đầu thì bỏ lượt đó (như trùm thế giới), không sinh lại, không thưởng bù.
+- **Kiểm:** test đơn vị (không quái vào trấn; quái không rơi đồ / tu vi; thưởng một lần; phòng dựng giữa lượt); `npm run bench` không đổi khi cờ tắt; D mô phỏng thu nhập trước khi bật ở bản thật.
+
 ## B3. Động phủ
 
 Nguồn: `encounters/dong_phu`.
