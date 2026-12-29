@@ -34,7 +34,7 @@ export function sanitizeThanThuc(raw: unknown, lifeId: string): ThanThucSave {
   const r = (raw !== null && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const data = sanitizeThanThucData(raw);
   const today: Record<string, number> = {};
-  if (r.today !== null && typeof r.today === "object")
+  if (r.today !== null && typeof r.today === "object" && !Array.isArray(r.today))
     for (const [k, v] of Object.entries(r.today).slice(0, TODAY_KEYS_MAX))
       // số âm trong sổ ngày sẽ nới trần: coi như chưa cộng
       if (k.length <= 32 && typeof v === "number" && Number.isFinite(v) && v > 0) today[k] = v;

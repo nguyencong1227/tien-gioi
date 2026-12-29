@@ -11,6 +11,7 @@ import { chargerStep } from "./charge";
 import { dealMonsterDamage, hurtPlayer } from "./combat";
 import { tickMonsters } from "./monsters";
 import { fireBolts, tickPBolts } from "./pbolt";
+import { applyRebirth, beginLimbo } from "./reincarnation";
 import { slamStep } from "./slam";
 import {
   KY_NGO_FIGHT_LEASH,
@@ -586,6 +587,16 @@ describe("đoạt xá: thần thức / đạo tâm (#3408)", () => {
     expect(thanThucOf(s.c)).toMatchObject({ thanThuc: 0, daoTam: 8, today: { thanThuc: 2 } });
     expect(thanThucOf(s.c).daoTam).toBe(8);
     expect(s.c.save.thanThuc).toMatchObject({ life: "kiep-2", daoTam: 8 });
+  });
+
+  it("đầu thai tại chỗ: gửi phần giữ lại cho chủ và ghi vào hồ sơ theo kiếp mới", () => {
+    const s = setupDx();
+    thanThucOf(s.c).thanThuc = 7;
+    thanThucOf(s.c).daoTam = 40;
+    beginLimbo(s.w, "s", s.p, s.c);
+    applyRebirth(s.w, "s", s.p, s.c, { origin: s.c.origin, keep: [] });
+    expect(s.thanThucs.at(-1)).toEqual({ sid: "s", msg: { thanThuc: 0, daoTam: 8 } });
+    expect(s.c.save.thanThuc).toMatchObject({ life: s.c.lifeId, thanThuc: 0, daoTam: 8 });
   });
 
   it("hồ sơ hỏng: số âm trong sổ ngày không nới trần", () => {
