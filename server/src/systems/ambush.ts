@@ -270,7 +270,7 @@ export function ambushPriceOf(p: Player, c: PlayerCtrl, stage: AmbushPriceStage)
 // ---------- Điều kiện ----------
 
 /** Người này hoặc đồng đội gần đó vừa giao chiến (bị đánh / đánh / đang bị quái nhắm) trong `AMBUSH_CALM_MS`? */
-function fighting(w: World, sid: string, c: PlayerCtrl): boolean {
+export function fighting(w: World, sid: string, c: PlayerCtrl): boolean {
   if (w.now - c.lastHitAt < AMBUSH_CALM_MS) return true;
   if (c.lastDealtAt !== undefined && w.now - c.lastDealtAt < AMBUSH_CALM_MS) return true;
   for (const mc of w.mctrl.values()) if (mc.target === sid) return true;

@@ -36,6 +36,7 @@ import type {
   AmbushOfferMsg,
   AmbushEndMsg,
   AmbushStateMsg,
+  KyNgoOfferMsg,
   WorldBossMsg,
   FinalChoiceStateMsg,
   WardrobeMsg,
@@ -76,6 +77,7 @@ import type { BossCtrl } from "./systems/boss-state";
 import type { NavCtrl } from "./systems/nav-chase";
 import type { TreasureRt } from "./systems/treasure";
 import type { AmbushCtrl, AmbushRuntime } from "./systems/ambush";
+import type { KyNgoCtrl, KyNgoRuntime } from "./systems/ky-ngo";
 import type { ArenaCtrl } from "./systems/arena";
 
 /** Dữ liệu riêng của server cho mỗi người chơi (không gửi xuống client). */
@@ -194,6 +196,8 @@ export interface PlayerCtrl {
   lastDealtAt?: number;
   /** Chặn đường (mục 52, `systems/ambush.ts`): quãng đi, hồi, hộp thoại đang mở. Dựng lười khi `World.ambush` bật; tính năng tắt thì không có. */
   ambush?: AmbushCtrl;
+  /** Kỳ ngộ dọc đường (mục 121 B1, `systems/ky-ngo.ts`): dựng lười khi `World.kyNgo` bật. */
+  kyNgo?: KyNgoCtrl;
 }
 
 /** Dữ liệu riêng của server cho mỗi món đồ rơi. */
@@ -332,6 +336,8 @@ export interface WorldEvents {
   ambushEnd(sessionId: string, msg: AmbushEndMsg): void;
   /** Trạng thái đấu trường chặn đường mỗi giây (thời gian còn, giá bỏ chạy giữa trận đã chốt; chỉ người trong trận nhận). */
   ambushState(sessionId: string, msg: AmbushStateMsg): void;
+  /** Hộp kỳ ngộ gửi riêng cho chủ; `null` = đóng. */
+  kyNgoOffer(sessionId: string, msg: KyNgoOfferMsg): void;
   /** Trùm thế giới (M9.4, `systems/world-boss.ts`): báo trước / xuất hiện / kết thúc cho mọi người chơi, bảng đóng góp định kỳ cho người ở phòng đích (chỉ người nhận). */
   worldBoss(sessionId: string, msg: WorldBossMsg): void;
   /** Ba lựa chọn cuối của truyện (#1703 lát 10-E, `systems/final-choice.ts`): lựa chọn hiện tại của chân linh + cờ được chọn ở kiếp này; chỉ chủ nhận (vào phòng nếu không phải mặc định, khi trả nhiệm vụ cuối, sau mỗi lần chọn, sau đầu thai). */
@@ -473,6 +479,8 @@ export class World {
    * đường nóng không tốn gì). `WorldRoom` đặt từ `AMBUSH` (`server/src/systems/ambush-config.ts`); test đơn vị dựng bằng `createAmbushRuntime`.
    */
   ambush: AmbushRuntime | null = null;
+  /** Kỳ ngộ dọc đường (mục 121 B1); `null` = TẮT (mặc định). `WorldRoom` đặt từ `KY_NGO`. */
+  kyNgo: KyNgoRuntime | null = null;
   /**
    * Đấu trường chặn đường (mục 52, `systems/arena.ts`): có ở phòng ĐẤU TRƯỜNG (vé, đồng hồ trận, bầy kẻ địch), `null` ở mọi phòng thường. `WorldRoom.onCreate` đặt khi nhận vé; tắt
    * thì mọi hàm của `arena.ts` thoát ngay.
