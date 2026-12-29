@@ -4,6 +4,7 @@
  */
 import { attackOrigin } from "@tien-gioi/shared";
 import type { FxPriority } from "./budget";
+import { hatVuon } from "./recipes";
 
 export interface FxPoint {
   recipe: string;
@@ -76,10 +77,12 @@ export function planSwordBeam(
       delayMs: Math.round((QI_TRAVEL_MS * i) / (n + 1)),
     });
   }
+  // lùi theo quãng hạt bay: chùm nổ ở mũi không văng quá tầm (mục 128)
+  const mui = Math.max(range / 2, range - hatVuon("sword-tip"));
   pts.push({
     recipe: "sword-tip",
-    x: x + c * range,
-    y: gy + s * range,
+    x: x + c * mui,
+    y: gy + s * mui,
     tint,
     priority,
     delayMs: QI_TRAVEL_MS,
@@ -87,7 +90,7 @@ export function planSwordBeam(
   return pts;
 }
 
-/** Cung chém: tia lửa ở hai đầu cung (góc ± nửa cung, ở ~90 % tầm). (`x`, `y`) là gốc đòn `attackOrigin`. */
+/** Cung chém: tia lửa ở hai đầu cung (trong góc ± nửa cung, tối đa 90 % tầm, lùi theo quãng hạt bay). (`x`, `y`) là gốc đòn `attackOrigin`. */
 export function planSlashEdges(
   x: number,
   y: number,
@@ -100,9 +103,11 @@ export function planSlashEdges(
 ): FxPoint[] {
   if (!Number.isFinite(x + y + angle + range + arc) || range <= 0) return [];
   const priority: FxPriority = mine ? 2 : 1;
-  const r = range * 0.9;
+  const vuon = hatVuon("slash-edge");
+  const r = Math.min(range * 0.9, Math.max(range / 2, range - vuon));
+  const half = Math.max(arc / 4, arc / 2 - Math.asin(Math.min(1, vuon / r)));
   return (edges === 1 ? [1] : [-1, 1]).map((sign) => {
-    const a = angle + (sign * arc) / 2;
+    const a = angle + sign * half;
     return {
       recipe: "slash-edge",
       x: x + Math.cos(a) * r,
