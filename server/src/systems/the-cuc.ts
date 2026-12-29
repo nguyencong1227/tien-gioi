@@ -1,6 +1,6 @@
 // Thế cục B2 lát 2 (mục 121, `docs/THIET_KE_DOT_5.md`): báo cho mọi người khi một thế cục được báo trước / bắt đầu / tan.
 // Lịch là hàm thuần (`theCucAt`) nên mỗi phòng tự tính và ra cùng kết quả, không cần sổ chung.
-// Hiệu ứng đã có: huyết nguyệt (quái không phải trùm đánh đau hơn, rơi đồ nhiều hơn) ở bản đồ của sự kiện; ba loại còn lại mới có lời báo.
+// Hiệu ứng đã có: huyết nguyệt (quái không phải trùm đánh đau hơn, rơi đồ nhiều hơn) ở bản đồ của sự kiện; thú triều ở `thu-trieu.ts`; hai loại còn lại mới có lời báo.
 // Chỉ chạy khi cờ `THE_CUC` bật (`World.theCuc`).
 import {
   MONSTER_BY_ID,
@@ -11,6 +11,7 @@ import {
 } from "@tien-gioi/shared";
 import type { World } from "../world";
 import { byId } from "./lookup";
+import { startThuTrieu, stepThuTrieu, type ThuTrieuRuntime } from "./thu-trieu";
 
 /** Mỗi chừng này mới tính lại lịch. */
 export const THE_CUC_TICK_MS = 1_000;
@@ -27,6 +28,8 @@ export interface TheCucRuntime {
   title?: string;
   /** Đang huyết nguyệt ở bản đồ của phòng này. */
   huyetNguyet?: boolean;
+  /** Lượt thú triều đang chạy ở phòng này (`thu-trieu.ts`). */
+  thuTrieu?: ThuTrieuRuntime;
 }
 
 function msgOf(now: number, cur: TheCucNow | null): TheCucMsg {
@@ -47,6 +50,18 @@ export function tickTheCuc(w: World): void {
     cur.event.mapId === w.map.def.id &&
     w.runId === null &&
     w.arena === null;
+  // lượt chỉ mở khi phòng thấy lúc nó BẮT ĐẦU: phòng dựng giữa lượt thì bỏ (không sinh lại, không thưởng hai lần)
+  if (
+    cur?.phase === "dang_dien" &&
+    cur.event.loai === "thu_trieu" &&
+    cur.event.mapId === w.map.def.id &&
+    w.runId === null &&
+    w.arena === null &&
+    rt.key !== undefined &&
+    rt.key !== `${cur.slot}:${cur.phase}`
+  )
+    rt.thuTrieu = startThuTrieu(cur);
+  if (rt.thuTrieu && !stepThuTrieu(w, rt.thuTrieu)) rt.thuTrieu = undefined;
   const key = cur ? `${cur.slot}:${cur.phase}` : "";
   if (key === rt.key) return;
   const first = rt.key === undefined;
