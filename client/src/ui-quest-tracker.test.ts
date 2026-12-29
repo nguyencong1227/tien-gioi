@@ -11,7 +11,12 @@ import {
   type QuestDef,
   type QuestProgress,
 } from "@tien-gioi/shared";
-import { describeStep, doingSitGuidance, renderQuestTrackerView } from "./ui-quest-tracker";
+import {
+  describeStep,
+  doingSitGuidance,
+  renderQuestTrackerView,
+  SitStepWatcher,
+} from "./ui-quest-tracker";
 import { QUEST_KIND_BADGE, questKind, questReadyText } from "./quest-log";
 
 const ctx = (): QuestCtx => ({ realm: 0, tier: 0, inv: emptyInventory() });
@@ -31,6 +36,25 @@ describe("doingSitGuidance (làm nổi nút Đả tọa — mục 129 bước 3)
   it("false khi không có nhiệm vụ tinh_toa hoặc chưa nhận nhiệm vụ", () => {
     expect(doingSitGuidance([{ id: "nanh_soi_ren_kiem", step: 0, count: 0 }])).toBe(false);
     expect(doingSitGuidance([])).toBe(false);
+  });
+});
+
+describe("SitStepWatcher (báo xong bước đả tọa — mục 129 bước 3)", () => {
+  it("true MỘT lần khi tinh_toa vừa từ bước sit (0) sang bước kế (1), KHÔNG báo lại", () => {
+    const w = new SitStepWatcher();
+    expect(w.update([{ id: "tinh_toa", step: 0, count: 5 }])).toBe(false); // lập mốc
+    expect(w.update([{ id: "tinh_toa", step: 1, count: 0 }])).toBe(true); // vừa xong bước sit
+    expect(w.update([{ id: "tinh_toa", step: 1, count: 0 }])).toBe(false); // KHÔNG báo lại
+  });
+  it("KHÔNG báo nếu đã ở bước kế từ trước (ngồi xong rồi mới vào phòng / qua cổng)", () => {
+    const w = new SitStepWatcher();
+    expect(w.update([{ id: "tinh_toa", step: 1, count: 0 }])).toBe(false);
+    expect(w.update([{ id: "tinh_toa", step: 2, count: 0 }])).toBe(false);
+  });
+  it("KHÔNG báo nếu chưa có nhiệm vụ tinh_toa", () => {
+    const w = new SitStepWatcher();
+    expect(w.update([])).toBe(false);
+    expect(w.update([{ id: "nanh_soi_ren_kiem", step: 0, count: 0 }])).toBe(false);
   });
 });
 

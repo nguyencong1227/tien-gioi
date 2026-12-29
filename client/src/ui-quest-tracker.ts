@@ -72,6 +72,23 @@ export function doingSitGuidance(active: readonly QuestProgress[]): boolean {
   return active.some((q) => q.id === "tinh_toa" && q.step === 0);
 }
 
+/**
+ * Theo dõi nhiệm vụ Tĩnh tọa dưỡng khí (`tinh_toa`) VỪA xong bước đả tọa (bước sit `0` → bước kế `>= 1`) của MỘT phiên chơi (QUYET_DINH_M3 mục 129, bước 3).
+ * Gọi sau mỗi lần sổ nhiệm vụ đổi: trả `true` MỘT lần đúng lúc bước sit vừa đạt, để nhắc "đánh quái cũng tăng tu vi". KHÔNG báo lại nếu đã ở bước kế từ trước
+ * (người chơi ngồi xong rồi mới vào phòng / qua cổng): quest tracker + lời NPC đã nói rõ, khỏi lặp. Pure-trạng thái, dễ test.
+ */
+export class SitStepWatcher {
+  private sawStep: number | null = null;
+
+  update(active: readonly QuestProgress[]): boolean {
+    const q = active.find((a) => a.id === "tinh_toa");
+    const step = q ? q.step : null;
+    const prev = this.sawStep;
+    this.sawStep = step;
+    return prev === 0 && step !== null && step >= 1;
+  }
+}
+
 /** Vẽ lại bảng theo dõi nhiệm vụ trên HUD; trả nhiệm vụ đang được theo dõi sau khi tự chọn mặc định (nhiệm vụ đầu tiên) nếu chưa chọn / không còn. */
 export function renderQuestTrackerView(opts: {
   active: readonly QuestProgress[];

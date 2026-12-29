@@ -268,7 +268,12 @@ import { showMapCard } from "./art-image";
 import { NpcPortraitSlot } from "./npc-portrait";
 import { packs } from "./gfx/packs";
 import { renderPrivateCredits } from "./private-credits";
-import { describeStep, doingSitGuidance, renderQuestTrackerView } from "./ui-quest-tracker";
+import {
+  describeStep,
+  doingSitGuidance,
+  renderQuestTrackerView,
+  SitStepWatcher,
+} from "./ui-quest-tracker";
 import { createQtyStepper, type QtyStepper } from "./qty-stepper";
 import { createTapDedupe } from "./tap-dedupe";
 import { installHideGhostClick } from "./hide-ghost-click";
@@ -433,6 +438,8 @@ let currentLife: LifeInfo | null = null;
 let questLog: QuestsMsg = { active: [], done: [], dailyDone: [] };
 /** Theo dõi nhiệm vụ VỪA đủ mục tiêu để báo MỘT lần (mục 66; mốc chỉ lập sau khi đã nhận cả túi lẫn sổ lần đầu: `QuestReadyWatcher`). */
 const questReadyWatcher = new QuestReadyWatcher();
+// Hướng dẫn mục 129 (bước 3): báo MỘT lần khi người chơi vừa xong bước đả tọa của nhiệm vụ Tĩnh tọa dưỡng khí — nhắc đánh quái cũng tăng tu vi.
+const sitStepWatcher = new SitStepWatcher();
 /** Thời gian dòng "ĐÃ ĐỦ" ở lại trên màn hình (toast thường 3 s): người chơi phải kịp đọc rằng còn việc phải về trả. */
 const QUEST_READY_TOAST_MS = 6000;
 
@@ -4107,6 +4114,16 @@ export const ui = {
     questLog = m;
     questReadyWatcher.noteQuests();
     notifyQuestsReady();
+    // Hướng dẫn mục 129 (bước 3): vừa xong bước đả tọa thì nhắc đánh quái cũng tăng tu vi (một lần). KHÔNG qua `ui.toast`: tin client, không phải lời đáp máy chủ.
+    if (sitStepWatcher.update(questLog.active)) {
+      showToastLine(
+        {
+          text: "Đã qua bước đả tọa: đánh quái cũng tăng tu vi — đánh, đột phá, tuỳ ngươi, rồi quay lại báo Hà lão.",
+          tone: "good",
+        },
+        QUEST_READY_TOAST_MS,
+      );
+    }
     renderQuestTracker();
     if (questModalOpen) renderQuestModal();
   },
