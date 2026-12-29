@@ -205,6 +205,8 @@ Bạn tích **tu vi** để lên bậc. Thanh đầy thì tới bước **Đột
 
 Bấm **Z** để đả tọa: khí huyết và linh lực hồi nhanh, đồng thời tu vi tự tăng. **Động thân (bất kỳ hành động nào) sẽ gián đoạn, phải ngồi lại từ đầu.** Đả tọa chậm hơn săn quái cùng cấp — dùng nó để nghỉ, hồi phục và cày tu vi khi không có quái.
 
+**Tốc độ hồi phục:** dưới Luyện Khí tầng 5, đả tọa hồi 6 % khí huyết và 10 % linh lực mỗi giây, trong trấn hồi 8 % khí huyết mỗi giây. **Từ Luyện Khí tầng 5:** đả tọa hồi 3 % khí huyết, 5 % linh lực, chỉ sau **8 giây** không giao chiến (vẫn ngồi và tích tu vi được ngay); đứng trong trấn hồi 2 % khí huyết, chỉ sau **10 giây**. Giao chiến là đánh trúng quái / người hoặc bị đánh; màn hình ghi còn bao lâu nữa. Đan dược hồi như cũ.
+
 ### Đột phá cảnh giới lớn
 
 Khi ở **tầng cuối** của một cảnh giới và thanh tu vi **đầy**, bấm **V** để thử đột phá lên cảnh giới kế. Đột phá **có thể thất bại**: thất bại mất **30% tu vi** đã tích, nhưng không mất cảnh giới. Xác suất thành công giảm dần theo cảnh giới (xấp xỉ):

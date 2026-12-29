@@ -7,6 +7,7 @@ import type {
   FxMsg,
   DmgMsg,
   ToastMsg,
+  RecoveryMsg,
   MonsterKind,
   Inventory,
   InvMsg,
@@ -194,6 +195,8 @@ export interface PlayerCtrl {
   proto?: number;
   /** Lần gần nhất người này GÂY sát thương cho quái (`w.now`, `dealMonsterDamage`): chặn đường coi "đang đánh" trong `AMBUSH_CALM_MS`. */
   lastDealtAt?: number;
+  /** Mốc hết chặn hồi phục đã báo cho client (mục 130, `w.now`, ms); 0 / thiếu = chưa báo */
+  recoveryTold?: number;
   /** Chặn đường (mục 52, `systems/ambush.ts`): quãng đi, hồi, hộp thoại đang mở. Dựng lười khi `World.ambush` bật; tính năng tắt thì không có. */
   ambush?: AmbushCtrl;
   /** Kỳ ngộ dọc đường (mục 121 B1, `systems/ky-ngo.ts`): dựng lười khi `World.kyNgo` bật. */
@@ -278,6 +281,8 @@ export interface WorldEvents {
   /** Chat toàn server. `titleId` = danh hiệu đang đeo của người nói (M9, `titleOf`), bỏ trống nếu không đeo; hệ thống không có người nói thì không truyền. */
   chat(from: string, text: string, titleId?: string): void;
   toast(sessionId: string, msg: ToastMsg): void;
+  /** Tin riêng `recovery` (mục 130): còn bao lâu nữa mới hồi */
+  recovery(sessionId: string, msg: RecoveryMsg): void;
   /** Gửi túi đồ cho đúng chủ túi. */
   inv(sessionId: string, msg: InvMsg): void;
   /** Gửi sổ nhiệm vụ cho đúng người. */

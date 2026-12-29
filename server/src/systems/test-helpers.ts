@@ -15,6 +15,7 @@ import {
   type WalletMsg,
   type DialogMsg,
   type ToastMsg,
+  type RecoveryMsg,
   type ChatOut,
   type PartyMsg,
   type PartyInvitedMsg,
@@ -60,6 +61,7 @@ import { syncPublicPos } from "./movement";
 export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
   const fx: FxMsg[] = [];
   const toasts: { sid: string; msg: ToastMsg }[] = [];
+  const recoveries: { sid: string; msg: RecoveryMsg }[] = [];
   const sys: string[] = [];
   const chats: { from: string; text: string; titleId?: string }[] = [];
   const invs: { sid: string; msg: InvMsg }[] = [];
@@ -110,6 +112,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
       chat: (from, text, titleId) =>
         chats.push(titleId === undefined ? { from, text } : { from, text, titleId }),
       toast: (sid, msg) => toasts.push({ sid, msg }),
+      recovery: (sid, msg) => recoveries.push({ sid, msg }),
       inv: (sid, msg) => invs.push({ sid, msg }),
       quests: (sid, msg) => quests.push({ sid, msg }),
       questReward: (sid, msg) => questRewards.push({ sid, msg }),
@@ -153,6 +156,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
     w,
     fx,
     toasts,
+    recoveries,
     sys,
     chats,
     invs,

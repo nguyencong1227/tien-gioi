@@ -6,6 +6,7 @@
 
 ### Người chơi
 - Vì đòn giờ trúng hơn: trùm thế giới Thiên Hàn Vương nhiều máu hơn (x42), Thính Pháp Viên Vương đánh đau hơn (vẫn cần đội 3-4 người), tầng tinh anh thấp của Vô Nhai Uyên thưởng 205 Linh thạch (trước 220).
+- **Hồi phục chậm lại từ Luyện Khí tầng 5 (mục 130):** trong trấn hồi 2 % khí huyết mỗi giây (trước 8 %), chỉ sau 10 giây không giao chiến; đả tọa 3 % khí huyết, 5 % linh lực, chỉ sau 8 giây. Màn hình ghi còn bao lâu nữa mới hồi.
 - **Đánh thường và Kiếm khí trúng đúng chỗ hình chạm (mục 128, #3458):** máy chủ xét theo thân đang thấy của quái thay vì một vòng nhỏ quanh tâm, tính từ đúng chỗ lưỡi / luồng mọc ra; thách đấu dùng chung cách xét cho cả hai bên. Chiêu nón, tia, toả, lao, quanh người, đặt đất, sét lan cũng xét theo thân; đạn bay, vùng bền và đòn quái sửa ở lát sau.
 - **Đạn của quái bay ngang đầu, ngang người là trúng (mục 128, #3458):** đi ngang né đạn phải ra hẳn khỏi thân nhân vật đang thấy.
 - **Vùng, bẫy, hào quang và tượng cũng tính theo thân quái đang thấy (mục 128, #3458).**
