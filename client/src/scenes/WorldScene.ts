@@ -7102,16 +7102,19 @@ export class WorldScene extends Phaser.Scene {
 
   /** Phát các điểm hạt của một kế hoạch (có trễ thì hẹn giờ theo đồng hồ cảnh; đóng cảnh thì tự huỷ). */
   /**
-   * Đánh dấu người `e` vừa niệm chiêu `def` để đường hình ghép (cờ `?avatar=lop`) vẽ tư thế `cast_<tư thế>` đủ một hoạt ảnh (số khung / fps của `AVATAR_ANIMS`) và nhuộm vệt theo hệ
+   * Đánh dấu người `e` vừa niệm chiêu `def` để đường hình ghép (cờ `?avatar=lop`) vẽ tư thế `cast_<tư thế>` đủ một hoạt ảnh (nhịp của gói hình, `AvatarSystem.animMs`; gói bản 1 theo `AVATAR_ANIMS`) và nhuộm vệt theo hệ
    * (#2365 PR 4). Cờ tắt thì KHÔNG làm gì (không đổi trạng thái thực thể): đường bản dựng sẵn vẫn chỉ dùng `slashUntil`.
    */
   private markCast(e: Entity | undefined, def: SkillDef) {
     if (!this.avatar || !e) return;
     const pose = castPoseOf(def);
-    const a = avatarAnimOf(castStateOf(pose));
+    const st = castStateOf(pose);
+    const a = avatarAnimOf(st);
+    // gói bản 2 có số khung và nhịp riêng: giữ tư thế đủ một lượt của gói, không cắt giữa đòn
+    const ms = e.avatarLook ? this.avatar?.animMs(e.avatarLook, st) : null;
     e.cast = {
       pose,
-      until: this.time.now + (a ? Math.round((a.frames * 1000) / a.fps) : SLASH_MS),
+      until: this.time.now + (ms ?? (a ? Math.round((a.frames * 1000) / a.fps) : SLASH_MS)),
     };
     e.castElement = def.element;
   }

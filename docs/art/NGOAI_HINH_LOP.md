@@ -187,7 +187,7 @@ Tổng MiB các tờ KHÁC NHAU mà một nhóm người mặc ngẫu nhiên c�
 
 Người đổi bậc máy hay kích thước trang: nâng trần trang thì nâng cả số trang tạo trước tương ứng, rồi đo lại bằng `node client/scripts/measure-mobile-perf.mjs --avatar --tier <bậc> --cpu 6` và đọc dòng "Ghép CPU khung lâu nhất".
 
-## 9. Bộ động tác mới (#2832, #2833, CHỜ DUYỆT: thẻ NV-06 đứng, NV-07 đi, NV-08 chạy, NV-09 đánh, NV-10 trúng đòn, NV-11 ngã, NV-12 đả tọa, NV-13 .. NV-22 ra chiêu)
+## 9. Bộ động tác mới (#2832, #2833, ĐÃ DUYỆT cả, NV-06 .. 08 ở mục 122; trong game từ gói v2, mục 11: thẻ NV-06 đứng, NV-07 đi, NV-08 chạy, NV-09 đánh, NV-10 trúng đòn, NV-11 ngã, NV-12 đả tọa, NV-13 .. NV-22 ra chiêu)
 
 Mã ở `client/scripts/avatar/dong-tac.mjs`, thẻ ở `the-dong-tac.mjs`. `pose()` của `rig.mjs`, tờ lớp và gói game KHÔNG đổi: bộ mới truyền tư thế vào `composeFrame(S, look, dir, anim, f, P)`.
 
@@ -245,7 +245,7 @@ Bộ sinh `client/scripts/avatar/goi-v2.mjs`; gói thử `docs/art/ngoai-hinh/th
 
 - `phien_ban: 2`, `tam_huong: true`, `huong_ve` năm hàng: `down, right, up, down_right, up_right`. `thu_tu_lop` có đủ năm khoá.
 - `nhom`: `co_ban` (44 cột, tệp `<tờ>.png`), `chieu` (57 cột: đánh + ra chiêu, `<tờ>-chieu.png`), `chieu_cao` (50 cột: ra chiêu bậc cao, `<tờ>-chieu_cao.png`). **`cot` đếm lại từ 0 trong MỖI nhóm**, chỉ kiểm chồng cột trong cùng nhóm. Tờ ô đầu và tờ kiếm không tách nhóm; tờ tóc sau có 8 cột.
-- `ms`: thời lượng mỗi khung của từng động tác.
+- `ms`: thời lượng mỗi khung của từng động tác. Client phát theo số này (`AvatarSystem`: `frameMs` cho hoạt ảnh, `animMs` cho thời gian giữ tư thế ra chiêu); gói bản 1 không khai thì theo `AVATAR_ANIMS`.
 - Mỗi khung có thêm trường TUỲ CHỌN, thiếu = không có gì:
   - `doi: [dx, dy, cao, can]`: hình đặt lệch `(dx, dy - cao)`; tâm bóng lệch `(dx + can, dy)`. `dx` đã trừ `can` nên bóng phải cộng lại. Hướng trái thì đổi dấu `dx` và `can`.
   - `huong`: hướng nhìn của riêng khung (quét bậc cao xoay vòng). Ô THÂN vẫn đọc ở hàng của động tác; thứ tự lớp VÀ hàng của ô đầu (tóc, mặt, mũ) lấy theo `huong`.

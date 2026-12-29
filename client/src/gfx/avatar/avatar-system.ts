@@ -195,6 +195,7 @@ export class AvatarSystem {
       scene: o.scene,
       assets: (k, st) =>
         isV2Key(k) ? (this.v2?.store.assets(stripV2Key(k), st) ?? null) : this.store.assets(k, st),
+      frameMs: (k, st) => this.anchorsOf(k)?.ms.get(st),
       cell,
       pad,
       pageW: cell.w * (o.v2 ? AVATAR_V2_PAGE_COLS : AVATAR_PAGE_COLS),
@@ -376,6 +377,17 @@ export class AvatarSystem {
   v2Anchors(lookKey: string): AvatarAnchors | null {
     const key = this.keyOf(lookKey);
     return isV2Key(key) ? this.anchorsOf(key) : null;
+  }
+
+  /**
+   * Thời lượng (ms) MỘT lượt của trạng thái `state` theo gói mà ngoại hình `lookKey` đang dùng (số khung x `ms` của bảng neo). `null` khi gói không khai nhịp (bản 1) hoặc chưa tải xong: người gọi
+   * dùng số của `AVATAR_ANIMS`.
+   */
+  animMs(lookKey: string, state: AvatarState): number | null {
+    const a = this.anchorsOf(this.keyOf(lookKey));
+    const ms = a?.ms.get(state);
+    const n = a?.anims.get(state)?.count;
+    return ms && n ? ms * n : null;
   }
 
   /** Độ lệch sprite / thanh máu / nhãn của hình ghép, tính từ bảng neo ĐÃ TẢI (null khi chưa tải xong). Tính một lần. */
