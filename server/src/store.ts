@@ -1,4 +1,5 @@
 // Lưu nhân vật bằng file JSON (bản thử). M4 sẽ thay bằng PostgreSQL.
+import type { KyNgoSave } from "./systems/ky-ngo";
 import { promises as fs } from "node:fs";
 import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
@@ -81,6 +82,8 @@ export interface SavedPlayer {
   ambushUntil?: number;
   /** Lúc (ms, `Date.now()`) người chơi vừa được đưa về từ đấu trường chặn đường: phòng nhận người chơi (lần vào kế tiếp trong `AMBUSH_RETURN_WINDOW_MS`) cho bảo hộ `AMBUSH_RETURN_GRACE_MS` rồi xoá trường này. Chỉ có nghĩa ngắn hạn. */
   ambushReturnAt?: number;
+  /** Hồi / cờ / trần ngày của kỳ ngộ dọc đường (mục 121 B1). Đọc bằng `sanitizeKyNgo` (systems/ky-ngo.ts), không tin giá trị trong file. */
+  kyNgo?: KyNgoSave;
   /** Lần đi qua cổng gần nhất (ms, `Date.now()`): hồi chiêu `TRAVEL_COOLDOWN_MS` tính qua cả các phòng */
   travelAt?: number;
   /** Chỗ cũ trước khi vào vùng ẩn (lối ra đưa về đây); đọc bằng `sanitizeHiddenReturn`, không tin giá trị */

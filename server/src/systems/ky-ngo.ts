@@ -1,0 +1,258 @@
+// KỲ NGỘ dọc đường (QUYET_DINH_M3 mục 121 B1; `docs/THIET_KE_DOT_5.md`): máy chủ chọn sự kiện, hỏi chủ, giải quyết lựa chọn, nhớ hồi / cờ.
+// Đồng hồ là THỜI GIAN CHƠI của kiếp (`life.playMs`): đăng nhập lại không rút ngắn hồi. Hộp thoại không khoá người chơi: hết giờ hoặc bị đánh thì đóng, không hậu quả.
+// Lát này CHƯA làm đánh tàn hồn (`fight`), suy yếu (`weakenMs`) và chỉ số thức hải (`stat`): sự kiện dùng chúng bị bỏ qua khi chọn (`supported`).
+import {
+  ITEM_BY_ID,
+  KY_NGO_COIN_DAY_CAP,
+  KY_NGO_COIN_MAX,
+  KY_NGO_TU_VI_PCT_MAX,
+  REALMS,
+  dayKey,
+  type KetCucKyNgo,
+  type KyNgoOfferMsg,
+  type SuKienKyNgo,
+} from "@tien-gioi/shared";
+import type { Player } from "../schema";
+import type { PlayerCtrl, World } from "../world";
+import { fighting } from "./ambush";
+import { giveItem } from "./inventory";
+import { byId } from "./lookup";
+import { gainExp } from "./progression";
+import { changeCoin } from "./wallet";
+
+/** Tối đa một kỳ ngộ mỗi chừng này thời gian chơi. */
+export const KY_NGO_GAP_MS = 30 * 60_000;
+/** Đến hạn mà đang bận hoặc không có sự kiện hợp: chờ chừng này (thời gian chơi) rồi xét lại. */
+export const KY_NGO_RETRY_MS = 30_000;
+/** Không chọn trong chừng này thì đóng. */
+export const KY_NGO_OFFER_MS = 60_000;
+/** Trần số id nhớ trong hồ sơ (file hỏng không phình vô hạn). */
+const MEMORY_MAX = 500;
+
+export interface KyNgoRuntime {
+  events: readonly SuKienKyNgo[];
+  /** [0, 1), tiêm vào: không `Math.random` ngầm trong tick. */
+  random: () => number;
+}
+
+/** Phần lưu cùng nhân vật. */
+export interface KyNgoSave {
+  /** `lifeId` của kiếp mà `nextAt` / `ready` / `flags` / `done` thuộc về. */
+  life: string;
+  /** Mốc `life.playMs` sớm nhất của kỳ ngộ kế. */
+  nextAt: number;
+  /** id sự kiện -> mốc `life.playMs` được gặp lại. */
+  ready: Record<string, number>;
+  flags: string[];
+  done: string[];
+  /** Trần Linh thạch theo ngày: tính qua mọi kiếp. */
+  day: string;
+  coin: number;
+}
+
+export interface KyNgoCtrl {
+  /** Bản đã làm sạch của `save.kyNgo`. */
+  mem: KyNgoSave;
+  offer?: { event: SuKienKyNgo; openedAt: number };
+}
+
+const num = (v: unknown, max: number): number =>
+  typeof v === "number" && Number.isFinite(v) ? Math.min(max, Math.max(0, v)) : 0;
+const ids = (v: unknown): string[] =>
+  Array.isArray(v)
+    ? v.filter((x) => typeof x === "string" && x.length <= 64).slice(0, MEMORY_MAX)
+    : [];
+
+/** Làm sạch hồ sơ (không tin file). Kiếp khác / thiếu: bắt đầu lại, chỉ giữ sổ Linh thạch trong ngày. */
+export function sanitizeKyNgo(raw: unknown, lifeId: string, playMs: number): KyNgoSave {
+  const r = (raw !== null && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const day = typeof r.day === "string" ? r.day.slice(0, 10) : "";
+  const coin = Math.floor(num(r.coin, KY_NGO_COIN_DAY_CAP));
+  if (r.life !== lifeId)
+    return {
+      life: lifeId,
+      nextAt: playMs + KY_NGO_GAP_MS,
+      ready: {},
+      flags: [],
+      done: [],
+      day,
+      coin,
+    };
+  const ready: Record<string, number> = {};
+  if (r.ready !== null && typeof r.ready === "object")
+    for (const [k, v] of Object.entries(r.ready).slice(0, MEMORY_MAX))
+      if (k.length <= 64) ready[k] = num(v, Number.MAX_SAFE_INTEGER);
+  return {
+    life: lifeId,
+    // nextAt rác ở tương lai xa không được treo kỳ ngộ mãi
+    nextAt: num(r.nextAt, playMs + KY_NGO_GAP_MS),
+    ready,
+    flags: ids(r.flags),
+    done: ids(r.done),
+    day,
+    coin,
+  };
+}
+
+function ctrlOf(w: World, sid: string, c: PlayerCtrl): KyNgoCtrl {
+  if (c.kyNgo && c.kyNgo.mem.life === c.lifeId) return c.kyNgo;
+  if (c.kyNgo?.offer) w.events.kyNgoOffer(sid, null); // sang kiếp mới: hộp của kiếp cũ không được kẹt trên client
+  c.kyNgo = { mem: sanitizeKyNgo(c.save.kyNgo, c.lifeId, c.life.playMs) };
+  c.save = { ...c.save, kyNgo: c.kyNgo.mem };
+  return c.kyNgo;
+}
+
+const outcomes = (e: SuKienKyNgo): KetCucKyNgo[] =>
+  e.choices.flatMap((c) => (c.fail ? [c.ok, c.fail] : [c.ok]));
+
+/** Sự kiện lát này giải quyết được trọn vẹn (không hứa thứ máy chủ chưa trao). */
+export function supported(e: SuKienKyNgo): boolean {
+  return (
+    e.choices.every((c) => !c.fight) &&
+    outcomes(e).every((k) => k.weakenMs === undefined && k.stat === undefined)
+  );
+}
+
+/** Người này có đang rảnh để gặp kỳ ngộ không. */
+export function kyNgoBusy(w: World, sid: string, p: Player, c: PlayerCtrl): boolean {
+  return (
+    w.runId !== null ||
+    w.arena !== null ||
+    p.dead ||
+    !!c.limbo ||
+    w.ghosts.has(sid) ||
+    c.silent === true ||
+    c.travelling === true ||
+    w.duels.has(sid) ||
+    c.ambush?.offer !== undefined ||
+    fighting(w, sid, c)
+  );
+}
+
+/** Hộp mở lúc `openedAt` còn hiệu lực không (bị đánh cùng nhịp cũng tính: kỳ ngộ mở trước khi quái đánh). */
+function interrupted(w: World, sid: string, p: Player, c: PlayerCtrl, openedAt: number): boolean {
+  return (
+    p.dead ||
+    !!c.limbo ||
+    c.travelling === true ||
+    w.duels.has(sid) ||
+    c.ambush?.offer !== undefined ||
+    c.lastHitAt >= openedAt
+  );
+}
+
+/** Chọn một sự kiện hợp theo trọng số; `null` nếu không có. */
+export function pickKyNgo(
+  rt: KyNgoRuntime,
+  p: Player,
+  mem: KyNgoSave,
+  playMs: number,
+  inTown: boolean,
+  inSafe: boolean,
+): SuKienKyNgo | null {
+  const pool = rt.events.filter(
+    (e) =>
+      supported(e) &&
+      (e.noi === "tran" ? inTown : !inSafe) &&
+      p.realm >= e.minRealm &&
+      p.realm <= Math.min(e.maxRealm, REALMS.length - 1) &&
+      (mem.ready[e.id] ?? 0) <= playMs &&
+      !(e.oncePerLife && mem.done.includes(e.id)) &&
+      (e.requiresFlag === undefined || mem.flags.includes(e.requiresFlag)),
+  );
+  let roll = rt.random() * pool.reduce((s, e) => s + e.weight, 0);
+  for (const e of pool) {
+    roll -= e.weight;
+    if (roll < 0) return e;
+  }
+  return pool.at(-1) ?? null;
+}
+
+/** Chữ gửi cho chủ, lọc theo chỉ số (thức hải chưa có ở lát này: coi như 0). */
+export function kyNgoOfferMsg(e: SuKienKyNgo): NonNullable<KyNgoOfferMsg> {
+  const stat = 0;
+  const hint = e.hint && stat >= e.hint.minThanThuc ? [e.hint.text] : [];
+  return {
+    eventId: e.id,
+    title: e.title,
+    lines: [e.text, ...(e.signs ?? []), ...hint],
+    choices: e.choices
+      .filter((ch) => !ch.requires || stat >= ch.requires.min)
+      .map((ch) => ({ id: ch.id, label: ch.label })),
+  };
+}
+
+function close(w: World, sid: string, k: KyNgoCtrl): void {
+  k.offer = undefined;
+  w.events.kyNgoOffer(sid, null);
+}
+
+/** Gọi mỗi tick cho mỗi người đang chơi (đường nóng: khi chưa đến hạn chỉ so hai số). */
+export function tickKyNgo(w: World, sid: string, p: Player, c: PlayerCtrl): void {
+  const rt = w.kyNgo;
+  if (rt === null) return;
+  const k = ctrlOf(w, sid, c);
+  const o = k.offer;
+  if (o) {
+    if (w.now - o.openedAt >= KY_NGO_OFFER_MS || interrupted(w, sid, p, c, o.openedAt))
+      close(w, sid, k);
+    return;
+  }
+  const playMs = c.life.playMs;
+  if (playMs < k.mem.nextAt) return;
+  const inSafe = w.map.inSafe(p.x, p.y);
+  const event = kyNgoBusy(w, sid, p, c)
+    ? null
+    : pickKyNgo(rt, p, k.mem, playMs, w.map.inTown(p.x, p.y), inSafe);
+  if (!event) {
+    k.mem.nextAt = playMs + KY_NGO_RETRY_MS;
+    return;
+  }
+  // Hồi đặt NGAY lúc hỏi: đăng nhập lại để né hoặc gieo lại không được gì
+  k.mem.nextAt = playMs + KY_NGO_GAP_MS;
+  k.mem.ready[event.id] = playMs + event.cooldownPlayMs;
+  k.offer = { event, openedAt: w.now };
+  w.events.kyNgoOffer(sid, kyNgoOfferMsg(event));
+}
+
+/** Gửi lại hộp đang mở cho client vừa nối lại. */
+export function kyNgoResend(w: World, sid: string): void {
+  const e = w.ctrl.get(sid)?.kyNgo?.offer?.event;
+  if (e) w.events.kyNgoOffer(sid, kyNgoOfferMsg(e));
+}
+
+/** `kyNgoChoose` từ client: chỉ nhận lựa chọn đã gửi của hộp đang mở. */
+export function onKyNgoChoose(w: World, sid: string, m: unknown): void {
+  const c = w.ctrl.get(sid);
+  const p = w.state.players.get(sid);
+  const k = c?.kyNgo;
+  if (!w.kyNgo || !c || !p || !k?.offer || w.ghosts.has(sid)) return;
+  if (k.mem.life !== c.lifeId || interrupted(w, sid, p, c, k.offer.openedAt))
+    return close(w, sid, k);
+  const { eventId, choiceId } = (m ?? {}) as Record<string, unknown>;
+  const { event } = k.offer;
+  if (eventId !== event.id) return;
+  if (!kyNgoOfferMsg(event).choices.some((ch) => ch.id === choiceId)) return;
+  const choice = event.choices.find((ch) => ch.id === choiceId)!;
+  close(w, sid, k);
+  if (event.oncePerLife && !k.mem.done.includes(event.id)) k.mem.done.push(event.id);
+  grant(w, sid, p, k.mem, choice.ok);
+  w.audit?.("kyNgo.choose", { name: p.name, event: event.id, choice: choice.id });
+}
+
+/** Trao kết cục; mọi số kẹp lại theo trần của khung dù dữ liệu đã qua `kyNgoViolations`. */
+function grant(w: World, sid: string, p: Player, mem: KyNgoSave, out: KetCucKyNgo): void {
+  w.events.toast(sid, { text: out.log, tone: "info" });
+  if (out.setFlag && !mem.flags.includes(out.setFlag)) mem.flags.push(out.setFlag);
+  const pct = num(out.tuViPct, KY_NGO_TU_VI_PCT_MAX);
+  if (pct > 0) gainExp(w, sid, p, Math.round((p.expMax * pct) / 100));
+  if (out.itemId && byId(ITEM_BY_ID, out.itemId) && giveItem(w, sid, out.itemId, 1) > 0)
+    w.events.toast(sid, { text: "Túi đầy, vật phẩm đã mất.", tone: "bad" });
+  const today = dayKey(w.now);
+  if (mem.day !== today) {
+    mem.day = today;
+    mem.coin = 0;
+  }
+  const coin = Math.min(Math.floor(num(out.coin, KY_NGO_COIN_MAX)), KY_NGO_COIN_DAY_CAP - mem.coin);
+  if (coin > 0) mem.coin += changeCoin(w, sid, coin);
+}
