@@ -13,7 +13,7 @@ const HANG = [
   ["tung_vay_co_thu", "san_ho_non"],
   ["da_tang_vay", "da_dai_vay", "tru_bang", "da_vay"],
   ["da_vay_lam", "da_vun", "co_bac", "vo_oc_xuong_ca", "vay_giao_rung", "bang_vun"],
-  ["reu_bang", "hoa_muoi", "lau_gia"],
+  ["reu_bang", "hoa_muoi", "lau_gia", "sen_lanh"],
 ];
 const to = new Surface(570, 280);
 for (let y = 0; y < to.h; y++) for (let x = 0; x < to.w; x++) to.set(x, y, 0x8b9da3);

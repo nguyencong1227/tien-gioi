@@ -135,10 +135,10 @@ export const KHUNG: readonly (readonly [ten: string, cho: Diem])[] = [
 ];
 /** Loài cây theo chỗ, xếp từ hay gặp tới hiếm. */
 export function loaiCay(x: number, y: number): readonly string[] {
-  if (bau(x, y, [21, 88], 19, 17) < 1) return ["tao_dong_bang", "san_ho_da"];
+  if (bau(x, y, [21, 88], 19, 17) < 1) return ["tao_dong_bang", "san_ho_da", "san_ho_non"];
   if (bau(x, y, [104, 43], 18, 16) < 1) return ["lieu_bang", "san_ho_da"];
   if (bau(x, y, [54, 57], 27, 22) < 1) return ["lieu_bang", "tung_nga_gio", "tao_dong_bang"];
-  return ["tung_nga_gio", "tung_nga_gio", "san_ho_da"];
+  return ["tung_nga_gio", "tung_nga_gio", "tung_nga_gio", "san_ho_da", "san_ho_non"];
 }
 
 /** Đường đất: các đoạn gấp khúc rộng ba ô. */
