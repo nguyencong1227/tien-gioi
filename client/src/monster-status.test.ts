@@ -150,7 +150,7 @@ describe("monster-status: drawPips", () => {
 });
 
 describe("monster-status: nhãn mục tiêu không che hàng chấm (mục 26: Tự động là mặc định, quái gần nhất luôn có nhãn)", () => {
-  it("pipRowTop: mép trên = tâm hàng + nửa chấm + quầng 2 px (thường 21, trùm / tinh anh 36)", () => {
+  it("pipRowTop: mép trên = tâm hàng + nửa chấm + quầng 2 px (thường 21, trùm 36)", () => {
     expect(pipRowTop(13, false)).toBe(13 + 21 + PIP_R + 2);
     expect(pipRowTop(24, true)).toBe(24 + 36 + PIP_R + 2);
   });
@@ -171,6 +171,12 @@ describe("monster-status: nhãn mục tiêu không che hàng chấm (mục 26: T
         );
       }
     }
+  });
+
+  it("có thanh máu cao hơn vòng (người chơi mặc hình ghép): nhãn cách mép trên thanh 3 px; thanh thấp hơn vòng thì không đổi", () => {
+    expect(targetLabelRise(28, 0, 48)).toBe(51);
+    expect(targetLabelRise(28, 0, 20)).toBe(34);
+    expect(targetLabelRise(28, 60, 48)).toBe(62); // hàng chấm cao hơn nữa thì vẫn theo hàng chấm
   });
 
   it("trường hợp đã đo (Hôi Lang bán kính 13, 6 chấm): nhãn đáy ở 42 px, hàng chấm lên tới 40 px (trước sửa: nhãn ở 31 px che 9 px của hàng chấm)", () => {

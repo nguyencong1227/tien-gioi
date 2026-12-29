@@ -55,9 +55,9 @@ describe("elite: kích cỡ và nhịp", () => {
     expect(lo.scale).toBe(1);
     expect(hi.scale).toBeGreaterThan(lo.scale);
     expect(hi.alpha).toBeGreaterThan(lo.alpha);
-    expect(lo.alpha).toBeGreaterThan(0.3); // thấp nhất vẫn thấy từ xa
-    expect(eliteAuraPulse(0.7, true)).toEqual({ scale: 1, alpha: 0.5 });
-    expect(eliteAuraPulse(NaN, false)).toEqual({ scale: 1, alpha: 0.5 });
+    expect(lo.alpha).toBeGreaterThanOrEqual(0.7); // dấu hiệu duy nhất (mục 125): thấp nhất vẫn rõ
+    expect(eliteAuraPulse(0.7, true)).toEqual({ scale: 1, alpha: 0.85 });
+    expect(eliteAuraPulse(NaN, false)).toEqual({ scale: 1, alpha: 0.85 });
     expect(eliteAuraPulse(5, false)).toEqual(hi); // kẹp
     expect(eliteAuraPulse(-5, false)).toEqual(lo);
   });
