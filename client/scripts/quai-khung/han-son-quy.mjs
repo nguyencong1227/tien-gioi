@@ -322,8 +322,10 @@ const VE = {
       for (let a = a0; a <= a1; a++) {
         const q = (a - a0) / (a1 - a0);
         const dinh = Math.sin(q * PI) * (cao + 1 + Math.sin(a * 0.55));
-        for (let j = 0; j < dinh; j++)
-          v.px(a, DAT - j, TUYET[j > dinh - 1.4 ? 3 : j > dinh - 3 ? 2 : 1]);
+        // gò lấn xuống hai hàng để che bóng đổ của thân
+        const lun = q * (1 - q) > 0.13 ? 2 : q * (1 - q) > 0.05 ? 1 : 0;
+        for (let j = -lun; j < dinh; j++)
+          v.px(a, DAT - j, TUYET[j < 0 ? 0 : j > dinh - 1.4 ? 3 : j > dinh - 3 ? 2 : 1]);
       }
       for (let i = 0; i < 7; i++)
         // từng linh hồn tách ra bay lên
