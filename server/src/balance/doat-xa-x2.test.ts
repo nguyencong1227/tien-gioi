@@ -36,7 +36,10 @@ describe("doat-xa-x2: hằng số đề xuất (mục 119, #3406)", () => {
     expect(DOAT_XA_REALMS).toEqual([0, 1, 2, 3, 4, 5]);
     expect(BASE_THAN_THUC).toHaveLength(6);
     for (let r = 1; r < BASE_THAN_THUC.length; r++)
-      expect(BASE_THAN_THUC[r]!, BASE_THAN_THUC[r - 1]!).toBeGreaterThanOrEqual(BASE_THAN_THUC[r - 1]!);
+      expect(
+        BASE_THAN_THUC[r]!,
+        `nền thần thức cảnh giới ${r} (${BASE_THAN_THUC[r]}) phải >= cảnh giới ${r - 1} (${BASE_THAN_THUC[r - 1]})`,
+      ).toBeGreaterThanOrEqual(BASE_THAN_THUC[r - 1]!);
     // mọi nền trong thang 0–100
     for (const b of BASE_THAN_THUC) {
       expect(b).toBeGreaterThanOrEqual(0);
@@ -129,11 +132,15 @@ describe("docs/DOAT_XA_MO_PHONG.md khớp bản sinh", () => {
     const dir = mkdtempSync(path.join(tmpdir(), "tien-gioi-doat-xa-x2-"));
     try {
       const out = path.join(dir, "DOAT_XA_MO_PHONG.md");
-      execFileSync(process.execPath, ["--import", "tsx", "src/balance/doat-xa-x2.ts", "--out", out], {
-        cwd: serverDir,
-        stdio: "pipe",
-        timeout: 60_000,
-      });
+      execFileSync(
+        process.execPath,
+        ["--import", "tsx", "src/balance/doat-xa-x2.ts", "--out", out],
+        {
+          cwd: serverDir,
+          stdio: "pipe",
+          timeout: 60_000,
+        },
+      );
       const generated = readFileSync(out, "utf8");
       const committed = readFileSync(doc, "utf8");
       expect(generated.length).toBeGreaterThan(2_000);

@@ -47,7 +47,12 @@ export interface SourceDef {
 /** Ba nguồn cộng thần thức — số lần/ngày là ĐỀ XUẤT (tần suất thật sẽ hiệu chỉnh theo playtest / số liệu X1). */
 export const THAN_THUC_SOURCES: readonly SourceDef[] = [
   { id: "da_zuo", name: "Đả tọa", how: "tĩnh tọa thiền định mỗi phiên", maxPerDay: 3 },
-  { id: "tan_hon", name: "Thắng tàn hồn", how: "đánh tan tàn hồn đoạt xá (DX-1/DX-2), sự kiện hiếm", maxPerDay: 1 },
+  {
+    id: "tan_hon",
+    name: "Thắng tàn hồn",
+    how: "đánh tan tàn hồn đoạt xá (DX-1/DX-2), sự kiện hiếm",
+    maxPerDay: 1,
+  },
   { id: "linh_duoc", name: "Linh dược riêng", how: "đan/quả dưỡng thần thức", maxPerDay: 1 },
 ];
 
@@ -100,7 +105,6 @@ export function sealRows(): SealRow[] {
 }
 
 const n0 = (x: number) => Math.round(x).toLocaleString("en-US");
-const nameOf = (realm: number) => REALMS[realm].name;
 
 /** Mục Markdown `docs/DOAT_XA_MO_PHONG.md`. */
 export function renderDoatXa(): string {
