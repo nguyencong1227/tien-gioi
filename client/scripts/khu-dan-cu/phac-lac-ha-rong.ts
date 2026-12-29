@@ -7,7 +7,7 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import process from "node:process";
-import { BLOCKING, T, formatTiledJson, type TiledMap } from "@tien-gioi/shared";
+import { BLOCKING, T, TILE, formatTiledJson, type TiledMap } from "@tien-gioi/shared";
 import { bam } from "../canh-quan/net.mjs";
 import { bau, hop, loangO, nhieu, trong, xa, type Diem } from "./phac-han-giao";
 import type { Hop } from "./bo-cuc";
@@ -28,13 +28,14 @@ export const KHU: readonly (readonly [ten: string, tam: Diem, rx: number, ry: nu
   ["Cổ Miếu Hoang", [73.5, 135.5], 20, 14, "Luyện Khí giữa"],
   ["Rừng Hoè Già", [22.5, 132.5], 19, 19, "Luyện Khí giữa"],
 ]; // prettier-ignore
-export const DICH_CHUYEN: readonly (readonly [ten: string, cho: Diem])[] = [
-  ["Lạc Hà Trấn", [47.5, 57.5]],
-  ["Vườn Đào", [108.5, 27.5]],
-  ["Bến Hồ Sen", [108.5, 58.5]],
-  ["Chân Đồi Đá", [117.5, 108.5]],
-  ["Cổ Miếu", [73.5, 122.5]],
-  ["Cửa Rừng Hoè", [36.5, 116.5]],
+/** Điểm dịch chuyển; `id` là `WaypointDef.id`: lưu trong nhân vật, đã vào game thì KHÔNG đổi. */
+export const DICH_CHUYEN: readonly (readonly [ten: string, cho: Diem, id: string])[] = [
+  ["Lạc Hà Trấn", [47.5, 57.5], "lac_ha_tran"],
+  ["Vườn Đào", [108.5, 27.5], "lac_ha_vuon_dao"],
+  ["Bến Hồ Sen", [108.5, 58.5], "lac_ha_ben_ho_sen"],
+  ["Chân Đồi Đá", [117.5, 108.5], "lac_ha_chan_doi_da"],
+  ["Cổ Miếu", [73.5, 122.5], "lac_ha_co_mieu"],
+  ["Cửa Rừng Hoè", [36.5, 116.5], "lac_ha_rung_hoe"],
 ];
 export const HAI: readonly Diem[] = [
   [141.5, 13.5], [122.5, 32.5], [148.5, 60.5], [129.5, 64.5], [143.5, 132.5], [118.5, 142.5], [87.5, 146.5], [60.5, 128.5], [9.5, 121.5], [24.5, 148.5],
@@ -172,6 +173,23 @@ export function tepBanDo(): TiledMap {
     ],
   } as TiledMap;
 }
+
+const px = ([x, y]: Diem) => ({ x: Math.round(x * TILE), y: Math.round(y * TILE) });
+/** Số liệu px cho PR `shared/`, cùng dạng với `soLieu` của Hàn Giao: `core`, khung elip cho `outerZones` (loài và số con Dev D chốt), `waypoints`. */
+export const soLieu = () => ({
+  core: { x: 0, y: 0, w: CU, h: CU },
+  vungQuai: KHU.map(([ten, [x, y], rx, ry, bac]) => ({
+    ten,
+    bac,
+    shape: "ellipse" as const,
+    ...px([x - rx, y - ry]),
+    w: rx * 2 * TILE,
+    h: ry * 2 * TILE,
+  })),
+  dichChuyen: DICH_CHUYEN.map(([name, c, id]) => ({ id, name, ...px(c) })),
+  diemHai: HAI.map(px),
+  kyNgo: KY_NGO.map(px),
+});
 
 if (process.argv[2] && process.argv[1]?.endsWith("phac-lac-ha-rong.ts")) {
   writeFileSync(process.argv[2], formatTiledJson(tepBanDo()));
