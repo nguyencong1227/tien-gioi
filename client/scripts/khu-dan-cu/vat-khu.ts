@@ -16,16 +16,28 @@ import { VAT as VAT_HAC_PHONG } from "../ky-canh/hac-phong.mjs";
 import { VAT as VAT_HAN_VAN } from "../ky-canh/han-van.mjs";
 import { VAT } from "../ky-canh/lac-ha.mjs";
 import { VAT_TRAN } from "../ky-canh/tran-co-ky-canh.mjs";
+import { VAT as VAT_CAO } from "../ky-canh/ho-lam-hai.mjs";
+import { VAT_DAT as DAT_CAO } from "../ky-canh/bo-cuc-ho-lam-hai";
+import { VAT as VAT_RAN } from "../ky-canh/ma-xa-hoang.mjs";
+import { VAT_DAT as DAT_RAN } from "../ky-canh/bo-cuc-ma-xa-hoang";
+import { VAT as VAT_GAU } from "../ky-canh/u-hung-linh.mjs";
+import { VAT_DAT as DAT_GAU } from "../ky-canh/bo-cuc-u-hung-linh";
+import { VAT as VAT_HO } from "../ky-canh/liet-ho-hoang.mjs";
+import { VAT_DAT as DAT_HO } from "../ky-canh/bo-cuc-liet-ho-hoang";
+import { VAT as VAT_VUON } from "../ky-canh/linh-vien-son.mjs";
+import { VAT_DAT as DAT_VUON } from "../ky-canh/bo-cuc-linh-vien-son";
 import type { BoCuc } from "./bo-cuc";
 import { congPhuong } from "./cong-phuong.mjs";
 import { cauVan, sanDai } from "./loi-di-vung.mjs";
 import { congAi, leuLinh, soaiPhu, vongLauAi } from "./nha-ai.mjs";
 import { leuDa, nhaSan, nhaTuyet, nhaVan, thuyenQuan } from "./nha-vung.mjs";
 import { leuQuy, nhaAi, nhaKiem } from "./nha-vung-2.mjs";
-import { nhaBang } from "./nha-vung-3.mjs";
+import { nhaBang, nhaCao, nhaGau, nhaHo, nhaRan, nhaVuon } from "./nha-vung-3.mjs";
 import { congTroi, dinhBang, dinhBia, kiemDuong, kiemLu, nhaDo, vanCac } from "./nha-vung-4.mjs";
 import { dienTrai, hoiChai, tramNui } from "./nha-vung-5.mjs";
+import { dienCao, hoLo, lauTrong, sanhGau, thapRan } from "./nha-vung-6.mjs";
 import * as N from "./nha.mjs";
+import { congToc, raoTocDoc, raoTocNgang } from "./ranh-toc.mjs";
 import { congVung, raoDoc, raoNgang } from "./ranh-vung.mjs";
 
 export const ve: Record<
@@ -59,6 +71,25 @@ const NHA_VUNG: Record<string, (p: any) => { s: Surface }> = {
   han_van: nhaTuyet,
   am_suong: (p) => nhaSan("am_suong", p),
   hac_phong: nhaVan,
+};
+/** Năm trạm yêu tộc: tên tộc ở `ranh-toc.mjs`, nhà thường, nhà chính. */
+const TRAM: Record<string, [string, (p: any) => { s: Surface }, (p: any) => { s: Surface }]> = {
+  ho_lam_hai: ["cao", nhaCao, dienCao],
+  ma_xa_hoang: ["ran", nhaRan, thapRan],
+  u_hung_linh: ["gau", nhaGau, sanhGau],
+  liet_ho_hoang: ["ho", nhaHo, lauTrong],
+  linh_vien_son: ["vuon", nhaVuon, hoLo],
+};
+const veTram = (map: string): typeof ve => {
+  const [toc, thuong, chinh] = TRAM[map]!;
+  return {
+    nha_vung: (_, p) => thuong(p),
+    nha_chinh: (_, p) => chinh(p),
+    tuong_ngang: (_, p) => raoTocNgang(toc, p.n),
+    tuong_doc: (_, p) => raoTocDoc(toc, p.n),
+    cong: (_, p) => congToc(toc, p.rong),
+    san_dai: (_, p) => sanDai(p.vung, p.n, p.m),
+  };
 };
 /** Mảnh theo vùng thay cho mảnh chung cùng tên. */
 const veVung = (map: string): typeof ve => ({
@@ -113,7 +144,7 @@ const TREO: Record<string, { khung: Surface[]; neo: [number, number]; cap: numbe
 export const khungYen = (m: VatKhu): Surface => m.khung[1] ?? m.khung[0]!;
 
 /** Bóng elip dưới chân: số nguyên. */
-/** Đồ trấn cũ dùng lại: sáu vùng nằm ở tờ riêng `<vùng>-tran`, ba vùng này nằm ngay trong tờ kỳ cảnh của vùng. */
+/** Đồ trấn cũ dùng lại: sáu vùng nằm ở tờ riêng `<vùng>-tran`, các vùng dưới nằm ngay trong tờ kỳ cảnh của vùng. */
 const DO_VUNG: Record<string, { vat: object; dat: readonly Vat[] }> = {
   ...Object.fromEntries(
     Object.entries(VAT_TRAN).map(([id, vat]) => [id, { vat, dat: TRAN_DAT[id] ?? [] }]),
@@ -121,6 +152,11 @@ const DO_VUNG: Record<string, { vat: object; dat: readonly Vat[] }> = {
   han_van: { vat: VAT_HAN_VAN, dat: DAT_HAN_VAN },
   am_suong: { vat: VAT_AM_SUONG, dat: DAT_AM_SUONG },
   hac_phong: { vat: VAT_HAC_PHONG, dat: DAT_HAC_PHONG },
+  ho_lam_hai: { vat: VAT_CAO, dat: DAT_CAO },
+  ma_xa_hoang: { vat: VAT_RAN, dat: DAT_RAN },
+  u_hung_linh: { vat: VAT_GAU, dat: DAT_GAU },
+  liet_ho_hoang: { vat: VAT_HO, dat: DAT_HO },
+  linh_vien_son: { vat: VAT_VUON, dat: DAT_VUON },
 };
 
 const tron = (...b: [number, number, number, number]) =>
@@ -162,7 +198,10 @@ export function bongDo(
 
 export function vatKhu(bc: BoCuc): VatKhu[] {
   const K = (N.KIEU as Record<string, unknown>)[bc.kieu];
-  const bo = NHA_VUNG[bc.map] ? { ...ve, ...veVung(bc.map) } : ve;
+  const bo = {
+    ...ve,
+    ...(NHA_VUNG[bc.map] ? veVung(bc.map) : TRAM[bc.map] ? veTram(bc.map) : {}),
+  };
   const ra: VatKhu[] = [];
   const treo: VatKhu[] = [];
   for (const c of bc.nha) {

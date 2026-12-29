@@ -23,6 +23,7 @@ export * from "./travel";
 export * from "./reincarnation";
 export * from "./tho-nguyen";
 export * from "./final-choice";
+export * from "./doat-xa";
 export * from "./limbo-dream";
 export * from "./social";
 export * from "./account";

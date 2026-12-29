@@ -10,7 +10,7 @@ import { adoptTiledMapFiles } from "./map-files";
 
 adoptTiledMapFiles();
 
-/** Mười bản đồ đã đổi trấn thành vùng đa giác (mục 114/115/117): Lạc Hà + Uy Vân (#3299) và tám trấn (#3343). Năm trạm yêu tộc (#3344) CHƯA duyệt nên vẫn vòng tròn, KHÔNG ở đây. */
+/** Mười lăm bản đồ có trấn là vùng đa giác (mục 114/115/117): Lạc Hà + Uy Vân (#3299), tám trấn (#3343), năm trạm yêu tộc (#3344). */
 const TRAN_MOI = [
   "lac_ha",
   "uy_van",
@@ -22,6 +22,11 @@ const TRAN_MOI = [
   "han_van",
   "am_suong",
   "hac_phong",
+  "ho_lam_hai",
+  "ma_xa_hoang",
+  "u_hung_linh",
+  "liet_ho_hoang",
+  "linh_vien_son",
 ] as const;
 
 /** Đệm như bộ sinh quái (`spawnMonster`): quái KHÔNG sinh trong 160 px của vùng trấn (`inSafe(x, y, 160)`). */

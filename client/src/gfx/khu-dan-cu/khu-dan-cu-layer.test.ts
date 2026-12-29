@@ -147,17 +147,22 @@ describe("cổng", () => {
   it("khu hiện thì tờ đồ trấn cũ của đúng bản đồ đó nhường chỗ, kỳ cảnh khác giữ nguyên", () => {
     const mat = (q: string) => KY_CANH_MAPS.filter((id) => !kyCanhWanted(q, id, "high"));
     expect(mat("?kycanh=1&khudancu=0")).toEqual([]);
-    // mười nơi đã duyệt (mục 115, 117): mặc định là khu dân cư; kỳ cảnh ngoài trấn (vd tượng sói ở tờ `lang_hoang`) vẫn vẽ
+    // cả 15 nơi mặc định là khu dân cư; kỳ cảnh ngoài trấn (vd tượng sói ở tờ `lang_hoang`) vẫn vẽ
     expect(mat("?kycanh=1")).toEqual([
       "am_suong",
       "hac_phong",
       "han_van",
+      "ho_lam_hai",
       "kiem_trach-tran",
       "lac_ha",
       "lang_hoang-tran",
+      "liet_ho_hoang",
+      "linh_vien_son",
+      "ma_xa_hoang",
       "thien_mon_ha-tran",
       "trieu_khu-tran",
       "u_hon_dien-tran",
+      "u_hung_linh",
       "uy_van-tran",
     ]);
   });
