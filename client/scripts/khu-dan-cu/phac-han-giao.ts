@@ -69,16 +69,19 @@ export const VUNG_QUAI: readonly (readonly [ten: string, tam: Diem, rx: number, 
 /** Đồ cảnh: tên hàm ở `do-giao.mjs` (hoặc `cong` là cổng xương), chân hình ở ô (x, y), tham số. Đứng ngoài lòng đường. */
 export const DO: readonly (readonly [ten: string, cho: Diem, p?: readonly (number | boolean)[]])[] =
   [
-    ["coLenh", [99, 103.6], [1]],
-    ["coLenh", [109.4, 103.6], [3]],
+    ["coLenh", [98.8, 104.6], [1]],
+    ["coLenh", [109.6, 104.6], [3]],
     ["biaLuat", [101, 87.4]],
     ["cong", [38.5, 37], [3]],
     ["biaLuat", [35, 40.5]],
     ["biaLuat", [42.6, 38.4]],
-    ["suonRong", [31.5, 25], [5]],
-    ["suonRong", [26, 21.4], [5, true]],
-    ["suonRong", [20.6, 17.4], [5]],
+    ["suonRong", [31.4, 25.4], [5]],
+    ["suonRong", [20.4, 18.6], [5]],
+    ["suonRong", [36.4, 14.6], [3, true]],
+    ["suonRong", [10.6, 24.4], [4, true]],
     ["biaVay", [15.4, 11.4]],
+    ["biaLuat", [11.4, 12.4]],
+    ["biaLuat", [19.4, 11]],
     ["danCanh", [92.6, 34.6]],
     ["danCanh", [112.6, 37.6]],
     ["danCanh", [98, 49.8]],
@@ -97,6 +100,16 @@ export const DO: readonly (readonly [ten: string, cho: Diem, p?: readonly (numbe
     ["coLenh", [50.6, 78.4], [1]],
     ["coLenh", [57.6, 78.4], [3]],
   ];
+/** Chỗ đứng để chụp ảnh mẫu theo khung nhìn trong game. */
+export const KHUNG: readonly (readonly [ten: string, cho: Diem])[] = [
+  ["trai", [104.5, 88]],
+  ["cong", [104.5, 104]],
+  ["cau", [54.5, 72]],
+  ["mo", [19.6, 15.6]],
+  ["khe", [38.5, 38.5]],
+  ["sen", [101, 48.6]],
+  ["neo", [21, 87.6]],
+];
 /** Loài cây theo chỗ, xếp từ hay gặp tới hiếm. */
 export function loaiCay(x: number, y: number): readonly string[] {
   if (bau(x, y, [21, 88], 19, 17) < 1) return ["tao_dong_bang", "san_ho_da"];

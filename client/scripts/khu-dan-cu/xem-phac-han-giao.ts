@@ -16,6 +16,9 @@ import { HINH, SO_MAU } from "../canh-quan/vung/han-giao-linh.mjs";
 import * as D from "./do-giao.mjs";
 import { congGiao, dienGiao, nhaGiao, raoGiaoDoc, raoGiaoNgang } from "./giao-toc.mjs";
 import * as P from "./phac-han-giao";
+import { khungNhin } from "./phoi-canh";
+import { composeFrame, LOOKS } from "../avatar/compose.mjs";
+import { SIZES } from "../avatar/rig.mjs";
 
 const ra = process.argv[2] ?? "/var/tmp/han-giao";
 mkdirSync(ra, { recursive: true });
@@ -156,6 +159,14 @@ function thu([x0, y0, w, h]: readonly [number, number, number, number], k: numbe
       s.set(x, y, (m[0]! << 16) | (m[1]! << 8) | m[2]!);
     }
   return s;
+}
+// khung nhìn trong game (1366 x 768, đúng độ phóng của máy tính), có một nhân vật đứng giữa để so cỡ
+const nguoi = composeFrame(SIZES.S, LOOKS.nam, "down", "idle", 0) as Surface;
+for (const [ten, [x, y]] of P.KHUNG) {
+  const giu = new Surface(anh.w, anh.h);
+  giu.data.set(anh.data);
+  giu.blit(nguoi, Math.round(x * TILE - 20), Math.round(y * TILE - 46));
+  writeFileSync(path.join(ra, `khung-${ten}.png`), khungNhin({ anh: giu, X0: 0, Y0: 0 }, x, y, 1366, 768).toPNG()); // prettier-ignore
 }
 writeFileSync(path.join(ra, "nen.png"), thu([0, 0, W, H], 4).toPNG());
 const KT = [86, 68, 38, 44] as const;
