@@ -1,5 +1,5 @@
 /**
- * Đo hình chiêu có KHỚP vùng trúng thật không (QUYET_DINH_M3 mục 128). Chạy từ gốc repo: `npx tsx --tsconfig server/tsconfig.json client/scripts/do-tam-chieu.ts [--md <tệp>] [--anh <tệp.png>]` (`--anh`: chỉ vẽ ảnh chồng vùng trúng lên hiệu ứng, tám hướng).
+ * Đo hình chiêu có KHỚP vùng trúng thật không (QUYET_DINH_M3 mục 128). Chạy từ gốc repo: `npx tsx --tsconfig server/tsconfig.json client/scripts/do-tam-chieu.ts [--chi <hình | id>,...] [--md <tệp>] [--anh <tệp.png>]` (`--anh`: chỉ vẽ ảnh chồng vùng trúng lên hiệu ứng, tám hướng).
  *
  * Với mỗi chiêu × tám hướng × ba cỡ quái: trải mọi điểm ảnh đậm của tờ hình (đặt bằng ĐÚNG `planHuCast` của client) lên thế giới, rồi rê con quái khắp quanh người đánh.
  *  - `hụt (cũ)`: trong các chỗ hình chạm thân quái (>= `CHAM_MIN` điểm ảnh của thân thấy được), tỉ lệ chỗ `shapeHits` (vòng tròn quanh toạ độ quái, gốc ở toạ độ người đánh) trả 0.
@@ -339,7 +339,8 @@ function doChieu(def: SkillDef): Dong | undefined {
       const tia = Array.from({ length: n }, (_, k) =>
         luong(n === 1 ? a : a - toa / 2 + (toa * k) / (n - 1), tam, def.width ?? 0),
       );
-      chung = (b) => tia.some((f) => f(b));
+      // A chốt (#3461): toả xét như quạt liền, cộng bề rộng tia ở hai mép
+      chung = (b) => bodyInSector(b, goc.x, goc.y, a, tam, toa) || tia.some((f) => f(b));
     }
     if (vung) {
       const p = planHuPersist({ info, kind: def.shape, r: def.range, half: false });
@@ -570,8 +571,12 @@ if (iAnh > 0 && process.argv[iAnh + 1]) {
   process.exit(0);
 }
 
-const dong: Dong[] = [doChem(), doKiemKhi()];
+// `--chi <hình hoặc id chiêu, cách nhau dấu phẩy>`: chỉ đo phần đó (vd `--chi fan,line`)
+const iChi = process.argv.indexOf("--chi");
+const chi = iChi > 0 ? new Set((process.argv[iChi + 1] ?? "").split(",")) : undefined;
+const dong: Dong[] = chi ? [] : [doChem(), doKiemKhi()];
 for (const id of Object.keys(man).sort()) {
+  if (chi && !chi.has(id) && !chi.has(man[id]!.shape)) continue;
   const def = SKILL_BY_ID[id];
   const d = def && doChieu(def);
   if (d) dong.push(d);

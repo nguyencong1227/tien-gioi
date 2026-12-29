@@ -13,7 +13,7 @@ import { ELEMENT_BY_ID, LEARNABLE_SKILLS, type SkillDef } from "@tien-gioi/share
 // @ts-expect-error mô-đun .mjs của kịch bản vẽ không có tệp khai báo kiểu
 import { HU_TAT_CA } from "./hu.mjs";
 // @ts-expect-error mô-đun .mjs không có tệp khai báo kiểu
-import { catKhung } from "./cat-khung.mjs";
+import { catKhung, tamHinh } from "./cat-khung.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(here, "../../..");
@@ -70,6 +70,9 @@ export interface HuKeHoach {
 
 /** Hình chiêu mà client xoay theo hướng đánh: chỉ ở đây cờ `dung` mới có nghĩa. */
 const HINH_CO_HUONG: ReadonlySet<string> = new Set(["cone", "line", "fan", "dash"]);
+
+/** Vùng đặt đất: client so bán kính thật với nửa cạnh nhỏ của khung. */
+const HINH_DAT: ReadonlySet<string> = new Set(["ground", "zone", "trap"]);
 
 /** Tách "Tên (Hệ, hình): mô tả" -> tên, hệ, hình; không đúng dạng thì `null`. */
 export function tachChuThich(ct: string): { name: string; element: string; shape: string } | null {
@@ -166,11 +169,20 @@ export function manifestHu(sheets: readonly HuTo[], nguonDir: string = NGUON) {
       s.h,
       s.frames,
     ) as HuCatGhi | undefined;
+  /** Chỉ ghi khi hình vươn xa hơn số client tự suy từ cỡ khung: mép phải (hình xoay theo hướng đánh), nửa cạnh nhỏ (vùng đặt đất). */
+  const tamCua = (s: HuTo): number | undefined => {
+    const dat = HINH_DAT.has(s.shape);
+    if (s.dung || !(dat || HINH_CO_HUONG.has(s.shape))) return undefined;
+    const tep = path.join(nguonDir, s.ma, `${s.phuongAn}.png`);
+    const t = tamHinh(fs.readFileSync(tep), s.w, s.h, s.frames, s.neo, dat) as number;
+    return t > (dat ? Math.min(s.w, s.h) / 2 : s.w - s.neo[0]) ? t : undefined;
+  };
   return {
     version: 1,
     sheets: Object.fromEntries(
       sheets.map((s) => {
         const cat = catCua(s);
+        const tam = tamCua(s);
         return [
           s.skillId,
           {
@@ -183,6 +195,7 @@ export function manifestHu(sheets: readonly HuTo[], nguonDir: string = NGUON) {
             neo: s.neo,
             ...(s.pha ? { pha: s.pha } : {}),
             ...(s.dung ? { dung: true } : {}),
+            ...(tam ? { tam } : {}),
             ...(cat ? { cat } : {}),
           },
         ];

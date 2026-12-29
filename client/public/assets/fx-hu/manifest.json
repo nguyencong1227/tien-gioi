@@ -61,6 +61,7 @@
       "pha": {
         "lap": [2, 5]
       },
+      "tam": 108,
       "cat": {
         "w": 218,
         "h": 1026,
@@ -565,6 +566,7 @@
       "shape": "fan",
       "element": "phong",
       "neo": [5, 95],
+      "tam": 133,
       "cat": {
         "w": 108,
         "h": 976,
@@ -912,6 +914,7 @@
       "shape": "cone",
       "element": "hoa",
       "neo": [6, 62],
+      "tam": 100,
       "cat": {
         "w": 189,
         "h": 373,
@@ -978,6 +981,7 @@
       "shape": "cone",
       "element": "phong",
       "neo": [4, 76],
+      "tam": 106,
       "cat": {
         "w": 577,
         "h": 113,
@@ -1167,6 +1171,7 @@
       "shape": "cone",
       "element": "hoa",
       "neo": [6, 104],
+      "tam": 121,
       "cat": {
         "w": 122,
         "h": 1344,
@@ -1190,6 +1195,7 @@
       "shape": "cone",
       "element": "hoa",
       "neo": [6, 66],
+      "tam": 112,
       "cat": {
         "w": 796,
         "h": 89,
@@ -1236,6 +1242,7 @@
       "shape": "cone",
       "element": "thuy",
       "neo": [6, 82],
+      "tam": 113,
       "cat": {
         "w": 832,
         "h": 162,
@@ -1259,6 +1266,7 @@
       "shape": "cone",
       "element": "none",
       "neo": [4, 72],
+      "tam": 106,
       "cat": {
         "w": 650,
         "h": 116,
@@ -1282,6 +1290,7 @@
       "shape": "cone",
       "element": "none",
       "neo": [6, 80],
+      "tam": 135,
       "cat": {
         "w": 786,
         "h": 157,
@@ -1305,6 +1314,7 @@
       "shape": "cone",
       "element": "am",
       "neo": [6, 73],
+      "tam": 124,
       "cat": {
         "w": 118,
         "h": 714,
@@ -1903,6 +1913,7 @@
       "shape": "cone",
       "element": "none",
       "neo": [6, 78],
+      "tam": 117,
       "cat": {
         "w": 120,
         "h": 593,
@@ -2261,6 +2272,7 @@
       "pha": {
         "lap": [2, 5]
       },
+      "tam": 77,
       "cat": {
         "w": 160,
         "h": 886,
@@ -2467,6 +2479,7 @@
       "shape": "ground",
       "element": "loi",
       "neo": [124, 128],
+      "tam": 115,
       "cat": {
         "w": 1775,
         "h": 198,
@@ -2704,6 +2717,7 @@
       "shape": "cone",
       "element": "tho",
       "neo": [6, 94],
+      "tam": 119,
       "cat": {
         "w": 99,
         "h": 963,
@@ -2755,6 +2769,7 @@
       "shape": "fan",
       "element": "moc",
       "neo": [6, 93],
+      "tam": 130,
       "cat": {
         "w": 754,
         "h": 181,
@@ -2869,6 +2884,7 @@
       "shape": "fan",
       "element": "kim",
       "neo": [34, 148],
+      "tam": 207,
       "cat": {
         "w": 351,
         "h": 831,
@@ -2987,6 +3003,7 @@
       "shape": "cone",
       "element": "hoa",
       "neo": [8, 124],
+      "tam": 137,
       "cat": {
         "w": 125,
         "h": 1381,

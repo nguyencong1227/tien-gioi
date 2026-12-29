@@ -31,6 +31,8 @@ export const isHuImmediate = (shape: unknown): boolean =>
 /** Kẹp tỉ lệ theo tầm thật / tầm danh nghĩa: không thu quá nhỏ (mất hình), không phóng quá lớn (mờ, nói quá tầm). */
 export const HU_SCALE_MIN = 0.5;
 export const HU_SCALE_MAX = 1.5;
+/** Vật đứng (`dung`): nửa hình theo hướng đánh dài tối đa chừng này lần tầm. Đo ở mười ba tờ (`do-tam-chieu.ts`): càng nhỏ càng ít lố và ít hụt; 0,53 là mức nhỏ nhất mà đánh ngang giữ nguyên hình. */
+export const DUNG_NUA_MAX = 0.53;
 /** Thời gian một khung (ms): 12,5 khung / giây, tờ 7-10 khung phát hết trong 0,56-0,8 giây. */
 export const HU_FRAME_MS = 80;
 
@@ -100,8 +102,9 @@ export function planHuCast(input: HuCastInput): HuPlacement | undefined {
   let ratio = 1;
   if (shape !== "self") {
     const real = shape === "ground" ? range - reach : range;
-    const extent = shape === "ground" ? Math.min(info.w, info.h) / 2 : info.w - info.neo[0];
+    let extent = shape === "ground" ? Math.min(info.w, info.h) / 2 : info.w - info.neo[0];
     if (!(real > 0) || !(extent > 0)) return undefined;
+    extent = Math.max(extent, info.tam ?? 0);
     ratio = Math.min(HU_SCALE_MAX, Math.max(HU_SCALE_MIN, real / extent));
   }
 
@@ -114,13 +117,15 @@ export function planHuCast(input: HuCastInput): HuPlacement | undefined {
   const cx = shape === "ground" ? x + Math.cos(angle) * reach : x;
   const cy = shape === "ground" ? gy + Math.sin(angle) * reach : gy;
   if (info.dung === true && coHuong) {
-    // vật đứng: đặt theo TÂM khung. Theo phương ngang tâm nằm đúng chỗ tờ thường (nửa khung trước neo), theo phương dọc đẩy nửa chiều cao để mép khung chạm người dùng;
-    // tổng quãng đẩy không quá nửa tầm thật (tờ cao HU-69, HU-87), trừ khi chính cách đặt ngang đã xa hơn (tầm ngắn bị kẹp `HU_SCALE_MIN`)
+    // vật đứng: đặt theo TÂM khung. Theo phương ngang tâm nằm đúng chỗ tờ thường (nửa khung trước neo), theo phương dọc đẩy nửa chiều cao để mép khung chạm người dùng.
+    // Mép xa theo hướng đánh (coi hình là bầu dục trong khung) dừng ở đúng tầm (mục 128); hình cao quá `DUNG_NUA_MAX` tầm thì thu nhỏ để không phải lùi hết ra sau lưng
     const cos = Math.cos(angle);
+    const nua = Math.hypot((info.w / 2) * cos, (info.h / 2) * Math.sin(angle));
+    ratio = Math.max(HU_SCALE_MIN, Math.min(ratio, (range * DUNG_NUA_MAX) / nua));
     const ngang = (info.w / 2 - info.neo[0]) * ratio;
     const day = Math.min(
       ngang * Math.abs(cos) + (info.h / 2) * ratio * Math.abs(Math.sin(angle)),
-      Math.max(range / 2, ngang),
+      Math.max(0, range - nua * ratio),
     );
     return {
       x: cx + cos * day,
@@ -129,7 +134,7 @@ export function planHuCast(input: HuCastInput): HuPlacement | undefined {
       originY: 0.5,
       rotation: 0,
       flipX: input.left ?? castFacesLeft(angle),
-      scale,
+      scale: ratio / (half ? HU_LOW_LINEAR : 1),
       frames: info.frames,
       frameMs: HU_FRAME_MS,
       durationMs: info.frames * HU_FRAME_MS,
