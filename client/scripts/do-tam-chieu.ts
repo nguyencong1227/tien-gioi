@@ -3,7 +3,7 @@
  *
  * Với mỗi chiêu × tám hướng × ba cỡ quái: trải mọi điểm ảnh đậm của tờ hình (đặt bằng ĐÚNG `planHuCast` của client) lên thế giới, rồi rê con quái khắp quanh người đánh.
  *  - `hụt (cũ)`: trong các chỗ hình chạm thân quái (>= `CHAM_MIN` điểm ảnh của thân thấy được), tỉ lệ chỗ `shapeHits` (vòng tròn quanh toạ độ quái, gốc ở toạ độ người đánh) trả 0.
- *  - `hụt (chung)`: cùng phép đo với hàm chung `shared/src/hit-shape.ts` (thân con nhộng, gốc `attackOrigin`).
+ *  - `hụt (chung)`: cùng phép đo với hàm chung `shared/src/hit-shape.ts` (hộp thân theo loài, gốc `attackOrigin`).
  *  - `lố`: hình vươn ra ngoài vùng trúng của hàm chung (thân quái = một điểm) bao nhiêu px, bỏ qua `CHAM_MIN` điểm ảnh xa nhất. `xa` = quá tầm (xa người đánh hơn tầm), `bên` = trong tầm mà ngoài góc / bề ngang.
  * Hộp thân = hộp bao phần thấy được của khung đứng yên, tính từ toạ độ quái trong state (client đặt TÂM khung đúng ở toạ độ đó).
  */
@@ -254,7 +254,7 @@ function do1(
   const vung = new MatNa(R);
   for (let y = -R; y <= R; y++)
     for (let x = -R; x <= R; x++)
-      if (chung({ x: x + 0.5, top: y + 0.5, bottom: y + 0.5, r: 0 })) vung.dat(x, y);
+      if (chung({ x0: x + 0.5, x1: x + 0.5, y0: y + 0.5, y1: y + 0.5 })) vung.dat(x, y);
   const d = xaVung(vung);
   const xa: number[] = [];
   const ben: number[] = [];
@@ -550,7 +550,7 @@ function veAnh(tep: string) {
           const oy = j - O / 2;
           const x = ox * thu;
           const y = oy * thu;
-          const trong = chung({ x: x + 0.5, top: y + 0.5, bottom: y + 0.5, r: 0 });
+          const trong = chung({ x0: x + 0.5, x1: x + 0.5, y0: y + 0.5, y1: y + 0.5 });
           const hinh = mn.lay(x, y);
           let m = trong ? [46, 104, 62] : [38, 42, 48];
           if (than.has(`${ox},${oy}`)) m = trong ? [150, 178, 158] : [140, 146, 158];
