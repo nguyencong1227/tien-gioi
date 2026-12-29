@@ -139,12 +139,12 @@ export const QUESTS: QuestDef[] = [
     talk: {
       offer: [
         "Đánh giết chỉ là một nửa con đường, nửa còn lại là ngồi yên — nhưng đừng hiểu lầm: đánh quái cũng tăng tu vi.",
-        "Mỏi mệt thì Đả tọa: khí huyết, linh lực hồi rất nhanh. Ngồi đủ ba mươi giây là qua bước này; đứng dậy giữa chừng thì ngồi lại từ đầu, nhưng phần đã ngồi không mất.",
+        "Mỏi mệt thì Đả tọa: khí huyết, linh lực hồi rất nhanh. Ngồi đủ ba mươi giây là qua bước này; đứng dậy rồi ngồi lại, số giây đã ngồi vẫn tính.",
         "Đạt tới Luyện Khí tầng ba bằng cách nào cũng được — đánh quái, đột phá, tuỳ ngươi. Rồi quay lại báo lão thân.",
       ],
       // npc.ts in CẢ mảng progress cùng lúc, nên câu phải trung lập cho cả 2 bước: KHÔNG khẳng định "đã ngồi đủ" khi người chơi chưa ngồi giây nào (mục 129, review C PR #3485).
       progress: [
-        "Đả tọa để tích tu vi: ngồi đủ ba mươi giây là qua bước đầu, rồi đạt Luyện Khí tầng ba là xong — đánh quái cũng tăng tu vi. Đứng dậy giữa chừng thì ngồi lại từ đầu, nhưng phần đã ngồi không mất.",
+        "Đả tọa để tích tu vi: ngồi đủ ba mươi giây là qua bước đầu, rồi đạt Luyện Khí tầng ba là xong — đánh quái cũng tăng tu vi. Đứng dậy rồi ngồi lại, số giây đã ngồi vẫn tính.",
       ],
       complete: [
         "Hơi thở đã đều hơn nhiều. Viên Tụ Khí Đan này giúp ngươi tích tu vi nhanh hơn một chút.",
