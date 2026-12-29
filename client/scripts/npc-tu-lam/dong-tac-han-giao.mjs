@@ -26,7 +26,7 @@ const GO_TRUONG = [
   ],
   [[29, 36], 0.2, [[13, 60]]],
 ];
-/** Phóng lao: lao [x, y, góc], khuỷu, tay (khi đã buông), độ võng dây, đầu ngả, nhịp cờ */
+/** Phóng lao: lao [x, y, góc], khuỷu, tay (khi đã buông), độ võng dây, đầu ngả, nhịp tua đỏ */
 const PHONG = [
   null,
   [[29, 21, -72], [29, 25], undefined, undefined, 0, 1],

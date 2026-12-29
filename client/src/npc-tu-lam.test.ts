@@ -1884,21 +1884,23 @@ describe("NPC nhiều khung (#2864)", () => {
     expect(tam.map((f) => vong(f) > 0)).toEqual(tam.map((f) => f >= 5));
   });
 
-  it("NPC-69 phóng lao: co tay kéo mũi lao về, phóng vọt sang phải rồi giật dây thu về; cờ phất cả lúc đứng thở", () => {
+  it("NPC-69 phóng lao: co tay kéo mũi lao về, phóng vọt sang phải rồi giật dây thu về; tua đỏ đung đưa cả lúc đứng thở", () => {
     const mui = (f: number) => vung("NPC-69-DT", NGHE0 + f, [0xffffff], 27).x1;
     expect(mui(4)).toBeGreaterThan(mui(3) + 15);
     expect(mui(5)).toBeGreaterThan(mui(4));
     expect(mui(6)).toBeLessThan(mui(5) - 5);
     expect(mui(7)).toBeLessThan(mui(6) - 10);
-    // vùng lá cờ: cột 0..9, hàng 0..21 của ô
-    const co = (f: number) => {
+    // chót tua đỏ dưới mũi lao: lay trọn một nhịp trái phải, không đứng yên
+    const tua = (f: number) => {
       const k = khung(the("NPC-69-DT"), f);
-      const o: number[] = [];
-      for (let y = 0; y < 22; y++)
-        for (let x = 0; x < 10; x++) o.push(solid(k, x, y) ? hexAt(k, x, y) : -1);
-      return o.join();
+      const o: string[] = [];
+      for (let y = 0; y < 24; y++)
+        for (let x = 24; x < 40; x++)
+          if (solid(k, x, y) && [0xc83c34, 0x8a2420].includes(hexAt(k, x, y))) o.push(`${x},${y}`);
+      expect(o.length, `khung ${f}`).toBeGreaterThan(8);
+      return o.join(" ");
     };
-    expect(new Set(tam.map(co)).size).toBeGreaterThanOrEqual(5);
+    expect(new Set(tam.map(tua)).size).toBeGreaterThanOrEqual(3);
   });
 
   it("NPC-70 khóc ra ngọc: gạt lệ, giọt lệ rơi thấp dần rồi mới có thêm viên ngọc trên tay", () => {

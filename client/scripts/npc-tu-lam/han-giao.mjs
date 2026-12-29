@@ -64,7 +64,7 @@ const laoMoc = (s, x, y, g, co = 0) => {
   s.line(...o(17, 0), ...o(13.6, 2.8), THEP, 1.2);
   s.line(...o(17, 0), ...o(13.6, -2.8), 0x94a2ae, 1.2);
   const [tx, ty] = o(12.6);
-  const dua = Math.sin(co * 1.57) * 0.9;
+  const dua = Math.sin(co * 0.785) * 2;
   s.tri(tx - 3, ty, tx + 3, ty, tx + dua, ty + 6, 0xc83c34);
   s.rect(Math.round(tx) - 2, Math.round(ty), 5, 2, 0xc83c34);
   s.line(tx + 1.6, ty + 0.6, tx + dua + 0.6, ty + 5, 0x8a2420, 1);
