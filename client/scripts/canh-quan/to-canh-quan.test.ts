@@ -6,7 +6,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { decodePNG } from "../avatar/surface.mjs";
 import { parseCanhQuanMd } from "../canh-quan-md.mjs";
-import { DEFAULT_DOCS_DIR, listCanhQuanIds } from "../dung-canh-quan.mjs";
+import { listCanhQuanIds } from "../dung-canh-quan.mjs";
 import { DEFAULT_PACKS_DIR } from "../build-packs.mjs";
 import { ANH_CAO_TOI_DA, TILESET_CAO, TO_BAN_DO, TO_DIR, run, toCua } from "./dung-to.mjs";
 import {
@@ -17,6 +17,7 @@ import {
   O_LUOI,
   TO_RONG,
   veBanDo,
+  thuMucMd,
   VUNG,
   xepTo,
 } from "./to-canh-quan.mjs";
@@ -47,7 +48,7 @@ const VR = VUNG as Record<
 const dangCua = (map: string, id: string) => VR[map]?.HINH[id.split(".").pop()!]?.dang ?? 1;
 const variants = (v: string) => (v.includes(":") ? v.split(":")[1]!.split(",").length : 1);
 const rowsOf = (id: string) =>
-  parseCanhQuanMd(fs.readFileSync(path.join(DEFAULT_DOCS_DIR, `${id}.md`), "utf8")).rows as Record<
+  parseCanhQuanMd(fs.readFileSync(path.join(thuMucMd(id), `${id}.md`), "utf8")).rows as Record<
     string,
     Record<string, string>[]
   >;

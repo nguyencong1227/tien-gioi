@@ -66,17 +66,17 @@ export const VUNG_QUAI: readonly (readonly [ten: string, tam: Diem, rx: number, 
   ["Đàn tế giữa hồ", [54.5, 56], 5, 4, [54.5, 55]],
 ]; // prettier-ignore
 
-/** Đồ cảnh: tên hàm ở `do-giao.mjs` (hoặc `cong` là cổng xương), chân hình ở ô (x, y), tham số. Đứng ngoài lòng đường. */
+/** Đồ cảnh: tên hàm ở `do-giao.mjs` (hoặc `cong` là cổng xương), chân hình ở ô (x, y), tham số. Chân đứng ngoài lòng đường; sườn rồng và cổng xương thì bắc qua đường. */
 export const DO: readonly (readonly [ten: string, cho: Diem, p?: readonly (number | boolean)[]])[] =
   [
     ["coLenh", [98.8, 104.6], [1]],
     ["coLenh", [109.6, 104.6], [3]],
     ["biaLuat", [101, 87.4]],
-    ["cong", [38.5, 37], [3]],
-    ["biaLuat", [35, 40.5]],
+    ["cong", [38.5, 37], [4]],
+    ["biaLuat", [34.4, 40.5]],
     ["biaLuat", [42.6, 38.4]],
-    ["suonRong", [31.4, 25.4], [5]],
-    ["suonRong", [20.4, 18.6], [5]],
+    ["suonRong", [33.2, 25.4], [5]],
+    ["suonRong", [22.2, 18.6], [5]],
     ["suonRong", [36.4, 14.6], [3, true]],
     ["suonRong", [10.6, 24.4], [4, true]],
     ["biaVay", [15.4, 11.4]],
@@ -97,25 +97,48 @@ export const DO: readonly (readonly [ten: string, cho: Diem, p?: readonly (numbe
     ["mocNeo", [18.4, 82], [1]],
     ["mocNeo", [24.5, 90], [2]],
     ["mocNeo", [33.6, 88.6], [1]],
-    ["coLenh", [50.6, 78.4], [1]],
-    ["coLenh", [57.6, 78.4], [3]],
+    ["coLenh", [51.6, 76.9], [1]],
+    ["coLenh", [58.8, 76.9], [3]],
   ];
+/** Bề ngang chân đồ so với tâm hình (ô), đo trên hình; đồ hai chân (sườn rồng, cổng) khai ở `chanDo`. */
+const CHAN: Readonly<Record<string, Diem>> = {
+  coLenh: [-1.16, -0.16],
+  biaLuat: [-1.1, 1.1],
+  biaVay: [-1.67, 1.67],
+  danCanh: [-1.17, 1.17],
+  mocNeo: [-0.85, 0.85],
+  thuyenVo: [-3.42, 2.73],
+};
+/** Các ô chân đồ cảnh đứng lên (chặn đi lại). Sen nổi trên nước nên không có. */
+export function chanDo([ten, [x, y], p = []]: (typeof DO)[number]): Diem[] {
+  if (ten === "senLanh") return [];
+  const r = Number(p[0]) / 2;
+  const hai = (a: number, b: number): Diem[] => [[-b, -a], [a, b]]; // prettier-ignore
+  const chan = ten === "suonRong" ? hai(r + 0.15, r + 0.85) : ten === "cong" ? hai(r - 0.03, r + 0.98) : [CHAN[ten]!]; // prettier-ignore
+  const b = Math.floor(y - 0.3);
+  return chan.flatMap(([u, v]) => {
+    const dau = Math.floor(x + u);
+    return Array.from({ length: Math.floor(x + v) - dau + 1 }, (_, i): Diem => [dau + i, b]);
+  });
+}
+const O_DO = new Set(DO.flatMap(chanDo).map(([x, y]) => y * W + x));
+
 /** Chỗ đứng để chụp ảnh mẫu theo khung nhìn trong game. */
 export const KHUNG: readonly (readonly [ten: string, cho: Diem])[] = [
   ["trai", [104.5, 88]],
   ["cong", [104.5, 104]],
   ["cau", [54.5, 72]],
-  ["mo", [19.6, 15.6]],
+  ["mo", [21.6, 17.4]],
   ["khe", [38.5, 38.5]],
   ["sen", [101, 48.6]],
   ["neo", [21, 87.6]],
 ];
 /** Loài cây theo chỗ, xếp từ hay gặp tới hiếm. */
 export function loaiCay(x: number, y: number): readonly string[] {
-  if (bau(x, y, [21, 88], 19, 17) < 1) return ["tao_dong_bang", "san_ho_da"];
+  if (bau(x, y, [21, 88], 19, 17) < 1) return ["tao_dong_bang", "san_ho_da", "san_ho_non"];
   if (bau(x, y, [104, 43], 18, 16) < 1) return ["lieu_bang", "san_ho_da"];
   if (bau(x, y, [54, 57], 27, 22) < 1) return ["lieu_bang", "tung_nga_gio", "tao_dong_bang"];
-  return ["tung_nga_gio", "tung_nga_gio", "san_ho_da"];
+  return ["tung_nga_gio", "tung_nga_gio", "tung_nga_gio", "san_ho_da", "san_ho_non"];
 }
 
 /** Đường đất: các đoạn gấp khúc rộng ba ô. */
@@ -221,14 +244,16 @@ function o(x: number, y: number): T {
 export function luoi(): Uint8Array {
   const g = new Uint8Array(W * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) g[y * W + x] = o(x, y);
+  // dọn ô dưới chân đồ: không để cây, đá, nước chồng lên hình
+  for (const i of O_DO) if (BLOCKING.has(g[i]!)) g[i] = T.Grass;
   return g;
 }
 
-/** Ô chặn: địa hình, rào, nhà. */
+/** Ô chặn: địa hình, rào, nhà, chân đồ cảnh. */
 export function chanO(g: Uint8Array, x: number, y: number) {
   return (
     x < 0 || y < 0 || x >= W || y >= H ||
-    BLOCKING.has(g[y * W + x]!) || raoTrai(x, y) || NHA.some(([, h]) => trong(h, x, y))
+    BLOCKING.has(g[y * W + x]!) || O_DO.has(y * W + x) || raoTrai(x, y) || NHA.some(([, h]) => trong(h, x, y))
   ); // prettier-ignore
 }
 

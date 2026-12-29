@@ -12,7 +12,7 @@ import { GroundPainter } from "../../src/gfx/ground/ground-paint";
 import { GROUND_PALETTES } from "../../src/gfx/ground/ground-palette";
 import { Surface } from "../avatar/surface.mjs";
 import { bam } from "../canh-quan/net.mjs";
-import { HINH, SO_MAU } from "../canh-quan/vung/han-giao-linh.mjs";
+import { CO_CAO, HINH, SO_MAU } from "../canh-quan/vung/han-giao-linh.mjs";
 import * as D from "./do-giao.mjs";
 import { congGiao, dienGiao, nhaGiao, raoGiaoDoc, raoGiaoNgang } from "./giao-toc.mjs";
 import * as P from "./phac-han-giao";
@@ -85,14 +85,19 @@ const hinh = (ten: string, x: number, y: number) => {
   return kho.get(khoa)!;
 };
 const lech = (x: number, y: number, k: number) => (bam(x, y, k) - 0.5) * 14;
+/** Đặt thảm lệch cả hai trục tới gần nửa ô như `nudgeTiles` của game, để khóm cỏ không thẳng hàng. */
+const datTham = (s: Surface, x: number, y: number, z?: number) => {
+  const py = (y + 1) * TILE + lech(x, y, 44) * 2.1;
+  dat(s, (x + 0.5) * TILE + lech(x, y, 43) * 2.1, py, z ?? py);
+};
 const xong = new Set<number>();
-/** Khối `a` x `b` ô từ (x, y) toàn đá chưa dùng. */
-const khoiO = (x: number, y: number, a: number, b: number) => {
+/** Khối `a` x `b` ô từ (x, y) toàn ô `loai` chưa dùng. */
+const khoiO = (x: number, y: number, a: number, b: number, loai = T.Rock) => {
   const l: number[] = [];
   for (let q = 0; q < b; q++)
     for (let p = 0; p < a; p++) {
       const i = (y + q) * W + x + p;
-      if (x + p >= W || y + q >= H || g[i] !== T.Rock || xong.has(i)) return null;
+      if (x + p >= W || y + q >= H || g[i] !== loai || xong.has(i)) return null;
       l.push(i);
     }
   return l;
@@ -101,19 +106,32 @@ for (let y = 0; y < H; y++)
   for (let x = 0; x < W; x++) {
     const t = g[y * W + x];
     const r = bam(x, y, 41);
-    if (t === T.Tree) {
+    const quanh = (loai: T) => [1, -1, W, -W].some((k) => g[y * W + x + k] === loai);
+    if (xong.has(y * W + x)) continue;
+    if (t === T.Tree && r < 0.7 && khoiO(x, y, 2, 2, T.Tree)) {
+      for (const i of khoiO(x, y, 2, 2, T.Tree)!) xong.add(i);
+      dat(hinh("tung_vay_co_thu", x, y), (x + 1) * TILE, (y + 2) * TILE);
+    } else if (t === T.Tree) {
       const l = P.loaiCay(x, y);
       dat(hinh(l[Math.floor(bam(x, y, 46) * l.length)]!, x, y), (x + 0.5) * TILE + lech(x, y, 43), (y + 1) * TILE); // prettier-ignore
-    } else if (t === T.Rock && !xong.has(y * W + x)) {
+    } else if (t === T.Rock) {
       const [ten, a, b] = ([["da_tang_vay", 2, 2], ["tru_bang", 1, 2], ["da_dai_vay", 2, 1], ["da_vay", 1, 1]] as const) // prettier-ignore
         .find(([n, p, q]) => (n === "tru_bang" ? r > 0.86 : n !== "da_tang_vay" || r < 0.62) && khoiO(x, y, p, q))!; // prettier-ignore
       for (const i of khoiO(x, y, a, b)!) xong.add(i);
       if (bam(x, y, 48) < 0.14) continue; // hở vài chỗ để bãi đá không thành hàng gạch
-      dat(hinh(ten, x, y), (x + a / 2) * TILE + lech(x, y, 43) * 1.7, (y + b) * TILE + lech(x, y, 44) * 1.5); // prettier-ignore
-    } else if ((t === T.Grass || t === T.TallGrass) && r < (t === T.TallGrass ? 0.7 : 0.13)) {
+      dat(hinh(ten === "da_vay" ? [ten, "da_vay_lam", "da_vun"][Math.floor(bam(x, y, 49) * 3)]! : ten, x, y), (x + a / 2) * TILE + lech(x, y, 43) * 1.7, (y + b) * TILE + lech(x, y, 44) * 1.5); // prettier-ignore
+    } else if (t === T.TallGrass) {
+      datTham(CO_CAO.ve(Math.floor(r * CO_CAO.so)).s, x, y); // prettier-ignore
+    } else if (t === T.Water && y < 60 && x > 85 && r < 0.16) {
+      datTham(hinh("sen_lanh", x, y), x, y, y * TILE - 40);
+    } else if (t === T.Sand && quanh(T.Water) && r < 0.4) {
+      datTham(hinh("lau_gia", x, y), x, y);
+    } else if (t === T.Grass && quanh(T.Rock) && r < 0.35) {
+      datTham(hinh("reu_bang", x, y), x, y, y * TILE);
+    } else if (t === T.Grass && r < 0.13) {
       const n = bam(x, y, 47);
-      const ten = n < 0.7 ? "co_bac" : n < 0.86 ? "bang_vun" : n < 0.93 ? "vay_giao_rung" : "vo_oc_xuong_ca"; // prettier-ignore
-      dat(hinh(ten, x, y), (x + 0.5) * TILE + lech(x, y, 43), (y + 1) * TILE, y * TILE);
+      const ten = n < 0.55 ? "co_bac" : n < 0.7 ? "hoa_muoi" : n < 0.86 ? "bang_vun" : n < 0.93 ? "vay_giao_rung" : "vo_oc_xuong_ca"; // prettier-ignore
+      datTham(hinh(ten, x, y), x, y, y * TILE);
     }
   }
 const cau = D.cauXuong(16);

@@ -1,6 +1,10 @@
 /** Bản phác Hàn Giao Lĩnh (#3426) đi được: từ cổng tới trại, bốn NPC, mọi vùng quái, mọi chỗ trùm. */
 import { T } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import * as D from "./do-giao.mjs";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { congGiao } from "./giao-toc.mjs";
 import * as P from "./phac-han-giao";
 
 const g = P.luoi();
@@ -70,6 +74,26 @@ describe("bản phác Hàn Giao Lĩnh", () => {
         for (const [vung, , , , t] of P.VUNG_QUAI)
           if (t) expect(Math.hypot(x - t[0], y - t[1]), `${ten} ${vung}`).toBeGreaterThan(2.5);
       if (y > 82) expect(x > 101.5 && x < 107.5, `${ten} ${x},${y}`).toBe(false);
+    }
+  });
+
+  it("chân từng món đồ (đo trên hình thật) nằm gọn trong ô đã khai, ô đó chặn đi lại và không phải cây, đá, nước hay đường đất", () => {
+    type Ve = (...p: unknown[]) => { s: { w: number; h: number; alpha(x: number, y: number): number } }; // prettier-ignore
+    for (const mon of P.DO) {
+      const [ten, [x, y], p = []] = mon;
+      if (ten === "senLanh") continue;
+      const { s } = (ten === "cong" ? (congGiao as Ve) : (D as Record<string, Ve>)[ten]!)(...p);
+      const khai = new Set(P.chanDo(mon).map(([a]) => a));
+      const that = new Set<number>();
+      for (let i = 0; i < s.w; i++)
+        if ([1, 2, 3, 4].some((q) => s.alpha(i, s.h - q))) that.add(Math.floor(x + (i - s.w / 2) / 16)); // prettier-ignore
+      for (const a of that) expect(khai.has(a), `${ten} ${x},${y}: ô ${a}`).toBe(true);
+      expect(khai.size - that.size, `${ten} ${x},${y} khai thừa`).toBe(0);
+      for (const [a, b] of P.chanDo(mon)) {
+        expect(P.chanO(g, a, b), `${ten} ${a},${b}`).toBe(true);
+        const cam = [T.Tree, T.Rock, T.Water, T.Dirt] as number[];
+        expect(cam.includes(g[b * P.W + a]!), `${ten} ${a},${b}: ${T[g[b * P.W + a]!]}`).toBe(false); // prettier-ignore
+      }
     }
   });
 
