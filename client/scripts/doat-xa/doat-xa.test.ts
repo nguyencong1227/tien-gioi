@@ -163,4 +163,17 @@ describe("dấu nhập hồn", () => {
     }
     expect(new Set(frames).size).toBe(NHAP_HON_FRAMES);
   });
+
+  it("khói quấn chân của trùm liền sợi, không đứt thành răng lược", () => {
+    const fx = drawNhapHon(90, 130);
+    let gaps = 0;
+    for (let f = 0; f < NHAP_HON_FRAMES; f++) {
+      const col = Array.from({ length: fx.w }, (_, x) => {
+        for (let y = 0; y < fx.h; y++) if (alpha(fx.front, f * fx.w + x, y)) return true;
+        return false;
+      });
+      for (let x = 1; x < fx.w - 1; x++) if (!col[x] && col[x - 1] && col[x + 1]) gaps++;
+    }
+    expect(gaps).toBe(0);
+  });
 });

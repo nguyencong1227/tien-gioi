@@ -72,9 +72,10 @@ export function drawNhapHon(bodyW: number, bodyH: number): NhapHonArt {
           put(back, ox + ex + i, ey + j, i === 0 && f !== 5 ? EYE_CORE : EYE);
     }
     // khói quấn chân: hai sợi nửa vòng, chỉ phần ở phía trước người
+    const steps = Math.max(90, Math.ceil(bodyW * 4)); // dày hơn 1 điểm mỗi px để sợi khói của trùm không đứt
     for (let s = 0; s < 2; s++)
-      for (let i = 0; i < 90; i++) {
-        const a = (i / 90) * Math.PI;
+      for (let i = 0; i < steps; i++) {
+        const a = (i / steps) * Math.PI;
         const flow = Math.sin(a * 3 - t + s * 2.4);
         if (flow < -0.15) continue;
         const r = bodyW * (0.62 - s * 0.12);
