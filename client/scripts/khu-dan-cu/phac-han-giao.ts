@@ -34,12 +34,12 @@ export const NHA: readonly (readonly [ten: string, o: Hop, hat: number])[] = [
   ["Nhà giữ sen", [94, 91, 4, 3], 4],
   ["Quán trọ", [110, 91, 5, 3], 5],
 ];
-/** Chỗ đứng bốn NPC (vai tạm, tên chờ sổ lore của G). */
-export const NPC: readonly (readonly [vai: string, cho: Diem])[] = [
-  ["trưởng trại", [105.5, 82.5]],
-  ["thợ rèn, đổi đồ", [112.5, 87.5]],
-  ["người giữ sen", [97.5, 95.2]],
-  ["khách trọ kể chuyện", [111.4, 95.2]],
+/** Chỗ đứng bốn NPC (tên tạm, chờ #3437) và thẻ hình chờ duyệt của họ (`docs/art/tu-lam/<ma>/T.png`). */
+export const NPC: readonly (readonly [vai: string, cho: Diem, ma: string])[] = [
+  ["Hàn Lão Cô, trưởng trại", [105.5, 82.5], "NPC-68"],
+  ["Mạc Hải, lái buôn thuyền", [112.5, 87.5], "NPC-71"],
+  ["Liên Châu, giao nhân bị xích", [100.2, 92.6], "NPC-70"],
+  ["Đỗ Tam, thợ săn phường giao", [108.8, 92.6], "NPC-69"],
 ];
 /** Điểm mốc, đánh số trên ảnh. */
 export const MOC: readonly (readonly [ten: string, cho: Diem])[] = [
