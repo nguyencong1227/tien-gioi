@@ -67,6 +67,8 @@ export interface HuPlacement {
   flipX: boolean;
   /** Tỉ lệ hiển thị so với tờ ĐÃ NẠP (bậc Thấp đã nhân thêm 1 / `HU_LOW_LINEAR`) */
   scale: number;
+  /** Chiều ngang (vuông góc hướng đánh) thu thêm chừng này lần (`HuSheetInfo.dep`); 1 = không thu */
+  dep: number;
   frames: number;
   frameMs: number;
   durationMs: number;
@@ -135,6 +137,7 @@ export function planHuCast(input: HuCastInput): HuPlacement | undefined {
       rotation: 0,
       flipX: input.left ?? castFacesLeft(angle),
       scale: ratio / (half ? HU_LOW_LINEAR : 1),
+      dep: 1,
       frames: info.frames,
       frameMs: HU_FRAME_MS,
       durationMs: info.frames * HU_FRAME_MS,
@@ -148,6 +151,7 @@ export function planHuCast(input: HuCastInput): HuPlacement | undefined {
     flipX: false,
     rotation: shape === "self" || shape === "ground" ? 0 : angle,
     scale,
+    dep: shape === "line" || shape === "dash" ? (info.dep ?? 1) : 1,
     frames: info.frames,
     frameMs: HU_FRAME_MS,
     durationMs: info.frames * HU_FRAME_MS,

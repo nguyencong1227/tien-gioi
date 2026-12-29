@@ -1022,7 +1022,7 @@ export const HU_LUYEN_HU_2 = {
     thienLoiCuuGiang,
     "Thiên Lôi Cửu Giáng (Lôi, bolt)",
     ", 4 khung bay + 5 khung trúng: dấu sét hình thoi bay tới in xuống đất, chín đạo lôi nối nhau qua từng dấu giữa trời mà xuống",
-    { so_khung: 9, pha: { bay: [0, 3], trung: [4, 8] } },
+    { dung: true, so_khung: 9, pha: { bay: [0, 3], trung: [4, 8] } },
   ),
   "HU-116": muc(
     128,

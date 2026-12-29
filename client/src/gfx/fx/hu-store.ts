@@ -54,10 +54,12 @@ export interface HuSheetInfo {
   element: string;
   /** Chỗ người dùng đứng trong khung (px, gốc góc trên-trái khung, trong 0..w x 0..h); hình vẽ hướng PHẢI, 1 px = 1 px thế giới. */
   neo: [number, number];
-  /** Tờ vẽ VẬT ĐỨNG (nến, chuông, núi..., #3332): không xoay theo hướng đánh, đánh sang trái thì lật ngang (`planHuCast`). */
+  /** Tờ vẽ VẬT ĐỨNG (nến, chuông, núi..., #3332): không xoay theo hướng đánh, đánh sang trái thì lật ngang (`planHuCast`). Đạn bay: chỉ các khung trúng đứng thẳng (`planHuBolt`). */
   dung?: true;
   /** Hình vươn xa neo nhất bao nhiêu px, chỉ có khi hơn số suy từ cỡ khung (tờ cao: góc khung xa hơn mép phải; vùng dẹt: rộng hơn nửa cạnh nhỏ). `planHuCast`, `planHuPersist` lấy số này để không vẽ quá tầm (mục 128). */
   tam?: number;
+  /** Tia, lao: thu chiều ngang chừng này lần; đạn: thu cả hình lúc bay. Để hình không rộng hơn bề ngang máy chủ xét (mục 128). Trong (0, 1). */
+  dep?: number;
   pha?: HuPha;
   /** Có thì bậc nguyên độ phân giải nạp tờ ĐÃ CẮT (ít VRAM, hình y như cũ); bậc Thấp vẫn nạp nửa cỡ cả khung. */
   cat?: HuCat;
@@ -158,6 +160,7 @@ export function parseHuManifest(raw: unknown, maxFrames = 16): HuManifest | unde
       neo: [neo[0], neo[1]],
       ...(e.dung === true ? { dung: true as const } : {}),
       ...(isInt(e.tam, 1, 600) ? { tam: e.tam } : {}),
+      ...(typeof e.dep === "number" && e.dep >= 0.3 && e.dep < 1 ? { dep: e.dep } : {}),
       ...(pha ? { pha } : {}),
       ...(cat ? { cat } : {}),
     };

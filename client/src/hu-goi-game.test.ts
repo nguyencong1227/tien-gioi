@@ -17,6 +17,9 @@ import {
   ghi,
   khoiCredits,
   lapKeHoach,
+  DAN_BAN_KINH,
+  DEP_MIN,
+  LAO_BAN_KINH,
   manifestHu,
   phuongAnHu,
   tachChuThich,
@@ -226,10 +229,10 @@ describe("hình chiêu HU vào game: gói thật", () => {
     expect(Object.values(manifest.sheets).filter((e) => e.pha).length).toBeGreaterThanOrEqual(5);
   });
 
-  it("cờ `dung` (vật đứng, client không xoay theo hướng đánh, #3332): ĐÚNG mười ba tờ; hình không có hướng thì bộ đóng gói từ chối", () => {
+  it("cờ `dung` (vật đứng, client không xoay theo hướng đánh, #3332): ĐÚNG mười ba tờ có hướng và hai đạn sét (khung trúng đứng thẳng); hình không có hướng thì bộ đóng gói từ chối", () => {
     const co = Object.values(manifest.sheets).filter((e) => "dung" in e);
     expect(co.map((e) => e.ma).sort()).toEqual(
-      [11, 20, 21, 34, 35, 36, 64, 69, 77, 80, 82, 84, 87].map((n) => `HU-${n}`),
+      [11, 20, 21, 34, 35, 36, 64, 69, 77, 80, 82, 84, 87, 103, 115].map((n) => `HU-${n}`).sort(),
     );
     for (const e of co) expect(e.dung, e.ma).toBe(true);
     const lap = (chuThich: string) =>
@@ -238,6 +241,25 @@ describe("hình chiêu HU vào game: gói thật", () => {
     expect(non.loi).toEqual([]);
     expect(non.sheets[0]!.dung).toBe(true);
     expect(lap("Băng Tâm (Băng, self): y").loi.join(" | ")).toContain("cờ `dung`");
+  });
+
+  it("`dep` (thu bề ngang, mục 128): chỉ ở tia, lao, đạn; không thu quá `DEP_MIN`; tờ vốn đã vừa thì không ghi", () => {
+    const co = Object.entries(manifest.sheets).filter(([, e]) => "dep" in e);
+    expect(co.length).toBeGreaterThan(10);
+    for (const [id, e] of co) {
+      expect(["line", "dash", "bolt"], id).toContain(e.shape);
+      expect(e.dep, id).toBeGreaterThanOrEqual(DEP_MIN);
+      expect(e.dep, id).toBeLessThan(1);
+    }
+    expect("dep" in manifest.sheets.huyen_bang_chi!).toBe(false);
+    const so = (tep: string, ten: string) =>
+      Number(
+        new RegExp(`const ${ten} = (\\d+)`).exec(
+          fs.readFileSync(new URL(`../../server/src/systems/${tep}`, import.meta.url), "utf8"),
+        )?.[1],
+      );
+    expect(so("pbolt.ts", "PBOLT_RADIUS")).toBe(DAN_BAN_KINH);
+    expect(so("cast.ts", "DASH_HIT_RADIUS")).toBe(LAO_BAN_KINH);
   });
 
   it("từ chối tờ KHÔNG có neo hoặc neo ngoài khung (L2 không đoán chỗ người dùng đứng)", () => {

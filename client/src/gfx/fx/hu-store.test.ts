@@ -57,6 +57,14 @@ describe("hu-store: manifest không tin", () => {
       expect("tam" in doc(la), String(la)).toBe(false);
   });
 
+  it("`dep`: chỉ nhận số trong [0,3; 1); giá trị khác bị bỏ mà không mất tờ", () => {
+    const doc = (dep: unknown) =>
+      parseHuManifest({ version: 1, sheets: { thu_nghiem: { ...one, dep } } })!.sheets.thu_nghiem!;
+    expect(doc(0.6).dep).toBe(0.6);
+    for (const la of [0, -1, 0.1, 1, 5, "0.6", null, Number.NaN])
+      expect("dep" in doc(la), String(la)).toBe(false);
+  });
+
   it("cờ `dung` (vật đứng, #3332): chỉ nhận đúng `true`; giá trị khác bị bỏ mà không mất tờ", () => {
     const doc = (dung: unknown) =>
       parseHuManifest({ version: 1, sheets: { thu_nghiem: { ...one, dung } } })!.sheets.thu_nghiem!;

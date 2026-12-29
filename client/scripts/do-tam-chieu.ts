@@ -158,7 +158,7 @@ class MatNa {
 function diem(
   info: HuSheetInfo,
   hop: Uint8Array,
-  at: { ox: number; oy: number; rot: number; sc: number; flip: boolean },
+  at: { ox: number; oy: number; rot: number; sc: number; dep?: number; flip: boolean },
 ): number[] {
   const { w, h } = info;
   const c = Math.cos(at.rot);
@@ -171,7 +171,7 @@ function diem(
       const dy = wy + 0.5;
       const lx = ((dx * c + dy * s) / at.sc) * (at.flip ? -1 : 1);
       const sx = Math.floor(lx + at.ox * w);
-      const sy = Math.floor((-dx * s + dy * c) / at.sc + at.oy * h);
+      const sy = Math.floor((-dx * s + dy * c) / (at.sc * (at.dep ?? 1)) + at.oy * h);
       if (sx >= 0 && sy >= 0 && sx < w && sy < h && hop[sy * w + sx]) ra.push(wx, wy);
     }
   return ra;
@@ -408,6 +408,7 @@ function doChieu(def: SkillDef): Dong | undefined {
           oy: p.originY,
           rot: p.rotation,
           sc: p.scale,
+          dep: p.dep,
           flip: p.flipX,
         }),
         p.x,
