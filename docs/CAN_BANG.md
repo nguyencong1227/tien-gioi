@@ -1444,7 +1444,7 @@ Số lần trùm HỒI được / số lần đội CẮT được, trung bình 
 
 ## Thế cục: thu nhập thưởng tham gia (mục 121 B2)
 
-> Phần này sinh từ `server/src/balance/the-cuc-kinh-te.ts`. Thế cục bắn thưởng CỐ ĐỊNH cho người góp đủ ở **thú triều VÀ bảo vật xuất thế** (thưởng NHƯ nhau: tối đa `KY_NGO_TU_VI_PCT_MAX`% thanh bậc + `KY_NGO_COIN_MAX` Linh thạch, MỘT lần mỗi linh hồn mỗi lượt, KHÔNG chia quỹ). Huyết nguyệt / lễ hội không cho thưởng tham gia. Cột "phút săn" là thu nhập quy ra phút săn quái tốt nhất cùng bậc (căn cứ `bestOption`); "sự kiện/ngày" = `THE_CUC_SLOTS_PER_DAY` (8) × xác suất khung cho thưởng (50%) × tỉ lệ tham dự (`0.5`) = **2 sự kiện/ngày**. Đổi số thưởng (`KY_NGO_*`) hay giả định (`ASSUME_THE_CUC`) thì chạy lại `npm run can-bang -w server`.
+> Phần này sinh từ `server/src/balance/the-cuc-kinh-te.ts`. Thế cục bắn thưởng CỐ ĐỊNH cho người góp đủ ở **thú triều VÀ bảo vật xuất thế** (thưởng NHƯ nhau: tối đa `KY_NGO_TU_VI_PCT_MAX`% thanh bậc + `KY_NGO_COIN_MAX` Linh thạch, MỘT lần mỗi linh hồn mỗi lượt, KHÔNG chia quỹ). Huyết nguyệt / lễ hội không cho thưởng tham gia. Cột "phút săn" là thu nhập quy ra phút săn quái tốt nhất cùng bậc (căn cứ `bestOptionForRealm`, bọc wrapper đúng tầng nên bậc cao săn quái cùng cảnh giới, KHÔNG ra `mang`); "sự kiện/ngày" = `THE_CUC_SLOTS_PER_DAY` (8) × xác suất khung cho thưởng (50%) × tỉ lệ tham dự (`0.5`) = **2 sự kiện/ngày**. Đổi số thưởng (`KY_NGO_*`) hay giả định (`ASSUME_THE_CUC`) thì chạy lại `npm run can-bang -w server`.
 
 
 | Bậc | Thưởng/lượt: tu vi | Thưởng/lượt: Linh thạch | Săn tốt nhất | Săn: tu vi/ph | Săn: coin/ph | Thưởng quy ra phút săn: tu vi / coin | Sự kiện/ngày | Thu nhập/ngày: phút săn tương đương | Linh thạch/ngày | % thanh bậc/ngày |
@@ -1462,29 +1462,29 @@ Số lần trùm HỒI được / số lần đội CẮT được, trung bình 
 | Trúc Cơ Sơ kỳ | 88 | 20 | ho | 134 | 84 | 0,66 / 0,24 | 2 | 1,3 | 40 | 4% |
 | Trúc Cơ Trung kỳ | 101 | 20 | ho | 139 | 87 | 0,73 / 0,23 | 2 | 1,5 | 40 | 4% |
 | Trúc Cơ Hậu kỳ | 116 | 20 | ho | 124 | 91 | 0,94 / 0,22 | 2 | 1,9 | 40 | 4% |
-| Kim Đan Sơ kỳ | 960 | 20 | mang | 507 | 266 | 1,89 / 0,08 | 2 | 3,8 | 40 | 4% |
-| Kim Đan Trung kỳ | 1.104 | 20 | mang | 523 | 275 | 2,11 / 0,07 | 2 | 4,2 | 40 | 4% |
-| Kim Đan Hậu kỳ | 1.270 | 20 | mang | 536 | 283 | 2,37 / 0,07 | 2 | 4,7 | 40 | 4% |
-| Nguyên Anh Sơ kỳ | 5.760 | 20 | mang | 552 | 292 | 10,44 / 0,07 | 2 | 20,9 | 40 | 4% |
-| Nguyên Anh Trung kỳ | 6.624 | 20 | mang | 475 | 296 | 13,94 / 0,07 | 2 | 27,9 | 40 | 4% |
-| Nguyên Anh Hậu kỳ | 7.618 | 20 | mang | 396 | 299 | 19,26 / 0,07 | 2 | 38,5 | 40 | 4% |
-| Hóa Thần Sơ kỳ | 34.560 | 20 | mang | 316 | 305 | 109,26 / 0,07 | 2 | 218,5 | 40 | 4% |
-| Hóa Thần Trung kỳ | 39.744 | 20 | mang | 232 | 306 | 171,67 / 0,07 | 2 | 343,3 | 40 | 4% |
-| Hóa Thần Hậu kỳ | 45.706 | 20 | mang | 146 | 308 | 313,9 / 0,06 | 2 | 627,8 | 40 | 4% |
-| Luyện Hư Sơ kỳ | 207.360 | 20 | mang | 147 | 311 | 1.413,55 / 0,06 | 2 | 2.827,1 | 40 | 4% |
-| Luyện Hư Trung kỳ | 238.464 | 20 | mang | 147 | 312 | 1.620,93 / 0,06 | 2 | 3.241,9 | 40 | 4% |
-| Luyện Hư Hậu kỳ | 274.234 | 20 | mang | 147 | 313 | 1.859,32 / 0,06 | 2 | 3.718,6 | 40 | 4% |
-| Hợp Thể Sơ kỳ | 1.244.160 | 20 | mang | 148 | 314 | 8.400,15 / 0,06 | 2 | 16.800,3 | 40 | 4% |
-| Hợp Thể Trung kỳ | 1.430.784 | 20 | mang | 148 | 315 | 9.644,99 / 0,06 | 2 | 19.290 | 40 | 4% |
-| Hợp Thể Hậu kỳ | 1.645.402 | 20 | mang | 149 | 315 | 11.076,15 / 0,06 | 2 | 22.152,3 | 40 | 4% |
-| Đại Thừa Sơ kỳ | 7.464.960 | 20 | mang | 149 | 316 | 50.130,43 / 0,06 | 2 | 100.260,9 | 40 | 4% |
-| Đại Thừa Trung kỳ | 8.584.704 | 20 | mang | 149 | 316 | 57.599,27 / 0,06 | 2 | 115.198,5 | 40 | 4% |
-| Đại Thừa Hậu kỳ | 9.872.410 | 20 | mang | 149 | 317 | 66.186,59 / 0,06 | 2 | 132.373,2 | 40 | 4% |
-| Độ Kiếp Sơ kỳ | 44.789.760 | 20 | mang | 149 | 317 | 299.864,9 / 0,06 | 2 | 599.729,8 | 40 | 4% |
-| Độ Kiếp Trung kỳ | 51.508.224 | 20 | mang | 149 | 317 | 344.670,74 / 0,06 | 2 | 689.341,5 | 40 | 4% |
-| Độ Kiếp Hậu kỳ | 59.234.458 | 20 | mang | 150 | 317 | 396.190,67 / 0,06 | 2 | 792.381,3 | 40 | 4% |
+| Kim Đan Sơ kỳ | 960 | 20 | thach_quy | 586 | 127 | 1,64 / 0,16 | 2 | 3,3 | 40 | 4% |
+| Kim Đan Trung kỳ | 1.104 | 20 | thach_quy | 672 | 146 | 1,64 / 0,14 | 2 | 3,3 | 40 | 4% |
+| Kim Đan Hậu kỳ | 1.270 | 20 | thach_quy | 759 | 166 | 1,67 / 0,12 | 2 | 3,3 | 40 | 4% |
+| Nguyên Anh Sơ kỳ | 5.760 | 20 | cot_tuong | 3.378 | 417 | 1,71 / 0,05 | 2 | 3,4 | 40 | 4% |
+| Nguyên Anh Trung kỳ | 6.624 | 20 | phong_nha | 4.145 | 534 | 1,6 / 0,04 | 2 | 3,2 | 40 | 4% |
+| Nguyên Anh Hậu kỳ | 7.618 | 20 | phong_nha | 4.599 | 593 | 1,66 / 0,03 | 2 | 3,3 | 40 | 4% |
+| Hóa Thần Sơ kỳ | 34.560 | 20 | hac_phong_lang | 21.825 | 1.207 | 1,58 / 0,02 | 2 | 3,2 | 40 | 4% |
+| Hóa Thần Trung kỳ | 39.744 | 20 | hac_phong_lang | 24.324 | 1.346 | 1,63 / 0,01 | 2 | 3,3 | 40 | 4% |
+| Hóa Thần Hậu kỳ | 45.706 | 20 | xich_diem_lang | 32.921 | 1.404 | 1,39 / 0,01 | 2 | 2,8 | 40 | 4% |
+| Luyện Hư Sơ kỳ | 207.360 | 20 | thuy_thi | 122.665 | 2.484 | 1,69 / 0,01 | 2 | 3,4 | 40 | 4% |
+| Luyện Hư Trung kỳ | 238.464 | 20 | hai_u_linh | 146.274 | 3.847 | 1,63 / 0,01 | 2 | 3,3 | 40 | 4% |
+| Luyện Hư Hậu kỳ | 274.234 | 20 | hai_u_linh | 162.589 | 4.276 | 1,69 / 0 | 2 | 3,4 | 40 | 4% |
+| Hợp Thể Sơ kỳ | 1.244.160 | 20 | me_hat_ve | 743.261 | 8.393 | 1,67 / 0 | 2 | 3,3 | 40 | 4% |
+| Hợp Thể Trung kỳ | 1.430.784 | 20 | me_hat_ve | 829.655 | 9.368 | 1,72 / 0 | 2 | 3,4 | 40 | 4% |
+| Hợp Thể Hậu kỳ | 1.645.402 | 20 | huyet_vi_hat | 1.259.829 | 8.852 | 1,31 / 0 | 2 | 2,6 | 40 | 4% |
+| Đại Thừa Sơ kỳ | 7.464.960 | 20 | thiet_giap_am_binh | 4.279.193 | 13.031 | 1,74 / 0 | 2 | 3,5 | 40 | 4% |
+| Đại Thừa Trung kỳ | 8.584.704 | 20 | kiem_linh | 5.195.218 | 29.381 | 1,65 / 0 | 2 | 3,3 | 40 | 4% |
+| Đại Thừa Hậu kỳ | 9.872.410 | 20 | kiem_linh | 5.775.175 | 32.661 | 1,71 / 0 | 2 | 3,4 | 40 | 4% |
+| Độ Kiếp Sơ kỳ | 44.789.760 | 20 | tan_anh_giao | 25.423.097 | 50.492 | 1,76 / 0 | 2 | 3,5 | 40 | 4% |
+| Độ Kiếp Trung kỳ | 51.508.224 | 20 | hao_quang_linh | 32.246.334 | 72.062 | 1,6 / 0 | 2 | 3,2 | 40 | 4% |
+| Độ Kiếp Hậu kỳ | 59.234.458 | 20 | hao_quang_linh | 36.014.960 | 80.484 | 1,64 / 0 | 2 | 3,3 | 40 | 4% |
 
-> **Đọc:** thưởng tham gia là cố định nên % thanh bậc/ngày (`pctBarPerDay`) gần như không đổi theo bậc (~`4%/ngày` chỉ tính riêng thế cục, chưa có săn); phần "phút săn tương đương" cho biết thưởng đáng bao nhiêu phút cày quái tốt nhất cùng bậc. Trung bình mọi bậc, thu nhập tu vi thế cục mỗi ngày đáng chừng `~612,4 ngày cày` (`120` ph/ngày). Huyết nguyệt / lễ hội KHÔNG tính ở đây.
+> **Đọc:** thưởng tham gia cố định nên % thanh bậc/ngày (`pctBarPerDay`) gần như không đổi theo bậc (~`4%/ngày` ở attendRate `0.5`; **trần attendRate=1: 4 lượt/ngày = 8% thanh bậc + 80 Linh thạch**). Cột "phút săn tương đương" cho biết thưởng đáng bao nhiêu phút cày quái tốt nhất cùng bậc. Huyết nguyệt / lễ hội KHÔNG cho thưởng tham gia, KHÔNG tính ở đây.
 
 
 ## Chặn đường: tỉ lệ chết khi chọn Chiến (mục 52 / 59, CD6 #1066)

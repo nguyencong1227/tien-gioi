@@ -13,6 +13,37 @@ import {
   type TheCucDef,
 } from "@tien-gioi/shared";
 import { bestOption, expectedTotalCoin } from "./simulate";
+import { withKimDan } from "./kim-dan-sau";
+import { withNguyenAnh } from "./nguyen-anh-kinh-te";
+import { withHoaThan } from "./hoa-than-kinh-te";
+import { withLuyenHuHopThe } from "./luyen-hu-hop-the-kinh-te";
+import { withDaiThua } from "./dai-thua-kinh-te";
+import { withDoKiep } from "./do-kiep-kinh-te";
+
+/**
+ * `bestOption` chỉ quét `WILD_MONSTERS` mặc định (Phàm→Trúc Cơ); quái cảnh giới cao phải bọc wrapper đúng tầng (pattern các
+ * mô phỏng kinh tế khác: `kim-dan-kinh-te.ts` …). Bọc sai → mọi bậc cao đều ra `mang` ~149 tu vi/ph, "phút săn" vô nghĩa.
+ * `huntRate` đã loại quái quá mạnh so với cảnh giới người chơi nên chỉ cần bọc đúng tầng là đủ.
+ */
+export function bestOptionForRealm(realm: number, tier: number): ReturnType<typeof bestOption> {
+  switch (realm) {
+    case 3:
+      return withKimDan(() => bestOption(realm, tier));
+    case 4:
+      return withNguyenAnh(() => bestOption(realm, tier));
+    case 5:
+      return withHoaThan(() => bestOption(realm, tier));
+    case 6:
+    case 7:
+      return withLuyenHuHopThe(() => bestOption(realm, tier));
+    case 8:
+      return withDaiThua(() => bestOption(realm, tier));
+    case 9:
+      return withDoKiep(() => bestOption(realm, tier));
+    default:
+      return bestOption(realm, tier);
+  }
+}
 
 /** Giả định về nhịp thế cục và tỉ lệ tham dự (đổi ở đây nếu khác người chơi thật). */
 export const ASSUME_THE_CUC = {
@@ -21,8 +52,6 @@ export const ASSUME_THE_CUC = {
    * Phần còn lại (offline, sai bản đồ, đang bận) mất thưởng — như luật chia thưởng hiện tại.
    */
   attendRate: 0.5,
-  /** Phút quay vòng aktif mỗi ngày, dùng quy thu nhập thế cục thành % thời gian cày (để trả "thế cục đáng bao nhiêu phần ngày săn"). */
-  playMinutesPerDay: 120,
 } as const;
 
 /** Ngày có bao nhiêu khung thế cục (`THE_CUC_SLOT_MS` là khoảng cách giữa hai khung, "cách nhau vài giờ"). */
@@ -85,7 +114,7 @@ export function measureTheCucTier(
   const bar = expToNext(realm, tier);
   const expReward = Math.round((bar * KY_NGO_TU_VI_PCT_MAX) / 100);
   const coinReward = KY_NGO_COIN_MAX;
-  const hunt = bestOption(realm, tier);
+  const hunt = bestOptionForRealm(realm, tier);
   const huntExpPerMin = hunt.rate * 60;
   const huntCoinPerMin =
     hunt.source !== "đả tọa" && hunt.secPerKill > 0
@@ -137,7 +166,7 @@ export function renderTheCucEconomy(events: readonly TheCucDef[] = THE_CUC_EVENT
   const rows = measureTheCuc(events);
   const head = `## Thế cục: thu nhập thưởng tham gia (mục 121 B2)
 
-> Phần này sinh từ \`server/src/balance/the-cuc-kinh-te.ts\`. Thế cục bắn thưởng CỐ ĐỊNH cho người góp đủ ở **thú triều VÀ bảo vật xuất thế** (thưởng NHƯ nhau: tối đa \`KY_NGO_TU_VI_PCT_MAX\`% thanh bậc + \`KY_NGO_COIN_MAX\` Linh thạch, MỘT lần mỗi linh hồn mỗi lượt, KHÔNG chia quỹ). Huyết nguyệt / lễ hội không cho thưởng tham gia. Cột "phút săn" là thu nhập quy ra phút săn quái tốt nhất cùng bậc (căn cứ \`bestOption\`); "sự kiện/ngày" = \`THE_CUC_SLOTS_PER_DAY\` (${THE_CUC_SLOTS_PER_DAY}) × xác suất khung cho thưởng (${pct1(prob)}) × tỉ lệ tham dự (\`${ASSUME_THE_CUC.attendRate}\`) = **${f2(epd)} sự kiện/ngày**. Đổi số thưởng (\`KY_NGO_*\`) hay giả định (\`ASSUME_THE_CUC\`) thì chạy lại \`npm run can-bang -w server\`.
+> Phần này sinh từ \`server/src/balance/the-cuc-kinh-te.ts\`. Thế cục bắn thưởng CỐ ĐỊNH cho người góp đủ ở **thú triều VÀ bảo vật xuất thế** (thưởng NHƯ nhau: tối đa \`KY_NGO_TU_VI_PCT_MAX\`% thanh bậc + \`KY_NGO_COIN_MAX\` Linh thạch, MỘT lần mỗi linh hồn mỗi lượt, KHÔNG chia quỹ). Huyết nguyệt / lễ hội không cho thưởng tham gia. Cột "phút săn" là thu nhập quy ra phút săn quái tốt nhất cùng bậc (căn cứ \`bestOptionForRealm\`, bọc wrapper đúng tầng nên bậc cao săn quái cùng cảnh giới, KHÔNG ra \`mang\`); "sự kiện/ngày" = \`THE_CUC_SLOTS_PER_DAY\` (${THE_CUC_SLOTS_PER_DAY}) × xác suất khung cho thưởng (${pct1(prob)}) × tỉ lệ tham dự (\`${ASSUME_THE_CUC.attendRate}\`) = **${f2(epd)} sự kiện/ngày**. Đổi số thưởng (\`KY_NGO_*\`) hay giả định (\`ASSUME_THE_CUC\`) thì chạy lại \`npm run can-bang -w server\`.
 `;
   if (rows.length === 0) return `${head}\n**Chưa có bậc nào.**\n`;
   const titles = [
@@ -169,16 +198,16 @@ export function renderTheCucEconomy(events: readonly TheCucDef[] = THE_CUC_EVENT
   const header = "| " + titles.join(" | ") + " |";
   const sep = "| " + titles.map(() => "---").join(" | ") + " |";
   const table = rows.map((r) => "| " + value(r).join(" | ") + " |").join("\n");
-  const dailyPlay = ASSUME_THE_CUC.playMinutesPerDay;
-  // Thu nhập tu vi thế cục mỗi ngày so với thu nhập săn của một ngày cày (\`playMinutesPerDay\` phút ở nguồn tốt nhất).
-  const ratioRow =
-    rows.map((r) => r.dailyExpEquivMin / dailyPlay).reduce((a, b) => a + b, 0) / rows.length;
+  // Trần: người góp đủ mọi khung (attendRate = 1) → sự kiện/ngày × thưởng cố định (4 lượt/ngày = 8% thanh bậc + 80 Linh thạch).
+  const eventsFull = THE_CUC_SLOTS_PER_DAY * prob;
+  const fullPct = eventsFull * KY_NGO_TU_VI_PCT_MAX;
+  const fullCoin = eventsFull * KY_NGO_COIN_MAX;
   return `${head}
 
 ${header}
 ${sep}
 ${table}
 
-> **Đọc:** thưởng tham gia là cố định nên % thanh bậc/ngày (\`pctBarPerDay\`) gần như không đổi theo bậc (~\`${f2(epd * KY_NGO_TU_VI_PCT_MAX)}%/ngày\` chỉ tính riêng thế cục, chưa có săn); phần "phút săn tương đương" cho biết thưởng đáng bao nhiêu phút cày quái tốt nhất cùng bậc. Trung bình mọi bậc, thu nhập tu vi thế cục mỗi ngày đáng chừng \`~${f2(ratioRow)} ngày cày\` (\`${dailyPlay}\` ph/ngày). Huyết nguyệt / lễ hội KHÔNG tính ở đây.
+> **Đọc:** thưởng tham gia cố định nên % thanh bậc/ngày (\`pctBarPerDay\`) gần như không đổi theo bậc (~\`${f2(epd * KY_NGO_TU_VI_PCT_MAX)}%/ngày\` ở attendRate \`${ASSUME_THE_CUC.attendRate}\`; **trần attendRate=1: ${f0(eventsFull)} lượt/ngày = ${f0(fullPct)}% thanh bậc + ${f0(fullCoin)} Linh thạch**). Cột "phút săn tương đương" cho biết thưởng đáng bao nhiêu phút cày quái tốt nhất cùng bậc. Huyết nguyệt / lễ hội KHÔNG cho thưởng tham gia, KHÔNG tính ở đây.
 `;
 }

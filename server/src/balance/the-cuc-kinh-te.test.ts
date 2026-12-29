@@ -7,8 +7,8 @@ import {
   expToNext,
 } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
+import { HOA_THAN_MONSTER_IDS } from "./hoa-than-kinh-te";
 import {
-  ASSUME_THE_CUC,
   measureTheCuc,
   measureTheCucTier,
   renderTheCucEconomy,
@@ -42,14 +42,9 @@ describe("thế cục: xác suất khung cho thưởng (bao gồm CẢ bảo v�
     expect(theCucRewardProb([])).toBe(0);
   });
 
-  it("số sự kiện tham dự mỗi ngày > 0 và tỉ lệ với attendRate", () => {
-    expect(theCucEventsPerDay()).toBeGreaterThan(0);
-    const saved = ASSUME_THE_CUC.attendRate;
-    // attendRate là const readonly: kiểm qua công thức trực tiếp
-    expect(THE_CUC_SLOTS_PER_DAY * theCucRewardProb() * saved).toBeCloseTo(
-      theCucEventsPerDay(),
-      10,
-    );
+  it("số sự kiện tham dự mỗi ngày = 2 (8 khung × 0,5 cho thưởng × attendRate 0,5)", () => {
+    // Ghim số cụ thể thay vì so công thức với chính nó (attendRate là const readonly).
+    expect(theCucEventsPerDay()).toBe(2);
   });
 });
 
@@ -72,6 +67,14 @@ describe("thế cục: thu nhập một bậc", () => {
     expect(r.expEquivMin).toBeCloseTo(r.expReward / r.huntExpPerMin, 6);
   });
 
+  it("bậc Hóa Thần trở lên: mốc săn là quái cùng cảnh giới, KHÔNG phải quái Trúc Cơ (bọc wrapper đúng tầng)", () => {
+    // Trước khi bọc wrapper, bestOption chỉ quét quái mặc định → bậc cao toàn ra `mang` (Trúc Cơ), "phút săn" vô nghĩa.
+    const r = measureTheCucTier(5, 0); // Hóa Thần sơ kỳ
+    expect(HOA_THAN_MONSTER_IDS).toContain(r.huntSource);
+    // nhanh hơn hẳn mốc mang ~149 tu vi/ph của lỗi cũ (60 × 149 ≈ 8940)
+    expect(r.huntExpPerMin).toBeGreaterThan(60 * 149);
+  });
+
   it("đo đủ mọi bậc của mọi cảnh giới", () => {
     expect(measureTheCuc().length).toBe(totalTiers);
   });
@@ -88,6 +91,11 @@ describe("thế cục: báo cáo Markdown", () => {
     const md = renderTheCucEconomy();
     expect(md).toContain("Thế cục: thu nhập thưởng tham gia");
     expect(md).toContain("bảo vật xuất thế");
+    // Trần attendRate=1: 4 lượt/ngày = 8% thanh bậc + 80 Linh thạch (A yêu cầu ghi dòng trần)
+    expect(md).toContain("trần attendRate=1");
+    expect(md).toContain("8% thanh bậc + 80 Linh thạch");
+    // KHÔNG còn câu "~612 ngày cày" (là trung bình của các tỉ số sai trước khi bọc wrapper)
+    expect(md).not.toContain("ngày cày");
     const lines = md.split("\n").filter((l) => l.startsWith("|"));
     // header + separator + >=1 dữ liệu
     expect(lines.length).toBeGreaterThanOrEqual(3);
