@@ -8,6 +8,7 @@ import { AuraLayer, dapPlanOf, flashPlanOf } from "../gfx/fx/aura";
 import { shakeCamera } from "../gfx/fx/shake";
 import { fxTuLam } from "../gfx/fx/fx-variant";
 import { veVetChemGoc, veVetChemTuLam } from "../gfx/fx/vet-chem";
+import { KyNgoBox } from "../ky-ngo-ui";
 import {
   PIP_ROW_Y,
   PIP_ROW_Y_BOSS,
@@ -293,6 +294,7 @@ import {
   type DungeonEndMsg,
   DUEL_MSG,
   AMBUSH_MSG,
+  KY_NGO_MSG,
   FINAL_CHOICE_MSG,
   type FinalChoiceId,
   type FinalChoiceMsg,
@@ -3380,6 +3382,9 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Gửi tin chặn đường; `false` (không gửi) khi đang nối lại. */
+  /** Hộp kỳ ngộ dọc đường (mục 121 B1). */
+  private kyNgoBox = new KyNgoBox((m) => this.sendAmbush(KY_NGO_MSG.choose, m));
+
   private sendAmbush(type: string, msg: unknown): boolean {
     if (this.isReconnecting) return false;
     this.room.send(type, msg);
@@ -4534,6 +4539,8 @@ export class WorldScene extends Phaser.Scene {
     // Trùm thế giới (M9.7): thông báo trước / xuất hiện / kết thúc (mọi phòng) + cập nhật máu / đóng góp (phòng đích); `setWorldBoss` tự làm sạch + tôn trọng cờ ?social=1
     reg(SOCIAL_MSG.worldBoss, (m: unknown) => ui.setWorldBoss(m));
     // Gặp chặn đường (mục 52, CD7): hộp thoại + kết cục; gửi lại cùng `id` sau nối lại là bản CẬP NHẬT (`ui.onAmbushOffer` tự phân biệt)
+    this.kyNgoBox.hide(); // phòng mới: hộp của phòng cũ không còn hiệu lực (nối lại thì máy chủ gửi lại)
+    reg(KY_NGO_MSG.offer, (m: unknown) => this.kyNgoBox.on(m));
     reg(AMBUSH_MSG.offer, (m: unknown) => ui.onAmbushOffer(m));
     reg(AMBUSH_MSG.end, (m: unknown) => ui.onAmbushEnd(m));
     reg(AMBUSH_MSG.state, (m: unknown) => ui.onAmbushState(m)); // đấu trường: mỗi giây `{ msLeft, giá giữa trận }`

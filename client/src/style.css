@@ -10321,3 +10321,58 @@ body.in-arena .boss-bar {
   font-size: var(--fs-13);
   cursor: var(--con-tro-bam, pointer);
 }
+
+/* Hộp kỳ ngộ dọc đường (mục 121 B1): nhỏ, không che cần điều khiển, không khoá di chuyển */
+.ky-ngo-box {
+  position: fixed;
+  top: max(72px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 29;
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 24px));
+  max-height: 55vh;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px;
+  border: 1px solid #b89b5e;
+  border-radius: 10px;
+  background: rgba(20, 24, 32, 0.94);
+  color: #f1ead8;
+}
+.ky-ngo-title {
+  margin: 0 0 6px;
+  font-size: 16px;
+  color: #ffd98a;
+}
+.ky-ngo-body {
+  overflow-y: auto;
+  min-height: 0;
+}
+.ky-ngo-line {
+  margin: 0 0 6px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.ky-ngo-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.ky-ngo-choices button {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid #b89b5e;
+  border-radius: 8px;
+  background: #2b3242;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  cursor: var(--con-tro-bam, pointer);
+}
+.ky-ngo-choices .ky-ngo-later {
+  margin-left: auto;
+  border-color: #6b7080;
+  background: transparent;
+}
