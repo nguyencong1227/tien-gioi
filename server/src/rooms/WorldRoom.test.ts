@@ -76,6 +76,7 @@ import { setAuditSink } from "../audit";
 import { changeCoin } from "../systems/wallet";
 import { applyPlayerStatus } from "../systems/status";
 import { addMonster } from "../systems/test-helpers";
+import { savePlayer } from "../store";
 import type { WorldRoom } from "./WorldRoom";
 import type { WorldState } from "../schema";
 
@@ -3267,7 +3268,11 @@ describe("chân linh và bộ đếm kiếp (M3 bước 2)", () => {
     const old = JSON.parse(readFileSync(pf, "utf8"));
     delete old.lifeId;
     delete old.life;
-    writeFileSync(pf, JSON.stringify({ ...old, realm: 2, tier: 1, exp: 123 }));
+    // Đi qua hàng đợi ghi của store: lúc leave, periodic saveAll có thể xếp một lần lưu realm-0
+    // (vẫn còn trong state.players) VÀO HÀNG SAU lần lưu của leave. writeFileSync bỏ qua hàng đợi
+    // nên lần lưu realm-0 đó có thể ghi đè file sau — gây flaky "expected 0 tobe 2". savePlayer xếp
+    // sau mọi lần lưu đang chờ nên luôn là bản cuối cùng (hồ sơ realm-2 được giữ).
+    await savePlayer({ ...old, realm: 2, tier: 1, exp: 123 });
     rmSync(soulFile(name)); // như chưa từng có chân linh
     const b = await join(name);
     expect(b.me().realm).toBe(2);

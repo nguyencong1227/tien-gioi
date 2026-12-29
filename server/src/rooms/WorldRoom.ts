@@ -33,6 +33,7 @@ import {
   DUEL_MSG,
   HEARTBEAT_MSG,
   AMBUSH_MSG,
+  KY_NGO_MSG,
   NET_MSG,
   NET_RECONNECT_GRACE_S,
   parseBeatMs,
@@ -249,6 +250,8 @@ import {
 import { audit, auditCoinThreshold } from "../audit";
 import { bossMovesOf } from "../systems/boss-config";
 import { lifeFlagFromEnv, sendLifeNow } from "../systems/tho-nguyen-msg";
+import { kyNgoOn } from "../systems/ky-ngo-config";
+import { kyNgoResend, onKyNgoChoose } from "../systems/ky-ngo";
 import { ambushBotsOn, ambushMinPotions, ambushOn } from "../systems/ambush-config";
 import {
   ambushDropOffer,
@@ -431,6 +434,7 @@ export class WorldRoom extends Room<WorldState> {
         ambushOffer: (sid, msg) => this.sendTo(sid, AMBUSH_MSG.offer, msg),
         ambushEnd: (sid, msg) => this.sendTo(sid, AMBUSH_MSG.end, msg),
         ambushState: (sid, msg) => this.sendTo(sid, AMBUSH_MSG.state, msg),
+        kyNgoOffer: (sid, msg) => this.sendTo(sid, KY_NGO_MSG.offer, msg),
         worldBoss: (sid, msg) => this.sendTo(sid, SOCIAL_MSG.worldBoss, msg),
         finalChoiceState: (sid, msg) => this.sendTo(sid, FINAL_CHOICE_MSG.state, msg),
         wardrobe: (sid, msg) => this.sendTo(sid, LOOK_MSG.wardrobe, msg),
@@ -460,6 +464,8 @@ export class WorldRoom extends Room<WorldState> {
         return true;
       };
     }
+    // Kỳ ngộ dọc đường (mục 121 B1): mặc định TẮT, `KY_NGO=on` để bật. Bảng sự kiện nối ở đây khi có dữ liệu (#3429).
+    if (kyNgoOn(process.env)) w.kyNgo = { events: [], random: Math.random };
     w.onArenaExit = (sid) => void this.exitArenaRoom(sid);
     w.onLimbo = (sid) => void this.enterLimbo(sid);
     w.onTowerWin = (sid, floor) => void this.towerWin(sid, floor); // Vô Nhai Uyên (T2.3): ghi sổ chân linh TRƯỚC rồi trao thưởng tầng
@@ -628,6 +634,7 @@ export class WorldRoom extends Room<WorldState> {
     this.on(AMBUSH_MSG.seen, (sid, m) => onAmbushSeen(w, sid, m));
     this.on(AMBUSH_MSG.choose, (sid, m) => void onAmbushChoose(w, sid, m));
     this.on(AMBUSH_MSG.flee, (sid, m) => void onAmbushFlee(w, sid, m)); // bỏ chạy giữa trận (đấu trường)
+    this.on(KY_NGO_MSG.choose, (sid, m) => onKyNgoChoose(w, sid, m));
     // Tông môn (docs/THIET_KE_TONG_MON.md): gắn với linh hồn, chung mọi phòng; thao tác bất đồng bộ (kho lưu)
     this.on(SECT_MSG.create, (sid, m) => void sectCreate(w, sid, m));
     this.on(SECT_MSG.invite, (sid, m) => void sectInvite(w, sid, m));
@@ -1096,6 +1103,7 @@ export class WorldRoom extends Room<WorldState> {
         sendWallet(this.world, sid);
         sendLifeNow(this.world, sid, p, c); // thọ nguyên: nối lại = client MỚI, phải gửi lại tuổi/thọ/tóc dù số server KHÔNG đổi (lifeSent vẫn còn, A #3349)
         ambushResend(this.world, sid); // đang giữa hộp thoại chặn đường: gửi LẠI (cùng id, thời gian còn thật) cho Room mới
+        kyNgoResend(this.world, sid);
         arenaResend(this.world, sid); // đang giữa trận ở đấu trường: gửi LẠI trạng thái (hoặc kết cục) cho Room mới
         this.sendWorldBoss(sid); // trùm thế giới (M9.4): sự kiện bắt đầu / kết thúc lúc rớt mạng thì Room mới vẫn biết (thưởng + `ended` không bị lỡ)
         resolveDone();

@@ -5,6 +5,7 @@
 ## [Chưa phát hành] — sau v0.7.5
 
 ### Người chơi
+- **Kỳ ngộ dọc đường, phần máy chủ (mục 121, #3423; chỉ khi bật `KY_NGO`, mặc định tắt, chưa có dữ liệu sự kiện và chưa có hộp ở client):** người đang rảnh thỉnh thoảng gặp một biến cố có lựa chọn; tối đa một lần mỗi 30 phút chơi.
 
 - **Xem thử ngoại hình đúng dáng trong game (N, #3414):** khung xem thử ở tạo nhân vật, tủ ngoại trang, tiệm và Thợ Tóc dùng dáng đứng, đi mới thay cho dáng cũ.
 - **Dáng đứng, đi, chạy và ra chiêu đúng nhịp bản đã duyệt (N, #3414):** trước đây hình mới phát chậm theo nhịp bộ cũ (đi và chạy chậm hơn khoảng một phần ba, ra chiêu bị cắt giữa đòn); nay mỗi động tác chạy theo nhịp của gói hình.
