@@ -1,10 +1,10 @@
-// Ngư Nhân Thống Lĩnh (HG-01), 104x104: TRÙM Bãi Neo Đắm ở Hàn Giao Lĩnh (#3434), CHỜ DUYỆT, chưa vào game; mã HG-xx và số đo còn chờ bảng #3425.
+// Ngư Nhân Thống Lĩnh (T-30), 104x104: TRÙM Bãi Neo Đắm ở Hàn Giao Lĩnh (#3434), CHỜ DUYỆT, chưa vào game; mã HG-xx và số đo còn chờ bảng #3425.
 // Người cá mập đứng hai chân, giáp da cá mập đính đinh sắt gỉ, vây lưng rách, đuôi cá mập, chĩa ba rèn từ MỎ NEO thuyền đắm (khoen neo còn ở đốc cán, dây xích quấn tay).
 // Đánh: lao cả người đâm chĩa (Thủy Xoa Thích). Động tác riêng: CẮM NEO DẬY SÓNG, giơ chĩa cắm phập xuống đất, cột nước đội lên hai bên. Chết: buông chĩa, ngã ngửa.
 import { bam, tong } from "../so-sanh-opus-56/net.mjs";
 import { he, lop } from "./bon-chan.mjs";
 import { giapVai, soDoNga, veVuKhi } from "./giap.mjs";
-import { soKhung, theMoi, veDai, veNguoi } from "./xuong-nguoi.mjs";
+import { soKhung, veDai, veNguoi } from "./xuong-nguoi.mjs";
 import { haiChan, haiTay, tuTheVien, xuongVien } from "./xuong-vien.mjs";
 
 const W = 104;
@@ -525,8 +525,8 @@ function cotNuoc(v, k) {
 const sdKhung = (id, k) => soDoNga(SO_DO, id, k, [0, 0, 2, 0, -3, -3]);
 
 export const NGU_NHAN_THONG_LINH = {
-  ma: "HG-01",
-  the: { ...theMoi("HG-01", "Ngư Nhân Thống Lĩnh", W, H), nhom: "T" },
+  ma: "T-30",
+  the: { doi_tuong: "Ngư Nhân Thống Lĩnh", nhom: "T" },
   w: W,
   h: H,
   rieng: "Cắm Neo Dậy Sóng",

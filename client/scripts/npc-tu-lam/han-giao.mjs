@@ -52,8 +52,8 @@ const vongBang = (s, x, y, r, a) => {
   }
 };
 
-/** Lao móc: tay nắm ở (x, y), mũi theo `g`. */
-const laoMoc = (s, x, y, g) => {
+/** Lao móc: tay nắm ở (x, y), mũi theo `g`; tua đỏ dưới mũi đung đưa theo nhịp `co`. */
+const laoMoc = (s, x, y, g, co = 0) => {
   const o = (u, v = 0) => diem(x, y, g, u, v);
   s.line(...o(-12), ...o(14), 0x6e4a2c, 2);
   s.line(...o(-11, -0.6), ...o(13, -0.6), 0xb08050, 0.8);
@@ -63,6 +63,12 @@ const laoMoc = (s, x, y, g) => {
   // hai ngạnh ngược
   s.line(...o(17, 0), ...o(13.6, 2.8), THEP, 1.2);
   s.line(...o(17, 0), ...o(13.6, -2.8), 0x94a2ae, 1.2);
+  const [tx, ty] = o(12.6);
+  const dua = Math.sin(co * 0.785) * 2;
+  s.tri(tx - 3, ty, tx + 3, ty, tx + dua, ty + 6, 0xc83c34);
+  s.rect(Math.round(tx) - 2, Math.round(ty), 5, 2, 0xc83c34);
+  s.line(tx + 1.6, ty + 0.6, tx + dua + 0.6, ty + 5, 0x8a2420, 1);
+  s.set(Math.round(tx) - 1, Math.round(ty) + 1, 0xf07a68);
   s.line(...o(15), ...o(20), 0xffffff, 0.7);
 };
 /** Dây gai võng từ a tới b, độ võng `v`. */
@@ -211,84 +217,100 @@ export const NPC_HAN_GIAO = {
       },
     },
   },
-  // Đỗ Tam: thợ săn của phường săn giao, cờ đen sau lưng, chột một mắt; phóng lao móc rồi giật dây về
+  // Đỗ Tam: thợ săn của phường săn giao; búi tóc cài trâm, áo giao lĩnh, áo tơi khoác vai; phóng lao móc rồi giật dây về
   han_giao_tho_san: {
     ma: "NPC-69",
     ten: "Đỗ Tam — Thợ săn phường giao",
-    robe: 0x4a4e58,
-    trim: 0xb0483a,
-    hair: 0x4a3630,
-    skin: 0xd09468,
+    robe: 0x4c6058,
+    trim: 0xe0d4b0,
+    hair: 0x3a2c2c,
+    skin: 0xdca67a,
     prop: "lao_moc",
-    armor: 0x6a7c88,
-    beard: "short",
+    beard: "clean",
     giauTay: true,
     chu_thich:
-      "thợ săn giao 36x42: khăn đen viền đỏ, bịt một mắt, chuỗi răng cá, giáp da cá mập; cờ đen đuôi nheo sau lưng, tay phải dựng lao móc có ngạnh, tay trái xách cuộn dây gai; cùng phong cách NPC-01",
+      "thợ săn giao 36x42: búi tóc cài trâm xương, dải buộc trán, áo giao lĩnh xanh rêu cổ kem, áo tơi lá khoác vai; tay phải dựng lao móc tua đỏ, tay trái xách cuộn dây gai; cùng phong cách NPC-01",
     ve: {
       sau(s, K, P) {
-        // cờ đen đuôi nheo, phất theo `co`
+        // áo tơi lá: hai lớp rủ sau lưng, mép tua lay nhẹ theo `co`
         const co = P.rieng?.co ?? 0;
-        s.line(9.4, 34, 9.4, 3, 0x6e4a2c, 1.8);
-        s.circle(9.4, 2.8, 1, VANG);
-        for (let i = 0; i < 7; i++) {
-          const x = 8 - i;
-          const y = Math.round(4 + Math.sin(i * 0.9 + co * 1.6) * 0.9);
-          const nheo = i > 4 ? (i - 4) * 2 : 0;
-          s.rect(x, y, 1, 13, i % 3 === 1 ? 0x4c5068 : 0x2c2e3e);
-          if (nheo) s.erase(x, y + 7 - nheo / 2, 1, nheo);
-          s.rect(x, y, 1, 1, 0xb0483a);
-          s.rect(x, y + 12, 1, 1, 0xb0483a);
-          // hàm răng cá trắng giữa cờ
-          if (i > 0 && i < 5) s.rect(x, y + 5 + (i % 2), 1, 2, 0xf0ece0);
+        s.tri(18, 16, 2.6, 33, 33, 33, 0x7a6236);
+        s.rect(8, 18, 20, 13, 0x8c7240);
+        for (let x = 4; x < 32; x += 2) {
+          const l = Math.sin(co * 0.785 + x) * 0.6;
+          s.line(
+            18 + (x - 18) * 0.5,
+            19,
+            x + l,
+            34 + (x % 4 ? 0 : 1),
+            x < 18 ? 0xb89a5c : 0x6a5430,
+            1,
+          );
         }
       },
       than(s, K, P) {
-        // chuỗi răng cá
-        for (const x of [14.4, 17, 19.6]) s.tri(x, 20.6, x + 1.8, 20.6, x + 0.9, 23.4, 0xf8f4e8);
-        // vảy nhám trên giáp
-        cham(s, [
-          [15, 25, 0xa8bac6],
-          [18, 24, 0xa8bac6],
-          [20, 25, 0x90a4b0],
-        ]);
+        // vạt chéo cổ kem: bên trái người xem đè lên bên phải
+        s.line(22.6, 19.4, 17, 24.4, 0xb0a480, 1.8);
+        s.line(13.4, 19.4, 20.6, 26, 0xe0d4b0, 2);
+        // đai vải nâu thắt nút lệch, túi da nhỏ
+        s.rect(11, 26, 15, 3, 0x6a4028);
+        s.rect(11, 26, 15, 1, 0x9a6440);
+        s.rect(14, 28, 2, 5, 0x6a4028);
+        s.rect(21, 28, 4, 4, 0x8a5a34);
+        s.rect(21, 28, 4, 1, 0xc08a54);
+        // vai áo tơi: lớp lá rủ hai bên, chừa cổ chéo ở giữa
+        for (const h of [-1, 1]) {
+          const X = (u) => 18 + h * u;
+          K.quad(s, X(5), 18.6, X(8), 18.6, X(12.6), 26, X(7), 25, h < 0 ? 0xb8984e : 0x8c7038);
+          for (const [i, u] of [6, 7.6, 9.2, 10.8].entries())
+            s.line(X(5.4 + i * 0.7), 19, X(u + 0.8), 26.4 + (i % 2), h < 0 ? [0xe0c67c, 0x927434][i % 2] : [0xb0924e, 0x66502a][i % 2], 1); // prettier-ignore
+        }
         // cuộn dây gai ở tay trái
-        const { lao } = P.rieng ?? {};
+        const { lao, co = 0 } = P.rieng ?? {};
         const t = theo(s, P, "tayT");
         t.ellipse(9, 32.4, 4, 4, 0xd8bc84);
         t.ellipse(9, 32.4, 2.8, 2.8, 0x9a7a48);
         t.ellipse(9, 32.4, 1.8, 1.8, 0xe8d09c);
         t.ellipse(9, 32.6, 0.9, 0.9, 0x2a2420);
-        t.ellipse(9.8, 28, 2.6, 1.3, K.trim);
+        t.ellipse(9.8, 28, 2.6, 1.3, 0x6a4028);
         t.circle(9.8, 29.4, 1.6, K.SKIN);
         if (lao) return;
         const p = theo(s, P, "tayP");
-        laoMoc(s, 30, 24, -90);
+        laoMoc(s, 30, 24, -90, co);
         tayPhai(p, K, 30, 25);
       },
-      dau(s) {
+      dau(s, K, P) {
         s.erase(14, 0, 9, 4);
-        s.ellipse(18, 7.2, 7.2, 4.4, 0x2c2e3a);
-        s.ellipse(16, 5.4, 3.8, 1.5, 0x565a70);
-        s.rect(11, 9, 14, 2, 0xb0483a);
-        s.rect(11, 9, 8, 1, 0xe0705a);
-        // đuôi khăn buộc bên phải
-        s.tri(24, 9, 29, 11, 25, 13, 0x2c2e3a);
-        s.tri(24, 10, 27.4, 15.4, 24, 14, 0x3e4254);
+        // tóc chải ngược ôm đầu, búi nhỏ dựng trên đỉnh có dây buộc
+        s.erase(9, 3, 19, 4);
+        s.ellipse(18, 8.8, 6.4, 2.9, 0x3a2c2c);
+        s.line(14, 7.6, 17, 6.8, 0x7a6460, 1);
+        s.line(20, 7, 22, 8, 0x5c4a48, 1);
+        s.rect(17, 5, 3, 1, 0xd08858);
+        s.ellipse(18.5, 3.6, 2.4, 1.6, 0x3a2c2c);
+        s.set(17, 3, 0x7a6460);
+        // trâm xương xuyên búi tóc
+        s.rect(14, 4, 10, 1, XUONG);
+        s.rect(17, 4, 4, 1, 0x5c4a48);
+        // dải buộc trán, đuôi dải bay sau tai
+        s.rect(12, 9, 12, 1, 0xa05a38);
+        s.rect(12, 9, 6, 1, 0xd08858);
+        const co = P?.rieng?.co ?? 0;
+        s.line(24, 9.6, 27.4, 12 + Math.sin(co * 0.785) * 0.8, 0xa05a38, 1.2);
       },
       cuoi(s, K, P) {
         const d = lech(s, ...(P.dau ?? [0, 0]));
-        // miếng bịt mắt (bên phải người xem), dây buộc chỉ chạy ở thái dương
-        d.rect(19, 12, 4, 3, 0x1a1618);
-        d.set(20, 12, 0x6a6470);
-        d.set(23, 11, 0x1a1618);
-        d.set(18, 11, 0x1a1618);
-        // sẹo má trái
-        d.line(14, 15, 15, 17, 0xf0c0a0, 0.7);
-        const { lao, khuyu, tay, day } = P.rieng ?? {};
+        // mày rậm xếch, sẹo mảnh trên má
+        d.line(14, 12, 16.4, 11.4, 0x2a2428, 0.9);
+        d.line(20, 11.4, 22.4, 12, 0x2a2428, 0.9);
+        d.set(22, 15, 0xf8d0b0);
+        d.set(22, 16, 0xf8d0b0);
+        // chòm râu ngắn dưới cằm
+        d.rect(17, 19, 2, 1, 0x4a3834);
+        const { lao, khuyu, tay, day, co = 0 } = P.rieng ?? {};
         if (!lao) return;
-        if (day !== undefined) dayVong(s, [10, 31], diem(...lao, -12), day);
-        laoMoc(s, ...lao);
+        if (day !== undefined) dayVong(s, [10, 31], diem(lao[0], lao[1], lao[2], -12), day);
+        laoMoc(s, ...lao, co);
         canhTay(s, K, [25.4, 21.8], khuyu, tay ?? [lao[0], lao[1]], { toi: true });
       },
     },
