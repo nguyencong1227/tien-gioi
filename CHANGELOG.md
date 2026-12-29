@@ -6,6 +6,7 @@
 
 ### Người chơi
 
+- **Xem thử ngoại hình đúng dáng trong game (N, #3414):** khung xem thử ở tạo nhân vật, tủ ngoại trang, tiệm và Thợ Tóc dùng dáng đứng, đi mới thay cho dáng cũ.
 - **Dáng đứng, đi, chạy và ra chiêu đúng nhịp bản đã duyệt (N, #3414):** trước đây hình mới phát chậm theo nhịp bộ cũ (đi và chạy chậm hơn khoảng một phần ba, ra chiêu bị cắt giữa đòn); nay mỗi động tác chạy theo nhịp của gói hình.
 
 ## [0.7.5] — 29/12/2026

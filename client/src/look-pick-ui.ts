@@ -2,7 +2,7 @@
 // Phần thuần ở `look-pick-view.ts`; xem trước ghép bằng `look-preview.ts` (cùng bộ ghép lớp của game).
 import { DEFAULT_GENDER, sanitizeGender, type Gender, type LookKey } from "@tien-gioi/shared";
 import { isReducedMotion } from "./a11y";
-import { sharedLayerStore } from "./gfx/avatar/shared-store";
+import { previewSource } from "./gfx/avatar/preview-source";
 import { readPendingGender } from "./gender-pick";
 import { LookPreview, type PreviewStatus } from "./look-preview";
 import {
@@ -54,7 +54,7 @@ export function mountLookPick(host: HTMLElement, groupId: string): MountedLookPi
     canvas.classList.toggle("is-missing", s === "missing");
   };
   const preview = new LookPreview(canvas, {
-    source: sharedLayerStore(), // kho ảnh DÙNG CHUNG với game (gói hình giải mã một lần cho cả phiên)
+    source: previewSource(), // kho ảnh DÙNG CHUNG với game (gói hình giải mã một lần cho cả phiên)
     reducedMotion: isReducedMotion,
     onStatus,
   });

@@ -325,7 +325,7 @@ import { isCosShopNpc } from "../cosshop-npc";
 import { isSalonNpc } from "../salon-npc";
 import { AvatarSystem } from "../gfx/avatar/avatar-system";
 import { frameShiftInto, type FrameShift } from "../gfx/avatar/anchors";
-import { sharedLayerStore } from "../gfx/avatar/shared-store";
+import { sharedLayerStore, sharedV2 } from "../gfx/avatar/shared-store";
 import { decodePngUrl, fetchJsonUrl } from "../gfx/avatar/layer-store";
 import { AVATAR_ART_L0 } from "../gfx/avatar/look-assets";
 import {
@@ -1167,7 +1167,7 @@ export class WorldScene extends Phaser.Scene {
         scene: this as unknown as AvatarControllerScene,
         tier: getQuality().tier,
         store: sharedLayerStore(), // dùng chung kho ảnh với màn tạo nhân vật: gói hình chỉ giải mã một lần cho cả phiên
-        v2: avatar8On() ? {} : undefined, // gói tám hướng cho ngoại hình đủ tờ (mặc định BẬT, `?avatar8=0` tắt)
+        v2: avatar8On() ? { shared: sharedV2 } : undefined, // gói tám hướng cho ngoại hình đủ tờ (mặc định BẬT, `?avatar8=0` tắt)
       });
     // `?fx=goc` (mục 94.4): quay về hiệu ứng cũ thì KHÔNG dựng kho vệt (không tải, không vẽ); hình nhân vật theo lớp vẫn giữ
     if (this.avatar && fxTuLam())
