@@ -14,6 +14,7 @@ import { CO_CAO } from "../canh-quan/vung/han-giao-linh.mjs";
 import * as D from "./do-giao.mjs";
 import { congGiao, dienGiao, nhaGiao, raoGiaoDoc, raoGiaoNgang } from "./giao-toc.mjs";
 import * as P from "./phac-han-giao-rong";
+import { SAU, vachBang } from "./vach-bang.mjs";
 import { kheNut } from "./do-vuc.mjs";
 import { KHE } from "./phac-vung-an-giao";
 import { khungNhin } from "./phoi-canh";
@@ -88,6 +89,19 @@ const khoiO = (x: number, y: number, a: number, b: number, loai = T.Rock) => {
     }
   return l;
 };
+// Hẻm Băng Vọng: ốp vách từ mép khe lùi vào trong núi; đá rời chỉ còn ở chỗ hẹp không đủ khối
+for (let y = H - 1; y >= SAU; y--)
+  for (let x = 0; x < W; x++) {
+    if (!P.trongHem(x, y)) continue;
+    const muon = 2 + Math.floor(bam(x, y, 71) * 3);
+    for (let a = muon; a >= 2; a--) {
+      const l = khoiO(x, y - SAU + 1, a, SAU);
+      if (!l) continue;
+      for (const i of l) xong.add(i);
+      dat(vachBang(a, 1 + Math.floor(bam(x, y, 72) * 9)).s, (x + a / 2) * TILE, (y + 1) * TILE);
+      break;
+    }
+  }
 for (let y = 0; y < H; y++)
   for (let x = 0; x < W; x++) {
     const t = g[y * W + x];

@@ -154,13 +154,25 @@ describe("tickBolts", () => {
     expect(hp0 - t.p.hp).toBe(20);
     expect(t.dmgs.some((d) => d.toPlayer && d.amount === 20)).toBe(true);
 
+    // đi ngang ra khỏi đường đạn: lên trên (đạn lọt dưới chân) hoặc xuống hẳn (đạn bay quá đỉnh đầu, thân cao 32 px trên chân)
+    for (const dy of [-(PLAYER_RADIUS + BOLT_RADIUS + 3), 32 + BOLT_RADIUS + 3]) {
+      const s = setup(200);
+      fireBolt(s.w, s.mon.m, MONSTER_BY_ID[XA], 0);
+      s.p.y += dy;
+      const hs = s.p.hp;
+      for (let i = 0; i < 20; i++) tickBolts(s.w, 0.05);
+      expect(s.p.hp, `${dy}`).toBe(hs);
+      expect(s.w.bolts).toHaveLength(0); // hết tầm
+    }
+  });
+
+  it("đạn bay ngang đầu (chân ngoài bán kính, thân đang thấy bị chạm) thì trúng (mục 128)", () => {
     const s = setup(200);
-    s.p.y += PLAYER_RADIUS + BOLT_RADIUS + 3; // đi ngang ra khỏi đường đạn
     fireBolt(s.w, s.mon.m, MONSTER_BY_ID[XA], 0);
+    s.p.y += PLAYER_RADIUS + BOLT_RADIUS + 8;
     const hs = s.p.hp;
     for (let i = 0; i < 20; i++) tickBolts(s.w, 0.05);
-    expect(s.p.hp).toBe(hs);
-    expect(s.w.bolts).toHaveLength(0); // hết tầm
+    expect(s.p.hp).toBeLessThan(hs);
   });
 
   it("đạn nhanh không xuyên qua người (kiểm theo ĐOẠN bay, không theo điểm cuối)", () => {

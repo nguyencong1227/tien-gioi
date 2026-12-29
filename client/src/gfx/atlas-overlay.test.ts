@@ -11,6 +11,8 @@ import {
   HOA_THAN_PACK_ID,
   HOP_THE_PACK,
   LUYEN_HU_PACK,
+  HAN_GIAO_PACK,
+  HAN_GIAO_TRUM_PACK,
   MONSTER_ATLAS_PACKS,
   loadMonsterAtlas,
   monAtlasKey,
@@ -79,7 +81,8 @@ describe("nhiều gói atlas quái (mỗi chương một gói): Hóa Thần + Lu
     expect(new Set(all).size, "loài trùng giữa hai gói").toBe(all.length);
     for (const pack of MONSTER_ATLAS_PACKS) {
       for (const k of pack.kinds) {
-        expect(MONSTER_BY_ID[k], `quái ${k}`).toBeDefined();
+        // hình có trước dữ liệu (#3478) thì được, miễn gói chưa gắn bản đồ nào
+        if (pack.maps.length > 0) expect(MONSTER_BY_ID[k], `quái ${k}`).toBeDefined();
         expect(packOfKind(k), k).toBe(pack);
       }
       for (const id of pack.maps) expect(getMap(id), `bản đồ ${id}`).toBeDefined();
@@ -191,6 +194,15 @@ describe("nhiều gói atlas quái (mỗi chương một gói): Hóa Thần + Lu
     expect(packsOfMap("thien_mon_ha")).toEqual([DO_KIEP_PACK]);
     for (const id of ["lac_ha", "trieu_khu", "u_hon_dien", "kiem_trach"])
       expect(packsOfMap(id)).not.toContain(DO_KIEP_PACK);
+  });
+
+  it("Hàn Giao Lĩnh (#3478) có HAI gói: năm quái thường và năm trùm; chưa đăng ký bản đồ thì chưa bản đồ nào xin gói, đăng ký rồi thì phải xin cả hai", () => {
+    expect(HAN_GIAO_PACK.kinds).toHaveLength(5);
+    expect(HAN_GIAO_TRUM_PACK.kinds).toHaveLength(5);
+    expect(packOfKind("liet_khong_ung")).toBe(HAN_GIAO_PACK);
+    expect(packOfKind("giao_thu_mo")).toBe(HAN_GIAO_TRUM_PACK);
+    const can = getMap("han_giao_linh") ? ["han_giao_linh"] : [];
+    for (const p of [HAN_GIAO_PACK, HAN_GIAO_TRUM_PACK]) expect(p.maps, p.name).toEqual(can);
   });
 
   it("monAtlasKey: loài Luyện Hư chỉ dùng khoá của gói Luyện Hư; gói Hóa Thần đã nạp mà gói Luyện Hư chưa thì VẪN atlas chính (không lẫn khung giữa hai gói)", () => {

@@ -10,6 +10,7 @@ import { Loot } from "../schema";
 import { rand, type World, type MonsterCtrl } from "../world";
 import { giveItem, sendInv, slotIndex, takeFromSlot } from "./inventory";
 import { lootOwner, sameParty } from "./party";
+import { theCucDrop } from "./the-cuc";
 
 /** Tạo một món đồ rơi. owner = "" thì ai cũng nhặt được ngay. */
 export function spawnLoot(
@@ -40,7 +41,7 @@ export function spawnLoot(
 export function dropLoot(w: World, mc: MonsterCtrl, x: number, y: number) {
   const owner = lootOwner(w, mc.damageBy);
   // Buff tông môn (M8.3b, mục 12.5): cơ hội rơi nhân hệ số của CHỦ ĐỒ (đang trực tuyến, cấp tông >= 2); không có buff thì 1 = y hệt trước M8 (kết quả và số lần gọi rng không đổi)
-  const mult = w.ctrl.get(owner)?.sectBuff?.drop ?? 1;
+  const mult = (w.ctrl.get(owner)?.sectBuff?.drop ?? 1) * theCucDrop(w, mc.def.id);
   // Tinh anh (`elite.ts`): tung bảng rơi đồ thêm MỘT lần
   const drops = mc.elite
     ? [...rollDrops(mc.def.id, Math.random, mult), ...rollDrops(mc.def.id, Math.random, mult)]

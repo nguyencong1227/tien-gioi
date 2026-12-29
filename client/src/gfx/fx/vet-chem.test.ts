@@ -75,22 +75,24 @@ describe("WorldScene.fxSlash: bản tự làm chỉ sau công tắc", () => {
   );
   it("chọn hàm vẽ bằng `fxTuLam()`, truyền tầm / góc từ `SKILLS.slash`; không còn lệnh vẽ cung nằm thẳng trong fxSlash", () => {
     expect(SRC).toMatch(
-      /\(fxTuLam\(\) \? veVetChemTuLam : veVetChemGoc\)\(\s*g,\s*angle,\s*SKILLS\.slash\.range,\s*SKILLS\.slash\.arc,\s*scale,\s*color,\s*\);/,
+      /\(fxTuLam\(\) \? veVetChemTuLam : veVetChemGoc\)\(\s*g, angle, range, arc, scale, color\);/,
     );
+    expect(SRC).toMatch(/const \{ range, arc \} = SKILLS\.slash;\s*this\.drawSlash\(goc\.x, goc\.y, y, angle, range, arc, scale, color\);/); // prettier-ignore
     expect(SRC.match(/veVetChemTuLam/g)).toHaveLength(2); // import + một chỗ dùng
     const body = SRC.slice(SRC.indexOf("private fxSlash("), SRC.indexOf("private castVisuals("));
     expect(body.length).toBeGreaterThan(200);
     expect(body).not.toMatch(/g\.arc\(|g\.lineStyle\(|g\.fillPath\(/);
   });
-  it("ba nơi gọi fxSlash (đòn của mình, đòn người khác, đòn quái 0,6 lần) không đổi tham số", () => {
+  it("hai nơi gọi fxSlash (đòn của mình, đòn người khác) không đổi tham số; đòn quái vẽ theo tầm của loài (mục 128)", () => {
     expect(SRC).toContain(
       "this.fxSlash(this.predX, this.predY, a, this.weaponColorFor(me, 0xffffff), 1, true);",
     );
     expect(SRC).toContain(
       "return this.fxSlash(m.x, m.y, m.angle, this.weaponColorFor(attacker, 0xdfe8f0));",
     );
-    expect(SRC).toContain("return this.fxSlash(m.x, m.y, m.angle, 0xff6050, 0.6);");
-    expect(SRC.match(/this\.fxSlash\(/g)).toHaveLength(3);
+    expect(SRC).toContain("return this.fxMonSlash(m.x, m.y, m.angle, mon?.monKind);");
+    expect(SRC).toContain("m.angle, this.time.now, meleeShift(mon?.monKind));");
+    expect(SRC.match(/this\.fxSlash\(/g)).toHaveLength(2);
   });
 });
 

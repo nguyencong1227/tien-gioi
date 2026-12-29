@@ -1,5 +1,6 @@
 // Lưu nhân vật bằng file JSON (bản thử). M4 sẽ thay bằng PostgreSQL.
 import type { KyNgoSave } from "./systems/ky-ngo";
+import type { ThanThucSave } from "./systems/than-thuc";
 import { promises as fs } from "node:fs";
 import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
@@ -84,6 +85,8 @@ export interface SavedPlayer {
   ambushReturnAt?: number;
   /** Hồi / cờ / trần ngày của kỳ ngộ dọc đường (mục 121 B1). Đọc bằng `sanitizeKyNgo` (systems/ky-ngo.ts), không tin giá trị trong file. */
   kyNgo?: KyNgoSave;
+  /** Phần cộng Thần thức / Đạo tâm và sổ trần ngày (đoạt xá, #3408). Đọc bằng `sanitizeThanThuc` (systems/than-thuc.ts), không tin giá trị trong file. */
+  thanThuc?: ThanThucSave;
   /** Lần đi qua cổng gần nhất (ms, `Date.now()`): hồi chiêu `TRAVEL_COOLDOWN_MS` tính qua cả các phòng */
   travelAt?: number;
   /** Chỗ cũ trước khi vào vùng ẩn (lối ra đưa về đây); đọc bằng `sanitizeHiddenReturn`, không tin giá trị */

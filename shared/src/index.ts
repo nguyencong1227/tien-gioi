@@ -29,6 +29,8 @@ export * from "./final-choice";
 export * from "./ky-ngo";
 export * from "./ky-ngo-data";
 export * from "./doat-xa";
+export * from "./the-cuc";
+export * from "./the-cuc-data";
 export * from "./limbo-dream";
 export * from "./social";
 export * from "./account";

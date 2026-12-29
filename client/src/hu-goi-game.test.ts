@@ -17,11 +17,16 @@ import {
   ghi,
   khoiCredits,
   lapKeHoach,
+  DAN_BAN_KINH,
+  DEP_MIN,
+  LAO_BAN_KINH,
   manifestHu,
   phuongAnHu,
   tachChuThich,
   type HuNguon,
 } from "../scripts/hieu-ung/dong-goi-hu";
+// @ts-expect-error mô-đun .mjs không có tệp khai báo kiểu
+import { tamHinh } from "../scripts/hieu-ung/cat-khung.mjs";
 // @ts-expect-error mô-đun .mjs không có tệp khai báo kiểu
 import { decodePNG } from "../scripts/avatar/surface.mjs";
 
@@ -71,6 +76,38 @@ describe("hình chiêu HU vào game: chỉ tờ ĐÃ TICK", () => {
     expect(ma).toEqual(
       Array.from({ length: HU_DA_DUYET_DEN }, (_, i) => i + 1).filter((n) => !HU_RUT_LAI.has(n)),
     );
+  });
+});
+
+describe("hình chiêu HU: đóng gói thử bản U chờ duyệt (`--thu-u`, mục 128)", () => {
+  const CHO = [38, 48, 103, 115];
+  it("chỉ các mã được xin mới đổi sang U; tia, đạn vẽ lại vừa vùng trúng nên không còn hệ số thu `dep`", () => {
+    const thu = lapKeHoach(docNguon(NGUON, new Set(CHO)));
+    expect(thu.loi).toEqual([]);
+    const doi = thu.sheets.filter((s, i) => s.phuongAn !== kh.sheets[i]!.phuongAn);
+    expect(doi.map((s) => Number(s.ma.slice(3))).sort((a, b) => a - b)).toEqual(CHO);
+    const m = manifestHu(doi).sheets;
+    for (const s of doi) expect(m[s.skillId]!.dep, s.ma).toBeUndefined();
+    // HU-38: bản T 5 khung, bản U 8 khung; tờ này không có pha nên được phép khác
+    expect(m.huyen_bang_chi).toMatchObject({ ma: "HU-38", w: 208, h: 36, frames: 8, neo: [6, 18] });
+  });
+  it("mã sai, mã ngoài gói hoặc mã không có bản U: báo lỗi thay vì lặng lẽ lấy bản T", () => {
+    expect(() => docNguon(NGUON, new Set([48, NaN, 999]))).toThrow(/bản U: NaN, 999/);
+    expect(() => docNguon(NGUON, new Set([1]))).toThrow("HU-01: thiếu phương án U");
+  });
+  it("bản U khác số khung mà pha vẫn lấy của bản T: báo lỗi, không đóng gói lệch pha", () => {
+    const that = JSON.parse(fs.readFileSync(path.join(NGUON, "manifest.json"), "utf8"));
+    const the = that.ma["HU-103"];
+    the.phuong_an.find((p: { chu: string }) => p.chu === "U").so_khung = 8;
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hu-pha-"));
+    try {
+      const tep = path.join(dir, "manifest.json");
+      fs.writeFileSync(tep, JSON.stringify({ phien_ban: 1, ma: { "HU-103": the } }));
+      expect(() => docNguon(dir, new Set([103]))).toThrow(/khác số khung bản T mà pha/);
+      expect(docNguon(dir)).toHaveLength(1);
+    } finally {
+      fs.rmSync(dir, { recursive: true });
+    }
   });
 });
 
@@ -226,10 +263,10 @@ describe("hình chiêu HU vào game: gói thật", () => {
     expect(Object.values(manifest.sheets).filter((e) => e.pha).length).toBeGreaterThanOrEqual(5);
   });
 
-  it("cờ `dung` (vật đứng, client không xoay theo hướng đánh, #3332): ĐÚNG mười ba tờ; hình không có hướng thì bộ đóng gói từ chối", () => {
+  it("cờ `dung` (vật đứng, client không xoay theo hướng đánh, #3332): ĐÚNG mười ba tờ có hướng và hai đạn sét (khung trúng đứng thẳng); hình không có hướng thì bộ đóng gói từ chối", () => {
     const co = Object.values(manifest.sheets).filter((e) => "dung" in e);
     expect(co.map((e) => e.ma).sort()).toEqual(
-      [11, 20, 21, 34, 35, 36, 64, 69, 77, 80, 82, 84, 87].map((n) => `HU-${n}`),
+      [11, 20, 21, 34, 35, 36, 64, 69, 77, 80, 82, 84, 87, 103, 115].map((n) => `HU-${n}`).sort(),
     );
     for (const e of co) expect(e.dung, e.ma).toBe(true);
     const lap = (chuThich: string) =>
@@ -238,6 +275,38 @@ describe("hình chiêu HU vào game: gói thật", () => {
     expect(non.loi).toEqual([]);
     expect(non.sheets[0]!.dung).toBe(true);
     expect(lap("Băng Tâm (Băng, self): y").loi.join(" | ")).toContain("cờ `dung`");
+  });
+
+  it("nón, toả, tia trên tờ thật: chỗ xa nhất của hình phủ 0,95-1 lần số client chia tầm (mục 128)", () => {
+    let dem = 0;
+    for (const [id, e] of Object.entries(manifest.sheets)) {
+      if (!["cone", "fan", "line"].includes(e.shape) || "dung" in e) continue;
+      dem++;
+      const xa = tamHinh(fs.readFileSync(new URL(`../public/assets/fx-hu/${id}.png`, import.meta.url)), e.w, e.h, e.frames, e.neo) as number; // prettier-ignore
+      const phu = xa / (e.tam ?? e.w - e.neo[0]!);
+      expect(phu, id).toBeGreaterThanOrEqual(0.95);
+      expect(phu, id).toBeLessThanOrEqual(1);
+    }
+    expect(dem).toBeGreaterThan(55);
+  });
+
+  it("`dep` (thu bề ngang, mục 128): chỉ ở tia, lao, đạn; không thu quá `DEP_MIN`; tờ vốn đã vừa thì không ghi", () => {
+    const co = Object.entries(manifest.sheets).filter(([, e]) => "dep" in e);
+    expect(co.length).toBeGreaterThan(10);
+    for (const [id, e] of co) {
+      expect(["line", "dash", "bolt"], id).toContain(e.shape);
+      expect(e.dep, id).toBeGreaterThanOrEqual(DEP_MIN);
+      expect(e.dep, id).toBeLessThan(1);
+    }
+    expect("dep" in manifest.sheets.huyen_bang_chi!).toBe(false);
+    const so = (tep: string, ten: string) =>
+      Number(
+        new RegExp(`const ${ten} = (\\d+)`).exec(
+          fs.readFileSync(new URL(`../../server/src/systems/${tep}`, import.meta.url), "utf8"),
+        )?.[1],
+      );
+    expect(so("pbolt.ts", "PBOLT_RADIUS")).toBe(DAN_BAN_KINH);
+    expect(so("cast.ts", "DASH_HIT_RADIUS")).toBe(LAO_BAN_KINH);
   });
 
   it("từ chối tờ KHÔNG có neo hoặc neo ngoài khung (L2 không đoán chỗ người dùng đứng)", () => {

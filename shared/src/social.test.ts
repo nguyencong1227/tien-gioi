@@ -71,7 +71,7 @@ describe("dữ liệu thật đã vào phải qua luật kiểm", () => {
         s.durationMin,
       ]),
     ).toEqual([
-      ["han_van_trua", "thien_han_vuong", "han_van", 12, 0, 38, 30],
+      ["han_van_trua", "thien_han_vuong", "han_van", 12, 0, 42, 30],
       ["am_suong_toi", "hac_giao", "am_suong", 21, 0, 40, 30],
     ]);
     for (const s of WORLD_BOSS_SCHEDULE) {

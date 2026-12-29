@@ -51,6 +51,47 @@ function xep(hops, W) {
   return { w: rong, h: y + cao, o };
 }
 
+/** Điểm ảnh đậm từ mức này mới tính là hình (quầng nhạt thì không), và số điểm ảnh lẻ xa nhất được bỏ qua: cùng ngưỡng với `do-tam-chieu.ts`. */
+const DAM = 128;
+const BO_LE = 24;
+/**
+ * Hình vươn xa neo nhất bao nhiêu px, gộp mọi khung (mục 128): tờ cao thì GÓC khung xa neo hơn mép phải, xét theo bề rộng là vẽ quá tầm.
+ * @param {Buffer} png
+ * @param {readonly [number, number]} neo
+ * @param {boolean} ngang chỉ xét theo phương ngang (vùng đặt đất: phần nhô lên là chiều cao, không phải tầm)
+ */
+export function tamHinh(png, w, h, frames, neo, ngang = false) {
+  const { w: rongAnh, data } = decodePNG(png);
+  const xa = [];
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++)
+      for (let k = 0; k < frames; k++)
+        if (data[(y * rongAnh + k * w + x) * 4 + 3] >= DAM) {
+          xa.push(Math.hypot(x + 0.5 - neo[0], ngang ? 0 : y + 0.5 - neo[1]));
+          break;
+        }
+  xa.sort((a, b) => b - a);
+  return Math.ceil(xa[Math.min(BO_LE, xa.length - 1)] ?? 0);
+}
+
+/**
+ * Nửa bề ngang của hình tính từ trục đánh (hàng ngang qua neo), gộp các khung [tu, den]; cùng ngưỡng với `tamHinh`.
+ * @param {Buffer} png
+ */
+export function nuaNgang(png, w, h, neoY, tu, den) {
+  const { w: rongAnh, data } = decodePNG(png);
+  const xa = [];
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++)
+      for (let k = tu; k <= den; k++)
+        if (data[(y * rongAnh + k * w + x) * 4 + 3] >= DAM) {
+          xa.push(Math.abs(y + 0.5 - neoY));
+          break;
+        }
+  xa.sort((a, b) => b - a);
+  return xa[Math.min(BO_LE, xa.length - 1)] ?? 0;
+}
+
 /**
  * @param {Buffer} png tờ dải ngang `frames` khung `w` x `h`
  * @returns {{ w: number, h: number, o: number[][] } | undefined} cỡ texture và mỗi khung `[x, y, rộng, cao, dx, dy]` (`x`, `y`: chỗ trong texture; `dx`, `dy`: chỗ trong khung);
