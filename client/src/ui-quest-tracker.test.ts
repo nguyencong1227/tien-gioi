@@ -12,8 +12,10 @@ import {
   type QuestProgress,
 } from "@tien-gioi/shared";
 import {
+  BreakReadyWatcher,
   describeStep,
   doingSitGuidance,
+  doingTinhToa,
   renderQuestTrackerView,
   SitInterruptWatcher,
   SitStepWatcher,
@@ -80,6 +82,37 @@ describe("SitInterruptWatcher (nhắc ngồi lại khi cử động giữa chừ
     expect(w.update(false, false)).toBe(false);
     // chưa ngồi mà đang làm bước sit: ngồi rồi dừng nhưng chưa từng "đang ngồi" ở lượt trước
     expect(w.update(true, true)).toBe(false);
+  });
+});
+
+describe("doingTinhToa (đang làm nhiệm vụ tinh_toa ở bước nào đó — mục 129 bước 3)", () => {
+  it("true khi có tinh_toa ở bất kỳ bước nào (sit hay đạt cảnh giới)", () => {
+    expect(doingTinhToa([{ id: "tinh_toa", step: 0, count: 5 }])).toBe(true);
+    expect(doingTinhToa([{ id: "tinh_toa", step: 1, count: 0 }])).toBe(true);
+  });
+  it("false khi không có tinh_toa hoặc chưa nhận nhiệm vụ", () => {
+    expect(doingTinhToa([{ id: "nanh_soi_ren_kiem", step: 0, count: 0 }])).toBe(false);
+    expect(doingTinhToa([])).toBe(false);
+  });
+});
+
+describe("BreakReadyWatcher (nhắc Đột phá khi tu vi đầy — mục 129 bước 3)", () => {
+  it("true MỘT lần khi canBreak vừa false→true, KHÔNG báo lại khi vẫn khả dụng", () => {
+    const w = new BreakReadyWatcher();
+    expect(w.update(false)).toBe(false); // chưa đủ điều kiện
+    expect(w.update(true)).toBe(true); // vừa đầy → nhắc
+    expect(w.update(true)).toBe(false); // KHÔNG báo lại
+  });
+  it("báo lại nếu hết khả dụng rồi đầy trở lại (đột phá thất bại hao tu vi, rồi đầy lại)", () => {
+    const w = new BreakReadyWatcher();
+    expect(w.update(true)).toBe(true); // đầy lần 1
+    expect(w.update(false)).toBe(false); // đột phá (thất bại) → hết đầy
+    expect(w.update(true)).toBe(true); // đầy lại → nhắc lần 2
+  });
+  it("báo MỘT lần nếu từ đầu phiên đã khả dụng (vào phòng / đăng nhập đã đầy tu vi ở bậc cuối)", () => {
+    const w = new BreakReadyWatcher();
+    expect(w.update(true)).toBe(true); // lập phiên đã sẵn sàng → nhắc một lần
+    expect(w.update(true)).toBe(false); // KHÔNG báo lại
   });
 });
 
@@ -314,5 +347,9 @@ describe("nối vào ui.ts (canh MÃ NGUỒN: hành vi thật do check-quest-log
     expect(ui).toMatch(
       /sitInterruptWatcher\.update\(p\.meditating, doingSitGuidance\(questLog\.active\)\)/,
     );
+  });
+
+  it("gắn BreakReadyWatcher vào HUD update: nhắc Đột phá theo canBreak + doingTinhToa (mục 129 bước 3)", () => {
+    expect(ui).toMatch(/breakReadyWatcher\.update\(canBreak && doingTinhToa\(questLog\.active\)\)/);
   });
 });

@@ -90,6 +90,30 @@ export class SitStepWatcher {
 }
 
 /**
+ * True khi đang làm nhiệm vụ Tĩnh tọa dưỡng khí (`tinh_toa`) ở BẤT KỲ bước nào (sit hay đạt cảnh giới).
+ * Dùng để giới hạn các gợi ý hướng dẫn mục 129 (bước 3) — "chỉ hiện khi đang làm nhiệm vụ này". Pure, dễ test.
+ */
+export function doingTinhToa(active: readonly QuestProgress[]): boolean {
+  return active.some((q) => q.id === "tinh_toa");
+}
+
+/**
+ * Theo dõi việc nút Đột phá vừa trở nên khả dụng (`canBreak` `false` → `true`) của MỘT phiên — trả `true` MỘT lần đúng lúc,
+ * để nhắc "tu vi đã đầy, bấm Đột phá để lên cảnh giới" (QUYET_DINH_M3 mục 129, bước 3). KHÔNG báo lại khi vẫn khả dụng;
+ * chỉ báo lại nếu hết khả dụng rồi đầy lại (đột phá thất bại hao tu vi, rồi đầy trở lại). Pure-trạng thái, dễ test;
+ * bên gọi truyền điều kiện đã ghép sẵn (`canBreak && đang làm nhiệm vụ tinh_toa`) mỗi lần HUD cập nhật.
+ */
+export class BreakReadyWatcher {
+  private wasReady = false;
+
+  update(canBreak: boolean): boolean {
+    const prev = this.wasReady;
+    this.wasReady = canBreak;
+    return !prev && canBreak;
+  }
+}
+
+/**
  * Theo dõi việc người chơi ĐANG ngồi đả tọa (bước sit của `tinh_toa`) rồi DỪNG giữa chừng — trả `true` MỘT lần mỗi lần
  * chuyển từ "đang ngồi" sang "không ngồi", để nhắc "cử động là phải ngồi lại (không mất phần đã đếm)" (QUYET_DINH_M3 mục 129, bước 3).
  * Chỉ tính khi đang làm bước sit (`doingSitGuidance`): xong bước rồi thì KHÔNG nhắc nữa. Pure-trạng thái, dễ test;

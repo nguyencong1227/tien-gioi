@@ -269,8 +269,10 @@ import { NpcPortraitSlot } from "./npc-portrait";
 import { packs } from "./gfx/packs";
 import { renderPrivateCredits } from "./private-credits";
 import {
+  BreakReadyWatcher,
   describeStep,
   doingSitGuidance,
+  doingTinhToa,
   renderQuestTrackerView,
   SitInterruptWatcher,
   SitStepWatcher,
@@ -443,6 +445,8 @@ const questReadyWatcher = new QuestReadyWatcher();
 const sitStepWatcher = new SitStepWatcher();
 // Hướng dẫn mục 129 (bước 3): nhắc ngồi lại khi đang đả tọa (bước sit) rồi cử động giữa chừng — số giây đã ngồi KHÔNG mất.
 const sitInterruptWatcher = new SitInterruptWatcher();
+// Hướng dẫn mục 129 (bước 3): nhắc "tu vi đã đầy, bấm Đột phá" MỘT lần khi nút Đột phá vừa khả dụng (đang làm nhiệm vụ tinh_toa).
+const breakReadyWatcher = new BreakReadyWatcher();
 /** Thời gian dòng "ĐÃ ĐỦ" ở lại trên màn hình (toast thường 3 s): người chơi phải kịp đọc rằng còn việc phải về trả. */
 const QUEST_READY_TOAST_MS = 6000;
 
@@ -4495,6 +4499,17 @@ export const ui = {
       cachedCanBreak = canBreak;
       $("sk-break").classList.toggle("ready", canBreak);
       if (invOpen) renderSlotDetail(); // nút Dùng của đan hộ đạo mờ / sáng theo "đỉnh + đầy tu vi" (cùng điều kiện nút Đột phá)
+    }
+    // Hướng dẫn mục 129 (bước 3): thanh tu vi đầy (ở bậc cuối cảnh giới) vừa trở nên có thể Đột phá → nhắc MỘT lần cách lên cảnh giới.
+    // Chỉ khi đang làm nhiệm vụ tinh_toa ("chỉ hiện khi đang làm nhiệm vụ này"); KHÔNG qua `ui.toast`: tin client, không phải lời đáp máy chủ.
+    if (breakReadyWatcher.update(canBreak && doingTinhToa(questLog.active))) {
+      showToastLine(
+        {
+          text: "Tu vi đã đầy: bấm Đột phá (phím V) để bước vào cảnh giới mới.",
+          tone: "good",
+        },
+        QUEST_READY_TOAST_MS,
+      );
     }
   },
 
