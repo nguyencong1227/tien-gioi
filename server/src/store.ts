@@ -89,6 +89,8 @@ export interface SavedPlayer {
   thanThuc?: ThanThucSave;
   /** Lần đi qua cổng gần nhất (ms, `Date.now()`): hồi chiêu `TRAVEL_COOLDOWN_MS` tính qua cả các phòng */
   travelAt?: number;
+  /** Id điểm dịch chuyển đã mở (mục 131); đọc bằng `systems/waypoint.ts`, không tin giá trị */
+  waypoints?: string[];
   /** Chỗ cũ trước khi vào vùng ẩn (lối ra đưa về đây); đọc bằng `sanitizeHiddenReturn`, không tin giá trị */
   hiddenReturn?: { mapId: string; x: number; y: number };
   createdAt: string;

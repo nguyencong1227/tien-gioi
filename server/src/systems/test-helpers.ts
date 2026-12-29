@@ -14,6 +14,7 @@ import {
   type QuestRewardMsg,
   type WalletMsg,
   type DialogMsg,
+  type WaypointListMsg,
   type ToastMsg,
   type ChatOut,
   type PartyMsg,
@@ -61,6 +62,7 @@ import { syncPublicPos } from "./movement";
 
 export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
   const fx: FxMsg[] = [];
+  const waypointMsgs: { sid: string; msg: WaypointListMsg }[] = [];
   const toasts: { sid: string; msg: ToastMsg }[] = [];
   const sys: string[] = [];
   const theCucs: { sid: string | null; msg: TheCucMsg }[] = [];
@@ -115,6 +117,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
       chat: (from, text, titleId) =>
         chats.push(titleId === undefined ? { from, text } : { from, text, titleId }),
       toast: (sid, msg) => toasts.push({ sid, msg }),
+      waypoints: (sid, msg) => waypointMsgs.push({ sid, msg }),
       inv: (sid, msg) => invs.push({ sid, msg }),
       quests: (sid, msg) => quests.push({ sid, msg }),
       questReward: (sid, msg) => questRewards.push({ sid, msg }),
@@ -156,6 +159,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
     hub,
   );
   return {
+    waypointMsgs,
     w,
     fx,
     toasts,
