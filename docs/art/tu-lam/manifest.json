@@ -35594,6 +35594,42 @@
           "ngay": "2026-12-26"
         }
       ]
+    },
+    "KC-23": {
+      "doi_tuong": "Bản đồ mới Hàn Giao Lĩnh: toàn cảnh",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "núi băng đáy biển cổ",
+          "anh": "KC-23/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game: hồ băng lớn có đàn tế ở giữa, trại ở đông nam, bãi thuyền đắm tây nam, mộ rồng tây bắc, đầm sen đông bắc",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-24": {
+      "doi_tuong": "Bản đồ mới Hàn Giao Lĩnh: trại Giao tộc",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trại vảy băng, cổng xương rồng",
+          "anh": "KC-24/U.webp",
+          "chu_thich": "ảnh mẫu đúng khung nhìn máy tính, chưa có trong game: nhà mặt giao, tường vảy, bia luật cổ, cờ chĩa ba. Chưa có NPC",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-25": {
+      "doi_tuong": "Bản đồ mới Hàn Giao Lĩnh: bốn nơi ngoài trại",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "cầu xương, mộ rồng, đầm sen, bãi neo",
+          "anh": "KC-25/U.webp",
+          "chu_thich": "ảnh mẫu đúng khung nhìn máy tính, chưa có trong game. Từ trái qua, trên xuống: cầu xương sống ra đàn tế, mộ rồng, đầm sen lạnh, bãi thuyền đắm. Chưa có quái",
+          "ngay": "2026-12-29"
+        }
+      ]
     }
   }
 }

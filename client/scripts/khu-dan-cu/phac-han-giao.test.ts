@@ -1,0 +1,81 @@
+/** Bản phác Hàn Giao Lĩnh (#3426) đi được: từ cổng tới trại, bốn NPC, mọi vùng quái, mọi chỗ trùm. */
+import { T } from "@tien-gioi/shared";
+import { describe, expect, it } from "vitest";
+import * as P from "./phac-han-giao";
+
+const g = P.luoi();
+const d = P.buocTuCong(g);
+const buoc = (x: number, y: number) => d[Math.floor(y) * P.W + Math.floor(x)]!;
+
+describe("bản phác Hàn Giao Lĩnh", () => {
+  it("ít nhất 95% ô trống liền với cổng", () => {
+    let [thoang, toi] = [0, 0];
+    for (let y = 0; y < P.H; y++)
+      for (let x = 0; x < P.W; x++)
+        if (!P.chanO(g, x, y)) {
+          thoang++;
+          if (buoc(x, y) >= 0) toi++;
+        }
+    expect(toi / thoang).toBeGreaterThan(0.95);
+  });
+
+  it("mọi NPC, cửa nhà và chỗ trùm đều đi tới được", () => {
+    for (const [ten, [x, y]] of P.NPC) expect(buoc(x, y), ten).toBeGreaterThan(0);
+    for (const [ten, [x, y, w, h]] of P.NHA) expect(buoc(x + w / 2, y + h), ten).toBeGreaterThan(0);
+    for (const [ten, , , , trum] of P.VUNG_QUAI)
+      if (trum)
+        for (const [a, b] of [
+          [0, 0],
+          [2, 0],
+          [-2, 0],
+          [0, 2],
+          [0, -2],
+        ] as const)
+          expect(buoc(trum[0] + a, trum[1] + b), ten).toBeGreaterThan(0); // sân trùm thoáng
+  });
+
+  it("ba lối ra vào trại đi thẳng qua được: năm ô liền từ ngoài vào trong đều trống", () => {
+    for (const [ten, x, y, a, b] of [
+      ["nam", 104, 102, 0, -1],
+      ["tây", 90, 89, 1, 0],
+      ["bắc", 99, 74, 0, 1],
+    ] as const)
+      for (let k = 0; k < 5; k++)
+        expect(buoc(x + a * k, y + b * k), `${ten} ${k}`).toBeGreaterThan(0);
+  });
+
+  it("vùng quái cách rào trại từ 5 ô, ngoài khu an toàn của cổng, còn từ 40% ô đứng được", () => {
+    for (const [ten, [cx, cy], rx, ry] of P.VUNG_QUAI) {
+      let [tong, trong] = [0, 0];
+      for (let y = Math.ceil(cy - ry); y <= cy + ry; y++)
+        for (let x = Math.ceil(cx - rx); x <= cx + rx; x++) {
+          if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 > 1) continue;
+          tong++;
+          if (buoc(x, y) < 0) continue;
+          trong++;
+          const gan = P.TRAI.some(([a, b, w, h]) => x > a - 5 && x < a + w + 4 && y > b - 5 && y < b + h + 4); // prettier-ignore
+          expect(gan, `${ten} ${x},${y}`).toBe(false);
+          expect(Math.hypot(x - P.CONG[0], y - P.CONG[1]), ten).toBeGreaterThan(P.CONG_R);
+        }
+      expect(trong / tong, ten).toBeGreaterThan(0.4);
+    }
+  });
+
+  it("đồ cảnh: sen nổi trên nước, đồ khác đứng trên cạn; không đè NPC, sân trùm hay lòng đường nam bắc của trại", () => {
+    for (const [ten, [x, y]] of P.DO) {
+      const nuoc = g[Math.floor(y - 0.3) * P.W + Math.floor(x)] === T.Water;
+      expect(nuoc, `${ten} ${x},${y}`).toBe(ten === "senLanh");
+      for (const [vai, [a, b]] of P.NPC) expect(Math.hypot(x - a, y - b), `${ten} ${vai}`).toBeGreaterThan(1.5); // prettier-ignore
+      if (ten !== "suonRong")
+        for (const [vung, , , , t] of P.VUNG_QUAI)
+          if (t) expect(Math.hypot(x - t[0], y - t[1]), `${ten} ${vung}`).toBeGreaterThan(2.5);
+      if (y > 82) expect(x > 101.5 && x < 107.5, `${ten} ${x},${y}`).toBe(false);
+    }
+  });
+
+  it("đàn tế giữa hồ chỉ vào bằng cầu", () => {
+    const cat = g.slice();
+    for (let x = 0; x < P.W; x++) if (cat[70 * P.W + x] === T.Stone) cat[70 * P.W + x] = T.Water;
+    expect(P.buocTuCong(cat)[56 * P.W + 54]).toBe(-1);
+  });
+});
