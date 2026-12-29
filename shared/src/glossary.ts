@@ -440,6 +440,27 @@ export const GLOSSARY: readonly GlossaryTerm[] = [
     wrong: ["chan linh"],
     note: "Linh hồn đầu thai qua kiếp (reincarnation.ts); viết thường, KHÔNG thiếu dấu. KHÔNG lẫn 'Duyên' (để sau — 'cơ duyên' dễ báo oan).",
   },
+  {
+    id: "khai-niem.dao-tam",
+    group: "khai-niem",
+    canonical: "Đạo tâm",
+    wrong: ["Dao tam", "dao tam"],
+    note: "Một trong hai chỉ số đoạt xá (mục 6, `docs/THIET_KE_THO_NGUYEN.md`); cộng cơ hội bế tử quan.",
+  },
+  {
+    id: "khai-niem.doat-xa",
+    group: "khai-niem",
+    canonical: "Đoạt xá",
+    wrong: ["Doat xa", "doat xa"],
+    note: "Kỳ ngộ đấu Thần thức / Đạo tâm trong Thức hải (mục 6); thua KHÔNG mất kiếp.",
+  },
+  {
+    id: "khai-niem.thuc-hai",
+    group: "khai-niem",
+    canonical: "Thức hải",
+    wrong: ["Thuc hai", "thuc hai"],
+    note: "Nơi diễn ra đoạt xá (đấu Thần thức); phòng riêng, KHÔNG đụng máu / công / PK.",
+  },
 
   // --- Khái niệm của mạch truyện mục 75 ---
   {
