@@ -197,7 +197,8 @@ describe("canh nối: vệt chém ở WorldScene", () => {
     };
     const chem = than("fxSlash");
     expect(chem).toContain("const goc = attackOrigin(x, y, angle);");
-    expect(chem).toContain("g.setPosition(goc.x, goc.y)");
+    expect(chem).toContain("this.drawSlash(goc.x, goc.y, y, angle, range, arc, scale, color);");
+    expect(than("drawSlash")).toContain("g.setPosition(x, y)");
     expect(chem).toMatch(/planSlashEdges\(\s*goc\.x,\s*goc\.y,/);
     const khi = than("fxSword");
     expect(khi).toContain("const goc = attackOrigin(x, y, angle);");
