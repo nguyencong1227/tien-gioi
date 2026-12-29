@@ -36746,6 +36746,30 @@
           "ngay": "2026-12-29"
         }
       ]
+    },
+    "KC-38": {
+      "doi_tuong": "Động phủ: phòng riêng một người",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "phòng trong lòng núi",
+          "anh": "KC-38/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Bốn luống linh dược bên rãnh nước (một trống, một đang mọc, hai chín), kệ sách, rương cất đồ, đài bế quan có người đang ngồi, bàn trà, cửa ra ở dưới",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-39": {
+      "doi_tuong": "Động phủ: tờ hình luống linh dược, rương, đài bế quan, đồ bày",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tờ hình rời",
+          "anh": "KC-39/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Hai hàng trên: luống trống, bốn loài đang mọc rồi chín. Hàng ba: rương đóng / mở, đài để không và đang bế quan. Hàng dưới: đồ bày",
+          "ngay": "2026-12-29"
+        }
+      ]
     }
   }
 }
