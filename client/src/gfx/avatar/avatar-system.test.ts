@@ -138,6 +138,20 @@ describe("AvatarSystem", () => {
     expect(urls).toHaveLength(loaded);
   });
 
+  it("tóc bạc theo tuổi (#3351): `grey` 1..3 đổi khoá ngoại hình và KHÔNG tải thêm tệp; thiếu / số lạ như chưa bạc", async () => {
+    const { sys, urls } = make();
+    const den = sys.lookKeyFor(view());
+    await flush();
+    const daTai = urls.length;
+    expect(daTai).toBeGreaterThan(0);
+    const bac = [1, 2, 3].map((grey) => sys.lookKeyFor({ ...view(), grey }));
+    expect(new Set([den, ...bac]).size).toBe(4);
+    for (const grey of [undefined, 0, 4, -1, "2", NaN])
+      expect(sys.lookKeyFor({ ...view(), grey }), String(grey)).toBe(den);
+    await flush();
+    expect(urls).toHaveLength(daTai);
+  });
+
   it("áo bào theo tên món (#2378): món đã bật thì xin đúng tờ của món, gói chưa bật món nào thì xin tờ theo bậc", () => {
     for (const [bat, tep] of [
       [["suong_ho_bao"], "outfit-suong_ho_bao-nu.png"],
@@ -687,6 +701,36 @@ describe("gói v2 cạnh gói bản 1 (#2987)", () => {
     expect(t?.frames.get("down_right")?.get("slash")?.[3]?.trail?.sheet).toBe("slash-len");
     expect(sys.v2Anchors(k2), "tóc 12 ở lại bản 1").toBeNull();
     expect(sys.v2Anchors("khong-co-khoa")).toBeNull();
+  });
+
+  it("nhịp phát theo SỐ CỦA GÓI (mục 122, NV-06..08): người v2 đứng 170 / đi 65 / chạy 52 ms mỗi khung, 8 khung; người bản 1 giữ nhịp `AVATAR_ANIMS`; `animMs` = một lượt của gói", async () => {
+    const v2 = makeV2();
+    const v1 = makeV2({ manifestFails: true }); // cùng người, gói v2 tải lỗi: ở lại bản 1
+    const k1 = v2.sys.lookKeyFor(eligible());
+    const k2 = v1.sys.lookKeyFor(eligible());
+    expect(v2.sys.animMs(k1, "cast_thrust"), "chưa có v2").toBeNull();
+    await flush();
+    const show = async ({ sys, anims }: typeof v2, k: string, st: "idle" | "walk" | "run") => {
+      const u: AvatarUser = {};
+      sys.frame(u, k, st, "down", true, 0);
+      await flush();
+      let got = null as ReturnType<typeof sys.frame> | null;
+      for (let t = 1000; t < 4000 && !got?.anim; t += 200) {
+        sys.frame(u, k, st, "down", true, t);
+        await flush();
+        sys.tick(t);
+        got = sys.frame(u, k, st, "down", true, t + 1);
+      }
+      const a = anims.get(got!.anim!.key) as unknown as { frameRate: number; frames: unknown[] };
+      return [Math.round(1000 / a.frameRate), a.frames.length];
+    };
+    expect(await show(v2, k1, "idle")).toEqual([170, 8]);
+    expect(await show(v2, k1, "walk")).toEqual([65, 8]);
+    expect(await show(v2, k1, "run")).toEqual([52, 8]);
+    expect(await show(v1, k2, "walk"), "bản 1").toEqual([100, 6]);
+    expect(v2.sys.animMs(k1, "cast_thrust")).toBe(450);
+    expect(v2.sys.animMs(k1, "cast_channel")).toBe(600);
+    expect(v1.sys.animMs(k2, "cast_thrust"), "bản 1 không khai nhịp").toBeNull();
   });
 
   it("người ĐÃ nâng lên v2 mà cảnh vẫn giữ khoá bản 1: mỗi khung hỏi lại `latest` của kho v2, tờ v2 từng lỗi nay tải được thì đổi sang khoá mới (nit của A ở #3078)", async () => {

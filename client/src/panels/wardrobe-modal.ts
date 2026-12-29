@@ -14,7 +14,7 @@ import {
   type Look,
 } from "@tien-gioi/shared";
 import { focusModal, isReducedMotion, modalStack, returnFocus } from "../a11y";
-import { sharedLayerStore } from "../gfx/avatar/shared-store";
+import { previewSource } from "../gfx/avatar/preview-source";
 import { LookPreview, type PreviewStatus } from "../look-preview";
 import { withFocusKept } from "../panel-nav";
 import { $ } from "../ui-util";
@@ -116,7 +116,7 @@ function ensurePreview(): LookPreview {
   const canvas = $("wd-canvas") as HTMLCanvasElement;
   const note = $("wd-preview-note");
   preview = new LookPreview(canvas, {
-    source: sharedLayerStore(), // kho ảnh DÙNG CHUNG với game và màn tạo nhân vật
+    source: previewSource(), // kho ảnh DÙNG CHUNG với game và màn tạo nhân vật
     reducedMotion: isReducedMotion,
     onStatus: (s: PreviewStatus) => {
       note.classList.toggle("is-off", s !== "missing"); // lớp, không phải `hidden`: máy tính giữ sẵn chỗ (xem `.wd-body .look-preview-note.is-off`)

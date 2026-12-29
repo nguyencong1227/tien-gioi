@@ -45,14 +45,27 @@ describe("chỉ MỘT nơi dựng kho ảnh trong mã chạy thật (canh nguồ
     .map((f) => path.relative(root, f).replaceAll(path.sep, "/"))
     .sort();
 
-  it("chỉ `shared-store.ts` (kho dùng chung) và `avatar-system.ts` (kho riêng khi test không tiêm kho) dựng AvatarLayerStore", () => {
-    expect(builders).toEqual(["gfx/avatar/avatar-system.ts", "gfx/avatar/shared-store.ts"]);
+  it("chỉ `shared-store.ts` (kho dùng chung) và `avatar-system.ts` (kho riêng khi test không tiêm kho) dựng kho bản 1, `v2-load.ts` dựng kho bản 2", () => {
+    expect(builders).toEqual([
+      "gfx/avatar/avatar-system.ts",
+      "gfx/avatar/shared-store.ts",
+      "gfx/avatar/v2-load.ts",
+    ]);
   });
 
-  it("game và màn tạo nhân vật đều lấy kho từ sharedLayerStore()", () => {
+  it("game và mọi khung xem thử dùng chung kho bản 1 (`sharedLayerStore`) và bản 2 (`sharedV2`)", () => {
     const scene = readFileSync(path.join(root, "scenes/WorldScene.ts"), "utf8");
-    const pick = readFileSync(path.join(root, "look-pick-ui.ts"), "utf8");
     expect(scene).toMatch(/store: sharedLayerStore\(\)/);
-    expect(pick).toContain("source: sharedLayerStore()");
+    expect(scene).toContain("{ shared: sharedV2 }");
+    for (const f of [
+      "look-pick-ui.ts",
+      "panels/salon-modal.ts",
+      "panels/cosshop-modal.ts",
+      "panels/wardrobe-modal.ts",
+    ])
+      expect(readFileSync(path.join(root, f), "utf8"), f).toContain("source: previewSource()");
+    const src = readFileSync(path.join(root, "gfx/avatar/preview-source.ts"), "utf8");
+    expect(src).toContain("v1: sharedLayerStore()");
+    expect(src).toContain("loadV2: sharedV2");
   });
 });

@@ -17,7 +17,7 @@ describe("pháp bào và vũ khí đi từ Player tới bản xem trước ngo�
 
   it("WorldScene dựng khoá ngoại hình lớp với `robe` VÀ `weapon`", () => {
     expect(read("./scenes/WorldScene.ts")).toMatch(
-      /avatar\.lookKeyFor\(\{ look: p\.look, gender, robe, weapon \}\)/,
+      /avatar\.lookKeyFor\(\{ look: p\.look, gender, robe, weapon, grey \}\)/,
     );
   });
 

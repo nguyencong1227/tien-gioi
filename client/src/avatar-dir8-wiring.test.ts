@@ -43,6 +43,6 @@ describe("canh nối mã: hướng tám phía của hình ghép ở WorldScene.t
       'import { avatar8On, avatarLayersOn } from "../gfx/avatar/avatar-flag";',
     );
     const make = body("this.avatar = new AvatarSystem({", "});");
-    expect(make).toContain("v2: avatar8On() ? {} : undefined");
+    expect(make).toContain("v2: avatar8On() ? { shared: sharedV2 } : undefined");
   });
 });
