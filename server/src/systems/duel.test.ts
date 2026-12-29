@@ -276,6 +276,23 @@ describe("trả lời (duelAnswer)", () => {
 });
 
 describe("trận: đếm ngược, sát thương, kết thúc", () => {
+  it("mục 128: đối thủ đứng dưới, lưỡi chạm đầu là trúng dù chân còn ngoài tầm cũ; xa hơn nữa thì trượt", () => {
+    const t = setup();
+    startDuel(t);
+    toFight(t);
+    const [a, b] = [t.ps[0]!.p, t.ps[1]!.p];
+    b.x = a.x;
+    // gốc đòn cao 8 px, tầm 64, đầu đối thủ cao 32 px
+    b.y = a.y + 85;
+    slash(t.w, A, Math.PI / 2);
+    expect(b.hp).toBeLessThan(b.maxHp);
+    const hp = b.hp;
+    b.y = a.y + 95;
+    t.w.now += 1000;
+    slash(t.w, A, Math.PI / 2);
+    expect(b.hp).toBe(hp);
+  });
+
   it("đếm ngược: chưa ai gây sát thương được; hết đếm ngược thì sang `fight` và nhận `duelState`", () => {
     const t = setup();
     startDuel(t);
