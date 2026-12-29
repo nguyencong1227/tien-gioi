@@ -453,7 +453,7 @@ export const HU_TU_LAM = {
       ngay: "2026-12-29",
       ve: huyenBangChiU,
       chu_thich:
-        "Vẽ lại cho phủ hết tầm (bản T chỉ tới khoảng hai phần ba) và vừa bề ngang trúng đòn: hàn khí dồn ra đầu ngón thành ngọn thương băng, tinh thể mọc ngả theo mũi, ba vòng băng trắng khép lại rồi vỡ vụn",
+        "Vẽ lại cho phủ hết tầm (lõi bản T tới chừng hai phần ba) và vừa bề ngang trúng đòn: hàn khí dồn ra đầu ngón thành ngọn thương băng, tinh thể mọc ngả theo mũi, ba vòng băng trắng khép lại rồi vỡ vụn",
     },
   },
   "HU-02": {
