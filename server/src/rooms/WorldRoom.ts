@@ -1126,6 +1126,7 @@ export class WorldRoom extends Room<WorldState> {
         kyNgoResend(this.world, sid);
         sendThanThuc(this.world, sid);
         sendTheCuc(this.world, sid);
+        sendWaypoints(this.world, sid);
         arenaResend(this.world, sid); // đang giữa trận ở đấu trường: gửi LẠI trạng thái (hoặc kết cục) cho Room mới
         this.sendWorldBoss(sid); // trùm thế giới (M9.4): sự kiện bắt đầu / kết thúc lúc rớt mạng thì Room mới vẫn biết (thưởng + `ended` không bị lỡ)
         resolveDone();
@@ -1640,7 +1641,6 @@ export class WorldRoom extends Room<WorldState> {
             this.world.events.toast(sid, { text: `Nhận ngoại trang: ${def.name}.`, tone: "good" });
         }
         sendWardrobe(this.world, sid);
-        sendWaypoints(this.world, sid);
       }
       if (granted.length === 0) {
         // Phần HUD nhìn thấy đổi mà không kèm thành tựu (tầng cao nhất ở Vô Nhai Uyên): gửi lại bản chân linh cho chủ
