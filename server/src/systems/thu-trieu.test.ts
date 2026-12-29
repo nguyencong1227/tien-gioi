@@ -92,4 +92,21 @@ describe("thú triều", () => {
     t.at(OPEN + 61_000);
     expect(t.trieu()).toEqual([]);
   });
+
+  it.each(["limbo", "travelling", "ghost"] as const)("%s lúc chốt: mất phần thưởng", (state) => {
+    const t = setup();
+    t.at(OPEN);
+    const exp = t.p.exp;
+    for (const min of [0, 7, 14]) {
+      t.at(OPEN + min * 60_000);
+      t.killAll();
+    }
+    if (state === "limbo") t.c.limbo = {} as NonNullable<typeof t.c.limbo>;
+    else if (state === "travelling") t.c.travelling = true;
+    else t.w.ghosts.add("a");
+    t.at(OPEN + 14 * 60_000 + 1000);
+    expect(t.w.theCuc!.thuTrieu).toBeUndefined();
+    expect(t.p.exp).toBe(exp);
+    expect(t.c.coin ?? 0).toBe(0);
+  });
 });

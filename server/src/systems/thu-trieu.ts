@@ -94,8 +94,11 @@ function despawn(w: World, rt: ThuTrieuRuntime): void {
 function reward(w: World, rt: ThuTrieuRuntime): void {
   const paid = new Set<string>(); // một linh hồn một lần, ghi TRƯỚC khi trao
   w.state.players.forEach((p, sid) => {
-    const key = w.ctrl.get(sid)?.identity.soulKey;
-    if (!key || paid.has(key) || (rt.damage.get(key) ?? 0) < rt.minDamage) return;
+    const c = w.ctrl.get(sid);
+    const key = c?.identity.soulKey;
+    // Hoàng Tuyền, đang qua cổng, rớt mạng chờ nối lại: coi như ở ngoài phòng, mất phần thưởng
+    if (!c || !key || c.limbo || c.travelling || w.ghosts.has(sid)) return;
+    if (paid.has(key) || (rt.damage.get(key) ?? 0) < rt.minDamage) return;
     paid.add(key);
     gainExp(w, sid, p, Math.round((p.expMax * KY_NGO_TU_VI_PCT_MAX) / 100));
     changeCoin(w, sid, KY_NGO_COIN_MAX);
