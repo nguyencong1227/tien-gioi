@@ -124,7 +124,9 @@ describe("hu-fx: hình tức thời", () => {
   it("tờ khai `tam` (góc khung xa neo hơn mép phải): khớp theo `tam`, góc xa nhất dừng đúng tầm", () => {
     const p = planHuCast(base({ range: 190, info: info({ tam: 250 }) }))!;
     expect(p.scale * 250).toBeCloseTo(190);
-    expect(planHuCast(base({ range: 190, info: info({ tam: 20 }) }))!.scale).toBeCloseTo(1);
+    // hình ngắn hơn khung (lề trống phía trước): phóng cho tới tầm, nhưng không quá trần
+    expect(planHuCast(base({ range: 190, info: info({ tam: 152 }) }))!.scale).toBeCloseTo(1.25);
+    expect(planHuCast(base({ range: 190, info: info({ tam: 20 }) }))!.scale).toBe(HU_SCALE_MAX);
   });
 
   it("`dep` chỉ thu chiều ngang của tia và lao, chiều dài giữ nguyên; hình khác bỏ qua", () => {
@@ -221,7 +223,7 @@ describe("hu-fx: mọi tờ thật", () => {
       // chưa chạm kẹp thì bề rộng hiển thị đúng bằng tầm thật (không vượt)
       if (def.shape !== "self" && p!.scale > HU_SCALE_MIN && p!.scale < HU_SCALE_MAX) {
         const real = def.shape === "ground" ? def.range : nominal;
-        const extent = Math.max(def.shape === "ground" ? Math.min(e.w, e.h) / 2 : e.w - e.neo[0], e.tam ?? 0); // prettier-ignore
+        const extent = e.tam ?? (def.shape === "ground" ? Math.min(e.w, e.h) / 2 : e.w - e.neo[0]); // prettier-ignore
         if (e.dung) expect(p!.scale * extent, id).toBeLessThanOrEqual(real + 1e-6);
         else expect(p!.scale * extent, id).toBeCloseTo(real, 6);
       }

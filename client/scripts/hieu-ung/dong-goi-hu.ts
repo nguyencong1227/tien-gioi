@@ -167,6 +167,9 @@ export function lapKeHoach(
   return { sheets, loi };
 }
 
+/** Hình phủ ít hơn chừng này lần bề rộng khung (tính từ neo) thì mới ghi `tam`: lệch vài px không đáng phóng. */
+export const PHU_MIN = 0.95;
+
 /** Bảng cắt khoảng trống của một tờ (`cat-khung.mjs`, #3112). */
 export type HuCatGhi = { w: number; h: number; o: number[][] };
 
@@ -179,13 +182,15 @@ export function manifestHu(sheets: readonly HuTo[], nguonDir: string = NGUON) {
       s.h,
       s.frames,
     ) as HuCatGhi | undefined;
-  /** Chỉ ghi khi hình vươn xa hơn số client tự suy từ cỡ khung: mép phải (hình xoay theo hướng đánh), nửa cạnh nhỏ (vùng đặt đất). */
+  /** Chỉ ghi khi khác số client tự suy từ cỡ khung (mép phải với hình xoay theo hướng đánh, nửa cạnh nhỏ với vùng đặt đất): hình vươn xa hơn, hoặc nón / toả / tia chừa lề trống phía trước nên vẽ hụt tầm. */
   const tamCua = (s: HuTo): number | undefined => {
     const dat = HINH_DAT.has(s.shape);
     if (s.dung || !(dat || HINH_CO_HUONG.has(s.shape))) return undefined;
     const tep = path.join(nguonDir, s.ma, `${s.phuongAn}.png`);
     const t = tamHinh(fs.readFileSync(tep), s.w, s.h, s.frames, s.neo, dat) as number;
-    return t > (dat ? Math.min(s.w, s.h) / 2 : s.w - s.neo[0]) ? t : undefined;
+    const suy = dat ? Math.min(s.w, s.h) / 2 : s.w - s.neo[0];
+    const hut = s.shape !== "dash" && !dat && t < suy * PHU_MIN;
+    return t > suy || hut ? t : undefined;
   };
   /** Hệ số thu bề ngang của tia, lao (chỉ chiều ngang) và đạn (cả hình lúc bay) để vừa bề ngang máy chủ xét. */
   const depCua = (s: HuTo, tam?: number): number | undefined => {

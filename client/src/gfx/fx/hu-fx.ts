@@ -106,7 +106,7 @@ export function planHuCast(input: HuCastInput): HuPlacement | undefined {
     const real = shape === "ground" ? range - reach : range;
     let extent = shape === "ground" ? Math.min(info.w, info.h) / 2 : info.w - info.neo[0];
     if (!(real > 0) || !(extent > 0)) return undefined;
-    extent = Math.max(extent, info.tam ?? 0);
+    extent = info.tam ?? extent;
     ratio = Math.min(HU_SCALE_MAX, Math.max(HU_SCALE_MIN, real / extent));
   }
 
