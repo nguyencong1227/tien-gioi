@@ -4,13 +4,13 @@
  * Ra `nen.png` (cả bản đồ, 8 px mỗi ô), `trai.png` (trại, 32 px mỗi ô) và `phac.html` (ảnh kèm số, chú giải) để chụp bằng Chrome.
  * Cây, đá, thảm và đồ cảnh là hình riêng của vùng; bảng màu nền là bản thử, chưa có trong game.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { T, TILE } from "@tien-gioi/shared";
 import { GroundPainter } from "../../src/gfx/ground/ground-paint";
 import { GROUND_PALETTES } from "../../src/gfx/ground/ground-palette";
-import { Surface } from "../avatar/surface.mjs";
+import { decodePNG, Surface } from "../avatar/surface.mjs";
 import { bam } from "../canh-quan/net.mjs";
 import { CO_CAO, HINH, SO_MAU } from "../canh-quan/vung/han-giao-linh.mjs";
 import * as D from "./do-giao.mjs";
@@ -159,6 +159,15 @@ for (let y = 0; y < H; y++)
     }
   }
 dat(congGiao(5).s, 104.5 * TILE, 101 * TILE);
+// bốn NPC: hình một khung của thẻ chờ duyệt, cỡ và chỗ đặt như `spawnNpcs` của game (1x, tâm hình cao hơn chân 12 px)
+for (const [, [x, y], ma] of P.NPC) {
+  const h = decodePNG(
+    readFileSync(new URL(`../../../docs/art/tu-lam/${ma}/T.png`, import.meta.url)),
+  );
+  const s = new Surface(h.w, h.h);
+  s.data.set(h.data);
+  ds.push({ s, x: Math.round(x * TILE - s.w / 2), y: Math.round(y * TILE - 12 - s.h / 2), z: y * TILE }); // prettier-ignore
+}
 ds.sort((a, b) => a.z - b.z);
 for (const v of ds) anh.blit(v.s, v.x, v.y);
 

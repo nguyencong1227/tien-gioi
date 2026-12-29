@@ -9,7 +9,12 @@
     "q_toi_da": 12,
     "n_toi_da": 15
   },
-  "mo_coi": {},
+  "mo_coi": {
+    "n:han_giao_truong_trai": "GIỮ CHỖ, không phải mã bỏ: NPC của bản đồ mới Hàn Giao Lĩnh (#3426) chờ `shared/` nối bản đồ; nối xong thì gỡ dòng này",
+    "n:han_giao_tho_san": "GIỮ CHỖ, không phải mã bỏ: NPC của bản đồ mới Hàn Giao Lĩnh (#3426) chờ `shared/` nối bản đồ; nối xong thì gỡ dòng này",
+    "n:han_giao_giao_nhan": "GIỮ CHỖ, không phải mã bỏ: NPC của bản đồ mới Hàn Giao Lĩnh (#3426) chờ `shared/` nối bản đồ; nối xong thì gỡ dòng này",
+    "n:han_giao_lai_buon": "GIỮ CHỖ, không phải mã bỏ: NPC của bản đồ mới Hàn Giao Lĩnh (#3426) chờ `shared/` nối bản đồ; nối xong thì gỡ dòng này"
+  },
   "vp": {
     "hoi_huyet_dan": 1,
     "hoi_linh_dan": 2,
@@ -596,6 +601,10 @@
     "the_an_tram_truong": 64,
     "the_an_giu_so": 65,
     "tram_truong_tranh_cuong": 66,
-    "tho_san_tranh_cuong": 67
+    "tho_san_tranh_cuong": 67,
+    "han_giao_truong_trai": 68,
+    "han_giao_tho_san": 69,
+    "han_giao_giao_nhan": 70,
+    "han_giao_lai_buon": 71
   }
 }

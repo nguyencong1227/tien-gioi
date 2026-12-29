@@ -22,6 +22,7 @@ export * from "./currency";
 export * from "./travel";
 export * from "./reincarnation";
 export * from "./tho-nguyen";
+export * from "./than-thuc";
 export * from "./final-choice";
 export * from "./ky-ngo";
 export * from "./doat-xa";
