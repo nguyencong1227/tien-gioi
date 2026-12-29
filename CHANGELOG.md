@@ -5,7 +5,7 @@
 ## [Chưa phát hành] — sau v0.7.5
 
 ### Người chơi
-- **Kỳ ngộ dọc đường, phần máy chủ (mục 121, #3423; chỉ khi bật `KY_NGO`, mặc định tắt, chưa có dữ liệu sự kiện):** người đang rảnh thỉnh thoảng gặp một biến cố có lựa chọn; tối đa một lần mỗi 30 phút chơi. Hộp nhỏ, không khoá di chuyển, có nút "Để sau".
+- **Kỳ ngộ dọc đường, phần máy chủ (mục 121, #3423; chỉ khi bật `KY_NGO`, mặc định tắt, chưa có dữ liệu sự kiện):** người đang rảnh thỉnh thoảng gặp một biến cố có lựa chọn; tối đa một lần mỗi 30 phút chơi. Hộp nhỏ, không khoá di chuyển, có nút "Để sau". Lựa chọn "đánh" sinh một quái tàn hồn RIÊNG (chỉ người đó đánh được, chỉ nhắm người đó): thắng được thưởng, thua / bỏ đi / quá giờ nhận kết cục thua nhưng KHÔNG mất kiếp (đứng dậy 30% khí huyết, hộ thể ngắn).
 
 - **Xem thử ngoại hình đúng dáng trong game (N, #3414):** khung xem thử ở tạo nhân vật, tủ ngoại trang, tiệm và Thợ Tóc dùng dáng đứng, đi mới thay cho dáng cũ.
 - **Dáng đứng, đi, chạy và ra chiêu đúng nhịp bản đã duyệt (N, #3414):** trước đây hình mới phát chậm theo nhịp bộ cũ (đi và chạy chậm hơn khoảng một phần ba, ra chiêu bị cắt giữa đòn); nay mỗi động tác chạy theo nhịp của gói hình.
