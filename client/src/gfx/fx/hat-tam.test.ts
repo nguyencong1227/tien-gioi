@@ -104,6 +104,29 @@ describe("hạt của đòn đánh nằm trong vùng trúng thật (mục 128)",
     }
   });
 
+  it("mọi chiêu nón: các điểm phát cách nhau, không vón về hai mép", () => {
+    const non = chieu.filter((d) => d.shape === "cone");
+    expect(non.length).toBeGreaterThan(40);
+    for (const d of non)
+      for (const emitterBudget of [24, 40]) {
+        const pts = planCastFx({
+          skill: d,
+          x: 0,
+          y: 0,
+          angle: 0,
+          range: d.range,
+          mine: true,
+          emitterBudget,
+        });
+        for (let i = 0; i < pts.length; i++)
+          for (let j = 0; j < i; j++)
+            expect(
+              Math.hypot(pts[i]!.x - pts[j]!.x, pts[i]!.y - pts[j]!.y),
+              `${d.id} @${emitterBudget}: điểm ${j} và ${i}`,
+            ).toBeGreaterThan(2);
+      }
+  });
+
   it("hatVuon: công thức lạ là 0, công thức chiêu là số dương hữu hạn", () => {
     expect(hatVuon("khong-co")).toBe(0);
     expect(hatVuon("sword-tip")).toBeGreaterThan(0);

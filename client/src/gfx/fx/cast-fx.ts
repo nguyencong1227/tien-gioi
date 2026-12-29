@@ -102,9 +102,9 @@ export function planCastFx(input: CastFxInput): FxPoint[] {
       const offsets = [0, -1, 1, -0.5, 0.5, -0.75, 0.75, -0.25].slice(0, cap);
       for (const k of offsets) {
         const r = Math.min(range * (k === 0 ? 0.7 : 0.9), xa);
-        // lùi vào trong góc, không quá nửa góc để các điểm vẫn trải ra
+        // co cả dải vào trong góc (không kẹp từng điểm: các điểm sẽ chồng lên nhau), không quá nửa góc
         const trong = Math.max(half / 2, half - Math.asin(Math.min(1, vuon / r)));
-        const a = angle + Math.sign(k) * Math.min(Math.abs(half * k), trong);
+        const a = angle + k * trong;
         out.push(pt(x + Math.cos(a) * r, gy + Math.sin(a) * r));
       }
       break;
