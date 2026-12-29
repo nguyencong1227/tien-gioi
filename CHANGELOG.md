@@ -23,6 +23,7 @@ Giao thức **8 → 9** (`MIN_PROTOCOL_VERSION` giữ nguyên; không đổi `Do
 
 ### Người chơi
 
+- **Xem thử ngoại hình đúng dáng trong game (N, #3414):** khung xem thử ở tạo nhân vật, tủ ngoại trang, tiệm và Thợ Tóc dùng dáng đứng, đi mới thay cho dáng cũ.
 - **Dáng đứng, đi, chạy và ra chiêu đúng nhịp bản đã duyệt (N, #3414):** trước đây hình mới phát chậm theo nhịp bộ cũ (đi và chạy chậm hơn khoảng một phần ba, ra chiêu bị cắt giữa đòn); nay mỗi động tác chạy theo nhịp của gói hình.
 - **Ngoại trang đợt 1 đủ mọi ô (G, E, I, A; #2003, #2999, #3314, #3316, #3387):** thêm 16 đôi hài `boots_*` (`1 → 17`), 30 khuôn mặt `13–42` (`12 → 42`), 8 vũ khí ngoại hình lô 1 (`4 → 12`) — tổng cộng thêm 54 mục mới so với `v0.7.4` — và cập nhật danh mục ngoại trang đợt 1 (`176` mục không `retired`).
 - **Tối ưu dung lượng tải JS và APK Android (C, #3388, #3389, #3201, #3380):** thu hẹp thêm phân hệ Phaser không dùng (`disablePreFX`/`disablePostFX`, bỏ 14 shader FX, toán 3D, trình đọc Tiled/CSV/Impact, `DynamicTexture`, `KeyboardManager`) giảm tổng JS từ `598,83` xuống `568,37 KB` (`-30,97 KB`, giữ nguyên đường lùi Canvas2D đã kiểm toàn luồng ở `#3392`); APK Android bỏ `packs/nhac/` (~35 MB), tải nhạc theo bản đồ từ máy chủ qua CORS chỉ đọc và lùi êm về nhạc tổng hợp khi mất mạng.

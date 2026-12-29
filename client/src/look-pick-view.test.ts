@@ -376,7 +376,7 @@ describe("nối dây (canh mã nguồn)", () => {
     expect(ui).toContain("reducedMotion: isReducedMotion");
     expect(ui).toContain("el.name !== groupId");
     expect(ui).toContain("persistLookView(localStorage, view)");
-    expect(ui).toContain("sharedLayerStore()"); // kho ảnh dùng chung với game (gói hình giải mã một lần)
+    expect(ui).toContain("previewSource()"); // nguồn hình dùng chung kho với game (gói hình giải mã một lần)
     expect(ui).not.toContain("new AvatarLayerStore");
     // khoá ô lấy từ dữ liệu HTML phải nằm trong bảng nhãn (không tin thuộc tính DOM)
     expect(ui).toContain("hasOwnProperty.call(LOOK_KEY_LABELS, key)");

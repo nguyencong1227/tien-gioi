@@ -245,7 +245,7 @@ Bộ sinh `client/scripts/avatar/goi-v2.mjs`; gói thử `docs/art/ngoai-hinh/th
 
 - `phien_ban: 2`, `tam_huong: true`, `huong_ve` năm hàng: `down, right, up, down_right, up_right`. `thu_tu_lop` có đủ năm khoá.
 - `nhom`: `co_ban` (44 cột, tệp `<tờ>.png`), `chieu` (57 cột: đánh + ra chiêu, `<tờ>-chieu.png`), `chieu_cao` (50 cột: ra chiêu bậc cao, `<tờ>-chieu_cao.png`). **`cot` đếm lại từ 0 trong MỖI nhóm**, chỉ kiểm chồng cột trong cùng nhóm. Tờ ô đầu và tờ kiếm không tách nhóm; tờ tóc sau có 8 cột.
-- `ms`: thời lượng mỗi khung của từng động tác. Client phát theo số này (`AvatarSystem`: `frameMs` cho hoạt ảnh, `animMs` cho thời gian giữ tư thế ra chiêu); gói bản 1 không khai thì theo `AVATAR_ANIMS`.
+- `ms`: thời lượng mỗi khung của từng động tác. Client phát theo số này (`AvatarSystem`: `frameMs` cho hoạt ảnh, `animMs` cho thời gian giữ tư thế ra chiêu); gói bản 1 không khai thì theo `AVATAR_ANIMS`. Khung xem thử (`preview-source.ts`) chọn gói như trong game và dùng chung kho (`sharedV2`).
 - Mỗi khung có thêm trường TUỲ CHỌN, thiếu = không có gì:
   - `doi: [dx, dy, cao, can]`: hình đặt lệch `(dx, dy - cao)`; tâm bóng lệch `(dx + can, dy)`. `dx` đã trừ `can` nên bóng phải cộng lại. Hướng trái thì đổi dấu `dx` và `can`.
   - `huong`: hướng nhìn của riêng khung (quét bậc cao xoay vòng). Ô THÂN vẫn đọc ở hàng của động tác; thứ tự lớp VÀ hàng của ô đầu (tóc, mặt, mũ) lấy theo `huong`.

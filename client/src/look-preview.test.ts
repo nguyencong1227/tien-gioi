@@ -185,6 +185,8 @@ class FakeSource implements PreviewAssetSource {
   registered: AvatarLookSpec[] = [];
   ready = false;
   noRows = false;
+  /** Nhịp gói khai (`ms` của bảng neo bản 2); rỗng = gói bản 1. */
+  ms = new Map<string, number>();
   /** Khoá mới của mọi ngoại hình (giả tờ áo từng lỗi nay tải được); `null` = chưa có gì đổi. */
   moi: string | null = null;
   hoi: string[] = [];
@@ -201,7 +203,7 @@ class FakeSource implements PreviewAssetSource {
     return {
       anchors: this.noRows
         ? ({ ...fakeAnchors(), frames: new Map() } as AvatarAnchors)
-        : fakeAnchors(),
+        : ({ ...fakeAnchors(), ms: this.ms } as AvatarAnchors),
       images: { body: solidBody() },
       palettes: {},
     };
@@ -321,6 +323,21 @@ describe("LookPreviewCore", () => {
 
   /** Kênh R của điểm ảnh (1, 1) của khung vừa vẽ = 10 * (cột nguồn) + 5. Hướng "down": không lật. */
   const srcCol = (img: RawImage | null) => (img ? (img.data[(1 * img.w + 1) * 4]! - 5) / 10 : -1);
+
+  it("gói khai nhịp riêng (`ms`, bản 2, mục 122) thì đi theo nhịp đó: 65 ms mỗi khung, không theo 8 khung / giây", () => {
+    const h = harness();
+    h.src.ready = true;
+    h.src.ms = new Map([["walk", 65]]);
+    h.core.setLook("nam", LOOK);
+    h.core.setAnim("walk");
+    h.core.tick();
+    h.advance(64);
+    h.core.tick();
+    expect(h.draws).toHaveLength(1);
+    h.advance(2);
+    h.core.tick();
+    expect(h.draws).toHaveLength(2);
+  });
 
   it("khung nào được lấy: idle bắt đầu ở cột 0 rồi cột 1; walk bắt đầu ở cột 2 (khớp bảng neo)", () => {
     const h = harness();
