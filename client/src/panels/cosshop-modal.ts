@@ -12,7 +12,7 @@ import { focusModal, isReducedMotion, modalStack, returnFocus } from "../a11y";
 import { shopBuyPayload, shopRows, shopTryOn, type ShopRow } from "../cosshop-model";
 import { fillCosShopRows } from "../cosshop-ui";
 import { COSSHOP_GREETING, cosShopRowsHtml, cosShopWalletText } from "../cosshop-view";
-import { sharedLayerStore } from "../gfx/avatar/shared-store";
+import { previewSource } from "../gfx/avatar/preview-source";
 import { LookPreview, type PreviewStatus } from "../look-preview";
 import { withFocusKept } from "../panel-nav";
 import { $ } from "../ui-util";
@@ -91,7 +91,7 @@ function ensurePreview(): LookPreview {
   const canvas = $("cs-canvas") as HTMLCanvasElement;
   const note = $("cs-preview-note");
   preview = new LookPreview(canvas, {
-    source: sharedLayerStore(), // kho ảnh DÙNG CHUNG với game, màn tạo nhân vật, bảng Ngoại trang và hộp Thợ Tóc
+    source: previewSource(), // kho ảnh DÙNG CHUNG với game, màn tạo nhân vật, bảng Ngoại trang và hộp Thợ Tóc
     reducedMotion: isReducedMotion,
     onStatus: (s: PreviewStatus) => {
       note.classList.toggle("is-off", s !== "missing"); // lớp, không phải `hidden` (xem `.wd-body .look-preview-note.is-off`)

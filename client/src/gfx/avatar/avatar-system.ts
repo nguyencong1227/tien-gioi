@@ -21,7 +21,6 @@ import {
   type AvatarUser,
 } from "./avatar-controller";
 import {
-  AVATAR_STORE_CAP_MB,
   AvatarLayerStore,
   decodePngUrl,
   fetchJsonUrl,
@@ -36,13 +35,13 @@ import {
   type AvatarLookSpec,
 } from "./look-assets";
 import { AVATAR_PACK_BASE_URL } from "./shared-store";
+import { loadV2, type V2Bundle } from "./v2-load";
 import { dir4Of8, isDiagonal8, type Dir8 } from "./dir8";
+import { greyStageOf } from "./grey-hair";
 import {
-  AVATAR_V2_BASE_URL,
   V2_KEY_PREFIX,
   eligibleForV2,
   isV2Key,
-  parseV2Manifest,
   stripV2Key,
   v2States,
   type V2Manifest,
@@ -123,6 +122,8 @@ export interface AvatarSystemOptions {
    * Không truyền = chỉ bản 1 như trước. `baseUrl` mặc định `/assets/avatar-v2/`; `fetchJson` / `decode` / `clock` mặc định lấy của hệ này.
    */
   v2?: {
+    /** Gói đã nạp chung cả phiên (`sharedV2`): có thì dùng luôn, bỏ qua ba mục dưới. */
+    shared?: () => Promise<V2Bundle | null>;
     baseUrl?: string;
     fetchJson?: LayerStoreOptions["fetchJson"];
     decode?: LayerStoreOptions["decode"];
@@ -136,6 +137,8 @@ export interface AvatarPlayerView {
   robe?: unknown;
   /** id vũ khí đang trang bị (`Player.weapon`): chọn tờ kiếm + màu kiếm. */
   weapon?: unknown;
+  /** Mức tóc bạc theo tuổi (`Player.grey`, 0..3); thiếu / số lạ = 0. */
+  grey?: unknown;
 }
 
 export interface AvatarFrame {
@@ -223,28 +226,18 @@ export class AvatarSystem {
    * ném (người chơi vẫn hiện bằng gói cũ).
    */
   private loadV2(o: AvatarSystemOptions, cfg: NonNullable<AvatarSystemOptions["v2"]>): void {
-    const baseUrl = cfg.baseUrl ?? AVATAR_V2_BASE_URL;
-    const fetchJson = cfg.fetchJson ?? o.fetchJson ?? fetchJsonUrl;
-    const decode = cfg.decode ?? o.decode ?? decodePngUrl;
-    fetchJson(`${baseUrl}${this.manifest.size}/manifest.json`)
-      .then((raw) => {
-        const pack = parseV2Manifest(raw, this.manifest);
-        if (!pack || this.v2) return;
-        this.v2 = {
-          pack,
-          states: null,
-          // kho v2 giữ nửa trần của kho bản 1: mỗi ngoại hình dùng MỘT trong hai kho nên RAM xấu nhất = 24 + 12 MiB (chỉ khi cờ tám hướng bật)
-          store: new AvatarLayerStore({
-            manifest: pack.manifest,
-            baseUrl,
-            fetchJson,
-            decode,
-            clock: o.clock,
-            capBytes: (AVATAR_STORE_CAP_MB * 1024 * 1024) / 2,
-          }),
-        };
-      })
-      .catch(() => undefined);
+    const bundle =
+      cfg.shared?.() ??
+      loadV2({
+        v1: this.manifest,
+        baseUrl: cfg.baseUrl,
+        fetchJson: cfg.fetchJson ?? o.fetchJson ?? fetchJsonUrl,
+        decode: cfg.decode ?? o.decode ?? decodePngUrl,
+        clock: o.clock,
+      });
+    void bundle.then((b) => {
+      if (b && !this.v2) this.v2 = { ...b, states: null };
+    });
   }
 
   /** Khoá ngoại hình (cũng bắt đầu nạp các tệp lớp còn thiếu). Gọi khi trang bị / ngoại hình đổi, KHÔNG mỗi khung. */
@@ -256,6 +249,7 @@ export class AvatarSystem {
       bac: robeBacOf(p.robe),
       robe: typeof p.robe === "string" ? p.robe : "",
       weapon: typeof p.weapon === "string" ? p.weapon : "",
+      grey: greyStageOf(p.grey),
     };
     const key = this.store.register(spec);
     if (!this.v2Enabled) return key; // không bật tám hướng: y như trước
