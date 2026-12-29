@@ -791,11 +791,15 @@ export function veQuy(id, k) {
 }
 
 export const BOI_SON_QUY = {
+  ma: "Q-85",
+  // quái mới: không có hình cũ để so, trang duyệt chỉ có phương án U
+  the: { doi_tuong: "Bối Sơn Quy", nhom: "Q" },
   w: W,
   h: H,
   rieng: "Bối sơn trấn hải",
   chu_thich:
     "Bối Sơn Quy 104x88, 39 khung: rùa già cõng núi tuyết có thông, thác băng, tổ chim; đi chậm, lao húc, chồm lên dập đất cho tuyết lở và băng dựng, chết thì núi sập thành đống đá",
+  ngay: "2026-12-29",
   soDo: SO_DO,
   xuong: xuongQuy,
   ve: veQuy,

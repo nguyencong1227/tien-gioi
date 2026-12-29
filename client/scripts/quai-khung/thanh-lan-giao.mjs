@@ -628,6 +628,22 @@ function veThac(v, n, truoc) {
   }
 }
 
+/** Đầu trên cột nước / trụ băng: bỏ viền tối, mờ dần lên mép khung cho khỏi bị cắt phẳng. Mình, đầu, sừng của giao (kể cả viền) đè lên cột thì giữ nguyên. */
+function moDinhThac(v, x0) {
+  const giao = new Tranh(W, H);
+  veThan(giao, x0);
+  veDau(giao, x0);
+  giao.vien(VIEN);
+  const CAO = 18;
+  for (let y = 0; y < CAO; y++)
+    for (let x = 2; x < 60; x++) {
+      if (!v.s.alpha(x, y) || giao.s.alpha(x, y)) continue;
+      const m = v.mau(x, y);
+      const vien = ((m >> 8) & 255) < 110; // viền tối: thay bằng lam băng
+      v.px(x, y, vien ? BANG_[1] : m, Math.round(255 * (y / CAO) ** 1.2 * (vien ? 0.6 : 1)));
+    }
+}
+
 function ve(id, k) {
   const v = new Tranh(W, H);
   const x = xuong(id, k);
@@ -679,6 +695,7 @@ function ve(id, k) {
   c(13.4, -1.6, VIEN);
   if (p.ham <= 0.2) for (let a = 2; a < 14; a += 0.7) c(a, 3, NGOC[0]);
   if (p.thac) veThac(v, p.thac, true);
+  if (p.thac > 0 && p.thac < 4) moDinhThac(v, x);
   hieuUng(v, x, id, k);
   const xs = [truc.at(-1)[0] + 6, chan[0].ban[0], chan[1].ban[0], p.nam ? 92 : 0].filter(Boolean);
   v.bong(

@@ -1,4 +1,4 @@
-// Trùm (#3434) và quái thường (#3440) Hàn Giao Lĩnh, CHỜ DUYỆT: hình chưa nằm trong `QUAI_KHUNG` nên `client/src/quai-khung.test.ts` không soi tới; ca này giữ cùng điều kiện khung.
+// Trùm (#3434) và quái thường (#3440) Hàn Giao Lĩnh, giữ điều kiện khung cho cả hình chưa vào `QUAI_KHUNG` (`client/src/quai-khung.test.ts` chỉ soi hình đã vào).
 import { describe, expect, it } from "vitest";
 
 interface Mat {
@@ -29,18 +29,27 @@ const { TRUM_HAN_GIAO, QUAI_HAN_GIAO } = (await nap("./mau-han-giao.mjs")) as un
 const { QUAI_KHUNG } = (await nap("./gen-quai.mjs")) as unknown as {
   QUAI_KHUNG: Record<string, unknown>;
 };
+/** Năm quái thường người dùng đã duyệt (mục 127): tên tệp mẫu -> id trong game. Con khác chờ duyệt / chờ nối thì KHÔNG được vào bảng. */
+const DA_NOI: Record<string, string> = {
+  "han-son-quy": "han_son_quy",
+  "co-an-linh": "co_an_linh",
+  "tran-mon-thach-tuong": "tran_mon_thach_tuong",
+  "boi-son-quy": "boi_son_quy",
+  "liet-khong-ung": "liet_khong_ung",
+};
 const chuoi = (f: Mat) => Buffer.from(f.data).toString("base64");
 
 describe.each(Object.entries({ ...TRUM_HAN_GIAO, ...QUAI_HAN_GIAO }))(
   "Hàn Giao Lĩnh: %s",
-  (_ten, v) => {
+  (ten, v) => {
     const khung = DONG_TAC.map((d) => ({
       d,
       f: Array.from({ length: d.khung }, (_, k) => v.ve(d.id, k)),
     }));
 
-    it("chưa vào danh sách quái của game khi người dùng chưa duyệt", () => {
-      expect(Object.values(QUAI_KHUNG)).not.toContain(v);
+    it("chỉ con đã nối mới có trong bảng quái nhiều khung, đúng id", () => {
+      const id = Object.entries(QUAI_KHUNG).find(([, x]) => x === v)?.[0];
+      expect(id).toBe(DA_NOI[ten]);
       expect(v.rieng.length).toBeLessThanOrEqual(24);
       expect(v.chu_thich.length).toBeLessThanOrEqual(200);
     });

@@ -1,5 +1,5 @@
 /* global process */
-// Tờ mẫu trùm (#3434) và quái thường (#3440) Hàn Giao Lĩnh, CHỜ DUYỆT, chưa vào game: `node client/scripts/quai-khung/mau-han-giao.mjs [thư mục ra]` (mặc định `docs/screenshots/han-giao`).
+// Tờ mẫu trùm (#3434) và quái thường (#3440) Hàn Giao Lĩnh, chưa vào game (năm quái thường đã duyệt ở mục 127, chờ dữ liệu và bản đồ): `node client/scripts/quai-khung/mau-han-giao.mjs [thư mục ra]` (mặc định `docs/screenshots/han-giao`).
 // Mỗi con một tờ: mỗi hàng một động tác theo thứ tự `DONG_TAC`, phóng 2 lần, nền là màu đất của vùng.
 import fs from "node:fs";
 import path from "node:path";
