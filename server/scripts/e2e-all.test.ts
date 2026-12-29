@@ -778,7 +778,7 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
   describe("shardScripts chia theo CHI PHÍ (nightly 46209511732: Shard 3 quá 30 phút, #1577)", () => {
     const realPkg = JSON.parse(readFileSync(path.resolve(__dirname, "../package.json"), "utf-8"));
     const real = getE2eScripts(realPkg);
-    const N = 8; // số shard của .github/workflows/e2e.yml
+    const N = 9; // số shard của .github/workflows/e2e.yml
     /**
      * `e2e.yml` BỎ dòng chú thích: ghi chú đầu job nhắc lại bốn chỗ ghi tổng shard và có dòng `# 1. matrix.shard: [1, 2, ...]` khớp mẫu
      * ma trận SỚM hơn ma trận thật, nên đọc yml nguyên văn thì ca kiểm đọc số phần tử từ CHÚ THÍCH (B bắt ở review #1846: sửa ma trận
@@ -823,8 +823,8 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       }
     });
 
-    it("tất định và mỗi kịch bản thật đúng MỘT shard (N = 1..8)", () => {
-      for (let total = 1; total <= 8; total++) {
+    it("tất định và mỗi kịch bản thật đúng MỘT shard (N = 1..9)", () => {
+      for (let total = 1; total <= 9; total++) {
         const a = sharded(real, total);
         const b = sharded(real, total);
         expect(a).toEqual(b);
