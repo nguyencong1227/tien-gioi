@@ -252,23 +252,23 @@ Mô phỏng ở `server/src/balance/thap.ts` bằng CHÍNH mã server (`startFlo
 |---:|---|---|---|---:|---:|---:|---:|---:|
 | 1 | Trung Châu Di Hồn | lau_la | kim | 100% | 0.5 | 0.0 | 165 | 0.33 |
 | 2 | Phế Đô Thủ Tướng | lau_la | kim | 100% | 1.1 | 4.0 | 69 | 0.07 |
-| 3 | Trầm Hải Cô Hồn | tinh_anh | kim | 100% | 0.2 | 0.0 | 244 | 1.03 |
-| 4 | Thiên Cung Thủ Môn | tinh_anh | kim | 100% | 0.4 | 0.0 | 244 | 0.71 |
+| 3 | Trầm Hải Cô Hồn | tinh_anh | kim | 100% | 0.2 | 0.0 | 229 | 0.96 |
+| 4 | Thiên Cung Thủ Môn | tinh_anh | kim | 100% | 0.4 | 0.0 | 229 | 0.66 |
 | 5 | Cửu Tiêu Bại Tướng | trum | kim | 100% | 0.8 | 4.3 | 327 | 0.41 |
 | 6 | Vạn Cổ Tù Hồn | lau_la | moc | 100% | 0.3 | 1.0 | 141 | 0.42 |
 | 7 | Lạc Khư Cựu Chủ | lau_la | moc | 100% | 0.6 | 0.0 | 165 | 0.29 |
-| 8 | Đoạn Kiếp Tàn Hồn | tinh_anh | moc | 100% | 0.6 | 0.3 | 236 | 0.38 |
-| 9 | Chấp Niệm Bất Diệt | tinh_anh | moc | 100% | 0.5 | 3.3 | 164 | 0.35 |
+| 8 | Đoạn Kiếp Tàn Hồn | tinh_anh | moc | 100% | 0.6 | 0.3 | 221 | 0.36 |
+| 9 | Chấp Niệm Bất Diệt | tinh_anh | moc | 100% | 0.5 | 3.3 | 149 | 0.32 |
 | 10 | Tử Hải Vương Giả | trum | moc | 100% | 0.8 | 2.0 | 383 | 0.49 |
 | 11 | U Uyên Thủ Lộ | lau_la | thuy | 100% | 0.8 | 1.0 | 141 | 0.18 |
 | 12 | Vô Chủ Trấn Linh | lau_la | thuy | 100% | 0.5 | 3.0 | 93 | 0.18 |
-| 13 | Cố Quốc Hộ Linh | tinh_anh | thuy | 100% | 0.2 | 0.0 | 244 | 1.08 |
-| 14 | Lôi Kiếp Dư Hồn | tinh_anh | thuy | 100% | 0.8 | 0.7 | 228 | 0.29 |
+| 13 | Cố Quốc Hộ Linh | tinh_anh | thuy | 100% | 0.2 | 0.0 | 229 | 1.02 |
+| 14 | Lôi Kiếp Dư Hồn | tinh_anh | thuy | 100% | 0.8 | 0.7 | 213 | 0.27 |
 | 15 | Huyết Chiến Tàn Phách | trum | thuy | 100% | 0.9 | 4.7 | 319 | 0.38 |
 | 16 | Thiên Trụ Thủ Vệ | lau_la | hoa | 100% | 0.5 | 0.0 | 165 | 0.33 |
 | 17 | Thất Ức Cổ Hồn | lau_la | hoa | 100% | 0.5 | 3.0 | 93 | 0.18 |
-| 18 | Thiên Niên Oán Niệm | tinh_anh | hoa | 100% | 0.4 | 0.0 | 244 | 0.62 |
-| 19 | Đại Uyên Thủ Mộ | tinh_anh | hoa | 100% | 0.4 | 0.0 | 244 | 0.71 |
+| 18 | Thiên Niên Oán Niệm | tinh_anh | hoa | 100% | 0.4 | 0.0 | 229 | 0.58 |
+| 19 | Đại Uyên Thủ Mộ | tinh_anh | hoa | 100% | 0.4 | 0.0 | 229 | 0.66 |
 | 20 | Hắc Triều Cự Phách | trum | hoa | 100% | 0.9 | 4.7 | 319 | 0.38 |
 | 21 | Tiên Khư Di Thần | lau_la | tho | 100% | 0.8 | 0.0 | 305 | 0.15 |
 | 22 | Cửu U Tù Giả | lau_la | tho | 100% | 0.6 | 0.0 | 305 | 0.19 |
@@ -296,7 +296,7 @@ Mô phỏng ở `server/src/balance/thap.ts` bằng CHÍNH mã server (`startFlo
 | Tầng | 1 người | 2 người | 3 người | 4 người |
 |---|---:|---:|---:|---:|
 | 2 (lau_la, kim) | 100% / 2.7 ph / 0.00 | 100% / 1.5 ph / 0.05 | 100% / 1.1 ph / 0.07 | 100% / 1.0 ph / 0.06 |
-| 4 (tinh_anh, kim) | 100% / 0.7 ph / 0.36 | 100% / 0.4 ph / 0.61 | 100% / 0.4 ph / 0.71 | 100% / 0.3 ph / 0.76 |
+| 4 (tinh_anh, kim) | 100% / 0.7 ph / 0.34 | 100% / 0.4 ph / 0.57 | 100% / 0.4 ph / 0.66 | 100% / 0.3 ph / 0.71 |
 | 5 (trum, kim) | 100% / 2.3 ph / 0.10 | 100% / 1.2 ph / 0.27 | 100% / 0.8 ph / 0.41 | 100% / 0.6 ph / 0.67 |
 | 22 (lau_la, tho) | 100% / 1.0 ph / 0.11 | 100% / 0.7 ph / 0.16 | 100% / 0.6 ph / 0.19 | 100% / 0.6 ph / 0.21 |
 | 24 (tinh_anh, tho) | 100% / 1.1 ph / 0.15 | 100% / 0.6 ph / 0.29 | 100% / 0.5 ph / 0.32 | 100% / 0.4 ph / 0.38 |
@@ -304,7 +304,7 @@ Mô phỏng ở `server/src/balance/thap.ts` bằng CHÍNH mã server (`startFlo
 
 ### 3. Đội 4 người (cổng của test)
 
-Đội 4 người thua hoặc có người chết ở **0 / 40** tầng. Tỉ số thu nhập / săn của đội 4 người: nhỏ nhất **0.06**, lớn nhất **1.26** (trần 1.2).
+Đội 4 người thua hoặc có người chết ở **0 / 40** tầng. Tỉ số thu nhập / săn của đội 4 người: nhỏ nhất **0.06**, lớn nhất **1.18** (trần 1.2).
 
 
 ## PK thách đấu (M3.5, 5c, #217)
@@ -1335,7 +1335,7 @@ Thời gian thật = giây mô phỏng / 0.6 (né làm đánh chậm đi; `ASSUM
 | Huyền Lân Xà Quân | bậc 14 (khí huyết 1.896) | không hạ nổi | không hạ nổi | 1,1 phút, 9,4 chiêu (100% thắng, 0 chết) | 0,7 phút, 6,5 chiêu (100% thắng, 0 chết) |
 | Bách Miếu Xà Vương | bậc 15 (khí huyết 2.236) | không hạ nổi | không hạ nổi | 1,8 phút, 17,8 chiêu (100% thắng, 0 chết) | 1,1 phút, 11 chiêu (100% thắng, 0 chết) |
 | Đại Thánh Viên | bậc 21 (khí huyết 6.825) | 1,8 phút, 13,3 chiêu (100% thắng, 0 chết) | 0,9 phút, 7 chiêu (100% thắng, 0 chết) | 0,6 phút, 5 chiêu (100% thắng, 0 chết) | 0,4 phút, 3 chiêu (100% thắng, 0 chết) |
-| Thính Pháp Viên Vương | bậc 21 (khí huyết 6.825) | không hạ nổi | 2,2 phút, 22 chiêu (100% thắng, 0,3 chết) | 1,5 phút, 15,4 chiêu (100% thắng, 0 chết) | 1,1 phút, 11 chiêu (100% thắng, 0 chết) |
+| Thính Pháp Viên Vương | bậc 21 (khí huyết 6.825) | không hạ nổi | không hạ nổi | 1,5 phút, 15,4 chiêu (100% thắng, 0,3 chết) | 1,1 phút, 11 chiêu (100% thắng, 0,5 chết) |
 | Bạch Sát Hổ Vương | bậc 21 (khí huyết 6.825) | không hạ nổi | 2,4 phút, 23 chiêu (25% thắng, 1,6 chết) | 1,5 phút, 15,4 chiêu (100% thắng, 0 chết) | 1,1 phút, 11,4 chiêu (100% thắng, 0,1 chết) |
 
 ### 2. Sát thương mỗi đòn và cuồng nộ
@@ -1371,7 +1371,7 @@ Mỗi đòn / khí huyết tối đa của người đúng bậc, hệ số côn
 | Huyền Lân Xà Quân | 3 chiêu / 1 giai đoạn | 2 | xa_siet 19% (352) | không có | 0% / 0% / 0% / 0% |
 | Bách Miếu Xà Vương | 4 chiêu / 3 giai đoạn | 2 | xa_siet 25% (568) | không có | 0% / 0% / 0% / 0% |
 | Đại Thánh Viên | 3 chiêu / 2 giai đoạn | 3 | manh_phac 19% (1.265) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
-| Thính Pháp Viên Vương | 6 chiêu / 3 giai đoạn | 3 | phuc_ma 44% (3.007) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Thính Pháp Viên Vương | 6 chiêu / 3 giai đoạn | 3 | phuc_ma 53% (3.608) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 | Bạch Sát Hổ Vương | 6 chiêu / 3 giai đoạn | 3 | phac_sat 42% (2.835) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 
 ### 3. Tỉ lệ trúng: bot né hoàn hảo vs bot đứng yên
@@ -1424,7 +1424,7 @@ Số lần trùm HỒI được / số lần đội CẮT được, trung bình 
 | Hổ Hoàng Tàn Hồn | 0 / 2 | 0 / 1 | 0 / 1 | 0 / 0 |
 | Tàn hồn Yêu Hoàng | 0 / 0 | 0 / 1 | 0 / 1 | 0 / 0,3 |
 | Vạn Tướng Hồ Vương | 0 / 0 | 0 / 0 | 0 / 1 | 0 / 0,8 |
-| Thính Pháp Viên Vương | 3 / 0 | 0,4 / 2 | 0 / 1,3 | 0 / 1 |
+| Thính Pháp Viên Vương | 1,1 / 0 | 1,5 / 0,9 | 0 / 1,3 | 0 / 1 |
 | Bạch Sát Hổ Vương | 3 / 0 | 1 / 2 | 0,3 / 1,8 | 0 / 1 |
 
 **Không vi phạm bất biến nào** (mọi đòn <= ngưỡng, bot né hoàn hảo không bị trúng, bot đứng yên bị trúng).
@@ -1436,7 +1436,7 @@ Số lần trùm HỒI được / số lần đội CẮT được, trung bình 
 
 | Khung | Trùm (máu thật) | Bản đồ | Giờ / thời lượng | DPS mỗi người | **Người tối thiểu** | Thưởng một người (đội 10): quỹ -> phút săn (tu vi / Linh thạch) | Né hoàn hảo: 5 / 20 / 50 người | Không né: 5 / 20 / 50 người (thắng, thời gian thật, chết) |
 |---|---|---|---|--:|--:|---|---|---|
-| han_van_trua | Thiên Hàn Vương x38 (4.674.000 máu) | han_van | 12:00 / 30 ph | 502 | **6** | 69.000 + 51.000 -> 17,4 / 17,1 ph | 31 ph / 7,8 ph / 3,1 ph | 0%, 5 chết / 0%, 20 chết / 75% 3,9 ph, 36,8 chết |
+| han_van_trua | Thiên Hàn Vương x42 (5.166.000 máu) | han_van | 12:00 / 30 ph | 502 | **6** | 69.000 + 51.000 -> 17,4 / 17,1 ph | 34,3 ph / 8,6 ph / 3,4 ph | 0%, 5 chết / 0%, 20 chết / 0%, 50 chết |
 | am_suong_toi | Hắc Giao x40 (3.000.000 máu) | am_suong | 21:00 / 30 ph | 290 | **6** | 94.000 + 49.000 -> 17,5 / 17,3 ph | 34,4 ph / 8,6 ph / 3,4 ph | 0%, 5 chết / 0%, 20 chết / 0%, 50 chết |
 
 **Không vi phạm mục tiêu nào.**
