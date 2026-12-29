@@ -23,6 +23,17 @@ describe("bản phác Hàn Giao Lĩnh", () => {
     expect(toi / thoang).toBeGreaterThan(0.95);
   });
 
+  it("không NPC nào bị tường rào hay mái nhà phía trước che: hai ô ngay dưới chân, rộng ba ô, để trống", () => {
+    for (const [ten, [x, y]] of P.NPC)
+      for (let b = 1; b <= 2; b++)
+        for (let a = -1; a <= 1; a++) {
+          const [ox, oy] = [Math.floor(x) + a, Math.floor(y) + b];
+          expect(P.raoTrai(ox, oy), `${ten}: rào ở ${ox},${oy}`).toBe(false);
+          const nha = P.NHA.find(([, [hx, hy, w, h]]) => ox >= hx && ox < hx + w && oy >= hy && oy < hy + h); // prettier-ignore
+          expect(nha, `${ten}: nhà ở ${ox},${oy}`).toBeUndefined();
+        }
+  });
+
   it("mọi NPC, cửa nhà và chỗ trùm đều đi tới được", () => {
     for (const [ten, [x, y]] of P.NPC) expect(buoc(x, y), ten).toBeGreaterThan(0);
     for (const [ten, [x, y, w, h]] of P.NHA) expect(buoc(x + w / 2, y + h), ten).toBeGreaterThan(0);
