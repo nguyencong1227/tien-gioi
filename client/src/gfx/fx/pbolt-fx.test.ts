@@ -231,3 +231,15 @@ describe("tất định, không phụ thuộc đồng hồ máy", () => {
     }
   });
 });
+
+describe("độ cao hình đạn khớp với phép xét của máy chủ (mục 128)", () => {
+  it("`PBOLT_DRAW_LIFT` của máy chủ = -`PBOLT_Y_OFFSET`", () => {
+    const ma = readFileSync(
+      new URL("../../../../server/src/systems/pbolt.ts", import.meta.url),
+      "utf8",
+    );
+    const m = /export const PBOLT_DRAW_LIFT = (\d+);/.exec(ma);
+    expect(m, "không thấy hằng PBOLT_DRAW_LIFT").not.toBeNull();
+    expect(Number(m![1])).toBe(-PBOLT_Y_OFFSET);
+  });
+});
