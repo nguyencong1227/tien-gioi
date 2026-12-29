@@ -3,7 +3,7 @@
 Đo ngày 29/12/2026 trên `main` 584997526, trước khi sửa. Chạy lại (khoảng 30 giây):
 
 ```bash
-npx tsx --tsconfig server/tsconfig.json server/scripts/do-tam-chieu.ts --md <tệp ra>
+npx tsx --tsconfig server/tsconfig.json client/scripts/do-tam-chieu.ts --md <tệp ra>
 ```
 
 ## Kết quả chính

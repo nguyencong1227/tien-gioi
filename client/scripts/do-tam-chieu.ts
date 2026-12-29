@@ -1,5 +1,5 @@
 /**
- * Đo hình chiêu có KHỚP vùng trúng thật không (QUYET_DINH_M3 mục 128). Chạy từ gốc repo: `npx tsx --tsconfig server/tsconfig.json server/scripts/do-tam-chieu.ts [--md <tệp>]`.
+ * Đo hình chiêu có KHỚP vùng trúng thật không (QUYET_DINH_M3 mục 128). Chạy từ gốc repo: `npx tsx --tsconfig server/tsconfig.json client/scripts/do-tam-chieu.ts [--md <tệp>]`.
  *
  * Với mỗi chiêu × tám hướng × ba cỡ quái: trải mọi điểm ảnh đậm của tờ hình (đặt bằng ĐÚNG `planHuCast` của client) lên thế giới, rồi rê con quái khắp quanh người đánh.
  *  - `hụt`: trong các chỗ hình chạm thân quái (>= `CHAM_MIN` điểm ảnh trong hộp thân), tỉ lệ chỗ `shapeHits` của máy chủ trả 0.
@@ -11,16 +11,16 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { MONSTERS, SKILLS, SKILL_BY_ID, type SkillDef } from "@tien-gioi/shared";
-import { decodePNG } from "../../client/scripts/avatar/surface.mjs";
-import { headClear } from "../../client/src/gfx/fx/head-clear";
-import { planHuBolt } from "../../client/src/gfx/fx/hu-bolt";
-import { planHuCast } from "../../client/src/gfx/fx/hu-fx";
-import { planHuPersist } from "../../client/src/gfx/fx/hu-persist";
-import type { HuSheetInfo } from "../../client/src/gfx/fx/hu-store";
-import { PBOLT_Y_OFFSET } from "../../client/src/gfx/fx/pbolt-fx";
-import { planVetChem, trongVetChem } from "../../client/src/gfx/fx/vet-chem";
-import { PBOLT_RADIUS } from "../src/systems/pbolt";
-import { shapeHits } from "../src/systems/cast";
+import { decodePNG } from "./avatar/surface.mjs";
+import { headClear } from "../src/gfx/fx/head-clear";
+import { planHuBolt } from "../src/gfx/fx/hu-bolt";
+import { planHuCast } from "../src/gfx/fx/hu-fx";
+import { planHuPersist } from "../src/gfx/fx/hu-persist";
+import type { HuSheetInfo } from "../src/gfx/fx/hu-store";
+import { PBOLT_Y_OFFSET } from "../src/gfx/fx/pbolt-fx";
+import { planVetChem, trongVetChem } from "../src/gfx/fx/vet-chem";
+import { PBOLT_RADIUS } from "../../server/src/systems/pbolt";
+import { shapeHits } from "../../server/src/systems/cast";
 
 const GOC = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const PUB = resolve(GOC, "client/public");
