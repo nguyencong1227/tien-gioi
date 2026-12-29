@@ -36940,6 +36940,54 @@
           "ngay": "2026-12-29"
         }
       ]
+    },
+    "TP-01": {
+      "doi_tuong": "Trận pháp: Tụ linh trận",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "năm linh thạch, dòng linh khí xoáy vào tâm",
+          "anh": "TP-01/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đặt thử ngoài trấn. Dưới: lúc đặt, nhịp sống 8 khung, sắp hết hạn. năm linh thạch chôn nửa trong đất, linh khí chảy vào trận bàn ngọc",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "TP-02": {
+      "doi_tuong": "Trận pháp: Hộ trận",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "bốn khiên đồng cắm đất, vòng vảy vàng",
+          "anh": "TP-02/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đặt thử ngoài trấn. Dưới: lúc đặt, nhịp sống 8 khung, sắp hết hạn. bốn tấm khiên đồng cắm đất, hàng vảy vàng sáng lần lượt quanh vòng",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "TP-03": {
+      "doi_tuong": "Trận pháp: Khốn trận",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "sáu cọc sắt, xích và lưới tím",
+          "anh": "TP-03/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đặt thử ngoài trấn. Dưới: lúc đặt, nhịp sống 8 khung, sắp hết hạn. sáu cọc sắt đóng nghiêng, xích và lưới tím giăng sát đất",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "TP-04": {
+      "doi_tuong": "Trận pháp: ba trận cạnh nhau và icon trận bàn",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "ngọc tròn, đồng vuông, sắt sáu cạnh",
+          "anh": "TP-04/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: ba trận cỡ thật, vòng đỏ là vùng báo đòn của quái để so. Dưới: icon trận bàn cho túi đồ, phóng 8 lần và 2 lần",
+          "ngay": "2026-12-29"
+        }
+      ]
     }
   }
 }
