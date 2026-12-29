@@ -1,8 +1,10 @@
-# Thiết kế thọ nguyên và đoạt xá (QUYET_DINH_M3 mục 118)
+# Thiết kế thọ nguyên và đoạt xá (QUYET_DINH_M3 mục 118, 119, 120)
 
-Trạng thái: **đợt 1 chờ review rồi làm**; **đợt 2, đợt 3 và phần đoạt xá chờ người dùng xem, CHƯA viết mã**. Số liệu đợt 2, 3 chốt sau khi có số đo đợt 1.
+Trạng thái: **đợt 1 chờ review rồi làm**; **đợt 2 được viết mã sau cờ mặc định tắt** (mục 120; câu hỏi ở mục 7 đã trả lời hết); đợt 3 chưa làm. Số liệu đợt 2, 3 chốt sau khi có số đo đợt 1; bật ở bản chạy thật cần người dùng đồng ý riêng. **Đoạt xá (mục 6) đã được duyệt DX-1 tới DX-8** (mục 119): viết mã sau cờ máy chủ, mặc định tắt.
 
 Đánh dấu: **[CHỐT]** là luật người dùng đã chốt (mục 118 phần A). **[ĐỀ XUẤT]** là phần A (Dev A) thêm, sửa được. **[CHỜ DUYỆT]** là ý người dùng chưa duyệt.
+
+Mục 6.1 thay câu "không thêm chỉ số" của mục 118 B2: từ mục 119 có hai chỉ số Thần thức và Đạo tâm.
 
 Liên quan: số đo giờ mỗi cảnh giới `docs/THO_NGUYEN_SO_DO.md` (#3340), chữ nguồn `docs/THO_NGUYEN_NGUON.md` (#3341).
 
@@ -37,7 +39,7 @@ Lưu **tuổi**, không lưu thời gian: tốc độ trôi khác nhau theo cả
 Cộng trong `tickWorld`, cạnh `c.life.playMs`, nên chết, Hoàng Tuyền, hồn lìa xác đã bị loại sẵn. Thêm điều kiện `!world.map.inSafe(x, y)`:
 - `inSafe` gồm trấn và vùng quanh cổng dịch chuyển [ĐỀ XUẤT: coi cổng như trấn].
 - Bí cảnh, Vô Nhai Uyên, đấu trường chặn đường, vùng ẩn, thách đấu: tính là ngoài trấn.
-- Đứng treo máy ngoài trấn vẫn già [ĐỀ XUẤT: đúng tinh thần "trong trấn mới dừng"; giao diện phải nói rõ].
+- Đứng treo máy ngoài trấn vẫn già [CHỐT, mục 120]; giao diện phải nói rõ.
 
 ### 2.3. Tốc độ
 Phút ngoài trấn cho một năm ở cảnh giới r:
@@ -84,10 +86,10 @@ Chạy 1 đến 2 tuần trên bản thật rồi mới chốt bảng tốc đ�
 
 Xong đợt 1 khi: cờ `off` thì byte/tick và hành vi y như cũ (bench + test); đứng trong trấn, thoát, rớt mạng không cộng tuổi (test có đột biến); mất kiếp thì tuổi về 16; nhân vật cũ nạp lên được.
 
-## 4. Đợt 2: diên thọ, suy lão, bế tử quan, tọa hóa (CHƯA viết mã)
+## 4. Đợt 2: diên thọ, suy lão, bế tử quan, tọa hóa (viết mã sau cờ tắt)
 
 ### 4.1. Suy lão 5 nấc [CHỐT khung, ĐỀ XUẤT số]
-Tên theo thiên nhân ngũ suy, chữ cụ thể lấy từ #3341. Tuổi chạm `Thọ_r` thì vào nấc 1; mỗi 1 giờ ngoài trấn lên một nấc. Mỗi nấc giảm 6% khí huyết, linh lực, công (nấc 5: giảm 30%). Hết nấc 5 thì tọa hóa thường (như chết: mất kiếp).
+Tên theo thiên nhân ngũ suy, chữ cụ thể lấy từ #3341. Tuổi chạm `Thọ_r` thì vào nấc 1; mỗi 1 giờ ngoài trấn lên một nấc. Mỗi nấc giảm 6% khí huyết, linh lực, công (nấc 5: giảm 30%). Hết nấc 5 mà chưa có lối ra thì tọa hóa thường (như chết: mất kiếp) [CHỐT, mục 120].
 
 Không bao giờ chết đột ngột:
 - Chuyển nấc và tọa hóa chỉ áp khi KHÔNG giao chiến, không trong bí cảnh / tháp / thách đấu / hộp thoại chặn đường; đang bận thì hoãn tới lúc xong.
@@ -105,8 +107,8 @@ Không bao giờ chết đột ngột:
 - Phần thưởng gắn người nhận, không giao dịch, không quy ra Linh thạch; người để lại không nhận được của chính mình.
 - Ghi sổ TRƯỚC khi trao (mất hơn nhân đôi).
 
-### 4.4. Người mới Phàm Nhân [ĐỀ XUẤT, cần người dùng quyết]
-Phàm Nhân vẫn tính tuổi và có thọ 70, nhưng suy lão dừng ở nấc 3 và KHÔNG tọa hóa. Cùng với sàn 30 giờ, người mới không bao giờ mất nhân vật vì già.
+### 4.4. Người mới Phàm Nhân [CHỐT, mục 120]
+Phàm Nhân VẪN chết già như các cảnh giới khác: đủ 5 nấc rồi tọa hóa. Người mới được che bằng sàn 30 giờ chơi ngoài trấn (mục 2.3) và báo trước rõ ràng (vào suy lão, mỗi lần lên nấc, 30 và 5 phút trước tọa hóa).
 
 ## 5. Đợt 3: đốt thọ, thiên kiếp định kỳ, vùng hao thọ (CHƯA viết mã)
 
@@ -115,9 +117,9 @@ Phàm Nhân vẫn tính tuổi và có thọ 70, nhưng suy lão dừng ở nấ
 - **Tụt bậc ở bậc thấp nhất Luyện Hư:** không tụt xuống Hóa Thần (sẽ lôi người chơi về luật chết già). Chỉ suy yếu và mất tu vi đang có trong thanh.
 - **Vùng hao thọ [CHỐT khung]:** [ĐỀ XUẤT] trong vùng già nhanh gấp 3, có cảnh báo trước khi vào, có linh dược hiếm chỉ mọc ở đó.
 
-## 6. Đoạt xá [CHỜ DUYỆT từng ý]
+## 6. Đoạt xá [CHỐT: duyệt DX-1 tới DX-8, mục 119]
 
-Luật cứng [CHỐT]: chỉ là kỳ ngộ / nội dung; thua không bao giờ mất kiếp; không thêm chỉ số thần thức / đạo tâm.
+Luật cứng [CHỐT]: chỉ là kỳ ngộ / nội dung; thua không bao giờ mất kiếp; người chơi không tự đoạt xá.
 
 | Mã | Ý | A đánh giá | Cỡ |
 | --- | --- | --- | --- |
@@ -134,8 +136,49 @@ Thứ tự đề xuất: (DX-1, DX-3) rồi (DX-2, DX-8), DX-4, DX-5 thử, DX-6
 
 Nguồn: chữ Vạn Kiếp dùng được (ghi `docs/NGUON_NOI_DUNG.md`); truyện khác chỉ lấy ý chung của thể loại [CHỐT].
 
-## 7. Câu cần người dùng quyết (trước đợt 2)
-1. Phàm Nhân không tọa hóa (mục 4.4): được không?
-2. Đứng treo máy ngoài trấn vẫn già (mục 2.2): giữ hay thêm "đứng yên quá lâu thì dừng tính"?
-3. Hết nấc 5 chưa làm gì thì tọa hóa (mục 4.1), hay giữ mãi ở nấc 5 không chết?
-4. Đoạt xá: chọn mã DX nào.
+### 6.1. Hai chỉ số: Thần thức và Đạo tâm [CHỐT khung, mục 119]
+
+| | Thần thức | Đạo tâm |
+| --- | --- | --- |
+| Nghĩa | nhận ra và đánh trả | đứng vững |
+| Thang | 0 tới 100 | 0 tới 100 |
+| Có từ đâu | nền theo cảnh giới, cộng luyện thần (đả tọa, thắng tàn hồn, linh dược riêng) | việc đã làm: nhiệm vụ, lựa chọn trong truyện, cứu người bị đoạt xá, độ kiếp thành công |
+| Dùng khi | thấy dấu hiệu đoạt xá sớm hơn; đòn mạnh hơn trong thức hải; dò NPC bị nhập, vùng ẩn ở gần | chịu đòn tốt hơn trong thức hải; suy yếu ngắn lại; thêm chút cơ hội bế tử quan |
+| Sang kiếp mới | về nền | giữ lại một phần nhỏ trong chân linh |
+
+Ràng buộc [CHỐT]:
+1. Không cộng vào máu, công, tốc độ; không có tác dụng trong thách đấu, chặn đường, PK.
+2. Không mua bằng Linh thạch; mỗi nguồn có trần ngày.
+3. Chỉ số thấp vẫn thắng được đoạt xá bằng tay chơi; chỉ số cao chỉ làm dễ hơn. Dấu hiệu quan trọng luôn hiện trong lời thoại, thần thức chỉ gợi ý thêm.
+4. Phần cộng cho bế tử quan tối đa 0,05 và vẫn dưới trần 0,95 (mục 4.2).
+5. Không thêm chỉ số thứ ba. Nhân vật cũ nhận mức nền theo cảnh giới hiện tại.
+
+Số khởi điểm [ĐỀ XUẤT, D mô phỏng rồi chỉnh]:
+- Thần thức nền = `min(60, 10 + 5 × bậc cảnh giới)`; Đạo tâm nền = 20.
+- Lưu riêng PHẦN CỘNG thêm (`thanThuc`, `daoTam`), không lưu nền: nhân vật cũ không có trường thì phần cộng bằng 0 và tự nhận nền. Tổng kẹp 0 tới 100; đọc từ tệp lưu qua hàm làm sạch.
+- Trần ngày: mỗi nguồn +2, mỗi chỉ số tổng +5.
+- Sang kiếp mới: thần thức mất phần cộng; đạo tâm giữ 20% phần cộng, tối đa 10.
+- Bế tử quan: cộng `0,05 × đạo tâm / 100`.
+
+Dữ liệu chỉ gửi cho chủ nhân vật, không vào state chung.
+
+### 6.2. Cờ máy chủ [CHỐT: mặc định tắt]
+
+`DOAT_XA = off | on`, mặc định `off`, độc lập với `THO_NGUYEN`. `off`: không sự kiện, không cộng chỉ số, không gửi, không hiện; dữ liệu đã có trong tệp giữ nguyên. Hình phạt "hao thọ" chỉ áp khi `THO_NGUYEN = full`; chưa tới đó thì thua chỉ suy yếu. Bật ở bản thật cần người dùng đồng ý riêng.
+
+### 6.3. Chia lát đợt đầu (DX-1 + DX-3)
+
+| Lát | Việc | Giao | Phụ thuộc |
+| --- | --- | --- | --- |
+| X1 | `shared/src/than-thuc.ts`: thang, nền, kẹp, trần ngày, giữ lại khi sang kiếp, kiểu tin nhắn. PR chỉ `shared/`, có test | E | không |
+| X2 | Mô phỏng tốc độ tăng hai chỉ số và ngưỡng lựa chọn (vd `thần thức >= 25` của nguồn); đề xuất số | D | X1 |
+| X3 | Máy chủ: cờ, lưu phần cộng, giữ lại qua kiếp, tin nhắn riêng, chạy sự kiện đoạt xá, audit, test | A | X1 |
+| X4 | Dữ liệu DX-1 (ba sự kiện + chuỗi nhẫn) và DX-3 (dấu hiệu, lựa chọn né / gài thế), ghi `docs/NGUON_NOI_DUNG.md` | G | X1 |
+| X5 | Test: cờ `off` thì y như cũ; chỉ số không đổi sát thương thách đấu / chặn đường; thua không mất kiếp; trần ngày | F | X3 |
+| X6 | Hiện hai chỉ số trong bảng nhân vật | G | X3 |
+
+## 7. Câu đã được người dùng trả lời (mục 120)
+1. Phàm Nhân vẫn chết già (mục 4.4).
+2. Treo máy ngoài trấn vẫn già (mục 2.2).
+3. Hết nấc 5 mà chưa có lối ra thì tọa hóa, mất kiếp (mục 4.1).
+4. Đoạt xá: duyệt DX-1 tới DX-8 (mục 119).

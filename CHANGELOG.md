@@ -2,18 +2,26 @@
 
 Định dạng theo từng bản phát hành (thẻ `vX.Y.Z`). Số `#` là PR / issue trên GitHub.
 
-## [Chưa phát hành] — sau v0.7.4 (nháp bản kế, #3396)
+## [Chưa phát hành] — sau v0.7.5
 
-> **Bản nháp chuẩn bị phát hành (chưa gắn thẻ, chưa nâng số phiên bản):** khi người dùng chốt phát hành, đổi tiêu đề này thành `## [0.7.5] — <ngày>` kèm nâng đồng loạt `package.json` / `package-lock.json` / `app/android/app/build.gradle` (`versionCode`).
+### Người chơi
+
+- **Xem thử ngoại hình đúng dáng trong game (N, #3414):** khung xem thử ở tạo nhân vật, tủ ngoại trang, tiệm và Thợ Tóc dùng dáng đứng, đi mới thay cho dáng cũ.
+- **Dáng đứng, đi, chạy và ra chiêu đúng nhịp bản đã duyệt (N, #3414):** trước đây hình mới phát chậm theo nhịp bộ cũ (đi và chạy chậm hơn khoảng một phần ba, ra chiêu bị cắt giữa đòn); nay mỗi động tác chạy theo nhịp của gói hình.
+- **Tóc bạc dần theo tuổi (M, #3351, QUYET_DINH_M3 mục 118; chỉ thấy khi máy chủ bật `THO_NGUYEN`, mặc định tắt):** qua 60 %, 75 %, 90 % thọ thì tóc và râu bạc thêm một mức, người khác cũng thấy; lên cảnh giới thì tóc đen lại.
+- **Tên mục tiêu gọn hơn (M, QUYET_DINH_M3 mục 124, 125):** trên đầu mục tiêu chỉ còn tên, bỏ phần trăm máu; đang nhắm ai thì luôn thấy thanh máu của họ, kể cả khi đầy. Quái tinh anh bỏ dòng chữ "★ … tinh anh"; nhận ra bằng vòng sáng dưới chân (viền đậm hơn, rõ trên mọi nền đất) và thanh máu cam.
+
+## [0.7.5] — 29/12/2026
 
 Giao thức **8 → 9** (`MIN_PROTOCOL_VERSION` giữ nguyên; không đổi `Dockerfile` / `docker-compose.yml`).
 
-- **Người chơi THẤY:** mười trấn thành khu dân cư thật có nhà cửa / tường rào / đồ lớn chặn đường (Lạc Hà, Uy Vân Kinh, Tuyết Đao Quan, Triều Khư, U Hồn Điện, Kiếm Trạch, Thiên Môn Hạ, Hàn Vân, Âm Sương, Hắc Phong; ai đứng trên chỗ mới chặn tự được dời ra ô trống gần nhất); 12 khoảnh khắc nhân vật + động tác đột phá cảnh giới; trạng thái có lợi trên người & huy hiệu đủ 9 hệ; 11 bản đồ + 25 trùm còn lại có tranh riêng; hiệu ứng vật đứng không nằm ngang; nối lại mạng không kẹt & qua cổng không báo đỏ mất kết nối; ngoại trang đợt 1 đủ toàn bộ các ô (`#2003`: thêm 16 đôi hài `boots_*` `1 → 17`, 30 khuôn mặt `13–42` từ `12 → 42`, và 8 vũ khí lô 1 từ `4 → 12` `#3387`); giảm mạnh cỡ gói tải JS (`-30,97 KB` gzip) và nhẹ ~10 MB bộ nhớ nền bậc Cao.
-- **Người chơi KHÔNG thấy (mặc định TẮT / chờ duyệt):** vùng ẩn Hàn Mai Lư (`HIDDEN_ZONE_SECRET`), thọ nguyên đợt 1 (chưa nối máy chủ / mặc định `THO_NGUYEN=off`), năm trạm yêu tộc thành khu dân cư, trùm thế giới theo giờ (`WORLD_BOSS=off`), các mục ghi "chờ duyệt".
+- **Người chơi THẤY:** mười trấn và năm trạm yêu tộc thành khu dân cư thật có nhà cửa / tường rào / đồ lớn chặn đường (Lạc Hà, Uy Vân Kinh, Tuyết Đao Quan, Triều Khư, U Hồn Điện, Kiếm Trạch, Thiên Môn Hạ, Hàn Vân, Âm Sương, Hắc Phong; ai đứng trên chỗ mới chặn tự được dời ra ô trống gần nhất); 12 khoảnh khắc nhân vật + động tác đột phá cảnh giới; trạng thái có lợi trên người & huy hiệu đủ 9 hệ; 11 bản đồ + 25 trùm còn lại có tranh riêng; hiệu ứng vật đứng không nằm ngang; nối lại mạng không kẹt & qua cổng không báo đỏ mất kết nối; ngoại trang đợt 1 đủ toàn bộ các ô (`#2003`: thêm 16 đôi hài `boots_*` `1 → 17`, 30 khuôn mặt `13–42` từ `12 → 42`, và 8 vũ khí lô 1 từ `4 → 12` `#3387`); giảm mạnh cỡ gói tải JS (`-30,97 KB` gzip) và nhẹ ~10 MB bộ nhớ nền bậc Cao.
+- **Người chơi KHÔNG thấy (mặc định TẮT / chờ duyệt):** vùng ẩn Hàn Mai Lư (`HIDDEN_ZONE_SECRET`), thọ nguyên đợt 1 (mặc định `THO_NGUYEN=off`), hình đoạt xá (chưa nối vào game), trùm thế giới theo giờ (`WORLD_BOSS=off`), các mục ghi "chờ duyệt".
 - **Lưu ý triển khai & thứ tự phát hành (QUAN TRỌNG):**
   1. **Nâng máy chủ TRƯỚC khi phát APK mới (`#3201`, `#3380`):** APK Android không còn đóng gói `packs/nhac/` (~35 MB), nhạc tải từ máy chủ qua CORS chỉ đọc `/packs/nhac` + `origin-guard`. Nếu phát APK trước khi máy chủ có đường CORS `/packs/nhac`, app Android sẽ không tải được nhạc tệp và rơi về nhạc tổng hợp.
-  2. **Giao thức 8 → 9 (`#3175`):** 10 trấn đổi sang khu dân cư nên cập nhật máy chủ và client web cùng lúc (client cũ đoán va chạm cũ ở chỗ nhà / tường sẽ bị giật về; `MIN_PROTOCOL_VERSION` giữ nguyên trừ khi người dùng quyết chặn bản cũ).
+  2. **Giao thức 8 → 9 (`#3175`):** 10 trấn và năm trạm yêu tộc đổi sang khu dân cư nên cập nhật máy chủ và client web cùng lúc (client cũ đoán va chạm cũ ở chỗ nhà / tường sẽ bị giật về; `MIN_PROTOCOL_VERSION` giữ nguyên trừ khi người dùng quyết chặn bản cũ).
   3. **Bản chạy thật giữ nguyên mọi cờ** `.env.production` (chỉ đổi `TIEN_GIOI_TAG` khi người dùng đồng ý phát hành).
+- **Kiểm sau cùng ở đúng commit phát hành:** CI và `e2e.yml` đầy đủ (xem PR phát hành).
 - **Bằng chứng kiểm trước bản kế (`#3396`, đo trên `main` `d72879e0b` / `cc3e516a7`):**
   - CI `main` (`cc3e516a7`): XANH — lượt `52300093180`.
   - `npm run check:budget`: XANH — Tổng JS `568,37 / 600 KB` (dư `31,63 KB`), khởi động `175,74 / 220 KB`, `map-files 42,50 / 48 KB`, `ui-panels 42,51 / 45 KB`, `ui-sect-panel 9,49 / 11 KB`.
@@ -23,6 +31,7 @@ Giao thức **8 → 9** (`MIN_PROTOCOL_VERSION` giữ nguyên; không đổi `Do
 
 ### Người chơi
 
+- **Thêm ngoại trang (G; #2999, #3400, #3401, #3403):** 30 kiểu tóc (mã 15–44) và 16 vũ khí ngoại hình (mã 16–31) mua được ở cửa hàng; sửa mô tả 12 món cho khớp hình.
 - **Ngoại trang đợt 1 đủ mọi ô (G, E, I, A; #2003, #2999, #3314, #3316, #3387):** thêm 16 đôi hài `boots_*` (`1 → 17`), 30 khuôn mặt `13–42` (`12 → 42`), 8 vũ khí ngoại hình lô 1 (`4 → 12`) — tổng cộng thêm 54 mục mới so với `v0.7.4` — và cập nhật danh mục ngoại trang đợt 1 (`176` mục không `retired`).
 - **Tối ưu dung lượng tải JS và APK Android (C, #3388, #3389, #3201, #3380):** thu hẹp thêm phân hệ Phaser không dùng (`disablePreFX`/`disablePostFX`, bỏ 14 shader FX, toán 3D, trình đọc Tiled/CSV/Impact, `DynamicTexture`, `KeyboardManager`) giảm tổng JS từ `598,83` xuống `568,37 KB` (`-30,97 KB`, giữ nguyên đường lùi Canvas2D đã kiểm toàn luồng ở `#3392`); APK Android bỏ `packs/nhac/` (~35 MB), tải nhạc theo bản đồ từ máy chủ qua CORS chỉ đọc và lùi êm về nhạc tổng hợp khi mất mạng.
 - **Nối lại không còn kẹt khi mạng đổi (A, #3161):** yêu cầu nối lại rơi vào kết nối đã chết nay bị bỏ sau 8 giây, trước đây sáu yêu cầu như vậy làm việc nối lại đứng tới hết thời gian giữ chỗ.
@@ -38,6 +47,7 @@ Giao thức **8 → 9** (`MIN_PROTOCOL_VERSION` giữ nguyên; không đổi `Do
 - **Lạc Hà Trấn và Uy Vân Kinh thành khu dân cư thật (J, M, N, A; #3175, QUYET_DINH_M3 mục 114, 115):** bỏ sân tròn. Lạc Hà là trấn ven suối có cầu, phố chợ, quảng trường với đài thử linh căn, dược đường và vườn thuốc; Uy Vân là hoàng thành tường đỏ, đại lộ dẫn lên Trấn thủ điện, lầu đấu giá ba tầng. Nhà và tường chặn đường, che người thì mờ đi; NPC đứng đúng chỗ làm việc của mình. Ai thoát game ở chỗ nay là nhà hay tường thì được dời ra chỗ trống gần nhất. Giao thức 8 -> 9 (`MIN_PROTOCOL_VERSION` giữ nguyên): cập nhật máy chủ và client cùng lúc.
 - **Vùng ẩn Hàn Mai Lư có hình riêng (J, #2655, #2663; người dùng duyệt 27/12, QUYET_DINH_M3 mục 117):** lư tranh giữa rừng mai cổ và tùng phủ tuyết, thạch thất sàn băng có trận đồ và đài truyền thừa; năm khe đá ở Hàn Vân Lĩnh trông giống hệt nhau. Chân vách băng có tuyết và băng vụn dồn lại. Chết trong vùng ẩn là mất kiếp (mục 98). Vùng chỉ mở khi máy chủ có `HIDDEN_ZONE_SECRET`.
 - **Tám trấn nữa thành khu dân cư (J, M, A; #3175, QUYET_DINH_M3 mục 117):** Tuyết Đao Quan, Triều Khư, Vọng Quan (U Hồn Điện), Tiểu Phong Quan (Kiếm Trạch), Thiên Môn Hạ, Hàn Vân, Âm Sương và Hắc Phong bỏ sân tròn, mỗi nơi có tường rào, nhà cửa và chỗ làm việc riêng của NPC. Nhà và tường chặn đường như ở Lạc Hà. Giao thức vẫn là 9 (bản 9 chưa phát hành).
+- **Năm trạm yêu tộc thành khu dân cư (M, J; #3176, QUYET_DINH_M3 mục 114, 115; người dùng duyệt 29/12, mục 120):** trạm Mị Ảnh (cáo), Hương Hỏa (rắn), Thệ Ấn (gấu), Tranh Cường (hổ) và Thính Kinh (vượn) bỏ sân tròn; nhà, cổng và rào của mỗi trạm mang dáng của tộc đó. Nhà, tường và đồ to (lò rèn, hoả đàn, chuông, bàn, giá...) chặn đường, đi sau nhà thì nhà mờ đi; NPC đổi chỗ đứng. Giao thức vẫn là 9 (bản 9 chưa phát hành).
 - **Tên NPC trong trấn luôn đọc được (J, #3363):** tên, chức danh và dấu nhiệm vụ không còn bị mái cổng, quầy hàng, bia đá đứng trước che mất chữ. Dây đèn, dây cờ, giàn phơi, giá binh khí có bóng ở từng chân thay vì một vệt bóng trơ giữa khoảng trống.
 - **Không còn đi xuyên đồ to trong trấn (J, #3363):** lò rèn, lò đan, sạp hàng, bàn, bia, trống, chuông, hoả đàn, giá binh khí... ở mười trấn nay chặn đường; cột đèn, cờ và dây treo vẫn đi qua được. Ai đang lưu vị trí trên chỗ mới chặn thì được dời ra ô trống gần đó. Vũng nước một ô khó thấy ở Hàn Vân thành nền thường.
 - **Lối ra vào năm trấn liền mạch hơn (J, #3366):** cổng bắc U Hồn Điện không còn cây chắn nửa lối đi; đường đất ở cổng Lang Hoang, Lạc Hà nối khớp với cổng; bỏ mảng đất thừa cạnh cổng Uy Vân và cây che cổng dịch chuyển Triều Khư.

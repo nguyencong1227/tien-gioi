@@ -145,11 +145,11 @@ import { ANIMS, BODY_ANIMS, FX_ANIMS, lerpPose, pose, SIZES, skeleton } from "./
 import { decodePNG } from "./surface.mjs";
 import { COT_MAT, MA_MAT, MAT, matTile } from "./mat.mjs";
 import { MA_TOC_MOI } from "./dau-moi.mjs";
-import { MA_MAT_MOI_2 } from "./dau-moi-2.mjs";
-import { KIEM_LO_3, KIEM_LO_3_MAU, MA_MAT_LO_3 } from "./lo-3.mjs";
-import { KIEM_LO_4, KIEM_LO_4_MAU, MA_MAT_LO_4 } from "./lo-4.mjs";
-import { KIEM_LO_5, KIEM_LO_5_MAU, MA_MAT_LO_5 } from "./lo-5.mjs";
-import { KIEM_LO_6, KIEM_LO_6_MAU, MA_MAT_LO_6 } from "./lo-6.mjs";
+import { MA_MAT_MOI_2, MA_TOC_MOI_2 } from "./dau-moi-2.mjs";
+import { KIEM_LO_3, KIEM_LO_3_MAU, MA_MAT_LO_3, MA_TOC_LO_3 } from "./lo-3.mjs";
+import { KIEM_LO_4, KIEM_LO_4_MAU, MA_MAT_LO_4, MA_TOC_LO_4 } from "./lo-4.mjs";
+import { KIEM_LO_5, KIEM_LO_5_MAU, MA_MAT_LO_5, MA_TOC_LO_5 } from "./lo-5.mjs";
+import { KIEM_LO_6, KIEM_LO_6_MAU, MA_MAT_LO_6, MA_TOC_LO_6 } from "./lo-6.mjs";
 import { MA_TOC, TOC, tocSau, tocTruoc } from "./toc.mjs";
 
 const repo = (rel: string) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url));
@@ -619,9 +619,17 @@ const diem = (S: any, layer: any) => {
 describe("kiểu tóc (L3, #2001)", () => {
   const day = (d: [number, number, number][]) => Math.max(...d.map((q) => q[1]));
 
-  it("có hình cho ĐÚNG mọi mã ô `hair` của shared", () => {
+  it("có hình cho ĐÚNG mọi mã ô `hair` của shared (tóc 15-44 #2999 đã nối) + bijection tóc", () => {
     const ma = COSMETICS.filter((c) => c.slot === "hair").map((c) => c.code);
-    expect([...MA_TOC, ...MA_TOC_MOI]).toEqual([...ma].sort((a, b) => a - b));
+    expect([
+      ...MA_TOC,
+      ...MA_TOC_MOI,
+      ...MA_TOC_MOI_2,
+      ...MA_TOC_LO_3,
+      ...MA_TOC_LO_4,
+      ...MA_TOC_LO_5,
+      ...MA_TOC_LO_6,
+    ]).toEqual([...ma].sort((a, b) => a - b));
   });
 
   it.each(SZ.map((s) => [s.id, s]))(

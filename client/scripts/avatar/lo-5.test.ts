@@ -60,16 +60,14 @@ const MAT_HET = [
 ];
 const day = (p: Diem[]) => Math.max(...p.map((q) => q[1]));
 
-it("mã nối tiếp các lô trước, tóc chưa có trong `COSMETICS`, mỗi giới ba kiểu tóc, mỗi vũ khí / phụ kiện một cặp màu", () => {
+it("mã nối tiếp các lô trước, mỗi giới ba kiểu tóc, mỗi vũ khí / phụ kiện một cặp màu (tóc 33-38 đã nối `COSMETICS` #2999)", () => {
   expect(MA_TOC_LO_5).toEqual([33, 34, 35, 36, 37, 38]);
   expect(MA_KIEM_LO_5).toEqual(["20", "21", "22", "23", "24", "25"]);
   expect(Object.keys(KIEM_LO_5_MAU)).toEqual(MA_KIEM_LO_5);
   expect(MA_MAT_LO_5).toEqual([31, 32, 33, 34, 35, 36]);
   expect(MA_PHU_KIEN_5).toEqual(["19", "20", "21", "22"]);
   expect(Object.keys(PHU_KIEN_5_MAU)).toEqual(MA_PHU_KIEN_5);
-  // Phụ kiện lô 5 + mặt lô 13-42 (#2999) ĐÃ nối `COSMETICS`; vũ khí nối dần, `avatar.test.ts` canh id + màu; chỉ kiểm tóc CHƯA nối.
-  for (const [o, ds] of [["hair", MA_TOC_LO_5]] as const)
-    for (const c of COSMETICS.filter((k) => k.slot === o)) expect(ds).not.toContain(c.code);
+  // Phụ kiện lô 5 + mặt 13-42 + tóc 15-44 (#2999) ĐÃ nối `COSMETICS`; vũ khí nối dần, `avatar.test.ts` canh id + màu + bijection tóc.
   for (const g of ["nam", "nu"])
     expect(Object.values(TOC_LO_5).filter((d: any) => d.cho === g)).toHaveLength(3);
   // Phụ kiện đã nối nên id art phụ kiện TRÙNG `COSMETICS` (đúng ý đồ); chỉ kiểm id art CHƯA nối

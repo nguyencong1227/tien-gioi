@@ -24,7 +24,7 @@ export const PREVIEW_DIRS: readonly AvatarDir[] = ["down", "right", "up", "left"
 export const PREVIEW_ANIMS = ["idle", "walk"] as const;
 export type PreviewAnim = (typeof PREVIEW_ANIMS)[number];
 
-/** Tốc độ khung của từng hoạt ảnh xem trước (khung / giây); nhẹ hơn trong game vì chỉ có một người trên màn. */
+/** Tốc độ khung của gói bản 1 (khung / giây); gói bản 2 khai nhịp riêng (`anchors.ms`) thì theo gói, đúng như trong game. */
 export const PREVIEW_FPS: Readonly<Record<PreviewAnim, number>> = { idle: 4, walk: 8 };
 
 /** Chờ bao lâu (ms) mà vẫn chưa có hình thì coi là thiếu gói và báo bằng chữ. */
@@ -184,9 +184,10 @@ export class LookPreviewCore {
       }
       return;
     }
+    const ms = a.anchors.ms?.get(anim);
     const frame = this.o.reducedMotion?.()
       ? 0
-      : frameAt(now, this.since, n, PREVIEW_FPS[this.anim]);
+      : frameAt(now, this.since, n, ms ? 1000 / ms : PREVIEW_FPS[this.anim]);
     const sig = `${anim}|${frame}`; // đổi ngoại hình / hướng đã tự xoá `lastDrawn` ở `setLook` / `setDir`
     this.setStatus("ready");
     if (sig === this.lastDrawn) return;
