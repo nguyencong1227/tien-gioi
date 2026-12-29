@@ -1,4 +1,4 @@
-// Hải Ca Ngư Cơ (T-32), 112x96: TRÙM Đầm Sen Lạnh ở Hàn Giao Lĩnh (#3434), CHỜ DUYỆT, chưa vào game; mã và số đo còn chờ bảng #3425.
+// Hải Ca Ngư Cơ (T-32), 112x96: TRÙM Đầm Sen Lạnh ở Hàn Giao Lĩnh (#3434), hình đã duyệt (mục 127), chờ dữ liệu quái và bản đồ.
 // Ngư nữ áo tay rộng kín cổ, đuôi cá màu sen, tóc rong biển dài, ngồi trên đoá SEN BĂNG lướt theo sóng; không có chân nên dùng xương riêng, gợn sóng dưới sen là chỗ tựa.
 // Đánh: vốc nước thành chĩa ba rồi phóng tới (Thủy Xoa Thích). Động tác riêng: HẢI CA MÊ HỒN, ngửa mặt hát, sen nở bung, vòng sóng âm và cánh sen lan ra. Chết: sen héo rũ, ngả người xuống đài sen.
 import { bam, tong, tron, Tranh } from "../so-sanh-opus-56/net.mjs";

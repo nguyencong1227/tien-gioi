@@ -1,4 +1,4 @@
-// Ngư Nhân Thống Lĩnh (T-30), 104x104: TRÙM Bãi Neo Đắm ở Hàn Giao Lĩnh (#3434), CHỜ DUYỆT, chưa vào game; mã HG-xx và số đo còn chờ bảng #3425.
+// Ngư Nhân Thống Lĩnh (T-30), 104x104: TRÙM Bãi Neo Đắm ở Hàn Giao Lĩnh (#3434), hình đã duyệt (mục 127), chờ dữ liệu quái và bản đồ.
 // Người cá mập đứng hai chân, giáp da cá mập đính đinh sắt gỉ, vây lưng rách, đuôi cá mập, chĩa ba rèn từ MỎ NEO thuyền đắm (khoen neo còn ở đốc cán, dây xích quấn tay).
 // Đánh: lao cả người đâm chĩa (Thủy Xoa Thích). Động tác riêng: CẮM NEO DẬY SÓNG, giơ chĩa cắm phập xuống đất, cột nước đội lên hai bên. Chết: buông chĩa, ngã ngửa.
 import { bam, tong } from "../so-sanh-opus-56/net.mjs";

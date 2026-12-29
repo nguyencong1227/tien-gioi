@@ -1,4 +1,4 @@
-// Giao Thủ Mộ (T-34, TÊN TẠM), 138x104: TRÙM Mộ Rồng ở Hàn Giao Lĩnh (#3434), CHỜ DUYỆT, chưa vào game; tên chờ sổ lore #3424, mã và số đo chờ bảng #3425.
+// Giao Thủ Mộ (T-34, TÊN TẠM), 138x104: TRÙM Mộ Rồng ở Hàn Giao Lĩnh (#3434), hình đã duyệt (mục 127), chờ dữ liệu quái và bản đồ.
 // Giao già da tím than, nặng và thấp, khoác di cốt tổ tiên: sọ rồng úp làm mũ với đôi sừng dài vuốt ngược, lồng sườn ngà ôm hai bên mình, đốt sống chạy tới chót đuôi; chuông mộ bằng đồng treo dưới cổ.
 // Đánh: cúi sọ lấy đà rồi húc hất lên. Động tác riêng: LONG CỐT HỘ MỘ, rung chuông, xương sườn rồng trồi khỏi đất khép thành vòm. Chết: gục, mắt sọ tắt.
 import { bam, tong, Tranh } from "../so-sanh-opus-56/net.mjs";
