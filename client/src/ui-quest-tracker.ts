@@ -57,6 +57,9 @@ export function describeStep(
     case "reachRealm": {
       return { text: `Đạt ${realmLabel(s.realm, s.tier)}`, ready: false };
     }
+    case "sit": {
+      return { text: `Đả tọa: ${p.have}/${p.need} giây`, ready: false };
+    }
   }
 }
 

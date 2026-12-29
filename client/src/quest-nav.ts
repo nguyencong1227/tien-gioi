@@ -88,6 +88,9 @@ export function questGoal(def: QuestDef, prog: QuestProgress, ctx: QuestCtx): Qu
       return only(dropMaps(step.itemId));
     case "reachRealm":
       return { kind: "anywhere" };
+    case "sit":
+      // Đả tọa: ngồi tại chỗ, không cần di chuyển đến bản đồ nào
+      return { kind: "anywhere" };
     default:
       return null;
   }

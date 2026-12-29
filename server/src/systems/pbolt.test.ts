@@ -9,6 +9,7 @@ import {
   type FxMsg,
   type SkillDef,
   type SkillEffect,
+  monsterBody,
 } from "@tien-gioi/shared";
 import type { PlayerCtrl } from "../world";
 import { cast } from "./cast";
@@ -277,7 +278,9 @@ const advance = (t: T, ms: number) => {
   t.w.now += ms;
   tickPBolts(t.w);
 };
-const stopAt = (x: number, r: number) => x - 1000 - (r + PBOLT_RADIUS); // quãng bay tới chỗ chạm quái tâm x (người ở 1000)
+/** Quãng bay tới chỗ chạm quái nằm thẳng hàng tâm x (người ở 1000): mép thân đang thấy hoặc vòng quanh tâm, cái nào tới trước (mục 128). */
+const stopAt = (x: number, r: number, kind: string) =>
+  Math.min(x - r, monsterBody(kind, x, 1000, r).x0) - 1000 - PBOLT_RADIUS;
 
 describe("cast bolt: bắn", () => {
   it("bắn xong KHÔNG có sát thương ngay: `fx cast` rồi MỘT `fx pbolt` đúng điểm bắn, hướng, tốc độ, `ms` tới chỗ chạm", () => {
@@ -289,7 +292,7 @@ describe("cast bolt: bắn", () => {
     expect(t.fx.map((f) => f.kind)).toEqual(["cast", "pbolt"]);
     const f = pbolts(t)[0];
     expect(f).toMatchObject({ by: "a", skill: "dan_thu", x: 1000, y: 1000, angle: 0, speed: 500 });
-    expect(f.ms).toBe(Math.round((stopAt(1300, m.mc.def.radius) / 500) * 1000));
+    expect(f.ms).toBe(Math.round((stopAt(1300, m.mc.def.radius, m.m.kind) / 500) * 1000));
     expect(t.dmgs).toEqual([]);
     expect(t.w.pbolts).toHaveLength(1);
   });
@@ -301,7 +304,7 @@ describe("cast bolt: bắn", () => {
     const m = mon(t, 1300, 1000);
     const other = mon(t, 1300, 1200); // lệch ngang xa
     cast(t.w, "a", { slot: 2, angle: 0 });
-    const hitMs = (stopAt(1300, m.mc.def.radius) / 500) * 1000;
+    const hitMs = (stopAt(1300, m.mc.def.radius, m.m.kind) / 500) * 1000;
     advance(t, hitMs - 1);
     expect(t.dmgs).toEqual([]);
     advance(t, 2);
@@ -380,7 +383,7 @@ describe("cast bolt: bắn", () => {
     const a = mon(t, 1200, 1000);
     const b = mon(t, 1350, 1000);
     cast(t.w, "a", { slot: 2, angle: 0 });
-    const tA = (stopAt(1200, a.mc.def.radius) / 500) * 1000;
+    const tA = (stopAt(1200, a.mc.def.radius, a.m.kind) / 500) * 1000;
     advance(t, tA + 1);
     expect(dmgTo(t, a.id)).toHaveLength(1);
     expect(dmgTo(t, b.id)).toEqual([]);
@@ -396,13 +399,13 @@ describe("cast bolt: bắn", () => {
     const b = mon(t, 1300, 1100);
     cast(t.w, "a", { slot: 2, angle: 0 });
     expect(pbolts(t)).toHaveLength(1);
-    const tA = (stopAt(1300, a.mc.def.radius) / 500) * 1000;
+    const tA = (stopAt(1300, a.mc.def.radius, a.m.kind) / 500) * 1000;
     advance(t, tA - 5);
     expect(pbolts(t)).toHaveLength(1);
     advance(t, 10);
     expect(pbolts(t)).toHaveLength(2);
     const seg = pbolts(t)[1];
-    expect(seg.x).toBe(Math.round(1000 + stopAt(1300, a.mc.def.radius)));
+    expect(seg.x).toBe(Math.round(1000 + stopAt(1300, a.mc.def.radius, a.m.kind)));
     expect(seg.y).toBe(1000);
     expect(seg.angle).toBeGreaterThan(0); // quay xuống phía b (y lớn hơn)
     expect(dmgTo(t, a.id)).toHaveLength(1);
@@ -531,8 +534,8 @@ describe("cast bolt: dữ liệu sai và thứ tự việc hẹn giờ", () => {
     const b = mon(t, 1300, 1000);
     const c = mon(t, 1300, 1090);
     cast(t.w, "a", { slot: 2, angle: 0 });
-    const tA = (stopAt(1150, a.mc.def.radius) / 500) * 1000;
-    const tB = (stopAt(1300, b.mc.def.radius) / 500) * 1000;
+    const tA = (stopAt(1150, a.mc.def.radius, a.m.kind) / 500) * 1000;
+    const tB = (stopAt(1300, b.mc.def.radius, b.m.kind) / 500) * 1000;
     advance(t, tA + 1);
     expect(dmgTo(t, a.id)).toHaveLength(1); // a trúng SỚM, trước khi tới b / chỗ nảy
     expect(dmgTo(t, b.id)).toEqual([]);

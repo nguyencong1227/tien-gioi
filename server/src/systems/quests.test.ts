@@ -375,6 +375,11 @@ describe("chuỗi nhiệm vụ chính (#19)", () => {
             standAt(p, s.npcId);
             talk(w, "a", s.npcId);
             break;
+          case "sit":
+            // Giả lập ngồi đủ số giây (máy chủ đếm giây là logic bước 2); refresh để advance bước
+            c.quests.active.find((a) => a.id === id)!.count = s.seconds;
+            refreshQuests(w, "a");
+            break;
           case "reachRealm":
             // Giả lập tu luyện tới mốc (đột phá / đả tọa nằm ở hệ thống khác)
             if (stepOf(p.realm, p.tier) < stepOf(s.realm, s.tier)) {

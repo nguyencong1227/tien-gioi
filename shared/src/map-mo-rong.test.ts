@@ -1,0 +1,103 @@
+import { describe, expect, it } from "vitest";
+import { CROWD_MAX_FACTOR, crowdFactor } from "./crowd";
+import { GameMap, MAPS, T, TILE, type MapDef, type OuterZoneDef } from "./map";
+
+const co = (w: number): Uint8Array =>
+  Uint8Array.from({ length: w * w }, (_, i) =>
+    i % w === 0 || i % w === w - 1 || i < w || i >= w * (w - 1) ? T.Rock : T.Grass,
+  );
+const def = (w: number, them: Partial<MapDef> = {}): MapDef => ({
+  id: "mau_rong",
+  name: "Mẫu",
+  seed: 1,
+  w,
+  h: w,
+  town: { cx: 20, cy: 20, r: 4 },
+  tiles: co(w),
+  ...them,
+});
+const CORE = { x: 0, y: 0, w: 40, h: 40 };
+const vung = (them: Partial<OuterZoneDef> = {}): OuterZoneDef => ({
+  monster: "lang",
+  shape: "rect",
+  x: 45 * TILE,
+  y: 5 * TILE,
+  w: 10 * TILE,
+  h: 10 * TILE,
+  count: 5,
+  ...them,
+});
+const dung = (them: Partial<MapDef>) => () => new GameMap(def(64, { core: CORE, ...them }));
+
+describe("vùng lõi (mục 131)", () => {
+  const cu = new GameMap(def(40));
+  const moi = new GameMap(def(64, { core: CORE }));
+
+  it("nới bản đồ có core thì độ nguy hiểm và vòng nguy hiểm ở phần cũ giữ nguyên", () => {
+    for (let y = 16; y < 40 * TILE; y += 3 * TILE)
+      for (let x = 16; x < 40 * TILE; x += 3 * TILE)
+        expect(moi.dangerAt(x, y), `${x},${y}`).toBe(cu.dangerAt(x, y));
+    expect(moi.dangerRadius(0.5)).toBe(cu.dangerRadius(0.5));
+  });
+
+  it("inCore đúng ở mép, ra ngoài lõi độ nguy hiểm tăng tiếp tới trần 1", () => {
+    expect(moi.inCore(40 * TILE, 20 * TILE)).toBe(false);
+    expect(moi.inCore(40 * TILE - 1, 20 * TILE)).toBe(true);
+    expect(cu.inCore(40 * TILE, 20 * TILE)).toBe(true);
+    expect(cu.corePx).toEqual({ x: 0, y: 0, w: 40 * TILE, h: 40 * TILE });
+    expect(moi.dangerAt(63 * TILE, 20 * TILE)).toBe(1);
+  });
+
+  it("core sai thì không dựng được", () => {
+    for (const core of [
+      { x: 0, y: 0, w: 65, h: 40 },
+      { x: -1, y: 0, w: 40, h: 40 },
+      { x: 0, y: 0, w: 39.5, h: 40 },
+      { x: 24, y: 0, w: 40, h: 40 },
+    ])
+      expect(dung({ core }), JSON.stringify(core)).toThrow(/core/);
+  });
+});
+
+describe("vùng quái mở rộng và điểm dịch chuyển", () => {
+  it("vùng hợp lệ dựng được, không đổi monsterCap hay spawnZones", () => {
+    const m = dung({ outerZones: [vung()] })();
+    expect(m.outerZones).toHaveLength(1);
+    expect(m.spawnZonesOf("lang")).toHaveLength(0);
+  });
+
+  it("vùng sai thì không dựng được", () => {
+    expect(() => new GameMap(def(64, { outerZones: [vung()] }))).toThrow(/core/);
+    expect(dung({ outerZones: [vung({ x: 39 * TILE })] })).toThrow(/ngoài vùng lõi/);
+    expect(dung({ outerZones: [vung({ x: 60 * TILE })] })).toThrow(/trong bản đồ/);
+    expect(dung({ outerZones: [vung({ count: 0 })] })).toThrow(/count/);
+    expect(dung({ outerZones: [vung({ monster: "constructor" })] })).toThrow(/loại quái lạ/);
+    expect(dung({ outerZones: [vung({ monster: "hac_giao" })] })).toThrow(/trùm/);
+  });
+
+  it("điểm dịch chuyển: tra theo id, id lạ là undefined, sai thì không dựng được", () => {
+    const p = { id: "d1", name: "Một", x: 50 * TILE, y: 50 * TILE };
+    const m = dung({ waypoints: [p] })();
+    expect(m.waypoint("d1")).toEqual(p);
+    expect(m.waypoint("d2")).toBeUndefined();
+    expect(m.waypoint(1)).toBeUndefined();
+    expect(dung({ waypoints: [p, p] })).toThrow(/trùng/);
+    expect(dung({ waypoints: [{ ...p, x: 8 }] })).toThrow(/ô chặn/);
+    expect(dung({ waypoints: [{ ...p, x: NaN }] })).toThrow(/hữu hạn/);
+  });
+
+  it("id điểm dịch chuyển không trùng giữa các bản đồ", () => {
+    const ids = MAPS.flatMap((d) => (d.waypoints ?? []).map((w) => w.id));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe("quái theo số người", () => {
+  it("tới 8 người là 1, tăng đều tới trần ở 20 người", () => {
+    for (const n of [0, 1, 8, -3, NaN]) expect(crowdFactor(n)).toBe(1);
+    expect(crowdFactor(14)).toBeCloseTo(1.7);
+    expect(crowdFactor(20)).toBeCloseTo(CROWD_MAX_FACTOR);
+    expect(crowdFactor(500)).toBeCloseTo(CROWD_MAX_FACTOR);
+    expect(crowdFactor(9)).toBeGreaterThan(1);
+  });
+});

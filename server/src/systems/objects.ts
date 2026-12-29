@@ -10,11 +10,13 @@
 //  Trần (`SKILL_LIMITS.persistPerPlayerMax` mỗi người, `persistPerRoomMax` mỗi phòng, thêm trần theo loại: 3 vùng / 3 bẫy / 1 hào quang / 2 tượng): vượt thì vật thể CŨ NHẤT cùng loại / của người đó /
 //  của phòng bị đẩy ra (`fxEnd` `gone`). Chủ chết / rời phòng / qua cổng / vào bí cảnh (không còn trong phòng này) / hồn lìa xác / Hoàng Tuyền thì vật thể của họ tan (`fxEnd` `gone`).
 //  Băng thông: MỘT `fx` lúc dựng và (chỉ khi KẾT THÚC SỚM) MỘT `fxEnd`; tác dụng theo nhịp `nextAt` (bẫy đã hoạt động quét mỗi `TRAP_SCAN_MS`, không mỗi tick); không có vật thể thì thoát ngay. Không `Math.random` ở đây.
-import { SKILL_LIMITS, type SkillDef } from "@tien-gioi/shared";
+import { SKILL_LIMITS, bodyInCircle, monsterBody, type SkillDef } from "@tien-gioi/shared";
 import type { World } from "../world";
 
 /** Bẫy ĐÃ hoạt động quét quái mỗi chừng này (ms), không mỗi tick: đủ nhạy (quái chạy ~ vài px mỗi 100 ms) mà đỡ tốn khi nhiều bẫy chờ. */
 export const TRAP_SCAN_MS = 100;
+/** Cận trên nửa cạnh hộp thân quái (px), chỉ dùng lọc thô. */
+export const BODY_SLACK = 128;
 
 /** Trần theo LOẠI mỗi người (mục 3 của kế hoạch). */
 export const PERSIST_KIND_MAX = { zone: 3, trap: 3, aura: 1, totem: 2 } as const;
@@ -168,17 +170,17 @@ export function placeObject(
   return "ok";
 }
 
-/** Id các quái có thân (tâm + bán kính quái) chạm vòng tròn (x, y, r); `nearest` chỉ lấy MỘT con gần nhất. Gom trước rồi mới tác dụng: hạ quái xoá nó khỏi bảng trong lúc duyệt. */
+/** Id các quái có THÂN ĐANG THẤY chạm vòng tròn (x, y, r) (mục 128); `nearest` chỉ lấy MỘT con có tâm gần nhất. Gom trước rồi mới tác dụng: hạ quái xoá nó khỏi bảng trong lúc duyệt. */
 function monstersIn(w: World, x: number, y: number, r: number, nearest: boolean): string[] {
   const out: string[] = [];
   let best = Infinity;
   w.state.monsters.forEach((mon, id) => {
     const mc = w.mctrl.get(id);
     if (!mc) return;
-    const lim = r + mc.def.radius;
-    if (Math.abs(mon.x - x) > lim || Math.abs(mon.y - y) > lim) return;
+    // lọc thô: thân vẽ không bao giờ rộng quá `BODY_SLACK` quanh tâm (đỡ dựng hộp cho quái ở xa)
+    if (Math.abs(mon.x - x) > r + BODY_SLACK || Math.abs(mon.y - y) > r + BODY_SLACK) return;
+    if (!bodyInCircle(monsterBody(mon.kind, mon.x, mon.y, mc.def.radius), x, y, r)) return;
     const d = Math.hypot(mon.x - x, mon.y - y);
-    if (d > lim) return;
     if (!nearest) out.push(id);
     else if (d < best) {
       best = d;

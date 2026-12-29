@@ -23,6 +23,31 @@ export const MEDITATE = {
   mpRegenPct: 0.1,
 };
 
+/**
+ * Hồi phục chậm lại từ Luyện Khí tầng 5 (mục 130). "Giao chiến" = đánh trúng quái / người hoặc bị đánh. Dưới mốc này giữ tốc độ cũ (`MEDITATE`, trong trấn 8 %/giây);
+ * đứng ngoài trấn không đả tọa thì mọi cảnh giới giữ nguyên.
+ */
+export const SLOW_RECOVERY = {
+  /** Mốc áp dụng: cảnh giới 1 (Luyện Khí) tầng chỉ số 4 (tầng 5) trở lên */
+  fromRealm: 1,
+  fromTier: 4,
+  /** Trong trấn, không đả tọa: tỉ lệ khí huyết mỗi giây, chỉ sau `townCalmMs` không giao chiến */
+  townHpPct: 0.02,
+  townCalmMs: 10_000,
+  /** Đả tọa: tỉ lệ khí huyết / linh lực mỗi giây, chỉ sau `meditateCalmMs` không giao chiến (trước đó vẫn ngồi và tích tu vi) */
+  meditateHpPct: 0.03,
+  meditateMpPct: 0.05,
+  meditateCalmMs: 8_000,
+} as const;
+
+/** Người ở cảnh giới / tầng này có theo luật hồi phục chậm không. */
+export function slowRecovery(realm: number, tier: number): boolean {
+  return (
+    realm > SLOW_RECOVERY.fromRealm ||
+    (realm === SLOW_RECOVERY.fromRealm && tier >= SLOW_RECOVERY.fromTier)
+  );
+}
+
 /** Tu vi mỗi giây khi đả tọa. Chậm hơn săn quái cùng cấp (xem docs/CAN_BANG.md), dùng để nghỉ và hồi phục. */
 export function meditateExpPerSec(realm: number, tier: number): number {
   const t = MEDITATE.secPerBar;
@@ -2255,7 +2280,7 @@ export const MONSTERS: MonsterKind[] = [
     id: "bach_sat_ho_vuong",
     name: "Bạch Sát Hổ Vương",
     minDanger: 0.9,
-    hp: 232000,
+    hp: 295000,
     atk: 420,
     speed: 128,
     radius: 22,
@@ -2279,7 +2304,7 @@ export const MONSTERS: MonsterKind[] = [
     id: "u_hung_vuong",
     name: "U Hùng Vương",
     minDanger: 0.9,
-    hp: 123000,
+    hp: 156000,
     atk: 200,
     speed: 100,
     radius: 30,
@@ -2635,6 +2660,10 @@ export interface ChatOut {
    * (máy chủ mới hơn client). Chỉ hiện khi cờ `?social=1` bật (đến khi M9 phát hành).
    */
   titleId?: string;
+}
+/** Tin RIÊNG `recovery`: còn bao lâu (ms) nữa khí huyết / linh lực mới hồi vì vừa giao chiến (mục 130); 0 = không còn bị chặn. */
+export interface RecoveryMsg {
+  waitMs: number;
 }
 export interface ToastMsg {
   text: string;

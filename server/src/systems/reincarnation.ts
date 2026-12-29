@@ -30,6 +30,7 @@ import { sendQuests } from "./quests";
 import { sendFinalChoiceState } from "./final-choice";
 import { byId } from "./lookup";
 import { rebirthSkills, sendSkills } from "./skills";
+import { sendThanThuc } from "./than-thuc";
 import { sendWallet } from "./wallet";
 
 /** Trang bị có thể giữ lại qua kiếp: đang mặc + trong túi (mỗi món một phần tử; trang bị luôn có số lượng 1). */
@@ -127,7 +128,7 @@ export function beginLimbo(w: World, sid: string, p: Player, c: PlayerCtrl) {
   c.life = emptyLife(); // kiếp mới: tuổi về START_AGE (ageMy 0), chưa ngoài trấn
   c.origin = "pham_gia";
   c.mult = originMult("pham_gia");
-  c.frac = { hp: 0, mp: 0, exp: 0, expAt: 0 };
+  c.frac = { hp: 0, mp: 0, exp: 0, expAt: 0, sit: 0 };
   applyStats(p, true, c.mult);
   w.events.toast(sid, { text: "Ngươi đã chết. Linh hồn về Hoàng Tuyền...", tone: "bad" });
   sendFinalChoiceState(w, sid); // gục: sổ nhiệm vụ vừa xoá nên `canChoose` về false; luôn báo để client đang giữ `canChoose = true` cũ (hộp / nút HUD) không bị lệch (#1703 lát 10-E, B xin)
@@ -201,6 +202,7 @@ export function applyRebirth(
   sendFinalChoiceState(w, sid); // kiếp mới: sổ nhiệm vụ trống nên `canChoose` về false và hộp chọn (nếu đang mở ở client) phải đóng; luôn gửi (một tin nhỏ mỗi lần đầu thai) vì client có thể đang giữ `canChoose = true` cũ (#1703 lát 10-E)
   sendSkills(w, sid, true); // sổ chiêu kiếp mới: điểm luyện trắng (`{}`), client bỏ thanh cũ
   sendWallet(w, sid);
+  sendThanThuc(w, sid); // đoạt xá: kiếp mới chỉ còn phần giữ lại (quy đổi trước khi phòng lưu hồ sơ)
   w.events.reborn(sid, { kiep: c.soul.kiep });
   w.events.sys(`${p.name} luân hồi, bước vào kiếp thứ ${c.soul.kiep}.`);
 }

@@ -21,6 +21,7 @@ import { tickAmbush, trackAmbushWalk } from "./ambush";
 import { tickKyNgo } from "./ky-ngo";
 import { tickArena } from "./arena";
 import { tickWorldBoss } from "./world-boss";
+import { tickTheCuc } from "./the-cuc";
 import { tickHiddenZones } from "./hidden-zone";
 import { sendLifeIfChanged } from "./tho-nguyen-msg";
 import { ageFromMy, greyLevelOf, thoMinutesPerYear } from "@tien-gioi/shared";
@@ -77,6 +78,7 @@ export function tickWorld(w: World, dtMs: number) {
   tickSect(w);
   tickArena(w, dtMs); // đấu trường chặn đường (mục 52): chỉ phòng đấu trường, phòng thường thoát ngay
   tickWorldBoss(w); // trùm thế giới theo giờ (M9.4): mọi phòng gọi, sổ chỉ cho một lần mỗi nhịp làm việc; không có lịch thì thoát ngay
+  tickTheCuc(w); // thế cục (mục 121 B2): cờ tắt thì thoát ngay
   tickAmbush(w, dtMs); // hộp thoại chặn đường: hết giờ / huỷ / đóng băng khi hồn lìa xác (không có hộp thoại nào thì thoát ngay)
   tickHiddenZones(w); // vùng ẩn: phòng không có vùng thì thoát ngay
   w.interest.update(w); // sau cùng: dựa trên vị trí mới của tick này

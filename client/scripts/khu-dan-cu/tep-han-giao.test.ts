@@ -48,6 +48,22 @@ describe("tệp Tiled Hàn Giao Lĩnh", () => {
     }
   });
 
+  it("`core`, `outerZones`, `waypoints` (mục 131) qua bộ kiểm của `GameMap`; bãi trong lõi nằm gọn trong lõi", () => {
+    const s = soLieu();
+    const ngoai = s.vungQuai.filter((v) => v.ngoaiLoi);
+    expect(ngoai).toHaveLength(6); // loài và số con Dev D chốt: tạm mượn một loài thường
+    const m = new GameMap({
+      ...mapDefFromTiled(tepBanDo(), TILE),
+      core: s.core,
+      outerZones: ngoai.map(({ shape, x, y, w, h }) => ({ monster: "lang", shape, x, y, w, h, count: 1 })), // prettier-ignore
+      waypoints: s.dichChuyen,
+    });
+    for (const v of s.vungQuai.filter((z) => !z.ngoaiLoi))
+      for (const [x, y] of [[v.x, v.y], [v.x + v.w - 1, v.y + v.h - 1]] as const) expect(m.inCore(x, y), v.ten).toBe(true); // prettier-ignore
+    expect(m.waypoint("han_giao_trai")).toBeDefined();
+    for (const p of s.dichChuyen) expect(p.id).toMatch(/^han_giao_[a-z_]+$/);
+  });
+
   it("gộp ô: phủ đúng tập ô, không chồng", () => {
     const f = (x: number, y: number) => (x + y * 3) % 5 < 3 || y === 4;
     const dem = new Map<string, number>();

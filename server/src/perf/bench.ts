@@ -202,6 +202,8 @@ export function runBench(
         ambushEnd: () => {},
         ambushState: () => {},
         kyNgoOffer: () => {},
+        thanThuc: () => {},
+        theCuc: () => {},
         worldBoss: () => {},
         finalChoiceState: () => {},
         wardrobe: () => {},
@@ -237,7 +239,7 @@ export function runBench(
       } else {
         for (;;) {
           const a = Math.random() * Math.PI * 2;
-          const r = w.map.townPx.r + 80 + Math.random() * (w.map.worldW * 0.45 - w.map.townPx.r);
+          const r = w.map.townPx.r + 80 + Math.random() * (w.map.corePx.w * 0.45 - w.map.townPx.r);
           const x = w.map.townPx.x + Math.cos(a) * r;
           const y = w.map.townPx.y + Math.sin(a) * r;
           if (!w.map.circleBlocked(x, y, 12) && w.map.dangerAt(x, y) < 0.9) {
@@ -579,6 +581,8 @@ export function runMultiMapBench(
           ambushEnd: () => {},
           ambushState: () => {},
           kyNgoOffer: () => {},
+          thanThuc: () => {},
+          theCuc: () => {},
           worldBoss: () => {},
           finalChoiceState: () => {},
           wardrobe: () => {},
@@ -611,7 +615,8 @@ export function runMultiMapBench(
         } else {
           for (;;) {
             const a = Math.random() * Math.PI * 2;
-            const r = w.map.townPx.r + 80 + Math.random() * (w.map.worldW * 0.45 - w.map.townPx.r);
+            const r =
+              w.map.townPx.r + 80 + Math.random() * (w.map.corePx.w * 0.45 - w.map.townPx.r);
             const x = w.map.townPx.x + Math.cos(a) * r;
             const y = w.map.townPx.y + Math.sin(a) * r;
             if (!w.map.circleBlocked(x, y, 12) && w.map.dangerAt(x, y) < 0.9) {

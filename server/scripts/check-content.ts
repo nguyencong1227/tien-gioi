@@ -27,7 +27,11 @@ import {
   bossViolations,
   cosmeticViolations,
   itemSourceViolations,
+  KY_NGO_EVENTS,
+  kyNgoViolations,
   MAPS,
+  THE_CUC_EVENTS,
+  theCucViolations,
   monsterArtViolations,
   noiDungCheoViolations,
   portalLinkViolations,
@@ -52,6 +56,16 @@ interface Check {
 }
 
 export const CHECKS: readonly Check[] = [
+  {
+    func: "theCucViolations",
+    name: "thế cục (THE_CUC_EVENTS)",
+    file: "shared/src/the-cuc-data.ts",
+    run: () =>
+      theCucViolations(
+        THE_CUC_EVENTS,
+        MAPS.map((m) => m.id),
+      ),
+  },
   {
     func: "skillViolations",
     name: "chiêu thức (LEARNABLE_SKILLS)",
@@ -144,6 +158,13 @@ export const CHECKS: readonly Check[] = [
     file: "shared/src/quest-caps.ts",
     run: () => questSideCapViolations(),
   },
+  {
+    // Phần 1 #1200 (B1 lát 4, #3429): khung kỳ ngộ dọc đường — luật cứng (KHÔNG mất kiếp / tụt cảnh giới / lấy đồ).
+    func: "kyNgoViolations",
+    name: "kỳ ngộ dọc đường (KY_NGO_EVENTS)",
+    file: "shared/src/ky-ngo-data.ts",
+    run: () => kyNgoViolations(KY_NGO_EVENTS),
+  },
 ];
 
 /**
@@ -152,10 +173,6 @@ export const CHECKS: readonly Check[] = [
  * định mỗi tên hoặc ở `CHECKS` hoặc ở đây — để hàm kiểm mới của D / E / G KHÔNG lọt khỏi `check:content` mà không ai biết.
  */
 export const EXCLUDED_VIOLATION_FUNCS: ReadonlyArray<{ func: string; why: string }> = [
-  {
-    func: "kyNgoViolations",
-    why: "chưa có bảng kỳ ngộ dọc đường (B1 lát 4); PR thêm bảng PHẢI chuyển dòng này sang CHECKS; hiện kiểm trong shared/src/ky-ngo.test.ts",
-  },
   {
     func: "doatXaViolations",
     why: "chưa có bảng sự kiện đoạt xá (dữ liệu DX-1 / DX-3 là #3407); PR thêm bảng PHẢI chuyển dòng này sang CHECKS; hiện kiểm trong shared/src/doat-xa.test.ts",
