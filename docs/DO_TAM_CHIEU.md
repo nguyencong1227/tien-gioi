@@ -30,6 +30,10 @@ Cột từ trái: phải, xuống phải, xuống, xuống trái, trái, lên tr
 
 Hàng 1, 3 là trước, hàng 2, 4 là sau; dải xanh là bề ngang máy chủ xét.
 
+![Hình đứng trước và sau](screenshots/muc-128/hinh-dung.webp)
+
+Hình đứng (chuông, núi, đầu lâu) khi đánh ngang, lên, xuống, chéo lên; mỗi cặp là trước rồi sau (viền vàng). Xanh là vùng trúng, chấm trắng là chân người đánh.
+
 ## Còn lệch
 
 - **Tia, lao, đạn:** đã thu bề ngang về quầng lố khoảng 6 px mỗi bên (`dep` trong `manifest.json`, A chốt ở #3461), không thu quá 0,6 lần để còn ra hình; đạn chỉ thu lúc bay, khung trúng giữ cỡ thật. Còn lố nhiều nhất là `loi_dinh_nhat_miet` (37 px, sét dựng đứng trên đường đánh; cần vẽ lại tờ này).
