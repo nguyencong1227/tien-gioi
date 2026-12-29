@@ -82,26 +82,40 @@ function clampStat(v: number, max: number): number {
   return Number.isFinite(v) ? Math.max(0, Math.min(max, v)) : 0;
 }
 
-/** Tổng Thần thức = nền cảnh giới + phần cộng, kẹp [0, `THAN_THUC_MAX`] (mục 6.1). */
+/**
+ * Tổng Thần thức = nền cảnh giới + phần cộng, kẹp [0, `THAN_THUC_MAX`] (mục 6.1). `added` là PHẦN CỘNG `>= 0`: âm / không hữu hạn coi là 0 để KHÔNG bao giờ
+ * kéo tổng tụt dưới nền cảnh giới (khác cách cũ: `added` NaN / âm trả 0, MẤT nền).
+ */
 export function totalThanThuc(realm: number, added: number): number {
-  return clampStat(thanThucBase(realm) + added, THAN_THUC_MAX);
+  const a = Number.isFinite(added) && added > 0 ? added : 0;
+  return clampStat(thanThucBase(realm) + a, THAN_THUC_MAX);
 }
 
-/** Tổng Đạo tâm = nền + phần cộng, kẹp [0, `DAO_TAM_MAX`] (mục 6.1). */
+/**
+ * Tổng Đạo tâm = nền + phần cộng, kẹp [0, `DAO_TAM_MAX`] (mục 6.1). `added` âm / không hữu hạn coi là 0 để giữ nền `DAO_TAM_BASE` (không tụt về 0).
+ */
 export function totalDaoTam(added: number): number {
-  return clampStat(daoTamBase() + added, DAO_TAM_MAX);
+  const a = Number.isFinite(added) && added > 0 ? added : 0;
+  return clampStat(daoTamBase() + a, DAO_TAM_MAX);
 }
 
 // ===== Làm sạch từ tệp lưu / client (KHÔNG TIN) =====
 
-/** Số hữu hạn trong khoảng [0, max], sai kiểu = 0; dùng cho phần cộng đến từ tệp lưu / tin nhắn. */
+/**
+ * Số hữu hạn trong khoảng [0, max], sai kiểu = 0; dùng cho phần cộng đến từ tệp lưu / tin nhắn. **Làm tròn XUỐNG về SỐ NGUYÊN** (A chốt PR #3420: "mọi phần cộng là số nguyên, sanitize cũng floor") để tệp lưu luôn gọn, KHÔNG dính thập phân.
+ */
 function clampAdded(v: unknown, max: number): number {
-  return typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, v)) : 0;
+  return typeof v === "number" && Number.isFinite(v)
+    ? Math.max(0, Math.min(max, Math.floor(v)))
+    : 0;
 }
+
+/** Giống `own()` ở các tệp tin nhắn `shared/` (#3410): đọc thuộc tính chính chủ, KHÔNG dính thuộc tính thừa kế (vd `constructor`). */
+const hasOwn = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k);
 
 /**
  * Đọc phần cộng hai chỉ số từ tệp lưu (KHÔNG TIN file, mục 6.1: "đọc từ tệp lưu qua hàm làm sạch"). Luôn trả đối số hợp lệ:
- * `thanThuc` / `daoTam` kẹp [0, trần], sai kiểu / thiếu = 0 (nhân vật cũ -> 0, tự nhận nền). Server có thể KHÔNG ghi khi cả hai = 0 để tệp gọn.
+ * `thanThuc` / `daoTam` kẹp [0, trần], thiếu / sai kiểu / không phải thuộc tính chính chủ = 0 (nhân vật cũ -> 0, tự nhận nền). Server có thể KHÔNG ghi khi cả hai = 0 để tệp gọn.
  */
 export function sanitizeThanThucData(raw: unknown): ThanThucData {
   const r =
@@ -109,26 +123,26 @@ export function sanitizeThanThucData(raw: unknown): ThanThucData {
       ? (raw as Record<string, unknown>)
       : {};
   return {
-    thanThuc: clampAdded(r.thanThuc, THAN_THUC_MAX),
-    daoTam: clampAdded(r.daoTam, DAO_TAM_MAX),
+    thanThuc: hasOwn(r, "thanThuc") ? clampAdded(r.thanThuc, THAN_THUC_MAX) : 0,
+    daoTam: hasOwn(r, "daoTam") ? clampAdded(r.daoTam, DAO_TAM_MAX) : 0,
   };
 }
 
 // ===== Trần ngày =====
 
 /**
- * Áp trần ngày (mục 6.1 ràng buộc 2) cho MỘT lần cộng: `fromSource` (từ một nguồn) bị chặn ở `DOAT_XA_GAIN_PER_SOURCE`; tổng trong ngày
- * (`gainedToday` + phần được chấp nhận) không quá `DOAT_XA_GAIN_PER_STAT`. Trả về phần THỰC cộng vào (>= 0); server cộng dồn vào `gainedToday`
- * sau khi áp. `gainedToday` / `fromSource` không hữu hạn coi là 0.
+ * Áp trần ngày (mục 6.1 ràng buộc 2: "mỗi nguồn +2, mỗi chỉ số tổng +5") cho MỘT lần cộng `amount`: kết quả = `min(amount, 2 - sourceToday, 5 - statToday)`, không
+ * âm. `sourceToday` (đã cộng từ **NGUỒN NÀY** hôm nay) chặn trần nguồn `DOAT_XA_GAIN_PER_SOURCE`; `statToday` (đã cộng TỔNG cho chỉ số hôm nay) chặn trần tổng
+ * `DOAT_XA_GAIN_PER_STAT`. Trả về phần THỰC cộng vào (>= 0); server cộng dồn vào `sourceToday` / `statToday` sau khi áp. **Fail-closed:** đầu vào rác (không hữu
+ * hạn) trả `0` — KHÔNG mở lại cả phòng trần ngày (khác cách cũ: `gainedToday` rác cho thêm đầy trần).
  */
-export function dailyGainAllowed(gainedToday: number, fromSource: number): number {
-  const perSource = Number.isFinite(fromSource)
-    ? Math.max(0, Math.min(DOAT_XA_GAIN_PER_SOURCE, fromSource))
-    : 0;
-  const room = Number.isFinite(gainedToday)
-    ? Math.max(0, DOAT_XA_GAIN_PER_STAT - gainedToday)
-    : DOAT_XA_GAIN_PER_STAT;
-  return Math.min(perSource, room);
+export function dailyGainAllowed(statToday: number, sourceToday: number, amount: number): number {
+  if (!Number.isFinite(statToday) || !Number.isFinite(sourceToday) || !Number.isFinite(amount)) {
+    return 0;
+  }
+  const sourceRoom = Math.max(0, DOAT_XA_GAIN_PER_SOURCE - sourceToday);
+  const statRoom = Math.max(0, DOAT_XA_GAIN_PER_STAT - statToday);
+  return Math.max(0, Math.min(amount, sourceRoom, statRoom));
 }
 
 // ===== Giữ lại qua kiếp =====
@@ -140,11 +154,11 @@ export function rebirthThanThuc(): number {
 
 /**
  * Đạo tâm khi sang kiếp: GIỮ `DAO_TAM_REBIRTH_KEEP_RATE` (20%) phần cộng, tối đa `DAO_TAM_REBIRTH_KEEP_MAX` (10), mục 6.1.
- * Phần cộng <= 0 / không hữu hạn -> 0.
+ * Phần cộng <= 0 / không hữu hạn -> 0. **Làm tròn XUỐNG về SỐ NGUYÊN** (A chốt trên PR #3420): mọi phần cộng đều là số nguyên, nên kết quả giữ nguyên để tệp lưu X3 / hiển thị X6 KHÔNG dính đuôi nhiễu IEEE-754 (vd 7 × 0,2 = 1,4000000000000001 -> floor = 1).
  */
 export function rebirthDaoTam(added: number): number {
   if (!Number.isFinite(added) || added <= 0) return 0;
-  return Math.min(DAO_TAM_REBIRTH_KEEP_MAX, added * DAO_TAM_REBIRTH_KEEP_RATE);
+  return Math.floor(Math.min(DAO_TAM_REBIRTH_KEEP_MAX, added * DAO_TAM_REBIRTH_KEEP_RATE));
 }
 
 // ===== Bế tử quan =====
@@ -173,6 +187,7 @@ export interface ThanThucSyncMsg {
 }
 
 function numField(raw: Record<string, unknown>, key: string): number | undefined {
+  if (!hasOwn(raw, key)) return undefined;
   const v = raw[key];
   return typeof v === "number" && Number.isFinite(v) ? v : undefined;
 }

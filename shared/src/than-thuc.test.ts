@@ -6,6 +6,7 @@ import {
   betuQuanBonus,
   dailyGainAllowed,
   DAO_TAM_BASE,
+  DAO_TAM_MAX,
   DAO_TAM_REBIRTH_KEEP_MAX,
   DAO_TAM_REBIRTH_KEEP_RATE,
   DOAT_XA_GAIN_PER_SOURCE,
@@ -20,17 +21,23 @@ import {
   THAN_THUC_MAX,
   THAN_THUC_REBIRTH_KEEP,
   THAN_THUC_MSG,
+  thanThucBase,
   totalDaoTam,
   totalThanThuc,
 } from "./than-thuc";
 
 describe("nền theo cảnh giới (mục 6.1)", () => {
   it("Thần thức nền = min(60, 10 + 5 × bậc cảnh giới)", () => {
-    expect(thanThucBaseValue(0)).toBe(10); // Phàm Nhân
-    expect(thanThucBaseValue(1)).toBe(15); // Luyện Khí
-    expect(thanThucBaseValue(2)).toBe(20); // Trúc Cơ
-    expect(thanThucBaseValue(5)).toBe(35); // Hóa Thần
-    expect(thanThucBaseValue(9)).toBe(55); // Độ Kiếp (vẫn < trần 60)
+    expect(thanThucBase(0)).toBe(10); // Phàm Nhân
+    expect(thanThucBase(1)).toBe(15); // Luyện Khí
+    expect(thanThucBase(2)).toBe(20); // Trúc Cơ
+    expect(thanThucBase(5)).toBe(35); // Hóa Thần
+    expect(thanThucBase(9)).toBe(55); // Độ Kiếp (vẫn < trần 60)
+  });
+  it("nền chạm trần 60 từ bậc >= 10 (bậc 9 = 55, bậc 10 = 60)", () => {
+    expect(thanThucBase(10)).toBe(60); // 10 + 5×10 = 60, chạm trần
+    expect(thanThucBase(99)).toBe(THAN_THUC_BASE_CAP); // vượt -> kẹp trần 60
+    expect(THAN_THUC_BASE_CAP).toBe(60);
   });
   it("các hằng nền khớp công thức", () => {
     expect(THAN_THUC_BASE_MIN).toBe(10);
@@ -44,29 +51,26 @@ describe("nền theo cảnh giới (mục 6.1)", () => {
   });
   it("Đạo tâm nền hằng = 20, không phụ cảnh giới", () => {
     expect(DAO_TAM_BASE).toBe(20);
+    expect(DAO_TAM_MAX).toBe(100);
     expect(totalDaoTam(0)).toBe(20);
-    expect(totalDaoTam(0)).toBe(totalDaoTam(0)); // không phụ realm
   });
 });
-
-// Trích xuất để test có thể gọi nền mà không import riêng (kiểm cả hàm + hằng cùng lúc).
-function thanThucBaseValue(realm: number): number {
-  // totalThanThuc(realm, 0) = nền + 0, kẹp — đủ để suy nền khi added = 0.
-  return totalThanThuc(realm, 0);
-}
 
 describe("kẹp tổng 0..100 (mục 6.1)", () => {
   it("tổng = nền + phần cộng, không vượt trần", () => {
     expect(totalThanThuc(2, 5)).toBe(25); // 20 nền + 5
     expect(totalThanThuc(2, 1000)).toBe(THAN_THUC_MAX); // kẹp trên
-    expect(totalDaoTam(1000)).toBe(THAN_THUC_MAX);
+    expect(totalDaoTam(1000)).toBe(DAO_TAM_MAX);
   });
-  it("phần cộng âm không kéo tổng dưới 0", () => {
-    expect(totalThanThuc(2, -50)).toBe(0);
-    expect(totalDaoTam(-999)).toBe(0);
+  it("phần cộng âm / NaN giữ nền (coi là 0, KHÔNG tụt dưới nền — sửa lỗi mất nền)", () => {
+    expect(totalThanThuc(2, -50)).toBe(20); // nền 20, added âm -> coi 0
+    expect(totalDaoTam(-999)).toBe(DAO_TAM_BASE); // nền 20
+    expect(totalThanThuc(2, Number.NaN)).toBe(20); // NaN -> coi 0
+    expect(totalDaoTam(Number.NaN)).toBe(DAO_TAM_BASE);
   });
   it("trần hai chỉ số đều 100", () => {
     expect(THAN_THUC_MAX).toBe(100);
+    expect(DAO_TAM_MAX).toBe(100);
   });
 });
 
@@ -91,32 +95,76 @@ describe("sanitize từ tệp lưu (KHÔNG TIN file)", () => {
       daoTam: 0,
     });
   });
+  it("floor phần cộng thập phân về SỐ NGUYÊN (A chốt PR #3420: mọi phần cộng là số nguyên)", () => {
+    expect(sanitizeThanThucData({ thanThuc: 7.9, daoTam: 3.5 })).toEqual({
+      thanThuc: 7,
+      daoTam: 3,
+    });
+    expect(sanitizeThanThucData({ thanThuc: 0.1, daoTam: 0.9 })).toEqual({
+      thanThuc: 0,
+      daoTam: 0,
+    });
+  });
+  it("KHÔNG đọc thuộc tính thừa kế (hasOwn: chặn prototype pollution)", () => {
+    // `thanThuc` / `daoTam` nằm trên prototype, KHÔNG phải thuộc tính chính chủ -> hasOwn bỏ qua, trả 0.
+    const proto = { thanThuc: 999, daoTam: 888 };
+    const evil = Object.create(proto);
+    expect(sanitizeThanThucData(evil)).toEqual({ thanThuc: 0, daoTam: 0 });
+  });
 });
 
 describe("trần ngày (mỗi nguồn +2, mỗi chỉ số tổng +5)", () => {
-  it("một nguồn bị chặn ở +2", () => {
+  it("hằng trần", () => {
     expect(DOAT_XA_GAIN_PER_SOURCE).toBe(2);
     expect(DOAT_XA_GAIN_PER_STAT).toBe(5);
-    expect(dailyGainAllowed(0, 10)).toBe(2); // nguồn cho +10 -> chỉ được +2
-    expect(dailyGainAllowed(0, 1)).toBe(1);
-    expect(dailyGainAllowed(0, 2)).toBe(2);
   });
-  it("tổng trong ngày không quá +5", () => {
-    expect(dailyGainAllowed(4, 2)).toBe(1); // còn room 1
-    expect(dailyGainAllowed(5, 2)).toBe(0); // đầy rồi
-    expect(dailyGainAllowed(8, 2)).toBe(0); // quá trần (rác) -> 0
+  it("một lần cộng bị chặn ở amount và trần nguồn +2", () => {
+    expect(dailyGainAllowed(0, 0, 10)).toBe(2); // muốn +10 -> chỉ +2 (trần nguồn)
+    expect(dailyGainAllowed(0, 0, 1)).toBe(1);
+    expect(dailyGainAllowed(0, 0, 2)).toBe(2);
   });
-  it("cộng dồn mô phỏng: ba nguồn +2/nguồn dừng ở +5", () => {
-    let today = 0;
-    today += dailyGainAllowed(today, 2); // +2 -> 2
-    today += dailyGainAllowed(today, 2); // +2 -> 4
-    today += dailyGainAllowed(today, 2); // +1 -> 5 (bị chặn room)
-    today += dailyGainAllowed(today, 2); // +0
-    expect(today).toBe(DOAT_XA_GAIN_PER_STAT);
+  it("TRẦN NGUỒN: cùng một nguồn cộng hai lần trong ngày dừng ở +2 (mục 6.1)", () => {
+    let sourceToday = 0;
+    let statToday = 0;
+    const a1 = dailyGainAllowed(statToday, sourceToday, 2); // +2 -> source 2, stat 2
+    sourceToday += a1;
+    statToday += a1;
+    const a2 = dailyGainAllowed(statToday, sourceToday, 2); // nguồn đã +2 -> +0
+    sourceToday += a2;
+    statToday += a2;
+    expect(a1).toBe(2);
+    expect(a2).toBe(0);
+    expect(sourceToday).toBe(2); // nguồn này chỉ được +2 (KHÔNG +4)
+    expect(statToday).toBe(2); // KHÔNG phải +4 (lỗi cũ: dailyGainAllowed chỉ kẹp một lần gọi)
   });
-  it("nguồn âm / rác -> 0", () => {
-    expect(dailyGainAllowed(0, -5)).toBe(0);
-    expect(dailyGainAllowed(Number.NaN, 2)).toBe(2); // gainedToday rác -> room đầy trần
+  it("TRẦN TỔNG: tổng trong ngày không quá +5 (ba nguồn KHÁC nhau)", () => {
+    let statToday = 0;
+    const a1 = dailyGainAllowed(statToday, 0, 2); // nguồn mới: +2 -> 2
+    statToday += a1;
+    const a2 = dailyGainAllowed(statToday, 0, 2); // +2 -> 4
+    statToday += a2;
+    const a3 = dailyGainAllowed(statToday, 0, 2); // room tổng còn 1 -> +1 -> 5
+    statToday += a3;
+    const a4 = dailyGainAllowed(statToday, 0, 2); // đầy -> +0
+    statToday += a4;
+    expect(a1 + a2 + a3 + a4).toBe(DOAT_XA_GAIN_PER_STAT);
+    expect(statToday).toBe(5);
+  });
+  it("trần tổng: còn room 1 khi tổng đã +4", () => {
+    expect(dailyGainAllowed(4, 0, 2)).toBe(1); // room tổng 1
+    expect(dailyGainAllowed(5, 0, 2)).toBe(0); // tổng đầy
+    expect(dailyGainAllowed(8, 0, 2)).toBe(0); // tổng quá trần (rác) -> 0
+  });
+  it("trần nguồn chặt hơn trần tổng: nguồn đã +2 dù tổng còn room", () => {
+    expect(dailyGainAllowed(0, 2, 2)).toBe(0); // statRoom = 5 nhưng sourceRoom = 0
+    expect(dailyGainAllowed(3, 2, 5)).toBe(0); // source đầy -> 0 dù tổng còn room 2
+  });
+  it("amount âm / rác -> 0 (fail-closed, KHÔNG mở lại trần ngày)", () => {
+    expect(dailyGainAllowed(0, 0, -5)).toBe(0);
+    expect(dailyGainAllowed(Number.NaN, 0, 2)).toBe(0); // statToday rác -> 0 (KHÔNG cho đầy trần)
+    expect(dailyGainAllowed(0, Number.NaN, 2)).toBe(0); // sourceToday rác -> 0
+    expect(dailyGainAllowed(0, 0, Number.NaN)).toBe(0); // amount rác -> 0
+    expect(dailyGainAllowed(0, 0, Number.POSITIVE_INFINITY)).toBe(0); // amount +∞ -> 0
   });
 });
 
@@ -124,15 +172,15 @@ describe("giữ lại qua kiếp (mục 6.1)", () => {
   it("Thần thức MẤT hết phần cộng", () => {
     expect(THAN_THUC_REBIRTH_KEEP).toBe(0);
     expect(rebirthThanThuc()).toBe(0);
-    expect(rebirthThanThuc()).toBe(rebirthThanThuc());
   });
-  it("Đạo tâm giữ 20% phần cộng, tối đa 10", () => {
+  it("Đạo tâm giữ 20% phần cộng (làm tròn XUỐNG nguyên), tối đa 10", () => {
     expect(DAO_TAM_REBIRTH_KEEP_RATE).toBe(0.2);
     expect(DAO_TAM_REBIRTH_KEEP_MAX).toBe(10);
     expect(rebirthDaoTam(50)).toBe(10); // 50 × 0,2 = 10 (đúng trần)
     expect(rebirthDaoTam(100)).toBe(10); // bị chặn trần
     expect(rebirthDaoTam(20)).toBe(4); // 20 × 0,2
-    expect(rebirthDaoTam(7)).toBeCloseTo(1.4, 10);
+    expect(rebirthDaoTam(7)).toBe(1); // sàn: floor(1,4) = 1 (mọi phần cộng là số nguyên, A chốt PR #3420; KHÔNG dính đuôi 1,4000000000000001)
+    expect(Number.isInteger(rebirthDaoTam(7))).toBe(true); // kết quả luôn là số nguyên
   });
   it("phần cộng <= 0 / rác -> 0", () => {
     expect(rebirthDaoTam(0)).toBe(0);
