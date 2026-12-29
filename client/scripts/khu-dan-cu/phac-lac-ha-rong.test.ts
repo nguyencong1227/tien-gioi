@@ -1,5 +1,5 @@
 /** Bản phác Lạc Hà 160 x 160 (mục 131): phần đang chạy giữ nguyên toạ độ, đất mới đi tới được. */
-import { BLOCKING, GameMap, T, TILE, mapDefFromTiled } from "@tien-gioi/shared";
+import { BLOCKING, GameMap, PLAYER_RADIUS, T, TILE, mapDefFromTiled } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
 import { checkTiledMapComplete } from "../../../server/src/systems/map-visual-checks";
 import * as P from "./phac-lac-ha-rong";
@@ -49,5 +49,23 @@ describe("bản phác Lạc Hà 160 x 160", () => {
     for (const c of [...P.HAI, ...P.KY_NGO]) expect(buoc(c), c.join(",")).toBeGreaterThan(0);
     const thoang = [...g.keys()].filter((i) => !BLOCKING.has(g[i]! as T));
     expect(thoang.filter((i) => d[i]! >= 0).length / thoang.length).toBeGreaterThan(0.95);
+  });
+
+  it("`core`, `outerZones`, `waypoints` (mục 131) qua bộ kiểm của `GameMap`; phần cũ giữ nguyên độ nguy hiểm", () => {
+    const s = P.soLieu();
+    const m = new GameMap({
+      ...mapDefFromTiled(P.tepBanDo(), TILE),
+      core: s.core,
+      outerZones: s.vungQuai.map(({ shape, x, y, w, h }) => ({ monster: "lang", shape, x, y, w, h, count: 1 })), // prettier-ignore
+      waypoints: s.dichChuyen,
+    });
+    const a = new GameMap(mapDefFromTiled(cu, TILE));
+    for (let y = 16; y < P.CU * TILE; y += 5 * TILE)
+      for (let x = 16; x < P.CU * TILE; x += 5 * TILE)
+        expect(m.dangerAt(x, y), `${x},${y}`).toBe(a.dangerAt(x, y));
+    expect(m.inSafe(m.waypoint("lac_ha_tran")!.x, m.waypoint("lac_ha_tran")!.y)).toBe(true);
+    for (const p of s.dichChuyen) expect(p.id).toMatch(/^lac_ha_[a-z_]+$/);
+    for (const c of [...s.diemHai, ...s.kyNgo])
+      expect(m.circleBlocked(c.x, c.y, PLAYER_RADIUS), JSON.stringify(c)).toBe(false);
   });
 });
