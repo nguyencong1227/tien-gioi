@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import type { SkillDef } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
 import { ATTACK_LIFT, attackOrigin } from "@tien-gioi/shared";
+import { dapPlanOf, flashPlanOf } from "./aura";
 import { CAST_Y_OFFSET, planCastFx } from "./cast-fx";
 import { HEAD_CLEAR_FROM, HEAD_CLEAR_FULL, HEAD_CLEAR_MAX, headClear } from "./head-clear";
 import { planHuCast, type HuCastInput } from "./hu-fx";
@@ -162,6 +163,25 @@ describe("mục 128: client vẽ từ ĐÚNG gốc máy chủ xét trúng", () =
       const cuoi = hat[hat.length - 1]!;
       const g = attackOrigin(300, 400, a);
       expect(Math.hypot(cuoi.x - g.x, cuoi.y - g.y), `hạt ${k}`).toBeCloseTo(120, 6);
+    }
+  });
+});
+
+describe("mục 128: chớp và vòng đáp đòn nằm trên đúng đường đánh", () => {
+  it("tám hướng: hình có hướng đo từ `attackOrigin` ra 0,58 tầm; đặt đất thì đúng tâm vùng", () => {
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4;
+      const o = attackOrigin(100, 200, a);
+      const non = { shape: "cone", arc: 1.2 } as const;
+      const dat = { shape: "ground", reach: 60 } as const;
+      for (const p of [flashPlanOf(non, 100, 200, a, 100, 1)!, dapPlanOf(non, 100, 200, a, 100)!]) {
+        expect(p.x, `x ${k}`).toBeCloseTo(o.x + Math.cos(a) * 58, 6);
+        expect(p.y, `y ${k}`).toBeCloseTo(o.y + Math.sin(a) * 58, 6);
+      }
+      for (const p of [flashPlanOf(dat, 100, 200, a, 130, 1)!, dapPlanOf(dat, 100, 200, a, 130)!]) {
+        expect(p.x, `đất x ${k}`).toBeCloseTo(100 + Math.cos(a) * 60, 6);
+        expect(p.y, `đất y ${k}`).toBeCloseTo(200 + Math.sin(a) * 60, 6);
+      }
     }
   });
 });
