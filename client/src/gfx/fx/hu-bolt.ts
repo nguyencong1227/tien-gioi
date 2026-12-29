@@ -16,7 +16,11 @@ export interface HuBoltPlan {
   originX: number;
   originY: number;
   rotation: number;
+  /** Cỡ lúc BAY (đã thu theo `HuSheetInfo.dep`) */
   scale: number;
+  /** Cỡ và góc xoay các khung TRÚNG: cỡ thật; tờ `dung` (cột sét giáng từ trời) thì đứng thẳng */
+  hitScale: number;
+  hitRotation: number;
   /** Khung lặp lúc bay / khung phát một lần lúc trúng (gồm hai đầu) */
   flyFrom: number;
   flyTo: number;
@@ -52,13 +56,16 @@ export function planHuBolt(
   if (!fin(seg.x, seg.y, seg.angle, seg.speed, seg.ms, info.w, info.h, info.neo[0], info.neo[1]))
     return undefined;
   if (!(seg.ms > 0) || !(seg.speed > 0) || !(info.w > 0) || !(info.h > 0)) return undefined;
+  const goc = half ? 1 / HU_LOW_LINEAR : 1;
   const hitMs = (trung[1] - trung[0] + 1) * HU_FRAME_MS;
   return {
     seg: { x: seg.x, y: seg.y, angle: seg.angle, speed: seg.speed, ms: seg.ms },
     originX: info.neo[0] / info.w,
     originY: info.neo[1] / info.h,
     rotation: seg.angle,
-    scale: half ? 1 / HU_LOW_LINEAR : 1,
+    scale: (info.dep ?? 1) * goc,
+    hitScale: goc,
+    hitRotation: info.dung === true ? 0 : seg.angle,
     flyFrom: bay[0],
     flyTo: bay[1],
     hitFrom: trung[0],

@@ -7,7 +7,7 @@
 ### Người chơi
 - **Kỳ ngộ dọc đường, phần máy chủ (mục 121, #3423; chỉ khi bật `KY_NGO`, mặc định tắt, chưa có dữ liệu sự kiện):** người đang rảnh thỉnh thoảng gặp một biến cố có lựa chọn; tối đa một lần mỗi 30 phút chơi. Hộp nhỏ, không khoá di chuyển, có nút "Để sau". Lựa chọn "đánh" sinh một quái tàn hồn RIÊNG (chỉ người đó đánh được, chỉ nhắm người đó): thắng được thưởng, thua / bỏ đi / quá giờ nhận kết cục thua nhưng KHÔNG mất kiếp (đứng dậy 30% khí huyết, hộ thể ngắn).
 
-- **Hiệu ứng đánh khớp tầm thật (N, #3458, QUYET_DINH_M3 mục 128):** đánh thường, kiếm khí và chiêu có hướng không còn vẽ xa hơn tầm đánh, rõ nhất khi đánh lên. Chiêu hình chuông, núi, bóng ma và vài chiêu nón, toả lớn cũng thu lại cho vừa tầm.
+- **Hiệu ứng đánh khớp tầm thật (N, #3458, QUYET_DINH_M3 mục 128):** đánh thường, kiếm khí và chiêu có hướng không còn vẽ xa hơn tầm đánh, rõ nhất khi đánh lên. Chiêu hình chuông, núi, bóng ma và vài chiêu nón, toả lớn cũng thu lại cho vừa tầm; tia, lao và đạn bay mảnh hơn, đúng bề ngang trúng đòn. Sét giáng của Cửu Tiêu Thần Lôi, Thiên Lôi Cửu Giáng luôn đứng thẳng, bắn hướng nào cũng vậy.
 - **Đòn gần của trùm và quái vẽ tới đúng chỗ đánh trúng (N, #3458):** trước đây vệt đòn của trùm nằm gọn trong thân trùm trong khi người đứng ngoài vẫn mất máu; nay vệt vươn tới đúng tầm đánh của từng loài.
 - **Xem thử ngoại hình đúng dáng trong game (N, #3414):** khung xem thử ở tạo nhân vật, tủ ngoại trang, tiệm và Thợ Tóc dùng dáng đứng, đi mới thay cho dáng cũ.
 - **Dáng đứng, đi, chạy và ra chiêu đúng nhịp bản đã duyệt (N, #3414):** trước đây hình mới phát chậm theo nhịp bộ cũ (đi và chạy chậm hơn khoảng một phần ba, ra chiêu bị cắt giữa đòn); nay mỗi động tác chạy theo nhịp của gói hình.

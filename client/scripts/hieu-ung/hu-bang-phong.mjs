@@ -1107,7 +1107,7 @@ export const HU_BANG_PHONG = {
     w: 152,
     h: 88,
     so_khung: 8,
-    neo: [20, 70],
+    neo: [20, 46], // trục đánh ở giữa thân, dải lụa cuốn đều hai bên (mục 128); lúc vẽ chân ở hàng 70
     ve: phieuPhongBo,
     chu_thich:
       "Phiêu Phong Bộ (Phong, dash): VẼ RIÊNG: hai dải lụa xiếc đỏ vàng uốn theo bước lướt, lá khô bị gió cuốn, vệt gió mảnh",

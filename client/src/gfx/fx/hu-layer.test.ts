@@ -379,6 +379,26 @@ describe("HuLayer.playBolt", () => {
     expect(sprites[0]!.last("scale")).toEqual([2, 2]);
   });
 
+  it("đạn sét (`dep`, `dung`): bay thì nhỏ và xoay theo hướng, tới lúc trúng thì cỡ thật và đứng thẳng", () => {
+    const { layer, sprites } = dung({ info: { ...BOLT_INFO, dep: 0.6, dung: true } });
+    layer.playBolt(bolt({ seg: { ...seg, angle: Math.PI } }));
+    const s = sprites[0]!;
+    expect(s.last("scale")).toEqual([0.6, -0.6]);
+    layer.update(1000 + seg.ms - 1);
+    expect([s.last("scale"), s.last("rot")]).toEqual([[0.6, -0.6], [Math.PI]]);
+    layer.update(1000 + seg.ms + 1);
+    expect([s.last("scale"), s.last("rot")]).toEqual([[1, 1], [0]]);
+  });
+
+  it("tia có `dep`: thu chiều dọc của tờ, chiều dài giữ nguyên", () => {
+    const { layer, sprites } = dung({
+      info: { ...BOLT_INFO, pha: undefined, shape: "line", dep: 0.5 },
+    });
+    expect(layer.play(cast({ shape: "line" }))).toBe(true);
+    const [x, y] = sprites[0]!.last("scale") as [number, number];
+    expect(y).toBeCloseTo(x / 2);
+  });
+
   it("mất texture giữa chừng: thả sprite đạn ở lần cập nhật kế", () => {
     const { layer, alive } = dung({ info: BOLT_INFO });
     layer.playBolt(bolt());

@@ -16,15 +16,19 @@ npx tsx --tsconfig server/tsconfig.json client/scripts/do-tam-chieu.ts --anh doc
 | Đánh thường | 26 -> 0 | 30 % -> 0 % (quái nhỏ 35 -> 0, trùm 46 -> 0) |
 | Kiếm khí | 33 -> 0 | 12 % -> 1 % (trùm 26 -> 0) |
 | Nón (54 chiêu) | 24 -> 0 | 26 % -> 1 % |
-| Tia | 24 -> 0 | 29 % -> 4 % |
+| Tia | 24 -> 0 | 29 % -> 0 % |
 | Toả (xét như quạt liền) | 38 -> 0 | 22 % -> 0 % |
-| Lao | 44 -> 0 | 38 % -> 27 % |
-| Đạn bay | 12 -> 1 | 40 % -> 14 % |
+| Lao | 44 -> 0 | 38 % -> 0 % |
+| Đạn bay | 12 -> 0 | 40 % -> 2 % |
 | Đặt đất | 0 -> 0 | 10 % -> 2 % |
 
 ![Vùng trúng chồng lên hiệu ứng, tám hướng](screenshots/muc-128/vung-trung.png)
 
 Cột từ trái: phải, xuống phải, xuống, xuống trái, trái, lên trái, lên, lên phải. Hàng từ trên: đánh thường với quái nhỏ, vừa, trùm; kiếm khí; một chiêu nón, tia, toả, đặt đất. Xanh lá là vùng trúng, vàng là hiệu ứng, đỏ là hiệu ứng nằm ngoài vùng trúng, xám là quái ở chỗ xa nhất còn trúng, chấm trắng là chân người đánh.
+
+![Bề ngang tia, lao, đạn trước và sau](screenshots/muc-128/be-ngang.webp)
+
+Hàng 1, 3 là trước, hàng 2, 4 là sau; dải xanh là bề ngang máy chủ xét.
 
 ![Hình đứng trước và sau](screenshots/muc-128/hinh-dung.webp)
 
@@ -32,10 +36,10 @@ Hình đứng (chuông, núi, đầu lâu) khi đánh ngang, lên, xuống, ché
 
 ## Còn lệch
 
-- **Tia, lao, đạn:** hình rộng hơn bề ngang máy chủ (lố bên trung vị 16, 40 và 20 px). A chốt không nới bề ngang, thu hình về quầng lố tối đa khoảng 6 px (#3461); nặng nhất là `loi_dinh_nhat_miet` (71 px).
+- **Tia, lao, đạn:** đã thu bề ngang về quầng lố khoảng 6 px mỗi bên (`dep` trong `manifest.json`, A chốt ở #3461), không thu quá 0,6 lần để còn ra hình; đạn chỉ thu lúc bay, khung trúng giữ cỡ thật. Còn lố nhiều nhất là `loi_dinh_nhat_miet` (37 px, sét dựng đứng trên đường đánh; cần vẽ lại tờ này).
 - **Nón, toả, vùng:** đã thu hình (`tam` trong `manifest.json`, `DUNG_NUA_MAX`), chỗ lố quá tầm nhiều nhất từ 49 px còn 13 px. Phần còn lại là góc trên của bốn hình đứng cao khi đánh ngang (chuông, núi...).
 - **Hình đứng (`dung`)** nay thu nhỏ khi đánh dọc để nằm trọn trong tầm: tờ cao nhất còn khoảng 0,6 lần cỡ khi đánh ngang.
-- **Đạn sét giáng (`cuu_tieu_than_loi`, `thien_loi_cuu_giang`)** lố 16 và 19 px, xét cùng đợt thu hình tia / lao / đạn.
+- **Đạn sét giáng (`cuu_tieu_than_loi`, `thien_loi_cuu_giang`)** còn lố 11 px ở tia lửa phía trước viên đạn. Cột sét lúc trúng nay luôn đứng thẳng; trước đây nó xoay theo hướng bắn.
 
 ## Đòn gần của quái và trùm
 
@@ -72,8 +76,7 @@ Ba cỡ quái: tho (bán kính 10, thân ngang -13..11, dọc -11..13); ho (bán
 | Chiêu | Hình | Lố quá tầm (px, hướng tệ nhất) | Lố ngoài góc / bề ngang (px, hướng) | Dựng cao (px) | Hụt (cũ), % (nhỏ / vừa / trùm) | Hụt (hàm chung), % |
 | --- | --- | --- | --- | --- | --- | --- |
 | Tử Trúc Phi Diệp (`tu_truc_phi_diep`) | fan | 0 | 82 (XP) | 0 | 43 / 34 / 31 | 25 / 22 / 14 |
-| Lôi Đình Nhất Miết (`loi_dinh_nhat_miet`) | line | 0 | 71 (P) | 0 | 64 / 59 / 53 | 53 / 46 / 23 |
-| Phiêu Phong Bộ (`phieu_phong_bo`) | dash | 0 | 40 (P) | 0 | 44 / 38 / 37 | 35 / 27 / 9 |
+| Lôi Đình Nhất Miết (`loi_dinh_nhat_miet`) | line | 0 | 37 (P) | 0 | 49 / 42 / 42 | 35 / 26 / 8 |
 | Minh Vũ Lạc Hồn (`minh_vu_lac_hon`) | fan | 0 | 35 (XP) | 0 | 28 / 18 / 19 | 6 / 5 / 2 |
 | Huyền Hồn Trú Mộ (`huyen_hon_tru_mo`) | cone | 0 | 34 (XP) | 0 | 29 / 33 / 48 | 17 / 13 / 5 |
 | Thực Phách Âm Trảo (`thuc_phat_am_trao`) | cone | 0 | 33 (XT) | 0 | 30 / 33 / 46 | 12 / 10 / 3 |
@@ -84,30 +87,25 @@ Ba cỡ quái: tho (bán kính 10, thân ngang -13..11, dọc -11..13); ho (bán
 | Âm Phong Quyển Hồn (`am_phong_quyen_hon`) | fan | 5 (T) | 28 (P) | 0 | 45 / 32 / 21 | 3 / 2 / 0 |
 | Bạch Cốt Hồng Nhan (`bach_cot_hong_nhan`) | cone | 5 (LT) | 26 (P) | 0 | 31 / 34 / 48 | 6 / 4 / 1 |
 | Phật Hỏa Hàng Ma (`phat_hoa_hang_ma`) | cone | 0 | 26 (P) | 0 | 23 / 27 / 43 | 5 / 3 / 1 |
-| Băng Phách Xuyên Tâm (`bang_phach_than_cham`) | bolt | 0 | 25 (L) | 0 | 51 / 46 / 46 | 34 / 24 / 8 |
-| Hàn Giao Tiễn (`giao_can_cung`) | bolt | 1 (LT) | 25 (L) | 0 | 47 / 44 / 44 | 27 / 19 / 6 |
 | Quỷ Hỏa Phệ Hồn (`quy_hoa_phe_hon`) | cone | 0 | 25 (P) | 0 | 27 / 31 / 48 | 3 / 3 / 1 |
 | Ưng Trảo (`ung_trao`) | cone | 0 | 24 (LP) | 0 | 29 / 31 / 45 | 8 / 5 / 1 |
-| Cổ Nhập Huyết Mạch (`huyet_co_bi_kinh`) | line | 0 | 23 (X) | 0 | 36 / 31 / 36 | 12 / 8 / 2 |
-| Khô Vinh Nhất Niệm (`kho_vinh_nhat_niem`) | line | 0 | 23 (X) | 0 | 35 / 35 / 37 | 9 / 6 / 2 |
 | Kiếm khí (ảnh 48x16) (`sword`) | line | 0 | 22 (L) | 0 | 14 / 12 / 26 | 1 / 1 / 0 |
 | Khai Thiên Nhất Quyền (`khai_thien_quyen`) | cone | 0 | 21 (P) | 0 | 26 / 32 / 50 | 3 / 2 / 1 |
 | Chướng Vụ Phong Lâm (`chuong_vu_phong_lam`) | cone | 0 | 20 (P) | 0 | 12 / 16 / 31 | 1 / 1 / 0 |
-| Cửu Minh Truy Hồn (`cuu_minh_truy_hon`) | bolt | 13 (X) | 20 (L) | 0 | 44 / 43 / 44 | 24 / 17 / 6 |
-| Huyết Ảnh Xuyên Tâm (`huyet_anh_xuyen_tam`) | line | 0 | 20 (X) | 0 | 31 / 30 / 36 | 6 / 4 / 1 |
-| Tử Điện Xuyên Vân (`tu_dien_thoa`) | bolt | 0 | 20 (L) | 0 | 42 / 39 / 41 | 21 / 14 / 5 |
-| Thiên Lôi Cửu Giáng (`thien_loi_cuu_giang`) | bolt | 19 (P) | 18 (L) | 0 | 43 / 40 / 44 | 20 / 13 / 4 |
 | Vạn Kiếm Quy Tông (`van_kiem_quy_tong`) | fan | 0 | 19 (L) | 0 | 32 / 18 / 15 | 1 / 1 / 1 |
+| Băng Phách Xuyên Tâm (`bang_phach_than_cham`) | bolt | 0 | 18 (L) | 0 | 34 / 32 / 37 | 7 / 5 / 1 |
+| Hàn Giao Tiễn (`giao_can_cung`) | bolt | 0 | 18 (L) | 0 | 32 / 30 / 36 | 6 / 4 / 1 |
 | Hủ Thủy Kình (`hu_thuy_chuong`) | cone | 0 | 18 (P) | 0 | 21 / 24 / 41 | 1 / 1 / 0 |
 | Liệt Hỏa Kiếm (`liet_hoa_kiem`) | cone | 0 | 18 (XP) | 0 | 25 / 28 / 45 | 3 / 2 / 0 |
-| Cửu Tiêu Thần Lôi (`cuu_tieu_than_loi`) | bolt | 16 (LT) | 17 (L) | 0 | 39 / 38 / 42 | 14 / 9 / 3 |
-| Hàn Quang Tiễn (`han_quang_tien`) | line | 0 | 17 (X) | 0 | 34 / 27 / 37 | 9 / 5 / 2 |
-| Kim Thoa Xuyên Tâm (`kim_thoa_xuyen_tam`) | bolt | 0 | 17 (L) | 0 | 29 / 27 / 34 | 3 / 3 / 1 |
+| Cửu Minh Truy Hồn (`cuu_minh_truy_hon`) | bolt | 4 (P) | 17 (L) | 0 | 30 / 27 / 36 | 3 / 1 / 1 |
+| Kim Thoa Xuyên Tâm (`kim_thoa_xuyen_tam`) | bolt | 0 | 17 (L) | 0 | 28 / 25 / 33 | 2 / 1 / 1 |
+| Thiên Lôi Cửu Giáng (`thien_loi_cuu_giang`) | bolt | 11 (LT) | 17 (L) | 0 | 30 / 29 / 36 | 3 / 2 / 1 |
+| Tử Điện Xuyên Vân (`tu_dien_thoa`) | bolt | 0 | 17 (L) | 0 | 29 / 27 / 34 | 3 / 1 / 0 |
 | Xích Luyện Đoạn Hồn (`xich_luyen_doan_hon`) | cone | 0 | 17 (P) | 0 | 18 / 20 / 38 | 1 / 1 / 0 |
+| Cửu Tiêu Thần Lôi (`cuu_tieu_than_loi`) | bolt | 11 (LT) | 16 (L) | 0 | 32 / 29 / 37 | 3 / 2 / 0 |
 | Hóa Huyết Phệ Nguyên (`hoa_huyet_phe_nguyen`) | cone | 0 | 16 (P) | 0 | 19 / 22 / 39 | 2 / 1 / 0 |
 | Hỏa Dược Nổ (`hoa_duoc_no`) | cone | 0 | 16 (XP) | 0 | 36 / 38 / 52 | 6 / 4 / 1 |
 | Oán Hồn Xuy Phong (`van_hon_chu`) | cone | 0 | 16 (XP) | 0 | 32 / 35 / 51 | 6 / 4 / 1 |
-| Tâm Kiếm Vô Hình (`tam_kiem_vo_hinh`) | line | 0 | 15 (X) | 0 | 30 / 29 / 34 | 4 / 2 / 1 |
 | Xích Viêm (`xich_viem`) | cone | 0 | 15 (XP) | 0 | 24 / 26 / 42 | 5 / 3 / 1 |
 | Huyết Ti Phược Thân (`huyet_ti_phuoc_than`) | cone | 0 | 14 (XP) | 0 | 23 / 27 / 46 | 2 / 1 / 0 |
 | Nhiếp Hồn Đoạt Phách (`niep_hon_doat_phat`) | cone | 0 | 14 (LT) | 0 | 20 / 21 / 42 | 2 / 1 / 0 |
@@ -115,28 +113,34 @@ Ba cỡ quái: tho (bán kính 10, thân ngang -13..11, dọc -11..13); ho (bán
 | Âm Thi Độc Chưởng (`thi_doc_am_chuong`) | cone | 1 (T) | 14 (P) | 0 | 20 / 24 / 41 | 1 / 1 / 0 |
 | Băng Hoa Loạn (`bang_hoa_loan`) | fan | 0 | 12 (XP) | 0 | 29 / 18 / 16 | 1 / 0 / 0 |
 | Hàn Tỏa Câu Hồn (`cau_hon_toa`) | cone | 0 | 12 (XP) | 0 | 22 / 26 / 43 | 2 / 1 / 1 |
+| Phiêu Phong Bộ (`phieu_phong_bo`) | dash | 0 | 12 (L) | 0 | 15 / 14 / 27 | 1 / 0 / 0 |
 | Phân Nhạc Trảm (`phan_nhac_tram`) | cone | 12 (T) | 8 (P) | 0 | 6 / 8 / 24 | 0 / 0 / 0 |
-| Thanh Vân Kiếm Khí (`thanh_van_kiem_khi`) | line | 0 | 12 (P) | 0 | 35 / 33 / 35 | 8 / 5 / 1 |
 | Minh Ảnh Phúc Chưởng (`minh_anh_phuc_chuong`) | cone | 0 | 11 (XP) | 0 | 26 / 29 / 47 | 2 / 1 / 0 |
-| Đoạn Trường Chỉ (`doan_truong_chi_phap`) | line | 0 | 11 (X) | 0 | 28 / 28 / 32 | 1 / 1 / 0 |
+| Cổ Nhập Huyết Mạch (`huyet_co_bi_kinh`) | line | 0 | 10 (X) | 0 | 26 / 21 / 30 | 1 / 1 / 0 |
 | Huyết Trảo Phá Mạch (`huyet_trao_pha_mach`) | cone | 0 | 10 (LT) | 0 | 28 / 32 / 49 | 1 / 1 / 0 |
 | Bôn Thạch Quyền (`bon_thach_quyen`) | cone | 0 | 9 (XP) | 0 | 28 / 31 / 46 | 1 / 1 / 0 |
 | Huyết Mang Phá Giáp (`huyet_mang_pha_giap`) | cone | 0 | 9 (XP) | 0 | 20 / 25 / 44 | 1 / 0 / 0 |
+| Khô Vinh Nhất Niệm (`kho_vinh_nhat_niem`) | line | 0 | 9 (XP) | 0 | 24 / 23 / 30 | 0 / 0 / 0 |
 | Liệt Diễm Chưởng (`liet_diem_chuong`) | cone | 0 | 9 (P) | 0 | 28 / 31 / 46 | 1 / 1 / 0 |
 | Thực Hồn Nhất Chỉ (`thuc_hon_nhat_chi`) | cone | 0 | 9 (P) | 0 | 25 / 29 / 46 | 1 / 1 / 0 |
-| Thanh Tùng Phi Châm (`thanh_tung_phi_cham`) | line | 0 | 8 (XP) | 0 | 26 / 26 / 31 | 0 / 0 / 0 |
 | Huyết Ma Thôn Thiên (`huyet_ma_thon_thien`) | cone | 0 | 7 (XT) | 0 | 15 / 19 / 38 | 0 / 0 / 0 |
+| Huyết Ảnh Xuyên Tâm (`huyet_anh_xuyen_tam`) | line | 0 | 7 (XP) | 0 | 23 / 21 / 29 | 0 / 0 / 0 |
 | Hàn Băng Nhất Chưởng (`han_bang_nhat_chuong`) | cone | 0 | 7 (XP) | 0 | 24 / 27 / 45 | 0 / 0 / 0 |
 | Hàn Phách Tỏa Âm (`han_phach_chu`) | cone | 0 | 7 (XP) | 0 | 31 / 34 / 50 | 0 / 1 / 0 |
 | Mạn Đà Hoa Vũ (`man_da_hoa_kinh`) | cone | 0 | 7 (P) | 0 | 18 / 22 / 36 | 0 / 0 / 0 |
 | Tỏa Long Cầm Nã (`toa_long_cam_na`) | cone | 0 | 7 (XP) | 0 | 28 / 32 / 48 | 0 / 0 / 0 |
 | Bạch Kim Trảo (`bach_kim_trao`) | cone | 0 | 6 (P) | 0 | 19 / 22 / 41 | 0 / 0 / 0 |
+| Hàn Quang Tiễn (`han_quang_tien`) | line | 0 | 6 (X) | 0 | 25 / 18 / 31 | 0 / 0 / 0 |
 | Chưởng Tâm Lôi Bạo (`chuong_tam_loi_bao`) | cone | 0 | 5 (XT) | 0 | 19 / 24 / 43 | 0 / 0 / 0 |
 | Khô Mạch Đoạn Lưu (`kho_mach_dan_luu`) | cone | 0 | 5 (LT) | 0 | 17 / 20 / 37 | 0 / 0 / 0 |
 | Ma Trảo Phệ Huyết (`ma_trao_phe_huyet`) | cone | 0 | 5 (P) | 0 | 20 / 25 / 44 | 0 / 0 / 0 |
 | Phượng Minh Cầu Hoàng (`phuong_minh_cau_hoang`) | cone | 0 | 5 (P) | 0 | 10 / 12 / 28 | 0 / 0 / 0 |
 | Thanh Minh Phong Vũ (`thanh_minh_phong_kinh`) | fan | 0 | 5 (P) | 0 | 41 / 31 / 23 | 0 / 0 / 0 |
+| Thanh Tùng Phi Châm (`thanh_tung_phi_cham`) | line | 0 | 5 (XP) | 0 | 24 / 23 / 29 | 0 / 0 / 0 |
+| Thanh Vân Kiếm Khí (`thanh_van_kiem_khi`) | line | 0 | 5 (X) | 0 | 25 / 25 / 30 | 0 / 0 / 0 |
+| Tâm Kiếm Vô Hình (`tam_kiem_vo_hinh`) | line | 0 | 5 (XP) | 0 | 21 / 18 / 27 | 0 / 0 / 0 |
 | Xích Tước Phù (`xich_tuoc_phu`) | cone | 0 | 5 (P) | 0 | 9 / 11 / 29 | 0 / 0 / 0 |
+| Đoạn Trường Chỉ (`doan_truong_chi_phap`) | line | 0 | 5 (XP) | 0 | 23 / 22 / 28 | 0 / 0 / 0 |
 | Khô Hồn Ấn Thân (`kho_hon_an_than`) | cone | 0 | 4 (P) | 0 | 17 / 21 / 39 | 0 / 0 / 0 |
 | Mê Hồn Hương (`me_hon_huong_quyet`) | cone | 0 | 4 (P) | 0 | 22 / 25 / 41 | 0 / 0 / 0 |
 | Triền Xà Tỏa Hầu (`trien_xa_thu`) | cone | 0 | 4 (P) | 0 | 16 / 19 / 38 | 0 / 0 / 0 |
