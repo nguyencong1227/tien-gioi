@@ -77,12 +77,12 @@ const SO_DO = {
           vk: 0.84,
           dap: 2,
         },
-        { x: 1, y: 1.6, than: -0.12, tay: haiTay([9, 8], [15, 10]), vk: -1.6 },
+        { x: 1, y: 1.6, than: -0.12, tay: haiTay([8, 15], [15, 10]), vk: 0.5 },
       ][k],
     trung: (k) =>
       [
-        { x: -2, than: 0.24, dau: 0.3, ham: 0.6, mat: 0, tay: haiTay([10, 6], [17, 2]), vk: -2.7 },
-        { x: -2.6, y: 2, than: 0.1, dau: -0.2, mat: 0, tay: haiTay([8, 13], [16, 7]), vk: -2 },
+        { x: -2, than: 0.24, dau: 0.3, ham: 0.6, mat: 0, tay: haiTay([-5, 14], [17, 2]), vk: 2.7 },
+        { x: -2.6, y: 2, than: 0.1, dau: -0.2, mat: 0, tay: haiTay([-5, 16], [16, 7]), vk: 2.9 },
         { x: -1, y: 1, than: 0.02, tay: haiTay([-1, 16], [16, 8]), vk: -2.5 },
       ][k],
     rieng: (k) => {
