@@ -6,7 +6,7 @@
 
 ### Người chơi
 - Vì đòn giờ trúng hơn: trùm thế giới Thiên Hàn Vương nhiều máu hơn (x42), Thính Pháp Viên Vương đánh đau hơn (vẫn cần đội 3-4 người), tầng tinh anh thấp của Vô Nhai Uyên thưởng 205 Linh thạch (trước 220).
-- **Đánh thường và Kiếm khí trúng đúng chỗ hình chạm (mục 128, #3458):** máy chủ xét theo thân đang thấy của quái thay vì một vòng nhỏ quanh tâm, tính từ đúng chỗ lưỡi / luồng mọc ra; thách đấu dùng chung cách xét cho cả hai bên. Chiêu học được và đòn quái sửa ở lát sau.
+- **Đánh thường và Kiếm khí trúng đúng chỗ hình chạm (mục 128, #3458):** máy chủ xét theo thân đang thấy của quái thay vì một vòng nhỏ quanh tâm, tính từ đúng chỗ lưỡi / luồng mọc ra; thách đấu dùng chung cách xét cho cả hai bên. Chiêu nón, tia, toả, lao, quanh người, đặt đất, sét lan cũng xét theo thân; đạn bay, vùng bền và đòn quái sửa ở lát sau.
 - **Kỳ ngộ dọc đường, phần máy chủ (mục 121, #3423; chỉ khi bật `KY_NGO`, mặc định tắt, chưa có dữ liệu sự kiện):** người đang rảnh thỉnh thoảng gặp một biến cố có lựa chọn; tối đa một lần mỗi 30 phút chơi. Hộp nhỏ, không khoá di chuyển, có nút "Để sau". Lựa chọn "đánh" sinh một quái tàn hồn RIÊNG (chỉ người đó đánh được, chỉ nhắm người đó): thắng được thưởng, thua / bỏ đi / quá giờ nhận kết cục thua nhưng KHÔNG mất kiếp (đứng dậy 30% khí huyết, hộ thể ngắn).
 
 - **Hiệu ứng đánh khớp tầm thật (N, #3458, QUYET_DINH_M3 mục 128):** đánh thường, kiếm khí và chiêu có hướng không còn vẽ xa hơn tầm đánh, rõ nhất khi đánh lên. Chiêu hình chuông, núi, bóng ma và vài chiêu nón, toả lớn cũng thu lại cho vừa tầm; tia, lao và đạn bay mảnh hơn, đúng bề ngang trúng đòn. Sét giáng của Cửu Tiêu Thần Lôi, Thiên Lôi Cửu Giáng luôn đứng thẳng, bắn hướng nào cũng vậy.

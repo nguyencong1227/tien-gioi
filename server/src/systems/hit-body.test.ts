@@ -1,6 +1,7 @@
 // Mục 128: hình chạm vào thân đang thấy thì phải trúng, từ gốc mà hiệu ứng mọc ra, ở cả đánh quái lẫn thách đấu.
 import { describe, expect, it } from "vitest";
 import { MONSTER_BY_ID, SKILLS, attackOrigin, monsterBody } from "@tien-gioi/shared";
+import { shapeHits } from "./cast";
 import { slash, swordQi } from "./combat";
 import { addMonster, addPlayer, makeWorld } from "./test-helpers";
 
@@ -48,5 +49,29 @@ describe("đánh thường và Kiếm khí xét theo thân quái", () => {
     slash(w, "s1", Math.PI);
     expect(m.hp).toBeLessThan(m.maxHp);
     expect(MONSTER_BY_ID.tho!.radius).toBeGreaterThanOrEqual(9);
+  });
+});
+
+describe("chiêu tức thời xét thân (cast.shapeHits)", () => {
+  const ground = { shape: "ground" as const, range: 40, reach: 100 };
+  const cone = { shape: "cone" as const, range: 90, arc: 1 };
+  const fan = { shape: "fan" as const, range: 100, width: 10, count: 2, arc: 1.2 };
+  const at = (def: Parameters<typeof shapeHits>[0], x: number, y: number, angle = 0) =>
+    shapeHits(def, 0, 0, angle, monsterBody("van_kiem_oan_hon", x, y, 34), x, y, 34);
+
+  it("vùng đặt đất chạm đỉnh đầu trùm là trúng dù tâm ngoài vòng va chạm", () => {
+    // đầu cao 59 px trên tâm: tâm ở y = 98 thì đỉnh đầu chạm mép vùng (tâm (100, 0), bán kính 40)
+    expect(at(ground, 100, 98)).toBe(1);
+    expect(at(ground, 100, 101)).toBe(0);
+  });
+
+  it("nón chạm mép thân ngoài tầm vòng va chạm cũ", () => {
+    expect(at(cone, 136, -8)).toBe(1);
+    expect(at(cone, 142, -8)).toBe(0);
+  });
+
+  it("quạt: thân lọt khe giữa hai tia vẫn ăn đúng MỘT tia", () => {
+    expect(shapeHits(fan, 0, 0, 0, monsterBody("x", 90, -8, 13), 90, -8, 13)).toBe(1);
+    expect(shapeHits(fan, 0, 0, 0, monsterBody("x", -90, -8, 13), -90, -8, 13)).toBe(0);
   });
 });
