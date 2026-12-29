@@ -69,7 +69,8 @@ Máy chủ cho trúng khi tâm người chơi cách tâm quái không quá `atta
 - Chỉ đo chiều "hình chạm mà trượt". Chiều ngược lại (trúng khi hình chưa chạm, do hộp thân rộng hơn thân thật ở các góc) chưa đo.
 - Đạn được giả định bay từ chỗ client đang vẽ; gốc thật của đạn chờ lát L3.
 - Vệt vũ khí của gói nhân vật v2 không đo từng điểm ảnh: ô vệt chém lớn nhất chỉ vươn 54 px từ tâm thân, chưa tới tầm chém 64 px, nên không vẽ quá tầm.
-- Chưa đo: hạt và quầng, độ trễ vị trí giữa máy khách và máy chủ. Không đo chiêu quanh thân, sét lan và tượng vì hình của chúng không chỉ một vùng đánh.
+- **Hạt** đo riêng bằng mô phỏng (`client/src/gfx/fx/hat-tam.test.ts`): trước đây 25-33 % hạt của tia văng quá tầm (tới 26 px), nón tới 23 %; nay điểm phát lùi theo quãng hạt bay (`hatVuon`), còn tối đa 3 %. Chớp và vòng đáp đòn vốn nằm trong tầm.
+- Chưa đo: quầng dưới chân, độ trễ vị trí giữa máy khách và máy chủ. Không đo chiêu quanh thân, sét lan và tượng vì hình của chúng không chỉ một vùng đánh.
 
 ## Bảng đầy đủ (lố nhiều nhất ở trên)
 
