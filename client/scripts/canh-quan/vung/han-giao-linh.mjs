@@ -275,15 +275,15 @@ function tungCoThu(m, d) {
 
 /** San hô bụi thấp: bụi rộng hơn cao, nhiều nhánh mảnh chẻ chạc ngay từ gốc, hở trời giữa các nhánh. */
 function sanHoNon(m, d) {
-  const v = o(32, 32);
+  const v = o(44, 32);
   const R = SAN_HO[m];
-  bong(v, 16, 29, 12, 2.4);
+  bong(v, 22, 29, 12, 2.4);
   const n = [5, 6, 5][d];
   const lop = [[], []];
   for (let i = 0; i < n; i++) {
     const a = ((i + 0.5) / n - 0.5) * 2.7 + (bam(i, d, 4) - 0.5) * 0.24;
     const c = (d === 1 ? 7 : 8.4) * (0.82 + bam(i, d, 5) * 0.36);
-    const g = [16 + a * 2.4, 29];
+    const g = [22 + a * 2.4, 29];
     const moc = (x, y, goc, dai, r, tang) => {
       const [x1, y1] = [x + sin(goc) * dai, y - Math.cos(goc) * dai * 0.92];
       lop[i % 2].push([x, y, r, x1, y1, r * 0.8]);
@@ -297,7 +297,7 @@ function sanHoNon(m, d) {
       (t) => t.khoi(ong, (x, y, s) => tong(R, s * 0.86 + (i ? 0.08 : -0.12) + (28 - y) * 0.008), { dinh: 0.2, day: 1.4 }), // prettier-ignore
       { tuyet: { day: 1, ti: 0.3, hat: 80 + d + i }, vien: VIEN },
     );
-  chan(v, 16, 8, 30);
+  chan(v, 22, 8, 30);
   return v;
 }
 
