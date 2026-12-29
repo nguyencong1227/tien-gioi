@@ -40,13 +40,12 @@ describe("vùng lõi (mục 131)", () => {
     expect(moi.dangerRadius(0.5)).toBe(cu.dangerRadius(0.5));
   });
 
-  it("ngoài lõi là nguy hiểm 1, không khai core thì cả bản đồ là lõi", () => {
-    // Ngay sau mép đông của lõi, ngang trấn
-    expect(moi.dangerAt(40 * TILE, 20 * TILE)).toBe(1);
+  it("inCore đúng ở mép, ra ngoài lõi độ nguy hiểm tăng tiếp tới trần 1", () => {
     expect(moi.inCore(40 * TILE, 20 * TILE)).toBe(false);
     expect(moi.inCore(40 * TILE - 1, 20 * TILE)).toBe(true);
     expect(cu.inCore(40 * TILE, 20 * TILE)).toBe(true);
     expect(cu.corePx).toEqual({ x: 0, y: 0, w: 40 * TILE, h: 40 * TILE });
+    expect(moi.dangerAt(63 * TILE, 20 * TILE)).toBe(1);
   });
 
   it("core sai thì không dựng được", () => {

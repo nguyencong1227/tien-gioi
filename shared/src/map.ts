@@ -260,7 +260,7 @@ export interface MapDef {
   /** Vùng sinh quái theo dữ liệu (từ đối tượng `spawnZone` của tệp Tiled); bỏ trống là bản đồ sinh quái theo cách cũ (`dangerAt`) */
   readonly spawnZones?: readonly SpawnZoneDef[];
   /**
-   * Vùng LÕI (ô) của bản đồ đã nới rộng (mục 131): `dangerAt` và cách sinh quái cũ tính theo cỡ lõi nên phần đang chạy không đổi; ngoài lõi `dangerAt` là 1.
+   * Vùng LÕI (ô) của bản đồ đã nới rộng (mục 131): `dangerAt` và cách sinh quái cũ tính theo cỡ lõi nên phần đang chạy không đổi; ra ngoài lõi công thức tiếp tục tăng tới trần 1.
    * Bỏ trống là cả bản đồ.
    */
   readonly core?: TownRect;
@@ -712,7 +712,6 @@ export class GameMap {
    * Trấn theo vùng (`town.zone`) đo từ MÉP vùng: trấn rộng ra thì dải ít nguy hiểm lùi theo, bãi săn cấp thấp không bị vùng nuốt mất (mục 114.7).
    */
   dangerAt(x: number, y: number): number {
-    if (!this.inCore(x, y)) return 1;
     const past = this.def.town.zone
       ? this.zoneDist(x, y)
       : Math.hypot(x - this.townPx.x, y - this.townPx.y) - this.townPx.r;
