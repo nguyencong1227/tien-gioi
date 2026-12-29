@@ -62,9 +62,11 @@ const elip = (v, cx, cy, rx, ry, to) => {
 // ------------------------------------------------------------------ NỀN PHÒNG
 /** Phòng 20 x 14 ô. `VAO` = ô cửa ra ở mép dưới; `CAO_VACH` = bề cao mặt vách phía sau (px nhìn). */
 export const PHONG = { rong: 20, cao: 14, VAO: [9, 10], CAO_VACH: 46 };
-/** Tâm rãnh nước (giữa cột ô 5) và các ô bể nước ở cuối rãnh: nền vẽ liền, đi lại thì phải chặn. */
+/** Tâm rãnh nước (giữa cột ô 5); hai hàng ô có phiến đá bắc qua rãnh thì đi được. */
 const KENH = 88;
-export const CHAN_BE = [[4, 11], [5, 11], [6, 11]]; // prettier-ignore
+export const CAU = [7, 10];
+/** Ô nước phải chặn đi lại (nền vẽ liền một tấm): bể ở cuối rãnh và cả rãnh, trừ chỗ có phiến đá. */
+export const CHAN_NUOC = [[4, 11], [5, 11], [6, 11], ...[4, 5, 6, 7, 8, 9, 10].filter((y) => !CAU.includes(y)).map((y) => [5, y])]; // prettier-ignore
 const [W, H] = [PHONG.rong * 16, PHONG.cao * 16];
 const TAM = [160, 134];
 /** Mép nền đá quanh tâm theo góc: hang tròn vuông, gồ ghề nhẹ. */
@@ -156,6 +158,21 @@ export function nenPhong() {
       }
     }
   }
+  // phiến đá bắc qua rãnh: hai tấm lát kề nhau, dày 2 px, bóng đổ xuống nước
+  for (const o of CAU) {
+    const t = o * 16 + 1;
+    for (let x = KENH - 8; x < KENH + 8; x++)
+      for (let y = t; y < t + 15; y++) {
+        const goc = (x === KENH - 8 || x === KENH + 7) && (y === t || y > t + 11);
+        if (goc) continue;
+        const mach = y - t === 6;
+        const l = y === t || y === t + 7 ? 0.95 : x === KENH - 8 ? 0.86 : x === KENH + 7 ? 0.4 : 0.7 + (bam(x >> 1, y >> 1, 61) - 0.5) * 0.16; // prettier-ignore
+        if (y < t + 12) v.px(x, y, mach ? LAT[0] : tong(LAT, l));
+        else if (y < t + 14) v.px(x, y, DA[y === t + 12 ? 2 : 0]);
+        else if (abs(x - KENH) < 3) v.px(x, y, NUOC[0]);
+      }
+    for (const [a, b] of [[-7, 11], [-6, 11], [-7, 10], [6, 1], [5, 1], [2, 6], [3, 6]]) v.px(KENH + a, t + b, REU[(a + b) % 2 ? 2 : 3]); // prettier-ignore
+  }
   // bọt trắng chỗ nước rơi chạm rãnh
   for (const [a, b] of [[-3, 0], [-1, 1], [1, 1], [3, 0], [0, -1], [-2, -1], [2, -1]]) v.px(KENH + a, y0 + b, NUOC[4]); // prettier-ignore
   elip(v, KENH, 187, 15, 9, (x, y, d, a, b) => {
@@ -194,21 +211,17 @@ export const TRANG_THAI = ["trống", "mọc", "chín"];
 const GOC = [[7, 17], [16, 16], [25, 17], [7, 26], [16, 25], [25, 26]]; // prettier-ignore
 const veGrid = (v, x, y, hang, C) => hang.forEach((g, j) => [...g].forEach((c, i) => c !== "." && v.px(x + i, y + j, C[c]))); // prettier-ignore
 
-function mam(v, x, y, loai, i) {
-  const S = [
-    [SON[2], SON[4]],
-    [REU[2], REU[4]],
-    [0x4a8a9c, 0xa8dce8],
-    [REU[2], 0xd8dc70],
-  ][loai];
-  // mầm hai lá có đất vun quanh gốc; lá so le trái phải cho luống đỡ đều tăm tắp
+/** Cây non, mỗi loài một dáng để nhận ra ở cỡ thật: tai nấm tròn, hai lá xoè sát đất, chùm lá kiếm dựng đứng, bụi tròn có nụ. */
+const NON = [
+  (t, x, y) => veGrid(t, x - 2, y - 5, [".aa..", "abba.", "..c.a", "..cb.", "..c.."], { a: SON[4], b: SON[2], c: GIAY[1] }), // prettier-ignore
+  (t, x, y) => veGrid(t, x - 4, y - 4, ["....d....", ".cc.b.cc.", "cbbcbcbba", ".aabbbaa.", "....a...."], { a: REU[1], b: REU[2], c: REU[3], d: REU[4] }), // prettier-ignore
+  (t, x, y) => veGrid(t, x - 2, y - 8, ["..d..", "..d..", "..c.d", "d.c.c", "c.b.c", "cbbcb", ".bab.", ".aba.", "..a.."], { a: 0x2c6470, b: 0x4a90a0, c: 0x86c8d0, d: 0xe8fbff }), // prettier-ignore
+  (t, x, y) => veGrid(t, x - 3, y - 6, ["..b.e..", ".ebcbb.", "bcbbcbe", "bbebbba", "abbbcba", ".aabaa.", "...a..."], { a: REU[0], b: REU[2], c: REU[3], e: 0xf4c840 }), // prettier-ignore
+];
+function mam(v, x, y, loai) {
+  // đất vun quanh gốc
   elip(v, x + 0.5, y + 0.5, 3.6, 1.5, (p, q) => (q < y + 0.5 ? DAT[4] : DAT[0]));
-  phan(v, (t) => {
-    if (loai === 0) return veGrid(t, x - 2, y - 5, [".aa..", "abba.", "..c.a", "..cb.", "..c.."], { a: S[1], b: S[0], c: GIAY[1] }); // prettier-ignore
-    const h = i % 2 ? 1 : -1;
-    for (let k = 0; k < 5; k++) t.px(x, y - k, REU[2]);
-    for (const [a, b, c] of [[1, -4, 0], [2, -5, 0], [3, -5, 1], [2, -6, 1], [-1, -3, 0], [-2, -4, 0], [-3, -4, 1], [-2, -5, 1], [0, -6, 1]]) t.px(x + a * h, y + b, S[c]); // prettier-ignore
-  }, { sang: 0.7 }); // prettier-ignore
+  phan(v, (t) => NON[loai](t, x, y), { sang: 0.7 });
 }
 const CAY = [
   // nấm chi: hai tai nấm đỏ bóng xếp tầng, viền kem
@@ -269,7 +282,7 @@ function luong(loai, tt) {
     return v;
   }
   GOC.forEach(([x, y], i) => {
-    if (tt === 1) return mam(v, x, y, loai, i);
+    if (tt === 1) return mam(v, x, y, loai);
     // đất tối quanh gốc cho cây tách khỏi nền
     elip(v, x + 0.5, y + 0.5, 4.4, 1.6, DAT[0]);
     phan(v, (t) => CAY[loai](t, x, y + (i % 2 ? 0 : -1)), { sang: 0.7 });
