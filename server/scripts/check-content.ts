@@ -28,6 +28,8 @@ import {
   cosmeticViolations,
   itemSourceViolations,
   MAPS,
+  THE_CUC_EVENTS,
+  theCucViolations,
   monsterArtViolations,
   noiDungCheoViolations,
   portalLinkViolations,
@@ -52,6 +54,16 @@ interface Check {
 }
 
 export const CHECKS: readonly Check[] = [
+  {
+    func: "theCucViolations",
+    name: "thế cục (THE_CUC_EVENTS)",
+    file: "shared/src/the-cuc-data.ts",
+    run: () =>
+      theCucViolations(
+        THE_CUC_EVENTS,
+        MAPS.map((m) => m.id),
+      ),
+  },
   {
     func: "skillViolations",
     name: "chiêu thức (LEARNABLE_SKILLS)",

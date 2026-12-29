@@ -17,7 +17,7 @@ import {
   planCastFx,
   type CastFxInput,
 } from "./cast-fx";
-import { getRecipe, recipeCost, recipeIds } from "./recipes";
+import { getRecipe, hatVuon, recipeCost, recipeIds } from "./recipes";
 import { CAST_RECIPES, castRecipeId } from "./recipes-cast";
 
 const def = (id: string) => skillOf(id)!;
@@ -145,7 +145,7 @@ describe("planCastFx: hệ số cỡ hạt của thang hào nhoáng (#2842 lát 
 });
 
 describe("planCastFx: hình học theo hình chiêu", () => {
-  it("cone: điểm giữa ở 70 % tầm trước mặt, hai đầu cung ở 90 % tầm lệch ± nửa cung", () => {
+  it("cone: điểm giữa ở 70 % tầm trước mặt, hai đầu cung lùi vào trong góc theo quãng hạt bay", () => {
     const d = def("hoa_van_kiem"); // cone, range 90, arc 0,7 pi
     const pts = planCastFx({
       skill: d,
@@ -160,13 +160,16 @@ describe("planCastFx: hình học theo hình chiêu", () => {
     const front = pts[0];
     expect(front.x).toBeCloseTo(100 + d.range * 0.7, 6);
     expect(front.y).toBeCloseTo(gy, 6);
-    const half = (d.arc ?? 0) / 2;
-    expect(pts[1].x).toBeCloseTo(100 + Math.cos(-half) * d.range * 0.9, 6);
-    expect(pts[1].y).toBeCloseTo(gy + Math.sin(-half) * d.range * 0.9, 6);
-    expect(pts[2].y).toBeCloseTo(gy + Math.sin(half) * d.range * 0.9, 6);
+    const vuon = hatVuon(castRecipeId(d.fx));
+    const r = Math.min(d.range * 0.9, d.range - vuon);
+    const half = (d.arc ?? 0) / 2 - Math.asin(vuon / r);
+    expect(half).toBeGreaterThan((d.arc ?? 0) / 4);
+    expect(pts[1].x).toBeCloseTo(100 + Math.cos(-half) * r, 6);
+    expect(pts[1].y).toBeCloseTo(gy + Math.sin(-half) * r, 6);
+    expect(pts[2].y).toBeCloseTo(gy + Math.sin(half) * r, 6);
   });
 
-  it("line / dash: rải dọc hướng đánh, điểm cuối đúng tầm, trễ tăng dần tới CAST_TRAVEL_MS", () => {
+  it("line / dash: rải dọc hướng đánh, điểm cuối đúng tầm (tia lùi thêm quãng hạt bay), trễ tăng dần tới CAST_TRAVEL_MS", () => {
     for (const shape of ["line", "dash"] as const) {
       const d = sample(shape);
       const range = shape === "dash" ? (d.reach ?? 150) : d.range;
@@ -181,8 +184,9 @@ describe("planCastFx: hình học theo hình chiêu", () => {
       });
       expect(pts.length).toBeGreaterThanOrEqual(1);
       const last = pts[pts.length - 1];
+      const lui = shape === "line" ? hatVuon(castRecipeId(d.fx)) : 0;
       expect(last.x).toBeCloseTo(0, 6); // hướng xuống: x không đổi
-      expect(last.y).toBeCloseTo(-ATTACK_LIFT + range, 6);
+      expect(last.y).toBeCloseTo(-ATTACK_LIFT + range - lui, 6);
       expect(last.delayMs).toBe(CAST_TRAVEL_MS);
       for (let i = 1; i < pts.length; i++)
         expect(pts[i].delayMs).toBeGreaterThan(pts[i - 1].delayMs);

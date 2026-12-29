@@ -37,6 +37,8 @@ import type {
   AmbushEndMsg,
   AmbushStateMsg,
   KyNgoOfferMsg,
+  ThanThucSyncMsg,
+  TheCucMsg,
   WorldBossMsg,
   FinalChoiceStateMsg,
   WardrobeMsg,
@@ -78,6 +80,8 @@ import type { NavCtrl } from "./systems/nav-chase";
 import type { TreasureRt } from "./systems/treasure";
 import type { AmbushCtrl, AmbushRuntime } from "./systems/ambush";
 import type { KyNgoCtrl, KyNgoRuntime } from "./systems/ky-ngo";
+import type { ThanThucSave } from "./systems/than-thuc";
+import type { TheCucRuntime } from "./systems/the-cuc";
 import type { ArenaCtrl } from "./systems/arena";
 
 /** Dữ liệu riêng của server cho mỗi người chơi (không gửi xuống client). */
@@ -198,6 +202,8 @@ export interface PlayerCtrl {
   ambush?: AmbushCtrl;
   /** Kỳ ngộ dọc đường (mục 121 B1, `systems/ky-ngo.ts`): dựng lười khi `World.kyNgo` bật. */
   kyNgo?: KyNgoCtrl;
+  /** Đoạt xá (#3408): bản đã làm sạch của `save.thanThuc` (`systems/than-thuc.ts`). */
+  thanThuc?: ThanThucSave;
 }
 
 /** Dữ liệu riêng của server cho mỗi món đồ rơi. */
@@ -275,6 +281,8 @@ export interface WorldEvents {
   dmgTo(sessionId: string, msg: DmgMsg): void;
   /** Thông báo hệ thống cho toàn server (kênh chat). */
   sys(text: string): void;
+  /** Thế cục đang báo / diễn ra (`sid` null = cả phòng). */
+  theCuc(sessionId: string | null, msg: TheCucMsg): void;
   /** Chat toàn server. `titleId` = danh hiệu đang đeo của người nói (M9, `titleOf`), bỏ trống nếu không đeo; hệ thống không có người nói thì không truyền. */
   chat(from: string, text: string, titleId?: string): void;
   toast(sessionId: string, msg: ToastMsg): void;
@@ -340,6 +348,8 @@ export interface WorldEvents {
   ambushState(sessionId: string, msg: AmbushStateMsg): void;
   /** Hộp kỳ ngộ gửi riêng cho chủ; `null` = đóng. */
   kyNgoOffer(sessionId: string, msg: KyNgoOfferMsg): void;
+  /** Phần cộng Thần thức / Đạo tâm, chỉ gửi cho chủ. */
+  thanThuc(sessionId: string, msg: ThanThucSyncMsg): void;
   /** Trùm thế giới (M9.4, `systems/world-boss.ts`): báo trước / xuất hiện / kết thúc cho mọi người chơi, bảng đóng góp định kỳ cho người ở phòng đích (chỉ người nhận). */
   worldBoss(sessionId: string, msg: WorldBossMsg): void;
   /** Ba lựa chọn cuối của truyện (#1703 lát 10-E, `systems/final-choice.ts`): lựa chọn hiện tại của chân linh + cờ được chọn ở kiếp này; chỉ chủ nhận (vào phòng nếu không phải mặc định, khi trả nhiệm vụ cuối, sau mỗi lần chọn, sau đầu thai). */
@@ -483,6 +493,8 @@ export class World {
   ambush: AmbushRuntime | null = null;
   /** Kỳ ngộ dọc đường (mục 121 B1); `null` = TẮT (mặc định). `WorldRoom` đặt từ `KY_NGO`. */
   kyNgo: KyNgoRuntime | null = null;
+  /** Thế cục (mục 121 B2): `null` = cờ `THE_CUC` tắt. */
+  theCuc: TheCucRuntime | null = null;
   /**
    * Đấu trường chặn đường (mục 52, `systems/arena.ts`): có ở phòng ĐẤU TRƯỜNG (vé, đồng hồ trận, bầy kẻ địch), `null` ở mọi phòng thường. `WorldRoom.onCreate` đặt khi nhận vé; tắt
    * thì mọi hàm của `arena.ts` thoát ngay.

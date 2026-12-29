@@ -66,7 +66,7 @@ export function measureDamage(
       const dy = targets === 1 ? 0 : (i - 1) * DUMMY_GAP;
       const m = addMonster(w, "lang", p.x + DUMMY_DIST, p.y + dy);
       m.m.hp = 1e12;
-      m.m.maxHp = 1e12;
+      m.m.maxHp = 1; // không hồi máu (quái không giao chiến hồi 5 % maxHp/giây, xoá mất sát thương đã ghi của bù nhìn hai bên)
       m.mc.def = { ...m.mc.def, aggro: 0, attackCd: 1e9 };
       return { m: m.m, x: m.m.x, y: m.m.y, hp0: m.m.hp };
     });

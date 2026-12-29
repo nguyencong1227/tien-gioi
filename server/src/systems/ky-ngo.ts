@@ -1,7 +1,7 @@
 // KỲ NGỘ dọc đường (QUYET_DINH_M3 mục 121 B1; `docs/THIET_KE_DOT_5.md`): máy chủ chọn sự kiện, hỏi chủ, giải quyết lựa chọn, nhớ hồi / cờ.
 // Đồng hồ là THỜI GIAN CHƠI của kiếp (`life.playMs`): đăng nhập lại không rút ngắn hồi. Hộp thoại không khoá người chơi: hết giờ hoặc bị đánh thì đóng, không hậu quả.
 // `fight` sinh một quái RIÊNG của người đó (chỉ chủ đánh được và chỉ nhắm chủ; không tu vi / đồ / nhiệm vụ): thắng -> `ok`, thua / bỏ đi / quá giờ -> `fail`. Đang đánh mà sắp gục thì KHÔNG mất kiếp (`kyNgoFall`).
-// CHƯA làm suy yếu (`weakenMs`) và chỉ số thức hải (`stat`): sự kiện dùng chúng bị bỏ qua khi chọn (`supported`).
+// Chỉ số thức hải (`stat`, `requires`, `hint`) chỉ có khi cờ `DOAT_XA` bật (`KyNgoRuntime.stats`, `than-thuc.ts`); CHƯA làm suy yếu (`weakenMs`): sự kiện dùng thứ máy chủ chưa trao bị bỏ qua khi chọn (`supported`).
 import {
   ITEM_BY_ID,
   KY_NGO_COIN_DAY_CAP,
@@ -11,6 +11,7 @@ import {
   PLAYER_RADIUS,
   REALMS,
   dayKey,
+  type ChiSoThucHai,
   type KetCucKyNgo,
   type KyNgoOfferMsg,
   type LuaChonKyNgo,
@@ -23,6 +24,7 @@ import { giveItem } from "./inventory";
 import { byId } from "./lookup";
 import { placeMonster } from "./monster-place";
 import { gainExp } from "./progression";
+import { gainThucHai, thucHaiTotals } from "./than-thuc";
 import { changeCoin } from "./wallet";
 
 /** Tối đa một kỳ ngộ mỗi chừng này thời gian chơi. */
@@ -45,6 +47,8 @@ export interface KyNgoRuntime {
   events: readonly SuKienKyNgo[];
   /** [0, 1), tiêm vào: không `Math.random` ngầm trong tick. */
   random: () => number;
+  /** Cờ `DOAT_XA`: chỉ số thức hải được cộng và dùng. */
+  stats?: boolean;
 }
 
 /** Phần lưu cùng nhân vật. */
@@ -133,13 +137,13 @@ function fightable(monsterId: string): boolean {
 }
 
 /** Sự kiện lát này giải quyết được trọn vẹn (không hứa thứ máy chủ chưa trao). */
-export function supported(e: SuKienKyNgo): boolean {
+export function supported(e: SuKienKyNgo, stats = false): boolean {
   const hasFight = e.choices.some((c) => c.fight);
   return (
     // Trong trấn (`noi: "tran"`) là khu an toàn: quái không nhắm được (`monsters.ts` gỡ mục tiêu ngay), sự kiện có fight sẽ kẹt
     !(hasFight && e.noi === "tran") &&
     e.choices.every((c) => !c.fight || fightable(c.fight.monsterId)) &&
-    outcomes(e).every((k) => k.weakenMs === undefined && k.stat === undefined)
+    outcomes(e).every((k) => k.weakenMs === undefined && (stats || k.stat === undefined))
   );
 }
 
@@ -182,7 +186,7 @@ export function pickKyNgo(
 ): SuKienKyNgo | null {
   const pool = rt.events.filter(
     (e) =>
-      supported(e) &&
+      supported(e, rt.stats) &&
       (e.noi === "tran" ? inTown : !inSafe) &&
       p.realm >= e.minRealm &&
       p.realm <= Math.min(e.maxRealm, REALMS.length - 1) &&
@@ -198,16 +202,20 @@ export function pickKyNgo(
   return pool.at(-1) ?? null;
 }
 
-/** Chữ gửi cho chủ, lọc theo chỉ số (thức hải chưa có ở lát này: coi như 0). */
-export function kyNgoOfferMsg(e: SuKienKyNgo): NonNullable<KyNgoOfferMsg> {
-  const stat = 0;
-  const hint = e.hint && stat >= e.hint.minThanThuc ? [e.hint.text] : [];
+const NO_STATS: Record<ChiSoThucHai, number> = { thanThuc: 0, daoTam: 0 };
+
+const statsOf = (w: World, p: Player, c: PlayerCtrl) =>
+  w.kyNgo?.stats ? thucHaiTotals(p, c) : NO_STATS;
+
+/** Chữ gửi cho chủ, lọc theo tổng chỉ số thức hải (cờ tắt: coi như 0). */
+export function kyNgoOfferMsg(e: SuKienKyNgo, stats = NO_STATS): NonNullable<KyNgoOfferMsg> {
+  const hint = e.hint && stats.thanThuc >= e.hint.minThanThuc ? [e.hint.text] : [];
   return {
     eventId: e.id,
     title: e.title,
     lines: [e.text, ...(e.signs ?? []), ...hint],
     choices: e.choices
-      .filter((ch) => !ch.requires || stat >= ch.requires.min)
+      .filter((ch) => !ch.requires || stats[ch.requires.stat] >= ch.requires.min)
       .map((ch) => ({ id: ch.id, label: ch.label })),
   };
 }
@@ -249,7 +257,7 @@ function endFight(w: World, sid: string, p: Player, k: KyNgoCtrl, won: boolean):
   const f = k.fight;
   if (!f) return;
   removeFoe(w, k);
-  grant(w, sid, p, k.mem, won ? f.choice.ok : f.choice.fail!);
+  grant(w, sid, p, k.mem, won ? f.choice.ok : f.choice.fail!, won ? "tanHon" : "kyNgo");
   w.audit?.("kyNgo.fight", { name: p.name, event: f.event.id, won });
 }
 
@@ -313,13 +321,15 @@ export function tickKyNgo(w: World, sid: string, p: Player, c: PlayerCtrl): void
   k.mem.nextAt = playMs + KY_NGO_GAP_MS;
   k.mem.ready[event.id] = playMs + event.cooldownPlayMs;
   k.offer = { event, openedAt: w.now };
-  w.events.kyNgoOffer(sid, kyNgoOfferMsg(event));
+  w.events.kyNgoOffer(sid, kyNgoOfferMsg(event, statsOf(w, p, c)));
 }
 
 /** Gửi lại hộp đang mở cho client vừa nối lại. */
 export function kyNgoResend(w: World, sid: string): void {
-  const e = w.ctrl.get(sid)?.kyNgo?.offer?.event;
-  if (e) w.events.kyNgoOffer(sid, kyNgoOfferMsg(e));
+  const c = w.ctrl.get(sid);
+  const p = w.state.players.get(sid);
+  const e = c?.kyNgo?.offer?.event;
+  if (c && p && e) w.events.kyNgoOffer(sid, kyNgoOfferMsg(e, statsOf(w, p, c)));
 }
 
 /** `kyNgoChoose` từ client: chỉ nhận lựa chọn đã gửi của hộp đang mở. */
@@ -333,21 +343,30 @@ export function onKyNgoChoose(w: World, sid: string, m: unknown): void {
   const { eventId, choiceId } = (m ?? {}) as Record<string, unknown>;
   const { event } = k.offer;
   if (eventId !== event.id) return;
-  if (!kyNgoOfferMsg(event).choices.some((ch) => ch.id === choiceId)) return;
+  if (!kyNgoOfferMsg(event, statsOf(w, p, c)).choices.some((ch) => ch.id === choiceId)) return;
   const choice = event.choices.find((ch) => ch.id === choiceId)!;
   close(w, sid, k);
   if (event.oncePerLife && !k.mem.done.includes(event.id)) k.mem.done.push(event.id);
   if (choice.fight) startFight(w, sid, p, k, event, choice);
-  else grant(w, sid, p, k.mem, choice.ok);
+  else grant(w, sid, p, k.mem, choice.ok, "kyNgo");
   w.audit?.("kyNgo.choose", { name: p.name, event: event.id, choice: choice.id });
 }
 
 /** Trao kết cục; mọi số kẹp lại theo trần của khung dù dữ liệu đã qua `kyNgoViolations`. */
-function grant(w: World, sid: string, p: Player, mem: KyNgoSave, out: KetCucKyNgo): void {
+function grant(
+  w: World,
+  sid: string,
+  p: Player,
+  mem: KyNgoSave,
+  out: KetCucKyNgo,
+  source: "kyNgo" | "tanHon",
+): void {
   w.events.toast(sid, { text: out.log, tone: "info" });
   if (out.setFlag && !mem.flags.includes(out.setFlag)) mem.flags.push(out.setFlag);
   const pct = num(out.tuViPct, KY_NGO_TU_VI_PCT_MAX);
   if (pct > 0) gainExp(w, sid, p, Math.round((p.expMax * pct) / 100));
+  const c = w.ctrl.get(sid);
+  if (c && out.stat) gainThucHai(w, sid, p, c, out.stat, source);
   if (out.itemId && byId(ITEM_BY_ID, out.itemId) && giveItem(w, sid, out.itemId, 1) > 0)
     w.events.toast(sid, { text: "Túi đầy, vật phẩm đã mất.", tone: "bad" });
   const today = dayKey(w.now);
