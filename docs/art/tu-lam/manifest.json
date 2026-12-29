@@ -35830,6 +35830,30 @@
           "ngay": "2026-12-29"
         }
       ]
+    },
+    "KC-26": {
+      "doi_tuong": "Vùng ẩn Hàn Giao Lĩnh (tên tạm: Trầm Uyên Cổ Thất): toàn cảnh",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "hang băng dưới vực, cầu xương, cửa vực",
+          "anh": "KC-26/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Từ dưới lên: hang rơi xuống (an toàn), hồ vực có cầu xương, cửa đá có giao ngủ trên xà, sọ rồng tổ ngậm châu là chỗ nhận truyền thừa",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-27": {
+      "doi_tuong": "Vùng ẩn Hàn Giao Lĩnh: lối vào và ba nơi bên trong",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "khe nứt, cầu, cửa vực, thất rồng",
+          "anh": "KC-27/U.webp",
+          "chu_thich": "ảnh mẫu đúng khung nhìn máy tính, chưa có trong game. Trên: khe nứt lối vào (năm chỗ giống hệt, mỗi lúc chỉ một chỗ mở), cầu xương. Dưới: cửa vực, thất rồng tổ. Chưa có quái",
+          "ngay": "2026-12-29"
+        }
+      ]
     }
   }
 }
