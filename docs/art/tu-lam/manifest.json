@@ -30255,6 +30255,206 @@
         }
       ]
     },
+    "NPC-68": {
+      "doi_tuong": "Hàn Lão Cô — Trưởng trại Hàn Giao",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-68/T.png",
+          "chu_thich": "trưởng trại 36x42: bà già tóc trắng cài lược xương cá, áo choàng vảy cá cổ lông; tay phải chống trượng xương sườn treo vảy rồng, tay trái cầm xâu thẻ luật bằng xương; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "NPC-68-DT": {
+      "doi_tuong": "Trưởng trại Hàn Lão Cô: đứng thở + gõ trượng đọc luật",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-68-DT/hien-tai.png",
+        "chu_thich": "bản một khung ở thẻ NPC-68 (cũng đang chờ duyệt)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-68-DT/T.png",
+          "chu_thich": "khung gốc là thẻ NPC-68; 8 khung đứng thở (chớp mắt) + 8 khung gõ trượng đọc luật",
+          "co_goc": [50, 48],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Gõ trượng đọc luật",
+              "khung": 8,
+              "ms": 170,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "NPC-69": {
+      "doi_tuong": "Đỗ Tam — Thợ săn phường giao",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-69/T.png",
+          "chu_thich": "thợ săn giao 36x42: khăn đen viền đỏ, bịt một mắt, chuỗi răng cá, giáp da cá mập; cờ đen đuôi nheo sau lưng, tay phải dựng lao móc có ngạnh, tay trái xách cuộn dây gai; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "NPC-69-DT": {
+      "doi_tuong": "Thợ săn phường giao Đỗ Tam: đứng thở + phóng lao giật dây",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-69-DT/hien-tai.png",
+        "chu_thich": "bản một khung ở thẻ NPC-69 (cũng đang chờ duyệt)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-69-DT/T.png",
+          "chu_thich": "khung gốc là thẻ NPC-69; 8 khung đứng thở (chớp mắt) + 8 khung phóng lao giật dây",
+          "co_goc": [74, 46],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Phóng lao giật dây",
+              "khung": 8,
+              "ms": 140,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "NPC-70": {
+      "doi_tuong": "Liên Châu — Giao nhân bị xích",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-70/T.png",
+          "chu_thich": "giao nhân 36x42: tóc lam dài, vây tai, da ánh ngọc, áo san hô, đuôi cá thay chân; cổ tay đeo cùm sắt xích vào cọc bên phải, hai tay nâng ngọc lam do nước mắt hoá thành; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "NPC-70-DT": {
+      "doi_tuong": "Giao nhân Liên Châu: đứng thở + khóc ra ngọc lam",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-70-DT/hien-tai.png",
+        "chu_thich": "bản một khung ở thẻ NPC-70 (cũng đang chờ duyệt)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-70-DT/T.png",
+          "chu_thich": "khung gốc là thẻ NPC-70; 8 khung đứng thở (chớp mắt) + 8 khung khóc ra ngọc lam",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Khóc ra ngọc lam",
+              "khung": 8,
+              "ms": 210,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "NPC-71": {
+      "doi_tuong": "Mạc Hải — Lái buôn thuyền",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-71/T.png",
+          "chu_thich": "lái buôn thuyền 36x42: khăn quấn sọc đỏ trắng, râu quai nâu, áo dầu vàng; tay trái giữ mỏ neo sắt dựng cạnh người, tay phải cầm cân đòn có đĩa đồng đựng ngọc lam; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "NPC-71-DT": {
+      "doi_tuong": "Lái buôn thuyền Mạc Hải: đứng thở + cân ngọc",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-71-DT/hien-tai.png",
+        "chu_thich": "bản một khung ở thẻ NPC-71 (cũng đang chờ duyệt)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-71-DT/T.png",
+          "chu_thich": "khung gốc là thẻ NPC-71; 8 khung đứng thở (chớp mắt) + 8 khung cân ngọc",
+          "co_goc": [36, 42],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Cân ngọc",
+              "khung": 8,
+              "ms": 180,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
     "YP-25": {
       "doi_tuong": "Y phục: Vảy giáp chiến bào (nam)",
       "nhom": "NV",
