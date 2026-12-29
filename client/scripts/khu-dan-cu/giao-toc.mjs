@@ -8,15 +8,15 @@ import { bangNhu, chon, den, DEN, mai, O } from "./nha-vung.mjs";
 import { them } from "./nha-vung-3.mjs";
 
 const { abs, ceil, cos, floor, hypot, PI, round, sin } = Math;
-const VAY = [0x16283f, 0x22466a, 0x35709a, 0x5aa3c4, 0x9cd6e4, 0xe0f8fa];
-const DA_MO = [0x2b3446, 0x435066, 0x61718a, 0x8797ac, 0xb6c4d2];
-const XUONG = [0x7c7468, 0xaea48f, 0xd9d0b8, 0xf3ecd8, 0xfffcf0];
-const SUNG = [0x6a4a2c, 0x9c743c, 0xd0a454, 0xf2d488];
-const HON = [0x1c6c98, 0x48c4e0, 0xb8f4f8, 0xffffff];
+export const VAY = [0x16283f, 0x22466a, 0x35709a, 0x5aa3c4, 0x9cd6e4, 0xe0f8fa];
+export const DA_MO = [0x2b3446, 0x435066, 0x61718a, 0x8797ac, 0xb6c4d2];
+export const XUONG = [0x7c7468, 0xaea48f, 0xd9d0b8, 0xf3ecd8, 0xfffcf0];
+export const SUNG = [0x6a4a2c, 0x9c743c, 0xd0a454, 0xf2d488];
+export const HON = [0x1c6c98, 0x48c4e0, 0xb8f4f8, 0xffffff];
 const DEN_LAM = [0x1c5c84, 0x58c0dc, 0xe8ffff];
 
 /** Vảy lớn hình quạt xếp so le; `m` là độ sáng nền (0..5). */
-const vayQuat = (x, y, m, w = 8, h = 5) => {
+export const vayQuat = (x, y, m, w = 8, h = 5) => {
   const hang = floor((y + 200) / h);
   const p = ((x + 400 + (hang % 2) * (w >> 1)) % w) - (w - 1) / 2;
   const q = (y + 200) % h;
@@ -24,7 +24,7 @@ const vayQuat = (x, y, m, w = 8, h = 5) => {
   return chon(VAY, mep > 0 ? m - 1.7 : m + (q === 0 ? 0.5 : 0) + (p < 0 ? 0.3 : -0.2));
 };
 /** Đá mộ xếp khối so le, mạch tối. */
-const daMo = (x, y, sang = 0) => {
+export const daMo = (x, y, sang = 0) => {
   const h = floor((y + 200) / 6);
   const o = x + 400 + (h % 2) * 6;
   if ((y + 200) % 6 === 5 || o % 12 === 0) return DA_MO[0];
