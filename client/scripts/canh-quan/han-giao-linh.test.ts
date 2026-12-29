@@ -18,6 +18,7 @@ const diem = (s: Mat) =>
 /** Khung đúng bội ô cho đá và thảm (đặt lên lưới), cây thì tự do. */
 const O: Record<string, [number, number]> = {
   da_vay: [16, 16], da_tang_vay: [32, 32], da_dai_vay: [32, 16], tru_bang: [16, 32],
+  da_vay_lam: [16, 16], da_vun: [16, 16], reu_bang: [16, 16], hoa_muoi: [16, 16], lau_gia: [16, 16],
   co_bac: [16, 16], vo_oc_xuong_ca: [16, 16], vay_giao_rung: [16, 16], bang_vun: [16, 16],
 }; // prettier-ignore
 
@@ -41,14 +42,23 @@ describe("cảnh quan Hàn Giao Lĩnh (#3426)", () => {
   }); // prettier-ignore
 
   it("cây cao hơn đầu người nhưng không bị khung cắt ngọn hay cắt hai bên", () => {
-    for (const ten of ["tung_nga_gio", "san_ho_da", "tao_dong_bang", "lieu_bang"]) {
+    // [tên, cao tối thiểu, cao tối đa]: bụi san hô phải THẤP hơn san hô lớn, cổ thụ phải vượt mọi cây
+    for (const [ten, thap, cao] of [
+      ["tung_nga_gio", 25, 48],
+      ["san_ho_da", 25, 40],
+      ["tao_dong_bang", 25, 48],
+      ["lieu_bang", 25, 48],
+      ["san_ho_non", 13, 24],
+      ["tung_vay_co_thu", 62, 76],
+    ] as const) {
       const { dang, ve } = (HINH as Record<string, (typeof LOAI)[0][1]>)[ten]!;
       for (let d = 0; d < dang; d++) {
         const { s } = ve(0, d);
         const cot = (x: number) => Array.from({ length: s.h }, (_, y) => s.alpha(x, y)).filter(Boolean).length; // prettier-ignore
         const hang = Array.from({ length: s.h }, (_, y) => Array.from({ length: s.w }, (_, x) => s.alpha(x, y)).some(Boolean)); // prettier-ignore
         expect(hang[0], `${ten} ${d} ngọn`).toBe(false);
-        expect(s.h - hang.indexOf(true), `${ten} ${d} cao`).toBeGreaterThan(24);
+        const tam = s.h - hang.indexOf(true);
+        expect(tam >= thap && tam <= cao, `${ten} ${d} cao ${tam}`).toBe(true);
         expect(Math.max(cot(0), cot(s.w - 1)), `${ten} ${d} hai bên`).toBeLessThan(3);
       }
     }

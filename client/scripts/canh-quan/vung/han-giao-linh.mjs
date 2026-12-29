@@ -5,7 +5,7 @@ import { bam, tong, Tranh } from "../net.mjs";
 import { kho, khoiDa } from "./ho-lam-hai.mjs";
 import { phan, phuTuyet, vo } from "./u-hung-linh.mjs";
 
-const { abs, ceil, floor, hypot, PI, round, sin } = Math;
+const { abs, ceil, floor, hypot, min, PI, round, sin } = Math;
 const VIEN = 0x0f1620;
 const TUYET = [0x86a0b4, 0xb4cad8, 0xd8e6ee, 0xf0f7fa, 0xffffff];
 const BANG = [0x2b5f7c, 0x4f94b0, 0x86c4d6, 0xbfe6ee, 0xf2fdff];
@@ -31,6 +31,19 @@ const LIEU = [
 const CO = [
   [0x4c6470, 0x7c96a0, 0xaec4ca, 0xe2eef0],
   [0x3f5c5c, 0x648680, 0x92b0a2, 0xccdcca],
+];
+
+const REU_BANG = [
+  [0x24504c, 0x3c7468, 0x5c9884, 0x9cc8b0],
+  [0x4a5c64, 0x6e838a, 0x98adb2, 0xd0dee0],
+];
+const HOA_MUOI = [
+  [0x7c94a4, 0xb8ccd8, 0xe6f0f4, 0xffffff],
+  [0x8c7486, 0xc8a4b0, 0xecd0d4, 0xfff4ee],
+];
+const LAU = [
+  [0x3c5058, 0x66808a, 0x94acb2, 0xdceaee],
+  [0x443c3c, 0x74665e, 0xa49484, 0xe4dccc],
 ];
 
 const o = (w = 16, h = 16) => new Tranh(w, h);
@@ -207,6 +220,87 @@ function lieuBang(m, d) {
   return v;
 }
 
+/** Tùng vảy cổ thụ (2x2): thân vặn hình chữ S, vỏ nứt thành vảy xếp hàng so le như thân giao; tán là mấy tầng lá dẹt xoè lệch hai bên. */
+function tungCoThu(m, d) {
+  const v = o(72, 76);
+  const R = TUNG[m];
+  const h = d ? -1 : 1;
+  const X = (x) => 36 + h * x;
+  bong(v, 36, 72, 24, 4);
+  const THAN = [[-2, 72, 8, -5, 58, 6], [-5, 58, 6, 4, 45, 5.2], [4, 45, 5.2, 0, 30, 4], [0, 30, 4, 6, 17, 2.4], [-3, 71, 4, -15, 73, 1.6], [2, 71, 4, 13, 73, 1.6], [3, 46, 3.4, 20, 36, 1.6], [0, 35, 3, -18, 27, 1.4], [-5, 55, 3, -19, 48, 1.3]]; // prettier-ignore
+  phan(
+    v,
+    (t) =>
+      t.khoi(THAN.map(([a, b, r, c, e, q]) => [X(a), b, r, X(c), e, q]), (x, y, s) => {
+        // vảy: hàng cao 4 lệch nửa bước, mép dưới cong hình chữ U sẫm, sát trên mép là bụng vảy sáng
+        const hang = floor(y / 4);
+        const u = (((x + (hang % 2) * 3) % 6) + 6) % 6;
+        const mep = [0, 2, 3, 3, 2, 0][u];
+        return tong(GO, s * 0.9 + (y % 4 === mep ? -0.24 : y % 4 === mep - 1 ? 0.14 : 0));
+      }, { dinh: 0.7, day: 4 }), // prettier-ignore
+    { tuyet: { day: 1, ti: 0.4, hat: 60 + d }, vien: VIEN },
+  );
+  // tầng lá: [tâm x, y, nửa rộng, nửa cao], xa trước gần sau
+  const TANG = [[8, 12, 13, 5.4], [-9, 19, 14, 5.6], [18, 24, 14, 5.6], [-19, 30, 14, 5.8], [3, 30, 13, 5.2], [21, 38, 12, 5.2], [-20, 47, 11, 4.8]]; // prettier-ignore
+  for (const [i, [a, cy, rx, ry]] of TANG.entries()) {
+    const cx = X(a);
+    phan(
+      v,
+      (t) => {
+        for (let x = ceil(cx - rx); x < cx + rx; x++) {
+          const u = (x + 0.5 - cx) / rx;
+          const go = sin(u * 7 + i * 2) * 0.9;
+          const tren = cy - ry * (1 - u * u) ** 0.5 + go * (1 - u * u);
+          const duoi =
+            cy +
+            ry * 0.45 * (1 - u * u) ** 0.4 +
+            [0, 2.4, 1, -0.6, 1.6][(x + i * 3) % 5] * (1 - abs(u) * 0.6);
+          for (let y = round(tren); y <= duoi; y++) {
+            const k = (y - tren) / (duoi - tren + 1);
+            t.px(x, y, tong(R, 0.8 - k * 0.62 - u * 0.12 + (bam(x, y >> 1, i + d * 9) - 0.5) * 0.24)); // prettier-ignore
+          }
+        }
+      },
+      { tuyet: { day: 2, ti: 0.6, hat: i * 7 + d }, vien: VIEN },
+    );
+    for (const q of [-0.6, 0.1, 0.65]) {
+      if (bam(i, d, q * 50) > 0.6) continue;
+      const [x, y] = [round(cx + rx * q), round(cy + ry * 0.5 + 2)];
+      for (let c = 0; c < 4; c++) v.px(x, y + c, BANG[4 - c]);
+    }
+  }
+  chan(v, 36, 17, 74);
+  return v;
+}
+
+/** San hô bụi thấp: bụi rộng hơn cao, nhiều nhánh mảnh chẻ chạc ngay từ gốc, hở trời giữa các nhánh. */
+function sanHoNon(m, d) {
+  const v = o(32, 32);
+  const R = SAN_HO[m];
+  bong(v, 16, 29, 12, 2.4);
+  const n = [5, 6, 5][d];
+  const lop = [[], []];
+  for (let i = 0; i < n; i++) {
+    const a = ((i + 0.5) / n - 0.5) * 2.7 + (bam(i, d, 4) - 0.5) * 0.24;
+    const c = (d === 1 ? 7 : 8.4) * (0.82 + bam(i, d, 5) * 0.36);
+    const g = [16 + a * 2.4, 29];
+    const moc = (x, y, goc, dai, r, tang) => {
+      const [x1, y1] = [x + sin(goc) * dai, y - Math.cos(goc) * dai * 0.92];
+      lop[i % 2].push([x, y, r, x1, y1, r * 0.8]);
+      if (tang) for (const h of [-1, 1]) moc(x1, y1, goc * 0.7 + h * (0.5 + bam(i, h + 3, d) * 0.2), dai * (0.62 + bam(i, h + 6, d) * 0.2), r * 0.82, tang - 1); // prettier-ignore
+    };
+    moc(...g, a * 0.86, c, 1.5, 2);
+  }
+  for (const [i, ong] of lop.entries())
+    phan(
+      v,
+      (t) => t.khoi(ong, (x, y, s) => tong(R, s * 0.86 + (i ? 0.08 : -0.12) + (28 - y) * 0.008), { dinh: 0.2, day: 1.4 }), // prettier-ignore
+      { tuyet: { day: 1, ti: 0.3, hat: 80 + d + i }, vien: VIEN },
+    );
+  chan(v, 16, 8, 30);
+  return v;
+}
+
 // ------------------------------------------------------------------ ĐÁ
 /** Tảng đá phiến góc cạnh: khối đẽo mặt phẳng, trên mặt có vài khe tách lớp cong như mép vảy, dưới khe là gờ bắt sáng. */
 function phien(t, cx, cy, rx, ry, hat, R = DA, lop = 3) {
@@ -261,6 +355,41 @@ function daDaiVay(_m, d) {
     [[22, 8, 8.4, 6.4, DA_LAM, 2], [8, 10.6, 7, 4, DA, 1]],
   ][d]); // prettier-ignore
   chan(v, 16, 14);
+  return v;
+}
+/** Đá phiến lam: mấy phiến mỏng dựng nghiêng cùng một phía như vây lưng, cạnh trên bắt sáng. */
+function daVayLam(_m, d) {
+  const v = o();
+  bong(v, 8, 13, 8, 3);
+  const h = d % 2 ? -1 : 1;
+  const DS = [[[10, 12, 3], [6, 9, 3], [12, 6, 2.4]], [[7, 13, 3.2], [11, 8, 2.8]], [[5, 7, 2.6], [9, 11, 3], [13, 5, 2]], [[8, 10, 4], [4, 6, 2.4]]][d]; // prettier-ignore
+  for (const [i, [x, c, r]] of DS.entries())
+    phan(v, (t) => {
+      for (let q = 0; q <= c; q++) {
+        const k = q / c;
+        const cx = 8 + h * (x - 8) + h * k * 2.6;
+        const rr = r * (1 - k ** 2.2 * 0.8);
+        for (let p = floor(cx - rr); p < cx + rr; p++) {
+          const u = (p + 0.5 - cx) / rr;
+          if (abs(u) > 1) continue;
+          const l = (u < -0.3 ? 0.8 : u < 0.35 ? 0.56 : 0.3) + k * 0.12 - ((q + i) % 4 === 0 ? 0.2 : 0);
+          t.px(p, 14 - q, tong(DA_LAM, l));
+        }
+      }
+    }, { tuyet: { day: 1, ti: 0.7, hat: i + d }, vien: VIEN }); // prettier-ignore
+  chan(v, 8, 7);
+  return v;
+}
+/** Đá vụn phủ giá: đống mảnh phiến dẹt đổ chồng, giá đọng kẽ. */
+function daVun(_m, d) {
+  const v = o();
+  bong(v, 8, 13, 8, 3);
+  daPhien(v, [
+    [[8, 7.6, 4, 2.8, DA_LAM, 0], [4.6, 10.6, 4, 3, DA, 0], [11.4, 11, 4, 3, DA, 0]],
+    [[11, 8.6, 3.6, 2.8, DA, 0], [5.4, 9.4, 4.4, 3.4, DA, 0], [10.6, 12, 3.4, 2.2, DA_LAM, 0]],
+    [[5, 8.6, 3.4, 2.6, DA, 0], [10.6, 9.6, 4.6, 3.6, DA_LAM, 0], [5.2, 12, 3.6, 2.2, DA, 0]],
+  ][d], 0.5); // prettier-ignore
+  chan(v, 8, 7);
   return v;
 }
 /** Cụm trụ băng: lăng trụ vát đỉnh, mặt trái sáng, mặt phải sẫm. */
@@ -387,13 +516,65 @@ function bangVun(_m, d) {
   return v;
 }
 
-/** `cỡ` khung: cây 32-44 x 40-48, đá 1x1 / 2x2 / 2x1 / 1x2 ô, thảm 1 ô. */
+/** Rêu băng: thảm dẹt sát đất, mép rã thành đốm; không tô khối (tô thì thành hòn đá), giá đọng lấm tấm. */
+function reuBang(m, d) {
+  const v = o();
+  const R = REU_BANG[m];
+  const DS = [[[5, 8, 5, 3], [10.6, 10.4, 4.6, 2.6]], [[9, 6.4, 5, 2.4], [6, 10.6, 5, 2.8]], [[7.6, 9, 7, 2.6], [10.6, 6, 3, 1.8]]][d]; // prettier-ignore
+  for (let y = 2; y < 15; y++)
+    for (let x = 0; x < 16; x++) {
+      const k = Math.max(...DS.map(([cx, cy, rx, ry]) => 1 - hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry))); // prettier-ignore
+      const n = bam(x, y, d + 30);
+      if (k + (n - 0.5) * 0.7 < 0.06) continue;
+      const cum = bam(x >> 1, y >> 1, d + 50);
+      v.px(x, y, R[n > 0.93 ? 3 : cum > 0.62 ? 2 : cum > 0.2 ? 1 : 0]);
+    }
+  return v;
+}
+/** Hoa muối: hoa bốn cánh li ti kết từ tinh thể muối trên cuống lá xám. */
+function hoaMuoi(m, d) {
+  const v = o();
+  const R = HOA_MUOI[m];
+  const DS = [[[4, 6], [9, 4], [12, 9], [7, 10]], [[5, 5], [11, 7], [6, 11]], [[3, 9], [8, 6], [12, 5], [11, 11], [6, 12]]][d]; // prettier-ignore
+  for (const [x, y] of DS) {
+    v.net([[x, y + 1], [x + 1, min(15, y + 4)]], CO[1][1]); // prettier-ignore
+    v.px(x + 2, min(15, y + 3), CO[1][2]);
+  }
+  for (const [x, y] of DS) {
+    for (const [p, q, c] of [[0, -1, 2], [-1, 0, 2], [1, 0, 1], [0, 1, 1], [0, 0, 3]]) v.px(x + p, y + q, R[c]); // prettier-ignore
+    v.px(x + 1, y + 1, R[0]);
+  }
+  return v;
+}
+/** Lau giá: thân đứng dày sát mép nước, bông bọc giá ngả một phía. */
+function lauGia(m, d) {
+  const v = o();
+  const R = LAU[m];
+  const n = [6, 7, 5][d];
+  for (let i = 0; i < n; i++) {
+    const x = 2 + (i / n) * 11 + bam(i, d, 1) * 1.4;
+    const c = 7 + bam(i, d, 2) * 5;
+    const f = (k) => [x + k * k * 2.2, 15 - c * k];
+    v.net([f(0), f(0.5), f(1)], (b) => R[b ? 2 : 1]);
+    const [p, q] = f(1);
+    for (let k = 0; k < 4; k++) v.px(p + (k < 2 ? 1 : 0), q + k - 1, k ? R[3] : 0xffffff);
+    if (i % 2) v.net([f(0.3), [x - 2, 15 - c * 0.55]], R[1]); // prettier-ignore
+    v.px(x, 15, R[0]);
+  }
+  return v;
+}
+
+/** `cỡ` khung: cây 24-72 x 32-76, đá 1x1 / 2x2 / 2x1 / 1x2 ô, thảm 1 ô. */
 export const HINH = {
   tung_nga_gio: { dang: 3, ve: tungNga },
   san_ho_da: { dang: 3, ve: sanHo },
   tao_dong_bang: { dang: 3, ve: taoBang },
   lieu_bang: { dang: 2, ve: lieuBang },
+  tung_vay_co_thu: { dang: 2, ve: tungCoThu },
+  san_ho_non: { dang: 3, ve: sanHoNon },
   da_vay: { dang: 4, ve: daVay },
+  da_vay_lam: { dang: 4, ve: daVayLam },
+  da_vun: { dang: 3, ve: daVun },
   da_tang_vay: { dang: 3, ve: daTangVay },
   da_dai_vay: { dang: 3, ve: daDaiVay },
   tru_bang: { dang: 2, ve: truBang },
@@ -401,6 +582,20 @@ export const HINH = {
   vo_oc_xuong_ca: { dang: 3, ve: voOc },
   vay_giao_rung: { dang: 3, ve: manhVay },
   bang_vun: { dang: 3, ve: bangVun },
+  reu_bang: { dang: 3, ve: reuBang },
+  hoa_muoi: { dang: 3, ve: hoaMuoi },
+  lau_gia: { dang: 3, ve: lauGia },
 };
 /** Số màu của từng loài (đá và vụn chỉ có một). */
-export const SO_MAU = { tung_nga_gio: 2, san_ho_da: 2, tao_dong_bang: 2, lieu_bang: 2, co_bac: 2 };
+export const SO_MAU = {
+  tung_nga_gio: 2,
+  san_ho_da: 2,
+  tao_dong_bang: 2,
+  lieu_bang: 2,
+  tung_vay_co_thu: 2,
+  san_ho_non: 2,
+  co_bac: 2,
+  reu_bang: 2,
+  hoa_muoi: 2,
+  lau_gia: 2,
+};
