@@ -6,6 +6,7 @@
 import { attackOrigin, elementOf, type SkillDef } from "@tien-gioi/shared";
 import { elementColor } from "../../skill-bar";
 import type { FxPriority } from "./budget";
+import { hatVuon } from "./recipes";
 import { castRecipeId } from "./recipes-cast";
 import type { FxPoint } from "./skill-fx";
 
@@ -58,7 +59,8 @@ export interface CastFxInput {
 
 /**
  * Các điểm phát hạt của một lần dùng chiêu, theo hình:
- *  - `cone`: giữa trước mặt + hai đầu cung (±arc/2) ở ~90 % tầm; `line`: rải dọc tia (có trễ theo thời gian bay);
+ *  Hình có hướng: điểm ở rìa lùi vào theo quãng hạt bay (`hatVuon`) để hạt không văng quá tầm / ra ngoài góc.
+ *  - `cone`: giữa trước mặt + hai đầu cung (±arc/2) ở tối đa 90 % tầm; `line`: rải dọc tia (có trễ theo thời gian bay);
  *  - `fan`: đầu từng tia toả (chọn đều nếu nhiều hơn ngân sách); `nova`: vòng đều quanh mình; `self`: một điểm ở người dùng;
  *  - `ground`: tâm vùng (cách mình `reach` theo hướng đánh) + vòng quanh tâm; `dash`: rải dọc đường lao (trễ theo vị trí).
  * Trả `[]` khi dữ liệu không hữu hạn hoặc tầm <= 0 (trừ `self`, không cần tầm).
@@ -88,6 +90,9 @@ export function planCastFx(input: CastFxInput): FxPoint[] {
     : def.shape === "ground"
       ? y
       : y + CAST_Y_OFFSET;
+  const vuon = hatVuon(recipe);
+  /** Xa nhất được đặt điểm phát của hình có hướng (không lùi quá nửa tầm). */
+  const xa = Math.max(range / 2, range - vuon);
   const out: FxPoint[] = [];
 
   switch (def.shape) {
@@ -96,14 +101,16 @@ export function planCastFx(input: CastFxInput): FxPoint[] {
       // thứ tự ưu tiên khi ngân sách ít: giữa, trái, phải, rồi các điểm xen giữa
       const offsets = [0, -1, 1, -0.5, 0.5, -0.75, 0.75, -0.25].slice(0, cap);
       for (const k of offsets) {
-        const r = range * (k === 0 ? 0.7 : 0.9);
-        const a = angle + half * k;
+        const r = Math.min(range * (k === 0 ? 0.7 : 0.9), xa);
+        // co cả dải vào trong góc (không kẹp từng điểm: các điểm sẽ chồng lên nhau), không quá nửa góc
+        const trong = Math.max(half / 2, half - Math.asin(Math.min(1, vuon / r)));
+        const a = angle + k * trong;
         out.push(pt(x + Math.cos(a) * r, gy + Math.sin(a) * r));
       }
       break;
     }
     case "line": {
-      for (const p of along(x, gy, angle, range, Math.min(cap, Math.max(1, Math.ceil(range / 70)))))
+      for (const p of along(x, gy, angle, xa, Math.min(cap, Math.max(1, Math.ceil(range / 70)))))
         out.push(pt(p.x, p.y, CAST_TRAVEL_MS * p.t, angle));
       break;
     }
@@ -115,7 +122,8 @@ export function planCastFx(input: CastFxInput): FxPoint[] {
         // chọn n tia cách đều trong số `rays` tia (n = rays thì lấy hết)
         const idx = n === 1 ? (rays - 1) / 2 : (i * (rays - 1)) / (n - 1);
         const a = angle + (rays === 1 ? 0 : -spread / 2 + (spread * idx) / (rays - 1));
-        out.push(pt(x + Math.cos(a) * range * 0.9, gy + Math.sin(a) * range * 0.9, 0, a));
+        const r = Math.min(range * 0.9, xa);
+        out.push(pt(x + Math.cos(a) * r, gy + Math.sin(a) * r, 0, a));
       }
       break;
     }
