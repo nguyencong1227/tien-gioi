@@ -37,7 +37,7 @@ export const DICH_CHUYEN: readonly (readonly [ten: string, cho: Diem])[] = [
   ["Cửa Rừng Hoè", [36.5, 116.5]],
 ];
 export const HAI: readonly Diem[] = [
-  [141.5, 13.5], [122.5, 33.5], [148.5, 60.5], [129.5, 64.5], [143.5, 133.5], [118.5, 142.5], [87.5, 146.5], [60.5, 128.5], [9.5, 121.5], [24.5, 148.5],
+  [141.5, 13.5], [122.5, 32.5], [148.5, 60.5], [129.5, 64.5], [143.5, 132.5], [118.5, 142.5], [87.5, 146.5], [60.5, 128.5], [9.5, 121.5], [24.5, 148.5],
 ]; // prettier-ignore
 export const KY_NGO: readonly Diem[] = [
   [147.5, 27.5], [130.5, 67.5], [134.5, 128.5], [73.5, 141.5], [13.5, 139.5],
@@ -45,7 +45,7 @@ export const KY_NGO: readonly Diem[] = [
 
 /** Đường đất mới, nối vào hai đầu đường cũ ở rìa đông (hàng 46) và rìa nam (cột 45). */
 const DUONG: readonly (readonly Diem[])[] = [
-  [[91, 47], [98, 45], [104, 40], [108, 31], [116, 25], [126, 22], [136, 24], [143, 20]],
+  [[91, 46.5], [98, 45.6], [104, 40], [108, 31], [116, 25], [126, 22], [136, 24], [143, 20]],
   [[98, 45], [105, 50], [107, 58], [104, 68], [106, 78], [103, 88], [107, 98], [115, 107], [121, 115], [131, 119], [133, 128], [141, 134]],
   [[45, 93], [45, 100], [42, 108], [48, 115], [60, 118], [72, 120], [84, 116], [95, 109], [107, 98]],
   [[42, 108], [35, 118], [28, 124], [24, 133], [16, 137]],
@@ -100,6 +100,7 @@ function o(x: number, y: number): T {
   const duong = Math.min(...DUONG.map((d) => toi(x + 0.5, y + 0.5, d)));
   const song = toi(x + 0.5 + l, y + 0.5 + l, SONG) + n * 0.5;
   const dao = hop(x + 0.5, y + 0.5, DAO) + n * 0.08;
+  if (duong < 1.35 && MIEU.some((h) => trong(h, x, y))) return T.Stone;
   if (duong < 1.35) return song < 3 || (hop(x, y, HO) < 1.05 && dao > 1) ? T.Stone : T.Dirt; // qua nước thì lát đá làm cầu
   if (dao < 0.85) return T.Grass;
   if (dao < 1.1) return T.Sand;
@@ -136,13 +137,16 @@ function o(x: number, y: number): T {
   return bam(x, y, 80) < 0.03 ? T.Tree : T.Grass;
 }
 
+/** Ô chép từ bản cũ: mọi ô bên trong viền, trừ hai mối nối đường (hai ô cuối của đường đông và đường nam cũ). */
+export const giuCu = (x: number, y: number) =>
+  x < CU - 1 && y < CU - 1 && !((x > 92 && (y === 46 || y === 45)) || (y > 92 && x > 43 && x < 46));
+
 /** Lưới ô mới. Phần cũ chép nguyên; chỉ hàng cây viền đông, nam cũ được mở ra. */
 export function luoi(cu = tepCu()): Uint8Array {
   const co = (cu.layers[0] as { data: number[] }).data;
   const g = new Uint8Array(W * H);
   for (let y = 0; y < H; y++)
-    for (let x = 0; x < W; x++)
-      g[y * W + x] = x < CU - 1 && y < CU - 1 ? co[y * CU + x]! - 1 : o(x, y);
+    for (let x = 0; x < W; x++) g[y * W + x] = giuCu(x, y) ? co[y * CU + x]! - 1 : o(x, y);
   return g;
 }
 /** Số bước đi bộ từ sân trấn; -1 là không tới được. Tường nhà trấn không tính (đất mới ở ngoài trấn). */
