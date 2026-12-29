@@ -49,7 +49,11 @@ function canh(id: string) {
   them(nguoi("left", "nu"), 150, 178);
   them(con(id, "nghi", "left", 1), 186, 180, lui);
   if (id === "bach_linh_ho") them(quai("nhi_vi_linh_ho"), 320, 180);
-  if (id === "ngan_nguyet_au_lang") them(quai("lang"), 320, 180);
+  if (id === "ngan_nguyet_au_lang") {
+    them(quai("lang"), 320, 180);
+    them(quai("ngan_nguyet_lang"), 400, 180);
+  }
+  if (id === "thanh_ngoc_linh_xa") them(quai("thanh_lan_xa"), 320, 180);
   if (id === "bach_van_au_ho") them(quai("ho"), 320, 180);
   const o = new Surface(RONG, CAO);
   for (let y = 0; y < CAO; y++)

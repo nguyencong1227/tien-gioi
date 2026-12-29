@@ -70,8 +70,8 @@ function bonChan(k, c, dt, i) {
     c.than * 1.06,
     0.85,
   );
-  // nơ ở gáy: nhìn từ sau lưng vẫn thấy dấu linh thú
-  for (const b of [-1, 1]) k.chuoi([[L - 1.6, 0, uT + c.than + 0.3, 0.8], [L - 2, 2 * b, uT + c.than + 0.9, 1.2]], DO, { gop: b > 0 }); // prettier-ignore
+  // nơ ở gáy: nhìn từ sau lưng vẫn thấy dấu linh thú. Một khối LIỀN: hai chấm đỏ rời thì ra đôi mắt
+  k.chuoi([[L - 2.2, -2.5, uT + c.than + 0.9, 1.3], [L - 2.2, 0, uT + c.than + 0.5, 1.1], [L - 2.2, 2.5, uT + c.than + 0.9, 1.3]], DO); // prettier-ignore
   const R = c.rDau;
   const o = (f, r, u, m) => [df + f * R, r * R, du + u * R, m * R];
   for (const b of [-1, 1]) {
@@ -89,9 +89,9 @@ function bonChan(k, c, dt, i) {
   c.them?.(k, o, i, di);
 }
 
-/** Đuôi xù: các nút từ gốc ra chóp, ve vẩy theo pha. */
-const duoiXu = (ds, lac) => (pha, di) =>
-  ds.map(([f, u, R], j) => [f, sin(pha * TAU - j * 0.5) * lac * (j / ds.length) * (di ? 1.2 : 1), u, R]); // prettier-ignore
+/** Đuôi xù: các nút từ gốc ra chóp, ve vẩy theo pha; `lech` nghiêng chóp hẳn về một bên để nhìn từ sau không thành cục giữa lưng. */
+const duoiXu = (ds, lac, lech = 0) => (pha, di) =>
+  ds.map(([f, u, R], j) => [f, sin(pha * TAU - j * 0.5) * lac * (j / ds.length) * (di ? 1.2 : 1) + (lech * j) / (ds.length - 1), u, R]); // prettier-ignore
 const tapChong = (t, S) => (_p, q) => (q > t ? S : null);
 
 const HO_LY = {
@@ -144,16 +144,18 @@ const SOI = {
       [0, 0.8, 1.2],
       [-2.6, 1.6, 1.9],
       [-4.8, 3.6, 2],
-      [-5.8, 5.6, 0.9],
+      [-5.8, 6.4, 1.3],
     ],
-    1.8,
+    1.4,
+    4.6,
   ),
-  hoaDuoi: tapChong(0.75, TRANG),
+  hoaDuoi: tapChong(0.62, TRANG),
   // vệt trăng non giữa trán, hai đầu cong lên
   them: (k, o) => k.cham(o(0.72, 0, 0.62, 0), k.huong === "down" ? ["w..w", ".ww."] : ["w.", ".w"], { w: 0xffffff }, { hut: 3 }), // prettier-ignore
   nhay: true,
 };
-const vanHo = ([f, r], _t, n) => (n[2] > -0.35 && ((f + 20 + abs(r) * 0.35) % 3.1) < 1.05 && abs(r) > 0.5 ? VAN : null); // prettier-ignore
+// quanh nơ (nửa trước của lưng) không có vằn: có thì nhìn từ sau ra khuôn mặt
+const vanHo = ([f, r], _t, n) => (n[2] > -0.35 && !(f > -1.5 && n[2] > 0.45) && ((f + 20 + abs(r) * 0.35) % 3.1) < 1.05 && abs(r) > 0.5 ? VAN : null); // prettier-ignore
 const HO = {
   S: TRANG,
   dai: 7.6,
@@ -178,10 +180,10 @@ const HO = {
     // ba vạch rời trên trán và vạch ở má, cố ý không nối thành chữ
     if (u > 0.5 && f > -0.6 && (abs(r) < 0.1 || abs(abs(r) - 0.42) < 0.11) && f < 0.62) return VAN;
     if (abs(r) > 0.74 && abs(((u + 1) % 0.5) - 0.25) < 0.1) return VAN;
-    return f < -0.6 && (u + 2) % 0.55 < 0.2 ? VAN : null;
+    return null;
   },
   hoaChan: (_p, t) => (t > 0.3 && t < 0.5 ? VAN : null),
-  duoi: duoiXu([[0, 1, 1.2], [-2.8, 1.6, 1.2], [-4.8, 4, 1.2], [-4.6, 7, 1.3], [-3.2, 8.4, 1.2]], 1.6), // prettier-ignore
+  duoi: duoiXu([[0, 1, 1.2], [-2.8, 1.6, 1.2], [-4.8, 4, 1.2], [-4.6, 7, 1.3], [-3.2, 8.4, 1.2]], 1.4, 5), // prettier-ignore
   hoaDuoi: (_p, t) => (t > 0.86 || (t * 5.2) % 1 < 0.36 ? VAN : null),
   nhay: true,
 };
@@ -229,12 +231,19 @@ function ran(k, dt, i) {
   const N = 40;
   const nut = [];
   const tho = di ? 0 : sin(pha * TAU) * 0.35;
-  const [cf, cu] = di ? [6.4, 7.2] : [3.4, 9 + tho];
+  // đi xuống: hạ đầu, đẩy tới và kéo dài thân ra sau, không thì đầu che hết thân; dây đỏ lùi ra sau gáy cho khỏi thành cái mũi
+  const xuong = di && k.huong === "down";
+  const [cf, cu] = di ? (xuong ? [9, 5] : [6.4, 7.2]) : [3.4, 9 + tho];
   for (let j = 0; j <= N; j++) {
     const t = j / N; // 0 chóp đuôi, 1 chân cổ
     const R = kep(0.5 + t * 3.4, 0.5, 2.35);
     if (di)
-      nut.push([-13 + t * 17, sin(t * TAU * 1.35 - pha * TAU) * 5.6 * (1 - t * 0.6), R * 0.9, R]);
+      nut.push([
+        xuong ? -33 + t * 38 : -13 + t * 17,
+        sin(t * TAU * (xuong ? 1.5 : 1.35) - pha * TAU) * 5.6 * (1 - t * 0.6),
+        R * 0.9,
+        R,
+      ]);
     else {
       const g = -1.2 + t * TAU * 1.55;
       const ban = 7.4 - t * 3.6;
@@ -249,7 +258,10 @@ function ran(k, dt, i) {
   const g = nut.at(-1);
   const lac = di ? sin(pha * TAU + 0.6) * 0.8 : 0;
   k.chuoi([g, [(g[0] + cf) / 2 + 0.6, (g[1] + lac) / 2, (g[2] + cu) / 2 - 0.6, 2.1], [cf, lac, cu, 1.9]], NGOC, { gop: true, hoa: (_p, _t, n) => (n[0] > 0.35 ? BUNG_NGOC : null) }); // prettier-ignore
-  vongCo(k, [cf - 0.1, lac, cu - 1.6], 2.3, 0.9);
+  if (xuong) {
+    const [f, r, u] = nut[30]; // khúc cổ ngay trên đầu, chỗ còn nhìn thấy
+    vongCo(k, [f, r, u + 0.6], 2.9, 0.4);
+  } else vongCo(k, [cf - 0.1, lac, cu - 1.6], 2.3, 0.9);
   const d = (f, r, u, R) => [cf + 0.6 + f, lac + r, cu + 1.4 + u, R];
   for (const b of [-1, 1]) k.chuoi([d(-0.4, 1.7 * b, 2.4, 0.8), d(-0.7, 2 * b, 3.1, 0.55)], VANG); // prettier-ignore
   k.chuoi([d(0, 0, 0, 3), d(2.4, 0, -0.5, 2)], NGOC, { hoa: (_p, _t, n) => (n[2] < -0.3 ? BUNG_NGOC : null) }); // prettier-ignore
@@ -264,12 +276,12 @@ function hac(k, dt, i) {
   const pha = i / DONG_TAC[dt];
   const uT = 13.4 + (di ? abs(sin(pha * TAU)) * 0.7 : [0, 0.2, 0.4, 0.2][i]);
   [-1, 1].forEach((b) => {
-    const r = b * 2;
+    const r = b * 3.2;
     const [x, y] = di ? buoc(pha + (b > 0 ? 0.5 : 0), 7, 3) : [0, 0];
-    if (!di && b > 0) return k.chuoi([[0, r, uT - 2, 0.75], [3.4, r, uT - 5.4, 0.65], [0.4, r, uT - 7.6, 0.6], [1.8, r, uT - 8.2, 0.55]], CHAN_HAC); // prettier-ignore
+    if (!di && b > 0) return k.chuoi([[0, r, uT - 2, 0.6], [3.4, r, uT - 5.4, 0.55], [0.4, r, uT - 7.6, 0.55], [1.8, r, uT - 8.2, 0.55]], CHAN_HAC); // prettier-ignore
     const c = x;
-    const rr = di ? r : r * 0.5;
-    k.chuoi([[0, r, uT - 2, 0.8], [c * 0.5 - 0.8 + y * 0.6, rr, uT * 0.42 + y * 0.6, 0.65], [c, rr, 0.6 + y, 0.6], [c + 2, rr, 0.5 + y * 0.8, 0.55]], CHAN_HAC); // prettier-ignore
+    const rr = di ? r : r * 0.4;
+    k.chuoi([[0, r, uT - 2, 0.6], [c * 0.5 - 0.8 + y * 0.6, rr, uT * 0.42 + y * 0.6, 0.55], [c, rr, 0.6 + y, 0.55], [c + 2, rr, 0.5 + y * 0.8, 0.55]], CHAN_HAC); // prettier-ignore
   });
   // lông đuôi đen, thân, cánh gập
   k.chuoi(
