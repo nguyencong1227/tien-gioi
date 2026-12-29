@@ -36,7 +36,10 @@ describe("bản phác Lạc Hà 160 x 160", () => {
     ] as const) {
       const da = new Set([dau[1] * P.W + dau[0]]);
       for (const k of da)
-        for (const m of [k + 1, k - 1, k + P.W, k - P.W]) if (duong(g[m]!)) da.add(m);
+        for (const m of [k + 1, k - 1, k + P.W, k - P.W])
+          // chỉ loang quanh mối nối: đi vòng qua đường kia thì không tính
+          if (duong(g[m]!) && Math.hypot((m % P.W) - dau[0], Math.floor(m / P.W) - dau[1]) < 20)
+            da.add(m);
       expect(da.has(dich[1] * P.W + dich[0]), ten).toBe(true);
     }
   });
