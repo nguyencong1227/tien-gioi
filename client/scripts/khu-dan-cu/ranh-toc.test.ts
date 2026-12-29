@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { congPhuong } from "./cong-phuong.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { congGiao, raoGiaoDoc, raoGiaoNgang } from "./giao-toc.mjs";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { congToc, raoTocDoc, raoTocNgang, TOC } from "./ranh-toc.mjs";
 
 const O = 16;
@@ -32,6 +34,7 @@ const chu = (t: Hinh) => {
 
 const CONG: [string, (rong: number) => Hinh][] = [
   ...(TOC as string[]).map((k): [string, (r: number) => Hinh] => [k, (r) => congToc(k, r)]),
+  ["Giao tộc", (r) => congGiao(r)],
   ["bài phường", (r) => congPhuong(undefined, r)],
 ];
 
@@ -57,10 +60,18 @@ describe.each(CONG)("cổng %s (mục 114)", (_ten, ve) => {
   );
 });
 
-describe.each(TOC as string[])("rào tộc %s (mục 114)", (k) => {
+const RAO: [string, (n: number) => Hinh, (n: number) => Hinh][] = [
+  ...(TOC as string[]).map((k): (typeof RAO)[number] => [
+    k,
+    (n) => raoTocNgang(k, n),
+    (n) => raoTocDoc(k, n),
+  ]),
+  ["giao", raoGiaoNgang, raoGiaoDoc],
+];
+describe.each(RAO)("rào tộc %s (mục 114)", (_k, ngang, doc) => {
   it("ngang: đúng số ô, chạm đất, không có khe người chui lọt", () => {
     for (const n of [1, 2, 5]) {
-      const t: Hinh = raoTocNgang(k, n);
+      const t = ngang(n);
       expect(t.w).toBe(n * O);
       expect(chamDay(t)).toBe(true);
       for (let x = 0; x < t.w; x++) expect(dem(t, x), `cột ${x}`).toBeGreaterThan(0);
@@ -68,7 +79,7 @@ describe.each(TOC as string[])("rào tộc %s (mục 114)", (k) => {
   });
   it("dọc: dài theo số ô, liền từ đầu tới cuối, không bị cắt", () => {
     for (const n of [1, 4]) {
-      const t: Hinh = raoTocDoc(k, n);
+      const t = doc(n);
       expect(t.h).toBe(n * O + 30);
       expect(cat(t)).toBe(0);
       expect(chamDay(t)).toBe(true);

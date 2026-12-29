@@ -176,7 +176,7 @@ export function khungNhin(
   return out;
 }
 
-if (process.argv[2]) {
+if (process.argv[2] && process.argv[1]?.endsWith("phoi-canh.ts")) {
   adoptTiledMapFiles();
   const ra = process.argv[2];
   mkdirSync(ra, { recursive: true });
