@@ -167,7 +167,8 @@ export function thapRan({ rong = 6, hat = 1 } = {}) {
 
 /** Đại sảnh trong gò (Hùng tộc): gò cỏ khổng lồ ôm mặt gỗ thân cây nguyên khúc, cửa vòm lớn, dấu bàn chân gấu, tổ ong mật và hai cột gấu khắc. */
 export function sanhGau({ rong = 7, hat = 1 } = {}) {
-  const C = [0x23401f, 0x3a6430, 0x5a8c40, 0x86b556, 0xbcdc80];
+  const C = [0x26382e, 0x3c5644, 0x587560, 0x7b957c, 0xa3b79c]; // cỏ xứ lạnh, ngả xám
+  const TUYET = [0x93a9bd, 0xc3d4e0, 0xe6eff5, 0xffffff];
   const L = [0x2c2018, 0x4a3524, 0x6a4e34, 0x8c6c48, 0xb4926a];
   const w = rong * O;
   const t = to(w + 16, 114);
@@ -180,17 +181,23 @@ export function sanhGau({ rong = 7, hat = 1 } = {}) {
   const vom = (n, h, x, y) =>
     1 - (abs(x + 0.5 - cx) / n) ** 2.5 - (max(0, day - 14 - y) / h) ** 2.1;
   const g = VACH.dung(L);
+  const dinh = {}; // đỉnh gò theo cột, để phủ tuyết dày ở chóp, mỏng dần xuống sườn
   for (let y = day - cao - 18; y <= day; y++)
     for (let x = floor(cx - nua - 2); x <= cx + nua + 2; x++) {
       const nhu = sin(x * 0.5) * 0.012 + bam(x, y >> 1, hat) * 0.02;
       const f0 = vom(nua, cao - 14, x, y) + nhu;
       if (f0 < 0) continue;
+      const sauDinh = y - (dinh[x] ??= y);
       const f1 = vom(nua - 14, cao - 32, x, y);
       const f2 = vom(nua - 18, cao - 37, x, y);
       if (f1 + nhu * 3 < 0) {
         const s = 2.4 - (x - cx) / nua * 1.1 + (day - y) / cao * 1.1 - (f1 > -0.2 ? 1.3 : 0); // prettier-ignore
         const co2 = bam(x, y, 7) + bam(x >> 1, y >> 1, 8);
-        t.px(x, y, co2 > 1.72 ? [0xfff0a8, 0xf6a8b8, 0xffffff][(x + y) % 3] : chon(C, s + (co2 - 1) * 1.2)); // prettier-ignore
+        const day2 =
+          15 * (1 - ((x - cx) / nua) ** 2) + 3 * sin(x * 0.42 + hat) + bam(x >> 1, 5, hat) * 4;
+        if (sauDinh < day2)
+          t.px(x, y, TUYET[sauDinh > day2 - 2 ? 0 : sauDinh > day2 - 4 ? 1 : x > cx + nua * 0.45 || co2 > 1.6 ? 2 : 3]); // prettier-ignore
+        else t.px(x, y, co2 > 1.8 ? 0xe6eff5 : chon(C, s + (co2 - 1) * 1.2)); // vài đốm tuyết bám cỏ
       } else if (f2 < 0) t.px(x, y, L[x + y < c + day - 60 ? 4 : 2]);
       else t.px(x, y, f2 < 0.13 ? tron(g(x, y), MUC, 0.6) : g(x, y));
     }
