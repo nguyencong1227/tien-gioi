@@ -52,7 +52,7 @@
 | **Kim Bối Hùng** | `kim_boi_hung` | Thường | Nguyên Anh | 18 | 22000 | 146 | 2900 | 90% × 216-312 | U Hùng Lĩnh |
 | **Thái Nhạc Hùng** | `thai_nhac_hung` | Thường | Nguyên Anh | 18 | 24500 | 152 | 3150 | 90% × 230-330 | U Hùng Lĩnh |
 | **Thiên Hàn Vương** | `thien_han_vuong` | Trùm | Nguyên Anh | 21 | 123000 | 240 | 38400 | 100% × 900-1470 | Hàn Vân Lĩnh |
-| **U Hùng Vương** | `u_hung_vuong` | Trùm | Nguyên Anh | 22 | 123000 | 200 | 45000 | 100% × 1000-1600 | U Hùng Lĩnh |
+| **U Hùng Vương** | `u_hung_vuong` | Trùm | Nguyên Anh | 22 | 156000 | 200 | 45000 | 100% × 1000-1600 | U Hùng Lĩnh |
 | **Bạch Văn Thiếu Hổ** | `bach_van_thieu_ho` | Thường | Hóa Thần | 19 | 7000 | 420 | 7100 | 90% × 390-570 | Liệt Hổ Hoang |
 | **Dã Lang** | `da_lang` | Thường | Hóa Thần | 19 | 6644 | 394 | 6732 | 80% × 250-540 | Lang Hoang |
 | **Dã Viên** | `da_vien` | Thường | Hóa Thần | 19 | 6500 | 385 | 6500 | 90% × 370-540 | Linh Viên Sơn |
@@ -82,7 +82,7 @@
 | **Huyết Hải Lão Ma** | `huyet_hai_lao_ma` | Trùm | Hóa Thần | 22 | 99500 | 190 | 103680 | 100% × 1100-1800 | Uy Vân Kinh |
 | **Lang Vương** | `lang_vuong` | Trùm | Hóa Thần | 22 | 99500 | 190 | 103680 | 100% × 1100-1800 | Lang Hoang |
 | **Đại Thánh Viên** | `vien_lao_to` | Trùm | Hóa Thần | 22 | 99500 | 190 | 104400 | 100% × 1120-1820 | Linh Viên Sơn |
-| **Bạch Sát Hổ Vương** | `bach_sat_ho_vuong` | Trùm | Hóa Thần | 24 | 232000 | 420 | 231000 | 100% × 2510-4020 | Liệt Hổ Hoang |
+| **Bạch Sát Hổ Vương** | `bach_sat_ho_vuong` | Trùm | Hóa Thần | 24 | 295000 | 420 | 231000 | 100% × 2510-4020 | Liệt Hổ Hoang |
 | **Huyết Ma Hộ Pháp** | `huyet_ma_ho_phap` | Trùm | Hóa Thần | 24 | 221030 | 422 | 230400 | 100% × 2500-4000 | Uy Vân Kinh |
 | **Thiên Lang Vương** | `thien_lang_vuong` | Trùm | Hóa Thần | 24 | 221030 | 422 | 230400 | 100% × 2500-4000 | Lang Hoang |
 | **Thính Pháp Viên Vương** | `thinh_phap_vien_vuong` | Trùm | Hóa Thần | 24 | 221030 | 422 | 232000 | 100% × 2520-4040 | Linh Viên Sơn |
