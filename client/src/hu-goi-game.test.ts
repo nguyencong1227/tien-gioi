@@ -91,6 +91,10 @@ describe("hình chiêu HU: đóng gói thử bản U chờ duyệt (`--thu-u`, m
     // HU-38: bản T 5 khung, bản U 8 khung; tờ này không có pha nên được phép khác
     expect(m.huyen_bang_chi).toMatchObject({ ma: "HU-38", w: 208, h: 36, frames: 8, neo: [6, 18] });
   });
+  it("mã sai, mã ngoài gói hoặc mã không có bản U: báo lỗi thay vì lặng lẽ lấy bản T", () => {
+    expect(() => docNguon(NGUON, new Set([48, NaN, 999]))).toThrow(/bản U: NaN, 999/);
+    expect(() => docNguon(NGUON, new Set([1]))).toThrow("HU-01: thiếu phương án U");
+  });
   it("bản U khác số khung mà pha vẫn lấy của bản T: báo lỗi, không đóng gói lệch pha", () => {
     const that = JSON.parse(fs.readFileSync(path.join(NGUON, "manifest.json"), "utf8"));
     const the = that.ma["HU-103"];
