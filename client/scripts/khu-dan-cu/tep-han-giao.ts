@@ -41,16 +41,20 @@ const px = ([x, y]: readonly [number, number]) => ({ x: Math.round(x * TILE), y:
 /** Số liệu cho PR `shared/` (px thế giới), để khỏi chép tay từ bản phác. Loài quái, vật hái và luật dịch chuyển KHÔNG ở đây: Dev A và D chốt. */
 export const soLieu = () => ({
   npc: P.NPC.map(([vai, c, the]) => ({ vai, the, ...px(c) })),
-  /** Khung elip theo `SpawnZoneDef` (`x`, `y` là góc trên trái); `trum` là tâm sân đánh trùm. */
+  /** `MapDef.core` (ô). Khai ở sổ bản đồ, tệp Tiled không có. */
+  core: P.LOI,
+  /** Khung elip theo `SpawnZoneDef` (`x`, `y` là góc trên trái); `trum` là tâm sân đánh trùm; `ngoaiLoi` thì khai ở `outerZones`, còn lại ở `spawnZones`. */
   vungQuai: P.VUNG_QUAI.map(([ten, [x, y], rx, ry, trum]) => ({
     ten,
     shape: "ellipse" as const,
     ...px([x - rx, y - ry]),
     w: rx * 2 * TILE,
     h: ry * 2 * TILE,
+    ngoaiLoi: x < P.LOI.x || y < P.LOI.y || x >= P.LOI.x + P.LOI.w || y >= P.LOI.y + P.LOI.h,
     ...(trum && { trum: px(trum) }),
   })),
-  dichChuyen: P.DICH_CHUYEN.map(([ten, c]) => ({ ten, ...px(c) })),
+  /** `MapDef.waypoints` */
+  dichChuyen: P.DICH_CHUYEN.map(([name, c, id]) => ({ id, name, ...px(c) })),
   diemHai: P.HAI.map(px),
   kyNgo: P.KY_NGO.map(px),
 });
