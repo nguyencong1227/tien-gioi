@@ -31,12 +31,15 @@ export const CONG_TRAI = doi([104.5, 101]);
 const KHU = {
   thuyPhu: { tam: [127, -31], rx: 27, ry: 17 },
   baiVay: { tam: [60, -32], rx: 25, ry: 15 },
-  hem: { tam: [-3, -29], rx: 25, ry: 19 },
+  hem: { tam: [-3, -27], rx: 26, ry: 22 },
   hoGuong: { tam: [-18, 48], rx: 13, ry: 30 },
   sanHo: { tam: [144, 50], rx: 15, ry: 33 },
 } as const satisfies Record<string, { tam: Diem; rx: number; ry: number }>;
 const trongKhu = (k: keyof typeof KHU, x: number, y: number) =>
   bau(x, y, KHU[k].tam, KHU[k].rx, KHU[k].ry);
+
+/** Trong khu Hẻm Băng Vọng (toạ độ bản đồ): núi ở đây vẽ bằng mảnh vách băng thay vì đá rời. */
+export const trongHem = (x: number, y: number) => trongKhu("hem", x - OX, y - OY) < 1.05;
 
 export const MOC: readonly (readonly [ten: string, cho: Diem])[] = [
   ...L.MOC.map(([t, c]) => [t, doi(c)] as const),
@@ -156,6 +159,19 @@ const HO: readonly (readonly [Diem, number, number])[] = [
   [[-19, 72], 6, 3.4],
   [[-23, 76], 3.4, 3],
 ];
+/** Ngách cụt của Hẻm Băng Vọng, rẽ từ khe chính tới chỗ hái và chỗ kỳ ngộ. */
+const NGACH: readonly (readonly Diem[])[] = [
+  [[-3, -29], [-9, -28], [-14.5, -31.5]],
+  [[-8, -10], [-14, -13], [-19.5, -20.5], [-14.5, -31.5]],
+  [[4, -24], [7, -20], [12.5, -17.5]],
+]; // prettier-ignore
+/** Lòng chảo giữa vách đá của Hẻm Băng Vọng: tâm, bán kính ngang và dọc. */
+const LONG_CHAO: readonly (readonly [Diem, number, number])[] = [
+  [[-10, -34], 5.5, 4],
+  [[-18, -21], 4.5, 3.6],
+  [[13, -17], 4.4, 3.4],
+  [[14, -32], 4.4, 3.4],
+];
 /** Dãy núi mới ngăn khu: đoạn và bề dày nửa. */
 const NUI: readonly (readonly [Diem, Diem, number])[] = [
   [[22, -14], [44, -9], 4],
@@ -211,11 +227,13 @@ function o(x: number, y: number): T {
     const gon = Math.sin(Math.hypot(u - 60, (v + 10) * 1.5) * 0.85 + nhieu(u, v, 8, 57) * 1.6);
     return bam(u, v, 58) < 0.022 ? T.Rock : bam(u, v, 59) < 0.015 ? T.Tree : gon > -0.15 ? T.Sand : T.Grass; // prettier-ignore
   }
-  // Hẻm Băng Vọng: sống núi chéo, cắt bằng những quãng đứt
+  // Hẻm Băng Vọng: khối núi liền, khe hẹp chạy theo đường, ngách cụt và vài lòng chảo cho quái đứng
   if (trongKhu("hem", u, v) + n * 0.1 < 1) {
-    const song = Math.sin((u * 0.6 + v) * 0.62 + nhieu(u, v, 10, 60) * 1.8);
-    if (song > 0 && nhieu(u, v, 7, 61) < 0.5) return T.Rock;
-    return bam(u, v, 62) < 0.05 ? T.Tree : n > 0.5 ? T.TallGrass : T.Grass;
+    const ngach = Math.min(...NGACH.flatMap((d) => d.slice(1).map((b, i) => xa(u, v, d[i]!, b))));
+    const long = Math.min(...LONG_CHAO.map(([c, r, q]) => bau(u, v, c, r, q)));
+    const gon = nhieu(u, v, 5, 60);
+    if (duong > 3 + gon * 1.6 && ngach > 1.3 + gon * 0.9 && long + gon * 0.3 > 1) return T.Rock;
+    return duong > 2.6 && bam(u, v, 62) < 0.04 ? T.Tree : n > 0.5 ? T.TallGrass : T.Grass;
   }
   // Chuỗi Hồ Gương
   const ho = hop(u, v, HO) + nhieu(u, v, 5, 63) * 0.16;
