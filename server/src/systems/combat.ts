@@ -26,6 +26,7 @@ import { killShares } from "./party";
 import { dungeonFall } from "./dungeon";
 import { kyNgoFall, kyNgoWon } from "./ky-ngo";
 import { theCucDmg } from "./the-cuc";
+import { thuTrieuCredit } from "./thu-trieu";
 import { arenaFall } from "./arena";
 import { isShielded, spareFromNetDeath } from "./net-guard";
 import { beginLimbo } from "./reincarnation";
@@ -133,6 +134,7 @@ export function dealMonsterDamage(
   mon.hp = Math.max(0, mon.hp - dmg);
   if (by) mc.damageBy.set(by, (mc.damageBy.get(by) ?? 0) + dmg);
   if (mc.wboss && by) worldBossCredit(w, id, by, Math.min(dmg, hpBefore)); // trùm thế giới (M9.4): điểm đóng góp theo LINH HỒN, chỉ phần máu thật sự trừ
+  if (mc.trieu && by) thuTrieuCredit(w, by, Math.min(dmg, hpBefore));
   if (aggro && by) {
     const bc = w.ctrl.get(by);
     if (bc) bc.lastDealtAt = w.now; // chặn đường (mục 52): vừa đánh thì chưa bị chặn
@@ -166,6 +168,12 @@ export function killMonster(w: World, id: string, mc: MonsterCtrl) {
     w.state.monsters.delete(id);
     w.mctrl.delete(id);
     towerKilled(w, mc);
+    return;
+  }
+  if (mc.trieu) {
+    // Quái thú triều: thưởng đi một đường riêng khi thắng (`thu-trieu.ts`); chỉ biến mất
+    w.state.monsters.delete(id);
+    w.mctrl.delete(id);
     return;
   }
   if (mc.arena) {
