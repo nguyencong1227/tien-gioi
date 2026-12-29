@@ -127,6 +127,17 @@ describe("hu-fx: hình tức thời", () => {
     expect(planHuCast(base({ range: 190, info: info({ tam: 20 }) }))!.scale).toBeCloseTo(1);
   });
 
+  it("`dep` chỉ thu chiều ngang của tia và lao, chiều dài giữ nguyên; hình khác bỏ qua", () => {
+    const i = info({ dep: 0.6 });
+    for (const shape of ["line", "dash"]) {
+      expect(planHuCast(base({ shape, info: i }))!.dep, shape).toBe(0.6);
+      expect(planHuCast(base({ shape, info: i }))!.scale).toBe(planHuCast(base({ shape }))!.scale);
+      expect(planHuCast(base({ shape }))!.dep, shape).toBe(1);
+    }
+    for (const shape of ["cone", "fan", "self"])
+      expect(planHuCast(base({ shape, info: i }))!.dep, shape).toBe(1);
+  });
+
   it("vật đứng: mép xa theo mọi hướng đánh không quá tầm và tâm hình không lùi ra sau lưng, cả bậc Thấp", () => {
     const i = info({ w: 124, h: 212, neo: [6, 106], dung: true });
     for (const half of [false, true])

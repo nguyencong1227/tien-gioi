@@ -1094,6 +1094,7 @@ export const HU_HOA_THAN = {
     ngay: NGAY,
     neo: [60, 156],
     pha: { bay: [0, 3], trung: [4, 8] },
+    dung: true,
     ve: cuuTieuThanLoi,
     ten: "Cửu Tiêu Thần Lôi (Lôi, bolt)",
     chu_thich:

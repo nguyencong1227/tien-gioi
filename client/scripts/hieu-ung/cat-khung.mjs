@@ -75,6 +75,24 @@ export function tamHinh(png, w, h, frames, neo, ngang = false) {
 }
 
 /**
+ * Nửa bề ngang của hình tính từ trục đánh (hàng ngang qua neo), gộp các khung [tu, den]; cùng ngưỡng với `tamHinh`.
+ * @param {Buffer} png
+ */
+export function nuaNgang(png, w, h, neoY, tu, den) {
+  const { w: rongAnh, data } = decodePNG(png);
+  const xa = [];
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++)
+      for (let k = tu; k <= den; k++)
+        if (data[(y * rongAnh + k * w + x) * 4 + 3] >= DAM) {
+          xa.push(Math.abs(y + 0.5 - neoY));
+          break;
+        }
+  xa.sort((a, b) => b - a);
+  return xa[Math.min(BO_LE, xa.length - 1)] ?? 0;
+}
+
+/**
  * @param {Buffer} png tờ dải ngang `frames` khung `w` x `h`
  * @returns {{ w: number, h: number, o: number[][] } | undefined} cỡ texture và mỗi khung `[x, y, rộng, cao, dx, dy]` (`x`, `y`: chỗ trong texture; `dx`, `dy`: chỗ trong khung);
  *   `undefined` nếu cắt không lợi
