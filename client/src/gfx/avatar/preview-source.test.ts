@@ -92,6 +92,10 @@ describe("PreviewSource", () => {
     m.advance(1);
     k = m.src.latest(k);
     expect(tu(m.src.assets(k))).toBe("mot");
+    expect(
+      m.src.register(spec()),
+      "chọn lại đúng ngoại hình đang hiện: không về trống để chờ",
+    ).toBe(k);
     await m.ve();
     m.v2.ready = true;
     const k2 = m.src.latest(k);
