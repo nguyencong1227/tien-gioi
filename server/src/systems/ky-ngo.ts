@@ -94,8 +94,9 @@ export function sanitizeKyNgo(raw: unknown, lifeId: string, playMs: number): KyN
   };
 }
 
-function ctrlOf(c: PlayerCtrl): KyNgoCtrl {
+function ctrlOf(w: World, sid: string, c: PlayerCtrl): KyNgoCtrl {
   if (c.kyNgo && c.kyNgo.mem.life === c.lifeId) return c.kyNgo;
+  if (c.kyNgo?.offer) w.events.kyNgoOffer(sid, null); // sang kiếp mới: hộp của kiếp cũ không được kẹt trên client
   c.kyNgo = { mem: sanitizeKyNgo(c.save.kyNgo, c.lifeId, c.life.playMs) };
   c.save = { ...c.save, kyNgo: c.kyNgo.mem };
   return c.kyNgo;
@@ -125,6 +126,18 @@ export function kyNgoBusy(w: World, sid: string, p: Player, c: PlayerCtrl): bool
     w.duels.has(sid) ||
     c.ambush?.offer !== undefined ||
     fighting(w, sid, c)
+  );
+}
+
+/** Hộp mở lúc `openedAt` còn hiệu lực không (bị đánh cùng nhịp cũng tính: kỳ ngộ mở trước khi quái đánh). */
+function interrupted(w: World, sid: string, p: Player, c: PlayerCtrl, openedAt: number): boolean {
+  return (
+    p.dead ||
+    !!c.limbo ||
+    c.travelling === true ||
+    w.duels.has(sid) ||
+    c.ambush?.offer !== undefined ||
+    c.lastHitAt >= openedAt
   );
 }
 
@@ -178,10 +191,10 @@ function close(w: World, sid: string, k: KyNgoCtrl): void {
 export function tickKyNgo(w: World, sid: string, p: Player, c: PlayerCtrl): void {
   const rt = w.kyNgo;
   if (rt === null) return;
-  const k = ctrlOf(c);
+  const k = ctrlOf(w, sid, c);
   const o = k.offer;
   if (o) {
-    if (w.now - o.openedAt >= KY_NGO_OFFER_MS || c.lastHitAt > o.openedAt || p.dead)
+    if (w.now - o.openedAt >= KY_NGO_OFFER_MS || interrupted(w, sid, p, c, o.openedAt))
       close(w, sid, k);
     return;
   }
@@ -213,7 +226,9 @@ export function onKyNgoChoose(w: World, sid: string, m: unknown): void {
   const c = w.ctrl.get(sid);
   const p = w.state.players.get(sid);
   const k = c?.kyNgo;
-  if (!w.kyNgo || !c || !p || !k?.offer || p.dead || w.ghosts.has(sid)) return;
+  if (!w.kyNgo || !c || !p || !k?.offer || w.ghosts.has(sid)) return;
+  if (k.mem.life !== c.lifeId || interrupted(w, sid, p, c, k.offer.openedAt))
+    return close(w, sid, k);
   const { eventId, choiceId } = (m ?? {}) as Record<string, unknown>;
   const { event } = k.offer;
   if (eventId !== event.id) return;

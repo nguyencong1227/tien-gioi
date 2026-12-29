@@ -32,6 +32,7 @@ export function tickWorld(w: World, dtMs: number) {
     if (!c) return;
     if (c.windup !== undefined) tickWindup(w, sid, p, c); // chiêu vận (CT5): huỷ / đáp TRƯỚC các return sớm (chết, Hoàng Tuyền, hồn lìa xác vẫn phải huỷ vận)
     if (c.beatMs !== undefined || c.shieldUntil !== undefined) tickNetGuard(w, sid, c); // mục 33: im lặng -> hồn lìa xác, hết hạn hộ thể (client cũ không tốn gì)
+    if (w.kyNgo !== null) tickKyNgo(w, sid, p, c); // kỳ ngộ (mục 121 B1); trước các return sớm: chết / Hoàng Tuyền phải đóng hộp
     if (c.limbo) return; // ở Hoàng Tuyền: không hồi sinh theo đồng hồ, chỉ đầu thai khi người chơi chọn
     if (p.dead) return tickRespawn(w, p, c);
     if (w.ghosts.size > 0 && w.ghosts.has(sid)) return; // hồn lìa xác: đứng yên, không hồi phục, không tu luyện
@@ -55,7 +56,6 @@ export function tickWorld(w: World, dtMs: number) {
     }
     w.inputStats.dropped += applyInputs(w.map, p, c, dtMs); // ngân sách bước theo thời gian thật (`dtMs` đồng hồ phòng), không +1 mỗi tick; input cũ vượt backlog bị bỏ (mục 41)
     if (w.ambush !== null) trackAmbushWalk(w, sid, p, c); // chặn đường (mục 52): cộng quãng đi THẬT sau khi áp input; tính năng tắt thì không tốn gì
-    if (w.kyNgo !== null) tickKyNgo(w, sid, p, c); // kỳ ngộ dọc đường (mục 121 B1); tắt thì không tốn gì
     if (c.inputs.length >= INPUT_BACKLOG_WARN) w.inputStats.backlogTicks++;
     if ((w.tick + c.posPhase) % POS_SYNC_EVERY_TICKS === 0) syncPublicPos(p);
     if (!w.duels.has(sid)) tickRecovery(w, sid, p, c, dt); // trong trận thách đấu: không hồi khí huyết / linh lực, không đả tọa

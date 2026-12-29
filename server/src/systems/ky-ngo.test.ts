@@ -10,6 +10,7 @@ import {
   tickKyNgo,
 } from "./ky-ngo";
 import { kyNgoOn } from "./ky-ngo-config";
+import { tickWorld } from "./tick";
 import { addPlayer, makeWorld } from "./test-helpers";
 
 const event = (over: Partial<SuKienKyNgo> = {}): SuKienKyNgo => ({
@@ -106,6 +107,41 @@ describe("kỳ ngộ: chọn và hỏi", () => {
     const s = setup(unsupported);
     s.due();
     expect(s.offers()).toEqual([]);
+  });
+});
+
+describe("kỳ ngộ: hộp bị ngắt giữa chừng", () => {
+  const cases: [string, (s: ReturnType<typeof setup>) => void][] = [
+    ["Hoàng Tuyền", (s) => (s.c.limbo = {} as never)],
+    ["kiếp mới", (s) => (s.c.lifeId = "kiep-khac")],
+    ["qua cổng", (s) => (s.c.travelling = true)],
+    ["thách đấu", (s) => (s.w.duels.has = () => true)],
+    ["chặn đường", (s) => (s.c.ambush = { offer: {} } as never)],
+    ["bị đánh cùng nhịp", (s) => (s.c.lastHitAt = s.w.now)],
+  ];
+  it.each(cases)("%s: chọn không được thưởng, hộp đóng", (_, cut) => {
+    const s = setup();
+    s.due();
+    cut(s);
+    onKyNgoChoose(s.w, "s", { eventId: "thu", choiceId: "nhan" });
+    expect(s.c.coin).toBe(0);
+    expect(s.offers().at(-1)).toBeNull();
+  });
+
+  it("vào Hoàng Tuyền: nhịp tick của phòng đóng hộp", () => {
+    const s = setup();
+    s.due();
+    s.c.limbo = {} as never;
+    tickWorld(s.w, 50);
+    expect(s.offers().at(-1)).toBeNull();
+  });
+
+  it("đổi kiếp: tick gửi đóng hộp", () => {
+    const s = setup();
+    s.due();
+    s.c.lifeId = "kiep-khac";
+    s.tick();
+    expect(s.offers().at(-1)).toBeNull();
   });
 });
 
