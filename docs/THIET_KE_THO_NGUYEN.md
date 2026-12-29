@@ -1,6 +1,6 @@
-# Thiết kế thọ nguyên và đoạt xá (QUYET_DINH_M3 mục 118, 119)
+# Thiết kế thọ nguyên và đoạt xá (QUYET_DINH_M3 mục 118, 119, 120)
 
-Trạng thái: **đợt 1 chờ review rồi làm**; **đợt 2, đợt 3 chờ người dùng trả lời mục 7, CHƯA viết mã**. Số liệu đợt 2, 3 chốt sau khi có số đo đợt 1. **Đoạt xá (mục 6) đã được duyệt DX-1 tới DX-8** (mục 119): viết mã sau cờ máy chủ, mặc định tắt.
+Trạng thái: **đợt 1 chờ review rồi làm**; **đợt 2 được viết mã sau cờ mặc định tắt** (mục 120; câu hỏi ở mục 7 đã trả lời hết); đợt 3 chưa làm. Số liệu đợt 2, 3 chốt sau khi có số đo đợt 1; bật ở bản chạy thật cần người dùng đồng ý riêng. **Đoạt xá (mục 6) đã được duyệt DX-1 tới DX-8** (mục 119): viết mã sau cờ máy chủ, mặc định tắt.
 
 Đánh dấu: **[CHỐT]** là luật người dùng đã chốt (mục 118 phần A). **[ĐỀ XUẤT]** là phần A (Dev A) thêm, sửa được. **[CHỜ DUYỆT]** là ý người dùng chưa duyệt.
 
@@ -39,7 +39,7 @@ Lưu **tuổi**, không lưu thời gian: tốc độ trôi khác nhau theo cả
 Cộng trong `tickWorld`, cạnh `c.life.playMs`, nên chết, Hoàng Tuyền, hồn lìa xác đã bị loại sẵn. Thêm điều kiện `!world.map.inSafe(x, y)`:
 - `inSafe` gồm trấn và vùng quanh cổng dịch chuyển [ĐỀ XUẤT: coi cổng như trấn].
 - Bí cảnh, Vô Nhai Uyên, đấu trường chặn đường, vùng ẩn, thách đấu: tính là ngoài trấn.
-- Đứng treo máy ngoài trấn vẫn già [ĐỀ XUẤT: đúng tinh thần "trong trấn mới dừng"; giao diện phải nói rõ].
+- Đứng treo máy ngoài trấn vẫn già [CHỐT, mục 120]; giao diện phải nói rõ.
 
 ### 2.3. Tốc độ
 Phút ngoài trấn cho một năm ở cảnh giới r:
@@ -86,10 +86,10 @@ Chạy 1 đến 2 tuần trên bản thật rồi mới chốt bảng tốc đ�
 
 Xong đợt 1 khi: cờ `off` thì byte/tick và hành vi y như cũ (bench + test); đứng trong trấn, thoát, rớt mạng không cộng tuổi (test có đột biến); mất kiếp thì tuổi về 16; nhân vật cũ nạp lên được.
 
-## 4. Đợt 2: diên thọ, suy lão, bế tử quan, tọa hóa (CHƯA viết mã)
+## 4. Đợt 2: diên thọ, suy lão, bế tử quan, tọa hóa (viết mã sau cờ tắt)
 
 ### 4.1. Suy lão 5 nấc [CHỐT khung, ĐỀ XUẤT số]
-Tên theo thiên nhân ngũ suy, chữ cụ thể lấy từ #3341. Tuổi chạm `Thọ_r` thì vào nấc 1; mỗi 1 giờ ngoài trấn lên một nấc. Mỗi nấc giảm 6% khí huyết, linh lực, công (nấc 5: giảm 30%). Hết nấc 5 thì tọa hóa thường (như chết: mất kiếp).
+Tên theo thiên nhân ngũ suy, chữ cụ thể lấy từ #3341. Tuổi chạm `Thọ_r` thì vào nấc 1; mỗi 1 giờ ngoài trấn lên một nấc. Mỗi nấc giảm 6% khí huyết, linh lực, công (nấc 5: giảm 30%). Hết nấc 5 mà chưa có lối ra thì tọa hóa thường (như chết: mất kiếp) [CHỐT, mục 120].
 
 Không bao giờ chết đột ngột:
 - Chuyển nấc và tọa hóa chỉ áp khi KHÔNG giao chiến, không trong bí cảnh / tháp / thách đấu / hộp thoại chặn đường; đang bận thì hoãn tới lúc xong.
@@ -107,8 +107,8 @@ Không bao giờ chết đột ngột:
 - Phần thưởng gắn người nhận, không giao dịch, không quy ra Linh thạch; người để lại không nhận được của chính mình.
 - Ghi sổ TRƯỚC khi trao (mất hơn nhân đôi).
 
-### 4.4. Người mới Phàm Nhân [ĐỀ XUẤT, cần người dùng quyết]
-Phàm Nhân vẫn tính tuổi và có thọ 70, nhưng suy lão dừng ở nấc 3 và KHÔNG tọa hóa. Cùng với sàn 30 giờ, người mới không bao giờ mất nhân vật vì già.
+### 4.4. Người mới Phàm Nhân [CHỐT, mục 120]
+Phàm Nhân VẪN chết già như các cảnh giới khác: đủ 5 nấc rồi tọa hóa. Người mới được che bằng sàn 30 giờ chơi ngoài trấn (mục 2.3) và báo trước rõ ràng (vào suy lão, mỗi lần lên nấc, 30 và 5 phút trước tọa hóa).
 
 ## 5. Đợt 3: đốt thọ, thiên kiếp định kỳ, vùng hao thọ (CHƯA viết mã)
 
@@ -177,8 +177,8 @@ Dữ liệu chỉ gửi cho chủ nhân vật, không vào state chung.
 | X5 | Test: cờ `off` thì y như cũ; chỉ số không đổi sát thương thách đấu / chặn đường; thua không mất kiếp; trần ngày | F | X3 |
 | X6 | Hiện hai chỉ số trong bảng nhân vật | G | X3 |
 
-## 7. Câu cần người dùng quyết (trước đợt 2)
-1. Phàm Nhân không tọa hóa (mục 4.4): được không?
-2. Đứng treo máy ngoài trấn vẫn già (mục 2.2): giữ hay thêm "đứng yên quá lâu thì dừng tính"?
-3. Hết nấc 5 chưa làm gì thì tọa hóa (mục 4.1), hay giữ mãi ở nấc 5 không chết?
-4. ~~Đoạt xá: chọn mã DX nào.~~ Đã duyệt DX-1 tới DX-8 (mục 119).
+## 7. Câu đã được người dùng trả lời (mục 120)
+1. Phàm Nhân vẫn chết già (mục 4.4).
+2. Treo máy ngoài trấn vẫn già (mục 2.2).
+3. Hết nấc 5 mà chưa có lối ra thì tọa hóa, mất kiếp (mục 4.1).
+4. Đoạt xá: duyệt DX-1 tới DX-8 (mục 119).
