@@ -1,6 +1,7 @@
 import {
   KY_NGO_COIN_DAY_CAP,
   KY_NGO_EVENTS,
+  DOAT_XA_EVENTS,
   MONSTER_REALM,
   SKILL_BY_ID,
   type SkillDef,
@@ -636,5 +637,33 @@ describe("đoạt xá: thần thức / đạo tâm (#3408)", () => {
     );
     expect(got).toMatchObject({ thanThuc: 0, daoTam: 100 });
     expect(got.today).toEqual({});
+  });
+});
+
+describe("đoạt xá: dữ liệu thật luôn giải quyết được (#3518, review A)", () => {
+  // Cờ DOAT_XA bật thì chỉ số thức hải mới có, nên kiểm `supported(e, true)` (stats=true).
+  // `supported()` sai (trùm / weakenMs / stat khi tắt cờ / fight trong trấn) thì sự kiện KHÔNG bao giờ xuất hiện.
+  it("mọi sự kiện DX: supported(e, true), minRealm>=1, quái fight KHÔNG trùm và bậc <= minRealm", () => {
+    for (const e of DOAT_XA_EVENTS) {
+      expect(
+        supported(e, true),
+        `${e.id}: không supported(e, true) (trùm / weakenMs / fight trong trấn)`,
+      ).toBe(true);
+      expect(e.minRealm, `${e.id}: minRealm phải >= 1`).toBeGreaterThanOrEqual(1);
+      for (const c of e.choices) {
+        if (!c.fight) continue;
+        const realm = MONSTER_REALM[c.fight.monsterId];
+        expect(
+          typeof realm === "number",
+          `${e.id}: quái fight ${c.fight.monsterId} phải có bậc trong MONSTER_REALM`,
+        ).toBe(true);
+        if (typeof realm === "number") {
+          expect(
+            realm <= e.minRealm,
+            `${e.id}: quái ${c.fight.monsterId} bậc ${realm} > minRealm ${e.minRealm}`,
+          ).toBe(true);
+        }
+      }
+    }
   });
 });

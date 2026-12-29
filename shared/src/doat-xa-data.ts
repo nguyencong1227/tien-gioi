@@ -13,7 +13,8 @@ const FLAG_NHAN_CO = "dx_nhan_co_dai";
 export const DOAT_XA_EVENTS: SuKienDoatXa[] = [
   // ===== DX-1: ba sự kiện sẵn của Vạn Kiếp + chuỗi nhẫn =====
 
-  // ev.dc_nguyen_anh_doat_xa (bien_co/duong): đốm sáng xanh bám phi kiếm ba ngày, hoá bóng lão già nhục thân mục tìm thân xác mới. Canh 3-5 (Kim Đan → Nguyên Anh).
+  // ev.dc_nguyen_anh_doat_xa (bien_co/duong): đốm sáng xanh bám phi kiếm ba ngày, hoá bóng lão già nhục thân mục tìm thân xác mới. Canh 3-5 (Kim Đan → Hóa Thần).
+  // fight quái bậc <= minRealm (thach_quy bậc 3): người ở đúng minRealm 3 (Kim Đan) phải đánh thắng được — xem ky-ngo.test.ts (#3518 review A).
   {
     id: "dx1_lao_quai_doat_xa_duong",
     title: "Lão quái đoạt xá",
@@ -22,15 +23,17 @@ export const DOAT_XA_EVENTS: SuKienDoatXa[] = [
     maxRealm: 5,
     weight: 3,
     cooldownPlayMs: 120 * 60_000,
+    oncePerLife: true,
     text: "Một đốm sáng xanh bám theo phi kiếm của ngươi đã ba ngày. Đêm nay nó hóa thành bóng một lão già, nhục thân đã mục, đang tìm một thân xác mới. Căn cơ không tệ, nó muốn mượn.",
     choices: [
       {
         id: "danh_tan_hon",
         label: "Đánh tan tàn hồn",
-        fight: { monsterId: "cot_tuong" },
+        // thach_quy (Thạch Quy, bậc Kim Đan 3): tàn hồn hóa hình, quái thường bậc <= minRealm để người Kim Đan đánh thắng (KHÔNG dùng cot_tuong bậc 4 — vượt minRealm).
+        fight: { monsterId: "thach_quy" },
         ok: {
-          log: "Bóng hồn tan, rơi lại một món pháp khí lão đã giữ bên mình mấy trăm năm. Thần thức ngươi sau trận này sáng rõ hơn.",
-          itemId: "thien_han_chau",
+          log: "Bóng hồn tan, rơi lại một viên đại đan lão đã tích trữ mấy trăm năm. Thần thức ngươi sau trận này sáng rõ hơn.",
+          itemId: "dai_hoi_huyet_dan",
           stat: { thanThuc: 2 },
         },
         fail: {
@@ -99,7 +102,8 @@ export const DOAT_XA_EVENTS: SuKienDoatXa[] = [
       {
         id: "pha_tran_danh",
         label: "Phá trận, đánh với sư phụ",
-        fight: { monsterId: "huyet_anh" },
+        // cot_tuong (Cốt Tượng, bậc Nguyên Anh 4): tàn hồn hóa hình, quái thường bậc <= minRealm 4 để người Nguyên Anh ở minRealm đánh thắng (KHÔNG dùng huyet_anh bậc 5 — vượt minRealm).
+        fight: { monsterId: "cot_tuong" },
         ok: {
           log: "Trận pháp vỡ, ngươi đánh tan bóng hồn đoạt xá trong trận nhãn. Đây là lần đầu ngươi biết sư phụ của mình đã bị chiếm từ lâu.",
           stat: { thanThuc: 2 },
@@ -200,7 +204,7 @@ export const DOAT_XA_EVENTS: SuKienDoatXa[] = [
   {
     id: "dx3_khen_can_cot_tang_dan",
     title: "Người lạ khen căn cốt",
-    noi: "tran",
+    noi: "duong",
     minRealm: 2,
     maxRealm: 5,
     weight: 2,
@@ -241,9 +245,9 @@ export const DOAT_XA_EVENTS: SuKienDoatXa[] = [
 
   // DX-3b: người quen mời đêm vào động phủ riêng — dấu hiệu mai phục đoạt xá. Dấu hiệu luôn hiện; thần thức cao thì thấy gợi ý.
   {
-    id: "dx3_moiv_nhom_dem",
+    id: "dx3_moi_dem",
     title: "Lời mời đêm",
-    noi: "tran",
+    noi: "duong",
     minRealm: 3,
     maxRealm: 5,
     weight: 2,
