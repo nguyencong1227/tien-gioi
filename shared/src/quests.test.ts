@@ -16,6 +16,7 @@ import {
   dayKey,
   countItem,
   stepSatisfied,
+  stepProgress,
   questReady,
   canAccept,
   npcMarker,
@@ -79,6 +80,7 @@ describe("dữ liệu nhiệm vụ", () => {
         if (s.kind === "collect") expect(ITEM_BY_ID[s.itemId], q.id).toBeDefined();
         if (s.kind === "talk") expect(NPC_BY_ID[s.npcId], q.id).toBeDefined();
         if (s.kind === "kill" || s.kind === "collect") expect(s.count, q.id).toBeGreaterThan(0);
+        if (s.kind === "sit") expect(s.seconds, q.id).toBeGreaterThan(0);
       }
       expect(
         q.talk.offer.length && q.talk.progress.length && q.talk.complete.length,
@@ -122,6 +124,36 @@ describe("tiến độ bước", () => {
     ).toBe(true);
     expect(stepSatisfied({ kind: "reachRealm", realm: 1, tier: 3 }, 0, ctx(1, 2))).toBe(false);
     expect(stepSatisfied({ kind: "reachRealm", realm: 1, tier: 3 }, 0, ctx(2, 0))).toBe(true);
+  });
+
+  it("sit: đếm giây đả tọa cộng dồn; stepProgress hiển thị n/30", () => {
+    expect(stepSatisfied({ kind: "sit", seconds: 30 }, 29, ctx())).toBe(false);
+    expect(stepSatisfied({ kind: "sit", seconds: 30 }, 30, ctx())).toBe(true);
+    // ngồi quá 30 vẫn coi là đạt (server clamp, nhưng stepSatisfied chỉ cần >=)
+    expect(stepSatisfied({ kind: "sit", seconds: 30 }, 45, ctx())).toBe(true);
+    expect(stepProgress({ kind: "sit", seconds: 30 }, 12, ctx())).toEqual({ have: 12, need: 30 });
+    expect(stepProgress({ kind: "sit", seconds: 30 }, 45, ctx())).toEqual({ have: 30, need: 30 });
+  });
+
+  it("tinh_toa: hai bước ngồi 30 giây rồi đạt LK tầng 3; thưởng / nhiệm vụ kế giữ nguyên", () => {
+    const def = QUEST_BY_ID.tinh_toa;
+    expect(def.steps).toEqual([
+      { kind: "sit", seconds: 30 },
+      { kind: "reachRealm", realm: 1, tier: 2 },
+    ]);
+    expect(def.rewards).toEqual({ exp: 60, items: [{ itemId: "tu_khi_dan", qty: 1 }] });
+    expect(def.next).toBe("nanh_soi_ren_kiem");
+  });
+
+  it("hồ sơ dở cũ (bước reachRealm tier2 đã đạt): ngồi đủ rồi tự qua tầng 3, không kẹt", () => {
+    // Mục 129 điểm 4: người đã đạt LK tầng 3 đang dở nhiệm vụ cũ chỉ còn bước ngồi 30 giây.
+    const def = QUEST_BY_ID.tinh_toa;
+    const tier3 = ctx(1, 2); // realm 1 (Luyện Khí), tier 2 (tầng 3)
+    // bước 0 = sit: chưa ngồi đủ -> chưa qua
+    expect(stepSatisfied(def.steps[0], 0, tier3)).toBe(false);
+    // ngồi đủ 30 giây -> qua bước 0; bước 1 = reachRealm tier2 (đã đạt) -> qua -> xong
+    expect(stepSatisfied(def.steps[0], 30, tier3)).toBe(true);
+    expect(stepSatisfied(def.steps[1], 0, tier3)).toBe(true);
   });
 
   it("đã qua bước collect nhưng vứt bớt đồ thì chưa trả được", () => {

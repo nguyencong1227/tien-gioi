@@ -123,6 +123,10 @@ describe("chuỗi nhiệm vụ chính qua bốn bản đồ", () => {
         else if (s.kind === "talk") {
           const room = at(s.npcId);
           talk(room.w, "a", s.npcId);
+        } else if (s.kind === "sit") {
+          // Bước đả tọa: giả lập ngồi đủ số giây (máy chủ đếm giây là logic bước 2)
+          const active = giver.c.quests.active.find((a) => a.id === id);
+          if (active) active.count = s.seconds;
         } else if (stepOf(giver.p.realm, giver.p.tier) < stepOf(s.realm, s.tier)) {
           // Giả lập tu luyện tới mốc (đột phá / đả tọa nằm ở hệ thống khác)
           for (const r of all) {
