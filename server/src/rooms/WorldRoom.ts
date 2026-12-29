@@ -253,8 +253,7 @@ import {
 import { audit, auditCoinThreshold } from "../audit";
 import { bossMovesOf } from "../systems/boss-config";
 import { lifeFlagFromEnv, sendLifeNow } from "../systems/tho-nguyen-msg";
-import { doatXaOn } from "../systems/doat-xa-config";
-import { kyNgoOn } from "../systems/ky-ngo-config";
+import { kyNgoRuntimeOf } from "../systems/ky-ngo-config";
 import { sendThanThuc } from "../systems/than-thuc";
 import { sendTheCuc } from "../systems/the-cuc";
 import { theCucOn } from "../systems/the-cuc-config";
@@ -474,10 +473,9 @@ export class WorldRoom extends Room<WorldState> {
         return true;
       };
     }
-    // Kỳ ngộ dọc đường (mục 121 B1): mặc định TẮT, `KY_NGO=on` để bật. Bảng sự kiện nối ở đây khi có dữ liệu (#3429).
-    // Đoạt xá (#3408) dùng chung khung kỳ ngộ, cờ riêng `DOAT_XA` (mặc định TẮT)
-    const stats = doatXaOn(process.env);
-    if (kyNgoOn(process.env) || stats) w.kyNgo = { events: [], random: Math.random, stats };
+    // Kỳ ngộ dọc đường (mục 121 B1) và đoạt xá (#3408): cả hai cờ mặc định TẮT (`ky-ngo-config.ts`)
+    const kyNgo = kyNgoRuntimeOf(process.env);
+    if (kyNgo) w.kyNgo = kyNgo;
     // Thế cục (mục 121 B2): mặc định TẮT
     if (theCucOn(process.env)) w.theCuc = { events: THE_CUC_EVENTS };
     w.onArenaExit = (sid) => void this.exitArenaRoom(sid);
