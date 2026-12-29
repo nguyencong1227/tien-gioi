@@ -10,6 +10,7 @@ import { cast, chainTargets } from "./cast";
 import { chargerStep } from "./charge";
 import { dealMonsterDamage, hurtPlayer } from "./combat";
 import { tickMonsters } from "./monsters";
+import { tickPBolts } from "./pbolt";
 import { slamStep } from "./slam";
 import {
   KY_NGO_FIGHT_LEASH,
@@ -387,14 +388,15 @@ describe("kỳ ngộ: cô lập quái của trận (review C #3443)", () => {
     expect(owner.hp).toBeLessThan(ownerHp);
   });
 
-  it("bolt.ts: đạn của quái kỳ ngộ chỉ trúng ĐÚNG chủ, không trúng người khác trên đường bay", () => {
+  it("bolt.ts: đạn của quái kỳ ngộ chỉ trúng ĐÚNG chủ, không trúng người khác GẦN HƠN trên đường bay", () => {
     const w = makeWorld().w;
     const { p: owner } = addPlayer(w, "s");
     const { p: other } = addPlayer(w, "o");
-    owner.x = 250;
-    owner.y = 64;
+    // "other" đứng ĐÚNG trên trục bay (dd = 0, gần quái hơn) nên không lọc thì luôn thắng "owner" ở khoảng cách dd = 15 (< reach ~19)
     other.x = 150;
-    other.y = 64; // đứng gần quái hơn, trên cùng đường bay (angle 0)
+    other.y = 64;
+    owner.x = 200;
+    owner.y = 64 + 15;
     const { m, mc } = addMonster(w, "suong_ho", 64, 64); // loài tầm xa, boltRange 300
     mc.kyNgo = "s";
     const ownerHp = owner.hp;
@@ -407,8 +409,10 @@ describe("kỳ ngộ: cô lập quái của trận (review C #3443)", () => {
 
   describe("cast() của người KHÁC không đụng được quái kỳ ngộ (sát thương / trạng thái / luyện chiêu)", () => {
     const SKILL_ID = "__ky_ngo_test_cone__";
+    const BOLT_ID = "__ky_ngo_test_bolt__";
     afterEach(() => {
       delete (SKILL_BY_ID as Record<string, SkillDef>)[SKILL_ID];
+      delete (SKILL_BY_ID as Record<string, SkillDef>)[BOLT_ID];
     });
 
     it("đứng trong tầm, dùng chiêu CÓ sát thương + trạng thái gây hại: quái không mất máu, không dính trạng thái", () => {
@@ -434,6 +438,38 @@ describe("kỳ ngộ: cô lập quái của trận (review C #3443)", () => {
       cast(t.w, "o", { slot: 3, angle: 0 });
       expect(t.w.state.monsters.get(id)!.hp).toBe(hpBefore);
       expect(t.w.mctrl.get(id)!.st?.list ?? []).toEqual([]);
+    });
+
+    it("pbolt.ts (CT3): đạn bay của người khác không chọn quái kỳ ngộ của chủ làm mục tiêu xuyên / nảy", () => {
+      const t = setup([fightEvent()]);
+      t.due();
+      onKyNgoChoose(t.w, "s", { eventId: "thu", choiceId: "d" });
+      const id = t.c.kyNgo!.fight!.monsterId;
+      const mon = t.w.state.monsters.get(id)!;
+      const { p: caster, c: cc } = addPlayer(t.w, "o", 4, 0);
+      caster.mp = caster.maxMp;
+      caster.x = mon.x - 100;
+      caster.y = mon.y; // bắn thẳng về phía quái kỳ ngộ của "s"
+      const boltDef: SkillDef = {
+        ...SKILL_BY_ID.bon_thach_quyen,
+        id: BOLT_ID,
+        shape: "bolt",
+        mult: 1,
+        range: 500,
+        arc: undefined,
+        count: 1,
+        speed: 500,
+        pierce: 0,
+        bounce: 0,
+        effects: [],
+      } as unknown as SkillDef;
+      (SKILL_BY_ID as Record<string, SkillDef>)[BOLT_ID] = boltDef;
+      cc.skills.learned[BOLT_ID] = 1;
+      cc.skills.slots[0] = BOLT_ID; // ô 2
+      cast(t.w, "o", { slot: 2, angle: 0 });
+      t.w.now += 10_000; // đủ thời gian đạn bay hết tầm
+      tickPBolts(t.w);
+      expect(t.dmgs.some((d) => d.target === id)).toBe(false);
     });
   });
 });
