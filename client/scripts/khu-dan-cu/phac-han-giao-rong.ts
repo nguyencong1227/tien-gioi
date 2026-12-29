@@ -64,7 +64,7 @@ export const VUNG_QUAI: readonly (readonly [ten: string, tam: Diem, rx: number, 
 export const DICH_CHUYEN: readonly (readonly [ten: string, cho: Diem])[] = [
   ["Trại Giao tộc", doi([104.5, 97.5])],
   ["Bờ hồ tây", doi([-8.5, 57.5])],
-  ["Cao nguyên Gọi Triều", doi([60.5, 3.5])],
+  ["Cao nguyên Gọi Triều", doi([58.5, -2.5])],
   ["Hẻm Băng Vọng", doi([-7.5, -8.5])],
   ["Thuỷ Phủ Hoang Phế", doi([136.5, -12.5])],
   ["Rừng San Hô Cổ", doi([139.5, 39.5])],

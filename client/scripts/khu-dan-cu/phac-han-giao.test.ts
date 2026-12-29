@@ -193,6 +193,12 @@ describe("Hàn Giao Lĩnh cỡ 192 x 168 (mục 131)", () => {
     for (const c of [...RONG.HAI, ...RONG.KY_NGO]) expect(buoc(c), c.join(",")).toBeGreaterThan(0);
   });
 
+  it("điểm dịch chuyển cách mọi điểm trùm ít nhất 16 ô: vừa tới nơi không rơi vào sân trùm", () => {
+    for (const [ten, [a, b]] of RONG.DICH_CHUYEN)
+      for (const [vung, , , , trum] of RONG.VUNG_QUAI)
+        if (trum) expect(Math.hypot(a - trum[0], b - trum[1]), `${ten} / ${vung}`).toBeGreaterThanOrEqual(16); // prettier-ignore
+  });
+
   it("vùng mới không thêm trùm, và mỗi vùng có một điểm dịch chuyển cách tâm không quá 45 ô", () => {
     const moi = RONG.VUNG_QUAI.slice(LOI.VUNG_QUAI.length);
     expect(moi.length).toBeGreaterThanOrEqual(5);
