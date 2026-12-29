@@ -161,6 +161,10 @@ export const EXCLUDED_VIOLATION_FUNCS: ReadonlyArray<{ func: string; why: string
     why: "chưa có bảng sự kiện đoạt xá (dữ liệu DX-1 / DX-3 là #3407); PR thêm bảng PHẢI chuyển dòng này sang CHECKS; hiện kiểm trong shared/src/doat-xa.test.ts",
   },
   {
+    func: "theCucViolations",
+    why: "chưa có bảng thế cục (B2); PR thêm bảng PHẢI chuyển dòng này sang CHECKS; hiện kiểm trong shared/src/the-cuc.test.ts",
+  },
+  {
     func: "ambushCoverageViolations",
     why: "độ phủ chặn đường KHÔNG bắt buộc từng PR (hộp thoại chưa dựng được là lỗ hổng nội dung, KHÔNG phải lỗi dữ liệu); dữ liệu hiện còn lac_ha/leader chưa phủ; giữ trong shared/src/ambush-data.test.ts",
   },

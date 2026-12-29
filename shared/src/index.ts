@@ -28,6 +28,7 @@ export * from "./than-thuc";
 export * from "./final-choice";
 export * from "./ky-ngo";
 export * from "./doat-xa";
+export * from "./the-cuc";
 export * from "./limbo-dream";
 export * from "./social";
 export * from "./account";
