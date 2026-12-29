@@ -3,7 +3,8 @@ import {
   BAY,
   BONG,
   canhPhong,
-  CHAN_BE,
+  CAU,
+  CHAN_NUOC,
   HINH,
   KHUNG_BE_QUAN,
   laNen,
@@ -57,7 +58,7 @@ describe("hình Động phủ (#3496)", () => {
     }
     for (let a = 0; a < 4; a++)
       for (let b = 0; b < a; b++) {
-        expect(khac(anh[a]![1]!, anh[b]![1]!), `mọc ${a}/${b}`).toBeGreaterThan(5);
+        expect(khac(anh[a]![1]!, anh[b]![1]!), `mọc ${a}/${b}`).toBeGreaterThan(90);
         expect(khac(anh[a]![2]!, anh[b]![2]!), `chín ${a}/${b}`).toBeGreaterThan(200);
       }
   });
@@ -77,7 +78,7 @@ describe("hình Động phủ (#3496)", () => {
     expect([s.w, s.h]).toEqual([PHONG.rong * 16, PHONG.cao * 16]);
     expect(diem(s).every((c) => c >= 0)).toBe(true);
     const nen = (x: number, y: number) => laNen(x * 16 + 8, y * 16 + 8);
-    const chan = new Set((CHAN_BE as [number, number][]).map(String));
+    const chan = new Set((CHAN_NUOC as [number, number][]).map(String));
     const mon = (BAY as [string, number, number, number?][]).map(([slug, x, y]) => {
       const { ve, chan: [cw, ch] } = HINH[slug] as Loai; // prettier-ignore
       const { w, h } = ve(0, 0).s;
@@ -104,6 +105,26 @@ describe("hình Động phủ (#3496)", () => {
       return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => toi.has(`${x + a!},${y + b!}`)); // prettier-ignore
     };
     for (const { slug, dich, di } of mon) expect(di ? toi.has(dich[0]!) : dich.some(ke), slug).toBe(true); // prettier-ignore
+  });
+
+  it("rãnh nước: ô nào còn thấy nước thì bị chặn; hai phiến đá che kín rãnh và nối hai bên vườn", () => {
+    const { s } = nenPhong() as { s: Mat };
+    const NUOC = [0x1c4a56, 0x2a6672, 0x3f8894, 0x7cc4c8];
+    const chan = new Set((CHAN_NUOC as [number, number][]).map(String));
+    for (let oy = 0; oy < PHONG.cao; oy++)
+      for (let ox = 0; ox < PHONG.rong; ox++) {
+        if (!laNen(ox * 16 + 8, oy * 16 + 8) || chan.has(`${ox},${oy}`)) continue;
+        let n = 0;
+        for (let i = 0; i < 256; i++)
+          if (NUOC.includes(s.rgb(ox * 16 + (i % 16), oy * 16 + (i >> 4)))) n++;
+        // bể tròn liếm nhẹ sang ô bên và khe hở dưới phiến đá thì được
+        expect(n, `${ox},${oy}`).toBeLessThan(24);
+      }
+    for (const y of CAU as number[]) {
+      expect(chan.has(`5,${y}`)).toBe(false);
+      for (const x of [4, 6]) expect(laNen(x * 16 + 8, y * 16 + 8) && !chan.has(`${x},${y}`)).toBe(true); // prettier-ignore
+    }
+    expect(chan.has("5,8")).toBe(true);
   });
 
   it("cảnh phòng đổi theo trạng thái luống, rương và lúc bế quan", () => {
