@@ -28,6 +28,7 @@ import { veXa, XA_NGAY, XA_TU_LAM } from "./quai-tu-lam/xa.mjs";
 import { HUNG_NGAY, HUNG_TU_LAM, veHung } from "./quai-tu-lam/hung.mjs";
 import { TRUM_NGAY, TRUM_TU_LAM, veTrum } from "./quai-tu-lam/trum.mjs";
 import { VIEN_NGAY, VIEN_TU_LAM, veVien } from "./quai-tu-lam/vien.mjs";
+import { HAN_GIAO_THUONG, HAN_GIAO_TRUM, khungTinh } from "./quai-khung/khung-tinh.mjs";
 import { KHUNG_CON_TRO, veConTro } from "./giao-dien/ui.mjs";
 import { veDaiHuyHieu } from "./giao-dien/ui.mjs";
 import { syncAssetDocs } from "./sync-asset-docs.mjs";
@@ -13783,6 +13784,17 @@ function buildAtlas() {
     ["doan_thien_chien_hon", "yeu_vuong"],
     ["co_chien_khoi_tuong", "cot_tuong"],
     ["hat_hoang_thu_lang", "thien_han_vuong"],
+    // Hàn Giao Lĩnh (#3478): tranh RIÊNG ở `atlas:han_giao` / `atlas:han_giao_trum`, bí danh theo vai / cỡ
+    ["han_son_quy", "suong_ho"],
+    ["co_an_linh", "phong_nha"],
+    ["tran_mon_thach_tuong", "thach_quy"],
+    ["boi_son_quy", "thach_quy"],
+    ["liet_khong_ung", "phong_nha"],
+    ["ngu_nhan_thong_linh", "yeu_vuong"],
+    ["tran_uyen_giao", "hac_giao"],
+    ["hai_ca_ngu_co", "yeu_vuong"],
+    ["phuc_hai_giao", "hac_giao"],
+    ["giao_thu_mo", "thien_han_vuong"],
   ])
     for (const suffix of monAliasSuffixes)
       pushAlias(`mon-${mId}${suffix}`, `mon-${target}${suffix}`);
@@ -14134,6 +14146,7 @@ function packAtlas(entries, { W, MAX_H, image }) {
  * `-atk-0` ...): chưa tải gói thì client dùng khung bí danh (hình mượn), tải xong thì đổi sang khung này (`client/src/gfx/atlas-overlay.ts`, bảng `MONSTER_ATLAS_PACKS`: danh sách loài
  * ở đây PHẢI khớp `kinds` ở đó, test `atlas-hoa-than.test.ts` canh). Mỗi loài ĐỦ MƯỜI khung (`mon-<loài>` là bí danh của `-0`, không tốn điểm ảnh).
  * `atlas:hoa_than` = Lang Hoang + Uy Vân Kinh; `atlas:luyen_hu` = Triều Khư (chương 7; U Hồn Điện sẽ có gói thứ ba).
+ * `ve` (tuỳ chọn): hàm vẽ khung riêng của gói `(loài, hậu tố khung) -> Surface`.
  */
 const MONSTER_PACKS = [
   {
@@ -14208,17 +14221,30 @@ const MONSTER_PACKS = [
       "tan_hon_yeu_hoang",
     ],
   },
+  // Hàn Giao Lĩnh (#3478): khung lấy từ bản nhiều khung đã duyệt (`quai-khung/khung-tinh.mjs`); tách quái thường / trùm vì gộp lại chạm trần 1024 px cao
+  { dir: "atlas-han_giao", W: 1024, monsters: HAN_GIAO_THUONG, ve: veKhungTinh },
+  { dir: "atlas-han_giao_trum", W: 1024, monsters: HAN_GIAO_TRUM, ve: veKhungTinh },
 ];
 
+/** Khung tĩnh lấy từ bản nhiều khung, đổi sang `Surface` của tệp này. */
+function veKhungTinh(id, hauTo) {
+  const { w, h, data } = khungTinh(id, hauTo);
+  return Object.assign(new Surface(w, h), { data });
+}
+
 function buildMonsterPacks() {
-  for (const { dir, monsters, W = 640 } of MONSTER_PACKS) {
+  const veGoc = (id, hauTo) =>
+    MONSTER_POSES.includes(hauTo)
+      ? drawMonsterPose(id, hauTo)
+      : drawMonsterFrameGame(id, Number(hauTo));
+  for (const { dir, monsters, W = 640, ve = veGoc } of MONSTER_PACKS) {
     const entries = [];
     for (const mId of monsters) {
-      entries.push({ name: `mon-${mId}-0`, surf: drawMonsterFrameGame(mId, 0) });
+      entries.push({ name: `mon-${mId}-0`, surf: ve(mId, "0") });
       entries.push({ name: `mon-${mId}`, alias: `mon-${mId}-0` });
-      entries.push({ name: `mon-${mId}-1`, surf: drawMonsterFrameGame(mId, 1) });
+      entries.push({ name: `mon-${mId}-1`, surf: ve(mId, "1") });
       for (const pose of MONSTER_POSES)
-        entries.push({ name: `mon-${mId}-${pose}`, surf: drawMonsterPose(mId, pose) });
+        entries.push({ name: `mon-${mId}-${pose}`, surf: ve(mId, pose) });
     }
     const { png, json } = packAtlas(entries, { W, MAX_H: 1024, image: "atlas.png" });
     const outDir = fileURLToPath(new URL(`../public/packs/${dir}`, import.meta.url));
