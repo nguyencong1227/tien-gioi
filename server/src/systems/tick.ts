@@ -18,6 +18,7 @@ import { tickWindup } from "./windup";
 import { tickTreasure } from "./treasure";
 import { tickNetGuard } from "./net-guard";
 import { tickAmbush, trackAmbushWalk } from "./ambush";
+import { tickKyNgo } from "./ky-ngo";
 import { tickArena } from "./arena";
 import { tickWorldBoss } from "./world-boss";
 import { tickHiddenZones } from "./hidden-zone";
@@ -54,6 +55,7 @@ export function tickWorld(w: World, dtMs: number) {
     }
     w.inputStats.dropped += applyInputs(w.map, p, c, dtMs); // ngân sách bước theo thời gian thật (`dtMs` đồng hồ phòng), không +1 mỗi tick; input cũ vượt backlog bị bỏ (mục 41)
     if (w.ambush !== null) trackAmbushWalk(w, sid, p, c); // chặn đường (mục 52): cộng quãng đi THẬT sau khi áp input; tính năng tắt thì không tốn gì
+    if (w.kyNgo !== null) tickKyNgo(w, sid, p, c); // kỳ ngộ dọc đường (mục 121 B1); tắt thì không tốn gì
     if (c.inputs.length >= INPUT_BACKLOG_WARN) w.inputStats.backlogTicks++;
     if ((w.tick + c.posPhase) % POS_SYNC_EVERY_TICKS === 0) syncPublicPos(p);
     if (!w.duels.has(sid)) tickRecovery(w, sid, p, c, dt); // trong trận thách đấu: không hồi khí huyết / linh lực, không đả tọa

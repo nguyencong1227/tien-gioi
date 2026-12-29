@@ -33,6 +33,7 @@ import {
   type AmbushOfferMsg,
   type AmbushEndMsg,
   type AmbushStateMsg,
+  KyNgoOfferMsg,
   type WorldBossMsg,
   type FinalChoiceStateMsg,
   type WardrobeMsg,
@@ -91,6 +92,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
   const ambushOffers: { sid: string; msg: AmbushOfferMsg }[] = [];
   const ambushEnds: { sid: string; msg: AmbushEndMsg }[] = [];
   const ambushStates: { sid: string; msg: AmbushStateMsg }[] = [];
+  const kyNgoOffers: { sid: string; msg: KyNgoOfferMsg }[] = [];
   const worldBosses: { sid: string; msg: WorldBossMsg }[] = [];
   const finalChoiceStates: { sid: string; msg: FinalChoiceStateMsg }[] = [];
   const wardrobes: { sid: string; msg: WardrobeMsg }[] = [];
@@ -138,6 +140,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
       ambushOffer: (sid, msg) => ambushOffers.push({ sid, msg }),
       ambushEnd: (sid, msg) => ambushEnds.push({ sid, msg }),
       ambushState: (sid, msg) => ambushStates.push({ sid, msg }),
+      kyNgoOffer: (sid, msg) => kyNgoOffers.push({ sid, msg }),
       worldBoss: (sid, msg) => worldBosses.push({ sid, msg }),
       finalChoiceState: (sid, msg) => finalChoiceStates.push({ sid, msg }),
       wardrobe: (sid, msg) => wardrobes.push({ sid, msg }),
@@ -182,6 +185,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
     ambushOffers,
     ambushEnds,
     ambushStates,
+    kyNgoOffers,
     worldBosses,
     finalChoiceStates,
     wardrobes,
