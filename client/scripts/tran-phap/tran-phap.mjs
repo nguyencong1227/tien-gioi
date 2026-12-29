@@ -1,5 +1,5 @@
 // Ba trận pháp đợt đầu (QUYET_DINH_M3 mục 121 B5, #3508): tụ linh, hộ trận, khốn trận và icon trận bàn. CHỜ người dùng duyệt: game chưa đọc, không tờ nào vào `client/public/`.
-// Trận là NÉT KHẮC xuống đất, không tô kín: nền lộ ra giữa các nét, khác vùng báo đòn (đỏ, tô kín) và vùng chiêu (đĩa / hồ tô kín). Ba dáng khác hẳn: hoa xoáy, khung vuông, lưới sáu cạnh.
+// Trận là NÉT KHẮC xuống đất, không tô kín: nền lộ ra giữa các nét, khác vùng báo đòn (đỏ, tô kín) và vùng chiêu (đĩa / hồ tô kín). Ba dáng khác hẳn: hoa xoáy, vòng khiên bốn cung, lưới xích sáu cạnh.
 // Cỡ thật 1:1. `lopDat` là lớp sát đất (dưới mọi thân); cọc, đá là vật rời xếp theo chân để người đứng trước che được.
 import { bam, Tranh } from "../canh-quan/net.mjs";
 import { vien } from "../ky-canh/net-chung.mjs";
@@ -39,24 +39,22 @@ function netCua(loai) {
         }, { phu: l !== 0 }); // prettier-ignore
     }
   } else if (loai === "ho_tran") {
-    // hai khung vuông bo góc lồng nhau, đứt ở bốn góc để chừa cọc; giữa là hoa bốn cánh
-    for (const [R, bo] of [[78, 0], [64, 1]]) for (let c = 0; c < 4; c++) them(100, (t) => {
-          const u = (t * 2 - 1) * (R - 12);
-          const v = R + (1 - (u / R) ** 2) * 5;
-          const g = (c * PI) / 2;
-          return [u * cos(g) - v * sin(g), u * sin(g) + v * cos(g)];
+    // hai vòng khiên bốn cung, đứt ở bốn chỗ cắm cọc; giữa là hoa bốn cánh. Khung vuông thì ra khung giường
+    for (const [R, bo] of [[87, 0], [70, 1]]) for (let c = 0; c < 4; c++) them(130, (t) => {
+          const g = (c * PI) / 2 + (t * 2 - 1) * (bo ? 0.7 : 0.66);
+          return [R * cos(g), R * sin(g)];
         }, { vong: true, phu: bo === 1 }); // prettier-ignore
     for (let i = 0; i < 4; i++) {
       const g = PI / 4 + (i / 4) * TAU;
-      for (const h of [-1, 1]) them(70, (t) => {
-          const r = 88 - 70 * t;
-          const a = g + h * sin(t * PI) * 0.34;
+      for (const h of [-1, 1]) them(60, (t) => {
+          const r = 68 - 50 * t;
+          const a = g + h * sin(t * PI) * 0.36;
           return [r * cos(a), r * sin(a)];
         }); // prettier-ignore
     }
   } else {
-    // lưới: ba vòng dây sáu cạnh võng vào trong; xích vẽ riêng
-    for (const [R, vo] of [[78, 12], [54, 9], [32, 5]]) for (let i = 0; i < 6; i++) them(floor(R), (t) => {
+    // lưới: hai vòng dây sáu cạnh võng vào trong; xích vẽ riêng
+    for (const [R, vo] of [[78, 12], [46, 7]]) for (let i = 0; i < 6; i++) them(floor(R), (t) => {
           const [a, b] = [(i / 6) * TAU, ((i + 1) / 6) * TAU];
           const k = 1 - (sin(t * PI) * vo) / R;
           return [R * k * (cos(a) * (1 - t) + cos(b) * t), R * k * (sin(a) * (1 - t) + sin(b) * t)];
@@ -118,10 +116,8 @@ export function lopDat(loai, pha, k) {
 function vayRua(t, S, { hien, gay, nhip, toi }) {
   for (let c = 0; c < 4; c++)
     for (let i = -4; i <= 4; i++) {
-      const g = (c * PI) / 2;
-      const u = i * 13.4;
-      const v = 72.5 + (1 - (u / 72) ** 2) * 4.6;
-      const [x, y] = [u * cos(g) - v * sin(g), u * sin(g) + v * cos(g)];
+      const g = (c * PI) / 2 + i * 0.15;
+      const [x, y] = [78.5 * cos(g), 78.5 * sin(g)];
       if (!hien(x, y) || gay(40 + c, i * 7 + 50)) continue;
       const w = max(0, cos(TAU * ((c * 9 + i + 4) / 36 - nhip))) ** 6 * toi;
       const [px, py] = chieu(x, y).map(round);
@@ -136,21 +132,31 @@ function vayRua(t, S, { hien, gay, nhip, toi }) {
 function xich(t, S, { moc, mo, nhip, toi }) {
   for (let i = 0; i < 6; i++) {
     const [gx, gy] = gocKhon(i);
-    const n = 13;
+    const cho = (o) => {
+      const r = 1 - o * 0.82;
+      const lech = sin(o * PI * 2.2 + i) * 4; // xích nằm chùng, không thẳng đơ
+      return [...chieu(gx * r - (gy / 90) * lech, gy * r + (gx / 90) * lech), r];
+    };
+    const n = 2 * round((hypot(gx, gy * DET) * 0.82) / 11); // mắt cách nhau ~5,5 px trên màn hình
     for (let j = 0; j < n; j++) {
       const o = (j + 0.5) / n;
-      const r = 1 - o * 0.8;
+      const [x, y, r] = cho(o);
       if (r * 0.98 > moc || (mo && bam(i, j, 7) < mo * 0.55)) continue;
-      const lech = sin(o * PI * 2.2 + i) * 3.4; // xích nằm chùng, không thẳng đơ
-      const [x, y] = chieu(gx * r - (gy / 90) * lech, gy * r + (gx / 90) * lech).map(round);
-      const w = max(0, cos(TAU * (o - nhip))) ** 6 * toi;
-      const [M, N] = w > 0.35 ? [S[3], S[2]] : [SAT[3], SAT[2]];
-      const doc = abs(gx) < 60 && i % 3 !== 0;
-      const mat = j % 2
-        ? doc ? [[0, -2], [0, -1], [0, 0], [0, 1], [0, 2]] : [[-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0]]
-        : [[-1, -1], [0, -2], [1, -1], [-2, 0], [2, 0], [-1, 1], [0, 2], [1, 1]]; // prettier-ignore
-      for (const [a, b] of mat) for (const [p, q] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!t.dac(x + a + p, y + b + q)) t.px(x + a + p, y + b + q, VIEN, 200); // prettier-ignore
-      for (const [a, b] of mat) t.px(x + a, y + b, b < 0 || (b === 0 && a < 0) ? M : N);
+      const [x2, y2] = cho(o + 0.02);
+      const g = Math.atan2(y2 - y, x2 - x);
+      const w = max(0, cos(TAU * (o - nhip))) ** 4 * toi;
+      const M = w > 0.35 ? S[3] : SAT[4];
+      const N = w > 0.35 ? S[2] : SAT[3];
+      // mắt nằm: vòng bầu dục hở lòng; mắt đứng: thanh ngắn xỏ qua hai mắt nằm
+      const mat = new Map();
+      const cam = (u, v) => {
+        const [a, b] = [floor(x + u * cos(g) - v * sin(g)), floor(y + u * sin(g) + v * cos(g))];
+        mat.set(`${a},${b}`, [a, b, v]);
+      };
+      if (j % 2) for (let u = -3; u <= 3; u += 0.5) cam(u, 0);
+      else for (let q = 0; q < TAU; q += 0.2) cam(4 * cos(q), 2.6 * sin(q));
+      for (const [a, b] of mat.values()) for (const [p, q] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!mat.has(`${a + p},${b + q}`) && !(j % 2 && t.dac(a + p, b + q))) t.px(a + p, b + q, VIEN, 235); // prettier-ignore
+      for (const [a, b] of mat.values()) t.px(a, b, b < y ? M : N);
     }
   }
 }
@@ -173,16 +179,22 @@ function linhThach(song) {
   if (song) for (const [x, y] of [[5, 7], [5, 8], [6, 5]]) t.px(x, y, NGOC[4]); // prettier-ignore
   return vien(t, VIEN).s;
 }
-/** Cọc trấn bằng đồng: đế vuông, thân có đai, đầu hình khiên nhỏ. */
+/** Khiên trấn: tấm khiên đồng cao, cắm thẳng xuống đất (mũi khuất trong đất). Có cọc bên dưới thì nhìn thành cái cúp. */
 function cocTran(song, sang) {
-  const t = new Tranh(17, 31);
+  const t = new Tranh(21, 28);
   const R = song ? DONG : [0x3c3020, 0x5c4a30, 0x80694a, 0xa08c68, 0xc0b090];
-  khoiDa(t, 8.5, 26, 29, () => 6, R);
-  khoiDa(t, 8.5, 13, 25, (y) => (y === 16 || y === 22 ? 4 : 3), R);
-  // khiên: vai rộng, nhọn xuống
-  khoiDa(t, 8.5, 2, 13, (y) => (y < 4 ? 4 + (y - 2) * 0.8 : y < 8 ? 5.8 : 5.8 - (y - 7) * 0.8), R);
-  // dấu hình thoi rỗng giữa khiên (vạch dọc + ngang thì ra hình chữ thập)
-  for (const [a, b] of [[8, 4], [7, 5], [9, 5], [6, 6], [10, 6], [7, 7], [9, 7], [8, 8]]) t.px(a, b, song ? SANG.ho_tran[sang ? 3 : 2] : R[1]); // prettier-ignore
+  // vai lượn: giữa nhô, hai góc nhô; thân gần thẳng, dưới chỉ hơi thót
+  const nua = (y) => 8.6 - max(0, y - 12) * 0.26;
+  const dinh = (x) => 2 + abs(sin((abs(x - 10) / 9) * PI)) * 1.8;
+  for (let y = 1; y <= 24; y++)
+    for (let x = 0; x < 21; x++) {
+      const d = min(nua(y) - abs(x - 10), y - dinh(x) + 1);
+      if (d <= 0) continue;
+      t.px(x, y, d < 1.9 ? R[x < 10 ? 4 : 3] : d < 2.8 ? R[0] : R[x < 9 ? 3 : x < 13 ? 2 : 1]);
+    }
+  for (const [a, b] of [[10, 8], [9, 9], [11, 9], [8, 10], [12, 10], [7, 11], [13, 11], [8, 12], [12, 12], [9, 13], [11, 13], [10, 14], [10, 11], [10, 17], [10, 19]]) t.px(a, b, song ? SANG.ho_tran[sang ? 3 : 2] : R[1]); // prettier-ignore
+  // đất đùn quanh chân
+  for (let y = 23; y <= 26; y++) for (let x = 1; x < 20; x++) if (abs(x - 10) < 9.4 - abs(y - 25) * 1.6 && (y > 23 || bam(x, y) > 0.5)) t.px(x, y, [0x4a3828, 0x6a5038, 0x8a6c4c][floor(bam(x, y, 3) * 3)]); // prettier-ignore
   return vien(t, VIEN).s;
 }
 /** Cọc sắt đóng nghiêng có khoen giữ xích. `h` nghiêng ra ngoài sang trái / phải. */
@@ -262,7 +274,7 @@ export function vatDung(loai, pha, k) {
   };
   const sang = (i, n) => cos(TAU * (i / n - nhip)) > 0.6;
   if (loai === "tu_linh") for (let i = 0; i < 5; i++) them(linhThach(song), 88 * cos(-PI / 2 + (i / 5) * TAU), 88 * sin(-PI / 2 + (i / 5) * TAU)); // prettier-ignore
-  if (loai === "ho_tran") for (const [i, [a, b]] of [[-1, -1], [1, -1], [1, 1], [-1, 1]].entries()) them(cocTran(song, sang(i, 4)), a * 74, b * 74); // prettier-ignore
+  if (loai === "ho_tran") for (const [i, [a, b]] of [[-1, -1], [1, -1], [1, 1], [-1, 1]].entries()) them(cocTran(song, sang(i, 4)), a * 62, b * 62); // prettier-ignore
   if (loai === "khon_tran") for (let i = 0; i < 6; i++) them(cocSat(song, Math.sign(round(gocKhon(i)[0])) || 1, sang(0, 1)), ...gocKhon(i)); // prettier-ignore
   return ds;
 }
