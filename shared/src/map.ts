@@ -198,6 +198,22 @@ export function inSpawnZone(z: SpawnZoneDef, x: number, y: number): boolean {
 /** Hình chữ nhật của vùng trấn, tính bằng ô: góc trên trái `(x, y)`, rộng `w`, cao `h` (đều là số nguyên). */
 export type TownRect = Readonly<{ x: number; y: number; w: number; h: number }>;
 
+/**
+ * Vùng quái ở phần MỞ RỘNG của bản đồ (mục 131, `docs/THIET_KE_MO_RONG_BAN_DO.md` mục 2): tự giữ `count` con, không tính vào `monsterCap` và không đổi cách sinh
+ * của phần cũ (khác `spawnZones`: loài có vùng thì CHỈ sinh trong vùng). Khung như `SpawnZoneDef`, nằm hẳn ngoài `MapDef.core`, không chứa trùm.
+ */
+export interface OuterZoneDef extends Omit<SpawnZoneDef, "max"> {
+  readonly count: number;
+}
+
+/** Điểm dịch chuyển trong bản đồ (mục 131, tài liệu mục 4); `id` duy nhất cả game, toạ độ px. */
+export interface WaypointDef {
+  readonly id: string;
+  readonly name: string;
+  readonly x: number;
+  readonly y: number;
+}
+
 /** Mô tả một bản đồ: client và server cùng sinh ô từ `seed`, không gửi dữ liệu bản đồ qua mạng. */
 export interface MapDef {
   readonly id: string;
@@ -244,6 +260,15 @@ export interface MapDef {
   /** Vùng sinh quái theo dữ liệu (từ đối tượng `spawnZone` của tệp Tiled); bỏ trống là bản đồ sinh quái theo cách cũ (`dangerAt`) */
   readonly spawnZones?: readonly SpawnZoneDef[];
   /**
+   * Vùng LÕI (ô) của bản đồ đã nới rộng (mục 131): `dangerAt` và cách sinh quái cũ tính theo cỡ lõi nên phần đang chạy không đổi; ngoài lõi `dangerAt` là 1.
+   * Bỏ trống là cả bản đồ.
+   */
+  readonly core?: TownRect;
+  /** Vùng quái của phần mở rộng (cần có `core`) */
+  readonly outerZones?: readonly OuterZoneDef[];
+  /** Điểm dịch chuyển trong bản đồ */
+  readonly waypoints?: readonly WaypointDef[];
+  /**
    * Ô DỰNG SẴN (loại ô `T`, đúng `w * h`, hàng trước cột sau) từ tệp Tiled (`mapDefFromTiled`, docs/THIET_KE_BAN_DO_TILED.md). Có thì `GameMap` dùng đúng các ô này
    * (đã gồm trấn, đường, hang: tệp là nguồn duy nhất) và KHÔNG sinh theo `seed`; không có thì sinh theo `seed` như trước.
    */
@@ -267,7 +292,11 @@ export class GameMap {
   readonly worldH: number;
   /** Khu an toàn tính bằng px */
   readonly townPx: Readonly<{ x: number; y: number; r: number }>;
-  /** Từ mép trấn tới chỗ `dangerAt` đạt 1 (px): nửa cạnh ngắn của bản đồ trừ bán kính trấn */
+  /** Vùng lõi tính bằng px (cả bản đồ nếu không khai `MapDef.core`) */
+  readonly corePx: TownRect;
+  readonly outerZones: readonly OuterZoneDef[];
+  readonly waypoints: readonly WaypointDef[];
+  /** Từ mép trấn tới chỗ `dangerAt` đạt 1 (px): nửa cạnh ngắn của vùng lõi trừ bán kính trấn */
   private readonly dangerSpanPx: number;
   /** Tên khu an toàn / vùng hoang để hiện ở HUD (đã có giá trị mặc định) */
   readonly townName: string;
@@ -320,7 +349,8 @@ export class GameMap {
     this.worldH = def.h * TILE;
     this.townPx = { x: def.town.cx * TILE, y: def.town.cy * TILE, r: def.town.r * TILE };
     this.checkTownZone();
-    this.dangerSpanPx = Math.min(this.worldW, this.worldH) * 0.5 - this.townPx.r;
+    this.corePx = this.buildCore();
+    this.dangerSpanPx = Math.min(this.corePx.w, this.corePx.h) * 0.5 - this.townPx.r;
     // Trấn phủ kín nửa bản đồ thì dangerAt chia cho 0 hoặc số âm
     if (!(this.dangerSpanPx > 0))
       throw new Error(`MapDef ${def.id}: bán kính trấn phải nhỏ hơn nửa cạnh ngắn của bản đồ`);
@@ -340,6 +370,10 @@ export class GameMap {
     this.checkPortals();
     this.checkMonsterCap();
     this.checkSpawnZones();
+    this.outerZones = def.outerZones ?? [];
+    this.checkOuterZones();
+    this.waypoints = def.waypoints ?? [];
+    this.checkWaypoints();
     for (const z of this.spawnZones) {
       const list = this.zonesByMonster.get(z.monster);
       if (list) list.push(z);
@@ -497,6 +531,76 @@ export class GameMap {
     });
   }
 
+  private buildCore(): TownRect {
+    const c = this.def.core;
+    if (!c) return { x: 0, y: 0, w: this.worldW, h: this.worldH };
+    const { cx, cy } = this.def.town;
+    if (
+      ![c.x, c.y, c.w, c.h].every(Number.isInteger) ||
+      c.x < 0 ||
+      c.y < 0 ||
+      c.x + c.w > this.def.w ||
+      c.y + c.h > this.def.h ||
+      cx < c.x ||
+      cy < c.y ||
+      cx >= c.x + c.w ||
+      cy >= c.y + c.h
+    )
+      throw new Error(`MapDef ${this.def.id}: core phải là ô nguyên, trong bản đồ, chứa tâm trấn`);
+    return { x: c.x * TILE, y: c.y * TILE, w: c.w * TILE, h: c.h * TILE };
+  }
+
+  /** (x, y) px có thuộc vùng lõi không (bản đồ không khai `core` thì luôn có). */
+  inCore(x: number, y: number): boolean {
+    if (!this.def.core) return true;
+    const c = this.corePx;
+    return x >= c.x && y >= c.y && x < c.x + c.w && y < c.y + c.h;
+  }
+
+  private checkOuterZones() {
+    this.outerZones.forEach((z, i) => {
+      const at = `MapDef ${this.def.id}: vùng mở rộng #${i + 1}`;
+      if (!this.def.core) throw new Error(`${at}: bản đồ chưa khai core`);
+      if (!Object.prototype.hasOwnProperty.call(MONSTER_BY_ID, z.monster))
+        throw new Error(`${at}: loại quái lạ "${String(z.monster)}"`);
+      if (MONSTER_BY_ID[z.monster]!.boss) throw new Error(`${at}: không được chứa trùm`);
+      if (z.shape !== "rect" && z.shape !== "ellipse")
+        throw new Error(`${at}: shape phải là rect hoặc ellipse`);
+      if (![z.x, z.y, z.w, z.h].every(Number.isFinite) || !(z.w >= TILE) || !(z.h >= TILE))
+        throw new Error(`${at}: khung phải hữu hạn, rộng / cao ít nhất một ô`);
+      if (
+        z.x < TILE ||
+        z.y < TILE ||
+        z.x + z.w > this.worldW - TILE ||
+        z.y + z.h > this.worldH - TILE
+      )
+        throw new Error(`${at}: không nằm gọn trong bản đồ (bỏ viền một ô)`);
+      const c = this.corePx;
+      if (z.x < c.x + c.w && z.x + z.w > c.x && z.y < c.y + c.h && z.y + z.h > c.y)
+        throw new Error(`${at}: phải nằm hẳn ngoài vùng lõi`);
+      if (!Number.isInteger(z.count) || z.count < 1)
+        throw new Error(`${at}: count phải là số nguyên >= 1 (${z.count})`);
+    });
+  }
+
+  private checkWaypoints() {
+    const ids = new Set<string>();
+    for (const p of this.waypoints) {
+      const at = `MapDef ${this.def.id}: điểm dịch chuyển ${p.id}`;
+      if (typeof p.id !== "string" || !p.id || ids.has(p.id))
+        throw new Error(`${at}: id rỗng hoặc trùng`);
+      ids.add(p.id);
+      if (!Number.isFinite(p.x) || !Number.isFinite(p.y))
+        throw new Error(`${at}: toạ độ phải hữu hạn`);
+      if (this.circleBlocked(p.x, p.y, PLAYER_RADIUS)) throw new Error(`${at}: nằm trên ô chặn`);
+    }
+  }
+
+  /** Tìm điểm dịch chuyển theo id (id đến từ client: id lạ trả `undefined`). */
+  waypoint(id: unknown): WaypointDef | undefined {
+    return typeof id === "string" ? this.waypoints.find((p) => p.id === id) : undefined;
+  }
+
   /** Các vùng sinh của loài `id` (rỗng: bản đồ không khai vùng cho loài này, sinh theo cách cũ). Id lạ cũng rỗng. */
   spawnZonesOf(id: string): readonly SpawnZoneDef[] {
     return this.zonesByMonster.get(id) ?? NO_ZONES;
@@ -608,6 +712,7 @@ export class GameMap {
    * Trấn theo vùng (`town.zone`) đo từ MÉP vùng: trấn rộng ra thì dải ít nguy hiểm lùi theo, bãi săn cấp thấp không bị vùng nuốt mất (mục 114.7).
    */
   dangerAt(x: number, y: number): number {
+    if (!this.inCore(x, y)) return 1;
     const past = this.def.town.zone
       ? this.zoneDist(x, y)
       : Math.hypot(x - this.townPx.x, y - this.townPx.y) - this.townPx.r;
