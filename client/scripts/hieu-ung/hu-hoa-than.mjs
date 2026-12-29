@@ -735,23 +735,30 @@ function cuuTieuThanLoi(k) {
 }
 
 /** HU-104 Tử Trúc Phi Diệp: bụi TRÚC TÍM mọc bên người, uốn cong như cung rồi bật, NĂM LÁ TRÚC dài như kiếm bay xoè; nơi lá qua để lại vết rạch rỉ nhựa tím không khép. */
-function tuTrucPhiDiep(k) {
+function tuTrucPhiDiep(k, gon = false) {
   const m = new Man(134, 186);
   const [nx, ny] = [6, 93];
   const mo = [1, 1, 1, 1, 1, 1, 0.8, 0.3][k];
   const LA = [0xf4dcff, 0xbc84ec, 0x7c44b4, 0x301450];
   const HUONG = [-0.74, -0.37, 0, 0.37, 0.74];
-  // ba thân trúc: đốt sáng, uốn về sau (trái) rồi bật tới trước
+  // ba thân trúc: đốt sáng, uốn về sau (trái) rồi bật tới trước. `gon`: bụi thấp ngang người (bản U, mục 128)
   const moc = [0.45, 1, 1, 1, 1, 0.94, 0.9, 0.9][k];
   const uon = [0, -9, 13, 6, 9, 7, 8, 8][k];
-  for (const [x0, H, r, h] of [
-    [21, 118, 2.3, 1],
-    [9, 140, 3, 2],
-    [15, 158, 3.5, 3],
-  ]) {
-    const day = 180 - h;
-    const P = (t) => [x0 + uon * t * t * (0.7 + h * 0.15), day - H * moc * t];
-    const N = 7;
+  const THAN = gon
+    ? [
+        [20, 35, 1.2, 1],
+        [11, 40, 1.5, 2],
+        [15, 46, 1.8, 3],
+      ]
+    : [
+        [21, 118, 2.3, 1],
+        [9, 140, 3, 2],
+        [15, 158, 3.5, 3],
+      ];
+  for (const [x0, H, r, h] of THAN) {
+    const day = (gon ? ny + 24 : 180) - h;
+    const P = (t) => [x0 + uon * (gon ? 0.6 : 1) * t * t * (0.7 + h * 0.15), day - H * moc * t];
+    const N = gon ? 5 : 7;
     for (let i = 0; i < N; i++) {
       const [a, b] = [P(i / N), P((i + 1) / N - 0.008)];
       const rr = r * (1 - (i / N) * 0.45);
@@ -782,9 +789,10 @@ function tuTrucPhiDiep(k) {
         for (const s of i === N - 1 ? [-1, 0, 1] : [-1, 1])
           for (let q = 0; q < (s ? 2 : 1); q++) {
             const g = PI / 2 - s * (i === N - 1 ? 1.75 - q * 0.7 : 1.05 - q * 0.55) + (s ? 0 : PI);
-            const L = 13 + bam(i, h, q) * 7;
+            const L = (13 + bam(i, h, q) * 7) * (gon ? 0.6 : 1);
             const [x, y] = doi(b[0], b[1], g, L * 0.52);
-            if (x > L / 2 + 1 && y > L / 2 + 2) chiecLa(m, x, y, g, L, 2.1, s * 1.2, LA, mo);
+            if (x > L / 2 + 1 && y > L / 2 + 2)
+              chiecLa(m, x, y, g, L, gon ? 1.5 : 2.1, s * 1.2, LA, mo);
           }
     }
   }
@@ -1110,6 +1118,13 @@ export const HU_HOA_THAN = {
     ten: "Tử Trúc Phi Diệp (Mộc, fan)",
     chu_thich:
       "Tử Trúc Phi Diệp (Mộc, fan): VẼ RIÊNG: bụi trúc tím uốn như cung rồi bật, năm lá trúc dài như kiếm bay xoè, để lại năm vết rạch rỉ nhựa tím không khép",
+    u: {
+      ten: "bụi trúc thấp ngang người",
+      ngay: "2026-12-29",
+      ve: (k) => tuTrucPhiDiep(k, true),
+      chu_thich:
+        "Bụi trúc thu còn ngang người: ở bản T, bụi trúc cao gấp năm lần người và nằm ngoài góc đánh nên đứng cạnh tưởng bị trúng. Năm lá kiếm và năm vết rạch giữ nguyên",
+    },
   },
   "HU-105": {
     w: 124,

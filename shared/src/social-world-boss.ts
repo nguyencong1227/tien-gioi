@@ -67,8 +67,8 @@ export function worldBossHpOf(slot: Pick<WorldBossSlot, "boss" | "hpMult">): num
  * Lịch trùm thế giới (M9.10, A soạn vì E nghẽn ở CD5; số do `server/src/balance/trum-the-gioi.ts` đo, cổng `worldBossBalanceViolations` khoá ở `trum-the-gioi.test.ts`). Máy chủ chỉ chạy khi `WORLD_BOSS=on` (mặc định TẮT, `systems/world-boss-config.ts`) VÀ lịch không rỗng. Dữ liệu thử nghiệm: `sampleWorldBossSchedule()`.
  */
 export const WORLD_BOSS_SCHEDULE: readonly WorldBossSlot[] = [
-  // Hàn Vân Lĩnh (Nguyên Anh), 12:00: Thiên Hàn Vương nhân máu x38 (4,67 triệu). `can-bang` mục "Trùm thế giới": người tối thiểu hạ được trong 30 phút = 6 (né hoàn hảo; 5 người ~34 phút = không kịp),
-  // 20 người ~8,6 phút, 50 người ~3,4 phút (cận 3 phút của mục tiêu: x35 chỉ 3,1 phút nên chọn x38 cho dư biên). Quỹ thưởng chia theo tỉ lệ đóng góp: một người trong đội 10 người nhận ~17,4 phút
+  // Hàn Vân Lĩnh (Nguyên Anh), 12:00: Thiên Hàn Vương nhân máu x42 (5,17 triệu). `can-bang` mục "Trùm thế giới": người tối thiểu hạ được trong 30 phút = 6 (né hoàn hảo; 5 người ~34 phút = không kịp),
+  // 20 người ~8,6 phút, 50 người ~3,4 phút (cận 3 phút của mục tiêu; mục 128: thân trúng theo hình làm DPS đội tăng ~10 % nên x38 -> x42 giữ nguyên thời gian hạ). Quỹ thưởng chia theo tỉ lệ đóng góp: một người trong đội 10 người nhận ~17,4 phút
   // săn quái tốt nhất bậc 18 (396 tu vi / phút) bằng tu vi và ~17,3 phút bằng Linh thạch (295 / phút); top 3 đóng góp thêm 3 Thượng Hồi Huyết Đan.
   {
     id: "han_van_trua",
@@ -76,7 +76,7 @@ export const WORLD_BOSS_SCHEDULE: readonly WorldBossSlot[] = [
     minute: 0,
     boss: "thien_han_vuong",
     mapId: "han_van",
-    hpMult: 38,
+    hpMult: 42,
     durationMin: 30,
     announceMin: [10, 5, 1],
     reward: { exp: 69_000, coin: 51_000, top: { itemId: "thuong_hoi_huyet_dan", count: 3 } },

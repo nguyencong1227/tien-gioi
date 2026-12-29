@@ -2331,11 +2331,11 @@ describe("bản cho game (phương án U) và pha của bẫy / trụ", () => {
     const dam = (k: number) => dem(khung("HU-54", k), (_c, a) => a > 240);
     for (let k = 2; k <= 6; k++) expect(dam(k), `${k}`).toBeGreaterThan(dam(7) * 2);
   });
-  it("trang duyệt có đúng mười bảy phương án U, tệp khớp bản sinh", async () => {
+  it("trang duyệt có đúng mười tám phương án U, tệp khớp bản sinh", async () => {
     const out = await banSinh();
     const m = JSON.parse(fs.readFileSync(path.join(REPO, "manifest.json"), "utf-8")).ma;
     const co = MA.filter((ma) => m[ma].phuong_an.some((p: any) => p.chu === "U"));
-    expect(co.sort()).toEqual(["HU-09", "HU-11", "HU-48", "HU-57", "HU-59", "HU-62", "HU-63", "HU-65", "HU-66", "HU-68", "HU-75", "HU-78", "HU-84", "HU-85", "HU-91", "HU-109", "HU-127"].sort()); // prettier-ignore
+    expect(co.sort()).toEqual(["HU-09", "HU-11", "HU-48", "HU-57", "HU-59", "HU-62", "HU-63", "HU-65", "HU-66", "HU-68", "HU-75", "HU-78", "HU-84", "HU-85", "HU-91", "HU-104", "HU-109", "HU-127"].sort()); // prettier-ignore
     for (const ma of co) {
       const a = fs.readFileSync(path.join(REPO, ma, "U.png"));
       expect(a.equals(fs.readFileSync(path.join(out, ma, "U.png"))), ma).toBe(true);
@@ -2347,6 +2347,24 @@ describe("bản cho game (phương án U) và pha của bẫy / trụ", () => {
       expect(p.chu_thich.length).toBeLessThanOrEqual(200);
     }
   }, 180_000);
+  it("HU-104 U: bụi trúc thấp ngang người (mục 128), năm lá và năm vết rạch như bản T", () => {
+    const t = HU_RIENG["HU-104"]!;
+    const { ve } = u("HU-104");
+    for (let k = 0; k < t.so_khung; k++) {
+      const [a, b] = [ve(k) as Khung, t.ve(k)];
+      expect([a.w, a.h]).toEqual([b.w, b.h]);
+      // chỗ bụi trúc (sát người đánh, x < 30): không cao quá 34 px mỗi phía
+      const cao = (_c: number, al: number, x: number, y: number) =>
+        al > 60 && x < 30 && Math.abs(y - t.neo[1]) > 34;
+      expect(dem(a, cao), `khung ${k}`).toBe(0);
+      if (k > 0) expect(dem(b, cao), `khung ${k}`).toBeGreaterThan(200);
+      // từ x = 48 trở ra chỉ có lá, vết rạch: giống hệt bản T
+      for (let y = 0; y < a.h; y++) {
+        const [i, j] = [(y * a.w + 48) * 4, (y + 1) * a.w * 4];
+        expect(Buffer.from(a.data.slice(i, j)).equals(Buffer.from(b.data.slice(i, j))), `${k}/${y}`).toBe(true); // prettier-ignore
+      }
+    }
+  });
   it("HU-09 U: một kiếm, mũi đứng yên ở neo suốt pha bay; trúng thì nở quanh neo", () => {
     const { ve, neo, pha } = u("HU-09");
     const [x, y] = neo;
