@@ -17,24 +17,21 @@ const KINDS = ["tho", "thiet_giap_hat", "van_kiem_oan_hon"].map((id) =>
 const s = SKILLS.slash;
 const P = { x: 500, y: 500 };
 
-/** Đặt quái sao cho điểm GẦN gốc đòn nhất của thân nằm trên tia `angle`, cách gốc `gap` px. */
+/** Đặt tâm quái trên tia `angle` sao cho mép hộp thân cách gốc đòn đúng `gap` px. */
 function placed(kind: (typeof KINDS)[number], angle: number, gap: number) {
   const o = attackOrigin(P.x, P.y, angle);
-  const probe = monsterBody(kind.id, 0, 0, kind.radius);
-  const ux = Math.cos(angle),
-    uy = Math.sin(angle);
+  const at = (t: number) =>
+    monsterBody(kind.id, o.x + Math.cos(angle) * t, o.y + Math.sin(angle) * t, kind.radius);
   let lo = 0,
     hi = 1000;
   for (let i = 0; i < 40; i++) {
     const t = (lo + hi) / 2;
-    const cx = o.x + ux * t,
-      cy = o.y + uy * t;
-    const ny = Math.max(cy + probe.top, Math.min(cy, o.y));
-    if (Math.hypot(cx - o.x, ny - o.y) - kind.radius < gap) lo = t;
+    const b = at(t);
+    const d = Math.hypot(Math.max(b.x0 - o.x, 0, o.x - b.x1), Math.max(b.y0 - o.y, 0, o.y - b.y1));
+    if (d < gap) lo = t;
     else hi = t;
   }
-  const body = monsterBody(kind.id, o.x + ux * lo, o.y + uy * lo, kind.radius);
-  return { o, body };
+  return { o, body: at(lo) };
 }
 
 describe("hình đánh trúng (mục 128)", () => {
@@ -58,24 +55,34 @@ describe("hình đánh trúng (mục 128)", () => {
     const k = KINDS[2]!;
     const o = attackOrigin(P.x, P.y, Math.PI / 2);
     const y = P.y + s.range + k.radius + 10;
-    const body = monsterBody(k.id, P.x, y, k.radius);
-    expect(y - P.y).toBeGreaterThan(s.range + k.radius);
-    expect(bodyInSector(body, o.x, o.y, Math.PI / 2, s.range, s.arc)).toBe(true);
+    expect(
+      bodyInSector(monsterBody(k.id, P.x, y, k.radius), o.x, o.y, Math.PI / 2, s.range, s.arc),
+    ).toBe(true);
+  });
+
+  it("hộp thân không nhỏ hơn vòng va chạm; loài lạ hay tên thuộc tính của Object chỉ lấy vòng va chạm", () => {
+    for (const id of ["x", "constructor"])
+      expect(monsterBody(id, 0, 0, 13)).toEqual({ x0: -13, x1: 13, y0: -13, y1: 13 });
+    for (const m of MONSTERS) {
+      const b = monsterBody(m.id, 0, 0, m.radius);
+      expect(Math.min(b.x1, b.y1, -b.x0, -b.y0), m.id).toBeGreaterThanOrEqual(m.radius);
+    }
   });
 
   it("mép thân nằm trong góc quạt thì trúng dù tâm ngoài góc", () => {
     const a = s.arc / 2 + 0.2;
     const body = monsterBody("x", 40 * Math.cos(a), 40 * Math.sin(a), 13);
     expect(bodyInSector(body, 0, 0, 0, s.range, s.arc)).toBe(true);
-    const out = monsterBody("x", 40 * Math.cos(a + 0.5), 40 * Math.sin(a + 0.5), 13);
+    const out = monsterBody("x", 40 * Math.cos(a + 0.6), 40 * Math.sin(a + 0.6), 13);
     expect(bodyInSector(out, 0, 0, 0, s.range, s.arc)).toBe(false);
   });
 
-  it("sau lưng thì trượt; vòng tròn chạm đỉnh đầu thì trúng", () => {
+  it("luồng hẹp xuyên qua giữa thân to vẫn trúng; sau lưng thì trượt; vòng tròn chạm mép thì trúng", () => {
+    const big = monsterBody("x", 100, 0, 40);
+    expect(bodyInBeam(big, 0, 0, 0, 260, 2)).toBe(true);
     expect(bodyInSector(monsterBody("x", -40, 0, 13), 0, 0, 0, s.range, s.arc)).toBe(false);
-    const head = monsterBody("van_kiem_oan_hon", 0, 200, 34);
-    expect(bodyInCircle(head, 0, 200 - 59 - 9, 10)).toBe(true);
-    expect(bodyInCircle(head, 0, 200 - 59 - 12, 10)).toBe(false);
+    expect(bodyInCircle(monsterBody("x", 0, 0, 10), 0, -20, 10)).toBe(true);
+    expect(bodyInCircle(monsterBody("x", 0, 0, 10), 0, -21, 10)).toBe(false);
   });
 
   it("gốc đòn: ngang / xuống cao 8 px, thẳng lên cao thêm headClear", () => {

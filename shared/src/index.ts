@@ -4,7 +4,7 @@ export * from "./sky-island";
 export * from "./props";
 export * from "./tiled";
 export * from "./game";
-export * from "./monster-head";
+export * from "./monster-box";
 export * from "./hit-shape";
 export * from "./monster-realm";
 export * from "./items";

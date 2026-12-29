@@ -1,6 +1,6 @@
 // Hình học đánh trúng dùng CHUNG cho máy chủ (xét trúng) và máy khách (vẽ hiệu ứng), mục 128: hình chạm vào thân quái đang thấy thì phải trúng,
 // hình không được vươn xa hơn tầm thật. Hệ toạ độ màn hình: y tăng xuống dưới.
-import { MONSTER_HEAD_PX } from "./monster-head";
+import { MONSTER_BOX_PX } from "./monster-box";
 
 /** Gốc đòn đánh cao hơn chân bấy nhiêu (px): ngang tay người. */
 export const ATTACK_LIFT = 8;
@@ -22,30 +22,56 @@ export function attackOrigin(x: number, y: number, angle: number): { x: number; 
   return { x, y: y - ATTACK_LIFT - headClear(angle) };
 }
 
-/** Thân đứng: con nhộng dọc bán kính `r`, trục từ y = `top` xuống y = `bottom`. */
+/** Hộp thân (px, toạ độ thế giới). */
 export interface HitBody {
-  x: number;
-  top: number;
-  bottom: number;
-  r: number;
+  x0: number;
+  x1: number;
+  y0: number;
+  y1: number;
 }
 
-/** Thân quái có tâm (x, y), bán kính va chạm `radius`: phủ từ vòng chân lên tới đỉnh đầu trên hình. */
+/**
+ * Thân quái có tâm (x, y), bán kính va chạm `radius`: hộp của hình đang thấy, không bao giờ nhỏ hơn vòng va chạm. Hình quái lật trái / phải theo hướng đi nên
+ * lấy nửa bề ngang lớn hơn cho cả hai bên.
+ */
 export function monsterBody(kind: string, x: number, y: number, radius: number): HitBody {
-  const head = Object.prototype.hasOwnProperty.call(MONSTER_HEAD_PX, kind)
-    ? MONSTER_HEAD_PX[kind]!
-    : radius;
-  return { x, top: y - Math.max(0, head - radius), bottom: y, r: radius };
+  const box = Object.prototype.hasOwnProperty.call(MONSTER_BOX_PX, kind)
+    ? MONSTER_BOX_PX[kind]!
+    : undefined;
+  const half = Math.max(radius, box?.[0] ?? 0);
+  return {
+    x0: x - half,
+    x1: x + half,
+    y0: y - Math.max(radius, box?.[1] ?? 0),
+    y1: y + Math.max(radius, box?.[2] ?? 0),
+  };
 }
 
-/** Bước lấy mẫu dọc trục thân (px). */
+/** Bước lấy mẫu trên mép hộp thân (px). */
 const STEP = 3;
+/** Hình chạm mép hộp trong sai số này (px) thì tính là trúng, để bước lấy mẫu không làm hụt. */
+const EPS = 1.5;
 
-/** Có điểm nào trên trục thân cách hình (cho bởi `dist`) không quá bán kính thân không. */
-function anyOnAxis(b: HitBody, dist: (x: number, y: number) => number): boolean {
-  const n = Math.max(1, Math.ceil((b.bottom - b.top) / STEP));
-  for (let i = 0; i <= n; i++)
-    if (dist(b.x, b.top + ((b.bottom - b.top) * i) / n) <= b.r) return true;
+/** Khoảng cách từ (x, y) tới hộp thân (0 nếu nằm trong). */
+function distToBox(b: HitBody, x: number, y: number) {
+  return Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.y0 - y, 0, y - b.y1));
+}
+
+/** Đỉnh hình nằm trong hộp, hoặc có điểm mép hộp chạm hình (cho bởi khoảng cách `dist`). */
+function touches(b: HitBody, ox: number, oy: number, dist: (x: number, y: number) => number) {
+  if (distToBox(b, ox, oy) === 0) return true;
+  const w = b.x1 - b.x0,
+    h = b.y1 - b.y0;
+  const nx = Math.max(1, Math.ceil(w / STEP)),
+    ny = Math.max(1, Math.ceil(h / STEP));
+  for (let i = 0; i <= nx; i++) {
+    const x = b.x0 + (w * i) / nx;
+    if (dist(x, b.y0) <= EPS || dist(x, b.y1) <= EPS) return true;
+  }
+  for (let j = 1; j < ny; j++) {
+    const y = b.y0 + (h * j) / ny;
+    if (dist(b.x0, y) <= EPS || dist(b.x1, y) <= EPS) return true;
+  }
   return false;
 }
 
@@ -63,7 +89,7 @@ function distToRay(
   return Math.hypot(px - ox - ux * t, py - oy - uy * t);
 }
 
-/** Thân có chạm hình quạt đỉnh (ox, oy), hướng `angle`, bán kính `range`, mở `arc` không (tính cả bề rộng thân ở mép quạt). */
+/** Thân có chạm hình quạt đỉnh (ox, oy), hướng `angle`, bán kính `range`, mở `arc` (< 180 độ hay không đều được) không. */
 export function bodyInSector(
   b: HitBody,
   ox: number,
@@ -72,14 +98,13 @@ export function bodyInSector(
   range: number,
   arc: number,
 ): boolean {
-  const reach = range + b.r;
-  if (Math.abs(b.x - ox) > reach || b.top - oy > reach || oy - b.bottom > reach) return false;
+  if (distToBox(b, ox, oy) > range + EPS) return false;
   const ux = Math.cos(angle),
     uy = Math.sin(angle);
   const half = arc / 2,
     cosHalf = Math.cos(half);
   const edges = [angle - half, angle + half].map((a) => [Math.cos(a), Math.sin(a)] as const);
-  return anyOnAxis(b, (x, y) => {
+  return touches(b, ox, oy, (x, y) => {
     const d = Math.hypot(x - ox, y - oy);
     if (d === 0 || (x - ox) * ux + (y - oy) * uy >= d * cosHalf) return Math.max(0, d - range);
     return Math.min(...edges.map(([ex, ey]) => distToRay(x, y, ox, oy, ex, ey, range)));
@@ -95,11 +120,10 @@ export function bodyInBeam(
   range: number,
   width: number,
 ): boolean {
-  const reach = range + width / 2 + b.r;
-  if (Math.abs(b.x - ox) > reach || b.top - oy > reach || oy - b.bottom > reach) return false;
+  if (distToBox(b, ox, oy) > range + width / 2 + EPS) return false;
   const ux = Math.cos(angle),
     uy = Math.sin(angle);
-  return anyOnAxis(b, (x, y) => {
+  return touches(b, ox, oy, (x, y) => {
     const along = (x - ox) * ux + (y - oy) * uy;
     const perp = Math.abs((x - ox) * uy - (y - oy) * ux);
     return Math.hypot(Math.max(0, -along, along - range), Math.max(0, perp - width / 2));
@@ -108,6 +132,5 @@ export function bodyInBeam(
 
 /** Thân có chạm hình tròn tâm (cx, cy) bán kính `radius` không (đòn quanh người, đặt đất). */
 export function bodyInCircle(b: HitBody, cx: number, cy: number, radius: number): boolean {
-  const y = Math.max(b.top, Math.min(b.bottom, cy));
-  return Math.hypot(b.x - cx, y - cy) <= radius + b.r;
+  return distToBox(b, cx, cy) <= radius;
 }
