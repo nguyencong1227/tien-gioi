@@ -39,6 +39,14 @@ Lịch và lời báo đã có (`theCucAt`, sự kiện `thu_trieu_lac_ha`, cờ
 - **Khởi động lại giữa lượt:** phòng dựng sau giờ bắt đầu thì bỏ lượt đó (như trùm thế giới), không sinh lại, không thưởng bù.
 - **Kiểm:** test đơn vị (không quái vào trấn; quái không rơi đồ / tu vi; thưởng một lần; phòng dựng giữa lượt); `npm run bench` không đổi khi cờ tắt; D mô phỏng thu nhập trước khi bật ở bản thật.
 
+### B2.2 Bảo vật xuất thế
+
+Dùng chung khung và cờ với thú triều (`thu-trieu.ts`), chỉ khác:
+
+- **Một thủ vệ** sinh lúc bắt đầu, xa trấn, ở vùng đủ nguy hiểm: tinh anh của loài dữ nhất trong ba loài thú triều, khí huyết bằng cả một đợt thú triều (theo số người, có trần). Người trong bản đồ đó được báo hướng so với trấn.
+- **Thưởng** như thú triều (tối đa 2% thanh bậc và 20 Linh thạch, một lần mỗi linh hồn). Ngưỡng góp: sát thương bằng máu một con thường của loài đó.
+- Thủ vệ không rơi đồ, không cho tu vi. Hết giờ thì biến mất. **Chưa có vật phẩm "bảo vật"**: chờ D mô phỏng thu nhập.
+
 ## B3. Động phủ
 
 Nguồn: `encounters/dong_phu`.
