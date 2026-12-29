@@ -64,6 +64,31 @@ describe("bản phác vùng ẩn Hàn Giao Lĩnh", () => {
     }
   });
 
+  it("không chỗ đứng nào bị sọ rồng che quá nửa người, không quái nào nấp sau cửa vực", () => {
+    // người rộng 1 ô, cao 1,4 ô, chân ở (x, y); vật đứng trước khi chân thấp hơn
+    const che = (ten: "soRong" | "cuaVuc", x: number, y: number) => {
+      const [, [cx, cy]] = P.DO.find(([t]) => t === ten)!;
+      if (cy <= y) return 0;
+      const t: Hinh = V[ten]();
+      let n = 0;
+      for (let b = 0; b < 22; b++)
+        for (let a = 0; a < 16; a++) {
+          const [p, q] = [Math.floor((x - cx) * 16 + t.w / 2 - 8 + a), Math.floor(t.h - (cy - y) * 16 - 1 - b)]; // prettier-ignore
+          if (p >= 0 && q >= 0 && p < t.w && t.dac(p, q)) n++;
+        }
+      return n / (16 * 22);
+    };
+    expect(che("cuaVuc", 24.5, 15.5), "phép đo phải thấy ô ngay sau cửa bị che").toBeGreaterThan(0.5); // prettier-ignore
+    for (let y = 0; y < 20; y++)
+      for (let x = 0; x < P.W; x++) {
+        if (toi([x, y]) < 0) continue;
+        expect(che("soRong", x + 0.5, y + 0.9), `sọ rồng ${x},${y}`).toBeLessThan(0.5);
+        for (const [ten, [cx, cy], rx, ry] of P.VUNG_QUAI)
+          if (((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1)
+            expect(che("cuaVuc", x + 0.5, y + 0.9), `${ten} ${x},${y}`).toBeLessThan(0.5);
+      }
+  });
+
   it("năm khe nứt trên bản đồ ngoài: chỗ đứng đi tới được, cách nhau, xa trại, cổng và sân trùm", () => {
     const m = N.luoi();
     const b = N.buocTuCong(m);
