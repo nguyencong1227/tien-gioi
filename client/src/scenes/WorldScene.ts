@@ -4157,6 +4157,7 @@ export class WorldScene extends Phaser.Scene {
     this.isReconnecting = reconnecting;
     if (reconnecting) {
       ui.closeTravelConfirm();
+      ui.closeWaypointMenu();
       ui.closeActConfirm(false);
       this.moving = false;
       this.duelKoUntil = 0;
@@ -4310,6 +4311,8 @@ export class WorldScene extends Phaser.Scene {
     this.closestNpcId = null;
     ui.talkPrompt(null);
     ui.pickupPrompt(null);
+    this.nearWaypoint = null; // phòng mới có thể không có điểm nào: `syncWaypoint` sẽ không tự tắt nút cũ
+    ui.waypointPrompt(null);
     ui.closeTravelConfirm();
     ui.closeActConfirm(false);
   }
@@ -4482,7 +4485,6 @@ export class WorldScene extends Phaser.Scene {
     // Ghi lại handler theo loại để phát lại các tin server gửi ngay lúc vào phòng (xem early-messages.ts)
     const handlers: Record<string, (msg: any) => void> = {};
     this.waypointIds = [];
-    this.nearWaypoint = null;
     const reg = (type: string, fn: (msg: any) => void) => {
       handlers[type] = fn;
       this.room.onMessage(type, fn);
