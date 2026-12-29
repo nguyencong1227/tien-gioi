@@ -69,6 +69,10 @@ describe("dịch chuyển trong bản đồ (mục 131)", () => {
     t.c.save.waypoints = ["xa"];
     t.at(35 * TILE, 35 * TILE);
     expect(useWaypoint(t.w, "a", "xa")).toBe(false);
+    t.c.save.waypoints = [];
+    t.at(XA.x, XA.y); // đứng cạnh điểm CHƯA mở cũng không đi được từ đó
+    expect(useWaypoint(t.w, "a", "tran")).toBe(false);
+    t.c.save.waypoints = ["xa"];
     t.at(TRAN.x, TRAN.y);
     for (const id of ["constructor", 3, undefined]) expect(useWaypoint(t.w, "a", id)).toBe(false);
     t.c.save.waypoints = "xa" as unknown as string[];

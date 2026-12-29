@@ -61,6 +61,7 @@ import {
   FINAL_CHOICE_MSG,
   roomNameOf,
   type ChatMsg,
+  WAYPOINT_MSG,
 } from "@tien-gioi/shared";
 
 // Danh sách 48 loại tin nhắn hợp lệ mà WorldRoom đăng ký (dùng để test so khớp với room.onMessageHandlers)
@@ -97,6 +98,7 @@ export const EXPECTED_MESSAGE_TYPES = [
   "partyKick",
   // Dịch chuyển
   "travel",
+  WAYPOINT_MSG.go,
   // Bí cảnh
   DUNGEON_MSG.open,
   DUNGEON_MSG.enter,
