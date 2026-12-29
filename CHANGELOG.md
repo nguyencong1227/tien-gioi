@@ -2,6 +2,12 @@
 
 Định dạng theo từng bản phát hành (thẻ `vX.Y.Z`). Số `#` là PR / issue trên GitHub.
 
+## [Chưa phát hành]
+
+### Người chơi
+
+- **Tên mục tiêu gọn hơn (M, QUYET_DINH_M3 mục 124, 125):** trên đầu mục tiêu chỉ còn tên, bỏ phần trăm máu; đang nhắm ai thì luôn thấy thanh máu của họ, kể cả khi đầy. Quái tinh anh bỏ dòng chữ "★ … tinh anh"; nhận ra bằng vòng sáng dưới chân (viền đậm hơn, rõ trên mọi nền đất) và thanh máu cam.
+
 ## [0.7.5] — 29/12/2026
 
 Giao thức **8 → 9** (`MIN_PROTOCOL_VERSION` giữ nguyên; không đổi `Dockerfile` / `docker-compose.yml`).
