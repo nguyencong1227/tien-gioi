@@ -1,12 +1,12 @@
 /* global console */
 /**
  * Dựng tệp Tiled của Hàn Giao Lĩnh từ bản phác (#3426) để PR nối bản đồ chỉ còn việc đăng ký. CHƯA ghi vào `shared/maps/`: game chưa có bản đồ này.
- *   npx tsx client/scripts/khu-dan-cu/tep-han-giao.ts <tệp ra .json>
+ *   npx tsx client/scripts/khu-dan-cu/tep-han-giao.ts <tệp ra .json> [tệp số liệu .json]
  * Tên trạm và tên cổng là đề xuất, quái để trống: chờ sổ lore (#3424) và bảng quái (#3425).
  */
 import { writeFileSync } from "node:fs";
 import process from "node:process";
-import { formatTiledJson, type TiledMap } from "@tien-gioi/shared";
+import { formatTiledJson, TILE, type TiledMap } from "@tien-gioi/shared";
 import type { Hop } from "./bo-cuc";
 import * as P from "./phac-han-giao-rong";
 
@@ -35,6 +35,25 @@ export function gopO(f: (x: number, y: number) => boolean, w = P.W, h = P.H): Ho
   }
   return ra;
 }
+
+const px = ([x, y]: readonly [number, number]) => ({ x: Math.round(x * TILE), y: Math.round(y * TILE) }); // prettier-ignore
+
+/** Số liệu cho PR `shared/` (px thế giới), để khỏi chép tay từ bản phác. Loài quái, vật hái và luật dịch chuyển KHÔNG ở đây: Dev A và D chốt. */
+export const soLieu = () => ({
+  npc: P.NPC.map(([vai, c, the]) => ({ vai, the, ...px(c) })),
+  /** Khung elip theo `SpawnZoneDef` (`x`, `y` là góc trên trái); `trum` là tâm sân đánh trùm. */
+  vungQuai: P.VUNG_QUAI.map(([ten, [x, y], rx, ry, trum]) => ({
+    ten,
+    shape: "ellipse" as const,
+    ...px([x - rx, y - ry]),
+    w: rx * 2 * TILE,
+    h: ry * 2 * TILE,
+    ...(trum && { trum: px(trum) }),
+  })),
+  dichChuyen: P.DICH_CHUYEN.map(([ten, c]) => ({ ten, ...px(c) })),
+  diemHai: P.HAI.map(px),
+  kyNgo: P.KY_NGO.map(px),
+});
 
 export function tepBanDo(): TiledMap {
   const g = P.luoi();
@@ -101,5 +120,6 @@ export function tepBanDo(): TiledMap {
 
 if (process.argv[2] && process.argv[1]?.endsWith("tep-han-giao.ts")) {
   writeFileSync(process.argv[2], formatTiledJson(tepBanDo()));
+  if (process.argv[3]) writeFileSync(process.argv[3], JSON.stringify(soLieu(), null, 2) + "\n");
   console.log(`đã ghi ${process.argv[2]}`);
 }
