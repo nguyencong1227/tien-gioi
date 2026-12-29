@@ -83,6 +83,9 @@ describe("tư thế niệm chiêu + nhuộm vệt theo hệ (#2365 PR 4)", () =>
     );
     expect(mc).toContain("if (!this.avatar || !e) return;");
     expect(mc).toContain("castPoseOf(def)");
+    // giữ tư thế đủ một lượt theo nhịp của gói hình (mục 122); gói không khai thì theo `AVATAR_ANIMS`
+    expect(mc).toContain("this.avatar?.animMs(e.avatarLook, st)");
+    expect(mc).toContain("until: this.time.now + (ms ??");
     expect(mc).toContain("e.castElement = def.element;");
   });
 
