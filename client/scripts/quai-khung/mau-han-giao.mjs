@@ -9,6 +9,7 @@ import { DONG_TAC } from "./dong-tac.mjs";
 import { BOI_SON_QUY } from "./boi-son-quy.mjs";
 import { CO_AN_LINH } from "./co-an-linh.mjs";
 import { HAN_SON_QUY } from "./han-son-quy.mjs";
+import { LIET_KHONG_UNG } from "./liet-khong-ung.mjs";
 import { GIAO_THU_MO } from "./trum-giao-thu-mo.mjs";
 import { HAI_CA_NGU_CO } from "./trum-hai-ca-ngu-co.mjs";
 import { NGU_NHAN_THONG_LINH } from "./trum-ngu-nhan-thong-linh.mjs";
@@ -30,6 +31,7 @@ export const QUAI_HAN_GIAO = {
   "co-an-linh": CO_AN_LINH,
   "tran-mon-thach-tuong": TRAN_MON_THACH_TUONG,
   "boi-son-quy": BOI_SON_QUY,
+  "liet-khong-ung": LIET_KHONG_UNG,
 };
 const NEN = 0x83969a;
 
