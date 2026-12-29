@@ -36649,6 +36649,66 @@
           "ngay": "2026-12-29"
         }
       ]
+    },
+    "KC-32": {
+      "doi_tuong": "Lạc Hà mở rộng: đồ cảnh Vườn Đào Trăm Gốc",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đồ cảnh riêng của khu",
+          "anh": "KC-32/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trên: đặt thử vào bản đồ phác. Dưới: tờ hình. đào cổ thụ có cọc chống, đào sai quả, chòi canh, thang, giỏ, rào tre",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-33": {
+      "doi_tuong": "Lạc Hà mở rộng: đồ cảnh Hồ Sen Hạ Nguồn",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đồ cảnh riêng của khu",
+          "anh": "KC-33/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trên: đặt thử vào bản đồ phác. Dưới: tờ hình. thuyền nan hái sen; khóm sen là hình của J ở #3484",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-34": {
+      "doi_tuong": "Lạc Hà mở rộng: đồ cảnh Đồi Đá Vân Mộng",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đồ cảnh riêng của khu",
+          "anh": "KC-34/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trên: đặt thử vào bản đồ phác. Dưới: tờ hình. đá vân mây, đá chồng, tùng ôm đá; rừng quanh đồi đổi sang tùng và hoè",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-35": {
+      "doi_tuong": "Lạc Hà mở rộng: đồ cảnh Cổ Miếu Hoang",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đồ cảnh riêng của khu",
+          "anh": "KC-35/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trên: đặt thử vào bản đồ phác. Dưới: tờ hình. bia rùa nứt, cột gãy, tường đổ, ngói vỡ; điện, tượng, lư hương, đèn là hình của J ở #3484",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-36": {
+      "doi_tuong": "Lạc Hà mở rộng: đồ cảnh Rừng Hoè Già",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đồ cảnh riêng của khu",
+          "anh": "KC-36/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trên: đặt thử vào bản đồ phác. Dưới: tờ hình. hoè già rỗng gốc, thân đổ, gốc cụt, hoa hoè rụng; cả rừng toàn hoè",
+          "ngay": "2026-12-29"
+        }
+      ]
     }
   }
 }

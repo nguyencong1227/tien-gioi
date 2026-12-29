@@ -125,7 +125,7 @@ function daoCoThu(m, d) {
       }
       t.net([[X(a) - 2, b + 1], [X(a) + 3, b + 1]], RA[3]); // prettier-ignore
     });
-  const cum = c(d ? [[9, 31, 7, 5], [56, 29, 7, 5.4], [18, 27, 9, 6], [45, 27, 8, 5.4], [33, 25, 7, 4.4], [12, 20, 9, 6.4], [49, 20, 10, 7], [30, 15, 12, 8], [21, 9, 9, 6], [41, 12, 9, 6]] : [[9, 30, 8, 5.6], [55, 28, 8, 6], [20, 25, 9, 6], [45, 25, 9, 6.4], [33, 27, 7, 4.4], [14, 18, 10, 7], [50, 17, 10, 7.4], [32, 17, 11, 7.4], [23, 9.6, 10, 6.6], [40, 9, 10.4, 6.6]]); // prettier-ignore
+  const cum = c(d ? [[9, 31, 7, 5], [56, 29, 7, 5.4], [18, 27, 9, 6], [45, 27, 8, 5.4], [33, 25, 7, 4.4], [12, 20, 9, 6.4], [49, 20, 10, 7], [30, 15, 12, 8], [21, 9, 9, 6], [41, 12, 9, 6]] : [[9, 30, 8, 5.6], [54, 28, 7.6, 6], [20, 25, 9, 6], [45, 25, 9, 6.4], [33, 27, 7, 4.4], [14, 18, 10, 7], [50, 17, 10, 7.4], [32, 17, 11, 7.4], [23, 9.6, 10, 6.6], [40, 9, 10.4, 6.6]]); // prettier-ignore
   phan(
     v,
     (t) => {
@@ -174,7 +174,7 @@ function gioDao(_m, d) {
         const q = hypot((x + 0.5 - 5.4) / 4.6, (y + 0.5 - 9) / 5);
         if (q < 1) v.px(x, y, x > 6 ? (x === 7 ? RA[4] : RA[0]) : nan(x, y, 0.8 - (y - 4) * 0.06));
       }
-    for (const [x, y] of [[8, 9], [11, 11], [10, 7], [14, 13]]) quaDao(v, min(13, x), min(13, y)); // prettier-ignore
+    for (const [x, y] of [[8, 9], [11, 11], [10, 7], [14, 13]]) quaDao(v, min(12, x), min(13, y)); // prettier-ignore
   }
   v.vien(VIEN);
   bong(v, 8, 14.6, 7.6, 1.4);
@@ -333,7 +333,7 @@ function thuyenSen() {
   });
   // bó sen trong lòng thuyền
   for (const [x, y, r] of [[21, 11, 5], [28, 9, 5], [36, 11, 5]]) laDung(v, x, y, 15, r); // prettier-ignore
-  for (const [x, y, no] of [[24, 7, 1], [32, 6, 2], [40, 9, 0], [18, 8, 0]]) hoaSen(v, x, y, 14, DAO[0], no); // prettier-ignore
+  for (const [x, y, no] of [[24, 7, 1], [32, 7, 2], [40, 9, 0], [18, 8, 0]]) hoaSen(v, x, y, 14, DAO[0], no); // prettier-ignore
   phan(v, (t) => {
     t.net([[43, 14], [58, 22]], GO[4]); // prettier-ignore
     t.net([[43, 15], [58, 23]], GO[2]); // prettier-ignore
@@ -628,7 +628,7 @@ function gocCut(_m, d) {
 function hoaHoeRung(_m, d) {
   const v = new Tranh(16, 16);
   for (let i = 0; i < 20; i++) {
-    const [x, y] = [round(bam(i, d, 71) * 14), 2 + round(bam(i, d, 73) * 12)];
+    const [x, y] = [1 + round(bam(i, d, 71) * 12), 2 + round(bam(i, d, 73) * 12)];
     v.px(x, y, [0xfaf4d4, 0xe4d8a0, 0xf0e8bc][i % 3]);
     if (i % 3 === 0) v.px(x + 1, y, 0xccc084);
   }
