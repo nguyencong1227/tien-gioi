@@ -36,6 +36,7 @@ import {
   KY_NGO_MSG,
   THAN_THUC_MSG,
   THE_CUC_MSG,
+  THE_CUC_EVENTS,
   NET_MSG,
   NET_RECONNECT_GRACE_S,
   parseBeatMs,
@@ -477,8 +478,8 @@ export class WorldRoom extends Room<WorldState> {
     // Đoạt xá (#3408) dùng chung khung kỳ ngộ, cờ riêng `DOAT_XA` (mặc định TẮT)
     const stats = doatXaOn(process.env);
     if (kyNgoOn(process.env) || stats) w.kyNgo = { events: [], random: Math.random, stats };
-    // Thế cục (mục 121 B2): mặc định TẮT. Bảng sự kiện nối ở đây khi có dữ liệu.
-    if (theCucOn(process.env)) w.theCuc = { events: [] };
+    // Thế cục (mục 121 B2): mặc định TẮT
+    if (theCucOn(process.env)) w.theCuc = { events: THE_CUC_EVENTS };
     w.onArenaExit = (sid) => void this.exitArenaRoom(sid);
     w.onLimbo = (sid) => void this.enterLimbo(sid);
     w.onTowerWin = (sid, floor) => void this.towerWin(sid, floor); // Vô Nhai Uyên (T2.3): ghi sổ chân linh TRƯỚC rồi trao thưởng tầng
