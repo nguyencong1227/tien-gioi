@@ -8,6 +8,7 @@ import { Surface } from "../avatar/surface.mjs";
 import { DONG_TAC } from "./dong-tac.mjs";
 import { HAI_CA_NGU_CO } from "./trum-hai-ca-ngu-co.mjs";
 import { NGU_NHAN_THONG_LINH } from "./trum-ngu-nhan-thong-linh.mjs";
+import { PHUC_HAI_GIAO } from "./trum-phuc-hai-giao.mjs";
 import { TRAN_UYEN_GIAO } from "./trum-tran-uyen-giao.mjs";
 
 /** Trùm của vùng, khoá là tên tệp ảnh mẫu; id trong game chờ bảng #3425. */
@@ -15,6 +16,7 @@ export const TRUM_HAN_GIAO = {
   "ngu-nhan-thong-linh": NGU_NHAN_THONG_LINH,
   "tran-uyen-giao": TRAN_UYEN_GIAO,
   "hai-ca-ngu-co": HAI_CA_NGU_CO,
+  "phuc-hai-giao": PHUC_HAI_GIAO,
 };
 const NEN = 0x83969a;
 
