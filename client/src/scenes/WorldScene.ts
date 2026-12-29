@@ -324,6 +324,7 @@ import { avatar8On, avatarLayersOn } from "../gfx/avatar/avatar-flag";
 import { isCosShopNpc } from "../cosshop-npc";
 import { isSalonNpc } from "../salon-npc";
 import { AvatarSystem } from "../gfx/avatar/avatar-system";
+import { greyStageOf } from "../gfx/avatar/grey-hair";
 import { frameShiftInto, type FrameShift } from "../gfx/avatar/anchors";
 import { sharedLayerStore, sharedV2 } from "../gfx/avatar/shared-store";
 import { decodePngUrl, fetchJsonUrl } from "../gfx/avatar/layer-store";
@@ -5791,10 +5792,11 @@ export class WorldScene extends Phaser.Scene {
     const gender = genderOfPlayer(p); // NV-02: state công khai `Player.gender` (0 nam, 1 nữ); máy chủ cũ không gửi = nam
     const equipKey = `${weapon}|${robe}|${talisman}|${gender}`;
     const avatar = this.avatar;
-    const fullKey = avatar ? `${equipKey}|${p.look ?? ""}` : equipKey; // ngoại hình theo lớp đổi cả khi chỉ đổi `look`
+    const grey = greyStageOf(p.grey); // tóc bạc theo tuổi (#3351): máy chủ cũ / cờ tắt không gửi = 0
+    const fullKey = avatar ? `${equipKey}|${p.look ?? ""}|${grey}` : equipKey; // ngoại hình theo lớp đổi cả khi chỉ đổi `look` hoặc mức bạc
     if (e.lastEquipKey === fullKey) return;
     e.lastEquipKey = fullKey;
-    if (avatar) e.avatarLook = avatar.lookKeyFor({ look: p.look, gender, robe, weapon });
+    if (avatar) e.avatarLook = avatar.lookKeyFor({ look: p.look, gender, robe, weapon, grey });
     if (avatar && isMe) ui.onMyLookChanged(); // bảng Ngoại trang đang mở: đọc lại `Player.look` vừa đổi
 
     // 1. Pháp bào + giới tính: ưu tiên bộ frame vẽ sẵn (robe-<id>[-nu]), không có thì thân: chibi `me` nhuộm màu pháp bào, còn thân Xianxia (`me-nu`) KHÔNG nhuộm (xoá tint bên dưới); thiếu ảnh nữ thì lùi về dáng nam
