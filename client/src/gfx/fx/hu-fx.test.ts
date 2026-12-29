@@ -228,6 +228,27 @@ describe("hu-fx: mọi tờ thật", () => {
     }
     expect(dem).toBe(104); // cone 54 + self 19 + line 10 + fan 11 + ground 9 + dash 1 (128 tờ; còn lại là bolt 8, zone 10, trap 4, totem 1, chain 1)
   });
+
+  it("vật đứng trên tờ thật: mép xa không quá tầm ở cả 16 hướng (giảm tầm chiêu tới mức hình chạm sàn thu nhỏ là đỏ)", () => {
+    let dem = 0;
+    for (const [id, e] of Object.entries(manifest.sheets)) {
+      const { shape, range } = byId.get(id)!;
+      if (!e.dung || !isHuImmediate(shape)) continue;
+      dem++;
+      for (let k = 0; k < 16; k++) {
+        const a = (k * Math.PI) / 8;
+        const p = planHuCast(base({ info: e, shape, angle: a, range }))!;
+        const goc = attackOrigin(100, 200, a);
+        // phần bù neo lệch giữa khung (chỉ theo phương dọc) không tính vào tầm
+        const bu = (e.h / 2 - e.neo[1]) * p.scale * Math.abs(Math.cos(a));
+        const day = (p.x - goc.x) * Math.cos(a) + (p.y - bu - goc.y) * Math.sin(a);
+        const nua = Math.hypot((e.w / 2) * Math.cos(a), (e.h / 2) * Math.sin(a)) * p.scale;
+        expect(day + nua, `${id} hướng ${k}`).toBeLessThanOrEqual(range + 0.5);
+        expect(nua, `${id} hướng ${k}: chạm sàn`).toBeLessThanOrEqual(range * DUNG_NUA_MAX + 0.5);
+      }
+    }
+    expect(dem).toBe(13);
+  });
 });
 
 describe("hu-fx: cổng phát (HuPlayLimiter)", () => {
