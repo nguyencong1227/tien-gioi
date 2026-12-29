@@ -14,6 +14,7 @@ import {
   statusOf,
   type FxMsg,
   type SkillDef,
+  monsterBody,
 } from "@tien-gioi/shared";
 import type { PlayerCtrl } from "../world";
 import { cast, shapeHits } from "./cast";
@@ -327,8 +328,26 @@ describe.each(LEARNABLE_SKILLS.map((d) => [d.id, d] as const))(
       const hit = bigMonster(t, z.in[0], z.in[1]);
       const miss = bigMonster(t, z.out[0], z.out[1]);
       const R = hit.mc.def.radius;
-      const want = shapeHits(def, t.p.x, t.p.y, 0, hit.m.x, hit.m.y, R);
-      const missHits = shapeHits(def, t.p.x, t.p.y, 0, miss.m.x, miss.m.y, R);
+      const want = shapeHits(
+        def,
+        t.p.x,
+        t.p.y,
+        0,
+        monsterBody(hit.m.kind, hit.m.x, hit.m.y, R),
+        hit.m.x,
+        hit.m.y,
+        R,
+      );
+      const missHits = shapeHits(
+        def,
+        t.p.x,
+        t.p.y,
+        0,
+        monsterBody(miss.m.kind, miss.m.x, miss.m.y, R),
+        miss.m.x,
+        miss.m.y,
+        R,
+      );
 
       // Điểm chọn phải thực sự trúng trong vùng và quái miss phải ngoài vùng: KHÔNG return âm thầm
       expect(want, `${def.id}: điểm in (${z.in}) phải trúng ít nhất một tia`).toBeGreaterThan(0);

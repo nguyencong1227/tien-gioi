@@ -353,7 +353,7 @@ export function duelHit(w: World, attacker: string, target: string, mult: number
 }
 
 /** Hình nhân vật phủ khoảng 32 px trên và 8 px dưới toạ độ (mục 128): thân để xét trúng trong thách đấu, như nhau cho hai bên. */
-function playerBody(pt: Player): HitBody {
+export function playerBody(pt: { x: number; y: number }): HitBody {
   return {
     x0: pt.x - PLAYER_RADIUS,
     x1: pt.x + PLAYER_RADIUS,
