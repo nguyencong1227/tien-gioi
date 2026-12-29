@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { Surface } from "../avatar/surface.mjs";
 import { DONG_TAC } from "./dong-tac.mjs";
+import { GIAO_THU_MO } from "./trum-giao-thu-mo.mjs";
 import { HAI_CA_NGU_CO } from "./trum-hai-ca-ngu-co.mjs";
 import { NGU_NHAN_THONG_LINH } from "./trum-ngu-nhan-thong-linh.mjs";
 import { PHUC_HAI_GIAO } from "./trum-phuc-hai-giao.mjs";
@@ -17,6 +18,7 @@ export const TRUM_HAN_GIAO = {
   "tran-uyen-giao": TRAN_UYEN_GIAO,
   "hai-ca-ngu-co": HAI_CA_NGU_CO,
   "phuc-hai-giao": PHUC_HAI_GIAO,
+  "giao-thu-mo": GIAO_THU_MO, // tên tạm, chờ sổ lore #3424
 };
 const NEN = 0x83969a;
 
