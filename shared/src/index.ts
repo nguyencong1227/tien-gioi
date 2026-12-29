@@ -23,6 +23,7 @@ export * from "./craft-station";
 export * from "./party";
 export * from "./currency";
 export * from "./travel";
+export * from "./waypoint";
 export * from "./reincarnation";
 export * from "./tho-nguyen";
 export * from "./than-thuc";
