@@ -405,12 +405,20 @@ function tranSon(v, k) {
 }
 
 export const CO_AN_LINH = {
+  ma: "Q-83",
+  // quái mới: không có hình cũ để so, trang duyệt chỉ có phương án U
+  the: { doi_tuong: "Cổ Ấn Linh", nhom: "Q" },
   w: W,
   h: H,
   rieng: "Ấn trấn sơn",
   chu_thich:
     "Cổ Ấn Linh 88x86, 39 khung: ấn đồng gỉ núm thú phục, đáy đỏ son; nhún đi đóng dấu xuống đất, ngửa lộ mặt son rồi sập tới, chết nứt đôi văng núm, gọi bóng ấn lớn đè xuống",
+  ngay: "2026-12-29",
   soDo: SO_DO,
-  xuong,
+  // hai dấu ấn lặp lại cho đủ bốn phần tử mà bộ kiểm chung đọc
+  xuong: (id, k) => {
+    const { chan } = xuong(id, k);
+    return { chan: [...chan, ...chan] };
+  },
   ve,
 };

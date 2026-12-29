@@ -148,6 +148,8 @@ export function chainTargets(
   ox: number,
   oy: number,
   angle: number,
+  /** Người dùng chiêu: quái kỳ ngộ của NGƯỜI KHÁC không phải mục tiêu hợp (mục 121 B1). Bỏ trống (test cũ) = không lọc. */
+  sid?: string,
 ): { hits: { id: string; n: number; scale: number }[]; pts: number[] } {
   const hits: { id: string; n: number; scale: number }[] = [];
   const pts = [Math.round(ox), Math.round(oy)];
@@ -174,6 +176,7 @@ export function chainTargets(
     w.state.monsters.forEach((mon, id) => {
       const mc = w.mctrl.get(id);
       if (!mc || mon.hp <= 0 || done.has(id)) return;
+      if (sid !== undefined && mc.kyNgo !== undefined && mc.kyNgo !== sid) return;
       const d = Math.hypot(mon.x - cx, mon.y - cy);
       if (d > maxD + mc.def.radius) return;
       if (
@@ -380,7 +383,7 @@ function release(w: World, sid: string, def: SkillDef, level: number, angle: num
     const hits: { id: string; n: number; scale: number }[] = [];
     if (def.shape === "chain") {
       // SÉT LAN: thứ tự trúng + hệ số giảm theo từng lần nảy; vẽ tia nối tiếp cho người ở gần
-      const ch = chainTargets(w, def, x0, y0, angle);
+      const ch = chainTargets(w, def, x0, y0, angle, sid);
       hits.push(...ch.hits);
       if (ch.hits.length > 0)
         w.events.fx({ kind: "chain", by: sid, skill: def.id, x: x0, y: y0, pts: ch.pts });
@@ -389,7 +392,7 @@ function release(w: World, sid: string, def: SkillDef, level: number, angle: num
     } else {
       w.state.monsters.forEach((mon, id) => {
         const mc = w.mctrl.get(id);
-        if (!mc) return;
+        if (!mc || (mc.kyNgo !== undefined && mc.kyNgo !== sid)) return;
         const n =
           def.shape === "dash"
             ? segDist(mon.x, mon.y, x0, y0, p.x, p.y) <= DASH_HIT_RADIUS + mc.def.radius
@@ -466,6 +469,7 @@ function strikeMonster(
   const mc = w.mctrl.get(id);
   const p = w.state.players.get(sid);
   if (!mon || !mc || !p) return;
+  if (mc.kyNgo !== undefined && mc.kyNgo !== sid) return; // quái kỳ ngộ của người khác: không chịu hiệu ứng / sát thương / credit (mục 121 B1)
   if (!sk.credited) {
     sk.credited = true;
     creditMastery(w, sid, def); // trúng quái đầu tiên của lần dùng này: +1 điểm luyện (chỉ quái, không phải đối thủ thách đấu)

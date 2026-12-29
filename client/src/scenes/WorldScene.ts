@@ -497,7 +497,7 @@ import { StopBurst } from "../move-stop";
 import { absorbJump, decayCorr } from "../move-smooth";
 import { IME_HINT_TEXT, ImeSniffer } from "../ime-hint";
 import { isTypingElement, isReducedMotion } from "../a11y";
-import { perfFrameMs } from "../perf-frame";
+import { perfFrameMs, perfPercentile } from "../perf-frame";
 import {
   markMonAttack,
   markMonHurt,
@@ -4801,22 +4801,20 @@ export class WorldScene extends Phaser.Scene {
         const sortedU = [...this.perfUpdateHistory].sort((a, b) => a - b);
         const sumF = sortedF.reduce((a, b) => a + b, 0);
         const sumU = sortedU.reduce((a, b) => a + b, 0);
-        const pct = (arr: number[], p: number) =>
-          arr[Math.min(arr.length - 1, Math.floor((p / 100) * arr.length))];
         const avgF = sumF / frames;
         return {
           frames,
           durationSec: Number((sumF / 1000).toFixed(2)),
           fpsAvg: Number((1000 / avgF).toFixed(1)),
           frameAvgMs: Number(avgF.toFixed(2)),
-          frameP50Ms: Number(pct(sortedF, 50).toFixed(2)),
-          frameP95Ms: Number(pct(sortedF, 95).toFixed(2)),
-          frameP99Ms: Number(pct(sortedF, 99).toFixed(2)),
+          frameP50Ms: Number(perfPercentile(sortedF, 50).toFixed(2)),
+          frameP95Ms: Number(perfPercentile(sortedF, 95).toFixed(2)),
+          frameP99Ms: Number(perfPercentile(sortedF, 99).toFixed(2)),
           frameMaxMs: Number(sortedF[sortedF.length - 1].toFixed(2)),
           longFramesOver33Ms: sortedF.filter((x) => x > 33.3).length,
           longFramesOver50Ms: sortedF.filter((x) => x > 50).length,
           updateAvgMs: Number((sumU / frames).toFixed(3)),
-          updateP95Ms: Number(pct(sortedU, 95).toFixed(3)),
+          updateP95Ms: Number(perfPercentile(sortedU, 95).toFixed(3)),
           updateMaxMs: Number(sortedU[sortedU.length - 1].toFixed(3)),
           playersAvg: Number((this.perfPlayersSum / frames).toFixed(1)),
           monstersAvg: Number((this.perfMonstersSum / frames).toFixed(1)),
@@ -4858,8 +4856,7 @@ export class WorldScene extends Phaser.Scene {
     }
     this.perfSortBuf.sort((a, b) => a - b);
     const frameAvgMs = sum / this.perfRingCount;
-    const p95Idx = Math.min(this.perfRingCount - 1, Math.floor(0.95 * this.perfRingCount));
-    const frameP95Ms = this.perfSortBuf[p95Idx];
+    const frameP95Ms = perfPercentile(this.perfSortBuf, 95);
 
     ui.updatePerf({
       fps: frameAvgMs > 0 ? 1000 / frameAvgMs : 0,

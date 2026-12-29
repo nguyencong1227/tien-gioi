@@ -5,14 +5,14 @@
 ## [Chưa phát hành] — sau v0.7.5
 
 ### Người chơi
-- **Kỳ ngộ dọc đường, phần máy chủ (mục 121, #3423; chỉ khi bật `KY_NGO`, mặc định tắt, chưa có dữ liệu sự kiện):** người đang rảnh thỉnh thoảng gặp một biến cố có lựa chọn; tối đa một lần mỗi 30 phút chơi. Hộp nhỏ, không khoá di chuyển, có nút "Để sau".
+- **Kỳ ngộ dọc đường, phần máy chủ (mục 121, #3423; chỉ khi bật `KY_NGO`, mặc định tắt, chưa có dữ liệu sự kiện):** người đang rảnh thỉnh thoảng gặp một biến cố có lựa chọn; tối đa một lần mỗi 30 phút chơi. Hộp nhỏ, không khoá di chuyển, có nút "Để sau". Lựa chọn "đánh" sinh một quái tàn hồn RIÊNG (chỉ người đó đánh được, chỉ nhắm người đó): thắng được thưởng, thua / bỏ đi / quá giờ nhận kết cục thua nhưng KHÔNG mất kiếp (đứng dậy 30% khí huyết, hộ thể ngắn).
 
 - **Xem thử ngoại hình đúng dáng trong game (N, #3414):** khung xem thử ở tạo nhân vật, tủ ngoại trang, tiệm và Thợ Tóc dùng dáng đứng, đi mới thay cho dáng cũ.
 - **Dáng đứng, đi, chạy và ra chiêu đúng nhịp bản đã duyệt (N, #3414):** trước đây hình mới phát chậm theo nhịp bộ cũ (đi và chạy chậm hơn khoảng một phần ba, ra chiêu bị cắt giữa đòn); nay mỗi động tác chạy theo nhịp của gói hình.
 - **Tóc bạc dần theo tuổi (M, #3351, QUYET_DINH_M3 mục 118; chỉ thấy khi máy chủ bật `THO_NGUYEN`, mặc định tắt):** qua 60 %, 75 %, 90 % thọ thì tóc và râu bạc thêm một mức, người khác cũng thấy; lên cảnh giới thì tóc đen lại.
 - **Tên mục tiêu gọn hơn (M, QUYET_DINH_M3 mục 124, 125):** trên đầu mục tiêu chỉ còn tên, bỏ phần trăm máu; đang nhắm ai thì luôn thấy thanh máu của họ, kể cả khi đầy. Quái tinh anh bỏ dòng chữ "★ … tinh anh"; nhận ra bằng vòng sáng dưới chân (viền đậm hơn, rõ trên mọi nền đất) và thanh máu cam.
 - **Bản vẽ năm trùm Hàn Giao Lĩnh (M, #3434; chờ duyệt, CHƯA vào game):** Ngư Nhân Thống Lĩnh, Trấn Uyên Giao, Hải Ca Ngư Cơ, Phúc Hải Giao, Giao Thủ Mộ (tên tạm), mỗi trùm 39 khung; ảnh mẫu ở `docs/screenshots/han-giao/`.
-- **Bản vẽ bảy quái thường Hàn Giao Lĩnh (I, #3440; chờ duyệt, CHƯA vào game):** Hàn Sơn Quỷ, Cổ Ấn Linh, Trấn Môn Thạch Tướng, Bối Sơn Quy, Liệt Không Ưng, Tiểu Hàn Giao, Thanh Lân Giao, mỗi con 39 khung; ảnh mẫu ở `docs/screenshots/han-giao/`.
+- **Bản vẽ bảy quái thường Hàn Giao Lĩnh (I, #3440; CHƯA vào game):** Hàn Sơn Quỷ, Cổ Ấn Linh, Trấn Môn Thạch Tướng, Bối Sơn Quy, Liệt Không Ưng đã duyệt (mục 127), hình đã vào bộ quái nhiều khung, chờ dữ liệu và bản đồ; Tiểu Hàn Giao, Thanh Lân Giao chờ duyệt. Mỗi con 39 khung; ảnh mẫu ở `docs/screenshots/han-giao/`.
 - **Bản vẽ bốn người ở trại Hàn Giao Lĩnh (J, #3426; chờ duyệt, CHƯA vào game):** Hàn Lão Cô, Đỗ Tam, Liên Châu, Mạc Hải (tên tạm), mỗi người đứng thở 8 khung và một động tác riêng 8 khung; thẻ NPC-68..71 trên trang duyệt.
 
 ## [0.7.5] — 29/12/2026

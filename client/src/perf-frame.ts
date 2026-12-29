@@ -24,3 +24,16 @@ export function perfFrameMs(now: number, prev: number | undefined, fallback: num
   }
   return fallback;
 }
+
+/**
+ * Phân vị thứ `p` (0..100) theo thứ hạng gần nhất (nearest-rank: phần tử thứ `ceil(p/100 * n)` của dãy tăng dần).
+ * Thống nhất với `gfx/quality.ts` và `client/scripts/draw-counter.mjs`: tránh lỗi lệch +1 của `floor(0.95 * n)`
+ * khiến `p95` của `n <= 20` khung trên runner SwiftShader chậm suy biến thành `max` (`p100`, mục 126).
+ */
+export function perfPercentile(sorted: readonly number[], p: number): number {
+  const n = sorted.length;
+  if (n === 0) return 0;
+  const clampedP = Number.isFinite(p) ? Math.max(0, Math.min(100, p)) : 0;
+  const idx = Math.max(0, Math.min(n - 1, Math.ceil((clampedP / 100) * n) - 1));
+  return sorted[idx]!;
+}
