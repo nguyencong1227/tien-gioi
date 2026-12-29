@@ -17,9 +17,9 @@ const diem = (f: Khung, nguong = 30) => {
 };
 
 describe.each([
-  ["HU-38", huyenBangChiU],
-  ["HU-48", loiDinhNhatMietU],
-] as [string, (k: number) => Khung][])("%s U: tia vừa vùng trúng", (_ma, ve) => {
+  ["HU-38", huyenBangChiU, 2],
+  ["HU-48", loiDinhNhatMietU, 10],
+] as [string, (k: number) => Khung, number][])("%s U: tia vừa vùng trúng", (_ma, ve, lech) => {
   const ds = Array.from({ length: 8 }, (_, k) => ve(k));
 
   it("đúng cỡ khung, tất định, hai khung liền nhau khác nhau", () => {
@@ -38,12 +38,12 @@ describe.each([
   it("khung 3, 4 phủ suốt tầm: đoạn 10 px nào trên trục cũng có nét đậm", () => {
     for (const k of [3, 4])
       for (let x = NEO_X + 5; x < NEO_X + TAM - 10; x += 10) {
-        const n = diem(ds[k]!, 150).filter(([a, b]) => a >= x && a < x + 10 && Math.abs(b - NEO_Y) <= 10); // prettier-ignore
+        const n = diem(ds[k]!, 150).filter(([a, b]) => a >= x && a < x + 10 && Math.abs(b - NEO_Y) <= lech); // prettier-ignore
         expect(n.length, `khung ${k}, x ${x}`).toBeGreaterThan(8);
       }
   });
-  it("tan dần: khung cuối còn dưới một phần tư lúc đậm nhất", () => {
-    const dem = ds.map((f) => diem(f, 150).length);
-    expect(dem[7]!).toBeLessThan(Math.max(...dem) / 4);
+  it("tan dần: tổng độ đục khung cuối dưới một phần mười lúc đậm nhất", () => {
+    const duc = ds.map((f) => f.data.reduce((t, v, i) => (i % 4 === 3 ? t + v : t), 0));
+    expect(duc[7]!).toBeLessThan(Math.max(...duc) / 10);
   });
 });
