@@ -26,6 +26,8 @@ import {
   type HuNguon,
 } from "../scripts/hieu-ung/dong-goi-hu";
 // @ts-expect-error mô-đun .mjs không có tệp khai báo kiểu
+import { tamHinh } from "../scripts/hieu-ung/cat-khung.mjs";
+// @ts-expect-error mô-đun .mjs không có tệp khai báo kiểu
 import { decodePNG } from "../scripts/avatar/surface.mjs";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
@@ -241,6 +243,19 @@ describe("hình chiêu HU vào game: gói thật", () => {
     expect(non.loi).toEqual([]);
     expect(non.sheets[0]!.dung).toBe(true);
     expect(lap("Băng Tâm (Băng, self): y").loi.join(" | ")).toContain("cờ `dung`");
+  });
+
+  it("nón, toả, tia trên tờ thật: chỗ xa nhất của hình phủ 0,95-1 lần số client chia tầm (mục 128)", () => {
+    let dem = 0;
+    for (const [id, e] of Object.entries(manifest.sheets)) {
+      if (!["cone", "fan", "line"].includes(e.shape) || "dung" in e) continue;
+      dem++;
+      const xa = tamHinh(fs.readFileSync(new URL(`../public/assets/fx-hu/${id}.png`, import.meta.url)), e.w, e.h, e.frames, e.neo) as number; // prettier-ignore
+      const phu = xa / (e.tam ?? e.w - e.neo[0]!);
+      expect(phu, id).toBeGreaterThanOrEqual(0.95);
+      expect(phu, id).toBeLessThanOrEqual(1);
+    }
+    expect(dem).toBeGreaterThan(55);
   });
 
   it("`dep` (thu bề ngang, mục 128): chỉ ở tia, lao, đạn; không thu quá `DEP_MIN`; tờ vốn đã vừa thì không ghi", () => {
