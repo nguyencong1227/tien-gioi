@@ -14,6 +14,8 @@ import { GIAO_THU_MO } from "./trum-giao-thu-mo.mjs";
 import { HAI_CA_NGU_CO } from "./trum-hai-ca-ngu-co.mjs";
 import { NGU_NHAN_THONG_LINH } from "./trum-ngu-nhan-thong-linh.mjs";
 import { PHUC_HAI_GIAO } from "./trum-phuc-hai-giao.mjs";
+import { THANH_LAN_GIAO } from "./thanh-lan-giao.mjs";
+import { TIEU_HAN_GIAO } from "./tieu-han-giao.mjs";
 import { TRAN_MON_THACH_TUONG } from "./tran-mon-thach-tuong.mjs";
 import { TRAN_UYEN_GIAO } from "./trum-tran-uyen-giao.mjs";
 
@@ -32,6 +34,8 @@ export const QUAI_HAN_GIAO = {
   "tran-mon-thach-tuong": TRAN_MON_THACH_TUONG,
   "boi-son-quy": BOI_SON_QUY,
   "liet-khong-ung": LIET_KHONG_UNG,
+  "tieu-han-giao": TIEU_HAN_GIAO,
+  "thanh-lan-giao": THANH_LAN_GIAO,
 };
 const NEN = 0x83969a;
 
