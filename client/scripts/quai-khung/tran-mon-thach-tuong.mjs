@@ -376,11 +376,15 @@ function veCong(v, k) {
 }
 const sdK = (id, k) => soDoNga(SO_DO, id, k, NGA);
 export const TRAN_MON_THACH_TUONG = {
+  ma: "Q-84",
+  // quái mới: không có hình cũ để so, trang duyệt chỉ có phương án U
+  the: { doi_tuong: "Trấn Môn Thạch Tướng", nhom: "Q" },
   w: W,
   h: H,
   rieng: "Chặn cổng",
   chu_thich:
     "Trấn Môn Thạch Tướng 92x88, 39 khung: tượng đá mũ cánh, cánh cửa đá làm khiên, chuỳ đá; bước nặng rơi bụi, vung chuỳ đập đất, chết vỡ thành đá vụn, cắm cửa dựng bóng cổng xưa",
+  ngay: "2026-12-29",
   soDo: SO_DO,
   xuong: (id, k) => xuongVien(id, k, sdK(id, k)),
   ve: (id, k) => veNguoi({ ...VE, soDo: sdK(id, k) }, id, k),

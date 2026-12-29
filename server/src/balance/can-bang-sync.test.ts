@@ -19,7 +19,9 @@ describe("docs/CAN_BANG.md khớp bản sinh", () => {
       const out = path.join(dir, "CAN_BANG.md");
       // BẤT ĐỒNG BỘ: `execFileSync` giữ luồng worker hàng trăm giây, vitest ném `Timeout calling "onTaskUpdate"` dù test qua (#3104)
       const chay = promisify(execFile);
-      await chay(process.execPath, ["--import", "tsx", "src/balance/can-bang.ts", "--out", out], {
+      // Heap mặc định co theo RAM cấp cho tiến trình (~1,36 GB khi bị giới hạn 3 GB) không còn đủ: cùng trần với script `can-bang`
+      const args = ["--max-old-space-size=2048", "--import", "tsx", "src/balance/can-bang.ts"];
+      await chay(process.execPath, [...args, "--out", out], {
         cwd: serverDir,
         maxBuffer: 64 * 1024 * 1024,
         // `can-bang.ts` chạy ~45-70 giây trên máy dev, CI chậm 2-3 lần: trần 120 s từng đỏ ở #1124 (ETIMEDOUT, không do nội dung tài liệu lệch)

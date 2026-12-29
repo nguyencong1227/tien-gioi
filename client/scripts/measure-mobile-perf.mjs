@@ -55,6 +55,14 @@ import {
 } from "./camera-visible.mjs";
 import { FX_DRIVER_SOURCE, parseFxDriverReport } from "./fx-driver.mjs";
 import {
+  GROUND_SETTLE_MAX_POLLS,
+  GROUND_SETTLE_POLL_MS,
+  MAX_SAMPLE_MS,
+  MIN_SAMPLE_FRAMES,
+  SAMPLE_POLL_MS,
+  shouldContinueSampling,
+} from "./perf-sample.mjs";
+import {
   SCENERY_READY_MAX_POLLS,
   SCENERY_READY_POLL_MS,
   SCENERY_READY_TIMEOUT_MS,
@@ -755,6 +763,18 @@ try {
       }
     }
 
+    // Nếu kịch bản có lớp nền tự nhiên (`GroundLayer`, vd `han-van-cay-*` bật `visual=1` sau khi dịch camera):
+    // chờ các mảnh TRONG KHUNG NHÌN vẽ xong (`missing === 0`, tối đa 5 s) rồi mới chờ 1.5s ổn định và reset bộ đếm,
+    // tránh mảnh nền vừa dựng sau cú dịch camera tràn vào cửa sổ đo JS steady-state (mục 126).
+    for (let i = 0; i < GROUND_SETTLE_MAX_POLLS; i++) {
+      const gRes = await cdpSend("Runtime.evaluate", {
+        expression: `window.__scene && window.__scene.ground ? window.__scene.ground.missing : 0`,
+        returnByValue: true,
+      });
+      if (gRes?.result?.result?.value === 0) break;
+      await sleep(GROUND_SETTLE_POLL_MS);
+    }
+
     // Chờ 1.5s cho cảnh ổn định rồi reset bộ đếm
     await sleep(1500);
     await cdpSend("Runtime.evaluate", {
@@ -830,15 +850,40 @@ try {
       }
     }
 
-    // Thu thập mẫu trong 5 giây
+    // Thu thập mẫu trong 5 giây; trên runner SwiftShader chậm (3-5 FPS), kéo dài tới tối đa MAX_SAMPLE_MS
+    // để gom đủ MIN_SAMPLE_FRAMES khung, tránh 1 khung GC / khựng VM làm p95 nhảy vọt (mục 126).
     const sampleDurationMs = isQuick ? 3000 : (sc.sampleMs ?? 5000);
+    const maxSampleMs = Math.max(sampleDurationMs, MAX_SAMPLE_MS);
     console.log(`  - Đang thu thập mẫu hiệu năng trong ${sampleDurationMs / 1000} giây...`);
     if (cpuProfileDir) {
       await cdpSend("Profiler.enable");
       await cdpSend("Profiler.setSamplingInterval", { interval: 200 });
       await cdpSend("Profiler.start");
     }
+    const sampleWallStart = Date.now();
     await sleep(sampleDurationMs);
+    if (!isQuick) {
+      for (;;) {
+        const elapsedMs = Date.now() - sampleWallStart;
+        const countRes = await cdpSend("Runtime.evaluate", {
+          expression: `window.__tgPerf ? (window.__tgPerf.snapshot()?.frames ?? 0) : -1`,
+          returnByValue: true,
+        });
+        const curFrames = countRes?.result?.result?.value;
+        if (
+          !shouldContinueSampling(curFrames, elapsedMs, {
+            targetMs: sampleDurationMs,
+            minFrames: MIN_SAMPLE_FRAMES,
+            maxMs: maxSampleMs,
+            isQuick,
+          })
+        ) {
+          break;
+        }
+        await sleep(Math.min(SAMPLE_POLL_MS, maxSampleMs - elapsedMs));
+      }
+    }
+    const actualSampleMs = Date.now() - sampleWallStart;
     if (cpuProfileDir) {
       const prof = await cdpSend("Profiler.stop");
       fs.mkdirSync(cpuProfileDir, { recursive: true });
@@ -964,7 +1009,7 @@ try {
       // Ngoại hình theo lớp: số trong cửa sổ + trạng thái cuối. Hệ không dựng (cờ không bật) hoặc KHÔNG hàng nào sẵn sàng (gói hình không tải được) thì phép đo vô nghĩa: báo lỗi
       // và đếm vào `loadFailures` để thoát mã 1 (không xanh giả).
       const avatar = sc.avatar
-        ? summarizeAvatarWindow(avatarStart, avatarEnd, sampleDurationMs, AVATAR_PAGE_BYTES)
+        ? summarizeAvatarWindow(avatarStart, avatarEnd, actualSampleMs, AVATAR_PAGE_BYTES)
         : null;
       const avatarStore = sc.avatar
         ? summarizeLayerStoreWindow(avatarStoreStart, avatarStoreEnd)

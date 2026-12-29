@@ -122,7 +122,25 @@ describe("motion-budget: hàm thuần", () => {
 
 describe("motion-budget: dữ liệu thật của repo", () => {
   it("mọi loài đã vẽ nhiều khung đều là loài có trong game, cỡ khung hợp lệ", () => {
+    // Hàn Giao Lĩnh (mục 127): hình đã duyệt, dữ liệu quái chưa có. Dữ liệu vào `MONSTERS` thì gỡ id khỏi đây và chạy `quai-khung:dong-goi`.
+    const choDuLieu = [
+      "han_son_quy",
+      "co_an_linh",
+      "tran_mon_thach_tuong",
+      "boi_son_quy",
+      "liet_khong_ung",
+      "ngu_nhan_thong_linh",
+      "tran_uyen_giao",
+      "hai_ca_ngu_co",
+      "phuc_hai_giao",
+      "giao_thu_mo",
+    ];
     const ids = new Set(MONSTERS.map((m) => m.id));
+    expect(
+      choDuLieu.filter((id) => ids.has(id) || !(id in QUAI_KHUNG)),
+      "đã có dữ liệu (hoặc không còn hình): gỡ khỏi danh sách chờ rồi đóng gói",
+    ).toEqual([]);
+    for (const id of choDuLieu) ids.add(id);
     for (const [id, v] of Object.entries(QUAI_KHUNG as Record<string, { w: number; h: number }>)) {
       expect(ids.has(id), `${id} có bản nhiều khung nhưng không có trong MONSTERS`).toBe(true);
       expect(v.w).toBeGreaterThan(0);
@@ -181,7 +199,7 @@ describe("motion-budget: dữ liệu thật của repo", () => {
         ).toBe(true);
       }
     }
-  });
+  }, 30_000); // lần đầu cân mọi gói mất 6 giây khi máy bận
 
   it("CỘNG DỒN (client KHÔNG gỡ texture): bậc Cao và Rất cao đạt kể cả khi vẽ nốt mọi loài; bậc Vừa là chỗ chật (số ở báo cáo, A chốt cách xử lý)", () => {
     const f = fullProjection();
