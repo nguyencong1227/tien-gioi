@@ -5,6 +5,7 @@ import { congAi, leuLinh, soaiPhu, vongLauAi } from "./nha-ai.mjs";
 import { nhaBang, nhaCao, nhaGau, nhaHo, nhaRan, nhaVuon } from "./nha-vung-3.mjs";
 import { congTroi, dinhBang, dinhBia, kiemDuong, kiemLu, nhaDo, vanCac } from "./nha-vung-4.mjs";
 import { dienTrai, hoiChai, tramNui } from "./nha-vung-5.mjs";
+import { dienGiao, nhaGiao } from "./giao-toc.mjs";
 import { dienCao, hoLo, lauTrong, sanhGau, thapRan } from "./nha-vung-6.mjs";
 
 interface Hinh {
@@ -49,6 +50,8 @@ const NHA: [string, Ve, readonly number[]][] = [
   ["nhà hổ", (rong) => nhaHo({ rong }), [4, 5, 6]],
   ["nhà vượn", (rong) => nhaVuon({ rong }), [4, 5, 6]],
   ["nhà băng", (rong) => nhaBang({ rong }), [4, 5, 6]],
+  ["nhà giao", (rong) => nhaGiao({ rong }), [4, 5, 6]],
+  ["điện Canh Mộ", (rong) => dienGiao({ rong }), [6, 7]],
   ["lư xá kiếm tu", (rong) => nhaKiem({ rong }), [4, 5, 6]],
 ];
 const ca = NHA.flatMap(([ten, ve, co]) => co.map((rong) => ({ ten, ve, rong })));
