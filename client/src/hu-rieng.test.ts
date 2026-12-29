@@ -2331,11 +2331,11 @@ describe("bản cho game (phương án U) và pha của bẫy / trụ", () => {
     const dam = (k: number) => dem(khung("HU-54", k), (_c, a) => a > 240);
     for (let k = 2; k <= 6; k++) expect(dam(k), `${k}`).toBeGreaterThan(dam(7) * 2);
   });
-  it("trang duyệt có đúng mười sáu phương án U, tệp khớp bản sinh", async () => {
+  it("trang duyệt có đúng mười bảy phương án U, tệp khớp bản sinh", async () => {
     const out = await banSinh();
     const m = JSON.parse(fs.readFileSync(path.join(REPO, "manifest.json"), "utf-8")).ma;
     const co = MA.filter((ma) => m[ma].phuong_an.some((p: any) => p.chu === "U"));
-    expect(co.sort()).toEqual(["HU-09", "HU-11", "HU-57", "HU-59", "HU-62", "HU-63", "HU-65", "HU-66", "HU-68", "HU-75", "HU-78", "HU-84", "HU-85", "HU-91", "HU-109", "HU-127"].sort()); // prettier-ignore
+    expect(co.sort()).toEqual(["HU-09", "HU-11", "HU-48", "HU-57", "HU-59", "HU-62", "HU-63", "HU-65", "HU-66", "HU-68", "HU-75", "HU-78", "HU-84", "HU-85", "HU-91", "HU-109", "HU-127"].sort()); // prettier-ignore
     for (const ma of co) {
       const a = fs.readFileSync(path.join(REPO, ma, "U.png"));
       expect(a.equals(fs.readFileSync(path.join(out, ma, "U.png"))), ma).toBe(true);

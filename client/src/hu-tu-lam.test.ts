@@ -129,7 +129,12 @@ describe("hiệu ứng chiêu tự làm: khung chung (gen-hu.mjs)", () => {
         if (k > 0) expect(giong(f, khung(ma, k - 1))).toBe(false);
       }
       const e = manifest(outA).ma[ma]!;
-      expect(e.phuong_an).toHaveLength(1);
+      for (const { chu } of e.phuong_an) {
+        const tep = (d: string) => fs.readFileSync(path.join(d, ma, `${chu}.png`));
+        expect(tep(outA).equals(tep(REPO_TU_LAM)), `${ma}/${chu}`).toBe(true);
+      }
+      // HU-38 có thêm bản vẽ lại U (mục 128, `hu-tia-2.test.ts`)
+      expect(e.phuong_an.map((p: any) => p.chu)).toEqual(ma === "HU-38" ? ["T", "U"] : ["T"]);
       expect(e.phuong_an[0]).toMatchObject({
         chu: "T",
         anh: `${ma}/T.png`,

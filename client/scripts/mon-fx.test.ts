@@ -1,7 +1,7 @@
 import type { KhuDanCuData } from "../src/gfx/khu-dan-cu/data";
 import fs from "node:fs";
 import path from "node:path";
-import { MONSTER_BY_ID, MONSTERS } from "@tien-gioi/shared";
+import { MONSTER_BY_ID, MONSTERS, PLAYER_RADIUS, SKILLS } from "@tien-gioi/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { isRanged } from "../../server/src/systems/bolt";
 import {
@@ -23,6 +23,10 @@ import {
   MELEE_SHEETS,
   meleeFrame,
   meleePart,
+  meleeReach,
+  meleeShift,
+  MON_SLASH_SCALE,
+  monSlash,
   partBytes,
   partsOfKind,
 } from "../src/gfx/mon-fx/mon-fx-art";
@@ -121,6 +125,36 @@ describe("đòn quái thường: dữ liệu (#2942)", () => {
     expect([0, 49, 50, 299, 300].map(hitFrame)).toEqual([8, 8, 9, 13, null]);
     expect([0, 45, 224, 225].map((t) => meleeFrame(t, false))).toEqual([0, 1, 4, null]);
     expect([0, 200, 225].map((t) => meleeFrame(t, true))).toEqual([1, 1, null]);
+  });
+});
+
+describe("đòn gần của quái vẽ tới đúng tầm máy chủ xét (mục 128)", () => {
+  it("tờ vệt: tầm vẽ của tờ + phần đẩy ra = tầm của từng loài; không loài nào bị kéo lùi", () => {
+    for (const [ma, d] of Object.entries(DON as Record<string, { loai: string[]; tam: number }>))
+      for (const k of d.loai) {
+        const toi = MONSTER_BY_ID[k]!.attackRange + PLAYER_RADIUS;
+        expect(meleeShift(k), k).toBeGreaterThanOrEqual(0);
+        expect(d.tam + meleeShift(k), `${ma} ${k}`).toBe(toi);
+      }
+  });
+
+  it("cung vẽ bằng nét (mọi trùm): bán kính đúng tầm, ra ngoài thân, bề dài cung không quá bản cũ", () => {
+    const { range, arc } = SKILLS.slash;
+    for (const m of MONSTERS) {
+      const s = monSlash(m.id);
+      const R = s.range * MON_SLASH_SCALE;
+      expect(R, m.id).toBeCloseTo(m.attackRange + PLAYER_RADIUS, 6);
+      expect(R, m.id).toBeGreaterThan(m.radius + PLAYER_RADIUS);
+      expect(R * s.arc, m.id).toBeLessThanOrEqual(range * MON_SLASH_SCALE * arc + 1e-6);
+      expect(s.arc, m.id).toBeGreaterThan(0.5);
+    }
+  });
+
+  it("loài lạ: không đẩy, cung như nhát chém thường", () => {
+    for (const k of [undefined, "constructor", "khong_co"]) {
+      expect([meleeReach(k), meleeShift(k)]).toEqual([undefined, 0]);
+      expect(monSlash(k)).toEqual({ range: SKILLS.slash.range, arc: SKILLS.slash.arc });
+    }
   });
 });
 
@@ -264,6 +298,13 @@ describe("MeleeLayer", () => {
     expect(made[0]).toMatchObject({ Texture: ["b", 0], FlipY: [true], Visible: [true] });
     l.clear();
     expect([l.count, made[0]!.Visible]).toEqual([0, [false]]);
+  });
+
+  it("đẩy vệt ra theo hướng đánh, độ sâu vẫn theo chân quái", () => {
+    const { l, made } = gia();
+    l.play("a", 100, 200, Math.PI / 2, 0, 20);
+    const [x, y] = made[0]!.Position as [number, number];
+    expect([Math.round(x), Math.round(y), made[0]!.Depth]).toEqual([100, 212, [201]]);
   });
 
   it("quá đông thì dùng lại vệt cũ nhất, không tạo thêm ảnh", () => {
