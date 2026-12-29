@@ -26,6 +26,10 @@ npx tsx --tsconfig server/tsconfig.json client/scripts/do-tam-chieu.ts --anh doc
 
 Cột từ trái: phải, xuống phải, xuống, xuống trái, trái, lên trái, lên, lên phải. Hàng từ trên: đánh thường với quái nhỏ, vừa, trùm; kiếm khí; một chiêu nón, tia, toả, đặt đất. Xanh lá là vùng trúng, vàng là hiệu ứng, đỏ là hiệu ứng nằm ngoài vùng trúng, xám là quái ở chỗ xa nhất còn trúng, chấm trắng là chân người đánh.
 
+![Hình đứng trước và sau](screenshots/muc-128/hinh-dung.webp)
+
+Hình đứng (chuông, núi, đầu lâu) khi đánh ngang, lên, xuống, chéo lên; mỗi cặp là trước rồi sau (viền vàng). Xanh là vùng trúng, chấm trắng là chân người đánh.
+
 ## Còn lệch
 
 - **Tia, lao, đạn:** hình rộng hơn bề ngang máy chủ (lố bên trung vị 16, 40 và 20 px). A chốt không nới bề ngang, thu hình về quầng lố tối đa khoảng 6 px (#3461); nặng nhất là `loi_dinh_nhat_miet` (71 px).

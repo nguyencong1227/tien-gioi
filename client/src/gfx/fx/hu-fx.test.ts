@@ -137,7 +137,7 @@ describe("hu-fx: hình tức thời", () => {
         const goc = attackOrigin(100, 200, a);
         const day = (p.x - goc.x) * Math.cos(a) + (p.y - goc.y) * Math.sin(a);
         const nua = Math.hypot(62 * Math.cos(a), 106 * Math.sin(a)) * r;
-        if (Math.abs(Math.sin(a)) === 1 || k % 8 === 0) expect(day + nua, `${k}`).toBeLessThanOrEqual(110.01); // prettier-ignore
+        expect(day + nua, `${k}`).toBeLessThanOrEqual(110.01);
         expect(day, `${k}`).toBeGreaterThan(110 * 0.4);
         expect(nua, `${k}`).toBeLessThanOrEqual(110 * DUNG_NUA_MAX + 0.01);
       }
