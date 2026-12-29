@@ -666,11 +666,15 @@ function hieuUng(v, x, id, k, t) {
 }
 
 export const LIET_KHONG_UNG = {
+  ma: "Q-86",
+  // quái mới: không có hình cũ để so, trang duyệt chỉ có phương án U
+  the: { doi_tuong: "Liệt Không Ưng", nhom: "Q" },
   w: W,
   h: H,
   rieng: "Phong ảnh tập sát",
   chu_thich:
     "Liệt Không Ưng 104x100, 39 khung: ưng mun ngực kem, cánh và đuôi là gươm thép mới tôi; vung cánh chém đao gió, rạch trời ẩn vào khe rồi bổ xuống, chết thì gươm rời cánh cắm quanh xác",
+  ngay: "2026-12-29",
   soDo: SO_DO,
   xuong: (id, k) => xuongChim(id, k, SO_DO),
   ve,

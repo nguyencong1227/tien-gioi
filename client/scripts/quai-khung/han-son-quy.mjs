@@ -419,11 +419,15 @@ function loTuyet(v, k, x) {
     }
 }
 export const HAN_SON_QUY = {
+  ma: "Q-82",
+  // quái mới: không có hình cũ để so, trang duyệt chỉ có phương án U
+  the: { doi_tuong: "Hàn Sơn Quỷ", nhom: "Q" },
   w: W,
   h: H,
   rieng: "Hú lở tuyết",
   chu_thich:
     "Hàn Sơn Quỷ 80x76, 39 khung: bóng trắng cao lênh khênh, ngực hằn mặt người; đi, lao tới, hít hơi rồi hú nón lạnh kèm viên băng, trúng đòn, chết thành gò tuyết, ngửa mặt hú lở tuyết",
+  ngay: "2026-12-29",
   soDo: SO_DO,
   xuong: (id, k) => xuongVien(id, k, soDoNga(SO_DO, id, k, NGA)),
   ve: (id, k) => veNguoi({ ...VE, soDo: soDoNga(SO_DO, id, k, NGA) }, id, k),
