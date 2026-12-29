@@ -89,6 +89,23 @@ export class SitStepWatcher {
   }
 }
 
+/**
+ * Theo dõi việc người chơi ĐANG ngồi đả tọa (bước sit của `tinh_toa`) rồi DỪNG giữa chừng — trả `true` MỘT lần mỗi lần
+ * chuyển từ "đang ngồi" sang "không ngồi", để nhắc "cử động là phải ngồi lại (không mất phần đã đếm)" (QUYET_DINH_M3 mục 129, bước 3).
+ * Chỉ tính khi đang làm bước sit (`doingSitGuidance`): xong bước rồi thì KHÔNG nhắc nữa. Pure-trạng thái, dễ test;
+ * bên gọi truyền `meditating` (trạng thái ngồi thật từ máy chủ) và `doingSit` mỗi lần HUD cập nhật.
+ */
+export class SitInterruptWatcher {
+  private sitting = false;
+
+  update(meditating: boolean, doingSit: boolean): boolean {
+    const was = this.sitting;
+    this.sitting = doingSit && meditating;
+    // Vừa đang ngồi (trong bước sit) rồi dừng, mà vẫn đang làm bước sit → cử động giữa chừng, nhắc ngồi lại
+    return was && !this.sitting && doingSit;
+  }
+}
+
 /** Vẽ lại bảng theo dõi nhiệm vụ trên HUD; trả nhiệm vụ đang được theo dõi sau khi tự chọn mặc định (nhiệm vụ đầu tiên) nếu chưa chọn / không còn. */
 export function renderQuestTrackerView(opts: {
   active: readonly QuestProgress[];

@@ -272,6 +272,7 @@ import {
   describeStep,
   doingSitGuidance,
   renderQuestTrackerView,
+  SitInterruptWatcher,
   SitStepWatcher,
 } from "./ui-quest-tracker";
 import { createQtyStepper, type QtyStepper } from "./qty-stepper";
@@ -440,6 +441,8 @@ let questLog: QuestsMsg = { active: [], done: [], dailyDone: [] };
 const questReadyWatcher = new QuestReadyWatcher();
 // Hướng dẫn mục 129 (bước 3): báo MỘT lần khi người chơi vừa xong bước đả tọa của nhiệm vụ Tĩnh tọa dưỡng khí — nhắc đánh quái cũng tăng tu vi.
 const sitStepWatcher = new SitStepWatcher();
+// Hướng dẫn mục 129 (bước 3): nhắc ngồi lại khi đang đả tọa (bước sit) rồi cử động giữa chừng — số giây đã ngồi KHÔNG mất.
+const sitInterruptWatcher = new SitInterruptWatcher();
 /** Thời gian dòng "ĐÃ ĐỦ" ở lại trên màn hình (toast thường 3 s): người chơi phải kịp đọc rằng còn việc phải về trả. */
 const QUEST_READY_TOAST_MS = 6000;
 
@@ -4475,6 +4478,17 @@ export const ui = {
     if (p.meditating !== cachedMeditating) {
       cachedMeditating = p.meditating;
       $("sk-med").classList.toggle("on", p.meditating);
+    }
+    // Hướng dẫn mục 129 (bước 3): đang ngồi đả tọa (bước sit) rồi cử động giữa chừng → nhắc ngồi lại (số giây đã ngồi vẫn còn, KHÔNG mất).
+    // KHÔNG qua `ui.toast`: tin client, không phải lời đáp máy chủ.
+    if (sitInterruptWatcher.update(p.meditating, doingSitGuidance(questLog.active))) {
+      showToastLine(
+        {
+          text: "Đã ngồi dậy: số giây đả tọa đã ngồi vẫn còn — ngồi lại (Đả tọa) là qua bước, khỏi ngồi từ đầu.",
+          tone: "good",
+        },
+        QUEST_READY_TOAST_MS,
+      );
     }
     const canBreak = canAttemptBreakthrough(p.realm, p.tier, p.exp, p.expMax);
     if (canBreak !== cachedCanBreak) {

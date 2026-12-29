@@ -15,6 +15,7 @@ import {
   describeStep,
   doingSitGuidance,
   renderQuestTrackerView,
+  SitInterruptWatcher,
   SitStepWatcher,
 } from "./ui-quest-tracker";
 import { QUEST_KIND_BADGE, questKind, questReadyText } from "./quest-log";
@@ -55,6 +56,30 @@ describe("SitStepWatcher (báo xong bước đả tọa — mục 129 bước 3)
     const w = new SitStepWatcher();
     expect(w.update([])).toBe(false);
     expect(w.update([{ id: "nanh_soi_ren_kiem", step: 0, count: 0 }])).toBe(false);
+  });
+});
+
+describe("SitInterruptWatcher (nhắc ngồi lại khi cử động giữa chừng — mục 129 bước 3)", () => {
+  it("true MỘT lần khi vừa đang ngồi rồi dừng (meditating true→false), KHÔNG báo lại khi tiếp tục ngồi", () => {
+    const w = new SitInterruptWatcher();
+    expect(w.update(false, true)).toBe(false); // chưa ngồi
+    expect(w.update(true, true)).toBe(false); // đang ngồi, lập mốc
+    expect(w.update(false, true)).toBe(true); // cử động giữa chừng → nhắc
+    expect(w.update(false, true)).toBe(false); // KHÔNG báo lại
+    expect(w.update(true, true)).toBe(false); // ngồi lại
+  });
+  it("KHÔNG báo nếu dừng ngồi khi đã qua bước sit (doingSit=false — xong bước rồi)", () => {
+    const w = new SitInterruptWatcher();
+    expect(w.update(true, true)).toBe(false); // đang ngồi ở bước sit
+    expect(w.update(false, false)).toBe(false); // xong bước, KHÔNG nhắc ngồi lại
+  });
+  it("KHÔNG báo nếu chưa từng ngồi (chỉ ngồi lướt qua / không ở bước sit)", () => {
+    const w = new SitInterruptWatcher();
+    // doingSit=false: không làm bước sit → KHÔNG theo dõi
+    expect(w.update(true, false)).toBe(false);
+    expect(w.update(false, false)).toBe(false);
+    // chưa ngồi mà đang làm bước sit: ngồi rồi dừng nhưng chưa từng "đang ngồi" ở lượt trước
+    expect(w.update(true, true)).toBe(false);
   });
 });
 
@@ -283,5 +308,11 @@ describe("nối vào ui.ts (canh MÃ NGUỒN: hành vi thật do check-quest-log
     expect(ui).not.toMatch(/function describeStep\(/);
     expect(ui).not.toMatch(/className = "qt-item/);
     expect(ui).toMatch(/describeStep\(def, a, getCtx\(\)\)/);
+  });
+
+  it("gắn SitInterruptWatcher vào HUD update: nhắc ngồi lại theo meditating + doingSitGuidance (mục 129 bước 3)", () => {
+    expect(ui).toMatch(
+      /sitInterruptWatcher\.update\(p\.meditating, doingSitGuidance\(questLog\.active\)\)/,
+    );
   });
 });
