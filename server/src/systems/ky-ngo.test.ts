@@ -10,7 +10,7 @@ import { cast, chainTargets } from "./cast";
 import { chargerStep } from "./charge";
 import { dealMonsterDamage, hurtPlayer } from "./combat";
 import { tickMonsters } from "./monsters";
-import { tickPBolts } from "./pbolt";
+import { fireBolts, tickPBolts } from "./pbolt";
 import { slamStep } from "./slam";
 import {
   KY_NGO_FIGHT_LEASH,
@@ -350,6 +350,33 @@ describe("kỳ ngộ: cô lập quái của trận (review C #3443)", () => {
     expect(chainTargets(t.w, { range: 1000, bounces: 0 }, m.x, m.y, 0).hits).toEqual([
       { id, n: 1, scale: 1 },
     ]); // không truyền sid: không lọc (giữ hành vi test cũ)
+  });
+
+  it("pbolt.ts (CT3), cô lập: fireBolts không chọn quái kỳ ngộ của người khác làm mục tiêu (mock strike, không qua cast.ts)", () => {
+    const t = setup([fightEvent()]);
+    t.due();
+    onKyNgoChoose(t.w, "s", { eventId: "thu", choiceId: "d" });
+    const id = t.c.kyNgo!.fight!.monsterId;
+    const mon = t.w.state.monsters.get(id)!;
+    addPlayer(t.w, "o");
+    const struck: string[] = [];
+    const def = {
+      ...SKILL_BY_ID.bon_thach_quyen,
+      shape: "bolt",
+      mult: 1,
+      range: 500,
+      count: 1,
+      speed: 500,
+      pierce: 0,
+      bounce: 0,
+    } as SkillDef;
+    fireBolts(t.w, "o", def, mon.x - 100, mon.y, 0, {
+      strike: (mid) => struck.push(mid),
+      hitOpponent: () => {},
+    });
+    t.w.now += 10_000;
+    tickPBolts(t.w);
+    expect(struck).toEqual([]);
   });
 
   it("charge.ts: quái kỳ ngộ lao trúng ĐÚNG chủ, không trúng người khác đứng trên đường lao", () => {
