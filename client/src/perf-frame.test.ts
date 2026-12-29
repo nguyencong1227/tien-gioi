@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { perfFrameMs } from "./perf-frame";
+import { perfFrameMs, perfPercentile } from "./perf-frame";
 
 const scene = readFileSync(new URL("./scenes/WorldScene.ts", import.meta.url), "utf8");
 
@@ -80,5 +80,48 @@ describe("dây nối WorldScene.update -> recordPerf (canh mã nguồn)", () => 
 
   it("KHÔNG còn đưa deltaMs trần cho recordPerf", () => {
     expect(scene).not.toMatch(/this\.recordPerf\(\s*deltaMs\b/);
+  });
+
+  it("WorldScene tính phân vị bằng perfPercentile (không còn lỗi lệch +1 của Math.floor(0.95 * n))", () => {
+    expect(scene).toContain("perfPercentile(sortedU, 95)");
+    expect(scene).toContain("perfPercentile(sortedF, 95)");
+    expect(scene).toContain("perfPercentile(this.perfSortBuf, 95)");
+    expect(scene).not.toMatch(/Math\.floor\(\s*\(p \/ 100\) \* arr\.length\s*\)/);
+    expect(scene).not.toMatch(/Math\.floor\(\s*0\.95 \* this\.perfRingCount\s*\)/);
+  });
+});
+
+describe("perfPercentile (nearest-rank p50 / p95 / p99, mục 126)", () => {
+  it("mảng rỗng trả 0; mảng 1 phần tử trả phần tử duy nhất", () => {
+    expect(perfPercentile([], 95)).toBe(0);
+    expect(perfPercentile([12.5], 50)).toBe(12.5);
+    expect(perfPercentile([12.5], 95)).toBe(12.5);
+    expect(perfPercentile([12.5], 99)).toBe(12.5);
+  });
+
+  it("20 khung (n = 20): p95 trả phần tử thứ 19 (index 18), KHÔNG suy biến thành max (index 19)", () => {
+    // Tái hiện lượt Bench 52441298868 attempt 1: 19 khung ~10-14 ms + 1 khung đỉnh GC 27.1 ms
+    const arr = Array.from({ length: 19 }, (_, i) => 8 + i * 0.3);
+    arr.push(27.1);
+    expect(arr).toHaveLength(20);
+    expect(perfPercentile(arr, 95)).toBe(arr[18]);
+    expect(perfPercentile(arr, 95)).toBeLessThan(20);
+    expect(perfPercentile(arr, 100)).toBe(27.1);
+  });
+
+  it("100 khung (n = 100): p50 = phần tử 50 (idx 49), p95 = phần tử 95 (idx 94), p99 = phần tử 99 (idx 98)", () => {
+    const arr = Array.from({ length: 100 }, (_, i) => i + 1);
+    expect(perfPercentile(arr, 50)).toBe(50);
+    expect(perfPercentile(arr, 95)).toBe(95);
+    expect(perfPercentile(arr, 99)).toBe(99);
+    expect(perfPercentile(arr, 100)).toBe(100);
+  });
+
+  it("kẹp p ngoài 0..100 hoặc NaN an toàn", () => {
+    const arr = [1, 2, 3, 4, 5];
+    expect(perfPercentile(arr, -10)).toBe(1);
+    expect(perfPercentile(arr, 0)).toBe(1);
+    expect(perfPercentile(arr, 150)).toBe(5);
+    expect(perfPercentile(arr, Number.NaN)).toBe(1);
   });
 });

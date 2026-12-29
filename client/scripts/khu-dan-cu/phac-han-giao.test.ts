@@ -5,13 +5,17 @@ import { describe, expect, it } from "vitest";
 import * as D from "./do-giao.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { congGiao } from "./giao-toc.mjs";
-import * as P from "./phac-han-giao";
+import * as LOI from "./phac-han-giao";
+import * as RONG from "./phac-han-giao-rong";
 
-const g = P.luoi();
-const d = P.buocTuCong(g);
-const buoc = (x: number, y: number) => d[Math.floor(y) * P.W + Math.floor(x)]!;
+describe.each([
+  ["lõi 128 x 112", LOI, 0, 0],
+  ["cỡ 192 x 168", RONG as unknown as typeof LOI, RONG.OX, RONG.OY],
+])("bản phác Hàn Giao Lĩnh, %s", (_ten, P, OX, OY) => {
+  const g = P.luoi();
+  const d = P.buocTuCong(g);
+  const buoc = (x: number, y: number) => d[Math.floor(y) * P.W + Math.floor(x)]!;
 
-describe("bản phác Hàn Giao Lĩnh", () => {
   it("ít nhất 95% ô trống liền với cổng", () => {
     let [thoang, toi] = [0, 0];
     for (let y = 0; y < P.H; y++)
@@ -21,6 +25,17 @@ describe("bản phác Hàn Giao Lĩnh", () => {
           if (buoc(x, y) >= 0) toi++;
         }
     expect(toi / thoang).toBeGreaterThan(0.95);
+  });
+
+  it("không NPC nào bị tường rào hay mái nhà phía trước che: hai ô ngay dưới chân, rộng ba ô, để trống", () => {
+    for (const [ten, [x, y]] of P.NPC)
+      for (let b = 1; b <= 2; b++)
+        for (let a = -1; a <= 1; a++) {
+          const [ox, oy] = [Math.floor(x) + a, Math.floor(y) + b];
+          expect(P.raoTrai(ox, oy), `${ten}: rào ở ${ox},${oy}`).toBe(false);
+          const nha = P.NHA.find(([, [hx, hy, w, h]]) => ox >= hx && ox < hx + w && oy >= hy && oy < hy + h); // prettier-ignore
+          expect(nha, `${ten}: nhà ở ${ox},${oy}`).toBeUndefined();
+        }
   });
 
   it("mọi NPC, cửa nhà và chỗ trùm đều đi tới được", () => {
@@ -45,7 +60,7 @@ describe("bản phác Hàn Giao Lĩnh", () => {
       ["bắc", 99, 74, 0, 1],
     ] as const)
       for (let k = 0; k < 5; k++)
-        expect(buoc(x + a * k, y + b * k), `${ten} ${k}`).toBeGreaterThan(0);
+        expect(buoc(OX + x + a * k, OY + y + b * k), `${ten} ${k}`).toBeGreaterThan(0);
   });
 
   it("vùng quái cách rào trại từ 5 ô, ngoài khu an toàn của cổng, còn từ 40% ô đứng được", () => {
@@ -73,7 +88,7 @@ describe("bản phác Hàn Giao Lĩnh", () => {
       if (ten !== "suonRong")
         for (const [vung, , , , t] of P.VUNG_QUAI)
           if (t) expect(Math.hypot(x - t[0], y - t[1]), `${ten} ${vung}`).toBeGreaterThan(2.5);
-      if (y > 82) expect(x > 101.5 && x < 107.5, `${ten} ${x},${y}`).toBe(false);
+      if (y > OY + 82) expect(x > OX + 101.5 && x < OX + 107.5, `${ten} ${x},${y}`).toBe(false);
     }
   });
 
@@ -97,9 +112,94 @@ describe("bản phác Hàn Giao Lĩnh", () => {
     }
   });
 
+  it("bờ Hàn Đàm và đảo giữa hồ lồi lõm, không gần tròn (mục 127): diện tích kém hẳn bao lồi", () => {
+    const loang = (x0: number, y0: number, f: (t: number) => boolean) => {
+      const da = new Set([y0 * P.W + x0]);
+      for (const k of da)
+        for (const m of [k + 1, k - 1, k + P.W, k - P.W])
+          if (f(g[m]!) && Math.floor(m / P.W) < OY + 73) da.add(m);
+      return [...da].map((k) => [k % P.W, Math.floor(k / P.W)] as const);
+    };
+    /** Phần của bao lồi (theo góc ô) mà hình lấp đầy; hình tròn là gần 1. */
+    const dac = (o: (readonly [number, number])[]) => {
+      const s = o
+        .flatMap(
+          ([x, y]) =>
+            [
+              [x, y],
+              [x + 1, y],
+              [x, y + 1],
+              [x + 1, y + 1],
+            ] as const,
+        )
+        .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const nua = (l: typeof s) => {
+        const v: typeof s = [];
+        for (const c of l) {
+          while (v.length > 1) {
+            const [a, b] = [v[v.length - 2]!, v[v.length - 1]!];
+            if ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0) break;
+            v.pop();
+          }
+          v.push(c);
+        }
+        return v.slice(0, -1);
+      };
+      const v = [...nua(s), ...nua(s.reverse())];
+      const s2 = v.reduce((t, a, i) => t + a[0] * v[(i + 1) % v.length]![1] - v[(i + 1) % v.length]![0] * a[1], 0); // prettier-ignore
+      return o.length / (Math.abs(s2) / 2);
+    };
+    // hồ tính cả đảo, cầu và đá ngầm bên trong
+    const dao = loang(OX + 54, OY + 56, (t) => t === T.Stone || t === T.Sand).filter(
+      ([, y]) => y < OY + 60,
+    );
+    const ho = loang(OX + 45, OY + 58, (t) => t === T.Water || t === T.Stone);
+    expect(dao.length).toBeGreaterThan(50);
+    expect(ho.length).toBeGreaterThan(600);
+    expect(dac(ho), "hồ").toBeLessThan(0.82);
+    expect(dac(dao), "đảo").toBeLessThan(0.92);
+  });
+
   it("đàn tế giữa hồ chỉ vào bằng cầu", () => {
     const cat = g.slice();
-    for (let x = 0; x < P.W; x++) if (cat[70 * P.W + x] === T.Stone) cat[70 * P.W + x] = T.Water;
-    expect(P.buocTuCong(cat)[56 * P.W + 54]).toBe(-1);
+    for (let x = OX + 50; x < OX + 60; x++)
+      if (cat[(OY + 70) * P.W + x] === T.Stone) cat[(OY + 70) * P.W + x] = T.Water;
+    expect(P.buocTuCong(cat)[(OY + 56) * P.W + OX + 54]).toBe(-1);
+  });
+});
+
+describe("Hàn Giao Lĩnh cỡ 192 x 168 (mục 131)", () => {
+  const g = RONG.luoi();
+  const d = RONG.buocTuCong(g);
+  const buoc = ([x, y]: readonly [number, number]) => d[Math.floor(y) * RONG.W + Math.floor(x)]!;
+
+  it("giữ nguyên lõi đã duyệt: cách rìa cũ từ 8 ô, ô chỉ khác ở lòng và lề các đường nối mới", () => {
+    const cu = LOI.luoi();
+    const lech: string[] = [];
+    let so = 0;
+    for (let y = 8; y < LOI.H; y++)
+      for (let x = 8; x < LOI.W - 8; x++) {
+        so++;
+        const nay = g[(y + RONG.OY) * RONG.W + x + RONG.OX];
+        if (nay === cu[y * LOI.W + x]) continue;
+        lech.push(`${x},${y}`);
+        expect([T.Dirt, T.Grass], `${x},${y}`).toContain(nay); // chỉ mở thêm lối, không thêm chỗ chặn
+      }
+    expect(lech.length / so).toBeLessThan(0.05);
+  });
+
+  it("điểm dịch chuyển, điểm hái, chỗ kỳ ngộ đều đi bộ tới được", () => {
+    for (const [ten, c] of RONG.DICH_CHUYEN) expect(buoc(c), ten).toBeGreaterThan(0);
+    for (const c of [...RONG.HAI, ...RONG.KY_NGO]) expect(buoc(c), c.join(",")).toBeGreaterThan(0);
+  });
+
+  it("vùng mới không thêm trùm, và mỗi vùng có một điểm dịch chuyển cách tâm không quá 45 ô", () => {
+    const moi = RONG.VUNG_QUAI.slice(LOI.VUNG_QUAI.length);
+    expect(moi.length).toBeGreaterThanOrEqual(5);
+    for (const [ten, [x, y], , , trum] of moi) {
+      expect(trum, ten).toBeUndefined();
+      const gan = Math.min(...RONG.DICH_CHUYEN.map(([, [a, b]]) => Math.hypot(a - x, b - y)));
+      expect(gan, ten).toBeLessThan(45);
+    }
   });
 });

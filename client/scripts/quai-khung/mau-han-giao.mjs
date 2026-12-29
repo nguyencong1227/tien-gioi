@@ -1,15 +1,22 @@
 /* global process */
-// Tờ mẫu trùm Hàn Giao Lĩnh (#3434), CHỜ DUYỆT, chưa vào game: `node client/scripts/quai-khung/mau-han-giao.mjs [thư mục ra]` (mặc định `docs/screenshots/han-giao`).
-// Mỗi trùm một tờ: mỗi hàng một động tác theo thứ tự `DONG_TAC`, phóng 2 lần, nền là màu đất của vùng.
+// Tờ mẫu trùm (#3434) và quái thường (#3440) Hàn Giao Lĩnh, chưa vào game (năm trùm và năm quái thường đã duyệt ở mục 127, chờ dữ liệu và bản đồ): `node client/scripts/quai-khung/mau-han-giao.mjs [thư mục ra]` (mặc định `docs/screenshots/han-giao`).
+// Mỗi con một tờ: mỗi hàng một động tác theo thứ tự `DONG_TAC`, phóng 2 lần, nền là màu đất của vùng.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { Surface } from "../avatar/surface.mjs";
 import { DONG_TAC } from "./dong-tac.mjs";
+import { BOI_SON_QUY } from "./boi-son-quy.mjs";
+import { CO_AN_LINH } from "./co-an-linh.mjs";
+import { HAN_SON_QUY } from "./han-son-quy.mjs";
+import { LIET_KHONG_UNG } from "./liet-khong-ung.mjs";
 import { GIAO_THU_MO } from "./trum-giao-thu-mo.mjs";
 import { HAI_CA_NGU_CO } from "./trum-hai-ca-ngu-co.mjs";
 import { NGU_NHAN_THONG_LINH } from "./trum-ngu-nhan-thong-linh.mjs";
 import { PHUC_HAI_GIAO } from "./trum-phuc-hai-giao.mjs";
+import { THANH_LAN_GIAO } from "./thanh-lan-giao.mjs";
+import { TIEU_HAN_GIAO } from "./tieu-han-giao.mjs";
+import { TRAN_MON_THACH_TUONG } from "./tran-mon-thach-tuong.mjs";
 import { TRAN_UYEN_GIAO } from "./trum-tran-uyen-giao.mjs";
 
 /** Trùm của vùng, khoá là tên tệp ảnh mẫu; id trong game chờ bảng #3425. */
@@ -19,6 +26,16 @@ export const TRUM_HAN_GIAO = {
   "hai-ca-ngu-co": HAI_CA_NGU_CO,
   "phuc-hai-giao": PHUC_HAI_GIAO,
   "giao-thu-mo": GIAO_THU_MO, // tên tạm, chờ sổ lore #3424
+};
+/** Quái thường của vùng (#3440), khoá là tên tệp ảnh mẫu; id chờ bảng #3425. */
+export const QUAI_HAN_GIAO = {
+  "han-son-quy": HAN_SON_QUY,
+  "co-an-linh": CO_AN_LINH,
+  "tran-mon-thach-tuong": TRAN_MON_THACH_TUONG,
+  "boi-son-quy": BOI_SON_QUY,
+  "liet-khong-ung": LIET_KHONG_UNG,
+  "tieu-han-giao": TIEU_HAN_GIAO,
+  "thanh-lan-giao": THANH_LAN_GIAO,
 };
 const NEN = 0x83969a;
 
@@ -37,6 +54,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       fileURLToPath(new URL("../../../docs/screenshots/han-giao", import.meta.url)),
   );
   fs.mkdirSync(ra, { recursive: true });
-  for (const [ten, v] of Object.entries(TRUM_HAN_GIAO))
+  for (const [ten, v] of Object.entries({ ...TRUM_HAN_GIAO, ...QUAI_HAN_GIAO }))
     fs.writeFileSync(path.join(ra, `${ten}.png`), toMau(v).toPNG());
 }
