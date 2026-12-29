@@ -123,7 +123,7 @@ export function mieuDo() {
 
 /** Lư hương đồng gỉ: miệng loe sứt một miếng, bụng nứt, một chân gãy nên hơi nghiêng; tro lạnh đổ ra bên phải. Chặn 2 x 1 ô. */
 export function luHuong() {
-  const t = to(48, 46);
+  const t = to(48, 48);
   const [x, y] = [22, t.h - 2];
   const [c, s] = [cos(0.09), sin(0.09)];
   const ve = (px, py) => [x + px * c - py * s, y - 18 + px * s + py * c];

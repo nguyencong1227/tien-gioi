@@ -49,7 +49,7 @@ describe("đồ Cổ Miếu Hoang và Hồ Sen (mục 131)", () => {
       for (let x = a; x < b; x++) s += dinh(x);
       return s / (b - a);
     };
-    const [trai, phai] = [tb(30, 70), tb(t.w - 45, t.w - 15)];
+    const [trai, phai] = [tb(30, 70), tb(t.w / 2 + 24, t.w / 2 + 42)];
     expect(trai).toBeGreaterThan(70);
     expect(phai).toBeLessThan(trai * 0.55);
   });
