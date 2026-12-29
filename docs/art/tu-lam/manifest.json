@@ -3525,6 +3525,15 @@
           "co_goc": [96, 32],
           "so_khung": 5,
           "ngay": "2026-12-23"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ lại vừa vùng trúng",
+          "anh": "HU-38/U.png",
+          "chu_thich": "Vẽ lại cho phủ hết tầm (lõi bản T tới chừng hai phần ba) và vừa bề ngang trúng đòn: hàn khí dồn ra đầu ngón thành ngọn thương băng, tinh thể mọc ngả theo mũi, ba vòng băng trắng khép lại rồi vỡ vụn",
+          "co_goc": [208, 36],
+          "so_khung": 8,
+          "ngay": "2026-12-29"
         }
       ]
     },
@@ -3655,6 +3664,15 @@
           "co_goc": [248, 124],
           "so_khung": 8,
           "ngay": "2026-12-24"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ lại vừa vùng trúng",
+          "anh": "HU-48/U.png",
+          "chu_thich": "Vẽ lại cho vừa bề ngang trúng đòn (sét của bản T cao gấp mấy lần vùng trúng): mắt lửa mở, liếc một vệt vàng, sét chạy dọc vệt ấy ra hết tầm và nổ năm nhịp nối nhau, tan thành tia vụn và vệt gió",
+          "co_goc": [208, 36],
+          "so_khung": 8,
+          "ngay": "2026-12-29"
         }
       ]
     },
@@ -4498,6 +4516,15 @@
           "co_goc": [120, 184],
           "so_khung": 9,
           "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "lôi châu gọn, tia vuốt ra sau",
+          "anh": "HU-103/U.png",
+          "chu_thich": "Lôi châu lúc bay thu vừa bề ngang trúng đòn, tia sét vuốt ra sau: ở bản T, tia bật ra trước và hai bên nên có lúc chạm quái mà không trúng. Năm khung trúng (chín tầng mây, thần lôi) giữ nguyên",
+          "co_goc": [120, 184],
+          "so_khung": 9,
+          "ngay": "2026-12-29"
         }
       ]
     },
@@ -4513,6 +4540,15 @@
           "co_goc": [134, 186],
           "so_khung": 8,
           "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "bụi trúc thấp ngang người",
+          "anh": "HU-104/U.png",
+          "chu_thich": "Bụi trúc thu còn ngang người: ở bản T, bụi trúc cao gấp năm lần người và nằm ngoài góc đánh nên đứng cạnh tưởng bị trúng. Năm lá kiếm và năm vết rạch giữ nguyên",
+          "co_goc": [134, 186],
+          "so_khung": 8,
+          "ngay": "2026-12-29"
         }
       ]
     },
@@ -4687,6 +4723,15 @@
           "co_goc": [120, 180],
           "so_khung": 9,
           "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "dấu sét gọn, điện vuốt ra sau",
+          "anh": "HU-115/U.png",
+          "chu_thich": "Dấu sét lúc bay thu vừa bề ngang trúng đòn, vệt điện chụm về sau: ở bản T, tia điện toả ra trước và hai bên nên có lúc chạm quái mà không trúng. Năm khung trúng (chín đạo lôi) giữ nguyên",
+          "co_goc": [120, 180],
+          "so_khung": 9,
+          "ngay": "2026-12-29"
         }
       ]
     },
@@ -31175,6 +31220,56 @@
         }
       ]
     },
+    "NPC-72": {
+      "doi_tuong": "Thạch Quản Sự — Giữ sổ động phủ",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-72/T.png",
+          "chu_thich": "người giữ sổ động phủ 36x42: mũ cánh chuồn, áo xanh rêu, xâu chìa khoá ngọc bên hông; tay trái xách đèn búp sen, tay phải cầm lệnh bài ngọc; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "NPC-72-DT": {
+      "doi_tuong": "Người giữ sổ động phủ Thạch Quản Sự: đứng thở + giơ lệnh bài mở cửa đá",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-72-DT/hien-tai.png",
+        "chu_thich": "bản một khung ở thẻ NPC-72 (cũng đang chờ duyệt)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-72-DT/T.png",
+          "chu_thich": "khung gốc là thẻ NPC-72; 8 khung đứng thở (chớp mắt) + 8 khung giơ lệnh bài mở cửa đá",
+          "co_goc": [62, 48],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Giơ lệnh bài mở cửa đá",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            }
+          ],
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
     "YP-25": {
       "doi_tuong": "Y phục: Vảy giáp chiến bào (nam)",
       "nhom": "NV",
@@ -36619,6 +36714,277 @@
           "ten": "năm khu mới và cầu xương",
           "anh": "KC-31/U.webp",
           "chu_thich": "ảnh mẫu, chưa có trong game: phủ nước hoang, bãi vảy rồng, hẻm băng, chuỗi hồ, rừng san hô, cầu ra đàn tế",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-32": {
+      "doi_tuong": "Hàn Giao Lĩnh: Hẻm Băng Vọng",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "đá rời rải thưa (như ở KC-30, KC-31)",
+          "anh": "KC-32/T.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trái: khung nhìn trong game; phải: cả khu",
+          "ngay": "2026-12-29"
+        },
+        {
+          "chu": "U",
+          "ten": "khe núi hẹp, vách băng hai bên",
+          "anh": "KC-32/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trái: khung nhìn trong game; phải: cả khu. Đường, chỗ hái, chỗ kỳ ngộ và điểm dịch chuyển giữ nguyên",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-33": {
+      "doi_tuong": "Lạc Hà mở rộng: đồ cảnh Vườn Đào Trăm Gốc",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đồ cảnh riêng của khu",
+          "anh": "KC-33/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trên: đặt thử vào bản đồ phác. Dưới: tờ hình. đào cổ thụ có cọc chống, đào sai quả, chòi canh, thang, giỏ, rào tre",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-34": {
+      "doi_tuong": "Lạc Hà mở rộng: đồ cảnh Hồ Sen Hạ Nguồn",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đồ cảnh riêng của khu",
+          "anh": "KC-34/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trên: đặt thử vào bản đồ phác. Dưới: tờ hình. thuyền nan hái sen; khóm sen là hình của J ở #3484",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-35": {
+      "doi_tuong": "Lạc Hà mở rộng: đồ cảnh Đồi Đá Vân Mộng",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đồ cảnh riêng của khu",
+          "anh": "KC-35/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trên: đặt thử vào bản đồ phác. Dưới: tờ hình. đá vân mây, đá chồng, tùng ôm đá; rừng quanh đồi đổi sang tùng và hoè",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-36": {
+      "doi_tuong": "Lạc Hà mở rộng: đồ cảnh Cổ Miếu Hoang",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đồ cảnh riêng của khu",
+          "anh": "KC-36/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trên: đặt thử vào bản đồ phác. Dưới: tờ hình. bia rùa nứt, cột gãy, tường đổ, ngói vỡ; điện, tượng, lư hương, đèn là hình của J ở #3484",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-37": {
+      "doi_tuong": "Lạc Hà mở rộng: đồ cảnh Rừng Hoè Già",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đồ cảnh riêng của khu",
+          "anh": "KC-37/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trên: đặt thử vào bản đồ phác. Dưới: tờ hình. hoè già rỗng gốc, thân đổ, gốc cụt, hoa hoè rụng; cả rừng toàn hoè",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-38": {
+      "doi_tuong": "Thế cục: huyết nguyệt",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "phủ đỏ, bóng trăng, sát khí",
+          "anh": "KC-38/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đặt thử ở trấn Lạc Hà. Dưới: tờ hình. phủ đỏ cả cảnh, bóng trăng máu trên mặt nước, sát khí tím sẫm quanh chân quái, huy hiệu báo trước",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-39": {
+      "doi_tuong": "Thế cục: bảo vật xuất thế",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "hộp báu, cột sáng, vòng đất nứt",
+          "anh": "KC-39/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đặt thử ở trấn Lạc Hà. Dưới: tờ hình. hộp ngọc lơ lửng, cột sáng, vòng đất nứt; vòng mờ ở dưới là lúc báo trước. Trùm giữ báu trong ảnh chỉ để minh hoạ",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-40": {
+      "doi_tuong": "Thế cục: lễ hội",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đèn, cờ, trống, hoa đăng",
+          "anh": "KC-40/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đặt thử ở trấn Lạc Hà. Dưới: tờ hình. tháp đèn, dây đèn, cờ, trống, hoa đăng trên nước, thiên đăng; trời chuyển chạng vạng trong lúc lễ hội",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-41": {
+      "doi_tuong": "Thế cục: dấu báo thú triều ở rìa trấn",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đài lửa, cự mã, cờ báo, bầy thú trong bụi",
+          "anh": "KC-41/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đặt thử ở trấn Lạc Hà. Dưới: tờ hình. phong hoả đài, cự mã, cờ báo, dấu chân, bầy thú trong bụi chạy theo ba hướng; trấn luôn an toàn",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-42": {
+      "doi_tuong": "Động phủ: phòng riêng một người",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "phòng trong lòng núi",
+          "anh": "KC-42/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Bốn luống linh dược bên rãnh nước có phiến đá bắc qua (một trống, một đang mọc, hai chín), kệ sách, rương cất đồ, đài bế quan có người đang ngồi, bàn trà, cửa ra ở dưới",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "KC-43": {
+      "doi_tuong": "Động phủ: tờ hình luống linh dược, rương, đài bế quan, đồ bày",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tờ hình rời",
+          "anh": "KC-43/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Hai hàng trên: luống trống, bốn loài đang mọc (mỗi loài một dáng cây non) rồi chín. Hàng ba: rương đóng / mở, đài để không và đang bế quan. Hàng dưới: đồ bày",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "LT-01": {
+      "doi_tuong": "Linh thú: Bạch Linh Hồ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "hồ ly nhỏ trắng, một đuôi chóp hồng, mắt hổ phách",
+          "anh": "LT-01/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đi theo người ở Lạc Hà (góc phải là quái Nhị Vĩ Linh Hồ để so). Dưới: nghỉ, đi ba hướng, trứng, cỡ so với người. Dây đỏ chuông vàng để không lẫn với quái",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "LT-02": {
+      "doi_tuong": "Linh thú: Kim Mao Thử",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "chuột nhắt lông vàng, má phồng, đuôi dài gấp đôi thân",
+          "anh": "LT-02/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đi theo người ở Lạc Hà. Dưới: nghỉ, đi ba hướng, trứng, cỡ so với người. Dây đỏ chuông vàng để không lẫn với quái",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "LT-03": {
+      "doi_tuong": "Linh thú: Ngân Nguyệt Ấu Lang",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "sói con bạc, trán sẫm có vệt trăng non",
+          "anh": "LT-03/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đi theo người ở Lạc Hà (góc phải: quái sói, Ngân Nguyệt Lang). Dưới: nghỉ, đi ba hướng, trứng, cỡ so với người. Dây đỏ chuông vàng để không lẫn với quái",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "LT-04": {
+      "doi_tuong": "Linh thú: Bạch Văn Ấu Hổ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "hổ con trắng vằn đen, cỡ mèo nhà",
+          "anh": "LT-04/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đi theo người ở Lạc Hà (góc phải là quái hổ để so). Dưới: nghỉ, đi ba hướng, trứng, cỡ so với người. Dây đỏ chuông vàng để không lẫn với quái",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "LT-05": {
+      "doi_tuong": "Linh thú: Thanh Ngọc Linh Xà",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "rắn nhỏ xanh ngọc, hai u sừng; nghỉ thì cuộn, đi thì trườn",
+          "anh": "LT-05/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đi theo người ở Lạc Hà (góc phải: quái Thanh Lân Xà). Dưới: nghỉ, đi ba hướng, trứng, cỡ so với người. Dây đỏ chuông vàng để không lẫn với quái",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "LT-06": {
+      "doi_tuong": "Linh thú: Bạch Hạc Linh",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "hạc trắng cổ dài, nghỉ co một chân",
+          "anh": "LT-06/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đi theo người ở Lạc Hà. Dưới: nghỉ, đi ba hướng, trứng, cỡ so với người. Dây đỏ chuông vàng để không lẫn với quái",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "TP-01": {
+      "doi_tuong": "Trận pháp: Tụ linh trận",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "năm linh thạch, dòng linh khí xoáy vào tâm",
+          "anh": "TP-01/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đặt thử ngoài trấn. Dưới: lúc đặt, nhịp sống 8 khung, sắp hết hạn. năm linh thạch chôn nửa trong đất, linh khí chảy vào trận bàn ngọc",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "TP-02": {
+      "doi_tuong": "Trận pháp: Hộ trận",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "bốn khiên đồng cắm đất, vòng vảy vàng",
+          "anh": "TP-02/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đặt thử ngoài trấn. Dưới: lúc đặt, nhịp sống 8 khung, sắp hết hạn. bốn tấm khiên đồng cắm đất, hàng vảy vàng sáng lần lượt quanh vòng",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "TP-03": {
+      "doi_tuong": "Trận pháp: Khốn trận",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "sáu cọc sắt, xích và lưới tím",
+          "anh": "TP-03/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đặt thử ngoài trấn. Dưới: lúc đặt, nhịp sống 8 khung, sắp hết hạn. sáu cọc sắt đóng nghiêng, xích và lưới tím giăng sát đất",
+          "ngay": "2026-12-29"
+        }
+      ]
+    },
+    "TP-04": {
+      "doi_tuong": "Trận pháp: ba trận cạnh nhau và icon trận bàn",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "ngọc tròn, đồng vuông, sắt sáu cạnh",
+          "anh": "TP-04/U.webp",
+          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: ba trận cỡ thật, vòng đỏ là vùng báo đòn của quái để so. Dưới: icon trận bàn cho túi đồ, phóng 8 lần và 2 lần",
           "ngay": "2026-12-29"
         }
       ]

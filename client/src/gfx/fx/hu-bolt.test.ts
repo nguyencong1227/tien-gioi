@@ -30,6 +30,13 @@ describe("planHuBolt", () => {
     expect(planHuBolt(INFO, SEG, true)!.scale).toBe(2);
   });
 
+  it("`dep` thu hình lúc bay, khung trúng giữ cỡ thật; tờ `dung` thì khung trúng đứng thẳng", () => {
+    const p = planHuBolt({ ...INFO, dep: 0.6 }, { ...SEG, angle: 1.2 }, true)!;
+    expect([p.scale, p.hitScale, p.hitRotation]).toEqual([1.2, 2, 1.2]);
+    const d = planHuBolt({ ...INFO, dung: true }, { ...SEG, angle: 1.2 }, false)!;
+    expect([d.rotation, d.hitRotation]).toEqual([1.2, 0]);
+  });
+
   it("thời gian: bay đúng `ms` của đoạn, trúng = số khung trúng x nhịp, tổng = hai phần", () => {
     const p = planHuBolt(INFO, SEG, false)!;
     expect(p.flyMs).toBe(500);

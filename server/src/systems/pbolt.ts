@@ -10,14 +10,23 @@
 //  - Trần: `MAX_PLAYER_BOLTS_PER_PLAYER` đạn đang bay mỗi người, `MAX_PLAYER_BOLTS` mỗi phòng; vượt trần thì viên đó KHÔNG bắn (đã tốn linh lực + hồi chiêu như `fireBolt` của quái).
 //  - Chủ chết / rời phòng / hồn lìa xác / vào Hoàng Tuyền thì đạn còn bay TAN ngay (không sát thương mồ côi, không cần móc vào chỗ dọn người chơi).
 //  - Không `Math.random` ở đây (giữ chuỗi ngẫu nhiên của bench); `rollDamage` chỉ chạy lúc đạn trúng.
-import { PLAYER_RADIUS, SKILL_LIMITS, type SkillDef } from "@tien-gioi/shared";
+import {
+  PLAYER_RADIUS,
+  SKILL_LIMITS,
+  monsterBody,
+  type HitBody,
+  type SkillDef,
+} from "@tien-gioi/shared";
 import type { World } from "../world";
+import { playerBody } from "./duel";
 
 /** Đạn của người chơi đang bay tối đa mỗi người / mỗi phòng. */
 export const MAX_PLAYER_BOLTS_PER_PLAYER = 16;
 export const MAX_PLAYER_BOLTS = 128;
 /** Bán kính trúng của đạn (cộng bán kính mục tiêu) (px). */
 export const PBOLT_RADIUS = 8;
+/** Client vẽ đạn cao hơn đường bay ngần này px (đường bay và va tường tính từ chân): thân trúng theo đúng chỗ hình bay qua (mục 128). */
+export const PBOLT_DRAW_LIFT = 10;
 /** Nảy sang quái gần nhất chưa trúng trong ngần này px kể từ chỗ vừa trúng. */
 export const PBOLT_BOUNCE_RADIUS = 160;
 /** Kiểm ô chặn mỗi ngần này px dọc đường bay (nhỏ hơn một ô 32 px: đạn nhanh không nhảy qua tường mỏng). */
@@ -36,6 +45,8 @@ export interface PTarget {
   y: number;
   /** Bán kính mục tiêu (px) */
   r: number;
+  /** Thân đang thấy (mục 128): đạn (vẽ) chạm hộp này cũng là trúng */
+  body?: HitBody;
   /** Đối thủ thách đấu (người chơi), không phải quái */
   pk?: boolean;
 }
@@ -80,10 +91,44 @@ export interface Plan {
   hits: PHit[];
 }
 
+/** Quãng đường đạn từ (x, y) theo (ux, uy) đi được trước khi trúng `tg`: vòng quanh tâm HOẶC hộp thân (mục 128), cái nào tới trước; `Infinity` = không trúng (kể cả mục tiêu sau lưng). */
+function enterAt(tg: PTarget, x: number, y: number, ux: number, uy: number): number {
+  let enter = Infinity;
+  const rx = tg.x - x;
+  const ry = tg.y - y;
+  const along = rx * ux + ry * uy;
+  const perp = Math.abs(rx * uy - ry * ux);
+  const rr = tg.r + PBOLT_RADIUS;
+  if (perp <= rr) {
+    const half = Math.sqrt(rr * rr - perp * perp);
+    if (along + half >= 0) enter = Math.max(0, along - half);
+  }
+  const b = tg.body;
+  if (b) {
+    // tia cắt hộp đã nới bán kính đạn (phương pháp lát)
+    let lo = 0;
+    let hi = Infinity;
+    const slab = (o: number, d: number, min: number, max: number) => {
+      if (Math.abs(d) < 1e-9) {
+        if (o < min || o > max) hi = -1;
+        return;
+      }
+      const p = (min - o) / d;
+      const q = (max - o) / d;
+      lo = Math.max(lo, Math.min(p, q));
+      hi = Math.min(hi, Math.max(p, q));
+    };
+    slab(x, ux, b.x0 - PBOLT_RADIUS, b.x1 + PBOLT_RADIUS);
+    slab(y, uy, b.y0 + PBOLT_DRAW_LIFT - PBOLT_RADIUS, b.y1 + PBOLT_DRAW_LIFT + PBOLT_RADIUS);
+    if (lo <= hi) enter = Math.min(enter, lo);
+  }
+  return enter;
+}
+
 /**
  * Quy hoạch đường bay MỘT viên đạn (thuần, tất định). Luật:
  *  - Mỗi đoạn bay thẳng tới khi gặp ô chặn (dừng ngay trước ô, như đạn của quái), hết quãng còn lại, hoặc bị mục tiêu chặn.
- *  - Mục tiêu bị trúng khi đường bay lọt vào bán kính `r + PBOLT_RADIUS` quanh nó; mỗi mục tiêu chỉ trúng MỘT lần trên cả đường bay (kể cả sau nảy). Mục tiêu sau lưng không trúng;
+ *  - Mục tiêu bị trúng khi đường bay lọt vào bán kính `r + PBOLT_RADIUS` quanh nó, hoặc chạm hộp thân `body` (mục 128); mỗi mục tiêu chỉ trúng MỘT lần trên cả đường bay (kể cả sau nảy). Mục tiêu sau lưng không trúng;
  *    mục tiêu đang chồng lên chỗ bắn trúng ở quãng 0.
  *  - Trúng một mục tiêu: còn `pierce` thì xuyên qua (giảm 1, đường thẳng); hết xuyên mà còn `bounce` và có mục tiêu chưa trúng trong `PBOLT_BOUNCE_RADIUS` thì nảy sang cái GẦN NHẤT
  *    (giảm 1, đoạn mới bắt đầu ở chỗ trúng, quãng bay còn lại là phần chưa dùng); không thì đạn dừng tại chỗ trúng.
@@ -119,16 +164,8 @@ export function planBolt(a: PlanIn): Plan {
     const cand: { t: PTarget; d: number }[] = [];
     for (const tg of a.targets) {
       if (done.has(tg.id)) continue;
-      const rx = tg.x - x;
-      const ry = tg.y - y;
-      const along = rx * ux + ry * uy;
-      const perp = Math.abs(rx * uy - ry * ux);
-      const rr = tg.r + PBOLT_RADIUS;
-      if (perp > rr) continue;
-      const half = Math.sqrt(rr * rr - perp * perp);
-      if (along + half < 0) continue; // sau lưng
-      const enter = Math.max(0, along - half);
-      if (enter > reach) continue; // quá xa hoặc sau ô chặn
+      const enter = enterAt(tg, x, y, ux, uy);
+      if (enter > reach) continue; // không trúng, quá xa hoặc sau ô chặn
       cand.push({ t: tg, d: enter });
     }
     cand.sort((p, q) => p.d - q.d);
@@ -268,14 +305,22 @@ export function fireBolts(
     const mc = w.mctrl.get(id);
     if (!mc || (mc.kyNgo !== undefined && mc.kyNgo !== sid)) return; // quái kỳ ngộ của người khác: không phải mục tiêu hợp (mục 121 B1)
     if (Math.abs(mon.x - x0) > lim || Math.abs(mon.y - y0) > lim) return;
-    targets.push({ id, x: mon.x, y: mon.y, r: mc.def.radius });
+    const body = monsterBody(mon.kind, mon.x, mon.y, mc.def.radius);
+    targets.push({ id, x: mon.x, y: mon.y, r: mc.def.radius, body });
   });
   // đối thủ chỉ là mục tiêu khi trận ĐANG ở pha `fight` (`duelHit` từ chối pha khác: đối thủ đứng trong lúc đếm ngược không được chặn đạn)
   const opp =
     w.duels.active && w.duels.of(sid)?.phase === "fight" ? w.duels.opponentOf(sid) : undefined;
   const po = opp === undefined ? undefined : w.state.players.get(opp);
   if (opp !== undefined && po && !po.dead)
-    targets.push({ id: PK_PREFIX + opp, x: po.x, y: po.y, r: PLAYER_RADIUS, pk: true });
+    targets.push({
+      id: PK_PREFIX + opp,
+      x: po.x,
+      y: po.y,
+      r: PLAYER_RADIUS,
+      body: playerBody(po),
+      pk: true,
+    });
 
   const blocked = (x: number, y: number) => w.map.isBlockedPx(x, y);
   for (let i = 0; i < count; i++) {

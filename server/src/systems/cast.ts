@@ -20,13 +20,19 @@ import {
   statusEmpowerMult,
   statusOf,
   type SkillDef,
+  attackOrigin,
+  bodyInBeam,
+  bodyInCircle,
+  bodyInSector,
+  monsterBody,
+  type HitBody,
 } from "@tien-gioi/shared";
-import { angleDiff, quantAngle, type World } from "../world";
+import { quantAngle, type World } from "../world";
 import { byId } from "./lookup";
 import { dealMonsterDamage } from "./combat";
 import { rollDamage } from "./damage";
 import { treasureElementMult } from "./treasure";
-import { duelHit } from "./duel";
+import { duelHit, playerBody } from "./duel";
 import { fireBolts } from "./pbolt";
 import { isPersistShape, placeObject } from "./objects";
 import { beginWindup, windupMsOf } from "./windup";
@@ -47,7 +53,7 @@ const DASH_HIT_RADIUS = 24;
 
 type ShapeDef = Pick<SkillDef, "shape" | "range" | "arc" | "width" | "count" | "reach">;
 
-/** Mục tiêu tròn bán kính `r` ở (tx, ty) nằm trong tia từ (ox, oy) theo `angle` dài `range` rộng `width`? */
+/** Vòng tròn bán kính `r` ở (tx, ty) nằm trong tia từ (ox, oy) theo `angle` dài `range` rộng `width`? (đếm số tia quạt) */
 function inLine(
   ox: number,
   oy: number,
@@ -68,58 +74,63 @@ function inLine(
 }
 
 /**
- * Số lần một chiêu hình `def` đánh từ (ox, oy) theo `angle` trúng mục tiêu tròn bán kính `r` ở (tx, ty): 0 = không trúng. Cone / line / nova /
- * ground luôn 0 hoặc 1; **fan** trả số tia trúng (mỗi tia là một lần trúng riêng, `SkillDef.mult` tính cho mỗi lần trúng). `dash` / `self` không
- * có vùng trúng ở đây (chiêu lao tự quét dọc đường lao). Thuần: không đọc `World`.
+ * Số lần một chiêu hình `def` của người đứng ở (ox, oy), đánh theo `angle`, trúng thân `body` có tâm (tx, ty), bán kính va chạm `r` (mục 128): 0 = không trúng.
+ * Hình có hướng (cone / line / fan) mọc từ `attackOrigin` như hiệu ứng được vẽ, và mục tiêu sát chân thì luôn trúng; nova / ground nằm đúng tâm vùng. Cone / line /
+ * nova / ground luôn 0 hoặc 1; **fan** xét như quạt liền trả số tia xuyên vòng va chạm, ít nhất 1 khi quạt chạm thân (mỗi tia là một lần trúng riêng). `dash` / `self`
+ * không có vùng trúng ở đây (chiêu lao tự quét dọc đường lao). Thuần: không đọc `World`.
  */
 export function shapeHits(
   def: ShapeDef,
   ox: number,
   oy: number,
   angle: number,
+  body: HitBody,
   tx: number,
   ty: number,
   r: number,
 ): number {
+  const o = attackOrigin(ox, oy, angle);
+  const near = () => Math.hypot(tx - ox, ty - oy) <= r;
+  const beam = (a: number) => bodyInBeam(body, o.x, o.y, a, def.range, def.width ?? 0);
   switch (def.shape) {
-    case "cone": {
-      const d = Math.hypot(tx - ox, ty - oy);
-      if (d > def.range + r) return 0;
-      if (d > r && angleDiff(Math.atan2(ty - oy, tx - ox), angle) > (def.arc ?? Math.PI) / 2)
-        return 0;
-      return 1;
-    }
+    case "cone":
+      return near() || bodyInSector(body, o.x, o.y, angle, def.range, def.arc ?? Math.PI) ? 1 : 0;
     case "line":
-      return inLine(ox, oy, angle, def.range, def.width ?? 0, tx, ty, r) ? 1 : 0;
+      return near() || beam(angle) ? 1 : 0;
     case "fan": {
       const n = Math.max(1, Math.floor(def.count ?? 1));
       const spread = def.arc ?? 0;
+      // SỐ tia trúng đếm như cũ (tia xuyên vòng va chạm), để thân hộp to không nhân sát thương; hình vẽ phủ kín khe giữa các tia nên quạt chạm thân là ít nhất một tia
       let hits = 0;
+      let touched = near();
       for (let i = 0; i < n; i++) {
         const a = n === 1 ? angle : angle - spread / 2 + (spread * i) / (n - 1);
         if (inLine(ox, oy, a, def.range, def.width ?? 0, tx, ty, r)) hits++;
+        touched ||= beam(a);
       }
-      return hits;
+      if (hits > 0) return hits;
+      const arc = spread + 2 * Math.atan2((def.width ?? 0) / 2, def.range);
+      return touched || bodyInSector(body, o.x, o.y, angle, def.range, arc) ? 1 : 0;
     }
     case "nova":
-      return Math.hypot(tx - ox, ty - oy) <= def.range + r ? 1 : 0;
+      return bodyInCircle(body, ox, oy, def.range) ? 1 : 0;
     case "ground": {
       const cx = ox + Math.cos(angle) * (def.reach ?? 0);
       const cy = oy + Math.sin(angle) * (def.reach ?? 0);
-      return Math.hypot(tx - cx, ty - cy) <= def.range + r ? 1 : 0;
+      return bodyInCircle(body, cx, cy, def.range) ? 1 : 0;
     }
     default:
       return 0;
   }
 }
 
-/** Khoảng cách từ điểm (px, py) tới đoạn (ax, ay)-(bx, by). */
-function segDist(px: number, py: number, ax: number, ay: number, bx: number, by: number): number {
-  const dx = bx - ax;
-  const dy = by - ay;
-  const len2 = dx * dx + dy * dy;
-  const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2));
-  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+/** Chiêu lao trúng thân `body` không: dải rộng `DASH_HIT_RADIUS` mỗi bên, từ gốc đòn, dài bằng quãng đã lao thật (x0,y0) -> (x1,y1). */
+function dashHits(body: HitBody, x0: number, y0: number, x1: number, y1: number, angle: number) {
+  const o = attackOrigin(x0, y0, angle);
+  const len = Math.hypot(x1 - x0, y1 - y0);
+  if (len === 0) return bodyInCircle(body, o.x, o.y, DASH_HIT_RADIUS);
+  const dir = Math.atan2(y1 - y0, x1 - x0);
+  return bodyInBeam(body, o.x, o.y, dir, len, DASH_HIT_RADIUS * 2);
 }
 
 /** Tầm hiện ra của hiệu ứng (px, cho `sendNear` và client vẽ): tầm thật server tính. */
@@ -178,13 +189,13 @@ export function chainTargets(
       if (!mc || mon.hp <= 0 || done.has(id)) return;
       if (sid !== undefined && mc.kyNgo !== undefined && mc.kyNgo !== sid) return;
       const d = Math.hypot(mon.x - cx, mon.y - cy);
-      if (d > maxD + mc.def.radius) return;
-      if (
-        front &&
-        d > mc.def.radius &&
-        angleDiff(Math.atan2(mon.y - cy, mon.x - cx), angle) > CHAIN_FRONT_RAD
-      )
-        return;
+      const body = monsterBody(mon.kind, mon.x, mon.y, mc.def.radius);
+      if (front) {
+        // mục tiêu đầu: trong nửa mặt phía trước, tính từ gốc đòn
+        const o = attackOrigin(cx, cy, angle);
+        if (d > mc.def.radius && !bodyInSector(body, o.x, o.y, angle, maxD, CHAIN_FRONT_RAD * 2))
+          return;
+      } else if (!bodyInCircle(body, cx, cy, maxD)) return;
       if (d < bd) {
         bd = d;
         best = id;
@@ -298,14 +309,15 @@ function opponentHits(
   tx: number,
   ty: number,
 ): number {
+  const body = playerBody({ x: tx, y: ty });
   if (def.shape === "chain") {
-    const d = Math.hypot(tx - ox, ty - oy);
-    if (d > def.range + PLAYER_RADIUS) return 0;
-    return d <= PLAYER_RADIUS || angleDiff(Math.atan2(ty - oy, tx - ox), angle) <= CHAIN_FRONT_RAD
+    const o = attackOrigin(ox, oy, angle);
+    return Math.hypot(tx - ox, ty - oy) <= PLAYER_RADIUS ||
+      bodyInSector(body, o.x, o.y, angle, def.range, CHAIN_FRONT_RAD * 2)
       ? 1
       : 0;
   }
-  return shapeHits(def, ox, oy, angle, tx, ty, PLAYER_RADIUS);
+  return shapeHits(def, ox, oy, angle, body, tx, ty, PLAYER_RADIUS);
 }
 
 /** Tin `cast`: dùng chiêu ở ô `slot` (2..5) theo hướng `angle`. Client không tin được: mọi thứ kiểm lại ở đây. */
@@ -393,12 +405,13 @@ function release(w: World, sid: string, def: SkillDef, level: number, angle: num
       w.state.monsters.forEach((mon, id) => {
         const mc = w.mctrl.get(id);
         if (!mc || (mc.kyNgo !== undefined && mc.kyNgo !== sid)) return;
+        const body = monsterBody(mon.kind, mon.x, mon.y, mc.def.radius);
         const n =
           def.shape === "dash"
-            ? segDist(mon.x, mon.y, x0, y0, p.x, p.y) <= DASH_HIT_RADIUS + mc.def.radius
+            ? dashHits(body, x0, y0, p.x, p.y, angle)
               ? 1
               : 0
-            : shapeHits(def, x0, y0, angle, mon.x, mon.y, mc.def.radius);
+            : shapeHits(def, x0, y0, angle, body, mon.x, mon.y, mc.def.radius);
         if (n > 0) hits.push({ id, n, scale: 1 });
       });
     }

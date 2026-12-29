@@ -201,6 +201,17 @@ const SIZE: Record<string, [number, number]> = {
   tan_bang_lao_to: [108, 84],
   ho_hoang_tan_hon: [126, 88],
   tan_hon_yeu_hoang: [120, 108],
+  // Hàn Giao Lĩnh: đúng cỡ bản nhiều khung
+  han_son_quy: [80, 76],
+  co_an_linh: [88, 86],
+  tran_mon_thach_tuong: [92, 88],
+  boi_son_quy: [104, 88],
+  liet_khong_ung: [104, 100],
+  ngu_nhan_thong_linh: [104, 104],
+  tran_uyen_giao: [116, 112],
+  hai_ca_ngu_co: [112, 96],
+  phuc_hai_giao: [138, 100],
+  giao_thu_mo: [138, 104],
 };
 /** Loài mà atlas chính mượn hình lúc chưa có gói (khung bí danh, `gen-assets.mjs`). */
 const ALIAS_OF: Record<string, string> = {
@@ -255,6 +266,16 @@ const ALIAS_OF: Record<string, string> = {
   tan_hon_yeu_hoang: "thien_han_vuong",
   ho_hoang_tan_hon: "ho",
   tan_bang_lao_to: "phong_nha",
+  han_son_quy: "suong_ho",
+  co_an_linh: "phong_nha",
+  tran_mon_thach_tuong: "thach_quy",
+  boi_son_quy: "thach_quy",
+  liet_khong_ung: "phong_nha",
+  ngu_nhan_thong_linh: "yeu_vuong",
+  tran_uyen_giao: "hac_giao",
+  hai_ca_ngu_co: "yeu_vuong",
+  phuc_hai_giao: "hac_giao",
+  giao_thu_mo: "thien_han_vuong",
 };
 
 describe("các gói atlas quái (atlas:hoa_than, atlas:luyen_hu, atlas:hop_the, atlas:dai_thua, atlas:do_kiep): khung và kích thước", () => {
@@ -355,10 +376,11 @@ describe("atlas Hóa Thần: tranh THẬT, không còn là ảnh mượn", () =>
     }
   });
 
-  it("hình có thân (>= 25 % điểm ảnh đục) và không tràn kín khung (< 90 %)", () => {
+  it("hình có thân (>= 25 % điểm ảnh đục, Hàn Giao Lĩnh 12 %) và không tràn kín khung (< 90 %)", () => {
     for (const kind of ALL_KINDS) {
       const r = opaqueRatio(own(`mon-${kind}-0`));
-      expect(r, kind).toBeGreaterThan(0.25);
+      // Hàn Giao Lĩnh dùng cỡ khung của bản nhiều khung, chừa chỗ cho mọi động tác nên thân chiếm ít hơn
+      expect(r, kind).toBeGreaterThan(packOf(kind).def.name.startsWith("han_giao") ? 0.12 : 0.25);
       expect(r, kind).toBeLessThan(0.9);
     }
   });

@@ -21,7 +21,8 @@ export class MeleeLayer {
     private readonly reduced: () => boolean,
   ) {}
 
-  play(key: string, x: number, y: number, angle: number, now: number): void {
+  /** `shift`: đẩy vệt ra trước bao nhiêu px theo hướng đánh (`meleeShift`). */
+  play(key: string, x: number, y: number, angle: number, now: number, shift = 0): void {
     const { w, h, ax, ay } = MELEE_ART;
     const img =
       (this.live.length >= MELEE_MAX ? this.live.shift()!.img : this.pool.pop()) ??
@@ -29,7 +30,7 @@ export class MeleeLayer {
     img
       .setTexture(key, meleeFrame(0, this.reduced())!)
       .setOrigin(ax / w, ay / h)
-      .setPosition(x, y - LIFT)
+      .setPosition(x + Math.cos(angle) * shift, y - LIFT + Math.sin(angle) * shift)
       .setDepth(y + 1)
       .setRotation(angle)
       .setFlipY(facesLeft(angle))

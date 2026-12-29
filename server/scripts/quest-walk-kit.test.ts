@@ -1066,6 +1066,15 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
       const w = room.world;
       const p = w.state.players.get(sessionId);
       if (!p) return;
+      // VÁ flake #3381: khoá Ô đan hồi (slot 0/1) => bot KHÔNG thể uống đan kéo máu vượt FLEE_HP_EXIT(0.8).
+      // Set NULL (KHÔNG phải qty=0): useItem hồi máu TRƯỚC khi trừ ô, qty=0 vẫn hồi trọn một lượt rồi mới null => vẫn lọt máu.
+      // Null ô => `def` undefined => useItem return sớm => máu CHỈ do pin `p.hp=0.65` điều khiển. Dưới tải full-suite,
+      // sleep(50) của bot trong recover bị kéo dài > cooldown đan 1500ms => đan từng hồi lọt (flake thật); khoá đan dứt điểm đua này.
+      const r = w.ready(sessionId);
+      if (r) {
+        r.c.inv[0] = null;
+        r.c.inv[1] = null;
+      }
       if (!injected && botKitStats.casts > 0) {
         // Bot đang săn: thả bốn sói gây hấn dồn phía ĐÔNG (100-160 px) => đường "bị vây >= 4 khi < 70 %" vào flee
         injected = true;

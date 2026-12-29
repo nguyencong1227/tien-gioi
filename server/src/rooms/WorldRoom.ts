@@ -34,6 +34,9 @@ import {
   HEARTBEAT_MSG,
   AMBUSH_MSG,
   KY_NGO_MSG,
+  THAN_THUC_MSG,
+  THE_CUC_MSG,
+  THE_CUC_EVENTS,
   NET_MSG,
   NET_RECONNECT_GRACE_S,
   parseBeatMs,
@@ -250,7 +253,10 @@ import {
 import { audit, auditCoinThreshold } from "../audit";
 import { bossMovesOf } from "../systems/boss-config";
 import { lifeFlagFromEnv, sendLifeNow } from "../systems/tho-nguyen-msg";
-import { kyNgoOn } from "../systems/ky-ngo-config";
+import { kyNgoRuntimeOf } from "../systems/ky-ngo-config";
+import { sendThanThuc } from "../systems/than-thuc";
+import { sendTheCuc } from "../systems/the-cuc";
+import { theCucOn } from "../systems/the-cuc-config";
 import { kyNgoLeave, kyNgoResend, onKyNgoChoose } from "../systems/ky-ngo";
 import { ambushBotsOn, ambushMinPotions, ambushOn } from "../systems/ambush-config";
 import {
@@ -435,6 +441,9 @@ export class WorldRoom extends Room<WorldState> {
         ambushEnd: (sid, msg) => this.sendTo(sid, AMBUSH_MSG.end, msg),
         ambushState: (sid, msg) => this.sendTo(sid, AMBUSH_MSG.state, msg),
         kyNgoOffer: (sid, msg) => this.sendTo(sid, KY_NGO_MSG.offer, msg),
+        thanThuc: (sid, msg) => this.sendTo(sid, THAN_THUC_MSG, msg),
+        theCuc: (sid, msg) =>
+          sid === null ? this.broadcast(THE_CUC_MSG, msg) : this.sendTo(sid, THE_CUC_MSG, msg),
         worldBoss: (sid, msg) => this.sendTo(sid, SOCIAL_MSG.worldBoss, msg),
         finalChoiceState: (sid, msg) => this.sendTo(sid, FINAL_CHOICE_MSG.state, msg),
         wardrobe: (sid, msg) => this.sendTo(sid, LOOK_MSG.wardrobe, msg),
@@ -464,8 +473,11 @@ export class WorldRoom extends Room<WorldState> {
         return true;
       };
     }
-    // Kỳ ngộ dọc đường (mục 121 B1): mặc định TẮT, `KY_NGO=on` để bật. Bảng sự kiện nối ở đây khi có dữ liệu (#3429).
-    if (kyNgoOn(process.env)) w.kyNgo = { events: [], random: Math.random };
+    // Kỳ ngộ dọc đường (mục 121 B1) và đoạt xá (#3408): cả hai cờ mặc định TẮT (`ky-ngo-config.ts`)
+    const kyNgo = kyNgoRuntimeOf(process.env);
+    if (kyNgo) w.kyNgo = kyNgo;
+    // Thế cục (mục 121 B2): mặc định TẮT
+    if (theCucOn(process.env)) w.theCuc = { events: THE_CUC_EVENTS };
     w.onArenaExit = (sid) => void this.exitArenaRoom(sid);
     w.onLimbo = (sid) => void this.enterLimbo(sid);
     w.onTowerWin = (sid, floor) => void this.towerWin(sid, floor); // Vô Nhai Uyên (T2.3): ghi sổ chân linh TRƯỚC rồi trao thưởng tầng
@@ -1014,6 +1026,8 @@ export class WorldRoom extends Room<WorldState> {
     sendFinalChoiceState(this.world, client.sessionId, true); // chỉ khi đã chọn / được chọn: người chơi chưa tới chương 10 không tốn tin
     sendSkills(this.world, client.sessionId, true); // ÉP kèm `mastery` (`{}` nếu chưa có): client hiện thanh luyện 0 / N ngay, không đợi điểm đầu tiên (B, #1112)
     sendWallet(this.world, client.sessionId);
+    sendThanThuc(this.world, client.sessionId);
+    sendTheCuc(this.world, client.sessionId);
     sendWardrobe(this.world, client.sessionId); // kho ngoại trang + Thợ Tóc (mục 81), chỉ chủ
     sendLifeNow(this.world, client.sessionId, p, this.world.ctrl.get(client.sessionId)!); // thọ nguyên: gửi tuổi/thọ/tóc HIỆN TẠI mỗi lần vào phòng (kể cả qua cổng / nối lại — client mới cần giá trị, A #3349)
     this.world.events.soul(client.sessionId, soulView(soul)); // HUD ghi "Kiếp N" ngay từ lúc vào (không chỉ sau khi mua)
@@ -1104,6 +1118,8 @@ export class WorldRoom extends Room<WorldState> {
         sendLifeNow(this.world, sid, p, c); // thọ nguyên: nối lại = client MỚI, phải gửi lại tuổi/thọ/tóc dù số server KHÔNG đổi (lifeSent vẫn còn, A #3349)
         ambushResend(this.world, sid); // đang giữa hộp thoại chặn đường: gửi LẠI (cùng id, thời gian còn thật) cho Room mới
         kyNgoResend(this.world, sid);
+        sendThanThuc(this.world, sid);
+        sendTheCuc(this.world, sid);
         arenaResend(this.world, sid); // đang giữa trận ở đấu trường: gửi LẠI trạng thái (hoặc kết cục) cho Room mới
         this.sendWorldBoss(sid); // trùm thế giới (M9.4): sự kiện bắt đầu / kết thúc lúc rớt mạng thì Room mới vẫn biết (thưởng + `ended` không bị lỡ)
         resolveDone();

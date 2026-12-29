@@ -34,6 +34,8 @@ import {
   type AmbushEndMsg,
   type AmbushStateMsg,
   KyNgoOfferMsg,
+  ThanThucSyncMsg,
+  TheCucMsg,
   type WorldBossMsg,
   type FinalChoiceStateMsg,
   type WardrobeMsg,
@@ -61,6 +63,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
   const fx: FxMsg[] = [];
   const toasts: { sid: string; msg: ToastMsg }[] = [];
   const sys: string[] = [];
+  const theCucs: { sid: string | null; msg: TheCucMsg }[] = [];
   const chats: { from: string; text: string; titleId?: string }[] = [];
   const invs: { sid: string; msg: InvMsg }[] = [];
   const quests: { sid: string; msg: QuestsMsg }[] = [];
@@ -93,6 +96,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
   const ambushEnds: { sid: string; msg: AmbushEndMsg }[] = [];
   const ambushStates: { sid: string; msg: AmbushStateMsg }[] = [];
   const kyNgoOffers: { sid: string; msg: KyNgoOfferMsg }[] = [];
+  const thanThucs: { sid: string; msg: ThanThucSyncMsg }[] = [];
   const worldBosses: { sid: string; msg: WorldBossMsg }[] = [];
   const finalChoiceStates: { sid: string; msg: FinalChoiceStateMsg }[] = [];
   const wardrobes: { sid: string; msg: WardrobeMsg }[] = [];
@@ -107,6 +111,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
       dmg: (m) => dmgs.push(m),
       dmgTo: (sid, msg) => dmgsTo.push({ sid, msg }),
       sys: (t) => sys.push(t),
+      theCuc: (sid, msg) => theCucs.push({ sid, msg }),
       chat: (from, text, titleId) =>
         chats.push(titleId === undefined ? { from, text } : { from, text, titleId }),
       toast: (sid, msg) => toasts.push({ sid, msg }),
@@ -141,6 +146,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
       ambushEnd: (sid, msg) => ambushEnds.push({ sid, msg }),
       ambushState: (sid, msg) => ambushStates.push({ sid, msg }),
       kyNgoOffer: (sid, msg) => kyNgoOffers.push({ sid, msg }),
+      thanThuc: (sid, msg) => thanThucs.push({ sid, msg }),
       worldBoss: (sid, msg) => worldBosses.push({ sid, msg }),
       finalChoiceState: (sid, msg) => finalChoiceStates.push({ sid, msg }),
       wardrobe: (sid, msg) => wardrobes.push({ sid, msg }),
@@ -154,6 +160,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
     fx,
     toasts,
     sys,
+    theCucs,
     chats,
     invs,
     quests,
@@ -186,6 +193,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
     ambushEnds,
     ambushStates,
     kyNgoOffers,
+    thanThucs,
     worldBosses,
     finalChoiceStates,
     wardrobes,

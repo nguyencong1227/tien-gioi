@@ -118,7 +118,13 @@ function zoneArea(z: SpawnZoneDef): number {
 function countInZone(w: World, z: SpawnZoneDef): number {
   let n = 0;
   w.state.monsters.forEach((m, id) => {
-    if (id !== w.wbossId && m.kind === z.monster && inSpawnZone(z, m.x, m.y)) n++;
+    if (
+      id !== w.wbossId &&
+      !w.mctrl.get(id)?.trieu &&
+      m.kind === z.monster &&
+      inSpawnZone(z, m.x, m.y)
+    )
+      n++;
   });
   return n;
 }
@@ -233,7 +239,7 @@ export function spawnDungeonMonsters(w: World) {
 export function topUpMonsters(w: World) {
   const count: Record<string, number> = {};
   w.state.monsters.forEach((m, id) => {
-    if (id !== w.wbossId) count[m.kind] = (count[m.kind] ?? 0) + 1; // trùm thế giới (M9.4) là thêm, không thay một con thường
+    if (id !== w.wbossId && !w.mctrl.get(id)?.trieu) count[m.kind] = (count[m.kind] ?? 0) + 1; // trùm thế giới (M9.4) là thêm, không thay một con thường
   });
   for (const def of MONSTERS) {
     const missing = w.map.monsterCapOf(def.id) - (count[def.id] ?? 0);

@@ -57,6 +57,11 @@ describe("planHuPersist", () => {
     expect(p.frameMs).toBe(HU_FRAME_MS);
   });
 
+  it("tờ dẹt khai `tam`: bề ngang khớp bán kính thật, không vẽ rộng hơn vùng", () => {
+    const p = planHuPersist({ info: { ...AM_HOA, tam: 108 }, kind: "zone", r: 110, half: false })!;
+    expect(p.scale * 108).toBeCloseTo(110, 10);
+  });
+
   it("bậc Thấp (nửa độ phân giải): phóng gấp đôi để cỡ trên màn không đổi; gốc không đổi", () => {
     const full = planHuPersist({ info: AM_HOA, kind: "zone", r: 110, half: false })!;
     const half = planHuPersist({ info: AM_HOA, kind: "zone", r: 110, half: true })!;

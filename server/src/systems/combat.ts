@@ -8,9 +8,13 @@ import {
   killExp,
   rollCoin,
   expMultOf,
+  attackOrigin,
+  bodyInBeam,
+  bodyInSector,
+  monsterBody,
 } from "@tien-gioi/shared";
 import type { Player, Monster } from "../schema";
-import { angleDiff, quantAngle, type World, type PlayerCtrl, type MonsterCtrl } from "../world";
+import { quantAngle, type World, type PlayerCtrl, type MonsterCtrl } from "../world";
 import { applyStats, gainExp } from "./progression";
 import { safeSpot, syncPublicPos } from "./movement";
 import { dropLoot } from "./loot";
@@ -21,6 +25,8 @@ import { onMonsterKilled } from "./quests";
 import { killShares } from "./party";
 import { dungeonFall } from "./dungeon";
 import { kyNgoFall, kyNgoWon } from "./ky-ngo";
+import { theCucDmg } from "./the-cuc";
+import { thuTrieuCredit } from "./thu-trieu";
 import { arenaFall } from "./arena";
 import { isShielded, spareFromNetDeath } from "./net-guard";
 import { beginLimbo } from "./reincarnation";
@@ -44,11 +50,21 @@ export function slash(w: World, sid: string, angle: unknown) {
   p.meditating = false;
   p.angle = quantAngle(angle);
   w.events.fx({ kind: "slash", by: sid, x: p.x, y: p.y, angle });
+  // Xét theo THÂN đang thấy, từ gốc mà hiệu ứng mọc ra (mục 128); quái đứng sát chân thì luôn trúng
+  const o = attackOrigin(p.x, p.y, angle);
   w.state.monsters.forEach((mon, id) => {
-    const d = Math.hypot(mon.x - p.x, mon.y - p.y);
     const def = MONSTER_BY_ID[mon.kind];
-    if (d > s.range + def.radius) return;
-    if (d > def.radius && angleDiff(Math.atan2(mon.y - p.y, mon.x - p.x), angle) > s.arc / 2)
+    if (
+      Math.hypot(mon.x - p.x, mon.y - p.y) > def.radius &&
+      !bodyInSector(
+        monsterBody(mon.kind, mon.x, mon.y, def.radius),
+        o.x,
+        o.y,
+        angle,
+        s.range,
+        s.arc,
+      )
+    )
       return;
     hitMonster(w, id, mon, sid, p, s.mult);
   });
@@ -68,15 +84,14 @@ export function swordQi(w: World, sid: string, angle: unknown) {
   p.meditating = false;
   p.angle = quantAngle(angle);
   w.events.fx({ kind: "sword", by: sid, x: p.x, y: p.y, angle, range: s.range });
-  const ux = Math.cos(angle),
-    uy = Math.sin(angle);
+  const o = attackOrigin(p.x, p.y, angle);
   w.state.monsters.forEach((mon, id) => {
     const def = MONSTER_BY_ID[mon.kind];
-    const rx = mon.x - p.x,
-      ry = mon.y - p.y;
-    const along = rx * ux + ry * uy;
-    const perp = Math.abs(rx * uy - ry * ux);
-    if (along < -def.radius || along > s.range + def.radius || perp > s.width / 2 + def.radius)
+    const body = monsterBody(mon.kind, mon.x, mon.y, def.radius);
+    if (
+      Math.hypot(mon.x - p.x, mon.y - p.y) > def.radius &&
+      !bodyInBeam(body, o.x, o.y, angle, s.range, s.width)
+    )
       return;
     hitMonster(w, id, mon, sid, p, s.mult);
   });
@@ -119,6 +134,7 @@ export function dealMonsterDamage(
   mon.hp = Math.max(0, mon.hp - dmg);
   if (by) mc.damageBy.set(by, (mc.damageBy.get(by) ?? 0) + dmg);
   if (mc.wboss && by) worldBossCredit(w, id, by, Math.min(dmg, hpBefore)); // trùm thế giới (M9.4): điểm đóng góp theo LINH HỒN, chỉ phần máu thật sự trừ
+  if (mc.trieu && by) thuTrieuCredit(w, by, Math.min(dmg, hpBefore));
   if (aggro && by) {
     const bc = w.ctrl.get(by);
     if (bc) bc.lastDealtAt = w.now; // chặn đường (mục 52): vừa đánh thì chưa bị chặn
@@ -152,6 +168,12 @@ export function killMonster(w: World, id: string, mc: MonsterCtrl) {
     w.state.monsters.delete(id);
     w.mctrl.delete(id);
     towerKilled(w, mc);
+    return;
+  }
+  if (mc.trieu) {
+    // Quái thú triều: thưởng đi một đường riêng khi thắng (`thu-trieu.ts`); chỉ biến mất
+    w.state.monsters.delete(id);
+    w.mctrl.delete(id);
     return;
   }
   if (mc.arena) {
@@ -231,7 +253,7 @@ export function hurtPlayer(
     sid,
     p,
     c,
-    dmg,
+    theCucDmg(w, from.kind, dmg),
     `Bị ${MONSTER_BY_ID[from.kind].name} ${how === "bolt" ? "bắn" : "đánh"} trọng thương, tạm ngã xuống.`,
   );
   return true;

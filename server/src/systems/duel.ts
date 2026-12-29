@@ -29,9 +29,13 @@ import {
   type DuelEndReason,
   type DuelParty,
   type DuelPhase,
+  attackOrigin,
+  bodyInBeam,
+  bodyInSector,
+  type HitBody,
 } from "@tien-gioi/shared";
 import type { Player } from "../schema";
-import { angleDiff, type PlayerCtrl, type World } from "../world";
+import { type PlayerCtrl, type World } from "../world";
 import { rollDamage } from "./damage";
 import { recordPkResult } from "./social";
 
@@ -348,6 +352,16 @@ export function duelHit(w: World, attacker: string, target: string, mult: number
   return true;
 }
 
+/** Hình nhân vật phủ khoảng 32 px trên và 8 px dưới toạ độ (mục 128): thân để xét trúng trong thách đấu, như nhau cho hai bên. */
+export function playerBody(pt: { x: number; y: number }): HitBody {
+  return {
+    x0: pt.x - PLAYER_RADIUS,
+    x1: pt.x + PLAYER_RADIUS,
+    y0: pt.y - 32,
+    y1: pt.y + Math.max(PLAYER_RADIUS, 8),
+  };
+}
+
 /** Đòn chém (cung quanh người đánh): trúng ĐỐI THỦ nếu trong tầm và trong cung. Gọi từ `slash` sau khi duyệt quái. */
 export function duelSlash(
   w: World,
@@ -361,9 +375,12 @@ export function duelSlash(
   const target = w.duels.opponentOf(sid);
   const pt = target === undefined ? undefined : w.state.players.get(target);
   if (!target || !pt) return;
-  const d = Math.hypot(pt.x - p.x, pt.y - p.y);
-  if (d > range + PLAYER_RADIUS) return;
-  if (d > PLAYER_RADIUS && angleDiff(Math.atan2(pt.y - p.y, pt.x - p.x), angle) > arc / 2) return;
+  const o = attackOrigin(p.x, p.y, angle);
+  if (
+    Math.hypot(pt.x - p.x, pt.y - p.y) > PLAYER_RADIUS &&
+    !bodyInSector(playerBody(pt), o.x, o.y, angle, range, arc)
+  )
+    return;
   duelHit(w, sid, target, mult);
 }
 
@@ -380,13 +397,11 @@ export function duelBeam(
   const target = w.duels.opponentOf(sid);
   const pt = target === undefined ? undefined : w.state.players.get(target);
   if (!target || !pt) return;
-  const ux = Math.cos(angle);
-  const uy = Math.sin(angle);
-  const rx = pt.x - p.x;
-  const ry = pt.y - p.y;
-  const along = rx * ux + ry * uy;
-  const perp = Math.abs(rx * uy - ry * ux);
-  if (along < -PLAYER_RADIUS || along > range + PLAYER_RADIUS || perp > width / 2 + PLAYER_RADIUS)
+  const o = attackOrigin(p.x, p.y, angle);
+  if (
+    Math.hypot(pt.x - p.x, pt.y - p.y) > PLAYER_RADIUS &&
+    !bodyInBeam(playerBody(pt), o.x, o.y, angle, range, width)
+  )
     return;
   duelHit(w, sid, target, mult);
 }

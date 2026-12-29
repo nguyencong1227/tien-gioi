@@ -522,10 +522,67 @@ function khoHonAnThan(k) {
   return m;
 }
 
+/** HU-103 U, khung bay: lôi châu nhỏ lại vừa bề ngang trúng đòn (nửa 8 px + quầng 6), mây và tia sét đều vuốt RA SAU nên phía trước không còn tia nào chạm hụt. */
+function loiChauGon(m, cx, cy, k) {
+  for (let i = 0; i < 7; i++) {
+    const s = i - 3;
+    const L = 32 + bam(i, 1) * 18;
+    const ds = Array.from({ length: 24 }, (_, j) => {
+      const t = j / 23;
+      return [
+        cx - 3 - t * L,
+        cy + s * 2.4 * (1 - t * 0.5) + sin(t * 5 - (k / 4) * TAU + i) * 2 * t,
+      ];
+    });
+    net(m, ds, (t) => 3.4 * (1 - t) + 0.4, [
+      [0.55, 0x8478c4, 235],
+      [0, 0x3c2c74, 215],
+    ]);
+  }
+  // hai tia dài ôm hai bên đuôi mây
+  for (let i = 0; i < 2; i++) {
+    const h = i ? 1 : -1;
+    net(
+      m,
+      gay([cx - 5, cy + h * 6.5], [cx - 48, cy + h * 5], 8, 3.4, k * 3 + i),
+      (t) => 1.5 * (1 - t) + 0.5,
+      bac3(0xffffff, 0xffe878, 0xc48cff, 255, 220),
+    );
+  }
+  // vỏ mây chín cụm quay quanh lõi vàng
+  for (let i = 0; i < 9; i++) {
+    const g = ((i + k * 0.25) / 9) * TAU;
+    const [x, y] = doi(cx, cy, g, 7.6);
+    m.do(new Truong(m.w, m.h).cham(x, y, 4.6, 1), [
+      [0.45, sin(g) < 0 ? 0xa89ce4 : 0x6c5cb0, 255],
+      [0, 0x2c2060, 255],
+    ]);
+  }
+  m.do(new Truong(m.w, m.h).cham(cx, cy, 8, 1), [
+    [0.5, 0xffffff, 255],
+    [0.22, 0xfff0a0, 255],
+    [0, 0xf0b438, 255],
+  ]);
+  // tia ngắn bật từ vỏ mây, ngả về sau
+  for (let i = 0; i < 4; i++) {
+    const h = i % 2 ? 1 : -1;
+    const g = h * (1.5 + (i >> 1) * 0.6 + bam(i, k) * 0.3);
+    const a = doi(cx, cy, g, 7);
+    net(
+      m,
+      gay(a, [a[0] - 10 - bam(i, k, 2) * 5, cy + h * (9.6 + (i >> 1) * 0.8)], 4, 1.8, i + k * 5),
+      (t) => 1.2 * (1 - t) + 0.4,
+      bac3(0xffffff, 0xfff0a0, 0xd09cff, 255, 230),
+    );
+  }
+  return m;
+}
+
 /** HU-103 Cửu Tiêu Thần Lôi: khung 0..3 lôi châu cuốn mây bay (lặp); trúng (4..8) CHÍN TẦNG MÂY xếp trên đầu địch lần lượt thủng, thần lôi vàng xuyên cả chín tầng giáng xuống, để lại dấu sét. */
-function cuuTieuThanLoi(k) {
+function cuuTieuThanLoi(k, gon = false) {
   const m = new Man(120, 184);
   const [cx, cy] = [60, 156];
+  if (k <= 3 && gon) return loiChauGon(m, cx, cy, k);
   if (k <= 3) {
     // đuôi mây dông + tia
     for (let i = 0; i < 7; i++) {
@@ -735,23 +792,30 @@ function cuuTieuThanLoi(k) {
 }
 
 /** HU-104 Tử Trúc Phi Diệp: bụi TRÚC TÍM mọc bên người, uốn cong như cung rồi bật, NĂM LÁ TRÚC dài như kiếm bay xoè; nơi lá qua để lại vết rạch rỉ nhựa tím không khép. */
-function tuTrucPhiDiep(k) {
+function tuTrucPhiDiep(k, gon = false) {
   const m = new Man(134, 186);
   const [nx, ny] = [6, 93];
   const mo = [1, 1, 1, 1, 1, 1, 0.8, 0.3][k];
   const LA = [0xf4dcff, 0xbc84ec, 0x7c44b4, 0x301450];
   const HUONG = [-0.74, -0.37, 0, 0.37, 0.74];
-  // ba thân trúc: đốt sáng, uốn về sau (trái) rồi bật tới trước
+  // ba thân trúc: đốt sáng, uốn về sau (trái) rồi bật tới trước. `gon`: bụi thấp ngang người (bản U, mục 128)
   const moc = [0.45, 1, 1, 1, 1, 0.94, 0.9, 0.9][k];
   const uon = [0, -9, 13, 6, 9, 7, 8, 8][k];
-  for (const [x0, H, r, h] of [
-    [21, 118, 2.3, 1],
-    [9, 140, 3, 2],
-    [15, 158, 3.5, 3],
-  ]) {
-    const day = 180 - h;
-    const P = (t) => [x0 + uon * t * t * (0.7 + h * 0.15), day - H * moc * t];
-    const N = 7;
+  const THAN = gon
+    ? [
+        [20, 35, 1.2, 1],
+        [11, 40, 1.5, 2],
+        [15, 46, 1.8, 3],
+      ]
+    : [
+        [21, 118, 2.3, 1],
+        [9, 140, 3, 2],
+        [15, 158, 3.5, 3],
+      ];
+  for (const [x0, H, r, h] of THAN) {
+    const day = (gon ? ny + 24 : 180) - h;
+    const P = (t) => [x0 + uon * (gon ? 0.6 : 1) * t * t * (0.7 + h * 0.15), day - H * moc * t];
+    const N = gon ? 5 : 7;
     for (let i = 0; i < N; i++) {
       const [a, b] = [P(i / N), P((i + 1) / N - 0.008)];
       const rr = r * (1 - (i / N) * 0.45);
@@ -782,9 +846,10 @@ function tuTrucPhiDiep(k) {
         for (const s of i === N - 1 ? [-1, 0, 1] : [-1, 1])
           for (let q = 0; q < (s ? 2 : 1); q++) {
             const g = PI / 2 - s * (i === N - 1 ? 1.75 - q * 0.7 : 1.05 - q * 0.55) + (s ? 0 : PI);
-            const L = 13 + bam(i, h, q) * 7;
+            const L = (13 + bam(i, h, q) * 7) * (gon ? 0.6 : 1);
             const [x, y] = doi(b[0], b[1], g, L * 0.52);
-            if (x > L / 2 + 1 && y > L / 2 + 2) chiecLa(m, x, y, g, L, 2.1, s * 1.2, LA, mo);
+            if (x > L / 2 + 1 && y > L / 2 + 2)
+              chiecLa(m, x, y, g, L, gon ? 1.5 : 2.1, s * 1.2, LA, mo);
           }
     }
   }
@@ -1094,10 +1159,18 @@ export const HU_HOA_THAN = {
     ngay: NGAY,
     neo: [60, 156],
     pha: { bay: [0, 3], trung: [4, 8] },
+    dung: true,
     ve: cuuTieuThanLoi,
     ten: "Cửu Tiêu Thần Lôi (Lôi, bolt)",
     chu_thich:
       "Cửu Tiêu Thần Lôi (Lôi, bolt): VẼ RIÊNG, 4 khung bay + 5 khung trúng: lôi châu cuốn mây; trúng thì chín tầng mây lần lượt thủng, thần lôi vàng giáng, để lại dấu sét",
+    u: {
+      ten: "lôi châu gọn, tia vuốt ra sau",
+      ngay: "2026-12-29",
+      ve: (k) => cuuTieuThanLoi(k, true),
+      chu_thich:
+        "Lôi châu lúc bay thu vừa bề ngang trúng đòn, tia sét vuốt ra sau: ở bản T, tia bật ra trước và hai bên nên có lúc chạm quái mà không trúng. Năm khung trúng (chín tầng mây, thần lôi) giữ nguyên",
+    },
   },
   "HU-104": {
     w: 134,
@@ -1109,6 +1182,13 @@ export const HU_HOA_THAN = {
     ten: "Tử Trúc Phi Diệp (Mộc, fan)",
     chu_thich:
       "Tử Trúc Phi Diệp (Mộc, fan): VẼ RIÊNG: bụi trúc tím uốn như cung rồi bật, năm lá trúc dài như kiếm bay xoè, để lại năm vết rạch rỉ nhựa tím không khép",
+    u: {
+      ten: "bụi trúc thấp ngang người",
+      ngay: "2026-12-29",
+      ve: (k) => tuTrucPhiDiep(k, true),
+      chu_thich:
+        "Bụi trúc thu còn ngang người: ở bản T, bụi trúc cao gấp năm lần người và nằm ngoài góc đánh nên đứng cạnh tưởng bị trúng. Năm lá kiếm và năm vết rạch giữ nguyên",
+    },
   },
   "HU-105": {
     w: 124,

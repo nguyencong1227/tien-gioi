@@ -536,7 +536,7 @@ function khoVinhNhatNiem(k) {
 }
 
 /** HU-115 Thiên Lôi Cửu Giáng: khung 0..3 DẤU SÉT hình thoi xoay bay tới; trúng thì CHÍN đạo lôi nối nhau giáng: mỗi đạo để lại một dấu sét giữa trời, đạo sau theo dấu ấy mà xuống, đạo thứ chín chạm đất. */
-function thienLoiCuuGiang(k) {
+function thienLoiCuuGiang(k, gon = false) {
   const m = new Man(120, 180);
   const [cx, cy] = [60, 146];
   const dau = (x, y, R, dep, g, a) => {
@@ -568,6 +568,26 @@ function thienLoiCuuGiang(k) {
       a,
     );
   };
+  if (k <= 3 && gon) {
+    // bản U: năm vệt điện chụm dần về sau, dấu sét nhỏ lại vừa bề ngang trúng đòn (nửa 8 px + quầng 6), không còn tia phía trước
+    for (let i = 0; i < 5; i++) {
+      const s = i - 2;
+      net(
+        m,
+        gay([cx - 3, cy + s * 4], [cx - 40 - bam(i, k) * 14, cy + s * 4], 8, 2.4, i * 5 + k),
+        (t) => 1.9 * (1 - t) + 0.3,
+        bac3(0xffffff, 0x9cd8ff, 0x3c5cd8, 255, 210),
+      );
+    }
+    dau(cx, cy, 10.6, 1, (k / 4) * (PI / 2), 1);
+    for (let i = 0; i < 4; i++) {
+      const h = i % 2 ? 1 : -1;
+      const a = doi(cx, cy, h * (1.7 + (i >> 1) * 0.5), 10);
+      const b = [a[0] - 9 - bam(i, k, 3) * 6, cy + h * (9 + bam(i, k, 4))];
+      net(m, gay(a, b, 3, 1.4, i + k * 7), () => 0.8, [[0, 0xc4ecff, 240]]);
+    }
+    return m;
+  }
   if (k <= 3) {
     // vệt điện kéo sau + dấu xoay một phần tư vòng mỗi vòng lặp
     for (let i = 0; i < 5; i++) {
@@ -1022,7 +1042,18 @@ export const HU_LUYEN_HU_2 = {
     thienLoiCuuGiang,
     "Thiên Lôi Cửu Giáng (Lôi, bolt)",
     ", 4 khung bay + 5 khung trúng: dấu sét hình thoi bay tới in xuống đất, chín đạo lôi nối nhau qua từng dấu giữa trời mà xuống",
-    { so_khung: 9, pha: { bay: [0, 3], trung: [4, 8] } },
+    {
+      dung: true,
+      so_khung: 9,
+      pha: { bay: [0, 3], trung: [4, 8] },
+      u: {
+        ten: "dấu sét gọn, điện vuốt ra sau",
+        ngay: "2026-12-29",
+        ve: (k) => thienLoiCuuGiang(k, true),
+        chu_thich:
+          "Dấu sét lúc bay thu vừa bề ngang trúng đòn, vệt điện chụm về sau: ở bản T, tia điện toả ra trước và hai bên nên có lúc chạm quái mà không trúng. Năm khung trúng (chín đạo lôi) giữ nguyên",
+      },
+    },
   ),
   "HU-116": muc(
     128,
