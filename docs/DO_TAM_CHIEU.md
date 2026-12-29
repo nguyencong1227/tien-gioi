@@ -41,6 +41,22 @@ Hình đứng (chuông, núi, đầu lâu) khi đánh ngang, lên, xuống, ché
 - **Hình đứng (`dung`)** nay thu nhỏ khi đánh dọc để nằm trọn trong tầm: tờ cao nhất còn khoảng 0,6 lần cỡ khi đánh ngang.
 - **Đạn sét giáng (`cuu_tieu_than_loi`, `thien_loi_cuu_giang`)** còn lố 11 px ở tia lửa phía trước viên đạn. Cột sét lúc trúng nay luôn đứng thẳng; trước đây nó xoay theo hướng bắn.
 
+## Đòn gần của quái và trùm
+
+Máy chủ cho trúng khi tâm người chơi cách tâm quái không quá `attackRange` + 11 px. Đo 110 loài:
+
+| Đòn gần | Hình thiếu trước khi tới tâm người ở chỗ xa nhất còn trúng | Sau |
+| --- | --- | --- |
+| Trùm (29 loài, cung đỏ) | 19-43 px, cung nằm gần hết trong thân | 0 |
+| Quái thường có tờ vệt (64 loài) | 0-22 px | 0-3 px |
+
+- Tờ vệt vẽ vừa tầm ngắn nhất của nhóm loài dùng nó; loài tầm dài hơn thì đẩy vệt ra trước (`meleeShift`), không phóng to nên nét không vỡ.
+- Trùm, và quái mà tờ chưa nạp: cung vẽ bằng nét dừng ở đúng tầm của loài (`monSlash`), bề dài cung giữ nguyên vì đòn chỉ trúng một người.
+
+![Trước và sau; vòng trắng là người chơi ở chỗ xa nhất còn bị đánh trúng](screenshots/muc-128/don-quai.webp)
+
+**Chiêu có báo trước của trùm** (99 tờ `fx-ct` có vùng đánh): đã khớp, không phải sửa. Vùng báo vẽ cùng công thức với phép xét của máy chủ. Hình lúc nổ phủ 0,85-1,1 tầm; lố nhiều nhất 6 px (CT-39). Hai đường nước (CT-07, CT-47) dài hơn tầm khoảng 10 % vì đầu tròn của vùng trúng cũng vươn thêm nửa bề ngang. Không tính tầm cho 18 chiêu lao vì hình bám theo thân trùm.
+
 ## Cách đọc bảng
 
 - **Lố:** phần hình đậm (độ đục từ một nửa) nằm ngoài vùng trúng của hàm chung, tính bằng px tới mép vùng, ở hướng tệ nhất. Bỏ qua 24 điểm ảnh xa nhất. Hướng: P phải, T trái, L lên, X xuống; ghép lại là hướng chéo (LP lên phải, XT xuống trái).
@@ -52,7 +68,8 @@ Hình đứng (chuông, núi, đầu lâu) khi đánh ngang, lên, xuống, ché
 - Gộp mọi khung của tờ hình, kể cả khung vận và khung tan, nên con số là mức xấu nhất.
 - Chỉ đo chiều "hình chạm mà trượt". Chiều ngược lại (trúng khi hình chưa chạm, do hộp thân rộng hơn thân thật ở các góc) chưa đo.
 - Đạn được giả định bay từ chỗ client đang vẽ; gốc thật của đạn chờ lát L3.
-- Chưa đo: hạt và quầng, vệt vũ khí của gói nhân vật v2, đòn của quái và trùm lên người chơi, độ trễ vị trí giữa máy khách và máy chủ. Không đo chiêu quanh thân, sét lan và tượng vì hình của chúng không chỉ một vùng đánh.
+- Vệt vũ khí của gói nhân vật v2 không đo từng điểm ảnh: ô vệt chém lớn nhất chỉ vươn 54 px từ tâm thân, chưa tới tầm chém 64 px, nên không vẽ quá tầm.
+- Chưa đo: hạt và quầng, độ trễ vị trí giữa máy khách và máy chủ. Không đo chiêu quanh thân, sét lan và tượng vì hình của chúng không chỉ một vùng đánh.
 
 ## Bảng đầy đủ (lố nhiều nhất ở trên)
 

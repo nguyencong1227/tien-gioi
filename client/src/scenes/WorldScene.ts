@@ -83,7 +83,13 @@ import {
   pickupMoment,
 } from "../gfx/player-moment/moment-queue";
 import { MeleeLayer } from "../gfx/mon-fx/melee-layer";
-import { boltPart, meleePart } from "../gfx/mon-fx/mon-fx-art";
+import {
+  boltPart,
+  meleePart,
+  meleeShift,
+  MON_SLASH_SCALE,
+  monSlash,
+} from "../gfx/mon-fx/mon-fx-art";
 import { MonFxStore } from "../gfx/mon-fx/mon-fx-store";
 import { GATE_MAP, GATE_NPC } from "../gfx/dungeon-gate/gate-art";
 import { HALO_Y, haloArt, QUEST_ART, QUEST_MARK_Y, type MarkArt } from "../gfx/mark/mark-art";
@@ -232,6 +238,7 @@ import { cameraBoundsFor, fitZoom, toCssPoint } from "../gfx/scale";
 import Phaser from "phaser";
 import type { Room } from "colyseus.js";
 import {
+  ATTACK_LIFT,
   attackOrigin,
   TILE,
   TICK_MS,
@@ -6851,8 +6858,9 @@ export class WorldScene extends Phaser.Scene {
         if (!this.inView(m.x, m.y, 96)) return;
         sound.mon(mon?.monKind, "danh", this.hearing(m.x, m.y));
         const art = this.monFx.ready(meleePart(mon?.monKind));
-        if (art) return this.melee.play(art, m.x, m.y, m.angle, this.time.now);
-        return this.fxSlash(m.x, m.y, m.angle, 0xff6050, 0.6);
+        if (art)
+          return this.melee.play(art, m.x, m.y, m.angle, this.time.now, meleeShift(mon?.monKind));
+        return this.fxMonSlash(m.x, m.y, m.angle, mon?.monKind);
       }
       case "cast": {
         // Dùng chiêu (M7.7, #508): hạt theo hình / hệ của chiêu (`cast-fx.ts`); client chỉ vẽ, kết quả đánh do máy chủ quyết định
@@ -7052,25 +7060,10 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private fxSlash(x: number, y: number, angle: number, color: number, scale = 1, mine = false) {
-    const g = this.slashPool.pop() ?? this.add.graphics();
-    g.clear();
     // cùng gốc với phép xét trúng của máy chủ (mục 128); nhìn lên thì gốc cao hơn đầu (mục 106.4)
     const goc = attackOrigin(x, y, angle);
-    g.setPosition(goc.x, goc.y)
-      .setDepth(y + 1)
-      .setAlpha(1)
-      .setScale(1)
-      .setVisible(true);
-    // Hình vệt chém ở `gfx/fx/vet-chem.ts`: bản gốc (hai cung trơn) hoặc lưỡi trăng khuyết tự làm sau công tắc `?fx=tulam` (mặc định TẮT, #1829 M3)
-    (fxTuLam() ? veVetChemTuLam : veVetChemGoc)(
-      g,
-      angle,
-      SKILLS.slash.range,
-      SKILLS.slash.arc,
-      scale,
-      color,
-    );
-    this.activeSlashes.push({ g, start: this.time.now });
+    const { range, arc } = SKILLS.slash;
+    this.drawSlash(goc.x, goc.y, y, angle, range, arc, scale, color);
     // Tia lửa ở hai đầu cung (gfx/fx/skill-fx.ts); đòn của yêu thú (scale < 1) không thêm
     if (scale >= 1)
       this.playFxPoints(
@@ -7085,6 +7078,34 @@ export class WorldScene extends Phaser.Scene {
           slashEdgesFor(getQuality().emitterBudget),
         ),
       );
+  }
+
+  /** Đòn gần của trùm / quái chưa có tờ vệt: cung dừng đúng tầm của loài (mục 128). */
+  private fxMonSlash(x: number, y: number, angle: number, kind: string | undefined) {
+    const { range, arc } = monSlash(kind);
+    this.drawSlash(x, y - ATTACK_LIFT, y, angle, range, arc, MON_SLASH_SCALE, 0xff6050);
+  }
+
+  private drawSlash(
+    x: number,
+    y: number,
+    depthY: number,
+    angle: number,
+    range: number,
+    arc: number,
+    scale: number,
+    color: number,
+  ) {
+    const g = this.slashPool.pop() ?? this.add.graphics();
+    g.clear();
+    g.setPosition(x, y)
+      .setDepth(depthY + 1)
+      .setAlpha(1)
+      .setScale(1)
+      .setVisible(true);
+    // Hình vệt chém ở `gfx/fx/vet-chem.ts`: bản gốc (hai cung trơn) hoặc lưỡi trăng khuyết tự làm sau công tắc `?fx=tulam` (mặc định TẮT, #1829 M3)
+    (fxTuLam() ? veVetChemTuLam : veVetChemGoc)(g, angle, range, arc, scale, color);
+    this.activeSlashes.push({ g, start: this.time.now });
   }
 
   /** Phát các điểm hạt của một kế hoạch (có trễ thì hẹn giờ theo đồng hồ cảnh; đóng cảnh thì tự huỷ). */

@@ -2,7 +2,7 @@
  * Hình đòn của quái THƯỜNG (#2942; người dùng duyệt 25/12, mục 106): đạn theo hệ (DQ-01..08) và vệt đòn gần theo loài + hệ (VQ-01..07). Phần THUẦN: loài nào dùng tờ nào, khung nào.
  * Tờ ở `assets/mon-fx/` là bản sao byte-giống `docs/art/tu-lam/<mã>/T.png` (`npm run cong -w client`; test canh). Trùm, hệ chưa có hình, tờ chưa về, bậc Thấp: giữ hình vẽ bằng nét cũ.
  */
-import { MONSTER_BY_ID } from "@tien-gioi/shared";
+import { MONSTER_BY_ID, PLAYER_RADIUS, SKILLS } from "@tien-gioi/shared";
 
 /** Đạn: ô 64x40, tâm đạn (40, 20), hướng sang phải; 8 khung bay (lặp) rồi 6 khung trúng. */
 export const BOLT_ART = { w: 64, h: 40, ax: 40, ay: 20, fly: 8, flyMs: 60, hit: 6, hitMs: 50 };
@@ -158,6 +158,38 @@ export function meleePart(kind: string | undefined): MonFxPart | null {
   const { w, h, count } = MELEE_ART;
   const total = elements.length * count;
   return { key: `mf:${sheet}:${element}`, sheet, w, h, from: i * count, count, total };
+}
+
+/** Tầm đánh gần của loài, tính tới TÂM người chơi (như `monsters.ts` của máy chủ); loài lạ: `undefined`. */
+export function meleeReach(kind: string | undefined): number | undefined {
+  if (kind === undefined || !Object.hasOwn(MONSTER_BY_ID, kind)) return undefined;
+  return MONSTER_BY_ID[kind]!.attackRange + PLAYER_RADIUS;
+}
+
+/** Tờ vẽ vừa tầm NGẮN NHẤT của nhóm loài dùng nó (`don-gan.mjs`): loài tầm dài hơn thì đẩy vệt ra trước bấy nhiêu px (mục 128). */
+const SHEET_REACH = new Map(
+  Object.entries(MELEE_SHEETS).map(([sheet, s]) => [
+    sheet,
+    Math.min(...s.kinds.map((k) => meleeReach(k)!)),
+  ]),
+);
+export function meleeShift(kind: string | undefined): number {
+  const sheet = kind === undefined ? undefined : MELEE_OF.get(kind);
+  return sheet ? meleeReach(kind)! - SHEET_REACH.get(sheet)! : 0;
+}
+
+/** Cung vẽ bằng nét của trùm / quái chưa có tờ: nét dày 0,6 lần nhát chém của người. */
+export const MON_SLASH_SCALE = 0.6;
+/**
+ * Cung dừng ở đúng tầm đánh của loài (trước đây luôn 38 px, với trùm là nằm gọn trong thân). Bề dài cung giữ nguyên nên tầm càng dài góc càng hẹp: đòn chỉ trúng MỘT người,
+ * không vẽ thành vùng quét rộng. `range` chưa nhân `MON_SLASH_SCALE`, đúng cách `veVetChemGoc` nhận.
+ */
+export function monSlash(kind: string | undefined): { range: number; arc: number } {
+  const { range, arc } = SKILLS.slash;
+  const r = meleeReach(kind);
+  if (r === undefined) return { range, arc };
+  const goc = range * MON_SLASH_SCALE;
+  return { range: r / MON_SLASH_SCALE, arc: Math.min(arc, (arc * goc) / r) };
 }
 
 /** Mọi phần hình một loài quái dùng tới. */

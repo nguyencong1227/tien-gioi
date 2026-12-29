@@ -33,7 +33,6 @@ export const SERVER_FIELD_TARGETS: readonly FieldTarget[] = [
         "atk",
         "speed",
         "aggro",
-        "attackRange",
         "attackCd",
         "exp",
         "windupMs",
