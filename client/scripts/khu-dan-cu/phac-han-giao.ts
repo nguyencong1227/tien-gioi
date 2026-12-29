@@ -128,7 +128,7 @@ export const KHUNG: readonly (readonly [ten: string, cho: Diem])[] = [
   ["trai", [104.5, 88]],
   ["cong", [104.5, 104]],
   ["cau", [54.5, 72]],
-  ["mo", [19.6, 15.6]],
+  ["mo", [21.6, 17.4]],
   ["khe", [38.5, 38.5]],
   ["sen", [101, 48.6]],
   ["neo", [21, 87.6]],
