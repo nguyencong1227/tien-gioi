@@ -240,7 +240,7 @@ async function main() {
     // Nhịp của gói v2 (mục 122): chờ tới khi thân phát đúng hàng rồi đọc số khung và ms mỗi khung của hoạt ảnh Phaser đang phát
     const pace = async (row: string) => {
       const cur = `window.__scene.players.get(window.__scene.sid)?.sprite.anims.currentAnim`;
-      await T.waitFor(`!!${cur}?.key.endsWith("|${row}")`, `thân phát hàng ${row}`, 15000);
+      await T.waitFor(`!!${cur}?.key.includes("|${row}")`, `thân phát hàng ${row}`, 15000);
       return (await ev(
         `(() => { const a = ${cur}; return [a.key.slice(a.key.lastIndexOf("|") + 1), a.frames.length, Math.round(a.msPerFrame)]; })()`,
       )) as [string, number, number];
@@ -252,9 +252,9 @@ async function main() {
       JSON.stringify(di) === '["walk-down_right",8,65]',
       `đi: 8 khung x 65 ms theo gói v2: ${JSON.stringify(di)}`,
     );
-    const dung = await pace("idle-down_right");
+    const dung = await pace("idle-"); // hai phím nhả lệch nhau một khung nên hướng đứng có thể là xuống, phải hoặc chéo
     must(
-      JSON.stringify(dung) === '["idle-down_right",8,170]',
+      dung[1] === 8 && dung[2] === 170,
       `đứng: 8 khung x 170 ms theo gói v2: ${JSON.stringify(dung)}`,
     );
     ok("nhịp theo gói v2: đi 8 x 65 ms, đứng 8 x 170 ms");
