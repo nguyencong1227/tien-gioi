@@ -352,4 +352,14 @@ describe("nối vào ui.ts (canh MÃ NGUỒN: hành vi thật do check-quest-log
   it("gắn BreakReadyWatcher vào HUD update: nhắc Đột phá theo canBreak + doingTinhToa (mục 129 bước 3)", () => {
     expect(ui).toMatch(/breakReadyWatcher\.update\(canBreak && doingTinhToa\(questLog\.active\)\)/);
   });
+
+  it("làm nổi nút Đả tọa #sk-med (chỉ lớp hint trên nút sẵn có, KHÔNG thêm phần tử bố cục) khi đang làm bước sit (mục 129 bước 3)", () => {
+    // Gợi ý 2a: highlight là lớp CSS trên nút #sk-med HIỆN CÓ — không tạo phần tử bố cục mới, nên không làm hỏng HUD ở điện thoại dọc / ngang.
+    expect(ui).toMatch(
+      /\$\("sk-med"\)\.classList\.toggle\("hint", doingSitGuidance\(questLog\.active\)\)/,
+    );
+    // Lớp pulse `#sk-med.hint` hiện trong style.css (giống `.sk.ready`), chạy cùng keyframes `pulse`.
+    const css = readFileSync(new URL("style.css", import.meta.url), "utf-8");
+    expect(css).toMatch(/#sk-med\.hint \{\s*animation: pulse /);
+  });
 });
