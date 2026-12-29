@@ -1,23 +1,35 @@
 /**
- * Đo hình chiêu có KHỚP vùng trúng thật không (QUYET_DINH_M3 mục 128). Chạy từ gốc repo: `npx tsx --tsconfig server/tsconfig.json client/scripts/do-tam-chieu.ts [--md <tệp>]`.
+ * Đo hình chiêu có KHỚP vùng trúng thật không (QUYET_DINH_M3 mục 128). Chạy từ gốc repo: `npx tsx --tsconfig server/tsconfig.json client/scripts/do-tam-chieu.ts [--md <tệp>] [--anh <tệp.png>]` (`--anh`: chỉ vẽ ảnh chồng vùng trúng lên hiệu ứng, tám hướng).
  *
  * Với mỗi chiêu × tám hướng × ba cỡ quái: trải mọi điểm ảnh đậm của tờ hình (đặt bằng ĐÚNG `planHuCast` của client) lên thế giới, rồi rê con quái khắp quanh người đánh.
- *  - `hụt`: trong các chỗ hình chạm thân quái (>= `CHAM_MIN` điểm ảnh trong hộp thân), tỉ lệ chỗ `shapeHits` của máy chủ trả 0.
- *  - `hụt theo thân`: cùng phép đo nhưng máy chủ xét hộp THÂN thay vòng tròn quanh toạ độ quái (hướng sửa của mục 128.3): phần còn lại là phần client phải sửa.
- *  - `lố`: hình vươn ra ngoài vùng trúng (bán kính quái = 0) bao nhiêu px, bỏ qua `CHAM_MIN` điểm ảnh xa nhất. `xa` = quá tầm (xa người đánh hơn tầm), `bên` = trong tầm mà ngoài góc / bề ngang.
+ *  - `hụt (cũ)`: trong các chỗ hình chạm thân quái (>= `CHAM_MIN` điểm ảnh của thân thấy được), tỉ lệ chỗ `shapeHits` (vòng tròn quanh toạ độ quái, gốc ở toạ độ người đánh) trả 0.
+ *  - `hụt (chung)`: cùng phép đo với hàm chung `shared/src/hit-shape.ts` (thân con nhộng, gốc `attackOrigin`).
+ *  - `lố`: hình vươn ra ngoài vùng trúng của hàm chung (thân quái = một điểm) bao nhiêu px, bỏ qua `CHAM_MIN` điểm ảnh xa nhất. `xa` = quá tầm (xa người đánh hơn tầm), `bên` = trong tầm mà ngoài góc / bề ngang.
  * Hộp thân = hộp bao phần thấy được của khung đứng yên, tính từ toạ độ quái trong state (client đặt TÂM khung đúng ở toạ độ đó).
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { MONSTERS, SKILLS, SKILL_BY_ID, type SkillDef } from "@tien-gioi/shared";
+import { crc32, deflateSync } from "node:zlib";
+import {
+  attackOrigin,
+  bodyInBeam,
+  bodyInCircle,
+  bodyInSector,
+  monsterBody,
+  type HitBody,
+  MONSTERS,
+  SKILLS,
+  SKILL_BY_ID,
+  type SkillDef,
+} from "@tien-gioi/shared";
 import { decodePNG } from "./avatar/surface.mjs";
-import { headClear } from "../src/gfx/fx/head-clear";
 import { planHuBolt } from "../src/gfx/fx/hu-bolt";
 import { planHuCast } from "../src/gfx/fx/hu-fx";
 import { planHuPersist } from "../src/gfx/fx/hu-persist";
 import type { HuSheetInfo } from "../src/gfx/fx/hu-store";
 import { PBOLT_Y_OFFSET } from "../src/gfx/fx/pbolt-fx";
+import { QI_HALF_LEN } from "../src/gfx/fx/skill-fx";
 import { planVetChem, trongVetChem } from "../src/gfx/fx/vet-chem";
 import { PBOLT_RADIUS } from "../../server/src/systems/pbolt";
 import { shapeHits } from "../../server/src/systems/cast";
@@ -26,7 +38,7 @@ const GOC = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const PUB = resolve(GOC, "client/public");
 /** Điểm ảnh đậm hơn mức này mới tính là "thấy" (quầng nhạt thì không). */
 const DAM = 128;
-/** Số điểm ảnh của hình nằm trong hộp thân để người chơi coi là "đã chạm". */
+/** Số điểm ảnh của hình đè lên thân quái để người chơi coi là "đã chạm". */
 const CHAM_MIN = 24;
 const BUOC = 4;
 const HUONG = ["P", "XP", "X", "XT", "T", "LT", "L", "LP"]; // 0, 45, 90... độ, y xuống dưới
@@ -43,6 +55,8 @@ interface Than {
   x1: number;
   y0: number;
   y1: number;
+  /** Điểm thân thấy được (x, y xen kẽ), lấy cách 2 px mỗi chiều: mỗi điểm thay cho 4 điểm ảnh */
+  px: number[];
 }
 
 const docAnh = (p: string): Anh => decodePNG(readFileSync(p)) as Anh;
@@ -58,18 +72,20 @@ function moiThan(): Than[] {
       const o = f[ten(m.id)];
       if (!o || tim.has(m.id)) continue;
       anh ??= docAnh(png);
+      const px: number[] = [];
       let [x0, y0, x1, y1] = [1e9, 1e9, -1e9, -1e9];
       for (let y = 0; y < o.frame.h; y++)
         for (let x = 0; x < o.frame.w; x++) {
           if (anh.data[((o.frame.y + y) * anh.w + o.frame.x + x) * 4 + 3]! < DAM) continue;
           const wx = x + o.spriteSourceSize.x - o.sourceSize.w / 2;
           const wy = y + o.spriteSourceSize.y - o.sourceSize.h / 2;
+          if (x % 2 === 0 && y % 2 === 0) px.push(wx, wy);
           x0 = Math.min(x0, wx);
           x1 = Math.max(x1, wx + 1);
           y0 = Math.min(y0, wy);
           y1 = Math.max(y1, wy + 1);
         }
-      if (x1 > x0) tim.set(m.id, { ten: m.id, r: m.radius, x0, x1, y0, y1 });
+      if (x1 > x0) tim.set(m.id, { ten: m.id, r: m.radius, x0, x1, y0, y1, px });
     }
   };
   for (const d of readdirSync(resolve(PUB, "packs")).filter((n) => n.startsWith("atlas-")))
@@ -102,6 +118,23 @@ class MatNa {
     const i = Math.floor(x) + this.R;
     const j = Math.floor(y) + this.R;
     if (i >= 0 && j >= 0 && i < this.n && j < this.n) this.a[j * this.n + i] = 1;
+  }
+  /** Hình có phủ ít nhất `CHAM_MIN` điểm ảnh của THÂN quái `t` đứng ở (mx, my) không (hộp bao loại nhanh trước). */
+  cham(t: Than, mx: number, my: number): boolean {
+    if (this.dem(mx + t.x0, my + t.y0, mx + t.x1, my + t.y1) < CHAM_MIN) return false;
+    let k = 0;
+    for (let i = 0; i < t.px.length; i += 2) {
+      const x = Math.floor(mx + t.px[i]!) + this.R;
+      const y = Math.floor(my + t.px[i + 1]!) + this.R;
+      if (x < 0 || y < 0 || x >= this.n || y >= this.n || !this.a[y * this.n + x]) continue;
+      if ((k += 4) >= CHAM_MIN) return true;
+    }
+    return false;
+  }
+  lay(x: number, y: number): boolean {
+    const i = x + this.R;
+    const j = y + this.R;
+    return i >= 0 && j >= 0 && i < this.n && j < this.n && this.a[j * this.n + i] === 1;
   }
   dem(x0: number, y0: number, x1: number, y1: number): number {
     const m = this.n + 1;
@@ -157,11 +190,14 @@ function gop(anh: Anh, info: HuSheetInfo, tu: number, den: number): Uint8Array {
   return out;
 }
 
+/** Phép xét cũ của máy chủ: mục tiêu tròn bán kính `r` ở (tx, ty). */
 type Trung = (tx: number, ty: number, r: number) => boolean;
+/** Phép xét của hàm chung. */
+type TrungThan = (b: HitBody) => boolean;
 
 interface KetQua {
-  /** Theo cỡ quái: số chỗ hình chạm thân, số chỗ máy chủ xét trượt, số chỗ trượt nếu xét hộp thân */
-  quai: { cham: number; hut: number; hutThan: number }[];
+  /** Theo cỡ quái: số chỗ hình chạm thân, số chỗ máy chủ xét trượt, số chỗ trượt theo hàm chung */
+  quai: { cham: number; hut: number; hutChung: number }[];
   /** Hình lố ra ngoài vùng trúng (px): quá tầm / ngoài góc hay bề ngang */
   xa: number;
   ben: number;
@@ -201,17 +237,24 @@ function xaVung(v: MatNa): Float32Array {
 /** Giá trị lớn thứ `CHAM_MIN` (vài điểm ảnh lẻ không tính là lố). */
 const lonBo = (v: number[]) => (v.length <= CHAM_MIN ? 0 : v.sort((a, b) => b - a)[CHAM_MIN]!);
 
+/** Khác `undefined` thì `do1` chỉ gom mặt nạ + phép xét của từng hướng để vẽ ảnh, không đo. */
+let ghi: { mn: MatNa; chung: TrungThan }[] | undefined;
+
 /** `xaQua(x, y)`: điểm này có xa hơn tầm của chiêu không. */
 function do1(
   mn: MatNa,
   trung: Trung,
+  chung: TrungThan,
   xaQua: (x: number, y: number) => boolean,
   laCao: (x: number, y: number) => boolean = () => false,
 ): KetQua {
+  ghi?.push({ mn, chung });
+  if (ghi) return { quai: [], xa: 0, ben: 0, cao: 0 };
   const { R, n } = mn;
   const vung = new MatNa(R);
   for (let y = -R; y <= R; y++)
-    for (let x = -R; x <= R; x++) if (trung(x + 0.5, y + 0.5, 0)) vung.dat(x, y);
+    for (let x = -R; x <= R; x++)
+      if (chung({ x: x + 0.5, top: y + 0.5, bottom: y + 0.5, r: 0 })) vung.dat(x, y);
   const d = xaVung(vung);
   const xa: number[] = [];
   const ben: number[] = [];
@@ -224,13 +267,13 @@ function do1(
   }
   const L = R - 70;
   const quai = BA.map((t) => {
-    const q = { cham: 0, hut: 0, hutThan: 0 };
+    const q = { cham: 0, hut: 0, hutChung: 0 };
     for (let my = -L; my <= L; my += BUOC)
       for (let mx = -L; mx <= L; mx += BUOC) {
-        if (mn.dem(mx + t.x0, my + t.y0, mx + t.x1, my + t.y1) < CHAM_MIN) continue;
+        if (!mn.cham(t, mx, my)) continue;
         q.cham++;
         if (!trung(mx, my, t.r)) q.hut++;
-        if (vung.dem(mx + t.x0, my + t.y0, mx + t.x1, my + t.y1) === 0) q.hutThan++;
+        if (!chung(monsterBody(t.ten, mx, my, t.r))) q.hutChung++;
       }
     return q;
   });
@@ -277,6 +320,27 @@ function doChieu(def: SkillDef): Dong | undefined {
     const dat = vung || def.shape === "ground";
     if (!dat) mn.huong = a;
     let trung: Trung = (x, y, r) => shapeHits(def, 0, 0, a, x, y, r) > 0;
+    // hình có hướng: gốc chung với client; vùng đặt đất: đúng tâm vùng
+    const goc = attackOrigin(0, 0, a);
+    const luong =
+      (g: number, tamTia: number, rong: number, o = goc) =>
+      (b: HitBody) =>
+        bodyInBeam(b, o.x, o.y, g, tamTia, rong);
+    const tamX = Math.cos(a) * reach;
+    const tamY = Math.sin(a) * reach;
+    let chung: TrungThan = dat
+      ? (b) => bodyInCircle(b, tamX, tamY, def.range)
+      : def.shape === "cone"
+        ? (b) => bodyInSector(b, goc.x, goc.y, a, tam, def.arc ?? Math.PI)
+        : luong(a, tam, def.width ?? 0);
+    if (def.shape === "fan") {
+      const n = Math.max(1, def.count ?? 1);
+      const toa = def.arc ?? 0;
+      const tia = Array.from({ length: n }, (_, k) =>
+        luong(n === 1 ? a : a - toa / 2 + (toa * k) / (n - 1), tam, def.width ?? 0),
+      );
+      chung = (b) => tia.some((f) => f(b));
+    }
     if (vung) {
       const p = planHuPersist({ info, kind: def.shape, r: def.range, half: false });
       if (!p) return undefined;
@@ -316,6 +380,9 @@ function doChieu(def: SkillDef): Dong | undefined {
           inLen(mn, ds, Math.cos(g) * q, Math.sin(g) * q + PBOLT_Y_OFFSET);
         }
       }
+      // đạn vẽ cao 10 px so với đường bay của máy chủ (`PBOLT_Y_OFFSET`); gốc chung của đạn chờ lát L3
+      const f = tia.map((g) => luong(g, tam, 2 * PBOLT_RADIUS, { x: 0, y: PBOLT_Y_OFFSET }));
+      chung = (b) => f.some((k) => k(b));
       trung = (x, y, r) =>
         tia.some(
           (g) =>
@@ -345,17 +412,23 @@ function doChieu(def: SkillDef): Dong | undefined {
         p.x,
         p.y,
       );
+      if (def.shape === "dash") chung = luong(a, tam, 48);
       if (def.shape === "dash")
         // máy chủ quét 24 px hai bên đường lao (`DASH_HIT_RADIUS` ở cast.ts)
         trung = (x, y, r) =>
           shapeHits({ shape: "line", range: tam, width: 48 }, 0, 0, a, x, y, r) > 0;
     }
-    // vùng đặt đất / vùng tồn tại: "quá tầm" tính từ TÂM vùng; còn lại từ người đánh
-    const [ox, oy] = dat ? [Math.cos(a) * reach, Math.sin(a) * reach] : [0, 0];
+    // vùng đặt đất / vùng tồn tại: "quá tầm" tính từ TÂM vùng; còn lại từ gốc đòn
+    const [ox, oy] = dat
+      ? [tamX, tamY]
+      : def.shape === "bolt"
+        ? [0, PBOLT_Y_OFFSET]
+        : [goc.x, goc.y];
     const xaNhat = dat ? def.range : tam;
     return do1(
       mn,
       trung,
+      chung,
       (x, y) => Math.hypot(x - ox, y - oy) > xaNhat,
       (x, y) => dat && y < oy && Math.abs(x - ox) <= def.range,
     );
@@ -366,27 +439,28 @@ function doChieu(def: SkillDef): Dong | undefined {
     : undefined;
 }
 
-/** Đánh thường: lưỡi trăng khuyết (`fxSlash`), nâng 8 px + `headClear`; cả đường lưỡi quét nên tính lưỡi thôi, không tính phần trong. */
+/** Đánh thường: lưỡi trăng khuyết (`fxSlash`), gốc `attackOrigin`; cả đường lưỡi quét nên tính lưỡi thôi, không tính phần trong. */
 function doChem(): Dong {
   const { range, arc } = SKILLS.slash;
   const kq = HUONG.map((_, i) => {
     const a = gocCua(i);
     const mn = new MatNa(R0(range));
     const p = planVetChem(a, range, arc)!;
-    const nang = 8 + headClear(a);
+    const goc = attackOrigin(0, 0, a);
     for (let y = -range - 1; y <= range + 1; y++)
       for (let x = -range - 1; x <= range + 1; x++)
-        if (trongVetChem(p, x + 0.5, y + 0.5)) mn.dat(x, y - nang);
+        if (trongVetChem(p, x + 0.5, y + 0.5)) mn.dat(x + goc.x, y + goc.y);
     return do1(
       mn,
       (x, y, r) => shapeHits({ shape: "cone", range, arc }, 0, 0, a, x, y, r) > 0,
-      (x, y) => Math.hypot(x, y) > range,
+      (b) => bodyInSector(b, goc.x, goc.y, a, range, arc),
+      (x, y) => Math.hypot(x - goc.x, y - goc.y) > range,
     );
   });
   return { id: "slash", ten: "Đánh thường", hinh: "cone", kq };
 }
 
-/** Kiếm khí: ảnh `swordbeam` bay từ 0 tới hết tầm, tâm ảnh ở điểm bay, nâng 10 px. */
+/** Kiếm khí: ảnh `swordbeam` bay từ gốc đòn, MŨI ảnh dừng ở hết tầm (`QI_HALF_LEN`). */
 function doKiemKhi(): Dong {
   const { range, width } = SKILLS.sword;
   const atlas = JSON.parse(readFileSync(resolve(PUB, "assets/atlas.json"), "utf8")).frames;
@@ -394,16 +468,106 @@ function doKiemKhi(): Dong {
   const kq = HUONG.map((_, i) => {
     const a = gocCua(i);
     const mn = new MatNa(R0(range));
-    for (let d = -f.w / 2; d <= range + f.w / 2; d += 0.5)
+    mn.huong = a;
+    const goc = attackOrigin(0, 0, a);
+    for (let d = -f.w / 2; d <= range - QI_HALF_LEN + f.w / 2; d += 0.5)
       for (let e = -f.h / 2; e <= f.h / 2; e += 0.5)
-        mn.dat(Math.cos(a) * d - Math.sin(a) * e, Math.sin(a) * d + Math.cos(a) * e - 10);
+        mn.dat(
+          goc.x + Math.cos(a) * d - Math.sin(a) * e,
+          goc.y + Math.sin(a) * d + Math.cos(a) * e,
+        );
     return do1(
       mn,
       (x, y, r) => shapeHits({ shape: "line", range, width }, 0, 0, a, x, y, r) > 0,
-      (x, y) => Math.hypot(x, y) > range,
+      (b) => bodyInBeam(b, goc.x, goc.y, a, range, width),
+      (x, y) => Math.hypot(x - goc.x, y - goc.y) > range,
     );
   });
   return { id: "sword", ten: `Kiếm khí (ảnh ${f.w}x${f.h})`, hinh: "line", kq };
+}
+
+/** Ảnh RGB -> PNG. */
+function png(w: number, h: number, rgb: Uint8Array): Buffer {
+  const khoi = (ten: string, d: Buffer) => {
+    const b = Buffer.concat([Buffer.from(ten), d]);
+    const dai = Buffer.alloc(4);
+    const crc = Buffer.alloc(4);
+    dai.writeUInt32BE(d.length);
+    crc.writeUInt32BE(crc32(b));
+    return Buffer.concat([dai, b, crc]);
+  };
+  const dau = Buffer.alloc(13);
+  dau.writeUInt32BE(w, 0);
+  dau.writeUInt32BE(h, 4);
+  dau.set([8, 2, 0, 0, 0], 8);
+  const tho = Buffer.alloc(h * (1 + 3 * w));
+  for (let y = 0; y < h; y++)
+    tho.set(rgb.subarray(3 * w * y, 3 * w * (y + 1)), y * (1 + 3 * w) + 1);
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    khoi("IHDR", dau),
+    khoi("IDAT", deflateSync(tho)),
+    khoi("IEND", Buffer.alloc(0)),
+  ]);
+}
+
+/**
+ * Mỗi hàng một đòn × một cỡ quái, tám cột tám hướng. Xanh lá = vùng trúng của hàm chung; vàng = hiệu ứng (đỏ = phần nằm ngoài vùng); xám = quái đứng ở chỗ XA nhất còn trúng theo hướng đó;
+ * chấm trắng = chân người đánh.
+ */
+function veAnh(tep: string) {
+  const hang: [() => unknown, Than, number][] = [
+    [doChem, BA[0]!, 1],
+    [doChem, BA[1]!, 1],
+    [doChem, BA[2]!, 1],
+    [doKiemKhi, BA[1]!, 3],
+    [() => doChieu(SKILL_BY_ID.bach_kim_trao!), BA[1]!, 2],
+    [() => doChieu(SKILL_BY_ID.huyen_bang_chi!), BA[1]!, 3],
+    [() => doChieu(SKILL_BY_ID.van_kiem_quy_phong!), BA[1]!, 3],
+    [() => doChieu(SKILL_BY_ID.van_thach_tran!), BA[1]!, 2],
+  ];
+  const O = 240;
+  const W = O * 8;
+  const rgb = new Uint8Array(3 * W * O * hang.length).fill(38);
+  hang.forEach(([lam, quai, thu], h) => {
+    ghi = [];
+    lam();
+    ghi.forEach(({ mn, chung }, cot) => {
+      const a = gocCua(cot);
+      const trungO = (t: number) =>
+        chung(monsterBody(quai.ten, Math.cos(a) * t, Math.sin(a) * t, quai.r));
+      let xa = mn.R;
+      while (xa > 0 && !trungO(xa)) xa--;
+      const than = new Set<string>();
+      for (let i = 0; i < quai.px.length; i += 2) {
+        const x = Math.floor((quai.px[i]! + Math.cos(a) * xa) / thu);
+        const y = Math.floor((quai.px[i + 1]! + Math.sin(a) * xa) / thu);
+        for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1]]) than.add(`${x + u!},${y + v!}`); // prettier-ignore
+      }
+      for (let j = 1; j < O; j++)
+        for (let i = 1; i < O; i++) {
+          const ox = i - O / 2;
+          const oy = j - O / 2;
+          const x = ox * thu;
+          const y = oy * thu;
+          const trong = chung({ x: x + 0.5, top: y + 0.5, bottom: y + 0.5, r: 0 });
+          const hinh = mn.lay(x, y);
+          let m = trong ? [46, 104, 62] : [38, 42, 48];
+          if (than.has(`${ox},${oy}`)) m = trong ? [150, 178, 158] : [140, 146, 158];
+          if (hinh) m = trong ? [242, 206, 92] : [226, 84, 70];
+          if (Math.abs(ox) <= 1 && Math.abs(oy) <= 1) m = [255, 255, 255];
+          rgb.set(m, 3 * ((h * O + j) * W + cot * O + i));
+        }
+    });
+  });
+  ghi = undefined;
+  writeFileSync(tep, png(W, O * hang.length, rgb));
+}
+
+const iAnh = process.argv.indexOf("--anh");
+if (iAnh > 0 && process.argv[iAnh + 1]) {
+  veAnh(process.argv[iAnh + 1]!);
+  process.exit(0);
 }
 
 const dong: Dong[] = [doChem(), doKiemKhi()];
@@ -414,7 +578,7 @@ for (const id of Object.keys(man).sort()) {
 }
 
 const lon = (d: Dong, f: "xa" | "ben" | "cao") => Math.max(...d.kq.map((k) => k[f]));
-const pct = (d: Dong, f: "hut" | "hutThan", co: number) => {
+const pct = (d: Dong, f: "hut" | "hutChung", co: number) => {
   const c = d.kq.reduce((s, k) => s + k.quai[co]!.cham, 0);
   return c ? Math.round((100 * d.kq.reduce((s, k) => s + k.quai[co]![f], 0)) / c) : 0;
 };
@@ -422,19 +586,19 @@ const huong = (d: Dong, f: "xa" | "ben" | "cao") => {
   const m = lon(d, f);
   return m < 1 ? "0" : `${Math.round(m)} (${HUONG[d.kq.findIndex((k) => k[f] === m)]})`;
 };
-const ba = (d: Dong, f: "hut" | "hutThan") => [0, 1, 2].map((c) => pct(d, f, c)).join(" / ");
+const ba = (d: Dong, f: "hut" | "hutChung") => [0, 1, 2].map((c) => pct(d, f, c)).join(" / ");
 const ra: string[] = [];
 ra.push(
   `Ba cỡ quái: ${BA.map((t) => `${t.ten} (bán kính ${t.r}, thân ngang ${t.x0}..${t.x1}, dọc ${t.y0}..${t.y1})`).join("; ")}.`,
   "",
-  "| Chiêu | Hình | Lố quá tầm (px, hướng tệ nhất) | Lố ngoài góc / bề ngang (px, hướng) | Dựng cao (px) | Hụt hiện nay, % (nhỏ / vừa / trùm) | Hụt nếu xét theo thân, % |",
+  "| Chiêu | Hình | Lố quá tầm (px, hướng tệ nhất) | Lố ngoài góc / bề ngang (px, hướng) | Dựng cao (px) | Hụt (cũ), % (nhỏ / vừa / trùm) | Hụt (hàm chung), % |",
   "| --- | --- | --- | --- | --- | --- | --- |",
 );
 const tong = (d: Dong) => Math.max(lon(d, "xa"), lon(d, "ben"));
 dong.sort((a, b) => tong(b) - tong(a) || (a.id < b.id ? -1 : 1));
 for (const d of dong)
   ra.push(
-    `| ${d.ten} (\`${d.id}\`) | ${d.hinh} | ${huong(d, "xa")} | ${huong(d, "ben")} | ${Math.round(lon(d, "cao"))} | ${ba(d, "hut")} | ${ba(d, "hutThan")} |`,
+    `| ${d.ten} (\`${d.id}\`) | ${d.hinh} | ${huong(d, "xa")} | ${huong(d, "ben")} | ${Math.round(lon(d, "cao"))} | ${ba(d, "hut")} | ${ba(d, "hutChung")} |`,
   );
 const md = ra.join("\n") + "\n";
 const i = process.argv.indexOf("--md");

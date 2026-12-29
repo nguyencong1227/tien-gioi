@@ -1,9 +1,11 @@
+import fs from "node:fs";
+import { ATTACK_LIFT, attackOrigin } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
 import {
   QI_MAX_POINTS,
   QI_STEP_PX,
   QI_TRAVEL_MS,
-  QI_Y_OFFSET,
+  QI_HALF_LEN,
   planSlashEdges,
   planSwordBeam,
   qiPointsFor,
@@ -34,7 +36,7 @@ describe("gfx/fx: planSwordBeam", () => {
     expect(qi.length).toBe(Math.min(QI_MAX_POINTS, Math.ceil(260 / QI_STEP_PX)));
     expect(tip.length).toBe(1);
     expect(tip[0].x).toBeCloseTo(360, 6);
-    expect(tip[0].y).toBeCloseTo(200 + QI_Y_OFFSET, 6);
+    expect(tip[0].y).toBeCloseTo(200 - ATTACK_LIFT, 6);
     expect(tip[0].delayMs).toBe(QI_TRAVEL_MS);
     for (let i = 0; i < qi.length; i++) {
       expect(qi[i].x).toBeGreaterThan(100); // không chồng lên nhân vật
@@ -60,10 +62,20 @@ describe("gfx/fx: planSwordBeam", () => {
     const a = Math.PI / 3;
     const tip = planSwordBeam(0, 0, a, 100, true, 0).find((p) => p.recipe === "sword-tip")!;
     expect(tip.x).toBeCloseTo(Math.cos(a) * 100, 6);
-    expect(tip.y).toBeCloseTo(QI_Y_OFFSET + Math.sin(a) * 100, 6);
+    expect(tip.y).toBeCloseTo(-ATTACK_LIFT + Math.sin(a) * 100, 6);
     expect(planSwordBeam(0, 0, 0, 10, true, 0).filter((p) => p.recipe === "sword-qi").length).toBe(
       1,
     );
+  });
+
+  it("nhìn thẳng lên: mũi cách GỐC ĐÒN đúng một tầm (mục 128); `QI_HALF_LEN` = nửa ảnh `swordbeam` trong atlas", () => {
+    const o = attackOrigin(50, 90, -Math.PI / 2);
+    const tip = planSwordBeam(50, 90, -Math.PI / 2, 260, true, 0).at(-1)!;
+    expect(o.y - tip.y).toBeCloseTo(260, 6);
+    const atlas = JSON.parse(
+      fs.readFileSync(new URL("../../../public/assets/atlas.json", import.meta.url), "utf8"),
+    ) as { frames: Record<string, { sourceSize: { w: number } }> };
+    expect(QI_HALF_LEN).toBe(atlas.frames.swordbeam!.sourceSize.w / 2);
   });
 
   it("dữ liệu hỏng (NaN, tầm <= 0) thì không phát gì; mọi công thức được chọn có trong sổ", () => {
@@ -83,10 +95,10 @@ describe("gfx/fx: planSlashEdges", () => {
       expect(p.recipe).toBe("slash-edge");
       expect(p.delayMs).toBe(0);
       expect(p.priority).toBe(2);
-      expect(Math.hypot(p.x, p.y + 8)).toBeCloseTo(64 * 0.9, 6);
+      expect(Math.hypot(p.x, p.y)).toBeCloseTo(64 * 0.9, 6);
     }
     expect(pts[0].x).toBeCloseTo(pts[1].x, 6); // đối xứng qua trục chém (hướng 0)
-    expect(pts[0].y + 8).toBeCloseTo(-(pts[1].y + 8), 6);
+    expect(pts[0].y).toBeCloseTo(-pts[1].y, 6);
     expect(planSlashEdges(0, 0, 0, 64, arc, false, 0)[0].priority).toBe(1);
     expect(planSlashEdges(0, 0, 0, 0, arc, true, 0)).toEqual([]);
   });

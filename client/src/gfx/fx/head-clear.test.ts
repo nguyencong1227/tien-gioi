@@ -5,9 +5,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { SkillDef } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
+import { ATTACK_LIFT, attackOrigin } from "@tien-gioi/shared";
 import { CAST_Y_OFFSET, planCastFx } from "./cast-fx";
 import { HEAD_CLEAR_FROM, HEAD_CLEAR_FULL, HEAD_CLEAR_MAX, headClear } from "./head-clear";
-import { HU_ANCHOR_LIFT, planHuCast, type HuCastInput } from "./hu-fx";
+import { planHuCast, type HuCastInput } from "./hu-fx";
 
 const UP = -Math.PI / 2;
 
@@ -60,8 +61,8 @@ const sk = (over: Partial<SkillDef>): SkillDef =>
   }) as SkillDef;
 const goc = (def: SkillDef, angle: number) =>
   planCastFx({ skill: def, x: 300, y: 400, angle, range: 120, mine: true, emitterBudget: 40 });
-/** Gốc hạt không nâng: chân + CAST_Y_OFFSET. */
-const GOC = 400 + CAST_Y_OFFSET;
+/** Gốc hạt của hình có hướng khi không nhìn lên. */
+const GOC = 400 - ATTACK_LIFT;
 
 describe("planCastFx: nhìn lên nâng gốc hạt của hình có hướng", () => {
   it("nón: điểm giữa trước mặt nhìn thẳng lên = gốc đã nâng HEAD_CLEAR_MAX trừ 0,7 tầm; nhìn xuống / ngang giữ gốc cũ (không nâng)", () => {
@@ -95,11 +96,11 @@ describe("planCastFx: nhìn lên nâng gốc hạt của hình có hướng", ()
   });
 
   it("`self`, vùng đặt đất và vòng (`nova`) KHÔNG nâng dù nhìn lên", () => {
-    expect(goc(sk({ shape: "self" }), UP)[0]!.y).toBe(GOC);
-    // ground: tâm cách người dùng `reach` theo hướng, KHÔNG cộng thêm nâng
-    expect(goc(sk({ shape: "ground", reach: 60 }), UP)[0]!.y).toBeCloseTo(GOC - 60, 6);
+    expect(goc(sk({ shape: "self" }), UP)[0]!.y).toBe(400 + CAST_Y_OFFSET);
+    // ground: ĐÚNG tâm vùng máy chủ xét (cách người dùng `reach` theo hướng), không nâng (mục 128)
+    expect(goc(sk({ shape: "ground", reach: 60 }), UP)[0]!.y).toBeCloseTo(400 - 60, 6);
     const nova = goc(sk({ shape: "nova" }), UP).map((p) => p.y);
-    expect(nova.reduce((a, b) => a + b, 0) / nova.length).toBeCloseTo(GOC, 6);
+    expect(nova.reduce((a, b) => a + b, 0) / nova.length).toBeCloseTo(400 + CAST_Y_OFFSET, 6);
   });
 });
 
@@ -129,34 +130,59 @@ describe("planHuCast: nhìn lên nâng gốc hình HU có hướng", () => {
     for (const shape of ["cone", "line", "fan", "dash"]) {
       const len = hu(shape, UP)!;
       const ngang = hu(shape, 0)!;
-      expect(ngang.y, shape).toBe(200 - HU_ANCHOR_LIFT);
-      expect(len.y, shape).toBe(200 - HU_ANCHOR_LIFT - HEAD_CLEAR_MAX);
+      expect(ngang.y, shape).toBe(200 - ATTACK_LIFT);
+      expect(len.y, shape).toBe(200 - ATTACK_LIFT - HEAD_CLEAR_MAX);
       expect(len.x, shape).toBe(100);
     }
   });
 
   it("vùng đặt đất (`ground`) và quanh người (`self`) không nâng; ground vẫn cách người dùng `reach` theo hướng", () => {
     const g = hu("ground", UP)!;
-    expect(g.y).toBeCloseTo(200 - HU_ANCHOR_LIFT + Math.sin(UP) * 60, 6);
+    expect(g.y).toBeCloseTo(200 + Math.sin(UP) * 60, 6);
     expect(hu("self", UP)!.y).toBe(200);
   });
 
   it("chéo lên nâng một phần (giữa 0 và tối đa)", () => {
     const y = hu("cone", -Math.PI / 3)!.y;
-    expect(y).toBeLessThan(200 - HU_ANCHOR_LIFT);
-    expect(y).toBeGreaterThan(200 - HU_ANCHOR_LIFT - HEAD_CLEAR_MAX - 1e-9);
+    expect(y).toBeLessThan(200 - ATTACK_LIFT);
+    expect(y).toBeGreaterThan(200 - ATTACK_LIFT - HEAD_CLEAR_MAX - 1e-9);
+  });
+});
+
+describe("mục 128: client vẽ từ ĐÚNG gốc máy chủ xét trúng", () => {
+  it("tám hướng: neo hình HU và gốc hạt của mọi hình có hướng = `attackOrigin`", () => {
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4;
+      const o = attackOrigin(100, 200, a);
+      for (const shape of ["cone", "line", "fan", "dash"]) {
+        const p = hu(shape, a)!;
+        expect([p.x, p.y], `${shape} ${k}`).toEqual([o.x, o.y]);
+      }
+      const hat = goc(sk({ shape: "line" }), a);
+      const cuoi = hat[hat.length - 1]!;
+      const g = attackOrigin(300, 400, a);
+      expect(Math.hypot(cuoi.x - g.x, cuoi.y - g.y), `hạt ${k}`).toBeCloseTo(120, 6);
+    }
   });
 });
 
 describe("canh nối: vệt chém ở WorldScene", () => {
-  it("`fxSlash` nâng vệt VÀ tia lửa hai đầu cung bằng `headClear(angle)`", () => {
+  it("`fxSlash` và `fxSword` mọc từ `attackOrigin` (cùng gốc với máy chủ), mũi kiếm khí dừng đúng tầm", () => {
     const here = path.dirname(fileURLToPath(import.meta.url));
     const scene = fs.readFileSync(path.join(here, "../../scenes/WorldScene.ts"), "utf8");
-    const i = scene.indexOf("private fxSlash(");
-    expect(i).toBeGreaterThan(0);
-    const fn = scene.slice(i, i + 2400);
-    expect(fn).toContain("const nang = headClear(angle);");
-    expect(fn).toContain("g.setPosition(x, y - 8 - nang)");
-    expect(fn).toMatch(/planSlashEdges\(\s*x,\s*y - nang,/);
+    const than = (ten: string) => {
+      const i = scene.indexOf(`private ${ten}(`);
+      expect(i, ten).toBeGreaterThan(0);
+      return scene.slice(i, scene.indexOf("\n  }\n", i));
+    };
+    const chem = than("fxSlash");
+    expect(chem).toContain("const goc = attackOrigin(x, y, angle);");
+    expect(chem).toContain("g.setPosition(goc.x, goc.y)");
+    expect(chem).toMatch(/planSlashEdges\(\s*goc\.x,\s*goc\.y,/);
+    const khi = than("fxSword");
+    expect(khi).toContain("const goc = attackOrigin(x, y, angle);");
+    expect(khi).toContain("s.setPosition(goc.x, goc.y)");
+    expect(khi).toMatch(/x0: goc\.x,\s*y0: goc\.y,/);
+    expect(khi.match(/Math\.max\(0, range - QI_HALF_LEN\)/g)).toHaveLength(2);
   });
 });

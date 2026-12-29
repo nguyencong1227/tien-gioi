@@ -1,11 +1,10 @@
 // Đặt hình chiêu HU tức thời (#2869 L2a): công thức vị trí / xoay / tỉ lệ, bậc Thấp, đầu vào lạ, và kiểm trên CẢ tờ thật (128) (không tờ nào cho tỉ lệ ngoài khoảng cho phép hay vượt tầm thật).
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
-import { LEARNABLE_SKILLS } from "@tien-gioi/shared";
+import { ATTACK_LIFT, LEARNABLE_SKILLS } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
 import {
   castFacesLeft,
-  HU_ANCHOR_LIFT,
   HU_FRAME_MS,
   HU_IMMEDIATE_SHAPES,
   HU_LOW_LINEAR,
@@ -71,7 +70,7 @@ describe("hu-fx: hình tức thời", () => {
     for (const shape of ["cone", "line", "fan", "dash"]) {
       const p = planHuCast(base({ shape, angle: Math.PI / 2 }))!;
       expect(p.x, shape).toBeCloseTo(100);
-      expect(p.y, shape).toBeCloseTo(200 - HU_ANCHOR_LIFT);
+      expect(p.y, shape).toBeCloseTo(200 - ATTACK_LIFT);
       expect(p.rotation, shape).toBeCloseTo(Math.PI / 2);
       expect([p.originX, p.originY], shape).toEqual([10 / 200, 50 / 100]);
       expect(p.frames).toBe(8);
@@ -93,17 +92,17 @@ describe("hu-fx: hình tức thời", () => {
       base({ shape: "ground", info: i, angle: Math.PI / 2, reach: 120, range: 120 + 100 }),
     )!;
     expect(p.x).toBeCloseTo(100);
-    expect(p.y).toBeCloseTo(200 - HU_ANCHOR_LIFT + 120);
+    expect(p.y).toBeCloseTo(200 + 120);
     expect(p.rotation).toBe(0);
     expect(p.scale).toBeCloseTo(1); // bán kính thật 100 / nửa cạnh 100
     // cả hai trục: góc 0 (chỉ x đổi) và góc chéo (cả hai)
     const g0 = planHuCast(base({ shape: "ground", info: i, angle: 0, reach: 120, range: 220 }))!;
-    expect([g0.x, g0.y]).toEqual([100 + 120, 200 - HU_ANCHOR_LIFT]);
+    expect([g0.x, g0.y]).toEqual([100 + 120, 200]);
     const gc = planHuCast(
       base({ shape: "ground", info: i, angle: Math.PI / 4, reach: 100, range: 200 }),
     )!;
     expect(gc.x).toBeCloseTo(100 + 100 * Math.SQRT1_2);
-    expect(gc.y).toBeCloseTo(200 - HU_ANCHOR_LIFT + 100 * Math.SQRT1_2);
+    expect(gc.y).toBeCloseTo(200 + 100 * Math.SQRT1_2);
     const to = planHuCast(base({ shape: "ground", info: i, reach: 0, range: 150 }))!;
     expect(to.scale).toBeCloseTo(1.5);
     const nho = planHuCast(base({ shape: "ground", info: i, reach: 100, range: 150 }))!;

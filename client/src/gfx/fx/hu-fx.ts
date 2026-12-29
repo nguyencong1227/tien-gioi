@@ -10,9 +10,9 @@
  *  - Tỉ lệ KHỚP BỀ RỘNG THỰC của tờ với tầm THẬT máy chủ tính: tỉ lệ = tầm thật / bề rộng tờ kể từ neo (kẹp `HU_SCALE_MIN..MAX`), nên hình không vượt tầm máy chủ gửi
  *    (đo trên 93 tờ: bề rộng / tầm danh nghĩa lệch từ 0,47 tới 1,32; cone vẽ thừa ~20 %). Nhờ kẹp, tờ ngắn hơn tầm quá 1,5 lần chỉ phủ tới đâu hay tới đó, không phóng quá.
  *    Bậc Thấp nạp nửa độ phân giải nên phóng thêm gấp đôi để cỡ trên màn không đổi.
- * Cao độ chiều dọc: ngoài `self`, neo đặt lệch lên `HU_ANCHOR_LIFT` so với chân (như điểm xuất phát hạt `CAST_Y_OFFSET`: giữa thân).
+ * Cao độ chiều dọc (mục 128): hình có hướng neo ở `attackOrigin`, `ground` neo ở đúng tâm vùng, `self` ở chân: đều trùng chỗ máy chủ xét trúng.
  */
-import { headClear } from "./head-clear";
+import { attackOrigin } from "@tien-gioi/shared";
 import type { HuSheetInfo } from "./hu-store";
 
 /** Hình do L2a phát (tức thời). */
@@ -31,8 +31,6 @@ export const isHuImmediate = (shape: unknown): boolean =>
 /** Kẹp tỉ lệ theo tầm thật / tầm danh nghĩa: không thu quá nhỏ (mất hình), không phóng quá lớn (mờ, nói quá tầm). */
 export const HU_SCALE_MIN = 0.5;
 export const HU_SCALE_MAX = 1.5;
-/** Neo (trừ `self`) lệch lên so với chân người dùng (px), khớp `CAST_Y_OFFSET` của hạt. */
-export const HU_ANCHOR_LIFT = 10;
 /** Thời gian một khung (ms): 12,5 khung / giây, tờ 7-10 khung phát hết trong 0,56-0,8 giây. */
 export const HU_FRAME_MS = 80;
 
@@ -111,10 +109,8 @@ export function planHuCast(input: HuCastInput): HuPlacement | undefined {
   // gốc (origin) theo cỡ khung ĐÃ nạp: neo / cỡ nguyên (tỉ lệ này không đổi khi nửa độ phân giải)
   const originX = info.neo[0] / info.w;
   const originY = info.neo[1] / info.h;
-  // nhìn LÊN thì gốc hình có hướng nâng thêm `headClear` để hình nằm trước mặt, trên đầu, không bị đầu / tóc che (mục 106.4); vùng đặt đất và quanh người không nâng
   const coHuong = shape === "cone" || shape === "line" || shape === "fan" || shape === "dash";
-  const nang = coHuong ? headClear(angle) : 0;
-  const gy = shape === "self" ? y : y - HU_ANCHOR_LIFT - nang;
+  const gy = coHuong ? attackOrigin(x, y, angle).y : y;
   const cx = shape === "ground" ? x + Math.cos(angle) * reach : x;
   const cy = shape === "ground" ? gy + Math.sin(angle) * reach : gy;
   if (info.dung === true && coHuong) {

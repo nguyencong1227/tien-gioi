@@ -27,7 +27,6 @@ import { loadWarnArt, makeWarnImage } from "../gfx/fx/warn-art";
 import { WARN_MAX_MS } from "../gfx/fx/telegraph";
 import { PBoltLayer } from "../gfx/fx/pbolt-layer";
 import { WindupLayer, type WindupWatchResult } from "../gfx/fx/windup-layer";
-import { headClear } from "../gfx/fx/head-clear";
 import { PersistLayer, type PersistAnchor } from "../gfx/fx/persist-layer";
 import { browserHuIoDeps, createHuTextureIo } from "../gfx/fx/hu-io";
 import { CtLayer } from "../gfx/fx/ct-layer";
@@ -44,6 +43,7 @@ import { recipeIds } from "../gfx/fx/recipes";
 import {
   planSlashEdges,
   planSwordBeam,
+  QI_HALF_LEN,
   qiPointsFor,
   slashEdgesFor,
   type FxPoint,
@@ -232,6 +232,7 @@ import { cameraBoundsFor, fitZoom, toCssPoint } from "../gfx/scale";
 import Phaser from "phaser";
 import type { Room } from "colyseus.js";
 import {
+  attackOrigin,
   TILE,
   TICK_MS,
   PLAYER_RADIUS,
@@ -7056,9 +7057,9 @@ export class WorldScene extends Phaser.Scene {
   private fxSlash(x: number, y: number, angle: number, color: number, scale = 1, mine = false) {
     const g = this.slashPool.pop() ?? this.add.graphics();
     g.clear();
-    // nhìn LÊN thì vệt nâng thêm `headClear` để nằm trước mặt, trên đầu (mục 106.4)
-    const nang = headClear(angle);
-    g.setPosition(x, y - 8 - nang)
+    // cùng gốc với phép xét trúng của máy chủ (mục 128); nhìn lên thì gốc cao hơn đầu (mục 106.4)
+    const goc = attackOrigin(x, y, angle);
+    g.setPosition(goc.x, goc.y)
       .setDepth(y + 1)
       .setAlpha(1)
       .setScale(1)
@@ -7077,8 +7078,8 @@ export class WorldScene extends Phaser.Scene {
     if (scale >= 1)
       this.playFxPoints(
         planSlashEdges(
-          x,
-          y - nang,
+          goc.x,
+          goc.y,
           angle,
           SKILLS.slash.range,
           SKILLS.slash.arc,
@@ -7237,10 +7238,11 @@ export class WorldScene extends Phaser.Scene {
     tint = 0xffffff,
     mine = false,
   ) {
+    const goc = attackOrigin(x, y, angle);
     const s =
       this.swordPool.pop() ??
-      this.add.image(x, y - 10, "swordbeam").setBlendMode(Phaser.BlendModes.ADD);
-    s.setPosition(x, y - 10)
+      this.add.image(goc.x, goc.y, "swordbeam").setBlendMode(Phaser.BlendModes.ADD);
+    s.setPosition(goc.x, goc.y)
       .setRotation(angle)
       .setDepth(fxLayerDepth(this.map.worldH, "add")) // cùng nhóm cộng sáng với hạt: không chen một lần đổi hoà trộn
       .setAlpha(1)
@@ -7249,10 +7251,10 @@ export class WorldScene extends Phaser.Scene {
     else s.clearTint();
     this.activeSwords.push({
       img: s,
-      x0: x,
-      y0: y - 10,
-      dx: Math.cos(angle) * range,
-      dy: Math.sin(angle) * range,
+      x0: goc.x,
+      y0: goc.y,
+      dx: Math.cos(angle) * Math.max(0, range - QI_HALF_LEN), // mũi ảnh dừng đúng tầm
+      dy: Math.sin(angle) * Math.max(0, range - QI_HALF_LEN),
       start: this.time.now,
     });
     // Tia sáng rải dọc đường bay + nổ ở mũi (gfx/fx/skill-fx.ts), trễ theo thời gian bay của ảnh kiếm khí
