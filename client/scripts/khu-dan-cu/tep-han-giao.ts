@@ -8,7 +8,7 @@ import { writeFileSync } from "node:fs";
 import process from "node:process";
 import { formatTiledJson, type TiledMap } from "@tien-gioi/shared";
 import type { Hop } from "./bo-cuc";
-import * as P from "./phac-han-giao";
+import * as P from "./phac-han-giao-rong";
 
 /** Điểm ảnh mỗi ô trong tệp Tiled (nửa `TILE` của game). */
 const O = 16;
@@ -74,7 +74,7 @@ export function tepBanDo(): TiledMap {
         type: "objectgroup",
         name: "objects",
         objects: [
-          { id: 1, name: "town", class: "town", x: 104.5 * O, y: 90.5 * O, point: true, properties: [chu("r", 5)] }, // prettier-ignore
+          { id: 1, name: "town", class: "town", x: (P.OX + 104.5) * O, y: (P.OY + 90.5) * O, point: true, properties: [chu("r", 5)] }, // prettier-ignore
           {
             id: 10,
             name: "han_giao_linh_nam",
