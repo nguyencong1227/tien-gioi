@@ -1,11 +1,12 @@
 // Đồ cảnh cho năm khu mới của Lạc Hà mở rộng (QUYET_DINH_M3 mục 131, #3483): vườn đào, hồ sen, đồi đá, cổ miếu, rừng hoè.
 // CHỜ người dùng duyệt bố cục (KC-28/29) và hình: game chưa đọc, không tờ nào vào `client/public/`.
-// Chỉ vẽ món Lạc Hà CHƯA có; đào, hoè, tùng, đá, lau nhỏ dùng lại `HINH` của `lac-ha.mjs`. Cỡ theo px nhìn (ô 16), game phóng x2; mọi điểm ảnh đặc hẳn.
+// Điện, lư hương, tượng, đèn của miếu và khóm sen trên hồ là của J (`khu-dan-cu/do-mieu.mjs`). Chỉ vẽ món Lạc Hà CHƯA có; đào, hoè, tùng, đá, lau nhỏ dùng lại `HINH` của `lac-ha.mjs`. Cỡ theo px nhìn (ô 16), game phóng x2; mọi điểm ảnh đặc hẳn.
 import { bam, tong, Tranh, tron } from "../net.mjs";
-import { kho } from "./ho-lam-hai.mjs";
+import { DA as DA_MIEU } from "../../ky-canh/do-tran.mjs";
+import { KIEU } from "../../khu-dan-cu/nha.mjs";
 import { phan, vo } from "./u-hung-linh.mjs";
 
-const { abs, ceil, floor, hypot, max, min, PI, round, sin, sqrt } = Math;
+const { abs, ceil, floor, hypot, max, min, round, sin, sqrt } = Math;
 const VIEN = 0x1e1a1c;
 const NEN_TOI = 0x5c8244;
 const GO = [0x2c1c1a, 0x4a322a, 0x70503c, 0x987454, 0xc49e76];
@@ -14,11 +15,11 @@ const RA = [0x5a4020, 0x86642e, 0xb08c44, 0xd2b066, 0xecd498]; // rạ, nan tre 
 const REU = [0x2c4a24, 0x46702e, 0x6a983c, 0x98c058, 0xcce488];
 const LA = [0x24441f, 0x35642a, 0x4f8638, 0x76a84a, 0xa8cc68, 0xd2e894];
 const DA = [0x3a363a, 0x5c5856, 0x827c74, 0xa8a096, 0xcac2b4, 0xeae4d6];
-const NGOI = [0x343842, 0x505662, 0x727a86, 0x98a2aa, 0xc2cacc];
+// cùng bảng màu với nhà trong trấn và đồ miếu của J (`khu-dan-cu/do-mieu.mjs`)
+const { NGOI } = KIEU.lac_ha;
 const VOI = [0x74685c, 0x9c8e7c, 0xc4b69e, 0xe0d4bc, 0xf2ead6]; // tường vôi ố
-const SON = [0x4e2420, 0x7c3a30, 0xa45444, 0xc47a62]; // cột sơn đỏ bạc màu
-const DONG = [0x26302c, 0x3e4e44, 0x5e7662, 0x86a084, 0xb8ccaa]; // đồng gỉ xanh
 const LA_SEN = [0x1f4a3c, 0x2f6a4c, 0x468a5c, 0x68a870, 0x98c88c, 0xc8e4b0];
+const DM = [DA_MIEU[0], DA_MIEU[1], DA_MIEU[2], DA_MIEU[3], DA_MIEU[4], 0xe6eae2]; // đá miếu: lạnh hơn đá đồi
 const DAO = [
   [0x7e3050, 0xb84e78, 0xe47ca0, 0xf6a6be, 0xfcd2de, 0xfff2f2],
   [0x8a7068, 0xb89e8e, 0xdcc8b2, 0xf2e6d2, 0xfcf8ec, 0xffffff],
@@ -277,28 +278,6 @@ function choiVuon() {
 }
 
 // ------------------------------------------------------------------ HỒ SEN (nằm trên ô nước)
-/** Một lá sen nổi: đĩa dẹt khuyết một khía, gân toả, mép dưới có bóng nước. */
-function laSen(v, cx, cy, rx, ry, hat) {
-  const khia = bam(hat, 3) * PI * 2;
-  for (let y = floor(cy - ry); y <= cy + ry + 1; y++)
-    for (let x = floor(cx - rx); x <= cx + rx; x++) {
-      const [a, b] = [(x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry];
-      const q = hypot(a, b);
-      if (q > 1) {
-        if (hypot(a, (y - 0.5 - cy) / ry) < 1 && !v.dac(x, y)) v.px(x, y, 0x3a6c80);
-        continue;
-      }
-      const g = Math.atan2(b, a);
-      const lech = abs(Math.atan2(sin(g - khia), Math.cos(g - khia)));
-      if (lech < 0.26 && q > 0.25) {
-        if (!v.dac(x, y)) v.px(x, y, 0x3a6c80);
-        continue;
-      }
-      const gan = abs(sin((g - khia) * 3.5)) < 0.17 && q > 0.2;
-      const l = q < 0.16 ? 0.9 : q > 0.84 ? (b < 0 ? 0.8 : 0.3) : 0.6 - a * 0.1 - b * 0.16 + (gan ? 0.17 : 0); // prettier-ignore
-      v.px(x, y, tong(LA_SEN, l));
-    }
-}
 /** Lá đứng: vươn khỏi nước trên cuống, loe như cái ô. */
 function laDung(v, x, y, day, r) {
   v.net([[x, y + 1], [x + 1, day]], LA_SEN[1]); // prettier-ignore
@@ -333,40 +312,6 @@ function hoaSen(v, x, y, day, H, no) {
       ),
     { vien: tron(H[0], VIEN, 0.35) },
   );
-}
-/** Cụm sen dày: lá nổi, lá đứng, hoa cao thấp. */
-function senNoi(m, d) {
-  const v = new Tranh(32, 32);
-  const H = DAO[m];
-  const NOI = [
-    [[8, 22, 7, 4], [23, 25, 7.4, 4.2], [15, 28, 5, 2.8], [25, 17, 5.4, 3], [13, 15.4, 5, 2.8]],
-    [[10, 26, 8, 4.4], [24, 21, 7, 4], [23, 28, 5, 2.8], [8, 17, 6, 3.2], [18, 14, 4.6, 2.6]],
-    [[16, 26, 9, 5], [5.6, 20, 5, 2.8], [26, 19, 5.4, 3], [15, 16, 5.6, 3]],
-  ][d]; // prettier-ignore
-  [...NOI].sort((a, b) => a[1] - b[1]).forEach((l, i) => laSen(v, ...l, i + d * 7));
-  const DUNG = [
-    [[21, 11, 20, 5], [7, 14, 21, 5]],
-    [[12, 9, 18, 5.4], [25, 13, 22, 4.6]],
-    [[8, 11, 19, 5], [23, 9, 18, 5], [15, 18, 25, 4.6]],
-  ][d]; // prettier-ignore
-  for (const l of DUNG) laDung(v, ...l);
-  const BONG = [
-    [[14, 9, 20, 2], [27, 17, 23, 1], [3, 22, 25, 0]],
-    [[19, 17, 25, 2], [5, 11, 19, 1], [28, 8, 14, 0]],
-    [[16, 7, 16, 1], [26, 21, 26, 2], [5, 24, 27, 0]],
-  ][d]; // prettier-ignore
-  for (const [x, y, q, no] of BONG) hoaSen(v, x, y, q, H, no);
-  return v;
-}
-/** Vài lá nổi rời, rìa đám sen. */
-function laNoi(_m, d) {
-  const v = new Tranh(32, 16);
-  const DS = [
-    [[8, 9, 6, 3.4], [21, 6, 5, 2.8], [25, 12, 5, 2.8]],
-    [[13, 6, 6, 3.2], [5, 12, 4, 2.2], [24, 10, 6, 3.4]],
-  ][d]; // prettier-ignore
-  DS.forEach((l, i) => laSen(v, ...l, i + 31 + d * 5));
-  return v;
 }
 /** Thuyền nan hái sen: lòng thuyền chất bó sen, một mái chèo gác ngang. */
 function thuyenSen() {
@@ -501,176 +446,13 @@ const ngoi = (x, y, l, hat) =>
   bam(floor(x / 3), floor(y / 4), hat) < 0.09
     ? tong(REU, 0.3 + l * 0.4)
     : tong(NGOI, l + [0.16, 0, -0.24][((x % 3) + 3) % 3] - (y % 4 === 3 ? 0.14 : 0));
-/** Cột sơn đỏ bong, chân kê đá. */
-function cot(t, x, y0, y1, w = 5) {
-  for (let y = y0; y <= y1; y++)
-    for (let a = 0; a < w; a++) {
-      const tro = bam((x + a) >> 1, y >> 2, 17) < 0.24;
-      t.px(x + a, y, tong(tro ? GO.slice(1) : SON, 0.86 - (a / w) * 0.72));
-    }
-  hop(t, x - 1, y1 - 1, x + w, y1 + 2, DA, 19);
-}
-/** Điện đổ: nửa trái còn mái, nửa phải sập trơ kèo; trong tối thấy bệ thờ trống. */
-function dienDo() {
-  const v = new Tranh(128, 96);
-  bong(v, 64, 90, 62, 5, 0x7c7660);
-  // nền đá hai bậc
-  phan(v, (t) => {
-    hop(t, 6, 78, 121, 87, DA, 23);
-    for (let x = 6; x < 122; x++) for (let y = 79; y < 87; y++) if (y === 82 || (x + (y > 82 ? 7 : 0)) % 14 === 0) t.px(x, y, DA[1]); // prettier-ignore
-    hop(t, 46, 84, 72, 92, DA, 25);
-    for (let x = 46; x < 73; x++) t.px(x, 88, DA[1]);
-  });
-  // gian trong tối
-  for (let y = 34; y < 78; y++) for (let x = 14; x < 112; x++) if (y > 38 + max(0, x - 78) * 0.7) v.px(x, y, y > 72 ? 0x3a2f2a : 0x241c1c); // prettier-ignore
-  // tường sau và hông phải vỡ nham nhở
-  phan(v, (t) => tuong(t, 80, 113, (x) => 47 + (x - 80) * 0.5 + sin(x * 0.7) * 2.4 + (x % 7 < 3 ? 2 : 0), 77, 3)); // prettier-ignore
-  phan(v, (t) => tuong(t, 12, 34, () => 40, 77, 5));
-  // cửa sổ song gỗ gãy
-  for (let y = 50; y < 64; y++) for (let x = 18; x < 29; x++) v.px(x, y, y === 50 || y === 63 || x === 18 || x === 28 ? GO[2] : (x - 18) % 3 === 0 && !(x === 24 && y > 55) ? GO[3] : 0x1c1618); // prettier-ignore
-  // bệ thờ và tấm màn rách
-  phan(v, (t) => {
-    hop(t, 50, 66, 68, 77, DA.slice(0, 5), 31);
-    hop(t, 47, 63, 71, 66, DA, 33);
-  });
-  for (const [x, n] of [[40, 15], [43, 11], [73, 13], [76, 18]]) for (let y = 0; y < n; y++) for (let a = 0; a < 3; a++) if (y < n - a) v.px(x + a, 43 + y, [0x8c4438, 0x6c2e2a, 0x4e2224][a]); // prettier-ignore
-  // hàng cột: cột phải gãy ngang
-  phan(v, (t) => {
-    cot(t, 10, 40, 77);
-    cot(t, 35, 40, 77);
-    cot(t, 77, 44, 77);
-    cot(t, 107, 62, 77);
-  });
-  // kèo và đòn tay trơ ở nửa sập
-  phan(v, (t) => {
-    for (const [a, b, c, e] of [[70, 20, 112, 52], [72, 30, 98, 49]]) for (let q = 0; q < 3; q++) t.net([[a, b + q], [c, e + q]], GO[3 - q]); // prettier-ignore
-    for (const [x, y, n] of [[82, 26, 10], [92, 33, 12], [101, 40, 11]]) for (let q = 0; q < n; q++) for (let a = 0; a < 2; a++) t.px(x + a + floor(q / 4), y + q, GO[a ? 1 : 3]); // prettier-ignore
-  });
-  // xà ngang sơn đỏ
-  phan(v, (t) => {
-    for (let x = 8; x < 82; x++) for (let y = 38; y < 43; y++) t.px(x, y, y === 38 ? SON[3] : y === 42 ? SON[0] : x % 9 < 2 ? 0x6e7c60 : SON[y === 41 ? 1 : 2]); // prettier-ignore
-  });
-  // mái còn lại: dốc xoè, đầu đao cong, mép phải vỡ, một lỗ thủng
-  phan(v, (t) => {
-    for (let y = 12; y < 40; y++) {
-      const k = (y - 12) / 27;
-      const trai = 26 - k ** 1.5 * 24 - (k > 0.86 ? (k - 0.86) * 8 : 0);
-      const phai = 70 + k * 12 + sin(y * 0.9) * 2.4 + (y % 8 < 4 ? 3 : 0);
-      for (let x = ceil(trai); x < phai; x++) {
-        if (hypot((x - 57) / 8, (y - 27) / 4.4) < 1 + (bam(x >> 1, y >> 1, 41) - 0.5) * 0.4)
-          continue;
-        t.px(x, y, y > 37 ? NGOI[x % 3 === 0 ? 4 : 1] : ngoi(x, y, 0.74 - k * 0.2 - (x - 40) * 0.003, 43)); // prettier-ignore
-      }
-    }
-    for (let q = 0; q < 6; q++) for (let a = 0; a < 3; a++) t.px(2 - floor(q / 3) + a, 37 - q, NGOI[a ? 2 : 4]); // prettier-ignore
-  });
-  for (let y = 21; y < 34; y++) for (let x = 47; x < 68; x++) if (!v.dac(x, y)) v.px(x, y, 0x241c1c); // prettier-ignore
-  for (const [x, y] of [[54, 25], [59, 28], [55, 29]]) for (let a = 0; a < 7; a++) if (!v.dac(x + a, y) || a < 6) v.px(x + a, y, GO[a % 3 ? 2 : 1]); // prettier-ignore
-  // bờ nóc, con kìm gãy
-  phan(v, (t) => {
-    for (let x = 25; x < 72; x++) for (let y = 8; y < 13; y++) t.px(x, y, y === 8 ? NGOI[4] : y === 12 ? NGOI[0] : NGOI[x % 6 === 0 ? 1 : 3]); // prettier-ignore
-    t.khoi([[25, 9, 2.6, 21, 4, 1.8], [21, 4, 1.6, 25, 2.6, 1]], (_x, _y, s) => tong(NGOI, s), { day: 2 }); // prettier-ignore
-  });
-  // đống ngói gạch sập, dây leo
-  phan(v, (t) => {
-    for (let i = 0; i < 44; i++) {
-      const x = 84 + round(bam(i, 1, 51) * 36);
-      const y = 88 - round(bam(i, 2, 51) * (11 - abs(x - 102) * 0.5));
-      for (let a = 0; a < 4; a++) for (let b = 0; b < 2; b++) t.px(min(125, x + a), y + b, i % 4 === 0 ? [0xa87c64, 0x74503e][b] : NGOI[b ? 1 : 3 + (a === 0)]); // prettier-ignore
-    }
-    for (let q = 0; q < 3; q++) t.net([[82, 89 + q], [117, 79 + q]], GO[3 - q]); // prettier-ignore
-  });
-  for (const [x, y, n] of [[13, 42, 24], [31, 41, 15], [85, 50, 20], [109, 63, 12]]) for (let q = 0; q < n; q++) { const a = x + round(sin(q * 0.6) * 1.6); v.px(a, y + q, REU[1 + (q % 3)]); if (q % 3 === 0) { v.px(a + 1, y + q, REU[3]); v.px(a - 1, y + q + 1, REU[2]); } } // prettier-ignore
-  v.tan(
-    [
-      [34, 10, 4, 2.4],
-      [47, 9, 3, 2],
-    ],
-    REU,
-    { hat: 5, la: 2 },
-  );
-  chanCo(v, [3, 24, 41, 76, 94, 120], 93);
-  return v;
-}
-/** Lư hương đồng ba chân, một chân lún, tro tàn mọc cỏ. */
-function luHuong() {
-  const v = new Tranh(32, 32);
-  phan(v, (t) => {
-    for (const [x, c] of [[7, 0], [15, 3], [23, 0]]) for (let y = 20; y < 27 + c; y++) for (let a = 0; a < 3; a++) t.px(x + a, y, DONG[y > 24 + c ? 3 - a : 2 - a]); // prettier-ignore
-  });
-  phan(v, (t) => {
-    t.khoi([[11, 16, 7, 20, 16, 7]], (x, y, s) => {
-      const hoi = y === 14 || y === 19;
-      const van = y > 14 && y < 19 && (x + (y > 16 ? 2 : 0)) % 5 < 2;
-      return tong(DONG, s * 0.94 + (hoi ? 0.18 : van ? -0.22 : 0) + (bam(x >> 1, y >> 1, 3) - 0.5) * 0.16); // prettier-ignore
-    }, { day: 5 }); // prettier-ignore
-  });
-  phan(v, (t) => {
-    for (const x of [4, 25]) for (let y = 4; y < 12; y++) for (let a = 0; a < 3; a++) if (a === (x < 9 ? 0 : 2) || y < 6 || y > 10) t.px(x + a, y, DONG[y < 5 ? 4 : 2]); // prettier-ignore
-    for (let x = 4; x < 28; x++) for (let y = 8; y < 12; y++) t.px(x, y, y === 8 ? DONG[4] : y === 11 ? DONG[0] : DONG[x < 15 ? 3 : 2]); // prettier-ignore
-  });
-  for (let x = 7; x < 25; x++) v.px(x, 8, 0x8a8478);
-  kho(
-    v,
-    [
-      [12, 8, 10, 2, 0, 2],
-      [13, 8, 15, 1, 0.5, 3],
-      [15, 8, 19, 4, 0.5, 2],
-    ],
-    REU,
-  );
-  v.net([[21, 8], [22, 3]], 0xa45444); // prettier-ignore
-  chanCo(v, [3, 12, 24], 30);
-  bong(v, 16, 28, 14, 2.6, 0x7c7660);
-  return v;
-}
-/** Tượng đá ngồi trên bệ sen: gãy một tay, sứt mặt, rêu phủ vai; mảnh tay rơi dưới bệ. */
-function tuongGay() {
-  const v = new Tranh(32, 48);
-  phan(v, (t) => {
-    hop(t, 2, 42, 29, 46, DA, 61);
-    hop(t, 5, 39, 26, 42, DA, 63);
-  });
-  // toà sen: một hàng cánh ngửa
-  phan(v, (t) => {
-    for (let i = 0; i < 6; i++)
-      for (let q = 0; q < 4; q++)
-        for (let a = 0; a < 4; a++)
-          if (!(q === 0 && (a === 0 || a === 3))) t.px(4 + i * 4 + a, 36 + q, DA[a === 0 ? 5 : a === 3 ? 1 : q < 2 ? 4 : 3]); // prettier-ignore
-  });
-  // gối xếp bằng, thân áo có vạt chéo
-  phan(v, (t) => t.khoi([[8, 33, 3, 24, 33, 3]], (x, y, s) => tong(DA, s * 0.94 - (abs(x - 16) < 1 ? 0.2 : 0) + (bam(x, y, 3) - 0.5) * 0.08), { day: 3 })); // prettier-ignore
-  phan(v, (t) => {
-    [3, 5.4, 6.8, 7.2, 7, 6.6, 6.2, 5.8, 5.6, 5.6, 5.8, 6].forEach((r, j) => {
-      for (let x = ceil(16 - r); x < 16 + r; x++) {
-        const vat = abs(x - 12.4 - j * 0.6) < 0.6 || (j < 5 && abs(x - 19.4 + j * 0.6) < 0.6);
-        t.px(x, 20 + j, tong(DA, 0.84 - ((x - 16) / r) * 0.24 - (vat ? 0.34 : 0) + (bam(x, j, 7) - 0.5) * 0.08)); // prettier-ignore
-      }
-    });
-  });
-  // tay trái đặt trên gối; tay phải gãy ở bắp, mặt gãy sáng
-  phan(v, (t) => t.khoi([[9.6, 23, 2, 7.4, 28, 2], [7.4, 28, 1.8, 13, 31, 1.6]], (_x, _y, s) => tong(DA, s * 0.96), { day: 2, dinh: 0.4 })); // prettier-ignore
-  phan(v, (t) => t.khoi([[22.6, 23, 2, 23.6, 25.4, 2]], (_x, y, s) => (y > 25 ? DA[5] : tong(DA, s * 0.8)), { day: 2 })); // prettier-ignore
-  // đầu: búi tóc, dái tai dài, mắt khép; sứt một mảng bên phải
-  phan(v, (t) => {
-    t.khoi([[16, 6.4, 2.2]], (_x, _y, s) => tong(DA, s * 0.62), { day: 2 }); // prettier-ignore
-    t.khoi([[16, 12.6, 5, 16, 14.4, 4.4]], (_x, y, s) => tong(DA, y < 11 ? s * 0.62 : s * 0.4 + 0.52), { day: 4 }); // prettier-ignore
-    for (const [x, y, c] of [[11, 14, 4], [11, 15, 4], [11, 16, 3], [21, 14, 2], [21, 15, 2], [13, 14, 1], [14, 14, 1], [17, 14, 1], [18, 14, 1], [15, 15, 3], [16, 16, 3], [15, 17, 1], [16, 17, 1], [16, 11, 5]]) t.px(x, y, DA[c]); // prettier-ignore
-    for (const [x, y, c] of [[19, 9, 5], [20, 10, 5], [20, 11, 1], [19, 10, 1], [19, 11, 0], [18, 12, 1], [19, 13, 1]]) t.px(x, y, DA[c]); // prettier-ignore
-  });
-  for (const [x, y] of [[10, 21], [11, 20], [12, 20], [9, 22], [10, 22], [14, 5], [15, 4], [16, 5], [6, 32], [7, 31], [8, 32], [22, 42], [23, 42], [23, 43]]) v.px(x, y, REU[2 + ((x + y) % 2)]); // prettier-ignore
-  phan(v, (t) => t.khoi([[25, 45, 1.6, 29, 44, 1.4]], (_x, _y, s) => tong(DA, s), { day: 1.6 }));
-  chanCo(v, [0, 10, 17], 47);
-  bong(v, 16, 45.6, 15.4, 2, 0x7c7660);
-  return v;
-}
 /** Cột đá gãy: 0 đứng cụt, 1 cụt thấp, 2 đổ nằm ngang. */
 function cotGay(_m, d) {
   if (d === 2) {
     const v = new Tranh(32, 16);
     phan(v, (t) => {
-      for (let x = 2; x < 25; x++) for (let y = 4; y < 13; y++) t.px(x, y, (x === 9 || x === 17) ? DA[0] : tong(DA, 0.95 - ((y - 4) / 9) * 0.85 + (bam(x, y, 5) - 0.5) * 0.12)); // prettier-ignore
-      for (let y = 3; y < 14; y++) for (let x = 24; x < 30; x++) if (hypot((x - 26) / 3.4, (y - 8.5) / 5) < 1) t.px(x, y, DA[hypot((x - 26) / 2, (y - 8.5) / 3) < 1 ? 3 : 5]); // prettier-ignore
+      for (let x = 2; x < 25; x++) for (let y = 4; y < 13; y++) t.px(x, y, (x === 9 || x === 17) ? DM[0] : tong(DM, 0.95 - ((y - 4) / 9) * 0.85 + (bam(x, y, 5) - 0.5) * 0.12)); // prettier-ignore
+      for (let y = 3; y < 14; y++) for (let x = 24; x < 30; x++) if (hypot((x - 26) / 3.4, (y - 8.5) / 5) < 1) t.px(x, y, DM[hypot((x - 26) / 2, (y - 8.5) / 3) < 1 ? 3 : 5]); // prettier-ignore
     });
     chanCo(v, [0, 13, 28], 15);
     bong(v, 15, 13.4, 14, 2, 0x7c7660);
@@ -679,8 +461,8 @@ function cotGay(_m, d) {
   const v = new Tranh(16, 32);
   const dinh = d ? 17 : 5;
   phan(v, (t) => {
-    for (let x = 4; x < 12; x++) for (let y = dinh + [2, 0, 1, 3, 2, 4, 5, 6][x - 4]; y < 28; y++) t.px(x, y, (y - x * 0.3) % 9 < 1 && d === 0 ? DA[1] : tong(DA, 0.92 - ((x - 4) / 8) * 0.8 + (bam(x, y >> 1, 9) - 0.5) * 0.14)); // prettier-ignore
-    hop(t, 2, 26, 13, 30, DA, 71);
+    for (let x = 4; x < 12; x++) for (let y = dinh + [2, 0, 1, 3, 2, 4, 5, 6][x - 4]; y < 28; y++) t.px(x, y, (y - x * 0.3) % 9 < 1 && d === 0 ? DM[1] : tong(DM, 0.92 - ((x - 4) / 8) * 0.8 + (bam(x, y >> 1, 9) - 0.5) * 0.14)); // prettier-ignore
+    hop(t, 2, 26, 13, 30, DM, 71);
   });
   for (let y = dinh + 7; y < 28; y++)
     if (bam(y, d, 3) < 0.7) v.px(5 + (y % 3), y, REU[1 + (y % 3)]);
@@ -692,14 +474,14 @@ function cotGay(_m, d) {
 function biaNut() {
   const v = new Tranh(32, 32);
   // rùa đá: bốn chân, đuôi, đầu ngẩng bên phải
-  phan(v, (t) => t.khoi([[7, 27, 2.4, 6, 29, 1.8], [19, 27, 2.4, 20, 29, 1.8], [24, 24, 2.2, 27, 20, 2.2], [27, 19.4, 2.6, 28.6, 20, 2.2]], (_x, _y, s) => tong(DA, s * 0.92), { day: 2.4, dinh: 0.5 })); // prettier-ignore
-  v.px(28, 19, DA[0]);
+  phan(v, (t) => t.khoi([[7, 27, 2.4, 6, 29, 1.8], [19, 27, 2.4, 20, 29, 1.8], [24, 24, 2.2, 27, 20, 2.2], [27, 19.4, 2.6, 28.6, 20, 2.2]], (_x, _y, s) => tong(DM, s * 0.92), { day: 2.4, dinh: 0.5 })); // prettier-ignore
+  v.px(28, 19, DM[0]);
   phan(v, (t) => {
     for (let x = 3; x < 25; x++) {
       const u = (x + 0.5 - 14) / 11;
       for (let y = round(28 - 7.4 * sqrt(1 - u * u)); y < 29; y++) {
         const mai = y < 27 && ((x + (y % 6 < 3 ? 0 : 3)) % 6 === 0 || y % 3 === 0);
-        t.px(x, y, y > 26 ? DA[y === 27 ? 4 : 1] : mai ? DA[1] : tong(DA, 0.9 - (y - 20) * 0.05 - u * 0.16)); // prettier-ignore
+        t.px(x, y, y > 26 ? DM[y === 27 ? 4 : 1] : mai ? DM[1] : tong(DM, 0.9 - (y - 20) * 0.05 - u * 0.16)); // prettier-ignore
       }
     }
   });
@@ -709,7 +491,7 @@ function biaNut() {
         if ((y === 1 && (x < 10 || x > 17)) || (x > 13 && y < 6 + (x - 13) * 0.7)) continue;
         const nut = abs(x - 13 - sin(y * 0.8) * 1.4 + (y - 12) * 0.2) < 0.6;
         const vien = x === 9 || x === 18;
-        t.px(x, y, nut ? DA[0] : tong(DA, 0.86 - (x - 8) * 0.04 - (vien ? 0.16 : 0) + (bam(x, y, 11) - 0.5) * 0.1)); // prettier-ignore
+        t.px(x, y, nut ? DM[0] : tong(DM, 0.86 - (x - 8) * 0.04 - (vien ? 0.16 : 0) + (bam(x, y, 11) - 0.5) * 0.1)); // prettier-ignore
       }
   });
   for (const [x, y] of [[8, 19], [9, 20], [8, 21], [10, 21], [17, 18], [18, 20], [11, 22], [5, 24], [6, 23], [7, 23]]) v.px(x, y, REU[2 + (x % 2)]); // prettier-ignore
@@ -861,15 +643,10 @@ export const HINH = {
   thang_hai: { dang: 1, mau: 1, ve: thangHai, khu: "dao", ten: "Thang hái đào", chan: [0, 0] },
   gio_dao: { dang: 2, mau: 1, ve: gioDao, khu: "dao", ten: "Giỏ đào", chan: [0, 0] },
   rao_tre: { dang: 2, mau: 1, ve: raoTre, khu: "dao", ten: "Rào tre", chan: [2, 1] },
-  sen_noi: { dang: 3, mau: 2, ve: senNoi, khu: "sen", ten: "Cụm sen", chan: [0, 0] },
-  la_noi: { dang: 2, mau: 1, ve: laNoi, khu: "sen", ten: "Lá sen nổi", chan: [0, 0] },
   thuyen_sen: { dang: 1, mau: 1, ve: thuyenSen, khu: "sen", ten: "Thuyền nan hái sen", chan: [0, 0] }, // prettier-ignore
   da_van_may: { dang: 2, mau: 1, ve: daVanMay, khu: "da", ten: "Đá vân mây", chan: [3, 2] },
   da_chong: { dang: 2, mau: 1, ve: daChong, khu: "da", ten: "Đá chồng", chan: [2, 1] },
   tung_om_da: { dang: 2, mau: 1, ve: tungOmDa, khu: "da", ten: "Tùng ôm đá", chan: [3, 1] },
-  dien_do: { dang: 1, mau: 1, ve: dienDo, khu: "mieu", ten: "Điện đổ", chan: [7, 3] },
-  lu_huong: { dang: 1, mau: 1, ve: luHuong, khu: "mieu", ten: "Lư hương đồng", chan: [2, 1] },
-  tuong_gay: { dang: 1, mau: 1, ve: tuongGay, khu: "mieu", ten: "Tượng gãy", chan: [2, 1] },
   bia_nut: { dang: 1, mau: 1, ve: biaNut, khu: "mieu", ten: "Bia nứt", chan: [2, 1] },
   cot_gay: { dang: 3, mau: 1, ve: cotGay, khu: "mieu", ten: "Cột gãy", chan: [1, 1] },
   tuong_do: { dang: 2, mau: 1, ve: tuongDo, khu: "mieu", ten: "Tường đổ", chan: [3, 1] },
