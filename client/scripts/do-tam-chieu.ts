@@ -2,8 +2,8 @@
  * Đo hình chiêu có KHỚP vùng trúng thật không (QUYET_DINH_M3 mục 128). Chạy từ gốc repo: `npx tsx --tsconfig server/tsconfig.json client/scripts/do-tam-chieu.ts [--chi <hình | id>,...] [--md <tệp>] [--anh <tệp.png>]` (`--anh`: chỉ vẽ ảnh chồng vùng trúng lên hiệu ứng, tám hướng).
  *
  * Với mỗi chiêu × tám hướng × ba cỡ quái: trải mọi điểm ảnh đậm của tờ hình (đặt bằng ĐÚNG `planHuCast` của client) lên thế giới, rồi rê con quái khắp quanh người đánh.
- *  - `hụt (cũ)`: trong các chỗ hình chạm thân quái (>= `CHAM_MIN` điểm ảnh của thân thấy được), tỉ lệ chỗ `shapeHits` (vòng tròn quanh toạ độ quái, gốc ở toạ độ người đánh) trả 0.
- *  - `hụt (chung)`: cùng phép đo với hàm chung `shared/src/hit-shape.ts` (hộp thân theo loài, gốc `attackOrigin`).
+ *  - `hụt (cũ)`: trong các chỗ hình chạm thân quái (>= `CHAM_MIN` điểm ảnh của thân thấy được), tỉ lệ chỗ phép xét trước mục 128 (`cuTrung`: vòng tròn quanh toạ độ quái, gốc ở toạ độ người đánh) cho là trượt.
+ *  - `hụt (chung)`: cùng phép đo với phép xét THẬT của máy chủ (`shapeHits`, `planBolt`; hộp thân theo loài, gốc `attackOrigin`).
  *  - `lố`: hình vươn ra ngoài vùng trúng của hàm chung (thân quái = một điểm) bao nhiêu px, bỏ qua `CHAM_MIN` điểm ảnh xa nhất. `xa` = quá tầm (xa người đánh hơn tầm), `bên` = trong tầm mà ngoài góc / bề ngang.
  * Hộp thân = hộp bao phần thấy được của khung đứng yên, tính từ toạ độ quái trong state (client đặt TÂM khung đúng ở toạ độ đó).
  */
@@ -31,7 +31,7 @@ import type { HuSheetInfo } from "../src/gfx/fx/hu-store";
 import { PBOLT_Y_OFFSET } from "../src/gfx/fx/pbolt-fx";
 import { QI_HALF_LEN } from "../src/gfx/fx/skill-fx";
 import { planVetChem, trongVetChem } from "../src/gfx/fx/vet-chem";
-import { PBOLT_RADIUS } from "../../server/src/systems/pbolt";
+import { PBOLT_RADIUS, planBolt } from "../../server/src/systems/pbolt";
 import { shapeHits } from "../../server/src/systems/cast";
 
 const GOC = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -192,8 +192,55 @@ function gop(anh: Anh, info: HuSheetInfo, tu: number, den: number): Uint8Array {
 
 /** Phép xét cũ của máy chủ: mục tiêu tròn bán kính `r` ở (tx, ty). */
 type Trung = (tx: number, ty: number, r: number) => boolean;
-/** Phép xét của hàm chung. */
-type TrungThan = (b: HitBody) => boolean;
+/** Tâm và bán kính va chạm của mục tiêu (máy chủ còn xét vòng này); thiếu = chỉ một điểm. */
+interface Tam {
+  x: number;
+  y: number;
+  r: number;
+}
+/** Phép xét đang dùng ở máy chủ. */
+type TrungThan = (b: HitBody, tam?: Tam) => boolean;
+
+/** Phép xét của máy chủ TRƯỚC mục 128 (bản 584997526), chép lại để cột "cũ" không đổi theo mã máy chủ: vòng bán kính `r` ở (tx, ty), gốc ở chân người đánh. */
+function cuTrung(
+  def: Pick<SkillDef, "shape" | "range" | "arc" | "width" | "count" | "reach">,
+  angle: number,
+  tx: number,
+  ty: number,
+  r: number,
+): boolean {
+  const tia = (g: number) => {
+    const doc = tx * Math.cos(g) + ty * Math.sin(g);
+    const ngang = Math.abs(tx * Math.sin(g) - ty * Math.cos(g));
+    return doc >= -r && doc <= def.range + r && ngang <= (def.width ?? 0) / 2 + r;
+  };
+  switch (def.shape) {
+    case "cone": {
+      const d = Math.hypot(tx, ty);
+      const lech = Math.abs(
+        Math.atan2(Math.sin(Math.atan2(ty, tx) - angle), Math.cos(Math.atan2(ty, tx) - angle)),
+      );
+      return d <= def.range + r && (d <= r || lech <= (def.arc ?? Math.PI) / 2);
+    }
+    case "line":
+      return tia(angle);
+    case "fan": {
+      const n = Math.max(1, Math.floor(def.count ?? 1));
+      const toa = def.arc ?? 0;
+      return Array.from({ length: n }, (_, i) =>
+        n === 1 ? angle : angle - toa / 2 + (toa * i) / (n - 1),
+      ).some(tia);
+    }
+    case "ground": {
+      const reach = def.reach ?? 0;
+      return (
+        Math.hypot(tx - Math.cos(angle) * reach, ty - Math.sin(angle) * reach) <= def.range + r
+      );
+    }
+    default:
+      return false;
+  }
+}
 
 interface KetQua {
   /** Theo cỡ quái: số chỗ hình chạm thân, số chỗ máy chủ xét trượt, số chỗ trượt theo hàm chung */
@@ -273,7 +320,7 @@ function do1(
         if (!mn.cham(t, mx, my)) continue;
         q.cham++;
         if (!trung(mx, my, t.r)) q.hut++;
-        if (!chung(monsterBody(t.ten, mx, my, t.r))) q.hutChung++;
+        if (!chung(monsterBody(t.ten, mx, my, t.r), { x: mx, y: my, r: t.r })) q.hutChung++;
       }
     return q;
   });
@@ -319,7 +366,7 @@ function doChieu(def: SkillDef): Dong | undefined {
     const mn = new MatNa(R0(tam));
     const dat = vung || def.shape === "ground";
     if (!dat) mn.huong = a;
-    let trung: Trung = (x, y, r) => shapeHits(def, 0, 0, a, x, y, r) > 0;
+    let trung: Trung = (x, y, r) => cuTrung(def, a, x, y, r);
     // hình có hướng: gốc chung với client; vùng đặt đất: đúng tâm vùng
     const goc = attackOrigin(0, 0, a);
     const luong =
@@ -333,15 +380,10 @@ function doChieu(def: SkillDef): Dong | undefined {
       : def.shape === "cone"
         ? (b) => bodyInSector(b, goc.x, goc.y, a, tam, def.arc ?? Math.PI)
         : luong(a, tam, def.width ?? 0);
-    if (def.shape === "fan") {
-      const n = Math.max(1, def.count ?? 1);
-      const toa = def.arc ?? 0;
-      const tia = Array.from({ length: n }, (_, k) =>
-        luong(n === 1 ? a : a - toa / 2 + (toa * k) / (n - 1), tam, def.width ?? 0),
-      );
-      // A chốt (#3461): toả xét như quạt liền, cộng bề rộng tia ở hai mép
-      chung = (b) => bodyInSector(b, goc.x, goc.y, a, tam, toa) || tia.some((f) => f(b));
-    }
+    // cone / line / fan / ground: gọi thẳng hàm của máy chủ; lao, đạn, vùng tồn tại có phép riêng bên dưới
+    const that: TrungThan = (b, t = { x: b.x0, y: b.y0, r: 0 }) =>
+      shapeHits(def, 0, 0, a, b, t.x, t.y, t.r) > 0;
+    if (["cone", "line", "fan", "ground"].includes(def.shape)) chung = that;
     if (vung) {
       const p = planHuPersist({ info, kind: def.shape, r: def.range, half: false });
       if (!p) return undefined;
@@ -353,8 +395,7 @@ function doChieu(def: SkillDef): Dong | undefined {
         cx,
         cy,
       );
-      trung = (x, y, r) =>
-        shapeHits({ shape: "ground", reach, range: def.range }, 0, 0, a, x, y, r) > 0;
+      trung = (x, y, r) => cuTrung({ shape: "ground", reach, range: def.range }, a, x, y, r);
     } else if (def.shape === "bolt") {
       const n = Math.max(1, def.count ?? 1);
       const tia = Array.from({ length: n }, (_, k) =>
@@ -381,13 +422,25 @@ function doChieu(def: SkillDef): Dong | undefined {
           inLen(mn, ds, Math.cos(g) * q, Math.sin(g) * q + PBOLT_Y_OFFSET);
         }
       }
-      // đạn vẽ cao 10 px so với đường bay của máy chủ (`PBOLT_Y_OFFSET`); gốc chung của đạn chờ lát L3
-      const f = tia.map((g) => luong(g, tam, 2 * PBOLT_RADIUS, { x: 0, y: PBOLT_Y_OFFSET }));
-      chung = (b) => f.some((k) => k(b));
-      trung = (x, y, r) =>
+      // ĐÚNG phép xét của máy chủ (`planBolt`), cả vòng quanh chân lẫn hộp thân
+      chung = (b, t = { x: b.x0, y: b.y0, r: 0 }) =>
         tia.some(
           (g) =>
-            shapeHits({ shape: "line", range: tam, width: 2 * PBOLT_RADIUS }, 0, 0, g, x, y, r) > 0,
+            planBolt({
+              x: 0,
+              y: 0,
+              angle: g,
+              speed,
+              range: tam,
+              pierce: 0,
+              bounce: 0,
+              targets: [{ id: "q", ...t, body: b }],
+              blocked: () => false,
+            }).hits.length > 0,
+        );
+      trung = (x, y, r) =>
+        tia.some((g) =>
+          cuTrung({ shape: "line", range: tam, width: 2 * PBOLT_RADIUS }, g, x, y, r),
         );
     } else {
       const p = planHuCast({
@@ -417,8 +470,7 @@ function doChieu(def: SkillDef): Dong | undefined {
       if (def.shape === "dash") chung = luong(a, tam, 48);
       if (def.shape === "dash")
         // máy chủ quét 24 px hai bên đường lao (`DASH_HIT_RADIUS` ở cast.ts)
-        trung = (x, y, r) =>
-          shapeHits({ shape: "line", range: tam, width: 48 }, 0, 0, a, x, y, r) > 0;
+        trung = (x, y, r) => cuTrung({ shape: "line", range: tam, width: 48 }, a, x, y, r);
     }
     // vùng đặt đất / vùng tồn tại: "quá tầm" tính từ TÂM vùng; còn lại từ gốc đòn
     const [ox, oy] = dat
@@ -454,7 +506,7 @@ function doChem(): Dong {
         if (trongVetChem(p, x + 0.5, y + 0.5)) mn.dat(x + goc.x, y + goc.y);
     return do1(
       mn,
-      (x, y, r) => shapeHits({ shape: "cone", range, arc }, 0, 0, a, x, y, r) > 0,
+      (x, y, r) => cuTrung({ shape: "cone", range, arc }, a, x, y, r),
       (b) => bodyInSector(b, goc.x, goc.y, a, range, arc),
       (x, y) => Math.hypot(x - goc.x, y - goc.y) > range,
     );
@@ -480,7 +532,7 @@ function doKiemKhi(): Dong {
         );
     return do1(
       mn,
-      (x, y, r) => shapeHits({ shape: "line", range, width }, 0, 0, a, x, y, r) > 0,
+      (x, y, r) => cuTrung({ shape: "line", range, width }, a, x, y, r),
       (b) => bodyInBeam(b, goc.x, goc.y, a, range, width),
       (x, y) => Math.hypot(x - goc.x, y - goc.y) > range,
     );
@@ -572,10 +624,12 @@ if (iAnh > 0 && process.argv[iAnh + 1]) {
   process.exit(0);
 }
 
-// `--chi <hình hoặc id chiêu, cách nhau dấu phẩy>`: chỉ đo phần đó (vd `--chi fan,line`)
+// `--chi <hình hoặc id chiêu, cách nhau dấu phẩy>`: chỉ đo phần đó (vd `--chi fan,line` hoặc `--chi slash,sword`)
 const iChi = process.argv.indexOf("--chi");
 const chi = iChi > 0 ? new Set((process.argv[iChi + 1] ?? "").split(",")) : undefined;
-const dong: Dong[] = chi ? [] : [doChem(), doKiemKhi()];
+const dong: Dong[] = [];
+if (!chi || chi.has("slash")) dong.push(doChem());
+if (!chi || chi.has("sword")) dong.push(doKiemKhi());
 for (const id of Object.keys(man).sort()) {
   if (chi && !chi.has(id) && !chi.has(man[id]!.shape)) continue;
   const def = SKILL_BY_ID[id];
@@ -597,7 +651,7 @@ const ra: string[] = [];
 ra.push(
   `Ba cỡ quái: ${BA.map((t) => `${t.ten} (bán kính ${t.r}, thân ngang ${t.x0}..${t.x1}, dọc ${t.y0}..${t.y1})`).join("; ")}.`,
   "",
-  "| Chiêu | Hình | Lố quá tầm (px, hướng tệ nhất) | Lố ngoài góc / bề ngang (px, hướng) | Dựng cao (px) | Hụt (cũ), % (nhỏ / vừa / trùm) | Hụt (hàm chung), % |",
+  "| Chiêu | Hình | Lố quá tầm (px, hướng tệ nhất) | Lố ngoài góc / bề ngang (px, hướng) | Dựng cao (px) | Hụt (cũ), % (nhỏ / vừa / trùm) | Hụt (nay), % |",
   "| --- | --- | --- | --- | --- | --- | --- |",
 );
 const tong = (d: Dong) => Math.max(lon(d, "xa"), lon(d, "ben"));
