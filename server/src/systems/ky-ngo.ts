@@ -134,7 +134,10 @@ function fightable(monsterId: string): boolean {
 
 /** Sự kiện lát này giải quyết được trọn vẹn (không hứa thứ máy chủ chưa trao). */
 export function supported(e: SuKienKyNgo): boolean {
+  const hasFight = e.choices.some((c) => c.fight);
   return (
+    // Trong trấn (`noi: "tran"`) là khu an toàn: quái không nhắm được (`monsters.ts` gỡ mục tiêu ngay), sự kiện có fight sẽ kẹt
+    !(hasFight && e.noi === "tran") &&
     e.choices.every((c) => !c.fight || fightable(c.fight.monsterId)) &&
     outcomes(e).every((k) => k.weakenMs === undefined && k.stat === undefined)
   );
@@ -283,6 +286,7 @@ export function tickKyNgo(w: World, sid: string, p: Player, c: PlayerCtrl): void
     const fled =
       w.ghosts.has(sid) ||
       interrupted(w, sid, p, c, Infinity) ||
+      w.map.inSafe(p.x, p.y, 20) || // vào khu an toàn: quái gỡ mục tiêu ngay (monsters.ts), không để đứng im ăn đòn miễn phí
       Math.hypot(p.x - f.x, p.y - f.y) > KY_NGO_FIGHT_LEASH ||
       w.now - f.startedAt >= KY_NGO_FIGHT_MS ||
       !w.mctrl.has(f.monsterId);
