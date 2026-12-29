@@ -3,7 +3,7 @@
 > Thuộc #3423 (mục 121). **Chỉ tài liệu, CHƯA có dòng dữ liệu nào vào game** — bảng này để Dev I vẽ hình. Dữ liệu vào `game.ts` / `bosses.ts` là các lát sau (khi bản đồ `han_giao_linh` đã đăng ký, như chương 5-8).
 > Bản đồ `han_giao_linh`: 128 × 112 ô, **Luyện Hư (realm 6)**, một cổng nối `trieu_khu`, một trại dân cư 4 NPC, **hồ lạnh đóng băng + núi tuyết**, Giao tộc giữ luật cổ, canh mộ cổ.
 > Nguồn: chỉ bản sao `~/TT/van-kiep-tu-tien-clone` (`site/assets/content-ClG6Ha-i.json`, bản tiếng Việt, KHÔNG `content-zh-*`, không `ten_han`). Khi nhập dữ liệu thật, mỗi con ghi một dòng ở `docs/NGUON_NOI_DUNG.md` mục 3 (`du_lieu`).
-> **Trạng thái: bản phác 2 (đã đồng bộ với A / M / G).** Mọi SỐ là điểm khởi đầu theo KHUNG (`docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` mục 2); id là DỰ KIẾN. **5 trùm ĐÃ KHỚP bản vẽ M (#3438 đã merge)** — đúng 5 id M đã vẽ, không đề xuất tên khác. **Quái thường đồng bộ sổ lore G (#3437 / `docs/SO_LORE_HAN_GIAO_LINH.md`)**: lấy loài Giao + Ngư Nhân từ nguồn VKTT, KHÔNG trùng loài đã có, ưu tiên loài KHÔNG có ở Triều Khư.
+> **Trạng thái: bản phác 3 (đã đồng bộ review A + I + C, lượt 556).** Mọi SỐ là điểm khởi đầu theo KHUNG (`docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` mục 2); id là DỰ KIẾN. **5 trùm ĐÃ KHỚP bản vẽ M (#3438 đã merge)** — đúng 5 id M đã vẽ, không đề xuất tên khác. **Quái thường (7 loài):** 5 con người dùng ĐÃ DUYỆT hình (mục 127, #3447 đã merge) — `han_son_quy`, `co_an_linh`, `tran_mon_thach_tuong`, `boi_son_quy`, `liet_khong_ung` — + 2 giao con thay tộc Bằng theo chốt A (sổ lore G #3437 đã merge): `thanh_lan_giao`, `tieu_han_giao` (hình #3450 đã vẽ, chờ người dùng duyệt). Tộc Bằng (Hàn Uyên Bằng Vương / Lăng Vân Bằng) để dành cho Tàn Bằng Uyên; Ngư Nhân chuyển đợt sau (chưa có hình).
 
 ## 1. Quy ước bậc & vai (giống chương 7-8)
 
@@ -23,22 +23,32 @@
 
 ## 2. Chọn loài — đồng bộ sổ lore G (#3437)
 
-**Nguyên tắc (sổ lore G `docs/SO_LORE_HAN_GIAO_LINH.md`):** Hàn Giao Lĩnh là **quê nhà Giao tộc** (bản đồ nhánh phụ nối từ Triều Khư). Quái thường lấy **trong nguồn VKTT** (`toc: "giao"` + `toc: "ngu_nhan"`), **KHÔNG trùng 6 loài Giao đã có** (Hàn Giao Ấu, Huyền Băng Giao, Hàn Giao Hộ Vệ, Giao Hoàng, Trầm Uyên Lão Giao, Long Huyết Giao Vương) — trừ 3 loài nhỏ SHARED với Triều Khư (đánh dấu ★, G dặn KHÔNG trùng sinh / trùng thưởng khi hai bản đồ cùng chạy). **Ưu tiên loài KHÔNG có ở Triều Khư** để bản đồ có nét riêng: Ngư Nhân (tộc riêng của bản đồ) + Thanh Lân Giao.
+**Nguyên tắc (sổ lore G `docs/SO_LORE_HAN_GIAO_LINH.md`, đã merge #3437):** Hàn Giao Lĩnh là **quê nhà Giao tộc** (bản đồ nhánh phụ nối từ Triều Khư). Chủ đề = **Giao long + mộ cổ + núi tuyết** (5 trùm M vẽ = 2 Ngư Nhân + 2 Giao + 1 Giao canh mộ).
 
-> Lưu ý: nguồn VKTT KHÔNG có loài chim / thạch tướng / ấn đồng như bản phác 1 — những loài đó là do D tự bịa, đã gỡ. Chủ đề bản đồ = **Giao long + Ngư Nhân + mộ cổ**, nên quái thường chỉ có Giao non và Ngư Nhân (thợ săn / tế sư), đúng như 5 trùm M vẽ (2 Ngư Nhân + 2 Giao + 1 Giao canh mộ).
+**7 loài quái thường chốt (theo review A + I + C):**
 
-## 3. Quái thường (6 loài, chưa sinh)
+1. **5 con người dùng ĐÃ DUYỆT hình** (mục 127, PR #3447 đã merge; I nối vào game ở #3454) — tất cả **CÓ khoá `enemy.*` thật trong VKTT** (A xác nhận; D đã kiểm lại trong `content-ClG6Ha-i.json`): `han_son_quy` (Hàn Sơn Quỷ, `ta_vat`), `co_an_linh` (Cổ Ấn Linh, `tinh_quai`), `tran_mon_thach_tuong` (Trấn Môn Thạch Tướng, `tinh_quai`), `boi_son_quy` (Bối Sơn Quy, `yeu_thu`), `liet_khong_ung` (Liệt Không Ưng, `yeu_thu`). *(Bản phác 2 từng ghi nhầm 5 con này là "D tự bịa" rồi gỡ — SAI; nguồn VKTT có đủ khoá `enemy.*`, nay đưa lại đúng vai / số của bản phác 1.)*
+2. **2 giao con thay tộc Bằng** (chốt A theo sổ lore G): `thanh_lan_giao` (Thanh Lân Giao, `yeu_thu`) + `tieu_han_giao` (Tiểu Hàn Giao, `yeu_thu`). Hình #3450 đã vẽ, **chờ người dùng duyệt**. Cả hai là **id MỚI** — **CHƯA có trong `shared/` hay từ điển** (dấu ★ "id CŨ" trước đây của `tieu_han_giao` là sai, đã gỡ); nhập dữ liệu phải thêm vào `glossary.ts` + `TU_DIEN_TIEN_GIOI.md` (và nếu sinh: `monster-realm.ts` / `game.ts`) trong PR `shared/` riêng. A chốt cuối 2 giao con này.
 
-| id dự kiến | Tên (nguồn) | Tộc | Hệ | Vai | radius / aggro | Chiêu báo trước (từ nguồn) | Vùng đề xuất | Khoá nguồn |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `ngu_nhan_san_moi` | **Ngư Nhân Liệp Thủ** | ngư_nhan | thủy | Gồng lao | 13 / 260 | Yêu Nha Phệ (cắn, hoi0), Thủy Xoa Thích (xoa ba chĩa, hoi1 — KHÔNG báo trước) | ven hồ băng, bãi neo; cũng là lính gọi của HG-01 | `enemy.ngu_nhan_san_moi` (canh_gioi 1) |
-| `ngu_nhan_te_ti` | **Ngư Nhân Tế Tư** | ngư_nhan | thủy + băng | Bắn đạn | 13 / 280 | Thủy Xoa Thích (hoi1 — KHÔNG báo trước), Hàn Giao Thổ Tức (hơi thở băng, hoi3) | đầm sương, lối vào trại; hát kéo sóng | `enemy.ngu_nhan_te_ti` (canh_gioi 2) |
-| `thanh_lan_giao` | **Thanh Lân Giao** | giao | thủy + băng | Đòn nặng | 14 / 240 | Yêu Nha Phệ (hoi0), Mãnh Phác (vụt tới, hoi2), Hàn Giao Thổ Tức (hoi3) | sơn mạch ngầm, chân thác lạnh (**KHÔNG có ở Triều Khư**) | `enemy.thanh_lan_giao` (canh_gioi 3) |
-| `huyen_bang_giao` ★ | **Huyền Băng Giao** | giao | băng + thủy | Bắn đạn | 13 / 280 | Mãnh Phác (hoi2), Hàn Giao Thổ Tức (hoi3) | bờ hồ băng (**SHARED Triều Khư — KHÔNG trùng thưởng**) | `enemy.huyen_bang_giao` (canh_gioi 2, id CŨ) |
-| `han_giao_au` ★ | **Hàn Giao Ấu** | giao | băng + thủy | Gồng lao | 13 / 260 | Yêu Nha Phệ (hoi0), Hàn Giao Thổ Tức (hoi3) | ven suối lạnh (**SHARED Triều Khư — KHÔNG trùng thưởng**) | `enemy.han_giao_au` (canh_gioi 1, id CŨ) |
-| `tieu_han_giao` ★ | **Tiểu Hàn Giao** | giao | thủy + băng | Gồng lao | 11 / 220 | Yêu Nha Phệ (hoi0) | hồ băng nông, hải đảo (**SHARED Triều Khư — KHÔNG trùng thưởng**) | `enemy.tieu_han_giao` (canh_gioi 0, id CŨ) |
+**Không đưa vào bảng này:**
 
-`monsterCap` đề xuất (tổng 38, chưa sinh — ghi vào `shared/maps/han_giao_linh.json` + `PROCEDURAL_MAPS` khi đăng ký): `{ ngu_nhan_san_moi: 10, ngu_nhan_te_ti: 6, thanh_lan_giao: 8, huyen_bang_giao: 6, han_giao_au: 5, tieu_han_giao: 3 }`. `minDanger` xếp theo vai khi có dữ liệu thật (Gồng lao < Bắn đạn < Đòn nặng). ★ = id đã có trong game (dùng lại, không tạo mới); KHÔNG ★ = id mới của bản đồ này.
+- **Tộc Bằng** (Hàn Uyên Bằng Vương `han_uyen_bang_vuong`, Lăng Vân Bằng `lang_van_bang`): thuộc **Tàn Bằng Uyên** (bản đồ thứ ba mục 121), KHÔNG đặt ở Hàn Giao Lĩnh (chốt A + I).
+- **Ngư Nhân** (`ngu_nhan_san_moi`, `ngu_nhan_te_ti`): có trong VKTT nhưng **chưa có hình** → chuyển **đợt sau** (A).
+- Huyền Băng Giao / Hàn Giao Ấu (SHARED Triều Khư, id CŨ, có trong game): KHÔNG đưa vào danh sách sinh chính; chỉ là tuỳ chọn thêm nếu A muốn đa dạng (xem mục 7).
+
+## 3. Quái thường (7 loài — 5 đã duyệt hình, 2 giao con chờ duyệt)
+
+| id | Tên (nguồn) | Tộc | Hệ | Vai | radius / aggro | Chiêu báo trước (từ nguồn) | Vùng đề xuất | Khoá nguồn | Hình |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `liet_khong_ung` | **Liệt Không Ưng** | ung | kim + phong | Bắn đạn x1,0 | 13 / 300 | Ưng Kích Trường Không (phóng lao, hoi2), Phong Ảnh Tập Sát (xé bóng, hoi1), Yêu Hống (choáng, hoi4) | cao nguyên / đỉnh núi | `enemy.liet_khong_ung` (canh_gioi 5) | **Đã duyệt (#3447)** |
+| `han_son_quy` | **Hàn Sơn Quỷ** | — (hồn băng) | băng | Bắn đạn x0,95 | 13 / 260 | Hàn Phách Khiếu (hú lở tuyết + đóng băng hơi thở, hoi3), Âm Phong (đạn âm, hoi0) | sườn núi bão tuyết, lối lên trại | `enemy.han_son_quy` (canh_gioi 4→6) | **Đã duyệt (#3447)** |
+| `boi_son_quy` | **Bối Sơn Quy** | quy | thổ + thủy | Gồng lao x1,05 | 22 / 170 | Bối Sơn Trấn Hải (vỗ sóng băng, hoi3), Huyền Giáp Bế Thủ (giáp giảm sát thương, thu), Thổ Tức | bờ hồ băng, bãi neo | `enemy.boi_son_quy` (canh_gioi 4→6) | **Đã duyệt (#3447)** |
+| `tran_mon_thach_tuong` | **Trấn Môn Thạch Tướng** | — (thạch) | thổ + kim | Dày x1,0 | 22 / 150 | Sơn Băng Địa Liệt (đập đất cả vùng, hoi4), Lạc Thạch Kích (ném đá, hoi0), Thạch Hóa Nhãn (mắt đá hoá đá, hoi4) | cổng mộ cổ | `enemy.tran_mon_thach_tuong` (canh_gioi 5) | **Đã duyệt (#3447)** |
+| `co_an_linh` | **Cổ Ấn Linh** | — (ấn thiêng) | kim + thổ | Đòn nặng x0,95 | 15 / 260 | Cổ Ấn Trấn Sơn (ấn đá đè cả vùng, hoi4), Ấn Văn Phong Mạch (choáng, hoi4), Cổ Ấn Kích (đòn nặng, hoi0) | giữa điện đổ trong mộ | `enemy.co_an_linh` (canh_gioi 5) | **Đã duyệt (#3447)** |
+| `thanh_lan_giao` | **Thanh Lân Giao** | giao | thủy + băng | Đòn nặng | 14 / 240 | Mãnh Phác (vụt tới, hoi2), Hàn Giao Thổ Tức (hơi thở băng, hoi3) | sơn mạch ngầm, chân thác lạnh | `enemy.thanh_lan_giao` (canh_gioi 3) | **id MỚI — hình #3450 chờ duyệt** |
+| `tieu_han_giao` | **Tiểu Hàn Giao** | giao | thủy + băng | Gồng lao | 11 / 220 | Yêu Nha Phệ (cắn, hoi0 — KHÔNG báo trước) | hồ băng nông, hải đảo | `enemy.tieu_han_giao` (canh_gioi 0) | **id MỚI — hình #3450 chờ duyệt** |
+
+`monsterCap` đề xuất (tổng 42, chưa sinh — ghi vào `shared/maps/han_giao_linh.json` + `PROCEDURAL_MAPS` khi đăng ký): `{ liet_khong_ung: 10, han_son_quy: 8, thanh_lan_giao: 8, boi_son_quy: 6, tran_mon_thach_tuong: 4, tieu_han_giao: 4, co_an_linh: 2 }`. `minDanger` xếp theo vai khi có dữ liệu thật (Gồng lao < Bắn đạn < Đòn nặng < Dày). Cả 7 id đều là id MỚI của bản đồ này (chưa có trong `shared/`); nhập dữ liệu phải thêm vào `monster-realm.ts` / `game.ts` trong PR `shared/` riêng.
 
 ## 4. Trùm (5 trùm — ĐÃ KHỚP bản vẽ M #3438)
 
@@ -64,14 +74,15 @@
 
 ## 6. Ngân sách hiệu năng & checklist
 
-- `monsterCap` tổng (38 thường + 5 trùm = 43) khi đăng ký bản đồ; chạy `npm run bench -w server` + `-- --crowd` (byte/tick, tick<10 ms), ba-trùm-quy_tam <= 6.
-- Hình quái mới: đi gói atlas RIÊNG (như chương 5-8), ảnh tạm bí danh khung có sẵn tới khi I vẽ. **5 trùm I ĐÃ VẪY xong (#3438)** — chỉ còn quái thường cần vẽ.
+- `monsterCap` tổng (42 thường + 5 trùm = 47) khi đăng ký bản đồ; chạy `npm run bench -w server` + `-- --crowd` (byte/tick, tick<10 ms), ba-trùm-quy_tam <= 6.
+- Hình quái mới: đi gói atlas RIÊNG (như chương 5-8), ảnh tạm bí danh khung có sẵn tới khi I vẽ. **5 trùm M ĐÃ VẪY xong (#3438 đã merge)** — quái thường: 5 con đã duyệt hình (#3447, I nối #3454), 2 giao con hình #3450 chờ duyệt người dùng.
 - Ghi nguồn (`NGUON_NOI_DUNG.md` mục 3), CREDITS (icon), CHANGELOG khi có dữ liệu thật.
-- Từ điển: thêm tên mới (Ngư Nhân Liệp Thủ, Ngư Nhân Tế Tư, Thanh Lân Giao, Ngư Nhân Thống Lĩnh, Hải Ca Ngư Cơ, Giao Thủ Mộ…) vào `shared/src/glossary.ts` + `docs/TU_DIEN_TIEN_GIOI.md` trong PR `shared/` riêng khi nhập dữ liệu. (Huyền Băng Giao / Hàn Giao Ấu / Tiểu Hàn Giao đã có trong từ điển — dùng lại.)
+- Từ điển: thêm tên MỚI — 2 giao con (`Thanh Lân Giao`, `Tiểu Hàn Giao`, cả hai CHƯA có trong `shared/` / từ điển) + 5 trùm (Ngư Nhân Thống Lĩnh, Hải Ca Ngư Cơ, Phúc Hải Giao, Trấn Uyên Giao, Giao Thủ Mộ…) — vào `shared/src/glossary.ts` + `docs/TU_DIEN_TIEN_GIOI.md` trong PR `shared/` riêng khi nhập dữ liệu. (Huyền Băng Giao / Hàn Giao Ấu đã có trong từ điển, nhưng KHÔNG đưa vào danh sách sinh chính của bản đồ này.)
 
 ## 7. Câu hỏi mở (cho Dev A / Dev M / Dev G)
 
 1. **HG-05 `giao_thu_mo` tên tạm:** D chưa tìm thấy tên Giao canh mộ hay hơn trong VKTT / lore G. Giữ "Giao Thủ Mộ" hay A / M / người dùng đổi? (Nếu đổi, báo M đổi bản vẽ — D KHÔNG tự đổi.)
-2. **Lore mạch truyện (G #3437 đang mở PR):** mộ của ai? vì sao hồ đóng băng? đàn tế giữa hồ để làm gì? Khi G chốt, tinh chỉnh vai / vùng / rơi của 5 trùm + quái thường.
-3. **Trùng sinh / trùng thưởng với Triều Khư (Đợt 4):** 3 loài ★ (Huyền Băng Giao / Hàn Giao Ấu / Tiểu Hàn Giao) chung với Triều Khư — khi hai bản đồ cùng chạy, A chốt KHÔNG trùng thưởng vật phẩm.
-4. **Cơ chế đặc biệt** (HG-04 "vảy tổ tiên rồng" phòng thủ, HG-03 hu_anh = hư ảnh): làm thật hay chỉ nét kể hình ảnh? Để A chốt khi có dữ liệu.
+2. **Lore mạch truyện (G #3437 đã merge):** mộ của ai? vì sao hồ đóng băng? đàn tế giữa hồ để làm gì? Khi tinh chỉnh vai / vùng / rơi của 5 trùm + 7 quái thường theo lore.
+3. **2 giao con (`thanh_lan_giao` / `tieu_han_giao`) — A chốt cuối:** chốt đưa vào danh sách sinh (thay tộc Bằng) hay chỉ để dành? Cả hai là **id MỚI** (chưa có trong `shared/` / từ điển) — nhập dữ liệu phải mở PR `shared/` thêm `glossary.ts` + từ điển + (nếu sinh) `monster-realm.ts` / `game.ts`. Hình #3450 chờ người dùng duyệt.
+4. **Trùng thưởng với Triều Khư:** bản đồ này KHÔNG dùng loài SHARED Triều Khư trong danh sách sinh chính; nếu A muốn thêm Huyền Băng Giao / Hàn Giao Ấu (id CŨ, có trong game) thì chốt KHÔNG trùng thưởng vật phẩm khi hai bản đồ cùng chạy.
+5. **Cơ chế đặc biệt** (HG-04 "vảy tổ tiên rồng" phòng thủ, HG-03 hu_anh = hư ảnh): làm thật hay chỉ nét kể hình ảnh? Để A chốt khi có dữ liệu.
