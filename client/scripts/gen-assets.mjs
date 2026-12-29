@@ -14226,10 +14226,11 @@ const MONSTER_PACKS = [
   { dir: "atlas-han_giao_trum", W: 1024, monsters: HAN_GIAO_TRUM, ve: veKhungTinh },
 ];
 
-const veKhungTinh = (id, hauTo) => {
+/** Khung tĩnh lấy từ bản nhiều khung, đổi sang `Surface` của tệp này. */
+function veKhungTinh(id, hauTo) {
   const { w, h, data } = khungTinh(id, hauTo);
   return Object.assign(new Surface(w, h), { data });
-};
+}
 
 function buildMonsterPacks() {
   const veGoc = (id, hauTo) =>
