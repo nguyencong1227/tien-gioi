@@ -30,7 +30,9 @@ import { waitUntilTrue } from "./chrome-wait.mjs";
 import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 /** Mỗi trùm của lô 2 và lô 4 (#3222), tên tệp thẻ, cỡ ảnh (`prompt-rules.mjs` là nguồn; `boss-card.test.ts` giữ `BOSS_CARDS` khớp). */
 const REAL_CARDS = [BOSS_CARD_BATCH, BOSS_CARD_FLUX_BATCH].flatMap((lo) =>
-  lo.items.map((i) => [i.bossId, `${i.id}.webp`, lo.final.w]),
+  lo.items
+    .filter((i) => !lo.choAnh?.includes(i.bossId)) // chờ ảnh: chưa có tệp để hiện
+    .map((i) => [i.bossId, `${i.id}.webp`, lo.final.w]),
 );
 
 const __filename = fileURLToPath(import.meta.url);

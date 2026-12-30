@@ -91,6 +91,14 @@ export const BOSS_CARD_FLUX_BATCH = {
   pack: "art:trum",
   raw: { w: 1024, h: 1024 },
   final: { w: 192, h: 192, maxKb: 12 },
+  // Trùm đã có lời nhắc nhưng điều phối CHƯA giao ảnh (mục 109): thanh máu trùm hiện không có thẻ. Có ảnh thì gỡ id khỏi đây và thêm vào `BOSS_CARDS`; `prompt-rules.test.ts` đỏ nếu quên.
+  choAnh: [
+    "ngu_nhan_thong_linh",
+    "tran_uyen_giao",
+    "hai_ca_ngu_co",
+    "phuc_hai_giao",
+    "giao_thu_mo",
+  ],
   items: [
     boss(
       "thanh_xa",

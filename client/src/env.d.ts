@@ -126,7 +126,7 @@ declare module "*/art/lo-flux.mjs" {
     items: Array<{ id: string; prompt: string; seeds: number[] } & Record<K, string>>;
   }
   export const MAP_CARD_FLUX_BATCH: LoFlux<"mapId"> & { packPrefix: string };
-  export const BOSS_CARD_FLUX_BATCH: LoFlux<"bossId"> & { pack: string };
+  export const BOSS_CARD_FLUX_BATCH: LoFlux<"bossId"> & { pack: string; choAnh: string[] };
 }
 /** Luật prompt ảnh AI (`client/scripts/art/prompt-rules.mjs`, docs/art/PHONG_CACH_MINH_HOA.md). */
 declare module "*prompt-rules.mjs" {
