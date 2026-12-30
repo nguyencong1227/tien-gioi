@@ -17,7 +17,7 @@ const def = (them: Partial<MapDef> = {}): MapDef => ({
   seed: 7,
   town: { cx: 16, cy: 16, r: 4 },
   tiles,
-  monsterCap: { lang: 4 },
+  monsterCap: { tho: 4 },
   core: { x: 0, y: 0, w: 32, h: 32 },
   ...them,
 });
@@ -25,7 +25,7 @@ const dat = { x: 40 * TILE, y: 40 * TILE, w: 20 * TILE, h: 20 * TILE };
 
 describe("khu quái trên Sơn Hà Đồ khi bản đồ có vùng lõi", () => {
   const ov = buildMapOverview(
-    new GameMap(def({ outerZones: [{ monster: "tho", shape: "rect", ...dat, count: 5 }] })),
+    new GameMap(def({ outerZones: [{ monster: "lang", shape: "rect", ...dat, count: 5 }] })),
   );
   const loaiO = (tx: number, ty: number) => ov.zones[ov.zoneOfCell[ty * N + tx]! - 1]?.kindId;
   const cacLoai = (trong: (tx: number, ty: number) => boolean) => {
@@ -39,7 +39,7 @@ describe("khu quái trên Sơn Hà Đồ khi bản đồ có vùng lõi", () => 
   };
 
   it("loài chỉ khai ở outerZones hiện đúng trong vùng đó", () => {
-    expect(cacLoai((x, y) => x >= 40 && x < 60 && y >= 40 && y < 60)).toEqual(["tho"]);
+    expect(cacLoai((x, y) => x >= 40 && x < 60 && y >= 40 && y < 60)).toEqual(["lang"]);
   });
   it("ngoài lõi và ngoài mọi vùng mở rộng thì không có khu quái", () => {
     const ngoai = (x: number, y: number) =>
@@ -47,7 +47,7 @@ describe("khu quái trên Sơn Hà Đồ khi bản đồ có vùng lõi", () => 
     expect(cacLoai(ngoai)).toEqual([]);
   });
   it("trong lõi vẫn theo monsterCap, không lẫn loài của vùng mở rộng", () => {
-    expect(cacLoai((x, y) => x < 32 && y < 32)).toEqual(["lang"]);
+    expect(cacLoai((x, y) => x < 32 && y < 32)).toEqual(["tho"]);
   });
   it("điểm dịch chuyển có trong tổng quan", () => {
     const p = { id: "thu_a", name: "Trận Thử", x: 16 * TILE, y: 16 * TILE };
