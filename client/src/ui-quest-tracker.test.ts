@@ -366,6 +366,15 @@ describe("renderQuestTrackerView (bảng theo dõi nhiệm vụ HUD)", () => {
   });
 });
 
+/** Thân của một phương thức / hàm trong `src` bắt đầu ở `head` (tới dòng đóng đầu tiên cùng mức thụt). */
+function bodyOf(src: string, head: string): string {
+  const start = src.indexOf(head);
+  expect(start, `không thấy ${head}`).toBeGreaterThan(0);
+  const indent = /^\s*/.exec(src.slice(src.lastIndexOf("\n", start) + 1))![0];
+  const end = src.indexOf(`\n${indent}}`, start);
+  return src.slice(start, end);
+}
+
 describe("nối vào ui.ts (canh MÃ NGUỒN: hành vi thật do check-quest-log / check-hud / check-sect-hall kiểm bằng Chrome)", () => {
   const ui = readFileSync(new URL("./ui.ts", import.meta.url), "utf8");
 
@@ -426,5 +435,20 @@ describe("nối vào ui.ts (canh MÃ NGUỒN: hành vi thật do check-quest-log
     // Điện thoại: KHÔNG ghi "(phím V)"; máy tính: có ghi. Cả hai gate theo latch để không lặp khi sang kiếp.
     expect(ui).toMatch(/chạm Đột phá để bước vào cảnh giới mới/);
     expect(ui).toMatch(/bấm Đột phá \(phím V\) để bước vào cảnh giới mới/);
+  });
+
+  it("renderQuestTracker() đứng TRƯỚC khối giới thiệu câu ngồi: người mới nhận tinh_toa (chưa theo dõi) vẫn thấy câu ở gói quests ĐẦU (A review #3519 — lỗi thứ tự)", () => {
+    // renderQuestTrackerView tự gán trackingQuestId = active[0] khi chưa chọn / không còn; khối giới thiệu gate theo trackingQuestId === "tinh_toa".
+    // Lỗi cũ: renderQuestTracker() để SAU khối giới thiệu → trackingQuestId còn null / id cũ ở gói quests đầu → KHÔNG có câu giới thiệu (chỉ hiện gói sau, thường đã đang ngồi).
+    // Đột biến đảo thứ tự (đưa renderQuestTracker() về cuối onQuests) phải ĐỎ ca này.
+    const quests = bodyOf(ui, "onQuests(m: QuestsMsg) {");
+    const draw = quests.indexOf("renderQuestTracker()");
+    const intro = quests.indexOf("sitIntroWatcher.update(questLog.active)");
+    expect(draw, "không thấy renderQuestTracker() trong onQuests").toBeGreaterThan(-1);
+    expect(
+      intro,
+      "không thấy sitIntroWatcher.update(questLog.active) trong onQuests",
+    ).toBeGreaterThan(-1);
+    expect(draw).toBeLessThan(intro); // vẽ bảng (gán trackingQuestId mặc định) TRƯỚC khi khối intro đọc trackingQuestId
   });
 });

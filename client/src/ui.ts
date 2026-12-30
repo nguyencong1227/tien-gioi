@@ -4134,6 +4134,10 @@ export const ui = {
     questLog = m;
     questReadyWatcher.noteQuests();
     notifyQuestsReady();
+    // Vẽ bảng nhiệm vụ TRƯỚC khối gợi ý: renderQuestTrackerView tự gán nhiệm vụ theo dõi mặc định (active[0]) khi chưa chọn / không còn.
+    // Phải vẽ TRƯỚC nên khối giới thiệu câu ngồi (dưới) gate theo `trackingQuestId === "tinh_toa"` — nếu để renderQuestTracker() SAU (như lỗi cũ),
+    // người mới nhận tinh_toa (chưa theo dõi gì) sẽ KHÔNG thấy câu giới thiệu ở gói quests đầu (trackingQuestId còn null / id cũ), chỉ hiện gói sau — thường đã đang ngồi. (A review #3519)
+    renderQuestTracker();
     // Hướng dẫn mục 129 (bước 3, điểm 1): vừa vào bước đả tọa (khi ĐANG THEO DÕI tinh_toa) thì giới thiệu câu ngắn kèm phím (máy tính: Z / 4) hay chỉ nút (điện thoại).
     // "Tắt được" (điểm 3): bỏ theo dõi (`trackingQuestId` đổi) là không giới thiệu. KHÔNG báo lại khi sang kiếp mới (đứng trước `sitGuidanceLatch`): đã ngồi xong kiếp trước rồi thì khỏi. KHÔNG qua `ui.toast`: tin client.
     if (
@@ -4166,7 +4170,7 @@ export const ui = {
         );
       }
     }
-    renderQuestTracker();
+    // renderQuestTracker() đã gọi ở ĐẦU hàm (trước khối gợi ý) — để trackingQuestId được gán mặc định trước khi khối intro đọc nó.
     if (questModalOpen) renderQuestModal();
   },
 
