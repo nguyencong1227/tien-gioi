@@ -32,9 +32,11 @@ function setup() {
 describe("động phủ", () => {
   it("mở trừ tiền đúng một lần, gieo trừ tiền hạt, chín mới thu vào túi", () => {
     const s = setup();
+    s.c.coin += DONG_PHU_PRICE; // đủ mở lần hai: nếu mở lại thì sẽ trừ thật
     s.send({ op: "open" });
     s.send({ op: "open" });
-    expect(s.c.coin).toBe(100);
+    expect(s.c.coin).toBe(DONG_PHU_PRICE + 100);
+    s.c.coin -= DONG_PHU_PRICE;
     s.send({ op: "plant", plot: 0, herbId: "co" });
     s.send({ op: "plant", plot: 0, herbId: "co" });
     expect(s.c.coin).toBe(70);
