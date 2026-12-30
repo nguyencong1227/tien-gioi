@@ -324,6 +324,9 @@ import {
   type Element as SkillElement, // tên khác để không che kiểu `Element` của DOM dùng ở nơi khác trong tệp
   avatarAnimOf,
   castStateOf,
+  WAYPOINT_MSG,
+  type WaypointDef,
+  type WaypointListMsg,
 } from "@tien-gioi/shared";
 import { preloadAssets, makeTextures, dirFromAngle, TILESET_KEY, ATLAS_KEY } from "../textures";
 import { mapHint } from "../map-hint";
@@ -467,6 +470,7 @@ import {
   type ActionId,
 } from "../keybinds";
 import { getMapOverview, mapGraph, type MapOverview } from "../map-overview";
+import { waypointChoices, waypointHere } from "../waypoint-menu";
 import { hasTown, huntPoint } from "../map-town";
 import { MapCameraControl, attachMapInput } from "../map-input";
 import {
@@ -1112,6 +1116,9 @@ export class WorldScene extends Phaser.Scene {
   /** Cửa bí cảnh cạnh Thủ môn (VT-07), chỉ ở Lạc Hà. Công khai cho kịch bản kiểm. */
   dungeonGate?: DungeonGate;
   private nearPortal: PortalDef | null = null;
+  /** Điểm dịch chuyển đã mở ở bản đồ này (tin riêng từ máy chủ) và điểm đang đứng cạnh (mục 131) */
+  private waypointIds: readonly string[] = [];
+  private nearWaypoint: WaypointDef | null = null;
   /** Lúc (ms, performance.now) bấm Dùng vật phẩm gần nhất: chip chế phẩm mới hiện ngay sau đó thì báo thành công (`useSuccessText`, #514) */
   private lastUseAt: number | null = null;
 
@@ -3849,6 +3856,8 @@ export class WorldScene extends Phaser.Scene {
       this.talkClosestNpc();
     } else if (this.nearestLootId) {
       this.pickupNearest();
+    } else if (this.nearWaypoint) {
+      this.openWaypoints();
     }
   }
 
@@ -4148,6 +4157,7 @@ export class WorldScene extends Phaser.Scene {
     this.isReconnecting = reconnecting;
     if (reconnecting) {
       ui.closeTravelConfirm();
+      ui.closeWaypointMenu();
       ui.closeActConfirm(false);
       this.moving = false;
       this.duelKoUntil = 0;
@@ -4301,6 +4311,8 @@ export class WorldScene extends Phaser.Scene {
     this.closestNpcId = null;
     ui.talkPrompt(null);
     ui.pickupPrompt(null);
+    this.nearWaypoint = null; // phòng mới có thể không có điểm nào: `syncWaypoint` sẽ không tự tắt nút cũ
+    ui.waypointPrompt(null);
     ui.closeTravelConfirm();
     ui.closeActConfirm(false);
   }
@@ -4472,6 +4484,7 @@ export class WorldScene extends Phaser.Scene {
     if (!isInitial || this.room.sessionId !== MOCK_SESSION_ID) this.reconcile();
     // Ghi lại handler theo loại để phát lại các tin server gửi ngay lúc vào phòng (xem early-messages.ts)
     const handlers: Record<string, (msg: any) => void> = {};
+    this.waypointIds = [];
     const reg = (type: string, fn: (msg: any) => void) => {
       handlers[type] = fn;
       this.room.onMessage(type, fn);
@@ -4481,6 +4494,7 @@ export class WorldScene extends Phaser.Scene {
     reg(NET_MSG.shield, (m: unknown) => this.onNetShield(m));
     reg("chat", (m: ChatOut) => ui.chat(m));
     reg("toast", (m: ToastMsg) => ui.toast(m));
+    reg(WAYPOINT_MSG.list, (m: WaypointListMsg) => (this.waypointIds = m.ids));
     reg("inv", (m: InvMsg) => {
       ui.onInv(m);
       if (!m.gained?.length || this.time.now - this.pickedAt > PICKUP_WINDOW_MS) return;
@@ -4911,6 +4925,8 @@ export class WorldScene extends Phaser.Scene {
     const near = this.map.portalNear(this.predX, this.predY);
     if (near) {
       this.nearPortal = near;
+      this.nearWaypoint = null; // cổng dùng chung nút: rời cổng thì `syncWaypoint` bật lại
+      ui.closeWaypointMenu();
       ui.portalPrompt(near.name, () => this.travelPortal(near.id));
     } else {
       if (this.nearPortal) {
@@ -4918,7 +4934,23 @@ export class WorldScene extends Phaser.Scene {
         ui.portalPrompt(null);
         ui.closeTravelConfirm(); // đã rời xa cổng: hộp hỏi qua cổng không còn nghĩa
       }
+      this.syncWaypoint();
     }
+  }
+
+  private syncWaypoint() {
+    const here = waypointHere(this.map.waypoints, this.waypointIds, this.predX, this.predY) ?? null;
+    if (here === this.nearWaypoint) return;
+    this.nearWaypoint = here;
+    ui.waypointPrompt(here?.name ?? null, () => this.openWaypoints());
+  }
+
+  private openWaypoints() {
+    const here = this.nearWaypoint;
+    if (!here) return;
+    ui.openWaypointMenu(waypointChoices(this.map.waypoints, this.waypointIds, here.id), (id) =>
+      this.room.send(WAYPOINT_MSG.go, { id }),
+    );
   }
 
   /** Dựng cửa bí cảnh ở bản đồ có Thủ môn; nạp lỗi thì không có cửa, vào bí cảnh vẫn như cũ. */

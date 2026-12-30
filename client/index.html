@@ -2630,6 +2630,20 @@
       </section>
 
       <!-- Xác nhận qua cổng khi đang có hiệu lực đan / phù (#514, issue #769): qua cổng xoá hiệu lực. Y = Đi, X = Ở lại (prompts.ts) -->
+      <!-- Dịch chuyển trong bản đồ (mục 131): chọn đích, waypoint-menu.ts -->
+      <div
+        id="waypoint-menu"
+        class="travel-confirm"
+        hidden
+        role="dialog"
+        aria-labelledby="waypoint-title"
+      >
+        <p id="waypoint-title">Dịch chuyển tới đâu?</p>
+        <div id="waypoint-list" class="waypoint-list"></div>
+        <div class="travel-confirm-btns">
+          <button type="button" id="waypoint-close" class="tvl-btn stay">Đóng</button>
+        </div>
+      </div>
       <div
         id="travel-confirm"
         class="travel-confirm"
