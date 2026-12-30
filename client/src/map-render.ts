@@ -447,7 +447,7 @@ export interface DrawBaseOptions {
   readonly big: boolean;
   /** Dấu nhiệm vụ trên NPC ("!" nhận được, "?" đang làm): chỉ dùng ở bản đồ lớn */
   readonly markerOf?: (npcId: string) => string | null;
-  /** Id điểm dịch chuyển đã mở; điểm chưa mở vẽ mờ (mục 131). */
+  /** Id điểm dịch chuyển đã mở; điểm chưa mở vẽ mờ (mục 131). Thiếu = không biết (xem bản đồ khác): vẽ mờ, không ghi "(chưa mở)". */
   readonly openWaypoints?: readonly string[];
   /**
    * Điểm CẦN KHÔNG BỊ NHÃN ĐÈ (mình, mục tiêu nhiệm vụ, đồng đội): toạ độ THẾ GIỚI (px) và bán kính chừa (điểm ảnh canvas). Nhãn nền được đặt
@@ -495,6 +495,14 @@ function circle(ctx: Canvas2D, x: number, y: number, r: number): void {
  * Lớp NỀN của bản đồ (địa hình, khu quái, trấn, hang, cổng, NPC, nhãn) trong khung nhìn `v` trên canvas `cw x ch`. Không vẽ gì động:
  * mình, đồng đội, người khác, quái, mục tiêu nhiệm vụ do chỗ gọi vẽ chồng lên (`MapView` + `u` cho cùng hệ toạ độ).
  */
+/** Nhãn điểm dịch chuyển: chỉ ghi "(chưa mở)" khi BIẾT danh sách đã mở (đang xem bản đồ mình đứng). */
+export function waypointLabel(
+  w: { readonly id: string; readonly name: string },
+  opened: readonly string[] | undefined,
+): string {
+  return !opened || opened.includes(w.id) ? w.name : `${w.name} (chưa mở)`;
+}
+
 export function drawMapBase(
   ctx: Canvas2D,
   ov: MapOverview,
@@ -656,7 +664,7 @@ export function drawMapBase(
     if (big && !o.compact)
       label(
         `waypoint:${w.id}`,
-        open ? w.name : `${w.name} (chưa mở)`,
+        waypointLabel(w, o.openWaypoints),
         wx,
         wy,
         wpR,
