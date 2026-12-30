@@ -1,4 +1,4 @@
-import { KY_NGO_EVENTS } from "@tien-gioi/shared";
+import { DOAT_XA_EVENTS, KY_NGO_EVENTS } from "@tien-gioi/shared";
 import { doatXaOn } from "./doat-xa-config";
 import type { KyNgoRuntime } from "./ky-ngo";
 
@@ -7,10 +7,11 @@ export function kyNgoOn(env: NodeJS.ProcessEnv): boolean {
   return ["on", "1", "true", "yes"].includes((env.KY_NGO ?? "").trim().toLowerCase());
 }
 
-/** Khung kỳ ngộ của một phòng: bảng dọc đường chỉ khi `KY_NGO` bật; `DOAT_XA` dùng chung khung, cờ riêng. Cả hai tắt thì `undefined`. */
+/** Khung kỳ ngộ của một phòng: bảng dọc đường chỉ khi `KY_NGO` bật; bảng đoạt xá chỉ khi `DOAT_XA` bật (chung khung). Cả hai tắt thì `undefined`. */
 export function kyNgoRuntimeOf(env: NodeJS.ProcessEnv): KyNgoRuntime | undefined {
   const road = kyNgoOn(env);
   const stats = doatXaOn(env);
   if (!road && !stats) return undefined;
-  return { events: road ? KY_NGO_EVENTS : [], random: Math.random, stats };
+  const events = [...(road ? KY_NGO_EVENTS : []), ...(stats ? DOAT_XA_EVENTS : [])];
+  return { events, random: Math.random, stats };
 }
