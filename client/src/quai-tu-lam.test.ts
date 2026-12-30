@@ -1093,6 +1093,8 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "NPC-71-DT",
       "NPC-72",
       "NPC-72-DT",
+      "NPC-73",
+      "NPC-73-DT",
       "NT-01",
       "NT-01-DT",
       "NT-02",

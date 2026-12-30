@@ -1,4 +1,4 @@
-// NPC-68..71 (#3426): bốn người ở trại của bản đồ mới Hàn Giao Lĩnh. CHỜ NGƯỜI DÙNG DUYỆT, CHƯA vào game: bảng này TÁCH khỏi `NPC_CHO_DUYET` (`an-gia.mjs`, bảng đó nay dùng dựng atlas),
+// NPC-68..71 (#3426): bốn người ở trại của bản đồ mới Hàn Giao Lĩnh; NPC-73 là dáng ĐÃ THÁO XÍCH của NPC-70 (#3538), cùng người, dùng sau khi xong nhiệm vụ. CHỜ NGƯỜI DÙNG DUYỆT, CHƯA vào game: bảng này TÁCH khỏi `NPC_CHO_DUYET` (`an-gia.mjs`, bảng đó nay dùng dựng atlas),
 // `gen-assets.mjs` chỉ lấy nó để dựng thẻ duyệt. Khi có tick và `shared/` đã có bốn id thì trải vào `NPC_CHO_DUYET` rồi bỏ các chỗ nối riêng.
 // Khuôn vẽ, ý nghĩa `ve` / `K` / `P` như `an-gia.mjs`; động tác ở `dong-tac-han-giao.mjs`. Khung 36x42, nét đặc trong x 2..33, y 2..39.
 import { cham } from "./ben-do.mjs";
@@ -128,6 +128,134 @@ const canDon = (s, x, y, g, qua, ngoc) => {
   s.ellipse(dx - 0.2, dy + 0.8, 3.6, 1.3, VANG);
   s.rect(Math.round(dx) - 3, Math.round(dy), 6, 1, 0xf4d888);
 };
+
+/** Cùm sắt đã mở và khúc xích đứt nằm trên đất bên phải. */
+const xichDut = (s) => {
+  xich(s, [25, 37], [29, 37], 0);
+  s.line(30, 34, 30, 37, 0x66727e, 1);
+  s.rect(30, 37, 4, 1, 0x4a545e);
+  s.rect(30, 33, 3, 1, THEP);
+};
+/** Hạt châu tạ ơn ở (x, y); `sang` 0..1 = quầng sáng. */
+const hatChau = (s, x, y, sang) => {
+  if (sang) s.circle(x, y, 3 + sang * 2.4, 0xbfe6ff, 50 + sang * 70);
+  s.circle(x, y, 2.4, 0x6fb4f0);
+  s.circle(x - 0.5, y - 0.5, 1.4, 0xe4f8ff);
+  s.set(Math.round(x) - 1, Math.round(y) - 1, 0xffffff);
+};
+
+/** Nét vẽ Liên Châu. `tuDo` = đã tháo xích: không cọc, không cùm; hai tay nâng một hạt châu, cùm mở nằm dưới đất. */
+const veLienChau = (tuDo) => ({
+  sau(s) {
+    // tóc dài buông sau lưng tới hông, đuôi tóc lượn
+    s.ellipse(18, 14, 9.4, 9, 0x2a5f8c);
+    for (const [x, y, c] of [
+      [9.6, 20, 0x2a5f8c],
+      [8.4, 25, 0x2a5f8c],
+      [8.8, 29, 0x23507a],
+      [26.4, 20, 0x1f4870],
+      [27.4, 25, 0x1f4870],
+    ])
+      s.ellipse(x, y, 3, 4.4, c);
+    s.line(8.6, 16, 7, 27, 0x5a9ccc, 1);
+    if (tuDo) return xichDut(s);
+    // cọc sắt đóng xuống băng
+    s.rect(31, 17, 2, 21, 0x4a545e);
+    s.rect(31, 17, 1, 21, 0x94a2ae);
+    s.rect(30, 16, 4, 2, 0x66727e);
+    s.rect(30, 16, 4, 1, 0xb8c6d0);
+  },
+  than(s, K, P) {
+    // đuôi cá thay đôi giày: thân đuôi dưới gấu váy, vây xoè sang trái
+    K.quad(s, 12, 33.6, 24, 33.6, 22, 38, 13, 38, 0x3a9aa8);
+    s.rect(13, 37, 9, 1, 0x26707e);
+    vayNgoi(s, 13, 20, 34, 36, 0xa4ecec, 0x6cc4cc);
+    const v = P.rieng?.vay ?? 0; // vây đuôi quẫy lên
+    s.tri(14, 34.4, 3, 30.6 - v, 6, 36 - v, 0x57bcc8);
+    s.tri(14, 36, 6, 35 - v, 3, 38.6 - v, 0x3a9aa8);
+    s.line(13, 35, 4.4, 31.8 - v, 0xc4f4f4, 0.8);
+    s.line(12, 36, 5, 37.8 - v, 0x8cdce0, 0.8);
+    // dải lụa vai trắng
+    s.line(12, 20, 18, 24, K.trim, 1.8);
+    s.line(24, 20, 18, 24, K.trimD, 1.6);
+    // đai trắng cao hơn thay đai vàng, để hai tay và ngọc đọc rõ
+    s.rect(11, 25, 15, 3, K.robeD);
+    s.rect(11, 24, 15, 2, 0xf6e8e4);
+    s.rect(20, 25, 6, 1, 0xc8b0ac);
+    const { gat, ngoc = 2, loe = 0 } = P.rieng ?? {};
+    const t = theo(s, P, "tayT");
+    const p = theo(s, P, "tayP");
+    // hai tay áo gập vào giữa, bàn tay khum nâng ngọc
+    t.line(10.6, 23, 10.6, 28.6, K.robe, 4);
+    t.line(10.6, 30, 13, 31, K.robeD, 3.4);
+    if (gat) canhTay(s, K, [25.4, 21.8], [28.6, 24], gat, { toi: true });
+    else {
+      p.line(25.6, 23, 25.8, 28.6, K.robeD, 4);
+      p.line(25.8, 30, 24, 31, K.robeDD, 3.2);
+    }
+    if (loe) s.circle(18.5, 27.6, 3 + loe * 1.6, 0xeaffff, 70 + loe * 50);
+    if (tuDo && !gat) hatChau(t, 18.4, 27, 0);
+    for (let i = 0; i < (tuDo ? 0 : ngoc); i++)
+      vienNgoc(t, i > 1 ? 18.4 : 16 + i * 5, i > 1 ? 26.6 : 28.4, 1.6);
+    t.ellipse(gat ? 16.8 : 18.4, 31.4, gat ? 3 : 4.4, 1.8, K.SKIN);
+    t.rect(gat ? 15 : 16, 33, gat ? 4 : 5, 1, K.SKIN_D);
+    if (tuDo) return;
+    t.rect(13, 30, 2, 3, 0x3a444e);
+    t.set(13, 30, THEP);
+    if (!gat) {
+      p.rect(23, 30, 2, 3, 0x3a444e);
+      p.set(23, 30, THEP);
+    }
+  },
+  dau(s) {
+    s.erase(14, 0, 9, 4);
+    // vây tai xoè
+    s.tri(12, 11, 5.4, 7.6, 7.6, 15.6, 0x57bcc8);
+    s.tri(24, 11, 30.6, 7.6, 28.4, 15.6, 0x3a9aa8);
+    s.line(11, 11.6, 6.4, 8.6, 0xc4f4f4, 0.8);
+    s.line(11, 12.6, 7.6, 14, 0xc4f4f4, 0.8);
+    s.line(25, 11.6, 29.6, 8.6, 0x8cdce0, 0.8);
+    s.ellipse(18, 7.4, 7.2, 4.4, 0x2a5f8c);
+    s.ellipse(15.6, 5.4, 3.6, 1.3, 0x5a9ccc);
+    s.tri(11.4, 8, 18, 7, 12.4, 13, 0x2a5f8c);
+    s.tri(24.6, 8, 18, 7, 23.6, 13, 0x1f4870);
+    s.rect(11, 10, 1, 9, 0x2a5f8c);
+    s.rect(24, 10, 1, 9, 0x1f4870);
+    // vòng san hô trên trán
+    s.line(13, 8.6, 18, 7, 0xf08a80, 1);
+    s.line(18, 7, 23, 8.6, 0xd86a68, 1);
+    s.line(15, 7.6, 14, 4.6, 0xf08a80, 1);
+    s.line(21, 7.6, 22, 4.6, 0xd86a68, 1);
+    s.circle(18, 7.4, 1.2, 0xf8fcff);
+  },
+  cuoi(s, K, P) {
+    const d = lech(s, ...(P.dau ?? [0, 0]));
+    // vảy lấm tấm trên má + ngấn lệ
+    d.set(13, 15, 0x8cdce0);
+    d.set(23, 15, 0x6cc4cc);
+    const { gat, le, xichV = 2, sang = 0 } = P.rieng ?? {};
+    if (tuDo) {
+      // khoé miệng nhếch lên
+      d.set(16, 16, 0xb86a70);
+      d.set(20, 16, 0xb86a70);
+      if (!gat) return;
+      const [x, y] = gat;
+      canhTay(s, K, [25.4, 21.8], [29.4, 23.4], gat, { toi: true });
+      hatChau(s, x, y - 3.4, sang);
+      return;
+    }
+    d.set(16, 15, 0x7ad0ff);
+    // xích: nối hai cùm, rồi từ cùm phải ra khoen trên cọc, vẽ sau cùng để tóc không che
+    const [hx, hy] = gat ? [gat[0] + 1, gat[1] + 3] : [24, 31 + (P.tayP?.[1] ?? 0)];
+    xich(s, [14, 33], gat ? [hx, hy] : [23, 33], gat ? 3 : 1);
+    xich(s, [hx, hy], [31, 22], xichV);
+    if (!le) return;
+    const [x, y] = le;
+    s.rect(x, y, 1, 2, 0x4ab4f4);
+    s.set(x, y + 2, 0xe4f8ff);
+    s.rect(x - 1, y + 1, 1, 2, 0x8ed8ff);
+  },
+});
 
 export const NPC_HAN_GIAO = {
   // Hàn Lão Cô: trưởng trại, bà già ven hồ thuộc luật cổ của Giao tộc; gõ trượng xương thì vảy rồng sáng lên
@@ -329,103 +457,7 @@ export const NPC_HAN_GIAO = {
     giauTay: true,
     chu_thich:
       "giao nhân 36x42: tóc lam dài, vây tai, da ánh ngọc, áo san hô, đuôi cá thay chân; cổ tay đeo cùm sắt xích vào cọc bên phải, hai tay nâng ngọc lam do nước mắt hoá thành; cùng phong cách NPC-01",
-    ve: {
-      sau(s) {
-        // tóc dài buông sau lưng tới hông, đuôi tóc lượn
-        s.ellipse(18, 14, 9.4, 9, 0x2a5f8c);
-        for (const [x, y, c] of [
-          [9.6, 20, 0x2a5f8c],
-          [8.4, 25, 0x2a5f8c],
-          [8.8, 29, 0x23507a],
-          [26.4, 20, 0x1f4870],
-          [27.4, 25, 0x1f4870],
-        ])
-          s.ellipse(x, y, 3, 4.4, c);
-        s.line(8.6, 16, 7, 27, 0x5a9ccc, 1);
-        // cọc sắt đóng xuống băng
-        s.rect(31, 17, 2, 21, 0x4a545e);
-        s.rect(31, 17, 1, 21, 0x94a2ae);
-        s.rect(30, 16, 4, 2, 0x66727e);
-        s.rect(30, 16, 4, 1, 0xb8c6d0);
-      },
-      than(s, K, P) {
-        // đuôi cá thay đôi giày: thân đuôi dưới gấu váy, vây xoè sang trái
-        K.quad(s, 12, 33.6, 24, 33.6, 22, 38, 13, 38, 0x3a9aa8);
-        s.rect(13, 37, 9, 1, 0x26707e);
-        vayNgoi(s, 13, 20, 34, 36, 0xa4ecec, 0x6cc4cc);
-        s.tri(14, 34.4, 3, 30.6, 6, 36, 0x57bcc8);
-        s.tri(14, 36, 6, 35, 3, 38.6, 0x3a9aa8);
-        s.line(13, 35, 4.4, 31.8, 0xc4f4f4, 0.8);
-        s.line(12, 36, 5, 37.8, 0x8cdce0, 0.8);
-        // dải lụa vai trắng
-        s.line(12, 20, 18, 24, K.trim, 1.8);
-        s.line(24, 20, 18, 24, K.trimD, 1.6);
-        // đai trắng cao hơn thay đai vàng, để hai tay và ngọc đọc rõ
-        s.rect(11, 25, 15, 3, K.robeD);
-        s.rect(11, 24, 15, 2, 0xf6e8e4);
-        s.rect(20, 25, 6, 1, 0xc8b0ac);
-        const { gat, ngoc = 2, loe = 0 } = P.rieng ?? {};
-        const t = theo(s, P, "tayT");
-        const p = theo(s, P, "tayP");
-        // hai tay áo gập vào giữa, bàn tay khum nâng ngọc
-        t.line(10.6, 23, 10.6, 28.6, K.robe, 4);
-        t.line(10.6, 30, 13, 31, K.robeD, 3.4);
-        if (gat) canhTay(s, K, [25.4, 21.8], [28.6, 24], gat, { toi: true });
-        else {
-          p.line(25.6, 23, 25.8, 28.6, K.robeD, 4);
-          p.line(25.8, 30, 24, 31, K.robeDD, 3.2);
-        }
-        if (loe) s.circle(18.5, 27.6, 3 + loe * 1.6, 0xeaffff, 70 + loe * 50);
-        for (let i = 0; i < ngoc; i++)
-          vienNgoc(t, i > 1 ? 18.4 : 16 + i * 5, i > 1 ? 26.6 : 28.4, 1.6);
-        t.ellipse(gat ? 16.8 : 18.4, 31.4, gat ? 3 : 4.4, 1.8, K.SKIN);
-        t.rect(gat ? 15 : 16, 33, gat ? 4 : 5, 1, K.SKIN_D);
-        t.rect(13, 30, 2, 3, 0x3a444e);
-        t.set(13, 30, THEP);
-        if (!gat) {
-          p.rect(23, 30, 2, 3, 0x3a444e);
-          p.set(23, 30, THEP);
-        }
-      },
-      dau(s) {
-        s.erase(14, 0, 9, 4);
-        // vây tai xoè
-        s.tri(12, 11, 5.4, 7.6, 7.6, 15.6, 0x57bcc8);
-        s.tri(24, 11, 30.6, 7.6, 28.4, 15.6, 0x3a9aa8);
-        s.line(11, 11.6, 6.4, 8.6, 0xc4f4f4, 0.8);
-        s.line(11, 12.6, 7.6, 14, 0xc4f4f4, 0.8);
-        s.line(25, 11.6, 29.6, 8.6, 0x8cdce0, 0.8);
-        s.ellipse(18, 7.4, 7.2, 4.4, 0x2a5f8c);
-        s.ellipse(15.6, 5.4, 3.6, 1.3, 0x5a9ccc);
-        s.tri(11.4, 8, 18, 7, 12.4, 13, 0x2a5f8c);
-        s.tri(24.6, 8, 18, 7, 23.6, 13, 0x1f4870);
-        s.rect(11, 10, 1, 9, 0x2a5f8c);
-        s.rect(24, 10, 1, 9, 0x1f4870);
-        // vòng san hô trên trán
-        s.line(13, 8.6, 18, 7, 0xf08a80, 1);
-        s.line(18, 7, 23, 8.6, 0xd86a68, 1);
-        s.line(15, 7.6, 14, 4.6, 0xf08a80, 1);
-        s.line(21, 7.6, 22, 4.6, 0xd86a68, 1);
-        s.circle(18, 7.4, 1.2, 0xf8fcff);
-      },
-      cuoi(s, K, P) {
-        const d = lech(s, ...(P.dau ?? [0, 0]));
-        // vảy lấm tấm trên má + ngấn lệ
-        d.set(13, 15, 0x8cdce0);
-        d.set(23, 15, 0x6cc4cc);
-        d.set(16, 15, 0x7ad0ff);
-        const { gat, le, xichV = 2 } = P.rieng ?? {};
-        // xích: nối hai cùm, rồi từ cùm phải ra khoen trên cọc, vẽ sau cùng để tóc không che
-        const [hx, hy] = gat ? [gat[0] + 1, gat[1] + 3] : [24, 31 + (P.tayP?.[1] ?? 0)];
-        xich(s, [14, 33], gat ? [hx, hy] : [23, 33], gat ? 3 : 1);
-        xich(s, [hx, hy], [31, 22], xichV);
-        if (!le) return;
-        const [x, y] = le;
-        s.rect(x, y, 1, 2, 0x4ab4f4);
-        s.set(x, y + 2, 0xe4f8ff);
-        s.rect(x - 1, y + 1, 1, 2, 0x8ed8ff);
-      },
-    },
+    ve: veLienChau(false),
   },
   // Mạc Hải: lái buôn neo thuyền ở bến trại, mỏ neo dựng cạnh người; cân ngọc bằng cân đòn
   han_giao_lai_buon: {
@@ -491,5 +523,21 @@ export const NPC_HAN_GIAO = {
         if (roi) vienNgoc(s, ...roi, 1.2);
       },
     },
+  },
+  // Liên Châu sau khi người chơi mở xiềng: cùng người, cùng áo; cùm mở và khúc xích đứt bỏ lại dưới đất
+  han_giao_giao_nhan_tu_do: {
+    ma: "NPC-73",
+    ten: "Liên Châu — Giao nhân đã được tháo xích",
+    robe: 0xb8707c,
+    trim: 0xf6e8e4,
+    hair: 0x2a5f8c,
+    skin: 0xd2e8e4,
+    prop: "xich",
+    nu: true,
+    beard: "clean",
+    giauTay: true,
+    chu_thich:
+      "dáng thứ hai của NPC-70, dùng sau khi mở xiềng, 36x42: cùng tóc, vây tai, áo san hô, đuôi cá; không còn cọc và cùm tay, hai tay nâng hạt châu sáng; cùm mở và khúc xích đứt nằm dưới đất bên phải",
+    ve: veLienChau(true),
   },
 };
