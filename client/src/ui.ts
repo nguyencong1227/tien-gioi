@@ -82,6 +82,8 @@ import {
   type FinalChoiceId,
   type LifeInfo,
   type TowerEnterMsg,
+  parseThanThucSyncMsg,
+  type ThanThucSyncMsg,
 } from "@tien-gioi/shared";
 import { chatPlaceholderText, chatSpeaker } from "./chat-view";
 import { sanitizeLifeInfo } from "./tho-nguyen-view";
@@ -431,6 +433,7 @@ let currentEquip: FullEquip = equipmentOf(null);
 // Thọ nguyên (#3350 lát 3): tin `{age, max, stage}` gần nhất đã dọn (`sanitizeLifeInfo`); `null` = cờ off / chưa có tin → bảng nhân vật ẩn khung tuổi.
 // `ui.onLife` (receiver client) gán vào đây khi nhận tin `"life"`; máy chủ (lát 2, `#3349`) chưa gửi nên khung hiện ẩn cho tới khi lát 2 merge.
 let currentLife: LifeInfo | null = null;
+let currentThanThuc: ThanThucSyncMsg | null = null;
 let questLog: QuestsMsg = { active: [], done: [], dailyDone: [] };
 /** Theo dõi nhiệm vụ VỪA đủ mục tiêu để báo MỘT lần (mục 66; mốc chỉ lập sau khi đã nhận cả túi lẫn sổ lần đầu: `QuestReadyWatcher`). */
 const questReadyWatcher = new QuestReadyWatcher();
@@ -1683,6 +1686,7 @@ const charDeps: CharPanelDeps = {
   tier: () => currentTier,
   name: () => currentName,
   life: () => currentLife,
+  thanThuc: () => currentThanThuc,
   invSlots: () => invSlots,
   previewId: () => previewEquipItemId,
   setPreviewId: (id) => {
@@ -4096,6 +4100,12 @@ export const ui = {
   // Sai kiểu / cờ off (không có tin) → `currentLife` về `null`, khung ẩn (không hiện gì).
   onLife(raw: unknown) {
     currentLife = sanitizeLifeInfo(raw);
+    if (charModalOpen) renderCharModal();
+  },
+
+  // Đoạt xá X6: phần cộng Thần thức / Đạo tâm (tin riêng); tin hỏng thì giữ giá trị cũ.
+  onThanThuc(raw: unknown) {
+    currentThanThuc = parseThanThucSyncMsg(raw) ?? currentThanThuc;
     if (charModalOpen) renderCharModal();
   },
 
