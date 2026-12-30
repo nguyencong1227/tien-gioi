@@ -107,6 +107,8 @@ Trò chơi có hai đòn mặc định và các ô chiêu thức bạn tự gắ
 - **Kiếm khí** (K): nhát kiếm tầm xa, mạnh hơn, tốn linh lực và có thời gian hồi chiêu. Dùng để đánh từ xa hoặc bổ sung sát thương.
 - **Ô chiêu thức 2–5** (L / U / I / O): bốn ô bạn gắn chiêu đã học. Mở bảng **Công pháp (Shift + K)** để gắn hoặc gỡ chiêu vào ô. Ô còn trống thì bấm sẽ báo lý do, không làm gì.
 
+**Đòn chạm hình thì trúng:** một đòn chỉ trúng khi mục tiêu đứng trong *hình* của đòn — đúng với cả đòn của bạn lẫn đòn của quái. Kiếm chém quét một **quạt trước mặt** (tầm 64 px ≈ 2 ô, góc mở 108° — nhỏ hơn nửa vòng); Kiếm khí là **luồng thẳng** (tầm 260 px ≈ 8 ô, hẹp). Quái **cận chiến** chỉ đánh trúng bạn khi vào tới tầm với của nó; quái **tầm xa** thì bắn đạn bay tới. Đòn có chạm hình cũng chưa chắc gây hại: bạn **miễn nhiễm** khi hồn lìa xác chờ nối lại, khi đang **hộ thể** (miễn nhiễm ngắn sau khi nối lại / được tha do mạng), khi đang thách đấu (chỉ miễn trước **quái**, không phải trước người chơi khác), hoặc khi đang né — những lúc đó đòn trượt qua người.
+
 > **Sổ tay chiêu thức:** danh sách đầy đủ **134 chiêu** học được — hệ, cảnh giới yêu cầu, phẩm, hình đòn, hồi chiêu, hiệu ứng và **cách có được** (bán ở cửa hàng nào và giá Linh thạch; rơi từ quái nào, tỉ lệ %; đổi ở Tàng Kinh Các tông môn; hoặc thưởng nhiệm vụ nào), kèm ma trận độ phủ hệ × cảnh giới: xem [`docs/SO_TAY_CHIEU_THUC.md`](SO_TAY_CHIEU_THUC.md).
 
 ### Hệ (ngũ hành) và tương khắc
@@ -203,7 +205,7 @@ Bạn tích **tu vi** để lên bậc. Thanh đầy thì tới bước **Đột
 
 ### Đả tọa (ngồi thiền)
 
-Bấm **Z** để đả tọa: khí huyết và linh lực hồi nhanh, đồng thời tu vi tự tăng. **Động thân (bất kỳ hành động nào) sẽ gián đoạn, phải ngồi lại từ đầu.** Đả tọa chậm hơn săn quái cùng cấp — dùng nó để nghỉ, hồi phục và cày tu vi khi không có quái.
+Bấm **Z** để đả tọa: khí huyết và linh lực hồi nhanh, đồng thời tu vi tự tăng. **Động thân (bất kỳ hành động nào) sẽ ngắt nhịp hồi phục — phải ngồi lại để tiếp tục hồi nhanh.** Lưu ý: số giây bạn đã ngồi **không mất** — nếu một nhiệm vụ đòi ngồi đả tọa, thời gian đã ngồi vẫn được đếm và ngồi tiếp sẽ cộng dồn, không phải ngồi lại từ đầu. Đả tọa chậm hơn săn quái cùng cấp — dùng nó để nghỉ, hồi phục và cày tu vi khi không có quái.
 
 ### Đột phá cảnh giới lớn
 
@@ -261,7 +263,7 @@ Trên đầu NPC (và trên bản đồ) có hai dấu: **!** là NPC có nhiệ
 - **Việc phụ** (không bắt buộc): thường là hạ một con trùm (Xích Mãng, Hắc Giao…) — **nên đi theo đội**. Ở **Mị Ảnh Trạm** (Hồ Lâm Hải, nhánh phụ phía đông Hắc Phong Cốc) có **ba việc phụ săn hồ, độc lập theo bậc (không nối tiếp)**: trạm trưởng **Cung Vọng Nguyệt** giao "Tiếng cười dưới trăng" (Trúc Cơ) và "Mật Hồ khử mị khí" (Kim Đan); chủ quán trà **Bà Diệp** giao "Lời của người đeo mặt" (Kim Đan trung kỳ). Săn hồ lấy Da Hồ Lâm Hải / Mật Hồ / Châu Mị Hồ. Chi tiết xem [Phụ lục: quái theo bậc và bản đồ](#phụ-lục-quái-theo-bậc-và-bản-đồ).
 - **Nhiệm vụ hằng ngày** ở Bảng cáo thị: làm lặp lại mỗi ngày để có thêm phần thưởng.
 
-Các bước nhiệm vụ gồm: hạ quái, thu thập vật phẩm, nói chuyện với NPC, hoặc đạt cảnh giới. Thưởng là tu vi và đan dược (đôi khi có Linh thạch hoặc kinh quyển). Thưởng tu vi của nhiệm vụ chính và việc phụ chỉ nhận **một lần**; mỗi nhiệm vụ chính cho khoảng 5 % thanh tu vi của bậc nhận trở lên, mỗi việc phụ khoảng 2 % trở lên.
+Các bước nhiệm vụ gồm: hạ quái, thu thập vật phẩm, nói chuyện với NPC, đạt cảnh giới, hoặc **ngồi đả tọa đủ giây**. Ví dụ nhiệm vụ chính chương 1 **Tĩnh tọa dưỡng khí** đòi hai bước: ngồi đả tọa đủ ba mươi giây (thời gian ngồi **cộng dồn**, không mất khi đứng dậy giữa chừng) rồi đạt Luyện Khí tầng ba. Thưởng là tu vi và đan dược (đôi khi có Linh thạch hoặc kinh quyển). Thưởng tu vi của nhiệm vụ chính và việc phụ chỉ nhận **một lần**; mỗi nhiệm vụ chính cho khoảng 5 % thanh tu vi của bậc nhận trở lên, mỗi việc phụ khoảng 2 % trở lên.
 
 ### Nhận, làm, rồi quay về TRẢ
 
