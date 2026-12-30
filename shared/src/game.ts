@@ -918,8 +918,8 @@ export const MONSTERS: MonsterKind[] = [
     level: 23,
     color: 0x8a7f6e,
     element: "tho",
-    // Thạch tướng canh cổng mộ cổ, đập đất cả vùng (nguồn: sơn băng địa liệt đập đất, lạc thạch ném đá, thạch hoá nhãn; để lát sau): dày nhất, chậm nhất, công thấp; đập đất khi có người trong tầm
-    slam: { windupMs: 1000, radius: 52, mult: 1.5, cdMs: 2200 },
+    // Thạch tướng canh cổng mộ cổ, đập đất cả vùng (nguồn: sơn băng địa liệt đập đất, lạc thạch ném đá, thạch hoá nhãn; để lát sau): dày nhất, chậm nhất, công thấp; đập đất khi có người trong tầm. Hồi 6 s (slam.test M7.3: hồi >= 4 s)
+    slam: { windupMs: 1000, radius: 52, mult: 1.5, cdMs: 6000 },
   },
   {
     id: "co_an_linh",
