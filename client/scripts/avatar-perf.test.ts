@@ -1,12 +1,15 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import vm from "node:vm";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error module .mjs thuần, không kèm .d.ts
 import {
   AVATAR_BUDGET,
   AVATAR_PACK_URL,
+  AVATAR_PAGE_BYTES_JS,
   AVATAR_STAT_KEYS,
+  AVATAR_V2_PACK_URL,
   STORE_STAT_KEYS,
   avatarPackFile,
   avatarBudgetLines,
@@ -14,6 +17,7 @@ import {
   describeRenderer,
   RENDERER_JS,
   avatarVerdict,
+  parseAvatarPageBytes,
   parseAvatarStats,
   parseLayerStoreStats,
   summarizeAvatarWindow,
@@ -519,5 +523,64 @@ describe("parseLayerStoreStats & summarizeLayerStoreWindow (RAM kho tờ lớp, 
     ]);
     expect(md).toContain("| RAM kho lớp |");
     expect(md).toContain("23.1/24 MB (39 tờ, bỏ 4)");
+  });
+});
+
+describe("AVATAR_PAGE_BYTES_JS, parseAvatarPageBytes & AVATAR_V2_PACK_URL (#2004)", () => {
+  const FALLBACK = 1000 * 416 * 4;
+  const runPageBytes = (list: unknown) =>
+    vm.runInNewContext(AVATAR_PAGE_BYTES_JS, {
+      window: { __scene: { textures: { list } } },
+    });
+
+  it("đọc đúng số byte RGBA thật của trang atlas v2 (992x544) và v1 (1000x416), bỏ qua texture khác", () => {
+    expect(
+      runPageBytes({
+        atlas: { source: [{ width: 1024, height: 1024 }] },
+        "avatar-page-0": { source: [{ width: 992, height: 544 }] },
+      }),
+    ).toBe(992 * 544 * 4);
+    expect(
+      runPageBytes({
+        "avatar-page-1": { source: [{ width: 1000, height: 416 }] },
+      }),
+    ).toBe(1000 * 416 * 4);
+    expect(runPageBytes({ atlas: { source: [{ width: 1024, height: 1024 }] } })).toBeNull();
+    expect(runPageBytes(null)).toBeNull();
+  });
+
+  it("parseAvatarPageBytes chỉ nhận số nguyên dương hữu hạn, còn lại lùi về fallback", () => {
+    expect(parseAvatarPageBytes(992 * 544 * 4, FALLBACK)).toBe(992 * 544 * 4);
+    for (const bad of [null, undefined, 0, -4, 1.5, Number.NaN, Number.POSITIVE_INFINITY, "992"])
+      expect(parseAvatarPageBytes(bad as never, FALLBACK), String(bad)).toBe(FALLBACK);
+  });
+
+  it("avatarPackFile hỗ trợ tiền tố gói v2 (/assets/avatar-v2/) và vẫn chặn path traversal", () => {
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), "tg-av-v2-"));
+    const dir = path.join(base, "pack-v2");
+    fs.mkdirSync(path.join(dir, "40x52"), { recursive: true });
+    fs.writeFileSync(path.join(dir, "40x52", "anchors.json"), "{}");
+    fs.writeFileSync(path.join(base, "SECRET.txt"), "khong-duoc-lo");
+    expect(avatarPackFile(`${AVATAR_V2_PACK_URL}40x52/anchors.json`, dir, AVATAR_V2_PACK_URL)).toBe(
+      path.join(dir, "40x52", "anchors.json"),
+    );
+    expect(
+      avatarPackFile(`${AVATAR_V2_PACK_URL}../SECRET.txt`, dir, AVATAR_V2_PACK_URL),
+    ).toBeNull();
+    expect(
+      avatarPackFile(`${AVATAR_PACK_URL}40x52/anchors.json`, dir, AVATAR_V2_PACK_URL),
+    ).toBeNull();
+  });
+
+  it("measure-mobile-perf.mjs và leak-test.mjs nối đúng gói v2 và AVATAR_PAGE_BYTES_JS", () => {
+    const measureSrc = fs.readFileSync(
+      new URL("./measure-mobile-perf.mjs", import.meta.url),
+      "utf-8",
+    );
+    const leakSrc = fs.readFileSync(new URL("./leak-test.mjs", import.meta.url), "utf-8");
+    expect(measureSrc).toContain("AVATAR_PAGE_BYTES_JS");
+    expect(measureSrc).toContain("parseAvatarPageBytes(");
+    expect(measureSrc).toContain("AVATAR_V2_PACK_URL");
+    expect(leakSrc).toContain("AVATAR_V2_PACK_URL");
   });
 });
