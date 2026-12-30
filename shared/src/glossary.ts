@@ -951,6 +951,42 @@ export const GLOSSARY: readonly GlossaryTerm[] = [
     wrong: ["Dieu Khong", "dieu khong"],
     note: "Thủ môn Vô Nhai Uyên, NPC mở cổng tháp 40 tầng ở Lạc Hà Trấn (issue #2055).",
   },
+  // --- Năm trùm Hàn Giao Lĩnh (#3478 PR 2; `docs/QUAI_HAN_GIAO_LINH_DE_XUAT.md` mục 4): Luyện Hư (bậc 6), đội 3-4 người ---
+  {
+    id: "nhan-vat.ngu-nhan-thong-linh",
+    group: "nhan-vat",
+    canonical: "Ngư Nhân Thống Lĩnh",
+    wrong: ["Ngu Nhan Thong Linh", "ngu nhan thong linh"],
+    note: "Trùm chương Hàn Giao Lĩnh (HG-01), Luyện Hư, thủ lĩnh Ngư Nhân, hệ thủy+kim; gọi Ngư Nhân Liệp Thủ (mục 121, #3478).",
+  },
+  {
+    id: "nhan-vat.tran-uyen-giao",
+    group: "nhan-vat",
+    canonical: "Trấn Uyên Giao",
+    wrong: ["Tran Uyen Giao", "tran uyen giao"],
+    note: "Trùm chương Hàn Giao Lĩnh (HG-02), Luyện Hư, giao tinh anh, hệ băng+thủy; choáng Giao Long Ngâm (mục 121, #3478).",
+  },
+  {
+    id: "nhan-vat.hai-ca-ngu-co",
+    group: "nhan-vat",
+    canonical: "Hải Ca Ngư Cơ",
+    wrong: ["Hai Ca Ngu Co", "hai ca ngu co"],
+    note: "Trùm chương Hàn Giao Lĩnh (HG-03), Luyện Hư, Ngư Nhân, hệ thủy+băng; Hải Ca Mê Hồn mê (mục 121, #3478).",
+  },
+  {
+    id: "nhan-vat.phuc-hai-giao",
+    group: "nhan-vat",
+    canonical: "Phúc Hải Giao",
+    wrong: ["Phuc Hai Giao", "phuc hai giao"],
+    note: "Trùm chương Hàn Giao Lĩnh (HG-04), Luyện Hư, VUA Giao tộc, hệ thủy+băng; 'vảy tổ tiên rồng' phòng thủ (mục 121, #3478).",
+  },
+  {
+    id: "nhan-vat.giao-thu-mo",
+    group: "nhan-vat",
+    canonical: "Giao Thủ Mộ",
+    wrong: ["Giao Thu Mo", "giao thu mo"],
+    note: "Trùm chương Hàn Giao Lĩnh (HG-05), Luyện Hư, giao canh Mộ Rồng, hệ băng+thủy; tên tạm M đặt, KHÔNG có trong VKTT — A/M chốt tên sau (mục 121, #3478).",
+  },
 ];
 
 /** Là chữ (Unicode letter, kể cả tiếng Việt có dấu) — dùng kiểm ranh giới từ. */
