@@ -4172,6 +4172,291 @@
         }
       ]
     },
+    "CT-124": {
+      "doi_tuong": "Ngư Nhân Thống Lĩnh: Mãnh Phác (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-124/T.png",
+          "chu_thich": "Ngư Nhân Thống Lĩnh: Mãnh Phác (charge): VẼ RIÊNG: mũi sóng lưỡi rìu xé hai vệt nước dài, đàn vây cá mập rượt theo hai bên, hết đà sóng vỡ tung",
+          "co_goc": [170, 92],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-125": {
+      "doi_tuong": "Ngư Nhân Thống Lĩnh: Yêu Hống (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-125/T.png",
+          "chu_thich": "Ngư Nhân Thống Lĩnh: Yêu Hống (cone): VẼ RIÊNG: tiếng gầm thành đôi hàm cá mập khổng lồ lao tới, há ra rồi cắn khít, bật ra răng rụng và bọt nước",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-126": {
+      "doi_tuong": "Ngư Nhân Thống Lĩnh: Cắm Neo Dậy Sóng (circleAt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-126/T.png",
+          "chu_thich": "Ngư Nhân Thống Lĩnh: Cắm Neo Dậy Sóng (circleAt): VẼ RIÊNG: sáu dây xích gỉ văng căng ra từ chỗ cắm neo, mười hai cột nước dựng quanh trùm rồi đổ sập",
+          "co_goc": [222, 222],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-127": {
+      "doi_tuong": "Trấn Uyên Giao: Hàn Giao Thổ Tức (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-127/T.png",
+          "chu_thich": "Trấn Uyên Giao: Hàn Giao Thổ Tức (cone): VẼ RIÊNG: hơi lạnh mọc thành ba cành sương muối như dương xỉ loang trên đất, đầu cành kết nụ băng rồi gãy vụn",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-128": {
+      "doi_tuong": "Trấn Uyên Giao: Hàn Triều Phúc Hải (line)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-128/T.png",
+          "chu_thich": "Trấn Uyên Giao: Hàn Triều Phúc Hải (line): VẼ RIÊNG: mặt hồ băng nứt đôi, khe nước đen toác rộng, tảng băng xô dạt hai bên rồi khe đông lại (vẽ nửa cỡ)",
+          "co_goc": [256, 60],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-129": {
+      "doi_tuong": "Trấn Uyên Giao: Giao Long Ngâm (circleAt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-129/T.png",
+          "chu_thich": "Trấn Uyên Giao: Giao Long Ngâm (circleAt): VẼ RIÊNG: một bông tuyết sáu cánh khổng lồ ngân rung quanh thân, hình thoi băng ở kẽ cánh văng ra",
+          "co_goc": [204, 204],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-130": {
+      "doi_tuong": "Trấn Uyên Giao: Nhất Vấn Thành Băng (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-130/T.png",
+          "chu_thich": "Trấn Uyên Giao: Nhất Vấn Thành Băng (ring): VẼ RIÊNG: hai vành dấu băng quay ngược nhau khép lại quanh sáu hàn châu, rồi hai lớp gai băng toả ra (vẽ nửa cỡ)",
+          "co_goc": [206, 206],
+          "so_khung": 7,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-131": {
+      "doi_tuong": "Hải Ca Ngư Cơ: Hải Ca Mê Hồn (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-131/T.png",
+          "chu_thich": "Hải Ca Ngư Cơ: Hải Ca Mê Hồn (cone): VẼ RIÊNG: tiếng hát chảy thành năm dòng lượn sóng mắc hạt ngọc, đàn cá chép hồng nương dòng bơi ra rồi tan bọt (vẽ nửa cỡ)",
+          "co_goc": [94, 134],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-132": {
+      "doi_tuong": "Hải Ca Ngư Cơ: Hàn Giao Thổ Tức (line)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-132/T.png",
+          "chu_thich": "Hải Ca Ngư Cơ: Hàn Giao Thổ Tức (line): VẼ RIÊNG: chĩa ba bằng nước phóng thẳng, hai sợi nước xoắn theo sau, cánh sen rơi dọc đường (vẽ nửa cỡ)",
+          "co_goc": [210, 40],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-133": {
+      "doi_tuong": "Hải Ca Ngư Cơ: Đầm Sen Lạnh (pool)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-133/T.png",
+          "chu_thich": "Hải Ca Ngư Cơ: Đầm Sen Lạnh (pool): VẼ RIÊNG: vũng đầm lạnh loang ra, lá súng và sáu đoá sen nở quanh mép, gợn nước lan đều từ tâm",
+          "co_goc": [166, 166],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-134": {
+      "doi_tuong": "Phúc Hải Giao: Hàn Triều Phúc Hải (line)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-134/T.png",
+          "chu_thich": "Phúc Hải Giao: Hàn Triều Phúc Hải (line): VẼ RIÊNG: đàn cá chuồn ngọc xếp mũi tên rẽ triều lao dọc đường, vây hổ phách xoè, tới cuối thì lặn, nước toé (vẽ nửa cỡ)",
+          "co_goc": [256, 62],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-135": {
+      "doi_tuong": "Phúc Hải Giao: Long Tức Phúc Hải (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-135/T.png",
+          "chu_thich": "Phúc Hải Giao: Long Tức Phúc Hải (ring): VẼ RIÊNG: vây buồm hổ phách xoè từ đỉnh sang hai bên tới khép thành vành quạt kín, gốc lợp vảy ngọc, rồi rách tan (vẽ nửa cỡ)",
+          "co_goc": [242, 242],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-136": {
+      "doi_tuong": "Phúc Hải Giao: Giao Long Ngâm (circleAt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-136/T.png",
+          "chu_thich": "Phúc Hải Giao: Giao Long Ngâm (circleAt): VẼ RIÊNG: vỏ ốc anh vũ lớn cuộn quanh thân, vách ngăn sáng dần từ lòng ra miệng ốc, tiếng ngâm phả thành cung",
+          "co_goc": [204, 204],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-137": {
+      "doi_tuong": "Phúc Hải Giao: Cổ Lân Hộ Thể (buff)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-137/T.png",
+          "chu_thich": "Phúc Hải Giao: Cổ Lân Hộ Thể (buff): VẼ RIÊNG: một dải vảy cổ lợp mí cuốn xoắn ốc quanh thân từ đuôi lên đầu, ánh sáng trôi dọc dải, hết thì vảy rụng",
+          "co_goc": [118, 118],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-138": {
+      "doi_tuong": "Phúc Hải Giao: Băng Lân Phong Hải (circleAt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-138/T.png",
+          "chu_thich": "Phúc Hải Giao: Băng Lân Phong Hải (circleAt): VẼ RIÊNG: mặt biển đông thành vảy băng lợp mí lan từ thân ra, vảy vừa đông loé trắng, mép dựng vây băng rồi vỡ (vẽ nửa cỡ)",
+          "co_goc": [184, 184],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-139": {
+      "doi_tuong": "Giao Thủ Mộ: Húc Mộ (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-139/T.png",
+          "chu_thich": "Giao Thủ Mộ: Húc Mộ (charge): VẼ RIÊNG: hai cánh cửa mộ đá đinh đồng bị ủi trước mũi, nứt dần rồi vỡ bung, sau lưng đất mộ cày hai luống, ma trơi tím",
+          "co_goc": [192, 92],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-140": {
+      "doi_tuong": "Giao Thủ Mộ: Hàn Giao Thổ Tức (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-140/T.png",
+          "chu_thich": "Giao Thủ Mộ: Hàn Giao Thổ Tức (cone): VẼ RIÊNG: hơi mộ lạnh thổi tung đàn dơi xương bay túa kín nón, càng xa càng lớn, rồi rã thành tro và mảnh cốt",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-141": {
+      "doi_tuong": "Giao Thủ Mộ: Giao Long Ngâm (circleAt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-141/T.png",
+          "chu_thich": "Giao Thủ Mộ: Giao Long Ngâm (circleAt): VẼ RIÊNG: bộ xương cổ long cuộn thành vòng quanh thân, hiện từ sọ tới đuôi, tiếng ngâm làm hàng sườn xoè rung",
+          "co_goc": [204, 204],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-142": {
+      "doi_tuong": "Giao Thủ Mộ: Long Cốt Hộ Mộ (buff)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-142/T.png",
+          "chu_thich": "Giao Thủ Mộ: Long Cốt Hộ Mộ (buff): VẼ RIÊNG: bốn cặp xương sườn khổng lồ trồi từ đất khép thành lồng, chuông đồng treo giữa đung đưa, lửa hồn chạy dọc sườn",
+          "co_goc": [118, 118],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {
