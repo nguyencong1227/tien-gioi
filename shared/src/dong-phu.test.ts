@@ -5,6 +5,8 @@ import {
   dongPhuHarvest,
   dongPhuHarvestLeft,
   dongPhuPlant,
+  dongPhuView,
+  parseDongPhuRequest,
   linhDuocViolations,
   newDongPhu,
   sanitizeDongPhu,
@@ -90,5 +92,42 @@ describe("bảng linh dược", () => {
     ];
     for (const p of bad) expect(linhDuocViolations([{ ...T[0]!, ...p }], ["la"])).toHaveLength(1);
     expect(linhDuocViolations([T[0]!, T[0]!], ["la"])).toHaveLength(1);
+  });
+});
+
+describe("tin nhắn", () => {
+  it("nhận đúng bốn ý định, bỏ trường thừa", () => {
+    expect(parseDongPhuRequest({ op: "open", x: 1 })).toEqual({ op: "open" });
+    expect(parseDongPhuRequest({ op: "state" })).toEqual({ op: "state" });
+    expect(parseDongPhuRequest({ op: "harvest", plot: 3 })).toEqual({ op: "harvest", plot: 3 });
+    expect(parseDongPhuRequest({ op: "plant", plot: 0, herbId: "co" })).toEqual({
+      op: "plant",
+      plot: 0,
+      herbId: "co",
+    });
+  });
+
+  it("bỏ giá trị lạ", () => {
+    for (const raw of [
+      null,
+      "open",
+      {},
+      { op: "sell" },
+      { op: "harvest", plot: DONG_PHU_PLOTS },
+      { op: "harvest", plot: "1" },
+      { op: "plant", plot: 0 },
+      { op: "plant", plot: 0, herbId: "x".repeat(65) },
+    ])
+      expect(parseDongPhuRequest(raw)).toBeNull();
+  });
+
+  it("khung nhìn: chưa mở thì rỗng, đã mở thì giờ chín do máy chủ tính", () => {
+    expect(dongPhuView(undefined, T, NOW)).toEqual({ owned: false, plots: [], harvestLeft: 0 });
+    const g = dongPhuPlant(newDongPhu(), 1, "co", T, NOW)!;
+    expect(dongPhuView(g.rec, T, NOW)).toEqual({
+      owned: true,
+      plots: [null, { herbId: "co", ripeAt: NOW + 2 * H }, null, null],
+      harvestLeft: DONG_PHU_HARVEST_DAY_CAP,
+    });
   });
 });
