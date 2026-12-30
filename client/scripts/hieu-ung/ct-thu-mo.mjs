@@ -123,7 +123,7 @@ function conDoi(m, x, y, g, r, vo, a) {
     0.6,
   );
   // sọ ngà, hai tai
-  mang(m, [[...R(0.44, 0.15), 1], [...R(0.1, 0.13), 1], [...R(0.1, -0.13), 1], [...R(0.44, -0.15), 1], [...R(0.34, 0), 1]], C.sang, T.vien, a, 0.7); // prettier-ignore
+  mang(m, [[...R(0.58, 0.21), 1], [...R(0.08, 0.17), 1], [...R(0.08, -0.17), 1], [...R(0.58, -0.21), 1], [...R(0.44, 0), 1]], C.sang, T.vien, a, 0.7); // prettier-ignore
 }
 
 /** CT-140 Hàn Giao Thổ Tức: hơi mộ lạnh thổi tung đàn dơi xương bay túa kín nón, càng xa càng lớn, rồi rã thành tro và mảnh cốt. */
@@ -146,10 +146,10 @@ function danDoi(k) {
     for (let i = 0; i < 5 - (j % 2); i++) {
       const g =
         ((i + 0.5) / (5 - (j % 2)) - 0.5) * 2 * (nua - 0.17) + 0.05 * sin(k * 2 + i + j * 3);
-      DOI.push([g, 46 + k * 40 - j * 38 - 8 * bam(i, j), i * 7 + j]);
+      DOI.push([g, 46 + k * 40 - j * 38 - 8 * bam(i, j), i * 7 + j, 129 - j * 31]);
     }
-  for (const [g, d0, h] of DOI) {
-    const d = min(d0, 128 - 26 * bam(h, 2));
+  for (const [g, d0, h, tran] of DOI) {
+    const d = min(d0, tran - 7 * bam(h, 2)); // mỗi lớp dừng ở một tầm riêng để không chồng nhau
     if (d < 34) continue;
     const r = 9.5 + d * 0.075;
     const [x, y] = doi(nx, ny, g, d);
@@ -173,7 +173,7 @@ function vongCot(k) {
   const mo = [1, 1, 1, 0.82, 0.5, 0.2][k];
   const hien = [0.34, 0.72, 1, 1, 1, 1][k];
   const xoe = [0.75, 0.86, 1, 1.05, 1.08, 1.1][k];
-  const g0 = -0.35 + k * 0.05; // chỗ đầu, đuôi vòng ngược chiều kim đồng hồ
+  const g0 = 1.25 + k * 0.05; // chỗ đầu, đuôi vòng ngược chiều kim đồng hồ
   const DAI = TAU * 0.93;
   const r0 = 58;
   // bóng tím dưới bộ xương
