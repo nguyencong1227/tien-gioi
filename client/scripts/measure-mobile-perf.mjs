@@ -30,10 +30,13 @@ import WebSocket from "ws";
 import { parseOverlayCounts } from "./perf-gate.mjs";
 import {
   AVATAR_PACK_URL,
+  AVATAR_PAGE_BYTES_JS,
+  AVATAR_V2_PACK_URL,
   avatarBudgetLines,
   avatarPackFile,
   avatarTableMd,
   avatarVerdict,
+  parseAvatarPageBytes,
   parseAvatarStats,
   parseLayerStoreStats,
   RENDERER_JS,
@@ -96,7 +99,8 @@ const RESULTS_JSON_PATH = path.join(REPO, "docs/perf-mobile-results.json");
 // Gói hình ngoại hình theo lớp đã nằm trong `client/public/assets/avatar/` -> Vite sao vào `client/dist/assets/avatar/` (#2538).
 // Phục vụ trực tiếp từ `DIST/assets/avatar` qua `avatarPackFile` để tệp thiếu trả 404 (KHÔNG rơi về SPA `index.html`), bỏ ghi đè bằng `docs/art/ngoai-hinh/l0` cũ.
 const AVATAR_PACK_DIR = path.join(DIST, "assets/avatar");
-// Trang atlas ngoại hình: 25 x 8 ô 40x52 = 1000 x 416 px RGBA (`AVATAR_PAGE_COLS` / `AVATAR_PAGE_LINES` ở `gfx/avatar/avatar-system.ts`; trước cỡ U là 21 x 8 ô 48x64 = 1008 x 512)
+const AVATAR_V2_PACK_DIR = path.join(DIST, "assets/avatar-v2");
+// Giá trị dự phòng nếu chưa đọc được kích thước texture `avatar-page-*` thật từ cảnh (v1: 1000x416x4 = 1,59 MiB; v2 tám hướng thực tế là 992x544x4 = 2,06 MiB và được đọc thẳng qua `AVATAR_PAGE_BYTES_JS`).
 const AVATAR_PAGE_BYTES = 1000 * 416 * 4;
 
 const MIMES = {
@@ -158,8 +162,13 @@ if (fs.existsSync(BUDGET_PATH)) {
 // 1. Static web server phục vụ client/dist
 const server = http.createServer((req, res) => {
   const urlPath = req.url.split("?")[0];
-  if (urlPath.startsWith(AVATAR_PACK_URL)) {
-    const file = avatarPackFile(urlPath, AVATAR_PACK_DIR);
+  if (urlPath.startsWith(AVATAR_PACK_URL) || urlPath.startsWith(AVATAR_V2_PACK_URL)) {
+    const isV2 = urlPath.startsWith(AVATAR_V2_PACK_URL);
+    const file = avatarPackFile(
+      urlPath,
+      isV2 ? AVATAR_V2_PACK_DIR : AVATAR_PACK_DIR,
+      isV2 ? AVATAR_V2_PACK_URL : AVATAR_PACK_URL,
+    );
     if (!file) {
       res.writeHead(404);
       res.end();
@@ -943,11 +952,22 @@ try {
         )
       : null;
 
-    // Tên bộ dựng hình WebGL THẬT của trang (điều kiện của A: bảng ghi rõ GPU thật hay phần mềm), chỉ đọc cho kịch bản ngoại hình
+    // Tên bộ dựng hình WebGL THẬT và số byte THẬT của một trang atlas ngoại hình (`avatar-page-*`: v1 1000x416 vs v2 992x544)
     const renderer = sc.avatar
       ? ((await cdpSend("Runtime.evaluate", { expression: RENDERER_JS, returnByValue: true }))
           ?.result?.result?.value ?? null)
       : null;
+    const avatarPageBytes = sc.avatar
+      ? parseAvatarPageBytes(
+          (
+            await cdpSend("Runtime.evaluate", {
+              expression: AVATAR_PAGE_BYTES_JS,
+              returnByValue: true,
+            })
+          )?.result?.result?.value,
+          AVATAR_PAGE_BYTES,
+        )
+      : AVATAR_PAGE_BYTES;
 
     const memoryRes = await cdpSend("Runtime.evaluate", {
       expression: `performance?.memory ? performance.memory.usedJSHeapSize : 0`,
@@ -1009,7 +1029,7 @@ try {
       // Ngoại hình theo lớp: số trong cửa sổ + trạng thái cuối. Hệ không dựng (cờ không bật) hoặc KHÔNG hàng nào sẵn sàng (gói hình không tải được) thì phép đo vô nghĩa: báo lỗi
       // và đếm vào `loadFailures` để thoát mã 1 (không xanh giả).
       const avatar = sc.avatar
-        ? summarizeAvatarWindow(avatarStart, avatarEnd, actualSampleMs, AVATAR_PAGE_BYTES)
+        ? summarizeAvatarWindow(avatarStart, avatarEnd, actualSampleMs, avatarPageBytes)
         : null;
       const avatarStore = sc.avatar
         ? summarizeLayerStoreWindow(avatarStoreStart, avatarStoreEnd)
