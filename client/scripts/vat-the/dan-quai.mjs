@@ -523,7 +523,7 @@ export const DAN = {
     tint: 0xe0c25a,
     bay: danKim,
     trung: trungKim,
-    dung: ["Phong Nha", "Kiếm Linh", "Hào Quang Linh", "Thông Tý Viên"],
+    dung: ["Phong Nha", "Kiếm Linh", "Hào Quang Linh", "Thông Tý Viên", "Liệt Không Ưng"],
   },
   "DQ-02": {
     he: "moc",
@@ -571,7 +571,7 @@ export const DAN = {
     tint: 0x8fd8f0,
     bay: danBang,
     trung: trungBang,
-    dung: ["Sương Hồ"],
+    dung: ["Sương Hồ", "Hàn Sơn Quỷ"],
   },
   "DQ-08": {
     he: "am",
