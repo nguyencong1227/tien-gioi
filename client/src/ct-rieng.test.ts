@@ -148,6 +148,17 @@ const CHO_BOSSES: Record<
       nhat_van: { name: "Nhất Vấn Thành Băng", shape: { t: "ring", r0: 60, r: 200 } },
     },
   },
+  hai_ca_ngu_co: {
+    ten: "Hải Ca Ngư Cơ",
+    chieu: {
+      me_hon: { name: "Hải Ca Mê Hồn", shape: { t: "cone", r: 180, arc: Math.PI / 2 } },
+      tho_tuc: { name: "Hàn Giao Thổ Tức", shape: { t: "line", len: 380, w: 70 } },
+      dam_sen: {
+        name: "Đầm Sen Lạnh",
+        shape: { t: "pool", r: 80, ttlMs: 6000, tickMs: 1000 },
+      },
+    },
+  },
 };
 const chieuCua = (ma: string): Pick<BossSkill, "name" | "shape"> => {
   const v = CT_RIENG[ma]!;
@@ -352,6 +363,9 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
       "tran_uyen_giao/han_trieu",
       "tran_uyen_giao/long_ngam",
       "tran_uyen_giao/nhat_van",
+      "hai_ca_ngu_co/me_hon",
+      "hai_ca_ngu_co/tho_tuc",
+      "hai_ca_ngu_co/dam_sen",
     ]);
   });
 
@@ -3527,5 +3541,60 @@ describe("Trấn Uyên Giao (#3552): nét nhận dạng từng chiêu", () => {
     expect(kin(2)).toBe(24);
     for (const k of [0, 3, 6])
       expect(dem(khung("CT-130", k), (_c, _a, x, y) => Math.hypot(x - n, y - n) < 29)).toBe(0);
+  });
+});
+
+describe("Hải Ca Ngư Cơ (#3552): nét nhận dạng từng chiêu", () => {
+  it("CT-131 Hải Ca Mê Hồn: năm dòng nhạc tách rời, đàn cá bơi ra xa dần rồi biến mất", () => {
+    const [nx, ny] = CT_RIENG["CT-131"]!.neo;
+    const vong = day(400, (i) => {
+      const g = (-44 + (i * 88) / 400) * (Math.PI / 180);
+      return [nx + 40 * Math.cos(g), ny + 40 * Math.sin(g)];
+    });
+    expect(quang(khung("CT-131", 6), vong, (_c, a) => a > 100)).toBe(5);
+    const khoang = mau(0xd45c90);
+    const xa = [0, 1, 2, 3, 4].map((k) => {
+      const ds = loc(khung("CT-131", k), khoang).map(([x, y]) => Math.hypot(x - nx, y - ny));
+      return ds.reduce((t, v) => t + v, 0) / ds.length;
+    });
+    for (const k of [1, 2, 3, 4]) expect(xa[k]!).toBeGreaterThan(xa[k - 1]! + 5);
+    expect(loc(khung("CT-131", 6), (c, a) => a > 60 && khoang(c, 255, 0, 0)).length).toBe(0);
+  });
+
+  it("CT-132 Hàn Giao Thổ Tức: chĩa ba lao tới cuối đường rồi mới vỡ, cánh sen rơi lại phía sau", () => {
+    const khau = mau(0xffec9c, 0xe8b040);
+    const x = [0, 1, 2, 3].map((k) => Math.max(...loc(khung("CT-132", k), khau).map(([u]) => u)));
+    for (const k of [1, 2, 3]) expect(x[k]!).toBeGreaterThan(x[k - 1]! + 35);
+    expect(dem(khung("CT-132", 4), khau)).toBe(0);
+    // cắt ngang đầu chĩa: đúng ba mũi
+    const cot = day(40, (i) => [x[2]! + 16, i]);
+    expect(quang(khung("CT-132", 2), cot, (_c, a) => a > 200)).toBe(3);
+    const sen = [0, 1, 2, 3].map((k) => dem(khung("CT-132", k), mau(0xf49cc0)));
+    for (const k of [1, 2, 3]) expect(sen[k]!).toBeGreaterThan(sen[k - 1]!);
+  });
+
+  it("CT-133 Đầm Sen: sáu đoá sen nở dần quanh mép, giữa đầm không có sen, lặp kín", () => {
+    const [nx, ny] = CT_RIENG["CT-133"]!.neo;
+    const nhuy = mau(0xffec9c, 0xe8b040);
+    const theoHuong = Array.from({ length: 6 }, (_, i) => {
+      const g = (i / 6) * 2 * Math.PI + 0.1;
+      const [cx, cy] = [nx + 60 * Math.cos(g), ny + 60 * Math.sin(g)];
+      return dem(
+        khung("CT-133", 3),
+        (c, a, x, y) => Math.hypot(x - cx, y - cy) < 7 && nhuy(c, a, x, y),
+      );
+    });
+    expect(Math.min(...theoHuong)).toBeGreaterThan(8);
+    const hong = mau(0xf49cc0, 0xffe4ee);
+    expect(dem(khung("CT-133", 0), hong)).toBe(0);
+    expect(dem(khung("CT-133", 2), hong)).toBeGreaterThan(dem(khung("CT-133", 1), hong) * 3);
+    for (const k of [2, 3, 4, 5])
+      expect(
+        dem(
+          khung("CT-133", k),
+          (c, a, x, y) => Math.hypot(x - nx, y - ny) < 40 && hong(c, a, x, y),
+        ),
+      ).toBe(0);
+    lapKin("CT-133");
   });
 });
