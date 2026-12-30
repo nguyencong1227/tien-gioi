@@ -2,7 +2,8 @@
 
 > Lát E của issue **#3538** (mục 121 C.2, `docs/COT_TRUYEN.md` mục 11.3 — năm bản đồ yêu tộc Đợt 5; refs #3423 / #3424 / #3426). **Giai đoạn 1: chỉ tài liệu**, chưa có dòng dữ liệu nào vào `shared/` / `server/` / `client/`. Cùng khuôn `docs/KICH_BAN_CHUONG_7_8.md`. Giai đoạn 2 (nhập `quests.ts`, `npcs.ts`, kỳ ngộ, test) làm SAU, là một issue riêng — khi **#3478 xong và bản đồ `han_giao_linh` đã được Dev A đăng ký** (quái + trùm + cổng + `monsterCap` đã vào dữ liệu). Người làm giai đoạn 2 đọc mục 1 (số thật) và mục 9 (checklist) trước.
 > **Nguồn:** `docs/SO_LORE_HAN_GIAO_LINH.md` (sổ lore Giao tộc — Asset nguồn 3, chỉ bản Việt, KHÔNG `ten_han`) và `docs/QUAI_HAN_GIAO_LINH_DE_XUAT.md` (id quái + trùm M đã vẽ, đã khớp review A + I + C). Lời thoại NPC đúng **tên / vai J đã dùng ở #3444, #3457** (Hàn Lão Cô, Đỗ Tam, Liên Châu, Mạc Hải). Chữ nguyên văn VKTT đã ghi khoá ở `SO_LORE_HAN_GIAO_LINH.md` (mục "Bảng khoá nguồn"); **khi nhập dữ liệu thật, mỗi mẩu một dòng ở `docs/NGUON_NOI_DUNG.md` mục 3** (`du_lieu` cho nhân vật / quái, `su_kien` cho encounter / mạch truyện).
-> **Trạng thái (30/12/2026): bản phác 1, docs-only.** Chưa đụng `shared/` / `server/` / `client/`. Mọi id dưới đây là **DỰ KIẾN**; số thưởng là **đề xuất** theo khung `docs/KICH_BAN_CHUONG_7_8.md` mục 1 (Luyện Hư realm 6), chờ `can-bang` chốt ở giai đoạn 2.
+> **Trạng thái (30/12/2026): bản phác 2, docs-only.** Chưa đụng `shared/` / `server/` / `client/`. Mọi id dưới đây là **DỰ KIẾN**; số thưởng là **đề xuất** theo khung `docs/KICH_BAN_CHUONG_7_8.md` mục 1 (Luyện Hư realm 6), chờ `can-bang` chốt ở giai đoạn 2.
+> **Sửa bản phác 2 (Refs #3423, theo đối chiếu bản đồ J #3538 + chốt A):** (1) hướng — hồ Hàn Đàm ở **tây**, Mộ Rồng ở **tây bắc** (trước ghi bắc); (2) kẻ buôn neo thuyền ở **Bãi Neo Đắm** (tây nam hồ), KHÔNG phải bờ đông; (3) lời kết Liên Châu nói **xiềng chưa tháo hết** (hình NPC-70 chỉ một dáng, chờ J vẽ dáng tháo xích + duyệt); (4) thêm năm khu mục 131 (tên tạm) vào danh sách Từ điển 9.2, chừa chỗ đặt kỳ ngộ.
 
 ## 1. Ràng buộc kỹ thuật (số thật, đo từ khung chương 7 — Luyện Hư realm 6)
 
@@ -41,7 +42,7 @@ Hàn Giao Lĩnh là **quê nhà Giao tộc** (bản đồ nhánh phụ nối t�
 | `han_giao_truong_trai` | **Hàn Lão Cô** | trưởng trại, biết luật cổ Giao | gõ trượng, vảy rồng sáng, vòng băng toả | `SO_LORE` mẩu 1-2 (luật tộc); vùng hồ lạnh |
 | `han_giao_tho_san` | **Đỗ Tam** | thợ săn phường giao (búi tóc trâm xương, lao móc tua đỏ — #3457) | phóng lao móc rồi giật dây về | biến cố `ev.hd_ho_giao_thuc_day` (Phường săn giao) |
 | `han_giao_giao_nhan` | **Liên Châu** | giao nhân bị xích, khóc ra ngọc lam | khóc, giọt lệ hoá ngọc lam | biến cố `ev.hd_ho_giao_nhan_bi_xich` (Giao nhân bị xích) |
-| `han_giao_lai_buon` | **Mạc Hải** | lái buôn neo thuyền, cân ngọc bằng cân đòn | cân ngọc bằng cân đòn | biến cố `ev.hd_ho_giao_nhan_bi_xich` (kẻ buôn bắt giao nhân) |
+| `han_giao_lai_buon` | **Mạc Hải** | lái buôn neo thuyền ở Bãi Neo Đắm (phía tây nam hồ), cân ngọc bằng cân đòn | cân ngọc bằng cân đòn | biến cố `ev.hd_ho_giao_nhan_bi_xich` (kẻ buôn bắt giao nhân) |
 
 > Bốn id này là id MỚI (chưa có trong `shared/`); nhập dữ liệu phải thêm vào `shared/src/glossary.ts` + `docs/TU_DIEN_TIEN_GIOI.md` + `shared/src/npcs.ts` trong PR `shared/` riêng. Tên NPC GỐC Tiên Giới (viết mới từ cảm hứng nguồn, KHÔNG chép chữ nguyên).
 
@@ -65,7 +66,7 @@ Hàn Giao Lĩnh là **quê nhà Giao tộc** (bản đồ nhánh phụ nối t�
 
 | # | id dự kiến | Tên / giao | minRealm | Bước (tuần tự) | Nhịp truyện | Thưởng |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `han_giao_vao_lanh_dia` | **Vào lãnh địa** / Hàn Lão Cô | {6,0} | `reachRealm {6,0}` -> `talk han_giao_truong_trai` | Qua cổng `trieu_khu_tay` vào lãnh địa Giao; Hàn Lão Cô dặn luật: "vào lãnh địa không xin phép thì không về"; chỉ trạm Băng Ổ Trạm và hướng Mộ Rồng phía bắc | **520.000** (sàn 5 % thanh {6,0} = 518.400) + Thượng Hồi Linh Đan x3 |
+| 1 | `han_giao_vao_lanh_dia` | **Vào lãnh địa** / Hàn Lão Cô | {6,0} | `reachRealm {6,0}` -> `talk han_giao_truong_trai` | Qua cổng `trieu_khu_tay` vào lãnh địa Giao; Hàn Lão Cô dặn luật: "vào lãnh địa không xin phép thì không về"; chỉ trạm Băng Ổ Trạm và hướng Mộ Rồng phía tây bắc (hồ Hàn Đàm ở phía tây — đối chiếu J #3538, toạ độ lõi trại (104,88) / hồ (40,60) / Mộ Rồng (15,11)) | **520.000** (sàn 5 % thanh {6,0} = 518.400) + Thượng Hồi Linh Đan x3 |
 | 2 | `han_giao_dan_te_ho` | **Đàn tế giữa hồ** / Đỗ Tam | {6,1} | `talk han_giao_tho_san` -> `kill` `boi_son_quy` x20 (bờ hồ băng) -> `kill` `tran_mon_thach_tuong` x12 (cổng mộ cổ) -> `talk han_giao_truong_trai` -> trả | Phường săn giao cắm cờ quanh hồ bị Giao thức tỉnh phản công; Đỗ Tam kể anh em thợ săn vào hồ giết Giao lấy gân rồi không về; dưới mộ cổ có thạch tướng canh, KHÔNG phải kho báu | **600.000** (sàn 5 % thanh {6,1} = 596.160) + Thượng Hồi Huyết Đan x3 |
 | 3 | `han_giao_mo_rong` | **Mộ rồng** / Liên Châu | {6,2} | `talk han_giao_giao_nhan` -> `kill` `tran_uyen_giao` x1 (HG-02, đàn tế) -> `kill` `giao_thu_mo` x1 (HG-05, Mộ Rồng — **đội 3-4**) -> `collect` `manh_bia_mo` x1 -> `talk han_giao_lai_buon` -> trả | Hạ trấn áp đàn tế rồi trùm mộ (bước trùm ghi "đội 3-4 người"); Giao Thủ Mộ canh cửa đá khắc chữ cổ — mộ rồng chứ không phải kho; rơi mảnh bia mộ; Mạc Hải đọc được một nửa chữ cổ, đoán phía sau cửa là nơi khác — **cảnh chứng kiến + lời dẫn vùng ẩn** (mục 5), KHÔNG lưu lựa chọn | **700.000** (sàn 5 % thanh {6,2} = 685.584) + Thượng Hồi Linh Đan x3 + Thượng Hồi Huyết Đan x3; KHÔNG thưởng sách (năm trùm đã rơi sách Luyện Hư đủ) |
 
@@ -124,12 +125,14 @@ Ba sự kiện dọc đường (`noi: "duong"`, `minRealm` = `maxRealm` = 6). Lu
 
 ## 5. Lời thoại mẫu (giọng Từ điển: "ngươi", "đạo hữu", "ta"; KHÔNG "bạn"; KHÔNG chữ Hán)
 
-- **Hàn Lão Cô** (MQ1, `offer`): "Vào lãnh địa Giao mà không xin phép thì không về được. Ngươi đã bước qua cổng, ta không cản. Chỉ dặn: hồ phía bắc có mắt trận, mộ phía bắc có cửa đá — đừng tưởng đó là kho báu."
+- **Hàn Lão Cô** (MQ1, `offer`): "Vào lãnh địa Giao mà không xin phép thì không về được. Ngươi đã bước qua cổng, ta không cản. Chỉ dặn: hồ phía tây có mắt trận, mộ phía tây bắc có cửa đá — đừng tưởng đó là kho báu." (hướng đã sửa theo đối chiếu bản đồ J #3538: hồ Hàn Đàm ở tây, Mộ Rồng ở tây bắc — đi thẳng bắc là Đầm Sen Lạnh)
 - **Đỗ Tam** (MQ2, `offer`): "Phường săn giao của ta cắm sáu lá cờ quanh hồ, hứa chia ba phần mười. Rơi về tay Giao năm người, không một ai về. Ngươi muốn gân giao, phải hỏi trước Giao có chịu cho không."
-- **Liên Châu** (MQ3, `offer`): "Kẻ buôn neo thuyền ở bờ đông, xích ta như xích một con thú. Giọt lệ ta khóc hóa ngọc, nhưng ngọc nào đáng bằng tự do. Ngươi mở xiềng cho ta, ta chỉ đường tới cửa đá."
+- **Liên Châu** (MQ3, `offer`): "Kẻ buôn neo thuyền ở bãi neo đắm, xích ta như xích một con thú. Giọt lệ ta khóc hóa ngọc, nhưng ngọc nào đáng bằng tự do. Ngươi mở xiềng cho ta, ta chỉ đường tới cửa đá." (kẻ buôn neo thuyền ở Bãi Neo Đắm — phía tây nam hồ, nơi có thuyền vỡ và mỏ neo; KHÔNG phải bờ đông vì bờ hồ đông không có thuyền — sửa theo J #3538)
 - **Mạc Hải** (MQ3, bước `talk` cuối): "Ta cân ngọc cả đời, chưa từng cân được một chữ cổ. Mảnh bia này ghi nửa câu ta đọc nổi, nửa câu còn lại ở phía sau cửa đá. Đi đi — nhưng đừng nói ta đã bảo ngươi."
 
 > Mọi dòng trên viết MỚI giọng Tiên Giới từ cảm hứng nguồn (không chép chữ nguyên VKTT); khi vào `dialog` NPC phải qua `npc-dialogue.test.ts` / `ngon-ngu.test.ts` (25-170 ký tự, dòng đầu là giới thiệu cố định, ghim ở `ORIG_INTROS`).
+
+> **Liên Châu — lời kết (MQ3 / SQ2 "Giao nhân bị xích"):** hình NPC-70 hiện chỉ có MỘT dáng (đang bị xích), nên dù làm xong nhiệm vụ người chơi vẫn thấy nàng mang xiềng. Mặc định (A chốt #3538): **lời kết nói xiềng chưa tháo hết**, ví dụ: "Xiềng trên người ta vẫn còn vài vòng chặt — nhưng tâm đã nhẹ nhõm. Cảm ơn đạo hữu." Muốn có dáng đã tháo xích thì Dev A giao, Dev J vẽ thêm dáng mới + gửi trang duyệt (#3450-adjacent); **chưa duyệt thì giữ lời kết này**, KHÔNG hứa "đã tự do hẳn".
 
 ## 6. Trùng quái / trùng thưởng với Triều Khư (Đợt 4, chương 7)
 
@@ -145,12 +148,12 @@ Gợi ý hai cảnh chặn đường lấy từ encounter nguồn (viết lại 
 2. **Vùng ẩn (mục 4.4) là chuỗi riêng hay bước cuối của MQ3?** Mặc định: lời dẫn trong MQ3 mở một chuỗi vùng ẩn RIÊNG (issue sau), KHÔNG gắn `next` tự động vào mạch chính chương 7. Tên / minRealm / quái / thưởng để Dev A chốt (#3449).
 3. **Tên trạm Băng Ổ Trạm:** đề xuất của G, Dev A chốt khi đăng ký bản đồ.
 4. **Thưởng nhiệm vụ theo số tuyệt đối:** các con số mục 4 là SÀN 5 % làm tròn lên; nếu `can-bang` (sau khi bản đồ đăng ký + quái sinh thật) cho thấy thời gian realm 6 rút ngắn quá 5 %, giảm về sát sàn.
-5. **`manh_bia_mo` có cần icon riêng không?** Mặc định: CÓ (material cốt truyện), sinh ở `gen-assets.mjs` khi nhập.
+5. **Ba icon cốt truyện (`manh_bia_mo`, `ngoc_lam_le`, `vay_giao_non`) ai vẽ, khi nào nối?** A chốt (#3538): giao **Dev J** vẽ sẵn (J xác nhận `gan_giao` đã có, ba món này chưa có). **Chỉ nối vào game khi vật phẩm đã có trong `shared/src/items.ts`** (E nhập sau #3478), để test icon (`assets-sync.test.ts`) KHÔNG đỏ vì tham chiếu icon của vật phẩm chưa tồn tại.
 
 ## 9. Việc phải làm ở giai đoạn 2 (checklist)
 
 1. **Tiền đề:** #3478 xong + Dev A đăng ký bản đồ `han_giao_linh` (cổng, `townName`, `monsterCap`, quái + trùm sinh thật, đo `can-bang` + bench).
-2. **Từ điển:** thêm vào `shared/src/glossary.ts` + `docs/TU_DIEN_TIEN_GIOI.md` bốn NPC (Hàn Lão Cô, Đỗ Tam, Liên Châu, Mạc Hải) + hai giao con (Thanh Lân Giao, Tiểu Hàn Giao) + các tên bản đồ (Hàn Giao Lĩnh, Băng Ổ Trạm, Mộ Rồng, Đàn tế giữa hồ, Cao nguyên Gọi Triều, Đầm Sen Lạnh, Bãi Neo Đắm, Trầm Uyên Cổ Thất) trong PR `shared/` riêng (một dev khác xem).
+2. **Từ điển:** thêm vào `shared/src/glossary.ts` + `docs/TU_DIEN_TIEN_GIOI.md` bốn NPC (Hàn Lão Cô, Đỗ Tam, Liên Châu, Mạc Hải) + hai giao con (Thanh Lân Giao, Tiểu Hàn Giao) + các tên bản đồ (Hàn Giao Lĩnh, Băng Ổ Trạm, Mộ Rồng, Đàn tế giữa hồ, Cao nguyên Gọi Triều, Đầm Sen Lạnh, Bãi Neo Đắm, Trầm Uyên Cổ Thất) trong PR `shared/` riêng (một dev khác xem). **Năm khu mới của mục 131 (tên tạm — thêm vào Từ điển 9.2):** Thuỷ Phủ Hoang Phế, Bãi Hoá Vảy, Hẻm Băng Vọng, Chuỗi Hồ Gương, Rừng San Hô Cổ. Bản phác chừa sẵn năm chỗ kỳ ngộ (`KY_NGO`, mỗi khu một chỗ) — có thể dùng để đặt ba kỳ ngộ ở mục 4.5 (gắn mỗi kỳ ngộ vào một khu, cho kỳ ngộ có địa danh cụ thể thay vì "ven hồ" chung chung).
 3. **NPC + nhiệm vụ:** `shared/src/npcs.ts` (bốn NPC, dialog giọng Tiên Giới) + `shared/src/quests.ts` (ba nhiệm vụ chính + ba việc phụ, bước kill trỏ quái có thật, thưởng trong khung).
 4. **Kỳ ngộ:** thêm ba sự kiện vào danh sách `shared/src/ky-ngo.ts`, qua `kyNgoViolations`.
 5. **Vật phẩm cốt truyện:** `manh_bia_mo` trong `shared/src/items.ts` + bảng rơi + `ITEM_VALUE` 0 + icon.
