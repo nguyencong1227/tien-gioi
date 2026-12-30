@@ -1079,7 +1079,7 @@ export const GLOSSARY: readonly GlossaryTerm[] = [
     group: "nhan-vat",
     canonical: "Giao Thủ Mộ",
     wrong: ["Giao Thu Mo", "giao thu mo"],
-    note: "Trùm chương Hàn Giao Lĩnh (HG-05), Luyện Hư, giao canh Mộ Rồng, hệ băng+thủy; tên tạm M đặt, KHÔNG có trong VKTT — A/M chốt tên sau (mục 121, #3478).",
+    note: "Trùm chương Hàn Giao Lĩnh (HG-05), Luyện Hư, giao canh Mộ Rồng, hệ băng+thủy; tên do A chốt (mục 121, #3478).",
   },
 ];
 

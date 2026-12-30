@@ -225,7 +225,7 @@ Tên trùm (boss-level, có chữ "Vương") và nhân vật / nhóm nhân vật
 | Trấn Uyên Giao | Tran Uyen Giao, tran uyen giao | Trùm chương Hàn Giao Lĩnh (HG-02), Luyện Hư, giao tinh anh, hệ băng+thủy; choáng Giao Long Ngâm (mục 121, #3478). |
 | Hải Ca Ngư Cơ | Hai Ca Ngu Co, hai ca ngu co | Trùm chương Hàn Giao Lĩnh (HG-03), Luyện Hư, Ngư Nhân, hệ thủy+băng; Hải Ca Mê Hồn mê (mục 121, #3478). |
 | Phúc Hải Giao | Phuc Hai Giao, phuc hai giao | Trùm chương Hàn Giao Lĩnh (HG-04), Luyện Hư, VUA Giao tộc, hệ thủy+băng; 'vảy tổ tiên rồng' phòng thủ (mục 121, #3478). |
-| Giao Thủ Mộ | Giao Thu Mo, giao thu mo | Trùm chương Hàn Giao Lĩnh (HG-05), Luyện Hư, giao canh Mộ Rồng, hệ băng+thủy; tên tạm M đặt, KHÔNG có trong VKTT — A/M chốt tên sau (mục 121, #3478). |
+| Giao Thủ Mộ | Giao Thu Mo, giao thu mo | Trùm chương Hàn Giao Lĩnh (HG-05), Luyện Hư, giao canh Mộ Rồng, hệ băng+thủy; tên do A chốt (mục 121, #3478). |
 
 ---
 
