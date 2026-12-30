@@ -3,6 +3,8 @@ import {
   DONG_PHU_MIN_REALM,
   DONG_PHU_PRICE,
   INVENTORY_SLOTS,
+  LINH_HU_MAP_ID,
+  getMap,
   type LinhDuocDef,
 } from "@tien-gioi/shared";
 import { onDongPhu } from "./dong-phu";
@@ -14,8 +16,8 @@ const HERBS: LinhDuocDef[] = [
 ];
 const H = 3_600_000;
 
-function setup() {
-  const t = makeWorld();
+function setup(map?: ReturnType<typeof getMap>) {
+  const t = makeWorld(map);
   const { w } = t;
   const clock = { now: 1_800_000_000_000 };
   w.dongPhu = { herbs: HERBS, now: () => clock.now };
@@ -75,6 +77,14 @@ describe("động phủ", () => {
       expect(s.c.coin).toBe(coin);
       expect(s.c.save.dongPhu).toBeUndefined();
     }
+  });
+
+  it("đứng ở cổng vào bí cảnh (cũng là `inTown`) thì không mở được", () => {
+    const s = setup(getMap(LINH_HU_MAP_ID));
+    expect(s.w.map.def.kind).toBe("dungeon");
+    expect(s.w.map.inTown(s.p.x, s.p.y)).toBe(true);
+    s.send({ op: "open" });
+    expect(s.c.save.dongPhu).toBeUndefined();
   });
 
   it("không đủ tiền hạt thì luống vẫn trống", () => {

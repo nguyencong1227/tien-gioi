@@ -34,7 +34,9 @@ export function onDongPhu(w: World, sid: string, raw: unknown): void {
   if (msg.op === "state") return send();
   if (p.dead || w.ghosts.has(sid)) return;
   if (p.realm < DONG_PHU_MIN_REALM) return fail("Phải đạt Trúc Cơ mới dùng được động phủ.");
-  if (!w.map.inTown(p.x, p.y)) return fail("Về trấn mới vào được động phủ.");
+  // cổng vào bí cảnh cũng là `inTown`: chỉ nhận trấn ở bản đồ thường
+  if ((w.map.def.kind ?? "world") !== "world" || !w.map.inTown(p.x, p.y))
+    return fail("Về trấn mới vào được động phủ.");
   const keep = (next: NonNullable<typeof rec>) => {
     rec = next;
     c.save = { ...c.save, dongPhu: next };
