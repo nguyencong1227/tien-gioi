@@ -1,4 +1,5 @@
 // World giả và các hàm dựng tình huống cho test đơn vị của system (không cần server Colyseus).
+import type { DongPhuView } from "@tien-gioi/shared";
 import { legacyIdentity } from "../identity";
 import {
   MONSTER_BY_ID,
@@ -99,6 +100,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
   const ambushStates: { sid: string; msg: AmbushStateMsg }[] = [];
   const kyNgoOffers: { sid: string; msg: KyNgoOfferMsg }[] = [];
   const thanThucs: { sid: string; msg: ThanThucSyncMsg }[] = [];
+  const dongPhus: { sid: string; msg: DongPhuView }[] = [];
   const worldBosses: { sid: string; msg: WorldBossMsg }[] = [];
   const finalChoiceStates: { sid: string; msg: FinalChoiceStateMsg }[] = [];
   const wardrobes: { sid: string; msg: WardrobeMsg }[] = [];
@@ -150,6 +152,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
       ambushState: (sid, msg) => ambushStates.push({ sid, msg }),
       kyNgoOffer: (sid, msg) => kyNgoOffers.push({ sid, msg }),
       thanThuc: (sid, msg) => thanThucs.push({ sid, msg }),
+      dongPhu: (sid, msg) => dongPhus.push({ sid, msg }),
       worldBoss: (sid, msg) => worldBosses.push({ sid, msg }),
       finalChoiceState: (sid, msg) => finalChoiceStates.push({ sid, msg }),
       wardrobe: (sid, msg) => wardrobes.push({ sid, msg }),
@@ -198,6 +201,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
     ambushStates,
     kyNgoOffers,
     thanThucs,
+    dongPhus,
     worldBosses,
     finalChoiceStates,
     wardrobes,
