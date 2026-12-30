@@ -123,8 +123,27 @@ const quang = (f: Khung, P: [number, number][], g: Loc) => {
 const day = (n: number, f: (i: number) => [number, number]) =>
   Array.from({ length: n }, (_, i) => f(i));
 
-const chieuCua = (ma: string): BossSkill => {
+/**
+ * Chiêu của năm trùm Hàn Giao Lĩnh vẽ TRƯỚC khi có dữ liệu (#3552): hình theo bảng `id` + `shape` ở #3478. Có trong `BOSSES` rồi thì lấy ở đó
+ * và phải gỡ khỏi đây (test bên dưới đỏ nếu quên).
+ */
+const CHO_BOSSES: Record<
+  string,
+  { ten: string; chieu: Record<string, Pick<BossSkill, "name" | "shape">> }
+> = {
+  ngu_nhan_thong_linh: {
+    ten: "Ngư Nhân Thống Lĩnh",
+    chieu: {
+      manh_phac: { name: "Mãnh Phác", shape: { t: "charge", len: 360, w: 90 } },
+      yeu_hong: { name: "Yêu Hống", shape: { t: "cone", r: 150, arc: (2 * Math.PI) / 3 } },
+      cam_neo: { name: "Cắm Neo Dậy Sóng", shape: { t: "circleAt", at: "self", r: 110 } },
+    },
+  },
+};
+const chieuCua = (ma: string): Pick<BossSkill, "name" | "shape"> => {
   const v = CT_RIENG[ma]!;
+  const cho = CHO_BOSSES[v.boss]?.chieu[v.chieu];
+  if (cho) return cho;
   const a = BOSSES.find((b) => b.kind === v.boss)!.abilities.find((c) => c.id === v.chieu);
   if (!a) throw new Error(`${ma}: không có chiêu ${v.boss}/${v.chieu}`);
   return a;
@@ -317,7 +336,14 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
       "bach_sat_ho_vuong/ho_uy",
       "bach_sat_ho_vuong/yeu_huyet_tai_sinh",
       "bach_sat_ho_vuong/goi_bay_ho",
+      "ngu_nhan_thong_linh/manh_phac",
+      "ngu_nhan_thong_linh/yeu_hong",
+      "ngu_nhan_thong_linh/cam_neo",
     ]);
+  });
+
+  it("trùm vẽ trước dữ liệu: vào `BOSSES` rồi thì gỡ khỏi `CHO_BOSSES` để kiểm theo tầm đòn thật", () => {
+    expect(BOSSES.map((b) => b.kind).filter((k) => k in CHO_BOSSES)).toEqual([]);
   });
 
   it.each(MA)("%s: T.png + manifest khớp bản sinh, tên đúng chiêu trùm thật, đủ nhẹ", (ma) => {
@@ -329,7 +355,9 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
       JSON.parse(fs.readFileSync(path.join(d, "manifest.json"), "utf-8")).ma[ma];
     expect(doc(REPO)).toEqual(doc(out));
     const c = chieuCua(ma);
-    const ten = `${MONSTER_BY_ID[v.boss as keyof typeof MONSTER_BY_ID]!.name}: ${c.name} (${c.shape.t})`;
+    const trum =
+      MONSTER_BY_ID[v.boss as keyof typeof MONSTER_BY_ID]?.name ?? CHO_BOSSES[v.boss]?.ten;
+    const ten = `${trum}: ${c.name} (${c.shape.t})`;
     expect(doc(out)).toMatchObject({ doi_tuong: ten, nhom: "HU" });
     expect(v.chu_thich.startsWith(`${ten}: VẼ RIÊNG`)).toBe(true);
     expect(v.chu_thich.length).toBeLessThanOrEqual(200);
@@ -3379,5 +3407,50 @@ describe("CT-118..123 (Bạch Sát Hổ Vương): nét nhận dạng từng chi�
       expect(mat[0]!).toBeGreaterThan(44);
     }
     expect(dem(khung("CT-123", 0), sac(0x98d060, 150))).toBeGreaterThan(80);
+  });
+});
+
+describe("Ngư Nhân Thống Lĩnh (#3552): nét nhận dạng từng chiêu", () => {
+  const nuocToi = mau(0x34606f, 0x5c8c9c);
+  const loi = mau(0xe08088, 0xa83c50);
+  const rang = mau(0xfffdf0, 0xe4dcc0);
+
+  it("CT-124 Mãnh Phác: vây cá mập ở CẢ hai bên phía sau, thân trùm không bị che, hết đà thì hết vây", () => {
+    const [nx, ny] = CT_RIENG["CT-124"]!.neo;
+    for (const k of [2, 3, 4]) {
+      const P = loc(khung("CT-124", k), nuocToi);
+      expect(P.every(([x]) => x < nx)).toBe(true);
+      for (const s of [-1, 1])
+        expect(P.filter(([, y]) => (y - ny) * s > 0).length).toBeGreaterThan(15);
+      const than = (_c: unknown, a: number, x: number, y: number) =>
+        a > 100 && Math.hypot(x - nx, y - ny) < 16;
+      expect(dem(khung("CT-124", k), than)).toBeLessThan(60);
+    }
+    expect(dem(khung("CT-124", 7), nuocToi)).toBe(0);
+  });
+
+  it("CT-125 Yêu Hống: đôi hàm lao ra xa dần, khép khít nhất ở khung 3", () => {
+    const [nx, ny] = CT_RIENG["CT-125"]!.neo;
+    const xa = [0, 1, 2, 3].map((k) => {
+      const D = loc(khung("CT-125", k), loi).map(([x, y]) => Math.hypot(x - nx, y - ny));
+      expect(dem(khung("CT-125", k), rang)).toBeGreaterThan(100);
+      return [Math.min(...D), Math.max(...D)] as const;
+    });
+    for (const k of [1, 2, 3]) expect(xa[k]![0]).toBeGreaterThan(xa[k - 1]![0] + 8);
+    const ho = xa.map(([a, b]) => b - a);
+    expect(ho[3]!).toBeLessThan(ho[2]! - 8);
+  });
+
+  it("CT-126 Cắm Neo: đủ sáu dây xích quanh trùm; cột nước cao nhất ở khung 2", () => {
+    const [n] = CT_RIENG["CT-126"]!.neo;
+    const xich = mau(0xc8d0d4, 0x7c8890, 0xb8602c);
+    const huong = new Set(
+      loc(khung("CT-126", 2), xich)
+        .filter(([x, y]) => Math.abs(Math.hypot(x - n, y - n) - 40) < 8)
+        .map(([x, y]) => Math.round((Math.atan2(y - n, x - n) * 180) / Math.PI / 60 - 0.5)),
+    );
+    expect(new Set([...huong].map((h) => (h + 6) % 6)).size).toBe(6);
+    const trang = [1, 2, 3].map((k) => dem(khung("CT-126", k), mau(0x3cb0b4)));
+    expect(trang[1]!).toBeGreaterThan(Math.max(trang[0]!, trang[2]!) * 1.3);
   });
 });
