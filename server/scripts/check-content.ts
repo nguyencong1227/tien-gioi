@@ -187,6 +187,10 @@ export const EXCLUDED_VIOLATION_FUNCS: ReadonlyArray<{ func: string; why: string
     why: "độ phủ chặn đường KHÔNG bắt buộc từng PR (hộp thoại chưa dựng được là lỗ hổng nội dung, KHÔNG phải lỗi dữ liệu); dữ liệu hiện còn lac_ha/leader chưa phủ; giữ trong shared/src/ambush-data.test.ts",
   },
   {
+    func: "linhDuocViolations",
+    why: "chưa có bảng linh dược (mục 121 B3 lát 1 chỉ là hợp đồng); khi thêm bảng dữ liệu phải chuyển sang CHECKS",
+  },
+  {
     func: "privatePackViolations",
     why: "manifest gói tài nguyên riêng KHÔNG ở trong repo (ở /mnt/data/assets-private/, đọc từ đĩa lúc chạy); kiểm ở server runtime server/src/private-packs.ts, không có bản manifest tĩnh để gọi",
   },
