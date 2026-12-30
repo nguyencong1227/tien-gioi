@@ -3770,3 +3770,16 @@ describe("Giao Thủ Mộ (#3552): nét nhận dạng từng chiêu", () => {
     lapKin("CT-142");
   });
 });
+
+it.each([
+  ["CT-127", 140, 58],
+  ["CT-136", 92, 180],
+])("%s: hình phủ tới rìa vùng trúng ở mọi hướng (góp ý #3554)", (ma, r, nua) => {
+  const [nx, ny] = CT_RIENG[ma]!.neo;
+  const f = khung(ma, 3);
+  const trong = day(120, (i) => {
+    const g = ((-nua + (i * 2 * nua) / 119) * Math.PI) / 180;
+    return [Math.floor(nx + r * Math.cos(g)), Math.floor(ny + r * Math.sin(g))];
+  }).filter(([x, y]) => f.data[(y * f.w + x) * 4 + 3]! < 35);
+  expect(trong).toEqual([]);
+});

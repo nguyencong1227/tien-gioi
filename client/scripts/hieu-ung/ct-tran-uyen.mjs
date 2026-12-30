@@ -50,7 +50,13 @@ function canhSuong(k) {
     const d = hypot(x - nx, y - ny);
     const g = atan2(y - ny, x - nx);
     const mep = 147 * moc * (0.86 + 0.13 * Math.cos(g * 9.2));
-    if (abs(g) > nua - 0.03 || d > mep || d < 18) return null;
+    if (abs(g) > nua - 0.03 || d < 18) return null;
+    if (d > mep) {
+      // sương mỏng phủ kín tới rìa vùng trúng: chỗ giữa hai cành cũng là chỗ dính đòn
+      if (d > 147 * moc) return null;
+      if (d > 147 * moc - 1.6) return [B.sang, 105 * mo];
+      return [nhieu(x * 0.09 + k * 0.4, y * 0.09, 12) > 0.5 ? B.sang : B.vua, 72 * mo];
+    }
     if (d > mep - 1.4) return [B.bot, 112 * mo];
     const s = nhieu(x * 0.13, y * 0.13, 7);
     return [s > 0.62 ? B.sang : s > 0.4 ? B.vua : B.than, (s > 0.62 ? 118 : 88) * mo];

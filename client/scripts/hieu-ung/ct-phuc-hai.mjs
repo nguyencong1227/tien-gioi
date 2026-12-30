@@ -173,7 +173,12 @@ function ocAnhVu(k) {
     if (r < 9 || r > R) return null;
     const quet = du(g0 - atan2(y - n, x - n), TAU);
     const u = log(R / r) / b - quet;
-    if (u < 0) return null;
+    if (u < 0) {
+      // nước rung mờ ngoài vỏ ốc, phủ kín tới rìa vùng trúng
+      if (r > R - 1.6) return [N.sang, 110 * mo];
+      const s = nhieu(x * 0.07, y * 0.07 + k * 0.5, 19);
+      return [s > 0.56 ? N.sang : N.vua, (s > 0.56 ? 84 : 66) * mo];
+    }
     const v = floor(u / TAU);
     const f = u / TAU - v; // 0 mép ngoài, 1 mép trong của vòng ốc
     const phi = quet + v * TAU;
