@@ -139,6 +139,15 @@ const CHO_BOSSES: Record<
       cam_neo: { name: "Cắm Neo Dậy Sóng", shape: { t: "circleAt", at: "self", r: 110 } },
     },
   },
+  tran_uyen_giao: {
+    ten: "Trấn Uyên Giao",
+    chieu: {
+      tho_tuc: { name: "Hàn Giao Thổ Tức", shape: { t: "cone", r: 150, arc: (2 * Math.PI) / 3 } },
+      han_trieu: { name: "Hàn Triều Phúc Hải", shape: { t: "line", len: 460, w: 110 } },
+      long_ngam: { name: "Giao Long Ngâm", shape: { t: "circleAt", at: "self", r: 100 } },
+      nhat_van: { name: "Nhất Vấn Thành Băng", shape: { t: "ring", r0: 60, r: 200 } },
+    },
+  },
 };
 const chieuCua = (ma: string): Pick<BossSkill, "name" | "shape"> => {
   const v = CT_RIENG[ma]!;
@@ -339,6 +348,10 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
       "ngu_nhan_thong_linh/manh_phac",
       "ngu_nhan_thong_linh/yeu_hong",
       "ngu_nhan_thong_linh/cam_neo",
+      "tran_uyen_giao/tho_tuc",
+      "tran_uyen_giao/han_trieu",
+      "tran_uyen_giao/long_ngam",
+      "tran_uyen_giao/nhat_van",
     ]);
   });
 
@@ -3452,5 +3465,67 @@ describe("Ngư Nhân Thống Lĩnh (#3552): nét nhận dạng từng chiêu", (
     expect(new Set([...huong].map((h) => (h + 6) % 6)).size).toBe(6);
     const trang = [1, 2, 3].map((k) => dem(khung("CT-126", k), mau(0x3cb0b4)));
     expect(trang[1]!).toBeGreaterThan(Math.max(trang[0]!, trang[2]!) * 1.3);
+  });
+});
+
+describe("Trấn Uyên Giao (#3552): nét nhận dạng từng chiêu", () => {
+  const trang = mau(0xffffff);
+  /** Phần điểm thoả `f` ở cách neo `r` px, theo từng góc của `n` hướng (bắt đầu từ `g0` độ). */
+  const huong = (ma: string, k: number, r: number, n: number, g0: number, f: Loc) => {
+    const [nx, ny] = CT_RIENG[ma]!.neo;
+    return Array.from({ length: n }, (_, i) => {
+      const g = ((g0 + (i * 360) / n) * Math.PI) / 180;
+      const [cx, cy] = [nx + r * Math.cos(g), ny + r * Math.sin(g)];
+      return dem(khung(ma, k), (c, a, x, y) => Math.hypot(x - cx, y - cy) < 5 && f(c, a, x, y));
+    });
+  };
+
+  it("CT-127 Hàn Giao Thổ Tức: ba cành chính, mọc dài dần rồi mới gãy", () => {
+    const [nx, ny] = CT_RIENG["CT-127"]!.neo;
+    // lõi trắng của thân cành chỉ có ở ba hướng -39, 0, 39 độ; giữa hai cành thì không
+    const loi = (g: number) => {
+      const [cx, cy] = [nx + 40 * Math.cos((g * Math.PI) / 180), ny + 40 * Math.sin((g * Math.PI) / 180)]; // prettier-ignore
+      return dem(khung("CT-127", 2), (c, a, x, y) => Math.hypot(x - cx, y - cy) < 6 && trang(c, a, x, y)); // prettier-ignore
+    };
+    expect(Math.min(...[-39, 0, 39].map(loi))).toBeGreaterThan(6);
+    expect(Math.max(...[-20, 20].map(loi))).toBeLessThan(3);
+    const xa = [0, 1, 2, 3].map((k) =>
+      Math.max(...loc(khung("CT-127", k), trang).map(([x, y]) => Math.hypot(x - nx, y - ny))),
+    );
+    for (const k of [1, 2]) expect(xa[k]!).toBeGreaterThan(xa[k - 1]! + 25);
+  });
+
+  it("CT-128 Hàn Triều: khe nước tối chạy dài dần dọc đường rồi khép lại hẳn", () => {
+    const nuoc: Loc = ([r, g, b], a) => a > 110 && r < 100 && b > r + 60 && g < 240;
+    const giua = (k: number) =>
+      loc(khung("CT-128", k), (c, a, x, y) => Math.abs(y - 30) < 16 && nuoc(c, a, x, y));
+    const dai = [0, 1, 2, 3].map((k) => Math.max(...giua(k).map(([x]) => x)));
+    for (const k of [1, 2, 3]) expect(dai[k]!).toBeGreaterThan(dai[k - 1]! + 40);
+    expect(giua(4).length).toBeGreaterThan(1200);
+    expect(giua(6).length).toBeLessThan(giua(4).length * 0.2);
+  });
+
+  it("CT-129 Giao Long Ngâm: bông tuyết đúng sáu cánh, kẽ cánh trống", () => {
+    const canh = huong("CT-129", 2, 60, 6, 90, trang);
+    expect(Math.min(...canh)).toBeGreaterThan(9);
+    const ke = huong("CT-129", 2, 80, 6, 120, trang);
+    expect(Math.max(...ke)).toBeLessThan(Math.min(...canh) / 2);
+  });
+
+  it("CT-130 Nhất Vấn: vành dấu khép kín TRƯỚC khi gai băng dựng; sát thân để trống", () => {
+    const n = CT_RIENG["CT-130"]!.neo[0];
+    const gai = [1, 2, 3].map((k) =>
+      dem(khung("CT-130", k), (c, a, x, y) => trang(c, a, x, y) && Math.hypot(x - n, y - n) > 68),
+    );
+    expect(gai[2]!).toBeGreaterThan(200);
+    expect(gai[2]!).toBeGreaterThan(gai[0]! * 5);
+    const kin = (k: number) => {
+      const ds = huong("CT-130", k, 33, 24, 0, ([r, , b], a) => a > 200 && b > 200 && r < 200);
+      return ds.filter((v) => v > 0).length;
+    };
+    expect(kin(0)).toBeLessThan(16);
+    expect(kin(2)).toBe(24);
+    for (const k of [0, 3, 6])
+      expect(dem(khung("CT-130", k), (_c, _a, x, y) => Math.hypot(x - n, y - n) < 29)).toBe(0);
   });
 });
