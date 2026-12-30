@@ -131,12 +131,13 @@ const CHO_DUYET_CASES = [
   ["tram_truong_tranh_cuong", "NPC-66"],
   ["tho_san_tranh_cuong", "NPC-67"],
 ] as const;
-/** NPC-68..71 (#3426, trại Hàn Giao Lĩnh): CHỜ DUYỆT, chưa vào game; cấu hình ở `npc-tu-lam/han-giao.mjs`. */
+/** NPC-68..71 (#3426, trại Hàn Giao Lĩnh), NPC-73 (dáng đã tháo xích của NPC-70, #3538): CHỜ DUYỆT, chưa vào game; cấu hình ở `npc-tu-lam/han-giao.mjs`. */
 const HAN_GIAO_CASES = [
   ["han_giao_truong_trai", "NPC-68"],
   ["han_giao_tho_san", "NPC-69"],
   ["han_giao_giao_nhan", "NPC-70"],
   ["han_giao_lai_buon", "NPC-71"],
+  ["han_giao_giao_nhan_tu_do", "NPC-73"],
 ] as const;
 /** NPC-72 (#3496, người giữ sổ động phủ): CHỜ DUYỆT, chưa vào game; cấu hình ở `npc-tu-lam/dong-phu.mjs`. */
 const DONG_PHU_CASES = [["dong_phu_quan_su", "NPC-72"]] as const;
@@ -1925,6 +1926,28 @@ describe("NPC nhiều khung (#2864)", () => {
     const le = (f: number) => vung("NPC-70-DT", NGHE0 + f, [0x4ab4f4]);
     expect(tam.map((f) => le(f).n > 0)).toEqual(tam.map((f) => f === 3 || f === 4));
     expect(le(4).y0).toBeGreaterThan(le(3).y0 + 2);
+  });
+
+  it("NPC-73 đã tháo xích: không còn cùm sắt trên tay hay cọc, cùm nằm dưới đất ở mọi khung; dâng châu lên cao rồi hạ xuống", () => {
+    // màu cọc và mắt xích sáng, phần từ thắt lưng trở lên
+    const sat = (ma: string, i: number) => {
+      const k = khung(the(ma), i);
+      let n = 0;
+      for (let y = 0; y < 33; y++)
+        for (let x = 0; x < k.w; x++)
+          if (solid(k, x, y) && [0x4a545e, 0x94a2ae, 0x3a444e, 0x8492a0].includes(hexAt(k, x, y)))
+            n++;
+      return n;
+    };
+    expect(sat("NPC-70-DT", 0)).toBeGreaterThan(20);
+    for (let i = 0; i < 16; i++) {
+      expect(sat("NPC-73-DT", i), `khung ${i}`).toBe(0);
+      expect(vung("NPC-73-DT", i, [0x4a545e], 28).n, `cùm ở khung ${i}`).toBeGreaterThan(2);
+    }
+    const chau = (f: number) => vung("NPC-73-DT", NGHE0 + f, [0x6fb4f0]);
+    for (const f of tam) expect(chau(f).n, `khung ${f}`).toBeGreaterThan(3);
+    expect(chau(4).y0).toBeLessThan(chau(0).y0 - 10);
+    expect(chau(7).y0).toBeGreaterThan(chau(4).y0 + 6);
   });
 
   it("NPC-71 cân ngọc: viên ngọc rơi vào đĩa thì đĩa hạ xuống, dời quả cân ra ngoài thì đĩa lên lại", () => {

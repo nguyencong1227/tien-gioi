@@ -13,6 +13,11 @@ import { NPC_CHO_DUYET } from "./npc-tu-lam/an-gia.mjs";
 import { DONG_PHU_NGAY, NPC_DONG_PHU } from "./npc-tu-lam/dong-phu.mjs";
 import { HAN_GIAO_NGAY, NPC_HAN_GIAO } from "./npc-tu-lam/han-giao.mjs";
 import {
+  VAT_PHAM_HAN_GIAO,
+  veVatPhamHanGiao,
+  VP_HAN_GIAO_NGAY,
+} from "./vat-pham-tu-lam/han-giao.mjs";
+import {
   lech,
   NPC_DONG_TAC_CHO_DUYET,
   NPC_DONG_TAC_DONG_PHU,
@@ -15030,6 +15035,27 @@ if (tuLam >= 0) {
           co_goc: [f.w, f.h],
           so_khung: 1,
           ngay: "2026-12-05",
+        },
+      ],
+    };
+  }
+  // vật phẩm nhiệm vụ Hàn Giao Lĩnh (#3538): chưa có trong game nên thẻ không có `hien_tai`
+  for (const [id, v] of Object.entries(VAT_PHAM_HAN_GIAO)) {
+    const f = veVatPhamHanGiao(new Surface(24, 24), id);
+    fs.mkdirSync(path.join(dir, v.ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, v.ma, "T.png"), f.toPNG());
+    manifest.ma[v.ma] = {
+      doi_tuong: v.ten,
+      nhom: "VP",
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${v.ma}/T.png`,
+          chu_thich: v.chu_thich,
+          co_goc: [24, 24],
+          so_khung: 1,
+          ngay: VP_HAN_GIAO_NGAY,
         },
       ],
     };
