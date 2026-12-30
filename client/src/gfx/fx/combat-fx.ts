@@ -94,6 +94,12 @@ export const MONSTER_FX_TINT: Readonly<Record<string, number>> = {
   giao_hoang: 0x2b5fd9, // xanh biển sâu rực (trùm chương 7)
   long_huyet_giao_vuong: 0xc04a6a, // đỏ thẫm long huyết (trùm nhỏ)
   tram_uyen_lao_giao: 0x5f7f8f, // xám xanh vực sâu (trùm nhỏ)
+  // Năm trùm Hàn Giao Lĩnh (#3478, #3434)
+  ngu_nhan_thong_linh: 0x5fb0a8, // lục lam vảy cá
+  tran_uyen_giao: 0x8fc4f4, // lam băng đàn tế
+  hai_ca_ngu_co: 0xf08cb4, // hồng sen
+  phuc_hai_giao: 0xe8a63c, // hổ phách vây buồm
+  giao_thu_mo: 0xd8d2b4, // ngà cốt rồng
   // Hạt tộc U Hồn Điện (#1663 lát 8-A): mỗi loài một màu, khác nhau và khác quái Luyện Hư / Hóa Thần
   sa_hat: 0xd9b86a, // vàng cát
   me_hat_ve: 0x8a7a50, // nâu xám bia đá

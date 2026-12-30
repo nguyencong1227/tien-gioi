@@ -52,10 +52,10 @@ describe("catalog", () => {
     expect(c.nhom[0].ma).toEqual(["NV-01", "NV-02"]);
   });
 
-  it("duyet.json THẬT của repo (#1476): dựng được, 383 mã duy nhất, KHÔNG phương án gói ngoài, mọi hình hiện tại là tệp có thật trong repo", async () => {
+  it("duyet.json THẬT của repo (#1476): dựng được, 388 mã duy nhất, KHÔNG phương án gói ngoài, mọi hình hiện tại là tệp có thật trong repo", async () => {
     const real = JSON.parse(await fs.readFile(REAL, "utf8"));
     const c = buildCatalog(real);
-    expect(c.codes.size).toBe(383);
+    expect(c.codes.size).toBe(388);
     for (const the of c.codes.values()) {
       expect(the.phuong_an).toEqual([]);
       const { anh } = the.hien_tai;
