@@ -83,8 +83,10 @@ describe("bước 4 #3465: người mới đi trọn chuỗi Tĩnh tọa dưỡn
     expect(a.step).toBe(0);
     expect(a.count).toBe(12);
 
-    // Đứng dậy: tích dừng, count đã ghi GIỮ NGUYÊN (không về 0)
-    meditate(w, "newbie", 0, false);
+    // Đứng dậy: tích dừng, count đã ghi GIỮ NGUYÊN (không về 0, KHÔNG tăng khi đứng).
+    // Chạy VÀI TICK THẬT khi đứng (KHÔNG phải 0 tick) để ca CÓ RĂNG: mã xoá count khi thôi đả tọa
+    // HOẶC vẫn đếm khi đang đứng đều làm ca ĐỎ (đột biến "đếm cả khi không ngồi" — xem ghi chú Dev F).
+    meditate(w, "newbie", 5, false);
     expect(activeOf(c, TINH_TOA)!.count).toBe(12);
 
     // Ngồi tiếp 18 giây -> tổng 30 -> qua bước 0, sang bước 1 (đạt cảnh giới), count về 0
