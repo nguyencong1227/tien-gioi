@@ -23,6 +23,7 @@ import { CT_XA_MIEU } from "./ct-xa-mieu.mjs";
 import { CT_VIEN } from "./ct-vien.mjs";
 import { CT_BACH_HO } from "./ct-bach-ho.mjs";
 import { CT_NGU_NHAN } from "./ct-ngu-nhan.mjs";
+import { CT_TRAN_UYEN } from "./ct-tran-uyen.mjs";
 
 export const CT_RIENG = {
   ...CT_RAN,
@@ -48,4 +49,5 @@ export const CT_RIENG = {
   ...CT_VIEN,
   ...CT_BACH_HO,
   ...CT_NGU_NHAN,
+  ...CT_TRAN_UYEN,
 };

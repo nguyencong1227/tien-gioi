@@ -108,6 +108,7 @@ Từ mục 82 (Dev I tắt) quái mới do D / E / G thêm KHÔNG có hình riê
 - Lô 16: CT-109..111 Đại Thánh Viên (gỗ già, núi non, lá) và CT-112..117 Thính Pháp Viên Vương (vàng kinh kệ, đèn kéo quân, đào tiên). CT-109, CT-112, CT-113 bám trùm; CT-113, CT-116 có vòng lặp khung 2-5. CT-110, CT-114 vẽ nửa cỡ. CT-110 không xoay (núi phải đứng thẳng). Hàng chấm trên cuộn kinh CT-117 là vạch trang trí, không phải chữ.
 - Lô 17: CT-118..123 Bạch Sát Hổ Vương (nanh thép, lông trắng chót đen, tre rừng, trăng máu; khác dáng với vằn và mắt hổ của Hổ Hoàng CT-85..88). CT-118, CT-121 bám trùm; CT-121, CT-122 có vòng lặp khung 2-5. CT-119 vẽ nửa cỡ. CT-120 xoay theo hướng thì tre nghiêng theo: khi nối nên lật trái / phải thay vì xoay hẳn.
 - Lô 18 (#3552, CHỜ DUYỆT, vẽ trước khi có `BOSSES`): CT-124..126 Ngư Nhân Thống Lĩnh (nước lục lam, răng cá mập, xích neo gỉ). CT-124 bám trùm. Tầm đòn tạm nằm ở `CHO_BOSSES` trong `ct-rieng.test.ts`; có dữ liệu thật thì gỡ khỏi đó.
+- Lô 19 (#3552, CHỜ DUYỆT): CT-127..130 Trấn Uyên Giao (băng hồ xanh thẫm, sương trắng, hàn châu). Ba chiêu trùng tên với các trùm giao Triều Khư nên khác dáng: cành sương muối, mặt hồ nứt đôi, bông tuyết sáu cánh. CT-128, CT-130 vẽ nửa cỡ. Dấu trên hai vành CT-130 là vạch và chấm trang trí, không phải chữ.
 - Khi nối vào game: `neo`, `ti_le`, `bam`, `pha` hiện chỉ có ở `CT_RIENG` (manifest chỉ có `co_goc`, `so_khung`); phải xuất ra tệp dữ liệu cho client đọc, không suy từ chú thích. B đã đồng ý phóng x2 ở bậc Cao cho chiêu tầm lớn.
 
 ### Khoảnh khắc của nhân vật (#2895, mục 100.4): mã `KN-xx`
