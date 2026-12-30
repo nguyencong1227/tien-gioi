@@ -4277,6 +4277,51 @@
         }
       ]
     },
+    "CT-131": {
+      "doi_tuong": "Hải Ca Ngư Cơ: Hải Ca Mê Hồn (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-131/T.png",
+          "chu_thich": "Hải Ca Ngư Cơ: Hải Ca Mê Hồn (cone): VẼ RIÊNG: tiếng hát chảy thành năm dòng lượn sóng mắc hạt ngọc, đàn cá chép hồng nương dòng bơi ra rồi tan bọt (vẽ nửa cỡ)",
+          "co_goc": [94, 134],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-132": {
+      "doi_tuong": "Hải Ca Ngư Cơ: Hàn Giao Thổ Tức (line)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-132/T.png",
+          "chu_thich": "Hải Ca Ngư Cơ: Hàn Giao Thổ Tức (line): VẼ RIÊNG: chĩa ba bằng nước phóng thẳng, hai sợi nước xoắn theo sau, cánh sen rơi dọc đường (vẽ nửa cỡ)",
+          "co_goc": [210, 40],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-133": {
+      "doi_tuong": "Hải Ca Ngư Cơ: Đầm Sen Lạnh (pool)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-133/T.png",
+          "chu_thich": "Hải Ca Ngư Cơ: Đầm Sen Lạnh (pool): VẼ RIÊNG: vũng đầm lạnh loang ra, lá súng và sáu đoá sen nở quanh mép, gợn nước lan đều từ tâm",
+          "co_goc": [166, 166],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {
