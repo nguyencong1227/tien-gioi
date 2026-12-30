@@ -657,6 +657,11 @@ describe("gói v2 cạnh gói bản 1 (#2987)", () => {
     look: encodeLook({ ...defaultLook("nam"), hair: 12 }),
   });
 
+  it("có gói v2: ba chỗ mỗi trang (bậc Vừa 12), không có: giữ `seats` của bậc (24) (#2004)", () => {
+    expect(makeV2().sys.controller.stats().seatCap).toBe(12);
+    expect(make("mid").sys.controller.stats().seatCap).toBe(24);
+  });
+
   it("v2 về thì người ĐỦ tờ chỉ chuyển sang v2 khi tờ v2 đã nạp xong (trong lúc chờ vẫn vẽ bản 1, không tụt về hình dựng sẵn); người thiếu tờ ở lại bản 1; người đăng ký sau cũng vậy", async () => {
     const { sys, urls } = makeV2();
     const k1 = sys.lookKeyFor(eligible());
