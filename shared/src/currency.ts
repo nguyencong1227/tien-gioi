@@ -360,6 +360,14 @@ export const COIN_DROPS: Record<string, CoinDrop> = {
   thuy_thi: { chance: 0.8, min: 1320, max: 2160 },
   huyen_bang_giao: { chance: 0.9, min: 1340, max: 2180 },
   han_giao_ho_ve: { chance: 0.9, min: 2040, max: 3120 },
+  // Năm quái thường Hàn Giao Lĩnh (#3478 PR 1): CHƯA sinh nên xếp nhóm "chưa sinh" (bi_canh) với quái Triều Khư; tiền trung bình tăng theo `exp` trong nhóm.
+  // Giữ thứ tự theo `exp` (boi_son_quy 49.896 < han_son_quy 51.984 < hai_u_linh/liet_khong_ung 54.720 < thuy_thi 88.236 < tran_mon_thach_tuong 92.880 < co_an_linh 94.392 < huyen_bang_giao 99.360).
+  // Liệt Không Ưng CÙNG `exp` với Hải U Linh (cùng vai Bắn đạn): `currency.test` sắp ổn định theo thứ tự chèn → đặt SAU hai_u_linh và cho tiền trung bình cao hơn một chút để xử lý hòa. Số khởi đầu, lát cho sinh hiệu chỉnh theo `docs/CAN_BANG.md`.
+  boi_son_quy: { chance: 0.8, min: 840, max: 1800 },
+  han_son_quy: { chance: 0.8, min: 860, max: 1840 },
+  liet_khong_ung: { chance: 0.8, min: 940, max: 1900 },
+  tran_mon_thach_tuong: { chance: 0.8, min: 1380, max: 2280 },
+  co_an_linh: { chance: 0.8, min: 1440, max: 2360 },
   // Trùm Uy Vân Kinh (D1 lát E chương 6): chia cho đội; giữ thứ tự theo `exp` (Hải Lão Ma 103.680 < Hộ Pháp 230.400), như hai trùm Lang Hoang
   huyet_hai_lao_ma: { chance: 1, min: 1100, max: 1800 },
   huyet_ma_ho_phap: { chance: 1, min: 2500, max: 4000 },

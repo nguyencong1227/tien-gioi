@@ -185,7 +185,7 @@ describe("điểm gắn buff", () => {
       p.maxMp = 100_000;
       p.meditating = meditating;
       c.lastHitAt = -1e9;
-      c.frac = { hp: 0, mp: 0, exp: 0, expAt: 1e18 };
+      c.frac = { hp: 0, mp: 0, exp: 0, expAt: 1e18, sit: 0 };
       c.sectBuff = buff ? sectBuffOf(5) : undefined; // regen 1,15
       for (let i = 0; i < 20; i++) tickRecovery(lh.w, A, p, c, 0.05);
       return { hp: p.hp - 1, mp: p.mp };

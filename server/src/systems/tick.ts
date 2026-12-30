@@ -19,8 +19,10 @@ import { tickTreasure } from "./treasure";
 import { tickNetGuard } from "./net-guard";
 import { tickAmbush, trackAmbushWalk } from "./ambush";
 import { tickKyNgo } from "./ky-ngo";
+import { discoverWaypoints } from "./waypoint";
 import { tickArena } from "./arena";
 import { tickWorldBoss } from "./world-boss";
+import { tickTheCuc } from "./the-cuc";
 import { tickHiddenZones } from "./hidden-zone";
 import { sendLifeIfChanged } from "./tho-nguyen-msg";
 import { ageFromMy, greyLevelOf, thoMinutesPerYear } from "@tien-gioi/shared";
@@ -55,6 +57,7 @@ export function tickWorld(w: World, dtMs: number) {
       if (p.grey !== stage) p.grey = stage;
     }
     w.inputStats.dropped += applyInputs(w.map, p, c, dtMs); // ngân sách bước theo thời gian thật (`dtMs` đồng hồ phòng), không +1 mỗi tick; input cũ vượt backlog bị bỏ (mục 41)
+    if (w.map.waypoints.length > 0) discoverWaypoints(w, sid, p, c); // mục 131: tới gần thì mở điểm dịch chuyển
     if (w.ambush !== null) trackAmbushWalk(w, sid, p, c); // chặn đường (mục 52): cộng quãng đi THẬT sau khi áp input; tính năng tắt thì không tốn gì
     if (c.inputs.length >= INPUT_BACKLOG_WARN) w.inputStats.backlogTicks++;
     if ((w.tick + c.posPhase) % POS_SYNC_EVERY_TICKS === 0) syncPublicPos(p);
@@ -77,6 +80,7 @@ export function tickWorld(w: World, dtMs: number) {
   tickSect(w);
   tickArena(w, dtMs); // đấu trường chặn đường (mục 52): chỉ phòng đấu trường, phòng thường thoát ngay
   tickWorldBoss(w); // trùm thế giới theo giờ (M9.4): mọi phòng gọi, sổ chỉ cho một lần mỗi nhịp làm việc; không có lịch thì thoát ngay
+  tickTheCuc(w); // thế cục (mục 121 B2): cờ tắt thì thoát ngay
   tickAmbush(w, dtMs); // hộp thoại chặn đường: hết giờ / huỷ / đóng băng khi hồn lìa xác (không có hộp thoại nào thì thoát ngay)
   tickHiddenZones(w); // vùng ẩn: phòng không có vùng thì thoát ngay
   w.interest.update(w); // sau cùng: dựa trên vị trí mới của tick này

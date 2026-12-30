@@ -14,6 +14,8 @@ export const H = 168;
 /** Góc trên trái của lõi trên bản đồ mới (ô). */
 export const OX = 32;
 export const OY = 56;
+/** Phần 128 x 112 đã duyệt, dạng `MapDef.core` (#3522): độ nguy hiểm tính theo cỡ này. */
+export const LOI = { x: OX, y: OY, w: L.W, h: L.H } as const;
 const doi = ([x, y]: Diem): Diem => [x + OX, y + OY];
 const doiHop = ([x, y, w, h]: Hop): Hop => [x + OX, y + OY, w, h];
 
@@ -60,14 +62,14 @@ export const VUNG_QUAI: readonly (readonly [ten: string, tam: Diem, rx: number, 
   ["Rừng San Hô Cổ, phía nam", doi([143, 62]), 11, 15],
 ]; // prettier-ignore
 
-/** Điểm dịch chuyển trong bản đồ, mở khi đã tới (mục 131.5). */
-export const DICH_CHUYEN: readonly (readonly [ten: string, cho: Diem])[] = [
-  ["Trại Giao tộc", doi([104.5, 97.5])],
-  ["Bờ hồ tây", doi([-8.5, 57.5])],
-  ["Cao nguyên Gọi Triều", doi([60.5, 3.5])],
-  ["Hẻm Băng Vọng", doi([-7.5, -8.5])],
-  ["Thuỷ Phủ Hoang Phế", doi([136.5, -12.5])],
-  ["Rừng San Hô Cổ", doi([139.5, 39.5])],
+/** Điểm dịch chuyển trong bản đồ, mở khi đã tới (mục 131.5). `id` là `WaypointDef.id`: lưu trong nhân vật, đã vào game thì KHÔNG đổi. */
+export const DICH_CHUYEN: readonly (readonly [ten: string, cho: Diem, id: string])[] = [
+  ["Trại Giao tộc", doi([104.5, 97.5]), "han_giao_trai"],
+  ["Bờ hồ tây", doi([-8.5, 57.5]), "han_giao_bo_ho_tay"],
+  ["Cao nguyên Gọi Triều", doi([58.5, -2.5]), "han_giao_cao_nguyen"],
+  ["Hẻm Băng Vọng", doi([-7.5, -8.5]), "han_giao_hem_bang"],
+  ["Thuỷ Phủ Hoang Phế", doi([136.5, -12.5]), "han_giao_thuy_phu"],
+  ["Rừng San Hô Cổ", doi([139.5, 39.5]), "han_giao_san_ho"],
 ];
 /** Điểm hái: mỗi khu mới hai chỗ, nằm khuất khỏi đường chính. */
 export const HAI: readonly Diem[] = ([

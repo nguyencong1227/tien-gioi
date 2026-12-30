@@ -53,6 +53,12 @@ export const MONSTER_REALM: Readonly<Record<string, number>> = {
   thuy_thi: 6,
   huyen_bang_giao: 6,
   han_giao_ho_ve: 6,
+  // Năm quái thường Hàn Giao Lĩnh (#3478 PR 1): cùng bậc 6 (chưa loài nào rơi sách chiêu; sách `reqRealm` 6 thêm khi đăng ký bản đồ)
+  boi_son_quy: 6,
+  han_son_quy: 6,
+  liet_khong_ung: 6,
+  tran_mon_thach_tuong: 6,
+  co_an_linh: 6,
   // Ba trùm Giao của Triều Khư (#1663 lát 7-A2): cùng bậc 6 (sách chiêu Luyện Hư thêm ở lát 7-B)
   tram_uyen_lao_giao: 6,
   long_huyet_giao_vuong: 6,

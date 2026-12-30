@@ -14,7 +14,9 @@ export type QuestStep =
   /** Tới nói chuyện với NPC */
   | { kind: "talk"; npcId: string }
   /** Đạt tới cảnh giới / bậc (hoặc cao hơn) */
-  | { kind: "reachRealm"; realm: number; tier: number };
+  | { kind: "reachRealm"; realm: number; tier: number }
+  /** Ngồi đả tọa đủ `seconds` giây (cộng dồn; đứng dậy giữa chừng không mất phần đã ngồi, máy chủ đếm) */
+  | { kind: "sit"; seconds: number };
 
 export interface QuestReward {
   exp?: number;
@@ -127,17 +129,23 @@ export const QUESTS: QuestDef[] = [
     id: "tinh_toa",
     title: "Tĩnh tọa dưỡng khí",
     giver: "duoc_su",
-    desc: "Đạt Luyện Khí tầng 3. Đả tọa để hồi phục và tăng tu vi.",
-    steps: [{ kind: "reachRealm", realm: 1, tier: 2 }],
+    desc: "Ngồi đả tọa đủ ba mươi giây, rồi đạt Luyện Khí tầng ba. Đánh quái cũng tăng tu vi.",
+    steps: [
+      { kind: "sit", seconds: 30 },
+      { kind: "reachRealm", realm: 1, tier: 2 },
+    ],
     rewards: { exp: 60, items: [{ itemId: "tu_khi_dan", qty: 1 }] },
     next: "nanh_soi_ren_kiem",
     talk: {
       offer: [
-        "Đánh giết chỉ là một nửa con đường. Nửa còn lại là ngồi yên.",
-        "Khi mỏi mệt, hãy Đả tọa: khí huyết, linh lực hồi rất nhanh, tu vi cũng tự tăng. Nhưng động thân là khí tán, phải ngồi lại từ đầu.",
-        "Khi nào tới Luyện Khí tầng ba thì quay lại gặp lão thân.",
+        "Đánh giết chỉ là một nửa con đường, nửa còn lại là ngồi yên — nhưng đừng hiểu lầm: đánh quái cũng tăng tu vi.",
+        "Mỏi mệt thì Đả tọa: khí huyết, linh lực hồi rất nhanh. Ngồi đủ ba mươi giây là qua bước này; đứng dậy rồi ngồi lại, số giây đã ngồi vẫn tính.",
+        "Đạt tới Luyện Khí tầng ba bằng cách nào cũng được — đánh quái, đột phá, tuỳ ngươi. Rồi quay lại báo lão thân.",
       ],
-      progress: ["Chưa tới tầng ba à? Ngồi xuống, thở chậm lại."],
+      // npc.ts in CẢ mảng progress cùng lúc, nên câu phải trung lập cho cả 2 bước: KHÔNG khẳng định "đã ngồi đủ" khi người chơi chưa ngồi giây nào (mục 129, review C PR #3485).
+      progress: [
+        "Đả tọa để tích tu vi: ngồi đủ ba mươi giây là qua bước đầu, rồi đạt Luyện Khí tầng ba là xong — đánh quái cũng tăng tu vi. Đứng dậy rồi ngồi lại, số giây đã ngồi vẫn tính.",
+      ],
       complete: [
         "Hơi thở đã đều hơn nhiều. Viên Tụ Khí Đan này giúp ngươi tích tu vi nhanh hơn một chút.",
         "Thiết Ngưu ở lò rèn phía đông đang cần người giúp, ngươi qua xem.",
@@ -2667,7 +2675,7 @@ export interface QuestProgress {
   id: string;
   /** Đang ở bước thứ mấy (0-based). Bằng steps.length nghĩa là đã làm hết các bước */
   step: number;
-  /** Tiến độ của bước hiện tại: số quái đã hạ (kill), 1 nếu đã nói chuyện (talk); collect / reachRealm không dùng */
+  /** Tiến độ của bước hiện tại: số quái đã hạ (kill), 1 nếu đã nói chuyện (talk), giây đã ngồi đả tọa (sit, cộng dồn); collect / reachRealm không dùng */
   count: number;
 }
 
@@ -2700,6 +2708,8 @@ export function stepSatisfied(step: QuestStep, count: number, ctx: QuestCtx): bo
       return countItem(ctx.inv, step.itemId) >= step.count;
     case "reachRealm":
       return stepOf(ctx.realm, ctx.tier) >= stepOf(step.realm, step.tier);
+    case "sit":
+      return count >= step.seconds;
   }
 }
 
@@ -2718,6 +2728,8 @@ export function stepProgress(
       return { have: Math.min(countItem(ctx.inv, step.itemId), step.count), need: step.count };
     case "reachRealm":
       return { have: stepSatisfied(step, count, ctx) ? 1 : 0, need: 1 };
+    case "sit":
+      return { have: Math.min(count, step.seconds), need: step.seconds };
   }
 }
 

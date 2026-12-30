@@ -14,6 +14,7 @@ import {
   type QuestRewardMsg,
   type WalletMsg,
   type DialogMsg,
+  type WaypointListMsg,
   type ToastMsg,
   type RecoveryMsg,
   type ChatOut,
@@ -35,6 +36,8 @@ import {
   type AmbushEndMsg,
   type AmbushStateMsg,
   KyNgoOfferMsg,
+  ThanThucSyncMsg,
+  TheCucMsg,
   type WorldBossMsg,
   type FinalChoiceStateMsg,
   type WardrobeMsg,
@@ -60,9 +63,11 @@ import { syncPublicPos } from "./movement";
 
 export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
   const fx: FxMsg[] = [];
+  const waypointMsgs: { sid: string; msg: WaypointListMsg }[] = [];
   const toasts: { sid: string; msg: ToastMsg }[] = [];
   const recoveries: { sid: string; msg: RecoveryMsg }[] = [];
   const sys: string[] = [];
+  const theCucs: { sid: string | null; msg: TheCucMsg }[] = [];
   const chats: { from: string; text: string; titleId?: string }[] = [];
   const invs: { sid: string; msg: InvMsg }[] = [];
   const quests: { sid: string; msg: QuestsMsg }[] = [];
@@ -95,6 +100,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
   const ambushEnds: { sid: string; msg: AmbushEndMsg }[] = [];
   const ambushStates: { sid: string; msg: AmbushStateMsg }[] = [];
   const kyNgoOffers: { sid: string; msg: KyNgoOfferMsg }[] = [];
+  const thanThucs: { sid: string; msg: ThanThucSyncMsg }[] = [];
   const worldBosses: { sid: string; msg: WorldBossMsg }[] = [];
   const finalChoiceStates: { sid: string; msg: FinalChoiceStateMsg }[] = [];
   const wardrobes: { sid: string; msg: WardrobeMsg }[] = [];
@@ -109,10 +115,12 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
       dmg: (m) => dmgs.push(m),
       dmgTo: (sid, msg) => dmgsTo.push({ sid, msg }),
       sys: (t) => sys.push(t),
+      theCuc: (sid, msg) => theCucs.push({ sid, msg }),
       chat: (from, text, titleId) =>
         chats.push(titleId === undefined ? { from, text } : { from, text, titleId }),
       toast: (sid, msg) => toasts.push({ sid, msg }),
       recovery: (sid, msg) => recoveries.push({ sid, msg }),
+      waypoints: (sid, msg) => waypointMsgs.push({ sid, msg }),
       inv: (sid, msg) => invs.push({ sid, msg }),
       quests: (sid, msg) => quests.push({ sid, msg }),
       questReward: (sid, msg) => questRewards.push({ sid, msg }),
@@ -144,6 +152,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
       ambushEnd: (sid, msg) => ambushEnds.push({ sid, msg }),
       ambushState: (sid, msg) => ambushStates.push({ sid, msg }),
       kyNgoOffer: (sid, msg) => kyNgoOffers.push({ sid, msg }),
+      thanThuc: (sid, msg) => thanThucs.push({ sid, msg }),
       worldBoss: (sid, msg) => worldBosses.push({ sid, msg }),
       finalChoiceState: (sid, msg) => finalChoiceStates.push({ sid, msg }),
       wardrobe: (sid, msg) => wardrobes.push({ sid, msg }),
@@ -153,11 +162,13 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
     hub,
   );
   return {
+    waypointMsgs,
     w,
     fx,
     toasts,
     recoveries,
     sys,
+    theCucs,
     chats,
     invs,
     quests,
@@ -190,6 +201,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
     ambushEnds,
     ambushStates,
     kyNgoOffers,
+    thanThucs,
     worldBosses,
     finalChoiceStates,
     wardrobes,
@@ -232,7 +244,7 @@ export function addPlayer(w: World, sid: string, realm = 0, tier = 0) {
     life: emptyLife(),
     soul: newSoul(sid.toLowerCase(), "t"),
     coin: 0,
-    frac: { hp: 0, mp: 0, exp: 0, expAt: 0 },
+    frac: { hp: 0, mp: 0, exp: 0, expAt: 0, sit: 0 },
   };
   w.state.players.set(sid, p);
   w.ctrl.set(sid, c);

@@ -2,7 +2,7 @@
 
 > File này **SINH TỰ ĐỘNG** từ `server/src/balance/so-tay-quai.ts`, đọc dữ liệu thật ở `shared/` (`MONSTERS`, `DROP_TABLES`, `COIN_DROPS`, `ITEMS`, `MONSTER_REALM`, bản đồ).
 > Sau khi sửa số liệu quái / rơi đồ / bản đồ, chạy `npm run so-tay-quai -w server` để cập nhật; test `server/src/balance/so-tay-quai-sync.test.ts` bắt tài liệu lệch bản sinh.
-> Trạng thái: **110 quái**, **542 dòng rơi đồ**.
+> Trạng thái: **115 quái**, **552 dòng rơi đồ**.
 
 ---
 
@@ -52,7 +52,7 @@
 | **Kim Bối Hùng** | `kim_boi_hung` | Thường | Nguyên Anh | 18 | 22000 | 146 | 2900 | 90% × 216-312 | U Hùng Lĩnh |
 | **Thái Nhạc Hùng** | `thai_nhac_hung` | Thường | Nguyên Anh | 18 | 24500 | 152 | 3150 | 90% × 230-330 | U Hùng Lĩnh |
 | **Thiên Hàn Vương** | `thien_han_vuong` | Trùm | Nguyên Anh | 21 | 123000 | 240 | 38400 | 100% × 900-1470 | Hàn Vân Lĩnh |
-| **U Hùng Vương** | `u_hung_vuong` | Trùm | Nguyên Anh | 22 | 123000 | 200 | 45000 | 100% × 1000-1600 | U Hùng Lĩnh |
+| **U Hùng Vương** | `u_hung_vuong` | Trùm | Nguyên Anh | 22 | 156000 | 200 | 45000 | 100% × 1000-1600 | U Hùng Lĩnh |
 | **Bạch Văn Thiếu Hổ** | `bach_van_thieu_ho` | Thường | Hóa Thần | 19 | 7000 | 420 | 7100 | 90% × 390-570 | Liệt Hổ Hoang |
 | **Dã Lang** | `da_lang` | Thường | Hóa Thần | 19 | 6644 | 394 | 6732 | 80% × 250-540 | Lang Hoang |
 | **Dã Viên** | `da_vien` | Thường | Hóa Thần | 19 | 6500 | 385 | 6500 | 90% × 370-540 | Linh Viên Sơn |
@@ -82,14 +82,19 @@
 | **Huyết Hải Lão Ma** | `huyet_hai_lao_ma` | Trùm | Hóa Thần | 22 | 99500 | 190 | 103680 | 100% × 1100-1800 | Uy Vân Kinh |
 | **Lang Vương** | `lang_vuong` | Trùm | Hóa Thần | 22 | 99500 | 190 | 103680 | 100% × 1100-1800 | Lang Hoang |
 | **Đại Thánh Viên** | `vien_lao_to` | Trùm | Hóa Thần | 22 | 99500 | 190 | 104400 | 100% × 1120-1820 | Linh Viên Sơn |
-| **Bạch Sát Hổ Vương** | `bach_sat_ho_vuong` | Trùm | Hóa Thần | 24 | 232000 | 420 | 231000 | 100% × 2510-4020 | Liệt Hổ Hoang |
+| **Bạch Sát Hổ Vương** | `bach_sat_ho_vuong` | Trùm | Hóa Thần | 24 | 295000 | 420 | 231000 | 100% × 2510-4020 | Liệt Hổ Hoang |
 | **Huyết Ma Hộ Pháp** | `huyet_ma_ho_phap` | Trùm | Hóa Thần | 24 | 221030 | 422 | 230400 | 100% × 2500-4000 | Uy Vân Kinh |
 | **Thiên Lang Vương** | `thien_lang_vuong` | Trùm | Hóa Thần | 24 | 221030 | 422 | 230400 | 100% × 2500-4000 | Lang Hoang |
 | **Thính Pháp Viên Vương** | `thinh_phap_vien_vuong` | Trùm | Hóa Thần | 24 | 221030 | 422 | 232000 | 100% × 2520-4040 | Linh Viên Sơn |
+| **Bối Sơn Quy** | `boi_son_quy` | Thường | Luyện Hư | 22 | 14640 | 845 | 49896 | 80% × 840-1800 | — |
 | **Hàn Giao Ấu** | `han_giao_au` | Thường | Luyện Hư | 22 | 11852 | 684 | 40392 | 80% × 800-1730 | Triều Khư |
 | **Nịch Hồn** | `nich_hon` | Thường | Luyện Hư | 22 | 12549 | 725 | 42768 | 80% × 820-1780 | Triều Khư |
 | **Hải U Linh** | `hai_u_linh` | Thường | Luyện Hư | 23 | 13462 | 943 | 54720 | 80% × 910-1870 | Triều Khư |
+| **Hàn Sơn Quỷ** | `han_son_quy` | Thường | Luyện Hư | 23 | 12789 | 896 | 51984 | 80% × 860-1840 | — |
+| **Liệt Không Ưng** | `liet_khong_ung` | Thường | Luyện Hư | 23 | 13462 | 943 | 54720 | 80% × 940-1900 | — |
 | **Thủy Thi** | `thuy_thi` | Thường | Luyện Hư | 23 | 53895 | 356 | 88236 | 80% × 1320-2160 | Triều Khư |
+| **Trấn Môn Thạch Tướng** | `tran_mon_thach_tuong` | Thường | Luyện Hư | 23 | 56732 | 375 | 92880 | 80% × 1380-2280 | — |
+| **Cổ Ấn Linh** | `co_an_linh` | Thường | Luyện Hư | 24 | 21467 | 1484 | 94392 | 80% × 1440-2360 | — |
 | **Hàn Giao Hộ Vệ** | `han_giao_ho_ve` | Thường | Luyện Hư | 24 | 62405 | 413 | 102168 | 90% × 2040-3120 | Triều Khư |
 | **Huyền Băng Giao** | `huyen_bang_giao` | Thường | Luyện Hư | 24 | 22597 | 1562 | 99360 | 90% × 1340-2180 | Triều Khư |
 | **Trầm Uyên Lão Giao** | `tram_uyen_lao_giao` | Trùm | Luyện Hư | 25 | 157697 | 622 | 552960 | 100% × 2400-3840 | Triều Khư |
@@ -198,8 +203,8 @@
 | **Mảnh Hào Quang** | `manh_hao_quang` | Nguyên liệu | Tiên phẩm | Hào Quang Linh 60%, Tàn hồn Yêu Hoàng 100% |
 | **Côn Bằng Tàn Vũ** | `con_bang_tan_vu` | Nguyên liệu | Thần phẩm | Tàn Bằng Lão Tổ 80%, Tàn hồn Yêu Hoàng 60% |
 | **Bạch Hổ Sát Cốt** | `bach_ho_sat_cot` | Nguyên liệu | Thần phẩm | Hổ Hoàng Tàn Hồn 90%, Tàn hồn Yêu Hoàng 60% |
-| **Thượng Hồi Huyết Đan** | `thuong_hoi_huyet_dan` | Đan dược | Tiên phẩm | Hàn Lang 3%, Cốt Tượng 4%, Độc Tước 5%, Thiên Hàn Vương 100%, Dã Lang 6%, Hắc Phong Lang 6%, Huyết Nguyệt Lang 7%, Xích Diễm Lang 8%, Thương Nguyệt Lang 10%, Ngân Nguyệt Lang 10%, Lang Vương 60%, Thiên Lang Vương 100%, Luyện Huyết Đệ Tử 6%, Ngạ Quỷ 6%, Cương Thi 8%, Huyết Mị 8%, Huyết Ảnh 7%, Huyết Sát Chân Truyền 10%, Huyết Hải Lão Ma 60%, Huyết Ma Hộ Pháp 100%, Hàn Giao Ấu 6%, Nịch Hồn 6%, Hải U Linh 7%, Thủy Thi 8%, Huyền Băng Giao 8%, Hàn Giao Hộ Vệ 10%, Trầm Uyên Lão Giao 50%, Long Huyết Giao Vương 60%, Giao Hoàng 100%, Sa Hạt 6%, Mê Hạt Vệ 7%, Thiết Giáp Hạt 8%, Huyết Vĩ Hạt 8%, Cửu Tiết Hạt 9%, Thiên Độc Hạt 10%, Tử Sa Hạt Vương 50%, Hạt Hoàng Thủ Lăng 100%, Âm Binh 8%, Cổ Chiến Khôi Binh 8%, Kiếm Linh 9%, Thiết Giáp Âm Binh 10%, Âm Tướng 10%, Cổ Chiến Khôi Lỗi 12%, Cổ Chiến Khôi Tướng 50%, Đoạn Thiên Chiến Hồn 60%, Vạn Kiếm Oán Hồn 60%, Ngũ Tổ Tàn Trận 100%, Tàn Ảnh Âm Binh 9%, Tàn Ảnh Giao 9%, Tàn Ảnh Lang 10%, Hào Quang Linh 10%, Xích Ảnh Thủ 12%, Tàn Ảnh Hạt 12%, Tàn Bằng Lão Tổ 50%, Hổ Hoàng Tàn Hồn 60%, Tàn hồn Yêu Hoàng 100%, Đại Thánh Viên 60%, Thính Pháp Viên Vương 100%, Bạch Sát Hổ Vương 100%, U Hùng Vương 100% |
-| **Thượng Hồi Linh Đan** | `thuong_hoi_linh_dan` | Đan dược | Tiên phẩm | Phong Nha 3%, Độc Tước 5%, Thiên Hàn Vương 100%, Dã Lang 5%, Hắc Phong Lang 6%, Huyết Nguyệt Lang 5%, Xích Diễm Lang 6%, Thương Nguyệt Lang 8%, Ngân Nguyệt Lang 8%, Lang Vương 50%, Thiên Lang Vương 100%, Luyện Huyết Đệ Tử 6%, Ngạ Quỷ 5%, Cương Thi 6%, Huyết Mị 6%, Huyết Ảnh 6%, Huyết Sát Chân Truyền 8%, Huyết Hải Lão Ma 50%, Huyết Ma Hộ Pháp 100%, Hàn Giao Ấu 5%, Nịch Hồn 6%, Hải U Linh 6%, Thủy Thi 6%, Huyền Băng Giao 6%, Hàn Giao Hộ Vệ 8%, Trầm Uyên Lão Giao 40%, Long Huyết Giao Vương 50%, Giao Hoàng 100%, Sa Hạt 5%, Mê Hạt Vệ 6%, Thiết Giáp Hạt 6%, Huyết Vĩ Hạt 6%, Cửu Tiết Hạt 7%, Thiên Độc Hạt 8%, Tử Sa Hạt Vương 40%, Hạt Hoàng Thủ Lăng 100%, Âm Binh 6%, Cổ Chiến Khôi Binh 6%, Kiếm Linh 7%, Thiết Giáp Âm Binh 7%, Âm Tướng 8%, Cổ Chiến Khôi Lỗi 9%, Cổ Chiến Khôi Tướng 40%, Đoạn Thiên Chiến Hồn 50%, Vạn Kiếm Oán Hồn 50%, Ngũ Tổ Tàn Trận 100%, Tàn Ảnh Âm Binh 7%, Tàn Ảnh Giao 7%, Tàn Ảnh Lang 8%, Hào Quang Linh 8%, Xích Ảnh Thủ 9%, Tàn Ảnh Hạt 9%, Tàn Bằng Lão Tổ 40%, Hổ Hoàng Tàn Hồn 50%, Tàn hồn Yêu Hoàng 100%, Đại Thánh Viên 50%, Thính Pháp Viên Vương 100%, Bạch Sát Hổ Vương 100%, U Hùng Vương 100% |
+| **Thượng Hồi Huyết Đan** | `thuong_hoi_huyet_dan` | Đan dược | Tiên phẩm | Hàn Lang 3%, Cốt Tượng 4%, Độc Tước 5%, Thiên Hàn Vương 100%, Dã Lang 6%, Hắc Phong Lang 6%, Huyết Nguyệt Lang 7%, Xích Diễm Lang 8%, Thương Nguyệt Lang 10%, Ngân Nguyệt Lang 10%, Lang Vương 60%, Thiên Lang Vương 100%, Luyện Huyết Đệ Tử 6%, Ngạ Quỷ 6%, Cương Thi 8%, Huyết Mị 8%, Huyết Ảnh 7%, Huyết Sát Chân Truyền 10%, Huyết Hải Lão Ma 60%, Huyết Ma Hộ Pháp 100%, Hàn Giao Ấu 6%, Nịch Hồn 6%, Hải U Linh 7%, Thủy Thi 8%, Huyền Băng Giao 8%, Hàn Giao Hộ Vệ 10%, Bối Sơn Quy 5%, Hàn Sơn Quỷ 6%, Liệt Không Ưng 6%, Trấn Môn Thạch Tướng 8%, Cổ Ấn Linh 8%, Trầm Uyên Lão Giao 50%, Long Huyết Giao Vương 60%, Giao Hoàng 100%, Sa Hạt 6%, Mê Hạt Vệ 7%, Thiết Giáp Hạt 8%, Huyết Vĩ Hạt 8%, Cửu Tiết Hạt 9%, Thiên Độc Hạt 10%, Tử Sa Hạt Vương 50%, Hạt Hoàng Thủ Lăng 100%, Âm Binh 8%, Cổ Chiến Khôi Binh 8%, Kiếm Linh 9%, Thiết Giáp Âm Binh 10%, Âm Tướng 10%, Cổ Chiến Khôi Lỗi 12%, Cổ Chiến Khôi Tướng 50%, Đoạn Thiên Chiến Hồn 60%, Vạn Kiếm Oán Hồn 60%, Ngũ Tổ Tàn Trận 100%, Tàn Ảnh Âm Binh 9%, Tàn Ảnh Giao 9%, Tàn Ảnh Lang 10%, Hào Quang Linh 10%, Xích Ảnh Thủ 12%, Tàn Ảnh Hạt 12%, Tàn Bằng Lão Tổ 50%, Hổ Hoàng Tàn Hồn 60%, Tàn hồn Yêu Hoàng 100%, Đại Thánh Viên 60%, Thính Pháp Viên Vương 100%, Bạch Sát Hổ Vương 100%, U Hùng Vương 100% |
+| **Thượng Hồi Linh Đan** | `thuong_hoi_linh_dan` | Đan dược | Tiên phẩm | Phong Nha 3%, Độc Tước 5%, Thiên Hàn Vương 100%, Dã Lang 5%, Hắc Phong Lang 6%, Huyết Nguyệt Lang 5%, Xích Diễm Lang 6%, Thương Nguyệt Lang 8%, Ngân Nguyệt Lang 8%, Lang Vương 50%, Thiên Lang Vương 100%, Luyện Huyết Đệ Tử 6%, Ngạ Quỷ 5%, Cương Thi 6%, Huyết Mị 6%, Huyết Ảnh 6%, Huyết Sát Chân Truyền 8%, Huyết Hải Lão Ma 50%, Huyết Ma Hộ Pháp 100%, Hàn Giao Ấu 5%, Nịch Hồn 6%, Hải U Linh 6%, Thủy Thi 6%, Huyền Băng Giao 6%, Hàn Giao Hộ Vệ 8%, Bối Sơn Quy 4%, Hàn Sơn Quỷ 5%, Liệt Không Ưng 5%, Trấn Môn Thạch Tướng 6%, Cổ Ấn Linh 6%, Trầm Uyên Lão Giao 40%, Long Huyết Giao Vương 50%, Giao Hoàng 100%, Sa Hạt 5%, Mê Hạt Vệ 6%, Thiết Giáp Hạt 6%, Huyết Vĩ Hạt 6%, Cửu Tiết Hạt 7%, Thiên Độc Hạt 8%, Tử Sa Hạt Vương 40%, Hạt Hoàng Thủ Lăng 100%, Âm Binh 6%, Cổ Chiến Khôi Binh 6%, Kiếm Linh 7%, Thiết Giáp Âm Binh 7%, Âm Tướng 8%, Cổ Chiến Khôi Lỗi 9%, Cổ Chiến Khôi Tướng 40%, Đoạn Thiên Chiến Hồn 50%, Vạn Kiếm Oán Hồn 50%, Ngũ Tổ Tàn Trận 100%, Tàn Ảnh Âm Binh 7%, Tàn Ảnh Giao 7%, Tàn Ảnh Lang 8%, Hào Quang Linh 8%, Xích Ảnh Thủ 9%, Tàn Ảnh Hạt 9%, Tàn Bằng Lão Tổ 40%, Hổ Hoàng Tàn Hồn 50%, Tàn hồn Yêu Hoàng 100%, Đại Thánh Viên 50%, Thính Pháp Viên Vương 100%, Bạch Sát Hổ Vương 100%, U Hùng Vương 100% |
 | **Hỏa Vân Kiếm Pháp** | `kinh_hoa_van_kiem` | Kinh quyển | Linh phẩm | Hắc Hổ 1,2% |
 | **Bôn Thạch Quyền** | `kinh_bon_thach_quyen` | Kinh quyển | Linh phẩm | Hắc Hổ 1,2% |
 | **Thanh Tùng Châm Quyết** | `kinh_thanh_tung_phi_cham` | Kinh quyển | Bảo phẩm | Xích Mãng 25%, Độc Thiềm 2%, Phong Nha 2% |

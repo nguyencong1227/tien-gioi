@@ -10,10 +10,17 @@ import zlib from "node:zlib";
 import { decodePNG } from "./avatar/surface.mjs";
 import { sigilRows } from "./book-marks.mjs";
 import { NPC_CHO_DUYET } from "./npc-tu-lam/an-gia.mjs";
+import { DONG_PHU_NGAY, NPC_DONG_PHU } from "./npc-tu-lam/dong-phu.mjs";
 import { HAN_GIAO_NGAY, NPC_HAN_GIAO } from "./npc-tu-lam/han-giao.mjs";
+import {
+  VAT_PHAM_HAN_GIAO,
+  veVatPhamHanGiao,
+  VP_HAN_GIAO_NGAY,
+} from "./vat-pham-tu-lam/han-giao.mjs";
 import {
   lech,
   NPC_DONG_TAC_CHO_DUYET,
+  NPC_DONG_TAC_DONG_PHU,
   NPC_DONG_TAC_HAN_GIAO,
   NPC_DT_NGAY,
   theNpcDongTac,
@@ -5408,7 +5415,12 @@ function drawCaoThiTuLam() {
 const HAI_TAY = new Set(["cauldron", "cloth", "board", "hammer", "hammerTongs", "pack", "bow"]);
 
 function drawNpcSpriteTuLam(id, P = {}) {
-  const cfg = NPC_TU_LAM[id] ?? NPC_NGOAI_TRANG[id] ?? NPC_CHO_DUYET[id] ?? NPC_HAN_GIAO[id];
+  const cfg =
+    NPC_TU_LAM[id] ??
+    NPC_NGOAI_TRANG[id] ??
+    NPC_CHO_DUYET[id] ??
+    NPC_HAN_GIAO[id] ??
+    NPC_DONG_PHU[id];
   if (!cfg) throw new Error(`drawNpcSpriteTuLam: chưa có bản tự làm cho '${id}'`);
   if (cfg.vat) return drawCaoThiTuLam();
   const mat = new Surface(...(P.co ?? [36, 42]));
@@ -14594,13 +14606,14 @@ if (tuLam >= 0) {
       ],
     };
   }
-  // NPC của bản đồ mới Hàn Giao Lĩnh (#3426): chưa có hình nào trong game nên thẻ một khung không có `hien_tai`; thẻ nhiều khung đặt cạnh bản một khung
+  // NPC của bản đồ mới Hàn Giao Lĩnh (#3426) và người giữ sổ động phủ (#3496): chưa có hình nào trong game nên thẻ một khung không có `hien_tai`; thẻ nhiều khung đặt cạnh bản một khung
   for (const { id, v, dai, w, h, so } of theNpcDongTac(
     drawNpcSpriteTuLam,
     (rong, cao) => new Surface(rong, cao),
-    NPC_DONG_TAC_HAN_GIAO,
+    { ...NPC_DONG_TAC_HAN_GIAO, ...NPC_DONG_TAC_DONG_PHU },
   )) {
-    const c = NPC_HAN_GIAO[id];
+    const c = NPC_HAN_GIAO[id] ?? NPC_DONG_PHU[id];
+    const ngay = NPC_HAN_GIAO[id] ? HAN_GIAO_NGAY : DONG_PHU_NGAY;
     const tinh = drawNpcSpriteTuLam(id);
     for (const [ma, ten, s] of [
       [c.ma, "T.png", tinh],
@@ -14622,7 +14635,7 @@ if (tuLam >= 0) {
           chu_thich: c.chu_thich,
           co_goc: [tinh.w, tinh.h],
           so_khung: 1,
-          ngay: HAN_GIAO_NGAY,
+          ngay,
         },
       ],
     };
@@ -14647,7 +14660,7 @@ if (tuLam >= 0) {
             { ten: "Đứng thở", khung: so / 2, ms: THO_MS, lap: true },
             { ten: v.nghe.ten, khung: so / 2, ms: v.nghe.ms, lap: true },
           ],
-          ngay: HAN_GIAO_NGAY,
+          ngay,
         },
       ],
     };
@@ -15026,6 +15039,27 @@ if (tuLam >= 0) {
       ],
     };
   }
+  // vật phẩm nhiệm vụ Hàn Giao Lĩnh (#3538): chưa có trong game nên thẻ không có `hien_tai`
+  for (const [id, v] of Object.entries(VAT_PHAM_HAN_GIAO)) {
+    const f = veVatPhamHanGiao(new Surface(24, 24), id);
+    fs.mkdirSync(path.join(dir, v.ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, v.ma, "T.png"), f.toPNG());
+    manifest.ma[v.ma] = {
+      doi_tuong: v.ten,
+      nhom: "VP",
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${v.ma}/T.png`,
+          chu_thich: v.chu_thich,
+          co_goc: [24, 24],
+          so_khung: 1,
+          ngay: VP_HAN_GIAO_NGAY,
+        },
+      ],
+    };
+  }
   for (const [ma, ds] of khacT)
     for (const p of ds)
       if (!manifest.ma[ma].phuong_an.some((q) => q.chu === p.chu))
@@ -15144,7 +15178,11 @@ if (xemThu >= 0) {
   }
   for (const id of Object.keys(NPC_NGOAI_TRANG))
     fs.writeFileSync(path.join(dir, `npc-moi-${id}.png`), drawNpcSpriteTuLam(id).toPNG());
-  for (const id of [...Object.keys(NPC_CHO_DUYET), ...Object.keys(NPC_HAN_GIAO)])
+  for (const id of [
+    ...Object.keys(NPC_CHO_DUYET),
+    ...Object.keys(NPC_HAN_GIAO),
+    ...Object.keys(NPC_DONG_PHU),
+  ])
     fs.writeFileSync(path.join(dir, `npc-moi-${id}.png`), drawNpcSpriteTuLam(id).toPNG());
   // Hạt tộc tự làm chờ duyệt: khung thô 1x (`cu` = đang dùng trong gói, `moi` = tự làm), hai nhịp: `client/src/hat-toc-tu-lam.test.ts` giải mã
   for (const id of Object.keys(HAT_TU_LAM))

@@ -6,6 +6,7 @@
 //
 // Chạy: `npm run hu:dong-goi -w server` (rồi `npm run check:credits`, `npm run check:budget`). Cùng đầu vào cho cùng tệp từng byte; tệp cũ không còn trong bảng bị xoá.
 //   --ra <thư mục>   ghi vào thư mục khác (không đụng client/ và CREDITS.md)
+//   --thu-u <n,n>    chỉ kèm --ra: lấy thêm bản U CHƯA duyệt của các mã này để đo thử (vd `--ra /tmp/x --thu-u 38,48`, rồi `do-tam-chieu.ts --fx /tmp/x`)
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -264,7 +265,7 @@ export const huDaDuyet = (n: number): boolean =>
   Number.isInteger(n) && n >= 1 && n <= HU_DA_DUYET_DEN && !HU_RUT_LAI.has(n);
 
 /** Đọc các mục HU của `manifest.json` trang duyệt (phương án T như người dùng đã tick, riêng `HU_DUNG_U` lấy U; chỉ mã `huDaDuyet`). */
-export function docNguon(dir: string = NGUON): HuNguon[] {
+export function docNguon(dir: string = NGUON, thuU: ReadonlySet<number> = new Set()): HuNguon[] {
   const m = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8")) as {
     ma: Record<
       string,
@@ -272,17 +273,19 @@ export function docNguon(dir: string = NGUON): HuNguon[] {
     >;
   };
   const out: HuNguon[] = [];
+  // mã xin thử mà không có trong gói (gõ sai, chưa duyệt bản nào): báo lỗi, kẻo đo nhầm bản T mà tưởng bản U
+  const la = [...thuU].filter((n) => !huDaDuyet(n) || !m.ma[`HU-${String(n).padStart(2, "0")}`]);
+  if (la.length > 0) throw new Error(`không có mã HU trong gói để lấy bản U: ${la.join(", ")}`);
   for (const ma of Object.keys(m.ma)
     .filter((k) => /^HU-\d+$/.test(k) && huDaDuyet(Number(k.slice(3))))
     .sort()) {
-    const pa = phuongAnHu(Number(ma.slice(3)));
+    const so = Number(ma.slice(3));
+    const pa = thuU.has(so) ? "U" : phuongAnHu(so);
     // chú thích "Tên (Hệ, hình): ..." (dùng ánh xạ sang chiêu) là của bản T; bản U có chú thích riêng không theo khuôn đó, nên cỡ / số khung lấy ở bản ĐƯỢC CHỌN còn chú thích luôn lấy ở T
     const goc = m.ma[ma]!.phuong_an.find((p) => p.chu === "T");
     if (!goc) continue;
     const t = pa === "T" ? goc : m.ma[ma]!.phuong_an.find((p) => p.chu === pa);
     if (!t) throw new Error(`${ma}: thiếu phương án ${pa} ở trang duyệt`);
-    if (t.so_khung !== goc.so_khung)
-      throw new Error(`${ma}: phương án ${pa} khác số khung bản T (pha dùng chung với T)`);
     type Ve = {
       w: number;
       h: number;
@@ -293,6 +296,8 @@ export function docNguon(dir: string = NGUON): HuNguon[] {
     };
     const veT = (HU_TAT_CA as unknown as Record<string, Ve & { u?: Partial<Ve> }>)[ma];
     const code: Ve | undefined = pa === "U" && veT ? { ...veT, ...veT.u } : veT;
+    if (t.so_khung !== goc.so_khung && veT?.pha && !veT.u?.pha)
+      throw new Error(`${ma}: phương án ${pa} khác số khung bản T mà pha vẫn dùng chung với T`);
     // cỡ + số khung của mã vẽ PHẢI khớp tờ đã duyệt (lệch = tờ đã duyệt không còn là sản phẩm của mã này)
     if (code && (code.w !== t.co_goc[0] || code.h !== t.co_goc[1] || code.so_khung !== t.so_khung))
       throw new Error(
@@ -330,8 +335,9 @@ export function ghi(
   dich: string = DICH,
   nguonDir: string = NGUON,
   capNhatCredits = true,
+  thuU?: ReadonlySet<number>,
 ): HuKeHoach {
-  const kh = lapKeHoach(docNguon(nguonDir));
+  const kh = lapKeHoach(docNguon(nguonDir, thuU));
   if (kh.loi.length > 0) return kh;
   fs.mkdirSync(dich, { recursive: true });
   const giu = new Set<string>(["manifest.json"]);
@@ -361,7 +367,18 @@ export function ghi(
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const iRa = process.argv.indexOf("--ra");
   const ra = iRa >= 0 ? path.resolve(process.argv[iRa + 1] ?? "") : null;
-  const kh = ghi(ra ?? DICH, NGUON, ra === null);
+  const iU = process.argv.indexOf("--thu-u");
+  if (iU >= 0 && (!ra || ra === DICH)) {
+    console.error(
+      "--thu-u chỉ dùng kèm --ra <thư mục ngoài gói game>: bản chưa duyệt không vào game",
+    );
+    process.exit(1);
+  }
+  const thuU =
+    iU >= 0
+      ? new Set((process.argv[iU + 1] ?? "").split(",").map((s) => Number(s.trim() || NaN)))
+      : undefined;
+  const kh = ghi(ra ?? DICH, NGUON, ra === null, thuU);
   if (kh.loi.length > 0) {
     console.error(`Không đóng gói được (${kh.loi.length} lỗi):\n- ${kh.loi.join("\n- ")}`);
     process.exit(1);

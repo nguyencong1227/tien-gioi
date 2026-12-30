@@ -1091,6 +1091,10 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "NPC-70-DT",
       "NPC-71",
       "NPC-71-DT",
+      "NPC-72",
+      "NPC-72-DT",
+      "NPC-73",
+      "NPC-73-DT",
       "NT-01",
       "NT-01-DT",
       "NT-02",
@@ -1450,6 +1454,9 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "VP-271",
       "VP-272",
       "VP-273",
+      "VP-274",
+      "VP-275",
+      "VP-276",
       "X-99",
     ]);
   });
