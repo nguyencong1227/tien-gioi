@@ -405,8 +405,8 @@ export const MONSTERS: MonsterKind[] = [
     // Vừa lao vừa ĐẬP ĐẤT vòng lớn (gồng 1,2 s, vòng 140 px, x1,8 công, 7 s một lần): đứng sát trùm thì phải bước ra, đứng xa thì tránh đường lao
     slam: { windupMs: 1200, radius: 140, mult: 1.8, cdMs: 7000 },
   },
-  // ---- Quái Hóa Thần của Lang Hoang (mục 75, D1 #1466 lát A1; `docs/QUAI_HOA_THAN_DE_XUAT.md` mục 3). CHƯA SINH ngoài hoang (`MONSTER_CAP` 0, ngoài `WILD_MONSTERS`,
-  // `monsterCap` của `lang_hoang` còn `{}`): lát A2 thêm nguyên liệu + bộ V, lát A3 mới cho sinh. Số suy từ vai mẫu Nguyên Anh theo `docs/KHUNG_HOA_THAN.md` mục 4.1
+  // ---- Quái Hóa Thần của Lang Hoang (mục 75, D1 #1466 lát A1; `docs/QUAI_HOA_THAN_DE_XUAT.md` mục 3). `MONSTER_CAP` 0 ở bản đồ mặc định (ngoài `WILD_MONSTERS`) nhưng SINH ở `lang_hoang`
+  // (`monsterCap` của `MapDef` trong `map.ts`, lát A3 đã khai). Số suy từ vai mẫu Nguyên Anh theo `docs/KHUNG_HOA_THAN.md` mục 4.1
   // (Gồng lao 7.817 / 464 / 7.920 / cấp 19; Bắn đạn 7.547 / 543 / 9.120 / cấp 20; Dày 31.807 / 216 / 15.480; Đòn nặng 12.669 / 899 / 16.560) nhân hệ số vai của tài liệu đề xuất;
   // `minDanger` tăng cùng `exp` (như Hàn Vân) nên loài tu vi cao nằm sâu hơn về phía bắc. Số là ĐIỂM KHỞI ĐẦU, hiệu chỉnh bằng `huntRate` / `huntFight` ở lát A3.
   {
@@ -562,8 +562,8 @@ export const MONSTERS: MonsterKind[] = [
     windupMs: 900,
     slam: { windupMs: 1200, radius: 140, mult: 1.8, cdMs: 7000 },
   },
-  // ---- Quái Hóa Thần của Uy Vân Kinh (mục 75, D1 #1466 lát A1 chương 6; `docs/QUAI_HOA_THAN_DE_XUAT.md` mục 4). CHƯA SINH (`MONSTER_CAP` 0, ngoài `WILD_MONSTERS`, `monsterCap` của `uy_van` còn `{}`):
-  // nguyên liệu + bộ V + sách chiêu + trùm + cho sinh là các lát sau. Số = vai Hóa Thần của `docs/KHUNG_HOA_THAN.md` mục 4.1 x hệ số vai của tài liệu đề xuất (cùng cách làm sói Lang Hoang): Gồng lao 7.817 / 464 /
+  // ---- Quái Hóa Thần của Uy Vân Kinh (mục 75, D1 #1466 lát A1 chương 6; `docs/QUAI_HOA_THAN_DE_XUAT.md` mục 4). `MONSTER_CAP` 0 ở bản đồ mặc định (ngoài `WILD_MONSTERS`) nhưng SINH ở `uy_van`
+  // (`monsterCap` của `MapDef` trong `map.ts`, lát A3 đã khai). Số = vai Hóa Thần của `docs/KHUNG_HOA_THAN.md` mục 4.1 x hệ số vai của tài liệu đề xuất (cùng cách làm sói Lang Hoang): Gồng lao 7.817 / 464 /
   // 7.920 / cấp 19; Bắn đạn 7.547 / 543 / 9.120 / cấp 20; Dày 31.807 / 216 / 15.480 / cấp 20; Đòn nặng + độc 12.669 / 899 / 16.560 / cấp 21. `minDanger` tăng cùng `exp` (0,15 / 0,3 / 0,45 / 0,6 / 0,7 / 0,82). Mẫu hành vi theo vai: Gồng lao = Hàn Lang,
   // Bắn đạn = Phong Nha, Dày = Cốt Tượng (không đập đất: nguồn chỉ nói da cứng, chậm), Đòn nặng + độc = Độc Tước (đạn độc). Chiêu riêng của nguồn (huyết tế, phân quang...) để các lát sau, qua khung chiêu.
   {
@@ -725,8 +725,8 @@ export const MONSTERS: MonsterKind[] = [
     behavior: "charger",
     windupMs: 900,
   },
-  // ---- Quái Luyện Hư của Triều Khư (mục 75, đợt 2, #1663 lát 7-A1; `docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` mục 3). CHƯA SINH (`MONSTER_CAP` 0, ngoài `WILD_MONSTERS`, bản đồ `trieu_khu` chưa đăng ký):
-  // nguyên liệu + bộ VI + sách chiêu + ba trùm Giao + cho sinh là các lát sau. Số = vai Luyện Hư của `docs/KHUNG_HOA_THAN.md` mục 4.1 x hệ số vai (cùng cách làm Lang Hoang / Uy Vân Kinh): Gồng lao 13.943 / 805 /
+  // ---- Quái Luyện Hư của Triều Khư (mục 75, đợt 2, #1663 lát 7-A1; `docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` mục 3). `MONSTER_CAP` 0 ở bản đồ mặc định (ngoài `WILD_MONSTERS`) nhưng SINH ở `trieu_khu`
+  // (`monsterCap` của `MapDef` trong `map.ts`, bản đồ đã đăng ký + khai). Số = vai Luyện Hư của `docs/KHUNG_HOA_THAN.md` mục 4.1 x hệ số vai (cùng cách làm Lang Hoang / Uy Vân Kinh): Gồng lao 13.943 / 805 /
   // 47.520 / cấp 22; Bắn đạn 13.462 / 943 / 54.720 / cấp 23; Dày 56.732 / 375 / 92.880 / cấp 23; Đòn nặng 22.597 / 1.562 / 99.360 / cấp 24. `minDanger` tăng cùng `exp` (0,15 / 0,3 / 0,45 / 0,6 / 0,72 / 0,82).
   // Hành vi theo vai như Hóa Thần: Gồng lao = Hàn Lang (lao thẳng, gồng 600-800 ms), Bắn đạn = Phong Nha, Dày = Cốt Tượng (không đập đất), Đòn nặng = lao gồng lâu (900 ms). Chiêu riêng của nguồn (Hàn Giao
   // Thổ Tức làm chậm, Hải Vụ Mê Chu...) để các lát sau, qua khung chiêu quái.
@@ -940,7 +940,7 @@ export const MONSTERS: MonsterKind[] = [
     behavior: "charger",
     windupMs: 900,
   },
-  // ---- Ba trùm Giao của Triều Khư (mục 75, đợt 2, #1663 lát 7-A2; `docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` mục 3). CHƯA SINH (`MONSTER_CAP` 0, bản đồ `trieu_khu` chưa đăng ký): bãi của đội 3-4 người như Thiên Hàn Vương.
+  // ---- Ba trùm Giao của Triều Khư (mục 75, đợt 2, #1663 lát 7-A2; `docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` mục 3). `MONSTER_CAP` 0 ở bản đồ mặc định nhưng SINH ở `trieu_khu` (`monsterCap` = 1 mỗi trùm trong `map.ts`, bản đồ đã đăng ký): bãi của đội 3-4 người như Thiên Hàn Vương.
   // Số theo hàng "Trùm" Luyện Hư của `docs/KHUNG_HOA_THAN.md` mục 4.1 (394.242 / 732 / 1.382.400 / cấp 27) cho Giao Hoàng (trùm chương 7); hai trùm nhỏ theo hệ số của tài liệu đề xuất:
   // Long Huyết Giao Vương máu x0,6 / công x0,9 / tu vi x0,6 (cấp 26), Trầm Uyên Lão Giao máu x0,4 / công x0,85 / tu vi x0,4 (cấp 25). `minDanger` tăng cùng `exp` (0,76 / 0,80 / 0,90).
   // Bộ chiêu ở `bosses.ts`; khi `BOSS_MOVES` tắt trùm chạy như cũ (gồng rồi lao thẳng, Giao Hoàng và Long Huyết có thêm đập đất). Hình tạm mượn khung có sẵn (xem `gen-assets.mjs`).
@@ -1006,8 +1006,8 @@ export const MONSTERS: MonsterKind[] = [
     windupMs: 900,
     slam: { windupMs: 1200, radius: 150, mult: 1.8, cdMs: 7000 },
   },
-  // ---- Quái + trùm Hợp Thể của U Hồn Điện (mục 75, đợt 2, #1663 lát 8-A; `docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` mục 4): Hạt tộc (hệ thổ). CHƯA SINH (`MONSTER_CAP` 0, `monsterCap` của `u_hon_dien` rỗng): nguyên liệu + bộ VII + sách chiêu
-  // + cho sinh là các lát sau. Số = vai Hợp Thể của `docs/KHUNG_HOA_THAN.md` mục 4.1 x hệ số vai (cùng cách làm Triều Khư): Gồng lao 24.717 / 1.391 / 285.120 / cấp 25; Dày 100.571 / 648 / 557.280 / cấp 26; Đòn nặng 40.058 / 2.698 /
+  // ---- Quái + trùm Hợp Thể của U Hồn Điện (mục 75, đợt 2, #1663 lát 8-A; `docs/QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` mục 4): Hạt tộc (hệ thổ). `MONSTER_CAP` 0 ở bản đồ mặc định nhưng SINH ở `u_hon_dien`
+  // (`monsterCap` của `MapDef` trong `map.ts`, đã khai). Số = vai Hợp Thể của `docs/KHUNG_HOA_THAN.md` mục 4.1 x hệ số vai (cùng cách làm Triều Khư): Gồng lao 24.717 / 1.391 / 285.120 / cấp 25; Dày 100.571 / 648 / 557.280 / cấp 26; Đòn nặng 40.058 / 2.698 /
   // 596.160 / cấp 27; trùm 698.886 / 1.265 / 8.294.400 / cấp 30. `minDanger` tăng cùng `exp` (0,15 / 0,30 / 0,45 / 0,58 / 0,70 / 0,85; thứ tự bảng đề xuất đã đổi theo `exp`: Mê Hạt Vệ nhẹ hơn Thiết Giáp Hạt). Bán kính theo vai (B vẽ
   // gói `atlas:hop_the` theo đúng các bán kính này). Chiêu riêng của nguồn (Độc Vĩ Châm, Sa Giáp Hộ Thân, Hoàng Sa Phong Bạo...) để các lát sau qua khung chiêu quái.
   {
@@ -1206,8 +1206,8 @@ export const MONSTERS: MonsterKind[] = [
     level: 12,
     color: 0xd9644a,
   },
-  // ---- Quái Đại Thừa của Kiếm Trạch (mục 75, đợt 3, #1703 lát 9-A1; `docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 3). CHƯA SINH (`MONSTER_CAP` 0, ngoài `WILD_MONSTERS`, bản đồ `kiem_trach` chưa đăng ký);
-  // nguyên liệu + bộ VIII + sách chiêu + bốn trùm + cho sinh là các lát sau. Số = vai Đại Thừa của `docs/KHUNG_HOA_THAN.md` mục 4.1 x hệ số vai: Gồng lao 43.583 / 2.392 / 1.710.720 / cấp 28; Bắn đạn 42.080 / 2.800 / 1.969.920 / cấp 29;
+  // ---- Quái Đại Thừa của Kiếm Trạch (mục 75, đợt 3, #1703 lát 9-A1; `docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 3). `MONSTER_CAP` 0 ở bản đồ mặc định (ngoài `WILD_MONSTERS`) nhưng SINH ở `kiem_trach`
+  // (`monsterCap` của `MapDef` trong `map.ts`, bản đồ đã đăng ký + khai). Số = vai Đại Thừa của `docs/KHUNG_HOA_THAN.md` mục 4.1 x hệ số vai: Gồng lao 43.583 / 2.392 / 1.710.720 / cấp 28; Bắn đạn 42.080 / 2.800 / 1.969.920 / cấp 29;
   // Dày 177.337 / 1.114 / 3.343.680 / cấp 29; Đòn nặng 70.634 / 4.639 / 3.576.960 / cấp 30. `minDanger` tăng cùng `exp` (0,15 / 0,25 / 0,4 / 0,55 / 0,7 / 0,85: sửa thứ tự ở #1711). Hành vi theo vai như Luyện Hư / Hợp Thể.
   {
     id: "am_binh",
@@ -1321,7 +1321,7 @@ export const MONSTERS: MonsterKind[] = [
     // Khôi lỗi thống lĩnh cao ba trượng, lõi giữa ngực vẫn sáng, đứng giữ ải cổ chờ hiệu lệnh rút quân và coi mọi kẻ tới gần là quân địch (nguồn: liên quân trận, đoạn thiên nhất kích, để lát sau): dày, chậm, ĐẬP ĐẤT báo trước (gồng 1,1 giây)
     slam: { windupMs: 1100, radius: 120, mult: 1.8, cdMs: 7000 },
   },
-  // ---- Bốn trùm Kiếm Trạch (mục 75, đợt 3, #1703 lát 9-A2; `docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 3). CHƯA SINH (`MONSTER_CAP` 0; bản đồ `kiem_trach` đã đăng ký nhưng `monsterCap` rỗng): cho sinh ở lát 9-D.
+  // ---- Bốn trùm Kiếm Trạch (mục 75, đợt 3, #1703 lát 9-A2; `docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 3). `MONSTER_CAP` 0 ở bản đồ mặc định nhưng SINH ở `kiem_trach` (`monsterCap` = 1 mỗi trùm trong `map.ts`, đã đăng ký + khai).
   // Số theo hàng "Trùm" Đại Thừa của `docs/KHUNG_HOA_THAN.md` mục 4.1 (1.232.339 / 2.175 / 49.766.400 / cấp 33) cho Ngũ Tổ Tàn Trận (trùm chương 9); ba trùm còn lại theo hệ số của tài liệu đề xuất:
   // Vạn Kiếm Oán Hồn máu x0,6 / công x0,9 / tu vi x0,6 (cấp 32), Đoạn Thiên Chiến Hồn x0,5 / x0,9 / x0,5 (cấp 31), Cổ Chiến Khôi Tướng x0,35 / x0,85 / x0,35 (cấp 30). `minDanger` tăng cùng `exp` (0,76 / 0,8 / 0,86 / 0,92).
   // Bộ chiêu ở `bosses.ts`; khi `BOSS_MOVES` tắt trùm chạy như cũ (gồng rồi lao thẳng). Hình tạm mượn khung có sẵn (xem `gen-assets.mjs`) tới khi B vẽ gói riêng.
@@ -1405,8 +1405,8 @@ export const MONSTERS: MonsterKind[] = [
     behavior: "charger",
     windupMs: 1000,
   },
-  // ---- Quái Độ Kiếp của Thiên Môn Hạ (mục 75, đợt 3, #1703 lát 10-A1; `docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 4). CHƯA SINH (`MONSTER_CAP` 0, ngoài `WILD_MONSTERS`; bản đồ `thien_mon_ha` đã đăng ký nhưng `monsterCap` rỗng);
-  // nguyên liệu + bộ IX + sách chiêu + ba trùm + cho sinh là các lát sau. Nguồn KHÔNG có quái Độ Kiếp riêng: bốn loài "tàn ảnh" gom từ quái các bản đồ trước (hình dựng từ khung quái cũ nhuộm xám băng; mỗi loài là
+  // ---- Quái Độ Kiếp của Thiên Môn Hạ (mục 75, đợt 3, #1703 lát 10-A1; `docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 4). `MONSTER_CAP` 0 ở bản đồ mặc định (ngoài `WILD_MONSTERS`) nhưng SINH ở `thien_mon_ha`
+  // (`monsterCap` của `MapDef` trong `map.ts`, bản đồ đã đăng ký + khai). Nguồn KHÔNG có quái Độ Kiếp riêng: bốn loài "tàn ảnh" gom từ quái các bản đồ trước (hình dựng từ khung quái cũ nhuộm xám băng; mỗi loài là
   // loài RIÊNG có chỉ số Độ Kiếp vì chỉ số gắn với `kind`), hai loài gốc Tiên Giới (hào quang, xích phong ấn). Số = vai Độ Kiếp của `docs/KHUNG_HOA_THAN.md` mục 4.1 x hệ số vai: Gồng lao 76.490 / 4.093 / 10.264.320 / cấp 31;
   // Bắn đạn 73.852 / 4.790 / 11.819.520 / cấp 32; Dày 311.233 / 1.907 / 20.062.080 / cấp 32; Đòn nặng 123.966 / 7.937 / 21.461.760 / cấp 33. `minDanger` tăng cùng `exp` (0,15 / 0,3 / 0,45 / 0,6 / 0,72 / 0,85). Hành vi theo vai.
   {
@@ -1523,7 +1523,7 @@ export const MONSTERS: MonsterKind[] = [
     behavior: "charger",
     windupMs: 900,
   },
-  // ---- Ba trùm Thiên Môn Hạ (mục 75, đợt 3, #1703 lát 10-A2; `docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 4). CHƯA SINH (`MONSTER_CAP` 0; bản đồ `thien_mon_ha` đã đăng ký nhưng `monsterCap` rỗng): cho sinh ở lát 10-D.
+  // ---- Ba trùm Thiên Môn Hạ (mục 75, đợt 3, #1703 lát 10-A2; `docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 4). `MONSTER_CAP` 0 ở bản đồ mặc định nhưng SINH ở `thien_mon_ha` (`monsterCap` = 1 mỗi trùm trong `map.ts`, đã đăng ký + khai).
   // Số theo hàng "Trùm" Độ Kiếp của `docs/KHUNG_HOA_THAN.md` mục 4.1 (2.162.809 / 3.721 / 298.598.400 / cấp 36) cho Tàn hồn Yêu Hoàng (trùm chương 10); hai trùm còn lại theo hệ số của tài liệu đề xuất:
   // Hổ Hoàng Tàn Hồn máu x0,6 / công x0,9 / tu vi x0,6 (cấp 35), Tàn Bằng Lão Tổ x0,45 / x0,9 / x0,45 (cấp 34). `minDanger` tăng cùng `exp` (0,87 / 0,91 / 0,95), sâu hơn mọi quái thường Thiên Môn Hạ (Tàn Ảnh Hạt 0,85).
   // Bộ chiêu ở `bosses.ts`; khi `BOSS_MOVES` tắt trùm chạy như cũ (gồng rồi lao thẳng). Hình tạm mượn khung GỐC có sẵn (xem `gen-assets.mjs`) tới khi B vẽ gói riêng.
@@ -1604,7 +1604,7 @@ export const MONSTERS: MonsterKind[] = [
     level: 14,
     color: 0x9b6fd0,
   },
-  // ---- Hồ tộc ở Hồ Lâm Hải (mục 83 đợt 4, #2038 giai đoạn 2 lát Hồ-A; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 3): CHƯA SINH (`monsterCap` của bản đồ còn rỗng, bật ở lát B cùng cảnh chặn đường). ----
+  // ---- Hồ tộc ở Hồ Lâm Hải (mục 83 đợt 4, #2038 giai đoạn 2 lát Hồ-A; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 3): `MONSTER_CAP` 0 ở bản đồ mặc định nhưng SINH ở `ho_lam_hai` (`monsterCap` của `MapDef` trong `map.ts`, lát B đã khai). ----
   // Hình MƯỢN (`art`, #2046): khung `lang` (Hôi Lang, bốn chân gần cáo nhất) / `ho` (Hắc Hổ, cho loài to) + `tint`; KHÔNG vẽ mới. Hệ chỉ để tính khắc / bị khắc của chiêu người chơi.
   // Số là điểm khởi đầu neo `ho` (Trúc Cơ) và Sương Hồ / Độc Thiềm (Kim Đan), lát Hồ-A đo lại bằng `huntRate` / `huntFight`.
   {
@@ -1723,7 +1723,7 @@ export const MONSTERS: MonsterKind[] = [
     // Chín đuôi như chín cành đèn lụa: tinh anh của bản đồ (đòn nặng x1,15; nguồn `hu_anh`, KHÔNG nhân đôi với `systems/elite.ts`)
     art: { like: "ho", tint: 0xffd98a },
   },
-  // Hai trùm Hồ tộc (lát Hồ-A2, `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 3): kind trùm MỚI mượn khung `ho` qua `art` (KHÔNG vẽ; chín đuôi là nét kể trong bộ chiêu `bosses.ts`, không phải hình). CHƯA SINH.
+  // Hai trùm Hồ tộc (lát Hồ-A2, `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 3): kind trùm MỚI mượn khung `ho` qua `art` (KHÔNG vẽ; chín đuôi là nét kể trong bộ chiêu `bosses.ts`, không phải hình). `MONSTER_CAP` 0 ở bản đồ mặc định nhưng SINH ở `ho_lam_hai` (`monsterCap` = 1 mỗi trùm trong `map.ts`).
   // Số khởi đầu theo bảng mục 2 (trùm chương ~50k máu, trùm nhỏ x0,55 máu x0,95 công), đo bằng `server/src/balance/trum.ts`; `radius` giữ gần quái mượn (Hắc Hổ 16).
   {
     id: "ngoc_dien_ho_co",
@@ -1763,7 +1763,7 @@ export const MONSTERS: MonsterKind[] = [
     // Không ai biết mặt thật: trùm CHƯƠNG, ba giai đoạn (Chân Thân từ 55 % gọi Ngân Hồ, Yêu huyết tái sinh từ 30 %)
     art: { like: "ho", tint: 0xffe0a0 },
   },
-  // ---- Xà tộc ở Ma Xà Hoang (mục 83 lát Xà-A, #2104; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 4): CHƯA SINH (`monsterCap` của bản đồ còn rỗng, bật ở lát Xà-B cùng cảnh chặn đường). ĐẶT Ở CUỐI MONSTERS để KHÔNG đẩy thứ tự T-nn của bosses Hồ (dung-bang-duyet.test.ts: script gán T-nn theo thứ tự MONSTERS). ----
+  // ---- Xà tộc ở Ma Xà Hoang (mục 83 lát Xà-A, #2104; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 4): `MONSTER_CAP` 0 ở bản đồ mặc định nhưng SINH ở `ma_xa_hoang` (`monsterCap` của `MapDef` trong `map.ts`, lát Xà-B đã khai). ĐẶT Ở CUỐI MONSTERS để KHÔNG đẩy thứ tự T-nn của bosses Hồ (dung-bang-duyet.test.ts: script gán T-nn theo thứ tự MONSTERS). ----
   // Hình MƯỢN (`art`, #2046): khung `han_giao_au` (Hàn Giao Ấu — giao/rắn con non, thân dài, có tranh thật) + `tint`; KHÔNG vẽ mới. Hệ chỉ để tính khắc / bị khắc của chiêu người chơi. (`ran_con` KHÔNG dùng được: là quái triệu hồi, không có khung atlas.)
   // Tất cả Kim Đan (bậc 3, cả bản đồ một bậc như U Hồn Điện); BỎ bậc nguồn `canh_gioi` (1-4), số neo `suong_ho` / `doc_thiem` (Kim Đan) và vai mục 4, đo lại bằng `huntRate`.
   {
@@ -1880,7 +1880,7 @@ export const MONSTERS: MonsterKind[] = [
     // Mãng xà vảy vàng được ba làng thờ làm thần sông: tinh anh của bản đồ, đòn nặng + độc (x1,15; nguồn `ho_the`, KHÔNG elite)
     art: { like: "han_giao_au", tint: 0xd4a84a },
   },
-  // ---- Hai trùm Xà tộc ở Ma Xà Hoang (mục 83 lát Xà-A2, #2104; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 4): kind trùm MỚI mượn khung `han_giao_au` qua `art` (KHÔNG vẽ). CHƯA SINH (lát Xà-B). ----
+  // ---- Hai trùm Xà tộc ở Ma Xà Hoang (mục 83 lát Xà-A2, #2104; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 4): kind trùm MỚI mượn khung `han_giao_au` qua `art` (KHÔNG vẽ). `MONSTER_CAP` 0 ở bản đồ mặc định nhưng SINH ở `ma_xa_hoang` (`monsterCap` = 1 mỗi trùm trong `map.ts`, lát Xà-B đã khai). ----
   // ĐẶT SAU sáu loài thường Xà, cuối MONSTERS: KHÔNG đẩy thứ tự T-nn của bosses Hồ (dung-bang-duyet.test.ts). Số khởi đầu theo khuôn 2 trùm Hồ (#2099), đo bằng `server/src/balance/trum.ts`:
   // trùm chương hạ từ proposal 70.000 về ~48.000 (gần Vạn Tướng — bài học Hồ: đội 3-4 hạ 1-3 phút, đừng đặt gần Hắc Giao); trùm nhỏ ~0,58x máu trùm chương (28.000/48.000), công thấp hơn.
   // Xà-A2: hạ máu trùm chương 52.000 -> 48.000 và giảm `xa_doc_vu` (pool) dmgMult 0,15 -> 0,1 — vũng độc là sát thương chủ lực trong ca đứng yên đánh (Hồ không có pool); đứng yên đánh đội 4 quá lâu (~2,6 phút) vì quái con Thanh Lân Mãng hút sát thương.
@@ -1922,7 +1922,7 @@ export const MONSTERS: MonsterKind[] = [
     // Trùm CHƯƠNG ba giai đoạn (từ 50 % Lột xác gọi Thanh Lân Mãng, từ 25 % cuồng nộ): cả trăm miếu Đông Viêm thờ chung một pho tượng rắn, hương khói đều chảy về nó
     art: { like: "han_giao_au", tint: 0x2a4a3a },
   },
-  // ---- Hùng tộc ở U Hùng Lĩnh (mục 83 lát Hùng-A1, #2290; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 9): CHƯA SINH (`monsterCap` của bản đồ giữ rỗng, bật ở lát B do A). ĐẶT Ở CUỐI MONSTERS để KHÔNG đẩy thứ tự T-nn / Q-nn của các loài cũ (dung-bang-duyet.test.ts: script gán mã theo thứ tự MONSTERS; loài mượn khung KHÔNG cần mã mới). ----
+  // ---- Hùng tộc ở U Hùng Lĩnh (mục 83 lát Hùng-A1, #2290; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 9): `MONSTER_CAP` 0 ở bản đồ mặc định nhưng SINH ở `u_hung_linh` (`monsterCap` của `MapDef` trong `map.ts`, lát B đã khai). ĐẶT Ở CUỐI MONSTERS để KHÔNG đẩy thứ tự T-nn / Q-nn của các loài cũ (dung-bang-duyet.test.ts: script gán mã theo thứ tự MONSTERS; loài mượn khung KHÔNG cần mã mới). ----
   // Hình MƯỢN (`art`, #2046): khung `ho` (Hắc Hổ — quadruped có lông, khớp kế hoạch tint) + `tint`; KHÔNG vẽ mới. `ho` radius 16 → radius loài giữ 14-22 (trong giới hạn 6px `monsterArtViolations`; design ghi ~22-26 là do nhầm radius `ho`).
   // Tất cả Nguyên Anh (bậc 4, neo năm vai Nguyên Anh thật mục 9.1: han_lang/phong_nha/cot_tuong/doc_tuoc/thien_han_vuong); BỎ bậc nguồn `canh_gioi`, gấu máu dày chậm lì (vai CHÍNH Đòn nặng như cot_tuong), số khởi đầu đo lại bằng `huntRate`. Trùm (U Hùng Vương) là lát A2, PR riêng.
   {
@@ -2057,7 +2057,7 @@ export const MONSTERS: MonsterKind[] = [
     element: "bang",
     art: { like: "ho", tint: 0x6a5a4a },
   },
-  // ---- Hổ tộc ở Liệt Hổ Hoang (mục 83 lát Hổ-A1, #2419; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 10): CHƯA SINH (`monsterCap` của bản đồ giữ rỗng, bật ở lát Hổ-B). ĐẶT Ở CUỐI MONSTERS như Hùng tộc.
+  // ---- Hổ tộc ở Liệt Hổ Hoang (mục 83 lát Hổ-A1, #2419; `docs/QUAI_YEU_TOC_DE_XUAT.md` mục 10): `MONSTER_CAP` 0 ở bản đồ mặc định nhưng SINH ở `liet_ho_hoang` (`monsterCap` của `MapDef` trong `map.ts`, lát Hổ-B đã khai). ĐẶT Ở CUỐI MONSTERS như Hùng tộc.
   // Hình MƯỢN (`art`, #2046): khung `ho` (Hắc Hổ) + `tint`, KHÔNG vẽ mới; `radius` lệch `ho` (16) <= 6 px. Cả bản đồ MỘT bậc Hóa Thần (5), BỎ bậc nguồn `canh_gioi`; 6 loài thường + 1 tinh anh.
   // Cọp hiếu chiến, KHÔNG bắn đạn (hai loài phun lửa của nguồn để ngoài lát này): vai Gồng lao + Đòn nặng. Số KHÔNG lấy nguyên tài liệu (bản gợi ý đòn nặng 899 công không ai solo nổi): đo bằng `huntRate`,
   // tu vi / giờ ~1,0-1,15x Dã Lang (Lang Hoang) cùng bậc (`yeu-toc-kinh-te.test.ts`). Trùm Bạch Sát Hổ Vương là lát Hổ-A2.
@@ -2572,7 +2572,7 @@ export const MONSTER_CAP: Record<string, number> = {
   cot_tuong: 0,
   doc_tuoc: 0,
   thien_han_vuong: 0,
-  // Quái Hóa Thần của Lang Hoang (D1 #1466 lát A1): CHƯA sinh ở đâu (lát A3 khai `monsterCap` của `lang_hoang`)
+  // Quái Hóa Thần của Lang Hoang (D1 #1466 lát A1): 0 ở bản đồ mặc định; SINH ở `lang_hoang` (`monsterCap` của `MapDef` trong `map.ts`)
   da_lang: 0,
   hac_phong_lang: 0,
   huyet_nguyet_lang: 0,
@@ -2581,7 +2581,7 @@ export const MONSTER_CAP: Record<string, number> = {
   ngan_nguyet_lang: 0,
   lang_vuong: 0,
   thien_lang_vuong: 0,
-  // Quái Hóa Thần của Uy Vân Kinh (D1 #1466 lát A1 chương 6): CHƯA sinh ở đâu (lát sau khai `monsterCap` của `uy_van`)
+  // Quái Hóa Thần của Uy Vân Kinh (D1 #1466 lát A1 chương 6): 0 ở bản đồ mặc định; SINH ở `uy_van` (`monsterCap` của `MapDef` trong `map.ts`)
   luyen_huyet_de_tu: 0,
   nga_quy: 0,
   cuong_thi: 0,
@@ -2590,7 +2590,7 @@ export const MONSTER_CAP: Record<string, number> = {
   huyet_sat_chan_truyen: 0,
   huyet_hai_lao_ma: 0,
   huyet_ma_ho_phap: 0,
-  // Quái Luyện Hư của Triều Khư (#1663 lát 7-A1): CHƯA sinh ở đâu (lát sau đăng ký bản đồ `trieu_khu` và khai `monsterCap`)
+  // Quái Luyện Hư của Triều Khư (#1663 lát 7-A1): 0 ở bản đồ mặc định; SINH ở `trieu_khu` (`monsterCap` của `MapDef` trong `map.ts`)
   han_giao_au: 0,
   nich_hon: 0,
   hai_u_linh: 0,
@@ -2603,7 +2603,7 @@ export const MONSTER_CAP: Record<string, number> = {
   liet_khong_ung: 0,
   tran_mon_thach_tuong: 0,
   co_an_linh: 0,
-  // Ba trùm Giao của Triều Khư (#1663 lát 7-A2): chưa sinh ở đâu (lát đăng ký bản đồ khai `monsterCap`)
+  // Ba trùm Giao của Triều Khư (#1663 lát 7-A2): 0 ở bản đồ mặc định; SINH ở `trieu_khu` (`monsterCap` = 1 mỗi trùm trong `map.ts`)
   tram_uyen_lao_giao: 0,
   long_huyet_giao_vuong: 0,
   giao_hoang: 0,
@@ -2613,7 +2613,7 @@ export const MONSTER_CAP: Record<string, number> = {
   hai_ca_ngu_co: 0,
   phuc_hai_giao: 0,
   giao_thu_mo: 0,
-  // Quái + trùm Hạt tộc của U Hồn Điện (#1663 lát 8-A): chưa sinh ở đâu (lát sau khai `monsterCap` của `u_hon_dien`)
+  // Quái + trùm Hạt tộc của U Hồn Điện (#1663 lát 8-A): 0 ở bản đồ mặc định; SINH ở `u_hon_dien` (`monsterCap` của `MapDef` trong `map.ts`)
   sa_hat: 0,
   me_hat_ve: 0,
   thiet_giap_hat: 0,
@@ -2634,7 +2634,7 @@ export const MONSTER_CAP: Record<string, number> = {
   doan_thien_chien_hon: 0,
   van_kiem_oan_hon: 0,
   ngu_to_tan_tran: 0,
-  // Quái Độ Kiếp của Thiên Môn Hạ (#1703 lát 10-A1): CHƯA sinh, lát 10-D mới khai `monsterCap` ở bản đồ `thien_mon_ha`
+  // Quái Độ Kiếp của Thiên Môn Hạ (#1703 lát 10-A1): 0 ở bản đồ mặc định; SINH ở `thien_mon_ha` (`monsterCap` của `MapDef` trong `map.ts`)
   tan_anh_am_binh: 0,
   tan_anh_giao: 0,
   tan_anh_lang: 0,
@@ -2645,7 +2645,7 @@ export const MONSTER_CAP: Record<string, number> = {
   tan_bang_lao_to: 0,
   ho_hoang_tan_hon: 0,
   tan_hon_yeu_hoang: 0,
-  // Hồ tộc ở Hồ Lâm Hải (#2038 lát Hồ-A): CHƯA sinh ở đâu (lát B khai `monsterCap` của `ho_lam_hai`); Lạc Hà không có
+  // Hồ tộc ở Hồ Lâm Hải (#2038 lát Hồ-A): 0 ở bản đồ mặc định (Lạc Hà không có); SINH ở `ho_lam_hai` (`monsterCap` của `MapDef` trong `map.ts`)
   ngan_ho: 0,
   nhi_vi_linh_ho: 0,
   hong_diep_ho: 0,
@@ -2654,14 +2654,14 @@ export const MONSTER_CAP: Record<string, number> = {
   cuu_vi_thien_ho: 0,
   ngoc_dien_ho_co: 0,
   van_tuong_ho_vuong: 0,
-  // Xà tộc ở Ma Xà Hoang (#2104 lát Xà-A): CHƯA sinh ở đâu (lát Xà-B khai `monsterCap` của `ma_xa_hoang`); Lạc Hà / Hồ Lâm Hải không có
+  // Xà tộc ở Ma Xà Hoang (#2104 lát Xà-A): 0 ở bản đồ mặc định (Lạc Hà / Hồ Lâm Hải không có); SINH ở `ma_xa_hoang` (`monsterCap` của `MapDef` trong `map.ts`)
   thanh_lan_mang: 0,
   xa_tram: 0,
   thanh_lan_xa: 0,
   bich_lan_xa: 0,
   xa_ma_mang: 0,
   kim_lan_mang: 0,
-  // Hai trùm Xà (#2104 lát Xà-A2): CHƯA sinh ở đâu (lát Xà-B khai `monsterCap` của `ma_xa_hoang`, mỗi trùm 1)
+  // Hai trùm Xà (#2104 lát Xà-A2): 0 ở bản đồ mặc định; SINH ở `ma_xa_hoang` (`monsterCap` = 1 mỗi trùm trong `map.ts`)
   huyen_lan_xa_quan: 0,
   bach_mieu_xa_vuong: 0,
   // Hùng tộc ở U Hùng Lĩnh (#2290 lát Hùng-A1): sinh theo `monsterCap` của `u_hung_linh` (#2508), giữ 0 ở bản đồ mặc định
@@ -2672,7 +2672,7 @@ export const MONSTER_CAP: Record<string, number> = {
   kim_boi_hung: 0,
   thai_nhac_hung: 0,
   hung_u_lanh: 0,
-  // Hổ tộc ở Liệt Hổ Hoang (#2419 lát Hổ-A1): CHƯA sinh ở đâu (lát Hổ-B khai `monsterCap` của `liet_ho_hoang`)
+  // Hổ tộc ở Liệt Hổ Hoang (#2419 lát Hổ-A1): 0 ở bản đồ mặc định; SINH ở `liet_ho_hoang` (`monsterCap` của `MapDef` trong `map.ts`)
   ho_au: 0,
   bach_van_thieu_ho: 0,
   ho_van: 0,
@@ -2680,7 +2680,7 @@ export const MONSTER_CAP: Record<string, number> = {
   bach_van_manh_ho: 0,
   ho_liet_vuong: 0,
   bach_ngach_ho: 0,
-  // Viên tộc ở Linh Viên Sơn (#2420 lát Viên-A1): CHƯA sinh ở đâu (lát sau khai `monsterCap` của `linh_vien_son`)
+  // Viên tộc ở Linh Viên Sơn (#2420 lát Viên-A1): 0 ở bản đồ mặc định; SINH ở `linh_vien_son` (`monsterCap` của `MapDef` trong `map.ts`)
   da_vien: 0,
   vien_con: 0,
   vien_linh: 0,

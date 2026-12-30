@@ -78,6 +78,7 @@ export const EXPECTED_MESSAGE_TYPES = [
   // Túi đồ & trang bị
   "useItem",
   "pickup",
+  "dongPhu",
   "dropItem",
   "equip",
   "unequip",
