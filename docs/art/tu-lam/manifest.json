@@ -35611,6 +35611,51 @@
         }
       ]
     },
+    "VP-274": {
+      "doi_tuong": "Mảnh bia mộ rồng",
+      "nhom": "VP",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-274/T.png",
+          "chu_thich": "24x24: mảnh bia đá xanh vỡ xiên, có ba vết vuốt rồng cào chéo (không chữ), chóp phủ băng, chân đọng tuyết; khác ba mảnh bia đã có ở màu xanh lạnh và đỉnh phủ băng",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-30"
+        }
+      ]
+    },
+    "VP-275": {
+      "doi_tuong": "Ngọc lam lệ",
+      "nhom": "VP",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-275/T.png",
+          "chu_thich": "24x24: viên ngọc lam hình giọt lệ, mép trái sáng, lòng ngọc có ánh trăng khuyết, một giọt nhỏ bên cạnh; cùng màu ngọc với hạt Liên Châu khóc ra ở NPC-70",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-30"
+        }
+      ]
+    },
+    "VP-276": {
+      "doi_tuong": "Vảy giao non",
+      "nhom": "VP",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-276/T.png",
+          "chu_thich": "24x24: ba vảy non nhỏ xếp hình quạt, xanh ngọc nhạt, gân giữa tối, chấm sáng ở vai; khác Lân Giao Long (một vảy lớn xanh đậm)",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-30"
+        }
+      ]
+    },
     "VQ-01": {
       "doi_tuong": "Đòn gần quái thường: Vuốt ba đường (hổ, gấu, hồ)",
       "hien_tai": {

@@ -15,6 +15,9 @@
     "n:han_giao_giao_nhan": "GIỮ CHỖ, không phải mã bỏ: NPC của bản đồ mới Hàn Giao Lĩnh (#3426) chờ `shared/` nối bản đồ; nối xong thì gỡ dòng này",
     "n:han_giao_lai_buon": "GIỮ CHỖ, không phải mã bỏ: NPC của bản đồ mới Hàn Giao Lĩnh (#3426) chờ `shared/` nối bản đồ; nối xong thì gỡ dòng này",
     "n:han_giao_giao_nhan_tu_do": "GIỮ CHỖ, không phải mã bỏ: dáng đã tháo xích của Liên Châu NPC-70 (#3538) chờ duyệt và chờ nhiệm vụ mở xiềng vào `shared/`; nối xong thì gỡ dòng này",
+    "vp:manh_bia_mo": "GIỮ CHỖ, không phải mã bỏ: vật phẩm nhiệm vụ Hàn Giao Lĩnh (#3538) chờ `items.ts` có id; nối xong thì gỡ dòng này",
+    "vp:ngoc_lam_le": "GIỮ CHỖ, không phải mã bỏ: vật phẩm nhiệm vụ Hàn Giao Lĩnh (#3538) chờ `items.ts` có id; nối xong thì gỡ dòng này",
+    "vp:vay_giao_non": "GIỮ CHỖ, không phải mã bỏ: vật phẩm nhiệm vụ Hàn Giao Lĩnh (#3538) chờ `items.ts` có id; nối xong thì gỡ dòng này",
     "n:dong_phu_quan_su": "GIỮ CHỖ, không phải mã bỏ: NPC dẫn vào Động phủ (#3496, mục 121 B3) chờ `shared/` có tính năng; nối xong thì gỡ dòng này",
     "t:ngu_nhan_thong_linh": "GIỮ CHỖ, không phải mã bỏ: trùm của bản đồ mới Hàn Giao Lĩnh (#3434) chờ dữ liệu trong `shared/`; có dữ liệu thì gỡ dòng này",
     "t:tran_uyen_giao": "GIỮ CHỖ, không phải mã bỏ: trùm của bản đồ mới Hàn Giao Lĩnh (#3434) chờ dữ liệu trong `shared/`; có dữ liệu thì gỡ dòng này",
@@ -300,7 +303,10 @@
     "kinh_khai_thien_quyen": 270,
     "kinh_huyen_hon_tru_mo": 271,
     "kinh_vong_xuyen_hu_mo": 272,
-    "kinh_minh_khong_miet_hon": 273
+    "kinh_minh_khong_miet_hon": 273,
+    "manh_bia_mo": 274,
+    "ngoc_lam_le": 275,
+    "vay_giao_non": 276
   },
   "hu": {
     "ung_trao": 1,
