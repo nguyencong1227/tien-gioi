@@ -4,16 +4,18 @@ import path from "node:path";
 
 /** Địa chỉ gói hình ngoại hình theo lớp mà client xin (`AVATAR_PACK_BASE_URL` ở `gfx/avatar/shared-store.ts`). */
 export const AVATAR_PACK_URL = "/assets/avatar/";
+/** Địa chỉ gói hình ngoại hình v2 tám hướng (`AVATAR_V2_BASE_URL` ở `gfx/avatar/v2-pack.ts`). */
+export const AVATAR_V2_PACK_URL = "/assets/avatar-v2/";
 
 /**
- * Đường dẫn tệp thật của một yêu cầu `/assets/avatar/<...>` trong thư mục gói `packDir` (mặc định là bản dựng thật `client/dist/assets/avatar`), hoặc `null` nếu địa chỉ không thuộc gói,
+ * Đường dẫn tệp thật của một yêu cầu `<prefix><...>` (mặc định `/assets/avatar/`, hoặc `/assets/avatar-v2/`) trong thư mục gói `packDir` (mặc định là bản dựng thật `client/dist/assets/avatar`), hoặc `null` nếu địa chỉ không thuộc gói,
  * thoát khỏi thư mục (`..`, kể cả `%2e%2e`), là thư mục, hoặc không có. Dùng chung cho `measure-mobile-perf.mjs` và `leak-test.mjs`; KHÔNG ghi gì.
  */
-export function avatarPackFile(urlPath, packDir) {
-  if (typeof urlPath !== "string" || !urlPath.startsWith(AVATAR_PACK_URL)) return null;
+export function avatarPackFile(urlPath, packDir, prefix = AVATAR_PACK_URL) {
+  if (typeof urlPath !== "string" || !urlPath.startsWith(prefix)) return null;
   let rel;
   try {
-    rel = path.normalize(decodeURIComponent(urlPath.slice(AVATAR_PACK_URL.length)));
+    rel = path.normalize(decodeURIComponent(urlPath.slice(prefix.length)));
   } catch {
     return null; // %-mã hỏng
   }
@@ -148,6 +150,17 @@ export function summarizeAvatarWindow(start, end, windowMs, pageBytes) {
       ? { castDenied: diff("castDenied"), castGranted: diff("castGranted") }
       : {}),
   };
+}
+
+/**
+ * Biểu thức đọc số byte RGBA THẬT của MỘT trang atlas ngoại hình (`avatar-page-*`) đang dựng trong cảnh (`width * height * 4`): tự khớp cả v1 (`1000x416` = 1,59 MiB) lẫn v2 tám hướng (`992x544` = 2,06 MiB)
+ * mà không bị lệch khi đổi cỡ trang trong `avatar-system.ts` (#2004). Trả `null` nếu chưa có trang nào.
+ */
+export const AVATAR_PAGE_BYTES_JS = `(() => { const list = window.__scene && window.__scene.textures && window.__scene.textures.list; if (!list) return null; for (const k of Object.keys(list)) { if (!k.startsWith("avatar-page-")) continue; const s = list[k] && list[k].source && list[k].source[0]; if (s && s.width > 0 && s.height > 0) return s.width * s.height * 4; } return null; })()`;
+
+/** Kiểm số byte một trang đọc từ trang web; hợp lệ (số nguyên dương hữu hạn) thì dùng, không thì lùi về `fallback`. */
+export function parseAvatarPageBytes(raw, fallback) {
+  return typeof raw === "number" && Number.isInteger(raw) && raw > 0 ? raw : fallback;
 }
 
 /** Biểu thức đọc tên bộ dựng hình WebGL của trang (`WEBGL_debug_renderer_info`; không có thì `RENDERER`); `null` nếu cảnh chưa có WebGL. */
