@@ -4172,6 +4172,51 @@
         }
       ]
     },
+    "CT-124": {
+      "doi_tuong": "Ngư Nhân Thống Lĩnh: Mãnh Phác (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-124/T.png",
+          "chu_thich": "Ngư Nhân Thống Lĩnh: Mãnh Phác (charge): VẼ RIÊNG: mũi sóng lưỡi rìu xé hai vệt nước dài, đàn vây cá mập rượt theo hai bên, hết đà sóng vỡ tung",
+          "co_goc": [170, 92],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-125": {
+      "doi_tuong": "Ngư Nhân Thống Lĩnh: Yêu Hống (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-125/T.png",
+          "chu_thich": "Ngư Nhân Thống Lĩnh: Yêu Hống (cone): VẼ RIÊNG: tiếng gầm thành đôi hàm cá mập khổng lồ lao tới, há ra rồi cắn khít, bật ra răng rụng và bọt nước",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-126": {
+      "doi_tuong": "Ngư Nhân Thống Lĩnh: Cắm Neo Dậy Sóng (circleAt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-126/T.png",
+          "chu_thich": "Ngư Nhân Thống Lĩnh: Cắm Neo Dậy Sóng (circleAt): VẼ RIÊNG: sáu dây xích gỉ văng căng ra từ chỗ cắm neo, mười hai cột nước dựng quanh trùm rồi đổ sập",
+          "co_goc": [222, 222],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {
