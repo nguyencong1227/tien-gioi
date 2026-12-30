@@ -4,7 +4,7 @@
 
 > **Đọc trước:** `docs/COT_TRUYEN.md` (mục 11.3 + chương 8 U Hồn Điện) và `docs/TU_DIEN_TIEN_GIOI.md`. Sổ lore năm tộc Đợt 4 là `docs/SO_LORE_YEU_TOC.md`; sổ lore Giao tộc là `docs/SO_LORE_HAN_GIAO_LINH.md` (cùng dạng).
 
-> **Trạng thái:** Đợt 5, docs-only. **Issue chính thức: #3536** — gán nhãn `dev-g`. **Đã hoàn thành bản thảo** (bao gồm mục "Kho hoang mạc dùng được + số loài còn thiếu" theo yêu cầu A 08:45); đang chạy gate trước khi mở PR.
+> **Trạng thái:** Đợt 5, docs-only. **Issue chính thức: #3536** — gán nhãn `dev-g`. **PR #3542 đã mở**, CI XANH; đang sửa theo review A + C (sửa lỗi sự thật về trạng thái sinh của `u_hon_dien` + đếm đúng biến cố hoang mạc đã dùng ở U Hồn Điện).
 
 > **Phân biệt với U Hồn Điện (chương 8, mạch chính, Đợt 2 #1663):** U Hồn Điện là **thần điện trong sa mạc Hạt tộc** — bản đồ chương 8 của mạch chính, đã dùng **tám quái / trùm Hạt** (bảy quái + boss chương Hạt Hoàng Thủ Lăng) và một số biến cố hoang mạc. **Mê Hạt Hoang (Đợt 5) là LÃNH ĐỊA HOANG MẠC gốc của Hạt tộc** (`toc_yeu.yaml` `lanh_dia: ["Mê Hạt Hoang"]`) — bản đồ nhánh phụ, nên theo yêu cầu của #3536 **phải dùng loài nguồn CHƯA dùng trong game**, KHÔNG trùng bảy quái + trùm đã có ở U Hồn Điện. Hai bản đồ CHUNG miền sa mạc (U Hồn Điện là thần điện nằm TRONG Mê Hạt Hoang) nhưng KHÁC vai: U Hồn Điện = thần điện chương 8 (mạch chính); Mê Hạt Hoang = hoang mạc quê nhà Hạt, bản đồ nhánh. **Hệ quả nguồn:** trong tám loài Hạt của VKTT, chỉ còn **một loài chưa dùng** (Hạt Trùng) — xem bảng phân biệt ở mục 1.
 
@@ -14,7 +14,7 @@
 
 | Map id (đề xuất) | Tên bản đồ | townName (trạm an toàn — đề xuất) | wildName (vùng hoang) | Cổng vào (ở bản đồ cha — đề xuất) | Cổng về (ở Mê Hạt Hoang — đề xuất) | Địa hình |
 | --- | --- | --- | --- | --- | --- | --- |
-| `me_hat_hoang` *(đề xuất)* | Mê Hạt Hoang | Vọng Quan *(đề xuất — trùng tên trạm U Hồn Điện? A xét đặt tên khác)* | Mê Hạt Hoang | Cổng phụ ở bản đồ cha *(A chốt id + toạ độ — xem ghi chú dưới)* | *(đề xuất theo lối Vọng ↔ Hồi)* | Sa mạc cát trắng xen phế tích thành Trung Châu trên cạn, ốc đảo ảo ảnh và giếng cổ; bọ cạp độc canh mộ, kẻ vào sa mạc không có nước đều là kẻ trộm mộ. |
+| `me_hat_hoang` *(đề xuất)* | Mê Hạt Hoang | Sa Ổ Trạm *(đề xuất — tránh trùng `Vọng Quan` của U Hồn Điện; A chốt)* | Mê Hạt Hoang | Cổng phụ ở bản đồ cha *(A chốt id + toạ độ — xem ghi chú dưới)* | *(đề xuất theo lối Vọng ↔ Hồi)* | Sa mạc cát trắng xen phế tích thành Trung Châu trên cạn, ốc đảo ảo ảnh và giếng cổ; bọ cạp độc canh mộ, kẻ vào sa mạc không có nước đều là kẻ trộm mộ. |
 
 - **Bản đồ cha + cổng (đề xuất — A chốt):** Mê Hạt Hoang là hoang mạc ven **bờ nam Vĩnh Triều Hải, sát Viêm Quốc** (`COT_TRUYEN.md` chương 8: "sa mạc Hạt tộc quanh U Hồn Điện … bờ nam Vĩnh Triều Hải, sát Viêm Quốc"). Là **bản đồ nhánh phụ Đợt 5** (thứ hai sau Hàn Giao Lĩnh), nên cổng vào nên nối từ một bản đồ có sẵn ven phía nam / tây-nam trung nguyên — **id cổng + toạ độ A chốt**, bắt buộc khớp `PORTALS` bản đồ cha (pattern Đợt 4: cổng ở bản đồ cha mang tên **Vọng `<yêu tộc>` Quan**, cổng về mang tên **Hồi `<...>` Quan**). **Ghi chú cho A:** trạm `Vọng Quan` đã là trạm an toàn của U Hồn Điện (chương 8, `u_hon_dien`); nếu Mê Hạt Hoang dùng chung khu sa mạc thì nên đặt trạm mới tránh trùng tên (A chốt).
 - **Kích thước + cảnh giới (đề xuất):** theo pattern Đợt 4 (bản đồ nhánh yêu tộc ~128 × 112 ô). Cảnh giới đề xuất **Trúc Cơ – Kim Đan** *(A chốt — xem ghi chú nguồn dưới: loài chưa dùng chỉ có Hạt Trùng canh 0, nên dải sinh phải do D đặt lại, KHÔNG theo bậc nguồn)*.
@@ -76,7 +76,7 @@
 | Tử Sa Hạt Vương | `tu_sa_hat_vuong` | ĐÃ nhập (game.ts, bosses.ts) | KHÔNG |
 | Hạt Hoàng Thủ Lăng (boss chương) | `hat_hoang_thu_lang` | ĐÃ nhập (bosses.ts) | KHÔNG (trùm chương) |
 
-> **Nhận định nguồn (trung thực, KHÔNG bịa):** trong **tám loài Hạt của VKTT, chỉ còn MỘT loài chưa dùng** — **Hạt Trùng** (bọ cạp con, `canh_gioi` 0). Bảy loài còn lại + boss chương đã có dữ liệu trong `shared/` gắn với U Hồn Điện (chương 8). **Lưu ý:** bảy loài đó hiện "CHƯA SINH" (`MONSTER_CAP` 0, `monsterCap` của `u_hon_dien` rỗng — game.ts:910/2398) nhưng đã là dữ liệu của U Hồn Điện; xét là "đã dùng" cho mục đích bản đồ mới.
+> **Nhận định nguồn (trung thực, KHÔNG bịa):** trong **tám loài Hạt của VKTT, chỉ còn MỘT loài chưa dùng** — **Hạt Trùng** (bọ cạp con, `canh_gioi` 0). Bảy loài còn lại + boss chương đã có dữ liệu trong `shared/` gắn với U Hồn Điện (chương 8). **Lưu ý (đã kiểm lại, KHÔNG trích chú thích cũ game.ts:910):** bảy loài đó KHÔNG phải "CHƯA SINH" — `shared/maps/u_hon_dien.json` khai báo `monsterCap` đầy đủ cho cả tám loài (`sa_hat` 16, `thiet_giap_hat` 12, `me_hat_ve` 10, `huyet_vi_hat` 10, `cuu_tiet_hat` 8, `thien_doc_hat` 6, `tu_sa_hat_vuong` 1, `hat_hoang_thu_lang` 1 — tổng 64 con) và đang sinh bình thường ở U Hồn Điện (khai báo tại #1689). `MONSTER_CAP` trong `game.ts` chỉ là bảng mặc định của Lạc Hà (`0` cho quái bản đồ khác), KHÔNG phải trạng thái thật của `u_hon_dien` (xem `map.ts` `monsterCap`). Xét là "đã dùng" cho mục đích bản đồ mới.
 >
 > **Hệ quả cho Dev D:** Mê Hạt Hoang **KHÔNG THỂ** dựng đầy quái bằng loài Hạt nguyên gốc (chỉ còn Hạt Trùng). Phương án hợp lệ: (a) dùng **Hạt Trùng** làm quái Hạt duy nhất; (b) lấp đầy bằng **loài hoang mạc KHÔNG thuộc Hạt tộc** (rắn sa mạc, bọ cánh cứng, dã thú hoang mạc — do D đặt tên theo Từ điển, giống pattern Đợt 4 mượn khung hình); (c) nếu muốn quái Hạt bậc cao, D phải **đề xuất loài mới** (KHÔNG có trong nguồn) và ghi rõ là "tự đặt, KHÔNG theo nguồn" (như NPC Viên tộc #2499). **KHÔNG được bịa loài Hạt mới rồi ghi "theo nguồn".**
 
@@ -84,24 +84,24 @@
 
 | id nguồn | Tên | Trạng thái game | Dùng cho Mê Hạt Hoang? |
 | --- | --- | --- | --- |
-| `ev.hd_mac_gieng_co` | Giếng cổ giữa cát | CHƯA dùng | **CÓ** |
+| `ev.hd_mac_gieng_co` | Giếng cổ giữa cát | ĐÃ dùng (quests.ts `hc_gieng_co`, việc phụ Hợp Thể, giao ở `thu_bia_hat`) | KHÔNG |
 | `ev.hd_mac_di_chi_duoi_cat` | Cổ điện dưới cát | CHƯA dùng | **CÓ** |
 | `ev.hd_mac_bao_cat` | Bão cát | CHƯA dùng | **CÓ** |
-| `ev.hd_mac_lai_buon_can_nuoc` | Lái buôn cạn nước | CHƯA dùng | **CÓ** |
+| `ev.hd_mac_lai_buon_can_nuoc` | Lái buôn cạn nước | ĐÃ dùng (quests.ts `hc_lai_buon_can_nuoc`, việc phụ Hợp Thể, giao ở `lai_buon_vong_quan`) | KHÔNG |
 | `ev.hd_mac_thanh_ao_anh` | Ảo thành giữa trưa | ĐÃ dùng (npcs.ts) | KHÔNG |
 | `chain.hd_mac_dao_mo` | Kẻ trộm mộ (chuỗi) | CHƯA dùng | **CÓ** |
 | `ev.hd_mac_nguoi_dao_mo` | Kẻ trộm mộ | ĐÃ dùng (ambush-data.ts) | KHÔNG |
 | `ev.hd_mac_ham_mo_thu_hai` | Bản đồ da dê | CHƯA dùng | **CÓ** |
 | `ev.hd_mac_oc_dao_di` | Ốc đảo biết đi | ĐÃ dùng (npcs.ts) | KHÔNG |
 | `ev.hd_mac_nguoi_mua_bong` | Kẻ mua bóng | CHƯA dùng | **CÓ** |
-| `ev.hd_mac_mo_than_giu_nuoc` | Mộ thần giữ nước | CHƯA dùng | **CÓ** |
+| `ev.hd_mac_mo_than_giu_nuoc` | Mộ thần giữ nước | ĐÃ dùng (quests.ts `hc_mo_than_giu_nuoc`, việc phụ Hợp Thể, giao ở `tho_mo_ho_tam_chi`) | KHÔNG |
 | `ev.hd_mac_phan_do_cho_chet` | Phản đồ chờ chết | ĐÃ dùng (ambush-data.ts) | KHÔNG |
 | `ev.hd_mac_chuot_buon_mo` | Sạp hàng của chuột | CHƯA dùng | **CÓ** |
 | `ev.hd_mac_sao_roi` | Sao rơi xuống cát | CHƯA dùng | **CÓ** |
 | `ev.hd_mac_doan_lac_da_ma` | Đoàn lạc đà ma | CHƯA dùng | **CÓ** |
 | `ev.hd_mac_nguoi_dem_cat` | Người đếm cát | ĐÃ dùng (ambush-data.ts) | KHÔNG |
 
-> **Nhận định nguồn:** trong 16 biến cố hoang mạc, **11 biến cố CHƯA dùng** — đây là nguồn GIÀU cho Mê Hạt Hoang (khác với quái, nguồn biến cố đủ). D / E có thể dựng chuỗi việc phụ Mê Hạt Hoang từ 11 biến cố này (đặc biệt chuỗi `hd_mac_dao_mo` "Kẻ trộm mộ" + `hd_mac_mo_than_giu_nuoc` "Mộ thần giữ nước" + `hd_mac_di_chi_duoi_cat` "Cổ điện dưới cát" — hợp mạch "canh phế tích Trung Châu, kẻ vào là trộm mộ").
+> **Nhận định nguồn:** trong 16 biến cố hoang mạc, **8 biến cố CHƯA dùng** — đây là nguồn GIÀU cho Mê Hạt Hoang (khác với quái, nguồn biến cố đủ). **8 biến cố ĐÃ dùng ở U Hồn Điện (chương 8):** 3 ambush (`hd_mac_nguoi_dao_mo` / `hd_mac_phan_do_cho_chet` / `hd_mac_nguoi_dem_cat`), 2 NPC (`hd_mac_thanh_ao_anh` / `hd_mac_oc_dao_di`), **3 việc phụ (`hd_mac_gieng_co` / `hd_mac_lai_buon_can_nuoc` / `hd_mac_mo_than_giu_nuoc` — đã ghi #1663 trong `docs/NGUON_NOI_DUNG.md`, test `u-hon-dien-chuoi.test.ts` canh)**. D / E có thể dựng chuỗi việc phụ Mê Hạt Hoang từ 8 biến cố chưa dùng (`chain.hd_mac_dao_mo` "Kẻ trộm mộ" + `hd_mac_di_chi_duoi_cat` "Cổ điện dưới cát" + `hd_mac_ham_mo_thu_hai` "Bản đồ da dê" — hợp mạch "canh phế tích Trung Châu, kẻ vào là trộm mộ"; KHÔNG dùng lại `hd_mac_mo_than_giu_nuoc` vì đã là việc phụ ở U Hồn Điện).
 
 ### Kho hoang mạc dùng được (loài khác Hạt) + số loài còn thiếu — YÊU CẦU của A (08:45)
 
@@ -123,11 +123,11 @@ Quét biến cố hoang mạc (`hoang_mac` / `di_tich` / `yeu_vuc`) chỉ ra **b
 
 **2. Độc trùng loài khác (KHÔNG thuộc Hạt).**
 
-> Hạt tộc (Bọ cạp) là **tộc độc DUY NHẤT** trong số 16 tộc `yeu_thu` của VKTT — mọi "độc trùng" mang tên trong nguồn đều là Hạt (đã dùng hết ở U Hồn Điện). **KHÔNG có độc trùng KHÔNG thuộc Hạt tộc có tên thật** trong nguồn hoang mạc. Ứng viên duy nhất gần "độc": **Thôn Kim Thử Tôn** (`thon_kim_thu_ton`, rắn kim-thổ canh 4, tham chiếu `di_thu.yaml`) — nhưng chỉ là danh xưng trong lời kể, KHÔNG có định nghĩa quái, nên KHÔNG dùng trực tiếp. **Nếu E / D muốn quái độc cho Mê Hạt Hoang:** chỉ có thể (a) mượn khung hình rắn / bọ của tộc khác + gắn độc do D đặt (ghi rõ "tự đặt, KHÔNG theo nguồn"), hoặc (b) để các biến cố hoang mạc mang yếu tố độc (ví dụ `hd_mac_bao_cat` bão cát độc, `hd_mac_mo_than_giu_nuoc` mộ thần giữ nước độc) thay vì quái độc tên thật. **KHÔNG bịa tên độc trùng rồi ghi "theo nguồn".**
+> Hạt tộc (Bọ cạp) là **tộc độc DUY NHẤT** trong số 16 tộc `yeu_thu` của VKTT — mọi "độc trùng" mang tên trong nguồn đều là Hạt (đã dùng hết ở U Hồn Điện). **KHÔNG có độc trùng KHÔNG thuộc Hạt tộc có tên thật** trong nguồn hoang mạc. Ứng viên duy nhất gần "độc": **Thôn Kim Thử Tôn** (`thon_kim_thu_ton`, rắn kim-thổ canh 4, tham chiếu `di_thu.yaml`) — nhưng chỉ là danh xưng trong lời kể, KHÔNG có định nghĩa quái, nên KHÔNG dùng trực tiếp. **Nếu E / D muốn quái độc cho Mê Hạt Hoang:** chỉ có thể (a) mượn khung hình rắn / bọ của tộc khác + gắn độc do D đặt (ghi rõ "tự đặt, KHÔNG theo nguồn"), hoặc (b) để các biến cố hoang mạc CHƯA dùng mang yếu tố độc (ví dụ `hd_mac_bao_cat` bão cát độc, `hd_mac_nguoi_mua_bong` kẻ mua bóng độc) thay vì quái độc tên thật. **KHÔNG bịa tên độc trùng rồi ghi "theo nguồn".**
 
 **3. Kỳ ngộ / phế tích dùng được (nguồn GIÀU — bù cho thiếu quái).**
 
-Nguồn **biến cố hoang mạc KHÔNG thuộc hoang_mac** (các tệp `hoang_da/*.yaml` khác) tham chiếu địa hình phế tích / yêu vực (`di_tich` / `yeu_vuc`) — hợp với Mê Hạt Hoang (`dia_hinh` nguồn: hoang mạc + phế tích + yêu vực). Kiểm tra nhanh: `cam_dia.yaml` (Cấm địa mở cửa, `di_tich`/`son_mach`/`yeu_vuc`, canh 4–5), `di_thu.yaml` (Ốc đảo cạn → chuỗi `di_thu_huy`, `hoang_mac`, canh 3–4), `khoi_loi.yaml` (Động phủ bỏ hoang, `di_tich`, canh 1–3), `dai_yeu.yaml` (Yêu vương chiếm mạch, `yeu_vuc`, canh 4–5), `yeu_vuc.yaml` (Bãi xương sào huyệt, `yeu_vuc`, canh 0–3) — đều là biến cố **CHƯA dùng** có thể đặt ở Mê Hạt Hoang (D / E lọc theo nhịp bản đồ, tránh trùng dải với U Hồn Điện). **Đây là chỗ nguồn dồi dào bù lại việc thiếu quái hoang mạc.**
+Nguồn **biến cố hoang mạc KHÔNG thuộc hoang_mac** (các tệp `hoang_da/*.yaml` khác) tham chiếu địa hình phế tích / yêu vực (`di_tich` / `yeu_vuc`) — hợp với Mê Hạt Hoang (`dia_hinh` nguồn: hoang mạc + phế tích + yêu vực). Kiểm tra nhanh: `cam_dia.yaml` (Cấm địa mở cửa, `di_tich`/`son_mach`/`yeu_vuc`, canh 4–5), `di_thu.yaml` (Ốc đảo cạn → chuỗi `di_thu_huy`, `hoang_mac`, canh 3–4), `khoi_loi.yaml` (Động phủ bỏ hoang, `di_tich`, canh 1–3), `dai_yeu.yaml` (Yêu vương chiếm mạch, `yeu_vuc`, canh 4–5), `yeu_vuc.yaml` (Bãi xương sào huyệt, `yeu_vuc`, canh 0–3) — **nghi ngờ CHƯA dùng, nhưng PHẢI kiểm từng biến cố trước khi đặt** (D / E lọc theo nhịp bản đồ, tránh trùng dải với U Hồn Điện). **Lưu ý (đã kiểm `ambush-data.ts`):** trong chính các tệp này, một số biến cố **ĐÃ dùng làm chặn đường** — `ev.khoi_loi_cam_che_co` (khoi_loi.yaml) và `ev.hd_cd_khe_nut_troi` (cam_dia.yaml) ở Kiếm Trạch, `ev.hd_yeu_hung_loi_the` (yeu_vuc.yaml) ở U Hùng Lĩnh (`ambush-data.ts:401,408,526`); chỉ các biến cố còn lại trong tệp là chưa dùng. **Đây là chỗ nguồn dồi dào bù lại việc thiếu quái hoang mạc — nhưng xét theo id biến cố, KHÔNG theo tệp.**
 
 **4. Số loài còn thiếu (trung thực).**
 
@@ -136,9 +136,9 @@ Nguồn **biến cố hoang mạc KHÔNG thuộc hoang_mac** (các tệp `hoang_
 | Loài Hạt nguyên gốc (quái + trùm) | 8 loài + boss chương | 7 quái + boss chương (`sa_hat`…`tu_sa_hat_vuong` + `hat_hoang_thu_lang`) | **1** (Hạt Trùng `hat_trung`) | **7 loài Hạt** đã dùng — KHÔNG thể lặp |
 | Quái hoang mạc KHÔNG thuộc Hạt (tên thật) | **0** (chỉ danh xưng `thon_kim_thu_ton` / `tam_bao_dieu` trong lời kể) | — | **0** | **Toàn bộ kho quái hoang mạc không-Hạt: KHÔNG CÓ trong nguồn** |
 | Độc trùng KHÔNG thuộc Hạt (tên thật) | **0** (Hạt là tộc độc duy nhất) | — | **0** | **KHÔNG CÓ — phải tự đặt hoặc mượn khung hình** |
-| Biến cố hoang mạc | 16 (hoang_mac) + nhiều biến cố phế tích / yêu vực | 5 (hd_mac_thanh_ao_anh / nguoi_dao_mo / oc_dao_di / phan_do_cho_chet / nguoi_dem_cat) | **11 hoang_mac + các biến cố phế tích / yêu vực chưa dùng** | **DƯ dả — KHÔNG thiếu** |
+| Biến cố hoang mạc | 16 (hoang_mac) + nhiều biến cố phế tích / yêu vực | 8 (3 ambush: nguoi_dao_mo / phan_do_cho_chet / nguoi_dem_cat; 2 NPC: thanh_ao_anh / oc_dao_di; 3 việc phụ: gieng_co / lai_buon_can_nuoc / mo_than_giu_nuoc) | **8 hoang_mac + các biến cố phế tích / yêu vực chưa dùng** | **DƯ dả — KHÔNG thiếu** |
 
-> **Tóm lại cho A:** Mê Hạt Hoang **KHÔNG thiếu biến cố** (11 hoang_mac + biến cố phế tích / yêu vực chưa dùng — đủ dựng chuỗi việc phụ). **NHƯNG thiếu nghiêm trọng về quái hoang mạc nguyên gốc:** chỉ còn **Hạt Trùng** (loài Hạt canh 0), và **KHÔNG có quái hoang mạc KHÔNG thuộc Hạt tộc có tên thật** trong nguồn (độc trùng cũng vậy — Hạt là tộc độc duy nhất). **Đề xuất hướng đi cho A chốt:** (a) Mê Hạt Hoang lấy **biến cố hoang mạc + phế tích** làm xương sống (chuỗi "Kẻ trộm mộ" / "Mộ thần giữ nước" / "Cổ điện dưới cát"), quái chỉ có **Hạt Trùng** làm quái Hạt + **mượn khung hình loài khác** (rắn / điểu / dã thú hoang mạc do D đặt tên theo Từ điển, pattern Đợt 4); (b) HOẶC A cho D **đề xuất loài Hạt / hoang mạc mới** (ghi rõ "tự đặt, KHÔNG theo nguồn", như NPC Viên tộc #2499); (c) KHÔNG bịa loài rồi ghi "theo nguồn".
+> **Tóm lại cho A:** Mê Hạt Hoang **KHÔNG thiếu biến cố** (8 hoang_mac + biến cố phế tích / yêu vực chưa dùng — đủ dựng chuỗi việc phụ). **NHƯNG thiếu nghiêm trọng về quái hoang mạc nguyên gốc:** chỉ còn **Hạt Trùng** (loài Hạt canh 0), và **KHÔNG có quái hoang mạc KHÔNG thuộc Hạt tộc có tên thật** trong nguồn (độc trùng cũng vậy — Hạt là tộc độc duy nhất). **Đề xuất hướng đi cho A chốt:** (a) Mê Hạt Hoang lấy **biến cố hoang mạc + phế tích** làm xương sống (chuỗi "Kẻ trộm mộ" `chain.hd_mac_dao_mo` / "Cổ điện dưới cát" `hd_mac_di_chi_duoi_cat` / "Bản đồ da dê" `hd_mac_ham_mo_thu_hai` — đều CHƯA dùng), quái chỉ có **Hạt Trùng** làm quái Hạt + **mượn khung hình loài khác** (rắn / điểu / dã thú hoang mạc do D đặt tên theo Từ điển, pattern Đợt 4); (b) HOẶC A cho D **đề xuất loài Hạt / hoang mạc mới** (ghi rõ "tự đặt, KHÔNG theo nguồn", như NPC Viên tộc #2499); (c) KHÔNG bịa loài rồi ghi "theo nguồn".
 
 - **5 mẩu lore (kèm lớp sự thật):**
   1. *"Bọ cạp. Đóng cửa, độc. Canh phế tích Trung Châu trên cạn; ai vào sa mạc đều là kẻ trộm mộ."* — đặc tính tộc (`toc_yeu.hat.mo_ta`). Lớp `chinh_thong` (bề nổi: Hạt tộc canh phế tích — đã là truyền thuyết công khai về sa mạc).
@@ -149,7 +149,7 @@ Nguồn **biến cố hoang mạc KHÔNG thuộc hoang_mac** (các tệp `hoang_
 - **Đề xuất đặt bản đồ (Mê Hạt Hoang):**
   - **Bậc cảnh giới:** đề xuất **Trúc Cơ – Kim Đan** *(A chốt — xem ghi chú nguồn: loài Hạt chưa dùng chỉ có Hạt Trùng canh 0, nên dải sinh do D đặt lại, KHÔNG theo bậc nguồn)*.
   - **Nối từ bản đồ có sẵn:** bản đồ nhánh Đợt 5 ven **bờ nam Vĩnh Triều Hải / sát Viêm Quốc**; cổng vào A chốt id + toạ độ (khớp `PORTALS` bản đồ cha). (Toạ độ nguồn KHÔNG có mục `dia-danh` riêng — lấy theo mô tả chương 8.)
-  - **3–4 địa điểm trong bản đồ:** (a) **Mê Hạt Hoang** — trung tâm hoang mạc; (b) **phế tích thành Trung Châu trên cạn** (`di_tich`) — vùng Thiên Độc Hạt + biến cố Cổ điện dưới cát / Mộ thần giữ nước; (c) **ốc đảo + giếng cổ** (`hoang_mac`) — vùng Hạt Trùng / Sa Hạt + biến cố Giếng cổ / Ốc đảo biết đi / Lái buôn cạn nước; (d) **yêu vực dưới phế tích** (`yeu_vuc`) — Mê Hạt Vệ tinh anh + trùm đề xuất (D đặt, KHÔNG trùng Tử Sa Hạt Vương).
+  - **3–4 địa điểm trong bản đồ** (CHỈ dùng loài chưa dùng + biến cố CHƯA dùng — tránh trùng U Hồn Điện): (a) **Mê Hạt Hoang** — trung tâm hoang mạc, vùng **Hạt Trùng** (loài Hạt chưa dùng duy nhất) + bầy bọ cạp con; (b) **phế tích thành Trung Châu trên cạn** (`di_tich`) — vùng **loài D đặt** (mượn khung hình, pattern Đợt 4) + biến cố CHƯA dùng `hd_mac_di_chi_duoi_cat` (Cổ điện dưới cát) / `chain.hd_mac_dao_mo` (Kẻ trộm mộ) / `hd_mac_ham_mo_thu_hai` (Bản đồ da dê); (c) **ốc đảo + cồn cát** (`hoang_mac`) — vùng **Hạt Trùng** + loài D đặt + biến cố CHƯA dùng `hd_mac_bao_cat` (Bão cát) / `hd_mac_doan_lac_da_ma` (Đoàn lạc đà ma); (d) **yêu vực dưới phế tích** (`yeu_vuc`) — **loài D đặt** (tinh anh, KHÔNG trùng Mê Hạt Vệ đã dùng) + trùm đề xuất (D đặt, KHÔNG trùng Tử Sa Hạt Vương) + biến cố CHƯA dùng `hd_mac_sao_roi` (Sao rơi) / `hd_mac_chuot_buon_mo` (Sạp hàng của chuột) / `hd_mac_nguoi_mua_bong` (Kẻ mua bóng). **KHÔNG** gắn Thiên Độc Hạt / Sa Hạt / Mê Hạt Vệ (đã dùng ở U Hồn Điện) hay biến cố `gieng_co` / `oc_dao_di` / `lai_buon_can_nuoc` / `mo_than_giu_nuoc` (đã là việc phụ chương 8).
 - **Bảng khoá nguồn:**
 
 | Mục | Khoá nguồn | id |
@@ -174,15 +174,15 @@ Nguồn **biến cố hoang mạc KHÔNG thuộc hoang_mac** (các tệp `hoang_
 
 ## 2. Đề xuất trại dân cư + NPC (cho Dev E)
 
-> **Đây là ĐỀ XUẤT của G, KHÔNG có trong nguồn VKTT** (KHÔNG có mục NPC Hạt riêng trong `su_mon.yaml` / `thien_kieu.yaml` — đã kiểm, giống Giao tộc). Tên đặt theo lối từ điển (`docs/TU_DIEN_TIEN_GIOI.md` — họ + tên ba tiếng, hoặc "Lão X" / "X bà" cho người lớn tuổi); **E / D điều chỉnh cho vừa ý và THÊM VÀO TỪ ĐIỂN trước khi đưa vào game** (luật nội dung: KHÔNG dùng tên ngoài từ điển). Ý tưởng nhân vật lấy từ các biến cố hoang mạc Mê Hạt Hoang (`ev.hd_mac_lai_buon_can_nuoc` lái buôn cạn nước, `ev.hd_mac_oc_dao_di` ốc đảo, `ev.hd_mac_mo_than_giu_nuoc` mộ thần) + vai trò trại dân cư ven sa mạc.
+> **Đây là ĐỀ XUẤT của G, KHÔNG có trong nguồn VKTT** (KHÔNG có mục NPC Hạt riêng trong `su_mon.yaml` / `thien_kieu.yaml` — đã kiểm, giống Giao tộc). Tên đặt theo lối từ điển (`docs/TU_DIEN_TIEN_GIOI.md` — họ + tên ba tiếng, hoặc "Lão X" / "X bà" cho người lớn tuổi); **E / D điều chỉnh cho vừa ý và THÊM VÀO TỪ ĐIỂN trước khi đưa vào game** (luật nội dung: KHÔNG dùng tên ngoài từ điển). Ý tưởng nhân vật lấy từ các biến cố hoang mạc Mê Hạt Hoang **CHƯA dùng** (`ev.hd_mac_chuot_buon_mo` sạp hàng của chuột, `ev.hd_mac_doan_lac_da_ma` đoàn lạc đà ma, `chain.hd_mac_dao_mo` kẻ trộm mộ) + vai trò trại dân cư ven sa mạc. **KHÔNG** lấy cảm hứng từ `hd_mac_lai_buon_can_nuoc` / `hd_mac_oc_dao_di` / `hd_mac_mo_than_giu_nuoc` (đã gắn NPC / việc phụ ở U Hồn Điện — xem bảng biến cố mục 1).
 
 - **Tên trại dân cư (đề xuất `townName`):** **Sa Ổ Trạm** *(đề xuất — tránh trùng `Vọng Quan` của U Hồn Điện; A chốt)* — trạm an toàn giữa hoang mạc Mê Hạt Hoang; "Sa Ổ" = ổ cát (nơi nghỉ giữa sa mạc).
 - **Ba NPC (đề xuất, vai + tên + nguồn cảm hứng):**
 
 | # | Vai trong trại | Tên đề xuất | Cảm hứng nguồn | Manh mối cho chuỗi việc / kỳ ngộ (Dev E) |
 | --- | --- | --- | --- | --- |
-| 1 | **Lái buôn sa mạc** — người buôn tài giữa hoang mạc, biết lối đi ốc đảo | **Sa Lão** (theo lối "Lão X" — lái buôn lớn tuổi) | Biến cố Lái buôn cạn nước (`ev.hd_mac_lai_buon_can_nuoc`) | Từ biến cố: lái buôn cạn nước, cần cứu / mua đường — E phát triển thành chuỗi dẫn đường qua sa mạc |
-| 2 | **Người giữ giếng / ốc đảo** — canh nguồn nước ngọt giữa cát | **Ôi Nhi** *(đề xuất — E đặt lại)* | Biến cố Ốc đảo biết đi (`ev.hd_mac_oc_dao_di`) | Chuỗi giữ nước: mộ thần giữ nước, ốc đảo dịch chuyển — E phát triển thành chuỗi cứu nguồn nước |
+| 1 | **Lái buôn sa mạc** — người buôn tài giữa hoang mạc, biết lối đi ốc đảo | **Cát Lão** *(đề xuất — tránh nhầm `Sa Lão Thiết` ở U Hồn Điện, npcs.ts:684; E đặt lại)* | Biến cố Sạp hàng của chuột (`ev.hd_mac_chuot_buon_mo` — CHƯA dùng) | Từ biến cố: sạp hàng giữa cát, mua bán đường đi — E phát triển thành chuỗi dẫn đường qua sa mạc |
+| 2 | **Người giữ giếng / ốc đảo** — canh nguồn nước ngọt giữa cát | **Ôi Nhi** *(đề xuất — E đặt lại)* | Biến cố Đoàn lạc đà ma (`ev.hd_mac_doan_lac_da_ma` — CHƯA dùng) | Chuỗi giữ nước: đoàn lạc đà lạc giữa cát, ốc đảo dịch chuyển — E phát triển thành chuỗi cứu nguồn nước |
 | 3 | **Kẻ đào mộ cải táng** — đào mộ phế tích Trung Châu, bị Hạt tộc truy | **Đào Lăng** *(đề xuất — E đặt lại)* | Chuỗi Kẻ trộm mộ (`chain.hd_mac_dao_mo`) + biến cố Bản đồ da dê | Chuỗi trộm mộ: bia "Hoàng chặn cửa", bản đồ da dê chỉ cổ điện — E phát triển thành chuỗi khám phế tích |
 
 - **Ghi chú cho E:** (a) ba NPC trên là **đề xuất**, E tự đặt lại theo Từ điển nếu muốn; (b) các NPC nối trực tiếp biến cố hoang mạc đã có trong nguồn — E có thể để chúng xuất hiện ở trại dân cư HOẶC phát triển từ biến cố ngoài trời; (c) tên NPC được chọn phải thêm vào `docs/TU_DIEN_TIEN_GIOI.md` trước khi vào game; (d) KHÔNG có NPC Hạt sống lẫn người trong nguồn — nếu E muốn có Hạt sống lẫn người, đặt theo danh xưng Hạt tộc, KHÔNG dùng tên nhân tộc.
@@ -193,7 +193,7 @@ Nguồn **biến cố hoang mạc KHÔNG thuộc hoang_mac** (các tệp `hoang_
 
 - **Trùng quái với U Hồn Điện (chương 8):** bảy quái + boss chương Hạt đã dùng ở U Hồn Điện (`COT_TRUYEN.md` chương 8). Khi cả hai bản đồ cùng chạy, D nên: (a) ghi chú để KHÔNG trùng thưởng trùng vật phẩm; (b) ưu tiên sinh ở Mê Hạt Hoang **Hạt Trùng** (loài chưa dùng) + loài hoang mạc KHÔNG thuộc Hạt tộc do D đặt tên theo Từ điển.
 - **Nguồn quái Hạt KHÔNG đủ cho bản đồ mới:** chỉ còn Hạt Trùng (canh 0). D cần lấp đầy bằng loài hoang mạc tự đặt (mượn khung hình, pattern Đợt 4) HOẶC đề xuất loài Hạt mới (ghi rõ "tự đặt, KHÔNG theo nguồn"). **KHÔNG bịa loài Hạt rồi ghi "theo nguồn".**
-- **Nguồn biến cố HOÀN CHỈNH cho bản đồ mới:** 11 / 16 biến cố hoang mạc chưa dùng — đủ dựng chuỗi việc phụ Mê Hạt Hoang.
+- **Nguồn biến cố HOÀN CHỈNH cho bản đồ mới:** 8 / 16 biến cố hoang mạc chưa dùng (8 đã dùng ở U Hồn Điện: 3 ambush + 2 NPC + 3 việc phụ) — đủ dựng chuỗi việc phụ Mê Hạt Hoang.
 - **`tho: "dong"`** là giá trị thô, KHÔNG ánh xạ ngũ hành rõ — để A / D xác nhận trước khi gắn hệ.
 - **Chưa có NPC `npc.*` Hạt riêng** trong nguồn VKTT (đã kiểm `su_mon.yaml` / `thien_kieu.yaml`); NPC Hạt do E đặt tên theo Từ điển, hoặc phát triển từ biến cố hoang mạc.
 - **Boss chương Hạt Hoàng Thủ Lăng** (U Hồn Điện, `thu_bao/chung.yaml`) KHÔNG nằm trong `toc_yeu.hat` — là trùm chương, KHÔNG lặp lại ở Mê Hạt Hoang.
