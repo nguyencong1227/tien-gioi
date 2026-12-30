@@ -545,7 +545,7 @@ try {
     const kn = (js) =>
       evalJs(`new Promise((resolve) => {
         const sc = window.__scene, me = sc.state.players.get(sc.sid), root = sc.players.get(sc.sid).root;
-        const ten = sc.players.get(sc.sid).label, kq = { tep: "", chan: 0, hat: 0, khung: 0, dur: 0, an: 0, anTen: 0 }, t0 = sc.time.now;
+        const ten = sc.players.get(sc.sid).label, kq = { tep: "", chan: 0, hat: 0, khung: 0, danh: 0, dur: 0, an: 0, anTen: 0 }, t0 = sc.time.now;
         ${js};
         // #3419: MỌI lấy mẫu phụ thuộc khung (tờ / khung cao nhất / lệch chân / ẩn bảng tên / hạt / giấu người) đều đọc MỖI KHUNG VẼ
         // qua sự kiện postrender, KHÔNG theo requestAnimationFrame. Khung chậm (--slow-frame: busy-spin mỗi rAF) làm rAF thưa →
@@ -561,14 +561,13 @@ try {
           if (it && !kq.tep) kq.tep = it.sheet.file;
           if (it) {
             kq.khung = Math.max(kq.khung, it.frame);
+            kq.danh = it.sheet.count * it.sheet.ms; // danh định count×ms: moment hết khi since >= count×ms (khung-bất biến)
             kq.chan = Math.max(kq.chan, Math.hypot(it.img.x - root.x, it.img.y - root.y - 8));
             if (!ten.visible) kq.anTen++;
           }
           kq.hat = Math.max(kq.hat, sc.children.list.filter((c) => c.type === "ParticleEmitter").reduce((n, e) => n + e.getAliveParticleCount(), 0));
           if (root.alpha === 0) kq.an++;
-          if (window.__knDbg) window.__knDbg.push(root.alpha + ":" + (it ? it.frame : "-"));
         };
-        window.__knDbg = [];
         sc.game.events.on("postrender", onFrame);
         const tick = () => {
           // Chỉ lo thời gian / kết thúc: rAF thưa KHÔNG sao vì mọi lấy mẫu đã ở postrender. Dừng khi moment hết VÀ đã có tờ, hết 4s cảnh.
@@ -579,7 +578,6 @@ try {
           // kết thúc khi since = sc.time.now - start >= count×ms nên thời lượng theo cảnh ~bất biến (~440ms với kn-07) dù nhảy khung.
           kq.dur = Math.round(sc.time.now - t0);
           sc.game.events.off("postrender", onFrame); // dừng mẫu mỗi khung vẽ
-          kq.dbg = window.__knDbg || [];
           requestAnimationFrame(() => requestAnimationFrame(() => { kq.lai = root.alpha > 0 && ten.visible; resolve(kq); }));
         };
         requestAnimationFrame(tick);
@@ -603,23 +601,20 @@ try {
       ["trả nhiệm vụ", "kn-12", `sc.momentQueue.push("questDone", sc.time.now)`],
     ]) {
       const r = await kn(js);
-      // #3419: đòi moment CHẠY ĐỦ thời lượng theo cảnh (bất biến dù nhảy khung), KHÔNG đòi khung cao nhất (jank bỏ qua khung).
-      // Ngưỡng 400ms < danh định ngắn nhất (kn-07: 8×55=440ms) nhưng >> moment hỏng/dừng sớm → có răng.
+      // #3419: đòi moment CHẠY ĐỦ thời lượng theo DANH ĐỊNH count×ms của CHÍNH TỜ đang chạy (theo đồng hồ cảnh, bất biến dù nhảy khung),
+      // KHÔNG đòi khung cao nhất (jank bỏ qua khung). `danh` = count×ms → mỗi tờ đòi đúng thời lượng của nó (kn-07 440ms, kn-04 1170ms),
+      // KHÔNG còn ngưỡng chung 400ms lỏng cho kn-04 bị cắt còn 1/3 vẫn xanh. moment chỉ hết khi since >= count×ms nên dur >= danh
+      // bất biến dù jank (rAF thưa chỉ làm dur LỚN hơn, KHÔNG nhỏ hơn → KHÔNG đỏ oan). `danh > 0` phòng tờ rỗng.
+      // `khung >= 2`: đảm bảo hoạt ảnh THẬT SỰ chạy khung (không đứng khung 0 suốt thời lượng); jank nặng nhất từng đo được khung cao >= 2.
       check(
-        r.tep === tep && r.dur >= 400 && r.chan < 2 && r.con === 0,
-        `[${vp.name}] ${ten}: tờ ${r.tep}, chạy ${r.dur}ms cảnh (khung cao ${r.khung}), lệch chân ${r.chan.toFixed(1)} px, còn sót ${r.con}`,
+        r.tep === tep && r.danh > 0 && r.dur >= r.danh && r.khung >= 2 && r.chan < 2 && r.con === 0,
+        `[${vp.name}] ${ten}: tờ ${r.tep}, danh ${r.danh}ms, chạy ${r.dur}ms cảnh (khung cao ${r.khung}), lệch chân ${r.chan.toFixed(1)} px, còn sót ${r.con}`,
       );
       const qua = tep === "kn-07" || tep === "kn-08";
       check(
         r.an > 0 === qua,
         `[${vp.name}] ${ten}: ${qua ? "có" : "không"} giấu người (${r.an} khung)`,
       );
-      if (process.env.TG_KN_DBG && qua) {
-        const dbg = (r.dbg || []).join(" ");
-        console.log(
-          `    [DBG ${ten}] an=${r.an} khung=${r.khung} postrender-mẫu alpha:frame = ${dbg}`,
-        );
-      }
       check(r.anTen > 0 === tep > "kn-10", `[${vp.name}] ${ten}: ẩn bảng tên ${r.anTen} khung`);
       check(r.lai, `[${vp.name}] ${ten}: xong thì người và bảng tên hiện lại`);
       if (tep < "kn-04")
