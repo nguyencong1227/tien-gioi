@@ -5512,6 +5512,7 @@ export class WorldScene extends Phaser.Scene {
       pins,
       compact: big && canvas.clientWidth < COMPACT_CANVAS_CSS_PX && !zoomedIn,
       markerOf: qLog && qCtx ? (npcId) => npcMarker(npcId, qLog, qCtx) : undefined,
+      openWaypoints: this.waypointIds,
     });
 
     // Quái đang sống và người chơi khác trong tầm nhìn: chỉ biết ở bản đồ mình đang đứng
