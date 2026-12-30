@@ -159,6 +159,16 @@ const CHO_BOSSES: Record<
       },
     },
   },
+  phuc_hai_giao: {
+    ten: "Phúc Hải Giao",
+    chieu: {
+      han_trieu: { name: "Hàn Triều Phúc Hải", shape: { t: "line", len: 500, w: 120 } },
+      long_tuc: { name: "Long Tức Phúc Hải", shape: { t: "ring", r0: 70, r: 240 } },
+      long_ngam: { name: "Giao Long Ngâm", shape: { t: "circleAt", at: "self", r: 100 } },
+      co_lan: { name: "Cổ Lân Hộ Thể", shape: { t: "buff", dmgTakenMult: 0.6, ms: 4000 } },
+      bang_lan: { name: "Băng Lân Phong Hải", shape: { t: "circleAt", at: "self", r: 180 } },
+    },
+  },
 };
 const chieuCua = (ma: string): Pick<BossSkill, "name" | "shape"> => {
   const v = CT_RIENG[ma]!;
@@ -366,6 +376,11 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
       "hai_ca_ngu_co/me_hon",
       "hai_ca_ngu_co/tho_tuc",
       "hai_ca_ngu_co/dam_sen",
+      "phuc_hai_giao/han_trieu",
+      "phuc_hai_giao/long_tuc",
+      "phuc_hai_giao/long_ngam",
+      "phuc_hai_giao/co_lan",
+      "phuc_hai_giao/bang_lan",
     ]);
   });
 
@@ -3596,5 +3611,84 @@ describe("Hải Ca Ngư Cơ (#3552): nét nhận dạng từng chiêu", () => {
         ),
       ).toBe(0);
     lapKin("CT-133");
+  });
+});
+
+describe("Phúc Hải Giao (#3552): nét nhận dạng từng chiêu", () => {
+  const xaNeo = (ma: string, k: number, f: Loc) => {
+    const [nx, ny] = CT_RIENG[ma]!.neo;
+    return loc(khung(ma, k), f).map(([x, y]) => Math.hypot(x - nx, y - ny));
+  };
+  /** Số góc (trên 72) có điểm thoả `f` ở cách neo từ `r0` tới `r1` px. */
+  const kinGoc = (ma: string, k: number, r0: number, r1: number, f: Loc) => {
+    const [nx, ny] = CT_RIENG[ma]!.neo;
+    const co = new Set<number>();
+    for (const [x, y] of loc(khung(ma, k), f)) {
+      const r = Math.hypot(x - nx, y - ny);
+      if (r >= r0 && r <= r1)
+        co.add(Math.floor(((Math.atan2(y - ny, x - nx) / Math.PI + 1) / 2) * 71.99));
+    }
+    return co.size;
+  };
+
+  it("CT-134 Hàn Triều: đàn cá chuồn lao dần tới cuối đường rồi lặn hết", () => {
+    const vay = mau(0xffdc90, 0xf0a044);
+    const x = [0, 1, 2, 3, 4].map((k) => {
+      const ds = loc(khung("CT-134", k), vay).map(([u]) => u);
+      return ds.reduce((t, v) => t + v, 0) / ds.length;
+    });
+    for (const k of [1, 2, 3, 4]) expect(x[k]!).toBeGreaterThan(x[k - 1]! + 20);
+    // vây không bị mép đường cắt cụt
+    for (const k of [1, 2, 3])
+      expect(dem(khung("CT-134", k), (c, a, u, y) => (y < 2 || y > 59) && vay(c, a, u, y))).toBe(0);
+    expect(dem(khung("CT-134", 6), ([c, , b], a) => a > 60 && c > 200 && b < 100)).toBe(0);
+  });
+
+  it("CT-135 Long Tức: vây xoè từ đỉnh sang hai bên, khung 2 khép kín vành, lòng vành trống", () => {
+    const goc = [0, 1, 2].map((k) => kinGoc("CT-135", k, 60, 100, (_c, a) => a > 100));
+    expect(goc[0]!).toBeLessThan(34);
+    expect(goc[1]!).toBeGreaterThan(goc[0]! + 15);
+    expect(goc[1]!).toBeLessThan(62);
+    expect(goc[2]!).toBe(72);
+    for (const k of [0, 2, 4])
+      expect(Math.min(...xaNeo("CT-135", k, (_c, a) => a > 0))).toBeGreaterThan(34);
+  });
+
+  it("CT-136 Giao Long Ngâm: vỏ ốc cuộn, bán kính mép ngoài giảm đều quanh vòng", () => {
+    const [nx, ny] = CT_RIENG["CT-136"]!.neo;
+    const vien: Loc = ([r, g, b], a) => a > 240 && r === 8 && g === 32 && b === 28;
+    const P = loc(khung("CT-136", 2), vien);
+    const mep = [0.3, 1.3, 2.3, 3.3, 4.3, 5.3].map((q) =>
+      Math.max(
+        ...P.filter(([x, y]) => {
+          const g = Math.atan2(y - ny, x - nx) + 0.5 + q;
+          return Math.abs(Math.atan2(Math.sin(g), Math.cos(g))) < 0.06;
+        }).map(([x, y]) => Math.hypot(x - nx, y - ny)),
+      ),
+    );
+    for (let i = 1; i < mep.length; i++) expect(mep[i]!, `góc ${i}`).toBeLessThan(mep[i - 1]! - 5);
+    expect(mep[0]! / mep[5]!).toBeGreaterThan(1.9);
+  });
+
+  it("CT-137 Cổ Lân: dải vảy cuốn lên cao dần, nửa sau tối hơn nửa trước, lặp kín", () => {
+    const cao = [0, 1, 2].map((k) =>
+      Math.min(...loc(khung("CT-137", k), (_c, a) => a > 150).map(([, y]) => y)),
+    );
+    expect(cao[1]!).toBeLessThan(cao[0]! - 12);
+    expect(cao[2]!).toBeLessThan(cao[1]! - 8);
+    expect(dem(khung("CT-137", 2), mau(0xffdc90))).toBeGreaterThan(60);
+    expect(dem(khung("CT-137", 2), (_c, a) => a > 165 && a < 185)).toBeGreaterThan(150);
+    lapKin("CT-137");
+  });
+
+  it("CT-138 Băng Lân: vảy băng lan từ thân ra tới mép, chỉ vảy vừa đông mới đặc, cuối thì vỡ thủng", () => {
+    const xa = [0, 1, 2, 3].map((k) => Math.max(...xaNeo("CT-138", k, (_c, a) => a > 100)));
+    for (const k of [1, 2, 3]) expect(xa[k]!).toBeGreaterThan(xa[k - 1]! + 5);
+    const dac = (k: number, r0: number, r1: number) =>
+      xaNeo("CT-138", k, (_c, a) => a > 200).filter((r) => r >= r0 && r < r1).length /
+      (r1 * r1 - r0 * r0);
+    expect(dac(2, 58, 68)).toBeGreaterThan(dac(2, 0, 30) * 2);
+    const phu = [4, 6].map((k) => dem(khung("CT-138", k), (_c, a) => a > 20));
+    expect(phu[1]!).toBeLessThan(phu[0]! * 0.7);
   });
 });

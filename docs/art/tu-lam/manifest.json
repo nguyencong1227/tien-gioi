@@ -4322,6 +4322,81 @@
         }
       ]
     },
+    "CT-134": {
+      "doi_tuong": "Phúc Hải Giao: Hàn Triều Phúc Hải (line)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-134/T.png",
+          "chu_thich": "Phúc Hải Giao: Hàn Triều Phúc Hải (line): VẼ RIÊNG: đàn cá chuồn ngọc xếp mũi tên rẽ triều lao dọc đường, vây hổ phách xoè, tới cuối thì lặn, nước toé (vẽ nửa cỡ)",
+          "co_goc": [256, 62],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-135": {
+      "doi_tuong": "Phúc Hải Giao: Long Tức Phúc Hải (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-135/T.png",
+          "chu_thich": "Phúc Hải Giao: Long Tức Phúc Hải (ring): VẼ RIÊNG: vây buồm hổ phách xoè từ đỉnh sang hai bên tới khép thành vành quạt kín, gốc lợp vảy ngọc, rồi rách tan (vẽ nửa cỡ)",
+          "co_goc": [242, 242],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-136": {
+      "doi_tuong": "Phúc Hải Giao: Giao Long Ngâm (circleAt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-136/T.png",
+          "chu_thich": "Phúc Hải Giao: Giao Long Ngâm (circleAt): VẼ RIÊNG: vỏ ốc anh vũ lớn cuộn quanh thân, vách ngăn sáng dần từ lòng ra miệng ốc, tiếng ngâm phả thành cung",
+          "co_goc": [204, 204],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-137": {
+      "doi_tuong": "Phúc Hải Giao: Cổ Lân Hộ Thể (buff)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-137/T.png",
+          "chu_thich": "Phúc Hải Giao: Cổ Lân Hộ Thể (buff): VẼ RIÊNG: một dải vảy cổ lợp mí cuốn xoắn ốc quanh thân từ đuôi lên đầu, ánh sáng trôi dọc dải, hết thì vảy rụng",
+          "co_goc": [118, 118],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-138": {
+      "doi_tuong": "Phúc Hải Giao: Băng Lân Phong Hải (circleAt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-138/T.png",
+          "chu_thich": "Phúc Hải Giao: Băng Lân Phong Hải (circleAt): VẼ RIÊNG: mặt biển đông thành vảy băng lợp mí lan từ thân ra, vảy vừa đông loé trắng, mép dựng vây băng rồi vỡ (vẽ nửa cỡ)",
+          "co_goc": [184, 184],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {
