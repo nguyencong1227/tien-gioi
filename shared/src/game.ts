@@ -2607,6 +2607,12 @@ export const MONSTER_CAP: Record<string, number> = {
   tram_uyen_lao_giao: 0,
   long_huyet_giao_vuong: 0,
   giao_hoang: 0,
+  // Năm trùm Hàn Giao Lĩnh (#3478 PR 2): CHƯA sinh ở đâu (lát đăng ký bản đồ `han_giao_linh` khai `monsterCap`); số 0 giữ cho `DEFAULT_MAP.monsterCap === MONSTER_CAP` và mọi quái có cap tra được
+  ngu_nhan_thong_linh: 0,
+  tran_uyen_giao: 0,
+  hai_ca_ngu_co: 0,
+  phuc_hai_giao: 0,
+  giao_thu_mo: 0,
   // Quái + trùm Hạt tộc của U Hồn Điện (#1663 lát 8-A): chưa sinh ở đâu (lát sau khai `monsterCap` của `u_hon_dien`)
   sa_hat: 0,
   me_hat_ve: 0,
