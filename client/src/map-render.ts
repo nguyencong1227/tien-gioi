@@ -432,6 +432,8 @@ export const MAP_COLORS = {
   elite: "#ff8a2b",
   npc: "#ffd74a",
   portal: "#a8ff78",
+  waypoint: "#38bdf8",
+  waypointClosed: "#6b7280",
   town: "#d94a4a",
   lair: "#c084fc",
   text: "#f6efdc",
@@ -445,6 +447,8 @@ export interface DrawBaseOptions {
   readonly big: boolean;
   /** Dấu nhiệm vụ trên NPC ("!" nhận được, "?" đang làm): chỉ dùng ở bản đồ lớn */
   readonly markerOf?: (npcId: string) => string | null;
+  /** Id điểm dịch chuyển đã mở; điểm chưa mở vẽ mờ (mục 131). */
+  readonly openWaypoints?: readonly string[];
   /**
    * Điểm CẦN KHÔNG BỊ NHÃN ĐÈ (mình, mục tiêu nhiệm vụ, đồng đội): toạ độ THẾ GIỚI (px) và bán kính chừa (điểm ảnh canvas). Nhãn nền được đặt
    * né các điểm này như né biểu tượng (nhãn cổng "Nam Môn Quan → ..." không còn đè lên mũi tên của mình khi đứng cạnh cổng lúc mới vào).
@@ -635,6 +639,30 @@ export function drawMapBase(
         [`→ ${p.toMapName}`],
       );
     }
+  }
+
+  // Điểm dịch chuyển (mục 131): ô vuông viền trắng, đã mở tô xanh lam, chưa mở tô xám
+  const wpR = (big ? 4.5 : 2.8) * u;
+  for (const w of ov.waypoints) {
+    const wx = v.ox + w.x * v.scale;
+    const wy = v.oy + w.y * v.scale;
+    const open = o.openWaypoints?.includes(w.id) ?? false;
+    ctx.fillStyle = open ? MAP_COLORS.waypoint : MAP_COLORS.waypointClosed;
+    ctx.fillRect(wx - wpR, wy - wpR, 2 * wpR, 2 * wpR);
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = u;
+    ctx.strokeRect(wx - wpR, wy - wpR, 2 * wpR, 2 * wpR);
+    obstacles.push({ x: wx - wpR, y: wy - wpR, w: 2 * wpR, h: 2 * wpR });
+    if (big && !o.compact)
+      label(
+        `waypoint:${w.id}`,
+        open ? w.name : `${w.name} (chưa mở)`,
+        wx,
+        wy,
+        wpR,
+        70,
+        open ? MAP_COLORS.waypoint : MAP_COLORS.text,
+      );
   }
 
   // NPC: chấm hoàng kim; bản đồ lớn thêm tên và dấu nhiệm vụ
