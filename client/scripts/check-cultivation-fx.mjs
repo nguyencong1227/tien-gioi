@@ -545,17 +545,41 @@ try {
     const kn = (js) =>
       evalJs(`new Promise((resolve) => {
         const sc = window.__scene, me = sc.state.players.get(sc.sid), root = sc.players.get(sc.sid).root;
-        const ten = sc.players.get(sc.sid).label, kq = { tep: "", chan: 0, hat: 0, khung: 0, an: 0, anTen: 0 }, t0 = sc.time.now;
+        const ten = sc.players.get(sc.sid).label, kq = { tep: "", chan: 0, hat: 0, khung: 0, dur: 0, an: 0, anTen: 0 }, t0 = sc.time.now;
         ${js};
-        const tick = () => {
-          const it = window.__kn.live[0];
+        // #3419: MỌI lấy mẫu phụ thuộc khung (tờ / khung cao nhất / lệch chân / ẩn bảng tên / hạt / giấu người) đều đọc MỖI KHUNG VẼ
+        // qua sự kiện postrender, KHÔNG theo requestAnimationFrame. Khung chậm (--slow-frame: busy-spin mỗi rAF) làm rAF thưa →
+        // tick() đọc it.frame / root.alpha thưa, bỏ lỡ KHUNG CAO NHẤT (khung 6-7) VÀ CỬA SỔ ẨN NGẮN ở đuôi hoạt ảnh
+        // (portalIn hide:[5,8): alpha=0 chỉ 3 khung; syncPlayers.setAlpha(0) đặt mỗi khung update, trước khi vẽ). Cả hai từng đỏ oan
+        // trên CI (vào cổng: "tới khung 4" và "giấu người 0 khung"). postrender phát mỗi khung vẽ NGAY SAU khi update đặt
+        // alpha/vị trí/bảng tên → không bỏ lỡ dù rAF thưa; gỡ khi moment xong.
+        const onFrame = () => {
+          // alpha===0 KHÔNG kèm điều kiện moment đang sống: khung rơi nặng (taskset 1 lõi) it.frame nhảy qua cửa sổ ẩn →
+          // alpha=0 bị đặt đúng khung moment KẾT THÚC (it đã mất); nếu gated trên it thì bỏ lỡ mẫu duy nhất. alpha===0 CHỈ do veil
+          // (portalIn/Out hide) đặt, nên các ca không giấu vẫn an=0 — không dương giả.
+          const it = window.__kn.live && window.__kn.live[0];
           if (it && !kq.tep) kq.tep = it.sheet.file;
-          if (it) { kq.khung = Math.max(kq.khung, it.frame); kq.chan = Math.max(kq.chan, Math.hypot(it.img.x - root.x, it.img.y - root.y - 8)); }
-          if (it && root.alpha === 0) kq.an++;
-          if (it && !ten.visible) kq.anTen++;
+          if (it) {
+            kq.khung = Math.max(kq.khung, it.frame);
+            kq.chan = Math.max(kq.chan, Math.hypot(it.img.x - root.x, it.img.y - root.y - 8));
+            if (!ten.visible) kq.anTen++;
+          }
           kq.hat = Math.max(kq.hat, sc.children.list.filter((c) => c.type === "ParticleEmitter").reduce((n, e) => n + e.getAliveParticleCount(), 0));
-          if ((it || !kq.tep) && sc.time.now - t0 < 4000) return void requestAnimationFrame(tick);
+          if (root.alpha === 0) kq.an++;
+          if (window.__knDbg) window.__knDbg.push(root.alpha + ":" + (it ? it.frame : "-"));
+        };
+        window.__knDbg = [];
+        sc.game.events.on("postrender", onFrame);
+        const tick = () => {
+          // Chỉ lo thời gian / kết thúc: rAF thưa KHÔNG sao vì mọi lấy mẫu đã ở postrender. Dừng khi moment hết VÀ đã có tờ, hết 4s cảnh.
+          if ((window.__kn.live[0] || !kq.tep) && sc.time.now - t0 < 4000) return void requestAnimationFrame(tick);
           kq.con = window.__kn.count + Object.keys(sc.textures.list).filter((k) => k.startsWith("kn:")).length;
+          // #3419: thời lượng moment theo ĐỒNG HỒ CẢNH (sc.time.now), KHÔNG theo số khung vẽ. Khung chậm / runner WebGL phần mềm
+          // (CI) nhảy delta → hoạt ảnh BỎ QUA khung (đo thấy khung 2→5→hết), nên "khung cao nhất" KHÔNG đáng tin; nhưng moment
+          // kết thúc khi since = sc.time.now - start >= count×ms nên thời lượng theo cảnh ~bất biến (~440ms với kn-07) dù nhảy khung.
+          kq.dur = Math.round(sc.time.now - t0);
+          sc.game.events.off("postrender", onFrame); // dừng mẫu mỗi khung vẽ
+          kq.dbg = window.__knDbg || [];
           requestAnimationFrame(() => requestAnimationFrame(() => { kq.lai = root.alpha > 0 && ten.visible; resolve(kq); }));
         };
         requestAnimationFrame(tick);
@@ -579,15 +603,23 @@ try {
       ["trả nhiệm vụ", "kn-12", `sc.momentQueue.push("questDone", sc.time.now)`],
     ]) {
       const r = await kn(js);
+      // #3419: đòi moment CHẠY ĐỦ thời lượng theo cảnh (bất biến dù nhảy khung), KHÔNG đòi khung cao nhất (jank bỏ qua khung).
+      // Ngưỡng 400ms < danh định ngắn nhất (kn-07: 8×55=440ms) nhưng >> moment hỏng/dừng sớm → có răng.
       check(
-        r.tep === tep && r.khung >= 6 && r.chan < 2 && r.con === 0,
-        `[${vp.name}] ${ten}: tờ ${r.tep}, tới khung ${r.khung}, lệch chân ${r.chan.toFixed(1)} px, còn sót ${r.con}`,
+        r.tep === tep && r.dur >= 400 && r.chan < 2 && r.con === 0,
+        `[${vp.name}] ${ten}: tờ ${r.tep}, chạy ${r.dur}ms cảnh (khung cao ${r.khung}), lệch chân ${r.chan.toFixed(1)} px, còn sót ${r.con}`,
       );
       const qua = tep === "kn-07" || tep === "kn-08";
       check(
         r.an > 0 === qua,
         `[${vp.name}] ${ten}: ${qua ? "có" : "không"} giấu người (${r.an} khung)`,
       );
+      if (process.env.TG_KN_DBG && qua) {
+        const dbg = (r.dbg || []).join(" ");
+        console.log(
+          `    [DBG ${ten}] an=${r.an} khung=${r.khung} postrender-mẫu alpha:frame = ${dbg}`,
+        );
+      }
       check(r.anTen > 0 === tep > "kn-10", `[${vp.name}] ${ten}: ẩn bảng tên ${r.anTen} khung`);
       check(r.lai, `[${vp.name}] ${ten}: xong thì người và bảng tên hiện lại`);
       if (tep < "kn-04")
