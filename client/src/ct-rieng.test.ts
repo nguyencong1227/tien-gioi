@@ -169,6 +169,15 @@ const CHO_BOSSES: Record<
       bang_lan: { name: "Băng Lân Phong Hải", shape: { t: "circleAt", at: "self", r: 180 } },
     },
   },
+  giao_thu_mo: {
+    ten: "Giao Thủ Mộ",
+    chieu: {
+      huc_mo: { name: "Húc Mộ", shape: { t: "charge", len: 340, w: 100 } },
+      tho_tuc: { name: "Hàn Giao Thổ Tức", shape: { t: "cone", r: 150, arc: (2 * Math.PI) / 3 } },
+      long_ngam: { name: "Giao Long Ngâm", shape: { t: "circleAt", at: "self", r: 100 } },
+      long_cot: { name: "Long Cốt Hộ Mộ", shape: { t: "buff", dmgTakenMult: 0.6, ms: 4000 } },
+    },
+  },
 };
 const chieuCua = (ma: string): Pick<BossSkill, "name" | "shape"> => {
   const v = CT_RIENG[ma]!;
@@ -381,6 +390,10 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
       "phuc_hai_giao/long_ngam",
       "phuc_hai_giao/co_lan",
       "phuc_hai_giao/bang_lan",
+      "giao_thu_mo/huc_mo",
+      "giao_thu_mo/tho_tuc",
+      "giao_thu_mo/long_ngam",
+      "giao_thu_mo/long_cot",
     ]);
   });
 
@@ -3690,5 +3703,70 @@ describe("Phúc Hải Giao (#3552): nét nhận dạng từng chiêu", () => {
     expect(dac(2, 58, 68)).toBeGreaterThan(dac(2, 0, 30) * 2);
     const phu = [4, 6].map((k) => dem(khung("CT-138", k), (_c, a) => a > 20));
     expect(phu[1]!).toBeLessThan(phu[0]! * 0.7);
+  });
+});
+
+describe("Giao Thủ Mộ (#3552): nét nhận dạng từng chiêu", () => {
+  const nga = mau(0xf0e4c0, 0xfffaea);
+  const dong = mau(0xffdc80, 0xd89030);
+
+  it("CT-139 Húc Mộ: hai cánh cửa đá nguyên khối có khe giữa, nứt dần rồi vỡ rời", () => {
+    const da: Loc = ([r, g, b], a) => a > 252 && Math.abs(r - g) < 16 && b > r && b - r < 24;
+    expect(dem(khung("CT-139", 3), (_c, a, x, y) => x > 170 && x < 180 && y === 46 && a > 0)).toBe(
+      0,
+    );
+    const nut = [0, 1, 3].map((k) =>
+      dem(khung("CT-139", k), (c, a, x, y) => x > 130 && da(c, a, x, y)),
+    );
+    for (const k of [1, 2]) expect(nut[k]!).toBeLessThan(nut[k - 1]! - 10);
+    // cửa nguyên là hai khối lớn; vỡ thì chỉ còn mảnh nhỏ
+    const khoi = [3, 5].map((k) => dem(khung("CT-139", k), (_c, a, x) => a > 180 && x > 172));
+    expect(khoi[0]!).toBeGreaterThan(200);
+    expect(khoi[1]!).toBeLessThan(khoi[0]! / 2);
+  });
+
+  it("CT-140 Thổ Tức: đàn dơi đông dần, bay ra xa dần, khung cuối rã hết", () => {
+    const [nx, ny] = CT_RIENG["CT-140"]!.neo;
+    const so = [0, 1, 2, 3].map((k) => loc(khung("CT-140", k), mau(0xf0e4c0)));
+    for (const k of [1, 2]) {
+      expect(so[k]!.length).toBeGreaterThan(so[k - 1]!.length);
+      const xa = (P: [number, number][]) =>
+        Math.max(...P.map(([x, y]) => Math.hypot(x - nx, y - ny)));
+      expect(xa(so[k]!)).toBeGreaterThan(xa(so[k - 1]!) + 15);
+    }
+    // sọ ngà tách rời nhau: đếm được cả đàn
+    expect(cum(so[2]!, 5).length).toBeGreaterThanOrEqual(10);
+    expect(dem(khung("CT-140", 5), (_c, a) => a > 140)).toBe(0);
+  });
+
+  it("CT-141 Giao Long Ngâm: xương hiện dần từ sọ tới đuôi, một sọ, giữa vòng trống", () => {
+    const n = CT_RIENG["CT-141"]!.neo[0];
+    const goc = [0, 1, 2].map((k) => {
+      const co = new Set<number>();
+      for (const [x, y] of loc(khung("CT-141", k), nga)) {
+        if (Math.abs(Math.hypot(x - n, y - n) - 58) < 8)
+          co.add(Math.floor(((Math.atan2(y - n, x - n) / Math.PI + 1) / 2) * 35.99));
+      }
+      return co.size;
+    });
+    expect(goc[0]!).toBeLessThan(18);
+    expect(goc[1]!).toBeGreaterThan(goc[0]! + 8);
+    expect(goc[2]!).toBeGreaterThanOrEqual(33);
+    expect(cum(loc(khung("CT-141", 2), mau(0xfffaea)), 60).length).toBe(1);
+    expect(dem(khung("CT-141", 2), (_c, a, x, y) => a > 0 && Math.hypot(x - n, y - n) < 30)).toBe(
+      0,
+    );
+  });
+
+  it("CT-142 Long Cốt: bốn cặp sườn đối xứng trồi dần thành lồng, chuông đồng đung đưa hai bên, lặp kín", () => {
+    const cao = [0, 1, 2].map((k) => Math.min(...loc(khung("CT-142", k), nga).map(([, y]) => y)));
+    for (const k of [1, 2]) expect(cao[k]!).toBeLessThan(cao[k - 1]! - 5);
+    // cắt ngang lưng chừng: sườn trái và phải tách rời, bụng lồng thoáng
+    const hang = day(118, (i) => [i, 62]);
+    expect(quang(khung("CT-142", 2), hang, (_c, a) => a > 150)).toBeGreaterThanOrEqual(4);
+    const chuong = [2, 3, 4, 5].map((k) => tb(loc(khung("CT-142", k), dong).map(([x]) => x)));
+    expect(Math.abs(chuong[0]! - chuong[2]!)).toBeLessThan(1);
+    expect(Math.abs(chuong[1]! - chuong[3]!)).toBeGreaterThan(3);
+    lapKin("CT-142");
   });
 });

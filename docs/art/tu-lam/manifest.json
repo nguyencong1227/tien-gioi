@@ -4397,6 +4397,66 @@
         }
       ]
     },
+    "CT-139": {
+      "doi_tuong": "Giao Thủ Mộ: Húc Mộ (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-139/T.png",
+          "chu_thich": "Giao Thủ Mộ: Húc Mộ (charge): VẼ RIÊNG: hai cánh cửa mộ đá đinh đồng bị ủi trước mũi, nứt dần rồi vỡ bung, sau lưng đất mộ cày hai luống, ma trơi tím",
+          "co_goc": [192, 92],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-140": {
+      "doi_tuong": "Giao Thủ Mộ: Hàn Giao Thổ Tức (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-140/T.png",
+          "chu_thich": "Giao Thủ Mộ: Hàn Giao Thổ Tức (cone): VẼ RIÊNG: hơi mộ lạnh thổi tung đàn dơi xương bay túa kín nón, càng xa càng lớn, rồi rã thành tro và mảnh cốt",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-141": {
+      "doi_tuong": "Giao Thủ Mộ: Giao Long Ngâm (circleAt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-141/T.png",
+          "chu_thich": "Giao Thủ Mộ: Giao Long Ngâm (circleAt): VẼ RIÊNG: bộ xương cổ long cuộn thành vòng quanh thân, hiện từ sọ tới đuôi, tiếng ngâm làm hàng sườn xoè rung",
+          "co_goc": [204, 204],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-142": {
+      "doi_tuong": "Giao Thủ Mộ: Long Cốt Hộ Mộ (buff)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-142/T.png",
+          "chu_thich": "Giao Thủ Mộ: Long Cốt Hộ Mộ (buff): VẼ RIÊNG: bốn cặp xương sườn khổng lồ trồi từ đất khép thành lồng, chuông đồng treo giữa đung đưa, lửa hồn chạy dọc sườn",
+          "co_goc": [118, 118],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {
