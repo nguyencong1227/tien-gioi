@@ -64,7 +64,7 @@ export const HINH_LINH_DUOC = [
         s.set(x, y, 0x8a5030);
         s.set(x + 1, y, 0x5c3220);
       }
-      s.rect(10, 20, 5, 1, 0x5c3220);
+      for (let x = 10; x < 15; x++) s.set(x, 20, 0x5c3220);
       taiNam(s, 16.5, 13.5, 5, 3.2);
       taiNam(s, 9.5, 7.5, 7.4, 4.8);
     },
@@ -108,7 +108,7 @@ export const HINH_LINH_DUOC = [
       for (let y = 8; y < 21; y++) s.set(y < 13 ? 11 : 12, y, 0x4a90a0);
       for (let k = 0; k < 4; k++) s.set(13 + k, 15 - k, 0x4a90a0);
       const C = { a: 0xffffff, b: 0xc8ecfc, c: 0x84c4ec, d: 0x4c90cc, e: 0xffe07c };
-      luoi(s, 6, 1, ["....a....", "...abb...", "...abc...", ".aabbcbb.", "abbbebbcc", ".bcbecbd.", "...bcc...", "..abdbc..", "..bc.cd.."], C); // prettier-ignore
+      luoi(s, 6, 2, ["....a....", "...abb...", "...abc...", ".aabbcbb.", "abbbebbcc", ".bcbecbd.", "...bcc...", "..abdbc..", "..bc.cd.."], C); // prettier-ignore
       luoi(s, 14, 8, ["...a...", "..abb..", "aabbbcc", ".bbebc.", "..bcd..", ".bc.cd."], C);
     },
   },
@@ -125,8 +125,8 @@ export const HINH_LINH_DUOC = [
       // bông nhỏ hai bên, rồi bông lớn đè lên với một khe tối quanh nó để ba bông không dính thành mảng
       const C = { a: 0xfff4b4, b: 0xf8cc44, c: 0xd8982c, d: 0xb06828, e: 0x7c4418, o: 0x5a3c10 };
       const nho = [".ab.bb.", "abobobc", "bbdddbc", ".odeeo.", "bbdeebc", "bcobocc", ".bc.cc."];
-      luoi(s, 1, 9, nho, C);
-      luoi(s, 16, 9, nho, C);
+      luoi(s, 2, 9, nho, C);
+      luoi(s, 15, 9, nho, C);
       elip(s, 11.5, 7, 6.4, 6.4, (a, b) => (b > 0.1 ? 0x3a2a0c : null));
       luoi(s, 6, 2, ["...aa.bb...", ".aaaboabbb.", ".aabbobbbc.", "aaobdddbobb", "abbddddebbc", ".oobdddeoo.", "abbdddeebbc", "bbobdeebocc", ".bbbbobbcc.", ".bbbcobccc.", "...cc.cc..."], C); // prettier-ignore
     },
@@ -136,7 +136,7 @@ export const HINH_LINH_DUOC = [
 /** Vẽ một icon lên `s` (24x24, đang trống). */
 export function veLinhDuoc(s, loai) {
   const h = HINH_LINH_DUOC[loai];
-  s.ellipse(12, 21, 7, 1.8, 0x000000, 70);
+  for (const [y, r] of [[20, 6], [21, 7], [22, 5]]) for (let x = 12 - r; x <= 12 + r; x++) s.set(x, y, 0x000000, 70); // prettier-ignore
   h.ve(s);
   vien(s, h.muc);
   return s;
