@@ -111,6 +111,7 @@ Từ mục 82 (Dev I tắt) quái mới do D / E / G thêm KHÔNG có hình riê
 - Lô 19 (#3552, CHỜ DUYỆT): CT-127..130 Trấn Uyên Giao (băng hồ xanh thẫm, sương trắng, hàn châu). Ba chiêu trùng tên với các trùm giao Triều Khư nên khác dáng: cành sương muối, mặt hồ nứt đôi, bông tuyết sáu cánh. CT-128, CT-130 vẽ nửa cỡ. Dấu trên hai vành CT-130 là vạch và chấm trang trí, không phải chữ.
 - Lô 20 (#3552, CHỜ DUYỆT): CT-131..133 Hải Ca Ngư Cơ (hồng sen, chàm, nước đầm lạnh). CT-131, CT-132 vẽ nửa cỡ; CT-133 có vòng lặp khung 2-5. Hạt vàng trên năm dòng CT-131 là hạt ngọc, không phải nốt nhạc hay chữ.
 - Lô 21 (#3552, CHỜ DUYỆT): CT-134..138 Phúc Hải Giao (thân ngọc bích, vây buồm hổ phách, băng hình vảy). Bốn chiêu trùng tên với các trùm giao khác nên khác dáng: đàn cá chuồn, vây xoè thành vành, vỏ ốc anh vũ, dải vảy xoắn ốc. CT-134, CT-135, CT-138 vẽ nửa cỡ; CT-137 bám trùm, có vòng lặp khung 2-5.
+- Lô 22 (#3552, CHỜ DUYỆT): CT-139..142 Giao Thủ Mộ (tím sẫm, cốt ngà, chuông đồng, đá mộ). CT-139, CT-142 bám trùm; CT-142 có vòng lặp khung 2-5. Hai chiêu trùng tên với các trùm giao khác nên khác dáng: đàn dơi mộ, bộ xương cổ long cuộn vòng.
 - Khi nối vào game: `neo`, `ti_le`, `bam`, `pha` hiện chỉ có ở `CT_RIENG` (manifest chỉ có `co_goc`, `so_khung`); phải xuất ra tệp dữ liệu cho client đọc, không suy từ chú thích. B đã đồng ý phóng x2 ở bậc Cao cho chiêu tầm lớn.
 
 ### Khoảnh khắc của nhân vật (#2895, mục 100.4): mã `KN-xx`
