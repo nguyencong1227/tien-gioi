@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { GameMap, T, TILE, type MapDef } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
 import { buildMapOverview } from "./map-overview";
+import { waypointLabel } from "./map-render";
 
 const N = 64;
 // viền đá, ruột toàn cỏ: không phụ thuộc địa hình sinh theo seed
@@ -53,8 +54,14 @@ describe("khu quái trên Sơn Hà Đồ khi bản đồ có vùng lõi", () => 
     const p = { id: "thu_a", name: "Trận Thử", x: 16 * TILE, y: 16 * TILE };
     expect(buildMapOverview(new GameMap(def({ waypoints: [p] }))).waypoints).toEqual([p]);
   });
+  it("nhãn (chưa mở) chỉ hiện khi biết danh sách đã mở", () => {
+    const w = { id: "thu_a", name: "Trận Thử" };
+    expect(waypointLabel(w, [])).toBe("Trận Thử (chưa mở)");
+    expect(waypointLabel(w, ["thu_a"])).toBe("Trận Thử");
+    expect(waypointLabel(w, undefined)).toBe("Trận Thử");
+  });
   it("cảnh truyền điểm đã mở cho lớp vẽ", () => {
     const src = readFileSync(new URL("./scenes/WorldScene.ts", import.meta.url), "utf-8");
-    expect(src).toMatch(/openWaypoints: this\.waypointIds,/);
+    expect(src).toMatch(/openWaypoints: here \? this\.waypointIds : undefined,/);
   });
 });
