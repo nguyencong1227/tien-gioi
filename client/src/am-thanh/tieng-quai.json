@@ -447,6 +447,9 @@
     "ngu_to_tan_tran": ["da", 0.7],
     "kiem_linh": ["da", 1.3],
     "cot_tuong": ["da", 1.18],
+    "boi_son_quy": ["da", 0.92],
+    "tran_mon_thach_tuong": ["da", 0.86],
+    "co_an_linh": ["da", 1.24],
     "doc_thiem": ["coc", 1],
     "hac_giao": ["giao", 0.86],
     "han_giao_au": ["giao", 1.28],
@@ -462,6 +465,7 @@
     "hai_u_linh": ["hon", 1],
     "van_kiem_oan_hon": ["hon", 0.78],
     "hao_quang_linh": ["hon", 1.25],
+    "han_son_quy": ["hon", 1.09],
     "tan_hon_yeu_hoang": ["hon", 0.7],
     "thien_han_vuong": ["hon", 0.84],
     "nga_quy": ["thi", 1.12],
@@ -503,6 +507,7 @@
     "vien_lao_to": ["vien", 0.78],
     "thinh_phap_vien_vuong": ["vien", 0.72],
     "doc_tuoc": ["chim", 1.1],
+    "liet_khong_ung": ["chim", 0.98],
     "tan_bang_lao_to": ["chim", 0.72]
   }
 }

@@ -2343,6 +2343,27 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     // Khai Thiên Nhất Quyền (vô sắc, quyền pháp hoang cổ một thức đấm thủng mây kiếp, khống chế; chiêu tồn kho ĐỢT 9 #2039): rơi hiếm từ Hà Giao hộ vệ bậc Luyện Hư
     { itemId: bookIdOf("khai_thien_quyen"), chance: 0.008, min: 1, max: 1 },
   ],
+  // Năm quái thường Hàn Giao Lĩnh (#3478 PR 1): CHƯA sinh. Bảng rơi TẠM chỉ đan cấp 3 có sẵn (cùng mẫu Triều Khư); nguyên liệu đặc thù hệ băng/thủy/kim + sách chiêu `reqRealm` 6 thêm khi đăng ký bản đồ `han_giao_linh` (`docs/QUAI_HAN_GIAO_LINH_DE_XUAT.md` mục 5).
+  boi_son_quy: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.05, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.04, min: 1, max: 1 },
+  ],
+  han_son_quy: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.06, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.05, min: 1, max: 1 },
+  ],
+  liet_khong_ung: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.06, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.05, min: 1, max: 1 },
+  ],
+  tran_mon_thach_tuong: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+  ],
+  co_an_linh: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+  ],
   // Quái Đại Thừa của Kiếm Trạch (#1703 lát 9-A1): CHƯA sinh. Bảng rơi TẠM chỉ có đan cấp 3 có sẵn; nguyên liệu khôi lỗi / âm binh / kiếm, bộ VIII và sách chiêu `reqRealm` 8 thêm ở các lát sau (`docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 5).
   am_binh: [
     { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },

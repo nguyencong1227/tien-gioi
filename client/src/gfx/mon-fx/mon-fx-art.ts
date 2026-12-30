@@ -22,13 +22,13 @@ const BOLT_SHEET: Readonly<Record<string, string>> = {
 
 /** Hệ đạn -> loài bắn nó. Ghi tay vì gói client không có `behavior` / `boltElement` (`build/strip-server-fields.ts`); test đối chiếu với luật bắn của máy chủ. */
 export const BOLT_KINDS: Readonly<Record<string, readonly string[]>> = {
-  kim: ["phong_nha", "kiem_linh", "hao_quang_linh", "thong_ty_vien"],
+  kim: ["phong_nha", "kiem_linh", "hao_quang_linh", "thong_ty_vien", "liet_khong_ung"],
   moc: ["vien_linh"],
   thuy: ["thanh_lan_xa"],
   hoa: ["huyet_anh", "huyen_ho"],
   tho: ["thinh_kinh_bach_vien"],
   phong: ["hac_phong_lang"],
-  bang: ["suong_ho"],
+  bang: ["suong_ho", "han_son_quy"],
   am: ["doc_thiem", "doc_tuoc", "huyet_mi", "huyet_sat_chan_truyen", "hai_u_linh", "tan_anh_lang"],
 };
 
@@ -76,6 +76,7 @@ export const MELEE_SHEETS: Readonly<
       "huyen_bang_giao",
       "han_giao_ho_ve",
       "tan_anh_giao",
+      "boi_son_quy",
     ],
   },
   "vq-03": {
@@ -115,6 +116,8 @@ export const MELEE_SHEETS: Readonly<
       "vien_con",
       "vien_tinh_anh",
       "bach_mi_vien_ton",
+      "tran_mon_thach_tuong",
+      "co_an_linh",
     ],
   },
   "vq-07": {
