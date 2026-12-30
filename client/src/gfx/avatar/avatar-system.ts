@@ -98,6 +98,12 @@ export const AVATAR_TIER_BUDGET: Readonly<
 // `seats` = số người cùng dùng hình ghép một lúc = SÁU người mỗi trang (chỗ ngồi của `AvatarController`, #2137). Cơ sở: mô phỏng đám đông 50 người đi lại đổi hướng + chém (`avatar-seats.test.ts`)
 // cho thấy mỗi trang 1008x512 chịu được 7-8 người, từ 16 chỗ ở 2 trang (32 ở 4 trang) hàng bắt đầu bị gỡ liên tục; Chrome thật (CPU 4x, 50 bot): không có chỗ ngồi thì bậc Thấp gỡ ~200 hàng / 10 s.
 // Sáu (không phải bảy) chừa dư cho người đứng im (`idle`) và các trạng thái hàng thật sẽ thêm. Ai ngoài số chỗ vẽ bản dựng sẵn (người xa nhất), không phải hình ghép chập chờn.
+/**
+ * Gói v2: BA người mỗi trang (bỏ qua `seats`). Trang v2 có 128 ô thay 200 và tám hướng tốn hàng hơn bốn, giữ 6 người / trang thì hàng bị gỡ liên tục (#2004: đo Chrome 55 / 125 / 68 hàng / 10 s);
+ * mô phỏng (`avatar-seats-v2.test.ts`) ở ba người / trang gỡ ít hơn 6 người / trang của v2 nhiều lần. Không tăng số trang được: VRAM bậc Thấp / Vừa đã sát trần (`check:budget`).
+ */
+export const AVATAR_V2_SEATS_PER_PAGE = 3;
+
 /** Người chưa có chỗ chỉ cướp được chỗ khi gần hơn người yếu nhất quá chừng này (px; `priority` của cảnh là -khoảng cách tới mình): 3 ô, chống đổi chỗ liên tục (45 -> 13 lần / phút ở mô phỏng). */
 export const AVATAR_SEAT_HYSTERESIS_PX = 96;
 
@@ -207,7 +213,7 @@ export class AvatarSystem {
       budgetMs: b.budgetMs,
       maxRows: b.maxRows,
       minUploadGapMs: b.uploadGapMs,
-      maxSeats: b.seats,
+      maxSeats: o.v2 ? b.maxPages * AVATAR_V2_SEATS_PER_PAGE : b.seats,
       seatHysteresis: AVATAR_SEAT_HYSTERESIS_PX,
       castRowsPerSec: b.castRowsPerSec,
     });
