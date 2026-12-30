@@ -17,7 +17,9 @@ import {
   doingSitGuidance,
   doingTinhToa,
   renderQuestTrackerView,
+  SitGuidanceLatch,
   SitInterruptWatcher,
+  SitIntroWatcher,
   SitStepWatcher,
 } from "./ui-quest-tracker";
 import { QUEST_KIND_BADGE, questKind, questReadyText } from "./quest-log";
@@ -58,6 +60,46 @@ describe("SitStepWatcher (báo xong bước đả tọa — mục 129 bước 3)
     const w = new SitStepWatcher();
     expect(w.update([])).toBe(false);
     expect(w.update([{ id: "nanh_soi_ren_kiem", step: 0, count: 0 }])).toBe(false);
+  });
+  it("KHÔNG báo lại khi sang kiếp mới: luân hồi đặt lại sổ nhiệm vụ về bước 0 rồi làm xong lần nữa — chỉ báo MỘT lần (mục 129 điểm 2)", () => {
+    const w = new SitStepWatcher();
+    // Kiếp 1: vào bước sit rồi xong
+    expect(w.update([{ id: "tinh_toa", step: 0, count: 5 }])).toBe(false);
+    expect(w.update([{ id: "tinh_toa", step: 1, count: 0 }])).toBe(true); // báo lần 1
+    // Kiếp 2: luân hồi đặt lại c.quests → tinh_toa về bước 0, ngồi xong lại
+    expect(w.update([])).toBe(false); // sổ trống (đang đặt lại)
+    expect(w.update([{ id: "tinh_toa", step: 0, count: 5 }])).toBe(false); // về bước sit
+    expect(w.update([{ id: "tinh_toa", step: 1, count: 0 }])).toBe(false); // KHÔNG báo lại kiếp 2
+  });
+});
+
+describe("SitIntroWatcher (câu giới thiệu cách ngồi — mục 129 bước 3 điểm 1)", () => {
+  it("true MỘT lần khi vừa vào bước đả tọa (tinh_toa bước 0), KHÔNG báo lại", () => {
+    const w = new SitIntroWatcher();
+    expect(w.update([])).toBe(false); // chưa có nhiệm vụ
+    expect(w.update([{ id: "tinh_toa", step: 0, count: 5 }])).toBe(true); // vừa vào bước sit → giới thiệu
+    expect(w.update([{ id: "tinh_toa", step: 0, count: 9 }])).toBe(false); // KHÔNG báo lại
+  });
+  it("KHÔNG báo nếu đã qua bước sit (vào phòng đã ở bước kế)", () => {
+    const w = new SitIntroWatcher();
+    expect(w.update([{ id: "tinh_toa", step: 1, count: 0 }])).toBe(false);
+  });
+  it("KHÔNG báo lại khi sang kiếp mới: tinh_toa trở lại bước 0 ở kiếp sau nhưng đã giới thiệu kiếp trước rồi (mục 129 điểm 2)", () => {
+    const w = new SitIntroWatcher();
+    expect(w.update([{ id: "tinh_toa", step: 0, count: 5 }])).toBe(true); // kiếp 1: giới thiệu
+    expect(w.update([])).toBe(false); // luân hồi đặt lại
+    expect(w.update([{ id: "tinh_toa", step: 0, count: 3 }])).toBe(false); // kiếp 2: KHÔNG giới thiệu lại
+  });
+});
+
+describe("SitGuidanceLatch (chặn lặp gợi ý khi sang kiếp — mục 129 bước 3 điểm 2)", () => {
+  it("hasCompleted sai khi chưa ngồi xong, đúng một lần complete() rồi luôn đúng", () => {
+    const l = new SitGuidanceLatch();
+    expect(l.hasCompleted).toBe(false);
+    l.complete();
+    expect(l.hasCompleted).toBe(true);
+    l.complete(); // gọi lại không ảnh hưởng
+    expect(l.hasCompleted).toBe(true);
   });
 });
 
@@ -353,13 +395,36 @@ describe("nối vào ui.ts (canh MÃ NGUỒN: hành vi thật do check-quest-log
     expect(ui).toMatch(/breakReadyWatcher\.update\(canBreak && doingTinhToa\(questLog\.active\)\)/);
   });
 
-  it("làm nổi nút Đả tọa #sk-med (chỉ lớp hint trên nút sẵn có, KHÔNG thêm phần tử bố cục) khi đang làm bước sit (mục 129 bước 3)", () => {
+  it("làm nổi nút Đả tọa #sk-med (chỉ lớp hint trên nút sẵn có, KHÔNG thêm phần tử bố cục) khi đang theo dõi bước sit, tắt theo latch + bỏ theo dõi (mục 129 bước 3)", () => {
     // Gợi ý 2a: highlight là lớp CSS trên nút #sk-med HIỆN CÓ — không tạo phần tử bố cục mới, nên không làm hỏng HUD ở điện thoại dọc / ngang.
+    // Gate theo `trackingQuestId === "tinh_toa"` (bỏ theo dõi = tắt, điểm 3) VÀ `!sitGuidanceLatch.hasCompleted` (đã ngồi xong kiếp trước = không lặp, điểm 2).
     expect(ui).toMatch(
-      /\$\("sk-med"\)\.classList\.toggle\("hint", doingSitGuidance\(questLog\.active\)\)/,
+      /\$\("sk-med"\)\.classList\.toggle\(\s*"hint",\s*doingSitGuidance\(questLog\.active\) &&\s*trackingQuestId === "tinh_toa" &&\s*!sitGuidanceLatch\.hasCompleted,?\s*\)/,
     );
     // Lớp pulse `#sk-med.hint` hiện trong style.css (giống `.sk.ready`), chạy cùng keyframes `pulse`.
     const css = readFileSync(new URL("style.css", import.meta.url), "utf-8");
     expect(css).toMatch(/#sk-med\.hint \{\s*animation: pulse /);
+  });
+
+  it("gợi ý chỉ hiện khi ĐANG THEO DÕI tinh_toa: bỏ theo dõi là tắt nhấp nháy + hết nhắc (tắt được — mục 129 điểm 3)", () => {
+    // Cả bốn gợi ý (nút, câu ngồi, nhắc ngồi lại, nhắc Đột phá) đều gate theo `trackingQuestId === "tinh_toa"` nên đổi theo dõi nhiệm vụ khác là tắt hết.
+    expect(ui).toMatch(/trackingQuestId === "tinh_toa" &&[\s\S]*!sitGuidanceLatch\.hasCompleted/s);
+    expect(ui).toMatch(/trackingQuestId === "tinh_toa" &&[\s\S]*sitIntroWatcher\.update/s);
+    expect(ui).toMatch(/trackingQuestId === "tinh_toa" &&[\s\S]*sitInterruptWatcher\.update/s);
+    expect(ui).toMatch(/trackingQuestId === "tinh_toa" &&[\s\S]*breakReadyWatcher\.update/s);
+  });
+
+  it("giới thiệu câu ngồi kèm phím (Z/4) khi vừa vào bước đả tọa, điện thoại chỉ hiện nút (mục 129 bước 3 điểm 1 + 5)", () => {
+    // PC ghi phím Z / 4; điện thoại (form=phone) chỉ hiện nút — KHÔNG ghi phím. Gate theo latch: đã ngồi xong kiếp trước thì khỏi giới thiệu lại.
+    expect(ui).toMatch(/sitIntroWatcher\.update\(questLog\.active\)/);
+    expect(ui).toMatch(/getDisplay\(\)\.form === "phone"/);
+    expect(ui).toMatch(/bấm Z \(hoặc 4\) để ngồi/);
+    expect(ui).toMatch(/chạm nút Đả tọa để ngồi/);
+  });
+
+  it("nhắc Đột phá chỉ ghi phím V khi có bàn phím, điện thoại chỉ hiện nút (mục 129 bước 3 điểm 5)", () => {
+    // Điện thoại: KHÔNG ghi "(phím V)"; máy tính: có ghi. Cả hai gate theo latch để không lặp khi sang kiếp.
+    expect(ui).toMatch(/chạm Đột phá để bước vào cảnh giới mới/);
+    expect(ui).toMatch(/bấm Đột phá \(phím V\) để bước vào cảnh giới mới/);
   });
 });
