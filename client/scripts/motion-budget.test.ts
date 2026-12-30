@@ -123,13 +123,7 @@ describe("motion-budget: hàm thuần", () => {
 describe("motion-budget: dữ liệu thật của repo", () => {
   it("mọi loài đã vẽ nhiều khung đều là loài có trong game, cỡ khung hợp lệ", () => {
     // Hàn Giao Lĩnh (mục 127): 5 quái thường đã có dữ liệu (#3478 PR 1) nên đã gỡ; còn 5 trùm chờ PR 2. Dữ liệu vào `MONSTERS` thì gỡ id khỏi đây và chạy `quai-khung:dong-goi`.
-    const choDuLieu = [
-      "ngu_nhan_thong_linh",
-      "tran_uyen_giao",
-      "hai_ca_ngu_co",
-      "phuc_hai_giao",
-      "giao_thu_mo",
-    ];
+    const choDuLieu: string[] = [];
     const ids = new Set(MONSTERS.map((m) => m.id));
     expect(
       choDuLieu.filter((id) => ids.has(id) || !(id in QUAI_KHUNG)),

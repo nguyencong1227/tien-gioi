@@ -24,6 +24,9 @@ export const HO_TRUM = {
       tram_uyen_lao_giao: { than: [75, 53], phong: 1 },
       long_huyet_giao_vuong: { than: [74, 67], phong: 1 },
       giao_hoang: { than: [88, 87], phong: 1 },
+      tran_uyen_giao: { than: [75, 104], phong: 1.5 },
+      phuc_hai_giao: { than: [120, 71], phong: 1.5 },
+      giao_thu_mo: { than: [121, 68], phong: 1.5 },
     },
   },
   soi: {
@@ -104,6 +107,8 @@ export const HO_TRUM = {
     trum: {
       thien_han_vuong: { than: [72, 63], phong: 1 },
       tan_bang_lao_to: { than: [93, 62], phong: 1 },
+      ngu_nhan_thong_linh: { than: [79, 96], phong: 1 },
+      hai_ca_ngu_co: { than: [101, 76], phong: 1 },
     },
   },
   yeu_hoang: {
