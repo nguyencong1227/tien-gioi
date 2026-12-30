@@ -14,6 +14,7 @@ import {
   type InvSlot,
   type ItemDef,
   type LifeInfo,
+  type ThanThucSyncMsg,
 } from "@tien-gioi/shared";
 import { sound } from "../audio";
 import { tapVerb } from "../dialog-opt";
@@ -30,6 +31,7 @@ import {
 import { withFocusKept } from "../panel-nav";
 import { applyRarityBadge, applyRarityText, rarityStyle } from "../rarity";
 import { lockIconSvg } from "../skill-icon";
+import { thanThucLines } from "../than-thuc-view";
 import { lifeLines } from "../tho-nguyen-view";
 import { $, onPress } from "../ui-util";
 
@@ -40,6 +42,8 @@ export interface CharPanelDeps {
   name: () => string;
   /** Thọ nguyên (#3350 lát 3): tuổi / thọ tối đa đã dọn sẵn, hoặc `null` khi cờ off / chưa có tin → panel không hiện gì. */
   life: () => LifeInfo | null;
+  /** Đoạt xá X6: phần cộng hai chỉ số, `null` khi chưa có tin. */
+  thanThuc: () => ThanThucSyncMsg | null;
   invSlots: () => readonly (InvSlot | null)[];
   previewId: () => string | null;
   setPreviewId: (id: string | null) => void;
@@ -70,6 +74,18 @@ function focusBagItemFor(slot: EquipSlot) {
     return;
   }
   deps.toast({ text: `Trong túi chưa có đồ cho ô ${EQUIP_SLOT_NAMES[slot]}`, tone: "info" });
+}
+
+/** Đổ từng dòng chữ vào khung; không có dòng nào thì ẩn khung. */
+function fillLines(box: HTMLElement, texts: readonly string[]) {
+  box.replaceChildren();
+  box.hidden = texts.length === 0;
+  for (const text of texts) {
+    const p = document.createElement("p");
+    p.className = "char-life-line";
+    p.textContent = text;
+    box.append(p);
+  }
 }
 
 function renderCharModalImpl() {
@@ -260,20 +276,8 @@ function renderCharModalImpl() {
 
   // Thọ nguyên (#3350 lát 3): tuổi / thọ tối đa + ghi chú mechanic, hiện dưới bảng chỉ số.
   // Chỉ hiện khi có tin (cờ `show` / `full`, `deps.life()` ≠ null); cờ off / chưa có tin → ẩn (`lifeLines` về mảng rỗng).
-  const lifeBox = $("char-life");
-  const lifeTexts = lifeLines(deps.life());
-  lifeBox.replaceChildren();
-  if (lifeTexts.length === 0) {
-    lifeBox.hidden = true;
-  } else {
-    lifeBox.hidden = false;
-    for (const text of lifeTexts) {
-      const p = document.createElement("p");
-      p.className = "char-life-line";
-      p.textContent = text;
-      lifeBox.append(p);
-    }
-  }
+  fillLines($("char-life"), lifeLines(deps.life()));
+  fillLines($("char-thuc-hai"), thanThucLines(deps.thanThuc(), currentRealm));
 
   // Danh sách trang bị trong túi để so sánh & mặc một chạm
   const bagList = $("char-bag-equips");

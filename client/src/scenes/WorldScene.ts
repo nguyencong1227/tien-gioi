@@ -327,6 +327,7 @@ import {
   WAYPOINT_MSG,
   type WaypointDef,
   type WaypointListMsg,
+  THAN_THUC_MSG,
 } from "@tien-gioi/shared";
 import { preloadAssets, makeTextures, dirFromAngle, TILESET_KEY, ATLAS_KEY } from "../textures";
 import { mapHint } from "../map-hint";
@@ -4524,6 +4525,7 @@ export class WorldScene extends Phaser.Scene {
     });
     // Thọ nguyên (#3350 lát 3): tin riêng `{age, max, stage}` gửi chủ (lát 2, `#3349`); tên tin `"life"` là hợp đồng — máy chủ gửi đúng tên này.
     reg("life", (m: unknown) => ui.onLife(m));
+    reg(THAN_THUC_MSG, (m: unknown) => ui.onThanThuc(m));
     reg("reborn", (m: RebornMsg) => {
       ui.showReborn(m.kiep);
       this.momentQueue.push("rebirth", this.time.now);
