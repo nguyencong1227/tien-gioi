@@ -35,6 +35,7 @@ import {
   AMBUSH_MSG,
   KY_NGO_MSG,
   THAN_THUC_MSG,
+  DONG_PHU_MSG,
   THE_CUC_MSG,
   THE_CUC_EVENTS,
   NET_MSG,
@@ -258,6 +259,8 @@ import { bossMovesOf } from "../systems/boss-config";
 import { lifeFlagFromEnv, sendLifeNow } from "../systems/tho-nguyen-msg";
 import { kyNgoRuntimeOf } from "../systems/ky-ngo-config";
 import { sendThanThuc } from "../systems/than-thuc";
+import { onDongPhu } from "../systems/dong-phu";
+import { dongPhuRuntimeOf } from "../systems/dong-phu-config";
 import { sendTheCuc } from "../systems/the-cuc";
 import { theCucOn } from "../systems/the-cuc-config";
 import { kyNgoLeave, kyNgoResend, onKyNgoChoose } from "../systems/ky-ngo";
@@ -446,6 +449,7 @@ export class WorldRoom extends Room<WorldState> {
         ambushState: (sid, msg) => this.sendTo(sid, AMBUSH_MSG.state, msg),
         kyNgoOffer: (sid, msg) => this.sendTo(sid, KY_NGO_MSG.offer, msg),
         thanThuc: (sid, msg) => this.sendTo(sid, THAN_THUC_MSG, msg),
+        dongPhu: (sid, msg) => this.sendTo(sid, DONG_PHU_MSG, msg),
         theCuc: (sid, msg) =>
           sid === null ? this.broadcast(THE_CUC_MSG, msg) : this.sendTo(sid, THE_CUC_MSG, msg),
         worldBoss: (sid, msg) => this.sendTo(sid, SOCIAL_MSG.worldBoss, msg),
@@ -480,6 +484,8 @@ export class WorldRoom extends Room<WorldState> {
     // Kỳ ngộ dọc đường (mục 121 B1) và đoạt xá (#3408): cả hai cờ mặc định TẮT (`ky-ngo-config.ts`)
     const kyNgo = kyNgoRuntimeOf(process.env);
     if (kyNgo) w.kyNgo = kyNgo;
+    // Bảng linh dược là dữ liệu của E (#3560); chưa có thì động phủ chưa bật được dù đặt cờ.
+    w.dongPhu = dongPhuRuntimeOf(process.env, []);
     // Thế cục (mục 121 B2): mặc định TẮT
     if (theCucOn(process.env)) w.theCuc = { events: THE_CUC_EVENTS };
     w.onArenaExit = (sid) => void this.exitArenaRoom(sid);
@@ -652,6 +658,7 @@ export class WorldRoom extends Room<WorldState> {
     this.on(AMBUSH_MSG.choose, (sid, m) => void onAmbushChoose(w, sid, m));
     this.on(AMBUSH_MSG.flee, (sid, m) => void onAmbushFlee(w, sid, m)); // bỏ chạy giữa trận (đấu trường)
     this.on(KY_NGO_MSG.choose, (sid, m) => onKyNgoChoose(w, sid, m));
+    this.on(DONG_PHU_MSG, (sid, m) => onDongPhu(w, sid, m));
     // Tông môn (docs/THIET_KE_TONG_MON.md): gắn với linh hồn, chung mọi phòng; thao tác bất đồng bộ (kho lưu)
     this.on(SECT_MSG.create, (sid, m) => void sectCreate(w, sid, m));
     this.on(SECT_MSG.invite, (sid, m) => void sectInvite(w, sid, m));
