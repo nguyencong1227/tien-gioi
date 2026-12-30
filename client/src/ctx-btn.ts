@@ -34,6 +34,13 @@ export function portalBtnText(gateName: unknown): CtxBtnText {
   return make(PORTAL_BTN_LABEL, "Đi qua", cleanName(gateName), "Đi qua cổng truyền tống");
 }
 
+export const WAYPOINT_BTN_LABEL = "Trận";
+
+/** Chữ cho nút dịch chuyển (chung chỗ với nút cổng) khi đứng ở điểm `name`. */
+export function waypointBtnText(name: unknown): CtxBtnText {
+  return make(WAYPOINT_BTN_LABEL, "Dịch chuyển từ", cleanName(name), "Dịch chuyển trong bản đồ");
+}
+
 /** Chữ cho nút "Nói chuyện" khi đứng gần NPC `npcName` (tên rỗng / sai kiểu: chữ chung). */
 export function talkBtnText(npcName: unknown): CtxBtnText {
   return make(TALK_BTN_LABEL, "Nói chuyện với", cleanName(npcName), "Nói chuyện");

@@ -46,6 +46,7 @@ import type {
   CosmeticNpcDef,
   LifeFlag,
   LifeInfo,
+  WaypointListMsg,
 } from "@tien-gioi/shared";
 import type { WorldState, Player } from "./schema";
 import type { SavedPlayer, QuestSave, LifeCounters, LimboRecord } from "./store";
@@ -227,6 +228,8 @@ export interface MonsterCtrl {
   damageBy: Map<string, number>;
   /** Phần lẻ của hồi khí huyết chưa đủ 1 đơn vị */
   hpFrac: number;
+  /** Chỉ số vùng mở rộng đã sinh ra con này (`GameMap.outerZones`, mục 131); trống là quái theo `monsterCap` */
+  outer?: number;
   /**
    * Số tick còn phải chờ tới lần áp bước di chuyển kế tiếp khi không có mục tiêu (lang thang, về nhà, ngủ):
    * quái chỉ dịch chuyển mỗi WANDER_STRIDE tick, xem systems/monsters.ts. Có mục tiêu thì luôn 0.
@@ -277,6 +280,8 @@ export interface MonsterAi {
 export interface WorldEvents {
   fx(msg: FxMsg): void;
   dmg(msg: DmgMsg): void;
+  /** Điểm dịch chuyển đã mở ở bản đồ này (mục 131), riêng cho chủ */
+  waypoints(sessionId: string, msg: WaypointListMsg): void;
   /**
    * Số sát thương gửi RIÊNG cho chủ (`sendTo`), không cho người đứng gần: dùng cho sát thương THEO GIÂY lên người (độc / bỏng / chảy máu). Client xử lý mỗi `dmg` trong
    * tầm nhìn bằng tiếng đánh + giật mình + chữ bay, nên nhịp dot của một người không được hiện thành "vừa bị đánh" ở màn hình người khác (và đỡ băng thông).

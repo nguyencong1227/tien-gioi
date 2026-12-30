@@ -2096,6 +2096,11 @@ html[data-form="phone"][data-orient="landscape"] #map-modal.sheet:not(.sheet-car
   animation: pulse 1.2s ease-in-out infinite;
   border-color: #ffe08a;
 }
+/* Hướng dẫn mục 129 (bước 3): nút Đả tọa nhấp nháy khi đang làm nhiệm vụ Tĩnh tọa dưỡng khí ở bước đả tọa — gợi ý người chơi ngồi tích tu vi. */
+#sk-med.hint {
+  animation: pulse 1.2s ease-in-out infinite;
+  border-color: #ffe08a;
+}
 .sk:active,
 .qslot:active,
 #btn-bag:active {
@@ -4501,6 +4506,15 @@ html[data-input="touch"] #set-prefer-row {
   color: #fff6dc;
   text-align: center;
 }
+.waypoint-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 45vh;
+  overflow-y: auto;
+  margin-bottom: 8px;
+}
+
 .travel-confirm-btns {
   display: flex;
   gap: 8px;

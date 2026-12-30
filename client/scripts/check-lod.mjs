@@ -365,7 +365,9 @@ async function main() {
       // 3) Bóng được VẼ thật: ở bậc Cao, bật / tắt riêng bóng của mình rồi đo độ sáng ngay dưới chân trên canvas WebGL
       const setMyShadow = async (on) => {
         await evalJs(
-          `(() => { const sc = window.__scene; const me = sc.players.get(sc.sid); me.shadowOn = true; me.shadow.setVisible(${on}); return 1; })()`,
+          // chỉ đo cái bóng: hình thân (vạt áo, giày) đè lên nó đổi theo đợt đồ hoạ nên làm trong suốt lúc đo
+          `(() => { const sc = window.__scene; const me = sc.players.get(sc.sid); me.shadowOn = true; me.shadow.setVisible(${on});
+            for (const o of me.root.list) if (o !== me.shadow) o.setAlpha?.(0); return 1; })()`,
         );
         await frames(3);
       };
@@ -386,6 +388,10 @@ async function main() {
       checkVp(
         l1 < l0 * 0.93,
         `bóng đốm được vẽ dưới chân: độ sáng ${l0.toFixed(0)} -> ${l1.toFixed(0)} (< 93 %)`,
+      );
+
+      await evalJs(
+        `(() => { const sc = window.__scene; const me = sc.players.get(sc.sid); for (const o of me.root.list) if (o !== me.shadow) o.setAlpha?.(1); return 1; })()`,
       );
 
       // 4) Bán kính nhãn tên theo hồ sơ: bot gần 300 px, bot xa 440 px

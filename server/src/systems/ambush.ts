@@ -517,6 +517,8 @@ export function trackAmbushWalk(w: World, sid: string, p: Player, c: PlayerCtrl)
 export function rollAmbush(w: World, sid: string, p: Player, c: PlayerCtrl): boolean {
   const rt = w.ambush;
   if (rt === null) return false;
+  // Khu mở rộng (mục 131) không có phục kích: ở đó `dangerAt` cao nhất mà bậc quái thì thấp
+  if (!w.map.inCore(p.x, p.y)) return false;
   if (rt.random() >= ambushRollP(w.map.dangerAt(p.x, p.y))) return false;
   if (ambushBlocked(w, sid) !== null) return false;
   const pick = pickAmbush(rt, w.map.def.id, stepOf(p.realm, p.tier));

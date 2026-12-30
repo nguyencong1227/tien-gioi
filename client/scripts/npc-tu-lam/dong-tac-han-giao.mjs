@@ -1,4 +1,4 @@
-// Động tác của NPC-68..71 (#3426, trại Hàn Giao Lĩnh), CHỜ DUYỆT, chưa vào game. Tệp này chỉ có DỮ LIỆU tư thế; nét vẽ theo tư thế ở `han-giao.mjs`.
+// Động tác của NPC-68..71 và NPC-73 (#3426, #3538, trại Hàn Giao Lĩnh), CHỜ DUYỆT, chưa vào game. Tệp này chỉ có DỮ LIỆU tư thế; nét vẽ theo tư thế ở `han-giao.mjs`.
 // Quy ước `P` như `dong-tac-npc.mjs`. Khung 0 của cả hai động tác là hình một khung nên nối vào nhau không giật.
 
 /** Gõ trượng: chân trượng [x, y], vảy sáng 0..1, các vòng băng [bán kính, độ đục] */
@@ -64,6 +64,18 @@ const CAN = [
   [[25.6, 23, 12, 9, 2], undefined],
   [[25.6, 23, -10, 10, 2], undefined],
   [[25.6, 24, 0, 9, 2], undefined],
+];
+
+/** Dâng châu tạ ơn: tay nâng châu, quầng sáng 0..1, vây đuôi quẫy lên, đầu [x, y], nhắm mắt */
+const TA_ON = [
+  null,
+  [[23, 27], 0.2, 0, [0, 1], true],
+  [[25.4, 23], 0.4, 1, [0, 1], false],
+  [[27, 19], 0.7, 2, [0, 0], false],
+  [[28, 15], 1, 3, [0, 0], false],
+  [[28, 16], 0.8, 1, [0, 0], false],
+  [[27, 20], 0.5, 2, [0, 0], false],
+  [[24.6, 24.6], 0.2, 1, [0, 0], false],
 ];
 
 export const NPC_DONG_TAC_HAN_GIAO = {
@@ -133,6 +145,19 @@ export const NPC_DONG_TAC_HAN_GIAO = {
           nham: f === 7,
           rieng: { can, roi },
         };
+      },
+    },
+  },
+  han_giao_giao_nhan_tu_do: {
+    ma: "NPC-73-DT",
+    ten: "Liên Châu đã tháo xích",
+    nghe: {
+      ten: "Dâng châu tạ ơn",
+      ms: 190,
+      khung(f) {
+        if (!TA_ON[f]) return {};
+        const [gat, sang, vay, dau, nham] = TA_ON[f];
+        return { dau, nham, bo: ["tayP"], rieng: { gat, sang, vay } };
       },
     },
   },

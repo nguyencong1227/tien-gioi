@@ -56,6 +56,9 @@ describe("kyNgoViolations", () => {
     ["Linh thạch lẻ", (e) => (e.choices[0].ok.coin = 1.5)],
     ["vật phẩm lạ", (e) => (e.choices[0].ok.itemId = "constructor")],
     ["quái lạ", (e) => (e.choices[0].fight = { monsterId: "constructor" })],
+    // Quái trùm trong `fight`: hợp lệ về mặt cấu trúc (có trong bảng) nhưng server `fightable()` từ chối => sự kiện bị loại ngầm.
+    // Răng: bỏ kiểm trùm trong `kyNgoViolations` thì ca này ĐỎ (0 lỗi). Refs #3470.
+    ["quái trùm", (e) => (e.choices[0].fight = { monsterId: "huyet_hai_lao_ma" })],
     ["đánh mà không có nhánh thua", (e) => delete e.choices[0].fail],
     [
       "mọi lựa chọn đều đòi chỉ số",
