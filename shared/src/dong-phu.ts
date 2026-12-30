@@ -140,3 +140,47 @@ export function linhDuocViolations(
   }
   return out;
 }
+
+/** Tên tin nhắn, hai chiều: client gửi `DongPhuRequest`, máy chủ trả `DongPhuView` cho riêng chủ. */
+export const DONG_PHU_MSG = "dongPhu";
+
+export type DongPhuRequest =
+  | { op: "state" }
+  | { op: "open" }
+  | { op: "plant"; plot: number; herbId: string }
+  | { op: "harvest"; plot: number };
+
+/** Kiểm ý định của client; `null` = bỏ qua. `herbId` còn phải tra bảng ở `dongPhuPlant`. */
+export function parseDongPhuRequest(raw: unknown): DongPhuRequest | null {
+  if (!raw || typeof raw !== "object") return null;
+  const { op, plot, herbId } = raw as Record<string, unknown>;
+  if (op === "state" || op === "open") return { op };
+  if (typeof plot !== "number" || !plotOk(plot)) return null;
+  if (op === "harvest") return { op, plot };
+  if (op === "plant" && typeof herbId === "string" && herbId.length <= 64)
+    return { op, plot, herbId };
+  return null;
+}
+
+export interface DongPhuView {
+  owned: boolean;
+  /** Đủ `DONG_PHU_PLOTS` phần tử khi đã mở, rỗng khi chưa. `ripeAt` là giờ máy chủ. */
+  plots: ({ herbId: string; ripeAt: number } | null)[];
+  harvestLeft: number;
+}
+
+export function dongPhuView(
+  rec: DongPhuRecord | undefined,
+  table: readonly LinhDuocDef[],
+  now: number,
+): DongPhuView {
+  if (!rec) return { owned: false, plots: [], harvestLeft: 0 };
+  return {
+    owned: true,
+    plots: rec.plots.map((p) => {
+      const ripeAt = dongPhuRipeAt(p, table);
+      return ripeAt === null ? null : { herbId: p!.herbId, ripeAt };
+    }),
+    harvestLeft: dongPhuHarvestLeft(rec, now),
+  };
+}
