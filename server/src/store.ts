@@ -1,5 +1,5 @@
 // Lưu nhân vật bằng file JSON (bản thử). M4 sẽ thay bằng PostgreSQL.
-import type { DongPhuRecord } from "@tien-gioi/shared";
+import type { DongPhuRecord, LinhThuRecord } from "@tien-gioi/shared";
 import type { KyNgoSave } from "./systems/ky-ngo";
 import type { ThanThucSave } from "./systems/than-thuc";
 import { promises as fs } from "node:fs";
@@ -90,6 +90,8 @@ export interface SavedPlayer {
   thanThuc?: ThanThucSave;
   /** Động phủ (mục 121 B3); giữ qua kiếp. Đọc bằng `sanitizeDongPhu` (systems/dong-phu.ts), không tin giá trị trong file. */
   dongPhu?: DongPhuRecord;
+  /** Linh thú (mục 121 B4); giữ qua kiếp. Đọc bằng `sanitizeLinhThu`, không tin giá trị trong file. */
+  linhThu?: LinhThuRecord;
   /** Lần đi qua cổng gần nhất (ms, `Date.now()`): hồi chiêu `TRAVEL_COOLDOWN_MS` tính qua cả các phòng */
   travelAt?: number;
   /** Id điểm dịch chuyển đã mở (mục 131); đọc bằng `systems/waypoint.ts`, không tin giá trị */

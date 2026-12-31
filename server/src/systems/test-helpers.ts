@@ -101,6 +101,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
   const kyNgoOffers: { sid: string; msg: KyNgoOfferMsg }[] = [];
   const thanThucs: { sid: string; msg: ThanThucSyncMsg }[] = [];
   const dongPhus: { sid: string; msg: DongPhuView }[] = [];
+  const linhThus: { sid: string; msg: unknown }[] = [];
   const worldBosses: { sid: string; msg: WorldBossMsg }[] = [];
   const finalChoiceStates: { sid: string; msg: FinalChoiceStateMsg }[] = [];
   const wardrobes: { sid: string; msg: WardrobeMsg }[] = [];
@@ -153,6 +154,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
       kyNgoOffer: (sid, msg) => kyNgoOffers.push({ sid, msg }),
       thanThuc: (sid, msg) => thanThucs.push({ sid, msg }),
       dongPhu: (sid, msg) => dongPhus.push({ sid, msg }),
+      linhThu: (sid, msg) => linhThus.push({ sid, msg }),
       worldBoss: (sid, msg) => worldBosses.push({ sid, msg }),
       finalChoiceState: (sid, msg) => finalChoiceStates.push({ sid, msg }),
       wardrobe: (sid, msg) => wardrobes.push({ sid, msg }),
@@ -202,6 +204,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
     kyNgoOffers,
     thanThucs,
     dongPhus,
+    linhThus,
     worldBosses,
     finalChoiceStates,
     wardrobes,

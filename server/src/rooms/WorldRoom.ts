@@ -36,6 +36,8 @@ import {
   KY_NGO_MSG,
   THAN_THUC_MSG,
   DONG_PHU_MSG,
+  LINH_THU_MSG,
+  LINH_THU,
   LINH_DUOC,
   THE_CUC_MSG,
   THE_CUC_EVENTS,
@@ -262,6 +264,8 @@ import { kyNgoRuntimeOf } from "../systems/ky-ngo-config";
 import { sendThanThuc } from "../systems/than-thuc";
 import { onDongPhu } from "../systems/dong-phu";
 import { dongPhuRuntimeOf } from "../systems/dong-phu-config";
+import { applyLinhThu, onLinhThu } from "../systems/linh-thu";
+import { linhThuRuntimeOf } from "../systems/linh-thu-config";
 import { sendTheCuc } from "../systems/the-cuc";
 import { theCucOn } from "../systems/the-cuc-config";
 import { kyNgoLeave, kyNgoResend, onKyNgoChoose } from "../systems/ky-ngo";
@@ -451,6 +455,7 @@ export class WorldRoom extends Room<WorldState> {
         kyNgoOffer: (sid, msg) => this.sendTo(sid, KY_NGO_MSG.offer, msg),
         thanThuc: (sid, msg) => this.sendTo(sid, THAN_THUC_MSG, msg),
         dongPhu: (sid, msg) => this.sendTo(sid, DONG_PHU_MSG, msg),
+        linhThu: (sid, msg) => this.sendTo(sid, LINH_THU_MSG, msg),
         theCuc: (sid, msg) =>
           sid === null ? this.broadcast(THE_CUC_MSG, msg) : this.sendTo(sid, THE_CUC_MSG, msg),
         worldBoss: (sid, msg) => this.sendTo(sid, SOCIAL_MSG.worldBoss, msg),
@@ -486,6 +491,8 @@ export class WorldRoom extends Room<WorldState> {
     const kyNgo = kyNgoRuntimeOf(process.env);
     if (kyNgo) w.kyNgo = kyNgo;
     w.dongPhu = dongPhuRuntimeOf(process.env, LINH_DUOC);
+    // Bảng loài còn rỗng thì linh thú tắt dù đặt cờ
+    w.linhThu = linhThuRuntimeOf(process.env, LINH_THU);
     // Thế cục (mục 121 B2): mặc định TẮT
     if (theCucOn(process.env)) w.theCuc = { events: THE_CUC_EVENTS };
     w.onArenaExit = (sid) => void this.exitArenaRoom(sid);
@@ -659,6 +666,7 @@ export class WorldRoom extends Room<WorldState> {
     this.on(AMBUSH_MSG.flee, (sid, m) => void onAmbushFlee(w, sid, m)); // bỏ chạy giữa trận (đấu trường)
     this.on(KY_NGO_MSG.choose, (sid, m) => onKyNgoChoose(w, sid, m));
     this.on(DONG_PHU_MSG, (sid, m) => onDongPhu(w, sid, m));
+    this.on(LINH_THU_MSG, (sid, m) => onLinhThu(w, sid, m));
     // Tông môn (docs/THIET_KE_TONG_MON.md): gắn với linh hồn, chung mọi phòng; thao tác bất đồng bộ (kho lưu)
     this.on(SECT_MSG.create, (sid, m) => void sectCreate(w, sid, m));
     this.on(SECT_MSG.invite, (sid, m) => void sectInvite(w, sid, m));
@@ -1034,6 +1042,7 @@ export class WorldRoom extends Room<WorldState> {
     this.world.interest.join(this.world, client.sessionId, client.view);
     this.state.online = this.state.players.size;
     sendInv(this.world, client.sessionId);
+    applyLinhThu(this.world, client.sessionId);
     sendQuests(this.world, client.sessionId);
     sendFinalChoiceState(this.world, client.sessionId, true); // chỉ khi đã chọn / được chọn: người chơi chưa tới chương 10 không tốn tin
     sendSkills(this.world, client.sessionId, true); // ÉP kèm `mastery` (`{}` nếu chưa có): client hiện thanh luyện 0 / N ngay, không đợi điểm đầu tiên (B, #1112)
