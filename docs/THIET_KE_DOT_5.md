@@ -47,7 +47,7 @@ Dùng chung khung và cờ với thú triều (`thu-trieu.ts`), chỉ khác:
 - **Thưởng** như thú triều (tối đa 2% thanh bậc và 20 Linh thạch, một lần mỗi linh hồn). Ngưỡng góp: sát thương bằng máu một con thường của loài đó.
 - Thủ vệ không rơi đồ, không cho tu vi. Hết giờ thì biến mất. **Chưa có vật phẩm "bảo vật"**: chờ D mô phỏng thu nhập.
 
-### B2.3 Lễ hội vùng (lát 1 hợp đồng và lát 2 máy chủ đã viết; bảng quầy còn rỗng)
+### B2.3 Lễ hội vùng (hợp đồng, máy chủ, dữ liệu 2 quầy và hộp cửa hàng đã vào main, theo cờ THE_CUC; còn chờ mô phỏng thu nhập của D)
 
 Hai lễ đã có lời báo (`le_te_quan` ở Uy Vân, `hoi_ruoc_than` ở Lạc Hà). Theo mục B2 ở trên: "NPC, cửa hàng tạm". Đợt đầu **không thêm NPC, hình, hay vật phẩm mới**.
 
