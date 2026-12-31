@@ -9,6 +9,11 @@ const herb = LINH_DUOC[0]!;
 /** DOM giả đủ dùng cho bảng (repo không cài jsdom). */
 class Node {
   id = "";
+  classes = new Set<string>();
+  classList = {
+    add: (c: string) => void this.classes.add(c),
+    remove: (c: string) => void this.classes.delete(c),
+  };
   className = "";
   textContent = "";
   onclick?: () => void;
@@ -61,7 +66,7 @@ function setup() {
       .all()
       .map((n) => n.textContent)
       .join(" ");
-  return { panel, sent, btn, buttons, acts, text };
+  return { panel, sent, body, btn, buttons, acts, text };
 }
 let current: DongPhuPanel | null = null;
 afterEach(() => current?.reset());
@@ -76,8 +81,10 @@ describe("bảng động phủ", () => {
     s.panel.on(view);
     s.panel.on(view);
     expect(s.buttons()).toHaveLength(1);
+    expect([...s.body.classes]).toEqual(["dong-phu-on"]); // CSS xếp menu 9 nút
     s.panel.reset();
     expect(s.btn()).toBeUndefined();
+    expect([...s.body.classes]).toEqual([]);
   });
 
   it("chưa mở: hiện giá và gửi `open`", () => {

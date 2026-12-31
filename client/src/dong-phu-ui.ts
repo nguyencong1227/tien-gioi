@@ -73,6 +73,7 @@ export class DongPhuPanel {
   reset(): void {
     this.close();
     this.button?.remove();
+    this.doc.body.classList.remove("dong-phu-on");
     this.button = null;
     this.view = null;
     live = false;
@@ -134,6 +135,7 @@ export class DongPhuPanel {
     b.onclick = () => (this.box ? this.close() : this.open());
     host.append(b);
     this.button = b;
+    this.doc.body.classList.add("dong-phu-on"); // CSS: menu 9 nút xếp như `final-choice-on` (style.css)
   }
 
   private render(): void {
