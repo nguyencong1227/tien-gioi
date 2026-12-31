@@ -8,6 +8,7 @@ import {
   type LeHoiShopDef,
   type TheCucMsg,
 } from "@tien-gioi/shared";
+import { linhThuEggHidden } from "./linh-thu-ui";
 
 let current: TheCucMsg = null;
 
@@ -32,7 +33,9 @@ export function shopEntries(
   table: readonly LeHoiShopDef[] = LE_HOI_SHOPS,
 ): ShopEntry[] {
   const sold = SHOP_BY_NPC[npcId]?.itemIds ?? [];
-  const out: ShopEntry[] = sold.map((itemId) => ({ itemId, price: buyPrice(itemId) }));
+  const out: ShopEntry[] = sold
+    .filter((itemId) => !linhThuEggHidden(itemId))
+    .map((itemId) => ({ itemId, price: buyPrice(itemId) }));
   if (current?.phase !== "dang_dien" || !current.quay) return out;
   for (const w of leHoiShopOf(current.id, npcId, table)?.wares ?? [])
     if (!sold.includes(w.itemId)) out.push({ itemId: w.itemId, price: w.price, limit: w.limit });
