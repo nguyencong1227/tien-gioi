@@ -10444,6 +10444,16 @@ body.in-arena .boss-bar {
   flex-wrap: wrap;
   gap: 6px;
 }
+.dong-phu-ico {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+}
+.dong-phu-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 .dong-phu-box button {
   min-height: 40px;
   padding: 6px 12px;
