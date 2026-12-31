@@ -48,6 +48,7 @@ import {
   linhThuBytesByTier,
   markBytesByTier,
   portalBytesByTier,
+  warnArtBytesByTier,
 } from "./check-perf-budget.mjs";
 import { MAP_CARDS } from "../src/map-card";
 import { GATE_LOW_FRAMES, GATE_MAP, GATE_SHEET } from "../src/gfx/dungeon-gate/gate-art";
@@ -774,6 +775,22 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     expect([b.low, b.mid]).toEqual([nua.w * nua.h * 4, nua.w * nua.h * 4]);
     expect([b.high, b.ultra]).toEqual([du.w * du.h * 4, du.w * du.h * 4]);
     expect(linhThuBytesByTier(path.join(ASSETS, "khong-co")).mid).toBe(0);
+  });
+
+  it("ảnh khe nứt báo đòn (`bao-truoc/`, #2942) tính riêng: bậc Thấp không nạp nên bằng 0", () => {
+    const names = calculateStaticTextureMemory(ASSETS).items.map((i) => i.name);
+    expect(names.some((n) => n.startsWith(`bao-truoc${path.sep}`))).toBe(false);
+    // hàm lấy tờ lớn nhất: thêm tệp thứ hai vào thư mục thì phải sửa phép tính
+    expect(fs.readdirSync(path.join(ASSETS, "bao-truoc"))).toEqual(["nut.png"]);
+    const b = 256 * 256 * 4;
+    expect(warnArtBytesByTier(ASSETS)).toEqual({ low: 0, mid: b, high: b, ultra: b });
+    // cảnh thật: chỗ nạp DUY NHẤT nằm sau điều kiện khác bậc Thấp
+    const src = fs.readFileSync(path.join(ASSETS, "../../src/scenes/WorldScene.ts"), "utf8");
+    expect(src.match(/loadWarnArt\(/g)).toHaveLength(1);
+    expect(src).toContain('if (getQuality().tier !== "low") loadWarnArt(this);');
+    // và được cộng vào ca xấu nhất theo bậc
+    const tinh = fs.readFileSync(path.join(import.meta.dirname, "check-perf-budget.mjs"), "utf8");
+    expect(tinh).toContain("(warnArt[t] ?? 0) +");
   });
 
   it("sinh vật nền và hạt thời tiết (#2901) được tính: theo loài của từng bản đồ, theo cỡ ảnh thật", () => {

@@ -475,11 +475,13 @@ export function calculateStaticTextureMemory(assetsDir) {
         // Linh thú (`linh-thu/`, #3504) tải lười, bậc Thấp và Vừa ít khung hơn: tính ở `linhThuBytesByTier`.
         // Dấu nhiệm vụ + quầng đồ rơi (`dau/`, #2941): bậc Thấp chỉ nạp dấu, nửa số khung: tính ở `markBytesByTier`.
         // Trận pháp (`fx-tran/`, #3508) tải lười, bậc Thấp / Vừa chỉ một tờ một khung: tính ở `tranPhapBytesByTier`.
+        // Khe nứt của vùng báo đòn (`bao-truoc/`, #2942): bậc Thấp không nạp, tính ở `warnArtBytesByTier`.
         // Hoa văn trận của thang hào nhoáng (`fx-bac/`, #2842) tải lười, chỉ bậc Cao trở lên: tính ở `tranBytesByTier`.
         if (
           ![
             "avatar",
             "avatar-v2",
+            "bao-truoc",
             "fx-hu",
             "fx-tr",
             "fx-ct",
@@ -927,6 +929,16 @@ export const DEFAULT_TRAN_PHAP_LIMITS = {
     ultra: { khung: true, tran: 3 },
   },
 };
+
+/**
+ * Bộ nhớ texture của ảnh khe nứt vùng báo đòn (`assets/bao-truoc/`, #2942): `WorldScene` chỉ gọi `loadWarnArt` từ bậc Vừa trở lên (test canh).
+ * @param {string} assetsDir
+ * @returns {Record<string, number>}
+ */
+export function warnArtBytesByTier(assetsDir) {
+  const b = maxSheetBytes(path.join(assetsDir, "bao-truoc"));
+  return { low: 0, mid: b, high: b, ultra: b };
+}
 
 /**
  * Bộ nhớ texture ca xấu nhất của trận pháp (`assets/fx-tran/`, #3508): tờ vật dựng dùng chung + `tran` tờ lớp đất lớn nhất (`<loại>.png` đủ khung, `<loại>-1.png` một khung).
@@ -1817,6 +1829,7 @@ export function checkPerfBudget(opts = {}) {
   const tru = dichChuyenBytesByTier(assetsDir);
   const mark = markBytesByTier(assetsDir);
   const linhThu = linhThuBytesByTier(assetsDir);
+  const warnArt = warnArtBytesByTier(assetsDir);
   const tran = tranBytesByTier(assetsDir);
   const tranPhap = tranPhapBytesByTier(assetsDir, budget.static.tranPhap);
   const moment = bossMomentBytesByTier(assetsDir);
@@ -1845,6 +1858,7 @@ export function checkPerfBudget(opts = {}) {
             (tru[t] ?? 0) +
             (mark[t] ?? 0) +
             linhThu[t] +
+            (warnArt[t] ?? 0) +
             (tran[t] ?? 0) +
             (tranPhap[t] ?? 0) +
             (moment[t] ?? 0) +
@@ -1874,6 +1888,7 @@ export function checkPerfBudget(opts = {}) {
     ctFx,
     portal,
     mark,
+    warnArt,
     packs,
     groundMbByTier,
     worstCaseTexture,
@@ -2014,7 +2029,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`\n5. Bộ nhớ Texture ca xấu nhất theo bậc đồ hoạ (Worst-case VRAM):`);
     for (const [tier, r] of Object.entries(res.worstCaseTexture.tiers)) {
       console.log(
-        `   ${r.ok ? "✓" : "✗"} Bậc ${tier}: ${r.totalMb} MB ở ${r.mapId} (Tĩnh: ${r.staticMb} MB + Gói: ${r.packMb} MB + Trang ghép ngoại hình: ${((res.avatar.pageBytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Kho tờ chiêu HU: ${((res.huFx.bytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Dấu trạng thái TR: ${((res.trFx.bytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Hình chiêu trùm CT: ${((res.ctFx.bytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Cổng: ${((res.portal[tier] ?? 0) / 1048576).toFixed(2)} MB + Dấu, quầng: ${((res.mark[tier] ?? 0) / 1048576).toFixed(2)} MB + Kỳ cảnh, cửa bí cảnh, đòn quái, sinh vật: ${r.mapOnlyMb} MB + Nền tự nhiên: ${res.groundMbByTier[tier] ?? 0} MB) / Ngân sách: <= ${r.limitMb} MB`,
+        `   ${r.ok ? "✓" : "✗"} Bậc ${tier}: ${r.totalMb} MB ở ${r.mapId} (Tĩnh: ${r.staticMb} MB + Gói: ${r.packMb} MB + Trang ghép ngoại hình: ${((res.avatar.pageBytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Kho tờ chiêu HU: ${((res.huFx.bytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Dấu trạng thái TR: ${((res.trFx.bytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Hình chiêu trùm CT: ${((res.ctFx.bytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Cổng: ${((res.portal[tier] ?? 0) / 1048576).toFixed(2)} MB + Dấu, quầng: ${((res.mark[tier] ?? 0) / 1048576).toFixed(2)} MB + Khe nứt báo đòn: ${((res.warnArt[tier] ?? 0) / 1048576).toFixed(2)} MB + Kỳ cảnh, cửa bí cảnh, đòn quái, sinh vật: ${r.mapOnlyMb} MB + Nền tự nhiên: ${res.groundMbByTier[tier] ?? 0} MB) / Ngân sách: <= ${r.limitMb} MB`,
       );
     }
 
