@@ -108,6 +108,58 @@ Ngoài các dòng của mục 7 (số đo chưa có ngân sách, ghi lại để
 
 **Giới hạn của phép đo này:** máy chủ đo (GPU thật RTX 5060, không phải điện thoại; GPU di động và canvas 2D trên điện thoại có thể chậm hơn nhiều, số "ghép CPU" có thể còn lệch nhiều hơn); máy chung nên các số đuôi (MAX, số hàng giữ) dao động giữa các lần đo; 50 bot giả đi theo quy luật cố định (không phải người thật). Cờ `AVATAR_LAYERS_DEFAULT` và `AVATAR8_DEFAULT` hiện đã BẬT mặc định trong game (`?avatar=cu` tắt, `?avatar8=0` về bản 1 bốn hướng).
 
+### 2.1c Mốc đo 20 người mỗi bản đồ TRƯỚC khi mở rộng (mục 131 điểm 6, #3575)
+
+Mốc đo chuẩn trước khi mở rộng diện tích bản đồ gấp 2,2–2,8 lần (Lạc Hà `96×96 → ~160×160` ô, các bản đồ khác `~128×112 → ~192×168` ô), gồm tải máy chủ đồng thời toàn bộ bản đồ thường (20 bot/bản đồ trong một tiến trình Colyseus thật trên cổng dev) và máy giả lập điện thoại bậc Thấp ở Lạc Hà Trấn 20 bot.
+
+<!-- PERF-M131:START -->
+**Mốc đo TRƯỚC khi mở rộng bản đồ** (ghi lúc `2026-12-31T01:33:28.449Z`, commit `3906e676b`; lệnh chạy lại duy nhất: `npm run perf:m131 -- --write`, dữ liệu thô: `docs/perf-m131-baseline.json`).
+
+#### 1. Tải máy chủ: 20 bot mỗi bản đồ thường, mọi bản đồ chạy đồng thời (1 tiến trình Colyseus thật)
+
+| Chỉ số máy chủ | Mốc hiện tại (TRƯỚC mở rộng) | Ghi chú |
+|---|---|---|
+| Quy mô chạy thật | **15 bản đồ × 20 bot = 300 bot** (990 quái) | Cổng dev `2587`, cửa sổ đo 15.3 s |
+| Tick tổng tiến trình (gom theo cửa sổ 50 ms) | TB **3.44 ms** / p95 **4.31 ms** / Max **5.45 ms** | 303 cửa sổ; ngân sách `< 10 ms` |
+| Tick từng phòng đơn lẻ | TB **0.23 ms** / p95 **0.38 ms** / Max **1.06 ms** | 4500 mẫu `WorldRoom.update` |
+| Byte patch mỗi client (TB toàn bộ 300 bot) | **99 byte/tick** (**1.94 KB/s**) | Đo trên byte WebSocket thực nhận |
+| RAM tiến trình (RSS) | Cơ sở 163.4 MB → đủ phòng 269.3 MB → cuối đo **291.1 MB** (+127.7 MB, ~8.5 MB/phòng) | V8 `heapUsed`: 92.7 MB |
+
+<details>
+<summary>Chi tiết từng bản đồ (15 bản đồ thường)</summary>
+
+| Bản đồ | Cỡ hiện tại (ô) | Số bot | Quái | Patch TB (byte/tick) | RX (KB/s) |
+|---|---|---:|---:|---:|---:|
+| Lạc Hà Trấn (`lac_ha`) | 96×96 | 20 | 88 | 137 | 2.67 |
+| Hắc Phong Cốc (`hac_phong`) | 128×96 | 20 | 62 | 101 | 1.97 |
+| Âm Sương Trạch (`am_suong`) | 128×112 | 20 | 66 | 102 | 1.99 |
+| Hàn Vân Lĩnh (`han_van`) | 128×128 | 20 | 62 | 98 | 1.91 |
+| Lang Hoang (`lang_hoang`) | 128×112 | 20 | 64 | 101 | 1.97 |
+| Uy Vân Kinh (`uy_van`) | 128×112 | 20 | 64 | 69 | 1.34 |
+| Triều Khư (`trieu_khu`) | 128×112 | 20 | 65 | 94 | 1.84 |
+| U Hồn Điện (`u_hon_dien`) | 128×112 | 20 | 64 | 107 | 2.1 |
+| Kiếm Trạch (`kiem_trach`) | 128×112 | 20 | 66 | 99 | 1.93 |
+| Thiên Môn Hạ (`thien_mon_ha`) | 128×112 | 20 | 65 | 101 | 1.97 |
+| Hồ Lâm Hải (`ho_lam_hai`) | 128×112 | 20 | 64 | 99 | 1.93 |
+| Ma Xà Hoang (`ma_xa_hoang`) | 128×112 | 20 | 64 | 95 | 1.86 |
+| U Hùng Lĩnh (`u_hung_linh`) | 128×112 | 20 | 65 | 96 | 1.87 |
+| Liệt Hổ Hoang (`liet_ho_hoang`) | 128×112 | 20 | 65 | 101 | 1.97 |
+| Linh Viên Sơn (`linh_vien_son`) | 128×112 | 20 | 66 | 87 | 1.71 |
+
+</details>
+
+#### 2. Máy giả lập điện thoại bậc Thấp ở Lạc Hà Trấn với 20 bot
+
+| Chỉ số client (`lac_ha`, `low`, CPU `4x`, `390×844` DPR 2, tải lạnh) | Mốc hiện tại (TRƯỚC mở rộng) | Ghi chú |
+|---|---|---|
+| Bộ dựng hình & vào thế giới (TTG) | GPU thật: NVIDIA GeForce RTX 5060 · TTG **1.5 s** | `?map=lac_ha&crowd=20&looks=many&visual=1&weather=1&fog=1&water=1` |
+| JS update p95 | **4.6 ms** (ngân sách `<= 9 ms`, FPS 54.3) | 20 bot đi lại / đổi hướng / chém 10 s |
+| Draw call (TB / p95) | **6.7 / 7** (trần bậc Thấp `<= 60`) | 545 khung có vẽ |
+| Bộ nhớ texture (VRAM ước tính) | **21.27 MB** (611 texture) | `atlas/sprite` 10.04 MB, `ground` 1.78 MB, `decor/scenery` 0.8 MB, `avatar-page` 4.12 MB, `other` 4.53 MB |
+| Dung lượng tải lần đầu (tải lạnh, nén gzip) | **2936.2 KB** (**2.87 MB**, 213 yêu cầu) | JS 649.9 KB (15), Ảnh 2013.1 KB (163), JSON 98.2 KB (29), CSS 31.8 KB, Font 115 KB |
+| JS Heap (trước / sau ép GC) | 74.2 MB / **45.4 MB** | Kho lớp 10.07/24 MB (169 tờ, bỏ 0) |
+<!-- PERF-M131:END -->
+
 ### 2.2 Thời gian vào thế giới trên mạng 4G giả lập (`timeToWorld4gMs`)
 
 > Thực nghiệm đo bằng `node client/scripts/measure-4g.mjs` theo thiết kế M7.15 (Issue #516, `THIET_KE_GIAO_DIEN_DO_HOA.md` mục 10.4).
