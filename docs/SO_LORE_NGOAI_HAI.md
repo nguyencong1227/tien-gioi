@@ -236,7 +236,7 @@
 | Địa danh biển (`bien`) | 11 | 0 | **11** | **DƯ** — A chốt biển nào làm bản đồ |
 | Địa danh đại dương (`dai_duong`) | 7 | 0 | **7** | **DƯ** |
 | Địa danh đảo (`dao`) | 13 (trừ Huyết Đảo = Bằng tộc) | 0 | **12** | **DƯ** — A chốt đảo nào |
-| Quái tên thật gắn biển đảo (`dia_hinh: hai_dao`) | **14** | 5 (tái dùng bản đồ khác) | **9** (KHÔNG tính `tieu_han_giao` chỉ ở glossary) | **DƯ** — quái nguyên gốc, KHÔNG mượn khung |
+| Quái tên thật gắn biển đảo (`dia_hinh: hai_dao`) | **14** | 5 (tái dùng bản đồ khác) | **9** (= 14 − 5, ĐÃ tính cả `tieu_han_giao` — loài này chỉ ở glossary, KHÔNG phải quái chơi được) | **DƯ** — quái nguyên gốc, KHÔNG mượn khung |
 | Trùm tên thật gắn biển đảo | **CÓ** (`han_uyen_bang_vuong` Hàn Uyên Bằng Vương cap 5 CHƯA dùng; `long_huyet_giao_vuong` Long Huyết Giao Vương ĐÃ dùng) | 1 | **1 chưa dùng** | **ĐỦ trùm** — Hàn Uyên Bằng Vương là ứng viên trùm chính |
 | Chiêu biển đảo | mượn chiêu loài quái THẬT đã chọn (Bằng / Quy / Giao / Ngư Nhân có chiêu riêng) | — | — | D ánh xạ chiêu của loài thật, KHÔNG mượn khung |
 
