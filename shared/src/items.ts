@@ -1660,9 +1660,9 @@ export const ITEMS: ItemDef[] = [
   ...OWNER_GEAR_ITEMS,
   // Kinh quyển của 12 chiêu (M7.4): dựng từ `SKILLS_M7` (`books.ts`)
   ...SKILL_BOOK_ITEMS,
-  // Trứng linh thú (mục 121 B4, #3599): sáu loài LT-01..06 (hình I vẽ), ấp theo giờ thật rồi cho ăn lớn (`linh-thu.ts`).
-  // CHƯA có nguồn rơi / bán (nguồn trứng là lát sau #3600, sau khi D mô phỏng) -> ghi ở `NGOAI_LE` (item-sources.ts).
-  // Vào ITEM_VALUE với giá 0 -> sellPrice 0 (không bán được); thức ăn là thảo dược ĐÃ CÓ; icon thật do Dev I vẽ (không còn bằng mã).
+  // Trứng linh thú (mục 121 B4, #3599 dữ liệu loài; #3624 nguồn rơi / bán): sáu loài LT-01..06 (hình I vẽ), ấp theo giờ thật rồi cho ăn lớn (`linh-thu.ts`).
+  // NGUỒN (#3624, theo `docs/LINH_THU_MO_PHONG.md` mục 2): LT-01..05 bán được (ITEM_VALUE > 0 -> sellPrice > 0) + rơi hiếm từ quái hợp cảnh giới;
+  // LT-06 (trung_bach_hac) KHÔNG bán, chỉ kỳ ngộ / sự kiện (chưa làm) -> giữ giá 0 + ở `NGOAI_LE` (item-sources.ts). Thức ăn là thảo dược ĐÃ CÓ; icon thật do Dev I vẽ.
   {
     id: "trung_bach_linh_ho",
     name: "Trứng Bạch Linh Hồ",
@@ -1852,14 +1852,21 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
   tho: [
     { itemId: "long_tho", chance: 0.5, min: 1, max: 2 },
     { itemId: "hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
+    // Trứng LT-01 Bạch Linh Hồ (mục 121 B4, #3624): rơi hiếm từ Linh Thố (quái bậc thấp nhất), bổ sung cho nguồn mua ở quầy
+    { itemId: "trung_bach_linh_ho", chance: 0.01, min: 1, max: 1 },
   ],
   lang: [
     { itemId: "nanh_soi", chance: 0.45, min: 1, max: 2 },
     { itemId: "hoi_huyet_dan", chance: 0.12, min: 1, max: 1 },
     { itemId: "hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
+    // Trứng linh thú Luyện Khí (mục 121 B4, #3624) rơi hiếm từ Hôi Lang: LT-02 Kim Mao Thử (chỉ rơi) + LT-03 Ngân Nguyệt Ấu Lang (cũng mua ở quầy)
+    { itemId: "trung_kim_mao_thu", chance: 0.008, min: 1, max: 1 },
+    { itemId: "trung_ngan_nguyet_au_lang", chance: 0.006, min: 1, max: 1 },
   ],
   ho: [
     { itemId: "da_ho", chance: 0.5, min: 1, max: 1 },
+    // Trứng LT-04 Bạch Văn Ấu Hổ (mục 121 B4, #3624): rơi RẤT HIẾM từ Hắc Hổ (quái Trúc Cơ), chỉ có từ săn quái bậc này
+    { itemId: "trung_bach_van_au_ho", chance: 0.003, min: 1, max: 1 },
     { itemId: "hoi_huyet_dan", chance: 0.2, min: 1, max: 2 },
     { itemId: "hoi_linh_dan", chance: 0.15, min: 1, max: 2 },
     { itemId: "tu_khi_dan", chance: 0.01, min: 1, max: 1 },
@@ -1880,6 +1887,8 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
   ],
   mang: [
     { itemId: "vay_mang", chance: 1, min: 2, max: 4 },
+    // Trứng LT-05 Thanh Ngọc Linh Xà (mục 121 B4, #3624): rơi HIẾM từ Xích Mãng (trùm Trúc Cơ); loài cao, mục tiêu dài hạn
+    { itemId: "trung_thanh_ngoc_linh_xa", chance: 0.002, min: 1, max: 1 },
     // 0.6 x 1-2 -> 0.3 x 1 (M6, #403): đan là phần thưởng hiếm, không phải nguồn tu vi chính của người Kim Đan săn Xích Mãng
     { itemId: "tu_khi_dan", chance: 0.3, min: 1, max: 1 },
     { itemId: "hoi_huyet_dan", chance: 1, min: 2, max: 3 },

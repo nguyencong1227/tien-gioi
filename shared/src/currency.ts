@@ -132,13 +132,16 @@ export const ITEM_VALUE: Record<string, number> = {
   linh_xa_chau: 160,
   // Xà Quân Nghịch Lân: vật chứng nhiệm vụ, giá trị 0 = KHÔNG bán được (như van_tuong_ho_dien); ITEM_VALUE vẫn KHAI khoá (currency.test.ts + data-integrity.test.ts).
   xa_quan_nghich_lan: 0,
-  // Sáu trứng linh thú (mục 121 B4, #3599): giá trị 0 = KHÔNG bán được (sellPrice 0), nguồn rơi / bán là việc sau #3600 —
-  // tiền lệ van_tuong_ho_dien / xa_quan_nghich_lan (ITEM_VALUE vẫn KHAI khoá, giá >= 0; currency.test.ts + data-integrity.test.ts bắt mọi vật phẩm đều có khoá).
-  trung_bach_linh_ho: 0,
-  trung_kim_mao_thu: 0,
-  trung_ngan_nguyet_au_lang: 0,
-  trung_bach_van_au_ho: 0,
-  trung_thanh_ngoc_linh_xa: 0,
+  // Sáu trứng linh thú (mục 121 B4, #3624 — nguồn theo `docs/LINH_THU_MO_PHONG.md` mục 2, chốt A ở #3599):
+  // năm loài LT-01..05 BÁN ĐƯỢC (ITEM_VALUE > 0 -> sellPrice > 0, NPC thu mua); LT-06 (trung_bach_hac) KHÔNG bán thẳng
+  // (chỉ kỳ ngộ / sự kiện, chưa làm — giữ giá 0, ở NGOAI_LE). Giá trị gốc neo sao cho GIÁ MUA (= ITEM_VALUE x BUY_MARKUP 2)
+  // đúng đề xuất mô phỏng: LT-01 300 / LT-02 800 / LT-03 2000 / LT-04 6000 / LT-05 15000 LT. Mua rồi bán lại luôn lỗ (buy 2x, sell 0.5x).
+  // tiền lệ van_tuong_ho_dien / xa_quan_nghich_lan (ITEM_VALUE KHAI khoá, giá >= 0; currency.test.ts + data-integrity.test.ts bắt mọi vật phẩm đều có khoá).
+  trung_bach_linh_ho: 150,
+  trung_kim_mao_thu: 400,
+  trung_ngan_nguyet_au_lang: 1000,
+  trung_bach_van_au_ho: 3000,
+  trung_thanh_ngoc_linh_xa: 7500,
   trung_bach_hac: 0,
   // Nguyên liệu Hùng tộc (#2526 lát Hùng-A3): giá ĐÚNG BẰNG nguyên liệu Hàn Vân cùng nhịp (tượng cốt / độc tước nang)
   hung_bi: 180,
@@ -229,9 +232,16 @@ export interface ShopDef {
  */
 export const SHOPS: ShopDef[] = [
   // + kinh quyển chiêu CƠ BẢN (M7.4, `SHOP_BOOK_IDS`: độ hiếm <= 1, cảnh giới Luyện Khí) để người mới mua ngay ở trấn; chiêu cao cấp chỉ rơi từ quái / trùm
-  { npcId: "duoc_su", itemIds: ["hoi_huyet_dan", "hoi_linh_dan", ...SHOP_BOOK_IDS] },
+  // + hai trứng linh thú bán được ở quầy (mục 121 B4, #3624): LT-01 Bạch Linh Hồ (rẻ, người mới) và LT-03 Ngân Nguyệt Ấu Lang (chỗ xả tiền giữa game)
+  {
+    npcId: "duoc_su",
+    itemIds: ["hoi_huyet_dan", "hoi_linh_dan", "trung_bach_linh_ho", "trung_ngan_nguyet_au_lang", ...SHOP_BOOK_IDS],
+  },
   // Lái buôn ở Thanh Lộ Trạm (Hắc Phong Cốc): cùng hàng và cùng giá với Lão Dược Sư, để săn xa vẫn mua / bán được tại chỗ
-  { npcId: "lai_buon", itemIds: ["hoi_huyet_dan", "hoi_linh_dan", ...SHOP_BOOK_IDS] },
+  {
+    npcId: "lai_buon",
+    itemIds: ["hoi_huyet_dan", "hoi_linh_dan", "trung_bach_linh_ho", "trung_ngan_nguyet_au_lang", ...SHOP_BOOK_IDS],
+  },
   // Lái buôn Vọng Sương (Âm Sương Trạch, M6 #404): thêm đan cấp 2 (chỗ xả Linh thạch cho người Kim Đan); vẫn KHÔNG bán `tu_khi_dan` và trang bị
   {
     npcId: "lai_buon_suong",
