@@ -90,11 +90,11 @@ export class PhuTroi {
   }
 
   /** Mỗi khung hình. `depth` (lớp trên cùng): ngay dưới lớp ánh sáng của bản đồ. `mep`: có vẽ mép tối không (bậc Thấp bỏ cho nhẹ). */
-  step(msg: TheCucMsg, mapId: string, now: number, deltaMs: number, depth: number, mep: boolean): void {
+  step(msg: TheCucMsg, mapId: string, now: number, deltaMs: number, depth: number, mep: boolean, nhuom = true): void {
     const c = this.chuyen;
     c.step(phuCan(msg, mapId), now, deltaMs);
     const cam = this.scene.cameras.main;
-    const r = c.loai && c.muc > 0 ? lightRect(cam.width, cam.height, cam.displayWidth, cam.displayHeight) : null;
+    const r = nhuom && c.loai && c.muc > 0 ? lightRect(cam.width, cam.height, cam.displayWidth, cam.displayHeight) : null;
     if (!r || !c.loai) return this.destroy();
     const p = PHU[c.loai];
     const mau = mauHaiLop(p, c.muc);
@@ -110,6 +110,11 @@ export class PhuTroi {
     this.vien ??= this.them(VIGNETTE_KEY);
     this.vien.setTint(p.vien).setAlpha(p.mep * c.muc).setDepth(depth + 0.5).setPosition(r.x, r.y).setDisplaySize(r.w, r.h);
   } // prettier-ignore
+
+  /** Mức phủ hiện tại nếu trời đang mang màu của `loai`, để hình khác lên xuống cùng nhịp. */
+  muc(loai: PhuLoai): number {
+    return this.chuyen.loai === loai ? this.chuyen.muc : 0;
+  }
 
   private them(key: string): Phaser.GameObjects.Image {
     ensureLightTextures(this.scene);

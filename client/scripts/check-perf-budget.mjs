@@ -470,6 +470,7 @@ export function calculateStaticTextureMemory(assetsDir) {
         // Cổng theo vùng (`cong/`, #2941): mỗi lúc chỉ một tờ, bậc Thấp nửa số khung: tính ở `portalBytesByTier`.
         // Kỳ cảnh (`ky-canh/`, #2964) chỉ nạp ở bản đồ của nó, bậc Thấp không nạp: tính theo bản đồ ở `mapOnlyBytes`.
         // Khu dân cư (`khu-dan-cu/`, #3175) chỉ nạp ở bản đồ của nó, bậc Thấp nạp tờ chính: cũng ở `mapOnlyBytes`.
+        // Thế cục (`the-cuc/`, #3495) tải lười khi sự kiện diễn ra ở bản đồ đang đứng: tính ở `theCucBytesByTier`.
         // Dấu nhiệm vụ + quầng đồ rơi (`dau/`, #2941): bậc Thấp chỉ nạp dấu, nửa số khung: tính ở `markBytesByTier`.
         // Hoa văn trận của thang hào nhoáng (`fx-bac/`, #2842) tải lười, chỉ bậc Cao trở lên: tính ở `tranBytesByTier`.
         if (
@@ -485,6 +486,7 @@ export function calculateStaticTextureMemory(assetsDir) {
             "dau",
             "ky-canh",
             "khu-dan-cu",
+            "the-cuc",
             "mon-fx",
             "sinh-vat",
             "npc-dt",
@@ -797,6 +799,21 @@ function withCritters(byMap) {
     out[id] = { low: o.low, mid: o.mid + b, high: o.high + b, ultra: o.ultra + b };
   }
   return out;
+}
+
+/**
+ * Bộ nhớ texture của thế cục (`assets/the-cuc/`, #3495). Tính cho mọi bản đồ và mọi bậc: lịch sự kiện đổi được, tờ sát khí nhỏ nên bậc nào cũng nạp đủ.
+ * @param {string} assetsDir
+ * @returns {Record<string, number>}
+ */
+export function theCucBytesByTier(assetsDir) {
+  const dir = path.join(assetsDir, "the-cuc");
+  let b = 0;
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
+    const d = f.endsWith(".png") ? readPngDimensions(fs.readFileSync(path.join(dir, f))) : null;
+    if (d) b += d.width * d.height * 4;
+  }
+  return { low: b, mid: b, high: b, ultra: b };
 }
 
 /** Số hàng giữ trong bộ nhớ của từng quầng (`HALO_ART[].rows` ở `gfx/mark/mark-art.ts`; test canh); tờ không có ở đây giữ cả khung. */
@@ -1680,6 +1697,7 @@ export function checkPerfBudget(opts = {}) {
   const groundMbByTier = budget.static.ground?.maxMbByTier ?? {};
   const portal = portalBytesByTier(assetsDir);
   const mark = markBytesByTier(assetsDir);
+  const theCuc = theCucBytesByTier(assetsDir);
   const tran = tranBytesByTier(assetsDir);
   const moment = bossMomentBytesByTier(assetsDir);
   const kn = playerMomentBytesByTier(assetsDir);
@@ -1705,6 +1723,7 @@ export function checkPerfBudget(opts = {}) {
             (ctFx.bytesByTier[t] ?? 0) +
             (portal[t] ?? 0) +
             (mark[t] ?? 0) +
+            (theCuc[t] ?? 0) +
             (tran[t] ?? 0) +
             (moment[t] ?? 0) +
             (kn[t] ?? 0) +

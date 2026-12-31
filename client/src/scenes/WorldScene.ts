@@ -10,7 +10,7 @@ import { fxTuLam } from "../gfx/fx/fx-variant";
 import { veVetChemGoc, veVetChemTuLam } from "../gfx/fx/vet-chem";
 import { KyNgoBox } from "../ky-ngo-ui";
 import { resetTheCuc, setTheCuc, theCucNow } from "../the-cuc-state";
-import type { PhuTroi } from "../gfx/the-cuc/phu-troi";
+import type { TheCucCanh } from "../gfx/the-cuc/the-cuc-canh";
 import { DongPhuPanel } from "../dong-phu-ui";
 import {
   PIP_ROW_Y,
@@ -1317,8 +1317,8 @@ export class WorldScene extends Phaser.Scene {
       this.scale.off("resize", this.applyCameraFrame, this);
       offQuality();
       this.critters.destroy();
-      this.phuTroi?.destroy();
-      this.phuTroi = undefined;
+      this.theCucCanh?.destroy();
+      this.theCucCanh = undefined;
       this.unregisterRendererStat?.();
       this.unregisterRendererStat = undefined;
       this.avatar?.destroy();
@@ -1584,26 +1584,35 @@ export class WorldScene extends Phaser.Scene {
     this.lightLayoutKey = ""; // đặt lại kích thước ở khung kế
   }
 
-  /** Màu trời của thế cục (#3495): nạp khi có tin đầu tiên của phòng. */
-  private phuTroi?: PhuTroi;
-  private phuDangNap = false;
+  /** Hình thế cục (#3495): nạp khi có tin đầu tiên của phòng. */
+  private theCucCanh?: TheCucCanh;
+  private theCucDangNap = false;
   private vaoPhongLuc = 0;
-  private napPhuTroi() {
-    if (this.phuTroi || this.phuDangNap || !theCucNow()) return;
-    this.phuDangNap = true;
-    import("../gfx/the-cuc/phu-troi")
-      .then(({ PhuTroi }) => {
-        if (this.sys.isActive()) this.phuTroi = new PhuTroi(this, this.vaoPhongLuc);
+  private napTheCucCanh() {
+    if (this.theCucCanh || this.theCucDangNap || !theCucNow()) return;
+    this.theCucDangNap = true;
+    import("../gfx/the-cuc/the-cuc-canh")
+      .then(({ TheCucCanh }) => {
+        if (this.sys.isActive()) this.theCucCanh = new TheCucCanh(this, this.vaoPhongLuc);
       })
       .catch(() => {})
-      .finally(() => (this.phuDangNap = false));
+      .finally(() => (this.theCucDangNap = false));
   }
 
-  /** Canvas2D không nhuộm màu ảnh được nên bỏ qua (như lớp ánh sáng). */
-  private stepPhuTroi(deltaMs: number) {
-    if (!this.phuTroi || getRendererKind() === "canvas") return;
-    const mep = getQuality().tier !== "low";
-    this.phuTroi.step(theCucNow(), this.map.def.id, this.time.now, deltaMs, this.map.worldH + 198, mep); // prettier-ignore
+  private stepTheCucCanh(deltaMs: number) {
+    if (!this.theCucCanh) return;
+    const q = getQuality();
+    this.theCucCanh.step({
+      msg: theCucNow(),
+      mapId: this.map.def.id,
+      now: this.time.now,
+      deltaMs,
+      depth: this.map.worldH + 198,
+      thap: q.tier === "low",
+      itDong: q.reducedMotion,
+      nhuom: getRendererKind() !== "canvas",
+      quai: this.monsters.values(),
+    });
   }
 
   /** Dựng lại các mảng sương theo kiểu bản đồ + hồ sơ chất lượng (số mảng 0 / không sương thì chỉ dọn). */
@@ -4603,10 +4612,10 @@ export class WorldScene extends Phaser.Scene {
     // Thế cục (mục 121 B2): giữ tin mới nhất; cửa hàng đang mở thì vẽ lại (quầy lễ mở / đóng)
     resetTheCuc();
     this.vaoPhongLuc = this.time.now;
-    this.phuTroi?.vao(this.time.now);
+    this.theCucCanh?.vao(this.time.now);
     reg(THE_CUC_MSG, (m: unknown) => {
       setTheCuc(m);
-      this.napPhuTroi();
+      this.napTheCucCanh();
       ui.refreshShop();
     });
     reg(AMBUSH_MSG.offer, (m: unknown) => ui.onAmbushOffer(m));
@@ -4799,7 +4808,7 @@ export class WorldScene extends Phaser.Scene {
       this.predX,
       this.predY,
     );
-    this.stepPhuTroi(deltaMs);
+    this.stepTheCucCanh(deltaMs);
     this.syncBossBar(this.time.now);
     this.tickAutoTarget();
     this.syncShield();

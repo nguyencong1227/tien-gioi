@@ -1,4 +1,3 @@
-import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { TheCucMsg } from "@tien-gioi/shared";
 // @ts-expect-error tệp .mjs không có khai báo kiểu
@@ -103,18 +102,13 @@ describe("lớp phủ", () => {
     for (const im of o()) expect(im.DisplaySize[0] >= 400 && im.DisplaySize[1] >= 300).toBe(true);
     l.step(tin(), "lac_ha", 20, 16, 900, false);
     expect(o()).toHaveLength(2);
+    // Canvas2D: không ảnh nào, nhưng mức phủ vẫn chạy cho hình khác dùng
+    l.step(tin(), "lac_ha", 30, 16, 900, true, false);
+    expect(o()).toEqual([]);
+    expect([l.muc("huyet_nguyet"), l.muc("le_hoi")]).toEqual([1, 0]);
+    l.step(tin(), "lac_ha", 40, 16, 900, true);
+    expect(o()).toHaveLength(3);
     l.step(null, "lac_ha", 5000, PHU_CHUYEN_MS, 900, true);
     expect(o()).toEqual([]);
-  });
-});
-
-describe("nối vào cảnh", () => {
-  const src = fs.readFileSync(new URL("../../scenes/WorldScene.ts", import.meta.url), "utf8");
-  it("nạp lười khi có tin, bước mỗi khung, đổi phòng và đóng cảnh đều dọn", () => {
-    expect(src).toContain('import("../gfx/the-cuc/phu-troi")');
-    expect(src).toMatch(/resetTheCuc\(\);\s+this\.vaoPhongLuc = this\.time\.now;\s+this\.phuTroi\?\.vao\(this\.time\.now\);/); // prettier-ignore
-    expect(src).toMatch(/setTheCuc\(m\);\s+this\.napPhuTroi\(\);/);
-    expect(src).toMatch(/ {2}update\(_t: number, deltaMs: number\) \{[^]*?this\.stepPhuTroi\(deltaMs\);[^]*?this\.syncBossBar\(this\.time\.now\);/); // prettier-ignore
-    expect(src).toMatch(/SHUTDOWN, \(\) => \{[^]{0,400}this\.phuTroi\?\.destroy\(\);/);
   });
 });

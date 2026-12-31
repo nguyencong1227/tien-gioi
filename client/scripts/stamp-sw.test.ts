@@ -215,6 +215,8 @@ describe("M7.15: stamp-sw (Đóng dấu Service Worker và chỉ precache gói c
       expect(buildPrecacheUrls(tmpDir, ["/assets/khu-dan-cu/x.png"])).not.toContain(
         "/assets/khu-dan-cu/x.png",
       );
+      // hình thế cục (#3495) cũng vậy
+      expect(buildPrecacheUrls(tmpDir, ["/assets/the-cuc/x.png"])).toEqual(["/"]);
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
