@@ -205,6 +205,7 @@ import { kyCanhWanted } from "../gfx/ky-canh/ky-canh-gate";
 import { skyCells, skyPatches, skyTiles } from "../gfx/ky-canh/sky-flat";
 import type { KyCanhLayer } from "../gfx/ky-canh/ky-canh-layer";
 import { CritterHost } from "../gfx/critters/critter-gate";
+import { LinhThuCanh } from "../gfx/linh-thu/linh-thu-canh";
 import { WeatherArt } from "../gfx/weather-art/weather-gate";
 import { arenaSceneryCatalog, buildsVisualInPlace, visualFromTiles } from "../gfx/arena-visual";
 import { planTileTint, styleIdFor, styleKeyOf, styleOf } from "../gfx/map-style";
@@ -986,6 +987,10 @@ export class WorldScene extends Phaser.Scene {
   doTran?: KyCanhLayer;
   /** Sinh vật nền (#2901, `?sinhvat=0` để tắt): tự tải, tự dựng lại khi đổi bản đồ. */
   critters = new CritterHost(window.location.search);
+  /** Linh thú đi theo người chơi (#3504). */
+  linhThu = new LinhThuCanh(this);
+  private readonly petCua = (id: string): unknown => this.state.players.get(id)?.pet;
+  private readonly thuChan = (x: number, y: number): boolean => this.map.circleBlocked(x, y, 6);
   /** Hạt thời tiết tự làm + mưa (#2901, `?thoitiet=0` về hình cũ, `mua` xem mưa). */
   private weatherArt = new WeatherArt(window.location.search);
   /** Cây nguyên khối của lớp hình Tiled (mục 73): mỗi ô thân cây là một sprite neo ở gốc, xếp lớp theo y */
@@ -1316,6 +1321,7 @@ export class WorldScene extends Phaser.Scene {
       this.scale.off("resize", this.applyCameraFrame, this);
       offQuality();
       this.critters.destroy();
+      this.linhThu.destroy();
       this.unregisterRendererStat?.();
       this.unregisterRendererStat = undefined;
       this.avatar?.destroy();
@@ -4271,6 +4277,7 @@ export class WorldScene extends Phaser.Scene {
       e.root.destroy();
     }
     this.players.clear();
+    this.linhThu.clear();
     this.fxShown.clear(); // cùng lý do với đường gỡ người chơi ở `syncPlayers`
 
     for (const [, e] of this.monsters) {
@@ -4750,6 +4757,15 @@ export class WorldScene extends Phaser.Scene {
 
     const k = 1 - Math.exp(-LERP_RATE * (deltaMs / 1000));
     this.syncPlayers(k, deltaMs);
+    this.linhThu.step(
+      this.players,
+      this.petCua,
+      this.sid,
+      this.time.now,
+      deltaMs,
+      getQuality(),
+      this.thuChan,
+    );
     this.syncMonsters(k);
     this.stepOcclusion(deltaMs);
     this.stepScenery();

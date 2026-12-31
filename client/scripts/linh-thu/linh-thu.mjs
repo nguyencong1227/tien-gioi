@@ -1,4 +1,4 @@
-// Sáu linh thú đợt đầu (QUYET_DINH_M3 mục 121 B4, #3504). CHỜ người dùng duyệt: game chưa đọc, không tờ nào vào `client/public/`.
+// Sáu linh thú đợt đầu (QUYET_DINH_M3 mục 121 B4, #3504). Đóng gói vào game: `dong-goi.mjs`.
 // Tên và nét theo bản sao Vạn Kiếp (`enemies/yeu_thu`, `items/ngu_linh/trung_linh_thu`); hình tự vẽ. Mọi con đeo dây đỏ + chuông vàng để không lẫn với quái.
 import { HUONG, kep, Khoi } from "./khoi.mjs";
 
@@ -71,7 +71,7 @@ function bonChan(k, c, dt, i) {
     0.85,
   );
   // nơ ở gáy: nhìn từ sau lưng vẫn thấy dấu linh thú. Một khối LIỀN: hai chấm đỏ rời thì ra đôi mắt
-  k.chuoi([[L - 2.2, -2.5, uT + c.than + 0.9, 1.3], [L - 2.2, 0, uT + c.than + 0.5, 1.1], [L - 2.2, 2.5, uT + c.than + 0.9, 1.3]], DO); // prettier-ignore
+  k.chuoi([[L - 2.2, -2.5, uT + c.than + 0.9, 1.3], [L - 2.2, 0, uT + c.than + (c.noGiua ?? 0.5), 1.1], [L - 2.2, 2.5, uT + c.than + 0.9, 1.3]], DO); // prettier-ignore
   const R = c.rDau;
   const o = (f, r, u, m) => [df + f * R, r * R, du + u * R, m * R];
   for (const b of [-1, 1]) {
@@ -158,6 +158,7 @@ const SOI = {
 const vanHo = ([f, r], _t, n) => (n[2] > -0.35 && !(f > -1.5 && n[2] > 0.45) && ((f + 20 + abs(r) * 0.35) % 3.1) < 1.05 && abs(r) > 0.5 ? VAN : null); // prettier-ignore
 const HO = {
   S: TRANG,
+  noGiua: 1.1, // đầu gật không che mất giữa nơ (I góp ý ở #3505)
   dai: 7.6,
   than: 4.2,
   chan: 3.4,
