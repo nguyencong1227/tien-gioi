@@ -15,6 +15,7 @@ import type { TheCucCanh } from "../gfx/the-cuc/the-cuc-canh";
 import { TranZones } from "../gfx/tran-phap/tran-zones";
 import type { TranLayer } from "../gfx/tran-phap/tran-layer";
 import { DongPhuPanel } from "../dong-phu-ui";
+import { LinhThuPanel } from "../linh-thu-ui";
 import {
   PIP_ROW_Y,
   PIP_ROW_Y_BOSS,
@@ -312,6 +313,7 @@ import {
   AMBUSH_MSG,
   KY_NGO_MSG,
   DONG_PHU_MSG,
+  LINH_THU_MSG,
   THE_CUC_MSG,
   TRAN_PHAP_ZONES_MSG,
   FINAL_CHOICE_MSG,
@@ -3478,6 +3480,7 @@ export class WorldScene extends Phaser.Scene {
   private kyNgoBox = new KyNgoBox((m) => this.sendAmbush(KY_NGO_MSG.choose, m));
 
   private dongPhu = new DongPhuPanel((m) => this.sendAmbush(DONG_PHU_MSG, m));
+  private linhThu = new LinhThuPanel((m) => this.sendAmbush(LINH_THU_MSG, m));
 
   private sendAmbush(type: string, msg: unknown): boolean {
     if (this.isReconnecting) return false;
@@ -4578,6 +4581,7 @@ export class WorldScene extends Phaser.Scene {
     reg(WAYPOINT_MSG.list, (m: WaypointListMsg) => (this.waypointIds = m.ids));
     reg("inv", (m: InvMsg) => {
       ui.onInv(m);
+      this.linhThu.onInv(m.slots);
       if (!m.gained?.length || this.time.now - this.pickedAt > PICKUP_WINDOW_MS) return;
       const id = pickupMoment(m.gained);
       if (id) this.playPlayerMoment(id, this.sid);
@@ -4649,6 +4653,10 @@ export class WorldScene extends Phaser.Scene {
     this.dongPhu.reset();
     reg(DONG_PHU_MSG, (m: unknown) => this.dongPhu.on(m));
     this.room.send(DONG_PHU_MSG, { op: "state" });
+    // Linh thú (mục 121 B4): cũng hỏi một lần; cờ `LINH_THU` tắt thì nút không hiện
+    this.linhThu.reset();
+    reg(LINH_THU_MSG, (m: unknown) => this.linhThu.on(m));
+    this.room.send(LINH_THU_MSG, { op: "state" });
     // Thế cục (mục 121 B2): giữ tin mới nhất; cửa hàng đang mở thì vẽ lại (quầy lễ mở / đóng)
     resetTheCuc();
     veBieu(null);

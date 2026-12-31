@@ -1060,18 +1060,24 @@ body.reduced-motion .st-badge.urgent {
 /* Nút "Cánh cửa" (lựa chọn cuối của truyện, #1749) HIỆN: menu thành 9 nút. 4 + 4 + 1 lẻ trông như thiếu nút, nên ở màn hẹp xếp 3 + 3 + 3 (hộp rộng ~148 px). Điện thoại NGANG thấp (<= 340 px cao, vd 568x320):
    ba hàng cao 144 px làm nút thứ chín chạm đáy khung, nên xếp 5 + 4 (hai hàng, hộp rộng ~244 px; ở khung ngang chỗ bên trái hộp trống nên không chồng bảng nào). Đặt SAU hai quy tắc `body.social-on` cùng độ ưu tiên. */
 @media (max-width: 669px) {
-  body:is(.final-choice-on, .dong-phu-on) .hud-menu-items {
+  body:is(.final-choice-on, .dong-phu-on, .linh-thu-on) .hud-menu-items {
     max-width: min(152px, calc(100vw - 20px));
   }
 }
 @media (max-width: 669px) and (max-height: 340px) {
-  body:is(.final-choice-on, .dong-phu-on) .hud-menu-items {
+  body:is(.final-choice-on, .dong-phu-on, .linh-thu-on) .hud-menu-items {
     max-width: min(248px, calc(100vw - 20px));
+  }
+}
+/* Linh thú làm tới 11 nút (có cả Động phủ / Cánh cửa): khung ngang thấp cần 6 cột để còn hai hàng. */
+@media (max-width: 669px) and (max-height: 340px) {
+  body.linh-thu-on:is(.final-choice-on, .dong-phu-on) .hud-menu-items {
+    max-width: min(296px, calc(100vw - 20px));
   }
 }
 /* 670-759 px: hàng ngang 9 nút (~434 px) cần >= 12 + 240 + 8 + 434 + 12 = 706 px (10 nút: 754) mới đứng cạnh bảng Tổ đội, nên xuống hai hàng 5 + 4 (5 + 5). */
 @media (min-width: 670px) and (max-width: 759px) {
-  body:is(.final-choice-on, .dong-phu-on) .hud-menu-items {
+  body:is(.final-choice-on, .dong-phu-on, .linh-thu-on) .hud-menu-items {
     flex-wrap: wrap;
     justify-content: flex-end;
     max-width: 244px;
