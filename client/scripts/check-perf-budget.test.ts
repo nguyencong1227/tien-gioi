@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { MAPS } from "@tien-gioi/shared";
 import os from "node:os";
+import { boCuc } from "../src/gfx/linh-thu/to-linh-thu";
 import {
   runtimeTextureBytesByTier,
   readPngDimensions,
@@ -44,6 +45,7 @@ import {
   mapOnlyBytes,
   NPC_DT_MAPS_FILE,
   MON_FX_MAPS_FILE,
+  linhThuBytesByTier,
   markBytesByTier,
   portalBytesByTier,
 } from "./check-perf-budget.mjs";
@@ -760,6 +762,16 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     expect(b.mid).toBe(bytes(marksToLoad(false).arts, MARK_FRAMES));
     expect(b.ultra).toBe(b.mid);
     expect(markBytesByTier(path.join(ASSETS, "khong-co")).mid).toBe(0);
+  });
+
+  it("linh thú (`linh-thu/`, #3504) tính riêng: bậc Thấp, Vừa nửa số khung", () => {
+    const names = calculateStaticTextureMemory(ASSETS).items.map((i) => i.name);
+    expect(names.some((n) => n.startsWith(`linh-thu${path.sep}`))).toBe(false);
+    const [du, nua] = [boCuc(false), boCuc(true)];
+    const b = linhThuBytesByTier(ASSETS);
+    expect([b.low, b.mid]).toEqual([nua.w * nua.h * 4, nua.w * nua.h * 4]);
+    expect([b.high, b.ultra]).toEqual([du.w * du.h * 4, du.w * du.h * 4]);
+    expect(linhThuBytesByTier(path.join(ASSETS, "khong-co")).mid).toBe(0);
   });
 
   it("sinh vật nền và hạt thời tiết (#2901) được tính: theo loài của từng bản đồ, theo cỡ ảnh thật", () => {

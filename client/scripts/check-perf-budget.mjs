@@ -470,6 +470,7 @@ export function calculateStaticTextureMemory(assetsDir) {
         // Cổng theo vùng (`cong/`, #2941): mỗi lúc chỉ một tờ, bậc Thấp nửa số khung: tính ở `portalBytesByTier`.
         // Kỳ cảnh (`ky-canh/`, #2964) chỉ nạp ở bản đồ của nó, bậc Thấp không nạp: tính theo bản đồ ở `mapOnlyBytes`.
         // Khu dân cư (`khu-dan-cu/`, #3175) chỉ nạp ở bản đồ của nó, bậc Thấp nạp tờ chính: cũng ở `mapOnlyBytes`.
+        // Linh thú (`linh-thu/`, #3504) tải lười, bậc Thấp và Vừa nửa số khung: tính ở `linhThuBytesByTier`.
         // Dấu nhiệm vụ + quầng đồ rơi (`dau/`, #2941): bậc Thấp chỉ nạp dấu, nửa số khung: tính ở `markBytesByTier`.
         // Hoa văn trận của thang hào nhoáng (`fx-bac/`, #2842) tải lười, chỉ bậc Cao trở lên: tính ở `tranBytesByTier`.
         if (
@@ -485,6 +486,7 @@ export function calculateStaticTextureMemory(assetsDir) {
             "dau",
             "ky-canh",
             "khu-dan-cu",
+            "linh-thu",
             "mon-fx",
             "sinh-vat",
             "npc-dt",
@@ -842,6 +844,14 @@ export function markBytesByTier(assetsDir) {
     if (LOW_TIER_MARKS.includes(f)) low += d.width * d.height * 2;
   }
   return { low, mid: all, high: all, ultra: all };
+}
+
+/** Bộ nhớ hình linh thú (#3504, `gfx/linh-thu/linh-thu-canh.ts`): một tờ cho cả sáu loài, bậc Thấp và Vừa chỉ giữ khung chẵn. */
+export function linhThuBytesByTier(assetsDir) {
+  const p = path.join(assetsDir, "linh-thu/linh-thu.png");
+  const d = fs.existsSync(p) ? readPngDimensions(fs.readFileSync(p)) : null;
+  const all = d ? d.width * d.height * 4 : 0;
+  return { low: all / 2, mid: all / 2, high: all, ultra: all };
 }
 
 /**
@@ -1680,6 +1690,7 @@ export function checkPerfBudget(opts = {}) {
   const groundMbByTier = budget.static.ground?.maxMbByTier ?? {};
   const portal = portalBytesByTier(assetsDir);
   const mark = markBytesByTier(assetsDir);
+  const linhThu = linhThuBytesByTier(assetsDir);
   const tran = tranBytesByTier(assetsDir);
   const moment = bossMomentBytesByTier(assetsDir);
   const kn = playerMomentBytesByTier(assetsDir);
@@ -1705,6 +1716,7 @@ export function checkPerfBudget(opts = {}) {
             (ctFx.bytesByTier[t] ?? 0) +
             (portal[t] ?? 0) +
             (mark[t] ?? 0) +
+            linhThu[t] +
             (tran[t] ?? 0) +
             (moment[t] ?? 0) +
             (kn[t] ?? 0) +
