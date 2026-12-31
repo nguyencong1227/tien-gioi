@@ -9,7 +9,8 @@ import { shakeCamera } from "../gfx/fx/shake";
 import { fxTuLam } from "../gfx/fx/fx-variant";
 import { veVetChemGoc, veVetChemTuLam } from "../gfx/fx/vet-chem";
 import { KyNgoBox } from "../ky-ngo-ui";
-import { resetTheCuc, setTheCuc } from "../the-cuc-state";
+import { resetTheCuc, setTheCuc, theCucNow } from "../the-cuc-state";
+import type { PhuTroi } from "../gfx/the-cuc/phu-troi";
 import { DongPhuPanel } from "../dong-phu-ui";
 import {
   PIP_ROW_Y,
@@ -1316,6 +1317,8 @@ export class WorldScene extends Phaser.Scene {
       this.scale.off("resize", this.applyCameraFrame, this);
       offQuality();
       this.critters.destroy();
+      this.phuTroi?.destroy();
+      this.phuTroi = undefined;
       this.unregisterRendererStat?.();
       this.unregisterRendererStat = undefined;
       this.avatar?.destroy();
@@ -1579,6 +1582,28 @@ export class WorldScene extends Phaser.Scene {
         .setVisible(true);
     else this.lightVignette.setVisible(false);
     this.lightLayoutKey = ""; // đặt lại kích thước ở khung kế
+  }
+
+  /** Màu trời của thế cục (#3495): nạp khi có tin đầu tiên của phòng. */
+  private phuTroi?: PhuTroi;
+  private phuDangNap = false;
+  private vaoPhongLuc = 0;
+  private napPhuTroi() {
+    if (this.phuTroi || this.phuDangNap || !theCucNow()) return;
+    this.phuDangNap = true;
+    import("../gfx/the-cuc/phu-troi")
+      .then(({ PhuTroi }) => {
+        if (this.sys.isActive()) this.phuTroi = new PhuTroi(this, this.vaoPhongLuc);
+      })
+      .catch(() => {})
+      .finally(() => (this.phuDangNap = false));
+  }
+
+  /** Canvas2D không nhuộm màu ảnh được nên bỏ qua (như lớp ánh sáng). */
+  private stepPhuTroi(deltaMs: number) {
+    if (!this.phuTroi || getRendererKind() === "canvas") return;
+    const mep = getQuality().tier !== "low";
+    this.phuTroi.step(theCucNow(), this.map.def.id, this.time.now, deltaMs, this.map.worldH + 198, mep); // prettier-ignore
   }
 
   /** Dựng lại các mảng sương theo kiểu bản đồ + hồ sơ chất lượng (số mảng 0 / không sương thì chỉ dọn). */
@@ -4577,8 +4602,11 @@ export class WorldScene extends Phaser.Scene {
     this.room.send(DONG_PHU_MSG, { op: "state" });
     // Thế cục (mục 121 B2): giữ tin mới nhất; cửa hàng đang mở thì vẽ lại (quầy lễ mở / đóng)
     resetTheCuc();
+    this.vaoPhongLuc = this.time.now;
+    this.phuTroi?.vao(this.time.now);
     reg(THE_CUC_MSG, (m: unknown) => {
       setTheCuc(m);
+      this.napPhuTroi();
       ui.refreshShop();
     });
     reg(AMBUSH_MSG.offer, (m: unknown) => ui.onAmbushOffer(m));
@@ -4771,6 +4799,7 @@ export class WorldScene extends Phaser.Scene {
       this.predX,
       this.predY,
     );
+    this.stepPhuTroi(deltaMs);
     this.syncBossBar(this.time.now);
     this.tickAutoTarget();
     this.syncShield();
