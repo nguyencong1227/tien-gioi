@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { TRAN_RADIUS_PX, type TranPhapDef } from "@tien-gioi/shared";
+import { parseTranZonesMsg, TRAN_RADIUS_PX, type TranPhapDef } from "@tien-gioi/shared";
 import { hurtPlayer } from "./combat";
 import { gainExp } from "./progression";
-import { onTranPhap, tranPct, tranSlow } from "./tran-phap";
+import { onTranPhap, sendTranZones, tickTranPhap, tranPct, tranSlow } from "./tran-phap";
 import { tranPhapRuntimeOf } from "./tran-phap-config";
 import { addPlayer, makeWorld } from "./test-helpers";
 
@@ -94,6 +94,33 @@ describe("trận pháp ở máy chủ", () => {
     s.place("da_ho");
     expect(tranSlow(s.w, s.x, s.y)).toBeCloseTo(0.7);
     expect(tranSlow(s.w, s.x + TRAN_RADIUS_PX + 1, s.y)).toBe(1);
+  });
+
+  it("báo ảnh chụp khi đặt, thu, hết hạn và cho người vào sau; phòng trống thì im", () => {
+    const s = setup();
+    const last = () => s.tranZones.at(-1)!;
+    sendTranZones(s.w, "b");
+    tickTranPhap(s.w);
+    expect(s.tranZones).toEqual([]);
+    s.give("hoi_huyet_dan", 2);
+    s.place("hoi_huyet_dan");
+    expect(last().sid).toBeNull();
+    s.w.now += 15_000;
+    sendTranZones(s.w, "b");
+    expect(last().sid).toBe("b");
+    expect(parseTranZonesMsg(last().msg)!.zones).toEqual([
+      { loai: "tu_linh", owner: s.a.p.name.toLowerCase(), x: s.x, y: s.y, ms: 45_000 },
+    ]);
+    onTranPhap(s.w, "a", { op: "remove" });
+    expect(last()).toEqual({ sid: null, msg: { zones: [] } });
+    s.place("hoi_huyet_dan");
+    const n = s.tranZones.length;
+    tickTranPhap(s.w);
+    expect(s.tranZones.length).toBe(n);
+    s.w.now += 60_000;
+    tickTranPhap(s.w);
+    expect(last()).toEqual({ sid: null, msg: { zones: [] } });
+    expect(s.w.tranPhap!.zones.size).toBe(0);
   });
 
   it("cờ tắt hoặc bảng rỗng thì tắt", () => {

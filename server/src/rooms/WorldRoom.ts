@@ -40,6 +40,7 @@ import {
   LINH_THU,
   TRAN_PHAP,
   TRAN_PHAP_MSG,
+  TRAN_PHAP_ZONES_MSG,
   LINH_DUOC,
   THE_CUC_MSG,
   THE_CUC_EVENTS,
@@ -268,7 +269,7 @@ import { onDongPhu } from "../systems/dong-phu";
 import { dongPhuRuntimeOf } from "../systems/dong-phu-config";
 import { applyLinhThu, onLinhThu } from "../systems/linh-thu";
 import { linhThuRuntimeOf } from "../systems/linh-thu-config";
-import { onTranPhap } from "../systems/tran-phap";
+import { onTranPhap, sendTranZones } from "../systems/tran-phap";
 import { tranPhapRuntimeOf } from "../systems/tran-phap-config";
 import { sendTheCuc } from "../systems/the-cuc";
 import { theCucOn } from "../systems/the-cuc-config";
@@ -462,6 +463,10 @@ export class WorldRoom extends Room<WorldState> {
         linhThu: (sid, msg) => this.sendTo(sid, LINH_THU_MSG, msg),
         theCuc: (sid, msg) =>
           sid === null ? this.broadcast(THE_CUC_MSG, msg) : this.sendTo(sid, THE_CUC_MSG, msg),
+        tranZones: (sid, msg) =>
+          sid === null
+            ? this.broadcast(TRAN_PHAP_ZONES_MSG, msg)
+            : this.sendTo(sid, TRAN_PHAP_ZONES_MSG, msg),
         worldBoss: (sid, msg) => this.sendTo(sid, SOCIAL_MSG.worldBoss, msg),
         finalChoiceState: (sid, msg) => this.sendTo(sid, FINAL_CHOICE_MSG.state, msg),
         wardrobe: (sid, msg) => this.sendTo(sid, LOOK_MSG.wardrobe, msg),
@@ -1055,6 +1060,7 @@ export class WorldRoom extends Room<WorldState> {
     sendWallet(this.world, client.sessionId);
     sendThanThuc(this.world, client.sessionId);
     sendTheCuc(this.world, client.sessionId);
+    sendTranZones(this.world, client.sessionId);
     sendWardrobe(this.world, client.sessionId); // kho ngoại trang + Thợ Tóc (mục 81), chỉ chủ
     sendWaypoints(this.world, client.sessionId);
     sendLifeNow(this.world, client.sessionId, p, this.world.ctrl.get(client.sessionId)!); // thọ nguyên: gửi tuổi/thọ/tóc HIỆN TẠI mỗi lần vào phòng (kể cả qua cổng / nối lại — client mới cần giá trị, A #3349)
@@ -1148,6 +1154,7 @@ export class WorldRoom extends Room<WorldState> {
         kyNgoResend(this.world, sid);
         sendThanThuc(this.world, sid);
         sendTheCuc(this.world, sid);
+        sendTranZones(this.world, sid);
         sendWaypoints(this.world, sid);
         arenaResend(this.world, sid); // đang giữa trận ở đấu trường: gửi LẠI trạng thái (hoặc kết cục) cho Room mới
         this.sendWorldBoss(sid); // trùm thế giới (M9.4): sự kiện bắt đầu / kết thúc lúc rớt mạng thì Room mới vẫn biết (thưởng + `ended` không bị lỡ)

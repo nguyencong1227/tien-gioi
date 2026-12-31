@@ -1,5 +1,5 @@
 // Trận pháp (mục 121 B5, `shared/src/tran-phap.ts`): đặt / thu trận và ba tác dụng. Chỉ chạy khi cờ `TRAN_PHAP` bật (`World.tranPhap`).
-// Trận chỉ nằm trong bộ nhớ của phòng; khoá theo đạo hiệu nên vào lại phòng không đặt được trận thứ hai. Client chưa vẽ (lát sau).
+// Trận chỉ nằm trong bộ nhớ của phòng; khoá theo đạo hiệu nên vào lại phòng không đặt được trận thứ hai. Danh sách trận gửi bằng ảnh chụp (`TRAN_PHAP_ZONES_MSG`); client chưa vẽ.
 import {
   parseTranPhapRequest,
   tranBonus,
@@ -7,6 +7,7 @@ import {
   type TranPhapDef,
   type TranPhapLoai,
   type TranPhapZone,
+  type TranZonesMsg,
 } from "@tien-gioi/shared";
 import type { World } from "../world";
 import { exchangeItems, sendInv } from "./inventory";
@@ -39,6 +40,35 @@ export function tranSlow(w: World, x: number, y: number): number {
   return 1 - tranBonus(rt.zones.values(), rt.table, "khon_tran", x, y, w.now, () => true) / 100;
 }
 
+function zonesMsg(w: World, rt: TranPhapRuntime): TranZonesMsg {
+  const zones: TranZonesMsg["zones"] = [];
+  for (const z of rt.zones.values()) {
+    const loai = rt.table.find((d) => d.id === z.defId)?.loai;
+    if (loai && w.now < z.until)
+      zones.push({ loai, owner: z.owner, x: z.x, y: z.y, ms: z.until - w.now });
+  }
+  return { zones };
+}
+
+/** Cho người vừa vào / nối lại; phòng không có trận thì không tốn tin. */
+export function sendTranZones(w: World, sid: string): void {
+  if (!w.tranPhap || w.tranPhap.zones.size === 0) return;
+  w.events.tranZones(sid, zonesMsg(w, w.tranPhap));
+}
+
+/** Gỡ trận hết hạn, có gỡ thì báo cả phòng. */
+export function tickTranPhap(w: World): void {
+  const rt = w.tranPhap;
+  if (!rt || rt.zones.size === 0) return;
+  let changed = false;
+  for (const [k, z] of rt.zones) {
+    if (w.now < z.until) continue;
+    rt.zones.delete(k);
+    changed = true;
+  }
+  if (changed) w.events.tranZones(null, zonesMsg(w, rt));
+}
+
 export function onTranPhap(w: World, sid: string, raw: unknown): void {
   const msg = parseTranPhapRequest(raw);
   const c = w.ctrl.get(sid);
@@ -48,7 +78,9 @@ export function onTranPhap(w: World, sid: string, raw: unknown): void {
   const key = p.name.toLowerCase();
   const toast = (text: string, tone: "good" | "bad") => w.events.toast(sid, { text, tone });
   if (msg.op === "remove") {
-    if (rt.zones.delete(key)) toast("Đã thu trận.", "good");
+    if (!rt.zones.delete(key)) return;
+    w.events.tranZones(null, zonesMsg(w, rt));
+    toast("Đã thu trận.", "good");
     return;
   }
   const def = rt.table.find((d) => d.itemId === msg.itemId);
@@ -65,7 +97,6 @@ export function onTranPhap(w: World, sid: string, raw: unknown): void {
   if (!exchangeItems(c.inv, [{ itemId: def.itemId, qty: 1 }], []))
     return toast("Không có trận bàn trong túi.", "bad");
   sendInv(w, sid);
-  for (const [k, z] of rt.zones) if (w.now >= z.until) rt.zones.delete(k);
   rt.zones.set(key, {
     defId: def.id,
     owner: key,
@@ -74,6 +105,7 @@ export function onTranPhap(w: World, sid: string, raw: unknown): void {
     until: w.now + def.durationS * 1000,
     sect: p.sect,
   });
+  w.events.tranZones(null, zonesMsg(w, rt));
   toast(`Đã đặt ${def.name}.`, "good");
   w.audit?.("tranPhap.place", { name: p.name, kind: def.id });
 }
