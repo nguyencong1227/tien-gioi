@@ -1,9 +1,9 @@
 // E2E THẬT trận pháp (mục 121 B5, #3633): server Colyseus thật (trong tiến trình, thư mục dữ liệu tạm,
 // KHÔNG cổng 2567) + Chrome headless (`launchChrome`) + client đã build.
 // Kiểm toàn chuỗi máy chủ -> mạng -> DOM:
-//  1. Cờ `TRAN_PHAP` tắt (mặc định): vào phòng -> `world.tranPhap` trống; gửi thẳng `craft` công thức trận bàn
+//  1. Cờ `TRAN_PHAP` tắt (mặc định): vào phòng -> `world.tranPhap` trống; mở Bàn phù (`lao_phu`) thấy các công thức
+//     phù thường nhưng KHÔNG thấy 3 công thức trận bàn (`TRAN_BAN_RECIPES`); gửi thẳng `craft` công thức trận bàn
 //     bị máy chủ từ chối (không trừ tiền / nguyên liệu, không tạo trận bàn).
-//     (Nhánh ẩn 3 công thức ở Bàn phù phía client sẽ bổ sung ngay khi `a/3423-an-cong-thuc-tran` merge vào `main`.)
 //  2. Cờ `TRAN_PHAP=on`: vào phòng mới gần `lao_phu` (Bàn phù, Lạc Hà Trấn) mang đủ nguyên liệu & Linh thạch:
 //     - Nói chuyện với `lao_phu` -> bấm "Bàn phù" mở `#forge-modal` -> thấy đủ 3 công thức trận bàn (`TRAN_BAN_RECIPES`).
 //     - Bấm chế `che_tran_tu_linh` (`tran_ban_tu_linh`): trừ đúng phí Linh thạch + nguyên liệu, nhận 1 trận bàn vào túi.
@@ -251,10 +251,29 @@ async function main() {
       };
     };
 
-    // === 1. CỜ TRAN_PHAP TẮT ===
-    out("\n--- 1. Cờ TRAN_PHAP tắt: máy chủ từ chối chế trận bàn ---");
-    const p1 = await loginAndEnter("cờ tắt");
     const npcNow = NPC_BY_ID[NPC_ID]!;
+    const stationLabel = CRAFT_STATIONS[craftStationOf(npcNow)].label;
+    const openForgeAndGetNames = async (phase: string): Promise<string[]> => {
+      await ev(`window.__scene.room.send("talk", { npcId: ${JSON.stringify(NPC_ID)} }); 1`);
+      await T.waitFor(
+        `!document.getElementById('dialog-modal')?.hidden && [...document.querySelectorAll('#dlg-options .dlg-opt-btn span')].some((s) => s.textContent?.trim() === ${JSON.stringify(stationLabel)})`,
+        `nút '${stationLabel}' trong hộp thoại Tô Linh Ấn (${phase})`,
+      );
+      await ev(
+        `const btn = [...document.querySelectorAll('#dlg-options .dlg-opt-btn')].find((b) => b.querySelector('span')?.textContent?.trim() === ${JSON.stringify(stationLabel)}); btn.click(); 1`,
+      );
+      await T.waitFor(
+        `!document.getElementById('forge-modal')?.hidden && document.querySelectorAll('#forge-list .forge-card').length > 0`,
+        `mở bảng Bàn phù (${phase})`,
+      );
+      return (await ev(
+        `[...document.querySelectorAll('#forge-list .forge-card b')].map((el) => el.textContent?.trim() || '')`,
+      )) as string[];
+    };
+
+    // === 1. CỜ TRAN_PHAP TẮT ===
+    out("\n--- 1. Cờ TRAN_PHAP tắt: ẩn 3 công thức trận bàn ở Bàn phù & máy chủ từ chối chế ---");
+    const p1 = await loginAndEnter("cờ tắt");
     const p1Player = p1.world.state.players.get(p1.sid)!;
     // Đứng sát Tô Linh Ấn (tránh phụ thuộc ngẫu nhiên của safeSpot quanh tâm trấn)
     p1Player.x = npcNow.x;
@@ -262,6 +281,18 @@ async function main() {
     syncPublicPos(p1Player);
     await barrier();
     must(!p1.world.tranPhap, "cờ tắt: world.tranPhap phải trống");
+    const offForgeNames = await openForgeAndGetNames("cờ tắt");
+    const offIssues = findTranRecipeIssues(offForgeNames, TRAN_BAN_RECIPES, false);
+    must(offIssues.length === 0, `cờ tắt ở Bàn phù vẫn lộ công thức trận: ${offIssues.join("; ")}`);
+    await pressKey(T, ESC);
+    await T.waitFor(
+      `!!document.getElementById('forge-modal')?.hidden`,
+      "Esc đóng Bàn phù (cờ tắt)",
+    );
+    ok(
+      `cờ TRAN_PHAP tắt: Bàn phù hiện ${offForgeNames.length} công thức phù thường và ẩn sạch ${TRAN_BAN_RECIPES.length} công thức trận bàn`,
+    );
+
     await ev(
       `window.__scene.room.send("craft", { recipeId: ${JSON.stringify(TARGET_RECIPE.id)} }); 1`,
     );
@@ -292,23 +323,7 @@ async function main() {
     syncPublicPos(player);
     await barrier();
 
-    // Nói chuyện với Tô Linh Ấn (`lao_phu`) -> bấm nút trạm ("Chế phù") mở #forge-modal
-    const stationLabel = CRAFT_STATIONS[craftStationOf(npcNow)].label;
-    await ev(`window.__scene.room.send("talk", { npcId: ${JSON.stringify(NPC_ID)} }); 1`);
-    await T.waitFor(
-      `!document.getElementById('dialog-modal')?.hidden && [...document.querySelectorAll('#dlg-options .dlg-opt-btn span')].some((s) => s.textContent?.trim() === ${JSON.stringify(stationLabel)})`,
-      `nút '${stationLabel}' trong hộp thoại Tô Linh Ấn`,
-    );
-    await ev(
-      `const btn = [...document.querySelectorAll('#dlg-options .dlg-opt-btn')].find((b) => b.querySelector('span')?.textContent?.trim() === ${JSON.stringify(stationLabel)}); btn.click(); 1`,
-    );
-    await T.waitFor(
-      `!document.getElementById('forge-modal')?.hidden && document.querySelectorAll('#forge-list .forge-card').length > 0`,
-      "mở bảng Bàn phù",
-    );
-    const forgeNames = (await ev(
-      `[...document.querySelectorAll('#forge-list .forge-card b')].map((el) => el.textContent?.trim() || '')`,
-    )) as string[];
+    const forgeNames = await openForgeAndGetNames("cờ bật");
     const recipeIssues = findTranRecipeIssues(forgeNames, TRAN_BAN_RECIPES, true);
     must(recipeIssues.length === 0, `lỗi công thức Bàn phù: ${recipeIssues.join("; ")}`);
     ok(
