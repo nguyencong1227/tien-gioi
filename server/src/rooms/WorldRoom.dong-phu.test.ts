@@ -8,20 +8,17 @@ import { WebSocketTransport } from "@colyseus/ws-transport";
 import { Client, type Room } from "colyseus.js";
 import { DONG_PHU_MSG, LINH_DUOC, ROOM_NAME, type DongPhuView } from "@tien-gioi/shared";
 import { matchMaker } from "colyseus";
-import type { WorldRoom as WorldRoomT } from "./WorldRoom";
 import { listenWithRetry } from "../test-port";
 
 const dataDir = mkdtempSync(path.join(tmpdir(), "tien-gioi-dong-phu-room-"));
 
 let PORT = 0;
 let server: Server;
-let WorldRoom: typeof WorldRoomT;
 const rooms: Room[] = [];
 
 beforeAll(async () => {
   process.env.DATA_DIR = dataDir;
   const mod = await import("./WorldRoom");
-  WorldRoom = mod.WorldRoom;
   server = new Server({ transport: new WebSocketTransport(), gracefullyShutdown: false });
   mod.defineRooms(server);
   PORT = await listenWithRetry(server);

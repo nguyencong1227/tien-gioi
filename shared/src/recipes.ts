@@ -443,7 +443,7 @@ const lh = (id: string, output: string, coin: number, inputs: [string, number][]
 });
 export const DONG_PHU_HERB_RECIPES: RecipeDef[] = [
   lh("luyen_dan_nam_chi_do", "hoi_huyet_dan", 20, [["nam_chi_do", 4]]),
-  lh("luyen_dan_san", "hoi_linh_dan", 20, [["sam", 4]]),
+  lh("luyen_dan_sam", "hoi_linh_dan", 20, [["sam", 4]]),
   lh("luyen_dan_lan_bang", "dai_hoi_huyet_dan", 80, [["lan_bang", 3]]),
   lh("luyen_dan_cuc_vang", "dai_hoi_linh_dan", 80, [["cuc_vang", 3]]),
 ];

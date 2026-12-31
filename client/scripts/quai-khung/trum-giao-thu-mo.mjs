@@ -1,4 +1,4 @@
-// Giao Thủ Mộ (T-34, TÊN TẠM), 138x104: TRÙM Mộ Rồng ở Hàn Giao Lĩnh (#3434), CHỜ DUYỆT, chưa vào game; tên chờ sổ lore #3424, mã và số đo chờ bảng #3425.
+// Giao Thủ Mộ (T-34, id `giao_thu_mo`, tên A chốt ở #3478), 138x104: TRÙM Mộ Rồng ở Hàn Giao Lĩnh (#3434); người dùng đã duyệt hình (mục 127), chờ bản đồ `han_giao_linh` mới vào game.
 // Giao già da tím than, nặng và thấp, khoác di cốt tổ tiên: sọ rồng úp làm mũ với đôi sừng dài vuốt ngược, lồng sườn ngà ôm hai bên mình, đốt sống chạy tới chót đuôi; chuông mộ bằng đồng treo dưới cổ.
 // Đánh: cúi sọ lấy đà rồi húc hất lên. Động tác riêng: LONG CỐT HỘ MỘ, rung chuông, xương sườn rồng trồi khỏi đất khép thành vòm. Chết: gục, mắt sọ tắt.
 import { bam, tong, Tranh } from "../so-sanh-opus-56/net.mjs";
@@ -444,7 +444,7 @@ export const GIAO_THU_MO = {
   h: H,
   rieng: "Long Cốt Hộ Mộ",
   chu_thich:
-    "Giao Thủ Mộ (tên tạm) 138x104, 39 khung: giao già khoác giáp xương rồng, chuông mộ; thở, đi, chạy, cúi sọ húc hất, trúng đòn, chết gục, gọi sườn rồng trồi đất khép vòm",
+    "Giao Thủ Mộ 138x104, 39 khung: giao già khoác giáp xương rồng, chuông mộ; thở, đi, chạy, cúi sọ húc hất, trúng đòn, chết gục, gọi sườn rồng trồi đất khép vòm",
   ngay: "2026-12-29",
   soDo: SO_DO,
   xuong: (id, k) => xuongGiao(id, k, SO_DO),
