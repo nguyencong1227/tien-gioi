@@ -38,7 +38,7 @@ export const TRAN_PHAP: readonly TranPhapDef[] = [
   {
     id: "tu_linh",
     name: "Tụ Linh Trận",
-    desc: "Đặt ngoài trấn, thêm tối đa 5% thanh tu vi cho chủ trận, đồng đội và đồng môn trong vùng tròn; hết hạn sau 5 phút.",
+    desc: "Đặt ngoài trấn, tu vi nhận được tăng 5% cho chủ trận, đồng đội và đồng môn trong vùng tròn; hết hạn sau 5 phút.",
     itemId: "tran_ban_tu_linh",
     loai: "tu_linh",
     durationS: 300,
