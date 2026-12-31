@@ -1,0 +1,51 @@
+# Rà soát ngôn ngữ chữ người chơi thấy — Đợt 5 (issue #3623, Refs #3423)
+
+> **Phạm vi:** kỳ ngộ, thế cục, động phủ, linh thú, trận pháp (mục 121 B1–B5).
+> **Sản phẩm:** báo cáo phát hiện, mỗi mục ghi `tệp:dòng`, câu hiện tại, câu đề xuất, lý do. **KHÔNG sửa mã / dữ liệu trong PR này** (docs-only).
+> **Đã đọc:** kỳ ngộ (B1) — 20 sự kiện / ~134 chuỗi hiển thị (title + text + label + log + fail.log). Thế cục (B2) — 5 sự kiện. Động phủ (B3) — 4 linh dược (chỉ `itemId`, KHÔNG chữ hiển thị). Linh thú (B4) — `shared/src/linh-thu.ts` 6 loài (name + desc). Trận pháp (B5) — **chưa có dữ liệu** (`recipes/tran_phap`, issue #3611), KHÔNG rà được.
+> **Kiểm chứng:** CJK = 0 trong mọi tệp Đợt 5; thuật ngữ đối chiếu `docs/TU_DIEN_TIEN_GIOI.md` nhất quán; xưng hô "Ngươi" nhất quán.
+> **Đã đính chính theo review A (01:04):** phát hiện (1) "viên đan" → "viên đàn" là **SAI** ("đan" = viên thuốc, đúng như "lò đan" / "đan sư"); (2) "hoàn đan cướp thọ" **cùng nghĩa**, KHÔNG phải lỗi. → BỎ 2 phát hiện này; chuyển thành **gợi ý không bắt buộc**. **KHÔNG sửa `shared/`** (docs-only).
+
+## B1. Kỳ ngộ (`shared/src/ky-ngo-data.ts`, 20 sự kiện)
+
+| # | `tệp:dòng` | Câu hiện tại | Câu đề xuất | Lý do |
+| --- | --- | --- | --- | --- |
+| — | — | — | — | **KHÔNG có lỗi chính tả.** `text` "viên **đan** cướp thọ" (dòng 605) và `log` "viên **hoàn đan** cướp thọ" (dòng 612) đều ĐÚNG — "đan" = viên thuốc (như "lò đan" / "đan sư"), "hoàn đan" là cách gọi đầy đủ hơn của cùng vật. **Đã đính chính theo review A (01:04): phát hiện ban đầu "viên đan" → "viên đàn" là SAI, bỏ.** |
+
+> **Gợi ý KHÔNG bắt buộc (KHÔNG phải lỗi — theo review A):**
+> - `ky-ngo-data.ts:605` + `:612` (cùng `ky_ngo_mo_khong_dong_tuyet`): text "viên **đan** cướp thọ" vs log "viên **hoàn đan** cướp thọ" — cùng một vật, hai cách gọi. **Nếu muốn nhất quán tuyệt đối**, có thể dùng một tên ở cả hai chỗ (VD "viên hoàn đan cướp thọ"). **KHÔNG bắt buộc** — cả hai đều đúng chính tả và dễ hiểu.
+>
+> **Ghi chú (KHÔNG phải lỗi):**
+> - **Kỳ ngộ `ky_ngo_tran_phap_cu` ("Trận pháp cũ", dòng ~402)** là một sự kiện kỳ ngộ có khôi lỗi + trận nhãn, KHÔNG PHẢI hệ thống nghề "Trận pháp" (B5). B5 (nghề thứ ba, `recipes/tran_phap`) **chưa có dữ liệu** → KHÔNG có gì để rà. Không nhầm hai phạm vi.
+> - **Số liệu `coin` / `tuViPct`** là cơ chế thưởng của kỳ ngộ (không phải "số liệu nói trong lời"), KHÔNG thuộc phạm vi "số liệu nói trong lời khác với luật trong mã" của issue.
+> - **Tên quái** trong `fight` (`tho` / `lang` / `han_lang` / `da_lang` / `doc_thiem` / `cuong_thi` / `huyet_anh` / `cot_tuong` / `nga_quy` / `huyet_mi`) là id nội bộ, KHÔNG hiển thị → KHÔNG rà.
+
+## B2. Thế cục (`shared/src/the-cuc-data.ts`, 5 sự kiện)
+
+| # | `tệp:dòng` | Câu hiện tại | Câu đề xuất | Lý do |
+| --- | --- | --- | --- | --- |
+| — | — | — | — | **KHÔNG phát hiện.** 5 `title` + 5 `bao` sạch: CJK = 0, xưng hô hợp lệ ("Người", "Ngươi" KHÔNG lộ), thuật ngữ khớp Từ điển ("Huyết nguyệt" / "Thú triều" / "Bảo vật xuất thế" / "Lễ Tế Quan" / "Hội Rước Thần"). Địa danh ("Hắc Phong" / "Lạc Hà" / "Âm Sương" / "Uy Vân") đúng bản đồ Tiên Giới. |
+
+## B3. Động phủ (`shared/src/dong-phu-data.ts`, 4 linh dược)
+
+| # | `tệp:dòng` | Câu hiện tại | Câu đề xuất | Lý do |
+| --- | --- | --- | --- | --- |
+| — | — | — | — | **KHÔNG có chữ hiển thị để rà.** `LINH_DUOC` chỉ chứa `id` / `itemId` / số (`seedCost` / `growHours` / `qty`). Chữ hiển thị (tên thảo dược "Nấm Chi Đỏ"…) ở `items.ts` (`name`), KHÔNG thuộc tệp này. (Nếu muốn rà tên thảo dược, cần mở rộng phạm vi sang `items.ts`.) |
+
+## B4. Linh thú (`shared/src/linh-thu.ts`, 6 loài)
+
+| # | `tệp:dòng` | Câu hiện tại | Câu đề xuất | Lý do |
+| --- | --- | --- | --- | --- |
+| — | — | — | — | **KHÔNG phát hiện.** 6 loài (`bach_linh_ho` Bạch Linh Hồ / `kim_mao_thu` Kim Mao Thử / `ngan_nguyet_au_lang` Ngân Nguyệt Ấu Lang / `bach_van_au_ho` Bạch Văn Ấu Hổ / `thanh_ngoc_linh_xa` Thanh Ngọc Linh Xà / `bach_hac_linh` Bạch Hạc Linh) — `name` + `desc` sạch: CJK = 0, mô tả đẹp, xưng hô hợp lệ ("Người Đại Ung"), thuật ngữ khớp Từ điển. `eggItemId` khớp `id` (trừ `bach_hac_linh` → `trung_bach_hac` ngắn hơn — hợp lệ). **Chữ bảng linh thú** (`client/src/linh-thu-ui.ts`, PR #3622) **chưa merge vào main** → KHÔNG rà được; rà PART sau khi #3622 merge. |
+
+## B5. Trận pháp
+
+**Chưa có dữ liệu** — `recipes/tran_phap` (issue #3611) chưa vào repo. KHÔNG thể rà. Chờ có dữ liệu thì rà lượt sau.
+
+## Tổng kết
+
+- **Đã rà:** kỳ ngộ (20 / ~134 chuỗi) + thế cục (5 / 10 chuỗi) + động phủ (4 linh dược, KHÔNG chữ hiển thị) + linh thú (6 loài / 12 chuỗi name+desc).
+- **Phát hiện lỗi chính tả / xưng hô / thuật ngữ:** **KHÔNG CÓ.**
+- **Gợi ý KHÔNG bắt buộc:** 1 điểm (kỳ ngộ `ky_ngo_mo_khong_dong_tuyet`: text "viên đan cướp thọ" vs log "viên hoàn đan cướp thọ" — cùng vật, hai cách gọi; muốn nhất quán thì dùng một tên).
+- **Chưa rà:** chữ bảng linh thú `linh-thu-ui.ts` (PR #3622 chưa merge) + trận pháp B5 (chưa có dữ liệu #3611).
+- **Xử lý:** KHÔNG cần sửa `shared/` (docs-only). Gợi ý nhất quán để Dev E / Dev A quyết định khi nào tiện.

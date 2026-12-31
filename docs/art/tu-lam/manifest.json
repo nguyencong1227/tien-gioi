@@ -36091,6 +36091,51 @@
         }
       ]
     },
+    "VP-287": {
+      "doi_tuong": "Tụ Linh Trận Bàn",
+      "nhom": "VP",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-287/T.png",
+          "chu_thich": "24x24: bàn ngọc tròn, dấu xoáy sáng ở giữa; cùng hình với trận bàn trên thẻ TP-01",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "VP-288": {
+      "doi_tuong": "Huyền Quy Hộ Trận",
+      "nhom": "VP",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-288/T.png",
+          "chu_thich": "24x24: bàn đồng vuông vát góc, dấu khiên sáng; cùng hình với trận bàn trên thẻ TP-02",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "VP-289": {
+      "doi_tuong": "Thiên La Khốn Trận",
+      "nhom": "VP",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-289/T.png",
+          "chu_thich": "24x24: bàn sắt sáu cạnh, dấu lưới đan chéo; cùng hình với trận bàn trên thẻ TP-03",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
     "VQ-01": {
       "doi_tuong": "Đòn gần quái thường: Vuốt ba đường (hổ, gấu, hồ)",
       "hien_tai": {

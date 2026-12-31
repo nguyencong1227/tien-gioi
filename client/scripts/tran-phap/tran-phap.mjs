@@ -1,4 +1,4 @@
-// Ba trận pháp đợt đầu (QUYET_DINH_M3 mục 121 B5, #3508): tụ linh, hộ trận, khốn trận và icon trận bàn. CHỜ người dùng duyệt: game chưa đọc, không tờ nào vào `client/public/`.
+// Ba trận pháp đợt đầu (QUYET_DINH_M3 mục 121 B5, #3508): tụ linh, hộ trận, khốn trận và icon trận bàn. CHỜ người dùng duyệt: game chỉ đọc `banDo` (icon trận bàn, `vat-pham-tu-lam/tran-ban.mjs`), hình trận chưa vào `client/public/`.
 // Trận là NÉT KHẮC xuống đất, không tô kín: nền lộ ra giữa các nét, khác vùng báo đòn (đỏ, tô kín) và vùng chiêu (đĩa / hồ tô kín). Ba dáng khác hẳn: hoa xoáy, vòng khiên bốn cung, lưới xích sáu cạnh.
 // Cỡ thật 1:1. `lopDat` là lớp sát đất (dưới mọi thân); cọc, đá là vật rời xếp theo chân để người đứng trước che được.
 import { bam, Tranh } from "../canh-quan/net.mjs";

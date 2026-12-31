@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import type { LinhThuDef, LinhThuRequest, LinhThuView } from "@tien-gioi/shared";
-import { LinhThuPanel, linhThuPerkText, parseLinhThuView } from "./linh-thu-ui";
+import { SHOP_BY_NPC, LINH_THU } from "@tien-gioi/shared";
+import { shopEntries } from "./the-cuc-state";
+import { LinhThuPanel, linhThuEggHidden, linhThuPerkText, parseLinhThuView } from "./linh-thu-ui";
 
 const SERVER_NOW = 1_800_000_000_000;
 const H = 3_600_000;
@@ -186,5 +188,23 @@ describe("bảng linh thú", () => {
       feedLeft: 1,
       now: 1,
     });
+  });
+
+  it("cửa hàng chỉ bày trứng khi máy chủ bật cờ", () => {
+    const egg = LINH_THU[0]!.eggItemId;
+    const shop = SHOP_BY_NPC["duoc_su"]!.itemIds;
+    shop.push(egg); // chưa có dữ liệu bán trứng: nhét tạm rồi gỡ
+    try {
+      const has = () => shopEntries("duoc_su").some((e) => e.itemId === egg);
+      expect(linhThuEggHidden(egg, LINH_THU)).toBe(true);
+      expect(has()).toBe(false);
+      const s = setup();
+      s.panel.on(view());
+      expect(has()).toBe(true);
+      s.panel.reset();
+      expect(has()).toBe(false);
+    } finally {
+      shop.pop();
+    }
   });
 });

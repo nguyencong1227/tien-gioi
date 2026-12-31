@@ -6,6 +6,7 @@ import {
   REALMS,
   SKILLS_M7,
   STATUSES,
+  TRAN_PHAP,
   TRAN_PHAP_MSG,
   bookIdOf,
   realmLabel,
@@ -31,11 +32,12 @@ describe("useLabelOf", () => {
     expect(useLabelOf(undefined)).toBeNull();
   });
 
-  it("MỌI kinh quyển thật có nút Học; MỌI đan dược có nút Dùng; không loại vật phẩm nào khác có nút", () => {
+  it("MỌI kinh quyển thật có nút Học; MỌI đan dược có nút Dùng; MỌI trận bàn có nút Đặt trận; không loại vật phẩm nào khác có nút", () => {
     for (const d of SKILLS_M7) expect(useLabelOf(ITEM_BY_ID[bookIdOf(d.id)]), d.id).toBe("Học");
     for (const it of ITEMS) {
       const label = useLabelOf(it);
       if (it.type === "book") expect(label, it.id).toBe("Học");
+      else if (TRAN_PHAP.some((t) => t.itemId === it.id)) expect(label, it.id).toBe("Đặt trận");
       else if (it.effect) expect(label, it.id).toBe("Dùng");
       else expect(label, it.id).toBeNull();
     }
@@ -167,7 +169,7 @@ describe("useBlockReason: nút Dùng của vật phẩm gắn trạng thái", ()
   });
 });
 
-describe("isQuickCandidate: ô dùng nhanh không bị đan / phù gắn trạng thái chiếm", () => {
+describe("isQuickCandidate: ô dùng nhanh không bị đan / phù gắn trạng thái hay consumable KHÔNG effect chiếm", () => {
   it("đan hồi huyết / hồi linh / tu vi là ứng viên; đan hộ đạo, phù (gắn trạng thái) thì không", () => {
     expect(isQuickCandidate(ITEM_BY_ID.hoi_huyet_dan)).toBe(true);
     expect(isQuickCandidate(ITEM_BY_ID.hoi_linh_dan)).toBe(true);
@@ -178,13 +180,15 @@ describe("isQuickCandidate: ô dùng nhanh không bị đan / phù gắn trạng
     expect(isQuickCandidate(ITEM_BY_ID.long_tho)).toBe(false);
     expect(isQuickCandidate(ITEM_BY_ID.lang_nha_kiem)).toBe(false);
     expect(isQuickCandidate(ITEM_BY_ID[bookIdOf("hoa_van_kiem")])).toBe(false);
+    expect(isQuickCandidate(ITEM_BY_ID.tran_ban_tu_linh)).toBe(false); // consumable KHÔNG effect (#3611)
     expect(isQuickCandidate(undefined)).toBe(false);
   });
-  it("mọi đan hồi (huyết / linh / tu vi, KHÔNG gắn trạng thái) vẫn là ứng viên: hành vi cũ không đổi", () => {
+  it("mọi đan hồi (huyết / linh / tu vi, CÓ effect, KHÔNG gắn trạng thái) vẫn là ứng viên: hành vi cũ không đổi", () => {
     // Đan hộ đạo (#763: dot_pha_dan / kinh_chi_dan / duong_anh_dan) gắn trạng thái `dao_ho` → KHÔNG là ứng viên dùng nhanh
     // (đã kiểm `pill()` → false ở trên). Ở đây chốt các đan hồi cũ KHÔNG gắn trạng thái vẫn là ứng viên, hành vi không đổi.
+    // consumable KHÔNG effect (trận bàn #3611) KHÔNG là ứng viên (kiểm ở trên).
     for (const it of ITEMS)
-      if (it.type === "consumable" && it.effect?.kind !== "status")
+      if (it.type === "consumable" && !!it.effect && it.effect.kind !== "status")
         expect(isQuickCandidate(it), it.id).toBe(true);
   });
 });
