@@ -1,6 +1,6 @@
 # Thiết kế đợt 5: kỳ ngộ, thế cục, động phủ, linh thú, trận pháp (QUYET_DINH_M3 mục 121, #3423)
 
-Trạng thái: **B1 (kỳ ngộ) được viết mã ngay**; **B2 tới B5 chờ người dùng xem, CHƯA viết mã**. Mọi tính năng có cờ máy chủ, mặc định tắt; bật ở bản chạy thật cần người dùng đồng ý riêng. Số dưới đây là đề xuất, chốt sau mô phỏng.
+Trạng thái (31/12/2026): **B1 tới B5 đã có mã máy chủ** (B5 chờ dữ liệu trận, #3611; B4 chờ dữ liệu loài, #3599); giao diện và hình còn thiếu ghi ở từng mục và ở #3423. Mọi tính năng có cờ máy chủ, mặc định tắt; bật ở bản chạy thật cần người dùng đồng ý riêng. Số dưới đây là đề xuất, chốt sau mô phỏng.
 
 Nguồn: bản sao Vạn Kiếp trên máy (chữ bỏ chữ Hán, ghi `NGUON_NOI_DUNG.md`); không lấy nội dung hợp hoan / khêu gợi.
 

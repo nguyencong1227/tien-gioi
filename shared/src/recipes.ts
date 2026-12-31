@@ -589,6 +589,26 @@ export const PHU_RECIPES: RecipeDef[] = [
   ]),
 ];
 
+// Trận pháp (nghề thứ ba, mục 121 B5, #3611): ba công thức chế BA trận bàn ở Bàn phù (`lao_phu`) — PHƯƠNG ÁN 2 (A chốt,
+// tái dụng trạm phù vì trạm riêng cần NPC + hình tự vẽ chưa có). Đầu ra là ba trận bàn (`TRAN_PHAP` trong `tran-phap.ts`),
+// vật phẩm TIÊU THỤ đặt vùng. Nguyên liệu là đồ quái rơi ĐÃ CÓ; phí `coin` là chỗ xả tiền. SỐ LIỆU KHỞI ĐẦU — chốt sau mô
+// phỏng của D (issue #3611: CHƯA rơi / KHÔNG bán). TÁCH RIÊNG khỏi `PHU_RECIPES` để `ban-phu-lat2.test.ts` KHÔNG áp luật
+// phù (band cảnh giới / effect) cho trận bàn; đầu ra tra theo bảng `TRAN_PHAP`.
+export const TRAN_BAN_RECIPES: RecipeDef[] = [
+  lp("che_tran_tu_linh", "tran_ban_tu_linh", 800, [
+    ["long_tho", 6],
+    ["nanh_soi", 6],
+  ]),
+  lp("che_tran_ho_tran", "tran_ban_ho_tran", 1500, [
+    ["da_ho", 6],
+    ["vay_mang", 4],
+  ]),
+  lp("che_tran_khon_tran", "tran_ban_khon_tran", 2000, [
+    ["vay_mang", 6],
+    ["da_ho", 6],
+  ]),
+];
+
 // Bộ V Hóa Thần: ba công thức THAY THẾ bằng nguyên liệu Hổ tộc (#2439 lát Hổ-A3) ở cùng thợ Tuyết Đao Quan: CÙNG đầu ra / phí / NPC, đổi 1:1 một phần nguyên liệu sói sang nguyên liệu Hổ (cùng giá), VẪN cần
 // nguyên liệu Lang Hoang. TÁCH khỏi `HOA_THAN_RECIPES` nên công thức gốc và mô hình `hoa-than-kinh-te.ts` không đổi. Nguyên liệu Hổ gom chậm hơn sói nên đây không phải đường tắt (`ho-cop-duong-tat.test.ts`).
 export const HOA_THAN_COP_RECIPES: RecipeDef[] = [
@@ -677,6 +697,7 @@ export const RECIPES: RecipeDef[] = [
   ...DAI_THUA_RECIPES,
   ...DO_KIEP_RECIPES,
   ...PHU_RECIPES,
+  ...TRAN_BAN_RECIPES,
   ...HOA_THAN_COP_RECIPES,
   ...HOA_THAN_VIEN_RECIPES,
   ...NGUYEN_ANH_HUNG_RECIPES,

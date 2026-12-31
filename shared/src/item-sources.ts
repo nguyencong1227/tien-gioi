@@ -18,6 +18,7 @@ import { SECT_QUESTS, SECT_SHOP } from "./sect-depth";
 import { OWNER_GEAR_ITEMS } from "./owner-gear";
 import { FINAL_CHOICE_DEFS } from "./final-choice";
 import { TOWER_REWARD } from "./tower";
+import { LINH_THU } from "./linh-thu";
 
 export type Source =
   | "drop"
@@ -29,7 +30,9 @@ export type Source =
   | "tower"
   | "sect_shop"
   | "sect_quest"
-  | "final_choice";
+  | "final_choice"
+  // Trứng linh thú (mục 121 B4, #3599): bị tiêu khi ấp (`linh-thu.ts` — máy chủ trừ một quả khi bắt đầu ấp).
+  | "linh_thu";
 
 /** Các bảng dữ liệu mà kiểm toán đọc. Mặc định là bảng THẬT; ca kiểm chứng truyền bảng giả để chứng minh hướng `give` / `get` của TRADES không bị đảo. */
 export interface AuditTables {
@@ -62,6 +65,8 @@ export interface AuditTables {
       }
     >;
   }>;
+  /** Trứng linh thú bị tiêu khi ấp (`LINH_THU[].eggItemId`, mục 121 B4): trứng chưa có nguồn rơi / bán (việc sau #3600) nhưng cơ chế ấp ĐÃ tiêu một quả mỗi lần nở → KHÔNG là nguyên liệu chết. */
+  linhThuEggs: readonly string[];
 }
 
 const REAL_TABLES: AuditTables = {
@@ -77,6 +82,7 @@ const REAL_TABLES: AuditTables = {
   sectShop: SECT_SHOP,
   sectQuests: SECT_QUESTS,
   keepsakes: Object.values(FINAL_CHOICE_DEFS).map((d) => d.keepsakeId),
+  linhThuEggs: LINH_THU.map((d) => d.eggItemId),
 };
 
 /**
@@ -142,18 +148,28 @@ export function consumedBy(itemId: string, tables: Partial<AuditTables> = {}): S
     )
   )
     out.push("sect_quest");
+  // 5. Trứng linh thú bị ấp (`LINH_THU[].eggItemId`, mục 121 B4): máy chủ trừ một quả khi bắt đầu ấp (`linhThuHatch`)
+  if (T.linhThuEggs.includes(itemId)) out.push("linh_thu");
   return out;
 }
 
 /**
  * Vật phẩm CÓ Ý ĐỊNH không cần nguồn rơi / bán / chế (ngoại lệ): mỗi mục kèm lý do. Cập nhật khi phát hiện vật phẩm mồ côi hợp lệ.
- * Hiện: bốn thảo dược Động phủ (#3560) — thu từ luống (`dong-phu`), chưa nối sinh/harvest (việc sau); khi nối rồi thì gỡ ngoại lệ này.
+ * Hiện: (1) bốn thảo dược Động phủ (#3560) — thu từ luống (`dong-phu`), chưa nối sinh/harvest (việc sau); khi nối rồi thì gỡ;
+ * (2) sáu trứng linh thú (#3599) — nguồn rơi / bán là việc sau #3600; trứng ĐÃ được cơ chế ấp tiêu thụ (`consumedBy` → `linh_thu`) nên KHÔNG là nguyên liệu chết.
  */
 export const NGOAI_LE: Readonly<Record<string, string>> = {
   nam_chi_do: "linh dược Động phủ, thu từ luống (chưa nối sinh/harvest; việc sau #3560)",
   sam: "linh dược Động phủ, thu từ luống (chưa nối sinh/harvest; việc sau #3560)",
   lan_bang: "linh dược Động phủ, thu từ luống (chưa nối sinh/harvest; việc sau #3560)",
   cuc_vang: "linh dược Động phủ, thu từ luống (chưa nối sinh/harvest; việc sau #3560)",
+  // Sáu trứng linh thú (mục 121 B4, #3599): nguồn rơi / bán là việc sau #3600 (sau khi D mô phỏng); hiện chỉ cơ chế ấp tiêu thụ.
+  trung_bach_linh_ho: "trứng linh thú (mục 121 B4); nguồn rơi / bán là việc sau #3600",
+  trung_kim_mao_thu: "trứng linh thú (mục 121 B4); nguồn rơi / bán là việc sau #3600",
+  trung_ngan_nguyet_au_lang: "trứng linh thú (mục 121 B4); nguồn rơi / bán là việc sau #3600",
+  trung_bach_van_au_ho: "trứng linh thú (mục 121 B4); nguồn rơi / bán là việc sau #3600",
+  trung_thanh_ngoc_linh_xa: "trứng linh thú (mục 121 B4); nguồn rơi / bán là việc sau #3600",
+  trung_bach_hac: "trứng linh thú (mục 121 B4); nguồn rơi / bán là việc sau #3600",
 };
 
 /** Vật phẩm MỒ CÔI: không có nguồn vào nào VÀ không nằm trong bảng ngoại lệ `ngoaiLe` (nhận tham số để ca kiểm chứng dùng bảng giả). */

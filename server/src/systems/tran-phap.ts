@@ -50,9 +50,9 @@ function zonesMsg(w: World, rt: TranPhapRuntime): TranZonesMsg {
   return { zones };
 }
 
-/** Cho người vừa vào / nối lại; phòng không có trận thì không tốn tin. */
+/** Cho người vừa vào / nối lại. Danh sách rỗng vẫn gửi: client dựa vào tin này để biết trận pháp đang bật. */
 export function sendTranZones(w: World, sid: string): void {
-  if (!w.tranPhap || w.tranPhap.zones.size === 0) return;
+  if (!w.tranPhap) return;
   w.events.tranZones(sid, zonesMsg(w, w.tranPhap));
 }
 
@@ -71,10 +71,11 @@ export function tickTranPhap(w: World): void {
 
 export function onTranPhap(w: World, sid: string, raw: unknown): void {
   const msg = parseTranPhapRequest(raw);
-  const c = w.ctrl.get(sid);
-  const p = w.state.players.get(sid);
   const rt = w.tranPhap;
-  if (!rt || !msg || !c || !p || p.dead || w.ghosts.has(sid)) return;
+  // `ready`: đang mở hộp thoại chặn đường thì bị khoá, không đặt / thu được
+  const who = w.ready(sid);
+  if (!rt || !msg || !who || w.ghosts.has(sid)) return;
+  const { p, c } = who;
   const key = p.name.toLowerCase();
   const toast = (text: string, tone: "good" | "bad") => w.events.toast(sid, { text, tone });
   if (msg.op === "remove") {

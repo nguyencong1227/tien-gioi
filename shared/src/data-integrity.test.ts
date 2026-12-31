@@ -450,6 +450,11 @@ describe("nhất quán dữ liệu game (Issue #112 - data-integrity)", () => {
         "sam",
         "lan_bang",
         "cuc_vang",
+        // Trận bàn (#3611): ba vật phẩm tự chế ở Bàn phù, KHÔNG bán được (sellPrice 0), nguồn vào duy nhất là công thức;
+        // tiền lệ đan hộ đạo / phù / thảo dược Động phủ (đồ tự chế chỉ tiêu hao khi dùng).
+        "tran_ban_tu_linh",
+        "tran_ban_ho_tran",
+        "tran_ban_khon_tran",
       ]);
       for (const item of ITEMS) {
         if (khong_gia.has(item.id)) continue;
