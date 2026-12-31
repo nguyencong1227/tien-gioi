@@ -27,7 +27,7 @@ export const TRUM_HAN_GIAO = {
   "phuc-hai-giao": PHUC_HAI_GIAO,
   "giao-thu-mo": GIAO_THU_MO,
 };
-/** Quái thường của vùng (#3440), khoá là tên tệp ảnh mẫu; id trong game đổi `-` thành `_`. */
+/** Quái thường của vùng (#3440), khoá là tên tệp ảnh mẫu; id trong game đổi `-` thành `_` (hai giao con cuối bảng chưa có trong `game.ts`). */
 export const QUAI_HAN_GIAO = {
   "han-son-quy": HAN_SON_QUY,
   "co-an-linh": CO_AN_LINH,
