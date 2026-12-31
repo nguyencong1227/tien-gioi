@@ -10,10 +10,10 @@
 
 | # | `tệp:dòng` | Câu hiện tại | Câu đề xuất | Lý do |
 | --- | --- | --- | --- | --- |
-| — | — | — | — | **KHÔNG có lỗi chính tả.** `text` "viên **đan** cướp thọ" (dòng 478) và `log` "viên **hoàn đan** cướp thọ" (dòng 556) đều ĐÚNG — "đan" = viên thuốc (như "lò đan" / "đan sư"), "hoàn đan" là cách gọi đầy đủ hơn của cùng vật. **Đã đính chính theo review A (01:04): phát hiện ban đầu "viên đan" → "viên đàn" là SAI, bỏ.** |
+| — | — | — | — | **KHÔNG có lỗi chính tả.** `text` "viên **đan** cướp thọ" (dòng 605) và `log` "viên **hoàn đan** cướp thọ" (dòng 612) đều ĐÚNG — "đan" = viên thuốc (như "lò đan" / "đan sư"), "hoàn đan" là cách gọi đầy đủ hơn của cùng vật. **Đã đính chính theo review A (01:04): phát hiện ban đầu "viên đan" → "viên đàn" là SAI, bỏ.** |
 
 > **Gợi ý KHÔNG bắt buộc (KHÔNG phải lỗi — theo review A):**
-> - `ky-ngo-data.ts:478` + `:556` (cùng `ky_ngo_mo_khong_dong_tuyet`): text "viên **đan** cướp thọ" vs log "viên **hoàn đan** cướp thọ" — cùng một vật, hai cách gọi. **Nếu muốn nhất quán tuyệt đối**, có thể dùng một tên ở cả hai chỗ (VD "viên hoàn đan cướp thọ"). **KHÔNG bắt buộc** — cả hai đều đúng chính tả và dễ hiểu.
+> - `ky-ngo-data.ts:605` + `:612` (cùng `ky_ngo_mo_khong_dong_tuyet`): text "viên **đan** cướp thọ" vs log "viên **hoàn đan** cướp thọ" — cùng một vật, hai cách gọi. **Nếu muốn nhất quán tuyệt đối**, có thể dùng một tên ở cả hai chỗ (VD "viên hoàn đan cướp thọ"). **KHÔNG bắt buộc** — cả hai đều đúng chính tả và dễ hiểu.
 >
 > **Ghi chú (KHÔNG phải lỗi):**
 > - **Kỳ ngộ `ky_ngo_tran_phap_cu` ("Trận pháp cũ", dòng ~402)** là một sự kiện kỳ ngộ có khôi lỗi + trận nhãn, KHÔNG PHẢI hệ thống nghề "Trận pháp" (B5). B5 (nghề thứ ba, `recipes/tran_phap`) **chưa có dữ liệu** → KHÔNG có gì để rà. Không nhầm hai phạm vi.
