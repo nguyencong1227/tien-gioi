@@ -473,6 +473,7 @@ export function calculateStaticTextureMemory(assetsDir) {
         // Linh thú (`linh-thu/`, #3504) tải lười, bậc Thấp và Vừa nửa số khung: tính ở `linhThuBytesByTier`.
         // Thế cục (`the-cuc/`, #3495) tải lười khi sự kiện diễn ra ở bản đồ đang đứng: tính ở `theCucBytesByMap`.
         // Dấu nhiệm vụ + quầng đồ rơi (`dau/`, #2941): bậc Thấp chỉ nạp dấu, nửa số khung: tính ở `markBytesByTier`.
+        // Trận pháp (`fx-tran/`, #3508) tải lười, bậc Thấp / Vừa chỉ một tờ một khung: tính ở `tranPhapBytesByTier`.
         // Hoa văn trận của thang hào nhoáng (`fx-bac/`, #2842) tải lười, chỉ bậc Cao trở lên: tính ở `tranBytesByTier`.
         if (
           ![
@@ -482,6 +483,7 @@ export function calculateStaticTextureMemory(assetsDir) {
             "fx-tr",
             "fx-ct",
             "fx-bac",
+            "fx-tran",
             "cong",
             "cua",
             "dau",
@@ -890,6 +892,40 @@ export function tranBytesByTier(assetsDir) {
     if (d) sum += d.width * d.height * 4;
   }
   return { low: 0, mid: 0, high: sum, ultra: sum };
+}
+
+/** Mặc định khi `perf-budget.json` không khai `static.tranPhap`. Khớp `TRAN_TEP_BY_TIER` ở `client/src/gfx/tran-phap/tran-tep.ts` (test canh). */
+export const DEFAULT_TRAN_PHAP_LIMITS = {
+  byTier: {
+    low: { khung: false, tran: 1 },
+    mid: { khung: false, tran: 1 },
+    high: { khung: true, tran: 3 },
+    ultra: { khung: true, tran: 3 },
+  },
+};
+
+/**
+ * Bộ nhớ texture ca xấu nhất của trận pháp (`assets/fx-tran/`, #3508): tờ vật dựng dùng chung + `tran` tờ lớp đất lớn nhất (`<loại>.png` đủ khung, `<loại>-1.png` một khung).
+ * @param {string} assetsDir
+ * @returns {Record<string, number>}
+ */
+export function tranPhapBytesByTier(assetsDir, limits = DEFAULT_TRAN_PHAP_LIMITS) {
+  const dir = path.join(assetsDir, "fx-tran");
+  let vat = 0;
+  const to = { true: [], false: [] };
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
+    const d = f.endsWith(".png") ? readPngDimensions(fs.readFileSync(path.join(dir, f))) : null;
+    if (!d) continue;
+    const b = d.width * d.height * 4;
+    if (f === "vat.png") vat = b;
+    else to[!f.endsWith("-1.png")].push(b);
+  }
+  return Object.fromEntries(
+    Object.entries(limits.byTier).map(([t, { khung, tran }]) => {
+      const lon = to[khung].sort((a, b) => b - a).slice(0, tran);
+      return [t, lon.reduce((a, b) => a + b, vat)];
+    }),
+  );
 }
 
 /**
@@ -1756,6 +1792,7 @@ export function checkPerfBudget(opts = {}) {
   const mark = markBytesByTier(assetsDir);
   const linhThu = linhThuBytesByTier(assetsDir);
   const tran = tranBytesByTier(assetsDir);
+  const tranPhap = tranPhapBytesByTier(assetsDir, budget.static.tranPhap);
   const moment = bossMomentBytesByTier(assetsDir);
   const kn = playerMomentBytesByTier(assetsDir);
   const worstCaseTexture = checkWorstCaseTextureMemoryByTier({
@@ -1782,6 +1819,7 @@ export function checkPerfBudget(opts = {}) {
             (mark[t] ?? 0) +
             linhThu[t] +
             (tran[t] ?? 0) +
+            (tranPhap[t] ?? 0) +
             (moment[t] ?? 0) +
             (kn[t] ?? 0) +
             (t === "low" ? 0 : WEATHER_ART_BYTES),

@@ -71,6 +71,7 @@ export function buildPrecacheUrls(distDir, allFiles) {
       !rel.startsWith("/assets/ky-canh/") && // kỳ cảnh: chỉ tải ở bản đồ của nó
       !rel.startsWith("/assets/linh-thu/") && // linh thú (#3504): chỉ tải khi có người dắt thú
       !rel.startsWith("/assets/the-cuc/") && // thế cục (#3495): chỉ tải khi sự kiện đang diễn ra
+      !rel.startsWith("/assets/fx-tran/") && // trận pháp (#3508): chỉ tải khi phòng có trận
       !rel.startsWith("/assets/khu-dan-cu/") && // khu dân cư (#3175): chỉ tải ở bản đồ của nó
       !/^\/assets\/ui-debug-mock-[\w-]+\.js$/.test(rel),
   );
