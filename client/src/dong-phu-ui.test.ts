@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { DONG_PHU_PRICE, LINH_DUOC, type DongPhuRequest } from "@tien-gioi/shared";
 import { DongPhuPanel, dongPhuRecipeHidden, dongPhuWait, parseDongPhuView } from "./dong-phu-ui";
@@ -10,6 +11,8 @@ const herb = LINH_DUOC[0]!;
 class Node {
   id = "";
   className = "";
+  innerHTML = "";
+  src = "";
   textContent = "";
   onclick?: () => void;
   kids: Node[] = [];
@@ -61,7 +64,7 @@ function setup() {
       .all()
       .map((n) => n.textContent)
       .join(" ");
-  return { panel, sent, btn, buttons, acts, text };
+  return { panel, sent, btn, buttons, acts, text, nodes: () => body.all() };
 }
 let current: DongPhuPanel | null = null;
 afterEach(() => current?.reset());
@@ -112,6 +115,26 @@ describe("bảng động phủ", () => {
     expect(s.text()).toContain("còn 2 giờ 00 phút");
     s.acts()[1]!.onclick!(); // nút hạt đầu tiên của luống 3
     expect(s.sent.at(-1)).toEqual({ op: "plant", plot: 2, herbId: herb.id });
+  });
+
+  it("nút menu dùng biểu tượng có thật trong index.html; luống và nút gieo hiện đúng icon vật phẩm", () => {
+    const s = setup();
+    current = s.panel;
+    s.panel.on({
+      owned: true,
+      harvestLeft: 8,
+      now: SERVER_NOW,
+      plots: [{ herbId: LINH_DUOC[3]!.id, ripeAt: SERVER_NOW + H }, null],
+    });
+    const id = /href="#([\w-]+)"/.exec(s.btn()!.all()[1]!.innerHTML)![1];
+    const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf-8");
+    expect(html).toContain(`<symbol id="${id}"`);
+    s.btn()!.onclick!();
+    const anh = (h: (typeof LINH_DUOC)[number]) => `/assets/items/${h.itemId}.png`;
+    const icon = s.nodes().filter((n) => n.className === "dong-phu-ico");
+    expect(icon.map((n) => n.src)).toEqual([anh(LINH_DUOC[3]!), ...LINH_DUOC.map(anh)]);
+    for (const n of icon)
+      expect(fs.existsSync(new URL(`../public${n.src}`, import.meta.url)), n.src).toBe(true);
   });
 
   it("tin sai dạng bị bỏ; thời gian chờ không bao giờ là 0 phút", () => {

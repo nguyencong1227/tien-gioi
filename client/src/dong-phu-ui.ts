@@ -112,8 +112,20 @@ export class DongPhuPanel {
     return n;
   }
 
-  private action(label: string, msg: DongPhuRequest): HTMLButtonElement {
-    const b = this.make("button", "dong-phu-act", label);
+  /** Icon vật phẩm của linh dược (24x24, chữ bên cạnh đã nêu tên nên `alt` rỗng). */
+  private herbIcon(herbId: string): HTMLElement[] {
+    const def = LINH_DUOC.find((h) => h.id === herbId);
+    if (!def) return [];
+    const img = this.make("img", "dong-phu-ico");
+    img.src = `/assets/items/${def.itemId}.png`;
+    img.alt = "";
+    return [img];
+  }
+
+  private action(label: string, msg: DongPhuRequest, herbId = ""): HTMLButtonElement {
+    const icon = this.herbIcon(herbId);
+    const b = this.make("button", "dong-phu-act", icon.length ? undefined : label);
+    if (icon.length) b.append(...icon, this.make("span", "", label));
     b.type = "button";
     b.onclick = () => void this.send(msg);
     return b;
@@ -128,8 +140,9 @@ export class DongPhuPanel {
     b.id = "btn-dong-phu";
     b.title = "Động phủ";
     b.setAttribute("aria-label", "Động phủ: trồng linh dược");
-    const ico = this.make("span", "ico", "🌿");
+    const ico = this.make("span", "ico");
     ico.setAttribute("aria-hidden", "true");
+    ico.innerHTML = '<svg focusable="false"><use href="#i-dong-phu" /></svg>';
     b.append(ico, this.make("small", "", "Động phủ"));
     b.onclick = () => (this.box ? this.close() : this.open());
     host.append(b);
@@ -169,11 +182,11 @@ export class DongPhuPanel {
       const seeds = this.make("div", "dong-phu-seeds");
       for (const h of LINH_DUOC)
         seeds.append(
-          this.action(`${herbName(h.id)} (${h.seedCost} LT, ${h.growHours} giờ)`, {
-            op: "plant",
-            plot: i,
-            herbId: h.id,
-          }),
+          this.action(
+            `${herbName(h.id)} (${h.seedCost} LT, ${h.growHours} giờ)`,
+            { op: "plant", plot: i, herbId: h.id },
+            h.id,
+          ),
         );
       row.append(seeds);
       return row;
@@ -181,6 +194,7 @@ export class DongPhuPanel {
     const left = plot.ripeAt - now;
     const state = left > 0 ? `còn ${dongPhuWait(left)}` : "đã chín";
     row.append(
+      ...this.herbIcon(plot.herbId),
       this.make("span", "dong-phu-name", `Luống ${i + 1}: ${herbName(plot.herbId)}, ${state}`),
     );
     if (left <= 0) row.append(this.action("Thu", { op: "harvest", plot: i }));
