@@ -81,6 +81,9 @@ describe("quầy lễ hội", () => {
     t.w.now = END;
     t.order(1);
     expect(t.got()).toBe(0);
+    t.w.now = START + THE_CUC_SLOT_MS; // lượt sau đang báo trước, sổ cũ chưa dọn
+    t.order(1);
+    expect(t.got()).toBe(0);
     t.at(END);
     expect(t.w.theCuc!.leHoi).toBeUndefined();
   });
