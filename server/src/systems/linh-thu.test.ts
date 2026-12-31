@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { LinhThuDef, LinhThuView } from "@tien-gioi/shared";
-import { applyLinhThu, onLinhThu } from "./linh-thu";
+import { applyLinhThu, onLinhThu, petMult, tickLinhThu } from "./linh-thu";
+import { spawnLoot } from "./loot";
+import { gainExp } from "./progression";
 import { linhThuRuntimeOf } from "./linh-thu-config";
 import { addPlayer, makeWorld } from "./test-helpers";
 
@@ -21,7 +23,7 @@ function setup() {
   const t = makeWorld();
   const { w } = t;
   const clock = { now: 1_800_000_000_000 };
-  w.linhThu = { kinds: KINDS, now: () => clock.now };
+  w.linhThu = { kinds: KINDS, now: () => clock.now, pickupAt: 0 };
   const { p, c } = addPlayer(w, "a");
   c.inv.fill(null);
   const send = (msg: unknown) => onLinhThu(w, "a", msg);
@@ -73,5 +75,49 @@ describe("linh thú ở máy chủ", () => {
     expect(linhThuRuntimeOf({}, KINDS)).toBeUndefined();
     expect(linhThuRuntimeOf({ LINH_THU: "on" }, [])).toBeUndefined();
     expect(linhThuRuntimeOf({ LINH_THU: "on" }, KINDS)).toBeDefined();
+  });
+
+  it("nhặt giúp: chỉ đồ của chính chủ, trong tầm, đúng nhịp; cất thú thì thôi", () => {
+    const s = setup();
+    s.c.save = {
+      ...s.c.save,
+      linhThu: { pets: [{ id: "tho", exp: 0 }], active: "tho", egg: null, day: "", fed: 0 },
+    };
+    applyLinhThu(s.w, "a");
+    const mine = spawnLoot(s.w, "hoi_huyet_dan", 1, s.p.x + 30, s.p.y, "a");
+    const far = spawnLoot(s.w, "hoi_huyet_dan", 1, s.p.x + 45, s.p.y, "a");
+    const free = spawnLoot(s.w, "hoi_huyet_dan", 1, s.p.x, s.p.y, "");
+    const other = spawnLoot(s.w, "hoi_huyet_dan", 1, s.p.x, s.p.y, "b");
+    s.p.dead = true;
+    tickLinhThu(s.w);
+    expect(s.count("hoi_huyet_dan")).toBe(0);
+    s.p.dead = false;
+    tickLinhThu(s.w); // chưa tới nhịp
+    expect(s.count("hoi_huyet_dan")).toBe(0);
+    s.w.now += 500;
+    tickLinhThu(s.w);
+    expect(s.count("hoi_huyet_dan")).toBe(1);
+    expect([mine, far, free, other].map((id) => s.w.state.loot.has(id))).toEqual([
+      false,
+      true,
+      true,
+      true,
+    ]);
+    s.send({ op: "follow", id: null });
+    expect(s.c.petEffect).toBeUndefined();
+  });
+
+  it("buff chỉ nhân đúng loại, tối đa 3 %", () => {
+    const s = setup();
+    s.c.petEffect = { perk: "tu_vi", pct: 3, pickupPx: 0 };
+    expect(petMult(s.c, "tu_vi")).toBeCloseTo(1.03);
+    expect(petMult(s.c, "roi_do")).toBe(1);
+    s.c.petEffect = { perk: "tu_vi", pct: 50, pickupPx: 0 };
+    expect(petMult(s.c, "tu_vi")).toBe(1);
+    const before = s.p.exp;
+    s.c.petEffect = { perk: "tu_vi", pct: 3, pickupPx: 0 };
+    s.p.expMax = 1e9;
+    gainExp(s.w, "a", s.p, 100);
+    expect(s.p.exp - before).toBeCloseTo(103);
   });
 });

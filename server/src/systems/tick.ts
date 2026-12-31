@@ -4,6 +4,7 @@ import { INPUT_BACKLOG_WARN, POS_SYNC_EVERY_TICKS, applyInputs, syncPublicPos } 
 import { tickRespawn } from "./combat";
 import { tickMonsters } from "./monsters";
 import { tickRecovery } from "./progression";
+import { tickLinhThu } from "./linh-thu";
 import { tickLoot } from "./loot";
 import { tickParty } from "./party";
 import { tickDungeonRun, tickDungeons } from "./dungeon";
@@ -72,6 +73,7 @@ export function tickWorld(w: World, dtMs: number) {
   tickObjects(w); // vật thể bền của người chơi (CT4): vùng / bẫy / hào quang / tượng, tới nhịp thì tác dụng quái; không có thì thoát ngay
   tickPBolts(w); // đạn của người chơi (CT3): sau quái (quái đã đi / chết trong tick này thì đạn tới nơi tính theo đó)
   tickLoot(w);
+  tickLinhThu(w); // cờ tắt thì về ngay
   tickParty(w);
   tickDungeons(w);
   tickDungeonRun(w);

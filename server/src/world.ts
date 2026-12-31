@@ -1,7 +1,7 @@
 // Trạng thái thế giới dùng chung cho các system. Không phụ thuộc Colyseus Room,
 // nên các system có thể test riêng bằng một World giả.
 import type { DongPhuRuntime } from "./systems/dong-phu";
-import type { DongPhuView, LinhThuView } from "@tien-gioi/shared";
+import type { DongPhuView, LinhThuPerk, LinhThuView } from "@tien-gioi/shared";
 import type { LinhThuRuntime } from "./systems/linh-thu";
 import type {
   GameMap,
@@ -197,6 +197,8 @@ export interface PlayerCtrl {
    * state); `gainExp`, `dropLoot`, `tickRecovery` đọc. Người ngoại tuyến không có `PlayerCtrl` nên không có buff (chỉ người ĐANG TRỰC TUYẾN).
    */
   sectBuff?: SectBuff;
+  /** Tác dụng của linh thú đang đi theo (mục 121 B4, `systems/linh-thu.ts`); trống khi cờ tắt hoặc không có. */
+  petEffect?: { perk: LinhThuPerk; pct: number; pickupPx: number };
   /** Dữ liệu chạy của pháp bảo đang mặc (M7.4, `systems/treasure.ts`): đồng hồ khiên, chỗ đứng yên. Chỉ có khi đang có pháp bảo tác dụng. */
   treasure?: TreasureRt;
   /** Phiên bản giao thức client khai lúc vào phòng (`JoinOptions.v`); `undefined` = client chưa khai (coi là 0). Chặn đường chỉ kích hoạt khi `>= AMBUSH_MIN_PROTOCOL`. */

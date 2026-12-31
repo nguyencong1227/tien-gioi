@@ -12,5 +12,5 @@ export function linhThuRuntimeOf(
   kinds: readonly LinhThuDef[],
 ): LinhThuRuntime | undefined {
   if (!linhThuOn(env) || kinds.length === 0) return undefined;
-  return { kinds, now: Date.now };
+  return { kinds, now: Date.now, pickupAt: 0 };
 }
