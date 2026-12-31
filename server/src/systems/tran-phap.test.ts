@@ -105,12 +105,13 @@ describe("trận pháp ở máy chủ", () => {
     expect(tranSlow(s.w, s.x + TRAN_RADIUS_PX + 1, s.y)).toBe(1);
   });
 
-  it("báo ảnh chụp khi đặt, thu, hết hạn và cho người vào sau; phòng trống thì im", () => {
+  it("báo ảnh chụp khi đặt, thu, hết hạn và cho người vào sau; người vào lúc chưa có trận vẫn được báo là đã bật", () => {
     const s = setup();
     const last = () => s.tranZones.at(-1)!;
-    sendTranZones(s.w, "b");
     tickTranPhap(s.w);
     expect(s.tranZones).toEqual([]);
+    sendTranZones(s.w, "b");
+    expect(last()).toEqual({ sid: "b", msg: { zones: [] } });
     s.give("hoi_huyet_dan", 2);
     s.place("hoi_huyet_dan");
     expect(last().sid).toBeNull();
@@ -164,6 +165,8 @@ describe("cờ trận pháp và công thức trận bàn", () => {
       c.inv.fill(null);
       rc.inputs.forEach((g, i) => (c.inv[i] = { ...g }));
       c.coin = 1e9;
+      sendTranZones(t.w, "a"); // cờ tắt: không báo gì, client giữ công thức ẩn
+      expect(t.tranZones).toEqual([]);
       craft(t.w, "a", rc.id);
       expect(countItem(c.inv, rc.output.itemId)).toBe(0);
       expect(countItem(c.inv, rc.inputs[0]!.itemId)).toBe(rc.inputs[0]!.qty);
