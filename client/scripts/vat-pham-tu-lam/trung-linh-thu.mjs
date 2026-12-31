@@ -10,7 +10,6 @@ const VAN = [0x20242e, 0x282c38, 0x303542, 0x3c424f, 0x4a505e];
 const NGOC = [0x0c5044, 0x18806a, 0x30b08c, 0x64d8ac, 0xb0f8dc];
 const NGOC_TOI = [0x083c34, 0x0c5448, 0x14705c, 0x1c8870, 0x28a084];
 const NGA = [0xa08c68, 0xc8b48c, 0xe8dcbc, 0xf8f0dc, 0xffffff];
-const DO = [0x8c1c20, 0xac282c, 0xc83030, 0xe04840, 0xf47860];
 
 /**
  * Trứng đặc quanh (cx, cy): `rx`, `ry` bán kính, `nhon` độ thon của đầu trên (đứng) hoặc đầu trái (nằm).
@@ -106,9 +105,9 @@ export const HINH_TRUNG = [
   },
   {
     muc: 0x343a54,
-    // Bạch Hạc Linh: quả cao thon màu ngà, chỏm đỏ như mào hạc
+    // Bạch Hạc Linh: quả cao thon màu ngà, vỏ trơn như trên thẻ LT-06
     ve(s) {
-      trung(s, { cx: 11.5, cy: 11, rx: 6.3, ry: 9.3, nhon: 0.2, S: NGA, hoa: (a, b) => (b < -0.62 + 0.14 * a * a ? DO : null) }); // prettier-ignore
+      trung(s, { cx: 11.5, cy: 11, rx: 6.3, ry: 9.3, nhon: 0.2, S: NGA }); // prettier-ignore
     },
   },
 ];
