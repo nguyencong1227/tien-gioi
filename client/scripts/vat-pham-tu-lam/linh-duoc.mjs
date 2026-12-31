@@ -141,3 +141,36 @@ export function veLinhDuoc(s, loai) {
   vien(s, h.muc);
   return s;
 }
+
+export const LINH_DUOC_NGAY = "2026-12-31";
+/** Id vật phẩm (`shared/src/items.ts`) đúng thứ tự `LOAI` / `LINH_DUOC`, kèm mã thẻ duyệt. Hình đã vào game (vật phẩm mới, không có hình cũ để giữ); người dùng chọn khác thì vẽ lại. */
+export const ICON_LINH_DUOC = {
+  nam_chi_do: {
+    ma: "VP-277",
+    ten: "Nấm Chi Đỏ",
+    loai: 0,
+    chu_thich:
+      "24x24: hai tai nấm đỏ bóng xếp tầng, vành kem, cuống nâu; cùng loài với cây ở luống động phủ (KC-43)",
+  },
+  sam: {
+    ma: "VP-278",
+    ten: "Sâm",
+    loai: 1,
+    chu_thich:
+      "24x24: củ sâm kem chẻ hai chân, lá xoè, chùm quả đỏ; cùng loài với cây ở luống động phủ (KC-43)",
+  },
+  lan_bang: {
+    ma: "VP-279",
+    ten: "Lan Băng",
+    loai: 2,
+    chu_thich:
+      "24x24: hai bông lam trắng nhuỵ vàng trên bụi lá kiếm xanh lạnh; cùng loài với cây ở luống động phủ (KC-43)",
+  },
+  cuc_vang: {
+    ma: "VP-280",
+    ten: "Cúc Vàng",
+    loai: 3,
+    chu_thich:
+      "24x24: một bông lớn, hai bông nhỏ, lá xanh; cùng loài với cây ở luống động phủ (KC-43)",
+  },
+};
