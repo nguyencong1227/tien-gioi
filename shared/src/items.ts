@@ -1282,6 +1282,40 @@ export const ITEMS: ItemDef[] = [
     cooldown: 5_000,
     color: 0x7a5aa0,
   },
+  // ---------- Trận bàn (chế ở Bàn phù `lao_phu`, nghề trận pháp mục 121 B5) ----------
+  // Ba trận bàn là vật phẩm TIÊU THỤ (server `systems/tran-phap.ts` `onTranPhap` gọi `exchangeItems` trừ 1 trong túi mỗi
+  // lần đặt), KHÔNG phải trang bị và KHÔNG có effect nào (tác dụng là vùng đặt, do bảng `TRAN_PHAP` + máy chủ quyết qua tin
+  // `tranPhap` RIÊNG — KHÔNG qua hệ thống dùng đan; server `useItem` trả về sớm với consumable KHÔNG effect, an toàn).
+  // Nguồn vào DUY NHẤT là công thức ở Bàn phù (KHÔNG rơi / KHÔNG bán — số liệu chốt sau mô phỏng, issue #3611). Không có
+  // giá (KHÔNG vào ITEM_VALUE, sellPrice 0) như đan hộ đạo / phù / thảo dược Động phủ. Tên / mô tả từ Vạn Kiếp Tu Tiên
+  // (`items/tran_ban`, `docs/NGUON_NOI_DUNG.md` mục 3): tụ linh → `tu_linh`, phòng hộ → `ho_tran`, khốn → `khon_tran`.
+  {
+    id: "tran_ban_tu_linh",
+    name: "Tụ Linh Trận Bàn",
+    type: "consumable",
+    stack: 9,
+    rarity: 1,
+    desc: "Bàn ngọc khảm Linh thạch vụn, bày ra thì linh khí quanh chỗ ngồi tụ lại. Thêm tu vi cho chủ trận, đồng đội và đồng môn trong vùng; hết hạn sau vài phút.",
+    color: 0x4fd9a0,
+  },
+  {
+    id: "tran_ban_ho_tran",
+    name: "Huyền Quy Hộ Trận",
+    type: "consumable",
+    stack: 9,
+    rarity: 1,
+    desc: "Bàn mai rùa vân giáp chia ô, bày ra thì một bóng rùa lớn phủ lên chỗ ngồi. Giảm sát thương từ quái cho những người trong vùng; mất khi qua cổng.",
+    color: 0x3b7d9f,
+  },
+  {
+    id: "tran_ban_khon_tran",
+    name: "Thiên La Khốn Trận",
+    type: "consumable",
+    stack: 9,
+    rarity: 1,
+    desc: "Bàn bạc đan lưới tơ kim loại, bày ra thì trời đất như bị chụp trong lưới sáng. Làm chậm quái trong vùng (trùm không bị); không đặt khi thách đấu.",
+    color: 0x9aa8c0,
+  },
   // ---------- Trang bị (rèn ở Thợ rèn, xem recipes.ts) ----------
   {
     id: "lang_nha_kiem",
@@ -1660,6 +1694,63 @@ export const ITEMS: ItemDef[] = [
   ...OWNER_GEAR_ITEMS,
   // Kinh quyển của 12 chiêu (M7.4): dựng từ `SKILLS_M7` (`books.ts`)
   ...SKILL_BOOK_ITEMS,
+  // Trứng linh thú (mục 121 B4, #3599): sáu loài LT-01..06 (hình I vẽ), ấp theo giờ thật rồi cho ăn lớn (`linh-thu.ts`).
+  // CHƯA có nguồn rơi / bán (nguồn trứng là lát sau #3600, sau khi D mô phỏng) -> ghi ở `NGOAI_LE` (item-sources.ts).
+  // Vào ITEM_VALUE với giá 0 -> sellPrice 0 (không bán được); thức ăn là thảo dược ĐÃ CÓ; icon thật do Dev I vẽ (không còn bằng mã).
+  {
+    id: "trung_bach_linh_ho",
+    name: "Trứng Bạch Linh Hồ",
+    type: "material",
+    stack: 99,
+    rarity: 1,
+    desc: "Trứng trắng nhỏ bọc một lớp lông tơ mịn, sờ vào ấm như má người. Đêm trăng, trong vỏ có tiếng gãi khe khẽ.",
+    color: 0xfbe8ec,
+  },
+  {
+    id: "trung_kim_mao_thu",
+    name: "Trứng Kim Mao Thử",
+    type: "material",
+    stack: 99,
+    rarity: 1,
+    desc: "Trứng bằng đầu ngón cái, vỏ lấm tấm vàng như rắc kim nhũ. Bỏ vào túi tiền, sáng ra nó đã lăn vào giữa đống bạc vụn.",
+    color: 0xe8c547,
+  },
+  {
+    id: "trung_ngan_nguyet_au_lang",
+    name: "Trứng Ngân Nguyệt Lang",
+    type: "material",
+    stack: 99,
+    rarity: 1,
+    desc: "Trứng xám bạc, một mặt có vệt trắng cong như trăng non. Đêm rằm đặt ngoài sân, vỏ trứng tự lạnh đi như phủ sương.",
+    color: 0xd8d8e0,
+  },
+  {
+    id: "trung_bach_van_au_ho",
+    name: "Trứng Bạch Văn Hổ",
+    type: "material",
+    stack: 99,
+    rarity: 1,
+    desc: "Trứng trắng vằn đen như da hổ, nặng tay hơn trông thấy. Chó mèo trong nhà đi ngang đều né thật xa.",
+    color: 0xf0e8d8,
+  },
+  {
+    id: "trung_thanh_ngoc_linh_xa",
+    name: "Trứng Thanh Ngọc Linh Xà",
+    type: "material",
+    stack: 99,
+    rarity: 1,
+    desc: "Trứng rắn dài, vỏ mềm xanh trong như ngọc. Soi đèn thấy bóng rắn con cuộn tròn, đầu có hai chấm nhô lên.",
+    color: 0xa8d8b0,
+  },
+  {
+    id: "trung_bach_hac",
+    name: "Trứng Bạch Hạc",
+    type: "material",
+    stack: 99,
+    rarity: 1,
+    desc: "Trứng hạc trắng ngà, thon dài, nhẹ như cầm một nắm mây. Đạo quán Đại Ung coi được một quả là điềm lành cả năm.",
+    color: 0xf5f0e0,
+  },
 ];
 
 export const ITEM_BY_ID: Record<string, ItemDef> = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
