@@ -30,22 +30,35 @@
 
 | # | `tệp:dòng` | Câu hiện tại | Câu đề xuất | Lý do |
 | --- | --- | --- | --- | --- |
-| — | — | — | — | **KHÔNG có chữ hiển thị để rà.** `LINH_DUOC` chỉ chứa `id` / `itemId` / số (`seedCost` / `growHours` / `qty`). Chữ hiển thị (tên thảo dược "Nấm Chi Đỏ"…) ở `items.ts` (`name`), KHÔNG thuộc tệp này. (Nếu muốn rà tên thảo dược, cần mở rộng phạm vi sang `items.ts`.) |
+| — | — | — | — | **Tệp DỮ LIỆU KHÔNG có chữ hiển thị để rà.** `LINH_DUOC` chỉ chứa `id` / `itemId` / số (`seedCost` / `growHours` / `qty`). Chữ hiển thị (tên thảo dược "Nấm Chi Đỏ"…) ở `items.ts` (`name`), KHÔNG thuộc tệp này. (Nếu muốn rà tên thảo dược, cần mở rộng phạm vi sang `items.ts`.) **⚠ ĐÍNH CHÍNH PART 2:** PART 1 chỉ rà tệp dữ liệu này mà **BỎ SOÁT chữ hiển thị ở client UI** `client/src/dong-phu-ui.ts` (~15 chuỗi người chơi thấy: nút "Mở động phủ" / "Thu", dòng "Về trấn và đạt Trúc Cơ để mở…", "Còn thu được N luống hôm nay", "Luống N: trống", …). Đã rà ở **PART 2** dưới — sạch. |
 
 ## B4. Linh thú (`shared/src/linh-thu.ts`, 6 loài)
 
 | # | `tệp:dòng` | Câu hiện tại | Câu đề xuất | Lý do |
 | --- | --- | --- | --- | --- |
-| — | — | — | — | **KHÔNG phát hiện.** 6 loài (`bach_linh_ho` Bạch Linh Hồ / `kim_mao_thu` Kim Mao Thử / `ngan_nguyet_au_lang` Ngân Nguyệt Ấu Lang / `bach_van_au_ho` Bạch Văn Ấu Hổ / `thanh_ngoc_linh_xa` Thanh Ngọc Linh Xà / `bach_hac_linh` Bạch Hạc Linh) — `name` + `desc` sạch: CJK = 0, mô tả đẹp, xưng hô hợp lệ ("Người Đại Ung"), thuật ngữ khớp Từ điển. `eggItemId` khớp `id` (trừ `bach_hac_linh` → `trung_bach_hac` ngắn hơn — hợp lệ). **Chữ bảng linh thú** (`client/src/linh-thu-ui.ts`, PR #3622) **chưa merge vào main** → KHÔNG rà được; rà PART sau khi #3622 merge. |
+| — | — | — | — | **KHÔNG phát hiện.** 6 loài (`bach_linh_ho` Bạch Linh Hồ / `kim_mao_thu` Kim Mao Thử / `ngan_nguyet_au_lang` Ngân Nguyệt Ấu Lang / `bach_van_au_ho` Bạch Văn Ấu Hổ / `thanh_ngoc_linh_xa` Thanh Ngọc Linh Xà / `bach_hac_linh` Bạch Hạc Linh) — `name` + `desc` sạch: CJK = 0, mô tả đẹp, xưng hô hợp lệ ("Người Đại Ung"), thuật ngữ khớp Từ điển. `eggItemId` khớp `id` (trừ `bach_hac_linh` → `trung_bach_hac` ngắn hơn — hợp lệ). **Chữ bảng linh thú** (`client/src/linh-thu-ui.ts`, PR #3622) **đã merge vào main** → rà ở **PART 2** dưới — sạch. |
 
-## B5. Trận pháp
+## B5. Trận pháp (`shared/src/tran-phap.ts`)
 
-**Chưa có dữ liệu** — `recipes/tran_phap` (issue #3611) chưa vào repo. KHÔNG thể rà. Chờ có dữ liệu thì rà lượt sau.
+**Bảng trận CHƯA có dữ liệu** — `TRAN_PHAP: readonly TranPhapDef[] = []` (rỗng, "cho tới khi có trận bàn và công thức đã mô phỏng"). KHÔNG có `name` / `desc` để rà. **CÒN 3 chuỗi lỗi player-facing** trong `tranPlaceDenied` (`tran-phap.ts:61/62/64`) — rà ở **PART 2** dưới — sạch.
+
+## PART 2 — chữ hiển thị client UI (ranh giới PR #3626, sau khi #3622 merge)
+
+> PART 1 chỉ rà tệp DỮ LIỆU `shared/src/*-data.ts` / `linh-thu.ts`. PART 2 rà thêm **chữ người chơi thấy trong client UI** (Đợt 5 có 3 panel client) + chuỗi lỗi của module trận pháp. **Đã merge vào main:** `client/src/linh-thu-ui.ts` (PR #3622) + `shared/src/tran-phap.ts` (PR #3621). `client/src/dong-phu-ui.ts` đã có từ trước.
+
+| # | `tệp` | Phạm vi rà | Kết quả |
+| --- | --- | --- | --- |
+| 1 | `client/src/dong-phu-ui.ts` (B3 động phủ) | ~15 chuỗi người chơi thấy: "Động phủ" (title/aria/nút), "Mở động phủ", "Về trấn và đạt Trúc Cơ để mở. Phí mở: N Linh thạch.", "Còn thu được N luống hôm nay.", "Luống N: trống", "Thu", `herbName` fallback "Linh dược", định dạng `dongPhuWait` "X giờ YY phút" / "X phút". | **KHÔNG phát hiện.** CJK = 0; xưng hô trung tính (KHÔNG lộ "Ngươi"/"Người"); thuật ngữ khớp Từ điển ("Trúc Cơ" cảnh giới, "Linh thạch" tiền tệ, "luống"/"Linh dược"). |
+| 2 | `client/src/linh-thu-ui.ts` (B4 linh thú) | ~17 chuỗi: "Linh thú" (title/aria/nút), "Cất"/"Cho theo", "Cho ăn N (có M)", `linhThuPerkText` "Nhặt giúp đồ của mình trong N px" / "+X% hồi phục·tu vi·rơi đồ", "Đang ấp N, còn Y"/"đã nở", "Đón", "Chưa có trứng linh thú trong túi để ấp.", "Ấp (N giờ)", `def.name`/`def.desc` (đã rà PART 1). | **KHÔNG phát hiện.** CJK = 0; xưng hô "mình" nhất quán; thuật ngữ khớp Từ điển. `def.name`/`def.desc` lấy từ `LINH_THU` đã sạch ở PART 1. |
+| 3 | `shared/src/tran-phap.ts` (B5 trận pháp) | 3 chuỗi lỗi `tranPlaceDenied` (`:61` "Nơi này không đặt được trận.", `:62` "Trong trấn không đặt được trận.", `:64` "Quá gần cổng dịch chuyển."). Bảng `TRAN_PHAP` **rỗng** → KHÔNG có name/desc. | **KHÔNG phát hiện.** CJK = 0; câu ngắn, rõ, xưng hô trung tính. |
+
+**Tổng PART 2:** ~35 chuỗi client UI / chuỗi lỗi Đợt 5 — **KHÔNG lỗi chính tả / xưng hô / thuật ngữ / CJK (=0 mọi tệp).**
 
 ## Tổng kết
 
-- **Đã rà:** kỳ ngộ (20 / ~134 chuỗi) + thế cục (5 / 10 chuỗi) + động phủ (4 linh dược, KHÔNG chữ hiển thị) + linh thú (6 loài / 12 chuỗi name+desc).
-- **Phát hiện lỗi chính tả / xưng hô / thuật ngữ:** **KHÔNG CÓ.**
-- **Gợi ý KHÔNG bắt buộc:** 1 điểm (kỳ ngộ `ky_ngo_mo_khong_dong_tuyet`: text "viên đan cướp thọ" vs log "viên hoàn đan cướp thọ" — cùng vật, hai cách gọi; muốn nhất quán thì dùng một tên).
-- **Chưa rà:** chữ bảng linh thú `linh-thu-ui.ts` (PR #3622 chưa merge) + trận pháp B5 (chưa có dữ liệu #3611).
-- **Xử lý:** KHÔNG cần sửa `shared/` (docs-only). Gợi ý nhất quán để Dev E / Dev A quyết định khi nào tiện.
+- **Đã rà (PART 1 + PART 2):** kỳ ngộ (20 / ~134 chuỗi dữ liệu) + thế cục (5 / 10 chuỗi) + động phủ (4 linh dược, KHÔNG chữ hiển thị trong dữ liệu **+ ~15 chuỗi client UI PART 2**) + linh thú (6 loài / 12 chuỗi name+desc **+ ~17 chuỗi client UI PART 2**) + trận pháp (bảng rỗng **+ 3 chuỗi lỗi PART 2**).
+- **Phát hiện lỗi chính tả / xưng hô / thuật ngữ / CJK:** **KHÔNG CÓ** (mọi tệp Đợt 5, kể cả client UI).
+- **Gợi ý KHÔNG bắt buộc:** 1 điểm (kỳ ngộ `ky_ngo_mo_khong_dong_tuyet`: text "viên đan cướp thọ" (dòng 605) vs log "viên hoàn đan cướp thọ" (dòng 612) — cùng vật, hai cách gọi; muốn nhất quán thì dùng một tên).
+- **Đính chính PART 2:** PART 1 ghi B3 "KHÔNG có chữ hiển thị" là **chưa đủ** — chỉ đúng với tệp dữ liệu; client UI `dong-phu-ui.ts` có ~15 chuỗi (đã rà, sạch).
+- **Chưa rà:** tên thảo dược trong `items.ts` (ngoài phạm vi Đợt 5 — `items.ts` là tệp chung, không phải dữ liệu Đợt 5); bảng trận `TRAN_PHAP` khi có dữ liệu name/desc (chờ mô phỏng công thức).
+- **Xử lý:** KHÔNG cần sửa `shared/` / client (docs-only). Gợi ý nhất quán để Dev E / Dev A quyết định khi nào tiện.
