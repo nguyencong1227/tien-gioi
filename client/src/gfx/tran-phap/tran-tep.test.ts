@@ -113,6 +113,7 @@ describe("theo bậc đồ hoạ", () => {
     const uu = ["khon_tran", "khon_tran", "tu_linh", "ho_tran"] as const;
     expect(TIERS.map((t) => tranLoaiNap(uu, t).length)).toEqual([1, 1, 3, 3]);
     expect(tranLoaiNap(uu, "low")).toEqual(["khon_tran"]);
+    expect(tranLoaiNap(uu, "high")).toEqual(["khon_tran", "tu_linh", "ho_tran"]);
   });
 
   it("ngân sách VRAM khớp bảng bậc và cỡ tệp thật", () => {
