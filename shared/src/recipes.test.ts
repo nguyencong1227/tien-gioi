@@ -138,9 +138,13 @@ describe("công thức rèn", () => {
   });
 
   it("nguyên liệu tồn tại, rơi được từ quái, số lượng vừa một ô túi", () => {
+    // Bốn thảo dược Động phủ (#3560) là nguyên liệu TRỒNG (thu từ luống), KHÔNG rơi từ quái — miễn kiểm "rơi được";
+    // luật "không rơi" của chúng do dong-phu-data.test.ts canh. Mọi nguyên liệu khác vẫn phải rơi từ quái.
+    const grown = new Set(["nam_chi_do", "sam", "lan_bang", "cuc_vang"]);
     for (const r of RECIPES) {
       expect(r.inputs.length).toBeGreaterThan(0);
       for (const i of r.inputs) {
+        if (grown.has(i.itemId)) continue;
         expect(droppable.has(i.itemId)).toBe(true);
         expect(i.qty).toBeGreaterThan(0);
         expect(i.qty).toBeLessThanOrEqual(ITEM_BY_ID[i.itemId].stack);

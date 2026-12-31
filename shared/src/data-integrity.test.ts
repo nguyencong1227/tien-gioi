@@ -444,6 +444,12 @@ describe("nhất quán dữ liệu game (Issue #112 - data-integrity)", () => {
         "phu_thuy_thanhlien",
         "phu_bang_tuyetvuc",
         "phu_am_doansinh",
+        // Linh dược Động phủ (#3560): bốn thảo dược trồng được, KHÔNG bán được (sellPrice 0), chỉ thu từ luống —
+        // tiền lệ đan hộ đạo / phù (đồ tự chế chỉ tiêu hao).
+        "nam_chi_do",
+        "sam",
+        "lan_bang",
+        "cuc_vang",
       ]);
       for (const item of ITEMS) {
         if (khong_gia.has(item.id)) continue;

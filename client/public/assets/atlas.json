@@ -26900,9 +26900,89 @@
         "h": 24
       }
     },
-    "swordbeam": {
+    "item-nam_chi_do": {
       "frame": {
         "x": 444,
+        "y": 1302,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      }
+    },
+    "item-sam": {
+      "frame": {
+        "x": 470,
+        "y": 1302,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      }
+    },
+    "item-lan_bang": {
+      "frame": {
+        "x": 496,
+        "y": 1302,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      }
+    },
+    "item-cuc_vang": {
+      "frame": {
+        "x": 522,
+        "y": 1302,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      }
+    },
+    "swordbeam": {
+      "frame": {
+        "x": 548,
         "y": 1302,
         "w": 48,
         "h": 16
@@ -26922,7 +27002,7 @@
     },
     "dot": {
       "frame": {
-        "x": 494,
+        "x": 598,
         "y": 1302,
         "w": 16,
         "h": 16

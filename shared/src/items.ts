@@ -407,6 +407,46 @@ export const ITEMS: ItemDef[] = [
     desc: "Vảy đen biếc của Hắc Giao, cứng hơn cả vảy mãng.",
     color: 0x1f3a52,
   },
+  // Linh dược Động phủ (#3560, mục 121 B3 lát 2): bốn thảo dược TRỒNG được trong luống (thu từ `dong-phu`), KHÔNG rơi
+  // từ quái, KHÔNG bán được cho NPC (không vào ITEM_VALUE -> sellPrice 0; miễn giá ở data-integrity.test.ts `khong_gia`).
+  // Mỗi loại là nguyên liệu của một công thức luyện ở Lò đan (`DONG_PHU_HERB_RECIPES`). Thứ tự 0..3 khớp hình động phủ N vẽ
+  // (nấm chi đỏ / sâm / lan băng / cúc vàng). Tên trung tính, không chữ Hán, không từ nước ngoài.
+  {
+    id: "nam_chi_do",
+    name: "Nấm Chi Đỏ",
+    type: "material",
+    stack: 99,
+    rarity: 0,
+    desc: "Nấm chi mọc dưới tán ẩm, mũ đỏ thẫm. Thảo dược Luyện Khí dễ trồng nhất.",
+    color: 0xd23f3f,
+  },
+  {
+    id: "sam",
+    name: "Sâm",
+    type: "material",
+    stack: 99,
+    rarity: 1,
+    desc: "Rễ sâm lá xoè chứa linh khí. Bồi bổ khí huyết, thu hoạch chậm hơn nấm.",
+    color: 0xd8b878,
+  },
+  {
+    id: "lan_bang",
+    name: "Lan Băng",
+    type: "material",
+    stack: 99,
+    rarity: 2,
+    desc: "Loài lan nở trong sương lạnh, cánh trong như băng. Thảo dược Trúc Cơ giá trị.",
+    color: 0xa8d8ea,
+  },
+  {
+    id: "cuc_vang",
+    name: "Cúc Vàng",
+    type: "material",
+    stack: 99,
+    rarity: 3,
+    desc: "Cúc vàng nở muộn, hương thanh. Thảo dược Kim Đan hiếm, dùng luyện đan bậc cao.",
+    color: 0xf0c530,
+  },
   // Nguyên liệu Nguyên Anh (M7.5c, #506): mỗi loài ở Hàn Vân Lĩnh một thứ, trùm Thiên Hàn Vương rơi Châu (nguyên liệu vũ khí bộ IV)
   {
     id: "han_lang_mao",

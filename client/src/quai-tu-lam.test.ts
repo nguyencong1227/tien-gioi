@@ -1457,6 +1457,10 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "VP-274",
       "VP-275",
       "VP-276",
+      "VP-277",
+      "VP-278",
+      "VP-279",
+      "VP-280",
       "X-99",
     ]);
   });
