@@ -1,4 +1,4 @@
-// Trấn Uyên Giao (T-31), 116x112: TRÙM đàn tế giữa hồ ở Hàn Giao Lĩnh (#3434), CHỜ DUYỆT, chưa vào game; mã và số đo còn chờ bảng #3425.
+// Trấn Uyên Giao (T-31, id `tran_uyen_giao`), 116x112: TRÙM đàn tế giữa hồ ở Hàn Giao Lĩnh (#3434); người dùng đã duyệt hình (mục 127), chờ bản đồ `han_giao_linh` mới vào game.
 // Giao KHÔNG có chân sau: thân dài cuộn khoanh, cổ dựng cao, sừng băng mọc nhánh như san hô, bờm sương, hai tay trước nhỏ ôm viên HÀN CHÂU trước ngực. Khác ba trùm Giao bốn chân ở Triều Khư.
 // Đánh: ngả đầu lấy hơi rồi phun hàn khí thẳng xuống trước mặt (Hàn Giao Thổ Tức). Động tác riêng: NHẤT VẤN THÀNH BĂNG, nâng hàn châu lên cao, vòng dấu băng quay quanh người rồi khép lại, băng trồi hai bên. Chết: châu vỡ, khoanh thân lỏng ra, đầu gục xuống đất.
 import { bam, tong, tron, Tranh } from "../so-sanh-opus-56/net.mjs";
