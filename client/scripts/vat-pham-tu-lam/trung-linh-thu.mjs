@@ -121,3 +121,50 @@ export function veTrungLinhThu(s, loai) {
   vien(s, h.muc);
   return s;
 }
+
+export const TRUNG_NGAY = "2026-12-31";
+/** Id vật phẩm (`shared/src/items.ts`) đúng thứ tự `LINH_THU`, kèm mã thẻ duyệt. Hình đã vào game (vật phẩm mới, không có hình cũ để giữ); người dùng chọn khác thì vẽ lại. */
+export const ICON_TRUNG = {
+  trung_bach_linh_ho: {
+    ma: "VP-281",
+    ten: "Trứng Bạch Linh Hồ",
+    loai: 0,
+    chu_thich:
+      "24x24: vỏ trắng, đáy hồng như chóp đuôi, lông tơ chìa hai bên; cùng màu và hoa văn với quả trứng trên thẻ LT-01",
+  },
+  trung_kim_mao_thu: {
+    ma: "VP-282",
+    ten: "Trứng Kim Mao Thử",
+    loai: 1,
+    chu_thich:
+      "24x24: quả nhỏ tròn màu kem, đốm vàng kim; cùng màu và hoa văn với quả trứng trên thẻ LT-02",
+  },
+  trung_ngan_nguyet_au_lang: {
+    ma: "VP-283",
+    ten: "Trứng Ngân Nguyệt Lang",
+    loai: 2,
+    chu_thich:
+      "24x24: vỏ bạc xanh, trăng khuyết trắng giữa thân; cùng màu và hoa văn với quả trứng trên thẻ LT-03",
+  },
+  trung_bach_van_au_ho: {
+    ma: "VP-284",
+    ten: "Trứng Bạch Văn Hổ",
+    loai: 3,
+    chu_thich:
+      "24x24: vỏ trắng, vằn đen từ hai mép vào; cùng màu và hoa văn với quả trứng trên thẻ LT-04",
+  },
+  trung_thanh_ngoc_linh_xa: {
+    ma: "VP-285",
+    ten: "Trứng Thanh Ngọc Linh Xà",
+    loai: 4,
+    chu_thich:
+      "24x24: quả nằm dài màu ngọc, một dải sóng sẫm như thân rắn; cùng màu và hoa văn với quả trứng trên thẻ LT-05",
+  },
+  trung_bach_hac: {
+    ma: "VP-286",
+    ten: "Trứng Bạch Hạc",
+    loai: 5,
+    chu_thich:
+      "24x24: quả cao thon màu ngà, vỏ trơn; cùng màu và hoa văn với quả trứng trên thẻ LT-06",
+  },
+};
