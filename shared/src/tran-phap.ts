@@ -29,8 +29,40 @@ export interface TranPhapDef {
   pct: number;
 }
 
-/** Bảng trận. Rỗng cho tới khi có trận bàn và công thức đã mô phỏng. */
-export const TRAN_PHAP: readonly TranPhapDef[] = [];
+/**
+ * Bảng trận (mục 121 B5, #3611): ba trận, mỗi loại một. Trận bàn chế ở Bàn phù (`lao_phu`, `TRAN_BAN_RECIPES` trong
+ * `recipes.ts`); KHÔNG rơi / KHÔNG bán — số liệu chốt sau mô phỏng. `pct` là trần tác dụng (khớp `TRAN_PCT_MAX`);
+ * `durationS` là hạn giờ đặt (60-600 s). Client vẽ hình theo `TRAN_RADIUS_PX`, chưa có (server gửi ảnh chụp `TRAN_PHAP_ZONES_MSG`).
+ */
+export const TRAN_PHAP: readonly TranPhapDef[] = [
+  {
+    id: "tu_linh",
+    name: "Tụ Linh Trận",
+    desc: "Đặt ngoài trấn, thêm tối đa 5% thanh tu vi cho chủ trận, đồng đội và đồng môn trong vùng tròn; hết hạn sau 5 phút.",
+    itemId: "tran_ban_tu_linh",
+    loai: "tu_linh",
+    durationS: 300,
+    pct: 5,
+  },
+  {
+    id: "ho_tran",
+    name: "Hộ Trận",
+    desc: "Đặt ngoài trấn, giảm tối đa 10% sát thương từ quái cho những người trong vùng tròn; trùm KHÔNG bị; hết hạn sau 5 phút.",
+    itemId: "tran_ban_ho_tran",
+    loai: "ho_tran",
+    durationS: 300,
+    pct: 10,
+  },
+  {
+    id: "khon_tran",
+    name: "Khốn Trận",
+    desc: "Đặt ngoài trấn, làm chậm quái trong vùng tròn tối đa 30% (trùm KHÔNG bị); không đặt khi thách đấu; hết hạn sau 5 phút.",
+    itemId: "tran_ban_khon_tran",
+    loai: "khon_tran",
+    durationS: 300,
+    pct: 30,
+  },
+];
 
 /** Một trận đang đứng trong phòng (chỉ ở bộ nhớ: hết phòng hay khởi động lại thì mất). */
 export interface TranPhapZone {
