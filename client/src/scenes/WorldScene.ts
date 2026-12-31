@@ -100,6 +100,7 @@ import { MonFxStore } from "../gfx/mon-fx/mon-fx-store";
 import { GATE_MAP, GATE_NPC } from "../gfx/dungeon-gate/gate-art";
 import { HALO_Y, haloArt, QUEST_ART, QUEST_MARK_Y, type MarkArt } from "../gfx/mark/mark-art";
 import { loadMarkSheets, markKey, wearMark } from "../gfx/mark/mark-sheet";
+import { nuaKhung } from "../gfx/strip-sheet";
 import { getQuality, onQualityChange } from "../gfx/quality";
 import { MonMotionTracker, monFrameName, type MonMotionDef } from "../gfx/anim/mon-motion";
 import {
@@ -2922,7 +2923,8 @@ export class WorldScene extends Phaser.Scene {
     }
     this.startPortalArt(gates);
     this.startDungeonGate();
-    void loadMarkSheets(this, ui.isLowFx(), () => this.sys.isActive());
+    const nua = nuaKhung(getQuality().tier);
+    void loadMarkSheets(this, ui.isLowFx(), () => this.sys.isActive(), nua);
 
     // 5. Khởi tạo / cập nhật lại các NPC của bản đồ hiện tại
     this.spawnNpcs();
@@ -5143,7 +5145,7 @@ export class WorldScene extends Phaser.Scene {
     const seq = ++this.portalSeq;
     this.portalArt = "";
     const alive = () => seq === this.portalSeq && this.sys.isActive();
-    void loadPortalSheet(this, this.map.def.id, getQuality().tier === "low", alive)
+    void loadPortalSheet(this, this.map.def.id, nuaKhung(getQuality().tier), alive)
       .then((key) => {
         if (!key || !alive()) return;
         this.portalArt = key;

@@ -467,7 +467,7 @@ export function calculateStaticTextureMemory(assetsDir) {
         // Hình chiêu trùm CT (`fx-ct/`, #2987) tải LƯỜI theo trùm đang đánh vào kho LRU theo bậc (Thấp không nạp): tính riêng ở `checkCtFxMemory`.
         // Tờ hình chiêu HU (`fx-hu/`, #2869) tải LƯỜI vào kho LRU theo bậc (không nằm sẵn trong VRAM cả 93 tờ): tính riêng ở `checkHuFxMemory`, ca xấu nhất theo bậc.
         const rel = path.relative(assetsDir, fullPath);
-        // Cổng theo vùng (`cong/`, #2941): mỗi lúc chỉ một tờ, bậc Thấp nửa số khung: tính ở `portalBytesByTier`.
+        // Cổng theo vùng (`cong/`, #2941): mỗi lúc chỉ một tờ, bậc Thấp / Vừa nửa số khung: tính ở `portalBytesByTier`.
         // Kỳ cảnh (`ky-canh/`, #2964) chỉ nạp ở bản đồ của nó, bậc Thấp không nạp: tính theo bản đồ ở `mapOnlyBytes`.
         // Khu dân cư (`khu-dan-cu/`, #3175) chỉ nạp ở bản đồ của nó, bậc Thấp nạp tờ chính: cũng ở `mapOnlyBytes`.
         // Thế cục (`the-cuc/`, #3495) tải lười khi sự kiện diễn ra ở bản đồ đang đứng: tính ở `theCucBytesByMap`.
@@ -695,13 +695,13 @@ export function checkCtFxMemory(assetsDir, limits = DEFAULT_CT_FX_LIMITS) {
 }
 
 /**
- * Bộ nhớ texture của cổng theo vùng (`assets/cong/`, #2941): mỗi bản đồ một tờ nên lấy tờ LỚN NHẤT; bậc Thấp giữ nửa số khung (`portalFrames`).
+ * Bộ nhớ texture của cổng theo vùng (`assets/cong/`, #2941): mỗi bản đồ một tờ nên lấy tờ LỚN NHẤT; bậc Thấp / Vừa giữ nửa số khung (`portalFrames`).
  * @param {string} assetsDir
  * @returns {Record<string, number>}
  */
 export function portalBytesByTier(assetsDir) {
   const max = maxSheetBytes(path.join(assetsDir, "cong"));
-  return { low: max / 2, mid: max, high: max, ultra: max };
+  return { low: max / 2, mid: max / 2, high: max, ultra: max };
 }
 
 /** Số khung bậc Thấp / Vừa giữ của mỗi tờ trụ dịch chuyển (`TRU_KHUNG_NHE` ở `gfx/dich-chuyen/tru-art.ts`; test canh) và số khung của tệp. */
@@ -953,7 +953,7 @@ export function tranPhapBytesByTier(assetsDir, limits = DEFAULT_TRAN_PHAP_LIMITS
 }
 
 /**
- * Bộ nhớ texture của dấu nhiệm vụ + quầng đồ rơi (`assets/dau/`, #2941): nạp cả bộ; bậc Thấp chỉ hai dấu, nửa số khung.
+ * Bộ nhớ texture của dấu nhiệm vụ + quầng đồ rơi (`assets/dau/`, #2941): nạp cả bộ; bậc Vừa nửa số khung, bậc Thấp chỉ hai dấu, nửa số khung.
  * @param {string} assetsDir
  * @returns {Record<string, number>}
  */
@@ -967,7 +967,7 @@ export function markBytesByTier(assetsDir) {
     all += d.width * (MARK_ROWS[f] ?? d.height) * 4;
     if (LOW_TIER_MARKS.includes(f)) low += d.width * d.height * 2;
   }
-  return { low, mid: all, high: all, ultra: all };
+  return { low, mid: all / 2, high: all, ultra: all };
 }
 
 /** Bộ nhớ hình linh thú (#3504, `gfx/linh-thu/linh-thu-canh.ts`): một tờ cho cả sáu loài; bậc Thấp và Vừa giữ 5 trong 12 khung mỗi hướng (`boCuc`; test canh). */
