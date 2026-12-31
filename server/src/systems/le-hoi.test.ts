@@ -7,9 +7,10 @@ import {
   type TheCucDef,
 } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
+import { talk } from "./npc";
 import { buy } from "./shop";
 import { addPlayer, makeWorld } from "./test-helpers";
-import { tickTheCuc } from "./the-cuc";
+import { sendTheCuc, tickTheCuc } from "./the-cuc";
 
 const def: TheCucDef = {
   id: "hoi",
@@ -73,6 +74,23 @@ describe("quầy lễ hội", () => {
     b.c.coin = 1000;
     buy(t.w, "b", "truong_tran", "hoi_huyet_dan", 3);
     expect(b.c.coin).toBe(730);
+  });
+
+  it("tin theCuc mang cờ quầy; NPC có thêm lựa chọn chỉ khi quầy mở", () => {
+    const t = setup();
+    const options = () => {
+      talk(t.w, "a", "truong_tran");
+      return t.dialogs.at(-1)!.msg.options.map((o) => o.label);
+    };
+    expect(options()).not.toContain("Quầy lễ");
+    t.at(OPEN);
+    expect(t.theCucs.at(-1)?.msg?.quay).toBe(true);
+    expect(options()).toContain("Quầy lễ");
+    t.at(END);
+    expect(options()).not.toContain("Quầy lễ");
+    const late = setup(OPEN + 1_000);
+    sendTheCuc(late.w, "a");
+    expect(late.theCucs.at(-1)?.msg?.quay).toBeUndefined();
   });
 
   it("tin tới sau khi lễ tan (trước nhịp tick kế) bị từ chối", () => {

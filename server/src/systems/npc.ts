@@ -34,6 +34,7 @@ import { changeCoin } from "./wallet";
 import { gainExp } from "./progression";
 import { onTalked, questCtx, questsView, sendQuests } from "./quests";
 import { byId } from "./lookup";
+import { leHoiShopAt } from "./le-hoi";
 import { nearNpc } from "./near-npc";
 import { GATEKEEPER_ID, dungeonDialog } from "./dungeon";
 import { finalChoiceReaction, sendFinalChoiceState } from "./final-choice";
@@ -84,7 +85,12 @@ function buildDialog(w: World, p: Player, c: PlayerCtrl, npc: NpcDef): DialogMsg
     // NPC có công thức rèn: một lựa chọn mở bảng rèn (danh sách RECIPES do client tự vẽ)
     ...(RECIPES.some((x) => x.npcId === npc.id) ? [forgeOption(npc)] : []),
     // NPC có cửa hàng: một lựa chọn mở bảng mua / bán (hàng bán do client đọc từ SHOP_BY_NPC)
-    ...(SHOP_BY_NPC[npc.id] ? [{ label: "Cửa hàng", action: { kind: "shop" as const } }] : []),
+    // quầy lễ hội đang mở cũng dùng bảng cửa hàng (NPC không cần là chủ cửa hàng)
+    ...(SHOP_BY_NPC[npc.id]
+      ? [{ label: "Cửa hàng", action: { kind: "shop" as const } }]
+      : leHoiShopAt(w, npc.id)
+        ? [{ label: "Quầy lễ", action: { kind: "shop" as const } }]
+        : []),
     { label: "Rời đi", action: { kind: "close" } },
   ];
   // Ưu tiên: có nhiệm vụ để trả > có nhiệm vụ mới > đang làm dở > lời chào
