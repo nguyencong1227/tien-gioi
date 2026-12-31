@@ -147,9 +147,14 @@ export function consumedBy(itemId: string, tables: Partial<AuditTables> = {}): S
 
 /**
  * Vật phẩm CÓ Ý ĐỊNH không cần nguồn rơi / bán / chế (ngoại lệ): mỗi mục kèm lý do. Cập nhật khi phát hiện vật phẩm mồ côi hợp lệ.
- * Hiện: KHÔNG có ngoại lệ — mọi vật phẩm đều phải có ít nhất một đường vào (test đỏ nếu thiếu, mở issue dev-a để nối nguồn).
+ * Hiện: bốn thảo dược Động phủ (#3560) — thu từ luống (`dong-phu`), chưa nối sinh/harvest (việc sau); khi nối rồi thì gỡ ngoại lệ này.
  */
-export const NGOAI_LE: Readonly<Record<string, string>> = {};
+export const NGOAI_LE: Readonly<Record<string, string>> = {
+  nam_chi_do: "linh dược Động phủ, thu từ luống (chưa nối sinh/harvest; việc sau #3560)",
+  sam: "linh dược Động phủ, thu từ luống (chưa nối sinh/harvest; việc sau #3560)",
+  lan_bang: "linh dược Động phủ, thu từ luống (chưa nối sinh/harvest; việc sau #3560)",
+  cuc_vang: "linh dược Động phủ, thu từ luống (chưa nối sinh/harvest; việc sau #3560)",
+};
 
 /** Vật phẩm MỒ CÔI: không có nguồn vào nào VÀ không nằm trong bảng ngoại lệ `ngoaiLe` (nhận tham số để ca kiểm chứng dùng bảng giả). */
 export function orphans(

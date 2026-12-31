@@ -432,6 +432,22 @@ export const BAOPHAT_RECIPES: RecipeDef[] = [
   ]),
 ];
 
+// Linh dược Động phủ (#3560, mục 121 B3 lát 2): bốn thảo dược TRỒNG được (nấm chi đỏ / sâm / lan băng / cúc vàng) — KHÔNG
+// rơi từ quái, KHÔNG bán được (sellPrice 0, không vào ITEM_VALUE), chỉ thu từ luống Động phủ. Mỗi loại là nguyên liệu của
+// MỘT công thức luyện ở Lò đan (`lao_dan`) ra đan hồi ĐÃ CÓ; phí `coin` là chỗ xả tiền, luôn >= giá bán thành phẩm nên
+// luyện rồi bán KHÔNG lời (thảo dược sellPrice 0 -> coin >= sellPrice(đầu ra)). Bậc đan hồi tăng theo chất thảo dược.
+const lh = (id: string, output: string, coin: number, inputs: [string, number][]): RecipeDef => ({
+  ...r(id, output, inputs),
+  npcId: "lao_dan",
+  coin,
+});
+export const DONG_PHU_HERB_RECIPES: RecipeDef[] = [
+  lh("luyen_dan_nam_chi_do", "hoi_huyet_dan", 20, [["nam_chi_do", 4]]),
+  lh("luyen_dan_san", "hoi_linh_dan", 20, [["sam", 4]]),
+  lh("luyen_dan_lan_bang", "dai_hoi_huyet_dan", 80, [["lan_bang", 3]]),
+  lh("luyen_dan_cuc_vang", "dai_hoi_linh_dan", 80, [["cuc_vang", 3]]),
+];
+
 // Phù (nghề nhỏ lát 2, #514/#817): chế ở Bàn phù (`lao_phu`, trạm talisman) ở Lạc Hà. Phù tăng sát thương chiêu cùng hệ
 // (`amp_<hệ>`) hoặc giảm hồi chiêu (`cdr_phu`) trong 60 giây. Nguyên liệu là đồ quái rơi ĐÃ CÓ theo bậc phù (LK -> quái Lạc Hà,
 // TC -> quái Lạc Hà / Hắc Phong, KD -> Âm Sương, NA -> Hàn Vân); phí Linh thạch là chỗ xả tiền. Tên phù theo nguồn (Vạn Kiếp Tu
@@ -650,6 +666,7 @@ export const RECIPES: RecipeDef[] = [
   ...DAO_HO_RECIPES,
   ...TRUC_CO_HEAL_RECIPES,
   ...BAOPHAT_RECIPES,
+  ...DONG_PHU_HERB_RECIPES,
   ...KIM_DAN_RECIPES,
   ...OWNER_GEAR_RECIPES,
   ...NGUYEN_ANH_RECIPES,
