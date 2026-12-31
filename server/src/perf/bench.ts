@@ -20,13 +20,13 @@ import {
   LINH_THU,
   LINH_THU_LEVEL_EXP,
   TRAN_PHAP,
-  TRAN_PHAP_ZONES_MSG,
+  TRAN_PHAP_DELTA_MSG,
   TRAN_PORTAL_PX,
   addToInventory,
   countItem,
   type GameMap,
   type Look,
-  type TranZonesMsg,
+  type TranDeltaMsg,
 } from "@tien-gioi/shared";
 import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
 import { WorldState } from "../schema";
@@ -118,14 +118,14 @@ export interface BenchResult {
   partyKbPerClient: number;
   /** Tin nhắn ví Linh thạch (độ dài JSON + 4 byte khung): KB/giây mỗi client nhận (chỉ gửi khi số dư đổi) (#102) */
   walletKbPerClient: number;
-  /** Thống kê riêng `TRAN_PHAP_ZONES_MSG` khi chạy tuỳ chọn `--tran-linh-thu` (#3639); không có ở ca mặc định. */
+  /** Thống kê riêng tin trận pháp (`TRAN_PHAP_DELTA_MSG`, #3642) khi chạy tuỳ chọn `--tran-linh-thu` (#3639); không có ở ca mặc định. */
   tranZones?: TranZonesBenchStats;
 }
 
 export interface TranZonesBenchStats {
-  /** Tổng số lần `w.events.tranZones` phát trong cửa sổ đo. */
+  /** Tổng số lần `w.events.tranDelta` phát trong cửa sổ đo. */
   events: number;
-  /** Số lần phát broadcast cả phòng (`sid === null`). */
+  /** Số lần phát broadcast cả phòng. */
   broadcasts: number;
   /** Số lần trận được đặt lại sau khi hết hạn trong cửa sổ đo. */
   replaces: number;
@@ -133,7 +133,7 @@ export interface TranZonesBenchStats {
   avgPacketBytes: number;
   /** Kích thước lớn nhất của một gói `TRAN_PHAP_ZONES_MSG` (byte). */
   maxPacketBytes: number;
-  /** Số trận trung bình nằm trong mỗi gói `TRAN_PHAP_ZONES_MSG`. */
+  /** Số mục (đặt + mất) trung bình trong mỗi gói. */
   avgZonesPerPacket: number;
   /** Byte `TRAN_PHAP_ZONES_MSG` trung bình mỗi client nhận mỗi tick. */
   bytesPerTickPerClient: number;
@@ -289,20 +289,17 @@ export function runBench(
         dongPhu: () => {},
         linhThu: () => {},
         theCuc: () => {},
-        tranZones: (sid, msg: TranZonesMsg) => {
+        tranZones: () => {}, // ảnh chụp chỉ gửi lúc vào phòng, ngoài cửa sổ đo
+        tranDelta: (msg: TranDeltaMsg) => {
           if (!measuring) return;
           const size =
-            Buffer.byteLength(JSON.stringify(msg), "utf8") + TRAN_PHAP_ZONES_MSG.length + 4;
+            Buffer.byteLength(JSON.stringify(msg), "utf8") + TRAN_PHAP_DELTA_MSG.length + 4;
           tranEvents++;
           tranPacketBytesSum += size;
           if (size > tranMaxPacketBytes) tranMaxPacketBytes = size;
-          tranZonesInPacketsSum += msg.zones.length;
-          if (sid === null) {
-            tranBroadcasts++;
-            tranEgressBytes += size * players;
-          } else {
-            tranEgressBytes += size;
-          }
+          tranZonesInPacketsSum += msg.add.length + msg.remove.length;
+          tranBroadcasts++;
+          tranEgressBytes += size * players;
         },
         worldBoss: () => {},
         finalChoiceState: () => {},
@@ -769,6 +766,7 @@ export function runMultiMapBench(
           linhThu: () => {},
           theCuc: () => {},
           tranZones: () => {},
+          tranDelta: () => {},
           worldBoss: () => {},
           finalChoiceState: () => {},
           wardrobe: () => {},

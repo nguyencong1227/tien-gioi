@@ -38,7 +38,8 @@ import {
   KyNgoOfferMsg,
   ThanThucSyncMsg,
   TheCucMsg,
-  TranZonesMsg,
+  TranDeltaMsg,
+  type TranZonesMsg,
   type WorldBossMsg,
   type FinalChoiceStateMsg,
   type WardrobeMsg,
@@ -68,7 +69,8 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
   const toasts: { sid: string; msg: ToastMsg }[] = [];
   const sys: string[] = [];
   const theCucs: { sid: string | null; msg: TheCucMsg }[] = [];
-  const tranZones: { sid: string | null; msg: TranZonesMsg }[] = [];
+  const tranZones: { sid: string; msg: TranZonesMsg }[] = [];
+  const tranDeltas: TranDeltaMsg[] = [];
   const chats: { from: string; text: string; titleId?: string }[] = [];
   const invs: { sid: string; msg: InvMsg }[] = [];
   const quests: { sid: string; msg: QuestsMsg }[] = [];
@@ -120,6 +122,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
       sys: (t) => sys.push(t),
       theCuc: (sid, msg) => theCucs.push({ sid, msg }),
       tranZones: (sid, msg) => tranZones.push({ sid, msg }),
+      tranDelta: (msg) => tranDeltas.push(msg),
       chat: (from, text, titleId) =>
         chats.push(titleId === undefined ? { from, text } : { from, text, titleId }),
       toast: (sid, msg) => toasts.push({ sid, msg }),
@@ -174,6 +177,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
     sys,
     theCucs,
     tranZones,
+    tranDeltas,
     chats,
     invs,
     quests,

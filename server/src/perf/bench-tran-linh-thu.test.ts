@@ -36,28 +36,26 @@ describe("bench --tran-linh-thu (#3639)", () => {
     }
   });
 
-  it("khi bật cờ, đo được TRAN_PHAP_ZONES_MSG tăng siêu tuyến tính theo số người (O(N^2) mỗi client)", () => {
+  it("khi bật cờ, gói trận pháp không phình theo số trận, mỗi client chỉ tăng tuyến tính (#3642)", () => {
     const map = getMap(DEFAULT_MAP_ID)!;
     // Dùng 35 s để ngay cả với 10 người (hạn 300 s, cách nhau 30 s) có ít nhất 1 trận hết hạn & đặt lại
     const r10 = runBench(10, 35, 1, "crowd", map, false, { tranLinhThu: true });
     const r50 = runBench(50, 35, 1, "crowd", map, false, { tranLinhThu: true });
-    expect(r10.tranZones).toBeDefined();
-    expect(r50.tranZones).toBeDefined();
     expect(r10.tranZones!.replaces).toBeGreaterThanOrEqual(1);
     expect(r10.tranZones!.broadcasts).toBeGreaterThanOrEqual(2);
     expect(r50.tranZones!.broadcasts).toBeGreaterThan(r10.tranZones!.broadcasts);
-    // 50 người gấp 5 lần 10 người: kích thước gói ~5x và tần suất sự kiện ~5x -> mỗi client tăng ~25x (kiểm > 10x)
-    expect(r50.tranZones!.bytesPerTickPerClient).toBeGreaterThan(
+    expect(r50.tranZones!.maxPacketBytes).toBeLessThan(200);
+    // 5 lần số người: tần suất ~5x, gói không đổi (gửi cả danh sách thì ~25x)
+    expect(r50.tranZones!.bytesPerTickPerClient).toBeLessThan(
       r10.tranZones!.bytesPerTickPerClient * 10,
     );
-    expect(r50.tranZones!.avgPacketBytes).toBeGreaterThan(r10.tranZones!.avgPacketBytes * 3);
   });
 
   it("evaluateTranLinhThuBudgets và formatTranLinhThuReport đối chiếu đúng ngân sách AGENTS.md", () => {
     const map = getMap(DEFAULT_MAP_ID)!;
     const rows = runTranLinhThuMatrix(2, 1, [10], map);
     const md = formatTranLinhThuReport(rows, 2, map.def.name, map.def.id);
-    expect(md).toContain("TRAN_PHAP_ZONES_MSG");
+    expect(md).toContain("TRAN_PHAP_DELTA_MSG");
     expect(md).toContain("Đối chiếu ngân sách AGENTS.md");
     // Giả lập ca 100 người đông vượt ngưỡng 600 byte/tick khi cộng TranZones
     const fake100 = {
@@ -84,7 +82,7 @@ describe("bench --tran-linh-thu (#3639)", () => {
     };
     const checks = evaluateTranLinhThuBudgets([fake100]);
     const patchCheck = checks.find((c) => c.label.startsWith("Patch state 100 người"));
-    const totalCheck = checks.find((c) => c.label.startsWith("Tổng patch + TRAN_PHAP_ZONES_MSG"));
+    const totalCheck = checks.find((c) => c.label.startsWith("Tổng patch + TRAN_PHAP_DELTA_MSG"));
     expect(BENCH_BUDGETS.crowdBytesPerTick100).toBe(600);
     expect(patchCheck?.passed).toBe(true);
     expect(totalCheck?.passed).toBe(false);
