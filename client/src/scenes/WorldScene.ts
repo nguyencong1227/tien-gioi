@@ -411,6 +411,7 @@ import { BAR_SLOTS, SkillTracker, aimMode, blockedToast, slotView } from "../ski
 import { SkillBarDom } from "../skill-bar-dom";
 import { StatusBadgesDom, badgeViews } from "../status-badges";
 import { craftBuffNames, travelConfirmText, useSuccessText } from "../craft-buff";
+import { useRequest } from "../item-use";
 import { breakthroughPlan, samePlan } from "../act-confirm";
 import { shouldCloseModalsWhileDead } from "../dead-modals";
 import {
@@ -1346,10 +1347,11 @@ export class WorldScene extends Phaser.Scene {
     this.scale.on("resize", this.applyCameraFrame, this);
 
     ui.init({
-      onUse: (slot) => {
+      onUse: (slot, itemId) => {
         if (this.isReconnecting) return;
         this.lastUseAt = performance.now();
-        this.room.send("useItem", { slot });
+        const req = useRequest(slot, itemId);
+        this.room.send(req.type, req.payload);
       },
       onEquip: (slot) => !this.isReconnecting && this.room.send("equip", { slot }),
       onUnequip: (slot) => !this.isReconnecting && this.room.send("unequip", { slot }),
