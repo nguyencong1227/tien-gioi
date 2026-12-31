@@ -7,14 +7,21 @@
 //   4. giảm chuyển động (`prefers-reduced-motion`): mờ / sáng TỨC THÌ (chỉ hai giá trị alpha, không trung gian).
 // Đột biến: bỏ `stepOcclusion` khỏi `update` thì ca 1 đỏ; bỏ độ trễ giữ thì ca 3 đỏ.
 // Chạy: `npm run build -w client && npm run e2e:mo-che-nguoi -w server` (cần google-chrome).
-import { execSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdtempSync } from "node:fs";
+import { type ChildProcess } from "node:child_process";
+import { mkdtempSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
-import { Tab, killChrome, listenWithRetry, removeTmpDirs, sleep } from "./e2e-kit";
+import {
+  Tab,
+  killChrome,
+  listenWithRetry,
+  removeTmpDirs,
+  sleep,
+  ensureClientDist,
+} from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -27,9 +34,7 @@ const out = (m: string) => console.log(m);
 
 async function main() {
   out("=== E2E THẬT mờ khi che người: Chrome headless + client đã build ===");
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-mo-che-nguoi-chrome-"));
   const app = express();
   app.use(express.static(clientDist));

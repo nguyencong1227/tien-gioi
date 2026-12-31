@@ -9,6 +9,7 @@ import fs from "node:fs/promises";
 import { IMAGE_EXTENSIONS, catalogForClient } from "./catalog.mjs";
 import { createHash } from "node:crypto";
 import path from "node:path";
+import { MA_AN, boMaAn } from "./ma-an.mjs";
 
 /** Tiền tố phục vụ ảnh tự làm (`images.mjs`, thư mục `docs/art/tu-lam/`). */
 export const TULAM_KHO = "tulam";
@@ -262,12 +263,13 @@ export async function mergeTuLam(base, parsed, images) {
 
 /**
  * Nguồn danh mục SỐNG: `get()` dựng lại từ `baseCatalog` (duyet.json, đọc một lần lúc khởi động) + manifest tự làm đọc TƯƠI mỗi lần (rẻ: vài trăm mục). Không có manifest = chỉ danh mục gốc;
- * manifest hỏng / không đọc được = danh mục gốc kèm một dòng lỗi (KHÔNG ném). Trả `{ catalog, loi, ma_so }`; `ma_so` đổi khi nội dung gửi trình duyệt đổi (trang tự tải lại khi quay lại).
+ * manifest hỏng / không đọc được = danh mục gốc kèm một dòng lỗi (KHÔNG ném). Mã trong `an` (`ma-an.mjs`) bị bỏ ở mọi trường hợp. Trả `{ catalog, loi, ma_so }`; `ma_so` đổi khi nội dung gửi trình duyệt đổi (trang tự tải lại khi quay lại).
  */
 export function createCatalogSource({
   baseCatalog,
   manifestFile,
   images,
+  an = MA_AN,
   log = (m) => console.warn(m),
 }) {
   let lastLog = "";
@@ -289,22 +291,23 @@ export function createCatalogSource({
           ? [`manifest không đọc / không hiểu được (${e?.code ?? "JSON hỏng"})`]
           : [];
         note(loi);
-        return done(baseCatalog, loi);
+        return done(baseCatalog, loi, an);
       }
       try {
         const r = await mergeTuLam(baseCatalog, parseManifest(json), images);
         note(r.loi);
-        return done(r.catalog, r.loi);
+        return done(r.catalog, r.loi, an);
       } catch (x) {
         const loi = [x instanceof Error ? x.message : String(x)];
         note(loi);
-        return done(baseCatalog, loi);
+        return done(baseCatalog, loi, an);
       }
     },
   };
 }
 
-function done(catalog, loi) {
+function done(goc, loi, an) {
+  const catalog = boMaAn(goc, an);
   const shown = loi.slice(0, ERRORS_MAX);
   if (loi.length > ERRORS_MAX) shown.push(`… và ${loi.length - ERRORS_MAX} lỗi nữa`);
   const ma_so = createHash("sha1")

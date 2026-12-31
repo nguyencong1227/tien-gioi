@@ -8,6 +8,7 @@ import { AuraLayer, dapPlanOf, flashPlanOf } from "../gfx/fx/aura";
 import { shakeCamera } from "../gfx/fx/shake";
 import { fxTuLam } from "../gfx/fx/fx-variant";
 import { veVetChemGoc, veVetChemTuLam } from "../gfx/fx/vet-chem";
+import { KyNgoBox } from "../ky-ngo-ui";
 import {
   PIP_ROW_Y,
   PIP_ROW_Y_BOSS,
@@ -26,7 +27,6 @@ import { loadWarnArt, makeWarnImage } from "../gfx/fx/warn-art";
 import { WARN_MAX_MS } from "../gfx/fx/telegraph";
 import { PBoltLayer } from "../gfx/fx/pbolt-layer";
 import { WindupLayer, type WindupWatchResult } from "../gfx/fx/windup-layer";
-import { headClear } from "../gfx/fx/head-clear";
 import { PersistLayer, type PersistAnchor } from "../gfx/fx/persist-layer";
 import { browserHuIoDeps, createHuTextureIo } from "../gfx/fx/hu-io";
 import { CtLayer } from "../gfx/fx/ct-layer";
@@ -43,6 +43,7 @@ import { recipeIds } from "../gfx/fx/recipes";
 import {
   planSlashEdges,
   planSwordBeam,
+  QI_HALF_LEN,
   qiPointsFor,
   slashEdgesFor,
   type FxPoint,
@@ -82,7 +83,13 @@ import {
   pickupMoment,
 } from "../gfx/player-moment/moment-queue";
 import { MeleeLayer } from "../gfx/mon-fx/melee-layer";
-import { boltPart, meleePart } from "../gfx/mon-fx/mon-fx-art";
+import {
+  boltPart,
+  meleePart,
+  meleeShift,
+  MON_SLASH_SCALE,
+  monSlash,
+} from "../gfx/mon-fx/mon-fx-art";
 import { MonFxStore } from "../gfx/mon-fx/mon-fx-store";
 import { GATE_MAP, GATE_NPC } from "../gfx/dungeon-gate/gate-art";
 import { HALO_Y, haloArt, QUEST_ART, QUEST_MARK_Y, type MarkArt } from "../gfx/mark/mark-art";
@@ -231,6 +238,8 @@ import { cameraBoundsFor, fitZoom, toCssPoint } from "../gfx/scale";
 import Phaser from "phaser";
 import type { Room } from "colyseus.js";
 import {
+  ATTACK_LIFT,
+  attackOrigin,
   TILE,
   TICK_MS,
   PLAYER_RADIUS,
@@ -293,6 +302,7 @@ import {
   type DungeonEndMsg,
   DUEL_MSG,
   AMBUSH_MSG,
+  KY_NGO_MSG,
   FINAL_CHOICE_MSG,
   type FinalChoiceId,
   type FinalChoiceMsg,
@@ -314,6 +324,10 @@ import {
   type Element as SkillElement, // tên khác để không che kiểu `Element` của DOM dùng ở nơi khác trong tệp
   avatarAnimOf,
   castStateOf,
+  WAYPOINT_MSG,
+  type WaypointDef,
+  type WaypointListMsg,
+  THAN_THUC_MSG,
 } from "@tien-gioi/shared";
 import { preloadAssets, makeTextures, dirFromAngle, TILESET_KEY, ATLAS_KEY } from "../textures";
 import { mapHint } from "../map-hint";
@@ -324,8 +338,9 @@ import { avatar8On, avatarLayersOn } from "../gfx/avatar/avatar-flag";
 import { isCosShopNpc } from "../cosshop-npc";
 import { isSalonNpc } from "../salon-npc";
 import { AvatarSystem } from "../gfx/avatar/avatar-system";
+import { greyStageOf } from "../gfx/avatar/grey-hair";
 import { frameShiftInto, type FrameShift } from "../gfx/avatar/anchors";
-import { sharedLayerStore } from "../gfx/avatar/shared-store";
+import { sharedLayerStore, sharedV2 } from "../gfx/avatar/shared-store";
 import { decodePngUrl, fetchJsonUrl } from "../gfx/avatar/layer-store";
 import { AVATAR_ART_L0 } from "../gfx/avatar/look-assets";
 import {
@@ -366,7 +381,7 @@ import {
   type AvatarUser,
 } from "../gfx/avatar/avatar-controller";
 import { NO_PAD } from "../gfx/avatar/compose";
-import { PLAYER_LABEL_Y, occlusionSize } from "../gfx/avatar/avatar-offsets";
+import { PLAYER_BAR_Y, PLAYER_LABEL_Y, occlusionSize } from "../gfx/avatar/avatar-offsets";
 import {
   BODY_FOOT_Y,
   bodyOffsets,
@@ -400,7 +415,6 @@ import {
   eliteAuraDims,
   eliteAuraPulse,
   eliteBarWidth,
-  eliteLabelText,
   eliteName,
   eliteSightText,
   isElite,
@@ -457,6 +471,7 @@ import {
   type ActionId,
 } from "../keybinds";
 import { getMapOverview, mapGraph, type MapOverview } from "../map-overview";
+import { waypointChoices, waypointHere } from "../waypoint-menu";
 import { hasTown, huntPoint } from "../map-town";
 import { MapCameraControl, attachMapInput } from "../map-input";
 import {
@@ -495,7 +510,7 @@ import { StopBurst } from "../move-stop";
 import { absorbJump, decayCorr } from "../move-smooth";
 import { IME_HINT_TEXT, ImeSniffer } from "../ime-hint";
 import { isTypingElement, isReducedMotion } from "../a11y";
-import { perfFrameMs } from "../perf-frame";
+import { perfFrameMs, perfPercentile } from "../perf-frame";
 import {
   markMonAttack,
   markMonHurt,
@@ -581,6 +596,8 @@ interface Entity {
   /** Tinh anh (M7.3 bước 6, `Monster.elite`): cờ đã áp dụng + vầng sáng dưới chân (dựng lười một lần, `elite.ts`) */
   elite?: boolean;
   eliteAura?: Phaser.GameObjects.Ellipse;
+  /** Nét sáng bên trong vầng của tinh anh, cùng nhịp với `eliteAura`. */
+  eliteRing?: Phaser.GameObjects.Ellipse;
   /** Vầng giáp của TRÙM đang có giáp (`bossArmor`, T4 #873): vòng tròn bao quanh thân, dựng lười, ẩn khi giáp hết */
   armorAura?: Phaser.GameObjects.Arc;
   /** Huy hiệu trạng thái có hại trên đầu quái (M7.7 bước 3b, #508): Graphics dựng lười, mặt nạ `Monster.fx` đã vẽ và số chấm */
@@ -1100,6 +1117,9 @@ export class WorldScene extends Phaser.Scene {
   /** Cửa bí cảnh cạnh Thủ môn (VT-07), chỉ ở Lạc Hà. Công khai cho kịch bản kiểm. */
   dungeonGate?: DungeonGate;
   private nearPortal: PortalDef | null = null;
+  /** Điểm dịch chuyển đã mở ở bản đồ này (tin riêng từ máy chủ) và điểm đang đứng cạnh (mục 131) */
+  private waypointIds: readonly string[] = [];
+  private nearWaypoint: WaypointDef | null = null;
   /** Lúc (ms, performance.now) bấm Dùng vật phẩm gần nhất: chip chế phẩm mới hiện ngay sau đó thì báo thành công (`useSuccessText`, #514) */
   private lastUseAt: number | null = null;
 
@@ -1167,7 +1187,7 @@ export class WorldScene extends Phaser.Scene {
         scene: this as unknown as AvatarControllerScene,
         tier: getQuality().tier,
         store: sharedLayerStore(), // dùng chung kho ảnh với màn tạo nhân vật: gói hình chỉ giải mã một lần cho cả phiên
-        v2: avatar8On() ? {} : undefined, // gói tám hướng cho ngoại hình đủ tờ (mặc định BẬT, `?avatar8=0` tắt)
+        v2: avatar8On() ? { shared: sharedV2 } : undefined, // gói tám hướng cho ngoại hình đủ tờ (mặc định BẬT, `?avatar8=0` tắt)
       });
     // `?fx=goc` (mục 94.4): quay về hiệu ứng cũ thì KHÔNG dựng kho vệt (không tải, không vẽ); hình nhân vật theo lớp vẫn giữ
     if (this.avatar && fxTuLam())
@@ -3378,6 +3398,9 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Gửi tin chặn đường; `false` (không gửi) khi đang nối lại. */
+  /** Hộp kỳ ngộ dọc đường (mục 121 B1). */
+  private kyNgoBox = new KyNgoBox((m) => this.sendAmbush(KY_NGO_MSG.choose, m));
+
   private sendAmbush(type: string, msg: unknown): boolean {
     if (this.isReconnecting) return false;
     this.room.send(type, msg);
@@ -3549,16 +3572,14 @@ export class WorldScene extends Phaser.Scene {
     this.syncTargetInfo(id, e, r);
   }
 
-  /** Tên + khí huyết (%) nhỏ ngay trên vòng đánh dấu: người chơi thấy rõ mình đang nhắm ai (mục 26). Chỉ vẽ lại chữ khi nội dung đổi. */
+  /** Tên nhỏ ngay trên vòng đánh dấu: người chơi thấy rõ mình đang nhắm ai. Máu xem ở thanh máu, luôn hiện khi đang nhắm (mục 124). Chỉ vẽ lại chữ khi nội dung đổi. */
   private syncTargetInfo(id: string, e: Entity, ringR: number) {
     const isPlayer = id.startsWith(WorldScene.PLAYER_TARGET);
-    const st: any = isPlayer
-      ? this.state.players.get(id.slice(WorldScene.PLAYER_TARGET.length))
-      : this.state.monsters.get(id);
-    const hpMax = Number(st?.maxHp);
-    const pct =
-      hpMax > 0 ? Math.max(0, Math.min(100, Math.round((Number(st?.hp) / hpMax) * 100))) : null;
-    const key = `${id}|${pct}|${this.lockedTargetId === id ? "" : "?"}`;
+    // Trùm đã có tên cố định đúng chỗ này: thêm nhãn nữa là hai tên đè nhau
+    if (!isPlayer && e.label) {
+      this.targetInfo?.setVisible(false);
+      return;
+    }
     if (!this.targetInfo) {
       this.targetInfo = this.add
         .text(0, 0, "", {
@@ -3571,14 +3592,17 @@ export class WorldScene extends Phaser.Scene {
         .setOrigin(0.5, 1)
         .setDepth(this.map.worldH + 1);
     }
-    if (key !== this.targetInfoKey) {
-      this.targetInfoKey = key;
-      this.targetInfo.setText(
-        pct === null ? this.targetName(id) : `${this.targetName(id)} · ${pct}%`,
-      );
+    // Tinh anh cũng chỉ ghi tên loài: dấu hiệu là vòng sáng dưới chân (mục 125)
+    const name = isPlayer
+      ? this.targetName(id)
+      : (MONSTER_BY_ID[e.monKind ?? ""]?.name ?? "Mục tiêu");
+    if (name !== this.targetInfoKey) {
+      this.targetInfoKey = name;
+      this.targetInfo.setText(name);
     }
+    const barTop = isPlayer ? PLAYER_BAR_Y + (e.bodyExtraH ?? 0) : 0;
     this.targetInfo
-      .setPosition(e.root.x, e.root.y - targetLabelRise(ringR, e.pipTop ?? 0))
+      .setPosition(e.root.x, e.root.y - targetLabelRise(ringR, e.pipTop ?? 0, barTop))
       .setVisible(true);
   }
 
@@ -3833,6 +3857,8 @@ export class WorldScene extends Phaser.Scene {
       this.talkClosestNpc();
     } else if (this.nearestLootId) {
       this.pickupNearest();
+    } else if (this.nearWaypoint) {
+      this.openWaypoints();
     }
   }
 
@@ -4132,6 +4158,7 @@ export class WorldScene extends Phaser.Scene {
     this.isReconnecting = reconnecting;
     if (reconnecting) {
       ui.closeTravelConfirm();
+      ui.closeWaypointMenu();
       ui.closeActConfirm(false);
       this.moving = false;
       this.duelKoUntil = 0;
@@ -4285,6 +4312,8 @@ export class WorldScene extends Phaser.Scene {
     this.closestNpcId = null;
     ui.talkPrompt(null);
     ui.pickupPrompt(null);
+    this.nearWaypoint = null; // phòng mới có thể không có điểm nào: `syncWaypoint` sẽ không tự tắt nút cũ
+    ui.waypointPrompt(null);
     ui.closeTravelConfirm();
     ui.closeActConfirm(false);
   }
@@ -4456,6 +4485,7 @@ export class WorldScene extends Phaser.Scene {
     if (!isInitial || this.room.sessionId !== MOCK_SESSION_ID) this.reconcile();
     // Ghi lại handler theo loại để phát lại các tin server gửi ngay lúc vào phòng (xem early-messages.ts)
     const handlers: Record<string, (msg: any) => void> = {};
+    this.waypointIds = [];
     const reg = (type: string, fn: (msg: any) => void) => {
       handlers[type] = fn;
       this.room.onMessage(type, fn);
@@ -4465,6 +4495,7 @@ export class WorldScene extends Phaser.Scene {
     reg(NET_MSG.shield, (m: unknown) => this.onNetShield(m));
     reg("chat", (m: ChatOut) => ui.chat(m));
     reg("toast", (m: ToastMsg) => ui.toast(m));
+    reg(WAYPOINT_MSG.list, (m: WaypointListMsg) => (this.waypointIds = m.ids));
     reg("inv", (m: InvMsg) => {
       ui.onInv(m);
       if (!m.gained?.length || this.time.now - this.pickedAt > PICKUP_WINDOW_MS) return;
@@ -4492,6 +4523,9 @@ export class WorldScene extends Phaser.Scene {
       ui.updateSoul(m);
       ui.setKiep(m.kiep);
     });
+    // Thọ nguyên (#3350 lát 3): tin riêng `{age, max, stage}` gửi chủ (lát 2, `#3349`); tên tin `"life"` là hợp đồng — máy chủ gửi đúng tên này.
+    reg("life", (m: unknown) => ui.onLife(m));
+    reg(THAN_THUC_MSG, (m: unknown) => ui.onThanThuc(m));
     reg("reborn", (m: RebornMsg) => {
       ui.showReborn(m.kiep);
       this.momentQueue.push("rebirth", this.time.now);
@@ -4529,6 +4563,8 @@ export class WorldScene extends Phaser.Scene {
     // Trùm thế giới (M9.7): thông báo trước / xuất hiện / kết thúc (mọi phòng) + cập nhật máu / đóng góp (phòng đích); `setWorldBoss` tự làm sạch + tôn trọng cờ ?social=1
     reg(SOCIAL_MSG.worldBoss, (m: unknown) => ui.setWorldBoss(m));
     // Gặp chặn đường (mục 52, CD7): hộp thoại + kết cục; gửi lại cùng `id` sau nối lại là bản CẬP NHẬT (`ui.onAmbushOffer` tự phân biệt)
+    this.kyNgoBox.hide(); // phòng mới: hộp của phòng cũ không còn hiệu lực (nối lại thì máy chủ gửi lại)
+    reg(KY_NGO_MSG.offer, (m: unknown) => this.kyNgoBox.on(m));
     reg(AMBUSH_MSG.offer, (m: unknown) => ui.onAmbushOffer(m));
     reg(AMBUSH_MSG.end, (m: unknown) => ui.onAmbushEnd(m));
     reg(AMBUSH_MSG.state, (m: unknown) => ui.onAmbushState(m)); // đấu trường: mỗi giây `{ msLeft, giá giữa trận }`
@@ -4789,22 +4825,20 @@ export class WorldScene extends Phaser.Scene {
         const sortedU = [...this.perfUpdateHistory].sort((a, b) => a - b);
         const sumF = sortedF.reduce((a, b) => a + b, 0);
         const sumU = sortedU.reduce((a, b) => a + b, 0);
-        const pct = (arr: number[], p: number) =>
-          arr[Math.min(arr.length - 1, Math.floor((p / 100) * arr.length))];
         const avgF = sumF / frames;
         return {
           frames,
           durationSec: Number((sumF / 1000).toFixed(2)),
           fpsAvg: Number((1000 / avgF).toFixed(1)),
           frameAvgMs: Number(avgF.toFixed(2)),
-          frameP50Ms: Number(pct(sortedF, 50).toFixed(2)),
-          frameP95Ms: Number(pct(sortedF, 95).toFixed(2)),
-          frameP99Ms: Number(pct(sortedF, 99).toFixed(2)),
+          frameP50Ms: Number(perfPercentile(sortedF, 50).toFixed(2)),
+          frameP95Ms: Number(perfPercentile(sortedF, 95).toFixed(2)),
+          frameP99Ms: Number(perfPercentile(sortedF, 99).toFixed(2)),
           frameMaxMs: Number(sortedF[sortedF.length - 1].toFixed(2)),
           longFramesOver33Ms: sortedF.filter((x) => x > 33.3).length,
           longFramesOver50Ms: sortedF.filter((x) => x > 50).length,
           updateAvgMs: Number((sumU / frames).toFixed(3)),
-          updateP95Ms: Number(pct(sortedU, 95).toFixed(3)),
+          updateP95Ms: Number(perfPercentile(sortedU, 95).toFixed(3)),
           updateMaxMs: Number(sortedU[sortedU.length - 1].toFixed(3)),
           playersAvg: Number((this.perfPlayersSum / frames).toFixed(1)),
           monstersAvg: Number((this.perfMonstersSum / frames).toFixed(1)),
@@ -4846,8 +4880,7 @@ export class WorldScene extends Phaser.Scene {
     }
     this.perfSortBuf.sort((a, b) => a - b);
     const frameAvgMs = sum / this.perfRingCount;
-    const p95Idx = Math.min(this.perfRingCount - 1, Math.floor(0.95 * this.perfRingCount));
-    const frameP95Ms = this.perfSortBuf[p95Idx];
+    const frameP95Ms = perfPercentile(this.perfSortBuf, 95);
 
     ui.updatePerf({
       fps: frameAvgMs > 0 ? 1000 / frameAvgMs : 0,
@@ -4894,6 +4927,8 @@ export class WorldScene extends Phaser.Scene {
     const near = this.map.portalNear(this.predX, this.predY);
     if (near) {
       this.nearPortal = near;
+      this.nearWaypoint = null; // cổng dùng chung nút: rời cổng thì `syncWaypoint` bật lại
+      ui.closeWaypointMenu();
       ui.portalPrompt(near.name, () => this.travelPortal(near.id));
     } else {
       if (this.nearPortal) {
@@ -4901,7 +4936,23 @@ export class WorldScene extends Phaser.Scene {
         ui.portalPrompt(null);
         ui.closeTravelConfirm(); // đã rời xa cổng: hộp hỏi qua cổng không còn nghĩa
       }
+      this.syncWaypoint();
     }
+  }
+
+  private syncWaypoint() {
+    const here = waypointHere(this.map.waypoints, this.waypointIds, this.predX, this.predY) ?? null;
+    if (here === this.nearWaypoint) return;
+    this.nearWaypoint = here;
+    ui.waypointPrompt(here?.name ?? null, () => this.openWaypoints());
+  }
+
+  private openWaypoints() {
+    const here = this.nearWaypoint;
+    if (!here) return;
+    ui.openWaypointMenu(waypointChoices(this.map.waypoints, this.waypointIds, here.id), (id) =>
+      this.room.send(WAYPOINT_MSG.go, { id }),
+    );
   }
 
   /** Dựng cửa bí cảnh ở bản đồ có Thủ môn; nạp lỗi thì không có cửa, vào bí cảnh vẫn như cũ. */
@@ -5461,6 +5512,7 @@ export class WorldScene extends Phaser.Scene {
       pins,
       compact: big && canvas.clientWidth < COMPACT_CANVAS_CSS_PX && !zoomedIn,
       markerOf: qLog && qCtx ? (npcId) => npcMarker(npcId, qLog, qCtx) : undefined,
+      openWaypoints: here ? this.waypointIds : undefined,
     });
 
     // Quái đang sống và người chơi khác trong tầm nhìn: chỉ biết ở bản đồ mình đang đứng
@@ -5789,10 +5841,11 @@ export class WorldScene extends Phaser.Scene {
     const gender = genderOfPlayer(p); // NV-02: state công khai `Player.gender` (0 nam, 1 nữ); máy chủ cũ không gửi = nam
     const equipKey = `${weapon}|${robe}|${talisman}|${gender}`;
     const avatar = this.avatar;
-    const fullKey = avatar ? `${equipKey}|${p.look ?? ""}` : equipKey; // ngoại hình theo lớp đổi cả khi chỉ đổi `look`
+    const grey = greyStageOf(p.grey); // tóc bạc theo tuổi (#3351): máy chủ cũ / cờ tắt không gửi = 0
+    const fullKey = avatar ? `${equipKey}|${p.look ?? ""}|${grey}` : equipKey; // ngoại hình theo lớp đổi cả khi chỉ đổi `look` hoặc mức bạc
     if (e.lastEquipKey === fullKey) return;
     e.lastEquipKey = fullKey;
-    if (avatar) e.avatarLook = avatar.lookKeyFor({ look: p.look, gender, robe, weapon });
+    if (avatar) e.avatarLook = avatar.lookKeyFor({ look: p.look, gender, robe, weapon, grey });
     if (avatar && isMe) ui.onMyLookChanged(); // bảng Ngoại trang đang mở: đọc lại `Player.look` vừa đổi
 
     // 1. Pháp bào + giới tính: ưu tiên bộ frame vẽ sẵn (robe-<id>[-nu]), không có thì thân: chibi `me` nhuộm màu pháp bào, còn thân Xianxia (`me-nu`) KHÔNG nhuộm (xoá tint bên dưới); thiếu ảnh nữ thì lùi về dáng nam
@@ -6052,9 +6105,9 @@ export class WorldScene extends Phaser.Scene {
         e,
         p.hp / p.maxHp,
         isMe ? 0x6ad06a : 0xd0a040,
-        -30 - (e.bodyExtraH ?? 0),
+        -PLAYER_BAR_Y - (e.bodyExtraH ?? 0),
         28,
-        p.hp < p.maxHp,
+        p.hp < p.maxHp || this.lockedTargetId === WorldScene.PLAYER_TARGET + id,
       );
 
       // Cập nhật máu đối thủ trong HUD quyết đấu nếu đang trong trận PK (M3.5, #218)
@@ -6180,6 +6233,7 @@ export class WorldScene extends Phaser.Scene {
         // Nhịp chung của cảnh (không tween riêng từng con); giảm chuyển động thì đứng yên
         const pulse = eliteAuraPulse(this.auraWave, animReducedMotion());
         e.eliteAura.setScale(pulse.scale).setAlpha(pulse.alpha);
+        e.eliteRing?.setScale(pulse.scale).setAlpha(pulse.alpha);
       }
       if (elite) this.hintEliteParty(m.kind, def.name);
       // Tinh anh: thanh máu to hơn, màu cam viền vàng, LUÔN hiện (kể cả khi đầy) để thấy từ xa
@@ -6189,12 +6243,12 @@ export class WorldScene extends Phaser.Scene {
         elite ? ELITE_STYLE.bar : 0xc0392b,
         -def.radius - 10,
         elite ? eliteBarWidth(def.radius) : Math.max(24, def.radius * 2),
-        elite || m.hp < m.maxHp,
+        elite || m.hp < m.maxHp || this.lockedTargetId === id, // đang nhắm thì thấy thanh cả khi đầy máu (mục 124)
         elite,
       );
       // hình trạng thái (TR) thay chấm của trạng thái ĐÃ có hình; phần còn lại giữ chấm
       const trReady = this.trLayer.sync(e.root, typeof m.fx === "number" ? m.fx : 0, def.radius);
-      this.syncMonsterStatus(e, m.fx, m.mark, def.radius, !!def.boss || elite, trReady);
+      this.syncMonsterStatus(e, m.fx, m.mark, def.radius, !!def.boss, trReady);
       if (def.boss) this.syncBossArmor(e, id, def.radius);
     });
     for (const [id, e] of this.monsters) {
@@ -6679,48 +6733,25 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /**
-   * Bật / tắt dấu hiệu tinh anh trên một con quái (M7.3 bước 6, `Monster.elite`; nhìn rõ từ xa vì từ Kim Đan tinh anh hạ được cả người đứng yên): vầng sáng cam dưới chân
-   * (dựng lười MỘT lần, chèn dưới sprite), chữ vàng "★ <tên> tinh anh" trên đầu (dùng lại nhãn của trùm nếu có). Cờ chỉ đổi hiếm (đặt một lần lúc sinh) nên chỗ này không nóng.
-   * Reset khoá vẽ thanh máu / chấm trạng thái để vẽ lại đúng kiểu và độ cao nhãn mới.
+   * Bật / tắt dấu hiệu tinh anh trên một con quái (M7.3 bước 6, `Monster.elite`): vòng sáng dưới chân (dựng lười MỘT lần, chèn dưới sprite) và thanh máu to luôn hiện.
+   * KHÔNG có chữ trên đầu (QUYET_DINH_M3 mục 125), nên vòng gồm nền cam viền sẫm + nét sáng bên trong để thấy trên mọi nền đất. Cờ chỉ đổi hiếm (đặt một lần lúc sinh) nên chỗ này không nóng.
    */
   private setMonsterElite(e: Entity, def: MonsterKind, elite: boolean) {
     e.elite = elite;
-    e.lastBarKey = undefined;
-    e.lastFx = undefined;
-    if (elite) {
-      if (!e.eliteAura) {
-        const d = eliteAuraDims(def.radius);
-        e.eliteAura = this.add
-          .ellipse(0, d.y, d.w, d.h, ELITE_STYLE.auraFill, 0.5)
-          .setStrokeStyle(2, ELITE_STYLE.auraLine, 0.95);
-        e.root.addAt(e.eliteAura, 1); // dưới sprite, trên bóng
-      }
-      e.eliteAura.setVisible(true);
-      const text = eliteLabelText(def.name);
-      if (e.label) {
-        e.label.setText(text).setColor(ELITE_STYLE.label);
-      } else {
-        e.label = this.add
-          .text(0, -def.radius - 22, text, {
-            fontFamily: '"Noto Serif", Georgia, serif',
-            fontSize: "13px",
-            color: ELITE_STYLE.label,
-            stroke: "#000",
-            strokeThickness: 3,
-          })
-          .setOrigin(0.5);
-        e.root.add(e.label);
-      }
-    } else {
-      e.eliteAura?.setVisible(false);
-      if (e.label) {
-        if (def.boss) e.label.setText(def.name).setColor("#ffb0a0");
-        else {
-          e.label.destroy();
-          e.label = undefined;
-        }
-      }
+    e.lastBarKey = undefined; // thanh máu vẽ lại đúng kiểu
+    if (elite && !e.eliteAura) {
+      const d = eliteAuraDims(def.radius);
+      e.eliteAura = this.add
+        .ellipse(0, d.y, d.w, d.h, ELITE_STYLE.auraFill, 0.55)
+        .setStrokeStyle(3, ELITE_STYLE.auraEdge, 1);
+      e.eliteRing = this.add
+        .ellipse(0, d.y, d.w - 5, d.h - 5)
+        .setStrokeStyle(2, ELITE_STYLE.auraLine, 1);
+      e.root.addAt(e.eliteAura, 1); // dưới sprite, trên bóng
+      e.root.addAt(e.eliteRing, 2);
     }
+    e.eliteAura?.setVisible(elite);
+    e.eliteRing?.setVisible(elite);
   }
 
   /**
@@ -6862,8 +6893,9 @@ export class WorldScene extends Phaser.Scene {
         if (!this.inView(m.x, m.y, 96)) return;
         sound.mon(mon?.monKind, "danh", this.hearing(m.x, m.y));
         const art = this.monFx.ready(meleePart(mon?.monKind));
-        if (art) return this.melee.play(art, m.x, m.y, m.angle, this.time.now);
-        return this.fxSlash(m.x, m.y, m.angle, 0xff6050, 0.6);
+        if (art)
+          return this.melee.play(art, m.x, m.y, m.angle, this.time.now, meleeShift(mon?.monKind));
+        return this.fxMonSlash(m.x, m.y, m.angle, mon?.monKind);
       }
       case "cast": {
         // Dùng chiêu (M7.7, #508): hạt theo hình / hệ của chiêu (`cast-fx.ts`); client chỉ vẽ, kết quả đánh do máy chủ quyết định
@@ -7063,31 +7095,16 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private fxSlash(x: number, y: number, angle: number, color: number, scale = 1, mine = false) {
-    const g = this.slashPool.pop() ?? this.add.graphics();
-    g.clear();
-    // nhìn LÊN thì vệt nâng thêm `headClear` để nằm trước mặt, trên đầu (mục 106.4)
-    const nang = headClear(angle);
-    g.setPosition(x, y - 8 - nang)
-      .setDepth(y + 1)
-      .setAlpha(1)
-      .setScale(1)
-      .setVisible(true);
-    // Hình vệt chém ở `gfx/fx/vet-chem.ts`: bản gốc (hai cung trơn) hoặc lưỡi trăng khuyết tự làm sau công tắc `?fx=tulam` (mặc định TẮT, #1829 M3)
-    (fxTuLam() ? veVetChemTuLam : veVetChemGoc)(
-      g,
-      angle,
-      SKILLS.slash.range,
-      SKILLS.slash.arc,
-      scale,
-      color,
-    );
-    this.activeSlashes.push({ g, start: this.time.now });
+    // cùng gốc với phép xét trúng của máy chủ (mục 128); nhìn lên thì gốc cao hơn đầu (mục 106.4)
+    const goc = attackOrigin(x, y, angle);
+    const { range, arc } = SKILLS.slash;
+    this.drawSlash(goc.x, goc.y, y, angle, range, arc, scale, color);
     // Tia lửa ở hai đầu cung (gfx/fx/skill-fx.ts); đòn của yêu thú (scale < 1) không thêm
     if (scale >= 1)
       this.playFxPoints(
         planSlashEdges(
-          x,
-          y - nang,
+          goc.x,
+          goc.y,
           angle,
           SKILLS.slash.range,
           SKILLS.slash.arc,
@@ -7098,18 +7115,49 @@ export class WorldScene extends Phaser.Scene {
       );
   }
 
+  /** Đòn gần của trùm / quái chưa có tờ vệt: cung dừng đúng tầm của loài (mục 128). */
+  private fxMonSlash(x: number, y: number, angle: number, kind: string | undefined) {
+    const { range, arc } = monSlash(kind);
+    this.drawSlash(x, y - ATTACK_LIFT, y, angle, range, arc, MON_SLASH_SCALE, 0xff6050);
+  }
+
+  private drawSlash(
+    x: number,
+    y: number,
+    depthY: number,
+    angle: number,
+    range: number,
+    arc: number,
+    scale: number,
+    color: number,
+  ) {
+    const g = this.slashPool.pop() ?? this.add.graphics();
+    g.clear();
+    g.setPosition(x, y)
+      .setDepth(depthY + 1)
+      .setAlpha(1)
+      .setScale(1)
+      .setVisible(true);
+    // Hình vệt chém ở `gfx/fx/vet-chem.ts`: bản gốc (hai cung trơn) hoặc lưỡi trăng khuyết tự làm sau công tắc `?fx=tulam` (mặc định TẮT, #1829 M3)
+    (fxTuLam() ? veVetChemTuLam : veVetChemGoc)(g, angle, range, arc, scale, color);
+    this.activeSlashes.push({ g, start: this.time.now });
+  }
+
   /** Phát các điểm hạt của một kế hoạch (có trễ thì hẹn giờ theo đồng hồ cảnh; đóng cảnh thì tự huỷ). */
   /**
-   * Đánh dấu người `e` vừa niệm chiêu `def` để đường hình ghép (cờ `?avatar=lop`) vẽ tư thế `cast_<tư thế>` đủ một hoạt ảnh (số khung / fps của `AVATAR_ANIMS`) và nhuộm vệt theo hệ
+   * Đánh dấu người `e` vừa niệm chiêu `def` để đường hình ghép (cờ `?avatar=lop`) vẽ tư thế `cast_<tư thế>` đủ một hoạt ảnh (nhịp của gói hình, `AvatarSystem.animMs`; gói bản 1 theo `AVATAR_ANIMS`) và nhuộm vệt theo hệ
    * (#2365 PR 4). Cờ tắt thì KHÔNG làm gì (không đổi trạng thái thực thể): đường bản dựng sẵn vẫn chỉ dùng `slashUntil`.
    */
   private markCast(e: Entity | undefined, def: SkillDef) {
     if (!this.avatar || !e) return;
     const pose = castPoseOf(def);
-    const a = avatarAnimOf(castStateOf(pose));
+    const st = castStateOf(pose);
+    const a = avatarAnimOf(st);
+    // gói bản 2 có số khung và nhịp riêng: giữ tư thế đủ một lượt của gói, không cắt giữa đòn
+    const ms = e.avatarLook ? this.avatar?.animMs(e.avatarLook, st) : null;
     e.cast = {
       pose,
-      until: this.time.now + (a ? Math.round((a.frames * 1000) / a.fps) : SLASH_MS),
+      until: this.time.now + (ms ?? (a ? Math.round((a.frames * 1000) / a.fps) : SLASH_MS)),
     };
     e.castElement = def.element;
   }
@@ -7243,10 +7291,11 @@ export class WorldScene extends Phaser.Scene {
     tint = 0xffffff,
     mine = false,
   ) {
+    const goc = attackOrigin(x, y, angle);
     const s =
       this.swordPool.pop() ??
-      this.add.image(x, y - 10, "swordbeam").setBlendMode(Phaser.BlendModes.ADD);
-    s.setPosition(x, y - 10)
+      this.add.image(goc.x, goc.y, "swordbeam").setBlendMode(Phaser.BlendModes.ADD);
+    s.setPosition(goc.x, goc.y)
       .setRotation(angle)
       .setDepth(fxLayerDepth(this.map.worldH, "add")) // cùng nhóm cộng sáng với hạt: không chen một lần đổi hoà trộn
       .setAlpha(1)
@@ -7255,10 +7304,10 @@ export class WorldScene extends Phaser.Scene {
     else s.clearTint();
     this.activeSwords.push({
       img: s,
-      x0: x,
-      y0: y - 10,
-      dx: Math.cos(angle) * range,
-      dy: Math.sin(angle) * range,
+      x0: goc.x,
+      y0: goc.y,
+      dx: Math.cos(angle) * Math.max(0, range - QI_HALF_LEN), // mũi ảnh dừng đúng tầm
+      dy: Math.sin(angle) * Math.max(0, range - QI_HALF_LEN),
       start: this.time.now,
     });
     // Tia sáng rải dọc đường bay + nổ ở mũi (gfx/fx/skill-fx.ts), trễ theo thời gian bay của ảnh kiếm khí

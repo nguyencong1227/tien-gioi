@@ -33,6 +33,11 @@ import {
   DUEL_MSG,
   HEARTBEAT_MSG,
   AMBUSH_MSG,
+  KY_NGO_MSG,
+  THAN_THUC_MSG,
+  DONG_PHU_MSG,
+  THE_CUC_MSG,
+  THE_CUC_EVENTS,
   NET_MSG,
   NET_RECONNECT_GRACE_S,
   parseBeatMs,
@@ -52,7 +57,10 @@ import {
   roomNameOf,
   wrongMapMessage,
   addCoin,
+  ageFromMy,
+  greyLevelOf,
   LOOK_MSG,
+  LIFE_MSG,
   cosmeticOf,
   defaultLook,
   encodeLook,
@@ -103,6 +111,8 @@ import {
   canFinalChoose,
   type FinalChoiceMsg,
   type FxMsg,
+  WAYPOINT_MSG,
+  type WaypointGoMsg,
 } from "@tien-gioi/shared";
 import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
 import { WorldState, Player } from "../schema";
@@ -186,6 +196,7 @@ import {
   partyResync,
 } from "../systems/party";
 import { planTravel } from "../systems/travel";
+import { sendWaypoints, useWaypoint } from "../systems/waypoint";
 import { duelAnswer, duelChallenge, duelDrop, duelYield } from "../systems/duel";
 import {
   sectAnswer,
@@ -245,6 +256,14 @@ import {
 } from "../systems/hidden-zone";
 import { audit, auditCoinThreshold } from "../audit";
 import { bossMovesOf } from "../systems/boss-config";
+import { lifeFlagFromEnv, sendLifeNow } from "../systems/tho-nguyen-msg";
+import { kyNgoRuntimeOf } from "../systems/ky-ngo-config";
+import { sendThanThuc } from "../systems/than-thuc";
+import { onDongPhu } from "../systems/dong-phu";
+import { dongPhuRuntimeOf } from "../systems/dong-phu-config";
+import { sendTheCuc } from "../systems/the-cuc";
+import { theCucOn } from "../systems/the-cuc-config";
+import { kyNgoLeave, kyNgoResend, onKyNgoChoose } from "../systems/ky-ngo";
 import { ambushBotsOn, ambushMinPotions, ambushOn } from "../systems/ambush-config";
 import {
   ambushDropOffer,
@@ -397,6 +416,7 @@ export class WorldRoom extends Room<WorldState> {
         chat: (from, text, titleId) =>
           this.hub.chat({ from, text, ...(titleId ? { titleId } : {}) } satisfies ChatOut),
         toast: (sid, msg) => this.sendTo(sid, "toast", msg),
+        waypoints: (sid, msg) => this.sendTo(sid, WAYPOINT_MSG.list, msg),
         inv: (sid, msg) => this.sendTo(sid, "inv", msg),
         quests: (sid, msg) => this.sendTo(sid, "quests", msg),
         questReward: (sid, msg) => this.sendTo(sid, "questReward", msg),
@@ -427,15 +447,23 @@ export class WorldRoom extends Room<WorldState> {
         ambushOffer: (sid, msg) => this.sendTo(sid, AMBUSH_MSG.offer, msg),
         ambushEnd: (sid, msg) => this.sendTo(sid, AMBUSH_MSG.end, msg),
         ambushState: (sid, msg) => this.sendTo(sid, AMBUSH_MSG.state, msg),
+        kyNgoOffer: (sid, msg) => this.sendTo(sid, KY_NGO_MSG.offer, msg),
+        thanThuc: (sid, msg) => this.sendTo(sid, THAN_THUC_MSG, msg),
+        dongPhu: (sid, msg) => this.sendTo(sid, DONG_PHU_MSG, msg),
+        theCuc: (sid, msg) =>
+          sid === null ? this.broadcast(THE_CUC_MSG, msg) : this.sendTo(sid, THE_CUC_MSG, msg),
         worldBoss: (sid, msg) => this.sendTo(sid, SOCIAL_MSG.worldBoss, msg),
         finalChoiceState: (sid, msg) => this.sendTo(sid, FINAL_CHOICE_MSG.state, msg),
         wardrobe: (sid, msg) => this.sendTo(sid, LOOK_MSG.wardrobe, msg),
+        life: (sid, msg) => this.sendTo(sid, LIFE_MSG, msg), // thọ nguyên: tin riêng cho chủ (mục 2.5)
       },
       map,
       this.hub,
     );
     // Chết do quái = luân hồi: lưu hồ sơ ở trạng thái Hoàng Tuyền, cộng Duyên, gửi màn hình Hoàng Tuyền
     w.reincarnate = true;
+    // Thọ nguyên (mục 118, lát 2): mặc định `off` (không đếm); `THO_NGUYEN=show|full` để bật. Bật ở bản thật cần người dùng đồng ý riêng.
+    w.thoNguyen = lifeFlagFromEnv(process.env);
     w.bossMoves = bossMovesOf(process.env); // bộ chiêu trùm (mục 42): mặc định tắt, `BOSS_MOVES=on` để bật
     // Gặp chặn đường (mục 52): mặc định TẮT (`w.ambush` null), `AMBUSH=on` để bật; ngẫu nhiên do phòng tiêm vào (system không gọi `Math.random` trong tick)
     if (ambushOn(process.env)) {
@@ -453,6 +481,13 @@ export class WorldRoom extends Room<WorldState> {
         return true;
       };
     }
+    // Kỳ ngộ dọc đường (mục 121 B1) và đoạt xá (#3408): cả hai cờ mặc định TẮT (`ky-ngo-config.ts`)
+    const kyNgo = kyNgoRuntimeOf(process.env);
+    if (kyNgo) w.kyNgo = kyNgo;
+    // Bảng linh dược là dữ liệu của E (#3560); chưa có thì động phủ chưa bật được dù đặt cờ.
+    w.dongPhu = dongPhuRuntimeOf(process.env, []);
+    // Thế cục (mục 121 B2): mặc định TẮT
+    if (theCucOn(process.env)) w.theCuc = { events: THE_CUC_EVENTS };
     w.onArenaExit = (sid) => void this.exitArenaRoom(sid);
     w.onLimbo = (sid) => void this.enterLimbo(sid);
     w.onTowerWin = (sid, floor) => void this.towerWin(sid, floor); // Vô Nhai Uyên (T2.3): ghi sổ chân linh TRƯỚC rồi trao thưởng tầng
@@ -603,6 +638,7 @@ export class WorldRoom extends Room<WorldState> {
     });
     this.on<PartyKickMsg>("partyKick", (sid, m) => partyKick(w, sid, m?.name));
     this.on<TravelMsg>("travel", (sid, m) => void this.travel(sid, m?.portalId));
+    this.on<WaypointGoMsg>(WAYPOINT_MSG.go, (sid, m) => useWaypoint(this.world, sid, m?.id));
     // Bí cảnh: mở / vào / từ chối đi qua mọi phòng thường (người ở bản đồ nào cũng nhận được lời mời); rời chỉ trong bí cảnh
     this.on(DUNGEON_MSG.open, (sid, m) => void openDungeon(w, sid, m));
     this.on(DUNGEON_MSG.enter, (sid, m) => void enterDungeon(w, sid, m));
@@ -621,6 +657,8 @@ export class WorldRoom extends Room<WorldState> {
     this.on(AMBUSH_MSG.seen, (sid, m) => onAmbushSeen(w, sid, m));
     this.on(AMBUSH_MSG.choose, (sid, m) => void onAmbushChoose(w, sid, m));
     this.on(AMBUSH_MSG.flee, (sid, m) => void onAmbushFlee(w, sid, m)); // bỏ chạy giữa trận (đấu trường)
+    this.on(KY_NGO_MSG.choose, (sid, m) => onKyNgoChoose(w, sid, m));
+    this.on(DONG_PHU_MSG, (sid, m) => onDongPhu(w, sid, m));
     // Tông môn (docs/THIET_KE_TONG_MON.md): gắn với linh hồn, chung mọi phòng; thao tác bất đồng bộ (kho lưu)
     this.on(SECT_MSG.create, (sid, m) => void sectCreate(w, sid, m));
     this.on(SECT_MSG.invite, (sid, m) => void sectInvite(w, sid, m));
@@ -953,6 +991,11 @@ export class WorldRoom extends Room<WorldState> {
     p.title = wornTitle(soul.social); // danh hiệu đang đeo (M9.5), chỉ khi còn hợp lệ
     p.gender = genderCode(sanitizeGender(save.gender)); // không tin file: thiếu / lạ = nam; gán MỘT lần, không patch lúc chơi
     p.look = encodeLook(loadLook(save, new Set(soul.wardrobe?.owned ?? []), this.world.cosmetics)); // ngoại hình theo lớp (mục 81): làm sạch từ hồ sơ, thiếu = bộ khởi đầu của giới
+    // Thọ nguyên (mục 118): làm sạch bộ đếm kiếp MỘT lần ở đây, dùng cho cả grey (onJoin) lẫn `ctrl.life` (không kẹp hai lần).
+    const life = sanitizeLife(save.life);
+    // Gán mức tóc bạc CÔNG KHAI NGAY khi vào phòng (trước state.players.set) để người khác vẽ đúng liền, khỏi chớp đen→bạc lượt tick
+    // đầu (M, #3349). Tuổi lấy từ hồ sơ đã làm sạch (ctrl chưa dựng ở đây); tickWorld vẫn là nơi cập nhật khi tuổi trôi. Cờ off → giữ 0.
+    if (this.world.thoNguyen !== "off") p.grey = greyLevelOf(ageFromMy(life.ageMy ?? 0), p.realm);
     this.state.players.set(client.sessionId, p);
     this.world.ctrl.set(client.sessionId, {
       testExpMult: testMult > 1 ? testMult : undefined,
@@ -977,13 +1020,13 @@ export class WorldRoom extends Room<WorldState> {
       skills: sanitizeSkillBook(save.skills, p.realm),
       skillCd: [0, 0, 0, 0],
       lifeId: sanitizeLifeId(save.lifeId),
-      life: sanitizeLife(save.life),
+      life, // làm sạch rồi ở trên (cùng giá trị cho grey onJoin + ctrl)
       limbo,
       origin,
       mult,
       soul,
       coin: addCoin(0, save.coin ?? 0),
-      frac: { hp: 0, mp: 0, exp: 0, expAt: 0 },
+      frac: { hp: 0, mp: 0, exp: 0, expAt: 0, sit: 0 },
     });
     this.limiters.set(client.sessionId, new RateLimiter(Date.now()));
     // Vùng nhìn: phải gán client.view trong onJoin, trước khi Colyseus gửi state đầy đủ
@@ -995,7 +1038,11 @@ export class WorldRoom extends Room<WorldState> {
     sendFinalChoiceState(this.world, client.sessionId, true); // chỉ khi đã chọn / được chọn: người chơi chưa tới chương 10 không tốn tin
     sendSkills(this.world, client.sessionId, true); // ÉP kèm `mastery` (`{}` nếu chưa có): client hiện thanh luyện 0 / N ngay, không đợi điểm đầu tiên (B, #1112)
     sendWallet(this.world, client.sessionId);
+    sendThanThuc(this.world, client.sessionId);
+    sendTheCuc(this.world, client.sessionId);
     sendWardrobe(this.world, client.sessionId); // kho ngoại trang + Thợ Tóc (mục 81), chỉ chủ
+    sendWaypoints(this.world, client.sessionId);
+    sendLifeNow(this.world, client.sessionId, p, this.world.ctrl.get(client.sessionId)!); // thọ nguyên: gửi tuổi/thọ/tóc HIỆN TẠI mỗi lần vào phòng (kể cả qua cổng / nối lại — client mới cần giá trị, A #3349)
     this.world.events.soul(client.sessionId, soulView(soul)); // HUD ghi "Kiếp N" ngay từ lúc vào (không chỉ sau khi mua)
     // Thành tựu (M9.5): ghi nhận MỘT lần cho cả nhóm (bản đồ đã tới, kiếp, cảnh giới cao nhất); chân linh cũ được cấp thành tựu đến hạn ngay lần vào đầu tiên
     if (WorldRoom.achievements)
@@ -1081,7 +1128,12 @@ export class WorldRoom extends Room<WorldState> {
         sendSkills(this.world, sid, true); // nối lại: phòng mới, client mới nhận lại cả điểm luyện
         sendStatus(this.world, sid); // client mất hệ số tốc độ sau rớt mạng sẽ bị kéo giật nếu không gửi lại
         sendWallet(this.world, sid);
+        sendLifeNow(this.world, sid, p, c); // thọ nguyên: nối lại = client MỚI, phải gửi lại tuổi/thọ/tóc dù số server KHÔNG đổi (lifeSent vẫn còn, A #3349)
         ambushResend(this.world, sid); // đang giữa hộp thoại chặn đường: gửi LẠI (cùng id, thời gian còn thật) cho Room mới
+        kyNgoResend(this.world, sid);
+        sendThanThuc(this.world, sid);
+        sendTheCuc(this.world, sid);
+        sendWaypoints(this.world, sid);
         arenaResend(this.world, sid); // đang giữa trận ở đấu trường: gửi LẠI trạng thái (hoặc kết cục) cho Room mới
         this.sendWorldBoss(sid); // trùm thế giới (M9.4): sự kiện bắt đầu / kết thúc lúc rớt mạng thì Room mới vẫn biết (thưởng + `ended` không bị lỡ)
         resolveDone();
@@ -1122,6 +1174,7 @@ export class WorldRoom extends Room<WorldState> {
     const leaver = this.state.players.get(sid);
     const run = leaver ? runOfWorld(this.world) : undefined;
     if (leaver && run) memberLeft(this.world, run, leaver.name.toLowerCase());
+    kyNgoLeave(this.world, sid); // trận kỳ ngộ dở: gỡ quái riêng
     this.state.players.delete(sid);
     this.state.online = this.state.players.size;
     this.world.interest.leave(sid);
@@ -1880,8 +1933,12 @@ export class WorldRoom extends Room<WorldState> {
     // Không lưu vị trí trong trấn hoặc lúc trọng thương: lần sau vào thì xuất hiện ở trấn
     // Bí cảnh (phòng tạm): không bao giờ ghi bản đồ / vị trí trong đó, chỉ bản đồ vào (Lạc Hà), không toạ độ (xuất hiện ở trấn)
     const inRun = this.world.runId !== null;
+    // `at` cũng phải qua `savePos` trên bản đồ ĐÍCH: điểm số thực của `safeSpot` (rời bí cảnh...) làm tròn thường có thể lấn vào tường
+    const dest = at && getMap(at.mapId);
     const pos = at
-      ? { x: Math.round(at.x), y: Math.round(at.y) }
+      ? dest
+        ? savePos(dest, at.x, at.y)
+        : { x: Math.round(at.x), y: Math.round(at.y) }
       : p.dead || inRun || this.world.map.inTown(p.x, p.y)
         ? {}
         : savePos(this.world.map, p.x, p.y);

@@ -1,9 +1,9 @@
 /**
  * Tinh anh (M7.3 bước 6, A #651; hợp đồng: `Monster.elite` uint8, 0 = quái thường, 1 = tinh anh, đặt MỘT lần lúc sinh; `kind` giữ nguyên loài gốc nên sprite / ảnh đúng).
- * Lớp THUẦN của phần nhìn (không Phaser): quyết định "có phải tinh anh không", chữ trên đầu, kích cỡ và nhịp của vầng sáng dưới chân, màu thanh máu / chấm bản đồ.
+ * Lớp THUẦN của phần nhìn (không Phaser): quyết định "có phải tinh anh không", chữ của thông báo, kích cỡ và nhịp của vầng sáng dưới chân, màu thanh máu / chấm bản đồ.
  *
  * Vì sao phải nổi RÕ từ xa: từ Kim Đan tinh anh có thể hạ cả người đứng yên (khí huyết x2,5, công x1,5), người chơi cần thấy trước khi tới gần: vầng sáng vàng cam dưới chân
- * (thấy từ xa, kể cả khi không đọc được chữ), tên vàng có sao + hậu tố "tinh anh", thanh máu to hơn luôn hiện (kể cả khi đầy), chấm hình thoi cam trên bản đồ nhỏ.
+ * (dấu hiệu chính; chữ trên đầu đã bỏ theo QUYET_DINH_M3 mục 125), thanh máu to hơn luôn hiện (kể cả khi đầy), chấm hình thoi cam trên bản đồ nhỏ.
  */
 import { monsterShadow } from "./gfx/anim/entity-lod";
 
@@ -14,8 +14,9 @@ export const ELITE_SUFFIX = " tinh anh";
 export const ELITE_STYLE = {
   // Cam đậm viền cam sẫm: vầng sáng vàng nhạt (bản đầu) chìm trên nền đá lát / cát nhạt của trấn, nên dùng màu bão hoà để thấy từ xa trên mọi nền
   auraFill: 0xff8a2b,
-  auraLine: 0xc85a00,
-  label: "#ffd76a",
+  /** Viền ngoài sẫm (nổi trên nền sáng) và nét trong sáng (nổi trên nền tối). */
+  auraEdge: 0x4a1a00,
+  auraLine: 0xffe9a0,
   bar: 0xff8a2b,
   barEdge: 0xffe08a,
 } as const;
@@ -32,7 +33,7 @@ export function eliteName(name: string, elite: boolean): string {
   return `${n}${ELITE_SUFFIX}`;
 }
 
-/** Chữ trên đầu tinh anh: sao + tên + hậu tố (sao để nhận ra cả khi chữ nhỏ). */
+/** Tên tinh anh trong thông báo: sao + tên + hậu tố. */
 export function eliteLabelText(name: string): string {
   return `★ ${eliteName(name, true)}`;
 }
@@ -53,9 +54,9 @@ export function eliteAuraDims(radius: number): { w: number; h: number; y: number
  * Nhịp của vầng sáng theo sóng dùng chung của cảnh (`auraWave` 0..1, không tween riêng cho từng con): nở nhẹ + sáng lên. Giảm chuyển động thì đứng yên ở độ sáng vừa (vẫn thấy).
  */
 export function eliteAuraPulse(wave: number, reduced: boolean): { scale: number; alpha: number } {
-  if (reduced || !Number.isFinite(wave)) return { scale: 1, alpha: 0.5 };
+  if (reduced || !Number.isFinite(wave)) return { scale: 1, alpha: 0.85 };
   const w = Math.min(1, Math.max(0, wave));
-  return { scale: 1 + 0.1 * w, alpha: 0.38 + 0.27 * w };
+  return { scale: 1 + 0.1 * w, alpha: 0.75 + 0.25 * w };
 }
 
 /**

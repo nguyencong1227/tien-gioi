@@ -49,6 +49,11 @@ import { HUYET_SAT_CHAN_TRUYEN } from "./huyet-sat-chan-truyen.mjs";
 import { LUYEN_HUYET_DE_TU } from "./luyen-huyet-de-tu.mjs";
 import { NGA_QUY } from "./nga-quy.mjs";
 import { THIET_GIAP_AM_BINH } from "./thiet-giap-am-binh.mjs";
+import { BOI_SON_QUY } from "./boi-son-quy.mjs";
+import { CO_AN_LINH } from "./co-an-linh.mjs";
+import { HAN_SON_QUY } from "./han-son-quy.mjs";
+import { LIET_KHONG_UNG } from "./liet-khong-ung.mjs";
+import { TRAN_MON_THACH_TUONG } from "./tran-mon-thach-tuong.mjs";
 
 export const LOAI_XUONG_RIENG = {
   thach_quy: RUA,
@@ -100,4 +105,10 @@ export const LOAI_XUONG_RIENG = {
   cot_tuong: COT_TUONG,
   doc_tuoc: DOC_TUOC,
   phan_than_yeu_vuong: PHAN_THAN_YEU_VUONG,
+  // Hàn Giao Lĩnh (mục 127): đã duyệt hình, chưa có dữ liệu quái / bản đồ nên chưa đóng gói
+  han_son_quy: HAN_SON_QUY,
+  co_an_linh: CO_AN_LINH,
+  tran_mon_thach_tuong: TRAN_MON_THACH_TUONG,
+  boi_son_quy: BOI_SON_QUY,
+  liet_khong_ung: LIET_KHONG_UNG,
 };

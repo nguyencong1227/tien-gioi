@@ -4,11 +4,13 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import { installSectQuestFixture } from "../src/systems/sect-fixtures";
+import { sanitizeKyNgo } from "../src/systems/ky-ngo";
 import {
   AMBUSH_DAY_CAP,
   COIN_CAP,
   DEFAULT_MAP,
   DUNGEON_DAILY_REWARDS,
+  KY_NGO_COIN_DAY_CAP,
   DUNGEON_MAPS,
   HAN_VAN_ID,
   LANG_HOANG_ID,
@@ -1324,7 +1326,7 @@ describe("audit-saves (Issue #112)", () => {
 
     it("ambushDaily.day sai dạng / ngày không có -> invalid_ambush_daily_day, không lộ nội dung", () => {
       const sensitive = "mat_khau_ngan_123";
-      for (const day of ["", "10-11-2026", "2026-02-30", "2026-13-01", sensitive, 20261110, null]) {
+      for (const day of ["10-11-2026", "2026-02-30", "2026-13-01", sensitive, 20261110, null]) {
         const raw = JSON.stringify({ ...validPlayer, ambushDaily: { day, n: 1 } });
         const errs = auditPlayerSaveData(raw, raw.length);
         expect(
@@ -1353,6 +1355,112 @@ describe("audit-saves (Issue #112)", () => {
     it("ambushUntil không phải số hữu hạn -> invalid_ambush_until", () => {
       for (const v of ["123", null, true, [], {}])
         expect(codesOf({ ambushUntil: v }), JSON.stringify(v)).toContain("invalid_ambush_until");
+    });
+  });
+
+  describe("Kỳ ngộ dọc đường: kyNgo (mục 121 B1, sanitizeKyNgo)", () => {
+    const codesOf = (extra: Record<string, unknown>) => {
+      const raw = JSON.stringify({ ...validPlayer, ...extra });
+      return auditPlayerSaveData(raw, raw.length).map((e) => e.code);
+    };
+    const valid = {
+      life: "01234567890123456789abcd",
+      nextAt: 1_800_000_000_000,
+      ready: { thu: 1_800_000_000_000 },
+      flags: ["a", "b"],
+      done: ["thu"],
+      day: "2026-11-10",
+      coin: 0,
+    };
+
+    it("hợp lệ (đủ trường, coin từ 0 đến KY_NGO_COIN_DAY_CAP) -> 0 lỗi", () => {
+      expect(codesOf({ kyNgo: valid })).toEqual([]);
+      expect(codesOf({ kyNgo: {} })).toEqual([]); // mọi trường tuỳ chọn
+      // đầu ra thật của máy chủ khi chưa nhận kỳ ngộ nào (day "", coin 0)
+      const fresh = sanitizeKyNgo(undefined, valid.life, 0);
+      expect(fresh.day).toBe("");
+      expect(codesOf({ kyNgo: fresh })).toEqual([]);
+      for (let coin = 0; coin <= KY_NGO_COIN_DAY_CAP; coin++)
+        expect(codesOf({ kyNgo: { ...valid, coin } }), `coin=${coin}`).toEqual([]);
+    });
+
+    it("kyNgo sai kiểu gốc (null, mảng, chuỗi, số) -> invalid_ky_ngo, không lộ chuỗi", () => {
+      const secretStr = "secret_token_khong_duoc_lo";
+      for (const bad of [null, [], [1, 2], secretStr, 123, true])
+        expect(codesOf({ kyNgo: bad }), JSON.stringify(bad)).toContain("invalid_ky_ngo");
+      expect(
+        JSON.stringify(
+          auditPlayerSaveData(JSON.stringify({ ...validPlayer, kyNgo: secretStr }), 1),
+        ),
+      ).not.toContain(
+        // prettier-ignore
+        secretStr,
+      );
+    });
+
+    it("kyNgo.life sai dạng -> invalid_ky_ngo_life", () => {
+      for (const life of ["", "short", "có dấu cách", 123, null])
+        expect(codesOf({ kyNgo: { ...valid, life } }), JSON.stringify(life)).toContain(
+          "invalid_ky_ngo_life",
+        );
+    });
+
+    it("kyNgo.nextAt không hữu hạn -> invalid_ky_ngo_next_at", () => {
+      for (const nextAt of ["123", null, true, [], {}, Number.NaN, Infinity])
+        expect(codesOf({ kyNgo: { ...valid, nextAt } }), JSON.stringify(nextAt)).toContain(
+          "invalid_ky_ngo_next_at",
+        );
+    });
+
+    it("kyNgo.ready sai kiểu, khoá quá dài, hoặc giá trị không phải số hữu hạn -> invalid_ky_ngo_ready", () => {
+      for (const ready of [
+        null,
+        [],
+        "x",
+        1,
+        { a: "1" },
+        { a: Number.NaN },
+        { [`k${"x".repeat(64)}`]: 1 },
+      ])
+        expect(codesOf({ kyNgo: { ...valid, ready } }), JSON.stringify(ready)).toContain(
+          // prettier-ignore
+          "invalid_ky_ngo_ready",
+        );
+    });
+
+    it("kyNgo.flags / kyNgo.done không phải mảng chuỗi ngắn -> invalid_ky_ngo_flags / _done", () => {
+      for (const v of [null, "x", 1, [1, 2], ["x".repeat(65)]]) {
+        expect(codesOf({ kyNgo: { ...valid, flags: v } }), JSON.stringify(v)).toContain(
+          "invalid_ky_ngo_flags",
+        );
+        expect(codesOf({ kyNgo: { ...valid, done: v } }), JSON.stringify(v)).toContain(
+          "invalid_ky_ngo_done",
+        );
+      }
+    });
+
+    it("kyNgo.day sai dạng / ngày không có -> invalid_ky_ngo_day, không lộ nội dung", () => {
+      const sensitive = "mat_khau_ngan_123";
+      for (const day of ["10-11-2026", "2026-02-30", "2026-13-01", sensitive, 20261110, null]) {
+        const raw = JSON.stringify({ ...validPlayer, kyNgo: { ...valid, day } });
+        const errs = auditPlayerSaveData(raw, raw.length);
+        expect(
+          errs.map((e) => e.code),
+          JSON.stringify(day),
+        ).toContain("invalid_ky_ngo_day");
+        expect(JSON.stringify(errs)).not.toContain(sensitive);
+      }
+    });
+
+    it('day "" mà đã có Linh thạch trong ngày -> invalid_ky_ngo_day', () => {
+      expect(codesOf({ kyNgo: { ...valid, day: "", coin: 1 } })).toContain("invalid_ky_ngo_day");
+    });
+
+    it("kyNgo.coin âm, lẻ, vượt KY_NGO_COIN_DAY_CAP hoặc sai kiểu -> invalid_ky_ngo_coin", () => {
+      for (const coin of [-1, 1.5, KY_NGO_COIN_DAY_CAP + 1, "3", null, Number.NaN])
+        expect(codesOf({ kyNgo: { ...valid, coin } }), JSON.stringify(coin)).toContain(
+          "invalid_ky_ngo_coin",
+        );
     });
   });
 

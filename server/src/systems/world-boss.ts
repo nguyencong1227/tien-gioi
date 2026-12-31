@@ -29,7 +29,7 @@ import { bossDespawnAdds } from "./boss-state";
 import { titleOf } from "./chat-title";
 import { giveItem } from "./inventory";
 import { spawnLoot } from "./loot";
-import { bossSpawnOk, zoneSpawnSpot } from "./monsters";
+import { bossSpawnOk, nearWaypoint, zoneSpawnSpot } from "./monsters";
 import { placeMonster } from "./monster-place";
 import { gainExp } from "./progression";
 import { onMonsterKilled } from "./quests";
@@ -71,9 +71,11 @@ function findSpot(w: World, def: MonsterKind): { x: number; y: number } | null {
   if (zones.length > 0) return zoneSpawnSpot(w, def, zones, { ignoreMax: true });
   for (const strict of [true, false]) {
     for (let i = 0; i < (strict ? 200 : 60); i++) {
-      const x = rand(64, map.worldW - 64);
-      const y = rand(64, map.worldH - 64);
+      const c = map.corePx; // phần mở rộng không nhận trùm (mục 131)
+      const x = rand(c.x + 64, c.x + c.w - 64);
+      const y = rand(c.y + 64, c.y + c.h - 64);
       if (map.inSafe(x, y, 160) || map.circleBlocked(x, y, def.radius)) continue;
+      if (nearWaypoint(map, x, y)) continue;
       // lượt chặt: đúng vùng nguy hiểm tối thiểu của loài như `spawnMonster` (không hiện trùm sát khu an toàn nếu loài đó vốn ở vùng sâu); lượt nới bỏ luật này để KHÔNG thiếu trùm
       if (strict && (map.dangerAt(x, y) < def.minDanger || !bossSpawnOk(w, def, x, y))) continue;
       return { x, y };

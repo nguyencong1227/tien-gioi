@@ -5,6 +5,7 @@ import {
   PLAYER_RADIUS,
   MONSTERS,
   inSpawnZone,
+  crowdFactor,
   type GameMap,
   type MonsterKind,
   type SpawnZoneDef,
@@ -74,7 +75,9 @@ export function bossSpawnOkOn(map: GameMap, def: MonsterKind, x: number, y: numb
  * `monsterCapOf` > 0, nên nếu không thêm thì lần sinh trùm theo giờ phải dựng mặt nạ + vùng chính ngay trong tick: vài chục ms, vượt ngân sách 10 ms).
  */
 export function navKindsOf(w: World): MonsterKind[] {
-  const kinds = MONSTERS.filter((d) => w.map.monsterCapOf(d.id) > 0);
+  const kinds = MONSTERS.filter(
+    (d) => w.map.monsterCapOf(d.id) > 0 || w.map.outerZones.some((z) => z.monster === d.id),
+  );
   for (const slot of w.hub.worldBoss.slots) {
     if (slot.mapId !== w.map.def.id) continue;
     const def = MONSTERS.find((d) => d.id === slot.boss);
@@ -101,6 +104,14 @@ function warmMonsterNav(w: World) {
 export const SPAWN_SPREAD_PX: Readonly<Record<string, number>> = { hac_giao: 700 };
 const SPREAD_TRIES = 400;
 
+/** Không sinh quái trong chừng này (px) quanh một điểm dịch chuyển (mục 131): người vừa tới phải được yên. */
+export const WAYPOINT_CLEAR_PX = 320;
+
+export function nearWaypoint(map: GameMap, x: number, y: number): boolean {
+  for (const p of map.waypoints) if (Math.hypot(p.x - x, p.y - y) < WAYPOINT_CLEAR_PX) return true;
+  return false;
+}
+
 /** Đã có con CÙNG loài trong vòng `r` px quanh (x, y) chưa. */
 function sameKindNear(w: World, kind: string, x: number, y: number, r: number): boolean {
   for (const m of w.state.monsters.values()) {
@@ -118,7 +129,13 @@ function zoneArea(z: SpawnZoneDef): number {
 function countInZone(w: World, z: SpawnZoneDef): number {
   let n = 0;
   w.state.monsters.forEach((m, id) => {
-    if (id !== w.wbossId && m.kind === z.monster && inSpawnZone(z, m.x, m.y)) n++;
+    if (
+      id !== w.wbossId &&
+      !w.mctrl.get(id)?.trieu &&
+      m.kind === z.monster &&
+      inSpawnZone(z, m.x, m.y)
+    )
+      n++;
   });
   return n;
 }
@@ -165,6 +182,7 @@ export function zoneSpawnSpot(
       const y = z.y + rand(0, z.h);
       if (!inSpawnZone(z, x, y)) continue;
       if (map.inSafe(x, y, 160) || map.circleBlocked(x, y, def.radius)) continue;
+      if (nearWaypoint(map, x, y)) continue;
       if (onSkyIsland(map.def.id, Math.floor(x / TILE), Math.floor(y / TILE))) continue; // đảo bay / cầu: không sinh quái
       if (strict && !bossSpawnOk(w, def, x, y)) continue;
       if (opts.spread !== undefined && sameKindNear(w, def.id, x, y, opts.spread)) continue;
@@ -190,11 +208,14 @@ export function spawnMonster(w: World, def: MonsterKind) {
   for (const strict of def.boss ? [true, false] : [false]) {
     const tries = spread !== undefined ? SPREAD_TRIES : strict ? BOSS_STRICT_TRIES : 40;
     for (let i = 0; i < tries; i++) {
-      const x = rand(64, map.worldW - 64),
-        y = rand(64, map.worldH - 64);
+      // chỉ rải trong vùng lõi (mục 131); bản đồ không khai `core` thì là cả bản đồ
+      const c = map.corePx;
+      const x = rand(c.x + 64, c.x + c.w - 64),
+        y = rand(c.y + 64, c.y + c.h - 64);
       const d = map.dangerAt(x, y);
       if (d < def.minDanger || (def.id === "tho" && d > 0.45)) continue;
       if (map.inSafe(x, y, 160) || map.circleBlocked(x, y, def.radius)) continue;
+      if (nearWaypoint(map, x, y)) continue;
       if (onSkyIsland(map.def.id, Math.floor(x / TILE), Math.floor(y / TILE))) continue; // đảo bay / cầu: không sinh quái
       if (strict && !bossSpawnOk(w, def, x, y)) continue;
       if (spread !== undefined && sameKindNear(w, def.id, x, y, spread)) continue; // rải đều (mục 32 / 54)
@@ -204,11 +225,35 @@ export function spawnMonster(w: World, def: MonsterKind) {
   }
 }
 
+/** Sinh một con cho vùng mở rộng thứ `i` (`GameMap.outerZones`); hết lượt thử thì thôi, nhịp bổ sung sau thử lại. */
+function spawnOuter(w: World, i: number): void {
+  const z = w.map.outerZones[i]!;
+  const def = MONSTERS.find((d) => d.id === z.monster)!;
+  const spot = zoneSpawnSpot(w, def, [z]);
+  if (!spot) return;
+  const id = placeMonster(w, def, spot.x, spot.y, rollElite(w, def));
+  w.mctrl.get(id)!.outer = i;
+}
+
+/** Số người đang ở NGOÀI khu an toàn (không tính hồn, Hoàng Tuyền, đang qua cổng): đầu vào của `crowdFactor`. */
+function playersOutside(w: World): number {
+  let n = 0;
+  w.state.players.forEach((p, sid) => {
+    const c = w.ctrl.get(sid);
+    if (!c || c.limbo || c.travelling || w.ghosts.has(sid)) return;
+    if (!w.map.inSafe(p.x, p.y)) n++;
+  });
+  return n;
+}
+
 /** Sinh đủ số quái mỗi loại khi tạo thế giới (số lượng theo bản đồ của phòng: `GameMap.monsterCapOf`). */
 export function spawnInitial(w: World) {
   warmMonsterNav(w);
   for (const def of MONSTERS)
     for (let i = 0; i < w.map.monsterCapOf(def.id); i++) spawnMonster(w, def);
+  w.map.outerZones.forEach((z, i) => {
+    for (let n = 0; n < z.count; n++) spawnOuter(w, i);
+  });
 }
 
 /**
@@ -232,13 +277,25 @@ export function spawnDungeonMonsters(w: World) {
 /** Bổ sung quái bị giết, mỗi lần tối đa vài con mỗi loại. */
 export function topUpMonsters(w: World) {
   const count: Record<string, number> = {};
+  const outer = w.map.outerZones.map(() => 0);
   w.state.monsters.forEach((m, id) => {
-    if (id !== w.wbossId) count[m.kind] = (count[m.kind] ?? 0) + 1; // trùm thế giới (M9.4) là thêm, không thay một con thường
+    const mc = w.mctrl.get(id);
+    if (id === w.wbossId || mc?.trieu) return; // trùm thế giới (M9.4) và quái thế cục là thêm, không thay một con thường
+    if (mc?.outer !== undefined)
+      outer[mc.outer]!++; // con của vùng mở rộng không chiếm chỗ `monsterCap`
+    else count[m.kind] = (count[m.kind] ?? 0) + 1;
   });
+  // Đông người thì thêm quái thường (mục 131), chỉ ở bản đồ đã nới (`core`); bớt người thì không xoá, chỉ thôi bổ sung
+  const k = w.map.def.core ? crowdFactor(playersOutside(w)) : 1;
   for (const def of MONSTERS) {
-    const missing = w.map.monsterCapOf(def.id) - (count[def.id] ?? 0);
+    const cap = w.map.monsterCapOf(def.id);
+    const missing = (def.boss ? cap : Math.round(cap * k)) - (count[def.id] ?? 0);
     for (let i = 0; i < Math.min(missing, MAX_SPAWN_PER_TOPUP); i++) spawnMonster(w, def);
   }
+  w.map.outerZones.forEach((z, i) => {
+    const missing = Math.round(z.count * k) - outer[i]!;
+    for (let n = 0; n < Math.min(missing, MAX_SPAWN_PER_TOPUP); n++) spawnOuter(w, i);
+  });
 }
 
 /** Bỏ mục tiêu của mọi con quái đang nhắm vào người chơi này (khi rời phòng). */
@@ -292,6 +349,7 @@ function updateMonster(w: World, id: string, m: Monster, mc: MonsterCtrl, dt: nu
     let best = def.aggro; // aggro 0 (quái hiền) thì không bao giờ chọn mục tiêu
     w.state.players.forEach((p, sid) => {
       if (p.dead) return;
+      if (mc.kyNgo !== undefined && sid !== mc.kyNgo) return; // quái kỳ ngộ chỉ nhắm chủ
       if (mc.nav !== undefined && isShunned(w, mc, sid)) return; // vừa kẹt vì người này (đứng chỗ không tới được): không nhắm lại ngay (mục 48)
       if (w.ghosts.size > 0 && w.ghosts.has(sid)) return; // hồn lìa xác: quái không thấy
       if (w.shielded.size > 0 && w.shielded.has(sid)) return; // đang hộ thể: quái không nhắm (mục 33)

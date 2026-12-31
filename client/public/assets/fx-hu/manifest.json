@@ -61,6 +61,7 @@
       "pha": {
         "lap": [2, 5]
       },
+      "tam": 108,
       "cat": {
         "w": 218,
         "h": 1026,
@@ -247,6 +248,7 @@
       "shape": "fan",
       "element": "bang",
       "neo": [6, 150],
+      "tam": 194,
       "cat": {
         "w": 148,
         "h": 1467,
@@ -275,6 +277,7 @@
         "bay": [0, 3],
         "trung": [4, 8]
       },
+      "dep": 0.6,
       "cat": {
         "w": 321,
         "h": 238,
@@ -394,6 +397,7 @@
       "shape": "cone",
       "element": "bang",
       "neo": [6, 66],
+      "tam": 101,
       "cat": {
         "w": 107,
         "h": 550,
@@ -465,6 +469,7 @@
       "shape": "cone",
       "element": "loi",
       "neo": [4, 72],
+      "tam": 93,
       "cat": {
         "w": 142,
         "h": 294,
@@ -541,6 +546,7 @@
         "bay": [0, 3],
         "trung": [4, 8]
       },
+      "dep": 0.6,
       "cat": {
         "w": 498,
         "h": 163,
@@ -565,6 +571,7 @@
       "shape": "fan",
       "element": "phong",
       "neo": [5, 95],
+      "tam": 133,
       "cat": {
         "w": 108,
         "h": 976,
@@ -592,6 +599,8 @@
         "bay": [0, 3],
         "trung": [4, 8]
       },
+      "dung": true,
+      "dep": 0.75,
       "cat": {
         "w": 228,
         "h": 504,
@@ -642,6 +651,8 @@
       "shape": "line",
       "element": "moc",
       "neo": [6, 32],
+      "tam": 233,
+      "dep": 0.67,
       "cat": {
         "w": 673,
         "h": 101,
@@ -721,6 +732,7 @@
         "bay": [0, 3],
         "trung": [4, 8]
       },
+      "dep": 0.6,
       "cat": {
         "w": 308,
         "h": 311,
@@ -791,6 +803,7 @@
       "shape": "cone",
       "element": "bang",
       "neo": [4, 74],
+      "tam": 98,
       "cat": {
         "w": 96,
         "h": 638,
@@ -814,6 +827,7 @@
       "shape": "cone",
       "element": "bang",
       "neo": [8, 84],
+      "tam": 87,
       "cat": {
         "w": 182,
         "h": 363,
@@ -837,6 +851,7 @@
       "shape": "line",
       "element": "bang",
       "neo": [6, 44],
+      "dep": 0.6,
       "cat": {
         "w": 716,
         "h": 67,
@@ -912,6 +927,7 @@
       "shape": "cone",
       "element": "hoa",
       "neo": [6, 62],
+      "tam": 100,
       "cat": {
         "w": 189,
         "h": 373,
@@ -935,6 +951,7 @@
       "shape": "cone",
       "element": "none",
       "neo": [6, 104],
+      "tam": 96,
       "cat": {
         "w": 211,
         "h": 396,
@@ -978,6 +995,7 @@
       "shape": "cone",
       "element": "phong",
       "neo": [4, 76],
+      "tam": 106,
       "cat": {
         "w": 577,
         "h": 113,
@@ -1052,6 +1070,7 @@
       "shape": "line",
       "element": "bang",
       "neo": [2, 16],
+      "tam": 80,
       "cat": {
         "w": 340,
         "h": 20,
@@ -1095,6 +1114,7 @@
       "shape": "line",
       "element": "none",
       "neo": [4, 42],
+      "dep": 0.6,
       "cat": {
         "w": 421,
         "h": 148,
@@ -1118,6 +1138,7 @@
       "shape": "line",
       "element": "thuy",
       "neo": [6, 42],
+      "dep": 0.6,
       "cat": {
         "w": 463,
         "h": 198,
@@ -1167,6 +1188,7 @@
       "shape": "cone",
       "element": "hoa",
       "neo": [6, 104],
+      "tam": 121,
       "cat": {
         "w": 122,
         "h": 1344,
@@ -1190,6 +1212,7 @@
       "shape": "cone",
       "element": "hoa",
       "neo": [6, 66],
+      "tam": 112,
       "cat": {
         "w": 796,
         "h": 89,
@@ -1236,6 +1259,7 @@
       "shape": "cone",
       "element": "thuy",
       "neo": [6, 82],
+      "tam": 113,
       "cat": {
         "w": 832,
         "h": 162,
@@ -1259,6 +1283,7 @@
       "shape": "cone",
       "element": "none",
       "neo": [4, 72],
+      "tam": 106,
       "cat": {
         "w": 650,
         "h": 116,
@@ -1282,6 +1307,7 @@
       "shape": "cone",
       "element": "none",
       "neo": [6, 80],
+      "tam": 135,
       "cat": {
         "w": 786,
         "h": 157,
@@ -1305,6 +1331,7 @@
       "shape": "cone",
       "element": "am",
       "neo": [6, 73],
+      "tam": 124,
       "cat": {
         "w": 118,
         "h": 714,
@@ -1375,6 +1402,7 @@
       "shape": "line",
       "element": "moc",
       "neo": [6, 42],
+      "dep": 0.6,
       "cat": {
         "w": 236,
         "h": 401,
@@ -1445,6 +1473,7 @@
         "bay": [0, 3],
         "trung": [4, 8]
       },
+      "dep": 0.96,
       "cat": {
         "w": 167,
         "h": 175,
@@ -1516,6 +1545,7 @@
       "shape": "cone",
       "element": "hoa",
       "neo": [6, 72],
+      "tam": 86,
       "cat": {
         "w": 572,
         "h": 120,
@@ -1558,6 +1588,7 @@
       "shape": "cone",
       "element": "hoa",
       "neo": [6, 94],
+      "tam": 99,
       "cat": {
         "w": 166,
         "h": 538,
@@ -1604,6 +1635,7 @@
       "shape": "line",
       "element": "loi",
       "neo": [20, 100],
+      "dep": 0.6,
       "cat": {
         "w": 231,
         "h": 575,
@@ -1718,6 +1750,7 @@
       "shape": "cone",
       "element": "hoa",
       "neo": [6, 72],
+      "tam": 100,
       "cat": {
         "w": 69,
         "h": 912,
@@ -1741,6 +1774,7 @@
       "shape": "cone",
       "element": "moc",
       "neo": [6, 96],
+      "tam": 102,
       "cat": {
         "w": 103,
         "h": 994,
@@ -1764,6 +1798,7 @@
       "shape": "cone",
       "element": "moc",
       "neo": [6, 82],
+      "tam": 95,
       "cat": {
         "w": 680,
         "h": 137,
@@ -1903,6 +1938,7 @@
       "shape": "cone",
       "element": "none",
       "neo": [6, 78],
+      "tam": 117,
       "cat": {
         "w": 120,
         "h": 593,
@@ -2071,7 +2107,8 @@
       "frames": 8,
       "shape": "dash",
       "element": "phong",
-      "neo": [20, 70],
+      "neo": [20, 46],
+      "dep": 0.78,
       "cat": {
         "w": 928,
         "h": 70,
@@ -2213,6 +2250,7 @@
       "shape": "cone",
       "element": "none",
       "neo": [6, 100],
+      "tam": 91,
       "cat": {
         "w": 95,
         "h": 1016,
@@ -2236,6 +2274,7 @@
       "shape": "line",
       "element": "kim",
       "neo": [6, 32],
+      "dep": 0.6,
       "cat": {
         "w": 268,
         "h": 309,
@@ -2261,6 +2300,7 @@
       "pha": {
         "lap": [2, 5]
       },
+      "tam": 77,
       "cat": {
         "w": 160,
         "h": 886,
@@ -2353,6 +2393,8 @@
       "shape": "line",
       "element": "moc",
       "neo": [6, 32],
+      "tam": 229,
+      "dep": 0.77,
       "cat": {
         "w": 568,
         "h": 86,
@@ -2375,6 +2417,8 @@
       "shape": "line",
       "element": "kim",
       "neo": [6, 28],
+      "tam": 214,
+      "dep": 0.62,
       "cat": {
         "w": 1127,
         "h": 51,
@@ -2467,6 +2511,7 @@
       "shape": "ground",
       "element": "loi",
       "neo": [124, 128],
+      "tam": 115,
       "cat": {
         "w": 1775,
         "h": 198,
@@ -2494,6 +2539,8 @@
         "bay": [0, 3],
         "trung": [4, 8]
       },
+      "dung": true,
+      "dep": 0.68,
       "cat": {
         "w": 107,
         "h": 994,
@@ -2542,6 +2589,7 @@
       "shape": "cone",
       "element": "kim",
       "neo": [4, 88],
+      "tam": 101,
       "cat": {
         "w": 78,
         "h": 1126,
@@ -2565,6 +2613,7 @@
       "shape": "cone",
       "element": "kim",
       "neo": [4, 86],
+      "tam": 108,
       "cat": {
         "w": 89,
         "h": 845,
@@ -2611,6 +2660,7 @@
       "shape": "cone",
       "element": "am",
       "neo": [4, 72],
+      "tam": 96,
       "cat": {
         "w": 204,
         "h": 367,
@@ -2634,6 +2684,7 @@
       "shape": "fan",
       "element": "am",
       "neo": [6, 120],
+      "tam": 144,
       "cat": {
         "w": 961,
         "h": 194,
@@ -2657,6 +2708,7 @@
       "shape": "cone",
       "element": "thuy",
       "neo": [6, 70],
+      "tam": 130,
       "cat": {
         "w": 931,
         "h": 86,
@@ -2704,6 +2756,7 @@
       "shape": "cone",
       "element": "tho",
       "neo": [6, 94],
+      "tam": 119,
       "cat": {
         "w": 99,
         "h": 963,
@@ -2731,6 +2784,7 @@
         "bay": [0, 3],
         "trung": [4, 8]
       },
+      "dep": 0.6,
       "cat": {
         "w": 293,
         "h": 209,
@@ -2755,6 +2809,7 @@
       "shape": "fan",
       "element": "moc",
       "neo": [6, 93],
+      "tam": 130,
       "cat": {
         "w": 754,
         "h": 181,
@@ -2823,6 +2878,7 @@
       "shape": "cone",
       "element": "none",
       "neo": [6, 86],
+      "tam": 109,
       "cat": {
         "w": 107,
         "h": 987,
@@ -2846,6 +2902,7 @@
       "shape": "fan",
       "element": "kim",
       "neo": [6, 100],
+      "tam": 109,
       "cat": {
         "w": 194,
         "h": 418,
@@ -2869,6 +2926,7 @@
       "shape": "fan",
       "element": "kim",
       "neo": [34, 148],
+      "tam": 207,
       "cat": {
         "w": 351,
         "h": 831,
@@ -2941,6 +2999,7 @@
       "shape": "cone",
       "element": "hoa",
       "neo": [6, 118],
+      "tam": 121,
       "cat": {
         "w": 752,
         "h": 223,
@@ -2987,6 +3046,7 @@
       "shape": "cone",
       "element": "hoa",
       "neo": [8, 124],
+      "tam": 137,
       "cat": {
         "w": 125,
         "h": 1381,
@@ -3012,6 +3072,7 @@
       "shape": "cone",
       "element": "hoa",
       "neo": [6, 62],
+      "tam": 104,
       "cat": {
         "w": 254,
         "h": 152,

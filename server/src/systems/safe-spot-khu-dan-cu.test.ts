@@ -84,6 +84,8 @@ describe("đồ to trong trấn chặn đường (#3363)", () => {
     ["lac_ha", 33, 58, "sạp vải"],
     ["u_hon_dien", 61, 95, "bia"],
     ["han_van", 69, 112, "chuông"],
+    ["liet_ho_hoang", 76, 100, "lò rèn"],
+    ["ma_xa_hoang", 68, 97, "vòng hương"],
   ])("%s ô %i,%i (%s) nay chặn; hồ sơ lưu ở đó được dời ra ngay cạnh", (id, x, y) => {
     const map = getMap(id)!;
     expect(map.isBlockedPx((x + 0.5) * TILE, (y + 0.5) * TILE)).toBe(true);
@@ -95,5 +97,14 @@ describe("đồ to trong trấn chặn đường (#3363)", () => {
 
   it("Hàn Vân ô 59,97: vũng nước không thấy được nay đi qua được", () => {
     expect(getMap("han_van")!.isBlockedPx(59.5 * TILE, 97.5 * TILE)).toBe(false);
+  });
+
+  it("U Hồn Điện: đi thẳng qua lòng cổng bắc được ở cả năm cột (#3366)", () => {
+    const map = getMap("u_hon_dien")!;
+    for (let x = 63; x <= 67; x++) {
+      let p = { x: (x + 0.5) * TILE, y: 91.5 * TILE };
+      for (let i = 0; i < 32; i++) p = map.moveWithCollision(p.x, p.y, 0, -6, PLAYER_RADIUS);
+      expect({ cot: x, x: p.x, y: p.y }).toEqual({ cot: x, x: (x + 0.5) * TILE, y: 85.5 * TILE });
+    }
   });
 });

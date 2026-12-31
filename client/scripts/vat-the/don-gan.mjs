@@ -428,6 +428,7 @@ export const DON = {
       "huyen_bang_giao",
       "han_giao_ho_ve",
       "tan_anh_giao",
+      "boi_son_quy",
     ],
   },
   "VQ-03": {
@@ -475,6 +476,8 @@ export const DON = {
       "vien_con",
       "vien_tinh_anh",
       "bach_mi_vien_ton",
+      "tran_mon_thach_tuong",
+      "co_an_linh",
     ],
   },
   "VQ-07": {

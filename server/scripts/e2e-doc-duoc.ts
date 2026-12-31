@@ -4,7 +4,7 @@
 // không được làm ô chặn "chìm" vào nền đi được (người chơi phải đọc ra chỗ nào không đi qua được). Âm Sương có sương dày nhất nên là ca xấu nhất.
 // Chạy: `npm run build && npm run e2e:doc-duoc -w server` (cần google-chrome). Khung server / Chrome / đăng nhập giống `e2e-chuyen-canh.ts`.
 import { execSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import express from "express";
 import { Server } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
-import { Tab, sleep, listenWithRetry, removeTmpDirs } from "./e2e-kit";
+import { Tab, sleep, listenWithRetry, removeTmpDirs, ensureClientDist } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { T as TILE_T, TILE, getMap } from "@tien-gioi/shared";
 
@@ -26,9 +26,7 @@ const out = (m: string) => console.log(m);
 
 async function main() {
   out("=== E2E THẬT ô chặn đọc ra được: server Colyseus thật + Chrome headless ===");
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-doc-duoc-data-"));
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-doc-duoc-chrome-"));
   process.env.DATA_DIR = dataDir;

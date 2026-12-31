@@ -80,9 +80,13 @@ import {
   type AmbushFleeMsg,
   type AmbushSeenMsg,
   type FinalChoiceId,
+  type LifeInfo,
   type TowerEnterMsg,
+  parseThanThucSyncMsg,
+  type ThanThucSyncMsg,
 } from "@tien-gioi/shared";
 import { chatPlaceholderText, chatSpeaker } from "./chat-view";
+import { sanitizeLifeInfo } from "./tho-nguyen-view";
 import {
   TOWER_LEAVE_CONFIRM_TEXT,
   readTowerBest,
@@ -144,7 +148,8 @@ import {
   questReadyToast,
   rewardParts,
 } from "./quest-log";
-import { pickupBtnText, portalBtnText, talkBtnText } from "./ctx-btn";
+import { pickupBtnText, portalBtnText, talkBtnText, waypointBtnText } from "./ctx-btn";
+import { renderWaypointList, type WaypointChoice } from "./waypoint-menu";
 import { sound } from "./audio";
 import {
   bookTeach,
@@ -266,7 +271,17 @@ import { showMapCard } from "./art-image";
 import { NpcPortraitSlot } from "./npc-portrait";
 import { packs } from "./gfx/packs";
 import { renderPrivateCredits } from "./private-credits";
-import { describeStep, renderQuestTrackerView } from "./ui-quest-tracker";
+import {
+  BreakReadyWatcher,
+  describeStep,
+  doingSitGuidance,
+  doingTinhToa,
+  renderQuestTrackerView,
+  SitGuidanceLatch,
+  SitInterruptWatcher,
+  SitIntroWatcher,
+  SitStepWatcher,
+} from "./ui-quest-tracker";
 import { createQtyStepper, type QtyStepper } from "./qty-stepper";
 import { createTapDedupe } from "./tap-dedupe";
 import { installHideGhostClick } from "./hide-ghost-click";
@@ -425,9 +440,23 @@ let currentName = "";
 let currentRealm = 0;
 let currentTier = 0;
 let currentEquip: FullEquip = equipmentOf(null);
+// Thọ nguyên (#3350 lát 3): tin `{age, max, stage}` gần nhất đã dọn (`sanitizeLifeInfo`); `null` = cờ off / chưa có tin → bảng nhân vật ẩn khung tuổi.
+// `ui.onLife` (receiver client) gán vào đây khi nhận tin `"life"`; máy chủ (lát 2, `#3349`) chưa gửi nên khung hiện ẩn cho tới khi lát 2 merge.
+let currentLife: LifeInfo | null = null;
+let currentThanThuc: ThanThucSyncMsg | null = null;
 let questLog: QuestsMsg = { active: [], done: [], dailyDone: [] };
 /** Theo dõi nhiệm vụ VỪA đủ mục tiêu để báo MỘT lần (mục 66; mốc chỉ lập sau khi đã nhận cả túi lẫn sổ lần đầu: `QuestReadyWatcher`). */
 const questReadyWatcher = new QuestReadyWatcher();
+// Hướng dẫn mục 129 (bước 3): báo MỘT lần khi người chơi vừa xong bước đả tọa của nhiệm vụ Tĩnh tọa dưỡng khí — nhắc đánh quái cũng tăng tu vi.
+const sitStepWatcher = new SitStepWatcher();
+// Hướng dẫn mục 129 (bước 3): câu giới thiệu ngắn khi vừa vào bước đả tọa — nhắc cách ngồi (phím Z/4 trên máy tính, chỉ nút trên điện thoại).
+const sitIntroWatcher = new SitIntroWatcher();
+// Hướng dẫn mục 129 (bước 3): nhắc ngồi lại khi đang đả tọa (bước sit) rồi cử động giữa chừng — số giây đã ngồi KHÔNG mất.
+const sitInterruptWatcher = new SitInterruptWatcher();
+// Hướng dẫn mục 129 (bước 3): nhắc "tu vi đã đầy, bấm Đột phá" MỘT lần khi nút Đột phá vừa khả dụng (đang làm nhiệm vụ tinh_toa).
+const breakReadyWatcher = new BreakReadyWatcher();
+// Hướng dẫn mục 129 (bước 3): cổng chặn KHÔNG lặp gợi ý đả tọa khi sang kiếp mới (luân hồi đặt lại sổ nhiệm vụ): khoá một lần khi đã ngồi xong.
+const sitGuidanceLatch = new SitGuidanceLatch();
 /** Thời gian dòng "ĐÃ ĐỦ" ở lại trên màn hình (toast thường 3 s): người chơi phải kịp đọc rằng còn việc phải về trả. */
 const QUEST_READY_TOAST_MS = 6000;
 
@@ -1297,6 +1326,15 @@ function renderQuestTracker() {
       callbacks?.onTrackQuest?.(id);
     },
   });
+  // Hướng dẫn trong game (QUYET_DINH_M3 mục 129, bước 3): làm nổi nút Đả tọa khi ĐANG THEO DÕI nhiệm vụ Tĩnh tọa dưỡng khí ở bước đả tọa.
+  // Gate theo `sitGuidanceLatch`: đã ngồi xong (kể cả kiếp trước trong cùng phiên) thì KHÔNG làm nổi nữa — không lặp khi sang kiếp mới (điểm 2).
+  // "Tắt được" (điểm 3): bỏ theo dõi nhiệm vụ này (`trackingQuestId` đổi) là tắt nhấp nháy — chỉ hiện khi người chơi đang theo dõi tinh_toa.
+  $("sk-med").classList.toggle(
+    "hint",
+    doingSitGuidance(questLog.active) &&
+      trackingQuestId === "tinh_toa" &&
+      !sitGuidanceLatch.hasCompleted,
+  );
 }
 
 /** Vẽ một dòng toast và gỡ sau `ms` mili giây. KHÔNG đụng trạng thái chờ máy chủ (`ui.toast` mới là chỗ coi toast là lời đáp của thao tác kho / Nội vụ / đầu thai). */
@@ -1676,6 +1714,8 @@ const charDeps: CharPanelDeps = {
   realm: () => currentRealm,
   tier: () => currentTier,
   name: () => currentName,
+  life: () => currentLife,
+  thanThuc: () => currentThanThuc,
   invSlots: () => invSlots,
   previewId: () => previewEquipItemId,
   setPreviewId: (id) => {
@@ -2289,6 +2329,7 @@ export const ui = {
     bindTap("btn-pickup", () => callbacks?.onPickup());
     bindTap("btn-talk", () => callbacks?.onTalk());
     bindTap("btn-portal", () => portalCallback?.());
+    bindTap("waypoint-close", () => this.closeWaypointMenu());
 
     // Tổ đội (#75, #91): thu gọn được, nhớ lựa chọn (`tg_party_open`; khoá cũ `tg_party_collapsed` chỉ đọc khi chưa có), mặc định thu gọn ở màn hẹp
     const partyPanelEl = $("party-panel");
@@ -4084,6 +4125,19 @@ export const ui = {
     }
   },
 
+  // Thọ nguyên (#3350 lát 3): nhận tin riêng `{age, max, stage}` của máy chủ (lát 2, `#3349`), dọn rồi lưu; bảng nhân vật đang mở thì vẽ lại khung tuổi / thọ.
+  // Sai kiểu / cờ off (không có tin) → `currentLife` về `null`, khung ẩn (không hiện gì).
+  onLife(raw: unknown) {
+    currentLife = sanitizeLifeInfo(raw);
+    if (charModalOpen) renderCharModal();
+  },
+
+  // Đoạt xá X6: phần cộng Thần thức / Đạo tâm (tin riêng); tin hỏng thì giữ giá trị cũ.
+  onThanThuc(raw: unknown) {
+    currentThanThuc = parseThanThucSyncMsg(raw) ?? currentThanThuc;
+    if (charModalOpen) renderCharModal();
+  },
+
   getCurrentCoin(): number {
     return currentCoin;
   },
@@ -4092,7 +4146,43 @@ export const ui = {
     questLog = m;
     questReadyWatcher.noteQuests();
     notifyQuestsReady();
+    // Vẽ bảng nhiệm vụ TRƯỚC khối gợi ý: renderQuestTrackerView tự gán nhiệm vụ theo dõi mặc định (active[0]) khi chưa chọn / không còn.
+    // Phải vẽ TRƯỚC nên khối giới thiệu câu ngồi (dưới) gate theo `trackingQuestId === "tinh_toa"` — nếu để renderQuestTracker() SAU (như lỗi cũ),
+    // người mới nhận tinh_toa (chưa theo dõi gì) sẽ KHÔNG thấy câu giới thiệu ở gói quests đầu (trackingQuestId còn null / id cũ), chỉ hiện gói sau — thường đã đang ngồi. (A review #3519)
     renderQuestTracker();
+    // Hướng dẫn mục 129 (bước 3, điểm 1): vừa vào bước đả tọa (khi ĐANG THEO DÕI tinh_toa) thì giới thiệu câu ngắn kèm phím (máy tính: Z / 4) hay chỉ nút (điện thoại).
+    // "Tắt được" (điểm 3): bỏ theo dõi (`trackingQuestId` đổi) là không giới thiệu. KHÔNG báo lại khi sang kiếp mới (đứng trước `sitGuidanceLatch`): đã ngồi xong kiếp trước rồi thì khỏi. KHÔNG qua `ui.toast`: tin client.
+    if (
+      trackingQuestId === "tinh_toa" &&
+      !sitGuidanceLatch.hasCompleted &&
+      sitIntroWatcher.update(questLog.active)
+    ) {
+      const onPhone = getDisplay().form === "phone";
+      showToastLine(
+        {
+          text: onPhone
+            ? "Đả tọa tích tu vi — chạm nút Đả tọa để ngồi; ngồi đủ 30 giây là qua bước."
+            : "Đả tọa tích tu vi — bấm Z (hoặc 4) để ngồi; ngồi đủ 30 giây là qua bước.",
+          tone: "good",
+        },
+        QUEST_READY_TOAST_MS,
+      );
+    }
+    // Hướng dẫn mục 129 (bước 3): vừa xong bước đả tọa thì khoá cổng không lặp khi sang kiếp (MỌI trường hợp); báo "đánh quái cũng tăng tu vi" (một lần) CHỈ khi đang theo dõi.
+    // KHÔNG qua `ui.toast`: tin client, không phải lời đáp máy chủ.
+    if (sitStepWatcher.update(questLog.active)) {
+      sitGuidanceLatch.complete();
+      if (trackingQuestId === "tinh_toa") {
+        showToastLine(
+          {
+            text: "Đã qua bước đả tọa: đánh quái cũng tăng tu vi — đánh, đột phá, tuỳ ngươi, rồi quay lại báo Hà lão.",
+            tone: "good",
+          },
+          QUEST_READY_TOAST_MS,
+        );
+      }
+    }
+    // renderQuestTracker() đã gọi ở ĐẦU hàm (trước khối gợi ý) — để trackingQuestId được gán mặc định trước khi khối intro đọc nó.
     if (questModalOpen) renderQuestModal();
   },
 
@@ -4194,6 +4284,28 @@ export const ui = {
     } else {
       portalCallback = null;
     }
+  },
+
+  /** Nút dịch chuyển dùng chung chỗ với nút cổng (cổng ưu tiên: chỗ gọi không bật cả hai). `null` = ẩn và đóng bảng. */
+  waypointPrompt(name: string | null, onOpen?: () => void) {
+    this.portalPrompt(name, onOpen);
+    if (name === null) return this.closeWaypointMenu();
+    const t = waypointBtnText(name);
+    $("portal-label").textContent = t.label;
+    $("btn-portal").title = t.title;
+    $("btn-portal").setAttribute("aria-label", t.aria);
+  },
+
+  openWaypointMenu(choices: readonly WaypointChoice[], onPick: (id: string) => void) {
+    renderWaypointList($("waypoint-list"), choices, (id) => {
+      this.closeWaypointMenu();
+      onPick(id);
+    });
+    $("waypoint-menu").hidden = false;
+  },
+
+  closeWaypointMenu() {
+    $("waypoint-menu").hidden = true;
   },
 
   /**
@@ -4444,11 +4556,46 @@ export const ui = {
       cachedMeditating = p.meditating;
       $("sk-med").classList.toggle("on", p.meditating);
     }
+    // Hướng dẫn mục 129 (bước 3): đang ngồi đả tọa (bước sit) rồi cử động giữa chừng → nhắc ngồi lại (số giây đã ngồi vẫn còn, KHÔNG mất).
+    // Chỉ khi ĐANG THEO DÕI tinh_toa ("tắt được" — bỏ theo dõi là thôi nhắc, điểm 3). KHÔNG qua `ui.toast`: tin client.
+    // Gate theo latch: đã ngồi xong kiếp trước thì khỏi nhắc lại (điểm 2). Chữ "ngồi tiếp cho đủ 30 giây" (điểm 4): tránh người chơi tưởng bấm một cái là xong bước.
+    if (
+      trackingQuestId === "tinh_toa" &&
+      !sitGuidanceLatch.hasCompleted &&
+      sitInterruptWatcher.update(p.meditating, doingSitGuidance(questLog.active))
+    ) {
+      showToastLine(
+        {
+          text: "Đã ngồi dậy: số giây đả tọa đã ngồi vẫn còn — ngồi tiếp cho đủ 30 giây là qua bước.",
+          tone: "good",
+        },
+        QUEST_READY_TOAST_MS,
+      );
+    }
     const canBreak = canAttemptBreakthrough(p.realm, p.tier, p.exp, p.expMax);
     if (canBreak !== cachedCanBreak) {
       cachedCanBreak = canBreak;
       $("sk-break").classList.toggle("ready", canBreak);
       if (invOpen) renderSlotDetail(); // nút Dùng của đan hộ đạo mờ / sáng theo "đỉnh + đầy tu vi" (cùng điều kiện nút Đột phá)
+    }
+    // Hướng dẫn mục 129 (bước 3): thanh tu vi đầy (ở bậc cuối cảnh giới) vừa trở nên có thể Đột phá → nhắc MỘT lần cách lên cảnh giới.
+    // Chỉ khi ĐANG THEO DÕI tinh_toa ("tắt được" — bỏ theo dõi là thôi nhắc, điểm 3); Gate theo latch để không lặp khi sang kiếp (điểm 2).
+    // KHÔNG qua `ui.toast`: tin client, không phải lời đáp máy chủ. Chỉ ghi phím "(phím V)" khi có bàn phím — điện thoại chỉ hiện nút (điểm 5).
+    if (
+      trackingQuestId === "tinh_toa" &&
+      !sitGuidanceLatch.hasCompleted &&
+      breakReadyWatcher.update(canBreak && doingTinhToa(questLog.active))
+    ) {
+      const onPhone = getDisplay().form === "phone";
+      showToastLine(
+        {
+          text: onPhone
+            ? "Tu vi đã đầy: chạm Đột phá để bước vào cảnh giới mới."
+            : "Tu vi đã đầy: bấm Đột phá (phím V) để bước vào cảnh giới mới.",
+          tone: "good",
+        },
+        QUEST_READY_TOAST_MS,
+      );
     }
   },
 

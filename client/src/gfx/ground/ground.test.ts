@@ -39,6 +39,8 @@ function fakeScene() {
   );
   const live = new Set<string>();
   const sizes = new Set<number>();
+  /** Mọi texture đã tạo, mang bản chép điểm ảnh như `CanvasTexture` thật của Phaser. */
+  const texs: Record<string, unknown>[] = [];
   const at = new Map<object, string>();
   const view = { x: 0, y: 0, width: 200, height: 200 };
   const scene = {
@@ -48,7 +50,11 @@ function fakeScene() {
         sizes.add(w);
         expect(live.has(key)).toBe(false);
         live.add(key);
-        return { key, context: { putImageData: () => {} }, refresh: () => {} };
+        const data = new Uint8ClampedArray(4);
+        const copy = { imageData: { data }, data, pixels: data, buffer: data.buffer };
+        const tex = { key, context: { putImageData: () => {} }, refresh: () => {}, ...copy };
+        texs.push(tex);
+        return tex;
       },
       remove: (key: string) => live.delete(key),
     },
@@ -73,7 +79,7 @@ function fakeScene() {
       },
     },
   };
-  return { scene: scene as never, view, live, at, sizes };
+  return { scene: scene as never, view, live, at, sizes, texs };
 }
 
 describe("GroundPainter", () => {
@@ -207,6 +213,18 @@ describe("GroundLayer", () => {
       expect(mb, tier).toBeLessThanOrEqual(max);
       expect(max, tier).toBeLessThan(mb * 1.1);
     }
+  });
+
+  it("không giữ bản chép điểm ảnh của Phaser trong heap JS (#3373: ~260 KB mỗi mảnh ở bậc Cao)", () => {
+    const { scene, texs } = fakeScene();
+    const g = new GroundLayer(scene, map, GROUND_PALETTES.trieu_khu!);
+    g.step(() => 0);
+    expect(texs.length).toBe(g.count);
+    expect(texs.length).toBeGreaterThan(0);
+    for (const t of texs)
+      expect([t.imageData, t.data, t.pixels, t.buffer]).toEqual([null, null, null, null]);
+    g.destroy();
+    vi.unstubAllGlobals();
   });
 
   it("đổi bậc đồ hoạ giữa chừng: bỏ hết mảnh cũ rồi vẽ lại đúng độ phân giải; cùng độ phân giải thì giữ nguyên", () => {

@@ -24,11 +24,13 @@ import {
   T,
   TILE,
   getMap,
+  inSpawnZone,
   npcsOfMap,
   type GameMap,
   type MonsterKind,
   type PortalDef,
   type TownRect,
+  type WaypointDef,
 } from "@tien-gioi/shared";
 
 /** Ô quanh cổng / trấn mà quái không sinh ra (khớp `spawnMonster`: `inSafe(x, y, 160)`). */
@@ -102,6 +104,8 @@ export interface MapOverview {
   readonly zones: readonly Zone[];
   readonly bosses: readonly BossInfo[];
   readonly portals: readonly PortalInfo[];
+  /** Điểm dịch chuyển trong bản đồ (mục 131) */
+  readonly waypoints: readonly WaypointDef[];
   readonly npcs: readonly NpcInfo[];
   /** Khu an toàn (trấn / trạm) hoặc `null` nếu bán kính 0 */
   /** `zone` (ô) khi trấn có hình riêng: khi đó vẽ theo vùng, `r` không dùng. */
@@ -137,7 +141,15 @@ function dirOf(x: number, y: number, worldW: number, worldH: number): Dir {
   return dy < 0 ? "N" : "S";
 }
 
+/** Ngoài vùng lõi (mục 131) quái chỉ sinh theo `outerZones`, không theo `monsterCap` và độ nguy hiểm. */
 function spawnable(map: GameMap, kind: MonsterKind, x: number, y: number): boolean {
+  if (!map.inCore(x, y))
+    return (
+      map.outerZones.some((z) => z.monster === kind.id && inSpawnZone(z, x, y)) &&
+      !map.inSafe(x, y, SPAWN_SAFE_PAD) &&
+      !map.circleBlocked(x, y, kind.radius)
+    );
+  if (map.monsterCapOf(kind.id) <= 0) return false;
   const d = map.dangerAt(x, y);
   if (d < kind.minDanger || (kind.id === TAME_KIND && d > TAME_MAX_DANGER)) return false;
   return !map.inSafe(x, y, SPAWN_SAFE_PAD) && !map.circleBlocked(x, y, kind.radius);
@@ -146,9 +158,10 @@ function spawnable(map: GameMap, kind: MonsterKind, x: number, y: number): boole
 function buildZones(map: GameMap): { zones: Zone[]; zoneOfCell: Uint8Array; bosses: BossInfo[] } {
   const { w, h } = map.def;
   // Loài thường sinh ở bản đồ này, cấp tăng dần (cùng cấp: minDanger tăng dần, rồi id để ổn định)
-  const kinds = MONSTERS.filter((k) => !k.boss && map.monsterCapOf(k.id) > 0).sort(
-    (a, b) => a.level - b.level || a.minDanger - b.minDanger || (a.id < b.id ? -1 : 1),
-  );
+  const kinds = MONSTERS.filter(
+    (k) =>
+      !k.boss && (map.monsterCapOf(k.id) > 0 || map.outerZones.some((z) => z.monster === k.id)),
+  ).sort((a, b) => a.level - b.level || a.minDanger - b.minDanger || (a.id < b.id ? -1 : 1));
   const n = kinds.length;
   const zoneOfCell = new Uint8Array(w * h);
   const area = new Array<number>(n).fill(0);
@@ -282,6 +295,7 @@ export function buildMapOverview(map: GameMap): MapOverview {
     zones,
     bosses,
     portals: map.portals.map((p) => portalInfo(map, p)),
+    waypoints: map.waypoints,
     npcs: npcsOfMap(map.def.id).map((n) => ({
       id: n.id,
       name: n.name,

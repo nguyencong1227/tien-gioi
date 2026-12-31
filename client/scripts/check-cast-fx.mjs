@@ -220,7 +220,7 @@ try {
   console.log(
     "--- VỊ TRÍ hạt thật của Phaser ngay lúc phát (bậc Thấp đang mở: 1 điểm / chiêu) ---",
   );
-  // Bậc Thấp = 1 điểm phát nên toạ độ dễ khẳng định: self = ngay người dùng (y - 10); ground = tâm vùng cách mình `reach` (140 px) theo hướng đánh; cone = điểm GIỮA
+  // Bậc Thấp = 1 điểm phát nên toạ độ dễ khẳng định: self = ngay người dùng (y - 10); ground = ĐÚNG tâm vùng (không nâng, mục 128) cách mình `reach` (140 px) theo hướng đánh; cone = điểm GIỮA
   // ở 70 % tầm (tầm trong tin = 150 -> 105 px) trước mặt. Đọc các hạt đang sống của emitter ngay lúc `explode` vừa chạy (hạt còn ở đúng chỗ phát).
   await evalJs(
     "(() => { const sc = window.__scene; sc.cameras.main.stopFollow(); sc.cameras.main.centerOn(sc.predX, sc.predY); return 1; })()",
@@ -240,16 +240,16 @@ try {
     })()`);
   for (const [id, angle, ex, ey, label] of [
     ["kim_chung_trao", 0, 0, -10, "hộ thể: ngay người dùng"],
-    ["cuu_cung_khon_sat", 0, 140, -10, "vùng đặt đất hướng phải: tâm cách mình reach 140 px"],
+    ["cuu_cung_khon_sat", 0, 140, 0, "vùng đặt đất hướng phải: tâm cách mình reach 140 px"],
     [
       "cuu_cung_khon_sat",
       Math.PI / 2,
       0,
-      140 - 10,
+      140,
       "vùng đặt đất hướng xuống: tâm cách mình 140 px phía dưới",
     ],
-    ["hoa_van_kiem", 0, 105, -10, "quạt hướng phải: điểm giữa ở 70 % tầm (105 px)"],
-    ["hoa_van_kiem", Math.PI, -105, -10, "quạt hướng trái: đối xứng"],
+    ["hoa_van_kiem", 0, 105, -8, "quạt hướng phải: điểm giữa ở 70 % tầm (105 px)"],
+    ["hoa_van_kiem", Math.PI, -105, -8, "quạt hướng trái: đối xứng"],
   ]) {
     await settle();
     const r = await spawnAt(id, angle);

@@ -99,6 +99,18 @@ export function recipeIds(): string[] {
   return [...registry.keys()];
 }
 
+/**
+ * Quãng (px) hạt của công thức `id` còn bay từ điểm phát khi vẫn thấy rõ (độ trong từ một nửa): 3/4 quãng của hạt nhanh nhất, sống lâu nhất, vì ít hạt đạt cả hai.
+ * Điểm phát ở rìa đòn lùi vào chừng này để hạt không văng ra ngoài tầm đánh thật (mục 128). Công thức lạ / không có hạt: 0.
+ */
+export function hatVuon(id: string): number {
+  const p = registry.get(id)?.particles;
+  if (!p) return 0;
+  const { start, end } = p.alpha;
+  const ro = start > end ? Math.min(1, Math.max(0, (start - 0.5) / (start - end))) : 1;
+  return (0.75 * p.speed.max * p.lifespan.max * ro) / 1000;
+}
+
 /** Chi phí ngân sách của một công thức (hạt, emitter, thời gian sống tối đa). */
 export function recipeCost(
   r: FxRecipe,

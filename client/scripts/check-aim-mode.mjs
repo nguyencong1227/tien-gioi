@@ -246,6 +246,24 @@ async function main() {
           };
           requestAnimationFrame(f);
         })`).then((r) => JSON.parse(r));
+      const barOf = (id) =>
+        evalJs(
+          `(() => { const e = window.__scene.targetEntity(${JSON.stringify(id)}); return Boolean(e && e.bar.visible && e.bar.commandBuffer.length); })()`,
+        );
+      /** Nhãn mục tiêu + thanh máu của `id` sau vài khung: chữ, có thanh không, khoảng từ đáy chữ tới mép trên thanh (px thế giới). */
+      const targetLabel = async (id) => {
+        await until(() => barOf(id));
+        await frames(3);
+        return JSON.parse(
+          await evalJs(`(() => {
+            const sc = window.__scene, id = ${JSON.stringify(id)}, e = sc.targetEntity(id), t = sc.targetInfo;
+            const st = id.startsWith("p:") ? sc.state.players.get(id.slice(2)) : sc.state.monsters.get(id);
+            const cmd = e.bar.commandBuffer; // [tô, màu, độ đục, chữ nhật, x, y, rộng, cao, ...]: y thật của thanh vừa vẽ
+            return JSON.stringify({ text: t?.visible ? t.text : "", full: st.hp === st.maxHp, bar: e.bar.visible && cmd.length > 0,
+              gap: Math.round((e.root.y + cmd[5] - t.y) * 10) / 10 });
+          })()`),
+        );
+      };
       const resetAll = async () => {
         await setMode("auto");
         await dropAll();
@@ -267,9 +285,15 @@ async function main() {
         check((await tgt()) === "a", `mục tiêu tự động = quái gần nhất a (${await tgt()})`);
         await until(() => evalJs(`window.__scene.targetRing?.visible === true`));
         check(await evalJs(`window.__scene.targetRing?.visible === true`), "vòng dưới chân hiện");
-        await until(async () => /\d+%/.test(await evalJs(`window.__scene.targetInfo?.text ?? ""`)));
-        const info = await evalJs(`window.__scene.targetInfo?.text ?? ""`);
-        check(/\d+%/.test(info), `tên + khí huyết nhỏ trên vòng: "${info}"`);
+        // mục 124: nhãn chỉ có TÊN; máu xem ở thanh, hiện cả khi đầy; nhãn không đè thanh
+        const label = await targetLabel("a");
+        check(
+          label.text !== "" && !/%|·/.test(label.text) && label.full,
+          `nhãn trên vòng chỉ ghi tên: "${label.text}" (quái đầy máu)`,
+        );
+        check(label.bar, "quái đang nhắm có thanh máu dù đầy máu");
+        check(label.gap >= 0, `nhãn nằm trên thanh máu, cách ${label.gap} px`);
+        check(!(await barOf("b")), "quái đầy máu KHÔNG bị nhắm thì vẫn ẩn thanh");
 
         console.log(
           "  [2] chống nhảy: con kia chỉ nhỉnh hơn chút thì KHÔNG đổi, hơn rõ rệt thì đổi",
@@ -462,7 +486,13 @@ async function main() {
           /Dau Si Ha/.test(await evalJs(`window.__scene.targetInfo?.text ?? ""`)),
         );
         const infoP = await evalJs(`window.__scene.targetInfo?.text ?? ""`);
-        check(/Dau Si Ha/.test(infoP) && /50%/.test(infoP), `tên + khí huyết đối thủ: "${infoP}"`);
+        check(infoP === "Dau Si Ha", `nhãn đối thủ chỉ ghi tên: "${infoP}"`);
+        await evalJs(`(() => { window.__scene.state.players.get("opp1").hp = 100; return 1; })()`);
+        const oppo = await targetLabel("p:opp1");
+        check(
+          oppo.full && oppo.bar && oppo.gap >= 0,
+          `đối thủ đầy máu vẫn có thanh, nhãn không đè thanh (cách ${oppo.gap} px)`,
+        );
         const aP = await pressJ();
         check(
           aP !== null && Math.abs(Math.abs(aP) - Math.PI) < 0.3,

@@ -21,7 +21,6 @@ import {
   type AvatarUser,
 } from "./avatar-controller";
 import {
-  AVATAR_STORE_CAP_MB,
   AvatarLayerStore,
   decodePngUrl,
   fetchJsonUrl,
@@ -36,13 +35,13 @@ import {
   type AvatarLookSpec,
 } from "./look-assets";
 import { AVATAR_PACK_BASE_URL } from "./shared-store";
+import { loadV2, type V2Bundle } from "./v2-load";
 import { dir4Of8, isDiagonal8, type Dir8 } from "./dir8";
+import { greyStageOf } from "./grey-hair";
 import {
-  AVATAR_V2_BASE_URL,
   V2_KEY_PREFIX,
   eligibleForV2,
   isV2Key,
-  parseV2Manifest,
   stripV2Key,
   v2States,
   type V2Manifest,
@@ -99,6 +98,12 @@ export const AVATAR_TIER_BUDGET: Readonly<
 // `seats` = số người cùng dùng hình ghép một lúc = SÁU người mỗi trang (chỗ ngồi của `AvatarController`, #2137). Cơ sở: mô phỏng đám đông 50 người đi lại đổi hướng + chém (`avatar-seats.test.ts`)
 // cho thấy mỗi trang 1008x512 chịu được 7-8 người, từ 16 chỗ ở 2 trang (32 ở 4 trang) hàng bắt đầu bị gỡ liên tục; Chrome thật (CPU 4x, 50 bot): không có chỗ ngồi thì bậc Thấp gỡ ~200 hàng / 10 s.
 // Sáu (không phải bảy) chừa dư cho người đứng im (`idle`) và các trạng thái hàng thật sẽ thêm. Ai ngoài số chỗ vẽ bản dựng sẵn (người xa nhất), không phải hình ghép chập chờn.
+/**
+ * Gói v2: BA người mỗi trang (bỏ qua `seats`). Trang v2 có 128 ô thay 200 và tám hướng tốn hàng hơn bốn, giữ 6 người / trang thì hàng bị gỡ liên tục (#2004: đo Chrome 55 / 125 / 68 hàng / 10 s);
+ * mô phỏng (`avatar-seats-v2.test.ts`) ở ba người / trang gỡ ít hơn 6 người / trang của v2 nhiều lần. Không tăng số trang được: VRAM bậc Thấp / Vừa đã sát trần (`check:budget`).
+ */
+export const AVATAR_V2_SEATS_PER_PAGE = 3;
+
 /** Người chưa có chỗ chỉ cướp được chỗ khi gần hơn người yếu nhất quá chừng này (px; `priority` của cảnh là -khoảng cách tới mình): 3 ô, chống đổi chỗ liên tục (45 -> 13 lần / phút ở mô phỏng). */
 export const AVATAR_SEAT_HYSTERESIS_PX = 96;
 
@@ -123,6 +128,8 @@ export interface AvatarSystemOptions {
    * Không truyền = chỉ bản 1 như trước. `baseUrl` mặc định `/assets/avatar-v2/`; `fetchJson` / `decode` / `clock` mặc định lấy của hệ này.
    */
   v2?: {
+    /** Gói đã nạp chung cả phiên (`sharedV2`): có thì dùng luôn, bỏ qua ba mục dưới. */
+    shared?: () => Promise<V2Bundle | null>;
     baseUrl?: string;
     fetchJson?: LayerStoreOptions["fetchJson"];
     decode?: LayerStoreOptions["decode"];
@@ -136,6 +143,8 @@ export interface AvatarPlayerView {
   robe?: unknown;
   /** id vũ khí đang trang bị (`Player.weapon`): chọn tờ kiếm + màu kiếm. */
   weapon?: unknown;
+  /** Mức tóc bạc theo tuổi (`Player.grey`, 0..3); thiếu / số lạ = 0. */
+  grey?: unknown;
 }
 
 export interface AvatarFrame {
@@ -195,6 +204,7 @@ export class AvatarSystem {
       scene: o.scene,
       assets: (k, st) =>
         isV2Key(k) ? (this.v2?.store.assets(stripV2Key(k), st) ?? null) : this.store.assets(k, st),
+      frameMs: (k, st) => this.anchorsOf(k)?.ms.get(st),
       cell,
       pad,
       pageW: cell.w * (o.v2 ? AVATAR_V2_PAGE_COLS : AVATAR_PAGE_COLS),
@@ -203,7 +213,7 @@ export class AvatarSystem {
       budgetMs: b.budgetMs,
       maxRows: b.maxRows,
       minUploadGapMs: b.uploadGapMs,
-      maxSeats: b.seats,
+      maxSeats: o.v2 ? b.maxPages * AVATAR_V2_SEATS_PER_PAGE : b.seats,
       seatHysteresis: AVATAR_SEAT_HYSTERESIS_PX,
       castRowsPerSec: b.castRowsPerSec,
     });
@@ -222,28 +232,18 @@ export class AvatarSystem {
    * ném (người chơi vẫn hiện bằng gói cũ).
    */
   private loadV2(o: AvatarSystemOptions, cfg: NonNullable<AvatarSystemOptions["v2"]>): void {
-    const baseUrl = cfg.baseUrl ?? AVATAR_V2_BASE_URL;
-    const fetchJson = cfg.fetchJson ?? o.fetchJson ?? fetchJsonUrl;
-    const decode = cfg.decode ?? o.decode ?? decodePngUrl;
-    fetchJson(`${baseUrl}${this.manifest.size}/manifest.json`)
-      .then((raw) => {
-        const pack = parseV2Manifest(raw, this.manifest);
-        if (!pack || this.v2) return;
-        this.v2 = {
-          pack,
-          states: null,
-          // kho v2 giữ nửa trần của kho bản 1: mỗi ngoại hình dùng MỘT trong hai kho nên RAM xấu nhất = 24 + 12 MiB (chỉ khi cờ tám hướng bật)
-          store: new AvatarLayerStore({
-            manifest: pack.manifest,
-            baseUrl,
-            fetchJson,
-            decode,
-            clock: o.clock,
-            capBytes: (AVATAR_STORE_CAP_MB * 1024 * 1024) / 2,
-          }),
-        };
-      })
-      .catch(() => undefined);
+    const bundle =
+      cfg.shared?.() ??
+      loadV2({
+        v1: this.manifest,
+        baseUrl: cfg.baseUrl,
+        fetchJson: cfg.fetchJson ?? o.fetchJson ?? fetchJsonUrl,
+        decode: cfg.decode ?? o.decode ?? decodePngUrl,
+        clock: o.clock,
+      });
+    void bundle.then((b) => {
+      if (b && !this.v2) this.v2 = { ...b, states: null };
+    });
   }
 
   /** Khoá ngoại hình (cũng bắt đầu nạp các tệp lớp còn thiếu). Gọi khi trang bị / ngoại hình đổi, KHÔNG mỗi khung. */
@@ -255,6 +255,7 @@ export class AvatarSystem {
       bac: robeBacOf(p.robe),
       robe: typeof p.robe === "string" ? p.robe : "",
       weapon: typeof p.weapon === "string" ? p.weapon : "",
+      grey: greyStageOf(p.grey),
     };
     const key = this.store.register(spec);
     if (!this.v2Enabled) return key; // không bật tám hướng: y như trước
@@ -376,6 +377,17 @@ export class AvatarSystem {
   v2Anchors(lookKey: string): AvatarAnchors | null {
     const key = this.keyOf(lookKey);
     return isV2Key(key) ? this.anchorsOf(key) : null;
+  }
+
+  /**
+   * Thời lượng (ms) MỘT lượt của trạng thái `state` theo gói mà ngoại hình `lookKey` đang dùng (số khung x `ms` của bảng neo). `null` khi gói không khai nhịp (bản 1) hoặc chưa tải xong: người gọi
+   * dùng số của `AVATAR_ANIMS`.
+   */
+  animMs(lookKey: string, state: AvatarState): number | null {
+    const a = this.anchorsOf(this.keyOf(lookKey));
+    const ms = a?.ms.get(state);
+    const n = a?.anims.get(state)?.count;
+    return ms && n ? ms * n : null;
   }
 
   /** Độ lệch sprite / thanh máu / nhãn của hình ghép, tính từ bảng neo ĐÃ TẢI (null khi chưa tải xong). Tính một lần. */

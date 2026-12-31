@@ -997,7 +997,21 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     //     => ĐỎ. Ca đúng: +D đã thám thông => bot chạy thoát >= 40px => ended via progress => GREEN, robust dưới tải full-suite (#2031: ca cũ
     //     cố định thả sói ĐÔNG + bắt rút TÂY, bot rơi điểm tây chặn thì fleeAngle xoay đông → dx=+81 đỏ oan; nay thả sói về -D của hướng thoát
     //     thông nên luôn flee vào khoảng trống).
-    expect(fledViaProgress).toBe(true);
+    // CHẨN ĐOÁN LÚC ĐỎ (#3381, Refs #2031): ca đỏ CI (run 52265528915) nhận fledViaProgress=false — cửa sổ kết thúc BY TIMEOUT chứ KHÔNG by
+    // progress. In đầy đủ các phép đo để lượt đỏ SAU tự chẩn (không cần tải log thủ công): fleeProgress/sentFleeCount so ngưỡng + thời gian quan
+    // sát thực so hạn FLEE_OBSERVE_MAX_MS. Red => bot KHÔNG tích đủ tiến độ trong hạn dưới tải full-suite => tái hiện + sửa gốc rễ, KHÔNG chỉ nới hạn.
+    expect(
+      fledViaProgress,
+      `fledViaProgress=false: cửa sổ quan sát kết thúc KHÔNG bằng tiến độ rút (by timeout). ` +
+        `fleeProgress=${fleeProgress.toFixed(1)}px (DI CHUYỂN THẬT dọc +D, cần >= ${FLEE_MOVED_PX}) | ` +
+        `sentFleeProgress=${(sentFleeDxSum * fleeDirX + sentFleeDySum * fleeDirY).toFixed(1)}px (LỆNH GỬI chiếu +D) | ` +
+        `sentFleeCount=${sentFleeCount} (cần >= ${FLEE_DIR_MIN}) | ` +
+        `botFleeStats.frames=${botFleeStats.frames} | ` +
+        `quan sat ${observeFrom > 0 ? Math.round(Date.now() - observeFrom) + "ms" : "chưa bắt đầu"} (hạn FLEE_OBSERVE_MAX_MS=${FLEE_OBSERVE_MAX_MS}) | ` +
+        `botDied=${botDied}. ` +
+        `#3381 chẩn: nếu sentFleeProgress>0 nhưng fleeProgress<0 => bot GỬI đúng hướng +D nhưng SERVER đẩy ngược (bị chặn/vòng lại do va chạm) — KHÔNG phải flake tải, là lỗi đo/di chuyển; ` +
+        `nếu sentFleeProgress<=0 => bot tự gửi sai hướng flee. Red => in đủ hai chiếu này để phân ca, KHÔNG chỉ nới hạn.`,
+    ).toBe(true);
     // (b) Bot gửi >= FLEE_DIR_MIN input rút (răng: vào branch gửi input rút, KHÔNG bỏ) VÀ tổng chiếu hướng gửi lên +D dương mạnh
     //     (bot CHỦ ĐỘNG flee vào khoảng trống, KHÔNG chỉ trôi): mỗi input flee chiếu ~1, >= 8 khung => > 3; đột biến gửi sai hướng => ĐỎ.
     expect(sentFleeCount).toBeGreaterThanOrEqual(FLEE_DIR_MIN);
@@ -1055,6 +1069,15 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
       const w = room.world;
       const p = w.state.players.get(sessionId);
       if (!p) return;
+      // VÁ flake #3381: khoá Ô đan hồi (slot 0/1) => bot KHÔNG thể uống đan kéo máu vượt FLEE_HP_EXIT(0.8).
+      // Set NULL (KHÔNG phải qty=0): useItem hồi máu TRƯỚC khi trừ ô, qty=0 vẫn hồi trọn một lượt rồi mới null => vẫn lọt máu.
+      // Null ô => `def` undefined => useItem return sớm => máu CHỈ do pin `p.hp=0.65` điều khiển. Dưới tải full-suite,
+      // sleep(50) của bot trong recover bị kéo dài > cooldown đan 1500ms => đan từng hồi lọt (flake thật); khoá đan dứt điểm đua này.
+      const r = w.ready(sessionId);
+      if (r) {
+        r.c.inv[0] = null;
+        r.c.inv[1] = null;
+      }
       if (!injected && botKitStats.casts > 0) {
         // Bot đang săn: thả bốn sói gây hấn dồn phía ĐÔNG (100-160 px) => đường "bị vây >= 4 khi < 70 %" vào flee
         injected = true;

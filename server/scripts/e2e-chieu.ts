@@ -23,9 +23,9 @@
 //     hình tròn (tâm ở chỗ quái, bán kính và thời gian đúng số liệu), người đứng yên trúng đúng `round(atk x 2)` MỘT lần (không đánh thường lúc gồng), vùng báo mờ hết sau khi đòn đáp;
 //     người bước ra khỏi vòng trong lúc gồng thì KHÔNG trúng.
 // Chạy: `npm run build -w client && npm run e2e:chieu -w server` (cần google-chrome).
-import { execSync, type ChildProcess } from "node:child_process";
+import { type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -40,7 +40,15 @@ import {
   skillOf,
   type Soul,
 } from "@tien-gioi/shared";
-import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome, shown } from "./e2e-kit";
+import {
+  Tab,
+  sleep,
+  listenWithRetry,
+  removeTmpDirs,
+  killChrome,
+  shown,
+  ensureClientDist,
+} from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { freePort } from "../src/test-port.js";
 import { ACT_CONFIRM_GUARD_MS } from "../../client/src/act-confirm";
@@ -102,9 +110,7 @@ async function main() {
   out(
     "=== E2E THẬT chiêu thức (khắc chân linh + bảng Công pháp): server Colyseus thật + Chrome headless ===",
   );
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-chieu-data-"));
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-chieu-chrome-"));
   process.env.DATA_DIR = dataDir;
@@ -221,7 +227,9 @@ async function main() {
       const r = await T.send("Page.addScriptToEvaluateOnNewDocument", {
         source:
           `localStorage.setItem("tg_newbie_guide_dismissed", "1"); localStorage.setItem("tien-gioi:name", ${JSON.stringify(name)});` +
-          ` localStorage.setItem("tien-gioi:secret", ${JSON.stringify(SECRET)});`,
+          ` localStorage.setItem("tien-gioi:secret", ${JSON.stringify(SECRET)});` +
+          // bậc Thấp giữ CHẤM trạng thái (ca 5); bậc Vừa trở lên thay chấm bằng hình TR nên trên máy mạnh ca 5 đỏ oan (giống `check-monster-status.mjs`)
+          ` localStorage.setItem("tg_quality", "low");`,
       });
       scriptId = String(r.result?.identifier ?? "");
       await T.send("Page.navigate", { url: `http://127.0.0.1:${PORT}/?debug=1` });
@@ -1143,7 +1151,7 @@ async function main() {
     const view10 = JSON.parse(
       (await ev(`JSON.stringify((() => { const sc = window.__scene;
         const one = (id) => { const e = sc.monsters.get(id), m = sc.state.monsters.get(id);
-          return { elite: m.elite, kind: e.monKind, label: e.label ? e.label.text : null, labelColor: e.label ? e.label.style.color : null,
+          return { elite: m.elite, kind: e.monKind, label: e.label ? e.label.text : null,
             aura: e.eliteAura ? e.eliteAura.visible : null, barShown: e.lastBarKey !== -1 && e.lastBarKey !== undefined, hp: m.hp, maxHp: m.maxHp }; };
         return { e: one(${JSON.stringify(eliteId)}), n: one(${JSON.stringify(plainId)}) }; })())`)) as string,
     ) as Record<
@@ -1152,7 +1160,6 @@ async function main() {
         elite: number;
         kind: string;
         label: string | null;
-        labelColor: string | null;
         aura: boolean | null;
         barShown: boolean;
         hp: number;
@@ -1168,19 +1175,14 @@ async function main() {
       "sprite / loài giữ nguyên (kind = lang cho cả hai)",
     );
     must(
-      view10.e.label === "★ Hôi Lang tinh anh" &&
-        view10.e.labelColor === "#ffd76a" &&
-        view10.e.aura === true &&
-        view10.e.barShown,
-      `tinh anh thật: nhãn "${view10.e.label}" màu ${view10.e.labelColor}, vầng sáng ${view10.e.aura}, thanh máu luôn hiện ${view10.e.barShown} (khí huyết ${view10.e.hp} / ${view10.e.maxHp})`,
+      view10.e.label === null && view10.e.aura === true && view10.e.barShown,
+      `tinh anh thật: không có chữ trên đầu (${view10.e.label}, mục 125), vầng sáng ${view10.e.aura}, thanh máu luôn hiện ${view10.e.barShown} (khí huyết ${view10.e.hp} / ${view10.e.maxHp})`,
     );
     must(
       view10.n.label === null && view10.n.aura === null && !view10.n.barShown,
       "quái thường bên cạnh: không nhãn, không vầng sáng, thanh máu ẩn khi đầy máu",
     );
-    ok(
-      `tinh anh thật: client vẽ nhãn "${view10.e.label}", vầng sáng, thanh máu luôn hiện; quái thường bên cạnh không đổi`,
-    );
+    ok(`tinh anh thật: client vẽ vầng sáng, thanh máu luôn hiện; quái thường bên cạnh không đổi`);
     must(p10.hp === p10.maxHp, "hai Hôi Lang ngoài aggro: người chưa mất khí huyết");
     must(T.errors.length === 0, `lỗi console ở ca 10: ${JSON.stringify(T.errors)}`);
     ok("0 lỗi console / exception");

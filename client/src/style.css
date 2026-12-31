@@ -2096,6 +2096,11 @@ html[data-form="phone"][data-orient="landscape"] #map-modal.sheet:not(.sheet-car
   animation: pulse 1.2s ease-in-out infinite;
   border-color: #ffe08a;
 }
+/* Hướng dẫn mục 129 (bước 3): nút Đả tọa nhấp nháy khi đang làm nhiệm vụ Tĩnh tọa dưỡng khí ở bước đả tọa — gợi ý người chơi ngồi tích tu vi. */
+#sk-med.hint {
+  animation: pulse 1.2s ease-in-out infinite;
+  border-color: #ffe08a;
+}
 .sk:active,
 .qslot:active,
 #btn-bag:active {
@@ -3549,6 +3554,17 @@ body.low-fx #btn-talk {
   gap: 7px 14px;
   font-size: var(--fs-13);
 }
+/* Thọ nguyên (#3350 lát 3): khung tuổi / thọ + ghi chú dưới bảng chỉ số; ẩn khi cờ off / chưa có tin (`hidden`) */
+.char-life-box {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid var(--line);
+  font-size: var(--fs-12);
+  color: var(--paper);
+  opacity: 0.92;
+}
 .stat-row {
   display: flex;
   align-items: center;
@@ -4490,6 +4506,15 @@ html[data-input="touch"] #set-prefer-row {
   color: #fff6dc;
   text-align: center;
 }
+.waypoint-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 45vh;
+  overflow-y: auto;
+  margin-bottom: 8px;
+}
+
 .travel-confirm-btns {
   display: flex;
   gap: 8px;
@@ -10309,4 +10334,59 @@ body.in-arena .boss-bar {
   color: #d8d2c4;
   font-size: var(--fs-13);
   cursor: var(--con-tro-bam, pointer);
+}
+
+/* Hộp kỳ ngộ dọc đường (mục 121 B1): nhỏ, không che cần điều khiển, không khoá di chuyển */
+.ky-ngo-box {
+  position: fixed;
+  top: max(72px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 29;
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 24px));
+  max-height: 55vh;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px;
+  border: 1px solid #b89b5e;
+  border-radius: 10px;
+  background: rgba(20, 24, 32, 0.94);
+  color: #f1ead8;
+}
+.ky-ngo-title {
+  margin: 0 0 6px;
+  font-size: 16px;
+  color: #ffd98a;
+}
+.ky-ngo-body {
+  overflow-y: auto;
+  min-height: 0;
+}
+.ky-ngo-line {
+  margin: 0 0 6px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.ky-ngo-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.ky-ngo-choices button {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid #b89b5e;
+  border-radius: 8px;
+  background: #2b3242;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  cursor: var(--con-tro-bam, pointer);
+}
+.ky-ngo-choices .ky-ngo-later {
+  margin-left: auto;
+  border-color: #6b7080;
+  background: transparent;
 }

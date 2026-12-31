@@ -27,6 +27,7 @@ import { launchChrome } from "./chrome-launch.mjs";
 import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 import {
   AVATAR_PACK_URL,
+  AVATAR_V2_PACK_URL,
   avatarPackFile,
   parseAvatarStats,
   parseLayerStoreStats,
@@ -251,9 +252,14 @@ async function runLeakTest() {
   // Web server tĩnh
   const server = http.createServer((req, res) => {
     const urlPath = req.url.split("?")[0];
-    // Gói hình ngoại hình theo lớp phục vụ từ bản dựng thật `client/dist/assets/avatar/` (#2538); đi qua `avatarPackFile` để tệp thiếu trả 404 (không rơi về `index.html`)
-    if (urlPath.startsWith(AVATAR_PACK_URL)) {
-      const file = avatarPackFile(urlPath, path.join(DIST, "assets/avatar"));
+    // Gói hình ngoại hình theo lớp (bản 1 và v2 tám hướng) phục vụ từ bản dựng thật `client/dist/assets/avatar*` (#2538); đi qua `avatarPackFile` để tệp thiếu trả 404 (không rơi về `index.html`)
+    if (urlPath.startsWith(AVATAR_PACK_URL) || urlPath.startsWith(AVATAR_V2_PACK_URL)) {
+      const isV2 = urlPath.startsWith(AVATAR_V2_PACK_URL);
+      const file = avatarPackFile(
+        urlPath,
+        isV2 ? path.join(DIST, "assets/avatar-v2") : path.join(DIST, "assets/avatar"),
+        isV2 ? AVATAR_V2_PACK_URL : AVATAR_PACK_URL,
+      );
       if (!file) {
         res.writeHead(404);
         res.end();

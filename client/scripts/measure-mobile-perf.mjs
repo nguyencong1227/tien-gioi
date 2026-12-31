@@ -30,10 +30,13 @@ import WebSocket from "ws";
 import { parseOverlayCounts } from "./perf-gate.mjs";
 import {
   AVATAR_PACK_URL,
+  AVATAR_PAGE_BYTES_JS,
+  AVATAR_V2_PACK_URL,
   avatarBudgetLines,
   avatarPackFile,
   avatarTableMd,
   avatarVerdict,
+  parseAvatarPageBytes,
   parseAvatarStats,
   parseLayerStoreStats,
   RENDERER_JS,
@@ -55,6 +58,14 @@ import {
 } from "./camera-visible.mjs";
 import { FX_DRIVER_SOURCE, parseFxDriverReport } from "./fx-driver.mjs";
 import {
+  GROUND_SETTLE_MAX_POLLS,
+  GROUND_SETTLE_POLL_MS,
+  MAX_SAMPLE_MS,
+  MIN_SAMPLE_FRAMES,
+  SAMPLE_POLL_MS,
+  shouldContinueSampling,
+} from "./perf-sample.mjs";
+import {
   SCENERY_READY_MAX_POLLS,
   SCENERY_READY_POLL_MS,
   SCENERY_READY_TIMEOUT_MS,
@@ -63,9 +74,11 @@ import {
   parseOverlayTier,
   parseRepeat,
   parseSceneryReady,
+  parseShard,
   planSceneryWrite,
   sceneryPairScenarios,
   sceneryReadyJs,
+  sliceSceneryPairsByShard,
   tierMismatchNote,
 } from "./scenery-perf.mjs";
 import { freePort } from "./free-port.mjs";
@@ -86,7 +99,8 @@ const RESULTS_JSON_PATH = path.join(REPO, "docs/perf-mobile-results.json");
 // Gói hình ngoại hình theo lớp đã nằm trong `client/public/assets/avatar/` -> Vite sao vào `client/dist/assets/avatar/` (#2538).
 // Phục vụ trực tiếp từ `DIST/assets/avatar` qua `avatarPackFile` để tệp thiếu trả 404 (KHÔNG rơi về SPA `index.html`), bỏ ghi đè bằng `docs/art/ngoai-hinh/l0` cũ.
 const AVATAR_PACK_DIR = path.join(DIST, "assets/avatar");
-// Trang atlas ngoại hình: 25 x 8 ô 40x52 = 1000 x 416 px RGBA (`AVATAR_PAGE_COLS` / `AVATAR_PAGE_LINES` ở `gfx/avatar/avatar-system.ts`; trước cỡ U là 21 x 8 ô 48x64 = 1008 x 512)
+const AVATAR_V2_PACK_DIR = path.join(DIST, "assets/avatar-v2");
+// Giá trị dự phòng nếu chưa đọc được kích thước texture `avatar-page-*` thật từ cảnh (v1: 1000x416x4 = 1,59 MiB; v2 tám hướng thực tế là 992x544x4 = 2,06 MiB và được đọc thẳng qua `AVATAR_PAGE_BYTES_JS`).
 const AVATAR_PAGE_BYTES = 1000 * 416 * 4;
 
 const MIMES = {
@@ -128,6 +142,12 @@ if (!repeatParsed.ok) {
   process.exit(2);
 }
 const repeatRuns = repeatParsed.value;
+const shardParsed = parseShard(getArg("shard"));
+if (!shardParsed.ok) {
+  console.error(shardParsed.error);
+  process.exit(2);
+}
+const shardSpec = shardParsed.value;
 
 // Đọc ngân sách nếu có
 let budget = null;
@@ -142,8 +162,13 @@ if (fs.existsSync(BUDGET_PATH)) {
 // 1. Static web server phục vụ client/dist
 const server = http.createServer((req, res) => {
   const urlPath = req.url.split("?")[0];
-  if (urlPath.startsWith(AVATAR_PACK_URL)) {
-    const file = avatarPackFile(urlPath, AVATAR_PACK_DIR);
+  if (urlPath.startsWith(AVATAR_PACK_URL) || urlPath.startsWith(AVATAR_V2_PACK_URL)) {
+    const isV2 = urlPath.startsWith(AVATAR_V2_PACK_URL);
+    const file = avatarPackFile(
+      urlPath,
+      isV2 ? AVATAR_V2_PACK_DIR : AVATAR_PACK_DIR,
+      isV2 ? AVATAR_V2_PACK_URL : AVATAR_PACK_URL,
+    );
     if (!file) {
       res.writeHead(404);
       res.end();
@@ -177,14 +202,6 @@ const gpuInfo = detectGpu();
 console.log(
   `- WebGL Renderer: ${gpuInfo.hasGpu ? "NVIDIA RTX 5060 (Tăng tốc phần cứng GPU)" : "SwiftShader (Phần mềm)"}`,
 );
-
-// Chrome qua `launchChrome` (chờ page target, thử lại một lần, dọn CẢ NHÓM tiến trình khi node thoát / nhận tín hiệu, kể cả `process.exit(2)` ở các kiểm tham số bên dưới: #2621, #2625);
-// giữ cờ `--disable-dev-shm-usage` như trước
-const launched = await launchChrome({
-  name: "perf-mobile",
-  extraArgs: ["--disable-dev-shm-usage"],
-});
-const CDP_PORT = launched.cdpPort;
 
 /** Địa chỉ của kịch bản "bản đồ ngoài, hiệu ứng môi trường bật": `?debug` tắt sương / thời tiết / nước nên phải bật lại bằng `=1`. */
 const AMBIENT_QUERY = (mapId) => `map=${mapId}&crowd=20&debug=1&perf=1&weather=1&fog=1&water=1`;
@@ -562,11 +579,39 @@ if (filterOnly) {
   scenariosToRun = scenariosToRun.filter((s) => wanted.has(s.id));
 }
 
+// `--shard k/n` (#3374): chia theo từng cặp (base + cand luôn cùng shard) TRƯỚC khi nhân `--repeat`
+if (shardSpec) {
+  scenariosToRun = sliceSceneryPairsByShard(scenariosToRun, shardSpec);
+  if (scenariosToRun.length === 0) {
+    if (filterOnly) {
+      console.log(
+        `- Shard ${shardSpec.index}/${shardSpec.total} không có cặp nào khớp --only (${filterOnly}): bỏ qua.`,
+      );
+      server.close();
+      process.exit(0);
+    }
+    console.error(`--shard ${shardSpec.index}/${shardSpec.total}: không có kịch bản nào để chạy.`);
+    server.close();
+    process.exit(2);
+  }
+  console.log(
+    `- Shard ${shardSpec.index}/${shardSpec.total}: chạy ${scenariosToRun.length} kịch bản (${scenariosToRun.filter((s) => s.role === "base").length} cặp) x ${repeatRuns} lượt.`,
+  );
+}
+
 // `--repeat N`: lặp CẢ danh sách N lượt (nền / ứng viên xen kẽ trong mỗi lượt, tải máy chia đều); cổng chênh lệch lấy trung vị các lượt
 if (repeatRuns > 1) {
   const once = scenariosToRun;
   scenariosToRun = Array.from({ length: repeatRuns }, () => once).flat();
 }
+
+// Chrome qua `launchChrome` (chờ page target, thử lại một lần, dọn CẢ NHÓM tiến trình khi node thoát / nhận tín hiệu: #2621, #2625);
+// giữ cờ `--disable-dev-shm-usage` như trước và chỉ mở khi đã chắc có kịch bản cần chạy
+const launched = await launchChrome({
+  name: "perf-mobile",
+  extraArgs: ["--disable-dev-shm-usage"],
+});
+const CDP_PORT = launched.cdpPort;
 
 const results = [];
 // Kịch bản không tải được / không có mẫu: đếm để thoát mã 1 (nightly #330 không được xanh giả khi thiếu số đo)
@@ -727,6 +772,18 @@ try {
       }
     }
 
+    // Nếu kịch bản có lớp nền tự nhiên (`GroundLayer`, vd `han-van-cay-*` bật `visual=1` sau khi dịch camera):
+    // chờ các mảnh TRONG KHUNG NHÌN vẽ xong (`missing === 0`, tối đa 5 s) rồi mới chờ 1.5s ổn định và reset bộ đếm,
+    // tránh mảnh nền vừa dựng sau cú dịch camera tràn vào cửa sổ đo JS steady-state (mục 126).
+    for (let i = 0; i < GROUND_SETTLE_MAX_POLLS; i++) {
+      const gRes = await cdpSend("Runtime.evaluate", {
+        expression: `window.__scene && window.__scene.ground ? window.__scene.ground.missing : 0`,
+        returnByValue: true,
+      });
+      if (gRes?.result?.result?.value === 0) break;
+      await sleep(GROUND_SETTLE_POLL_MS);
+    }
+
     // Chờ 1.5s cho cảnh ổn định rồi reset bộ đếm
     await sleep(1500);
     await cdpSend("Runtime.evaluate", {
@@ -802,15 +859,40 @@ try {
       }
     }
 
-    // Thu thập mẫu trong 5 giây
+    // Thu thập mẫu trong 5 giây; trên runner SwiftShader chậm (3-5 FPS), kéo dài tới tối đa MAX_SAMPLE_MS
+    // để gom đủ MIN_SAMPLE_FRAMES khung, tránh 1 khung GC / khựng VM làm p95 nhảy vọt (mục 126).
     const sampleDurationMs = isQuick ? 3000 : (sc.sampleMs ?? 5000);
+    const maxSampleMs = Math.max(sampleDurationMs, MAX_SAMPLE_MS);
     console.log(`  - Đang thu thập mẫu hiệu năng trong ${sampleDurationMs / 1000} giây...`);
     if (cpuProfileDir) {
       await cdpSend("Profiler.enable");
       await cdpSend("Profiler.setSamplingInterval", { interval: 200 });
       await cdpSend("Profiler.start");
     }
+    const sampleWallStart = Date.now();
     await sleep(sampleDurationMs);
+    if (!isQuick) {
+      for (;;) {
+        const elapsedMs = Date.now() - sampleWallStart;
+        const countRes = await cdpSend("Runtime.evaluate", {
+          expression: `window.__tgPerf ? (window.__tgPerf.snapshot()?.frames ?? 0) : -1`,
+          returnByValue: true,
+        });
+        const curFrames = countRes?.result?.result?.value;
+        if (
+          !shouldContinueSampling(curFrames, elapsedMs, {
+            targetMs: sampleDurationMs,
+            minFrames: MIN_SAMPLE_FRAMES,
+            maxMs: maxSampleMs,
+            isQuick,
+          })
+        ) {
+          break;
+        }
+        await sleep(Math.min(SAMPLE_POLL_MS, maxSampleMs - elapsedMs));
+      }
+    }
+    const actualSampleMs = Date.now() - sampleWallStart;
     if (cpuProfileDir) {
       const prof = await cdpSend("Profiler.stop");
       fs.mkdirSync(cpuProfileDir, { recursive: true });
@@ -870,11 +952,22 @@ try {
         )
       : null;
 
-    // Tên bộ dựng hình WebGL THẬT của trang (điều kiện của A: bảng ghi rõ GPU thật hay phần mềm), chỉ đọc cho kịch bản ngoại hình
+    // Tên bộ dựng hình WebGL THẬT và số byte THẬT của một trang atlas ngoại hình (`avatar-page-*`: v1 1000x416 vs v2 992x544)
     const renderer = sc.avatar
       ? ((await cdpSend("Runtime.evaluate", { expression: RENDERER_JS, returnByValue: true }))
           ?.result?.result?.value ?? null)
       : null;
+    const avatarPageBytes = sc.avatar
+      ? parseAvatarPageBytes(
+          (
+            await cdpSend("Runtime.evaluate", {
+              expression: AVATAR_PAGE_BYTES_JS,
+              returnByValue: true,
+            })
+          )?.result?.result?.value,
+          AVATAR_PAGE_BYTES,
+        )
+      : AVATAR_PAGE_BYTES;
 
     const memoryRes = await cdpSend("Runtime.evaluate", {
       expression: `performance?.memory ? performance.memory.usedJSHeapSize : 0`,
@@ -936,7 +1029,7 @@ try {
       // Ngoại hình theo lớp: số trong cửa sổ + trạng thái cuối. Hệ không dựng (cờ không bật) hoặc KHÔNG hàng nào sẵn sàng (gói hình không tải được) thì phép đo vô nghĩa: báo lỗi
       // và đếm vào `loadFailures` để thoát mã 1 (không xanh giả).
       const avatar = sc.avatar
-        ? summarizeAvatarWindow(avatarStart, avatarEnd, sampleDurationMs, AVATAR_PAGE_BYTES)
+        ? summarizeAvatarWindow(avatarStart, avatarEnd, actualSampleMs, avatarPageBytes)
         : null;
       const avatarStore = sc.avatar
         ? summarizeLayerStoreWindow(avatarStoreStart, avatarStoreEnd)
@@ -1121,7 +1214,8 @@ const isFiltered =
   wantSceneryPairs ||
   Boolean(filterTier) ||
   Boolean(filterCpu) ||
-  Boolean(filterOnly);
+  Boolean(filterOnly) ||
+  Boolean(shardSpec);
 // Kịch bản `optIn` (ngoại hình theo lớp) KHÔNG vào bảng ma trận chính / JSON chính: chúng có bảng và JSON riêng (xem khối "NGOẠI HÌNH THEO LỚP" bên dưới). Chạy chỉ gồm chúng thì không ghi bảng chính.
 const optInIds = new Set(ALL_SCENARIOS.filter((s) => s.optIn).map((s) => s.id));
 const mainResults = results.filter((r) => !optInIds.has(r.id));
@@ -1195,7 +1289,12 @@ if (pairItems.length > 0) {
     const PAIR_JSON_PATH = path.join(REPO, "docs/perf-scenery-results.json");
     // Chạy MỘT PHẦN (`--only` / `--tier` / `--cpu` / `--quick`): GHÉP vào tệp mốc cũ theo `id` thay vì ghi đè chỉ còn phần vừa đo (đo lại cả bộ thì ghi đè như cũ)
     const plan = planSceneryWrite({
-      partial: isQuick || Boolean(filterOnly) || Boolean(filterTier) || Boolean(filterCpu),
+      partial:
+        isQuick ||
+        Boolean(filterOnly) ||
+        Boolean(filterTier) ||
+        Boolean(filterCpu) ||
+        Boolean(shardSpec),
       existingText: fs.existsSync(PAIR_JSON_PATH) ? fs.readFileSync(PAIR_JSON_PATH, "utf-8") : null,
       fresh: pairItems,
     });

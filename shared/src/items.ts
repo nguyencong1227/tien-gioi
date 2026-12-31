@@ -2343,6 +2343,27 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     // Khai Thiên Nhất Quyền (vô sắc, quyền pháp hoang cổ một thức đấm thủng mây kiếp, khống chế; chiêu tồn kho ĐỢT 9 #2039): rơi hiếm từ Hà Giao hộ vệ bậc Luyện Hư
     { itemId: bookIdOf("khai_thien_quyen"), chance: 0.008, min: 1, max: 1 },
   ],
+  // Năm quái thường Hàn Giao Lĩnh (#3478 PR 1): CHƯA sinh. Bảng rơi TẠM chỉ đan cấp 3 có sẵn (cùng mẫu Triều Khư); nguyên liệu đặc thù hệ băng/thủy/kim + sách chiêu `reqRealm` 6 thêm khi đăng ký bản đồ `han_giao_linh` (`docs/QUAI_HAN_GIAO_LINH_DE_XUAT.md` mục 5).
+  boi_son_quy: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.05, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.04, min: 1, max: 1 },
+  ],
+  han_son_quy: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.06, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.05, min: 1, max: 1 },
+  ],
+  liet_khong_ung: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.06, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.05, min: 1, max: 1 },
+  ],
+  tran_mon_thach_tuong: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+  ],
+  co_an_linh: [
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+  ],
   // Quái Đại Thừa của Kiếm Trạch (#1703 lát 9-A1): CHƯA sinh. Bảng rơi TẠM chỉ có đan cấp 3 có sẵn; nguyên liệu khôi lỗi / âm binh / kiếm, bộ VIII và sách chiêu `reqRealm` 8 thêm ở các lát sau (`docs/QUAI_DAI_THUA_DO_KIEP_DE_XUAT.md` mục 5).
   am_binh: [
     { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
@@ -2523,6 +2544,42 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: bookIdOf("thai_am_han_vuc"), chance: 0.25, min: 1, max: 1 }, // trùm chương rơi 25 % / 20 % mỗi quyển Luyện Hư (như Thiên Lang Vương, Hộ Pháp)
     { itemId: bookIdOf("am_nguyet_phuoc_hon"), chance: 0.2, min: 1, max: 1 },
     { itemId: "lan_giao_long", chance: 1, min: 2, max: 3 }, // nguyên liệu bộ VI (#1663 lát 7-B1): trùm chương rơi CHẮC (đội chia nhau)
+    { itemId: "giac_giao_long", chance: 1, min: 1, max: 2 },
+    { itemId: "cot_long_huyet", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
+  ],
+  // Năm trùm Hàn Giao Lĩnh (#3478 PR 2): CHƯA SINH (MONSTER_CAP 0, bản đồ `han_giao_linh` chưa đăng ký). Bảng rơi TẠM = nguyên liệu bộ VI (chung với Triều Khư, kế thừa `QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` mục 5 — hai vùng bậc 6 chung bộ nguyên liệu) + đan cấp 3, tỷ lệ như trùm chương Giao Hoàng (rơi CHẮC, đội chia nhau). Đồ rơi riêng theo lore (mảnh bia mộ HG-05 `giao_thu_mo`, vảy tổ tiên rồng HG-04 `phuc_hai_giao`) + sách chiêu Luyện Hư khi viết BOSSES (PR 3). Số khởi đầu, hiệu chỉnh khi đăng ký bản đồ theo `docs/CAN_BANG.md`.
+  ngu_nhan_thong_linh: [
+    { itemId: "lan_giao_long", chance: 1, min: 2, max: 3 },
+    { itemId: "giac_giao_long", chance: 1, min: 1, max: 2 },
+    { itemId: "cot_long_huyet", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
+  ],
+  tran_uyen_giao: [
+    { itemId: "lan_giao_long", chance: 1, min: 2, max: 3 },
+    { itemId: "giac_giao_long", chance: 1, min: 1, max: 2 },
+    { itemId: "cot_long_huyet", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
+  ],
+  hai_ca_ngu_co: [
+    { itemId: "lan_giao_long", chance: 1, min: 2, max: 3 },
+    { itemId: "giac_giao_long", chance: 1, min: 1, max: 2 },
+    { itemId: "cot_long_huyet", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
+  ],
+  phuc_hai_giao: [
+    { itemId: "lan_giao_long", chance: 1, min: 2, max: 3 },
+    { itemId: "giac_giao_long", chance: 1, min: 1, max: 2 },
+    { itemId: "cot_long_huyet", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
+  ],
+  giao_thu_mo: [
+    { itemId: "lan_giao_long", chance: 1, min: 2, max: 3 },
     { itemId: "giac_giao_long", chance: 1, min: 1, max: 2 },
     { itemId: "cot_long_huyet", chance: 1, min: 1, max: 2 },
     { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },

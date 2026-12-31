@@ -18,7 +18,7 @@ const VIEN = 0x10151d;
 const o16 = () => new Tranh(16, 16);
 
 /** Bóng tiếp đất bằng đốm ĐẶC so le, chỉ vào chỗ trống. */
-function bong(v, cx, cy, rx, ry) {
+export function bong(v, cx, cy, rx, ry) {
   for (let y = Math.floor(cy - ry); y <= cy + ry; y++)
     for (let x = Math.floor(cx - rx); x <= cx + rx; x++) {
       const d = ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2;
@@ -26,7 +26,7 @@ function bong(v, cx, cy, rx, ry) {
       if (d < 0.55 || (x + y) % 2 === 0) v.px(x, y, NEN_TOI);
     }
 }
-const vo =
+export const vo =
   (R, hat, gia = 0) =>
   (x, y, s) => {
     const n = (bam(x, y >> 2, hat) - 0.5) * 0.24;
@@ -34,7 +34,7 @@ const vo =
     return tong(R, s * 0.92 + n);
   };
 /** Tuyết đọng trên mặt ngửa: điểm đặc có chỗ trống ngay trên trong tầm `day` điểm; `ti` = phần bề mặt có tuyết. */
-function phuTuyet(v, { day = 2, ti = 0.85, hat = 1 } = {}) {
+export function phuTuyet(v, { day = 2, ti = 0.85, hat = 1 } = {}) {
   const ds = [];
   for (let x = 0; x < v.w; x++) {
     const sau = 1 + Math.floor(bam(x >> 1, hat, 3) * day);
@@ -49,7 +49,7 @@ function phuTuyet(v, { day = 2, ti = 0.85, hat = 1 } = {}) {
   for (const [x, y, c] of ds) v.px(x, y, c);
 }
 /** Vẽ một PHẦN lên mặt riêng (có tuyết + viền riêng) rồi đè lên `v`: cành trên đè cành dưới mà vẫn tách lớp. */
-function phan(v, ve, { tuyet = null, vien = VIEN, sang = 0.6 } = {}) {
+export function phan(v, ve, { tuyet = null, vien = VIEN, sang = 0.6 } = {}) {
   const t = new Tranh(v.w, v.h);
   ve(t);
   if (tuyet) phuTuyet(t, tuyet);

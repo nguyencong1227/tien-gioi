@@ -2,7 +2,40 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { MAX_REPEAT, parseRepeat, sceneryPairScenarios } from "./scenery-perf.mjs";
+import {
+  MAX_REPEAT,
+  parseRepeat,
+  sceneryPairScenarios,
+  sliceSceneryPairsByShard,
+} from "./scenery-perf.mjs";
+
+type MatrixTarget = { tier: string; shard: number; total: number };
+
+/** Rút danh sách các nhánh mảng JSON cố định trong biểu thức `matrix.target: ${{ fromJSON(...) }}`. */
+function parseTargetMatrix(yml: string): {
+  expr: string;
+  allTargets: MatrixTarget[];
+  highTargets: MatrixTarget[];
+} {
+  const dyn = /^\s*target:\s*\$\{\{\s*fromJSON\((.+)\)\s*\}\}\s*$/m.exec(yml);
+  expect(dyn, "phải khai báo strategy.matrix.target bằng fromJSON(...)").not.toBeNull();
+  const expr = dyn![1];
+  const literals = [...expr.matchAll(/'(\[[^\]]+\])'/g)].map((m) => m[1]);
+  const fullLiteral = literals.find((s) => !s.includes("{0}") && s.includes('"low"'));
+  expect(fullLiteral, "biểu thức fromJSON phải chứa mảng JSON đầy đủ các bậc").toBeDefined();
+  const highLiteral = literals.find(
+    (s) => !s.includes("{0}") && s.includes('"high"') && !s.includes('"low"'),
+  );
+  expect(
+    highLiteral,
+    "biểu thức fromJSON phải chứa nhánh chia shard riêng cho inputs.tier == 'high'",
+  ).toBeDefined();
+  return {
+    expr,
+    allTargets: JSON.parse(fullLiteral!) as MatrixTarget[],
+    highTargets: JSON.parse(highLiteral!) as MatrixTarget[],
+  };
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(__dirname, "../..");
@@ -50,28 +83,35 @@ describe(".github/workflows/perf-scenery.yml (#2156: chạy hằng đêm + workf
     expect(yml).toContain("inputs.strict_js == true && '0' || '1'");
   });
 
-  it("ma trận bậc CHỈ gồm low / mid / high — KHÔNG chạy ultra trên runner CI không có GPU rời", () => {
+  it("ma trận target CHỈ gồm low / mid / high (KHÔNG ultra) và chia bậc high thành >= 2 shard đồng nhất ở cả nhánh all lẫn high (#3374)", () => {
     const yml = workflowCode();
-    const dyn = /^\s*tier:\s*\$\{\{\s*fromJSON\((.+)\)\s*\}\}\s*$/m.exec(yml);
-    const stat = /^\s*tier:\s*\[([^\]]+)\]\s*$/m.exec(yml);
-    let tiers: string[] = [];
-    if (dyn) {
-      const expr = dyn[1];
-      const literals = [...expr.matchAll(/'(\[[^\]]+\])'/g)].map((m) => m[1]);
-      const fullList = literals.find((s) => !s.includes("{0}"));
-      expect(fullList, "biểu thức fromJSON phải chứa mảng JSON đầy đủ các bậc").toBeDefined();
-      tiers = JSON.parse(fullList!) as string[];
-      expect(expr).toContain("inputs.tier");
-      expect(expr).not.toContain("ultra");
-    } else if (stat) {
-      tiers = stat[1].split(",").map((s) => s.trim());
-    }
-    expect(tiers, "phải khai báo strategy.matrix.tier chỉ gồm low / mid / high").toEqual([
-      "low",
-      "mid",
-      "high",
-    ]);
+    const { expr, allTargets, highTargets } = parseTargetMatrix(yml);
+    expect(expr).toContain("inputs.tier");
+    expect(expr).not.toContain("ultra");
+
+    const tiers = [...new Set(allTargets.map((t) => t.tier))];
+    expect(tiers, "ma trận target chỉ được gồm low / mid / high").toEqual(["low", "mid", "high"]);
     expect(tiers).not.toContain("ultra");
+
+    // Kiểm tra từng bậc có đánh số shard 1..total liên tục và đầy đủ
+    for (const tier of ["low", "mid", "high"]) {
+      const entries = allTargets.filter((t) => t.tier === tier);
+      expect(entries.length, `bậc ${tier} phải có ít nhất 1 mục`).toBeGreaterThanOrEqual(1);
+      const total = entries[0].total;
+      expect(entries.every((e) => e.total === total)).toBe(true);
+      expect(entries.map((e) => e.shard)).toEqual(Array.from({ length: total }, (_, i) => i + 1));
+    }
+
+    // Nhánh `inputs.tier == 'high'` phải khớp ĐÚNG các shard high trong nhánh `all` và có >= 2 shard
+    const allHigh = allTargets.filter((t) => t.tier === "high");
+    expect(
+      allHigh.length,
+      "bậc high phải chia >= 2 shard để tránh sát trần 60 phút (#3374)",
+    ).toBeGreaterThanOrEqual(2);
+    expect(highTargets).toEqual(allHigh);
+    // Nhánh fallback cho low / mid đơn lẻ
+    expect(expr).toContain('format(\'[{"tier":"{0}","shard":1,"total":1}]\', inputs.tier)');
+
     // Input choice `tier` cũng chỉ gồm all / low / mid / high (không cho chọn `ultra`)
     const optsBlock = /tier:[\s\S]*?options:\n((?:\s+-\s+\S+\n)+)/.exec(yml);
     expect(optsBlock, "input tier phải có danh sách options").not.toBeNull();
@@ -159,20 +199,52 @@ describe(".github/workflows/perf-scenery.yml (#2156: chạy hằng đêm + workf
     expect(yml).toContain('"-high-"');
   });
 
-  it("ngân sách timeout-minutes >= 50 cho job high trên CI SwiftShader (đã chạm 30m11s ở 50448175338 sau thảm #2264 và nới pairReady 60 s)", () => {
+  it("ngân sách timeout-minutes và chia shard bậc high dư >= 15 phút dưới trần 60 phút (#3374: từng chạy 59m12s khi gộp 1 job)", () => {
     const yml = workflowCode();
+    const { allTargets } = parseTargetMatrix(yml);
     const timeoutMin = Number(/timeout-minutes:\s*(\d+)/.exec(yml)?.[1]);
     expect(timeoutMin).toBeGreaterThanOrEqual(50);
     const all = sceneryPairScenarios();
     for (const tier of ["low", "mid", "high"]) {
       const perTier = all.filter((s) => s.tier === tier);
       expect(perTier.length, `bậc ${tier} phải có kịch bản`).toBeGreaterThanOrEqual(4);
-      // 3 lượt lặp x ~30 s trung bình khi bản đồ có thảm rải lâu ở high SwiftShader 4,3 FPS + 240 s dựng vẫn nằm trong timeout-minutes
-      const estSec = perTier.length * 3 * 30 + 240;
-      expect(
-        estSec,
-        `ước tính bậc ${tier} (${perTier.length} kịch bản x 3 lượt) = ${estSec} s vượt ${timeoutMin * 60} s`,
-      ).toBeLessThanOrEqual(timeoutMin * 60);
+      const entries = allTargets.filter((t) => t.tier === tier);
+      const maxShardScenarios = Math.max(
+        ...entries.map(
+          (e) => sliceSceneryPairsByShard(perTier, { index: e.shard, total: e.total }).length,
+        ),
+      );
+      if (tier === "high") {
+        // Thực đo CI lượt 52182780647: 96 lần Chrome + dựng tốn 59m12s (~35 s/lần); chia shard phải dư >= 15 phút dưới timeout-minutes
+        const estHighSec = maxShardScenarios * 3 * 35 + 240;
+        expect(
+          estHighSec,
+          `ước tính mỗi shard high (${maxShardScenarios} kịch bản x 3 lượt) = ${estHighSec} s không dư >= 15 phút dưới ${timeoutMin * 60} s`,
+        ).toBeLessThanOrEqual((timeoutMin - 15) * 60);
+      } else {
+        const estSec = maxShardScenarios * 3 * 30 + 240;
+        expect(
+          estSec,
+          `ước tính bậc ${tier} (${maxShardScenarios} kịch bản x 3 lượt) = ${estSec} s vượt ${timeoutMin * 60} s`,
+        ).toBeLessThanOrEqual(timeoutMin * 60);
+      }
     }
+  });
+
+  it("job scenery-perf-merge gộp shard bậc high thành một artifact đủ toàn bộ cặp + chạy perf-gate mà không cần npm ci (#3374)", () => {
+    const yml = workflowCode();
+    const mergeIdx = yml.indexOf("  scenery-perf-merge:");
+    expect(mergeIdx, "phải khai báo job scenery-perf-merge").toBeGreaterThan(-1);
+    const mergeBlock = yml.slice(mergeIdx);
+    expect(mergeBlock).toContain("needs: scenery-perf");
+    expect(mergeBlock).toContain("!cancelled()");
+    expect(mergeBlock).not.toContain("npm ci");
+    expect(mergeBlock).toContain("actions/download-artifact@v4");
+    expect(mergeBlock).toContain("perf-scenery-high-s*-${{ github.run_id }}-${{ github.sha }}");
+    expect(mergeBlock).toContain("node client/scripts/merge-scenery-shards.mjs");
+    expect(mergeBlock).toContain(
+      "node client/scripts/perf-gate.mjs docs/perf-scenery-results.json",
+    );
+    expect(mergeBlock).toContain("perf-scenery-high-${{ github.run_id }}-${{ github.sha }}");
   });
 });

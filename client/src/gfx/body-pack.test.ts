@@ -1,4 +1,5 @@
 // Gói thân người chơi Xianxia (`gfx/body-pack.ts`, `atlas:than_xianxia`, NV-02): phần thuần + bộ nạp bằng cảnh giả + toàn vẹn của gói trên đĩa (`client/public/packs/atlas-than_xianxia/`).
+import { PLAYER_BAR_Y } from "./avatar/avatar-offsets";
 import fs from "node:fs";
 import zlib from "node:zlib";
 import { ITEM_BY_ID, ITEMS } from "@tien-gioi/shared";
@@ -472,7 +473,8 @@ describe("nối dây thân Xianxia ở WorldScene", () => {
     expect(scene).toMatch(/e\.spriteBaseY = body \? body\.baseY : -12;/);
     expect(scene).toMatch(/if \(look\.bespokeRobe \|\| body\) \{\s*e\.sprite\.clearTint\(\);/);
     expect(scene).toMatch(/weapon && !body \? ITEM_BY_ID\[weapon\] : undefined/);
-    expect(scene).toMatch(/-30 - \(e\.bodyExtraH \?\? 0\)/);
+    expect(scene).toMatch(/-PLAYER_BAR_Y - \(e\.bodyExtraH \?\? 0\)/);
+    expect(PLAYER_BAR_Y).toBe(30);
   });
 
   it("giảm chuyển động: khung xác của thân Xianxia lấy từ texture của gói, không phải atlas chính", () => {

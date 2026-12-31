@@ -7,7 +7,14 @@
 //  - Quái giữ khoảng cách: đứng bắn khi mục tiêu trong tầm, lùi khi mục tiêu áp sát quá, đuổi theo khi mục tiêu ở quá xa. Choáng thì không bắn.
 //  - Sát thương cố định `atk` (không `Math.random`: giữ nguyên chuỗi ngẫu nhiên của bench có hạt giống).
 // Mô-đun chỉ biết `World`; `monsters.ts` gọi `rangedStep` mỗi tick cho quái có mục tiêu, `tickWorld` gọi `tickBolts`.
-import { MAX_BOLTS, PLAYER_RADIUS, type MonsterKind, type SkillEffect } from "@tien-gioi/shared";
+import {
+  MAX_BOLTS,
+  PLAYER_RADIUS,
+  type MonsterKind,
+  type SkillEffect,
+  type HitBody,
+} from "@tien-gioi/shared";
+import { playerBody } from "./duel";
 import type { Monster } from "../schema";
 import { quantAngle, type World, type MonsterCtrl } from "../world";
 import { hurtPlayer } from "./combat";
@@ -29,6 +36,8 @@ export interface Bolt {
   kind: string;
   /** Hiệu ứng gắn lên người trúng đạn (`poisoner`: độc), chỉ khi đạn THẬT SỰ trúng (qua luật né / bất tử) */
   effect?: SkillEffect;
+  /** Quái bắn là quái RIÊNG của một trận kỳ ngộ (`MonsterCtrl.kyNgo`, mục 121 B1): đạn chỉ trúng đúng người này. */
+  kyNgo?: string;
 }
 
 /** Độc của quái `poisoner` (M7.3): mỗi giây `ratio` x sát thương gốc của đòn trong `ms`; số khởi đầu, M7.9 hiệu chỉnh. Không giết người (dot không giết) và khu an toàn thanh tẩy. */
@@ -96,6 +105,7 @@ export function fireBolt(
       : Math.max(1, Math.round(def.atk)), // `weaken` (mục 51) lúc BẮN
     kind: def.id,
     effect: onHitEffectOf(def),
+    ...(mc?.kyNgo !== undefined ? { kyNgo: mc.kyNgo } : {}),
   });
   // Màu đạn: `boltElement` (chỉ để tô màu, không đổi `elementMult`) rồi tới `element` của quái, rồi màu trung tính
   w.events.fx({
@@ -151,6 +161,30 @@ export function rangedStep(
   return { tx: m.x, ty: m.y, speed: 0 };
 }
 
+/** Đoạn đạn vừa bay (dài `step`) có chạm hộp thân `h` nới bán kính đạn không (phương pháp lát). */
+function crossesBody(
+  b: { x: number; y: number; ux: number; uy: number },
+  step: number,
+  h: HitBody,
+): boolean {
+  let lo = 0;
+  let hi = step;
+  for (const [o, d, min, max] of [
+    [b.x, b.ux, h.x0 - BOLT_RADIUS, h.x1 + BOLT_RADIUS],
+    [b.y, b.uy, h.y0 - BOLT_RADIUS, h.y1 + BOLT_RADIUS],
+  ] as const) {
+    if (Math.abs(d) < 1e-9) {
+      if (o < min || o > max) return false;
+      continue;
+    }
+    const p = (min - o) / d;
+    const q = (max - o) / d;
+    lo = Math.max(lo, Math.min(p, q));
+    hi = Math.min(hi, Math.max(p, q));
+  }
+  return lo <= hi;
+}
+
 /**
  * Một tick của mọi đạn: bay `speed x dt`, dừng ở ô chặn / hết tầm, trúng người chơi đầu tiên nằm sát đoạn vừa bay (kiểm theo ĐOẠN nên đạn nhanh không xuyên qua người).
  * Danh sách rỗng thì không tốn gì.
@@ -182,13 +216,16 @@ export function tickBolts(w: World, dt: number) {
       let hitSid: string | null = null;
       let hitD = Infinity;
       w.state.players.forEach((p, sid) => {
+        if (b.kyNgo !== undefined && sid !== b.kyNgo) return; // quái kỳ ngộ: đạn chỉ trúng chủ (mục 121 B1)
         if (p.dead || (w.ghosts.size > 0 && w.ghosts.has(sid))) return;
         // Loại nhanh người ở xa đoạn bay trước khi tính khoảng cách chính xác
         if (Math.abs(p.x - nx) > step + reach + 4 && Math.abs(p.x - b.x) > step + reach + 4) return;
-        if (Math.abs(p.y - ny) > step + reach + 4 && Math.abs(p.y - b.y) > step + reach + 4) return;
+        const tall = step + reach + 36; // thân người chơi vươn lên trên chân
+        if (Math.abs(p.y - ny) > tall && Math.abs(p.y - b.y) > tall) return;
         if (w.map.inSafe(p.x, p.y)) return;
         const dd = segDist(p.x, p.y, b.x, b.y, nx, ny);
-        if (dd <= reach && dd < hitD) {
+        // trúng khi sát chân HOẶC hình đạn bay qua thân đang thấy (mục 128)
+        if (dd < hitD && (dd <= reach || crossesBody(b, step, playerBody(p)))) {
           hitD = dd;
           hitSid = sid;
         }

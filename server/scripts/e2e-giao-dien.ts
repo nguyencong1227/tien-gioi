@@ -8,8 +8,8 @@
 //  - điện thoại NGANG (7 khung từ 915x412 xuống 568x320, `LANDSCAPE_PHONES`, cả hai kiểu điều khiển cảm ứng float / dpad, #727): MỌI điều khiển cảm ứng đang hiện (liệt kê tự động) không chồng lên nhau,
 //    chạm giữa mỗi điều khiển trúng đúng nó, không điều khiển nào ra ngoài màn, nút Mục tiêu >= 44 px (`touch-controls-kit.ts`).
 // Chạy: `npm run build -w client && npm run e2e:giao-dien -w server` (cần google-chrome). Ảnh (tuỳ chọn): đặt E2E_SHOTS=<thư mục>.
-import { execSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdtempSync } from "node:fs";
+import { type ChildProcess } from "node:child_process";
+import { mkdtempSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -17,7 +17,14 @@ import { fileURLToPath } from "node:url";
 import express from "express";
 import { Server } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
-import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome } from "./e2e-kit";
+import {
+  Tab,
+  sleep,
+  listenWithRetry,
+  removeTmpDirs,
+  killChrome,
+  ensureClientDist,
+} from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { VIEWPORTS, applyViewport, crowdHud, viewportOf } from "./layout-kit";
 import {
@@ -123,9 +130,7 @@ const overlap = (a: Rect, b: Rect) =>
 
 async function main() {
   out("=== E2E THẬT bố cục giao diện: server Colyseus thật + Chrome headless ===");
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-gd-data-"));
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-gd-chrome-"));
   process.env.DATA_DIR = dataDir;

@@ -13,12 +13,13 @@ import {
   isPeak,
   stepOf,
   breakthroughChanceWith,
+  ageFromMy,
   type StatMult,
   expMultOf,
 } from "@tien-gioi/shared";
 import type { Player } from "../schema";
 import { takeWhole, type World, type PlayerCtrl } from "../world";
-import { refreshQuests } from "./quests";
+import { bumpSitSeconds, refreshQuests } from "./quests";
 import { consumeBreakAid } from "./status";
 import { trackSocial } from "./social";
 
@@ -103,6 +104,7 @@ export function breakthrough(w: World, sid: string) {
   // Đan hộ đạo (#514): đọc cộng thêm rồi GỠ (tiêu hao dù thành công hay thất bại); chỉ tới đây khi đã đủ điều kiện thử, nên không mất oan
   const aid = consumeBreakAid(w, sid);
   if (Math.random() < breakthroughChanceWith(p.realm, aid)) {
+    const fromRealm = p.realm; // cảnh giới VỪA hoàn tất (đo thời gian ngoài trấn + tuổi ở đây, mục 3 Số đo)
     p.realm += 1;
     p.tier = 0;
     p.exp = 0;
@@ -111,6 +113,16 @@ export function breakthrough(w: World, sid: string) {
     w.events.fx({ kind: "levelup", by: sid, x: p.x, y: p.y, major: true });
     refreshQuests(w, sid);
     w.events.sys(`⚡ ${p.name} đột phá thành công, bước vào ${REALMS[p.realm].name}!`);
+    // Số đo thọ nguyên (mục 3): đột phá thành công — ghi cảnh giới vừa hoàn tất, ms ngoài trấn của cảnh giới đó, thời gian chơi, tuổi.
+    // Chỉ ghi khi audit bật (null trong test/bench nên an toàn). Không ghi tên mới ngoài những gì audit cho phép.
+    // `why: "breakthrough"` để phân biệt với `why: "reset"` (mất kiếp, reincarnation.ts) khi đo H_r (A, #3349).
+    w.audit?.("life.realm", {
+      why: "breakthrough",
+      realm: fromRealm,
+      outMs: c.life.outMs?.[fromRealm] ?? 0,
+      playMs: c.life.playMs,
+      age: ageFromMy(c.life.ageMy ?? 0),
+    });
   } else {
     p.exp = Math.floor(p.exp * (1 - BREAK_FAIL_EXP_LOSS));
     p.hp = Math.max(1, Math.floor(p.hp * 0.5));
@@ -143,6 +155,14 @@ export function tickRecovery(w: World, sid: string, p: Player, c: PlayerCtrl, dt
       gainExp(w, sid, p, c.frac.exp, expMultOf(c.soul.unlocks));
       c.frac.exp = 0;
       c.frac.expAt = w.now + EXP_FLUSH_MS;
+    }
+    // Đả tọa đếm giây cho bước "sit" của nhiệm vụ (mục 129, bước 2): tích dt (giây), mỗi giây nguyên ghi vào count rồi ghi lại sổ.
+    // dt có thể > 1 nếu tick chậm → Math.floor lấy hết các giây đủ; đứng dậy (meditating=false) dừng tích, count đã ghi giữ nguyên.
+    c.frac.sit += dt;
+    if (c.frac.sit >= 1) {
+      const secs = Math.floor(c.frac.sit);
+      c.frac.sit -= secs;
+      bumpSitSeconds(w, sid, secs);
     }
   } else if (w.now - c.lastHitAt > 5000) {
     hpRate = w.map.inTown(p.x, p.y) ? 0.08 : 0.01;

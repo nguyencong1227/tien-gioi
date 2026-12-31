@@ -78,6 +78,9 @@
 | Hoàng Tuyền | Hoang Tuyen, hoang tuyen | Chết thật (mất kiếp); KHÔNG thiếu dấu ("hoang tuyen") hay dính chữ "Hoànguyền". |
 | Tam Sinh Thạch | Tam Sinh Thach, tam sinh thach | Bảng mở khóa lợi ích vĩnh viễn của luân hồi. |
 | chân linh | chan linh | Linh hồn đầu thai qua kiếp; viết thường, KHÔNG thiếu dấu. (Chưa thêm "Duyên": "cơ duyên" dễ báo oan — để khi có cơ chế khử nhập nhằng.) |
+| Đạo tâm | Dao tam, dao tam | Một trong hai chỉ số đoạt xá (mục 6, `docs/THIET_KE_THO_NGUYEN.md`); cộng cơ hội bế tử quan. |
+| Đoạt xá | Doat xa, doat xa | Kỳ ngộ đấu Thần thức / Đạo tâm trong Thức hải (mục 6); thua KHÔNG mất kiếp. |
+| Thức hải | Thuc hai, thuc hai | Nơi diễn ra đoạt xá (đấu Thần thức); phòng riêng, KHÔNG đụng máu / công / PK. |
 | Thiên Môn | Thien Mon, thien mon | Cửa trời ngăn Nhân giới và Linh giới (mục 75, `docs/COT_TRUYEN.md`). |
 | Đoạn Thiên | Doan Thien, doan thien | Ngày Ngũ Tổ chém Yêu Hoàng rồi phong Thiên Môn; chiến trường Kiếm Trạch. |
 | Tầm Thiên Hội | Tam Thien Hoi, tam thien hoi | Hội kín muốn mở lại Thiên Môn (phe phản diện). |
@@ -130,13 +133,20 @@
 | Vọng Viên Quan | Vong Vien Quan, vong vien quan | Cổng phụ ở rìa đông Uy Vân Kinh, lối vào Linh Viên Sơn; KHÔNG lẫn 'Vọng Quan' (chương 8). |
 | Hồi Vân Quan | Hoi Van Quan, hoi van quan | Cổng về Uy Vân Kinh của Linh Viên Sơn. |
 | Vô Nhai Uyên | Vo Nhai Uyen, vo nhai uyen | Ngọn tháp bốn mươi tầng dưới vực sâu (issue #2055); thủ môn Diêu Không ở Lạc Hà Trấn mở cổng. |
+| Hàn Giao Lĩnh | Han Giao Linh, han giao linh | Bản đồ nhánh phụ yêu tộc Giao (Luyện Hư), nối từ Triều Khư chương 7 (`docs/KICH_BAN_HAN_GIAO.md`; nguồn VKTT Asset nguồn 3). |
+| Băng Ổ Trạm | Bang O Tram, bang o tram | Trạm an toàn (townName) giữa Hàn Giao Lĩnh; bốn NPC đứng trong này. |
+| Mộ Rồng | Mo Rong, mo rong | Khu tây bắc hồ Hàn Đàm (Hàn Giao Lĩnh), địa danh nhiệm vụ chính 'Mộ rồng'; KHÔNG lẫn 'mộ rồng' (danh từ chung). |
+| Đàn tế giữa hồ | Dan te giua ho, dan te giua ho | Đàn tế giữa hồ Hàn Đàm (Hàn Giao Lĩnh), địa danh nhiệm vụ chính 2. |
+| Cao nguyên Gọi Triều | Cao nguyen Goi Trieu, cao nguyen goi trieu | Cao nguyên ven hồ Hàn Đàm (Hàn Giao Lĩnh). |
+| Đầm Sen Lạnh | Dam Sen Lanh, dam sen lanh | Đầm ven hồ Hàn Đàm (Hàn Giao Lĩnh), phía tây (sửa theo đối chiếu bản đồ J #3538). |
+| Bãi Neo Đắm | Bai Neo Dam, bai neo dam | Bãi tây nam hồ Hàn Đàm (Hàn Giao Lĩnh), nơi kẻ buôn neo thuyền (sửa theo J #3538; KHÔNG phải bờ đông). |
 
 ---
 
 ## Tên chính
 
 Tên trùm (boss-level, có chữ "Vương") và nhân vật / nhóm nhân vật của mạch truyện mục 75
-(Ngũ Tổ, Yêu Hoàng, Lão Đò), thêm trùm và NPC chương 5-6 (Lang Hoang, Uy Vân Kinh) và chương 7-8 (Triều Khư, U Hồn Điện: trùm Giao / Hạt, thợ rèn, và bảy nhân vật gốc của `docs/KICH_BAN_CHUONG_7_8.md`) — quái thường và NPC các chương khác để bổ sung sau.
+(Ngũ Tổ, Yêu Hoàng, Lão Đò), thêm trùm và NPC chương 5-6 (Lang Hoang, Uy Vân Kinh) và chương 7-8 (Triều Khư, U Hồn Điện: trùm Giao / Hạt, thợ rèn, và bảy nhân vật gốc của `docs/KICH_BAN_CHUONG_7_8.md`), thêm bốn NPC + hai giao con Hàn Giao Lĩnh (Hàn Lão Cô, Đỗ Tam, Liên Châu, Mạc Hải, Thanh Lân Giao, Tiểu Hàn Giao — `docs/KICH_BAN_HAN_GIAO.md` mục 9.2) — quái thường và NPC các chương khác để bổ sung sau.
 
 | Thuật ngữ chuẩn | Biến thể sai | Ghi chú |
 |---|---|---|
@@ -205,6 +215,17 @@ Tên trùm (boss-level, có chữ "Vương") và nhân vật / nhóm nhân vật
 | Vạn Tướng Hồ Vương | Van Tuong Ho Vuong, van tuong ho vuong | Trùm chương của Hồ Lâm Hải, Kim Đan, đội 3-4 người (lát Hồ-A2, #2038). |
 | Ngọc Diện Hồ Cơ | Ngoc Dien Ho Co, ngoc dien ho co | Trùm nhỏ của Hồ Lâm Hải, Kim Đan (lát Hồ-A2, #2038). |
 | Diêu Không | Dieu Khong, dieu khong | Thủ môn Vô Nhai Uyên, NPC mở cổng tháp 40 tầng ở Lạc Hà Trấn (issue #2055). |
+| Hàn Lão Cô | Han Lao Co, han lao co | Trưởng trại Băng Ổ Trạm, biết luật cổ Giao (NPC Hàn Giao Lĩnh, chương 7; `docs/KICH_BAN_HAN_GIAO.md`; nguồn VKTT Asset nguồn 3). |
+| Đỗ Tam | Do Tam, do tam | Thợ săn phường giao (NPC Hàn Giao Lĩnh, chương 7). |
+| Liên Châu | Lien Chau, lien chau | Giao nhân bị xích, khóc ra ngọc lam (NPC Hàn Giao Lĩnh, chương 7). |
+| Mạc Hải | Mac Hai, mac hai | Lái buôn neo thuyền ở Bãi Neo Đắm (NPC Hàn Giao Lĩnh, chương 7). |
+| Thanh Lân Giao | Thanh Lan Giao, thanh lan giao | Giao con ven hồ Hàn Đàm (Hàn Giao Lĩnh); việc phụ 'Giao con thức dậy'. |
+| Tiểu Hàn Giao | Tieu Han Giao, tieu han giao | Giao con ven hồ Hàn Đàm (Hàn Giao Lĩnh); việc phụ 'Giao con thức dậy'. |
+| Ngư Nhân Thống Lĩnh | Ngu Nhan Thong Linh, ngu nhan thong linh | Trùm chương Hàn Giao Lĩnh (HG-01), Luyện Hư, thủ lĩnh Ngư Nhân, hệ thủy+kim; gọi Ngư Nhân Liệp Thủ (mục 121, #3478). |
+| Trấn Uyên Giao | Tran Uyen Giao, tran uyen giao | Trùm chương Hàn Giao Lĩnh (HG-02), Luyện Hư, giao tinh anh, hệ băng+thủy; choáng Giao Long Ngâm (mục 121, #3478). |
+| Hải Ca Ngư Cơ | Hai Ca Ngu Co, hai ca ngu co | Trùm chương Hàn Giao Lĩnh (HG-03), Luyện Hư, Ngư Nhân, hệ thủy+băng; Hải Ca Mê Hồn mê (mục 121, #3478). |
+| Phúc Hải Giao | Phuc Hai Giao, phuc hai giao | Trùm chương Hàn Giao Lĩnh (HG-04), Luyện Hư, VUA Giao tộc, hệ thủy+băng; 'vảy tổ tiên rồng' phòng thủ (mục 121, #3478). |
+| Giao Thủ Mộ | Giao Thu Mo, giao thu mo | Trùm chương Hàn Giao Lĩnh (HG-05), Luyện Hư, giao canh Mộ Rồng, hệ băng+thủy; tên do A chốt (mục 121, #3478). |
 
 ---
 

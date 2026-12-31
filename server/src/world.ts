@@ -1,5 +1,7 @@
 // Trạng thái thế giới dùng chung cho các system. Không phụ thuộc Colyseus Room,
 // nên các system có thể test riêng bằng một World giả.
+import type { DongPhuRuntime } from "./systems/dong-phu";
+import type { DongPhuView } from "@tien-gioi/shared";
 import type {
   GameMap,
   SoulSocial,
@@ -36,11 +38,17 @@ import type {
   AmbushOfferMsg,
   AmbushEndMsg,
   AmbushStateMsg,
+  KyNgoOfferMsg,
+  ThanThucSyncMsg,
+  TheCucMsg,
   WorldBossMsg,
   FinalChoiceStateMsg,
   WardrobeMsg,
   CosmeticDef,
   CosmeticNpcDef,
+  LifeFlag,
+  LifeInfo,
+  WaypointListMsg,
 } from "@tien-gioi/shared";
 import type { WorldState, Player } from "./schema";
 import type { SavedPlayer, QuestSave, LifeCounters, LimboRecord } from "./store";
@@ -74,6 +82,9 @@ import type { BossCtrl } from "./systems/boss-state";
 import type { NavCtrl } from "./systems/nav-chase";
 import type { TreasureRt } from "./systems/treasure";
 import type { AmbushCtrl, AmbushRuntime } from "./systems/ambush";
+import type { KyNgoCtrl, KyNgoRuntime } from "./systems/ky-ngo";
+import type { ThanThucSave } from "./systems/than-thuc";
+import type { TheCucRuntime } from "./systems/the-cuc";
 import type { ArenaCtrl } from "./systems/arena";
 
 /** Dữ liệu riêng của server cho mỗi người chơi (không gửi xuống client). */
@@ -154,6 +165,11 @@ export interface PlayerCtrl {
   /** Định danh kiếp hiện tại và bộ đếm thành tựu của kiếp (lưu cùng nhân vật; không vào state chung) */
   lifeId: string;
   life: LifeCounters;
+  /**
+   * Thọ nguyên (mục 118, lát 2 #3349): tin `{age,max,stage}` đã gửi gần nhất cho CHỦ qua `events.life`; so với tin mới để chỉ gửi khi một trong ba số đổi
+   * (không gửi mỗi tick). Chỉ phía máy chủ, không lưu. Cờ `off` thì luôn trống, không tốn gì.
+   */
+  lifeSent?: LifeInfo;
   /** Đang ở Hoàng Tuyền (đã chết thật, chờ đầu thai): mọi hành động gameplay bị bỏ qua. Xem systems/reincarnation.ts. */
   limbo?: LimboRecord;
   /** Xuất thân của kiếp này và hệ số chỉ số tương ứng (`originMult`) */
@@ -165,9 +181,10 @@ export interface PlayerCtrl {
   coin: number;
   /**
    * Phần hồi khí huyết / linh lực chưa đủ 1 đơn vị (xem takeWhole), và tu vi đả tọa
-   * đang để dành, ghi vào state mỗi EXP_FLUSH_MS (expAt = lần ghi kế tiếp).
+   * đang để dành, ghi vào state mỗi EXP_FLUSH_MS (expAt = lần ghi kế tiếp). `sit` = giây đả tọa tích dồn (mục 129, bước 2),
+   * mỗi giây nguyên ghi vào count bước `sit` của nhiệm vụ rồi trừ dư (tickRecovery).
    */
-  frac: { hp: number; mp: number; exp: number; expAt: number };
+  frac: { hp: number; mp: number; exp: number; expAt: number; sit: number };
   /**
    * Hệ số tu vi THỬ NGHIỆM (`TEST_EXP_MULT`, QUYET_DINH_M3 mục 34 / 36, `server/src/test-exp.ts`): chỉ có (2-10) khi đạo hiệu nằm trong cấu hình; `WorldRoom.onJoin` đặt MỘT lần.
    * CHỈ ở phía máy chủ (không vào state, không gửi client: người dùng bỏ nhãn ở mục 36); `gainExp` nhân sau cùng.
@@ -187,6 +204,10 @@ export interface PlayerCtrl {
   lastDealtAt?: number;
   /** Chặn đường (mục 52, `systems/ambush.ts`): quãng đi, hồi, hộp thoại đang mở. Dựng lười khi `World.ambush` bật; tính năng tắt thì không có. */
   ambush?: AmbushCtrl;
+  /** Kỳ ngộ dọc đường (mục 121 B1, `systems/ky-ngo.ts`): dựng lười khi `World.kyNgo` bật. */
+  kyNgo?: KyNgoCtrl;
+  /** Đoạt xá (#3408): bản đã làm sạch của `save.thanThuc` (`systems/than-thuc.ts`). */
+  thanThuc?: ThanThucSave;
 }
 
 /** Dữ liệu riêng của server cho mỗi món đồ rơi. */
@@ -209,6 +230,8 @@ export interface MonsterCtrl {
   damageBy: Map<string, number>;
   /** Phần lẻ của hồi khí huyết chưa đủ 1 đơn vị */
   hpFrac: number;
+  /** Chỉ số vùng mở rộng đã sinh ra con này (`GameMap.outerZones`, mục 131); trống là quái theo `monsterCap` */
+  outer?: number;
   /**
    * Số tick còn phải chờ tới lần áp bước di chuyển kế tiếp khi không có mục tiêu (lang thang, về nhà, ngủ):
    * quái chỉ dịch chuyển mỗi WANDER_STRIDE tick, xem systems/monsters.ts. Có mục tiêu thì luôn 0.
@@ -233,6 +256,10 @@ export interface MonsterCtrl {
   addOf?: string;
   /** TRÙM THẾ GIỚI theo giờ (M9.4, `systems/world-boss.ts`): KHÔNG tu vi / rơi đồ / Linh thạch theo đường quái thường; thưởng chia theo đóng góp khi chết (`worldBossKilled`). */
   wboss?: true;
+  /** Quái của một đợt thú triều (`systems/thu-trieu.ts`): không tu vi / đồ / Linh thạch / nhiệm vụ. */
+  trieu?: true;
+  /** Quái riêng của một trận kỳ ngộ (`systems/ky-ngo.ts`): sessionId chủ. Chỉ chủ đánh được, chỉ nhắm chủ, không thưởng theo đường quái thường. */
+  kyNgo?: string;
   /** Quái của ĐẤU TRƯỜNG chặn đường (`systems/arena.ts`): KHÔNG tu vi, KHÔNG rơi đồ / Linh thạch, KHÔNG tính nhiệm vụ (thưởng đi qua một đường riêng khi thắng); chỉ biến mất khi chết. */
   arena?: true;
   /**
@@ -255,6 +282,8 @@ export interface MonsterAi {
 export interface WorldEvents {
   fx(msg: FxMsg): void;
   dmg(msg: DmgMsg): void;
+  /** Điểm dịch chuyển đã mở ở bản đồ này (mục 131), riêng cho chủ */
+  waypoints(sessionId: string, msg: WaypointListMsg): void;
   /**
    * Số sát thương gửi RIÊNG cho chủ (`sendTo`), không cho người đứng gần: dùng cho sát thương THEO GIÂY lên người (độc / bỏng / chảy máu). Client xử lý mỗi `dmg` trong
    * tầm nhìn bằng tiếng đánh + giật mình + chữ bay, nên nhịp dot của một người không được hiện thành "vừa bị đánh" ở màn hình người khác (và đỡ băng thông).
@@ -262,6 +291,8 @@ export interface WorldEvents {
   dmgTo(sessionId: string, msg: DmgMsg): void;
   /** Thông báo hệ thống cho toàn server (kênh chat). */
   sys(text: string): void;
+  /** Thế cục đang báo / diễn ra (`sid` null = cả phòng). */
+  theCuc(sessionId: string | null, msg: TheCucMsg): void;
   /** Chat toàn server. `titleId` = danh hiệu đang đeo của người nói (M9, `titleOf`), bỏ trống nếu không đeo; hệ thống không có người nói thì không truyền. */
   chat(from: string, text: string, titleId?: string): void;
   toast(sessionId: string, msg: ToastMsg): void;
@@ -325,12 +356,23 @@ export interface WorldEvents {
   ambushEnd(sessionId: string, msg: AmbushEndMsg): void;
   /** Trạng thái đấu trường chặn đường mỗi giây (thời gian còn, giá bỏ chạy giữa trận đã chốt; chỉ người trong trận nhận). */
   ambushState(sessionId: string, msg: AmbushStateMsg): void;
+  /** Hộp kỳ ngộ gửi riêng cho chủ; `null` = đóng. */
+  kyNgoOffer(sessionId: string, msg: KyNgoOfferMsg): void;
+  /** Phần cộng Thần thức / Đạo tâm, chỉ gửi cho chủ. */
+  thanThuc(sessionId: string, msg: ThanThucSyncMsg): void;
+  /** Khung nhìn động phủ, chỉ gửi cho chủ. */
+  dongPhu(sessionId: string, msg: DongPhuView): void;
   /** Trùm thế giới (M9.4, `systems/world-boss.ts`): báo trước / xuất hiện / kết thúc cho mọi người chơi, bảng đóng góp định kỳ cho người ở phòng đích (chỉ người nhận). */
   worldBoss(sessionId: string, msg: WorldBossMsg): void;
   /** Ba lựa chọn cuối của truyện (#1703 lát 10-E, `systems/final-choice.ts`): lựa chọn hiện tại của chân linh + cờ được chọn ở kiếp này; chỉ chủ nhận (vào phòng nếu không phải mặc định, khi trả nhiệm vụ cuối, sau mỗi lần chọn, sau đầu thai). */
   finalChoiceState(sessionId: string, msg: FinalChoiceStateMsg): void;
   /** Kho ngoại trang + trạng thái Thợ Tóc, CHỈ gửi cho chủ (mục 81, `LOOK_MSG.wardrobe`). */
   wardrobe(sessionId: string, msg: WardrobeMsg): void;
+  /**
+   * Thọ nguyên (mục 118, lát 2 #3349): tuổi / thọ tối đa / mức tóc bạc gửi RIÊNG cho CHỦ nhân vật khi một trong ba số đổi (`systems/tho-nguyen-msg.ts`);
+   * người khác chỉ nhận `Player.grey`. `max` = `null` khi Luyện Hư trở lên (không chết già). Không gửi mỗi tick.
+   */
+  life(sessionId: string, msg: LifeInfo): void;
 }
 
 export class World {
@@ -352,6 +394,8 @@ export class World {
    * chơi chỉ phải tra tập này khi nó khác rỗng (hầu hết thời gian là rỗng).
    */
   readonly ghosts = new Set<string>();
+  /** Động phủ (mục 121 B3): chỉ có khi cờ `DONG_PHU` bật. */
+  dongPhu?: DongPhuRuntime;
   /** Người đang được hộ thể (mục 33; hết hạn thì `tickNetGuard` gỡ): quái không nhắm, sát thương không vào. Kiểm `size > 0` trước (đường nóng của quái). */
   readonly shielded = new Set<string>();
   /** Số đo bảo vệ khi mất kết nối của phòng (`/metrics`): lần vào im lặng, lần tha chết do mạng. */
@@ -381,6 +425,11 @@ export class World {
    * system / bench chạy riêng không cần phòng. Nhánh hồi sinh còn dùng cho chết không mất kiếp (PK thách đấu, bước 5).
    */
   reincarnate = false;
+  /**
+   * Cờ thọ nguyên (mục 118, lát 2 #3349): `off` = KHÔNG đếm tuổi; `show` / `full` = đếm (tuổi trôi khi NGOÀI trấn, `tickWorld`). Mặc định `off`.
+   * `WorldRoom` đặt từ env `THO_NGUYEN`; bench / test đơn vị mặc định `off` nên tick không tốn gì. Lát 2 CHỈ đếm + hiện, KHÔNG hậu quả (chết già là đợt 3).
+   */
+  thoNguyen: LifeFlag = "off";
   /**
    * Trùm nhiều chiêu (mục 42, `systems/boss.ts`): bật thì trùm có bộ chiêu trong `BOSSES` dùng bộ thực thi mới (báo trước, giai đoạn, triệu hồi, cuồng nộ) thay cho đòn thường / đập đất / lao.
    * Mặc định TẮT (bản chạy thật không đổi cho tới khi dữ liệu thật của E và cân bằng của D xong); `WorldRoom` đặt từ `BOSS_MOVES` (`server/src/systems/boss-config.ts`).
@@ -456,6 +505,10 @@ export class World {
    * đường nóng không tốn gì). `WorldRoom` đặt từ `AMBUSH` (`server/src/systems/ambush-config.ts`); test đơn vị dựng bằng `createAmbushRuntime`.
    */
   ambush: AmbushRuntime | null = null;
+  /** Kỳ ngộ dọc đường (mục 121 B1); `null` = TẮT (mặc định). `WorldRoom` đặt từ `KY_NGO`. */
+  kyNgo: KyNgoRuntime | null = null;
+  /** Thế cục (mục 121 B2): `null` = cờ `THE_CUC` tắt. */
+  theCuc: TheCucRuntime | null = null;
   /**
    * Đấu trường chặn đường (mục 52, `systems/arena.ts`): có ở phòng ĐẤU TRƯỜNG (vé, đồng hồ trận, bầy kẻ địch), `null` ở mọi phòng thường. `WorldRoom.onCreate` đặt khi nhận vé; tắt
    * thì mọi hàm của `arena.ts` thoát ngay.

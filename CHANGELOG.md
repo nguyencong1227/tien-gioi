@@ -2,10 +2,58 @@
 
 Định dạng theo từng bản phát hành (thẻ `vX.Y.Z`). Số `#` là PR / issue trên GitHub.
 
-## [Chưa phát hành] — sau v0.7.4
+## [Chưa phát hành] — sau v0.7.5
+
+### Người chơi
+- **Nhiệm vụ Tĩnh tọa dưỡng khí tách hai bước (mục 129, #3465):** bước 1 — ngồi đả tọa đủ ba mươi giây; thời gian ngồi **cộng dồn**, đứng dậy giữa chừng không mất phần đã ngồi (kể cả trong trấn). Bước 2 — đạt Luyện Khí tầng 3 bằng cách nào cũng được; đánh quái thường cũng tăng tu vi nên không bắt ngồi chờ. Khi đang theo dõi nhiệm vụ này, game dẫn trong màn hình: câu ngắn nhắc cách ngồi khi vừa vào bước đả tọa, làm nổi nút Đả tọa, đếm "Đả tọa n/30 giây" khi đang ngồi, nhắc "ngồi tiếp cho đủ 30 giây" khi cử động giữa chừng (không mất phần đã đếm), báo "đánh quái cũng tăng tu vi" khi xong bước 1, và nhắc cách lên tầng khi thanh tu vi đầy. Gợi ý không khoá màn hình; bỏ theo dõi nhiệm vụ thì tắt hết. Trong CÙNG một phiên chơi, đã ngồi xong ở kiếp trước thì sang kiếp mới KHÔNG nhắc lại; tải lại trang ở kiếp sau thì gợi ý hiện lại.
+- Vì đòn giờ trúng hơn: trùm thế giới Thiên Hàn Vương nhiều máu hơn (x42), Thính Pháp Viên Vương đánh đau hơn (vẫn cần đội 3-4 người), tầng tinh anh thấp của Vô Nhai Uyên thưởng 205 Linh thạch (trước 220).
+- **Đánh thường và Kiếm khí trúng đúng chỗ hình chạm (mục 128, #3458):** máy chủ xét theo thân đang thấy của quái thay vì một vòng nhỏ quanh tâm, tính từ đúng chỗ lưỡi / luồng mọc ra; thách đấu dùng chung cách xét cho cả hai bên. Chiêu nón, tia, toả, lao, quanh người, đặt đất, sét lan cũng xét theo thân; đạn bay, vùng bền và đòn quái sửa ở lát sau.
+- **Đạn của quái bay ngang đầu, ngang người là trúng (mục 128, #3458):** đi ngang né đạn phải ra hẳn khỏi thân nhân vật đang thấy.
+- **Vùng, bẫy, hào quang và tượng cũng tính theo thân quái đang thấy (mục 128, #3458).**
+- **Chiêu bắn đạn cũng trúng đúng chỗ hình bay qua (mục 128, #3458):** đạn sượt vào thân quái hay đối thủ đang thấy là trúng.
+- **Thế cục, phần máy chủ (mục 121 B2, #3423; chỉ khi bật `THE_CUC`, mặc định tắt):** báo trước và báo lúc sự kiện diễn ra ở khung chat; huyết nguyệt (quái thường đánh đau hơn, rơi đồ nhiều hơn), thú triều (ba đợt quái ở rìa trấn, trấn vẫn an toàn) và bảo vật xuất thế (một thủ vệ ở vùng xa trấn). Đẩy lui thú triều hoặc hạ thủ vệ thì người góp đủ sát thương được thưởng tu vi và Linh thạch. Lễ hội mới chỉ có lời báo.
+- **Đoạt xá, sự kiện đầu tiên (#3407, #3408; chỉ khi bật `DOAT_XA`, mặc định tắt):** gặp tàn hồn muốn mượn xác, chuỗi tàn hồn trong nhẫn cũ và vài dấu hiệu mai phục; không mất kiếp.
+- **Thần thức và Đạo tâm ở bảng nhân vật (#3408; chỉ khi bật `DOAT_XA`):** phím C hiện hai chỉ số (tính cả nền theo cảnh giới).
+- **Kỳ ngộ dọc đường (mục 121, #3423; chỉ khi bật `KY_NGO`, mặc định tắt):** đã có 20 biến cố dọc đường đầu tiên (#3429); cờ đang tắt nên **người chơi chưa thấy đổi**. Khi bật: người đang rảnh thỉnh thoảng gặp một biến cố có lựa chọn, tối đa một lần mỗi 30 phút chơi; hộp nhỏ, không khoá di chuyển, có nút "Để sau". Lựa chọn "đánh" sinh một quái tàn hồn RIÊNG (chỉ người đó đánh được, chỉ nhắm người đó): thắng được thưởng; thua, bỏ đi hoặc quá giờ nhận kết cục thua nhưng KHÔNG mất kiếp (đứng dậy 30% khí huyết, hộ thể ngắn).
+
+- **Hiệu ứng đánh khớp tầm thật (N, #3458, QUYET_DINH_M3 mục 128):** đánh thường, kiếm khí và chiêu có hướng không còn vẽ xa hơn tầm đánh, rõ nhất khi đánh lên. Chiêu hình chuông, núi, bóng ma và vài chiêu nón, toả lớn cũng thu lại cho vừa tầm; tia, lao và đạn bay mảnh hơn, đúng bề ngang trúng đòn. Hơn hai mươi chiêu trước đây vẽ hụt (Sư Tử Hống, Liệt Diễm Chưởng...) nay vươn tới hết tầm. Sét giáng của Cửu Tiêu Thần Lôi, Thiên Lôi Cửu Giáng luôn đứng thẳng, bắn hướng nào cũng vậy.
+- **Đòn gần của trùm và quái vẽ tới đúng chỗ đánh trúng (N, #3458):** trước đây vệt đòn của trùm nằm gọn trong thân trùm trong khi người đứng ngoài vẫn mất máu; nay vệt vươn tới đúng tầm đánh của từng loài.
+- **Xem thử ngoại hình đúng dáng trong game (N, #3414):** khung xem thử ở tạo nhân vật, tủ ngoại trang, tiệm và Thợ Tóc dùng dáng đứng, đi mới thay cho dáng cũ.
+- **Dáng đứng, đi, chạy và ra chiêu đúng nhịp bản đã duyệt (N, #3414):** trước đây hình mới phát chậm theo nhịp bộ cũ (đi và chạy chậm hơn khoảng một phần ba, ra chiêu bị cắt giữa đòn); nay mỗi động tác chạy theo nhịp của gói hình.
+- **Tóc bạc dần theo tuổi (M, #3351, QUYET_DINH_M3 mục 118; chỉ thấy khi máy chủ bật `THO_NGUYEN`, mặc định tắt):** qua 60 %, 75 %, 90 % thọ thì tóc và râu bạc thêm một mức, người khác cũng thấy; lên cảnh giới thì tóc đen lại.
+- **Tên mục tiêu gọn hơn (M, QUYET_DINH_M3 mục 124, 125):** trên đầu mục tiêu chỉ còn tên, bỏ phần trăm máu; đang nhắm ai thì luôn thấy thanh máu của họ, kể cả khi đầy. Quái tinh anh bỏ dòng chữ "★ … tinh anh"; nhận ra bằng vòng sáng dưới chân (viền đậm hơn, rõ trên mọi nền đất) và thanh máu cam.
+- **Bản vẽ năm trùm Hàn Giao Lĩnh (M, #3434; đã duyệt, hiện trong game khi bản đồ có dữ liệu):** Ngư Nhân Thống Lĩnh, Trấn Uyên Giao, Hải Ca Ngư Cơ, Phúc Hải Giao, Giao Thủ Mộ (tên tạm), mỗi trùm 39 khung; ảnh mẫu ở `docs/screenshots/han-giao/`.
+- **Gói khung tĩnh cho mười loài Hàn Giao Lĩnh (I, #3478; chưa thấy trong game tới khi có dữ liệu và bản đồ):** năm quái thường và năm trùm đã duyệt có đủ khung đi, đánh, trúng đòn, gục, dùng khi bộ nhiều khung chưa tải xong.
+- **Bản vẽ bảy quái thường Hàn Giao Lĩnh (I, #3440; CHƯA vào game):** Hàn Sơn Quỷ, Cổ Ấn Linh, Trấn Môn Thạch Tướng, Bối Sơn Quy, Liệt Không Ưng đã duyệt (mục 127), hình đã vào bộ quái nhiều khung, chờ dữ liệu và bản đồ; Tiểu Hàn Giao, Thanh Lân Giao chờ duyệt. Mỗi con 39 khung; ảnh mẫu ở `docs/screenshots/han-giao/`.
+- **Liên Châu đã được tháo xích (J, #3538; mục 121; chờ duyệt, CHƯA vào game):** dáng thứ hai của giao nhân ở trại Hàn Giao Lĩnh (thẻ NPC-73, NPC-73-DT), dùng sau khi người chơi mở xiềng: không còn cọc và cùm tay, đứng thở và dâng châu tạ ơn, mỗi động tác 8 khung.
+- **Ba icon vật phẩm nhiệm vụ Hàn Giao Lĩnh (J, #3538; mục 121; chờ duyệt, CHƯA vào game):** Mảnh bia mộ rồng, Ngọc lam lệ, Vảy giao non (tên tạm; thẻ VP-274..276).
+- **Bản vẽ Động phủ (N, #3496; mục 121 B3; chờ duyệt, CHƯA vào game):** phòng riêng một người với bốn luống linh dược (trống / mọc / chín, cây non mỗi loài một dáng), rãnh nước có phiến đá bắc qua, rương cất đồ, đài bế quan (thẻ KC-42, KC-43) và Thạch Quản Sự (tên tạm), người giữ sổ dẫn vào, đứng thở 8 khung và giơ lệnh bài mở cửa đá 8 khung (thẻ NPC-72, NPC-72-DT).
+- **Bản vẽ bốn người ở trại Hàn Giao Lĩnh (J, #3426; chờ duyệt, CHƯA vào game):** Hàn Lão Cô, Đỗ Tam, Liên Châu, Mạc Hải (tên tạm), mỗi người đứng thở 8 khung và một động tác riêng 8 khung; thẻ NPC-68..71 trên trang duyệt.
+
+## [0.7.5] — 29/12/2026
+
+Giao thức **8 → 9** (`MIN_PROTOCOL_VERSION` giữ nguyên; không đổi `Dockerfile` / `docker-compose.yml`).
+
+- **Người chơi THẤY:** mười trấn và năm trạm yêu tộc thành khu dân cư thật có nhà cửa / tường rào / đồ lớn chặn đường (Lạc Hà, Uy Vân Kinh, Tuyết Đao Quan, Triều Khư, U Hồn Điện, Kiếm Trạch, Thiên Môn Hạ, Hàn Vân, Âm Sương, Hắc Phong; ai đứng trên chỗ mới chặn tự được dời ra ô trống gần nhất); 12 khoảnh khắc nhân vật + động tác đột phá cảnh giới; trạng thái có lợi trên người & huy hiệu đủ 9 hệ; 11 bản đồ + 25 trùm còn lại có tranh riêng; hiệu ứng vật đứng không nằm ngang; nối lại mạng không kẹt & qua cổng không báo đỏ mất kết nối; ngoại trang đợt 1 đủ toàn bộ các ô (`#2003`: thêm 16 đôi hài `boots_*` `1 → 17`, 30 khuôn mặt `13–42` từ `12 → 42`, và 8 vũ khí lô 1 từ `4 → 12` `#3387`); giảm mạnh cỡ gói tải JS (`-30,97 KB` gzip) và nhẹ ~10 MB bộ nhớ nền bậc Cao.
+- **Người chơi KHÔNG thấy (mặc định TẮT / chờ duyệt):** vùng ẩn Hàn Mai Lư (`HIDDEN_ZONE_SECRET`), thọ nguyên đợt 1 (mặc định `THO_NGUYEN=off`), hình đoạt xá (chưa nối vào game), trùm thế giới theo giờ (`WORLD_BOSS=off`), các mục ghi "chờ duyệt".
+- **Lưu ý triển khai & thứ tự phát hành (QUAN TRỌNG):**
+  1. **Nâng máy chủ TRƯỚC khi phát APK mới (`#3201`, `#3380`):** APK Android không còn đóng gói `packs/nhac/` (~35 MB), nhạc tải từ máy chủ qua CORS chỉ đọc `/packs/nhac` + `origin-guard`. Nếu phát APK trước khi máy chủ có đường CORS `/packs/nhac`, app Android sẽ không tải được nhạc tệp và rơi về nhạc tổng hợp.
+  2. **Giao thức 8 → 9 (`#3175`):** 10 trấn và năm trạm yêu tộc đổi sang khu dân cư nên cập nhật máy chủ và client web cùng lúc (client cũ đoán va chạm cũ ở chỗ nhà / tường sẽ bị giật về; `MIN_PROTOCOL_VERSION` giữ nguyên trừ khi người dùng quyết chặn bản cũ).
+  3. **Bản chạy thật giữ nguyên mọi cờ** `.env.production` (chỉ đổi `TIEN_GIOI_TAG` khi người dùng đồng ý phát hành).
+- **Kiểm sau cùng ở đúng commit phát hành:** CI và `e2e.yml` đầy đủ (xem PR phát hành).
+- **Bằng chứng kiểm trước bản kế (`#3396`, đo trên `main` `d72879e0b` / `cc3e516a7`):**
+  - CI `main` (`cc3e516a7`): XANH — lượt `52300093180`.
+  - `npm run check:budget`: XANH — Tổng JS `568,37 / 600 KB` (dư `31,63 KB`), khởi động `175,74 / 220 KB`, `map-files 42,50 / 48 KB`, `ui-panels 42,51 / 45 KB`, `ui-sect-panel 9,49 / 11 KB`.
+  - `npm run leak:test`: XANH — Textures `633 -> 633` (VRAM `31,40 MB`), GameObjects `316 -> 321`, Heap `62,2 -> 63,7 MB` (`+2,36% <= 10%`).
+  - `soak` 10 phút nhiều bản đồ (`100` bot `--m7 --boss --sect`): XANH (`0` rớt bot, VmRSS `201,94 -> 210,47 -> 211,39 MB`, tăng sau warmup `+0,92 MB`, dốc `+0,14 MB/phút`, tick p95 TB `1,13 ms` / max `1,38 ms`, `0` overrun, loop lag p99 `52,6 ms`, WS TB `102 B/tick` / p95 `150 B/tick`, `0` lỗi `kiem-save`, `4/4` chiêu trùm `93` lượt, `935` lượt qua cổng phủ đủ `15/15` bản đồ + bí cảnh).
+  - `e2e.yml` đầy đủ trên `main` (`cc3e516a7`): XANH **8/8 shard** — lượt `52301948574` (`18m35s–26m16s`).
 
 ### Người chơi
 
+- **Thêm ngoại trang (G; #2999, #3400, #3401, #3403):** 30 kiểu tóc (mã 15–44) và 16 vũ khí ngoại hình (mã 16–31) mua được ở cửa hàng; sửa mô tả 12 món cho khớp hình.
+- **Ngoại trang đợt 1 đủ mọi ô (G, E, I, A; #2003, #2999, #3314, #3316, #3387):** thêm 16 đôi hài `boots_*` (`1 → 17`), 30 khuôn mặt `13–42` (`12 → 42`), 8 vũ khí ngoại hình lô 1 (`4 → 12`) — tổng cộng thêm 54 mục mới so với `v0.7.4` — và cập nhật danh mục ngoại trang đợt 1 (`176` mục không `retired`).
+- **Tối ưu dung lượng tải JS và APK Android (C, #3388, #3389, #3201, #3380):** thu hẹp thêm phân hệ Phaser không dùng (`disablePreFX`/`disablePostFX`, bỏ 14 shader FX, toán 3D, trình đọc Tiled/CSV/Impact, `DynamicTexture`, `KeyboardManager`) giảm tổng JS từ `598,83` xuống `568,37 KB` (`-30,97 KB`, giữ nguyên đường lùi Canvas2D đã kiểm toàn luồng ở `#3392`); APK Android bỏ `packs/nhac/` (~35 MB), tải nhạc theo bản đồ từ máy chủ qua CORS chỉ đọc và lùi êm về nhạc tổng hợp khi mất mạng.
+- **Nối lại không còn kẹt khi mạng đổi (A, #3161):** yêu cầu nối lại rơi vào kết nối đã chết nay bị bỏ sau 8 giây, trước đây sáu yêu cầu như vậy làm việc nối lại đứng tới hết thời gian giữ chỗ.
 - **Chiêu trùm có vật đứng không còn nằm ngang (I, #3337):** đội tượng binh của Ngũ Tổ Tàn Trận, hàng vây của Giao Hoàng và rừng tre của Bạch Sát Hổ Vương giữ dáng đứng khi trùm đánh lên hoặc xuống; đánh chéo thì nghiêng nhẹ hơn trước.
 - **Hiệu ứng vật đứng không còn nằm ngang (N, dữ liệu của I, #3332):** mười ba chiêu vẽ một vật có trên có dưới (nến, chuông, sóng, núi, rắn...) giữ hình đứng thẳng khi đánh lên, xuống hoặc chéo; đánh sang trái thì lật ngang.
 - **Trạng thái có lợi hiện trên người, dấu hệ có hình riêng (N, #2944, QUYET_DINH_M3 mục 116):** hộ thể, tăng tốc, hồi phục, hộ đạo, cường lực, vận khí, phù tốc chiêu và phù chín hệ có hình động quanh nhân vật của mình; dấu hệ trên đầu quái là đĩa màu có hình của hệ. Ô chữ ở góc màn hình giữ nguyên; bậc Thấp như cũ.
@@ -18,10 +66,27 @@
 - **Lạc Hà Trấn và Uy Vân Kinh thành khu dân cư thật (J, M, N, A; #3175, QUYET_DINH_M3 mục 114, 115):** bỏ sân tròn. Lạc Hà là trấn ven suối có cầu, phố chợ, quảng trường với đài thử linh căn, dược đường và vườn thuốc; Uy Vân là hoàng thành tường đỏ, đại lộ dẫn lên Trấn thủ điện, lầu đấu giá ba tầng. Nhà và tường chặn đường, che người thì mờ đi; NPC đứng đúng chỗ làm việc của mình. Ai thoát game ở chỗ nay là nhà hay tường thì được dời ra chỗ trống gần nhất. Giao thức 8 -> 9 (`MIN_PROTOCOL_VERSION` giữ nguyên): cập nhật máy chủ và client cùng lúc.
 - **Vùng ẩn Hàn Mai Lư có hình riêng (J, #2655, #2663; người dùng duyệt 27/12, QUYET_DINH_M3 mục 117):** lư tranh giữa rừng mai cổ và tùng phủ tuyết, thạch thất sàn băng có trận đồ và đài truyền thừa; năm khe đá ở Hàn Vân Lĩnh trông giống hệt nhau. Chân vách băng có tuyết và băng vụn dồn lại. Chết trong vùng ẩn là mất kiếp (mục 98). Vùng chỉ mở khi máy chủ có `HIDDEN_ZONE_SECRET`.
 - **Tám trấn nữa thành khu dân cư (J, M, A; #3175, QUYET_DINH_M3 mục 117):** Tuyết Đao Quan, Triều Khư, Vọng Quan (U Hồn Điện), Tiểu Phong Quan (Kiếm Trạch), Thiên Môn Hạ, Hàn Vân, Âm Sương và Hắc Phong bỏ sân tròn, mỗi nơi có tường rào, nhà cửa và chỗ làm việc riêng của NPC. Nhà và tường chặn đường như ở Lạc Hà. Giao thức vẫn là 9 (bản 9 chưa phát hành).
+- **Năm trạm yêu tộc thành khu dân cư (M, J; #3176, QUYET_DINH_M3 mục 114, 115; người dùng duyệt 29/12, mục 120):** trạm Mị Ảnh (cáo), Hương Hỏa (rắn), Thệ Ấn (gấu), Tranh Cường (hổ) và Thính Kinh (vượn) bỏ sân tròn; nhà, cổng và rào của mỗi trạm mang dáng của tộc đó. Nhà, tường và đồ to (lò rèn, hoả đàn, chuông, bàn, giá...) chặn đường, đi sau nhà thì nhà mờ đi; NPC đổi chỗ đứng. Giao thức vẫn là 9 (bản 9 chưa phát hành).
 - **Tên NPC trong trấn luôn đọc được (J, #3363):** tên, chức danh và dấu nhiệm vụ không còn bị mái cổng, quầy hàng, bia đá đứng trước che mất chữ. Dây đèn, dây cờ, giàn phơi, giá binh khí có bóng ở từng chân thay vì một vệt bóng trơ giữa khoảng trống.
 - **Không còn đi xuyên đồ to trong trấn (J, #3363):** lò rèn, lò đan, sạp hàng, bàn, bia, trống, chuông, hoả đàn, giá binh khí... ở mười trấn nay chặn đường; cột đèn, cờ và dây treo vẫn đi qua được. Ai đang lưu vị trí trên chỗ mới chặn thì được dời ra ô trống gần đó. Vũng nước một ô khó thấy ở Hàn Vân thành nền thường.
+- **Lối ra vào năm trấn liền mạch hơn (J, #3366):** cổng bắc U Hồn Điện không còn cây chắn nửa lối đi; đường đất ở cổng Lang Hoang, Lạc Hà nối khớp với cổng; bỏ mảng đất thừa cạnh cổng Uy Vân và cây che cổng dịch chuyển Triều Khư.
 - **Đảo bay Thiên Môn Hạ ở bậc đồ hoạ Thấp nhìn gọn hơn (J, #2964):** chỉ còn một hàng đá quanh sân đứng được, phía sau là nền tuyết, không còn cả mảng đá giống hệt nhau xếp lưới trên hồ.
+- **Nhẹ bộ nhớ hơn ở bậc đồ hoạ Cao (N, #3373):** nền tự nhiên thôi giữ một bản chép điểm ảnh không ai dùng, bớt khoảng 10 MB bộ nhớ khi chơi; hình không đổi.
 - **Qua cổng không còn báo "Mất kết nối, đang nối lại..." (N):** đổi bản đồ chỉ hiện màn chuyển cảnh; dòng báo đỏ chỉ dành cho lúc rớt mạng thật.
+
+### Máy chủ
+
+- **Lưu toạ độ khi qua cổng / rời bí cảnh không còn kẹt sát tường (A, #3383):** `WorldRoom.persist(at)` đi qua `savePos` trên bản đồ đích thay vì làm tròn thô, tránh điểm `safeSpot` sát tường thành `pos_blocked`.
+- **Thọ nguyên đợt 1 — khung dữ liệu, giao diện bảng nhân vật và tài liệu thiết kế (A, E, G, M; #3342, #3340, #3341, #3348, #3350, #3351, `Refs #3349`; người chơi CHƯA thấy đổi, mặc định tắt):** chốt thiết kế `docs/THIET_KE_THO_NGUYEN.md`, bảng tuổi / thọ / tốc độ ở `shared/src/tho-nguyen.ts`, đo giờ ngoài trấn `docs/THO_NGUYEN_SO_DO.md`, bảng nhân vật phía client hiện tuổi & ghi chú "tuổi không trôi trong trấn" khi có tin từ máy chủ, và hàm tính màu tóc bạc 3 mức (lát máy chủ `#3377` chưa merge).
+- **Chặn đường và trùm nhường đường khu dân cư (J, #3104, #3357, #3358):** bãi sinh quái và điểm phục kích không đè lên nhà cửa / đồ lớn ở mười trấn mới.
+
+### Công cụ & kiểm thử
+
+- **Tự dựng lại `client/dist` trong kịch bản E2E (C, #3385, #3386):** `ensureClientDist` / `inspectClientDist` ở `server/scripts/e2e-kit.ts` tự dựng khi thiếu hoặc cũ hơn mã nguồn (`client/` + `shared/`), bỏ qua khi đã mới.
+- **Kiểm đường lùi Canvas2D toàn luồng chơi thật (C, #3392, #3395):** mở rộng `e2e:canvas2d` chạy máy chủ Colyseus thật với `--disable-3d-apis` (vào game, đánh quái `J`/`K`, 4 dáng `warn` + `bolt`, 6 bảng UI gồm Bản đồ lớn, đổi bản đồ `lac_ha -> hac_phong`, 0 lỗi console, mọi khung không trống).
+- **Chia 2 shard cho bậc `high` của `perf-scenery.yml` & `perf-gate` báo chỉ số JS cặp cảnh quan dạng cảnh báo (C, #3374, #3376, #3378, #3379):** mỗi shard `high` hoàn thành `21–30` phút (dư ~30 phút so với trần 60 phút), gộp artifact đủ 16/16 cặp (96 lượt); giữ cứng draw call / hạt / emitter / heap.
+- **Nén lớp ô bản đồ Tiled trong gói client (M, #3176, #3367):** `compact-map-tiles` giảm chunk `map-files` từ `48,14` xuống `42,50 / 48 KB`.
+- **Chẩn đoán test chập chờn CI (F, #3161, #3330, #3384, #3390):** thêm đo page-clock cho Ca 6 `e2e-nhip-tim` và thông báo chẩn đoán chi tiết cho `fledViaProgress` ở `quest-walk-kit.test.ts`.
 
 ## [0.7.4] — 27/12/2026: chân dung NPC mới, nền đăng nhập và thẻ bản đồ vẽ lại, nhân vật tám hướng, âm thanh mới
 

@@ -25,6 +25,7 @@ import { HU_LUYEN_HU } from "./hu-luyen-hu.mjs";
 import { HU_LUYEN_HU_2 } from "./hu-luyen-hu-2.mjs";
 import { HU_MOC } from "./hu-moc.mjs";
 import { HU_NHAP_MON } from "./hu-nhap-mon.mjs";
+import { huyenBangChiU, TIA_KHUNG } from "./hu-tia-2.mjs";
 import { HU_THO } from "./hu-tho.mjs";
 import { HU_THUY_HOA } from "./hu-thuy-hoa.mjs";
 import { HU_VO_SAC } from "./hu-vo-sac.mjs";
@@ -445,6 +446,15 @@ export const HU_TU_LAM = {
     he: "bang",
     chu_thich:
       "Huyền Băng Chỉ (Băng, line): 5 khung 96x32 neo người dùng (2, 16) hướng phải: tụ ở đầu ngón, mũi băng đâm tới, tinh thể mọc hai bên, vỡ mảnh, bụi tuyết",
+    u: {
+      ...TIA_KHUNG,
+      so_khung: 8,
+      ten: "vẽ lại vừa vùng trúng",
+      ngay: "2026-12-29",
+      ve: huyenBangChiU,
+      chu_thich:
+        "Vẽ lại cho phủ hết tầm (lõi bản T tới chừng hai phần ba) và vừa bề ngang trúng đòn: hàn khí dồn ra đầu ngón thành ngọn thương băng, tinh thể mọc ngả theo mũi, ba vòng băng trắng khép lại rồi vỡ vụn",
+    },
   },
   "HU-02": {
     hinh: "self",
@@ -485,6 +495,7 @@ export const HU_TAT_CA = Object.fromEntries([
     {
       ...HINH[v.hinh],
       chu_thich: v.chu_thich,
+      ...(v.u && { u: v.u }),
       ngay: HU_NGAY,
       khung: (k) => veHieuUng(v.hinh, v.he, k),
     },

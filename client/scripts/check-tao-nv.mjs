@@ -5,6 +5,7 @@
 //   2. Cờ BẬT + có gói (máy tính, giảm chuyển động để khung ổn định): bảng có mặt ở cả hai màn (chế độ cũ, tạo đạo hiệu); canvas có hình; bước lựa chọn đổi chữ + hình + ghi `tg.pendingLook`, quay về
 //      mặc định thì xoá khoá; xoay bốn hướng đổi hình và vòng lại đúng hình cũ; Đi bộ / Đứng yên; đổi sang Nữ vẽ lại các hàng + hình và khoá nhất quán; 0 lỗi trang.
 //   3. Cờ BẬT + THIẾU gói: chữ "Chưa có hình xem trước" hiện sau vài giây, các nút chọn VẪN dùng được và vẫn lưu.
+//      Chỉ thiếu gói bản 2 thì lùi về bản 1; đủ hai gói thì dáng khác bản 1 (mục 122).
 //   4. Điện thoại (390x844 và 320x568, chạm thật): bảng nằm gọn ngang, nút >= 40 px, chạm đổi được lựa chọn.
 //   npm run e2e:tao-nv -w server   (hoặc: node client/scripts/check-tao-nv.mjs [--url <client đang chạy sẵn>] [--shots <thư mục ảnh>] [--slow-frame <ms>])
 //   Phục vụ `client/dist` bằng máy chủ tĩnh của chính script (`dist-url.mjs`): chạy `npm run build -w client` trước (hoặc truyền --url).
@@ -19,7 +20,7 @@ import { makeCentre, makeFrames } from "./chrome-frames.mjs";
 import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const ART_DIR = path.resolve(here, "../public/assets/avatar/40x52");
+const ART_DIR = path.resolve(here, "../public/assets");
 const argOf = (name, dflt) => {
   const i = process.argv.indexOf(name);
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : dflt;
@@ -45,17 +46,22 @@ try {
   let nextId = 1;
   const pending = new Map();
   let pageErrors = 0;
-  let servePack = true;
+  /** Gói nào còn phục vụ (thiếu tên = giả gói không có trên máy chủ). */
+  let serve = ["avatar", "avatar-v2"];
   let packRequests = 0;
+  let askedPacks = new Set();
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
     if (msg.method === "Runtime.exceptionThrown") pageErrors++;
     if (msg.method === "Fetch.requestPaused") {
       const { requestId, request } = msg.params;
-      const m = /\/assets\/avatar\/40x52\/([A-Za-z0-9._-]+)$/.exec(new URL(request.url).pathname);
+      const m = /\/assets\/(avatar|avatar-v2)\/40x52\/([A-Za-z0-9._-]+)$/.exec(
+        new URL(request.url).pathname,
+      );
       packRequests++;
-      const file = m ? path.join(ART_DIR, m[1]) : "";
-      if (servePack && m && fs.existsSync(file)) {
+      if (m) askedPacks.add(m[1]);
+      const file = m ? path.join(ART_DIR, m[1], "40x52", m[2]) : "";
+      if (m && serve.includes(m[1]) && fs.existsSync(file)) {
         const body = fs.readFileSync(file).toString("base64");
         const type = file.endsWith(".json") ? "application/json" : "image/png";
         void send("Fetch.fulfillRequest", {
@@ -97,7 +103,9 @@ try {
   // Gói đã build có service worker (`sw.js`): bỏ qua để mọi yêu cầu đi qua mạng (Fetch.* thấy được) như nhau ở mọi lượt chạy
   await send("Network.enable");
   await send("Network.setBypassServiceWorker", { bypass: true });
-  await send("Fetch.enable", { patterns: [{ urlPattern: "*/assets/avatar/*" }] });
+  await send("Fetch.enable", {
+    patterns: [{ urlPattern: "*/assets/avatar/*" }, { urlPattern: "*/assets/avatar-v2/*" }],
+  });
   // khung giữ chỗ của bảng (nạp lười ở chunk ui-panels, #2658): ghi chiều cao của khung ĐANG HIỆN ngay lúc nó được chèn (trước khi chunk về)
   await send("Page.addScriptToEvaluateOnNewDocument", {
     source:
@@ -113,6 +121,7 @@ try {
       "window.__isOldPage = true; try { localStorage.removeItem('tg.pendingLook'); localStorage.removeItem('tg.pendingGender'); } catch (e) {} 0",
     );
     packRequests = 0;
+    askedPacks = new Set();
     await send("Page.navigate", { url: `${BASE_URL}/?${query}` });
     const ready = await waitUntilTrue(
       () =>
@@ -220,7 +229,7 @@ try {
     deviceScaleFactor: 1,
     mobile: false,
   });
-  servePack = true;
+  serve = ["avatar", "avatar-v2"];
   await load("avatar=cu&debug=1");
   const off = await J(
     "({ panels: document.querySelectorAll('.look-pick').length, radios: document.querySelectorAll('#login-gender input[type=radio]').length })",
@@ -516,7 +525,7 @@ try {
 
   // ---------------- 3. Thiếu gói ----------------
   console.log("\n--- 3. cờ BẬT + THIẾU gói ---");
-  servePack = false;
+  serve = [];
   await load("avatar=lop&debug=1");
   const noteShown = await waitUntilTrue(async () => (await probe()).noteShown === true, 15000, 300);
   check(noteShown, "hiện chữ 'Chưa có hình xem trước' sau vài giây");
@@ -532,8 +541,32 @@ try {
   await shot("tao-nv-3-thieu-goi.png");
   check(pageErrors === 0, `0 lỗi trang (${pageErrors})`);
 
+  // ---------------- 3b. Chỉ thiếu gói bản 2: xem thử lùi về bản 1 ----------------
+  console.log("\n--- 3b. chỉ thiếu gói hình bản 2 ---");
+  serve = ["avatar"];
+  await load("avatar=lop&debug=1");
+  check(await settled(), "vẫn có hình (gói bản 1)");
+  check(askedPacks.has("avatar"), "đã xin gói bản 1");
+  const cu = (await probe()).hash;
+
+  // ---------------- 3c. Đủ gói: dáng của bản 2 ----------------
+  console.log("\n--- 3c. đủ hai gói: xem thử dùng dáng mới như trong game (mục 122) ---");
+  serve = ["avatar", "avatar-v2"];
+  await load("avatar=lop&debug=1");
+  check(
+    await waitUntilTrue(
+      async () => {
+        const q = await probe();
+        return q.opaque > 0 && q.hash !== cu;
+      },
+      15000,
+      300,
+    ),
+    "hình khác hình của gói bản 1",
+  );
+  check(pageErrors === 0, `0 lỗi trang (${pageErrors})`);
+
   // ---------------- 4. Điện thoại ----------------
-  servePack = true;
   for (const [w, h] of [
     [390, 844],
     [360, 640],

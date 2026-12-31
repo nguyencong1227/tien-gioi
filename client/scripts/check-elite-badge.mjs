@@ -1,12 +1,12 @@
 /* global console, process, Buffer */
 // Kiểm DẤU HIỆU TINH ANH (M7.3 bước 6, A #651; `Monster.elite` uint8 = 1, client `client/src/elite.ts` + `WorldScene.setMonsterElite`) trong Chrome THẬT (`?skills=mock`, không cần máy
 // chủ): đặt `elite = 1` lên quái trong state giả rồi đo DOM, đối tượng Phaser và ĐIỂM ẢNH THẬT, ở bốn khung nhìn:
-//  - tinh anh: chữ "★ <tên> tinh anh" màu vàng trên đầu, vầng sáng cam dưới chân (dưới sprite), thanh máu to hơn màu cam LUÔN hiện kể cả khi đầy; quái thường bên cạnh KHÔNG có gì
-//    trong số đó (không nhãn, không vầng sáng, thanh máu ẩn khi đầy);
+//  - tinh anh: KHÔNG có chữ trên đầu (mục 125), vầng sáng cam dưới chân (dưới sprite), thanh máu to hơn màu cam LUÔN hiện kể cả khi đầy; quái thường bên cạnh KHÔNG có gì
+//    trong số đó (không vầng sáng, thanh máu ẩn khi đầy); vòng sáng nổi rõ trên cỏ, đất, đá lát, cát ở bậc Thấp và Cao;
 //  - điểm ảnh: vùng quanh tinh anh có thêm nhiều điểm vàng cam so với lúc chưa là tinh anh (thấy từ xa), vùng quanh quái thường thì không;
 //  - bản đồ lớn: thoi cam viền trắng cho từng tinh anh (đè lên chấm đỏ), quái thường chỉ có chấm đỏ; chú giải có mục "Tinh anh";
-//  - nút Mục tiêu ghi "<tên> tinh anh" khi khoá tinh anh, tên thường khi khoá quái thường;
-//  - bỏ cờ tinh anh (`elite = 0`): nhãn / vầng sáng / thanh máu về như quái thường, không để rác;
+//  - nút Mục tiêu ghi "<tên> tinh anh" khi khoá tinh anh, tên thường khi khoá quái thường; nhãn trên vòng đánh dấu chỉ ghi tên loài;
+//  - bỏ cờ tinh anh (`elite = 0`): vầng sáng / thanh máu về như quái thường, không để rác;
 //  - gợi ý "nên đi đội" (mục 22.2): toast "★ <tên> tinh anh: nên đi đội." đúng MỘT lần mỗi loài (bật / tắt cờ lại không nhắc lần nữa), KHÔNG nhắc khi đang đi đội và vẫn nhắc loài đó
 //    khi rời đội; chú giải bản đồ ghi "nên đi đội";
 //  - không tạo đối tượng mới mỗi khung (số con của container đứng yên); vầng sáng nhịp theo sóng chung, giảm chuyển động thì đứng yên; 0 lỗi JS.
@@ -32,6 +32,8 @@ const argOf = (name, dflt) => {
 };
 if (!fs.existsSync(path.join(DIST, "index.html")))
   throw new Error("Chưa có client/dist: chạy `npm run build -w client` trước.");
+/** Nền đất đi được để đo vòng sáng (`T` ở shared/src/map.ts). */
+const TILE_NAMES = { 0: "cỏ", 2: "đất", 6: "đá lát", 7: "cát" };
 const MIMES = {
   ".html": "text/html; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
@@ -132,10 +134,11 @@ try {
   await send("Runtime.enable");
   await send("Page.enable");
   let scriptId = null;
-  const setStorage = async (reduced) => {
+  // Nhắm thủ công: chế độ Tự động nhắm luôn con gần nhất, con đang nhắm thì hiện thanh máu cả khi đầy (mục 124) nên lẫn với ca "quái thường ẩn thanh"
+  const setStorage = async (reduced, tier = "high") => {
     if (scriptId) await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: scriptId });
     const r = await send("Page.addScriptToEvaluateOnNewDocument", {
-      source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');${reduced ? "localStorage.setItem('tg_reduced_motion','1')" : "localStorage.removeItem('tg_reduced_motion')"}}catch(e){}${slowFrameSource(slowFrameMs())}`,
+      source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','${tier}');localStorage.setItem('tg_aim_mode','manual');${reduced ? "localStorage.setItem('tg_reduced_motion','1')" : "localStorage.removeItem('tg_reduced_motion')"}}catch(e){}${slowFrameSource(slowFrameMs())}`,
     });
     scriptId = String(r.result?.identifier ?? "");
   };
@@ -230,20 +233,14 @@ try {
     );
     await until(async () => {
       const [x, y] = [await ent("e1"), await ent("e2")];
-      return Boolean(
-        x.label && y.label && x.aura?.visible && y.aura?.visible && x.barShown && y.barShown,
-      );
+      return Boolean(x.aura?.visible && y.aura?.visible && x.barShown && y.barShown);
     });
     await until(async () => (await J("window.__eliteToasts")).length >= 2);
     await frames(4); // quái thường (n1) có thời gian để lộ nếu bị đổi nhầm
     const b = { e1: await ent("e1"), e2: await ent("e2"), n1: await ent("n1") };
     check(
-      b.e1.label?.text === "★ Hôi Lang tinh anh" && b.e2.label?.text === "★ Cốt Tượng tinh anh",
-      `nhãn trên đầu: "${b.e1.label?.text}" / "${b.e2.label?.text}"`,
-    );
-    check(
-      b.e1.label?.color === "#ffd76a" && b.e1.label?.visible === true,
-      `nhãn màu vàng (${b.e1.label?.color}) và hiện`,
+      b.e1.label === null && b.e2.label === null,
+      "KHÔNG có chữ trên đầu tinh anh (mục 125): chỉ vòng sáng và thanh máu",
     );
     check(
       b.e1.aura?.visible === true &&
@@ -343,16 +340,26 @@ try {
     });
     check(
       !c.e1.label && c.e1.aura?.visible === false && !c.e1.barShown && !c.e1.elite,
-      "bỏ cờ tinh anh: nhãn bị dọn, vầng sáng ẩn, thanh máu ẩn lại",
+      "bỏ cờ tinh anh: vầng sáng ẩn, thanh máu ẩn lại",
     );
     // Nút Mục tiêu
     await evalJs(`(() => { window.__scene.state.monsters.get("e1").elite = 1; return 1; })()`);
-    await until(async () => (await ent("e1")).label?.text === "★ Hôi Lang tinh anh");
+    await until(async () => (await ent("e1")).aura?.visible === true);
     const targetText = async (id) => {
       await evalJs(`window.__scene.setLockedTarget(${JSON.stringify(id)}); 0`);
       return evalJs(`document.getElementById("btn-target-label")?.textContent ?? ""`);
     };
     const tElite = await targetText("e1");
+    // nhãn trên vòng đánh dấu: chỉ tên loài, không "tinh anh", không % (mục 124, 125)
+    let info = "";
+    await until(
+      async () =>
+        (info = await evalJs(
+          `(() => { const t = window.__scene.targetInfo; return t?.visible ? t.text : ""; })()`,
+        )) === "Hôi Lang",
+      5000,
+    );
+    check(info === "Hôi Lang", `nhãn khi nhắm tinh anh chỉ ghi tên loài: "${info}"`);
     const tNormal = await targetText("n1");
     await evalJs("window.__scene.setLockedTarget(null); 0");
     check(
@@ -370,7 +377,7 @@ try {
         { name: "Đồng đội thử", realm: 1, tier: 1, hp: 10, maxHp: 10, x: sc.predX + 50, y: sc.predY } ] });
       return 1; })()`);
     await spawn("e3", "ho", -60, 130, ", elite: 1");
-    await until(async () => (await ent("e3"))?.label?.text === "★ Hắc Hổ tinh anh");
+    await until(async () => (await ent("e3"))?.aura?.visible === true);
     await frames(8);
     const inParty = await J("window.__eliteToasts");
     check(inParty.length === 2, `đang đi đội: không nhắc loài mới (${inParty.length} toast)`);
@@ -394,18 +401,91 @@ try {
       Math.max(...scales) - Math.min(...scales) > 0.02,
       `vầng sáng nhịp theo sóng chung (scale ${Math.min(...scales).toFixed(3)} - ${Math.max(...scales).toFixed(3)})`,
     );
-    // chấm trạng thái nằm cao hơn nhãn khi tinh anh có hiệu ứng (giống trùm): không lỗi, vẫn vẽ
+    // tinh anh có trạng thái: vẫn vẽ, bằng chấm hoặc bằng hình TR (bậc Cao thay chấm ngay khi tờ hình nạp xong)
     await evalJs(`(() => { window.__scene.state.monsters.get("e1").fx = 1; return 1; })()`);
-    let pips = null;
+    let mark = null;
     await until(async () => {
-      pips = await J(`window.__scene.monsterPips("e1")`);
-      return pips && pips.n >= 1 && pips.visible;
+      mark = await J(
+        `{ pips: window.__scene.monsterPips("e1").n, tr: window.__scene.trLayer.alive }`,
+      );
+      return mark.pips + mark.tr >= 1;
     });
     check(
-      pips && pips.n >= 1 && pips.visible,
-      `tinh anh có huy hiệu trạng thái: vẫn vẽ (${JSON.stringify(pips)})`,
+      mark.pips + mark.tr >= 1,
+      `tinh anh có trạng thái: vẫn vẽ (${mark.pips} chấm, ${mark.tr} hình)`,
     );
     await evalJs(`(() => { window.__scene.state.monsters.get("e1").fx = 0; return 1; })()`);
+  }
+
+  // Vòng sáng là dấu hiệu DUY NHẤT (mục 125): phải nổi trên mọi nền đất, cả bậc Thấp. Đo ở pha MỜ NHẤT của nhịp, giấu thân quái, so ảnh có và không có vòng.
+  for (const tier of ["low", "high"]) {
+    console.log(`\n--- vòng sáng trên từng nền đất, bậc ${tier} ---`);
+    await setStorage(false, tier);
+    await open(1280, 720, false);
+    const spots =
+      await J(`(() => { const m = window.__scene.map, W = m.worldW / 32, H = m.worldH / 32, out = {};
+      // lượt đầu chỉ nhận chỗ thoáng (vật cản phía trước sẽ che vòng), lượt sau lấp nền còn thiếu
+      for (const clear of [true, false]) for (let y = 12; y < H - 12; y++) for (let x = 21; x < W - 21; x++) {
+        const t = m.tileAt(x, y);
+        if (!(t in ${JSON.stringify(TILE_NAMES)}) || out[t]) continue;
+        let ok = true;
+        for (let j = -1; j <= 1; j++) for (let i = -2; i <= 2; i++) ok &&= m.tileAt(x + i, y + j) === t;
+        for (let j = -1; clear && j <= 4; j++) for (let i = -3; i <= 3; i++) ok &&= !m.isBlockedPx((x + i) * 32 + 16, (y + j) * 32 + 16);
+        if (ok) out[t] = [x * 32 + 16, y * 32 + 16];
+      }
+      return out; })()`);
+    check(
+      Object.keys(TILE_NAMES).every((t) => spots[t]),
+      `bản đồ có đủ nền để đo: ${Object.keys(spots).map((t) => TILE_NAMES[t])}`,
+    );
+    await evalJs(
+      `(() => { Object.defineProperty(window.__scene, "auraWave", { get: () => 0, set() {} }); return 1; })()`,
+    );
+    for (const [t, [x, y]] of Object.entries(spots)) {
+      await evalJs(`(() => { const sc = window.__scene; sc.predX = ${x} - 200; sc.predY = ${y}; sc.cameras.main.centerOn(${x}, ${y});
+        sc.state.monsters.set("v${t}", { kind: "lang", x: ${x}, y: ${y}, angle: 0, hp: 100, maxHp: 100, fx: 0, elite: 1 }); return 1; })()`);
+      await until(async () => (await ent(`v${t}`))?.aura?.visible === true);
+      const ring = (on) =>
+        evalJs(
+          `(() => { const e = window.__scene.monsters.get("v${t}"); e.sprite.setVisible(false); e.eliteAura.setVisible(${on}); e.eliteRing.setVisible(${on}); return 1; })()`,
+        );
+      await ring(false);
+      await frames(3);
+      await grab("ringOff");
+      await ring(true);
+      await frames(3);
+      const info = await grab("ringOn");
+      // 48 hướng quanh vòng: hướng nào có điểm ảnh lệch màu >= 90 (khoảng cách RGB) so với nền không vòng thì tính là thấy
+      const seen =
+        await evalJs(`(() => { const a = window.ringOff, b = window.ringOn, e = window.__scene.monsters.get("v${t}"), au = e.eliteAura;
+        const k = ${info.w / info.wvw}, cx = (e.root.x - ${info.wvx}) * k, cy = (e.root.y + au.y - ${info.wvy}) * k; let n = 0;
+        for (let i = 0; i < 48; i++) { const q = (i / 48) * Math.PI * 2; let best = 0;
+          for (let d = -5; d <= 2; d++) {
+            const px = Math.round(cx + Math.cos(q) * (au.width / 2 + d) * k), py = Math.round(cy + Math.sin(q) * (au.height / 2 + d) * k), o = (py * ${info.w} + px) * 4;
+            best = Math.max(best, Math.hypot(a[o] - b[o], a[o + 1] - b[o + 1], a[o + 2] - b[o + 2]));
+          }
+          if (best >= 90) n++; }
+        return n / 48; })()`);
+      check(
+        seen >= 0.9,
+        `nền ${TILE_NAMES[t]}: thấy rõ ${Math.round(seen * 100)} % chu vi vòng sáng`,
+      );
+      if (SHOTS) {
+        await evalJs(
+          `(() => { window.__scene.monsters.get("v${t}").sprite.setVisible(true); return 1; })()`,
+        );
+        await frames(2);
+        const png = await send("Page.captureScreenshot", {
+          format: "png",
+          clip: { x: 540, y: 260, width: 200, height: 200, scale: 2 },
+        });
+        fs.mkdirSync(SHOTS, { recursive: true });
+        fs.writeFileSync(
+          path.join(SHOTS, `vong-${tier}-${t}.png`),
+          Buffer.from(png.result.data, "base64"),
+        );
+      }
+    }
   }
 
   // Giảm chuyển động: vầng sáng đứng yên (vẫn hiện)

@@ -270,7 +270,7 @@ export function ambushPriceOf(p: Player, c: PlayerCtrl, stage: AmbushPriceStage)
 // ---------- Điều kiện ----------
 
 /** Người này hoặc đồng đội gần đó vừa giao chiến (bị đánh / đánh / đang bị quái nhắm) trong `AMBUSH_CALM_MS`? */
-function fighting(w: World, sid: string, c: PlayerCtrl): boolean {
+export function fighting(w: World, sid: string, c: PlayerCtrl): boolean {
   if (w.now - c.lastHitAt < AMBUSH_CALM_MS) return true;
   if (c.lastDealtAt !== undefined && w.now - c.lastDealtAt < AMBUSH_CALM_MS) return true;
   for (const mc of w.mctrl.values()) if (mc.target === sid) return true;
@@ -517,6 +517,8 @@ export function trackAmbushWalk(w: World, sid: string, p: Player, c: PlayerCtrl)
 export function rollAmbush(w: World, sid: string, p: Player, c: PlayerCtrl): boolean {
   const rt = w.ambush;
   if (rt === null) return false;
+  // Khu mở rộng (mục 131) không có phục kích: ở đó `dangerAt` cao nhất mà bậc quái thì thấp
+  if (!w.map.inCore(p.x, p.y)) return false;
   if (rt.random() >= ambushRollP(w.map.dangerAt(p.x, p.y))) return false;
   if (ambushBlocked(w, sid) !== null) return false;
   const pick = pickAmbush(rt, w.map.def.id, stepOf(p.realm, p.tier));

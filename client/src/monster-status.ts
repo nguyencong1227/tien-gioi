@@ -60,7 +60,7 @@ export function pipsOf(mask: unknown, mark?: unknown): PipSpec[] {
 /** Bán kính một chấm (px thế giới) và khoảng cách giữa tâm hai chấm. */
 export const PIP_R = 4;
 export const PIP_STEP = 11;
-/** Tâm hàng chấm ở dưới tâm quái bao nhiêu px phía TRÊN (cộng bán kính quái); trùm / tinh anh cao hơn một nấc để không đè tên. */
+/** Tâm hàng chấm ở dưới tâm quái bao nhiêu px phía TRÊN (cộng bán kính quái); trùm cao hơn một nấc để không đè tên. */
 export const PIP_ROW_Y = 21;
 export const PIP_ROW_Y_BOSS = 36;
 
@@ -70,12 +70,12 @@ export function pipRowTop(radius: number, boss: boolean): number {
 }
 
 /**
- * Đáy nhãn "tên · %" của mục tiêu khoá (px phía trên tâm quái). Mặc định ngay trên vòng đánh dấu (`ringR + 6`); quái đang có chấm trạng thái (`pipTop` > 0,
+ * Đáy nhãn tên của mục tiêu khoá (px phía trên tâm quái). Mặc định ngay trên vòng đánh dấu (`ringR + 6`); quái đang có chấm trạng thái (`pipTop` > 0,
  * xem `pipRowTop`) thì nâng lên TRÊN hàng chấm 2 px. Từ mục 26 chế độ nhắm mặc định là Tự động nên quái gần nhất luôn có nhãn này; trước khi nâng, nhãn
  * (cao ~15 px) che gần hết hàng chấm của chính con quái đang nhắm (ô chấm Tê cóng / Choáng bị che, `check-monster-status.mjs` đỏ).
  */
-export function targetLabelRise(ringR: number, pipTop: number): number {
-  const base = ringR + 6;
+export function targetLabelRise(ringR: number, pipTop: number, barTop = 0): number {
+  const base = Math.max(ringR + 6, barTop > 0 ? barTop + 3 : 0); // `barTop`: mép trên thanh máu, cách 3 px
   return pipTop > 0 ? Math.max(base, pipTop + 2) : base;
 }
 

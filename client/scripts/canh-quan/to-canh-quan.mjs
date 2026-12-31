@@ -26,6 +26,7 @@ import * as uyVan from "./vung/uy-van.mjs";
 import * as maXaHoang from "./vung/ma-xa-hoang.mjs";
 import * as thienMonHa from "./vung/thien-mon-ha.mjs";
 import * as linhHu from "./vung/linh-hu.mjs";
+import * as hanGiaoLinh from "./vung/han-giao-linh.mjs";
 
 /**
  * Bản đồ đã VẼ RIÊNG (QUYET_DINH_M3 mục 96 điểm 5): `HINH[slug] = { dang, ve(màu, dáng) }` thay bộ vẽ chung; mỗi màu của md có `dang` khung liền nhau
@@ -48,6 +49,7 @@ export const VUNG = {
   u_hung_linh: uHungLinh,
   liet_ho_hoang: lietHoHoang,
   linh_vien_son: linhVienSon,
+  han_giao_linh: hanGiaoLinh,
 };
 /** Id khung của khóm cỏ cao (không phải loại rải nên không có dòng md). */
 export const idCoCao = (mapId) => `${mapId}.tham.o_co_cao`;
@@ -55,6 +57,10 @@ export const idCoCao = (mapId) => `${mapId}.tham.o_co_cao`;
 export const TO_RONG = 396;
 const KHE = 2;
 const DOCS = fileURLToPath(new URL("../../../docs/canh-quan/", import.meta.url));
+const DOCS_CHO = fileURLToPath(new URL("../../../docs/canh-quan-cho/", import.meta.url));
+/** Thư mục chứa md của `mapId`: `docs/canh-quan/`, hoặc `docs/canh-quan-cho/` khi bản đồ chưa có trong `shared/`. */
+export const thuMucMd = (mapId) =>
+  !fs.existsSync(path.join(DOCS, `${mapId}.md`)) && fs.existsSync(path.join(DOCS_CHO, `${mapId}.md`)) ? DOCS_CHO : DOCS; // prettier-ignore
 const ch = (h, i) => (h >> (16 - 8 * i)) & 255;
 const mix = (a, b, k) =>
   [0, 1, 2].reduce((acc, i) => (acc << 8) | Math.round(ch(a, i) + (ch(b, i) - ch(a, i)) * k), 0);
@@ -88,7 +94,7 @@ const tenBienThe = (v) =>
 export const tenKhung = (id, i) => `${id}#${i}`;
 
 /** Vẽ mọi khung của bản đồ `mapId`. Trả `[{ name, kind, variant, surf, ax, ay, canh }]` theo thứ tự của md (`canh`: khung của bảng Cảnh). */
-export function veBanDo(mapId, docsDir = DOCS) {
+export function veBanDo(mapId, docsDir = thuMucMd(mapId)) {
   const md = fs.readFileSync(path.join(docsDir, `${mapId}.md`), "utf-8");
   const { rows, errors } = parseCanhQuanMd(md);
   if (errors.length) throw new Error(`${mapId}.md: ${errors.join("; ")}`);

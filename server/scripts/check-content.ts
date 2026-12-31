@@ -26,8 +26,14 @@ import {
   ambushViolations,
   bossViolations,
   cosmeticViolations,
+  DOAT_XA_EVENTS,
+  doatXaViolations,
   itemSourceViolations,
+  KY_NGO_EVENTS,
+  kyNgoViolations,
   MAPS,
+  THE_CUC_EVENTS,
+  theCucViolations,
   monsterArtViolations,
   noiDungCheoViolations,
   portalLinkViolations,
@@ -52,6 +58,16 @@ interface Check {
 }
 
 export const CHECKS: readonly Check[] = [
+  {
+    func: "theCucViolations",
+    name: "thế cục (THE_CUC_EVENTS)",
+    file: "shared/src/the-cuc-data.ts",
+    run: () =>
+      theCucViolations(
+        THE_CUC_EVENTS,
+        MAPS.map((m) => m.id),
+      ),
+  },
   {
     func: "skillViolations",
     name: "chiêu thức (LEARNABLE_SKILLS)",
@@ -144,6 +160,20 @@ export const CHECKS: readonly Check[] = [
     file: "shared/src/quest-caps.ts",
     run: () => questSideCapViolations(),
   },
+  {
+    // Phần 1 #1200 (B1 lát 4, #3429): khung kỳ ngộ dọc đường — luật cứng (KHÔNG mất kiếp / tụt cảnh giới / lấy đồ).
+    func: "kyNgoViolations",
+    name: "kỳ ngộ dọc đường (KY_NGO_EVENTS)",
+    file: "shared/src/ky-ngo-data.ts",
+    run: () => kyNgoViolations(KY_NGO_EVENTS),
+  },
+  {
+    // Đoạt xá lát X4 (#3407): bảng sự kiện DX-1 + DX-3 — dùng chung khung kỳ ngộ (luật cứng KHÔNG mất kiếp).
+    func: "doatXaViolations",
+    name: "đoạt xá (DOAT_XA_EVENTS)",
+    file: "shared/src/doat-xa-data.ts",
+    run: () => doatXaViolations(DOAT_XA_EVENTS),
+  },
 ];
 
 /**
@@ -155,6 +185,10 @@ export const EXCLUDED_VIOLATION_FUNCS: ReadonlyArray<{ func: string; why: string
   {
     func: "ambushCoverageViolations",
     why: "độ phủ chặn đường KHÔNG bắt buộc từng PR (hộp thoại chưa dựng được là lỗ hổng nội dung, KHÔNG phải lỗi dữ liệu); dữ liệu hiện còn lac_ha/leader chưa phủ; giữ trong shared/src/ambush-data.test.ts",
+  },
+  {
+    func: "linhDuocViolations",
+    why: "chưa có bảng linh dược (mục 121 B3 lát 1 chỉ là hợp đồng); khi thêm bảng dữ liệu phải chuyển sang CHECKS",
   },
   {
     func: "privatePackViolations",

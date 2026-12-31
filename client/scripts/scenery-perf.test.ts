@@ -20,18 +20,22 @@ import {
   MAX_REPEAT,
   median,
   mergeSceneryResults,
+  mergeSceneryShardResults,
   parseOverlayTier,
   parseRepeat,
   parseSceneryReady,
+  parseShard,
   planSceneryWrite,
   sceneryPairScenarios,
   sceneryReadyJs,
+  sliceSceneryPairsByShard,
   tierMismatchNote,
 } from "./scenery-perf.mjs";
 
 const repo = path.resolve(__dirname, "../..");
 const gateScript = path.join(repo, "client/scripts/perf-gate.mjs");
 const measureScript = path.join(repo, "client/scripts/measure-mobile-perf.mjs");
+const mergeScript = path.join(repo, "client/scripts/merge-scenery-shards.mjs");
 
 type Tier = "low" | "mid" | "high" | "ultra";
 type Row = Record<string, unknown>;
@@ -974,19 +978,27 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
       expect(src).toContain("ready: Boolean(pairReady?.ready) && !tierNote");
     });
 
-    it("--write ghi mốc cặp qua planSceneryWrite; chạy MỘT PHẦN (--only / --tier / --cpu / --quick) thì partial = true (ghép, không ghi đè)", () => {
+    it("--write ghi mốc cặp qua planSceneryWrite; chạy MỘT PHẦN (--only / --tier / --cpu / --quick / --shard) thì partial = true (ghép, không ghi đè)", () => {
       expect(src).toContain("planSceneryWrite({");
       expect(src).toMatch(
-        /partial:\s*isQuick \|\| Boolean\(filterOnly\) \|\| Boolean\(filterTier\) \|\| Boolean\(filterCpu\)/,
+        /partial:\s*isQuick\s*\|\|\s*Boolean\(filterOnly\)\s*\|\|\s*Boolean\(filterTier\)\s*\|\|\s*Boolean\(filterCpu\)\s*\|\|\s*Boolean\(shardSpec\)/,
       );
       expect(src).toContain("fresh: pairItems,");
       expect(src).toContain("JSON.stringify(plan.out, null, 2)");
     });
 
-    it("--repeat đọc bằng parseRepeat (hàm thuần, đã test riêng), giá trị xấu -> mã thoát 2 trước khi mở Chrome", () => {
+    it("--repeat và --shard đọc bằng hàm thuần (parseRepeat / parseShard), giá trị xấu thoát mã 2 TRƯỚC khi mở Chrome", () => {
       expect(src).toContain('parseRepeat(getArg("repeat"))');
       expect(src).toMatch(/if \(!repeatParsed\.ok\) \{[\s\S]{0,120}?process\.exit\(2\)/);
       expect(src).toContain("const repeatRuns = repeatParsed.value;");
+      expect(src).toContain('parseShard(getArg("shard"))');
+      expect(src).toMatch(/if \(!shardParsed\.ok\) \{[\s\S]{0,120}?process\.exit\(2\)/);
+      expect(src).toContain("sliceSceneryPairsByShard(scenariosToRun, shardSpec)");
+      // Chrome chỉ được khởi động SAU khi lọc shard (shard rỗng khi --only không tốn lần mở Chrome)
+      const sliceIdx = src.indexOf("sliceSceneryPairsByShard(scenariosToRun, shardSpec)");
+      const launchIdx = src.indexOf("await launchChrome(");
+      expect(sliceIdx).toBeGreaterThan(-1);
+      expect(launchIdx).toBeGreaterThan(sliceIdx);
     });
   });
 
@@ -1099,6 +1111,235 @@ describe("#2156: cổng chênh lệch cảnh quan (scenery-perf.mjs)", () => {
       expect(src).toContain("SCENERY_READY_TIMEOUT_MS");
       expect(src).not.toMatch(/for\s*\(\s*let\s+i\s*=\s*0;\s*i\s*<\s*150;/);
       expect(src).not.toContain("chưa ở đúng đường vẽ sau 30 s");
+    });
+  });
+
+  describe("chia shard theo cặp và gộp kết quả shard (#3374)", () => {
+    it("parseShard: null/undefined -> null; <k>/<n> hợp lệ; rỗng / ngoài biên / rác -> lỗi nêu --shard", () => {
+      expect(parseShard(null)).toEqual({ ok: true, value: null });
+      expect(parseShard(undefined)).toEqual({ ok: true, value: null });
+      expect(parseShard("1/1")).toEqual({ ok: true, value: { index: 1, total: 1 } });
+      expect(parseShard("1/2")).toEqual({ ok: true, value: { index: 1, total: 2 } });
+      expect(parseShard("2/2")).toEqual({ ok: true, value: { index: 2, total: 2 } });
+      expect(parseShard("2/3")).toEqual({ ok: true, value: { index: 2, total: 3 } });
+      for (const bad of [
+        "",
+        " ",
+        "0/2",
+        "3/2",
+        "1/0",
+        "0/0",
+        "-1/2",
+        "1/2 ",
+        " 1/2",
+        "abc",
+        "1/2/3",
+      ]) {
+        const r = parseShard(bad);
+        expect(r.ok, JSON.stringify(bad)).toBe(false);
+        expect(r.error, JSON.stringify(bad)).toContain("--shard");
+        expect(r.error, JSON.stringify(bad)).toContain(`nhận "${bad}"`);
+      }
+    });
+
+    it("sliceSceneryPairsByShard: giữ nguyên cặp base+cand liền nhau, phân hoạch đủ không trùng, tách hai bản đồ nặng vào hai shard khác nhau", () => {
+      const high = sceneryPairScenarios({ tiers: ["high"] }) as {
+        id: string;
+        pair: string;
+        role: string;
+        tier: string;
+      }[];
+      expect(sliceSceneryPairsByShard(high, null)).toEqual(high);
+      expect(sliceSceneryPairsByShard(high, { index: 1, total: 1 })).toEqual(high);
+
+      for (const total of [2, 3, 4]) {
+        const shards = Array.from({ length: total }, (_, i) =>
+          sliceSceneryPairsByShard(high, { index: i + 1, total }),
+        );
+        const allIds = new Set<string>();
+        for (const sh of shards) {
+          expect(sh.length % 2, `total=${total} phải luôn chẵn (base+cand)`).toBe(0);
+          for (let i = 0; i < sh.length; i += 2) {
+            expect(sh[i].role).toBe("base");
+            expect(sh[i + 1].role).toBe("cand");
+            expect(sh[i].pair).toBe(sh[i + 1].pair);
+            expect(sh[i].tier).toBe(sh[i + 1].tier);
+          }
+          for (const sc of sh) {
+            expect(allIds.has(sc.id), `trùng ${sc.id} ở total=${total}`).toBe(false);
+            allIds.add(sc.id);
+          }
+        }
+        expect(allIds).toEqual(new Set(high.map((s) => s.id)));
+      }
+
+      // Với 2 shard cho 16 cặp: mỗi shard đúng 8 cặp (16 kịch bản); kiem_trach (0) và kiem_trach-rung-day (15) khác shard
+      const s1 = sliceSceneryPairsByShard(high, { index: 1, total: 2 });
+      const s2 = sliceSceneryPairsByShard(high, { index: 2, total: 2 });
+      expect(s1).toHaveLength(16);
+      expect(s2).toHaveLength(16);
+      const s1Pairs = new Set(s1.map((s: { pair: string }) => s.pair));
+      const s2Pairs = new Set(s2.map((s: { pair: string }) => s.pair));
+      expect(s1Pairs.has("kiem_trach")).toBe(true);
+      expect(s2Pairs.has("kiem_trach-rung-day")).toBe(true);
+      expect(s1Pairs.has("kiem_trach-rung-day")).toBe(false);
+
+      // Kịch bản thường không có pair được giữ nguyên
+      const solo = { id: "plain-1", tier: "high", cpuRate: 4 };
+      expect(sliceSceneryPairsByShard([solo], { index: 2, total: 2 })).toEqual([solo]);
+    });
+
+    it("mergeSceneryShardResults: gộp đủ shard -> ok; thiếu id / trùng giữa shard / id lạ / mảng rỗng -> ĐỎ", () => {
+      const high = sceneryPairScenarios({ tiers: ["high"] }) as {
+        id: string;
+        pair: string;
+        role: "base" | "cand";
+      }[];
+      const expectedIds = high.map((s) => s.id);
+      const makeRows = (subset: typeof high, repeat = 3) =>
+        Array.from({ length: repeat }, () =>
+          subset.map((s) => half(s.pair, s.role, "high", {}, s.id)),
+        ).flat();
+      const s1 = makeRows(sliceSceneryPairsByShard(high, { index: 1, total: 2 }));
+      const s2 = makeRows(sliceSceneryPairsByShard(high, { index: 2, total: 2 }));
+
+      const ok = mergeSceneryShardResults({ shardArrays: [s1, s2], expectedIds });
+      expect(ok.ok).toBe(true);
+      expect(ok.merged).toHaveLength(96); // 32 kịch bản x 3 lượt
+      expect(ok.missing).toEqual([]);
+      expect(ok.duplicates).toEqual([]);
+      expect(ok.unexpected).toEqual([]);
+
+      // Thiếu shard 2
+      const miss = mergeSceneryShardResults({ shardArrays: [s1], expectedIds });
+      expect(miss.ok).toBe(false);
+      expect(miss.missing).toHaveLength(16);
+
+      // Trùng 1 id giữa hai shard
+      const dup = mergeSceneryShardResults({ shardArrays: [s1, [...s2, s1[0]]], expectedIds });
+      expect(dup.ok).toBe(false);
+      expect(dup.duplicates).toEqual([s1[0].id]);
+
+      // Lọt id lạ của bậc khác vào tệp gộp
+      const extra = mergeSceneryShardResults({
+        shardArrays: [
+          s1,
+          [...s2, half("lac_ha", "base", "low", {}, "canh-quan-lac_ha-base-low-4x")],
+        ],
+        expectedIds,
+      });
+      expect(extra.ok).toBe(false);
+      expect(extra.unexpected).toEqual(["canh-quan-lac_ha-base-low-4x"]);
+
+      // Mảng shard rỗng hoặc phần tử không phải mảng
+      expect(mergeSceneryShardResults({ shardArrays: [], expectedIds }).ok).toBe(false);
+      expect(
+        mergeSceneryShardResults({ shardArrays: ["rác" as unknown as Row[]], expectedIds }).ok,
+      ).toBe(false);
+    });
+
+    it("CLI merge-scenery-shards.mjs: gộp thư mục con download-artifact thành JSON tổng; lỗi khi thiếu / trùng / JSON hỏng; hỗ trợ --only", () => {
+      const high = sceneryPairScenarios({ tiers: ["high"] }) as {
+        id: string;
+        pair: string;
+        role: "base" | "cand";
+      }[];
+      const makeRows = (subset: typeof high) =>
+        Array.from({ length: 3 }, () =>
+          subset.map((s) => half(s.pair, s.role, "high", {}, s.id)),
+        ).flat();
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-merge-shards-"));
+      try {
+        const inDir = path.join(dir, "in");
+        const s1Dir = path.join(inDir, "perf-scenery-high-s1of2-1-abc");
+        const s2Dir = path.join(inDir, "perf-scenery-high-s2of2-1-abc");
+        fs.mkdirSync(s1Dir, { recursive: true });
+        fs.mkdirSync(s2Dir, { recursive: true });
+        const rows1 = makeRows(sliceSceneryPairsByShard(high, { index: 1, total: 2 }));
+        const rows2 = makeRows(sliceSceneryPairsByShard(high, { index: 2, total: 2 }));
+        fs.writeFileSync(path.join(s1Dir, "perf-scenery-results.json"), JSON.stringify(rows1));
+        fs.writeFileSync(path.join(s2Dir, "perf-scenery-results.json"), JSON.stringify(rows2));
+
+        const outFile = path.join(dir, "merged.json");
+        const ok = spawnSync(
+          process.execPath,
+          [mergeScript, "--tier", "high", "--in-dir", inDir, "--out", outFile],
+          { encoding: "utf8" },
+        );
+        expect(ok.status, ok.stderr).toBe(0);
+        const merged = JSON.parse(fs.readFileSync(outFile, "utf8")) as Row[];
+        expect(merged).toHaveLength(96);
+
+        // --only chứa cả id bậc low lẫn high: chỉ kiểm id thuộc bậc high
+        const onlyDir = path.join(dir, "only-in");
+        fs.mkdirSync(path.join(onlyDir, "s1"), { recursive: true });
+        const onePair = high.slice(0, 2);
+        fs.writeFileSync(path.join(onlyDir, "s1", "r.json"), JSON.stringify(makeRows(onePair)));
+        const onlyOut = path.join(dir, "only-merged.json");
+        const onlyRes = spawnSync(
+          process.execPath,
+          [
+            mergeScript,
+            "--tier",
+            "high",
+            "--in-dir",
+            onlyDir,
+            "--out",
+            onlyOut,
+            "--only",
+            `canh-quan-lac_ha-base-low-4x,${onePair[0].id},${onePair[1].id}`,
+          ],
+          { encoding: "utf8" },
+        );
+        expect(onlyRes.status, onlyRes.stderr).toBe(0);
+        expect(JSON.parse(fs.readFileSync(onlyOut, "utf8"))).toHaveLength(6);
+
+        // Trùng id giữa hai shard -> exit 1
+        const dupDir = path.join(dir, "dup-in");
+        fs.mkdirSync(path.join(dupDir, "s1"), { recursive: true });
+        fs.mkdirSync(path.join(dupDir, "s2"), { recursive: true });
+        fs.writeFileSync(path.join(dupDir, "s1", "r.json"), JSON.stringify(rows1));
+        fs.writeFileSync(path.join(dupDir, "s2", "r.json"), JSON.stringify([...rows2, rows1[0]]));
+        const dup = spawnSync(
+          process.execPath,
+          [
+            mergeScript,
+            "--tier",
+            "high",
+            "--in-dir",
+            dupDir,
+            "--out",
+            path.join(dir, "m-dup.json"),
+          ],
+          { encoding: "utf8" },
+        );
+        expect(dup.status).toBe(1);
+        expect(dup.stderr).toContain("Trùng");
+
+        // Thiếu shard 2 -> exit 1
+        fs.rmSync(s2Dir, { recursive: true, force: true });
+        const miss = spawnSync(
+          process.execPath,
+          [mergeScript, "--tier", "high", "--in-dir", inDir, "--out", path.join(dir, "m2.json")],
+          { encoding: "utf8" },
+        );
+        expect(miss.status).toBe(1);
+        expect(miss.stderr).toContain("Thiếu");
+
+        // Tệp JSON hỏng -> exit 1
+        const badDir = path.join(dir, "bad-json");
+        fs.mkdirSync(badDir, { recursive: true });
+        fs.writeFileSync(path.join(badDir, "broken.json"), "{hong");
+        const broken = spawnSync(
+          process.execPath,
+          [mergeScript, "--tier", "high", "--in-dir", badDir, "--out", path.join(dir, "m3.json")],
+          { encoding: "utf8" },
+        );
+        expect(broken.status).toBe(1);
+        expect(broken.stderr).toContain("Không đọc được JSON");
+      } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
     });
   });
 });

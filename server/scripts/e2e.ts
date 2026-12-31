@@ -6,9 +6,9 @@
 //   npm run e2e -w server
 //   npm run e2e -w server -- --scenario=normal
 //   npm run e2e -w server -- --scenario=limbo
-import { execSync, type ChildProcess } from "node:child_process";
+import { type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -20,7 +20,7 @@ import { type SavedPlayer } from "../src/store.js";
 import { DEFAULT_MAP_ID, type Soul } from "@tien-gioi/shared";
 import { ACT_CONFIRM_GUARD_MS } from "../../client/src/act-confirm";
 import { assertNotProd } from "./assert-not-prod.js";
-import { killChrome, listenWithRetry, removeTmpDirs } from "./e2e-kit.js";
+import { killChrome, listenWithRetry, removeTmpDirs, ensureClientDist } from "./e2e-kit.js";
 import { launchChrome } from "./e2e-chrome.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -205,10 +205,7 @@ async function runE2e() {
   console.log("=== Bắt đầu kiểm thử E2E trình duyệt thật (Chrome Headless + CDP) ===");
 
   // 1. Kiểm tra bản build client/dist
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    console.log("Thư mục client/dist chưa có bản build. Đang tiến hành build client...");
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
 
   // Tự động nhận diện kịch bản dựa trên client build hiện có
   const clientIndexHtml = readFileSync(path.join(clientDist, "index.html"), "utf8");

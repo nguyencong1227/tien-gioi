@@ -4,6 +4,7 @@ import { defineConfig, loadEnv } from "vite";
 import { colyseusNoH3 } from "./build/colyseus-no-h3";
 import { compactMapTiles } from "./build/compact-map-tiles";
 import { PHASER_ENTRY, phaserSlim } from "./build/phaser-slim";
+import { isNativeBuild, stripNativeMusic } from "./build/strip-native-music";
 import { stripServerFields } from "./build/strip-server-fields";
 import { stripServerText } from "./build/strip-server-text";
 
@@ -23,7 +24,7 @@ export function esmEntry(rel: string): string {
 
 // Cổng đọc từ .env.local ở gốc repo, để 2 dev chạy song song trên cùng một máy
 // mà không đụng cổng nhau (xem docs/LAM_CHUNG_MAY.md).
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   const rootEnv = loadEnv(mode, "..", "");
   const clientEnv = loadEnv(mode, ".", "");
   const env = { ...rootEnv, ...clientEnv };
@@ -55,6 +56,8 @@ export default defineConfig(({ mode }) => {
       phaserSlim(),
       // Lớp ô của bản đồ thành chuỗi chữ số: chunk `map-files` -5 KiB gzip, xem `build/compact-map-tiles.ts`
       compactMapTiles(),
+      // Bản native (APK) không đóng gói `packs/nhac` (~35 MB), nhạc tải từ máy chủ (#3201); bản web giữ nguyên
+      stripNativeMusic(isNativeBuild(mode, env.VITE_NATIVE)),
     ],
     server: { port: clientPort, strictPort: true, proxy },
     preview: { port: clientPort, strictPort: true, proxy },
@@ -72,10 +75,10 @@ export default defineConfig(({ mode }) => {
           }
         : {}),
     },
-    // Cỡ gói: bản production dựng Phaser CHỌN LỌC từ `phaser/src` (`build/phaser-entry.js`, #2807: bỏ Arcade Physics và phân hệ không dùng, chunk Phaser ~285 -> ~238 KiB gzip);
-    // dev và test vẫn dùng Phaser đầy đủ. Cần thêm phân hệ (hay Matter) thì thêm `require` ở tệp đó. Xem docs/THIET_KE_GIAO_DIEN_DO_HOA.md mục 10.6.
+    // Cỡ gói: mọi lệnh `vite build` (kể cả `--mode native` cho APK, #3201) dựng Phaser CHỌN LỌC từ `phaser/src` (`build/phaser-entry.js`, #2807: bỏ Arcade Physics và phân hệ không dùng, chunk Phaser ~285 -> ~238 KiB gzip)
+    // và Colyseus ESM (khớp `colyseusNoH3` vốn `apply: "build"`); dev (`serve`) và test vẫn dùng Phaser / Colyseus mặc định. Xem docs/THIET_KE_GIAO_DIEN_DO_HOA.md mục 10.6.
     resolve:
-      mode === "production"
+      command === "build"
         ? {
             alias: [
               { find: /^phaser$/, replacement: PHASER_ENTRY },

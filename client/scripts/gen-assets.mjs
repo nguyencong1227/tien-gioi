@@ -10,9 +10,18 @@ import zlib from "node:zlib";
 import { decodePNG } from "./avatar/surface.mjs";
 import { sigilRows } from "./book-marks.mjs";
 import { NPC_CHO_DUYET } from "./npc-tu-lam/an-gia.mjs";
+import { DONG_PHU_NGAY, NPC_DONG_PHU } from "./npc-tu-lam/dong-phu.mjs";
+import { HAN_GIAO_NGAY, NPC_HAN_GIAO } from "./npc-tu-lam/han-giao.mjs";
+import {
+  VAT_PHAM_HAN_GIAO,
+  veVatPhamHanGiao,
+  VP_HAN_GIAO_NGAY,
+} from "./vat-pham-tu-lam/han-giao.mjs";
 import {
   lech,
   NPC_DONG_TAC_CHO_DUYET,
+  NPC_DONG_TAC_DONG_PHU,
+  NPC_DONG_TAC_HAN_GIAO,
   NPC_DT_NGAY,
   theNpcDongTac,
   THO_MS,
@@ -26,6 +35,7 @@ import { veXa, XA_NGAY, XA_TU_LAM } from "./quai-tu-lam/xa.mjs";
 import { HUNG_NGAY, HUNG_TU_LAM, veHung } from "./quai-tu-lam/hung.mjs";
 import { TRUM_NGAY, TRUM_TU_LAM, veTrum } from "./quai-tu-lam/trum.mjs";
 import { VIEN_NGAY, VIEN_TU_LAM, veVien } from "./quai-tu-lam/vien.mjs";
+import { HAN_GIAO_THUONG, HAN_GIAO_TRUM, khungTinh } from "./quai-khung/khung-tinh.mjs";
 import { KHUNG_CON_TRO, veConTro } from "./giao-dien/ui.mjs";
 import { veDaiHuyHieu } from "./giao-dien/ui.mjs";
 import { syncAssetDocs } from "./sync-asset-docs.mjs";
@@ -5405,7 +5415,12 @@ function drawCaoThiTuLam() {
 const HAI_TAY = new Set(["cauldron", "cloth", "board", "hammer", "hammerTongs", "pack", "bow"]);
 
 function drawNpcSpriteTuLam(id, P = {}) {
-  const cfg = NPC_TU_LAM[id] ?? NPC_NGOAI_TRANG[id] ?? NPC_CHO_DUYET[id];
+  const cfg =
+    NPC_TU_LAM[id] ??
+    NPC_NGOAI_TRANG[id] ??
+    NPC_CHO_DUYET[id] ??
+    NPC_HAN_GIAO[id] ??
+    NPC_DONG_PHU[id];
   if (!cfg) throw new Error(`drawNpcSpriteTuLam: chưa có bản tự làm cho '${id}'`);
   if (cfg.vat) return drawCaoThiTuLam();
   const mat = new Surface(...(P.co ?? [36, 42]));
@@ -13781,6 +13796,17 @@ function buildAtlas() {
     ["doan_thien_chien_hon", "yeu_vuong"],
     ["co_chien_khoi_tuong", "cot_tuong"],
     ["hat_hoang_thu_lang", "thien_han_vuong"],
+    // Hàn Giao Lĩnh (#3478): tranh RIÊNG ở `atlas:han_giao` / `atlas:han_giao_trum`, bí danh theo vai / cỡ
+    ["han_son_quy", "suong_ho"],
+    ["co_an_linh", "phong_nha"],
+    ["tran_mon_thach_tuong", "thach_quy"],
+    ["boi_son_quy", "thach_quy"],
+    ["liet_khong_ung", "phong_nha"],
+    ["ngu_nhan_thong_linh", "yeu_vuong"],
+    ["tran_uyen_giao", "hac_giao"],
+    ["hai_ca_ngu_co", "yeu_vuong"],
+    ["phuc_hai_giao", "hac_giao"],
+    ["giao_thu_mo", "thien_han_vuong"],
   ])
     for (const suffix of monAliasSuffixes)
       pushAlias(`mon-${mId}${suffix}`, `mon-${target}${suffix}`);
@@ -14132,6 +14158,7 @@ function packAtlas(entries, { W, MAX_H, image }) {
  * `-atk-0` ...): chưa tải gói thì client dùng khung bí danh (hình mượn), tải xong thì đổi sang khung này (`client/src/gfx/atlas-overlay.ts`, bảng `MONSTER_ATLAS_PACKS`: danh sách loài
  * ở đây PHẢI khớp `kinds` ở đó, test `atlas-hoa-than.test.ts` canh). Mỗi loài ĐỦ MƯỜI khung (`mon-<loài>` là bí danh của `-0`, không tốn điểm ảnh).
  * `atlas:hoa_than` = Lang Hoang + Uy Vân Kinh; `atlas:luyen_hu` = Triều Khư (chương 7; U Hồn Điện sẽ có gói thứ ba).
+ * `ve` (tuỳ chọn): hàm vẽ khung riêng của gói `(loài, hậu tố khung) -> Surface`.
  */
 const MONSTER_PACKS = [
   {
@@ -14206,17 +14233,30 @@ const MONSTER_PACKS = [
       "tan_hon_yeu_hoang",
     ],
   },
+  // Hàn Giao Lĩnh (#3478): khung lấy từ bản nhiều khung đã duyệt (`quai-khung/khung-tinh.mjs`); tách quái thường / trùm vì gộp lại chạm trần 1024 px cao
+  { dir: "atlas-han_giao", W: 1024, monsters: HAN_GIAO_THUONG, ve: veKhungTinh },
+  { dir: "atlas-han_giao_trum", W: 1024, monsters: HAN_GIAO_TRUM, ve: veKhungTinh },
 ];
 
+/** Khung tĩnh lấy từ bản nhiều khung, đổi sang `Surface` của tệp này. */
+function veKhungTinh(id, hauTo) {
+  const { w, h, data } = khungTinh(id, hauTo);
+  return Object.assign(new Surface(w, h), { data });
+}
+
 function buildMonsterPacks() {
-  for (const { dir, monsters, W = 640 } of MONSTER_PACKS) {
+  const veGoc = (id, hauTo) =>
+    MONSTER_POSES.includes(hauTo)
+      ? drawMonsterPose(id, hauTo)
+      : drawMonsterFrameGame(id, Number(hauTo));
+  for (const { dir, monsters, W = 640, ve = veGoc } of MONSTER_PACKS) {
     const entries = [];
     for (const mId of monsters) {
-      entries.push({ name: `mon-${mId}-0`, surf: drawMonsterFrameGame(mId, 0) });
+      entries.push({ name: `mon-${mId}-0`, surf: ve(mId, "0") });
       entries.push({ name: `mon-${mId}`, alias: `mon-${mId}-0` });
-      entries.push({ name: `mon-${mId}-1`, surf: drawMonsterFrameGame(mId, 1) });
+      entries.push({ name: `mon-${mId}-1`, surf: ve(mId, "1") });
       for (const pose of MONSTER_POSES)
-        entries.push({ name: `mon-${mId}-${pose}`, surf: drawMonsterPose(mId, pose) });
+        entries.push({ name: `mon-${mId}-${pose}`, surf: ve(mId, pose) });
     }
     const { png, json } = packAtlas(entries, { W, MAX_H: 1024, image: "atlas.png" });
     const outDir = fileURLToPath(new URL(`../public/packs/${dir}`, import.meta.url));
@@ -14562,6 +14602,65 @@ if (tuLam >= 0) {
             { ten: v.nghe.ten, khung: so / 2, ms: v.nghe.ms, lap: true },
           ],
           ngay: NPC_DT_NGAY,
+        },
+      ],
+    };
+  }
+  // NPC của bản đồ mới Hàn Giao Lĩnh (#3426) và người giữ sổ động phủ (#3496): chưa có hình nào trong game nên thẻ một khung không có `hien_tai`; thẻ nhiều khung đặt cạnh bản một khung
+  for (const { id, v, dai, w, h, so } of theNpcDongTac(
+    drawNpcSpriteTuLam,
+    (rong, cao) => new Surface(rong, cao),
+    { ...NPC_DONG_TAC_HAN_GIAO, ...NPC_DONG_TAC_DONG_PHU },
+  )) {
+    const c = NPC_HAN_GIAO[id] ?? NPC_DONG_PHU[id];
+    const ngay = NPC_HAN_GIAO[id] ? HAN_GIAO_NGAY : DONG_PHU_NGAY;
+    const tinh = drawNpcSpriteTuLam(id);
+    for (const [ma, ten, s] of [
+      [c.ma, "T.png", tinh],
+      [v.ma, "T.png", dai],
+      [v.ma, "hien-tai.png", tinh],
+    ]) {
+      fs.mkdirSync(path.join(dir, ma), { recursive: true });
+      fs.writeFileSync(path.join(dir, ma, ten), s.toPNG());
+    }
+    const nghe = v.nghe.ten.toLowerCase();
+    manifest.ma[c.ma] = {
+      doi_tuong: c.ten,
+      nhom: "NPC",
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${c.ma}/T.png`,
+          chu_thich: c.chu_thich,
+          co_goc: [tinh.w, tinh.h],
+          so_khung: 1,
+          ngay,
+        },
+      ],
+    };
+    manifest.ma[v.ma] = {
+      doi_tuong: `${v.ten}: đứng thở + ${nghe}`,
+      nhom: "NPC",
+      hien_tai: {
+        anh: `${v.ma}/hien-tai.png`,
+        chu_thich: `bản một khung ở thẻ ${c.ma} (cũng đang chờ duyệt)`,
+        co_goc: [tinh.w, tinh.h],
+        so_khung: 1,
+      },
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "nhiều khung",
+          anh: `${v.ma}/T.png`,
+          chu_thich: `khung gốc là thẻ ${c.ma}; ${so / 2} khung đứng thở (chớp mắt) + ${so / 2} khung ${nghe}`,
+          co_goc: [w, h],
+          so_khung: so,
+          dong_tac: [
+            { ten: "Đứng thở", khung: so / 2, ms: THO_MS, lap: true },
+            { ten: v.nghe.ten, khung: so / 2, ms: v.nghe.ms, lap: true },
+          ],
+          ngay,
         },
       ],
     };
@@ -14940,6 +15039,27 @@ if (tuLam >= 0) {
       ],
     };
   }
+  // vật phẩm nhiệm vụ Hàn Giao Lĩnh (#3538): chưa có trong game nên thẻ không có `hien_tai`
+  for (const [id, v] of Object.entries(VAT_PHAM_HAN_GIAO)) {
+    const f = veVatPhamHanGiao(new Surface(24, 24), id);
+    fs.mkdirSync(path.join(dir, v.ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, v.ma, "T.png"), f.toPNG());
+    manifest.ma[v.ma] = {
+      doi_tuong: v.ten,
+      nhom: "VP",
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${v.ma}/T.png`,
+          chu_thich: v.chu_thich,
+          co_goc: [24, 24],
+          so_khung: 1,
+          ngay: VP_HAN_GIAO_NGAY,
+        },
+      ],
+    };
+  }
   for (const [ma, ds] of khacT)
     for (const p of ds)
       if (!manifest.ma[ma].phuong_an.some((q) => q.chu === p.chu))
@@ -15058,7 +15178,11 @@ if (xemThu >= 0) {
   }
   for (const id of Object.keys(NPC_NGOAI_TRANG))
     fs.writeFileSync(path.join(dir, `npc-moi-${id}.png`), drawNpcSpriteTuLam(id).toPNG());
-  for (const id of Object.keys(NPC_CHO_DUYET))
+  for (const id of [
+    ...Object.keys(NPC_CHO_DUYET),
+    ...Object.keys(NPC_HAN_GIAO),
+    ...Object.keys(NPC_DONG_PHU),
+  ])
     fs.writeFileSync(path.join(dir, `npc-moi-${id}.png`), drawNpcSpriteTuLam(id).toPNG());
   // Hạt tộc tự làm chờ duyệt: khung thô 1x (`cu` = đang dùng trong gói, `moi` = tự làm), hai nhịp: `client/src/hat-toc-tu-lam.test.ts` giải mã
   for (const id of Object.keys(HAT_TU_LAM))

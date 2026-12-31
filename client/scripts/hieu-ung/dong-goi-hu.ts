@@ -6,6 +6,7 @@
 //
 // Chạy: `npm run hu:dong-goi -w server` (rồi `npm run check:credits`, `npm run check:budget`). Cùng đầu vào cho cùng tệp từng byte; tệp cũ không còn trong bảng bị xoá.
 //   --ra <thư mục>   ghi vào thư mục khác (không đụng client/ và CREDITS.md)
+//   --thu-u <n,n>    chỉ kèm --ra: lấy thêm bản U CHƯA duyệt của các mã này để đo thử (vd `--ra /tmp/x --thu-u 38,48`, rồi `do-tam-chieu.ts --fx /tmp/x`)
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,7 +14,8 @@ import { ELEMENT_BY_ID, LEARNABLE_SKILLS, type SkillDef } from "@tien-gioi/share
 // @ts-expect-error mô-đun .mjs của kịch bản vẽ không có tệp khai báo kiểu
 import { HU_TAT_CA } from "./hu.mjs";
 // @ts-expect-error mô-đun .mjs không có tệp khai báo kiểu
-import { catKhung } from "./cat-khung.mjs";
+import { catKhung, nuaNgang, tamHinh } from "./cat-khung.mjs";
+import { planHuCast } from "../../src/gfx/fx/hu-fx";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(here, "../../..");
@@ -70,6 +72,18 @@ export interface HuKeHoach {
 
 /** Hình chiêu mà client xoay theo hướng đánh: chỉ ở đây cờ `dung` mới có nghĩa. */
 const HINH_CO_HUONG: ReadonlySet<string> = new Set(["cone", "line", "fan", "dash"]);
+/** Hình được khai `dung`: thêm đạn bay, ở đó chỉ các khung TRÚNG đứng thẳng (cột sét giáng từ trời). */
+const HINH_DUNG: ReadonlySet<string> = new Set([...HINH_CO_HUONG, "bolt"]);
+
+/** Vùng đặt đất: client so bán kính thật với nửa cạnh nhỏ của khung. */
+const HINH_DAT: ReadonlySet<string> = new Set(["ground", "zone", "trap"]);
+
+/** Quầng mỗi bên được lố ra ngoài bề ngang xét trúng (A chốt ở #3461), và mức thu mạnh nhất: thu nữa thì không còn ra hình. */
+export const QUANG_LO = 6;
+export const DEP_MIN = 0.6;
+/** Nửa bề ngang máy chủ xét của chiêu lao (`DASH_HIT_RADIUS`) và đạn (`PBOLT_RADIUS`); chép số vì mã client không nhập được mã máy chủ, `hu-goi-game.test.ts` canh hai bên khớp. */
+export const LAO_BAN_KINH = 24;
+export const DAN_BAN_KINH = 8;
 
 /** Tách "Tên (Hệ, hình): mô tả" -> tên, hệ, hình; không đúng dạng thì `null`. */
 export function tachChuThich(ct: string): { name: string; element: string; shape: string } | null {
@@ -132,7 +146,7 @@ export function lapKeHoach(
     }
     if (!(n.neo[0] >= 0 && n.neo[0] <= n.w && n.neo[1] >= 0 && n.neo[1] <= n.h))
       loi.push(`${n.ma}: neo (${n.neo.join(", ")}) nằm ngoài khung ${n.w}x${n.h}`);
-    if (n.dung && !HINH_CO_HUONG.has(sk.shape))
+    if (n.dung && !HINH_DUNG.has(sk.shape))
       loi.push(
         `${n.ma}: cờ \`dung\` không dùng cho hình "${sk.shape}" (client không xoay hình này)`,
       );
@@ -154,6 +168,9 @@ export function lapKeHoach(
   return { sheets, loi };
 }
 
+/** Hình phủ ít hơn chừng này lần bề rộng khung (tính từ neo) thì mới ghi `tam`: lệch vài px không đáng phóng. */
+export const PHU_MIN = 0.95;
+
 /** Bảng cắt khoảng trống của một tờ (`cat-khung.mjs`, #3112). */
 export type HuCatGhi = { w: number; h: number; o: number[][] };
 
@@ -166,11 +183,39 @@ export function manifestHu(sheets: readonly HuTo[], nguonDir: string = NGUON) {
       s.h,
       s.frames,
     ) as HuCatGhi | undefined;
+  /** Chỉ ghi khi khác số client tự suy từ cỡ khung (mép phải với hình xoay theo hướng đánh, nửa cạnh nhỏ với vùng đặt đất): hình vươn xa hơn, hoặc nón / toả / tia chừa lề trống phía trước nên vẽ hụt tầm. */
+  const tamCua = (s: HuTo): number | undefined => {
+    const dat = HINH_DAT.has(s.shape);
+    if (s.dung || !(dat || HINH_CO_HUONG.has(s.shape))) return undefined;
+    const tep = path.join(nguonDir, s.ma, `${s.phuongAn}.png`);
+    const t = tamHinh(fs.readFileSync(tep), s.w, s.h, s.frames, s.neo, dat) as number;
+    const suy = dat ? Math.min(s.w, s.h) / 2 : s.w - s.neo[0];
+    const hut = s.shape !== "dash" && !dat && t < suy * PHU_MIN;
+    return t > suy || hut ? t : undefined;
+  };
+  /** Hệ số thu bề ngang của tia, lao (chỉ chiều ngang) và đạn (cả hình lúc bay) để vừa bề ngang máy chủ xét. */
+  const depCua = (s: HuTo, tam?: number): number | undefined => {
+    const def = LEARNABLE_SKILLS.find((k) => k.id === s.skillId);
+    const bay = s.shape === "bolt";
+    if (!def || (bay ? !s.pha?.bay : s.shape !== "line" && s.shape !== "dash")) return undefined;
+    const [tu, den] = bay ? s.pha!.bay! : [0, s.frames - 1];
+    const png = fs.readFileSync(path.join(nguonDir, s.ma, `${s.phuongAn}.png`));
+    const nua = nuaNgang(png, s.w, s.h, s.neo[1], tu, den) as number;
+    const range = s.shape === "dash" ? (def.reach ?? def.range) : def.range;
+    const tiLe = bay
+      ? 1
+      : planHuCast({ info: { ...s, tam }, shape: s.shape, x: 0, y: 0, angle: 0, range, half: false })!.scale; // prettier-ignore
+    const rong = bay ? 2 * DAN_BAN_KINH : s.shape === "dash" ? 2 * LAO_BAN_KINH : (def.width ?? 0);
+    const dep = Math.floor((100 * (rong / 2 + QUANG_LO)) / (nua * tiLe)) / 100;
+    return dep < 1 ? Math.max(DEP_MIN, dep) : undefined;
+  };
   return {
     version: 1,
     sheets: Object.fromEntries(
       sheets.map((s) => {
         const cat = catCua(s);
+        const tam = tamCua(s);
+        const dep = depCua(s, tam);
         return [
           s.skillId,
           {
@@ -183,6 +228,8 @@ export function manifestHu(sheets: readonly HuTo[], nguonDir: string = NGUON) {
             neo: s.neo,
             ...(s.pha ? { pha: s.pha } : {}),
             ...(s.dung ? { dung: true } : {}),
+            ...(tam ? { tam } : {}),
+            ...(dep ? { dep } : {}),
             ...(cat ? { cat } : {}),
           },
         ];
@@ -218,7 +265,7 @@ export const huDaDuyet = (n: number): boolean =>
   Number.isInteger(n) && n >= 1 && n <= HU_DA_DUYET_DEN && !HU_RUT_LAI.has(n);
 
 /** Đọc các mục HU của `manifest.json` trang duyệt (phương án T như người dùng đã tick, riêng `HU_DUNG_U` lấy U; chỉ mã `huDaDuyet`). */
-export function docNguon(dir: string = NGUON): HuNguon[] {
+export function docNguon(dir: string = NGUON, thuU: ReadonlySet<number> = new Set()): HuNguon[] {
   const m = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8")) as {
     ma: Record<
       string,
@@ -226,17 +273,19 @@ export function docNguon(dir: string = NGUON): HuNguon[] {
     >;
   };
   const out: HuNguon[] = [];
+  // mã xin thử mà không có trong gói (gõ sai, chưa duyệt bản nào): báo lỗi, kẻo đo nhầm bản T mà tưởng bản U
+  const la = [...thuU].filter((n) => !huDaDuyet(n) || !m.ma[`HU-${String(n).padStart(2, "0")}`]);
+  if (la.length > 0) throw new Error(`không có mã HU trong gói để lấy bản U: ${la.join(", ")}`);
   for (const ma of Object.keys(m.ma)
     .filter((k) => /^HU-\d+$/.test(k) && huDaDuyet(Number(k.slice(3))))
     .sort()) {
-    const pa = phuongAnHu(Number(ma.slice(3)));
+    const so = Number(ma.slice(3));
+    const pa = thuU.has(so) ? "U" : phuongAnHu(so);
     // chú thích "Tên (Hệ, hình): ..." (dùng ánh xạ sang chiêu) là của bản T; bản U có chú thích riêng không theo khuôn đó, nên cỡ / số khung lấy ở bản ĐƯỢC CHỌN còn chú thích luôn lấy ở T
     const goc = m.ma[ma]!.phuong_an.find((p) => p.chu === "T");
     if (!goc) continue;
     const t = pa === "T" ? goc : m.ma[ma]!.phuong_an.find((p) => p.chu === pa);
     if (!t) throw new Error(`${ma}: thiếu phương án ${pa} ở trang duyệt`);
-    if (t.so_khung !== goc.so_khung)
-      throw new Error(`${ma}: phương án ${pa} khác số khung bản T (pha dùng chung với T)`);
     type Ve = {
       w: number;
       h: number;
@@ -247,6 +296,8 @@ export function docNguon(dir: string = NGUON): HuNguon[] {
     };
     const veT = (HU_TAT_CA as unknown as Record<string, Ve & { u?: Partial<Ve> }>)[ma];
     const code: Ve | undefined = pa === "U" && veT ? { ...veT, ...veT.u } : veT;
+    if (t.so_khung !== goc.so_khung && veT?.pha && !veT.u?.pha)
+      throw new Error(`${ma}: phương án ${pa} khác số khung bản T mà pha vẫn dùng chung với T`);
     // cỡ + số khung của mã vẽ PHẢI khớp tờ đã duyệt (lệch = tờ đã duyệt không còn là sản phẩm của mã này)
     if (code && (code.w !== t.co_goc[0] || code.h !== t.co_goc[1] || code.so_khung !== t.so_khung))
       throw new Error(
@@ -284,8 +335,9 @@ export function ghi(
   dich: string = DICH,
   nguonDir: string = NGUON,
   capNhatCredits = true,
+  thuU?: ReadonlySet<number>,
 ): HuKeHoach {
-  const kh = lapKeHoach(docNguon(nguonDir));
+  const kh = lapKeHoach(docNguon(nguonDir, thuU));
   if (kh.loi.length > 0) return kh;
   fs.mkdirSync(dich, { recursive: true });
   const giu = new Set<string>(["manifest.json"]);
@@ -315,7 +367,18 @@ export function ghi(
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const iRa = process.argv.indexOf("--ra");
   const ra = iRa >= 0 ? path.resolve(process.argv[iRa + 1] ?? "") : null;
-  const kh = ghi(ra ?? DICH, NGUON, ra === null);
+  const iU = process.argv.indexOf("--thu-u");
+  if (iU >= 0 && (!ra || ra === DICH)) {
+    console.error(
+      "--thu-u chỉ dùng kèm --ra <thư mục ngoài gói game>: bản chưa duyệt không vào game",
+    );
+    process.exit(1);
+  }
+  const thuU =
+    iU >= 0
+      ? new Set((process.argv[iU + 1] ?? "").split(",").map((s) => Number(s.trim() || NaN)))
+      : undefined;
+  const kh = ghi(ra ?? DICH, NGUON, ra === null, thuU);
   if (kh.loi.length > 0) {
     console.error(`Không đóng gói được (${kh.loi.length} lỗi):\n- ${kh.loi.join("\n- ")}`);
     process.exit(1);

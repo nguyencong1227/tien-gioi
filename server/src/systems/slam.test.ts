@@ -259,7 +259,7 @@ describe("đập đất: trùm vừa lao vừa đập (M7.3)", () => {
 });
 
 describe("đập đất: dữ liệu (M7.3)", () => {
-  it("quái nào có `slam` thì số liệu hợp lệ: gồng 600-1500 ms (kịp tránh), vòng rộng hơn tầm đánh gần, x1,2-x3, hồi >= 4 s; hiện Cốt Tượng, trùm Thiên Hàn Vương, Thương Nguyệt Lang, hai trùm Lang Hoang (Hóa Thần, D1 #1466 lát A1 / B) hai trùm Giao Triều Khư (Giao Hoàng, Long Huyết Giao Vương; #1663 lát 7-A2) và Cửu Tiết Hạt + hai trùm Hạt U Hồn Điện (#1663 lát 8-A) và Cổ Chiến Khôi Lỗi Kiếm Trạch (#1703 lát 9-A1), trùm Bạch Sát Hổ Vương (lát Hổ-A2), trùm U Hùng Vương (Hùng-A2 #2290)", () => {
+  it("quái nào có `slam` thì số liệu hợp lệ: gồng 600-1500 ms (kịp tránh), vòng rộng hơn tầm đánh gần, x1,2-x3, hồi >= 4 s; hiện Cốt Tượng, trùm Thiên Hàn Vương, Thương Nguyệt Lang, hai trùm Lang Hoang (Hóa Thần, D1 #1466 lát A1 / B) hai trùm Giao Triều Khư (Giao Hoàng, Long Huyết Giao Vương; #1663 lát 7-A2) và Cửu Tiết Hạt + hai trùm Hạt U Hồn Điện (#1663 lát 8-A) và Cổ Chiến Khôi Lỗi Kiếm Trạch (#1703 lát 9-A1), trùm Bạch Sát Hổ Vương (lát Hổ-A2), trùm U Hùng Vương (Hùng-A2 #2290), Trấn Môn Thạch Tướng (Hàn Giao Lĩnh #3478 PR 1), năm trùm Hàn Giao Lĩnh HG-01..05 (#3478 PR 2)", () => {
     const withSlam = MONSTERS.filter((m) => m.slam);
     expect(withSlam.map((m) => m.id).sort()).toEqual([
       "bach_sat_ho_vuong", // trùm Hổ (lát Hổ-A2)
@@ -267,12 +267,18 @@ describe("đập đất: dữ liệu (M7.3)", () => {
       "cot_tuong",
       "cuu_tiet_hat",
       "giao_hoang",
+      "giao_thu_mo", // Hàn Giao Lĩnh HG-05 (#3478 PR 2)
+      "hai_ca_ngu_co", // Hàn Giao Lĩnh HG-03 (#3478 PR 2)
       "hat_hoang_thu_lang",
       "lang_vuong",
       "long_huyet_giao_vuong",
+      "ngu_nhan_thong_linh", // Hàn Giao Lĩnh HG-01 (#3478 PR 2)
+      "phuc_hai_giao", // Hàn Giao Lĩnh HG-04 (#3478 PR 2)
       "thien_han_vuong",
       "thien_lang_vuong",
       "thuong_nguyet_lang",
+      "tran_mon_thach_tuong", // Hàn Giao Lĩnh (mục 121, #3478 PR 1)
+      "tran_uyen_giao", // Hàn Giao Lĩnh HG-02 (#3478 PR 2)
       "tu_sa_hat_vuong",
       "u_hung_vuong",
     ]);

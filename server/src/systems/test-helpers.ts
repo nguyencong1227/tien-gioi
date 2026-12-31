@@ -1,4 +1,5 @@
 // World giả và các hàm dựng tình huống cho test đơn vị của system (không cần server Colyseus).
+import type { DongPhuView } from "@tien-gioi/shared";
 import { legacyIdentity } from "../identity";
 import {
   MONSTER_BY_ID,
@@ -14,6 +15,7 @@ import {
   type QuestRewardMsg,
   type WalletMsg,
   type DialogMsg,
+  type WaypointListMsg,
   type ToastMsg,
   type ChatOut,
   type PartyMsg,
@@ -33,9 +35,13 @@ import {
   type AmbushOfferMsg,
   type AmbushEndMsg,
   type AmbushStateMsg,
+  KyNgoOfferMsg,
+  ThanThucSyncMsg,
+  TheCucMsg,
   type WorldBossMsg,
   type FinalChoiceStateMsg,
   type WardrobeMsg,
+  type LifeInfo,
   defaultLook,
   encodeLook,
   type SectMsg,
@@ -48,6 +54,7 @@ import {
   emptySkillBook,
   originMult,
 } from "@tien-gioi/shared";
+import { emptyLife } from "../store";
 import { WorldState, Player, Monster } from "../schema";
 import { World, type PlayerCtrl } from "../world";
 import type { Hub } from "../hub";
@@ -56,8 +63,10 @@ import { syncPublicPos } from "./movement";
 
 export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
   const fx: FxMsg[] = [];
+  const waypointMsgs: { sid: string; msg: WaypointListMsg }[] = [];
   const toasts: { sid: string; msg: ToastMsg }[] = [];
   const sys: string[] = [];
+  const theCucs: { sid: string | null; msg: TheCucMsg }[] = [];
   const chats: { from: string; text: string; titleId?: string }[] = [];
   const invs: { sid: string; msg: InvMsg }[] = [];
   const quests: { sid: string; msg: QuestsMsg }[] = [];
@@ -89,9 +98,13 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
   const ambushOffers: { sid: string; msg: AmbushOfferMsg }[] = [];
   const ambushEnds: { sid: string; msg: AmbushEndMsg }[] = [];
   const ambushStates: { sid: string; msg: AmbushStateMsg }[] = [];
+  const kyNgoOffers: { sid: string; msg: KyNgoOfferMsg }[] = [];
+  const thanThucs: { sid: string; msg: ThanThucSyncMsg }[] = [];
+  const dongPhus: { sid: string; msg: DongPhuView }[] = [];
   const worldBosses: { sid: string; msg: WorldBossMsg }[] = [];
   const finalChoiceStates: { sid: string; msg: FinalChoiceStateMsg }[] = [];
   const wardrobes: { sid: string; msg: WardrobeMsg }[] = [];
+  const lifes: { sid: string; msg: LifeInfo }[] = [];
   const dmgs: DmgMsg[] = [];
   /** Số sát thương gửi RIÊNG cho chủ (sát thương theo giây): tách khỏi `dmgs` (gửi gần). */
   const dmgsTo: { sid: string; msg: DmgMsg }[] = [];
@@ -102,9 +115,11 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
       dmg: (m) => dmgs.push(m),
       dmgTo: (sid, msg) => dmgsTo.push({ sid, msg }),
       sys: (t) => sys.push(t),
+      theCuc: (sid, msg) => theCucs.push({ sid, msg }),
       chat: (from, text, titleId) =>
         chats.push(titleId === undefined ? { from, text } : { from, text, titleId }),
       toast: (sid, msg) => toasts.push({ sid, msg }),
+      waypoints: (sid, msg) => waypointMsgs.push({ sid, msg }),
       inv: (sid, msg) => invs.push({ sid, msg }),
       quests: (sid, msg) => quests.push({ sid, msg }),
       questReward: (sid, msg) => questRewards.push({ sid, msg }),
@@ -135,18 +150,24 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
       ambushOffer: (sid, msg) => ambushOffers.push({ sid, msg }),
       ambushEnd: (sid, msg) => ambushEnds.push({ sid, msg }),
       ambushState: (sid, msg) => ambushStates.push({ sid, msg }),
+      kyNgoOffer: (sid, msg) => kyNgoOffers.push({ sid, msg }),
+      thanThuc: (sid, msg) => thanThucs.push({ sid, msg }),
+      dongPhu: (sid, msg) => dongPhus.push({ sid, msg }),
       worldBoss: (sid, msg) => worldBosses.push({ sid, msg }),
       finalChoiceState: (sid, msg) => finalChoiceStates.push({ sid, msg }),
       wardrobe: (sid, msg) => wardrobes.push({ sid, msg }),
+      life: (sid, msg) => lifes.push({ sid, msg }), // thọ nguyên: tin riêng cho chủ (mục 2.5)
     },
     map,
     hub,
   );
   return {
+    waypointMsgs,
     w,
     fx,
     toasts,
     sys,
+    theCucs,
     chats,
     invs,
     quests,
@@ -178,9 +199,13 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
     ambushOffers,
     ambushEnds,
     ambushStates,
+    kyNgoOffers,
+    thanThucs,
+    dongPhus,
     worldBosses,
     finalChoiceStates,
     wardrobes,
+    lifes,
     dmgs,
     dmgsTo,
   };
@@ -216,10 +241,10 @@ export function addPlayer(w: World, sid: string, realm = 0, tier = 0) {
     origin: "pham_gia",
     mult: originMult("pham_gia"),
     lifeId: `life-${sid}`,
-    life: { playMs: 0, kills: 0, bossKills: 0 },
+    life: emptyLife(),
     soul: newSoul(sid.toLowerCase(), "t"),
     coin: 0,
-    frac: { hp: 0, mp: 0, exp: 0, expAt: 0 },
+    frac: { hp: 0, mp: 0, exp: 0, expAt: 0, sit: 0 },
   };
   w.state.players.set(sid, p);
   w.ctrl.set(sid, c);

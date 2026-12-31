@@ -11,7 +11,7 @@
 //
 // Chạy: `npm run build && npm run e2e:chan-duong -w server` (cần google-chrome; client/dist phải là bản build mới).
 // `E2E_ONLY=1,3` chỉ chạy các ca đó (dev). Cổng server ngẫu nhiên 36000-39999, CDP 9500-9899.
-import { execSync, type ChildProcess } from "node:child_process";
+import { type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import http from "node:http";
@@ -29,7 +29,7 @@ import {
   DEFAULT_MAP_ID,
   type AmbushFoeGroup,
 } from "@tien-gioi/shared";
-import { Tab, sleep, shown, listenWithRetry, removeTmpDirs } from "./e2e-kit";
+import { Tab, sleep, shown, listenWithRetry, removeTmpDirs, ensureClientDist } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -133,10 +133,7 @@ async function main() {
   out(
     "=== E2E THẬT Gặp chặn đường: Chrome headless + Server Colyseus thật (AMBUSH=on, tiêm tất định) ===",
   );
-  if (!existsSync(path.join(clientDist, "index.html"))) {
-    out("client/dist chưa có: đang build client...");
-    execSync("npm run build -w client", { cwd: repoRoot, stdio: "inherit" });
-  }
+  ensureClientDist(repoRoot);
 
   const dataDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-chanduong-data-"));
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-e2e-chanduong-chrome-"));

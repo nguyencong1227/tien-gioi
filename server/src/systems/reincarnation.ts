@@ -5,6 +5,7 @@ import {
   HISTORY_MAX,
   ITEM_BY_ID,
   addToInventory,
+  ageFromMy,
   calcDuyen,
   coinCarryCap,
   countsAsKiep,
@@ -20,7 +21,7 @@ import {
 } from "@tien-gioi/shared";
 import type { Player } from "../schema";
 import type { World, PlayerCtrl } from "../world";
-import { newLifeId, type LimboRecord } from "../store";
+import { emptyLife, newLifeId, type LimboRecord } from "../store";
 import { applyStats } from "./progression";
 import { equipmentOf, setEquipment } from "./equipment";
 import { safeSpot, syncPublicPos } from "./movement";
@@ -29,6 +30,7 @@ import { sendQuests } from "./quests";
 import { sendFinalChoiceState } from "./final-choice";
 import { byId } from "./lookup";
 import { rebirthSkills, sendSkills } from "./skills";
+import { sendThanThuc } from "./than-thuc";
 import { sendWallet } from "./wallet";
 
 /** Trang bị có thể giữ lại qua kiếp: đang mặc + trong túi (mỗi món một phần tử; trang bị luôn có số lượng 1). */
@@ -97,6 +99,16 @@ export function beginLimbo(w: World, sid: string, p: Player, c: PlayerCtrl) {
     counts,
     gain: c.limbo.summary.gain,
   });
+  // Số đo thọ nguyên (mục 3): mất kiếp — ghi cảnh giới đang ở, ms ngoài trấn của cảnh giới đó, thời gian chơi, tuổi. Chụp TRƯỚC khi
+  // `c.life = emptyLife()` đặt lại tuổi về START_AGE. Chỉ ghi khi audit bật (null trong test/bench nên an toàn).
+  // `why: "reset"` để phân biệt với `why: "breakthrough"` (đột phá, progression.ts) khi đo H_r (A, #3349).
+  w.audit?.("life.realm", {
+    why: "reset",
+    realm: life.realm,
+    outMs: c.life.outMs?.[life.realm] ?? 0,
+    playMs: c.life.playMs,
+    age: ageFromMy(c.life.ageMy ?? 0),
+  });
   p.dead = true;
   p.meditating = false;
   c.deadAt = w.now;
@@ -113,10 +125,10 @@ export function beginLimbo(w: World, sid: string, p: Player, c: PlayerCtrl) {
   c.skillCd = [0, 0, 0, 0];
   c.coin = 0;
   c.lifeId = newLifeId();
-  c.life = { playMs: 0, kills: 0, bossKills: 0 };
+  c.life = emptyLife(); // kiếp mới: tuổi về START_AGE (ageMy 0), chưa ngoài trấn
   c.origin = "pham_gia";
   c.mult = originMult("pham_gia");
-  c.frac = { hp: 0, mp: 0, exp: 0, expAt: 0 };
+  c.frac = { hp: 0, mp: 0, exp: 0, expAt: 0, sit: 0 };
   applyStats(p, true, c.mult);
   w.events.toast(sid, { text: "Ngươi đã chết. Linh hồn về Hoàng Tuyền...", tone: "bad" });
   sendFinalChoiceState(w, sid); // gục: sổ nhiệm vụ vừa xoá nên `canChoose` về false; luôn báo để client đang giữ `canChoose = true` cũ (hộp / nút HUD) không bị lệch (#1703 lát 10-E, B xin)
@@ -190,6 +202,7 @@ export function applyRebirth(
   sendFinalChoiceState(w, sid); // kiếp mới: sổ nhiệm vụ trống nên `canChoose` về false và hộp chọn (nếu đang mở ở client) phải đóng; luôn gửi (một tin nhỏ mỗi lần đầu thai) vì client có thể đang giữ `canChoose = true` cũ (#1703 lát 10-E)
   sendSkills(w, sid, true); // sổ chiêu kiếp mới: điểm luyện trắng (`{}`), client bỏ thanh cũ
   sendWallet(w, sid);
+  sendThanThuc(w, sid); // đoạt xá: kiếp mới chỉ còn phần giữ lại (quy đổi trước khi phòng lưu hồ sơ)
   w.events.reborn(sid, { kiep: c.soul.kiep });
   w.events.sys(`${p.name} luân hồi, bước vào kiếp thứ ${c.soul.kiep}.`);
 }

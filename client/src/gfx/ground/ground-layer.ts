@@ -83,6 +83,14 @@ interface Chunk {
   cy: number;
 }
 
+/**
+ * Phaser chép sẵn cả canvas vào heap JS lúc tạo `CanvasTexture` (`imageData` / `data` / `pixels` / `buffer`, cho `getPixel`): ~260 KB mỗi mảnh ở bậc Cao, hơn 40 mảnh là ~10 MB không ai đọc
+ * (#3373). Lớp nền chỉ ghi bằng `putImageData` rồi `refresh()` (tải thẳng canvas lên GPU) nên bỏ bản chép. Sau đó KHÔNG gọi `getPixel` / `getPixels` của texture này.
+ */
+function dropPixelCopy(tex: Phaser.Textures.CanvasTexture): void {
+  tex.imageData = tex.data = tex.pixels = tex.buffer = null as never;
+}
+
 let serial = 0;
 
 export class GroundLayer {
@@ -259,6 +267,7 @@ export class GroundLayer {
     const tex =
       old?.tex ?? this.scene.textures.createCanvas(`ground:${this.id}:${this.made++}`, px, px);
     if (!tex) return;
+    if (!old) dropPixelCopy(tex);
     tex.context.putImageData(new ImageData(data, px, px), 0, 0);
     tex.refresh();
     const [cx, cy] = key.split(",").map(Number) as [number, number];

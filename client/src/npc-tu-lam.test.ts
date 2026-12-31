@@ -131,6 +131,18 @@ const CHO_DUYET_CASES = [
   ["tram_truong_tranh_cuong", "NPC-66"],
   ["tho_san_tranh_cuong", "NPC-67"],
 ] as const;
+/** NPC-68..71 (#3426, trại Hàn Giao Lĩnh), NPC-73 (dáng đã tháo xích của NPC-70, #3538): CHỜ DUYỆT, chưa vào game; cấu hình ở `npc-tu-lam/han-giao.mjs`. */
+const HAN_GIAO_CASES = [
+  ["han_giao_truong_trai", "NPC-68"],
+  ["han_giao_tho_san", "NPC-69"],
+  ["han_giao_giao_nhan", "NPC-70"],
+  ["han_giao_lai_buon", "NPC-71"],
+  ["han_giao_giao_nhan_tu_do", "NPC-73"],
+] as const;
+/** NPC-72 (#3496, người giữ sổ động phủ): CHỜ DUYỆT, chưa vào game; cấu hình ở `npc-tu-lam/dong-phu.mjs`. */
+const DONG_PHU_CASES = [["dong_phu_quan_su", "NPC-72"]] as const;
+/** Người chờ duyệt chưa có trong game: thẻ một khung không có hình hiện tại. */
+const CHUA_VAO_GAME = [...HAN_GIAO_CASES, ...DONG_PHU_CASES];
 /** NPC-21..28: cấu hình ở `npc-tu-lam/uy-van.mjs`. */
 const UY_VAN_CASES = CASES.filter(([, ma]) => /^NPC-2[1-8]$/.test(ma));
 
@@ -1013,10 +1025,19 @@ describe("NPC ngoại trang tự làm (NPC_NGOAI_TRANG): thẻ ở trang duyệt
 // NPC nhiều khung CHỜ DUYỆT (#2864): thẻ `NPC-xx-DT` = dải 8 khung đứng thở + 8 khung theo nghề, khung gốc là hình đã duyệt.
 type DongTacNpc = Record<string, { ma: string; goc?: number[] }>;
 const DONG_TAC_URL = new URL("../scripts/npc-tu-lam/dong-tac-npc.mjs", import.meta.url).href;
-const { NPC_DONG_TAC, NPC_DONG_TAC_CHO_DUYET } = (await import(DONG_TAC_URL)) as Record<
-  "NPC_DONG_TAC" | "NPC_DONG_TAC_CHO_DUYET",
-  DongTacNpc
->;
+const { NPC_DONG_TAC, NPC_DONG_TAC_CHO_DUYET, NPC_DONG_TAC_HAN_GIAO, NPC_DONG_TAC_DONG_PHU } =
+  (await import(DONG_TAC_URL)) as Record<
+    "NPC_DONG_TAC" | "NPC_DONG_TAC_CHO_DUYET" | "NPC_DONG_TAC_HAN_GIAO" | "NPC_DONG_TAC_DONG_PHU",
+    DongTacNpc
+  >;
+const DONG_PHU_URL = new URL("../scripts/npc-tu-lam/dong-phu.mjs", import.meta.url).href;
+const { NPC_DONG_PHU } = (await import(DONG_PHU_URL)) as {
+  NPC_DONG_PHU: Record<string, { ma: string }>;
+};
+const HAN_GIAO_URL = new URL("../scripts/npc-tu-lam/han-giao.mjs", import.meta.url).href;
+const { NPC_HAN_GIAO } = (await import(HAN_GIAO_URL)) as {
+  NPC_HAN_GIAO: Record<string, { ma: string }>;
+};
 const AN_GIA_URL = new URL("../scripts/npc-tu-lam/an-gia.mjs", import.meta.url).href;
 const { NPC_CHO_DUYET } = (await import(AN_GIA_URL)) as {
   NPC_CHO_DUYET: Record<string, { ma: string }>;
@@ -1025,7 +1046,9 @@ describe("NPC nhiều khung (#2864)", () => {
   type The = { ma: string; w: number; h: number; dai: Img; goc: Img };
   const MA = Object.entries(NPC_DONG_TAC);
   const MA_CHO = Object.entries(NPC_DONG_TAC_CHO_DUYET);
-  const MA_HET = [...MA, ...MA_CHO];
+  const MA_DONG_PHU = Object.entries(NPC_DONG_TAC_DONG_PHU);
+  const MA_HAN_GIAO = Object.entries(NPC_DONG_TAC_HAN_GIAO);
+  const MA_HET = [...MA, ...MA_CHO, ...MA_HAN_GIAO, ...MA_DONG_PHU];
   const manifest = () =>
     JSON.parse(fs.readFileSync(path.join(outDir, "manifest.json"), "utf-8")).ma as Record<
       string,
@@ -1278,7 +1301,7 @@ describe("NPC nhiều khung (#2864)", () => {
     },
   );
 
-  it.each(CHO_DUYET_CASES)(
+  it.each([...CHO_DUYET_CASES, ...CHUA_VAO_GAME])(
     "%s: 36x42, đường chân ngang NPC-01, không chạm mép, viền mực, dáng khác mọi NPC khác",
     (id) => {
       const p = moi(id);
@@ -1289,7 +1312,7 @@ describe("NPC nhiều khung (#2864)", () => {
       expect(count(p, OUT)).toBeGreaterThan(100);
       expect(tones(p)).toBeGreaterThanOrEqual(20);
       const a = maskOf(p);
-      for (const [o] of [...CASES, ...NGOAI_TRANG_CASES, ...CHO_DUYET_CASES]) {
+      for (const [o] of [...CASES, ...NGOAI_TRANG_CASES, ...CHO_DUYET_CASES, ...CHUA_VAO_GAME]) {
         if (o === id) continue;
         const b = maskOf(moi(o));
         let d = 0;
@@ -1818,6 +1841,143 @@ describe("NPC nhiều khung (#2864)", () => {
     const dao = (f: number) => vung("NPC-67-DT", NGHE0 + f, [0xe4ecf2], 23).y0;
     for (const f of [3, 6]) expect(dao(f), `miết ${f}`).toBeGreaterThan(dao(f - 1) + 3);
     expect(dao(4)).toBeLessThan(dao(3) - 4);
+  });
+
+  // ---------- trại Hàn Giao Lĩnh (#3426) và động phủ (#3496), chờ duyệt ----------
+  it("Hàn Giao Lĩnh, động phủ: các bảng khớp danh sách ở đây, KHÔNG lẫn vào bảng dựng atlas, atlas và gói NPC động không có hình của họ", () => {
+    const cap = (b: Record<string, { ma: string }>) =>
+      Object.entries(b).map(([id, c]) => [id, c.ma]);
+    expect(cap(NPC_HAN_GIAO)).toEqual(HAN_GIAO_CASES.map((c) => [...c]));
+    expect(cap(NPC_DONG_PHU)).toEqual(DONG_PHU_CASES.map((c) => [...c]));
+    expect(MA_DONG_PHU.map(([id, v]) => [id, v.ma])).toEqual(
+      DONG_PHU_CASES.map(([id, ma]) => [id, `${ma}-DT`]),
+    );
+    expect(MA_HAN_GIAO.map(([id, v]) => [id, v.ma])).toEqual(
+      HAN_GIAO_CASES.map(([id, ma]) => [id, `${ma}-DT`]),
+    );
+    const at = fs.readFileSync(path.join(ASSETS, "atlas.json"), "utf-8");
+    for (const [id] of CHUA_VAO_GAME) {
+      expect(NPC_CHO_DUYET, id).not.toHaveProperty(id);
+      expect(NPC_DONG_TAC_CHO_DUYET, id).not.toHaveProperty(id);
+      expect(at).not.toContain(`npc-${id}`);
+    }
+  });
+
+  it.each(CHUA_VAO_GAME)(
+    "%s: thẻ một khung không khai hình hiện tại (chưa có trong game), thẻ nhiều khung đủ, khớp bản sinh trong repo",
+    (id, ma) => {
+      const repo = JSON.parse(fs.readFileSync(path.join(REPO_TU_LAM, "manifest.json"), "utf-8")).ma;
+      const [tinh, dong] = [manifest()[ma], manifest()[`${ma}-DT`]];
+      expect(tinh.hien_tai).toBeUndefined();
+      expect(tinh.phuong_an[0]).toMatchObject({ chu: "T", co_goc: [36, 42], so_khung: 1 });
+      expect(tinh.phuong_an[0].chu_thich.length).toBeLessThanOrEqual(200);
+      expect(dong.phuong_an[0].so_khung).toBe(16);
+      expect(sha(decode(fs.readFileSync(path.join(outDir, ma, "T.png"))))).toBe(sha(moi(id)));
+      for (const [m, tep] of [
+        [ma, ["T.png"]],
+        [`${ma}-DT`, ["T.png", "hien-tai.png"]],
+      ] as const) {
+        expect(repo[m], m).toEqual(manifest()[m]);
+        for (const f of tep)
+          expect(
+            fs
+              .readFileSync(path.join(REPO_TU_LAM, m, f))
+              .equals(fs.readFileSync(path.join(outDir, m, f))),
+            `${m}/${f}`,
+          ).toBe(true);
+      }
+    },
+  );
+
+  it("NPC-68 gõ trượng: trượng nhấc cao rồi nện xuống; vảy rồng rực và vòng băng chỉ toả SAU khi chạm đất", () => {
+    const dinh = (f: number) => vung("NPC-68-DT", NGHE0 + f, [0xf0e6cc], 27).y0;
+    expect(dinh(3)).toBeLessThan(dinh(0) - 4);
+    expect(dinh(4)).toBe(dinh(0));
+    const ruc = (f: number) => vung("NPC-68-DT", NGHE0 + f, [0xb4f4ff], 27).n;
+    expect(tam.map((f) => ruc(f) > 0)).toEqual(tam.map((f) => f >= 4 && f <= 6));
+    // vòng băng lan ra ngoài bóng chân: đo phần bên phải trượng
+    const vong = (f: number) => mo("NPC-68-DT", NGHE0 + f, [36, 49, 34, 47]);
+    expect(tam.map((f) => vong(f) > 0)).toEqual(tam.map((f) => f >= 5));
+  });
+
+  it("NPC-69 phóng lao: co tay kéo mũi lao về, phóng vọt sang phải rồi giật dây thu về; tua đỏ đung đưa cả lúc đứng thở", () => {
+    const mui = (f: number) => vung("NPC-69-DT", NGHE0 + f, [0xffffff], 27).x1;
+    expect(mui(4)).toBeGreaterThan(mui(3) + 15);
+    expect(mui(5)).toBeGreaterThan(mui(4));
+    expect(mui(6)).toBeLessThan(mui(5) - 5);
+    expect(mui(7)).toBeLessThan(mui(6) - 10);
+    // chót tua đỏ dưới mũi lao: lay trọn một nhịp trái phải, không đứng yên
+    const tua = (f: number) => {
+      const k = khung(the("NPC-69-DT"), f);
+      const o: string[] = [];
+      for (let y = 0; y < 24; y++)
+        for (let x = 24; x < 40; x++)
+          if (solid(k, x, y) && [0xc83c34, 0x8a2420].includes(hexAt(k, x, y))) o.push(`${x},${y}`);
+      expect(o.length, `khung ${f}`).toBeGreaterThan(8);
+      return o.join(" ");
+    };
+    expect(new Set(tam.map(tua)).size).toBeGreaterThanOrEqual(3);
+  });
+
+  it("NPC-70 khóc ra ngọc: gạt lệ, giọt lệ rơi thấp dần rồi mới có thêm viên ngọc trên tay", () => {
+    const ngoc = (f: number) => vung("NPC-70-DT", NGHE0 + f, [0x2f6fe0]).n;
+    for (const f of [1, 3, 4]) expect(ngoc(f), `khung ${f}`).toBeLessThanOrEqual(ngoc(0));
+    for (const f of [5, 6, 7]) expect(ngoc(f), `khung ${f}`).toBeGreaterThan(ngoc(0) + 3);
+    const le = (f: number) => vung("NPC-70-DT", NGHE0 + f, [0x4ab4f4]);
+    expect(tam.map((f) => le(f).n > 0)).toEqual(tam.map((f) => f === 3 || f === 4));
+    expect(le(4).y0).toBeGreaterThan(le(3).y0 + 2);
+  });
+
+  it("NPC-73 đã tháo xích: không còn cùm sắt trên tay hay cọc, cùm nằm dưới đất ở mọi khung; dâng châu lên cao rồi hạ xuống", () => {
+    // màu cọc và mắt xích sáng, phần từ thắt lưng trở lên
+    const sat = (ma: string, i: number) => {
+      const k = khung(the(ma), i);
+      let n = 0;
+      for (let y = 0; y < 33; y++)
+        for (let x = 0; x < k.w; x++)
+          if (solid(k, x, y) && [0x4a545e, 0x94a2ae, 0x3a444e, 0x8492a0].includes(hexAt(k, x, y)))
+            n++;
+      return n;
+    };
+    expect(sat("NPC-70-DT", 0)).toBeGreaterThan(20);
+    for (let i = 0; i < 16; i++) {
+      expect(sat("NPC-73-DT", i), `khung ${i}`).toBe(0);
+      expect(vung("NPC-73-DT", i, [0x4a545e], 28).n, `cùm ở khung ${i}`).toBeGreaterThan(2);
+    }
+    const chau = (f: number) => vung("NPC-73-DT", NGHE0 + f, [0x6fb4f0]);
+    for (const f of tam) expect(chau(f).n, `khung ${f}`).toBeGreaterThan(3);
+    expect(chau(4).y0).toBeLessThan(chau(0).y0 - 10);
+    expect(chau(7).y0).toBeGreaterThan(chau(4).y0 + 6);
+  });
+
+  it("NPC-71 cân ngọc: viên ngọc rơi vào đĩa thì đĩa hạ xuống, dời quả cân ra ngoài thì đĩa lên lại", () => {
+    const dia = (f: number) => vung("NPC-71-DT", NGHE0 + f, [0xf4d888], 27).y0;
+    expect(dia(4)).toBeGreaterThan(dia(2));
+    expect(dia(6)).toBeLessThan(dia(4) - 1);
+    const qua = (f: number) => vung("NPC-71-DT", NGHE0 + f, [0x3e4852], 12, 24).x0;
+    expect(qua(6)).toBeLessThan(qua(3));
+    const ngoc = (f: number) => vung("NPC-71-DT", NGHE0 + f, [0x2f6fe0], 24).n;
+    expect(ngoc(7)).toBeGreaterThan(ngoc(0));
+  });
+
+  it("NPC-72 mở cửa đá: lệnh bài giơ cao rồi cửa mới hiện, lòng cửa rộng dần tới hết cỡ rồi khép; lúc đứng thở không có cửa", () => {
+    const DT = "NPC-72-DT";
+    // cửa đứng ở phần ô bên phải người (cột 38 trở đi)
+    const da = (i: number) => vung(DT, i, [0x8b9198], 38).n;
+    expect(tam.map((f) => da(f))).toEqual(tam.map(() => 0));
+    expect(tam.map((f) => da(NGHE0 + f) > 0)).toEqual(tam.map((f) => f >= 3 && f <= 6));
+    const net = (f: number) => mo(DT, NGHE0 + f, [46, 61, 14, 43]);
+    expect(tam.map((f) => net(f) > 0)).toEqual(tam.map((f) => f === 2 || f === 7));
+    const long = (f: number) => vung(DT, NGHE0 + f, [0xfff2b8], 38).n;
+    expect(long(3)).toBe(0);
+    expect(long(4)).toBeGreaterThan(20);
+    expect(long(5)).toBeGreaterThan(long(4) * 2);
+    expect(long(6)).toBeGreaterThan(0);
+    expect(long(6)).toBeLessThan(long(5));
+    // lệnh bài ngọc (bên phải mũ và mặt)
+    const bai = (f: number) => vung(DT, NGHE0 + f, [0x5fd0a4], 27, 37).y0;
+    expect(bai(3)).toBeLessThan(bai(0) - 8);
+    expect(bai(7)).toBeGreaterThan(bai(5) + 5);
   });
 
   it("chưa vào game: atlas không có khung NPC động", () => {

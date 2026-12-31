@@ -37,6 +37,7 @@ import {
   type LimboMsg,
   type SoulMsg,
   type RebornMsg,
+  type LifeInfo,
   type SkillsMsg,
   type StatusMsg,
   moveSpeedMul,
@@ -68,12 +69,14 @@ import {
   parseWrongMap,
   roomNameOf,
   TRAVEL_COOLDOWN_MS,
+  THO_NO_MAX_REALM,
   type TravelToMsg,
 } from "@tien-gioi/shared";
 import { setAuditSink } from "../audit";
 import { changeCoin } from "../systems/wallet";
 import { applyPlayerStatus } from "../systems/status";
 import { addMonster } from "../systems/test-helpers";
+import { savePlayer } from "../store";
 import type { WorldRoom } from "./WorldRoom";
 import type { WorldState } from "../schema";
 
@@ -154,6 +157,8 @@ async function join(
   room.onMessage("limbo", (m: LimboMsg) => limbos.push(m));
   room.onMessage("soul", (m: SoulMsg) => souls.push(m));
   room.onMessage("reborn", (m: RebornMsg) => reborns.push(m));
+  const lifes: LifeInfo[] = [];
+  room.onMessage("life", (m: LifeInfo) => lifes.push(m)); // thọ nguyên: tin riêng cho chủ (gửi mỗi lần vào phòng)
   room.onMessage("quests", (m: QuestsMsg) => quests.push(m));
   room.onMessage("dialog", (m: DialogMsg) => dialogs.push(m));
   room.onMessage("chat", (m: ChatOut) => chat.push(m));
@@ -177,6 +182,7 @@ async function join(
     limbos,
     souls,
     reborns,
+    lifes,
     me: () => (room.state as any).players.get(room.sessionId),
   };
 }
@@ -297,11 +303,13 @@ describe("rớt mạng và nối lại (#116)", () => {
     const quests: QuestsMsg[] = [];
     const skills: SkillsMsg[] = [];
     const statuses: StatusMsg[] = [];
+    const lifes: LifeInfo[] = [];
     room.onMessage("inv", (m: InvMsg) => invs.push(m));
     room.onMessage("wallet", (m: WalletMsg) => wallets.push(m));
     room.onMessage("quests", (m: QuestsMsg) => quests.push(m));
     room.onMessage("skills", (m: SkillsMsg) => skills.push(m));
     room.onMessage("status", (m: StatusMsg) => statuses.push(m));
+    room.onMessage("life", (m: LifeInfo) => lifes.push(m)); // thọ nguyên: nối lại = client mới, phải gửi lại tuổi/thọ/tóc
     for (const t of ["chat", "toast", "fx", "dmg", "party", "partyInvited", "dialog"])
       room.onMessage(t, () => {});
     rooms.push(room);
@@ -313,6 +321,7 @@ describe("rớt mạng và nối lại (#116)", () => {
       quests,
       skills,
       statuses,
+      lifes,
       me: () => (room.state as any).players.get(room.sessionId),
     };
   }
@@ -344,6 +353,27 @@ describe("rớt mạng và nối lại (#116)", () => {
       delete sr.persist;
     };
   };
+
+  it("nối lại thì nhận lại danh sách điểm dịch chuyển đã mở (mục 131)", async () => {
+    const a = await join("Diem Cu");
+    const sr = serverRoom(a.room) as any;
+    const map = sr.world.map;
+    const cu = map.waypoints;
+    // bản đồ thật chưa khai điểm nào: gắn tạm một điểm trong trấn (mở sẵn)
+    map.waypoints = [{ id: "thu", name: "Thử", x: map.townPx.x, y: map.townPx.y }];
+    try {
+      dropConnection(a.room);
+      await waitGhost(a);
+      const r2 = await new Client(`ws://localhost:${PORT}`).reconnect(a.room.reconnectionToken);
+      const got: { ids: string[] }[] = [];
+      r2.onMessage("waypoints", (m: { ids: string[] }) => got.push(m));
+      await waitFor(() => got.length > 0, 3000);
+      expect(got[0]!.ids).toEqual(["thu"]);
+      await r2.leave();
+    } finally {
+      map.waypoints = cu;
+    }
+  });
 
   it("nối lại trong thời gian chờ: cùng sessionId, nhân vật còn nguyên, nhận lại túi / ví, vùng nhìn đúng, điều khiển được", async () => {
     const a = await join("Noi Lai");
@@ -610,6 +640,9 @@ describe("rớt mạng và nối lại (#116)", () => {
     expect(count()).toEqual(base);
   }, 15_000);
 });
+
+// Thọ nguyên lát 2 (tin `life` {age,max,stage}): hai ca có RĂNG ở tệp riêng `WorldRoom.tho-nguyen.test.ts`
+// (đặt THO_NGUYEN=show TRƯỚC khi phòng tạo + dừng tick, nên ba đột biến đều ĐỎ). Không để ca thiếu răng ở đây.
 
 describe("di chuyển", () => {
   it("mỗi input là một bước, server cập nhật vị trí và lastSeq", async () => {
@@ -3256,7 +3289,11 @@ describe("chân linh và bộ đếm kiếp (M3 bước 2)", () => {
     const old = JSON.parse(readFileSync(pf, "utf8"));
     delete old.lifeId;
     delete old.life;
-    writeFileSync(pf, JSON.stringify({ ...old, realm: 2, tier: 1, exp: 123 }));
+    // Đi qua hàng đợi ghi của store: lúc leave, periodic saveAll có thể xếp một lần lưu realm-0
+    // (vẫn còn trong state.players) VÀO HÀNG SAU lần lưu của leave. writeFileSync bỏ qua hàng đợi
+    // nên lần lưu realm-0 đó có thể ghi đè file sau — gây flaky "expected 0 tobe 2". savePlayer xếp
+    // sau mọi lần lưu đang chờ nên luôn là bản cuối cùng (hồ sơ realm-2 được giữ).
+    await savePlayer({ ...old, realm: 2, tier: 1, exp: 123 });
     rmSync(soulFile(name)); // như chưa từng có chân linh
     const b = await join(name);
     expect(b.me().realm).toBe(2);
@@ -3266,7 +3303,14 @@ describe("chân linh và bộ đếm kiếp (M3 bước 2)", () => {
     await leave(b);
     const after = JSON.parse(readFileSync(pf, "utf8"));
     expect(after.lifeId).toBeTruthy();
-    expect(after.life).toEqual({ playMs: expect.any(Number), kills: 0, bossKills: 0 });
+    // hồ sơ cũ KHÔNG có life → sanitizeLife dựng life mới: tuổi về START_AGE (ageMy 0), outMs mảng 0 (mục 2.1 [CHỐT])
+    expect(after.life).toEqual({
+      playMs: expect.any(Number),
+      kills: 0,
+      bossKills: 0,
+      ageMy: 0,
+      outMs: Array.from({ length: THO_NO_MAX_REALM }, () => 0),
+    });
   });
 
   it("bộ đếm được lưu: thời gian chơi cộng dồn qua các lần vào, quái và trùm đã hạ được tính", async () => {

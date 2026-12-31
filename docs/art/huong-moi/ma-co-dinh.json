@@ -9,7 +9,17 @@
     "q_toi_da": 12,
     "n_toi_da": 15
   },
-  "mo_coi": {},
+  "mo_coi": {
+    "n:han_giao_truong_trai": "GIỮ CHỖ, không phải mã bỏ: NPC của bản đồ mới Hàn Giao Lĩnh (#3426) chờ `shared/` nối bản đồ; nối xong thì gỡ dòng này",
+    "n:han_giao_tho_san": "GIỮ CHỖ, không phải mã bỏ: NPC của bản đồ mới Hàn Giao Lĩnh (#3426) chờ `shared/` nối bản đồ; nối xong thì gỡ dòng này",
+    "n:han_giao_giao_nhan": "GIỮ CHỖ, không phải mã bỏ: NPC của bản đồ mới Hàn Giao Lĩnh (#3426) chờ `shared/` nối bản đồ; nối xong thì gỡ dòng này",
+    "n:han_giao_lai_buon": "GIỮ CHỖ, không phải mã bỏ: NPC của bản đồ mới Hàn Giao Lĩnh (#3426) chờ `shared/` nối bản đồ; nối xong thì gỡ dòng này",
+    "n:han_giao_giao_nhan_tu_do": "GIỮ CHỖ, không phải mã bỏ: dáng đã tháo xích của Liên Châu NPC-70 (#3538) chờ duyệt và chờ nhiệm vụ mở xiềng vào `shared/`; nối xong thì gỡ dòng này",
+    "vp:manh_bia_mo": "GIỮ CHỖ, không phải mã bỏ: vật phẩm nhiệm vụ Hàn Giao Lĩnh (#3538) chờ `items.ts` có id; nối xong thì gỡ dòng này",
+    "vp:ngoc_lam_le": "GIỮ CHỖ, không phải mã bỏ: vật phẩm nhiệm vụ Hàn Giao Lĩnh (#3538) chờ `items.ts` có id; nối xong thì gỡ dòng này",
+    "vp:vay_giao_non": "GIỮ CHỖ, không phải mã bỏ: vật phẩm nhiệm vụ Hàn Giao Lĩnh (#3538) chờ `items.ts` có id; nối xong thì gỡ dòng này",
+    "n:dong_phu_quan_su": "GIỮ CHỖ, không phải mã bỏ: NPC dẫn vào Động phủ (#3496, mục 121 B3) chờ `shared/` có tính năng; nối xong thì gỡ dòng này"
+  },
   "vp": {
     "hoi_huyet_dan": 1,
     "hoi_linh_dan": 2,
@@ -283,7 +293,10 @@
     "kinh_khai_thien_quyen": 270,
     "kinh_huyen_hon_tru_mo": 271,
     "kinh_vong_xuyen_hu_mo": 272,
-    "kinh_minh_khong_miet_hon": 273
+    "kinh_minh_khong_miet_hon": 273,
+    "manh_bia_mo": 274,
+    "ngoc_lam_le": 275,
+    "vay_giao_non": 276
   },
   "hu": {
     "ung_trao": 1,
@@ -444,7 +457,12 @@
     "vien_lao_to": 26,
     "thinh_phap_vien_vuong": 27,
     "bach_sat_ho_vuong": 28,
-    "u_hung_vuong": 29
+    "u_hung_vuong": 29,
+    "ngu_nhan_thong_linh": 30,
+    "tran_uyen_giao": 31,
+    "hai_ca_ngu_co": 32,
+    "phuc_hai_giao": 33,
+    "giao_thu_mo": 34
   },
   "q": {
     "tho": 1,
@@ -527,7 +545,12 @@
     "thong_ty_vien": 78,
     "vien_tinh_anh": 79,
     "thinh_kinh_bach_vien": 80,
-    "bach_mi_vien_ton": 81
+    "bach_mi_vien_ton": 81,
+    "han_son_quy": 82,
+    "co_an_linh": 83,
+    "tran_mon_thach_tuong": 84,
+    "boi_son_quy": 85,
+    "liet_khong_ung": 86
   },
   "n": {
     "truong_tran": 1,
@@ -596,6 +619,12 @@
     "the_an_tram_truong": 64,
     "the_an_giu_so": 65,
     "tram_truong_tranh_cuong": 66,
-    "tho_san_tranh_cuong": 67
+    "tho_san_tranh_cuong": 67,
+    "han_giao_truong_trai": 68,
+    "han_giao_tho_san": 69,
+    "han_giao_giao_nhan": 70,
+    "han_giao_lai_buon": 71,
+    "dong_phu_quan_su": 72,
+    "han_giao_giao_nhan_tu_do": 73
   }
 }

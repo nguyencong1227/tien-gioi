@@ -84,10 +84,22 @@ export const MONSTER_FX_TINT: Readonly<Record<string, number>> = {
   thuy_thi: 0x6f8f86, // xanh xám úng nước
   huyen_bang_giao: 0x9fd2ff, // băng giá sáng
   han_giao_ho_ve: 0x4a78b0, // xanh thẫm vảy mòn
+  // Quái thường Hàn Giao Lĩnh (#3478, #3547): sáng hơn màu thân để hạt đọc được trên tuyết và băng
+  han_son_quy: 0xb4ccf0, // xanh sương lạnh
+  liet_khong_ung: 0xe0cc7c, // vàng lông ưng
+  tran_mon_thach_tuong: 0xa89a84, // bụi đá xám nâu
+  co_an_linh: 0xe8b838, // vàng ấn cổ
+  boi_son_quy: 0x7fa86a, // rêu mai rùa
   // Ba trùm Giao của Triều Khư (#1663 lát 7-A2)
   giao_hoang: 0x2b5fd9, // xanh biển sâu rực (trùm chương 7)
   long_huyet_giao_vuong: 0xc04a6a, // đỏ thẫm long huyết (trùm nhỏ)
   tram_uyen_lao_giao: 0x5f7f8f, // xám xanh vực sâu (trùm nhỏ)
+  // Năm trùm Hàn Giao Lĩnh (#3478, #3434)
+  ngu_nhan_thong_linh: 0x5fb0a8, // lục lam vảy cá
+  tran_uyen_giao: 0x8fc4f4, // lam băng đàn tế
+  hai_ca_ngu_co: 0xf08cb4, // hồng sen
+  phuc_hai_giao: 0xe8a63c, // hổ phách vây buồm
+  giao_thu_mo: 0xd8d2b4, // ngà cốt rồng
   // Hạt tộc U Hồn Điện (#1663 lát 8-A): mỗi loài một màu, khác nhau và khác quái Luyện Hư / Hóa Thần
   sa_hat: 0xd9b86a, // vàng cát
   me_hat_ve: 0x8a7a50, // nâu xám bia đá

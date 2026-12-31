@@ -360,6 +360,14 @@ export const COIN_DROPS: Record<string, CoinDrop> = {
   thuy_thi: { chance: 0.8, min: 1320, max: 2160 },
   huyen_bang_giao: { chance: 0.9, min: 1340, max: 2180 },
   han_giao_ho_ve: { chance: 0.9, min: 2040, max: 3120 },
+  // Năm quái thường Hàn Giao Lĩnh (#3478 PR 1): CHƯA sinh nên xếp nhóm "chưa sinh" (bi_canh) với quái Triều Khư; tiền trung bình tăng theo `exp` trong nhóm.
+  // Giữ thứ tự theo `exp` (boi_son_quy 49.896 < han_son_quy 51.984 < hai_u_linh/liet_khong_ung 54.720 < thuy_thi 88.236 < tran_mon_thach_tuong 92.880 < co_an_linh 94.392 < huyen_bang_giao 99.360).
+  // Liệt Không Ưng CÙNG `exp` với Hải U Linh (cùng vai Bắn đạn): `currency.test` sắp ổn định theo thứ tự chèn → đặt SAU hai_u_linh và cho tiền trung bình cao hơn một chút để xử lý hòa. Số khởi đầu, lát cho sinh hiệu chỉnh theo `docs/CAN_BANG.md`.
+  boi_son_quy: { chance: 0.8, min: 840, max: 1800 },
+  han_son_quy: { chance: 0.8, min: 860, max: 1840 },
+  liet_khong_ung: { chance: 0.8, min: 940, max: 1900 },
+  tran_mon_thach_tuong: { chance: 0.8, min: 1380, max: 2280 },
+  co_an_linh: { chance: 0.8, min: 1440, max: 2360 },
   // Trùm Uy Vân Kinh (D1 lát E chương 6): chia cho đội; giữ thứ tự theo `exp` (Hải Lão Ma 103.680 < Hộ Pháp 230.400), như hai trùm Lang Hoang
   huyet_hai_lao_ma: { chance: 1, min: 1100, max: 1800 },
   huyet_ma_ho_phap: { chance: 1, min: 2500, max: 4000 },
@@ -368,6 +376,12 @@ export const COIN_DROPS: Record<string, CoinDrop> = {
   tram_uyen_lao_giao: { chance: 1, min: 2400, max: 3840 },
   long_huyet_giao_vuong: { chance: 1, min: 3600, max: 5760 },
   giao_hoang: { chance: 1, min: 6000, max: 9600 },
+  // Năm trùm Hàn Giao Lĩnh (#3478 PR 2): CHƯA SINH (MONSTER_CAP 0) → `home()` = `bi_canh`, xếp nhóm "chưa sinh" với quái thường Hàn Giao. Giữ thứ tự chèn theo `exp` (cả năm CÙNG `exp` 1.382.400 như Giao Hoàng) → tiền trung bình tăng dần theo thứ tự liệt kê dưới đây (đủ > co_an_linh 1.520, cuối nhóm). Số khởi đầu (cỡ trùm chương bậc 6), hiệu chỉnh khi đăng ký bản đồ theo `docs/CAN_BANG.md`.
+  ngu_nhan_thong_linh: { chance: 1, min: 5000, max: 7000 },
+  tran_uyen_giao: { chance: 1, min: 5500, max: 7500 },
+  hai_ca_ngu_co: { chance: 1, min: 6000, max: 8000 },
+  phuc_hai_giao: { chance: 1, min: 6500, max: 8500 },
+  giao_thu_mo: { chance: 1, min: 7000, max: 9000 },
   // Quái + trùm Hạt tộc của U Hồn Điện (#1663 lát 8-A): CHƯA sinh nên xếp nhóm "chưa sinh" chung với quái / trùm Triều Khư chưa sinh: `currency.test.ts` đòi tiền trung bình tăng theo `exp` trong CẢ nhóm (hạt Hạt xen giữa Giao:
   // sa_hat 242.352 < me_hat_ve 313.632 < thiet_giap_hat 529.416 < huyet_vi_hat 536.544 < Trầm Uyên Lão Giao 552.960 < cuu_tiet_hat 557.280 < thien_doc_hat 655.776 < Long Huyết Giao Vương 829.440), nên tiền thường Hạt chỉ nhích ~x1,05-1,25 quái Triều Khư
   // (tiền tăng chậm hơn tu vi, như mọi bậc trước; lát cho sinh hiệu chỉnh theo `docs/CAN_BANG.md`). Trùm Hạt: ~x2,4 trùm Triều Khư, trùm nhỏ ~45 % trùm chương. Số khởi đầu.
