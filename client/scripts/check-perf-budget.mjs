@@ -470,7 +470,7 @@ export function calculateStaticTextureMemory(assetsDir) {
         // Cổng theo vùng (`cong/`, #2941): mỗi lúc chỉ một tờ, bậc Thấp nửa số khung: tính ở `portalBytesByTier`.
         // Kỳ cảnh (`ky-canh/`, #2964) chỉ nạp ở bản đồ của nó, bậc Thấp không nạp: tính theo bản đồ ở `mapOnlyBytes`.
         // Khu dân cư (`khu-dan-cu/`, #3175) chỉ nạp ở bản đồ của nó, bậc Thấp nạp tờ chính: cũng ở `mapOnlyBytes`.
-        // Thế cục (`the-cuc/`, #3495) tải lười khi sự kiện diễn ra ở bản đồ đang đứng: tính ở `theCucBytesByTier`.
+        // Thế cục (`the-cuc/`, #3495) tải lười khi sự kiện diễn ra ở bản đồ đang đứng: tính ở `theCucBytesByMap`.
         // Dấu nhiệm vụ + quầng đồ rơi (`dau/`, #2941): bậc Thấp chỉ nạp dấu, nửa số khung: tính ở `markBytesByTier`.
         // Hoa văn trận của thang hào nhoáng (`fx-bac/`, #2842) tải lười, chỉ bậc Cao trở lên: tính ở `tranBytesByTier`.
         if (
@@ -801,19 +801,63 @@ function withCritters(byMap) {
   return out;
 }
 
+/** Hình thế cục (`TO_HINH` ở `gfx/the-cuc/to-hinh.ts`; test canh): loại -> tờ [tên, số khung]. */
+export const THE_CUC_TO = {
+  huyet_nguyet: [["sat-khi", 8]],
+  le_hoi: [
+    ["day-den", 8],
+    ["thap-den", 8],
+    ["trong-hoi", 8],
+    ["co-hoi", 8],
+    ["hoa-dang", 8],
+    ["hoa-dang-vang", 8],
+    ["hoa-dang-lam", 8],
+    ["thien-dang", 8],
+  ],
+  thu_trieu: [
+    ["phong-hoa-dai", 8],
+    ["co-bao", 8],
+    ["cu-ma", 1],
+    ["dau-chan", 8],
+  ],
+};
+/** Quầng đèn vẽ lúc chạy (`QUANG_CO` ở `gfx/the-cuc/do-bay.ts`), chỉ lễ hội, bậc Thấp không có. */
+const THE_CUC_QUANG = 64 * 64 * 4;
+
 /**
- * Bộ nhớ texture của thế cục (`assets/the-cuc/`, #3495). Tính cho mọi bản đồ và mọi bậc: lịch sự kiện đổi được, tờ sát khí nhỏ nên bậc nào cũng nạp đủ.
+ * Bộ nhớ texture của thế cục (`assets/the-cuc/`, #3495) theo bản đồ: đọc bảng sự kiện `shared/src/the-cuc-data.ts`; mỗi lúc chỉ MỘT sự kiện nên lấy cái nặng nhất. Bậc Thấp giữ một khung mỗi tờ.
  * @param {string} assetsDir
- * @returns {Record<string, number>}
+ * @returns {Record<string, Record<string, number>>} bản đồ -> bậc -> byte
  */
-export function theCucBytesByTier(assetsDir) {
-  const dir = path.join(assetsDir, "the-cuc");
-  let b = 0;
-  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
-    const d = f.endsWith(".png") ? readPngDimensions(fs.readFileSync(path.join(dir, f))) : null;
-    if (d) b += d.width * d.height * 4;
+export function theCucBytesByMap(assetsDir) {
+  const src = fs.readFileSync(path.resolve(CLIENT_DIR, "../shared/src/the-cuc-data.ts"), "utf8");
+  const out = {};
+  for (const [, loai, mapId] of src.matchAll(/loai: "(\w+)",[^}]*?mapId: "(\w+)"/g)) {
+    let low = 0;
+    let full = 0;
+    for (const [ten, khung] of THE_CUC_TO[loai] ?? []) {
+      const p = path.join(assetsDir, "the-cuc", `${ten}.png`);
+      const d = fs.existsSync(p) ? readPngDimensions(fs.readFileSync(p)) : null;
+      if (!d) continue;
+      full += d.width * d.height * 4;
+      low += (d.width * d.height * 4) / khung;
+    }
+    if (full && loai === "le_hoi") full += THE_CUC_QUANG;
+    const o = (out[mapId] ??= { low: 0, mid: 0, high: 0, ultra: 0 });
+    o.low = Math.max(o.low, low);
+    for (const t of ["mid", "high", "ultra"]) o[t] = Math.max(o[t], full);
   }
-  return { low: b, mid: b, high: b, ultra: b };
+  return out;
+}
+
+/** Cộng hình thế cục vào bảng theo bản đồ. */
+function withTheCuc(byMap, assetsDir) {
+  const out = { ...byMap };
+  for (const [id, b] of Object.entries(theCucBytesByMap(assetsDir))) {
+    const o = out[id] ?? { low: 0, mid: 0, high: 0, ultra: 0 };
+    out[id] = Object.fromEntries(Object.keys(o).map((t) => [t, o[t] + b[t]]));
+  }
+  return out;
 }
 
 /** Số hàng giữ trong bộ nhớ của từng quầng (`HALO_ART[].rows` ở `gfx/mark/mark-art.ts`; test canh); tờ không có ở đây giữ cả khung. */
@@ -1697,7 +1741,6 @@ export function checkPerfBudget(opts = {}) {
   const groundMbByTier = budget.static.ground?.maxMbByTier ?? {};
   const portal = portalBytesByTier(assetsDir);
   const mark = markBytesByTier(assetsDir);
-  const theCuc = theCucBytesByTier(assetsDir);
   const tran = tranBytesByTier(assetsDir);
   const moment = bossMomentBytesByTier(assetsDir);
   const kn = playerMomentBytesByTier(assetsDir);
@@ -1723,7 +1766,6 @@ export function checkPerfBudget(opts = {}) {
             (ctFx.bytesByTier[t] ?? 0) +
             (portal[t] ?? 0) +
             (mark[t] ?? 0) +
-            (theCuc[t] ?? 0) +
             (tran[t] ?? 0) +
             (moment[t] ?? 0) +
             (kn[t] ?? 0) +
@@ -1732,7 +1774,7 @@ export function checkPerfBudget(opts = {}) {
       ),
       groundMbByTier,
     ),
-    mapExtraBytes: withCritters(mapOnlyBytes(assetsDir)),
+    mapExtraBytes: withTheCuc(withCritters(mapOnlyBytes(assetsDir)), assetsDir),
     motionPacks: readMotionPackList(motionListPath),
   });
   if (!worstCaseTexture.ok) {

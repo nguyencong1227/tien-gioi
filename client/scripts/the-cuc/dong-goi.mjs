@@ -10,9 +10,21 @@ import { HINH } from "./do-the-cuc.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 export const DICH = path.join(ROOT, "client/public/assets/the-cuc");
-/** Tên tệp -> tên hình ở `HINH`, hộp cắt [x, y, rộng, cao] trong khung gốc và số khung. Hộp phải khớp bảng của lớp vẽ (`SAT_KHI_TO` ở `client/src/gfx/the-cuc/sat-khi.ts`). */
+/** Tên tệp -> tên hình ở `HINH`, hộp cắt [x, y, rộng, cao] trong khung gốc và số khung. Hộp và số khung phải khớp `TO_HINH` ở `client/src/gfx/the-cuc/to-hinh.ts`. */
 export const TO = {
   "sat-khi": { hinh: "sat_khi", hop: [0, 14, 48, 30], so: 8 },
+  "day-den": { hinh: "day_den", hop: [1, 0, 98, 72], so: 8 },
+  "thap-den": { hinh: "thap_den", hop: [7, 22, 52, 106], so: 8 },
+  "trong-hoi": { hinh: "trong_hoi", hop: [4, 4, 40, 48], so: 8 },
+  "co-hoi": { hinh: "co_hoi", hop: [2, 0, 26, 74], so: 8 },
+  "hoa-dang": { hinh: "hoa_dang", hop: [2, 5, 30, 18], so: 8 },
+  "hoa-dang-vang": { hinh: "hoa_dang_vang", hop: [2, 5, 30, 18], so: 8 },
+  "hoa-dang-lam": { hinh: "hoa_dang_lam", hop: [2, 5, 30, 18], so: 8 },
+  "thien-dang": { hinh: "thien_dang", hop: [1, 1, 16, 22], so: 8 },
+  "phong-hoa-dai": { hinh: "phong_hoa_dai", hop: [9, 0, 60, 132], so: 8 },
+  "co-bao": { hinh: "co_bao", hop: [2, 0, 30, 74], so: 8 },
+  "cu-ma": { hinh: "cu_ma", hop: [0, 2, 56, 32], so: 1 },
+  "dau-chan": { hinh: "dau_chan", hop: [3, 9, 30, 46], so: 8 },
 };
 
 /** Dựng gói: tên tệp -> tờ. Hình tràn khỏi hộp cắt thì ném lỗi. */
