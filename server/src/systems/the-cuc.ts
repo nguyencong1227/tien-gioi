@@ -38,10 +38,20 @@ export interface TheCucRuntime {
   shops?: readonly LeHoiShopDef[];
 }
 
-function msgOf(now: number, cur: TheCucNow | null): TheCucMsg {
+function msgOf(now: number, cur: TheCucNow | null, rt: TheCucRuntime): TheCucMsg {
   if (!cur) return null;
   const { id, loai, title, bao, mapId } = cur.event;
-  return { id, loai, title, bao, mapId, phase: cur.phase, leftMs: cur.until - now };
+  const quay = rt.leHoi?.slot === cur.slot && cur.phase === "dang_dien";
+  return {
+    id,
+    loai,
+    title,
+    bao,
+    mapId,
+    phase: cur.phase,
+    leftMs: cur.until - now,
+    ...(quay && { quay }),
+  };
 }
 
 export function tickTheCuc(w: World): void {
@@ -77,7 +87,7 @@ export function tickTheCuc(w: World): void {
   rt.title = cur?.event.title;
   // Phòng vừa dựng: người vào nhận tin lúc vào (`sendTheCuc`), không đọc lại thông báo cũ cho cả phòng
   if (first) return;
-  w.events.theCuc(null, msgOf(w.now, cur));
+  w.events.theCuc(null, msgOf(w.now, cur, rt));
   if (!cur) {
     if (title) w.events.sys(`Thế cục «${title}» đã tan.`);
     return;
@@ -104,6 +114,6 @@ export function theCucDrop(w: World, kind: string): number {
 /** Gửi tình hình hiện tại cho người vừa vào / nối lại. */
 export function sendTheCuc(w: World, sid: string): void {
   if (w.theCuc === null) return;
-  const msg = msgOf(w.now, theCucAt(w.now, w.theCuc.events));
+  const msg = msgOf(w.now, theCucAt(w.now, w.theCuc.events), w.theCuc);
   if (msg) w.events.theCuc(sid, msg);
 }

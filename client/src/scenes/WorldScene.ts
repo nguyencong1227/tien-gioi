@@ -9,6 +9,7 @@ import { shakeCamera } from "../gfx/fx/shake";
 import { fxTuLam } from "../gfx/fx/fx-variant";
 import { veVetChemGoc, veVetChemTuLam } from "../gfx/fx/vet-chem";
 import { KyNgoBox } from "../ky-ngo-ui";
+import { resetTheCuc, setTheCuc } from "../the-cuc-state";
 import { DongPhuPanel } from "../dong-phu-ui";
 import {
   PIP_ROW_Y,
@@ -305,6 +306,7 @@ import {
   AMBUSH_MSG,
   KY_NGO_MSG,
   DONG_PHU_MSG,
+  THE_CUC_MSG,
   FINAL_CHOICE_MSG,
   type FinalChoiceId,
   type FinalChoiceMsg,
@@ -4573,6 +4575,12 @@ export class WorldScene extends Phaser.Scene {
     this.dongPhu.reset();
     reg(DONG_PHU_MSG, (m: unknown) => this.dongPhu.on(m));
     this.room.send(DONG_PHU_MSG, { op: "state" });
+    // Thế cục (mục 121 B2): giữ tin mới nhất; cửa hàng đang mở thì vẽ lại (quầy lễ mở / đóng)
+    resetTheCuc();
+    reg(THE_CUC_MSG, (m: unknown) => {
+      setTheCuc(m);
+      ui.refreshShop();
+    });
     reg(AMBUSH_MSG.offer, (m: unknown) => ui.onAmbushOffer(m));
     reg(AMBUSH_MSG.end, (m: unknown) => ui.onAmbushEnd(m));
     reg(AMBUSH_MSG.state, (m: unknown) => ui.onAmbushState(m)); // đấu trường: mỗi giây `{ msLeft, giá giữa trận }`

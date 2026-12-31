@@ -3325,6 +3325,11 @@ export const ui = {
     this.toggleShopModal(true);
   },
 
+  /** Hàng bán đổi (quầy lễ mở / đóng): vẽ lại cửa hàng đang mở. */
+  refreshShop() {
+    if (shopModalOpen) renderShopModal();
+  },
+
   toggleShopModal(force?: boolean) {
     shopModalOpen = force ?? !shopModalOpen;
     $("shop-modal").hidden = !shopModalOpen;
