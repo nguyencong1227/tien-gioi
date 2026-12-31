@@ -10,6 +10,11 @@ const herb = LINH_DUOC[0]!;
 /** DOM giả đủ dùng cho bảng (repo không cài jsdom). */
 class Node {
   id = "";
+  classes = new Set<string>();
+  classList = {
+    add: (c: string) => void this.classes.add(c),
+    remove: (c: string) => void this.classes.delete(c),
+  };
   className = "";
   innerHTML = "";
   src = "";
@@ -64,7 +69,7 @@ function setup() {
       .all()
       .map((n) => n.textContent)
       .join(" ");
-  return { panel, sent, btn, buttons, acts, text, nodes: () => body.all() };
+  return { panel, sent, body, btn, buttons, acts, text };
 }
 let current: DongPhuPanel | null = null;
 afterEach(() => current?.reset());
@@ -79,8 +84,10 @@ describe("bảng động phủ", () => {
     s.panel.on(view);
     s.panel.on(view);
     expect(s.buttons()).toHaveLength(1);
+    expect([...s.body.classes]).toEqual(["dong-phu-on"]); // CSS xếp menu 9 nút
     s.panel.reset();
     expect(s.btn()).toBeUndefined();
+    expect([...s.body.classes]).toEqual([]);
   });
 
   it("chưa mở: hiện giá và gửi `open`", () => {
@@ -131,7 +138,7 @@ describe("bảng động phủ", () => {
     expect(html).toContain(`<symbol id="${id}"`);
     s.btn()!.onclick!();
     const anh = (h: (typeof LINH_DUOC)[number]) => `/assets/items/${h.itemId}.png`;
-    const icon = s.nodes().filter((n) => n.className === "dong-phu-ico");
+    const icon = s.body.all().filter((n) => n.className === "dong-phu-ico");
     expect(icon.map((n) => n.src)).toEqual([anh(LINH_DUOC[3]!), ...LINH_DUOC.map(anh)]);
     for (const n of icon)
       expect(fs.existsSync(new URL(`../public${n.src}`, import.meta.url)), n.src).toBe(true);
