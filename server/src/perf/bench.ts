@@ -17,8 +17,16 @@ import {
   getMap,
   encodeLook,
   LOOK_KEYS,
+  LINH_THU,
+  LINH_THU_LEVEL_EXP,
+  TRAN_PHAP,
+  TRAN_PHAP_DELTA_MSG,
+  TRAN_PORTAL_PX,
+  addToInventory,
+  countItem,
   type GameMap,
   type Look,
+  type TranDeltaMsg,
 } from "@tien-gioi/shared";
 import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
 import { WorldState } from "../schema";
@@ -29,6 +37,8 @@ import { spawnInitial, topUpMonsters } from "../systems/monsters";
 import { tickWorld } from "../systems/tick";
 import { syncPublicPos } from "../systems/movement";
 import { VIEW_ENTER } from "../systems/interest";
+import { applyLinhThu } from "../systems/linh-thu";
+import { onTranPhap } from "../systems/tran-phap";
 
 function arg(name: string, def: number): number {
   const i = process.argv.indexOf(`--${name}`);
@@ -108,6 +118,68 @@ export interface BenchResult {
   partyKbPerClient: number;
   /** Tin nhắn ví Linh thạch (độ dài JSON + 4 byte khung): KB/giây mỗi client nhận (chỉ gửi khi số dư đổi) (#102) */
   walletKbPerClient: number;
+  /** Thống kê riêng tin trận pháp (`TRAN_PHAP_DELTA_MSG`, #3642) khi chạy tuỳ chọn `--tran-linh-thu` (#3639); không có ở ca mặc định. */
+  tranZones?: TranZonesBenchStats;
+}
+
+export interface TranZonesBenchStats {
+  /** Tổng số lần `w.events.tranDelta` phát trong cửa sổ đo. */
+  events: number;
+  /** Số lần phát broadcast cả phòng. */
+  broadcasts: number;
+  /** Số lần trận được đặt lại sau khi hết hạn trong cửa sổ đo. */
+  replaces: number;
+  /** Kích thước trung bình một gói `TRAN_PHAP_ZONES_MSG` (byte, JSON + tên tin + 4 byte khung). */
+  avgPacketBytes: number;
+  /** Kích thước lớn nhất của một gói `TRAN_PHAP_ZONES_MSG` (byte). */
+  maxPacketBytes: number;
+  /** Số mục (đặt + mất) trung bình trong mỗi gói. */
+  avgZonesPerPacket: number;
+  /** Byte `TRAN_PHAP_ZONES_MSG` trung bình mỗi client nhận mỗi tick. */
+  bytesPerTickPerClient: number;
+  /** KB/giây `TRAN_PHAP_ZONES_MSG` trung bình mỗi client nhận. */
+  kbPerSecPerClient: number;
+  /** Tổng lưu lượng server phát `TRAN_PHAP_ZONES_MSG` ra toàn phòng (KB/giây, phản ánh độ tăng O(N^3)). */
+  serverEgressKbPerSec: number;
+}
+
+export interface BenchExtras {
+  /** Bật cờ `TRAN_PHAP` + `LINH_THU`: mỗi người một linh thú đang theo và một trận đang mở (đặt lại khi hết hạn). */
+  tranLinhThu?: boolean;
+}
+
+/**
+ * Tìm vị trí hợp lệ NGOÀI trấn để đặt trận (tất định, không gọi `Math.random`):
+ * dùng ngay `(prefX, prefY)` nếu đã ngoài trấn và đủ xa mọi cổng; ngược lại quét vòng ngoài trấn theo chỉ số `idx`.
+ */
+export function pickBenchTranSpot(
+  map: GameMap,
+  idx: number,
+  prefX: number,
+  prefY: number,
+): { x: number; y: number } {
+  const minPortal = TRAN_PORTAL_PX + 8;
+  const valid = (x: number, y: number) =>
+    x >= 48 &&
+    x <= map.worldW - 48 &&
+    y >= 48 &&
+    y <= map.worldH - 48 &&
+    !map.inTown(x, y) &&
+    !map.circleBlocked(x, y, 12) &&
+    !map.portals.some((pt) => Math.hypot(x - pt.x, y - pt.y) < minPortal);
+  if (valid(prefX, prefY)) return { x: prefX, y: prefY };
+  const golden = 2.399963229728653; // góc vàng (rad) rải đều quanh trấn
+  const baseAngle = idx * golden;
+  for (let ring = 0; ring < 20; ring++) {
+    const r = map.townPx.r + 36 + ring * 36;
+    for (let k = 0; k < 24; k++) {
+      const a = baseAngle + (k * Math.PI * 2) / 24;
+      const x = Math.round(map.townPx.x + Math.cos(a) * r);
+      const y = Math.round(map.townPx.y + Math.sin(a) * r);
+      if (valid(x, y)) return { x, y };
+    }
+  }
+  return { x: prefX, y: prefY };
 }
 
 /**
@@ -139,7 +211,9 @@ export function runBench(
   mode: BenchMode = "hunt",
   map: GameMap = getMap(DEFAULT_MAP_ID)!,
   withLook = false,
+  extras?: BenchExtras,
 ): BenchResult {
+  const withTranLinhThu = Boolean(extras?.tranLinhThu);
   const realRandom = Math.random;
   Math.random = seeded(seed);
   try {
@@ -148,6 +222,14 @@ export function runBench(
     let evNear = 0;
     let partyBytes = 0;
     let walletBytes = 0;
+    let measuring = false;
+    let tranEvents = 0;
+    let tranBroadcasts = 0;
+    let tranReplaces = 0;
+    let tranPacketBytesSum = 0;
+    let tranMaxPacketBytes = 0;
+    let tranZonesInPacketsSum = 0;
+    let tranEgressBytes = 0;
     const emit = (type: string, x: number, y: number, extra: number, msg: object) => {
       const size = JSON.stringify(msg).length + type.length + 4;
       evBroadcast += size * players;
@@ -207,7 +289,18 @@ export function runBench(
         dongPhu: () => {},
         linhThu: () => {},
         theCuc: () => {},
-        tranZones: () => {},
+        tranZones: () => {}, // ảnh chụp chỉ gửi lúc vào phòng, ngoài cửa sổ đo
+        tranDelta: (msg: TranDeltaMsg) => {
+          if (!measuring) return;
+          const size =
+            Buffer.byteLength(JSON.stringify(msg), "utf8") + TRAN_PHAP_DELTA_MSG.length + 4;
+          tranEvents++;
+          tranPacketBytesSum += size;
+          if (size > tranMaxPacketBytes) tranMaxPacketBytes = size;
+          tranZonesInPacketsSum += msg.add.length + msg.remove.length;
+          tranBroadcasts++;
+          tranEgressBytes += size * players;
+        },
         worldBoss: () => {},
         finalChoiceState: () => {},
         wardrobe: () => {},
@@ -216,6 +309,10 @@ export function runBench(
       map,
     );
     w.now = 0;
+    if (withTranLinhThu) {
+      w.linhThu = { kinds: LINH_THU, now: () => w.now, pickupAt: 0 };
+      w.tranPhap = { table: TRAN_PHAP, zones: new Map() };
+    }
     spawnInitial(w);
 
     // Người chơi rải ở vùng hoang dã, cảnh giới ngẫu nhiên Luyện Khí 1–9 / Trúc Cơ
@@ -256,6 +353,58 @@ export function runBench(
       bots.push({ sid, seq: 0, target: null, walking: false, angle: 0, until: 0 });
     }
     for (const b of bots) syncPublicPos(w.state.players.get(b.sid)!); // như WorldRoom.onJoin
+    // Khi bật `--tran-linh-thu` (#3639): gán mỗi bot 1 linh thú cấp tối đa đang theo (chia đều 6 loài)
+    // và 1 trận đang mở (chia đều 3 loại trận, mốc hết hạn rải đều trên chu kỳ `durationS` để đo trạng thái ổn định).
+    const placeBotTran = (idx: number, sid: string): boolean => {
+      if (!w.tranPhap || TRAN_PHAP.length === 0) return false;
+      const p = w.state.players.get(sid);
+      const c = w.ctrl.get(sid);
+      if (!p || !c || p.dead) return false;
+      const def = TRAN_PHAP[idx % TRAN_PHAP.length]!;
+      if (countItem(c.inv, def.itemId) === 0) {
+        if (addToInventory(c.inv, def.itemId, 1) > 0)
+          c.inv[c.inv.length - 1] = { itemId: def.itemId, qty: 1 };
+      }
+      const spot = pickBenchTranSpot(w.map, idx, p.x, p.y);
+      const moved = spot.x !== p.x || spot.y !== p.y;
+      const origX = p.x;
+      const origY = p.y;
+      if (moved) {
+        p.x = spot.x;
+        p.y = spot.y;
+      }
+      onTranPhap(w, sid, { op: "place", itemId: def.itemId });
+      if (moved) {
+        p.x = origX;
+        p.y = origY;
+      }
+      return w.tranPhap.zones.has(p.name.toLowerCase());
+    };
+    if (withTranLinhThu) {
+      const maxExp = LINH_THU_LEVEL_EXP[LINH_THU_LEVEL_EXP.length - 1]!;
+      for (let i = 0; i < bots.length; i++) {
+        const sid = bots[i]!.sid;
+        const c = w.ctrl.get(sid)!;
+        const pet = LINH_THU[i % LINH_THU.length]!;
+        c.save = {
+          ...c.save,
+          linhThu: {
+            pets: [{ id: pet.id, exp: maxExp }],
+            active: pet.id,
+            egg: null,
+            day: "",
+            fed: 0,
+          },
+        };
+        applyLinhThu(w, sid);
+        placeBotTran(i, sid);
+        const def = TRAN_PHAP[i % TRAN_PHAP.length]!;
+        const zone = w.tranPhap!.zones.get(sid.toLowerCase());
+        if (zone && players > 0) {
+          zone.until = Math.max(TICK_MS, Math.round(((i + 1) / players) * def.durationS * 1000));
+        }
+      }
+    }
     // Tổ đội: bot trong bench chia thành các đội 4 người (#76)
     for (let i = 0; i < players; i += 4) {
       const leader = `bot${i}`;
@@ -289,6 +438,7 @@ export function runBench(
     const tickMs: number[] = [];
     let bytes = 0;
     let nextTopUp = MONSTER_RESPAWN_MS;
+    measuring = true;
 
     for (let t = 0; t < ticks; t++) {
       w.now += TICK_MS;
@@ -338,6 +488,14 @@ export function runBench(
       const dt = measureSyncStepMs(() => {
         for (const i of intents) slash(w, i.sid, i.angle);
         tickWorld(w, TICK_MS);
+        if (withTranLinhThu && w.tranPhap) {
+          for (let i = 0; i < bots.length; i++) {
+            const sid = bots[i]!.sid;
+            if (!w.tranPhap.zones.has(sid.toLowerCase()) && placeBotTran(i, sid)) {
+              tranReplaces++;
+            }
+          }
+        }
         if (w.now >= nextTopUp) {
           topUpMonsters(w);
           nextTopUp += MONSTER_RESPAWN_MS;
@@ -376,6 +534,23 @@ export function runBench(
       eventKbNear: players > 0 ? evNear / players / seconds / 1024 : 0,
       partyKbPerClient: players > 0 ? partyBytes / players / seconds / 1024 : 0,
       walletKbPerClient: players > 0 ? walletBytes / players / seconds / 1024 : 0,
+      ...(withTranLinhThu
+        ? {
+            tranZones: {
+              events: tranEvents,
+              broadcasts: tranBroadcasts,
+              replaces: tranReplaces,
+              avgPacketBytes: tranEvents > 0 ? tranPacketBytesSum / tranEvents : 0,
+              maxPacketBytes: tranMaxPacketBytes,
+              avgZonesPerPacket: tranEvents > 0 ? tranZonesInPacketsSum / tranEvents : 0,
+              bytesPerTickPerClient:
+                players > 0 && ticks > 0 ? tranEgressBytes / players / ticks : 0,
+              kbPerSecPerClient:
+                players > 0 && seconds > 0 ? tranEgressBytes / players / seconds / 1024 : 0,
+              serverEgressKbPerSec: seconds > 0 ? tranEgressBytes / seconds / 1024 : 0,
+            },
+          }
+        : {}),
     };
     Object.defineProperty(result, "tickMs", { value: tickMs, enumerable: false });
     return result;
@@ -591,6 +766,7 @@ export function runMultiMapBench(
           linhThu: () => {},
           theCuc: () => {},
           tranZones: () => {},
+          tranDelta: () => {},
           worldBoss: () => {},
           finalChoiceState: () => {},
           wardrobe: () => {},
@@ -882,21 +1058,49 @@ if (process.argv[1]?.endsWith("bench.ts")) {
       }
     }
   } else {
-    const counts = process.argv.includes("--players") ? [arg("players", 100)] : [0, 10, 50, 100];
+    const withTranLinhThu = process.argv.includes("--tran-linh-thu");
+    const counts = process.argv.includes("--players")
+      ? [arg("players", 100)]
+      : withTranLinhThu
+        ? [10, 50, 100]
+        : [0, 10, 50, 100];
     console.log(
-      `Mô phỏng ${seconds} giây chơi (${seconds * 20} tick), bản đồ ${targetMap.def.name} (${targetMap.def.id}), đo tick + mã hóa patch, ca ${mode === "crowd" ? "đông người tụ trong trấn" : "săn quái ngoài hoang dã"}\n`,
+      `Mô phỏng ${seconds} giây chơi (${seconds * 20} tick), bản đồ ${targetMap.def.name} (${targetMap.def.id}), đo tick + mã hóa patch, ca ${mode === "crowd" ? "đông người tụ trong trấn" : "săn quái ngoài hoang dã"}${withTranLinhThu ? " + bật TRAN_PHAP & LINH_THU" : ""}\n`,
     );
-    console.log(
-      "| Người chơi | Quái | Tick TB (ms) | p95 (ms) | Max (ms) | Patch TB (byte) | KB/s mỗi client | fx+dmg cả phòng (KB/s) | fx+dmg vùng nhìn (KB/s) | Party (KB/s) | Wallet (KB/s) |",
-    );
-    console.log("|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
+    if (withTranLinhThu) {
+      console.log(
+        "| Người chơi | Quái | Tick TB (ms) | p95 (ms) | Max (ms) | Patch TB (byte) | TranZones (byte/tick) | Tổng/client (byte/tick) | TranZones (KB/s) | Broadcast (lần) | Gói TB/Max (byte) |",
+      );
+      console.log("|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
+    } else {
+      console.log(
+        "| Người chơi | Quái | Tick TB (ms) | p95 (ms) | Max (ms) | Patch TB (byte) | KB/s mỗi client | fx+dmg cả phòng (KB/s) | fx+dmg vùng nhìn (KB/s) | Party (KB/s) | Wallet (KB/s) |",
+      );
+      console.log("|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
+    }
     const results: BenchResult[] = [];
     for (const n of counts) {
-      const r = runBench(n, seconds, 1, mode, targetMap, process.argv.includes("--look"));
-      results.push(r);
-      console.log(
-        `| ${n} | ${r.monsters} | ${r.avgMs.toFixed(3)} | ${r.p95Ms.toFixed(3)} | ${r.maxMs.toFixed(2)} | ${Math.round(r.patchBytes)} | ${r.kbPerSecPerClient.toFixed(1)} | ${r.eventKbBroadcast.toFixed(1)} | ${r.eventKbNear.toFixed(1)} | ${r.partyKbPerClient.toFixed(2)} | ${r.walletKbPerClient.toFixed(2)} |`,
+      const r = runBench(
+        n,
+        seconds,
+        1,
+        mode,
+        targetMap,
+        process.argv.includes("--look"),
+        withTranLinhThu ? { tranLinhThu: true } : undefined,
       );
+      results.push(r);
+      if (withTranLinhThu && r.tranZones) {
+        const tz = r.tranZones;
+        const totalB = r.patchBytes + tz.bytesPerTickPerClient;
+        console.log(
+          `| ${n} | ${r.monsters} | ${r.avgMs.toFixed(3)} | ${r.p95Ms.toFixed(3)} | ${r.maxMs.toFixed(2)} | ${Math.round(r.patchBytes)} | ${Math.round(tz.bytesPerTickPerClient)} | ${Math.round(totalB)} | ${tz.kbPerSecPerClient.toFixed(2)} | ${tz.broadcasts} | ${Math.round(tz.avgPacketBytes)} / ${tz.maxPacketBytes} |`,
+        );
+      } else {
+        console.log(
+          `| ${n} | ${r.monsters} | ${r.avgMs.toFixed(3)} | ${r.p95Ms.toFixed(3)} | ${r.maxMs.toFixed(2)} | ${Math.round(r.patchBytes)} | ${r.kbPerSecPerClient.toFixed(1)} | ${r.eventKbBroadcast.toFixed(1)} | ${r.eventKbNear.toFixed(1)} | ${r.partyKbPerClient.toFixed(2)} | ${r.walletKbPerClient.toFixed(2)} |`,
+        );
+      }
     }
 
     if (jsonPath !== null) {

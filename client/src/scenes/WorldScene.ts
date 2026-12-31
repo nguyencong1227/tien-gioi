@@ -310,6 +310,7 @@ import {
   AMBUSH_MSG,
   KY_NGO_MSG,
   DONG_PHU_MSG,
+  TRAN_PHAP_DELTA_MSG,
   LINH_THU_MSG,
   THE_CUC_MSG,
   TRAN_PHAP_ZONES_MSG,
@@ -4616,11 +4617,19 @@ export class WorldScene extends Phaser.Scene {
     });
     // Trận pháp (mục 121 B5): ảnh chụp mọi trận trong phòng; phòng không có trận thì máy chủ không gửi nên phải tự xoá sổ
     this.tranZones.reset(this.time.now);
+    // Danh sách rỗng (cờ bật mà chưa ai đặt) thì chưa tải lớp vẽ
+    const veTran = () => {
+      if (!this.tranZones.conHan(this.time.now).next().done) this.napTranLayer();
+    };
     reg(TRAN_PHAP_ZONES_MSG, (m: unknown) => {
       setTranLive(true); // chỉ MỘT chỗ nghe loại tin này: `handlers` giữ một hàm mỗi loại
       this.tranZones.nhan(m, this.time.now);
-      // máy chủ bật trận pháp gửi cả danh sách rỗng lúc vào phòng: chưa có trận thì chưa tải gì
-      if (!this.tranZones.conHan(this.time.now).next().done) this.napTranLayer();
+      veTran();
+    });
+    // Ảnh chụp chỉ tới lúc vào phòng; đặt / thu / hết hạn sau đó đi bằng tin thay đổi (#3642)
+    reg(TRAN_PHAP_DELTA_MSG, (m: unknown) => {
+      this.tranZones.nhanDoi(m, this.time.now);
+      veTran();
     });
     reg(AMBUSH_MSG.offer, (m: unknown) => ui.onAmbushOffer(m));
     reg(AMBUSH_MSG.end, (m: unknown) => ui.onAmbushEnd(m));

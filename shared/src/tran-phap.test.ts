@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  applyTranDelta,
+  parseTranDeltaMsg,
   parseTranPhapRequest,
   parseTranZonesMsg,
   TRAN_DURATION_S_MAX,
@@ -109,5 +111,35 @@ describe("tin ảnh chụp vùng trận", () => {
     const msg = parseTranZonesMsg({ zones: Array(TRAN_ZONES_MAX + 5).fill({ ...ok, ms: 1e12 }) });
     expect(msg?.zones).toHaveLength(TRAN_ZONES_MAX);
     expect(msg?.zones[0].ms).toBe(TRAN_DURATION_S_MAX * 1000);
+  });
+});
+
+describe("tin thay đổi trận pháp", () => {
+  const z = (owner: string, x = 1) => ({ loai: "ho_tran" as const, owner, x, y: 2, ms: 1000 });
+
+  it("làm sạch: thiếu cả hai mảng thì null, mục hỏng bị bỏ", () => {
+    expect(parseTranDeltaMsg(null)).toBeNull();
+    expect(parseTranDeltaMsg({ zones: [] })).toBeNull();
+    expect(parseTranDeltaMsg({ add: [z("a"), { ...z("b"), ms: 0 }] })).toEqual({
+      add: [z("a")],
+      remove: [],
+    });
+    expect(parseTranDeltaMsg({ remove: ["a", 3, null] })).toEqual({ add: [], remove: ["a"] });
+  });
+
+  it("áp thay đổi: bỏ theo chủ, đặt lại thay trận cũ, giữ trận khác", () => {
+    const cur = [z("a"), z("b")];
+    expect(applyTranDelta(cur, { add: [], remove: ["a"] })).toEqual([z("b")]);
+    expect(applyTranDelta(cur, { add: [z("a", 9)], remove: [] })).toEqual([z("b"), z("a", 9)]);
+    expect(applyTranDelta(cur, { add: [z("c")], remove: ["x"] })).toEqual([...cur, z("c")]);
+    expect(cur).toHaveLength(2);
+  });
+
+  it("quá trần thì bỏ trận cũ nhất, giữ trận mới", () => {
+    const full = Array.from({ length: TRAN_ZONES_MAX }, (_, i) => z(`p${i}`));
+    const out = applyTranDelta(full, { add: [z("moi")], remove: [] });
+    expect(out).toHaveLength(TRAN_ZONES_MAX);
+    expect(out.at(-1)).toEqual(z("moi"));
+    expect(out[0]!.owner).toBe("p1");
   });
 });

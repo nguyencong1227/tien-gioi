@@ -20,13 +20,22 @@ describe("nối trận pháp vào cảnh", () => {
 
   it("một chỗ nghe DUY NHẤT cho tin trận: vừa báo trận pháp đang bật (công thức), vừa vẽ; danh sách rỗng thì chưa tải hình", () => {
     expect(src.match(/reg\(TRAN_PHAP_ZONES_MSG,/g)).toHaveLength(1);
-    const nghe = doan("reg(TRAN_PHAP_ZONES_MSG,", "reg(AMBUSH_MSG.offer");
+    const vaoPhong = doan("this.tranZones.reset(this.time.now);", "reg(AMBUSH_MSG.offer");
+    const nghe = doan("reg(TRAN_PHAP_ZONES_MSG,", "reg(TRAN_PHAP_DELTA_MSG,");
     expect(nghe).toContain("setTranLive(true);");
-    expect(nghe).toContain(
+    expect(nghe).toMatch(/this\.tranZones\.nhan\(m, this\.time\.now\);\s+veTran\(\);/);
+    expect(vaoPhong).toContain(
       "if (!this.tranZones.conHan(this.time.now).next().done) this.napTranLayer();",
     );
     expect(src.indexOf("setTranLive(false);")).toBeLessThan(
       src.indexOf("reg(TRAN_PHAP_ZONES_MSG,"),
+    );
+  });
+
+  it("nghe tin thay đổi: ảnh chụp chỉ tới lúc vào phòng nên thiếu chỗ này thì không thấy trận mới đặt", () => {
+    expect(src.match(/reg\(TRAN_PHAP_DELTA_MSG,/g)).toHaveLength(1);
+    expect(doan("reg(TRAN_PHAP_DELTA_MSG,", "reg(AMBUSH_MSG.offer")).toMatch(
+      /this\.tranZones\.nhanDoi\(m, this\.time\.now\);\s+veTran\(\);/,
     );
   });
 
