@@ -37,6 +37,7 @@ import {
   THAN_THUC_MSG,
   DONG_PHU_MSG,
   LINH_THU_MSG,
+  LINH_THU,
   LINH_DUOC,
   THE_CUC_MSG,
   THE_CUC_EVENTS,
@@ -490,8 +491,8 @@ export class WorldRoom extends Room<WorldState> {
     const kyNgo = kyNgoRuntimeOf(process.env);
     if (kyNgo) w.kyNgo = kyNgo;
     w.dongPhu = dongPhuRuntimeOf(process.env, LINH_DUOC);
-    // Bảng loài là lát dữ liệu (E); rỗng thì linh thú tắt dù đặt cờ
-    w.linhThu = linhThuRuntimeOf(process.env, []);
+    // Bảng loài còn rỗng thì linh thú tắt dù đặt cờ
+    w.linhThu = linhThuRuntimeOf(process.env, LINH_THU);
     // Thế cục (mục 121 B2): mặc định TẮT
     if (theCucOn(process.env)) w.theCuc = { events: THE_CUC_EVENTS };
     w.onArenaExit = (sid) => void this.exitArenaRoom(sid);
