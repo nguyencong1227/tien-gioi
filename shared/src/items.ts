@@ -2589,6 +2589,42 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
     { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
   ],
+  // Năm trùm Hàn Giao Lĩnh (#3478 PR 2): CHƯA SINH (MONSTER_CAP 0, bản đồ `han_giao_linh` chưa đăng ký). Bảng rơi TẠM = nguyên liệu bộ VI (chung với Triều Khư, kế thừa `QUAI_LUYEN_HU_HOP_THE_DE_XUAT.md` mục 5 — hai vùng bậc 6 chung bộ nguyên liệu) + đan cấp 3, tỷ lệ như trùm chương Giao Hoàng (rơi CHẮC, đội chia nhau). Đồ rơi riêng theo lore (mảnh bia mộ HG-05 `giao_thu_mo`, vảy tổ tiên rồng HG-04 `phuc_hai_giao`) + sách chiêu Luyện Hư khi viết BOSSES (PR 3). Số khởi đầu, hiệu chỉnh khi đăng ký bản đồ theo `docs/CAN_BANG.md`.
+  ngu_nhan_thong_linh: [
+    { itemId: "lan_giao_long", chance: 1, min: 2, max: 3 },
+    { itemId: "giac_giao_long", chance: 1, min: 1, max: 2 },
+    { itemId: "cot_long_huyet", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
+  ],
+  tran_uyen_giao: [
+    { itemId: "lan_giao_long", chance: 1, min: 2, max: 3 },
+    { itemId: "giac_giao_long", chance: 1, min: 1, max: 2 },
+    { itemId: "cot_long_huyet", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
+  ],
+  hai_ca_ngu_co: [
+    { itemId: "lan_giao_long", chance: 1, min: 2, max: 3 },
+    { itemId: "giac_giao_long", chance: 1, min: 1, max: 2 },
+    { itemId: "cot_long_huyet", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
+  ],
+  phuc_hai_giao: [
+    { itemId: "lan_giao_long", chance: 1, min: 2, max: 3 },
+    { itemId: "giac_giao_long", chance: 1, min: 1, max: 2 },
+    { itemId: "cot_long_huyet", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
+  ],
+  giao_thu_mo: [
+    { itemId: "lan_giao_long", chance: 1, min: 2, max: 3 },
+    { itemId: "giac_giao_long", chance: 1, min: 1, max: 2 },
+    { itemId: "cot_long_huyet", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
+    { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
+  ],
   // Quái + trùm Hạt tộc của U Hồn Điện (#1663 lát 8-A + 8-B1): đan cấp 3 + nguyên liệu bộ VII (nang độc, gai độc, đuôi Cửu Tiết, tủy Tử Sa, kim đuôi cát); sách chiêu Hợp Thể thêm ở lát 8-B2. Trùm chương rơi chắc, trùm nhỏ theo xác suất (đội chia nhau).
   sa_hat: [
     { itemId: "nang_doc_hat", chance: 0.55, min: 1, max: 2 }, // nguyên liệu bộ VII (#1663 lát 8-B1)

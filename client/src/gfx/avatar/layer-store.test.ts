@@ -320,6 +320,33 @@ describe("AvatarLayerStore: trần RAM của tờ đã giải mã (#2542)", () =
     }
   });
 
+  it("`otherBytes` (#3569): kho bỏ tờ theo trần còn lại sau phần kho kia giữ, không dưới `minCapBytes`", async () => {
+    for (const [other, sheets] of [
+      [0, 13],
+      [8, 6],
+      [100, 4],
+    ] as const) {
+      const store = new AvatarLayerStore({
+        manifest: AVATAR_ART_L0,
+        baseUrl: "/assets/avatar/",
+        capBytes: 14 * SHEET,
+        minCapBytes: 4 * SHEET,
+        otherBytes: () => other * SHEET,
+        fetchJson: async () => JSON.parse(fs.readFileSync(dir + "anchors.json", "utf-8")),
+        decode: async () => {
+          const data = new Uint8ClampedArray(SHEET);
+          data[3] = 128;
+          return { w: 100, h: 10, data };
+        },
+      });
+      store.register(lookA());
+      store.register(lookB()); // 13 tờ
+      await flush();
+      expect(store.stats().sheets, `kho kia giữ ${other} tờ`).toBe(sheets);
+      expect(store.held()).toBe(sheets * SHEET);
+    }
+  });
+
   it("vượt trần thì bỏ tờ dùng LÂU NHẤT, giữ tờ của ngoại hình vừa chạm (và tờ dùng chung với nó); bản dựng của ngoại hình bị bỏ tờ không còn trả về", async () => {
     expect(filesA.filter((f) => filesB.includes(f))).toEqual(["weapon-1.png"]);
     const { store } = capHarness(10); // 7 + 6 tờ mới = 13 > 10

@@ -15,6 +15,8 @@ export interface V2LoadOptions {
   fetchJson: LayerStoreOptions["fetchJson"];
   decode: LayerStoreOptions["decode"];
   clock?: () => number;
+  /** Byte kho bản 1 đang giữ: kho v2 được phần còn lại của `AVATAR_STORE_CAP_MB`, không dưới một nửa (#3569). */
+  v1Bytes?: () => number;
 }
 
 /** Tải `manifest.json` rồi dựng kho ảnh. Mạng lỗi / bảng kê hỏng / sai bản: `null`, không ném (nơi gọi ở lại gói bản 1). */
@@ -25,14 +27,17 @@ export async function loadV2(o: V2LoadOptions): Promise<V2Bundle | null> {
     if (!pack) return null;
     return {
       pack,
-      // kho v2 giữ nửa trần của kho bản 1: mỗi ngoại hình dùng MỘT trong hai kho nên RAM xấu nhất = 24 + 12 MiB (chỉ khi cờ tám hướng bật)
+      // hai kho chung trần: mỗi ngoại hình dùng MỘT trong hai nên v2 lấy phần kho bản 1 không dùng; RAM xấu nhất vẫn 24 + 12 MiB (kho bản 1 đầy sau khi v2 đã đầy)
       store: new AvatarLayerStore({
         manifest: pack.manifest,
         baseUrl,
         fetchJson: o.fetchJson,
         decode: o.decode,
         clock: o.clock,
-        capBytes: (AVATAR_STORE_CAP_MB * 1024 * 1024) / 2,
+        capBytes: AVATAR_STORE_CAP_MB * 1024 * 1024,
+        otherBytes: o.v1Bytes ?? (() => (AVATAR_STORE_CAP_MB * 1024 * 1024) / 2),
+        // không biết kho bản 1 giữ bao nhiêu thì ở lại nửa trần
+        minCapBytes: (AVATAR_STORE_CAP_MB * 1024 * 1024) / 2,
       }),
     };
   } catch {
