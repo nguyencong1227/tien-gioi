@@ -471,6 +471,7 @@ export function calculateStaticTextureMemory(assetsDir) {
         // Kỳ cảnh (`ky-canh/`, #2964) chỉ nạp ở bản đồ của nó, bậc Thấp không nạp: tính theo bản đồ ở `mapOnlyBytes`.
         // Khu dân cư (`khu-dan-cu/`, #3175) chỉ nạp ở bản đồ của nó, bậc Thấp nạp tờ chính: cũng ở `mapOnlyBytes`.
         // Linh thú (`linh-thu/`, #3504) tải lười, bậc Thấp và Vừa nửa số khung: tính ở `linhThuBytesByTier`.
+        // Thế cục (`the-cuc/`, #3495) tải lười khi sự kiện diễn ra ở bản đồ đang đứng: tính ở `theCucBytesByMap`.
         // Dấu nhiệm vụ + quầng đồ rơi (`dau/`, #2941): bậc Thấp chỉ nạp dấu, nửa số khung: tính ở `markBytesByTier`.
         // Hoa văn trận của thang hào nhoáng (`fx-bac/`, #2842) tải lười, chỉ bậc Cao trở lên: tính ở `tranBytesByTier`.
         if (
@@ -487,6 +488,7 @@ export function calculateStaticTextureMemory(assetsDir) {
             "ky-canh",
             "khu-dan-cu",
             "linh-thu",
+            "the-cuc",
             "mon-fx",
             "sinh-vat",
             "npc-dt",
@@ -797,6 +799,68 @@ function withCritters(byMap) {
   for (const [id, b] of Object.entries(critterBytesByMap())) {
     const o = out[id] ?? { low: 0, mid: 0, high: 0, ultra: 0 };
     out[id] = { low: o.low, mid: o.mid + b, high: o.high + b, ultra: o.ultra + b };
+  }
+  return out;
+}
+
+/** Hình thế cục (`TO_HINH` ở `gfx/the-cuc/to-hinh.ts`; test canh): loại -> tờ [tên, số khung]. */
+export const THE_CUC_TO = {
+  huyet_nguyet: [
+    ["sat-khi", 8],
+    ["trang-nuoc", 8],
+  ],
+  le_hoi: [
+    ["day-den", 8],
+    ["thap-den", 8],
+    ["trong-hoi", 8],
+    ["co-hoi", 8],
+    ["hoa-dang", 8],
+    ["hoa-dang-vang", 8],
+    ["hoa-dang-lam", 8],
+    ["thien-dang", 8],
+  ],
+  thu_trieu: [
+    ["phong-hoa-dai", 8],
+    ["co-bao", 8],
+    ["cu-ma", 1],
+    ["dau-chan", 8],
+  ],
+};
+/** Quầng đèn vẽ lúc chạy (`QUANG_CO` ở `gfx/the-cuc/do-bay.ts`), chỉ lễ hội, bậc Thấp không có. */
+const THE_CUC_QUANG = 64 * 64 * 4;
+
+/**
+ * Bộ nhớ texture của thế cục (`assets/the-cuc/`, #3495) theo bản đồ: đọc bảng sự kiện `shared/src/the-cuc-data.ts`; mỗi lúc chỉ MỘT sự kiện nên lấy cái nặng nhất. Bậc Thấp giữ một khung mỗi tờ.
+ * @param {string} assetsDir
+ * @returns {Record<string, Record<string, number>>} bản đồ -> bậc -> byte
+ */
+export function theCucBytesByMap(assetsDir) {
+  const src = fs.readFileSync(path.resolve(CLIENT_DIR, "../shared/src/the-cuc-data.ts"), "utf8");
+  const out = {};
+  for (const [, loai, mapId] of src.matchAll(/loai: "(\w+)",[^}]*?mapId: "(\w+)"/g)) {
+    let low = 0;
+    let full = 0;
+    for (const [ten, khung] of THE_CUC_TO[loai] ?? []) {
+      const p = path.join(assetsDir, "the-cuc", `${ten}.png`);
+      const d = fs.existsSync(p) ? readPngDimensions(fs.readFileSync(p)) : null;
+      if (!d) continue;
+      full += d.width * d.height * 4;
+      low += (d.width * d.height * 4) / khung;
+    }
+    if (full && loai === "le_hoi") full += THE_CUC_QUANG;
+    const o = (out[mapId] ??= { low: 0, mid: 0, high: 0, ultra: 0 });
+    o.low = Math.max(o.low, low);
+    for (const t of ["mid", "high", "ultra"]) o[t] = Math.max(o[t], full);
+  }
+  return out;
+}
+
+/** Cộng hình thế cục vào bảng theo bản đồ. */
+function withTheCuc(byMap, assetsDir) {
+  const out = { ...byMap };
+  for (const [id, b] of Object.entries(theCucBytesByMap(assetsDir))) {
+    const o = out[id] ?? { low: 0, mid: 0, high: 0, ultra: 0 };
+    out[id] = Object.fromEntries(Object.keys(o).map((t) => [t, o[t] + b[t]]));
   }
   return out;
 }
@@ -1725,7 +1789,7 @@ export function checkPerfBudget(opts = {}) {
       ),
       groundMbByTier,
     ),
-    mapExtraBytes: withCritters(mapOnlyBytes(assetsDir)),
+    mapExtraBytes: withTheCuc(withCritters(mapOnlyBytes(assetsDir)), assetsDir),
     motionPacks: readMotionPackList(motionListPath),
   });
   if (!worstCaseTexture.ok) {
