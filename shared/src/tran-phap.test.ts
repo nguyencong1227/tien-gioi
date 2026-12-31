@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   parseTranPhapRequest,
+  parseTranZonesMsg,
+  TRAN_DURATION_S_MAX,
+  TRAN_ZONES_MAX,
   TRAN_PCT_MAX,
   TRAN_PORTAL_PX,
   TRAN_RADIUS_PX,
@@ -77,5 +80,34 @@ describe("trận pháp", () => {
     expect(parseTranPhapRequest({ op: "remove" })).toEqual({ op: "remove" });
     expect(parseTranPhapRequest({ op: "place" })).toBeNull();
     expect(parseTranPhapRequest("place")).toBeNull();
+  });
+});
+
+describe("tin ảnh chụp vùng trận", () => {
+  const ok = { loai: "ho_tran", owner: "a", x: 10, y: 20, ms: 5000 };
+
+  it("tin sai dạng thì null, mảng rỗng vẫn hợp lệ", () => {
+    expect(parseTranZonesMsg(null)).toBeNull();
+    expect(parseTranZonesMsg({ zones: 1 })).toBeNull();
+    expect(parseTranZonesMsg({ zones: [] })).toEqual({ zones: [] });
+  });
+
+  it("bỏ mục hỏng, giữ mục tốt", () => {
+    const bad = [
+      null,
+      { ...ok, loai: "constructor" },
+      { ...ok, owner: 3 },
+      { ...ok, x: Infinity },
+      { ...ok, y: "1" },
+      { ...ok, ms: 0 },
+      { ...ok, ms: NaN },
+    ];
+    expect(parseTranZonesMsg({ zones: [...bad, ok] })).toEqual({ zones: [ok] });
+  });
+
+  it("kẹp thời gian còn lại và số trận", () => {
+    const msg = parseTranZonesMsg({ zones: Array(TRAN_ZONES_MAX + 5).fill({ ...ok, ms: 1e12 }) });
+    expect(msg?.zones).toHaveLength(TRAN_ZONES_MAX);
+    expect(msg?.zones[0].ms).toBe(TRAN_DURATION_S_MAX * 1000);
   });
 });

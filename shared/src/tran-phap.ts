@@ -131,3 +131,48 @@ export function parseTranPhapRequest(raw: unknown): TranPhapRequest | null {
   if (op === "place" && typeof itemId === "string" && itemId.length <= 64) return { op, itemId };
   return null;
 }
+
+/**
+ * Máy chủ -> client: ẢNH CHỤP mọi trận đang đứng trong phòng (mảng rỗng = không còn trận). Gửi khi có người vào phòng và mỗi khi
+ * danh sách đổi (đặt / thu / hết hạn). Không dùng `fx` (người tới sau không thấy) hay state (đổi rất ít).
+ */
+export const TRAN_PHAP_ZONES_MSG = "tranPhapZones";
+/** Trần số trận trong một tin. */
+export const TRAN_ZONES_MAX = 64;
+
+export interface TranZoneView {
+  loai: TranPhapLoai;
+  /** Đạo hiệu chủ trận viết thường. */
+  owner: string;
+  x: number;
+  y: number;
+  /** Còn lại bao nhiêu ms lúc gửi (client tự đếm, không cần đồng hồ máy chủ). */
+  ms: number;
+}
+
+export interface TranZonesMsg {
+  zones: TranZoneView[];
+}
+
+/** Client làm sạch tin trước khi vẽ: bỏ mục hỏng, kẹp thời gian còn lại và số trận. Tin không đúng dạng thì `null`. */
+export function parseTranZonesMsg(raw: unknown): TranZonesMsg | null {
+  const list = (raw as { zones?: unknown } | null)?.zones;
+  if (!Array.isArray(list)) return null;
+  const zones: TranZoneView[] = [];
+  for (const z of list) {
+    if (zones.length >= TRAN_ZONES_MAX) break;
+    const { loai, owner, x, y, ms } = (z ?? {}) as Record<string, unknown>;
+    if (typeof loai !== "string" || !Object.prototype.hasOwnProperty.call(TRAN_PCT_MAX, loai))
+      continue;
+    if (typeof owner !== "string" || !Number.isFinite(x) || !Number.isFinite(y)) continue;
+    if (!Number.isFinite(ms) || (ms as number) <= 0) continue;
+    zones.push({
+      loai: loai as TranPhapLoai,
+      owner,
+      x: x as number,
+      y: y as number,
+      ms: Math.min(ms as number, TRAN_DURATION_S_MAX * 1000),
+    });
+  }
+  return { zones };
+}

@@ -82,14 +82,14 @@ class Canh {
 }
 const W = 480;
 const CANH: Record<string, () => Surface> = {
-  tu_linh: () => new Canh(W, 200, 34, 63.4).tran("tu_linh", 170, 100, "song", 2).dat(nguoi("down", "nam"), 170, 90).dat(nguoi("left", "nu"), 215, 122).dat(quai("lang", true), 400, 120).xong(),
-  ho_tran: () => new Canh(W, 200, 34, 63.4).tran("ho_tran", 170, 100, "song", 1).dat(nguoi("right", "nam"), 186, 96).dat(nguoi("right", "nu"), 146, 120).dat(quai("ho", true), 236, 112).dat(quai("lang", true), 390, 90).xong(),
-  khon_tran: () => new Canh(W, 200, 34, 63.4).tran("khon_tran", 170, 100, "song", 3).dat(quai("lang"), 150, 96).dat(quai("ho"), 204, 128).dat(nguoi("left", "nam"), 330, 110).dat(nguoi("left", "nu"), 368, 128).xong(),
+  tu_linh: () => new Canh(W, 224, 34, 63.4).tran("tu_linh", 170, 116, "song", 2).dat(nguoi("down", "nam"), 170, 100).dat(nguoi("left", "nu"), 215, 150).dat(quai("lang", true), 400, 130).xong(),
+  ho_tran: () => new Canh(W, 224, 34, 63.4).tran("ho_tran", 170, 116, "song", 1).dat(nguoi("right", "nam"), 190, 104).dat(nguoi("right", "nu"), 140, 146).dat(quai("ho", true), 226, 150).dat(quai("lang", true), 390, 100).xong(),
+  khon_tran: () => new Canh(W, 224, 34, 63.4).tran("khon_tran", 170, 116, "song", 3).dat(quai("lang"), 140, 104).dat(quai("ho"), 206, 156).dat(nguoi("left", "nam"), 330, 110).dat(nguoi("left", "nu"), 368, 128).xong(),
 }; // prettier-ignore
 
 /** Tờ các pha trên nền trơn màu cỏ: hàng đặt, hai hàng sống, hàng sắp hết. */
 function to(loai: string) {
-  const [cw, ch, lui] = [216, 136, 4];
+  const [cw, ch, lui] = [216, 200, 4];
   const o = new Surface((cw * 4 + lui) , ch * 4 + lui); // prettier-ignore
   for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) o.set(x, y, 0x7f9c62);
   const khung = [
@@ -99,7 +99,7 @@ function to(loai: string) {
   ];
   khung.forEach(([pha, k], i) => {
     const c = new Canh(cw, ch, 38, 64.4, false);
-    c.tran(loai, cw / 2, ch / 2 + 6, pha, k);
+    c.tran(loai, cw / 2, ch / 2, pha, k);
     o.blit(c.xong(1), lui + (i % 4) * cw, lui + Math.floor(i / 4) * ch);
   });
   for (let i = 1; i < 4; i++) for (let y = 0; y < o.h; y++) for (let p = 0; p < 2; p++) o.set(lui + i * cw - 2 + p, y, 0x1c1a20); // prettier-ignore
@@ -125,12 +125,12 @@ const TO: Record<string, () => Surface> = {
   "TP-02": () => chong([CANH.ho_tran!(), to("ho_tran")]),
   "TP-03": () => chong([CANH.khon_tran!(), to("khon_tran")]),
   "TP-04": () => {
-    const c = new Canh(720, 300, 33, 62.6);
-    LOAI.forEach((l, i) => c.tran(l, 120 + i * 236, 90, "song", 2));
+    const c = new Canh(720, 316, 33, 62.6);
+    LOAI.forEach((l, i) => c.tran(l, 120 + i * 236, 104, "song", 2));
     c.dat(nguoi("down", "nam"), 132, 84)
       .dat(nguoi("left", "nu"), 380, 100)
       .dat(quai("lang", true), 600, 96);
-    c.baoDon(240, 226, 48).dat(quai("ho"), 240, 240).dat(nguoi("left", "nam"), 330, 236).dat(nguoi("right", "nu"), 470, 240); // prettier-ignore
+    c.baoDon(240, 258, 48).dat(quai("ho"), 240, 272).dat(nguoi("left", "nam"), 330, 268).dat(nguoi("right", "nu"), 470, 272); // prettier-ignore
     const t = new Surface(720, 116);
     for (let y = 0; y < t.h; y++) for (let x = 0; x < t.w; x++) t.set(x, y, 0x3a3440);
     LOAI.forEach((l, i) => {
