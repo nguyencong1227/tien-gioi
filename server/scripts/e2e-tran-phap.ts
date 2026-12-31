@@ -254,6 +254,12 @@ async function main() {
     // === 1. CỜ TRAN_PHAP TẮT ===
     out("\n--- 1. Cờ TRAN_PHAP tắt: máy chủ từ chối chế trận bàn ---");
     const p1 = await loginAndEnter("cờ tắt");
+    const npcNow = NPC_BY_ID[NPC_ID]!;
+    const p1Player = p1.world.state.players.get(p1.sid)!;
+    // Đứng sát Tô Linh Ấn (tránh phụ thuộc ngẫu nhiên của safeSpot quanh tâm trấn)
+    p1Player.x = npcNow.x;
+    p1Player.y = npcNow.y;
+    syncPublicPos(p1Player);
     await barrier();
     must(!p1.world.tranPhap, "cờ tắt: world.tranPhap phải trống");
     await ev(
@@ -277,15 +283,14 @@ async function main() {
     out("\n--- 2. Cờ TRAN_PHAP=on: mở Bàn phù, kiểm 3 công thức & chế 1 trận bàn ---");
     process.env.TRAN_PHAP = "on";
     const p2 = await loginAndEnter("cờ bật");
-    await barrier();
     must(p2.roomId !== p1.roomId, "đã vào phòng mới tạo sau khi bật TRAN_PHAP=on");
     must(!!p2.world.tranPhap, "cờ bật: world.tranPhap phải được khởi tạo");
     const ctrl = p2.world.ctrl.get(p2.sid)!;
     const player = p2.world.state.players.get(p2.sid)!;
-    const npcNow = NPC_BY_ID[NPC_ID]!;
-    out(
-      `  (vị trí người chơi: ${Math.round(player.x)},${Math.round(player.y)}; ${npcNow.name}: ${npcNow.x},${npcNow.y})`,
-    );
+    player.x = npcNow.x;
+    player.y = npcNow.y;
+    syncPublicPos(player);
+    await barrier();
 
     // Nói chuyện với Tô Linh Ấn (`lao_phu`) -> bấm nút trạm ("Chế phù") mở #forge-modal
     const stationLabel = CRAFT_STATIONS[craftStationOf(npcNow)].label;
