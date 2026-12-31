@@ -76,6 +76,13 @@ Nguồn: `items/ngu_linh`, `enemies/yeu_thu/linh_thu*`, `encounters/ngu_linh`.
 - Đợt đầu **không gây sát thương**: nhặt giúp đồ, dẫn tới linh dược, một buff nhỏ ngoài PK (tối đa vài phần trăm).
 - Hình mới, gửi người dùng duyệt. Băng thông: chỉ gửi loại và chủ, client tự cho đi theo. Cờ `LINH_THU`.
 
+Đã viết (hợp đồng `shared/src/linh-thu.ts`, máy chủ `systems/linh-thu.ts`):
+
+- Ấp một trứng mỗi lúc (1-48 giờ thật); mỗi loài một con; cho ăn tối đa 2 lần/ngày, cấp 1-3 (cần 0 / 6 / 18 lần). Hồ sơ nằm trong tệp nhân vật, giữ qua kiếp.
+- Mỗi loài một tác dụng: nhặt giúp (40 / 80 / 120 px, chỉ đồ đang thuộc quyền chính chủ) hoặc buff 1 / 2 / 3 % tu vi, hồi phục (không tính trong thách đấu, đấu trường chặn đường) hay rơi đồ.
+- Đợt đầu KHÔNG làm "dẫn tới linh dược".
+- Còn lại: bảng loài và trứng (#3599), nguồn trứng / thức ăn và mô phỏng (#3600), giao diện và hình đi theo (sau khi hình được duyệt).
+
 ## B5. Trận pháp (nghề thứ ba)
 
 Nguồn: `recipes/tran_phap` (59 công thức), `items/luyen_che/tran_phap`.
