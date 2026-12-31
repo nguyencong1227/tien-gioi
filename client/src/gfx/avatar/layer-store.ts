@@ -36,6 +36,10 @@ export interface LayerStoreOptions {
   clock?: () => number;
   /** Trần byte của các tờ đã giải mã kho được giữ (mặc định `AVATAR_STORE_CAP_MB` MiB); `Infinity` = không bỏ tờ nào. */
   capBytes?: number;
+  /** Byte kho KHÁC đang giữ (#3569): trần thực = `capBytes` trừ số này, không dưới `minCapBytes`. Hai gói dùng chung một ngân sách, gói nào không ai dùng thì nhường chỗ. */
+  otherBytes?: () => number;
+  /** Sàn của trần thực khi có `otherBytes` (mặc định 0). */
+  minCapBytes?: number;
 }
 
 /** Số liệu kho cho lớp phủ `?perf=1` và test. */
@@ -161,18 +165,54 @@ export class AvatarLayerStore {
     return this.anchors?.state === "ready" ? this.anchors.value : null;
   }
 
+  /** Bắt đầu tải bảng neo (không tờ lớp nào), nếu chưa có / đã lỗi quá `retryMs`. */
+  loadAnchors(): void {
+    if (!this.stale(this.anchors, this.clock())) return;
+    this.anchors = { state: "loading" };
+    const url = `${this.o.baseUrl}${this.o.manifest.size}/anchors.json`;
+    const slot = this.anchors;
+    void this.o
+      .fetchJson(url)
+      .then((raw) => {
+        const r = parseAnchors(raw);
+        if (this.anchors !== slot) return;
+        this.anchors = r.ok
+          ? { state: "ready", value: r.anchors }
+          : { state: "failed", at: this.clock() };
+      })
+      .catch(() => {
+        if (this.anchors === slot) this.anchors = { state: "failed", at: this.clock() };
+      });
+  }
+
   stats(): LayerStoreStats {
     let sheets = 0;
     for (const s of this.images.values()) if (s.state === "ready") sheets++;
     return {
       sheets,
       bytes: this.heldBytes,
-      capBytes: this.capBytes,
+      capBytes: this.cap(),
       evicted: this.evictedCount,
     };
   }
 
+  /** Byte các tờ đang giữ (rẻ, không duyệt kho). */
+  held(): number {
+    return this.heldBytes;
+  }
+
+  /** Ngoại hình này có tờ (nhóm gốc) tải LỖI và chưa tải lại được. Gọi mỗi khung: đường thường (không tệp nào lỗi) chỉ tra một số. */
+  broken(lookKey: string): boolean {
+    if (this.missing.size === 0) return false;
+    return this.filesOf.get(lookKey)?.some((f) => this.missing.has(f)) ?? false;
+  }
+
   // ---------------------------------------------------------------- nội bộ
+
+  private cap(): number {
+    if (!this.o.otherBytes) return this.capBytes;
+    return Math.max(this.o.minCapBytes ?? 0, this.capBytes - this.o.otherBytes());
+  }
 
   /**
    * Ngoại hình THẬT SỰ vẽ ở nhóm tờ `group`: như `spec`, trừ khi tờ áo theo tên món tải lỗi thì là bộ theo bậc (hình cũ) thay vì chờ mãi / về bản dựng sẵn. Lỗi tính cả ở tờ GỐC của món: món không có
@@ -191,23 +231,7 @@ export class AvatarLayerStore {
     const spec = this.specs.get(lookKey);
     if (!spec) return;
     const now = this.clock();
-    if (this.stale(this.anchors, now)) {
-      this.anchors = { state: "loading" };
-      const url = `${this.o.baseUrl}${this.o.manifest.size}/anchors.json`;
-      const slot = this.anchors;
-      void this.o
-        .fetchJson(url)
-        .then((raw) => {
-          const r = parseAnchors(raw);
-          if (this.anchors !== slot) return;
-          this.anchors = r.ok
-            ? { state: "ready", value: r.anchors }
-            : { state: "failed", at: this.clock() };
-        })
-        .catch(() => {
-          if (this.anchors === slot) this.anchors = { state: "failed", at: this.clock() };
-        });
-    }
+    this.loadAnchors();
     const drawn = this.drawnSpec(spec, group);
     const byLayer = layerFilesOf(spec, this.o.manifest, group);
     const files = new Set(Object.values(byLayer)); // kể cả tờ đang lỗi: hết `retryMs` thì thử lại
@@ -280,7 +304,8 @@ export class AvatarLayerStore {
 
   /** Vượt trần thì bỏ tờ dùng lâu nhất (và bản dựng tham chiếu nó) cho tới khi hết vượt; ngoại hình vừa chạm có số thứ tự lớn nhất nên được giữ tới cùng. */
   private trim(): void {
-    while (this.heldBytes > this.capBytes) {
+    const cap = this.cap();
+    while (this.heldBytes > cap) {
       let victim: string | null = null;
       let oldest = Infinity;
       for (const [file, s] of this.images) {

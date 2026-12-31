@@ -662,32 +662,55 @@ describe("gói v2 cạnh gói bản 1 (#2987)", () => {
     expect(make("mid").sys.controller.stats().seatCap).toBe(24);
   });
 
-  it("v2 về thì người ĐỦ tờ chỉ chuyển sang v2 khi tờ v2 đã nạp xong (trong lúc chờ vẫn vẽ bản 1, không tụt về hình dựng sẵn); người thiếu tờ ở lại bản 1; người đăng ký sau cũng vậy", async () => {
+  it("chưa có bảng kê v2 thì không nạp tờ nào; về rồi người ĐỦ tờ đi thẳng v2, KHÔNG nạp tờ bản 1; người thiếu tờ nạp bản 1 (#3569)", async () => {
     const { sys, urls } = makeV2();
+    const v1Png = () => urls.filter((u) => u.startsWith("/assets/avatar/") && u.endsWith(".png"));
     const k1 = sys.lookKeyFor(eligible());
-    const k2 = sys.lookKeyFor(ineligible());
     expect(k1.startsWith("v2:"), "chưa có bảng kê v2").toBe(false);
     expect(sys.diagonals(k1)).toBe(false);
+    expect(v1Png(), "chưa biết gói thì chưa nạp").toEqual([]);
     await flush();
-    expect(urls).toContain("/assets/avatar-v2/40x52/manifest.json");
-    // v2 vừa về: lần `frame` đầu chỉ ĐĂNG KÝ tờ v2 (bắt đầu tải), người vẫn dùng bản 1
     const a: AvatarUser = {};
-    sys.frame(a, k1, "walk", "down", true, 0);
-    expect(a.want?.lookKey.startsWith("v2:"), "tờ v2 chưa nạp xong -> còn bản 1").toBe(false);
-    expect(a.want).toBeDefined(); // không tụt về hình dựng sẵn
-    await flush(); // tờ v2 nạp xong
+    sys.frame(a, k1, "walk", "down", true, 0); // đăng ký thẳng ở kho v2
+    await flush();
     sys.frame(a, k1, "walk", "down", true, 100);
-    expect(a.want?.lookKey.startsWith("v2:"), "đủ tờ + đã nạp -> v2").toBe(true);
+    expect(a.want?.lookKey.startsWith("v2:")).toBe(true);
+    expect(sys.diagonals(k1)).toBe(true);
+    const late: AvatarUser = {};
+    sys.frame(late, sys.lookKeyFor(eligible()), "walk", "down", true, 100);
+    expect(late.want?.lookKey.startsWith("v2:"), "đăng ký sau khi v2 đã về").toBe(true);
+    expect(v1Png(), "người đủ tờ không kéo theo tờ bản 1").toEqual([]);
+    // bảng neo bản 1 vẫn tải được cho độ lệch nhãn / thanh máu
+    expect(sys.offsets()).toBeNull();
+    await flush();
+    expect(sys.offsets()).not.toBeNull();
+
+    const k2 = sys.lookKeyFor(ineligible());
     const b: AvatarUser = {};
     sys.frame(b, k2, "walk", "down", true, 0);
     await flush();
     sys.frame(b, k2, "walk", "down", true, 100);
     expect(b.want?.lookKey.startsWith("v2:"), "tóc 12 -> ở lại bản 1").toBe(false);
+    expect(v1Png().length).toBeGreaterThan(0);
     expect(urls.some((u) => /\/avatar-v2\/.*hair-12/.test(u))).toBe(false);
-    // người đăng ký SAU khi v2 đã về: cùng đường (bản 1 trước, nâng khi tờ v2 nạp xong)
-    const k3 = sys.lookKeyFor(eligible());
-    expect(k3).not.toBe("");
-    expect(sys.diagonals(k3)).toBe(true); // tờ v2 của ngoại hình này đã nạp (cùng tờ với `k1`)
+  });
+
+  it("tờ v2 tải lỗi: người đó vẽ bằng bản 1 chứ không mất hình; tờ về được thì quay lại v2 (#3569)", async () => {
+    const { sys } = makeV2();
+    await flush();
+    const k = sys.lookKeyFor(eligible());
+    const store = (sys as unknown as { v2: { store: { broken(k: string): boolean } } }).v2.store;
+    const that = store.broken.bind(store);
+    store.broken = () => true;
+    await flush();
+    const u: AvatarUser = {};
+    sys.frame(u, k, "walk", "down", true, 0); // bắt đầu tải bảng neo bản 1
+    await flush();
+    sys.frame(u, k, "walk", "down", true, 50);
+    expect(u.want?.lookKey.startsWith("v2:")).toBe(false);
+    store.broken = that;
+    sys.frame(u, k, "walk", "down", true, 100);
+    expect(u.want?.lookKey.startsWith("v2:")).toBe(true);
   });
 
   it("v2Anchors (vệt theo khung, `vet-v2.ts`): chỉ ngoại hình ĐANG ở gói v2 mới có bảng neo để tra vệt; gói bản 1 / chưa nâng / khoá lạ thì null (cảnh giữ cách tra cũ)", async () => {
@@ -740,8 +763,8 @@ describe("gói v2 cạnh gói bản 1 (#2987)", () => {
 
   it("người ĐÃ nâng lên v2 mà cảnh vẫn giữ khoá bản 1: mỗi khung hỏi lại `latest` của kho v2, tờ v2 từng lỗi nay tải được thì đổi sang khoá mới (nit của A ở #3078)", async () => {
     const { sys } = makeV2();
+    const k = sys.lookKeyFor(eligible()); // trước khi bảng kê v2 về
     await flush();
-    const k = sys.lookKeyFor(eligible());
     expect(k.startsWith("v2:"), "cảnh còn giữ khoá bản 1").toBe(false);
     sys.diagonals(k); // đăng ký tờ v2
     await flush();
@@ -811,11 +834,20 @@ describe("gói v2 cạnh gói bản 1 (#2987)", () => {
     }
   });
 
-  it("kho ảnh v2 giữ NỬA trần RAM của kho bản 1 (mỗi ngoại hình dùng một trong hai kho: xấu nhất 24 + 12 MiB), và chưa có số liệu khi bảng kê chưa về", async () => {
+  it("kho v2 dùng phần trần kho bản 1 không dùng (không ai dùng bản 1: trọn 24 MiB), không dưới một nửa; chưa có số liệu khi bảng kê chưa về (#3569)", async () => {
     const { sys } = makeV2();
     expect(sys.v2Stats()).toBeNull();
     await flush();
-    expect(sys.v2Stats()?.capBytes).toBe((AVATAR_STORE_CAP_MB * 1024 * 1024) / 2);
+    const mib = 1024 * 1024;
+    expect(sys.v2Stats()?.capBytes).toBe(AVATAR_STORE_CAP_MB * mib);
+    const v1 = (sys as unknown as { store: { held(): number } }).store;
+    for (const [held, cap] of [
+      [5, AVATAR_STORE_CAP_MB - 5],
+      [AVATAR_STORE_CAP_MB, AVATAR_STORE_CAP_MB / 2],
+    ] as const) {
+      v1.held = () => held * mib;
+      expect(sys.v2Stats()?.capBytes, `bản 1 giữ ${held} MiB`).toBe(cap * mib);
+    }
   });
 
   it("cỡ ô theo cờ: bật v2 thì trang có ô 62x68 (lề kiếm, 16 cột x 8 dòng = 992x544), không bật thì ô 40x52 (25 x 8 = 1000x416) như cũ (#2987)", () => {
