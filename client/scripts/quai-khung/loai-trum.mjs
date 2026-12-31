@@ -64,7 +64,7 @@ export const LOAI_TRUM = {
   thinh_phap_vien_vuong: THINH_PHAP_VIEN_VUONG,
   bach_sat_ho_vuong: BACH_SAT_HO_VUONG,
   u_hung_vuong: U_HUNG_VUONG,
-  // Hàn Giao Lĩnh (#3434, duyệt ở mục 127); id theo bảng #3425, vào gói khi bản đồ có dữ liệu
+  // Hàn Giao Lĩnh (#3434, duyệt ở mục 127); id theo bảng #3425, vào gói khi đăng ký bản đồ `han_giao_linh`
   ngu_nhan_thong_linh: NGU_NHAN_THONG_LINH,
   tran_uyen_giao: TRAN_UYEN_GIAO,
   hai_ca_ngu_co: HAI_CA_NGU_CO,

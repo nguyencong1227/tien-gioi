@@ -27,7 +27,10 @@ import { launchChrome } from "./chrome-launch.mjs";
 import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 import {
   AVATAR_PACK_URL,
+  AVATAR_V2_PACK_URL,
+  AVATAR_V2_STORE_STATS_JS,
   avatarPackFile,
+  formatLeakStoreLine,
   parseAvatarStats,
   parseLayerStoreStats,
 } from "./avatar-perf.mjs";
@@ -251,9 +254,14 @@ async function runLeakTest() {
   // Web server tĩnh
   const server = http.createServer((req, res) => {
     const urlPath = req.url.split("?")[0];
-    // Gói hình ngoại hình theo lớp phục vụ từ bản dựng thật `client/dist/assets/avatar/` (#2538); đi qua `avatarPackFile` để tệp thiếu trả 404 (không rơi về `index.html`)
-    if (urlPath.startsWith(AVATAR_PACK_URL)) {
-      const file = avatarPackFile(urlPath, path.join(DIST, "assets/avatar"));
+    // Gói hình ngoại hình theo lớp (bản 1 và v2 tám hướng) phục vụ từ bản dựng thật `client/dist/assets/avatar*` (#2538); đi qua `avatarPackFile` để tệp thiếu trả 404 (không rơi về `index.html`)
+    if (urlPath.startsWith(AVATAR_PACK_URL) || urlPath.startsWith(AVATAR_V2_PACK_URL)) {
+      const isV2 = urlPath.startsWith(AVATAR_V2_PACK_URL);
+      const file = avatarPackFile(
+        urlPath,
+        isV2 ? path.join(DIST, "assets/avatar-v2") : path.join(DIST, "assets/avatar"),
+        isV2 ? AVATAR_V2_PACK_URL : AVATAR_PACK_URL,
+      );
       if (!file) {
         res.writeHead(404);
         res.end();
@@ -623,15 +631,18 @@ async function runLeakTest() {
         expression: AVATAR_STORE_JS,
         returnByValue: true,
       });
+      const v2StoreRes = await cdpSend("Runtime.evaluate", {
+        expression: AVATAR_V2_STORE_STATS_JS,
+        returnByValue: true,
+      });
       const av = parseAvatarStats(statsRes?.result?.result?.value);
       const stStore = parseLayerStoreStats(storeRes?.result?.result?.value);
+      const stV2Store = parseLayerStoreStats(v2StoreRes?.result?.result?.value);
       if (!report || !av)
         throw new Error(
           `Không đọc được báo cáo bộ điều khiển bot hoặc số đo hệ ngoại hình (báo cáo: ${stopped?.result?.result?.value ?? "?"}; số đo: ${statsRes?.result?.result?.value ?? "?"}).`,
         );
-      const storeLine = stStore
-        ? ` | kho lớp ${(stStore.bytes / 1048576).toFixed(2)}/${(stStore.capBytes / 1048576).toFixed(0)} MB (${stStore.sheets} tờ, bỏ ${stStore.evicted})`
-        : "";
+      const storeLine = formatLeakStoreLine(stStore, stV2Store);
       console.log(
         `- Ngoại hình theo lớp: bot ${report.bots} (${report.ticks} nhịp, ${report.turns} lần đổi hướng, ${report.slashes} cú chém, ${report.left} lần ra / ${report.returned} lần vào) | ghép ${av.composed} hàng, tải trang ${av.uploads} lần, gỡ ${av.evicted} hàng, ${av.pages} trang, ${av.rowsReady} hàng sẵn${storeLine}`,
       );

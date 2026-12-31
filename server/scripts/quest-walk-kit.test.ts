@@ -1003,11 +1003,14 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     expect(
       fledViaProgress,
       `fledViaProgress=false: cửa sổ quan sát kết thúc KHÔNG bằng tiến độ rút (by timeout). ` +
-        `fleeProgress=${fleeProgress.toFixed(1)}px (cần >= ${FLEE_MOVED_PX}) | ` +
+        `fleeProgress=${fleeProgress.toFixed(1)}px (DI CHUYỂN THẬT dọc +D, cần >= ${FLEE_MOVED_PX}) | ` +
+        `sentFleeProgress=${(sentFleeDxSum * fleeDirX + sentFleeDySum * fleeDirY).toFixed(1)}px (LỆNH GỬI chiếu +D) | ` +
         `sentFleeCount=${sentFleeCount} (cần >= ${FLEE_DIR_MIN}) | ` +
         `botFleeStats.frames=${botFleeStats.frames} | ` +
         `quan sat ${observeFrom > 0 ? Math.round(Date.now() - observeFrom) + "ms" : "chưa bắt đầu"} (hạn FLEE_OBSERVE_MAX_MS=${FLEE_OBSERVE_MAX_MS}) | ` +
-        `botDied=${botDied}. #3381: red under load => bot KHÔNG tích đủ fleeProgress trong hạn => tái hiện tải + sửa gốc rễ, KHÔNG chỉ nới hạn.`,
+        `botDied=${botDied}. ` +
+        `#3381 chẩn: nếu sentFleeProgress>0 nhưng fleeProgress<0 => bot GỬI đúng hướng +D nhưng SERVER đẩy ngược (bị chặn/vòng lại do va chạm) — KHÔNG phải flake tải, là lỗi đo/di chuyển; ` +
+        `nếu sentFleeProgress<=0 => bot tự gửi sai hướng flee. Red => in đủ hai chiếu này để phân ca, KHÔNG chỉ nới hạn.`,
     ).toBe(true);
     // (b) Bot gửi >= FLEE_DIR_MIN input rút (răng: vào branch gửi input rút, KHÔNG bỏ) VÀ tổng chiếu hướng gửi lên +D dương mạnh
     //     (bot CHỦ ĐỘNG flee vào khoảng trống, KHÔNG chỉ trôi): mỗi input flee chiếu ~1, >= 8 khung => > 3; đột biến gửi sai hướng => ĐỎ.

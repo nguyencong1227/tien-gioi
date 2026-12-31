@@ -167,6 +167,8 @@ export interface DongPhuView {
   /** Đủ `DONG_PHU_PLOTS` phần tử khi đã mở, rỗng khi chưa. `ripeAt` là giờ máy chủ. */
   plots: ({ herbId: string; ripeAt: number } | null)[];
   harvestLeft: number;
+  /** Giờ máy chủ lúc gửi: client đếm ngược `ripeAt - now`, không dùng đồng hồ máy người chơi. */
+  now: number;
 }
 
 export function dongPhuView(
@@ -174,7 +176,7 @@ export function dongPhuView(
   table: readonly LinhDuocDef[],
   now: number,
 ): DongPhuView {
-  if (!rec) return { owned: false, plots: [], harvestLeft: 0 };
+  if (!rec) return { owned: false, plots: [], harvestLeft: 0, now };
   return {
     owned: true,
     plots: rec.plots.map((p) => {
@@ -182,5 +184,6 @@ export function dongPhuView(
       return ripeAt === null ? null : { herbId: p!.herbId, ripeAt };
     }),
     harvestLeft: dongPhuHarvestLeft(rec, now),
+    now,
   };
 }

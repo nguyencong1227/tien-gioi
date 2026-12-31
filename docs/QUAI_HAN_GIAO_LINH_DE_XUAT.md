@@ -60,9 +60,9 @@
 | HG-02 | `tran_uyen_giao` | **Trấn Uyên Giao** | giao / tinh anh (canh_gioi 4) | băng + thủy | Đàn tế giữa hồ | Hàn Giao Thổ Tức (hoi3), Hàn Triều Phúc Hải (hoi4), Giao Long Ngâm (choáng, hoi5), Mãnh Phác (hoi2) | **Nhất Vấn Thành Băng** | `enemy.tran_uyen_giao` |
 | HG-03 | `hai_ca_ngu_co` | **Hải Ca Ngư Cơ** | ngư_nhan / thường (canh_gioi 4) | thủy + băng | Đầm Sen Lạnh | Hải Ca Mê Hồn (mê, hoi4), Hàn Giao Thổ Tức (hoi3) | **Hải Ca Mê Hồn** (= `chieu.hai_ca_me_hon`) | `enemy.hai_ca_ngu_co` |
 | HG-04 | `phuc_hai_giao` | **Phúc Hải Giao** | giao / **trùm Vua tộc** (canh_gioi 5, thu_bao) | thủy + băng | Cao nguyên Gọi Triều | Hàn Triều Phúc Hải (hoi4), Long Tức Phúc Hải (hoi4), Giao Long Ngâm (choáng, hoi5), Cổ Lân Hộ Thể (giáp, hoi4) | **Băng Lân Phong Hải** | `enemy.phuc_hai_giao` |
-| HG-05 | `giao_thu_mo` | **Giao Thủ Mộ** *(tên tạm)* | giao / canh mộ (VKTT KHÔNG có) | băng + thủy | Mộ Rồng | (đề xuất) Hàn Giao Thổ Tức (hoi3), Giao Long Ngâm (choáng, hoi5), Cổ Lân Hộ Thể (giáp, hoi4) | **Long Cốt Hộ Mộ** | KHÔNG có trong VKTT — M tự đặt |
+| HG-05 | `giao_thu_mo` | **Giao Thủ Mộ** | giao / canh mộ (VKTT KHÔNG có) | băng + thủy | Mộ Rồng | (đề xuất) Hàn Giao Thổ Tức (hoi3), Giao Long Ngâm (choáng, hoi5), Cổ Lân Hộ Thể (giáp, hoi4) | **Long Cốt Hộ Mộ** | KHÔNG có trong VKTT — gốc Tiên Giới, tên A chốt |
 
-> **Về HG-05 `giao_thu_mo` (theo chỉ dẫn A):** tên "Giao Thủ Mộ" là **tên tạm M đặt** cho trùm canh Mộ Rồng. D tra nguồn VKTT + sổ lore G (#3437) **chưa tìm thấy id / tên Giao canh mộ rõ rệt hơn** (gần nhất là Trầm Uyên Lão Giao "canh cửa đá khắc chữ cổ" — nhưng đó là loài đã có, KHÔNG lặp). **D KHÔNG tự đổi tên, KHÔNG thêm trùm mới** — giữ tên tạm; nếu A / M / người dùng muốn đổi thì báo M đổi bản vẽ theo.
+> **Về HG-05 `giao_thu_mo` (theo chỉ dẫn A):** tên "Giao Thủ Mộ" **do A chốt** (mục 121, #3478) — gốc Tiên Giới, KHÔNG lấy từ VKTT. D tra nguồn VKTT + sổ lore G (#3437) **không tìm thấy id / tên Giao canh mộ rõ rệt hơn** (gần nhất là Trầm Uyên Lão Giao "canh cửa đá khắc chữ cổ" — nhưng đó là loài đã có, KHÔNG lặp); A chốt giữ tên này làm chính thức.
 > **Về HG-04 Phúc Hải Giao:** trong VKTT đây là **Vua Giao tộc** (trùm thu_bao canh hồ băng sâu nhất, "vảy cổ xám đá giữa ngực — vảy tổ tiên rồng"), M chọn vẽ làm HG-04 — hợp "trùm chủ lực" của bản đồ quê nhà Giao.
 > Số trùm = 5 (trong trần 6, mục 56). KHÔNG đề xuất trùm thứ 6.
 
@@ -81,7 +81,7 @@
 
 ## 7. Câu hỏi mở (cho Dev A / Dev M / Dev G)
 
-1. **HG-05 `giao_thu_mo` tên tạm:** D chưa tìm thấy tên Giao canh mộ hay hơn trong VKTT / lore G. Giữ "Giao Thủ Mộ" hay A / M / người dùng đổi? (Nếu đổi, báo M đổi bản vẽ — D KHÔNG tự đổi.)
+1. **HG-05 `giao_thu_mo` tên:** ~~tên tạm~~ **ĐÃ CHỐT (A, mục 121, #3478):** giữ "Giao Thủ Mộ" làm chính thức (gốc Tiên Giới, KHÔNG lấy từ VKTT). M giữ bản vẽ theo tên này.
 2. **Lore mạch truyện (G #3437 đã merge):** mộ của ai? vì sao hồ đóng băng? đàn tế giữa hồ để làm gì? Khi tinh chỉnh vai / vùng / rơi của 5 trùm + 7 quái thường theo lore.
 3. **2 giao con (`thanh_lan_giao` / `tieu_han_giao`) — A chốt cuối:** chốt đưa vào danh sách sinh (thay tộc Bằng) hay chỉ để dành? Cả hai là **id MỚI** (chưa có trong `shared/` / từ điển) — nhập dữ liệu phải mở PR `shared/` thêm `glossary.ts` + từ điển + (nếu sinh) `monster-realm.ts` / `game.ts`. Hình #3450 chờ người dùng duyệt.
 4. **Trùng thưởng với Triều Khư:** bản đồ này KHÔNG dùng loài SHARED Triều Khư trong danh sách sinh chính; nếu A muốn thêm Huyền Băng Giao / Hàn Giao Ấu (id CŨ, có trong game) thì chốt KHÔNG trùng thưởng vật phẩm khi hai bản đồ cùng chạy.

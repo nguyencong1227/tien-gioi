@@ -38,6 +38,7 @@
     "check:credits": "node client/scripts/check-credits.mjs",
     "check:content": "npm run check:content -w server",
     "perf:mobile": "node client/scripts/measure-mobile-perf.mjs",
+    "perf:m131": "node tools/perf-m131.mjs",
     "perf:4g": "node client/scripts/measure-4g.mjs",
     "capture:viewports": "node client/scripts/capture-viewports.mjs",
     "chup-viewport": "node client/scripts/capture-viewports.mjs",

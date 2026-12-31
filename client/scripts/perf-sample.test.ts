@@ -53,7 +53,7 @@ describe("perf-sample (ổn định cửa sổ đo p95 trên SwiftShader chậm,
     expect(measureSrc).toContain("window.__scene.ground.missing");
     expect(measureSrc).toContain("shouldContinueSampling(");
     expect(measureSrc).toContain(
-      "summarizeAvatarWindow(avatarStart, avatarEnd, actualSampleMs, AVATAR_PAGE_BYTES)",
+      "summarizeAvatarWindow(avatarStart, avatarEnd, actualSampleMs, avatarPageBytes)",
     );
   });
 });
