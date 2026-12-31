@@ -11,6 +11,7 @@ import {
 } from "@tien-gioi/shared";
 import type { World } from "../world";
 import { exchangeItems, sendInv, slotIndex, takeFromSlot } from "./inventory";
+import { leHoiWare } from "./le-hoi";
 import { nearNpc } from "./near-npc";
 import { changeCoin, trySpendCoin } from "./wallet";
 
@@ -27,17 +28,24 @@ const toast = (w: World, sid: string, text: string, tone: ToastMsg["tone"]) =>
 /** Mua `qty` vật phẩm `itemId` ở cửa hàng của NPC `npcId`. */
 export function buy(w: World, sid: string, npcId: unknown, itemId: unknown, qty: unknown) {
   const r = nearNpc(w, sid, npcId); // còn sống, NPC có thật, đứng trong NPC_RANGE
-  const shop = r && SHOP_BY_NPC[r.npc.id];
   // includes trên mảng, không tra bảng bằng khóa từ client: "constructor" không lọt qua
-  if (!r || !shop || typeof itemId !== "string" || !shop.itemIds.includes(itemId)) return;
-  if (!validQty(qty)) return;
-  const total = buyPrice(itemId) * qty;
+  if (!r || typeof itemId !== "string" || !validQty(qty)) return;
+  const sold = SHOP_BY_NPC[r.npc.id]?.itemIds.includes(itemId);
+  // hàng thường trước; còn lại thử quầy lễ hội (giá và hạn mức riêng)
+  const ware = sold ? null : leHoiWare(w, r.c, r.npc.id, itemId);
+  const unit = sold ? buyPrice(itemId) : (ware?.price ?? 0);
+  const total = unit * qty;
   if (!(total > 0)) return;
+  if (ware && qty > ware.left) {
+    const left = Math.max(0, ware.left);
+    return toast(w, sid, `Quầy lễ chỉ còn bán cho đạo hữu ${left} ${itemName(itemId)}.`, "bad");
+  }
   if (r.c.coin < total) return toast(w, sid, "Không đủ Linh thạch.", "bad");
   // exchangeItems làm trên bản sao: túi không đủ chỗ cho cả qty thì không đổi gì
   if (!exchangeItems(r.c.inv, [], [{ itemId, qty }])) {
     return toast(w, sid, "Túi đồ đã đầy.", "bad");
   }
+  ware?.mark(qty); // ghi hạn mức trước khi báo cho client
   trySpendCoin(w, sid, total); // đã kiểm đủ tiền ở trên
   sendInv(w, sid, [{ itemId, qty }]);
   toast(w, sid, `Đã mua ${qty} ${itemName(itemId)} (-${total} Linh thạch).`, "good");
