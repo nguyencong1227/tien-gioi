@@ -32,6 +32,7 @@ import {
   AVATAR_PACK_URL,
   AVATAR_PAGE_BYTES_JS,
   AVATAR_V2_PACK_URL,
+  AVATAR_V2_STORE_STATS_JS,
   avatarBudgetLines,
   avatarPackFile,
   avatarTableMd,
@@ -41,7 +42,7 @@ import {
   parseLayerStoreStats,
   RENDERER_JS,
   summarizeAvatarWindow,
-  summarizeLayerStoreWindow,
+  summarizeLayerStoresWindow,
 } from "./avatar-perf.mjs";
 import {
   AVATAR_CAST_PLAN,
@@ -823,6 +824,16 @@ try {
           )?.result?.result?.value,
         )
       : null;
+    const avatarV2StoreStart = sc.avatar
+      ? parseLayerStoreStats(
+          (
+            await cdpSend("Runtime.evaluate", {
+              expression: AVATAR_V2_STORE_STATS_JS,
+              returnByValue: true,
+            })
+          )?.result?.result?.value,
+        )
+      : null;
     // Bot ĐI LẠI / chém / ra vào trong cả cửa sổ lấy mẫu (avatar-driver.mjs): bot giả đứng yên chỉ cần một hàng idle mỗi người
     let driverStart = null;
     if (sc.drive) {
@@ -951,6 +962,16 @@ try {
           )?.result?.result?.value,
         )
       : null;
+    const avatarV2StoreEnd = sc.avatar
+      ? parseLayerStoreStats(
+          (
+            await cdpSend("Runtime.evaluate", {
+              expression: AVATAR_V2_STORE_STATS_JS,
+              returnByValue: true,
+            })
+          )?.result?.result?.value,
+        )
+      : null;
 
     // Tên bộ dựng hình WebGL THẬT và số byte THẬT của một trang atlas ngoại hình (`avatar-page-*`: v1 1000x416 vs v2 992x544)
     const renderer = sc.avatar
@@ -1032,7 +1053,12 @@ try {
         ? summarizeAvatarWindow(avatarStart, avatarEnd, actualSampleMs, avatarPageBytes)
         : null;
       const avatarStore = sc.avatar
-        ? summarizeLayerStoreWindow(avatarStoreStart, avatarStoreEnd)
+        ? summarizeLayerStoresWindow(
+            avatarStoreStart,
+            avatarStoreEnd,
+            avatarV2StoreStart,
+            avatarV2StoreEnd,
+          )
         : null;
       if (sc.avatar && (!avatar || avatar.rowsReady === 0)) {
         console.error(
@@ -1134,8 +1160,12 @@ try {
           `  - Ngoại hình: hàng sẵn ${avatar.rowsReady}, chờ ${avatar.rowsWaiting + avatar.rowsPending}, trang ${avatar.pages}/${avatar.pageCap} (~${avatar.textureMb} MB) | trong cửa sổ: tải trang ${avatar.uploads} (${avatar.uploadsPerSec}/s), ghép ${avatar.composed} hàng (${avatar.composeMs} ms CPU), gỡ ${avatar.evicted}${avatar.castDenied === undefined ? "" : `, hàng niệm xin mới ${avatar.castGranted} / từ chối ${avatar.castDenied}`} | TỔNG từ lúc dựng: tải ${avatar.totalUploads}, ghép ${avatar.totalComposed} (${avatar.totalComposeMs} ms CPU), gỡ ${avatar.totalEvicted}`,
         );
         if (avatarStore) {
+          const split =
+            avatarStore.v1 && avatarStore.v2
+              ? `; v1 ${avatarStore.v1.ramMb}/${avatarStore.v1.capMb} MB (${avatarStore.v1.sheets} tờ, bỏ ${avatarStore.v1.totalEvicted}), v2 ${avatarStore.v2.ramMb}/${avatarStore.v2.capMb} MB (${avatarStore.v2.sheets} tờ, bỏ ${avatarStore.v2.totalEvicted})`
+              : "";
           console.log(
-            `  - RAM kho tờ lớp: ${avatarStore.ramMb} / ${avatarStore.capMb} MB (${avatarStore.sheets} tờ giữ, bỏ ${avatarStore.totalEvicted} lần, trong cửa sổ: ${avatarStore.evicted})`,
+            `  - RAM kho tờ lớp: ${avatarStore.ramMb} / ${avatarStore.capMb} MB (${avatarStore.sheets} tờ giữ, bỏ ${avatarStore.totalEvicted} lần, trong cửa sổ: ${avatarStore.evicted}${split})`,
           );
         }
         // Đối chiếu ngân sách ƯỚC TÍNH ở `docs/THIET_KE_NGOAI_HINH.md` mục 7, từng dòng; tham chiếu = kịch bản cùng bậc / CPU không bật cờ ngoại hình
