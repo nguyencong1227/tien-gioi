@@ -10,7 +10,13 @@ import express from "express";
 import { Server, matchMaker } from "colyseus";
 import { Client } from "colyseus.js";
 import { WebSocketTransport } from "@colyseus/ws-transport";
-import { DEFAULT_MAP_ID, emptyInventory, getMap, PROTOCOL_VERSION } from "@tien-gioi/shared";
+import {
+  DEFAULT_MAP_ID,
+  emptyInventory,
+  getMap,
+  PROTOCOL_VERSION,
+  TRAN_PHAP,
+} from "@tien-gioi/shared";
 import {
   Tab,
   sleep,
@@ -37,6 +43,7 @@ async function main() {
   const chromeDir = mkdtempSync(path.join(os.tmpdir(), "tien-gioi-bon-lop-chrome-"));
   process.env.DATA_DIR = dataDir;
   process.env.LINH_THU = "on";
+  process.env.TRAN_PHAP = "on";
   const { defineRooms } = await import("../src/rooms/WorldRoom.js");
   const { savePlayer, hashSecret } = await import("../src/store.js");
   const { syncPublicPos } = await import("../src/systems/movement.js");
@@ -75,7 +82,7 @@ async function main() {
       updatedAt: now,
     });
     const inv = emptyInventory();
-    inv[0] = { itemId: "nam_chi_do", qty: 5 };
+    TRAN_PHAP.forEach((t, i) => (inv[i] = { itemId: t.itemId, qty: 2 }));
     const [A, B] = ["Chu Thu Mot", "Chu Thu Hai"];
     await savePlayer({ ...ho(A, ["bach_linh_ho", "kim_mao_thu"]), inventory: inv });
     await savePlayer(ho(B, ["bach_hac_linh"]));
@@ -179,28 +186,22 @@ async function main() {
     await T.waitFor(`!!${con(sid)}`, "gọi lại");
 
     // 2. trận pháp: đặt bằng tin thật, tải lại trang vẫn thấy, hết giờ tự mất
-    // dữ liệu trận còn rỗng nên mượn nấm làm trận bàn
-    world.tranPhap = {
-      table: [
-        {
-          id: "t",
-          name: "Tụ Linh Trận",
-          desc: "",
-          itemId: "nam_chi_do",
-          loai: "tu_linh",
-          durationS: 25,
-          pct: 5,
-        },
-      ],
-      zones: new Map(),
-    };
-    await sleep(300);
-    await gui("tranPhap", { op: "place", itemId: "nam_chi_do" });
     const veTran = `(window.__scene.tranLayer?.thongKe().to ?? 0)>=1`;
-    await T.waitFor(veTran, "vẽ trận");
-    const z = [...world.tranPhap.zones.values()][0]!;
-    must(Math.hypot(z.x - p.x, z.y - p.y) < 2, "đặt trận: máy chủ nhận, hình nạp và vẽ");
-    await T.shot(`${QUALITY}-tran`);
+    const rt = world.tranPhap;
+    if (!rt) throw new Error("cờ TRAN_PHAP chưa bật được trận pháp");
+    // mỗi người một trận: đặt cái sau thì cái trước nhường chỗ
+    for (const t of [...TRAN_PHAP].reverse()) {
+      await gui("tranPhap", { op: "place", itemId: t.itemId });
+      for (let i = 0; i < 60 && [...rt.zones.values()][0]?.defId !== t.id; i++) await sleep(50);
+      const [z, ...du] = [...rt.zones.values()];
+      must(
+        z?.defId === t.id && du.length === 0 && Math.hypot(z.x - p.x, z.y - p.y) < 2,
+        `đặt ${t.name} bằng trận bàn thật: máy chủ nhận, đúng một trận dưới chân`,
+      );
+      await T.waitFor(veTran, `vẽ ${t.name}`);
+      await sleep(1200);
+      await T.shot(`${QUALITY}-tran-${t.id}`);
+    }
     khach.leave();
     await T.waitFor(`!${con(sidB)}`, "gỡ thú của người đã rời");
     must(true, "người khác rời phòng thì thú của họ mất");
@@ -239,6 +240,7 @@ async function main() {
       "bản đồ không có điểm dịch chuyển thì không dựng trụ",
     );
 
+    for (const z of world.tranPhap!.zones.values()) z.until = world.now + 1000;
     await T.waitFor(`!(window.__scene.tranLayer?.thongKe().to)`, "trận hết giờ", 30000);
     must(true, "trận hết giờ thì hình tự mất");
     must(T.errors.length === 0, `0 lỗi console ${JSON.stringify(T.errors).slice(0, 400)}`);
