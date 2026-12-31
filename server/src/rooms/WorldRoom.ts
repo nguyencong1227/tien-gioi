@@ -39,6 +39,7 @@ import {
   LINH_THU_MSG,
   LINH_THU,
   TRAN_PHAP,
+  TRAN_PHAP_DELTA_MSG,
   TRAN_PHAP_MSG,
   TRAN_PHAP_ZONES_MSG,
   LINH_DUOC,
@@ -463,10 +464,8 @@ export class WorldRoom extends Room<WorldState> {
         linhThu: (sid, msg) => this.sendTo(sid, LINH_THU_MSG, msg),
         theCuc: (sid, msg) =>
           sid === null ? this.broadcast(THE_CUC_MSG, msg) : this.sendTo(sid, THE_CUC_MSG, msg),
-        tranZones: (sid, msg) =>
-          sid === null
-            ? this.broadcast(TRAN_PHAP_ZONES_MSG, msg)
-            : this.sendTo(sid, TRAN_PHAP_ZONES_MSG, msg),
+        tranZones: (sid, msg) => this.sendTo(sid, TRAN_PHAP_ZONES_MSG, msg),
+        tranDelta: (msg) => this.broadcast(TRAN_PHAP_DELTA_MSG, msg),
         worldBoss: (sid, msg) => this.sendTo(sid, SOCIAL_MSG.worldBoss, msg),
         finalChoiceState: (sid, msg) => this.sendTo(sid, FINAL_CHOICE_MSG.state, msg),
         wardrobe: (sid, msg) => this.sendTo(sid, LOOK_MSG.wardrobe, msg),

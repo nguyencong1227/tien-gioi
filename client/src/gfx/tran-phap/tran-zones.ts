@@ -1,6 +1,12 @@
-// Sổ trận pháp đang đứng trong phòng (mục 121 B5, #3508): nhận ảnh chụp `tranPhapZones`, tự đếm giờ, chọn pha và khung hình.
+// Sổ trận pháp đang đứng trong phòng (mục 121 B5, #3508): nhận ảnh chụp `tranPhapZones` lúc vào phòng và tin thay đổi `tranPhapDelta`, tự đếm giờ, chọn pha và khung hình.
 // Hàm thuần, không đụng Phaser. Máy chủ quyết định trận nào còn; client chỉ dùng để HIỆN.
-import { parseTranZonesMsg, type TranPhapLoai } from "@tien-gioi/shared";
+import {
+  parseTranDeltaMsg,
+  parseTranZonesMsg,
+  TRAN_ZONES_MAX,
+  type TranPhapLoai,
+  type TranZoneView,
+} from "@tien-gioi/shared";
 
 /** Số khung từng pha, khớp `PHA` ở `client/scripts/tran-phap/tran-phap.mjs` (test canh). */
 export const TRAN_KHUNG = { dat: 4, song: 8, tan: 4 } as const;
@@ -53,9 +59,31 @@ export class TranZones {
         continue;
       }
       const datLuc = now - this.vaoLuc < TRAN_VAO_PHONG_MS ? null : now;
-      this.tran.set(key, { key, loai: z.loai, owner: z.owner, x: z.x, y: z.y, het: now + z.ms, datLuc }); // prettier-ignore
+      this.them(z, now, datLuc);
     }
     for (const key of this.tran.keys()) if (!con.has(key)) this.tran.delete(key);
+  }
+
+  /**
+   * Nhận một tin thay đổi, cùng luật với `applyTranDelta` ở `shared/` (bỏ trước, thêm sau, quá trần thì bỏ trận cũ nhất).
+   * Trận trong `add` luôn là trận vừa đặt nên chạy cảnh đặt, kể cả ngay sau khi vào phòng.
+   */
+  nhanDoi(raw: unknown, now: number): void {
+    const msg = parseTranDeltaMsg(raw);
+    if (!msg) return;
+    const bo = new Set([...msg.remove, ...msg.add.map((z) => z.owner)]);
+    for (const [key, t] of this.tran) if (bo.has(t.owner)) this.tran.delete(key);
+    for (const z of msg.add) this.them(z, now, now);
+    for (const key of this.tran.keys()) {
+      if (this.tran.size <= TRAN_ZONES_MAX) break;
+      this.tran.delete(key);
+    }
+  }
+
+  private them(z: TranZoneView, now: number, datLuc: number | null): void {
+    const { loai, owner, x, y } = z;
+    const key = khoa(z);
+    this.tran.set(key, { key, loai, owner, x, y, het: now + z.ms, datLuc });
   }
 
   /** Trận còn hạn. Hết giờ thì gỡ ngay, không đợi tin của máy chủ. */

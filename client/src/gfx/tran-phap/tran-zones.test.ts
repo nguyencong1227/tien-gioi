@@ -1,3 +1,4 @@
+import { applyTranDelta, TRAN_ZONES_MAX, type TranZoneView } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error tệp .mjs không có khai báo kiểu
 import { PHA } from "../../../scripts/tran-phap/tran-phap.mjs";
@@ -41,6 +42,42 @@ describe("sổ trận pháp ở client", () => {
     expect(ds(s, SAU + 500)).toMatchObject([{ x: 300, datLuc: SAU + 500 }]);
     s.nhan({ zones: [] }, SAU + 600);
     expect(ds(s, SAU + 600)).toEqual([]);
+  });
+
+  it("tin thay đổi: thêm trận mới có cảnh đặt (kể cả vừa vào phòng), giữ nguyên trận khác", () => {
+    const s = new TranZones(VAO);
+    s.nhan({ zones: [z()] }, VAO + 50);
+    s.nhanDoi({ add: [z({ owner: "binh" })], remove: [] }, VAO + 100);
+    expect(ds(s, VAO + 100)).toMatchObject([
+      { owner: "an", datLuc: null, het: VAO + 60_050 },
+      { owner: "binh", datLuc: VAO + 100, het: VAO + 60_100 },
+    ]);
+  });
+
+  it("tin thay đổi: bỏ theo chủ; đặt lại đúng chỗ cũ là trận mới; tin hỏng giữ sổ cũ", () => {
+    const s = new TranZones(VAO);
+    s.nhan({ zones: [z(), z({ owner: "binh" })] }, VAO);
+    s.nhanDoi({ add: [], remove: ["an", "la"] }, SAU);
+    expect(ds(s, SAU).map((t) => t.owner)).toEqual(["binh"]);
+    s.nhanDoi({ add: [z({ owner: "binh" })], remove: [] }, SAU + 10);
+    expect(ds(s, SAU + 10)).toMatchObject([{ owner: "binh", datLuc: SAU + 10 }]);
+    for (const xau of [null, 3, {}, { zones: [] }]) s.nhanDoi(xau, SAU + 20);
+    expect(ds(s, SAU + 20)).toHaveLength(1);
+  });
+
+  it("tin thay đổi cho cùng kết quả với `applyTranDelta` của shared, kể cả khi quá trần", () => {
+    let mau = Array.from({ length: TRAN_ZONES_MAX }, (_, i) => z({ owner: `p${i}` })) as TranZoneView[]; // prettier-ignore
+    const s = new TranZones(VAO);
+    s.nhan({ zones: mau }, SAU);
+    for (const d of [
+      { add: [z({ owner: "moi" })], remove: [] },
+      { add: [z({ owner: "p5", x: 7 })], remove: ["p3"] },
+      { add: [z({ owner: "a" }), z({ owner: "b" })], remove: ["moi"] },
+    ] as { add: TranZoneView[]; remove: string[] }[]) {
+      s.nhanDoi(d, SAU);
+      mau = applyTranDelta(mau, d);
+      expect(ds(s, SAU).map((t) => [t.owner, t.x])).toEqual(mau.map((t) => [t.owner, t.x]));
+    }
   });
 
   it("hết giờ thì tự gỡ dù chưa có tin", () => {

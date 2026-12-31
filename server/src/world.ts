@@ -43,6 +43,7 @@ import type {
   KyNgoOfferMsg,
   ThanThucSyncMsg,
   TheCucMsg,
+  TranDeltaMsg,
   TranZonesMsg,
   WorldBossMsg,
   FinalChoiceStateMsg,
@@ -298,8 +299,10 @@ export interface WorldEvents {
   sys(text: string): void;
   /** Thế cục đang báo / diễn ra (`sid` null = cả phòng). */
   theCuc(sessionId: string | null, msg: TheCucMsg): void;
-  /** Ảnh chụp mọi trận pháp đang đứng (`sid` null = cả phòng). */
-  tranZones(sessionId: string | null, msg: TranZonesMsg): void;
+  /** Ảnh chụp trận pháp cho một người vừa vào / nối lại. */
+  tranZones(sessionId: string, msg: TranZonesMsg): void;
+  /** Trận vừa đặt / vừa mất, cho cả phòng. */
+  tranDelta(msg: TranDeltaMsg): void;
   /** Chat toàn server. `titleId` = danh hiệu đang đeo của người nói (M9, `titleOf`), bỏ trống nếu không đeo; hệ thống không có người nói thì không truyền. */
   chat(from: string, text: string, titleId?: string): void;
   toast(sessionId: string, msg: ToastMsg): void;
