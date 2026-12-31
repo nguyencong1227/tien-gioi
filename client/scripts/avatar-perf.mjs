@@ -110,10 +110,21 @@ export function summarizeLayerStoreWindow(start, end) {
 export const AVATAR_V2_STORE_STATS_JS = `JSON.stringify(window.__scene && window.__scene.avatar && window.__scene.avatar.v2Stats ? window.__scene.avatar.v2Stats() : null)`;
 
 /**
+ * Trần gộp thực tế (byte) của kho bản 1 và bản 2 dùng chung trần động (#3569): kho v2 đặt trần `max(nửa trần, trần - v1.bytes)`,
+ * nên trần gộp tại thời điểm đo là `max(v1.capBytes, v1.bytes + v2.capBytes)` (tránh cộng thành 48 MiB khi v1 = 0; giữ đúng 24 MiB khi v1 <= 12 MiB và tới 36 MiB ở ca xấu nhất v1 = 24 MiB).
+ */
+export function combinedStoreCapBytes(v1, v2) {
+  if (!v1 && !v2) return 0;
+  if (!v2) return v1.capBytes;
+  if (!v1) return v2.capBytes;
+  return Math.max(v1.capBytes, v1.bytes + v2.capBytes);
+}
+
+/**
  * Gộp số đo kho lớp bản 1 (`avatar.store`) và bản 2 (`avatar.v2Stats()`) trong cùng MỘT cửa sổ lấy mẫu (#3570):
  * - Chỉ có bản 1 (`v2End` là `null`): giữ nguyên kết quả `summarizeLayerStoreWindow(v1Start, v1End)` (tương thích ngược với bảng / JSON v1).
- * - Có bản 2 (`v2End` khác `null`, kể cả khi bản 2 mới nạp xong giữa cửa sổ nên `v2Start` là `null`): cộng RAM / trần từ byte gốc rồi làm tròn 2 chữ số thập phân,
- *   cộng số tờ và số lần bỏ của cả hai kho, đồng thời giữ chi tiết `v1` / `v2` để không bỏ lọt tình trạng giữ thừa kho v1 hay kho v2 tự evict (#3568).
+ * - Có bản 2 (`v2End` khác `null`, kể cả khi bản 2 mới nạp xong giữa cửa sổ nên `v2Start` là `null`): cộng RAM từ byte gốc, tính trần gộp thực qua `combinedStoreCapBytes`,
+ *   cộng số tờ và số lần bỏ của cả hai kho, đồng thời giữ chi tiết `v1` / `v2` để không bỏ lọt tình trạng giữ thừa kho v1 hay kho v2 tự evict (#3568, #3569).
  */
 export function summarizeLayerStoresWindow(v1Start, v1End, v2Start = null, v2End = null) {
   const v1 = summarizeLayerStoreWindow(v1Start, v1End);
@@ -122,7 +133,7 @@ export function summarizeLayerStoresWindow(v1Start, v1End, v2Start = null, v2End
   if (!v2) return v1;
   const MB = 1024 * 1024;
   const totalBytes = (v1 ? v1End.bytes : 0) + v2End.bytes;
-  const totalCapBytes = (v1 ? v1End.capBytes : 0) + v2End.capBytes;
+  const totalCapBytes = combinedStoreCapBytes(v1 ? v1End : null, v2End);
   return {
     sheets: (v1?.sheets ?? 0) + v2.sheets,
     ramMb: Number((totalBytes / MB).toFixed(2)),
@@ -142,7 +153,7 @@ export function formatLeakStoreLine(v1, v2 = null) {
     return ` | kho lớp ${(v1.bytes / MB).toFixed(2)}/${(v1.capBytes / MB).toFixed(0)} MB (${v1.sheets} tờ, bỏ ${v1.evicted})`;
   }
   const totalBytes = (v1?.bytes ?? 0) + v2.bytes;
-  const totalCap = (v1?.capBytes ?? 0) + v2.capBytes;
+  const totalCap = combinedStoreCapBytes(v1, v2);
   const totalSheets = (v1?.sheets ?? 0) + v2.sheets;
   const totalEvicted = (v1?.evicted ?? 0) + v2.evicted;
   const detail = v1
