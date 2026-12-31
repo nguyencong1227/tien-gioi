@@ -46,6 +46,12 @@ describe("giá trị vật phẩm", () => {
       "phu_thuy_thanhlien",
       "phu_bang_tuyetvuc",
       "phu_am_doansinh",
+      // Linh dược Động phủ (#3560): bốn thảo dược trồng được, KHÔNG bán được (sellPrice 0), chỉ thu từ luống —
+      // tiền lệ đan hộ đạo / phù (đồ tự chế chỉ tiêu hao); "gieo rồi bán không lời" do dong-phu-data.test.ts canh.
+      "nam_chi_do",
+      "sam",
+      "lan_bang",
+      "cuc_vang",
     ]);
     for (const i of ITEMS) {
       if (khong_gia.has(i.id)) continue;
@@ -186,10 +192,14 @@ describe("rèn và đổi đồ không thành vòng sinh tiền (docs/CAN_BANG.m
   const TRADE_MAX_GAIN = 1.5;
 
   it("rèn: bán thành phẩm không lời quá RECIPE_MAX_GAIN lần so với bán nguyên liệu", () => {
+    // Bốn thảo dược Động phủ (#3560) KHÔNG bán được (sellPrice 0, trồng trong luống): miễn luật "nguyên liệu phải bán
+    // được"; "luyện rồi bán không lời" của chúng do dong-phu-data.test.ts canh (coin >= giá bán thành phẩm).
+    const grown = new Set(["nam_chi_do", "sam", "lan_bang", "cuc_vang"]);
     for (const r of RECIPES) {
+      const herbOnly = r.inputs.every((i) => grown.has(i.itemId));
       const inSell = sellTotal(r.inputs);
       const outSell = sellTotal([r.output]);
-      expect(inSell, `${r.id}: nguyên liệu phải bán được`).toBeGreaterThan(0);
+      if (!herbOnly) expect(inSell, `${r.id}: nguyên liệu phải bán được`).toBeGreaterThan(0);
       // Phí Linh thạch (`RecipeDef.coin`, M6) là một phần chi phí rèn
       const cost = inSell + (r.coin ?? 0);
       expect(outSell, `${r.id}: ${outSell} / ${cost}`).toBeLessThanOrEqual(cost * RECIPE_MAX_GAIN);

@@ -35,6 +35,7 @@ export * from "./doat-xa-data";
 export * from "./the-cuc";
 export * from "./the-cuc-data";
 export * from "./dong-phu";
+export * from "./dong-phu-data";
 export * from "./limbo-dream";
 export * from "./social";
 export * from "./account";

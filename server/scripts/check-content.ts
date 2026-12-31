@@ -29,8 +29,11 @@ import {
   DOAT_XA_EVENTS,
   doatXaViolations,
   itemSourceViolations,
+  ITEMS,
   KY_NGO_EVENTS,
   kyNgoViolations,
+  LINH_DUOC,
+  linhDuocViolations,
   MAPS,
   THE_CUC_EVENTS,
   theCucViolations,
@@ -174,6 +177,17 @@ export const CHECKS: readonly Check[] = [
     file: "shared/src/doat-xa-data.ts",
     run: () => doatXaViolations(DOAT_XA_EVENTS),
   },
+  {
+    // Động phủ B3 lát 2 (#3560): khung linh dược — vật phẩm thật, giá hạt trong khung, giờ chín / số thu hợp lệ.
+    func: "linhDuocViolations",
+    name: "linh dược Động phủ (LINH_DUOC)",
+    file: "shared/src/dong-phu-data.ts",
+    run: () =>
+      linhDuocViolations(
+        LINH_DUOC,
+        ITEMS.map((i) => i.id),
+      ),
+  },
 ];
 
 /**
@@ -185,10 +199,6 @@ export const EXCLUDED_VIOLATION_FUNCS: ReadonlyArray<{ func: string; why: string
   {
     func: "ambushCoverageViolations",
     why: "độ phủ chặn đường KHÔNG bắt buộc từng PR (hộp thoại chưa dựng được là lỗ hổng nội dung, KHÔNG phải lỗi dữ liệu); dữ liệu hiện còn lac_ha/leader chưa phủ; giữ trong shared/src/ambush-data.test.ts",
-  },
-  {
-    func: "linhDuocViolations",
-    why: "chưa có bảng linh dược (mục 121 B3 lát 1 chỉ là hợp đồng); khi thêm bảng dữ liệu phải chuyển sang CHECKS",
   },
   {
     func: "privatePackViolations",
