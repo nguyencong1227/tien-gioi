@@ -19,7 +19,7 @@ export const LINH_DUOC: readonly LinhDuocDef[] = [
   // Nấm Chi Đỏ (Luyện Khí): mũ đỏ, dễ trồng nhất — thu nhanh, nhiều. Linh dược đầu cho người mới mở Động phủ.
   { id: "thu_nam_chi_do", itemId: "nam_chi_do", seedCost: 5, growHours: 2, qty: 4 },
   // Sâm (Luyện Khí – Trúc Cơ): rễ lá xoè, bồi bổ — chậm hơn nấm.
-  { id: "thu_san", itemId: "sam", seedCost: 15, growHours: 4, qty: 3 },
+  { id: "thu_sam", itemId: "sam", seedCost: 15, growHours: 4, qty: 3 },
   // Lan Băng (Trúc Cơ): cánh trong như băng, giá trị cao — thu ít hơn.
   { id: "thu_lan_bang", itemId: "lan_bang", seedCost: 40, growHours: 8, qty: 2 },
   // Cúc Vàng (Kim Đan): nở muộn, hiếm — thu ít, giá trị cao nhất.

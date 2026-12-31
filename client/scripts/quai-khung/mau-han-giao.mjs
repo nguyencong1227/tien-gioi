@@ -19,15 +19,15 @@ import { TIEU_HAN_GIAO } from "./tieu-han-giao.mjs";
 import { TRAN_MON_THACH_TUONG } from "./tran-mon-thach-tuong.mjs";
 import { TRAN_UYEN_GIAO } from "./trum-tran-uyen-giao.mjs";
 
-/** Trùm của vùng, khoá là tên tệp ảnh mẫu; id trong game chờ bảng #3425. */
+/** Trùm của vùng, khoá là tên tệp ảnh mẫu; id trong game đổi `-` thành `_`. */
 export const TRUM_HAN_GIAO = {
   "ngu-nhan-thong-linh": NGU_NHAN_THONG_LINH,
   "tran-uyen-giao": TRAN_UYEN_GIAO,
   "hai-ca-ngu-co": HAI_CA_NGU_CO,
   "phuc-hai-giao": PHUC_HAI_GIAO,
-  "giao-thu-mo": GIAO_THU_MO, // tên tạm, chờ sổ lore #3424
+  "giao-thu-mo": GIAO_THU_MO,
 };
-/** Quái thường của vùng (#3440), khoá là tên tệp ảnh mẫu; id chờ bảng #3425. */
+/** Quái thường của vùng (#3440), khoá là tên tệp ảnh mẫu; id trong game đổi `-` thành `_` (hai giao con cuối bảng chưa có trong `game.ts`). */
 export const QUAI_HAN_GIAO = {
   "han-son-quy": HAN_SON_QUY,
   "co-an-linh": CO_AN_LINH,
