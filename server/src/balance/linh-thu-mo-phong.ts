@@ -10,8 +10,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   LINH_THU_FEED_DAY_CAP,
-  LINH_THU_HATCH_HOURS_MAX,
-  LINH_THU_HATCH_HOURS_MIN,
   LINH_THU_LEVEL_EXP,
   LINH_THU_LEVEL_MAX,
   LINH_THU_PCT_MAX,
@@ -226,9 +224,6 @@ function buffTable(stat: StatMeta): string {
 
 /** Mục Markdown `docs/LINH_THU_MO_PHONG.md`. */
 export function renderLinhThu(): string {
-  const maxRealm = EGG_PROPOSALS[EGG_PROPOSALS.length - 1]!;
-  const maxAnchor = INCOME_ANCHORS.find((a) => a.realm === maxRealm.realm)!;
-
   const eggRows = EGG_PROPOSALS.map((e) => {
     const realmName = REALMS[e.realm]?.name ?? "?";
     const hours = buyHoursAtSuitableRealm(e);
