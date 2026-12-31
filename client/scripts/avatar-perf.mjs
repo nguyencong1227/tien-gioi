@@ -105,6 +105,53 @@ export function summarizeLayerStoreWindow(start, end) {
 }
 
 /**
+ * Biểu thức đọc số liệu kho lớp bản 2 (`window.__scene.avatar.v2Stats()`, `avatar-system.ts`) dạng JSON; trả `"null"` khi cờ v2 tắt hoặc bảng kê chưa tải xong (#3570).
+ */
+export const AVATAR_V2_STORE_STATS_JS = `JSON.stringify(window.__scene && window.__scene.avatar && window.__scene.avatar.v2Stats ? window.__scene.avatar.v2Stats() : null)`;
+
+/**
+ * Gộp số đo kho lớp bản 1 (`avatar.store`) và bản 2 (`avatar.v2Stats()`) trong cùng MỘT cửa sổ lấy mẫu (#3570):
+ * - Chỉ có bản 1 (`v2End` là `null`): giữ nguyên kết quả `summarizeLayerStoreWindow(v1Start, v1End)` (tương thích ngược với bảng / JSON v1).
+ * - Có bản 2 (`v2End` khác `null`, kể cả khi bản 2 mới nạp xong giữa cửa sổ nên `v2Start` là `null`): cộng RAM / trần từ byte gốc rồi làm tròn 2 chữ số thập phân,
+ *   cộng số tờ và số lần bỏ của cả hai kho, đồng thời giữ chi tiết `v1` / `v2` để không bỏ lọt tình trạng giữ thừa kho v1 hay kho v2 tự evict (#3568).
+ */
+export function summarizeLayerStoresWindow(v1Start, v1End, v2Start = null, v2End = null) {
+  const v1 = summarizeLayerStoreWindow(v1Start, v1End);
+  const v2 = v2End ? summarizeLayerStoreWindow(v2Start ?? { ...v2End, evicted: 0 }, v2End) : null;
+  if (!v1 && !v2) return null;
+  if (!v2) return v1;
+  const MB = 1024 * 1024;
+  const totalBytes = (v1 ? v1End.bytes : 0) + v2End.bytes;
+  const totalCapBytes = (v1 ? v1End.capBytes : 0) + v2End.capBytes;
+  return {
+    sheets: (v1?.sheets ?? 0) + v2.sheets,
+    ramMb: Number((totalBytes / MB).toFixed(2)),
+    capMb: Number((totalCapBytes / MB).toFixed(2)),
+    evicted: (v1?.evicted ?? 0) + v2.evicted,
+    totalEvicted: (v1?.totalEvicted ?? 0) + v2.totalEvicted,
+    v1,
+    v2,
+  };
+}
+
+/** Định dạng phần log kho lớp cho `leak-test.mjs` (hỗ trợ cả bản 1 lẫn bản 1 + bản 2; trả `""` nếu cả hai đều `null`). */
+export function formatLeakStoreLine(v1, v2 = null) {
+  if (!v1 && !v2) return "";
+  const MB = 1024 * 1024;
+  if (!v2) {
+    return ` | kho lớp ${(v1.bytes / MB).toFixed(2)}/${(v1.capBytes / MB).toFixed(0)} MB (${v1.sheets} tờ, bỏ ${v1.evicted})`;
+  }
+  const totalBytes = (v1?.bytes ?? 0) + v2.bytes;
+  const totalCap = (v1?.capBytes ?? 0) + v2.capBytes;
+  const totalSheets = (v1?.sheets ?? 0) + v2.sheets;
+  const totalEvicted = (v1?.evicted ?? 0) + v2.evicted;
+  const detail = v1
+    ? `; v1 ${(v1.bytes / MB).toFixed(2)} bỏ ${v1.evicted}, v2 ${(v2.bytes / MB).toFixed(2)}/${(v2.capBytes / MB).toFixed(0)} bỏ ${v2.evicted}`
+    : `; v2 ${(v2.bytes / MB).toFixed(2)}/${(v2.capBytes / MB).toFixed(0)} bỏ ${v2.evicted}`;
+  return ` | kho lớp ${(totalBytes / MB).toFixed(2)}/${(totalCap / MB).toFixed(0)} MB (${totalSheets} tờ, bỏ ${totalEvicted}${detail})`;
+}
+
+/**
  * Số đo hệ ngoại hình trong MỘT cửa sổ lấy mẫu: các số CỘNG DỒN (`composed`, `uploads`, `evicted`, `composeMs`) lấy hiệu cuối - đầu, `uploadsPerSec` chia theo cửa sổ; trạng thái (`rowsReady`...,
  * `pages`) lấy ở cuối; các số `total*` là CỘNG DỒN từ lúc dựng cảnh (lấy ở cuối); `textureMb` = số trang x bytes một trang RGBA. Thiếu số đầu hoặc cuối thì `null`.
  */
@@ -224,12 +271,16 @@ export function avatarBudgetLines({
     avatar.textureMb < lo ? "dưới ước tính (ít trang hơn dự kiến)" : "",
   );
   if (store) {
+    const splitNote =
+      store.v1 && store.v2
+        ? `; v1 ${store.v1.ramMb}/${store.v1.capMb} MB bỏ ${store.v1.totalEvicted}, v2 ${store.v2.ramMb}/${store.v2.capMb} MB bỏ ${store.v2.totalEvicted}`
+        : "";
     add(
       "RAM kho tờ lớp (MB)",
       store.ramMb,
       `<= ${AVATAR_BUDGET.storeRamMaxMb} (trần kho ${store.capMb} MB)`,
       store.ramMb <= AVATAR_BUDGET.storeRamMaxMb && store.ramMb <= store.capMb,
-      `${store.sheets} tờ, bỏ ${store.totalEvicted} lần (cửa sổ: ${store.evicted})`,
+      `${store.sheets} tờ, bỏ ${store.totalEvicted} lần (cửa sổ: ${store.evicted}${splitNote})`,
     );
   }
   add("Số trang", avatar.pages, `<= ${avatar.pageCap} (trần bậc)`, avatar.pages <= avatar.pageCap);
@@ -306,8 +357,12 @@ export function avatarTableMd(items) {
     const a = r.avatar;
     const s = r.store;
     const draw = r.lines.find((l) => l.metric.startsWith("Draw call thêm"));
+    const storeDetail =
+      s && s.v1 && s.v2
+        ? `; v1 ${s.v1.ramMb} bỏ ${s.v1.totalEvicted}, v2 ${s.v2.ramMb}/${s.v2.capMb} bỏ ${s.v2.totalEvicted}`
+        : "";
     const storeCol = withStore
-      ? ` ${s ? `${s.ramMb}/${s.capMb} MB (${s.sheets} tờ, bỏ ${s.totalEvicted})` : "?"} |`
+      ? ` ${s ? `${s.ramMb}/${s.capMb} MB (${s.sheets} tờ, bỏ ${s.totalEvicted}${storeDetail})` : "?"} |`
       : "";
     return `| \`${r.id}\` | ${r.tier} | ${r.cpu} | ${describeRenderer(r.renderer)} | ${f(a?.rowsReady)} (giữ ${f(a?.rowsHeld)}, quá hạn ${f(a?.totalHoldTimeouts)}, ngồi ${f(a?.seated)}/${f(a?.seatCap)}, đổi chỗ ${f(a?.totalSeatSwaps)}) | ${f(a?.pages)}/${f(a?.pageCap)} (${f(a?.textureMb)} MB, tạo ${f(a?.pagesCreated)} lần, lâu nhất ${f(a?.pageCreateMaxMs)} ms) |${storeCol} ${f(a?.totalUploads)} (đỉnh ${f(a?.uploadsMaxPerTick)}/khung) | ${f(a?.totalComposed)} hàng, ${f(a?.totalComposeMs)} ms (đỉnh ${f(a?.composeMaxMs)}, p95 ${f(a?.composeP95Ms)} ms/khung) | ${f(a?.totalEvicted)} | ${f(r.drawCallsP95)} (thêm ${f(draw?.measured)}) | ${f(r.jsP95Ms)} | ${avatarVerdict(r.lines)} | ${lech(r.lines)} |`;
   });
