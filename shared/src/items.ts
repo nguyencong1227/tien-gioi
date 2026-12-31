@@ -1282,6 +1282,40 @@ export const ITEMS: ItemDef[] = [
     cooldown: 5_000,
     color: 0x7a5aa0,
   },
+  // ---------- Trận bàn (chế ở Bàn phù `lao_phu`, nghề trận pháp mục 121 B5) ----------
+  // Ba trận bàn là vật phẩm TIÊU THỤ (server `systems/tran-phap.ts` `onTranPhap` gọi `exchangeItems` trừ 1 trong túi mỗi
+  // lần đặt), KHÔNG phải trang bị và KHÔNG có effect nào (tác dụng là vùng đặt, do bảng `TRAN_PHAP` + máy chủ quyết qua tin
+  // `tranPhap` RIÊNG — KHÔNG qua hệ thống dùng đan; server `useItem` trả về sớm với consumable KHÔNG effect, an toàn).
+  // Nguồn vào DUY NHẤT là công thức ở Bàn phù (KHÔNG rơi / KHÔNG bán — số liệu chốt sau mô phỏng, issue #3611). Không có
+  // giá (KHÔNG vào ITEM_VALUE, sellPrice 0) như đan hộ đạo / phù / thảo dược Động phủ. Tên / mô tả từ Vạn Kiếp Tu Tiên
+  // (`items/tran_ban`, `docs/NGUON_NOI_DUNG.md` mục 3): tụ linh → `tu_linh`, phòng hộ → `ho_tran`, khốn → `khon_tran`.
+  {
+    id: "tran_ban_tu_linh",
+    name: "Tụ Linh Trận Bàn",
+    type: "consumable",
+    stack: 9,
+    rarity: 1,
+    desc: "Bàn ngọc khảm Linh thạch vụn, bày ra thì linh khí quanh chỗ ngồi tụ lại. Thêm tu vi cho chủ trận, đồng đội và đồng môn trong vùng; hết hạn sau vài phút.",
+    color: 0x4fd9a0,
+  },
+  {
+    id: "tran_ban_ho_tran",
+    name: "Huyền Quy Hộ Trận",
+    type: "consumable",
+    stack: 9,
+    rarity: 1,
+    desc: "Bàn mai rùa vân giáp chia ô, bày ra thì một bóng rùa lớn phủ lên chỗ ngồi. Giảm sát thương từ quái cho những người trong vùng; mất khi qua cổng.",
+    color: 0x3b7d9f,
+  },
+  {
+    id: "tran_ban_khon_tran",
+    name: "Thiên La Khốn Trận",
+    type: "consumable",
+    stack: 9,
+    rarity: 1,
+    desc: "Bàn bạc đan lưới tơ kim loại, bày ra thì trời đất như bị chụp trong lưới sáng. Làm chậm quái trong vùng (trùm không bị); không đặt khi thách đấu.",
+    color: 0x9aa8c0,
+  },
   // ---------- Trang bị (rèn ở Thợ rèn, xem recipes.ts) ----------
   {
     id: "lang_nha_kiem",
