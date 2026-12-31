@@ -519,10 +519,10 @@ Chi tiết thiết kế: [docs/THIET_KE_LUA_CHON_CUOI.md](THIET_KE_LUA_CHON_CUOI
 
 ### Kỳ ngộ dọc đường
 
-- **Là gì:** khi đi bộ ngoài vùng hoang, thỉnh thoảng máy chủ cho bạn gặp một sự kiện nhỏ — một nhân vật, một tình huống — hỏi bạn chọn cách ứng xử.
-- **Khi nào gặp:** đi bộ **thật** ngoài hoang (không trong trấn / khu an toàn), khi bạn **rảnh** (không đang đánh, trong bí cảnh, thách đấu, bị chặn đường…). Cứ mỗi **30 phút THỜI GIAN CHƠI** (không phải thời gian thật — **đăng nhập lại không rút ngắn** hồi) máy chủ xét một lần; gặp rồi thì chờ thêm 30 phút mới gặp lại, và mỗi sự kiện còn có hồi riêng (60–120 phút thời gian chơi).
+- **Là gì:** khi ở ngoài vùng hoang, thỉnh thoảng máy chủ cho bạn gặp một sự kiện nhỏ — một nhân vật, một tình huống — hỏi bạn chọn cách ứng xử.
+- **Khi nào gặp:** **ở ngoài hoang** (không trong trấn / khu an toàn) và **rảnh** (không đang đánh, trong bí cảnh, thách đấu, bị chặn đường…) — **không cần đang đi bộ**. Cứ mỗi **30 phút THỜI GIAN CHƠI** (không phải thời gian thật — **đăng nhập lại không rút ngắn** hồi) máy chủ xét; **nếu đến hạn mà bạn đang bận thì xét lại sau 30 giây**; gặp rồi thì chờ thêm 30 phút mới gặp lại, và mỗi sự kiện còn có hồi riêng (60–120 phút thời gian chơi).
 - **Hộp kỳ ngộ:** hiện trong **60 giây**, **không khoá** bạn — vẫn di chuyển và đánh được; hết giờ, bị đánh, hoặc chết thì hộp đóng. Bấm một lựa chọn, hoặc **Để sau** để bỏ.
-- **Lựa chọn:** có loại cho thẳng **tu vi / Linh thạch / vật phẩm**; có loại mở một **trận đánh một-một** với một con quái riêng sinh ra cạnh bạn (chỉ bạn đánh được nó, nó chỉ nhắm bạn). Trận có đồng hồ **2 phút**; **thua / bỏ chạy / hết giờ thì KHÔNG chết** — máu tụt về 30% và được hộ thể ngắn, kỳ ngộ kết thúc. Thắng thì nhận phần thưởng của lựa chọn đó.
+- **Lựa chọn:** có loại cho thẳng **tu vi / Linh thạch / vật phẩm**; có loại mở một **trận đánh một-một** với một con quái riêng sinh ra cạnh bạn (chỉ bạn đánh được nó, nó chỉ nhắm bạn). Trận có đồng hồ **2 phút**: **thắng** thì nhận phần thưởng đầy đủ của lựa chọn; **thua / bỏ chạy / hết giờ** thì nhận **kết cục thua** của lựa chọn (thường ít hoặc không thưởng) — **máu và đồ giữ nguyên, KHÔNG mất gì, KHÔNG mất kiếp**. Chỉ khi đang đánh mà **sắp chết**, đòn chí tử sẽ **giữ bạn ở 30% máu + hộ thể ngắn** (như quy tắc mất kết nối) rồi mới kết thúc trận.
 - **Giới hạn thưởng:** mỗi sự kiện tối đa **+2% thanh tu vi**, **20 Linh thạch**; tổng Linh thạch từ kỳ ngộ **100 mỗi ngày** (ngày tính theo giờ Việt Nam).
 - Chỉ có khi cờ `KY_NGO` bật. Một biến thể khác dùng chung khung này là **đoạt xá** (chỉ xuất hiện khi thêm cờ `DOAT_XA` cũng bật).
 
@@ -533,7 +533,7 @@ Chi tiết thiết kế: [docs/THIET_KE_LUA_CHON_CUOI.md](THIET_KE_LUA_CHON_CUOI
 - **Báo:** chat hệ thống báo "Thế cục sắp tới", rồi "bắt đầu!", và "đã tan" khi kết thúc.
 - **Hiệu ứng Huyết nguyệt:** trong bản đồ của sự kiện, quái **không phải trùm** đánh **đau hơn** và **rơi đồ nhiều hơn**; trùm giữ nguyên.
 - **Thú triều / Bảo vật xuất thế:** sinh thêm quái / bảo vật trong thời gian diễn ra.
-- **Lễ hội** (Lễ Tế Quan, Hội Rước Thần): mở một **quầy tạm** ở một NPC có sẵn; mỗi người mua mỗi món có **hạn mức trong ngày**.
+- **Lễ hội** (Lễ Tế Quan, Hội Rước Thần): mở một **quầy tạm** ở một NPC có sẵn; mỗi người mua mỗi món có **hạn mức mỗi lượt lễ** — hết lượt (khi thế cục bắt đầu lại, quầy mở mới) thì hạn mức được cấp lại.
 - Chỉ có khi cờ `THE_CUC` bật.
 
 ### Động phủ
@@ -548,7 +548,8 @@ Chi tiết thiết kế: [docs/THIET_KE_LUA_CHON_CUOI.md](THIET_KE_LUA_CHON_CUOI
 ### Linh thú
 
 - **Là gì:** một vật nuôi đồng hành.
-- **Sáu loài:** ấp **trứng** theo **giờ thật** (1–48 giờ), **cho ăn** để lớn (tối đa **cấp 3**; mỗi ngày cho ăn **2 lần** tổng cho mọi con, nên lên cấp 3 mất ít nhất 9 ngày), rồi chọn **một con đi theo**.
+- **Sáu loài:** ấp **trứng** theo **giờ thật** (1–48 giờ); **trứng nở xong phải bấm đón** mới nhận thú.
+- **Nuôi:** **cho ăn** **sâm** hoặc **nấm chi đỏ** (tùy loài — hai thứ này **trồng ở Động phủ**) để lớn (tối đa **cấp 3**; mỗi ngày cho ăn **2 lần** tổng cho mọi con, nên lên cấp 3 mất ít nhất 9 ngày), rồi chọn **một con đi theo**.
 - **Tác dụng:** chỉ **giúp nhặt đồ** hoặc một **buff nhỏ** (tối đa **3%** ở cấp tối đa) cho tu vi / hồi phục / rơi đồ; **không đụng sát thương**, **không tính** trong thách đấu / chặn đường / PK.
 - **CHƯA có cách lấy trứng:** hiện tại **không có nguồn rơi hay bán trứng linh thú** nào, nên tính năng này **chưa thể dùng** cho tới khi nguồn trứng được thêm. Nếu bạn thấy nút Linh thú mà không có trứng để ấp, đó là vì chưa có nguồn — không phải bỏ sót.
 - Nút **Linh thú** ở menu HUD. Chỉ có khi cờ `LINH_THU` bật.
@@ -558,7 +559,8 @@ Chi tiết thiết kế: [docs/THIET_KE_LUA_CHON_CUOI.md](THIET_KE_LUA_CHON_CUOI
 - **Là gì:** đặt một trận bàn ngoài trời để tăng phúc cho nhóm.
 - **Ba trận:** **Tụ Linh Trận** (+5% tu vi), **Hộ Trận** (giảm tối đa 10% sát thương từ quái), **Khốn Trận** (làm chậm quái tối đa 30%); bán kính vùng tròn 88 px, hết hạn sau **5 phút**. Trùm **không bị** ảnh hưởng bởi Hộ Trận và Khốn Trận.
 - **Trận bàn:** **chế ở Bàn phù** (cần nguyên liệu + Linh thạch); **không rơi từ quái, không bán được**.
-- **Ai hưởng:** chủ trận, đồng đội và đồng môn; **không đặt** trong trấn, quá gần cổng dịch chuyển, hoặc khi đang thách đấu.
+- **Đặt:** mở **túi**, chọn một **trận bàn**, bấm **Đặt trận** — mỗi người chỉ giữ **một trận** (đặt trận mới thì trận cũ **mất, kèm trận bàn đã tiêu**); trận **biến khi máy chủ khởi động lại hoặc phòng đóng**. **Chưa vẽ vòng trận** trên màn hình. **Không đặt** trong trấn, bí cảnh / đấu trường / tháp, quá gần cổng dịch chuyển, khi đang thách đấu hoặc bị chặn đường.
+- **Ai hưởng:** **Tụ Linh Trận** (+tu vi) và **Hộ Trận** (giảm sát thương) chỉ tác dụng cho **chủ trận, đồng đội và đồng môn**; **Khốn Trận** (giảm tốc) thì **làm chậm mọi quái thường trong vùng** cho tất cả ai đứng gần.
 - Chỉ có khi cờ `TRAN_PHAP` bật.
 
 > **Mẹo:** Năm tính năng này đều do quản trị máy chủ bật/tắt riêng. Thấy thiếu không phải lỗi client — hãy hỏi quản trị xem cờ nào đang bật trước khi tưởng game hỏng.
