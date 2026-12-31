@@ -163,6 +163,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:avatar8": 68, // #3147: trung vị 5 lượt CI only=avatar8,ct,npc-dt no_retry (51871761029 / 51872173509 / 51872537241 / 51872905251 / 51873266841): 67,3 s
   "e2e:ct": 34, // cùng 5 lượt: 33,8 s
   "e2e:npc-dt": 30, // cùng 5 lượt: 29,4 s
+  "e2e:dong-phu": 20, // ƯỚC ban đầu (#3580: cục bộ ~10 s, 2 lần vào phòng + 3 khung bố cục); đo lại trung vị CI khi nối nightly
 };
 
 /** Chi phí giả định (giây) cho kịch bản chưa có dòng trong `SCRIPT_COST_SEC`. */
