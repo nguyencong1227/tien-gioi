@@ -141,9 +141,8 @@ export class DongPhuPanel {
     b.id = "btn-dong-phu";
     b.title = "Động phủ";
     b.setAttribute("aria-label", "Động phủ: trồng linh dược");
-    const ico = this.make("span", "ico");
+    const ico = this.make("span", "ico", "🌿");
     ico.setAttribute("aria-hidden", "true");
-    ico.innerHTML = '<svg focusable="false"><use href="#i-dong-phu" /></svg>';
     b.append(ico, this.make("small", "", "Động phủ"));
     b.onclick = () => (this.box ? this.close() : this.open());
     host.append(b);

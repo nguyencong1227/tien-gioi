@@ -16,7 +16,6 @@ class Node {
     remove: (c: string) => void this.classes.delete(c),
   };
   className = "";
-  innerHTML = "";
   src = "";
   textContent = "";
   onclick?: () => void;
@@ -124,7 +123,7 @@ describe("bảng động phủ", () => {
     expect(s.sent.at(-1)).toEqual({ op: "plant", plot: 2, herbId: herb.id });
   });
 
-  it("nút menu dùng biểu tượng có thật trong index.html; luống và nút gieo hiện đúng icon vật phẩm", () => {
+  it("luống và nút gieo hiện đúng icon vật phẩm, tệp có thật", () => {
     const s = setup();
     current = s.panel;
     s.panel.on({
@@ -133,9 +132,6 @@ describe("bảng động phủ", () => {
       now: SERVER_NOW,
       plots: [{ herbId: LINH_DUOC[3]!.id, ripeAt: SERVER_NOW + H }, null],
     });
-    const id = /href="#([\w-]+)"/.exec(s.btn()!.all()[1]!.innerHTML)![1];
-    const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf-8");
-    expect(html).toContain(`<symbol id="${id}"`);
     s.btn()!.onclick!();
     const anh = (h: (typeof LINH_DUOC)[number]) => `/assets/items/${h.itemId}.png`;
     const icon = s.body.all().filter((n) => n.className === "dong-phu-ico");
