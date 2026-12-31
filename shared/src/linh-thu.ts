@@ -32,6 +32,9 @@ export interface LinhThuDef {
   perk: LinhThuPerk;
 }
 
+/** Bảng loài. Rỗng cho tới khi có dữ liệu (vật phẩm trứng / thức ăn) đã mô phỏng. */
+export const LINH_THU: readonly LinhThuDef[] = [];
+
 /** Hồ sơ linh thú; chưa có gì thì là hồ sơ rỗng. */
 export interface LinhThuRecord {
   /** Mỗi loài tối đa một con. */
