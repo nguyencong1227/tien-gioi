@@ -13,6 +13,7 @@ import {
   THAN_THUC_SEAL,
   DOAT_XA_REALMS,
   THAN_THUC_SOURCES,
+  DAILY_HEAVY,
   sealRows,
   renderDoatXa,
 } from "./doat-xa-x2";
@@ -41,15 +42,25 @@ describe("doat-xa-x2: hằng số (mục 119, #3406)", () => {
     }
   });
 
-  it("ba nguồn luyện thần (đả tọa / thắng tàn hồn / linh dược), mỗi nguồn +SOURCE_STEP, có tần suất >= 1", () => {
+  it("ba nguồn luyện thần (đả tọa / thắng tàn hồn / linh dược); chỉ nguồn tàn hồn (hiếm) là KHÔNG thường xuyên, hai nguồn kia là đề xuất thường xuyên", () => {
     expect(THAN_THUC_SOURCES).toHaveLength(3);
     const ids = THAN_THUC_SOURCES.map((s) => s.id);
     expect(ids).toEqual(["da_zuo", "tan_hon", "linh_duoc"]);
     for (const s of THAN_THUC_SOURCES) {
-      expect(s.maxPerDay).toBeGreaterThanOrEqual(1);
+      expect(typeof s.daily).toBe("boolean");
       expect(s.name.length).toBeGreaterThan(0);
       expect(s.how.length).toBeGreaterThan(0);
     }
+    // thắng tàn hồn = nguồn hiếm (daily=false); đả tọa + linh dược = nguồn thường xuyên ĐỀ XUẤT (daily=true, CHƯA nối mã)
+    expect(THAN_THUC_SOURCES.find((s) => s.id === "tan_hon")!.daily).toBe(false);
+    expect(THAN_THUC_SOURCES.find((s) => s.id === "da_zuo")!.daily).toBe(true);
+    expect(THAN_THUC_SOURCES.find((s) => s.id === "linh_duoc")!.daily).toBe(true);
+  });
+});
+
+describe("doat-xa-x2: trần ngày mô hình (review A #3582)", () => {
+  it("DAILY_HEAVY = 2 nguồn thường xuyên × trần nguồn 2, kẹp trần chỉ số 5 → 4/ngày (KHÔNG phải 5: cần nguồn hiếm tàn hồn)", () => {
+    expect(DAILY_HEAVY).toBe(4);
   });
 });
 
@@ -68,13 +79,14 @@ describe("doat-xa-x2: mô hình sealRows", () => {
     ]);
   });
 
-  it("need = max(0, THAN_THUC_SEAL − nền X1); ngày = ceil(need / trần ngày X1) — khớp lại từ hợp đồng (KHÔNG hard-code)", () => {
+  it("need = max(0, THAN_THUC_SEAL − nền X1); ngày = ceil(need / cày nặng) — khớp lại từ hợp đồng (KHÔNG hard-code)", () => {
     for (const r of rows) {
       const base = thanThucBase(r.realm);
       expect(r.base, r.name).toBe(base);
       const need = Math.max(0, THAN_THUC_SEAL - base);
       expect(r.need, r.name).toBe(need);
-      const expectHeavy = need <= 0 ? 0 : Math.ceil(need / DOAT_XA_GAIN_PER_STAT);
+      // cày nặng = 2 nguồn thường xuyên × trần nguồn, kẹp trần chỉ số (= DAILY_HEAVY = 4/ngày), KHÔNG phải trần chỉ số 5
+      const expectHeavy = need <= 0 ? 0 : Math.ceil(need / DAILY_HEAVY);
       expect(r.daysHeavy, r.name).toBe(expectHeavy);
     }
   });
@@ -91,7 +103,7 @@ describe("doat-xa-x2: mô hình sealRows", () => {
   });
 
   it("người chỉ số thấp (kịch bản Nhẹ, +1/ngày) cần NHIỀU ngày hơn cày nặng — có cảnh giới KHÔNG bao giờ đạt là BÌNH THƯỜNG (vẫn đánh tàn hồn DX-2)", () => {
-    // Phàm Nhân cần +15: cày nặng 3 ngày, nhẹ 15 ngày — chênh lệch lớn minh hoạ người nhẹ có thể bỏ lỡ lựa chọn phong ấn.
+    // Phàm Nhân cần +15: cày nặng 4 ngày (DAILY_HEAVY=4), nhẹ 15 ngày — chênh lệch lớn minh hoạ người nhẹ có thể bỏ lỡ lựa chọn phong ấn.
     const phamNhan = rows[0]!;
     expect(phamNhan.base).toBe(thanThucBase(0));
     expect(phamNhan.need).toBe(THAN_THUC_SEAL - thanThucBase(0));
@@ -105,9 +117,9 @@ describe("doat-xa-x2: mô hình sealRows", () => {
     const trucCo = rows[2]!; // Trúc Cơ
     expect(luyenKhi.need).toBeGreaterThan(0);
     expect(trucCo.need).toBeGreaterThan(0);
-    // cày nặng: Luyện Khí 2 ngày, Trúc Cơ 1 ngày — trong tầm 1-2 ngày hợp lý
-    expect(luyenKhi.daysHeavy).toBe(2);
-    expect(trucCo.daysHeavy).toBe(1);
+    // cày nặng (DAILY_HEAVY=4/ngày): Luyện Khí need 10 → 3 ngày, Trúc Cơ need 5 → 2 ngày — trong tầm 2-3 ngày hợp lý
+    expect(luyenKhi.daysHeavy).toBe(3);
+    expect(trucCo.daysHeavy).toBe(2);
   });
 });
 
@@ -122,6 +134,11 @@ describe("doat-xa-x2: renderDoatXa", () => {
       "## 4. Ghi chú mô hình",
       "| Cảnh giới | Nền | Cần cộng",
       "THAN_THUC_SEAL",
+      // bảng giữ dấu tiếng Việt (review A #3582: "3 ngày" chứ KHÔNG "3 ngay")
+      "ngày",
+      // ghi đúng hiện trạng máy chủ: chỉ thắng tàn hồn nối, đả tọa/linh dược chưa
+      "Hiện trạng máy chủ",
+      "CHƯA nối mã",
     ])
       expect(md).toContain(marker);
     expect(md).not.toMatch(/NaN|undefined/);
