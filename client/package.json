@@ -31,6 +31,7 @@
     "tr:dong-goi": "node scripts/tr-dong-goi.mjs",
     "the-cuc:dong-goi": "node scripts/the-cuc/dong-goi.mjs",
     "tran:dong-goi": "node scripts/tran-phap/dong-goi.mjs",
+    "tru:dong-goi": "node scripts/dich-chuyen/dong-goi.mjs",
     "npc:dong-goi": "node scripts/npc-dong-goi.mjs",
     "linh-thu:dong-goi": "tsx scripts/linh-thu/dong-goi.mjs",
     "ct:dong-goi": "tsx scripts/ct-dong-goi.mjs"

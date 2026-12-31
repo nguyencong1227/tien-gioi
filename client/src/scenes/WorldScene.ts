@@ -483,6 +483,7 @@ import {
 } from "../keybinds";
 import { getMapOverview, mapGraph, type MapOverview } from "../map-overview";
 import { waypointChoices, waypointHere } from "../waypoint-menu";
+import type { TruLayer } from "../gfx/dich-chuyen/tru-layer";
 import { hasTown, huntPoint } from "../map-town";
 import { MapCameraControl, attachMapInput } from "../map-input";
 import {
@@ -1139,6 +1140,9 @@ export class WorldScene extends Phaser.Scene {
   /** Điểm dịch chuyển đã mở ở bản đồ này (tin riêng từ máy chủ) và điểm đang đứng cạnh (mục 131) */
   private waypointIds: readonly string[] = [];
   private nearWaypoint: WaypointDef | null = null;
+  /** Trụ dịch chuyển của bản đồ đang đứng; bản đồ không có điểm thì không nạp gì. Công khai cho script chụp. */
+  truLayer?: TruLayer;
+  private truSeq = 0;
   /** Lúc (ms, performance.now) bấm Dùng vật phẩm gần nhất: chip chế phẩm mới hiện ngay sau đó thì báo thành công (`useSuccessText`, #514) */
   private lastUseAt: number | null = null;
 
@@ -1189,6 +1193,7 @@ export class WorldScene extends Phaser.Scene {
     this.refreshMapVisual();
     this.refreshMapProps();
     this.startKhuDanCu();
+    this.startTru();
     // Người chơi bật / tắt "Cảnh bản đồ kiểu mới" ở Cài đặt: dựng lại nền ngay
     const offVisualPref = onMapVisualPref(() => this.applyMapVisualPref());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, offVisualPref);
@@ -1336,6 +1341,7 @@ export class WorldScene extends Phaser.Scene {
       this.theCucCanh = undefined;
       this.tranLayer?.destroy();
       this.tranLayer = undefined;
+      this.dropTru();
       this.unregisterRendererStat?.();
       this.unregisterRendererStat = undefined;
       this.avatar?.destroy();
@@ -4268,6 +4274,7 @@ export class WorldScene extends Phaser.Scene {
     this.refreshMapVisual();
     this.refreshMapProps();
     this.startKhuDanCu();
+    this.startTru();
     this.attachRoom(room);
     this.monFx.release(); // sau `clearEntities` như dòng dưới; quái của bản đồ mới tự xin lại
     this.bossMoments?.clear(true);
@@ -4843,6 +4850,18 @@ export class WorldScene extends Phaser.Scene {
     this.dungeonGate?.step(this.predX, this.predY, this.time.now, getQuality().reducedMotion);
     this.kyCanh?.step(this.time.now, getQuality().reducedMotion);
     this.doTran?.step(this.time.now, getQuality().reducedMotion);
+    if (this.truLayer) {
+      const { tier, reducedMotion } = getQuality();
+      const du = tier === "high" || tier === "ultra";
+      this.truLayer.step(
+        this.time.now,
+        this.waypointIds,
+        du,
+        reducedMotion,
+        this.predX,
+        this.predY,
+      );
+    }
     if (this.khuDanCu) {
       const q = getQuality();
       this.khuDanCu.step(this.time.now, q.tier !== "low" && !q.reducedMotion);
@@ -5056,9 +5075,30 @@ export class WorldScene extends Phaser.Scene {
   private openWaypoints() {
     const here = this.nearWaypoint;
     if (!here) return;
-    ui.openWaypointMenu(waypointChoices(this.map.waypoints, this.waypointIds, here.id), (id) =>
-      this.room.send(WAYPOINT_MSG.go, { id }),
-    );
+    ui.openWaypointMenu(waypointChoices(this.map.waypoints, this.waypointIds, here.id), (id) => {
+      this.room.send(WAYPOINT_MSG.go, { id });
+      this.truLayer?.diToi(id, this.time.now);
+    });
+  }
+
+  /** Dựng trụ ở các điểm dịch chuyển; gọi lại mỗi khi đổi bản đồ. */
+  private startTru() {
+    this.dropTru();
+    const { waypoints } = this.map;
+    if (waypoints.length === 0) return;
+    const seq = this.truSeq;
+    import("../gfx/dich-chuyen/tru-layer")
+      .then(({ TruLayer }) => {
+        if (seq === this.truSeq && this.sys.isActive())
+          this.truLayer = new TruLayer(this, waypoints);
+      })
+      .catch(() => {}); // không có hình thì vẫn còn nút "Trận" và dấu trên Sơn Hà Đồ
+  }
+
+  private dropTru() {
+    this.truSeq++;
+    this.truLayer?.destroy();
+    this.truLayer = undefined;
   }
 
   /** Dựng cửa bí cảnh ở bản đồ có Thủ môn; nạp lỗi thì không có cửa, vào bí cảnh vẫn như cũ. */
