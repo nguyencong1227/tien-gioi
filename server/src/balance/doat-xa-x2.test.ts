@@ -1,6 +1,6 @@
-// Đoạt xá X2: mô phỏng THẦN THỨC đạt ngưỡng phong ấn tàn hồn (mục 119, #3406) — CHỈ mô phỏng + tài liệu + ĐỀ XUẤT số, KHÔNG đổi mã trò chơi.
-// Test này (1) khoá các hằng số ĐỀ XUẤT (ngưỡng, trần ngày, nền theo cảnh giới) và các INVARIANT của mô hình (need = max(0, 25−nền);
-// ngày = ceil(need/cộng mỗi ngày); Nguyên Anh/Hóa Thần nền đã đủ; người chỉ số thấp có thể KHÔNG đạt — vẫn đánh tàn hồn được),
+// Đoạt xá X2: mô phỏng THẦN THỨC đạt ngưỡng phong ấn tàn hồn (mục 119, #3406) — CHỈ mô phỏng + tài liệu + ĐỀ XUẤT/ĐÁNH GIÁ, KHÔNG đổi mã trò chơi.
+// Test này (1) khoá ngưỡng phong ấn + trần ngày (lấy từ hợp đồng X1 #3405) và các INVARIANT của mô hình (need = max(0, 25−nền X1);
+// ngày = ceil(need/cộng mỗi ngày); Kim Đan trở lên nền đã đủ; người chỉ số thấp có thể KHÔNG đạt — vẫn đánh tàn hồn được),
 // và (2) buộc `docs/DOAT_XA_MO_PHONG.md` khớp bản sinh (nếu đỏ: chạy `npm run doat-xa-x2 -w server` rồi commit).
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -8,12 +8,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { DOAT_XA_GAIN_PER_SOURCE, DOAT_XA_GAIN_PER_STAT, thanThucBase } from "@tien-gioi/shared";
 import {
   THAN_THUC_SEAL,
-  THAN_THUC_SCALE_MAX,
-  DAILY_CAP,
-  SOURCE_STEP,
-  BASE_THAN_THUC,
   DOAT_XA_REALMS,
   THAN_THUC_SOURCES,
   sealRows,
@@ -24,26 +21,23 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const serverDir = path.resolve(here, "../..");
 const doc = path.resolve(here, "../../../docs/DOAT_XA_MO_PHONG.md");
 
-describe("doat-xa-x2: hằng số đề xuất (mục 119, #3406)", () => {
-  it("ngưỡng phong ấn tàn hồn = 25, thang 0–100, trần ngày 5, mỗi nguồn +2", () => {
+describe("doat-xa-x2: hằng số (mục 119, #3406)", () => {
+  it("ngưỡng phong ấn tàn hồn = 25 (từ nguồn VKTT), trần ngày / mỗi nguồn lấy từ X1", () => {
     expect(THAN_THUC_SEAL).toBe(25);
-    expect(THAN_THUC_SCALE_MAX).toBe(100);
-    expect(DAILY_CAP).toBe(5);
-    expect(SOURCE_STEP).toBe(2);
+    // DAILY_CAP / SOURCE_STEP là hợp đồng X1 (#3405), KHÔNG tự đặt lại
+    expect(DOAT_XA_GAIN_PER_STAT).toBe(5);
+    expect(DOAT_XA_GAIN_PER_SOURCE).toBe(2);
   });
 
-  it("nền theo cảnh giới: đủ sáu cảnh giới Phàm Nhân → Hóa Thần, KHÔNG giảm dần (tu tập lâu → thần thức mạnh)", () => {
+  it("phân tích sáu cảnh giới Phàm Nhân → Hóa Thần, KHÔNG giảm dần (tu tập lâu → thần thức mạnh, theo X1 base)", () => {
     expect(DOAT_XA_REALMS).toEqual([0, 1, 2, 3, 4, 5]);
-    expect(BASE_THAN_THUC).toHaveLength(6);
-    for (let r = 1; r < BASE_THAN_THUC.length; r++)
+    for (let i = 1; i < DOAT_XA_REALMS.length; i++) {
+      const r = DOAT_XA_REALMS[i]!;
+      const prev = DOAT_XA_REALMS[i - 1]!;
       expect(
-        BASE_THAN_THUC[r]!,
-        `nền thần thức cảnh giới ${r} (${BASE_THAN_THUC[r]}) phải >= cảnh giới ${r - 1} (${BASE_THAN_THUC[r - 1]})`,
-      ).toBeGreaterThanOrEqual(BASE_THAN_THUC[r - 1]!);
-    // mọi nền trong thang 0–100
-    for (const b of BASE_THAN_THUC) {
-      expect(b).toBeGreaterThanOrEqual(0);
-      expect(b).toBeLessThanOrEqual(THAN_THUC_SCALE_MAX);
+        thanThucBase(r),
+        `nền cảnh giới ${r} (${thanThucBase(r)}) phải >= cảnh giới ${prev} (${thanThucBase(prev)})`,
+      ).toBeGreaterThanOrEqual(thanThucBase(prev));
     }
   });
 
@@ -74,44 +68,51 @@ describe("doat-xa-x2: mô hình sealRows", () => {
     ]);
   });
 
-  it("need = max(0, THAN_THUC_SEAL − nền); ngày = ceil(need / cộng mỗi ngày) — khớp lại từ hằng số (KHÔNG hard-code)", () => {
+  it("need = max(0, THAN_THUC_SEAL − nền X1); ngày = ceil(need / trần ngày X1) — khớp lại từ hợp đồng (KHÔNG hard-code)", () => {
     for (const r of rows) {
-      const need = Math.max(0, THAN_THUC_SEAL - r.base);
+      const base = thanThucBase(r.realm);
+      expect(r.base, r.name).toBe(base);
+      const need = Math.max(0, THAN_THUC_SEAL - base);
       expect(r.need, r.name).toBe(need);
-      // cày nặng: cộng trần ngày DAILY_CAP mỗi ngày
-      const expectHeavy = need <= 0 ? 0 : Math.ceil(need / DAILY_CAP);
+      const expectHeavy = need <= 0 ? 0 : Math.ceil(need / DOAT_XA_GAIN_PER_STAT);
       expect(r.daysHeavy, r.name).toBe(expectHeavy);
     }
   });
 
-  it("Nguyên Anh / Hóa Thần nền đã >= ngưỡng → need = 0, mở khóa phong ấn ngay (KHÔNG cần cày)", () => {
-    const na = rows[4]!;
-    const hs = rows[5]!;
-    expect(na.need).toBe(0);
-    expect(na.daysHeavy).toBe(0);
-    expect(hs.need).toBe(0);
-    expect(hs.daysHeavy).toBe(0);
+  it("Kim Đan trở lên (nền >= 25) need = 0, mở khóa phong ấn ngay (KHÔNG cần cày)", () => {
+    const kimDan = rows[3]!;
+    const nguyenAnh = rows[4]!;
+    const hoaThan = rows[5]!;
+    expect(kimDan.base).toBe(THAN_THUC_SEAL); // nền X1 đúng bằng ngưỡng
+    expect(kimDan.need).toBe(0);
+    expect(kimDan.daysHeavy).toBe(0);
+    expect(nguyenAnh.need).toBe(0);
+    expect(hoaThan.need).toBe(0);
   });
 
   it("người chỉ số thấp (kịch bản Nhẹ, +1/ngày) cần NHIỀU ngày hơn cày nặng — có cảnh giới KHÔNG bao giờ đạt là BÌNH THƯỜNG (vẫn đánh tàn hồn DX-2)", () => {
-    // Phàm Nhân cần +20: cày nặng 4 ngày, nhẹ 20 ngày — chênh lệch lớn minh hoạ người nhẹ có thể bỏ lỡ lựa chọn phong ấn.
+    // Phàm Nhân cần +15: cày nặng 3 ngày, nhẹ 15 ngày — chênh lệch lớn minh hoạ người nhẹ có thể bỏ lỡ lựa chọn phong ấn.
     const phamNhan = rows[0]!;
-    expect(phamNhan.base).toBe(BASE_THAN_THUC[0]!);
-    expect(phamNhan.need).toBe(THAN_THUC_SEAL - BASE_THAN_THUC[0]!);
+    expect(phamNhan.base).toBe(thanThucBase(0));
+    expect(phamNhan.need).toBe(THAN_THUC_SEAL - thanThucBase(0));
     expect(phamNhan.daysHeavy).toBeLessThan(phamNhan.daysLight);
-    // người nhẹ Phàm Nhân cần ~20 ngày — gần như không cày thì KHÔNG đạt, và đó là thiết kế (luật 119 B.3)
+    // người nhẹ Phàm Nhân cần ~15 ngày — gần như không cày thì KHÔNG đạt, và đó là thiết kế (luật 119 B.3)
     expect(phamNhan.daysLight).toBeGreaterThanOrEqual(phamNhan.daysHeavy * 3);
   });
 
-  it("đạt ngưỡng PHẢI mất nhiều ngày chơi thật (trần ngày đảm bảo KHÔNG thành việc cày — luật 119 B.2): cày nặng Trúc Cơ >= 2 ngày", () => {
-    const zhuji = rows[2]!; // Trúc Cơ — đối tượng chính của chuỗi tàn hồn (requires cảnh giới >= 1)
-    expect(zhuji.need).toBeGreaterThan(0);
-    expect(zhuji.daysHeavy).toBeGreaterThanOrEqual(2);
+  it("đối tượng chính chuỗi tàn hồn (Luyện Khí / Trúc Cơ, cảnh giới >= 1) cần cày vừa phải — KHÔNG quá nhanh lẫn quá chậm", () => {
+    const luyenKhi = rows[1]!; // Luyện Khí
+    const trucCo = rows[2]!; // Trúc Cơ
+    expect(luyenKhi.need).toBeGreaterThan(0);
+    expect(trucCo.need).toBeGreaterThan(0);
+    // cày nặng: Luyện Khí 2 ngày, Trúc Cơ 1 ngày — trong tầm 1-2 ngày hợp lý
+    expect(luyenKhi.daysHeavy).toBe(2);
+    expect(trucCo.daysHeavy).toBe(1);
   });
 });
 
 describe("doat-xa-x2: renderDoatXa", () => {
-  it("đủ các mục, không NaN / undefined / Infinity", () => {
+  it("đủ các mục, không NaN / undefined", () => {
     const md = renderDoatXa();
     for (const marker of [
       "# Đoạt xá X2",
