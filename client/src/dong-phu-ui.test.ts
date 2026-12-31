@@ -16,11 +16,11 @@ class Node {
     remove: (c: string) => void this.classes.delete(c),
   };
   className = "";
-  src = "";
   textContent = "";
   onclick?: () => void;
   kids: Node[] = [];
   parent?: Node;
+  src = "";
   setAttribute() {}
   addEventListener() {}
   focus() {}
