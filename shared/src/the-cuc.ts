@@ -97,4 +97,6 @@ export type TheCucMsg = {
   mapId: string;
   phase: PhaTheCuc;
   leftMs: number;
+  /** Phòng này đang mở quầy lễ (`le-hoi.ts`); thiếu = không (phòng dựng giữa lượt, bí cảnh, máy chủ cũ). */
+  quay?: boolean;
 } | null;
