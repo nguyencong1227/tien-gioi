@@ -40,6 +40,7 @@ import {
   realmLabel,
   sellPrice,
 } from "@tien-gioi/shared";
+import { dongPhuRecipeHidden } from "../dong-phu-ui";
 import { $ } from "../ui-util";
 
 /** Các hàm gọi lên máy chủ mà cửa hàng / lò rèn dùng (tập con của `UiCallbacks`). */
@@ -95,7 +96,7 @@ function renderForgeModalImpl() {
   const list = $("forge-list");
   list.replaceChildren();
 
-  const recipes = RECIPES.filter((r) => r.npcId === forgeNpcId);
+  const recipes = RECIPES.filter((r) => r.npcId === forgeNpcId && !dongPhuRecipeHidden(r.inputs));
   for (const rec of recipes) {
     const outDef = ITEM_BY_ID[rec.output.itemId];
     if (!outDef) continue;

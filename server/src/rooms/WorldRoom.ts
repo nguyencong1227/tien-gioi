@@ -36,6 +36,7 @@ import {
   KY_NGO_MSG,
   THAN_THUC_MSG,
   DONG_PHU_MSG,
+  LINH_DUOC,
   THE_CUC_MSG,
   THE_CUC_EVENTS,
   NET_MSG,
@@ -484,8 +485,7 @@ export class WorldRoom extends Room<WorldState> {
     // Kỳ ngộ dọc đường (mục 121 B1) và đoạt xá (#3408): cả hai cờ mặc định TẮT (`ky-ngo-config.ts`)
     const kyNgo = kyNgoRuntimeOf(process.env);
     if (kyNgo) w.kyNgo = kyNgo;
-    // Bảng linh dược là dữ liệu của E (#3560); chưa có thì động phủ chưa bật được dù đặt cờ.
-    w.dongPhu = dongPhuRuntimeOf(process.env, []);
+    w.dongPhu = dongPhuRuntimeOf(process.env, LINH_DUOC);
     // Thế cục (mục 121 B2): mặc định TẮT
     if (theCucOn(process.env)) w.theCuc = { events: THE_CUC_EVENTS };
     w.onArenaExit = (sid) => void this.exitArenaRoom(sid);
