@@ -1,0 +1,133 @@
+// Trận pháp, nghề thứ ba (QUYET_DINH_M3 mục 121 B5, duyệt ở mục 126; `docs/THIET_KE_DOT_5.md`): đặt trận bàn ngoài trấn, có hạn giờ, mỗi người một trận.
+// Người được hưởng: chủ trận, đồng đội và đồng môn (người dùng chốt). Không đặt được trong thách đấu, chặn đường, quanh cổng.
+// Module này chỉ giữ hợp đồng và luật (hàm thuần). Bảng trận là DỮ LIỆU riêng; máy chủ bật bằng cờ `TRAN_PHAP` (mặc định tắt).
+
+/** Tụ linh (thêm tu vi), hộ trận (giảm sát thương từ quái), khốn trận (làm chậm quái, trùm không bị). */
+export type TranPhapLoai = "tu_linh" | "ho_tran" | "khon_tran";
+
+/** Trần tác dụng phần trăm từng loại. */
+export const TRAN_PCT_MAX: Readonly<Record<TranPhapLoai, number>> = {
+  tu_linh: 5,
+  ho_tran: 10,
+  khon_tran: 30,
+};
+/** Vùng tác dụng là hình TRÒN (px thế giới); hình vẽ phải khớp bán kính này. */
+export const TRAN_RADIUS_PX = 88;
+export const TRAN_DURATION_S_MIN = 60;
+export const TRAN_DURATION_S_MAX = 600;
+/** Cách cổng ít nhất chừng này mới đặt được. */
+export const TRAN_PORTAL_PX = 200;
+
+export interface TranPhapDef {
+  id: string;
+  name: string;
+  desc: string;
+  /** Trận bàn trong túi, mất một cái mỗi lần đặt. */
+  itemId: string;
+  loai: TranPhapLoai;
+  durationS: number;
+  pct: number;
+}
+
+/** Bảng trận. Rỗng cho tới khi có trận bàn và công thức đã mô phỏng. */
+export const TRAN_PHAP: readonly TranPhapDef[] = [];
+
+/** Một trận đang đứng trong phòng (chỉ ở bộ nhớ: hết phòng hay khởi động lại thì mất). */
+export interface TranPhapZone {
+  defId: string;
+  owner: string;
+  x: number;
+  y: number;
+  /** Mốc hết hạn (`w.now`). */
+  until: number;
+}
+
+export function tranContains(zone: { x: number; y: number }, x: number, y: number): boolean {
+  return Math.hypot(x - zone.x, y - zone.y) <= TRAN_RADIUS_PX;
+}
+
+export interface TranPlaceCtx {
+  x: number;
+  y: number;
+  inTown: boolean;
+  /** Bản đồ thường (không phải bí cảnh, tháp, đấu trường). */
+  openWorld: boolean;
+  duel: boolean;
+  portals: readonly { x: number; y: number }[];
+}
+
+/** Câu báo vì sao không đặt được; `null` = đặt được. */
+export function tranPlaceDenied(c: TranPlaceCtx): string | null {
+  if (!c.openWorld || c.duel) return "Nơi này không đặt được trận.";
+  if (c.inTown) return "Trong trấn không đặt được trận.";
+  if (c.portals.some((p) => Math.hypot(c.x - p.x, c.y - p.y) < TRAN_PORTAL_PX))
+    return "Quá gần cổng dịch chuyển.";
+  return null;
+}
+
+/**
+ * Tác dụng loại `loai` tại (x, y) cho người được hưởng: lấy trận MẠNH NHẤT, không cộng dồn.
+ * `allied(owner)` do máy chủ quyết (chính mình, đồng đội, đồng môn). Trả phần trăm, 0 = không có.
+ */
+export function tranBonus(
+  zones: Iterable<TranPhapZone>,
+  table: readonly TranPhapDef[],
+  loai: TranPhapLoai,
+  x: number,
+  y: number,
+  now: number,
+  allied: (owner: string) => boolean,
+): number {
+  let best = 0;
+  for (const z of zones) {
+    if (now >= z.until || !tranContains(z, x, y)) continue;
+    const def = table.find((d) => d.id === z.defId);
+    if (def?.loai !== loai || def.pct <= best || !allied(z.owner)) continue;
+    best = Math.min(def.pct, TRAN_PCT_MAX[loai]);
+  }
+  return best;
+}
+
+/** Lỗi của bảng trận (rỗng = hợp lệ). `itemIds` là danh sách vật phẩm có thật. */
+export function tranPhapViolations(
+  table: readonly TranPhapDef[],
+  itemIds: readonly string[],
+): string[] {
+  const out: string[] = [];
+  const ids = new Set<string>();
+  const items = new Set<string>();
+  for (const d of table) {
+    const bad = (m: string) => out.push(`${d.id}: ${m}`);
+    if (ids.has(d.id)) bad("trùng id");
+    ids.add(d.id);
+    if (!d.name.trim() || !d.desc.trim()) bad("thiếu tên / mô tả");
+    if (!itemIds.includes(d.itemId)) bad("trận bàn không tồn tại");
+    if (items.has(d.itemId)) bad("trùng trận bàn");
+    items.add(d.itemId);
+    const max = Object.prototype.hasOwnProperty.call(TRAN_PCT_MAX, d.loai)
+      ? TRAN_PCT_MAX[d.loai]
+      : 0;
+    if (!max) bad("loại lạ");
+    else if (!(d.pct > 0 && d.pct <= max)) bad("tác dụng ngoài khung");
+    if (
+      !Number.isInteger(d.durationS) ||
+      d.durationS < TRAN_DURATION_S_MIN ||
+      d.durationS > TRAN_DURATION_S_MAX
+    )
+      bad("thời hạn ngoài khung");
+  }
+  return out;
+}
+
+/** Client -> máy chủ: đặt trận bằng trận bàn `itemId`, hoặc thu trận của mình. */
+export const TRAN_PHAP_MSG = "tranPhap";
+
+export type TranPhapRequest = { op: "place"; itemId: string } | { op: "remove" };
+
+export function parseTranPhapRequest(raw: unknown): TranPhapRequest | null {
+  if (!raw || typeof raw !== "object") return null;
+  const { op, itemId } = raw as Record<string, unknown>;
+  if (op === "remove") return { op };
+  if (op === "place" && typeof itemId === "string" && itemId.length <= 64) return { op, itemId };
+  return null;
+}
