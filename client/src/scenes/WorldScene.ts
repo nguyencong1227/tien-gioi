@@ -308,6 +308,7 @@ import {
   AMBUSH_MSG,
   KY_NGO_MSG,
   DONG_PHU_MSG,
+  TRAN_PHAP_DELTA_MSG,
   TRAN_PHAP_ZONES_MSG,
   LINH_THU_MSG,
   THE_CUC_MSG,
@@ -4586,6 +4587,7 @@ export class WorldScene extends Phaser.Scene {
     // Linh thú (mục 121 B4): cũng hỏi một lần; cờ `LINH_THU` tắt thì nút không hiện
     setTranLive(false);
     reg(TRAN_PHAP_ZONES_MSG, () => setTranLive(true));
+    reg(TRAN_PHAP_DELTA_MSG, () => {}); // chưa vẽ trận: đăng ký để colyseus.js không cảnh báo
     this.linhThu.reset();
     reg(LINH_THU_MSG, (m: unknown) => this.linhThu.on(m));
     this.room.send(LINH_THU_MSG, { op: "state" });

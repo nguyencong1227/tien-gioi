@@ -50,7 +50,7 @@ export function evaluateTranLinhThuBudgets(rows: readonly TranLinhThuRow[]): Bud
         passed: r.on.patchBytes < lim,
       });
       checks.push({
-        label: `Tổng patch + TRAN_PHAP_ZONES_MSG 100 người (${modeLabel}, cờ bật)`,
+        label: `Tổng patch + TRAN_PHAP_DELTA_MSG 100 người (${modeLabel}, cờ bật)`,
         actual: `${totalBytes.toFixed(1)} byte/tick (${r.on.patchBytes.toFixed(1)} + ${tzBytes.toFixed(1)})`,
         limit: `< ${lim} byte/tick`,
         passed: totalBytes < lim,
@@ -108,11 +108,11 @@ export function formatTranLinhThuReport(
   }
   lines.push("");
   lines.push(
-    "### 2. Đo riêng `TRAN_PHAP_ZONES_MSG` khi cờ BẬT (trạng thái ổn định, `durationS = 300 s`)",
+    "### 2. Đo riêng `TRAN_PHAP_DELTA_MSG` khi cờ BẬT (trạng thái ổn định, `durationS = 300 s`)",
   );
   lines.push("");
   lines.push(
-    "| Ca | Người | Đặt lại (lần) | Broadcast cả phòng (lần) | Số trận TB/gói | Gói TB (byte) | Gói Max (byte) | Mỗi client (B/tick) | Mỗi client (KB/s) | Tổng egress phòng (KB/s) |",
+    "| Ca | Người | Đặt lại (lần) | Broadcast cả phòng (lần) | Số mục TB/gói | Gói TB (byte) | Gói Max (byte) | Mỗi client (B/tick) | Mỗi client (KB/s) | Tổng egress phòng (KB/s) |",
   );
   lines.push("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
   for (const r of rows) {

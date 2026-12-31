@@ -1,13 +1,14 @@
 // Trận pháp (mục 121 B5, `shared/src/tran-phap.ts`): đặt / thu trận và ba tác dụng. Chỉ chạy khi cờ `TRAN_PHAP` bật (`World.tranPhap`).
-// Trận chỉ nằm trong bộ nhớ của phòng; khoá theo đạo hiệu nên vào lại phòng không đặt được trận thứ hai. Danh sách trận gửi bằng ảnh chụp (`TRAN_PHAP_ZONES_MSG`); client chưa vẽ.
+// Trận chỉ nằm trong bộ nhớ của phòng; khoá theo đạo hiệu nên vào lại phòng không đặt được trận thứ hai. Ảnh chụp (`TRAN_PHAP_ZONES_MSG`) chỉ gửi lúc vào / nối lại; đặt / thu / hết hạn gửi tin thay đổi (`TRAN_PHAP_DELTA_MSG`, #3642); client chưa vẽ.
 import {
+  TRAN_ZONES_MAX,
   parseTranPhapRequest,
   tranBonus,
   tranPlaceDenied,
   type TranPhapDef,
   type TranPhapLoai,
   type TranPhapZone,
-  type TranZonesMsg,
+  type TranZoneView,
 } from "@tien-gioi/shared";
 import type { World } from "../world";
 import { exchangeItems, sendInv } from "./inventory";
@@ -40,33 +41,42 @@ export function tranSlow(w: World, x: number, y: number): number {
   return 1 - tranBonus(rt.zones.values(), rt.table, "khon_tran", x, y, w.now, () => true) / 100;
 }
 
-function zonesMsg(w: World, rt: TranPhapRuntime): TranZonesMsg {
-  const zones: TranZonesMsg["zones"] = [];
-  for (const z of rt.zones.values()) {
-    const loai = rt.table.find((d) => d.id === z.defId)?.loai;
-    if (loai && w.now < z.until)
-      zones.push({ loai, owner: z.owner, x: z.x, y: z.y, ms: z.until - w.now });
-  }
-  return { zones };
+/** Trận còn hạn ở dạng gửi đi (toạ độ làm tròn: số lẻ chỉ làm phình tin); `null` nếu đã hết hạn. */
+function viewOf(w: World, rt: TranPhapRuntime, z: TranZone): TranZoneView | null {
+  const loai = rt.table.find((d) => d.id === z.defId)?.loai;
+  if (!loai || w.now >= z.until) return null;
+  return { loai, owner: z.owner, x: Math.round(z.x), y: Math.round(z.y), ms: z.until - w.now };
 }
 
-/** Cho người vừa vào / nối lại. Danh sách rỗng vẫn gửi: client dựa vào tin này để biết trận pháp đang bật. */
+/**
+ * Ảnh chụp cho người vừa vào / nối lại: tối đa `TRAN_ZONES_MAX` trận GẦN nhất, xếp xa trước gần sau (client đầy thì bỏ mục đầu).
+ * Danh sách rỗng vẫn gửi: client dựa vào tin này để biết trận pháp đang bật.
+ */
 export function sendTranZones(w: World, sid: string): void {
-  if (!w.tranPhap) return;
-  w.events.tranZones(sid, zonesMsg(w, w.tranPhap));
+  const rt = w.tranPhap;
+  const p = w.state.players.get(sid);
+  if (!rt || !p) return;
+  const zones: TranZoneView[] = [];
+  for (const z of rt.zones.values()) {
+    const v = viewOf(w, rt, z);
+    if (v) zones.push(v);
+  }
+  const d2 = (z: TranZoneView) => (z.x - p.x) ** 2 + (z.y - p.y) ** 2;
+  zones.sort((a, b) => d2(b) - d2(a));
+  w.events.tranZones(sid, { zones: zones.slice(-TRAN_ZONES_MAX) });
 }
 
-/** Gỡ trận hết hạn, có gỡ thì báo cả phòng. */
+/** Gỡ trận hết hạn, có gỡ thì báo cả phòng những chủ trận vừa mất. */
 export function tickTranPhap(w: World): void {
   const rt = w.tranPhap;
   if (!rt || rt.zones.size === 0) return;
-  let changed = false;
+  let gone: string[] | undefined;
   for (const [k, z] of rt.zones) {
     if (w.now < z.until) continue;
     rt.zones.delete(k);
-    changed = true;
+    (gone ??= []).push(k);
   }
-  if (changed) w.events.tranZones(null, zonesMsg(w, rt));
+  if (gone) w.events.tranDelta({ add: [], remove: gone });
 }
 
 export function onTranPhap(w: World, sid: string, raw: unknown): void {
@@ -80,7 +90,7 @@ export function onTranPhap(w: World, sid: string, raw: unknown): void {
   const toast = (text: string, tone: "good" | "bad") => w.events.toast(sid, { text, tone });
   if (msg.op === "remove") {
     if (!rt.zones.delete(key)) return;
-    w.events.tranZones(null, zonesMsg(w, rt));
+    w.events.tranDelta({ add: [], remove: [key] });
     toast("Đã thu trận.", "good");
     return;
   }
@@ -98,15 +108,16 @@ export function onTranPhap(w: World, sid: string, raw: unknown): void {
   if (!exchangeItems(c.inv, [{ itemId: def.itemId, qty: 1 }], []))
     return toast("Không có trận bàn trong túi.", "bad");
   sendInv(w, sid);
-  rt.zones.set(key, {
+  const zone: TranZone = {
     defId: def.id,
     owner: key,
     x: p.x,
     y: p.y,
     until: w.now + def.durationS * 1000,
     sect: p.sect,
-  });
-  w.events.tranZones(null, zonesMsg(w, rt));
+  };
+  rt.zones.set(key, zone);
+  w.events.tranDelta({ add: [viewOf(w, rt, zone)!], remove: [] });
   toast(`Đã đặt ${def.name}.`, "good");
   w.audit?.("tranPhap.place", { name: p.name, kind: def.id });
 }

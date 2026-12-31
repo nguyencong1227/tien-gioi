@@ -83,3 +83,14 @@
      - Gộp nhịp phát broadcast (ví dụ gom thay đổi trong cửa sổ `500 ms–1 s` thay vì phát ngay từng cái ở cả `tickTranPhap` lẫn `onTranPhap`) để tránh gửi 2 ảnh chụp liên tiếp khi trận vừa hết hạn và người chơi đặt lại ngay.
      - Đồng bộ giới hạn `TRAN_ZONES_MAX` phía máy chủ (hoặc gửi theo khoảng cách gần nhất cho từng người) để không gửi các trận chắc chắn bị `parseTranZonesMsg` ở client cắt bỏ.
   3. **Tối ưu nhỏ cho CPU `tranSlow` (tùy chọn, chưa gấp vì hiện `< 3 ms`):** chỉ duyệt các trận loại `"khon_tran"` và kiểm tra hộp `Math.abs(x - z.x) <= TRAN_RADIUS_PX && Math.abs(y - z.y) <= TRAN_RADIUS_PX` trước khi gọi `Math.hypot` và `table.find`.
+
+## 5. Sau khi sửa (#3642)
+
+Đặt / thu / hết hạn nay chỉ gửi phần thay đổi (`tranPhapDelta`); ảnh chụp chỉ gửi cho người vào / nối lại (tối đa 64 trận gần nhất, toạ độ làm tròn). Mục 2.2-4 ở trên là số TRƯỚC khi sửa.
+
+| Người (rải / đông như nhau) | 10 | 50 | 100 |
+|---|---:|---:|---:|
+| Gói TB / max (byte) | 73 / 102 | 74 / 104 | 74 / 105 |
+| Mỗi client (B/tick) | 0,2 | 1,2 | 2,5 (trước: 281 rải, 217 đông) |
+
+Tổng patch + tin trận ở 100 người: rải 157,6 byte/tick (< 520), đông 375,8 byte/tick (< 600). Phép đo không tính ảnh chụp lúc vào phòng (một lần mỗi người, khoảng 5 KB khi đủ 64 trận).
