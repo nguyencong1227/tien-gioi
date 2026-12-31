@@ -1,4 +1,4 @@
-import fs from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { DONG_PHU_PRICE, LINH_DUOC, type DongPhuRequest } from "@tien-gioi/shared";
 import { DongPhuPanel, dongPhuRecipeHidden, dongPhuWait, parseDongPhuView } from "./dong-phu-ui";
@@ -17,6 +17,7 @@ class Node {
   };
   className = "";
   textContent = "";
+  innerHTML = "";
   onclick?: () => void;
   kids: Node[] = [];
   parent?: Node;
@@ -89,6 +90,21 @@ describe("bảng động phủ", () => {
     expect([...s.body.classes]).toEqual([]);
   });
 
+  it("nút menu dùng hình SVG có thật trong index.html, không dùng emoji", () => {
+    const s = setup();
+    current = s.panel;
+    s.panel.on({ owned: false, plots: [], harvestLeft: 0, now: SERVER_NOW });
+    const ico = s
+      .btn()!
+      .all()
+      .find((n) => n.className === "ico")!;
+    expect(ico.textContent).toBe("");
+    const id = /<use href="#([\w-]+)"/.exec(ico.innerHTML)?.[1];
+    expect(id).toBe("i-dongphu");
+    const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+    expect(html).toContain(`<symbol id="${id}" viewBox="0 0 24 24">`);
+  });
+
   it("chưa mở: hiện giá và gửi `open`", () => {
     const s = setup();
     current = s.panel;
@@ -137,7 +153,7 @@ describe("bảng động phủ", () => {
     const icon = s.body.all().filter((n) => n.className === "dong-phu-ico");
     expect(icon.map((n) => n.src)).toEqual([anh(LINH_DUOC[3]!), ...LINH_DUOC.map(anh)]);
     for (const n of icon)
-      expect(fs.existsSync(new URL(`../public${n.src}`, import.meta.url)), n.src).toBe(true);
+      expect(existsSync(new URL(`../public${n.src}`, import.meta.url)), n.src).toBe(true);
   });
 
   it("tin sai dạng bị bỏ; thời gian chờ không bao giờ là 0 phút", () => {
