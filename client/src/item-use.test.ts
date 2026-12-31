@@ -31,11 +31,12 @@ describe("useLabelOf", () => {
     expect(useLabelOf(undefined)).toBeNull();
   });
 
-  it("MỌI kinh quyển thật có nút Học; MỌI đan dược có nút Dùng; không loại vật phẩm nào khác có nút", () => {
+  it("MỌI kinh quyển thật có nút Học; MỌI đan dược có nút Dùng; MỌI trận bàn có nút Đặt trận; không loại vật phẩm nào khác có nút", () => {
     for (const d of SKILLS_M7) expect(useLabelOf(ITEM_BY_ID[bookIdOf(d.id)]), d.id).toBe("Học");
     for (const it of ITEMS) {
       const label = useLabelOf(it);
       if (it.type === "book") expect(label, it.id).toBe("Học");
+      else if (TRAN_PHAP.some((t) => t.itemId === it.id)) expect(label, it.id).toBe("Đặt trận");
       else if (it.effect) expect(label, it.id).toBe("Dùng");
       else expect(label, it.id).toBeNull();
     }
