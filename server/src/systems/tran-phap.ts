@@ -50,9 +50,9 @@ function zonesMsg(w: World, rt: TranPhapRuntime): TranZonesMsg {
   return { zones };
 }
 
-/** Cho người vừa vào / nối lại; phòng không có trận thì không tốn tin. */
+/** Cho người vừa vào / nối lại. Danh sách rỗng vẫn gửi: client dựa vào tin này để biết trận pháp đang bật. */
 export function sendTranZones(w: World, sid: string): void {
-  if (!w.tranPhap || w.tranPhap.zones.size === 0) return;
+  if (!w.tranPhap) return;
   w.events.tranZones(sid, zonesMsg(w, w.tranPhap));
 }
 

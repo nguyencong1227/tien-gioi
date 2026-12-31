@@ -15,6 +15,7 @@ import type { TheCucCanh } from "../gfx/the-cuc/the-cuc-canh";
 import { TranZones } from "../gfx/tran-phap/tran-zones";
 import type { TranLayer } from "../gfx/tran-phap/tran-layer";
 import { DongPhuPanel } from "../dong-phu-ui";
+import { setTranLive } from "../tran-phap-state";
 import { LinhThuPanel } from "../linh-thu-ui";
 import {
   PIP_ROW_Y,
@@ -313,6 +314,7 @@ import {
   AMBUSH_MSG,
   KY_NGO_MSG,
   DONG_PHU_MSG,
+  TRAN_PHAP_ZONES_MSG,
   LINH_THU_MSG,
   THE_CUC_MSG,
   TRAN_PHAP_ZONES_MSG,
@@ -4654,6 +4656,8 @@ export class WorldScene extends Phaser.Scene {
     reg(DONG_PHU_MSG, (m: unknown) => this.dongPhu.on(m));
     this.room.send(DONG_PHU_MSG, { op: "state" });
     // Linh thú (mục 121 B4): cũng hỏi một lần; cờ `LINH_THU` tắt thì nút không hiện
+    setTranLive(false);
+    reg(TRAN_PHAP_ZONES_MSG, () => setTranLive(true));
     this.linhThu.reset();
     reg(LINH_THU_MSG, (m: unknown) => this.linhThu.on(m));
     this.room.send(LINH_THU_MSG, { op: "state" });
