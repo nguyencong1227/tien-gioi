@@ -47,7 +47,7 @@ Dùng chung khung và cờ với thú triều (`thu-trieu.ts`), chỉ khác:
 - **Thưởng** như thú triều (tối đa 2% thanh bậc và 20 Linh thạch, một lần mỗi linh hồn). Ngưỡng góp: sát thương bằng máu một con thường của loài đó.
 - Thủ vệ không rơi đồ, không cho tu vi. Hết giờ thì biến mất. **Chưa có vật phẩm "bảo vật"**: chờ D mô phỏng thu nhập.
 
-### B2.3 Lễ hội vùng (lát 1 hợp đồng và lát 2 máy chủ đã viết; bảng quầy còn rỗng)
+### B2.3 Lễ hội vùng (hợp đồng, máy chủ, dữ liệu 2 quầy và hộp cửa hàng đã vào main, theo cờ THE_CUC; còn chờ mô phỏng thu nhập của D)
 
 Hai lễ đã có lời báo (`le_te_quan` ở Uy Vân, `hoi_ruoc_than` ở Lạc Hà). Theo mục B2 ở trên: "NPC, cửa hàng tạm". Đợt đầu **không thêm NPC, hình, hay vật phẩm mới**.
 
@@ -75,6 +75,13 @@ Nguồn: `items/ngu_linh`, `enemies/yeu_thu/linh_thu*`, `encounters/ngu_linh`.
 - Thuần dưỡng hoặc ấp trứng, nuôi lớn, đi theo người; mỗi lần một con.
 - Đợt đầu **không gây sát thương**: nhặt giúp đồ, dẫn tới linh dược, một buff nhỏ ngoài PK (tối đa vài phần trăm).
 - Hình mới, gửi người dùng duyệt. Băng thông: chỉ gửi loại và chủ, client tự cho đi theo. Cờ `LINH_THU`.
+
+Đã viết (hợp đồng `shared/src/linh-thu.ts`, máy chủ `systems/linh-thu.ts`):
+
+- Ấp một trứng mỗi lúc (1-48 giờ thật); mỗi loài một con; cho ăn tối đa 2 lần/ngày, cấp 1-3 (cần 0 / 6 / 18 lần). Hồ sơ nằm trong tệp nhân vật, giữ qua kiếp.
+- Mỗi loài một tác dụng: nhặt giúp (40 / 80 / 120 px, chỉ đồ đang thuộc quyền chính chủ) hoặc buff 1 / 2 / 3 % tu vi, hồi phục (không tính trong thách đấu, đấu trường chặn đường) hay rơi đồ.
+- Đợt đầu KHÔNG làm "dẫn tới linh dược".
+- Còn lại: bảng loài và trứng (#3599), nguồn trứng / thức ăn và mô phỏng (#3600), giao diện và hình đi theo (sau khi hình được duyệt).
 
 ## B5. Trận pháp (nghề thứ ba)
 

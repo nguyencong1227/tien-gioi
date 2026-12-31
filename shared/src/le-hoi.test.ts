@@ -8,7 +8,13 @@ import {
   type LeHoiShopDef,
   type LeHoiWare,
 } from "./le-hoi";
+import { adoptTiledMapFiles } from "./map-files";
+import { getMap } from "./map";
+import { NPC_BY_ID } from "./npcs";
 import { THE_CUC_EVENTS } from "./the-cuc-data";
+
+// NPC đứng theo bản đồ người chơi thấy (tệp Tiled, mục 114); phải áp trước khi kiểm `inTown`.
+adoptTiledMapFiles();
 
 const ware: LeHoiWare = { itemId: "hoi_huyet_dan", price: buyPrice("hoi_huyet_dan"), limit: 2 };
 const shop = (patch: Partial<LeHoiShopDef> = {}): LeHoiShopDef => ({
@@ -27,6 +33,18 @@ describe("quầy lễ hội", () => {
     expect(check([shop()])).toBe("");
     expect(leHoiShopOf("hoi_ruoc_than", "truong_tran", [shop()])).toEqual(shop());
     expect(leHoiShopOf("le_te_quan", "truong_tran", [shop()])).toBeUndefined();
+  });
+
+  it("mọi NPC quầy lễ đứng trong trấn của đúng bản đồ lễ", () => {
+    for (const s of LE_HOI_SHOPS) {
+      const event = THE_CUC_EVENTS.find((e) => e.id === s.eventId);
+      expect(event, `sự kiện lễ ${s.eventId}`).toBeDefined();
+      const map = getMap(event!.mapId);
+      expect(map, `bản đồ lễ ${event!.mapId}`).toBeDefined();
+      const npc = NPC_BY_ID[s.npcId];
+      expect(npc, `NPC quầy ${s.npcId}`).toBeDefined();
+      expect(map!.inTown(npc!.x, npc!.y), `${s.npcId} phải đứng trong trấn`).toBe(true);
+    }
   });
 
   it("chỉ sự kiện lễ hội và NPC đúng bản đồ; không trùng quầy", () => {
