@@ -189,6 +189,10 @@ async function main() {
     const veTran = `(window.__scene.tranLayer?.thongKe().to ?? 0)>=1`;
     const rt = world.tranPhap;
     if (!rt) throw new Error("cờ TRAN_PHAP chưa bật được trận pháp");
+    must(
+      !(await T.ev(`!!window.__scene.tranLayer`)),
+      "cờ bật mà phòng chưa có trận: chưa tải lớp vẽ trận",
+    );
     // mỗi người một trận: đặt cái sau thì cái trước nhường chỗ
     for (const t of [...TRAN_PHAP].reverse()) {
       await gui("tranPhap", { op: "place", itemId: t.itemId });
