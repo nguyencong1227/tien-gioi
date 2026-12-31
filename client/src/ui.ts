@@ -317,7 +317,7 @@ export interface HudPlayer {
 }
 
 export interface UiCallbacks {
-  onUse: (slot: number) => void;
+  onUse: (slot: number, itemId: string) => void;
   onEquip: (slot: number) => void;
   onUnequip: (slot: EquipSlot) => void;
   onCraft: (recipeId: string) => void;
@@ -2163,7 +2163,7 @@ export const ui = {
         if (!s) return;
         const def = ITEM_BY_ID[s.itemId];
         if (useLabelOf(def) !== null) {
-          callbacks?.onUse(i); // đan dược "Dùng", kinh quyển "Học" (M7.4: cùng điều kiện với nút ở chi tiết)
+          callbacks?.onUse(i, s.itemId); // đan dược "Dùng", kinh quyển "Học" (M7.4: cùng điều kiện với nút ở chi tiết)
         } else if (def?.type === "equip" && canEquip(def.id, currentRealm, currentTier)) {
           sound.equip();
           callbacks?.onEquip(i);
@@ -2274,7 +2274,8 @@ export const ui = {
     bindTap("btn-bag", () => this.toggleInventory());
     bindTap("inv-close", () => this.toggleInventory(false));
     bindTap("inv-btn-use", () => {
-      if (invSlots[selectedSlot]) callbacks?.onUse(selectedSlot);
+      const s = invSlots[selectedSlot];
+      if (s) callbacks?.onUse(selectedSlot, s.itemId);
     });
     bindTap("inv-btn-equip", () => {
       const s = invSlots[selectedSlot];
@@ -4458,7 +4459,7 @@ export const ui = {
       const def = ITEM_BY_ID[targetId];
       return this.toast({ text: `Trong túi không còn ${def?.name ?? "đan dược"}.`, tone: "info" });
     }
-    callbacks?.onUse(slot);
+    callbacks?.onUse(slot, targetId);
   },
 
   tickItemCooldowns() {

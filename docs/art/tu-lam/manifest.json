@@ -36001,6 +36001,96 @@
         }
       ]
     },
+    "VP-281": {
+      "doi_tuong": "Trứng Bạch Linh Hồ",
+      "nhom": "VP",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-281/T.png",
+          "chu_thich": "24x24: vỏ trắng, đáy hồng như chóp đuôi, lông tơ chìa hai bên; cùng màu và hoa văn với quả trứng trên thẻ LT-01",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-31"
+        }
+      ]
+    },
+    "VP-282": {
+      "doi_tuong": "Trứng Kim Mao Thử",
+      "nhom": "VP",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-282/T.png",
+          "chu_thich": "24x24: quả nhỏ tròn màu kem, đốm vàng kim; cùng màu và hoa văn với quả trứng trên thẻ LT-02",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-31"
+        }
+      ]
+    },
+    "VP-283": {
+      "doi_tuong": "Trứng Ngân Nguyệt Lang",
+      "nhom": "VP",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-283/T.png",
+          "chu_thich": "24x24: vỏ bạc xanh, trăng khuyết trắng giữa thân; cùng màu và hoa văn với quả trứng trên thẻ LT-03",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-31"
+        }
+      ]
+    },
+    "VP-284": {
+      "doi_tuong": "Trứng Bạch Văn Hổ",
+      "nhom": "VP",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-284/T.png",
+          "chu_thich": "24x24: vỏ trắng, vằn đen từ hai mép vào; cùng màu và hoa văn với quả trứng trên thẻ LT-04",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-31"
+        }
+      ]
+    },
+    "VP-285": {
+      "doi_tuong": "Trứng Thanh Ngọc Linh Xà",
+      "nhom": "VP",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-285/T.png",
+          "chu_thich": "24x24: quả nằm dài màu ngọc, một dải sóng sẫm như thân rắn; cùng màu và hoa văn với quả trứng trên thẻ LT-05",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-31"
+        }
+      ]
+    },
+    "VP-286": {
+      "doi_tuong": "Trứng Bạch Hạc",
+      "nhom": "VP",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-286/T.png",
+          "chu_thich": "24x24: quả cao thon màu ngà, vỏ trơn; cùng màu và hoa văn với quả trứng trên thẻ LT-06",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-31"
+        }
+      ]
+    },
     "VQ-01": {
       "doi_tuong": "Đòn gần quái thường: Vuốt ba đường (hổ, gấu, hồ)",
       "hien_tai": {

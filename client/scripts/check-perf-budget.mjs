@@ -472,11 +472,13 @@ export function calculateStaticTextureMemory(assetsDir) {
         // Khu dân cư (`khu-dan-cu/`, #3175) chỉ nạp ở bản đồ của nó, bậc Thấp nạp tờ chính: cũng ở `mapOnlyBytes`.
         // Linh thú (`linh-thu/`, #3504) tải lười, bậc Thấp và Vừa ít khung hơn: tính ở `linhThuBytesByTier`.
         // Dấu nhiệm vụ + quầng đồ rơi (`dau/`, #2941): bậc Thấp chỉ nạp dấu, nửa số khung: tính ở `markBytesByTier`.
+        // Khe nứt của vùng báo đòn (`bao-truoc/`, #2942): bậc Thấp không nạp, tính ở `warnArtBytesByTier`.
         // Hoa văn trận của thang hào nhoáng (`fx-bac/`, #2842) tải lười, chỉ bậc Cao trở lên: tính ở `tranBytesByTier`.
         if (
           ![
             "avatar",
             "avatar-v2",
+            "bao-truoc",
             "fx-hu",
             "fx-tr",
             "fx-ct",
@@ -826,6 +828,16 @@ export function tranBytesByTier(assetsDir) {
     if (d) sum += d.width * d.height * 4;
   }
   return { low: 0, mid: 0, high: sum, ultra: sum };
+}
+
+/**
+ * Bộ nhớ texture của ảnh khe nứt vùng báo đòn (`assets/bao-truoc/`, #2942): `WorldScene` chỉ gọi `loadWarnArt` từ bậc Vừa trở lên (test canh).
+ * @param {string} assetsDir
+ * @returns {Record<string, number>}
+ */
+export function warnArtBytesByTier(assetsDir) {
+  const b = maxSheetBytes(path.join(assetsDir, "bao-truoc"));
+  return { low: 0, mid: b, high: b, ultra: b };
 }
 
 /**
@@ -1692,6 +1704,7 @@ export function checkPerfBudget(opts = {}) {
   const portal = portalBytesByTier(assetsDir);
   const mark = markBytesByTier(assetsDir);
   const linhThu = linhThuBytesByTier(assetsDir);
+  const warnArt = warnArtBytesByTier(assetsDir);
   const tran = tranBytesByTier(assetsDir);
   const moment = bossMomentBytesByTier(assetsDir);
   const kn = playerMomentBytesByTier(assetsDir);
@@ -1718,6 +1731,7 @@ export function checkPerfBudget(opts = {}) {
             (portal[t] ?? 0) +
             (mark[t] ?? 0) +
             linhThu[t] +
+            (warnArt[t] ?? 0) +
             (tran[t] ?? 0) +
             (moment[t] ?? 0) +
             (kn[t] ?? 0) +
@@ -1746,6 +1760,7 @@ export function checkPerfBudget(opts = {}) {
     ctFx,
     portal,
     mark,
+    warnArt,
     packs,
     groundMbByTier,
     worstCaseTexture,
@@ -1886,7 +1901,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`\n5. Bộ nhớ Texture ca xấu nhất theo bậc đồ hoạ (Worst-case VRAM):`);
     for (const [tier, r] of Object.entries(res.worstCaseTexture.tiers)) {
       console.log(
-        `   ${r.ok ? "✓" : "✗"} Bậc ${tier}: ${r.totalMb} MB ở ${r.mapId} (Tĩnh: ${r.staticMb} MB + Gói: ${r.packMb} MB + Trang ghép ngoại hình: ${((res.avatar.pageBytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Kho tờ chiêu HU: ${((res.huFx.bytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Dấu trạng thái TR: ${((res.trFx.bytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Hình chiêu trùm CT: ${((res.ctFx.bytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Cổng: ${((res.portal[tier] ?? 0) / 1048576).toFixed(2)} MB + Dấu, quầng: ${((res.mark[tier] ?? 0) / 1048576).toFixed(2)} MB + Kỳ cảnh, cửa bí cảnh, đòn quái, sinh vật: ${r.mapOnlyMb} MB + Nền tự nhiên: ${res.groundMbByTier[tier] ?? 0} MB) / Ngân sách: <= ${r.limitMb} MB`,
+        `   ${r.ok ? "✓" : "✗"} Bậc ${tier}: ${r.totalMb} MB ở ${r.mapId} (Tĩnh: ${r.staticMb} MB + Gói: ${r.packMb} MB + Trang ghép ngoại hình: ${((res.avatar.pageBytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Kho tờ chiêu HU: ${((res.huFx.bytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Dấu trạng thái TR: ${((res.trFx.bytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Hình chiêu trùm CT: ${((res.ctFx.bytesByTier[tier] ?? 0) / 1048576).toFixed(2)} MB + Cổng: ${((res.portal[tier] ?? 0) / 1048576).toFixed(2)} MB + Dấu, quầng: ${((res.mark[tier] ?? 0) / 1048576).toFixed(2)} MB + Khe nứt báo đòn: ${((res.warnArt[tier] ?? 0) / 1048576).toFixed(2)} MB + Kỳ cảnh, cửa bí cảnh, đòn quái, sinh vật: ${r.mapOnlyMb} MB + Nền tự nhiên: ${res.groundMbByTier[tier] ?? 0} MB) / Ngân sách: <= ${r.limitMb} MB`,
       );
     }
 
