@@ -997,7 +997,14 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     //     => ĐỎ. Ca đúng: +D đã thám thông => bot chạy thoát >= 40px => ended via progress => GREEN, robust dưới tải full-suite (#2031: ca cũ
     //     cố định thả sói ĐÔNG + bắt rút TÂY, bot rơi điểm tây chặn thì fleeAngle xoay đông → dx=+81 đỏ oan; nay thả sói về -D của hướng thoát
     //     thông nên luôn flee vào khoảng trống).
-    expect(fledViaProgress).toBe(true);
+    // (#3381 việc 1): gắn thông báo chẩn đoán để lượt ĐỎ trên CI main tự in đủ số — trước đây KHÔNG có message, chỉ biết
+    // `fledViaProgress=false` mà KHÔNG rõ bot chạy được bao nhiêu / gửi bao nhiêu input rút / đo bao nhiêu khung. Ba trường này cho
+    // biết ngay lỗi có phải "cửa sổ kết thúc bằng hạn FLEE_OBSERVE_MAX_MS, không bằng tiến độ" (fleeProgress nhỏ, frames chạm trần)
+    // hay do bot KHÔNG chịu flee (sentFleeCount=0). Đột biến flee ngược vẫn làm fledViaProgress=false => ĐỎ (message chỉ chẩn đoán).
+    expect(
+      fledViaProgress,
+      `fledViaProgress=false: bot chỉ chạy ${fleeProgress.toFixed(1)} px dọc +D (cần >= ${FLEE_MOVED_PX}), gửi ${sentFleeCount} input rút (cần >= ${FLEE_DIR_MIN}), đo ${botFleeStats.frames} khung (trần quan sát FLEE_OBSERVE_MAX_MS=${FLEE_OBSERVE_MAX_MS} ms) — cửa sổ có kết thúc bằng hạn thay vì tiến độ?`,
+    ).toBe(true);
     // (b) Bot gửi >= FLEE_DIR_MIN input rút (răng: vào branch gửi input rút, KHÔNG bỏ) VÀ tổng chiếu hướng gửi lên +D dương mạnh
     //     (bot CHỦ ĐỘNG flee vào khoảng trống, KHÔNG chỉ trôi): mỗi input flee chiếu ~1, >= 8 khung => > 3; đột biến gửi sai hướng => ĐỎ.
     expect(sentFleeCount).toBeGreaterThanOrEqual(FLEE_DIR_MIN);
