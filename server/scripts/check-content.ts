@@ -36,6 +36,8 @@ import {
   leHoiShopViolations,
   LINH_DUOC,
   linhDuocViolations,
+  LINH_THU,
+  linhThuViolations,
   MAPS,
   THE_CUC_EVENTS,
   theCucViolations,
@@ -195,6 +197,16 @@ export const CHECKS: readonly Check[] = [
     name: "quầy lễ hội (LE_HOI_SHOPS)",
     file: "shared/src/le-hoi.ts",
     run: () => leHoiShopViolations(LE_HOI_SHOPS, THE_CUC_EVENTS),
+  },
+  {
+    func: "linhThuViolations",
+    name: "linh thú (LINH_THU)",
+    file: "shared/src/linh-thu.ts",
+    run: () =>
+      linhThuViolations(
+        LINH_THU,
+        ITEMS.map((i) => i.id),
+      ),
   },
 ];
 
