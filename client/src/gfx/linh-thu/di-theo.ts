@@ -109,10 +109,10 @@ export function buocThu(t: Thu, x: number, y: number, now: number, dt: number, c
   } else t.huong = dy < 0 ? "up" : "down";
 }
 
-/** Động tác và khung đang hiện. `nua`: tờ chỉ có khung chẵn; `yen`: giảm chuyển động, đứng thì không nhúc nhích. */
+/** Động tác và khung đang hiện. `nua`: tờ chỉ có một khung nghỉ và các khung đi chẵn; `yen`: giảm chuyển động, đứng thì không nhúc nhích. */
 export function khungThu(t: Thu, now: number, nua: boolean, yen: boolean): [DongTacThu, number] {
   const dt: DongTacThu = t.di ? "di" : "nghi";
-  const k = t.di ? Math.floor(t.quang / PX_KHUNG) : yen ? 0 : Math.floor(now / NGHI_MS);
+  const k = t.di ? Math.floor(t.quang / PX_KHUNG) : yen || nua ? 0 : Math.floor(now / NGHI_MS);
   const i = k % SO_KHUNG[dt];
   return [dt, nua ? i - (i % 2) : i];
 }

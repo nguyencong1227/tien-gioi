@@ -91,7 +91,7 @@ describe("linh thú chạy theo chủ", () => {
     expect(doi).toBe(0);
   });
 
-  it("chọn khung: đủ tám khung khi đi, tờ nửa chỉ khung chẵn, giảm chuyển động thì đứng im", () => {
+  it("chọn khung: đủ tám khung khi đi, tờ nửa chỉ khung chẵn và đứng im khi nghỉ, giảm chuyển động thì đứng im", () => {
     const t = thuMoi(0, 0, 0, trong);
     const [du, nua] = [new Set<number>(), new Set<number>()];
     let truoc = t.quang;
@@ -109,8 +109,9 @@ describe("linh thú chạy theo chủ", () => {
     expect([...nua].sort()).toEqual([0, 2, 4, 6]);
     expect(nhanh / 4.2 / (DT / 1000)).toBeLessThanOrEqual(16.01); // chạy nhanh mấy cũng không quá 16 khung mỗi giây
     t.di = false;
-    const nghi = (yen: boolean) => new Set([0, 260, 520, 780, 1040].map((n) => khungThu(t, n, false, yen).join()));
+    const nghi = (yen: boolean, nua = false) => new Set([0, 260, 520, 780, 1040].map((n) => khungThu(t, n, nua, yen).join()));
     expect(nghi(false).size).toBe(4);
     expect([...nghi(true)]).toEqual(["nghi,0"]);
+    expect([...nghi(false, true)]).toEqual(["nghi,0"]);
   }); // prettier-ignore
 });

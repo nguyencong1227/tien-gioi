@@ -470,9 +470,9 @@ export function calculateStaticTextureMemory(assetsDir) {
         // Cổng theo vùng (`cong/`, #2941): mỗi lúc chỉ một tờ, bậc Thấp nửa số khung: tính ở `portalBytesByTier`.
         // Kỳ cảnh (`ky-canh/`, #2964) chỉ nạp ở bản đồ của nó, bậc Thấp không nạp: tính theo bản đồ ở `mapOnlyBytes`.
         // Khu dân cư (`khu-dan-cu/`, #3175) chỉ nạp ở bản đồ của nó, bậc Thấp nạp tờ chính: cũng ở `mapOnlyBytes`.
-        // Linh thú (`linh-thu/`, #3504) tải lười, bậc Thấp và Vừa nửa số khung: tính ở `linhThuBytesByTier`.
         // Thế cục (`the-cuc/`, #3495) tải lười khi sự kiện diễn ra ở bản đồ đang đứng: tính ở `theCucBytesByMap`.
         // Trụ dịch chuyển (`dich-chuyen/`, #3527) tải lười ở bản đồ có điểm, bậc Thấp / Vừa bốn khung: tính ở `dichChuyenBytesByTier`.
+        // Linh thú (`linh-thu/`, #3504) tải lười, bậc Thấp và Vừa ít khung hơn: tính ở `linhThuBytesByTier`.
         // Dấu nhiệm vụ + quầng đồ rơi (`dau/`, #2941): bậc Thấp chỉ nạp dấu, nửa số khung: tính ở `markBytesByTier`.
         // Trận pháp (`fx-tran/`, #3508) tải lười, bậc Thấp / Vừa chỉ một tờ một khung: tính ở `tranPhapBytesByTier`.
         // Hoa văn trận của thang hào nhoáng (`fx-bac/`, #2842) tải lười, chỉ bậc Cao trở lên: tính ở `tranBytesByTier`.
@@ -970,12 +970,13 @@ export function markBytesByTier(assetsDir) {
   return { low, mid: all, high: all, ultra: all };
 }
 
-/** Bộ nhớ hình linh thú (#3504, `gfx/linh-thu/linh-thu-canh.ts`): một tờ cho cả sáu loài, bậc Thấp và Vừa chỉ giữ khung chẵn. */
+/** Bộ nhớ hình linh thú (#3504, `gfx/linh-thu/linh-thu-canh.ts`): một tờ cho cả sáu loài; bậc Thấp và Vừa giữ 5 trong 12 khung mỗi hướng (`boCuc`; test canh). */
 export function linhThuBytesByTier(assetsDir) {
   const p = path.join(assetsDir, "linh-thu/linh-thu.png");
   const d = fs.existsSync(p) ? readPngDimensions(fs.readFileSync(p)) : null;
   const all = d ? d.width * d.height * 4 : 0;
-  return { low: all / 2, mid: all / 2, high: all, ultra: all };
+  const nhe = (all * 5) / 12;
+  return { low: nhe, mid: nhe, high: all, ultra: all };
 }
 
 /**

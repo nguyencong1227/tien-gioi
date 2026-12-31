@@ -67,14 +67,14 @@ describe("tờ hình linh thú", () => {
     expect(LOAI_THU).toEqual(LINH_THU.map((l: { id: string }) => l.id));
     for (const nua of [false, true]) {
       const { w, h, o } = boCuc(nua);
-      expect(o).toHaveLength(nua ? 108 : 216);
+      expect(o).toHaveLength(nua ? 90 : 216);
       const dem = new Uint8Array(w * h);
       for (const k of o) {
         expect(k.x + k.w <= w && k.y + k.h <= h).toBe(true);
         for (let y = k.y; y < k.y + k.h; y++) for (let x = k.x; x < k.x + k.w; x++) dem[y * w + x]!++;
       }
       expect(Math.max(...dem)).toBe(1);
-      if (nua) expect(o.every((k) => k.i % 2 === 0)).toBe(true);
+      if (nua) expect(o.every((k) => k.i % 2 === 0 && (k.dt === "di" || k.i === 0))).toBe(true);
     }
   }); // prettier-ignore
 });
@@ -161,7 +161,7 @@ describe("linh thú trên cảnh", () => {
     await doi();
     chay(l, ds, 300, { ...Q, tier: "mid" });
     expect([...to.keys()]).toEqual([khoaTo(true)]);
-    expect([to.get(khoaTo(true))!.size, hinh().length]).toEqual([108, 1]);
+    expect([to.get(khoaTo(true))!.size, hinh().length]).toEqual([90, 1]);
     l.clear();
     expect([hinh().length, to.size]).toEqual([0, 1]);
     l.destroy();

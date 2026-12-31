@@ -764,7 +764,7 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     expect(markBytesByTier(path.join(ASSETS, "khong-co")).mid).toBe(0);
   });
 
-  it("linh thú (`linh-thu/`, #3504) tính riêng: bậc Thấp, Vừa nửa số khung", () => {
+  it("linh thú (`linh-thu/`, #3504) tính riêng: bậc Thấp, Vừa ít khung hơn", () => {
     const names = calculateStaticTextureMemory(ASSETS).items.map((i) => i.name);
     expect(names.some((n) => n.startsWith(`linh-thu${path.sep}`))).toBe(false);
     const [du, nua] = [boCuc(false), boCuc(true)];
