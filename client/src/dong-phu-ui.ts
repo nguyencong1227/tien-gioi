@@ -37,6 +37,14 @@ export function herbName(herbId: string): string {
   return (def && ITEM_BY_ID[def.itemId]?.name) || "Linh dược";
 }
 
+/** Máy chủ của phòng hiện tại đã trả view (tức cờ `DONG_PHU` bật). */
+let live = false;
+
+/** Công thức chỉ dùng thảo dược trồng được thì ẩn khi động phủ chưa bật: chưa có cách nào kiếm nguyên liệu. */
+export function dongPhuRecipeHidden(inputs: readonly { itemId: string }[]): boolean {
+  return !live && inputs.every((i) => LINH_DUOC.some((h) => h.itemId === i.itemId));
+}
+
 export class DongPhuPanel {
   private view: DongPhuView | null = null;
   /** Giờ máy chủ trừ giờ máy này, đo lúc nhận view. */
@@ -55,6 +63,7 @@ export class DongPhuPanel {
     const view = parseDongPhuView(raw);
     if (!view) return;
     this.view = view;
+    live = true;
     this.skew = view.now - this.clock();
     this.mountButton();
     this.render();
@@ -66,6 +75,7 @@ export class DongPhuPanel {
     this.button?.remove();
     this.button = null;
     this.view = null;
+    live = false;
   }
 
   open(): void {

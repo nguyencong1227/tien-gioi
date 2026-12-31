@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { DONG_PHU_PRICE, LINH_DUOC, type DongPhuRequest } from "@tien-gioi/shared";
-import { DongPhuPanel, dongPhuWait, parseDongPhuView } from "./dong-phu-ui";
+import { DongPhuPanel, dongPhuRecipeHidden, dongPhuWait, parseDongPhuView } from "./dong-phu-ui";
 
 const SERVER_NOW = 1_800_000_000_000;
 const H = 3_600_000;
@@ -121,5 +121,17 @@ describe("bảng động phủ", () => {
       parseDongPhuView({ owned: true, plots: [{ herbId: 1 }], harvestLeft: 1, now: 1 })!.plots,
     ).toEqual([null]);
     expect(dongPhuWait(1)).toBe("1 phút");
+  });
+
+  it("công thức thảo dược chỉ hiện khi máy chủ bật động phủ; công thức khác luôn hiện", () => {
+    const s = setup();
+    current = s.panel;
+    const herbOnly = [{ itemId: herb.itemId }];
+    expect(dongPhuRecipeHidden(herbOnly)).toBe(true);
+    expect(dongPhuRecipeHidden([...herbOnly, { itemId: "kiem_go" }])).toBe(false);
+    s.panel.on({ owned: false, plots: [], harvestLeft: 0, now: SERVER_NOW });
+    expect(dongPhuRecipeHidden(herbOnly)).toBe(false);
+    s.panel.reset();
+    expect(dongPhuRecipeHidden(herbOnly)).toBe(true);
   });
 });
