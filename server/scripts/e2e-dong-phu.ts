@@ -2,7 +2,8 @@
 // KHÔNG cổng 2567) + Chrome headless (`launchChrome`) + client đã build.
 // Kiểm toàn chuỗi máy chủ -> mạng -> DOM -> bố cục:
 //  1. Cờ `DONG_PHU` tắt (mặc định): vào phòng với nhân vật Trúc Cơ ở trấn, rào chắn `ping/pong` sau tin `state` đầu tiên ->
-//     nút "Động phủ" KHÔNG hiện trong menu; gửi thẳng `{ op: "open" }` cũng bị bỏ qua, không trừ tiền.
+//     nút "Động phủ" KHÔNG hiện trong menu; gửi thẳng `{ op: "open" }` cũng bị bỏ qua, không trừ tiền; mở Lò đan (`lao_dan`)
+//     KHÔNG hiện 4 công thức thảo dược Động phủ (`DONG_PHU_HERB_RECIPES`).
 //  2. Cờ `DONG_PHU=on`: vào phòng mới, nút "Động phủ" HIỆN trong `#hud-menu-items`.
 //  3. Mở bảng -> bấm "Mở động phủ" (trừ đúng `DONG_PHU_PRICE` Linh thạch, hiện 4 luống + lượt thu ngày).
 //  4. Gieo một luống linh dược (`LINH_DUOC[0]`): trừ đúng `seedCost`, hiện đếm ngược (`còn ...`), chưa có nút "Thu".
@@ -10,7 +11,7 @@
 //     desktop `1366x768`, điện thoại dọc `360x640` (kèm luồng mở menu `☰` -> bấm "Động phủ" -> menu đóng), điện thoại ngang `915x412`.
 //  6. Giả chín bằng cách dịch `world.dongPhu.now` qua `ripeAt`, mở lại bảng để nhận `DongPhuView.now` mới -> hiện "đã chín" + nút "Thu"
 //     (chứng minh client dùng giờ máy chủ `view.now`, không lệ thuộc đồng hồ máy người chơi); bấm "Thu" -> đồ vào túi (máy chủ + `#inv-grid`),
-//     giảm lượt thu ngày, Esc đóng bảng.
+//     giảm lượt thu ngày, Esc đóng bảng; mở Lò đan (`lao_dan`) thấy đủ 4 công thức thảo dược và công thức Nấm Chi Đỏ báo đủ `4/4`.
 // Chạy: `npm run build -w client && npm run e2e:dong-phu -w server` (cần google-chrome). Ảnh (tuỳ chọn): `E2E_SHOTS=<thư mục>`.
 import { type ChildProcess } from "node:child_process";
 import { mkdtempSync } from "node:fs";
@@ -23,12 +24,14 @@ import { Server, matchMaker } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import {
   DONG_PHU_HARVEST_DAY_CAP,
+  DONG_PHU_HERB_RECIPES,
   DONG_PHU_MSG,
   DONG_PHU_PLOTS,
   DONG_PHU_PRICE,
   HEARTBEAT_MSG,
   ITEM_BY_ID,
   LINH_DUOC,
+  RECIPES,
   countItem,
 } from "@tien-gioi/shared";
 import {
@@ -240,6 +243,10 @@ async function main() {
   const START_COIN = DONG_PHU_PRICE + 200;
   const HERB = LINH_DUOC[0];
   const HERB_NAME = ITEM_BY_ID[HERB.itemId]?.name ?? "Nấm Chi Đỏ";
+  const LAO_DAN_NPC = DONG_PHU_HERB_RECIPES[0].npcId;
+  const LAO_DAN_ALL_COUNT = RECIPES.filter((r) => r.npcId === LAO_DAN_NPC).length;
+  const LAO_DAN_NON_HERB_COUNT = LAO_DAN_ALL_COUNT - DONG_PHU_HERB_RECIPES.length;
+  const HERB_NAMES = LINH_DUOC.map((h) => ITEM_BY_ID[h.itemId]?.name ?? h.itemId);
 
   const until = async <T>(
     fn: () => T | undefined | false,
@@ -338,6 +345,33 @@ async function main() {
     const coinOff = p1.world.ctrl.get(p1.sid)?.coin;
     must(coinOff === START_COIN, `cờ tắt không trừ Linh thạch (còn ${coinOff})`);
     ok("cờ DONG_PHU tắt: không hiện nút trong menu, bỏ qua tin open");
+
+    // Cờ tắt: mở Lò đan (`lao_dan`), 4 công thức thảo dược Động phủ PHẢI bị ẩn
+    await ev(`window.__ui.openForgeModal(${JSON.stringify(LAO_DAN_NPC)}); 1`);
+    await T.waitFor(
+      `document.querySelectorAll('#forge-list .forge-card').length > 0`,
+      "mở Lò đan khi cờ DONG_PHU tắt",
+    );
+    const forgeOff = (await ev(`(() => {
+      const cards = document.querySelectorAll('#forge-list .forge-card').length;
+      const mats = [...document.querySelectorAll('#forge-list .forge-mat')].map((e) => (e.textContent || '').trim());
+      return { cards, mats };
+    })()`)) as { cards: number; mats: string[] };
+    must(
+      forgeOff.cards === LAO_DAN_NON_HERB_COUNT,
+      `cờ tắt: Lò đan phải có ${LAO_DAN_NON_HERB_COUNT} công thức (ẩn ${DONG_PHU_HERB_RECIPES.length} công thức thảo dược), thấy ${forgeOff.cards}`,
+    );
+    const leakedHerbs = HERB_NAMES.filter((name) =>
+      forgeOff.mats.some((m) => m.startsWith(`${name} `)),
+    );
+    must(
+      leakedHerbs.length === 0,
+      `cờ tắt: Lò đan vẫn lộ công thức thảo dược (${leakedHerbs.join(", ")})`,
+    );
+    await ev(`window.__ui.toggleForgeModal(false); 1`);
+    ok(
+      `cờ DONG_PHU tắt: Lò đan ẩn đủ ${DONG_PHU_HERB_RECIPES.length} công thức thảo dược (${forgeOff.cards}/${LAO_DAN_ALL_COUNT} công thức)`,
+    );
     noErrors("ở giai đoạn cờ tắt");
 
     // Rời trang sạch rồi đóng phòng cũ để tạo phòng mới với DONG_PHU=on
@@ -579,6 +613,36 @@ async function main() {
       `túi đồ client hiện ${HERB_NAME} x${HERB.qty}`,
     );
     ok(`túi đồ client (#inv-grid) hiện ${HERB_NAME} x${HERB.qty}`);
+    await ev(`document.getElementById('btn-bag').click(); 1`);
+
+    // Cờ bật: mở Lò đan (`lao_dan`), đủ cả 4 công thức thảo dược Động phủ HIỆN lại (và Nấm Chi Đỏ đã đủ 4/4)
+    await ev(`window.__ui.openForgeModal(${JSON.stringify(LAO_DAN_NPC)}); 1`);
+    await T.waitFor(
+      `document.querySelectorAll('#forge-list .forge-card').length === ${LAO_DAN_ALL_COUNT}`,
+      `Lò đan hiện đủ ${LAO_DAN_ALL_COUNT} công thức (gồm ${DONG_PHU_HERB_RECIPES.length} công thức thảo dược) khi cờ bật`,
+    );
+    const forgeOn = (await ev(`(() => {
+      const mats = [...document.querySelectorAll('#forge-list .forge-mat')].map((e) => ({
+        text: (e.textContent || '').trim(),
+        ok: e.classList.contains('ok'),
+      }));
+      return mats;
+    })()`)) as Array<{ text: string; ok: boolean }>;
+    const missingHerbs = HERB_NAMES.filter(
+      (name) => !forgeOn.some((m) => m.text.startsWith(`${name} `)),
+    );
+    must(
+      missingHerbs.length === 0,
+      `cờ bật: Lò đan thiếu công thức thảo dược (${missingHerbs.join(", ")})`,
+    );
+    must(
+      forgeOn.some((m) => m.text === `${HERB_NAME} ${HERB.qty}/4` && m.ok),
+      `cờ bật: công thức ${HERB_NAME} phải báo đủ nguyên liệu ${HERB.qty}/4`,
+    );
+    await ev(`window.__ui.toggleForgeModal(false); 1`);
+    ok(
+      `cờ DONG_PHU=on: Lò đan hiện đủ ${DONG_PHU_HERB_RECIPES.length} công thức thảo dược (${LAO_DAN_ALL_COUNT}/${LAO_DAN_ALL_COUNT}) và báo ${HERB_NAME} ${HERB.qty}/4`,
+    );
     noErrors("kết thúc kịch bản");
   } catch (err) {
     failed = err instanceof Error ? err.message : String(err);
