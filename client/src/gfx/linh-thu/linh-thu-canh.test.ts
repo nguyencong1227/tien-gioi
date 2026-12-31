@@ -194,7 +194,7 @@ describe("linh thú trên cảnh", () => {
   it("cảnh thật gọi đủ: chạy mỗi khung sau người chơi, gỡ khi đổi bản đồ, đóng cảnh thì huỷ", () => {
     const ma = fs.readFileSync(new URL("../../scenes/WorldScene.ts", import.meta.url), "utf8");
     expect(ma).toMatch(/this\.syncPlayers\(k, deltaMs\);\s+this\.linhThu\.step\(/);
-    expect(ma).toMatch(/this\.players\.clear\(\);\s+this\.linhThu\.clear\(\);/);
+    expect(ma).toMatch(/this\.fxShown\.clear\(\);.*\s+this\.linhThu\.clear\(\);/);
     expect(ma).toMatch(/this\.critters\.destroy\(\);\s+this\.linhThu\.destroy\(\);/);
   });
 });

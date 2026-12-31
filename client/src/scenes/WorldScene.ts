@@ -4277,8 +4277,8 @@ export class WorldScene extends Phaser.Scene {
       e.root.destroy();
     }
     this.players.clear();
-    this.linhThu.clear();
     this.fxShown.clear(); // cùng lý do với đường gỡ người chơi ở `syncPlayers`
+    this.linhThu.clear();
 
     for (const [, e] of this.monsters) {
       this.trLayer.release(e.root);

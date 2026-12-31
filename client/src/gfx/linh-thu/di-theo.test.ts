@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BEN_X, BEN_Y, buocThu, khungThu, NHAY_PX, THEO_PX, thuMoi, type Thu } from "./di-theo";
 
-const trong = () => false;
+const trong = (_x: number, _y: number) => false;
 const DT = 1000 / 60;
 /** Chủ chạy từ chỗ đang đứng với vận tốc (vx, vy) px/giây trong `ms`; trả giờ mới. */
 function chay(t: Thu, tu: number, ms: number, vx = 0, vy = 0, chan = trong, moi?: () => void) {
