@@ -123,6 +123,18 @@ describe("trận pháp ở máy chủ", () => {
     expect(s.w.tranPhap!.zones.size).toBe(0);
   });
 
+  it("đang mở hộp thoại chặn đường thì không đặt được, không mất trận bàn", () => {
+    const s = setup();
+    s.give("hoi_huyet_dan");
+    s.a.c.ambush = { walked: 0, lastX: 0, lastY: 0, cooldownUntil: 0, offer: {} as never };
+    s.place("hoi_huyet_dan");
+    expect(s.w.tranPhap!.zones.size).toBe(0);
+    expect(s.a.c.inv[0]!.qty).toBe(1);
+    s.a.c.ambush.offer = undefined;
+    s.place("hoi_huyet_dan");
+    expect(s.w.tranPhap!.zones.size).toBe(1);
+  });
+
   it("cờ tắt hoặc bảng rỗng thì tắt", () => {
     expect(tranPhapRuntimeOf({}, TABLE)).toBeUndefined();
     expect(tranPhapRuntimeOf({ TRAN_PHAP: "on" }, [])).toBeUndefined();
