@@ -314,7 +314,6 @@ import {
   AMBUSH_MSG,
   KY_NGO_MSG,
   DONG_PHU_MSG,
-  TRAN_PHAP_ZONES_MSG,
   LINH_THU_MSG,
   THE_CUC_MSG,
   TRAN_PHAP_ZONES_MSG,
@@ -4657,7 +4656,6 @@ export class WorldScene extends Phaser.Scene {
     this.room.send(DONG_PHU_MSG, { op: "state" });
     // Linh thú (mục 121 B4): cũng hỏi một lần; cờ `LINH_THU` tắt thì nút không hiện
     setTranLive(false);
-    reg(TRAN_PHAP_ZONES_MSG, () => setTranLive(true));
     this.linhThu.reset();
     reg(LINH_THU_MSG, (m: unknown) => this.linhThu.on(m));
     this.room.send(LINH_THU_MSG, { op: "state" });
@@ -4675,8 +4673,10 @@ export class WorldScene extends Phaser.Scene {
     // Trận pháp (mục 121 B5): ảnh chụp mọi trận trong phòng; phòng không có trận thì máy chủ không gửi nên phải tự xoá sổ
     this.tranZones.reset(this.time.now);
     reg(TRAN_PHAP_ZONES_MSG, (m: unknown) => {
+      setTranLive(true); // chỉ MỘT chỗ nghe loại tin này: `handlers` giữ một hàm mỗi loại
       this.tranZones.nhan(m, this.time.now);
-      this.napTranLayer();
+      // máy chủ bật trận pháp gửi cả danh sách rỗng lúc vào phòng: chưa có trận thì chưa tải gì
+      if (!this.tranZones.conHan(this.time.now).next().done) this.napTranLayer();
     });
     reg(AMBUSH_MSG.offer, (m: unknown) => ui.onAmbushOffer(m));
     reg(AMBUSH_MSG.end, (m: unknown) => ui.onAmbushEnd(m));
