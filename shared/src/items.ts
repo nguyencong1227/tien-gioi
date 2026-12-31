@@ -1660,9 +1660,9 @@ export const ITEMS: ItemDef[] = [
   ...OWNER_GEAR_ITEMS,
   // Kinh quyển của 12 chiêu (M7.4): dựng từ `SKILLS_M7` (`books.ts`)
   ...SKILL_BOOK_ITEMS,
-  // Trứng linh thú (mục 121 B4, #3599): sáu loài LT-01..06 (hình M vẽ), ấp theo giờ thật rồi cho ăn lớn (`linh-thu.ts`).
+  // Trứng linh thú (mục 121 B4, #3599): sáu loài LT-01..06 (hình I vẽ), ấp theo giờ thật rồi cho ăn lớn (`linh-thu.ts`).
   // CHƯA có nguồn rơi / bán (nguồn trứng là lát sau #3600, sau khi D mô phỏng) -> ghi ở `NGOAI_LE` (item-sources.ts).
-  // Không vào ITEM_VALUE -> sellPrice 0 (không bán được); thức ăn là thảo dược ĐÃ CÓ, không cần icon mới (icon tạm bằng mã).
+  // Vào ITEM_VALUE với giá 0 -> sellPrice 0 (không bán được); thức ăn là thảo dược ĐÃ CÓ; icon thật do Dev I vẽ (không còn bằng mã).
   {
     id: "trung_bach_linh_ho",
     name: "Trứng Bạch Linh Hồ",
