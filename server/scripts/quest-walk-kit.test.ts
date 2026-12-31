@@ -609,10 +609,12 @@ describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
     });
     const client = new Client(`ws://127.0.0.1:${port}`);
     let roomId = "";
+    let botRoom: any = null;
     const origJoin = client.joinOrCreate.bind(client);
     client.joinOrCreate = async (...args: any[]) => {
       const rm = await (origJoin as any)(...args);
       roomId = rm.roomId;
+      botRoom = rm;
       return rm;
     };
     // Khi bot đã săn đủ lâu để bấm chiêu (đang trong vòng săn, đã có mẫu) thì giả tin gục
@@ -625,6 +627,7 @@ describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
     const ANCHOR_OFFSET = 30;
     let anchorM: any = null;
     let anchorMc: any = null;
+    let anchorId = "";
     const timer = setInterval(() => {
       if (!roomId) return;
       const room: any = matchMaker.getLocalRoomById(roomId);
@@ -638,6 +641,7 @@ describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
         a.m.hp = a.m.maxHp = 1e9; // bất tử: KHÔNG phải mục tiêu tiêu diệt
         anchorM = a.m;
         anchorMc = a.mc;
+        anchorId = [...w.state.monsters.entries()].find(([, m]) => m === a.m)![0];
         return;
       }
       // mỗi nhịp GIỮ anchor dính bot (chống bot di chuyển + AI trôi), kể cả SAU khi đã phát limbo cho tới khi walk trả
@@ -649,11 +653,11 @@ describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
       anchorMc.wanderY = me.y;
       anchorMc.nextWander = w.now + 1e12; // KHÔNG bao giờ wander lại
       anchorMc.target = null; // thỏ hiền (`aggro: 0`) vốn không gây hấn; phòng vệ nếu AI có set mục tiêu
-      if (!sent) {
+      // Chỉ phát `limbo` khi CLIENT đã thấy thỏ neo: vùng nhìn làm mới mỗi `VIEW_EVERY_TICKS` tick nên patch kế chưa chắc có nó,
+      // thỏ thật quanh bot mà hết thì `deathNote` không thấy con thỏ nào (CI main đỏ sau #3625).
+      if (!sent && botRoom?.state.monsters?.get(anchorId)) {
         sent = true;
-        // afterNextPatch: đảm bảo patch state con thỏ (nhịp kế) gửi TRƯỚC rồi MỚI phát `limbo`,
-        // nên client nhận thỏ trước khi `deathNote` lấy mẫu — đảm bảo thứ tự mà KHÔNG cần chờ theo thời gian (đợt A #3619).
-        room.broadcast("limbo", {}, { afterNextPatch: true });
+        room.broadcast("limbo", {});
       }
     }, 50);
     const q: QuestDef = { ...QUEST_BY_ID.tru_tho, minRealm: { realm: 1, tier: 0 } };
