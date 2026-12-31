@@ -286,11 +286,25 @@ describe("trùm thế giới qua phòng thật", () => {
       const mon = world.state.monsters.get(id()!)!;
       // A đánh 60 % máu (còn 40 %), B đánh hết phần còn lại -> B giết, CẢ HAI đủ ngưỡng 1,5 %
       dealMonsterDamage(world, id()!, mon, a.room.sessionId, mon.maxHp * 0.6, false);
-      dealMonsterDamage(world, id()!, world.state.monsters.get(id()!)!, b.room.sessionId, mon.maxHp * 0.5, false);
+      dealMonsterDamage(
+        world,
+        id()!,
+        world.state.monsters.get(id()!)!,
+        b.room.sessionId,
+        mon.maxHp * 0.5,
+        false,
+      );
       budget = 100;
-      const endedA = await waitFor(() => a.msgs.find((m) => m.phase === "ended"), 4000, "tin ended của A");
+      await waitFor(() => a.msgs.find((m) => m.phase === "ended"), 4000, "tin ended của A");
       budget = 100;
-      const endedB = await waitFor(() => b.msgs.find((m) => m.phase === "ended"), 4000, "tin ended của B");
+      await waitFor(() => b.msgs.find((m) => m.phase === "ended"), 4000, "tin ended của B");
+      // Mỗi người CHỈ ĐÚNG MỘT tin ended (không 0 = bỏ sót, không >=2 = nhân đôi chốt trận/thưởng)
+      const endedAAll = a.msgs.filter((m) => m.phase === "ended");
+      const endedBAll = b.msgs.filter((m) => m.phase === "ended");
+      expect(endedAAll).toHaveLength(1);
+      expect(endedBAll).toHaveLength(1);
+      const endedA = endedAAll[0]!;
+      const endedB = endedBAll[0]!;
       expect(endedA.outcome).toBe("killed");
       expect(endedB.outcome).toBe("killed");
       // Thưởng chia theo tỉ lệ điểm: A 60 / B 40 (coin quỹ 100), mỗi người MỘT tin reward
@@ -324,14 +338,19 @@ describe("trùm thế giới qua phòng thật", () => {
       WorldRoomCls.hub.worldBoss.current = null;
       (WorldRoomCls.hub.worldBoss as any).lastTickMs = null;
       h.msgs.length = 0;
-      // Trùm mồ côi vẫn còn trong phòng; hạ nó -> KHÔNG qua đường thưởng trùm (sổ KHÔNG có sự kiện hiện tại)
-      const mon = world.state.monsters.get(world.wbossId!)!;
-      dealMonsterDamage(world, world.wbossId!, mon, sid, mon.maxHp * 2, false);
+      // Ghi lại id + số dư TRƯỚC khi hạ để ca này KHÔNG "xanh rỗng": phải chứng minh trùm mồ côi THẬT SỰ bị hạ
+      // và KHÔNG trao thưởng (sổ rỗng -> trận thế giới KHÔNG chốt). Nếu mã sai đường (hạ mồ côi mà vẫn chốt/thưởng) => ĐỎ.
+      const orphanId = world.wbossId!;
+      const coin0 = world.ctrl.get(sid)!.coin;
+      const mon = world.state.monsters.get(orphanId)!;
+      dealMonsterDamage(world, orphanId, mon, sid, mon.maxHp * 2, false);
       budget = 100;
-      // KHÔNG có tin `ended` nào (trận thế giới KHÔNG chốt: sổ rỗng) -> KHÔNG trao thưởng trùm
       await sleep(300);
+      // (1) Kill ĐÃ đăng ký: quái biến khỏi state (`worldBossKilled` xóa dù là mồ côi)
+      expect(world.state.monsters.get(orphanId)).toBeUndefined();
+      // (2) Ưu tiên mất hơn nhân đôi: sổ rỗng -> KHÔNG chốt trận -> KHÔNG tin ended, KHÔNG trao thưởng (coin KHÔNG đổi)
       expect(h.msgs.some((m) => m.phase === "ended")).toBe(false);
-      expect(WorldRoomCls.hub.worldBoss.current).toBeNull();
+      expect(world.ctrl.get(sid)!.coin).toBe(coin0);
     } finally {
       fake = false;
     }
