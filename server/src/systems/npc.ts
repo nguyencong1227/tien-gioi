@@ -9,6 +9,7 @@ import {
   QUEST_BY_ID,
   TRADES,
   TRADE_BY_ID,
+  TRAN_PHAP,
   RECIPES,
   RECIPE_BY_ID,
   ITEM_BY_ID,
@@ -237,6 +238,9 @@ export function craft(w: World, sid: string, recipeId: unknown) {
   const rc = byId(RECIPE_BY_ID, recipeId);
   const r = rc && nearNpc(w, sid, rc.npcId);
   if (!rc || !r) return;
+  // Cờ trận pháp tắt thì trận bàn không dùng được: đừng lấy nguyên liệu và phí của người chơi để đổi lấy nó
+  if (!w.tranPhap && TRAN_PHAP.some((t) => t.itemId === rc.output.itemId))
+    return w.events.toast(sid, { text: "Trận pháp chưa mở.", tone: "bad" });
   const fee = craftFee(rc.coin);
   if (r.c.coin < fee) {
     return w.events.toast(sid, {
