@@ -80,6 +80,7 @@ export const EXPECTED_MESSAGE_TYPES = [
   "pickup",
   "dongPhu",
   "linhThu",
+  "tranPhap",
   "dropItem",
   "equip",
   "unequip",

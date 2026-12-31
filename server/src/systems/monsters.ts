@@ -22,6 +22,7 @@ import { isRanged, onHitEffectOf, rangedStep } from "./bolt";
 import { applyPlayerStatus } from "./status";
 import { tauntFor } from "./objects";
 import { isStunned, speedMult, weakened } from "./status-rules";
+import { tranSlow } from "./tran-phap";
 import { inMainRegion, squareFree, warmNav } from "./nav";
 import {
   EVADE_HOME_PX,
@@ -468,6 +469,7 @@ function updateMonster(w: World, id: string, m: Monster, mc: MonsterCtrl, dt: nu
 
   if (mc.boss) speed *= mc.boss.mv; // giai đoạn / cuồng nộ: nhanh hơn
   if (st !== undefined) speed = stunned ? 0 : speed * speedMult(st, w.now);
+  if (!def.boss && speed > 0) speed *= tranSlow(w, m.x, m.y); // khốn trận (mục 121 B5); trùm không bị
 
   // Không có mục tiêu: chỉ áp bước di chuyển mỗi WANDER_STRIDE tick (bước dài gấp WANDER_STRIDE lần)
   let stride = 1;

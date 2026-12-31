@@ -3,6 +3,7 @@
 import type { DongPhuRuntime } from "./systems/dong-phu";
 import type { DongPhuView, LinhThuPerk, LinhThuView } from "@tien-gioi/shared";
 import type { LinhThuRuntime } from "./systems/linh-thu";
+import type { TranPhapRuntime } from "./systems/tran-phap";
 import type {
   GameMap,
   SoulSocial,
@@ -42,6 +43,7 @@ import type {
   KyNgoOfferMsg,
   ThanThucSyncMsg,
   TheCucMsg,
+  TranZonesMsg,
   WorldBossMsg,
   FinalChoiceStateMsg,
   WardrobeMsg,
@@ -296,6 +298,8 @@ export interface WorldEvents {
   sys(text: string): void;
   /** Thế cục đang báo / diễn ra (`sid` null = cả phòng). */
   theCuc(sessionId: string | null, msg: TheCucMsg): void;
+  /** Ảnh chụp mọi trận pháp đang đứng (`sid` null = cả phòng). */
+  tranZones(sessionId: string | null, msg: TranZonesMsg): void;
   /** Chat toàn server. `titleId` = danh hiệu đang đeo của người nói (M9, `titleOf`), bỏ trống nếu không đeo; hệ thống không có người nói thì không truyền. */
   chat(from: string, text: string, titleId?: string): void;
   toast(sessionId: string, msg: ToastMsg): void;
@@ -402,6 +406,8 @@ export class World {
   dongPhu?: DongPhuRuntime;
   /** Linh thú (mục 121 B4): chỉ có khi cờ `LINH_THU` bật. */
   linhThu?: LinhThuRuntime;
+  /** Trận pháp (mục 121 B5): chỉ có khi cờ `TRAN_PHAP` bật. */
+  tranPhap?: TranPhapRuntime;
   /** Người đang được hộ thể (mục 33; hết hạn thì `tickNetGuard` gỡ): quái không nhắm, sát thương không vào. Kiểm `size > 0` trước (đường nóng của quái). */
   readonly shielded = new Set<string>();
   /** Số đo bảo vệ khi mất kết nối của phòng (`/metrics`): lần vào im lặng, lần tha chết do mạng. */
