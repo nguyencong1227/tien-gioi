@@ -163,6 +163,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:avatar8": 68, // #3147: trung vị 5 lượt CI only=avatar8,ct,npc-dt no_retry (51871761029 / 51872173509 / 51872537241 / 51872905251 / 51873266841): 67,3 s
   "e2e:ct": 34, // cùng 5 lượt: 33,8 s
   "e2e:npc-dt": 30, // cùng 5 lượt: 29,4 s
+  "e2e:dong-phu": 21, // #3580: trung vị 5 lượt CI only=dong-phu no_retry XANH (52892296360 / 52892318045 / 52894054102 / 52894073908 / 52895646014): 14,2 / 19,8 / 21,0 / 22,8 / 24,0 s (3 x lớn nhất = 72 s < 300)
 };
 
 /** Chi phí giả định (giây) cho kịch bản chưa có dòng trong `SCRIPT_COST_SEC`. */
