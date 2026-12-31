@@ -16,6 +16,7 @@ const to = (loai: LoaiTheCuc, w: number, h: number, nx: number, ny: number, coun
 /** Tên tệp ở `assets/the-cuc/` -> tờ. */
 export const TO_HINH = {
   "sat-khi": to("huyet_nguyet", 48, 30, 24, 20),
+  "trang-nuoc": to("huyet_nguyet", 64, 52, 32, 52),
   "day-den": to("le_hoi", 98, 72, 49, 72),
   "thap-den": to("le_hoi", 52, 106, 25, 106),
   "trong-hoi": to("le_hoi", 40, 48, 20, 48),

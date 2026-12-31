@@ -102,8 +102,8 @@ describe("gom lớp và nối vào cảnh", () => {
   it("`WorldScene`: nạp lười khi có tin, bước mỗi khung sau khi quái đã đặt chỗ, đổi phòng và đóng cảnh đều dọn", () => {
     const src = fs.readFileSync(new URL("../../scenes/WorldScene.ts", import.meta.url), "utf8");
     expect(src).toContain('import("../gfx/the-cuc/the-cuc-canh")');
-    expect(src).toMatch(/resetTheCuc\(\);\s+this\.vaoPhongLuc = this\.time\.now;\s+this\.theCucCanh\?\.vao\(this\.time\.now\);/); // prettier-ignore
-    expect(src).toMatch(/setTheCuc\(m\);\s+this\.napTheCucCanh\(\);/);
+    expect(src).toMatch(/resetTheCuc\(\);\s+veBieu\(null\);\s+this\.vaoPhongLuc = this\.time\.now;\s+this\.theCucCanh\?\.vao\(this\.time\.now\);/); // prettier-ignore
+    expect(src).toMatch(/setTheCuc\(m\);\s+veBieu\(theCucNow\(\)\);\s+this\.napTheCucCanh\(\);/);
     expect(src).toMatch(/ {2}update\(_t: number, deltaMs: number\) \{[^]*?this\.syncMonsters\(k\);[^]*?this\.stepTheCucCanh\(deltaMs\);[^]*?this\.syncBossBar\(this\.time\.now\);/); // prettier-ignore
     expect(src).toMatch(/SHUTDOWN, \(\) => \{[^]{0,400}this\.theCucCanh\?\.destroy\(\);/);
     expect(src).toMatch(

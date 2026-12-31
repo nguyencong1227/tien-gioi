@@ -803,7 +803,10 @@ function withCritters(byMap) {
 
 /** Hình thế cục (`TO_HINH` ở `gfx/the-cuc/to-hinh.ts`; test canh): loại -> tờ [tên, số khung]. */
 export const THE_CUC_TO = {
-  huyet_nguyet: [["sat-khi", 8]],
+  huyet_nguyet: [
+    ["sat-khi", 8],
+    ["trang-nuoc", 8],
+  ],
   le_hoi: [
     ["day-den", 8],
     ["thap-den", 8],

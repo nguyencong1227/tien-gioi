@@ -5,6 +5,7 @@ import {
   DEFAULT_MAP_ID,
   getMap,
   NPCS,
+  T,
   THE_CUC_EVENTS,
   TILE,
   type TheCucMsg,
@@ -16,6 +17,7 @@ import { decodePNG } from "../../../scripts/avatar/surface.mjs";
 import { THE_CUC_TO, theCucBytesByMap } from "../../../scripts/check-perf-budget.mjs";
 // @ts-expect-error tệp .mjs không có khai báo kiểu
 import { DICH, kiemGoi, TO } from "../../../scripts/the-cuc/dong-goi.mjs";
+import { VIEW_MAX_H, VIEW_MAX_W } from "../scale";
 import { boDatCan, CHO_DAT } from "./cho-dat";
 import {
   DO_BAY_DAT,
@@ -69,12 +71,12 @@ describe("gói hình thế cục", () => {
 });
 
 describe("chỗ đặt", () => {
-  it("sự kiện lễ hội / thú triều nào cũng có chỗ đặt, đủ các món của loại đó", () => {
-    const can = THE_CUC_EVENTS.filter((e) => e.loai === "le_hoi" || e.loai === "thu_trieu").map((e) => `${e.loai}:${e.mapId}`); // prettier-ignore
+  it("sự kiện lễ hội / thú triều / huyết nguyệt nào cũng có chỗ đặt, đủ các món của loại đó", () => {
+    const can = THE_CUC_EVENTS.filter((e) => e.loai !== "bao_vat").map((e) => `${e.loai}:${e.mapId}`); // prettier-ignore
     expect(Object.keys(CHO_DAT).sort()).toEqual([...new Set(can)].sort());
     for (const [k, bo] of Object.entries(CHO_DAT))
       expect([...new Set(bo.vat.map((d) => d.to))].sort(), k).toEqual(
-        TENS.filter((t) => TO_HINH[t].loai === k.split(":")[0]).sort(),
+        TENS.filter((t) => TO_HINH[t].loai === k.split(":")[0] && t !== "sat-khi").sort(),
       );
   });
 
@@ -108,7 +110,21 @@ describe("chỗ đặt", () => {
     expect(boDatCan(tin("le_hoi"), "lac_ha")).toBe("le_hoi:lac_ha");
     expect(boDatCan(tin("le_hoi"), "uy_van")).toBeNull();
     expect(boDatCan(tin("huyet_nguyet"), "lac_ha")).toBeNull();
+    expect(boDatCan(tin("huyet_nguyet", { mapId: "hac_phong" }), "hac_phong")).toBe("huyet_nguyet:hac_phong"); // prettier-ignore
     expect(boDatCan(null, "lac_ha")).toBeNull();
+  });
+
+  it("bóng trăng nằm trọn trên nước, không bao giờ thấy hai bóng trong một màn hình", () => {
+    const map = getMap("hac_phong")!;
+    const ds = CHO_DAT["huyet_nguyet:hac_phong"]!.vat;
+    const { w, h } = TO_HINH["trang-nuoc"];
+    for (const { x, y } of ds)
+      for (let a = -w; a <= w; a += 16)
+        for (let b = -h * 2; b <= 0; b += 13)
+          expect(map.tileAt(Math.floor((x * TILE + a) / TILE), Math.floor((y * TILE + b) / TILE)), `${x},${y}`).toBe(T.Water); // prettier-ignore
+    for (const [i, p] of ds.entries())
+      for (const q of ds.slice(i + 1))
+        expect(Math.abs(p.x - q.x) * TILE > VIEW_MAX_W + w * 2 || Math.abs(p.y - q.y) * TILE > VIEW_MAX_H + h * 2, `${p.x} / ${q.x}`).toBe(true); // prettier-ignore
   });
 });
 

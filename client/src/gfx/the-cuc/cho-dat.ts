@@ -1,5 +1,5 @@
 /**
- * Chỗ đặt đồ lễ hội và dấu báo thú triều (#3495; hình duyệt KC-40, KC-41). Đơn vị là Ô bản đồ, điểm chân của hình. Đặt tay theo từng trấn; chỉ là hình, không chặn đường.
+ * Chỗ đặt bóng trăng máu, đồ lễ hội và dấu báo thú triều (#3495; hình duyệt KC-38, KC-40, KC-41). Đơn vị là Ô bản đồ, điểm chân của hình. Đặt tay theo từng trấn; chỉ là hình, không chặn đường.
  * Sự kiện mới ở bản đồ khác phải thêm một mục ở đây (test đỏ nếu thiếu).
  */
 import type { TheCucMsg } from "@tien-gioi/shared";
@@ -60,6 +60,11 @@ export const CHO_DAT: Readonly<Record<string, BoDat>> = {
     hoa: [[39.4, 81.6], [41.6, 83.2], [38.6, 84.2], [42.4, 80.4], [81.4, 82.4], [82.2, 78.2]],
     den: [[55.4, 89], [60.4, 84.6], [68, 91.6], [73, 96.4], [54, 97], [64, 103]],
   }),
+  // Bóng trăng máu: mỗi hồ một bóng, xa nhau để không bao giờ thấy hai mặt trăng cùng lúc
+  "huyet_nguyet:hac_phong": {
+    vat: v("trang-nuoc", [[85, 68.1], [29, 17.1]], "nuoc"),
+    quang: [],
+  },
   "thu_trieu:lac_ha": {
     vat: [
       ...v("phong-hoa-dai", [[43, 62.6]]),

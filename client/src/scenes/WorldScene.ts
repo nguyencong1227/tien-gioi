@@ -10,6 +10,7 @@ import { fxTuLam } from "../gfx/fx/fx-variant";
 import { veVetChemGoc, veVetChemTuLam } from "../gfx/fx/vet-chem";
 import { KyNgoBox } from "../ky-ngo-ui";
 import { resetTheCuc, setTheCuc, theCucNow } from "../the-cuc-state";
+import { veBieu } from "../the-cuc-bieu";
 import type { TheCucCanh } from "../gfx/the-cuc/the-cuc-canh";
 import { DongPhuPanel } from "../dong-phu-ui";
 import {
@@ -4611,10 +4612,12 @@ export class WorldScene extends Phaser.Scene {
     this.room.send(DONG_PHU_MSG, { op: "state" });
     // Thế cục (mục 121 B2): giữ tin mới nhất; cửa hàng đang mở thì vẽ lại (quầy lễ mở / đóng)
     resetTheCuc();
+    veBieu(null);
     this.vaoPhongLuc = this.time.now;
     this.theCucCanh?.vao(this.time.now);
     reg(THE_CUC_MSG, (m: unknown) => {
       setTheCuc(m);
+      veBieu(theCucNow());
       this.napTheCucCanh();
       ui.refreshShop();
     });

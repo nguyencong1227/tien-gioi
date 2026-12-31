@@ -6,13 +6,14 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { decodePNG, Surface } from "../avatar/surface.mjs";
-import { HINH } from "./do-the-cuc.mjs";
+import { bieu, HINH } from "./do-the-cuc.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 export const DICH = path.join(ROOT, "client/public/assets/the-cuc");
 /** Tên tệp -> tên hình ở `HINH`, hộp cắt [x, y, rộng, cao] trong khung gốc và số khung. Hộp và số khung phải khớp `TO_HINH` ở `client/src/gfx/the-cuc/to-hinh.ts`. */
 export const TO = {
   "sat-khi": { hinh: "sat_khi", hop: [0, 14, 48, 30], so: 8 },
+  "trang-nuoc": { hinh: "trang_nuoc", hop: [10, 1, 64, 52], so: 8 },
   "day-den": { hinh: "day_den", hop: [1, 0, 98, 72], so: 8 },
   "thap-den": { hinh: "thap_den", hop: [7, 22, 52, 106], so: 8 },
   "trong-hoi": { hinh: "trong_hoi", hop: [4, 4, 40, 48], so: 8 },
@@ -27,9 +28,12 @@ export const TO = {
   "dau-chan": { hinh: "dau_chan", hop: [3, 9, 30, 46], so: 8 },
 };
 
+/** Bốn huy hiệu trong `bieu.png`, xếp ngang (hình của giao diện, không vào Phaser). Khớp `BIEU_O` ở `client/src/the-cuc-bieu.ts`. */
+export const BIEU = ["thu_trieu", "huyet_nguyet", "bao_vat", "le_hoi"];
+
 /** Dựng gói: tên tệp -> tờ. Hình tràn khỏi hộp cắt thì ném lỗi. */
 export function dungGoi() {
-  return new Map(
+  const goi = new Map(
     Object.entries(TO).map(([ten, { hinh, hop, so }]) => {
       const [hx, hy, w, h] = hop;
       const to = new Surface(w * so, h);
@@ -46,6 +50,9 @@ export function dungGoi() {
       return [`${ten}.png`, to];
     }),
   );
+  const to = new Surface(32 * BIEU.length, 32);
+  BIEU.forEach((loai, i) => to.blit(bieu(loai).s, i * 32, 0));
+  return goi.set("bieu.png", to);
 }
 
 export function ghiGoi(dich = DICH) {
