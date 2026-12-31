@@ -63,7 +63,11 @@ describe("sát khí", () => {
 
   it("chỉ quái thường đang thấy, ngang chân, dưới vùng báo đòn; hết thì trả bộ nhớ", async () => {
     const { scene, kho, khi } = canh();
-    const nap = vi.fn(async () => (kho.add(SAT_KHI_KEY), true));
+    const nap = vi.fn(async () => {
+      await Promise.resolve(); // hình về sau: trong lúc chờ không được xin lần nữa
+      kho.add(SAT_KHI_KEY);
+      return true;
+    });
     const l = new SatKhi(scene as never, nap as never);
     l.step(0, [quai(thuong, 1)], 0, false);
     expect(nap).not.toHaveBeenCalled();
@@ -121,8 +125,12 @@ describe("gom lớp và nối vào cảnh", () => {
     l.vao(10);
     l.step(k("le_hoi"));
     expect([khi().length, ims.size]).toEqual([0, 3]);
+    l.vao(20);
+    kho.add(SAT_KHI_KEY);
+    l.step(k("huyet_nguyet"));
+    expect(khi()).toHaveLength(1);
     l.destroy();
-    expect(ims.size).toBe(0);
+    expect([ims.size, kho.size]).toEqual([0, 0]);
   });
 
   it("`WorldScene`: nạp lười khi có tin, bước mỗi khung sau khi quái đã đặt chỗ, đổi phòng và đóng cảnh đều dọn", () => {
