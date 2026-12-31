@@ -32,8 +32,76 @@ export interface LinhThuDef {
   perk: LinhThuPerk;
 }
 
-/** Bảng loài. Rỗng cho tới khi có dữ liệu (vật phẩm trứng / thức ăn) đã mô phỏng. */
-export const LINH_THU: readonly LinhThuDef[] = [];
+/**
+ * Bảng sáu loài linh thú đầu (mục 121 B4, #3599): tên / mô tả lấy nguyên văn từ bản sao Vạn Kiếp
+ * (`enemies/yeu_thu/linh_thu_tien_hoa.yaml` + `tay_tho.yaml`, bỏ chữ Hán — đã là tiếng Việt), mỗi mục
+ * một dòng ở `docs/NGUON_NOI_DUNG.md` mục 3. Trứng là sáu vật phẩm mới (`trung_*`); thức ăn là thảo dược
+ * ĐÃ CÓ (`nam_chi_do` rarity 0 cho loài cảnh giới 0, `sam` rarity 1 cho loài cảnh giới 1) — không cần icon
+ * mới. CHƯA có nguồn rơi / bán trứng (lát sau #3600, sau khi D mô phỏng).
+ *
+ * `hatchHours` (giờ thật 1-48): loài thường (canh 0) nở nhanh, loài canh 1 chậm hơn một chút.
+ * `perk` chia bốn loại, mỗi loài nêu lý do:
+ *   - `nhat_do` (nhặt giúp, không buff): Bạch Linh Hồ (hồ ly nhanh, chạy trước nhặt đồ), Thanh Ngọc Linh Xà (rắn luồn nước/cỏ đi lấy).
+ *   - `roi_do` (rơi đồ): Kim Mao Thử (chuột gom của, tìm thấy nhiều đồ hơn).
+ *   - `tu_vi` (tu vi): Ngân Nguyệt Ấu Lang (sức bền sói), Bạch Hạc Linh (hạc tĩnh, dưỡng sức).
+ *   - `hoi_phuc` (hồi phục): Bạch Văn Ấu Hổ (sinh lực hổ).
+ */
+export const LINH_THU: readonly LinhThuDef[] = [
+  {
+    id: "bach_linh_ho",
+    name: "Bạch Linh Hồ",
+    desc: "Hồ ly nhỏ lông trắng muốt, chóp đuôi phớt hồng như vừa nhúng son, mắt màu hổ phách. Đêm tối hai mắt nó sáng như hai đốm lửa nhỏ.",
+    eggItemId: "trung_bach_linh_ho",
+    hatchHours: 12,
+    feedItemId: "sam",
+    perk: "nhat_do",
+  },
+  {
+    id: "kim_mao_thu",
+    name: "Kim Mao Thử",
+    desc: "Chuột nhắt lông vàng óng như rắc kim nhũ, đuôi dài gấp đôi thân. Hai má lúc nào cũng phồng, nhả ra toàn mạt đồng, hạt bạc.",
+    eggItemId: "trung_kim_mao_thu",
+    hatchHours: 6,
+    feedItemId: "nam_chi_do",
+    perk: "roi_do",
+  },
+  {
+    id: "ngan_nguyet_au_lang",
+    name: "Ngân Nguyệt Ấu Lang",
+    desc: "Sói con lông bạc, giữa trán có vệt trắng cong như trăng non. Chân còn vụng, nhưng đêm trăng tròn nó tự ngửa cổ tập hú.",
+    eggItemId: "trung_ngan_nguyet_au_lang",
+    hatchHours: 14,
+    feedItemId: "sam",
+    perk: "tu_vi",
+  },
+  {
+    id: "bach_van_au_ho",
+    name: "Bạch Văn Ấu Hổ",
+    desc: "Hổ con lông trắng vằn đen, to bằng con mèo nhà, móng chưa cứng đã thích vồ. Gầm lên vẫn ra tiếng meo, nhưng chó cả làng nghe thấy đều cụp đuôi.",
+    eggItemId: "trung_bach_van_au_ho",
+    hatchHours: 8,
+    feedItemId: "nam_chi_do",
+    perk: "hoi_phuc",
+  },
+  {
+    id: "thanh_ngoc_linh_xa",
+    name: "Thanh Ngọc Linh Xà",
+    desc: "Rắn nhỏ xanh trong như ngọc bích, dài chừng một sải tay, trên đầu nhô hai u nhỏ như sừng sắp mọc. Nó hay nằm trên đá ven suối nghe tiếng nước.",
+    eggItemId: "trung_thanh_ngoc_linh_xa",
+    hatchHours: 16,
+    feedItemId: "sam",
+    perk: "nhat_do",
+  },
+  {
+    id: "bach_hac_linh",
+    name: "Bạch Hạc Linh",
+    desc: "Lông trắng như tuyết đọng, cổ dài, một chân co lại giữa bãi đá. Người Đại Ung thấy nó thì chắp tay; ai ra tay phải tự gánh lấy.",
+    eggItemId: "trung_bach_hac",
+    hatchHours: 20,
+    feedItemId: "sam",
+    perk: "tu_vi",
+  },
+];
 
 /** Hồ sơ linh thú; chưa có gì thì là hồ sơ rỗng. */
 export interface LinhThuRecord {
