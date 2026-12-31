@@ -10390,3 +10390,58 @@ body.in-arena .boss-bar {
   border-color: #6b7080;
   background: transparent;
 }
+
+/* Bảng Động phủ (mục 121 B3) */
+.dong-phu-box {
+  position: fixed;
+  top: max(72px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 29;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 24px));
+  max-height: 65vh;
+  padding: 12px;
+  border: 1px solid #b89b5e;
+  border-radius: 10px;
+  background: #1d222e;
+  color: #e8e6df;
+  font-size: 14px;
+}
+.dong-phu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dong-phu-title {
+  margin: 0;
+  font-size: 16px;
+  color: #ffd98a;
+}
+.dong-phu-body {
+  overflow-y: auto;
+  min-height: 0;
+}
+.dong-phu-plot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.dong-phu-seeds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dong-phu-box button {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid #b89b5e;
+  border-radius: 8px;
+  background: #2b3242;
+  color: inherit;
+  font: inherit;
+}

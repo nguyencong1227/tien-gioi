@@ -9,6 +9,7 @@ import { shakeCamera } from "../gfx/fx/shake";
 import { fxTuLam } from "../gfx/fx/fx-variant";
 import { veVetChemGoc, veVetChemTuLam } from "../gfx/fx/vet-chem";
 import { KyNgoBox } from "../ky-ngo-ui";
+import { DongPhuPanel } from "../dong-phu-ui";
 import {
   PIP_ROW_Y,
   PIP_ROW_Y_BOSS,
@@ -303,6 +304,7 @@ import {
   DUEL_MSG,
   AMBUSH_MSG,
   KY_NGO_MSG,
+  DONG_PHU_MSG,
   FINAL_CHOICE_MSG,
   type FinalChoiceId,
   type FinalChoiceMsg,
@@ -3401,6 +3403,8 @@ export class WorldScene extends Phaser.Scene {
   /** Hộp kỳ ngộ dọc đường (mục 121 B1). */
   private kyNgoBox = new KyNgoBox((m) => this.sendAmbush(KY_NGO_MSG.choose, m));
 
+  private dongPhu = new DongPhuPanel((m) => this.sendAmbush(DONG_PHU_MSG, m));
+
   private sendAmbush(type: string, msg: unknown): boolean {
     if (this.isReconnecting) return false;
     this.room.send(type, msg);
@@ -4565,6 +4569,10 @@ export class WorldScene extends Phaser.Scene {
     // Gặp chặn đường (mục 52, CD7): hộp thoại + kết cục; gửi lại cùng `id` sau nối lại là bản CẬP NHẬT (`ui.onAmbushOffer` tự phân biệt)
     this.kyNgoBox.hide(); // phòng mới: hộp của phòng cũ không còn hiệu lực (nối lại thì máy chủ gửi lại)
     reg(KY_NGO_MSG.offer, (m: unknown) => this.kyNgoBox.on(m));
+    // Động phủ (mục 121 B3): hỏi một lần khi vào phòng; cờ tắt thì máy chủ im lặng, nút không hiện
+    this.dongPhu.reset();
+    reg(DONG_PHU_MSG, (m: unknown) => this.dongPhu.on(m));
+    this.room.send(DONG_PHU_MSG, { op: "state" });
     reg(AMBUSH_MSG.offer, (m: unknown) => ui.onAmbushOffer(m));
     reg(AMBUSH_MSG.end, (m: unknown) => ui.onAmbushEnd(m));
     reg(AMBUSH_MSG.state, (m: unknown) => ui.onAmbushState(m)); // đấu trường: mỗi giây `{ msLeft, giá giữa trận }`

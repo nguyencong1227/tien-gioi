@@ -1,0 +1,125 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { DONG_PHU_PRICE, LINH_DUOC, type DongPhuRequest } from "@tien-gioi/shared";
+import { DongPhuPanel, dongPhuWait, parseDongPhuView } from "./dong-phu-ui";
+
+const SERVER_NOW = 1_800_000_000_000;
+const H = 3_600_000;
+const herb = LINH_DUOC[0]!;
+
+/** DOM giả đủ dùng cho bảng (repo không cài jsdom). */
+class Node {
+  id = "";
+  className = "";
+  textContent = "";
+  onclick?: () => void;
+  kids: Node[] = [];
+  parent?: Node;
+  setAttribute() {}
+  addEventListener() {}
+  focus() {}
+  contains() {
+    return false;
+  }
+  append(...n: Node[]) {
+    for (const k of n) k.parent = this;
+    this.kids.push(...n);
+  }
+  replaceChildren(...n: Node[]) {
+    this.kids = [];
+    this.append(...n);
+  }
+  remove() {
+    if (this.parent) this.parent.kids = this.parent.kids.filter((k) => k !== this);
+  }
+  all(): Node[] {
+    return [this, ...this.kids.flatMap((k) => k.all())];
+  }
+}
+
+function setup() {
+  const body = new Node();
+  const menu = new Node();
+  menu.id = "hud-menu-items";
+  body.append(menu);
+  const doc = {
+    body,
+    createElement: () => new Node(),
+    getElementById: (id: string) => body.all().find((n) => n.id === id) ?? null,
+  } as unknown as Document;
+  const sent: DongPhuRequest[] = [];
+  // máy người chơi chạy CHẬM một ngày so với máy chủ
+  const panel = new DongPhuPanel(
+    (m) => (sent.push(m), true),
+    doc,
+    () => SERVER_NOW - 24 * H,
+  );
+  const buttons = () => body.all().filter((n) => n.id === "btn-dong-phu");
+  const btn = () => buttons()[0];
+  const acts = () => body.all().filter((n) => n.className === "dong-phu-act");
+  const text = () =>
+    body
+      .all()
+      .map((n) => n.textContent)
+      .join(" ");
+  return { panel, sent, btn, buttons, acts, text };
+}
+let current: DongPhuPanel | null = null;
+afterEach(() => current?.reset());
+
+describe("bảng động phủ", () => {
+  it("chỉ hiện nút khi máy chủ trả view; reset thì gỡ", () => {
+    const s = setup();
+    current = s.panel;
+    s.panel.on({ owned: true });
+    expect(s.btn()).toBeUndefined();
+    const view = { owned: false, plots: [], harvestLeft: 0, now: SERVER_NOW };
+    s.panel.on(view);
+    s.panel.on(view);
+    expect(s.buttons()).toHaveLength(1);
+    s.panel.reset();
+    expect(s.btn()).toBeUndefined();
+  });
+
+  it("chưa mở: hiện giá và gửi `open`", () => {
+    const s = setup();
+    current = s.panel;
+    s.panel.on({ owned: false, plots: [], harvestLeft: 0, now: SERVER_NOW });
+    s.btn()!.onclick!();
+    expect(s.text()).toContain(String(DONG_PHU_PRICE));
+    s.acts()[0]!.onclick!();
+    expect(s.sent).toEqual([{ op: "state" }, { op: "open" }]);
+  });
+
+  it("đếm theo giờ máy chủ: chỉ luống chín mới có nút Thu, luống trống gieo đúng hạt", () => {
+    const s = setup();
+    current = s.panel;
+    s.panel.on({
+      owned: true,
+      harvestLeft: 8,
+      now: SERVER_NOW,
+      plots: [
+        { herbId: herb.id, ripeAt: SERVER_NOW - 1 },
+        { herbId: herb.id, ripeAt: SERVER_NOW + 2 * H },
+        null,
+        null,
+      ],
+    });
+    s.btn()!.onclick!();
+    const thu = s.acts().filter((b) => b.textContent === "Thu");
+    expect(thu).toHaveLength(1);
+    thu[0]!.onclick!();
+    expect(s.sent.at(-1)).toEqual({ op: "harvest", plot: 0 });
+    expect(s.text()).toContain("còn 2 giờ 00 phút");
+    s.acts()[1]!.onclick!(); // nút hạt đầu tiên của luống 3
+    expect(s.sent.at(-1)).toEqual({ op: "plant", plot: 2, herbId: herb.id });
+  });
+
+  it("tin sai dạng bị bỏ; thời gian chờ không bao giờ là 0 phút", () => {
+    expect(parseDongPhuView(null)).toBeNull();
+    expect(parseDongPhuView({ owned: true, plots: [], harvestLeft: 1 })).toBeNull();
+    expect(
+      parseDongPhuView({ owned: true, plots: [{ herbId: 1 }], harvestLeft: 1, now: 1 })!.plots,
+    ).toEqual([null]);
+    expect(dongPhuWait(1)).toBe("1 phút");
+  });
+});
