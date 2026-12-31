@@ -13,6 +13,8 @@ import { resetTheCuc, setTheCuc } from "../the-cuc-state";
 import { TranZones } from "../gfx/tran-phap/tran-zones";
 import type { TranLayer } from "../gfx/tran-phap/tran-layer";
 import { DongPhuPanel } from "../dong-phu-ui";
+import { setTranLive } from "../tran-phap-state";
+import { LinhThuPanel } from "../linh-thu-ui";
 import {
   PIP_ROW_Y,
   PIP_ROW_Y_BOSS,
@@ -308,6 +310,7 @@ import {
   AMBUSH_MSG,
   KY_NGO_MSG,
   DONG_PHU_MSG,
+  LINH_THU_MSG,
   THE_CUC_MSG,
   TRAN_PHAP_ZONES_MSG,
   FINAL_CHOICE_MSG,
@@ -414,6 +417,7 @@ import { BAR_SLOTS, SkillTracker, aimMode, blockedToast, slotView } from "../ski
 import { SkillBarDom } from "../skill-bar-dom";
 import { StatusBadgesDom, badgeViews } from "../status-badges";
 import { craftBuffNames, travelConfirmText, useSuccessText } from "../craft-buff";
+import { useRequest } from "../item-use";
 import { breakthroughPlan, samePlan } from "../act-confirm";
 import { shouldCloseModalsWhileDead } from "../dead-modals";
 import {
@@ -1355,10 +1359,11 @@ export class WorldScene extends Phaser.Scene {
     this.scale.on("resize", this.applyCameraFrame, this);
 
     ui.init({
-      onUse: (slot) => {
+      onUse: (slot, itemId) => {
         if (this.isReconnecting) return;
         this.lastUseAt = performance.now();
-        this.room.send("useItem", { slot });
+        const req = useRequest(slot, itemId);
+        this.room.send(req.type, req.payload);
       },
       onEquip: (slot) => !this.isReconnecting && this.room.send("equip", { slot }),
       onUnequip: (slot) => !this.isReconnecting && this.room.send("unequip", { slot }),
@@ -3427,6 +3432,7 @@ export class WorldScene extends Phaser.Scene {
   private kyNgoBox = new KyNgoBox((m) => this.sendAmbush(KY_NGO_MSG.choose, m));
 
   private dongPhu = new DongPhuPanel((m) => this.sendAmbush(DONG_PHU_MSG, m));
+  private linhThu = new LinhThuPanel((m) => this.sendAmbush(LINH_THU_MSG, m));
 
   private sendAmbush(type: string, msg: unknown): boolean {
     if (this.isReconnecting) return false;
@@ -4525,6 +4531,7 @@ export class WorldScene extends Phaser.Scene {
     reg(WAYPOINT_MSG.list, (m: WaypointListMsg) => (this.waypointIds = m.ids));
     reg("inv", (m: InvMsg) => {
       ui.onInv(m);
+      this.linhThu.onInv(m.slots);
       if (!m.gained?.length || this.time.now - this.pickedAt > PICKUP_WINDOW_MS) return;
       const id = pickupMoment(m.gained);
       if (id) this.playPlayerMoment(id, this.sid);
@@ -4596,6 +4603,11 @@ export class WorldScene extends Phaser.Scene {
     this.dongPhu.reset();
     reg(DONG_PHU_MSG, (m: unknown) => this.dongPhu.on(m));
     this.room.send(DONG_PHU_MSG, { op: "state" });
+    // Linh thú (mục 121 B4): cũng hỏi một lần; cờ `LINH_THU` tắt thì nút không hiện
+    setTranLive(false);
+    this.linhThu.reset();
+    reg(LINH_THU_MSG, (m: unknown) => this.linhThu.on(m));
+    this.room.send(LINH_THU_MSG, { op: "state" });
     // Thế cục (mục 121 B2): giữ tin mới nhất; cửa hàng đang mở thì vẽ lại (quầy lễ mở / đóng)
     resetTheCuc();
     reg(THE_CUC_MSG, (m: unknown) => {
@@ -4605,8 +4617,10 @@ export class WorldScene extends Phaser.Scene {
     // Trận pháp (mục 121 B5): ảnh chụp mọi trận trong phòng; phòng không có trận thì máy chủ không gửi nên phải tự xoá sổ
     this.tranZones.reset(this.time.now);
     reg(TRAN_PHAP_ZONES_MSG, (m: unknown) => {
+      setTranLive(true); // chỉ MỘT chỗ nghe loại tin này: `handlers` giữ một hàm mỗi loại
       this.tranZones.nhan(m, this.time.now);
-      this.napTranLayer();
+      // máy chủ bật trận pháp gửi cả danh sách rỗng lúc vào phòng: chưa có trận thì chưa tải gì
+      if (!this.tranZones.conHan(this.time.now).next().done) this.napTranLayer();
     });
     reg(AMBUSH_MSG.offer, (m: unknown) => ui.onAmbushOffer(m));
     reg(AMBUSH_MSG.end, (m: unknown) => ui.onAmbushEnd(m));

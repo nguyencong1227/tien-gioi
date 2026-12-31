@@ -16,6 +16,7 @@ import {
   TRADES,
 } from "./index";
 import { OWNER_GEAR_ITEMS } from "./owner-gear";
+import { LINH_THU } from "./linh-thu";
 import { AuditTables, NGOAI_LE, Source, consumedBy, orphans, sourcesOf } from "./item-sources";
 
 // Các hàm thuần `Source` / `AuditTables` / `sourcesOf` / `consumedBy` / `NGOAI_LE` / `orphans` đã dời sang
@@ -253,5 +254,44 @@ describe("itemSourceViolations: bắt đủ 4 lớp lỗi (dữ liệu giả)", 
       },
     });
     expect(v.some((m) => m.includes("TOWER reward") && m.includes("rac"))).toBe(true);
+  });
+});
+
+// Trứng linh thú (#3599): chưa có nguồn rơi / bán (việc sau #3600) nhưng cơ chế ẤP tiêu thụ → KHÔNG là nguyên liệu chết.
+describe("trứng linh thú (#3599): được cơ chế ấp tiêu thụ, KHÔNG là nguyên liệu chết", () => {
+  it("mọi trứng thật có nguồn tiêu thụ `linh_thu`; dữ liệu thật KHÔNG báo trứng là nguyên liệu chết", () => {
+    for (const id of LINH_THU.map((d) => d.eggItemId))
+      expect(consumedBy(id).includes("linh_thu"), `trứng ${id} phải được cơ chế ấp tiêu thụ`).toBe(
+        true,
+      );
+    // itemSourceViolations THẬT: trứng vẫn mồ côi (chưa nguồn — được NGOAI_LE miễn), nhưng KHÔNG là nguyên liệu chết.
+    const v = itemSourceViolations();
+    expect(
+      v.some((m) => m.includes("nguyên liệu chết")),
+      `KHÔNG được báo trứng là nguyên liệu chết: ${v.filter((m) => m.includes("chết")).join("; ")}`,
+    ).toBe(false);
+  });
+
+  it("bảng giả: trứng đăng ký linhThuEggs được miễn luật nguyên liệu chết; món KHÔNG đăng ký vẫn bị báo", () => {
+    const items = [
+      { id: "trung_gia", type: "material" },
+      { id: "vat_chet", type: "material" },
+    ];
+    const tables: Partial<AuditTables> = {
+      drops: {},
+      shops: [],
+      recipes: [],
+      quests: [],
+      trades: [],
+      dungeons: [],
+      sectShop: [],
+      sectQuests: [],
+      keepsakes: [],
+      linhThuEggs: ["trung_gia"],
+    };
+    expect(consumedBy("trung_gia", tables)).toEqual(["linh_thu"]);
+    const v = itemSourceViolations({ items, tables, ownerGear: [] });
+    expect(v.some((m) => m.includes("nguyên liệu chết: vat_chet"))).toBe(true); // KHÔNG đăng ký → vẫn chết
+    expect(v.some((m) => m.includes("nguyên liệu chết: trung_gia"))).toBe(false); // đăng ký → khỏi chết
   });
 });

@@ -18,7 +18,11 @@ import {
   sellPrice,
   statusDescMatches,
   statusOf,
+  TRAN_PHAP,
 } from "./index";
+
+/** Ba trận bàn (đầu ra của `TRAN_BAN_RECIPES` ở Bàn phù) — TÁCH khỏi phù để KHÔNG áp luật phù cho trận bàn (#3611). */
+const TRAN_BAN_ITEM_IDS = new Set(TRAN_PHAP.map((t) => t.itemId));
 
 /** Mười sáu phù tăng sát thương hệ (`amp_<hệ>`), theo bậc tăng dần: LK / TC / KD / NA. Đợt 2 (#2027) thêm năm hệ còn thiếu
  * (thủy / băng / thổ / phong / âm) ở bậc LK -> TC; đợt 3 (#2027) thêm thủy / băng / âm ở bậc KD -> NA. */
@@ -132,12 +136,16 @@ describe("mười bảy phù (Bàn phù chế)", () => {
 });
 
 describe("công thức Bàn phù (lao_phu)", () => {
-  const recipes = RECIPES.filter((r) => r.npcId === "lao_phu");
+  // TÁCH trận bàn ra (#3611): Bàn phù còn chế ba trận bàn (`TRAN_BAN_RECIPES`), KHÔNG phải phù — luật phù (band cảnh
+  // giới / effect / đếm số) CHỈ áp cho phù; trận bàn do khối "công thức trận bàn" dưới kiểm theo bảng `TRAN_PHAP`.
+  const recipes = RECIPES.filter(
+    (r) => r.npcId === "lao_phu" && !TRAN_BAN_ITEM_IDS.has(r.output.itemId),
+  );
   const droppable = new Set<string>();
   for (const entries of Object.values(DROP_TABLES))
     for (const e of entries) droppable.add(e.itemId);
 
-  it("có đúng hai mươi lăm công thức (17 phù + 4 công thức THAY THẾ Hồ tộc + 4 THAY THẾ Xà tộc, cùng đầu ra), mỗi đầu ra là MỘT trong mười bảy phù", () => {
+  it("có đúng hai mươi lăm công thức phù (17 phù + 4 công thức THAY THẾ Hồ tộc + 4 THAY THẾ Xà tộc, cùng đầu ra), mỗi đầu ra là MỘT trong mười bảy phù", () => {
     expect(recipes, `số công thức=${recipes.length}`).toHaveLength(25);
     for (const r of recipes) expect(PHU_IDS).toContain(r.output.itemId);
   });
@@ -186,6 +194,59 @@ describe("công thức Bàn phù (lao_phu)", () => {
   });
 });
 
+// Trận pháp (nghề thứ ba, mục 121 B5, #3611 — PHƯƠNG ÁN 2: tái dụng Bàn phù). Ba công thức chế ba trận bàn ở `lao_phu`;
+// luật phù KHÔNG áp (trận bàn không phân cảnh giới, không có effect `status`). Kiểm theo bảng `TRAN_PHAP`: đủ ba trận,
+// mỗi loại một, đầu ra khớp `itemId` trận, nguyên liệu rơi được, phí hợp lệ; ba trận bàn là consumable, KHÔNG bán được.
+describe("công thức trận bàn (lao_phu, #3611)", () => {
+  const recipes = RECIPES.filter(
+    (r) => r.npcId === "lao_phu" && TRAN_BAN_ITEM_IDS.has(r.output.itemId),
+  );
+  const droppable = new Set<string>();
+  for (const entries of Object.values(DROP_TABLES))
+    for (const e of entries) droppable.add(e.itemId);
+  const tranBanItems = TRAN_PHAP.map((t) => ITEM_BY_ID[t.itemId]!);
+
+  it("đủ ba công thức, mỗi loại trận MỘT, đầu ra khớp `itemId` của trận trong `TRAN_PHAP`", () => {
+    expect(recipes, `số công thức trận=${recipes.length}`).toHaveLength(3);
+    for (const t of TRAN_PHAP) {
+      const rec = recipes.find((r) => r.output.itemId === t.itemId);
+      expect(rec, `${t.id}: KHÔNG có công thức ra ${t.itemId}`).toBeDefined();
+      expect(rec!.npcId).toBe("lao_phu");
+    }
+    // Mỗi loại trận một cái (không trùng loai)
+    expect(new Set(TRAN_PHAP.map((t) => t.loai)).size).toBe(TRAN_PHAP.length);
+  });
+
+  it("mọi nguyên liệu tồn tại và có nguồn rơi từ quái; số lượng vừa một ô túi", () => {
+    for (const r of recipes)
+      for (const inp of r.inputs) {
+        expect(ITEM_BY_ID[inp.itemId], `${r.id}: nguyên liệu ${inp.itemId}`).toBeDefined();
+        expect(droppable.has(inp.itemId), `${r.id}: ${inp.itemId} không rơi từ quái nào`).toBe(
+          true,
+        );
+        expect(inp.qty, `${r.id}:${inp.itemId}`).toBeGreaterThan(0);
+        expect(inp.qty, `${r.id}:${inp.itemId}`).toBeLessThanOrEqual(ITEM_BY_ID[inp.itemId].stack);
+      }
+  });
+
+  it("phí `coin` số nguyên dương <= COIN_CAP", () => {
+    for (const r of recipes) {
+      expect(Number.isInteger(r.coin), r.id).toBe(true);
+      expect(r.coin, r.id).toBeGreaterThan(0);
+      expect(r.coin, r.id).toBeLessThanOrEqual(COIN_CAP);
+    }
+  });
+
+  it("ba trận bàn: consumable, stack >= 1, KHÔNG có trong ITEM_VALUE, sellPrice 0 (đồ tự chế không bán)", () => {
+    for (const it of tranBanItems) {
+      expect(it.type, it.id).toBe("consumable");
+      expect(it.stack, it.id).toBeGreaterThan(0);
+      expect(Object.prototype.hasOwnProperty.call(ITEM_VALUE, it.id), it.id).toBe(false);
+      expect(sellPrice(it.id), it.id).toBe(0);
+    }
+  });
+});
+
 // ĐỘT BIẾN ĐỎ (issue #817 "Test cần có": >= 6): sáu luật dưới đây KHÓA dữ liệu thật — Dã tự chạy đột biến
 // (mutate dữ liệu -> test ĐỎ -> `git checkout --` phục hồi) trước khi commit, kết quả dán PR. Mỗi luật tương
 // ứng một đột biến trong mục "Test cần có"; nếu ai sửa dữ liệu sai luật, test này sẽ đỏ. Luật nguyên liệu band
@@ -219,7 +280,9 @@ describe("luật khoá dữ liệu phù (#817)", () => {
     const droppable = new Set<string>();
     for (const entries of Object.values(DROP_TABLES))
       for (const e of entries) droppable.add(e.itemId);
-    for (const r of RECIPES.filter((x) => x.npcId === "lao_phu"))
+    for (const r of RECIPES.filter(
+      (x) => x.npcId === "lao_phu" && !TRAN_BAN_ITEM_IDS.has(x.output.itemId),
+    ))
       for (const inp of r.inputs) {
         expect(ITEM_BY_ID[inp.itemId], `${r.id}:${inp.itemId}`).toBeDefined();
         expect(droppable.has(inp.itemId), `${r.id}:${inp.itemId} phải có nguồn rơi`).toBe(true);

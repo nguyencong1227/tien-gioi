@@ -132,6 +132,14 @@ export const ITEM_VALUE: Record<string, number> = {
   linh_xa_chau: 160,
   // Xà Quân Nghịch Lân: vật chứng nhiệm vụ, giá trị 0 = KHÔNG bán được (như van_tuong_ho_dien); ITEM_VALUE vẫn KHAI khoá (currency.test.ts + data-integrity.test.ts).
   xa_quan_nghich_lan: 0,
+  // Sáu trứng linh thú (mục 121 B4, #3599): giá trị 0 = KHÔNG bán được (sellPrice 0), nguồn rơi / bán là việc sau #3600 —
+  // tiền lệ van_tuong_ho_dien / xa_quan_nghich_lan (ITEM_VALUE vẫn KHAI khoá, giá >= 0; currency.test.ts + data-integrity.test.ts bắt mọi vật phẩm đều có khoá).
+  trung_bach_linh_ho: 0,
+  trung_kim_mao_thu: 0,
+  trung_ngan_nguyet_au_lang: 0,
+  trung_bach_van_au_ho: 0,
+  trung_thanh_ngoc_linh_xa: 0,
+  trung_bach_hac: 0,
   // Nguyên liệu Hùng tộc (#2526 lát Hùng-A3): giá ĐÚNG BẰNG nguyên liệu Hàn Vân cùng nhịp (tượng cốt / độc tước nang)
   hung_bi: 180,
   hung_dam: 270,

@@ -18,6 +18,18 @@ describe("nối trận pháp vào cảnh", () => {
     expect(src.indexOf("this.tranZones.reset(")).toBeLessThan(src.indexOf("replayEarlyMessages(this.room, handlers)")); // prettier-ignore
   });
 
+  it("một chỗ nghe DUY NHẤT cho tin trận: vừa báo trận pháp đang bật (công thức), vừa vẽ; danh sách rỗng thì chưa tải hình", () => {
+    expect(src.match(/reg\(TRAN_PHAP_ZONES_MSG,/g)).toHaveLength(1);
+    const nghe = doan("reg(TRAN_PHAP_ZONES_MSG,", "reg(AMBUSH_MSG.offer");
+    expect(nghe).toContain("setTranLive(true);");
+    expect(nghe).toContain(
+      "if (!this.tranZones.conHan(this.time.now).next().done) this.napTranLayer();",
+    );
+    expect(src.indexOf("setTranLive(false);")).toBeLessThan(
+      src.indexOf("reg(TRAN_PHAP_ZONES_MSG,"),
+    );
+  });
+
   it("mỗi khung hình gọi `step` với bậc, giảm chuyển động và vị trí của mình", () => {
     expect(doan("  update(_t: number, deltaMs: number) {", "this.syncBossBar(this.time.now);")).toContain(
       "this.tranLayer.step(this.time.now, q.tier, q.reducedMotion, this.predX, this.predY);",

@@ -1,10 +1,18 @@
 // Dịch chuyển trong bản đồ (mục 131, shared/src/waypoint.ts): mở điểm khi đi tới gần, kiểm và thực hiện dịch chuyển.
-import { WAYPOINT_CALM_MS, WAYPOINT_USE_PX, type WaypointDef } from "@tien-gioi/shared";
+import {
+  PLAYER_RADIUS,
+  WAYPOINT_CALM_MS,
+  WAYPOINT_USE_PX,
+  type WaypointDef,
+} from "@tien-gioi/shared";
 import type { Player } from "../schema";
 import type { PlayerCtrl, World } from "../world";
 import { forgetTarget } from "./monsters";
 import { syncPublicPos } from "./movement";
 import { isStunned } from "./status-rules";
+
+/** Trụ của điểm đứng đúng tâm và che người: cho tới nơi lệch về phía nam (vẫn trên mặt bệ, trong tầm dùng). */
+const ARRIVE_DY = 24;
 
 /** Id đã lưu (hồ sơ cũ / sửa tay có thể chứa rác). */
 function saved(c: PlayerCtrl): readonly string[] {
@@ -59,7 +67,8 @@ export function useWaypoint(w: World, sid: string, id: unknown): boolean {
   const wait = Math.max(c.lastHitAt, c.lastDealtAt ?? -Infinity) + WAYPOINT_CALM_MS - w.now;
   if (wait > 0) return deny(`Còn giao chiến, ${Math.ceil(wait / 1000)} giây nữa mới dịch chuyển.`);
   p.x = to.x;
-  p.y = to.y;
+  const south = to.y + ARRIVE_DY;
+  p.y = w.map.circleBlocked(to.x, south, PLAYER_RADIUS) ? to.y : south;
   syncPublicPos(p); // dịch chuyển tức thời: người khác thấy ngay
   p.meditating = false;
   c.inputs.length = 0;
