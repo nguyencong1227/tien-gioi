@@ -6,6 +6,7 @@ import {
   REALMS,
   SKILLS_M7,
   STATUSES,
+  TRAN_PHAP,
   TRAN_PHAP_MSG,
   bookIdOf,
   realmLabel,
