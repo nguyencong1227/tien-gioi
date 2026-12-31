@@ -46,7 +46,7 @@ export interface OKhung {
 export const tenKhung = (id: string, dt: DongTacThu, huong: HuongThu, i: number): string =>
   `${id}:${dt}:${huong}:${i}`;
 
-/** Chỗ của từng khung trên tờ. `nua`: chỉ giữ khung chẵn (bậc Thấp, Vừa). */
+/** Chỗ của từng khung trên tờ. `nua` (bậc Thấp, Vừa): một khung nghỉ và các khung đi chẵn. */
 export function boCuc(nua: boolean): { w: number; h: number; o: OKhung[] } {
   const o: OKhung[] = [];
   let [w, y] = [0, 0];
@@ -57,6 +57,7 @@ export function boCuc(nua: boolean): { w: number; h: number; o: OKhung[] } {
       for (let k = 0; k < MOI_HUONG; k += nua ? 2 : 1) {
         const dt: DongTacThu = k < SO_KHUNG.nghi ? "nghi" : "di";
         const i = dt === "nghi" ? k : k - SO_KHUNG.nghi;
+        if (nua && dt === "nghi" && i > 0) continue;
         o.push({ ten: tenKhung(id, dt, huong, i), id, huong, dt, i, x, y, w: rong, h });
         x += rong;
       }
