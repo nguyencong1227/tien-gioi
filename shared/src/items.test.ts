@@ -22,8 +22,18 @@ describe("dữ liệu vật phẩm", () => {
   });
 
   it("đan dược nào cũng có hiệu ứng và hồi chiêu, nguyên liệu thì không", () => {
+    // Trận bàn (#3611): consumable KHÔNG có effect — tác dụng là vùng đặt do server qua tin `tranPhap` RIÊNG, KHÔNG qua
+    // hệ thống dùng đan (server `useItem` trả về sớm với consumable KHÔNG effect, an toàn). consumable KHÔNG trong danh
+    // sách ngoại lệ này thì vẫn là đan dược: có effect + cooldown.
+    const CONSUMABLE_NO_EFFECT = new Set([
+      "tran_ban_tu_linh",
+      "tran_ban_ho_tran",
+      "tran_ban_khon_tran",
+    ]);
     for (const i of ITEMS) {
-      if (i.type === "consumable") {
+      if (CONSUMABLE_NO_EFFECT.has(i.id)) {
+        expect(i.effect, i.id).toBeUndefined();
+      } else if (i.type === "consumable") {
         expect(i.effect).toBeDefined();
         expect(i.cooldown).toBeGreaterThan(0);
       } else {
