@@ -1008,7 +1008,7 @@ async function main() {
         })();
         return 1;
       })();
-      (window.__bhMs = Date.now(), 1)
+      (window.__bhMs = Date.now(), window.__bhPerf = performance.now(), 1)
     `);
     proxy.setStall(true);
     // E2E_JANK_MS (mặc định 0): chặn luồng chính của trang chừng này ms GIỮA lúc đứng, mô phỏng runner CI chậm (E2E đêm 23/11: luồng chính Chrome bị chặn > SLOW_STALE_POLL_MS
@@ -1053,13 +1053,35 @@ async function main() {
           stallMax: window.__stall ? Math.round(window.__stall.max) : 0,
         };
       })()`);
-      // Vòng đời net-slow (#3161, A 04:05Z): mốc stop/reset/noteSend/noteInbound + banner/chip hiện, đồng hồ TRANG (performance.now).
+      // Vòng đời net-slow (#3161, A 04:05Z): mốc stop/reset/noteSend/noteInbound + banner/chip hiện, ĐỒNG HỒ TRANG performance.now().
+      // Cơ sở là __bhPerf (performance.now) — KHÔNG phải __bhMs (Date.now, khác đồng hồ, trừ ra số âm cỡ -1,7e12 — A 23:30).
+      // noteSend/noteInbound ~20/giây => NÉN: giữ đầu/cuối + khe lớn nhất mỗi loại; stop/reset giữ đủ (mỗi lần quan trọng).
       const life = await tab.ev(`(() => {
         const rel = function (base) { return function (ms) { return typeof ms === "number" ? Math.round(ms - base) : null; }; };
-        const b = window.__bhMs;
-        const trace = (window.__nsTrace || []).map(function (m) { return { e: m.e, t: rel(b)(m.t), a: m.a }; });
+        const b = window.__bhPerf;
+        const raw = window.__nsTrace || [];
+        const keep = { stop: [], reset: [] };
+        const agg = { noteSend: null, noteInbound: null };
+        for (const m of raw) {
+          if (m.e === "noteSend" || m.e === "noteInbound") {
+            const a = agg[m.e];
+            if (!a) agg[m.e] = { first: m.t, last: m.t, maxGap: 0, count: 1 };
+            else { a.count++; a.maxGap = Math.max(a.maxGap, m.t - a.last); a.last = m.t; }
+          } else {
+            (keep[m.e] = keep[m.e] || []).push(m.t);
+          }
+        }
+        const fmtAgg = function (e) {
+          const a = agg[e];
+          return a
+            ? e + "(x" + a.count + ", đầu@" + rel(b)(a.first) + " cuối@" + rel(b)(a.last) + " kheMax@" + a.maxGap + "ms)"
+            : e + "(0)";
+        };
+        const parts = [];
+        for (const e of ["stop", "reset"]) for (const t of keep[e] || []) parts.push(e + "@" + rel(b)(t));
+        parts.push(fmtAgg("noteSend"), fmtAgg("noteInbound"));
         return {
-          trace: trace,
+          trace: parts,
           bannerRelMs: rel(b)(window.__nsBannerAt),
           chipRelMs: rel(b)(window.__nsChipAt),
         };
@@ -1070,13 +1092,8 @@ async function main() {
           ? `CHƯA HIỆN trên đồng hồ TRANG (hidden=${d.chipHidden}, stall ${d.stallMax}ms, banner hidden=${d.bannerHidden})`
           : `HIỆN trễ ${d.chipPageMs}ms sau __bhMs trên đồng hồ TRANG (hidden=${d.chipHidden}, stall ${d.stallMax}ms)`;
       const lifeDesc =
-        `VÒNG ĐỜI net-slow (ms kể __bhMs): banner nối lại hiện @${life.bannerRelMs}; chip hiện @${life.chipRelMs}; ` +
-        `lịch sử [${life.trace
-          .map(
-            (m: { e: string; t: number | null; a: unknown }) =>
-              `${m.e}@${m.t}${m.a !== null ? ":" + JSON.stringify(m.a) : ""}`,
-          )
-          .join(" | ")}]`;
+        `VÒNG ĐỜI net-slow (ms kể __bhPerf): banner nối lại @${life.bannerRelMs}; chip net-slow @${life.chipRelMs}; ` +
+        `sự kiện [${life.trace.join(" | ")}]`;
       throw new Error(
         `Ca 6 ĐỎ — chẩn đoán #3161 (A 01:15Z): waitFor net-slow hết hạn 5500ms (đồng hồ Node). ` +
           `ghostMs=${ghostMs}ms; từ t6 đến đỏ=${elapsed6}ms; banner nối lại hidden=${d.bannerHidden} (không được hiện). ` +
