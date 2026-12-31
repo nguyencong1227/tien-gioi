@@ -22,12 +22,12 @@
 
 | Id | Loài | Cảnh giới | Nguồn đề xuất | Giờ ấp | Giá mua (đề xuất) | Giờ săn đủ tiền |
 |---|---|---|---|---:|---:|---|
-| LT-01 | Bạch Linh Hồ | Phàm Nhân | NPC quầy mua + rơi quái Luyện Khí | 4 giờ | 300 | 17 phút |
+| LT-01 | Bạch Linh Hồ | Phàm Nhân | NPC quầy mua + rơi quái Phàm Nhân / Luyện Khí tầng thấp | 4 giờ | 300 | 17 phút |
 | LT-02 | Kim Mao Thử | Luyện Khí | Rơi quái Luyện Khí | 6 giờ | 800 | 35 phút |
 | LT-03 | Ngân Nguyệt Ấu Lang | Luyện Khí | NPC quầy + rơi quái Luyện Khí | 10 giờ | 2,000 | 1.5 giờ |
 | LT-04 | Bạch Văn Ấu Hổ | Trúc Cơ | Rơi quái Trúc Cơ (hiếm) | 18 giờ | 6,000 | 1.1 giờ |
 | LT-05 | Thanh Ngọc Linh Xà | Trúc Cơ | Kỳ ngộ + rơi trùm Trúc Cơ | 28 giờ | 15,000 | 2.8 giờ |
-| LT-06 | Bạch Hạc Linh | Trúc Cơ | Kỳ ngộ hiếm / sự kiện đặc biệt | 42 giờ | 40,000 | 7.4 giờ |
+| LT-06 | Bạch Hạc Linh | Trúc Cơ | Kỳ ngộ hiếm / sự kiện đặc biệt | 42 giờ | — | — |
 
 - **Đề xuất chính:** hai loài đầu (Bạch Linh Hồ, Kim Mao Thử) **mua được ở NPC / quầy** + rơi quái Luyện Khí — người mới tiếp cận được ngay, giá rẻ (< 1 giờ săn). Ba loài giữa (Ngân Nguyệt Ấu Lang → Thanh Ngọc Linh Xà) chủ yếu **rơi quái hợp cảnh giới** (Luyện Khí / Trúc Cơ), hiếm dần. Bạch Hạc Linh (cao nhất) để **kỳ ngộ hiếm / sự kiện**, KHÔNG bán thẳng — tạo mục tiêu dài hạn.
 - **Giờ ấp thật (1-48):** trứng nở theo giờ đồng hồ thật (hợp đồng), nên Bạch Hạc Linh 42 giờ là rào thời gian lớn — cố ý với loài hiếm nhất. E có thể hạ xuống nếu thấy quá gắt.
@@ -51,7 +51,7 @@
 
 ## 4. Buff — cộng với buff tông môn đổi bao nhiêu %
 
-Buff linh thú cấp `L` = `L` % (1/2/3), **nhân trừa** với buff tông môn CÙNG chỉ số (theo `gainExp`: các hệ số nhân chồng). Ba perk tăng chỉ số: **tu vi** (rút thời gian lên cấp), **rơi đồ** (tăng tiền/đồ), **hồi phục** (tăng hồi HP/MP). Dưới: hệ số gộp + % đổi (tu vi báo % đổi THỜI GIAN lên cấp, âm = nhanh hơn; rơi đồ / hồi phục báo % tăng tốc).
+Buff linh thú cấp `L` = `L` % (1/2/3), **nhân chồng** với buff tông môn CÙNG chỉ số (theo `gainExp`: các hệ số nhân chồng). Ba perk tăng chỉ số: **tu vi** (rút thời gian lên cấp), **rơi đồ** (tăng tiền/đồ), **hồi phục** (tăng hồi HP/MP). Dưới: hệ số gộp + % đổi (tu vi báo % đổi THỜI GIAN lên cấp, âm = nhanh hơn; rơi đồ / hồi phục báo % tăng tốc).
 
 **Tu vi (rút thời gian lên cấp):**
 | Tông môn \ Linh thú | LT cấp 1 (+1%) | LT cấp 2 (+2%) | LT cấp 3 (+3%) |

@@ -1,6 +1,6 @@
 // Linh thú: mô phỏng nguồn trứng / thức ăn + buff (mục 121 B4, #3600) — CHỈ mô phỏng + tài liệu + ĐỀ XUẤT, KHÔNG đổi mã trò chơi.
 // Test này (1) khoá hằng số hợp đồng `shared/src/linh-thu.ts` (ẤP/CHO ĂN/BUFF) và các INVARIANT của mô hình (ngày đạt cấp 3,
-// hệ số gộp buff nhân trừa với tông môn, chi phí thức ăn), và (2) buộc `docs/LINH_THU_MO_PHONG.md` khớp bản sinh
+// hệ số gộp buff nhân chồng với tông môn, chi phí thức ăn), và (2) buộc `docs/LINH_THU_MO_PHONG.md` khớp bản sinh
 // (nếu đỏ: chạy `npm run linh-thu-mo-phong -w server` rồi commit).
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -83,7 +83,7 @@ describe("linh-thu-mo-phong: trần buff tông môn (SECT_LEVELS + trần cứng
   });
 });
 
-describe("linh-thu-mo-phong: hệ số gộp buff (nhân trừa với tông môn)", () => {
+describe("linh-thu-mo-phong: hệ số gộp buff (nhân chồng với tông môn)", () => {
   it("linh thú cấp L = L % (1/2/3) — một mình (tông môn cấp 1)", () => {
     for (const s of LINH_THU_STATS) {
       expect(combinedMult(1, 1, s)).toBeCloseTo(1.01, 5);
