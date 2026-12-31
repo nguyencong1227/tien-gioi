@@ -10,6 +10,8 @@ import { fxTuLam } from "../gfx/fx/fx-variant";
 import { veVetChemGoc, veVetChemTuLam } from "../gfx/fx/vet-chem";
 import { KyNgoBox } from "../ky-ngo-ui";
 import { resetTheCuc, setTheCuc } from "../the-cuc-state";
+import { TranZones } from "../gfx/tran-phap/tran-zones";
+import type { TranLayer } from "../gfx/tran-phap/tran-layer";
 import { DongPhuPanel } from "../dong-phu-ui";
 import {
   PIP_ROW_Y,
@@ -307,6 +309,7 @@ import {
   KY_NGO_MSG,
   DONG_PHU_MSG,
   THE_CUC_MSG,
+  TRAN_PHAP_ZONES_MSG,
   FINAL_CHOICE_MSG,
   type FinalChoiceId,
   type FinalChoiceMsg,
@@ -996,6 +999,10 @@ export class WorldScene extends Phaser.Scene {
   private propSheet?: PropSheet;
   /** Khu dân cư (mục 114; `?khudancu=1` tới khi được duyệt): sống tới khi đổi bản đồ như vật đặt tay, không phụ thuộc cờ cảnh kiểu mới; công khai cho script chụp. */
   khuDanCu?: KhuDanCuLayer;
+  /** Trận pháp đang đứng trong phòng (mục 121 B5): sổ theo tin của máy chủ; lớp vẽ nạp lười ở lần đầu có trận. */
+  readonly tranZones = new TranZones(0);
+  tranLayer?: TranLayer;
+  private tranDangNap = false;
   /** Nền nhà vẽ tạm theo `MapDef.walls` khi tờ khu dân cư tải hỏng: chỗ chặn đường không bao giờ vô hình. */
   private nenNha?: Phaser.GameObjects.Graphics;
   private khuSeq = 0;
@@ -1316,6 +1323,8 @@ export class WorldScene extends Phaser.Scene {
       this.scale.off("resize", this.applyCameraFrame, this);
       offQuality();
       this.critters.destroy();
+      this.tranLayer?.destroy();
+      this.tranLayer = undefined;
       this.unregisterRendererStat?.();
       this.unregisterRendererStat = undefined;
       this.avatar?.destroy();
@@ -1950,6 +1959,18 @@ export class WorldScene extends Phaser.Scene {
       this.khuDanCu = l;
       this.buildOccluders();
     });
+  }
+
+  /** Lớp vẽ trận pháp: nạp chunk ở tin đầu tiên. Lỗi mạng thì thử lại ở tin sau. */
+  private napTranLayer() {
+    if (this.tranLayer || this.tranDangNap) return;
+    this.tranDangNap = true;
+    import("../gfx/tran-phap/tran-layer")
+      .then(({ TranLayer }) => {
+        if (this.sys.isActive()) this.tranLayer = new TranLayer(this, this.tranZones);
+      })
+      .catch(() => {})
+      .finally(() => (this.tranDangNap = false));
   }
 
   /** Mỗi căn nhà, đoạn tường là một nền phẳng đúng các ô nó chặn; nằm sát đất, dưới mọi bóng. */
@@ -4581,6 +4602,12 @@ export class WorldScene extends Phaser.Scene {
       setTheCuc(m);
       ui.refreshShop();
     });
+    // Trận pháp (mục 121 B5): ảnh chụp mọi trận trong phòng; phòng không có trận thì máy chủ không gửi nên phải tự xoá sổ
+    this.tranZones.reset(this.time.now);
+    reg(TRAN_PHAP_ZONES_MSG, (m: unknown) => {
+      this.tranZones.nhan(m, this.time.now);
+      this.napTranLayer();
+    });
     reg(AMBUSH_MSG.offer, (m: unknown) => ui.onAmbushOffer(m));
     reg(AMBUSH_MSG.end, (m: unknown) => ui.onAmbushEnd(m));
     reg(AMBUSH_MSG.state, (m: unknown) => ui.onAmbushState(m)); // đấu trường: mỗi giây `{ msLeft, giá giữa trận }`
@@ -4761,6 +4788,10 @@ export class WorldScene extends Phaser.Scene {
     if (this.khuDanCu) {
       const q = getQuality();
       this.khuDanCu.step(this.time.now, q.tier !== "low" && !q.reducedMotion);
+    }
+    if (this.tranLayer) {
+      const q = getQuality();
+      this.tranLayer.step(this.time.now, q.tier, q.reducedMotion, this.predX, this.predY);
     }
     this.critters.step(
       this,
