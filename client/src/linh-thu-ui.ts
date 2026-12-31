@@ -47,6 +47,14 @@ export function linhThuPerkText(def: LinhThuDef, level: number): string {
   return `+${pct}% ${what}`;
 }
 
+/** Máy chủ của phòng hiện tại đã trả view (tức cờ `LINH_THU` bật). */
+let live = false;
+
+/** Cờ tắt thì cửa hàng không bày trứng linh thú (máy chủ cũng từ chối bán). */
+export function linhThuEggHidden(itemId: string, kinds: readonly LinhThuDef[] = LINH_THU): boolean {
+  return !live && kinds.some((d) => d.eggItemId === itemId);
+}
+
 export class LinhThuPanel {
   private view: LinhThuView | null = null;
   /** Giờ máy chủ trừ giờ máy này, đo lúc nhận view. */
@@ -67,6 +75,7 @@ export class LinhThuPanel {
     const view = parseLinhThuView(raw);
     if (!view) return;
     this.view = view;
+    live = true;
     this.skew = view.now - this.clock();
     this.mountButton();
     this.render();
@@ -86,6 +95,7 @@ export class LinhThuPanel {
     this.doc.body.classList.remove("linh-thu-on");
     this.button = null;
     this.view = null;
+    live = false;
   }
 
   open(): void {
