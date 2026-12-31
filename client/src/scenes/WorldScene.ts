@@ -998,7 +998,7 @@ export class WorldScene extends Phaser.Scene {
   /** Sinh vật nền (#2901, `?sinhvat=0` để tắt): tự tải, tự dựng lại khi đổi bản đồ. */
   critters = new CritterHost(window.location.search);
   /** Linh thú đi theo người chơi (#3504). */
-  linhThu = new LinhThuCanh(this);
+  linhThuCanh = new LinhThuCanh(this);
   private readonly petCua = (id: string): unknown => this.state.players.get(id)?.pet;
   private readonly thuChan = (x: number, y: number): boolean => this.map.circleBlocked(x, y, 6);
   /** Hạt thời tiết tự làm + mưa (#2901, `?thoitiet=0` về hình cũ, `mua` xem mưa). */
@@ -1339,7 +1339,7 @@ export class WorldScene extends Phaser.Scene {
       this.scale.off("resize", this.applyCameraFrame, this);
       offQuality();
       this.critters.destroy();
-      this.linhThu.destroy();
+      this.linhThuCanh.destroy();
       this.theCucCanh?.destroy();
       this.theCucCanh = undefined;
       this.tranLayer?.destroy();
@@ -4348,7 +4348,7 @@ export class WorldScene extends Phaser.Scene {
     }
     this.players.clear();
     this.fxShown.clear(); // cùng lý do với đường gỡ người chơi ở `syncPlayers`
-    this.linhThu.clear();
+    this.linhThuCanh.clear();
 
     for (const [, e] of this.monsters) {
       this.trLayer.release(e.root);
@@ -4843,7 +4843,7 @@ export class WorldScene extends Phaser.Scene {
 
     const k = 1 - Math.exp(-LERP_RATE * (deltaMs / 1000));
     this.syncPlayers(k, deltaMs);
-    this.linhThu.step(
+    this.linhThuCanh.step(
       this.players,
       this.petCua,
       this.sid,
