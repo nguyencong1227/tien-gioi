@@ -157,6 +157,14 @@ describe("lớp vẽ trận pháp", () => {
     }
   });
 
+  it("một trận, đổi từ bậc Thấp lên Cao: tờ của bậc Thấp được trả lại dù còn suất", async () => {
+    const c = canh();
+    c.so.nhan({ zones: [z("tu_linh", 300)] }, T0);
+    await chay(c, "low");
+    await chay(c, "high");
+    expect([...c.kho.keys()].sort()).toEqual(["fx-tran:vat", tranToUrl("tu_linh", "high")].sort());
+  });
+
   it("tải hỏng: giữ vòng mép, không thử lại mỗi khung", async () => {
     for (const hong of [(u: string) => u === TRAN_VAT_URL, (u: string) => u !== TRAN_VAT_URL]) {
       const c = canh(hong);
