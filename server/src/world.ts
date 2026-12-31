@@ -1,7 +1,8 @@
 // Trạng thái thế giới dùng chung cho các system. Không phụ thuộc Colyseus Room,
 // nên các system có thể test riêng bằng một World giả.
 import type { DongPhuRuntime } from "./systems/dong-phu";
-import type { DongPhuView } from "@tien-gioi/shared";
+import type { DongPhuView, LinhThuView } from "@tien-gioi/shared";
+import type { LinhThuRuntime } from "./systems/linh-thu";
 import type {
   GameMap,
   SoulSocial,
@@ -362,6 +363,7 @@ export interface WorldEvents {
   thanThuc(sessionId: string, msg: ThanThucSyncMsg): void;
   /** Khung nhìn động phủ, chỉ gửi cho chủ. */
   dongPhu(sessionId: string, msg: DongPhuView): void;
+  linhThu(sessionId: string, msg: LinhThuView): void;
   /** Trùm thế giới (M9.4, `systems/world-boss.ts`): báo trước / xuất hiện / kết thúc cho mọi người chơi, bảng đóng góp định kỳ cho người ở phòng đích (chỉ người nhận). */
   worldBoss(sessionId: string, msg: WorldBossMsg): void;
   /** Ba lựa chọn cuối của truyện (#1703 lát 10-E, `systems/final-choice.ts`): lựa chọn hiện tại của chân linh + cờ được chọn ở kiếp này; chỉ chủ nhận (vào phòng nếu không phải mặc định, khi trả nhiệm vụ cuối, sau mỗi lần chọn, sau đầu thai). */
@@ -396,6 +398,8 @@ export class World {
   readonly ghosts = new Set<string>();
   /** Động phủ (mục 121 B3): chỉ có khi cờ `DONG_PHU` bật. */
   dongPhu?: DongPhuRuntime;
+  /** Linh thú (mục 121 B4): chỉ có khi cờ `LINH_THU` bật. */
+  linhThu?: LinhThuRuntime;
   /** Người đang được hộ thể (mục 33; hết hạn thì `tickNetGuard` gỡ): quái không nhắm, sát thương không vào. Kiểm `size > 0` trước (đường nóng của quái). */
   readonly shielded = new Set<string>();
   /** Số đo bảo vệ khi mất kết nối của phòng (`/metrics`): lần vào im lặng, lần tha chết do mạng. */
