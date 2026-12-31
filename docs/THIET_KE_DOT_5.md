@@ -47,6 +47,18 @@ Dùng chung khung và cờ với thú triều (`thu-trieu.ts`), chỉ khác:
 - **Thưởng** như thú triều (tối đa 2% thanh bậc và 20 Linh thạch, một lần mỗi linh hồn). Ngưỡng góp: sát thương bằng máu một con thường của loài đó.
 - Thủ vệ không rơi đồ, không cho tu vi. Hết giờ thì biến mất. **Chưa có vật phẩm "bảo vật"**: chờ D mô phỏng thu nhập.
 
+### B2.3 Lễ hội vùng (đề xuất, chưa viết mã)
+
+Hai lễ đã có lời báo (`le_te_quan` ở Uy Vân, `hoi_ruoc_than` ở Lạc Hà). Theo mục B2 ở trên: "NPC, cửa hàng tạm". Đợt đầu **không thêm NPC, hình, hay vật phẩm mới**.
+
+- **Cửa hàng tạm** mở ở một NPC bán hàng ĐÃ CÓ trong trấn của `mapId`, chỉ trong pha `dang_dien` của đúng lễ đó và đúng phòng (không ở bí cảnh / đấu trường). Hết lễ thì món lễ biến mất khỏi danh sách; tin mua tới muộn bị từ chối.
+- **Bảng hàng** ở `shared/` (`LeHoiShopDef`: id sự kiện, npcId, món = id vật phẩm có sẵn, giá, số lượng tối đa mỗi lượt). Dữ liệu do E / D viết sau hợp đồng.
+- **Không thành đường kiếm Linh thạch:** giá lễ không thấp hơn giá mua thường của món (nếu có bán) và luôn cao hơn giá bán lại; món chỉ rơi từ quái thì giá và số lượng do D mô phỏng. Kinh quyển, trang bị độc nhất, đồ nhiệm vụ không được vào bảng. Bộ kiểm bảng nối vào `check:content`.
+- **Giới hạn mỗi linh hồn mỗi lượt** (`slot`), ghi TRƯỚC khi trao đồ (như thưởng thú triều). Sổ nằm trong `TheCucRuntime`; phòng dựng giữa lượt thì không mở hàng lễ, để khởi động lại không cấp lại hạn mức.
+- Mua đi qua đúng đường của `shop` (`trySpendCoin`, túi đầy thì không mua gì). Tiền tiêu vào lễ là chỗ rút Linh thạch khỏi kinh tế.
+- Cờ `THE_CUC` như các loại khác.
+- **Lát:** (1) hợp đồng + bộ kiểm [A]; (2) máy chủ [A]; (3) dữ liệu 2 lễ [E], mô phỏng [D]; (4) hộp cửa hàng ở client [A / G].
+
 ## B3. Động phủ
 
 Nguồn: `encounters/dong_phu`.
