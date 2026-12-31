@@ -73,6 +73,7 @@ export class DongPhuPanel {
   reset(): void {
     this.close();
     this.button?.remove();
+    this.doc.body.classList.remove("dong-phu-on");
     this.button = null;
     this.view = null;
     live = false;
@@ -128,12 +129,14 @@ export class DongPhuPanel {
     b.id = "btn-dong-phu";
     b.title = "Động phủ";
     b.setAttribute("aria-label", "Động phủ: trồng linh dược");
-    const ico = this.make("span", "ico", "🌿");
-    ico.setAttribute("aria-hidden", "true");
+    const ico = this.make("span", "ico");
+    // hằng, không nối dữ liệu động; hình là symbol `i-dongphu` (núi có cửa hang) trong index.html
+    ico.innerHTML = '<svg aria-hidden="true" focusable="false"><use href="#i-dongphu" /></svg>';
     b.append(ico, this.make("small", "", "Động phủ"));
     b.onclick = () => (this.box ? this.close() : this.open());
     host.append(b);
     this.button = b;
+    this.doc.body.classList.add("dong-phu-on"); // CSS: menu 9 nút xếp như `final-choice-on` (style.css)
   }
 
   private render(): void {
