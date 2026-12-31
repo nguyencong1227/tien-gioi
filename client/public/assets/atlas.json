@@ -26980,9 +26980,129 @@
         "h": 24
       }
     },
-    "swordbeam": {
+    "item-trung_bach_linh_ho": {
       "frame": {
         "x": 548,
+        "y": 1302,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      }
+    },
+    "item-trung_kim_mao_thu": {
+      "frame": {
+        "x": 574,
+        "y": 1302,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      }
+    },
+    "item-trung_ngan_nguyet_au_lang": {
+      "frame": {
+        "x": 600,
+        "y": 1302,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      }
+    },
+    "item-trung_bach_van_au_ho": {
+      "frame": {
+        "x": 626,
+        "y": 1302,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      }
+    },
+    "item-trung_thanh_ngoc_linh_xa": {
+      "frame": {
+        "x": 652,
+        "y": 1302,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      }
+    },
+    "item-trung_bach_hac": {
+      "frame": {
+        "x": 678,
+        "y": 1302,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      }
+    },
+    "swordbeam": {
+      "frame": {
+        "x": 704,
         "y": 1302,
         "w": 48,
         "h": 16
@@ -27002,7 +27122,7 @@
     },
     "dot": {
       "frame": {
-        "x": 598,
+        "x": 754,
         "y": 1302,
         "w": 16,
         "h": 16
