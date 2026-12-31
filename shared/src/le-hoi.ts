@@ -27,8 +27,39 @@ export const LE_HOI_WARES_MAX = 4;
 export const LE_HOI_LIMIT_MAX = 5;
 export const LE_HOI_PRICE_MAX = 100_000;
 
-/** Bảng quầy lễ. Rỗng cho tới khi có dữ liệu đã mô phỏng thu nhập. */
-export const LE_HOI_SHOPS: readonly LeHoiShopDef[] = [];
+/**
+ * Bảng quầy lễ (B2.3, `docs/THIET_KE_DOT_5.md`). Hai lễ đã có lời báo:
+ * - `le_te_quan` (Lễ Tế Quan) ở Uy Vân — Đô úy Lỗ Trọng bày quầy trước cổng ải, cúng lính chết trận.
+ * - `hoi_ruoc_than` (Hội Rước Thần) ở Lạc Hà — Trưởng trấn bày quầy cầu mưa thuận.
+ *
+ * Giá nguyên liệu cao + hạn mức thấp vì chỉ rơi từ quái (hiếm): bán ở lễ là chỗ rút Linh thạch, không thành
+ * đường kiếm (luôn cao hơn giá bán lại). Đan hồi phục giá gần giá mua thường, hạn mức cao (lính / dân cần dùng).
+ * Dữ liệu chốt tạm; D mô phỏng thu nhập rồi điều chỉnh (`npm run can-bang`).
+ */
+export const LE_HOI_SHOPS: readonly LeHoiShopDef[] = [
+  {
+    eventId: "le_te_quan",
+    npcId: "do_uy_uy_van", // Đô úy Lỗ Trọng, đứng trong trấn Uy Vân
+    wares: [
+      // Đan hồi huyết: lính ải cần, giá nhích giá mua thường (24), hạn mức cao.
+      { itemId: "hoi_huyet_dan", price: 30, limit: 5 },
+      // Huyết Ảnh Tinh — chỉ rơi từ ma vật ngoài trận (Huyết Ảnh); hiếm, giá cao (mua thường 1200), hạn mức 1.
+      { itemId: "huyet_anh_tinh", price: 1800, limit: 1 },
+    ],
+  },
+  {
+    eventId: "hoi_ruoc_than",
+    npcId: "truong_tran", // Trưởng trấn Lâm Thanh Tùng, đứng trong trấn Lạc Hà
+    wares: [
+      // Đan hồi linh lực: dân trấn cần, giá nhích giá mua thường (24), hạn mức cao.
+      { itemId: "hoi_linh_dan", price: 30, limit: 5 },
+      // Da hổ — chỉ rơi từ Hắc Hổ; nguyên liệu hiếm, giá cao (mua thường 36), hạn mức thấp.
+      { itemId: "da_ho", price: 50, limit: 2 },
+      // Nanh sói — chỉ rơi từ Hôi Lang; giá cao hơn mua thường (8), hạn mức thấp.
+      { itemId: "nanh_soi", price: 12, limit: 3 },
+    ],
+  },
+];
 
 /** Quầy lễ của NPC `npcId` trong sự kiện `eventId`; `undefined` nếu không có. */
 export function leHoiShopOf(
