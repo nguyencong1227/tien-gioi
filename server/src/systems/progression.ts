@@ -20,6 +20,7 @@ import {
 import type { Player } from "../schema";
 import { takeWhole, type World, type PlayerCtrl } from "../world";
 import { petMult } from "./linh-thu";
+import { tranPct } from "./tran-phap";
 import { bumpSitSeconds, refreshQuests } from "./quests";
 import { consumeBreakAid } from "./status";
 import { trackSocial } from "./social";
@@ -55,6 +56,7 @@ export function gainExp(w: World, sid: string, p: Player, amount: number, scale 
   const sb = w.ctrl.get(sid)?.sectBuff?.exp;
   if (sb !== undefined && sb > 1 && sb <= SECT_BUFF_EXP_MAX) amount *= sb;
   amount *= petMult(w.ctrl.get(sid), "tu_vi"); // linh thú (mục 121 B4), tối đa 3 %
+  amount *= 1 + tranPct(w, sid, "tu_linh") / 100; // tụ linh trận (mục 121 B5)
   const test = w.ctrl.get(sid)?.testExpMult;
   if (test !== undefined && test > 1 && test <= 10) amount *= test;
   if (isPeak(p.realm, p.tier)) {

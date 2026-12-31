@@ -38,6 +38,8 @@ import {
   DONG_PHU_MSG,
   LINH_THU_MSG,
   LINH_THU,
+  TRAN_PHAP,
+  TRAN_PHAP_MSG,
   LINH_DUOC,
   THE_CUC_MSG,
   THE_CUC_EVENTS,
@@ -266,6 +268,8 @@ import { onDongPhu } from "../systems/dong-phu";
 import { dongPhuRuntimeOf } from "../systems/dong-phu-config";
 import { applyLinhThu, onLinhThu } from "../systems/linh-thu";
 import { linhThuRuntimeOf } from "../systems/linh-thu-config";
+import { onTranPhap } from "../systems/tran-phap";
+import { tranPhapRuntimeOf } from "../systems/tran-phap-config";
 import { sendTheCuc } from "../systems/the-cuc";
 import { theCucOn } from "../systems/the-cuc-config";
 import { kyNgoLeave, kyNgoResend, onKyNgoChoose } from "../systems/ky-ngo";
@@ -493,6 +497,7 @@ export class WorldRoom extends Room<WorldState> {
     w.dongPhu = dongPhuRuntimeOf(process.env, LINH_DUOC);
     // Bảng loài còn rỗng thì linh thú tắt dù đặt cờ
     w.linhThu = linhThuRuntimeOf(process.env, LINH_THU);
+    w.tranPhap = tranPhapRuntimeOf(process.env, TRAN_PHAP);
     // Thế cục (mục 121 B2): mặc định TẮT
     if (theCucOn(process.env)) w.theCuc = { events: THE_CUC_EVENTS };
     w.onArenaExit = (sid) => void this.exitArenaRoom(sid);
@@ -667,6 +672,7 @@ export class WorldRoom extends Room<WorldState> {
     this.on(KY_NGO_MSG.choose, (sid, m) => onKyNgoChoose(w, sid, m));
     this.on(DONG_PHU_MSG, (sid, m) => onDongPhu(w, sid, m));
     this.on(LINH_THU_MSG, (sid, m) => onLinhThu(w, sid, m));
+    this.on(TRAN_PHAP_MSG, (sid, m) => onTranPhap(w, sid, m));
     // Tông môn (docs/THIET_KE_TONG_MON.md): gắn với linh hồn, chung mọi phòng; thao tác bất đồng bộ (kho lưu)
     this.on(SECT_MSG.create, (sid, m) => void sectCreate(w, sid, m));
     this.on(SECT_MSG.invite, (sid, m) => void sectInvite(w, sid, m));

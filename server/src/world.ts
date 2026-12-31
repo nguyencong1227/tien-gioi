@@ -3,6 +3,7 @@
 import type { DongPhuRuntime } from "./systems/dong-phu";
 import type { DongPhuView, LinhThuPerk, LinhThuView } from "@tien-gioi/shared";
 import type { LinhThuRuntime } from "./systems/linh-thu";
+import type { TranPhapRuntime } from "./systems/tran-phap";
 import type {
   GameMap,
   SoulSocial,
@@ -402,6 +403,8 @@ export class World {
   dongPhu?: DongPhuRuntime;
   /** Linh thú (mục 121 B4): chỉ có khi cờ `LINH_THU` bật. */
   linhThu?: LinhThuRuntime;
+  /** Trận pháp (mục 121 B5): chỉ có khi cờ `TRAN_PHAP` bật. */
+  tranPhap?: TranPhapRuntime;
   /** Người đang được hộ thể (mục 33; hết hạn thì `tickNetGuard` gỡ): quái không nhắm, sát thương không vào. Kiểm `size > 0` trước (đường nóng của quái). */
   readonly shielded = new Set<string>();
   /** Số đo bảo vệ khi mất kết nối của phòng (`/metrics`): lần vào im lặng, lần tha chết do mạng. */
