@@ -38,6 +38,7 @@ export * from "./le-hoi";
 export * from "./dong-phu";
 export * from "./dong-phu-data";
 export * from "./linh-thu";
+export * from "./tran-phap";
 export * from "./limbo-dream";
 export * from "./social";
 export * from "./account";

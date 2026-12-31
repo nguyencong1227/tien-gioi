@@ -1,7 +1,9 @@
-// Nút hành động "dùng" của một vật phẩm trong túi (lớp THUẦN, không DOM): đan dược (`effect`) -> "Dùng"; kinh quyển (`teaches`, M7.4) -> "Học". Trang bị có nút Mặc riêng.
+// Nút hành động "dùng" của một vật phẩm trong túi (lớp THUẦN, không DOM): đan dược (`effect`) -> "Dùng"; kinh quyển (`teaches`, M7.4) -> "Học"; trận bàn (`TRAN_PHAP`, mục 121 B5) -> "Đặt trận". Trang bị có nút Mặc riêng.
 // Server quyết định kết quả (đủ cảnh giới, đã học tối đa...); client chỉ hiện đúng nút để người chơi bấm được.
 import {
   REALMS,
+  TRAN_PHAP,
+  TRAN_PHAP_MSG,
   canAttemptBreakthrough,
   clampStatusEffect,
   realmLabel,
@@ -10,15 +12,32 @@ import {
   statusEffectFigures,
   statusOf,
   type ItemDef,
+  type TranPhapDef,
+  type TranPhapRequest,
 } from "@tien-gioi/shared";
 import { effectText } from "./status-badges";
 
 /** Nhãn nút dùng của món, hoặc `null` nếu không dùng được trực tiếp (nguyên liệu, trang bị). */
-export function useLabelOf(def: Pick<ItemDef, "effect" | "teaches"> | undefined): string | null {
+export function useLabelOf(
+  def: (Pick<ItemDef, "effect" | "teaches"> & { id?: string }) | undefined,
+  tran: readonly TranPhapDef[] = TRAN_PHAP,
+): string | null {
   if (!def) return null;
+  if (tran.some((t) => t.itemId === def.id)) return "Đặt trận";
   if (def.teaches) return "Học";
   if (def.effect) return "Dùng";
   return null;
+}
+
+/** Tin gửi máy chủ khi bấm nút dùng ở ô `slot`: trận bàn đi đường đặt trận, còn lại là `useItem`. */
+export function useRequest(
+  slot: number,
+  itemId: string,
+  tran: readonly TranPhapDef[] = TRAN_PHAP,
+): { type: string; payload: TranPhapRequest | { slot: number } } {
+  return tran.some((t) => t.itemId === itemId)
+    ? { type: TRAN_PHAP_MSG, payload: { op: "place", itemId } }
+    : { type: "useItem", payload: { slot } };
 }
 
 /** Dòng "Dạy: <chiêu> ..." của kinh quyển ở chi tiết túi: tên chiêu, cảnh giới cần, và đã đủ chưa (CÙNG `skillReqMet` với máy chủ `learnSkill`). */

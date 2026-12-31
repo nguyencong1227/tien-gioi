@@ -30088,8 +30088,8 @@
           "chu": "U",
           "ten": "năm linh thạch, dòng linh khí xoáy vào tâm",
           "anh": "TP-01/U.webp",
-          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đặt thử ngoài trấn. Dưới: lúc đặt, nhịp sống 8 khung, sắp hết hạn. năm linh thạch chôn nửa trong đất, linh khí chảy vào trận bàn ngọc",
-          "ngay": "2026-12-29"
+          "chu_thich": "ảnh ghép, chưa có trong game. Trên: đặt thử. Dưới: lúc đặt, 8 khung sống, sắp hết hạn. Vòng mảnh: rìa vùng tác dụng 88 px. năm linh thạch chôn nửa trong đất, linh khí chảy vào trận bàn ngọc",
+          "ngay": "2026-12-31"
         }
       ]
     },
@@ -30100,8 +30100,8 @@
           "chu": "U",
           "ten": "bốn khiên đồng cắm đất, vòng vảy vàng",
           "anh": "TP-02/U.webp",
-          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đặt thử ngoài trấn. Dưới: lúc đặt, nhịp sống 8 khung, sắp hết hạn. bốn tấm khiên đồng cắm đất, hàng vảy vàng sáng lần lượt quanh vòng",
-          "ngay": "2026-12-29"
+          "chu_thich": "ảnh ghép, chưa có trong game. Trên: đặt thử. Dưới: lúc đặt, 8 khung sống, sắp hết hạn. Vòng mảnh: rìa vùng tác dụng 88 px. bốn tấm khiên đồng cắm đất, hàng vảy vàng sáng lần lượt quanh vòng",
+          "ngay": "2026-12-31"
         }
       ]
     },
@@ -30112,8 +30112,8 @@
           "chu": "U",
           "ten": "sáu cọc sắt, xích và lưới tím",
           "anh": "TP-03/U.webp",
-          "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: đặt thử ngoài trấn. Dưới: lúc đặt, nhịp sống 8 khung, sắp hết hạn. sáu cọc sắt đóng nghiêng, xích và lưới tím giăng sát đất",
-          "ngay": "2026-12-29"
+          "chu_thich": "ảnh ghép, chưa có trong game. Trên: đặt thử. Dưới: lúc đặt, 8 khung sống, sắp hết hạn. Vòng mảnh: rìa vùng tác dụng 88 px. sáu cọc sắt đóng nghiêng, xích và lưới tím giăng sát đất",
+          "ngay": "2026-12-31"
         }
       ]
     },
@@ -30125,7 +30125,7 @@
           "ten": "ngọc tròn, đồng vuông, sắt sáu cạnh",
           "anh": "TP-04/U.webp",
           "chu_thich": "ảnh mẫu ghép, chưa có trong game. Trên: ba trận cỡ thật, vòng đỏ là vùng báo đòn của quái để so. Dưới: icon trận bàn cho túi đồ, phóng 8 lần và 2 lần",
-          "ngay": "2026-12-29"
+          "ngay": "2026-12-31"
         }
       ]
     },
@@ -35995,6 +35995,96 @@
           "ten": "tự làm v1",
           "anh": "VP-280/T.png",
           "chu_thich": "24x24: một bông lớn, hai bông nhỏ, lá xanh; cùng loài với cây ở luống động phủ (KC-43)",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-31"
+        }
+      ]
+    },
+    "VP-281": {
+      "doi_tuong": "Trứng Bạch Linh Hồ",
+      "nhom": "VP",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-281/T.png",
+          "chu_thich": "24x24: vỏ trắng, đáy hồng như chóp đuôi, lông tơ chìa hai bên; cùng màu và hoa văn với quả trứng trên thẻ LT-01",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-31"
+        }
+      ]
+    },
+    "VP-282": {
+      "doi_tuong": "Trứng Kim Mao Thử",
+      "nhom": "VP",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-282/T.png",
+          "chu_thich": "24x24: quả nhỏ tròn màu kem, đốm vàng kim; cùng màu và hoa văn với quả trứng trên thẻ LT-02",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-31"
+        }
+      ]
+    },
+    "VP-283": {
+      "doi_tuong": "Trứng Ngân Nguyệt Lang",
+      "nhom": "VP",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-283/T.png",
+          "chu_thich": "24x24: vỏ bạc xanh, trăng khuyết trắng giữa thân; cùng màu và hoa văn với quả trứng trên thẻ LT-03",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-31"
+        }
+      ]
+    },
+    "VP-284": {
+      "doi_tuong": "Trứng Bạch Văn Hổ",
+      "nhom": "VP",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-284/T.png",
+          "chu_thich": "24x24: vỏ trắng, vằn đen từ hai mép vào; cùng màu và hoa văn với quả trứng trên thẻ LT-04",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-31"
+        }
+      ]
+    },
+    "VP-285": {
+      "doi_tuong": "Trứng Thanh Ngọc Linh Xà",
+      "nhom": "VP",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-285/T.png",
+          "chu_thich": "24x24: quả nằm dài màu ngọc, một dải sóng sẫm như thân rắn; cùng màu và hoa văn với quả trứng trên thẻ LT-05",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-31"
+        }
+      ]
+    },
+    "VP-286": {
+      "doi_tuong": "Trứng Bạch Hạc",
+      "nhom": "VP",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-286/T.png",
+          "chu_thich": "24x24: quả cao thon màu ngà, vỏ trơn; cùng màu và hoa văn với quả trứng trên thẻ LT-06",
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-31"

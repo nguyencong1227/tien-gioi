@@ -58,10 +58,23 @@ describe("dịch chuyển trong bản đồ (mục 131)", () => {
     t.p.meditating = true;
     t.c.inputs.push({ seq: 1, dx: 1, dy: 0 });
     expect(useWaypoint(t.w, "a", "xa")).toBe(true);
-    expect([t.p.x, t.p.y, t.p.px, t.p.py]).toEqual([XA.x, XA.y, XA.x, XA.y]);
+    // tới nơi đứng phía nam tâm điểm 24 px để trụ không che người
+    expect([t.p.x, t.p.y, t.p.px, t.p.py]).toEqual([XA.x, XA.y + 24, XA.x, XA.y + 24]);
     expect(t.p.meditating).toBe(false);
     expect(t.c.inputs).toHaveLength(0);
     expect(useWaypoint(t.w, "a", "tran")).toBe(true);
+  });
+
+  it("phía nam bị chắn thì tới đúng tâm điểm", () => {
+    const tiles = DEF.tiles!.slice();
+    tiles[51 * W + 50] = T.Rock; // ô ngay dưới điểm Đồi
+    const h = makeWorld(new GameMap({ ...DEF, tiles }));
+    const { p, c } = addPlayer(h.w, "a");
+    Object.assign(p, { x: TRAN.x, y: TRAN.y });
+    c.lastHitAt = -1e9;
+    c.save.waypoints = ["xa"];
+    expect(useWaypoint(h.w, "a", "xa")).toBe(true);
+    expect([p.x, p.y]).toEqual([XA.x, XA.y]);
   });
 
   it("giữa đồng thì không đi được, id lạ và hồ sơ rác bị bỏ qua", () => {

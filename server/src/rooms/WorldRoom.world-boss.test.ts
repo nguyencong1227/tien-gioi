@@ -225,6 +225,136 @@ describe("trùm thế giới qua phòng thật", () => {
       fake = false;
     }
   });
+  it("báo trước ĐẦY ĐỦ 10 / 5 / 1 phút theo thứ tự rồi mới sinh trùm (trọn nhịp cảnh báo)", async () => {
+    WorldRoomCls.hub.worldBoss.slots = [SLOT];
+    const h = await spawn();
+    const world = serverRoom(h.room).world;
+    vi.useFakeTimers({ toFake: ["Date"], now: at(11, 49, 30) }); // lần tick đầu ghi mốc, sau mốc 10 phút (11:50:00) một nhịp
+    fake = true;
+    try {
+      await waitFor(
+        () => (WorldRoomCls.hub.worldBoss as any).lastTickMs !== null,
+        2000,
+        "bộ lập lịch ghi mốc đầu tiên",
+      );
+      h.msgs.length = 0;
+      await setClock(at(11, 50, 1)); // vượt mốc 10 phút
+      budget = 100;
+      await waitFor(
+        () => h.msgs.some((m) => m.phase === "soon" && Math.round(m.startsInMs! / 60_000) === 10),
+        4000,
+        "báo trước 10 phút",
+      );
+      await setClock(at(11, 55, 1)); // vượt mốc 5 phút
+      budget = 100;
+      await waitFor(
+        () => h.msgs.some((m) => m.phase === "soon" && Math.round(m.startsInMs! / 60_000) === 5),
+        4000,
+        "báo trước 5 phút",
+      );
+      await setClock(at(11, 59, 1)); // vượt mốc 1 phút
+      budget = 100;
+      await waitFor(
+        () => h.msgs.some((m) => m.phase === "soon" && Math.round(m.startsInMs! / 60_000) === 1),
+        4000,
+        "báo trước 1 phút",
+      );
+      await setClock(at(12, 0, 1)); // tới giờ: sinh trùm
+      budget = 100;
+      await waitFor(() => world.wbossId !== null, 4000, "trùm sinh ra");
+    } finally {
+      fake = false;
+    }
+  });
+  it("2 linh hồn góp: CẢ HAI đủ ngưỡng đều được thưởng MỘT lần theo tỉ lệ điểm (không ai bị bỏ sót)", async () => {
+    WorldRoomCls.hub.worldBoss.slots = [SLOT];
+    const a = await spawn("Linh Hồn A");
+    const b = await spawn("Linh Hồn B"); // joinOrCreate: cùng phòng với A (cùng bản đồ mặc định)
+    const world = serverRoom(a.room).world;
+    const id = () => world.wbossId;
+    vi.useFakeTimers({ toFake: ["Date"], now: at(11, 59, 5) });
+    fake = true;
+    try {
+      await waitFor(
+        () => (WorldRoomCls.hub.worldBoss as any).lastTickMs !== null,
+        2000,
+        "bộ lập lịch ghi mốc đầu tiên",
+      );
+      await setClock(at(12, 0, 1));
+      budget = 100;
+      await waitFor(() => id() !== null, 4000, "trùm sinh ra");
+      const mon = world.state.monsters.get(id()!)!;
+      // A đánh 60 % máu (còn 40 %), B đánh hết phần còn lại -> B giết, CẢ HAI đủ ngưỡng 1,5 %
+      dealMonsterDamage(world, id()!, mon, a.room.sessionId, mon.maxHp * 0.6, false);
+      dealMonsterDamage(
+        world,
+        id()!,
+        world.state.monsters.get(id()!)!,
+        b.room.sessionId,
+        mon.maxHp * 0.5,
+        false,
+      );
+      budget = 100;
+      await waitFor(() => a.msgs.find((m) => m.phase === "ended"), 4000, "tin ended của A");
+      budget = 100;
+      await waitFor(() => b.msgs.find((m) => m.phase === "ended"), 4000, "tin ended của B");
+      // Mỗi người CHỈ ĐÚNG MỘT tin ended (không 0 = bỏ sót, không >=2 = nhân đôi chốt trận/thưởng)
+      const endedAAll = a.msgs.filter((m) => m.phase === "ended");
+      const endedBAll = b.msgs.filter((m) => m.phase === "ended");
+      expect(endedAAll).toHaveLength(1);
+      expect(endedBAll).toHaveLength(1);
+      const endedA = endedAAll[0]!;
+      const endedB = endedBAll[0]!;
+      expect(endedA.outcome).toBe("killed");
+      expect(endedB.outcome).toBe("killed");
+      // Thưởng chia theo tỉ lệ điểm: A 60 / B 40 (coin quỹ 100), mỗi người MỘT tin reward
+      expect(endedA.reward).toMatchObject({ coin: 60 });
+      expect(endedB.reward).toMatchObject({ coin: 40 });
+      expect(world.ctrl.get(a.room.sessionId)!.coin).toBeGreaterThanOrEqual(60);
+      expect(world.ctrl.get(b.room.sessionId)!.coin).toBeGreaterThanOrEqual(40);
+      expect(world.wbossId).toBeNull();
+      expect(WorldRoomCls.hub.worldBoss.current).toBeNull();
+    } finally {
+      fake = false;
+    }
+  });
+  it("khởi động lại GIỮA sự kiện (sổ về rỗng) -> trùm bị hạ KHÔNG trao thưởng trùm (ưu tiên mất hơn nhân đôi)", async () => {
+    WorldRoomCls.hub.worldBoss.slots = [SLOT];
+    const h = await spawn();
+    const world = serverRoom(h.room).world;
+    const sid = h.room.sessionId;
+    vi.useFakeTimers({ toFake: ["Date"], now: at(11, 59, 5) });
+    fake = true;
+    try {
+      await waitFor(
+        () => (WorldRoomCls.hub.worldBoss as any).lastTickMs !== null,
+        2000,
+        "bộ lập lịch ghi mốc đầu tiên",
+      );
+      await setClock(at(12, 0, 1));
+      budget = 100;
+      await waitFor(() => world.wbossId !== null, 4000, "trùm sinh ra");
+      // Giả sập máy + khởi động lại: sổ trùm (ở bộ nhớ) mất -> current = null (như boot tiến trình mới)
+      WorldRoomCls.hub.worldBoss.current = null;
+      (WorldRoomCls.hub.worldBoss as any).lastTickMs = null;
+      h.msgs.length = 0;
+      // Ghi lại id + số dư TRƯỚC khi hạ để ca này KHÔNG "xanh rỗng": phải chứng minh trùm mồ côi THẬT SỰ bị hạ
+      // và KHÔNG trao thưởng (sổ rỗng -> trận thế giới KHÔNG chốt). Nếu mã sai đường (hạ mồ côi mà vẫn chốt/thưởng) => ĐỎ.
+      const orphanId = world.wbossId!;
+      const coin0 = world.ctrl.get(sid)!.coin;
+      const mon = world.state.monsters.get(orphanId)!;
+      dealMonsterDamage(world, orphanId, mon, sid, mon.maxHp * 2, false);
+      budget = 100;
+      await sleep(300);
+      // (1) Kill ĐÃ đăng ký: quái biến khỏi state (`worldBossKilled` xóa dù là mồ côi)
+      expect(world.state.monsters.get(orphanId)).toBeUndefined();
+      // (2) Ưu tiên mất hơn nhân đôi: sổ rỗng -> KHÔNG chốt trận -> KHÔNG tin ended, KHÔNG trao thưởng (coin KHÔNG đổi)
+      expect(h.msgs.some((m) => m.phase === "ended")).toBe(false);
+      expect(world.ctrl.get(sid)!.coin).toBe(coin0);
+    } finally {
+      fake = false;
+    }
+  });
   it("nối lại sau rớt mạng: Room MỚI nhận lại trạng thái trùm thế giới (không lỡ sự kiện đã bắt đầu lúc rớt)", async () => {
     WorldRoomCls.hub.worldBoss.slots = [SLOT];
     const h = await spawn();

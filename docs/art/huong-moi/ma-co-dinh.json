@@ -300,7 +300,13 @@
     "nam_chi_do": 277,
     "sam": 278,
     "lan_bang": 279,
-    "cuc_vang": 280
+    "cuc_vang": 280,
+    "trung_bach_linh_ho": 281,
+    "trung_kim_mao_thu": 282,
+    "trung_ngan_nguyet_au_lang": 283,
+    "trung_bach_van_au_ho": 284,
+    "trung_thanh_ngoc_linh_xa": 285,
+    "trung_bach_hac": 286
   },
   "hu": {
     "ung_trao": 1,
