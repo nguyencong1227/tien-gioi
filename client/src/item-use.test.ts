@@ -6,6 +6,7 @@ import {
   REALMS,
   SKILLS_M7,
   STATUSES,
+  TRAN_PHAP_MSG,
   bookIdOf,
   realmLabel,
   statusEffectFigures,
@@ -17,6 +18,7 @@ import {
   statusEffectLine,
   useBlockReason,
   useLabelOf,
+  useRequest,
   type UseContext,
 } from "./item-use";
 
@@ -218,5 +220,25 @@ describe("statusEffectLine: dòng 'Hiệu lực' ở chi tiết túi", () => {
     expect(statusEffectLine(ITEM_BY_ID.long_tho)).toBeNull();
     expect(statusEffectLine(undefined)).toBeNull();
     expect(statusEffectLine(pill({ ms: -1 }))).toBeNull();
+  });
+});
+
+describe("trận bàn (mục 121 B5)", () => {
+  // bảng thật còn rỗng (dữ liệu ở #3611): tiêm một trận mẫu lên vật phẩm có thật không tự dùng được
+  const tran = [
+    { id: "t", name: "T", desc: "d", itemId: "long_tho", loai: "tu_linh", durationS: 60, pct: 1 },
+  ] as const;
+
+  it("trận bàn có nút Đặt trận, món khác giữ nguyên", () => {
+    expect(useLabelOf(ITEM_BY_ID.long_tho, tran)).toBe("Đặt trận");
+    expect(useLabelOf(ITEM_BY_ID.hoi_huyet_dan, tran)).toBe("Dùng");
+  });
+
+  it("bấm trận bàn gửi tin đặt trận đúng món; món khác gửi useItem đúng ô", () => {
+    expect(useRequest(3, "long_tho", tran)).toEqual({
+      type: TRAN_PHAP_MSG,
+      payload: { op: "place", itemId: "long_tho" },
+    });
+    expect(useRequest(3, "hoi_huyet_dan", tran)).toEqual({ type: "useItem", payload: { slot: 3 } });
   });
 });

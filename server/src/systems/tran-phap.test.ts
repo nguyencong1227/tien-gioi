@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { parseTranZonesMsg, TRAN_RADIUS_PX, type TranPhapDef } from "@tien-gioi/shared";
+import {
+  countItem,
+  NPC_BY_ID,
+  parseTranZonesMsg,
+  RECIPES,
+  TRAN_PHAP,
+  TRAN_RADIUS_PX,
+  type TranPhapDef,
+} from "@tien-gioi/shared";
 import { hurtPlayer } from "./combat";
+import { craft } from "./npc";
 import { gainExp } from "./progression";
 import { onTranPhap, sendTranZones, tickTranPhap, tranPct, tranSlow } from "./tran-phap";
 import { tranPhapRuntimeOf } from "./tran-phap-config";
@@ -138,5 +147,32 @@ describe("trận pháp ở máy chủ", () => {
   it("cờ tắt hoặc bảng rỗng thì tắt", () => {
     expect(tranPhapRuntimeOf({}, TABLE)).toBeUndefined();
     expect(tranPhapRuntimeOf({ TRAN_PHAP: "on" }, [])).toBeUndefined();
+  });
+});
+
+describe("cờ trận pháp và công thức trận bàn", () => {
+  it("cờ tắt thì không chế được trận bàn và không mất gì; bật thì chế được", () => {
+    // bảng thật còn rỗng: tiêm tạm một trận lên đầu ra của một công thức có thật
+    const rc = RECIPES[0]!;
+    const table = TRAN_PHAP as TranPhapDef[];
+    table.push(def("thu", "ho_tran", 10, rc.output.itemId));
+    try {
+      const t = makeWorld();
+      const { p, c } = addPlayer(t.w, "a");
+      const npc = NPC_BY_ID[rc.npcId]!;
+      Object.assign(p, { x: npc.x, y: npc.y });
+      c.inv.fill(null);
+      rc.inputs.forEach((g, i) => (c.inv[i] = { ...g }));
+      c.coin = 1e9;
+      craft(t.w, "a", rc.id);
+      expect(countItem(c.inv, rc.output.itemId)).toBe(0);
+      expect(countItem(c.inv, rc.inputs[0]!.itemId)).toBe(rc.inputs[0]!.qty);
+      expect(c.coin).toBe(1e9);
+      t.w.tranPhap = tranPhapRuntimeOf({ TRAN_PHAP: "on" }, table);
+      craft(t.w, "a", rc.id);
+      expect(countItem(c.inv, rc.output.itemId)).toBe(1);
+    } finally {
+      table.pop();
+    }
   });
 });

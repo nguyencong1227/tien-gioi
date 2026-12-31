@@ -12,6 +12,7 @@ import {
 import type { World } from "../world";
 import { exchangeItems, sendInv, slotIndex, takeFromSlot } from "./inventory";
 import { leHoiWare } from "./le-hoi";
+import { eggLocked } from "./linh-thu";
 import { nearNpc } from "./near-npc";
 import { changeCoin, trySpendCoin } from "./wallet";
 
@@ -29,7 +30,7 @@ const toast = (w: World, sid: string, text: string, tone: ToastMsg["tone"]) =>
 export function buy(w: World, sid: string, npcId: unknown, itemId: unknown, qty: unknown) {
   const r = nearNpc(w, sid, npcId); // còn sống, NPC có thật, đứng trong NPC_RANGE
   // includes trên mảng, không tra bảng bằng khóa từ client: "constructor" không lọt qua
-  if (!r || typeof itemId !== "string" || !validQty(qty)) return;
+  if (!r || typeof itemId !== "string" || !validQty(qty) || eggLocked(w, itemId)) return;
   const sold = SHOP_BY_NPC[r.npc.id]?.itemIds.includes(itemId);
   // hàng thường trước; còn lại thử quầy lễ hội (giá và hạn mức riêng)
   const ware = sold ? null : leHoiWare(w, r.c, r.npc.id, itemId);

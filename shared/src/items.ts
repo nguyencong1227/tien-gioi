@@ -1694,6 +1694,63 @@ export const ITEMS: ItemDef[] = [
   ...OWNER_GEAR_ITEMS,
   // Kinh quyển của 12 chiêu (M7.4): dựng từ `SKILLS_M7` (`books.ts`)
   ...SKILL_BOOK_ITEMS,
+  // Trứng linh thú (mục 121 B4, #3599): sáu loài LT-01..06 (hình I vẽ), ấp theo giờ thật rồi cho ăn lớn (`linh-thu.ts`).
+  // CHƯA có nguồn rơi / bán (nguồn trứng là lát sau #3600, sau khi D mô phỏng) -> ghi ở `NGOAI_LE` (item-sources.ts).
+  // Vào ITEM_VALUE với giá 0 -> sellPrice 0 (không bán được); thức ăn là thảo dược ĐÃ CÓ; icon thật do Dev I vẽ (không còn bằng mã).
+  {
+    id: "trung_bach_linh_ho",
+    name: "Trứng Bạch Linh Hồ",
+    type: "material",
+    stack: 99,
+    rarity: 1,
+    desc: "Trứng trắng nhỏ bọc một lớp lông tơ mịn, sờ vào ấm như má người. Đêm trăng, trong vỏ có tiếng gãi khe khẽ.",
+    color: 0xfbe8ec,
+  },
+  {
+    id: "trung_kim_mao_thu",
+    name: "Trứng Kim Mao Thử",
+    type: "material",
+    stack: 99,
+    rarity: 1,
+    desc: "Trứng bằng đầu ngón cái, vỏ lấm tấm vàng như rắc kim nhũ. Bỏ vào túi tiền, sáng ra nó đã lăn vào giữa đống bạc vụn.",
+    color: 0xe8c547,
+  },
+  {
+    id: "trung_ngan_nguyet_au_lang",
+    name: "Trứng Ngân Nguyệt Lang",
+    type: "material",
+    stack: 99,
+    rarity: 1,
+    desc: "Trứng xám bạc, một mặt có vệt trắng cong như trăng non. Đêm rằm đặt ngoài sân, vỏ trứng tự lạnh đi như phủ sương.",
+    color: 0xd8d8e0,
+  },
+  {
+    id: "trung_bach_van_au_ho",
+    name: "Trứng Bạch Văn Hổ",
+    type: "material",
+    stack: 99,
+    rarity: 1,
+    desc: "Trứng trắng vằn đen như da hổ, nặng tay hơn trông thấy. Chó mèo trong nhà đi ngang đều né thật xa.",
+    color: 0xf0e8d8,
+  },
+  {
+    id: "trung_thanh_ngoc_linh_xa",
+    name: "Trứng Thanh Ngọc Linh Xà",
+    type: "material",
+    stack: 99,
+    rarity: 1,
+    desc: "Trứng rắn dài, vỏ mềm xanh trong như ngọc. Soi đèn thấy bóng rắn con cuộn tròn, đầu có hai chấm nhô lên.",
+    color: 0xa8d8b0,
+  },
+  {
+    id: "trung_bach_hac",
+    name: "Trứng Bạch Hạc",
+    type: "material",
+    stack: 99,
+    rarity: 1,
+    desc: "Trứng hạc trắng ngà, thon dài, nhẹ như cầm một nắm mây. Đạo quán Đại Ung coi được một quả là điềm lành cả năm.",
+    color: 0xf5f0e0,
+  },
 ];
 
 export const ITEM_BY_ID: Record<string, ItemDef> = Object.fromEntries(ITEMS.map((i) => [i.id, i]));

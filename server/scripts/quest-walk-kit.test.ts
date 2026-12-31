@@ -618,30 +618,44 @@ describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
     // Khi bot đã săn đủ lâu để bấm chiêu (đang trong vòng săn, đã có mẫu) thì giả tin gục
     botKitStats.casts = 0;
     let sent = false;
-    // MỎ NEO: khi bot đã săn (đã bấm chiêu) thì đặt cạnh bot MỘT con thỏ BẤT TỬ (khí huyết cực lớn), đợi cho tin trạng thái tới bot, rồi mới phát `limbo`: máy tải thì giữa lúc phát và lúc
-    // tin tới bot, bot có thể đã hạ con thỏ mục tiêu thường, mẫu "quanh bot" hết thỏ và ca đỏ oan (chập chờn #2031; chỉ chờ "còn thỏ sống lúc phát" vẫn còn kẽ hở đó: đo 1 / 8 dưới tải CPU)
-    let anchorId = "";
-    let anchorAt = 0;
-    const ANCHOR_SETTLE_MS = 1200;
+    // MỎ NEO BÁM THEO BOT: đặt cạnh bot MỘT con thỏ BẤT TỬ (khí huyết cực lớn, `aggro: 0` nên KHÔNG bao giờ gây hấn/đánh bot), rồi MỖI nhịp đặt lại vị trí về sát bot VÀ vô hiệuhoá AI di
+    // chuyển (home/wander theo bot, `nextWander` xa vô cùng, không mục tiêu) để anchor KHÔNG trôi khỏi bot. GỐC RỄ flake #2031: `deathNote()` lấy mẫu theo VỊ TRÍ HIỆN TẠI của bot, nên máy
+    // tải thì trong khe "phát `limbo` -> client xử lý limbo" bot có thể đi vượt `DEATH_FOE_RADIUS` khỏi anchor ĐỨNG YÊN (thỏ mục tiêu thường bị hạ, mẫu hết thỏ, ca đỏ oan — đo 1/8 dưới tải
+    // CPU). Sửa: neo anchor Bám theo bot MỖI nhịp, và TIẾP TỤC neo MÃI tới khi `walk` trả (kể cả SAU khi đã phát `limbo`) để lúc client nhận limbo mà `deathNote` lấy mẫu, anchor vẫn dính bot.
+    const ANCHOR_OFFSET = 30;
+    let anchorM: any = null;
+    let anchorMc: any = null;
     const timer = setInterval(() => {
-      if (sent || !roomId || botKitStats.casts === 0) return;
+      if (!roomId) return;
       const room: any = matchMaker.getLocalRoomById(roomId);
       const w = room?.world;
       const me = w ? [...w.state.players.values()][0] : undefined;
       if (!me) return;
-      if (anchorAt === 0) {
-        const a = addMonster(w, "tho", me.x + 40, me.y);
-        a.m.hp = a.m.maxHp = 1e9;
-        anchorId = a.id;
-        anchorAt = Date.now();
+      if (!anchorM) {
+        // đợi bot đã vào vòng săn (đã bấm chiêu) rồi mới đặt anchor, để mô phỏng "gục GIỮA vòng săn"
+        if (botKitStats.casts === 0) return;
+        const a = addMonster(w, "tho", me.x + ANCHOR_OFFSET, me.y);
+        a.m.hp = a.m.maxHp = 1e9; // bất tử: KHÔNG phải mục tiêu tiêu diệt
+        anchorM = a.m;
+        anchorMc = a.mc;
         return;
       }
-      if (Date.now() - anchorAt < ANCHOR_SETTLE_MS) return;
-      const anchor = w.state.monsters.get(anchorId);
-      if (!anchor || Math.hypot(anchor.x - me.x, anchor.y - me.y) > DEATH_FOE_RADIUS) return;
-      sent = true;
-      room.broadcast("limbo", {});
-    }, 100);
+      // mỗi nhịp GIỮ anchor dính bot (chống bot di chuyển + AI trôi), kể cả SAU khi đã phát limbo cho tới khi walk trả
+      anchorM.x = me.x + ANCHOR_OFFSET;
+      anchorM.y = me.y;
+      anchorMc.homeX = me.x + ANCHOR_OFFSET;
+      anchorMc.homeY = me.y;
+      anchorMc.wanderX = me.x + ANCHOR_OFFSET;
+      anchorMc.wanderY = me.y;
+      anchorMc.nextWander = w.now + 1e12; // KHÔNG bao giờ wander lại
+      anchorMc.target = null; // thỏ hiền (`aggro: 0`) vốn không gây hấn; phòng vệ nếu AI có set mục tiêu
+      if (!sent) {
+        sent = true;
+        // afterNextPatch: đảm bảo patch state con thỏ (nhịp kế) gửi TRƯỚC rồi MỚI phát `limbo`,
+        // nên client nhận thỏ trước khi `deathNote` lấy mẫu — đảm bảo thứ tự mà KHÔNG cần chờ theo thời gian (đợt A #3619).
+        room.broadcast("limbo", {}, { afterNextPatch: true });
+      }
+    }, 50);
     const q: QuestDef = { ...QUEST_BY_ID.tru_tho, minRealm: { realm: 1, tier: 0 } };
     let result;
     try {

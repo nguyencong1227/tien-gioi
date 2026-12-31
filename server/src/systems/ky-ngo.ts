@@ -21,6 +21,7 @@ import type { Player } from "../schema";
 import type { PlayerCtrl, World } from "../world";
 import { fighting } from "./ambush";
 import { giveItem } from "./inventory";
+import { eggLocked } from "./linh-thu";
 import { byId } from "./lookup";
 import { placeMonster } from "./monster-place";
 import { gainExp } from "./progression";
@@ -367,7 +368,12 @@ function grant(
   if (pct > 0) gainExp(w, sid, p, Math.round((p.expMax * pct) / 100));
   const c = w.ctrl.get(sid);
   if (c && out.stat) gainThucHai(w, sid, p, c, out.stat, source);
-  if (out.itemId && byId(ITEM_BY_ID, out.itemId) && giveItem(w, sid, out.itemId, 1) > 0)
+  if (
+    out.itemId &&
+    byId(ITEM_BY_ID, out.itemId) &&
+    !eggLocked(w, out.itemId) &&
+    giveItem(w, sid, out.itemId, 1) > 0
+  )
     w.events.toast(sid, { text: "Túi đầy, vật phẩm đã mất.", tone: "bad" });
   const today = dayKey(w.now);
   if (mem.day !== today) {
