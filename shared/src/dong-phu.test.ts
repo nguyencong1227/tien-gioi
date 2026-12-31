@@ -122,12 +122,18 @@ describe("tin nhắn", () => {
   });
 
   it("khung nhìn: chưa mở thì rỗng, đã mở thì giờ chín do máy chủ tính", () => {
-    expect(dongPhuView(undefined, T, NOW)).toEqual({ owned: false, plots: [], harvestLeft: 0 });
+    expect(dongPhuView(undefined, T, NOW)).toEqual({
+      owned: false,
+      plots: [],
+      harvestLeft: 0,
+      now: NOW,
+    });
     const g = dongPhuPlant(newDongPhu(), 1, "co", T, NOW)!;
     expect(dongPhuView(g.rec, T, NOW)).toEqual({
       owned: true,
       plots: [null, { herbId: "co", ripeAt: NOW + 2 * H }, null, null],
       harvestLeft: DONG_PHU_HARVEST_DAY_CAP,
+      now: NOW,
     });
   });
 });
