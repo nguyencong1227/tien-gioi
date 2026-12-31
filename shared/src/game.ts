@@ -2509,7 +2509,7 @@ export const MONSTERS: MonsterKind[] = [
     slam: { windupMs: 1200, radius: 160, mult: 1.8, cdMs: 7000 },
   },
   {
-    // HG-05 Giao Thủ Mộ (Mộ Rồng, tên tạm M đặt — VKTT KHÔNG có, A/M chốt tên sau): giao canh mộ, băng+thủy. Mượn khung Thiên Hàn Vương. Động tác M: Long Cốt Hộ Mộ.
+    // HG-05 Giao Thủ Mộ (Mộ Rồng, tên A chốt — gốc Tiên Giới, VKTT KHÔNG có): giao canh mộ, băng+thủy. Mượn khung Thiên Hàn Vương. Động tác M: Long Cốt Hộ Mộ.
     id: "giao_thu_mo",
     name: "Giao Thủ Mộ",
     minDanger: 0.9,
