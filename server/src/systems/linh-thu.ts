@@ -9,6 +9,7 @@ import {
   linhThuHatch,
   linhThuView,
   newLinhThu,
+  LINH_THU,
   LINH_THU_PCT_MAX,
   parseLinhThuRequest,
   sanitizeLinhThu,
@@ -30,6 +31,13 @@ export interface LinhThuRuntime {
 
 /** Nhịp nhặt giúp (ms). */
 export const LINH_THU_PICKUP_MS = 500;
+
+const EGGS: ReadonlySet<string> = new Set(LINH_THU.map((d) => d.eggItemId));
+
+/** Cờ tắt thì không phát trứng (rơi, bán, kỳ ngộ): người chơi sẽ cầm món không dùng được. */
+export function eggLocked(w: World, itemId: string): boolean {
+  return !w.linhThu && EGGS.has(itemId);
+}
 
 /** Hệ số nhân của buff `perk` (1 = không có). Chỉ tu vi, hồi phục, rơi đồ: không đụng sát thương. */
 export function petMult(c: PlayerCtrl | undefined, perk: LinhThuPerk): number {
