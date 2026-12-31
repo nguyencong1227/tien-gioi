@@ -38,6 +38,7 @@ describe("linh thú chạy theo chủ", () => {
       expect([t.di, t.huong]).toEqual([false, "down"]);
       expect(Math.abs(Math.abs(t.x - t.chuX) - BEN_X)).toBeLessThan(2);
       expect(Math.abs(t.y - t.chuY - BEN_Y)).toBeLessThan(2);
+      if (vx) expect(Math.sign(t.x - t.chuX)).toBe(-Math.sign(vx)); // dừng thì ở luôn bên đang chạy tới, không vòng qua người
       const dung = [t.x, t.y];
       chay(t, now, 1000);
       expect([t.x, t.y]).toEqual(dung); // đã đứng thì đứng hẳn
@@ -52,7 +53,7 @@ describe("linh thú chạy theo chủ", () => {
       buocThu(t, Math.floor(now / 100) * 15, 0, now, DT, trong);
       if (now < 1000) continue;
       khung++;
-      if (t.huong !== "ngang" || t.trai) dung++;
+      if (t.huong !== "ngang" || t.trai || Math.abs(t.y) > 0.5) dung++;
     }
     expect(khung).toBeGreaterThan(100);
     expect(dung).toBe(0);
