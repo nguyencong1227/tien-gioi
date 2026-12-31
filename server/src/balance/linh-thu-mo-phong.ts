@@ -130,6 +130,8 @@ export interface EggProposal {
   hatchHours: number;
   /** Giá mua đề xuất (Linh thạch) — để E/A chốt. */
   buyLt: number;
+  /** Có bán thẳng ở NPC / quầy không (false = chỉ kỳ ngộ / sự kiện, KHÔNG bán — LT-06 theo chốt A #3610). */
+  sellable?: boolean;
 }
 /**
  * Sáu loài (tên từ #3599 / `linh_thu*.yaml`). Cột `realm` / `source` / `hatchHours` / `buyLt` là ĐỀ XUẤT của D để A/E xét;
@@ -140,7 +142,8 @@ export const EGG_PROPOSALS: readonly EggProposal[] = [
     id: "LT-01",
     name: "Bạch Linh Hồ",
     realm: 0,
-    source: "NPC quầy mua + rơi quái Luyện Khí",
+    // chốt A #3610 (LT-01): bán ở quầy, rơi từ quái hợp Phàm Nhân HOẶC Luyện Khí tầng thấp.
+    source: "NPC quầy mua + rơi quái Phàm Nhân / Luyện Khí tầng thấp",
     hatchHours: 4,
     buyLt: 300,
   },
@@ -183,6 +186,8 @@ export const EGG_PROPOSALS: readonly EggProposal[] = [
     source: "Kỳ ngộ hiếm / sự kiện đặc biệt",
     hatchHours: 42,
     buyLt: 40000,
+    // chốt A #3610 (LT-06): KHÔNG bán thẳng — chỉ kỳ ngộ hiếm / sự kiện, tạo mục tiêu dài hạn.
+    sellable: false,
   },
 ];
 
@@ -226,8 +231,12 @@ function buffTable(stat: StatMeta): string {
 export function renderLinhThu(): string {
   const eggRows = EGG_PROPOSALS.map((e) => {
     const realmName = REALMS[e.realm]?.name ?? "?";
-    const hours = buyHoursAtSuitableRealm(e);
-    return `| ${e.id} | ${e.name} | ${realmName} | ${e.source} | ${e.hatchHours} giờ | ${n0(e.buyLt)} | ${hrs(hours)} |`;
+    // KHÔNG bán thẳng (LT-06): giá mua + giờ săn đủ tiền để "—".
+    const sellable = e.sellable !== false;
+    const hours = sellable ? buyHoursAtSuitableRealm(e) : NaN;
+    const priceCell = sellable ? n0(e.buyLt) : "—";
+    const hoursCell = sellable ? hrs(hours) : "—";
+    return `| ${e.id} | ${e.name} | ${realmName} | ${e.source} | ${e.hatchHours} giờ | ${priceCell} | ${hoursCell} |`;
   });
 
   const tuviMaxSect5 = combinedMult(5, 3, LINH_THU_STATS[0]!);
@@ -292,7 +301,7 @@ ${INCOME_ANCHORS.map((a) => foodRow(a, foodTotalBuy, foodPerDayBuy)).join("\n")}
 
 ## 4. Buff — cộng với buff tông môn đổi bao nhiêu %
 
-Buff linh thú cấp \`L\` = \`L\` % (1/2/3), **nhân trừa** với buff tông môn CÙNG chỉ số (theo \`gainExp\`: các hệ số nhân chồng). Ba perk tăng chỉ số: **tu vi** (rút thời gian lên cấp), **rơi đồ** (tăng tiền/đồ), **hồi phục** (tăng hồi HP/MP). Dưới: hệ số gộp + % đổi (tu vi báo % đổi THỜI GIAN lên cấp, âm = nhanh hơn; rơi đồ / hồi phục báo % tăng tốc).
+Buff linh thú cấp \`L\` = \`L\` % (1/2/3), **nhân chồng** với buff tông môn CÙNG chỉ số (theo \`gainExp\`: các hệ số nhân chồng). Ba perk tăng chỉ số: **tu vi** (rút thời gian lên cấp), **rơi đồ** (tăng tiền/đồ), **hồi phục** (tăng hồi HP/MP). Dưới: hệ số gộp + % đổi (tu vi báo % đổi THỜI GIAN lên cấp, âm = nhanh hơn; rơi đồ / hồi phục báo % tăng tốc).
 
 **Tu vi (rút thời gian lên cấp):**
 ${buffTable(LINH_THU_STATS[0]!)}
