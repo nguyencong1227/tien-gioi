@@ -17,6 +17,7 @@ import {
   veVatPhamHanGiao,
   VP_HAN_GIAO_NGAY,
 } from "./vat-pham-tu-lam/han-giao.mjs";
+import { ICON_LINH_DUOC, LINH_DUOC_NGAY, veLinhDuoc } from "./vat-pham-tu-lam/linh-duoc.mjs";
 import {
   lech,
   NPC_DONG_TAC_CHO_DUYET,
@@ -9927,6 +9928,8 @@ const OUTLINED_ICONS = new Set([
 ]);
 
 function drawItemIcon(id) {
+  if (Object.hasOwn(ICON_LINH_DUOC, id))
+    return veLinhDuoc(new Surface(24, 24), ICON_LINH_DUOC[id].loai);
   const s = new Surface(24, 24);
   s.ellipse(12, 21, 7, 2, 0x000000, 65);
   // Lò Đan đợt 1 (#2026 lát 1): bốn đan hồi lấp khe Trúc Cơ, giữa đan cấp 1 và cấp 2
@@ -14075,6 +14078,8 @@ function buildAtlas() {
     "phu_thuy_thanhlien",
     "phu_bang_tuyetvuc",
     "phu_am_doansinh",
+    // Linh dược Động phủ (#3560): bốn nguyên liệu, vẽ ở `vat-pham-tu-lam/linh-duoc.mjs`
+    ...Object.keys(ICON_LINH_DUOC),
   ];
   // Người dùng đã DUYỆT toàn bộ icon tự làm (QUYET_DINH_M3 mục 81, 14/12/2026; `DUYET_DO_HOA.json` VP-001..236 = T): atlas + `items/` dùng bản tự làm.
   // `drawItemIconTuLam` trả bản cũ cho id chưa có trong `VAT_PHAM_TU_LAM`, nên icon mới thêm sau này vẫn hiện (bằng nét cũ) tới khi có bản tự làm.
@@ -15056,6 +15061,27 @@ if (tuLam >= 0) {
           co_goc: [24, 24],
           so_khung: 1,
           ngay: VP_HAN_GIAO_NGAY,
+        },
+      ],
+    };
+  }
+  // linh dược Động phủ (#3560): vật phẩm mới, không có hình cũ nên thẻ không có `hien_tai`
+  for (const [id, v] of Object.entries(ICON_LINH_DUOC)) {
+    const f = drawItemIcon(id);
+    fs.mkdirSync(path.join(dir, v.ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, v.ma, "T.png"), f.toPNG());
+    manifest.ma[v.ma] = {
+      doi_tuong: v.ten,
+      nhom: "VP",
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${v.ma}/T.png`,
+          chu_thich: v.chu_thich,
+          co_goc: [24, 24],
+          so_khung: 1,
+          ngay: LINH_DUOC_NGAY,
         },
       ],
     };
