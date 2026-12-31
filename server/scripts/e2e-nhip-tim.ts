@@ -963,6 +963,9 @@ async function main() {
     // (chipShownAt, đồng hồ TRANG Date.now) + `__stall` đo độ đứng hình lớn nhất luồng chính. chip6Ms = chipShownAt - __bhMs trên CÙNG
     // đồng hồ TRANG => KHÔNG jank như waitFor của Node (hết hạn đếm Date.now Node bị chặn DURING wait — root-cause flake l291). Đặt CÙNG
     // lệnh setStall: __bhMs là mốc page-clock ngay trước khi đứng. CHỈ chẩn đoán — KHÔNG đổi ngưỡng 5500, KHÔNG bù giờ (A: socket chết ~8s im lặng).
+    // Chẩn đoán VÒNG ĐỜI net-slow (#3161, A 04:05Z): bọc stop/reset/noteSend/noteInbound + rAF ghi mốc banner nối lại / chip, ĐỒNG HỒ TRANG performance.now()
+    // (KHÔNG phụ thuộc setInterval nên KHÔNG bị jank như lastPoll). Mục tiêu: giải thích 2 mốc log — waitingSince đặt ~5,2s sau t6, lastPoll dừng ~5,7s (A: khả năng
+    // monitor đã bị stop() khi rớt socket / nối lại, hoặc window.__netSlow trỏ bộ cũ). CHỈ chẩn đoán — KHÔNG đổi ngưỡng, KHÔNG nới hạn (A: báo A trước khi đổi ngưỡng).
     await tab.ev(`
       window.__stall = { max: 0, last: performance.now() };
       setInterval(() => { const n = performance.now(); window.__stall.max = Math.max(window.__stall.max, n - window.__stall.last); window.__stall.last = n; }, 100);
@@ -974,6 +977,36 @@ async function main() {
           window.__netSlowMarks = { chipShownAt: Date.now(), bannerHidden: !b || b.hidden };
         }
         requestAnimationFrame(loop);
+      })();
+      (function traceNs() {
+        const mon = window.__netSlow;
+        if (!mon || !mon.detector) return 0;
+        const d = mon.detector;
+        const rec = (window.__nsTrace = window.__nsTrace || []);
+        const t = function () { return Math.round(performance.now()); };
+        const mark = function (ev, args) { rec.push({ e: ev, t: t(), a: args }); };
+        const wrap = function (obj, name) {
+          const orig = obj[name].bind(obj);
+          obj[name] = function () {
+            const a = Array.prototype.slice.call(arguments);
+            mark(name, a.length ? a[0] : null);
+            return orig.apply(obj, a);
+          };
+        };
+        wrap(mon, "stop");
+        wrap(d, "reset");
+        wrap(d, "noteSend");
+        wrap(d, "noteInbound");
+        window.__nsBannerAt = null;
+        window.__nsChipAt = null;
+        (function bannerLoop() {
+          const b = document.getElementById("reconnect-banner");
+          if (b && !b.hidden && window.__nsBannerAt === null) window.__nsBannerAt = t();
+          const c = document.getElementById("net-slow");
+          if (c && !c.hidden && window.__nsChipAt === null) window.__nsChipAt = t();
+          requestAnimationFrame(bannerLoop);
+        })();
+        return 1;
       })();
       (window.__bhMs = Date.now(), 1)
     `);
@@ -1020,15 +1053,35 @@ async function main() {
           stallMax: window.__stall ? Math.round(window.__stall.max) : 0,
         };
       })()`);
+      // Vòng đời net-slow (#3161, A 04:05Z): mốc stop/reset/noteSend/noteInbound + banner/chip hiện, đồng hồ TRANG (performance.now).
+      const life = await tab.ev(`(() => {
+        const rel = function (base) { return function (ms) { return typeof ms === "number" ? Math.round(ms - base) : null; }; };
+        const b = window.__bhMs;
+        const trace = (window.__nsTrace || []).map(function (m) { return { e: m.e, t: rel(b)(m.t), a: m.a }; });
+        return {
+          trace: trace,
+          bannerRelMs: rel(b)(window.__nsBannerAt),
+          chipRelMs: rel(b)(window.__nsChipAt),
+        };
+      })()`);
       const elapsed6 = Date.now() - t6;
       const chipDesc =
         d.chipPageMs === null
           ? `CHƯA HIỆN trên đồng hồ TRANG (hidden=${d.chipHidden}, stall ${d.stallMax}ms, banner hidden=${d.bannerHidden})`
           : `HIỆN trễ ${d.chipPageMs}ms sau __bhMs trên đồng hồ TRANG (hidden=${d.chipHidden}, stall ${d.stallMax}ms)`;
+      const lifeDesc =
+        `VÒNG ĐỜI net-slow (ms kể __bhMs): banner nối lại hiện @${life.bannerRelMs}; chip hiện @${life.chipRelMs}; ` +
+        `lịch sử [${life.trace
+          .map(
+            (m: { e: string; t: number | null; a: unknown }) =>
+              `${m.e}@${m.t}${m.a !== null ? ":" + JSON.stringify(m.a) : ""}`,
+          )
+          .join(" | ")}]`;
       throw new Error(
         `Ca 6 ĐỎ — chẩn đoán #3161 (A 01:15Z): waitFor net-slow hết hạn 5500ms (đồng hồ Node). ` +
           `ghostMs=${ghostMs}ms; từ t6 đến đỏ=${elapsed6}ms; banner nối lại hidden=${d.bannerHidden} (không được hiện). ` +
           `Dải net-slow: ${chipDesc}. ` +
+          `${lifeDesc}. ` +
           `${
             d.chipPageMs === null
               ? "=> chip KHÔNG hiện: xét sửa client/test."
