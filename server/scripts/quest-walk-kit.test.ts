@@ -651,7 +651,9 @@ describe("quest-walk: báo điểm gục (#1757 việc 3)", () => {
       anchorMc.target = null; // thỏ hiền (`aggro: 0`) vốn không gây hấn; phòng vệ nếu AI có set mục tiêu
       if (!sent) {
         sent = true;
-        room.broadcast("limbo", {});
+        // afterNextPatch: đảm bảo patch state con thỏ (nhịp kế) gửi TRƯỚC rồi MỚI phát `limbo`,
+        // nên client nhận thỏ trước khi `deathNote` lấy mẫu — đảm bảo thứ tự mà KHÔNG cần chờ theo thời gian (đợt A #3619).
+        room.broadcast("limbo", {}, { afterNextPatch: true });
       }
     }, 50);
     const q: QuestDef = { ...QUEST_BY_ID.tru_tho, minRealm: { realm: 1, tier: 0 } };
