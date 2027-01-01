@@ -1,12 +1,14 @@
 // KỲ NGỘ dọc đường (QUYET_DINH_M3 mục 121 B1; `docs/THIET_KE_DOT_5.md`): máy chủ chọn sự kiện, hỏi chủ, giải quyết lựa chọn, nhớ hồi / cờ.
 // Đồng hồ là THỜI GIAN CHƠI của kiếp (`life.playMs`): đăng nhập lại không rút ngắn hồi. Hộp thoại không khoá người chơi: hết giờ hoặc bị đánh thì đóng, không hậu quả.
 // `fight` sinh một quái RIÊNG của người đó (chỉ chủ đánh được và chỉ nhắm chủ; không tu vi / đồ / nhiệm vụ): thắng -> `ok`, thua / bỏ đi / quá giờ -> `fail`. Đang đánh mà sắp gục thì KHÔNG mất kiếp (`kyNgoFall`).
-// Chỉ số thức hải (`stat`, `requires`, `hint`) chỉ có khi cờ `DOAT_XA` bật (`KyNgoRuntime.stats`, `than-thuc.ts`); CHƯA làm suy yếu (`weakenMs`): sự kiện dùng thứ máy chủ chưa trao bị bỏ qua khi chọn (`supported`).
+// Chỉ số thức hải (`stat`, `requires`, `hint`) chỉ có khi cờ `DOAT_XA` bật (`KyNgoRuntime.stats`, `than-thuc.ts`); sự kiện dùng thứ máy chủ chưa trao bị bỏ qua khi chọn (`supported`).
+// Suy yếu (`weakenMs`, thương thế): giảm sát thương người đó gây lên QUÁI, tính theo thời gian chơi nên đăng nhập lại không né được; không đụng thách đấu; sang kiếp mới thì hết.
 import {
   ITEM_BY_ID,
   KY_NGO_COIN_DAY_CAP,
   KY_NGO_COIN_MAX,
   KY_NGO_TU_VI_PCT_MAX,
+  KY_NGO_WEAKEN_MS_MAX,
   MONSTER_BY_ID,
   PLAYER_RADIUS,
   REALMS,
@@ -36,6 +38,8 @@ export const KY_NGO_RETRY_MS = 30_000;
 export const KY_NGO_OFFER_MS = 60_000;
 /** Trần số id nhớ trong hồ sơ (file hỏng không phình vô hạn). */
 const MEMORY_MAX = 500;
+/** Đang suy yếu: sát thương gây lên quái giảm chừng này phần trăm (số đề xuất, chờ mô phỏng). */
+export const KY_NGO_WEAKEN_DMG_PCT = 20;
 
 /** Đi xa chỗ bắt đầu quá chừng này (px) coi là bỏ chạy. */
 export const KY_NGO_FIGHT_LEASH = 600;
@@ -65,6 +69,8 @@ export interface KyNgoSave {
   /** Trần Linh thạch theo ngày: tính qua mọi kiếp. */
   day: string;
   coin: number;
+  /** Suy yếu tới mốc `life.playMs` này (thiếu: không suy yếu). */
+  weakUntil?: number;
 }
 
 export interface KyNgoCtrl {
@@ -107,7 +113,13 @@ export function sanitizeKyNgo(raw: unknown, lifeId: string, playMs: number): KyN
   if (r.ready !== null && typeof r.ready === "object")
     for (const [k, v] of Object.entries(r.ready).slice(0, MEMORY_MAX))
       if (k.length <= 64) ready[k] = num(v, Number.MAX_SAFE_INTEGER);
+  // mốc rác không được làm suy yếu quá trần một kết cục
+  const weakUntil = Math.min(
+    num(r.weakUntil, Number.MAX_SAFE_INTEGER),
+    playMs + KY_NGO_WEAKEN_MS_MAX,
+  );
   return {
+    ...(weakUntil > playMs ? { weakUntil } : {}),
     life: lifeId,
     // nextAt rác ở tương lai xa không được treo kỳ ngộ mãi
     nextAt: num(r.nextAt, playMs + KY_NGO_GAP_MS),
@@ -125,7 +137,24 @@ function ctrlOf(w: World, sid: string, c: PlayerCtrl): KyNgoCtrl {
   if (c.kyNgo?.fight) removeFoe(w, c.kyNgo);
   c.kyNgo = { mem: sanitizeKyNgo(c.save.kyNgo, c.lifeId, c.life.playMs) };
   c.save = { ...c.save, kyNgo: c.kyNgo.mem };
+  const { weakUntil } = c.kyNgo.mem;
+  if (weakUntil !== undefined) tellWeak(w, sid, weakUntil - c.life.playMs); // vào lại khi còn thương thế
   return c.kyNgo;
+}
+
+function tellWeak(w: World, sid: string, ms: number): void {
+  w.events.toast(sid, {
+    text: `Đang suy yếu: sát thương lên quái giảm ${KY_NGO_WEAKEN_DMG_PCT}% trong ${Math.ceil(ms / 60_000)} phút.`,
+    tone: "bad",
+  });
+}
+
+/** Sát thương `dmg` người này gây lên quái sau khi trừ suy yếu (không suy yếu: trả đúng `dmg`). */
+export function kyNgoWeakened(c: PlayerCtrl | undefined, dmg: number): number {
+  const until = c?.kyNgo?.mem.weakUntil;
+  if (until === undefined || c!.kyNgo!.mem.life !== c!.lifeId || c!.life.playMs >= until)
+    return dmg;
+  return Math.max(1, Math.round((dmg * (100 - KY_NGO_WEAKEN_DMG_PCT)) / 100));
 }
 
 const outcomes = (e: SuKienKyNgo): KetCucKyNgo[] =>
@@ -144,7 +173,7 @@ export function supported(e: SuKienKyNgo, stats = false): boolean {
     // Trong trấn (`noi: "tran"`) là khu an toàn: quái không nhắm được (`monsters.ts` gỡ mục tiêu ngay), sự kiện có fight sẽ kẹt
     !(hasFight && e.noi === "tran") &&
     e.choices.every((c) => !c.fight || fightable(c.fight.monsterId)) &&
-    outcomes(e).every((k) => k.weakenMs === undefined && (stats || k.stat === undefined))
+    outcomes(e).every((k) => stats || k.stat === undefined)
   );
 }
 
@@ -290,6 +319,10 @@ export function tickKyNgo(w: World, sid: string, p: Player, c: PlayerCtrl): void
   const rt = w.kyNgo;
   if (rt === null) return;
   const k = ctrlOf(w, sid, c);
+  if (k.mem.weakUntil !== undefined && c.life.playMs >= k.mem.weakUntil) {
+    delete k.mem.weakUntil;
+    w.events.toast(sid, { text: "Thương thế đã lành, hết suy yếu.", tone: "good" });
+  }
   const f = k.fight;
   if (f) {
     const fled =
@@ -375,6 +408,11 @@ function grant(
     giveItem(w, sid, out.itemId, 1) > 0
   )
     w.events.toast(sid, { text: "Túi đầy, vật phẩm đã mất.", tone: "bad" });
+  const weak = num(out.weakenMs, KY_NGO_WEAKEN_MS_MAX);
+  if (c && weak > 0) {
+    mem.weakUntil = Math.max(mem.weakUntil ?? 0, c.life.playMs + weak);
+    tellWeak(w, sid, mem.weakUntil - c.life.playMs);
+  }
   const today = dayKey(w.now);
   if (mem.day !== today) {
     mem.day = today;
