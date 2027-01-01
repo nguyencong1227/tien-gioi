@@ -24,6 +24,10 @@
 - **Máy cấu hình thấp thấy đúng con vật ở năm bản đồ yêu tộc (I, #3720):** 41 loài từng mượn hình con khác ở mức đồ hoạ Thấp (Kim Cương Viên hiện thành hổ...) nay có hình riêng; mức Vừa và Cao không đổi.
 - **Vệt đòn không còn bị cắt thẳng ở mép (I, góp ý của M):** tia vuốt của Cửu Vĩ Thiên Hồ, mảnh đá của Đại Thánh Viên, hơi sương của Thanh Lân Xà; dáng con vật giữ nguyên.
 
+### Máy chủ
+
+- **Luật bay ngự kiếm ở `shared/` (A, mục 138.2, 140, #3742; người chơi CHƯA thấy):** tốc độ bay, va chạm khi bay, ô đáp được, đảo bay, tin `fly {on}`. Chưa phía nào gọi; cờ `NGU_KIEM` thêm cùng phần máy chủ. Giao thức không đổi.
+
 ### Công cụ & kiểm thử
 
 - **`chrome-gpu.test.ts` phân biệt driver máy hỏng với lỗi mã (C):** khi có tệp thiết bị NVIDIA mà Chrome không vẽ bằng card đó, test hỏi `nvidia-smi` (`probeNvidiaDriver`): driver tự báo lỗi (vd thư viện đã nâng mà máy chưa khởi động lại) thì BỎ QUA kèm lý do; driver còn tốt thì vẫn ĐỎ, nói rõ Chrome vẽ bằng gì và còn bao nhiêu VRAM. Trên CI ca này nay hiện là "skipped" thay vì "xanh" mà không kiểm gì.
