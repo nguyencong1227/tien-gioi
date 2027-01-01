@@ -688,17 +688,21 @@ Nhiều tính năng **mặc định TẮT**, bật bằng biến môi trường 
 | `DONG_PHU` | 121 B3 | TẮT | Động phủ trồng linh dược | Bảng linh dược rỗng → coi tắt |
 | `LINH_THU` | 121 B4 | TẮT | Linh thú (ấp trứng / nuôi lớn) | **Cần `DONG_PHU`** mới có thức ăn; bảng loài rỗng → coi tắt |
 | `TRAN_PHAP` | 121 B5 | TẮT | Trận pháp đặt ở hoang | Bảng trận rỗng → coi tắt |
-| `WORLD_BOSS` | M9.4 | TẮT | Trùm thế giới theo giờ | Lịch `WORLD_BOSS_SCHEDULE` rỗng → bật cũng không chạy; giá trị lạ có cảnh báo |
+| `WORLD_BOSS` | M9.4 | TẮT | Trùm thế giới theo giờ | Lịch `WORLD_BOSS_SCHEDULE` rỗng → bật cũng không chạy |
 | `AMBUSH` | 52 | TẮT | Gặp chặn đường ở hoang | Họ `AMBUSH_BOTS`, `AMBUSH_MIN_POTIONS` |
 | `BOSS_MOVES` | 42 | TẮT | Bộ chiêu nhiều chiêu cho trùm | Bản chạy thật ĐÃ bật (`BOSS_MOVES=on`) |
 
 **Phụ thuộc giữa các cờ:**
 
-- **`LINH_THU` cần `DONG_PHU`:** thức ăn linh thú (sâm / nấm chi đỏ) chỉ trồng được ở Động phủ. Bật `LINH_THU` mà tắt `DONG_PHU` thì vẫn ấp / trứng nở nhưng **KHÔNG có thức ăn** → không nuôi lớn lên cấp 2–3 được.
+- **`LINH_THU` cần `DONG_PHU`:** thức ăn linh thú (sâm / nấm chi đỏ) chỉ trồng được ở Động phủ. Bật `LINH_THU` mà tắt `DONG_PHU` thì vẫn ấp / trứng nở nhưng **KHÔNG có thức ăn** → không nuôi lớn lên cấp 2–3 được (khởi động sẽ cảnh báo `LINH_THU bật mà DONG_PHU tắt: không trồng được thức ăn nên linh thú không lớn lên.`).
 - **`KY_NGO` và `DOAT_XA` ĐỘC LẬP:** cùng dùng một khung kỳ ngộ, nhưng mỗi cờ bật riêng; bật cờ này KHÔNG đòi cờ kia.
-- **Bảng dữ liệu rỗng = coi tắt:** `DONG_PHU` / `LINH_THU` / `TRAN_PHAP` / `WORLD_BOSS` — bật cờ mà bảng dữ liệu tương ứng trống thì tính năng vẫn không chạy (không để ai trả tiền / kỳ vọng một tính năng rỗng).
+- **Bảng dữ liệu rỗng = coi tắt:** `DONG_PHU` / `LINH_THU` / `TRAN_PHAP` / `WORLD_BOSS` — bật cờ mà bảng dữ liệu tương ứng trống thì tính năng vẫn không chạy (không để ai trả tiền / kỳ vọng một tính năng rỗng; log khởi động nói rõ `<tên tính năng>: <CỜ>=on nhưng bảng dữ liệu RỖNG: không chạy`).
 
-**Xác nhận sau khi bật — hai nhóm khác nhau:**
+**Xác nhận sau khi bật — cả 9 cờ đều in log + cảnh báo:**
 
-- **`BOSS_MOVES`, `AMBUSH`, `WORLD_BOSS`** có dòng log lúc khởi động và cảnh báo giá trị lạ (in từ `server/src/index.ts` + `startup.ts`): `grep` log theo tên cờ để xác nhận cờ đã vào hiệu lực — `grep BOSS_MOVES`, `grep AMBUSH`, `grep WORLD_BOSS` (vd `grep BOSS_MOVES` phải ra dòng "Trùm nhiều chiêu: BẬT …"; ra `[CẢNH BÁO] … không hợp lệ` thì giá trị trong `.env.production` bị gõ sai, chỉ `on` / `1` / `true` / `yes` mới bật). Bật `WORLD_BOSS` mà lịch rỗng thì log nói rõ "không có sự kiện nào".
-- **Sáu cờ Đợt 5 (`KY_NGO`, `DOAT_XA`, `THE_CUC`, `DONG_PHU`, `LINH_THU`, `TRAN_PHAP`) KHÔNG in log khởi động và KHÔNG cảnh báo giá trị lạ** (gõ nhầm giá trị cũng im lặng, vẫn coi là TẮT): **KHÔNG thể grep log để xác nhận**. Kiểm bằng cách xem biến môi trường trong container rồi **thử tính năng trực tiếp trong game** (kỳ ngộ / đoạt xá / thế cục / động phủ / linh thú / trận pháp) mới biết cờ có thực sự hiệu lực không.
+Mọi cờ đều in **một dòng log lúc khởi động khi BẬT** và **cảnh báo khi gõ giá trị lạ** (in từ `server/src/index.ts` + `startup.ts`). `grep` log theo tên cờ để xác nhận cờ đã vào hiệu lực, và đọc `[CẢNH BÁO]` để phát hiện giá trị sai:
+
+- **Bật:** `grep KY_NGO` / `grep DOAT_XA` / `grep THE_CUC` / `grep DONG_PHU` / `grep LINH_THU` / `grep TRAN_PHAP` ra dòng `<tên tính năng>: BẬT (<CỜ>)` (vd `grep KY_NGO` → "Kỳ ngộ dọc đường: BẬT (KY_NGO)"); `grep BOSS_MOVES` / `grep AMBUSH` / `grep WORLD_BOSS` ra "Trùm nhiều chiêu: BẬT …" / "Gặp chặn đường: BẬT …" / dòng lịch của trùm thế giới. Bật `WORLD_BOSS` mà lịch rỗng thì log nói rõ "không có sự kiện nào".
+- **Gõ nhầm giá trị:** log ra `[CẢNH BÁO] <CỜ>='<giá trị>' không hợp lệ (dùng on hoặc off): đang TẮT.` — cờ vẫn coi là TẮT. Chỉ `on` / `1` / `true` / `yes` mới bật.
+- **Bảng rỗng:** bật `DONG_PHU` / `LINH_THU` / `TRAN_PHAP` mà bảng dữ liệu trống thì log nói `<tên tính năng>: <CỜ>=on nhưng bảng dữ liệu RỖNG: không chạy`.
+- Vẫn nên **thử tính năng trực tiếp trong game** (kỳ ngộ / đoạt xá / thế cục / động phủ / linh thú / trận pháp) để xác nhận cuối cùng.
