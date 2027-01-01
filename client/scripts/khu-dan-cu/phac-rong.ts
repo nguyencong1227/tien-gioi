@@ -52,9 +52,9 @@ export const buocTuTram = ({ moi: [w, h], tram }: BanPhac, g: Uint8Array) =>
   loangO(w, h, tram, (x, y) => x < 0 || y < 0 || x >= w || y >= h || BLOCKING.has(g[y * w + x]!)); // prettier-ignore
 
 /** Tệp Tiled cỡ mới: chỉ thay kích thước và lớp `logic`; `map:build` sinh lại các lớp hình. */
-export function tepBanDo(p: BanPhac, tep = tepGame(p.id)): TiledMap {
+export function tepBanDo(p: BanPhac, tep = tepGame(p.id), g = luoi(p, oCu(p, tep))): TiledMap {
   const [width, height] = p.moi;
-  const data = Array.from(luoi(p, oCu(p, tep)), (t) => t + 1);
+  const data = Array.from(g, (t) => t + 1);
   const vat = tep.layers.filter((l) => l.type === "objectgroup");
   return { ...tep, width, height, layers: [{ ...tep.layers[0]!, width, height, data }, ...vat] } as TiledMap; // prettier-ignore
 }

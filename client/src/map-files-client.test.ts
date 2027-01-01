@@ -50,10 +50,11 @@ describe("client sau khi tải chunk game: bản đồ = bản dựng từ tệp
       expect(client.def.w, id).toBe(fromFile.def.w);
       expect(cells(client), `${id}: ô`).toEqual(cells(fromFile));
       // vật đặt tay không nằm trong tệp: lấy từ sổ đăng ký (#2663)
-      // phần mở rộng (mục 131) cũng vậy, khai ở `MO_RONG_BAN_DO`
-      const { props } = PROCEDURAL_MAPS.find((d) => d.id === id)!;
+      const { props, w, h } = PROCEDURAL_MAPS.find((d) => d.id === id)!;
+      // phần mở rộng (mục 131) cũng vậy, khai ở `MO_RONG_BAN_DO`, chỉ gắn khi tệp lớn hơn bản sinh
+      const moRong = fromFile.def.w > w || fromFile.def.h > h ? MO_RONG_BAN_DO[id] : undefined;
       expect(sansTiles(client), `${id}: trường ngoài ô`).toBe(
-        JSON.stringify({ ...fromFile.def, tiles: undefined, props, ...MO_RONG_BAN_DO[id] }),
+        JSON.stringify({ ...fromFile.def, tiles: undefined, props, ...moRong }),
       );
       expect(client.townPx, id).toEqual(fromFile.townPx);
       expect(client.portals, id).toEqual(fromFile.portals);

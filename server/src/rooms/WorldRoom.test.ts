@@ -2066,7 +2066,10 @@ describe("nhiều bản đồ: mỗi bản đồ một phòng (M3 bước 1)", (
     writeFileSync(full, JSON.stringify({ ...JSON.parse(readFileSync(full, "utf8")), ...patch }));
     return full;
   }
-  const cap = (id: string) => Object.values(getMap(id)!.monsterCap).reduce((a, b) => a + b, 0);
+  /** Số con đầy đủ: phần lõi và các vùng mở rộng (mục 131). */
+  const cap = (id: string) =>
+    Object.values(getMap(id)!.monsterCap).reduce((a, b) => a + b, 0) +
+    getMap(id)!.outerZones.reduce((a, z) => a + z.count, 0);
   /** Số phòng thế giới đang có, mọi bản đồ */
   const rooms_ = async () =>
     (await Promise.all(MAPS.map((m) => matchMaker.query({ name: roomNameOf(m.id) })))).flat()
@@ -2214,7 +2217,7 @@ describe("nhiều bản đồ: mỗi bản đồ một phòng (M3 bước 1)", (
     serverState(a.room).monsters.forEach((m) => kinds.set(m.kind, (kinds.get(m.kind) ?? 0) + 1));
     expect(kinds.has("tho")).toBe(false);
     expect(serverState(a.room).monsters.size).toBeGreaterThan(cap(HAC_PHONG_ID) * 0.9);
-    expect(serverState(a.room).monsters.size).toBeLessThan(cap(DEFAULT_MAP_ID));
+    expect(serverState(a.room).monsters.size).toBeLessThanOrEqual(cap(HAC_PHONG_ID));
     // người ở phòng đó không nói chuyện được với NPC của Lạc Hà dù đứng đúng toạ độ của NPC
     const npc = NPC_BY_ID.truong_tran!;
     const sp = serverState(a.room).players.get(a.room.sessionId)!;

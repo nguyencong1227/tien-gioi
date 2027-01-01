@@ -164,7 +164,7 @@ const satDiem = (x: number, y: number) =>
   [...DICH_CHUYEN.map(([, c]) => c), ...HAI, ...KY_NGO].some(
     ([a, b]) => Math.abs(a - x - 0.5) < 1.6 && Math.abs(b - y - 0.5) < 1.6,
   );
-const CHAN_DO = DO.map(chanCua).filter((h) => h !== null);
+const CHAN_DO = DO.flatMap(chanCua);
 /** Ô dưới chân đồ và sát quanh nó: dọn cây, đá để hình không đâm vào nhau. */
 const sanDo = (x: number, y: number) =>
   CHAN_DO.some(([a, b, w, h]) => trong([a - 1, b - 1, w + 2, h + 2], x, y));

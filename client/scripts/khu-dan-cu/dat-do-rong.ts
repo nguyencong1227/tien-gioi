@@ -171,3 +171,10 @@ export function xepDo(p: BanPhac, g = luoi(p)) {
   }
   return { do: ra, chan, don, hong };
 }
+
+/** Lưới ô đưa vào game: bỏ cây quanh chân đồ cảnh (chỉ ở đất mới). */
+export function luoiGame(p: BanPhac, g = luoi(p)): Uint8Array {
+  const { don } = xepDo(p, g);
+  const [[cw, ch], [W]] = [p.cu, p.moi];
+  return g.map((t, i) => (don[i] && t === T.Tree && (i % W >= cw || i >= ch * W) ? T.Grass : t));
+}

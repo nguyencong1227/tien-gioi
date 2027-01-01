@@ -27,7 +27,7 @@ import { VAT_DAT as DAT_HO } from "../ky-canh/bo-cuc-liet-ho-hoang";
 import { VAT as VAT_VUON } from "../ky-canh/linh-vien-son.mjs";
 import { VAT_DAT as DAT_VUON } from "../ky-canh/bo-cuc-linh-vien-son";
 import type { BoCuc } from "./bo-cuc";
-import { DEN_MIEU, hinhCua, LOAI, SAT_DAT } from "./do-lac-ha-rong";
+import { DEN_MIEU, type Do, DUOI_NUOC, hinhCua, LOAI, SAT_DAT } from "./do-lac-ha-rong";
 import { congPhuong } from "./cong-phuong.mjs";
 import { cauVan, sanDai } from "./loi-di-vung.mjs";
 import { congAi, leuLinh, soaiPhu, vongLauAi } from "./nha-ai.mjs";
@@ -206,6 +206,15 @@ export function bongDo(
   return { bong, bong2 };
 }
 
+/** Bóng đồ `kc_`: cửa đá, vòm sườn có hai chân rời thì mỗi chân một bóng, lòng cửa để sáng. */
+function bongRong([ten, x, y]: Do, rong: number): Pick<VatKhu, "bong" | "bong2"> {
+  const day = y * TILE - 4;
+  const chan = LOAI[ten]!.chanRoi!;
+  if (chan.length !== 2) return { bong: tron(x * TILE + 4, day, rong * 0.84, 8) };
+  const [bong, bong2] = chan.map(([l, r]) => tron((x + l + r / 2) * TILE + 4, day, r * 20, 8));
+  return { bong, bong2 };
+}
+
 export function vatKhu(bc: BoCuc): VatKhu[] {
   const K = (N.KIEU as Record<string, unknown>)[bc.kieu];
   const bo = {
@@ -273,8 +282,9 @@ export function vatKhu(bc: BoCuc): VatKhu[] {
       x: Math.round(x * TILE),
       y: Math.round(day),
       z: SAT_DAT.includes(ten) ? "dat" : day,
-      // hình của N đã vẽ sẵn bóng, chỉ đồ miếu cần thêm
+      // hình của N đã vẽ sẵn bóng; đồ miếu và đồ `kc_` đứng trên cạn cần thêm
       ...(DEN_MIEU.includes(ten) && { bong: tron(x * TILE, day - 4, LOAI[ten]!.chan[0] * 16 + 8, 10) }), // prettier-ignore
+      ...(ten.startsWith("kc_") && !DUOI_NUOC.includes(ten) && bongRong(d, s.w)),
     });
   }
   const cay = cayCua(bc.map);

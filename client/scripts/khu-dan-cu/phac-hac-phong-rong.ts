@@ -90,10 +90,11 @@ function o(x: number, y: number): T {
     return bam(x, y, 85) < 0.24 ? T.Tree : n > 0.1 ? T.TallGrass : T.Grass;
   // còn lại: lùm cây thưa theo nhiễu, bãi cỏ cao, cây và đá lẻ
   const f = nhieu(x, y, 11, 86) + nhieu(x, y, 5, 87) * 0.5;
-  if (f > 0.4 && bam(x, y, 88) < 0.2) return T.Tree;
+  // độ dày vừa đủ để bậc Thấp không vượt trần 2600 hình cảnh (`TIER_MAX_SPRITES`)
+  if (f > 0.4 && bam(x, y, 88) < 0.15) return T.Tree;
   if (bam(x, y, 89) < 0.012) return T.Rock;
   if (n > 0.55) return T.TallGrass;
-  return bam(x, y, 90) < 0.016 ? T.Tree : T.Grass;
+  return bam(x, y, 90) < 0.012 ? T.Tree : T.Grass;
 }
 
 export const HAC_PHONG_RONG: BanPhac = {

@@ -1,9 +1,14 @@
-import { BLOCKING, T } from "@tien-gioi/shared";
-import { describe, expect, it } from "vitest";
-import { LOAI, MUON, xepDo } from "./dat-do-rong";
+import { BLOCKING, getMap, T } from "@tien-gioi/shared";
+import { beforeAll, describe, expect, it } from "vitest";
+import { adoptTiledMapFiles } from "../../../shared/src/map-files";
+import { BO_CUC } from "./bo-cuc";
+import { LOAI, luoiGame, MUON, xepDo } from "./dat-do-rong";
+import type { Do } from "./do-lac-ha-rong";
+import { kiemBoCuc } from "./kiem";
 import { AM_SUONG_RONG } from "./phac-am-suong-rong";
 import { HAC_PHONG_RONG } from "./phac-hac-phong-rong";
 import { buocTuTram, luoi } from "./phac-rong";
+import { vatKhu } from "./vat-khu";
 
 describe.each([HAC_PHONG_RONG, AM_SUONG_RONG])(
   "đồ cảnh đặt trên bản phác $id (KC-58, KC-59)",
@@ -91,4 +96,40 @@ it("Rừng Đước Ngập: cả hàng rễ của mọi đước tổ nằm tron
   expect(duoc.length).toBe(4);
   for (const [, , [x, y]] of duoc)
     for (let a = -4; a < 4; a++) expect(g[(y - 1) * 192 + x + a], `${x},${y}`).toBe(T.Water);
+});
+
+describe("Hắc Phong mở rộng trong game (mục 144)", () => {
+  beforeAll(() => void adoptTiledMapFiles());
+  const bc = BO_CUC.find((b) => b.map === "hac_phong")!;
+
+  it("tệp của game đúng bằng bản phác đã dọn cây; ô chặn của đồ cảnh có đủ trong `walls`", () => {
+    const m = getMap("hac_phong")!;
+    expect([m.def.w, m.def.h]).toEqual(HAC_PHONG_RONG.moi);
+    const g = luoiGame(HAC_PHONG_RONG);
+    const [cw, ch] = HAC_PHONG_RONG.cu;
+    const lech = [...g.keys()].filter((i) => (i % m.def.w >= cw || i >= ch * m.def.w) && g[i] !== m.tiles[i]); // prettier-ignore
+    expect(lech).toEqual([]);
+    const { do: ds, chan } = xepDo(HAC_PHONG_RONG);
+    expect(bc.ngoai).toHaveLength(ds.length);
+    for (const [i, v] of chan.entries())
+      if (v) expect(m.circleBlocked(((i % m.def.w) + 0.5) * 32, (Math.floor(i / m.def.w) + 0.5) * 32, 4), `ô ${i}`).toBe(true); // prettier-ignore
+  });
+
+  it("bộ kiểm bắt được lau sậy lên cạn và vách gió xuống nước", () => {
+    const lau = bc.ngoai!.find(([t]) => t === "kc_lau_say")!;
+    const vach = bc.ngoai!.find(([t]) => t === "kc_vach_4")!;
+    const sai = { ...bc, ngoai: [["kc_lau_say", vach[1], vach[2]], ["kc_vach_4", lau[1], lau[2]]] as Do[] }; // prettier-ignore
+    const loi = kiemBoCuc(sai).filter((l) => l.includes("nước"));
+    expect(loi).toEqual([
+      expect.stringContaining("không ở dưới nước"),
+      expect.stringContaining("rơi xuống nước"),
+    ]);
+    expect(kiemBoCuc(bc)).toEqual([]);
+  });
+
+  it("cửa đá: mỗi chân một bóng, lòng cửa không có bóng", () => {
+    const cua = vatKhu(bc).find((v) => v.v === "kc_cua_da")!;
+    expect(cua.bong![0] + cua.bong![2]).toBeLessThan(cua.x - 32);
+    expect(cua.bong2![0] - cua.bong2![2]).toBeGreaterThan(cua.x + 32);
+  });
 });
