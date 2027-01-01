@@ -30,13 +30,13 @@ function loadMapTiles(mapId: string): { tiles: Uint8Array; width: number; height
 
 describe("Quy tắc lớp hình bản đồ Tiled (S4b, Issue #1222)", () => {
   describe("1. Số đo trên 4 bản đồ thật (khớp 100% số đo của Dev B)", () => {
-    it("đo chính xác tỷ lệ tán cây đè lên thân cây khác (42-46%)", () => {
-      // lac_ha: 531 / 1140 (khu dân cư, mục 114)
+    it("đo chính xác tỷ lệ tán cây đè lên thân cây khác (36-44%)", () => {
+      // lac_ha: 814 / 2259 (mở rộng 160 x 160, mục 132)
       const lacHa = loadMapTiles("lac_ha");
       const resLacHa = analyzeTreeCanopyOverlaps(lacHa.tiles, lacHa.width, lacHa.height);
-      expect(resLacHa.totalTrees).toBe(1140);
-      expect(resLacHa.overlapCount).toBe(531);
-      expect(Math.round(resLacHa.overlapRate * 1000) / 10).toBe(46.6);
+      expect(resLacHa.totalTrees).toBe(2259);
+      expect(resLacHa.overlapCount).toBe(814);
+      expect(Math.round(resLacHa.overlapRate * 1000) / 10).toBe(36);
 
       // hac_phong: 738 / 1690
       const hacPhong = loadMapTiles("hac_phong");
@@ -64,13 +64,13 @@ describe("Quy tắc lớp hình bản đồ Tiled (S4b, Issue #1222)", () => {
       expect(Math.round(resHanVan.overlapRate * 1000) / 10).toBe(42.2);
     });
 
-    it("đo chính xác số ô cát thuộc dải hẹp rộng 1 ô (164 / 240 / 432 / 235)", () => {
-      // lac_ha: 164 / 341
+    it("đo chính xác số ô cát thuộc dải hẹp rộng 1 ô (430 / 240 / 432 / 235)", () => {
+      // lac_ha: 430 / 693
       const lacHa = loadMapTiles("lac_ha");
       const resLacHa = analyzeNarrowSandStrips(lacHa.tiles, lacHa.width, lacHa.height);
-      expect(resLacHa.totalSand).toBe(341);
-      expect(resLacHa.narrowCount).toBe(164);
-      expect(Math.round(resLacHa.narrowRate * 1000) / 10).toBe(48.1);
+      expect(resLacHa.totalSand).toBe(693);
+      expect(resLacHa.narrowCount).toBe(430);
+      expect(Math.round(resLacHa.narrowRate * 1000) / 10).toBe(62);
 
       // hac_phong: 240 / 437
       const hacPhong = loadMapTiles("hac_phong");
@@ -94,12 +94,12 @@ describe("Quy tắc lớp hình bản đồ Tiled (S4b, Issue #1222)", () => {
       expect(Math.round(resHanVan.narrowRate * 1000) / 10).toBe(38.4);
     });
 
-    it("đo chính xác số cặp cạnh tiếp giáp cát - nước (288 / 402 / 821 / 400)", () => {
-      // lac_ha: 288 cặp
+    it("đo chính xác số cặp cạnh tiếp giáp cát - nước (736 / 402 / 821 / 400)", () => {
+      // lac_ha: 736 cặp
       const lacHa = loadMapTiles("lac_ha");
       const resLacHa = analyzeSandWaterBorders(lacHa.tiles, lacHa.width, lacHa.height);
-      expect(resLacHa.borderPairs).toBe(288);
-      expect(resLacHa.sandAdjacentToWaterCount).toBe(222);
+      expect(resLacHa.borderPairs).toBe(736);
+      expect(resLacHa.sandAdjacentToWaterCount).toBe(526);
 
       // hac_phong: 402 cặp
       const hacPhong = loadMapTiles("hac_phong");
