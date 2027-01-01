@@ -219,6 +219,7 @@ Mỗi thứ một cờ riêng, mặc định tắt: `XAC_THUC_SDT`, `GIOI_HAN_GI
 - Chữ Việt, không chữ Hán; số đồng `1.234.000 đ`; không viết tắt tên tiền.
 - Nút >= 40 px cao, ô nhập >= 16 px (iOS không phóng to), thân >= 14 px; 4 tab đủ rộng (nhãn ngắn "Cửa hàng", "Nạp", "Kho", "Lịch sử").
 - Không dựa vào màu duy nhất: chip trạng thái có chữ; cảnh báo có biểu tượng + chữ; ổ khoá luôn kèm chữ "khoá" trong chú giải. Kiểm bằng `contrast.test` cho cặp màu mới.
+- **Vùng giữ phím:** hộp Tiệm gắn `data-giu-phim` (cơ chế của bảng GM, `a11y.isTypingElement`): ô chọn, ô nhập (số điện thoại, mã xác thực, trần tuần) và nút trong Tiệm nhận phím cho riêng mình, không kích phím tắt hay di chuyển của game (ô chọn KHÔNG được tính là "đang gõ" nếu thiếu thuộc tính này; bảng GM từng mở Túi đồ khi gõ `B`). Test e2e: gõ `B` khi tiêu điểm ở ô chọn / ô nhập trong Tiệm không mở túi.
 - `aria-live="polite"` cho dòng trạng thái đơn và kết quả; Esc và ✕ đóng Tiệm; focus vào tiêu đề khi mở, trả focus về lối vào khi đóng (`a11y.ts`).
 - Hình: biểu tượng SVG kiểu menu hiện có và icon vật phẩm có sẵn; hình mới (Tiên Ngọc, ổ khoá, khung gói) do I vẽ và người dùng duyệt qua `DUYET_DO_HOA.json` trước khi bật (mục 78).
 - **`requestId`:** client sinh ngẫu nhiên MỘT lần cho MỘT lần bấm xác nhận; cùng `requestId` máy chủ trả kết quả cũ, không trừ lần hai (K 3.1). Bấm hai lần nhanh, mạng gửi lặp, nối lại gửi lại đều chỉ một lần. Nút khoá ngay sau bấm tới khi có `napResult`; nối lại giữa chừng thì gửi `xem`, **không** tự gửi lại thao tác. Chống click ma 450 ms áp cho mọi hộp có tiền.
