@@ -18,6 +18,7 @@ import {
   searchCalibrated,
   searchCheck,
   searchRun,
+  sweepOf,
   searchSensitivity,
   slackOf,
   viewOfScreen,
@@ -310,4 +311,17 @@ describe("bảng đối chiếu thời gian tìm quái", () => {
       expect(r).toBeGreaterThanOrEqual(0);
     }
   }, 60_000);
+});
+
+it("bản đồ đã nới (mục 131): thợ săn chỉ quét trong vùng lõi, nơi `spawnMonster` rải quái", () => {
+  adoptTiledMapFiles();
+  const map = getMap("lac_ha")!;
+  expect(map.worldW).toBeGreaterThan(map.corePx.w);
+  for (const id of ["tho", "lang", "ho", "mang"]) {
+    const w = map.worldW / TILE;
+    const dich = [...sweepOf(map, MONSTER_BY_ID[id]!).goal].filter((g) => g >= 0);
+    expect(dich.length, id).toBeGreaterThan(5);
+    for (const g of dich)
+      expect(map.inCore((g % w) * TILE, Math.floor(g / w) * TILE), `${id} ${g}`).toBe(true);
+  }
 });
