@@ -27,6 +27,7 @@
 ### Client
 
 - **Lớp ô cắt mảnh bằng pool cho bản đồ rất lớn (B, bản thử, Refs #3724; sau cờ `?tilepool=1`, MẶC ĐỊNH TẮT, người chơi KHÔNG thấy đổi, chưa bản đồ nào dùng):** bản đồ > 192x168 ô dựng ba lớp ô bằng MỘT tilemap + MỘT tileset + 27 lớp 64x64 dùng lại (không bao giờ tạo / huỷ lớp khi chơi), nạp mảnh quanh camera rải nhiều khung (`gfx/map-pool/tile-window.ts`, `tile-pool.ts`; nối ở `WorldScene.buildTiledVisual` / `stepTilePool`). Đo Chrome + Phaser thật (`docs/DO_TILEPOOL_BAN_THU.md`): heap giữ cố định ~22 MB (cả bản đồ: 39 MB ở 288x252, 69 MB ở 384x336), dựng nhanh hơn 1,2-3,6 lần, khung đứng yên không đổi, bay ngang 440 px/giây không khung nào hở nền. Không cờ hoặc bản đồ nhỏ (mọi bản đồ hiện có): đường cũ, không đổi.
+- **Lớp ô cắt mảnh: `removeTileAt` trả ô về mặc định ngay (B, Refs #3724; lưu ý của A ở #3738; vẫn sau cờ `?tilepool=1`, mặc định TẮT):** ô Phaser là một đối tượng dùng lại, `putTileAt(-1)` chỉ đổi chỉ số nên lật / lệch của ô đã xoá ở lại; `putTileAt` lại đúng ô đó trước lần nạp mảnh kế bị lệch / lật. Nay xoá ô là trả luôn `pixelX` / `pixelY` / `flipX` về mặc định. Có test tái hiện (đỏ trước khi sửa) và đột biến.
 
 ### Công cụ & kiểm thử
 

@@ -268,7 +268,15 @@ export class TilePoolLayer {
     this.data[y * this.width + x] = 0;
     this.extras.delete(y * this.width + x);
     const at = this.slotOf(x, y);
-    if (at) at.slot.layer.putTileAt(-1, at.lx, at.ly, false);
+    if (!at) return;
+    at.slot.layer.putTileAt(-1, at.lx, at.ly, false);
+    // Ô Phaser là MỘT đối tượng dùng lại: `putTileAt(-1)` chỉ đổi chỉ số, còn lật / lệch của ô đã xoá ở lại. Trả về mặc định NGAY (không đợi mảnh nạp lại), kẻo `putTileAt` lại đúng ô đó bị lệch / lật
+    const t = at.slot.layer.getTileAt(at.lx, at.ly);
+    if (t) {
+      t.pixelX = at.lx * this.vtile;
+      t.pixelY = at.ly * this.vtile;
+      t.flipX = false;
+    }
   }
 
   /** Chỉ ô của mảnh ĐANG NẠP (toạ độ toàn bản đồ); mảnh chưa nạp trả `null`. */
