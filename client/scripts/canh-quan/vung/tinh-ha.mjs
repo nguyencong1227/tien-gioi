@@ -1,7 +1,7 @@
 // Đồ cảnh HƯ KHÔNG TINH HÀ (KC-46 đã duyệt cho khoảng không giữa các giới, QUYET_DINH_M3 mục 139.1; #3669): phiến đá đen trôi giữa trời sao, sáng bằng ánh sao lam và tím. CHỜ duyệt: chưa vào `client/public/`.
 // Khác U Hồn Điện (cũng tối): không cát, không lăng mộ, không lửa ma; đá cắt cạnh phẳng, nguồn sáng là sao, mảnh vỡ trôi lơ lửng. Cỡ theo px nhìn (ô 16), game phóng x2; mọi điểm ảnh đặc hẳn.
 import { bam, tong, Tranh, tron } from "../net.mjs";
-import { biaSao as biaSaoGoc, DEM, LAM, sangTru, thienNghi as thienNghiGoc, tinhDien as tinhDienGoc, tinhThach as tinhThachGoc, TIM, tru, VANG } from "../phac-linh-gioi.mjs"; // prettier-ignore
+import { biaSao as biaSaoGoc, DEM, LAM, sangTru, thienNghi as thienNghiGoc, tinhThach as tinhThachGoc, TIM, tru, VANG } from "../phac-linh-gioi.mjs"; // prettier-ignore
 import { khung, taoBong } from "./gioi-noi.mjs";
 import { phan } from "./u-hung-linh.mjs";
 
@@ -12,14 +12,13 @@ export const BONG = 0x14163a;
 const MAU = [LAM, TIM];
 const bong = taoBong(BONG);
 
-/** Khối đá cắt cạnh: mặt trên sáng, hai mặt bên lệch sáng, khe rỉ ánh sao. `p` = [giữa, hàng mặt trên, nửa rộng, cao]. */
-function khoiDa(v, [cx, y, rx, cao], l, R, khe = 1) {
-  const ry = rx * 0.34;
-  const mat = (ds, k) => phan(v, (t) => t.da(ds, (a, b) => tong(DEM, l + k + (bam(a >> 1, b >> 1, cx) - 0.5) * 0.1)), { vien: VIEN }); // prettier-ignore
-  mat([[cx - rx, y], [cx, y + ry], [cx, y + ry + cao], [cx - rx, y + cao]], 0.14); // prettier-ignore
-  mat([[cx, y + ry], [cx + rx, y], [cx + rx, y + cao], [cx, y + ry + cao]], -0.1); // prettier-ignore
-  mat([[cx, y - ry], [cx + rx, y], [cx, y + ry], [cx - rx, y]], 0.4); // prettier-ignore
-  if (khe) v.net([[cx - rx + 2, y + cao * 0.5], [cx, y + ry + cao * 0.5], [cx + rx - 2, y + cao * 0.5]], (_i, q) => R[q < 0.5 ? 2 : 1]); // prettier-ignore
+/** Khối đá cắt cạnh nhìn CHÍNH DIỆN như nhà trong game: mặt trên sáng lùi vào phía sau, mặt trước tối dần xuống, khe ngang rỉ ánh sao. `p` = [giữa, hàng mép trước mặt trên, nửa rộng, cao]. */
+function khoiDa(v, [cx, y, rx, cao], l, R, khe = 1, sau = rx * 0.45) {
+  const lui = min(rx * 0.16, 5);
+  const hat = (a, b) => (bam(a >> 1, b >> 1, cx) - 0.5) * 0.1;
+  phan(v, (t) => t.da([[cx - rx, y], [cx + rx, y], [cx + rx, y + cao], [cx - rx, y + cao]], (a, b) => tong(DEM, l + 0.14 - ((b - y) / cao) * 0.16 - ((a - cx) / rx) * 0.07 + hat(a, b))), { vien: VIEN }); // prettier-ignore
+  phan(v, (t) => t.da([[cx - rx + lui, y - sau], [cx + rx - lui, y - sau], [cx + rx, y], [cx - rx, y]], (a, b) => tong(DEM, l + 0.4 + hat(a, b))), { vien: VIEN }); // prettier-ignore
+  if (khe) v.net([[cx - rx + 2, y + cao * 0.5], [cx + rx - 2, y + cao * 0.5]], (_i, q) => R[q < 0.6 ? 2 : 1]); // prettier-ignore
 }
 /** Chấm sao chữ thập. */
 const sao = (v, x, y, R, to = 1) => {
@@ -152,7 +151,41 @@ function hoSao(m, d) {
 // ------------------------------------------------------------------ DI TÍCH SAO
 const biaSao = (m) => khung(biaSaoGoc(MAU[m]), 48, 112, 108, bong, 15);
 const thienNghi = () => khung(thienNghiGoc(), 96, 112, 108, bong, 30, 2.6);
-const tinhDien = () => khung(tinhDienGoc(), 160, 128, 124, bong, 40, 2.4);
+/** Tinh điện: ba bậc đá đen nhìn chính diện, chồng mà không chạm nhau, ánh sao rỉ qua khe; thềm giữa dẫn lên cửa sáng. Bản phác KC-46 vẽ góc chéo, lệch với nhà của game. */
+function tinhDien() {
+  const v = new Tranh(160, 128);
+  const X = 80;
+  // [hàng mép trước, nửa rộng, cao, sâu mặt trên, độ sáng]
+  const BAC = [[102, 73, 20, 13, 0.34], [72, 51, 18, 10, 0.4], [46, 30, 14, 7, 0.46]]; // prettier-ignore
+  for (const [i, [y, rx, cao, sau, l]] of BAC.entries()) {
+    // ánh sao ở khe hở dưới bậc trên
+    if (i) for (let x = X - rx + 4; x < X + rx - 4; x++) for (let q = 0; q < 4; q++) v.px(x, y + cao + q, LAM[q === 1 ? 4 : q === 3 ? 1 : 3]); // prettier-ignore
+    khoiDa(v, [X, y, rx, cao], l, LAM, 0, sau);
+    for (let x = X - rx + 2; x < X + rx - 1; x++) v.px(x, y + 4, LAM[2]);
+    // trụ đá áp mặt trước, xen vạch sao
+    for (let k = 1; k * 11 < rx - 3; k++)
+      for (const h of [-1, 1]) {
+        const x = X + h * k * 11;
+        for (let q = 6; q < cao - 1; q++)
+          if (k % 2) v.px(x, y + q, LAM[q < cao * 0.6 ? 1 : 0]);
+          else for (const p of [-1, 0, 1]) v.px(x + p, y + q, tong(DEM, l + 0.34 - p * 0.14));
+      }
+  }
+  // thềm: năm bậc, loe dần xuống đất
+  for (let q = 0; q < 5; q++) {
+    const r = 13 + q * 1.6;
+    const y = 97 + q * 5;
+    phan(v, (t) => t.da([[X - r, y], [X + r, y], [X + r, y + 5], [X - r, y + 5]], (x, b) => (b < y + 2 ? tong(DEM, 0.94) : tong(DEM, 0.6 - abs(x - X) * 0.008))), { vien: VIEN }); // prettier-ignore
+  }
+  // cửa: khung đá sáng, trong là màn sao
+  phan(v, (t) => t.da([[X - 13, 92], [X - 13, 71], [X - 7, 64], [X + 7, 64], [X + 13, 71], [X + 13, 92]], (x) => tong(DEM, x < X ? 0.96 : 0.74)), { vien: VIEN }); // prettier-ignore
+  phan(v, (t) => t.da([[X - 8, 92], [X - 8, 73], [X - 4, 68], [X + 4, 68], [X + 8, 73], [X + 8, 92]], (x) => LAM[abs(x - X) < 3 ? 4 : abs(x - X) < 6 ? 3 : 2]), { vien: LAM[0] }); // prettier-ignore
+  sao(v, X, 53, LAM, 3);
+  // tinh thạch treo trên đỉnh
+  phan(v, (t) => t.da([[X, 6], [X + 9, 19], [X, 32], [X - 9, 19]], (x, y) => TIM[x < X ? (y < 19 ? 4 : 3) : y < 19 ? 3 : 1]), { vien: VIEN }); // prettier-ignore
+  bong(v, X, 123.5, 76, 2.4);
+  return v;
+}
 /** Cổng sao: hai trụ đá xiên không chạm nhau, giữa là màn sao xoáy. */
 function congSao(m) {
   const v = new Tranh(80, 96);
@@ -220,10 +253,10 @@ function denSao(m, d) {
 function khoiVo(m, d) {
   const v = new Tranh(48, 48);
   const R = MAU[m];
-  khoiDa(v, d ? [26, 30, 19, 8] : [22, 30, 19, 8], 0.3, R);
-  khoiDa(v, d ? [18, 12, 10, 7] : [30, 11, 11, 7], 0.36, R);
-  for (const [x, y] of d ? [[32, 21], [12, 24]] : [[14, 20], [36, 25]]) khoiDa(v, [x, y, 3, 3], 0.4, R, 0); // prettier-ignore
-  bong(v, d ? 26 : 22, 45, 20, 2);
+  khoiDa(v, d ? [26, 34, 19, 10] : [22, 34, 19, 10], 0.3, R);
+  khoiDa(v, d ? [18, 13, 10, 7] : [30, 12, 11, 7], 0.36, R);
+  for (const [x, y] of d ? [[33, 17], [11, 23]] : [[14, 19], [38, 22]]) khoiDa(v, [x, y, 3, 3], 0.4, R, 0); // prettier-ignore
+  bong(v, d ? 26 : 22, 44.6, 20, 2);
   return v;
 }
 /** Neo hư không: trụ thấp buộc xích sao, xích vươn lên trời rồi đứt giữa chừng. */
