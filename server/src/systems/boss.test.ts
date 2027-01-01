@@ -221,6 +221,23 @@ describe("báo trước và đáp đòn", () => {
     expect(q.hp).toBeLessThan(hp0);
   });
 
+  it("vũng nằm dưới đất: người bay qua không rớt, không mất khí huyết", () => {
+    const { p, tick, untilCast, w } = scene(
+      def([ab("vung", { t: "pool", r: 60, ttlMs: 4000, tickMs: 500 })]),
+    );
+    const t = untilCast();
+    const { p: q } = addPlayer(w, "b", 4, 0);
+    q.x = p.x;
+    q.y = p.y;
+    q.hp = q.maxHp = 1_000_000_000;
+    q.fly = true;
+    const hp0 = q.hp;
+    const hpA = p.hp;
+    while (w.now < t + 900 + 2000) tick();
+    expect(p.hp).toBeLessThan(hpA); // vũng có gây sát thương người dưới đất
+    expect([q.fly, q.hp]).toEqual([true, hp0]);
+  });
+
   it("đang ngự kiếm ngoài vùng đòn thì vẫn bay", () => {
     const { p, tick, untilCast, w } = scene(
       def([ab("roi", { t: "circleAt", at: "target", r: 60 })]),

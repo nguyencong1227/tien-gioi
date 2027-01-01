@@ -1,5 +1,5 @@
 import { BOLT_ART, ownBolt } from "../mon-fx/mon-fx-art";
-import type { BoltSkin } from "../mon-fx/mon-fx-store";
+import type { BoltSkin } from "../mon-fx/frames";
 import { describe, expect, it } from "vitest";
 import {
   TelegraphLayer,

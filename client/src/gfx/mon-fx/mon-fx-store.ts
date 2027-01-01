@@ -11,20 +11,13 @@ import {
   ownBolt,
   partBytes,
   partsOfKind,
-  type BoltArt,
   type MeleeArt,
   type MonFxPart,
 } from "./mon-fx-art";
+import type { BoltSkin } from "./frames";
 
 /** Trần bộ nhớ hình (byte). Bản đồ nặng nhất cần ~0,9 MB (`scripts/mon-fx-maps.json`); phần dư cho quái lạc bản đồ. Hết chỗ thì loài tới sau giữ hình cũ. */
 export const MON_FX_CAP = 1024 * 1024;
-
-/** Hình một viên đạn: texture của hai pha và khuôn. */
-export interface BoltSkin {
-  fly: string;
-  hit: string;
-  art: BoltArt;
-}
 
 export class MonFxStore {
   private readonly parts = new Map<string, MonFxPart>();

@@ -53,6 +53,20 @@ describe("đòn riêng quái Mê Hạt Hoang", () => {
     }
   });
 
+  it("đòn gần: người bị đánh chỉ khuất quá nửa thân trong nhiều nhất ba khung", () => {
+    for (const [ten, p] of DOAN.filter(([, e]) => e.kieu === "dat")) {
+      // thân người 16 x 30 px, chân ở tâm hình
+      const che = Array.from(
+        { length: p.khung },
+        (_, k) =>
+          diem(p, k).filter(([x, y, a]) => Math.abs(x!) < 8 && y! < 0 && y! > -30 && a! > 160)
+            .length / 480,
+      );
+      const so = che.map((c) => Math.round(c * 100)).join(" ");
+      expect(che.filter((c) => c > 0.5).length, `${ten}: ${so}`).toBeLessThanOrEqual(3);
+    }
+  });
+
   it("không điểm nào chạm mép ô, kể cả hơi mờ", () => {
     for (const [ten, p] of DOAN)
       for (let k = 0; k < p.khung; k++)
