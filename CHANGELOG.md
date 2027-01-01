@@ -11,6 +11,7 @@
 ### Người chơi
 
 - **Đòn gần của hổ, bọ cạp và vượn vẽ lại (N, mục 139, 144):** hổ xé ba vệt toạc không khí, bọ cạp chích để lại nọc tím, vượn giáng nứt đất và bật đá; màu theo hệ của con quái. Bậc đồ hoạ Thấp nay cũng thấy các đòn này bằng hình, trước chỉ có nét vẽ. Sát thương, tầm và nhịp đòn không đổi.
+- Sói lao tới nay cuốn bụi, xé gió và để lại bóng mờ dọc đường chạy; ai trúng thì thấy hàm sói táp vào đúng mình. Hàn Lang màu lam, Huyết Nguyệt Lang màu lửa. Máy bậc Thấp có bản rút gọn. (mục 139, 144)
 - **Nhẹ hơn khi đi nhiều bản đồ (N, #3731):** sang bản đồ mới thì hình quái của bản đồ cũ được gỡ; bậc Thấp bớt khoảng 9 MB bộ nhớ hình.
 - **Hình phòng Động phủ (N, #3697; chỉ thấy khi máy chủ bật Động phủ):** bảng Động phủ có cảnh phòng, luống linh dược đổi hình theo loài và lúc chín.
 - **Chiêu của trùm có hình cả ở bậc đồ hoạ Thấp (mục 139):** trước đây bậc Thấp chỉ thấy vòng báo đòn; nay có hình nhỏ gọn hơn của đúng chiêu đó, cùng nhịp, cùng tầm với bậc cao.
