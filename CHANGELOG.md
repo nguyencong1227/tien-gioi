@@ -28,7 +28,7 @@
 ### Công cụ & kiểm thử
 
 - **`e2e:gm-bang` (mới):** máy chủ Colyseus thật + Chrome; kiểm phiên thường không thấy bảng và không tải chunk GM, lệnh tới máy chủ đúng dạng, bố cục 360x640 / 320x568 / 915x412 (mọi điều khiển >= 40 px, không đè nút chiêu, nút Mục tiêu, cột HUD) và ca gõ `B` trong ô chọn không mở Túi đồ.
-- **Test hợp đồng bảng GM với máy chủ GM thật (B, `server/src/rooms/WorldRoom.gm-bang.test.ts`, #3707):** dựng máy chủ + tài khoản GM thật, dùng đúng bộ dựng lệnh và danh sách lựa chọn của bảng: `gmState` / `gmResult` thật qua bộ làm sạch, mọi loại lệnh (hồi đầy, bất tử, linh thạch, cảnh giới, vật phẩm, chiêu, ngoại trang, chuyển chỗ cùng bản đồ, nhiệm vụ, kỳ ngộ, phục kích, bí cảnh, tháp) được máy chủ hiểu; chuyển chỗ đổi vị trí thật. Đột biến ở bộ dựng lệnh của client và ở máy chủ đều làm test đỏ.
+- **Test hợp đồng bảng GM với máy chủ GM thật (B, `server/src/rooms/WorldRoom.gm-bang.test.ts`, #3707):** dựng máy chủ + tài khoản GM thật, dùng đúng bộ dựng lệnh và danh sách lựa chọn của bảng: `gmState` / `gmResult` thật qua bộ làm sạch, mọi loại lệnh (hồi đầy, bất tử, linh thạch, cảnh giới, vật phẩm, chiêu, ngoại trang, chuyển chỗ cùng bản đồ, nhiệm vụ, kỳ ngộ, phục kích, bí cảnh, tháp) được máy chủ hiểu; chuyển chỗ đổi vị trí thật. Thêm ca riêng cho lệnh gọi quái `spawn` (K, #3735): mã quái lấy từ danh sách của bảng; mã lạ và khu an toàn bị từ chối, ngoài đất trống sinh đúng số quái của riêng GM (đếm từ sổ máy chủ), và trần số con sống (15) chặn lệnh thứ ba. Đột biến ở bộ dựng lệnh của client và ở máy chủ đều làm test đỏ.
 
 ## [0.7.6] — 01/01/2027
 

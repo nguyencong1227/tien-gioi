@@ -22,6 +22,7 @@ import {
   gmDungeonOptions,
   gmKyNgoOptions,
   gmMapOptions,
+  gmMonsterOptions,
   gmQuestOptions,
   gmTowerOptions,
   parseGmResult,
@@ -311,6 +312,69 @@ describe("bảng nút GM (client) với máy chủ GM thật", () => {
     await say(gmCmd.simple("ambush"));
     await say(gmCmd.dungeon(gmDungeonOptions()[0]!.value));
     await say(gmCmd.tower(gmTowerOptions()[0]!.value, "1"));
-    // Lệnh `spawn` chưa vào main (K, #3735): khi vào thì thêm ca `gmCmd.spawn(<mã quái>, "2")` ở đây
+    // Lệnh `spawn`: ca riêng ngay dưới (quỹ tin của một loại là 16, ca này đã dùng gần hết)
+  });
+
+  it("gọi quái (spawn): mã quái từ danh sách THẬT của bảng; khu an toàn và mã lạ bị từ chối, ngoài đất trống sinh đúng số con của riêng mình, có trần số con sống", async () => {
+    const gm = await account("Gm Bang Nam");
+    WorldRoomClass.gmAccounts = new Set([gm.id]);
+    const u = await joinWith(gm.token);
+    await waitFor(() => u.got.states.length > 0, 3000, "gmState");
+    const world = worldOf(u.room);
+    const sid = u.room.sessionId;
+    const p = world.state.players.get(sid)!;
+    const say = async (cmd: ReturnType<typeof gmCmd.coin>) => {
+      expect(cmd, "bộ dựng lệnh của bảng không được trả null với lựa chọn hợp lệ").not.toBeNull();
+      const n = u.got.results.length;
+      u.room.send(GM_MSG.cmd, cmd);
+      await waitFor(() => u.got.results.length > n, 5000, `gmResult của ${JSON.stringify(cmd)}`);
+      const r = parseGmResult(u.got.results[n]);
+      expect(r, `gmResult của ${JSON.stringify(cmd)} phải qua parseGmResult`).not.toBeNull();
+      expect(r!.text.startsWith("Sai cú pháp"), `${JSON.stringify(cmd)} -> ${r!.text}`).toBe(false);
+      return r!;
+    };
+    /** Số quái do chính GM này gọi (đánh dấu `gmUntil` + `only` = phiên của mình), đếm từ sổ máy chủ chứ không tin chữ trả lời. */
+    const mine = () => {
+      let n = 0;
+      for (const m of world.mctrl.values()) if (m.gmUntil !== undefined && m.only === sid) n++;
+      return n;
+    };
+    const monsterId = gmMonsterOptions()[0]!.value;
+
+    // Mã lạ: từ chối hợp lệ, không sinh gì
+    expect((await say(gmCmd.spawn("khong_co_quai_nay", "1"))).ok).toBe(false);
+    expect(mine()).toBe(0);
+    // Mới vào phòng đứng ở trấn (khu an toàn): từ chối, không sinh con nào
+    expect(world.map.inSafe(p.x, p.y, 20)).toBe(true);
+    const inTown = await say(gmCmd.spawn(monsterId, "2"));
+    expect(inTown.ok, inTown.text).toBe(false);
+    expect(mine()).toBe(0);
+
+    // Ra chỗ đất trống ngoài khu an toàn (tìm trong dữ liệu bản đồ thật) rồi gọi 2 con
+    const m = getMap(DEFAULT_MAP_ID)!;
+    let out: { x: number; y: number } | undefined;
+    for (let y = 400; y < m.worldH - 400 && !out; y += 160)
+      for (let x = 400; x < m.worldW - 400 && !out; x += 160)
+        if (
+          !m.inSafe(x, y, 96) &&
+          !m.isBlockedPx(x, y) &&
+          Math.hypot(x - m.townPx.x, y - m.townPx.y) > 600
+        )
+          out = { x, y };
+    expect(out, "bản đồ phải có chỗ đất trống ngoài khu an toàn").toBeDefined();
+    const go = await say(gmCmd.goto(DEFAULT_MAP_ID, "point", String(out!.x), String(out!.y)));
+    expect(go.ok, go.text).toBe(true);
+    await waitFor(() => !world.map.inSafe(p.x, p.y, 20), 3000, "đứng ngoài khu an toàn");
+    const spawned = await say(gmCmd.spawn(monsterId, "2"));
+    expect(spawned.ok, spawned.text).toBe(true);
+    expect(mine()).toBe(2);
+
+    // Trần số con sống (15): 2 + 5 + 5 = 12 được, thêm 5 nữa (17) bị từ chối và số con giữ nguyên
+    expect((await say(gmCmd.spawn(monsterId, "5"))).ok).toBe(true);
+    expect((await say(gmCmd.spawn(monsterId, "5"))).ok).toBe(true);
+    expect(mine()).toBe(12);
+    const over = await say(gmCmd.spawn(monsterId, "5"));
+    expect(over.ok, over.text).toBe(false);
+    expect(mine()).toBe(12);
   });
 });
