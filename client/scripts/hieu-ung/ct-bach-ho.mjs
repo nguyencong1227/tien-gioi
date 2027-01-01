@@ -1,5 +1,6 @@
 // Hiệu ứng CHIÊU TRÙM lô 17 (#2894, mục 100.4): sáu chiêu của Bạch Sát Hổ Vương (nanh thép, lông trắng chót đen, tre rừng, trăng máu). Không vẽ thân trùm, không vẽ chữ.
 // Cố ý khác Hổ Hoàng Tàn Hồn (CT-85..88: vằn hổ, mắt hổ): ở đây là hàm nanh, chong chóng vết cào, rừng tre rạp, bờm lông dựng.
+import { LIET_SAT_139 } from "./ct-chuan-139.mjs";
 import { Man, bam, cong, doi, net } from "./but.mjs";
 import { DO, bui, khungHuong, manh, the, xenLan, xenNon, xenTron } from "./ct-but.mjs";
 
@@ -280,7 +281,7 @@ const HV = "bach_sat_ho_vuong";
 const TEN = "Bạch Sát Hổ Vương";
 export const CT_BACH_HO = {
   "CT-118": the(HV, "phac_sat", 210, 92, 8, [164, 46], hamNanh, `${TEN}: Mãnh Hổ Phác Sát (charge)`, "bộ hàm khổng lồ hai bên đường lao, hai hàng nanh thép há ra rồi ngoạm lại trước mũi trùm", { bam: true }), // prettier-ignore
-  "CT-119": the(HV, "liet_sat", 242, 242, 5, [121, 121], chongChong, `${TEN}: Bạch Hổ Liệt Sát (ring)`, "chong chóng bảy vết cào ba rạch xoay một nhịp, trắng thép rồi đỏ và rỉ máu (vẽ nửa cỡ)", { ti_le: 2 }), // prettier-ignore
+  "CT-119": the(HV, "liet_sat", 242, 242, 5, [121, 121], chongChong, `${TEN}: Bạch Hổ Liệt Sát (ring)`, "chong chóng bảy vết cào ba rạch xoay một nhịp, trắng thép rồi đỏ và rỉ máu (vẽ nửa cỡ)", { ti_le: 2, u: LIET_SAT_139 }), // prettier-ignore
   "CT-120": the(HV, "ho_khieu", 166, 284, 5, [3, 142], rungTre, `${TEN}: Hổ Khiếu Sơn Lâm (cone)`, "rừng tre ba hàng trong nón, sóng gầm quét tới đâu tre rạp tới đó, lá bay ngang", { doc: true }), // prettier-ignore
   "CT-121": the(HV, "ho_uy", 118, 116, 8, [59, 72], bomLong, `${TEN}: Hổ uy trấn sơn (buff)`, "bờm lông trắng chót đen dựng sau lưng và hai bên như cổ áo lông, sóng dựng chạy ngang", { bam: true, pha: { lap: [2, 5] } }), // prettier-ignore
   "CT-122": the(HV, "yeu_huyet_tai_sinh", 116, 118, 8, [58, 58], trangMau, `${TEN}: Yêu huyết tái sinh (heal)`, "vầng trăng khuyết, máu rỉ vào làm đầy lòng trăng, mặt máu sóng sánh, đầy thì loé đỏ", { pha: { lap: [2, 5] } }), // prettier-ignore

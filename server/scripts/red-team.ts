@@ -68,6 +68,7 @@ import {
 export const EXPECTED_MESSAGE_TYPES = [
   // Di chuyển & chiến đấu
   "input",
+  "gm", // lệnh GM (mục 141): người thường bị bỏ im
   "attack",
   "skill",
   "cast", // dùng chiêu thức ở ô L U I O (M7.2b)
