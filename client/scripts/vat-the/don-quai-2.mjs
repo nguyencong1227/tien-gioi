@@ -13,6 +13,7 @@ export const MAU = {
   moc: [0xf8ffe0, 0xc8f080, 0x70b848, 0x386c28, 0x14300c],
   thuy: [0xffffff, 0xc0ecff, 0x50a8f0, 0x2058b0, 0x0c1c48],
   hoa: [0xfffbe0, 0xffe070, 0xff9030, 0xd83818, 0x581008],
+  bang: [0xffffff, 0xd8f8ff, 0x8cd8f0, 0x4484b8, 0x142c50],
   doc: [0xf6ffe0, 0xb8f890, 0x4cc878, 0x1c7c68, 0x0c303c],
   tim: [0xfff0ff, 0xe8a8ff, 0xa850e0, 0x602098, 0x240838],
 };
@@ -20,12 +21,12 @@ const DAT = [0xe8d0a8, 0xb89468, 0x7c5c3c, 0x443020];
 const KHOI = [0xfff4e0, 0xe4d4bc, 0xb8a48c];
 
 /** Nét lực: viền tối, thân hai sắc, lõi sáng; `mo` độ đục. */
-const luc = (m, ds, rong, P, mo = 1) =>
+export const luc = (m, ds, rong, P, mo = 1) =>
   net(m, ds, rong, [[0.72, P[0], 255], [0.46, P[1], 255], [0.22, P[2], 255], [0.07, P[3], 255], [0, P[4], 235]], mo); // prettier-ignore
 /** Quầng mờ quanh một nét: ánh sáng hắt ra không khí. */
-const quang = (m, ds, rong, c, a = 70) => net(m, ds, rong, [[0.45, c, a], [0, c, a * 0.45]]); // prettier-ignore
+export const quang = (m, ds, rong, c, a = 70) => net(m, ds, rong, [[0.45, c, a], [0, c, a * 0.45]]); // prettier-ignore
 /** Mảnh vụn nhọn bay theo `g`. */
-const manh = (m, x, y, g, L, r, P, a = 255) =>
+export const manh = (m, x, y, g, L, r, P, a = 255) =>
   mang(
     m,
     [[...doi(x, y, g, L), 1], doi(x, y, g + PI / 2, r), [...doi(x, y, g + PI, L * 0.6), 1], doi(x, y, g - PI / 2, r)],
@@ -35,7 +36,7 @@ const manh = (m, x, y, g, L, r, P, a = 255) =>
     0.8,
   ); // prettier-ignore
 /** Cụm khói / bụi tròn mép gồ ghề, sáng ở trên. */
-const bui = (m, x, y, r, a, hat, C = KHOI) =>
+export const bui = (m, x, y, r, a, hat, C = KHOI) =>
   m.to((u, v) => {
     const h = nhieu(u / 2.6 + hat * 9, v / 2.6, hat);
     const d = hypot(u - x, (v - y) * 1.15) / r + (h - 0.5) * 0.5;
@@ -43,7 +44,7 @@ const bui = (m, x, y, r, a, hat, C = KHOI) =>
     return [(v - y) / r + h * 0.7 < 0.05 ? C[0] : d < 0.72 ? C[1] : C[2], a * (d > 0.8 ? 0.6 : 1)];
   });
 /** Hòn đá bay. */
-const hon = (m, x, y, r, g, a = 255, C = DAT) =>
+export const hon = (m, x, y, r, g, a = 255, C = DAT) =>
   mang(
     m,
     [0, 1, 2, 3, 4].map((i) => [...doi(x, y, g + (i * TAU) / 5, r * (0.8 + 0.35 * bam(i, 5))), 1]),
@@ -53,7 +54,7 @@ const hon = (m, x, y, r, g, a = 255, C = DAT) =>
     0.8,
   ); // prettier-ignore
 /** Chớp trúng đòn: sao nhọn lệch cánh, không đối xứng. */
-const chop = (m, x, y, R, n, P, g0 = 0.3, a = 255) =>
+export const chop = (m, x, y, R, n, P, g0 = 0.3, a = 255) =>
   m.to((u, v) => {
     const g = atan2(v - y, u - x);
     const i = floor((((g - g0) / TAU + 2) % 1) * n);
@@ -63,7 +64,7 @@ const chop = (m, x, y, R, n, P, g0 = 0.3, a = 255) =>
     return d > 1 ? null : [d < 0.5 ? P[0] : d < 0.78 ? P[1] : P[2], a];
   });
 /** Giọt độc: đầu tròn, đuôi nhọn ngược hướng bay. */
-const giotDoc = (m, x, y, g, r, P, a = 255) =>
+export const giotDoc = (m, x, y, g, r, P, a = 255) =>
   net(m, [doi(x, y, g + PI, r * 2.8), [x, y]], (t) => 0.4 + t * t * r, [[0.7, P[0], a], [0.4, P[2], a], [0, P[4], a]]); // prettier-ignore
 
 /** Nhiễu lặp lại sau `n` ô theo chiều ngang: lửa cuộn khép vòng. */

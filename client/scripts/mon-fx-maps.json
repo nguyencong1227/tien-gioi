@@ -1,11 +1,11 @@
 {
   "lac_ha": {
-    "low": 140312,
-    "full": 438680
+    "low": 171224,
+    "full": 428504
   },
   "hac_phong": {
-    "low": 140312,
-    "full": 438680
+    "low": 171224,
+    "full": 428504
   },
   "am_suong": {
     "low": 0,
@@ -40,16 +40,16 @@
     "full": 599488
   },
   "ho_lam_hai": {
-    "low": 83968,
-    "full": 356992
+    "low": 172288,
+    "full": 411712
   },
   "ma_xa_hoang": {
-    "low": 57600,
-    "full": 301824
+    "low": 119424,
+    "full": 281472
   },
   "u_hung_linh": {
-    "low": 0,
-    "full": 144000
+    "low": 141696,
+    "full": 283392
   },
   "liet_ho_hoang": {
     "low": 48256,
@@ -68,16 +68,16 @@
     "full": 366680
   },
   "arena_hac_phong": {
-    "low": 48256,
-    "full": 240512
+    "low": 79168,
+    "full": 230336
   },
   "arena_am_suong": {
-    "low": 48256,
-    "full": 527232
+    "low": 79168,
+    "full": 517056
   },
   "arena_han_van": {
-    "low": 169096,
-    "full": 781960
+    "low": 200008,
+    "full": 771784
   },
   "arena_lang_hoang": {
     "low": 169096,
@@ -104,16 +104,16 @@
     "full": 240512
   },
   "arena_ho_lam_hai": {
-    "low": 83968,
-    "full": 428992
+    "low": 203200,
+    "full": 473536
   },
   "arena_ma_xa_hoang": {
-    "low": 105856,
-    "full": 470336
+    "low": 198592,
+    "full": 439808
   },
   "arena_u_hung_linh": {
-    "low": 92056,
-    "full": 414168
+    "low": 193816,
+    "full": 473688
   },
   "arena_liet_ho_hoang": {
     "low": 96512,

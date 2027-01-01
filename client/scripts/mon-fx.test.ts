@@ -12,7 +12,7 @@ import {
 } from "./check-perf-budget.mjs";
 import { mapKinds } from "./motion-budget";
 import { DAN_NEO, DAN_QUAI, DH, DW } from "./vat-the/dan-quai.mjs";
-import { DAN_RIENG, HE_DON_2, toDan, toDon, toLao } from "./vat-the/dong-goi-don-quai.mjs";
+import { BO_DON, DAN_RIENG, HE_DON_2, toDan, toDon, toLao } from "./vat-the/dong-goi-don-quai.mjs";
 import { MAU_DON } from "./vat-the/don-quai-2.mjs";
 import { DON, HE_DON, VH, VQ_NEO, VW } from "./vat-the/don-gan.mjs";
 import { MELEE_MAX, MeleeLayer } from "../src/gfx/mon-fx/melee-layer";
@@ -94,7 +94,7 @@ describe("đòn quái thường: dữ liệu (#2942)", () => {
       [...cu.map(([ma]) => ma), ...Object.keys(HE_DON_2)].map((ma) => ma.toLowerCase()).sort(),
     );
     for (const [ma, he] of Object.entries(HE_DON_2)) {
-      const [p] = (MAU_DON as Record<string, any>)[ma].phan;
+      const [p] = (BO_DON as Record<string, any>)[ma].phan;
       const s = MELEE_SHEETS[ma.toLowerCase()]!;
       expect([s.elements, s.reach, s.low], ma).toEqual([he, p.tam, p.thap]);
       const art = { w: p.w, h: p.h, ax: p.neo[0], ay: p.neo[1], count: p.khung, ms: p.ms };

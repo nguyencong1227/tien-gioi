@@ -1,7 +1,7 @@
 /**
- * Hình đòn của quái THƯỜNG (#2942; người dùng duyệt 25/12, mục 106): đạn theo hệ (DQ-01..08) và vệt đòn gần theo loài + hệ (VQ-01..07). Phần THUẦN: loài nào dùng tờ nào, khung nào.
+ * Hình đòn của quái THƯỜNG (#2942; người dùng duyệt 25/12, mục 106): đạn theo hệ (DQ-01..08) và vệt đòn gần theo loài + hệ (VQ-02, 04, 06, 07). Phần THUẦN: loài nào dùng tờ nào, khung nào.
  * Tờ cũ ở `assets/mon-fx/` là bản sao byte-giống `docs/art/tu-lam/<mã>/T.png` (`npm run cong -w client`; test canh). Trùm, hệ chưa có hình, tờ chưa về: giữ hình vẽ bằng nét cũ.
- * Bộ vẽ lại (mục 139, duyệt ở mục 144: VQ-08, 10, 11) xuất từ mã vẽ bằng `npm run don-quai -w client`, có bộ khung rút gọn cho bậc Thấp; tờ cũ thì bậc Thấp không nạp.
+ * Bộ vẽ lại (mục 139, duyệt ở mục 144: VQ-08, 10..14) xuất từ mã vẽ bằng `npm run don-quai -w client`, có bộ khung rút gọn cho bậc Thấp; tờ cũ thì bậc Thấp không nạp.
  */
 import { MONSTER_BY_ID, PLAYER_RADIUS, SKILLS } from "@tien-gioi/shared";
 import {
@@ -121,24 +121,6 @@ export interface MeleeSheet {
   low?: readonly number[];
 }
 export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
-  "vq-01": {
-    reach: 45,
-    elements: ["none", "kim", "moc", "hoa", "tho", "bang"],
-    kinds: [
-      "ngan_ho",
-      "nhi_vi_linh_ho",
-      "hong_diep_ho",
-      "ngu_vi_yeu_ho",
-      "cuu_vi_thien_ho",
-      "hung_au",
-      "hung_non",
-      "thiet_bi_hung",
-      "ban_son_hung",
-      "kim_boi_hung",
-      "thai_nhac_hung",
-      "hung_u_lanh",
-    ],
-  },
   "vq-02": {
     reach: 37,
     elements: ["none", "thuy", "hoa", "phong", "bang"],
@@ -158,11 +140,6 @@ export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
       "tan_anh_giao",
       "boi_son_quy",
     ],
-  },
-  "vq-03": {
-    reach: 39,
-    elements: ["none", "moc", "thuy"],
-    kinds: ["ran_con", "thanh_lan_mang", "xa_tram", "bich_lan_xa", "xa_ma_mang", "kim_lan_mang"],
   },
   "vq-04": {
     reach: 49,
@@ -226,6 +203,38 @@ export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
     art: { w: 62, h: 68, ax: 31, ay: 48, count: 10, ms: 50, still: 3, ground: 29 },
     low: [1, 2, 4, 8],
     kinds: ["da_vien", "vien_con", "vien_tinh_anh", "bach_mi_vien_ton"],
+  },
+  // Gấu vả
+  "vq-12": {
+    reach: 51,
+    elements: ["tho", "bang"],
+    art: { w: 54, h: 82, ax: 1, ay: 44, count: 8, ms: 50, still: 2 },
+    low: [1, 2, 4, 6],
+    kinds: [
+      "hung_au",
+      "hung_non",
+      "thiet_bi_hung",
+      "ban_son_hung",
+      "kim_boi_hung",
+      "thai_nhac_hung",
+      "hung_u_lanh",
+    ],
+  },
+  // Cáo cào chéo
+  "vq-13": {
+    reach: 45,
+    elements: ["moc", "hoa"],
+    art: { w: 46, h: 60, ax: 1, ay: 31, count: 9, ms: 45, still: 3 },
+    low: [1, 3, 5, 6],
+    kinds: ["ngan_ho", "nhi_vi_linh_ho", "hong_diep_ho", "ngu_vi_yeu_ho", "cuu_vi_thien_ho"],
+  },
+  // Rắn đớp
+  "vq-14": {
+    reach: 39,
+    elements: ["none", "moc", "thuy"],
+    art: { w: 42, h: 46, ax: 1, ay: 22, count: 8, ms: 45, still: 2 },
+    low: [1, 2, 4, 6],
+    kinds: ["ran_con", "thanh_lan_mang", "xa_tram", "bich_lan_xa", "xa_ma_mang", "kim_lan_mang"],
   },
 };
 

@@ -6,16 +6,20 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Surface } from "../avatar/surface.mjs";
 import { LAO_MANH, MAU, MAU_DON, veMau } from "./don-quai-2.mjs";
+import { DON_3 } from "./don-quai-3.mjs";
 import { MON_FX_DIR } from "./dong-goi-cong.mjs";
 import { moi } from "./vt-but.mjs";
 
 /** Mã -> các hệ cần màu riêng; rỗng = một màu cho mọi loài (nọc hạt luôn tím). */
 export const HE_DON_2 = { "VQ-08": ["none", "kim"], "VQ-10": [], "VQ-11": ["kim", "moc", "tho"] };
+for (const [ma, b] of Object.entries(DON_3)) HE_DON_2[ma] = b.cac_he;
+/** Mọi bộ đòn vẽ lại, cả hai đợt. */
+export const BO_DON = { ...MAU_DON, ...DON_3 };
 
 /** Tờ của mã `ma`: đoạn đầu của bộ, lần lượt từng hệ. */
 export function toDon(ma) {
-  const [p] = MAU_DON[ma].phan;
-  const he = HE_DON_2[ma].length ? HE_DON_2[ma] : [MAU_DON[ma].he];
+  const [p] = BO_DON[ma].phan;
+  const he = HE_DON_2[ma].length ? HE_DON_2[ma] : [BO_DON[ma].he];
   const o = new Surface(p.w * p.khung * he.length, p.h);
   he.forEach((h, j) => {
     for (let k = 0; k < p.khung; k++) {
