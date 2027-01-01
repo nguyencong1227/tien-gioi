@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { MAPS } from "@tien-gioi/shared";
 import os from "node:os";
+import { boCuc } from "../src/gfx/linh-thu/to-linh-thu";
 import {
   MONSTER_ATLAS_MAPS,
   runtimeTextureBytesByTier,
@@ -45,6 +46,7 @@ import {
   mapOnlyBytes,
   NPC_DT_MAPS_FILE,
   MON_FX_MAPS_FILE,
+  linhThuBytesByTier,
   markBytesByTier,
   portalBytesByTier,
   warnArtBytesByTier,
@@ -609,14 +611,14 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     }
   });
 
-  it("cổng theo vùng (`cong/`, #2941) KHÔNG tính là texture tĩnh; ca xấu nhất = MỘT tờ, bậc Thấp một nửa", () => {
+  it("cổng theo vùng (`cong/`, #2941) KHÔNG tính là texture tĩnh; ca xấu nhất = MỘT tờ, bậc Thấp / Vừa một nửa", () => {
     const assets = path.join(import.meta.dirname, "../public/assets");
     const names = calculateStaticTextureMemory(assets).items.map((i) => i.name);
     expect(names.some((n) => n.startsWith(`cong${path.sep}`))).toBe(false);
     const b = portalBytesByTier(assets);
-    expect(b.mid).toBe(832 * 112 * 4);
-    expect(b.low).toBe(b.mid! / 2);
-    expect(b.ultra).toBe(b.mid);
+    expect(b.high).toBe(832 * 112 * 4);
+    expect([b.low, b.mid]).toEqual([b.high! / 2, b.high! / 2]);
+    expect(b.ultra).toBe(b.high);
     expect(portalBytesByTier(path.join(assets, "khong-co")).mid).toBe(0);
   });
 
@@ -751,7 +753,7 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     }
   });
 
-  it("dấu nhiệm vụ + quầng (`dau/`, #2941) tính riêng: bậc Thấp chỉ hai dấu, nửa số khung", () => {
+  it("dấu nhiệm vụ + quầng (`dau/`, #2941) tính riêng: bậc Vừa nửa số khung, bậc Thấp chỉ hai dấu", () => {
     const names = calculateStaticTextureMemory(ASSETS).items.map((i) => i.name);
     expect(names.some((n) => n.startsWith(`dau${path.sep}`))).toBe(false);
     const { arts, step } = marksToLoad(true);
@@ -760,9 +762,21 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
       xs.reduce((t, a) => t + a.w * a.rows * n * 4, 0);
     const b = markBytesByTier(ASSETS);
     expect(b.low).toBe(bytes(arts, MARK_FRAMES / step));
-    expect(b.mid).toBe(bytes(marksToLoad(false).arts, MARK_FRAMES));
-    expect(b.ultra).toBe(b.mid);
+    const vua = marksToLoad(false, true);
+    expect(b.mid).toBe(bytes(vua.arts, MARK_FRAMES / vua.step));
+    expect(b.high).toBe(bytes(marksToLoad(false).arts, MARK_FRAMES));
+    expect(b.ultra).toBe(b.high);
     expect(markBytesByTier(path.join(ASSETS, "khong-co")).mid).toBe(0);
+  });
+
+  it("linh thú (`linh-thu/`, #3504) tính riêng: bậc Thấp, Vừa ít khung hơn", () => {
+    const names = calculateStaticTextureMemory(ASSETS).items.map((i) => i.name);
+    expect(names.some((n) => n.startsWith(`linh-thu${path.sep}`))).toBe(false);
+    const [du, nua] = [boCuc(false), boCuc(true)];
+    const b = linhThuBytesByTier(ASSETS);
+    expect([b.low, b.mid]).toEqual([nua.w * nua.h * 4, nua.w * nua.h * 4]);
+    expect([b.high, b.ultra]).toEqual([du.w * du.h * 4, du.w * du.h * 4]);
+    expect(linhThuBytesByTier(path.join(ASSETS, "khong-co")).mid).toBe(0);
   });
 
   it("ảnh khe nứt báo đòn (`bao-truoc/`, #2942) tính riêng: bậc Thấp không nạp nên bằng 0", () => {
