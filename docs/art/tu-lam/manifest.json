@@ -9631,42 +9631,6 @@
         }
       ]
     },
-    "KC-56": {
-      "doi_tuong": "Linh Giới, giới Đảo Ngọc: đồ cảnh",
-      "phuong_an": [
-        {
-          "chu": "U",
-          "ten": "cây mây, trúc ngọc, tinh thể, đá nổi, kiến trúc ngọc trắng",
-          "anh": "KC-56/U.webp",
-          "chu_thich": "ảnh mẫu, chưa có trong game. Trên: đặt thử trên nền KC-45 đã duyệt. Dưới: tờ hình 15 loài. Không gỗ, không mái ngói; vật nào cũng có phần lơ lửng, nước chảy ngược lên",
-          "ngay": "2027-01-01"
-        }
-      ]
-    },
-    "KC-57": {
-      "doi_tuong": "Khoảng không giữa các giới, Hư Không Tinh Hà: đồ cảnh",
-      "phuong_an": [
-        {
-          "chu": "U",
-          "ten": "cây sao, tinh thạch, đá trôi, cổng sao, bia sao, thiên nghi",
-          "anh": "KC-57/U.webp",
-          "chu_thich": "ảnh mẫu, chưa có trong game. Trên: đặt thử trên nền KC-46 đã duyệt. Dưới: tờ hình 15 loài, phần lớn có hai màu lam và tím. Ánh sáng đều là ánh sao, không lửa, không cát",
-          "ngay": "2027-01-01"
-        }
-      ]
-    },
-    "KC-60": {
-      "doi_tuong": "Linh Giới, giới Đại Thụ: đồ cảnh",
-      "phuong_an": [
-        {
-          "chu": "U",
-          "ten": "nhà trong thân cây, nhà nụ hoa, nấm ô, đèn quả, rễ vòng, giọt sương lớn",
-          "anh": "KC-60/U.webp",
-          "chu_thich": "ảnh mẫu, chưa có trong game. Trên: đặt thử trên nền KC-47 đã duyệt. Dưới: tờ hình 15 loài. Mọi thứ to quá khổ vì người sống trên cành cây khổng lồ; không đá, không nhà gỗ",
-          "ngay": "2027-01-01"
-        }
-      ]
-    },
     "KC-48": {
       "doi_tuong": "Mê Hạt Hoang: nền đất",
       "phuong_an": [
@@ -9763,6 +9727,30 @@
         }
       ]
     },
+    "KC-56": {
+      "doi_tuong": "Linh Giới, giới Đảo Ngọc: đồ cảnh",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "cây mây, trúc ngọc, tinh thể, đá nổi, kiến trúc ngọc trắng",
+          "anh": "KC-56/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trên: đặt thử trên nền KC-45 đã duyệt. Dưới: tờ hình 15 loài. Không gỗ, không mái ngói; vật nào cũng có phần lơ lửng, nước chảy ngược lên",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "KC-57": {
+      "doi_tuong": "Khoảng không giữa các giới, Hư Không Tinh Hà: đồ cảnh",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "cây sao, tinh thạch, đá trôi, cổng sao, bia sao, thiên nghi",
+          "anh": "KC-57/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trên: đặt thử trên nền KC-46 đã duyệt. Dưới: tờ hình 15 loài, phần lớn có hai màu lam và tím. Ánh sáng đều là ánh sao, không lửa, không cát",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
     "KC-58": {
       "doi_tuong": "Hắc Phong mở rộng: đồ cảnh riêng của năm khu mới",
       "phuong_an": [
@@ -9783,6 +9771,18 @@
           "ten": "thác sương, đước tổ, mộ rồng, xác thuyền, chòi chài",
           "anh": "KC-59/U.webp",
           "chu_thich": "ảnh mẫu, chưa có trong game. Trên: đặt thử đúng chỗ trên bản đồ mở rộng, chưa có quái và ánh sáng. Dưới: đủ bộ, mỗi hàng một khu. Ghềnh Sương có thác và suối, đước tổ đứng trong hồ",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "KC-60": {
+      "doi_tuong": "Linh Giới, giới Đại Thụ: đồ cảnh",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "nhà trong thân cây, nhà nụ hoa, nấm ô, đèn quả, rễ vòng, giọt sương lớn",
+          "anh": "KC-60/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trên: đặt thử trên nền KC-47 đã duyệt. Dưới: tờ hình 15 loài. Mọi thứ to quá khổ vì người sống trên cành cây khổng lồ; không đá, không nhà gỗ",
           "ngay": "2027-01-01"
         }
       ]
@@ -27708,6 +27708,366 @@
               "tru": 0.46,
               "sai": 17,
               "quang": 37
+            }
+          },
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "Q-89": {
+      "doi_tuong": "Độc Giác Trùng",
+      "nhom": "Q",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-89/U.png",
+          "chu_thich": "Độc Giác Trùng 88x72, 39 khung: bọ cánh cứng sa mạc vỏ xanh đen, sừng xương chẻ đôi; thở, bò sáu chân, chạy tung cát, húc hất, trúng đòn, chết lật ngửa, bật cánh phun độc qua lưng",
+          "co_goc": [88, 72],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Phun độc",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 64,
+            "di": {
+              "tru": 0.6,
+              "sai": 9,
+              "quang": 15
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 15,
+              "quang": 30
+            }
+          },
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "Q-90": {
+      "doi_tuong": "Xương Rồng Tinh",
+      "nhom": "Q",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-90/U.png",
+          "chu_thich": "Xương Rồng Tinh 92x84, 39 khung: cây xương rồng thành tinh, hoa đỏ trên đỉnh, chân rễ bện; thở, đi lạch bạch, chạy, quật tay gai, trúng đòn, đổ ngửa nứt thân, nở hoa phóng gai độc quanh mình",
+          "co_goc": [92, 84],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Nở hoa phóng gai",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 76,
+            "di": {
+              "tru": 0.62,
+              "sai": 9,
+              "quang": 14.5
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 15,
+              "quang": 30
+            }
+          },
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "Q-91": {
+      "doi_tuong": "Quỷ Diện Chu",
+      "nhom": "Q",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-91/U.png",
+          "chu_thich": "Quỷ Diện Chu 104x72, 39 khung: nhện sa mạc chân dài khoang ngà, bụng đỏ sẫm có vằn mặt quỷ; thở, bò, chạy, chồm bổ hai chân trước, trúng đòn, chết lật ngửa co chân, cong bụng phóng lưới tơ",
+          "co_goc": [104, 72],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Giăng lưới",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 64,
+            "di": {
+              "tru": 0.6,
+              "sai": 10,
+              "quang": 16.7
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 17,
+              "quang": 34
+            }
+          },
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "Q-92": {
+      "doi_tuong": "Sa Giác Xà",
+      "nhom": "Q",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-92/U.png",
+          "chu_thich": "Sa Giác Xà 84x68, 39 khung: rắn sừng sa mạc nâu đen hoa vàng cam, đuôi lục lạc xương; thở, trườn, lao, phóng cắn, trúng đòn, chết lật bụng, vùi mình dưới cát rồi bật lên đớp",
+          "co_goc": [84, 68],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Vùi cát",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 60,
+            "di": {
+              "tru": 1,
+              "sai": 19,
+              "quang": 19
+            },
+            "chay": {
+              "tru": 1,
+              "sai": 19,
+              "quang": 19
+            }
+          },
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "Q-93": {
+      "doi_tuong": "Hủ Cốt Thứu",
+      "nhom": "Q",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-93/U.png",
+          "chu_thich": "Hủ Cốt Thứu 108x84, 39 khung: kền kền lưng gù, cánh rách, cổ trụi võng, mặt sọ xương; phóng mỏ mổ dãi độc, quạt cánh dựng cuộn cát độc",
+          "co_goc": [108, 84],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Quạt cuộn cát độc",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 76,
+            "di": {
+              "tru": 0.62,
+              "sai": 10,
+              "quang": 16.1
+            },
+            "chay": {
+              "tru": 0.42,
+              "sai": 18,
+              "quang": 42.9
             }
           },
           "ngay": "2027-01-01"
