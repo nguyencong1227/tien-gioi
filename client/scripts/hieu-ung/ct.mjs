@@ -27,6 +27,7 @@ import { CT_TRAN_UYEN } from "./ct-tran-uyen.mjs";
 import { CT_HAI_CA } from "./ct-hai-ca.mjs";
 import { CT_PHUC_HAI } from "./ct-phuc-hai.mjs";
 import { CT_THU_MO } from "./ct-thu-mo.mjs";
+import { CT_SONG_VI } from "./ct-song-vi.mjs";
 
 export const CT_RIENG = {
   ...CT_RAN,
@@ -56,4 +57,5 @@ export const CT_RIENG = {
   ...CT_HAI_CA,
   ...CT_PHUC_HAI,
   ...CT_THU_MO,
+  ...CT_SONG_VI,
 };

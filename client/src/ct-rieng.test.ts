@@ -128,8 +128,30 @@ const quang = (f: Khung, P: [number, number][], g: Loc) => {
 const day = (n: number, f: (i: number) => [number, number]) =>
   Array.from({ length: n }, (_, i) => f(i));
 
+/**
+ * Chiêu của năm trùm Mê Hạt Hoang vẽ TRƯỚC khi có dữ liệu (#3683): hình theo bảng `id` + `shape` ở #3746. Có trong `BOSSES` rồi thì lấy ở đó
+ * và phải gỡ khỏi đây (test bên dưới đỏ nếu quên).
+ */
+const CHO_BOSSES: Record<
+  string,
+  { ten: string; chieu: Record<string, Pick<BossSkill, "name" | "shape">> }
+> = {
+  song_vi_cot_hat: {
+    ten: "Song Vĩ Cốt Hạt",
+    chieu: {
+      doc_vi_cham: { name: "Độc Vĩ Châm", shape: { t: "line", len: 320, w: 80 } },
+      cot_kim: { name: "Cốt Kìm Giảo Sát", shape: { t: "cone", r: 140, arc: Math.PI / 2 } },
+      giao_cham: {
+        name: "Song Độc Giao Châm",
+        shape: { t: "rain", r: 55, count: 6, spreadPx: 200, gapMs: 300 },
+      },
+    },
+  },
+};
 const chieuCua = (ma: string): Pick<BossSkill, "name" | "shape"> => {
   const v = CT_RIENG[ma]!;
+  const cho = CHO_BOSSES[v.boss]?.chieu[v.chieu];
+  if (cho) return cho;
   const a = BOSSES.find((b) => b.kind === v.boss)!.abilities.find((c) => c.id === v.chieu);
   if (!a) throw new Error(`${ma}: không có chiêu ${v.boss}/${v.chieu}`);
   return a;
@@ -341,7 +363,26 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
       "giao_thu_mo/tho_tuc",
       "giao_thu_mo/long_ngam",
       "giao_thu_mo/long_cot",
+      "song_vi_cot_hat/doc_vi_cham",
+      "song_vi_cot_hat/cot_kim",
+      "song_vi_cot_hat/giao_cham",
     ]);
+  });
+
+  it("trùm vẽ trước dữ liệu: vào `BOSSES` rồi thì gỡ khỏi `CHO_BOSSES` để kiểm theo tầm đòn thật", () => {
+    expect(BOSSES.map((b) => b.kind).filter((k) => k in CHO_BOSSES)).toEqual([]);
+  });
+
+  it("chiêu mới từ CT-143 theo chuẩn mục 139: khung vận nhẹ hơn hẳn đỉnh, đỉnh từ lúc nổ trở đi", () => {
+    for (const ma of MA.slice(142)) {
+      const v = CT_RIENG[ma]!;
+      if (["buff", "heal"].includes(chieuCua(ma).shape.t)) continue;
+      expect(v.van, ma).toBeGreaterThan(0);
+      const nang = moi(ma).map((f) => dem(f, (_c, q) => q > 120));
+      const dinh = Math.max(...nang);
+      for (let k = 0; k < v.van!; k++) expect(nang[k]! / dinh, `${ma} khung vận ${k}`).toBeLessThan(0.5); // prettier-ignore
+      expect(nang.indexOf(dinh), ma).toBeGreaterThanOrEqual(v.van!);
+    }
   });
 
   it.each(MA)("%s: T.png + manifest khớp bản sinh, tên đúng chiêu trùm thật, đủ nhẹ", (ma) => {
@@ -353,7 +394,8 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
       JSON.parse(fs.readFileSync(path.join(d, "manifest.json"), "utf-8")).ma[ma];
     expect(doc(REPO)).toEqual(doc(out));
     const c = chieuCua(ma);
-    const trum = MONSTER_BY_ID[v.boss as keyof typeof MONSTER_BY_ID]?.name;
+    const trum =
+      MONSTER_BY_ID[v.boss as keyof typeof MONSTER_BY_ID]?.name ?? CHO_BOSSES[v.boss]?.ten;
     const ten = `${trum}: ${c.name} (${c.shape.t})`;
     expect(doc(out)).toMatchObject({ doi_tuong: ten, nhom: "HU" });
     expect(v.chu_thich.startsWith(`${ten}: VẼ RIÊNG`)).toBe(true);
@@ -3791,4 +3833,49 @@ it.each([
     return [Math.floor(nx + r * Math.cos(g)), Math.floor(ny + r * Math.sin(g))];
   }).filter(([x, y]) => f.data[(y * f.w + x) * 4 + 3]! < 35);
   expect(trong).toEqual([]);
+});
+
+describe("Song Vĩ Cốt Hạt (#3683): nét nhận dạng từng chiêu", () => {
+  const luc: Loc = ([r, g, b], a) => a > 200 && g > r + 40 && g > b + 60;
+  const tim: Loc = ([r, g, b], a) => a > 200 && b > g + 90 && b > r + 30;
+  const voDo: Loc = ([r, g, b], a) => a > 200 && r > g + 60 && r > b + 50 && g < 140;
+  const xaNhat = (ma: string, k: number, f: Loc) =>
+    Math.max(0, ...loc(khung(ma, k), f).map(([x]) => x));
+
+  it("CT-143 Độc Vĩ Châm: ngòi lục đâm tới cuối đường trước, ngòi tím sau một khung", () => {
+    expect(xaNhat("CT-143", 2, luc)).toBeGreaterThan(310);
+    expect(xaNhat("CT-143", 2, tim)).toBeLessThan(140);
+    expect(xaNhat("CT-143", 3, tim)).toBeGreaterThan(310);
+    for (const k of [0, 1]) {
+      expect(xaNhat("CT-143", k, luc)).toBeLessThan(110);
+      expect(xaNhat("CT-143", k, tim)).toBeLessThan(110);
+    }
+  });
+
+  it("CT-144 Cốt Kìm: hai kìm đỏ ở hai phía, khép dần vào giữa rồi biến mất", () => {
+    const bien = (k: number) => {
+      const y = loc(khung("CT-144", k), voDo).map((p) => p[1]);
+      return [102 - Math.min(...y), Math.max(...y) - 102] as const;
+    };
+    const [mo, khep] = [bien(2), bien(3)];
+    for (const i of [0, 1] as const) {
+      expect(mo[i]).toBeGreaterThan(50);
+      expect(khep[i]).toBeLessThan(mo[i] - 15);
+    }
+    for (const k of [4, 5, 6, 7]) expect(dem(khung("CT-144", k), voDo)).toBe(0);
+  });
+
+  it("CT-145 Giao Châm: bóng kim lớn dần trước khi cắm, lúc cắm thì vũng có đủ hai màu nọc", () => {
+    // bóng trên cát rộng dần và thân kim lộ dài dần khi kim xuống gần
+    const bong = (k: number) => {
+      const x = loc(khung("CT-145", k), (_c, a, _x, y) => a < 200 && y > 58).map((p) => p[0]);
+      return Math.max(...x) - Math.min(...x);
+    };
+    const than = (k: number) =>
+      dem(khung("CT-145", k), (c, a, x, y) => Math.abs(x - 60) < 10 && (luc(c, a, x, y) || tim(c, a, x, y))); // prettier-ignore
+    expect(bong(1)).toBeGreaterThan(bong(0) + 10);
+    expect(than(1)).toBeGreaterThan(than(0) * 1.3);
+    const f = khung("CT-145", 2);
+    for (const c of [luc, tim]) expect(dem(f, c)).toBeGreaterThan(900);
+  });
 });

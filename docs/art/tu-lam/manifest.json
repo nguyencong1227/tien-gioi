@@ -4718,6 +4718,51 @@
         }
       ]
     },
+    "CT-143": {
+      "doi_tuong": "Song Vĩ Cốt Hạt: Độc Vĩ Châm (line)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-143/T.png",
+          "chu_thich": "Song Vĩ Cốt Hạt: Độc Vĩ Châm (line): VẼ RIÊNG: hai đuôi xương ngòi lục, ngòi tím rụt lại rồi đâm nối nhau dọc đường, xé cát thành hai rãnh đọng nọc",
+          "co_goc": [340, 82],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-144": {
+      "doi_tuong": "Song Vĩ Cốt Hạt: Cốt Kìm Giảo Sát (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-144/T.png",
+          "chu_thich": "Song Vĩ Cốt Hạt: Cốt Kìm Giảo Sát (cone): VẼ RIÊNG: hai kìm vỏ đỏ ngón xương há ở hai mép nón, quét vào nghiến nhau toé lửa, mảnh xương văng",
+          "co_goc": [146, 204],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-145": {
+      "doi_tuong": "Song Vĩ Cốt Hạt: Song Độc Giao Châm (rain)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-145/T.png",
+          "chu_thich": "Song Vĩ Cốt Hạt: Song Độc Giao Châm (rain): VẼ RIÊNG: kim nọc xoắn đôi lục tím cắm phập, nọc toé thành vương miện, hai màu cuộn vào nhau, kim nhỏ găm quanh",
+          "co_goc": [114, 114],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {
