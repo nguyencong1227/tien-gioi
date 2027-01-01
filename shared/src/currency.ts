@@ -232,12 +232,13 @@ export interface ShopDef {
  */
 export const SHOPS: ShopDef[] = [
   // + kinh quyển chiêu CƠ BẢN (M7.4, `SHOP_BOOK_IDS`: độ hiếm <= 1, cảnh giới Luyện Khí) để người mới mua ngay ở trấn; chiêu cao cấp chỉ rơi từ quái / trùm
-  // + hai trứng linh thú bán được ở quầy (mục 121 B4, #3624): LT-01 Bạch Linh Hồ (rẻ, người mới) và LT-03 Ngân Nguyệt Ấu Lang (chỗ xả tiền giữa game)
+  // (KHÔNG bán trứng linh thú ở quầy trấn: client ẩn trứng khi cờ LINH_THU tắt — the-cuc-state.shopEntries lọc — nên để trứng chỉ ở lái buôn, nơi mua được khi tính năng mở)
   {
     npcId: "duoc_su",
-    itemIds: ["hoi_huyet_dan", "hoi_linh_dan", "trung_bach_linh_ho", "trung_ngan_nguyet_au_lang", ...SHOP_BOOK_IDS],
+    itemIds: ["hoi_huyet_dan", "hoi_linh_dan", ...SHOP_BOOK_IDS],
   },
   // Lái buôn ở Thanh Lộ Trạm (Hắc Phong Cốc): cùng hàng và cùng giá với Lão Dược Sư, để săn xa vẫn mua / bán được tại chỗ
+  // + hai trứng linh thú bán được ở quầy lái buôn (mục 121 B4, #3624): LT-01 Bạch Linh Hồ (rẻ, người mới) và LT-03 Ngân Nguyệt Ấu Lang (chỗ xả tiền giữa game). Chỉ bày khi cờ LINH_THU bật (client ẩn khi tắt).
   {
     npcId: "lai_buon",
     itemIds: ["hoi_huyet_dan", "hoi_linh_dan", "trung_bach_linh_ho", "trung_ngan_nguyet_au_lang", ...SHOP_BOOK_IDS],

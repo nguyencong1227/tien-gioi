@@ -77,10 +77,10 @@ Mô hình kinh tế dựa trên hợp đồng `shared/src/currency.ts`: tiền r
 
 | Quái | Cấp | Máu | Tiền rơi TB | Bán đồ rơi TB | Tổng LT / con | Đồ bán có giá |
 |---|---:|---:|---:|---:|---:|---|
-| Linh Thố (`tho`) | 0 | 40 | 1.20 | 1.98 | **3.18** | Lông thỏ (1 LT), Hồi huyết đan (6 LT) |
-| Hôi Lang (`lang`) | 1 | 140 | 2.80 | 7.15 | **9.95** | Nanh sói (2 LT), Hồi huyết đan (6 LT), Hồi linh đan (6 LT) |
-| Hắc Hổ (`ho`) | 7 | 600 | 11.20 | 15.87 | **27.07** | Da hổ (9 LT), Đan hồi phục (6 LT), Tụ khí đan (45 LT) |
-| Xích Mãng (`mang`) | 12 | 4000 | 225.00 | 260.16 | **485.16** | Vảy mãng (60 LT), Tụ khí đan (45 LT), Hồi huyết đan (6 LT) |
+| Linh Thố (`tho`) | 0 | 40 | 1.20 | 1.34 | **2.54** | Lông thỏ (1 LT), Hồi huyết đan (6 LT) |
+| Hôi Lang (`lang`) | 1 | 140 | 2.80 | 3.15 | **5.95** | Nanh sói (2 LT), Hồi huyết đan (6 LT), Hồi linh đan (6 LT) |
+| Hắc Hổ (`ho`) | 7 | 600 | 11.20 | 11.97 | **23.17** | Da hổ (9 LT), Đan hồi phục (6 LT), Tụ khí đan (45 LT) |
+| Xích Mãng (`mang`) | 12 | 4000 | 225.00 | 253.41 | **478.41** | Vảy mãng (60 LT), Tụ khí đan (45 LT), Hồi huyết đan (6 LT) |
 
 ### 2. Thu nhập Linh thạch mỗi giờ khi săn một loại quái
 
@@ -88,52 +88,52 @@ Giả định người chơi đánh đơn lẻ (solo), dùng Kiếm chém, đả
 
 | Bậc | Quái săn | Diệt / giờ | Tiền rơi / giờ | Bán đồ / giờ | Tổng LT / giờ | Hồi huyết đan / giờ |
 |---|---|---:|---:|---:|---:|---:|
-| Phàm Nhân | Linh Thố | 442 | 531 | 876 | **1,406** | 58.6 |
-| Luyện Khí Tầng 1 | Linh Thố | 508 | 609 | 1,005 | **1,614** | 67.3 |
-| Luyện Khí Tầng 1 | Hôi Lang | 257 | 720 | 1,840 | **2,560** | 106.7 |
-| Luyện Khí Tầng 2 | Linh Thố | 521 | 626 | 1,032 | **1,658** | 69.1 |
-| Luyện Khí Tầng 2 | Hôi Lang | 281 | 788 | 2,012 | **2,800** | 116.7 |
-| Luyện Khí Tầng 3 | Linh Thố | 529 | 635 | 1,048 | **1,683** | 70.1 |
-| Luyện Khí Tầng 3 | Hôi Lang | 297 | 833 | 2,127 | **2,959** | 123.3 |
-| Luyện Khí Tầng 4 | Linh Thố | 540 | 648 | 1,069 | **1,717** | 71.6 |
-| Luyện Khí Tầng 4 | Hôi Lang | 319 | 894 | 2,282 | **3,175** | 132.3 |
-| Luyện Khí Tầng 5 | Linh Thố | 547 | 656 | 1,082 | **1,738** | 72.4 |
-| Luyện Khí Tầng 5 | Hôi Lang | 334 | 934 | 2,386 | **3,320** | 138.3 |
-| Luyện Khí Tầng 6 | Linh Thố | 553 | 664 | 1,096 | **1,760** | 73.3 |
-| Luyện Khí Tầng 6 | Hôi Lang | 348 | 976 | 2,491 | **3,467** | 144.4 |
-| Luyện Khí Tầng 6 | Hắc Hổ | 133 | 1,492 | 2,115 | **3,607** | 150.3 |
-| Luyện Khí Tầng 7 | Linh Thố | 566 | 679 | 1,121 | **1,800** | 75.0 |
-| Luyện Khí Tầng 7 | Hôi Lang | 376 | 1,054 | 2,692 | **3,746** | 156.1 |
-| Luyện Khí Tầng 7 | Hắc Hổ | 168 | 1,883 | 2,669 | **4,553** | 189.7 |
-| Luyện Khí Tầng 8 | Linh Thố | 570 | 683 | 1,128 | **1,811** | 75.5 |
-| Luyện Khí Tầng 8 | Hôi Lang | 385 | 1,077 | 2,749 | **3,826** | 159.4 |
-| Luyện Khí Tầng 8 | Hắc Hổ | 180 | 2,018 | 2,860 | **4,879** | 203.3 |
-| Luyện Khí Tầng 9 | Linh Thố | 573 | 688 | 1,135 | **1,823** | 76.0 |
-| Luyện Khí Tầng 9 | Hôi Lang | 393 | 1,101 | 2,810 | **3,911** | 163.0 |
-| Luyện Khí Tầng 9 | Hắc Hổ | 193 | 2,167 | 3,071 | **5,238** | 218.2 |
-| Trúc Cơ Sơ kỳ | Linh Thố | 581 | 697 | 1,151 | **1,848** | 77.0 |
-| Trúc Cơ Sơ kỳ | Hôi Lang | 410 | 1,149 | 2,934 | **4,083** | 170.1 |
-| Trúc Cơ Sơ kỳ | Hắc Hổ | 223 | 2,499 | 3,541 | **6,039** | 251.6 |
-| Trúc Cơ Trung kỳ | Linh Thố | 583 | 700 | 1,155 | **1,855** | 77.3 |
-| Trúc Cơ Trung kỳ | Hôi Lang | 415 | 1,163 | 2,970 | **4,133** | 172.2 |
-| Trúc Cơ Trung kỳ | Hắc Hổ | 232 | 2,603 | 3,689 | **6,292** | 262.1 |
-| Trúc Cơ Hậu kỳ | Linh Thố | 586 | 703 | 1,159 | **1,862** | 77.6 |
-| Trúc Cơ Hậu kỳ | Hôi Lang | 420 | 1,176 | 3,003 | **4,179** | 174.1 |
-| Trúc Cơ Hậu kỳ | Hắc Hổ | 241 | 2,699 | 3,825 | **6,524** | 271.8 |
+| Phàm Nhân | Linh Thố | 442 | 531 | 594 | **1,124** | 46.9 |
+| Luyện Khí Tầng 1 | Linh Thố | 508 | 609 | 682 | **1,291** | 53.8 |
+| Luyện Khí Tầng 1 | Hôi Lang | 257 | 720 | 811 | **1,531** | 63.8 |
+| Luyện Khí Tầng 2 | Linh Thố | 521 | 626 | 700 | **1,325** | 55.2 |
+| Luyện Khí Tầng 2 | Hôi Lang | 281 | 788 | 886 | **1,674** | 69.8 |
+| Luyện Khí Tầng 3 | Linh Thố | 529 | 635 | 710 | **1,345** | 56.1 |
+| Luyện Khí Tầng 3 | Hôi Lang | 297 | 833 | 937 | **1,770** | 73.7 |
+| Luyện Khí Tầng 4 | Linh Thố | 540 | 648 | 725 | **1,373** | 57.2 |
+| Luyện Khí Tầng 4 | Hôi Lang | 319 | 894 | 1,005 | **1,899** | 79.1 |
+| Luyện Khí Tầng 5 | Linh Thố | 547 | 656 | 734 | **1,390** | 57.9 |
+| Luyện Khí Tầng 5 | Hôi Lang | 334 | 934 | 1,051 | **1,985** | 82.7 |
+| Luyện Khí Tầng 6 | Linh Thố | 553 | 664 | 743 | **1,407** | 58.6 |
+| Luyện Khí Tầng 6 | Hôi Lang | 348 | 976 | 1,097 | **2,073** | 86.4 |
+| Luyện Khí Tầng 6 | Hắc Hổ | 133 | 1,492 | 1,595 | **3,087** | 128.6 |
+| Luyện Khí Tầng 7 | Linh Thố | 566 | 679 | 760 | **1,439** | 60.0 |
+| Luyện Khí Tầng 7 | Hôi Lang | 376 | 1,054 | 1,186 | **2,240** | 93.3 |
+| Luyện Khí Tầng 7 | Hắc Hổ | 168 | 1,883 | 2,013 | **3,897** | 162.4 |
+| Luyện Khí Tầng 8 | Linh Thố | 570 | 683 | 765 | **1,448** | 60.3 |
+| Luyện Khí Tầng 8 | Hôi Lang | 385 | 1,077 | 1,211 | **2,288** | 95.3 |
+| Luyện Khí Tầng 8 | Hắc Hổ | 180 | 2,018 | 2,158 | **4,176** | 174.0 |
+| Luyện Khí Tầng 9 | Linh Thố | 573 | 688 | 770 | **1,458** | 60.7 |
+| Luyện Khí Tầng 9 | Hôi Lang | 393 | 1,101 | 1,238 | **2,339** | 97.4 |
+| Luyện Khí Tầng 9 | Hắc Hổ | 193 | 2,167 | 2,316 | **4,483** | 186.8 |
+| Trúc Cơ Sơ kỳ | Linh Thố | 581 | 697 | 780 | **1,478** | 61.6 |
+| Trúc Cơ Sơ kỳ | Hôi Lang | 410 | 1,149 | 1,293 | **2,442** | 101.7 |
+| Trúc Cơ Sơ kỳ | Hắc Hổ | 223 | 2,499 | 2,671 | **5,169** | 215.4 |
+| Trúc Cơ Trung kỳ | Linh Thố | 583 | 700 | 783 | **1,483** | 61.8 |
+| Trúc Cơ Trung kỳ | Hôi Lang | 415 | 1,163 | 1,309 | **2,472** | 103.0 |
+| Trúc Cơ Trung kỳ | Hắc Hổ | 232 | 2,603 | 2,782 | **5,385** | 224.4 |
+| Trúc Cơ Hậu kỳ | Linh Thố | 586 | 703 | 786 | **1,489** | 62.0 |
+| Trúc Cơ Hậu kỳ | Hôi Lang | 420 | 1,176 | 1,323 | **2,499** | 104.1 |
+| Trúc Cơ Hậu kỳ | Hắc Hổ | 241 | 2,699 | 2,885 | **5,584** | 232.7 |
 
 ### 3. Nhận xét & phân tích cân bằng kinh tế
 
 - **So sánh các bãi quái cùng cấp (Linh Thố vs Hôi Lang - khu vực khởi đầu ngoài trấn):**
-  - Cả Thỏ (level 0) và Sói (level 1) đều là quái săn ở giai đoạn đầu game. Hôi Lang cho **9.95 LT/con** (gấp ~3.1× so với Thỏ 3.18 LT/con), nhưng đánh lâu hơn và mất máu nhiều hơn.
-  - Tỷ lệ thu nhập Linh thạch mỗi giờ giữa Sói và Thỏ dao động từ **1.59×** (Luyện Khí Tầng 1: Sói 2,560 vs Thỏ 1,614 LT/h) đến **2.24×** (Trúc Cơ Hậu kỳ: Sói 4,179 vs Thỏ 1,862 LT/h).
-  - **Đánh giá:** Không có bãi nào lệch quá 2× (> ~2×) so với bãi cùng cấp. Mức chênh 1.59× – 2.24× là hợp lý: vừa đủ để khuyến khích người chơi tiến sang bãi Sói khi đủ mạnh, vừa không làm bãi Thỏ bị phế bỏ.
+  - Cả Thỏ (level 0) và Sói (level 1) đều là quái săn ở giai đoạn đầu game. Hôi Lang cho **5.95 LT/con** (gấp ~2.3× so với Thỏ 2.54 LT/con), nhưng đánh lâu hơn và mất máu nhiều hơn.
+  - Tỷ lệ thu nhập Linh thạch mỗi giờ giữa Sói và Thỏ dao động từ **1.19×** (Luyện Khí Tầng 1: Sói 1,531 vs Thỏ 1,291 LT/h) đến **1.68×** (Trúc Cơ Hậu kỳ: Sói 2,499 vs Thỏ 1,489 LT/h).
+  - **Đánh giá:** Không có bãi nào lệch quá 2× (> ~2×) so với bãi cùng cấp. Mức chênh 1.19× – 1.68× là hợp lý: vừa đủ để khuyến khích người chơi tiến sang bãi Sói khi đủ mạnh, vừa không làm bãi Thỏ bị phế bỏ.
 - **Đường mua đan bằng tiền vs Đổi nguyên liệu (`TRADES`):**
   - Đổi nguyên liệu tại Lão dược sư: 5 Lông thỏ (`long_tho`) lấy 1 Hồi Huyết Đan. Lông thỏ rơi 50% số lượng 1–2 (kỳ vọng 0.75 lông/con), cần hạ trung bình **~6.7 con thỏ** để đổi được 1 viên đan.
-  - Mua đan bằng tiền: Giá mua là **24 Linh thạch**. Mỗi con thỏ cho trung bình **3.18 LT** (gồm 1.20 LT tiền rơi + 1.98 LT bán đồ). Cần hạ trung bình **~7.5 con thỏ** (hoặc ~12.3 con nếu không bán viên đan nhặt được) để đủ tiền mua 1 viên đan.
-  - **Đánh giá:** Đường đổi nguyên liệu (6.7 con thỏ) **rẻ hơn đáng kể** (~1.1× – 1.8×) so với mua thẳng bằng tiền (8–12 con thỏ). Đây là thiết kế cố ý: đổi đồ là đường rẻ nhất cho người mới bắt đầu và người chịu khó gom nguyên liệu; cửa hàng tiền tệ đóng vai trò tiện lợi, xả tiền tích lũy khi không muốn gom nguyên liệu.
+  - Mua đan bằng tiền: Giá mua là **24 Linh thạch**. Mỗi con thỏ cho trung bình **2.54 LT** (gồm 1.20 LT tiền rơi + 1.34 LT bán đồ). Cần hạ trung bình **~9.4 con thỏ** (hoặc ~12.3 con nếu không bán viên đan nhặt được) để đủ tiền mua 1 viên đan.
+  - **Đánh giá:** Đường đổi nguyên liệu (6.7 con thỏ) **rẻ hơn đáng kể** (~1.4× – 1.8×) so với mua thẳng bằng tiền (9–12 con thỏ). Đây là thiết kế cố ý: đổi đồ là đường rẻ nhất cho người mới bắt đầu và người chịu khó gom nguyên liệu; cửa hàng tiền tệ đóng vai trò tiện lợi, xả tiền tích lũy khi không muốn gom nguyên liệu.
 - **Quái cấp cao & Thiếu hụt chỗ tiêu tiền (Linh thạch sink):**
   - Hắc Hổ (cấp 2, an toàn từ Luyện Khí Tầng 6): thu nhập tăng mạnh từ ~2,570 LT/h lên ~4,650 LT/h ở Trúc Cơ.
-  - Xích Mãng (trùm cấp 3): cho kỳ vọng tới 485.2 LT/con nhưng không an toàn khi solo trước Kim Đan; thích hợp đi săn theo tổ đội (xem mục "Đi theo đội" ở trên).
+  - Xích Mãng (trùm cấp 3): cho kỳ vọng tới 478.4 LT/con nhưng không an toàn khi solo trước Kim Đan; thích hợp đi săn theo tổ đội (xem mục "Đi theo đội" ở trên).
   - **Lưu ý cân bằng:** Hiện tại cửa hàng Lão dược sư chỉ bán 2 loại đan hồi phục cơ bản (24 LT/viên), trang bị chỉ rèn qua nguyên liệu rơi mà không tốn tiền. Người chơi từ Luyện Khí hậu kỳ đến Trúc Cơ sẽ nhanh chóng tích lũy hàng ngàn đến hàng vạn Linh thạch mà **gần như không có chỗ tiêu** từ giữa game. Cần bổ sung các chỗ xả tiền lớn (mua bí kíp, phí nâng cấp/rèn trang bị cao cấp, phí dịch chuyển, vào bí cảnh hoặc đấu giá) trong các sprint tiếp theo của M3.
 
 
@@ -228,9 +228,9 @@ Linh thạch ròng = thưởng hoàn thành + giá bán đồ thưởng kỳ v�
 
 | Đội | Linh thạch ròng / người | = phút săn | Tu vi / người | = phút săn |
 |---|---:|---:|---:|---:|
-| 2 người | 1285 | 16.7 | 2816 | 23.4 |
-| 3 người | 1100 | 14.3 | 2122 | 17.7 |
-| 4 người | 1008 | 13.1 | 1776 | 14.8 |
+| 2 người | 1242 | 19.4 | 2816 | 23.4 |
+| 3 người | 1071 | 16.7 | 2122 | 17.7 |
+| 4 người | 986 | 15.4 | 1776 | 14.8 |
 
 Tối đa 3 lượt thưởng mỗi ngày (`DUNGEON_DAILY_REWARDS`) nên bí cảnh là một lựa chọn thêm chứ không thay được việc săn quái.
 
@@ -455,15 +455,15 @@ Mục tiêu: không bãi nào cho tu vi / giờ vượt ~1,5x bãi mới tốt n
 
 | Bậc | Loài | Tu vi / giờ | Linh thạch / giờ | Con / giờ | Khí huyết mất |
 |---|---|---:|---:|---:|---:|
-| Kim Đan Sơ kỳ | Xích Mãng | 33,407 | 16,208 | 33 | 45% |
+| Kim Đan Sơ kỳ | Xích Mãng | 33,407 | 15,983 | 33 | 45% |
 | Kim Đan Sơ kỳ | Sương Hồ | 34,746 | 8,592 | 151 | 46% |
 | Kim Đan Sơ kỳ | Thạch Quy | 35,131 | 7,617 | 80 | 49% |
 | Kim Đan Sơ kỳ | Độc Thiềm | không an toàn solo (97% khí huyết / trận) | – | – | – |
-| Kim Đan Trung kỳ | Xích Mãng | 34,502 | 16,768 | 35 | 32% |
+| Kim Đan Trung kỳ | Xích Mãng | 34,502 | 16,535 | 35 | 32% |
 | Kim Đan Trung kỳ | Sương Hồ | 39,534 | 9,851 | 173 | 33% |
 | Kim Đan Trung kỳ | Thạch Quy | 40,301 | 8,774 | 92 | 35% |
 | Kim Đan Trung kỳ | Độc Thiềm | không an toàn solo (70% khí huyết / trận) | – | – | – |
-| Kim Đan Hậu kỳ | Xích Mãng | 35,378 | 17,217 | 35 | 24% |
+| Kim Đan Hậu kỳ | Xích Mãng | 35,378 | 16,977 | 35 | 24% |
 | Kim Đan Hậu kỳ | Sương Hồ | 44,081 | 11,051 | 194 | 24% |
 | Kim Đan Hậu kỳ | Thạch Quy | 45,544 | 9,949 | 104 | 26% |
 | Kim Đan Hậu kỳ | Độc Thiềm | không an toàn solo (51% khí huyết / trận) | – | – | – |
@@ -533,13 +533,13 @@ Cao nhất **1.51x**, thấp nhất **0.91x**: ở Kim Đan đội 3-4 hạ Hắ
 
 ### 6. Kinh tế Kim Đan: chỗ tiêu Linh thạch so với thu nhập (#406)
 
-Thu nhập theo nhịp "bãi mới" ở mục 3 (săn solo, mỗi bậc một loài tốt nhất): tiền rơi cộng bán đồ rơi, TRỪ nguyên liệu của ba bộ (người chơi giữ lại để rèn). Chi: phí rèn `RecipeDef.coin` (mỗi bộ rèn được từ bậc ghi ở cột đầu, tiền trả khi rèn). Cột "Cộng dồn / Phí cộng dồn" so sánh tiền có được tới hết bậc với phí cộng dồn của các bộ mặc được tới bậc kế; tiền có được gồm cả **14,297** Linh thạch kiếm ở Luyện Khí / Trúc Cơ CÙNG kiếp (ví chỉ đặt lại lúc đầu thai và ở đó gần như không có chỗ tiêu); bộ III chỉ mặc được ở Hậu kỳ nên phí của nó tính vào cuối Hậu kỳ. Săn trùm theo đội lấy Giao Lân kiếm ít tiền hơn solo (tiền rơi của trùm chia 4 người: ~2,731 Linh thạch / giờ mỗi người): phần hụt đã trừ vào thu nhập Hậu kỳ.
+Thu nhập theo nhịp "bãi mới" ở mục 3 (săn solo, mỗi bậc một loài tốt nhất): tiền rơi cộng bán đồ rơi, TRỪ nguyên liệu của ba bộ (người chơi giữ lại để rèn). Chi: phí rèn `RecipeDef.coin` (mỗi bộ rèn được từ bậc ghi ở cột đầu, tiền trả khi rèn). Cột "Cộng dồn / Phí cộng dồn" so sánh tiền có được tới hết bậc với phí cộng dồn của các bộ mặc được tới bậc kế; tiền có được gồm cả **11,921** Linh thạch kiếm ở Luyện Khí / Trúc Cơ CÙNG kiếp (ví chỉ đặt lại lúc đầu thai và ở đó gần như không có chỗ tiêu); bộ III chỉ mặc được ở Hậu kỳ nên phí của nó tính vào cuối Hậu kỳ. Săn trùm theo đội lấy Giao Lân kiếm ít tiền hơn solo (tiền rơi của trùm chia 4 người: ~2,731 Linh thạch / giờ mỗi người): phần hụt đã trừ vào thu nhập Hậu kỳ.
 
 | Bậc | Nguồn | Phút | Linh thạch / giờ (khả dụng) | Kiếm trong bậc | Cộng dồn | Phí rèn cộng dồn | Dư / thiếu |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Kim Đan Sơ kỳ | Thạch Quy | 69 | 5,823 | 6,680 | 20,977 | 9,500 | +11,477 |
-| Kim Đan Trung kỳ | Thạch Quy | 71 | 6,708 | 7,906 | 28,882 | 31,500 | -2,618 |
-| Kim Đan Hậu kỳ | Thạch Quy | 90 | 7,606 | 6,882 | 35,765 | 78,500 | -42,735 |
+| Kim Đan Sơ kỳ | Thạch Quy | 69 | 5,823 | 6,680 | 18,601 | 9,500 | +9,101 |
+| Kim Đan Trung kỳ | Thạch Quy | 71 | 6,708 | 7,906 | 26,507 | 31,500 | -4,993 |
+| Kim Đan Hậu kỳ | Thạch Quy | 90 | 7,606 | 6,882 | 33,389 | 78,500 | -45,111 |
 
 Chi cho từng bộ (nguyên liệu tính MỖI NGƯỜI; trùm đi theo đội 4 người, mỗi mảnh rơi chung nên cả đội cần 4 lần số lượng):
 
@@ -549,22 +549,22 @@ Chi cho từng bộ (nguyên liệu tính MỖI NGƯỜI; trùm đi theo đội 
 | Bộ II (từ Trung kỳ) | 3 | 22,000 | 48 Quy giáp, 20 Độc nang | 51.6 | 0.0 | 73% |
 | Bộ III (từ Hậu kỳ) | 3 | 47,000 | 19 Giao lân, 30 Độc nang | 14.7 | 55.0 | 78% |
 
-Tổng phí rèn ba bộ **78,500** Linh thạch so với **35,765** có được từ đầu kiếp tới hết Kim Đan: thiếu 42,735 (~5.6 giờ săn Hậu kỳ sau khi hết Kim Đan). Bộ I mua đủ trong Sơ kỳ (dư 11,477 cuối bậc) và bộ II trong Trung kỳ (thiếu 2,618); bộ III (47,000, 60% tổng phí) là mục tiêu cuối game: người chơi KHÔNG dư hàng vạn Linh thạch không có chỗ tiêu như cảnh báo cũ của mục "Kinh tế Linh thạch", và cũng không bị chặn (thiếu chừng 5.6 giờ). Cột cuối: cày nguyên liệu chiếm tối đa 78% thời gian bậc và các giờ đó vẫn kiếm tu vi, nên nguyên liệu không phải nút cổ chai, tiền mới là.
+Tổng phí rèn ba bộ **78,500** Linh thạch so với **33,389** có được từ đầu kiếp tới hết Kim Đan: thiếu 45,111 (~5.9 giờ săn Hậu kỳ sau khi hết Kim Đan). Bộ I mua đủ trong Sơ kỳ (dư 9,101 cuối bậc) và bộ II trong Trung kỳ (thiếu 4,993); bộ III (47,000, 60% tổng phí) là mục tiêu cuối game: người chơi KHÔNG dư hàng vạn Linh thạch không có chỗ tiêu như cảnh báo cũ của mục "Kinh tế Linh thạch", và cũng không bị chặn (thiếu chừng 5.9 giờ). Cột cuối: cày nguyên liệu chiếm tối đa 78% thời gian bậc và các giờ đó vẫn kiếm tu vi, nên nguyên liệu không phải nút cổ chai, tiền mới là.
 Đan cấp 2 (`dai_hoi_huyet_dan` / `dai_hoi_linh_dan`, 120 Linh thạch / viên ở Lái buôn Vọng Sương) là chỗ xả TUỲ CHỌN thêm vào: mô hình không tính vì không giả định người chơi uống đan (đả tọa hồi khí huyết). Mô hình cũng bỏ qua nhiệm vụ lặp và phí rèn ở nhịp tu luyện (mục 3), phần Linh thạch / đồ thưởng của nhiệm vụ.
 
 **Qua kiếp.** Bảng trên là kiếp 1 (không Dư âm tu hành). Khi kiếp nào cũng cày tới hết Kim Đan và nâng Dư âm tu hành (mục 4), bậc ngắn lại theo hệ số tốc độ nhưng Linh thạch theo số quái hạ nên KHÔNG tăng, còn `applyRebirth` đưa ví về tối đa `coinCarryCap` (400 khi đủ Kim nang) và túi rỗng:
 
 | Kiếp | Dư âm tu hành | Phút cả kiếp | Linh thạch có được | Rèn đủ phí | Cày nguyên liệu bộ III so với Hậu kỳ |
 |---|---:|---:|---:|---|---:|
-| 1 | Nấc 5 | 391 | 35,765 | bộ I + II | 78% |
-| 2 | Nấc 7 | 263 | 22,355 | bộ I | 117% |
-| 3 | Nấc 8 | 233 | 19,386 | bộ I | 132% |
-| 4 | Nấc 9 | 221 | 18,309 | bộ I | 140% |
-| 5 | Nấc 9 | 210 | 17,346 | bộ I | 148% |
-| 6 | Nấc 10 | 210 | 17,346 | bộ I | 148% |
-| 7 | Nấc 10 | 200 | 16,478 | bộ I | 156% |
+| 1 | Nấc 5 | 391 | 33,389 | bộ I + II | 78% |
+| 2 | Nấc 7 | 263 | 20,771 | bộ I | 117% |
+| 3 | Nấc 8 | 233 | 17,989 | bộ I | 132% |
+| 4 | Nấc 9 | 221 | 16,990 | bộ I | 140% |
+| 5 | Nấc 9 | 210 | 16,095 | bộ I | 148% |
+| 6 | Nấc 10 | 210 | 16,095 | bộ I | 148% |
+| 7 | Nấc 10 | 200 | 15,291 | bộ I | 156% |
 
-Không kiếp nào trả đủ cả ba bộ (kiếp 1 chỉ tới bộ I + II); từ kiếp 2 trở đi chỉ trả đủ bộ I (kiếp 7: 16,478 Linh thạch, cày nguyên liệu bộ III chiếm 156% Hậu kỳ nên không kịp trong bậc). Đây là CHỦ Ý hay không là câu hỏi cho người dùng (ghi ở `questions.md`): đường giữ đồ là **Ký vật** (3 nấc, tổng 225 Duyên ~ 1.2 kiếp Kim Đan; nấc 3 giữ lại cả ba món đang mặc), nên bộ rèn ở kiếp trước đi theo sang kiếp sau và Linh thạch chỉ cần cho phần còn thiếu; Linh thạch KHÔNG tích lũy qua kiếp (ví về tối đa 400) nên "dư hàng vạn" ở kiếp sau không thành vấn đề tích tụ. Mô hình chưa tính người chơi kiếp sau rèn lại từ đầu (không Ký vật).
+Không kiếp nào trả đủ cả ba bộ (kiếp 1 chỉ tới bộ I + II); từ kiếp 2 trở đi chỉ trả đủ bộ I (kiếp 7: 15,291 Linh thạch, cày nguyên liệu bộ III chiếm 156% Hậu kỳ nên không kịp trong bậc). Đây là CHỦ Ý hay không là câu hỏi cho người dùng (ghi ở `questions.md`): đường giữ đồ là **Ký vật** (3 nấc, tổng 225 Duyên ~ 1.2 kiếp Kim Đan; nấc 3 giữ lại cả ba món đang mặc), nên bộ rèn ở kiếp trước đi theo sang kiếp sau và Linh thạch chỉ cần cho phần còn thiếu; Linh thạch KHÔNG tích lũy qua kiếp (ví về tối đa 400) nên "dư hàng vạn" ở kiếp sau không thành vấn đề tích tụ. Mô hình chưa tính người chơi kiếp sau rèn lại từ đầu (không Ký vật).
 
 ### 7. Trang bị: ba bộ tăng sức mạnh đều, không bộ nào bắt buộc hay vô dụng (#406)
 
@@ -721,7 +721,7 @@ Bốn mức hiểu biết của thợ săn (đo càng thật thì càng chậm):
 | Lạc Hà Trấn | Hôi Lang | 30 | 8 | 2.4 (1.8) | 2.4 (1.9) | 2.6 (2.0) | 2.8 (2.0) |
 | Lạc Hà Trấn | Hắc Hổ | 16 | 12 | 3.7 (2.6) | 3.1 (2.3) | 2.8 (2.7) | 3.1 (2.4) |
 | Lạc Hà Trấn | Xích Mãng | 2 | 90 | 12.5 (13.2) | 17.1 (14.9) | 17.2 (14.6) | 17.8 (14.4) |
-| Hắc Phong Cốc | Hôi Lang | 20 | 8 | 3.9 (3.4) | 4.9 (3.6) | 4.1 (3.5) | 5.1 (3.8) |
+| Hắc Phong Cốc | Hôi Lang | 20 | 8 | 3.9 (3.4) | 4.9 (3.6) | 4.0 (3.1) | 5.1 (3.8) |
 | Hắc Phong Cốc | Hắc Hổ | 36 | 12 | 2.0 (2.0) | 2.3 (1.7) | 2.6 (2.1) | 2.7 (1.8) |
 | Hắc Phong Cốc | Xích Mãng | 6 | 90 | 3.0 (2.3) | 5.8 (2.3) | 5.2 (2.5) | 5.0 (3.3) |
 | Âm Sương Trạch | Sương Hồ | 24 | 10 | 3.2 (2.5) | 3.3 (2.2) | 3.8 (2.8) | 5.0 (3.1) |
@@ -822,7 +822,7 @@ Thu nhập theo nhịp mục 3 (săn solo, mỗi bậc nguồn tốt nhất): ti
 
 Tổng phí rèn bộ IV **43,500** Linh thạch = **2.2 giờ** thu nhập Sơ kỳ (so với Kim Đan: bộ III một mình 47,000 Linh thạch ~ 6.2 giờ thu nhập Hậu kỳ, ba bộ 78,500 ~ 10.3 giờ). Có được 83,731 tới hết Nguyên Anh: dư 40,231. Đan cấp 3 (`thuong_hoi_huyet_dan`, 360 Linh thạch / viên) là chỗ xả TUỲ CHỌN: 55 viên / giờ thu nhập Sơ kỳ.
 
-**Đọc bảng.** Bộ IV trả đủ từ Nguyên Anh Trung kỳ (dư 3,152 cuối bậc; cuối Sơ kỳ còn thiếu 21,101); cày nguyên liệu chiếm tối đa 85% thời gian bậc nên nguyên liệu không phải nút cổ chai, tiền mới là. **CHƯA CHỐT (câu hỏi ở `questions.md`):** vì cả năm món cùng mặc được từ Sơ kỳ (khác Kim Đan: ba bộ rải ba bậc), sau khi rèn xong Linh thạch còn dư **40,231** (0.9x phí bộ IV) tới hết cảnh giới mà chỉ có đan cấp 3 (112 viên) và kho tông môn làm chỗ tiêu: đúng cảnh báo "dư hàng vạn Linh thạch không có chỗ tiêu" của mục "Kinh tế Linh thạch" (Kim Đan thì thiếu 42,735 cuối cảnh giới). Hướng đề xuất: tách bộ IV thành ba bậc (Sơ / Trung / Hậu kỳ, phí tăng dần như Kim Đan) hoặc nâng phí; chưa đổi vì đụng `shared/` (công thức, món đồ, `reqTier`) và phải chờ số đo bot thật của C.
+**Đọc bảng.** Bộ IV trả đủ từ Nguyên Anh Trung kỳ (dư 3,152 cuối bậc; cuối Sơ kỳ còn thiếu 21,101); cày nguyên liệu chiếm tối đa 85% thời gian bậc nên nguyên liệu không phải nút cổ chai, tiền mới là. **CHƯA CHỐT (câu hỏi ở `questions.md`):** vì cả năm món cùng mặc được từ Sơ kỳ (khác Kim Đan: ba bộ rải ba bậc), sau khi rèn xong Linh thạch còn dư **40,231** (0.9x phí bộ IV) tới hết cảnh giới mà chỉ có đan cấp 3 (112 viên) và kho tông môn làm chỗ tiêu: đúng cảnh báo "dư hàng vạn Linh thạch không có chỗ tiêu" của mục "Kinh tế Linh thạch" (Kim Đan thì thiếu 45,111 cuối cảnh giới). Hướng đề xuất: tách bộ IV thành ba bậc (Sơ / Trung / Hậu kỳ, phí tăng dần như Kim Đan) hoặc nâng phí; chưa đổi vì đụng `shared/` (công thức, món đồ, `reqTier`) và phải chờ số đo bot thật của C.
 
 ### 5. Độ nhạy với đồ ba ô riêng (`ASSUME.useOwnerGear`)
 
@@ -1252,15 +1252,15 @@ Lên cấp là chuyện của TUẦN, không phải GIỜ: tông 3 người tíc
 
 Cận trên giá trị (Linh thạch theo GIÁ MUA NPC) một người mua trong một ngày với 140 cống hiến (knapsack phân số theo sức mua mỗi cống hiến, tới hạn mức `limitDay` của từng món). Cột còn lại: sức mua đó bằng bao nhiêu GIỜ săn solo của cảnh giới (loại quái tốt nhất ở bậc đầu, `monsterEconomy`).
 
-| Cấp tông | món đã mở | sức mua tối đa / ngày (LT) | giờ săn Phàm Nhân (1.406 LT/h) | giờ săn Luyện Khí (2.560 LT/h) | giờ săn Trúc Cơ (6.039 LT/h) | giờ săn Kim Đan (16.208 LT/h) |
+| Cấp tông | món đã mở | sức mua tối đa / ngày (LT) | giờ săn Phàm Nhân (1.124 LT/h) | giờ săn Luyện Khí (1.531 LT/h) | giờ săn Trúc Cơ (5.169 LT/h) | giờ săn Kim Đan (15.983 LT/h) |
 |:-:|--:|--:|--:|--:|--:|--:|
-| 1 (Sơ Lập) | 5 | 660 | 0,47 | 0,26 | 0,11 | 0,04 |
-| 2 (Tiểu Thành) | 13 | 687 | 0,49 | 0,27 | 0,11 | 0,04 |
-| 3 (Trung Hưng) | 16 | 759 | 0,54 | 0,30 | 0,13 | 0,05 |
-| 4 (Hưng Vượng) | 23 | 760 | 0,54 | 0,30 | 0,13 | 0,05 |
-| 5 (Đỉnh Thịnh) | 28 | 760 | 0,54 | 0,30 | 0,13 | 0,05 |
+| 1 (Sơ Lập) | 5 | 660 | 0,59 | 0,43 | 0,13 | 0,04 |
+| 2 (Tiểu Thành) | 13 | 687 | 0,61 | 0,45 | 0,13 | 0,04 |
+| 3 (Trung Hưng) | 16 | 759 | 0,67 | 0,50 | 0,15 | 0,05 |
+| 4 (Hưng Vượng) | 23 | 760 | 0,68 | 0,50 | 0,15 | 0,05 |
+| 5 (Đỉnh Thịnh) | 28 | 760 | 0,68 | 0,50 | 0,15 | 0,05 |
 
-- Mốc bất biến: bậc thu nhập thấp nhất là **Phàm Nhân** (1.406 LT/h); sức mua tối đa ở cấp 5 = **0,54 giờ** (<= 1). Cửa hàng là tiện lợi / phần thưởng tham gia, không phải chỗ kiếm tiền.
+- Mốc bất biến: bậc thu nhập thấp nhất là **Phàm Nhân** (1.124 LT/h); sức mua tối đa ở cấp 5 = **0,68 giờ** (<= 1). Cửa hàng là tiện lợi / phần thưởng tham gia, không phải chỗ kiếm tiền.
 - Sức mua cao nhất mỗi cống hiến: **6,00 LT / cống hiến** (Tụ Khí Đan); neo thiết kế là 5. Chỉ món NPC KHÔNG bán (Tụ Khí Đan, rẻ hơn công thức chủ ý) có thể vượt neo; mọi món NPC có bán bị `sectShopViolations` giữ <= 5.
 
 ### 3. Vòng Linh thạch -> cống hiến -> hàng -> bán lại
@@ -1436,8 +1436,8 @@ Số lần trùm HỒI được / số lần đội CẮT được, trung bình 
 
 | Khung | Trùm (máu thật) | Bản đồ | Giờ / thời lượng | DPS mỗi người | **Người tối thiểu** | Thưởng một người (đội 10): quỹ -> phút săn (tu vi / Linh thạch) | Né hoàn hảo: 5 / 20 / 50 người | Không né: 5 / 20 / 50 người (thắng, thời gian thật, chết) |
 |---|---|---|---|--:|--:|---|---|---|
-| han_van_trua | Thiên Hàn Vương x42 (5.166.000 máu) | han_van | 12:00 / 30 ph | 502 | **6** | 69.000 + 51.000 -> 17,4 / 16,8 ph | 34,3 ph / 8,6 ph / 3,4 ph | 0%, 5 chết / 0%, 20 chết / 0%, 50 chết |
-| am_suong_toi | Hắc Giao x40 (3.000.000 máu) | am_suong | 21:00 / 30 ph | 290 | **6** | 94.000 + 49.000 -> 17,5 / 17,1 ph | 34,4 ph / 8,6 ph / 3,4 ph | 0%, 5 chết / 0%, 20 chết / 0%, 50 chết |
+| han_van_trua | Thiên Hàn Vương x42 (5.166.000 máu) | han_van | 12:00 / 30 ph | 502 | **6** | 69.000 + 51.000 -> 17,4 / 17 ph | 34,3 ph / 8,6 ph / 3,4 ph | 0%, 5 chết / 0%, 20 chết / 0%, 50 chết |
+| am_suong_toi | Hắc Giao x40 (3.000.000 máu) | am_suong | 21:00 / 30 ph | 290 | **6** | 94.000 + 49.000 -> 17,5 / 17,3 ph | 34,4 ph / 8,6 ph / 3,4 ph | 0%, 5 chết / 0%, 20 chết / 0%, 50 chết |
 
 **Không vi phạm mục tiêu nào.**
 
@@ -1449,19 +1449,19 @@ Số lần trùm HỒI được / số lần đội CẮT được, trung bình 
 
 | Bậc | Thưởng/lượt: tu vi | Thưởng/lượt: Linh thạch | Săn tốt nhất | Săn: tu vi/ph | Săn: coin/ph | Thưởng quy ra phút săn: tu vi / coin | Sự kiện/ngày | Thu nhập/ngày: phút săn tương đương | Linh thạch/ngày | % thanh bậc/ngày |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Phàm Nhân | 1 | 20 | tho | 30 | 23 | 0,03 / 0,85 | 2 | 0,1 | 40 | 5% |
-| Luyện Khí Tầng 1 | 6 | 20 | lang | 48 | 43 | 0,13 / 0,47 | 2 | 0,3 | 40 | 4,3% |
-| Luyện Khí Tầng 2 | 6 | 20 | lang | 51 | 47 | 0,12 / 0,43 | 2 | 0,2 | 40 | 3,9% |
-| Luyện Khí Tầng 3 | 7 | 20 | lang | 54 | 49 | 0,13 / 0,41 | 2 | 0,3 | 40 | 4,1% |
-| Luyện Khí Tầng 4 | 7 | 20 | lang | 57 | 53 | 0,12 / 0,38 | 2 | 0,2 | 40 | 3,8% |
-| Luyện Khí Tầng 5 | 8 | 20 | lang | 59 | 55 | 0,14 / 0,36 | 2 | 0,3 | 40 | 3,9% |
-| Luyện Khí Tầng 6 | 9 | 20 | ho | 89 | 60 | 0,1 / 0,33 | 2 | 0,2 | 40 | 4% |
-| Luyện Khí Tầng 7 | 10 | 20 | ho | 107 | 76 | 0,09 / 0,26 | 2 | 0,2 | 40 | 4% |
-| Luyện Khí Tầng 8 | 11 | 20 | ho | 113 | 81 | 0,1 / 0,25 | 2 | 0,2 | 40 | 4% |
-| Luyện Khí Tầng 9 | 12 | 20 | ho | 120 | 87 | 0,1 / 0,23 | 2 | 0,2 | 40 | 4% |
-| Trúc Cơ Sơ kỳ | 88 | 20 | ho | 134 | 101 | 0,66 / 0,2 | 2 | 1,3 | 40 | 4% |
-| Trúc Cơ Trung kỳ | 101 | 20 | ho | 139 | 105 | 0,73 / 0,19 | 2 | 1,5 | 40 | 4% |
-| Trúc Cơ Hậu kỳ | 116 | 20 | ho | 124 | 109 | 0,94 / 0,18 | 2 | 1,9 | 40 | 4% |
+| Phàm Nhân | 1 | 20 | tho | 30 | 19 | 0,03 / 1,07 | 2 | 0,1 | 40 | 5% |
+| Luyện Khí Tầng 1 | 6 | 20 | lang | 48 | 26 | 0,13 / 0,78 | 2 | 0,3 | 40 | 4,3% |
+| Luyện Khí Tầng 2 | 6 | 20 | lang | 51 | 28 | 0,12 / 0,72 | 2 | 0,2 | 40 | 3,9% |
+| Luyện Khí Tầng 3 | 7 | 20 | lang | 54 | 29 | 0,13 / 0,68 | 2 | 0,3 | 40 | 4,1% |
+| Luyện Khí Tầng 4 | 7 | 20 | lang | 57 | 32 | 0,12 / 0,63 | 2 | 0,2 | 40 | 3,8% |
+| Luyện Khí Tầng 5 | 8 | 20 | lang | 59 | 33 | 0,14 / 0,6 | 2 | 0,3 | 40 | 3,9% |
+| Luyện Khí Tầng 6 | 9 | 20 | ho | 89 | 51 | 0,1 / 0,39 | 2 | 0,2 | 40 | 4% |
+| Luyện Khí Tầng 7 | 10 | 20 | ho | 107 | 65 | 0,09 / 0,31 | 2 | 0,2 | 40 | 4% |
+| Luyện Khí Tầng 8 | 11 | 20 | ho | 113 | 70 | 0,1 / 0,29 | 2 | 0,2 | 40 | 4% |
+| Luyện Khí Tầng 9 | 12 | 20 | ho | 120 | 75 | 0,1 / 0,27 | 2 | 0,2 | 40 | 4% |
+| Trúc Cơ Sơ kỳ | 88 | 20 | ho | 134 | 86 | 0,66 / 0,23 | 2 | 1,3 | 40 | 4% |
+| Trúc Cơ Trung kỳ | 101 | 20 | ho | 139 | 90 | 0,73 / 0,22 | 2 | 1,5 | 40 | 4% |
+| Trúc Cơ Hậu kỳ | 116 | 20 | ho | 124 | 93 | 0,94 / 0,21 | 2 | 1,9 | 40 | 4% |
 | Kim Đan Sơ kỳ | 960 | 20 | thach_quy | 586 | 127 | 1,64 / 0,16 | 2 | 3,3 | 40 | 4% |
 | Kim Đan Trung kỳ | 1.104 | 20 | thach_quy | 672 | 146 | 1,64 / 0,14 | 2 | 3,3 | 40 | 4% |
 | Kim Đan Hậu kỳ | 1.270 | 20 | thach_quy | 759 | 166 | 1,67 / 0,12 | 2 | 3,3 | 40 | 4% |
@@ -1532,24 +1532,24 @@ Số lần trùm HỒI được / số lần đội CẮT được, trung bình 
 
 | Bầy | Bản đồ | Bậc | Mức | Kẻ địch | Thắng / chết / hết giờ | Thắng / thoát / chết | Trận thật | Thưởng thắng | Giá bỏ chạy | Tương đương |
 |---|---|--:|---|---|---|---|--:|---|---|--:|
-| lac_ha_soi_le | lac_ha | 0 | thường | Hôi Lang x1 | 100% / 0% / 0% | 100% / 0% / 0% | 7 s | 120 + 72 | 20 + 54 | 3,8 ph |
-| lac_ha_soi_bay | lac_ha | 1 | thường | Hôi Lang x2 | 100% / 0% / 0% | 100% / 0% / 0% | 7 s | 192 + 92 | 140 + 69 | 3,9 ph |
-| lac_ha_soi_dan | lac_ha | 3 | thường | Hôi Lang x3 | 100% / 0% / 0% | 100% / 0% / 0% | 11 s | 216 + 108 | 162 + 81 | 3,9 ph |
-| lac_ha_ho_le | lac_ha | 5 | thường | Hắc Hổ x1 | 100% / 0% / 0% | 100% / 0% / 0% | 10 s | 236 + 120 | 177 + 90 | 3,8 ph |
-| lac_ha_ho_doi | lac_ha | 8 | thường | Hắc Hổ x2 | 100% / 0% / 0% | 100% / 0% / 0% | 8 s | 452 + 272 | 273 + 204 | 3,9 ph |
-| lac_ha_soi_tinh_anh | lac_ha | 6 | tinh anh | Hôi Lang x1 | 100% / 0% / 0% | 100% / 0% / 0% | 12 s | 534 + 300 | 225 + 150 | 5,8 ph |
-| lac_ha_soi_tinh_anh_doi | lac_ha | 8 | tinh anh | Hôi Lang x2 | 100% / 0% / 0% | 100% / 0% / 0% | 10 s | 678 + 408 | 273 + 204 | 5,8 ph |
-| lac_ha_thanh_xa_chan_loi | lac_ha | 7 | kẻ cầm đầu | Thanh Xà x1 | 100% / 0% / 0% | 100% / 0% / 0% | 36 s | 1.070 + 630 | 248 + 189 | 9,4 ph |
-| hac_phong_ho_doi | hac_phong | 10 | thường | Hắc Hổ x2 | 100% / 0% / 0% | 100% / 0% / 0% | 9 s | 536 + 336 | 402 + 252 | 3,8 ph |
-| hac_phong_ho_ba | hac_phong | 11 | thường | Hắc Hổ x3 | 100% / 0% / 0% | 100% / 0% / 0% | 8 s | 556 + 348 | 417 + 261 | 3,9 ph |
+| lac_ha_soi_le | lac_ha | 0 | thường | Hôi Lang x1 | 100% / 0% / 0% | 100% / 0% / 0% | 7 s | 120 + 76 | 20 + 57 | 3,8 ph |
+| lac_ha_soi_bay | lac_ha | 1 | thường | Hôi Lang x2 | 100% / 0% / 0% | 100% / 0% / 0% | 7 s | 192 + 104 | 140 + 78 | 3,9 ph |
+| lac_ha_soi_dan | lac_ha | 3 | thường | Hôi Lang x3 | 100% / 0% / 0% | 100% / 0% / 0% | 11 s | 216 + 116 | 162 + 87 | 3,9 ph |
+| lac_ha_ho_le | lac_ha | 5 | thường | Hắc Hổ x1 | 100% / 0% / 0% | 100% / 0% / 0% | 10 s | 236 + 132 | 177 + 99 | 3,8 ph |
+| lac_ha_ho_doi | lac_ha | 8 | thường | Hắc Hổ x2 | 100% / 0% / 0% | 100% / 0% / 0% | 8 s | 452 + 280 | 273 + 210 | 3,9 ph |
+| lac_ha_soi_tinh_anh | lac_ha | 6 | tinh anh | Hôi Lang x1 | 100% / 0% / 0% | 100% / 0% / 0% | 12 s | 534 + 306 | 225 + 153 | 5,8 ph |
+| lac_ha_soi_tinh_anh_doi | lac_ha | 8 | tinh anh | Hôi Lang x2 | 100% / 0% / 0% | 100% / 0% / 0% | 10 s | 678 + 420 | 273 + 210 | 5,8 ph |
+| lac_ha_thanh_xa_chan_loi | lac_ha | 7 | kẻ cầm đầu | Thanh Xà x1 | 100% / 0% / 0% | 100% / 0% / 0% | 36 s | 1.070 + 650 | 248 + 195 | 9,4 ph |
+| hac_phong_ho_doi | hac_phong | 10 | thường | Hắc Hổ x2 | 100% / 0% / 0% | 100% / 0% / 0% | 9 s | 536 + 344 | 402 + 258 | 3,8 ph |
+| hac_phong_ho_ba | hac_phong | 11 | thường | Hắc Hổ x3 | 100% / 0% / 0% | 100% / 0% / 0% | 8 s | 556 + 360 | 417 + 270 | 3,9 ph |
 | hac_phong_quy_chan | hac_phong | 13 | thường | Thạch Quy x1 | 100% / 0% / 0% | 100% / 0% / 0% | 32 s | 2.028 + 1.064 | 1.521 + 798 | 3,5 ph |
-| hac_phong_ho_tinh_anh | hac_phong | 11 | tinh anh | Hắc Hổ x1 | 100% / 0% / 0% | 100% / 0% / 0% | 20 s | 834 + 522 | 417 + 261 | 5,7 ph |
-| hac_phong_ho_tinh_anh_doi | hac_phong | 14 | tinh anh | Hắc Hổ x2 | 100% / 0% / 0% | 100% / 0% / 0% | 28 s | 3.138 + 1.650 | 1.569 + 825 | 5,5 ph |
-| hac_phong_yeu_vuong | hac_phong | 11 | kẻ cầm đầu | Xích Mãng x1 | 100% / 0% / 0% | 0% / 100% / 0% | 28 s | 1.390 + 870 | 417 + 261 | -3,5 ph |
+| hac_phong_ho_tinh_anh | hac_phong | 11 | tinh anh | Hắc Hổ x1 | 100% / 0% / 0% | 100% / 0% / 0% | 20 s | 834 + 540 | 417 + 270 | 5,7 ph |
+| hac_phong_ho_tinh_anh_doi | hac_phong | 14 | tinh anh | Hắc Hổ x2 | 100% / 0% / 0% | 100% / 0% / 0% | 28 s | 3.138 + 1.656 | 1.569 + 828 | 5,5 ph |
+| hac_phong_yeu_vuong | hac_phong | 11 | kẻ cầm đầu | Xích Mãng x1 | 100% / 0% / 0% | 0% / 100% / 0% | 28 s | 1.390 + 900 | 417 + 270 | -3,5 ph |
 | am_suong_ho_suong | am_suong | 13 | thường | Sương Hồ x1 | 100% / 0% / 0% | 100% / 0% / 0% | 12 s | 2.028 + 1.064 | 1.521 + 798 | 3,8 ph |
 | am_suong_quy_le | am_suong | 13 | thường | Thạch Quy x1 | 100% / 0% / 0% | 100% / 0% / 0% | 32 s | 2.028 + 1.064 | 1.521 + 798 | 3,5 ph |
 | am_suong_thiem_doc | am_suong | 15 | thường | Độc Thiềm x1 | 100% / 0% / 0% | 100% / 0% / 0% | 15 s | 2.144 + 1.132 | 1.608 + 849 | 3,8 ph |
-| am_suong_ho_tinh_anh | am_suong | 14 | tinh anh | Hắc Hổ x2 | 100% / 0% / 0% | 100% / 0% / 0% | 13 s | 3.138 + 1.650 | 1.569 + 825 | 5,8 ph |
+| am_suong_ho_tinh_anh | am_suong | 14 | tinh anh | Hắc Hổ x2 | 100% / 0% / 0% | 100% / 0% / 0% | 13 s | 3.138 + 1.656 | 1.569 + 828 | 5,8 ph |
 | am_suong_yeu_vuong | am_suong | 13 | kẻ cầm đầu | Xích Mãng x1 | 100% / 0% / 0% | 100% / 0% / 0% | 18 s | 5.070 + 2.660 | 1.521 + 798 | 9,7 ph |
 | han_van_lang_le | han_van | 16 | thường | Hàn Lang x1 | 100% / 0% / 0% | 100% / 0% / 0% | 8 s | 2.208 + 1.168 | 1.656 + 876 | 3,9 ph |
 | han_van_lang_doi | han_van | 18 | thường | Hàn Lang x2 | 100% / 0% / 0% | 100% / 0% / 0% | 9 s | 1.584 + 1.196 | 1.188 + 897 | 3,9 ph |
@@ -1569,26 +1569,26 @@ Số lần trùm HỒI được / số lần đội CẮT được, trung bình 
 | trieu_khu_hai_u_linh_don_khach | trieu_khu | 22 | thường | Hải U Linh x1 | 100% / 0% / 0% | 100% / 0% / 0% | 10 s | 588 + 1.244 | 441 + 933 | 3,8 ph |
 | trieu_khu_soi_canh_nguoi_troi | trieu_khu | 22 | tinh anh | Hôi Lang x3 | 100% / 0% / 0% | 100% / 0% / 0% | 6 s | 882 + 1.866 | 441 + 933 | 5,9 ph |
 | trieu_khu_giao_chan_ben | trieu_khu | 22 | kẻ cầm đầu | Hắc Giao x1 | 100% / 0% / 0% | 100% / 0% / 0% | 60 s | 1.470 + 3.110 | 441 + 933 | 9 ph |
-| u_hon_dien_sa_hat_doi | u_hon_dien | 25 | thường | Sa Hạt x2 | 100% / 0% / 0% | 100% / 0% / 0% | 10 s | 592 + 1.256 | 444 + 942 | 3,8 ph |
-| u_hon_dien_thiet_giap_gac_mo | u_hon_dien | 25 | thường | Thiết Giáp Hạt x1 | 100% / 0% / 0% | 100% / 0% / 0% | 34 s | 592 + 1.256 | 444 + 942 | 3,4 ph |
-| u_hon_dien_ho_bam_phan_do | u_hon_dien | 25 | tinh anh | Hắc Hổ x3 | 100% / 0% / 0% | 100% / 0% / 0% | 5 s | 888 + 1.884 | 444 + 942 | 5,9 ph |
-| u_hon_dien_lao_ma_cho_chet | u_hon_dien | 25 | kẻ cầm đầu | Huyết Hải Lão Ma x1 | 100% / 0% / 0% | 100% / 0% / 0% | 47 s | 1.480 + 3.140 | 444 + 942 | 9,2 ph |
-| kiem_trach_am_binh_tuan_dem | kiem_trach | 28 | thường | Âm Binh x2 | 100% / 0% / 0% | 100% / 0% / 0% | 10 s | 596 + 1.264 | 447 + 948 | 3,8 ph |
-| kiem_trach_thiet_giap_gac_cot | kiem_trach | 28 | thường | Thiết Giáp Âm Binh x1 | 100% / 0% / 0% | 100% / 0% / 0% | 35 s | 596 + 1.264 | 447 + 948 | 3,4 ph |
-| kiem_trach_ho_lac_kiem_mo | kiem_trach | 28 | tinh anh | Hắc Hổ x3 | 100% / 0% / 0% | 100% / 0% / 0% | 3 s | 894 + 1.896 | 447 + 948 | 6 ph |
-| kiem_trach_ho_phap_duoi_khe | kiem_trach | 28 | kẻ cầm đầu | Huyết Ma Hộ Pháp x1 | 100% / 0% / 0% | 100% / 0% / 0% | 59 s | 1.490 + 3.160 | 447 + 948 | 9 ph |
-| thien_mon_ha_tan_anh_tuan_dem | thien_mon_ha | 31 | thường | Tàn Ảnh Âm Binh x2 | 100% / 0% / 0% | 100% / 0% / 0% | 11 s | 596 + 1.268 | 447 + 951 | 3,8 ph |
-| thien_mon_ha_xich_gac_bac | thien_mon_ha | 31 | thường | Xích Ảnh Thủ x1 | 100% / 0% / 0% | 100% / 0% / 0% | 37 s | 596 + 1.268 | 447 + 951 | 3,4 ph |
-| thien_mon_ha_ho_lac_bang | thien_mon_ha | 31 | tinh anh | Hắc Hổ x3 | 100% / 0% / 0% | 100% / 0% / 0% | 2 s | 894 + 1.902 | 447 + 951 | 6 ph |
-| thien_mon_ha_giao_hoang_duoi_cua | thien_mon_ha | 31 | kẻ cầm đầu | Giao Hoàng x1 | 100% / 0% / 0% | 100% / 0% / 0% | 62 s | 1.490 + 3.170 | 447 + 951 | 8,9 ph |
-| ho_lam_hai_ngan_ho_doi | ho_lam_hai | 10 | thường | Ngân Hồ x2 | 100% / 0% / 0% | 100% / 0% / 0% | 6 s | 536 + 336 | 402 + 252 | 3,9 ph |
+| u_hon_dien_sa_hat_doi | u_hon_dien | 25 | thường | Sa Hạt x2 | 100% / 0% / 0% | 100% / 0% / 0% | 10 s | 592 + 1.260 | 444 + 945 | 3,8 ph |
+| u_hon_dien_thiet_giap_gac_mo | u_hon_dien | 25 | thường | Thiết Giáp Hạt x1 | 100% / 0% / 0% | 100% / 0% / 0% | 34 s | 592 + 1.260 | 444 + 945 | 3,4 ph |
+| u_hon_dien_ho_bam_phan_do | u_hon_dien | 25 | tinh anh | Hắc Hổ x3 | 100% / 0% / 0% | 100% / 0% / 0% | 5 s | 888 + 1.890 | 444 + 945 | 5,9 ph |
+| u_hon_dien_lao_ma_cho_chet | u_hon_dien | 25 | kẻ cầm đầu | Huyết Hải Lão Ma x1 | 100% / 0% / 0% | 100% / 0% / 0% | 47 s | 1.480 + 3.150 | 444 + 945 | 9,2 ph |
+| kiem_trach_am_binh_tuan_dem | kiem_trach | 28 | thường | Âm Binh x2 | 100% / 0% / 0% | 100% / 0% / 0% | 10 s | 596 + 1.268 | 447 + 951 | 3,8 ph |
+| kiem_trach_thiet_giap_gac_cot | kiem_trach | 28 | thường | Thiết Giáp Âm Binh x1 | 100% / 0% / 0% | 100% / 0% / 0% | 35 s | 596 + 1.268 | 447 + 951 | 3,4 ph |
+| kiem_trach_ho_lac_kiem_mo | kiem_trach | 28 | tinh anh | Hắc Hổ x3 | 100% / 0% / 0% | 100% / 0% / 0% | 3 s | 894 + 1.902 | 447 + 951 | 6 ph |
+| kiem_trach_ho_phap_duoi_khe | kiem_trach | 28 | kẻ cầm đầu | Huyết Ma Hộ Pháp x1 | 100% / 0% / 0% | 100% / 0% / 0% | 59 s | 1.490 + 3.170 | 447 + 951 | 9 ph |
+| thien_mon_ha_tan_anh_tuan_dem | thien_mon_ha | 31 | thường | Tàn Ảnh Âm Binh x2 | 100% / 0% / 0% | 100% / 0% / 0% | 11 s | 596 + 1.272 | 447 + 954 | 3,8 ph |
+| thien_mon_ha_xich_gac_bac | thien_mon_ha | 31 | thường | Xích Ảnh Thủ x1 | 100% / 0% / 0% | 100% / 0% / 0% | 37 s | 596 + 1.272 | 447 + 954 | 3,4 ph |
+| thien_mon_ha_ho_lac_bang | thien_mon_ha | 31 | tinh anh | Hắc Hổ x3 | 100% / 0% / 0% | 100% / 0% / 0% | 2 s | 894 + 1.908 | 447 + 954 | 6 ph |
+| thien_mon_ha_giao_hoang_duoi_cua | thien_mon_ha | 31 | kẻ cầm đầu | Giao Hoàng x1 | 100% / 0% / 0% | 100% / 0% / 0% | 62 s | 1.490 + 3.180 | 447 + 954 | 8,9 ph |
+| ho_lam_hai_ngan_ho_doi | ho_lam_hai | 10 | thường | Ngân Hồ x2 | 100% / 0% / 0% | 100% / 0% / 0% | 6 s | 536 + 344 | 402 + 258 | 3,9 ph |
 | ho_lam_hai_huyen_ho_le | ho_lam_hai | 13 | thường | Huyễn Hồ x1 | 100% / 0% / 0% | 100% / 0% / 0% | 10 s | 2.028 + 1.064 | 1.521 + 798 | 3,8 ph |
-| ho_lam_hai_nhi_vi_chan_loi | ho_lam_hai | 12 | tinh anh | Nhị Vĩ Linh Hồ x1 | 100% / 0% / 0% | 100% / 0% / 0% | 20 s | 744 + 546 | 372 + 273 | 5,7 ph |
+| ho_lam_hai_nhi_vi_chan_loi | ho_lam_hai | 12 | tinh anh | Nhị Vĩ Linh Hồ x1 | 100% / 0% / 0% | 100% / 0% / 0% | 20 s | 744 + 558 | 372 + 279 | 5,7 ph |
 | ho_lam_hai_ngan_ho_dan | ho_lam_hai | 13 | tinh anh | Ngân Hồ x2 | 100% / 0% / 0% | 100% / 0% / 0% | 14 s | 3.042 + 1.596 | 1.521 + 798 | 5,8 ph |
-| ho_lam_hai_yeu_vuong | ho_lam_hai | 12 | kẻ cầm đầu | Xích Mãng x1 | 100% / 0% / 0% | 100% / 0% / 0% | 24 s | 1.240 + 910 | 372 + 273 | 9,6 ph |
+| ho_lam_hai_yeu_vuong | ho_lam_hai | 12 | kẻ cầm đầu | Xích Mãng x1 | 100% / 0% / 0% | 100% / 0% / 0% | 24 s | 1.240 + 930 | 372 + 279 | 9,6 ph |
 | ma_xa_hoang_thanh_lan_doi | ma_xa_hoang | 13 | thường | Thanh Lân Mãng x2 | 100% / 0% / 0% | 100% / 0% / 0% | 9 s | 2.028 + 1.064 | 1.521 + 798 | 3,9 ph |
-| ma_xa_hoang_mang_va_xa_phun_suong | ma_xa_hoang | 14 | thường | Thanh Lân Mãng x1, Thanh Lân Xà x1 | 100% / 0% / 0% | 100% / 0% / 0% | 19 s | 2.092 + 1.100 | 1.569 + 825 | 3,7 ph |
-| ma_xa_hoang_mieu_xa_va_bich_lan | ma_xa_hoang | 14 | thường | Miếu Xà x1, Bích Lân Xà x1 | 100% / 0% / 0% | 100% / 0% / 0% | 8 s | 2.092 + 1.100 | 1.569 + 825 | 3,9 ph |
+| ma_xa_hoang_mang_va_xa_phun_suong | ma_xa_hoang | 14 | thường | Thanh Lân Mãng x1, Thanh Lân Xà x1 | 100% / 0% / 0% | 100% / 0% / 0% | 19 s | 2.092 + 1.104 | 1.569 + 828 | 3,7 ph |
+| ma_xa_hoang_mieu_xa_va_bich_lan | ma_xa_hoang | 14 | thường | Miếu Xà x1, Bích Lân Xà x1 | 100% / 0% / 0% | 100% / 0% / 0% | 8 s | 2.092 + 1.104 | 1.569 + 828 | 3,9 ph |
 | ma_xa_hoang_ho_bo_chay_hang_ran | ma_xa_hoang | 13 | tinh anh | Hắc Hổ x2 | 100% / 0% / 0% | 100% / 0% / 0% | 15 s | 3.042 + 1.596 | 1.521 + 798 | 5,8 ph |
 | ma_xa_hoang_yeu_vuong | ma_xa_hoang | 13 | kẻ cầm đầu | Xích Mãng x1 | 100% / 0% / 0% | 100% / 0% / 0% | 18 s | 5.070 + 2.660 | 1.521 + 798 | 9,7 ph |
 | liet_ho_hoang_ho_au_doi | liet_ho_hoang | 19 | thường | Hổ Ấu x2 | 100% / 0% / 0% | 100% / 0% / 0% | 9 s | 1.264 + 1.220 | 948 + 915 | 3,8 ph |

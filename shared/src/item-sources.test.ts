@@ -264,9 +264,9 @@ describe("trứng linh thú (mục 121 B4): nguồn rơi / bán + được cơ c
   // Trứng → cảnh giới mong muốn (theo `docs/LINH_THU_MO_PHONG.md` mục 2) + nguồn rơi / bán kỳ vọng.
   // Cảnh giới quái = `MONSTER_REALM`; luật: quái rơi trứng phải có bậc trong [trứng_bậc, trứng_bậc + 1] (giống book-drop-realm).
   const TRUNG_NGUON: Record<string, { realm: number; drops: readonly string[]; shops: readonly string[] }> = {
-    trung_bach_linh_ho: { realm: 0, drops: ["tho"], shops: ["duoc_su", "lai_buon"] }, // LT-01 Phàm Nhân -> quái bậc thấp nhất + quầy
+    trung_bach_linh_ho: { realm: 0, drops: ["tho"], shops: ["lai_buon"] }, // LT-01 Phàm Nhân -> quái bậc thấp nhất + quầy lái buôn (KHÔNG bán ở quầy trấn: client ẩn trứng khi cờ LINH_THU tắt)
     trung_kim_mao_thu: { realm: 1, drops: ["lang"], shops: [] }, // LT-02 Luyện Khí, chỉ rơi
-    trung_ngan_nguyet_au_lang: { realm: 1, drops: ["lang"], shops: ["duoc_su", "lai_buon"] }, // LT-03 Luyện Khí + quầy
+    trung_ngan_nguyet_au_lang: { realm: 1, drops: ["lang"], shops: ["lai_buon"] }, // LT-03 Luyện Khí + quầy lái buôn
     trung_bach_van_au_ho: { realm: 2, drops: ["ho"], shops: [] }, // LT-04 Trúc Cơ (hiếm)
     trung_thanh_ngoc_linh_xa: { realm: 2, drops: ["mang"], shops: [] }, // LT-05 Trúc Cơ (trùm Xích Mãng)
   };
