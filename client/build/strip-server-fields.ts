@@ -22,7 +22,29 @@ export interface FieldTarget {
    * Trường bỏ theo đường dẫn từ MỖI phần tử của mảng: khoá "" là chính phần tử; `abilities[]` là mỗi phần tử của mảng `abilities` của nó; `abilities[].shape` là object `shape` của mỗi chiêu.
    */
   drop: Readonly<Record<string, readonly string[]>>;
+  /** Cho phép phần tử `...KHAC` ở GỐC mảng (bỏ qua: mảng được gộp từ tệp khác; tệp đó phải có đích riêng). Mặc định KHÔNG: hình lạ thì ném lỗi. */
+  spread?: boolean;
+  /** Tệp có thể chưa tồn tại / chưa vào gói (vd lô dữ liệu thêm sau): không thấy tệp thì cổng "cắt 0" KHÔNG đỏ; đã thấy mà cắt 0 thì vẫn ĐỎ. */
+  optional?: boolean;
 }
+
+/**
+ * Kỳ ngộ dọc đường (`SuKienKyNgo`, `shared/src/ky-ngo-data.ts`): client chỉ cần `id` + `title` (danh sách chọn của bảng nút GM, `gm-model.ts` `gmKyNgoOptions`); lời kể, dấu hiệu, gợi ý, lựa chọn
+ * và kết cục chỉ máy chủ dùng (gửi tin `kyNgoOffer` đã dựng sẵn) mà phình theo từng lô sự kiện (lô 2 của G làm chunk `gm-panel-ui` 10,16 -> 13,19 KB / trần 12). Danh sách BỎ, gồm cả luật chọn / hồi chiêu.
+ */
+const KY_NGO_SERVER_ONLY = [
+  "noi",
+  "minRealm",
+  "maxRealm",
+  "weight",
+  "cooldownPlayMs",
+  "oncePerLife",
+  "requiresFlag",
+  "signs",
+  "hint",
+  "text",
+  "choices",
+] as const;
 
 export const SERVER_FIELD_TARGETS: readonly FieldTarget[] = [
   {
@@ -83,6 +105,9 @@ export const SERVER_FIELD_TARGETS: readonly FieldTarget[] = [
       "phases[]": ["id", "speedMult", "atkMult", "cdMult", "castGapMs", "abilities", "onEnter"],
     },
   },
+  // `KY_NGO_EVENTS` gộp lô 2 bằng `...KY_NGO_DOT2` (spread ở gốc mảng): lô 2 có đích riêng, chưa có trên main nên `optional`
+  { file: "ky-ngo-data", decl: "KY_NGO_EVENTS", spread: true, drop: { "": KY_NGO_SERVER_ONLY } },
+  { file: "ky-ngo-dot2", decl: "KY_NGO_DOT2", optional: true, drop: { "": KY_NGO_SERVER_ONLY } },
 ];
 
 export interface PruneResult {
@@ -172,6 +197,7 @@ export function pruneServerFields(
         throw new Error(`${where}: không phải mảng literal (\`${init.getText(sf).slice(0, 40)}\`)`);
       found = true;
       for (const el of init.elements) {
+        if (target.spread && ts.isSpreadElement(el)) continue;
         if (!ts.isObjectLiteralExpression(el))
           throw new Error(
             `${where}: phần tử không phải object literal (\`${el.getText(sf).slice(0, 40)}\`)`,
@@ -195,6 +221,7 @@ export function fieldTargetOf(id: string): FieldTarget | undefined {
 
 export function stripServerFields(): Plugin {
   const cuts = new Map<string, number>();
+  const seen = new Set<string>();
   return {
     name: "tien-gioi:strip-server-fields",
     apply: "build",
@@ -203,11 +230,13 @@ export function stripServerFields(): Plugin {
       const target = fieldTargetOf(id);
       if (!target) return null;
       const r = pruneServerFields(code, id, target);
+      seen.add(target.file);
       cuts.set(target.file, (cuts.get(target.file) ?? 0) + r.cuts);
       return { code: r.code, map: null };
     },
     generateBundle() {
       for (const t of SERVER_FIELD_TARGETS) {
+        if (t.optional && !seen.has(t.file)) continue; // tệp chưa có / chưa vào gói: không bắt buộc
         if ((cuts.get(t.file) ?? 0) <= 0)
           this.error(
             `strip-server-fields: cắt được 0 trường ở shared/src/${t.file}.ts (đổi cách viết dữ liệu / tên tệp? hay tệp không vào gói?): trường chỉ máy chủ dùng sẽ lọt vào gói client`,
