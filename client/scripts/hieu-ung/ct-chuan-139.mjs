@@ -334,34 +334,34 @@ function lietSat(k) {
     // vận: gió rút vào thân, ba cụm ánh vuốt loé ở chỗ sắp vồ
     for (let i = 0; i < 16; i++) {
       const g = (TAU * i) / 16 + lech(i, 7) * 0.3;
-      const r = 104 - k * 30 + lech(i, 9) * 8;
+      const r = 98 - k * 28 + lech(i, 9) * 8;
       const ds = Array.from({ length: 16 }, (_, q) =>
         doi(c, c, g + q * 0.022, r - q * (1.2 + bam(i, 8))),
       );
       net(m, ds, (t) => 0.4 + 1.9 * t * (1.25 - t), [[0.5, THEP[0], 230], [0, THEP[2], 150]]); // prettier-ignore
     }
-    for (const [i, v] of VO.entries())
+    // ánh vuốt chỉ loé ở khung sát lúc nổ
+    for (const [i, v] of k ? VO.entries() : [])
       for (const j of [0, 1, 2]) {
-        const ds = vet(c, v, i, j).slice(0, 6 + k * 6);
+        const ds = vet(c, v, i, j).slice(6, 17);
         net(m, ds, (t) => 0.5 + t * 1.6, [[0.3, THEP[0], 255], [0, THEP[2], 220]]); // prettier-ignore
         m.sao(...ds.at(-1), 3 + k * 2, THEP[1], THEP[0]);
       }
     return vanh(m, c);
   }
   // máy chủ tính trúng CẢ vành ngay khung nổ: gió xé quét kín vòng ở đúng khung đó, ba vồ nối nhau là phần lực
-  if (T < 2)
+  if (T === 0)
     for (let i = 0; i < 30; i++) {
       const g = (TAU * i) / 30 + lech(i, 91) * 0.09;
-      const r = [49, 76, 103][i % 3] + lech(i, 93) * 8 + T * 4;
-      const dai = (30 + bam(i, 95) * 20) * (1 - T * 0.35);
+      const r = [49, 73, 96][i % 3] + lech(i, 93) * 7;
+      const dai = 30 + bam(i, 95) * 20;
       const ds = Array.from({ length: 20 }, (_, q) => {
         const t = q / 19;
         return doi(c, c, g + (t * dai) / r, r + 5 * t * t + lech(floor(q / 4), 97 + i) * 0.5);
       });
-      const a = T ? 0.45 : 1;
       const day = (t) => min(1, t * 3) * (1 - t) ** 0.6 * (1.7 + bam(i, 99) * 1.1);
-      net(m, ds, (t) => day(t) + 0.9, [[0, THEP[4], 200]], a);
-      net(m, ds, day, [[0.35, THEP[0], 255], [0, THEP[2], 240]], a); // prettier-ignore
+      net(m, ds, (t) => day(t) + 0.9, [[0, THEP[4], 200]]);
+      net(m, ds, day, [[0.35, THEP[0], 255], [0, THEP[2], 240]]); // prettier-ignore
     }
   for (const [i, v] of VO.entries()) {
     const s = T - v.t;
@@ -421,11 +421,12 @@ function lietSat(k) {
         suong(m, x + cos(v.g) * s * 3, y + sin(v.g) * s * 3, 15 + s * 2, 8 + s, [0xf0ece4, 0xb8b0a8], [0, 150, 115, 70, 30][s], 130 + i * 5 + n); // prettier-ignore
       }
   }
-  return vanh(m, c);
+  // khung cuối đã rất nhạt: bỏ rìa ngoài cho nhẹ bộ nhớ hình
+  return vanh(m, c, T === 4 ? 103 : 119.5);
 }
 /** Chỉ giữ trong vành trúng [35, 120] px của tờ nửa cỡ. */
-const vanh = (m, c) =>
-  nhat(m, (x, y) => { const r = hypot(x - c, y - c); return r < 35 || r > 119.5 ? 0 : 1; }); // prettier-ignore
+const vanh = (m, c, R = 119.5) =>
+  nhat(m, (x, y) => { const r = hypot(x - c, y - c); return r < 35 || r > R ? 0 : 1; }); // prettier-ignore
 
 // ---------------------------------------------------------------- CT-89 Yêu Hoàng Lâm Thế (Tàn hồn Yêu Hoàng, nón r 170, 120 độ)
 const LUA = [0xfffbe0, 0xffdc5c, 0xff9420, 0xdc3c14, 0x781020, 0x2c0818];
