@@ -430,6 +430,12 @@ async function main() {
     out(
       "\n--- 5. Client thấy trận: chip + vòng; điện thoại dọc; trận người khác không có chip; bấm Thu ---",
     );
+    // Túi đồ (mở ở giai đoạn 4 để bấm "Đặt trận") là hộp chiếm màn: đóng lại để đo HUD như người chơi đang đi săn
+    await ev(`document.getElementById('inv-close')?.click(); 1`);
+    await T.waitFor(
+      `(() => { const m = document.getElementById('inv-grid'); return !m || m.getClientRects().length === 0; })()`,
+      "túi đồ đã đóng",
+    );
     await T.waitFor(`!!document.querySelector('.tran-chip')`, "chip trận của mình hiện");
     const chipText = (await ev(
       `document.querySelector('.tran-chip-text')?.textContent || ''`,
