@@ -57,13 +57,13 @@ describe("đòn riêng quái Mê Hạt Hoang", () => {
       const dinh = Math.max(...m);
       if (p.lap) {
         expect(Math.min(...m) / dinh, ten).toBeGreaterThan(0.75);
-        // khung sau khung cuối là khung đầu, lệch không quá bước giữa hai khung liền nhau
-        const lech = (a: number, b: number) => {
-          const [u, v] = [veDon(p, a).data, veDon(p, b).data];
-          return u.reduce((s: number, e: number, i: number) => s + Math.abs(e - v[i]!), 0);
-        };
-        const giua = Array.from({ length: p.khung - 1 }, (_, k) => lech(k, k + 1));
-        expect(lech(p.khung - 1, 0), ten).toBeLessThan(Math.max(...giua) * 1.25);
+        // vẽ tiếp khung ngay sau khung cuối phải ra lại khung đầu (chừa sai số làm tròn)
+        const [dau, sau] = [veDon(p, 0).data, veDon(p, p.khung).data];
+        const lech = dau.reduce(
+          (n: number, e: number, i: number) => n + +(Math.abs(e - sau[i]!) > 8),
+          0,
+        );
+        expect(lech, ten).toBeLessThan(12);
       } else {
         expect(m.indexOf(dinh), ten).toBeGreaterThan(0);
         expect(m.at(-1)! / dinh, ten).toBeLessThan(0.35);
