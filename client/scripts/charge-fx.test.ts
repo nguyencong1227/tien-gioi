@@ -6,27 +6,41 @@ import {
   BITE_ART,
   BITE_ART_LOW,
   BITE_WAIT_MS,
-  CHARGE_ELEMENTS,
-  CHARGE_KINDS,
   CHARGE_MAX,
   CHARGE_MS,
   CHARGE_PIECE_MAX,
   CHARGE_PIECES,
   CHARGE_REACH,
+  CHARGE_STYLES,
+  chargeBody,
   chargeGhosts,
   chargePath,
   chargePieces,
-  LOW_PIECES,
+  chargeStyle,
+  GHOST_TINT,
+  HIGH_ONLY,
 } from "../src/gfx/mon-fx/charge-art";
 import { CHARGE_LIVE_MAX, ChargeLayer, type GhostOf } from "../src/gfx/mon-fx/charge-layer";
-import { HE_LAO } from "./vat-the/dong-goi-don-quai.mjs";
+import {
+  chargeHitShift,
+  chargeMain,
+  chargePart,
+  MELEE_SHEETS,
+  partBytes,
+} from "../src/gfx/mon-fx/mon-fx-art";
+import { HE_LAO, toLao } from "./vat-the/dong-goi-don-quai.mjs";
+import { LAO_HO, thanLao, xepLaoHo } from "./vat-the/lao-ho-loai.mjs";
 import { LAO_MANH, LAO_THAP, MAU_DON, xepLao } from "./vat-the/don-quai-2.mjs";
 
+const HO = ["ho", "cao", "man"] as const;
 describe("đường lao: khớp bản vẽ và máy chủ", () => {
   it("bảng mảnh, bậc Thấp, quãng lao và chỗ đặt từng mảnh giống hệt `xepLao`", () => {
     expect(CHARGE_MAX).toBe(CHARGE_LEN);
-    expect(LOW_PIECES).toEqual(LAO_THAP);
-    for (const [id, m] of Object.entries(LAO_MANH as Record<string, any>))
+    const thap = Object.keys(LAO_MANH).filter((id) => !HIGH_ONLY.includes(id as never));
+    expect(thap.sort()).toEqual([...LAO_THAP].sort());
+    const manh = { ...LAO_MANH, ...Object.assign({}, ...HO.map((h) => LAO_HO[h].manh)) };
+    expect(Object.keys(CHARGE_PIECES).sort()).toEqual(Object.keys(manh).sort());
+    for (const [id, m] of Object.entries(manh as Record<string, any>))
       expect(CHARGE_PIECES[id as keyof typeof CHARGE_PIECES], id).toEqual({
         w: m.w,
         h: m.h,
@@ -45,6 +59,39 @@ describe("đường lao: khớp bản vẽ và máy chủ", () => {
     expect(chargeGhosts(CHARGE_MS)).toEqual([]);
   });
 
+  it("từng họ (#3779): chỗ đặt mảnh và đường đi của bóng mờ giống hệt bản vẽ, không thò khỏi vùng báo", () => {
+    for (const h of HO)
+      for (const len of [60, 97, 151, 280]) {
+        for (let ms = 0; ms <= 700; ms += 17) {
+          const ve = ms < CHARGE_MS ? xepLaoHo(h, ms, len) : [];
+          const ma = chargePieces(ms, len, h);
+          const so = (x: number) => Math.round(x * 1e6) / 1e6;
+          expect(
+            ma.map((p) => [p.id, p.frame, so(p.x), so(p.y), p.alpha, so(p.rot), p.up, so(p.sx), p.flip]), // prettier-ignore
+            `${h} ${len} ${ms}`,
+          ).toEqual(ve.map((o: any) => [o.manh, o.k, so(o.x), so(o.y), o.mo, so(o.goc), o.dung, so(o.co), o.lat])); // prettier-ignore
+          expect(ma.length).toBeLessThanOrEqual(CHARGE_PIECE_MAX);
+          for (const p of ma) {
+            expect(p.frame, p.id).toBeLessThan(CHARGE_PIECES[p.id].count);
+            expect(p.alpha, p.id).toBeGreaterThan(0);
+            expect(Math.abs(p.y), p.id).toBeLessThanOrEqual(CHARGE_WIDTH / 2);
+            expect(p.x, p.id).toBeLessThanOrEqual(len + PLAYER_RADIUS);
+          }
+        }
+        for (let q = 0; q <= 1; q += 0.05) {
+          const t = thanLao(h, q, len);
+          const b = chargeBody(h, q, len);
+          expect([b.lift, b.side]).toEqual([expect.closeTo(t.cao, 6), expect.closeTo(t.ngang, 6)]);
+        }
+        // bóng mờ xuất phát và dừng đúng chỗ máy chủ báo
+        for (const q of [0, 1]) {
+          expect(chargeBody(h, q, len).lift).toBeCloseTo(0, 6);
+          expect(chargeBody(h, q, len).side).toBeCloseTo(0, 6);
+        }
+        expect(chargePieces(150, len, h).length).toBeGreaterThan(2);
+      }
+  });
+
   it("chỉ nhận là lao khi quái nhảy xa ĐÚNG hướng đánh", () => {
     expect(chargePath(0, 0, 280, 0, 0)).toEqual({ x: 0, y: 0, angle: 0, len: 280 });
     const cheo = chargePath(100, 100, 100, 250, Math.PI / 2)!;
@@ -59,17 +106,84 @@ describe("đường lao: khớp bản vẽ và máy chủ", () => {
   });
 });
 
-it("loài có hình lao: đúng các loài sói thường mà máy chủ cho lao, hệ nào cũng có hàng màu; khuôn táp khớp bản vẽ", () => {
-  const soi = MONSTERS.filter(
-    (m) => !m.boss && m.behavior === "charger" && /(^|_)lang$/.test(m.id),
-  );
-  expect([...CHARGE_KINDS].sort()).toEqual(soi.map((m) => m.id).sort());
-  for (const m of soi) expect(CHARGE_ELEMENTS, m.id).toContain(m.element ?? "none");
-  expect(CHARGE_ELEMENTS).toEqual(HE_LAO);
+it("loài có hình lao: đúng quái THƯỜNG mà máy chủ cho lao, mỗi loài một kiểu, hệ nào cũng có hàng màu và màu bóng; khuôn táp khớp bản vẽ", () => {
+  const lao = MONSTERS.filter((m) => !m.boss && m.behavior === "charger");
+  const co = Object.values(CHARGE_STYLES).flatMap((d) => d.kinds);
+  expect(new Set(co).size).toBe(co.length);
+  for (const [style, d] of Object.entries(CHARGE_STYLES)) {
+    const he = d.kinds.map((k) => {
+      const m = lao.find((x) => x.id === k);
+      expect(m, k).toBeDefined();
+      expect(chargeStyle(k)).toBe(style);
+      return m!.element ?? "none";
+    });
+    expect([...d.elements].sort(), style).toEqual([...new Set(he)].sort());
+    for (const e of he) expect(GHOST_TINT, e).toHaveProperty(e);
+  }
+  // cả họ cùng kiểu: loài dùng chung tờ đòn gần với hổ, hồ, mãng mà biết lao thì phải có hình lao
+  for (const [sheet, style] of [
+    ["vq-08", "ho"],
+    ["vq-13", "cao"],
+    ["vq-14", "man"],
+  ] as const)
+    // prettier-ignore
+    expect([...CHARGE_STYLES[style].kinds].sort()).toEqual(
+      lao.map((m) => m.id).filter((k) => MELEE_SHEETS[sheet]!.kinds.includes(k)).sort(), // prettier-ignore
+    );
+  expect(CHARGE_STYLES.soi.elements).toEqual(HE_LAO);
+  for (const h of HO) {
+    expect(CHARGE_STYLES[h].elements).toEqual(LAO_HO[h].cac_he);
+    const mau = Object.entries(LAO_HO[h].manh as Record<string, any>).filter(([, m]) => m.mau);
+    expect([...CHARGE_STYLES[h].tinted].sort()).toEqual(mau.map(([id]) => id).sort());
+  }
+  expect([chargeStyle("constructor"), chargeStyle(undefined), chargeMain("tho")]).toEqual([undefined, undefined, null]); // prettier-ignore
   expect(CHARGE_REACH).toBe(CHARGE_WIDTH / 2 + PLAYER_RADIUS);
   const tap = (MAU_DON as Record<string, any>)["VQ-09"].phan[1];
   expect(BITE_ART).toMatchObject({ w: tap.w, h: tap.h, ax: tap.neo[0], ay: tap.neo[1], count: tap.khung, ms: tap.ms }); // prettier-ignore
   expect(BITE_ART_LOW.pick).toEqual(tap.thap);
+});
+
+it("mảnh của từng họ: khung nào cũng có hình, không bị xén ở mép ô (rãnh của mãng cố ý chạm hai đầu để nối nhau)", () => {
+  const to = toLao() as Record<string, { w: number; h: number; data: Uint8Array }>;
+  for (const h of HO)
+    for (const [id, m] of Object.entries(LAO_HO[h].manh as Record<string, any>)) {
+      const s = to[`lao-${h}-${id}`]!;
+      for (let k = 0; k * m.w < s.w; k++) {
+        let day = 0;
+        for (let y = 0; y < m.h; y++)
+          for (let x = 0; x < m.w; x++) {
+            if (!s.data[(y * s.w + k * m.w + x) * 4 + 3]) continue;
+            day++;
+            const mep = y === 0 || y === m.h - 1 || (id !== "ranh" && (x === 0 || x === m.w - 1));
+            expect(mep, `${h} ${id} khung ${k} (${x}, ${y})`).toBe(false);
+          }
+        expect(day, `${h} ${id} ${k}`).toBeGreaterThan(20);
+      }
+    }
+});
+
+it("bậc Thấp: vẫn có mảnh chính, bỏ mảnh nặng nên nhẹ hơn ít nhất một phần ba", () => {
+  for (const d of Object.values(CHARGE_STYLES))
+    for (const k of d.kinds) {
+      const nang = (low: boolean) =>
+        (Object.keys(CHARGE_PIECES) as (keyof typeof CHARGE_PIECES)[])
+          .map((id) => chargePart(k, id, low))
+          .reduce((t, p) => t + (p ? partBytes(p) : 0), 0);
+      expect(chargeMain(k), k).not.toBeNull();
+      expect(nang(true), k).toBeGreaterThan(0);
+      if (chargeStyle(k) !== "cao") expect(nang(true), k).toBeLessThan(nang(false) * 0.67);
+    }
+});
+
+it("trúng cú lao của họ khác sói: tờ đòn gần dời về đúng người, mép hình vượt qua thân, không quá một bán kính nữa", () => {
+  for (const h of HO)
+    for (const k of CHARGE_STYLES[h].kinds) {
+      const s = Object.values(MELEE_SHEETS).find((x) => x.kinds.includes(k))!;
+      const mep = s.reach + chargeHitShift(k);
+      expect(mep, k).toBeGreaterThanOrEqual(PLAYER_RADIUS);
+      expect(mep, k).toBeLessThanOrEqual(PLAYER_RADIUS * 2);
+      expect(s.art?.ground, k).toBeUndefined();
+    }
 });
 
 describe("ChargeLayer", () => {
@@ -169,5 +283,44 @@ describe("ChargeLayer", () => {
     expect(made.length).toBeLessThanOrEqual(CHARGE_LIVE_MAX * (CHARGE_PIECE_MAX + 4));
     l.clear();
     expect([l.count, hien()]).toEqual([0, []]);
+  });
+
+  it("hổ vồ: bóng mờ bật lên khỏi mặt đất; lao sang trái thì vệt vuốt soi gương, vẫn từ trên bổ xuống", () => {
+    for (const phai of [true, false]) {
+      const { l, made } = gia();
+      l.play("ho", chargePath(0, 0, phai ? 280 : -280, 0, phai ? 0 : Math.PI)!, { ...GHOST, dy: 0 }, 0); // prettier-ignore
+      l.update(140);
+      const hien = made.filter((o) => o.Visible[0]);
+      const bong = hien.filter((o) => o.Texture[0] === "soi");
+      expect(Math.min(...bong.map((o) => o.Position[1]))).toBeLessThan(-25);
+      const vet = hien.find((o) => o.Texture[0] === "lao:vet")!;
+      expect(vet.Position[1]).toBeLessThan(0);
+      expect(vet.Scale[1]).toBe(phai ? 1 : -1);
+    }
+  });
+
+  it("hồ, mãng: bóng mờ uốn theo đường; lửa và nước đứng thẳng dù lao chéo", () => {
+    for (const [kind, dung] of [
+      ["ngan_ho", "lao:lua"],
+      ["thanh_lan_mang", "lao:nuoc"],
+    ] as [string, string][]) {
+      // prettier-ignore
+      const { l, made } = gia();
+      l.play(kind, chargePath(0, 0, 280, 0, 0)!, { ...GHOST, dy: 0 }, 0);
+      const ys = new Set<number>();
+      for (let t = 0; t < 250; t += 10) {
+        l.update(t);
+        for (const o of made) if (o.Visible[0] && o.Texture[0] === "soi") ys.add(Math.sign(Math.round(o.Position[1]))); // prettier-ignore
+      }
+      expect([...ys].sort(), kind).toEqual([-1, 0, 1]);
+      l.clear();
+      l.play(kind, chargePath(0, 0, 140, 140, Math.PI / 4)!, null, 1000);
+      l.update(1150);
+      const h = made.filter((o) => o.Visible[0]);
+      const d = h.filter((o) => o.Texture[0] === dung);
+      expect(d.length, kind).toBeGreaterThan(1);
+      for (const o of d) expect(o.Rotation[0]).toBe(0);
+      expect(h.some((o) => o.Rotation[0] !== 0), kind).toBe(true); // prettier-ignore
+    }
   });
 });

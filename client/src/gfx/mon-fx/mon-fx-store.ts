@@ -1,9 +1,10 @@
 /** Kho tờ hình đòn của quái (#2942): nạp theo loài đang có mặt, gỡ hết khi đổi bản đồ. Phần thuần ở `mon-fx-art.ts`. */
 import type Phaser from "phaser";
 import { loadStrip } from "../strip-sheet";
-import { BITE_ART, BITE_ART_LOW } from "./charge-art";
+import { BITE_ART, BITE_ART_LOW, chargeStyle } from "./charge-art";
 import {
   bitePart,
+  chargeHitShift,
   elementBolt,
   meleeArt,
   meleePart,
@@ -76,11 +77,14 @@ export class MonFxStore {
     return null;
   }
 
-  /** Hàm táp vào người trúng cú lao của loài, ở bậc hiện tại; `null` khi chưa có. */
-  bite(kind: string | undefined): { key: string; art: MeleeArt } | null {
+  /** Hình trên người trúng cú lao của loài, ở bậc hiện tại: hàm táp của sói, họ khác là tờ đòn gần sẵn có dời về đúng người (`shift`); `null` khi chưa có. */
+  bite(kind: string | undefined): { key: string; art: MeleeArt; shift: number } | null {
     const low = this.low();
     const key = this.ready(bitePart(kind, low));
-    return key ? { key, art: low ? BITE_ART_LOW : BITE_ART } : null;
+    if (key) return { key, art: low ? BITE_ART_LOW : BITE_ART, shift: 0 };
+    const style = chargeStyle(kind);
+    const don = style && style !== "soi" ? this.melee(kind) : null;
+    return don && { ...don, shift: chargeHitShift(kind!) };
   }
 
   /** Đổi bản đồ: gỡ hết. Gọi SAU khi các lớp vẽ đã dọn hình đang dùng. */
