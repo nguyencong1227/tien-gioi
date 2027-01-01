@@ -113,12 +113,12 @@ function hoCao(m, k, { X, Y, P }) {
   }
   if (k === 2) chop(m, sx + 3, Y + 1, 16, 8, P, 0.5);
   if (k > 1) {
-    // mảnh khí vỡ văng theo chiều cào (chéo xuống trái) và ra trước
+    // mảnh khí vỡ: ít, văng ra NGOÀI hai vệt rìa để ba móng vẫn đọc rõ
     const q = (k - 2) / 5;
-    for (let i = 0; i < 12; i++) {
-      const [u, v] = duong(i % 3)[8 + ((i * 17) % 46)];
-      const g = (i % 2 ? 0.3 : 2.4) + (bam(i, 3) - 0.5) * 1.1;
-      const L = 4 + (7 + bam(i, 4) * 8) * em(0, 0.9, q);
+    for (let i = 0; i < 6; i++) {
+      const [u, v] = duong(i % 2 ? 2 : 0)[10 + i * 8];
+      const g = (i % 2 ? 0.2 : 2.9) + (bam(i, 3) - 0.5) * 0.9;
+      const L = 6 + (7 + bam(i, 4) * 7) * em(0, 0.9, q);
       const [x, y] = doi(u, v, g, L);
       const a = 255 * kep((1 - q) * 2.2);
       net(
@@ -130,7 +130,7 @@ function hoCao(m, k, { X, Y, P }) {
           [0, P[2], a],
         ],
       );
-      if (i % 4 === 0) m.sao(x, y, q < 0.5 ? 2 : 1, P[1], P[0], a);
+      if (i % 3 === 0) m.sao(x, y, q < 0.5 ? 2 : 1, P[1], P[0], a);
     }
   }
 }
@@ -414,7 +414,7 @@ function docTrung(m, k, { X, Y, P }) {
 // Không vẽ lại cái đuôi: hình con hạt đã có đuôi đang vung, vẽ thêm là thành hai đuôi.
 function hatChich(m, k, { X, Y, tam }) {
   const N = MAU.tim;
-  const dx = X + tam - 12;
+  const dx = X + tam - 16;
   const ds = cong([X + 3, Y - 17], [X + 10, Y - 35], [dx - 4, Y - 33], [dx, Y], 70);
   const dau = [0.16, 0.5, 1, 1, 1][k];
   if (dau) {
@@ -429,13 +429,13 @@ function hatChich(m, k, { X, Y, tam }) {
       const [u, v] = k < 2 ? b : doi(...b, g, -7);
       const n = moi(m.w, m.h);
       n.to((x, y) => {
-        const d = hypot(x - u, y - v) / 4.6;
+        const d = hypot(x - u, y - v) / 5.8;
         return d > 1 ? null : [x + y < u + v - 2 ? N[0] : d < 0.55 ? N[1] : N[2], 255];
       });
       mang(
         n,
         [
-          [...doi(u, v, g, 13), 1],
+          [...doi(u, v, g, 14), 1],
           doi(...doi(u, v, g, 2), g + PI / 2, 3.4),
           doi(...doi(u, v, g, 2), g - PI / 2, 3.4),
         ],
@@ -447,8 +447,8 @@ function hatChich(m, k, { X, Y, tam }) {
   if (k > 1) {
     // vết chích: đất lõm, vành nứt, nọc loang
     const q = (k - 2) / 5;
-    const r = 5 + 6 * em(0, 0.6, q);
-    const mo = kep((1 - q) * 2.2 + 0.15);
+    const r = 7.5 + 7.5 * em(0, 0.6, q);
+    const mo = kep((1 - q) * 1.9 + 0.1);
     m.to((x, y) => {
       const d =
         hypot((x - dx) / r, (y - Y - 1) / (r * 0.62)) + (nhieu(x / 2, y / 2, 8) - 0.5) * 0.3;
@@ -457,46 +457,40 @@ function hatChich(m, k, { X, Y, tam }) {
     for (let i = 0; i < 9; i++) {
       const g = -PI + (i * PI) / 8 + (bam(i, 41) - 0.5) * 0.3;
       const t = kep(q * 1.15 + 0.12);
-      const x = dx + cos(g) * 13 * t;
-      const y = Y + sin(g) * 34 * t * (1 - t) * 1.5 + t * t * 6 - 1;
-      if (i % 3) giotDoc(m, x, y, atan2(sin(g) * (1 - 2 * t), cos(g)), 2.3 - t * 0.8, N, 255 * mo);
+      const x = dx + cos(g) * 14.5 * t;
+      const y = Y + sin(g) * 40 * t * (1 - t) * 1.5 + t * t * 6 - 1;
+      if (i % 3) giotDoc(m, x, y, atan2(sin(g) * (1 - 2 * t), cos(g)), 3.4 - t * 1.2, N, 255 * mo);
       else hon(m, x, y, 2.2 - t * 0.6, t * 7 + i, 255 * mo);
     }
   }
-  if (k === 2) chop(m, dx, Y, 12, 8, N, 0.2);
+  if (k === 2) chop(m, dx, Y, 15, 9, N, 0.2);
 }
 
-// ---- VƯỢN GIÁNG: lực ép từ trên cao theo hai tay con vượn, đất lún nứt, đá tảng bật lên, bụi cuộn vòng. Không quay theo hướng
+// ---- VƯỢN GIÁNG: bóng đè xuống, đất lún, vết nứt lan hết tầm, đá tảng bật lên, bụi cuộn vòng. Không quay theo hướng
 function vuonGiang(m, k, { X, Y, P, R }) {
   const det = 0.6;
   if (k < 2) {
-    // vận: bóng đè trên đất đậm dần, khí dồn thành cột rồi sập xuống; nắm đấm là tay của chính con vượn
-    const r = [0.45, 0.75][k];
-    m.to((u, v) =>
-      hypot((u - X) / (R * r), (v - Y) / (R * r * det)) < 1 ? [0x18100c, 70 + k * 40] : null,
-    );
-    for (let i = 0; i < 9; i++) {
-      const x = X + (i - 4) * 4.4 * (1 - abs(i - 4) * 0.03);
-      const day = Y - 3 - [22, 0][k] + (1 - ((i - 4) / 4) ** 2) * 6;
-      const L = (18 + bam(i, 57) * 16) * [0.8, 1.25][k];
-      const ds = [
-        [x, max(2, day - L)],
-        [x, day],
-      ];
-      if (i % 2 === 0) quang(m, ds, (t) => 4 * t, P[2], 80);
-      luc(m, ds, (t) => 0.3 + (i % 2 ? 1.4 : 2.5) * t, P);
-    }
-    if (k)
-      luc(
+    // vận: bóng đè trên đất đậm và rộng dần, sỏi rung bật lên; cú bổ là hai tay của chính con vượn
+    const r = [0.5, 0.88][k];
+    m.to((u, v) => {
+      const d = hypot((u - X) / (R * r), (v - Y) / (R * r * det));
+      return d > 1 ? null : [0x140c08, (d < 0.62 ? 120 : 70) + k * 55];
+    });
+    for (let i = 0; i < 7; i++) {
+      const g = (i * TAU) / 7 + 0.4;
+      const d = R * (0.5 + bam(i, 58) * 0.35);
+      hon(
         m,
-        cung(X, Y - 3, R * 0.62, R * 0.62 * det, 0.15, PI - 0.15, 40),
-        (t) => 2.6 * sin(PI * t),
-        P,
+        X + cos(g) * d,
+        Y + sin(g) * d * det - 1 - k * (2 + bam(i, 59) * 4),
+        1.5 + bam(i, 60),
+        i + k,
       );
+    }
     return;
   }
   const q = (k - 2) / 8;
-  const mo = kep((1 - q) * 1.5);
+  const mo = kep((1 - q) * 1.3);
   // hố lún
   m.to((u, v) => {
     const d =
@@ -513,14 +507,14 @@ function vuonGiang(m, k, { X, Y, P, R }) {
       X + cos(g) * r,
       Y + sin(g) * r * det - q * 7,
       4 + 5 * em(0, 0.6, q),
-      205 * (1 - q) ** 0.9,
+      (k < 5 ? 130 : 155) * (1 - q) ** 0.9,
       i % 5,
     );
   }
   // nứt toả: gãy khúc, có nhánh, ruột phát sáng rồi nguội
   for (let i = 0; i < 9; i++) {
     const g = (i * TAU) / 9 + (bam(i, 51) - 0.5) * 0.5;
-    const L = R * (0.72 + bam(i, 52) * 0.26) * em(-1.2, 1.2, k - 2);
+    const L = R * (0.84 + bam(i, 52) * 0.14) * [0.7, 0.9, 1][min(2, k - 2)];
     let [x, y] = [X + cos(g) * R * 0.3, Y + sin(g) * R * 0.3 * det];
     const ds = [[x, y]];
     for (let j = 1; j <= 4; j++) {
@@ -528,7 +522,7 @@ function vuonGiang(m, k, { X, Y, P, R }) {
       const r = R * 0.3 + ((L - R * 0.3) * j) / 4;
       if (r > R * 0.3) ds.push([X + cos(g + e * 0.3) * r, Y + sin(g + e * 0.3) * r * det]);
     }
-    net(m, ds, (t) => 1.7 * (1 - t * 0.7), [[0.5, q < 0.45 ? P[1] : DAT[3], 255], [0, 0x24160e, 245]], mo); // prettier-ignore
+    net(m, ds, (t) => 2.3 * (1 - t * 0.68), [[0.86, q < 0.3 ? P[1] : DAT[3], 255], [0, 0x24160e, 245]], mo); // prettier-ignore
     [x, y] = ds.at(2) ?? ds[0];
     const nh = [x + cos(g + 0.8) * L * 0.25, y + sin(g + 0.8) * L * 0.25 * det];
     if (hypot(nh[0] - X, nh[1] - Y) < R) net(m, [[x, y], nh], (t) => 1.3 * (1 - t * 0.6), [[0, 0x24160e, 240]], mo); // prettier-ignore
@@ -538,7 +532,7 @@ function vuonGiang(m, k, { X, Y, P, R }) {
     for (let i = 0; i < 6; i++) {
       const g = i * 1.06 + 0.3;
       const r = R * [0.5, 0.74, 0.88, 0.95][k - 2];
-      luc(m, cung(X, Y, r, r * det, g, g + 0.55 + bam(i, 54) * 0.35, 24), (t) => (3.6 - (k - 2) * 0.75) * sin(PI * (0.08 + t * 0.84)), P, k < 4 ? 1 : 0.7); // prettier-ignore
+      luc(m, cung(X, Y, r, r * det, g, g + 0.55 + bam(i, 54) * 0.35, 24), (t) => (2.6 - (k - 2) * 0.55) * sin(PI * (0.08 + t * 0.84)), P, k < 4 ? 1 : 0.7); // prettier-ignore
     }
   if (k === 2) chop(m, X, Y - 2, 24, 11, P, 0.35);
   // đá tảng bật lên rồi rơi
@@ -570,12 +564,9 @@ function hoaBay(m, k, { X, Y, P }) {
     // đuôi cáo: thon ở gốc, phồng giữa, chót trắng
     const ds = Array.from({ length: 33 }, (_, i) => {
       const t = i / 32;
-      return [
-        X - 2 - t * L,
-        Y + s * 9 * sin(min(1, t * 1.25) * PI * 0.62) + sin(t * 6 - g + s * 1.4) * 4 * t,
-      ];
+      return [X - 2 - t * L, Y + s * 10 * t ** 1.5 + sin(t * 5.2 - g + s * 2.3) * 5 * t ** 1.2];
     });
-    net(m, ds, (t) => r * (0.62 + 0.75 * sin(PI * t ** 0.8)) * (1 - t * 0.5), [[0.8, P[1], 255], [0.42, P[2], 255], [0.12, P[3], 250], [0, P[4], 215]]); // prettier-ignore
+    net(m, ds, (t) => r * (0.5 + 0.95 * sin(PI * t ** 1.15)) * (1 - t * 0.35), [[0.8, P[1], 255], [0.42, P[2], 255], [0.12, P[3], 250], [0, P[4], 215]]); // prettier-ignore
     net(m, khuc(ds, 0.74, 0.98), (t) => 1.9 * (1 - t), [
       [0.3, P[0], 255],
       [0, P[1], 240],
@@ -676,7 +667,7 @@ export const MAU_DON = {
   },
   "VQ-11": {
     ten: "Vượn giáng", loai: "vien_tinh_anh", he: "kim",
-    chu_thich: "lực ép sập xuống theo hai tay vượn, đất lún và nứt, đá tảng bật lên, bụi cuộn vòng",
+    chu_thich: "bóng đè sập xuống, vết nứt lan hết tầm, đất lún và nứt, đá tảng bật lên, bụi cuộn vòng",
     phan: [{ ten: "giáng", kieu: "dat", ve: vuonGiang, thap: [1, 2, 4, 8], w: 62, h: 68, neo: [31, 48], khung: 10, ms: 50, R: 24, cach: 29, tam: 53 }],
   },
   "DQ-10": {

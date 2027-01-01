@@ -15,7 +15,7 @@ THE = {
     "VQ-08": ("Hổ cào (Hắc Hổ)", "ba móng xé chéo, vết toác mở ruột đỏ rồi vỡ vụn", "VQ-07"),
     "VQ-09": ("Sói lao (Hôi Lang)", "bóng mờ của chính con sói, gió xé, bụi cuộn, đất bị cào; hàm sói chỉ táp vào người trúng", "VQ-08"),
     "VQ-10": ("Hạt chích (Sa Hạt)", "ngòi khí tím phóng từ đuôi, vồng qua đầu rồi bổ xuống, nọc bắn và loang ở vết chích", "VQ-09"),
-    "VQ-11": ("Vượn giáng (Kim Cương Viên)", "lực ép sập xuống, đất lún nứt, đá tảng bật lên, bụi cuộn vòng", "VQ-10"),
+    "VQ-11": ("Vượn giáng (Kim Cương Viên)", "bóng đè sập xuống, vết nứt lan hết tầm, đá tảng bật lên, bụi cuộn vòng", "VQ-10"),
     "DQ-09": ("Rắn phun độc (Thanh Lân Xà)", "cục nọc kéo dây nhớt; trúng thì toé lên, đọng vũng sủi rồi bốc hơi", "DQ-08"),
     "DQ-10": ("Hồ bắn hỏa (Huyễn Hồ)", "cầu lửa kéo ba đuôi cáo; trúng thì bung cánh lửa, tàn bay, đất cháy xém", "DQ-09"),
 }
