@@ -420,7 +420,7 @@ function docTrung(m, k, { X, Y, P }) {
 function hatChich(m, k, { X, Y, tam }) {
   const N = MAU.tim;
   const dx = X + tam - 16;
-  const ds = cong([X + 3, Y - 17], [X + 10, Y - 35], [dx - 4, Y - 33], [dx, Y], 70);
+  const ds = cong([X + 3, Y - 15], [X + 10, Y - 29], [dx - 3, Y - 28], [dx, Y], 70);
   const dau = [0.16, 0.5, 1, 1, 1][k];
   if (dau) {
     const duoi = [0, 0, 0.12, 0.46, 0.74][k];
