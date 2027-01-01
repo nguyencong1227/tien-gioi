@@ -70,14 +70,27 @@ export interface HuIoDeps {
 export function createHuTextureIo(d: HuIoDeps): HuTextureIo {
   return {
     fetchJson: (url) => d.fetchJson(url),
-    async addSheet({ url, key, info, half, frameW, frameH }) {
+    async addSheet({ url, key, info, half, frameW, frameH, rut }) {
       const img = await d.loadImage(url);
       // ảnh phải đúng cỡ manifest (`frames` ô xếp ngang): lệch là tờ hỏng / sai bản, không nạp (kho nhớ lỗi 30 s)
       if (img.width !== info.w * info.frames || img.height !== info.h)
         throw new Error(`tờ HU ${info.ma}: ảnh ${img.width}x${img.height} lệch manifest`);
       let src: HuImage | HuCanvas = img;
-      const cat = half ? undefined : info.cat;
-      if (cat) {
+      const cat = half || rut ? undefined : info.cat;
+      if (rut) {
+        // bậc Thấp của chiêu trùm: thu từng khung giữ lại vào ô của nó (làm mượt như nửa cỡ, không lem sang khung bên)
+        const cv = d.makeCanvas(rut.w, rut.h);
+        const ctx = cv.getContext("2d");
+        if (!ctx) throw new Error("không dựng được canvas 2D");
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        for (const { k, x, w, h, dx, dy } of rut.o) {
+          const sw = Math.min(w * rut.he, info.w - dx * rut.he);
+          const sh = Math.min(h * rut.he, info.h - dy * rut.he);
+          ctx.drawImage(img, k * info.w + dx * rut.he, dy * rut.he, sw, sh, x, 0, sw / rut.he, sh / rut.he); // prettier-ignore
+        }
+        src = cv;
+      } else if (cat) {
         // chỉ đưa phần có hình lên GPU (#3112): chép 1:1 từng hộp, không làm mượt
         const cv = d.makeCanvas(cat.w, cat.h);
         const ctx = cv.getContext("2d");
@@ -103,11 +116,18 @@ export function createHuTextureIo(d: HuIoDeps): HuTextureIo {
         d.textures.remove(key);
       }
       const tex =
-        half || cat
+        half || cat || rut
           ? d.textures.addCanvas(key, src as HuCanvas)
           : d.textures.addImage(key, src as HuImage);
       if (!tex) throw new Error(`không thêm được texture ${key}`);
-      if (cat)
+      if (rut)
+        rut.cua.forEach((j, k) => {
+          const c = rut.o[j]!;
+          tex
+            .add(k, 0, c.x, 0, c.w, c.h)
+            ?.setTrim(info.w / rut.he, info.h / rut.he, c.dx, c.dy, c.w, c.h);
+        });
+      else if (cat)
         cat.o.forEach(([x, y, w, h, dx, dy], k) =>
           tex.add(k, 0, x, y, w, h)?.setTrim(info.w, info.h, dx, dy, w, h),
         );
