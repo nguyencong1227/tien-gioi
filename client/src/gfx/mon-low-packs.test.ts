@@ -61,6 +61,16 @@ describe("bậc Thấp vẽ đúng con vật", () => {
     expect(muon.filter((m) => !packOfKind(m.id)).map((m) => m.id)).toEqual([]);
   });
 
+  it("gói client suy ra trùng bảng đầy đủ mà công cụ đóng gói và ngân sách đọc", () => {
+    const bang = JSON.parse(
+      fs.readFileSync(new URL("./mon-low-packs.json", import.meta.url), "utf8"),
+    ) as Array<{ name: string; maps: string[]; kinds: string[] }>;
+    const gon = (
+      ds: ReadonlyArray<{ name: string; maps: readonly string[]; kinds: readonly string[] }>,
+    ) => ds.map((p) => ({ name: p.name, maps: [...p.maps], kinds: [...p.kinds].sort() }));
+    expect(gon(LOW_ATLAS_PACKS)).toEqual(gon(bang));
+  });
+
   it("gói có đủ mười khung mỗi loài, cỡ khung bằng bản nhiều khung, không loài thừa", () => {
     for (const p of LOW_ATLAS_PACKS) {
       const f = khungCua(p.json);
