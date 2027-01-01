@@ -223,6 +223,8 @@ export interface PlayerCtrl {
 export interface LootCtrl {
   /** Lúc hết quyền nhặt trước của owner */
   ownerUntil: number;
+  /** Đồ từ quái GM đã đánh (mục 141): không bao giờ mở cho mọi người; chủ rời phòng thì biến mất */
+  keep?: boolean;
   expiresAt: number;
 }
 
@@ -237,6 +239,8 @@ export interface MonsterCtrl {
   wanderY: number;
   nextWander: number;
   damageBy: Map<string, number>;
+  /** sessionId của GM đã đánh con quái này (mục 141): người khác không được thưởng, đồ không bao giờ thành của chung */
+  gmSids?: Set<string>;
   /** Phần lẻ của hồi khí huyết chưa đủ 1 đơn vị */
   hpFrac: number;
   /** Chỉ số vùng mở rộng đã sinh ra con này (`GameMap.outerZones`, mục 131); trống là quái theo `monsterCap` */

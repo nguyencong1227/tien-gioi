@@ -92,6 +92,10 @@ export interface SavedPlayer {
   dongPhu?: DongPhuRecord;
   /** Linh thú (mục 121 B4); giữ qua kiếp. Đọc bằng `sanitizeLinhThu`, không tin giá trị trong file. */
   linhThu?: LinhThuRecord;
+  /** Đã từng dùng lệnh GM (mục 141): dính vĩnh viễn, chỉ xoá khi trả về bản chụp. Xem `systems/gm-guard.ts` */
+  gmUsed?: boolean;
+  /** Tài khoản đang nằm trong `GM_ACCOUNTS`; tính lại mỗi lần vào phòng (để bảng xếp hạng loại ra) */
+  gmListed?: boolean;
   /** Lần đi qua cổng gần nhất (ms, `Date.now()`): hồi chiêu `TRAVEL_COOLDOWN_MS` tính qua cả các phòng */
   travelAt?: number;
   /** Id điểm dịch chuyển đã mở (mục 131); đọc bằng `systems/waypoint.ts`, không tin giá trị */
@@ -303,6 +307,8 @@ export interface ProfileRow {
   tier: number;
   exp: number;
   limbo: boolean;
+  /** Nhân vật GM (mục 141): không vào bảng xếp hạng nào */
+  gm?: boolean;
 }
 
 /** Rút `ProfileRow` từ dữ liệu nhân vật thô (file / jsonb); không tin kiểu: thiếu tên hoặc sai kiểu thì `null`. */
@@ -317,6 +323,7 @@ export function profileRowOf(raw: unknown): ProfileRow | null {
     tier: n(r.tier),
     exp: n(r.exp),
     limbo: r.limbo !== undefined && r.limbo !== null,
+    ...(r.gmUsed === true || r.gmListed === true ? { gm: true } : {}),
   };
 }
 

@@ -374,6 +374,8 @@ export class WorldRoom extends Room<WorldState> {
    * Mặc định rỗng = tắt. Tra MỘT lần lúc vào phòng (`onJoin`), không đọc lại trong tick.
    */
   static testExpMult: ReadonlyMap<string, number> = new Map();
+  /** ID tài khoản GM (`GM_ACCOUNTS`, mục 141, `server/src/gm-accounts.ts`); rỗng = tắt. `index.ts` đặt từ môi trường. */
+  static gmAccounts: ReadonlySet<string> = new Set();
   /** Vùng ẩn (`hidden/zones.ts`) và khoá chọn chỗ (`HIDDEN_ZONE_SECRET`, thiếu = không ai vào được); test ghi đè trước khi tạo phòng. */
   static hiddenZones = HIDDEN_ZONES;
   static hiddenSecret = hiddenSecret();
@@ -1015,6 +1017,10 @@ export class WorldRoom extends Room<WorldState> {
     // Gán mức tóc bạc CÔNG KHAI NGAY khi vào phòng (trước state.players.set) để người khác vẽ đúng liền, khỏi chớp đen→bạc lượt tick
     // đầu (M, #3349). Tuổi lấy từ hồ sơ đã làm sạch (ctrl chưa dựng ở đây); tickWorld vẫn là nơi cập nhật khi tuổi trôi. Cờ off → giữ 0.
     if (this.world.thoNguyen !== "off") p.grey = greyLevelOf(ageFromMy(life.ageMy ?? 0), p.realm);
+    // GM (mục 141): tính lại mỗi lần vào phòng; ghi vào hồ sơ để bảng xếp hạng loại ra. Dấu `gmUsed` thì dính, không đụng ở đây
+    const gmListed =
+      identity.accountId !== undefined && WorldRoom.gmAccounts.has(identity.accountId);
+    save.gmListed = gmListed || undefined;
     this.state.players.set(client.sessionId, p);
     this.world.ctrl.set(client.sessionId, {
       testExpMult: testMult > 1 ? testMult : undefined,
