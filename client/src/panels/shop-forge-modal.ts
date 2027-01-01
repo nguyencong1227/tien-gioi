@@ -40,6 +40,7 @@ import {
   sellPrice,
 } from "@tien-gioi/shared";
 import { dongPhuRecipeHidden } from "../dong-phu-ui";
+import { tranRecipeHidden } from "../tran-phap-state";
 import { shopEntries } from "../the-cuc-state";
 import { $ } from "../ui-util";
 
@@ -96,7 +97,12 @@ function renderForgeModalImpl() {
   const list = $("forge-list");
   list.replaceChildren();
 
-  const recipes = RECIPES.filter((r) => r.npcId === forgeNpcId && !dongPhuRecipeHidden(r.inputs));
+  const recipes = RECIPES.filter(
+    (r) =>
+      r.npcId === forgeNpcId &&
+      !dongPhuRecipeHidden(r.inputs) &&
+      !tranRecipeHidden(r.output.itemId),
+  );
   for (const rec of recipes) {
     const outDef = ITEM_BY_ID[rec.output.itemId];
     if (!outDef) continue;

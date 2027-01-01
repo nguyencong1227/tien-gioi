@@ -9,7 +9,7 @@ import {
 import { Loot } from "../schema";
 import { rand, type World, type MonsterCtrl } from "../world";
 import { giveItem, sendInv, slotIndex, takeFromSlot } from "./inventory";
-import { petMult } from "./linh-thu";
+import { eggLocked, petMult } from "./linh-thu";
 import { lootOwner, sameParty } from "./party";
 import { theCucDrop } from "./the-cuc";
 
@@ -49,6 +49,7 @@ export function dropLoot(w: World, mc: MonsterCtrl, x: number, y: number) {
     ? [...rollDrops(mc.def.id, Math.random, mult), ...rollDrops(mc.def.id, Math.random, mult)]
     : rollDrops(mc.def.id, Math.random, mult);
   for (const d of drops) {
+    if (eggLocked(w, d.itemId)) continue;
     const a = rand(0, Math.PI * 2),
       r = rand(0, 16);
     spawnLoot(w, d.itemId, d.qty, x + Math.cos(a) * r, y + Math.sin(a) * r, owner);

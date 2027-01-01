@@ -306,7 +306,10 @@
     "trung_ngan_nguyet_au_lang": 283,
     "trung_bach_van_au_ho": 284,
     "trung_thanh_ngoc_linh_xa": 285,
-    "trung_bach_hac": 286
+    "trung_bach_hac": 286,
+    "tran_ban_tu_linh": 287,
+    "tran_ban_ho_tran": 288,
+    "tran_ban_khon_tran": 289
   },
   "hu": {
     "ung_trao": 1,

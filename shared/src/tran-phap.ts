@@ -29,8 +29,40 @@ export interface TranPhapDef {
   pct: number;
 }
 
-/** Bảng trận. Rỗng cho tới khi có trận bàn và công thức đã mô phỏng. */
-export const TRAN_PHAP: readonly TranPhapDef[] = [];
+/**
+ * Bảng trận (mục 121 B5, #3611): ba trận, mỗi loại một. Trận bàn chế ở Bàn phù (`lao_phu`, `TRAN_BAN_RECIPES` trong
+ * `recipes.ts`); KHÔNG rơi / KHÔNG bán — số liệu chốt sau mô phỏng. `pct` là trần tác dụng (khớp `TRAN_PCT_MAX`);
+ * `durationS` là hạn giờ đặt (60-600 s). Client vẽ hình theo `TRAN_RADIUS_PX`, chưa có (server gửi ảnh chụp `TRAN_PHAP_ZONES_MSG`).
+ */
+export const TRAN_PHAP: readonly TranPhapDef[] = [
+  {
+    id: "tu_linh",
+    name: "Tụ Linh Trận",
+    desc: "Đặt ngoài trấn, tu vi nhận được tăng 5% cho chủ trận, đồng đội và đồng môn trong vùng tròn; hết hạn sau 5 phút.",
+    itemId: "tran_ban_tu_linh",
+    loai: "tu_linh",
+    durationS: 300,
+    pct: 5,
+  },
+  {
+    id: "ho_tran",
+    name: "Hộ Trận",
+    desc: "Đặt ngoài trấn, giảm tối đa 10% sát thương từ quái cho những người trong vùng tròn; trùm KHÔNG bị; hết hạn sau 5 phút.",
+    itemId: "tran_ban_ho_tran",
+    loai: "ho_tran",
+    durationS: 300,
+    pct: 10,
+  },
+  {
+    id: "khon_tran",
+    name: "Khốn Trận",
+    desc: "Đặt ngoài trấn, làm chậm quái trong vùng tròn tối đa 30% (trùm KHÔNG bị); không đặt khi thách đấu; hết hạn sau 5 phút.",
+    itemId: "tran_ban_khon_tran",
+    loai: "khon_tran",
+    durationS: 300,
+    pct: 30,
+  },
+];
 
 /** Một trận đang đứng trong phòng (chỉ ở bộ nhớ: hết phòng hay khởi động lại thì mất). */
 export interface TranPhapZone {
@@ -133,8 +165,8 @@ export function parseTranPhapRequest(raw: unknown): TranPhapRequest | null {
 }
 
 /**
- * Máy chủ -> client: ẢNH CHỤP mọi trận đang đứng trong phòng (mảng rỗng = không còn trận). Gửi khi có người vào phòng và mỗi khi
- * danh sách đổi (đặt / thu / hết hạn). Không dùng `fx` (người tới sau không thấy) hay state (đổi rất ít).
+ * Máy chủ -> client: ẢNH CHỤP các trận đang đứng trong phòng (mảng rỗng = không còn trận), tối đa `TRAN_ZONES_MAX`. Gửi khi có người
+ * vào / nối lại phòng; thay đổi sau đó đi bằng `TRAN_PHAP_DELTA_MSG`. Không dùng `fx` (người tới sau không thấy) hay state (đổi rất ít).
  */
 export const TRAN_PHAP_ZONES_MSG = "tranPhapZones";
 /** Trần số trận trong một tin. */
@@ -154,10 +186,7 @@ export interface TranZonesMsg {
   zones: TranZoneView[];
 }
 
-/** Client làm sạch tin trước khi vẽ: bỏ mục hỏng, kẹp thời gian còn lại và số trận. Tin không đúng dạng thì `null`. */
-export function parseTranZonesMsg(raw: unknown): TranZonesMsg | null {
-  const list = (raw as { zones?: unknown } | null)?.zones;
-  if (!Array.isArray(list)) return null;
+function parseZoneList(list: unknown[]): TranZoneView[] {
   const zones: TranZoneView[] = [];
   for (const z of list) {
     if (zones.length >= TRAN_ZONES_MAX) break;
@@ -174,5 +203,44 @@ export function parseTranZonesMsg(raw: unknown): TranZonesMsg | null {
       ms: Math.min(ms as number, TRAN_DURATION_S_MAX * 1000),
     });
   }
-  return { zones };
+  return zones;
+}
+
+/** Client làm sạch tin trước khi vẽ: bỏ mục hỏng, kẹp thời gian còn lại và số trận. Tin không đúng dạng thì `null`. */
+export function parseTranZonesMsg(raw: unknown): TranZonesMsg | null {
+  const list = (raw as { zones?: unknown } | null)?.zones;
+  return Array.isArray(list) ? { zones: parseZoneList(list) } : null;
+}
+
+/** Máy chủ -> client: trận vừa đặt (`add`, thay trận cũ cùng chủ) hoặc vừa mất (`remove`, theo chủ). Bỏ trước, thêm sau. */
+export const TRAN_PHAP_DELTA_MSG = "tranPhapDelta";
+
+export interface TranDeltaMsg {
+  add: TranZoneView[];
+  /** Đạo hiệu chủ trận viết thường. */
+  remove: string[];
+}
+
+/** Như `parseTranZonesMsg`; thiếu một trong hai mảng coi là rỗng, thiếu cả hai thì `null`. */
+export function parseTranDeltaMsg(raw: unknown): TranDeltaMsg | null {
+  const { add, remove } = (raw ?? {}) as { add?: unknown; remove?: unknown };
+  if (!Array.isArray(add) && !Array.isArray(remove)) return null;
+  return {
+    add: Array.isArray(add) ? parseZoneList(add) : [],
+    remove: Array.isArray(remove)
+      ? remove.filter((o): o is string => typeof o === "string").slice(0, TRAN_ZONES_MAX)
+      : [],
+  };
+}
+
+/**
+ * Áp một tin thay đổi lên danh sách client đang giữ (không sửa mảng cũ). Quá `TRAN_ZONES_MAX` thì bỏ trận cũ nhất:
+ * trận vừa đặt luôn được thấy.
+ */
+export function applyTranDelta(
+  zones: readonly TranZoneView[],
+  delta: TranDeltaMsg,
+): TranZoneView[] {
+  const gone = new Set([...delta.remove, ...delta.add.map((z) => z.owner)]);
+  return [...zones.filter((z) => !gone.has(z.owner)), ...delta.add].slice(-TRAN_ZONES_MAX);
 }

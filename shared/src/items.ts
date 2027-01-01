@@ -1282,6 +1282,40 @@ export const ITEMS: ItemDef[] = [
     cooldown: 5_000,
     color: 0x7a5aa0,
   },
+  // ---------- Trận bàn (chế ở Bàn phù `lao_phu`, nghề trận pháp mục 121 B5) ----------
+  // Ba trận bàn là vật phẩm TIÊU THỤ (server `systems/tran-phap.ts` `onTranPhap` gọi `exchangeItems` trừ 1 trong túi mỗi
+  // lần đặt), KHÔNG phải trang bị và KHÔNG có effect nào (tác dụng là vùng đặt, do bảng `TRAN_PHAP` + máy chủ quyết qua tin
+  // `tranPhap` RIÊNG — KHÔNG qua hệ thống dùng đan; server `useItem` trả về sớm với consumable KHÔNG effect, an toàn).
+  // Nguồn vào DUY NHẤT là công thức ở Bàn phù (KHÔNG rơi / KHÔNG bán — số liệu chốt sau mô phỏng, issue #3611). Không có
+  // giá (KHÔNG vào ITEM_VALUE, sellPrice 0) như đan hộ đạo / phù / thảo dược Động phủ. Tên / mô tả từ Vạn Kiếp Tu Tiên
+  // (`items/tran_ban`, `docs/NGUON_NOI_DUNG.md` mục 3): tụ linh → `tu_linh`, phòng hộ → `ho_tran`, khốn → `khon_tran`.
+  {
+    id: "tran_ban_tu_linh",
+    name: "Tụ Linh Trận Bàn",
+    type: "consumable",
+    stack: 9,
+    rarity: 1,
+    desc: "Bàn ngọc khảm Linh thạch vụn, bày ra thì linh khí quanh chỗ ngồi tụ lại. Thêm tu vi cho chủ trận, đồng đội và đồng môn trong vùng; hết hạn sau vài phút.",
+    color: 0x4fd9a0,
+  },
+  {
+    id: "tran_ban_ho_tran",
+    name: "Huyền Quy Hộ Trận",
+    type: "consumable",
+    stack: 9,
+    rarity: 1,
+    desc: "Bàn mai rùa vân giáp chia ô, bày ra thì một bóng rùa lớn phủ lên chỗ ngồi. Giảm sát thương từ quái cho những người trong vùng; mất khi qua cổng.",
+    color: 0x3b7d9f,
+  },
+  {
+    id: "tran_ban_khon_tran",
+    name: "Thiên La Khốn Trận",
+    type: "consumable",
+    stack: 9,
+    rarity: 1,
+    desc: "Bàn bạc đan lưới tơ kim loại, bày ra thì trời đất như bị chụp trong lưới sáng. Làm chậm quái trong vùng (trùm không bị); không đặt khi thách đấu.",
+    color: 0x9aa8c0,
+  },
   // ---------- Trang bị (rèn ở Thợ rèn, xem recipes.ts) ----------
   {
     id: "lang_nha_kiem",
@@ -1660,9 +1694,9 @@ export const ITEMS: ItemDef[] = [
   ...OWNER_GEAR_ITEMS,
   // Kinh quyển của 12 chiêu (M7.4): dựng từ `SKILLS_M7` (`books.ts`)
   ...SKILL_BOOK_ITEMS,
-  // Trứng linh thú (mục 121 B4, #3599): sáu loài LT-01..06 (hình I vẽ), ấp theo giờ thật rồi cho ăn lớn (`linh-thu.ts`).
-  // CHƯA có nguồn rơi / bán (nguồn trứng là lát sau #3600, sau khi D mô phỏng) -> ghi ở `NGOAI_LE` (item-sources.ts).
-  // Vào ITEM_VALUE với giá 0 -> sellPrice 0 (không bán được); thức ăn là thảo dược ĐÃ CÓ; icon thật do Dev I vẽ (không còn bằng mã).
+  // Trứng linh thú (mục 121 B4, #3599 dữ liệu loài; #3624 nguồn rơi / bán): sáu loài LT-01..06 (hình I vẽ), ấp theo giờ thật rồi cho ăn lớn (`linh-thu.ts`).
+  // NGUỒN (#3624, theo `docs/LINH_THU_MO_PHONG.md` mục 2): LT-01..05 bán được (ITEM_VALUE > 0 -> sellPrice > 0) + rơi hiếm từ quái hợp cảnh giới;
+  // LT-06 (trung_bach_hac) KHÔNG bán, chỉ kỳ ngộ / sự kiện (chưa làm) -> giữ giá 0 + ở `NGOAI_LE` (item-sources.ts). Thức ăn là thảo dược ĐÃ CÓ; icon thật do Dev I vẽ.
   {
     id: "trung_bach_linh_ho",
     name: "Trứng Bạch Linh Hồ",
@@ -1852,14 +1886,21 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
   tho: [
     { itemId: "long_tho", chance: 0.5, min: 1, max: 2 },
     { itemId: "hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
+    // Trứng LT-01 Bạch Linh Hồ (mục 121 B4, #3624): rơi RẤT HIẾM từ Linh Thố (quái bậc thấp nhất); chủ yếu mua ở quầy lái buôn. Tỉ lệ thấp để thu nhập bán trứng không lấn át thu nhập săn thường (can-bang / balance giữ).
+    { itemId: "trung_bach_linh_ho", chance: 0.0015, min: 1, max: 1 },
   ],
   lang: [
     { itemId: "nanh_soi", chance: 0.45, min: 1, max: 2 },
     { itemId: "hoi_huyet_dan", chance: 0.12, min: 1, max: 1 },
     { itemId: "hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
+    // Trứng linh thú Luyện Khí (mục 121 B4, #3624) rơi RẤT HIẾM từ Hôi Lang: LT-02 Kim Mao Thử (chỉ rơi) + LT-03 Ngân Nguyệt Ấu Lang (cũng mua ở quầy lái buôn). Tỉ lệ thấp để không phá cân bằng thu nhập Luyện Khí.
+    { itemId: "trung_kim_mao_thu", chance: 0.001, min: 1, max: 1 },
+    { itemId: "trung_ngan_nguyet_au_lang", chance: 0.0008, min: 1, max: 1 },
   ],
   ho: [
     { itemId: "da_ho", chance: 0.5, min: 1, max: 1 },
+    // Trứng LT-04 Bạch Văn Ấu Hổ (mục 121 B4, #3624): rơi HIẾM từ Hắc Hổ (quái Trúc Cơ), chỉ có từ săn quái bậc này. Tỉ lệ (A, #3648): ~0,1 % — trung bình 1.000 con; đủ hiếm nhưng không phải 5.000 lần như lô 2 cũ.
+    { itemId: "trung_bach_van_au_ho", chance: 0.001, min: 1, max: 1 },
     { itemId: "hoi_huyet_dan", chance: 0.2, min: 1, max: 2 },
     { itemId: "hoi_linh_dan", chance: 0.15, min: 1, max: 2 },
     { itemId: "tu_khi_dan", chance: 0.01, min: 1, max: 1 },
@@ -1880,6 +1921,8 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
   ],
   mang: [
     { itemId: "vay_mang", chance: 1, min: 2, max: 4 },
+    // Trứng LT-05 Thanh Ngọc Linh Xà (mục 121 B4, #3624): rơi HIẾM từ Xích Mãng (trùm Trúc Cơ); loài cao, mục tiêu dài hạn. Tỉ lệ (A, #3648): 0,5 % — trung bình 200 trùm; thu nhập bán trứng ~4 % tiền một con trùm, không lấn át số Linh thạch/giờ của mục 30.
+    { itemId: "trung_thanh_ngoc_linh_xa", chance: 0.005, min: 1, max: 1 },
     // 0.6 x 1-2 -> 0.3 x 1 (M6, #403): đan là phần thưởng hiếm, không phải nguồn tu vi chính của người Kim Đan săn Xích Mãng
     { itemId: "tu_khi_dan", chance: 0.3, min: 1, max: 1 },
     { itemId: "hoi_huyet_dan", chance: 1, min: 2, max: 3 },

@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   countItem,
   NPC_BY_ID,
+  applyTranDelta,
+  parseTranDeltaMsg,
   parseTranZonesMsg,
+  TRAN_ZONES_MAX,
   RECIPES,
   TRAN_PHAP,
   TRAN_RADIUS_PX,
@@ -105,31 +108,52 @@ describe("trận pháp ở máy chủ", () => {
     expect(tranSlow(s.w, s.x + TRAN_RADIUS_PX + 1, s.y)).toBe(1);
   });
 
-  it("báo ảnh chụp khi đặt, thu, hết hạn và cho người vào sau; phòng trống thì im", () => {
+  it("đặt / thu / hết hạn chỉ gửi phần thay đổi; ảnh chụp chỉ cho người vào; chưa có trận vẫn báo đã bật", () => {
     const s = setup();
-    const last = () => s.tranZones.at(-1)!;
-    sendTranZones(s.w, "b");
+    const owner = s.a.p.name.toLowerCase();
+    const zone = { loai: "tu_linh", owner, x: s.x, y: s.y, ms: 60_000 };
     tickTranPhap(s.w);
     expect(s.tranZones).toEqual([]);
-    s.give("hoi_huyet_dan", 2);
+    sendTranZones(s.w, "b");
+    expect(s.tranZones).toEqual([{ sid: "b", msg: { zones: [] } }]);
+    s.give("hoi_huyet_dan", 3);
+    s.a.p.x = s.x + 0.4; // toạ độ gửi đi được làm tròn
     s.place("hoi_huyet_dan");
-    expect(last().sid).toBeNull();
+    expect(parseTranDeltaMsg(s.tranDeltas.at(-1))).toEqual({ add: [zone], remove: [] });
     s.w.now += 15_000;
     sendTranZones(s.w, "b");
-    expect(last().sid).toBe("b");
-    expect(parseTranZonesMsg(last().msg)!.zones).toEqual([
-      { loai: "tu_linh", owner: s.a.p.name.toLowerCase(), x: s.x, y: s.y, ms: 45_000 },
-    ]);
+    expect(parseTranZonesMsg(s.tranZones.at(-1)!.msg)!.zones).toEqual([{ ...zone, ms: 45_000 }]);
     onTranPhap(s.w, "a", { op: "remove" });
-    expect(last()).toEqual({ sid: null, msg: { zones: [] } });
+    expect(s.tranDeltas.at(-1)).toEqual({ add: [], remove: [owner] });
     s.place("hoi_huyet_dan");
-    const n = s.tranZones.length;
+    const n = s.tranDeltas.length;
     tickTranPhap(s.w);
-    expect(s.tranZones.length).toBe(n);
+    expect(s.tranDeltas.length).toBe(n);
     s.w.now += 60_000;
     tickTranPhap(s.w);
-    expect(last()).toEqual({ sid: null, msg: { zones: [] } });
+    expect(s.tranDeltas.at(-1)).toEqual({ add: [], remove: [owner] });
     expect(s.w.tranPhap!.zones.size).toBe(0);
+    expect(s.tranZones).toHaveLength(2); // đặt / thu / hết hạn không gửi lại ảnh chụp
+    // client áp lần lượt mọi tin thay đổi thì ra đúng danh sách của máy chủ (rỗng)
+    expect(s.tranDeltas.reduce(applyTranDelta, [])).toEqual([]);
+  });
+
+  it("ảnh chụp chỉ giữ các trận gần nhất, gần nằm cuối", () => {
+    const s = setup();
+    for (let i = 0; i < TRAN_ZONES_MAX + 3; i++)
+      s.w.tranPhap!.zones.set(`p${i}`, {
+        defId: "linh",
+        owner: `p${i}`,
+        x: s.x + i,
+        y: s.y,
+        until: s.w.now + 1000,
+        sect: "",
+      });
+    sendTranZones(s.w, "b");
+    const { zones } = s.tranZones.at(-1)!.msg;
+    expect(zones).toHaveLength(TRAN_ZONES_MAX);
+    expect(zones.at(-1)!.owner).toBe("p0");
+    expect(zones[0]!.owner).toBe(`p${TRAN_ZONES_MAX - 1}`);
   });
 
   it("đang mở hộp thoại chặn đường thì không đặt được, không mất trận bàn", () => {
@@ -164,6 +188,8 @@ describe("cờ trận pháp và công thức trận bàn", () => {
       c.inv.fill(null);
       rc.inputs.forEach((g, i) => (c.inv[i] = { ...g }));
       c.coin = 1e9;
+      sendTranZones(t.w, "a"); // cờ tắt: không báo gì, client giữ công thức ẩn
+      expect(t.tranZones).toEqual([]);
       craft(t.w, "a", rc.id);
       expect(countItem(c.inv, rc.output.itemId)).toBe(0);
       expect(countItem(c.inv, rc.inputs[0]!.itemId)).toBe(rc.inputs[0]!.qty);

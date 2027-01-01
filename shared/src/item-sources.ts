@@ -156,20 +156,17 @@ export function consumedBy(itemId: string, tables: Partial<AuditTables> = {}): S
 /**
  * Vật phẩm CÓ Ý ĐỊNH không cần nguồn rơi / bán / chế (ngoại lệ): mỗi mục kèm lý do. Cập nhật khi phát hiện vật phẩm mồ côi hợp lệ.
  * Hiện: (1) bốn thảo dược Động phủ (#3560) — thu từ luống (`dong-phu`), chưa nối sinh/harvest (việc sau); khi nối rồi thì gỡ;
- * (2) sáu trứng linh thú (#3599) — nguồn rơi / bán là việc sau #3600; trứng ĐÃ được cơ chế ấp tiêu thụ (`consumedBy` → `linh_thu`) nên KHÔNG là nguyên liệu chết.
+ * (2) một trứng linh thú LT-06 Bạch Hạc Linh (#3624) — nguồn duy nhất là kỳ ngộ / sự kiện đặc biệt, chưa làm; trứng ĐÃ được cơ chế ấp tiêu thụ (`consumedBy` → `linh_thu`) nên KHÔNG là nguyên liệu chết. Năm trứng LT-01..05 đã có nguồn rơi / bán (#3624), khỏi ngoại lệ.
  */
 export const NGOAI_LE: Readonly<Record<string, string>> = {
   nam_chi_do: "linh dược Động phủ, thu từ luống (chưa nối sinh/harvest; việc sau #3560)",
   sam: "linh dược Động phủ, thu từ luống (chưa nối sinh/harvest; việc sau #3560)",
   lan_bang: "linh dược Động phủ, thu từ luống (chưa nối sinh/harvest; việc sau #3560)",
   cuc_vang: "linh dược Động phủ, thu từ luống (chưa nối sinh/harvest; việc sau #3560)",
-  // Sáu trứng linh thú (mục 121 B4, #3599): nguồn rơi / bán là việc sau #3600 (sau khi D mô phỏng); hiện chỉ cơ chế ấp tiêu thụ.
-  trung_bach_linh_ho: "trứng linh thú (mục 121 B4); nguồn rơi / bán là việc sau #3600",
-  trung_kim_mao_thu: "trứng linh thú (mục 121 B4); nguồn rơi / bán là việc sau #3600",
-  trung_ngan_nguyet_au_lang: "trứng linh thú (mục 121 B4); nguồn rơi / bán là việc sau #3600",
-  trung_bach_van_au_ho: "trứng linh thú (mục 121 B4); nguồn rơi / bán là việc sau #3600",
-  trung_thanh_ngoc_linh_xa: "trứng linh thú (mục 121 B4); nguồn rơi / bán là việc sau #3600",
-  trung_bach_hac: "trứng linh thú (mục 121 B4); nguồn rơi / bán là việc sau #3600",
+  // Trứng LT-06 Bạch Hạc Linh (mục 121 B4, #3624): loài hiếm nhất, nguồn CHỈ từ kỳ ngộ / sự kiện đặc biệt — chưa làm, KHÔNG chế nguồn tạm.
+  // Đã có nguồn rơi / bán (LT-01..05, #3624) nên khỏi ngoại lệ; riêng LT-06 giữ ở đây tới khi kỳ ngộ/sự kiện nối nguồn.
+  trung_bach_hac:
+    "trứng linh thú LT-06 (mục 121 B4); nguồn CHỈ từ kỳ ngộ / sự kiện đặc biệt, chưa làm (#3624)",
 };
 
 /** Vật phẩm MỒ CÔI: không có nguồn vào nào VÀ không nằm trong bảng ngoại lệ `ngoaiLe` (nhận tham số để ca kiểm chứng dùng bảng giả). */
