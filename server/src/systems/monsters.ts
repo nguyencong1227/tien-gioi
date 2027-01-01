@@ -16,6 +16,7 @@ import { hurtPlayer } from "./combat";
 import { rollElite } from "./elite";
 import { placeMonster, WANDER_STRIDE } from "./monster-place";
 import { bossReset, bossStep } from "./boss";
+import { bossDespawnAdds } from "./boss-state";
 import { chargerStep } from "./charge";
 import { cancelSlam, slamStep } from "./slam";
 import { isRanged, onHitEffectOf, rangedStep } from "./bolt";
@@ -133,6 +134,7 @@ function countInZone(w: World, z: SpawnZoneDef): number {
     if (
       id !== w.wbossId &&
       !w.mctrl.get(id)?.trieu &&
+      w.mctrl.get(id)?.gmUntil === undefined &&
       m.kind === z.monster &&
       inSpawnZone(z, m.x, m.y)
     )
@@ -281,7 +283,7 @@ export function topUpMonsters(w: World) {
   const outer = w.map.outerZones.map(() => 0);
   w.state.monsters.forEach((m, id) => {
     const mc = w.mctrl.get(id);
-    if (id === w.wbossId || mc?.trieu) return; // trùm thế giới (M9.4) và quái thế cục là thêm, không thay một con thường
+    if (id === w.wbossId || mc?.trieu || mc?.gmUntil !== undefined) return; // trùm thế giới (M9.4) và quái thế cục là thêm, không thay một con thường
     if (mc?.outer !== undefined)
       outer[mc.outer]!++; // con của vùng mở rộng không chiếm chỗ `monsterCap`
     else count[m.kind] = (count[m.kind] ?? 0) + 1;
@@ -313,6 +315,13 @@ export function tickMonsters(w: World, dt: number) {
 }
 
 function updateMonster(w: World, id: string, m: Monster, mc: MonsterCtrl, dt: number) {
+  // Quái GM gọi (mục 141): tự tan khi hết hạn hoặc GM đã rời phòng
+  if (mc.gmUntil !== undefined && (w.now >= mc.gmUntil || !w.state.players.has(mc.only!))) {
+    if (mc.boss) bossDespawnAdds(w, mc.boss);
+    w.state.monsters.delete(id);
+    w.mctrl.delete(id);
+    return;
+  }
   const def = mc.def;
   // Trạng thái (M7.2b): choáng = đứng im và không ra đòn, tê cóng làm chậm. Quái không dính gì thì `mc.st` là undefined (không tốn gì).
   const st = mc.st !== undefined && mc.st.list.length > 0 ? mc.st : undefined;
@@ -350,7 +359,7 @@ function updateMonster(w: World, id: string, m: Monster, mc: MonsterCtrl, dt: nu
     let best = def.aggro; // aggro 0 (quái hiền) thì không bao giờ chọn mục tiêu
     w.state.players.forEach((p, sid) => {
       if (p.dead) return;
-      if (mc.kyNgo !== undefined && sid !== mc.kyNgo) return; // quái kỳ ngộ chỉ nhắm chủ
+      if (mc.only !== undefined && sid !== mc.only) return; // quái riêng chỉ nhắm chủ
       if (mc.nav !== undefined && isShunned(w, mc, sid)) return; // vừa kẹt vì người này (đứng chỗ không tới được): không nhắm lại ngay (mục 48)
       if (w.ghosts.size > 0 && w.ghosts.has(sid)) return; // hồn lìa xác: quái không thấy
       if (w.shielded.size > 0 && w.shielded.has(sid)) return; // đang hộ thể: quái không nhắm (mục 33)

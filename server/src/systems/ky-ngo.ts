@@ -278,6 +278,7 @@ function startFight(
   const monsterId = placeMonster(w, def, spawnX ?? p.x, p.y);
   const mc = w.mctrl.get(monsterId)!;
   mc.kyNgo = sid;
+  mc.only = sid;
   mc.target = sid;
   k.fight = { monsterId, event, choice, startedAt: w.now, x: p.x, y: p.y };
 }

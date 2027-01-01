@@ -16,6 +16,7 @@ import { TranZones } from "../gfx/tran-phap/tran-zones";
 import type { TranLayer } from "../gfx/tran-phap/tran-layer";
 import { DongPhuPanel } from "../dong-phu-ui";
 import { setTranLive } from "../tran-phap-state";
+import { TranChip, type ChipTran } from "../tran-phap-ui";
 import { LinhThuPanel } from "../linh-thu-ui";
 import {
   PIP_ROW_Y,
@@ -314,8 +315,10 @@ import {
   DUEL_MSG,
   AMBUSH_MSG,
   KY_NGO_MSG,
+  GM_MSG,
   DONG_PHU_MSG,
   TRAN_PHAP_DELTA_MSG,
+  TRAN_PHAP_MSG,
   LINH_THU_MSG,
   THE_CUC_MSG,
   TRAN_PHAP_ZONES_MSG,
@@ -1345,6 +1348,7 @@ export class WorldScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off("resize", this.applyCameraFrame, this);
       offQuality();
+      this.tranChip.hide();
       this.critters.destroy();
       this.linhThuCanh.destroy();
       this.theCucCanh?.destroy();
@@ -1354,6 +1358,9 @@ export class WorldScene extends Phaser.Scene {
       this.dropTru();
       this.unregisterRendererStat?.();
       this.unregisterRendererStat = undefined;
+      this.gmClosed = true;
+      this.gmPanel?.reset();
+      this.gmPanel = undefined;
       this.avatar?.destroy();
       this.avatar = undefined;
       this.fxStore = undefined;
@@ -3485,9 +3492,40 @@ export class WorldScene extends Phaser.Scene {
   /** Gửi tin chặn đường; `false` (không gửi) khi đang nối lại. */
   /** Hộp kỳ ngộ dọc đường (mục 121 B1). */
   private kyNgoBox = new KyNgoBox((m) => this.sendAmbush(KY_NGO_MSG.choose, m));
+  /**
+   * Bảng nút GM (mục 141, #3707): mã nằm ở chunk nạp THEO NHU CẦU (`gm-panel-ui`, khai ở `static.lazyOnDemand`): người thường KHÔNG BAO GIỜ tải nó; chỉ nạp khi máy chủ gửi `gmState` đầu tiên.
+   * Lệnh đi qua `sendAmbush` (không gửi khi đang nối lại). `gmLatest` giữ tin mới nhất nhận trước khi chunk về để áp lại ngay khi bảng dựng xong.
+   */
+  private gmPanel?: InstanceType<(typeof import("../gm-panel-ui"))["GmPanel"]>;
+  private gmLoading = false;
+  private gmClosed = false;
+  private gmLatest: { state?: unknown; result?: unknown } = {};
+
+  private onGm(kind: "state" | "result", m: unknown): void {
+    this.gmLatest[kind] = m;
+    if (this.gmPanel) {
+      if (kind === "state") this.gmPanel.onState(m);
+      else this.gmPanel.onResult(m);
+      return;
+    }
+    if (kind !== "state" || this.gmLoading) return; // chỉ `gmState` (tin báo là GM) kéo chunk về
+    this.gmLoading = true;
+    void import("../gm-panel-ui")
+      .then(({ GmPanel }) => {
+        if (this.gmClosed) return; // cảnh đã đóng trong lúc chunk về
+        this.gmPanel = new GmPanel((cmd) => this.sendAmbush(GM_MSG.cmd, cmd));
+        if (this.gmLatest.state !== undefined) this.gmPanel.onState(this.gmLatest.state);
+        if (this.gmLatest.result !== undefined) this.gmPanel.onResult(this.gmLatest.result);
+      })
+      .catch(() => {
+        this.gmLoading = false; // chunk lỗi mạng: gmState kế tiếp thử lại
+      });
+  }
 
   private dongPhu = new DongPhuPanel((m) => this.sendAmbush(DONG_PHU_MSG, m));
   private linhThu = new LinhThuPanel((m) => this.sendAmbush(LINH_THU_MSG, m));
+  /** Chip "Thu" của trận MÌNH (mục 121 B5): sổ trận (`tranZones`) và lớp vẽ (`tranLayer`) là của M (#3670); chip chỉ đọc sổ đó. */
+  private tranChip = new TranChip((m) => this.sendAmbush(TRAN_PHAP_MSG, m));
 
   private sendAmbush(type: string, msg: unknown): boolean {
     if (this.isReconnecting) return false;
@@ -4677,12 +4715,18 @@ export class WorldScene extends Phaser.Scene {
     // Gặp chặn đường (mục 52, CD7): hộp thoại + kết cục; gửi lại cùng `id` sau nối lại là bản CẬP NHẬT (`ui.onAmbushOffer` tự phân biệt)
     this.kyNgoBox.hide(); // phòng mới: hộp của phòng cũ không còn hiệu lực (nối lại thì máy chủ gửi lại)
     reg(KY_NGO_MSG.offer, (m: unknown) => this.kyNgoBox.on(m));
+    // Bảng GM (mục 141): phòng mới thì gỡ bảng cũ; máy chủ gửi lại `gmState` lúc vào phòng nếu phiên này là GM
+    this.gmPanel?.reset();
+    this.gmLatest = {};
+    reg(GM_MSG.state, (m: unknown) => this.onGm("state", m));
+    reg(GM_MSG.result, (m: unknown) => this.onGm("result", m));
     // Động phủ (mục 121 B3): hỏi một lần khi vào phòng; cờ tắt thì máy chủ im lặng, nút không hiện
     this.dongPhu.reset();
     reg(DONG_PHU_MSG, (m: unknown) => this.dongPhu.on(m));
     this.room.send(DONG_PHU_MSG, { op: "state" });
     // Linh thú (mục 121 B4): cũng hỏi một lần; cờ `LINH_THU` tắt thì nút không hiện
     setTranLive(false);
+    this.tranChip.hide(); // phòng mới: chip của phòng cũ không còn hiệu lực (sổ trận do `tranZones` của M dọn)
     this.linhThu.reset();
     reg(LINH_THU_MSG, (m: unknown) => this.linhThu.on(m));
     this.room.send(LINH_THU_MSG, { op: "state" });
@@ -4936,6 +4980,7 @@ export class WorldScene extends Phaser.Scene {
     this.syncTargetBtnIdle();
     this.syncLoot();
     this.stepTransientFx(this.time.now);
+    this.stepTran();
     this.npcDt.update(); // NPC nhiều khung (#3114): đổi khung theo giờ (mỗi khung: nhịp 95-190 ms, không để theo `lastAuxSync` 150 ms)
     if (this.time.now - this.lastAuxSync >= 150) {
       this.lastAuxSync = this.time.now;
@@ -6959,6 +7004,20 @@ export class WorldScene extends Phaser.Scene {
   }
 
   // ---------------- Hiệu ứng ----------------
+
+  /** Chip "Thu" mỗi khung: chỉ đọc sổ trận (`tranZones`, đồng hồ `time.now` như lúc nhận tin); sổ trống / không có trận của mình thì ẩn. */
+  private stepTran(): void {
+    const key = this.me()?.name.toLowerCase();
+    const now = this.time.now;
+    let mine: ChipTran | undefined;
+    if (key)
+      for (const z of this.tranZones.conHan(now))
+        if (z.owner === key) {
+          mine = { loai: z.loai, left: z.het - now };
+          break;
+        }
+    this.tranChip.sync(mine);
+  }
 
   private stepTransientFx(now: number) {
     // 0. Báo trước đòn + đạn của quái: vẽ lại theo đồng hồ cảnh (vị trí đạn tính từ lúc bắn, không từ khung)
