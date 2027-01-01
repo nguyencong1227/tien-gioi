@@ -147,3 +147,20 @@ it("client và check:budget đọc CÙNG danh sách; đấu trường gồm kẻ
   for (const g of AMBUSH_FOES)
     for (const f of g.foes) expect(maps.get(arenaMapIdOf(g.mapId)), g.id).toContain(f.kind);
 });
+
+it("gói khung tĩnh bậc Thấp (#3720): chỉ cộng ở bậc Thấp, theo bản đồ; bậc khác không cộng", () => {
+  const t = (lowPacks?: typeof MOTION) =>
+    checkWorstCaseTextureMemoryByTier({
+      packs: [...PACKS, goi("thap_a", 3), goi("thap_b", 2)],
+      motionPacks: MOTION,
+      ...(lowPacks ? { lowPacks } : {}),
+    }).tiers;
+  const co = t([
+    { name: "thap_a", maps: ["m1"], kinds: [] },
+    { name: "thap_b", maps: ["m2"], kinds: [] },
+  ]);
+  expect(co.low).toMatchObject({ mapId: "m1", totalMb: 8 });
+  expect(co.mid).toMatchObject({ mapId: "m2", totalMb: 35 });
+  // thiếu bảng thì coi như gói thường, cộng dồn mọi bậc
+  expect(t().low!.totalMb).toBe(10);
+});

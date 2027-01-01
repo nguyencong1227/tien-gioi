@@ -117,15 +117,17 @@ async function main() {
     await setStorage("");
     await login(url);
     const info = await ev(`(() => { const s = window.__scene, L = s.decorLayer; if (!L) return null;
-      const d = L.layer.data; let n = 0, h = 5381;
-      for (let y = 0; y < d.length; y++) for (let x = 0; x < d[y].length; x++) { const i = d[y][x].index;
+      const d = L.layer.data; let n = 0, o = 0, h = 5381;
+      for (let y = 0; y < d.length; y++) for (let x = 0; x < d[y].length; x++) { o++; const i = d[y][x].index;
         if (i >= 0) { n++; h = (Math.imul(h, 33) ^ (i + 1) ^ (x * 131 + y * 7919)) | 0; } }
-      return { n, h, depth: L.depth, baseDepth: s.mapLayer.depth, key: L.tileset[0].image.key,
+      return { n, o, h, depth: L.depth, baseDepth: s.mapLayer.depth, key: L.tileset[0].image.key,
                texBytes: L.tileset[0].image.source[0].width * L.tileset[0].image.source[0].height * 4 }; })()`);
     must(info !== null, "WorldScene có decorLayer");
+    // theo MẬT ĐỘ chứ không theo số ô: bản đồ nới rộng thì số ô tăng theo (96x96 ~780, 160x160 ~2000, đều ~8 %)
+    const matDo = info.n / info.o;
     must(
-      info.n > 500 && info.n < 1100,
-      `số ô trang trí hợp lý cho Lạc Hà (${info.n}, kỳ vọng ~780)`,
+      matDo > 0.055 && matDo < 0.12,
+      `mật độ trang trí hợp lý cho Lạc Hà (${info.n} / ${info.o} ô = ${(matDo * 100).toFixed(1)} %, kỳ vọng ~8 %)`,
     );
     must(
       info.depth > info.baseDepth && info.depth < 0,

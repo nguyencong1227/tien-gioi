@@ -71,6 +71,7 @@ describe("docs/HUONG_DAN_NGUOI_CHOI.md", () => {
 // ---------- Số liệu trong hướng dẫn khớp dữ liệu thật (issue #1421) ----------
 // Mọi con số / tên dưới đây được TÍNH từ `shared/` (không viết cứng số trong test) rồi tra trong tài liệu; lệch thì test đỏ kèm câu cần sửa.
 // Thời gian cày ước tính lấy từ `docs/CAN_BANG.md` (do `npm run can-bang -w server` sinh).
+import { adoptTiledMapFiles } from "./map-files";
 import {
   AMBUSH_COOLDOWN_MS,
   AMBUSH_DAY_CAP,
@@ -487,6 +488,7 @@ describe("docs/HUONG_DAN_NGUOI_CHOI.md: số liệu khớp dữ liệu thật (#
   });
 
   it("bản đồ và quái ở Phụ lục khớp dữ liệu", () => {
+    adoptTiledMapFiles(); // cỡ thật là cỡ trong tệp: Lạc Hà đã nới, bản sinh theo seed vẫn 96 ô
     for (const m of [...MAPS, ...DUNGEON_MAPS])
       co(`| ${m.name} | ${m.w} × ${m.h} |`, `bản đồ ${m.id}`);
     // mọi quái sinh ra ở một bản đồ nào đó đều có tên trong bảng "Quái tiêu biểu"

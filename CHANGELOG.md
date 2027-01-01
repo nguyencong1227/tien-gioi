@@ -11,8 +11,16 @@
 - **Đạn của Thanh Lân Xà và Huyễn Hồ vẽ lại (N, mục 139, 144):** rắn phun cục nọc lục kéo dây nhớt, trúng thì đọng vũng sủi; hồ bắn cầu lửa ba đuôi, trúng thì bung cánh lửa. Bậc đồ hoạ Thấp nay cũng thấy bằng hình. Sát thương, tốc độ và tầm bắn không đổi.
 - **Đạn của quái trúng người thì vỡ theo đà bay (N, mục 139, 144):** tám hệ tám kiểu, lưỡi kim xuyên tới, gai băng đâm ra, lửa phụt, đá văng, tay khói cuộn; trước là hình tròn đều. Bậc đồ hoạ Thấp nay cũng thấy đạn bằng hình.
 - **Đòn gần của mọi quái thường còn lại vẽ lại (N, mục 139, 144):** gấu bạt cả bàn chân, cáo cào hai nhát chéo có lửa hồn, rắn phóng tới khép nanh, sói ngoạm rồi giật, giao long quật đuôi, thỏ đá, âm binh vung đao, tượng đá đấm, thi quỷ gọi tay ma trồi lên; màu theo hệ, bậc Thấp có bản rút gọn. Sát thương, tầm và nhịp đòn không đổi.
+- **Lạc Hà rộng gấp gần ba lần (J, QUYET_DINH_M3 mục 131, 132):** trấn và bãi cũ giữ nguyên chỗ; đi về phía đông và phía nam gặp năm khu mới: Vườn Đào Trăm Gốc, Hồ Sen Hạ Nguồn, Đồi Đá Vân Mộng, Cổ Miếu Hoang, Rừng Hoè Già. Mỗi khu có quái riêng (không có trùm) và một điểm dịch chuyển, mở khi đi tới gần.
 - **Hai chiêu trùm vẽ lại (M, mục 139, 144):** Bạch Sát Hổ Vương vồ ba lần, mỗi lần để lại ba vệt vuốt toạc; biển lửa của Tàn hồn Yêu Hoàng phun ra bầy thú lửa, để lại vết nứt cháy. Thời gian, tầm và vùng trúng không đổi.
 - **Quái và trùm Hàn Giao Lĩnh cử động đủ khung (M, #3434; người chơi CHƯA thấy vì bản đồ chưa mở cổng):** năm quái thường, năm trùm, mỗi loài 39 khung ở bậc Vừa trở lên; bậc Thấp giữ hình ít khung.
+- **Bản vẽ năm quái thường Mê Hạt Hoang (I, mục 134, 144; CHƯA vào game, chờ dữ liệu và bản đồ):** Độc Giác Trùng, Xương Rồng Tinh, Quỷ Diện Chu, Sa Giác Xà, Hủ Cốt Thứu (thẻ Q-89..93, đã duyệt), mỗi con 39 khung; loài của Tiên Giới, không theo nguồn.
+- **Máy cấu hình thấp thấy đúng con vật ở năm bản đồ yêu tộc (I, #3720):** 41 loài từng mượn hình con khác ở mức đồ hoạ Thấp (Kim Cương Viên hiện thành hổ...) nay có hình riêng; mức Vừa và Cao không đổi.
+- **Vệt đòn không còn bị cắt thẳng ở mép (I, góp ý của M):** tia vuốt của Cửu Vĩ Thiên Hồ, mảnh đá của Đại Thánh Viên, hơi sương của Thanh Lân Xà; dáng con vật giữ nguyên.
+
+### Công cụ & kiểm thử
+
+- **Test hợp đồng bảng GM: ca riêng cho lệnh gọi quái `spawn` (B, `server/src/rooms/WorldRoom.gm-bang.test.ts`, Refs #3707; lệnh của K, #3735):** mã quái lấy từ danh sách của bảng; mã lạ và khu an toàn bị từ chối (kiểm đúng lý do 'khu an toàn'), ngoài đất trống sinh đúng số quái của riêng GM (đếm từ sổ máy chủ, không tin chữ trả lời), và trần số con sống (15) chặn lệnh thứ ba. Năm đột biến (đổi tên op ở bộ dựng lệnh, máy chủ không sinh quái, bỏ `only`, bỏ trần số con, bỏ kiểm khu an toàn) đều làm test đỏ.
 
 ### Client
 

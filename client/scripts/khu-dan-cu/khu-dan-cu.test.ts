@@ -215,7 +215,7 @@ describe("bố cục khu dân cư (mục 114)", () => {
       const goc = vatKhu(bc);
       expect(data.vat).toHaveLength(goc.length);
       expect(goc.filter((m) => m.theo === undefined)).toHaveLength(
-        bc.nha.length + bc.do.length + bc.cay.length,
+        bc.nha.length + bc.do.length + bc.cay.length + (bc.ngoai?.length ?? 0),
       );
       data.vat.forEach((m, i) => {
         const k = data.khung[m.v]!;
