@@ -18,6 +18,7 @@ import {
   formatTiledJson,
   mapDefFromTiled,
   PROCEDURAL_MAPS,
+  CLOSED_MAPS,
   type TiledMap,
 } from "@tien-gioi/shared";
 import {
@@ -35,7 +36,9 @@ const checkOnly = process.argv.includes("--check");
 const args = process.argv.slice(2).filter((a) => !a.startsWith("-"));
 const targetFilter = args[0] ? args[0].replace(/\.(logic\.)?json$/, "") : undefined;
 
-const mapIds = targetFilter ? [targetFilter] : PROCEDURAL_MAPS.map((m) => m.id);
+const mapIds = targetFilter
+  ? [targetFilter]
+  : [...PROCEDURAL_MAPS, ...CLOSED_MAPS].map((m) => m.id);
 
 let bad = 0;
 
@@ -81,6 +84,8 @@ for (const id of mapIds) {
       label: `client/public/packs/map-${id}/visual.json (visual runtime)`,
     },
   ];
+  // bản đồ chưa mở cổng: client không nạp, nên chưa sinh gói hình (`visual.json` phải có trong manifest gói)
+  if (CLOSED_MAPS.some((m) => m.id === id)) filesToCheckOrWrite.pop();
 
   if (checkOnly) {
     for (const f of filesToCheckOrWrite) {
@@ -94,7 +99,7 @@ for (const id of mapIds) {
     }
   } else {
     mkdirSync(mapsDir, { recursive: true });
-    mkdirSync(packMapDir, { recursive: true });
+    if (!CLOSED_MAPS.some((m) => m.id === id)) mkdirSync(packMapDir, { recursive: true });
 
     for (const f of filesToCheckOrWrite) {
       writeFileSync(f.target, f.text);
