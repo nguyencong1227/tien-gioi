@@ -4,7 +4,7 @@
  * Mẫu chưa nối vào client nên kịch bản nạp tờ hình vào cảnh rồi tự đặt đúng chỗ, đúng lúc theo tin `fx` mà máy chủ gửi (`mslash`, `warn`, `bolt`). Đồng hồ game do kịch bản đẩy từng
  * bước cố định nên máy chậm vẫn ra cùng một đoạn phim.
  *
- * Chạy: npm run build -w client && node client/scripts/quay-don-quai.mjs --out <thư mục> [--ma VQ-08]
+ * Chạy: npm run build -w client && node client/scripts/quay-don-quai.mjs --out <thư mục> [--ma VQ-08] [--loai <loài khác>] [--he <hệ của đạn>]
  * Ra `<mã>-cu-NN.png`, `<mã>-moi-NN.png`, `<mã>-thap-NN.png` (mỗi khung `BUOC` ms); ghép thành ảnh động bằng `ghep-don-quai.py`.
  */
 import { Buffer } from "node:buffer";
@@ -169,7 +169,7 @@ try {
           viec.push([DON - 700, () => sc.room.emit("fx", { kind: "warn", shape: "line", x: q.mx, y: q.gy, r: 280, w: 56, angle: 0, ms: 700 })]);
           viec.push([DON, () => { const m = sc.state.monsters.get("mau"); m.x = q.mx + 280; sc.room.emit("fx", { kind: "mslash", by: "mau", x: m.x, y: m.y, angle: 0 }); if (!moi) sc.room.emit("dmg", { target: sc.sid, toPlayer: true, x: q.px, y: q.gy - 20, amount: 21, crit: false }); }]);
         } else if (ma.startsWith("DQ")) {
-          viec.push([DON, () => { if (ma0?.motion) ma0.motion.markAttack(sc.time.now); sc.room.emit("fx", { kind: "bolt", by: "mau", x: q.mx, y: q.gy, angle: 0, speed: V, range: 320, element: "${bo.he === "hoa" ? "hoa" : "thuy"}" }); }]);
+          viec.push([DON, () => { if (ma0?.motion) ma0.motion.markAttack(sc.time.now); sc.room.emit("fx", { kind: "bolt", by: "mau", x: q.mx, y: q.gy, angle: 0, speed: V, range: 320, element: "${argOf("--he", bo.he === "hoa" ? "hoa" : "thuy")}" }); }]);
           viec.push([DON + XA / V * 1000, () => sc.telegraphs.boltHit(q.px, q.gy, sc.time.now)]);
         } else viec.push([DON, () => sc.room.emit("fx", { kind: "mslash", by: "mau", x: q.mx, y: q.gy, angle: 0 })]);
         window.__buoc = (f) => new Promise((xong) => {
