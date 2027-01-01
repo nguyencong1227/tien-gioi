@@ -24,6 +24,8 @@ import { partyAnswer, partyInvite } from "./party";
 import { applyLinhThu, eggLocked, onLinhThu } from "./linh-thu";
 import { linhThuRuntimeOf } from "./linh-thu-config";
 import { buy } from "./shop";
+import { sendLifeNow, setThoNguyen } from "./tho-nguyen-msg";
+import { tickWorld } from "./tick";
 import { tickMonsters } from "./monsters";
 import { craft } from "./npc";
 import { onTranPhap, sendTranZones, tranPct, tranSlow } from "./tran-phap";
@@ -393,5 +395,64 @@ describe("TRAN_PHAP=gm", () => {
     expect(s.gm.c.save.gmSnapshot).toEqual({ coin: 100_000 });
     expect(s.gm.c.coin).toBeLessThan(100_000);
     expect(countItem(s.gm.c.inv, rc.output.itemId)).toBe(1);
+  });
+});
+
+describe("THO_NGUYEN=gm", () => {
+  function field() {
+    const s = setup();
+    setThoNguyen(s.w, { THO_NGUYEN: "gm" });
+    for (const who of [s.gm, s.other]) {
+      who.p.x = s.w.map.townPx.x + 900; // ngoài trấn
+      // gần hết thọ Phàm Nhân: tóc bạc mức cao nhất
+      who.c.life = { ...who.c.life, ageMy: 1_000_000 };
+    }
+    const run = (ms: number) => {
+      for (let left = ms; left > 0; left -= 50) {
+        s.w.now += 50;
+        tickWorld(s.w, 50);
+      }
+    };
+    return { ...s, run };
+  }
+
+  it("đọc cờ", () => {
+    const s = setup();
+    setThoNguyen(s.w, { THO_NGUYEN: "gm" });
+    expect([s.w.thoNguyen, s.w.thoGmOnly]).toEqual(["show", true]);
+    setThoNguyen(s.w, { THO_NGUYEN: "show" });
+    expect([s.w.thoNguyen, s.w.thoGmOnly]).toEqual(["show", false]);
+    setThoNguyen(s.w, {});
+    expect([s.w.thoNguyen, s.w.thoGmOnly]).toEqual(["off", false]);
+    expect(featureFlagNotices({ THO_NGUYEN: "gm" })).toEqual([
+      expect.stringContaining("CHỈ CHO GM"),
+    ]);
+  });
+
+  it("người thường y như cờ tắt: không già, không tin thọ nguyên, tóc không bạc", () => {
+    const s = field();
+    const { p, c } = s.other;
+    sendLifeNow(s.w, "ng", p, c);
+    s.run(1000);
+    expect(c.life.ageMy).toBe(1_000_000);
+    expect(p.grey).toBe(0);
+    expect(c.lifeSent).toBeUndefined();
+  });
+
+  it("GM chưa đánh dấu thì không già; đã đánh dấu thì già và bạc; trả bản chụp thì tóc đen", () => {
+    const s = field();
+    const { p, c } = s.gm;
+    s.run(1000);
+    expect([c.life.ageMy, p.grey]).toEqual([1_000_000, 0]);
+    expect(c.lifeSent).toBeDefined(); // GM thấy tuổi của mình
+    expect(c.save.gmUsed).toBeUndefined(); // chỉ đứng đó thì không bị đánh dấu
+    expect(s.snaps).toEqual([]);
+    c.save = { ...c.save, gmUsed: true };
+    s.run(1000);
+    expect(c.life.ageMy).toBeGreaterThan(1_000_000);
+    expect(p.grey).toBeGreaterThan(0);
+    c.save = { ...c.save, gmUsed: undefined };
+    s.run(100);
+    expect(p.grey).toBe(0);
   });
 });
