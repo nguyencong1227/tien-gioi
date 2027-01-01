@@ -124,3 +124,10 @@ E1 linh trùng lột xác | E2 hóa thân làm việc vặt | E3 vay công lực
 
 - **N19** Bị nhận nhầm: kỳ ngộ mà NPC tưởng người chơi là cao nhân; chọn đóng vai (trả lời khéo qua ba câu, được thưởng danh tiếng) hoặc nói thật → kỳ ngộ, danh hiệu · nhỏ · không xúc xắc, đúng sai theo lời đáp · mới.
 - **E16** Trường nghề: học nghề qua khoá ngắn có đề thực hành, tốt nghiệp được công thức đầu tiên → luyện đan, nhiệm vụ · vừa · không · nối E4.
+
+### 千秋契 (Thiên Thu Khế)
+
+Đọc được: trang Qidian và tóm tắt (một ngọc phù nói chuyện được với người ở một vạn năm trước; không có phi thăng, mà tới bậc cuối cứ năm trăm năm chịu một lần thiên kiếp). Chưa tìm được nội dung của "khế".
+
+- **K11** Ngọc phù hai thời: nhặt được ngọc, trả lời thư của người thuở trước qua vài ngày; lời khuyên của mình làm đổi một chi tiết trên bản đồ của riêng mình → kỳ ngộ nhiều bước, cờ \`setFlag\` · vừa · không · gần K3, K4 nhưng là đối thoại qua lại.
+- **T28** Thiên kiếp định kỳ cho bậc cuối: mỗi chu kỳ chơi phải vượt một kiếp, thắng được mạnh thêm chút, thua bị suy yếu → nội dung cuối game · vừa · thua không được mất kiếp nếu người dùng chưa duyệt · gần K5.
