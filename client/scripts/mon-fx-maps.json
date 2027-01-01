@@ -40,12 +40,12 @@
     "full": 599488
   },
   "ho_lam_hai": {
-    "low": 0,
-    "full": 287360
+    "low": 83968,
+    "full": 356992
   },
   "ma_xa_hoang": {
-    "low": 0,
-    "full": 287360
+    "low": 57600,
+    "full": 301824
   },
   "u_hung_linh": {
     "low": 0,
@@ -104,12 +104,12 @@
     "full": 240512
   },
   "arena_ho_lam_hai": {
-    "low": 0,
-    "full": 359360
+    "low": 83968,
+    "full": 428992
   },
   "arena_ma_xa_hoang": {
-    "low": 48256,
-    "full": 455872
+    "low": 105856,
+    "full": 470336
   },
   "arena_u_hung_linh": {
     "low": 92056,

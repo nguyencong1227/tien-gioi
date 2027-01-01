@@ -27,6 +27,23 @@ export function toDon(ma) {
   return o;
 }
 
+/** Đạn riêng của loài: mỗi bộ hai tờ, `-bay` và `-trung`. Trả tên tệp (không đuôi) -> hình. */
+export const DAN_RIENG = ["DQ-09", "DQ-10"];
+export function toDan() {
+  const ra = {};
+  for (const ma of DAN_RIENG)
+    MAU_DON[ma].phan.forEach((p, i) => {
+      const o = new Surface(p.w * p.khung, p.h);
+      for (let k = 0; k < p.khung; k++) {
+        const s = new Surface(p.w, p.h);
+        s.data.set(veMau(ma, p, k).data);
+        o.blit(s, k * p.w, 0);
+      }
+      ra[`${ma.toLowerCase()}-${["bay", "trung"][i]}`] = o;
+    });
+  return ra;
+}
+
 /** Hệ của các loài sói, theo thứ tự hàng khung trong tờ gió và tờ táp; bụi, vết cào dùng chung một màu. */
 export const HE_LAO = ["none", "thuy", "hoa"];
 /** Các tờ của cú LAO (VQ-09): bốn mảnh ghép đường lao và hàm sói táp. Trả tên tệp (không đuôi) -> hình. */
@@ -61,7 +78,7 @@ export function toLao() {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const to = Object.fromEntries(Object.keys(HE_DON_2).map((ma) => [ma.toLowerCase(), toDon(ma)]));
-  for (const [ten, s] of Object.entries({ ...to, ...toLao() })) {
+  for (const [ten, s] of Object.entries({ ...to, ...toLao(), ...toDan() })) {
     const png = s.toPNG();
     fs.writeFileSync(path.join(MON_FX_DIR, `${ten}.png`), png);
     console.log(`${ten}.png ${s.w}x${s.h} ${png.length} byte`);

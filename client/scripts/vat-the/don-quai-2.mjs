@@ -1,4 +1,4 @@
-// ĐÒN QUÁI THƯỜNG, bộ vẽ lại (QUYET_DINH_M3 mục 139): sáu bộ ĐÃ DUYỆT (mục 144). `dong-goi-don-quai.mjs` xuất VQ-08, 10, 11 vào game; bộ khác chưa nối. Mỗi bộ đủ ba nhịp: vận / ra đòn có hướng, trúng đòn có mảnh vụn, dư chấn rồi tan.
+// ĐÒN QUÁI THƯỜNG, bộ vẽ lại (QUYET_DINH_M3 mục 139): sáu bộ ĐÃ DUYỆT (mục 144). `dong-goi-don-quai.mjs` xuất cả sáu vào game. Mỗi bộ đủ ba nhịp: vận / ra đòn có hướng, trúng đòn có mảnh vụn, dư chấn rồi tan.
 // Vẽ hướng sang phải. `xoay` = hình quay theo hướng đánh; đòn nằm trên MẶT ĐẤT (giáng, vũng độc, nổ lửa) không quay, chỉ đặt vào chỗ trúng.
 // Hình không nói dối: đòn gần không có điểm nào vượt `tam` = tầm đánh của loài + bán kính người; đầu đạn gói trong bán kính trúng của máy chủ.
 import { bam, cong, cung, doi, em, kep, khuc, mang, net, nhieu } from "../hieu-ung/but.mjs";

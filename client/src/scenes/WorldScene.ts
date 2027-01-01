@@ -94,13 +94,7 @@ import {
 import { chargePath, GHOST_TINT } from "../gfx/mon-fx/charge-art";
 import { ChargeLayer } from "../gfx/mon-fx/charge-layer";
 import { MeleeLayer } from "../gfx/mon-fx/melee-layer";
-import {
-  boltPart,
-  chargePart,
-  meleeShift,
-  MON_SLASH_SCALE,
-  monSlash,
-} from "../gfx/mon-fx/mon-fx-art";
+import { chargePart, meleeShift, MON_SLASH_SCALE, monSlash } from "../gfx/mon-fx/mon-fx-art";
 import { MonFxStore } from "../gfx/mon-fx/mon-fx-store";
 import { GATE_MAP, GATE_NPC } from "../gfx/dungeon-gate/gate-art";
 import { HALO_Y, haloArt, QUEST_ART, QUEST_MARK_Y, type MarkArt } from "../gfx/mark/mark-art";
@@ -1259,8 +1253,7 @@ export class WorldScene extends Phaser.Scene {
     this.startBossMoments();
     this.startPlayerMoments();
     this.telegraphs = new TelegraphLayer(this, {
-      boltSkin: (element) =>
-        getQuality().tier === "low" ? null : this.monFx.ready(boltPart(element)),
+      boltSkin: (m) => this.monFx.bolt(this.monsters.get(m.by ?? "")?.monKind, m.element),
       warnImage: () => makeWarnImage(this),
       emitterBudget: () => getQuality().emitterBudget,
       reduced: () => getQuality().reducedMotion,

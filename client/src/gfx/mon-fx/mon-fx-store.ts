@@ -3,17 +3,28 @@ import type Phaser from "phaser";
 import { loadStrip } from "../strip-sheet";
 import { BITE_ART, BITE_ART_LOW } from "./charge-art";
 import {
+  BOLT_ART,
   bitePart,
+  boltPart,
   meleeArt,
   meleePart,
+  ownBolt,
   partBytes,
   partsOfKind,
+  type BoltArt,
   type MeleeArt,
   type MonFxPart,
 } from "./mon-fx-art";
 
 /** Trần bộ nhớ hình (byte). Bản đồ nặng nhất cần ~0,9 MB (`scripts/mon-fx-maps.json`); phần dư cho quái lạc bản đồ. Hết chỗ thì loài tới sau giữ hình cũ. */
 export const MON_FX_CAP = 1024 * 1024;
+
+/** Hình một viên đạn: texture của hai pha (có thể là một) và khuôn. */
+export interface BoltSkin {
+  fly: string;
+  hit: string;
+  art: BoltArt;
+}
 
 export class MonFxStore {
   private readonly parts = new Map<string, MonFxPart>();
@@ -54,6 +65,16 @@ export class MonFxStore {
     const low = this.low();
     const key = this.ready(meleePart(kind, low));
     return key ? { key, art: meleeArt(kind, low) } : null;
+  }
+
+  /** Hình đạn: của riêng loài bắn nếu có, không thì theo hệ (bậc Thấp không có); `null` thì vẽ bằng nét. */
+  bolt(kind: string | undefined, element: unknown): BoltSkin | null {
+    const low = this.low();
+    const o = ownBolt(kind, low);
+    const [fly, hit] = [this.ready(o?.fly ?? null), this.ready(o?.hit ?? null)];
+    if (o && fly && hit) return { fly, hit, art: o.art };
+    const key = low ? null : this.ready(boltPart(element));
+    return key ? { fly: key, hit: key, art: BOLT_ART } : null;
   }
 
   /** Hàm táp vào người trúng cú lao của loài, ở bậc hiện tại; `null` khi chưa có. */

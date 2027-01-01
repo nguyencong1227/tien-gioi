@@ -14,8 +14,60 @@ import {
   type PieceId,
 } from "./charge-art";
 
-/** Đạn: ô 64x40, tâm đạn (40, 20), hướng sang phải; 8 khung bay (lặp) rồi 6 khung trúng. */
-export const BOLT_ART = { w: 64, h: 40, ax: 40, ay: 20, fly: 8, flyMs: 60, hit: 6, hitMs: 50 };
+/** Một pha của viên đạn (bay, hoặc vỡ): ô `w` x `h`, neo (`ax`, `ay`), `count` khung, mỗi khung `ms`. */
+export interface BoltPhase {
+  w: number;
+  h: number;
+  ax: number;
+  ay: number;
+  count: number;
+  ms: number;
+  /** Khung đầu của pha trong texture (hai pha chung một tờ) */
+  first?: number;
+  /** Chỉ các khung này có trong texture (bậc Thấp) */
+  pick?: readonly number[];
+}
+export interface BoltArt {
+  fly: BoltPhase;
+  hit: BoltPhase;
+  /** Hình vỡ nằm trên MẶT ĐẤT: đặt ở chân người trúng, không quay, không lật */
+  flat?: boolean;
+  /** Chưa hiện khi mới bay được ít hơn bấy nhiêu px (còn trong miệng con thú) */
+  hide?: number;
+}
+const DAN_CU = { w: 64, h: 40, ax: 40, ay: 20 };
+/** Đạn theo hệ: ô 64x40, tâm đạn (40, 20), hướng sang phải; một tờ gồm 8 khung bay (lặp) rồi 6 khung trúng. */
+export const BOLT_ART: BoltArt = {
+  fly: { ...DAN_CU, count: 8, ms: 60 },
+  hit: { ...DAN_CU, count: 6, ms: 50, first: 8 },
+};
+/** Đạn riêng của loài (mục 139, 144): hai tờ `<sheet>-bay`, `<sheet>-trung`; `low` = các khung giữ lại ở bậc Thấp. */
+export const BOLT_OWN: Readonly<
+  Record<string, { sheet: string; art: BoltArt; low: { fly: number[]; hit: number[] } }>
+> = {
+  // Rắn phun độc: nọc lục, đọng vũng sủi
+  thanh_lan_xa: {
+    sheet: "dq-09",
+    art: {
+      fly: { w: 56, h: 36, ax: 42, ay: 18, count: 8, ms: 55 },
+      hit: { w: 54, h: 48, ax: 27, ay: 32, count: 9, ms: 70 },
+      flat: true,
+      hide: 14,
+    },
+    low: { fly: [0, 4], hit: [0, 2, 4, 7] },
+  },
+  // Hồ bắn hỏa: cầu lửa ba đuôi cáo
+  huyen_ho: {
+    sheet: "dq-10",
+    art: {
+      fly: { w: 64, h: 44, ax: 50, ay: 22, count: 8, ms: 55 },
+      hit: { w: 60, h: 64, ax: 30, ay: 42, count: 8, ms: 60 },
+      flat: true,
+      hide: 14,
+    },
+    low: { fly: [0, 4], hit: [0, 2, 5, 6] },
+  },
+};
 /** Khuôn của một tờ đòn gần: ô `w` x `h`, neo (`ax`, `ay`), `count` khung mỗi hệ, mỗi khung `ms`. */
 export interface MeleeArt {
   w: number;
@@ -200,8 +252,31 @@ export interface MonFxPart {
 export function boltPart(element: unknown): MonFxPart | null {
   if (typeof element !== "string" || !Object.hasOwn(BOLT_SHEET, element)) return null;
   const sheet = BOLT_SHEET[element]!;
-  const { w, h, fly, hit } = BOLT_ART;
-  return { key: `mf:${sheet}`, sheet, w, h, from: 0, count: fly + hit, total: fly + hit };
+  const { fly, hit } = BOLT_ART;
+  const total = fly.count + hit.count;
+  return { key: `mf:${sheet}`, sheet, w: fly.w, h: fly.h, from: 0, count: total, total };
+}
+
+/** Hai tờ đạn riêng của loài (bay, vỡ) và khuôn của chúng; `null` = loài dùng đạn theo hệ. */
+export function ownBolt(
+  kind: string | undefined,
+  low = false,
+): { fly: MonFxPart; hit: MonFxPart; art: BoltArt } | null {
+  if (kind === undefined || !Object.hasOwn(BOLT_OWN, kind)) return null;
+  const o = BOLT_OWN[kind]!;
+  const to = (p: BoltPhase, ten: string, pick: number[]): MonFxPart => {
+    const sheet = `${o.sheet}-${ten}`;
+    const part = { key: `mf:${sheet}`, sheet, w: p.w, h: p.h, from: 0, count: p.count, total: p.count }; // prettier-ignore
+    return low ? { ...part, key: `${part.key}:thap`, count: pick.length, pick } : part;
+  };
+  const { fly, hit } = o.art;
+  return {
+    fly: to(fly, "bay", o.low.fly),
+    hit: to(hit, "trung", o.low.hit),
+    art: low
+      ? { ...o.art, fly: { ...fly, pick: o.low.fly }, hit: { ...hit, pick: o.low.hit } }
+      : o.art,
+  };
 }
 
 /** Khuôn ở bậc Thấp của các tờ có bản rút gọn. */
@@ -287,11 +362,12 @@ export function bitePart(kind: string | undefined, low = false): MonFxPart | nul
   return low ? { ...part, key: `${key}:thap`, count: pick.length, pick } : part;
 }
 
-/** Mọi phần hình một loài quái dùng tới; bậc Thấp chưa có hình đạn. */
+/** Mọi phần hình một loài quái dùng tới; bậc Thấp chỉ có đạn riêng của loài. */
 export function partsOfKind(kind: string, low = false): MonFxPart[] {
   const lao = (Object.keys(CHARGE_PIECES) as PieceId[]).map((id) => chargePart(kind, id, low));
-  const don = [meleePart(kind, low), low ? null : boltPart(BOLT_OF.get(kind))];
-  return [...don, ...lao, bitePart(kind, low)].filter((p) => p !== null);
+  const rieng = ownBolt(kind, low);
+  const dan = rieng ? [rieng.fly, rieng.hit] : [low ? null : boltPart(BOLT_OF.get(kind))];
+  return [meleePart(kind, low), ...dan, ...lao, bitePart(kind, low)].filter((p) => p !== null);
 }
 
 export const partBytes = (p: MonFxPart): number => p.w * p.h * p.count * 4;
@@ -302,14 +378,22 @@ export const facesLeft = (angle: number): boolean => Math.cos(angle) < 0;
 export const uprightScale = (rotation: number, scale: number): number =>
   facesLeft(rotation) ? -scale : scale;
 
-/** Khung bay của đạn sau `elapsed` ms. */
-export const flyFrame = (elapsed: number): number =>
-  Math.floor(Math.max(0, elapsed) / BOLT_ART.flyMs) % BOLT_ART.fly;
+/** Số thứ tự trong texture của khung `f`: bậc Thấp lấy khung giữ lại gần nhất không muộn hơn `f`. */
+function picked(f: number, pick: readonly number[] | undefined): number {
+  if (!pick) return f;
+  let i = pick.length - 1;
+  while (i > 0 && pick[i]! > f) i--;
+  return i;
+}
+
+/** Khung bay của đạn sau `elapsed` ms (lặp). */
+export const flyFrame = (elapsed: number, { fly }: BoltArt = BOLT_ART): number =>
+  (fly.first ?? 0) + picked(Math.floor(Math.max(0, elapsed) / fly.ms) % fly.count, fly.pick);
 
 /** Khung trúng sau `since` ms kể từ lúc trúng; `null` khi đã hết. */
-export function hitFrame(since: number): number | null {
-  const k = Math.floor(Math.max(0, since) / BOLT_ART.hitMs);
-  return k < BOLT_ART.hit ? BOLT_ART.fly + k : null;
+export function hitFrame(since: number, { hit }: BoltArt = BOLT_ART): number | null {
+  const k = Math.floor(Math.max(0, since) / hit.ms);
+  return k < hit.count ? (hit.first ?? 0) + picked(k, hit.pick) : null;
 }
 
 /** Khung đòn gần; giảm chuyển động thì đứng ở khung vung hết tầm. `null` khi đã hết. */
@@ -320,10 +404,5 @@ export function meleeFrame(
 ): number | null {
   const k = Math.floor(Math.max(0, since) / art.ms);
   if (k >= art.count) return null;
-  const f = still ? art.still : k;
-  if (!art.pick) return f;
-  // bậc Thấp: số thứ tự trong texture của khung giữ lại gần nhất, không muộn hơn `f`
-  let i = art.pick.length - 1;
-  while (i > 0 && art.pick[i]! > f) i--;
-  return i;
+  return picked(still ? art.still : k, art.pick);
 }
