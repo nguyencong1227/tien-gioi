@@ -282,6 +282,34 @@ describe("TilePoolLayer: mặt ngoài giống TilemapLayer", () => {
     expect([gone.flipX, gone.pixelX, gone.index]).toEqual([false, 10 * 16, -1]);
   });
 
+  it("removeTileAt rồi putTileAt lại CÙNG ô khi mảnh vẫn đang nạp: ô mới sạch (không còn lật / lệch của ô đã xoá), không đợi mảnh nạp lại", () => {
+    const { layers, pool } = make();
+    for (let k = 0; k < 4; k++) pool.step(view(1.5 * SIZE, 1.5 * SIZE)); // mảnh (0, 0) đang nạp
+    const t = pool.putTileAt(300, 10, 10)!;
+    t.setFlip(true, false);
+    t.pixelX = t.x * t.baseWidth + 3;
+    t.pixelY = t.y * t.baseHeight - 2;
+    const live = () =>
+      layers.find((x) => x.visible && x.x === 0 && x.y === 0)!.tiles.get(10 * C + 10)!;
+    expect([live().flipX, live().pixelX, live().pixelY]).toEqual([true, 163, 158]); // điều kiện đầu: đúng là đang lệch
+    pool.removeTileAt(10, 10);
+    // Ngay sau khi xoá: ô trống và đã về mặc định (lưới 16 px, không lật)
+    expect([live().index, live().flipX, live().pixelX, live().pixelY]).toEqual([
+      -1,
+      false,
+      160,
+      160,
+    ]);
+    // Đặt lại đúng ô đó trước khi có lần nạp mảnh nào: vẫn sạch
+    pool.putTileAt(7, 10, 10);
+    expect([live().index, live().flipX, live().pixelX, live().pixelY]).toEqual([
+      7,
+      false,
+      160,
+      160,
+    ]);
+  });
+
   it("chỉnh riêng của mảnh cũ KHÔNG dính sang mảnh mới khi tái dùng chỗ", () => {
     const { layers, pool } = make();
     pool.step(view(1.5 * SIZE, 1.5 * SIZE)); // cửa sổ mảnh 0..2

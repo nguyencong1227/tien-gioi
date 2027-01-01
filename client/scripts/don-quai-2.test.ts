@@ -5,6 +5,7 @@ import { MONSTER_BY_ID, PLAYER_RADIUS } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
 import { CHARGE_LEN, CHARGE_WIDTH } from "../../server/src/systems/charge";
 import { parseManifest } from "../../tools/duyet-do-hoa/tu-lam.mjs";
+import { HE_DON_2 } from "./vat-the/dong-goi-don-quai.mjs";
 import {
   boNho,
   khungThap,
@@ -117,18 +118,19 @@ describe("đòn quái vẽ lại: sáu bộ mẫu", () => {
     }
   });
 
-  it("thẻ duyệt: đủ dải cũ và mới, đúng nhãn chưa nối, trang duyệt nhận; gói game chưa có tệp nào", () => {
+  it("thẻ duyệt: đủ dải cũ và mới, đúng nhãn chưa nối, trang duyệt nhận; gói game chỉ có tệp của bộ đã nối", () => {
     const tu = path.join(ROOT, "docs/art/tu-lam");
     const mf = JSON.parse(fs.readFileSync(path.join(tu, "manifest.json"), "utf8"));
     const rieng = Object.fromEntries(BO.map(([ma]) => [ma, mf.ma[ma]]));
     expect((parseManifest({ phien_ban: 1, ma: rieng }) as { loi: string[] }).loi).toEqual([]);
     for (const [ma] of BO) {
       const the = rieng[ma];
-      expect(the.phuong_an[0].chu_thich, ma).toContain("chưa nối vào game");
+      const noi = ma in HE_DON_2 || ma === "VQ-09"; // cú lao: các tờ ở `toLao`
+      expect(the.phuong_an[0].chu_thich, ma).toContain(`${noi ? "đã" : "chưa"} nối vào game`);
       for (const a of [the.hien_tai, the.phuong_an[0]])
         expect(fs.statSync(path.join(tu, a.anh)).size, a.anh).toBeGreaterThan(1000);
       const goi = path.join(ROOT, "client/public/assets/mon-fx", `${ma.toLowerCase()}.png`);
-      expect(fs.existsSync(goi), ma).toBe(false);
+      expect(fs.existsSync(goi), ma).toBe(noi);
     }
   });
 });
