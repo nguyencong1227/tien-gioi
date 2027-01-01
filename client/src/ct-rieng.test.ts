@@ -147,6 +147,14 @@ const CHO_BOSSES: Record<
       },
     },
   },
+  luu_sa_nghi_su: {
+    ten: "Lưu Sa Nghĩ Sư",
+    chieu: {
+      hat_sa: { name: "Cuồng Sa Mê Nhãn", shape: { t: "cone", r: 150, arc: (2 * Math.PI) / 3 } },
+      don_sa: { name: "Độn Sa Phục Kích", shape: { t: "blink", landR: 90 } },
+      luu_sa: { name: "Lưu Sa Phễu", shape: { t: "pull", r: 220, pullPx: 40, blastR: 80 } },
+    },
+  },
 };
 const chieuCua = (ma: string): Pick<BossSkill, "name" | "shape"> => {
   const v = CT_RIENG[ma]!;
@@ -366,6 +374,9 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
       "song_vi_cot_hat/doc_vi_cham",
       "song_vi_cot_hat/cot_kim",
       "song_vi_cot_hat/giao_cham",
+      "luu_sa_nghi_su/hat_sa",
+      "luu_sa_nghi_su/don_sa",
+      "luu_sa_nghi_su/luu_sa",
     ]);
   });
 
@@ -3877,5 +3888,38 @@ describe("Song Vĩ Cốt Hạt (#3683): nét nhận dạng từng chiêu", () =>
     expect(than(1)).toBeGreaterThan(than(0) * 1.3);
     const f = khung("CT-145", 2);
     for (const c of [luc, tim]) expect(dem(f, c)).toBeGreaterThan(600);
+  });
+});
+
+describe("Lưu Sa Nghĩ Sư (#3683): nét nhận dạng từng chiêu", () => {
+  const ham: Loc = ([r, g, b], a) => a > 200 && r > 100 && r > g * 1.6 && b < 80;
+  const bo = mau(0xfff0c4); // gờ cát bắt sáng
+
+  it("CT-146 Cuồng Sa: bảy lưỡi cát tách rời, hàng sau đuổi lên sát hàng trước", () => {
+    expect(cum(loc(khung("CT-146", 2), bo), 100).length).toBe(7);
+    for (const k of [0, 1]) expect(cum(loc(khung("CT-146", k), bo), 130), `khung ${k}`).toEqual([]);
+    const hang = (k: number) => dem(khung("CT-146", k), (c, a, x, y) => a > 200 && Math.hypot(x - 3, y - 131) < 95 && c[0] > 240); // prettier-ignore
+    expect(hang(3)).toBeLessThan(hang(2) * 0.7);
+  });
+
+  it("CT-147 Độn Sa: đôi hàm liềm trồi hai bên, khép mũi vào nhau ở khung sau, rồi lặn", () => {
+    /** Khe giữa hai hàm ở 12 hàng trên cùng. */
+    const khe = (k: number) => {
+      const P = loc(khung("CT-147", k), ham);
+      const y0 = Math.min(...P.map((p) => p[1]));
+      const X = P.filter((p) => p[1] < y0 + 12).map((p) => p[0]);
+      return Math.min(...X.filter((x) => x >= 92)) - Math.max(...X.filter((x) => x < 92));
+    };
+    for (const k of [0, 1, 5, 6]) expect(dem(khung("CT-147", k), ham), `khung ${k}`).toBe(0);
+    expect(khe(2)).toBeGreaterThan(40);
+    expect(khe(3)).toBeLessThan(8);
+  });
+
+  it("CT-148 Lưu Sa Phễu: năm cánh cát xoắn quay dần, hàm liềm há ở đáy một khung trước khi cát nổ", () => {
+    expect(cum(loc(khung("CT-148", 2), bo), 200).length).toBe(5);
+    expect(dem(khung("CT-148", 2), ham)).toBeGreaterThan(150);
+    for (const k of [0, 1, 3, 4, 5]) expect(dem(khung("CT-148", k), ham), `khung ${k}`).toBe(0);
+    const loi = (k: number) => dem(khung("CT-148", k), (c, a, x, y) => bo(c, a, x, y) && Math.hypot(x - 111, y - 111) < 41); // prettier-ignore
+    expect(loi(3)).toBeGreaterThan(loi(2) * 2);
   });
 });

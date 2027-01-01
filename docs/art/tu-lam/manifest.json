@@ -4763,6 +4763,51 @@
         }
       ]
     },
+    "CT-146": {
+      "doi_tuong": "Lưu Sa Nghĩ Sư: Cuồng Sa Mê Nhãn (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-146/T.png",
+          "chu_thich": "Lưu Sa Nghĩ Sư: Cuồng Sa Mê Nhãn (cone): VẼ RIÊNG: cát bị cào dồn về rồi hất tung thành các lưỡi cát cong như đầu sóng, sỏi bay thành vệt, bụi mù",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-147": {
+      "doi_tuong": "Lưu Sa Nghĩ Sư: Độn Sa Phục Kích (blink)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-147/T.png",
+          "chu_thich": "Lưu Sa Nghĩ Sư: Độn Sa Phục Kích (blink): VẼ RIÊNG: mặt cát gợn vòng rồi đội lên, hố cát vỡ tung, cột cát phụt quanh, đôi hàm liềm bập vào nhau",
+          "co_goc": [184, 184],
+          "so_khung": 7,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-148": {
+      "doi_tuong": "Lưu Sa Nghĩ Sư: Lưu Sa Phễu (pull)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-148/T.png",
+          "chu_thich": "Lưu Sa Nghĩ Sư: Lưu Sa Phễu (pull): VẼ RIÊNG: phễu cát xoắn ốc sụt dần kéo sỏi đá trượt vào đáy, hàm liềm há chờ, rồi cát nổ phụt lên (vẽ nửa cỡ)",
+          "co_goc": [222, 222],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {
