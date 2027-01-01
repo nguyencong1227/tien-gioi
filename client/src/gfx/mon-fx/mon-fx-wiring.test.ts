@@ -31,12 +31,17 @@ describe("canh nối mã: hình đòn quái thường ở WorldScene.ts (#2942)"
     );
   });
 
-  it("sói lao: xét TRƯỚC vệt gần, từ chỗ hình đang đứng; người trúng thì táp đúng chỗ (máy chủ gửi y trừ 20)", () => {
+  it("quái lao: xét TRƯỚC vệt gần, từ chỗ hình đang đứng; người trúng thì vẽ hình trúng đúng chỗ (máy chủ gửi y trừ 20)", () => {
     expect(body("onFx")).toMatch(
       /if \(mon && this\.playCharge\(mon, m\.x, m\.y, m\.angle\)\) return;\s*const don = /,
     );
     expect(body("playCharge")).toContain("chargePath(e.root.x, e.root.y, x, y, angle)");
     expect(body("onDmg")).toContain("if (m.toPlayer) this.playChargeBite(m.x, m.y + 20);");
+    // mọi họ biết lao đều được xét (không chỉ sói), và hình trúng dời đúng chỗ
+    expect(body("playCharge")).toContain("!this.monFx.ready(chargeMain(kind))");
+    expect(body("playChargeBite")).toContain(
+      "this.melee.play(bite.key, x, y, hit.angle, this.time.now, bite.shift, bite.art)",
+    );
     expect(body("stepTransientFx")).toContain("\n    this.charge.update(now);");
     expect(src.match(/this\.melee\.clear\(\);/g)).toHaveLength(2);
     expect(src.match(/this\.melee\.clear\(\);\s*this\.charge\.clear\(\);/g)).toHaveLength(2);
