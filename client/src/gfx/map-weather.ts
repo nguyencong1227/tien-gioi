@@ -25,6 +25,7 @@ export const WEATHER_RECIPE: Readonly<Record<Exclude<WeatherKind, "none">, strin
   blizzard: "weather-blizzard",
   razor: "weather-razor",
   incense: "weather-incense",
+  rime: "weather-rime",
 };
 
 /** Cận dưới của nhịp phát (ms): tốc độ rất cao cũng không phát dày hơn mức này. */

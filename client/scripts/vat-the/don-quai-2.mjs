@@ -1,4 +1,4 @@
-// ĐÒN QUÁI THƯỜNG, bộ vẽ lại (QUYET_DINH_M3 mục 139): sáu bộ MẪU chờ duyệt, chưa nối vào game. Mỗi bộ đủ ba nhịp: vận / ra đòn có hướng, trúng đòn có mảnh vụn, dư chấn rồi tan.
+// ĐÒN QUÁI THƯỜNG, bộ vẽ lại (QUYET_DINH_M3 mục 139): sáu bộ ĐÃ DUYỆT (mục 144). `dong-goi-don-quai.mjs` xuất VQ-08, 10, 11 vào game; bộ khác chưa nối. Mỗi bộ đủ ba nhịp: vận / ra đòn có hướng, trúng đòn có mảnh vụn, dư chấn rồi tan.
 // Vẽ hướng sang phải. `xoay` = hình quay theo hướng đánh; đòn nằm trên MẶT ĐẤT (giáng, vũng độc, nổ lửa) không quay, chỉ đặt vào chỗ trúng.
 // Hình không nói dối: đòn gần không có điểm nào vượt `tam` = tầm đánh của loài + bán kính người; đầu đạn gói trong bán kính trúng của máy chủ.
 import { bam, cong, cung, doi, em, kep, khuc, mang, net, nhieu } from "../hieu-ung/but.mjs";
@@ -10,6 +10,8 @@ export const MAU = {
   kim: [0xffffff, 0xfff0a8, 0xf0b840, 0xa06420, 0x3a2010],
   none: [0xffffff, 0xffe0c8, 0xff7a50, 0xb02c20, 0x3c0c10],
   tho: [0xfff8e0, 0xf4d08a, 0xc88a48, 0x7c4c24, 0x2c180c],
+  moc: [0xf8ffe0, 0xc8f080, 0x70b848, 0x386c28, 0x14300c],
+  thuy: [0xffffff, 0xc0ecff, 0x50a8f0, 0x2058b0, 0x0c1c48],
   hoa: [0xfffbe0, 0xffe070, 0xff9030, 0xd83818, 0x581008],
   doc: [0xf6ffe0, 0xb8f890, 0x4cc878, 0x1c7c68, 0x0c303c],
   tim: [0xfff0ff, 0xe8a8ff, 0xa850e0, 0x602098, 0x240838],
@@ -700,11 +702,11 @@ export function boNho(bo, thap = false) {
   );
 }
 
-/** Một khung của đoạn `p` trong bộ `ma`. */
-export function veMau(ma, p, k, thap = false) {
+/** Một khung của đoạn `p` trong bộ `ma`, tô theo hệ `he`. */
+export function veMau(ma, p, k, thap = false, he = MAU_DON[ma].he) {
   const m = moi(p.w, p.h);
   const [X, Y] = p.neo;
-  p.ve(m, k, { X, Y, tam: p.tam, R: p.R, P: MAU[MAU_DON[ma].he], thap });
+  p.ve(m, k, { X, Y, tam: p.tam, R: p.R, P: MAU[he], thap });
   // đòn gần: xén phần lấn quá tầm đánh thật
   if (p.kieu === "gan")
     for (let y = 0; y < p.h; y++)

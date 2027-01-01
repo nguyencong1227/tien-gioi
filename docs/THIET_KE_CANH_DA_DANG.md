@@ -207,7 +207,7 @@ Bảng 1.2: khối 2x2 toàn cây 76-166 chỗ mỗi bản đồ (sau giãn các
 | V4 | không chồng khuôn (trừ thảm và nền); mỗi ô `decor` một GID |
 | V5 | khung có trong `scenery.json`; bộ ưu tiên 1 phủ được mọi loại ô chặn; không loại nào chỉ có ở ưu tiên 3 mà là khuôn duy nhất |
 | V6 | chuỗi giống hệt liền nhau <= 2 theo mỗi trục |
-| V7 | số loại / khung / sprite sống <= trần mục 6.2 |
+| V7 | số loại / khung / sprite sống <= trần mục 6.2; sprite đếm bằng `spriteObjects` (đúng danh sách `WorldScene` dựng, đá vẽ bằng ô nền không tính; A chốt ở #3710) |
 | V8 | **vị trí khuôn chặn không đổi theo bậc**: ở bậc thấp chỉ đổi KHUNG hình (về loại ưu tiên 1 cùng khuôn), không đổi chỗ (cây không "nhảy" khi người chơi đổi chất lượng) |
 | V9 | tất định: hai lần dựng cho cùng băm; `map.tiles` không đổi sau khi gọi |
 

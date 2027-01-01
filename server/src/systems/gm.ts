@@ -1,6 +1,6 @@
 // Cổng lệnh GM (QUYET_DINH_M3 mục 141): tin `gm` (bảng nút) và `/gm ...` trong chat đều đi qua `gmHandle`.
 // Quyền kiểm ở TỪNG lệnh theo ID tài khoản; người không phải GM bị bỏ IM LẶNG như tin lạ. Mọi lệnh chỉ tác động lên chính GM.
-// Trước lệnh đổi nhân vật đầu tiên: chụp lại (một ô, không ghi đè), rồi đánh dấu `gmUsed` (xem `gm-guard.ts`).
+// Trước lệnh đổi nhân vật đầu tiên: chụp lại (một ô, không ghi đè), rồi đánh dấu `gmUsed` (`gm-prepare.ts`).
 import {
   expToNext,
   getMap,
@@ -34,7 +34,8 @@ import { byId } from "./lookup";
 import { placeMonster } from "./monster-place";
 import type { GrantResult } from "./look";
 import { safeSpot, syncPublicPos } from "./movement";
-import { partyLeave } from "./party";
+import { isGmAccount } from "./gm-guard";
+import { prepare, sendGmState } from "./gm-prepare";
 import { applyStats } from "./progression";
 import { refreshQuests, sendQuests } from "./quests";
 import { sendSkills } from "./skills";
@@ -56,22 +57,10 @@ export interface GmRuntime {
   travel(sid: string, to: { mapId: string; x: number; y: number }): Promise<boolean>;
 }
 
-export function isGmAccount(w: World, c: PlayerCtrl | undefined): boolean {
-  const id = c?.identity.accountId;
-  return id !== undefined && w.gm?.accounts.has(id) === true;
-}
+export { isGmAccount, sendGmState };
 
 function reply(w: World, sid: string, ok: boolean, text: string) {
   w.gm!.send(sid, GM_MSG.result, { ok, text });
-}
-
-export function sendGmState(w: World, sid: string): void {
-  const c = w.ctrl.get(sid);
-  if (!c || !isGmAccount(w, c)) return;
-  w.gm!.send(sid, GM_MSG.state, {
-    god: c.gmGod === true,
-    snapshot: c.save.gmSnapshot !== undefined,
-  });
 }
 
 export async function gmHandle(w: World, sid: string, raw: unknown): Promise<void> {
@@ -327,20 +316,4 @@ function placeOf(w: World, map: GameMap, at: GmPlace | undefined) {
   for (const m of room?.state.monsters.values() ?? [])
     if (m.kind === at.id && m.hp > 0) return spot(m.x + BOSS_STAND_OFF, m.y);
   return map.lairPx && spot(map.lairPx.x, map.lairPx.y);
-}
-
-/** Trước lệnh đổi nhân vật: tự chụp (nếu chưa có), đánh dấu đã dùng GM, rời đội. Không chụp được thì KHÔNG làm lệnh. */
-async function prepare(w: World, sid: string, c: PlayerCtrl): Promise<boolean> {
-  if (!c.save.gmSnapshot && !(await w.gm!.snapshot(sid))) {
-    reply(w, sid, false, "Không lưu được bản chụp nên không làm lệnh.");
-    return false;
-  }
-  if (w.ctrl.get(sid) !== c) return false; // rời phòng trong lúc lưu
-  if (c.save.gmUsed !== true) {
-    c.save = { ...c.save, gmUsed: true };
-    const p = w.state.players.get(sid);
-    if (p && w.parties.partyIdOf(p.name.toLowerCase()) !== undefined) partyLeave(w, sid);
-    sendGmState(w, sid);
-  }
-  return true;
 }

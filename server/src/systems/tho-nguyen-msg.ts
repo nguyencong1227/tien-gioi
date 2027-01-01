@@ -5,6 +5,24 @@ import type { LifeFlag, LifeInfo } from "@tien-gioi/shared";
 import { ageFromMy, greyLevelOf, thoMaxAgeOf } from "@tien-gioi/shared";
 import type { Player } from "../schema";
 import type { PlayerCtrl, World } from "../world";
+import { flagMode } from "./flag-mode";
+import { isGmAccount } from "./gm-guard";
+
+/** Người này có được thấy thọ nguyên của mình không (cờ `gm`, mục 145: chỉ tài khoản GM). */
+export function lifeShown(w: World, c: PlayerCtrl): boolean {
+  return w.thoNguyen !== "off" && (!w.thoGmOnly || isGmAccount(w, c));
+}
+
+/** Tuổi người này có trôi không (kèm tóc bạc). Cờ `gm`: chỉ GM ĐÃ chụp và đánh dấu, để trả về bản chụp là hết. */
+export function lifeAges(w: World, c: PlayerCtrl): boolean {
+  return lifeShown(w, c) && (!w.thoGmOnly || c.save.gmUsed === true);
+}
+
+/** `WorldRoom` đặt cờ thọ nguyên của phòng từ env: `THO_NGUYEN=gm` chạy như `show` nhưng chỉ cho tài khoản GM. */
+export function setThoNguyen(w: World, env: NodeJS.ProcessEnv): void {
+  w.thoGmOnly = flagMode(env.THO_NGUYEN) === "gm";
+  w.thoNguyen = w.thoGmOnly ? "show" : lifeFlagFromEnv(env);
+}
 
 /** Dựng tin thọ nguyên từ `ageMy` (phần nghìn năm) + cảnh giới: tuổi hiển thị, thọ tối đa (`null` khi không có), mức tóc bạc. */
 export function lifeInfoOf(ageMy: number, realm: number): LifeInfo {
@@ -21,7 +39,7 @@ export function lifeInfoOf(ageMy: number, realm: number): LifeInfo {
  * So sánh ba số nguyên THÔ với `c.lifeSent` TRƯỚC khi dựng object — tick mà không đổi thì KHÔNG alloc gì (A, #3349).
  */
 export function sendLifeIfChanged(w: World, sid: string, p: Player, c: PlayerCtrl): void {
-  if (w.thoNguyen === "off") return;
+  if (!lifeShown(w, c)) return;
   const age = ageFromMy(c.life.ageMy ?? 0);
   const max = thoMaxAgeOf(p.realm) ?? null;
   const stage = greyLevelOf(age, p.realm);
@@ -39,13 +57,13 @@ export function sendLifeIfChanged(w: World, sid: string, p: Player, c: PlayerCtr
  * Cũng cập nhật `lifeSent` để lượt tick đầu không gửi trùng.
  */
 export function sendLifeNow(w: World, sid: string, p: Player, c: PlayerCtrl): void {
-  if (w.thoNguyen === "off") return;
+  if (!lifeShown(w, c)) return;
   const info = lifeInfoOf(c.life.ageMy ?? 0, p.realm);
   c.lifeSent = info;
   w.events.life(sid, info);
 }
 
-/** Đọc cờ thọ nguyên từ env `THO_NGUYEN` (`off|show|full`); giá trị lạ / trống / viết hoa → chuẩn hoá, lạ thì `off` (mặc định). */
+/** Đọc cờ thọ nguyên từ env `THO_NGUYEN` (`off|show|full`; `gm` xử lý ở `setThoNguyen`); giá trị lạ / trống / viết hoa → chuẩn hoá, lạ thì `off` (mặc định). */
 export function lifeFlagFromEnv(env: NodeJS.ProcessEnv): LifeFlag {
   const v = (env.THO_NGUYEN ?? "").trim().toLowerCase();
   return v === "show" || v === "full" ? v : "off";

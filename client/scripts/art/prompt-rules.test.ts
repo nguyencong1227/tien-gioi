@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { MONSTER_BY_ID, MONSTERS, NPC_BY_ID } from "@tien-gioi/shared";
+import { CLOSED_MAPS, MONSTER_BY_ID, MONSTERS, NPC_BY_ID } from "@tien-gioi/shared";
 import { MAP_STYLES } from "../../src/gfx/map-style";
 import { BOSS_CARDS } from "../../src/boss-card";
 import { MAP_CARDS, MAP_PACK_CARDS, mapCardTarget } from "../../src/map-card";
@@ -164,10 +164,10 @@ describe("luật được GHIM bằng chữ (xoá nhầm một từ khỏi danh 
 });
 
 describe("bảng màu khớp nguồn thật (style.css + MAP_STYLES)", () => {
-  it("21 màu, không trùng id / màu; mỗi màu bằng ĐÚNG giá trị ở nguồn của nó", () => {
-    expect(STYLE_PALETTE).toHaveLength(21);
-    expect(new Set(STYLE_PALETTE.map((c) => c.id)).size).toBe(21);
-    expect(new Set(STYLE_PALETTE.map((c) => c.hex)).size).toBe(21);
+  it("22 màu, không trùng id / màu; mỗi màu bằng ĐÚNG giá trị ở nguồn của nó", () => {
+    expect(STYLE_PALETTE).toHaveLength(22);
+    expect(new Set(STYLE_PALETTE.map((c) => c.id)).size).toBe(22);
+    expect(new Set(STYLE_PALETTE.map((c) => c.hex)).size).toBe(22);
     for (const c of STYLE_PALETTE) {
       expect(c.hex, c.id).toMatch(/^#[0-9a-f]{6}$/);
       if ("css" in c.from) {
@@ -408,13 +408,19 @@ describe("hai lô FLUX (#3222): 11 thẻ bản đồ và 25 thẻ trùm", () => 
     }
   ).packs.art;
 
-  it("cộng với thẻ đang có thì phủ ĐỦ mọi bản đồ có kiểu riêng và mọi trùm", () => {
+  it("cộng với thẻ đang có thì phủ ĐỦ mọi bản đồ ĐÃ MỞ có kiểu riêng và mọi trùm", () => {
     const has = (o: object, ids: (string | undefined)[]) => new Set([...Object.keys(o), ...ids]);
     const m = has(
       { ...MAP_CARDS, ...MAP_PACK_CARDS },
       maps.map((i) => i.mapId),
     );
-    expect([...m].sort()).toEqual(Object.keys(MAP_STYLES).sort());
+    // Bản đồ còn đóng (`CLOSED_MAPS`) chưa vào được nên chưa cần thẻ; gỡ khỏi danh sách đó là ca này đòi thẻ ngay.
+    const closed = new Set(CLOSED_MAPS.map((c) => c.id));
+    expect([...m].filter((id) => !closed.has(id!)).sort()).toEqual(
+      Object.keys(MAP_STYLES)
+        .filter((id) => !closed.has(id))
+        .sort(),
+    );
     const b = has(
       BOSS_CARDS,
       bosses.map((i) => i.bossId),

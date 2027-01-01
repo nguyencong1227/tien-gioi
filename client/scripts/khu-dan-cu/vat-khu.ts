@@ -37,6 +37,7 @@ import { nhaBang, nhaCao, nhaGau, nhaHo, nhaRan, nhaVuon } from "./nha-vung-3.mj
 import { congTroi, dinhBang, dinhBia, kiemDuong, kiemLu, nhaDo, vanCac } from "./nha-vung-4.mjs";
 import { dienTrai, hoiChai, tramNui } from "./nha-vung-5.mjs";
 import { dienCao, hoLo, lauTrong, sanhGau, thapRan } from "./nha-vung-6.mjs";
+import { congGiao, dienGiao, nhaGiao, raoGiaoDoc, raoGiaoNgang } from "./giao-toc.mjs";
 import * as N from "./nha.mjs";
 import { congToc, raoTocDoc, raoTocNgang } from "./ranh-toc.mjs";
 import { congVung, raoDoc, raoNgang } from "./ranh-vung.mjs";
@@ -91,6 +92,14 @@ const veTram = (map: string): typeof ve => {
     cong: (_, p) => congToc(toc, p.rong),
     san_dai: (_, p) => sanDai(p.vung, p.n, p.m),
   };
+};
+/** Trại Giao tộc ở Hàn Giao Lĩnh. */
+const VE_GIAO: typeof ve = {
+  nha_vung: (_, p) => nhaGiao(p),
+  nha_chinh: (_, p) => dienGiao(p),
+  tuong_ngang: (_, p) => raoGiaoNgang(p.n),
+  tuong_doc: (_, p) => raoGiaoDoc(p.n),
+  cong: (_, p) => congGiao(p.rong),
 };
 /** Mảnh theo vùng thay cho mảnh chung cùng tên. */
 const veVung = (map: string): typeof ve => ({
@@ -202,6 +211,7 @@ export function vatKhu(bc: BoCuc): VatKhu[] {
   const bo = {
     ...ve,
     ...(NHA_VUNG[bc.map] ? veVung(bc.map) : TRAM[bc.map] ? veTram(bc.map) : {}),
+    ...(bc.map === "han_giao_linh" ? VE_GIAO : {}),
   };
   const ra: VatKhu[] = [];
   const treo: VatKhu[] = [];

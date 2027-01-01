@@ -106,9 +106,9 @@ try {
   const chon = argOf("--ma", "");
   for (const [ma, bo] of Object.entries(MAU_DON)) {
     if (chon && chon !== ma) continue;
-    for (const ban of ["cu", "moi", "thap"]) {
-      // bản `thap`: bậc đồ hoạ Thấp của game và bộ khung rút gọn
-      const bac = ban === "thap" ? "low" : "high";
+    // `cu`, `cu-thap`: hình do chính game vẽ ở bậc Cao, bậc Thấp (bộ đã nối thì là hình mới); `moi`, `thap`: dán bộ mẫu lên cảnh
+    for (const ban of argOf("--ban", "cu,moi,thap").split(",")) {
+      const bac = ban.endsWith("thap") ? "low" : "high";
       await send("Page.navigate", { url: `http://127.0.0.1:${port}/?skills=mock&n=4&debug=1&khudancu=0&visual=1&scenery=1&diahinh=1&bac=${bac}` }); // prettier-ignore
       const t0 = Date.now();
       for (;;) {
@@ -137,7 +137,7 @@ try {
         const mx = gx - (M ? M / 2 : D / 2), px = mx + D;
         me.x = px; me.y = gy; sc.predX = px; sc.predY = gy; sc.hasMe = true; sc.pending.length = 0;
         sc.state.monsters.clear?.();
-        sc.state.monsters.set("mau", { kind: "${bo.loai}", x: mx, y: gy, angle: 0, hp: 100, maxHp: 100, fx: 0, elite: 0 });
+        sc.state.monsters.set("mau", { kind: "${argOf("--loai", bo.loai)}", x: mx, y: gy, angle: 0, hp: 100, maxHp: 100, fx: 0, elite: 0 });
         const cam = sc.cameras.main; cam.stopFollow(); cam.centerOn(gx, gy - 6);
         window.__q = { mx, gx, gy, px };
         // chờ tờ hình quái và tờ đòn đang có nạp xong
@@ -154,7 +154,7 @@ try {
         const sc = window.__scene, g = sc.game, q = window.__q, P = ${JSON.stringify(phan.map((p) => ({ ...p, url: 0 })))};
         g.loop.sleep();
         let T = sc.time.now + 50;
-        const moi = ${ban !== "cu"}, ma = "${ma}", DON = ${c.don};
+        const moi = ${!ban.startsWith("cu")}, ma = "${ma}", DON = ${c.don};
         if (moi) { sc.melee.play = () => {}; sc.fxMonSlash = () => {}; if (ma.startsWith("DQ")) sc.telegraphs.bolt = () => true; }
         const hinh = P.map((p, i) => sc.add.image(0, 0, "mau" + i).setOrigin(p.neo[0] / p.w, p.neo[1] / p.h).setVisible(false));
         const dat = (i, t, x, y, sau) => { // đoạn i sau t ms
@@ -166,7 +166,7 @@ try {
         const viec = [];
         if (ma === "VQ-09") {
           viec.push([DON - 700, () => sc.room.emit("fx", { kind: "warn", shape: "line", x: q.mx, y: q.gy, r: 280, w: 56, angle: 0, ms: 700 })]);
-          viec.push([DON, () => { const m = sc.state.monsters.get("mau"); m.x = q.mx + 280; sc.room.emit("fx", { kind: "mslash", by: "mau", x: m.x, y: m.y, angle: 0 }); }]);
+          viec.push([DON, () => { const m = sc.state.monsters.get("mau"); m.x = q.mx + 280; sc.room.emit("fx", { kind: "mslash", by: "mau", x: m.x, y: m.y, angle: 0 }); if (!moi) sc.room.emit("dmg", { target: sc.sid, toPlayer: true, x: q.px, y: q.gy - 20, amount: 21, crit: false }); }]);
         } else if (ma.startsWith("DQ")) {
           viec.push([DON, () => { if (ma0?.motion) ma0.motion.markAttack(sc.time.now); sc.room.emit("fx", { kind: "bolt", x: q.mx, y: q.gy, angle: 0, speed: V, range: 320, element: "${bo.he === "hoa" ? "hoa" : "thuy"}" }); }]);
           viec.push([DON + XA / V * 1000, () => sc.telegraphs.boltHit(q.px, q.gy, sc.time.now)]);

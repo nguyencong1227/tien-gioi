@@ -57,7 +57,7 @@ export function dropLoot(w: World, mc: MonsterCtrl, x: number, y: number) {
     ? [...rollDrops(mc.def.id, Math.random, mult), ...rollDrops(mc.def.id, Math.random, mult)]
     : rollDrops(mc.def.id, Math.random, mult);
   for (const d of drops) {
-    if (eggLocked(w, d.itemId)) continue;
+    if (eggLocked(w, d.itemId, oc)) continue;
     const a = rand(0, Math.PI * 2),
       r = rand(0, 16);
     const id = spawnLoot(w, d.itemId, d.qty, x + Math.cos(a) * r, y + Math.sin(a) * r, owner);

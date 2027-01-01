@@ -23,6 +23,8 @@ import type { Player } from "../schema";
 import type { PlayerCtrl, World } from "../world";
 import { fighting } from "./ambush";
 import { giveItem } from "./inventory";
+import { kyNgoFor } from "./ky-ngo-for";
+import { gmEnter } from "./gm-prepare";
 import { eggLocked } from "./linh-thu";
 import { byId } from "./lookup";
 import { placeMonster } from "./monster-place";
@@ -54,6 +56,10 @@ export interface KyNgoRuntime {
   random: () => number;
   /** Cờ `DOAT_XA`: chỉ số thức hải được cộng và dùng. */
   stats?: boolean;
+  /** Khung của tài khoản GM khi có cờ đặt `gm` (mục 145). */
+  gm?: KyNgoRuntime;
+  /** Người thường không có khung nào. */
+  gmOnly?: boolean;
 }
 
 /** Phần lưu cùng nhân vật. */
@@ -235,7 +241,7 @@ export function pickKyNgo(
 const NO_STATS: Record<ChiSoThucHai, number> = { thanThuc: 0, daoTam: 0 };
 
 const statsOf = (w: World, p: Player, c: PlayerCtrl) =>
-  w.kyNgo?.stats ? thucHaiTotals(p, c) : NO_STATS;
+  kyNgoFor(w, c)?.stats ? thucHaiTotals(p, c) : NO_STATS;
 
 /** Chữ gửi cho chủ, lọc theo tổng chỉ số thức hải (cờ tắt: coi như 0). */
 export function kyNgoOfferMsg(e: SuKienKyNgo, stats = NO_STATS): NonNullable<KyNgoOfferMsg> {
@@ -317,7 +323,7 @@ export function kyNgoLeave(w: World, sid: string): void {
 
 /** Gọi mỗi tick cho mỗi người đang chơi (đường nóng: khi chưa đến hạn chỉ so hai số). */
 export function tickKyNgo(w: World, sid: string, p: Player, c: PlayerCtrl): void {
-  const rt = w.kyNgo;
+  const rt = kyNgoFor(w, c);
   if (rt === null) return;
   const k = ctrlOf(w, sid, c);
   if (k.mem.weakUntil !== undefined && c.life.playMs >= k.mem.weakUntil) {
@@ -363,9 +369,9 @@ export function tickKyNgo(w: World, sid: string, p: Player, c: PlayerCtrl): void
  * Mở ngay một hộp kỳ ngộ cho GM (mục 141): bỏ qua nhịp và hồi chiêu, vẫn giữ điều kiện an toàn. Trả lý do từ chối, `null` = đã mở.
  */
 export function forceKyNgo(w: World, sid: string, eventId?: string): string | null {
-  const rt = w.kyNgo;
   const p = w.state.players.get(sid);
   const c = w.ctrl.get(sid);
+  const rt = c ? kyNgoFor(w, c) : null;
   if (rt === null || !p || !c) return "Kỳ ngộ đang tắt.";
   const k = ctrlOf(w, sid, c);
   if (k.offer || k.fight) return "Đang có kỳ ngộ.";
@@ -402,13 +408,33 @@ export function onKyNgoChoose(w: World, sid: string, m: unknown): void {
   const c = w.ctrl.get(sid);
   const p = w.state.players.get(sid);
   const k = c?.kyNgo;
-  if (!w.kyNgo || !c || !p || !k?.offer || w.ghosts.has(sid)) return;
+  const rt = c ? kyNgoFor(w, c) : null;
+  if (!rt || !c || !p || !k?.offer || w.ghosts.has(sid)) return;
   if (k.mem.life !== c.lifeId || interrupted(w, sid, p, c, k.offer.openedAt))
     return close(w, sid, k);
   const { eventId, choiceId } = (m ?? {}) as Record<string, unknown>;
   const { event } = k.offer;
   if (eventId !== event.id) return;
   if (!kyNgoOfferMsg(event, statsOf(w, p, c)).choices.some((ch) => ch.id === choiceId)) return;
+  // Sự kiện chỉ GM có (hoặc đụng chỉ số thức hải) là dùng tính năng mở bằng `gm`: chụp trước (mục 145)
+  const viaGm =
+    w.kyNgo!.gm === rt &&
+    (!w.kyNgo!.events.includes(event) || outcomes(event).some((o) => o.stat !== undefined));
+  if (!viaGm) return choose(w, sid, p, c, k, event, String(choiceId));
+  gmEnter(w, sid, c, () => {
+    if (k.offer?.event === event) choose(w, sid, p, c, k, event, String(choiceId));
+  });
+}
+
+function choose(
+  w: World,
+  sid: string,
+  p: Player,
+  c: PlayerCtrl,
+  k: KyNgoCtrl,
+  event: SuKienKyNgo,
+  choiceId: string,
+): void {
   const choice = event.choices.find((ch) => ch.id === choiceId)!;
   close(w, sid, k);
   if (event.oncePerLife && !k.mem.done.includes(event.id)) k.mem.done.push(event.id);
@@ -435,7 +461,7 @@ function grant(
   if (
     out.itemId &&
     byId(ITEM_BY_ID, out.itemId) &&
-    !eggLocked(w, out.itemId) &&
+    !eggLocked(w, out.itemId, c) &&
     giveItem(w, sid, out.itemId, 1) > 0
   )
     w.events.toast(sid, { text: "Túi đầy, vật phẩm đã mất.", tone: "bad" });

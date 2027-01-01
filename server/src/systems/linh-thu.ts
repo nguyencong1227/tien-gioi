@@ -18,6 +18,8 @@ import {
   type LinhThuRecord,
 } from "@tien-gioi/shared";
 import type { PlayerCtrl, World } from "../world";
+import { isGmAccount } from "./gm-guard";
+import { gmEnter } from "./gm-prepare";
 import { exchangeItems, giveItem, sendInv } from "./inventory";
 import { removeLoot } from "./loot";
 
@@ -27,6 +29,8 @@ export interface LinhThuRuntime {
   now: () => number;
   /** Lần nhặt giúp kế tiếp (`w.now`). */
   pickupAt: number;
+  /** Cờ `LINH_THU=gm` (mục 145): chỉ tài khoản GM. */
+  gmOnly?: boolean;
 }
 
 /** Nhịp nhặt giúp (ms). */
@@ -34,9 +38,15 @@ export const LINH_THU_PICKUP_MS = 500;
 
 const EGGS: ReadonlySet<string> = new Set(LINH_THU.map((d) => d.eggItemId));
 
-/** Cờ tắt thì không phát trứng (rơi, bán, kỳ ngộ): người chơi sẽ cầm món không dùng được. */
-export function eggLocked(w: World, itemId: string): boolean {
-  return !w.linhThu && EGGS.has(itemId);
+/**
+ * Cờ tắt (với người này) thì không phát trứng (rơi, bán, kỳ ngộ): người chơi sẽ cầm món không dùng được.
+ * Cờ `gm`: chỉ GM ĐÃ chụp và đánh dấu mới nhận, để trứng không vào túi trước bản chụp.
+ */
+export function eggLocked(w: World, itemId: string, c?: PlayerCtrl): boolean {
+  if (!EGGS.has(itemId)) return false;
+  const rt = w.linhThu;
+  if (!rt) return true;
+  return rt.gmOnly === true && !(c && isGmAccount(w, c) && c.save.gmUsed === true);
 }
 
 /** Hệ số nhân của buff `perk` (1 = không có). Chỉ tu vi, hồi phục, rơi đồ: không đụng sát thương. */
@@ -72,6 +82,8 @@ export function applyLinhThu(w: World, sid: string): void {
   const c = w.ctrl.get(sid);
   const p = w.state.players.get(sid);
   if (!rt || !c || !p) return;
+  // Cờ `gm`: chỉ GM đang trong lượt thử (đã đánh dấu); trả về bản chụp rồi thì không còn thú đi theo
+  if (rt.gmOnly && !(isGmAccount(w, c) && c.save.gmUsed === true)) return;
   follow(c, p, sanitizeLinhThu(c.save.linhThu, rt.kinds, rt.now()), rt.kinds);
 }
 
@@ -86,6 +98,14 @@ function follow(
 }
 
 export function onLinhThu(w: World, sid: string, raw: unknown): void {
+  const c = w.ctrl.get(sid);
+  if (!w.linhThu?.gmOnly) return handle(w, sid, raw);
+  if (!c || !isGmAccount(w, c)) return; // người thường: y như cờ tắt
+  if (parseLinhThuRequest(raw)?.op === "state") return handle(w, sid, raw);
+  gmEnter(w, sid, c, () => handle(w, sid, raw));
+}
+
+function handle(w: World, sid: string, raw: unknown): void {
   const msg = parseLinhThuRequest(raw);
   const c = w.ctrl.get(sid);
   const p = w.state.players.get(sid);
