@@ -2969,6 +2969,15 @@
           "co_goc": [154, 262],
           "so_khung": 6,
           "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "chuẩn mục 139: hơi lạnh phụt, tinh thể băng mọc rạp theo gió",
+          "anh": "CT-127/U.png",
+          "chu_thich": "Hơi lạnh hút về rồi phụt ra, đất đóng băng sẫm, tinh thể băng to nhỏ mọc rạp theo luồng gió, bụi tuyết cuộn ở đầu sóng, rồi băng gãy vụn",
+          "co_goc": [154, 262],
+          "so_khung": 9,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -2999,6 +3008,15 @@
           "co_goc": [204, 204],
           "so_khung": 6,
           "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "chuẩn mục 139: năm vòi rồng tuyết",
+          "anh": "CT-129/U.png",
+          "chu_thich": "Tuyết bị hút xoáy về năm chỗ, tiếng ngâm bật lên thành năm vòi rồng tuyết cao thấp khác nhau trôi quanh thân, cuốn theo mảnh băng rồi rã",
+          "co_goc": [204, 204],
+          "so_khung": 9,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -3038,6 +3056,15 @@
           "co_goc": [206, 206],
           "so_khung": 7,
           "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "chuẩn mục 139: sáu võ sĩ bị đóng băng",
+          "anh": "CT-130/U.png",
+          "chu_thich": "Giá lạnh bò trên đất, băng dâng lên nhốt bóng sáu võ sĩ giơ thương, khối băng đông cứng rồi vỡ tung, mảnh băng rơi (vẽ nửa cỡ)",
+          "co_goc": [206, 206],
+          "so_khung": 7,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -3113,6 +3140,15 @@
           "co_goc": [242, 242],
           "so_khung": 5,
           "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "chuẩn mục 139: vây buồm hổ phách rẽ xoáy nước ngọc",
+          "anh": "CT-135/U.png",
+          "chu_thich": "Chóp vây nhô lên giữa nước gợn, xoáy nước ngọc dâng kín vành, năm vây buồm hổ phách rẽ nước đuổi nhau, bọt tung, rồi lặn xuống (vẽ nửa cỡ)",
+          "co_goc": [242, 242],
+          "so_khung": 7,
+          "ngay": "2027-01-02"
         }
       ]
     },
