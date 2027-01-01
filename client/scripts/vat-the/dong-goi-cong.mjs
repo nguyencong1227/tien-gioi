@@ -21,11 +21,8 @@ export function nutPNG() {
   s.data.set(m.data);
   return s.toPNG();
 }
-export const MON_FX_MA = [
-  ...Array.from({ length: 8 }, (_, i) => `DQ-0${i + 1}`),
-  // VQ-05 (đuôi hạt) đã thay bằng VQ-10, xem `dong-goi-don-quai.mjs`
-  ...[1, 2, 3, 4, 6, 7].map((i) => `VQ-0${i}`),
-];
+/** Đạn theo hệ; đòn gần và đạn riêng xuất ở `dong-goi-don-quai.mjs`. */
+export const MON_FX_MA = Array.from({ length: 8 }, (_, i) => `DQ-0${i + 1}`);
 export const BOSS_MOMENT_DIR = fileURLToPath(
   new URL("../../public/assets/boss-moment/", import.meta.url),
 );

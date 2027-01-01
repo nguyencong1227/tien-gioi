@@ -1,4 +1,4 @@
-// ĐÒN QUÁI THƯỜNG, bộ vẽ lại (QUYET_DINH_M3 mục 139): sáu bộ ĐÃ DUYỆT (mục 144). `dong-goi-don-quai.mjs` xuất VQ-08, 10, 11 vào game; bộ khác chưa nối. Mỗi bộ đủ ba nhịp: vận / ra đòn có hướng, trúng đòn có mảnh vụn, dư chấn rồi tan.
+// ĐÒN QUÁI THƯỜNG, bộ vẽ lại (QUYET_DINH_M3 mục 139): sáu bộ ĐÃ DUYỆT (mục 144). `dong-goi-don-quai.mjs` xuất cả sáu vào game. Mỗi bộ đủ ba nhịp: vận / ra đòn có hướng, trúng đòn có mảnh vụn, dư chấn rồi tan.
 // Vẽ hướng sang phải. `xoay` = hình quay theo hướng đánh; đòn nằm trên MẶT ĐẤT (giáng, vũng độc, nổ lửa) không quay, chỉ đặt vào chỗ trúng.
 // Hình không nói dối: đòn gần không có điểm nào vượt `tam` = tầm đánh của loài + bán kính người; đầu đạn gói trong bán kính trúng của máy chủ.
 import { bam, cong, cung, doi, em, kep, khuc, mang, net, nhieu } from "../hieu-ung/but.mjs";
@@ -13,6 +13,9 @@ export const MAU = {
   moc: [0xf8ffe0, 0xc8f080, 0x70b848, 0x386c28, 0x14300c],
   thuy: [0xffffff, 0xc0ecff, 0x50a8f0, 0x2058b0, 0x0c1c48],
   hoa: [0xfffbe0, 0xffe070, 0xff9030, 0xd83818, 0x581008],
+  bang: [0xffffff, 0xd8f8ff, 0x8cd8f0, 0x4484b8, 0x142c50],
+  phong: [0xffffff, 0xe0fff0, 0x90e0c0, 0x3c8c84, 0x123c40],
+  am: [0xfff0ff, 0xe8a8ff, 0xa850e0, 0x602098, 0x240838],
   doc: [0xf6ffe0, 0xb8f890, 0x4cc878, 0x1c7c68, 0x0c303c],
   tim: [0xfff0ff, 0xe8a8ff, 0xa850e0, 0x602098, 0x240838],
 };
@@ -20,12 +23,12 @@ const DAT = [0xe8d0a8, 0xb89468, 0x7c5c3c, 0x443020];
 const KHOI = [0xfff4e0, 0xe4d4bc, 0xb8a48c];
 
 /** Nét lực: viền tối, thân hai sắc, lõi sáng; `mo` độ đục. */
-const luc = (m, ds, rong, P, mo = 1) =>
+export const luc = (m, ds, rong, P, mo = 1) =>
   net(m, ds, rong, [[0.72, P[0], 255], [0.46, P[1], 255], [0.22, P[2], 255], [0.07, P[3], 255], [0, P[4], 235]], mo); // prettier-ignore
 /** Quầng mờ quanh một nét: ánh sáng hắt ra không khí. */
-const quang = (m, ds, rong, c, a = 70) => net(m, ds, rong, [[0.45, c, a], [0, c, a * 0.45]]); // prettier-ignore
+export const quang = (m, ds, rong, c, a = 70) => net(m, ds, rong, [[0.45, c, a], [0, c, a * 0.45]]); // prettier-ignore
 /** Mảnh vụn nhọn bay theo `g`. */
-const manh = (m, x, y, g, L, r, P, a = 255) =>
+export const manh = (m, x, y, g, L, r, P, a = 255) =>
   mang(
     m,
     [[...doi(x, y, g, L), 1], doi(x, y, g + PI / 2, r), [...doi(x, y, g + PI, L * 0.6), 1], doi(x, y, g - PI / 2, r)],
@@ -35,7 +38,7 @@ const manh = (m, x, y, g, L, r, P, a = 255) =>
     0.8,
   ); // prettier-ignore
 /** Cụm khói / bụi tròn mép gồ ghề, sáng ở trên. */
-const bui = (m, x, y, r, a, hat, C = KHOI) =>
+export const bui = (m, x, y, r, a, hat, C = KHOI) =>
   m.to((u, v) => {
     const h = nhieu(u / 2.6 + hat * 9, v / 2.6, hat);
     const d = hypot(u - x, (v - y) * 1.15) / r + (h - 0.5) * 0.5;
@@ -43,7 +46,7 @@ const bui = (m, x, y, r, a, hat, C = KHOI) =>
     return [(v - y) / r + h * 0.7 < 0.05 ? C[0] : d < 0.72 ? C[1] : C[2], a * (d > 0.8 ? 0.6 : 1)];
   });
 /** Hòn đá bay. */
-const hon = (m, x, y, r, g, a = 255, C = DAT) =>
+export const hon = (m, x, y, r, g, a = 255, C = DAT) =>
   mang(
     m,
     [0, 1, 2, 3, 4].map((i) => [...doi(x, y, g + (i * TAU) / 5, r * (0.8 + 0.35 * bam(i, 5))), 1]),
@@ -53,7 +56,7 @@ const hon = (m, x, y, r, g, a = 255, C = DAT) =>
     0.8,
   ); // prettier-ignore
 /** Chớp trúng đòn: sao nhọn lệch cánh, không đối xứng. */
-const chop = (m, x, y, R, n, P, g0 = 0.3, a = 255) =>
+export const chop = (m, x, y, R, n, P, g0 = 0.3, a = 255) =>
   m.to((u, v) => {
     const g = atan2(v - y, u - x);
     const i = floor((((g - g0) / TAU + 2) % 1) * n);
@@ -63,7 +66,7 @@ const chop = (m, x, y, R, n, P, g0 = 0.3, a = 255) =>
     return d > 1 ? null : [d < 0.5 ? P[0] : d < 0.78 ? P[1] : P[2], a];
   });
 /** Giọt độc: đầu tròn, đuôi nhọn ngược hướng bay. */
-const giotDoc = (m, x, y, g, r, P, a = 255) =>
+export const giotDoc = (m, x, y, g, r, P, a = 255) =>
   net(m, [doi(x, y, g + PI, r * 2.8), [x, y]], (t) => 0.4 + t * t * r, [[0.7, P[0], a], [0.4, P[2], a], [0, P[4], a]]); // prettier-ignore
 
 /** Nhiễu lặp lại sau `n` ô theo chiều ngang: lửa cuộn khép vòng. */
@@ -239,9 +242,11 @@ function soiLao(m, k, { X, Y, P, thap }) {
 /** Hàm sói bản lề ở phía sau, há rồi táp sập vào người trúng: chỉ hiện khi máy chủ báo trúng, không táp vào chỗ trống. */
 function soiTap(m, c, { X, Y, P }) {
   const [hx, hy] = [X - 26, Y];
-  const ha = [0.68, 0.2, 0.1, 0.12, 0.2, 0.34, 0.5][c];
+  const ha = [0.46, 0.2, 0.1, 0.12, 0.2, 0.34, 0.5][c];
   const mo = [1, 1, 1, 0.95, 0.7, 0.45, 0.22][c];
   if (c === 1) chop(m, hx + 28, hy, 24, 10, P, 0.1);
+  // hai hàm vẽ riêng rồi viền tối cả khối: nền cỏ sáng nuốt mất viền trắng
+  const n = moi(m.w, m.h);
   for (const s of [-1, 1]) {
     const g = s * ha;
     const L = s < 0 ? 44 : 38;
@@ -254,26 +259,31 @@ function soiTap(m, c, { X, Y, P }) {
       40,
     );
     quang(m, ds, () => 6, P[2], 70 * mo);
-    luc(m, ds, (t) => 3.6 * sin(PI * (0.12 + t * 0.8)) ** 0.6, P, mo);
+    luc(n, ds, (t) => 3.6 * sin(PI * (0.12 + t * 0.8)) ** 0.6, P);
     // răng: nanh dài gần mũi, răng hàm ngắn dần về sau
     [0.34, 0.5, 0.64, 0.82, 0.94].forEach((t, i) => {
       const [u, v] = ds[round(t * 40)];
       const R = [5, 6, 7, 14, 6][i];
       const h = g - (s * PI) / 2;
       mang(
-        m,
+        n,
         [
           [...doi(u, v, g, 2.7), 1],
           [...doi(...doi(u, v, h, R), g, -1.5), 1],
           [...doi(u, v, g, -2.7), 1],
         ],
         (a) => (a < u ? P[0] : P[1]),
-        P[4],
-        255 * mo,
+        null,
+        255,
         0.8,
       );
     });
   }
+  const o = moi(m.w, m.h);
+  vien(o, n, P[4]);
+  for (let i = 0; i < o.data.length; i += 4)
+    if (o.data[i + 3])
+      m.phu((i / 4) % m.w, floor(i / 4 / m.w), (o.data[i] << 16) | (o.data[i + 1] << 8) | o.data[i + 2], o.data[i + 3] * mo); // prettier-ignore
   if (c > 0)
     for (let i = 0; i < 10; i++) {
       const q = (c - 1) / 6;
@@ -417,7 +427,7 @@ function docTrung(m, k, { X, Y, P }) {
 function hatChich(m, k, { X, Y, tam }) {
   const N = MAU.tim;
   const dx = X + tam - 16;
-  const ds = cong([X + 3, Y - 17], [X + 10, Y - 35], [dx - 4, Y - 33], [dx, Y], 70);
+  const ds = cong([X + 3, Y - 15], [X + 10, Y - 29], [dx - 3, Y - 28], [dx, Y], 70);
   const dau = [0.16, 0.5, 1, 1, 1][k];
   if (dau) {
     const duoi = [0, 0, 0.12, 0.46, 0.74][k];
