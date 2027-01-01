@@ -90,7 +90,7 @@ function phut(m, k, { X, Y }) {
   if (k === 0) chop(m, X + 2, Y, 13, 7, 0.2);
   for (let i = 0; i < 7; i++) {
     const g = (i - 3) * 0.26 + (bam(i, 5) - 0.5) * 0.2;
-    const [x, y] = doi(X, Y, g, 6 + 26 * em(-0.2, 1, q) * (0.55 + bam(i, 6) * 0.5));
+    const [x, y] = doi(X, Y, g, 6 + 23 * em(-0.2, 1, q) * (0.55 + bam(i, 6) * 0.5));
     giot(m, x, y, g, 1.5 - q * 0.6, i % 2 ? P : Q, 255 * kep((1 - q) * 2.4 + 0.2));
   }
 }
