@@ -182,3 +182,12 @@ E1 linh trùng lột xác | E2 hóa thân làm việc vặt | E3 vay công lực
 
 - **T36** Tư chất kém có đường riêng: linh căn tạp lên chậm hơn chút nhưng học được chiêu của nhiều hệ → linh căn · vừa · đúng luật "không ai sinh ra đã thua trong PK" (mục 133) · nối việc thiết kế linh căn.
 - **G19** Tiểu giới là nhánh: giới nhỏ có thể khô héo hoặc nở thêm theo việc người chơi làm, đổi lượng linh khí và quái ở đó → giới vực · lớn · không được xoá tiến độ ai · mới.
+
+## Phần 3: truyện trong bảng xếp hạng và truyện thêm
+
+### 苟在初圣魔门当人材 (Nằm im ở ma môn làm "nhân tài")
+
+Đọc được: hỏi đáp Qidian, bách khoa, bài Zhihu (chết thì làm lại từ lúc nhập môn, mỗi lần chỉ được mang theo một thứ: hoặc thiên phú mới, hoặc tu vi / bảo vật; số lần hữu hạn; tông môn coi đệ tử là tài nguyên, trả bằng điểm cống hiến).
+
+- **K12** Mang theo một thứ: khi đầu thai chọn một trong vài "di vật" (một công pháp đã thạo, một mối quan hệ NPC, một danh hiệu) → luân hồi · vừa · đụng luật phần giữ lại sau khi chết, cần người dùng chốt; không mang sức mạnh PK · gần K2.
+- **M10** Hợp đồng nhập tông ghi rõ quyền lợi và nghĩa vụ, đổi tông có thời gian chờ và lời đồn đi theo → tông môn, Đạo tâm · nhỏ · không · mới.
