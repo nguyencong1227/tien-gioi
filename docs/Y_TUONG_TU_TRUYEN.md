@@ -67,3 +67,12 @@ E1 linh trùng lột xác | E2 hóa thân làm việc vặt | E3 vay công lực
 - **T20** Bộ bí thuật rải rác: mỗi kiếp tìm được một phần, chân linh nhớ; đủ bộ mở một chiêu hoặc hiệu ứng riêng → công pháp, luân hồi · lớn · không cộng dồn chỉ số (giữ PK công bằng) · gần K2.
 - **N15** Vùng cấm tuế nguyệt: càng ở lâu càng suy yếu, đổi lại quái và đồ hiếm; phải canh giờ mà rút → bản đồ, \`weakenMs\` · vừa · không bào thọ nguyên thật, chỉ suy yếu có hạn · mới.
 - **T21** Ngũ phủ: trong một cảnh giới mở dần năm "cung" theo ngũ hành, người chơi chọn thứ tự; mỗi cung cho một lợi ích nhỏ theo hệ → tầng tu vi, chiêu hệ · vừa · cân bằng hệ · khác T1.
+
+### 玄鉴仙族 (Huyền Giám Tiên Tộc)
+
+Đọc được: trang hỏi đáp Qidian, wiki và bài phân tích của người đọc (gia tộc tu tiên; đạo cơ quyết định đạo thống; thần thông thăng từ đạo cơ, đủ năm mới xét Kim Đan; quả vị hữu hạn, có chính vị và vị phụ, có thể đoạt hoặc mượn).
+
+- **T22** Đạo cơ chọn hệ: lúc Trúc Cơ chọn một loại đạo cơ, từ đó chiêu cùng đạo thống mạnh hơn chút và mở thần thông riêng; đổi được nhưng tốn công → đột phá, chiêu · lớn · giữ mức chênh nhỏ để PK công bằng · khác T2.
+- **T23** Đủ N thần thông mới được thử đột phá lớn: thần thông lấy từ nhiều nguồn (bí cảnh, trùm, kỳ ngộ) → đột phá · vừa · không khoá người chơi ít giờ · gần T5.
+- **K10** Gia phả kiếp: bảng ghi mỗi kiếp sống được bao lâu, làm được gì, chết vì sao; đời sau đọc được → luân hồi, giao diện · nhỏ · không · bổ sung cho K1.
+- **D10** Chức vị "mượn": khi người giữ danh vị vắng lâu, người khác được giữ tạm, trả lại khi chủ về → thành tựu, danh hiệu toàn máy chủ · vừa · không cộng sức PK · nối D5.
