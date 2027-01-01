@@ -106,23 +106,23 @@ export const LAO_HO = {
   ho: {
     ten: "Hổ vồ", loai: "ho", cac_he: ["none", "kim"],
     manh: {
-      vet: { w: 88, h: 48, neo: [82, 33], khung: 1, mau: true, ve: hoVet },
-      dap: { w: 52, h: 42, neo: [24, 27], khung: 4, ve: hoDap },
+      vet: { w: 88, h: 48, neo: [83, 34], khung: 1, mau: true, ve: hoVet },
+      dap: { w: 43, h: 28, neo: [22, 16], khung: 4, ve: hoDap },
     },
   },
   cao: {
     ten: "Hồ lướt", loai: "ngan_ho", cac_he: ["moc", "hoa"],
     manh: {
-      luot: { w: 90, h: 18, neo: [86, 10], khung: 1, mau: true, ve: hoLuot },
-      lua: { w: 20, h: 30, neo: [11, 24], khung: 6, mau: true, ve: hoLua },
+      luot: { w: 93, h: 15, neo: [86, 8], khung: 1, mau: true, ve: hoLuot },
+      lua: { w: 18, h: 31, neo: [9, 23], khung: 6, mau: true, ve: hoLua },
     },
   },
   man: {
     ten: "Mãng trườn", loai: "thanh_lan_mang", cac_he: ["thuy"],
     manh: {
-      ranh: { w: 40, h: 20, neo: [0, 14], khung: 1, ve: manRanh },
-      nuoc: { w: 36, h: 30, neo: [18, 24], khung: 6, mau: true, ve: manNuoc },
-      mui: { w: 54, h: 42, neo: [48, 21], khung: 1, mau: true, ve: manMui },
+      ranh: { w: 40, h: 21, neo: [0, 14], khung: 1, ve: manRanh },
+      nuoc: { w: 46, h: 28, neo: [23, 23], khung: 6, mau: true, ve: manNuoc },
+      mui: { w: 53, h: 40, neo: [47, 20], khung: 1, mau: true, ve: manMui },
     },
   },
 }; // prettier-ignore

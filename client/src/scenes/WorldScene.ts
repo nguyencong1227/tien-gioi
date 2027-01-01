@@ -96,7 +96,13 @@ import {
 import { chargePath, GHOST_TINT } from "../gfx/mon-fx/charge-art";
 import { ChargeLayer } from "../gfx/mon-fx/charge-layer";
 import { MeleeLayer } from "../gfx/mon-fx/melee-layer";
-import { chargePart, meleeShift, MON_SLASH_SCALE, monSlash } from "../gfx/mon-fx/mon-fx-art";
+import {
+  chargeMain,
+  chargePart,
+  meleeShift,
+  MON_SLASH_SCALE,
+  monSlash,
+} from "../gfx/mon-fx/mon-fx-art";
 import { MonFxStore } from "../gfx/mon-fx/mon-fx-store";
 import { GATE_MAP, GATE_NPC } from "../gfx/dungeon-gate/gate-art";
 import { HALO_Y, haloArt, QUEST_ART, QUEST_MARK_Y, type MarkArt } from "../gfx/mark/mark-art";
@@ -7142,11 +7148,10 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Tin `dmg`: chữ bay + âm thanh, và đánh dấu "bị đánh" cho quái / người chơi bị trúng (hoạt ảnh bị đánh, M5.2 #328). */
-  /** Sói LAO (mục 139): máy chủ dời quái thẳng tới cuối đường rồi mới báo đòn, nên chỗ hình đang đứng chính là chỗ xuất phát. `false` = đòn gần thường. */
+  /** Quái LAO (mục 139): máy chủ dời quái thẳng tới cuối đường rồi mới báo đòn, nên chỗ hình đang đứng chính là chỗ xuất phát. `false` = đòn gần thường. */
   private playCharge(e: Entity, x: number, y: number, angle: number): boolean {
     const kind = e.monKind;
-    if (!kind || getQuality().reducedMotion || !this.monFx.ready(chargePart(kind, "gio")))
-      return false;
+    if (!kind || getQuality().reducedMotion || !this.monFx.ready(chargeMain(kind))) return false;
     const path = chargePath(e.root.x, e.root.y, x, y, angle);
     if (!path) return false;
     const s = e.sprite;
@@ -7169,11 +7174,11 @@ export class WorldScene extends Phaser.Scene {
     return true;
   }
 
-  /** Người ở (`x`, `y`) vừa trúng đòn: nếu do cú lao vừa vẽ thì hàm sói táp vào đúng chỗ đó. */
+  /** Người ở (`x`, `y`) vừa trúng đòn: nếu do cú lao vừa vẽ thì hàm sói táp, vuốt hổ cào... vào đúng chỗ đó. */
   private playChargeBite(x: number, y: number) {
     const hit = this.charge.hit(x, y, this.time.now);
     const bite = hit && this.monFx.bite(hit.kind);
-    if (bite) this.melee.play(bite.key, x, y, hit.angle, this.time.now, 0, bite.art);
+    if (bite) this.melee.play(bite.key, x, y, hit.angle, this.time.now, bite.shift, bite.art);
   }
 
   private onDmg(m: DmgMsg) {

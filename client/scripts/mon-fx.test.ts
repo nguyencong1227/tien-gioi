@@ -23,6 +23,7 @@ import {
   BOLT_OWN,
   BOLT_FILE,
   BOLT_LOW,
+  chargeHitShift,
   elementBolt,
   flyFrame,
   hitFrame,
@@ -39,7 +40,7 @@ import {
   partBytes,
   partsOfKind,
 } from "../src/gfx/mon-fx/mon-fx-art";
-import { BITE_ART_LOW } from "../src/gfx/mon-fx/charge-art";
+import { BITE_ART_LOW, CHARGE_STYLES } from "../src/gfx/mon-fx/charge-art";
 import { MON_FX_CAP, MonFxStore } from "../src/gfx/mon-fx/mon-fx-store";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
@@ -54,9 +55,12 @@ describe("đòn quái thường: dữ liệu (#2942)", () => {
     const dir = path.join(ROOT, "client/public/assets/mon-fx");
     const lao = { ...toLao(), ...toDan() } as Record<string, { toPNG(): Buffer }>;
     const parts = [
-      ...["lang", ...Object.keys(BOLT_OWN)]
-        .flatMap((k) => partsOfKind(k))
-        .filter((p) => p.sheet in lao),
+      ...new Map(
+        [...Object.values(CHARGE_STYLES).map((d) => d.kinds[0]!), ...Object.keys(BOLT_OWN)]
+          .flatMap((k) => partsOfKind(k))
+          .filter((p) => p.sheet in lao)
+          .map((p) => [p.sheet, p]),
+      ).values(),
       ...HE.flatMap((e) => [elementBolt(e)!.fly, elementBolt(e)!.hit]),
       ...Object.values(MELEE_SHEETS).map((s) => meleePart(s.kinds[0])!),
     ];
@@ -314,13 +318,19 @@ describe("MonFxStore: nạp theo loài đang có mặt", () => {
     for (const k of ["lang", "huyet_anh", "ho_van"]) g.store.want(k);
     await xong();
     const p = meleePart("ho_van", true)!;
-    // sói: đường lao không có bụi to, hàm táp ba khung
-    expect(g.urls.map((u) => path.basename(u, ".png")).sort()).toEqual(["dq-04", "dq-04-trung", "vq-08", "vq-09", "vq-09-bui-nho", "vq-09-cao", "vq-09-gio", "vq-15"]); // prettier-ignore
+    // đường lao không có bụi to, không có tờ đáp của hổ; hàm táp ba khung
+    expect(g.urls.map((u) => path.basename(u, ".png")).sort()).toEqual(["dq-04", "dq-04-trung", "lao-ho-vet", "vq-08", "vq-09", "vq-09-bui-nho", "vq-09-cao", "vq-09-gio", "vq-15"]); // prettier-ignore
     expect(g.tex.get("mf:vq-09:none:thap")).toEqual([0, 1, 5].map((f) => f * 62));
-    expect(g.store.bite("lang")).toEqual({ key: "mf:vq-09:none:thap", art: BITE_ART_LOW });
+    expect(g.store.bite("lang")).toEqual({
+      key: "mf:vq-09:none:thap",
+      art: BITE_ART_LOW,
+      shift: 0,
+    });
     expect([g.store.bite("han_lang"), g.store.bite("ho"), g.store.bite(undefined)]).toEqual([null, null, null]); // prettier-ignore
     expect(g.tex.get(p.key)).toEqual([1, 2, 4, 6].map((f) => (8 + f) * 52));
     expect(g.store.melee("ho_van")).toEqual({ key: p.key, art: meleeArt("ho_van", true) });
+    // hổ trúng cú vồ: tờ cào sẵn có, dời về đúng người
+    expect(g.store.bite("ho_van")).toEqual({ key: p.key, art: meleeArt("ho_van", true), shift: chargeHitShift("ho_van") }); // prettier-ignore
     expect(g.store.melee("lang")!.art).toEqual(meleeArt("lang", true));
     expect(g.store.melee("huyet_anh")).toBeNull();
     g.store.want("huyet_nguyet_lang"); // hệ hoả: hàng thứ ba của tờ táp và tờ gió

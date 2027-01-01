@@ -7,10 +7,10 @@ import { MONSTER_BY_ID, PLAYER_RADIUS, SKILLS } from "@tien-gioi/shared";
 import {
   BITE_ART,
   BITE_ART_LOW,
-  CHARGE_ELEMENTS,
-  CHARGE_KINDS,
   CHARGE_PIECES,
-  LOW_PIECES,
+  CHARGE_STYLES,
+  chargeStyle,
+  HIGH_ONLY,
   type PieceId,
 } from "./charge-art";
 
@@ -376,32 +376,47 @@ export function monSlash(kind: string | undefined): { range: number; arc: number
   return { range: r / MON_SLASH_SCALE, arc: Math.min(arc, (arc * goc) / r) };
 }
 
-/** Hàng màu của loài trong tờ gió và tờ táp; -1 = loài không có hình lao. */
-const chargeRow = (kind: string | undefined): number =>
-  kind !== undefined && CHARGE_KINDS.includes(kind)
-    ? CHARGE_ELEMENTS.indexOf(MONSTER_BY_ID[kind]?.element ?? "none")
-    : -1;
-/** Một mảnh đường lao của loài: gió theo hệ, bụi và vết cào dùng chung; bậc Thấp không dùng cụm bụi to. */
+const elementOf = (kind: string): string => MONSTER_BY_ID[kind]?.element ?? "none";
+/** Một mảnh đường lao của loài: mảnh `tinted` theo hệ, mảnh khác dùng chung một màu; `null` khi kiểu lao của loài không có mảnh này hoặc bậc Thấp bỏ nó. */
 export function chargePart(kind: string | undefined, id: PieceId, low = false): MonFxPart | null {
-  const row = chargeRow(kind);
-  if (row < 0 || (low && !LOW_PIECES.includes(id))) return null;
+  const style = chargeStyle(kind);
+  if (!style || (low && HIGH_ONLY.includes(id))) return null;
+  const { sheets, tinted, elements } = CHARGE_STYLES[style];
+  const sheet = sheets[id];
+  if (!sheet) return null;
   const { w, h, count } = CHARGE_PIECES[id];
-  const sheet = `vq-09-${id.replace("_", "-")}`;
   const part = { key: `mf:${sheet}`, sheet, w, h, from: 0, count, total: count };
-  if (id !== "gio") return part;
-  const total = CHARGE_ELEMENTS.length * count;
-  return { ...part, key: `${part.key}:${CHARGE_ELEMENTS[row]}`, from: row * count, total };
+  if (!tinted.includes(id)) return part;
+  const element = elementOf(kind!);
+  const row = elements.indexOf(element);
+  if (row < 0) return null;
+  const key = `${part.key}:${element}`;
+  return { ...part, key, from: row * count, total: elements.length * count };
 }
-/** Hàm sói táp vào người trúng cú lao. */
+/** Mảnh chính của đường lao: chưa nạp xong thì quái đánh bằng hình đòn gần như thường. */
+export function chargeMain(kind: string | undefined): MonFxPart | null {
+  const style = chargeStyle(kind);
+  const id = style && CHARGE_STYLES[style].tinted.find((t) => !HIGH_ONLY.includes(t));
+  return id ? chargePart(kind, id) : null;
+}
+/** Hàm sói táp vào người trúng cú lao; họ khác dùng lại tờ đòn gần (`chargeHitShift`). */
 export function bitePart(kind: string | undefined, low = false): MonFxPart | null {
-  const row = chargeRow(kind);
+  if (chargeStyle(kind) !== "soi") return null;
+  const { elements } = CHARGE_STYLES.soi;
+  const element = elementOf(kind!);
+  const row = elements.indexOf(element);
   if (row < 0) return null;
   const { w, h, count } = BITE_ART;
-  const key = `mf:vq-09:${CHARGE_ELEMENTS[row]}`;
-  const total = CHARGE_ELEMENTS.length * count;
+  const key = `mf:vq-09:${element}`;
+  const total = elements.length * count;
   const part = { key, sheet: "vq-09", w, h, from: row * count, count, total };
   const pick = BITE_ART_LOW.pick!;
   return low ? { ...part, key: `${key}:thap`, count: pick.length, pick } : part;
+}
+/** Dời tờ đòn gần của loài khi vẽ ngay trên người TRÚNG cú lao (neo ở tâm người): mép hình dừng ở rìa bên kia của người. */
+export function chargeHitShift(kind: string): number {
+  const sheet = MELEE_OF.get(kind);
+  return sheet ? PLAYER_RADIUS - MELEE_SHEETS[sheet]!.reach : 0;
 }
 
 /** Mọi phần hình một loài quái dùng tới; bậc Thấp thì bản rút gọn. */
