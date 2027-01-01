@@ -12,12 +12,12 @@ export const taoBong = (mau) =>
         if (d < 0.5 || (x + y) % 2 === 0) v.px(x, y, mau);
       }
   };
-/** Dán hình `s` vào khung `w` x `h`, chân đặt ở hàng `chan`, kèm bóng `bong`. */
-export function khung(s, w, h, chan, bong, rx, ry = 2.2) {
+/** Dán hình `s` vào khung `w` x `h`, chân đặt ở hàng `chan`, kèm bóng `bong`; `lech` = dời ngang cho chân vào giữa khung. */
+export function khung(s, w, h, chan, bong, rx, ry = 2.2, lech = 0) {
   const v = new Tranh(w, h);
   let day = 0;
   for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) if (s.alpha(x, y)) day = y;
-  v.s.blit(s, (w - s.w) >> 1, chan - day);
+  v.s.blit(s, ((w - s.w) >> 1) + lech, chan - day);
   bong(v, w / 2, chan - 0.5, rx, ry);
   return v;
 }

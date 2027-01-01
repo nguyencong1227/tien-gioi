@@ -4,6 +4,8 @@ import { HINH as HINH_ME_HAT } from "./vung/me-hat-hoang.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { BONG as BONG_DAO, HINH as HINH_DAO } from "./vung/dao-ngoc.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { BONG as BONG_THU, HINH as HINH_THU } from "./vung/dai-thu.mjs";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { BONG as BONG_SAO, HINH as HINH_SAO } from "./vung/tinh-ha.mjs";
 
 interface Mat {
@@ -32,9 +34,11 @@ const sang = (c: number) => ((c >> 16) & 255) + ((c >> 8) & 255) + (c & 255);
 const GIOI: [string, Record<string, Loai>, number, string[]][] = [
   ["Đảo Ngọc (KC-56)", HINH_DAO, BONG_DAO, ["cay", "da", "ngoc"]],
   ["Tinh Hà (KC-57)", HINH_SAO, BONG_SAO, ["cay", "da", "tich"]],
+  ["Đại Thụ (KC-60)", HINH_THU, BONG_THU, ["nha", "cay", "thu"]],
 ];
-it("hai giới không trùng tên loài", () => {
-  expect(Object.keys(HINH_DAO).filter((t) => t in HINH_SAO)).toEqual([]);
+it("các giới không trùng tên loài", () => {
+  const ten = GIOI.flatMap(([, h]) => Object.keys(h));
+  expect(new Set(ten).size).toBe(ten.length);
 });
 
 describe.each(GIOI)("đồ cảnh giới %s (#3669)", (_ten, HINH, MAU_BONG, KHU) => {

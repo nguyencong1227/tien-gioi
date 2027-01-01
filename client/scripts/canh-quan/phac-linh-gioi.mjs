@@ -355,10 +355,10 @@ function banSao() {
 }
 
 // ------------------------------------------------------------------ BẢN 3: ĐẠI THỤ THÔNG THIÊN
-const VO = [0x2c1c28, 0x4c3034, 0x744c40, 0x9c7050, 0xc49c6c, 0xe8cc98];
-const REU = [0x1c4c44, 0x2c6c4c, 0x4c9050, 0x80b454, 0xbcd868, 0xecf4a0];
-const LUA = [0xa04818, 0xe08828, 0xfcc850, 0xfff0a0, 0xffffff];
-const HOA = [0x8c2c58, 0xc04870, 0xe87c8c, 0xfcb4a8, 0xffe4d0];
+export const VO = [0x2c1c28, 0x4c3034, 0x744c40, 0x9c7050, 0xc49c6c, 0xe8cc98];
+export const REU = [0x1c4c44, 0x2c6c4c, 0x4c9050, 0x80b454, 0xbcd868, 0xecf4a0];
+export const LUA = [0xa04818, 0xe08828, 0xfcc850, 0xfff0a0, 0xffffff];
+export const HOA = [0x8c2c58, 0xc04870, 0xe87c8c, 0xfcb4a8, 0xffe4d0];
 
 /** Thân nhánh lớn chọc thẳng lên trời, có nhà khoét trong thân và cầu thang xoắn. */
 function thanLon() {
@@ -386,7 +386,7 @@ function thanLon() {
   return v.s;
 }
 /** Nhà nụ hoa: nụ khổng lồ trên cuống, cánh hé làm cửa. */
-function nhaNu(R, d) {
+export function nhaNu(R, d) {
   const v = new Tranh(64, 88);
   phan(v, (t) => t.khoi([[32, 84, 5, 32, 62, 3.4], [32, 84, 3.4, 20, 86, 1.6], [32, 84, 3.4, 45, 86, 1.6]], (_x, _y, s) => tong(REU, s * 0.9), { dinh: 1.4, day: 4 })); // prettier-ignore
   const canh = (g, rx, l) => phan(v, (t) => t.khoi([[32 + g * 0.55, 52, rx, 32 + g * 0.9, 34, rx * 0.72], [32 + g * 0.9, 34, rx * 0.72, 32 + g * 0.2, 10 + abs(g) * 0.35, 1]], (x, y, s) => tong(R, s * 0.9 + l + (sin((x - 32) * 0.9 - g) > 0.8 ? -0.12 : 0) - (y > 56 ? 0.16 : 0)), { dinh: 2, day: 10 })); // prettier-ignore
@@ -400,7 +400,7 @@ function nhaNu(R, d) {
   return v.s;
 }
 /** Đèn quả: cuống cong treo một quả phát sáng. */
-function denQua(d) {
+export function denQua(d) {
   const v = new Tranh(32, 56);
   const g = d ? -1 : 1;
   phan(v, (t) => t.khoi([[16 - g * 6, 53, 1.8, 16 - g * 7, 24, 1.2], [16 - g * 7, 24, 1.2, 16 + g, 11, 1], [16 + g, 11, 1, 16 + g * 7, 18, 0.9]], (_x, _y, s) => tong(REU, s), { dinh: 0.8, day: 2 })); // prettier-ignore
@@ -409,7 +409,7 @@ function denQua(d) {
   return v.s;
 }
 /** Nấm ô: to bằng mái đình, đốm sáng dưới tán. */
-function namO(d) {
+export function namO(d) {
   const v = new Tranh(72, 64);
   phan(v, (t) => tru(t, 36, 28, 59, 5, 7, (u, k) => tong([0x8c7c84, 0xbcacA4, 0xe4d8c4, 0xfcf4e0], sangTru(u) - (k < 0.3 ? 0.25 : 0)), 0.25)); // prettier-ignore
   phan(v, (t) => vom(t, 36, 28, 32, 24, (u, k, x, y) => {
