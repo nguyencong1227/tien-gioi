@@ -435,6 +435,7 @@ export class WorldRoom extends Room<WorldState> {
         chat: (from, text, titleId) =>
           this.hub.chat({ from, text, ...(titleId ? { titleId } : {}) } satisfies ChatOut),
         toast: (sid, msg) => this.sendTo(sid, "toast", msg),
+        fly: (sid, msg) => this.sendTo(sid, FLY_MSG, msg),
         recovery: (sid, msg) => this.sendTo(sid, "recovery", msg),
         waypoints: (sid, msg) => this.sendTo(sid, WAYPOINT_MSG.list, msg),
         inv: (sid, msg) => this.sendTo(sid, "inv", msg),
