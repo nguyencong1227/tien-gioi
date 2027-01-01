@@ -842,8 +842,8 @@
         },
         {
           "path": "atlas-mot_ho_lam_hai/atlas.png",
-          "bytes": 199158,
-          "sha256": "e2e653767a248b5cec7672323a7edec216ae4478efc227903ad727be73e75a91"
+          "bytes": 199126,
+          "sha256": "ddf779ee28d057e0e6d0a503f68d8144de538728e3203dad28c383f465140af7"
         },
         {
           "path": "atlas-mot_ho_lam_hai/mon-motion.json",
@@ -851,7 +851,7 @@
           "sha256": "b844d19028ceb625195a635cb1520b1033e3ea62ec0e7e218d4ca2cfbbce652f"
         }
       ],
-      "bytes": 245136
+      "bytes": 245104
     },
     {
       "id": "atlas:mot_ho_lam_hai_2",
@@ -1058,12 +1058,12 @@
         {
           "path": "atlas-mot_linh_vien_son/atlas.json",
           "bytes": 44169,
-          "sha256": "be4834fa3ca6a34611f2b667ca11aecd22ed016adc6dd5768a8c958352aff148"
+          "sha256": "8e3ea975c1fb354856d50780d5d07b6022b1987263dcbf207c23b5c7beab71d2"
         },
         {
           "path": "atlas-mot_linh_vien_son/atlas.png",
-          "bytes": 214850,
-          "sha256": "406cbef6a502b248cce406872bce00e6c5181c3f87a17dcea8086444f69f0e74"
+          "bytes": 214796,
+          "sha256": "d37088d200efaa3009eb1cef8f74fac306a6a7e8246191bcc4625ceeee37ab57"
         },
         {
           "path": "atlas-mot_linh_vien_son/mon-motion.json",
@@ -1071,7 +1071,7 @@
           "sha256": "a1fac99cfa0aec874d84e247cfca867abd4587c33cdf46a319c4afc32002a520"
         }
       ],
-      "bytes": 260982
+      "bytes": 260928
     },
     {
       "id": "atlas:mot_linh_vien_son_2",
@@ -1102,12 +1102,12 @@
         {
           "path": "atlas-mot_ma_xa_hoang/atlas.json",
           "bytes": 37629,
-          "sha256": "5fa04bbf064b74f2937cc958c0b09029e035a8e58083545235e21efb269e5a98"
+          "sha256": "7ede05dacd8c5dd2b754f019d609f86a005b7fb3408e645c5d5d5b89012bafe5"
         },
         {
           "path": "atlas-mot_ma_xa_hoang/atlas.png",
-          "bytes": 203397,
-          "sha256": "6fb999b08371918cfb7e3030954b45608aa235d3234fc9fd7621e354c37ed9f4"
+          "bytes": 203354,
+          "sha256": "f6872dc8463d3828baf3c5af6f71d314b1936a3ea91ea1fc64c5479e055a5974"
         },
         {
           "path": "atlas-mot_ma_xa_hoang/mon-motion.json",
@@ -1115,7 +1115,7 @@
           "sha256": "fcb83a5d2268bc6124a71523f5b94a1ae4916ccac43d8c1d40fa8199f8ddef0f"
         }
       ],
-      "bytes": 242707
+      "bytes": 242664
     },
     {
       "id": "atlas:mot_ma_xa_hoang_2",
@@ -1382,11 +1382,11 @@
         },
         {
           "path": "atlas-thap_ho_lam_hai/atlas.png",
-          "bytes": 61963,
-          "sha256": "5e0dfe5c44d77898230dc6ffe95031a4c16f1ca719a227312358ae882e662926"
+          "bytes": 61958,
+          "sha256": "9bce4f8d4a0f456602e296742cc3ad7f7007d532bf75c2460e55d9a5620cf5e4"
         }
       ],
-      "bytes": 89764
+      "bytes": 89759
     },
     {
       "id": "atlas:thap_liet_ho_hoang",
@@ -1416,11 +1416,11 @@
         },
         {
           "path": "atlas-thap_linh_vien_son/atlas.png",
-          "bytes": 70872,
-          "sha256": "9e36df063aed010255a6b89acde187ade60653fa62d5bdeee5588f4f857b12e5"
+          "bytes": 70802,
+          "sha256": "f15653681caefab0ef30d5b3f85ac97a20ab101a2a89ef142551198b50a6cc13"
         }
       ],
-      "bytes": 102165
+      "bytes": 102095
     },
     {
       "id": "atlas:thap_ma_xa_hoang",

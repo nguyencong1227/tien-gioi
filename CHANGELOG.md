@@ -9,7 +9,9 @@
 - **Lạc Hà rộng gấp gần ba lần (J, QUYET_DINH_M3 mục 131, 132):** trấn và bãi cũ giữ nguyên chỗ; đi về phía đông và phía nam gặp năm khu mới: Vườn Đào Trăm Gốc, Hồ Sen Hạ Nguồn, Đồi Đá Vân Mộng, Cổ Miếu Hoang, Rừng Hoè Già. Mỗi khu có quái riêng (không có trùm) và một điểm dịch chuyển, mở khi đi tới gần.
 - **Hai chiêu trùm vẽ lại (M, mục 139, 144):** Bạch Sát Hổ Vương vồ ba lần, mỗi lần để lại ba vệt vuốt toạc; biển lửa của Tàn hồn Yêu Hoàng phun ra bầy thú lửa, để lại vết nứt cháy. Thời gian, tầm và vùng trúng không đổi.
 - **Quái và trùm Hàn Giao Lĩnh cử động đủ khung (M, #3434; người chơi CHƯA thấy vì bản đồ chưa mở cổng):** năm quái thường, năm trùm, mỗi loài 39 khung ở bậc Vừa trở lên; bậc Thấp giữ hình ít khung.
+- **Bản vẽ năm quái thường Mê Hạt Hoang (I, mục 134, 144; CHƯA vào game, chờ dữ liệu và bản đồ):** Độc Giác Trùng, Xương Rồng Tinh, Quỷ Diện Chu, Sa Giác Xà, Hủ Cốt Thứu (thẻ Q-89..93, đã duyệt), mỗi con 39 khung; loài của Tiên Giới, không theo nguồn.
 - **Máy cấu hình thấp thấy đúng con vật ở năm bản đồ yêu tộc (I, #3720):** 41 loài từng mượn hình con khác ở mức đồ hoạ Thấp (Kim Cương Viên hiện thành hổ...) nay có hình riêng; mức Vừa và Cao không đổi.
+- **Vệt đòn không còn bị cắt thẳng ở mép (I, góp ý của M):** tia vuốt của Cửu Vĩ Thiên Hồ, mảnh đá của Đại Thánh Viên, hơi sương của Thanh Lân Xà; dáng con vật giữ nguyên.
 
 ### Công cụ & kiểm thử
 
@@ -17,7 +19,12 @@
 
 ### Client
 
+- **Lớp ô cắt mảnh bằng pool cho bản đồ rất lớn (B, bản thử, Refs #3724; sau cờ `?tilepool=1`, MẶC ĐỊNH TẮT, người chơi KHÔNG thấy đổi, chưa bản đồ nào dùng):** bản đồ > 192x168 ô dựng ba lớp ô bằng MỘT tilemap + MỘT tileset + 27 lớp 64x64 dùng lại (không bao giờ tạo / huỷ lớp khi chơi), nạp mảnh quanh camera rải nhiều khung (`gfx/map-pool/tile-window.ts`, `tile-pool.ts`; nối ở `WorldScene.buildTiledVisual` / `stepTilePool`). Đo Chrome + Phaser thật (`docs/DO_TILEPOOL_BAN_THU.md`): heap giữ cố định ~22 MB (cả bản đồ: 39 MB ở 288x252, 69 MB ở 384x336), dựng nhanh hơn 1,2-3,6 lần, khung đứng yên không đổi, bay ngang 440 px/giây không khung nào hở nền. Không cờ hoặc bản đồ nhỏ (mọi bản đồ hiện có): đường cũ, không đổi.
 - **Gói client không còn mang lời kể, lựa chọn và luật chọn của kỳ ngộ dọc đường (B, Refs #3739; người chơi KHÔNG thấy đổi):** client chỉ cần `id` + `title` của sự kiện (danh sách chọn của bảng nút GM, `gmKyNgoOptions`); lời kể, dấu hiệu, gợi ý, lựa chọn, kết cục và luật chọn chỉ máy chủ dùng (gửi tin đã dựng sẵn) nhưng nằm trong chunk `gm-panel-ui` và phình theo từng lô sự kiện (lô 2 của G làm chunk 10,16 -> 13,19 KB / trần 12, Build Client đỏ). `client/build/strip-server-fields.ts` thêm đích `ky-ngo-data` (`KY_NGO_EVENTS`, cho phép `...KY_NGO_DOT2` ở gốc mảng) và đích `ky-ngo-dot2` (tuỳ chọn: chưa có thì không bắt buộc, có mà cắt 0 trường thì build ĐỎ). Đo: chunk `gm-panel-ui` 10,16 -> **4,17 KB** trên main; ghép thử nhánh lô 2 của G (+10 sự kiện) ra 4,36 KB. Tổng JS không đổi (chunk theo nhu cầu không tính vào tổng). Lưới an toàn: bộ quét BẰNG KIỂU của `strip-server-fields.test.ts` nay canh cả `SuKienKyNgo` / `LuaChonKyNgo` / `KetCucKyNgo` (client / shared đọc trường đã bỏ thì đỏ; `kyNgoViolations` / `doatXaViolations` là hàm chỉ máy chủ / kiểm dữ liệu); tệp `shared/src` nào khai `<TÊN>: SuKienKyNgo[] =` mà chưa có đích thì đỏ (lô sau không lọt lời kể vào gói); ca nguồn giả cho spread ở gốc mảng và đích tuỳ chọn.
+
+### Công cụ & kiểm thử
+
+- **`server/scripts/do-tilepool.ts` (B):** đo trước / sau lớp ô cắt mảnh (đóng gói CHÍNH `TilePoolLayer` bằng esbuild, Chrome thật, CPU x1/4/6, mô phỏng bay 440 px/giây); test đơn vị `map-pool/*.test.ts` + `tile-pool-wiring.test.ts` (cờ tắt / bản đồ nhỏ giữ đường cũ), đột biến chứng minh đỏ.
 
 ## [0.7.7] — 02/01/2027
 
@@ -48,14 +55,6 @@ Giao thức giữ nguyên **9** (`PROTOCOL_VERSION` 9 → 9, `MIN_PROTOCOL_VERSI
 
 - **`e2e:gm-bang` (mới):** máy chủ Colyseus thật + Chrome; kiểm phiên thường không thấy bảng và không tải chunk GM, lệnh tới máy chủ đúng dạng, bố cục 360x640 / 320x568 / 915x412 (mọi điều khiển >= 40 px, không đè nút chiêu, nút Mục tiêu, cột HUD) và ca gõ `B` trong ô chọn không mở Túi đồ.
 - **Test hợp đồng bảng GM với máy chủ GM thật (B, `server/src/rooms/WorldRoom.gm-bang.test.ts`, #3707):** dựng máy chủ + tài khoản GM thật, dùng đúng bộ dựng lệnh và danh sách lựa chọn của bảng: `gmState` / `gmResult` thật qua bộ làm sạch, mọi loại lệnh (hồi đầy, bất tử, linh thạch, cảnh giới, vật phẩm, chiêu, ngoại trang, chuyển chỗ cùng bản đồ, nhiệm vụ, kỳ ngộ, phục kích, bí cảnh, tháp) được máy chủ hiểu; chuyển chỗ đổi vị trí thật. Đột biến ở bộ dựng lệnh của client và ở máy chủ đều làm test đỏ.
-
-### Client
-
-- **Lớp ô cắt mảnh bằng pool cho bản đồ rất lớn (B, bản thử, Refs #3724; sau cờ `?tilepool=1`, MẶC ĐỊNH TẮT, người chơi KHÔNG thấy đổi, chưa bản đồ nào dùng):** bản đồ > 192x168 ô dựng ba lớp ô bằng MỘT tilemap + MỘT tileset + 27 lớp 64x64 dùng lại (không bao giờ tạo / huỷ lớp khi chơi), nạp mảnh quanh camera rải nhiều khung (`gfx/map-pool/tile-window.ts`, `tile-pool.ts`; nối ở `WorldScene.buildTiledVisual` / `stepTilePool`). Đo Chrome + Phaser thật (`docs/DO_TILEPOOL_BAN_THU.md`): heap giữ cố định ~22 MB (cả bản đồ: 39 MB ở 288x252, 69 MB ở 384x336), dựng nhanh hơn 1,2-3,6 lần, khung đứng yên không đổi, bay ngang 440 px/giây không khung nào hở nền. Không cờ hoặc bản đồ nhỏ (mọi bản đồ hiện có): đường cũ, không đổi.
-
-### Công cụ & kiểm thử
-
-- **`server/scripts/do-tilepool.ts` (B):** đo trước / sau lớp ô cắt mảnh (đóng gói CHÍNH `TilePoolLayer` bằng esbuild, Chrome thật, CPU x1/4/6, mô phỏng bay 440 px/giây); test đơn vị `map-pool/*.test.ts` + `tile-pool-wiring.test.ts` (cờ tắt / bản đồ nhỏ giữ đường cũ), đột biến chứng minh đỏ.
 
 ## [0.7.6] — 01/01/2027
 
