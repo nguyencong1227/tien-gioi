@@ -377,7 +377,7 @@ export class CtLayer {
     for (let i = this.active.length - 1; i >= 0; i--) {
       const it = this.active[i]!;
       if (it.by !== by) continue;
-      const chuaNo = now - it.start < it.plan.delayMs;
+      const chuaNo = now - it.start < it.plan.noMs;
       if (tatCa || chuaNo || it.channel) this.release(i);
     }
   }

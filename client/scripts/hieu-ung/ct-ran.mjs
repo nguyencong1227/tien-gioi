@@ -2,6 +2,7 @@
 // Vẽ đúng 1:1 với tầm thật của `shape` ở `shared/src/bosses.ts`: không điểm nào ra ngoài vùng trúng (test canh), vùng rộng để trong
 // cho người chơi còn thấy đất, chỉ đặc ở chỗ đòn đang quét qua.
 // `neo` = chỗ trùm đứng (nón, lao) hoặc tâm vùng (vũng, chỗ quái con chui ra); hình quay mặt sang phải, game xoay theo hướng đòn.
+import { PHUN_DOC_139 } from "./ct-chuan-139.mjs";
 import { XA_XUNG_MOI } from "./ct-rong-ran.mjs";
 import { Man, bam, cong, cung, doi, em, gay, kep, mang, net, nhieu } from "./but.mjs";
 import { DAT, DO, bui, manh, thanRan, the, xenLan, xenNon } from "./ct-but.mjs";
@@ -769,7 +770,7 @@ export const CT_RAN = {
     phunDocBuaVung,
     "Xích Mãng: Phun độc bủa vũng (pool)",
     "hai giọt nọc hình nanh cắm xuống, vũng độc trào từ hai lỗ nanh, sủi bọt, hơi độc uốn như rắn",
-    { pha: { lap: [2, 5] } },
+    { pha: { lap: [2, 5] }, u: PHUN_DOC_139 },
   ),
   "CT-03": the(
     "mang",

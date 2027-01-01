@@ -2309,6 +2309,15 @@
           "co_goc": [144, 144],
           "so_khung": 8,
           "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "chuẩn mục 139: khối nọc rơi, bắn vương miện, vũng sôi",
+          "anh": "CT-02/U.png",
+          "chu_thich": "Khối nọc rơi xuống bắn tung thành tia dựng đứng, loang ra vũng mép dày, bọt phồng rồi vỡ, hơi độc uốn lên; hết giờ thì khô rách từng mảng",
+          "co_goc": [144, 144],
+          "so_khung": 13,
+          "ngay": "2027-01-01"
         }
       ]
     },
@@ -2762,6 +2771,15 @@
           "co_goc": [242, 242],
           "so_khung": 5,
           "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "chuẩn mục 139: ba lần vồ xé toạc không khí",
+          "anh": "CT-119/U.png",
+          "chu_thich": "Gió rút vào, ánh vuốt loé, rồi ba lần vồ nối nhau bổ quanh thân; mỗi vồ ba vệt trắng thép, để lại khe rách đen mép đỏ, bụi cuộn (vẽ nửa cỡ)",
+          "co_goc": [242, 242],
+          "so_khung": 7,
+          "ngay": "2027-01-01"
         }
       ]
     },
@@ -2942,6 +2960,15 @@
           "co_goc": [204, 204],
           "so_khung": 6,
           "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "chuẩn mục 139: gai băng dựng đứng mọc lan",
+          "anh": "CT-13/U.png",
+          "chu_thich": "Sương lạnh xoáy tụ vào chân, đất rạn gãy khúc, gai băng dựng đứng mọc lan ba đợt từ trong ra rồi vỡ vụn văng mảnh, sương tan chậm",
+          "co_goc": [204, 204],
+          "so_khung": 10,
+          "ngay": "2027-01-01"
         }
       ]
     },
@@ -4304,6 +4331,15 @@
           "co_goc": [170, 294],
           "so_khung": 5,
           "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "chuẩn mục 139: biển lửa hồn và năm đầu thú",
+          "anh": "CT-89/U.png",
+          "chu_thich": "Lửa hồn hút ngược về ngực trùm rồi phụt thành biển lửa, năm hồn thú há hàm cưỡi đầu sóng, tới nơi vỡ thành than hồng, đất xém nứt đỏ",
+          "co_goc": [170, 294],
+          "so_khung": 10,
+          "ngay": "2027-01-01"
         }
       ]
     },

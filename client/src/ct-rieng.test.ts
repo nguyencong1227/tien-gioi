@@ -27,6 +27,8 @@ interface The {
   chu_thich: string;
   pha?: { lap: [number, number] };
   bam?: boolean;
+  /** Số khung vận đòn đầu tờ: khung số `van` rơi đúng lúc nổ (mục 139). */
+  van?: number;
   /** Hình vẽ thu nhỏ mấy lần so với tầm thật (chiêu tầm quá lớn: 2). */
   ti_le?: number;
   ve: (k: number) => Khung;
@@ -44,8 +46,11 @@ const MA = Object.keys(CT_RIENG);
 const REPO = fileURLToPath(url("../../docs/art/tu-lam/"));
 /** Phương án U kiểm vùng trúng như T: mã giả `CT-06 U` trỏ tới bản U. */
 const MA_U = MA.filter((ma) => CT_RIENG[ma]!.u).map((ma) => `${ma} U`);
+/** Bốn mẫu vẽ lại theo chuẩn mục 139 (có nhịp vận `van`); còn lại là năm chiêu rồng / rắn của mục 115.4. */
+const MA_139 = MA_U.filter((m) => CT_RIENG[m.slice(0, -2)]!.u!.van);
+const MA_RONG = MA_U.filter((m) => !MA_139.includes(m));
 for (const m of MA_U) {
-  const v = CT_RIENG[m.slice(0, 5)]!;
+  const v = CT_RIENG[m.slice(0, -2)]!;
   CT_RIENG[m] = { ...v, ...v.u };
 }
 
@@ -530,8 +535,8 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
   });
 
   it("phương án U: đúng năm chiêu rồng / rắn, tờ + manifest khớp bản sinh, đầu nghiêng nên khai `nghieng`", () => {
-    expect(MA_U).toEqual(["CT-06 U", "CT-07 U", "CT-14 U", "CT-49 U", "CT-50 U"]);
-    for (const m of MA_U) {
+    expect(MA_RONG).toEqual(["CT-06 U", "CT-07 U", "CT-14 U", "CT-49 U", "CT-50 U"]);
+    for (const m of MA_RONG) {
       const ma = m.slice(0, 5);
       const v = CT_RIENG[m]!;
       const a = fs.readFileSync(path.join(out, ma, "U.png"));
@@ -544,6 +549,45 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
       const mieng = mau(0x98283c, 0x561428, 0x9c3450, 0x54162c);
       expect(dem(khung(m, 2), mieng), ma).toBeGreaterThan(20);
       if (v.so_khung === 8) expect(dem(khung(m, 6), mieng) + dem(khung(m, 7), mieng), ma).toBe(0);
+    }
+  });
+
+  it("bốn mẫu chuẩn mục 139: tờ + manifest khớp bản sinh, đủ ba nhịp, hình lệch chứ không đối xứng, không nặng hơn tờ lớn nhất đang có", async () => {
+    expect(MA_139).toEqual(["CT-02 U", "CT-13 U", "CT-89 U", "CT-119 U"]);
+    const { catKhung } = (await import(
+      /* @vite-ignore */ url("../scripts/hieu-ung/cat-khung.mjs").href
+    )) as {
+      catKhung: (b: Buffer, w: number, h: number, n: number) => { w: number; h: number };
+    };
+    for (const m of MA_139) {
+      const ma = m.slice(0, -2);
+      const v = CT_RIENG[m]!;
+      const a = fs.readFileSync(path.join(out, ma, "U.png"));
+      expect(a.equals(fs.readFileSync(path.join(REPO, ma, "U.png"))), ma).toBe(true);
+      expect([a.readUInt32BE(16), a.readUInt32BE(20)], ma).toEqual([v.w * v.so_khung, v.h]);
+      expect(v.w * v.so_khung, ma).toBeLessThanOrEqual(2048);
+      expect(a.length, ma).toBeLessThanOrEqual(64 * 1024);
+      expect(v.chu_thich.length, ma).toBeLessThanOrEqual(200);
+      // phần thật sự lên GPU (đã cắt khoảng trống)
+      const cat = catKhung(a, v.w, v.h, v.so_khung);
+      expect(cat.w * cat.h * 4, ma).toBeLessThanOrEqual(1_350_000);
+      // ba nhịp: lúc vận nhẹ hơn hẳn đỉnh, đỉnh nằm từ lúc nổ trở đi, cuối tờ tan
+      const nang = moi(m).map((f) => dem(f, (_c, q) => q > 120));
+      const dinh = Math.max(...nang);
+      for (let k = 0; k < v.van!; k++) expect(nang[k]! / dinh, `${ma} khung vận ${k}`).toBeLessThan(0.5); // prettier-ignore
+      expect(nang.indexOf(dinh), ma).toBeGreaterThanOrEqual(v.van!);
+      // không phải con dấu: lật trên xuống dưới quanh neo thì quá nửa số điểm đậm không trùng màu
+      const f = khung(m, nang.indexOf(dinh));
+      const at = (x: number, y: number) => (y * f.w + x) * 4;
+      let [chung, khac] = [0, 0];
+      for (const [x, y] of loc(f, (_c, q) => q > 120)) {
+        const y2 = 2 * v.neo[1] - 1 - y;
+        if (y2 < 0 || y2 >= f.h) continue;
+        chung++;
+        const [p, q] = [at(x, y), at(x, y2)];
+        if (f.data[q + 3]! <= 120 || [0, 1, 2].some((i) => Math.abs(f.data[p + i]! - f.data[q + i]!) > 24)) khac++; // prettier-ignore
+      }
+      expect(khac / chung, ma).toBeGreaterThan(0.5);
     }
   });
 
