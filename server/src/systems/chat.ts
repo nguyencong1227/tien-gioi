@@ -2,6 +2,8 @@
 import type { World } from "../world";
 import { titleOf } from "./chat-title";
 import { giveCommand } from "./inventory";
+import { gmHandle } from "./gm";
+import { parseGmChat } from "@tien-gioi/shared";
 import { partyChat } from "./party";
 import { sectChat } from "./sect";
 
@@ -18,6 +20,13 @@ export function chat(w: World, sid: string, raw: unknown) {
     .trim()
     .slice(0, MAX_LEN);
   if (!text) return;
+  // Lệnh GM (mục 141): KHÔNG BAO GIỜ phát ra chat, kể cả khi người gõ không phải GM; bắt cả `/GM`
+  if (/^\/gm(\s|$)/i.test(text)) {
+    void gmHandle(w, sid, parseGmChat(text.replace(/^\/gm/i, "/gm"))).catch((e) =>
+      console.error("gm failed", e),
+    );
+    return;
+  }
   // Lệnh thử nghiệm (không gửi ra kênh chat)
   if (text.startsWith("/give")) return giveCommand(w, sid, text.split(/\s+/).slice(1));
   if (w.now < c.nextChat) return;
