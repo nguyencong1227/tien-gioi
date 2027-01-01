@@ -4,6 +4,9 @@ import {
   DONG_PHU_MIN_REALM,
   DONG_PHU_PRICE,
   KY_NGO_EVENTS,
+  LINH_THU,
+  NPC_BY_ID,
+  SHOP_BY_NPC,
   type LinhDuocDef,
 } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
@@ -14,6 +17,9 @@ import { forceKyNgo, onKyNgoChoose, supported, tickKyNgo } from "./ky-ngo";
 import { kyNgoRuntimeOf } from "./ky-ngo-config";
 import { kyNgoFor } from "./ky-ngo-for";
 import { partyAnswer, partyInvite } from "./party";
+import { applyLinhThu, eggLocked, onLinhThu } from "./linh-thu";
+import { linhThuRuntimeOf } from "./linh-thu-config";
+import { buy } from "./shop";
 import { addPlayer, makeWorld } from "./test-helpers";
 import { gainThucHai, sendThanThuc } from "./than-thuc";
 
@@ -202,5 +208,83 @@ describe("DOAT_XA=gm", () => {
     expect(kyNgoFor(s.w, s.other.c)!.stats).toBe(false);
     expect(kyNgoFor(s.w, s.gm.c)!.stats).toBe(true);
     expect(forceKyNgo(s.w, "ng", event.id)).toBe("Không có sự kiện hợp ở chỗ này.");
+  });
+});
+
+describe("LINH_THU=gm", () => {
+  const kind = LINH_THU[0]!;
+  const egg = kind.eggItemId;
+  function field() {
+    const s = setup();
+    s.w.linhThu = linhThuRuntimeOf({ LINH_THU: "gm" }, LINH_THU);
+    return s;
+  }
+  const saved = { pets: [{ id: kind.id, exp: 0 }], active: kind.id, egg: null, day: "", fed: 0 };
+
+  it("đọc cờ", () => {
+    expect(linhThuRuntimeOf({ LINH_THU: "gm" }, LINH_THU)?.gmOnly).toBe(true);
+    expect(linhThuRuntimeOf({ LINH_THU: "on" }, LINH_THU)?.gmOnly).toBeUndefined();
+    expect(featureFlagWarnings({ LINH_THU: "gm", DONG_PHU: "gm" })).toEqual([]);
+    expect(featureFlagWarnings({ LINH_THU: "on", DONG_PHU: "gm" })).toHaveLength(1);
+    expect(featureFlagWarnings({ LINH_THU: "gm" })).toHaveLength(1);
+  });
+
+  it("người thường y như cờ tắt: không trả lời, thú đã lưu không đi theo, không phát trứng", async () => {
+    const s = field();
+    const { p, c } = s.other;
+    c.save = { ...c.save, linhThu: saved };
+    onLinhThu(s.w, "ng", { op: "state" });
+    applyLinhThu(s.w, "ng");
+    await tick();
+    expect(s.linhThus).toEqual([]);
+    expect([p.pet, c.petEffect]).toEqual(["", undefined]);
+    expect(eggLocked(s.w, egg, c)).toBe(true);
+    expect(eggLocked(s.w, "hoi_huyet_dan", c)).toBe(false);
+    expect(s.snaps).toEqual([]);
+  });
+
+  it("GM: chưa đánh dấu thì thú đã lưu không đi theo, không nhận trứng; đổi gì đó thì chụp trước", async () => {
+    const s = field();
+    const { p, c } = s.gm;
+    c.save = { ...c.save, linhThu: saved };
+    applyLinhThu(s.w, "gm");
+    expect(p.pet).toBe("");
+    expect(eggLocked(s.w, egg, c)).toBe(true);
+    onLinhThu(s.w, "gm", { op: "state" });
+    expect(s.linhThus).toHaveLength(1);
+    expect(c.save.gmUsed).toBeUndefined();
+    onLinhThu(s.w, "gm", { op: "follow", id: kind.id });
+    await tick();
+    expect(s.snaps).toEqual(["gm"]);
+    expect(c.save.gmUsed).toBe(true);
+    expect(p.pet).toBe(kind.id);
+    expect(eggLocked(s.w, egg, c)).toBe(false);
+    p.pet = "";
+    applyLinhThu(s.w, "gm"); // vào phòng khác
+    expect(p.pet).toBe(kind.id);
+  });
+
+  it("GM mua trứng lần đầu: chụp rồi mới trừ tiền; người thường không mua được", async () => {
+    const npc = Object.entries(SHOP_BY_NPC).flatMap(([id, shop]) => {
+      const item = shop.itemIds.find((i) => LINH_THU.some((d) => d.eggItemId === i));
+      return item ? [{ id, item }] : [];
+    })[0]!;
+    const s = field();
+    const at = NPC_BY_ID[npc.id]!;
+    for (const who of [s.gm, s.other]) {
+      who.p.x = at.x;
+      who.p.y = at.y;
+      who.c.coin = 100_000;
+    }
+    buy(s.w, "ng", npc.id, npc.item, 1);
+    await tick();
+    expect(s.other.c.coin).toBe(100_000);
+    expect(s.snaps).toEqual([]);
+    buy(s.w, "gm", npc.id, npc.item, 1);
+    expect(s.gm.c.coin).toBe(100_000);
+    await tick();
+    expect(s.gm.c.save.gmSnapshot).toEqual({ coin: 100_000 });
+    expect(s.gm.c.coin).toBeLessThan(100_000);
+    expect(s.gm.c.inv.some((x) => x?.itemId === npc.item)).toBe(true);
   });
 });

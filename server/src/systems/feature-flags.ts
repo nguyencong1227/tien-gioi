@@ -26,7 +26,7 @@ const FLAGS: readonly FeatureFlag[] = [
   { name: "DOAT_XA", label: "Đoạt xá", on: doatXaOn, gm: true },
   { name: "THE_CUC", label: "Thế cục", on: theCucOn },
   { name: "DONG_PHU", label: "Động phủ", on: dongPhuOn, gm: true, rows: LINH_DUOC.length },
-  { name: "LINH_THU", label: "Linh thú", on: linhThuOn, rows: LINH_THU.length },
+  { name: "LINH_THU", label: "Linh thú", on: linhThuOn, gm: true, rows: LINH_THU.length },
   { name: "TRAN_PHAP", label: "Trận pháp", on: tranPhapOn, rows: TRAN_PHAP.length },
 ];
 
@@ -50,7 +50,10 @@ export function featureFlagWarnings(env: NodeJS.ProcessEnv): string[] {
       return [];
     return [`${f.name}='${raw}' không hợp lệ (dùng on${f.gm ? ", gm" : ""} hoặc off): đang TẮT.`];
   });
-  if (linhThuOn(env) && !dongPhuOn(env)) {
+  // người có linh thú phải vào được động phủ mới trồng được thức ăn
+  const thu = flagMode(env.LINH_THU);
+  const phu = flagMode(env.DONG_PHU);
+  if (thu !== "off" && (phu === "off" || (phu === "gm" && thu === "on"))) {
     warnings.push(
       "LINH_THU bật mà DONG_PHU tắt: không trồng được thức ăn nên linh thú không lớn lên.",
     );
