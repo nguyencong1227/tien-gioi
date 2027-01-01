@@ -1,0 +1,73 @@
+[
+  {
+    "name": "thap_ho_lam_hai",
+    "maps": ["ho_lam_hai", "arena_ho_lam_hai"],
+    "kinds": [
+      "cuu_vi_thien_ho",
+      "hong_diep_ho",
+      "huyen_ho",
+      "ngoc_dien_ho_co",
+      "ngu_vi_yeu_ho",
+      "nhi_vi_linh_ho",
+      "van_tuong_ho_vuong",
+      "ngan_ho"
+    ]
+  },
+  {
+    "name": "thap_ma_xa_hoang",
+    "maps": ["ma_xa_hoang", "arena_ma_xa_hoang"],
+    "kinds": [
+      "bach_mieu_xa_vuong",
+      "huyen_lan_xa_quan",
+      "kim_lan_mang",
+      "thanh_lan_xa",
+      "xa_ma_mang",
+      "xa_tram",
+      "bich_lan_xa",
+      "thanh_lan_mang"
+    ]
+  },
+  {
+    "name": "thap_u_hung_linh",
+    "maps": ["u_hung_linh", "arena_u_hung_linh"],
+    "kinds": [
+      "ban_son_hung",
+      "hung_au",
+      "hung_non",
+      "hung_u_lanh",
+      "kim_boi_hung",
+      "thai_nhac_hung",
+      "thiet_bi_hung",
+      "u_hung_vuong"
+    ]
+  },
+  {
+    "name": "thap_liet_ho_hoang",
+    "maps": ["liet_ho_hoang", "arena_liet_ho_hoang"],
+    "kinds": [
+      "bach_ngach_ho",
+      "bach_sat_ho_vuong",
+      "bach_van_manh_ho",
+      "bach_van_thieu_ho",
+      "ho_au",
+      "ho_kim_cuong",
+      "ho_liet_vuong",
+      "ho_van"
+    ]
+  },
+  {
+    "name": "thap_linh_vien_son",
+    "maps": ["linh_vien_son", "arena_linh_vien_son"],
+    "kinds": [
+      "bach_mi_vien_ton",
+      "da_vien",
+      "thinh_kinh_bach_vien",
+      "thinh_phap_vien_vuong",
+      "vien_lao_to",
+      "vien_linh",
+      "vien_tinh_anh",
+      "thong_ty_vien",
+      "vien_con"
+    ]
+  }
+]

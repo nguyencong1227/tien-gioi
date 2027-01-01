@@ -181,7 +181,11 @@ describe("Trùm tự làm: khung chung (T-17..)", () => {
         // không atlas nào (chính + mọi gói) có khung của trùm này, và dữ liệu vẫn mượn hình qua `art`
         const atlases = [
           ATLAS_CHINH,
-          ...fs.readdirSync(PACKS).map((d) => path.join(PACKS, d, "atlas.json")),
+          // `atlas-thap_*` cùng tên khung nhưng lấy từ bản U đã duyệt, canh ở `mon-low-packs.test.ts` (#3720)
+          ...fs
+            .readdirSync(PACKS)
+            .filter((d) => !d.startsWith("atlas-thap_"))
+            .map((d) => path.join(PACKS, d, "atlas.json")),
         ].filter((f) => fs.existsSync(f));
         for (const f of atlases) {
           const a = JSON.parse(fs.readFileSync(f, "utf-8")) as { frames: Record<string, unknown> };
