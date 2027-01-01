@@ -32,6 +32,7 @@ import { byId } from "./lookup";
 import { rebirthSkills, sendSkills } from "./skills";
 import { sendThanThuc } from "./than-thuc";
 import { sendWallet } from "./wallet";
+import { isGmTainted } from "./gm-guard";
 
 /** Trang bị có thể giữ lại qua kiếp: đang mặc + trong túi (mỗi món một phần tử; trang bị luôn có số lượng 1). */
 export function keepableOf(p: Player, c: PlayerCtrl): string[] {
@@ -204,5 +205,5 @@ export function applyRebirth(
   sendWallet(w, sid);
   sendThanThuc(w, sid); // đoạt xá: kiếp mới chỉ còn phần giữ lại (quy đổi trước khi phòng lưu hồ sơ)
   w.events.reborn(sid, { kiep: c.soul.kiep });
-  w.events.sys(`${p.name} luân hồi, bước vào kiếp thứ ${c.soul.kiep}.`);
+  if (!isGmTainted(c)) w.events.sys(`${p.name} luân hồi, bước vào kiếp thứ ${c.soul.kiep}.`);
 }

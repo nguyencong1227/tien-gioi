@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import {
   ARENA_MAPS,
+  CLOSED_MAPS,
   DEFAULT_MAP_ID,
   DUNGEON_MAPS,
   MAPS,
@@ -172,6 +173,16 @@ describe("mapIdOf: chỗ ở của nhân vật là bản đồ thường", () =>
     for (const m of DUNGEON_MAPS) {
       expect(getMap(m.id)).toBeDefined(); // chính vì tra được mà mapIdOf phải loại
       expect(store.mapIdOf({ mapId: m.id })).toBe(DEFAULT_MAP_ID);
+    }
+  });
+});
+
+describe("mapIdOf: bản đồ chưa mở cổng cũng không phải chỗ ở", () => {
+  it("id trong CLOSED_MAPS (getMap tra được, không có phòng) về Lạc Hà", () => {
+    expect(CLOSED_MAPS.length).toBeGreaterThan(0);
+    for (const m of CLOSED_MAPS) {
+      expect(getMap(m.id), m.id).toBeDefined();
+      expect(store.mapIdOf({ mapId: m.id }), m.id).toBe(DEFAULT_MAP_ID);
     }
   });
 });

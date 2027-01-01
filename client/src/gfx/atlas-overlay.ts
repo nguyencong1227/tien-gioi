@@ -5,6 +5,7 @@
  *
  * - **Gói tải theo nhu cầu** `atlas:<tên>` (`client/public/packs/atlas-<tên>/`, `gfx/packs.ts`): KHÔNG precache, tải khi vào bản đồ của gói (`maps`, theo `mapId` của phòng)
  *   hoặc khi state có quái thuộc gói (`kinds`, vd trùm thế giới sinh ở bản đồ khác).
+ * - **Gỡ theo bản đồ** (`WorldScene.releaseMonsterPacks`): sang bản đồ không khai gói và không có quái thuộc gói thì gỡ texture (`releaseMonsterAtlas`), nên bộ nhớ hình không cộng dồn mọi bản đồ đã qua.
  * - **Client chạy đủ khi thiếu gói** (chưa tải xong, mạng lỗi, không có gói, bản APK): atlas CHÍNH vẫn có khung BÍ DANH cùng tên (`mon-lang_vuong-0`... trỏ tới ô của loài mượn,
  *   không tốn điểm ảnh) nên quái luôn có hình; gói về thì sprite đang sống đổi sang khung riêng, hoạt ảnh dựng lại (`registerMonsterAnimations`).
  * - Khung trong gói đặt tên Y HỆT khung bí danh cùng loài (`mon-<loài>`, `-0`, `-1`, `-atk-0`...): `monAtlasKey` chọn atlas có khung riêng, không thì atlas chính.
@@ -291,26 +292,27 @@ export interface AnimsLike {
 /**
  * Dựng lại hoạt ảnh (đi, đánh, bị đánh, gục) của MỌI loài trong gói `pack` từ khung RIÊNG: gỡ hoạt ảnh cũ (khung bí danh của atlas chính) rồi tạo mới cùng khoá `mon-<loài>-<trạng thái>`.
  * Sprite đang phát hoạt ảnh cũ bị Phaser dừng khi gỡ (`globalRemove`); nơi gọi đặt lại trạng thái hoạt ảnh của thực thể để lần cập nhật kế phát hoạt ảnh mới.
- * Loài thiếu khung nào trong gói thì giữ nguyên hoạt ảnh cũ ở khung đó. Trả danh sách khoá đã dựng lại.
+ * Loài thiếu khung nào trong gói thì giữ nguyên hoạt ảnh cũ ở khung đó. Trả danh sách khoá đã dựng lại. `key` = texture lấy khung (mặc định của gói; lúc gỡ gói là atlas chính).
  */
 export function registerMonsterAnimations(
   anims: AnimsLike,
   textures: FrameLookup,
   pack: MonsterAtlasPack,
+  key: string = pack.key,
 ): string[] {
   const done: string[] = [];
-  if (!textures.exists(pack.key)) return done;
-  const tex = textures.get(pack.key);
-  const rebuild = (key: string, names: string[], kind: string, fps: number, repeat: number) => {
+  if (!textures.exists(key)) return done;
+  const tex = textures.get(key);
+  const rebuild = (anim: string, names: string[], kind: string, fps: number, repeat: number) => {
     if (!names.every((n) => tex.has(`mon-${kind}-${n}`))) return;
-    if (anims.exists(key)) anims.remove(key);
+    if (anims.exists(anim)) anims.remove(anim);
     anims.create({
-      key,
-      frames: names.map((n) => ({ key: pack.key, frame: `mon-${kind}-${n}` })),
+      key: anim,
+      frames: names.map((n) => ({ key, frame: `mon-${kind}-${n}` })),
       frameRate: fps,
       repeat,
     });
-    done.push(key);
+    done.push(anim);
   };
   for (const kind of pack.kinds) {
     rebuild(`mon-${kind}-move`, ["0", "1"], kind, 4, -1);
@@ -320,4 +322,20 @@ export function registerMonsterAnimations(
     }
   }
   return done;
+}
+
+/**
+ * Gỡ texture của gói `pack` khi bản đồ hiện tại không cần nữa (điều kiện: `motionPacksToRelease`): TRƯỚC khi gỡ, dựng lại hoạt ảnh các loài trong gói từ khung bí danh của atlas chính `mainKey`,
+ * vì hoạt ảnh còn trỏ vào texture đã gỡ thì quái loài đó sinh ra lúc gói chưa nạp lại sẽ vẽ khung null. Nơi gọi bảo đảm KHÔNG còn sprite nào dùng texture này. Trả `true` nếu có gỡ.
+ */
+export function releaseMonsterAtlas(
+  anims: AnimsLike,
+  textures: FrameLookup & { remove(key: string): unknown },
+  mainKey: string,
+  pack: MonsterAtlasPack,
+): boolean {
+  if (!textures.exists(pack.key)) return false;
+  registerMonsterAnimations(anims, textures, pack, mainKey);
+  textures.remove(pack.key);
+  return true;
 }

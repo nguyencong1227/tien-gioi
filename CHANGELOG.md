@@ -7,8 +7,8 @@
 ### Người chơi
 
 - **Hình nền Hàn Giao Lĩnh (#3426, bản đồ CHƯA mở cổng nên người chơi chưa vào được):** bộ ô đất, cảnh quan, bảng màu và thời tiết sương muối riêng của vùng hồ băng 192 x 168. Trại Giao tộc (điện, bốn nhà, rào, cổng xương) và đồ cảnh (cầu xương, bia luật, sườn rồng, thuyền vỡ, đàn canh, vách băng ở Hẻm Băng Vọng, tường gãy ở Thuỷ Phủ) cũng đã có hình. NPC và cổng làm ở các lát sau.
-- **Hàn Giao Lĩnh đăng ký ở máy chủ và công cụ (mục 121, 127, #3665; người chơi CHƯA thấy đổi):** bản đồ 192×168 có trạm Băng Ổ Trạm, vùng quái và chỗ năm trùm, nằm ở `CLOSED_MAPS`: chưa có cổng, chưa có phòng, client chưa tải dữ liệu.
 - **Chiêu trùm rơi tại chỗ không còn lúc mất hình (M, #3552):** chiêu nổ thành vòng, vũng độc và dịch chuyển đôi khi chỉ thấy vùng báo, không thấy hình chiêu; nay luôn hiện. Sát thương và vùng trúng không đổi.
+- **Hàn Giao Lĩnh đăng ký ở máy chủ và công cụ (mục 121, 127, #3665; người chơi CHƯA thấy đổi):** bản đồ 192×168 có trạm Băng Ổ Trạm, vùng quái và chỗ năm trùm, nằm ở `CLOSED_MAPS`: chưa có cổng, chưa có phòng, client chưa tải dữ liệu.
 
 ## [0.7.6] — 01/01/2027
 
