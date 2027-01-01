@@ -5,7 +5,7 @@ import { duelChallenge } from "./duel";
 import { isGmTainted } from "./gm-guard";
 import { profileRowOf } from "../store";
 import { giveItem } from "./inventory";
-import { dropItem, releaseLootOwner, tickLoot } from "./loot";
+import { dropItem, releaseLootOwner, spawnLoot, tickLoot } from "./loot";
 import { placeMonster } from "./monster-place";
 import { partyInvite } from "./party";
 import { addPlayer, makeWorld } from "./test-helpers";
@@ -66,6 +66,32 @@ describe("cách ly nhân vật GM (mục 141 điểm 3)", () => {
     tickLoot(w);
     for (const l of w.state.loot.values()) expect(l.owner).toBe("gm");
     releaseLootOwner(w, "gm");
+    expect(w.state.loot.size).toBe(0);
+  });
+
+  it("đồ tràn túi của GM (spawnLoot đứng tên GM) không bao giờ thành của chung; của người thường thì có", () => {
+    const { w, gm, other } = setup();
+    const ofGm = spawnLoot(w, "hoi_huyet_dan", 1, gm.x, gm.y, "gm");
+    const ofOther = spawnLoot(w, "hoi_huyet_dan", 1, other.x, other.y, "ng");
+    w.now += 60_000 - 1;
+    tickLoot(w);
+    expect(w.state.loot.get(ofGm)!.owner).toBe("gm");
+    expect(w.state.loot.get(ofOther)!.owner).toBe("");
+    releaseLootOwner(w, "gm");
+    expect(w.state.loot.has(ofGm)).toBe(false);
+    expect(w.state.loot.has(ofOther)).toBe(true);
+  });
+
+  it("GM đánh quái còn 1 HP rồi rời phòng, người khác kết liễu thì không được gì", () => {
+    const { w, other, monster } = setup();
+    const { mid, mon } = monster();
+    dealMonsterDamage(w, mid, mon, "gm", mon.hp - 1, false);
+    releaseLootOwner(w, "gm");
+    w.state.players.delete("gm");
+    w.ctrl.delete("gm");
+    const exp = other.exp;
+    dealMonsterDamage(w, mid, mon, "ng", mon.hp, false);
+    expect(other.exp).toBe(exp);
     expect(w.state.loot.size).toBe(0);
   });
 

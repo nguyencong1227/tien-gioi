@@ -309,7 +309,7 @@ import {
   sendFinalChoiceState,
   type FinalChoiceRefusal,
 } from "../systems/final-choice";
-import { trackSocial, trackSocialKey } from "../systems/social";
+import { trackSocial, trackSocialCtrl } from "../systems/social";
 import { worldBossStatus } from "../systems/world-boss";
 import { defaultHub, type Hub } from "../hub";
 
@@ -1709,7 +1709,7 @@ export class WorldRoom extends Room<WorldState> {
       else towerNoReward(this.world, sid, floor);
     }
     // bộ đếm xã hội theo LINH HỒN: người đã rời phòng lúc chờ ghi vẫn được tính (sổ tầng đã ghi rồi)
-    trackSocialKey(this.world, soulKey, ["tower", done.tower.best]);
+    trackSocialCtrl(this.world, c, ["tower", done.tower.best]);
   }
 
   /**

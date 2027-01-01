@@ -214,4 +214,19 @@ describe("cổng lệnh GM", () => {
     expect(v.got.travel).toBe(0);
     expect(worldOf(v.room).ctrl.get(v.room.sessionId)!.save.gmUsed).toBe(true);
   });
+
+  it("thắng tháp: người thường vào sổ thành tựu, GM thì không", async () => {
+    const gm = await account("Gm Thu Bon");
+    const ng = await account("Thuong Thu");
+    WorldRoomClass.gmAccounts = new Set([gm.id]);
+    const social = async (id: string) => JSON.stringify((await souls.get(id))?.social ?? null);
+    const a = await joinWith(gm.token);
+    const b = await joinWith(ng.token);
+    const [gmBefore, ngBefore] = [await social(gm.id), await social(ng.id)];
+    await (serverRoom(a.room) as any).towerWin(a.room.sessionId, 1);
+    await (serverRoom(b.room) as any).towerWin(b.room.sessionId, 1);
+    for (let i = 0; i < 100 && (await social(ng.id)) === ngBefore; i++) await sleep(20);
+    expect(await social(ng.id)).not.toBe(ngBefore);
+    expect(await social(gm.id)).toBe(gmBefore);
+  });
 });

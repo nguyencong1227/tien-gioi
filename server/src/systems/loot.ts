@@ -12,9 +12,12 @@ import { giveItem, sendInv, slotIndex, takeFromSlot } from "./inventory";
 import { eggLocked, petMult } from "./linh-thu";
 import { lootOwner, sameParty } from "./party";
 import { theCucDrop } from "./the-cuc";
-import { gmBlocked, gmTouched } from "./gm-guard";
+import { gmBlocked, gmTouched, isGmSid } from "./gm-guard";
 
-/** Tạo một món đồ rơi. owner = "" thì ai cũng nhặt được ngay. */
+/**
+ * Tạo một món đồ rơi. owner = "" thì ai cũng nhặt được ngay.
+ * Chủ là nhân vật GM (đồ tràn túi khi nhận thưởng) thì đồ không bao giờ thành của chung (mục 141), nơi gọi không phải nhớ.
+ */
 export function spawnLoot(
   w: World,
   itemId: string,
@@ -32,6 +35,7 @@ export function spawnLoot(
   l.owner = owner;
   w.state.loot.set(id, l);
   w.lctrl.set(id, { ownerUntil: w.now + LOOT_OWNER_MS, expiresAt: w.now + LOOT_DESPAWN_MS });
+  if (owner && isGmSid(w, owner)) w.lctrl.get(id)!.keep = true;
   return id;
 }
 
