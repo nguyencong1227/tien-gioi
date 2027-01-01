@@ -11,6 +11,7 @@
 ### Người chơi
 
 - **Hổ, hồ, mãng lao tới mỗi loài một kiểu (N, mục 139, #3779):** hổ bật lên rồi vồ xuống, cày ba rãnh vuốt; hồ lướt chữ chi kéo lửa hồn; mãng trườn uốn sóng, nước bắn hai bên. Ai trúng thì thấy vệt cào, vệt cắn ngay trên người mình. Áp cho tám loài; bậc đồ hoạ Thấp có bản rút gọn. Sát thương, tầm và vùng báo không đổi.
+- **Binh tướng kéo binh khí xung trận (N, mục 139, #3779):** Luyện Huyết Đệ Tử, Âm Binh, Âm Tướng, Tàn Ảnh Âm Binh và Cổ Chiến Khôi Binh kéo binh khí cày đất toé lửa, mũi khí nhọn rẽ trước thân, màu theo hệ. Bậc đồ hoạ Thấp bỏ tia lửa. Sát thương, tầm và vùng báo không đổi.
 - **Giao và rùa cũng có kiểu lao riêng (N, mục 139, #3779):** Hàn Giao Ấu, Huyền Băng Giao và Tàn Ảnh Giao cưỡi ngọn sóng lao tới, mặt đất đóng băng và mọc gai sau lưng; Bối Sơn Quy rụt vào mai, xoay tròn mà trượt, nước bắn hai bên. Bậc đồ hoạ Thấp có bản rút gọn. Sát thương, tầm và vùng báo không đổi.
 - **Gấu và Hạt tộc cũng có kiểu lao riêng (N, mục 139, #3779):** gấu dậm từng bước nứt đất, ủi đất đá trước đầu; hạt chui xuống cát, chỉ thò ngòi đuôi, rồi trồi lên ở cuối đường. Áp cho tám loài; bậc đồ hoạ Thấp có bản rút gọn. Sát thương, tầm và vùng báo không đổi.
 - **Đòn gần của hổ, bọ cạp và vượn vẽ lại (N, mục 139, 144):** hổ xé ba vệt toạc không khí, bọ cạp chích để lại nọc tím, vượn giáng nứt đất và bật đá; màu theo hệ của con quái. Bậc đồ hoạ Thấp nay cũng thấy các đòn này bằng hình, trước chỉ có nét vẽ. Sát thương, tầm và nhịp đòn không đổi.
