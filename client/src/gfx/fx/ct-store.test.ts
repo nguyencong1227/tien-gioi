@@ -191,7 +191,7 @@ describe("ct-store: đường dẫn và trần", () => {
     expect(CT_MANIFEST_URL).toBe("/assets/fx-ct/manifest.json");
   });
 
-  it("trần theo bậc: Thấp 2 (bản rút gọn), Vừa 4, Cao / Rất cao 12, và KHỚP `static.ctFx.capByTier` của perf-budget.json (hai nơi không lệch)", () => {
+  it("trần theo bậc: Thấp 3 (bản rút gọn), Vừa 4, Cao / Rất cao 12, và KHỚP `static.ctFx.capByTier` của perf-budget.json (hai nơi không lệch)", () => {
     expect(CT_STORE_CAP_BY_TIER).toEqual({ low: 3, mid: 4, high: 12, ultra: 12 });
     const b = JSON.parse(fs.readFileSync(path.join(ROOT, "client/perf-budget.json"), "utf8"));
     expect(b.static.ctFx.capByTier).toEqual(CT_STORE_CAP_BY_TIER);
