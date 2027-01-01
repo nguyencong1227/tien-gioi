@@ -5,25 +5,25 @@ import { bam, tong, Tranh, tron } from "../net.mjs";
 import { phan, vo } from "./u-hung-linh.mjs";
 
 const { abs, ceil, floor, hypot, max, min, PI, round, sin, cos, sqrt } = Math;
-const VIEN = 0x2a1618;
+export const VIEN = 0x2a1618;
 /** Bóng trên nền cát. */
 export const BONG = 0xb07a4c;
-const CAT = [0xa86c44, 0xc48c58, 0xdcaa70, 0xecc48c, 0xf8dcac];
-const SON = [0x4a2026, 0x74342e, 0x9c4c38, 0xc26a48, 0xdc9064, 0xf0b888]; // đá son
-const VAN = [0x6a3c38, 0x94604e, 0xbc8a6a, 0xd8b08a, 0xeccca4, 0xf8e4c4]; // lớp đá nhạt xen giữa
-const GO = [0x30201e, 0x50362c, 0x785440, 0xa07c5c, 0xccac84];
-const LUC = [0x1e3c38, 0x2e5a4a, 0x4a7c58, 0x74a068, 0xa4c480, 0xd4e4a8];
-const BAC = [0x3a4c50, 0x587068, 0x809880, 0xa8bc98, 0xd0dcb8, 0xeef0d4];
-const DOC = [0x2c143c, 0x50246a, 0x7c3c9c, 0xac64cc, 0xd89cf0, 0xf8dcff];
+export const CAT = [0xa86c44, 0xc48c58, 0xdcaa70, 0xecc48c, 0xf8dcac];
+export const SON = [0x4a2026, 0x74342e, 0x9c4c38, 0xc26a48, 0xdc9064, 0xf0b888]; // đá son
+export const VAN = [0x6a3c38, 0x94604e, 0xbc8a6a, 0xd8b08a, 0xeccca4, 0xf8e4c4]; // lớp đá nhạt xen giữa
+export const GO = [0x30201e, 0x50362c, 0x785440, 0xa07c5c, 0xccac84];
+export const LUC = [0x1e3c38, 0x2e5a4a, 0x4a7c58, 0x74a068, 0xa4c480, 0xd4e4a8];
+export const BAC = [0x3a4c50, 0x587068, 0x809880, 0xa8bc98, 0xd0dcb8, 0xeef0d4];
+export const DOC = [0x2c143c, 0x50246a, 0x7c3c9c, 0xac64cc, 0xd89cf0, 0xf8dcff];
 const TRUNG = [0x5c3c50, 0x8c6478, 0xbc94a0, 0xe0c0c0, 0xf8e4dc];
-const XUONG = [0x6c5848, 0x9c8468, 0xc8b490, 0xe8dab8, 0xfcf4dc];
+export const XUONG = [0x6c5848, 0x9c8468, 0xc8b490, 0xe8dab8, 0xfcf4dc];
 const NGOI = [0x1c3438, 0x2c5054, 0x447474, 0x689c94, 0x9cc4b4]; // ngói men lục của thành cũ
 const TUONG = [0x6c5044, 0x947464, 0xbc9c84, 0xdcc4a8, 0xf0e0c8];
 const VAI = [0x5c1c24, 0x8c2c2c, 0xc04838, 0xe07850, 0xf4b080];
 const GIAP = [0x241430, 0x40203c, 0x6c3044, 0x9c4848, 0xcc7458, 0xf0b080];
 
 /** Bóng tiếp đất: đốm đặc so le ở mép, chỉ vào chỗ trống. */
-function bong(v, cx, cy, rx, ry) {
+export function bong(v, cx, cy, rx, ry) {
   for (let y = floor(cy - ry); y <= cy + ry; y++)
     for (let x = floor(cx - rx); x <= cx + rx; x++) {
       const d = ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2;
@@ -32,7 +32,7 @@ function bong(v, cx, cy, rx, ry) {
     }
 }
 /** Cát dồn phủ chân: gờ mềm từ cột `x0` tới `x1`, cao nhất `cao` ở giữa (lệch theo `lech`), đè lên vật. */
-function catDon(v, x0, x1, cao, { hat = 1, lech = 0.5, day = v.h - 1 } = {}) {
+export function catDon(v, x0, x1, cao, { hat = 1, lech = 0.5, day = v.h - 1 } = {}) {
   for (let x = max(0, round(x0)); x <= min(v.w - 1, x1); x++) {
     const u = (x - x0) / (x1 - x0);
     const k = u < lech ? u / lech : (1 - u) / (1 - lech);
@@ -52,7 +52,7 @@ function catDon(v, x0, x1, cao, { hat = 1, lech = 0.5, day = v.h - 1 } = {}) {
   }
 }
 /** Chất đá son có vằn lớp ngang: xen lớp nhạt, lớp đỏ, lớp sẫm theo độ cao, lượn nhẹ. */
-const daVan =
+export const daVan =
   (hat = 1, nghieng = 0) =>
   (x, y, s) => {
     const t = y + sin(x * 0.22 + hat) * 1.6 + x * nghieng;
@@ -84,7 +84,7 @@ function huyetLong(_m, d) {
   phan(
     v,
     (t) => {
-      const cum = [[10, 19, 8, 5], [54, 18, 8, 5], [21, 17, 9, 6], [43, 16, 9, 6], [32, 17, 10, 6], [15, 13, 8, 5], [49, 12, 8, 5], [26, 10, 9, 5.6], [39, 9.6, 9, 5.6], [32, 7, 8, 4.4]]; // prettier-ignore
+      const cum = [[11, 19, 8, 5], [53, 18, 8, 5], [21, 17, 9, 6], [43, 16, 9, 6], [32, 17, 10, 6], [15, 13, 8, 5], [49, 12, 8, 5], [26, 10, 9, 5.6], [39, 9.6, 9, 5.6], [32, 7, 8, 4.4]]; // prettier-ignore
       for (const [i, [cx, cy, rx, ry]] of cum.entries()) {
         const y0 = cy + d * 3;
         for (let k = 0; k < 46; k++) {

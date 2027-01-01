@@ -16,7 +16,7 @@ export function dropPortalSheets(scene: Phaser.Scene, keep = ""): void {
 
 /**
  * Trả khoá texture (cũng là khoá hoạt ảnh) hoặc `null` khi bản đồ không có hình, nạp lỗi, hay `alive()` sai (đã đổi bản đồ).
- * `low`: chỉ giữ nửa số khung trong bộ nhớ hình.
+ * `low` (bậc Thấp, Vừa): chỉ giữ nửa số khung trong bộ nhớ hình.
  */
 export async function loadPortalSheet(
   scene: Phaser.Scene,
