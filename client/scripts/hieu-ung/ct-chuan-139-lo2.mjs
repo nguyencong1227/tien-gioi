@@ -8,9 +8,9 @@ const TAU = PI * 2;
 /** Chỉ giữ phần trong vành [r0, r]. */
 const vanh = (m, c, r0, r) => nhat(m, (x, y) => { const d = hypot(x - c, y - c); return d < r0 || d > r ? 0 : 1; }); // prettier-ignore
 /** Chỗ trống phía trên điểm (x, y) tới mép vòng bán kính `R` tâm `c`, chừa `w` px hai bên. */
-const troi = (c, R, x, y, w = 6) => y - c + sqrt(max(0, R ** 2 - (abs(x - c) + w) ** 2));
+export const troi = (c, R, x, y, w = 6) => y - c + sqrt(max(0, R ** 2 - (abs(x - c) + w) ** 2));
 /** Nền xoáy trong vành: nhiễu vặn theo bán kính, năm màu `C` từ sáng tới tối, mép rách. */
-const nenXoay = (m, c, r0, r1, { xoay = 0, van = 0.02, a, hat, C, day = 0.3, co = 0.045 }) =>
+export const nenXoay = (m, c, r0, r1, { xoay = 0, van = 0.02, a, hat, C, day = 0.3, co = 0.045 }) =>
   m.to((x, y) => {
     const [dx, dy] = [x - c, y - c];
     const r = hypot(dx, dy);
@@ -23,7 +23,7 @@ const nenXoay = (m, c, r0, r1, { xoay = 0, van = 0.02, a, hat, C, day = 0.3, co 
     return d < 0.03 ? [C[0], a * 1.25] : d < 0.12 ? [C[1], a] : d < 0.24 ? [C[2], a] : [C[3], a];
   });
 /** Gợn sóng âm: vòng méo dày mỏng, đứt quãng. */
-const gonAm = (m, c, R, day, C, a, hat, dut = 0) =>
+export const gonAm = (m, c, R, day, C, a, hat, dut = 0) =>
   m.to((x, y) => {
     const d = hypot(x - c, y - c);
     if (abs(d - R) > R * 0.07 + day * 1.7) return null;
@@ -365,10 +365,10 @@ function hoUyAp(k) {
         [0, HO[3], 190],
       ]);
     }
-    for (let j = 0; j < 5; j++) suong(m, c + lech(j, 407) * 24, c - 8 + lech(j, 409) * 12, 20 + k * 3, 12 + k * 2, [HO[4], HO[5]], [90, 115, 118][k], 411 + j); // prettier-ignore
+    for (let j = 0; j < 5; j++) suong(m, c + lech(j, 407) * 24, c - 42 + lech(j, 409) * 11, 20 + k * 3, 12 + k * 2, [HO[4], HO[5]], [90, 115, 118][k], 411 + j); // prettier-ignore
     const mo = [0.3, 0.7, 1.1][k];
     for (const s of [-1, 1]) {
-      const e = (P, C) => mang(m, P.map(([u, v, n]) => [c + s * u, c - 8 + v * mo, n ?? 0]), C, null); // prettier-ignore
+      const e = (P, C) => mang(m, P.map(([u, v, n]) => [c + s * u, c - 42 + v * mo, n ?? 0]), C, null); // prettier-ignore
       e(
         [
           [7, 2, 1],
@@ -415,8 +415,8 @@ function hoUyAp(k) {
     if (T < 5 && r > 40 && r < 95) gonAm(m, c, r, [4.4, 3.8, 2.8, 2, 1.4][T], [HO[0], HO[1]], [255, 235, 190, 130, 80][T], 419 + j, [0.1, 0.28, 0.36, 0.44, 0.5][T]); // prettier-ignore
   }
   if (T === 0) gonAm(m, c, 90, 4, [HO[0], HO[1]], 250, 425, 0.2);
-  if (T < 2) dauHo(m, c, c - [6, 8][T], [1.5, 1.85][T], [0.5, 1][T]);
-  else if (T === 2) { const n = new Man(m.w, m.h); dauHo(n, c, c - 9, 2, 1); dan(m, n, (u, v) => (nhieu(u * 0.1, v * 0.1, 427) > 0.36 ? 0.62 : 0)); } // prettier-ignore
+  if (T < 2) dauHo(m, c, c - [34, 36][T], [1.35, 1.6][T], [0.5, 1][T]);
+  else if (T === 2) { const n = new Man(m.w, m.h); dauHo(n, c, c - 36, 1.68, 1); dan(m, n, (u, v) => (nhieu(u * 0.1, v * 0.1, 427) > 0.36 ? 0.62 : 0)); } // prettier-ignore
   // đất đá và than hồng bật lên quanh vành
   for (let i = 0; i < 26; i++) {
     const g = (TAU * i) / 26 + lech(i, 429) * 0.2;
@@ -672,7 +672,7 @@ function longNgamDa(k) {
 
 // ---------------------------------------------------------------- CT-51 Giao Long Ngâm (Long Huyết Giao Vương, vòng r 100)
 const HUYET = [0xffdcc8, 0xff6c5c, 0xd42434, 0x8c1028, 0x4c081c, 0x1c0410];
-const BAY_GIAO = [[-2.3, 30, 1, 1], [-0.75, 34, -1, 0.95], [0.25, 36, 1, 1.1], [1.55, 30, -1, 1.25], [2.85, 36, -1, 1.15]].map(([g, r, s, z], i) => ({ i, z, s: cos(g) < 0 ? -1 : 1, u: s, x: cos(g) * r, y: sin(g) * r + 10, g })).sort((a, b) => a.y - b.y); // prettier-ignore
+const BAY_GIAO = [[-2.35, 56, 1, 1], [-0.8, 58, -1, 0.95], [0.3, 56, 1, 1.15], [1.5, 54, -1, 1.2], [2.8, 56, -1, 1.2]].map(([g, r, s, z], i) => ({ i, z, s: cos(g) < 0 ? -1 : 1, u: s, x: cos(g) * r, y: sin(g) * r + 14, g })).sort((a, b) => a.y - b.y); // prettier-ignore
 /** Giao long máu: cổ uốn chữ S dựng từ đất, lưng vảy vàng, đầu há miệng quay ra ngoài. `len` 0..1 = đã vươn. */
 function giaoMau(m, x, y, z, s, len, hat) {
   const H = 52 * z * len;

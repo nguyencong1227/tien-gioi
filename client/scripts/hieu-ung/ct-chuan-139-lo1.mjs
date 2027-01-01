@@ -103,7 +103,7 @@ function longTuc(k) {
     if (T === 0) {
       tuongSong(m, c, 104, 15, { hat: 33, r0, r1, bot: 0.45 }); // gợn đầu chạm mép ngay khung nổ
       tuongSong(m, c, 70, 46, { hat: 35, r0, r1 });
-    } else tuongSong(m, c, [0, 94, 106][T], [0, 50, 28][T], { hat: 35 + T, r0, r1, mo: T === 2 ? 0.8 : 1 }); // prettier-ignore
+    } else tuongSong(m, c, [0, 94, 106][T], [0, 50, 28][T], { hat: 35 + T, r0, r1, mo: T === 2 ? 0.8 : 0.66 }); // prettier-ignore
     // tia nước và hạt vàng văng khỏi đầu sóng
     for (let i = 0; i < 34; i++) {
       const g = (TAU * i) / 34 + lech(i, 41 + T) * 0.1;
@@ -154,7 +154,7 @@ function vuongMien(m, x0, y0, R, H, hat) {
     const h = H * (sg < 0 ? 1 : 0.62) * (0.42 + 0.66 * nhon ** 1.5 * (0.6 + 0.6 * bam(i, hat)));
     for (let v = 0; v <= h; v += 0.6) {
       const t = v / h;
-      const loe = 1 + 0.75 * (v / H) ** 1.7;
+      const loe = 1 + 0.5 * (v / H) ** 1.7;
       const u = x0 + cg * R * loe;
       const w = y0 + sg * R * 0.62 * loe - v;
       const soc = nhieu(cg * 13 + 40, sg * 13 + 40, hat + 5) + nhon * 0.25;
@@ -236,10 +236,10 @@ function longNgam(k) {
   if (T < 4) {
     // vương miện nước ở tâm: màng nước liền bật dựng, mép rách thành vuốt, đầu vuốt tách giọt; rồi đổ sập thành mưa giọt
     if (T < 2) {
-      vuongMien(m, c, c + 4, [19, 27][T], [44, 58][T], 95);
+      vuongMien(m, c, c + 6, [42, 52][T], [46, 56][T], 95);
       for (let i = 0; i < 16; i++) {
         const g = (TAU * i) / 16 + lech(i, 81) * 0.2;
-        const r = [30, 46][T] + bam(i, 83) * 10;
+        const r = [52, 66][T] + bam(i, 83) * 12;
         const [u, v] = [
           c + cos(g) * r,
           c - (sin(g) < 0 ? 42 : 24) * (0.8 + bam(i, 85) * 0.5) + sin(g) * r * 0.5,
@@ -395,7 +395,7 @@ function thienMon(k) {
     if (T === 0) datCong(m, c, q, 0, 0.3, () => 1);
     else if (T === 1) {
       // cửa bật mở: luồng sáng ập ra phía trước, thân cổng nứt
-      datCong(m, c, q, 0, 1, () => 1, 0.13);
+      datCong(m, c, q, 0, 1, () => 0.7, 0.13);
       mang(m, [[x - 11 * q.z, y - 6, 1], [x - 21 * q.z, y + 19, 1], [x, y + 24, 1], [x + 21 * q.z, y + 19, 1], [x + 11 * q.z, y - 6, 1]], (_u, v) => (v < y + 7 ? VANG[0] : VANG[1]), null, 150); // prettier-ignore
     } else if (T === 2) datCong(m, c, q, -3, 1, () => 0.62, 0.62);
     // ngói, gỗ son, mảnh vàng văng
@@ -585,7 +585,7 @@ function matNaGiang(k) {
       const ds = Array.from({ length: 12 }, (_, q) => doi(c, c, g - q * 0.06, r + q * 1.4));
       net(m, ds, (t) => 2.4 * (1 - t) + 0.3, [[0.5, TIM[0], 240], [0.2, TIM[2], 220], [0, TIM[3], 190]]); // prettier-ignore
     }
-    if (k) datNa(m, c + [0, -3, 2][k], c - [0, 50, 34][k], [0, 0.72, 1.15][k], 0, { ng: [0, 0.2, -0.1][k], a: [0, 0.6, 0.95][k] }); // prettier-ignore
+    if (k) datNa(m, c + [0, -3, 2][k], c - [0, 62, 50][k], [0, 0.66, 1.1][k], 0, { ng: [0, 0.2, -0.1][k], a: [0, 0.6, 0.95][k] }); // prettier-ignore
     return xenTron(gomMau(m, BANG_NA), [c, c], 93);
   }
   // mặt đất bị nện: tro tím quét ra mép, vết nứt
@@ -604,12 +604,12 @@ function matNaGiang(k) {
     if (T < 4) net(m, ds, (t) => 1.7 * (1 - t) + 0.3, [[0, T < 2 ? TIM[0] : TIM[1], 250]], [1, 1, 0.8, 0.5][T]); // prettier-ignore
   }
   if (T < 5) lua([56, 72, 80, 82, 83][T], [1.15, 1.05, 0.8, 0.55, 0.3][T], [255, 245, 200, 160, 120][T]); // prettier-ignore
-  if (T === 0) datNa(m, c, c - 2, 2.15, 0, { ng: -0.07, sang: 0xffe868 });
+  if (T === 0) datNa(m, c, c - 33, 1.95, 0, { ng: -0.07, sang: 0xffe868 });
   else if (T === 1) {
     // mặt nạ nứt đôi, luồng sáng phụt thẳng lên từ khe
     mang(m, [[c - 13, c + 26, 1], [c - 17, c - 30], [c - 5, c - 84, 1], [c + 2, c - 66], [c + 8, c - 80, 1], [c + 18, c - 26], [c + 14, c + 26, 1]], (x) => (abs(x - c) < 8 ? TIM[0] : TIM[1]), TIM[2], 225); // prettier-ignore
-    datNa(m, c, c - 2, 2.1, 0, { ng: -0.07, tach: 0.62, sang: 0xffe868 });
-  } else if (T === 2) datNa(m, c, c + 2, 2, 0, { ng: -0.07, tach: 1.25, a: 0.6 });
+    datNa(m, c, c - 31, 1.9, 0, { ng: -0.07, tach: 0.8, sang: 0xffe868 });
+  } else if (T === 2) datNa(m, c, c - 20, 1.8, 0, { ng: -0.07, tach: 1.9, a: 0.6 });
   // mảnh sứ lớn văng theo đường rơi
   for (let i = 0; i < 22; i++) {
     if (T > 3 && i % 2) continue;

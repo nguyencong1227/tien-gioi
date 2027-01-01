@@ -2,6 +2,7 @@
 import { Man, bam, cong, cung, doi, mang, net, nhieu } from "./but.mjs";
 import { DO, bui, manh, the, xenNon, xenTron } from "./ct-but.mjs";
 import { HO_UY_139 } from "./ct-chuan-139-lo2.mjs";
+import { MINH_HOA_139 } from "./ct-chuan-139-lo3.mjs";
 
 const { PI, abs, cos, hypot, max, min, sin } = Math;
 const TAU = PI * 2;
@@ -174,7 +175,7 @@ const HH = "ho_hoang_tan_hon";
 const TEN = "Hổ Hoàng Tàn Hồn";
 export const CT_HO_HOANG = {
   "CT-85": the(HH, "bach_ho_liet_sat", 154, 262, 6, [3, 131], vanHo, `${TEN}: Bạch Hổ Liệt Sát (cone)`, "vằn hổ trắng viền đen xé ra từng cặp đối xứng hai bên trục, lan từ gần tới xa, tàn lửa hồn bật theo"), // prettier-ignore
-  "CT-86": the(HH, "minh_hoa_phan_hon", 142, 142, 8, [71, 71], minhHoa, `${TEN}: Minh Hỏa Phần Hồn (pool)`, "đất cháy đen nứt than hồng, sáu ngọn minh hoả xanh, trong mỗi ngọn một hồn hai hốc mắt", { pha: { lap: [2, 5] } }), // prettier-ignore
+  "CT-86": the(HH, "minh_hoa_phan_hon", 142, 142, 8, [71, 71], minhHoa, `${TEN}: Minh Hỏa Phần Hồn (pool)`, "đất cháy đen nứt than hồng, sáu ngọn minh hoả xanh, trong mỗi ngọn một hồn hai hốc mắt", { pha: { lap: [2, 5] }, u: MINH_HOA_139 }), // prettier-ignore
   "CT-87": the(HH, "ho_uy_ap", 202, 202, 6, [101, 101], matHo, `${TEN}: Hổ Uy Áp (circleAt)`, "hai mắt hổ phách mở bừng hai bên trùm, vân mày vân má hiện ra, vành uy áp lan tới mép", { u: HO_UY_139 }), // prettier-ignore
   "CT-88": the(HH, "thon_hon_bo_than", 120, 120, 8, [60, 60], thonHon, `${TEN}: Thôn Hồn Bổ Thân (heal)`, "sáu hồn hoả bị hút xoáy vào thân qua vành tám nanh, đuôi lửa kéo sau", { pha: { lap: [2, 5] } }), // prettier-ignore
 };
