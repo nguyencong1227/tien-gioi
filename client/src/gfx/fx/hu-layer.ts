@@ -8,7 +8,7 @@
  *
  * Tờ chưa sẵn (chưa nạp xong / chiêu chưa có hình / lỗi) thì `play` trả `false` và xin nạp; mã gọi giữ hạt hiện có. Texture bị gỡ giữa chừng (đổi bậc) thì sprite dùng nó được thả TRƯỚC (`dropKey`).
  */
-import { uprightScale } from "../mon-fx/mon-fx-art";
+import { uprightScale } from "../mon-fx/frames";
 import type Phaser from "phaser";
 import { castFacesLeft, HuPlayLimiter, isHuImmediate, planHuCast } from "./hu-fx";
 import { huBoltAt, planHuBolt, type HuBoltPlan, type HuBoltState } from "./hu-bolt";

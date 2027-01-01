@@ -10,7 +10,7 @@
  * Độ sâu: hình rải trên MẶT ĐẤT (vành, vũng, rơi tại chỗ, dịch chuyển, kéo) nằm trên vùng báo trước đòn nhưng dưới mọi thực thể (`CT_GROUND_DEPTH`); hình quanh thân (nón, đường, lao, triệu hồi, giáp, hồi máu)
  * sắp theo hàng y của trùm như hình chiêu HU (`y + 1`). Chiêu `bam` đi theo thân trùm: giữ nguyên độ lệch lúc bắt đầu so với chỗ neo của trùm.
  */
-import { uprightScale } from "../mon-fx/mon-fx-art";
+import { uprightScale } from "../mon-fx/frames";
 import type Phaser from "phaser";
 import { ctFrameAt, ctHuong, ctPlanOf, ctRainPlan, type CtHuong, type CtPlan } from "./ct-plan";
 import { CT_STORE_CAP_BY_TIER, type CtHinh, type CtSheetInfo, type CtTier } from "./ct-store";
