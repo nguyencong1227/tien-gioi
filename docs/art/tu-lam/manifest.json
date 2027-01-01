@@ -39275,17 +39275,17 @@
         "anh": "VQ-23/hien-tai.webp",
         "chu_thich": "đòn đang có (cung vẽ bằng nét), quay trong game",
         "co_goc": [225, 191],
-        "so_khung": 26,
+        "so_khung": 24,
         "dong_tac": [
           {
             "ten": "Xích Mãng",
-            "khung": 13,
+            "khung": 12,
             "ms": 50,
             "lap": true
           },
           {
             "ten": "Thanh Xà",
-            "khung": 13,
+            "khung": 12,
             "ms": 50,
             "lap": true
           }
@@ -39298,29 +39298,29 @@
           "anh": "VQ-23/T.webp",
           "chu_thich": "mẫu dán vào cảnh game thật: đầu rắn linh khí vọt ra, há toác rồi sập hàm, vỡ thành vảy, để lại vết nanh; chưa nối vào game",
           "co_goc": [225, 191],
-          "so_khung": 52,
+          "so_khung": 48,
           "dong_tac": [
             {
               "ten": "Xích Mãng, đánh sang phải",
-              "khung": 13,
+              "khung": 12,
               "ms": 50,
               "lap": true
             },
             {
               "ten": "Thanh Xà, đánh sang trái",
-              "khung": 13,
+              "khung": 12,
               "ms": 50,
               "lap": true
             },
             {
               "ten": "Xích Mãng, đánh lên",
-              "khung": 13,
+              "khung": 12,
               "ms": 50,
               "lap": true
             },
             {
               "ten": "bậc đồ hoạ Thấp",
-              "khung": 13,
+              "khung": 12,
               "ms": 50,
               "lap": true
             }
@@ -39336,11 +39336,11 @@
         "anh": "VQ-24/hien-tai.webp",
         "chu_thich": "đòn đang có (cung vẽ bằng nét), quay trong game",
         "co_goc": [225, 191],
-        "so_khung": 13,
+        "so_khung": 12,
         "dong_tac": [
           {
             "ten": "Hắc Giao",
-            "khung": 13,
+            "khung": 12,
             "ms": 50,
             "lap": true
           }
@@ -39353,35 +39353,35 @@
           "anh": "VQ-24/T.webp",
           "chu_thich": "mẫu dán vào cảnh game thật: bàn vuốt nước nhấc cao rồi bổ xuống, cày bốn rãnh, nước toé thành vương miện; chưa nối vào game",
           "co_goc": [225, 191],
-          "so_khung": 65,
+          "so_khung": 60,
           "dong_tac": [
             {
               "ten": "đánh sang phải",
-              "khung": 13,
+              "khung": 12,
               "ms": 50,
               "lap": true
             },
             {
               "ten": "đánh sang trái",
-              "khung": 13,
+              "khung": 12,
               "ms": 50,
               "lap": true
             },
             {
               "ten": "đánh xuống",
-              "khung": 13,
+              "khung": 12,
               "ms": 50,
               "lap": true
             },
             {
               "ten": "đánh lên",
-              "khung": 13,
+              "khung": 12,
               "ms": 50,
               "lap": true
             },
             {
               "ten": "bậc đồ hoạ Thấp",
-              "khung": 13,
+              "khung": 12,
               "ms": 50,
               "lap": true
             }

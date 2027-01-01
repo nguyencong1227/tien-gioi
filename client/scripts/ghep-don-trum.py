@@ -12,7 +12,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 BUOC = 50  # ms mỗi khung, khớp `BUOC` của quay-don-quai.mjs
-DAU, CUOI = 3, 16  # bỏ khung đứng yên ở hai đầu: dải webp rộng tối đa 16.383 px
+DAU, CUOI = 3, 15  # bỏ khung đứng yên ở hai đầu: dải webp rộng tối đa 16.383 px, mỗi thẻ tối đa 64 khung
 # mã -> (tên, mô tả, cảnh đòn cũ, các cảnh đòn mới); cảnh = (thư mục, bản quay, tên hiện trên thẻ)
 THE = {
     "VQ-23": (
