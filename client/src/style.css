@@ -4453,6 +4453,36 @@ html[data-form="phone"][data-orient="landscape"] .gm-box {
   border-color: #ff6b5e;
   background: #5a2420;
 }
+/* Chip trận pháp của mình (mục 121 B5): một dòng trong cột HUD trái (cùng họ với Tổ đội / Nhiệm vụ, nằm trong dòng chảy nên không đè bảng nào). Chỉ có khi mình có trận còn hạn.
+   Bề rộng như bảng Tổ đội (tối đa 240 px, không quá 56vw như #hud) để không nới cột trái trên điện thoại hẹp; chữ dài thì xuống dòng, nút "Thu" giữ cỡ chạm >= 40 px. */
+.tran-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: min(240px, 56vw);
+  padding: 4px 6px 4px 10px;
+  font-size: var(--fs-12);
+  background: rgba(24, 21, 18, 0.92);
+  border: 1px solid rgba(255, 216, 107, 0.55);
+  border-radius: 8px;
+}
+.tran-chip-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.tran-chip-btn {
+  flex: none;
+  min-width: 48px;
+  min-height: 40px;
+  padding: 4px 12px;
+  border: 1px solid #b89b5e;
+  border-radius: 8px;
+  background: #2b3242;
+  color: inherit;
+  font: inherit;
+  cursor: var(--con-tro-bam, pointer);
+}
 .party-head {
   display: flex;
   align-items: center;
