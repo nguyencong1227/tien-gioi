@@ -10,6 +10,8 @@
     "n_toi_da": 15
   },
   "mo_coi": {
+    "q:tieu_han_giao": "GIỮ CHỖ, không phải mã bỏ: quái của bản đồ mới Hàn Giao Lĩnh (mục 132) chờ dữ liệu vào `MONSTERS`; có dữ liệu thì gỡ dòng này",
+    "q:thanh_lan_giao": "GIỮ CHỖ, không phải mã bỏ: quái của bản đồ mới Hàn Giao Lĩnh (mục 132) chờ dữ liệu vào `MONSTERS`; có dữ liệu thì gỡ dòng này",
     "n:han_giao_truong_trai": "GIỮ CHỖ, không phải mã bỏ: NPC của bản đồ mới Hàn Giao Lĩnh (#3426) chờ `shared/` nối bản đồ; nối xong thì gỡ dòng này",
     "n:han_giao_tho_san": "GIỮ CHỖ, không phải mã bỏ: NPC của bản đồ mới Hàn Giao Lĩnh (#3426) chờ `shared/` nối bản đồ; nối xong thì gỡ dòng này",
     "n:han_giao_giao_nhan": "GIỮ CHỖ, không phải mã bỏ: NPC của bản đồ mới Hàn Giao Lĩnh (#3426) chờ `shared/` nối bản đồ; nối xong thì gỡ dòng này",
@@ -573,7 +575,9 @@
     "co_an_linh": 83,
     "tran_mon_thach_tuong": 84,
     "boi_son_quy": 85,
-    "liet_khong_ung": 86
+    "liet_khong_ung": 86,
+    "tieu_han_giao": 87,
+    "thanh_lan_giao": 88
   },
   "n": {
     "truong_tran": 1,

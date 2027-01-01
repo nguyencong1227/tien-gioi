@@ -477,6 +477,7 @@ export function calculateStaticTextureMemory(assetsDir) {
         // Trận pháp (`fx-tran/`, #3508) tải lười, bậc Thấp / Vừa chỉ một tờ một khung: tính ở `tranPhapBytesByTier`.
         // Khe nứt của vùng báo đòn (`bao-truoc/`, #2942): bậc Thấp không nạp, tính ở `warnArtBytesByTier`.
         // Hoa văn trận của thang hào nhoáng (`fx-bac/`, #2842) tải lười, chỉ bậc Cao trở lên: tính ở `tranBytesByTier`.
+        // Cảnh phòng Động phủ (`dong-phu/`, #3685) là ảnh DOM chỉ tải khi mở bảng (~0,3 MB sau giải mã), không phải texture GPU của Phaser.
         if (
           ![
             "avatar",
@@ -491,6 +492,7 @@ export function calculateStaticTextureMemory(assetsDir) {
             "cua",
             "dich-chuyen",
             "dau",
+            "dong-phu",
             "ky-canh",
             "khu-dan-cu",
             "linh-thu",
@@ -987,13 +989,18 @@ export function markBytesByTier(assetsDir) {
   return { low, mid: all / 2, high: all, ultra: all };
 }
 
-/** Bộ nhớ hình linh thú (#3504, `gfx/linh-thu/linh-thu-canh.ts`): một tờ cho cả sáu loài; bậc Thấp và Vừa giữ 5 trong 12 khung mỗi hướng (`boCuc`; test canh). */
+/** Bộ nhớ hình linh thú (#3504, `gfx/linh-thu/linh-thu-canh.ts`): mỗi loài một tờ, ca xấu nhất là các loài nặng nhất cùng lúc tới trần `TRAN_LOAI` của bậc; bậc Thấp và Vừa giữ 5 trong 12 khung mỗi hướng (`boCuc`; test canh). */
+export const LINH_THU_MAX = { low: 4, mid: 6, high: 12, ultra: 18 };
 export function linhThuBytesByTier(assetsDir) {
-  const p = path.join(assetsDir, "linh-thu/linh-thu.png");
-  const d = fs.existsSync(p) ? readPngDimensions(fs.readFileSync(p)) : null;
-  const all = d ? d.width * d.height * 4 : 0;
-  const nhe = (all * 5) / 12;
-  return { low: nhe, mid: nhe, high: all, ultra: all };
+  const dir = path.join(assetsDir, "linh-thu");
+  const to = (fs.existsSync(dir) ? fs.readdirSync(dir) : [])
+    .filter((f) => f.endsWith(".png"))
+    .map((f) => readPngDimensions(fs.readFileSync(path.join(dir, f))))
+    .map((d) => (d ? d.width * d.height * 4 : 0))
+    .sort((a, b) => b - a);
+  const tong = (n) => to.slice(0, n).reduce((a, b) => a + b, 0);
+  const { low, mid, high, ultra } = LINH_THU_MAX;
+  return { low: (tong(low) * 5) / 12, mid: (tong(mid) * 5) / 12, high: tong(high), ultra: tong(ultra) }; // prettier-ignore
 }
 
 /**

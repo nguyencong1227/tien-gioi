@@ -762,11 +762,15 @@ function hieuUng(v, x, id, k) {
 }
 
 export const THANH_LAN_GIAO = {
+  ma: "Q-88",
+  // quái mới: không có hình cũ để so, trang duyệt chỉ có phương án U
+  the: { doi_tuong: "Thanh Lân Giao", nhom: "Q" },
   w: W,
   h: H,
   rieng: "Thác băng",
   chu_thich:
     "Thanh Lân Giao 108x90, 39 khung: giao vảy ngọc bích hai chân trước, một sừng ngọc, lưng cắm thương gãy phủ băng; trườn, ngả cổ bổ xuống cắn, gọi thác đổ lên lưng đông thành trụ rồi nổ tung",
+  ngay: "2027-01-01",
   soDo: SO_DO,
   xuong,
   ve,

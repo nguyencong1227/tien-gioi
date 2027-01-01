@@ -4,7 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { MAPS } from "@tien-gioi/shared";
 import os from "node:os";
-import { boCuc } from "../src/gfx/linh-thu/to-linh-thu";
+import { TRAN_LOAI } from "../src/gfx/linh-thu/linh-thu-canh";
+import { boCuc, LOAI_THU } from "../src/gfx/linh-thu/to-linh-thu";
 import {
   MONSTER_ATLAS_MAPS,
   runtimeTextureBytesByTier,
@@ -47,6 +48,7 @@ import {
   mapOnlyBytes,
   NPC_DT_MAPS_FILE,
   MON_FX_MAPS_FILE,
+  LINH_THU_MAX,
   linhThuBytesByTier,
   markBytesByTier,
   portalBytesByTier,
@@ -773,10 +775,12 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
   it("linh thú (`linh-thu/`, #3504) tính riêng: bậc Thấp, Vừa ít khung hơn", () => {
     const names = calculateStaticTextureMemory(ASSETS).items.map((i) => i.name);
     expect(names.some((n) => n.startsWith(`linh-thu${path.sep}`))).toBe(false);
-    const [du, nua] = [boCuc(false), boCuc(true)];
+    expect(LINH_THU_MAX).toEqual(TRAN_LOAI);
+    const nang = (nua: boolean, n: number) =>
+      LOAI_THU.map((id) => boCuc(id, nua)).map((c) => c.w * c.h * 4).sort((x, y) => y - x).slice(0, n).reduce((x, y) => x + y, 0); // prettier-ignore
     const b = linhThuBytesByTier(ASSETS);
-    expect([b.low, b.mid]).toEqual([nua.w * nua.h * 4, nua.w * nua.h * 4]);
-    expect([b.high, b.ultra]).toEqual([du.w * du.h * 4, du.w * du.h * 4]);
+    expect([b.low, b.mid]).toEqual([nang(true, TRAN_LOAI.low), nang(true, TRAN_LOAI.mid)]);
+    expect([b.high, b.ultra]).toEqual([nang(false, TRAN_LOAI.high), nang(false, TRAN_LOAI.ultra)]);
     expect(linhThuBytesByTier(path.join(ASSETS, "khong-co")).mid).toBe(0);
   });
 
