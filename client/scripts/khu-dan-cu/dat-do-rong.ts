@@ -43,7 +43,7 @@ export const LOAI = {
   thac: v(A.thac, mot(7, 3), "da"),
   da_ghenh: v(A.daGhenh, mot(2), "nuoc"),
   den_suong: v(A.denSuong, mot(1)),
-  duoc_to: v(A.duocTo, mot(8), "moi"),
+  duoc_to: v(A.duocTo, mot(8), "nuoc"),
   re_tho: v(A.reTho, mot(2), "nuoc"),
   cau_khi: v(() => A.cauKhi(5), mot(5), "nuoc"),
   lo_ca: v(A.loCa, mot(2)),
@@ -87,8 +87,8 @@ export const MUON: Record<string, readonly Do[]> = {
     ["thac", 1, [169.5, 11]], ["da_ghenh", 2, [166, 14]], ["da_ghenh", 1, [172, 15]], ["da_ghenh", 3, [168, 18]], ["da_ghenh", 1, [168, 27]], ["da_ghenh", 2, [172, 31]], ["da_ghenh", 3, [176, 34]], ["da_ghenh", 1, [179, 40]],
     ["den_suong", 1, [161, 20]], ["den_suong", 2, [172, 20]], ["den_suong", 1, [155, 27]], ["den_suong", 2, [150, 34]],
     // Rừng Đước Ngập
-    ["duoc_to", 1, [156, 66]], ["duoc_to", 1, [170, 67]], ["duoc_to", 1, [161, 84]], ["duoc_to", 1, [181, 64]],
-    ["cau_khi", 1, [160.5, 60]], ["cau_khi", 1, [170.5, 74]], ["re_tho", 1, [165, 65]], ["re_tho", 2, [168, 60]], ["re_tho", 3, [175, 76]], ["re_tho", 4, [178, 71]], ["re_tho", 1, [162, 78]], ["re_tho", 2, [167, 88]], ["re_tho", 3, [177, 57]], ["re_tho", 4, [162, 65]], ["lo_ca", 1, [157, 74]], ["lo_ca", 2, [168, 80]], ["lo_ca", 1, [150, 70]],
+    ["duoc_to", 1, [163, 64]], ["duoc_to", 1, [175, 74]], ["duoc_to", 1, [168, 89]], ["duoc_to", 1, [178, 58]],
+    ["cau_khi", 1, [161.5, 78]], ["cau_khi", 1, [168.5, 72]], ["re_tho", 1, [158, 62]], ["re_tho", 2, [170, 62]], ["re_tho", 3, [170, 76]], ["re_tho", 4, [179, 71]], ["re_tho", 1, [158, 77]], ["re_tho", 2, [164, 90]], ["re_tho", 3, [177, 57]], ["re_tho", 4, [164, 59]], ["lo_ca", 1, [157, 74]], ["lo_ca", 2, [168, 80]], ["lo_ca", 1, [150, 70]],
     // Mộ Rồng
     ["so_rong", 1, [181, 129]], ["suon_rong", 1, [173, 134]], ["suon_rong", 2, [172, 140]], ["song_rong", 2, [167, 131]], ["bia_rong", 1, [169, 124]], ["bia_rong", 1, [180, 122]], ["song_rong", 1, [180, 136]],
     // Bãi Triều Rút
@@ -100,10 +100,14 @@ export const MUON: Record<string, readonly Do[]> = {
   ],
 }; // prettier-ignore
 
-/** Dãy đá Khe Gió Hú: mỗi hàng một mảnh vách, cách hàng trên ba tới năm ô và lệch ngang, giữa là đá tảng: xếp khít thì trông như dãy nhà gạch. */
-const KHE = [142, 36, 189, 76] as const;
+/**
+ * Khe Gió Hú: mỗi dãy đá [cột đầu, cột cuối, hàng đầu, nhích về phía đường]. Vách ghép cụm hai, ba mảnh sát nhau theo chiều ngang, so le một ô, hở giữa các cụm:
+ * vách đứng lẻ thì ra bãi đá chứ không ra lòng khe, xếp khít dọc thì trông như dãy nhà gạch.
+ */
+const KHE = [[142, 160, 42, 1], [162, 178, 40, -1], [179, 190, 47, 0]] as const; // prettier-ignore
+const KHE_CUOI = 76;
 
-/** Xếp đồ: trả chỗ thật và ô bị chặn. Ưu tiên chỗ muốn, không được thì ô hợp lệ gần nhất trong 5 ô. */
+/** Xếp đồ: trả chỗ thật, ô bị chặn (`chan`) và ô không để cây mọc (`don`). Ưu tiên chỗ muốn, không được thì ô hợp lệ gần nhất trong 5 ô. */
 export function xepDo(p: BanPhac, g = luoi(p)) {
   const [W, Ho] = p.moi;
   const chan = new Uint8Array(W * Ho);
@@ -128,22 +132,25 @@ export function xepDo(p: BanPhac, g = luoi(p)) {
     for (const i of thuoc(d[0], d[2])) chan[i] = 1;
   };
   if (p.id === "hac_phong")
-    for (const [x0, x1, lech] of [
-      [KHE[0], 160, 0],
-      [160, 178, 2],
-      [178, KHE[2], 4],
-    ] as const)
-      for (
-        let y = KHE[1] + 3 + lech, h = 0;
-        y < KHE[3];
-        y += 6 + Math.floor(bam(y, x0, 5) * 3), h++
-      ) {
-        const cho = ([["vach_4", 4], ["vach_3", 3]] as const).flatMap(([loai, r]) =>
-          Array.from({ length: x1 - x0 - r }, (_, k) => [loai, x0 + k + r / 2] as const).filter(([l, x]) => duoc(l, [x, y])),
-        ); // prettier-ignore
-        // hàng chẵn áp mép tây, hàng lẻ áp mép đông của dãy
-        const c = cho.filter(([l]) => l === cho[0]![0]).at(h % 2 ? -1 : 0);
-        if (c) dat([c[0], 1 + Math.floor(bam(y, x0, 7) * 4), [c[1], y]]);
+    for (const [x0, x1, y0, nhich] of KHE)
+      for (let y = y0, h = 0; y < KHE_CUOI; y += 7 + Math.floor(bam(y, x0, 5) * 2), h++) {
+        const da = Array.from({ length: x1 - x0 }, (_, k) => x0 + k).filter((x) => g[(y - 2) * W + x] === T.Rock); // prettier-ignore
+        if (da.length < 5) continue;
+        const giua = (da[0]! + da.at(-1)! + 1) / 2;
+        const cum = (["vach_4", "vach_3", "vach_4"] as const).slice(0, da.length > 8 ? 3 : 2);
+        const rong = cum.reduce((n, l) => n + LOAI[l].chan[0]![1], 0);
+        const xep = (x: number): Do[] =>
+          cum.map((l, k) => {
+            const r = LOAI[l].chan[0]![1];
+            x += r;
+            return [l, 1 + Math.floor(bam(y, x0 + k, 7) * 4), [x - r / 2, y + ((k + h) % 2)]];
+          });
+        // chân vách được lấn ra cỏ quanh dãy đá, nhưng cách đường ít nhất một ô
+        const hop = (d: Do) =>
+          thuoc(d[0], d[2]).every((i) => !chan[i] && ![-W, -1, 0, 1, W].some((e) => g[i + e] === T.Dirt || g[i + e] === T.Water)); // prettier-ignore
+        const dau = Math.round(giua - rong / 2);
+        const c = [nhich, 0, -nhich, 2 * -nhich].map((e) => xep(dau + e)).find((l) => l.every(hop));
+        for (const d of c ?? []) dat(d);
       }
   const LECH = Array.from({ length: 121 }, (_, i) => [(i % 11) - 5, Math.floor(i / 11) - 5] as const)
     .sort((a, b) => Math.hypot(...a) - Math.hypot(...b)); // prettier-ignore
@@ -155,5 +162,12 @@ export function xepDo(p: BanPhac, g = luoi(p)) {
     if (l) dat([d[0], d[1], [x + l[0], y + l[1]]]);
     else hong.push(d);
   }
-  return { do: ra, chan, hong };
+  // chừa cây quanh đồ cảnh một ô, phía trước (nam) hai ô vì tán cây cao che mất chân đồ
+  const don = new Uint8Array(W * Ho);
+  for (const [loai, , c] of ra) {
+    const o = LOAI[loai].chan.length ? thuoc(loai, c) : [(c[1] - 1) * W + Math.floor(c[0])];
+    for (const i of o)
+      for (let b = -1; b <= 2; b++) for (let a = -1; a <= 1; a++) don[i + b * W + a] = 1;
+  }
+  return { do: ra, chan, don, hong };
 }

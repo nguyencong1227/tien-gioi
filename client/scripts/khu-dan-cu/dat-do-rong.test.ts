@@ -47,12 +47,32 @@ describe.each([HAC_PHONG_RONG, AM_SUONG_RONG])(
   },
 );
 
-it("Khe Gió Hú: hai mảnh vách gần nhau theo chiều dọc thì hở ít nhất hai ô", () => {
-  const vach = xepDo(HAC_PHONG_RONG).do.filter(([t]) => t.startsWith("vach_"));
-  expect(vach.length).toBeGreaterThan(8);
-  for (const [i, [, , [x, y]]] of vach.entries())
-    for (const [, , [a, b]] of vach.slice(i + 1))
-      if (Math.abs(x - a) < 4) expect(Math.abs(y - b)).toBeGreaterThanOrEqual(5);
+it("Khe Gió Hú: vách ghép cụm hai, ba mảnh sát nhau so le một ô; cụm trên dưới hở ít nhất hai ô; cả hai bên đường đều có", () => {
+  const vach = xepDo(HAC_PHONG_RONG)
+    .do.filter(([t]) => t.startsWith("vach_"))
+    .map(([t, , [x, y]]) => ({ x, y, r: LOAI[t].chan[0]![1] }));
+  expect(vach.length).toBeGreaterThan(14);
+  for (const a of vach) {
+    const khac = vach.filter((b) => b !== a);
+    const ke = khac.filter((b) => Math.abs(a.x - b.x) === (a.r + b.r) / 2 && Math.abs(a.y - b.y) === 1); // prettier-ignore
+    expect(ke.length, `${a.x},${a.y}`).toBeGreaterThanOrEqual(1);
+    for (const b of khac)
+      if (Math.abs(a.x - b.x) < (a.r + b.r) / 2) expect(Math.abs(a.y - b.y)).toBeGreaterThanOrEqual(5); // prettier-ignore
+  }
+  // đường qua khe chạy ở cột 157 tới 163
+  expect(vach.filter((v) => v.x < 158).length).toBeGreaterThanOrEqual(6);
+  expect(vach.filter((v) => v.x > 164 && v.x < 178).length).toBeGreaterThanOrEqual(6);
+});
+
+it("chừa cây: quanh chân mọi món một ô, phía trước hai ô", () => {
+  const { do: ds, don } = xepDo(HAC_PHONG_RONG);
+  for (const [ten, , [x, y]] of ds)
+    for (const [l, r] of LOAI[ten].chan.length ? LOAI[ten].chan : [[0, 1]])
+      for (let a = -1; a <= r!; a++)
+        for (const b of [-2, 0, 1]) {
+          const i = (y + b) * 192 + Math.floor(LOAI[ten].chan.length ? Math.round(x + l!) : x) + a;
+          expect(don[i], `${ten} ${x},${y} ô ${a},${b}`).toBe(1);
+        }
 });
 
 it("Ghềnh Sương: dưới chân thác là nước, sau lưng thác là vách đá", () => {

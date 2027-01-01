@@ -30,7 +30,7 @@ const ra = process.argv[3] ?? "/var/tmp/dat-do";
 mkdirSync(ra, { recursive: true });
 const [W, H] = p.moi;
 const g = luoi(p);
-const { do: dsDo, chan } = xepDo(p, g);
+const { do: dsDo, chan, don } = xepDo(p, g);
 const gp = new GroundPainter(g, W, H, 20350107, GROUND_PALETTES[p.id]!);
 const to = veBanDo(p.id) as { kind: string; surf: Surface }[];
 const loc = (r: RegExp, kc: (s: Surface) => boolean = () => true) => to.filter((e) => r.test(e.kind) && kc(e.surf)).map((e) => e.surf); // prettier-ignore
@@ -72,7 +72,7 @@ for (const [n, [cx, cy]] of NHIN[p.id]!.entries()) {
   for (let y = Math.max(0, Y0 - 1); y < Math.min(H - 1, Y0 + 34); y++)
     for (let x = X0; x < X0 + R * 2; x++) {
       const i = y * W + x;
-      const t = g[i];
+      const t = g[i] === T.Tree && don[i] ? T.Grass : g[i]; // quanh đồ cảnh không để cây
       if (chan[i] || xong.has(i)) continue;
       const lx = (x - X0 + 0.5) * TILE + (bam(x, y, 21) - 0.5) * 16;
       const ly = (y - Y0 + 1) * TILE + (bam(x, y, 22) - 0.5) * 14;
