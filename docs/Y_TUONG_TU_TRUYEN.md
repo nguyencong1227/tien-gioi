@@ -175,3 +175,10 @@ E1 linh trùng lột xác | E2 hóa thân làm việc vặt | E3 vay công lực
 
 - **T35** Tinh thể: đường luyện thân song song, đếm bằng số sao trên trán, mỗi sao một thử thách thân thể → chỉ số, ngoại hình · lớn · lợi ích nhỏ, không chồng vượt trần · mới.
 - **G18** Phong giới đại trận: hai nhóm giới bị trận ngăn; theo mùa cả máy chủ chọn giữ hay phá, kết quả đổi bản đồ mùa sau → thế cục, giới vực · lớn · PK giữa hai phe phải tự nguyện · gần G8.
+
+### 叩问仙道 (Khấu Vấn Tiên Đạo)
+
+Đọc được: trang Qidian và phần hỏi đáp (phàm nhân tư chất kém, ngũ linh căn phải phá gông mới tiến; đầu truyện ở tiểu thiên thế giới, sau mới biết có đại thiên thế giới mà tiểu giới là nhánh). Chưa tìm được tư liệu về vấn tâm, đan đạo.
+
+- **T36** Tư chất kém có đường riêng: linh căn tạp lên chậm hơn chút nhưng học được chiêu của nhiều hệ → linh căn · vừa · đúng luật "không ai sinh ra đã thua trong PK" (mục 133) · nối việc thiết kế linh căn.
+- **G19** Tiểu giới là nhánh: giới nhỏ có thể khô héo hoặc nở thêm theo việc người chơi làm, đổi lượng linh khí và quái ở đó → giới vực · lớn · không được xoá tiến độ ai · mới.
