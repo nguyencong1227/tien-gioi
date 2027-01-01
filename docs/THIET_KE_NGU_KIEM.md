@@ -1,0 +1,97 @@
+# Thiết kế ngự kiếm và bản đồ lớn (bản nháp)
+
+> QUYET_DINH_M3 mục 138. Dev K viết, A review, người dùng chốt. **Chưa viết mã.** Xếp sau `THIET_KE_NHIEU_GIOI.md` (PR #3682). Mọi con số là đề xuất, trừ chỗ ghi "đo".
+
+## 1. Hiện trạng
+
+- Chốt: từ cảnh giới bay được, bản đồ to hơn mục 131. **Chưa chốt:** luật bay (mục 2).
+- Game chưa có bay: `shared/src/avatar-anim.ts` để trống `fly`. N phác động tác, chưa nối.
+- Tốc độ đi: `150 + min(cảnh giới, 6) x 8` + đồ (`statsFor`): Nguyên Anh 182 px/giây, Luyện Hư trở lên 198.
+- Client chỉ gửi hướng; máy chủ tự tính quãng đi mỗi bước 50 ms (`applyInputs`).
+
+## 2. Luật bay (mục 138.2)
+
+| Việc | Đề xuất |
+| --- | --- |
+| Mở | từ Nguyên Anh; luân hồi về Phàm Nhân thì mất |
+| Tốc độ | 2 x tốc độ đi (kể cả làm chậm / tăng tốc), trần 440 px/giây |
+| Cất cánh | đứng yên vận 1 giây; bị đánh hoặc vừa ra đòn trong 5 giây thì không được |
+| Đáp xuống | bấm lại, chỉ trên ô đáp được; đứng khựng 0,3 giây |
+| Trong khi bay | không đánh, không dùng chiêu, không nhặt đồ, không nói chuyện NPC, không qua cổng, không đả tọa |
+| Cấm bay | trấn và khu an toàn, bí cảnh, tháp, đấu trường; bay tới ranh thì tự đáp ngoài ranh |
+
+Phím đề xuất: `F`, và một nút trên điện thoại.
+
+## 3. Va chạm khi bay
+
+- Bỏ qua nước, vực, cây, đá, nhà, vật đặt tay; chỉ chặn ở mép bản đồ và vùng cấm bay.
+- Client và máy chủ dùng chung một hàm trong `shared/` (chế độ bay của `moveWithCollision`), để đoán trước vẫn khớp. Vận cất cánh và khựng khi đáp đều đứng yên, nên lúc đổi tốc độ không bị giật.
+- **Ô đáp được:** ô đi bộ được và nối với trấn, cộng các **đảo bay** khai báo riêng trên bản đồ. Máy chủ nhớ **điểm đáp được cuối cùng** đã bay qua.
+- Rớt mạng, thoát, máy chủ lưu khi đang trên nước: lưu điểm đáp cuối. Vào lại thì đứng trên đất, không bay.
+- `safeSpot` hiện đẩy mọi chỗ không đi bộ tới được về chỗ khác: phải chấp nhận đảo bay cho người từ Nguyên Anh.
+
+## 4. Máy chủ kiểm tốc độ và gian lận
+
+- Trạng thái bay do máy chủ giữ (`Player.fly`, đổi hiếm nên tốn rất ít byte). Client chỉ gửi ý định `fly {on}` qua `this.on(...)`.
+- Client không gửi tốc độ hay toạ độ, nên không khai khống được. Ngân sách bước theo thời gian thật giữ nguyên.
+- Gửi dồn hiện cho nhảy tối đa 10 bước. Khi bay là khoảng 200 px, đủ vượt tường vùng cấm: hạ còn 5 bước và kiểm vùng cấm từng bước.
+- Test: đo quãng bay trong N giây với client gửi dồn; thử cất cánh khi giao chiến, trong trấn, dưới Nguyên Anh; đáp giữa biển.
+- Đổi hợp đồng `shared/` nên tăng `PROTOCOL_VERSION`.
+
+## 5. Chặn đường, PK, quái, trùm
+
+- **Quái thường** không đuổi, không đánh người bay. Đang giao chiến thì không cất cánh được, nên không dùng bay để thoát.
+- **Trúng đòn thì đáp:** chỉ đòn vùng của trùm (và trùm thế giới) trúng được người bay. Nếu dưới chân không đáp được thì về điểm đáp cuối, không được nhích tới trước.
+- **Chặn đường:** nếu không tính quãng bay thì bay là né được; nếu tính đủ thì bay bị chặn dày gấp đôi. Đề xuất **tính nửa quãng** (tần suất theo phút như đi bộ). Trúng thì đáp rồi hiện hộp thoại; dưới chân không đáp được thì chưa tung.
+- **Vùng ẩn, bẫy, kỳ ngộ, điểm hái** chỉ kích hoạt khi đang ở dưới đất.
+- **PK thách đấu:** đang bay thì không thách, không nhận được. Nhận trận rồi thì cả trận không cất cánh được.
+- **Đội:** người đang bay không nhận chia tu vi (tránh treo máy trên trời). Đồng đội dưới Nguyên Anh không lên được đảo bay: đảo không chứa việc bắt buộc của họ.
+
+## 6. Cỡ bản đồ theo cảnh giới (mục 138.3)
+
+| Cấp bản đồ | Cỡ (ô) | So với 128x112 | Đi bộ ngang | Bay ngang |
+| --- | --- | --- | --- | --- |
+| Dưới Nguyên Anh | mục 131 (160x160, 192x168) | 1,8–2,3 lần | 28–34 giây | không bay |
+| Nguyên Anh, Hóa Thần | 288x252 | 5 lần | ~50 giây | ~25 giây |
+| Luyện Hư trở lên, giới mới | 384x336 | 9 lần | ~62 giây | ~31 giây |
+
+- Đất đi bộ giữ khoảng cỡ mục 131; phần thêm chủ yếu là biển mây, hư không, nước, đảo. Số quái không tăng theo diện tích.
+- Nới bằng `core` như mục 131: phần cũ giữ nguyên vị trí, không hỏng hồ sơ. Chặn đường vẫn chỉ trong `core`.
+- Hàn Giao Lĩnh lên trước ở 192x168, nới sau. Bảy bản đồ nêu ở mục 138.4 chờ thiết kế này.
+
+## 7. Số đo máy yếu (bậc Thấp)
+
+Hiện có (đo, Chrome giả lập 390x844, không phải điện thoại thật):
+
+| Chỉ số | Bây giờ | Trần |
+| --- | --- | --- |
+| JS mỗi khung p95, CPU 4x / 6x (`HIEU_NANG_DI_DONG.md`) | 1,4–1,7 ms / 2,4 ms | 9 ms |
+| Heap JS sau dọn rác, Kiếm Trạch 4x (`perf-scenery-results.json`) | 35,7 MB | chưa đặt |
+| Bộ nhớ hình (ghi trong `perf-budget.json`) | ~47,75 MB | 48 MB |
+| Dữ liệu bản đồ tải (`map-files`, #3665) | 49,8 KB | 48 KB (đã vượt) |
+
+Chỗ sẽ đau khi bản đồ to (ước tính, **chưa đo**):
+
+1. **Tilemap:** client dựng tilemap cho cả bản đồ, mỗi ô mỗi lớp một đối tượng. 288x252 với 3 lớp là khoảng 220 nghìn đối tượng, 384x336 khoảng 390 nghìn: có thể tốn hơn 100 MB. Phải **cắt mảnh, chỉ dựng quanh màn hình**.
+2. **Tải:** phải **nạp dữ liệu theo từng bản đồ** (mục 138.5); không nâng trần.
+3. **Nền:** khi bay, mảnh nền mới hiện nhanh gấp đôi, ghép nền tốn CPU hơn.
+4. **Sơn Hà Đồ / bản đồ nhỏ** và tìm đường phải chịu được 9 lần số ô và hiểu đảo bay.
+5. **Máy chủ:** bộ nhớ ô và kiểm nối đường tăng theo diện tích; chạy `bench` trước và sau.
+
+**Tiêu chí đạt trước khi nới bản đồ thật** (đo bằng một bản đồ thử 384x336, bay ngang liên tục): bậc Thấp CPU 4x JS p95 <= 9 ms; bộ nhớ hình <= 48 MB; heap không tăng quá 20 MB so với bản đồ hiện tại; vào bản đồ không lâu hơn quá 1 giây. Nên thử thêm một điện thoại Android rẻ thật.
+
+## 8. Thứ tự làm
+
+1. Nạp dữ liệu theo từng bản đồ, cắt mảnh tilemap; đo trên bản đồ thử (tiêu chí mục 7).
+2. `shared/`: luật bay, va chạm, đảo bay.
+3. Máy chủ: trạng thái bay, chặn đường, PK, trùm, lưu.
+4. Client: nút bay, hình (N), bản đồ nhỏ.
+5. Nới từng bản đồ Nguyên Anh trở lên.
+
+## 9. Câu hỏi cho bạn
+
+1. Đồng ý bảng luật bay ở mục 2 (mở ở Nguyên Anh, nhanh gấp đôi, không đánh, không nhặt)? Đề xuất: đồng ý.
+2. Quái thường không đụng được người bay, chỉ đòn vùng của trùm đánh rớt. Được không, hay muốn có **quái bay** chặn trên trời (thêm nội dung và hình)?
+3. Chặn đường khi bay: **(a)** tính nửa quãng, bị chặn thì đáp (đề xuất); **(b)** bay là né được hoàn toàn?
+4. Cỡ 288x252 và 384x336 ổn chứ, hay muốn làm bản đồ thử rồi bay thử trước khi chốt? Đề xuất: bay thử trước.
+5. Đảo chỉ bay mới tới nên có gì: kho báu / kỳ ngộ riêng (đề xuất), hay cả bãi quái và trùm?
