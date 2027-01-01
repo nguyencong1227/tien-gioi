@@ -46,11 +46,11 @@ Mỗi giới mang **một** luật lệch, áp như nhau cho mọi người tron
 
 | Giới (tên tạm) | Không khí (phác trên trang duyệt) | Thiếu quy tắc | Vá xong |
 | --- | --- | --- | --- |
-| Đảo ngọc trên biển mây | KC-45 | trọng lực: không lướt được qua khe | lướt được, mở đảo xa |
-| Hư không tinh hà | KC-46 | ngày đêm: tầm nhìn thu hẹp | sáng lại, hiện đường bia sao |
-| Đại thụ thông thiên | KC-47 | sinh cơ: hồi khí huyết chậm | hồi như thường |
+| Đảo ngọc trên biển mây (**giới đầu tiên**) | KC-45 | trọng lực: không lướt được qua khe | lướt được, mở đảo xa |
+| Hư không tinh hà (**giới vực**, khoảng giữa các giới) | KC-46 | ngày đêm: tầm nhìn thu hẹp | sáng lại, hiện đường bia sao |
+| Đại thụ thông thiên (**một giới sau**) | KC-47 | sinh cơ: hồi khí huyết chậm | hồi như thường |
 
-Cả máy chủ gom **mảnh thiên đạo** (rơi từ quái và kỳ ngộ của giới đó, có trần mỗi người mỗi ngày). Đủ thì luật lệch mất, mở thêm một vùng. Tiến độ lưu ở kho chung như tông môn.
+Người dùng đã duyệt cả ba phác và cách dùng (mục 139.1). Cả máy chủ gom **mảnh thiên đạo** (rơi từ quái và kỳ ngộ của giới đó, có trần mỗi người mỗi ngày). Đủ thì luật lệch mất, mở thêm một vùng. Tiến độ lưu ở kho chung như tông môn.
 
 ## 6. Cảnh giới mới
 
@@ -75,4 +75,3 @@ Nằm sau các bước đã chốt ở mục 134.1. Khi tới lượt: (1) vết
 2. Thua thiên kiếp phi thăng thì sao: **(a)** không mất kiếp, mất một phần tu vi và chờ (đề xuất); **(b)** mất kiếp như chết thường?
 3. Nhiều giới nhỏ mở dần (B, đề xuất) hay một Linh Giới lớn (A)?
 4. Ba tên bậc mới Chân Tiên, Huyền Tiên, Kim Tiên dùng được không?
-5. Giới đầu tiên lấy không khí nào: KC-45, KC-46 hay KC-47?
