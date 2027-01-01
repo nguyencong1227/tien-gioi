@@ -9248,6 +9248,54 @@
         }
       ]
     },
+    "KC-44": {
+      "doi_tuong": "Mê Hạt Hoang: đồ cảnh sa mạc",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đá son, cây trữ nước, ổ Hạt, thành vùi cát, dấu thương đoàn",
+          "anh": "KC-44/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trên: đặt thử trên nền hoang mạc. Dưới: tờ hình 24 loài. Khác U Hồn Điện: ban ngày, đá vằn đỏ, độc tím quanh hang Hạt, tháp và cổng thành cũ vùi nửa trong cát",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "KC-45": {
+      "doi_tuong": "Phác không khí Linh Giới 1: đảo ngọc trên biển mây",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đảo ngọc trên biển mây",
+          "anh": "KC-45/U.webp",
+          "chu_thich": "ảnh ý tưởng, chưa phải đồ trong game. Trời: biển mây dưới chân. Đất: đảo nổi, mạch linh khí sáng, thác chảy ngược lên. Nhà: vòm và tháp ngọc trắng, vòng vàng lơ lửng, cổng vòng",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "KC-46": {
+      "doi_tuong": "Phác không khí Linh Giới 2: hư không tinh hà",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "hư không tinh hà",
+          "anh": "KC-46/U.webp",
+          "chu_thich": "ảnh ý tưởng, chưa phải đồ trong game. Trời: đêm sao, dải tinh vân. Đất: phiến đá đen rỉ ánh sao. Nhà: điện ba khối chồng nhau mà không chạm, bia sao, thiên nghi; đi bằng bậc ánh sáng",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "KC-47": {
+      "doi_tuong": "Phác không khí Linh Giới 3: đại thụ thông thiên",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đại thụ thông thiên",
+          "anh": "KC-47/U.webp",
+          "chu_thich": "ảnh ý tưởng, chưa phải đồ trong game. Trời: biển tán lá, tia nắng. Đất: cành cây khổng lồ phủ rêu. Nhà: nụ hoa, nấm ô, phòng khoét trong thân cây; cầu bằng lá",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {
