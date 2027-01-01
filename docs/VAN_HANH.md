@@ -675,3 +675,27 @@ Cuối lượt chạy, `soak:map` in sẵn **bảng Markdown** có thể dán th
 
 - Sau mỗi PR lát B (bật `monsterCap` + chặn đường cho một bản đồ yêu tộc mới như U Hùng Lĩnh, Liệt Hổ Hoang, Linh Viên Sơn) trước khi đóng issue nghiệm thu.
 - Khi sửa logic sinh quái, hồi sinh, bảng rơi hoặc AI quái đặc thù của một bản đồ cần kiểm nhanh trên server Colyseus thật.
+
+## 14. Cờ tính năng (feature flags)
+
+Nhiều tính năng **mặc định TẮT**, bật bằng biến môi trường nhận giá trị `on` / `1` / `true` / `yes` — **mọi giá trị khác (kể cả gõ nhầm) coi là TẮT, không bao giờ bật ngầm**. **Bật bất kỳ cờ nào trên bản chạy thật đều cần sự đồng ý riêng của người dùng.** Đổi cờ phải khởi động lại máy chủ. Bảng dưới đọc từ `server/src/systems/*-config.ts` (mặc định & giá trị nhận tra từng tệp, KHÔNG suy từ tên cờ).
+
+| Cờ | Mục | Mặc định | Ý nghĩa | Phụ thuộc / lưu ý |
+| --- | --- | --- | --- | --- |
+| `KY_NGO` | 121 B1 | TẮT | Kỳ ngộ dọc đường | ĐỘC LẬP với `DOAT_XA` (chung khung, bật riêng) |
+| `DOAT_XA` | 119 | TẮT | Đoạt xá (tho nguyện) | ĐỘC LẬP với `KY_NGO` |
+| `THE_CUC` | 121 B2 | TẮT | Thế cục + quầy lễ | — |
+| `DONG_PHU` | 121 B3 | TẮT | Động phủ trồng linh dược | Bảng linh dược rỗng → coi tắt |
+| `LINH_THU` | 121 B4 | TẮT | Linh thú (ấp trứng / nuôi lớn) | **Cần `DONG_PHU`** mới có thức ăn; bảng loài rỗng → coi tắt |
+| `TRAN_PHAP` | 121 B5 | TẮT | Trận pháp đặt ở hoang | Bảng trận rỗng → coi tắt |
+| `WORLD_BOSS` | M9.4 | TẮT | Trùm thế giới theo giờ | Lịch `WORLD_BOSS_SCHEDULE` rỗng → bật cũng không chạy; giá trị lạ có cảnh báo |
+| `AMBUSH` | 52 | TẮT | Gặp chặn đường ở hoang | Họ `AMBUSH_BOTS`, `AMBUSH_MIN_POTIONS` |
+| `BOSS_MOVES` | 42 | TẮT | Bộ chiêu nhiều chiêu cho trùm | Bản chạy thật ĐÃ bật (`BOSS_MOVES=on`) |
+
+**Phụ thuộc giữa các cờ:**
+
+- **`LINH_THU` cần `DONG_PHU`:** thức ăn linh thú (sâm / nấm chi đỏ) chỉ trồng được ở Động phủ. Bật `LINH_THU` mà tắt `DONG_PHU` thì vẫn ấp / trứng nở nhưng **KHÔNG có thức ăn** → không nuôi lớn lên cấp 2–3 được.
+- **`KY_NGO` và `DOAT_XA` ĐỘC LẬP:** cùng dùng một khung kỳ ngộ, nhưng mỗi cờ bật riêng; bật cờ này KHÔNG đòi cờ kia.
+- **Bảng dữ liệu rỗng = coi tắt:** `DONG_PHU` / `LINH_THU` / `TRAN_PHAP` / `WORLD_BOSS` — bật cờ mà bảng dữ liệu tương ứng trống thì tính năng vẫn không chạy (không để ai trả tiền / kỳ vọng một tính năng rỗng).
+
+**Xác nhận sau khi bật:** log khởi động in dòng tương ứng (`worldBossNotice`, `ambushNotice`, `bossMovesNotice`…); `grep` log theo tên cờ (vd `grep BOSS_MOVES`, `grep "Trùm thế giới"`) để xác nhận cờ đã vào hiệu lực. Bật `WORLD_BOSS` mà lịch rỗng thì log nói rõ "không có sự kiện nào".
