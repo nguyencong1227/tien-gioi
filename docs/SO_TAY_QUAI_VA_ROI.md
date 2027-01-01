@@ -2,7 +2,7 @@
 
 > File này **SINH TỰ ĐỘNG** từ `server/src/balance/so-tay-quai.ts`, đọc dữ liệu thật ở `shared/` (`MONSTERS`, `DROP_TABLES`, `COIN_DROPS`, `ITEMS`, `MONSTER_REALM`, bản đồ).
 > Sau khi sửa số liệu quái / rơi đồ / bản đồ, chạy `npm run so-tay-quai -w server` để cập nhật; test `server/src/balance/so-tay-quai-sync.test.ts` bắt tài liệu lệch bản sinh.
-> Trạng thái: **120 quái**, **577 dòng rơi đồ**.
+> Trạng thái: **120 quái**, **582 dòng rơi đồ**.
 
 ---
 
@@ -323,6 +323,11 @@
 | **Huyền Hồn Kinh** | `kinh_huyen_hon_tru_mo` | Kinh quyển | Tiên phẩm | Mê Hạt Vệ 0,8% |
 | **Hư Mộ Kinh** | `kinh_vong_xuyen_hu_mo` | Kinh quyển | Tiên phẩm | Kiếm Linh 0,8% |
 | **Minh Không Quyết** | `kinh_minh_khong_miet_hon` | Kinh quyển | Tiên phẩm | Hào Quang Linh 0,8% |
+| **Trứng Bạch Linh Hồ** | `trung_bach_linh_ho` | Nguyên liệu | Linh phẩm | Linh Thố 0,15% |
+| **Trứng Kim Mao Thử** | `trung_kim_mao_thu` | Nguyên liệu | Linh phẩm | Hôi Lang 0,1% |
+| **Trứng Ngân Nguyệt Lang** | `trung_ngan_nguyet_au_lang` | Nguyên liệu | Linh phẩm | Hôi Lang 0,08% |
+| **Trứng Bạch Văn Hổ** | `trung_bach_van_au_ho` | Nguyên liệu | Linh phẩm | Hắc Hổ 0,1% |
+| **Trứng Thanh Ngọc Linh Xà** | `trung_thanh_ngoc_linh_xa` | Nguyên liệu | Linh phẩm | Xích Mãng 0,5% |
 
 ## Mục 3 — Sách chiêu rơi từ đâu, và soát luật bậc quái
 
