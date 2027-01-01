@@ -8,6 +8,7 @@
 
 - **Hai chiêu trùm vẽ lại (M, mục 139, 144):** Bạch Sát Hổ Vương vồ ba lần, mỗi lần để lại ba vệt vuốt toạc; biển lửa của Tàn hồn Yêu Hoàng phun ra bầy thú lửa, để lại vết nứt cháy. Thời gian, tầm và vùng trúng không đổi.
 - **Quái và trùm Hàn Giao Lĩnh cử động đủ khung (M, #3434; người chơi CHƯA thấy vì bản đồ chưa mở cổng):** năm quái thường, năm trùm, mỗi loài 39 khung ở bậc Vừa trở lên; bậc Thấp giữ hình ít khung.
+- **Máy cấu hình thấp thấy đúng con vật ở năm bản đồ yêu tộc (I, #3720):** 41 loài từng mượn hình con khác ở mức đồ hoạ Thấp (Kim Cương Viên hiện thành hổ...) nay có hình riêng; mức Vừa và Cao không đổi.
 - **Tên và thanh máu không còn đè lên đầu quái cao (M):** loài có sừng, mũ hay vũ khí giơ cao (Vạn Kiếm Oán Hồn, Đoạn Thiên Chiến Hồn, Cổ Chiến Khôi Tướng...) nay có tên, thanh máu và dấu trạng thái nằm ngay trên đỉnh hình.
 
 ## [0.7.7] — 02/01/2027
