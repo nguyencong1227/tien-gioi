@@ -50,9 +50,7 @@ import {
   sanitizeAmbushUntil,
   tickAmbush,
   trackAmbushWalk,
-  forceAmbush,
 } from "./ambush";
-import { tickWorld } from "./tick";
 
 const MAP_ID = DEFAULT_MAP.def.id;
 const T0 = Date.UTC(2026, 10, 17, 5, 0, 0);
