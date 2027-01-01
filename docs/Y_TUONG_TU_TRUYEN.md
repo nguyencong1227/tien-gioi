@@ -191,3 +191,10 @@ E1 linh trùng lột xác | E2 hóa thân làm việc vặt | E3 vay công lực
 
 - **K12** Mang theo một thứ: khi đầu thai chọn một trong vài "di vật" (một công pháp đã thạo, một mối quan hệ NPC, một danh hiệu) → luân hồi · vừa · đụng luật phần giữ lại sau khi chết, cần người dùng chốt; không mang sức mạnh PK · gần K2.
 - **M10** Hợp đồng nhập tông ghi rõ quyền lợi và nghĩa vụ, đổi tông có thời gian chờ và lời đồn đi theo → tông môn, Đạo tâm · nhỏ · không · mới.
+
+### 光阴之外 (Ngoài thời gian)
+
+Đọc được: bài viết và hỏi đáp Qidian (đèn mệnh cực hiếm, chỉ kế thừa khi chủ chết, bị các thế lực tranh; đèn chịu phạt thay khi độ kiếp thất bại; đèn gộp nhau đổi năng lực).
+
+- **D12** Đèn hiệu toàn máy chủ: số lượng cố định, người giữ lộ sáng trên bản đồ, đoạt qua thách đấu hai bên đồng ý hoặc hết hạn giữ thì về kho → thành tựu, thách đấu · vừa · không lấy cưỡng bức, lợi ích chỉ là hình và danh · gần D5, D10.
+- **T37** Đèn chịu thay: một lần đột phá hỏng thì đèn tắt thay vì mất phần tu vi đã tích → đột phá · nhỏ · không được dùng để tránh mất kiếp · gần K6 nhưng không đụng cái chết.
