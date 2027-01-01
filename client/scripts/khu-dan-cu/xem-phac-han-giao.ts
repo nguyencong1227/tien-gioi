@@ -14,7 +14,8 @@ import { CO_CAO } from "../canh-quan/vung/han-giao-linh.mjs";
 import * as D from "./do-giao.mjs";
 import { congGiao, dienGiao, nhaGiao, raoGiaoDoc, raoGiaoNgang } from "./giao-toc.mjs";
 import * as P from "./phac-han-giao-rong";
-import { SAU, vachBang } from "./vach-bang.mjs";
+import { vachBang } from "./vach-bang.mjs";
+import { xepDa } from "./xep-da-giao";
 import { kheNut } from "./do-vuc.mjs";
 import { KHE } from "./phac-vung-an-giao";
 import { khungNhin } from "./phoi-canh";
@@ -67,17 +68,11 @@ const datTham = (s: Surface, x: number, y: number, z?: number) => {
   dat(s, (x + 0.5) * TILE + lech(x, y, 43) * 2.1, py, z ?? py);
 };
 const xong = new Set<number>();
-// tường gãy của Thuỷ Phủ: đoạn ngang và cột dọc của rào Giao tộc, không cổng, không mái
-const gay = (x: number, y: number) => g[y * W + x] === T.Rock && P.tuongGay(x, y);
-for (let y = 0; y < H; y++)
-  for (let x = 0; x < W; x++) {
-    if (!gay(x, y) || xong.has(y * W + x)) continue;
-    let [n, m] = [1, 1];
-    while (gay(x + n, y)) n++;
-    if (n === 1) while (gay(x, y + m) && !gay(x + 1, y + m)) m++;
-    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) xong.add((y + j) * W + x + i);
-    dat((n > 1 ? raoGiaoNgang(n) : raoGiaoDoc(m)).s, (x + n / 2) * TILE, (y + m) * TILE);
-  }
+for (const [loai, [x, y, w, h], hat] of xepDa(g)) {
+  for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) xong.add((y + b) * W + x + a);
+  const s = loai === "vach" ? vachBang(w, hat).s : loai === "gayDoc" ? raoGiaoDoc(h).s : raoGiaoNgang(w).s; // prettier-ignore
+  dat(s, (x + w / 2) * TILE, (y + h) * TILE);
+}
 /** Khối `a` x `b` ô từ (x, y) toàn ô `loai` chưa dùng. */
 const khoiO = (x: number, y: number, a: number, b: number, loai = T.Rock) => {
   const l: number[] = [];
@@ -89,19 +84,6 @@ const khoiO = (x: number, y: number, a: number, b: number, loai = T.Rock) => {
     }
   return l;
 };
-// Hẻm Băng Vọng: ốp vách từ mép khe lùi vào trong núi; đá rời chỉ còn ở chỗ hẹp không đủ khối
-for (let y = H - 1; y >= SAU; y--)
-  for (let x = 0; x < W; x++) {
-    if (!P.trongHem(x, y)) continue;
-    const muon = 2 + Math.floor(bam(x, y, 71) * 3);
-    for (let a = muon; a >= 2; a--) {
-      const l = khoiO(x, y - SAU + 1, a, SAU);
-      if (!l) continue;
-      for (const i of l) xong.add(i);
-      dat(vachBang(a, 1 + Math.floor(bam(x, y, 72) * 9)).s, (x + a / 2) * TILE, (y + 1) * TILE);
-      break;
-    }
-  }
 for (let y = 0; y < H; y++)
   for (let x = 0; x < W; x++) {
     const t = g[y * W + x];

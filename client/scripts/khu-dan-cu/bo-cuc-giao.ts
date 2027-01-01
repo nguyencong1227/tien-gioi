@@ -7,6 +7,7 @@ import type { BoCuc, Cong, Hop } from "./bo-cuc";
 import { rao } from "./bo-cuc-tram";
 import type { Do } from "./do-lac-ha-rong";
 import * as P from "./phac-han-giao-rong";
+import { xepDa } from "./xep-da-giao";
 
 /** Cổng trại: lòng 5 ô, chân hình ở `CONG_TRAI`, mỗi trụ một ô. */
 const LONG = 5;
@@ -52,7 +53,17 @@ export const HAN_GIAO_LINH: BoCuc = {
   ],
   do: [],
   cay: [],
-  ngoai: [["giao_cauXuong", P.CAU[0], P.CAU[1], 16], ...P.DO.map(doCanh)],
+  ngoai: [
+    ["giao_cauXuong", P.CAU[0], P.CAU[1], 16],
+    ...P.DO.map(doCanh),
+    ...xepDa(P.luoi()).map(([loai, [x, y, w, h], hat]): Do => [
+      `giao_${loai}`,
+      x + w / 2,
+      y + h,
+      loai === "gayDoc" ? h : w,
+      hat,
+    ]),
+  ],
   npc: {},
   duong: [
     [TRUC_X, TRUC_Y, 3, 15], // trục cổng; tấm bia luật đứng ở mép tây

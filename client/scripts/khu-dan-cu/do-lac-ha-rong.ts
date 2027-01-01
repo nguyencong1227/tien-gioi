@@ -3,12 +3,13 @@
  * Toạ độ tính bằng ô; (x, y) là giữa cạnh dưới của chân hình. `chan` = [rộng, sâu] ô chặn đường, [0, 0] là đi đè lên được.
  */
 import type { Surface } from "../avatar/surface.mjs";
+import { vachBang } from "./vach-bang.mjs";
 import { HINH } from "../canh-quan/vung/lac-ha-rong.mjs";
 import { bam } from "../canh-quan/net.mjs";
 import type { Hop } from "./bo-cuc";
 import * as G from "./do-giao.mjs";
 import * as M from "./do-mieu.mjs";
-import { congGiao } from "./giao-toc.mjs";
+import { congGiao, raoGiaoDoc, raoGiaoNgang } from "./giao-toc.mjs";
 
 interface Loai {
   readonly ve: (m: number, d: number) => { s: Surface };
@@ -29,6 +30,9 @@ const GIAO: Readonly<Record<string, Loai>> = {
   giao_biaLuat: giao(G.biaLuat),
   giao_biaVay: giao(G.biaVay),
   giao_coLenh: giao(G.coLenh),
+  giao_vach: giao(vachBang),
+  giao_gayNgang: giao(raoGiaoNgang),
+  giao_gayDoc: giao(raoGiaoDoc),
   giao_suonRong: giao((n: number, vo: number) => G.suonRong(n, vo > 0)),
 };
 export const LOAI: Readonly<Record<string, Loai>> = {
