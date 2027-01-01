@@ -168,3 +168,10 @@ E1 linh trùng lột xác | E2 hóa thân làm việc vặt | E3 vay công lực
 - **T33** Kiếp phản chiêu: thiên kiếp dùng lại chính các chiêu người chơi đang mang → đột phá, trùm · vừa · không mất kiếp ngoài luật sẵn có · khác K5.
 - **T34** Linh vực: từ Hóa Thần trở lên mở một vùng riêng quanh người, luyện dần qua bốn bậc, mỗi bậc thêm hiệu ứng theo hệ → chiêu, chỉ số · lớn · trần buff rõ, đo PK và băng thông · mới.
 - **G17** Đạo hoá: dùng quyền năng giới trên quá nhiều thì hiện dấu đồng hoá, phải về Nhân Giới nghỉ mới hết → giới vực · vừa · giữ người cấp cao quay lại gặp người mới · gần G5.
+
+### 仙逆 (Tiên Nghịch)
+
+Đọc được: bài giải thiết do người hâm mộ viết (hoá phàm rồi ngộ ý cảnh mới lên Hóa Thần, đã có ở T3, T4; cổ thần tính sức bằng số tinh, mỗi bậc có kiếp; giới trong và giới ngoài bị đại trận ngăn, thù nhau).
+
+- **T35** Tinh thể: đường luyện thân song song, đếm bằng số sao trên trán, mỗi sao một thử thách thân thể → chỉ số, ngoại hình · lớn · lợi ích nhỏ, không chồng vượt trần · mới.
+- **G18** Phong giới đại trận: hai nhóm giới bị trận ngăn; theo mùa cả máy chủ chọn giữ hay phá, kết quả đổi bản đồ mùa sau → thế cục, giới vực · lớn · PK giữa hai phe phải tự nguyện · gần G8.
