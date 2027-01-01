@@ -683,7 +683,7 @@ Nhiều tính năng **mặc định TẮT**, bật bằng biến môi trường 
 | Cờ | Mục | Mặc định | Ý nghĩa | Phụ thuộc / lưu ý |
 | --- | --- | --- | --- | --- |
 | `KY_NGO` | 121 B1 | TẮT | Kỳ ngộ dọc đường | ĐỘC LẬP với `DOAT_XA` (chung khung, bật riêng) |
-| `DOAT_XA` | 119 | TẮT | Đoạt xá (tho nguyện) | ĐỘC LẬP với `KY_NGO` |
+| `DOAT_XA` | 119 | TẮT | Đoạt xá (thọ nguyên) | ĐỘC LẬP với `KY_NGO` |
 | `THE_CUC` | 121 B2 | TẮT | Thế cục + quầy lễ | — |
 | `DONG_PHU` | 121 B3 | TẮT | Động phủ trồng linh dược | Bảng linh dược rỗng → coi tắt |
 | `LINH_THU` | 121 B4 | TẮT | Linh thú (ấp trứng / nuôi lớn) | **Cần `DONG_PHU`** mới có thức ăn; bảng loài rỗng → coi tắt |
@@ -698,4 +698,7 @@ Nhiều tính năng **mặc định TẮT**, bật bằng biến môi trường 
 - **`KY_NGO` và `DOAT_XA` ĐỘC LẬP:** cùng dùng một khung kỳ ngộ, nhưng mỗi cờ bật riêng; bật cờ này KHÔNG đòi cờ kia.
 - **Bảng dữ liệu rỗng = coi tắt:** `DONG_PHU` / `LINH_THU` / `TRAN_PHAP` / `WORLD_BOSS` — bật cờ mà bảng dữ liệu tương ứng trống thì tính năng vẫn không chạy (không để ai trả tiền / kỳ vọng một tính năng rỗng).
 
-**Xác nhận sau khi bật:** log khởi động in dòng tương ứng (`worldBossNotice`, `ambushNotice`, `bossMovesNotice`…); `grep` log theo tên cờ (vd `grep BOSS_MOVES`, `grep "Trùm thế giới"`) để xác nhận cờ đã vào hiệu lực. Bật `WORLD_BOSS` mà lịch rỗng thì log nói rõ "không có sự kiện nào".
+**Xác nhận sau khi bật — hai nhóm khác nhau:**
+
+- **`BOSS_MOVES`, `AMBUSH`, `WORLD_BOSS`** có dòng log lúc khởi động và cảnh báo giá trị lạ (in từ `server/src/index.ts` + `startup.ts`): `grep` log theo tên cờ để xác nhận cờ đã vào hiệu lực — `grep BOSS_MOVES`, `grep AMBUSH`, `grep WORLD_BOSS` (vd `grep BOSS_MOVES` phải ra dòng "Trùm nhiều chiêu: BẬT …"; ra `[CẢNH BÁO] … không hợp lệ` thì giá trị trong `.env.production` bị gõ sai, chỉ `on` / `1` / `true` / `yes` mới bật). Bật `WORLD_BOSS` mà lịch rỗng thì log nói rõ "không có sự kiện nào".
+- **Sáu cờ Đợt 5 (`KY_NGO`, `DOAT_XA`, `THE_CUC`, `DONG_PHU`, `LINH_THU`, `TRAN_PHAP`) KHÔNG in log khởi động và KHÔNG cảnh báo giá trị lạ** (gõ nhầm giá trị cũng im lặng, vẫn coi là TẮT): **KHÔNG thể grep log để xác nhận**. Kiểm bằng cách xem biến môi trường trong container rồi **thử tính năng trực tiếp trong game** (kỳ ngộ / đoạt xá / thế cục / động phủ / linh thú / trận pháp) mới biết cờ có thực sự hiệu lực không.
