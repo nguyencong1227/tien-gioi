@@ -1,6 +1,7 @@
 /**
  * Hình đòn của quái THƯỜNG (#2942; người dùng duyệt 25/12, mục 106): đạn theo hệ (DQ-01..08) và vệt đòn gần theo loài + hệ (VQ-01..07). Phần THUẦN: loài nào dùng tờ nào, khung nào.
- * Tờ ở `assets/mon-fx/` là bản sao byte-giống `docs/art/tu-lam/<mã>/T.png` (`npm run cong -w client`; test canh). Trùm, hệ chưa có hình, tờ chưa về, bậc Thấp: giữ hình vẽ bằng nét cũ.
+ * Tờ cũ ở `assets/mon-fx/` là bản sao byte-giống `docs/art/tu-lam/<mã>/T.png` (`npm run cong -w client`; test canh). Trùm, hệ chưa có hình, tờ chưa về: giữ hình vẽ bằng nét cũ.
+ * Bộ vẽ lại (mục 139, duyệt ở mục 144: VQ-08, 10, 11) xuất từ mã vẽ bằng `npm run don-quai -w client`, có bộ khung rút gọn cho bậc Thấp; tờ cũ thì bậc Thấp không nạp.
  */
 import { MONSTER_BY_ID, PLAYER_RADIUS, SKILLS } from "@tien-gioi/shared";
 
@@ -18,6 +19,8 @@ export interface MeleeArt {
   still: number;
   /** Hình nằm trên MẶT ĐẤT (giáng, nứt đất): neo là chỗ đòn rơi, cách tâm quái bấy nhiêu px; không quay, không lật theo hướng đánh */
   ground?: number;
+  /** Chỉ các khung này có trong texture (bậc Thấp); mỗi khung đứng tới khung kế nên nhịp không đổi */
+  pick?: readonly number[];
 }
 /** Khuôn mặc định: ô 60x60, tâm quái (6, 30), hướng sang phải; 5 khung mỗi hệ, các hệ nối nhau trong một tờ. */
 export const MELEE_ART: MeleeArt = { w: 60, h: 60, ax: 6, ay: 30, count: 5, ms: 45, still: 1 };
@@ -45,21 +48,22 @@ export const BOLT_KINDS: Readonly<Record<string, readonly string[]>> = {
   am: ["doc_thiem", "doc_tuoc", "huyet_mi", "huyet_sat_chan_truyen", "hai_u_linh", "tan_anh_lang"],
 };
 
-export const MELEE_SHEETS: Readonly<
-  Record<
-    string,
-    {
-      elements: readonly string[];
-      kinds: readonly string[];
-      /** Bỏ trống = `MELEE_ART` */
-      art?: MeleeArt;
-    }
-  >
-> = {
+export interface MeleeSheet {
+  /** Mỗi hệ một hàng khung trong tệp, theo thứ tự này; rỗng = một hàng dùng cho mọi hệ. */
+  elements: readonly string[];
+  kinds: readonly string[];
+  /** Tầm mà tờ được vẽ vừa (px tính tới tâm người): loài tầm khác thì dời hình cho khớp */
+  reach: number;
+  /** Bỏ trống = `MELEE_ART` */
+  art?: MeleeArt;
+  /** Các khung giữ lại ở bậc Thấp; bỏ trống = bậc Thấp không dùng tờ này */
+  low?: readonly number[];
+}
+export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
   "vq-01": {
+    reach: 45,
     elements: ["none", "kim", "moc", "hoa", "tho", "bang"],
     kinds: [
-      "ho",
       "ngan_ho",
       "nhi_vi_linh_ho",
       "hong_diep_ho",
@@ -72,16 +76,10 @@ export const MELEE_SHEETS: Readonly<
       "kim_boi_hung",
       "thai_nhac_hung",
       "hung_u_lanh",
-      "ho_au",
-      "bach_van_thieu_ho",
-      "ho_van",
-      "ho_kim_cuong",
-      "bach_van_manh_ho",
-      "ho_liet_vuong",
-      "bach_ngach_ho",
     ],
   },
   "vq-02": {
+    reach: 37,
     elements: ["none", "thuy", "hoa", "phong", "bang"],
     kinds: [
       "tho",
@@ -101,10 +99,12 @@ export const MELEE_SHEETS: Readonly<
     ],
   },
   "vq-03": {
+    reach: 39,
     elements: ["none", "moc", "thuy"],
     kinds: ["ran_con", "thanh_lan_mang", "xa_tram", "bich_lan_xa", "xa_ma_mang", "kim_lan_mang"],
   },
   "vq-04": {
+    reach: 49,
     elements: ["kim", "hoa", "am"],
     kinds: [
       "luyen_huyet_de_tu",
@@ -115,8 +115,39 @@ export const MELEE_SHEETS: Readonly<
       "co_chien_khoi_binh",
     ],
   },
-  "vq-05": {
-    elements: ["tho", "am"],
+  "vq-06": {
+    reach: 45,
+    elements: ["none", "kim", "moc", "tho"],
+    kinds: ["thach_quy", "cot_tuong", "co_chien_khoi_loi", "tran_mon_thach_tuong", "co_an_linh"],
+  },
+  "vq-07": {
+    reach: 45,
+    elements: ["none", "tho", "am"],
+    kinds: ["cuong_thi", "thuy_thi", "nich_hon", "xich_anh_thu", "phan_than_yeu_vuong"],
+  },
+  // Hổ cào
+  "vq-08": {
+    reach: 49,
+    elements: ["none", "kim"],
+    art: { w: 52, h: 58, ax: 1, ay: 29, count: 8, ms: 45, still: 2 },
+    low: [1, 2, 4, 6],
+    kinds: [
+      "ho",
+      "ho_au",
+      "bach_van_thieu_ho",
+      "ho_van",
+      "ho_kim_cuong",
+      "bach_van_manh_ho",
+      "ho_liet_vuong",
+      "bach_ngach_ho",
+    ],
+  },
+  // Hạt chích: nọc tím cho mọi loài
+  "vq-10": {
+    reach: 49,
+    elements: [],
+    art: { w: 56, h: 54, ax: 3, ay: 41, count: 8, ms: 50, still: 2 },
+    low: [1, 2, 4, 6],
     kinds: [
       "sa_hat",
       "me_hat_ve",
@@ -127,23 +158,13 @@ export const MELEE_SHEETS: Readonly<
       "tan_anh_hat",
     ],
   },
-  "vq-06": {
-    elements: ["none", "kim", "moc", "tho"],
-    kinds: [
-      "thach_quy",
-      "cot_tuong",
-      "co_chien_khoi_loi",
-      "da_vien",
-      "vien_con",
-      "vien_tinh_anh",
-      "bach_mi_vien_ton",
-      "tran_mon_thach_tuong",
-      "co_an_linh",
-    ],
-  },
-  "vq-07": {
-    elements: ["none", "tho", "am"],
-    kinds: ["cuong_thi", "thuy_thi", "nich_hon", "xich_anh_thu", "phan_than_yeu_vuong"],
+  // Vượn giáng
+  "vq-11": {
+    reach: 53,
+    elements: ["kim", "moc", "tho"],
+    art: { w: 62, h: 68, ax: 31, ay: 48, count: 10, ms: 50, still: 3, ground: 29 },
+    low: [1, 2, 4, 8],
+    kinds: ["da_vien", "vien_con", "vien_tinh_anh", "bach_mi_vien_ton"],
   },
 };
 
@@ -157,6 +178,8 @@ for (const [sheet, s] of Object.entries(MELEE_SHEETS))
 /** Phần của một tờ cần nạp: `from` là khung đầu, `count` số khung giữ lại, `total` số khung trong tệp. */
 export interface MonFxPart {
   key: string;
+  /** Chỉ nạp các khung này, tính từ `from` (bậc Thấp); `count` là số khung giữ lại */
+  pick?: readonly number[];
   sheet: string;
   w: number;
   h: number;
@@ -172,20 +195,33 @@ export function boltPart(element: unknown): MonFxPart | null {
   return { key: `mf:${sheet}`, sheet, w, h, from: 0, count: fly + hit, total: fly + hit };
 }
 
-/** Khuôn của tờ đòn gần mà loài này dùng. */
-export const meleeArt = (kind: string | undefined): MeleeArt =>
-  MELEE_SHEETS[(kind !== undefined && MELEE_OF.get(kind)) || ""]?.art ?? MELEE_ART;
+/** Khuôn ở bậc Thấp của các tờ có bản rút gọn. */
+const LOW_ART = new Map(
+  Object.entries(MELEE_SHEETS).flatMap(([sheet, { art, low }]) =>
+    art && low ? [[sheet, { ...art, pick: low }] as const] : [],
+  ),
+);
 
-export function meleePart(kind: string | undefined): MonFxPart | null {
+/** Khuôn của tờ đòn gần mà loài này dùng. */
+export function meleeArt(kind: string | undefined, low = false): MeleeArt {
+  const sheet = (kind !== undefined && MELEE_OF.get(kind)) || "";
+  return (low && LOW_ART.get(sheet)) || (MELEE_SHEETS[sheet]?.art ?? MELEE_ART);
+}
+
+/** Phần tờ đòn gần của loài; `low` = bậc Thấp: chỉ có khi tờ có bản rút gọn. */
+export function meleePart(kind: string | undefined, low = false): MonFxPart | null {
   const sheet = kind === undefined ? undefined : MELEE_OF.get(kind);
   if (!sheet) return null;
-  const { elements } = MELEE_SHEETS[sheet]!;
+  const { elements, low: pick } = MELEE_SHEETS[sheet]!;
+  if (low && !pick) return null;
+  const chung = elements.length === 0;
   const element = MONSTER_BY_ID[kind!]?.element ?? "none";
-  const i = elements.indexOf(element);
+  const i = chung ? 0 : elements.indexOf(element);
   if (i < 0) return null;
   const { w, h, count } = meleeArt(kind);
-  const total = elements.length * count;
-  return { key: `mf:${sheet}:${element}`, sheet, w, h, from: i * count, count, total };
+  const key = `mf:${sheet}${chung ? "" : `:${element}`}`;
+  const part = { sheet, w, h, from: i * count, total: Math.max(1, elements.length) * count };
+  return low ? { ...part, key: `${key}:thap`, count: pick!.length, pick } : { ...part, key, count };
 }
 
 /** Tầm đánh gần của loài, tính tới TÂM người chơi (như `monsters.ts` của máy chủ); loài lạ: `undefined`. */
@@ -194,16 +230,10 @@ export function meleeReach(kind: string | undefined): number | undefined {
   return MONSTER_BY_ID[kind]!.attackRange + PLAYER_RADIUS;
 }
 
-/** Tờ vẽ vừa tầm NGẮN NHẤT của nhóm loài dùng nó (`don-gan.mjs`): loài tầm dài hơn thì đẩy vệt ra trước bấy nhiêu px (mục 128). */
-const SHEET_REACH = new Map(
-  Object.entries(MELEE_SHEETS).map(([sheet, s]) => [
-    sheet,
-    Math.min(...s.kinds.map((k) => meleeReach(k)!)),
-  ]),
-);
+/** Dời hình ra trước (âm = lùi về) bấy nhiêu px theo hướng đánh để mép hình dừng đúng tầm của loài (mục 128). */
 export function meleeShift(kind: string | undefined): number {
   const sheet = kind === undefined ? undefined : MELEE_OF.get(kind);
-  return sheet ? meleeReach(kind)! - SHEET_REACH.get(sheet)! : 0;
+  return sheet ? meleeReach(kind)! - MELEE_SHEETS[sheet]!.reach : 0;
 }
 
 /** Cung vẽ bằng nét của trùm / quái chưa có tờ: nét dày 0,6 lần nhát chém của người. */
@@ -220,9 +250,9 @@ export function monSlash(kind: string | undefined): { range: number; arc: number
   return { range: r / MON_SLASH_SCALE, arc: Math.min(arc, (arc * goc) / r) };
 }
 
-/** Mọi phần hình một loài quái dùng tới. */
-export function partsOfKind(kind: string): MonFxPart[] {
-  return [meleePart(kind), boltPart(BOLT_OF.get(kind))].filter((p) => p !== null);
+/** Mọi phần hình một loài quái dùng tới; bậc Thấp chưa có hình đạn. */
+export function partsOfKind(kind: string, low = false): MonFxPart[] {
+  return [meleePart(kind, low), low ? null : boltPart(BOLT_OF.get(kind))].filter((p) => p !== null);
 }
 
 export const partBytes = (p: MonFxPart): number => p.w * p.h * p.count * 4;
@@ -251,5 +281,10 @@ export function meleeFrame(
 ): number | null {
   const k = Math.floor(Math.max(0, since) / art.ms);
   if (k >= art.count) return null;
-  return still ? art.still : k;
+  const f = still ? art.still : k;
+  if (!art.pick) return f;
+  // bậc Thấp: số thứ tự trong texture của khung giữ lại gần nhất, không muộn hơn `f`
+  let i = art.pick.length - 1;
+  while (i > 0 && art.pick[i]! > f) i--;
+  return i;
 }

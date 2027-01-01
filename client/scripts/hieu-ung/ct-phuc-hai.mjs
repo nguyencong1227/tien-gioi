@@ -2,6 +2,7 @@
 // Bốn chiêu trùng tên với các trùm giao khác nên khác hẳn dáng: đàn cá chuồn, vây xoè thành vành, vỏ ốc anh vũ, dải vảy xoắn.
 import { Man, bam, cung, doi, em, mang, net, nhieu } from "./but.mjs";
 import { manh, the, xenTron } from "./ct-but.mjs";
+import { LONG_TUC_HAI_139 } from "./ct-chuan-139-lo5.mjs";
 
 const { PI, abs, atan2, cos, exp, floor, hypot, log, max, min, sin } = Math;
 const TAU = PI * 2;
@@ -328,7 +329,7 @@ const PH = "phuc_hai_giao";
 const TEN = "Phúc Hải Giao";
 export const CT_PHUC_HAI = {
   "CT-134": the(PH, "han_trieu", 256, 62, 8, [2, 31], danChuon, `${TEN}: Hàn Triều Phúc Hải (line)`, "đàn cá chuồn ngọc xếp mũi tên rẽ triều lao dọc đường, vây hổ phách xoè, tới cuối thì lặn, nước toé (vẽ nửa cỡ)", { ti_le: 2 }), // prettier-ignore
-  "CT-135": the(PH, "long_tuc", 242, 242, 5, [121, 121], vayVanh, `${TEN}: Long Tức Phúc Hải (ring)`, "vây buồm hổ phách xoè từ đỉnh sang hai bên tới khép thành vành quạt kín, gốc lợp vảy ngọc, rồi rách tan (vẽ nửa cỡ)", { ti_le: 2 }), // prettier-ignore
+  "CT-135": the(PH, "long_tuc", 242, 242, 5, [121, 121], vayVanh, `${TEN}: Long Tức Phúc Hải (ring)`, "vây buồm hổ phách xoè từ đỉnh sang hai bên tới khép thành vành quạt kín, gốc lợp vảy ngọc, rồi rách tan (vẽ nửa cỡ)", { ti_le: 2, u: LONG_TUC_HAI_139 }), // prettier-ignore
   "CT-136": the(PH, "long_ngam", 204, 204, 6, [102, 102], ocAnhVu, `${TEN}: Giao Long Ngâm (circleAt)`, "vỏ ốc anh vũ lớn cuộn quanh thân, vách ngăn sáng dần từ lòng ra miệng ốc, tiếng ngâm phả thành cung"), // prettier-ignore
   "CT-137": the(PH, "co_lan", 118, 118, 8, [59, 62], daiVay, `${TEN}: Cổ Lân Hộ Thể (buff)`, "một dải vảy cổ lợp mí cuốn xoắn ốc quanh thân từ đuôi lên đầu, ánh sáng trôi dọc dải, hết thì vảy rụng", { bam: true, pha: { lap: [2, 5] } }), // prettier-ignore
   "CT-138": the(PH, "bang_lan", 184, 184, 8, [92, 92], bangLan, `${TEN}: Băng Lân Phong Hải (circleAt)`, "mặt biển đông thành vảy băng lợp mí lan từ thân ra, vảy vừa đông loé trắng, mép dựng vây băng rồi vỡ (vẽ nửa cỡ)", { ti_le: 2 }), // prettier-ignore

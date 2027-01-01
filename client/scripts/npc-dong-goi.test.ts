@@ -119,7 +119,7 @@ describe("gói NPC nhiều khung", () => {
         ultra: want.lac_ha,
       });
       fs.mkdirSync(path.join(tam, "mon-fx"));
-      expect(mapOnlyBytes(tam).lac_ha!.mid).toBe(want.lac_ha! + doc(MON_FX_MAPS_FILE).lac_ha);
+      expect(mapOnlyBytes(tam).lac_ha!.mid).toBe(want.lac_ha! + doc(MON_FX_MAPS_FILE).lac_ha.full);
     } finally {
       fs.rmSync(tam, { recursive: true, force: true });
     }

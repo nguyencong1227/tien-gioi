@@ -22,6 +22,7 @@ import { titleField } from "./chat-title";
 import type { World } from "../world";
 import type { Located } from "../hub";
 import { gmBlocked, isGmSid } from "./gm-guard";
+import { gmHooks } from "./gm-hooks";
 
 /** Thành viên không ở phòng nào quá lâu (đóng tab giữa lúc qua cổng, mất mạng) thì bị gỡ khỏi đội (ms). */
 export const PARTY_AWAY_MS = 30_000;
@@ -510,3 +511,5 @@ export function lootOwner(w: World, damageBy: ReadonlyMap<string, number>): stri
   }
   return owner;
 }
+
+gmHooks.leaveParty = partyLeave; // GM bắt đầu đổi nhân vật thì rời đội (mục 141)
