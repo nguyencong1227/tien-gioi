@@ -336,5 +336,6 @@ Bộ vẽ `client/scripts/avatar/ngu-kiem.mjs`, thẻ `the-ngu-kiem.mjs`. Mẫu 
 - Mốc để nối: cất cánh rời đất ở khung 5 (`nhay`), đứng lên kiếm ở khung 6 (`dung`); đáp thì rời kiếm ở khung 4 (`roi`), chạm đất ở khung 5 (`cham`).
 - Cất cánh dài 0,96 giây, vừa với đề xuất vận 1 giây ở `THIET_KE_NGU_KIEM.md` (luật bay chưa chốt). Đáp dài 0,75 giây, trong khi bản nháp ghi khựng 0,3 giây: nếu giữ 0,3 giây thì phải phát nhanh hơn hoặc cho đi sau khung 5.
 - Viền khí quanh lưỡi và vệt khí ở đuôi kiếm vẽ riêng, bậc Thấp bỏ được.
+- Gió lướt hai bên người lúc bay tới cũng vẽ riêng như vệt khí.
 - Tóc bay ra sau tối đa 4 px, là nấc lớn nhất của các tờ tóc đang có.
 - Chưa làm: phi kiếm riêng cho từng kiếm, gói tờ cho mọi trang phục, đo dung lượng khi nhân ra.

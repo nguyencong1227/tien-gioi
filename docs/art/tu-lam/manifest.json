@@ -18458,7 +18458,7 @@
       "hien_tai": {
         "anh": "NV-30/hien-tai.png",
         "chu_thich": "đang có: chưa có ngự kiếm, chỉ chạy bộ",
-        "co_goc": [76, 100],
+        "co_goc": [76, 108],
         "so_khung": 48,
         "dong_tac": [
           {
@@ -18517,7 +18517,7 @@
           "ten": "ngự kiếm",
           "anh": "NV-30/T.png",
           "chu_thich": "8 khung mỗi hướng (trái = lật phải): người đổ tới trước, một tay bắt kiếm quyết chỉ đường, một tay thả sau; lưỡi kiếm dập dềnh, tóc và vạt áo bay ra sau, có vệt khí ở đuôi kiếm; mẫu đạo bào + tóc 1",
-          "co_goc": [76, 100],
+          "co_goc": [76, 108],
           "so_khung": 64,
           "dong_tac": [
             {
@@ -18579,7 +18579,7 @@
       "hien_tai": {
         "anh": "NV-31/hien-tai.png",
         "chu_thich": "đang có: chưa có ngự kiếm, chỉ chạy bộ",
-        "co_goc": [76, 100],
+        "co_goc": [76, 108],
         "so_khung": 48,
         "dong_tac": [
           {
@@ -18638,7 +18638,7 @@
           "ten": "ngự kiếm",
           "anh": "NV-31/T.png",
           "chu_thich": "8 khung mỗi hướng (trái = lật phải): người đổ tới trước, một tay bắt kiếm quyết chỉ đường, một tay thả sau; lưỡi kiếm dập dềnh, tóc và vạt áo bay ra sau, có vệt khí ở đuôi kiếm; mẫu đạo bào + tóc 1",
-          "co_goc": [76, 100],
+          "co_goc": [76, 108],
           "so_khung": 64,
           "dong_tac": [
             {
@@ -18700,7 +18700,7 @@
       "hien_tai": {
         "anh": "NV-32/hien-tai.png",
         "chu_thich": "đang có: chưa có ngự kiếm, chỉ chạy bộ",
-        "co_goc": [76, 100],
+        "co_goc": [76, 108],
         "so_khung": 60,
         "dong_tac": [
           {
@@ -18771,7 +18771,7 @@
           "ten": "ngự kiếm",
           "anh": "NV-32/T.png",
           "chu_thich": "6 khung mỗi hướng (trái = lật phải): đứng thẳng trên kiếm, một tay bắt quyết trước ngực, một tay chắp sau lưng, nhấp nhô chậm; mẫu đạo bào + tóc 1",
-          "co_goc": [76, 100],
+          "co_goc": [76, 108],
           "so_khung": 60,
           "dong_tac": [
             {
@@ -18845,7 +18845,7 @@
       "hien_tai": {
         "anh": "NV-33/hien-tai.png",
         "chu_thich": "đang có: chưa có ngự kiếm, chỉ chạy bộ",
-        "co_goc": [76, 100],
+        "co_goc": [76, 108],
         "so_khung": 30,
         "dong_tac": [
           {
@@ -18886,7 +18886,7 @@
           "ten": "ngự kiếm",
           "anh": "NV-33/T.png",
           "chu_thich": "12 khung mỗi hướng (trái = lật phải): giơ kiếm, phóng kiếm ra; kiếm lớn dần, lượn xuống sát đất; nhún nhảy lên lưỡi kiếm rồi bay lên; mẫu đạo bào + tóc 1",
-          "co_goc": [76, 100],
+          "co_goc": [76, 108],
           "so_khung": 60,
           "dong_tac": [
             {
@@ -18930,7 +18930,7 @@
       "hien_tai": {
         "anh": "NV-34/hien-tai.png",
         "chu_thich": "đang có: chưa có ngự kiếm, chỉ chạy bộ",
-        "co_goc": [76, 100],
+        "co_goc": [76, 108],
         "so_khung": 30,
         "dong_tac": [
           {
@@ -18971,7 +18971,7 @@
           "ten": "ngự kiếm",
           "anh": "NV-34/T.png",
           "chu_thich": "12 khung mỗi hướng (trái = lật phải): giơ kiếm, phóng kiếm ra; kiếm lớn dần, lượn xuống sát đất; nhún nhảy lên lưỡi kiếm rồi bay lên; mẫu đạo bào + tóc 1",
-          "co_goc": [76, 100],
+          "co_goc": [76, 108],
           "so_khung": 60,
           "dong_tac": [
             {
@@ -19015,7 +19015,7 @@
       "hien_tai": {
         "anh": "NV-35/hien-tai.png",
         "chu_thich": "đang có: chưa có ngự kiếm, chỉ chạy bộ",
-        "co_goc": [76, 100],
+        "co_goc": [76, 108],
         "so_khung": 30,
         "dong_tac": [
           {
@@ -19056,7 +19056,7 @@
           "ten": "ngự kiếm",
           "anh": "NV-35/T.png",
           "chu_thich": "10 khung mỗi hướng (trái = lật phải): ghìm lại, hạ xuống, bước khỏi lưỡi kiếm, khuỵu gối chạm đất; kiếm nhỏ dần bay về tay; mẫu đạo bào + tóc 1",
-          "co_goc": [76, 100],
+          "co_goc": [76, 108],
           "so_khung": 50,
           "dong_tac": [
             {
@@ -19100,7 +19100,7 @@
       "hien_tai": {
         "anh": "NV-36/hien-tai.png",
         "chu_thich": "đang có: chưa có ngự kiếm, chỉ chạy bộ",
-        "co_goc": [76, 100],
+        "co_goc": [76, 108],
         "so_khung": 30,
         "dong_tac": [
           {
@@ -19141,7 +19141,7 @@
           "ten": "ngự kiếm",
           "anh": "NV-36/T.png",
           "chu_thich": "10 khung mỗi hướng (trái = lật phải): ghìm lại, hạ xuống, bước khỏi lưỡi kiếm, khuỵu gối chạm đất; kiếm nhỏ dần bay về tay; mẫu đạo bào + tóc 1",
-          "co_goc": [76, 100],
+          "co_goc": [76, 108],
           "so_khung": 50,
           "dong_tac": [
             {

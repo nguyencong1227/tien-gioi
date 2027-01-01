@@ -32,7 +32,7 @@ export const NAM_HUONG = ["down", "right", "up", "down_right", "up_right"];
 const du8 = (g) => TAM_HUONG.map(([d]) => [g, "bay", d]);
 const nam = (g, a) => NAM_HUONG.map((d) => [g, a, d]);
 /** Lề [ngang, trên, dưới] của ô quanh khung thân: đủ cho lưỡi kiếm và độ cao khi bay. */
-export const LE = [18, 32, 16];
+export const LE = [18, 32, 24];
 export const THE_NK = {
   "NV-30": { ten: "bay tới, nam, tám hướng", doan: du8("nam"), ghi: "bay" },
   "NV-31": { ten: "bay tới, nữ, tám hướng", doan: du8("nu"), ghi: "bay" },
@@ -81,6 +81,20 @@ function vetKhi(o, x, y, dir, f) {
     choKiem({ toi: 0, ben: 1000, cao: 0 }, dir),
   ];
   const net = new Surface(o.w, o.h);
+  // gió lướt ngược qua hai bên người, mỗi sợi chạy một quãng rồi lặp
+  const L = Math.hypot(a.x, a.y);
+  const [ux, uy] = [a.x / L, a.y / L];
+  for (let i = 0; i < 4; i++) {
+    const ngang = [-15, 14, -11, 17][i];
+    const dau = 20 - ((f * 5 + i * 13) % 40);
+    for (let t = 0; t < 10; t += 0.5)
+      net.set(
+        Math.round(x + ux * (dau - t) - uy * ngang),
+        Math.round(y - 20 + uy * (dau - t) * 0.8 + ux * ngang),
+        KHI,
+        Math.round(190 * (1 - t / 10)),
+      );
+  }
   [-3.4, 0, 3.4].forEach((s, i) => {
     const dau = 20 + ((f * 3 + i * 5) % 8);
     const dai = i === 1 ? 9 : 7;

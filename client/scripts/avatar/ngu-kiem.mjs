@@ -69,8 +69,8 @@ function bay(f) {
     c: [0.52, -0.5, 1.68 - 0.06 * tre],
     cao,
     k: { cao, to: 1, ngua: 0.03 * Math.cos(t) },
-    toc: [4.4 + Math.sin(t * 2 - 0.5) * 1.5, Math.sin(t - 1.2) * 2],
-    vat: [6 + Math.sin(t * 2) * 1.6, Math.sin(t - 0.8) * 1.8, 1.2],
+    toc: [2.6 + Math.sin(t * 2 - 0.5) * 1.9, Math.sin(t - 1.2) * 3.2],
+    vat: [6.5 + Math.sin(t * 2) * 3.5, Math.sin(t - 0.8) * 3.4, 2 + Math.cos(t * 2) * 1.4],
   };
 }
 /** Lơ lửng: đứng thẳng, tay bắt quyết trước ngực, tay kia chắp sau lưng. */
@@ -130,8 +130,8 @@ export function tuTheNguKiem(a, f, dir) {
 
 /** Trục của phi kiếm trên màn hình theo hướng: `t` = mũi kiếm (phía trước), `s` = bên phải nhân vật. Mặt đất nhìn chếch nên chiều dọc ngắn lại. */
 const TRUC = {
-  down: { t: [0, 0.6], s: [-1, 0] },
-  up: { t: [0, -0.6], s: [1, 0] },
+  down: { t: [0, 0.8], s: [-1, 0] },
+  up: { t: [0, -0.8], s: [1, 0] },
   right: { t: [1, 0], s: [0, 0.55] },
   down_right: { t: [0.76, 0.42], s: [-0.66, 0.4] },
   up_right: { t: [0.76, -0.42], s: [0.66, 0.4] },
