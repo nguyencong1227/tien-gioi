@@ -80,6 +80,7 @@ describe("ChargeLayer", () => {
     expect(l.hit(280 + CHARGE_REACH, 0, 1000)).not.toBeNull();
     expect(l.hit(140, CHARGE_REACH + 10, 1050)).toBeNull();
     expect(l.hit(-CHARGE_REACH - 10, 0, 1050)).toBeNull();
+    expect(l.hit(280 + CHARGE_REACH + 10, 0, 1050)).toBeNull();
     expect(l.hit(140, 0, 1000 + BITE_WAIT_MS + 1)).toBeNull();
     l.clear();
     expect(l.hit(140, 20, 1050)).toBeNull();
