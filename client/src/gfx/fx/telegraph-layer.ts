@@ -33,8 +33,7 @@ import {
   type WarnPlan,
 } from "./telegraph";
 import { warnShownMs } from "../../net-latency";
-import { facesLeft, flyFrame, hitFrame } from "../mon-fx/mon-fx-art";
-import type { BoltSkin } from "../mon-fx/mon-fx-store";
+import { facesLeft, flyFrame, hitFrame, type BoltSkin } from "../mon-fx/frames";
 
 /** Phía trên nền + vòng trấn (-5), dưới mọi thực thể (độ sâu = y >= 0): vùng báo nằm DƯỚI chân người và quái, không che chữ / hình. */
 export const WARN_DEPTH = -4;
