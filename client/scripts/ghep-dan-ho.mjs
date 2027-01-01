@@ -18,6 +18,14 @@ export const CANH_LOAI = {
   huyet_sat_chan_truyen: { ten: "Huyết Sát Chân Truyền", toc: 240, mieng: [14, -18] },
   hac_phong_lang: { ten: "Hắc Phong Lang", toc: 320, mieng: [18, -18] },
   tan_anh_lang: { ten: "Tàn Ảnh Lang", toc: 320, mieng: [18, -18] },
+  hai_u_linh: { ten: "Hải U Linh", toc: 320, mieng: [16, -22] },
+  han_son_quy: { ten: "Hàn Sơn Quỷ", toc: 320, mieng: [18, -28] },
+  vien_linh: { ten: "Linh Viên", toc: 300, mieng: [12, -18] },
+  thong_ty_vien: { ten: "Thông Tý Viên", toc: 300, mieng: [12, -18] },
+  thinh_kinh_bach_vien: { ten: "Thính Kinh Bạch Viên", toc: 300, mieng: [14, -18] },
+  kiem_linh: { ten: "Kiếm Linh", toc: 320, mieng: [12, -20] },
+  hao_quang_linh: { ten: "Hào Quang Linh", toc: 260, mieng: [14, -20] },
+  suong_ho: { ten: "Sương Hồ", toc: 280, mieng: [16, -16] },
 };
 const QUAI_X = 54;
 const NGUOI_X = 206;

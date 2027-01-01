@@ -6131,6 +6131,121 @@
         }
       ]
     },
+    "DQ-18": {
+      "doi_tuong": "Đạn quái theo họ: U hồn (Hải U Linh, Hàn Sơn Quỷ)",
+      "nhom": "DQ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đạn riêng của họ",
+          "anh": "DQ-18/U.png",
+          "chu_thich": "cảnh ghép thử, chưa nối vào game: đốm lửa ma có mặt, đuôi lửa liếm về sau; trúng thì mặt quỷ phình to gào lên rồi rã, lửa nhỏ chạy quanh chân",
+          "co_goc": [300, 116],
+          "so_khung": 52,
+          "dong_tac": [
+            {
+              "ten": "U hồn",
+              "khung": 52,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "DQ-19": {
+      "doi_tuong": "Đạn quái theo họ: Vượn ném (Linh Viên, Thông Tý Viên, Thính Kinh Bạch Viên)",
+      "nhom": "DQ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đạn riêng của họ",
+          "anh": "DQ-19/U.png",
+          "chu_thich": "cảnh ghép thử, chưa nối vào game: tảng linh thạch lăn tít, vết nứt phát sáng theo hệ; trúng thì đất lún nứt, phiến đá bật dựng, bụi cuộn vành",
+          "co_goc": [300, 116],
+          "so_khung": 52,
+          "dong_tac": [
+            {
+              "ten": "Vượn ném",
+              "khung": 52,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "DQ-20": {
+      "doi_tuong": "Đạn quái theo họ: Kiếm khí (Kiếm Linh)",
+      "nhom": "DQ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đạn riêng của họ",
+          "anh": "DQ-20/U.png",
+          "chu_thich": "cảnh ghép thử, chưa nối vào game: kiếm cổ bay thẳng, hai bóng kiếm trễ nhịp hai bên; trúng thì chém chéo hai nhát, kiếm cắm xuống đất rồi rã",
+          "co_goc": [300, 116],
+          "so_khung": 25,
+          "dong_tac": [
+            {
+              "ten": "Kiếm khí",
+              "khung": 25,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "DQ-21": {
+      "doi_tuong": "Đạn quái theo họ: Nhật luân (Hào Quang Linh)",
+      "nhom": "DQ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đạn riêng của họ",
+          "anh": "DQ-21/U.png",
+          "chu_thich": "cảnh ghép thử, chưa nối vào game: bánh xe nắng mười hai nan xoay tít; trúng thì cột nắng giáng xuống, vành nan trải trên đất rồi nguội dần",
+          "co_goc": [300, 116],
+          "so_khung": 27,
+          "dong_tac": [
+            {
+              "ten": "Nhật luân",
+              "khung": 27,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "DQ-22": {
+      "doi_tuong": "Đạn quái theo họ: Hồ băng (Sương Hồ)",
+      "nhom": "DQ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đạn riêng của họ",
+          "anh": "DQ-22/U.png",
+          "chu_thich": "cảnh ghép thử, chưa nối vào game: hoa tuyết sắc cạnh kéo ba đuôi cáo bằng sương; trúng thì gai băng mọc thành chùm, đuôi sương quét vòng rồi băng vỡ",
+          "co_goc": [300, 116],
+          "so_khung": 26,
+          "dong_tac": [
+            {
+              "ten": "Hồ băng",
+              "khung": 26,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
     "FX-01": {
       "doi_tuong": "Vệt chém (đòn đánh thường)",
       "nhom": "HU",
