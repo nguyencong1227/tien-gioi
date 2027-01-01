@@ -93,3 +93,11 @@ E1 linh trùng lột xác | E2 hóa thân làm việc vặt | E3 vay công lực
 - **T25** Đạo đồ: hồ sơ tự tính theo cách chơi (cận chiến, trận, cứu người) ra một "con đường" đặt tên, hiện trên đầu → thành tựu, ngoại hình · nhỏ · chỉ trang trí · gần T4.
 - **G15** Phải có gốc ở giới nhà mới thấy luật giới khác: người lên giới trên bằng đường chính được đọc điềm, khách vãng lai thì không → giới vực, kỳ ngộ · nhỏ · không · mới.
 - **D11** Đài tỷ thí ảo toàn giới: đấu chỉ số chuẩn hoá theo bậc, bảng xếp hạng theo mùa → thách đấu · lớn · chuẩn hoá nên công bằng, không mất gì · gần D8.
+
+### 道诡异仙 (Đạo Quỷ Dị Tiên)
+
+Đọc được: trang hỏi đáp Qidian và bài bàn của người đọc (nhân vật không phân biệt được thật giả; tin điều gì thì điều đó dần thành thật; một phe chuyên lừa dối, xếp hạng theo quân bài). Phần lớn là diễn giải.
+
+- **N16** Đoạn "không biết thật giả": trong bí cảnh, một số quái, cửa, NPC là ảo, Đạo tâm cao thấy viền khác → bí cảnh, Đạo tâm · vừa · ảo không được gây chết thật · khác N4 (bản đồ hai lớp).
+- **N17** Tin đồn thành thật: cả máy chủ chọn tin một lời đồn (đóng góp qua nhiệm vụ), hết mùa lời đồn thành sự kiện thật → thế cục · lớn · chống nhóm thao túng bằng trần góp · mới.
+- **N18** Hội lừa đảo NPC phát nhiệm vụ giả: nhận biết qua chi tiết lệch (giá, lời xưng hô); lỡ nhận chỉ mất công và bị suy yếu ngắn → kỳ ngộ, \`weakenMs\` · nhỏ · không lấy đồ · gần N3.
