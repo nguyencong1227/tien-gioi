@@ -36,6 +36,7 @@
 
 ### Công cụ & kiểm thử
 
+- **Lớp ô cắt mảnh: `removeTileAt` trả ô về mặc định ngay (B, Refs #3724; lưu ý của A ở #3738; vẫn sau cờ `?tilepool=1`, mặc định TẮT):** ô Phaser là một đối tượng dùng lại, `putTileAt(-1)` chỉ đổi chỉ số nên lật / lệch của ô đã xoá ở lại; `putTileAt` lại đúng ô đó trước lần nạp mảnh kế bị lệch / lật. Nay xoá ô là trả luôn `pixelX` / `pixelY` / `flipX` về mặc định. Có test tái hiện (đỏ trước khi sửa) và đột biến.
 - **`server/scripts/do-tilepool.ts` (B):** đo trước / sau lớp ô cắt mảnh (đóng gói CHÍNH `TilePoolLayer` bằng esbuild, Chrome thật, CPU x1/4/6, mô phỏng bay 440 px/giây); test đơn vị `map-pool/*.test.ts` + `tile-pool-wiring.test.ts` (cờ tắt / bản đồ nhỏ giữ đường cũ), đột biến chứng minh đỏ.
 
 ## [0.7.6] — 01/01/2027
