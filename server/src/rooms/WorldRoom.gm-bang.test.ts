@@ -279,17 +279,21 @@ describe("bảng nút GM (client) với máy chủ GM thật", () => {
     // Chuyển chỗ TRONG CÙNG bản đồ (lạc hà): trấn, NPC, cổng: có kết quả ok và vị trí đổi thật
     const here = DEFAULT_MAP_ID;
     const npc = NPCS.find((n) => (n.mapId ?? DEFAULT_MAP_ID) === here)!;
+    const dist = (x: number, y: number) => Math.hypot(p.x - x, p.y - y);
+    const d0 = dist(npc.x, npc.y); // lúc mới vào phòng: đứng ở chỗ vào mặc định, không ở cạnh NPC
     expect((await say(gmCmd.goto(here, "npc", npc.id, ""))).ok).toBe(true);
-    expect(Math.hypot(p.x - npc.x, p.y - npc.y)).toBeLessThan(200);
+    expect(dist(npc.x, npc.y)).toBeLessThan(64); // tới sát NPC (chỗ đứng an toàn có thể lệch vài px)
+    expect(dist(npc.x, npc.y)).toBeLessThan(d0);
     const portal = getMap(here)!.portals[0];
     if (portal) {
       expect((await say(gmCmd.goto(here, "portal", portal.id, ""))).ok).toBe(true);
-      expect(Math.hypot(p.x - portal.spawn.x, p.y - portal.spawn.y)).toBeLessThan(200);
+      expect(dist(portal.spawn.x, portal.spawn.y)).toBeLessThan(64);
     }
     expect((await say(gmCmd.goto(here, "point", "900", "900"))).ok).toBe(true);
+    expect(dist(900, 900)).toBeLessThan(128); // điểm giữa đất: chỗ đứng an toàn gần nhất có thể lệch
     expect((await say(gmCmd.goto(here, "town", "", ""))).ok).toBe(true);
     const town = getMap(here)!.townPx;
-    expect(Math.hypot(p.x - town.x, p.y - town.y)).toBeLessThan(200);
+    expect(dist(town.x, town.y)).toBeLessThan(64);
     // Trùm chưa xuất hiện: từ chối hợp lệ, không vỡ
     await say(gmCmd.goto(here, "boss", "khong_co_trum", ""));
 
