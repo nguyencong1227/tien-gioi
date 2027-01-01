@@ -1,0 +1,23 @@
+# Ý tưởng từ truyện tu tiên (QUYET_DINH_M3 mục 136)
+
+Kho ý, **chưa ý nào được chọn**: không viết mã theo tệp này khi người dùng chưa chọn. Chỉ lấy ý chung; không chép câu chữ, tên riêng, nhân vật, cốt truyện. Nguồn đọc: trang giới thiệu, bách khoa, bài phân tích, chương miễn phí trên trang chính thức.
+
+Cách đọc mỗi ý mới: **ý** → hệ dùng · cỡ (nhỏ / vừa / lớn) · rủi ro với luật đã chốt (mất kiếp, PK công bằng, không hút thọ người chơi, kinh tế) · trùng. Tên truyện ở đầu mục chỉ để tra nguồn.
+
+## Phần 1: 62 ý điều phối đã rút
+### G. Nhiều giới sau Luyện Hư
+G1 phi thăng đài cả máy chủ cùng dựng | G2 mỗi giới thiếu một quy tắc, gom mảnh thiên đạo để vá | G3 giới vực có bão, luồng an toàn đổi theo giờ | G4 lần đầu phi thăng rơi xuống chỗ khác nhau, tu vi nén một lúc | G5 nén cảnh giới theo vùng | G6 đạo nghiệt đuổi người tự bỏ nén | G7 thành tiếp dẫn, tích quân công | G8 hai giới giao nhau vài tuần một lần | G9 giới là chiếc lồng, ra phải tìm điều kiện | G10 Nhân Giới nằm trong động phủ của một người (phải khớp Đoạn Thiên) | G11 mỗi giới một việc riêng | G12 vùng có cấp, tăng theo đóng góp | G13 đạo tiêu dẫn đường cho đồng môn
+### T. Tu luyện, đột phá
+T1 nút thắt theo công pháp (khí hải / kinh mạch / thức hải) | T2 Kim Đan có phẩm, kết lại được | T3 hóa phàm trước Hóa Thần | T4 ý cảnh | T5 tầng nhỏ đếm bằng thần thông | T6 bia luyện trận tăng Thần thức | T7 công pháp dị thú | T8 linh căn nhân tạo | T9 thuê linh căn một tuần | T10 công nghiệp cho quyền năng nhỏ | T11 đài diễn pháp ra nhánh chiêu | T12 mệnh cách có hạn giờ | T13 chín cây cầu cuối game
+### K. Kiếp, thọ nguyên
+K1 dòng họ nhiều đời | K2 hạt truyền thừa | K3 lời mẫu để lại nơi ngã xuống | K4 ngọc nhắn về thời Đoạn Thiên | K5 kiểu thiên kiếp theo việc đã làm | K6 bùa đỡ một lần chết cho người mới (CHẠM LUẬT mất kiếp) | K7 linh mộc bản mệnh
+### D. Đấu
+D1 ảo cảnh luyện chiêu, gục không mất kiếp, không thưởng | D2 đại hội gia cố phong ấn | D3 mỗi tông canh một cửa ải | D4 chiến trường đổi hình | D5 đạo vị có hạn, chỉ đổi luật vùng | D6 đất lưu đày cho người bị truy nã | D7 luận trận | D8 kỳ thi liên tông
+### M. Tông môn
+M1 khách khanh | M2 tông NPC lớn tuyển qua nhiều cửa | M3 sơn môn NPC bị phá và dựng lại | M4 làng phụ thuộc | M5 trận pháp giúp dân
+### N. Kỳ ngộ, bí cảnh
+N1 lệnh bài bí cảnh rơi ngẫu nhiên | N2 bí cảnh thời gian trôi khác | N3 kẻ giả mạo NPC | N4 bản đồ hai lớp theo Đạo tâm | N5 hang tối và ngọn đèn | N6 ba điều ước của búp bê tà | N7 hố uế khí | N8 chiến trường cổ theo triều | N9 xuất thân có truyện mở đầu
+### E. Nghề, kinh tế
+E1 linh trùng lột xác | E2 hóa thân làm việc vặt | E3 vay công lực trả Linh thạch | E4 bằng nghề, đơn đặt | E5 mỏ chung theo ca | E6 lớp học chui | E7 khảo nghiệm cả người và thú
+
+## Phần 2: đọc thêm theo truyện
