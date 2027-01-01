@@ -11,6 +11,7 @@ import type {
   InputMsg,
   FxMsg,
   DmgMsg,
+  FlyNotice,
   ToastMsg,
   RecoveryMsg,
   MonsterKind,
@@ -331,6 +332,8 @@ export interface WorldEvents {
   /** Chat toàn server. `titleId` = danh hiệu đang đeo của người nói (M9, `titleOf`), bỏ trống nếu không đeo; hệ thống không có người nói thì không truyền. */
   chat(from: string, text: string, titleId?: string): void;
   toast(sessionId: string, msg: ToastMsg): void;
+  /** Ngự kiếm (mục 138): chỉ gửi cho chủ */
+  fly(sessionId: string, msg: FlyNotice): void;
   /** Tin riêng `recovery` (mục 130): còn bao lâu nữa mới hồi */
   recovery(sessionId: string, msg: RecoveryMsg): void;
   /** Gửi túi đồ cho đúng chủ túi. */
