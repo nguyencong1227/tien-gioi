@@ -6,6 +6,8 @@ import {
   MAPS,
   MONSTERS,
   PLAYER_RADIUS,
+  QUEST_BY_ID,
+  KY_NGO_EVENTS,
   npcsOfMap,
   MONSTER_BY_ID,
   REALMS,
@@ -15,6 +17,7 @@ import {
 import { describe, expect, it } from "vitest";
 import { hurtPlayer, hurtPlayerDot } from "./combat";
 import { gmHandle } from "./gm";
+import { supported } from "./ky-ngo";
 import { placeMonster } from "./monster-place";
 import { addPlayer, makeWorld } from "./test-helpers";
 
@@ -135,6 +138,45 @@ describe("lệnh GM đổi nhân vật", () => {
     expect(last().ok).toBe(true);
     expect(Math.hypot(p.x - w.map.townPx.x, p.y - w.map.townPx.y)).toBeGreaterThan(64);
     expect(Math.hypot(p.x - w.map.townPx.x, p.y - w.map.townPx.y)).toBeLessThan(320);
+  });
+
+  it("quest: nhận từ đầu, xong từng bước, bước thu thập được cấp đồ", async () => {
+    const { c, last, run } = setup();
+    const def = Object.values(QUEST_BY_ID).find((q) => q.steps.some((s) => s.kind === "collect"))!;
+    await run({ op: "questJump", questId: "khong_co" });
+    expect(last().ok).toBe(false);
+    c.quests.done = [def.id];
+    await run({ op: "questJump", questId: def.id });
+    expect(c.quests.active).toEqual([{ id: def.id, step: 0, count: 0 }]);
+    expect(c.quests.done).not.toContain(def.id);
+    for (let i = 0; i < def.steps.length; i++) await run({ op: "questStep" });
+    expect(c.quests.active[0]!.step).toBe(def.steps.length);
+    for (const s of def.steps)
+      if (s.kind === "collect") {
+        const have = c.inv.reduce((n, x) => n + (x?.itemId === s.itemId ? x.qty : 0), 0);
+        expect(have).toBeGreaterThanOrEqual(s.count);
+      }
+  });
+
+  it("kyngo, ambush: cờ tắt thì nói rõ; bật thì mở hộp cho chính GM", async () => {
+    const { w, p, c, last, run } = setup();
+    await run({ op: "kyngo" });
+    expect(last()).toEqual({ ok: false, text: "Kỳ ngộ đang tắt." });
+    await run({ op: "ambush" });
+    expect(last()).toEqual({ ok: false, text: "Phục kích đang tắt." });
+    const event = KY_NGO_EVENTS.find((e) => e.noi === "duong" && supported(e))!;
+    w.kyNgo = { events: [event], random: () => 0 };
+    p.x = w.map.townPx.x;
+    p.y = w.map.townPx.y;
+    await run({ op: "kyngo", eventId: event.id });
+    expect(last()).toEqual({ ok: false, text: "Ra ngoài khu an toàn đã." });
+    p.x = 64; // ngoài hoang, xa trấn và cổng
+    p.y = 64;
+    await run({ op: "kyngo", eventId: event.id });
+    expect(last().ok).toBe(true);
+    expect(c.kyNgo?.offer?.event.id).toBe(event.id);
+    await run({ op: "kyngo" });
+    expect(last().ok).toBe(false);
   });
 
   it("người không phải GM: không đổi gì, không trả lời", async () => {

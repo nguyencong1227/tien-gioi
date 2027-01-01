@@ -13,6 +13,8 @@ import {
   MAPS,
   NPC_BY_ID,
   parseGmCommand,
+  QUEST_BY_ID,
+  questDefAny,
   REALMS,
   type GameMap,
   type GmPlace,
@@ -21,14 +23,16 @@ import {
   type GmStateMsg,
 } from "@tien-gioi/shared";
 import type { PlayerCtrl, World } from "../world";
+import { forceAmbush } from "./ambush";
 import { equipmentOf, sanitizeEquipment, setEquipment } from "./equipment";
 import { giveItem } from "./inventory";
+import { forceKyNgo } from "./ky-ngo";
 import { byId } from "./lookup";
 import type { GrantResult } from "./look";
 import { safeSpot, syncPublicPos } from "./movement";
 import { partyLeave } from "./party";
 import { applyStats } from "./progression";
-import { refreshQuests } from "./quests";
+import { refreshQuests, sendQuests } from "./quests";
 import { sendSkills } from "./skills";
 import { changeCoin } from "./wallet";
 
@@ -170,6 +174,33 @@ async function run(w: World, sid: string, c: PlayerCtrl, cmd: GmCommand) {
       } else if (!(await gm.travel(sid, { mapId: map.def.id, ...to }))) return;
       return reply(w, sid, true, `Đã tới ${map.def.name}.`);
     }
+    case "questStep": {
+      if (c.quests.active.length === 0) return reply(w, sid, false, "Không có nhiệm vụ đang làm.");
+      if (!(await prepare(w, sid, c))) return;
+      for (const a of c.quests.active) finishStep(w, sid, c, a);
+      refreshQuests(w, sid);
+      sendQuests(w, sid);
+      return reply(w, sid, true, "Đã xong bước hiện tại của các nhiệm vụ đang làm.");
+    }
+    case "questJump": {
+      const def = byId(QUEST_BY_ID, cmd.questId);
+      if (!def) return reply(w, sid, false, `Không có nhiệm vụ "${cmd.questId}".`);
+      if (!(await prepare(w, sid, c))) return;
+      c.quests.done = c.quests.done.filter((id) => id !== def.id);
+      delete c.quests.daily[def.id];
+      c.quests.active = c.quests.active.filter((a) => a.id !== def.id);
+      c.quests.active.push({ id: def.id, step: 0, count: 0 });
+      refreshQuests(w, sid);
+      sendQuests(w, sid);
+      return reply(w, sid, true, `Đã nhận "${def.title}" từ bước đầu.`);
+    }
+    case "kyngo":
+    case "ambush": {
+      // Đánh dấu trước khi mở: phần thưởng / hậu quả của sự kiện đều thuộc lần thử GM
+      if (!(await prepare(w, sid, c))) return;
+      const why = cmd.op === "kyngo" ? forceKyNgo(w, sid, cmd.eventId) : forceAmbush(w, sid);
+      return reply(w, sid, why === null, why ?? "Đã mở.");
+    }
     case "heal": {
       if (!(await prepare(w, sid, c))) return;
       const r = w.ready(sid);
@@ -183,6 +214,26 @@ async function run(w: World, sid: string, c: PlayerCtrl, cmd: GmCommand) {
     default:
       return reply(w, sid, false, "Lệnh này chưa làm.");
   }
+}
+
+/** Hoàn tất bước hiện tại; bước thu thập thì cấp đủ vật phẩm để trả được nhiệm vụ. */
+function finishStep(
+  w: World,
+  sid: string,
+  c: PlayerCtrl,
+  prog: PlayerCtrl["quests"]["active"][number],
+) {
+  const def = questDefAny(prog.id);
+  const step = def?.steps[prog.step];
+  if (!step) return;
+  const at = prog.step;
+  if (step.kind === "collect") {
+    const have = c.inv.reduce((n, s) => n + (s?.itemId === step.itemId ? s.qty : 0), 0);
+    if (have < step.count) giveItem(w, sid, step.itemId, step.count - have);
+  }
+  if (prog.step !== at) return; // cấp đồ đã tự đẩy bước
+  prog.step += 1;
+  prog.count = 0;
 }
 
 /** Đứng cách trùm bấy nhiêu px (không đè lên trùm). */
