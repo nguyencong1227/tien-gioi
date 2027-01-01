@@ -101,3 +101,12 @@ E1 linh trùng lột xác | E2 hóa thân làm việc vặt | E3 vay công lực
 - **N16** Đoạn "không biết thật giả": trong bí cảnh, một số quái, cửa, NPC là ảo, Đạo tâm cao thấy viền khác → bí cảnh, Đạo tâm · vừa · ảo không được gây chết thật · khác N4 (bản đồ hai lớp).
 - **N17** Tin đồn thành thật: cả máy chủ chọn tin một lời đồn (đóng góp qua nhiệm vụ), hết mùa lời đồn thành sự kiện thật → thế cục · lớn · chống nhóm thao túng bằng trần góp · mới.
 - **N18** Hội lừa đảo NPC phát nhiệm vụ giả: nhận biết qua chi tiết lệch (giá, lời xưng hô); lỡ nhận chỉ mất công và bị suy yếu ngắn → kỳ ngộ, \`weakenMs\` · nhỏ · không lấy đồ · gần N3.
+
+### 阵问长生 (Trận Vấn Trường Sinh)
+
+Đọc được: chương miễn phí và trang giới thiệu Qidian (trận gồm các trận văn, mỗi văn thêm là một bậc và tốn thần thức hơn; có bậc học đồ, trận sư và kỳ thi định phẩm; bia trong thức hải cho vẽ thử không mất thần thức; thần thức mạnh thì thân yếu).
+
+- **E13** Phẩm trận sư: thi định phẩm bằng cách xếp trận văn trên lưới nhỏ trong thời gian hạn; đậu thì được chế trận bậc cao → trận pháp, nghề · lớn (giao diện) · máy chủ phải chấm bài · nối E4.
+- **E14** Trận văn thành ghép: mỗi trận chọn thêm một văn phụ (rộng hơn, lâu hơn, rẻ hơn), Thần thức giới hạn số văn → trận pháp, Thần thức · vừa · giữ trần buff hiện có · mới.
+- **E15** Nháp trận miễn phí: xem trước tầm và hiệu ứng trước khi tốn trận bàn → trận pháp, giao diện · nhỏ · không · mới.
+- **T26** Thiên về thần thức hay thân thể: phân bổ điểm đổi được ở trấn, cái này tăng thì cái kia giảm → chỉ số · vừa · phải đo PK · mới.
