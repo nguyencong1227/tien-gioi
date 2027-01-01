@@ -8,9 +8,9 @@ import { moi, TAU, vien } from "./vt-but.mjs";
 const { PI, sin, cos, abs, min, hypot, atan2, floor } = Math;
 /** [lõi, sáng, chính, sẫm, viền]: dịch vàng chanh, đúng màu túi độc trên lưng con bọ. */
 const P = [0xfffff0, 0xf6ff9c, 0xc4ec3c, 0x6c9c18, 0x1c2c0c];
-/** Dây thứ hai ngả hổ phách để hai tuyến đọc ra được. */
-const Q = [0xfffbe4, 0xffe890, 0xf0b838, 0xa86818, 0x38200c];
-const HOI = [0xfffde0, 0xeaf0b0, 0x92a848];
+/** Dây thứ hai lục đậm: tách được khỏi dây vàng chanh mà không chìm vào nền cát (hổ phách thì chìm). */
+const Q = [0xecffd8, 0xa4f05c, 0x44ac2c, 0x1e6420, 0x0c2210];
+const HOI = [0xf2ffd4, 0xbce484, 0x5c8c3c];
 const CAT = [0xf4dca4, 0xc89c60, 0x8c6438, 0x442c1c];
 
 const luc = (m, ds, rong, C, mo = 1) =>
@@ -45,9 +45,9 @@ const hoi = (m, x, y, r, a, hat) =>
   });
 /** Giọt dịch: đầu tròn, đuôi nhọn ngược hướng bay. */
 const giot = (m, x, y, g, r, C, a = 255) =>
-  net(m, [doi(x, y, g + PI, r * 2.8), [x, y]], (t) => 0.4 + t * t * r, [
-    [0.7, C[0], a],
-    [0.4, C[2], a],
+  net(m, [doi(x, y, g + PI, r * 2.8), [x, y]], (t) => 0.7 + t * t * (r + 0.5), [
+    [0.76, C[0], a],
+    [0.46, C[2], a],
     [0, C[4], a],
   ]);
 /** Chớp lệch cánh. */
@@ -91,7 +91,7 @@ function phut(m, k, { X, Y }) {
   for (let i = 0; i < 7; i++) {
     const g = (i - 3) * 0.26 + (bam(i, 5) - 0.5) * 0.2;
     const [x, y] = doi(X, Y, g, 6 + 26 * em(-0.2, 1, q) * (0.55 + bam(i, 6) * 0.5));
-    giot(m, x, y, g, 1.9 - q * 0.9, i % 2 ? P : Q, 255 * kep((1 - q) * 2.4 + 0.2));
+    giot(m, x, y, g, 1.5 - q * 0.6, i % 2 ? P : Q, 255 * kep((1 - q) * 2.4 + 0.2));
   }
 }
 

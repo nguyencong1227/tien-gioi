@@ -49,6 +49,22 @@ describe("đòn riêng quái Mê Hạt Hoang", () => {
         }
   });
 
+  it("nổi trên nền cát: gần như không điểm đặc nào sáng mà ngả vàng cam như cát", () => {
+    for (const [ten, p] of DOAN) {
+      let [dac, cat] = [0, 0];
+      for (let k = 0; k < p.khung; k++) {
+        const { data } = veDon(p, k);
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3]! < 200) continue;
+          const [r, g, b] = [data[i]!, data[i + 1]!, data[i + 2]!];
+          dac++;
+          if (r >= 150 && r > g + 4 && g > b) cat++;
+        }
+      }
+      expect(cat / dac, ten).toBeLessThan(0.03); // chừa vài hòn đất văng lên lúc trúng
+    }
+  });
+
   it("nhẹ: mỗi bộ dưới 0,3 MB bộ nhớ hình, bản bậc Thấp dưới 96 KB", () => {
     for (const [ma, b] of BO) {
       const nang = (so: (p: any) => number) =>
