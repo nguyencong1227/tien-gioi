@@ -6,6 +6,8 @@
 
 ### Người chơi
 
+- **Âm Sương Trạch rộng gấp hơn hai lần (J, QUYET_DINH_M3 mục 134, 144):** phần cũ giữ nguyên chỗ; đi về phía đông và phía nam gặp năm khu mới: Ghềnh Sương, Rừng Đước Ngập, Mộ Rồng, Bãi Triều Rút, Xóm Chài Bỏ Hoang. Mỗi khu có đồ cảnh riêng, quái riêng (không có trùm) và một điểm dịch chuyển, mở khi đi tới gần.
+- **Hắc Phong Cốc rộng gấp hơn hai lần rưỡi (J, QUYET_DINH_M3 mục 134, 144):** phần cũ giữ nguyên chỗ; đi về phía đông và phía nam gặp năm khu mới: Bãi Kiếm Gãy, Khe Gió Hú, Đầm Mãng, Rừng Tùng Nghiêng, Hoang Thạch Lâm. Mỗi khu có đồ cảnh riêng, quái riêng (không có trùm) và một điểm dịch chuyển, mở khi đi tới gần.
 - **Lạc Hà rộng gấp gần ba lần (J, QUYET_DINH_M3 mục 131, 132):** trấn và bãi cũ giữ nguyên chỗ; đi về phía đông và phía nam gặp năm khu mới: Vườn Đào Trăm Gốc, Hồ Sen Hạ Nguồn, Đồi Đá Vân Mộng, Cổ Miếu Hoang, Rừng Hoè Già. Mỗi khu có quái riêng (không có trùm) và một điểm dịch chuyển, mở khi đi tới gần.
 - **Hai chiêu trùm vẽ lại (M, mục 139, 144):** Bạch Sát Hổ Vương vồ ba lần, mỗi lần để lại ba vệt vuốt toạc; biển lửa của Tàn hồn Yêu Hoàng phun ra bầy thú lửa, để lại vết nứt cháy. Thời gian, tầm và vùng trúng không đổi.
 - **Quái và trùm Hàn Giao Lĩnh cử động đủ khung (M, #3434; người chơi CHƯA thấy vì bản đồ chưa mở cổng):** năm quái thường, năm trùm, mỗi loài 39 khung ở bậc Vừa trở lên; bậc Thấp giữ hình ít khung.
@@ -35,8 +37,6 @@ Giao thức giữ nguyên **9** (`PROTOCOL_VERSION` 9 → 9, `MIN_PROTOCOL_VERSI
 
 ### Người chơi
 
-- **Âm Sương Trạch rộng gấp hơn hai lần (J, QUYET_DINH_M3 mục 134, 144):** phần cũ giữ nguyên chỗ; đi về phía đông và phía nam gặp năm khu mới: Ghềnh Sương, Rừng Đước Ngập, Mộ Rồng, Bãi Triều Rút, Xóm Chài Bỏ Hoang. Mỗi khu có đồ cảnh riêng, quái riêng (không có trùm) và một điểm dịch chuyển, mở khi đi tới gần.
-- **Hắc Phong Cốc rộng gấp hơn hai lần rưỡi (J, QUYET_DINH_M3 mục 134, 144):** phần cũ giữ nguyên chỗ; đi về phía đông và phía nam gặp năm khu mới: Bãi Kiếm Gãy, Khe Gió Hú, Đầm Mãng, Rừng Tùng Nghiêng, Hoang Thạch Lâm. Mỗi khu có đồ cảnh riêng, quái riêng (không có trùm) và một điểm dịch chuyển, mở khi đi tới gần.
 - **Trận pháp của mình có chip "Thu" (B, #3709; chỉ khi bật `TRAN_PHAP`, mặc định tắt):** khi bạn có trận còn hạn, cột HUD trái hiện một dòng "Tụ Linh Trận, còn 9 phút" kèm nút "Thu" để thu trận về sớm (mất trận đang đặt, không hoàn trận bàn); hết hạn hoặc thu xong thì chip tự ẩn. Hình trận trên bản đồ là của M (#3670), B chỉ thêm chip.
 - **Chiêu của trùm có hình cả ở bậc đồ hoạ Thấp (mục 139):** trước đây bậc Thấp chỉ thấy vòng báo đòn; nay có hình nhỏ gọn hơn của đúng chiêu đó, cùng nhịp, cùng tầm với bậc cao.
 - **Linh thú đi theo chủ trên bản đồ (M, #3504; chỉ khi bật `LINH_THU`, mặc định tắt):** con đang chọn bám sau lưng khi đi, ra đứng cạnh khi dừng; thấy cả linh thú của người khác. Mười tám loài có hình, mỗi loài ba hướng; game chỉ tải hình loài đang thấy. Mười hai loài sau (LT-07..18) chờ dữ liệu nên chưa nuôi được.

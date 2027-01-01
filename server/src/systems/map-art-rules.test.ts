@@ -84,7 +84,7 @@ describe("Quy tắc lớp hình bản đồ Tiled (S4b, Issue #1222)", () => {
       const resAmSuong = analyzeNarrowSandStrips(amSuong.tiles, amSuong.width, amSuong.height);
       expect(resAmSuong.totalSand).toBe(2926);
       expect(resAmSuong.narrowCount).toBe(736);
-      expect(Math.round(resAmSuong.narrowRate * 1000) / 10).toBe(25.6);
+      expect(Math.round(resAmSuong.narrowRate * 1000) / 10).toBe(25.2);
 
       // han_van: 235 / 612 (#3363: vũng nước một ô (59, 97) thành cát)
       const hanVan = loadMapTiles("han_van");
