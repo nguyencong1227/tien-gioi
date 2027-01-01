@@ -24,6 +24,10 @@
 - **Máy cấu hình thấp thấy đúng con vật ở năm bản đồ yêu tộc (I, #3720):** 41 loài từng mượn hình con khác ở mức đồ hoạ Thấp (Kim Cương Viên hiện thành hổ...) nay có hình riêng; mức Vừa và Cao không đổi.
 - **Vệt đòn không còn bị cắt thẳng ở mép (I, góp ý của M):** tia vuốt của Cửu Vĩ Thiên Hồ, mảnh đá của Đại Thánh Viên, hơi sương của Thanh Lân Xà; dáng con vật giữ nguyên.
 
+### Máy chủ
+
+- **Luật bay ngự kiếm ở `shared/` (A, mục 138.2, 140, #3742; người chơi CHƯA thấy):** tốc độ bay, va chạm khi bay, ô đáp được, đảo bay, tin `fly {on}`. Chưa phía nào gọi; cờ `NGU_KIEM` thêm cùng phần máy chủ. Giao thức không đổi.
+
 ### Công cụ & kiểm thử
 
 - **Test cách ly GM ở mọi cổng tông môn (C, `server/src/systems/gm-tong-mon.test.ts`, mục 141, Refs #3708):** mười cổng trước đây chưa có test nào canh (lập tông, mời, nhận lời mời, rút Linh thạch, góp / rút đồ, nhận / trả nhiệm vụ, cửa hàng, thưởng bí cảnh): người thường làm được, nhân vật có dấu GM thì ví, túi, nhiệm vụ và bản ghi tông môn không đổi. Mười hai đột biến (gỡ từng cổng, bỏ từng dấu GM) đều làm đúng ca của nó đỏ.

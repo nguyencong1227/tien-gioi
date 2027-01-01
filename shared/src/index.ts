@@ -70,3 +70,4 @@ export * from "./noi-dung-cheo";
 export * from "./private-pack";
 export { HAN_MAI_LU_ID, HAN_VAN_DA_KHE } from "./han-mai-lu";
 export * from "./gm";
+export * from "./flight";
