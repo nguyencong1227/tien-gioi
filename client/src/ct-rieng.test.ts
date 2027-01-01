@@ -553,7 +553,7 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
   });
 
   it("chiêu vẽ lại theo chuẩn mục 139: tờ + manifest khớp bản sinh, đủ ba nhịp, hình lệch chứ không đối xứng, không nặng hơn tờ lớn nhất đang có", async () => {
-    expect(MA_139).toEqual(["CT-02 U", "CT-13 U", "CT-54 U", "CT-55 U", "CT-89 U", "CT-90 U", "CT-97 U", "CT-99 U", "CT-119 U"]); // prettier-ignore
+    expect(MA_139).toEqual(["CT-02 U", "CT-13 U", "CT-30 U", "CT-48 U", "CT-51 U", "CT-54 U", "CT-55 U", "CT-87 U", "CT-89 U", "CT-90 U", "CT-97 U", "CT-99 U", "CT-110 U", "CT-114 U", "CT-119 U"]); // prettier-ignore
     const { catKhung } = (await import(
       /* @vite-ignore */ url("../scripts/hieu-ung/cat-khung.mjs").href
     )) as {
