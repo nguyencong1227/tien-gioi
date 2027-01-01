@@ -16,6 +16,7 @@ import { TranZones } from "../gfx/tran-phap/tran-zones";
 import type { TranLayer } from "../gfx/tran-phap/tran-layer";
 import { DongPhuPanel } from "../dong-phu-ui";
 import { setTranLive } from "../tran-phap-state";
+import { TranChip, type ChipTran } from "../tran-phap-ui";
 import { LinhThuPanel } from "../linh-thu-ui";
 import {
   PIP_ROW_Y,
@@ -319,6 +320,7 @@ import {
   GM_MSG,
   DONG_PHU_MSG,
   TRAN_PHAP_DELTA_MSG,
+  TRAN_PHAP_MSG,
   LINH_THU_MSG,
   THE_CUC_MSG,
   TRAN_PHAP_ZONES_MSG,
@@ -1348,6 +1350,7 @@ export class WorldScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off("resize", this.applyCameraFrame, this);
       offQuality();
+      this.tranChip.hide();
       this.critters.destroy();
       this.linhThuCanh.destroy();
       this.theCucCanh?.destroy();
@@ -3512,6 +3515,8 @@ export class WorldScene extends Phaser.Scene {
 
   private dongPhu = new DongPhuPanel((m) => this.sendAmbush(DONG_PHU_MSG, m));
   private linhThu = new LinhThuPanel((m) => this.sendAmbush(LINH_THU_MSG, m));
+  /** Chip "Thu" của trận MÌNH (mục 121 B5): sổ trận (`tranZones`) và lớp vẽ (`tranLayer`) là của M (#3670); chip chỉ đọc sổ đó. */
+  private tranChip = new TranChip((m) => this.sendAmbush(TRAN_PHAP_MSG, m));
 
   private sendAmbush(type: string, msg: unknown): boolean {
     if (this.isReconnecting) return false;
@@ -4712,6 +4717,7 @@ export class WorldScene extends Phaser.Scene {
     this.room.send(DONG_PHU_MSG, { op: "state" });
     // Linh thú (mục 121 B4): cũng hỏi một lần; cờ `LINH_THU` tắt thì nút không hiện
     setTranLive(false);
+    this.tranChip.hide(); // phòng mới: chip của phòng cũ không còn hiệu lực (sổ trận do `tranZones` của M dọn)
     this.linhThu.reset();
     reg(LINH_THU_MSG, (m: unknown) => this.linhThu.on(m));
     this.room.send(LINH_THU_MSG, { op: "state" });
@@ -4965,6 +4971,7 @@ export class WorldScene extends Phaser.Scene {
     this.syncTargetBtnIdle();
     this.syncLoot();
     this.stepTransientFx(this.time.now);
+    this.stepTran();
     this.npcDt.update(); // NPC nhiều khung (#3114): đổi khung theo giờ (mỗi khung: nhịp 95-190 ms, không để theo `lastAuxSync` 150 ms)
     if (this.time.now - this.lastAuxSync >= 150) {
       this.lastAuxSync = this.time.now;
@@ -6988,6 +6995,20 @@ export class WorldScene extends Phaser.Scene {
   }
 
   // ---------------- Hiệu ứng ----------------
+
+  /** Chip "Thu" mỗi khung: chỉ đọc sổ trận (`tranZones`, đồng hồ `time.now` như lúc nhận tin); sổ trống / không có trận của mình thì ẩn. */
+  private stepTran(): void {
+    const key = this.me()?.name.toLowerCase();
+    const now = this.time.now;
+    let mine: ChipTran | undefined;
+    if (key)
+      for (const z of this.tranZones.conHan(now))
+        if (z.owner === key) {
+          mine = { loai: z.loai, left: z.het - now };
+          break;
+        }
+    this.tranChip.sync(mine);
+  }
 
   private stepTransientFx(now: number) {
     // 0. Báo trước đòn + đạn của quái: vẽ lại theo đồng hồ cảnh (vị trí đạn tính từ lúc bắn, không từ khung)

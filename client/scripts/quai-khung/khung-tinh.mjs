@@ -10,6 +10,8 @@ export const HAN_GIAO_THUONG = [
   "tran_mon_thach_tuong",
   "boi_son_quy",
   "liet_khong_ung",
+  "tieu_han_giao",
+  "thanh_lan_giao",
 ];
 export const HAN_GIAO_TRUM = [
   "ngu_nhan_thong_linh",
