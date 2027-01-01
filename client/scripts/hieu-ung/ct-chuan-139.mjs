@@ -6,20 +6,20 @@ import { xenNon, xenTron } from "./ct-but.mjs";
 
 const { PI, abs, atan2, cos, floor, hypot, max, min, sin } = Math;
 const TAU = PI * 2;
-const lech = (i, h) => bam(i, h) * 2 - 1;
+export const lech = (i, h) => bam(i, h) * 2 - 1;
 
 /** Mảnh văng theo đường ném: từ (x, y) ra hướng `g` quãng `xa`, nhô cao `cao` ở giữa đường; `t` 0..1. */
-const nem = (x, y, g, xa, cao, t) => {
+export const nem = (x, y, g, xa, cao, t) => {
   const [a, b] = doi(x, y, g, xa * t);
   return [a, b - 4 * cao * t * (1 - t)];
 };
 /** Đốm vuông `r` px có viền tối dưới. */
-const dom = (m, x, y, r, c, v, a = 255) => {
+export const dom = (m, x, y, r, c, v, a = 255) => {
   for (let j = 0; j < r; j++) for (let i = 0; i < r; i++) m.phu(x + i, y + j, c, a);
   for (let i = 0; i < r; i++) m.phu(x + i, y + r, v, a * 0.8);
 };
 /** Xoá bớt alpha theo `f(x, y)`. */
-const nhat = (m, f) => {
+export const nhat = (m, f) => {
   for (let y = 0; y < m.h; y++)
     for (let x = 0; x < m.w; x++) {
       const i = (y * m.w + x) * 4 + 3;
@@ -28,7 +28,7 @@ const nhat = (m, f) => {
   return m;
 };
 /** Đưa mọi điểm về màu gần nhất trong bảng `C` và alpha về ít bậc: lớp trong suốt chồng nhau không đẻ ra hàng nghìn màu lẻ, hình phẳng nét, tệp nhẹ. */
-const gomMau = (m, C, mo = 50) => {
+export const gomMau = (m, C, mo = 50) => {
   for (let i = 0; i < m.data.length; i += 4) {
     const a = m.data[i + 3];
     if (!a) continue;
@@ -45,12 +45,12 @@ const gomMau = (m, C, mo = 50) => {
   return m;
 };
 /** Trần alpha: lớp nào cũng nhìn xuyên được, không che người đứng trong vùng. */
-const xuyen = (m, a = 155) => {
+export const xuyen = (m, a = 155) => {
   for (let p = 3; p < m.data.length; p += 4) m.data[p] = min(m.data[p], a);
   return m;
 };
 /** Khói / sương: cụm nhiễu dẹt, mép rách, bậc alpha cứng. */
-const suong = (m, x, y, rx, ry, C, a, hat) =>
+export const suong = (m, x, y, rx, ry, C, a, hat) =>
   m.to((u, v) => {
     const d = hypot((u - x) / rx, (v - y) / ry);
     if (d > 1.1) return null;
@@ -62,7 +62,7 @@ const suong = (m, x, y, rx, ry, C, a, hat) =>
 // ---------------------------------------------------------------- CT-13 Đập đất băng giá (Thiên Hàn Vương, vòng r 100)
 const BANG = [0xffffff, 0xc4f0ff, 0x6cc0ec, 0x2c74b8, 0x123a6c];
 /** Gai băng dựng đứng, chân ở (x, y), cao `h`, rộng `w`, ngả `n` px: mặt trái sáng, mặt phải tối, sống trắng. */
-function gaiBang(m, x, y, h, w, n, vo = 0) {
+export function gaiBang(m, x, y, h, w, n, vo = 0) {
   const P = [
     [x - w / 2, y - 1, 1],
     [x - w * 0.42 + n * 0.45, y - h * 0.55, 1],

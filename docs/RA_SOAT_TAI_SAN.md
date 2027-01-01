@@ -555,6 +555,8 @@ Danh sách HIỆN HÀNH, lấy từ dữ liệu của `shared/` (bản M4 ghi id
 
 Kiểm: mỗi gói có đủ khung của mọi loài trong `kinds` (58 loài, 10 khung mỗi loài, `mon-<id>` là bí danh của `-0`); sáu sói có `mon-<id>-0` ở atlas chính.
 
+**Năm bản đồ yêu tộc (41 loài, #3720):** dữ liệu khai `art.like` (mượn hổ / sói / giao) vì có trước tranh. Bậc Vừa trở lên vẽ bằng gói nhiều khung; bậc Thấp vẽ bằng năm gói khung tĩnh `atlas:thap_*` (bảng `client/src/gfx/mon-low-packs.json`), gỡ khi sang bản đồ khác. Hình mượn chỉ còn hiện khi gói chưa tải xong hoặc tải lỗi.
+
 **Hình mượn dự phòng (đây là thiết kế, A đã đồng ý ở B1):** atlas chính giữ 46 loài × 9 tên khung bí danh = 414 khung trỏ tới khung quái cũ, CHỈ hiện khi gói chưa tải xong / mạng lỗi / APK; gói về thì sprite đổi sang khung riêng. Loài → khung đang mượn:
 
 - **Hóa Thần (10):** `lang_vuong` → `han_lang`; `thien_lang_vuong` → `thien_han_vuong`; `luyen_huyet_de_tu` → `cot_tuong`; `nga_quy` → `suong_ho`; `cuong_thi` → `thach_quy`; `huyet_mi` → `doc_tuoc`; `huyet_anh` → `phong_nha`; `huyet_sat_chan_truyen` → `doc_thiem`; `huyet_hai_lao_ma` → `hac_giao`; `huyet_ma_ho_phap` → `thien_han_vuong`.
