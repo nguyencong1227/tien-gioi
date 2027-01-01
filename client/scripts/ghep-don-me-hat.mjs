@@ -1,5 +1,5 @@
 /* global process, console */
-// Dựng thẻ duyệt cho đòn quái Mê Hạt Hoang (mục 139.3): cảnh động "quái ra đòn -> đạn bay -> trúng người" ghép từ hình quái nhiều khung, hình đòn và tu sĩ trong atlas.
+// Dựng thẻ duyệt cho đòn quái Mê Hạt Hoang (mục 139.3): cảnh động "quái ra đòn -> đạn bay -> trúng người" (quái đánh gần thì hình mọc thẳng dưới chân người) ghép từ hình quái nhiều khung, hình đòn và tu sĩ trong atlas.
 // Loài này CHƯA có trong `MONSTERS` nên chưa quay được trong game; nền cát ở đây là nền giả để xem hình, tốc độ đạn lấy mặc định của máy chủ (240 px/giây).
 // Chạy: node client/scripts/ghep-don-me-hat.mjs   -> docs/art/tu-lam/<mã>/U.png + mục trong manifest.json
 import fs from "node:fs";
@@ -61,14 +61,20 @@ function layNguoi() {
     return { a, w, h };
   };
 }
-/** Mọi khung cảnh của một bộ đòn đạn. */
+/** Mọi khung cảnh của một bộ đòn: có đạn thì người đứng xa, đánh gần (`dat`) thì người đứng sát trước mặt quái. */
 function canh(bo, nguoi) {
   const loai = LOAI_XUONG_RIENG[bo.loai];
   const phan = Object.fromEntries(bo.phan.map((p) => [p.kieu, p]));
   const Y = DAT - 24;
-  const x0 = QUAI_X + 34; // chỗ đạn rời thân
-  const bay = ((NGUOI_X - 6 - x0) / TOC) * 1000;
-  const het = PHUN + bay + phan.trung.khung * phan.trung.ms;
+  const gan = phan.dat;
+  const qx = gan ? 118 : QUAI_X;
+  const nx = gan ? qx + 52 : NGUOI_X;
+  const no = phan.trung ?? gan; // hình nổ ở chỗ người đứng
+  const x0 = qx + 34; // chỗ đạn rời thân
+  const bay = gan ? 0 : ((nx - 6 - x0) / TOC) * 1000;
+  // đòn gần: hình hiện sớm hai khung cho đỉnh rơi đúng nhịp quái ra đòn
+  const som = gan ? 2 * gan.ms : 0;
+  const het = PHUN + bay - som + no.khung * no.ms;
   const nen = nenCat();
   const ra = [];
   for (let t = 0; t < het + 150; t += BUOC) {
@@ -76,16 +82,16 @@ function canh(bo, nguoi) {
     const dat = (p, k, x, y) => dan(s, veDon(p, k).data, p.w, p.h, x - p.neo[0], y - p.neo[1]);
     const kq = Math.floor(t / MS_QUAI);
     const q = kq < 6 ? loai.ve("rieng", kq) : loai.ve("tho", Math.floor((t - 600) / 180) % 4);
-    dan(s, q.data, loai.w, loai.h, QUAI_X - loai.w / 2, DAT - loai.soDo.dat);
+    dan(s, q.data, loai.w, loai.h, qx - loai.w / 2, DAT - loai.soDo.dat);
     const tr = t - PHUN - bay;
     const n = nguoi(tr >= 0 && tr < 250 ? "me-hurt-down" : "me-idle-down");
-    dan(s, n.a, n.w, n.h, NGUOI_X - n.w / 2 + (tr >= 0 && tr < 150 ? 2 : 0), DAT - n.h + 3);
+    dan(s, n.a, n.w, n.h, nx - n.w / 2 + (tr >= 0 && tr < 150 ? 2 : 0), DAT - n.h + 3);
     const b = t - PHUN;
-    if (b >= 0 && b < phan.phut.khung * phan.phut.ms)
+    if (phan.phut && b >= 0 && b < phan.phut.khung * phan.phut.ms)
       dat(phan.phut, Math.floor(b / phan.phut.ms), x0, Y);
-    if (b >= 0 && tr < 0)
+    if (phan.dan && b >= 0 && tr < 0)
       dat(phan.dan, Math.floor(b / phan.dan.ms) % phan.dan.khung, x0 + (b * TOC) / 1000, Y);
-    if (tr >= 0 && t < het) dat(phan.trung, Math.floor(tr / phan.trung.ms), NGUOI_X, DAT - 8);
+    if (tr + som >= 0 && t < het) dat(no, Math.floor((tr + som) / no.ms), nx, gan ? DAT : DAT - 8);
     ra.push(s);
   }
   return ra;

@@ -5708,6 +5708,52 @@
         }
       ]
     },
+    "DQ-12": {
+      "doi_tuong": "Đòn quái mới: Xương rồng phóng gai (Xương Rồng Tinh)",
+      "nhom": "DQ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đòn riêng của loài",
+          "anh": "DQ-12/U.png",
+          "chu_thich": "cảnh ghép thử, chưa nối vào game: hoa nở bung, năm gai tím bay thành chùm cuốn cánh hoa; trúng thì gai cắm xuống đất, phụt phấn độc",
+          "co_goc": [300, 116],
+          "so_khung": 35,
+          "dong_tac": [
+            {
+              "ten": "Xương rồng phóng gai",
+              "khung": 35,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "DQ-13": {
+      "doi_tuong": "Đòn quái mới: Nhện phóng lưới tơ (Quỷ Diện Chu)",
+      "nhom": "DQ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đòn riêng của loài",
+          "anh": "DQ-13/U.png",
+          "chu_thich": "cảnh ghép thử, chưa nối vào game: cuộn tơ xoay kéo sợi; trúng thì lưới bung trên đất, mặt quỷ loé giữa lưới rồi sợi đứt dần",
+          "co_goc": [300, 116],
+          "so_khung": 35,
+          "dong_tac": [
+            {
+              "ten": "Nhện phóng lưới tơ",
+              "khung": 35,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
     "FX-01": {
       "doi_tuong": "Vệt chém (đòn đánh thường)",
       "nhom": "HU",
@@ -38883,6 +38929,52 @@
             {
               "ten": "Vượn giáng (Kim Cương Viên)",
               "khung": 18,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "VQ-21": {
+      "doi_tuong": "Đòn quái mới: Rắn sừng bật khỏi cát (Sa Giác Xà)",
+      "nhom": "VQ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đòn riêng của loài",
+          "anh": "VQ-21/U.png",
+          "chu_thich": "cảnh ghép thử, chưa nối vào game: đất nứt dưới chân, hai hàm nanh trồi lên sập vào nhau như bẫy, cát phụt, rồi chìm xuống",
+          "co_goc": [300, 116],
+          "so_khung": 18,
+          "dong_tac": [
+            {
+              "ten": "Rắn sừng bật khỏi cát",
+              "khung": 18,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "VQ-22": {
+      "doi_tuong": "Đòn quái mới: Kền kền dựng lốc độc (Hủ Cốt Thứu)",
+      "nhom": "VQ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đòn riêng của loài",
+          "anh": "VQ-22/U.png",
+          "chu_thich": "cảnh ghép thử, chưa nối vào game: lốc cát độc dựng dưới chân người, lông vũ đen xoay quanh, tan thì đứt từng khoanh",
+          "co_goc": [300, 116],
+          "so_khung": 19,
+          "dong_tac": [
+            {
+              "ten": "Kền kền dựng lốc độc",
+              "khung": 19,
               "ms": 50,
               "lap": true
             }
