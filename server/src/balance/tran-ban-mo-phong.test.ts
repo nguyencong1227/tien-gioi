@@ -8,7 +8,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { ITEM_VALUE, TRAN_BAN_RECIPES, TRAN_PHAP } from "@tien-gioi/shared";
+import { ITEM_VALUE, MONSTER_BY_ID, REALMS, TRAN_BAN_RECIPES, TRAN_PHAP } from "@tien-gioi/shared";
+import { huntRate } from "./simulate";
 import {
   ERA_REALM,
   TRAN_BAN_COSTS,
@@ -18,6 +19,10 @@ import {
   expTimeMult,
   expTimeSavedPct,
   hoTranDangerRelax,
+  hoTranBenefitLt,
+  investMinutes,
+  tuLinhBenefitPerPersonMin,
+  tuLinhBreakEven,
   khonTranSlow,
   tuLinhPathSavingMinutes,
   groupMultiplier,
@@ -113,6 +118,68 @@ describe("tran-ban-mo-phong: giờ cày nguyên liệu + quái boss cần đội
     expect(Number.isFinite(g.hours)).toBe(true);
     expect(g.hours).toBeGreaterThan(0);
   });
+
+  it("rơi đồ CHUNG: giờ cày mỗi người = qty×party/avg×secPerKill(party), KHÔNG phải ×party lần (đột biến công thức cũ RED)", () => {
+    // `dropLoot` tung MỘT lần cho cả xác → mỗi người chỉ được avg/party. Công thức phải có thừa số `party`.
+    const qty = 4;
+    const g = gatherHours("vay_mang", qty, 2);
+    expect(g.party).toBeGreaterThanOrEqual(2);
+    // tái tạo secPerKill tốt nhất của đội g.party cho quái nguồn (tương đương bestTierSecPerKill)
+    let minSec = Number.POSITIVE_INFINITY;
+    const tiers = REALMS[2]!.tiers.length;
+    for (let tier = 0; tier < tiers; tier++) {
+      const h = huntRate(MONSTER_BY_ID[g.src]!, 2, tier, g.party);
+      if (h && h.secPerKill < minSec) minSec = h.secPerKill;
+    }
+    const expected = ((qty * g.party) / g.avg) * (minSec / 3600);
+    expect(g.hours).toBeCloseTo(expected, 8);
+    // công thức CŨ (buggy, coi mỗi người tung độc lập) = không có ×party → khác party lần → phải KHÔNG khớp
+    const oldFormula = (qty / g.avg) * (minSec / 3600);
+    expect(g.hours).not.toBeCloseTo(oldFormula, 4);
+  });
+});
+
+describe("tran-ban-mo-phong: hoà vốn (phút bỏ ra vs phút lợi / LT)", () => {
+  it("investMinutes = coinHours×60 + matHours×60 (dương)", () => {
+    for (const c of TRAN_BAN_COSTS) {
+      expect(investMinutes(c)).toBeCloseTo(c.coinHours * 60 + c.matHours * 60, 8);
+      expect(investMinutes(c)).toBeGreaterThan(0);
+    }
+  });
+
+  it("tuLinhBenefitPerPersonMin: activeSec phút × %tiết kiệm", () => {
+    expect(tuLinhBenefitPerPersonMin(5, 300)).toBeCloseTo(
+      (300 / 60) * (expTimeSavedPct(5) / 100),
+      8,
+    );
+    // nhóm 5 người = 5× solo
+    expect(tuLinhBenefitPerPersonMin(5, 300) * 5).toBeCloseTo(
+      (300 / 60) * (expTimeSavedPct(5) / 100) * 5,
+      8,
+    );
+  });
+
+  it("bảng hoà vốn Tụ Linh: đầu tư > lợi cho 1/4/10 người (KHÔNG hoà vốn)", () => {
+    const rows = tuLinhBreakEven([1, 4, 10], 5, ACTIVE_SEC);
+    expect(rows.map((r) => r.members)).toEqual([1, 4, 10]);
+    for (const r of rows) {
+      expect(r.investMin).toBeGreaterThan(0);
+      expect(r.benefitMin).toBeGreaterThan(0);
+      expect(r.breakEven).toBe(false); // lợi nhỏ hơn nhiều chi
+    }
+    // lợi tăng theo số người
+    expect(rows[2]!.benefitMin).toBeGreaterThan(rows[0]!.benefitMin);
+  });
+
+  it("Hộ Trận quy LT: lợi dương nhưng NHỎ hơn nhiều tổng chi (tiện ích, KHÔNG kiếm lời)", () => {
+    const ho = TRAN_BAN_COSTS.find((c) => c.id === "ho_tran")!;
+    const b = hoTranBenefitLt(ERA_REALM.ho_tran!, ho.pct, ACTIVE_SEC);
+    expect(b.monsterId).not.toBe("");
+    expect(b.potionLt).toBeGreaterThan(0);
+    expect(b.regenLt).toBeGreaterThan(0);
+    expect(b.totalLt).toBeGreaterThan(0);
+    expect(b.totalLt).toBeLessThan(ho.totalLt); // lợi << chi → KHÔNG hoàn vốn bằng tiền
+  });
 });
 
 describe("tran-ban-mo-phong: lợi ích 5/10/30 %", () => {
@@ -137,24 +204,30 @@ describe("tran-ban-mo-phong: lợi ích 5/10/30 %", () => {
 });
 
 describe("tran-ban-mo-phong: renderTranBan", () => {
-  it("đủ các mục, không NaN / undefined", () => {
+  it("đủ các mục, không NaN / undefined, KHÔNG còn từ nước ngoài `aktif`", () => {
     const md = renderTranBan();
-    for (const marker of [
+    const markers = [
       "# Trận bàn: mô phỏng phí",
       "## 1. Phí + nguyên liệu",
       "## 2. Lợi ích 5 / 10 / 30 %",
       "## 3. Đánh giá + chốt số",
+      "### Đề xuất số",
       "## 4. Ghi chú mô hình",
       "Tụ Linh Trận",
       "Hộ Trận",
       "Khốn Trận",
       "Xích Mãng",
-      "giữ nguyên phí",
+      "Hoà vốn Tụ Linh",
+      "KHÔNG hoà vốn",
+      // review C4: Khốn Trận hưởng mọi người (không gộp chung chủ+đội+đồng môn)
+      "MỌI NGƯỜI",
       // giữ dấu tiếng Việt (chỉ chữ Hán/CJK bị cấm, dấu Việt OK)
       "phút",
       "nguyên liệu",
-    ])
-      expect(md).toContain(marker);
+    ];
+    for (const marker of markers) expect(md).toContain(marker);
+    // review C3: KHÔNG còn từ nước ngoài `aktif` ở đâu trong tài liệu sinh ra
+    expect(md).not.toContain("aktif");
     expect(md).not.toMatch(/NaN|undefined/);
   });
 });

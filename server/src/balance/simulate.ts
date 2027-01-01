@@ -183,13 +183,27 @@ interface Option {
  * thời gian tìm quái không đổi; tu vi mỗi con nhân partyExpShare (tu vi đả tọa lúc hồi sức không chia).
  * `party` = 1 cho đúng kết quả đánh một mình như trước.
  */
+/**
+ * Thời gian đả tọa hồi khí huyết (giây) khi săn `m` ở bậc (realm, tier) với đội `party` — phần `rest` của `secPerKill`.
+ * Tách riêng để các mô phỏng (vd lợi ích Hộ Trận, mục 121 B5) ước lượng thời gian hồi tiết kiệm được khi giảm sát thương.
+ * Trả `NaN` nếu quái quá nguy hiểm (cùng điều kiện khiến `huntRate` trả null).
+ */
+export function huntRestSec(m: MonsterKind, realm: number, tier: number, party = 1): number {
+  const s = statsFor(realm, tier, bestGear(realm, tier));
+  const dps = (s.atk * SKILLS.slash.mult * ASSUME.critAvg) / (SKILLS.slash.cooldown / 1000);
+  const fight = m.hp / (dps * party);
+  const taken = ((m.atk / (m.attackCd / 1000)) * fight * ASSUME.hitTaken) / party;
+  if (taken > s.maxHp * ASSUME.maxHpLossPerKill) return Number.NaN;
+  return taken / (s.maxHp * MEDITATE.hpRegenPct);
+}
+
 export function huntRate(m: MonsterKind, realm: number, tier: number, party = 1): Option | null {
   const s = statsFor(realm, tier, bestGear(realm, tier));
   const dps = (s.atk * SKILLS.slash.mult * ASSUME.critAvg) / (SKILLS.slash.cooldown / 1000);
   const fight = m.hp / (dps * party);
   const taken = ((m.atk / (m.attackCd / 1000)) * fight * ASSUME.hitTaken) / party;
   if (taken > s.maxHp * ASSUME.maxHpLossPerKill) return null;
-  const rest = taken / (s.maxHp * MEDITATE.hpRegenPct); // đả tọa hồi khí huyết
+  const rest = huntRestSec(m, realm, tier, party); // đả tọa hồi khí huyết
   const sec = fight + rest + (ASSUME.searchSec[m.id] ?? 10);
   const exp =
     killExp(m, realm, tier) * partyExpShare(party) + meditateExpPerSec(realm, tier) * rest;
