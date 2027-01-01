@@ -4,11 +4,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { adoptTiledMaps, CLOSED_MAPS, getMap } from "@tien-gioi/shared";
+import { adoptTiledMaps, getMap } from "@tien-gioi/shared";
 import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
 import { CLOSED_TILED_MAP_FILES } from "@tien-gioi/shared/src/map-files-closed";
 import { sanitizeScenery } from "../src/gfx/scenery/scenery-data";
 import { sceneryViolations } from "../src/gfx/scenery/scenery-check";
+import { spritesInGame } from "./canh-quan-sprite";
 import { npcSpotsOf, placeScenery } from "../src/gfx/scenery/scenery-place";
 import { VISUAL_TREE_FRAME } from "../src/gfx/map-visual";
 import { MAP_STYLES, hasOwnStyle, type MapStyle } from "../src/gfx/map-style";
@@ -367,13 +368,11 @@ describe("MD THẬT của D / G -> tệp THẬT trong gói bản đồ (canh b�
       const cat = catalogOf(id, JSON.parse(fs.readFileSync(file, "utf8")));
       const map = getMap(id)!;
       const npcs = npcSpotsOf(id);
-      const dong = CLOSED_MAPS.some((m) => m.id === id);
       for (const tier of TIERS) {
         const set = placeScenery(map, cat, tier, npcs);
-        // bản đồ 192 x 168 chưa mở cổng: hoãn trần TỔNG sprite V7 (lý do ở `dung-canh-quan-to.test.ts`)
-        const loi = sceneryViolations(map, set, cat, tier, npcs).filter(
-          (v) => !(dong && /^V7 \d+ sprite ở bậc /.test(v)),
-        );
+        const loi = sceneryViolations(map, set, cat, tier, npcs, {
+          sprites: spritesInGame(id, map, set, cat),
+        });
         expect(loi, `${id}/${tier}`).toEqual([]);
       }
     },

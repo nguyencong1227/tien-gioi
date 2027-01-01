@@ -4,11 +4,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { adoptTiledMaps, CLOSED_MAPS, getMap } from "@tien-gioi/shared";
+import { adoptTiledMaps, getMap } from "@tien-gioi/shared";
 import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
 import { CLOSED_TILED_MAP_FILES } from "@tien-gioi/shared/src/map-files-closed";
 import { sanitizeScenery } from "../src/gfx/scenery/scenery-data";
 import { sceneryViolations } from "../src/gfx/scenery/scenery-check";
+import { spritesInGame } from "./canh-quan-sprite";
 import { npcSpotsOf, placeScenery } from "../src/gfx/scenery/scenery-place";
 import { DEFAULT_SCENERY_LIMITS, type SceneryCatalog } from "../src/gfx/scenery/scenery-types";
 import type { Tier } from "../src/gfx/quality";
@@ -510,13 +511,12 @@ describe("BẢNG THẬT của Dev I trong repo (nếu có) qua đúng bộ kiể
     }
     const map = getMap(id)!;
     const npcs = npcSpotsOf(id);
-    const dong = CLOSED_MAPS.some((m) => m.id === id);
     for (const tier of TIERS) {
       const set = placeScenery(map, cat, tier, npcs);
-      // Bản đồ 192 x 168 chưa mở cổng: 3.496 vật (1.879 cây, 1.617 đá) > trần 2.600 / 3.000 của bậc Thấp / Vừa. Trong game đá đều vẽ bằng ô nền (`planRocks`) nên sprite cảnh thật chỉ 1.951; luật V7 còn đếm cả đá. Chốt cách đếm TRƯỚC khi mở: gỡ khỏi `CLOSED_MAPS` là ca này đòi trần ngay.
-      const loi = sceneryViolations(map, set, cat, tier, npcs).filter(
-        (v) => !(dong && /^V7 \d+ sprite ở bậc /.test(v)),
-      );
+      const sprites = spritesInGame(id, map, set, cat);
+      // bản đồ đã có gói thì V7 phải đếm sprite thật, không lặng lẽ lùi về đếm mọi vật
+      expect(sprites, `${id}/${tier}: gói thiếu tileset`).toBeGreaterThan(0);
+      const loi = sceneryViolations(map, set, cat, tier, npcs, { sprites });
       expect(loi, `${id}/${tier}`).toEqual([]);
     }
   };
