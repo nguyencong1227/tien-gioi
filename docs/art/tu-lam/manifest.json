@@ -9296,6 +9296,18 @@
         }
       ]
     },
+    "KC-48": {
+      "doi_tuong": "Mê Hạt Hoang: nền đất",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "cát son, đá đỏ, ốc đảo",
+          "anh": "KC-48/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Nền vẽ bằng đúng bộ vẽ nền của game: cát son, đường buôn, sàn đá đỏ, hồ ốc đảo; đặt đồ cảnh của KC-44 lên trên. Chưa có lớp thời tiết và ánh sáng của vùng",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {

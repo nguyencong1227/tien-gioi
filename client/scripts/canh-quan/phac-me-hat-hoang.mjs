@@ -72,9 +72,13 @@ const NGUOI = [[172, 240, "nam", "down"], [104, 246, "nu", "down"], [420, 214, "
 export function canh() {
   const s = new Surface(RONG, CAO);
   nen(s);
-  const to = s.scale(2);
+  return xepCanh(s.scale(2));
+}
+
+/** Xếp đồ cảnh và người lên nền `to` đã ở cỡ game; `bo` = ["loài@cột", ...] bỏ bớt hình nằm trên chỗ nền khác đi. */
+export function xepCanh(to, { bo = [] } = {}) {
   const lop = [
-    ...DAT.map(([t, d, x, y]) => {
+    ...DAT.filter(([t, , x]) => !bo.includes(`${t}@${x}`)).map(([t, d, x, y]) => {
       const { s: h } = HINH[t].ve(0, d);
       return { y: HINH[t].chan[0] ? y : t === "song_cat" ? -1 : y - 40, h: h.scale(2), x: round((x - (HINH[t].tam?.[d] ?? h.w / 2)) * 2), t: (y - h.h) * 2 }; // prettier-ignore
     }),
