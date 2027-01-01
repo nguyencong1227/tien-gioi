@@ -7,7 +7,7 @@ import { moi, vien } from "./vt-but.mjs";
 const { PI, sin, cos, atan2, hypot, min, max, abs, floor } = Math;
 // Hình TRÚNG của đạn theo hệ: văng tới trước theo đà viên đạn (game quay theo hướng bay) nên không vẽ gì rơi theo trọng lực. Neo = chỗ trúng.
 const toa = (i, n, rong) => ((i + 0.5) / n - 0.5) * rong; // góc thứ i trong quạt `rong`
-const ra = (q) => em(0, 1, q) * 0.4 + q * 0.6;
+const ra = (q) => em(0, 1, q) * 0.36 + q * 0.46; // mảnh tan trước khi tới mép ô
 
 /** Kim: ba đường cắt xuyên qua, mảnh lưỡi và tia lửa bắn tới. */
 function trungKim(m, k, { X, Y, P }) {
@@ -75,7 +75,7 @@ function trungThuy(m, k, { X, Y, P }) {
   if (k === 0) chop(m, X, Y, 13, 7, P, 0.3);
   for (let i = 0; i < 9; i++) {
     const g = toa(i, 9, 2.5);
-    const [x, y] = doi(X, Y, g, 9 + (20 + bam(i, 7) * 12) * ra(q));
+    const [x, y] = doi(X, Y, g, 9 + (18 + bam(i, 7) * 10) * ra(q));
     if (k > 0) giotDoc(m, x, y, g, 2.5 * (1 - q * 0.6), P, 255 * kep((1 - q) * 2.2));
   }
 }
@@ -108,7 +108,7 @@ function trungTho(m, k, { X, Y, P }) {
   for (let i = 0; i < 7; i++) {
     const g = toa(i, 7, 2.6);
     const [x, y] = doi(X, Y, g, 3 + (13 + bam(i, 11) * 12) * ra(q));
-    bui(m, x, y, 4 + 5.5 * em(0, 0.6, q), 190 * (1 - q) ** 0.8, i);
+    bui(m, x, y, 4 + 5.5 * em(0, 0.6, q), 190 * (1 - q) ** 1.5, i);
   }
   if (k < 2) chop(m, X, Y, 12 + k * 4, 7, P, 0.5);
   for (let i = 0; i < 11; i++) {
@@ -131,7 +131,7 @@ function trungPhong(m, k, { X, Y, P }) {
   }
   for (let i = 0; i < 5; i++) {
     const g = toa(i, 5, 2.4);
-    const r = 10 + 23 * ra(q);
+    const r = 9 + 19 * ra(q);
     const c = Array.from({ length: 16 }, (_, j) => doi(X, Y, g + j * 0.035 * (i % 2 ? 1 : -1), r - 9 + j * 0.9)); // prettier-ignore
     if (k > 0) net(m, c, (t) => 1.3 * sin(PI * (0.1 + t * 0.8)), [[0.5, P[0], 255], [0, P[3], 220]], kep((1 - q) * 1.9)); // prettier-ignore
   }
@@ -142,7 +142,7 @@ function trungBang(m, k, { X, Y, P }) {
   const q = k / 8;
   const moc = [0.4, 0.9, 1, 1, 1, 1, 1, 1][k];
   for (let i = 0; i < 5; i++) {
-    const [x, y] = doi(X, Y, toa(i, 5, 2.4), 9 + 13 * q + i * 2);
+    const [x, y] = doi(X, Y, toa(i, 5, 2.4), 8 + 8 * q + i * 2);
     bui(m, x, y, 5 + q * 4, 120 * (1 - q), i, [P[0], P[1], P[2]]);
   }
   for (const [i, [g, L, r]] of [
@@ -184,7 +184,7 @@ function trungBang(m, k, { X, Y, P }) {
           X,
           Y,
           g + (j - 1) * 0.13 * (k - 3),
-          L * (0.3 + j * 0.3) + (k - 3) * (1.5 + j),
+          L * (0.3 + j * 0.3) + (k - 3) * (0.5 + j * 0.5),
         );
         manh(m, x, y, g + (k - 3) * 0.35 * (i % 2 ? 1 : -1) * j, 5.4 - j - q * 1.6, r * 0.6, [P[0], P[0], P[2], P[3], P[4]], a); // prettier-ignore
       }
@@ -219,14 +219,14 @@ function trungAm(m, k, { X, Y, P }) {
   if (k === 0) chop(m, X, Y, 14, 7, P, 0.4);
   for (let i = 0; i < 6; i++) {
     const g = toa(i, 6, 2.8) + sin(k * 0.7 + i * 2) * 0.12;
-    const [x, y] = doi(X, Y, g, 10 + (18 + bam(i, 15) * 10) * ra(q));
+    const [x, y] = doi(X, Y, g, 9 + (16 + bam(i, 15) * 8) * ra(q));
     const a = 255 * kep((1 - q) * 2);
     if (k > 0) net(m, [doi(x, y, g + PI - 0.5, 6 * (1 - q * 0.4)), doi(x, y, g + PI, 3), [x, y]], (t) => 0.4 + 2 * t * (1 - q * 0.4), [[0.66, P[0], a], [0.3, P[1], a], [0, P[3], a]]); // prettier-ignore
   }
 }
 
 /** Khuôn chung của tám hệ. */
-export const TRUNG_HE = { w: 46, h: 56, neo: [10, 28], khung: 8, ms: 45, thap: [0, 2, 4, 6] };
+export const TRUNG_HE = { w: 48, h: 58, neo: [12, 29], khung: 8, ms: 45, thap: [0, 2, 4, 6] };
 /** Thứ tự như DQ-01..08. */
 export const VE_TRUNG = { kim: trungKim, moc: trungMoc, thuy: trungThuy, hoa: trungHoa, tho: trungTho, phong: trungPhong, bang: trungBang, am: trungAm }; // prettier-ignore
 export function veTrung(he, k) {

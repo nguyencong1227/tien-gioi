@@ -78,15 +78,15 @@ function gauVa(m, k, { X, Y, P, tam }) {
     if (k === 2) chop(m, hx, hy, 17, 9, P, 0.1);
     for (let i = 0; i < 9; i++) {
       const g = 0.1 + i * 0.26 + (bam(i, 91) - 0.5) * 0.3;
-      const L = 7 + (12 + bam(i, 92) * 12) * em(0, 0.9, s);
+      const L = 7 + (11 + bam(i, 92) * 10) * em(0, 0.9, s);
       const [u, v] = doi(hx - 4, hy, g, L);
       const a = 255 * kep((1 - s) * 2);
       if (i % 3 === 1)
-        hon(m, u, v + s * s * 8, 3.2 - s * 1.2, i + s * 5, a, [P[1], P[2], P[3], P[4]]);
+        hon(m, u, v + s * s * 4, 3.2 - s * 1.2, i + s * 5, a, [P[1], P[2], P[3], P[4]]);
       else manh(m, u, v, g, 5.5 * (1 - s * 0.6), 1.7 * (1 - s * 0.5), P, a);
     }
     for (let i = 0; i < 4; i++)
-      bui(m, hx - 12 + i * 8, hy + 15 + bam(i, 93) * 6 - s * 3, 3.5 + s * 4, 150 * (1 - s), i);
+      bui(m, hx - 12 + i * 8, hy + 14 + bam(i, 93) * 4 - s * 4, 3.5 + s * 2.5, 150 * (1 - s), i);
   }
 }
 
@@ -540,7 +540,7 @@ export const DON_3 = {
   "VQ-12": {
     ten: "Gấu vả", loai: "thiet_bi_hung", he: "tho", cac_he: ["tho", "bang"],
     chu_thich: "cả bàn chân bạt ngang, bốn rãnh vuốt dày, đất đá văng theo tay",
-    phan: [{ ten: "vả", kieu: "gan", ve: gauVa, thap: [1, 2, 4, 6], w: 54, h: 82, neo: [1, 44], khung: 8, ms: 50, xoay: true, tam: 51 }],
+    phan: [{ ten: "vả", kieu: "gan", ve: gauVa, thap: [1, 2, 4, 6], w: 54, h: 88, neo: [1, 48], khung: 8, ms: 50, xoay: true, tam: 51 }],
   },
   "VQ-13": {
     ten: "Cáo cào chéo", loai: "cuu_vi_thien_ho", he: "hoa", cac_he: ["moc", "hoa"],
@@ -550,7 +550,7 @@ export const DON_3 = {
   "VQ-14": {
     ten: "Rắn đớp", loai: "bich_lan_xa", he: "moc", cac_he: ["none", "moc", "thuy"],
     chu_thich: "thân chữ S duỗi phắt, hai nanh dài cắm xuống, giọt nhớt văng",
-    phan: [{ ten: "đớp", kieu: "gan", ve: ranDop, thap: [1, 2, 4, 6], w: 42, h: 46, neo: [1, 22], khung: 8, ms: 45, xoay: true, tam: 39 }],
+    phan: [{ ten: "đớp", kieu: "gan", ve: ranDop, thap: [1, 2, 4, 6], w: 48, h: 46, neo: [7, 22], khung: 8, ms: 45, xoay: true, tam: 39 }],
   },
   "VQ-15": {
     ten: "Sói cắn giật", loai: "xich_diem_lang", he: "hoa", cac_he: ["none", "thuy", "hoa", "phong"],
@@ -560,17 +560,17 @@ export const DON_3 = {
   "VQ-16": {
     ten: "Giao long quật đuôi", loai: "han_giao_ho_ve", he: "bang", cac_he: ["thuy", "bang"],
     chu_thich: "đuôi vảy có vây quất vòng, kéo màn nước hoặc băng, đập tung toé",
-    phan: [{ ten: "quật", kieu: "gan", ve: giaoQuat, thap: [1, 2, 4, 6], w: 52, h: 82, neo: [1, 44], khung: 8, ms: 50, xoay: true, tam: 49 }],
+    phan: [{ ten: "quật", kieu: "gan", ve: giaoQuat, thap: [1, 2, 4, 6], w: 64, h: 82, neo: [13, 44], khung: 8, ms: 50, xoay: true, tam: 49 }],
   },
   "VQ-17": {
     ten: "Thỏ đá", loai: "tho", he: "none", cac_he: ["none"],
     chu_thich: "hai bàn chân sau bật thẳng, vòng khí dẹt, đất tung lên",
-    phan: [{ ten: "đá", kieu: "gan", ve: thoDa, thap: [1, 2, 4], w: 40, h: 36, neo: [1, 18], khung: 6, ms: 55, xoay: true, tam: 37 }],
+    phan: [{ ten: "đá", kieu: "gan", ve: thoDa, thap: [1, 2, 4], w: 46, h: 36, neo: [7, 18], khung: 6, ms: 55, xoay: true, tam: 37 }],
   },
   "VQ-18": {
     ten: "Đao trảm", loai: "am_binh", he: "am", cac_he: ["kim", "hoa", "am"],
     chu_thich: "lưỡi đao bổ chéo kéo trăng khuyết, gió lưỡi cắt đôi rồi vỡ thành mảnh thép",
-    phan: [{ ten: "chém", kieu: "gan", ve: daoTram, thap: [1, 2, 4, 6], w: 52, h: 84, neo: [1, 46], khung: 8, ms: 45, xoay: true, tam: 49 }],
+    phan: [{ ten: "chém", kieu: "gan", ve: daoTram, thap: [1, 2, 4, 6], w: 56, h: 90, neo: [5, 50], khung: 8, ms: 45, xoay: true, tam: 49 }],
   },
   "VQ-19": {
     ten: "Tượng đấm", loai: "thach_quy", he: "tho", cac_he: ["none", "kim", "moc", "tho"],
@@ -580,6 +580,6 @@ export const DON_3 = {
   "VQ-20": {
     ten: "Tay ma", loai: "cuong_thi", he: "am", cac_he: ["none", "tho", "am"],
     chu_thich: "ba bàn tay trồi khỏi hố đen chộp lại, âm khí bốc, rồi chìm xuống",
-    phan: [{ ten: "chộp", kieu: "dat", ve: tayMa, thap: [1, 2, 4, 6], w: 56, h: 50, neo: [28, 37], khung: 9, ms: 50, R: 21, cach: 24, tam: 45 }],
+    phan: [{ ten: "chộp", kieu: "dat", ve: tayMa, thap: [1, 2, 4, 6], w: 60, h: 50, neo: [30, 37], khung: 9, ms: 50, R: 21, cach: 24, tam: 45 }],
   },
 }; // prettier-ignore

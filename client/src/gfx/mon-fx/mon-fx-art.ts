@@ -41,7 +41,7 @@ interface BoltLow {
 /** Đạn theo hệ: bay ở 8 khung đầu của tờ `<sheet>` (ô 64x40, tâm đạn (40, 20)), vỡ ở tờ `<sheet>-trung` (mục 144), văng tới theo đà nên quay theo hướng bay. */
 export const BOLT_ART: BoltArt = {
   fly: { w: 64, h: 40, ax: 40, ay: 20, count: 8, ms: 60 },
-  hit: { w: 46, h: 56, ax: 10, ay: 28, count: 8, ms: 45 },
+  hit: { w: 48, h: 58, ax: 12, ay: 29, count: 8, ms: 45 },
 };
 export const BOLT_LOW: BoltLow = { fly: [0, 4], hit: [0, 2, 4, 6] };
 /** Số khung trong tệp tờ đạn theo hệ: 6 khung sau là cảnh vỡ cũ, không nạp. */
@@ -169,7 +169,7 @@ export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
   "vq-12": {
     reach: 51,
     elements: ["tho", "bang"],
-    art: { w: 54, h: 82, ax: 1, ay: 44, count: 8, ms: 50, still: 2 },
+    art: { w: 54, h: 88, ax: 1, ay: 48, count: 8, ms: 50, still: 2 },
     low: [1, 2, 4, 6],
     kinds: [
       "hung_au",
@@ -193,7 +193,7 @@ export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
   "vq-14": {
     reach: 39,
     elements: ["none", "moc", "thuy"],
-    art: { w: 42, h: 46, ax: 1, ay: 22, count: 8, ms: 45, still: 2 },
+    art: { w: 48, h: 46, ax: 7, ay: 22, count: 8, ms: 45, still: 2 },
     low: [1, 2, 4, 6],
     kinds: ["ran_con", "thanh_lan_mang", "xa_tram", "bich_lan_xa", "xa_ma_mang", "kim_lan_mang"],
   },
@@ -218,7 +218,7 @@ export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
   "vq-16": {
     reach: 49,
     elements: ["thuy", "bang"],
-    art: { w: 52, h: 82, ax: 1, ay: 44, count: 8, ms: 50, still: 2 },
+    art: { w: 64, h: 82, ax: 13, ay: 44, count: 8, ms: 50, still: 2 },
     low: [1, 2, 4, 6],
     kinds: ["han_giao_au", "huyen_bang_giao", "han_giao_ho_ve", "tan_anh_giao", "boi_son_quy"],
   },
@@ -226,7 +226,7 @@ export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
   "vq-17": {
     reach: 37,
     elements: ["none"],
-    art: { w: 40, h: 36, ax: 1, ay: 18, count: 6, ms: 55, still: 2 },
+    art: { w: 46, h: 36, ax: 7, ay: 18, count: 6, ms: 55, still: 2 },
     low: [1, 2, 4],
     kinds: ["tho"],
   },
@@ -234,7 +234,7 @@ export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
   "vq-18": {
     reach: 49,
     elements: ["kim", "hoa", "am"],
-    art: { w: 52, h: 84, ax: 1, ay: 46, count: 8, ms: 45, still: 2 },
+    art: { w: 56, h: 90, ax: 5, ay: 50, count: 8, ms: 45, still: 2 },
     low: [1, 2, 4, 6],
     kinds: [
       "luyen_huyet_de_tu",
@@ -257,7 +257,7 @@ export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
   "vq-20": {
     reach: 45,
     elements: ["none", "tho", "am"],
-    art: { w: 56, h: 50, ax: 28, ay: 37, count: 9, ms: 50, still: 3, ground: 24 },
+    art: { w: 60, h: 50, ax: 30, ay: 37, count: 9, ms: 50, still: 3, ground: 24 },
     low: [1, 2, 4, 6],
     kinds: ["cuong_thi", "thuy_thi", "nich_hon", "xich_anh_thu", "phan_than_yeu_vuong"],
   },
