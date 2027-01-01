@@ -87,6 +87,8 @@ export interface CtSheetInfo extends HuSheetInfo {
   bam: boolean;
   /** Hệ số phóng khi vẽ (1 = nguyên cỡ; 2 = tờ vẽ NỬA cỡ cho chiêu tầm lớn, game phóng gấp đôi). */
   tiLe: number;
+  /** Số khung VẬN đòn ở đầu tờ (mục 139): chạy trước, khung số `van` rơi đúng lúc đòn nổ. Thiếu = 0 (khung đầu là lúc nổ). */
+  van?: number;
   /** Hình chiêu thật của máy chủ (`CtHinh`); thiếu / sai thì `CtLayer` không vẽ chiêu này. */
   hinh?: CtHinh;
   /** Id tờ phụ cho đòn đánh lên / xuống (chỉ chiêu có vật đứng, #3337); thiếu hướng nào thì hướng đó xoay tờ gốc. */
@@ -113,12 +115,20 @@ export function parseCtManifest(raw: unknown): CtManifest | undefined {
   const byBoss = new Map<string, string[]>();
   for (const [id, info] of Object.entries(base.sheets)) {
     if (!CT_ID_RE.test(id)) continue;
-    const e = rs[id] as { boss?: unknown; chieu?: unknown; bam?: unknown; ti_le?: unknown };
+    const e = rs[id] as {
+      boss?: unknown;
+      chieu?: unknown;
+      bam?: unknown;
+      ti_le?: unknown;
+      van?: unknown;
+    };
     if (typeof e.boss !== "string" || !KEY_RE.test(e.boss)) continue;
     if (typeof e.chieu !== "string" || !KEY_RE.test(e.chieu)) continue;
     if (e.bam !== undefined && e.bam !== true) continue;
     const tiLe = e.ti_le === undefined ? 1 : e.ti_le;
     if (typeof tiLe !== "number" || !Number.isInteger(tiLe) || tiLe < 1 || tiLe > 4) continue;
+    const van = e.van;
+    if (van !== undefined && !(Number.isInteger(van) && (van as number) > 0 && (van as number) < info.frames)) continue; // prettier-ignore
     const key = ctKey(e.boss, e.chieu);
     if (byKey.has(key)) continue;
     byKey.set(key, id);
@@ -132,6 +142,7 @@ export function parseCtManifest(raw: unknown): CtManifest | undefined {
       chieu: e.chieu,
       bam: e.bam === true,
       tiLe,
+      ...(van !== undefined ? { van: van as number } : {}),
       ...(hinh ? { hinh } : {}),
     };
   }
