@@ -162,6 +162,9 @@ async function run(w: World, sid: string, c: PlayerCtrl, cmd: GmCommand) {
       if (!(await prepare(w, sid, c))) return;
       const r = w.ready(sid);
       if (!r) return;
+      // đích có thể là trấn (cấm bay, không đáp được): tới nơi thì đứng đất
+      r.p.fly = false;
+      c.flyAt = undefined;
       if (map.def.id === w.map.def.id) {
         r.p.x = to.x;
         r.p.y = to.y;

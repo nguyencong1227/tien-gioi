@@ -650,13 +650,21 @@ describe("rớt mạng và nối lại (#116)", () => {
 describe("di chuyển", () => {
   it("mỗi input là một bước, server cập nhật vị trí và lastSeq", async () => {
     const { room, me } = await join();
-    const x0 = me().x;
+    // Đặt ở tâm trấn — điểm chắc chắn thoáng (bất biến bản đồ: circleBlocked(tâm trấn) === false,
+    // xem map.test.ts). Chỗ sinh ngẫu nhiên (`safeSpot`) có thể đứng sát vật chặn bên phải -> mọi bước
+    // bị chặn -> x không đổi -> `toBeGreaterThan` đỏ oan (CI #3718/#3726/#3700). Không nới thành `>=`.
+    const p = serverState(room).players.get(room.sessionId)!;
+    const map = getMap(DEFAULT_MAP_ID)!;
+    p.x = map.townPx.x;
+    p.y = map.townPx.y;
+    await waitFor(() => Math.abs(me().x - map.townPx.x) < 0.01); // chờ client đồng bộ về tâm trấn
+    expect(map.circleBlocked(map.townPx.x, map.townPx.y, PLAYER_RADIUS)).toBe(false); // đứng thoáng
     for (let seq = 1; seq <= 10; seq++) room.send("input", { seq, dx: 1, dy: 0 });
     await waitFor(() => me().lastSeq === 10);
     const step = statsFor(0, 0).speed * 0.05;
-    // Có thể bị tường chặn, nhưng không bao giờ đi xa hơn 10 bước
-    expect(me().x).toBeGreaterThan(x0);
-    expect(me().x - x0).toBeLessThanOrEqual(step * 10 + 0.01);
+    // Không bao giờ đi xa hơn 10 bước; và phải tiến về phía trước thật (đột biến bỏ bước di chuyển -> đỏ)
+    expect(me().x - map.townPx.x).toBeLessThanOrEqual(step * 10 + 0.01);
+    expect(me().x).toBeGreaterThan(map.townPx.x);
   });
 
   it("bỏ qua input rác", async () => {

@@ -2,7 +2,10 @@
 // Bảng `SuKienKyNgo[]` khai báo, khung luật ở `ky-ngo.ts` (kết cục KHÔNG được mất kiếp / tụt cảnh giới / lấy đồ).
 // Nguồn: `encounters/hanh_dong`, `di_bao`, `di_tich` của bản sao Vạn Kiếp Tu Tiên (Asset nguồn 3), bỏ chữ Hán, KHÔNG lấy nội dung hợp hoan / khêu gợi.
 // Mỗi sự kiện ghi một dòng ở `docs/NGUON_NOI_DUNG.md` mục 3. Quái trong `fight` hợp cảnh giới theo `MONSTER_REALM`.
+// Lô 1 (dưới đây) nhập trực tiếp; lô 2 (mục 137.4) để trong tệp riêng `ky-ngo-dot2.ts` rồi gộp vào danh sách chung
+// để KHÔNG đụng Dev E — xem comment đầu tệp đó.
 import { SuKienKyNgo } from "./ky-ngo";
+import { KY_NGO_DOT2 } from "./ky-ngo-dot2";
 
 export const KY_NGO_EVENTS: SuKienKyNgo[] = [
   {
@@ -658,4 +661,6 @@ export const KY_NGO_EVENTS: SuKienKyNgo[] = [
       },
     ],
   },
+  // Lô 2 (mục 137.4): bien_co + di_tich chưa dùng ở lô 1, dữ liệu riêng của G trong ky-ngo-dot2.ts.
+  ...KY_NGO_DOT2,
 ];

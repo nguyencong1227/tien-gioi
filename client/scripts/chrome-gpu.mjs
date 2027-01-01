@@ -118,6 +118,22 @@ export function probeNvidiaDriver() {
   return { state: res.status === 0 ? "ok" : "broken", detail };
 }
 
+/** VRAM trống dưới mức này (MiB) thì coi là card đang bị tiến trình khác chiếm: Chrome có thể mất WebGL hoặc treo (02/01/2027: nhân ghi `NV_ERR_NO_MEMORY`). */
+export const LOW_VRAM_MIB = 1024;
+
+/**
+ * Chrome KHÔNG vẽ được bằng card NVIDIA: có phải do máy không? Trả lý do (chữ) nếu do máy (driver hỏng, VRAM cạn), `null` nếu máy vẫn tốt hoặc không rõ
+ * (lúc đó phải coi là lỗi mã). `driver` là kết quả `probeNvidiaDriver`.
+ */
+export function machineGpuFault(driver) {
+  if (driver.state === "broken")
+    return `driver NVIDIA của máy không dùng được, thường phải khởi động lại máy: ${driver.detail}`;
+  const free = /,\s*(\d+) MiB/.exec(driver.detail);
+  if (driver.state === "ok" && free && Number(free[1]) < LOW_VRAM_MIB)
+    return `VRAM gần cạn, tiến trình khác đang chiếm card: còn ${free[1]} MiB`;
+  return null;
+}
+
 /**
  * Trả về danh sách cờ Chrome headless thích hợp cho GPU hoặc fallback phần mềm (SwiftShader WebGL).
  * Từ Chrome 159 (ảnh runner `20261214.36.1`, #2130), chỉ `--disable-gpu` làm mất WebGL (`getContext("webgl") === null`),
