@@ -13,8 +13,8 @@ import {
   getMap,
 } from "@tien-gioi/shared";
 import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
-import { flightGate, flightRuntimeOf, onFly, tickFlight } from "./flight";
-import { applyInputs, queueInput } from "./movement";
+import { flightGate, flightRuntimeOf, knockDown, onFly, tickFlight } from "./flight";
+import { applyInputs, queueInput, safeSpot } from "./movement";
 import { hurtPlayer, hurtPlayerDot } from "./combat";
 import { tickMonsters } from "./monsters";
 import { bossCanTarget } from "./boss";
@@ -356,5 +356,45 @@ describe("ngự kiếm: bản đồ thật", () => {
       checked++;
     }
     expect(checked).toBeGreaterThan(4);
+  });
+});
+
+describe("đòn vùng của trùm và đảo bay", () => {
+  it("knockDown: đáp tại chỗ nếu đáp được, đứng khựng", () => {
+    const { w, p, c, fly } = setup();
+    fly();
+    const x = p.x;
+    knockDown(w, "a", p);
+    expect(p.fly).toBe(false);
+    expect(p.x).toBe(x);
+    expect(c.flyLandUntil).toBe(w.now + FLY_LAND_MS);
+  });
+
+  it("knockDown trên chỗ không đáp được thì về điểm đáp cuối", () => {
+    const { w, p, c, fly } = setup();
+    fly();
+    const last = { ...c.flyLast! };
+    p.x = -100; // ngoài bản đồ: không đáp được
+    knockDown(w, "a", p);
+    expect({ x: p.x, y: p.y }).toEqual(last);
+  });
+
+  it("safeSpot giữ chỗ trên đảo bay cho người ngự kiếm, dời người thường", () => {
+    const base = setup().w.map;
+    const tx = 12;
+    const ty = 12;
+    // ô "đi bộ không tới" giả: bao đảo bằng mặt nạ chặn xung quanh
+    const map = Object.create(base) as typeof base;
+    const ring = (x: number, y: number) => Math.max(Math.abs(x - tx), Math.abs(y - ty)) === 2;
+    Object.assign(map, {
+      def: { ...base.def, flyIslands: [{ x: tx - 1, y: ty - 1, w: 3, h: 3 }] },
+      tileBlocked: ring,
+      circleBlocked: (x: number, y: number) => ring(Math.floor(x / TILE), Math.floor(y / TILE)),
+      inSafe: () => false,
+    });
+    const x = (tx + 0.5) * TILE;
+    const y = (ty + 0.5) * TILE;
+    expect(safeSpot(map, x, y, true)).toEqual({ x, y });
+    expect(safeSpot(map, x, y).moved).toBeDefined();
   });
 });

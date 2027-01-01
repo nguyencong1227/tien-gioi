@@ -19,6 +19,7 @@ import type { PlayerCtrl, World } from "../world";
 import { flagMode } from "./flag-mode";
 import { isGmAccount } from "./gm-guard";
 import { gmEnter } from "./gm-prepare";
+import { syncPublicPos } from "./movement";
 
 export interface FlightRuntime {
   /** `NGU_KIEM=gm` (mục 145): chỉ tài khoản GM cất cánh được. */
@@ -103,6 +104,20 @@ function land(w: World, sid: string, p: Player, c: PlayerCtrl): void {
   }
   if (!p.fly) return;
   if (!canLandAt(w.map, p.x, p.y, PLAYER_RADIUS)) return say(w, sid, "Chỗ này không đáp được.");
+  p.fly = false;
+  c.flyLast = undefined;
+  c.flyLandUntil = w.now + FLY_LAND_MS;
+}
+
+/** Đòn vùng của trùm đánh rớt: đáp tại chỗ; chỗ đó không đáp được thì về điểm đáp cuối (không nhích tới trước). */
+export function knockDown(w: World, sid: string, p: Player): void {
+  const c = w.ctrl.get(sid);
+  if (!c || !p.fly || c.gmGod) return; // bất tử thì đòn trượt, không rớt
+  if (!canLandAt(w.map, p.x, p.y, PLAYER_RADIUS) && c.flyLast) {
+    p.x = c.flyLast.x;
+    p.y = c.flyLast.y;
+    syncPublicPos(p);
+  }
   p.fly = false;
   c.flyLast = undefined;
   c.flyLandUntil = w.now + FLY_LAND_MS;
