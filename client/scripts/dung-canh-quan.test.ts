@@ -4,8 +4,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { CLOSED_MAPS, getMap } from "@tien-gioi/shared";
+import { adoptTiledMaps, CLOSED_MAPS, getMap } from "@tien-gioi/shared";
 import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
+import { CLOSED_TILED_MAP_FILES } from "@tien-gioi/shared/src/map-files-closed";
 import { sanitizeScenery } from "../src/gfx/scenery/scenery-data";
 import { sceneryViolations } from "../src/gfx/scenery/scenery-check";
 import { npcSpotsOf, placeScenery } from "../src/gfx/scenery/scenery-place";
@@ -26,6 +27,7 @@ import { DEFAULT_PACKS_DIR } from "./build-packs.mjs";
 import { fixtureMd } from "./canh-quan-fixture";
 
 adoptTiledMapFiles();
+adoptTiledMaps(CLOSED_TILED_MAP_FILES); // thiếu dòng này thì bản đồ chưa mở là bản sinh tạm theo seed, không phải tệp thật
 
 /** Mọi màu của một kiểu bản đồ (chữ thường, không `#`): ánh phủ, phủ nền (nếu có), vignette, sương, nước, hai màu của năm loại trang trí. Bảng màu của md PHẢI đủ chừng ấy màu (A bắt thiếu vignette ở ma_xa_hoang, 18/12). */
 function styleColorsOf(st: MapStyle): Set<string> {
@@ -368,7 +370,7 @@ describe("MD THẬT của D / G -> tệp THẬT trong gói bản đồ (canh b�
       const dong = CLOSED_MAPS.some((m) => m.id === id);
       for (const tier of TIERS) {
         const set = placeScenery(map, cat, tier, npcs);
-        // bản đồ 192 x 168 chưa mở cổng: hoãn trần TỔNG sprite tới khi có tạo sprite theo khung nhìn (lý do ở `dung-canh-quan-to.test.ts`)
+        // bản đồ 192 x 168 chưa mở cổng: hoãn trần TỔNG sprite V7 (lý do ở `dung-canh-quan-to.test.ts`)
         const loi = sceneryViolations(map, set, cat, tier, npcs).filter(
           (v) => !(dong && /^V7 \d+ sprite ở bậc /.test(v)),
         );

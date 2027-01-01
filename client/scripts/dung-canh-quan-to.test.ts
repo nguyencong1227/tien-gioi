@@ -4,8 +4,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { CLOSED_MAPS, getMap } from "@tien-gioi/shared";
+import { adoptTiledMaps, CLOSED_MAPS, getMap } from "@tien-gioi/shared";
 import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
+import { CLOSED_TILED_MAP_FILES } from "@tien-gioi/shared/src/map-files-closed";
 import { sanitizeScenery } from "../src/gfx/scenery/scenery-data";
 import { sceneryViolations } from "../src/gfx/scenery/scenery-check";
 import { npcSpotsOf, placeScenery } from "../src/gfx/scenery/scenery-place";
@@ -30,6 +31,7 @@ import {
 import { fixtureMd, fixtureSheet, type FixtureSheet } from "./canh-quan-fixture";
 
 adoptTiledMapFiles();
+adoptTiledMaps(CLOSED_TILED_MAP_FILES); // thiếu dòng này thì bản đồ chưa mở là bản sinh tạm theo seed, không phải tệp thật
 
 const TIERS: Tier[] = ["low", "mid", "high", "ultra"];
 const MD = fixtureMd("lac_ha");
@@ -511,7 +513,7 @@ describe("BẢNG THẬT của Dev I trong repo (nếu có) qua đúng bộ kiể
     const dong = CLOSED_MAPS.some((m) => m.id === id);
     for (const tier of TIERS) {
       const set = placeScenery(map, cat, tier, npcs);
-      // Bản đồ 192 x 168 chưa mở cổng vượt trần TỔNG sprite dù mật độ như các bản đồ khác: cần tạo sprite theo khung nhìn (`docs/THIET_KE_CANH_DA_DANG.md` mục 6.4) TRƯỚC khi mở. Gỡ khỏi `CLOSED_MAPS` là ca này đòi trần ngay.
+      // Bản đồ 192 x 168 chưa mở cổng: 3.496 vật (1.879 cây, 1.617 đá) > trần 2.600 / 3.000 của bậc Thấp / Vừa. Trong game đá đều vẽ bằng ô nền (`planRocks`) nên sprite cảnh thật chỉ 1.951; luật V7 còn đếm cả đá. Chốt cách đếm TRƯỚC khi mở: gỡ khỏi `CLOSED_MAPS` là ca này đòi trần ngay.
       const loi = sceneryViolations(map, set, cat, tier, npcs).filter(
         (v) => !(dong && /^V7 \d+ sprite ở bậc /.test(v)),
       );
