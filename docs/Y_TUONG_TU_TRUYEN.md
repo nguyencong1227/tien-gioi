@@ -153,3 +153,10 @@ E1 linh trùng lột xác | E2 hóa thân làm việc vặt | E3 vay công lực
 
 - **M8** Ba viện trong tông: thành viên chọn viện khí, đan hoặc luật; cống hiến theo viện, tuần nào viện dẫn đầu được màu cờ và món đổi riêng → tông môn · vừa · vẫn trong trần cống hiến ngày · mới.
 - **M9** Đỉnh núi có chức: tông cấp cao mở "ngọn" (dược viên, lò khí, đài luật), mỗi ngọn một người trông → tông môn · lớn · quyền kiểm trên máy chủ · mới.
+
+### 剑烛大荒 (Kiếm Chúc Đại Hoang)
+
+Đọc được: báo công bố sách và trang Qidian (thần thoại lùi thành thời võ hiệp; dị thú cổ đã tuyệt, chỉ còn võ công ra đời từ việc "ăn" chúng; bộ sách ghi dị thú truyền bí mật).
+
+- **T32** Võ công từ dị thú: hạ trùm hiếm được một mảnh "thực ký", đủ mảnh mở một chiêu mang hình con thú → chiêu, trùm · vừa · qua khung \`SkillDef\` và đo DPS · khác T7 (không đổi thân người).
+- **N21** Sổ dị thú: gặp, đánh, quan sát đủ loài thì sổ mở trang kể chuyện và chỗ yếu → nhiệm vụ, giao diện · vừa · gợi ý không cộng sát thương · mới.
