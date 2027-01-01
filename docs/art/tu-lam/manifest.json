@@ -38937,6 +38937,52 @@
         }
       ]
     },
+    "VQ-21": {
+      "doi_tuong": "Đòn quái mới: Rắn sừng bật khỏi cát (Sa Giác Xà)",
+      "nhom": "VQ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đòn riêng của loài",
+          "anh": "VQ-21/U.png",
+          "chu_thich": "cảnh ghép thử, chưa nối vào game: đất nứt dưới chân, hai hàm nanh trồi lên sập vào nhau như bẫy, cát phụt, rồi chìm xuống",
+          "co_goc": [300, 116],
+          "so_khung": 18,
+          "dong_tac": [
+            {
+              "ten": "Rắn sừng bật khỏi cát",
+              "khung": 18,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "VQ-22": {
+      "doi_tuong": "Đòn quái mới: Kền kền dựng lốc độc (Hủ Cốt Thứu)",
+      "nhom": "VQ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đòn riêng của loài",
+          "anh": "VQ-22/U.png",
+          "chu_thich": "cảnh ghép thử, chưa nối vào game: lốc cát độc dựng dưới chân người, lông vũ đen xoay quanh, tan thì đứt từng khoanh",
+          "co_goc": [300, 116],
+          "so_khung": 19,
+          "dong_tac": [
+            {
+              "ten": "Kền kền dựng lốc độc",
+              "khung": 19,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
     "VT-01": {
       "doi_tuong": "Cổng dịch chuyển: nguyệt môn đá rêu",
       "hien_tai": {
