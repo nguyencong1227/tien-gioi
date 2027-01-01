@@ -18,8 +18,17 @@ import {
   TRAN_PHAP,
   WILD_MONSTERS,
   buyPrice,
+  statsFor,
 } from "@tien-gioi/shared";
-import { huntRate, huntRestSec, monsterEconomy, simulate, type MonsterEconomy } from "./simulate";
+import {
+  bestGear,
+  huntRate,
+  huntRestSec,
+  huntTakenHp,
+  monsterEconomy,
+  simulate,
+  type MonsterEconomy,
+} from "./simulate";
 
 // ---------- Helpers ----------
 
@@ -150,7 +159,7 @@ export const TRAN_BAN_COSTS: readonly TranBanCost[] = TRAN_PHAP.map(craftCost);
 
 // ---------- Lợi ích (5 / 10 / 30 %) ----------
 
-/** Tụ Linh: +pct% tu vi → thời gian lên cấp nhân 1/(1+pct/100); mỗi phútaktif tiết kiệm (1 - mult) phút tu vi. */
+/** Tụ Linh: +pct% tu vi → thời gian lên cấp nhân 1/(1+pct/100); mỗi phút hoạt động tiết kiệm (1 - mult) phút tu vi. */
 export function expTimeMult(pct: number): number {
   return 1 / (1 + pct / 100);
 }
@@ -168,12 +177,12 @@ export function khonTranSlow(pct: number): number {
   return 1 - pct / 100;
 }
 
-/** Một trận đặt xuống aktif `TRAN_DURATION_S` (5 phút); giới trên của lợi ích = aktif liên tục. */
+/** Một trận đặt xuống hoạt động `ACTIVE_SEC` giây (5 phút); giới trên của lợi ích = hoạt động liên tục. */
 export const ACTIVE_SEC = TRAN_PHAP[0]!.durationS; // 300
 
 /**
- * Giới trên lợi ích Tụ Linh: nếu giữ trận aktif LIÊN TỤC suốt đường tu PN→hết Trúc Cơ (`simulate(2)`), tiết kiệm bao nhiêu phút.
- * Thật tế trận chỉ aktif 5 phút / lần đặt nên lợi ích mỗi lần nhỏ — đây là trần, ghi rõ trong doc.
+ * Giới trên lợi ích Tụ Linh: nếu giữ trận hoạt động LIÊN TỤC suốt đường tu PN→hết Trúc Cơ (`simulate(2)`), tiết kiệm bao nhiêu phút.
+ * Thật tế trận chỉ hoạt động 5 phút / lần đặt nên lợi ích mỗi lần nhỏ — đây là trần, ghi rõ trong doc.
  */
 export function tuLinhPathSavingMinutes(pathMinutes: number): number {
   return (pathMinutes * expTimeSavedPct(5)) / 100;
@@ -194,7 +203,7 @@ export function investMinutes(cost: TranBanCost): number {
   return cost.coinHours * 60 + cost.matHours * 60;
 }
 
-/** Phút tu vi MỘT người tiết kiệm được trong MỘT lần đặt Tụ Linh (aktif `ACTIVE_SEC` giây, tiết kiệm `expTimeSavedPct(5)%`). */
+/** Phút tu vi MỘT người tiết kiệm được trong MỘT lần đặt Tụ Linh (hoạt động `ACTIVE_SEC` giây, tiết kiệm `expTimeSavedPct(5)%`). */
 export function tuLinhBenefitPerPersonMin(pct = 5, activeSec = ACTIVE_SEC): number {
   return (activeSec / 60) * (expTimeSavedPct(pct) / 100);
 }
@@ -227,7 +236,7 @@ export function tuLinhBreakEven(
 }
 
 /**
- * Ước lượng lợi ích Hộ Trận quy ra Linh thạch trong MỘT lần đặt (aktif `activeSec` giây): giảm `pct%` sát thương quái →
+ * Ước lượng lợi ích Hộ Trận quy ra Linh thạch trong MỘT lần đặt (hoạt động `activeSec` giây): giảm `pct%` sát thương quái →
  * giảm ~`pct%` thuốc hồi + ~`pct%` thời gian đả tọa hồi máu khi cày quái tốt nhất an toàn ở cảnh giới `realm`.
  * **Ước lượng thô** (chỉ đếm quái thường, KHÔNG gồm trùm / PvP / cách chơi thật); ghi rõ trong doc.
  */
@@ -252,14 +261,20 @@ export function hoTranBenefitLt(
   if (!best) return { monsterId: "", potionLt: 0, regenLt: 0, totalLt: 0 };
   const { m, e, tier } = best;
   const pctFrac = pct / 100;
-  // Thuốc: potions/giờ × giá × (khung < 1 giờ) × pct giảm sát thương.
-  const potionLt = e.potionsPerHour * potionPrice * (activeSec / 3600) * pctFrac;
-  // Thời gian hồi: rest/giây × số lần chết trong khung × pct (đòn giảm → hồi ít hơn) × giá trị thu nhập của thời gian đó.
-  const rest = huntRestSec(m, realm, tier);
-  const killsInWindow = (activeSec / e.secPerKill) * pctFrac;
+  const kills = activeSec / e.secPerKill; // số con hạ trong khung hoạt động (CHƯA nhân pctFrac)
   const incomePerSec = e.totalCoinPerHour / 3600;
-  const regenLt = rest * killsInWindow * incomePerSec;
-  return { monsterId: m.id, potionLt, regenLt, totalLt: potionLt + regenLt };
+  // Mỗi con quái hút bao nhiêu máu người chơi (trước hồi); giảm pct% sát thương → tiết kiệm pct% thuốc / thời gian hồi.
+  const s = statsFor(realm, tier, bestGear(realm, tier));
+  const taken = huntTakenHp(m, realm, tier);
+  // Hồi bằng THUỐC: 1 bình Hồi Huyết Đan hồi `healPct × maxHp` → số bình mỗi con = taken/(healPct×maxHp); quy LT = bình × giá.
+  const healPct = (ITEM_BY_ID.hoi_huyet_dan!.effect as { pct: number }).pct;
+  const potionLt = kills * (taken / (healPct * s.maxHp)) * pctFrac * potionPrice;
+  // Hồi bằng ĐẢ TỌA: rest giây mỗi con; giảm pct% sát thương → hồi pct% ít thời gian, quy ra LT theo thu nhập/giây.
+  const rest = huntRestSec(m, realm, tier);
+  const regenLt = kills * rest * pctFrac * incomePerSec;
+  // Hai cách hồi THAY THẾ nhau cho CÙNG lượng máu giảm → KHÔNG cộng đúp; totalLt lấy cận LỚN (lợi tối đa).
+  const totalLt = Math.max(potionLt, regenLt);
+  return { monsterId: m.id, potionLt, regenLt, totalLt };
 }
 
 // ---------- Render tài liệu ----------
@@ -307,6 +322,10 @@ export function renderTranBan(): string {
     beRows.filter((r) => r.breakEven).length > 0
       ? "có hoà vốn từ cột trái"
       : `~${Math.ceil(beRows[beRows.length - 1]!.investMin / oneTableSoloMin)} người hưởng trở lên`;
+  // Phương án B (durationS 600, trần khung): lợi ích mỗi lần đặt sinh thẳng từ hàm (KHÔNG viết tay cứng → KHÔNG lệch khi main đổi thu nhập).
+  const solo600 = tuLinhBenefitPerPersonMin(5, 600);
+  const group10_300 = tuLinhGroupBenefitMin(10, 5, ACTIVE_SEC);
+  const group10_600 = tuLinhGroupBenefitMin(10, 5, 600);
   // Ước lượng Hộ Trận quy LT (quái tốt nhất an toàn ở Trúc Cơ).
   const hoLt = hoTranBenefitLt(ERA_REALM.ho_tran!, hoTran.pct, ACTIVE_SEC);
 
@@ -354,7 +373,7 @@ ${beRows.map((r) => `| ${r.members} | ${r.investMin.toFixed(1)} | ${r.benefitMin
 
 - Ngưỡng nguy hiểm nới ra **${hoTranDangerRelax(10).toFixed(3)}×**: quái mạnh tới ${((hoTranDangerRelax(10) - 1) * 100).toFixed(1)}% hơn vẫn an toàn cày đơn (ngưỡng 50 % khí huyết/trận).
 - Trong lúc còn hiệu lực: **giảm 10 % sát thương nhận** → giảm ~10 % thời gian hồi + ~10 % thuốc hồi (Linh thạch). Lợi ích = sống dai hơn / tốn ít thuốc hơn khi cày, rõ nhất với lớp mỏng máu.
-- **Ước lượng quy LT** (quái tốt nhất an toàn ở Trúc Cơ, \`hoTranBenefitLt\`, **thô — chỉ quái thường, KHÔNG gồm trùm / PvP**): trong ${ACTIVE_SEC / 60} phút tiết kiệm thuốc + thời gian hồi quy ra **~${hoLt.totalLt.toFixed(0)} LT** (thuốc ${hoLt.potionLt.toFixed(1)} + hồi ${hoLt.regenLt.toFixed(1)}), so với tổng chi **${n0(hoTran.totalLt)} LT** (phí ${n0(hoTran.coin)} + nguyên liệu ${n0(hoTran.matValue)}). **Lợi << chi** — một lần đặt KHÔNG hoàn vốn bằng tiền; Hộ Trận cũng là tiện ích sống dai, KHÔNG phải kênh kiếm LT.
+- **Ước lượng quy LT** (quái tốt nhất an toàn ở Trúc Cơ, \`hoTranBenefitLt\`, **thô — chỉ quái thường, KHÔNG gồm trùm / PvP**): trong ${ACTIVE_SEC / 60} phút, giảm 10 % sát thương tiết kiệm thuốc / thời gian hồi — quy ra **~${hoLt.totalLt.toFixed(0)} LT** (2 cận **THAY THẾ nhau, KHÔNG cộng đúp**: hồi bằng thuốc ~${hoLt.potionLt.toFixed(1)} LT, hồi bằng đả tọa ~${hoLt.regenLt.toFixed(1)} LT; lấy cận lớn), so với tổng chi **${n0(hoTran.totalLt)} LT** (phí ${n0(hoTran.coin)} + nguyên liệu ${n0(hoTran.matValue)}). **Lợi << chi** — một lần đặt KHÔNG hoàn vốn bằng tiền; Hộ Trận cũng là tiện ích sống dai, KHÔNG phải kênh kiếm LT.
 
 ### Khốn Trận (chậm quái 30 %) — công cụ kiting
 
@@ -370,7 +389,7 @@ ${beRows.map((r) => `| ${r.members} | ${r.investMin.toFixed(1)} | ${r.benefitMin
 
 - **Pct đã ở trần** (\`TRAN_PCT_MAX\` 5/10/30) — KHÔNG thể tăng lợi ích theo %; đòn bẩy duy nhất để tăng giá trị mỗi lần đặt là **\`durationS\`** (khung 60-600 s).
 - **Phương án A — giữ nguyên (tiện ích cao cấp):** phí **800 / 1500 / 2000**, \`durationS = 300\`. Hoà vốn: KHÔNG (như bảng trên). Phù hợp nếu thiết kế muốn trận là món xa xỉ cho phiên cày nhóm lớn.
-- **Phương án B — tăng giá trị mỗi lần đặt (gợi ý):** giữ phí, nâng \`durationS\` lên **600** (trần khung) → lợi ích mỗi lần đặt **gấp đôi** (Tụ Linh solo 0.24 → 0.48 phút; nhóm 10 người ~2.4 → 4.8 phút), cải thiện hoà vốn ~2× (vẫn KHÔNG hoà vốn tuyệt đối, nhưng đáng giá hơn cho phiên cày). Nguyên liệu giữ nguyên.
+- **Phương án B — tăng giá trị mỗi lần đặt (gợi ý):** giữ phí, nâng \`durationS\` lên **600** (trần khung) → lợi ích mỗi lần đặt **gấp đôi** (Tụ Linh solo ${oneTableSoloMin.toFixed(2)} → ${solo600.toFixed(2)} phút; nhóm 10 người ~${group10_300.toFixed(1)} → ${group10_600.toFixed(1)} phút), cải thiện hoà vốn ~2× (vẫn KHÔNG hoà vốn tuyệt đối, nhưng đáng giá hơn cho phiên cày). Nguyên liệu giữ nguyên.
 - **Không gợi ý hạ phí:** hạ phí làm yếu rào chống spam mà KHÔNG khiến trận "hời" (lợi vẫn rất nhỏ). Muốn trận hời hơn thì tăng \`durationS\` (phương án B), không hạ phí.
 - **Chốt tạm:** nghiêng **Phương án B** (\`durationS = 600\`, giữ phí / nguyên liệu) vì tăng giá trị thực cho phiên cày nhóm mà không làm yếu rào kinh tế. **A quyết** — PR này chỉ mô phỏng, chưa đổi \`shared/\`.
 

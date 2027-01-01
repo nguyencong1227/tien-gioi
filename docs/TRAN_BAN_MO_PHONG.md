@@ -8,12 +8,12 @@
 
 | Trận | Lợi ích | Phí coin | Giá trị nguyên liệu | Thời gian cày nguyên liệu | Thời gian thu nhập đủ phí | Tổng quy LT | Thời kỳ |
 |---|---:|---:|---:|---:|---:|---:|---|
-| Tụ Linh Trận | 5% | 800 | 36 | 2.2 phút | 11.0 phút | 836 | Luyện Khí |
-| Hộ Trận | 10% | 1,500 | 588 | 7.5 phút | 16.5 phút | 2,088 | Trúc Cơ |
-| Khốn Trận | 30% | 2,000 | 828 | 9.7 phút | 22.1 phút | 2,828 | Trúc Cơ |
+| Tụ Linh Trận | 5% | 800 | 36 | 2.2 phút | 10.3 phút | 836 | Luyện Khí |
+| Hộ Trận | 10% | 1,500 | 588 | 7.5 phút | 15.5 phút | 2,088 | Trúc Cơ |
+| Khốn Trận | 30% | 2,000 | 828 | 9.7 phút | 20.7 phút | 2,828 | Trúc Cơ |
 
 - **Phí coin là chi phí CHÍNH** (800 / 1500 / 2000 LT), gấp nhiều lần giá trị nguyên liệu (36 / 588 / 828 LT). Nguyên liệu là **rào cày nhẹ** (vài phút), không phải rào kinh tế.
-- **Thời gian thu nhập đủ phí** qui ra ở cảnh giới thời kỳ (ca lạc quan: cày quái tốt nhất an toàn): Tụ Linh ~11.0 phút (Luyện Khí), Hộ/Khốn ~16.5–22.1 phút (Trúc Cơ). Người mới (thu nhập thấp hơn) thấy đắt hơn; người giàu tiền giữa game coi thường.
+- **Thời gian thu nhập đủ phí** qui ra ở cảnh giới thời kỳ (ca lạc quan: cày quái tốt nhất an toàn): Tụ Linh ~10.3 phút (Luyện Khí), Hộ/Khốn ~15.5–20.7 phút (Trúc Cơ). Người mới (thu nhập thấp hơn) thấy đắt hơn; người giàu tiền giữa game coi thường.
 
 ### Nguyên liệu chi tiết (cày ở đâu, bao lâu — cho MỘT trận)
 
@@ -41,17 +41,17 @@
 
 | Người hưởng | Phút bỏ ra (1 người đặt) | Phút tu vi tiết kiệm (tổng nhóm) | Hoà vốn? |
 |---|---:|---:|---|
-| 1 | 13.2 | 0.24 | KHÔNG |
-| 4 | 13.2 | 0.95 | KHÔNG |
-| 10 | 13.2 | 2.38 | KHÔNG |
+| 1 | 12.5 | 0.24 | KHÔNG |
+| 4 | 12.5 | 0.95 | KHÔNG |
+| 10 | 12.5 | 2.38 | KHÔNG |
 
-- **KHÔNG hoà vốn về mặt phút tu vi** ngay cả với 10 người: phí chế một trận (~13 phút thu nhập + nguyên liệu) lớn hơn nhiều tổng tu vi tiết kiệm được. Phải **~56 người hưởng trở lên** mới hoà vốn — không thực tế. Kết luận: **Tụ Linh là tiện ích theo phiên, KHÔNG phải lợi kinh tế** (như mọi buff); phí là rào chống spam, KHÔNG phải giá trị trao đổi.
+- **KHÔNG hoà vốn về mặt phút tu vi** ngay cả với 10 người: phí chế một trận (~13 phút thu nhập + nguyên liệu) lớn hơn nhiều tổng tu vi tiết kiệm được. Phải **~53 người hưởng trở lên** mới hoà vốn — không thực tế. Kết luận: **Tụ Linh là tiện ích theo phiên, KHÔNG phải lợi kinh tế** (như mọi buff); phí là rào chống spam, KHÔNG phải giá trị trao đổi.
 
 ### Hộ Trận (giảm 10 % sát thương quái) — sống dai + tốn thuốc ít hơn
 
 - Ngưỡng nguy hiểm nới ra **1.111×**: quái mạnh tới 11.1% hơn vẫn an toàn cày đơn (ngưỡng 50 % khí huyết/trận).
 - Trong lúc còn hiệu lực: **giảm 10 % sát thương nhận** → giảm ~10 % thời gian hồi + ~10 % thuốc hồi (Linh thạch). Lợi ích = sống dai hơn / tốn ít thuốc hơn khi cày, rõ nhất với lớp mỏng máu.
-- **Ước lượng quy LT** (quái tốt nhất an toàn ở Trúc Cơ, `hoTranBenefitLt`, **thô — chỉ quái thường, KHÔNG gồm trùm / PvP**): trong 5 phút tiết kiệm thuốc + thời gian hồi quy ra **~48 LT** (thuốc 45.3 + hồi 2.4), so với tổng chi **2,088 LT** (phí 1,500 + nguyên liệu 588). **Lợi << chi** — một lần đặt KHÔNG hoàn vốn bằng tiền; Hộ Trận cũng là tiện ích sống dai, KHÔNG phải kênh kiếm LT.
+- **Ước lượng quy LT** (quái tốt nhất an toàn ở Trúc Cơ, `hoTranBenefitLt`, **thô — chỉ quái thường, KHÔNG gồm trùm / PvP**): trong 5 phút, giảm 10 % sát thương tiết kiệm thuốc / thời gian hồi — quy ra **~6 LT** (2 cận **THAY THẾ nhau, KHÔNG cộng đúp**: hồi bằng thuốc ~5.8 LT, hồi bằng đả tọa ~2.6 LT; lấy cận lớn), so với tổng chi **2,088 LT** (phí 1,500 + nguyên liệu 588). **Lợi << chi** — một lần đặt KHÔNG hoàn vốn bằng tiền; Hộ Trận cũng là tiện ích sống dai, KHÔNG phải kênh kiếm LT.
 
 ### Khốn Trận (chậm quái 30 %) — công cụ kiting
 
@@ -60,7 +60,7 @@
 ## 3. Đánh giá + chốt số
 
 - **Tỉ lệ phí theo sức mạnh đúng thứ tự:** Tụ Linh (800) < Hộ Trận (1500) < Khốn Trận (2000); nguyên liệu và lợi ích cũng tăng dần. **Không cần đổi tỉ lệ.**
-- **Lợi ích NHỎ hơn nhiều so với chi phí — đây là kết luận chính của mô phỏng:** dù hưởng chung cho nhóm, một lần đặt vẫn KHÔNG hoà vốn (Tụ Linh: ~56 người hưởng trở lên; Hộ Trận: lợi ~48 LT << chi 2,088 LT). Điều này KHÔNG phải lỗi số — trận là **tiện ích theo phiên** (buff nhóm, sống dai, kiting), cố ý KHÔNG phải kênh kiếm lời. Phí đóng vai **rào chống spam**, đủ cao để không đặt bừa, đủ thấp để người Trúc Cơ cày được.
+- **Lợi ích NHỎ hơn nhiều so với chi phí — đây là kết luận chính của mô phỏng:** dù hưởng chung cho nhóm, một lần đặt vẫn KHÔNG hoà vốn (Tụ Linh: ~53 người hưởng trở lên; Hộ Trận: lợi ~6 LT << chi 2,088 LT). Điều này KHÔNG phải lỗi số — trận là **tiện ích theo phiên** (buff nhóm, sống dai, kiting), cố ý KHÔNG phải kênh kiếm lời. Phí đóng vai **rào chống spam**, đủ cao để không đặt bừa, đủ thấp để người Trúc Cơ cày được.
 - **Nguyên liệu nhẹ (vài phút) là cố ý:** rào cày không nên nặng vì trận là tiện ích theo phiên; rào THẬT của Hộ/Khốn là **vảy mãng phải cày đội trùm** — đã đủ phân tầng với Tụ Linh (cày đơn). (Sau khi sửa mô hình rơi đồ chung, thời gian cày vảy mãng tăng gấp đôi — rào đội càng rõ.)
 
 ### Đề xuất số (cho A chốt — PR này KHÔNG đổi `shared/`)
