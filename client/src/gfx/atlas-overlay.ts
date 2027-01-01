@@ -159,19 +159,19 @@ export const DO_KIEP_PACK = defPack(
 );
 
 /**
- * Hàn Giao Lĩnh (đợt 5, #3478): năm quái thường và năm trùm, khung lấy từ bản nhiều khung đã duyệt (mục 127). `maps` RỖNG tới khi bản đồ `han_giao_linh` đăng ký
- * (lúc đó thêm id vào CẢ HAI gói); trước đó gói chỉ được xin khi state có quái thuộc gói. Tách trùm vì gộp lại chạm trần 1024 px cao.
+ * Hàn Giao Lĩnh (đợt 5, #3478): năm quái thường và năm trùm, khung lấy từ bản nhiều khung đã duyệt (mục 127). Cả hai gói khai `maps` = bản đồ `han_giao_linh` (chưa mở cổng).
+ * Tách trùm vì gộp lại chạm trần 1024 px cao.
  */
 export const HAN_GIAO_PACK = defPack(
   "han_giao",
   "atlas-han-giao",
-  [],
+  ["han_giao_linh"],
   ["han_son_quy", "co_an_linh", "tran_mon_thach_tuong", "boi_son_quy", "liet_khong_ung"],
 );
 export const HAN_GIAO_TRUM_PACK = defPack(
   "han_giao_trum",
   "atlas-han-giao-trum",
-  [],
+  ["han_giao_linh"],
   ["ngu_nhan_thong_linh", "tran_uyen_giao", "hai_ca_ngu_co", "phuc_hai_giao", "giao_thu_mo"],
 );
 

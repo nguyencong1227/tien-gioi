@@ -13,6 +13,17 @@
 - **Trụ dịch chuyển trong bản đồ có hình (M, #3527; người chơi CHƯA thấy đổi vì chưa bản đồ nào đặt điểm):** trụ chưa mở, đã mở và đang dùng khác nhau rõ; Sơn Hà Đồ và bản đồ nhỏ có dấu riêng.
 - **Đồ hoạ bậc Vừa (M, #3508):** cổng, dấu nhiệm vụ và quầng đồ rơi dùng nửa số khung hình để nhường bộ nhớ cho hình đợt 5; tốc độ không đổi, chuyển động kém mượt hơn một chút.
 - **Chiêu trùm rơi tại chỗ không còn lúc mất hình (M, #3552):** chiêu nổ thành vòng, vũng độc và dịch chuyển đôi khi chỉ thấy vùng báo, không thấy hình chiêu; nay luôn hiện. Sát thương và vùng trúng không đổi.
+- **Hàn Giao Lĩnh đăng ký ở máy chủ và công cụ (mục 121, 127, #3665; người chơi CHƯA thấy đổi):** bản đồ 192×168 có trạm Băng Ổ Trạm, vùng quái và chỗ năm trùm, nằm ở `CLOSED_MAPS`: chưa có cổng, chưa có phòng, client chưa tải dữ liệu.
+
+### Client
+
+- **Bảng nút GM để thử game (B, #3707, mục 141; chỉ hiện cho tài khoản GM, mặc định KHÔNG ai là GM nên người chơi chưa thấy đổi):** chip "GM · Bất tử TẮT / BẬT" trong cột HUD trái mở một bảng bấm được trên điện thoại dọc và ngang (hồi đầy, học hết chiêu, chụp lại / trả về bản chụp, đặt cảnh giới, Linh thạch, vật phẩm, ngoại trang, đi tới, bí cảnh và tháp, gọi quái / kỳ ngộ / chặn đường, nhiệm vụ). Lệnh đổi mạnh (đặt cảnh giới, trả về bản chụp) bấm hai lần. Client chỉ hiện bảng khi máy chủ gửi `gmState`; mã nằm ở chunk nạp theo nhu cầu `gm-panel-ui`, người thường không bao giờ tải. Quyền do máy chủ kiểm ở từng lệnh (#3705, #3721, #3723).
+- **Vùng giữ phím (`data-giu-phim`):** phần tử trong vùng này được tính là "đang gõ", nên gõ chữ trong ô chọn hay nhấn phím trên nút của bảng GM không kích phím tắt hay di chuyển của game (trước đây gõ `B` trong ô chọn mở Túi đồ). Chỉ bảng GM dùng; các bảng khác giữ hành vi cũ.
+
+### Công cụ & kiểm thử
+
+- **`e2e:gm-bang` (mới):** máy chủ Colyseus thật + Chrome; kiểm phiên thường không thấy bảng và không tải chunk GM, lệnh tới máy chủ đúng dạng, bố cục 360x640 / 320x568 / 915x412 (mọi điều khiển >= 40 px, không đè nút chiêu, nút Mục tiêu, cột HUD) và ca gõ `B` trong ô chọn không mở Túi đồ.
+- **Test hợp đồng bảng GM với máy chủ GM thật (B, `server/src/rooms/WorldRoom.gm-bang.test.ts`, #3707):** dựng máy chủ + tài khoản GM thật, dùng đúng bộ dựng lệnh và danh sách lựa chọn của bảng: `gmState` / `gmResult` thật qua bộ làm sạch, mọi loại lệnh (hồi đầy, bất tử, linh thạch, cảnh giới, vật phẩm, chiêu, ngoại trang, chuyển chỗ cùng bản đồ, nhiệm vụ, kỳ ngộ, phục kích, bí cảnh, tháp) được máy chủ hiểu; chuyển chỗ đổi vị trí thật. Đột biến ở bộ dựng lệnh của client và ở máy chủ đều làm test đỏ.
 
 ## [0.7.6] — 01/01/2027
 

@@ -6,8 +6,21 @@ import { MONSTER_BY_ID, PLAYER_RADIUS, SKILLS } from "@tien-gioi/shared";
 
 /** Đạn: ô 64x40, tâm đạn (40, 20), hướng sang phải; 8 khung bay (lặp) rồi 6 khung trúng. */
 export const BOLT_ART = { w: 64, h: 40, ax: 40, ay: 20, fly: 8, flyMs: 60, hit: 6, hitMs: 50 };
-/** Đòn gần: ô 60x60, tâm quái (6, 30), hướng sang phải; 5 khung mỗi hệ, các hệ nối nhau trong một tờ. */
-export const MELEE_ART = { w: 60, h: 60, ax: 6, ay: 30, count: 5, ms: 45 };
+/** Khuôn của một tờ đòn gần: ô `w` x `h`, neo (`ax`, `ay`), `count` khung mỗi hệ, mỗi khung `ms`. */
+export interface MeleeArt {
+  w: number;
+  h: number;
+  ax: number;
+  ay: number;
+  count: number;
+  ms: number;
+  /** Khung đứng yên khi giảm chuyển động: lúc đòn rõ nhất */
+  still: number;
+  /** Hình nằm trên MẶT ĐẤT (giáng, nứt đất): neo là chỗ đòn rơi, cách tâm quái bấy nhiêu px; không quay, không lật theo hướng đánh */
+  ground?: number;
+}
+/** Khuôn mặc định: ô 60x60, tâm quái (6, 30), hướng sang phải; 5 khung mỗi hệ, các hệ nối nhau trong một tờ. */
+export const MELEE_ART: MeleeArt = { w: 60, h: 60, ax: 6, ay: 30, count: 5, ms: 45, still: 1 };
 
 const BOLT_SHEET: Readonly<Record<string, string>> = {
   kim: "dq-01",
@@ -33,7 +46,15 @@ export const BOLT_KINDS: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const MELEE_SHEETS: Readonly<
-  Record<string, { elements: readonly string[]; kinds: readonly string[] }>
+  Record<
+    string,
+    {
+      elements: readonly string[];
+      kinds: readonly string[];
+      /** Bỏ trống = `MELEE_ART` */
+      art?: MeleeArt;
+    }
+  >
 > = {
   "vq-01": {
     elements: ["none", "kim", "moc", "hoa", "tho", "bang"],
@@ -151,6 +172,10 @@ export function boltPart(element: unknown): MonFxPart | null {
   return { key: `mf:${sheet}`, sheet, w, h, from: 0, count: fly + hit, total: fly + hit };
 }
 
+/** Khuôn của tờ đòn gần mà loài này dùng. */
+export const meleeArt = (kind: string | undefined): MeleeArt =>
+  MELEE_SHEETS[(kind !== undefined && MELEE_OF.get(kind)) || ""]?.art ?? MELEE_ART;
+
 export function meleePart(kind: string | undefined): MonFxPart | null {
   const sheet = kind === undefined ? undefined : MELEE_OF.get(kind);
   if (!sheet) return null;
@@ -158,7 +183,7 @@ export function meleePart(kind: string | undefined): MonFxPart | null {
   const element = MONSTER_BY_ID[kind!]?.element ?? "none";
   const i = elements.indexOf(element);
   if (i < 0) return null;
-  const { w, h, count } = MELEE_ART;
+  const { w, h, count } = meleeArt(kind);
   const total = elements.length * count;
   return { key: `mf:${sheet}:${element}`, sheet, w, h, from: i * count, count, total };
 }
@@ -219,8 +244,12 @@ export function hitFrame(since: number): number | null {
 }
 
 /** Khung đòn gần; giảm chuyển động thì đứng ở khung vung hết tầm. `null` khi đã hết. */
-export function meleeFrame(since: number, still: boolean): number | null {
-  const k = Math.floor(Math.max(0, since) / MELEE_ART.ms);
-  if (k >= MELEE_ART.count) return null;
-  return still ? 1 : k;
+export function meleeFrame(
+  since: number,
+  still: boolean,
+  art: MeleeArt = MELEE_ART,
+): number | null {
+  const k = Math.floor(Math.max(0, since) / art.ms);
+  if (k >= art.count) return null;
+  return still ? art.still : k;
 }

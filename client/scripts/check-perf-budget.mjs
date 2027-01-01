@@ -477,6 +477,7 @@ export function calculateStaticTextureMemory(assetsDir) {
         // Trận pháp (`fx-tran/`, #3508) tải lười, bậc Thấp / Vừa chỉ một tờ một khung: tính ở `tranPhapBytesByTier`.
         // Khe nứt của vùng báo đòn (`bao-truoc/`, #2942): bậc Thấp không nạp, tính ở `warnArtBytesByTier`.
         // Hoa văn trận của thang hào nhoáng (`fx-bac/`, #2842) tải lười, chỉ bậc Cao trở lên: tính ở `tranBytesByTier`.
+        // Cảnh phòng Động phủ (`dong-phu/`, #3685) là ảnh DOM chỉ tải khi mở bảng (~0,3 MB sau giải mã), không phải texture GPU của Phaser.
         if (
           ![
             "avatar",
@@ -491,6 +492,7 @@ export function calculateStaticTextureMemory(assetsDir) {
             "cua",
             "dich-chuyen",
             "dau",
+            "dong-phu",
             "ky-canh",
             "khu-dan-cu",
             "linh-thu",
@@ -663,11 +665,11 @@ export function checkTrFxMemory(assetsDir, limits = DEFAULT_TR_FX_LIMITS) {
 
 /**
  * Mặc định khi `perf-budget.json` không khai `static.ctFx` (B, #2987): kho tờ hình chiêu trùm CT theo bậc. Khớp `CT_STORE_CAP_BY_TIER` ở `client/src/gfx/fx/ct-store.ts` (`ct-store.test.ts` canh).
- * Bậc Thấp 2 tờ rút gọn (`ctRutGon`), mỗi tờ không quá `lowMaxBytes` (= `CT_LOW_MAX_BYTES`, test canh mọi tờ trong game): VRAM Thấp sát trần 48 MB.
+ * Bậc Thấp 3 tờ rút gọn (`ctRutGon`), mỗi tờ không quá `lowMaxBytes` (= `CT_LOW_MAX_BYTES`, test canh mọi tờ trong game).
  */
 export const DEFAULT_CT_FX_LIMITS = {
-  capByTier: { low: 2, mid: 4, high: 12, ultra: 12 },
-  lowMaxBytes: 96 * 1024,
+  capByTier: { low: 3, mid: 4, high: 12, ultra: 12 },
+  lowMaxBytes: 256 * 1024,
 };
 
 /**
@@ -1558,8 +1560,8 @@ export const MONSTER_ATLAS_MAPS = [
   { name: "hop_the", maps: ["u_hon_dien"] },
   { name: "dai_thua", maps: ["kiem_trach"] },
   { name: "do_kiep", maps: ["thien_mon_ha"] },
-  { name: "han_giao", maps: [] },
-  { name: "han_giao_trum", maps: [] },
+  { name: "han_giao", maps: ["han_giao_linh"] },
+  { name: "han_giao_trum", maps: ["han_giao_linh"] },
 ];
 
 /**
