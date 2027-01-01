@@ -1,98 +1,13 @@
-// Sáu linh thú đợt đầu (QUYET_DINH_M3 mục 121 B4, #3504). CHỜ người dùng duyệt: game chưa đọc, không tờ nào vào `client/public/`.
-// Tên và nét theo bản sao Vạn Kiếp (`enemies/yeu_thu`, `items/ngu_linh/trung_linh_thu`); hình tự vẽ. Mọi con đeo dây đỏ + chuông vàng để không lẫn với quái.
-import { HUONG, kep, Khoi } from "./khoi.mjs";
+// Linh thú đi theo người chơi (QUYET_DINH_M3 mục 121 B4, #3504): sáu loài đợt đầu ở đây, mười hai loài đợt hai ở `loai-dot-2.mjs`. Đóng gói vào game: `dong-goi.mjs`.
+// Tên và nét theo bản sao Vạn Kiếp (`enemies/yeu_thu`, `items/ngu_linh/trung_linh_thu`); hình tự vẽ.
+import { kep, Khoi } from "./khoi.mjs";
+import { LINH_THU_2 } from "./loai-dot-2.mjs";
+import {
+  BAC, BUNG_NGOC, BUNG_VANG, CHAN_HAC, DEN, DO, DONG_TAC, HONG, HUONG, NGOC, TAU, TRANG, VAN, VANG, bonChan, buoc, duoiXu, tapChong, vongCo,
+} from "./than.mjs"; // prettier-ignore
 
 const { abs, cos, hypot, max, PI, sin } = Math;
-const TAU = 2 * PI;
-export const DONG_TAC = { nghi: 4, di: 8 };
-export { HUONG };
-
-const TRANG = [0x8088a4, 0xb0b8cc, 0xdce2ec, 0xf6f8fc, 0xffffff];
-const HONG = [0xb05068, 0xdc7c8c, 0xf4a8b0, 0xffd0d0];
-const VANG = [0x8c5414, 0xc08424, 0xe8b440, 0xfcdc78, 0xfff4b8];
-const BUNG_VANG = [0xb88c50, 0xdcb478, 0xf4d8a4, 0xfff0cc];
-const BAC = [0x5c688c, 0x8896b4, 0xb0bed4, 0xd6e0ee, 0xf4f8fe];
-const VAN = [0x20242e, 0x30343f, 0x444a58];
-const NGOC = [0x0c5044, 0x18806a, 0x30b08c, 0x6cdcb0, 0xc0fce0];
-const BUNG_NGOC = [0x58a890, 0x90d8b8, 0xc8f4dc, 0xf0fff4];
-const CHAN_HAC = [0x4c5470, 0x6c7694, 0x8c98b4];
-const DEN = [0x1c2030, 0x2c3248, 0x444c68];
-const DO = [0x8c1c20, 0xc83030, 0xec5444];
-const CHUONG = { v: 0xffd850, t: 0xb87818, s: 0xfff8d0 };
-
-/** Dây đỏ quanh cổ ở `c` bán kính `R`, chuông trước ngực. */
-function vongCo(k, [f, r, u], R, nga = 0.5) {
-  const n = 14;
-  const nut = Array.from({ length: n + 1 }, (_, i) => {
-    const g = (i / n) * TAU;
-    return [f + cos(g) * R * nga, r + sin(g) * R, u - cos(g) * R * 0.75, 0.75];
-  });
-  k.chuoi(nut, DO);
-  const c = [f + R * nga + 0.7, r, u - R * 0.75 - 0.6];
-  k.chuoi([[...c, 1.15]], [CHUONG.t, CHUONG.v, CHUONG.v, CHUONG.s]);
-}
-
-/** Bước chân: pha 0..1 -> [lệch tới / lui, nhấc]. */
-const buoc = (p, sai, nhac) => {
-  const q = ((p % 1) + 1) % 1;
-  return q < 0.55 ? [sai * (0.5 - q / 0.55), 0] : [sai * ((q - 0.55) / 0.45 - 0.5), sin(((q - 0.55) / 0.45) * PI) * nhac]; // prettier-ignore
-};
-
-/** Thú con bốn chân. `c` số đo loài. */
-function bonChan(k, c, dt, i) {
-  const di = dt === "di";
-  const pha = i / DONG_TAC[dt];
-  const nhun = di ? abs(sin(pha * TAU)) * 0.9 : 0;
-  const tho = di ? 0 : [0, 0.25, 0.5, 0.25][i];
-  const uT = c.chan + c.than * 0.72 + nhun;
-  const L = c.dai / 2;
-  // chân: chéo cặp
-  [
-    [L * 0.8, -1, 0],
-    [L * 0.8, 1, 0.5],
-    [-L * 0.8, -1, 0.5],
-    [-L * 0.8, 1, 0],
-  ].forEach(([f, b, l]) => {
-    const [x, y] = di ? buoc(pha + l, c.sai, c.nhac) : [0, 0];
-    const r = b * c.than * (f < 0 ? 0.74 : 0.6);
-    k.chuoi([[f, r, uT - 1, c.rChan * 1.15], [f + x * 0.5, r, c.chan * 0.55 + y, c.rChan], [f + x + 0.5, r, c.rChan * 0.8 + y, c.rChan]], c.S, { hoa: c.hoaChan, nen: b < 0 ? -0.5 : 0 }); // prettier-ignore
-  });
-  // đuôi
-  k.chuoi(c.duoi(pha, di).map(([f, r, u, R]) => [f - L, r, u + uT, R]), c.Sduoi ?? c.S, { hoa: c.hoaDuoi }); // prettier-ignore
-  // thân
-  k.chuoi([[-L, 0, uT + (c.mong ?? 0), c.than * 1.16], [0, 0, uT + tho * 0.4, c.than * 0.95 + tho * 0.4], [L, 0, uT + 0.4, c.than * 0.98]], c.S, { hoa: c.hoaThan, nen: 0.6 }); // prettier-ignore
-  // đầu
-  const gat = di ? sin(pha * TAU * 2) * 0.35 : tho * 0.6;
-  const [df, du] = [L + c.dau[0], uT + c.dau[1] + gat];
-  vongCo(
-    k,
-    [L + 1.4 + (c.toiCo ?? 0), 0, uT + c.dau[1] * 0.1 + (c.nangCo ?? 0)],
-    c.than * 1.06,
-    0.85,
-  );
-  // nơ ở gáy: nhìn từ sau lưng vẫn thấy dấu linh thú. Một khối LIỀN: hai chấm đỏ rời thì ra đôi mắt
-  k.chuoi([[L - 2.2, -2.5, uT + c.than + 0.9, 1.3], [L - 2.2, 0, uT + c.than + 0.5, 1.1], [L - 2.2, 2.5, uT + c.than + 0.9, 1.3]], DO); // prettier-ignore
-  const R = c.rDau;
-  const o = (f, r, u, m) => [df + f * R, r * R, du + u * R, m * R];
-  for (const b of [-1, 1]) {
-    const tai = c.tai.map(([f, r, u, m]) => o(f, r * b, u, m));
-    k.chuoi(tai, c.Stai ?? c.S, { hoa: c.hoaTai && ((p, t, n) => c.hoaTai(p, t, n)) });
-  }
-  const mat = (p, t, n) => c.hoaDau?.([(p[0] - df) / R, p[1] / R, (p[2] - du) / R], t, n) ?? null;
-  k.chuoi([o(0, 0, 0, 1)], c.S, { hoa: mat });
-  for (const b of c.ma ? [-1, 1] : []) k.chuoi([o(c.ma[0], c.ma[1] * b, c.ma[2], c.ma[3])], c.S, { hoa: mat, gop: true }); // prettier-ignore
-  k.chuoi(c.mom.map((m) => o(...m)), c.Smom ?? c.S, { gop: true }); // prettier-ignore
-  const nham = !di && i === 3 && c.nhay;
-  for (const b of [-1, 1]) k.cham(o(c.mat[0], c.mat[1] * b, c.mat[2], 0), nham ? ["..", "dd"] : [c.S === VANG ? "sd" : "dd", "md"], { s: 0xffffff, d: 0x1c1824, m: c.mauMat }); // prettier-ignore
-  const m = c.mom.at(-1);
-  k.cham(o(m[0] + m[3], 0, m[2] + m[3] * 0.35, 0), k.huong === "down" ? ["mm"] : ["m"], { m: c.mui ?? 0x3c2430 }); // prettier-ignore
-  c.them?.(k, o, i, di);
-}
-
-/** Đuôi xù: các nút từ gốc ra chóp, ve vẩy theo pha; `lech` nghiêng chóp hẳn về một bên để nhìn từ sau không thành cục giữa lưng. */
-const duoiXu = (ds, lac, lech = 0) => (pha, di) =>
-  ds.map(([f, u, R], j) => [f, sin(pha * TAU - j * 0.5) * lac * (j / ds.length) * (di ? 1.2 : 1) + (lech * j) / (ds.length - 1), u, R]); // prettier-ignore
-const tapChong = (t, S) => (_p, q) => (q > t ? S : null);
+export { DONG_TAC, HUONG, LINH_THU_2 };
 
 const HO_LY = {
   S: TRANG,
@@ -158,6 +73,7 @@ const SOI = {
 const vanHo = ([f, r], _t, n) => (n[2] > -0.35 && !(f > -1.5 && n[2] > 0.45) && ((f + 20 + abs(r) * 0.35) % 3.1) < 1.05 && abs(r) > 0.5 ? VAN : null); // prettier-ignore
 const HO = {
   S: TRANG,
+  noGiua: 1.1, // đầu gật không che mất giữa nơ (I góp ý ở #3505)
   dai: 7.6,
   than: 4.2,
   chan: 3.4,
@@ -344,16 +260,18 @@ export const LINH_THU = [
   { id: "thanh_ngoc_linh_xa", ten: "Thanh Ngọc Linh Xà", the: "LT-05", vien: 0x08302c, ve: ran, trung: { S: NGOC, nam: true, cao: 16, R: 4.8, hoa: ([a, b]) => (abs(a) < 0.62 && abs(b - 0.3 - 0.34 * sin(a * 7)) < 0.2 ? -1.3 : 0.7) } }, // prettier-ignore
   { id: "bach_hac_linh", ten: "Bạch Hạc Linh", the: "LT-06", vien: 0x343a54, ve: hac, trung: { S: [0xa89c84, 0xd0c4a8, 0xf0e8d0, 0xfffcf0], cao: 17, R: 5 } }, // prettier-ignore
 ];
+/** Mọi loài đã vẽ. `LINH_THU` là sáu loài người dùng đã duyệt và đã đóng gói; `LINH_THU_2` chờ duyệt, chưa vào game. */
+export const MOI_LOAI = [...LINH_THU, ...LINH_THU_2];
 export const KHUNG = { w: 48, h: 50, dat: 39 };
 
 /** Một khung: `dt` nghi / di, `huong` down / up / ngang (mặt sang phải; bên kia lật gương). */
 export function ve(id, dt, huong, i) {
-  const c = LINH_THU.find((l) => l.id === id);
+  const c = MOI_LOAI.find((l) => l.id === id);
   const k = new Khoi(KHUNG.w, KHUNG.h, KHUNG.dat, huong, c.vien);
   c.ve(k, dt, i);
   return k.xong();
 }
 export function veTrung(id) {
-  const c = LINH_THU.find((l) => l.id === id);
+  const c = MOI_LOAI.find((l) => l.id === id);
   return trung(c.trung.S, { ...c.trung, vien: c.vien });
 }
