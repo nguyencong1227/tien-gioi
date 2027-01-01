@@ -93,4 +93,57 @@ describe("tệp Tiled Hàn Giao Lĩnh", () => {
         }
     expect(loi).toEqual([]);
   });
+
+  it("hai mảnh vách cạnh nhau không cùng dáng; đầu tường không giáp tường nào thì vẽ chỗ đứt, đầu nối tiếp thì liền", () => {
+    const ds = xepDa(P.luoi());
+    const o = new Map<string, (typeof ds)[number]>();
+    for (const m of ds) {
+      const [x, y, w, h] = m[1];
+      for (let b = y; b < y + h; b++) for (let a = x; a < x + w; a++) o.set(`${a},${b}`, m);
+    }
+    const tuong = (x: number, y: number) => (o.get(`${x},${y}`)?.[0] ?? "vach") !== "vach";
+    let trung = 0;
+    const loi: string[] = [];
+    for (const [loai, [x, y, w, h], hat] of ds) {
+      if (loai === "vach") {
+        const ben = [0, 1, 2].map((j) => o.get(`${x + w},${y + j}`));
+        if (ben.some((m) => m?.[0] === "vach" && m[2] === hat)) trung++;
+        continue;
+      }
+      const [c, d] = [x + w - 1, y + h - 1];
+      const dau =
+        loai === "gayNgang"
+          ? [
+              [
+                [x - 1, y],
+                [x, y - 1],
+                [x, y + 1],
+              ],
+              [
+                [c + 1, y],
+                [c, y - 1],
+                [c, y + 1],
+              ],
+            ]
+          : [
+              [
+                [x, y - 1],
+                [x - 1, y],
+                [x + 1, y],
+              ],
+              [
+                [x, d + 1],
+                [x - 1, d],
+                [x + 1, d],
+              ],
+            ];
+      const dung = dau.reduce(
+        (n, ke, i) => n + (ke.some(([a, b]) => tuong(a!, b!)) ? 0 : 1 << i),
+        0,
+      );
+      if (dung !== hat) loi.push(`${loai} ${x},${y}: ${hat}, đúng ra ${dung}`);
+    }
+    expect(loi).toEqual([]);
+    expect(trung).toBe(0);
+  });
 });

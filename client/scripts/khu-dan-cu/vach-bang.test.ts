@@ -14,7 +14,7 @@ describe("mảnh vách băng", () => {
     for (const [rong, hat] of MAU) {
       const s = ve(rong, hat);
       const ten = `rộng ${rong} hạt ${hat}`;
-      expect(s.w, ten).toBe(rong * 16 + 4);
+      expect(s.w, ten).toBe(rong * 16 + 6);
       expect(s.h, ten).toBeLessThanOrEqual((SAU + 1) * 16);
       const dac = new Set<number>();
       for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) if (s.alpha(x, y)) dac.add(y * s.w + x); // prettier-ignore

@@ -70,7 +70,7 @@ const datTham = (s: Surface, x: number, y: number, z?: number) => {
 const xong = new Set<number>();
 for (const [loai, [x, y, w, h], hat] of xepDa(g)) {
   for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) xong.add((y + b) * W + x + a);
-  const s = loai === "vach" ? vachBang(w, hat).s : loai === "gayDoc" ? raoGiaoDoc(h).s : raoGiaoNgang(w).s; // prettier-ignore
+  const s = loai === "vach" ? vachBang(w, hat).s : loai === "gayDoc" ? raoGiaoDoc(h, hat).s : raoGiaoNgang(w, hat).s; // prettier-ignore
   dat(s, (x + w / 2) * TILE, (y + h) * TILE);
 }
 /** Khối `a` x `b` ô từ (x, y) toàn ô `loai` chưa dùng. */
