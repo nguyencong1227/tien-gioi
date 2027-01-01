@@ -14,6 +14,7 @@ import {
   REALMS,
   THO_NO_MAX_REALM,
   getMap,
+  CLOSED_MAPS,
   isArenaMap,
   isDungeonMap,
   originOf,
@@ -269,7 +270,10 @@ export interface QuestSave {
  */
 export function mapIdOf(save: Pick<SavedPlayer, "mapId">): string {
   const m = getMap(save.mapId);
-  return m && !isDungeonMap(m.def.id) && !isArenaMap(m.def.id) ? m.def.id : DEFAULT_MAP_ID;
+  // Bản đồ chưa mở cổng (`CLOSED_MAPS`) không có phòng: nhận thì hồ sơ kẹt ở `JOIN_WRONG_MAP`
+  return m && !isDungeonMap(m.def.id) && !isArenaMap(m.def.id) && !CLOSED_MAPS.includes(m.def)
+    ? m.def.id
+    : DEFAULT_MAP_ID;
 }
 
 /**

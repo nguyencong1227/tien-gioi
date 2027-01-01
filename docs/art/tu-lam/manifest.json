@@ -9497,7 +9497,7 @@
           "chu": "U",
           "ten": "mở sang đông và nam, có bờ biển",
           "anh": "KC-52/U.webp",
-          "chu_thich": "ảnh mẫu, chưa có trong game. Nét đứt là bản đồ hiện nay. Năm khu mới: ghềnh sương, rừng đước, mộ rồng, bãi triều rút, xóm chài bỏ hoang. D: điểm dịch chuyển. Đồ cảnh riêng từng khu vẽ sau khi duyệt",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Nét đứt là bản đồ hiện nay. Năm khu mới: ghềnh sương, rừng đước, mộ rồng, bãi triều rút, xóm chài bỏ hoang. D: điểm dịch chuyển. Đồ cảnh riêng từng khu xem KC-59",
           "ngay": "2027-01-01"
         }
       ]
@@ -9514,6 +9514,30 @@
         }
       ]
     },
+    "KC-54": {
+      "doi_tuong": "Mê Hạt Hoang 192 x 168: toàn cảnh",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "bản đồ mới, trạm ở tây, ổ Hạt ở đông nam",
+          "anh": "KC-54/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Bản đồ mới của Tiên Giới, bố cục không theo nguồn. Trạm buôn và bảy khu, càng về đông nam càng khó. D: điểm dịch chuyển. Cổng nối với bản đồ nào thì chưa chốt",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "KC-55": {
+      "doi_tuong": "Mê Hạt Hoang: sáu khung nhìn",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trạm, ốc đảo, thành vùi, trụ đá, ổ Hạt, đường buôn",
+          "anh": "KC-55/U.webp",
+          "chu_thich": "dựng bằng bộ vẽ nền của game với đồ cảnh KC-44, KC-49, đúng độ phóng trên máy tính. Chưa có quái, ánh sáng và gió cát",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
     "KC-58": {
       "doi_tuong": "Hắc Phong mở rộng: đồ cảnh riêng của năm khu mới",
       "phuong_an": [
@@ -9521,7 +9545,7 @@
           "chu": "U",
           "ten": "cự kiếm, vách gió, ổ mãng, tùng cổ, rừng đá",
           "anh": "KC-58/U.webp",
-          "chu_thich": "ảnh mẫu, chưa có trong game. Mỗi hàng một khu: Bãi Kiếm Gãy, Khe Gió Hú, Đầm Mãng, Rừng Tùng Nghiêng, Hoang Thạch Lâm. Vách gió thay cho đá xếp hàng ở Khe Gió Hú; cửa đá rộng 3 ô, người đi qua được",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trên: đặt thử đúng chỗ trên bản đồ mở rộng, chưa có quái và ánh sáng. Dưới: đủ bộ, mỗi hàng một khu. Khe Gió Hú dùng vách gió thay đá xếp hàng",
           "ngay": "2027-01-01"
         }
       ]
@@ -9533,7 +9557,7 @@
           "chu": "U",
           "ten": "thác sương, đước tổ, mộ rồng, xác thuyền, chòi chài",
           "anh": "KC-59/U.webp",
-          "chu_thich": "ảnh mẫu, chưa có trong game. Mỗi hàng một khu: Ghềnh Sương, Rừng Đước Ngập, Mộ Rồng, Bãi Triều Rút, Xóm Chài Bỏ Hoang. Ghềnh Sương có thác và đá giữa dòng; vòm sườn rồng rộng 3 ô, người đi qua được",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trên: đặt thử đúng chỗ trên bản đồ mở rộng, chưa có quái và ánh sáng. Dưới: đủ bộ, mỗi hàng một khu. Ghềnh Sương có thác và suối, đước tổ đứng trong hồ",
           "ngay": "2027-01-01"
         }
       ]

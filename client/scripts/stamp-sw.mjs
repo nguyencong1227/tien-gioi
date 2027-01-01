@@ -60,6 +60,7 @@ export function buildPrecacheUrls(distDir, allFiles) {
       !rel.startsWith("/assets/fx-ct/") && // hình chiêu trùm CT (#2987): 47 tờ ~1,2 MB, tải lười theo trùm đang đánh (kho LRU theo bậc)
       !rel.startsWith("/assets/fx-bac/") && // hoa văn trận (#2842): chỉ bậc Cao, tải theo hệ
       !rel.startsWith("/assets/cong/") && // cổng theo vùng (#2941): mỗi bản đồ chỉ tải một tờ
+      !rel.startsWith("/assets/dong-phu/") && // cảnh phòng Động phủ: chỉ tải khi mở bảng
       !rel.startsWith("/assets/cua/") && // cửa bí cảnh (#2941): chỉ Lạc Hà
       !rel.startsWith("/assets/mon-fx/") && // đòn của quái (#2942): nạp theo loài đang có mặt
       !rel.startsWith("/assets/bao-truoc/") && // khe nứt của vùng báo trước đòn (#2942): từ bậc Vừa, thiếu thì có hình cũ thay

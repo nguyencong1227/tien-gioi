@@ -97,6 +97,8 @@ import type { ArenaCtrl } from "./systems/arena";
 export interface PlayerCtrl {
   /** Đang chạy một lệnh GM bất đồng bộ (mục 141) */
   gmBusy?: boolean;
+  /** Bất tử của GM (`/gm god`): chỉ trong phiên, không lưu */
+  gmGod?: boolean;
   save: SavedPlayer;
   /** Danh tính sau đăng nhập: khoá chân linh (`soulKey`), tài khoản nếu có (docs/THIET_KE_TAI_KHOAN.md mục 5) */
   identity: Identity;

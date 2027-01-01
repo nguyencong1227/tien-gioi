@@ -2411,7 +2411,7 @@ describe("checkCtFxMemory: kho hình chiêu trùm CT (#2987)", () => {
     }
   });
 
-  it("ca xấu nhất = `capByTier[bậc]` tờ LỚN NHẤT cộng lại (không hạ độ phân giải); bậc Thấp 0 tờ = 0 byte; trần mặc định khớp `static.ctFx` của perf-budget.json", () => {
+  it("ca xấu nhất = `capByTier[bậc]` tờ LỚN NHẤT cộng lại (không hạ độ phân giải); bậc Thấp 3 tờ rút gọn, mỗi tờ `lowMaxBytes`; trần mặc định khớp `static.ctFx` của perf-budget.json", () => {
     const dir = mk();
     try {
       // năm tờ cỡ khác nhau: 100x80x6, 200x100x8, 50x50x4, 120x90x5, 10x10x1
@@ -2433,7 +2433,7 @@ describe("checkCtFxMemory: kho hình chiêu trùm CT (#2987)", () => {
       const r = checkCtFxMemory(dir);
       expect(r.sheetCount).toBe(5);
       expect(r.bytesByTier).toEqual({
-        low: 0,
+        low: 3 * 256 * 1024,
         mid: bytes.slice(0, 4).reduce((a, b) => a + b, 0),
         high: bytes.reduce((a, b) => a + b, 0),
         ultra: bytes.reduce((a, b) => a + b, 0),
@@ -2442,11 +2442,11 @@ describe("checkCtFxMemory: kho hình chiêu trùm CT (#2987)", () => {
         low: bytes[0],
         mid: bytes[0]! + bytes[1]!,
       });
-      expect(DEFAULT_CT_FX_LIMITS.capByTier).toEqual({ low: 0, mid: 4, high: 12, ultra: 12 });
+      expect(DEFAULT_CT_FX_LIMITS.capByTier).toEqual({ low: 3, mid: 4, high: 12, ultra: 12 });
       const budget = JSON.parse(
         fs.readFileSync(path.resolve(__dirname, "../perf-budget.json"), "utf8"),
       );
-      expect(budget.static.ctFx.capByTier).toEqual(DEFAULT_CT_FX_LIMITS.capByTier);
+      expect(budget.static.ctFx).toMatchObject(DEFAULT_CT_FX_LIMITS);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

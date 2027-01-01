@@ -25,6 +25,7 @@ import {
   towerRewardsLeft,
   TRAVEL_COMBAT_LOCK_MS,
   canOpenDungeon,
+  MAX_DUNGEON_RUNS,
   dayKey,
   dungeonOf,
   dungeonOpenFailMessage,
@@ -295,21 +296,24 @@ export function partyOf(w: World, key: string): { keys: readonly string[]; isLea
  * `gathering`, rồi nhờ phòng tạo phòng bí cảnh (`w.onDungeonOpen`); phòng gọi `runReady` khi đã có `roomId` để gửi lời mời.
  * Không có hook (test đơn vị) thì coi phòng đã sẵn sàng ngay với id giả. Trả run vừa lập, hoặc `null` nếu từ chối.
  */
-export function openDungeon(w: World, sid: string, raw: unknown): Run | null {
+export function openDungeon(w: World, sid: string, raw: unknown, gm = false): Run | null {
   const msg = parseDungeonOpen(raw);
   if (!msg) return null; // tin rác: im lặng (đã tính vào hạn mức tin nhắn)
-  const near = nearNpc(w, sid, GATEKEEPER_ID);
+  // GM (mục 141): mở từ bất cứ đâu, một mình, bỏ qua cảnh giới / lượt; vẫn giữ trần số bí cảnh và không mở chồng
+  const near = gm ? w.ready(sid) : nearNpc(w, sid, GATEKEEPER_ID);
   if (!near) return toastNull(w, sid, "Phải đứng gần Thủ môn mới mở được bí cảnh.");
   const def = dungeonOf(msg.dungeonId);
   const me = keyOfName(near.p.name);
-  const { keys, isLeader } = partyOf(w, me);
-  const check = canOpenDungeon({
-    def,
-    isLeader,
-    members: keys.map((k) => memberCheck(w, k)),
-    runsOpen: w.hub.runs.size,
-    cooldownLeftMs: w.hub.runs.cooldownLeft(me, w.now),
-  });
+  const { keys, isLeader } = gm ? { keys: [me], isLeader: true } : partyOf(w, me);
+  const check = gm
+    ? gmOpenCheck(w, me, def !== undefined)
+    : canOpenDungeon({
+        def,
+        isLeader,
+        members: keys.map((k) => memberCheck(w, k)),
+        runsOpen: w.hub.runs.size,
+        cooldownLeftMs: w.hub.runs.cooldownLeft(me, w.now),
+      });
   if (!check.ok) return toastNull(w, sid, dungeonOpenFailMessage(check.reason, check.who));
   // `canOpenDungeon` ok thì `def` có (`unknown_dungeon` đã loại), nhưng kiểu không biết điều đó
   if (!def) return null;
@@ -337,6 +341,13 @@ export function openDungeon(w: World, sid: string, raw: unknown): Run | null {
   if (w.onDungeonOpen) w.onDungeonOpen(run);
   else runReady(w, run, `test-${run.id.slice(0, 8)}`);
   return run;
+}
+
+function gmOpenCheck(w: World, me: string, known: boolean): ReturnType<typeof canOpenDungeon> {
+  if (!known) return { ok: false, reason: "unknown_dungeon" };
+  if (memberCheck(w, me).inRun) return { ok: false, reason: "member_in_run" };
+  if (w.hub.runs.size >= MAX_DUNGEON_RUNS) return { ok: false, reason: "full" };
+  return { ok: true };
 }
 
 function toastNull(w: World, sid: string, text: string): null {
