@@ -9320,6 +9320,54 @@
         }
       ]
     },
+    "KC-50": {
+      "doi_tuong": "Hắc Phong mở rộng 192 x 168: toàn cảnh",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "mở sang đông và nam, phần cũ giữ nguyên",
+          "anh": "KC-50/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Nét đứt là bản đồ hiện nay. Năm khu mới: bãi kiếm gãy, khe gió, đầm mãng, rừng tùng, rừng đá. D: điểm dịch chuyển. Đồ cảnh riêng từng khu vẽ sau khi duyệt",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "KC-51": {
+      "doi_tuong": "Hắc Phong mở rộng: sáu khung nhìn trong game",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "năm khu mới và suối xuống đầm",
+          "anh": "KC-51/U.webp",
+          "chu_thich": "chụp trong game với bản đồ thử, mới có nền, cây, đá sẵn có: bãi kiếm gãy, khe gió, đầm mãng, rừng tùng, rừng đá, suối",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "KC-52": {
+      "doi_tuong": "Âm Sương mở rộng 192 x 168: toàn cảnh",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "mở sang đông và nam, có bờ biển",
+          "anh": "KC-52/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Nét đứt là bản đồ hiện nay. Năm khu mới: ghềnh sương, rừng đước, mộ rồng, bãi triều rút, xóm chài bỏ hoang. D: điểm dịch chuyển. Đồ cảnh riêng từng khu vẽ sau khi duyệt",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "KC-53": {
+      "doi_tuong": "Âm Sương mở rộng: sáu khung nhìn trong game",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "năm khu mới và hồ nối với phần cũ",
+          "anh": "KC-53/U.webp",
+          "chu_thich": "chụp trong game với bản đồ thử, mới có nền, cây, đá sẵn có: ghềnh sương, rừng đước, mộ rồng, bãi triều rút, xóm chài, hồ nối",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {
