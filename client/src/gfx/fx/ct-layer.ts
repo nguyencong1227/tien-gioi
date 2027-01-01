@@ -289,8 +289,9 @@ export class CtLayer {
         continue;
       }
       // chiêu rơi tại chỗ / vũng / dịch chuyển mà quá hạn ghép `warn` vẫn chưa có tâm: bỏ (không vẽ sai chỗ)
-      if (CAN_TAM.has(p.hinh.t) && !p.centre && now - p.castAt > CT_WARN_WINDOW_MS) {
-        this.drop("thieuWarn");
+      if (CAN_TAM.has(p.hinh.t) && !p.centre) {
+        if (now - p.castAt > CT_WARN_WINDOW_MS) this.drop("thieuWarn");
+        else keep.push(p); // `warn` tới ở khung sau `bossCast`: còn trong cửa sổ thì chờ, lập kế hoạch lúc này là mất hình
         continue;
       }
       const id = this.d.textures.idOf(p.boss, p.ability);
@@ -377,7 +378,7 @@ export class CtLayer {
     for (let i = this.active.length - 1; i >= 0; i--) {
       const it = this.active[i]!;
       if (it.by !== by) continue;
-      const chuaNo = now - it.start < it.plan.delayMs;
+      const chuaNo = now - it.start < it.plan.noMs;
       if (tatCa || chuaNo || it.channel) this.release(i);
     }
   }

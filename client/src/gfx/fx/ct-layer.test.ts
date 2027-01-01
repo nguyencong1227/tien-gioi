@@ -155,6 +155,24 @@ describe("CtLayer: không phụ thuộc dữ liệu trùm của shared", () => {
   });
 });
 
+describe("CtLayer: `warn` tới muộn hơn `bossCast` một khung", () => {
+  it("cảnh vẽ chen giữa hai tin: chiêu rơi tại chỗ vẫn CHỜ tâm rồi hiện đúng chỗ; quá cửa sổ mới bỏ", () => {
+    const h = dung();
+    h.layer.onCast(cast("yeu_vuong", "truy_kich"));
+    h.layer.update(1005); // khung chen giữa
+    expect(h.layer.stats()).toMatchObject({ pending: 1, dropped: 0 });
+    h.layer.onWarn(warn("yeu_vuong", "truy_kich", { now: 1020 }));
+    h.layer.update(1025);
+    expect(h.layer.stats()).toMatchObject({ pending: 0, active: 1, dropped: 0 });
+    expect([h.sprites[0]!.x, h.sprites[0]!.y]).toEqual([700, 650]);
+    const k = dung();
+    k.layer.onCast(cast("yeu_vuong", "truy_kich"));
+    k.layer.update(1005);
+    k.layer.update(1000 + CT_WARN_WINDOW_MS + 1);
+    expect(k.layer.stats().droppedBy.thieuWarn).toBe(1);
+  });
+});
+
 describe("CtLayer.cancel: máy chủ bỏ chiêu đang vận (đổi giai đoạn, hồi máu bị cắt, trùm chết)", () => {
   it("chiêu đang CHỜ (chưa dựng sprite, kể cả chờ `warn`) bị bỏ: tới giờ nổ cũng không hiện", () => {
     const h = dung();
@@ -184,6 +202,23 @@ describe("CtLayer.cancel: máy chủ bỏ chiêu đang vận (đổi giai đoạ
     k.layer.cancel("b1");
     expect(k.layer.stats().active).toBe(1);
     expect(k.sprites[0]!.visible).toBe(true);
+  });
+
+  it("tờ có nhịp vận (`van`): bỏ chiêu GIỮA nhịp vận (đã hiện, chưa nổ) thì hình tắt ngay", () => {
+    const goc = MAN.sheets["ct_01"]!;
+    MAN.sheets["ct_01"] = { ...goc, van: 2 };
+    try {
+      const h = dung();
+      h.layer.onCast(cast("mang", "quat_duoi")); // nổ sau 900 ms, vận từ 740
+      h.layer.update(1000);
+      h.layer.update(1000 + 800);
+      expect(h.sprites[0]!.visible).toBe(true);
+      h.layer.cancel("b1");
+      expect(h.layer.stats().active).toBe(0);
+      expect(h.sprites[0]!.visible).toBe(false);
+    } finally {
+      MAN.sheets["ct_01"] = goc;
+    }
   });
 
   it("các vòng mưa: cửa sổ mưa và vòng đã báo đều bị bỏ", () => {

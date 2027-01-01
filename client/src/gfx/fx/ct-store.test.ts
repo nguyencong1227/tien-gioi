@@ -80,11 +80,11 @@ describe("ct-store: đọc manifest KHÔNG tin", () => {
       expect(parseCtManifest(bad), JSON.stringify(bad)).toBeUndefined();
   });
 
-  it("mục sai bị BỎ, mục đúng giữ: id không phải ct_xx, thiếu / sai boss hoặc chieu, bam không phải true, ti_le ngoài 1..4 hoặc không nguyên", () => {
+  it("mục sai bị BỎ, mục đúng giữ: id không phải ct_xx, thiếu / sai boss hoặc chieu, bam không phải true, ti_le ngoài 1..4 hoặc không nguyên, van ngoài số khung", () => {
     const m = parseCtManifest(
       man({
         ct_01: ent(),
-        ct_02: ent({ ma: "CT-02", chieu: "b", bam: true, ti_le: 2 }),
+        ct_02: ent({ ma: "CT-02", chieu: "b", bam: true, ti_le: 2, van: 2 }),
         burn: ent({ chieu: "c" }),
         ct_1: ent({ chieu: "d" }),
         ct_03: ent({ chieu: undefined }),
@@ -96,10 +96,13 @@ describe("ct-store: đọc manifest KHÔNG tin", () => {
         ct_09: ent({ chieu: "i", ti_le: 1.5 }),
         ct_10: ent({ chieu: "j", w: 0 }),
         ct_11: ent({ chieu: "k", pha: { lap: [3, 9] } }),
+        ct_12: ent({ chieu: "l", van: 0 }),
+        ct_13: ent({ chieu: "m", van: 99 }),
+        ct_14: ent({ chieu: "n", van: "2" }),
       }),
     )!;
     expect(Object.keys(m.sheets)).toEqual(["ct_01", "ct_02"]);
-    expect(m.sheets.ct_02).toMatchObject({ bam: true, tiLe: 2 });
+    expect(m.sheets.ct_02).toMatchObject({ bam: true, tiLe: 2, van: 2 });
     expect(m.sheets.ct_01).toMatchObject({ bam: false, tiLe: 1 });
   });
 

@@ -1,6 +1,6 @@
 /* global console */
 /**
- * Ảnh xem sáu linh thú (#3504): `npx tsx client/scripts/linh-thu/xem-linh-thu.ts <thư mục ra> [id]`. Mỗi con một PNG: trên là đi theo người ở trấn Lạc Hà (nền ghép bằng `phoiCanh`,
+ * Ảnh xem mọi linh thú (#3504): `npx tsx client/scripts/linh-thu/xem-linh-thu.ts <thư mục ra> [id]`. Mỗi con một PNG: trên là đi theo người ở trấn Lạc Hà (nền ghép bằng `phoiCanh`,
  * KHÔNG phải ảnh chụp trong game), dưới là mọi khung phóng gấp ba.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -14,7 +14,7 @@ import { Surface } from "../avatar/surface.mjs";
 import { BO_CUC } from "../khu-dan-cu/bo-cuc";
 import { phoiCanh } from "../khu-dan-cu/phoi-canh";
 import { khungTinh } from "../quai-khung/khung-tinh.mjs";
-import { DONG_TAC, HUONG, KHUNG, LINH_THU, ve, veTrung } from "./linh-thu.mjs";
+import { DONG_TAC, HUONG, KHUNG, MOI_LOAI, ve, veTrung } from "./linh-thu.mjs";
 
 const [RONG, CAO, PHONG] = [480, 200, 2];
 adoptTiledMapFiles();
@@ -55,6 +55,9 @@ function canh(id: string) {
   }
   if (id === "thanh_ngoc_linh_xa") them(quai("thanh_lan_xa"), 320, 180);
   if (id === "bach_van_au_ho") them(quai("ho"), 320, 180);
+  if (id === "tu_dien_au_hau") them(quai("vien_con"), 320, 180);
+  if (id === "thuc_thiet_au_thu") them(quai("hung_non"), 320, 180);
+  if (id === "ngoc_tho") them(quai("tho"), 320, 180);
   const o = new Surface(RONG, CAO);
   for (let y = 0; y < CAO; y++)
     for (let x = 0; x < RONG; x++) o.set(x, y, pc.anh.rgb(ox - pc.X0 * TILE + x, oy - pc.Y0 * TILE + y)); // prettier-ignore
@@ -87,7 +90,7 @@ function to(id: string) {
 const ra = process.argv[2];
 if (!ra) throw new Error("thiếu thư mục ra");
 mkdirSync(ra, { recursive: true });
-for (const { id, the } of LINH_THU) {
+for (const { id, the } of MOI_LOAI) {
   if (process.argv[3] && process.argv[3] !== id) continue;
   const [tren, duoi] = [canh(id), to(id)];
   const o = new Surface(RONG * PHONG, tren.h + 8 + duoi.h);
