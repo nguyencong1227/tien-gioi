@@ -40,7 +40,7 @@ export const CHARGE_PIECES: Readonly<Record<PieceId, ChargePiece>> = {
   dap: { w: 43, h: 28, ax: 22, ay: 16, count: 4 },
   // hồ lướt: nét chữ chi, lửa hồn
   luot: { w: 93, h: 15, ax: 86, ay: 8, count: 1 },
-  lua: { w: 18, h: 31, ax: 9, ay: 23, count: 6 },
+  lua: { w: 19, h: 29, ax: 9, ay: 23, count: 6 },
   // mãng trườn: rãnh, nước bắn, mũi nước
   ranh: { w: 40, h: 21, ax: 0, ay: 14, count: 1 },
   nuoc: { w: 46, h: 28, ax: 23, ay: 23, count: 6 },
@@ -307,8 +307,9 @@ export function chargePieces(ms: number, len: number, style: ChargeStyle = "soi"
     const n = Math.max(3, Math.round(len / 17));
     for (let i = 0; i < n; i++) {
       const x = ((i + 0.5) / n) * (len - 6);
-      const t = age(x);
-      // phụt nhanh, xẹp chậm
+      if (bam(i, 95) < 0.2 && i < n - 2) continue; // vài quãng trống
+      // phụt nhanh, xẹp chậm; càng xa con quái càng xẹp sớm nên ụn to dần về phía nó
+      const t = age(x) * (2 - (1.2 * x) / len);
       const frame = t < 2 ? Math.floor(t) : Math.min(5, 2 + Math.floor((t - 2) / 2));
       if (t >= 0)
         add("mo", frame, x, (i % 2 ? 2.5 : -2.5) + 2, { ...up, alpha: kep((12 - k) / 3) });
