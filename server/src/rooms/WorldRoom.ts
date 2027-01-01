@@ -549,6 +549,7 @@ export class WorldRoom extends Room<WorldState> {
       send: (sid, type, msg) => this.sendTo(sid, type, msg),
       snapshot: (sid) => this.gmSnapshot(sid),
       restore: (sid) => this.gmRestore(sid),
+      travel: (sid, to) => this.handOff(sid, to),
       grantCosmetic: (sid, id) => grantCosmeticResult(w, this.souls, sid, id, "gm", false),
     };
     // Bí cảnh (4b): tạo phòng cho run mới, đưa người vào phòng bí cảnh, đưa người về Lạc Hà
