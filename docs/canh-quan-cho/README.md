@@ -4,4 +4,4 @@ Tệp ở đây đúng khung của [`docs/canh-quan/README.md`](../canh-quan/REA
 
 | Tệp | Bản đồ | Issue |
 |---|---|---|
-| (trống) | | |
+| `me_hat_hoang.md` | Mê Hạt Hoang | #3669 |
