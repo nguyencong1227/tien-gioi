@@ -24,6 +24,10 @@ export const LOAI: Readonly<Record<string, Loai>> = {
 };
 /** Nổi trên mặt nước: mọi ô dưới hình phải là nước. */
 export const NOI: readonly string[] = ["sen_ho", "thuyen_sen"];
+/** Nằm bẹt: vẽ dưới mọi thứ đứng. */
+export const SAT_DAT: readonly string[] = ["hoa_hoe_rung", "ngoi_vo"];
+/** Đồ miếu chưa có bóng vẽ sẵn trong hình. */
+export const DEN_MIEU: readonly string[] = ["dien_do", "lu_huong", "tuong_gay", "den_da_mieu", "den_da_nga"]; // prettier-ignore
 
 /** [loại, x, y, màu, dáng] */
 export type Do = readonly [ten: string, x: number, y: number, mau?: number, dang?: number];
@@ -31,7 +35,7 @@ export const DO: readonly Do[] = [
   // Vườn Đào: hai hàng rào tre khép vườn, chòi canh nhìn ra đường
   ["dao_co_thu", 118, 14, 0, 0],
   ["dao_co_thu", 134, 20, 1, 0],
-  ["dao_co_thu", 133, 33, 0, 1],
+  ["dao_co_thu", 133, 33, 0, 0],
   ["dao_sai_qua", 128.5, 15, 0, 0],
   ["dao_sai_qua", 123.5, 18, 0, 1],
   ["dao_sai_qua", 139.5, 30, 0, 0],
@@ -81,10 +85,10 @@ export const DO: readonly Do[] = [
   ["ngoi_vo", 88.5, 129.4, 0, 0],
   // Rừng Hoè Già
   ["hoe_rong", 10, 137, 0, 0],
-  ["hoe_rong", 30, 127, 1, 1],
+  ["hoe_rong", 30, 127, 0, 1],
   ["hoe_rong", 17, 122, 1, 0],
   ["hoe_rong", 38, 140, 0, 1],
-  ["hoe_rong", 19, 148, 1, 1],
+  ["hoe_rong", 19, 148, 0, 0],
   ["than_do", 20.5, 145, 0, 0],
   ["than_do", 32.5, 138, 0, 1],
   ["than_do", 9.5, 126, 0, 0],

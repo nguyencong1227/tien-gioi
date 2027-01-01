@@ -2,6 +2,8 @@
 import { BLOCKING, GameMap, PLAYER_RADIUS, T, TILE, mapDefFromTiled } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
 import { checkTiledMapComplete } from "../../../server/src/systems/map-visual-checks";
+import { LAC_HA } from "./bo-cuc";
+import { dongTo, TRAN_MB } from "./dong-to";
 import { hinhCua, LOAI, NOI } from "./do-lac-ha-rong";
 import * as P from "./phac-lac-ha-rong";
 
@@ -137,6 +139,16 @@ describe("bản phác Lạc Hà 160 x 160", () => {
       expect(P.DAO_VUON.length + to).toBeGreaterThanOrEqual(95);
       const lan = [...g.keys()].filter((i) => g[i] === T.Tree && Math.hypot(((i % P.W) - 126) / 24, (Math.floor(i / P.W) - 21) / 14) < 1); // prettier-ignore
       expect(lan).toEqual([]);
+    });
+
+    it("thêm vào khu dân cư Lạc Hà vẫn trong trần bộ nhớ hình, đủ mặt mọi món", () => {
+      const cay = P.DAO_VUON.map(([x, y]) => ["dao_hoa", x, y] as const);
+      const to = dongTo({ ...LAC_HA, ngoai: P.DO, cay: [...LAC_HA.cay, ...cay] });
+      expect(to.chinh.mb).toBeLessThanOrEqual(TRAN_MB);
+      expect(to.soVat - dongTo(LAC_HA).soVat).toBe(P.DO.length + cay.length);
+      const ngoi = to.data.vat.filter((v) => v.v.startsWith("ngoi_vo"));
+      expect(ngoi.length).toBe(5);
+      for (const v of ngoi) expect(v.z).toBe("dat");
     });
   });
 });
