@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { SHOP_BY_NPC, type LeHoiShopDef, type TheCucMsg } from "@tien-gioi/shared";
 import { resetTheCuc, setTheCuc, shopEntries, theCucNow } from "./the-cuc-state";
+import { linhThuEggHidden } from "./linh-thu-ui";
 
 const table: LeHoiShopDef[] = [
   {
@@ -22,7 +23,8 @@ const msg: TheCucMsg = {
   leftMs: 1000,
   quay: true,
 };
-const normal = SHOP_BY_NPC.duoc_su!.itemIds.length;
+// Trứng linh thú bị ẩn khi cờ LINH_THU tắt (live=false trong test) — `shopEntries` lọc ra, nên đếm số món THẬT sự hiện, không đếm thô `itemIds`.
+const normal = SHOP_BY_NPC.duoc_su!.itemIds.filter((id) => !linhThuEggHidden(id)).length;
 
 afterEach(resetTheCuc);
 
