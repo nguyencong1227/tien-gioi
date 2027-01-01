@@ -166,6 +166,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:dong-phu": 21, // #3580: trung vị 5 lượt CI only=dong-phu no_retry XANH (52892296360 / 52892318045 / 52894054102 / 52894073908 / 52895646014): 14,2 / 19,8 / 21,0 / 22,8 / 24,0 s (3 x lớn nhất = 72 s < 300)
   "e2e:linh-thu": 90, // #3637: ƯỚC ban đầu (2 login cờ tắt/bật + 5 pha tương tác bảng: ấp -> đón -> cho ăn -> cất/cho theo, KHÔNG có đo bố cục / chụp ảnh như dong-phu); đo lại bằng trung vị CI >=5 lượt only=linh-thu no_retry khi nối nightly
   "e2e:quay-le": 18, // #3596: trung vị 5 lượt CI only=quay-le no_retry XANH (53018378249 / 53018476987 / 53020684012 / 53020773289 / 53023068803): 15,2 / 16,1 / 17,5 / 20,2 / 57,6 s (3 x lớn nhất = 172,8 s < 300)
+  "e2e:tran-phap": 24, // #3633: trung vị 5 lượt CI only=tran-phap no_retry XANH (53034977383 / 53034991326 / 53037035985 / 53037048463 / 53039163988): 14,6 / 22,1 / 24,0 / 24,2 / 45,0 s (3 x lớn nhất = 135,0 s < 300)
 };
 
 /** Chi phí giả định (giây) cho kịch bản chưa có dòng trong `SCRIPT_COST_SEC`. */

@@ -11,6 +11,7 @@ import {
 import { makeWorld, addPlayer, addMonster } from "./test-helpers";
 import { giveCommand, giveItem, sanitizeInventory, useItem } from "./inventory";
 import { dropItem, pickup, releaseLootOwner, spawnLoot, tickLoot } from "./loot";
+import { eggLocked } from "./linh-thu";
 import { killMonster } from "./combat";
 import { chat } from "./chat";
 
@@ -166,7 +167,10 @@ describe("rơi đồ", () => {
     vi.spyOn(Math, "random").mockReturnValue(0); // rơi đủ mọi dòng
     killMonster(w, id, mc);
     const loot = [...w.state.loot.values()];
-    expect(loot.map((l) => l.itemId)).toEqual(DROP_TABLES.lang.map((d) => d.itemId));
+    // Trứng linh thú bị lọc lúc rơi khi cờ LINH_THU tắt (unit test để mặc định tắt): kỳ vọng cũng bỏ trứng
+    expect(loot.map((l) => l.itemId)).toEqual(
+      DROP_TABLES.lang.filter((d) => !eggLocked(w, d.itemId)).map((d) => d.itemId),
+    );
     expect(loot.every((l) => l.owner === "b")).toBe(true);
     expect(loot.every((l) => Math.hypot(l.x - (a.x + 20), l.y - a.y) <= 16)).toBe(true);
   });
