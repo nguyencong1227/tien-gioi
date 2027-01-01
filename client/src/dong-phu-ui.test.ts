@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { DONG_PHU_PRICE, LINH_DUOC, type DongPhuRequest } from "@tien-gioi/shared";
+import { compositeOver, contrast, parseHex } from "./contrast";
 import { DongPhuPanel, dongPhuRecipeHidden, dongPhuWait, parseDongPhuView } from "./dong-phu-ui";
 
 const SERVER_NOW = 1_800_000_000_000;
@@ -154,6 +155,16 @@ describe("bảng động phủ", () => {
     expect(icon.map((n) => n.src)).toEqual([anh(LINH_DUOC[3]!), ...LINH_DUOC.map(anh)]);
     for (const n of icon)
       expect(existsSync(new URL(`../public${n.src}`, import.meta.url)), n.src).toBe(true);
+  });
+
+  it("thanh cuộn của bảng nền tối: rãnh trong suốt, tay kéo thấy rõ trên nền bảng", () => {
+    const css = readFileSync(new URL("./style.css", import.meta.url), "utf8");
+    const luat = /\n\.ky-ngo-body,\n\.dong-phu-body \{\s*scrollbar-color: ([^;]+);\s*\}/.exec(css);
+    const m = /^rgba\((\d+), (\d+), (\d+), ([\d.]+)\) transparent$/.exec(luat?.[1] ?? "")!;
+    expect(m, "luật scrollbar-color").not.toBeNull();
+    const nen = parseHex(/\n\.dong-phu-box \{[^}]*background: (#[0-9a-f]{6});/.exec(css)![1]!);
+    const tay = compositeOver([Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4])], nen);
+    expect(contrast(tay, nen)).toBeGreaterThanOrEqual(3);
   });
 
   it("tin sai dạng bị bỏ; thời gian chờ không bao giờ là 0 phút", () => {
