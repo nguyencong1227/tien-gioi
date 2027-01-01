@@ -26592,6 +26592,78 @@
         }
       ]
     },
+    "Q-93": {
+      "doi_tuong": "Hủ Cốt Thứu",
+      "nhom": "Q",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-93/U.png",
+          "chu_thich": "Hủ Cốt Thứu 108x84, 39 khung: kền kền lưng gù, cánh rách, cổ trụi võng, mặt sọ xương; phóng mỏ mổ dãi độc, quạt cánh dựng cuộn cát độc",
+          "co_goc": [108, 84],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Quạt cuộn cát độc",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 76,
+            "di": {
+              "tru": 0.62,
+              "sai": 10,
+              "quang": 16.1
+            },
+            "chay": {
+              "tru": 0.42,
+              "sai": 18,
+              "quang": 42.9
+            }
+          },
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
     "SV-01": {
       "doi_tuong": "Sinh vật nền: bướm",
       "phuong_an": [

@@ -59,6 +59,7 @@ import { DOC_GIAC_TRUNG } from "./doc-giac-trung.mjs";
 import { XUONG_RONG_TINH } from "./xuong-rong-tinh.mjs";
 import { QUY_DIEN_CHU } from "./quy-dien-chu.mjs";
 import { SA_GIAC_XA } from "./sa-giac-xa.mjs";
+import { HU_COT_THUU } from "./hu-cot-thuu.mjs";
 import { TRAN_MON_THACH_TUONG } from "./tran-mon-thach-tuong.mjs";
 
 export const LOAI_XUONG_RIENG = {
@@ -124,4 +125,5 @@ export const LOAI_XUONG_RIENG = {
   xuong_rong_tinh: XUONG_RONG_TINH,
   quy_dien_chu: QUY_DIEN_CHU,
   sa_giac_xa: SA_GIAC_XA,
+  hu_cot_thuu: HU_COT_THUU,
 };
