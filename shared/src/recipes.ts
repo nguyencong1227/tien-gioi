@@ -432,6 +432,22 @@ export const BAOPHAT_RECIPES: RecipeDef[] = [
   ]),
 ];
 
+// Linh dược Động phủ (#3560, mục 121 B3 lát 2): bốn thảo dược TRỒNG được (nấm chi đỏ / sâm / lan băng / cúc vàng) — KHÔNG
+// rơi từ quái, KHÔNG bán được (sellPrice 0, không vào ITEM_VALUE), chỉ thu từ luống Động phủ. Mỗi loại là nguyên liệu của
+// MỘT công thức luyện ở Lò đan (`lao_dan`) ra đan hồi ĐÃ CÓ; phí `coin` là chỗ xả tiền, luôn >= giá bán thành phẩm nên
+// luyện rồi bán KHÔNG lời (thảo dược sellPrice 0 -> coin >= sellPrice(đầu ra)). Bậc đan hồi tăng theo chất thảo dược.
+const lh = (id: string, output: string, coin: number, inputs: [string, number][]): RecipeDef => ({
+  ...r(id, output, inputs),
+  npcId: "lao_dan",
+  coin,
+});
+export const DONG_PHU_HERB_RECIPES: RecipeDef[] = [
+  lh("luyen_dan_nam_chi_do", "hoi_huyet_dan", 20, [["nam_chi_do", 4]]),
+  lh("luyen_dan_sam", "hoi_linh_dan", 20, [["sam", 4]]),
+  lh("luyen_dan_lan_bang", "dai_hoi_huyet_dan", 80, [["lan_bang", 3]]),
+  lh("luyen_dan_cuc_vang", "dai_hoi_linh_dan", 80, [["cuc_vang", 3]]),
+];
+
 // Phù (nghề nhỏ lát 2, #514/#817): chế ở Bàn phù (`lao_phu`, trạm talisman) ở Lạc Hà. Phù tăng sát thương chiêu cùng hệ
 // (`amp_<hệ>`) hoặc giảm hồi chiêu (`cdr_phu`) trong 60 giây. Nguyên liệu là đồ quái rơi ĐÃ CÓ theo bậc phù (LK -> quái Lạc Hà,
 // TC -> quái Lạc Hà / Hắc Phong, KD -> Âm Sương, NA -> Hàn Vân); phí Linh thạch là chỗ xả tiền. Tên phù theo nguồn (Vạn Kiếp Tu
@@ -573,6 +589,26 @@ export const PHU_RECIPES: RecipeDef[] = [
   ]),
 ];
 
+// Trận pháp (nghề thứ ba, mục 121 B5, #3611): ba công thức chế BA trận bàn ở Bàn phù (`lao_phu`) — PHƯƠNG ÁN 2 (A chốt,
+// tái dụng trạm phù vì trạm riêng cần NPC + hình tự vẽ chưa có). Đầu ra là ba trận bàn (`TRAN_PHAP` trong `tran-phap.ts`),
+// vật phẩm TIÊU THỤ đặt vùng. Nguyên liệu là đồ quái rơi ĐÃ CÓ; phí `coin` là chỗ xả tiền. SỐ LIỆU KHỞI ĐẦU — chốt sau mô
+// phỏng của D (issue #3611: CHƯA rơi / KHÔNG bán). TÁCH RIÊNG khỏi `PHU_RECIPES` để `ban-phu-lat2.test.ts` KHÔNG áp luật
+// phù (band cảnh giới / effect) cho trận bàn; đầu ra tra theo bảng `TRAN_PHAP`.
+export const TRAN_BAN_RECIPES: RecipeDef[] = [
+  lp("che_tran_tu_linh", "tran_ban_tu_linh", 800, [
+    ["long_tho", 6],
+    ["nanh_soi", 6],
+  ]),
+  lp("che_tran_ho_tran", "tran_ban_ho_tran", 1500, [
+    ["da_ho", 6],
+    ["vay_mang", 4],
+  ]),
+  lp("che_tran_khon_tran", "tran_ban_khon_tran", 2000, [
+    ["vay_mang", 6],
+    ["da_ho", 6],
+  ]),
+];
+
 // Bộ V Hóa Thần: ba công thức THAY THẾ bằng nguyên liệu Hổ tộc (#2439 lát Hổ-A3) ở cùng thợ Tuyết Đao Quan: CÙNG đầu ra / phí / NPC, đổi 1:1 một phần nguyên liệu sói sang nguyên liệu Hổ (cùng giá), VẪN cần
 // nguyên liệu Lang Hoang. TÁCH khỏi `HOA_THAN_RECIPES` nên công thức gốc và mô hình `hoa-than-kinh-te.ts` không đổi. Nguyên liệu Hổ gom chậm hơn sói nên đây không phải đường tắt (`ho-cop-duong-tat.test.ts`).
 export const HOA_THAN_COP_RECIPES: RecipeDef[] = [
@@ -650,6 +686,7 @@ export const RECIPES: RecipeDef[] = [
   ...DAO_HO_RECIPES,
   ...TRUC_CO_HEAL_RECIPES,
   ...BAOPHAT_RECIPES,
+  ...DONG_PHU_HERB_RECIPES,
   ...KIM_DAN_RECIPES,
   ...OWNER_GEAR_RECIPES,
   ...NGUYEN_ANH_RECIPES,
@@ -660,6 +697,7 @@ export const RECIPES: RecipeDef[] = [
   ...DAI_THUA_RECIPES,
   ...DO_KIEP_RECIPES,
   ...PHU_RECIPES,
+  ...TRAN_BAN_RECIPES,
   ...HOA_THAN_COP_RECIPES,
   ...HOA_THAN_VIEN_RECIPES,
   ...NGUYEN_ANH_HUNG_RECIPES,

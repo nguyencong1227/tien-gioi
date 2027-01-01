@@ -30,6 +30,7 @@ import { loadPrivatePacks, mountPrivatePacks, privatePacksNotice } from "./priva
 import { bossMovesNotice } from "./systems/boss-config";
 import { ambushNotice } from "./systems/ambush-config";
 import { worldBossNotice, worldBossOn } from "./systems/world-boss-config";
+import { featureFlagNotices } from "./systems/feature-flags";
 
 // Đọc .env.local ở gốc repo (cổng riêng cho từng dev). Không có file thì dùng mặc định.
 const envFile = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.env.local");
@@ -44,6 +45,8 @@ if (bossNotice) console.log(bossNotice);
 // Gặp chặn đường (mục 52): cũng in MỘT dòng khi BẬT (`grep AMBUSH`); tắt thì im
 const ambushMsg = ambushNotice(process.env);
 if (ambushMsg) console.log(ambushMsg);
+// Cờ Đợt 5 (mục 121, 119): một dòng mỗi cờ đang BẬT (`grep KY_NGO`...)
+for (const line of featureFlagNotices(process.env)) console.log(line);
 
 // Cổng 2567 chỉ của bản chạy thật: dev / test / bot dùng cổng riêng (portPolicy từ chối, thoát mã 1)
 const portCheck = portPolicy(process.env);

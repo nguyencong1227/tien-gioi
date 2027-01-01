@@ -70,6 +70,8 @@ export class Player extends Schema {
   @view(TAG_OWNER) @type("string") boots = "";
   @view(TAG_OWNER) @type("string") jade = "";
   @view(TAG_OWNER) @type("string") treasure = "";
+  /** Loài linh thú đang đi theo (mục 121 B4; "" = không có). Công khai, đổi rất hiếm; client tự cho nó đi theo chủ. */
+  @type("string") pet = "";
 }
 
 export class Monster extends Schema {

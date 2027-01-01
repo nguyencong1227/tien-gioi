@@ -1,6 +1,7 @@
+import * as shared from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
-import { banDo, KHUNG, LOAI, lopDat, PHA, vatDung } from "./tran-phap.mjs";
+import { BAN_KINH, banDo, KHUNG, LOAI, lopDat, PHA, vatDung } from "./tran-phap.mjs";
 
 interface Mat {
   w: number;
@@ -29,9 +30,29 @@ describe("ba trận pháp đợt đầu (#3508)", () => {
   it.each(LOAIS)("%s: nét khắc không tô kín, nền lộ ra nhiều hơn nét", (loai) => {
     const s: Mat = lopDat(loai, "song", 0);
     expect([s.w, s.h]).toEqual([KHUNG.w, KHUNG.h]);
-    const phu = dem(diem(s)) / (Math.PI * 92 * 92 * 0.62);
+    const phu = dem(diem(s)) / (Math.PI * BAN_KINH ** 2);
     expect(phu).toBeGreaterThan(0.08);
     expect(phu).toBeLessThan(0.45);
+  });
+
+  // máy chủ tính vùng tròn (`TRAN_RADIUS_PX`, #3606): vẽ dẹt hoặc lệch cỡ thì người chơi đứng trong hình mà không được lợi
+  it.each(LOAIS)("%s: nét mép liền đúng rìa vùng tròn, không nét nào ra ngoài vùng", (loai) => {
+    expect(BAN_KINH).toBe((shared as Record<string, unknown>).TRAN_RADIUS_PX ?? 88);
+    for (let k = 0; k < SO.song!; k++) {
+      const s: Mat = lopDat(loai, "song", k);
+      const ho: number[] = [];
+      for (let g = 0; g < 360; g++) {
+        const [a, b] = [Math.cos((g * Math.PI) / 180), Math.sin((g * Math.PI) / 180)];
+        const co = [-1, 0, 1].some((d) => s.alpha(Math.floor(KHUNG.cx + a * (BAN_KINH + d)), Math.floor(KHUNG.cy + b * (BAN_KINH + d))) > 150); // prettier-ignore
+        if (!co) ho.push(g);
+      }
+      expect(ho, `khung ${k}`).toEqual([]);
+      let xa = 0;
+      for (let y = 0; y < s.h; y++)
+        for (let x = 0; x < s.w; x++)
+          if (s.alpha(x, y)) xa = Math.max(xa, Math.hypot(x - KHUNG.cx, y - KHUNG.cy));
+      expect(xa).toBeLessThan(BAN_KINH + 5);
+    }
   });
 
   it.each(LOAIS)("%s: không chạm mép khung, không có màu đỏ của vùng báo đòn", (loai) => {
@@ -68,6 +89,7 @@ describe("ba trận pháp đợt đầu (#3508)", () => {
       for (const v of vatDung(l, "song", 0) as Vat[]) {
         expect(v.s.h).toBeLessThan(34);
         expect(Math.abs(v.x)).toBeLessThanOrEqual(KHUNG.w / 2);
+        expect(Math.hypot(v.x, v.y - 2)).toBeLessThan(BAN_KINH + 1);
       }
   });
 

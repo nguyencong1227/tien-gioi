@@ -1,0 +1,328 @@
+{
+  "timestamp": "2026-12-31T01:33:28.449Z",
+  "commit": "3906e676b",
+  "server": {
+    "timestamp": "2026-12-31T01:33:09.694Z",
+    "port": 2587,
+    "mapCount": 15,
+    "botsPerMap": 20,
+    "totalBots": 300,
+    "totalMonsters": 990,
+    "durationSec": 15.3,
+    "ram": {
+      "baseRssMb": 163.4,
+      "afterRoomsRssMb": 269.3,
+      "endRssMb": 291.1,
+      "endHeapUsedMb": 92.7,
+      "deltaRssMb": 127.7,
+      "mbPerRoom": 8.5
+    },
+    "tickProcessMs": {
+      "avgMs": 3.44,
+      "p95Ms": 4.31,
+      "maxMs": 5.45,
+      "count": 303
+    },
+    "tickPerRoomMs": {
+      "avgMs": 0.23,
+      "p95Ms": 0.38,
+      "maxMs": 1.06,
+      "count": 4500
+    },
+    "patchAvgBytesPerTick": 99,
+    "rxAvgKbPerSec": 1.94,
+    "rooms": [
+      {
+        "mapId": "lac_ha",
+        "name": "Lạc Hà Trấn",
+        "tilesW": 96,
+        "tilesH": 96,
+        "players": 20,
+        "monsters": 88,
+        "patchBytesPerTick": 137,
+        "rxKbPerSec": 2.67
+      },
+      {
+        "mapId": "hac_phong",
+        "name": "Hắc Phong Cốc",
+        "tilesW": 128,
+        "tilesH": 96,
+        "players": 20,
+        "monsters": 62,
+        "patchBytesPerTick": 101,
+        "rxKbPerSec": 1.97
+      },
+      {
+        "mapId": "am_suong",
+        "name": "Âm Sương Trạch",
+        "tilesW": 128,
+        "tilesH": 112,
+        "players": 20,
+        "monsters": 66,
+        "patchBytesPerTick": 102,
+        "rxKbPerSec": 1.99
+      },
+      {
+        "mapId": "han_van",
+        "name": "Hàn Vân Lĩnh",
+        "tilesW": 128,
+        "tilesH": 128,
+        "players": 20,
+        "monsters": 62,
+        "patchBytesPerTick": 98,
+        "rxKbPerSec": 1.91
+      },
+      {
+        "mapId": "lang_hoang",
+        "name": "Lang Hoang",
+        "tilesW": 128,
+        "tilesH": 112,
+        "players": 20,
+        "monsters": 64,
+        "patchBytesPerTick": 101,
+        "rxKbPerSec": 1.97
+      },
+      {
+        "mapId": "uy_van",
+        "name": "Uy Vân Kinh",
+        "tilesW": 128,
+        "tilesH": 112,
+        "players": 20,
+        "monsters": 64,
+        "patchBytesPerTick": 69,
+        "rxKbPerSec": 1.34
+      },
+      {
+        "mapId": "trieu_khu",
+        "name": "Triều Khư",
+        "tilesW": 128,
+        "tilesH": 112,
+        "players": 20,
+        "monsters": 65,
+        "patchBytesPerTick": 94,
+        "rxKbPerSec": 1.84
+      },
+      {
+        "mapId": "u_hon_dien",
+        "name": "U Hồn Điện",
+        "tilesW": 128,
+        "tilesH": 112,
+        "players": 20,
+        "monsters": 64,
+        "patchBytesPerTick": 107,
+        "rxKbPerSec": 2.1
+      },
+      {
+        "mapId": "kiem_trach",
+        "name": "Kiếm Trạch",
+        "tilesW": 128,
+        "tilesH": 112,
+        "players": 20,
+        "monsters": 66,
+        "patchBytesPerTick": 99,
+        "rxKbPerSec": 1.93
+      },
+      {
+        "mapId": "thien_mon_ha",
+        "name": "Thiên Môn Hạ",
+        "tilesW": 128,
+        "tilesH": 112,
+        "players": 20,
+        "monsters": 65,
+        "patchBytesPerTick": 101,
+        "rxKbPerSec": 1.97
+      },
+      {
+        "mapId": "ho_lam_hai",
+        "name": "Hồ Lâm Hải",
+        "tilesW": 128,
+        "tilesH": 112,
+        "players": 20,
+        "monsters": 64,
+        "patchBytesPerTick": 99,
+        "rxKbPerSec": 1.93
+      },
+      {
+        "mapId": "ma_xa_hoang",
+        "name": "Ma Xà Hoang",
+        "tilesW": 128,
+        "tilesH": 112,
+        "players": 20,
+        "monsters": 64,
+        "patchBytesPerTick": 95,
+        "rxKbPerSec": 1.86
+      },
+      {
+        "mapId": "u_hung_linh",
+        "name": "U Hùng Lĩnh",
+        "tilesW": 128,
+        "tilesH": 112,
+        "players": 20,
+        "monsters": 65,
+        "patchBytesPerTick": 96,
+        "rxKbPerSec": 1.87
+      },
+      {
+        "mapId": "liet_ho_hoang",
+        "name": "Liệt Hổ Hoang",
+        "tilesW": 128,
+        "tilesH": 112,
+        "players": 20,
+        "monsters": 65,
+        "patchBytesPerTick": 101,
+        "rxKbPerSec": 1.97
+      },
+      {
+        "mapId": "linh_vien_son",
+        "name": "Linh Viên Sơn",
+        "tilesW": 128,
+        "tilesH": 112,
+        "players": 20,
+        "monsters": 66,
+        "patchBytesPerTick": 87,
+        "rxKbPerSec": 1.71
+      }
+    ]
+  },
+  "client": {
+    "timestamp": "2026-12-31T01:33:26.935Z",
+    "mapId": "lac_ha",
+    "tier": "low",
+    "cpu": "4x",
+    "viewport": "390x844@2x",
+    "bots": 20,
+    "renderer": "ANGLE (NVIDIA, Vulkan 1.4.357 (NVIDIA NVIDIA GeForce RTX 5060 (0x00002F06)), NVIDIA)",
+    "rendererLabel": "GPU thật: NVIDIA GeForce RTX 5060",
+    "ttgSec": 1.5,
+    "fpsAvg": 54.3,
+    "frameP95Ms": 16.8,
+    "jsP95Ms": 4.6,
+    "jsBudgetMs": 9,
+    "drawCallsAvg": 6.7,
+    "drawCallsP95": 7,
+    "drawCallFrames": 545,
+    "drawCallBudget": 60,
+    "textures": {
+      "count": 611,
+      "vramBytes": 22298448,
+      "vramMb": 21.27,
+      "byGroup": {
+        "avatarPages": {
+          "count": 2,
+          "vramMb": 4.12
+        },
+        "ground": {
+          "count": 28,
+          "vramMb": 1.78
+        },
+        "decorScenery": {
+          "count": 3,
+          "vramMb": 0.8
+        },
+        "atlasAndSprites": {
+          "count": 200,
+          "vramMb": 10.04
+        },
+        "other": {
+          "count": 378,
+          "vramMb": 4.53
+        }
+      }
+    },
+    "firstLoad": {
+      "requests": 213,
+      "transferBytes": 3006676,
+      "transferKb": 2936.2,
+      "transferMb": 2.87,
+      "byType": {
+        "js": {
+          "count": 15,
+          "kb": 649.9
+        },
+        "css": {
+          "count": 1,
+          "kb": 31.8
+        },
+        "image": {
+          "count": 163,
+          "kb": 2013.1
+        },
+        "json": {
+          "count": 29,
+          "kb": 98.2
+        },
+        "font": {
+          "count": 4,
+          "kb": 115
+        },
+        "other": {
+          "count": 1,
+          "kb": 28.2
+        }
+      }
+    },
+    "heapMb": 74.2,
+    "heapGcMb": 45.4,
+    "avatar": {
+      "rowsReady": 32,
+      "rowsWaiting": 0,
+      "rowsPending": 0,
+      "pages": 2,
+      "pageCap": 2,
+      "textureMb": 4.12,
+      "uploads": 41,
+      "uploadsPerSec": 4.1,
+      "composed": 55,
+      "composeMs": 156,
+      "evicted": 30,
+      "totalUploads": 48,
+      "totalComposed": 62,
+      "totalComposeMs": 190.6,
+      "totalEvicted": 30,
+      "composeMaxMs": 11.8,
+      "composeP95Ms": 4.8,
+      "pagesCreated": 2,
+      "pageCreateMaxMs": 15.8,
+      "uploadsMaxPerTick": 1,
+      "rowsHeld": 0,
+      "holdTimeouts": 0,
+      "totalHoldTimeouts": 0,
+      "seated": 6,
+      "seatCap": 6,
+      "seatSwaps": 3,
+      "totalSeatSwaps": 4,
+      "castDenied": 0,
+      "castGranted": 0
+    },
+    "avatarStore": {
+      "sheets": 169,
+      "ramMb": 10.07,
+      "capMb": 24,
+      "evicted": 0,
+      "totalEvicted": 0,
+      "v1": {
+        "sheets": 0,
+        "ramMb": 0,
+        "capMb": 24,
+        "evicted": 0,
+        "totalEvicted": 0
+      },
+      "v2": {
+        "sheets": 169,
+        "ramMb": 10.07,
+        "capMb": 24,
+        "evicted": 0,
+        "totalEvicted": 0
+      }
+    },
+    "driver": {
+      "ticks": 96,
+      "turns": 127,
+      "slashes": 32,
+      "casts": 0,
+      "left": 10,
+      "returned": 10,
+      "bots": 20
+    }
+  }
+}

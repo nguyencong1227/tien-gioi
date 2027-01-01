@@ -1,0 +1,52 @@
+// Log lúc khởi động cho sáu cờ tính năng Đợt 5 (mục 121, mục 119): người vận hành grep được tên cờ sau khi triển khai, và gõ nhầm giá trị thì được cảnh báo thay vì
+// lặng lẽ TẮT. Cùng khuôn `boss-config.ts` / `ambush-config.ts`. Bật / tắt vẫn do từng `*-config.ts` quyết; tệp này chỉ nói lại. Thuần hàm (test được).
+import { LINH_DUOC, LINH_THU, TRAN_PHAP } from "@tien-gioi/shared";
+import { doatXaOn } from "./doat-xa-config";
+import { dongPhuOn } from "./dong-phu-config";
+import { kyNgoOn } from "./ky-ngo-config";
+import { linhThuOn } from "./linh-thu-config";
+import { theCucOn } from "./the-cuc-config";
+import { tranPhapOn } from "./tran-phap-config";
+
+const OFF_VALUES = ["off", "0", "false", "no"];
+
+interface FeatureFlag {
+  name: string;
+  label: string;
+  on: (env: NodeJS.ProcessEnv) => boolean;
+  /** Số mục trong bảng dữ liệu mà tính năng cần; bảng rỗng thì bật cũng không chạy. */
+  rows?: number;
+}
+
+const FLAGS: readonly FeatureFlag[] = [
+  { name: "KY_NGO", label: "Kỳ ngộ dọc đường", on: kyNgoOn },
+  { name: "DOAT_XA", label: "Đoạt xá", on: doatXaOn },
+  { name: "THE_CUC", label: "Thế cục", on: theCucOn },
+  { name: "DONG_PHU", label: "Động phủ", on: dongPhuOn, rows: LINH_DUOC.length },
+  { name: "LINH_THU", label: "Linh thú", on: linhThuOn, rows: LINH_THU.length },
+  { name: "TRAN_PHAP", label: "Trận pháp", on: tranPhapOn, rows: TRAN_PHAP.length },
+];
+
+/** Một dòng cho mỗi cờ đang BẬT; tắt thì không có dòng nào. */
+export function featureFlagNotices(env: NodeJS.ProcessEnv): string[] {
+  return FLAGS.filter((f) => f.on(env)).map((f) =>
+    f.rows === 0
+      ? `${f.label}: ${f.name}=on nhưng bảng dữ liệu RỖNG: không chạy`
+      : `${f.label}: BẬT (${f.name})`,
+  );
+}
+
+/** Cảnh báo: giá trị không phải bật cũng không phải tắt; `LINH_THU` bật mà `DONG_PHU` tắt (không có thức ăn). */
+export function featureFlagWarnings(env: NodeJS.ProcessEnv): string[] {
+  const warnings = FLAGS.flatMap((f) => {
+    const raw = (env[f.name] ?? "").trim();
+    if (raw === "" || f.on(env) || OFF_VALUES.includes(raw.toLowerCase())) return [];
+    return [`${f.name}='${raw}' không hợp lệ (dùng on hoặc off): đang TẮT.`];
+  });
+  if (linhThuOn(env) && !dongPhuOn(env)) {
+    warnings.push(
+      "LINH_THU bật mà DONG_PHU tắt: không trồng được thức ăn nên linh thú không lớn lên.",
+    );
+  }
+  return warnings;
+}

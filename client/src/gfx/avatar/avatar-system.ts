@@ -33,6 +33,7 @@ import {
   robeDefaults,
   type AvatarArtManifest,
   type AvatarLookSpec,
+  avatarLookKey,
 } from "./look-assets";
 import { AVATAR_PACK_BASE_URL } from "./shared-store";
 import { loadV2, type V2Bundle } from "./v2-load";
@@ -98,6 +99,12 @@ export const AVATAR_TIER_BUDGET: Readonly<
 // `seats` = số người cùng dùng hình ghép một lúc = SÁU người mỗi trang (chỗ ngồi của `AvatarController`, #2137). Cơ sở: mô phỏng đám đông 50 người đi lại đổi hướng + chém (`avatar-seats.test.ts`)
 // cho thấy mỗi trang 1008x512 chịu được 7-8 người, từ 16 chỗ ở 2 trang (32 ở 4 trang) hàng bắt đầu bị gỡ liên tục; Chrome thật (CPU 4x, 50 bot): không có chỗ ngồi thì bậc Thấp gỡ ~200 hàng / 10 s.
 // Sáu (không phải bảy) chừa dư cho người đứng im (`idle`) và các trạng thái hàng thật sẽ thêm. Ai ngoài số chỗ vẽ bản dựng sẵn (người xa nhất), không phải hình ghép chập chờn.
+/**
+ * Gói v2: BA người mỗi trang (bỏ qua `seats`). Trang v2 có 128 ô thay 200 và tám hướng tốn hàng hơn bốn, giữ 6 người / trang thì hàng bị gỡ liên tục (#2004: đo Chrome 55 / 125 / 68 hàng / 10 s);
+ * mô phỏng (`avatar-seats-v2.test.ts`) ở ba người / trang gỡ ít hơn 6 người / trang của v2 nhiều lần. Không tăng số trang được: VRAM bậc Thấp / Vừa đã sát trần (`check:budget`).
+ */
+export const AVATAR_V2_SEATS_PER_PAGE = 3;
+
 /** Người chưa có chỗ chỉ cướp được chỗ khi gần hơn người yếu nhất quá chừng này (px; `priority` của cảnh là -khoảng cách tới mình): 3 ô, chống đổi chỗ liên tục (45 -> 13 lần / phút ở mô phỏng). */
 export const AVATAR_SEAT_HYSTERESIS_PX = 96;
 
@@ -170,11 +177,11 @@ export class AvatarSystem {
     states: ReadonlySet<AvatarState> | null;
   } | null = null;
   /** Ngoại hình đã đăng ký ở bản 1 khi bật v2: khoá bản 1 -> thông số, để nâng lên v2 khi v2 về. */
+  /** Bảng kê v2 đang tải: chưa quyết gói cho ai (#3569). */
+  private v2Loading = false;
   private readonly specs = new Map<string, AvatarLookSpec>();
   /** Khoá bản 1 -> khoá v2 (có `V2_KEY_PREFIX`) hoặc `null` (không đủ tờ ở v2, ở lại bản 1). Chỉ ghi sau khi v2 sẵn sàng. */
   private readonly upgraded = new Map<string, string | null>();
-  /** Khoá bản 1 đủ tờ ở v2 và đã đăng ký ở kho v2 nhưng tờ nhóm gốc chưa nạp xong -> khoá v2 sẽ chuyển sang. */
-  private readonly pendingV2 = new Map<string, string>();
 
   constructor(o: AvatarSystemOptions) {
     const manifest = o.manifest ?? AVATAR_ART_L0;
@@ -207,7 +214,7 @@ export class AvatarSystem {
       budgetMs: b.budgetMs,
       maxRows: b.maxRows,
       minUploadGapMs: b.uploadGapMs,
-      maxSeats: b.seats,
+      maxSeats: o.v2 ? b.maxPages * AVATAR_V2_SEATS_PER_PAGE : b.seats,
       seatHysteresis: AVATAR_SEAT_HYSTERESIS_PX,
       castRowsPerSec: b.castRowsPerSec,
     });
@@ -234,10 +241,18 @@ export class AvatarSystem {
         fetchJson: cfg.fetchJson ?? o.fetchJson ?? fetchJsonUrl,
         decode: cfg.decode ?? o.decode ?? decodePngUrl,
         clock: o.clock,
+        v1Bytes: () => this.store.held(),
       });
-    void bundle.then((b) => {
-      if (b && !this.v2) this.v2 = { ...b, states: null };
-    });
+    this.v2Loading = true;
+    void bundle.then(
+      (b) => {
+        this.v2Loading = false;
+        if (b && !this.v2) this.v2 = { ...b, states: null };
+      },
+      () => {
+        this.v2Loading = false;
+      },
+    );
   }
 
   /** Khoá ngoại hình (cũng bắt đầu nạp các tệp lớp còn thiếu). Gọi khi trang bị / ngoại hình đổi, KHÔNG mỗi khung. */
@@ -251,45 +266,41 @@ export class AvatarSystem {
       weapon: typeof p.weapon === "string" ? p.weapon : "",
       grey: greyStageOf(p.grey),
     };
-    const key = this.store.register(spec);
-    if (!this.v2Enabled) return key; // không bật tám hướng: y như trước
+    if (!this.v2Enabled) return this.store.register(spec); // không bật tám hướng: y như trước
+    const key = avatarLookKey(spec, this.manifest);
     this.specs.set(key, spec);
-    return this.keyOf(key);
+    this.keyOf(key); // bắt đầu nạp tờ; cảnh vẫn giữ khoá GỐC để gói được chọn lại mỗi khung (tờ v2 lỗi thì lùi về bản 1)
+    return key;
   }
 
   /**
-   * Khoá nên dùng BÂY GIỜ cho khoá `lookKey` của cảnh (gọi mỗi khung cho từng người: chỉ tra bảng). Khoá v2: lấy khoá mới nhất của kho v2. Khoá bản 1: nếu v2 đã sẵn sàng và ngoại hình ĐỦ tờ ở v2
-   * thì đăng ký ở kho v2 (bắt đầu tải tờ) nhưng CHỈ chuyển sang khoá v2 khi tờ nhóm gốc của v2 đã nạp xong; trong lúc chờ vẫn vẽ bằng bản 1 (người chơi không tụt về hình dựng sẵn giữa chừng). Quyết
-   * "đủ tờ hay không" một lần; còn lại giữ bản 1 (`latest` của kho bản 1).
+   * Khoá nên dùng BÂY GIỜ cho khoá `lookKey` của cảnh (gọi mỗi khung cho từng người: chỉ tra bảng). Khoá v2: lấy khoá mới nhất của kho v2. Khoá bản 1 khi bật tám hướng: bảng kê v2 CHƯA về thì chưa
+   * nạp tờ nào (nạp bản 1 trước rồi mới nâng là giữ thừa cả kho, #3569); về rồi thì ngoại hình đủ tờ đi thẳng v2, còn lại (hoặc gói v2 hỏng) nạp bản 1. Quyết "đủ tờ hay không" một lần.
+   * Tờ v2 tải lỗi thì người đó vẽ bằng bản 1 cho tới khi tờ về.
    */
   private keyOf(lookKey: string): string {
     if (isV2Key(lookKey))
       return this.v2 ? V2_KEY_PREFIX + this.v2.store.latest(stripV2Key(lookKey)) : lookKey;
+    if (!this.v2Enabled || (!this.v2 && this.v2Loading)) return this.store.latest(lookKey);
     const v2 = this.v2;
-    if (v2) {
-      let up = this.upgraded.get(lookKey);
-      if (up === undefined) {
-        let k = this.pendingV2.get(lookKey);
-        if (k === undefined) {
-          const spec = this.specs.get(lookKey);
-          if (spec && eligibleForV2(spec, this.manifest, v2.pack.manifest)) {
-            k = V2_KEY_PREFIX + v2.store.register(spec);
-            this.pendingV2.set(lookKey, k);
-          } else {
-            this.upgraded.set(lookKey, null);
-            up = null;
-          }
-        }
-        if (k !== undefined && v2.store.assets(stripV2Key(k), "idle")) {
-          this.upgraded.set(lookKey, k);
-          this.pendingV2.delete(lookKey);
-          up = k;
-        }
-      }
-      // Người đã được nâng: khoá cảnh giữ vẫn là khoá bản 1 nên MỖI khung phải hỏi lại `latest` của kho v2, nếu không tờ v2 từng lỗi nay tải được cũng không bao giờ đổi khoá (#3078, nit của A)
-      if (up) return V2_KEY_PREFIX + v2.store.latest(stripV2Key(up));
+    let up = this.upgraded.get(lookKey);
+    if (up === undefined) {
+      const spec = this.specs.get(lookKey);
+      if (!spec) return this.store.latest(lookKey);
+      up =
+        v2 && eligibleForV2(spec, this.manifest, v2.pack.manifest) ? v2.store.register(spec) : null;
+      if (up === null) this.store.register(spec);
+      this.upgraded.set(lookKey, up);
     }
-    return this.store.latest(lookKey);
+    if (up === null || !v2) return this.store.latest(lookKey);
+    // MỖI khung hỏi lại `latest` của kho v2: tờ từng lỗi nay tải được thì khoá đổi (#3078)
+    const k = v2.store.latest(up);
+    if (v2.store.broken(k)) {
+      v2.store.assets(k, "idle"); // hết hạn chờ thì thử tải lại
+      const spec = this.specs.get(lookKey);
+      return spec ? this.store.register(spec) : this.store.latest(lookKey);
+    }
+    return V2_KEY_PREFIX + k;
   }
 
   /** Lề trong suốt quanh khung nguồn của ô ghép hiện dùng (để bù khi tính cỡ hiệu dụng của người chơi: che khuất sau cây...). */
@@ -389,6 +400,7 @@ export class AvatarSystem {
     if (this.cachedOffsets) return this.cachedOffsets;
     const a = this.store.loadedAnchors();
     if (a) this.cachedOffsets = avatarOffsets(a);
+    else this.store.loadAnchors(); // bật tám hướng thì có thể không ai dùng tờ bản 1: vẫn cần bảng neo của nó (#3569)
     return this.cachedOffsets;
   }
 

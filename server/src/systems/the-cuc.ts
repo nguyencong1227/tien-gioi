@@ -1,15 +1,17 @@
 // Thế cục B2 lát 2 (mục 121, `docs/THIET_KE_DOT_5.md`): báo cho mọi người khi một thế cục được báo trước / bắt đầu / tan.
 // Lịch là hàm thuần (`theCucAt`) nên mỗi phòng tự tính và ra cùng kết quả, không cần sổ chung.
-// Hiệu ứng đã có: huyết nguyệt (quái không phải trùm đánh đau hơn, rơi đồ nhiều hơn) ở bản đồ của sự kiện; thú triều và bảo vật ở `thu-trieu.ts`; lễ hội mới có lời báo.
+// Hiệu ứng đã có: huyết nguyệt (quái không phải trùm đánh đau hơn, rơi đồ nhiều hơn) ở bản đồ của sự kiện; thú triều và bảo vật ở `thu-trieu.ts`; lễ hội có quầy tạm ở `le-hoi.ts`.
 // Chỉ chạy khi cờ `THE_CUC` bật (`World.theCuc`).
 import {
   MONSTER_BY_ID,
   theCucAt,
+  type LeHoiShopDef,
   type TheCucDef,
   type TheCucMsg,
   type TheCucNow,
 } from "@tien-gioi/shared";
 import type { World } from "../world";
+import { openLeHoi, type LeHoiStall } from "./le-hoi";
 import { byId } from "./lookup";
 import { startThuTrieu, stepThuTrieu, type ThuTrieuRuntime } from "./thu-trieu";
 
@@ -30,12 +32,26 @@ export interface TheCucRuntime {
   huyetNguyet?: boolean;
   /** Lượt thú triều / bảo vật đang chạy ở phòng này (`thu-trieu.ts`). */
   thuTrieu?: ThuTrieuRuntime;
+  /** Quầy lễ đang mở ở phòng này (`le-hoi.ts`). */
+  leHoi?: LeHoiStall;
+  /** Bảng quầy; bỏ trống là `LE_HOI_SHOPS`. */
+  shops?: readonly LeHoiShopDef[];
 }
 
-function msgOf(now: number, cur: TheCucNow | null): TheCucMsg {
+function msgOf(now: number, cur: TheCucNow | null, rt: TheCucRuntime): TheCucMsg {
   if (!cur) return null;
   const { id, loai, title, bao, mapId } = cur.event;
-  return { id, loai, title, bao, mapId, phase: cur.phase, leftMs: cur.until - now };
+  const quay = rt.leHoi?.slot === cur.slot && cur.phase === "dang_dien";
+  return {
+    id,
+    loai,
+    title,
+    bao,
+    mapId,
+    phase: cur.phase,
+    leftMs: cur.until - now,
+    ...(quay && { quay }),
+  };
 }
 
 export function tickTheCuc(w: World): void {
@@ -50,17 +66,18 @@ export function tickTheCuc(w: World): void {
     cur.event.mapId === w.map.def.id &&
     w.runId === null &&
     w.arena === null;
-  // lượt chỉ mở khi phòng thấy lúc nó BẮT ĐẦU: phòng dựng giữa lượt thì bỏ (không sinh lại, không thưởng hai lần)
-  if (
+  // lượt chỉ mở khi phòng thấy lúc nó BẮT ĐẦU: phòng dựng giữa lượt thì bỏ (không sinh lại, không thưởng / cấp hạn mức hai lần)
+  const starts =
     cur?.phase === "dang_dien" &&
-    (cur.event.loai === "thu_trieu" || cur.event.loai === "bao_vat") &&
     cur.event.mapId === w.map.def.id &&
     w.runId === null &&
     w.arena === null &&
     rt.key !== undefined &&
-    rt.key !== `${cur.slot}:${cur.phase}`
-  )
+    rt.key !== `${cur.slot}:${cur.phase}`;
+  if (starts && (cur.event.loai === "thu_trieu" || cur.event.loai === "bao_vat"))
     rt.thuTrieu = startThuTrieu(cur);
+  if (starts && cur.event.loai === "le_hoi") rt.leHoi = openLeHoi(cur);
+  if (rt.leHoi && (cur?.phase !== "dang_dien" || cur.slot !== rt.leHoi.slot)) rt.leHoi = undefined;
   if (rt.thuTrieu && !stepThuTrieu(w, rt.thuTrieu)) rt.thuTrieu = undefined;
   const key = cur ? `${cur.slot}:${cur.phase}` : "";
   if (key === rt.key) return;
@@ -70,7 +87,7 @@ export function tickTheCuc(w: World): void {
   rt.title = cur?.event.title;
   // Phòng vừa dựng: người vào nhận tin lúc vào (`sendTheCuc`), không đọc lại thông báo cũ cho cả phòng
   if (first) return;
-  w.events.theCuc(null, msgOf(w.now, cur));
+  w.events.theCuc(null, msgOf(w.now, cur, rt));
   if (!cur) {
     if (title) w.events.sys(`Thế cục «${title}» đã tan.`);
     return;
@@ -97,6 +114,6 @@ export function theCucDrop(w: World, kind: string): number {
 /** Gửi tình hình hiện tại cho người vừa vào / nối lại. */
 export function sendTheCuc(w: World, sid: string): void {
   if (w.theCuc === null) return;
-  const msg = msgOf(w.now, theCucAt(w.now, w.theCuc.events));
+  const msg = msgOf(w.now, theCucAt(w.now, w.theCuc.events), w.theCuc);
   if (msg) w.events.theCuc(sid, msg);
 }

@@ -1,6 +1,6 @@
 /* global console, process */
 /**
- * Hai lô ảnh FLUX.3 Klein CHỜ SINH (#3222, QUYET_DINH_M3 mục 109): thẻ của 11 bản đồ và 25 trùm chưa có ảnh.
+ * Hai lô ảnh FLUX.3 Klein CHỜ SINH (#3222, QUYET_DINH_M3 mục 109): thẻ của 11 bản đồ và 25 trùm chưa có ảnh; thêm năm trùm Hàn Giao Lĩnh (#3478).
  * Dev viết lời nhắc ở đây, ĐIỀU PHỐI chạy ComfyUI và chọn ảnh. Lấy cả hai lô dưới dạng JSON:
  *
  *   node client/scripts/art/lo-flux.mjs
@@ -91,6 +91,14 @@ export const BOSS_CARD_FLUX_BATCH = {
   pack: "art:trum",
   raw: { w: 1024, h: 1024 },
   final: { w: 192, h: 192, maxKb: 12 },
+  // Trùm đã có lời nhắc nhưng điều phối CHƯA giao ảnh (mục 109): thanh máu trùm hiện không có thẻ. Có ảnh thì gỡ id khỏi đây và thêm vào `BOSS_CARDS`; `prompt-rules.test.ts` đỏ nếu quên.
+  choAnh: [
+    "ngu_nhan_thong_linh",
+    "tran_uyen_giao",
+    "hai_ca_ngu_co",
+    "phuc_hai_giao",
+    "giao_thu_mo",
+  ],
   items: [
     boss(
       "thanh_xa",
@@ -191,6 +199,26 @@ export const BOSS_CARD_FLUX_BATCH = {
     boss(
       "u_hung_vuong",
       "A gigantic brown bear standing upright with snow-covered rocks growing on its shoulders and a glowing ice-blue bird-shaped scar with spread wings on its chest, falling snow, cold light.",
+    ),
+    boss(
+      "ngu_nhan_thong_linh",
+      "A burly shark-headed warrior chieftain in worn leather armour with a round shell plate on the chest, gripping a tall rusty three-pronged spear, broken ship masts in cold sea fog behind, steel blue and teal light.",
+    ),
+    boss(
+      "tran_uyen_giao",
+      "A deep blue river dragon coiled tightly with antlers of pale branching ice, holding a small glowing cyan pearl in one claw, frozen lake and drifting frost, icy blue light.",
+    ),
+    boss(
+      "hai_ca_ngu_co",
+      "A quiet mermaid songstress with long dark teal hair and a pink coral crown, modest indigo robes with gold trim, sitting on a white and pink lotus, cold misty pond, soft pink light.",
+    ),
+    boss(
+      "phuc_hai_giao",
+      "A hornless jade green sea serpent with a tall amber sail fin along its back and fan-shaped amber fins beside its jaws, frosty waves below, cool light with a warm amber rim.",
+    ),
+    boss(
+      "giao_thu_mo",
+      "A dark violet dragon guardian wearing plates of old ivory bone over its skull and ribs, bone horns swept back, a small bronze bell hanging at its neck, giant rib bones in the gloom behind, pale gold light.",
     ),
   ],
 };

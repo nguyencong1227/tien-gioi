@@ -38,6 +38,7 @@ import { absorbShield, entriesOf, takenMult } from "./status-rules";
 import { ELITE_COIN_MULT } from "./elite";
 import { isEvading } from "./nav-chase";
 import { trackSocial } from "./social";
+import { tranPct } from "./tran-phap";
 import { worldBossCredit, worldBossKilled } from "./world-boss";
 
 /** Kiếm chém: hình quạt trước mặt. */
@@ -253,10 +254,16 @@ export function hurtPlayer(
     sid,
     p,
     c,
-    theCucDmg(w, from.kind, dmg),
+    tranGuard(w, sid, theCucDmg(w, from.kind, dmg)),
     `Bị ${MONSTER_BY_ID[from.kind].name} ${how === "bolt" ? "bắn" : "đánh"} trọng thương, tạm ngã xuống.`,
   );
   return true;
+}
+
+/** Hộ trận (mục 121 B5): giảm đòn của quái, ít nhất còn 1. */
+function tranGuard(w: World, sid: string, dmg: number): number {
+  const pct = tranPct(w, sid, "ho_tran");
+  return pct > 0 ? Math.max(1, Math.round(dmg * (1 - pct / 100))) : dmg;
 }
 
 /**

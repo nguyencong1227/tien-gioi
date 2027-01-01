@@ -34,12 +34,14 @@ import {
   NPC_BY_ID,
   RECIPES,
   SHOP_BY_NPC,
-  buyPrice,
   canEquip,
   countItem,
   realmLabel,
   sellPrice,
 } from "@tien-gioi/shared";
+import { dongPhuRecipeHidden } from "../dong-phu-ui";
+import { tranRecipeHidden } from "../tran-phap-state";
+import { shopEntries } from "../the-cuc-state";
 import { $ } from "../ui-util";
 
 /** Các hàm gọi lên máy chủ mà cửa hàng / lò rèn dùng (tập con của `UiCallbacks`). */
@@ -95,7 +97,12 @@ function renderForgeModalImpl() {
   const list = $("forge-list");
   list.replaceChildren();
 
-  const recipes = RECIPES.filter((r) => r.npcId === forgeNpcId);
+  const recipes = RECIPES.filter(
+    (r) =>
+      r.npcId === forgeNpcId &&
+      !dongPhuRecipeHidden(r.inputs) &&
+      !tranRecipeHidden(r.output.itemId),
+  );
   for (const rec of recipes) {
     const outDef = ITEM_BY_ID[rec.output.itemId];
     if (!outDef) continue;
@@ -244,6 +251,9 @@ function renderShopModal() {
   const tabSell = $("tab-shop-sell");
   const listBuy = $("shop-buy-list");
   const listSell = $("shop-sell-list");
+  // NPC chỉ có quầy lễ không thu mua (máy chủ từ chối `sell`)
+  tabSell.hidden = !SHOP_BY_NPC[shopNpcId];
+  if (tabSell.hidden) shopTab = "buy";
 
   if (shopTab === "buy") {
     tabBuy.classList.add("active");
@@ -308,8 +318,9 @@ function renderShopBuyImpl() {
   const list = $("shop-buy-list");
   list.replaceChildren();
 
-  const shop = SHOP_BY_NPC[shopNpcId];
-  if (!shop || shop.itemIds.length === 0) {
+  const entries = new Map(shopEntries(shopNpcId).map((e) => [e.itemId, e]));
+  const ids = [...entries.keys()];
+  if (ids.length === 0) {
     renderShopFilterBar(false, 0, 0);
     const emptyP = document.createElement("p");
     emptyP.className = "shop-empty";
@@ -319,19 +330,17 @@ function renderShopBuyImpl() {
   }
 
   // ô tìm chỉ hiện khi cửa hàng bán nhiều món (rà giao diện 25/11); dưới ngưỡng thì luôn hiện đủ, bất kể chuỗi tìm cũ
-  const showBar = shop.itemIds.length >= SHOP_FILTER_MIN;
-  const shownIds = showBar
-    ? filterShopIds(shop.itemIds, shopQuery, (id) => ITEM_BY_ID[id])
-    : shop.itemIds;
-  renderShopFilterBar(showBar, shownIds.length, shop.itemIds.length);
+  const showBar = ids.length >= SHOP_FILTER_MIN;
+  const shownIds = showBar ? filterShopIds(ids, shopQuery, (id) => ITEM_BY_ID[id]) : ids;
+  renderShopFilterBar(showBar, shownIds.length, ids.length);
 
   for (const itemId of shownIds) {
     const def = ITEM_BY_ID[itemId];
     if (!def) continue;
 
-    const unitPrice = buyPrice(itemId);
+    const { price: unitPrice, limit } = entries.get(itemId)!;
     // giới hạn = trần một lần của máy chủ, kẹp theo ví (tối thiểu 1: ví không đủ cả một cái thì nút Mua báo "Thiếu N")
-    const maxBuyQty = buyQtyMax(coin(), unitPrice);
+    const maxBuyQty = Math.min(buyQtyMax(coin(), unitPrice), limit ?? Infinity);
 
     const card = document.createElement("div");
     card.className = "shop-card";
@@ -363,7 +372,7 @@ function renderShopBuyImpl() {
 
     const desc = document.createElement("div");
     desc.className = "shop-item-desc";
-    desc.textContent = def.desc;
+    desc.textContent = limit ? `Món lễ, tối đa ${limit} mỗi người. ${def.desc}` : def.desc;
 
     info.append(nameRow, desc);
     left.append(icon, info);

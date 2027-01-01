@@ -132,6 +132,17 @@ export const ITEM_VALUE: Record<string, number> = {
   linh_xa_chau: 160,
   // Xà Quân Nghịch Lân: vật chứng nhiệm vụ, giá trị 0 = KHÔNG bán được (như van_tuong_ho_dien); ITEM_VALUE vẫn KHAI khoá (currency.test.ts + data-integrity.test.ts).
   xa_quan_nghich_lan: 0,
+  // Sáu trứng linh thú (mục 121 B4, #3624 — nguồn theo `docs/LINH_THU_MO_PHONG.md` mục 2, chốt A ở #3599):
+  // năm loài LT-01..05 BÁN ĐƯỢC (ITEM_VALUE > 0 -> sellPrice > 0, NPC thu mua); LT-06 (trung_bach_hac) KHÔNG bán thẳng
+  // (chỉ kỳ ngộ / sự kiện, chưa làm — giữ giá 0, ở NGOAI_LE). Giá trị gốc neo sao cho GIÁ MUA (= ITEM_VALUE x BUY_MARKUP 2)
+  // đúng đề xuất mô phỏng: LT-01 300 / LT-02 800 / LT-03 2000 / LT-04 6000 / LT-05 15000 LT. Mua rồi bán lại luôn lỗ (buy 2x, sell 0.5x).
+  // tiền lệ van_tuong_ho_dien / xa_quan_nghich_lan (ITEM_VALUE KHAI khoá, giá >= 0; currency.test.ts + data-integrity.test.ts bắt mọi vật phẩm đều có khoá).
+  trung_bach_linh_ho: 150,
+  trung_kim_mao_thu: 400,
+  trung_ngan_nguyet_au_lang: 1000,
+  trung_bach_van_au_ho: 3000,
+  trung_thanh_ngoc_linh_xa: 7500,
+  trung_bach_hac: 0,
   // Nguyên liệu Hùng tộc (#2526 lát Hùng-A3): giá ĐÚNG BẰNG nguyên liệu Hàn Vân cùng nhịp (tượng cốt / độc tước nang)
   hung_bi: 180,
   hung_dam: 270,
@@ -221,9 +232,23 @@ export interface ShopDef {
  */
 export const SHOPS: ShopDef[] = [
   // + kinh quyển chiêu CƠ BẢN (M7.4, `SHOP_BOOK_IDS`: độ hiếm <= 1, cảnh giới Luyện Khí) để người mới mua ngay ở trấn; chiêu cao cấp chỉ rơi từ quái / trùm
-  { npcId: "duoc_su", itemIds: ["hoi_huyet_dan", "hoi_linh_dan", ...SHOP_BOOK_IDS] },
+  // Trứng linh thú (mục 121 B4, #3624): client ẩn khi cờ LINH_THU tắt — `the-cuc-state.shopEntries` lọc `linhThuEggHidden` cho MỌI quầy (duoc_su lẫn lai_buon đều ẩn khi tắt, hiện khi bật), nên chỗ bày KHÔNG vì lý do "khác client". LT-01 Bạch Linh Hồ (bậc Phàm Nhân, rẻ, cho người mới) để ở duoc_su (quầy trấn Lạc Hà — người mới tiếp cận ngay) + lai_buon; LT-03 Ngân Nguyệt Ấu Lang chỉ ở lai_buon (Hắc Phong Cốc, chỗ xả tiền giữa game).
+  {
+    npcId: "duoc_su",
+    itemIds: ["hoi_huyet_dan", "hoi_linh_dan", "trung_bach_linh_ho", ...SHOP_BOOK_IDS],
+  },
   // Lái buôn ở Thanh Lộ Trạm (Hắc Phong Cốc): cùng hàng và cùng giá với Lão Dược Sư, để săn xa vẫn mua / bán được tại chỗ
-  { npcId: "lai_buon", itemIds: ["hoi_huyet_dan", "hoi_linh_dan", ...SHOP_BOOK_IDS] },
+  // + trứng linh thú bán được ở quầy lái buôn (mục 121 B4, #3624): LT-01 Bạch Linh Hồ (cũng có ở duoc_su cho người mới) và LT-03 Ngân Nguyệt Ấu Lang (chỗ xả tiền giữa game). Chỉ bày khi cờ LINH_THU bật (client ẩn khi tắt).
+  {
+    npcId: "lai_buon",
+    itemIds: [
+      "hoi_huyet_dan",
+      "hoi_linh_dan",
+      "trung_bach_linh_ho",
+      "trung_ngan_nguyet_au_lang",
+      ...SHOP_BOOK_IDS,
+    ],
+  },
   // Lái buôn Vọng Sương (Âm Sương Trạch, M6 #404): thêm đan cấp 2 (chỗ xả Linh thạch cho người Kim Đan); vẫn KHÔNG bán `tu_khi_dan` và trang bị
   {
     npcId: "lai_buon_suong",
@@ -376,6 +401,12 @@ export const COIN_DROPS: Record<string, CoinDrop> = {
   tram_uyen_lao_giao: { chance: 1, min: 2400, max: 3840 },
   long_huyet_giao_vuong: { chance: 1, min: 3600, max: 5760 },
   giao_hoang: { chance: 1, min: 6000, max: 9600 },
+  // Năm trùm Hàn Giao Lĩnh (#3478 PR 2): CHƯA SINH (MONSTER_CAP 0) → `home()` = `bi_canh`, xếp nhóm "chưa sinh" với quái thường Hàn Giao. Giữ thứ tự chèn theo `exp` (cả năm CÙNG `exp` 1.382.400 như Giao Hoàng) → tiền trung bình tăng dần theo thứ tự liệt kê dưới đây (đủ > co_an_linh 1.520, cuối nhóm). Số khởi đầu (cỡ trùm chương bậc 6), hiệu chỉnh khi đăng ký bản đồ theo `docs/CAN_BANG.md`.
+  ngu_nhan_thong_linh: { chance: 1, min: 5000, max: 7000 },
+  tran_uyen_giao: { chance: 1, min: 5500, max: 7500 },
+  hai_ca_ngu_co: { chance: 1, min: 6000, max: 8000 },
+  phuc_hai_giao: { chance: 1, min: 6500, max: 8500 },
+  giao_thu_mo: { chance: 1, min: 7000, max: 9000 },
   // Quái + trùm Hạt tộc của U Hồn Điện (#1663 lát 8-A): CHƯA sinh nên xếp nhóm "chưa sinh" chung với quái / trùm Triều Khư chưa sinh: `currency.test.ts` đòi tiền trung bình tăng theo `exp` trong CẢ nhóm (hạt Hạt xen giữa Giao:
   // sa_hat 242.352 < me_hat_ve 313.632 < thiet_giap_hat 529.416 < huyet_vi_hat 536.544 < Trầm Uyên Lão Giao 552.960 < cuu_tiet_hat 557.280 < thien_doc_hat 655.776 < Long Huyết Giao Vương 829.440), nên tiền thường Hạt chỉ nhích ~x1,05-1,25 quái Triều Khư
   // (tiền tăng chậm hơn tu vi, như mọi bậc trước; lát cho sinh hiệu chỉnh theo `docs/CAN_BANG.md`). Trùm Hạt: ~x2,4 trùm Triều Khư, trùm nhỏ ~45 % trùm chương. Số khởi đầu.

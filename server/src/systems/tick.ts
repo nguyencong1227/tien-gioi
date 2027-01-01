@@ -4,6 +4,7 @@ import { INPUT_BACKLOG_WARN, POS_SYNC_EVERY_TICKS, applyInputs, syncPublicPos } 
 import { tickRespawn } from "./combat";
 import { tickMonsters } from "./monsters";
 import { tickRecovery } from "./progression";
+import { tickLinhThu } from "./linh-thu";
 import { tickLoot } from "./loot";
 import { tickParty } from "./party";
 import { tickDungeonRun, tickDungeons } from "./dungeon";
@@ -22,6 +23,7 @@ import { tickKyNgo } from "./ky-ngo";
 import { discoverWaypoints } from "./waypoint";
 import { tickArena } from "./arena";
 import { tickWorldBoss } from "./world-boss";
+import { tickTranPhap } from "./tran-phap";
 import { tickTheCuc } from "./the-cuc";
 import { tickHiddenZones } from "./hidden-zone";
 import { sendLifeIfChanged } from "./tho-nguyen-msg";
@@ -72,6 +74,7 @@ export function tickWorld(w: World, dtMs: number) {
   tickObjects(w); // vật thể bền của người chơi (CT4): vùng / bẫy / hào quang / tượng, tới nhịp thì tác dụng quái; không có thì thoát ngay
   tickPBolts(w); // đạn của người chơi (CT3): sau quái (quái đã đi / chết trong tick này thì đạn tới nơi tính theo đó)
   tickLoot(w);
+  tickLinhThu(w); // cờ tắt thì về ngay
   tickParty(w);
   tickDungeons(w);
   tickDungeonRun(w);
@@ -81,6 +84,7 @@ export function tickWorld(w: World, dtMs: number) {
   tickArena(w, dtMs); // đấu trường chặn đường (mục 52): chỉ phòng đấu trường, phòng thường thoát ngay
   tickWorldBoss(w); // trùm thế giới theo giờ (M9.4): mọi phòng gọi, sổ chỉ cho một lần mỗi nhịp làm việc; không có lịch thì thoát ngay
   tickTheCuc(w); // thế cục (mục 121 B2): cờ tắt thì thoát ngay
+  tickTranPhap(w); // trận pháp (mục 121 B5): gỡ trận hết hạn
   tickAmbush(w, dtMs); // hộp thoại chặn đường: hết giờ / huỷ / đóng băng khi hồn lìa xác (không có hộp thoại nào thì thoát ngay)
   tickHiddenZones(w); // vùng ẩn: phòng không có vùng thì thoát ngay
   w.interest.update(w); // sau cùng: dựa trên vị trí mới của tick này

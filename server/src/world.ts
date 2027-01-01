@@ -1,5 +1,9 @@
 // Trạng thái thế giới dùng chung cho các system. Không phụ thuộc Colyseus Room,
 // nên các system có thể test riêng bằng một World giả.
+import type { DongPhuRuntime } from "./systems/dong-phu";
+import type { DongPhuView, LinhThuPerk, LinhThuView } from "@tien-gioi/shared";
+import type { LinhThuRuntime } from "./systems/linh-thu";
+import type { TranPhapRuntime } from "./systems/tran-phap";
 import type {
   GameMap,
   SoulSocial,
@@ -40,6 +44,8 @@ import type {
   KyNgoOfferMsg,
   ThanThucSyncMsg,
   TheCucMsg,
+  TranDeltaMsg,
+  TranZonesMsg,
   WorldBossMsg,
   FinalChoiceStateMsg,
   WardrobeMsg,
@@ -195,6 +201,8 @@ export interface PlayerCtrl {
    * state); `gainExp`, `dropLoot`, `tickRecovery` đọc. Người ngoại tuyến không có `PlayerCtrl` nên không có buff (chỉ người ĐANG TRỰC TUYẾN).
    */
   sectBuff?: SectBuff;
+  /** Tác dụng của linh thú đang đi theo (mục 121 B4, `systems/linh-thu.ts`); trống khi cờ tắt hoặc không có. */
+  petEffect?: { perk: LinhThuPerk; pct: number; pickupPx: number };
   /** Dữ liệu chạy của pháp bảo đang mặc (M7.4, `systems/treasure.ts`): đồng hồ khiên, chỗ đứng yên. Chỉ có khi đang có pháp bảo tác dụng. */
   treasure?: TreasureRt;
   /** Phiên bản giao thức client khai lúc vào phòng (`JoinOptions.v`); `undefined` = client chưa khai (coi là 0). Chặn đường chỉ kích hoạt khi `>= AMBUSH_MIN_PROTOCOL`. */
@@ -294,6 +302,10 @@ export interface WorldEvents {
   sys(text: string): void;
   /** Thế cục đang báo / diễn ra (`sid` null = cả phòng). */
   theCuc(sessionId: string | null, msg: TheCucMsg): void;
+  /** Ảnh chụp trận pháp cho một người vừa vào / nối lại. */
+  tranZones(sessionId: string, msg: TranZonesMsg): void;
+  /** Trận vừa đặt / vừa mất, cho cả phòng. */
+  tranDelta(msg: TranDeltaMsg): void;
   /** Chat toàn server. `titleId` = danh hiệu đang đeo của người nói (M9, `titleOf`), bỏ trống nếu không đeo; hệ thống không có người nói thì không truyền. */
   chat(from: string, text: string, titleId?: string): void;
   toast(sessionId: string, msg: ToastMsg): void;
@@ -363,6 +375,9 @@ export interface WorldEvents {
   kyNgoOffer(sessionId: string, msg: KyNgoOfferMsg): void;
   /** Phần cộng Thần thức / Đạo tâm, chỉ gửi cho chủ. */
   thanThuc(sessionId: string, msg: ThanThucSyncMsg): void;
+  /** Khung nhìn động phủ, chỉ gửi cho chủ. */
+  dongPhu(sessionId: string, msg: DongPhuView): void;
+  linhThu(sessionId: string, msg: LinhThuView): void;
   /** Trùm thế giới (M9.4, `systems/world-boss.ts`): báo trước / xuất hiện / kết thúc cho mọi người chơi, bảng đóng góp định kỳ cho người ở phòng đích (chỉ người nhận). */
   worldBoss(sessionId: string, msg: WorldBossMsg): void;
   /** Ba lựa chọn cuối của truyện (#1703 lát 10-E, `systems/final-choice.ts`): lựa chọn hiện tại của chân linh + cờ được chọn ở kiếp này; chỉ chủ nhận (vào phòng nếu không phải mặc định, khi trả nhiệm vụ cuối, sau mỗi lần chọn, sau đầu thai). */
@@ -395,6 +410,12 @@ export class World {
    * chơi chỉ phải tra tập này khi nó khác rỗng (hầu hết thời gian là rỗng).
    */
   readonly ghosts = new Set<string>();
+  /** Động phủ (mục 121 B3): chỉ có khi cờ `DONG_PHU` bật. */
+  dongPhu?: DongPhuRuntime;
+  /** Linh thú (mục 121 B4): chỉ có khi cờ `LINH_THU` bật. */
+  linhThu?: LinhThuRuntime;
+  /** Trận pháp (mục 121 B5): chỉ có khi cờ `TRAN_PHAP` bật. */
+  tranPhap?: TranPhapRuntime;
   /** Người đang được hộ thể (mục 33; hết hạn thì `tickNetGuard` gỡ): quái không nhắm, sát thương không vào. Kiểm `size > 0` trước (đường nóng của quái). */
   readonly shielded = new Set<string>();
   /** Số đo bảo vệ khi mất kết nối của phòng (`/metrics`): lần vào im lặng, lần tha chết do mạng. */

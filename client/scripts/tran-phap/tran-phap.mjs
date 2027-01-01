@@ -1,4 +1,4 @@
-// Ba trận pháp đợt đầu (QUYET_DINH_M3 mục 121 B5, #3508): tụ linh, hộ trận, khốn trận và icon trận bàn. CHỜ người dùng duyệt: game chưa đọc, không tờ nào vào `client/public/`.
+// Ba trận pháp đợt đầu (QUYET_DINH_M3 mục 121 B5, #3508): tụ linh, hộ trận, khốn trận và icon trận bàn. CHỜ người dùng duyệt: game chỉ đọc `banDo` (icon trận bàn, `vat-pham-tu-lam/tran-ban.mjs`), hình trận chưa vào `client/public/`.
 // Trận là NÉT KHẮC xuống đất, không tô kín: nền lộ ra giữa các nét, khác vùng báo đòn (đỏ, tô kín) và vùng chiêu (đĩa / hồ tô kín). Ba dáng khác hẳn: hoa xoáy, vòng khiên bốn cung, lưới xích sáu cạnh.
 // Cỡ thật 1:1. `lopDat` là lớp sát đất (dưới mọi thân); cọc, đá là vật rời xếp theo chân để người đứng trước che được.
 import { bam, Tranh } from "../canh-quan/net.mjs";
@@ -6,8 +6,9 @@ import { vien } from "../ky-canh/net-chung.mjs";
 
 const { abs, cos, floor, hypot, max, min, PI, round, sin } = Math;
 const TAU = PI * 2;
-export const DET = 0.62; // mặt đất nhìn nghiêng
-export const KHUNG = { w: 208, h: 140, cx: 104, cy: 70 };
+/** Vùng tác dụng là hình TRÒN bán kính này (px thế giới), đúng `TRAN_RADIUS_PX` ở `shared/`: nét mép nằm ngay trên rìa vùng. */
+export const BAN_KINH = 88;
+export const KHUNG = { w: 208, h: 192, cx: 104, cy: 96 };
 export const LOAI = ["tu_linh", "ho_tran", "khon_tran"];
 /** Các pha: lúc đặt, nhịp sống (lặp), sắp hết hạn (lặp nhấp nháy). */
 export const PHA = { dat: 4, song: 8, tan: 4 };
@@ -60,10 +61,12 @@ function netCua(loai) {
           return [R * k * (cos(a) * (1 - t) + cos(b) * t), R * k * (sin(a) * (1 - t) + sin(b) * t)];
         }, { vong: true, phu: R < 78 }); // prettier-ignore
   }
+  // nét mép: vòng mảnh liền đúng rìa vùng tác dụng, để biết đã đứng trong trận chưa
+  them(560, (t) => [BAN_KINH * cos(t * TAU), BAN_KINH * sin(t * TAU)], { phu: true, mep: true });
   return ds;
 }
 /** Sáu góc cắm cọc sắt của khốn trận. */
-const gocKhon = (i) => [90 * cos((i / 6) * TAU), 90 * sin((i / 6) * TAU)];
+const gocKhon = (i) => [BAN_KINH * cos((i / 6) * TAU), BAN_KINH * sin((i / 6) * TAU)];
 
 /**
  * Trạng thái một khung: `moc` 0..1 trận đã hiện tới đâu, `mo` 0..1 mức tàn (nét đứt), `nhip` pha chạy sáng 0..1, `toi` hệ số sáng.
@@ -74,7 +77,7 @@ function trangThai(pha, k) {
   return { moc: 1, mo: 0, nhip: k / PHA.song, toi: 1 };
 }
 
-const chieu = (x, y) => [KHUNG.cx + x, KHUNG.cy + y * DET];
+const chieu = (x, y) => [KHUNG.cx + x, KHUNG.cy + y];
 
 /** Lớp sát đất: rãnh khắc sẫm rồi ánh linh lực chạy trong rãnh. */
 export function lopDat(loai, pha, k) {
@@ -98,7 +101,7 @@ export function lopDat(loai, pha, k) {
     if (gay(i, j)) return;
     const o = j / d.n;
     // tụ linh, khốn: sáng chảy vào tâm; hộ trận: chạy vòng quanh
-    const w = max(0, cos(TAU * (o * (d.vong ? 1 : 1.5) + (d.vong ? i * 0.25 : 0) - nhip))) ** 5;
+    const w = d.mep ? 0.2 : max(0, cos(TAU * (o * (d.vong ? 1 : 1.5) + (d.vong ? i * 0.25 : 0) - nhip))) ** 5; // prettier-ignore
     const s = (0.3 + w * 0.7) * toi;
     const c = S[kep(floor(s * 3.4), 0, 3)];
     const a = round(255 * kep((d.phu ? 0.7 : 0.9) + w * 0.4) * kep(0.35 + toi * 0.65));
@@ -135,9 +138,9 @@ function xich(t, S, { moc, mo, nhip, toi }) {
     const cho = (o) => {
       const r = 1 - o * 0.82;
       const lech = sin(o * PI * 2.2 + i) * 4; // xích nằm chùng, không thẳng đơ
-      return [...chieu(gx * r - (gy / 90) * lech, gy * r + (gx / 90) * lech), r];
+      return [...chieu(gx * r - (gy / BAN_KINH) * lech, gy * r + (gx / BAN_KINH) * lech), r];
     };
-    const n = 2 * round((hypot(gx, gy * DET) * 0.82) / 11); // mắt cách nhau ~5,5 px trên màn hình
+    const n = 2 * round((BAN_KINH * 0.82) / 11); // mắt cách nhau ~5,5 px trên màn hình
     for (let j = 0; j < n; j++) {
       const o = (j + 0.5) / n;
       const [x, y, r] = cho(o);
@@ -270,10 +273,10 @@ export function vatDung(loai, pha, k) {
   const nho = moc < 1 ? 0.55 : 1;
   const them = (s, x, y) => {
     const cao = round(s.h * nho);
-    ds.push({ s: cao === s.h ? s : cat(s, cao), x, y: y * DET + 2, cao: 0 });
+    ds.push({ s: cao === s.h ? s : cat(s, cao), x, y: y + 2, cao: 0 });
   };
   const sang = (i, n) => cos(TAU * (i / n - nhip)) > 0.6;
-  if (loai === "tu_linh") for (let i = 0; i < 5; i++) them(linhThach(song), 88 * cos(-PI / 2 + (i / 5) * TAU), 88 * sin(-PI / 2 + (i / 5) * TAU)); // prettier-ignore
+  if (loai === "tu_linh") for (let i = 0; i < 5; i++) them(linhThach(song), BAN_KINH * cos(-PI / 2 + (i / 5) * TAU), BAN_KINH * sin(-PI / 2 + (i / 5) * TAU)); // prettier-ignore
   if (loai === "ho_tran") for (const [i, [a, b]] of [[-1, -1], [1, -1], [1, 1], [-1, 1]].entries()) them(cocTran(song, sang(i, 4)), a * 62, b * 62); // prettier-ignore
   if (loai === "khon_tran") for (let i = 0; i < 6; i++) them(cocSat(song, Math.sign(round(gocKhon(i)[0])) || 1, sang(0, 1)), ...gocKhon(i)); // prettier-ignore
   return ds;

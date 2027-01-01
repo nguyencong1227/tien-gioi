@@ -47,10 +47,10 @@ describe("ui.ts: nối ô tìm vào vẽ lại danh sách mua", () => {
   it("danh sách mua vẽ theo filterShopIds, chỉ khi cửa hàng đủ SHOP_FILTER_MIN món", () => {
     const body = fnBody("renderShopBuyImpl");
     expect(body).toContain("SHOP_FILTER_MIN");
-    expect(body).toMatch(/filterShopIds\(\s*shop\.itemIds,\s*shopQuery/);
+    expect(body).toMatch(/filterShopIds\(\s*ids,\s*shopQuery/);
     expect(body).toMatch(/for \(const itemId of shownIds\)/);
-    // KHÔNG còn vòng lặp thẳng trên shop.itemIds (sẽ bỏ qua bộ lọc)
-    expect(body).not.toMatch(/for \(const itemId of shop\.itemIds\)/);
+    // KHÔNG còn vòng lặp thẳng trên danh sách chưa lọc (sẽ bỏ qua bộ lọc)
+    expect(body).not.toMatch(/for \(const itemId of ids\)/);
   });
   it("cửa hàng rỗng cũng ẩn thanh (không để thanh của cửa hàng trước)", () => {
     expect(fnBody("renderShopBuyImpl")).toMatch(/renderShopFilterBar\(false,\s*0,\s*0\)/);

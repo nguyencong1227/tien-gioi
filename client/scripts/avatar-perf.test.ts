@@ -1,22 +1,30 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import vm from "node:vm";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error module .mjs thuần, không kèm .d.ts
 import {
   AVATAR_BUDGET,
   AVATAR_PACK_URL,
+  AVATAR_PAGE_BYTES_JS,
   AVATAR_STAT_KEYS,
+  AVATAR_V2_PACK_URL,
+  AVATAR_V2_STORE_STATS_JS,
   STORE_STAT_KEYS,
   avatarPackFile,
   avatarBudgetLines,
   avatarTableMd,
+  combinedStoreCapBytes,
   describeRenderer,
+  formatLeakStoreLine,
   RENDERER_JS,
   avatarVerdict,
+  parseAvatarPageBytes,
   parseAvatarStats,
   parseLayerStoreStats,
   summarizeAvatarWindow,
+  summarizeLayerStoresWindow,
   summarizeLayerStoreWindow,
 } from "./avatar-perf.mjs";
 
@@ -519,5 +527,230 @@ describe("parseLayerStoreStats & summarizeLayerStoreWindow (RAM kho tờ lớp, 
     ]);
     expect(md).toContain("| RAM kho lớp |");
     expect(md).toContain("23.1/24 MB (39 tờ, bỏ 4)");
+  });
+});
+
+describe("AVATAR_PAGE_BYTES_JS, parseAvatarPageBytes & AVATAR_V2_PACK_URL (#2004)", () => {
+  const FALLBACK = 1000 * 416 * 4;
+  const runPageBytes = (list: unknown) =>
+    vm.runInNewContext(AVATAR_PAGE_BYTES_JS, {
+      window: { __scene: { textures: { list } } },
+    });
+
+  it("đọc đúng số byte RGBA thật của trang atlas v2 (992x544) và v1 (1000x416), bỏ qua texture khác", () => {
+    expect(
+      runPageBytes({
+        atlas: { source: [{ width: 1024, height: 1024 }] },
+        "avatar-page-0": { source: [{ width: 992, height: 544 }] },
+      }),
+    ).toBe(992 * 544 * 4);
+    expect(
+      runPageBytes({
+        "avatar-page-1": { source: [{ width: 1000, height: 416 }] },
+      }),
+    ).toBe(1000 * 416 * 4);
+    expect(runPageBytes({ atlas: { source: [{ width: 1024, height: 1024 }] } })).toBeNull();
+    expect(runPageBytes(null)).toBeNull();
+  });
+
+  it("parseAvatarPageBytes chỉ nhận số nguyên dương hữu hạn, còn lại lùi về fallback", () => {
+    expect(parseAvatarPageBytes(992 * 544 * 4, FALLBACK)).toBe(992 * 544 * 4);
+    for (const bad of [null, undefined, 0, -4, 1.5, Number.NaN, Number.POSITIVE_INFINITY, "992"])
+      expect(parseAvatarPageBytes(bad as never, FALLBACK), String(bad)).toBe(FALLBACK);
+  });
+
+  it("avatarPackFile hỗ trợ tiền tố gói v2 (/assets/avatar-v2/) và vẫn chặn path traversal", () => {
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), "tg-av-v2-"));
+    const dir = path.join(base, "pack-v2");
+    fs.mkdirSync(path.join(dir, "40x52"), { recursive: true });
+    fs.writeFileSync(path.join(dir, "40x52", "anchors.json"), "{}");
+    fs.writeFileSync(path.join(base, "SECRET.txt"), "khong-duoc-lo");
+    expect(avatarPackFile(`${AVATAR_V2_PACK_URL}40x52/anchors.json`, dir, AVATAR_V2_PACK_URL)).toBe(
+      path.join(dir, "40x52", "anchors.json"),
+    );
+    expect(
+      avatarPackFile(`${AVATAR_V2_PACK_URL}../SECRET.txt`, dir, AVATAR_V2_PACK_URL),
+    ).toBeNull();
+    expect(
+      avatarPackFile(`${AVATAR_PACK_URL}40x52/anchors.json`, dir, AVATAR_V2_PACK_URL),
+    ).toBeNull();
+  });
+
+  it("measure-mobile-perf.mjs và leak-test.mjs nối đúng gói v2 và AVATAR_PAGE_BYTES_JS", () => {
+    const measureSrc = fs.readFileSync(
+      new URL("./measure-mobile-perf.mjs", import.meta.url),
+      "utf-8",
+    );
+    const leakSrc = fs.readFileSync(new URL("./leak-test.mjs", import.meta.url), "utf-8");
+    expect(measureSrc).toContain("AVATAR_PAGE_BYTES_JS");
+    expect(measureSrc).toContain("parseAvatarPageBytes(");
+    expect(measureSrc).toContain("AVATAR_V2_PACK_URL");
+    expect(measureSrc).toContain("AVATAR_V2_STORE_STATS_JS");
+    expect(measureSrc).toContain("summarizeLayerStoresWindow(");
+    expect(leakSrc).toContain("AVATAR_V2_PACK_URL");
+    expect(leakSrc).toContain("AVATAR_V2_STORE_STATS_JS");
+    expect(leakSrc).toContain("formatLeakStoreLine(");
+  });
+});
+
+describe("summarizeLayerStoresWindow, AVATAR_V2_STORE_STATS_JS & formatLeakStoreLine (#3570)", () => {
+  const MB = 1024 * 1024;
+  const st = (o: Record<string, number> = {}) => ({
+    sheets: 319,
+    bytes: Math.round(10.12 * MB),
+    capBytes: 24 * MB,
+    evicted: 0,
+    ...o,
+  });
+
+  it("AVATAR_V2_STORE_STATS_JS đọc window.__scene.avatar.v2Stats() dạng JSON, trả 'null' khi chưa có", () => {
+    const run = (avatar: unknown) =>
+      vm.runInNewContext(AVATAR_V2_STORE_STATS_JS, { window: { __scene: { avatar } } });
+    const v2 = st({ sheets: 190, bytes: Math.round(11.96 * MB), capBytes: 12 * MB, evicted: 232 });
+    expect(parseLayerStoreStats(run({ v2Stats: () => v2 }))).toEqual(v2);
+    expect(run({ v2Stats: () => null })).toBe("null");
+    expect(run({})).toBe("null");
+    expect(run(null)).toBe("null");
+  });
+
+  it("combinedStoreCapBytes tính đúng trần gộp động sau #3569 (không cộng thành 48 MiB khi v1 = 0)", () => {
+    expect(combinedStoreCapBytes(null, null)).toBe(0);
+    expect(combinedStoreCapBytes(st({ bytes: 0, capBytes: 24 * MB }), null)).toBe(24 * MB);
+    expect(combinedStoreCapBytes(null, st({ bytes: 18 * MB, capBytes: 24 * MB }))).toBe(24 * MB);
+    // v1 = 0, v2 cap = 24 -> 24 (không phải 48)
+    expect(
+      combinedStoreCapBytes(
+        st({ bytes: 0, capBytes: 24 * MB }),
+        st({ bytes: 20 * MB, capBytes: 24 * MB }),
+      ),
+    ).toBe(24 * MB);
+    // v1 = 5, v2 cap = 19 -> 24
+    expect(
+      combinedStoreCapBytes(
+        st({ bytes: 5 * MB, capBytes: 24 * MB }),
+        st({ bytes: 18 * MB, capBytes: 19 * MB }),
+      ),
+    ).toBe(24 * MB);
+    // v1 = 16, v2 chạm sàn 12 -> 28
+    expect(
+      combinedStoreCapBytes(
+        st({ bytes: 16 * MB, capBytes: 24 * MB }),
+        st({ bytes: 11 * MB, capBytes: 12 * MB }),
+      ),
+    ).toBe(28 * MB);
+    // Ca xấu nhất: v1 đầy 24, v2 sàn 12 -> 36
+    expect(
+      combinedStoreCapBytes(
+        st({ bytes: 24 * MB, capBytes: 24 * MB }),
+        st({ bytes: 12 * MB, capBytes: 12 * MB }),
+      ),
+    ).toBe(36 * MB);
+  });
+
+  it("chỉ có v1 (v2 = null) giữ nguyên kết quả phẳng như cũ; có cả v1 và v2 thì cộng tổng, tính trần gộp thực và giữ chi tiết v1/v2", () => {
+    const v1Start = st({ evicted: 0 });
+    const v1End = st({ evicted: 1 });
+    const onlyV1 = summarizeLayerStoresWindow(v1Start, v1End, null, null);
+    expect(onlyV1).toEqual(summarizeLayerStoreWindow(v1Start, v1End));
+    expect("v1" in onlyV1).toBe(false);
+
+    const v2Start = st({
+      sheets: 120,
+      bytes: Math.round(9.5 * MB),
+      capBytes: 12 * MB,
+      evicted: 40,
+    });
+    const v2End = st({
+      sheets: 190,
+      bytes: Math.round(11.96 * MB),
+      capBytes: 12 * MB,
+      evicted: 232,
+    });
+    const merged = summarizeLayerStoresWindow(v1Start, v1End, v2Start, v2End);
+    expect(merged).toEqual({
+      sheets: 509,
+      ramMb: 22.08,
+      capMb: 24,
+      evicted: 193,
+      totalEvicted: 233,
+      v1: { sheets: 319, ramMb: 10.12, capMb: 24, evicted: 1, totalEvicted: 1 },
+      v2: { sheets: 190, ramMb: 11.96, capMb: 12, evicted: 192, totalEvicted: 232 },
+    });
+
+    // Ca sau #3569: v1 rỗng (0 MB, cap 24 MB), v2 dùng trọn 24 MB -> trần gộp là 24 MB (không phải 48 MB)
+    const emptyV1 = st({ sheets: 0, bytes: 0, capBytes: 24 * MB, evicted: 0 });
+    const fullV2 = st({
+      sheets: 365,
+      bytes: Math.round(20.27 * MB),
+      capBytes: 24 * MB,
+      evicted: 0,
+    });
+    const sharedCap = summarizeLayerStoresWindow(emptyV1, emptyV1, fullV2, fullV2);
+    expect(sharedCap).toMatchObject({ sheets: 365, ramMb: 20.27, capMb: 24, totalEvicted: 0 });
+
+    // v2 mới tải xong giữa cửa sổ (v2Start = null, v2End có thật): vẫn gộp đúng, evicted trong cửa sổ = toàn bộ v2End.evicted
+    const lateV2 = summarizeLayerStoresWindow(v1Start, v1End, null, v2End);
+    expect(lateV2.evicted).toBe(233);
+    expect(lateV2.v2.evicted).toBe(232);
+    expect(summarizeLayerStoresWindow(null, null, null, null)).toBeNull();
+  });
+
+  it("avatarBudgetLines và avatarTableMd hiển thị tổng RAM + phân tách v1/v2, vượt trần gộp hoặc 32 MB là LỆCH", () => {
+    const PAGE = 992 * 544 * 4;
+    const avatar = summarizeAvatarWindow(stats(), stats({ pages: 4, pageCap: 4 }), 10000, PAGE);
+    const v1 = st({ sheets: 0, bytes: 0, capBytes: 24 * MB, evicted: 0 });
+    const v2 = st({ sheets: 365, bytes: Math.round(20.27 * MB), capBytes: 24 * MB, evicted: 0 });
+    const merged = summarizeLayerStoresWindow(v1, v1, v2, v2);
+
+    const lines = avatarBudgetLines({ avatar, store: merged, cpu: 4 });
+    const ram = lines.find((l: { metric: string }) => l.metric.startsWith("RAM kho"));
+    expect(ram).toMatchObject({ measured: 20.27, verdict: "ĐẠT" });
+    expect(ram.limit).toContain("trần kho 24 MB");
+    expect(ram.note).toContain("v1 0/24 MB bỏ 0");
+    expect(ram.note).toContain("v2 20.27/24 MB bỏ 0");
+
+    const md = avatarTableMd([
+      {
+        id: "crowd-walk-mid-4x",
+        tier: "MID",
+        cpu: "4x",
+        renderer: "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060, OpenGL)",
+        avatar,
+        store: merged,
+        drawCallsP95: 5,
+        jsP95Ms: 4.1,
+        lines,
+      },
+    ]);
+    expect(md).toContain("20.27/24 MB (365 tờ, bỏ 0; v1 0 bỏ 0, v2 20.27/24 bỏ 0)");
+
+    // Đột biến vượt trần gộp 24 MB (v1 = 0, v2 = 25 MB > 24 MB) -> LỆCH (nhờ không cộng thành 48 MB!)
+    const overV2 = st({ sheets: 400, bytes: Math.round(25 * MB), capBytes: 24 * MB, evicted: 0 });
+    const overCap = summarizeLayerStoresWindow(v1, v1, overV2, overV2);
+    expect(
+      avatarBudgetLines({ avatar, store: overCap, cpu: 4 }).find((l: { metric: string }) =>
+        l.metric.startsWith("RAM kho"),
+      ).verdict,
+    ).toBe("LỆCH");
+
+    // Đột biến vượt trần ngân sách 32 MB khi v1 + v2 = 33 MB (cap gộp 33 MB) -> LỆCH
+    const heavyV1 = st({ bytes: Math.round(21 * MB), capBytes: 24 * MB });
+    const floorV2 = st({ bytes: Math.round(12 * MB), capBytes: 12 * MB });
+    const heavy = summarizeLayerStoresWindow(heavyV1, heavyV1, floorV2, floorV2);
+    expect(heavy.capMb).toBe(33);
+    const overLine = avatarBudgetLines({ avatar, store: heavy, cpu: 4 }).find(
+      (l: { metric: string }) => l.metric.startsWith("RAM kho"),
+    );
+    expect(overLine.verdict).toBe("LỆCH");
+  });
+
+  it("formatLeakStoreLine giữ nguyên định dạng khi chỉ có v1 và in đúng trần gộp + tách v1/v2 khi có v2", () => {
+    const v1 = st({ sheets: 0, bytes: 0, capBytes: 24 * MB, evicted: 0 });
+    const v2 = st({ sheets: 349, bytes: Math.round(18.4 * MB), capBytes: 24 * MB, evicted: 0 });
+    expect(formatLeakStoreLine(null, null)).toBe("");
+    expect(formatLeakStoreLine(v1, null)).toBe(" | kho lớp 0.00/24 MB (0 tờ, bỏ 0)");
+    expect(formatLeakStoreLine(v1, v2)).toBe(
+      " | kho lớp 18.40/24 MB (349 tờ, bỏ 0; v1 0.00 bỏ 0, v2 18.40/24 bỏ 0)",
+    );
   });
 });

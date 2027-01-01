@@ -8,6 +8,7 @@ import {
   DUNGEONS,
   DROP_TABLES,
   ITEMS,
+  MONSTER_REALM,
   QUESTS,
   RECIPES,
   SECT_QUESTS,
@@ -16,6 +17,7 @@ import {
   TRADES,
 } from "./index";
 import { OWNER_GEAR_ITEMS } from "./owner-gear";
+import { LINH_THU } from "./linh-thu";
 import { AuditTables, NGOAI_LE, Source, consumedBy, orphans, sourcesOf } from "./item-sources";
 
 // Các hàm thuần `Source` / `AuditTables` / `sourcesOf` / `consumedBy` / `NGOAI_LE` / `orphans` đã dời sang
@@ -253,5 +255,102 @@ describe("itemSourceViolations: bắt đủ 4 lớp lỗi (dữ liệu giả)", 
       },
     });
     expect(v.some((m) => m.includes("TOWER reward") && m.includes("rac"))).toBe(true);
+  });
+});
+
+// Trứng linh thú (mục 121 B4): được cơ chế ẤP tiêu thụ → KHÔNG là nguyên liệu chết. LT-01..05 có nguồn rơi / bán (#3624);
+// LT-06 chỉ kỳ ngộ / sự kiện (chưa làm) → KHÔNG có nguồn, ở NGOAI_LE.
+describe("trứng linh thú (mục 121 B4): nguồn rơi / bán + được cơ chế ấp tiêu thụ", () => {
+  // Trứng → cảnh giới mong muốn (theo `docs/LINH_THU_MO_PHONG.md` mục 2) + nguồn rơi / bán kỳ vọng.
+  // Cảnh giới quái = `MONSTER_REALM`; luật: quái rơi trứng phải có bậc trong [trứng_bậc, trứng_bậc + 1] (giống book-drop-realm).
+  const TRUNG_NGUON: Record<
+    string,
+    { realm: number; drops: readonly string[]; shops: readonly string[] }
+  > = {
+    trung_bach_linh_ho: { realm: 0, drops: ["tho"], shops: ["duoc_su", "lai_buon"] }, // LT-01 Phàm Nhân -> quái bậc thấp nhất + quầy trấn Lạc Hà (duoc_su, người mới tiếp cận ngay) lẫn quầy lái buôn (lai_buon, Hắc Phong Cốc)
+    trung_kim_mao_thu: { realm: 1, drops: ["lang"], shops: [] }, // LT-02 Luyện Khí, chỉ rơi
+    trung_ngan_nguyet_au_lang: { realm: 1, drops: ["lang"], shops: ["lai_buon"] }, // LT-03 Luyện Khí + quầy lái buôn
+    trung_bach_van_au_ho: { realm: 2, drops: ["ho"], shops: [] }, // LT-04 Trúc Cơ (hiếm)
+    trung_thanh_ngoc_linh_xa: { realm: 2, drops: ["mang"], shops: [] }, // LT-05 Trúc Cơ (trùm Xích Mãng)
+  };
+
+  it("mỗi trứng LT-01..05 rơi từ quái HỢP cảnh giới (bậc trong [trứng_bậc, +1]) và / hoặc mua được ở quầy kỳ vọng", () => {
+    for (const [eggId, exp] of Object.entries(TRUNG_NGUON)) {
+      // rơi: monster có trong DROP_TABLES và chứa trứng này, bậc hợp
+      for (const mon of exp.drops) {
+        const table = DROP_TABLES[mon];
+        expect(table, `DROP_TABLES[${mon}] phải có để rơi trứng ${eggId}`).toBeDefined();
+        expect(
+          table!.some((d) => d.itemId === eggId),
+          `Trứng ${eggId} phải rơi từ quái ${mon}`,
+        ).toBe(true);
+        const realm = MONSTER_REALM[mon];
+        expect(
+          realm >= exp.realm && realm <= exp.realm + 1,
+          `${eggId} rơi từ ${mon} bậc ${realm} ngoài khung [${exp.realm}, ${exp.realm + 1}]`,
+        ).toBe(true);
+      }
+      // bán: quầy kỳ vọng đều bán trứng này
+      for (const npc of exp.shops) {
+        const shop = SHOPS.find((s) => s.npcId === npc);
+        expect(shop?.itemIds.includes(eggId), `Quầy ${npc} phải bán trứng ${eggId}`).toBe(true);
+      }
+      // có ít nhất MỘT nguồn vào (rơi hoặc bán)
+      expect(
+        sourcesOf(eggId).some((s) => s === "drop" || s === "shop"),
+        `Trứng ${eggId} phải có nguồn rơi / bán`,
+      ).toBe(true);
+    }
+  });
+
+  it("LT-06 Bạch Hạc Linh (trung_bach_hac) KHÔNG bán thẳng, KHÔNG rơi — nguồn chỉ kỳ ngộ / sự kiện (chưa làm), ở NGOAI_LE", () => {
+    expect(sourcesOf("trung_bach_hac").includes("shop"), "LT-06 KHÔNG bán ở quầy").toBe(false);
+    expect(sourcesOf("trung_bach_hac").includes("drop"), "LT-06 KHÔNG rơi quái").toBe(false);
+    expect(
+      Object.hasOwn(NGOAI_LE, "trung_bach_hac"),
+      "LT-06 chưa có nguồn -> phải ở NGOAI_LE kèm lý do (kỳ ngộ / sự kiện)",
+    ).toBe(true);
+    // KHÔNG chế nguồn tạm: không có monster nào rơi trung_bach_hac
+    for (const [mon, table] of Object.entries(DROP_TABLES))
+      expect(
+        table.some((d) => d.itemId === "trung_bach_hac"),
+        `${mon} KHÔNG được rơi LT-06 (chỉ kỳ ngộ / sự kiện)`,
+      ).toBe(false);
+  });
+
+  it("mọi trứng thật có nguồn tiêu thụ `linh_thu`; dữ liệu thật KHÔNG báo trứng là nguyên liệu chết", () => {
+    for (const id of LINH_THU.map((d) => d.eggItemId))
+      expect(consumedBy(id).includes("linh_thu"), `trứng ${id} phải được cơ chế ấp tiêu thụ`).toBe(
+        true,
+      );
+    // itemSourceViolations THẬT: trứng vẫn mồ côi (chưa nguồn — được NGOAI_LE miễn), nhưng KHÔNG là nguyên liệu chết.
+    const v = itemSourceViolations();
+    expect(
+      v.some((m) => m.includes("nguyên liệu chết")),
+      `KHÔNG được báo trứng là nguyên liệu chết: ${v.filter((m) => m.includes("chết")).join("; ")}`,
+    ).toBe(false);
+  });
+
+  it("bảng giả: trứng đăng ký linhThuEggs được miễn luật nguyên liệu chết; món KHÔNG đăng ký vẫn bị báo", () => {
+    const items = [
+      { id: "trung_gia", type: "material" },
+      { id: "vat_chet", type: "material" },
+    ];
+    const tables: Partial<AuditTables> = {
+      drops: {},
+      shops: [],
+      recipes: [],
+      quests: [],
+      trades: [],
+      dungeons: [],
+      sectShop: [],
+      sectQuests: [],
+      keepsakes: [],
+      linhThuEggs: ["trung_gia"],
+    };
+    expect(consumedBy("trung_gia", tables)).toEqual(["linh_thu"]);
+    const v = itemSourceViolations({ items, tables, ownerGear: [] });
+    expect(v.some((m) => m.includes("nguyên liệu chết: vat_chet"))).toBe(true); // KHÔNG đăng ký → vẫn chết
+    expect(v.some((m) => m.includes("nguyên liệu chết: trung_gia"))).toBe(false); // đăng ký → khỏi chết
   });
 });

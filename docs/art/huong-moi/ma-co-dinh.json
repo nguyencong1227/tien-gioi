@@ -18,17 +18,7 @@
     "vp:manh_bia_mo": "GIỮ CHỖ, không phải mã bỏ: vật phẩm nhiệm vụ Hàn Giao Lĩnh (#3538) chờ `items.ts` có id; nối xong thì gỡ dòng này",
     "vp:ngoc_lam_le": "GIỮ CHỖ, không phải mã bỏ: vật phẩm nhiệm vụ Hàn Giao Lĩnh (#3538) chờ `items.ts` có id; nối xong thì gỡ dòng này",
     "vp:vay_giao_non": "GIỮ CHỖ, không phải mã bỏ: vật phẩm nhiệm vụ Hàn Giao Lĩnh (#3538) chờ `items.ts` có id; nối xong thì gỡ dòng này",
-    "n:dong_phu_quan_su": "GIỮ CHỖ, không phải mã bỏ: NPC dẫn vào Động phủ (#3496, mục 121 B3) chờ `shared/` có tính năng; nối xong thì gỡ dòng này",
-    "t:ngu_nhan_thong_linh": "GIỮ CHỖ, không phải mã bỏ: trùm của bản đồ mới Hàn Giao Lĩnh (#3434) chờ dữ liệu trong `shared/`; có dữ liệu thì gỡ dòng này",
-    "t:tran_uyen_giao": "GIỮ CHỖ, không phải mã bỏ: trùm của bản đồ mới Hàn Giao Lĩnh (#3434) chờ dữ liệu trong `shared/`; có dữ liệu thì gỡ dòng này",
-    "t:hai_ca_ngu_co": "GIỮ CHỖ, không phải mã bỏ: trùm của bản đồ mới Hàn Giao Lĩnh (#3434) chờ dữ liệu trong `shared/`; có dữ liệu thì gỡ dòng này",
-    "t:phuc_hai_giao": "GIỮ CHỖ, không phải mã bỏ: trùm của bản đồ mới Hàn Giao Lĩnh (#3434) chờ dữ liệu trong `shared/`; có dữ liệu thì gỡ dòng này",
-    "t:giao_thu_mo": "GIỮ CHỖ, không phải mã bỏ: trùm của bản đồ mới Hàn Giao Lĩnh (#3434) chờ dữ liệu trong `shared/`; có dữ liệu thì gỡ dòng này",
-    "q:han_son_quy": "GIỮ CHỖ, không phải mã bỏ: quái của bản đồ mới Hàn Giao Lĩnh (mục 127) chờ dữ liệu vào `MONSTERS`; có dữ liệu thì gỡ dòng này",
-    "q:co_an_linh": "GIỮ CHỖ, không phải mã bỏ: quái của bản đồ mới Hàn Giao Lĩnh (mục 127) chờ dữ liệu vào `MONSTERS`; có dữ liệu thì gỡ dòng này",
-    "q:tran_mon_thach_tuong": "GIỮ CHỖ, không phải mã bỏ: quái của bản đồ mới Hàn Giao Lĩnh (mục 127) chờ dữ liệu vào `MONSTERS`; có dữ liệu thì gỡ dòng này",
-    "q:boi_son_quy": "GIỮ CHỖ, không phải mã bỏ: quái của bản đồ mới Hàn Giao Lĩnh (mục 127) chờ dữ liệu vào `MONSTERS`; có dữ liệu thì gỡ dòng này",
-    "q:liet_khong_ung": "GIỮ CHỖ, không phải mã bỏ: quái của bản đồ mới Hàn Giao Lĩnh (mục 127) chờ dữ liệu vào `MONSTERS`; có dữ liệu thì gỡ dòng này"
+    "n:dong_phu_quan_su": "GIỮ CHỖ, không phải mã bỏ: NPC dẫn vào Động phủ (#3496, mục 121 B3) chờ `shared/` có tính năng; nối xong thì gỡ dòng này"
   },
   "vp": {
     "hoi_huyet_dan": 1,
@@ -306,7 +296,20 @@
     "kinh_minh_khong_miet_hon": 273,
     "manh_bia_mo": 274,
     "ngoc_lam_le": 275,
-    "vay_giao_non": 276
+    "vay_giao_non": 276,
+    "nam_chi_do": 277,
+    "sam": 278,
+    "lan_bang": 279,
+    "cuc_vang": 280,
+    "trung_bach_linh_ho": 281,
+    "trung_kim_mao_thu": 282,
+    "trung_ngan_nguyet_au_lang": 283,
+    "trung_bach_van_au_ho": 284,
+    "trung_thanh_ngoc_linh_xa": 285,
+    "trung_bach_hac": 286,
+    "tran_ban_tu_linh": 287,
+    "tran_ban_ho_tran": 288,
+    "tran_ban_khon_tran": 289
   },
   "hu": {
     "ung_trao": 1,

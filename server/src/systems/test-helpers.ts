@@ -1,4 +1,5 @@
 // World giả và các hàm dựng tình huống cho test đơn vị của system (không cần server Colyseus).
+import type { DongPhuView } from "@tien-gioi/shared";
 import { legacyIdentity } from "../identity";
 import {
   MONSTER_BY_ID,
@@ -38,6 +39,8 @@ import {
   KyNgoOfferMsg,
   ThanThucSyncMsg,
   TheCucMsg,
+  TranDeltaMsg,
+  type TranZonesMsg,
   type WorldBossMsg,
   type FinalChoiceStateMsg,
   type WardrobeMsg,
@@ -68,6 +71,8 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
   const recoveries: { sid: string; msg: RecoveryMsg }[] = [];
   const sys: string[] = [];
   const theCucs: { sid: string | null; msg: TheCucMsg }[] = [];
+  const tranZones: { sid: string; msg: TranZonesMsg }[] = [];
+  const tranDeltas: TranDeltaMsg[] = [];
   const chats: { from: string; text: string; titleId?: string }[] = [];
   const invs: { sid: string; msg: InvMsg }[] = [];
   const quests: { sid: string; msg: QuestsMsg }[] = [];
@@ -101,6 +106,8 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
   const ambushStates: { sid: string; msg: AmbushStateMsg }[] = [];
   const kyNgoOffers: { sid: string; msg: KyNgoOfferMsg }[] = [];
   const thanThucs: { sid: string; msg: ThanThucSyncMsg }[] = [];
+  const dongPhus: { sid: string; msg: DongPhuView }[] = [];
+  const linhThus: { sid: string; msg: unknown }[] = [];
   const worldBosses: { sid: string; msg: WorldBossMsg }[] = [];
   const finalChoiceStates: { sid: string; msg: FinalChoiceStateMsg }[] = [];
   const wardrobes: { sid: string; msg: WardrobeMsg }[] = [];
@@ -116,6 +123,8 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
       dmgTo: (sid, msg) => dmgsTo.push({ sid, msg }),
       sys: (t) => sys.push(t),
       theCuc: (sid, msg) => theCucs.push({ sid, msg }),
+      tranZones: (sid, msg) => tranZones.push({ sid, msg }),
+      tranDelta: (msg) => tranDeltas.push(msg),
       chat: (from, text, titleId) =>
         chats.push(titleId === undefined ? { from, text } : { from, text, titleId }),
       toast: (sid, msg) => toasts.push({ sid, msg }),
@@ -153,6 +162,8 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
       ambushState: (sid, msg) => ambushStates.push({ sid, msg }),
       kyNgoOffer: (sid, msg) => kyNgoOffers.push({ sid, msg }),
       thanThuc: (sid, msg) => thanThucs.push({ sid, msg }),
+      dongPhu: (sid, msg) => dongPhus.push({ sid, msg }),
+      linhThu: (sid, msg) => linhThus.push({ sid, msg }),
       worldBoss: (sid, msg) => worldBosses.push({ sid, msg }),
       finalChoiceState: (sid, msg) => finalChoiceStates.push({ sid, msg }),
       wardrobe: (sid, msg) => wardrobes.push({ sid, msg }),
@@ -169,6 +180,8 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
     recoveries,
     sys,
     theCucs,
+    tranZones,
+    tranDeltas,
     chats,
     invs,
     quests,
@@ -202,6 +215,8 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
     ambushStates,
     kyNgoOffers,
     thanThucs,
+    dongPhus,
+    linhThus,
     worldBosses,
     finalChoiceStates,
     wardrobes,

@@ -29,8 +29,17 @@ import {
   DOAT_XA_EVENTS,
   doatXaViolations,
   itemSourceViolations,
+  ITEMS,
   KY_NGO_EVENTS,
   kyNgoViolations,
+  LE_HOI_SHOPS,
+  leHoiShopViolations,
+  LINH_DUOC,
+  linhDuocViolations,
+  LINH_THU,
+  linhThuViolations,
+  TRAN_PHAP,
+  tranPhapViolations,
   MAPS,
   THE_CUC_EVENTS,
   theCucViolations,
@@ -173,6 +182,43 @@ export const CHECKS: readonly Check[] = [
     name: "đoạt xá (DOAT_XA_EVENTS)",
     file: "shared/src/doat-xa-data.ts",
     run: () => doatXaViolations(DOAT_XA_EVENTS),
+  },
+  {
+    // Động phủ B3 lát 2 (#3560): khung linh dược — vật phẩm thật, giá hạt trong khung, giờ chín / số thu hợp lệ.
+    func: "linhDuocViolations",
+    name: "linh dược Động phủ (LINH_DUOC)",
+    file: "shared/src/dong-phu-data.ts",
+    run: () =>
+      linhDuocViolations(
+        LINH_DUOC,
+        ITEMS.map((i) => i.id),
+      ),
+  },
+  {
+    func: "leHoiShopViolations",
+    name: "quầy lễ hội (LE_HOI_SHOPS)",
+    file: "shared/src/le-hoi.ts",
+    run: () => leHoiShopViolations(LE_HOI_SHOPS, THE_CUC_EVENTS),
+  },
+  {
+    func: "tranPhapViolations",
+    name: "trận pháp (TRAN_PHAP)",
+    file: "shared/src/tran-phap.ts",
+    run: () =>
+      tranPhapViolations(
+        TRAN_PHAP,
+        ITEMS.map((i) => i.id),
+      ),
+  },
+  {
+    func: "linhThuViolations",
+    name: "linh thú (LINH_THU)",
+    file: "shared/src/linh-thu.ts",
+    run: () =>
+      linhThuViolations(
+        LINH_THU,
+        ITEMS.map((i) => i.id),
+      ),
   },
 ];
 

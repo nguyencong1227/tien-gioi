@@ -441,12 +441,31 @@ describe("hai lô FLUX (#3222): 11 thẻ bản đồ và 25 thẻ trùm", () => 
     for (const it of maps) expect(it.prompt, it.id).toContain("No people");
   });
 
+  it("thẻ trùm chờ ảnh (`choAnh`): có lời nhắc, chưa có ảnh, tệp nguồn hay dòng `BOSS_CARDS`; mọi trùm khác đều có thẻ", () => {
+    const cho = BOSS_CARD_FLUX_BATCH.choAnh;
+    expect(new Set(cho).size).toBe(cho.length);
+    for (const kind of cho) {
+      const it = bosses.find((i) => i.bossId === kind);
+      expect(it, `${kind} chưa có lời nhắc trong lô`).toBeDefined();
+      for (const f of [`docs/art/nguon/${it!.id}.json`, `${BOSS_CARD_BATCH.dir}/${it!.id}.webp`])
+        expect(fs.existsSync(path.join(REPO, f)), `có ${f} rồi: gỡ ${kind} khỏi choAnh`).toBe(
+          false,
+        );
+    }
+    expect(
+      MONSTERS.filter((k) => k.boss && !(k.id in BOSS_CARDS))
+        .map((k) => k.id)
+        .sort(),
+    ).toEqual([...cho].sort());
+  });
+
   it("ảnh đã vào game: lời nhắc, hạt giống ở tệp nguồn khớp lô; đúng cỡ, trong trần mỗi ảnh", () => {
     for (const [lo, list] of [
       [MAP_CARD_FLUX_BATCH, maps],
       [BOSS_CARD_FLUX_BATCH, bosses],
     ] as const)
       for (const it of list) {
+        if (it.bossId && BOSS_CARD_FLUX_BATCH.choAnh.includes(it.bossId)) continue;
         const j = JSON.parse(
           fs.readFileSync(path.join(REPO, `docs/art/nguon/${it.id}.json`), "utf8"),
         );
