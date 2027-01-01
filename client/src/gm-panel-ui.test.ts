@@ -32,21 +32,23 @@ class El {
     this.tag = tag;
   }
   get classList() {
-    const self = this;
-    const set = () => new Set(self.className.split(" ").filter(Boolean));
+    const set = () => new Set(this.className.split(" ").filter(Boolean));
+    const write = (s: Set<string>) => {
+      this.className = [...s].join(" ");
+    };
     return {
-      add: (c: string) => (self.className = [...set().add(c)].join(" ")),
+      add: (c: string) => write(set().add(c)),
       remove: (c: string) => {
         const s = set();
         s.delete(c);
-        self.className = [...s].join(" ");
+        write(s);
       },
       toggle: (c: string, force?: boolean) => {
         const s = set();
         const on = force ?? !s.has(c);
         if (on) s.add(c);
         else s.delete(c);
-        self.className = [...s].join(" ");
+        write(s);
         return on;
       },
       contains: (c: string) => set().has(c),
