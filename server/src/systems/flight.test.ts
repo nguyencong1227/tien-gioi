@@ -12,6 +12,7 @@ import {
   flyAllowedOn,
   getMap,
 } from "@tien-gioi/shared";
+import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
 import { flightGate, flightRuntimeOf, onFly, tickFlight } from "./flight";
 import { applyInputs, queueInput } from "./movement";
 import { hurtPlayer, hurtPlayerDot } from "./combat";
@@ -23,6 +24,8 @@ import { duelAnswer, duelChallenge } from "./duel";
 import { tickHiddenZones } from "./hidden-zone";
 import { kyNgoBusy } from "./ky-ngo";
 import { addMonster, addPlayer, makeWorld } from "./test-helpers";
+
+adoptTiledMapFiles(); // bản chạy thật dùng tệp Tiled, không phải bản sinh theo seed
 
 const NGUYEN_ANH = 4;
 
@@ -284,6 +287,53 @@ describe("ngự kiếm: người khác và sự kiện dưới đất", () => {
     p.fly = false;
     tickHiddenZones(w);
     expect(moves).toEqual(["a"]);
+  });
+});
+
+describe("ngự kiếm: đang vận cất cánh và đường GM", () => {
+  it("đang vận thì cũng không thách đấu, không đặt trận", () => {
+    const s = setup();
+    const b = addPlayer(s.w, "b", NGUYEN_ANH, 1);
+    s.p.name = "Kiem Mot";
+    b.p.name = "Kiem Hai";
+    b.p.x = s.p.x + 20;
+    b.p.y = s.p.y;
+    onFly(s.w, "a", { on: true });
+    duelChallenge(s.w, "b", { name: "Kiem Mot" });
+    duelAnswer(s.w, "a", { from: "Kiem Hai" }, true);
+    expect(s.w.duels.has("b")).toBe(false);
+    s.w.tranPhap = { table: TRAN_PHAP, zones: new Map() };
+    onTranPhap(s.w, "a", { op: "place", itemId: TRAN_PHAP[0]!.itemId });
+    expect(s.toasts.at(-1)!.msg.text).toContain("ngự kiếm");
+  });
+
+  it("truyền thừa không nhận khi đang bay", () => {
+    const { w, p, c, fly } = setup();
+    const got: string[] = [];
+    w.onHiddenMove = () => {};
+    w.onHeritage = (sid) => void got.push(sid);
+    const at = { x: p.x, y: p.y, r: 30 };
+    w.hiddenZones = [
+      {
+        id: "thu",
+        mapId: w.map.def.id,
+        sourceMapId: "khac",
+        candidates: [],
+        radius: 30,
+        periodMs: 1000,
+        reqRealm: 0,
+        exit: { x: 0, y: 0, r: 1 },
+        heritage: { ...at, exp: 1, coin: 1, items: [] },
+      },
+    ];
+    w.tick = 0;
+    c.hiddenWarned = true;
+    fly();
+    tickHiddenZones(w);
+    expect(got).toEqual([]);
+    p.fly = false;
+    tickHiddenZones(w);
+    expect(got).toEqual(["a"]);
   });
 });
 

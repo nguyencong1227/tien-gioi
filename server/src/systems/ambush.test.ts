@@ -50,7 +50,9 @@ import {
   sanitizeAmbushUntil,
   tickAmbush,
   trackAmbushWalk,
+  forceAmbush,
 } from "./ambush";
+import { tickWorld } from "./tick";
 
 const MAP_ID = DEFAULT_MAP.def.id;
 const T0 = Date.UTC(2026, 10, 17, 5, 0, 0);
@@ -570,6 +572,17 @@ describe("quãng đi THẬT (trackAmbushWalk)", () => {
     walk(s, 10);
     expect(s.c.ambush!.offer).toBeDefined();
     expect(s.p.fly).toBe(false);
+  });
+
+  it("ngự kiếm: vòng tick thật vẫn tính quãng của người bay; lệnh GM gọi phục kích bị từ chối", () => {
+    const s = setup({ rolls: [0.99] });
+    s.p.fly = true;
+    tickWorld(s.w, 50); // đặt mốc
+    s.p.x += 20;
+    tickWorld(s.w, 50);
+    expect(s.c.ambush!.walked).toBeCloseTo(10, 5);
+    expect(forceAmbush(s.w, s.sid)).toContain("ngự kiếm");
+    expect(s.c.ambush!.offer).toBeUndefined();
   });
 
   it("chỉ cộng quãng thật (px); tung đúng MỘT lần mỗi AMBUSH_STRIDE_PX", () => {
