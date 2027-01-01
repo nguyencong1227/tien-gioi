@@ -10410,6 +10410,11 @@ body.in-arena .boss-bar {
   border-color: #6b7080;
   background: transparent;
 }
+/* Cảm ứng DỌC: hộp không được phủ nút Mục tiêu (#btn-target: đỉnh cách đáy max(14px, tai thỏ đáy) + 166 + 58 px). Đáy hộp = 72 px + chiều cao, chừa 6 px: 72 + 224 + 6 = 302.
+   Chữ dài thì tự cuộn trong `.ky-ngo-body`, nút chọn vẫn nằm ở đáy hộp (320x568 với sự kiện dài nhất từng đè nút 8 px, e2e-linh-thu giai đoạn 6). */
+html[data-input="touch"][data-orient="portrait"] .ky-ngo-box {
+  max-height: min(55vh, calc(100dvh - 302px - max(14px, env(safe-area-inset-bottom, 0px))));
+}
 
 /* Bảng Động phủ (mục 121 B3) */
 .dong-phu-box {
