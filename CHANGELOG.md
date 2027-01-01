@@ -7,6 +7,7 @@
 ### Người chơi
 
 - **Chiêu của trùm có hình cả ở bậc đồ hoạ Thấp (mục 139):** trước đây bậc Thấp chỉ thấy vòng báo đòn; nay có hình nhỏ gọn hơn của đúng chiêu đó, cùng nhịp, cùng tầm với bậc cao.
+- **Chiêu trùm rơi tại chỗ không còn lúc mất hình (M, #3552):** chiêu nổ thành vòng, vũng độc và dịch chuyển đôi khi chỉ thấy vùng báo, không thấy hình chiêu; nay luôn hiện. Sát thương và vùng trúng không đổi.
 
 ## [0.7.6] — 01/01/2027
 
