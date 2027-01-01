@@ -131,3 +131,10 @@ E1 linh trùng lột xác | E2 hóa thân làm việc vặt | E3 vay công lực
 
 - **K11** Ngọc phù hai thời: nhặt được ngọc, trả lời thư của người thuở trước qua vài ngày; lời khuyên của mình làm đổi một chi tiết trên bản đồ của riêng mình → kỳ ngộ nhiều bước, cờ \`setFlag\` · vừa · không · gần K3, K4 nhưng là đối thoại qua lại.
 - **T28** Thiên kiếp định kỳ cho bậc cuối: mỗi chu kỳ chơi phải vượt một kiếp, thắng được mạnh thêm chút, thua bị suy yếu → nội dung cuối game · vừa · thua không được mất kiếp nếu người dùng chưa duyệt · gần K5.
+
+### 山海提灯 (Sơn Hải Đề Đăng)
+
+Đọc được: bách khoa và bài phân tích (khởi đầu ở đất lưu đày, tu vi bị phế, phải tích công đức mới được rời; ngoài có tiên đạo, ma môn, thế gia, thiên đình; về sau có sức mạnh từ nguyện lực chúng sinh).
+
+- **N20** Đất lưu đày có lối ra bằng công đức: người bị truy nã làm việc công ích (dọn quái, chữa đường) để xoá án sớm → truy nã, nhiệm vụ · vừa · không lấy đồ · bổ sung lối ra cho D6.
+- **M7** Đèn nguyện: dân trấn gửi lời cầu, làm được thì đèn sáng; đủ đèn cả trấn được một buff nhỏ trong ngày → thế cục, trấn · vừa · buff không tính trong PK · mới.
