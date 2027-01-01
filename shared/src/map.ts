@@ -1528,6 +1528,63 @@ export const MO_RONG_BAN_DO: Readonly<
       { id: "lac_ha_rung_hoe", name: "Cửa Rừng Hoè", x: 1168, y: 3728 },
     ],
   },
+  // Mục 134, 144 (KC-50, 51, 58): loài và số con là ĐỀ XUẤT của J, Dev D chốt
+  [HAC_PHONG_ID]: {
+    core: { x: 0, y: 0, w: 128, h: 96 },
+    outerZones: [
+      // Bãi Kiếm Gãy
+      { monster: "lang", shape: "ellipse", x: 4336, y: 208, w: 1536, h: 896, count: 4 },
+      { monster: "ho", shape: "ellipse", x: 4336, y: 208, w: 1536, h: 896, count: 4 },
+      // Khe Gió Hú
+      { monster: "lang", shape: "ellipse", x: 4624, y: 1296, w: 1216, h: 1280, count: 3 },
+      { monster: "ho", shape: "ellipse", x: 4624, y: 1296, w: 1216, h: 1280, count: 6 },
+      // Đầm Mãng: bậc cao nhất nên toàn Hắc Hổ (Xích Mãng là trùm, không được đặt ở vùng mở rộng)
+      { monster: "ho", shape: "ellipse", x: 4208, y: 3408, w: 1664, h: 1536, count: 8 },
+      // Rừng Tùng Nghiêng
+      { monster: "lang", shape: "ellipse", x: 2320, y: 4016, w: 1536, h: 1088, count: 5 },
+      { monster: "ho", shape: "ellipse", x: 2320, y: 4016, w: 1536, h: 1088, count: 3 },
+      // Hoang Thạch Lâm
+      { monster: "lang", shape: "ellipse", x: 208, y: 3568, w: 1536, h: 1408, count: 3 },
+      { monster: "ho", shape: "ellipse", x: 208, y: 3568, w: 1536, h: 1408, count: 6 },
+    ],
+    waypoints: [
+      { id: "hac_phong_tram", name: "Thanh Lộ Trạm", x: 2064, y: 2832 },
+      { id: "hac_phong_bai_kiem", name: "Bãi Kiếm Gãy", x: 4816, y: 1008 },
+      { id: "hac_phong_khe_gio", name: "Khe Gió Hú", x: 4688, y: 2384 },
+      { id: "hac_phong_dam_mang", name: "Bờ Đầm Mãng", x: 4528, y: 3472 },
+      { id: "hac_phong_rung_tung", name: "Rừng Tùng", x: 2704, y: 4048 },
+      { id: "hac_phong_thach_lam", name: "Hoang Thạch Lâm", x: 1488, y: 3984 },
+    ],
+  },
+  // Mục 134, 144 (KC-52, 53, 59): như trên
+  [AM_SUONG_ID]: {
+    core: { x: 0, y: 0, w: 128, h: 112 },
+    outerZones: [
+      // Ghềnh Sương
+      { monster: "suong_ho", shape: "ellipse", x: 4336, y: 208, w: 1536, h: 1152, count: 5 },
+      { monster: "thach_quy", shape: "ellipse", x: 4336, y: 208, w: 1536, h: 1152, count: 3 },
+      // Rừng Đước Ngập
+      { monster: "suong_ho", shape: "ellipse", x: 4208, y: 1552, w: 1536, h: 1408, count: 3 },
+      { monster: "doc_thiem", shape: "ellipse", x: 4208, y: 1552, w: 1536, h: 1408, count: 6 },
+      // Mộ Rồng
+      { monster: "thach_quy", shape: "ellipse", x: 5168, y: 3696, w: 896, h: 960, count: 2 },
+      { monster: "doc_thiem", shape: "ellipse", x: 5168, y: 3696, w: 896, h: 960, count: 2 },
+      // Bãi Triều Rút
+      { monster: "thach_quy", shape: "ellipse", x: 2192, y: 4400, w: 2304, h: 768, count: 6 },
+      { monster: "doc_thiem", shape: "ellipse", x: 2192, y: 4400, w: 2304, h: 768, count: 3 },
+      // Xóm Chài Bỏ Hoang
+      { monster: "suong_ho", shape: "ellipse", x: 272, y: 3792, w: 1536, h: 1152, count: 6 },
+      { monster: "doc_thiem", shape: "ellipse", x: 272, y: 3792, w: 1536, h: 1152, count: 2 },
+    ],
+    waypoints: [
+      { id: "am_suong_tram", name: "Vọng Sương Trạm", x: 1968, y: 3280 },
+      { id: "am_suong_ghenh", name: "Ghềnh Sương", x: 4816, y: 1232 },
+      { id: "am_suong_rung_duoc", name: "Rừng Đước", x: 4624, y: 2704 },
+      { id: "am_suong_mo_rong", name: "Lối vào Mộ Rồng", x: 5136, y: 3504 },
+      { id: "am_suong_bai_trieu", name: "Bãi Triều Rút", x: 3056, y: 4368 },
+      { id: "am_suong_xom_chai", name: "Xóm Chài", x: 1680, y: 4016 },
+    ],
+  },
 };
 export const MAPS: readonly MapDef[] = worldDefs;
 
