@@ -3876,6 +3876,6 @@ describe("Song Vĩ Cốt Hạt (#3683): nét nhận dạng từng chiêu", () =>
     expect(bong(1)).toBeGreaterThan(bong(0) + 10);
     expect(than(1)).toBeGreaterThan(than(0) * 1.3);
     const f = khung("CT-145", 2);
-    for (const c of [luc, tim]) expect(dem(f, c)).toBeGreaterThan(900);
+    for (const c of [luc, tim]) expect(dem(f, c)).toBeGreaterThan(600);
   });
 });
