@@ -1,6 +1,8 @@
 // Lệnh GM đổi nhân vật (mục 141): mỗi lệnh chỉ tác động lên chính GM, người thường bị bỏ im.
 import {
   DEFAULT_MAP_ID,
+  DUNGEONS,
+  TOWER_NPCS,
   GM_MSG,
   LEARNABLE_SKILLS,
   MAPS,
@@ -176,6 +178,40 @@ describe("lệnh GM đổi nhân vật", () => {
     expect(last().ok).toBe(true);
     expect(c.kyNgo?.offer?.event.id).toBe(event.id);
     await run({ op: "kyngo" });
+    expect(last().ok).toBe(false);
+  });
+
+  it("dungeon, tower: mở một mình từ bất cứ đâu, không mở chồng, mã lạ thì không", async () => {
+    for (const cmd of [
+      { op: "dungeon", id: DUNGEONS[0]!.id },
+      { op: "tower", npcId: TOWER_NPCS[0]!, floor: 5 },
+    ]) {
+      const { w, p, last, run } = setup();
+      p.x = 64;
+      p.y = 64;
+      await run({ op: "dungeon", id: "khong_co" });
+      expect(last().ok).toBe(false);
+      expect(w.hub.runs.size).toBe(0);
+      await run(cmd);
+      expect(last().ok).toBe(true);
+      expect(w.hub.runs.size).toBe(1);
+      await run(cmd);
+      expect(last().ok).toBe(false);
+      expect(w.hub.runs.size).toBe(1);
+    }
+  });
+
+  it("trong bí cảnh: chỉ god và heal, và chỉ khi đã có bản chụp", async () => {
+    const { w, c, last, run } = setup();
+    w.runId = "run-thu";
+    await run({ op: "god", on: true });
+    expect([last().ok, c.gmGod]).toEqual([false, undefined]);
+    w.runId = null;
+    await run({ op: "heal" });
+    w.runId = "run-thu";
+    await run({ op: "god", on: true });
+    expect([last().ok, c.gmGod]).toEqual([true, true]);
+    await run({ op: "coin", amount: 5 });
     expect(last().ok).toBe(false);
   });
 
