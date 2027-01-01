@@ -12,6 +12,8 @@ import {
   type LinhDuocDef,
 } from "@tien-gioi/shared";
 import type { World } from "../world";
+import { isGmAccount } from "./gm-guard";
+import { gmEnter } from "./gm-prepare";
 import { exchangeItems, sendInv } from "./inventory";
 import { trySpendCoin } from "./wallet";
 
@@ -19,9 +21,19 @@ export interface DongPhuRuntime {
   herbs: readonly LinhDuocDef[];
   /** Giờ thật (ms); test thay để chạy nhanh. */
   now: () => number;
+  /** Cờ `DONG_PHU=gm` (mục 145): chỉ tài khoản GM. */
+  gmOnly?: boolean;
 }
 
 export function onDongPhu(w: World, sid: string, raw: unknown): void {
+  const c = w.ctrl.get(sid);
+  if (!w.dongPhu?.gmOnly) return handle(w, sid, raw);
+  if (!c || !isGmAccount(w, c)) return; // người thường: y như cờ tắt
+  if (parseDongPhuRequest(raw)?.op === "state") return handle(w, sid, raw);
+  gmEnter(w, sid, c, () => handle(w, sid, raw));
+}
+
+function handle(w: World, sid: string, raw: unknown): void {
   const msg = parseDongPhuRequest(raw);
   const c = w.ctrl.get(sid);
   const p = w.state.players.get(sid);

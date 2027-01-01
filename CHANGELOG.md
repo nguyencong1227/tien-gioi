@@ -4,11 +4,18 @@
 
 ## [Chưa phát hành] — sau v0.7.7
 
+### Người vận hành
+
+- **Thử tính năng đang tắt bằng GM (K, mục 145):** `DONG_PHU`, `DOAT_XA`, `LINH_THU`, `TRAN_PHAP` và `THO_NGUYEN` nhận thêm giá trị `gm`: chỉ tài khoản GM dùng được, người thường không thấy gì. Dùng `on` vẫn cần người dùng đồng ý riêng.
+
 ### Người chơi
 
+- **Đòn gần của hổ, bọ cạp và vượn vẽ lại (N, mục 139, 144):** hổ xé ba vệt toạc không khí, bọ cạp chích để lại nọc tím, vượn giáng nứt đất và bật đá; màu theo hệ của con quái. Bậc đồ hoạ Thấp nay cũng thấy các đòn này bằng hình, trước chỉ có nét vẽ. Sát thương, tầm và nhịp đòn không đổi.
+- Sói lao tới nay cuốn bụi, xé gió và để lại bóng mờ dọc đường chạy; ai trúng thì thấy hàm sói táp vào đúng mình. Hàn Lang màu lam, Huyết Nguyệt Lang màu lửa. Máy bậc Thấp có bản rút gọn. (mục 139, 144)
 - **Âm Sương Trạch rộng gấp hơn hai lần (J, QUYET_DINH_M3 mục 134, 144):** phần cũ giữ nguyên chỗ; đi về phía đông và phía nam gặp năm khu mới: Ghềnh Sương, Rừng Đước Ngập, Mộ Rồng, Bãi Triều Rút, Xóm Chài Bỏ Hoang. Mỗi khu có đồ cảnh riêng, quái riêng (không có trùm) và một điểm dịch chuyển, mở khi đi tới gần.
 - **Hắc Phong Cốc rộng gấp hơn hai lần rưỡi (J, QUYET_DINH_M3 mục 134, 144):** phần cũ giữ nguyên chỗ; đi về phía đông và phía nam gặp năm khu mới: Bãi Kiếm Gãy, Khe Gió Hú, Đầm Mãng, Rừng Tùng Nghiêng, Hoang Thạch Lâm. Mỗi khu có đồ cảnh riêng, quái riêng (không có trùm) và một điểm dịch chuyển, mở khi đi tới gần.
 - **Lạc Hà rộng gấp gần ba lần (J, QUYET_DINH_M3 mục 131, 132):** trấn và bãi cũ giữ nguyên chỗ; đi về phía đông và phía nam gặp năm khu mới: Vườn Đào Trăm Gốc, Hồ Sen Hạ Nguồn, Đồi Đá Vân Mộng, Cổ Miếu Hoang, Rừng Hoè Già. Mỗi khu có quái riêng (không có trùm) và một điểm dịch chuyển, mở khi đi tới gần.
+- **Hình nền Hàn Giao Lĩnh (#3426, bản đồ CHƯA mở cổng nên người chơi chưa vào được):** bộ ô đất, cảnh quan, bảng màu và thời tiết sương muối riêng của vùng hồ băng 192 x 168. Trại Giao tộc (điện, bốn nhà, rào, cổng xương) và đồ cảnh (cầu xương, bia luật, sườn rồng, thuyền vỡ, đàn canh, vách băng ở Hẻm Băng Vọng, tường gãy ở Thuỷ Phủ) cũng đã có hình. NPC và cổng làm ở các lát sau.
 - **Hai chiêu trùm vẽ lại (M, mục 139, 144):** Bạch Sát Hổ Vương vồ ba lần, mỗi lần để lại ba vệt vuốt toạc; biển lửa của Tàn hồn Yêu Hoàng phun ra bầy thú lửa, để lại vết nứt cháy. Thời gian, tầm và vùng trúng không đổi.
 - **Quái và trùm Hàn Giao Lĩnh cử động đủ khung (M, #3434; người chơi CHƯA thấy vì bản đồ chưa mở cổng):** năm quái thường, năm trùm, mỗi loài 39 khung ở bậc Vừa trở lên; bậc Thấp giữ hình ít khung.
 - **Bản vẽ năm quái thường Mê Hạt Hoang (I, mục 134, 144; CHƯA vào game, chờ dữ liệu và bản đồ):** Độc Giác Trùng, Xương Rồng Tinh, Quỷ Diện Chu, Sa Giác Xà, Hủ Cốt Thứu (thẻ Q-89..93, đã duyệt), mỗi con 39 khung; loài của Tiên Giới, không theo nguồn.
@@ -22,6 +29,7 @@
 ### Client
 
 - **Lớp ô cắt mảnh bằng pool cho bản đồ rất lớn (B, bản thử, Refs #3724; sau cờ `?tilepool=1`, MẶC ĐỊNH TẮT, người chơi KHÔNG thấy đổi, chưa bản đồ nào dùng):** bản đồ > 192x168 ô dựng ba lớp ô bằng MỘT tilemap + MỘT tileset + 27 lớp 64x64 dùng lại (không bao giờ tạo / huỷ lớp khi chơi), nạp mảnh quanh camera rải nhiều khung (`gfx/map-pool/tile-window.ts`, `tile-pool.ts`; nối ở `WorldScene.buildTiledVisual` / `stepTilePool`). Đo Chrome + Phaser thật (`docs/DO_TILEPOOL_BAN_THU.md`): heap giữ cố định ~22 MB (cả bản đồ: 39 MB ở 288x252, 69 MB ở 384x336), dựng nhanh hơn 1,2-3,6 lần, khung đứng yên không đổi, bay ngang 440 px/giây không khung nào hở nền. Không cờ hoặc bản đồ nhỏ (mọi bản đồ hiện có): đường cũ, không đổi.
+- **Lớp ô cắt mảnh: `removeTileAt` trả ô về mặc định ngay (B, Refs #3724; lưu ý của A ở #3738; vẫn sau cờ `?tilepool=1`, mặc định TẮT):** ô Phaser là một đối tượng dùng lại, `putTileAt(-1)` chỉ đổi chỉ số nên lật / lệch của ô đã xoá ở lại; `putTileAt` lại đúng ô đó trước lần nạp mảnh kế bị lệch / lật. Nay xoá ô là trả luôn `pixelX` / `pixelY` / `flipX` về mặc định. Có test tái hiện (đỏ trước khi sửa) và đột biến.
 
 ### Công cụ & kiểm thử
 

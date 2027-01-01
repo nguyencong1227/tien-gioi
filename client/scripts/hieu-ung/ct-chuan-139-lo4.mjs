@@ -236,25 +236,32 @@ const miThuat = khungNon(152, 264, [2, 132], {
       const s = T - q.t;
       if (s < 0 || s > 4) continue;
       const L = q.r * [0.55, 0.97, 1, 1, 1][s];
-      const tu = [0.06, 0.08, 0.3, 0.55, 0.76][s]; // gốc đuôi tan trước
+      const tu = [0.06, 0.08, 0.1, 0.12, 0.14][s];
+      const n = new Man(m.w, m.h);
       const ds = Array.from({ length: 26 }, (_, j) => {
         const t = tu + ((1 - tu) * j) / 25;
         return doi(nx, ny, q.g + q.u * sin(t * 4.4 + s * 0.7 + i) * (0.3 + 0.7 * t), L * t);
       });
       // đuôi xù: phình ở hai phần ba rồi nhọn, chóp trắng
-      const rong = (t) => (11.5 * sin(PI * min(1, t * 0.86 + 0.1)) ** 1.4 * (0.35 + t) + 0.5) * q.z;
-      const a = mo * [1, 1, 0.95, 0.75, 0.5][s];
-      net(m, ds, (t) => rong(t) + 1.8, [[0, MI[5], 255]], a);
-      net(m, ds, rong, [[0.62, MI[1], 255], [0.28, MI[2], 255], [0, MI[3], 255]], a); // prettier-ignore
-      net(m, ds.slice(17), (t) => rong(0.66 + t * 0.34) * 0.86, [[0.2, MI[0], 255], [0, MI[1], 255]], a); // prettier-ignore
+      const rong = (t) => (11.5 * sin(PI * min(1, t * 0.86 + 0.1)) ** 1.4 * (0.35 + t) + 0.5) * q.z * [1, 1, 1, 0.94, 0.86][s]; // prettier-ignore
+      const a = mo * [1, 1, 0.95, 0.85, 0.7][s];
+      net(n, ds, (t) => rong(t) + 1.8, [[0, MI[[5, 5, 4, 3, 2][s]], [255, 255, 235, 150, 90][s]]]);
+      net(n, ds, rong, [[0.62, MI[1], 255], [0.28, MI[2], 255], [0, MI[3], 255]]); // prettier-ignore
+      net(n, ds.slice(17), (t) => rong(0.66 + t * 0.34) * 0.86, [[0.2, MI[0], 255], [0, MI[1], 255]]); // prettier-ignore
       // túm lông bờm hai bên
       for (let j = 5; j < 22; j += 3)
         for (const b of [-1, 1]) {
           const h = atan2(ds[j + 1][1] - ds[j][1], ds[j + 1][0] - ds[j][0]);
           const w = rong(j / 25);
           const c = doi(...ds[j], h + (b * PI) / 2, w * 0.7);
-          net(m, [c, doi(...c, h + b * 0.55, 6 + w * 0.7)], (t) => 2.4 * (1 - t) + 0.3, [[0, j > 16 ? MI[0] : MI[2], 255]], a); // prettier-ignore
+          net(n, [c, doi(...c, h + b * 0.55, 6 + w * 0.7)], (t) => 2.4 * (1 - t) + 0.3, [[0, j > 16 ? MI[0] : MI[2], 255]]); // prettier-ignore
         }
+      // tan từ gốc ra ngọn: lông rã thành lỗ chỗ, mờ dần, cả cái đuôi vẫn đọc được tới khung cuối
+      const tan = [-1, -1, 0.1, 0.3, 0.48][s];
+      dan(m, n, (x, y) => {
+        const p = hypot(x - nx, y - ny) / L + (nhieu(x * 0.2, y * 0.2, 903) - 0.5) * 0.5;
+        return a * em(tan, tan + 0.34, p);
+      });
     }
     // cánh đào cuốn theo, tới nơi thì rơi chậm
     for (let i = 0; i < 30; i++) {

@@ -15,6 +15,8 @@ import {
 } from "@tien-gioi/shared";
 import type { Player } from "../schema";
 import type { PlayerCtrl, World } from "../world";
+import { gmEnter } from "./gm-prepare";
+import { kyNgoFor } from "./ky-ngo-for";
 
 /** Phần lưu cùng nhân vật. */
 export interface ThanThucSave extends ThanThucData {
@@ -67,7 +69,7 @@ export function thucHaiTotals(p: Player, c: PlayerCtrl): Record<ChiSoThucHai, nu
 /** Gửi phần cộng cho CHỦ (lúc vào phòng, nối lại, đổi). */
 export function sendThanThuc(w: World, sid: string): void {
   const c = w.ctrl.get(sid);
-  if (!c || !w.kyNgo?.stats) return;
+  if (!c || !kyNgoFor(w, c)?.stats) return;
   const { thanThuc, daoTam } = thanThucOf(c);
   w.events.thanThuc(sid, { thanThuc, daoTam });
 }
@@ -81,7 +83,11 @@ export function gainThucHai(
   gain: Partial<Record<ChiSoThucHai, number>>,
   source: string,
 ): void {
-  if (!w.kyNgo?.stats) return;
+  const rt = kyNgoFor(w, c);
+  if (!rt?.stats) return;
+  // Mở bằng `gm` (mục 145): chụp và đánh dấu trước khi cộng
+  if (rt === w.kyNgo!.gm && !(c.save.gmUsed && c.save.gmSnapshot))
+    return gmEnter(w, sid, c, () => gainThucHai(w, sid, p, c, gain, source));
   const s = thanThucOf(c);
   const today = dayKey(w.now);
   if (s.day !== today) {
