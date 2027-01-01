@@ -1,9 +1,11 @@
 /* global console */
 /**
- * BẢN PHÁC Lạc Hà cỡ 160 x 160 ô (mục 131, mẫu cho người dùng xem), game chưa đọc. Phần 96 x 96 đang chạy giữ NGUYÊN TOẠ ĐỘ ở góc tây bắc: đất mới chỉ mở
- * sang đông và nam, nên vị trí đã lưu, NPC, nhiệm vụ, chỗ chặn đường và Bắc Môn Quan (ở rìa bắc) không phải đổi số.
- *   npx tsx client/scripts/khu-dan-cu/phac-lac-ha-rong.ts <tệp ra .json>
- * Chép tệp ra đè tạm `shared/maps/lac_ha.json` rồi `npm run map:build -w server -- lac_ha` là xem được bằng hình thật (`?dungeon=mock&map=lac_ha`); xem xong trả tệp cũ.
+ * Bố cục Lạc Hà 160 x 160 ô (mục 131, 132: người dùng đã duyệt). Phần 96 x 96 cũ giữ NGUYÊN TOẠ ĐỘ ở góc tây bắc: đất mới chỉ mở sang đông và nam, nên vị trí đã lưu,
+ * NPC, nhiệm vụ, chỗ chặn đường và Bắc Môn Quan (ở rìa bắc) không phải đổi số. Sửa xong thì đưa vào game bằng ba bước:
+ *   npx tsx client/scripts/khu-dan-cu/phac-lac-ha-rong.ts shared/maps/lac_ha.json
+ *   npx tsx client/scripts/khu-dan-cu/ap-ban-do.ts lac_ha && npm run map:build -w server -- lac_ha
+ *   npx tsx client/scripts/khu-dan-cu/gen-khu-dan-cu.ts && npm run build:packs -w client
+ * Số liệu `soLieu()` (vùng lõi, điểm dịch chuyển) chép ở `MO_RONG_BAN_DO` của `shared/src/map.ts`, test giữ cho khớp.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import process from "node:process";
@@ -17,9 +19,17 @@ export const CU = 96;
 export const W = 160;
 export const H = 160;
 
-/** Bản đồ đang chạy, đọc từ tệp nguồn. */
-export const tepCu = () =>
+/** Bản đồ đang chạy, đọc từ tệp nguồn: nay đã là cỡ mới. */
+export const tepGame = () =>
   JSON.parse(readFileSync(new URL("../../../shared/maps/lac_ha.json", import.meta.url), "utf8")) as TiledMap; // prettier-ignore
+/** Lớp ô của PHẦN CŨ 96 x 96, cắt ra từ tệp đang chạy (sửa tay trong phần này thì dựng lại vẫn giữ). */
+export function oCu(tep = tepGame()): number[] {
+  const { data } = tep.layers[0] as { data: number[] };
+  return Array.from(
+    { length: CU * CU },
+    (_, i) => data[Math.floor(i / CU) * tep.width + (i % CU)]!,
+  );
+}
 
 /** Năm khu mới (tên tạm): chỗ đứng xem, vùng quái (bán kính ngang, dọc) và bậc quái đề xuất so với phần cũ. */
 export const KHU: readonly (readonly [ten: string, tam: Diem, rx: number, ry: number, bac: string])[] = [
@@ -157,20 +167,23 @@ const sanDo = (x: number, y: number) =>
 /** Trong Vườn Đào: gốc cây ở đây trồng thật từng cây đào, vì ô cây thường thì game tự chọn loài và phần lớn ra hoè. */
 const trongVuon = (x: number, y: number) => x >= CU && bau(x, y, [126, 21], 26, 16) < 1;
 export const DAO_VUON: readonly Diem[] = Array.from({ length: W * H }, (_, i): Diem => [i % W, Math.floor(i / W)]).filter(([x, y]) => trongVuon(x, y) && !sanDo(x, y) && !satDiem(x, y) && o(x, y) === T.Tree); // prettier-ignore
-/** Ô chặn của đồ và gốc đào, thêm vào `walls`. */
-export const CHAN: readonly Hop[] = [...CHAN_DO, ...DAO_VUON.map(([x, y]): Hop => [x, y, 1, 1])];
+/** Quanh các gốc hoè rỗng chỉ trồng hoè, cùng lý do. */
+const ganHoe = (x: number, y: number) =>
+  DO.some(([t, a, b]) => t === "hoe_rong" && Math.hypot(a - x - 0.5, b - y - 0.5) < 4.5);
+export const HOE_RUNG: readonly Diem[] = Array.from({ length: W * H }, (_, i): Diem => [i % W, Math.floor(i / W)]).filter(([x, y]) => ganHoe(x, y) && !sanDo(x, y) && !satDiem(x, y) && o(x, y) === T.Tree); // prettier-ignore
+/** Ô chặn của đồ và cây trồng, thêm vào `walls`. */
+export const CHAN: readonly Hop[] = [...CHAN_DO, ...[...DAO_VUON, ...HOE_RUNG].map(([x, y]): Hop => [x, y, 1, 1])]; // prettier-ignore
 
 /** Ô nền sau khi dọn chỗ cho đồ cảnh và đổi gốc cây của Vườn Đào thành cây trồng. */
 function oDon(x: number, y: number): T {
   const t = o(x, y);
   const vien = x < 1 || y < 1 || x >= W - 1 || y >= H - 1;
   if (vien || (t !== T.Tree && t !== T.Rock)) return t;
-  return sanDo(x, y) || (t === T.Tree && trongVuon(x, y)) ? T.Grass : t;
+  return sanDo(x, y) || (t === T.Tree && (trongVuon(x, y) || ganHoe(x, y))) ? T.Grass : t;
 }
 
 /** Lưới ô mới. Phần cũ chép nguyên; chỉ hàng cây viền đông, nam cũ được mở ra. */
-export function luoi(cu = tepCu()): Uint8Array {
-  const co = (cu.layers[0] as { data: number[] }).data;
+export function luoi(co = oCu()): Uint8Array {
   const g = new Uint8Array(W * H);
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) g[y * W + x] = giuCu(x, y) ? co[y * CU + x]! - 1 : oDon(x, y);
@@ -188,22 +201,16 @@ export const buocTuTran = (g: Uint8Array) =>
     return x < 0 || y < 0 || x >= W || y >= H || BLOCKING.has(g[i]!) || O_CHAN.has(i);
   });
 
-/** Tệp Tiled cỡ mới: giữ mọi thuộc tính và vật của tệp cũ, chỉ thay kích thước, lớp `logic` và thêm ô chặn của đồ cảnh vào `walls`; `map:build` sinh lại các lớp hình. */
-export function tepBanDo(): TiledMap {
-  const cu = tepCu();
-  const data = Array.from(luoi(cu), (t) => t + 1);
+/** Tệp Tiled của game với lớp `logic` dựng lại: mọi thuộc tính và vật giữ nguyên. Ô chặn (`walls`) do `ap-ban-do.ts` ghi; các lớp hình do `map:build`. */
+export function tepBanDo(tep = tepGame()): TiledMap {
+  const data = Array.from(luoi(oCu(tep)), (t) => t + 1);
   return {
-    ...cu,
-    properties: cu.properties!.map((p) =>
-      p.name === "walls"
-        ? { ...p, value: JSON.stringify([...(JSON.parse(String(p.value)) as Hop[]), ...CHAN]) }
-        : p,
-    ),
+    ...tep,
     width: W,
     height: H,
     layers: [
-      { ...cu.layers[0]!, width: W, height: H, data },
-      ...cu.layers.filter((l) => l.type === "objectgroup"),
+      { ...tep.layers[0]!, width: W, height: H, data },
+      ...tep.layers.filter((l) => l.type === "objectgroup"),
     ],
   } as TiledMap;
 }
