@@ -62,6 +62,8 @@ Mọi giao dịch có tiền: `BEGIN` -> khoá hàng `vi` -> kiểm (số dư, t
 - Tin client: `nap` `{op: "xem" | "taoDon" | "huyDon" | "mua" | "dung" | "mac" | "nhanThe" | "tranTuan", ma?, requestId?}`. Client không gửi số tiền hay giá.
 - Tin máy chủ: `napState` (chế độ, số dư, đơn đang mở, thẻ, đã mua tuần này; **đẩy ngay khi đơn đổi trạng thái** và lúc vào phòng) và `napResult` `{requestId, ok, loi?}`.
 - `requestId` do client sinh một lần cho một lần bấm; cùng `requestId` trả lại kết quả cũ, không trừ lần hai.
+- `napState` kèm cho từng món **nơi nhận** (`kho_khoa` | `linh_thach_khoa` | `ngoai_trang` | `the`) và, khi chưa mở được Tiệm, **chữ lý do** (`lyDoDong`: ngoài nơi an toàn, đang giao chiến...).
+- Mua ở cửa hàng NPC **không** đi qua `nap` mà qua tin cửa hàng hiện có, thêm trường không bắt buộc: client gửi `chiThuong` (chỉ trả bằng Linh thạch thường); kết quả kèm `tru: { khoa, thuong }` (đã trừ mỗi ví bao nhiêu) và `vaoKho` (món vào kho khoá hay túi).
 - Trạng thái đơn:
 
 | Mã | Chữ giao diện | Đi tiếp |
@@ -98,6 +100,8 @@ Mặc định **cấm**, chỉ mở cho các chỗ trong danh sách trắng, và
 | Cửa hàng NPC (đan, đồ, sách) | Được | **vào kho khoá** (sách thì học ngay hoặc nằm kho khoá). Trả lẫn hai ví thì cả lần mua tính là khoá |
 | Ngoại trang, thẩm mỹ viện | Được | gắn linh hồn như hiện nay |
 | Phí đổi đồ NPC, động phủ, lập tông môn, quỹ và kho tông môn, mọi chỗ khác | Không | |
+
+**Thứ tự trừ:** mặc định ví KHOÁ trước, thiếu mới lấy thêm ví thường (và cả lần mua tính là khoá). Hộp mua có công tắc "Chỉ trả bằng Linh thạch thường", **mặc định tắt**: bật thì không đụng ví khoá và món vào túi như người không nạp (không mở thêm đường rò nào, vì không có đồng khoá nào được dùng). Hộp mua luôn ghi rõ sẽ trừ ví nào và món vào đâu.
 
 Không có nhánh này thì người chơi mua Linh thạch khoá, đổi lấy đồ thường ở cửa hàng rồi nộp kho: đó là đường rò quan trọng nhất phải test.
 
