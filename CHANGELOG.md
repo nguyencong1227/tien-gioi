@@ -11,6 +11,10 @@
 - **Quái và trùm Hàn Giao Lĩnh cử động đủ khung (M, #3434; người chơi CHƯA thấy vì bản đồ chưa mở cổng):** năm quái thường, năm trùm, mỗi loài 39 khung ở bậc Vừa trở lên; bậc Thấp giữ hình ít khung.
 - **Máy cấu hình thấp thấy đúng con vật ở năm bản đồ yêu tộc (I, #3720):** 41 loài từng mượn hình con khác ở mức đồ hoạ Thấp (Kim Cương Viên hiện thành hổ...) nay có hình riêng; mức Vừa và Cao không đổi.
 
+### Công cụ & kiểm thử
+
+- **Test hợp đồng bảng GM: ca riêng cho lệnh gọi quái `spawn` (B, `server/src/rooms/WorldRoom.gm-bang.test.ts`, Refs #3707; lệnh của K, #3735):** mã quái lấy từ danh sách của bảng; mã lạ và khu an toàn bị từ chối (kiểm đúng lý do 'khu an toàn'), ngoài đất trống sinh đúng số quái của riêng GM (đếm từ sổ máy chủ, không tin chữ trả lời), và trần số con sống (15) chặn lệnh thứ ba. Năm đột biến (đổi tên op ở bộ dựng lệnh, máy chủ không sinh quái, bỏ `only`, bỏ trần số con, bỏ kiểm khu an toàn) đều làm test đỏ.
+
 ## [0.7.7] — 02/01/2027
 
 Giao thức giữ nguyên **9** (`PROTOCOL_VERSION` 9 → 9, `MIN_PROTOCOL_VERSION` giữ nguyên 0; KHÔNG đổi `Dockerfile` / `docker-compose.yml` / `docker-compose.pg.yml`). Biến môi trường mới, tuỳ chọn: `GM_ACCOUNTS`.
