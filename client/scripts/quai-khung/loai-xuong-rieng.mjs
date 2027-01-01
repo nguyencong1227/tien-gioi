@@ -53,6 +53,8 @@ import { BOI_SON_QUY } from "./boi-son-quy.mjs";
 import { CO_AN_LINH } from "./co-an-linh.mjs";
 import { HAN_SON_QUY } from "./han-son-quy.mjs";
 import { LIET_KHONG_UNG } from "./liet-khong-ung.mjs";
+import { TIEU_HAN_GIAO } from "./tieu-han-giao.mjs";
+import { THANH_LAN_GIAO } from "./thanh-lan-giao.mjs";
 import { TRAN_MON_THACH_TUONG } from "./tran-mon-thach-tuong.mjs";
 
 export const LOAI_XUONG_RIENG = {
@@ -105,10 +107,12 @@ export const LOAI_XUONG_RIENG = {
   cot_tuong: COT_TUONG,
   doc_tuoc: DOC_TUOC,
   phan_than_yeu_vuong: PHAN_THAN_YEU_VUONG,
-  // Hàn Giao Lĩnh (mục 127): đã duyệt hình, chưa có dữ liệu quái / bản đồ nên chưa đóng gói
+  // Hàn Giao Lĩnh (mục 127, hai giao con ở mục 132): đã duyệt hình; đóng gói khi có dữ liệu quái và bản đồ
   han_son_quy: HAN_SON_QUY,
   co_an_linh: CO_AN_LINH,
   tran_mon_thach_tuong: TRAN_MON_THACH_TUONG,
   boi_son_quy: BOI_SON_QUY,
   liet_khong_ung: LIET_KHONG_UNG,
+  tieu_han_giao: TIEU_HAN_GIAO,
+  thanh_lan_giao: THANH_LAN_GIAO,
 };

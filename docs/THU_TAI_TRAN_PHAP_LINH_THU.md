@@ -2,6 +2,7 @@
 
 > Thực nghiệm theo mục 121 (Issue #3639, Refs #3423), đo trước khi xem xét bật cờ trên bản chạy thật.
 > **Lệnh chạy lại duy nhất:** `npm run bench:tran-linh-thu -w server` (hoặc truyền `-- --seconds 60`, `--map=lac_ha`).
+> **Số hiện hành ở mục 6** (sau #3642 và #3662: chỉ gửi phần thay đổi, trận bàn 600 giây). Mục 1–4 là số đo TRƯỚC khi sửa, khi trận bàn còn 300 giây; giữ lại để đối chiếu.
 > **Cờ đơn lẻ trên `bench.ts`:** `npm run bench -w server -- --tran-linh-thu [--crowd] [--seconds 60]` (không làm thay đổi ca mặc định và không sửa `server/src/perf/bench-baseline.json`).
 
 ## 1. Thiết lập phép đo
@@ -94,3 +95,41 @@
 | Mỗi client (B/tick) | 0,2 | 1,2 | 2,5 (trước: 281 rải, 217 đông) |
 
 Tổng patch + tin trận ở 100 người: rải 157,6 byte/tick (< 520), đông 375,8 byte/tick (< 600). Phép đo không tính ảnh chụp lúc vào phòng (một lần mỗi người, khoảng 5 KB khi đủ 64 trận).
+
+Mục 5 đo khi trận bàn còn 300 giây; số hiện hành ở mục 6.
+
+## 6. Đo lại khi trận bàn kéo dài 600 giây (#3662)
+
+Chạy ngày 02/01/2027 trên `main` (`8f04e2f17`), cùng lệnh, cùng seed, 60 giây (1.200 tick). Mốc hết hạn ban đầu rải đều trên `(0, 600 s]`, nên trong 60 giây có 10 % số trận hết hạn rồi được đặt lại (trước là 20 %).
+
+### 6.1 Cờ TẮT / BẬT
+
+| Ca | Người | Cờ | Tick TB (ms) | p95 (ms) | Max (ms) | Patch (B/tick) | Tin trận (B/tick) | Tổng/client (B/tick) |
+|---|---:|---|---:|---:|---:|---:|---:|---:|
+| Rải (`hunt`) | 10 | Tắt | 0.051 | 0.275 | 4.00 | 54.9 | 0.0 | 54.9 |
+| Rải (`hunt`) | 10 | Bật | 0.039 | 0.218 | 1.05 | 53.4 | 0.1 | 53.5 |
+| Rải (`hunt`) | 50 | Tắt | 0.294 | 0.901 | 1.96 | 95.3 | 0.0 | 95.3 |
+| Rải (`hunt`) | 50 | Bật | 0.386 | 1.000 | 2.29 | 98.1 | 0.6 | 98.7 |
+| Rải (`hunt`) | 100 | Tắt | 1.165 | 2.060 | 5.00 | 173.3 | 0.0 | 173.3 |
+| Rải (`hunt`) | 100 | Bật | 1.278 | 2.222 | 5.00 | 166.3 | 1.2 | 167.5 |
+| Đông (`--crowd`) | 10 | Tắt | 0.023 | 0.164 | 1.26 | 84.0 | 0.0 | 84.0 |
+| Đông (`--crowd`) | 10 | Bật | 0.035 | 0.198 | 1.00 | 84.0 | 0.1 | 84.1 |
+| Đông (`--crowd`) | 50 | Tắt | 0.608 | 1.000 | 2.14 | 212.2 | 0.0 | 212.2 |
+| Đông (`--crowd`) | 50 | Bật | 0.806 | 1.302 | 2.43 | 212.2 | 0.6 | 212.8 |
+| Đông (`--crowd`) | 100 | Tắt | 2.034 | 3.000 | 4.45 | 373.3 | 0.0 | 373.3 |
+| Đông (`--crowd`) | 100 | Bật | 2.230 | 3.381 | 4.94 | 373.3 | 1.2 | 374.6 |
+
+### 6.2 Tin `TRAN_PHAP_DELTA_MSG` (rải và đông cho cùng số lần gửi)
+
+| Người | Đặt lại (lần) | Lần gửi | Gói TB / max (byte) | Mỗi client (B/tick) | Tổng egress phòng (KB/s) |
+|---:|---:|---:|---:|---:|---:|
+| 10 | 1 | 2 | 74 / 102 | 0.1 | 0.0 |
+| 50 | 5 | 10 | 73–74 / 104 | 0.6 | 0.6 |
+| 100 | 10 | 20 | 73–74 / 104 | 1.2 | 2.4 |
+
+### 6.3 Kết luận
+
+- Tin trận giảm một nửa so với lúc 300 giây (100 người: 2,5 xuống 1,2 byte/tick mỗi client), đúng với số lần hết hạn giảm một nửa.
+- 100 người, cờ bật: tick p95 cao nhất 3,381 ms (< 10 ms); tổng byte rải 167,5 (< 520), đông 374,6 (< 600). Mọi chỉ tiêu đạt.
+- Chênh lệch patch giữa tắt và bật ở ca rải (173,3 và 166,3) không nên đọc là cờ làm giảm byte: ca rải có quái bị trận làm chậm và người chơi có buff nên hai lượt đi theo diễn biến khác nhau. Ca đông, nơi không ai đánh quái, hai số bằng nhau. Cờ tắt cũng khác mục 2 (158,4) vì `main` đã đổi từ đó.
+- Phép đo không tính ảnh chụp lúc vào phòng (mục 5) và là một lượt trên máy đang có tải của dev khác, nên chỉ so thời gian tick với ngân sách, không so từng phần trăm với mục 2.
