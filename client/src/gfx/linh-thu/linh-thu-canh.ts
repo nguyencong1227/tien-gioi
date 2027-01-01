@@ -1,15 +1,18 @@
-/** Linh thú trên bản đồ (#3504): giữ mỗi người chơi có thú một hình đi theo. Không ai có thú thì không tải gì. */
+/** Linh thú trên bản đồ (#3504): giữ mỗi người chơi có thú một hình đi theo. Chỉ tải tờ của loài đang thấy; không ai có thú thì không tải gì. */
 import type Phaser from "phaser";
 import { SHADOW_ALPHA, SHADOW_KEY } from "../anim/entity-lod";
 import { buocThu, khungThu, thuMoi, type Thu } from "./di-theo";
 import { boCuc, coHinh, gocHinh, tenKhung } from "./to-linh-thu";
 
-const URL_TO = "assets/linh-thu/linh-thu.png";
-export const khoaTo = (nua: boolean): string => `linh-thu${nua ? ":nua" : ""}`;
+export const urlTo = (loai: string): string => `assets/linh-thu/${loai}.png`;
+export const khoaTo = (loai: string, nua: boolean): string =>
+  `linh-thu:${loai}${nua ? ":nua" : ""}`;
 /** Nạp hỏng thì chừng này sau mới thử lại. */
 export const THU_LAI_MS = 15_000;
 /** Số thú của NGƯỜI KHÁC vẽ cùng lúc theo bậc đồ hoạ; của mình luôn vẽ. */
 export const TRAN_THU = { low: 4, mid: 12, high: 30, ultra: 30 } as const;
+/** Số LOÀI giữ tờ cùng lúc theo bậc (bộ nhớ: `linhThuBytesByTier` ở `check-perf-budget.mjs`). Hết chỗ thì loài không ai dắt nhường trước, rồi tới loài của người khác nhường loài của mình. */
+export const TRAN_LOAI = { low: 4, mid: 6, high: 12, ultra: 18 } as const;
 const [BONG_W, BONG_H] = [22, 9];
 
 export interface ChuThu {
@@ -38,9 +41,13 @@ const napAnh = async (url: string): Promise<HTMLImageElement> => {
 export class LinhThuCanh {
   private readonly con = new Map<string, Con>();
   private nua = false;
-  private dangNap = false;
-  private thuLuc = 0;
-  private huy = false;
+  /** Loài có tờ trong bộ nhớ hoặc đang tải. */
+  private readonly to = new Set<string>();
+  /** Loài tải hỏng -> lúc được thử lại. */
+  private readonly thuLuc = new Map<string, number>();
+  /** Người có thú được vẽ và loài cần tờ ở khung này (dùng lại, khỏi tạo mới mỗi khung). */
+  private readonly ve: string[] = [];
+  private readonly can = new Set<string>();
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -59,7 +66,6 @@ export class LinhThuCanh {
     q: CauHinhThu,
     chan: (x: number, y: number) => boolean,
   ): void {
-    this.huy = false; // cảnh dựng lại sau khi đóng thì dùng tiếp
     const nua = q.tier === "low" || q.tier === "mid";
     if (nua !== this.nua) {
       this.clear();
@@ -67,6 +73,8 @@ export class LinhThuCanh {
       this.nua = nua;
     }
     for (const id of this.con.keys()) if (!chu.has(id)) this.go(id);
+    this.ve.length = 0;
+    this.can.clear();
     let khac = 0;
     for (const [id, e] of chu) {
       const loai = petCua(id);
@@ -80,8 +88,17 @@ export class LinhThuCanh {
         this.go(id);
         continue;
       }
-      if (!this.san(now)) return;
       if (id !== toi) khac++;
+      this.ve.push(id);
+      this.can.add(loai);
+    }
+    for (const id of this.ve) {
+      const loai = petCua(id) as string;
+      const e = chu.get(id)!;
+      if (!this.san(loai, now, TRAN_LOAI[q.tier], id === toi)) {
+        this.go(id);
+        continue;
+      }
       let c = this.con.get(id);
       if (c && c.loai !== loai) {
         this.go(id);
@@ -118,36 +135,45 @@ export class LinhThuCanh {
       .setDisplaySize(BONG_W, BONG_H)
       .setAlpha(SHADOW_ALPHA);
     const ten = tenKhung(loai, "nghi", thu.huong, 0);
-    const hinh = this.scene.add.image(thu.x, thu.y, khoaTo(this.nua), ten);
+    const hinh = this.scene.add.image(thu.x, thu.y, khoaTo(loai, this.nua), ten);
     return { loai, thu, hinh, bong, huong: "" };
   }
 
-  /** Tờ hình đã có chưa; chưa thì xin. */
-  private san(now: number): boolean {
-    if (this.scene.textures.exists(khoaTo(this.nua))) return true;
-    if (this.dangNap || now < this.thuLuc) return false;
-    this.dangNap = true;
-    this.nap(URL_TO)
+  /** Tờ của loài đã dùng được chưa; chưa thì xin. `uuTien`: thú của chính mình. */
+  private san(loai: string, now: number, tran: number, uuTien: boolean): boolean {
+    if (this.to.has(loai)) return this.scene.textures.exists(khoaTo(loai, this.nua));
+    if (now < (this.thuLuc.get(loai) ?? 0)) return false;
+    if (this.to.size >= tran && !this.nhuong(uuTien)) return false;
+    this.to.add(loai);
+    const hong = () => {
+      this.to.delete(loai);
+      this.thuLuc.set(loai, now + THU_LAI_MS);
+    };
+    this.nap(urlTo(loai))
       .then((img) => {
-        if (this.huy) return;
-        if (!this.dung(img)) this.thuLuc = now + THU_LAI_MS;
+        // không còn trong `to`: đã đóng cảnh, hoặc loài này đã nhường chỗ trong lúc chờ mạng
+        if (this.to.has(loai) && !this.dung(loai, img)) hong();
       })
-      .catch(() => {
-        this.thuLuc = now + THU_LAI_MS;
-      })
-      .finally(() => {
-        this.dangNap = false;
-      });
+      .catch(hong);
     return false;
   }
 
+  /** Trả một tờ để lấy chỗ: loài không ai cần trước; `ep` thì lấy cả loài người khác đang dắt. */
+  private nhuong(ep: boolean): boolean {
+    const bo = [...this.to].find((l) => !this.can.has(l)) ?? (ep ? [...this.to][0] : undefined);
+    if (bo === undefined) return false;
+    for (const [id, c] of [...this.con]) if (c.loai === bo) this.go(id);
+    this.boMot(bo);
+    return true;
+  }
+
   /** Dựng tờ theo bậc hiện tại (bậc có thể đã đổi trong lúc chờ mạng). */
-  private dung(img: HTMLImageElement): boolean {
-    const du = boCuc(false);
+  private dung(loai: string, img: HTMLImageElement): boolean {
+    const du = boCuc(loai, false);
     if (img.width !== du.w || img.height !== du.h) return false;
-    const khoa = khoaTo(this.nua);
+    const khoa = khoaTo(loai, this.nua);
     if (this.scene.textures.exists(khoa)) return true;
-    const { w, h, o } = this.nua ? boCuc(true) : du;
+    const { w, h, o } = this.nua ? boCuc(loai, true) : du;
     const tex = this.scene.textures.createCanvas(khoa, w, h);
     if (!tex) return false;
     const goc = new Map(du.o.map((k) => [k.ten, k]));
@@ -160,9 +186,15 @@ export class LinhThuCanh {
     return true;
   }
 
-  private boTo(): void {
+  private boMot(loai: string): void {
+    this.to.delete(loai);
     for (const nua of [false, true])
-      if (this.scene.textures.exists(khoaTo(nua))) this.scene.textures.remove(khoaTo(nua));
+      if (this.scene.textures.exists(khoaTo(loai, nua)))
+        this.scene.textures.remove(khoaTo(loai, nua));
+  }
+
+  private boTo(): void {
+    for (const loai of [...this.to]) this.boMot(loai);
   }
 
   private go(id: string): void {
@@ -179,7 +211,6 @@ export class LinhThuCanh {
   }
 
   destroy(): void {
-    this.huy = true;
     this.clear();
     this.boTo();
   }
