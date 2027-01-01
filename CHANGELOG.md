@@ -21,6 +21,10 @@
 - **Máy cấu hình thấp thấy đúng con vật ở năm bản đồ yêu tộc (I, #3720):** 41 loài từng mượn hình con khác ở mức đồ hoạ Thấp (Kim Cương Viên hiện thành hổ...) nay có hình riêng; mức Vừa và Cao không đổi.
 - **Vệt đòn không còn bị cắt thẳng ở mép (I, góp ý của M):** tia vuốt của Cửu Vĩ Thiên Hồ, mảnh đá của Đại Thánh Viên, hơi sương của Thanh Lân Xà; dáng con vật giữ nguyên.
 
+### Máy chủ
+
+- **Luật bay ngự kiếm ở `shared/` (A, mục 138.2, 140, #3742; người chơi CHƯA thấy):** tốc độ bay, va chạm khi bay, ô đáp được, đảo bay, tin `fly {on}`. Chưa phía nào gọi; cờ `NGU_KIEM` thêm cùng phần máy chủ. Giao thức không đổi.
+
 ### Công cụ & kiểm thử
 
 - **Test hợp đồng bảng GM: ca riêng cho lệnh gọi quái `spawn` (B, `server/src/rooms/WorldRoom.gm-bang.test.ts`, Refs #3707; lệnh của K, #3735):** mã quái lấy từ danh sách của bảng; mã lạ và khu an toàn bị từ chối (kiểm đúng lý do 'khu an toàn'), ngoài đất trống sinh đúng số quái của riêng GM (đếm từ sổ máy chủ, không tin chữ trả lời), và trần số con sống (15) chặn lệnh thứ ba. Năm đột biến (đổi tên op ở bộ dựng lệnh, máy chủ không sinh quái, bỏ `only`, bỏ trần số con, bỏ kiểm khu an toàn) đều làm test đỏ.
@@ -29,6 +33,10 @@
 
 - **Lớp ô cắt mảnh bằng pool cho bản đồ rất lớn (B, bản thử, Refs #3724; sau cờ `?tilepool=1`, MẶC ĐỊNH TẮT, người chơi KHÔNG thấy đổi, chưa bản đồ nào dùng):** bản đồ > 192x168 ô dựng ba lớp ô bằng MỘT tilemap + MỘT tileset + 27 lớp 64x64 dùng lại (không bao giờ tạo / huỷ lớp khi chơi), nạp mảnh quanh camera rải nhiều khung (`gfx/map-pool/tile-window.ts`, `tile-pool.ts`; nối ở `WorldScene.buildTiledVisual` / `stepTilePool`). Đo Chrome + Phaser thật (`docs/DO_TILEPOOL_BAN_THU.md`): heap giữ cố định ~22 MB (cả bản đồ: 39 MB ở 288x252, 69 MB ở 384x336), dựng nhanh hơn 1,2-3,6 lần, khung đứng yên không đổi, bay ngang 440 px/giây không khung nào hở nền. Không cờ hoặc bản đồ nhỏ (mọi bản đồ hiện có): đường cũ, không đổi.
 - **Lớp ô cắt mảnh: `removeTileAt` trả ô về mặc định ngay (B, Refs #3724; lưu ý của A ở #3738; vẫn sau cờ `?tilepool=1`, mặc định TẮT):** ô Phaser là một đối tượng dùng lại, `putTileAt(-1)` chỉ đổi chỉ số nên lật / lệch của ô đã xoá ở lại; `putTileAt` lại đúng ô đó trước lần nạp mảnh kế bị lệch / lật. Nay xoá ô là trả luôn `pixelX` / `pixelY` / `flipX` về mặc định. Có test tái hiện (đỏ trước khi sửa) và đột biến.
+
+### Máy chủ
+
+- **Luật bay ngự kiếm ở `shared/` (A, mục 138.2, 140, #3742; người chơi CHƯA thấy):** tốc độ bay, va chạm khi bay, ô đáp được, đảo bay, tin `fly {on}`. Chưa phía nào gọi; cờ `NGU_KIEM` thêm cùng phần máy chủ. Giao thức không đổi.
 
 ### Công cụ & kiểm thử
 

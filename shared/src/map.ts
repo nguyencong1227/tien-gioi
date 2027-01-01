@@ -284,6 +284,8 @@ export interface MapDef {
    * Tính theo ô nên tra một lần mỗi điểm, dù trấn có mấy chục nhà (khác `props`: dò từng vật).
    */
   readonly walls?: readonly TownRect[];
+  /** Đảo chỉ bay mới tới (ngự kiếm, mục 138.2), chữ nhật tính bằng Ô: đáp được dù không đi bộ nối về trấn. */
+  readonly flyIslands?: readonly TownRect[];
 }
 
 /**
@@ -1726,13 +1728,14 @@ export function adoptTiledMaps(sources: Readonly<Record<string, unknown>>): stri
       );
     // vật đặt tay và phần mở rộng (mục 131) khai ở sổ đăng ký, tệp Tiled không có
     const moRong = goc && (file.w > goc.w || file.h > goc.h) ? MO_RONG_BAN_DO[id] : undefined;
-    const { props, core, outerZones, waypoints } = { ...moRong, ...list[idx]! };
+    const { props, core, outerZones, waypoints, flyIslands } = { ...moRong, ...list[idx]! };
     const def = {
       ...file,
       ...(props ? { props } : {}),
       ...(core ? { core } : {}),
       ...(outerZones ? { outerZones } : {}),
       ...(waypoints ? { waypoints } : {}),
+      ...(flyIslands ? { flyIslands } : {}),
     };
     list[idx] = def;
     mapById[id] = def;
