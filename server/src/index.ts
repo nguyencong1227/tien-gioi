@@ -12,6 +12,7 @@ import { startAudit } from "./audit";
 import { minProtocolOf } from "./protocol";
 import { earnWarmupOf } from "./sect-config";
 import { testExpMultOf } from "./test-exp";
+import { gmAccountsOf } from "./gm-accounts";
 import { LeaderboardService } from "./leaderboard";
 import { mountAuth } from "./auth-http";
 import { mountCors } from "./cors";
@@ -62,6 +63,7 @@ async function main() {
   WorldRoom.minProtocol = minProtocolOf(process.env).value; // client cũ hơn mức này bị từ chối khi vào phòng (M4 2.5)
   WorldRoom.sectEarnWarmup = earnWarmupOf(process.env).on; // chờ sang ngày mới kiếm cống hiến (SECT_EARN_WARMUP, mặc định BẬT; off chỉ để dev / E2E)
   WorldRoom.testExpMult = testExpMultOf(process.env).value; // hệ số tu vi thử nghiệm theo đạo hiệu (TEST_EXP_MULT, QUYET_DINH_M3 mục 34); rỗng = tắt
+  WorldRoom.gmAccounts = gmAccountsOf(process.env).ids; // quyền GM theo ID tài khoản (GM_ACCOUNTS, mục 141); rỗng = tắt
   WorldRoom.players = stores.players;
   WorldRoom.souls = stores.souls;
   WorldRoom.sects = new SectService(stores.sects); // tông môn cùng backend với nhân vật / chân linh (`SECTS=off` gỡ tính năng)

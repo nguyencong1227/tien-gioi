@@ -2,7 +2,21 @@
 
 Định dạng theo từng bản phát hành (thẻ `vX.Y.Z`). Số `#` là PR / issue trên GitHub.
 
-## [Chưa phát hành] — sau v0.7.5
+## [Chưa phát hành] — sau v0.7.6
+
+### Người chơi
+
+- **Chiêu của trùm có hình cả ở bậc đồ hoạ Thấp (mục 139):** trước đây bậc Thấp chỉ thấy vòng báo đòn; nay có hình nhỏ gọn hơn của đúng chiêu đó, cùng nhịp, cùng tầm với bậc cao.
+- **Linh thú đi theo chủ trên bản đồ (M, #3504; chỉ khi bật `LINH_THU`, mặc định tắt):** con đang chọn bám sau lưng khi đi, ra đứng cạnh khi dừng; thấy cả linh thú của người khác. Sáu loài đầu, mỗi loài ba hướng.
+- **Thế cục có hình (M, #3495; chỉ khi bật `THE_CUC`, mặc định tắt):** sát khí quanh quái và bóng trăng máu trên hồ lúc huyết nguyệt, đèn lồng và hoa đăng lúc lễ hội, đài lửa và cờ báo ở cổng trấn trước thú triều; huy hiệu ở góc bản đồ nhỏ cho biết sự kiện gì, ở đâu, lúc nào.
+- **Trụ dịch chuyển trong bản đồ có hình (M, #3527; người chơi CHƯA thấy đổi vì chưa bản đồ nào đặt điểm):** trụ chưa mở, đã mở và đang dùng khác nhau rõ; Sơn Hà Đồ và bản đồ nhỏ có dấu riêng.
+- **Máy cấu hình thấp thấy đúng con vật ở năm bản đồ yêu tộc (I, #3720):** 41 loài từng mượn hình con khác ở mức đồ hoạ Thấp (Kim Cương Viên hiện thành hổ...) nay có hình riêng; mức Vừa và Cao không đổi.
+- **Đồ hoạ bậc Vừa (M, #3508):** cổng, dấu nhiệm vụ và quầng đồ rơi dùng nửa số khung hình để nhường bộ nhớ cho hình đợt 5; tốc độ không đổi, chuyển động kém mượt hơn một chút.
+- **Chiêu trùm rơi tại chỗ không còn lúc mất hình (M, #3552):** chiêu nổ thành vòng, vũng độc và dịch chuyển đôi khi chỉ thấy vùng báo, không thấy hình chiêu; nay luôn hiện. Sát thương và vùng trúng không đổi.
+- **Hình hai giao con Hàn Giao Lĩnh (I, mục 132; chưa thấy trong game tới khi có dữ liệu và bản đồ):** Tiểu Hàn Giao, Thanh Lân Giao đã duyệt, đủ bộ nhiều khung và khung tĩnh. Hai gói khung tĩnh Hàn Giao được cắt lề, đỡ bộ nhớ ở mọi bậc đồ hoạ.
+- **Hàn Giao Lĩnh đăng ký ở máy chủ và công cụ (mục 121, 127, #3665; người chơi CHƯA thấy đổi):** bản đồ 192×168 có trạm Băng Ổ Trạm, vùng quái và chỗ năm trùm, nằm ở `CLOSED_MAPS`: chưa có cổng, chưa có phòng, client chưa tải dữ liệu.
+
+## [0.7.6] — 01/01/2027
 
 Giao thức giữ nguyên **9** (`PROTOCOL_VERSION` 9 → 9, `MIN_PROTOCOL_VERSION` giữ nguyên 0; KHÔNG đổi `Dockerfile` / `docker-compose.yml` / `docker-compose.pg.yml`). Đối chiếu `git diff v0.7.5..origin/main`.
 
@@ -17,10 +31,13 @@ Giao thức giữ nguyên **9** (`PROTOCOL_VERSION` 9 → 9, `MIN_PROTOCOL_VERSI
   3. **Bảng dữ liệu rỗng = bật cũng không chạy:** `DONG_PHU` / `LINH_THU` / `TRAN_PHAP` / `WORLD_BOSS` — xác nhận bảng đã có dữ liệu trước khi bật.
 
 ### Người chơi
+- **Năm chiêu vẽ lại cho vừa vùng trúng (#3668):** hình chiêu HU-38, 48, 103, 104, 115 nay khớp chỗ chiêu thật sự chạm.
+- **Kỳ ngộ có thể để lại thương thế (mục 121 B1, 134; chỉ khi bật `KY_NGO`):** máy chủ đã hỗ trợ kết cục suy yếu (sát thương lên quái giảm 20%, tối đa 10 phút chơi). Chưa biến cố nào dùng; lô 2 sẽ dùng.
 - **Bảng Linh thú (mục 121 B4, #3599; chỉ khi bật `LINH_THU`, mặc định tắt):** nút "Linh thú" trong menu để ấp trứng, đón con đã nở, cho ăn và chọn con đi theo.
 - **Nguồn trứng linh thú (mục 121 B4, #3624; chỉ khi bật `LINH_THU`, mặc định tắt):** năm loài LT-01..05 đã có cách lấy — LT-01 Bạch Linh Hồ mua ở quầy Dược sư (trấn Lạc Hà) / Lái buôn (Hắc Phong Cốc) giá 300, rơi hiếm (~0,15%) từ Linh Thố; LT-02 Kim Mao Thử rơi hiếm (~0,1%) từ Hôi Lang; LT-03 Ngân Nguyệt Ấu Lang mua ở quầy Lái buôn (Hắc Phong Cốc) giá 2.000, rơi hiếm (~0,08%) từ Hôi Lang; LT-04 Bạch Văn Ấu Hổ rơi hiếm (~0,1%) từ Hắc Hổ (Trúc Cơ); LT-05 Thanh Ngọc Linh Xà rơi hiếm (~0,5%) từ Xích Mãng (trùm Trúc Cơ). **Năm trứng LT-01..05 bán được** cho NPC thu mua (từ 75 đến 3.750 Linh thạch); **LT-06 Bạch Hạc Linh chưa có nguồn** (chỉ kỳ ngộ / sự kiện, chưa làm), nên không bán được. Thức ăn (sâm / nấm chi đỏ) chỉ **trồng ở Động phủ**, nên **cần bật `DONG_PHU` cùng `LINH_THU`** mới nuôi lớn được thú (linh thú và Động phủ là hai cờ bật độc lập).
 - **Nhiệm vụ Tĩnh tọa dưỡng khí tách hai bước (mục 129, #3465):** bước 1 — ngồi đả tọa đủ ba mươi giây; thời gian ngồi **cộng dồn**, đứng dậy giữa chừng không mất phần đã ngồi (kể cả trong trấn). Bước 2 — đạt Luyện Khí tầng 3 bằng cách nào cũng được; đánh quái thường cũng tăng tu vi nên không bắt ngồi chờ. Khi đang theo dõi nhiệm vụ này, game dẫn trong màn hình: câu ngắn nhắc cách ngồi khi vừa vào bước đả tọa, làm nổi nút Đả tọa, đếm "Đả tọa n/30 giây" khi đang ngồi, nhắc "ngồi tiếp cho đủ 30 giây" khi cử động giữa chừng (không mất phần đã đếm), báo "đánh quái cũng tăng tu vi" khi xong bước 1, và nhắc cách lên tầng khi thanh tu vi đầy. Gợi ý không khoá màn hình; bỏ theo dõi nhiệm vụ thì tắt hết. Trong CÙNG một phiên chơi, đã ngồi xong ở kiếp trước thì sang kiếp mới KHÔNG nhắc lại; tải lại trang ở kiếp sau thì gợi ý hiện lại.
 - Vì đòn giờ trúng hơn: trùm thế giới Thiên Hàn Vương nhiều máu hơn (x42), Thính Pháp Viên Vương đánh đau hơn (vẫn cần đội 3-4 người), tầng tinh anh thấp của Vô Nhai Uyên thưởng 205 Linh thạch (trước 220).
+- **Hồi phục chậm lại từ Luyện Khí tầng 5 (mục 130):** trong trấn hồi 2 % khí huyết mỗi giây (trước 8 %), chỉ sau 10 giây không giao chiến; đả tọa 5 % khí huyết, 5 % linh lực, chỉ sau 8 giây. Màn hình ghi còn bao lâu nữa mới hồi.
 - **Đánh thường và Kiếm khí trúng đúng chỗ hình chạm (mục 128, #3458):** máy chủ xét theo thân đang thấy của quái thay vì một vòng nhỏ quanh tâm, tính từ đúng chỗ lưỡi / luồng mọc ra; thách đấu dùng chung cách xét cho cả hai bên. Chiêu nón, tia, toả, lao, quanh người, đặt đất, sét lan cũng xét theo thân; đạn bay, vùng bền và đòn quái sửa ở lát sau.
 - **Đạn của quái bay ngang đầu, ngang người là trúng (mục 128, #3458):** đi ngang né đạn phải ra hẳn khỏi thân nhân vật đang thấy.
 - **Vùng, bẫy, hào quang và tượng cũng tính theo thân quái đang thấy (mục 128, #3458).**
@@ -43,8 +60,8 @@ Giao thức giữ nguyên **9** (`PROTOCOL_VERSION` 9 → 9, `MIN_PROTOCOL_VERSI
 - **Tên mục tiêu gọn hơn (M, QUYET_DINH_M3 mục 124, 125):** trên đầu mục tiêu chỉ còn tên, bỏ phần trăm máu; đang nhắm ai thì luôn thấy thanh máu của họ, kể cả khi đầy. Quái tinh anh bỏ dòng chữ "★ … tinh anh"; nhận ra bằng vòng sáng dưới chân (viền đậm hơn, rõ trên mọi nền đất) và thanh máu cam.
 - **Bản vẽ năm trùm Hàn Giao Lĩnh (M, #3434; đã duyệt, hiện trong game khi bản đồ có dữ liệu):** Ngư Nhân Thống Lĩnh, Trấn Uyên Giao, Hải Ca Ngư Cơ, Phúc Hải Giao, Giao Thủ Mộ (tên A chốt, mục 121 #3478), mỗi trùm 39 khung; ảnh mẫu ở `docs/screenshots/han-giao/`.
 - **Gói khung tĩnh cho mười loài Hàn Giao Lĩnh (I, #3478; chưa thấy trong game tới khi có dữ liệu và bản đồ):** năm quái thường và năm trùm đã duyệt có đủ khung đi, đánh, trúng đòn, gục, dùng khi bộ nhiều khung chưa tải xong.
-- **Bản vẽ bảy quái thường Hàn Giao Lĩnh (I, #3440; CHƯA vào game):** Hàn Sơn Quỷ, Cổ Ấn Linh, Trấn Môn Thạch Tướng, Bối Sơn Quy, Liệt Không Ưng đã duyệt (mục 127), hình đã vào bộ quái nhiều khung, chờ bản đồ; Tiểu Hàn Giao, Thanh Lân Giao đã duyệt (mục 132), hình và gói khung tĩnh đã nối, chờ dữ liệu. Mỗi con 39 khung; ảnh mẫu ở `docs/screenshots/han-giao/`.
 - **Thẻ trùm Hàn Giao Lĩnh (M, #3434; chưa thấy trong game tới khi mở bản đồ):** năm trùm có ảnh đại diện ở đầu thanh máu như các trùm khác.
+- **Bản vẽ bảy quái thường Hàn Giao Lĩnh (I, #3440; CHƯA vào game):** Hàn Sơn Quỷ, Cổ Ấn Linh, Trấn Môn Thạch Tướng, Bối Sơn Quy, Liệt Không Ưng đã duyệt (mục 127), hình đã vào bộ quái nhiều khung, chờ dữ liệu và bản đồ; Tiểu Hàn Giao, Thanh Lân Giao chờ duyệt. Mỗi con 39 khung; ảnh mẫu ở `docs/screenshots/han-giao/`.
 - **Liên Châu đã được tháo xích (J, #3538; mục 121; chờ duyệt, CHƯA vào game):** dáng thứ hai của giao nhân ở trại Hàn Giao Lĩnh (thẻ NPC-73, NPC-73-DT), dùng sau khi người chơi mở xiềng: không còn cọc và cùm tay, đứng thở và dâng châu tạ ơn, mỗi động tác 8 khung.
 - **Ba icon vật phẩm nhiệm vụ Hàn Giao Lĩnh (J, #3538; mục 121; chờ duyệt, CHƯA vào game):** Mảnh bia mộ rồng, Ngọc lam lệ, Vảy giao non (tên tạm; thẻ VP-274..276).
 - **Icon nút Động phủ (I, mục 121 B3):** nút Động phủ trên menu dùng hình núi có cửa hang, cùng nét với các nút khác, thay cho hình lá. Chỉ thấy khi máy chủ bật Động phủ.

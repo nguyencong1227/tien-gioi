@@ -28,7 +28,7 @@ export const PORTAL_ANCHOR = { x: 52, y: 100 } as const;
 /** Chân cổng nằm dưới tâm vùng kích hoạt chừng này: cổng phía bắc sát mép bản đồ (y = 112) vẫn trọn đỉnh. */
 const FOOT = 8;
 
-/** Bậc Thấp nạp nửa số khung (bộ nhớ hình bậc này sát trần), mỗi khung giữ lâu gấp đôi nên xoáy vẫn quay cùng tốc độ. */
+/** Bậc Thấp và Vừa nạp nửa số khung (bộ nhớ hình hai bậc này sát trần), mỗi khung giữ lâu gấp đôi nên xoáy vẫn quay cùng tốc độ. */
 export function portalFrames(low: boolean): { step: number; count: number; ms: number } {
   const step = low ? 2 : 1;
   return { step, count: PORTAL_FRAME.count / step, ms: PORTAL_FRAME.ms * step };

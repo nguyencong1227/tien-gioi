@@ -16,6 +16,8 @@ import {
   ageFromMy,
   type StatMult,
   expMultOf,
+  SLOW_RECOVERY,
+  slowRecovery,
 } from "@tien-gioi/shared";
 import type { Player } from "../schema";
 import { takeWhole, type World, type PlayerCtrl } from "../world";
@@ -24,6 +26,7 @@ import { tranPct } from "./tran-phap";
 import { bumpSitSeconds, refreshQuests } from "./quests";
 import { consumeBreakAid } from "./status";
 import { trackSocial } from "./social";
+import { isGmTainted } from "./gm-guard";
 
 const BREAK_COOLDOWN_MS = 3000;
 
@@ -74,6 +77,11 @@ export function gainExp(w: World, sid: string, p: Player, amount: number, scale 
     } // cần Đột phá
     p.exp -= p.expMax;
     p.tier += 1;
+    if (p.realm === SLOW_RECOVERY.fromRealm && p.tier === SLOW_RECOVERY.fromTier)
+      w.events.toast(sid, {
+        text: "Đạo hạnh đã sâu: từ Luyện Khí tầng 5, trong trấn và khi đả tọa hồi phục chậm hơn, và phải ngừng giao chiến một lúc mới hồi.",
+        tone: "info",
+      });
     trackSocial(w, sid, ["realm_step", stepOf(p.realm, p.tier)]); // thành tựu (M9.5): bậc cao nhất từng đạt
     applyStats(p, true, w.ctrl.get(sid)?.mult);
     w.events.fx({ kind: "levelup", by: sid, x: p.x, y: p.y, major: false });
@@ -116,7 +124,8 @@ export function breakthrough(w: World, sid: string) {
     applyStats(p, true, c.mult);
     w.events.fx({ kind: "levelup", by: sid, x: p.x, y: p.y, major: true });
     refreshQuests(w, sid);
-    w.events.sys(`⚡ ${p.name} đột phá thành công, bước vào ${REALMS[p.realm].name}!`);
+    if (!isGmTainted(c))
+      w.events.sys(`⚡ ${p.name} đột phá thành công, bước vào ${REALMS[p.realm].name}!`);
     // Số đo thọ nguyên (mục 3): đột phá thành công — ghi cảnh giới vừa hoàn tất, ms ngoài trấn của cảnh giới đó, thời gian chơi, tuổi.
     // Chỉ ghi khi audit bật (null trong test/bench nên an toàn). Không ghi tên mới ngoài những gì audit cho phép.
     // `why: "breakthrough"` để phân biệt với `why: "reset"` (mất kiếp, reincarnation.ts) khi đo H_r (A, #3349).
@@ -151,9 +160,25 @@ export const EXP_FLUSH_MS = 1000;
 export function tickRecovery(w: World, sid: string, p: Player, c: PlayerCtrl, dt: number) {
   let hpRate = 0;
   let mpRate = 0.01;
+  // Từ Luyện Khí tầng 5 (mục 130): đả tọa / trong trấn hồi chậm hơn và chỉ sau một lúc không giao chiến; dưới mốc đó và ngoài trấn không đả tọa: như cũ
+  const slow = slowRecovery(p.realm, p.tier);
+  const town = !p.meditating && w.map.inTown(p.x, p.y);
+  let waitMs = 0;
+  if (slow && (p.meditating || town)) {
+    const calm = p.meditating ? SLOW_RECOVERY.meditateCalmMs : SLOW_RECOVERY.townCalmMs;
+    waitMs = Math.max(0, Math.max(c.lastHitAt, c.lastDealtAt ?? 0) + calm - w.now);
+  }
+  // Ngoài đả tọa, linh lực vẫn hồi nền nên chỉ thiếu linh lực thì không có gì đang bị chặn
+  const blocked = p.hp < p.maxHp || (p.meditating && p.mp < p.maxMp);
+  tellRecovery(w, sid, c, blocked ? waitMs : 0);
   if (p.meditating) {
-    hpRate = MEDITATE.hpRegenPct;
-    mpRate = MEDITATE.mpRegenPct;
+    if (!slow) {
+      hpRate = MEDITATE.hpRegenPct;
+      mpRate = MEDITATE.mpRegenPct;
+    } else if (waitMs === 0) {
+      hpRate = SLOW_RECOVERY.meditateHpPct;
+      mpRate = SLOW_RECOVERY.meditateMpPct;
+    }
     c.frac.exp += meditateExpPerSec(p.realm, p.tier) * dt;
     if (w.now >= c.frac.expAt) {
       gainExp(w, sid, p, c.frac.exp, expMultOf(c.soul.unlocks));
@@ -168,8 +193,10 @@ export function tickRecovery(w: World, sid: string, p: Player, c: PlayerCtrl, dt
       c.frac.sit -= secs;
       bumpSitSeconds(w, sid, secs);
     }
+  } else if (slow && town) {
+    if (waitMs === 0) hpRate = SLOW_RECOVERY.townHpPct;
   } else if (w.now - c.lastHitAt > 5000) {
-    hpRate = w.map.inTown(p.x, p.y) ? 0.08 : 0.01;
+    hpRate = town ? 0.08 : 0.01;
   }
   // Buff tông môn (M8.3b): hồi nhanh hơn NGOÀI đả tọa (đả tọa vốn đã hồi nhanh); chỉ khi cấp >= 2
   const rg = c.sectBuff?.regen;
@@ -185,6 +212,18 @@ export function tickRecovery(w: World, sid: string, p: Player, c: PlayerCtrl, dt
   }
   regen(c, "hp", p.hp, p.maxHp, p.maxHp * hpRate * dt, (v) => (p.hp = v));
   regen(c, "mp", p.mp, p.maxMp, p.maxMp * mpRate * dt, (v) => (p.mp = v));
+}
+
+/**
+ * Báo cho RIÊNG người chơi vì sao chưa hồi (mục 130): chỉ gửi khi mốc hết chặn dời ít nhất 1 giây (sớm hơn hay muộn hơn) (client tự đếm lùi), và gửi 0 khi hết chặn sớm (đứng dậy, rời trấn, đầy máu).
+ */
+function tellRecovery(w: World, sid: string, c: PlayerCtrl, waitMs: number) {
+  const until = waitMs > 0 ? w.now + waitMs : 0;
+  const told = c.recoveryTold ?? 0;
+  if (until > 0 ? told === 0 || Math.abs(until - told) >= 1000 : told > w.now) {
+    w.events.recovery(sid, { waitMs });
+    c.recoveryTold = until;
+  } else if (until === 0 && told !== 0) c.recoveryTold = 0;
 }
 
 function regen(

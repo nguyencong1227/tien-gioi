@@ -135,6 +135,34 @@ describe("HuTextureIo thật", () => {
     ).rejects.toThrow(/canvas/);
   });
 
+  it("bản rút gọn của chiêu trùm: thu từng khung giữ vào ô riêng, không lấy lẫn khung bên; khung bỏ trỏ về khung giữ; `setTrim` theo khung đã thu", async () => {
+    const { io, rec } = dung();
+    const rut = {
+      he: 3,
+      w: 50,
+      h: 38,
+      o: [
+        { k: 0, x: 0, w: 22, h: 38, dx: 0, dy: 0 },
+        { k: 2, x: 22, w: 28, h: 30, dx: 1, dy: 8 },
+      ],
+      cua: [0, 1, 1],
+    };
+    await io.addSheet({ ...args(false, info({ cat: CAT })), rut });
+    expect(rec.canvases.map((c) => [c.w, c.h, c.ctx.imageSmoothingEnabled])).toEqual([[50, 38, true]]); // prettier-ignore
+    // khung 2: hộp 1 + 28 ô vượt mép phải 84 px nên chỉ lấy tới mép
+    expect(rec.draws).toEqual([
+      [0, 0, 66, 112, 0, 0, 22, 112 / 3],
+      [168 + 3, 24, 81, 88, 22, 0, 27, 88 / 3],
+    ]);
+    expect(rec.added).toEqual([{ kind: "canvas", key: "hu-a", w: 50, h: 38 }]);
+    expect(rec.frames.map((f) => [f.name, f.x, f.w, f.h])).toEqual([
+      [0, 0, 22, 38],
+      [1, 22, 28, 30],
+      [2, 22, 28, 30],
+    ]);
+    expect(rec.trims[1]).toEqual([1, 28, 112 / 3, 1, 8, 28, 30]);
+  });
+
   it("nửa độ phân giải KHÔNG dùng bảng cắt (hình bậc Thấp y như cũ)", async () => {
     const a = dung();
     const b = dung();
