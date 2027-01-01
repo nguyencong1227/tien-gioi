@@ -1,0 +1,66 @@
+import { BLOCKING, T } from "@tien-gioi/shared";
+import { describe, expect, it } from "vitest";
+import { LOAI, MUON, xepDo } from "./dat-do-rong";
+import { AM_SUONG_RONG } from "./phac-am-suong-rong";
+import { HAC_PHONG_RONG } from "./phac-hac-phong-rong";
+import { buocTuTram, luoi } from "./phac-rong";
+
+describe.each([HAC_PHONG_RONG, AM_SUONG_RONG])(
+  "đồ cảnh đặt trên bản phác $id (KC-58, KC-59)",
+  (p) => {
+    const [W] = p.moi;
+    const g = luoi(p);
+    const { do: ds, chan, hong } = xepDo(p, g);
+
+    it("món nào cũng có chỗ, cách chỗ muốn đặt không quá 6 ô, chạy lại ra y hệt", () => {
+      expect(hong).toEqual([]);
+      const cuoi = ds.slice(-MUON[p.id]!.length);
+      for (const [i, [ten, , [x, y]]] of MUON[p.id]!.entries()) {
+        expect(cuoi[i]![0]).toBe(ten);
+        expect(Math.hypot(cuoi[i]![2][0] - x, cuoi[i]![2][1] - y), `${ten} ${x},${y}`).toBeLessThanOrEqual(6); // prettier-ignore
+      }
+      expect(xepDo(p, g).do).toEqual(ds);
+    });
+
+    it("không đè lên đường; đồ dưới nước nằm gọn trong nước; chân không đè nhau", () => {
+      let o = 0;
+      for (const [ten, , [x, y]] of ds)
+        for (const [l, r, s] of LOAI[ten].chan)
+          for (let b = 1; b <= s; b++)
+            for (let a = 0; a < r; a++, o++) {
+              const t = g[(y - b) * W + Math.round(x + l) + a];
+              expect(t, `${ten} ${x},${y}`).not.toBe(T.Dirt);
+              if (LOAI[ten].nen === "nuoc") expect(t, `${ten} ${x},${y}`).toBe(T.Water);
+            }
+      expect(chan.reduce((n, c) => n + c, 0)).toBe(o);
+    });
+
+    it("tính cả chân đồ cảnh: vẫn đi bộ từ trạm tới mọi khu, mọi điểm dịch chuyển; không ngăn ra vùng kín", () => {
+      const c = g.slice();
+      for (const [i, v] of chan.entries()) if (v) c[i] = T.Rock;
+      const buoc = buocTuTram(p, c);
+      for (const [ten, [x, y]] of [...p.khu, ...p.dichChuyen])
+        expect(buoc[Math.floor(y) * W + Math.floor(x)], ten).toBeGreaterThanOrEqual(0);
+      const thoang = [...c.keys()].filter((i) => !BLOCKING.has(c[i]!));
+      expect(thoang.filter((i) => buoc[i]! >= 0).length / thoang.length).toBeGreaterThan(0.975);
+    });
+  },
+);
+
+it("Khe Gió Hú: hai mảnh vách gần nhau theo chiều dọc thì hở ít nhất hai ô", () => {
+  const vach = xepDo(HAC_PHONG_RONG).do.filter(([t]) => t.startsWith("vach_"));
+  expect(vach.length).toBeGreaterThan(8);
+  for (const [i, [, , [x, y]]] of vach.entries())
+    for (const [, , [a, b]] of vach.slice(i + 1))
+      if (Math.abs(x - a) < 4) expect(Math.abs(y - b)).toBeGreaterThanOrEqual(5);
+});
+
+it("Ghềnh Sương: dưới chân thác là nước, sau lưng thác là vách đá", () => {
+  const g = luoi(AM_SUONG_RONG);
+  const [, , [x, y]] = xepDo(AM_SUONG_RONG, g).do.find(([t]) => t === "thac")!;
+  const o = (a: number, b: number) => g[(y + b) * 192 + Math.floor(x) + a];
+  for (const a of [-1, 0, 1]) {
+    expect(o(a, 1)).toBe(T.Water);
+    expect(o(a, -5)).toBe(T.Rock);
+  }
+});
