@@ -9,7 +9,10 @@
 //     con đầu tự đi theo (chứng minh client đếm ngược theo giờ máy chủ `view.now`, không lệ thuộc đồng hồ máy người chơi).
 //  5. Cho ăn (trừ đúng thức ăn) -> exp +1; SỐ trên bảng (cấp / exp / lượt cho ăn / con đang theo) KHỚP máy chủ.
 //  6. Cất (không cho theo) rồi Cho theo lại -> `active` đổi đúng trên máy chủ + DOM.
-// Phạm vi: KHÔNG đo FPS/animation, KHÔNG nhận cờ `--slow-frame` (khác e2e:dong-phu); chỉ kiểm chuỗi máy chủ -> DOM.
+//  7. Bố cục ĐIỆN THOẠI DỌC (360x640, 320x568; B, mục 134): bảng Linh thú lúc đủ bảy loài (mọi trứng trong túi) không tràn khung / không che nút,
+//     và hộp Kỳ ngộ dọc đường (`.ky-ngo-box`, máy chủ gửi `kyNgoOffer` thật với sự kiện DÀI NHẤT của bảng) nằm gọn trong khung, KHÔNG đè nút chiêu /
+//     Mục tiêu (hộp không khoá di chuyển), "Để sau" đóng hộp, máy chủ gửi `null` cũng đóng hộp. Bộ đo: `panel-layout-kit.ts`.
+// Phạm vi: KHÔNG đo FPS/animation, KHÔNG nhận cờ `--slow-frame` (khác e2e:dong-phu); chỉ kiểm chuỗi máy chủ -> DOM và bố cục tĩnh.
 // Trứng ở CỬA HÀNG (quầy duoc_su/lai_buon) khi cờ tắt bị ẩn là bộ lọc client `the-cuc-state.shopEntries` -> `linhThuEggHidden`
 // (đã có test đơn vị); e2e này chưa đi tới NPC mở quầy (tránh rủi ro timing di chuyển); bổ sung sau khi có client build mới (#3648).
 // Hình linh thú đi theo trong cảnh KHÔNG kiểm (chờ người dùng duyệt hình).
@@ -26,6 +29,7 @@ import { WebSocketTransport } from "@colyseus/ws-transport";
 import {
   HEARTBEAT_MSG,
   ITEM_BY_ID,
+  KY_NGO_EVENTS,
   LINH_THU,
   LINH_THU_LEVEL_EXP,
   LINH_THU_MSG,
@@ -41,6 +45,8 @@ import {
   ensureClientDist,
 } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
+import { applyViewport, viewportOf, type Viewport } from "./layout-kit";
+import { findPanelLayoutIssues, measurePanelExpr, type PanelSample } from "./panel-layout-kit";
 import { freePort } from "../src/test-port.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -413,6 +419,74 @@ async function main() {
       "Cất -> active=null (DOM hết «đang theo»); Cho theo -> active trở lại + DOM «đang theo»; máy chủ khớp",
     );
     noErrors("cuối buổi");
+
+    // === GIAI ĐOẠN 6: Bố cục điện thoại dọc (bảng Linh thú đủ bảy loài + hộp Kỳ ngộ) ===
+    out(
+      "\n--- 6. Bố cục điện thoại dọc: bảng Linh thú (7 loài) + hộp Kỳ ngộ, không tràn / không che ---",
+    );
+    const { giveItem } = await import("../src/systems/inventory.js");
+    const { kyNgoOfferMsg } = await import("../src/systems/ky-ngo.js");
+    // Bảy loài đều có trứng trong túi (kim_mao_thu đã là pet): bảng dài nhất mà người chơi có thể thấy
+    for (const k of LINH_THU) if (k.id !== KIND.id) giveItem(p2.world, sid, k.eggItemId, 1);
+    await barrier();
+    // Sự kiện kỳ ngộ DÀI NHẤT (chữ + lựa chọn), đủ chỉ số để hiện mọi gợi ý / lựa chọn có điều kiện
+    const allStats = { thanThuc: 999, daoTam: 999 };
+    const offerLen = (e: (typeof KY_NGO_EVENTS)[number]) => {
+      const m = kyNgoOfferMsg(e, allStats);
+      return m.lines.join("").length + m.choices.map((c) => c.label).join("").length;
+    };
+    const longest = [...KY_NGO_EVENTS].sort((a, b) => offerLen(b) - offerLen(a))[0]!;
+    const offer = kyNgoOfferMsg(longest, allStats);
+    const phones: Viewport[] = [viewportOf(360), { w: 320, h: 568, touch: true, note: "320x568" }];
+    const layoutIssues: string[] = [];
+    await ev(`document.querySelector('.dong-phu-close')?.click(); 1`);
+    for (const vp of phones) {
+      const tag = `mobile-doc ${vp.w}x${vp.h}`;
+      await applyViewport(T, vp);
+      // a. Bảng Linh thú (mở lại để vẽ với túi mới: đủ bảy hàng trứng / pet)
+      await ev(`document.getElementById('btn-linh-thu').click(); 1`);
+      await T.waitFor(
+        `document.querySelectorAll('.linh-thu-box .dong-phu-plot').length >= ${LINH_THU.length}`,
+        `${tag}: bảng Linh thú đủ ${LINH_THU.length} hàng`,
+      );
+      const lt = (await ev(measurePanelExpr(".linh-thu-box", ".dong-phu-body"))) as PanelSample;
+      const ltIssues = findPanelLayoutIssues(lt, `${tag} Linh thú`);
+      layoutIssues.push(...ltIssues);
+      await T.shot(`linh-thu-${vp.w}x${vp.h}`);
+      out(
+        `  ${ltIssues.length === 0 ? "✓" : "✗"} ${tag}: bảng Linh thú ${Math.round(lt.box?.w ?? 0)}x${Math.round(lt.box?.h ?? 0)}px, ${lt.buttons.length} nút đo`,
+      );
+      await ev(`document.querySelector('.dong-phu-close')?.click(); 1`);
+      await T.waitFor(`!document.querySelector('.linh-thu-box')`, `${tag}: đóng bảng Linh thú`);
+
+      // b. Hộp Kỳ ngộ: máy chủ gửi offer thật; hộp không được đè nút chiêu / Mục tiêu
+      p2.world.events.kyNgoOffer(sid, offer);
+      await T.waitFor(`!!document.querySelector('.ky-ngo-box')`, `${tag}: hộp Kỳ ngộ hiện`);
+      const kn = (await ev(measurePanelExpr(".ky-ngo-box", ".ky-ngo-body"))) as PanelSample;
+      const knIssues = findPanelLayoutIssues(kn, `${tag} Kỳ ngộ`, { controlsFree: true });
+      layoutIssues.push(...knIssues);
+      must(kn.controls.length > 0, `${tag}: thấy nút điều khiển cảm ứng để đối chiếu (#skills...)`);
+      await T.shot(`ky-ngo-${vp.w}x${vp.h}`);
+      out(
+        `  ${knIssues.length === 0 ? "✓" : "✗"} ${tag}: hộp Kỳ ngộ "${longest.id}" ${Math.round(kn.box?.w ?? 0)}x${Math.round(kn.box?.h ?? 0)}px, ${kn.buttons.length} nút đo, ${kn.controls.length} nút điều khiển đối chiếu`,
+      );
+      // "Để sau" chỉ ẩn ở máy mình; máy chủ gửi null cũng đóng hộp
+      await ev(`document.querySelector('.ky-ngo-later')?.click(); 1`);
+      await T.waitFor(`!document.querySelector('.ky-ngo-box')`, `${tag}: "Để sau" đóng hộp`);
+      p2.world.events.kyNgoOffer(sid, offer);
+      await T.waitFor(`!!document.querySelector('.ky-ngo-box')`, `${tag}: hộp hiện lại`);
+      p2.world.events.kyNgoOffer(sid, null);
+      await T.waitFor(
+        `!document.querySelector('.ky-ngo-box')`,
+        `${tag}: máy chủ gửi null đóng hộp`,
+      );
+    }
+    must(layoutIssues.length === 0, `lỗi bố cục:\n  - ${layoutIssues.join("\n  - ")}`);
+    await applyViewport(T, viewportOf(1366));
+    ok(
+      "điện thoại dọc 360x640 / 320x568: bảng Linh thú + hộp Kỳ ngộ gọn trong khung, không che nút",
+    );
+    noErrors("sau khi đo bố cục điện thoại dọc");
 
     out(
       "\n=== E2E Linh thú qua: cờ tắt ẩn nút, cờ bật ấp -> đón -> cho ăn -> theo/cất, số khớp máy chủ ===",
