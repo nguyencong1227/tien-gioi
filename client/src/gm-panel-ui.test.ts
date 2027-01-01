@@ -316,8 +316,10 @@ describe("nhập sai, mất kết nối, kết quả", () => {
     s.panel.onResult({ ok: true, text: "Đã hồi đầy." });
     expect(r.textContent).toBe("Đã hồi đầy.");
     expect(r.classList.contains("gm-ok")).toBe(true);
+    expect(r.classList.contains("gm-bad")).toBe(false);
     s.panel.onResult({ ok: false, text: "Không có quyền." });
     expect(r.classList.contains("gm-bad")).toBe(true);
+    expect(r.classList.contains("gm-ok")).toBe(false); // không vừa xanh vừa đỏ
     s.panel.onResult({ ok: "x" });
     expect(r.textContent).toBe("Không có quyền.");
   });
