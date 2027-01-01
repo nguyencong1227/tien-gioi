@@ -1,10 +1,10 @@
 // ĐÒN GẦN của quái thường, đợt hai (QUYET_DINH_M3 mục 139, 144): cùng khuôn và cùng luật với sáu bộ mẫu ở `don-quai-2.mjs`, mỗi họ loài một hàm vẽ riêng.
 // Vẽ hướng sang phải, không điểm nào vượt `tam` = tầm của loài ngắn nhất trong họ (loài tầm dài hơn thì game dời hình ra trước).
 import { bam, cong, cung, doi, em, kep, khuc, mang, net } from "../hieu-ung/but.mjs";
-import { bui, chop, giotDoc, hon, luc, manh, quang } from "./don-quai-2.mjs";
+import { bui, chop, giotDoc, hon, luc, MAU, manh, quang } from "./don-quai-2.mjs";
 import { moi, TAU, vien } from "./vt-but.mjs";
 
-const { PI, sin, cos, hypot, atan2, abs, ceil, floor, min } = Math;
+const { PI, sin, cos, hypot, atan2, abs, ceil, floor, min, max } = Math;
 
 /** Dán màn phụ lên `m` với độ đục `mo` (cả hình mờ đều, không chồng đậm). */
 export function dan(m, o, mo = 1) {
@@ -315,17 +315,21 @@ function thoDa(m, k, { X, Y, P, tam }) {
   const hx = X + [8, 17, tam - 9, tam - 10, tam - 12, tam - 14][k];
   if (k < 4)
     for (const s of [-1, 1]) {
-      const y = Y + s * 5;
+      const y = Y + s * 7;
       for (let i = 0; i < 2; i++)
         net(m, [[X + 1 + i * 4, y + i * 3 - 1.5], [hx - 7, y + i * 3 - 1.5]], (t) => 0.5 + 1.3 * t, [[0.5, P[0], 220], [0, P[2], 200]], k === 3 ? 0.5 : 1); // prettier-ignore
+      // một cẳng chân duỗi thẳng, cuối là bàn chân dựng đứng: gan bàn quay về phía bị đá, ba ngón ở trên
       const n = moi(m.w, m.h);
+      const fx = hx + (s > 0 ? 1 : -2);
+      const g = [fx - 1, y + 3];
+      mang(n, [[max(X + 1, fx - 15), Y + s * 5.5 - 1], [g[0], g[1] - 3.2], [g[0], g[1] + 2.4], [max(X + 1, fx - 15), Y + s * 5.5 + 4]], (u, v) => (v < y + 1.5 ? P[0] : P[1]), null, 255, 0.8); // prettier-ignore
       n.to((u, v) => {
-        const d = hypot((u - hx) / 7.5, (v - y) / 3.9);
-        if (d > 1) return null;
-        const e = d + (v - y) * 0.09;
-        return [e < 0.45 ? P[0] : e < 0.85 ? P[1] : P[2], 255];
+        const [du, dv] = [u - fx + (v - y) * 0.16, v - y];
+        const ngon = [-6, -3.2, -0.6].some((e, i) => hypot(du - 2.4 + i * 0.3, dv - e) < 1.7);
+        if (!ngon && hypot(du / 3, (dv + 0.4) / 6.6) > 1) return null;
+        return [du > 1.8 ? 0xf2a898 : du > 0.4 ? P[1] : P[0], 255];
       });
-      for (const e of [-1, 1]) n.phu(hx + 5, y + e * 1.5, P[3]);
+      for (const e of [-4.6, -1.9]) n.phu(fx + 3, y + e, P[3]); // kẽ ngón
       const o = moi(m.w, m.h);
       vien(o, n, P[4]);
       dan(m, o, k === 3 ? 0.5 : 1);
@@ -397,7 +401,10 @@ function daoTram(m, k, { X, Y, P, tam }) {
 }
 
 // ---- TƯỢNG ĐẤM: nắm đấm đá tảng thúc thẳng, vòng ép không khí dẹt, đá ở nắm tay vỡ ra
-function tuongDam(m, k, { X, Y, P, tam }) {
+/** Đá mộc của tượng không mang hệ: bảng đỏ `none` tô lên nắm đấm thì ra gạch nung. */
+const DA_MOC = [0xffffff, 0xe4e2d4, 0xaaa898, 0x66665e, 0x24262a];
+function tuongDam(m, k, { X, Y, P: mau, tam }) {
+  const P = mau === MAU.none ? DA_MOC : mau;
   const hx = X + [11, 20, tam - 13, tam - 14, tam - 15, tam - 15, tam - 15, tam - 15][k];
   const q = kep((k - 2) / 5);
   if (k > 0 && k < 5)
@@ -442,7 +449,8 @@ function tuongDam(m, k, { X, Y, P, tam }) {
       255,
       0.8,
     );
-    net(n, [t(-7, 1), t(-2, -2), t(-3, 4), t(1, 6)], () => 0.8, [[0, P[0], 255]]); // vết rạn phát sáng
+    // vết rạn nhỏ toả từ mép sau: nét ngắn rời nhau, không gấp khúc (gấp khúc thì trông như chữ)
+    for (const [a, b, u, v] of [[-10, -3, -5, -2], [-9, 4, -4, 6]]) net(n, [t(a, b), t(u, v)], (e) => 0.9 - 0.5 * e, [[0, P[4], 255]]); // prettier-ignore
     const o = moi(m.w, m.h);
     vien(o, n, P[4]);
     dan(m, o, k === 3 ? 0.6 : 1);
