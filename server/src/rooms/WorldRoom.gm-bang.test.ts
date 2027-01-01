@@ -142,12 +142,6 @@ async function joinWith(token: string) {
   await waitFor(() => (room.state as any)?.players?.get(room.sessionId));
   return { room, got };
 }
-const record = (name: string) =>
-  readdirSync(dataDir)
-    .filter((f) => f.endsWith(".json"))
-    .map((f) => JSON.parse(readFileSync(path.join(dataDir, f), "utf8")))
-    .find((p) => p.name === name);
-
 describe("bảng nút GM (client) với máy chủ GM thật", () => {
   it("vào phòng: gmState thật qua được parseGmState; lệnh dựng bằng gmCmd được máy chủ chấp nhận và gmResult thật qua được parseGmResult", async () => {
     const gm = await account("Gm Bang Mot");
