@@ -11,6 +11,7 @@
  * Mọi kích thước hình vẽ tính theo `u` = điểm ảnh canvas cho mỗi điểm ảnh CSS (`devicePixelRatio`): canvas được tạo ở độ phân giải thật nên chữ
  * luôn >= `MIN_FONT_CSS_PX` điểm ảnh CSS thực, không bị co giãn mờ như canvas 120 / 384 cố định trước đây.
  */
+import { veDauDichChuyen } from "./gfx/dich-chuyen/dau-ban-do";
 import { TILE, type TownRect } from "@tien-gioi/shared";
 import { zoneOutline } from "./map-town";
 import { terrainRGBA, type MapOverview, type Rgb } from "./map-overview";
@@ -433,7 +434,6 @@ export const MAP_COLORS = {
   npc: "#ffd74a",
   portal: "#a8ff78",
   waypoint: "#38bdf8",
-  waypointClosed: "#6b7280",
   town: "#d94a4a",
   lair: "#c084fc",
   text: "#f6efdc",
@@ -649,25 +649,20 @@ export function drawMapBase(
     }
   }
 
-  // Điểm dịch chuyển (mục 131): ô vuông viền trắng, đã mở tô xanh lam, chưa mở tô xám
-  const wpR = (big ? 4.5 : 2.8) * u;
+  // Điểm dịch chuyển (mục 131, TP-06): trụ nhỏ, tinh thạch xanh là đã mở, xám rỗng là chưa mở
   for (const w of ov.waypoints) {
     const wx = v.ox + w.x * v.scale;
     const wy = v.oy + w.y * v.scale;
     const open = o.openWaypoints?.includes(w.id) ?? false;
-    ctx.fillStyle = open ? MAP_COLORS.waypoint : MAP_COLORS.waypointClosed;
-    ctx.fillRect(wx - wpR, wy - wpR, 2 * wpR, 2 * wpR);
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = u;
-    ctx.strokeRect(wx - wpR, wy - wpR, 2 * wpR, 2 * wpR);
-    obstacles.push({ x: wx - wpR, y: wy - wpR, w: 2 * wpR, h: 2 * wpR });
+    const dau = veDauDichChuyen(ctx, wx, wy, open, big, u);
+    obstacles.push(dau);
     if (big && !o.compact)
       label(
         `waypoint:${w.id}`,
         waypointLabel(w, o.openWaypoints),
         wx,
         wy,
-        wpR,
+        dau.h / 2,
         70,
         open ? MAP_COLORS.waypoint : MAP_COLORS.text,
       );
