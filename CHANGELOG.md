@@ -22,6 +22,7 @@
 - **Hai chiêu trùm vẽ lại (M, mục 139, 144):** Bạch Sát Hổ Vương vồ ba lần, mỗi lần để lại ba vệt vuốt toạc; biển lửa của Tàn hồn Yêu Hoàng phun ra bầy thú lửa, để lại vết nứt cháy. Thời gian, tầm và vùng trúng không đổi.
 - **Quái và trùm Hàn Giao Lĩnh cử động đủ khung (M, #3434; người chơi CHƯA thấy vì bản đồ chưa mở cổng):** năm quái thường, năm trùm, mỗi loài 39 khung ở bậc Vừa trở lên; bậc Thấp giữ hình ít khung.
 - **Bản vẽ năm quái thường Mê Hạt Hoang (I, mục 134, 144; CHƯA vào game, chờ dữ liệu và bản đồ):** Độc Giác Trùng, Xương Rồng Tinh, Quỷ Diện Chu, Sa Giác Xà, Hủ Cốt Thứu (thẻ Q-89..93, đã duyệt), mỗi con 39 khung; loài của Tiên Giới, không theo nguồn.
+- **Bản vẽ 19 chiêu của năm trùm Mê Hạt Hoang (M, #3683; mục 134; chờ duyệt, CHƯA vào game):** Song Vĩ Cốt Hạt, Lưu Sa Nghĩ Sư, Thôi Nhật Giáp Trùng, Độc Hoa Tiên Chưởng và trùm chính Mê Hạt Tế Tư (thẻ CT-143..161), vẽ theo ba nhịp vận đòn, nổ, dư chấn.
 - **Mẫu đòn riêng cho Độc Giác Trùng (I, mục 139.3; thẻ DQ-11, chờ duyệt, CHƯA nối vào game):** hai tuyến dịch phụt ra, xoắn vào nhau khi bay, trúng thì khoét đất thành hố mép cháy sáng và phụt hơi; 22 khung, vẽ bằng mã.
 - **Máy cấu hình thấp thấy đúng con vật ở năm bản đồ yêu tộc (I, #3720):** 41 loài từng mượn hình con khác ở mức đồ hoạ Thấp (Kim Cương Viên hiện thành hổ...) nay có hình riêng; mức Vừa và Cao không đổi.
 - **Vệt đòn không còn bị cắt thẳng ở mép (I, góp ý của M):** tia vuốt của Cửu Vĩ Thiên Hồ, mảnh đá của Đại Thánh Viên, hơi sương của Thanh Lân Xà; dáng con vật giữ nguyên.
