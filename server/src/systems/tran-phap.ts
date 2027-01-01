@@ -113,6 +113,8 @@ function handle(w: World, sid: string, raw: unknown): void {
   const { p, c } = who;
   const key = p.name.toLowerCase();
   const toast = (text: string, tone: "good" | "bad") => w.events.toast(sid, { text, tone });
+  if (msg.op === "place" && (p.fly || c.flyAt !== undefined))
+    return toast("Đang ngự kiếm, không đặt trận được.", "bad");
   if (msg.op === "remove") {
     if (!rt.zones.delete(key)) return;
     w.events.tranDelta({ add: [], remove: [key] });

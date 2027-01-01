@@ -66,6 +66,7 @@ export function sanitizeHiddenReturn(raw: unknown): HiddenReturn | undefined {
 function canMove(w: World, sid: string, p: Player, c: PlayerCtrl): boolean {
   return !(
     p.dead ||
+    p.fly || // chỉ kích hoạt khi ở dưới đất
     c.limbo ||
     c.travelling ||
     w.ghosts.has(sid) ||
@@ -78,6 +79,7 @@ function canMove(w: World, sid: string, p: Player, c: PlayerCtrl): boolean {
 function canClaim(w: World, sid: string, p: Player, c: PlayerCtrl, zoneId: string): boolean {
   return !(
     p.dead ||
+    p.fly ||
     c.limbo ||
     c.travelling ||
     c.heritageBusy ||

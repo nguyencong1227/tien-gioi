@@ -28,6 +28,7 @@
 
 - **Luật bay ngự kiếm ở `shared/` (A, mục 138.2, 140, #3742; người chơi CHƯA thấy):** tốc độ bay, va chạm khi bay, ô đáp được, đảo bay, tin `fly {on}`. Chưa phía nào gọi; cờ `NGU_KIEM` thêm cùng phần máy chủ. Giao thức không đổi.
 - **Ngự kiếm phía máy chủ, lát 1 (A, #3742; người chơi CHƯA thấy, cờ `NGU_KIEM` mặc định tắt):** vận cất cánh 1 giây, đáp khựng 0,4 giây, khoá 5 giây sau giao chiến, bay nhanh gấp đôi và bù dồn tối đa 5 bước; đang bay thì không đánh, nhặt, nói chuyện, qua cổng, đả toạ, thách đấu, đòn quái không trúng; lưu điểm đáp cuối.
+- **Ngự kiếm lát 2, thế giới dưới đất không đụng người bay (A, #3742; cờ vẫn tắt):** quái thường và trùm không nhắm; đội không chia tu vi cho người bay; không thách / nhận thách đấu; vùng ẩn, kỳ ngộ không kích hoạt; không đặt trận; chặn đường tính nửa quãng, trúng thì đáp; GM `goto` thì đứng đất.
 
 ### Công cụ & kiểm thử
 

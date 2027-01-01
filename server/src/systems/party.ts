@@ -465,7 +465,14 @@ export function killShares(
     for (const key of w.parties.membersOf(pid)) {
       const sid = localSid(key);
       const p = sid === undefined ? undefined : w.state.players.get(sid);
-      if (sid !== undefined && p && !p.dead && Math.hypot(p.x - x, p.y - y) <= PARTY_SHARE_RANGE)
+      // người đang ngự kiếm không nhận chia tu vi (không treo máy trên trời)
+      if (
+        sid !== undefined &&
+        p &&
+        !p.dead &&
+        !p.fly &&
+        Math.hypot(p.x - x, p.y - y) <= PARTY_SHARE_RANGE
+      )
         present.push(sid);
     }
     if (present.length === 0) continue;

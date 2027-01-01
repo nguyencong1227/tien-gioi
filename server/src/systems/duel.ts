@@ -232,7 +232,11 @@ function partyOf(w: World, sid: string): { party: DuelParty; p: Player; c: Playe
       inSafe: w.map.inSafe(p.x, p.y),
       inDuel: w.duels.has(sid),
       busy:
-        w.ghosts.has(sid) || c.travelling === true || w.now - c.lastHitAt < TRAVEL_COMBAT_LOCK_MS,
+        p.fly ||
+        c.flyAt !== undefined ||
+        w.ghosts.has(sid) ||
+        c.travelling === true ||
+        w.now - c.lastHitAt < TRAVEL_COMBAT_LOCK_MS,
     },
   };
 }
