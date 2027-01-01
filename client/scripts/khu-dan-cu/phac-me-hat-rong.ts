@@ -81,7 +81,6 @@ export const DO: readonly (readonly [loai: keyof typeof HINH, dang: number, cho:
   ["vom_da", 0, [147, 70]], ["vom_da", 0, [156, 89]], ["tru_da_van", 0, [137, 69]], ["tru_da_van", 1, [141, 80]], ["tru_da_van", 0, [149, 82]], ["tru_da_van", 1, [157, 70]], ["tru_da_van", 0, [162, 66]], ["tru_da_van", 1, [152, 94]], ["tru_da_van", 0, [147, 56]], ["tru_da_van", 1, [159, 54]], ["tru_da_van", 0, [132, 76]], ["tru_da_van", 1, [170, 94]],
   // Ổ Hạt Tím
   ["hang_hat", 0, [149, 145]], ["hang_hat", 1, [138, 136]], ["hang_hat", 0, [162, 135]], ["o_trung_hat", 0, [143, 142]], ["o_trung_hat", 1, [156, 143]], ["o_trung_hat", 0, [159, 126]], ["o_trung_hat", 1, [140, 129]],
-  ["vung_doc", 0, [144, 134]], ["vung_doc", 1, [155, 137]], ["vung_doc", 0, [154, 148]], ["vung_doc", 1, [141, 148]], ["vung_doc", 0, [165, 143]], ["vung_doc", 1, [134, 142]], ["vung_doc", 1, [146, 127]],
   ["duoi_hat_da", 0, [145, 139]], ["duoi_hat_da", 1, [153, 133]], ["duoi_hat_da", 0, [133, 131]], ["duoi_hat_da", 1, [165, 129]], ["duoi_hat_da", 1, [160, 149]],
   // Đường Buôn Cũ
   ["xuong_lac_da", 0, [70, 121]], ["xuong_lac_da", 1, [87, 128]], ["xuong_lac_da", 0, [104, 131]], ["xuong_lac_da", 1, [84, 143]], ["xe_vui", 0, [82, 125]], ["xe_vui", 1, [99, 120]], ["xe_vui", 0, [96, 137]], ["leu_buon", 0, [82, 134]], ["coc_dan", 0, [64, 111]], ["coc_dan", 1, [90, 120]], ["coc_dan", 0, [110, 124]], ["coc_dan", 1, [88, 108]], ["coc_dan", 0, [54, 78]], ["gieng_co", 0, [75, 148]],
@@ -97,6 +96,30 @@ export function chanDo([loai, , [x, y]]: (typeof DO)[number]): number[] {
     for (let a = 0; a < w; a++) ra.push((Math.round(y) - b) * W + Math.round(x - w / 2) + a);
   return ra;
 }
+
+/** Chỗ vũng độc so với giữa chân hang (ô): ôm hai bên và trước hang, chừa lối vào. */
+const QUANH_HANG: readonly Diem[] = [
+  [-3.4, 0.2], [-4.6, 1.5], [-2.7, 1.9], [3.3, 0.4], [4.7, 1.6], [2.6, 2.1], [-3.7, 3.1], [4, 3.2],
+]; // prettier-ignore
+/** Vũng độc gom thành cụm quanh từng hang Hạt (góp ý của N ở #3690): dáng, giữa chân hình (ô). Ô nào là đường, đá hay chân đồ cảnh thì bỏ. */
+export function vungDoc(g: readonly T[]): [dang: number, cho: Diem][] {
+  const dat = new Set(DO.flatMap(chanDo));
+  const ra: [number, Diem][] = [];
+  for (const [loai, , [hx, hy]] of DO) {
+    if (loai !== "hang_hat") continue;
+    for (const [k, [a, b]] of QUANH_HANG.entries()) {
+      const x = hx + a + (bam(k, hx, 131) - 0.5) * 0.9;
+      const y = hy + b + (bam(k, hx, 132) - 0.5) * 0.5;
+      const o = [-1, 0, 1].map((d) => Math.floor(y - 0.4) * W + Math.floor(x + d * 0.9));
+      if (o.some((i) => dat.has(i) || ![T.Grass, T.Stone].includes(g[i]!))) continue;
+      ra.push([k % 2, [x, y]]);
+    }
+  }
+  return ra;
+}
+/** Độ đậm của địa y tím: 1 sát hang, loãng dần ra rìa đất Hạt tộc. */
+export const damHat = (x: number, y: number) =>
+  Math.max(0.25, ...DO.filter(([l]) => l === "hang_hat").map(([, , [a, b]]) => 1.35 - Math.hypot(x - a, (y - b - 1) * 1.2) / 8)); // prettier-ignore
 
 /** Loài cây theo chỗ mọc. */
 export function loaiCay(x: number, y: number): readonly string[] {

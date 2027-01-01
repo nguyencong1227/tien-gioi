@@ -1,6 +1,6 @@
 import { BLOCKING, T } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
-import { chanDo, CONG, DO, H, luoi, luoiChan, ME_HAT_RONG, W } from "./phac-me-hat-rong";
+import { chanDo, CONG, DO, H, luoi, luoiChan, ME_HAT_RONG, vungDoc, W } from "./phac-me-hat-rong";
 import { buocTuTram } from "./phac-rong";
 
 const g = luoi();
@@ -34,5 +34,19 @@ describe("bản phác Mê Hạt Hoang 192 x 168 (mục 134)", () => {
         expect(dung.get(i), `${d[0]} ${d[2].join(",")}`).toBeUndefined();
         dung.set(i, d[0]);
       }
+  });
+
+  it("vũng độc gom quanh hang Hạt: mỗi hang một cụm, không lên đường, chừa lối vào", () => {
+    const hang = DO.filter(([l]) => l === "hang_hat").map(([, , c]) => c);
+    const gan = vungDoc(g).map(([, [x, y]]) => {
+      expect([T.Grass, T.Stone], `${x},${y}`).toContain(g[o([x, y - 0.4])]);
+      const d = hang.map(([a, b]) => Math.hypot(x - a, y - b));
+      const i = d.indexOf(Math.min(...d));
+      expect(d[i]).toBeLessThan(6.5);
+      if (y > hang[i]![1]) expect(Math.abs(x - hang[i]![0])).toBeGreaterThan(1.5);
+      return i;
+    });
+    for (const i of hang.keys())
+      expect(gan.filter((v) => v === i).length).toBeGreaterThanOrEqual(4);
   });
 });

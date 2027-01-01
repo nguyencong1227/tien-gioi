@@ -13,7 +13,18 @@ import { Surface } from "../avatar/surface.mjs";
 import { bam } from "../canh-quan/net.mjs";
 import { CO_CAO, HINH as RAI, SO_MAU } from "../canh-quan/vung/me-hat-hoang-rai.mjs";
 import { HINH } from "../canh-quan/vung/me-hat-hoang.mjs";
-import { DO, H, loaiCay, luoi, luoiChan, ME_HAT_RONG, oHat, W } from "./phac-me-hat-rong";
+import {
+  damHat,
+  DO,
+  H,
+  loaiCay,
+  luoi,
+  luoiChan,
+  ME_HAT_RONG,
+  oHat,
+  vungDoc,
+  W,
+} from "./phac-me-hat-rong";
 import { MAU_ME_HAT } from "./phac-nen-me-hat";
 import { buocTuTram } from "./phac-rong";
 import { khungNhin } from "./phoi-canh";
@@ -79,15 +90,15 @@ for (let y = 0; y < H; y++)
     } else if (t === T.Sand && quanh(T.Water) && y > 16) {
       if (r < 0.45) rai("say_bac", x, y);
     } else if (t === T.Grass && quanh(T.Rock) && r < 0.18) rai("dia_y", x, y, 1, 1, true);
-    else if ((t === T.Grass || t === T.Stone) && oHat(x, y) && r < 0.2) {
-      if (r < 0.022) decal("vung_doc", x, y);
-      else rai(r < 0.15 ? "dia_y" : "vo_hat_trung", x, y, 1, 1, true);
+    else if ((t === T.Grass || t === T.Stone) && oHat(x, y) && r < 0.05 + 0.2 * damHat(x, y)) {
+      rai(r > 0.02 ? "dia_y" : "vo_hat_trung", x, y, 1, 1, true);
     } else if (t === T.Grass && r < 0.16) {
       const n = bam(x, y, 47);
       rai(n < 0.62 ? "co_kim" : n < 0.76 ? "ngai_bac" : n < 0.84 ? "hoa_cat" : n < 0.9 ? "vo_hat_trung" : n < 0.95 ? "co_lan" : "hoa_hong_cat", x, y, 1, 1, true); // prettier-ignore
     } else if (t === T.Grass && r > 0.992) decal("song_cat", x, y);
   }
-for (const [ten, d, [x, y]] of DO) {
+const vung = vungDoc(g).map(([d, c]) => ["vung_doc", d, c] as const);
+for (const [ten, d, [x, y]] of [...DO, ...vung]) {
   const h = (HINH as unknown as Record<string, Loai>)[ten]!;
   const s = h.ve(0, d).s;
   dat(s.scale(2) as Surface, h.tam?.[d] ?? s.w / 2, x * TILE, y * TILE, ten === "vung_doc" ? -1 : y * TILE); // prettier-ignore
