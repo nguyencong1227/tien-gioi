@@ -13,7 +13,23 @@ export interface ChargePiece {
   count: number;
 }
 export type PieceId =
-  "bui_to" | "bui_nho" | "gio" | "cao" | "vet" | "dap" | "luot" | "lua" | "ranh" | "nuoc" | "mui";
+  | "bui_to"
+  | "bui_nho"
+  | "gio"
+  | "cao"
+  | "vet"
+  | "dap"
+  | "luot"
+  | "lua"
+  | "ranh"
+  | "nuoc"
+  | "mui"
+  | "nen"
+  | "da"
+  | "u"
+  | "mo"
+  | "duoi"
+  | "troi";
 export const CHARGE_PIECES: Readonly<Record<PieceId, ChargePiece>> = {
   bui_to: { w: 32, h: 30, ax: 17, ay: 17, count: 8 },
   bui_nho: { w: 20, h: 22, ax: 11, ay: 13, count: 8 },
@@ -29,9 +45,17 @@ export const CHARGE_PIECES: Readonly<Record<PieceId, ChargePiece>> = {
   ranh: { w: 40, h: 21, ax: 0, ay: 14, count: 1 },
   nuoc: { w: 46, h: 28, ax: 23, ay: 23, count: 6 },
   mui: { w: 53, h: 40, ax: 47, ay: 20, count: 1 },
+  // gấu dậm: hố chân, đá hất, tường đất trước đầu
+  nen: { w: 45, h: 28, ax: 25, ay: 14, count: 1 },
+  da: { w: 48, h: 38, ax: 23, ay: 31, count: 6 },
+  u: { w: 41, h: 47, ax: 39, ay: 24, count: 1 },
+  // hạt chui cát: mô cát, ngòi đuôi, cú trồi lên
+  mo: { w: 32, h: 34, ax: 16, ay: 29, count: 6 },
+  duoi: { w: 29, h: 34, ax: 14, ay: 29, count: 1 },
+  troi: { w: 55, h: 44, ax: 28, ay: 35, count: 5 },
 };
 /** Mảnh nặng hoặc phụ, bậc Thấp bỏ. */
-export const HIGH_ONLY: readonly PieceId[] = ["bui_to", "dap", "nuoc"];
+export const HIGH_ONLY: readonly PieceId[] = ["bui_to", "dap", "nuoc", "da", "troi"];
 /** Quãng lao dài nhất của máy chủ (`CHARGE_LEN`, test canh) và quãng ngắn nhất còn đáng vẽ: dưới mức này là bước đánh gần. */
 export const CHARGE_MAX = 280;
 export const CHARGE_MIN = 60;
@@ -40,7 +64,7 @@ export const CHARGE_MS = 600;
 /** Nhiều nhất bấy nhiêu mảnh một lúc cho một đường lao. */
 export const CHARGE_PIECE_MAX = 32;
 
-export type ChargeStyle = "soi" | "ho" | "cao" | "man";
+export type ChargeStyle = "soi" | "ho" | "cao" | "man" | "gau" | "hat";
 export interface ChargeStyleDef {
   kinds: readonly string[];
   /** Hệ có màu riêng, theo thứ tự hàng khung trong các tờ `tinted` (và tờ táp của sói) */
@@ -80,6 +104,20 @@ export const CHARGE_STYLES: Readonly<Record<ChargeStyle, ChargeStyleDef>> = {
     sheets: { ranh: "lao-man-ranh", nuoc: "lao-man-nuoc", mui: "lao-man-mui" },
     tinted: ["nuoc", "mui"],
   },
+  // Gấu dậm từng bước nứt đất, ủi đất đá trước đầu
+  gau: {
+    kinds: ["hung_au", "hung_non", "hung_u_lanh"],
+    elements: ["tho", "bang"],
+    sheets: { ...BUI, nen: "lao-gau-nen", da: "lao-gau-da", u: "lao-gau-u" },
+    tinted: ["da", "u"],
+  },
+  // Hạt chui xuống cát, chỉ thò ngòi đuôi, trồi lên ở cuối đường; cát và nọc một màu cho mọi loài
+  hat: {
+    kinds: ["sa_hat", "me_hat_ve", "huyet_vi_hat", "thien_doc_hat", "tan_anh_hat"],
+    elements: ["tho", "am"],
+    sheets: { mo: "lao-hat-mo", duoi: "lao-hat-duoi", troi: "lao-hat-troi" },
+    tinted: [],
+  },
 };
 const STYLE_OF = new Map<string, ChargeStyle>();
 for (const [style, d] of Object.entries(CHARGE_STYLES))
@@ -88,7 +126,7 @@ for (const [style, d] of Object.entries(CHARGE_STYLES))
 export const chargeStyle = (kind: string | undefined): ChargeStyle | undefined =>
   kind === undefined ? undefined : STYLE_OF.get(kind);
 /** Màu nhuộm bóng mờ theo hệ của loài. */
-export const GHOST_TINT: Readonly<Record<string, number>> = { none: 0xffb090, thuy: 0xa0d0ff, hoa: 0xffb060, kim: 0xffe0a0, moc: 0xc8f0a0 }; // prettier-ignore
+export const GHOST_TINT: Readonly<Record<string, number>> = { none: 0xffb090, thuy: 0xa0d0ff, hoa: 0xffb060, kim: 0xffe0a0, moc: 0xc8f0a0, tho: 0xf0d0a0, bang: 0xc0ecff, am: 0xd0a0ff }; // prettier-ignore
 /** Hàm sói táp vào người TRÚNG cú lao: khuôn của tờ `vq-09`, neo là tâm người; bậc Thấp giữ ba khung. */
 export const BITE_ART: MeleeArt = { w: 62, h: 76, ax: 33, ay: 39, count: 7, ms: 55, still: 1 };
 export const BITE_ART_LOW: MeleeArt = { ...BITE_ART, pick: [0, 1, 5] };
@@ -143,6 +181,7 @@ export interface PiecePlace {
   up: boolean;
   /** Co theo chiều dài */
   sx: number;
+  /** Lật dọc; mảnh `up` thì soi gương khi lao sang trái */
   flip: boolean;
 }
 /** Băm tất định 0..1, cùng công thức với `bam` của bút vẽ. */
@@ -174,16 +213,24 @@ function chi(q: number): number {
 /** Mãng: bề dài một khúc uốn, quanh 40 px, chia vừa khít quãng lao. */
 const nhipTruon = (len: number): number => len / Math.max(1, Math.round(len / 40));
 
-/** Độ lệch của THÂN quái khỏi đường thẳng ở chỗ `q` (0..1): `lift` lên trên màn hình, `side` vuông góc đường lao. Bóng mờ đi theo đây. */
+/** Gấu: số bước dậm, mỗi bước quanh 70 px, bước cuối rơi đúng chỗ dừng. */
+const soBuoc = (len: number): number => Math.max(1, Math.round(len / 70));
+
+/** Độ lệch của THÂN quái khỏi đường thẳng ở chỗ `q` (0..1): `lift` lên trên màn hình, `side` vuông góc đường lao, `show` độ rõ (hạt chìm dưới cát). Bóng mờ đi theo đây. */
 export function chargeBody(
   style: ChargeStyle,
   q: number,
   len: number,
-): { lift: number; side: number } {
+): { lift: number; side: number; show?: number } {
   if (style === "ho") return { lift: 0.17 * len * Math.sin(Math.PI * kep(q)) ** 0.9, side: 0 };
   if (style === "cao") return { lift: 0, side: chi(q) };
   if (style === "man")
     return { lift: 0, side: -9 * Math.sin((q * len * Math.PI) / nhipTruon(len)) };
+  if (style === "gau") return { lift: 12 * Math.abs(Math.sin(Math.PI * soBuoc(len) * q)), side: 0 };
+  if (style === "hat") {
+    const chim = Math.sin(Math.PI * kep(q));
+    return { lift: -5 * chim, side: 0, show: 1 - 0.85 * kep(chim * 2) };
+  }
   return { lift: 0, side: 0 };
 }
 
@@ -240,6 +287,35 @@ export function chargePieces(ms: number, len: number, style: ChargeStyle = "soi"
     }
     if (k < 5)
       add("mui", 0, Math.min(len, Math.max(44, head)), 0, { alpha: [0.8, 1, 1, 0.7, 0.35][Math.floor(k)]! }); // prettier-ignore
+  } else if (style === "gau") {
+    const n = soBuoc(len);
+    for (let i = 1; i <= n; i++) {
+      const x = (i / n) * len;
+      const y = i === n ? 0 : i % 2 ? 7 : -7; // chân trái, chân phải
+      const t = age(x);
+      if (t < 0) continue;
+      add("nen", 0, x - 4, y, { alpha: kep((12 - k) / 5) });
+      if (t < 8) {
+        add("bui_to", Math.floor(t), x - 15, y + 5, up);
+        add("bui_nho", Math.floor(t), x + 3, y + 5, up);
+      }
+      if (t < 6) add("da", Math.floor(t), x - 4, y, up);
+    }
+    if (k < 5)
+      add("u", 0, Math.min(len, Math.max(42, head)), 0, { alpha: [0.8, 1, 1, 0.7, 0.35][Math.floor(k)]! }); // prettier-ignore
+  } else if (style === "hat") {
+    const n = Math.max(3, Math.round(len / 17));
+    for (let i = 0; i < n; i++) {
+      const x = ((i + 0.5) / n) * (len - 6);
+      const t = age(x);
+      // phụt nhanh, xẹp chậm
+      const frame = t < 2 ? Math.floor(t) : Math.min(5, 2 + Math.floor((t - 2) / 2));
+      if (t >= 0)
+        add("mo", frame, x, (i % 2 ? 2.5 : -2.5) + 2, { ...up, alpha: kep((12 - k) / 3) });
+    }
+    const t = k - TOI + 0.9;
+    if (t < 0.4) add("duoi", 0, Math.max(8, head), 2, { ...up, flip: true });
+    if (t >= 0 && t < 7.5) add("troi", Math.floor(t / 1.5), len - 4, 3, up);
   } else {
     for (let j = 0; j < 7; j++) {
       const x = 10 + j * 38 + bam(j, 2) * 12;

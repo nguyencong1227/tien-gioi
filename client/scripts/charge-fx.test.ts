@@ -32,7 +32,7 @@ import { HE_LAO, toLao } from "./vat-the/dong-goi-don-quai.mjs";
 import { LAO_HO, thanLao, xepLaoHo } from "./vat-the/lao-ho-loai.mjs";
 import { LAO_MANH, LAO_THAP, MAU_DON, xepLao } from "./vat-the/don-quai-2.mjs";
 
-const HO = ["ho", "cao", "man"] as const;
+const HO = ["ho", "cao", "man", "gau", "hat"] as const;
 describe("đường lao: khớp bản vẽ và máy chủ", () => {
   it("bảng mảnh, bậc Thấp, quãng lao và chỗ đặt từng mảnh giống hệt `xepLao`", () => {
     expect(CHARGE_MAX).toBe(CHARGE_LEN);
@@ -82,6 +82,7 @@ describe("đường lao: khớp bản vẽ và máy chủ", () => {
           const t = thanLao(h, q, len);
           const b = chargeBody(h, q, len);
           expect([b.lift, b.side]).toEqual([expect.closeTo(t.cao, 6), expect.closeTo(t.ngang, 6)]);
+          expect(b.show ?? 1).toBeCloseTo((t as { hien?: number }).hien ?? 1, 6);
         }
         // bóng mờ xuất phát và dừng đúng chỗ máy chủ báo
         for (const q of [0, 1]) {
@@ -125,6 +126,8 @@ it("loài có hình lao: đúng quái THƯỜNG mà máy chủ cho lao, mỗi lo
     ["vq-08", "ho"],
     ["vq-13", "cao"],
     ["vq-14", "man"],
+    ["vq-12", "gau"],
+    ["vq-10", "hat"],
   ] as const)
     // prettier-ignore
     expect([...CHARGE_STYLES[style].kinds].sort()).toEqual(
@@ -296,6 +299,38 @@ describe("ChargeLayer", () => {
       const vet = hien.find((o) => o.Texture[0] === "lao:vet")!;
       expect(vet.Position[1]).toBeLessThan(0);
       expect(vet.Scale[1]).toBe(phai ? 1 : -1);
+    }
+  });
+
+  it("gấu dậm: bóng mờ nảy theo bước, mỗi bước một hố, hố cuối ở chỗ dừng", () => {
+    const { l, made } = gia();
+    l.play("hung_au", NGANG, { ...GHOST, dy: 0 }, 0);
+    let cao = 0;
+    for (let t = 0; t <= 400; t += 10) {
+      l.update(t);
+      for (const o of made)
+        if (o.Visible[0] && o.Texture[0] === "soi") cao = Math.min(cao, o.Position[1]);
+    }
+    expect(cao).toBeLessThan(-8);
+    const ho = made.filter((o) => o.Visible[0] && o.Texture[0] === "lao:nen");
+    expect(ho.map((o) => Math.round(o.Position[0] + 4))).toEqual([70, 140, 210, 280]);
+  });
+
+  it("hạt chui cát: giữa đường thân gần như khuất, ngòi đuôi soi gương khi lao sang trái, bậc Thấp còn mô cát", () => {
+    for (const phai of [true, false]) {
+      const { l, made, st, hien } = gia();
+      l.play("sa_hat", chargePath(0, 0, phai ? 280 : -280, 0, phai ? 0 : Math.PI)!, GHOST, 0);
+      l.update(90);
+      const o = made.filter((x) => x.Visible[0]);
+      const duoi = o.find((x) => x.Texture[0] === "lao:duoi")!;
+      expect([duoi.FlipX[0], duoi.Rotation[0], duoi.Scale[1]]).toEqual([!phai, 0, 1]);
+      const mo = o.filter((x) => x.Texture[0] === "soi").map((x) => x.Alpha[0]);
+      expect(mo[0]).toBeLessThan(0.2);
+      expect(mo.at(-1)).toBeGreaterThan(0.2);
+      st.low = true;
+      l.update(200);
+      expect(hien()).toContain("lao:mo");
+      expect(hien()).not.toContain("lao:troi");
     }
   });
 
