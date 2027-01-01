@@ -173,7 +173,8 @@ const huyetTri = khungVung(144, 3, 6, {
 // ---------------------------------------------------------------- CT-86 Minh Hoả Phần Hồn (Hổ Hoàng tàn hồn, vũng r 70)
 const MINH = [0xf4fff0, 0x9cffdc, 0x3cd8b4, 0x14808c, 0x0c4460, 0x081c30];
 const THAN = [0xffc070, 0xe0702c, 0x4c2c28, 0x2c1c20, 0x180f16];
-const HON = cho(6, 18, 50, 621, 12);
+// hai hồn bên phải tách nhau ra cho khỏi che mặt
+const HON = cho(6, 18, 50, 621, 12).map((q) => ({ ...q, ...{ 5: { x: 20, y: -12 }, 0: { x: 43, y: 19 } }[q.i] })); // prettier-ignore
 /** Ngọn minh hoả cao ~38 có mặt hồn há miệng gào bên trong; lưỡi lửa lay theo pha `w`. */
 function honLua(m, x, y, z, w) {
   const d = (v) => 3.4 * sin(w + v * 2.2) * v;
@@ -241,23 +242,23 @@ function ranMuc(m, x, y, z, s, w) {
   const r = (t) => z * (6 - 2 * t + 4.4 * kep(1 - abs(t - 0.74) / 0.2));
   net(m, D, (t) => r(t) + 1.3, [[0, MUC[5], 255]]);
   net(m, D, r, [
-    [0.62, MUC[2], 255],
-    [0.3, MUC[3], 255],
-    [0, MUC[4], 255],
+    [0.6, MUC[0], 255],
+    [0.28, MUC[1], 255],
+    [0, MUC[2], 255],
   ]);
-  for (let i = 1; i < 20; i += 2) net(m, [[D[i][0] - r(i / 21) * 0.45, D[i][1]], [D[i][0] + r(i / 21) * 0.45, D[i][1] + 0.6]], () => 0.8, [[0, i % 4 === 1 ? DOC[1] : MUC[1], 230]]); // prettier-ignore
+  for (let i = 1; i < 20; i += 2) net(m, [[D[i][0] - r(i / 21) * 0.45, D[i][1]], [D[i][0] + r(i / 21) * 0.45, D[i][1] + 0.6]], () => 0.8, [[0, i % 4 === 1 ? DOC[2] : MUC[2], 240]]); // prettier-ignore
   const [hx, hy] = D[21];
   const q = (L) => L.map(([u, v, n]) => [hx + u * z * s, hy + v * z, n ?? 0]);
-  mang(m, q([[-7, 1], [-6, -6], [0, -9], [8, -7], [14, -3, 1], [13, 0], [5, 1.5], [0, 4]]), (_u, v) => (v < hy - 4.5 * z ? MUC[1] : MUC[2]), MUC[5], 255, 1.2); // prettier-ignore
+  mang(m, q([[-7, 1], [-6, -6], [0, -9], [8, -7], [14, -3, 1], [13, 0], [5, 1.5], [0, 4]]), (_u, v) => (v < hy - 3.5 * z ? MUC[0] : MUC[1]), MUC[5], 255, 1.3); // prettier-ignore
   mang(
     m,
     q([
       [0, 2],
       [6, 2],
-      [11, 5, 1],
-      [4, 6.4],
+      [12, 7, 1],
+      [4, 7.4],
     ]),
-    MUC[3],
+    MUC[2],
     MUC[5],
     255,
     1,
@@ -267,13 +268,16 @@ function ranMuc(m, x, y, z, s, w) {
     q([
       [9, 1.4],
       [15, 3],
-      [19, 1 + 2 * sin(w)],
+      [20, 1 + 2 * sin(w)],
     ]),
-    () => 0.8,
+    () => 1.1,
     [[0, DOC[1], 255]],
   );
   const [a, b] = q([[3.6, -5]])[0];
-  dom(m, floor(a), floor(b), 2, DOC[0], MUC[5]);
+  dom(m, floor(a) - 1, floor(b) - 1, 4, MUC[5], MUC[5]);
+  dom(m, floor(a), floor(b), 2, DOC[0], DOC[1]);
+  // nanh cong và lưỡi chẻ
+  mang(m, q([[7.5, 0.6, 1], [10, 0.4, 1], [8.4, 5.6, 1]]), 0xffffff, MUC[5], 255, 0.7); // prettier-ignore
 }
 const damMuc = khungVung(180, 2, 5, {
   R: 88.5,
@@ -284,7 +288,7 @@ const damMuc = khungVung(180, 2, 5, {
     botSoi(m, c, [20, 36][k], 6 + k * 3, k * 0.4, [DOC[0], DOC[1], DOC[2]], 657);
   },
   nen: (m, c, p, a, tan, z) => {
-    matVung(m, c, 88 * (z ?? 1), { C: [MUC[1], DOC[1], MUC[2], MUC[3], MUC[4]], a: a * 1.05, p, hat: 659, tan }); // prettier-ignore
+    matVung(m, c, 88 * (z ?? 1), { C: [MUC[1], DOC[2], MUC[3], MUC[4], MUC[5]], a: a * 1.05, p, hat: 659, tan }); // prettier-ignore
     botSoi(m, c, 76, tan ? 6 : 15, p, [DOC[0], DOC[1], DOC[2]], 661);
   },
   dung: (n, c, T, len, p) => {

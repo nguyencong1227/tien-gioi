@@ -672,7 +672,7 @@ function longNgamDa(k) {
 
 // ---------------------------------------------------------------- CT-51 Giao Long Ngâm (Long Huyết Giao Vương, vòng r 100)
 const HUYET = [0xffdcc8, 0xff6c5c, 0xd42434, 0x8c1028, 0x4c081c, 0x1c0410];
-const BAY_GIAO = [[-2.35, 56, 1, 1], [-0.8, 58, -1, 0.95], [0.3, 56, 1, 1.15], [1.5, 54, -1, 1.2], [2.8, 56, -1, 1.2]].map(([g, r, s, z], i) => ({ i, z, s: cos(g) < 0 ? -1 : 1, u: s, x: cos(g) * r, y: sin(g) * r + 14, g })).sort((a, b) => a.y - b.y); // prettier-ignore
+const BAY_GIAO = [[-2.35, 56, 1, 1], [-0.8, 58, -1, 0.95], [0.3, 56, 1, 1.15], [1.3, 57, -1, 0.95], [2.8, 56, -1, 1.2]].map(([g, r, s, z], i) => ({ i, z, s: cos(g) < 0 || i === 3 ? -1 : 1, u: s, x: cos(g) * r, y: sin(g) * r + 14, g })).sort((a, b) => a.y - b.y); // prettier-ignore
 /** Giao long máu: cổ uốn chữ S dựng từ đất, lưng vảy vàng, đầu há miệng quay ra ngoài. `len` 0..1 = đã vươn. */
 function giaoMau(m, x, y, z, s, len, hat) {
   const H = 52 * z * len;
