@@ -4301,6 +4301,129 @@ html[data-input="touch"] #set-prefer-row {
   flex-direction: column;
   gap: 5px;
 }
+/* Bảng nút GM (mục 141, #3707). Chip nằm trong cột HUD trái (dòng chảy, không đè bảng nào); bảng nổi ở giữa, bấm được trên điện thoại dọc và ngang. Mọi điều khiển cao >= 40 px. */
+.gm-chip {
+  display: block;
+  box-sizing: border-box;
+  max-width: min(240px, 56vw);
+  min-height: 40px;
+  padding: 4px 12px;
+  border: 1px solid #b89b5e;
+  border-radius: 8px;
+  background: rgba(24, 21, 18, 0.92);
+  color: #f1ead8;
+  font: inherit;
+  font-size: var(--fs-12);
+  text-align: left;
+  cursor: var(--con-tro-bam, pointer);
+}
+/* Bất tử đang BẬT phải nổi bật: thử luật chết (mất kiếp) cần biết mình đang miễn chết */
+.gm-chip.gm-god-on,
+.gm-btn.gm-god-on {
+  border-color: #ff6b5e;
+  background: #5a2420;
+}
+.gm-box {
+  position: fixed;
+  top: max(72px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100dvh - 84px);
+  padding: 10px 12px;
+  border: 1px solid #b89b5e;
+  border-radius: 10px;
+  background: #1d222e;
+  color: #e8e6df;
+  font-size: 14px;
+}
+.gm-box[hidden] {
+  display: none;
+}
+/* Cảm ứng DỌC: chừa nút Mục tiêu và cụm chiêu (như hộp Kỳ ngộ): đáy hộp = 72 px + chiều cao, Mục tiêu cách đáy max(14px, tai thỏ) + 224 px, chừa 6 px */
+html[data-input="touch"][data-orient="portrait"] .gm-box {
+  max-height: min(70vh, calc(100dvh - 302px - max(14px, env(safe-area-inset-bottom, 0px))));
+}
+.gm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.gm-title {
+  margin: 0;
+  font-size: 16px;
+  color: #ffd98a;
+}
+.gm-result {
+  min-height: 1.4em;
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+.gm-result.gm-ok {
+  color: #9be58a;
+}
+.gm-result.gm-bad {
+  color: #ff9a8e;
+}
+.gm-body {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-color: rgba(243, 236, 218, 0.4) transparent;
+}
+.gm-quick,
+.gm-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.gm-sum {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  color: #ffd98a;
+  font-weight: 600;
+  cursor: var(--con-tro-bam, pointer);
+}
+.gm-btn,
+.gm-sel,
+.gm-in {
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid #b89b5e;
+  border-radius: 8px;
+  background: #2b3242;
+  color: inherit;
+  font: inherit;
+}
+/* Ô nhập >= 16 px để iOS không tự phóng to khi chạm vào */
+.gm-in {
+  flex: 1 1 90px;
+  min-width: 0;
+  font-size: 16px;
+}
+.gm-sel {
+  flex: 1 1 110px;
+  min-width: 0;
+  max-width: 100%;
+}
+.gm-btn {
+  cursor: var(--con-tro-bam, pointer);
+}
+.gm-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.gm-btn.gm-armed {
+  border-color: #ff6b5e;
+  background: #5a2420;
+}
 .party-head {
   display: flex;
   align-items: center;

@@ -12,6 +12,7 @@ import { KyNgoBox } from "../ky-ngo-ui";
 import { resetTheCuc, setTheCuc } from "../the-cuc-state";
 import { DongPhuPanel } from "../dong-phu-ui";
 import { setTranLive } from "../tran-phap-state";
+import { GmPanel } from "../gm-panel-ui";
 import { LinhThuPanel } from "../linh-thu-ui";
 import {
   PIP_ROW_Y,
@@ -307,6 +308,7 @@ import {
   DUEL_MSG,
   AMBUSH_MSG,
   KY_NGO_MSG,
+  GM_MSG,
   DONG_PHU_MSG,
   TRAN_PHAP_DELTA_MSG,
   TRAN_PHAP_ZONES_MSG,
@@ -1326,6 +1328,7 @@ export class WorldScene extends Phaser.Scene {
       this.critters.destroy();
       this.unregisterRendererStat?.();
       this.unregisterRendererStat = undefined;
+      this.gmPanel.reset();
       this.avatar?.destroy();
       this.avatar = undefined;
       this.fxStore = undefined;
@@ -3413,6 +3416,8 @@ export class WorldScene extends Phaser.Scene {
   /** Gửi tin chặn đường; `false` (không gửi) khi đang nối lại. */
   /** Hộp kỳ ngộ dọc đường (mục 121 B1). */
   private kyNgoBox = new KyNgoBox((m) => this.sendAmbush(KY_NGO_MSG.choose, m));
+  /** Bảng nút GM (mục 141, #3707): chỉ hiện khi máy chủ gửi `gmState`; lệnh đi qua `sendAmbush` (không gửi khi đang nối lại). */
+  private gmPanel = new GmPanel((cmd) => this.sendAmbush(GM_MSG.cmd, cmd));
 
   private dongPhu = new DongPhuPanel((m) => this.sendAmbush(DONG_PHU_MSG, m));
   private linhThu = new LinhThuPanel((m) => this.sendAmbush(LINH_THU_MSG, m));
@@ -4585,6 +4590,10 @@ export class WorldScene extends Phaser.Scene {
     // Gặp chặn đường (mục 52, CD7): hộp thoại + kết cục; gửi lại cùng `id` sau nối lại là bản CẬP NHẬT (`ui.onAmbushOffer` tự phân biệt)
     this.kyNgoBox.hide(); // phòng mới: hộp của phòng cũ không còn hiệu lực (nối lại thì máy chủ gửi lại)
     reg(KY_NGO_MSG.offer, (m: unknown) => this.kyNgoBox.on(m));
+    // Bảng GM (mục 141): phòng mới thì gỡ bảng cũ; máy chủ gửi lại `gmState` lúc vào phòng nếu phiên này là GM
+    this.gmPanel.reset();
+    reg(GM_MSG.state, (m: unknown) => this.gmPanel.onState(m));
+    reg(GM_MSG.result, (m: unknown) => this.gmPanel.onResult(m));
     // Động phủ (mục 121 B3): hỏi một lần khi vào phòng; cờ tắt thì máy chủ im lặng, nút không hiện
     this.dongPhu.reset();
     reg(DONG_PHU_MSG, (m: unknown) => this.dongPhu.on(m));
