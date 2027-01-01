@@ -24,6 +24,7 @@ import {
 } from "@tien-gioi/shared";
 import type { PlayerCtrl, World } from "../world";
 import { forceAmbush } from "./ambush";
+import { openDungeon } from "./dungeon";
 import { equipmentOf, sanitizeEquipment, setEquipment } from "./equipment";
 import { giveItem } from "./inventory";
 import { forceKyNgo } from "./ky-ngo";
@@ -34,6 +35,7 @@ import { partyLeave } from "./party";
 import { applyStats } from "./progression";
 import { refreshQuests, sendQuests } from "./quests";
 import { sendSkills } from "./skills";
+import { openTower } from "./tower";
 import { changeCoin } from "./wallet";
 
 /** Phần phòng cung cấp cho cổng GM (`WorldRoom`); `World.gm` = `null` là tắt. */
@@ -79,7 +81,10 @@ export async function gmHandle(w: World, sid: string, raw: unknown): Promise<voi
   if (!r || c.travelling || w.ghosts.has(sid))
     return reply(w, sid, false, "Lúc này chưa dùng được lệnh GM.");
   // Bí cảnh / đấu trường là phòng tạm: hồ sơ trong đó không phản ánh chỗ đứng thật
-  if (w.runId !== null || w.arena) return reply(w, sid, false, "Ra khỏi bí cảnh / đấu trường đã.");
+  // Trong đó chỉ bật bất tử / hồi đầy được, và chỉ khi đã có bản chụp từ trước (không chụp ở chỗ đứng tạm)
+  const inside = (cmd.op === "god" || cmd.op === "heal") && c.save.gmSnapshot !== undefined;
+  if ((w.runId !== null || w.arena) && !inside)
+    return reply(w, sid, false, "Ra khỏi bí cảnh / đấu trường đã.");
   if (c.gmBusy) return reply(w, sid, false, "Lệnh trước chưa xong.");
   c.gmBusy = true;
   try {
@@ -200,6 +205,16 @@ async function run(w: World, sid: string, c: PlayerCtrl, cmd: GmCommand) {
       if (!(await prepare(w, sid, c))) return;
       const why = cmd.op === "kyngo" ? forceKyNgo(w, sid, cmd.eventId) : forceAmbush(w, sid);
       return reply(w, sid, why === null, why ?? "Đã mở.");
+    }
+    case "dungeon":
+    case "tower": {
+      if (w.map.def.kind === "hidden") return reply(w, sid, false, "Ra khỏi vùng ẩn đã.");
+      if (!(await prepare(w, sid, c))) return;
+      const run =
+        cmd.op === "dungeon"
+          ? openDungeon(w, sid, { dungeonId: cmd.id }, true)
+          : openTower(w, sid, { npcId: cmd.npcId, floor: cmd.floor }, true);
+      return reply(w, sid, run !== null, run ? "Đã mở, nhận lời mời để vào." : "Không mở được.");
     }
     case "heal": {
       if (!(await prepare(w, sid, c))) return;
