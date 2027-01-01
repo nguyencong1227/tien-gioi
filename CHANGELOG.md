@@ -17,6 +17,14 @@
 
 - **Test hợp đồng bảng GM: ca riêng cho lệnh gọi quái `spawn` (B, `server/src/rooms/WorldRoom.gm-bang.test.ts`, Refs #3707; lệnh của K, #3735):** mã quái lấy từ danh sách của bảng; mã lạ và khu an toàn bị từ chối (kiểm đúng lý do 'khu an toàn'), ngoài đất trống sinh đúng số quái của riêng GM (đếm từ sổ máy chủ, không tin chữ trả lời), và trần số con sống (15) chặn lệnh thứ ba. Năm đột biến (đổi tên op ở bộ dựng lệnh, máy chủ không sinh quái, bỏ `only`, bỏ trần số con, bỏ kiểm khu an toàn) đều làm test đỏ.
 
+### Client
+
+- **Lớp ô cắt mảnh bằng pool cho bản đồ rất lớn (B, bản thử, Refs #3724; sau cờ `?tilepool=1`, MẶC ĐỊNH TẮT, người chơi KHÔNG thấy đổi, chưa bản đồ nào dùng):** bản đồ > 192x168 ô dựng ba lớp ô bằng MỘT tilemap + MỘT tileset + 27 lớp 64x64 dùng lại (không bao giờ tạo / huỷ lớp khi chơi), nạp mảnh quanh camera rải nhiều khung (`gfx/map-pool/tile-window.ts`, `tile-pool.ts`; nối ở `WorldScene.buildTiledVisual` / `stepTilePool`). Đo Chrome + Phaser thật (`docs/DO_TILEPOOL_BAN_THU.md`): heap giữ cố định ~22 MB (cả bản đồ: 39 MB ở 288x252, 69 MB ở 384x336), dựng nhanh hơn 1,2-3,6 lần, khung đứng yên không đổi, bay ngang 440 px/giây không khung nào hở nền. Không cờ hoặc bản đồ nhỏ (mọi bản đồ hiện có): đường cũ, không đổi.
+
+### Công cụ & kiểm thử
+
+- **`server/scripts/do-tilepool.ts` (B):** đo trước / sau lớp ô cắt mảnh (đóng gói CHÍNH `TilePoolLayer` bằng esbuild, Chrome thật, CPU x1/4/6, mô phỏng bay 440 px/giây); test đơn vị `map-pool/*.test.ts` + `tile-pool-wiring.test.ts` (cờ tắt / bản đồ nhỏ giữ đường cũ), đột biến chứng minh đỏ.
+
 ## [0.7.7] — 02/01/2027
 
 Giao thức giữ nguyên **9** (`PROTOCOL_VERSION` 9 → 9, `MIN_PROTOCOL_VERSION` giữ nguyên 0; KHÔNG đổi `Dockerfile` / `docker-compose.yml` / `docker-compose.pg.yml`). Biến môi trường mới, tuỳ chọn: `GM_ACCOUNTS`.
@@ -46,14 +54,6 @@ Giao thức giữ nguyên **9** (`PROTOCOL_VERSION` 9 → 9, `MIN_PROTOCOL_VERSI
 
 - **`e2e:gm-bang` (mới):** máy chủ Colyseus thật + Chrome; kiểm phiên thường không thấy bảng và không tải chunk GM, lệnh tới máy chủ đúng dạng, bố cục 360x640 / 320x568 / 915x412 (mọi điều khiển >= 40 px, không đè nút chiêu, nút Mục tiêu, cột HUD) và ca gõ `B` trong ô chọn không mở Túi đồ.
 - **Test hợp đồng bảng GM với máy chủ GM thật (B, `server/src/rooms/WorldRoom.gm-bang.test.ts`, #3707):** dựng máy chủ + tài khoản GM thật, dùng đúng bộ dựng lệnh và danh sách lựa chọn của bảng: `gmState` / `gmResult` thật qua bộ làm sạch, mọi loại lệnh (hồi đầy, bất tử, linh thạch, cảnh giới, vật phẩm, chiêu, ngoại trang, chuyển chỗ cùng bản đồ, nhiệm vụ, kỳ ngộ, phục kích, bí cảnh, tháp) được máy chủ hiểu; chuyển chỗ đổi vị trí thật. Đột biến ở bộ dựng lệnh của client và ở máy chủ đều làm test đỏ.
-
-### Client
-
-- **Lớp ô cắt mảnh bằng pool cho bản đồ rất lớn (B, bản thử, Refs #3724; sau cờ `?tilepool=1`, MẶC ĐỊNH TẮT, người chơi KHÔNG thấy đổi, chưa bản đồ nào dùng):** bản đồ > 192x168 ô dựng ba lớp ô bằng MỘT tilemap + MỘT tileset + 27 lớp 64x64 dùng lại (không bao giờ tạo / huỷ lớp khi chơi), nạp mảnh quanh camera rải nhiều khung (`gfx/map-pool/tile-window.ts`, `tile-pool.ts`; nối ở `WorldScene.buildTiledVisual` / `stepTilePool`). Đo Chrome + Phaser thật (`docs/DO_TILEPOOL_BAN_THU.md`): heap giữ cố định ~22 MB (cả bản đồ: 39 MB ở 288x252, 69 MB ở 384x336), dựng nhanh hơn 1,2-3,6 lần, khung đứng yên không đổi, bay ngang 440 px/giây không khung nào hở nền. Không cờ hoặc bản đồ nhỏ (mọi bản đồ hiện có): đường cũ, không đổi.
-
-### Công cụ & kiểm thử
-
-- **`server/scripts/do-tilepool.ts` (B):** đo trước / sau lớp ô cắt mảnh (đóng gói CHÍNH `TilePoolLayer` bằng esbuild, Chrome thật, CPU x1/4/6, mô phỏng bay 440 px/giây); test đơn vị `map-pool/*.test.ts` + `tile-pool-wiring.test.ts` (cờ tắt / bản đồ nhỏ giữ đường cũ), đột biến chứng minh đỏ.
 
 ## [0.7.6] — 01/01/2027
 
