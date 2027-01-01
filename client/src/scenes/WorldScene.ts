@@ -89,6 +89,7 @@ import {
 import { MeleeLayer } from "../gfx/mon-fx/melee-layer";
 import {
   boltPart,
+  meleeArt,
   meleePart,
   meleeShift,
   MON_SLASH_SCALE,
@@ -6931,7 +6932,15 @@ export class WorldScene extends Phaser.Scene {
         sound.mon(mon?.monKind, "danh", this.hearing(m.x, m.y));
         const art = this.monFx.ready(meleePart(mon?.monKind));
         if (art)
-          return this.melee.play(art, m.x, m.y, m.angle, this.time.now, meleeShift(mon?.monKind));
+          return this.melee.play(
+            art,
+            m.x,
+            m.y,
+            m.angle,
+            this.time.now,
+            meleeShift(mon?.monKind),
+            meleeArt(mon?.monKind),
+          );
         return this.fxMonSlash(m.x, m.y, m.angle, mon?.monKind);
       }
       case "cast": {
