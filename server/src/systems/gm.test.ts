@@ -320,4 +320,31 @@ describe("/gm spawn", () => {
     expect(p.hp).toBeLessThan(1_000_000);
     expect(other.hp).toBe(1_000_000);
   });
+
+  it("quái con do trùm GM gọi cũng chỉ thuộc GM đó và tự tan", async () => {
+    const { w, p, run, mine } = field();
+    w.bossMoves = true;
+    const caller = MONSTERS.find((d) =>
+      bossDefOf(d.id)?.phases.some((f) => f.onEnter?.some((a) => a.t === "summon")),
+    )!;
+    await run({ op: "spawn", monsterId: caller.id, count: 1 });
+    const [id, mc] = mine()[0]!;
+    const m = w.state.monsters.get(id)!;
+    p.maxHp = p.hp = 1_000_000;
+    m.hp = Math.ceil(m.maxHp * 0.3); // qua mốc máu có gọi con
+    for (let i = 0; i < 600 && mc.boss!.adds.size === 0; i++) {
+      w.now += 50;
+      p.x = m.x + 60;
+      p.y = m.y;
+      tickMonsters(w, 0.05);
+    }
+    expect(mc.boss!.adds.size).toBeGreaterThan(0);
+    for (const add of mc.boss!.adds) {
+      expect(w.mctrl.get(add)!.only).toBe("gm");
+      expect(w.mctrl.get(add)!.gmUntil).toBe(mc.gmUntil);
+    }
+    w.state.players.delete("gm");
+    tickMonsters(w, 0.05);
+    expect(w.state.monsters.size).toBe(0);
+  });
 });
