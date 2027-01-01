@@ -16,6 +16,8 @@ import { TranZones } from "../gfx/tran-phap/tran-zones";
 import type { TranLayer } from "../gfx/tran-phap/tran-layer";
 import { DongPhuPanel } from "../dong-phu-ui";
 import { setTranLive } from "../tran-phap-state";
+import { TilePoolLayer } from "../gfx/map-pool/tile-pool";
+import { tilePoolWanted } from "../gfx/map-pool/tile-window";
 import { TranChip, type ChipTran } from "../tran-phap-ui";
 import { LinhThuPanel } from "../linh-thu-ui";
 import {
@@ -990,7 +992,10 @@ export class WorldScene extends Phaser.Scene {
    */
   private visualMap?: VisualMap;
   private visualMapId = "";
-  visualLayers: Phaser.Tilemaps.TilemapLayer[] = [];
+  visualLayers: (Phaser.Tilemaps.TilemapLayer | TilePoolLayer)[] = [];
+  /** Các lớp ô CẮT MẢNH (bản thử `?tilepool=1`, chỉ bản đồ > 192x168; mặc định tắt, mọi bản đồ hiện có dùng lớp đầy đủ): cảnh cuộn chúng mỗi khung trong `stepTilePool`. */
+  private tilePools: TilePoolLayer[] = [];
+  private tilePoolPrefilled = false;
   private visualTilemaps: Phaser.Tilemaps.Tilemap[] = [];
   /** Nền tự nhiên (mục 100, `?diahinh=1` tới khi được duyệt): các mảnh vẽ bằng mã phủ trên lớp ô nền; công khai cho script chụp. */
   ground?: GroundLayer;
@@ -1836,6 +1841,19 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Huỷ ba lớp hình Tiled (nếu có). */
+  /** Lớp ô cắt mảnh mỗi khung (không có thì thoát ngay): lần đầu nạp hết mảnh quanh khung nhìn, sau đó cuộn theo ngân sách chung cho ba lớp. */
+  private stepTilePool(): void {
+    if (this.tilePools.length === 0) return;
+    const view = this.cameras.main.worldView;
+    if (!this.tilePoolPrefilled) {
+      this.tilePoolPrefilled = true;
+      for (const p of this.tilePools) p.prefill(view);
+      return;
+    }
+    const share = 1 / this.tilePools.length;
+    for (const p of this.tilePools) p.step(view, share);
+  }
+
   private destroyTiledVisual() {
     this.groundSeq++;
     this.ground?.destroy();
@@ -1859,6 +1877,8 @@ export class WorldScene extends Phaser.Scene {
     this.sceneryFx = null; // hiệu ứng thêm thuộc bản đồ vừa gỡ
     this.visualLayers = [];
     this.visualTilemaps = [];
+    this.tilePools = [];
+    this.tilePoolPrefilled = false;
     this.visualTrees = [];
   }
 
@@ -2077,7 +2097,22 @@ export class WorldScene extends Phaser.Scene {
     const key = visualTextureKey(mapArtId(id));
     if (!this.textures.exists(key)) return false;
     const ts = vm.tileset;
+    // Bản đồ rất lớn (> 192x168 ô) VÀ `?tilepool=1`: lớp cắt mảnh (heap cố định thay vì tỉ lệ với số ô); mọi bản đồ hiện có (<= 128x128) và mọi lần không có cờ đi đường đầy đủ bên dưới
+    const pooled = tilePoolWanted(window.location.search, vm.width, vm.height);
     const mk = (data: Uint16Array, depth: number) => {
+      if (pooled) {
+        const pool = new TilePoolLayer(
+          this,
+          { key, margin: ts.margin, spacing: ts.spacing, firstgid: ts.firstgid },
+          data,
+          vm.width,
+          vm.height,
+          { depth, tile: TILE, vtile: VISUAL_TILE },
+        );
+        this.tilePools.push(pool);
+        this.visualLayers.push(pool);
+        return true;
+      }
       const tm = this.make.tilemap({
         data: visualRows(data, vm.width, vm.height),
         tileWidth: VISUAL_TILE,
@@ -4935,6 +4970,7 @@ export class WorldScene extends Phaser.Scene {
     this.syncMonsters(k);
     this.stepOcclusion(deltaMs);
     this.stepScenery();
+    this.stepTilePool();
     this.ground?.step();
     this.ground?.stepWaves(this.time.now, wavesWanted(window.location.search, getQuality()));
     this.dungeonGate?.step(this.predX, this.predY, this.time.now, getQuality().reducedMotion);
