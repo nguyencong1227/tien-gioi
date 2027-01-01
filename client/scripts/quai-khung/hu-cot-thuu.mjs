@@ -451,16 +451,20 @@ function veCuon(v, cx, cao, rong, k, mo) {
     for (let a = -n; a <= n; a++) {
       const e = a / n;
       // vành xoắn võng xuống ở giữa nên nhìn ra khối tròn, không phải sọc phẳng
-      const song = Math.sin(y * 0.62 + e * 1.3 + Math.sqrt(1 - e * e) * n * 0.3 + k * 2.1);
+      // nhịp vành lúc dày lúc thưa, mỗi vành đứt ở một đoạn khác nhau: ra gió chứ không ra lò xo
+      const pha = y * 0.5 + Math.sin(y * 0.21 + k * 1.3) * 1.7;
+      const song =
+        Math.sin(pha + e * 1.3 + Math.sqrt(1 - e * e) * n * 0.3 + k * 2.1) -
+        0.55 * bam(Math.floor(pha / 6.3), Math.floor((e + 1) * 2.5), k);
       const mep = Math.abs(e) > 0.8;
       if (y > cao - 2 - 5 * bam(Math.round(a), k, 2)) continue; // miệng cuộn tơi ra
       if (mep && bam(y, Math.round(a), k) > 0.55) continue;
       const m =
-        song > 0.9
+        song > 0.78
           ? DOC[3]
-          : song > 0.55
+          : song > 0.42
             ? DOC[2]
-            : song < -0.75
+            : song < -1.1
               ? DOC[0]
               : tong(CAT, 0.75 - e * 0.5 + song * 0.15);
       const [px, py] = [Math.round(c + a), DAT - y];
@@ -493,6 +497,20 @@ function hieuUng(v, x, id, k, t) {
   if (p.xoay) {
     const q = p.xoay;
     veCuon(v, lerp(82, 88, q), Math.round(10 + 50 * q), 5 + 10 * q, k, p.tan ? 0.55 : 0.95);
+    // cát bị cuốn quanh chân cuộn: vệt ngắn chạy theo vòng dẹt trên mặt đất
+    for (let i = 0; i < 16; i++) {
+      const e = i * 0.9 + k * 1.1;
+      const r = (7 + bam(i, 12) * 13) * (0.4 + 0.6 * q);
+      for (let j = 0; j < 4; j++) {
+        const g = e + j * 0.09;
+        cham(
+          86 + Math.cos(g) * r,
+          DAT - 3 + Math.sin(g) * r * 0.22,
+          CAT[(i + (j > 1)) % 3],
+          0.9 - j * 0.15,
+        );
+      }
+    }
     for (let i = 0; i < 12; i++) {
       const e = i * 2.4 + k;
       cham(86 + Math.cos(e) * 18 * q, DAT - 4 - bam(i, k) * 50 * q, i % 2 ? CAT[2] : DOC[2]);
