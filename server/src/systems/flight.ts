@@ -75,16 +75,18 @@ export function flightGate(w: World, sid: string, type: string): boolean {
 const say = (w: World, sid: string, text: string) => w.events.toast(sid, { text, tone: "bad" });
 
 export function onFly(w: World, sid: string, raw: unknown): void {
-  const r = w.ready(sid);
-  if (!w.flight || !r) return;
-  const { p, c } = r;
+  if (!w.flight) return;
   if (isFlyAsk(raw)) {
-    // `ready` chỉ xét cờ và quyền GM (`gm`), KHÔNG xét cảnh giới: client tự so `Player.realm` nên đột phá xong là có nút ngay. Hỏi không tính là dùng tính năng
-    if (!w.flight.gmOnly || isGmAccount(w, c)) w.events.fly(sid, { kind: "ready" });
+    // trả lời cả khi đang trọng thương / mở hộp thoại: client chỉ hỏi lúc vào phòng.
+    // `ready` chỉ xét cờ và quyền GM (`gm`), KHÔNG xét cảnh giới: client tự so `Player.realm`. Hỏi không tính là dùng tính năng
+    const c = w.ctrl.get(sid);
+    if (c && (!w.flight.gmOnly || isGmAccount(w, c))) w.events.fly(sid, { kind: "ready" });
     return;
   }
   const req = parseFlyRequest(raw);
-  if (!req) return;
+  const r = w.ready(sid);
+  if (!req || !r) return;
+  const { p, c } = r;
   if (!req.on) return land(w, sid, p, c);
   if (!w.flight.gmOnly) return takeOff(w, sid, p, c);
   if (!isGmAccount(w, c)) return; // người thường: y như cờ tắt
