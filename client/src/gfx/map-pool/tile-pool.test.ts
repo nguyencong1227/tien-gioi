@@ -192,6 +192,16 @@ describe("TilePoolLayer.step: nạp và cuộn", () => {
     expect(guard).toBeGreaterThan(0);
   });
 
+  it("prefill nạp HẾT mảnh cần trong một lượt dù đồng hồ chậm (lúc vào bản đồ); scale lớn bỏ ngân sách", () => {
+    let t = 0;
+    const { pool } = make(() => (t += 10));
+    expect(pool.prefill(view(1.5 * SIZE, 1.5 * SIZE))).toBe(0);
+    expect(pool.stats().loaded).toBe(9);
+    const b = make(() => (t += 10));
+    b.pool.step(view(1.5 * SIZE, 1.5 * SIZE), 1e9);
+    expect(b.pool.stats().loaded).toBe(9);
+  });
+
   it("mảnh đang nhìn thấy được ghi trước mảnh vành", () => {
     let t = 0;
     const { layers, pool } = make(() => (t += 10));

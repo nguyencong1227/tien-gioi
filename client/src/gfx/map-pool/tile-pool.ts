@@ -142,9 +142,9 @@ export class TilePoolLayer {
 
   /**
    * Mỗi khung: chọn mảnh cần theo tâm khung nhìn, ghi dần các mảnh còn thiếu trong ngân sách (mảnh đang nhìn thấy trước; còn thiếu mảnh đang nhìn thấy thì ngân sách lớn hơn, nhưng luôn
-   * ghi ÍT NHẤT một mảnh khi còn việc). Trả số mảnh còn chờ sau khung này.
+   * ghi ÍT NHẤT một mảnh khi còn việc). `scale` chia ngân sách khi nhiều lớp cùng chạy (cảnh dùng 1/3: ba lớp chung MỘT ngân sách). Trả số mảnh còn chờ sau khung này.
    */
-  step(view: { x: number; y: number; width: number; height: number }): number {
+  step(view: { x: number; y: number; width: number; height: number }, scale = 1): number {
     if (this.dead) return 0;
     const wanted = wantedChunks(
       view.x + view.width / 2,
@@ -160,7 +160,7 @@ export class TilePoolLayer {
     const seen = (m: SlotMove) => chunkInView(m.to, view, this.tile, this.chunk);
     // mảnh đang nhìn thấy trước; cùng nhóm thì giữ thứ tự "gần tâm trước" của `wanted`
     const order = [...moves.filter(seen), ...moves.filter((m) => !seen(m))];
-    const budget = moves.some(seen) ? POOL_BUDGET_URGENT_MS : POOL_BUDGET_MS;
+    const budget = (moves.some(seen) ? POOL_BUDGET_URGENT_MS : POOL_BUDGET_MS) * scale;
     const t0 = this.now();
     let done = 0;
     for (const m of order) {
@@ -169,6 +169,14 @@ export class TilePoolLayer {
       if (this.now() - t0 >= budget) break;
     }
     return moves.length - done;
+  }
+
+  /** Nạp hết mảnh cần quanh khung nhìn, tối đa `maxMs` (lúc vào bản đồ, trước khi hiện): không để hở nền ở những khung đầu. Trả số mảnh còn chờ. */
+  prefill(view: { x: number; y: number; width: number; height: number }, maxMs = 80): number {
+    const t0 = this.now();
+    let left = this.step(view, 1e9); // ngân sách vô hạn cho một vòng (ghi hết một lượt)
+    while (left > 0 && this.now() - t0 < maxMs) left = this.step(view, 1e9);
+    return left;
   }
 
   /** Nạp `chunk` vào chỗ `i`: trả ô mang chỉnh riêng của mảnh cũ về mặc định, ghi chỉ số ô, áp chỉnh riêng của mảnh mới, dời lớp tới đúng chỗ rồi mới hiện. */
