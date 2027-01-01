@@ -65,6 +65,8 @@ function luoiCat(m, O, q, r, mo, i, T) {
     const mep = r - 17 * e * e - 7 * sin(e * 4 + i) * 0.5; // đầu sóng vồng ra, hai cánh lượn về sau
     const d = mep - R;
     const day = q.d * (1 - e * e) ** 0.7;
+    // bóng đổ trước mép sóng: cát trên nền cát vẫn tách lớp
+    if (d < 0 && d > -6 * (1 - e * e)) return [CAT[4], 150 * mo];
     if (d < 0 || d > day) return null;
     if (d < 1.4) return [CAT[4], 255 * mo];
     const van = nhieu(e * 9 + 20, R * 0.05 + T, 1311 + i);
