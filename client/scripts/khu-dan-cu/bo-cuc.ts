@@ -3,6 +3,7 @@
  * `docs/THIET_KE_KHU_DAN_CU.md` nói cách đưa vào game; `kiem.ts` kiểm bố cục trên địa hình thật (đường đi, chỗ NPC, tên không chồng nhau).
  */
 import { T, getMap, type GameMap } from "@tien-gioi/shared";
+import { HAN_GIAO_LINH } from "./bo-cuc-giao";
 import { NAM_TRAM } from "./bo-cuc-tram";
 import type { Do } from "./do-lac-ha-rong";
 
@@ -21,6 +22,8 @@ export interface Cong {
 export interface BoCuc {
   readonly map: string;
   readonly kieu: string;
+  /** Ô nền, tường, vùng trấn đã có sẵn trong tệp bản đồ: bố cục chỉ cho hình, `ap-ban-do.ts` không được ghi đè. */
+  readonly chiHinh?: true;
   /** Vùng an toàn mới: hợp của các chữ nhật (thay cho vòng tròn `town.r`). */
   readonly vung: readonly Hop[];
   /** Đổi nền theo thứ tự. */
@@ -1144,6 +1147,7 @@ export const BO_CUC = [
   AM_SUONG,
   HAC_PHONG,
   ...NAM_TRAM,
+  HAN_GIAO_LINH,
 ] as const;
 
 /** Mảnh bắc trên nước mà người đi được. */

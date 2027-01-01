@@ -64,9 +64,13 @@ export function bangNpc(ids: readonly string[], cu: typeof KHU_DAN_CU_NPC = KHU_
 
 async function chay(ids: string[]) {
   adoptTiledMapFiles();
-  const nhan = BO_CUC.filter((bc) => ids.includes(bc.map));
+  const nhan = BO_CUC.filter((bc: BoCuc) => ids.includes(bc.map) && !bc.chiHinh);
   if (!nhan.length || nhan.length !== ids.length)
-    throw new Error(`cần id trong: ${BO_CUC.map((b) => b.map).join(", ")}`);
+    throw new Error(
+      `cần id trong: ${BO_CUC.filter((b: BoCuc) => !b.chiHinh)
+        .map((b) => b.map)
+        .join(", ")}`,
+    );
   for (const bc of nhan) {
     const khu = khuCua(bc);
     const tep = `${SHARED}maps/${bc.map}.json`;

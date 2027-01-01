@@ -9,7 +9,7 @@ const co = (ds: readonly Hop[], x: number, y: number) =>
   ds.some(([a, b, w, h]) => x >= a && x < a + w && y >= b && y < b + h);
 
 /** Rào quây kín mép trong của `vung`, chừa `ho` (cửa, cổng) và chỗ ngoài mép là `nuoc`: mép bắc nam rào ngang, mép đông tây rào dọc. */
-function rao(vung: readonly Hop[], ho: readonly Hop[], nuoc: readonly Hop[] = []): Cong[] {
+export function rao(vung: readonly Hop[], ho: readonly Hop[], nuoc: readonly Hop[] = []): Cong[] {
   const kin = (x: number, y: number) => co(vung, x, y) || co(nuoc, x, y);
   const loai = (x: number, y: number) => {
     if (!co(vung, x, y) || co(ho, x, y) || co(nuoc, x, y)) return "";
