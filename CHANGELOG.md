@@ -2,13 +2,18 @@
 
 Định dạng theo từng bản phát hành (thẻ `vX.Y.Z`). Số `#` là PR / issue trên GitHub.
 
+## [Chưa phát hành] — sau v0.7.7
+
+### Người vận hành
+
+- **Thử tính năng đang tắt bằng GM (K, mục 145):** `DONG_PHU` và `DOAT_XA` nhận thêm giá trị `gm`: chỉ tài khoản GM dùng được, người thường không thấy gì. Dùng `on` vẫn cần người dùng đồng ý riêng.
+
 ## [0.7.7] — 02/01/2027
 
 Giao thức giữ nguyên **9** (`PROTOCOL_VERSION` 9 → 9, `MIN_PROTOCOL_VERSION` giữ nguyên 0; KHÔNG đổi `Dockerfile` / `docker-compose.yml` / `docker-compose.pg.yml`). Biến môi trường mới, tuỳ chọn: `GM_ACCOUNTS`.
 
 ### Người vận hành
 
-- **Thử tính năng đang tắt bằng GM (K, mục 145):** `DONG_PHU` và `DOAT_XA` nhận thêm giá trị `gm`: chỉ tài khoản GM dùng được, người thường không thấy gì. Dùng `on` vẫn cần người dùng đồng ý riêng.
 - **Quyền GM để thử game (K, mục 141, #3706):** biến môi trường `GM_ACCOUNTS` (ID tài khoản, mặc định rỗng = tắt; chỉ khi `AUTH_MODE=account`). Lệnh `/gm` chỉ tác động lên chính nhân vật GM; nhân vật đã dùng GM không đưa được đồ, Linh thạch, tu vi hay thành tích sang người khác cho tới khi trả về bản chụp.
 
 ### Người chơi
