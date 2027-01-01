@@ -283,7 +283,10 @@ function giaoCham(m, x, y, h, a = 255) {
         const sau = cos(g) * s < 0;
         if (sau === (z === 1)) continue; // sợi phía sau vẽ trước
         const N = s < 0 ? LUC : TIM;
-        const r = 1.1 + 4.2 * t ** 0.8;
+        // đuôi kim vuốt nhọn, hai sợi so le nhau, không cụt phẳng
+        const con = (h - v - (s > 0 ? h * 0.12 : 0)) / (h * 0.34);
+        if (con <= 0) continue;
+        const r = (1.1 + 4.2 * t ** 0.8) * Math.min(1, con) ** 0.7;
         const ox = x + t * 9 + sin(g) * s * (1 + 5.5 * t);
         for (let u = -Math.ceil(r + 1); u <= r + 1; u++) {
           const e = u / r;
