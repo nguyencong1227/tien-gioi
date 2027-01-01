@@ -77,8 +77,8 @@ function ctrlOf(room: Room, sid: string) {
 }
 function invQty(room: Room, sid: string, itemId: string) {
   // `c.inv` là mảng cố định INVENTORY_SLOTS ô, ô trống = null (xem inventory.ts)
-  return ctrlOf(room, sid).inv
-    .filter((i: any) => i && i.itemId === itemId)
+  return ctrlOf(room, sid)
+    .inv.filter((i: any) => i && i.itemId === itemId)
     .reduce((a: number, i: any) => a + i.qty, 0);
 }
 /** Bật TẤT CẢ cờ Đợt 5 trên process.env (đọc trong onCreate của phòng mới). Trả hàm khôi phục. */
@@ -100,7 +100,11 @@ async function leaveAndDrop(room: Room) {
   if (idx >= 0) rooms.splice(idx, 1);
   await room.leave(true);
   // `handleLeave` (leave(true)) lưu lên đĩa TRƯỚC khi xoá player khỏi state → chờ player khỏi state = save đã ghi đĩa
-  await waitFor(() => !matchMaker.getLocalRoomById(rId)?.state.players.has(sid), 5000, "player rời khỏi phòng");
+  await waitFor(
+    () => !matchMaker.getLocalRoomById(rId)?.state.players.has(sid),
+    5000,
+    "player rời khỏi phòng",
+  );
 }
 /** Dựng một máy chủ Colyseus riêng (phòng thế giới mới sẽ đọc env cờ Đợt 5 lúc tạo — dùng cho case 3 bật/TẮT cờ). */
 async function startServer(): Promise<{ server: Server; port: number }> {
@@ -159,7 +163,9 @@ describe("mọi cờ Đợt 5 bật đồng thời trên WorldRoom thật (#3658
       a.send("chat", { text: "/give sam 5" });
       a.send("chat", { text: "/give nanh_soi 3" });
       changeCoin(serverWorld(a), sid, 777);
-      await waitFor(() => invQty(a, sid, "trung_bach_linh_ho") === 1 && invQty(a, sid, "sam") === 5);
+      await waitFor(
+        () => invQty(a, sid, "trung_bach_linh_ho") === 1 && invQty(a, sid, "sam") === 5,
+      );
       expect(invQty(a, sid, "nanh_soi")).toBe(3);
       expect(ctrlOf(a, sid).coin).toBe(777);
       // Nở thú bằng tin client thật (viết `save.linhThu`): tiêu 1 trứng
