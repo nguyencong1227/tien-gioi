@@ -185,6 +185,7 @@
     "e2e:ct": "tsx scripts/e2e-ct.ts",
     "e2e:npc-dt": "tsx scripts/e2e-npc-dt.ts",
     "e2e:dong-phu": "tsx scripts/e2e-dong-phu.ts",
+    "e2e:linh-thu": "tsx scripts/e2e-linh-thu.ts",
     "e2e:quay-le": "tsx scripts/e2e-quay-le.ts",
     "kiem-mat-ket-noi": "tsx scripts/kiem-mat-ket-noi.ts",
     "tai-khoan": "tsx scripts/tai-khoan.ts",
