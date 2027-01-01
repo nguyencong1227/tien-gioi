@@ -473,6 +473,7 @@ export function calculateStaticTextureMemory(assetsDir) {
         // Dấu nhiệm vụ + quầng đồ rơi (`dau/`, #2941): bậc Thấp chỉ nạp dấu, nửa số khung: tính ở `markBytesByTier`.
         // Khe nứt của vùng báo đòn (`bao-truoc/`, #2942): bậc Thấp không nạp, tính ở `warnArtBytesByTier`.
         // Hoa văn trận của thang hào nhoáng (`fx-bac/`, #2842) tải lười, chỉ bậc Cao trở lên: tính ở `tranBytesByTier`.
+        // Cảnh phòng Động phủ (`dong-phu/`, #3685) là ảnh DOM chỉ tải khi mở bảng (~0,3 MB sau giải mã), không phải texture GPU của Phaser.
         if (
           ![
             "avatar",
@@ -485,6 +486,7 @@ export function calculateStaticTextureMemory(assetsDir) {
             "cong",
             "cua",
             "dau",
+            "dong-phu",
             "ky-canh",
             "khu-dan-cu",
             "mon-fx",
