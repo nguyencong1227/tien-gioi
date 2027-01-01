@@ -13,6 +13,7 @@
 
 ### Công cụ & kiểm thử
 
+- **Test cách ly GM ở mọi cổng tông môn (C, `server/src/systems/gm-tong-mon.test.ts`, mục 141, Refs #3708):** mười cổng trước đây chưa có test nào canh (lập tông, mời, nhận lời mời, rút Linh thạch, góp / rút đồ, nhận / trả nhiệm vụ, cửa hàng, thưởng bí cảnh): người thường làm được, nhân vật có dấu GM thì ví, túi, nhiệm vụ và bản ghi tông môn không đổi. Mười hai đột biến (gỡ từng cổng, bỏ từng dấu GM) đều làm đúng ca của nó đỏ.
 - **Test hợp đồng bảng GM: ca riêng cho lệnh gọi quái `spawn` (B, `server/src/rooms/WorldRoom.gm-bang.test.ts`, Refs #3707; lệnh của K, #3735):** mã quái lấy từ danh sách của bảng; mã lạ và khu an toàn bị từ chối (kiểm đúng lý do 'khu an toàn'), ngoài đất trống sinh đúng số quái của riêng GM (đếm từ sổ máy chủ, không tin chữ trả lời), và trần số con sống (15) chặn lệnh thứ ba. Năm đột biến (đổi tên op ở bộ dựng lệnh, máy chủ không sinh quái, bỏ `only`, bỏ trần số con, bỏ kiểm khu an toàn) đều làm test đỏ.
 
 ## [0.7.7] — 02/01/2027
