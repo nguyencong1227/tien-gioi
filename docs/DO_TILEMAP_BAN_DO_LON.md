@@ -8,7 +8,7 @@ Game dựng bản đồ Tiled bằng `WorldScene.buildTiledVisual`: **ba lớp**
 
 Cỡ đo (một ô tilemap = một ô logic: lớp 16 px phóng x2 lên `TILE` 32): 96x96 (Lạc Hà hiện có), 128x112 (phần lớn bản đồ hiện có), 128x128, 160x160 (Lạc Hà mở rộng, mục 131), 192x168 (Hàn Giao Lĩnh), 288x252 và 384x336 (mục 138.3). Máy dev tải 12-13 lúc đo: thời gian tuyệt đối có nhiễu, **heap thì ổn định** (lặp lại 3 lần chênh dưới 0,2 MB).
 
-**Chưa đo / ngoài phạm vi:** bộ nhớ GPU và tờ tileset (dùng chung, không đổi theo cỡ bản đồ); lớp nền tự nhiên `GroundLayer` (mảnh canvas 256 px); dữ liệu bản đồ tải về (mục 5); điện thoại thật (mọi số "x4 / x6" chỉ là giả lập); vẽ bằng WebGL (khung hình bên dưới là Canvas phần mềm: chỉ so sánh **giữa các cỡ bản đồ**, không so với số đo khung của game).
+**Chưa đo / ngoài phạm vi:** bộ nhớ GPU và tờ tileset (dùng chung, không đổi theo cỡ bản đồ); lớp nước (`waterTilemap`, chỉ bản đồ kiểu cũ); dữ liệu bản đồ tải về (mục 5); lớp nền tự nhiên `GroundLayer` đã xem ở mục 6 (đọc mã + đo `GroundPainter`); điện thoại thật (mọi số "x4 / x6" chỉ là giả lập); vẽ bằng WebGL (khung hình bên dưới là Canvas phần mềm: chỉ so sánh **giữa các cỡ bản đồ**, không so với số đo khung của game).
 
 ## 2. Kết quả chính
 
@@ -61,7 +61,7 @@ Tạo lớp trống `a`, `b` trong cùng một tilemap rồi `tilemap.destroyLay
 2. **Bản đồ 288x252 trở lên: pool 3x3 mảnh 64x64 x 3 lớp**, một tilemap trống + MỘT tileset, 27 lớp tạo một lần lúc vào bản đồ; cuộn = dời lớp và ghi lại chỉ số ô từ dữ liệu bản đồ đã giữ sẵn (`Uint16Array` mỗi lớp, không dựng mảng `number[][]` mỗi lần), **chia ghi ra nhiều khung**.
 3. Ngưỡng cuộn: đổi cột mảnh khi nhân vật qua nửa mảnh giữa (cửa sổ luôn nhìn thấy >= 1 mảnh dư mỗi phía; khung nhìn 1280x720 cần tối đa 1280/(64x32) = 0,63 mảnh ngang, nên cửa sổ 3x3 mảnh 64 ô dư).
 4. Khi bay (trần 440 px/giây ≈ 13,8 ô/giây) cuộn nhanh gấp đôi đi bộ: một mảnh 64 ô trôi qua mỗi ~4,7 giây, còn thoải mái so với bước cuộn 1-26 ms; cần đo lại trên bản thử khi bay ngang liên tục.
-5. Các lớp khác phải theo: `decor` / `over` dùng chung pool (đã tính ba lớp); lớp nước (`waterTilemap`), lớp cũ (`mapTilemap` + `decorTilemap`) và nền tự nhiên `GroundLayer` (theo mảnh canvas) phải được xem riêng; **chưa đo**.
+5. Các lớp khác phải theo: `decor` / `over` dùng chung pool (đã tính ba lớp); lớp nước (`waterTilemap`) và lớp cũ (`mapTilemap` + `decorTilemap`, chỉ bản đồ chưa có lớp Tiled) phải được xem riêng; **chưa đo**. Nền tự nhiên `GroundLayer` đã theo mảnh và có trần (mục 6): không cần cắt thêm.
 6. Nạp LƯỜI dữ liệu bản đồ theo từng bản đồ (mục 5) là điều kiện cần của bản đồ lớn.
 
 ## 4. Cách chạy lại
@@ -70,6 +70,8 @@ Tạo lớp trống `a`, `b` trong cùng một tilemap rồi `tilemap.destroyLay
 # KHÔNG chạy cùng lúc với việc nặng khác (RAM); cần google-chrome
 npx tsx server/scripts/do-tilemap-lon.ts --cpu 1,4,6 --chunk 64 --json /tmp/tilemap.json
 npx tsx server/scripts/do-tilemap-lon.ts --cpu 4 --sizes 288x252,384x336   # chỉ vài cỡ
+# Nền tự nhiên (luồng nền, Node, không cần Chrome):
+node --expose-gc --import tsx server/scripts/do-nen-lon.ts --chunks 12 --cpu 4,6
 ```
 
 Đọc heap bằng `performance.memory.usedJSHeapSize` sau `gc()`; đơn vị MB = 1.048.576 byte.
@@ -80,8 +82,26 @@ Tệp Tiled hiện có: 103-182 KB thô, 7,4-12,5 KB gzip mỗi bản đồ (`sh
 
 Ngoài `Tile`, cỡ lớn còn kéo theo: ảnh bản đồ nhỏ `terrainRGBA` (w x h x 4 byte: 0,5 MB ở 384x336) và `GameMap.tiles` (129 KB); cả hai nhỏ so với tilemap.
 
-## 6. Việc kế (nếu A đồng ý hướng ở mục 3)
+## 6. Nền tự nhiên (`GroundLayer`, bổ sung)
+
+**Đọc mã** (`client/src/gfx/ground/ground-layer.ts`): chỉ giữ các mảnh 256 px trong khung nhìn + vành 1 mảnh; **trần số texture = số mảnh cần + `GROUND_SPARE` (6)**, mảnh xa nhất được thu hồi. Vậy **bộ nhớ hình của nền tự nhiên không tăng theo cỡ bản đồ** (đã nằm trong bảng VRAM của `check:budget`: khoảng 6 MB ở bậc Thấp / Vừa). Phần duy nhất lớn theo cỡ bản đồ là bộ vẽ ở luồng nền: 7 byte mỗi ô (`mat`, `rock`, `mixed`, `depth`), tức 0,9 MB ở 384x336.
+
+**Đo** (`server/scripts/do-nen-lon.ts`: chạy ĐÚNG `GroundPainter` + `beginChunk` của game trong Node, không Phaser, bản đồ giả lập bằng nhiễu giá trị; thời gian là của Node trên máy dev, tải cao nên nhiễu, số dưới đây làm tròn):
+
+| Cỡ (ô) | Dựng bộ vẽ (một lần) | Một mảnh 256 px (đủ độ phân giải / nửa) |
+| --- | --- | --- |
+| 96x96 đến 192x168 | 13-19 ms | 13-19 ms |
+| 288x252 | ~20 ms | 14-19 ms |
+| 384x336 | 30-33 ms | 14-20 ms |
+
+- **Thời gian vẽ một mảnh KHÔNG đổi theo cỡ bản đồ** (chừng 15 ms, dao động 13-20 ms theo tải máy). Vẽ nửa độ phân giải không rẻ hơn (vẽ đủ rồi mới thu nhỏ).
+- **Bay 440 px/giây** cần khoảng **10 mảnh mới mỗi giây** (1,72 cột mảnh/giây x 6 mảnh mỗi cột: khung 1280x720 + lệch + vành): luồng nền phải dành ~150 ms mỗi giây = **~15% một lõi (CPU x1), ~60% (x4), ~90% (x6)**. Đi bộ nhanh nhất (198 px/giây): ~4,6 mảnh/giây, ~27% ở x4.
+- Ở x6 luồng nền sát trần khi bay liên tục: mảnh về trễ thì người chơi thấy lớp ô nền cũ bên dưới chỗ mảnh chưa xong (đúng thiết kế dự phòng của `GroundLayer`, không lỗi, nhưng xấu hơn).
+
+Đề xuất (chưa thử): (1) **vẽ thẳng ở nửa độ phân giải** cho bậc Thấp / Vừa (ít hơn 4 lần điểm ảnh, ước ~4 lần nhanh, cần thử vì hình có thể khác một chút); (2) khi đang bay, tăng vành lên 2 mảnh (thêm mảnh nhưng vẽ trước khi cần); (3) bậc Thấp khi bay có thể bỏ nền tự nhiên, dùng lớp ô (đã có sẵn). Đo lại trong trình duyệt thật trên bản thử trước khi quyết.
+
+## 7. Việc kế (nếu A đồng ý hướng ở mục 3)
 
 - B: bản thử pool trong `WorldScene` sau cờ, đo lại bằng bản đồ thử 384x336 sinh bằng mã (tiêu chí mục 7 của thiết kế ngự kiếm: JS p95 <= 9 ms ở x4, hình <= 48 MB, heap không tăng quá 20 MB).
-- B: đo `GroundLayer` (nền tự nhiên) và lớp nước ở cỡ lớn.
+- B: đo lớp nước ở cỡ lớn; đo nền tự nhiên trong trình duyệt thật (mục 6 mới là phần luồng nền bằng Node).
 - K / C: mã hoá dữ liệu bản đồ gọn và nạp theo bản đồ.
