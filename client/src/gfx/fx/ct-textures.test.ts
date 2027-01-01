@@ -35,7 +35,7 @@ function dung(over: { tier?: CtTier; manifest?: unknown; manifestFail?: boolean 
   let now = 1000;
   let tier: CtTier = over.tier ?? "high";
   const fetched: string[] = [];
-  const added: { key: string; url: string; half: boolean; frameW: number; frameH: number }[] = [];
+  const added: { key: string; url: string; half: boolean; frameW: number; frameH: number; he?: number }[] = []; // prettier-ignore
   const removed: string[] = [];
   const pend: { key: string; ok: () => void; fail: () => void }[] = [];
   const io: HuTextureIo = {
@@ -47,7 +47,7 @@ function dung(over: { tier?: CtTier; manifest?: unknown; manifestFail?: boolean 
     },
     addSheet: (a) =>
       new Promise<void>((ok, fail) => {
-        added.push({ key: a.key, url: a.url, half: a.half, frameW: a.frameW, frameH: a.frameH });
+        added.push({ key: a.key, url: a.url, half: a.half, frameW: a.frameW, frameH: a.frameH, he: a.rut?.he }); // prettier-ignore
         pend.push({ key: a.key, ok, fail: () => fail(new Error("ảnh")) });
       }),
     removeTexture: (k) => void removed.push(k),
@@ -130,18 +130,22 @@ describe("ct-textures", () => {
     expect(t.ct.info("__proto__")).toBeUndefined();
   });
 
-  it("bậc Thấp (trần 0): KHÔNG tải manifest, KHÔNG nạp tờ nào (giữ vẽ cũ); lên Vừa thì xin lại được", async () => {
+  it("bậc Thấp nạp bản rút gọn, không quá 2 tờ; lên Vừa thì bỏ bản nhỏ, nạp tờ nguyên", async () => {
     const t = dung({ tier: "low" });
     t.ct.requestAbility("b1", "a");
+    await t.tick();
     t.ct.prefetchBoss("b1");
     await t.tick();
-    expect(t.fetched).toEqual([]);
-    expect(t.added).toEqual([]);
+    await t.xongMoi();
+    expect(t.added.map((a) => a.he)).toEqual([2, 2]);
+    expect(t.ct.get("ct_01")!.phong).toBe(2);
     t.setTier("mid");
     t.ct.requestAbility("b1", "a");
+    expect(t.removed).toHaveLength(2);
     await t.tick();
-    expect(t.fetched).toHaveLength(1);
-    expect(t.added).toHaveLength(1);
+    await t.xongMoi();
+    expect(t.added.at(-1)!.he).toBeUndefined();
+    expect(t.ct.get("ct_01")!.phong).toBe(1);
   });
 
   it(`prefetchBoss tải các tờ của trùm với ưu tiên thấp; kho Vừa (${CT_STORE_CAP_BY_TIER.mid}) không bao giờ giữ quá trần dù trùm có 6 chiêu, Cao giữ đủ`, async () => {
