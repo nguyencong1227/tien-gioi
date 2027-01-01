@@ -332,7 +332,7 @@ export function chargePieces(ms: number, len: number, style: ChargeStyle = "soi"
     const n = Math.max(2, Math.round(len / 36));
     for (let i = 0; i < n; i++) {
       const x = ((i + 0.5) / n) * len;
-      if (age(x) >= 0) add("bang", 0, x, 2, { ...up, alpha: kep((12 - k) / 5), flip: i % 2 === 1 });
+      if (age(x) >= 0) add("bang", 0, x, 1, { ...up, alpha: kep((12 - k) / 5), flip: i % 2 === 1 });
     }
     for (let i = 0; i < n; i++) {
       const x = ((i + 0.5) / n) * len;
@@ -349,7 +349,7 @@ export function chargePieces(ms: number, len: number, style: ChargeStyle = "soi"
       if (t >= 0 && t < 6) add("nuoc", Math.floor(t), x, i % 2 ? 13 : -9, up);
     }
     if (k < 8)
-      add("xoay", Math.floor(k * 1.6) % 3, head, 2, {
+      add("xoay", Math.floor(k * 1.6) % 3, head, 3, {
         ...up,
         alpha: kep((8 - k) / 3),
       });

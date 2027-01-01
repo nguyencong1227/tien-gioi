@@ -465,7 +465,7 @@ export function xepLaoHo(kieu, ms, dai) {
     for (let i = 0; i < n; i++) {
       const x = ((i + 0.5) / n) * dai;
       const t = luc0(x);
-      if (t >= 0 && k < 12) them("bang", 0, x, 2, kep((12 - k) / 5), 0, true, 1, i % 2 === 1);
+      if (t >= 0 && k < 12) them("bang", 0, x, 1, kep((12 - k) / 5), 0, true, 1, i % 2 === 1);
     }
     for (let i = 0; i < n; i++) {
       const x = ((i + 0.5) / n) * dai;
@@ -480,7 +480,7 @@ export function xepLaoHo(kieu, ms, dai) {
       const t = (luc0(x) - 0.2) * 0.8;
       if (t >= 0 && t < 6) them("nuoc", floor(t), x, i % 2 ? 13 : -9, 1, 0, true);
     }
-    if (k < 8) them("xoay", floor(k * 1.6) % 3, dau, 2, kep((8 - k) / 3), 0, true);
+    if (k < 8) them("xoay", floor(k * 1.6) % 3, dau, 3, kep((8 - k) / 3), 0, true);
   } else if (kieu === "hat") {
     const n = max(3, round(dai / 17));
     for (let i = 0; i < n; i++) {

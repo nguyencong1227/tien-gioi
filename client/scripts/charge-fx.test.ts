@@ -374,6 +374,21 @@ describe("ChargeLayer", () => {
     expect(hien()).toEqual(["lao:xoay"]);
   });
 
+  it("lao ngang: băng nằm DƯỚI thân quái, sóng và vòng nước nằm TRÊN, không mảnh nào trùng độ sâu với thân", () => {
+    for (const [kind, id, tren] of [
+      ["han_giao_au", "bang", false],
+      ["han_giao_au", "song", true],
+      ["boi_son_quy", "xoay", true],
+    ] as const) {
+      const { l, made } = gia();
+      l.play(kind, NGANG, null, 0);
+      l.update(150);
+      const d = made.filter((o) => o.Visible[0] && o.Texture[0] === `lao:${id}`).map((o) => o.Depth[0]); // prettier-ignore
+      expect(d.length, id).toBeGreaterThan(0);
+      for (const x of d) expect(tren ? x > NGANG.y : x < NGANG.y, `${id} ${x}`).toBe(true);
+    }
+  });
+
   it("hồ, mãng: bóng mờ uốn theo đường; lửa và nước đứng thẳng dù lao chéo", () => {
     for (const [kind, dung] of [
       ["ngan_ho", "lao:lua"],
