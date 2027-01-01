@@ -30,3 +30,11 @@ E1 linh trùng lột xác | E2 hóa thân làm việc vặt | E3 vay công lực
 - **N10** Trùm "thần giả": đi hỏi dân, đọc bia để biết kiêng kỵ của nó; đủ manh mối thì trận đánh mất một chiêu hoặc lớp giáp → trùm, nhiệm vụ · vừa · thưởng như trùm thường · mới.
 - **N11** Bị bôi hương truy tung khi cướp bảo vật sự kiện: đội truy đuổi thấy hướng trong vài phút, tắm suối thì mất → thế cục, chặn đường · nhỏ · phải báo trước rõ, không ép PK người không tham gia · mới.
 - **N12** Hội kín không treo bảng: chỉ tìm đến người có hành vi nhất định (hay đi đêm, hay tha mạng), giao việc mật → nhiệm vụ ẩn, Đạo tâm · vừa · không · khác M2 (không phải thi tuyển công khai).
+
+### 无人死寂 (Vô Nhân Tử Tịch)
+
+Đọc được: tóm tắt trên công cụ tìm kiếm (mệnh số đo lúc nhập đạo, kiếp nạn nối nhau, người trong kiếp không tự biết, vật hộ mệnh đỡ vài lần rồi vỡ, sức tăng đều theo thời gian). Trang chính thức không tải được; chưa tìm được hệ thống cảnh giới.
+
+- **K8** Lời phán mệnh: đầu mỗi kiếp thầy bói cho một câu sấm mơ hồ; ứng nghiệm hoặc phá được đều nhận danh hiệu ghi vào chân linh → luân hồi, nhiệm vụ · vừa · thưởng chỉ là danh hiệu · mới.
+- **K9** Kiếp khí ẩn: tích dần theo việc đã làm; người chơi không thấy số, chỉ thấy điềm (NPC nói lạ, quạ bám theo) trước một biến cố lớn; Thần thức cao nhận ra sớm và né được → kỳ ngộ, Thần thức · vừa · biến cố không được làm mất kiếp · gần K5 nhưng là điềm báo, không phải thiên kiếp.
+- **T15** Thiên phú tích chậm: mỗi ngày có đăng nhập được một điểm nhỏ, có trần theo tuần, dành cho người chơi ít giờ → tiến trình · nhỏ · không cho cộng khi thoát game lâu (giữ quyết định bế quan), không ăn vào PK · mới.
