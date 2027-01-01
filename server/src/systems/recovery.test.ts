@@ -49,14 +49,14 @@ describe("hồi phục chậm từ Luyện Khí tầng 5 (mục 130)", () => {
     }
   });
 
-  it("từ tầng 5 đả tọa: 3 % khí huyết, 5 % linh lực, chỉ sau 8 giây", () => {
+  it("từ tầng 5 đả tọa: 5 % khí huyết, 5 % linh lực, chỉ sau 8 giây", () => {
     const ok = perSecond({ tier: 4, meditating: true, sinceDealt: 8_100 });
-    gan(ok.hp, 0.03);
+    gan(ok.hp, 0.05);
     gan(ok.mp, 0.05);
     const cho = perSecond({ tier: 4, meditating: true, sinceDealt: 5_000 });
     expect(cho.hp).toBe(0);
     gan(cho.mp, 0.01); // linh lực hồi nền như khi đứng, không hồi nhanh
-    gan(perSecond({ tier: 0, realm: 2, meditating: true }).hp, 0.03);
+    gan(perSecond({ tier: 0, realm: 2, meditating: true }).hp, 0.05);
   });
 
   it("ngoài trấn không đả tọa: giữ nguyên 1 % sau 5 giây", () => {
