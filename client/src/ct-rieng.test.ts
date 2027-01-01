@@ -46,7 +46,7 @@ const MA = Object.keys(CT_RIENG);
 const REPO = fileURLToPath(url("../../docs/art/tu-lam/"));
 /** Phương án U kiểm vùng trúng như T: mã giả `CT-06 U` trỏ tới bản U. */
 const MA_U = MA.filter((ma) => CT_RIENG[ma]!.u).map((ma) => `${ma} U`);
-/** Bốn mẫu vẽ lại theo chuẩn mục 139 (có nhịp vận `van`); còn lại là năm chiêu rồng / rắn của mục 115.4. */
+/** Chiêu vẽ lại theo chuẩn mục 139 (có nhịp vận `van`); còn lại là năm chiêu rồng / rắn của mục 115.4. */
 const MA_139 = MA_U.filter((m) => CT_RIENG[m.slice(0, -2)]!.u!.van);
 const MA_RONG = MA_U.filter((m) => !MA_139.includes(m));
 for (const m of MA_U) {
@@ -489,8 +489,8 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
     }
   });
 
-  it("bốn mẫu chuẩn mục 139: tờ + manifest khớp bản sinh, đủ ba nhịp, hình lệch chứ không đối xứng, không nặng hơn tờ lớn nhất đang có", async () => {
-    expect(MA_139).toEqual(["CT-02 U", "CT-13 U", "CT-89 U", "CT-119 U"]);
+  it("chiêu vẽ lại theo chuẩn mục 139: tờ + manifest khớp bản sinh, đủ ba nhịp, hình lệch chứ không đối xứng, không nặng hơn tờ lớn nhất đang có", async () => {
+    expect(MA_139).toEqual(["CT-02 U", "CT-13 U", "CT-16 U", "CT-30 U", "CT-31 U", "CT-42 U", "CT-48 U", "CT-51 U", "CT-54 U", "CT-55 U", "CT-86 U", "CT-87 U", "CT-89 U", "CT-90 U", "CT-95 U", "CT-97 U", "CT-99 U", "CT-103 U", "CT-106 U", "CT-110 U", "CT-111 U", "CT-114 U", "CT-115 U", "CT-119 U", "CT-127 U", "CT-128 U", "CT-129 U", "CT-130 U", "CT-135 U"]); // prettier-ignore
     const { catKhung } = (await import(
       /* @vite-ignore */ url("../scripts/hieu-ung/cat-khung.mjs").href
     )) as {
@@ -3538,6 +3538,22 @@ describe("Trấn Uyên Giao (#3552): nét nhận dạng từng chiêu", () => {
     for (const k of [1, 2, 3]) expect(dai[k]!).toBeGreaterThan(dai[k - 1]! + 40);
     expect(giua(4).length).toBeGreaterThan(1200);
     expect(giua(6).length).toBeLessThan(giua(4).length * 0.2);
+  });
+
+  it("CT-128 U: khe nước mở suốt đường ngay khung nổ, tảng băng trắng trôi về cuối đường, cuối tờ nhìn xuyên được", () => {
+    const v = CT_RIENG["CT-128 U"]!;
+    const n = v.van!;
+    // máy chủ tính trúng cả đường cùng lúc: không đoạn nào của đường trống ở khung nổ
+    const cot = new Set(loc(khung("CT-128 U", n), (_c, a) => a > 160).map(([x]) => x));
+    expect(cot.size).toBeGreaterThan(245);
+    // trọng tâm vùng trắng ở lòng khe dời dần về cuối đường
+    const tam = [n, n + 1, n + 2].map(
+      (k) =>
+      tb(loc(khung("CT-128 U", k), (c, a, _x, y) => a > 90 && c[0] === 255 && Math.abs(y - 30) < 12).map(([x]) => x)), // prettier-ignore
+    );
+    expect(tam[2]!).toBeGreaterThan(tam[0]! + 8);
+    expect(dem(khung("CT-128 U", n), trang)).toBeGreaterThan(1200);
+    expect(dem(khung("CT-128 U", v.so_khung - 1), (_c, a) => a > 130)).toBe(0);
   });
 
   it("CT-129 Giao Long Ngâm: bông tuyết đúng sáu cánh, kẽ cánh trống", () => {

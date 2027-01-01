@@ -544,7 +544,7 @@ describe("chunk UI nạp lười KHÔNG lọt vào gói khởi động (#1702 P2
     expect(fs.existsSync(path.join(here, "gm-panel-ui.ts"))).toBe(true);
     // hai trần cũ KHÔNG được nâng để nhường chỗ cho chunk mới (#2576)
     expect(budget.static.lazyUiGzipKb).toBe(45);
-    expect(budget.static.totalJsGzipKb).toBe(600); // 592 -> 600 cho khoảnh khắc nhân vật và vùng báo trước (A, mục 116)
+    expect(budget.static.totalJsGzipKb).toBe(608); // 600 ở mục 116; 608 ngày 02/01/2027 (A)
   });
 
   it("tên tệp cửa vào quyết định tên chunk: `ui-panels.ts` ra `ui-panels-<băm>.js` (khớp LAZY_UI_CHUNK_RE của check:budget; đổi tên thì chunk rơi lại vào tổng)", () => {

@@ -689,7 +689,7 @@ Chi tiết thiết kế: [docs/THIET_KE_DOT_5.md](THIET_KE_DOT_5.md).
 
 | Bản đồ | Kích thước | Điểm mốc |
 | --- | --- | --- |
-| Lạc Hà Trấn | 96 × 96 | Trấn an toàn ở giữa, chân Vân Mộng Sơn |
+| Lạc Hà Trấn | 160 × 160 | Trấn an toàn ở tây bắc; Vườn Đào Trăm Gốc, Hồ Sen Hạ Nguồn (đông), Đồi Đá Vân Mộng, Cổ Miếu Hoang, Rừng Hoè Già (nam) |
 | Hắc Phong Cốc | 128 × 96 | Thanh Lộ Trạm (nam) |
 | Âm Sương Trạch | 128 × 112 | Vọng Sương Trạm |
 | Hàn Vân Lĩnh | 128 × 128 | Hàn Vân Trạm |
