@@ -5,6 +5,7 @@
  *
  * Khung của tờ đã nạp: nguyên độ phân giải = ô `w x h` (tờ có `cat` thì texture chỉ giữ phần có hình, khung khai `setTrim` nên cỡ và gốc vẫn là `w x h`, #3112); nửa độ phân giải = ô `halfSize(w) x halfSize(h)` (làm tròn, tối thiểu 1 px), vẽ lại từng ô một để các ô không lem sang nhau.
  */
+import type { CtRut } from "./ct-store";
 import {
   HU_PRIO_OTHER,
   HU_STORE_CAP_BY_TIER,
@@ -41,6 +42,8 @@ export interface HuTextureIo {
     half: boolean;
     frameW: number;
     frameH: number;
+    /** Tờ chiêu trùm ở bậc Thấp: chỉ nạp vài khung đã thu nhỏ (`ctRutGon`); khung tên `0..frames-1` vẫn đủ. */
+    rut?: CtRut;
   }): Promise<void>;
   removeTexture(key: string): void;
 }
