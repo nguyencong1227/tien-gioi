@@ -26,7 +26,7 @@ export const KY_NGO_DOT2: SuKienKyNgo[] = [
         fight: { monsterId: "thach_quy" },
         ok: {
           log: "Ngươi đánh gãy thạch sư, viên ngọc thụ linh khí rơi vào tay nóng rực. Để lại thân đá trở về bệ, ngươi cảm thấy linh khí trong người dày hơn một chút.",
-          tuViPct: 0.5,
+          tuViPct: 1,
           coin: 2,
         },
         fail: {
@@ -105,7 +105,7 @@ export const KY_NGO_DOT2: SuKienKyNgo[] = [
         id: "nho_lao_khoeo",
         label: "Nhờ lão chỉ lối rồi tự vào nhanh",
         ok: {
-          log: "Ngươi vào hầm nhanh gọn theo lời lão chỉ, lấy hũ tro đem ra. Lão gật đầu, dặn ngươi lấy gìn giữ.",
+          log: "Ngươi vào hầm nhanh gọn theo lời lão chỉ, lấy hũ tro đem ra. Lão gật đầu, dặn ngươi giữ gìn.",
           tuViPct: 0.5,
         },
       },
@@ -165,7 +165,7 @@ export const KY_NGO_DOT2: SuKienKyNgo[] = [
         id: "thuyet_phuc",
         label: "Thuyết phục lão yên nghỉ",
         ok: {
-          log: "Ngươi nói với lão rằng người thân của lão đã tái thế nhiều đời, đến lúc nên buông. Lão ngồi im rất lâu, rồi hóa thành bụi, để lại một câu nhắc về chữ phóng xả.",
+          log: "Ngươi nói với lão rằng người thân của lão đã tái thế nhiều đời, đến lúc nên buông. Lão ngồi im rất lâu, rồi hóa thành bụi, để lại một câu nhắc về sự buông xả.",
           tuViPct: 1,
         },
       },
@@ -184,7 +184,7 @@ export const KY_NGO_DOT2: SuKienKyNgo[] = [
       {
         id: "quay_di",
         label: "Quay đi",
-        ok: { log: "Ngươi quay đi, để lão và lá cờ “Chủ” vẫn ở lại với ngôi mộ của hắn." },
+        ok: { log: "Ngươi quay đi, để lão và lá cờ “Chủ” vẫn ở lại với ngôi mộ của lão." },
       },
     ],
   },
@@ -257,7 +257,7 @@ export const KY_NGO_DOT2: SuKienKyNgo[] = [
       },
       {
         id: "bao_lang",
-        label: "Gác hắn, chạy về báo làng phòng bị",
+        label: "Bỏ mặc hắn, chạy về báo làng phòng bị",
         ok: {
           log: "Ngươi quay về báo cho làng gần đó gia cố phòng thủ. Dân làng tránh được một kiếp nạn, truyền tụng ngươi lâu sau.",
           tuViPct: 0.5,
@@ -311,14 +311,14 @@ export const KY_NGO_DOT2: SuKienKyNgo[] = [
     maxRealm: 4,
     weight: 3,
     cooldownPlayMs: 90 * 60_000,
-    text: "Bão cát quét qua rồi tạnh, nhưng cát dưới chân vẫn chuyển động. Một con độc trùng đuôi cong như móc câu trồi lên, sau lưng nó còn mấy cái càng nhỏ hơn.",
+    text: "Bão cát quét qua rồi tạnh, nhưng cát dưới chân vẫn chuyển động. Một con cóc độc da mọt trồi lên, bụng phình, miệng rỉ nhựa độc, sau lưng còn vài con nhỏ hơn.",
     choices: [
       {
         id: "chep_dau_dan",
         label: "Chém con đầu đàn",
         fight: { monsterId: "doc_thiem" },
         ok: {
-          log: "Ngươi đánh hạ con đầu đàn, mấy con nhỏ tan vào cát. Ngươi lấy được ít độc dược hiếm, cất vào túi.",
+          log: "Ngươi đánh hạ con cóc đầu đàn, mấy con nhỏ tan vào cát. Bụng nó còn viên Hồi Linh Đan nó nuốt trữ linh lực, ngươi nhặt được.",
           itemId: "hoi_linh_dan",
         },
         fail: {
@@ -328,7 +328,9 @@ export const KY_NGO_DOT2: SuKienKyNgo[] = [
       {
         id: "nhay_mo_moc",
         label: "Nhảy lên mỏm đá chờ chúng tản",
-        ok: { log: "Ngươi nhảy lên cao, để bầy độc trùng tự tản vào cát. Đợi một hồi rồi mới xuống đường." },
+        ok: {
+          log: "Ngươi nhảy lên cao, để bầy độc trùng tự tản vào cát. Đợi một hồi rồi mới xuống đường.",
+        },
       },
       {
         id: "di_vong",
