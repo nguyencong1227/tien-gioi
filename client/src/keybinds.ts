@@ -24,6 +24,7 @@ export type ActionId =
   | "skill.slot4"
   | "skill.slot5"
   | "skill.meditate"
+  | "skill.fly"
   | "skill.breakthrough"
   | "quick.1"
   | "quick.2"
@@ -147,6 +148,13 @@ export const ACTIONS: readonly ActionDef[] = [
     label: "Đả tọa",
     group: "combat",
     defaults: ["KeyZ", "Digit4"],
+    world: true,
+  },
+  {
+    id: "skill.fly",
+    label: "Ngự kiếm / đáp xuống",
+    group: "combat",
+    defaults: ["Digit5"],
     world: true,
   },
   { id: "skill.breakthrough", label: "Đột phá", group: "combat", defaults: ["KeyV"], world: true },

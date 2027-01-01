@@ -323,6 +323,7 @@ import {
   KY_NGO_MSG,
   GM_MSG,
   DONG_PHU_MSG,
+  FLY_MSG,
   TRAN_PHAP_DELTA_MSG,
   TRAN_PHAP_MSG,
   LINH_THU_MSG,
@@ -535,6 +536,7 @@ import {
 import { BossBarDom } from "../boss-bar-ui";
 import { MoveKeys } from "../move-keys";
 import { StopBurst } from "../move-stop";
+import { FLY_LIFT_PX, FlightClient, predictStep } from "../flight-client";
 import { absorbJump, decayCorr } from "../move-smooth";
 import { IME_HINT_TEXT, ImeSniffer } from "../ime-hint";
 import { isTypingElement, isReducedMotion } from "../a11y";
@@ -669,6 +671,8 @@ interface Entity {
   shadowOn?: boolean;
   /** Tween nhẹ (M5.2 #328 2b đợt 3): vị trí dọc gốc của sprite, lệch pha nhịp nảy riêng, đang áp tween (để trả về trung tính đúng một lần). */
   spriteBaseY?: number;
+  /** Độ nhấc khi ngự kiếm (px, âm là lên) */
+  flyLift?: number;
   tweenPhase?: number;
   tweenActive?: boolean;
   /** Độ dời hình theo khung của gói v2 (`doi`, `frameShiftInto`) ĐANG áp lên sprite (x, y) và bóng (x, y), px: mỗi khung chỉ áp phần chênh; hết động tác thì về 0 đúng một lần. */
@@ -837,6 +841,9 @@ export class WorldScene extends Phaser.Scene {
   private snapMe = false;
   /** Tin DỪNG khi nhả phím (mục 41.2, `move-stop.ts`): gửi ngay ở khung vẽ đầu tiên rồi lặp ở các bước kế */
   private stopBurst = new StopBurst();
+  /** Ngự kiếm (mục 138): công khai cho kịch bản kiểm. */
+  flight = new FlightClient();
+  private flyButtonKey = "";
   private hasMe = false;
   private acc = 0;
   private facing = Math.PI / 2;
@@ -3282,6 +3289,7 @@ export class WorldScene extends Phaser.Scene {
     bind("btn-target", () => this.toggleLockTarget());
     bind("sk-sword", () => this.sword());
     bind("sk-med", () => this.toggleMeditate());
+    bind("sk-fly", () => this.toggleFly());
     bind("sk-break", () => this.requestBreakthrough(document.getElementById("sk-break")));
     for (const n of [2, 3, 4, 5] as const)
       bind(`sk-slot${n}`, () => this.runAction(`skill.slot${n}`));
@@ -3353,6 +3361,9 @@ export class WorldScene extends Phaser.Scene {
         break;
       case "skill.meditate":
         this.toggleMeditate();
+        break;
+      case "skill.fly":
+        this.toggleFly();
         break;
       case "skill.breakthrough":
         this.requestBreakthrough(null);
@@ -3971,6 +3982,35 @@ export class WorldScene extends Phaser.Scene {
       this.weaponColorFor(me, 0xffffff),
       true,
     );
+  }
+
+  private toggleFly() {
+    if (this.isReconnecting || ui.isLimboOpen()) return;
+    const me = this.me();
+    if (!me || me.dead || !this.flight.offered(me.realm)) return;
+    // đang vận cất cánh thì bấm lại là huỷ
+    const on = !me.fly && !this.flight.holding(performance.now());
+    this.room.send(FLY_MSG, { on });
+  }
+
+  /** Nút ngự kiếm: chỉ ghi DOM khi đổi. */
+  private syncFlyButton(realm: number, flying: boolean) {
+    const key = `${this.flight.offered(realm)}|${flying}`;
+    if (key === this.flyButtonKey) return;
+    this.flyButtonKey = key;
+    const btn = document.getElementById("sk-fly");
+    if (!btn) return;
+    btn.hidden = !this.flight.offered(realm);
+    btn.classList.toggle("on", flying);
+  }
+
+  /** Người đang bay vẽ nhấc lên, bóng ở lại đất. */
+  private setFlyLift(e: Entity, flying: boolean) {
+    const lift = flying ? -FLY_LIFT_PX : 0;
+    const old = e.flyLift ?? 0;
+    if (lift === old) return;
+    e.sprite.y += lift - old;
+    e.flyLift = lift;
   }
 
   private toggleMeditate() {
@@ -4784,6 +4824,10 @@ export class WorldScene extends Phaser.Scene {
     this.dongPhu.reset();
     reg(DONG_PHU_MSG, (m: unknown) => this.dongPhu.on(m));
     this.room.send(DONG_PHU_MSG, { op: "state" });
+    // Ngự kiếm: hỏi mỗi lần vào phòng; cờ tắt thì máy chủ im lặng, nút không hiện
+    this.flight.reset();
+    reg(FLY_MSG, (m: unknown) => this.flight.onNotice(m, performance.now()));
+    this.room.send(FLY_MSG, { ask: true });
     // Linh thú (mục 121 B4): cũng hỏi một lần; cờ `LINH_THU` tắt thì nút không hiện
     setTranLive(false);
     this.tranChip.hide(); // phòng mới: chip của phòng cũ không còn hiệu lực (sổ trận do `tranZones` của M dọn)
@@ -4867,13 +4911,12 @@ export class WorldScene extends Phaser.Scene {
     this.pending = this.pending.filter((i) => i.seq > me.lastSeq);
     const now = performance.now();
     // Hệ số tăng tốc / tê cóng nhân vào tốc độ y như server (`moveSpeedMul`); đang choáng thì server tiêu thụ input mà không di chuyển nên không chạy lại chúng
-    const speed =
-      statsFor(me.realm, me.tier, me).speed * this.status.speedMul(now) * (TICK_MS / 1000);
+    const walk = statsFor(me.realm, me.tier, me).speed * this.status.speedMul(now);
     let x = me.x,
       y = me.y;
-    if (!this.status.stunned(now))
+    if (!this.status.stunned(now) && !this.flight.holding(now))
       for (const i of this.pending)
-        ({ x, y } = this.map.moveWithCollision(x, y, i.dx * speed, i.dy * speed, PLAYER_RADIUS));
+        ({ x, y } = predictStep(this.map, me.fly, x, y, i.dx, i.dy, walk, TICK_MS / 1000, PLAYER_RADIUS)); // prettier-ignore
     this.predX = x;
     this.predY = y;
     // Mục 41.3: `pred` vừa nhảy (máy chủ bỏ / xoá input cũ, đụng tường khác, hệ số tốc độ lệch...): vị trí VẼ giữ nguyên rồi trượt về trong ~120 ms; lệch lớn thì dịch chuyển tức thì
@@ -4905,7 +4948,9 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     const { dx, dy } = this.moveDir();
-    const active = !this.status.stunned(performance.now()) && Math.hypot(dx, dy) >= 0.05;
+    const now = performance.now();
+    const held = this.status.stunned(now) || this.flight.holding(now);
+    const active = !held && Math.hypot(dx, dy) >= 0.05;
     if (!active) this.moving = false; // dừng cả hoạt ảnh chạy ngay, không chờ bước kế
     this.sendStops(this.stopBurst.frame(active));
   }
@@ -4923,8 +4968,8 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     const now = performance.now();
-    // Choáng: không đoán trước, không gửi input di chuyển (server nếu vẫn nhận thì tiêu thụ mà không di chuyển); vẫn gửi nốt các tin dừng còn nợ
-    if (this.status.stunned(now)) {
+    // Choáng / vận cất cánh / khựng đáp: không đoán trước, không gửi input di chuyển (server nếu vẫn nhận thì tiêu thụ mà không di chuyển); vẫn gửi nốt các tin dừng còn nợ
+    if (this.status.stunned(now) || this.flight.holding(now)) {
       this.moving = false;
       this.sendStops(this.stopBurst.tick(false));
       return;
@@ -4941,18 +4986,11 @@ export class WorldScene extends Phaser.Scene {
     this.stopBurst.moved();
     this.pending.push(msg);
     // Hệ số tăng tốc / tê cóng: CÙNG `moveSpeedMul` với server (`applyInputs`), nên đoán trước khớp
-    const speed =
-      statsFor(me.realm, me.tier, me).speed * this.status.speedMul(now) * (TICK_MS / 1000);
+    const walk = statsFor(me.realm, me.tier, me).speed * this.status.speedMul(now);
     const { predX: x0, predY: y0 } = this;
-    ({ x: this.predX, y: this.predY } = this.map.moveWithCollision(
-      x0,
-      y0,
-      dx * speed,
-      dy * speed,
-      PLAYER_RADIUS,
-    ));
+    ({ x: this.predX, y: this.predY } = predictStep(this.map, me.fly, x0, y0, dx, dy, walk, TICK_MS / 1000, PLAYER_RADIUS)); // prettier-ignore
     this.facing = Math.atan2(dy, dx);
-    if (this.strides.walk(Math.hypot(this.predX - x0, this.predY - y0)))
+    if (!me.fly && this.strides.walk(Math.hypot(this.predX - x0, this.predY - y0)))
       sound.step(
         this.map.tileAt(Math.floor(this.predX / TILE), Math.floor(this.predY / TILE)),
         this.strides.left,
@@ -6133,6 +6171,7 @@ export class WorldScene extends Phaser.Scene {
     e.lastEquipKey = undefined;
     this.applyPlayerEquip(e, p, e.pid === this.sid);
     e.sprite.y = e.spriteBaseY ?? -12; // `stepTween` chỉ ghi lại `y` khi đang nhấp nhô / co giãn: đứng yên thì phải đặt chỗ mới ngay (chân khớp mặt đất)
+    e.sprite.y += e.flyLift ?? 0;
   }
 
   /**
@@ -6248,6 +6287,8 @@ export class WorldScene extends Phaser.Scene {
         e.root.setVisible(true);
         if (e.sprite.anims.isPaused) e.sprite.anims.resume();
         this.applyPlayerEquip(e, p, true);
+        this.setFlyLift(e, p.fly);
+        this.syncFlyButton(p.realm, p.fly);
         this.updatePlayerAnim(
           e,
           who,
@@ -6316,6 +6357,7 @@ export class WorldScene extends Phaser.Scene {
         if (!e.root.visible) e.root.setVisible(true);
         if (e.sprite.anims.isPaused) e.sprite.anims.resume();
         this.applyPlayerEquip(e, p, false);
+        this.setFlyLift(e, p.fly);
         if (this.animDue(e))
           this.updatePlayerAnim(
             e,
@@ -6880,6 +6922,7 @@ export class WorldScene extends Phaser.Scene {
     } else e.tweenActive = true;
     e.sprite.setScale(t.sx, t.sy);
     e.sprite.y = (e.spriteBaseY ?? 0) + t.dy + footPlant(e.sprite.height, t.sy) + (e.doiY ?? 0);
+    e.sprite.y += e.flyLift ?? 0;
   }
 
   /** Đã bao lâu kể từ lúc người chơi bắt đầu bị đánh (tween), -1 nếu không (mốc 0 = chưa từng, không tính từ đầu cảnh). */
