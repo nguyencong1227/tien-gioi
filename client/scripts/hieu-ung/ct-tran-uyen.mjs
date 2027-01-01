@@ -3,6 +3,7 @@
 import { Man, bam, cung, doi, em, mang, net, nhieu } from "./but.mjs";
 import { manh, the, xenNon, xenTron } from "./ct-but.mjs";
 import { LONG_NGAM_TUYET_139, NHAT_VAN_139, THO_TUC_139 } from "./ct-chuan-139-lo5.mjs";
+import { HAN_TRIEU_139 } from "./ct-chuan-139-lo6.mjs";
 
 const { PI, abs, atan2, floor, hypot, max, min, sin } = Math;
 const TAU = PI * 2;
@@ -321,7 +322,7 @@ export const CT_TRAN_UYEN = {
     hoNut,
     "Trấn Uyên Giao: Hàn Triều Phúc Hải (line)",
     "mặt hồ băng nứt đôi, khe nước đen toác rộng, tảng băng xô dạt hai bên rồi khe đông lại (vẽ nửa cỡ)",
-    { ti_le: 2 },
+    { ti_le: 2, u: HAN_TRIEU_139 },
   ),
   "CT-129": the(
     TU,

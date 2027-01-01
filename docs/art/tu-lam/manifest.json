@@ -2993,6 +2993,15 @@
           "co_goc": [256, 60],
           "so_khung": 8,
           "ngay": "2026-12-25"
+        },
+        {
+          "chu": "U",
+          "ten": "chuẩn mục 139: mặt hồ toác, triều băng cuốn tảng băng trôi",
+          "anh": "CT-128/U.png",
+          "chu_thich": "Vết nứt chạy dọc mặt hồ, khe nước sẫm toác ra, các ngọn triều nối nhau xô tảng băng to nhỏ về cuối đường, dồn lại rồi nước đông và tan (vẽ nửa cỡ)",
+          "co_goc": [256, 60],
+          "so_khung": 8,
+          "ngay": "2027-01-02"
         }
       ]
     },
