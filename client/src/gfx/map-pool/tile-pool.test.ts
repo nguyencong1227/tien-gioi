@@ -232,34 +232,33 @@ describe("TilePoolLayer: mặt ngoài giống TilemapLayer", () => {
     expect(() => pool.removeTileAt(W + 5, 3)).not.toThrow();
   });
 
-  it("tile trả về nhận setFlip / pixelX / pixelY theo toạ độ toàn bản đồ; áp ngay và áp lại khi mảnh được nạp lại", () => {
+  it("tile trả về nhận setFlip / pixelX / pixelY theo toạ độ toàn bản đồ; áp ngay, và áp lại khi mảnh bị thu hồi rồi nạp lại", () => {
     const { layers, pool } = make();
-    pool.step(view(1.5 * SIZE, 1.5 * SIZE));
-    const t = pool.putTileAt(300, 70, 70)!;
+    const settle = (cx: number, cy: number) => {
+      for (let k = 0; k < 4; k++) pool.step(view(cx, cy));
+    };
+    settle(1.5 * SIZE, 1.5 * SIZE); // cửa sổ mảnh 0..2 (có mảnh (0, 0))
+    const t = pool.putTileAt(300, 10, 10)!;
     t.setFlip(true, false);
     t.pixelX = t.x * t.baseWidth + 3;
     t.pixelY = t.y * t.baseHeight - 2;
-    const l = layers.find((x) => x.visible && x.x === SIZE && x.y === SIZE)!;
-    const live = l.tiles.get(6 * C + 6)!;
+    const at00 = () => layers.find((x) => x.visible && x.x === 0 && x.y === 0);
+    const live = at00()!.tiles.get(10 * C + 10)!;
     expect(live.flipX).toBe(true);
-    expect([live.pixelX, live.pixelY]).toEqual([6 * 16 + 3, 6 * 16 - 2]); // toạ độ ĐỊA PHƯƠNG của mảnh
-    // dời xa rồi quay lại: chỉnh riêng được áp lại; ô của mảnh khác không dính chỉnh cũ
-    pool.step(view(3.5 * SIZE, 3.5 * SIZE));
-    pool.step(view(3.5 * SIZE, 3.5 * SIZE));
-    pool.step(view(1.5 * SIZE, 1.5 * SIZE));
-    pool.step(view(1.5 * SIZE, 1.5 * SIZE));
-    const back = layers
-      .find((x) => x.visible && x.x === SIZE && x.y === SIZE)!
-      .tiles.get(6 * C + 6)!;
+    expect([live.pixelX, live.pixelY]).toEqual([10 * 16 + 3, 10 * 16 - 2]); // toạ độ ĐỊA PHƯƠNG của mảnh
+    // dời xa (mảnh (0, 0) mất chỗ) rồi quay lại: chỉnh riêng được áp LẠI từ sổ riêng
+    settle(5 * SIZE, 5 * SIZE);
+    expect(at00()).toBeUndefined();
+    settle(1.5 * SIZE, 1.5 * SIZE);
+    const back = at00()!.tiles.get(10 * C + 10)!;
     expect(back.flipX).toBe(true);
-    expect([back.pixelX, back.pixelY]).toEqual([6 * 16 + 3, 6 * 16 - 2]);
-    // removeTileAt xoá cả chỉnh riêng
-    pool.removeTileAt(70, 70);
-    pool.putTileAt(300, 70, 70);
-    const again = layers
-      .find((x) => x.visible && x.x === SIZE && x.y === SIZE)!
-      .tiles.get(6 * C + 6)!;
-    expect([again.flipX, again.pixelX]).toEqual([true, 6 * 16 + 3]); // tile thật giữ nguyên tới lần nạp kế
+    expect([back.pixelX, back.pixelY]).toEqual([10 * 16 + 3, 10 * 16 - 2]);
+    // removeTileAt xoá cả chỉnh riêng: nạp lại không còn lật
+    pool.removeTileAt(10, 10);
+    settle(5 * SIZE, 5 * SIZE);
+    settle(1.5 * SIZE, 1.5 * SIZE);
+    const gone = at00()!.tiles.get(10 * C + 10)!;
+    expect([gone.flipX, gone.pixelX, gone.index]).toEqual([false, 10 * 16, -1]);
   });
 
   it("chỉnh riêng của mảnh cũ KHÔNG dính sang mảnh mới khi tái dùng chỗ", () => {
