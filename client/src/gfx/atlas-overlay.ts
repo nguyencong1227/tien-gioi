@@ -14,6 +14,7 @@
  */
 
 import { MON_ONE_SHOT, monAnimKey } from "./anim/mon-anim";
+import lowPackList from "./mon-low-packs.json";
 import { atlasPackId } from "./packs";
 
 /** Một gói atlas quái: tên (đuôi `atlas:<tên>`), khoá texture trong Phaser, tệp trong `/packs/`, bản đồ cần gói và loài có khung riêng trong gói. */
@@ -29,6 +30,8 @@ export interface MonsterAtlasPack {
   readonly maps: readonly string[];
   /** Loài có khung riêng trong gói (test canh gói có ĐỦ mười khung mỗi loài và atlas chính có khung bí danh cùng tên). */
   readonly kinds: readonly string[];
+  /** Chỉ bậc Thấp xin gói (xem `LOW_ATLAS_PACKS`). */
+  readonly lowOnly?: boolean;
 }
 
 function defPack(
@@ -159,14 +162,22 @@ export const DO_KIEP_PACK = defPack(
 );
 
 /**
- * Hàn Giao Lĩnh (đợt 5, #3478): năm quái thường và năm trùm, khung lấy từ bản nhiều khung đã duyệt (mục 127). `maps` RỖNG tới khi bản đồ `han_giao_linh` đăng ký
+ * Hàn Giao Lĩnh (đợt 5, #3478): bảy quái thường và năm trùm, khung lấy từ bản nhiều khung đã duyệt (mục 127, 132). `maps` RỖNG tới khi bản đồ `han_giao_linh` đăng ký
  * (lúc đó thêm id vào CẢ HAI gói); trước đó gói chỉ được xin khi state có quái thuộc gói. Tách trùm vì gộp lại chạm trần 1024 px cao.
  */
 export const HAN_GIAO_PACK = defPack(
   "han_giao",
   "atlas-han-giao",
   [],
-  ["han_son_quy", "co_an_linh", "tran_mon_thach_tuong", "boi_son_quy", "liet_khong_ung"],
+  [
+    "han_son_quy",
+    "co_an_linh",
+    "tran_mon_thach_tuong",
+    "boi_son_quy",
+    "liet_khong_ung",
+    "tieu_han_giao",
+    "thanh_lan_giao",
+  ],
 );
 export const HAN_GIAO_TRUM_PACK = defPack(
   "han_giao_trum",
@@ -186,6 +197,22 @@ export const MONSTER_ATLAS_PACKS: readonly MonsterAtlasPack[] = [
   HAN_GIAO_TRUM_PACK,
 ];
 
+/**
+ * Gói khung tĩnh CHỈ cho bậc Thấp (#3720): năm bản đồ yêu tộc khai `art.like` (mượn hổ / sói / giao) từ lúc chưa có tranh, bậc Thấp không nạp gói nhiều khung nên vượn, gấu hiện thành hổ.
+ * Bậc khác đã có tranh thật ở gói nhiều khung nên không xin. Gỡ khi sang bản đồ khác (`releaseMonsterPacks`): bậc Thấp sát trần bộ nhớ, không cộng dồn được.
+ * Bảng ở `mon-low-packs.json`: `gen-assets.mjs` (đóng gói) và `check-perf-budget.mjs` (đo) đọc cùng tệp.
+ */
+export const LOW_ATLAS_PACKS: readonly MonsterAtlasPack[] = lowPackList.map((p) => ({
+  ...defPack(p.name, `atlas-${p.name}`, p.maps, p.kinds),
+  lowOnly: true,
+}));
+
+/** Mọi gói atlas quái, kể cả gói chỉ của bậc Thấp; đều gỡ khi sang bản đồ không cần (`WorldScene.releaseMonsterPacks`). */
+export const ALL_ATLAS_PACKS: readonly MonsterAtlasPack[] = [
+  ...MONSTER_ATLAS_PACKS,
+  ...LOW_ATLAS_PACKS,
+];
+
 // Tên cũ của gói Hóa Thần (tệp kiểm Chrome thật `check-atlas-hoa-than.mjs`, test) giữ nguyên làm lối tắt tới `HOA_THAN_PACK`
 export const HOA_THAN_PACK_ID = HOA_THAN_PACK.packId;
 export const HOA_THAN_ATLAS_KEY = HOA_THAN_PACK.key;
@@ -196,14 +223,14 @@ export const HOA_THAN_KINDS: readonly string[] = HOA_THAN_PACK.kinds;
 
 // `Map` (không phải object): id lạ như "constructor" không được trùng thuộc tính của Object
 const KIND_PACK: ReadonlyMap<string, MonsterAtlasPack> = new Map(
-  MONSTER_ATLAS_PACKS.flatMap((p) => p.kinds.map((k) => [k, p] as const)),
+  ALL_ATLAS_PACKS.flatMap((p) => p.kinds.map((k) => [k, p] as const)),
 );
 
 /** Gói chứa khung riêng của quái `kind` (hoặc `undefined` khi loài dùng atlas chính). */
 export const packOfKind = (kind: string): MonsterAtlasPack | undefined => KIND_PACK.get(kind);
 /** Mọi gói cần khi vào bản đồ `mapId` (thường 0 hoặc 1). */
 export const packsOfMap = (mapId: string): MonsterAtlasPack[] =>
-  MONSTER_ATLAS_PACKS.filter((p) => p.maps.includes(mapId));
+  ALL_ATLAS_PACKS.filter((p) => p.maps.includes(mapId));
 
 /** Phần của `Phaser.Textures.TextureManager` mà `monAtlasKey` cần (test dùng bản giả). */
 export interface FrameLookup {
@@ -292,27 +319,26 @@ export interface AnimsLike {
 /**
  * Dựng lại hoạt ảnh (đi, đánh, bị đánh, gục) của MỌI loài trong gói `pack` từ khung RIÊNG: gỡ hoạt ảnh cũ (khung bí danh của atlas chính) rồi tạo mới cùng khoá `mon-<loài>-<trạng thái>`.
  * Sprite đang phát hoạt ảnh cũ bị Phaser dừng khi gỡ (`globalRemove`); nơi gọi đặt lại trạng thái hoạt ảnh của thực thể để lần cập nhật kế phát hoạt ảnh mới.
- * Loài thiếu khung nào trong gói thì giữ nguyên hoạt ảnh cũ ở khung đó. Trả danh sách khoá đã dựng lại. `key` = texture lấy khung (mặc định của gói; lúc gỡ gói là atlas chính).
+ * Loài thiếu khung nào trong gói thì giữ nguyên hoạt ảnh cũ ở khung đó. Trả danh sách khoá đã dựng lại.
  */
 export function registerMonsterAnimations(
   anims: AnimsLike,
   textures: FrameLookup,
   pack: MonsterAtlasPack,
-  key: string = pack.key,
 ): string[] {
   const done: string[] = [];
-  if (!textures.exists(key)) return done;
-  const tex = textures.get(key);
-  const rebuild = (anim: string, names: string[], kind: string, fps: number, repeat: number) => {
+  if (!textures.exists(pack.key)) return done;
+  const tex = textures.get(pack.key);
+  const rebuild = (key: string, names: string[], kind: string, fps: number, repeat: number) => {
     if (!names.every((n) => tex.has(`mon-${kind}-${n}`))) return;
-    if (anims.exists(anim)) anims.remove(anim);
+    if (anims.exists(key)) anims.remove(key);
     anims.create({
-      key: anim,
-      frames: names.map((n) => ({ key, frame: `mon-${kind}-${n}` })),
+      key,
+      frames: names.map((n) => ({ key: pack.key, frame: `mon-${kind}-${n}` })),
       frameRate: fps,
       repeat,
     });
-    done.push(anim);
+    done.push(key);
   };
   for (const kind of pack.kinds) {
     rebuild(`mon-${kind}-move`, ["0", "1"], kind, 4, -1);
@@ -325,17 +351,16 @@ export function registerMonsterAnimations(
 }
 
 /**
- * Gỡ texture của gói `pack` khi bản đồ hiện tại không cần nữa (điều kiện: `motionPacksToRelease`): TRƯỚC khi gỡ, dựng lại hoạt ảnh các loài trong gói từ khung bí danh của atlas chính `mainKey`,
- * vì hoạt ảnh còn trỏ vào texture đã gỡ thì quái loài đó sinh ra lúc gói chưa nạp lại sẽ vẽ khung null. Nơi gọi bảo đảm KHÔNG còn sprite nào dùng texture này. Trả `true` nếu có gỡ.
+ * Gỡ texture của gói và trả hoạt ảnh các loài trong gói về khung mượn ở atlas chính `mainKey` (hoạt ảnh cũ trỏ vào texture đã gỡ làm Phaser lỗi khung null).
+ * Sprite đang vẽ bằng gói PHẢI đã bị huỷ trước. Trả `true` nếu có gỡ.
  */
 export function releaseMonsterAtlas(
-  anims: AnimsLike,
-  textures: FrameLookup & { remove(key: string): unknown },
-  mainKey: string,
+  scene: { textures: AtlasLoaderScene["textures"]; anims: AnimsLike },
   pack: MonsterAtlasPack,
+  mainKey: string,
 ): boolean {
-  if (!textures.exists(pack.key)) return false;
-  registerMonsterAnimations(anims, textures, pack, mainKey);
-  textures.remove(pack.key);
+  if (!scene.textures.exists(pack.key)) return false;
+  registerMonsterAnimations(scene.anims, scene.textures, { ...pack, key: mainKey });
+  scene.textures.remove(pack.key);
   return true;
 }
