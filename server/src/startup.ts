@@ -8,6 +8,7 @@ import { earnWarmupOf, newLifeLockOf } from "./sect-config";
 import { bossMovesWarnings } from "./systems/boss-config";
 import { ambushWarnings } from "./systems/ambush-config";
 import { worldBossWarnings } from "./systems/world-boss-config";
+import { featureFlagWarnings } from "./systems/feature-flags";
 
 /** Cảnh báo cấu hình in ra khi server khởi động (thuần hàm để test được). */
 export function startupWarnings(env: NodeJS.ProcessEnv): string[] {
@@ -58,6 +59,7 @@ export function startupWarnings(env: NodeJS.ProcessEnv): string[] {
   warnings.push(...bossMovesWarnings(env));
   warnings.push(...ambushWarnings(env));
   warnings.push(...worldBossWarnings(env));
+  warnings.push(...featureFlagWarnings(env));
   warnings.push(...metricsTokenOf(env).warnings, ...thresholdsOf(env).warnings);
   warnings.push(...corsOriginsOf(env).warnings);
   const kind = storeKindOf(env);
