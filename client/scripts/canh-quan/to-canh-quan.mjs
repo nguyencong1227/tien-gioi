@@ -27,6 +27,7 @@ import * as maXaHoang from "./vung/ma-xa-hoang.mjs";
 import * as thienMonHa from "./vung/thien-mon-ha.mjs";
 import * as linhHu from "./vung/linh-hu.mjs";
 import * as hanGiaoLinh from "./vung/han-giao-linh.mjs";
+import * as meHatHoang from "./vung/me-hat-hoang-rai.mjs";
 
 /**
  * Bản đồ đã VẼ RIÊNG (QUYET_DINH_M3 mục 96 điểm 5): `HINH[slug] = { dang, ve(màu, dáng) }` thay bộ vẽ chung; mỗi màu của md có `dang` khung liền nhau
@@ -50,6 +51,7 @@ export const VUNG = {
   liet_ho_hoang: lietHoHoang,
   linh_vien_son: linhVienSon,
   han_giao_linh: hanGiaoLinh,
+  me_hat_hoang: meHatHoang,
 };
 /** Id khung của khóm cỏ cao (không phải loại rải nên không có dòng md). */
 export const idCoCao = (mapId) => `${mapId}.tham.o_co_cao`;

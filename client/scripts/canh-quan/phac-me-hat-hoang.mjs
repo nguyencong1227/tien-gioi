@@ -75,14 +75,22 @@ export function canh() {
   return xepCanh(s.scale(2));
 }
 
-/** Xếp đồ cảnh và người lên nền `to` đã ở cỡ game; `bo` = ["loài@cột", ...] bỏ bớt hình nằm trên chỗ nền khác đi. */
-export function xepCanh(to, { bo = [] } = {}) {
+/** Xếp đồ cảnh và người lên nền `to` đã ở cỡ game; `bo` = ["loài@cột", ...] bỏ bớt hình nằm trên chỗ nền khác đi; `them` = [[hình, cột giữa, hàng chân], ...]. */
+export function xepCanh(to, { bo = [], dat = DAT, nguoi = NGUOI, them = [] } = {}) {
   const lop = [
-    ...DAT.filter(([t, , x]) => !bo.includes(`${t}@${x}`)).map(([t, d, x, y]) => {
-      const { s: h } = HINH[t].ve(0, d);
-      return { y: HINH[t].chan[0] ? y : t === "song_cat" ? -1 : y - 40, h: h.scale(2), x: round((x - (HINH[t].tam?.[d] ?? h.w / 2)) * 2), t: (y - h.h) * 2 }; // prettier-ignore
-    }),
-    ...NGUOI.map(([x, y, bo, huong]) => {
+    ...them.map(([h, x, y]) => ({
+      y,
+      h: h.scale(2),
+      x: round(x * 2 - h.w),
+      t: round((y - h.h) * 2),
+    })),
+    ...dat
+      .filter(([t, , x]) => !bo.includes(`${t}@${x}`))
+      .map(([t, d, x, y]) => {
+        const { s: h } = HINH[t].ve(0, d);
+        return { y: HINH[t].chan[0] ? y : t === "song_cat" ? -1 : y - 40, h: h.scale(2), x: round((x - (HINH[t].tam?.[d] ?? h.w / 2)) * 2), t: (y - h.h) * 2 }; // prettier-ignore
+      }),
+    ...nguoi.map(([x, y, bo, huong]) => {
       const h = composeFrame(SIZES.S, LOOKS[bo], huong, "idle", 0);
       return { y, h, x: x * 2 - (h.w >> 1), t: y * 2 - h.h + 2, nguoi: true };
     }),
