@@ -388,7 +388,7 @@ function hatCon(m, x, y, s, p, C, l) {
 }
 const DAN = Array.from({ length: 23 }, (_, i) => {
   const hang = i % 5;
-  return { i, x: floor(i / 5) * 54 + hang * 21 + lech(i, 1771) * 9, y: 11.5 + hang * 9.8 + lech(i, 1773) * 1.5, s: 18 + bam(i, 1775) * 5, C: GIAP[[0, 2, 1, 0, 2, 0, 3][i % 7]] }; // prettier-ignore
+  return { i, x: floor(i / 5) * 54 + hang * 21 + lech(i, 1771) * 9, y: 12.7 + hang * 9.1 + lech(i, 1773) * 1.5, s: 18 + bam(i, 1775) * 5, C: GIAP[[0, 2, 1, 0, 2, 0, 3][i % 7]] }; // prettier-ignore
 }).sort((a, b) => a.y - b.y);
 function trieuBai(k) {
   const m = new Man(252, 62);
