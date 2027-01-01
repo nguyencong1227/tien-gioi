@@ -32,7 +32,7 @@ import { HE_LAO, toLao } from "./vat-the/dong-goi-don-quai.mjs";
 import { LAO_HO, thanLao, xepLaoHo } from "./vat-the/lao-ho-loai.mjs";
 import { LAO_MANH, LAO_THAP, MAU_DON, xepLao } from "./vat-the/don-quai-2.mjs";
 
-const HO = ["ho", "cao", "man", "gau", "hat", "giao", "quy"] as const;
+const HO = ["ho", "cao", "man", "gau", "hat", "giao", "quy", "binh"] as const;
 describe("đường lao: khớp bản vẽ và máy chủ", () => {
   it("bảng mảnh, bậc Thấp, quãng lao và chỗ đặt từng mảnh giống hệt `xepLao`", () => {
     expect(CHARGE_MAX).toBe(CHARGE_LEN);
@@ -129,6 +129,7 @@ it("loài có hình lao: đúng quái THƯỜNG mà máy chủ cho lao, mỗi lo
     ["vq-12", ["gau"]],
     ["vq-10", ["hat"]],
     ["vq-16", ["giao", "quy"]],
+    ["vq-18", ["binh"]],
   ] as const)
     // prettier-ignore
     expect(style.flatMap((s) => [...CHARGE_STYLES[s].kinds]).sort()).toEqual(
@@ -386,6 +387,29 @@ describe("ChargeLayer", () => {
       const d = made.filter((o) => o.Visible[0] && o.Texture[0] === `lao:${id}`).map((o) => o.Depth[0]); // prettier-ignore
       expect(d.length, id).toBeGreaterThan(0);
       for (const x of d) expect(tren ? x > NGANG.y : x < NGANG.y, `${id} ${x}`).toBe(true);
+    }
+  });
+
+  it("binh tướng kéo đao: mũi khí đi trước thân và dừng ở cuối đường, rãnh nối liền từ đầu tới cuối, tia lửa soi gương khi lao sang trái; bậc Thấp bỏ tia", () => {
+    for (const phai of [true, false]) {
+      const { l, made, st, hien } = gia();
+      l.play("am_binh", chargePath(0, 0, phai ? 280 : -280, 0, phai ? 0 : Math.PI)!, GHOST, 0);
+      const x = (id: string) => made.filter((o) => o.Visible[0] && o.Texture[0] === id).map((o) => Math.abs(o.Position[0])); // prettier-ignore
+      l.update(90);
+      expect(x("lao:giao").length).toBe(1);
+      expect(x("lao:giao")[0]).toBeGreaterThan(Math.max(...x("soi")));
+      const tia = made.find((o) => o.Visible[0] && o.Texture[0] === "lao:tia")!;
+      expect([tia.FlipX[0], tia.Rotation[0]]).toEqual([!phai, 0]);
+      l.update(240);
+      expect(x("lao:giao")).toEqual([280]);
+      const ranh = made.filter((o) => o.Visible[0] && o.Texture[0] === "lao:cay");
+      const dai = ranh[0]!.Scale[0] * 45;
+      expect(ranh.length * dai).toBeCloseTo(280);
+      ranh.forEach((o, i) => expect(Math.abs(o.Position[0])).toBeCloseTo(i * dai));
+      for (const o of ranh) expect(o.Depth[0]).toBeLessThan(0); // rãnh luôn dưới thân
+      st.low = true;
+      l.update(245);
+      expect(new Set(hien().filter((t) => t !== "soi"))).toEqual(new Set(["lao:giao", "lao:cay"]));
     }
   });
 
