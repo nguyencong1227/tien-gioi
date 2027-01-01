@@ -3,13 +3,19 @@
 // Trước lệnh đổi nhân vật đầu tiên: chụp lại (một ô, không ghi đè), rồi đánh dấu `gmUsed` (xem `gm-guard.ts`).
 import {
   expToNext,
+  getMap,
+  DEFAULT_MAP_ID,
   GM_HELP,
   GM_MSG,
   isPeak,
   ITEM_BY_ID,
   LEARNABLE_SKILLS,
+  MAPS,
+  NPC_BY_ID,
   parseGmCommand,
   REALMS,
+  type GameMap,
+  type GmPlace,
   type GmCommand,
   type GmResultMsg,
   type GmStateMsg,
@@ -19,6 +25,7 @@ import { equipmentOf, sanitizeEquipment, setEquipment } from "./equipment";
 import { giveItem } from "./inventory";
 import { byId } from "./lookup";
 import type { GrantResult } from "./look";
+import { safeSpot, syncPublicPos } from "./movement";
 import { partyLeave } from "./party";
 import { applyStats } from "./progression";
 import { refreshQuests } from "./quests";
@@ -36,6 +43,8 @@ export interface GmRuntime {
   restore(sid: string): Promise<boolean>;
   /** Cấp ngoại trang vào kho của chân linh GM (qua cổng cấp duy nhất) */
   grantCosmetic(sid: string, id: string): Promise<GrantResult>;
+  /** Lưu với chỗ mới ở bản đồ khác rồi cho client vào lại (như qua cổng). `false` = không đi được */
+  travel(sid: string, to: { mapId: string; x: number; y: number }): Promise<boolean>;
 }
 
 export function isGmAccount(w: World, c: PlayerCtrl | undefined): boolean {
@@ -141,6 +150,26 @@ async function run(w: World, sid: string, c: PlayerCtrl, cmd: GmCommand) {
       reply(w, sid, true, cmd.on ? "Bật bất tử." : "Tắt bất tử.");
       return sendGmState(w, sid);
     }
+    case "goto": {
+      // Chỉ bản đồ thường; vùng ẩn có chỗ về ghi riêng nên không nhảy thẳng ra khỏi đó
+      const map = MAPS.some((m) => m.id === cmd.mapId) ? getMap(cmd.mapId) : undefined;
+      if (!map) return reply(w, sid, false, `Không tới được bản đồ "${cmd.mapId}".`);
+      if (w.map.def.kind === "hidden") return reply(w, sid, false, "Ra khỏi vùng ẩn đã.");
+      if (w.duels.has(sid)) return reply(w, sid, false, "Đang thách đấu.");
+      const to = placeOf(w, map, cmd.at);
+      if (!to) return reply(w, sid, false, "Không tìm thấy chỗ đó (trùm có thể chưa xuất hiện).");
+      if (!(await prepare(w, sid, c))) return;
+      const r = w.ready(sid);
+      if (!r) return;
+      if (map.def.id === w.map.def.id) {
+        r.p.x = to.x;
+        r.p.y = to.y;
+        r.p.meditating = false;
+        c.inputs.length = 0;
+        syncPublicPos(r.p);
+      } else if (!(await gm.travel(sid, { mapId: map.def.id, ...to }))) return;
+      return reply(w, sid, true, `Đã tới ${map.def.name}.`);
+    }
     case "heal": {
       if (!(await prepare(w, sid, c))) return;
       const r = w.ready(sid);
@@ -154,6 +183,33 @@ async function run(w: World, sid: string, c: PlayerCtrl, cmd: GmCommand) {
     default:
       return reply(w, sid, false, "Lệnh này chưa làm.");
   }
+}
+
+/** Đứng cách trùm bấy nhiêu px (không đè lên trùm). */
+const BOSS_STAND_OFF = 160;
+
+/** Đổi điểm đến của lệnh `goto` thành toạ độ đứng được trong `map`; `undefined` = không có chỗ đó. */
+function placeOf(w: World, map: GameMap, at: GmPlace | undefined) {
+  const spot = (x?: number, y?: number) => {
+    const s = safeSpot(map, x, y);
+    return { x: s.x, y: s.y };
+  };
+  if (!at) return spot(map.townPx.x, map.townPx.y);
+  if (at.kind === "point") return spot(Math.min(at.x, map.worldW), Math.min(at.y, map.worldH));
+  if (at.kind === "portal") {
+    const portal = map.portal(at.id);
+    return portal && spot(portal.spawn.x, portal.spawn.y);
+  }
+  if (at.kind === "npc") {
+    const npc = byId(NPC_BY_ID, at.id);
+    return npc && (npc.mapId ?? DEFAULT_MAP_ID) === map.def.id ? spot(npc.x, npc.y) : undefined;
+  }
+  // Trùm đang sống ở phòng của bản đồ đích; không thấy thì hang trùm cố định (nếu có)
+  const room =
+    map.def.id === w.map.def.id ? w : [...w.hub.worlds].find((o) => o.map.def.id === map.def.id);
+  for (const m of room?.state.monsters.values() ?? [])
+    if (m.kind === at.id && m.hp > 0) return spot(m.x + BOSS_STAND_OFF, m.y);
+  return map.lairPx && spot(map.lairPx.x, map.lairPx.y);
 }
 
 /** Trước lệnh đổi nhân vật: tự chụp (nếu chưa có), đánh dấu đã dùng GM, rời đội. Không chụp được thì KHÔNG làm lệnh. */

@@ -3,6 +3,10 @@ import {
   DEFAULT_MAP_ID,
   GM_MSG,
   LEARNABLE_SKILLS,
+  MAPS,
+  MONSTERS,
+  PLAYER_RADIUS,
+  npcsOfMap,
   MONSTER_BY_ID,
   REALMS,
   expToNext,
@@ -11,6 +15,7 @@ import {
 import { describe, expect, it } from "vitest";
 import { hurtPlayer, hurtPlayerDot } from "./combat";
 import { gmHandle } from "./gm";
+import { placeMonster } from "./monster-place";
 import { addPlayer, makeWorld } from "./test-helpers";
 
 function setup() {
@@ -28,10 +33,15 @@ function setup() {
     },
     restore: async () => true,
     grantCosmetic: async () => "added",
+    travel: async (_sid, to) => {
+      travels.push(to);
+      return true;
+    },
   };
+  const travels: Array<{ mapId: string; x: number; y: number }> = [];
   const last = () => sent.filter((m) => m.type === GM_MSG.result).at(-1)?.msg;
   const run = (cmd: object) => gmHandle(w, "gm", cmd);
-  return { w, p, c, sent, last, run };
+  return { w, p, c, sent, last, run, travels };
 }
 
 describe("lệnh GM đổi nhân vật", () => {
@@ -82,6 +92,49 @@ describe("lệnh GM đổi nhân vật", () => {
     await run({ op: "god", on: false });
     hurtPlayerDot(w, "gm", p, 10);
     expect(p.hp).toBeLessThan(p.maxHp);
+  });
+
+  it("goto cùng bản đồ: tới chỗ đứng được, điểm ngoài bản đồ bị kẹp, NPC và cổng theo mã", async () => {
+    const { w, p, last, run, travels } = setup();
+    const map = w.map;
+    await run({ op: "goto", mapId: map.def.id, at: { kind: "point", x: 999_999, y: 999_999 } });
+    expect(last().ok).toBe(true);
+    expect(p.x).toBeLessThanOrEqual(map.worldW);
+    expect(p.y).toBeLessThanOrEqual(map.worldH);
+    expect(map.circleBlocked(p.x, p.y, PLAYER_RADIUS)).toBe(false);
+    const npc = npcsOfMap(map.def.id)[0]!;
+    await run({ op: "goto", mapId: map.def.id, at: { kind: "npc", id: npc.id } });
+    expect(Math.hypot(p.x - npc.x, p.y - npc.y)).toBeLessThan(96);
+    const portal = map.def.portals![0]!;
+    await run({ op: "goto", mapId: map.def.id, at: { kind: "portal", id: portal.id } });
+    expect(Math.hypot(p.x - portal.spawn.x, p.y - portal.spawn.y)).toBeLessThan(96);
+    expect(travels).toEqual([]);
+  });
+
+  it("goto bản đồ khác đi qua travel; bản đồ lạ, NPC bản đồ khác thì từ chối và không đánh dấu", async () => {
+    const { w, c, last, run, travels } = setup();
+    const other = MAPS.find((m) => m.id !== w.map.def.id)!;
+    await run({ op: "goto", mapId: "khong_co" });
+    await run({
+      op: "goto",
+      mapId: other.id,
+      at: { kind: "npc", id: npcsOfMap(w.map.def.id)[0]!.id },
+    });
+    expect(last().ok).toBe(false);
+    expect(c.save.gmUsed).toBeUndefined();
+    await run({ op: "goto", mapId: other.id });
+    expect(travels.map((t) => t.mapId)).toEqual([other.id]);
+    expect(c.save.gmUsed).toBe(true);
+  });
+
+  it("goto trùm: đứng gần trùm đang sống, không đè lên nó", async () => {
+    const { w, p, run, last } = setup();
+    const boss = MONSTERS.find((d) => d.boss)!;
+    placeMonster(w, boss, w.map.townPx.x, w.map.townPx.y);
+    await run({ op: "goto", mapId: w.map.def.id, at: { kind: "boss", id: boss.id } });
+    expect(last().ok).toBe(true);
+    expect(Math.hypot(p.x - w.map.townPx.x, p.y - w.map.townPx.y)).toBeGreaterThan(64);
+    expect(Math.hypot(p.x - w.map.townPx.x, p.y - w.map.townPx.y)).toBeLessThan(320);
   });
 
   it("người không phải GM: không đổi gì, không trả lời", async () => {
