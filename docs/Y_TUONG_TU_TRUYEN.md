@@ -198,3 +198,10 @@ E1 linh trùng lột xác | E2 hóa thân làm việc vặt | E3 vay công lực
 
 - **D12** Đèn hiệu toàn máy chủ: số lượng cố định, người giữ lộ sáng trên bản đồ, đoạt qua thách đấu hai bên đồng ý hoặc hết hạn giữ thì về kho → thành tựu, thách đấu · vừa · không lấy cưỡng bức, lợi ích chỉ là hình và danh · gần D5, D10.
 - **T37** Đèn chịu thay: một lần đột phá hỏng thì đèn tắt thay vì mất phần tu vi đã tích → đột phá · nhỏ · không được dùng để tránh mất kiếp · gần K6 nhưng không đụng cái chết.
+
+### Dòng "cày độ thạo" (长生从猎户开始 và các truyện cùng lối)
+
+Đọc được: trang đọc và bài điểm sách (việc thường ngày như đi săn, luyện cung cũng thành điểm; mỗi nghề có bậc; lối sống kín, ổn định). Không lấy phần tình cảm của truyện đầu.
+
+- **E17** Sổ độ thạo: chặt, đào, câu, săn đều tăng bậc nghề, bậc cao đổi dáng động tác và ra thêm nguyên liệu hiếm chút ít → nghề nhỏ · vừa · thêm nguồn đồ là thêm thu nhập, cần mô phỏng \`can-bang\` · mới.
+- **N22** Đời thợ săn: nhiệm vụ dài cho người thích chơi chậm, không đòi đánh trùm, thưởng nhà cửa và trang trí → nhiệm vụ, động phủ · vừa · không · mới.
