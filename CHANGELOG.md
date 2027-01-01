@@ -7,6 +7,7 @@
 ### Người chơi
 
 - **Chiêu trùm rơi tại chỗ không còn lúc mất hình (M, #3552):** chiêu nổ thành vòng, vũng độc và dịch chuyển đôi khi chỉ thấy vùng báo, không thấy hình chiêu; nay luôn hiện. Sát thương và vùng trúng không đổi.
+- **Hình hai giao con Hàn Giao Lĩnh (I, mục 132; chưa thấy trong game tới khi có dữ liệu và bản đồ):** Tiểu Hàn Giao, Thanh Lân Giao đã duyệt, đủ bộ nhiều khung và khung tĩnh. Hai gói khung tĩnh Hàn Giao được cắt lề, đỡ bộ nhớ ở mọi bậc đồ hoạ.
 
 ## [0.7.6] — 01/01/2027
 
@@ -52,8 +53,8 @@ Giao thức giữ nguyên **9** (`PROTOCOL_VERSION` 9 → 9, `MIN_PROTOCOL_VERSI
 - **Tên mục tiêu gọn hơn (M, QUYET_DINH_M3 mục 124, 125):** trên đầu mục tiêu chỉ còn tên, bỏ phần trăm máu; đang nhắm ai thì luôn thấy thanh máu của họ, kể cả khi đầy. Quái tinh anh bỏ dòng chữ "★ … tinh anh"; nhận ra bằng vòng sáng dưới chân (viền đậm hơn, rõ trên mọi nền đất) và thanh máu cam.
 - **Bản vẽ năm trùm Hàn Giao Lĩnh (M, #3434; đã duyệt, hiện trong game khi bản đồ có dữ liệu):** Ngư Nhân Thống Lĩnh, Trấn Uyên Giao, Hải Ca Ngư Cơ, Phúc Hải Giao, Giao Thủ Mộ (tên A chốt, mục 121 #3478), mỗi trùm 39 khung; ảnh mẫu ở `docs/screenshots/han-giao/`.
 - **Gói khung tĩnh cho mười loài Hàn Giao Lĩnh (I, #3478; chưa thấy trong game tới khi có dữ liệu và bản đồ):** năm quái thường và năm trùm đã duyệt có đủ khung đi, đánh, trúng đòn, gục, dùng khi bộ nhiều khung chưa tải xong.
-- **Bản vẽ bảy quái thường Hàn Giao Lĩnh (I, #3440; CHƯA vào game):** Hàn Sơn Quỷ, Cổ Ấn Linh, Trấn Môn Thạch Tướng, Bối Sơn Quy, Liệt Không Ưng đã duyệt (mục 127), hình đã vào bộ quái nhiều khung, chờ bản đồ; Tiểu Hàn Giao, Thanh Lân Giao đã duyệt (mục 132), hình và gói khung tĩnh đã nối, chờ dữ liệu. Mỗi con 39 khung; ảnh mẫu ở `docs/screenshots/han-giao/`.
 - **Thẻ trùm Hàn Giao Lĩnh (M, #3434; chưa thấy trong game tới khi mở bản đồ):** năm trùm có ảnh đại diện ở đầu thanh máu như các trùm khác.
+- **Bản vẽ bảy quái thường Hàn Giao Lĩnh (I, #3440; CHƯA vào game):** Hàn Sơn Quỷ, Cổ Ấn Linh, Trấn Môn Thạch Tướng, Bối Sơn Quy, Liệt Không Ưng đã duyệt (mục 127), hình đã vào bộ quái nhiều khung, chờ dữ liệu và bản đồ; Tiểu Hàn Giao, Thanh Lân Giao chờ duyệt. Mỗi con 39 khung; ảnh mẫu ở `docs/screenshots/han-giao/`.
 - **Liên Châu đã được tháo xích (J, #3538; mục 121; chờ duyệt, CHƯA vào game):** dáng thứ hai của giao nhân ở trại Hàn Giao Lĩnh (thẻ NPC-73, NPC-73-DT), dùng sau khi người chơi mở xiềng: không còn cọc và cùm tay, đứng thở và dâng châu tạ ơn, mỗi động tác 8 khung.
 - **Ba icon vật phẩm nhiệm vụ Hàn Giao Lĩnh (J, #3538; mục 121; chờ duyệt, CHƯA vào game):** Mảnh bia mộ rồng, Ngọc lam lệ, Vảy giao non (tên tạm; thẻ VP-274..276).
 - **Icon nút Động phủ (I, mục 121 B3):** nút Động phủ trên menu dùng hình núi có cửa hang, cùng nét với các nút khác, thay cho hình lá. Chỉ thấy khi máy chủ bật Động phủ.
