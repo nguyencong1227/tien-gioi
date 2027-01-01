@@ -1,7 +1,7 @@
 // Chiêu TRÙM vẽ lại theo chuẩn mục 139.3 (QUYET_DINH_M3): ba nhịp (vận đòn -> nổ -> dư chấn rồi tan), hình LỆCH tự nhiên thay cho con dấu đối xứng, vật đứng thì dựng THẲNG
 // trên đất, có lõi sáng, viền tối, mảnh văng theo đường rơi. Bốn mẫu: CT-02, CT-13, CT-89, CT-119 (phương án U, chờ người dùng xem). Hình không vượt vùng trúng của máy chủ.
 // `van` = số khung VẬN đầu tờ: client cho chúng chạy trước lúc đòn nổ, khung số `van` rơi đúng lúc nổ.
-import { Man, bam, doi, em, gay, kep, mang, net, nhieu } from "./but.mjs";
+import { Man, bam, dan, doi, em, gay, kep, mang, net, nhieu } from "./but.mjs";
 import { xenNon, xenTron } from "./ct-but.mjs";
 
 const { PI, abs, atan2, cos, floor, hypot, max, min, sin } = Math;
@@ -351,9 +351,11 @@ function lietSat(k) {
           return day * hep * thon(t) * (0.6 + 0.7 * bam(floor(t * 31), i * 3 + j, 5)) * khep;
         };
         const ro = (q) => (t) => (r(t) > 0.35 ? r(t) + q : 0);
-        net(m, ds, ro(2.1), [[0, RACH[2], 235]], a);
-        net(m, ds, ro(1), [[0, s === 1 ? RACH[0] : RACH[1], 255]], a);
-        net(m, ds, r, [[0, RACH[3], 255]], a);
+        const khe = new Man(m.w, m.h); // vẽ đặc rồi mới nhạt cả khe: chồng ba nét mờ thì thành đặc, che người đứng trong vùng
+        net(khe, ds, ro(2.1), [[0, RACH[2], 235]]);
+        net(khe, ds, ro(1), [[0, s === 1 ? RACH[0] : RACH[1], 255]]);
+        net(khe, ds, r, [[0, RACH[3], 255]]);
+        dan(m, khe, () => a);
         // mảnh vụn và giọt máu văng theo chiều vồ rồi rơi
         for (let n = 0; n < 7; n++) {
           const [x, y] = ds[8 + floor(bam(n, i * 3 + j, 19) * 38)];
@@ -490,6 +492,8 @@ function lamThe(k) {
       const [x, y] = doi(nx, ny, -0.8 + i * 0.27, 58 + bam(i, 63) * 74);
       suong(m, x, y - (T - 4) * 5, 15, 9, [0x584450, 0x382430], [110, 80, 48, 22][T - 4], 140 + i);
     }
+  // sau hai khung bùng nhất thì mọi lớp nhìn xuyên được: không che người đứng trong vùng
+  if (T >= 3) for (let p = 3; p < m.data.length; p += 4) m.data[p] = min(m.data[p], 155);
   return xenNon(m, [nx, ny], 169, PI / 3);
 }
 
