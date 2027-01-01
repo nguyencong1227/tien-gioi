@@ -24,7 +24,7 @@ import { towerKilled } from "./tower";
 import { onMonsterKilled } from "./quests";
 import { killShares } from "./party";
 import { dungeonFall } from "./dungeon";
-import { kyNgoFall, kyNgoWon } from "./ky-ngo";
+import { kyNgoFall, kyNgoWeakened, kyNgoWon } from "./ky-ngo";
 import { theCucDmg } from "./the-cuc";
 import { thuTrieuCredit } from "./thu-trieu";
 import { arenaFall } from "./arena";
@@ -131,6 +131,7 @@ export function dealMonsterDamage(
   if (!mc || (mc.kyNgo !== undefined && by !== mc.kyNgo)) return;
   if (mc.st && mc.st.list.length > 0) dmg = Math.max(1, Math.round(dmg * takenMult(mc.st, w.now)));
   if (mc.boss) dmg = Math.max(1, Math.round(dmg * bossArmorMult(mc, w.now))); // giáp của trùm (`buff`, mục 42)
+  if (by) dmg = kyNgoWeakened(w.ctrl.get(by), dmg); // thương thế từ kỳ ngộ
   const hpBefore = mon.hp;
   mon.hp = Math.max(0, mon.hp - dmg);
   if (by) mc.damageBy.set(by, (mc.damageBy.get(by) ?? 0) + dmg);

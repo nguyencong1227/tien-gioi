@@ -1,0 +1,86 @@
+import { describe, expect, it } from "vitest";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { HINH as HINH_U_HON } from "./vung/u-hon-dien.mjs";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { BONG as MAU_BONG, HINH } from "./vung/me-hat-hoang.mjs";
+
+interface Mat {
+  w: number;
+  h: number;
+  alpha(x: number, y: number): number;
+  rgb(x: number, y: number): number;
+}
+interface Loai {
+  dang: number;
+  mau: number;
+  ve(m: number, d: number): { s: Mat };
+  khu: string;
+  chan: [number, number];
+  tam?: number[];
+}
+const LOAI = Object.entries(HINH as Record<string, Loai>);
+const diem = (s: Mat) =>
+  Array.from({ length: s.w * s.h }, (_, i) => {
+    const [x, y] = [i % s.w, Math.floor(i / s.w)];
+    return s.alpha(x, y) ? s.rgb(x, y) : -1;
+  });
+/** Màu bóng tiếp đất: được loang tới mép khung. */
+const BONG = new Set([MAU_BONG]);
+/** Cát dồn quanh chân: đi lên được, không tính vào bề rộng chân. */
+const CAT = new Set([0xc48c58, 0xdcaa70, 0xecc48c, 0xf8dcac]);
+const sang = (c: number) => ((c >> 16) & 255) + ((c >> 8) & 255) + (c & 255);
+
+describe("đồ cảnh Mê Hạt Hoang (#3669)", () => {
+  it("đủ năm nhóm, không trùng tên với hình U Hồn Điện (cùng miền sa mạc)", () => {
+    expect(new Set(LOAI.map(([, v]) => v.khu))).toEqual(new Set(["cay", "da", "hat", "thanh", "doan"])); // prettier-ignore
+    expect(LOAI.map(([t]) => t).filter((t) => t in HINH_U_HON)).toEqual([]);
+  });
+
+  it.each(LOAI)("%s: điểm đặc hẳn, khung bội 16, chân sát đáy, các khung khác nhau, vẽ lại y hệt", (_t, { dang, mau, ve }) => {
+    const khung = new Set<string>();
+    for (let m = 0; m < mau; m++)
+      for (let d = 0; d < dang; d++) {
+        const { s } = ve(m, d);
+        expect([s.w % 16, s.h % 16]).toEqual([0, 0]);
+        const p = diem(s);
+        for (let i = 0; i < p.length; i++) expect([0, 255]).toContain(s.alpha(i % s.w, Math.floor(i / s.w))); // prettier-ignore
+        expect(p.filter((c) => c >= 0).length).toBeGreaterThan(18);
+        // chân trong bốn hàng cuối: hình không lơ lửng trên khung
+        expect(p.slice(-4 * s.w).some((c) => c >= 0)).toBe(true);
+        khung.add(p.join());
+        expect(diem(ve(m, d).s)).toEqual(p);
+      }
+    expect(khung.size).toBe(mau * dang);
+  }); // prettier-ignore
+
+  it.each(LOAI)("%s: khung không cắt hình (chạm mép thì chỉ là viền sẫm hoặc bóng)", (_t, { dang, mau, ve }) => {
+    for (let m = 0; m < mau; m++)
+      for (let d = 0; d < dang; d++) {
+        const { s } = ve(m, d);
+        const mep: number[] = [];
+        for (let y = 0; y < s.h - 2; y++) for (const x of [0, s.w - 1]) if (s.alpha(x, y)) mep.push(s.rgb(x, y)); // prettier-ignore
+        for (let x = 0; x < s.w; x++) if (s.alpha(x, 0)) mep.push(s.rgb(x, 0));
+        expect(mep.filter((c) => sang(c) > 330 && !BONG.has(c) && !CAT.has(c))).toEqual([]);
+      }
+  }); // prettier-ignore
+
+  /** Hình vùi trong đụn: cát cao quá nửa ô cũng là chỗ chặn. */
+  const VUI = new Set(["thap_vui", "noc_vui", "cong_vui"]);
+  it.each(LOAI)("%s: ô chặn khớp bề rộng và tâm chân ở mọi dáng", (t, { dang, mau, ve, chan, tam }) => {
+    expect(chan[0] === 0).toBe(chan[1] === 0);
+    if (!chan[0]) return;
+    for (let m = 0; m < mau; m++)
+      for (let d = 0; d < dang; d++) {
+        const { s } = ve(m, d);
+        const xs: number[] = [];
+        for (let y = s.h - 9; y < s.h - (VUI.has(t) ? 7 : 0); y++) for (let x = 0; x < s.w; x++) if (s.alpha(x, y) && !BONG.has(s.rgb(x, y)) && (VUI.has(t) || !CAT.has(s.rgb(x, y)))) xs.push(x); // prettier-ignore
+        const [dau, cuoi] = [Math.min(...xs), Math.max(...xs) + 1];
+        // điểm chân lòi ra ngoài ô chặn (dương) hoặc chặn thừa ra ngoài chân (âm), tính mỗi bên
+        const du = (cuoi - dau - chan[0] * 16) / 2;
+        expect(du, `rộng ${m}/${d}`).toBeLessThanOrEqual(4);
+        expect(du, `rộng ${m}/${d}`).toBeGreaterThanOrEqual(-8);
+        expect(Math.abs((dau + cuoi) / 2 - (tam?.[d] ?? s.w / 2)), `tâm ${m}/${d}`).toBeLessThanOrEqual(6); // prettier-ignore
+        expect(chan[1] * 16).toBeLessThanOrEqual(s.h);
+      }
+  }); // prettier-ignore
+});

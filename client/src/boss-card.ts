@@ -4,7 +4,7 @@
  * máu giữ nguyên như cũ (chỉ tên), không chỗ trống, không ảnh vỡ (`art-image.ts` `showArtImage`).
  *
  * `BOSS_CARDS` là DANH SÁCH THẺ ĐÃ VÀO GAME: `kind` trùm (id trong `MONSTERS` của `shared/`) -> tên tệp trong `client/public/packs/art-trum/`.
- * Đủ mọi trùm từ 27/12/2026 (lô 2 và lô 4). Thêm một thẻ = một dòng ở đây CÙNG PR với ảnh, tệp nguồn `docs/art/nguon/<tên>.json`, mục ở `CREDITS.md`
+ * Đủ mọi trùm từ 27/12/2026 (lô 2 và lô 4), thêm năm trùm Hàn Giao Lĩnh 01/01/2027. Thêm một thẻ = một dòng ở đây CÙNG PR với ảnh, tệp nguồn `docs/art/nguon/<tên>.json`, mục ở `CREDITS.md`
  * và `npm run build:packs` (`boss-card.test.ts` bắt dòng trỏ tới tệp không có / trùm không có / tên lệch khỏi `BOSS_CARD_BATCH` / `BOSS_CARD_FLUX_BATCH`).
  */
 import { artPackId } from "./gfx/packs";
@@ -12,7 +12,7 @@ import { artPackId } from "./gfx/packs";
 /** Thư mục của gói `art:trum` trong `/packs/` (khớp `BOSS_CARD_BATCH.dir` ở `client/scripts/art/prompt-rules.mjs`, test kiểm). */
 export const BOSS_CARD_DIR = "art-trum";
 
-/** `kind` của trùm -> tên tệp thẻ (không kèm thư mục). Bốn thẻ đầu 384x384 (lô 2), còn lại 192x192 (lô 4, #3222). */
+/** `kind` của trùm -> tên tệp thẻ (không kèm thư mục). Bốn thẻ đầu 384x384 (lô 2), còn lại 192x192 (từ lô 4, #3222). */
 export const BOSS_CARDS: Readonly<Record<string, string>> = {
   mang: "the_xich_mang.webp",
   hac_giao: "the_hac_giao.webp",
@@ -43,6 +43,11 @@ export const BOSS_CARDS: Readonly<Record<string, string>> = {
   van_kiem_oan_hon: "the_van_kiem_oan_hon.webp",
   van_tuong_ho_vuong: "the_van_tuong_ho_vuong.webp",
   vien_lao_to: "the_vien_lao_to.webp",
+  ngu_nhan_thong_linh: "the_ngu_nhan_thong_linh.webp",
+  tran_uyen_giao: "the_tran_uyen_giao.webp",
+  hai_ca_ngu_co: "the_hai_ca_ngu_co.webp",
+  phuc_hai_giao: "the_phuc_hai_giao.webp",
+  giao_thu_mo: "the_giao_thu_mo.webp",
 };
 
 /** Ghi đè khi thử trong trình duyệt thật (`?debug` / DEV, `check-boss-card.mjs`); bản chạy thật không bao giờ có mục. */
