@@ -5,7 +5,7 @@
  * bước cố định nên máy chậm vẫn ra cùng một đoạn phim.
  *
  * Chạy: npm run build -w client && node client/scripts/quay-don-quai.mjs --out <thư mục> [--ma VQ-08]
- * Ra `<mã>-cu-NN.png`, `<mã>-moi-NN.png` (mỗi khung `BUOC` ms); ghép thành ảnh động bằng `ghep-don-quai.py`.
+ * Ra `<mã>-cu-NN.png`, `<mã>-moi-NN.png`, `<mã>-thap-NN.png` (mỗi khung `BUOC` ms); ghép thành ảnh động bằng `ghep-don-quai.py`.
  */
 import { Buffer } from "node:buffer";
 import fs from "node:fs";
@@ -17,7 +17,7 @@ import WebSocket from "ws";
 import { Surface } from "./avatar/surface.mjs";
 import { launchChrome } from "./chrome-launch.mjs";
 import { freePort } from "./free-port.mjs";
-import { MAU_DON, veMau } from "./vat-the/don-quai-2.mjs";
+import { khungThap, MAU_DON, veMau } from "./vat-the/don-quai-2.mjs";
 
 const argOf = (n, d) => {
   const i = process.argv.indexOf(n);
@@ -60,11 +60,11 @@ const dong = async () => {
 for (const s of ["SIGINT", "SIGTERM"]) process.on(s, () => dong().then(() => process.exit(130)));
 
 /** Dải khung của một đoạn, dạng data URL. */
-const dai = (ma, p) => {
+const dai = (ma, p, thap) => {
   const o = new Surface(p.w * p.khung, p.h);
   for (let k = 0; k < p.khung; k++) {
     const s = new Surface(p.w, p.h);
-    s.data.set(veMau(ma, p, k).data);
+    s.data.set(veMau(ma, p, thap && p.thap ? khungThap(p, k) : k, thap).data);
     for (let y = 0; y < p.h; y++)
       o.data.set(s.data.subarray(y * p.w * 4, (y + 1) * p.w * 4), (y * o.w + k * p.w) * 4);
   }
@@ -99,15 +99,17 @@ try {
   await send("Runtime.enable");
   await send("Page.enable");
   await send("Page.addScriptToEvaluateOnNewDocument", {
-    source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');localStorage.removeItem('tg_reduced_motion')}catch(e){}`,
+    source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality',new URLSearchParams(location.search).get('bac')||'high');localStorage.removeItem('tg_reduced_motion')}catch(e){}`,
   });
   await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false }); // prettier-ignore
 
   const chon = argOf("--ma", "");
   for (const [ma, bo] of Object.entries(MAU_DON)) {
     if (chon && chon !== ma) continue;
-    for (const ban of ["cu", "moi"]) {
-      await send("Page.navigate", { url: `http://127.0.0.1:${port}/?skills=mock&n=4&debug=1&khudancu=0&visual=1&scenery=1&diahinh=1` }); // prettier-ignore
+    for (const ban of ["cu", "moi", "thap"]) {
+      // bản `thap`: bậc đồ hoạ Thấp của game và bộ khung rút gọn
+      const bac = ban === "thap" ? "low" : "high";
+      await send("Page.navigate", { url: `http://127.0.0.1:${port}/?skills=mock&n=4&debug=1&khudancu=0&visual=1&scenery=1&diahinh=1&bac=${bac}` }); // prettier-ignore
       const t0 = Date.now();
       for (;;) {
         await new Promise((r) => setTimeout(r, 200));
@@ -115,7 +117,7 @@ try {
           break;
         if (Date.now() - t0 > 60000) throw new Error("cảnh không dựng kịp");
       }
-      const phan = bo.phan.map((p) => ({ ...p, ve: undefined, url: dai(ma, p) }));
+      const phan = bo.phan.map((p) => ({ ...p, ve: undefined, url: dai(ma, p, ban === "thap") }));
       const c = CANH[ma];
       await js(`(async () => {
         const sc = window.__scene, me = sc.me(), t = sc.map.townPx;
@@ -152,7 +154,7 @@ try {
         const sc = window.__scene, g = sc.game, q = window.__q, P = ${JSON.stringify(phan.map((p) => ({ ...p, url: 0 })))};
         g.loop.sleep();
         let T = sc.time.now + 50;
-        const moi = ${ban === "moi"}, ma = "${ma}", DON = ${c.don};
+        const moi = ${ban !== "cu"}, ma = "${ma}", DON = ${c.don};
         if (moi) { sc.melee.play = () => {}; sc.fxMonSlash = () => {}; if (ma.startsWith("DQ")) sc.telegraphs.bolt = () => true; }
         const hinh = P.map((p, i) => sc.add.image(0, 0, "mau" + i).setOrigin(p.neo[0] / p.w, p.neo[1] / p.h).setVisible(false));
         const dat = (i, t, x, y, sau) => { // đoạn i sau t ms

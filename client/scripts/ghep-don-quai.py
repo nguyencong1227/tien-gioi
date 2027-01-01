@@ -62,16 +62,17 @@ def main():
         vt = [k for k, _ in cac].index(sau) + 1
         mf["ma"] = dict(cac[:vt] + [(ma, the)] + cac[vt:])
     tep.write_text(json.dumps(mf, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    # ảnh động so sánh: mỗi hàng một bộ, trái đòn cũ, phải đòn mới
+    # ảnh động so sánh: mỗi hàng một bộ; trái đòn cũ, giữa đòn mới, phải đòn mới ở bậc đồ hoạ Thấp
+    phim = [x for i, ma in enumerate(THE) for x in (*phim[i * 2 : i * 2 + 2], (ma, "thap", khung(nguon, ma, "thap")))]
     W = max(ds[0].width for _, _, ds in phim)
-    H = [phim[i * 2][2][0].height for i in range(len(THE))]
+    H = [phim[i * 3][2][0].height for i in range(len(THE))]
     ra = []
     for f in range(max(len(ds) for _, _, ds in phim)):
-        to = Image.new("RGB", (W * 2 + 6, sum(H) + 6 * len(H)), (24, 20, 28))
+        to = Image.new("RGB", (W * 3 + 12, sum(H) + 6 * len(H)), (24, 20, 28))
         y = 0
         for r in range(len(THE)):
-            for c in (0, 1):
-                ds = phim[r * 2 + c][2]
+            for c in (0, 1, 2):
+                ds = phim[r * 3 + c][2]
                 im = ds[f % len(ds)]
                 to.paste(im, (c * (W + 6) + (W - im.width) // 2, y))
             y += H[r] + 6

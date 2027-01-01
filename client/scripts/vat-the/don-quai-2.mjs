@@ -218,8 +218,9 @@ export function xepLao(ms, dai = LAO.dai) {
     });
   return ra;
 }
-function soiLao(m, k, { X, Y, P }) {
+function soiLao(m, k, { X, Y, P, thap }) {
   for (const o of xepLao(k * 50)) {
+    if (thap && !LAO_THAP.includes(o.manh)) continue;
     const p = LAO_MANH[o.manh];
     const n = moi(p.w, p.h);
     p.ve(n, o.k, { X: p.neo[0], Y: p.neo[1], P });
@@ -650,49 +651,69 @@ export const MAU_DON = {
   "VQ-08": {
     ten: "Hổ cào", loai: "ho", he: "none",
     chu_thich: "ba móng xé toạc không khí, vết toác mở ra rồi vỡ vụn",
-    phan: [{ ten: "cào", kieu: "gan", ve: hoCao, w: 52, h: 58, neo: [1, 29], khung: 8, ms: 45, xoay: true, tam: 49 }],
+    phan: [{ ten: "cào", kieu: "gan", ve: hoCao, thap: [1, 2, 4, 6], w: 52, h: 58, neo: [1, 29], khung: 8, ms: 45, xoay: true, tam: 49 }],
   },
   "VQ-09": {
     ten: "Sói lao", loai: "lang", he: "none",
     chu_thich: "bụi cuộn theo đường lao, gió xé, đất bị cào, hàm sói táp vào người trúng; bóng mờ là chính hình con sói",
     phan: [
       { ten: "lao", kieu: "duong", ve: soiLao, w: 292, h: 72, neo: [8, 34], khung: 12, ms: 50, xoay: true },
-      { ten: "táp trúng", kieu: "trung", ve: soiTap, w: 62, h: 76, neo: [33, 39], khung: 7, ms: 55, xoay: true },
+      { ten: "táp trúng", kieu: "trung", ve: soiTap, thap: [0, 1, 5], w: 62, h: 76, neo: [33, 39], khung: 7, ms: 55, xoay: true },
     ],
   },
   "DQ-09": {
     ten: "Rắn phun độc", loai: "thanh_lan_xa", he: "doc",
     chu_thich: "cục nọc sủi bọt kéo dây nhớt; trúng thì toé lên, đọng vũng sủi rồi bốc hơi",
     phan: [
-      { ten: "nọc bay", kieu: "dan", ve: docBay, w: 56, h: 36, neo: [42, 18], khung: 8, ms: 55, lap: true, xoay: true },
-      { ten: "trúng, đọng vũng", kieu: "trung", ve: docTrung, w: 54, h: 48, neo: [27, 32], khung: 9, ms: 70 },
+      { ten: "nọc bay", kieu: "dan", ve: docBay, thap: [0, 4], w: 56, h: 36, neo: [42, 18], khung: 8, ms: 55, lap: true, xoay: true },
+      { ten: "trúng, đọng vũng", kieu: "trung", ve: docTrung, thap: [0, 2, 4, 7], w: 54, h: 48, neo: [27, 32], khung: 9, ms: 70 },
     ],
   },
   "VQ-10": {
     ten: "Hạt chích", loai: "sa_hat", he: "tho",
     chu_thich: "ngòi khí tím phóng từ đuôi, vồng qua đầu rồi bổ xuống, nọc bắn và loang ở vết chích",
-    phan: [{ ten: "chích", kieu: "gan", ve: hatChich, w: 56, h: 54, neo: [3, 41], khung: 8, ms: 50, xoay: true, tam: 49 }],
+    phan: [{ ten: "chích", kieu: "gan", ve: hatChich, thap: [1, 2, 4, 6], w: 56, h: 54, neo: [3, 41], khung: 8, ms: 50, xoay: true, tam: 49 }],
   },
   "VQ-11": {
     ten: "Vượn giáng", loai: "vien_tinh_anh", he: "kim",
     chu_thich: "lực ép sập xuống theo hai tay vượn, đất lún và nứt, đá tảng bật lên, bụi cuộn vòng",
-    phan: [{ ten: "giáng", kieu: "dat", ve: vuonGiang, w: 62, h: 68, neo: [31, 48], khung: 10, ms: 50, R: 24, cach: 29, tam: 53 }],
+    phan: [{ ten: "giáng", kieu: "dat", ve: vuonGiang, thap: [1, 2, 4, 7], w: 62, h: 68, neo: [31, 48], khung: 10, ms: 50, R: 24, cach: 29, tam: 53 }],
   },
   "DQ-10": {
     ten: "Hồ bắn hỏa", loai: "huyen_ho", he: "hoa",
     chu_thich: "cầu lửa kéo ba đuôi cáo; trúng thì bung cánh lửa, tàn bay lên, đất cháy xém",
     phan: [
-      { ten: "cầu lửa bay", kieu: "dan", ve: hoaBay, w: 64, h: 44, neo: [50, 22], khung: 8, ms: 55, lap: true, xoay: true },
-      { ten: "trúng, bung lửa", kieu: "trung", ve: hoaTrung, w: 60, h: 64, neo: [30, 42], khung: 8, ms: 60 },
+      { ten: "cầu lửa bay", kieu: "dan", ve: hoaBay, thap: [0, 4], w: 64, h: 44, neo: [50, 22], khung: 8, ms: 55, lap: true, xoay: true },
+      { ten: "trúng, bung lửa", kieu: "trung", ve: hoaTrung, thap: [0, 2, 5, 6], w: 60, h: 64, neo: [30, 42], khung: 8, ms: 60 },
     ],
   },
 }; // prettier-ignore
 
+/**
+ * Bậc đồ hoạ Thấp: chỉ nạp các khung `thap` của mỗi đoạn, mỗi khung đứng lâu hơn nên đòn vẫn bắt đầu và hết ĐÚNG lúc như bản đủ. Trả khung cần hiện thay cho khung `k`.
+ * Đường lao thì bỏ cụm bụi to, chỉ giữ gió, vết cào và bụi nhỏ (`LAO_THAP`).
+ */
+export const khungThap = (p, k) => p.thap.findLast((f) => f <= k) ?? p.thap[0];
+export const LAO_THAP = ["gio", "cao", "bui_nho"];
+/** Bộ nhớ hình (byte) của một bộ; `thap` = ở bậc Thấp. */
+export function boNho(bo, thap = false) {
+  const o = (p, n) => p.w * p.h * n * 4;
+  const lao = Object.entries(LAO_MANH).filter(([ten]) => !thap || LAO_THAP.includes(ten));
+  return bo.phan.reduce(
+    (t, p) =>
+      t +
+      (p.kieu === "duong"
+        ? lao.reduce((a, [, m]) => a + o(m, m.khung), 0)
+        : o(p, thap ? p.thap.length : p.khung)),
+    0,
+  );
+}
+
 /** Một khung của đoạn `p` trong bộ `ma`. */
-export function veMau(ma, p, k) {
+export function veMau(ma, p, k, thap = false) {
   const m = moi(p.w, p.h);
   const [X, Y] = p.neo;
-  p.ve(m, k, { X, Y, tam: p.tam, R: p.R, P: MAU[MAU_DON[ma].he] });
+  p.ve(m, k, { X, Y, tam: p.tam, R: p.R, P: MAU[MAU_DON[ma].he], thap });
   // đòn gần: xén phần lấn quá tầm đánh thật
   if (p.kieu === "gan")
     for (let y = 0; y < p.h; y++)

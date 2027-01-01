@@ -5,7 +5,16 @@ import { MONSTER_BY_ID, PLAYER_RADIUS } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
 import { CHARGE_LEN, CHARGE_WIDTH } from "../../server/src/systems/charge";
 import { parseManifest } from "../../tools/duyet-do-hoa/tu-lam.mjs";
-import { LAO, LAO_MANH, MAU_DON, veMau, xepLao } from "./vat-the/don-quai-2.mjs";
+import {
+  boNho,
+  khungThap,
+  LAO,
+  LAO_MANH,
+  LAO_THAP,
+  MAU_DON,
+  veMau,
+  xepLao,
+} from "./vat-the/don-quai-2.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const BO = Object.entries(MAU_DON as Record<string, any>);
@@ -65,21 +74,29 @@ describe("đòn quái vẽ lại: sáu bộ mẫu", () => {
   });
 
   it("nhẹ: mỗi bộ dưới 0,3 MB bộ nhớ hình (đường lao tính theo mảnh), không khung nào chạm mép ô", () => {
-    const o = (p: any) => p.w * p.h * p.khung * 4;
-    const manhLao = Object.values(LAO_MANH).reduce((a: number, p: any) => a + o(p), 0);
-    for (const [ma, b] of BO) {
-      const nang = b.phan.reduce(
-        (a: number, p: any) => a + (p.kieu === "duong" ? manhLao : o(p)),
-        0,
-      );
-      expect(nang, ma).toBeLessThan(0.3 * 1024 * 1024);
-    }
+    for (const [ma, b] of BO) expect(boNho(b), ma).toBeLessThan(0.3 * 1024 * 1024);
     for (const [ma, , p] of DOAN)
       for (let k = 0; k < p.khung; k++)
         for (const [x, y] of diem(ma, p, k)) {
           const [u, v] = [x! + p.neo[0], y! + p.neo[1]];
           expect(u > 1 && v > 1 && u < p.w - 1 && v < p.h - 1, `${ma} ${p.ten} ${k}`).toBe(true);
         }
+  });
+
+  it("bậc Thấp: bộ khung rút gọn dưới 96 KB mỗi bộ, giữ nhịp trúng, bắt đầu và tan đúng lúc", () => {
+    expect(LAO_THAP.every((t: string) => t in LAO_MANH)).toBe(true);
+    for (const [ma, b] of BO) expect(boNho(b, true), ma).toBeLessThan(96 * 1024);
+    for (const [ma, , p] of DOAN) {
+      if (p.kieu === "duong") continue;
+      const hien = Array.from({ length: p.khung }, (_, k) => khungThap(p, k));
+      expect([...new Set(hien)], `${ma} ${p.ten}`).toEqual(p.thap);
+      // khung đậm nhất của bản rút gọn không kém hẳn khung đậm nhất của bản đủ: vẫn thấy lúc trúng
+      const m = Array.from({ length: p.khung }, (_, k) => manh(diem(ma, p, k)));
+      expect(Math.max(...p.thap.map((k: number) => m[k]!)) / Math.max(...m), ma).toBeGreaterThan(
+        0.8,
+      );
+      if (!p.lap) expect(m[p.thap.at(-1)]! / Math.max(...m), `${ma} ${p.ten}`).toBeLessThan(0.6);
+    }
   });
 
   it("đường lao bị tường chặn thì mảnh xếp gọn trong quãng còn lại, khung mảnh luôn có thật", () => {
