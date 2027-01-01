@@ -415,6 +415,7 @@ import {
   privateNpcUrl,
 } from "../gfx/private-npc";
 import { socialEnabled } from "../social-tabs";
+import { RecoveryHint } from "../recovery-hint";
 import { StatusTracker } from "../status-track";
 import { BAR_SLOTS, SkillTracker, aimMode, blockedToast, slotView } from "../skill-bar";
 import { SkillBarDom } from "../skill-bar-dom";
@@ -800,6 +801,7 @@ export class WorldScene extends Phaser.Scene {
     document,
   );
   private nextSkillBarAt = 0;
+  private recoveryHint = new RecoveryHint(document.getElementById("hud-recovery"));
   /** Khoá (cảnh giới|bậc|linh lực tối đa) của lần dựng bảng Công pháp gần nhất: đổi lúc bảng đang mở thì dựng lại */
   private skillsPanelKey = "";
   private slotKeys: Record<SkillSlot, string[]> = { 2: [], 3: [], 4: [], 5: [] };
@@ -4250,6 +4252,7 @@ export class WorldScene extends Phaser.Scene {
     // Trạng thái của Room cũ không còn đúng (qua cổng = phòng mới; nối lại = server gửi lại danh sách ngay sau đó): xoá để không đoán trước theo hệ số cũ
     this.status.clear();
     this.statusBadges.render([]);
+    this.recoveryHint.clear();
     this.skills.clear();
     this.nextSkillBarAt = 0;
     // Giữ seq tăng liên tục, không đặt lại 0: sau khi nối lại state.lastSeq vẫn là giá trị cũ
@@ -4388,6 +4391,7 @@ export class WorldScene extends Phaser.Scene {
     this.nextSkillBarAt = now + 60;
     if (ui.isSkillsModalOpen() && this.skillsPanelKey !== `${me.realm}|${me.tier}|${me.maxMp}`)
       this.refreshSkillsPanel();
+    this.recoveryHint.render(now);
     const stunned = this.status.stunned(now);
     // Huy hiệu trạng thái: danh sách rỗng thì `render([])` chỉ so một chuỗi rỗng (không đụng DOM)
     const activeStatuses = this.status.active(now);
@@ -4521,6 +4525,7 @@ export class WorldScene extends Phaser.Scene {
     reg(NET_MSG.shield, (m: unknown) => this.onNetShield(m));
     reg("chat", (m: ChatOut) => ui.chat(m));
     reg("toast", (m: ToastMsg) => ui.toast(m));
+    reg("recovery", (m: unknown) => this.recoveryHint.set(m, performance.now()));
     reg(WAYPOINT_MSG.list, (m: WaypointListMsg) => (this.waypointIds = m.ids));
     reg("inv", (m: InvMsg) => {
       ui.onInv(m);

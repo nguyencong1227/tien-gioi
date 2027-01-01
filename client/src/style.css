@@ -834,6 +834,15 @@ body:has(#login:not([hidden])) {
   line-height: 1.5;
 }
 /* Huy hiệu trạng thái của mình (M7.7 bước 3a, #508): ô "tên + số giây", màu theo có hại / có lợi; hàng rỗng thì [hidden] (quy tắc `[hidden]` toàn cục ở đầu tệp: không chiếm chỗ) */
+.hud-recovery {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #ffd27a;
+  text-shadow: 0 1px 2px #000;
+}
+.hud-recovery[hidden] {
+  display: none;
+}
 .hud-status {
   display: flex;
   flex-wrap: wrap;
