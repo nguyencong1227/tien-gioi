@@ -8,11 +8,13 @@
  */
 import { HU_ID_RE, parseHuManifest, type HuCat, type HuSheetInfo } from "./hu-store";
 
-/** Số tờ giữ tối đa theo bậc đồ hoạ. Tờ ~1,0-1,3 MB RGBA (lớn nhất 1,27 MB, bốn tờ lớn nhất 5,0 MB): Thấp 2 tờ rút gọn (`ctRutGon`, mỗi tờ <= `CT_LOW_MAX_BYTES`, VRAM Thấp sát trần 48 MB), Vừa 4 (dư VRAM Vừa chỉ ~6 MB), Cao / Rất cao 12 (đủ trùm nhiều chiêu nhất: 7). */
-export const CT_STORE_CAP_BY_TIER = { low: 2, mid: 4, high: 12, ultra: 12 } as const;
+/** Số tờ giữ tối đa theo bậc đồ hoạ. Tờ ~1,0-1,3 MB RGBA (lớn nhất 1,27 MB, bốn tờ lớn nhất 5,0 MB): Thấp 3 tờ rút gọn (`ctRutGon`, mỗi tờ <= `CT_LOW_MAX_BYTES`), Vừa 4 (dư VRAM Vừa chỉ ~6 MB), Cao / Rất cao 12 (đủ trùm nhiều chiêu nhất: 7). */
+export const CT_STORE_CAP_BY_TIER = { low: 3, mid: 4, high: 12, ultra: 12 } as const;
 export type CtTier = keyof typeof CT_STORE_CAP_BY_TIER;
 /** Trần byte RGBA của một tờ rút gọn ở bậc Thấp; khớp `static.ctFx.lowMaxBytes` của `perf-budget.json` (test canh, và canh mọi tờ trong game không vượt). */
-export const CT_LOW_MAX_BYTES = 96 * 1024;
+export const CT_LOW_MAX_BYTES = 256 * 1024;
+/** Số khung tối đa của một tờ rút gọn. */
+const CT_LOW_MAX_FRAMES = 8;
 
 export const CT_MANIFEST_URL = "/assets/fx-ct/manifest.json";
 /** id tờ (`CT-01` -> `ct_01`): vừa là tên tệp vừa là khoá kho; `HU_ID_RE` không nhận gạch ngang. */
@@ -228,7 +230,7 @@ function xep(i: CtRutInfo, he: number, giu: readonly number[]): CtRut {
   return { he, w: x, h: cao, o, cua };
 }
 
-/** Bản rút gọn của một tờ: nửa cỡ, giữ tối đa 6 khung vừa trần; không đủ 3 khung, thiếu khung đỉnh hoặc khung tan (vành lớn) thì thu còn một phần ba, một phần tư. */
+/** Bản rút gọn của một tờ: nửa cỡ, giữ tối đa `CT_LOW_MAX_FRAMES` khung vừa trần; không đủ 3 khung, thiếu khung đỉnh hoặc khung tan (vành lớn) thì thu còn một phần ba, một phần tư. */
 export function ctRutGon(i: CtRutInfo, tran = CT_LOW_MAX_BYTES): CtRut {
   let tot: CtRut | undefined;
   const dinh = ctKhungDinh(i);
@@ -237,7 +239,7 @@ export function ctRutGon(i: CtRutInfo, tran = CT_LOW_MAX_BYTES): CtRut {
     const batBuoc = i.van ? 2 : 1;
     const giu = chinh.slice(0, batBuoc);
     const cho = chinh.slice(batBuoc);
-    while (giu.length < Math.min(6, i.frames)) {
+    while (giu.length < Math.min(CT_LOW_MAX_FRAMES, i.frames)) {
       let k = cho.shift();
       if (k === undefined) {
         // khung xa mọi khung đã giữ nhất

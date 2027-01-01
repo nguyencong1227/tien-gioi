@@ -130,18 +130,18 @@ describe("ct-textures", () => {
     expect(t.ct.info("__proto__")).toBeUndefined();
   });
 
-  it("bậc Thấp nạp bản rút gọn, không quá 2 tờ; lên Vừa thì bỏ bản nhỏ, nạp tờ nguyên", async () => {
+  it(`bậc Thấp nạp bản rút gọn, không quá ${CT_STORE_CAP_BY_TIER.low} tờ; lên Vừa thì bỏ bản nhỏ, nạp tờ nguyên`, async () => {
     const t = dung({ tier: "low" });
     t.ct.requestAbility("b1", "a");
     await t.tick();
     t.ct.prefetchBoss("b1");
     await t.tick();
     await t.xongMoi();
-    expect(t.added.map((a) => a.he)).toEqual([2, 2]);
+    expect(t.added.map((a) => a.he)).toEqual(Array(CT_STORE_CAP_BY_TIER.low).fill(2));
     expect(t.ct.get("ct_01")!.phong).toBe(2);
     t.setTier("mid");
     t.ct.requestAbility("b1", "a");
-    expect(t.removed).toHaveLength(2);
+    expect(t.removed).toHaveLength(CT_STORE_CAP_BY_TIER.low);
     await t.tick();
     await t.xongMoi();
     expect(t.added.at(-1)!.he).toBeUndefined();
