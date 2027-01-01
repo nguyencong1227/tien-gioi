@@ -11,6 +11,7 @@ import { BLOCKING, T, TILE, formatTiledJson, type TiledMap } from "@tien-gioi/sh
 import { bam } from "../canh-quan/net.mjs";
 import { bau, hop, loangO, nhieu, trong, xa, type Diem } from "./phac-han-giao";
 import type { Hop } from "./bo-cuc";
+import { chanCua, DO as DO_TAY, senHo } from "./do-lac-ha-rong";
 
 export const CU = 96;
 export const W = 160;
@@ -121,7 +122,7 @@ function o(x: number, y: number): T {
 
   // Vườn đào: hàng cây cách nhau bốn ô, so le, vài gốc thiếu
   if (bau(x, y, [126, 21], 25, 15) + n * 0.12 < 1) {
-    if (y % 3 === 0 && (x + (y % 6 ? 2 : 0)) % 4 === 0 && bam(x, y, 74) < 0.86) return T.Tree;
+    if (y % 3 === 0 && (x + (y % 6 ? 2 : 0)) % 4 === 0 && bam(x, y, 74) < 0.94) return T.Tree;
     return n > 0.75 ? T.TallGrass : T.Grass;
   }
   // Rừng hoè: rậm, chừa hai khoảng trống
@@ -142,29 +143,62 @@ function o(x: number, y: number): T {
 export const giuCu = (x: number, y: number) =>
   x < CU - 1 && y < CU - 1 && !((x > 92 && (y === 46 || y === 45)) || (y > 92 && x > 43 && x < 46));
 
+/** Đồ cảnh đặt trên đất mới: bảng đặt tay và sen ven hồ. */
+export const DO = [...DO_TAY, ...senHo((x, y) => o(x, y) === T.Water)];
+/** Ô sát điểm dịch chuyển, chỗ hái, chỗ kỳ ngộ: không trồng cây. */
+const satDiem = (x: number, y: number) =>
+  [...DICH_CHUYEN.map(([, c]) => c), ...HAI, ...KY_NGO].some(
+    ([a, b]) => Math.abs(a - x - 0.5) < 1.6 && Math.abs(b - y - 0.5) < 1.6,
+  );
+const CHAN_DO = DO.map(chanCua).filter((h) => h !== null);
+/** Ô dưới chân đồ và sát quanh nó: dọn cây, đá để hình không đâm vào nhau. */
+const sanDo = (x: number, y: number) =>
+  CHAN_DO.some(([a, b, w, h]) => trong([a - 1, b - 1, w + 2, h + 2], x, y));
+/** Trong Vườn Đào: gốc cây ở đây trồng thật từng cây đào, vì ô cây thường thì game tự chọn loài và phần lớn ra hoè. */
+const trongVuon = (x: number, y: number) => x >= CU && bau(x, y, [126, 21], 26, 16) < 1;
+export const DAO_VUON: readonly Diem[] = Array.from({ length: W * H }, (_, i): Diem => [i % W, Math.floor(i / W)]).filter(([x, y]) => trongVuon(x, y) && !sanDo(x, y) && !satDiem(x, y) && o(x, y) === T.Tree); // prettier-ignore
+/** Ô chặn của đồ và gốc đào, thêm vào `walls`. */
+export const CHAN: readonly Hop[] = [...CHAN_DO, ...DAO_VUON.map(([x, y]): Hop => [x, y, 1, 1])];
+
+/** Ô nền sau khi dọn chỗ cho đồ cảnh và đổi gốc cây của Vườn Đào thành cây trồng. */
+function oDon(x: number, y: number): T {
+  const t = o(x, y);
+  const vien = x < 1 || y < 1 || x >= W - 1 || y >= H - 1;
+  if (vien || (t !== T.Tree && t !== T.Rock)) return t;
+  return sanDo(x, y) || (t === T.Tree && trongVuon(x, y)) ? T.Grass : t;
+}
+
 /** Lưới ô mới. Phần cũ chép nguyên; chỉ hàng cây viền đông, nam cũ được mở ra. */
 export function luoi(cu = tepCu()): Uint8Array {
   const co = (cu.layers[0] as { data: number[] }).data;
   const g = new Uint8Array(W * H);
   for (let y = 0; y < H; y++)
-    for (let x = 0; x < W; x++) g[y * W + x] = giuCu(x, y) ? co[y * CU + x]! - 1 : o(x, y);
+    for (let x = 0; x < W; x++) g[y * W + x] = giuCu(x, y) ? co[y * CU + x]! - 1 : oDon(x, y);
   return g;
 }
-/** Số bước đi bộ từ sân trấn; -1 là không tới được. Tường nhà trấn không tính (đất mới ở ngoài trấn). */
+const O_CHAN = new Set(
+  CHAN.flatMap(([x, y, w, h]) =>
+    Array.from({ length: w * h }, (_, i) => (y + Math.floor(i / w)) * W + x + (i % w)),
+  ),
+);
+/** Số bước đi bộ từ sân trấn; -1 là không tới được. Chân đồ cảnh có tính, tường nhà trấn thì không (đất mới ở ngoài trấn). */
 export const buocTuTran = (g: Uint8Array) =>
-  loangO(
-    W,
-    H,
-    [48, 48],
-    (x, y) => x < 0 || y < 0 || x >= W || y >= H || BLOCKING.has(g[y * W + x]!),
-  );
+  loangO(W, H, [48, 48], (x, y) => {
+    const i = y * W + x;
+    return x < 0 || y < 0 || x >= W || y >= H || BLOCKING.has(g[i]!) || O_CHAN.has(i);
+  });
 
-/** Tệp Tiled cỡ mới: giữ mọi thuộc tính và vật của tệp cũ, chỉ thay kích thước và lớp `logic`; `map:build` sinh lại các lớp hình. */
+/** Tệp Tiled cỡ mới: giữ mọi thuộc tính và vật của tệp cũ, chỉ thay kích thước, lớp `logic` và thêm ô chặn của đồ cảnh vào `walls`; `map:build` sinh lại các lớp hình. */
 export function tepBanDo(): TiledMap {
   const cu = tepCu();
   const data = Array.from(luoi(cu), (t) => t + 1);
   return {
     ...cu,
+    properties: cu.properties!.map((p) =>
+      p.name === "walls"
+        ? { ...p, value: JSON.stringify([...(JSON.parse(String(p.value)) as Hop[]), ...CHAN]) }
+        : p,
+    ),
     width: W,
     height: H,
     layers: [
