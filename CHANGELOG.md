@@ -7,6 +7,7 @@
 ### Người chơi
 
 - **Chiêu trùm rơi tại chỗ không còn lúc mất hình (M, #3552):** chiêu nổ thành vòng, vũng độc và dịch chuyển đôi khi chỉ thấy vùng báo, không thấy hình chiêu; nay luôn hiện. Sát thương và vùng trúng không đổi.
+- **Hàn Giao Lĩnh đăng ký ở máy chủ và công cụ (mục 121, 127, #3665; người chơi CHƯA thấy đổi):** bản đồ 192×168 có trạm Băng Ổ Trạm, vùng quái và chỗ năm trùm, nằm ở `CLOSED_MAPS`: chưa có cổng, chưa có phòng, client chưa tải dữ liệu.
 
 ## [0.7.6] — 01/01/2027
 
@@ -61,7 +62,6 @@ Giao thức giữ nguyên **9** (`PROTOCOL_VERSION` 9 → 9, `MIN_PROTOCOL_VERSI
 - **Icon sáu trứng linh thú (I, #3599; mục 121 B4):** mỗi loài một quả, cùng màu và hoa văn với thẻ LT-01..06 (thẻ VP-281..286). Năm loài LT-01..05 đã có nguồn (bán được + rơi hiếm từ quái hợp cảnh giới — xem mục Linh thú ở HUONG_DAN_NGUOI_CHOI.md); LT-06 Bạch Hạc Linh chưa có nguồn (chỉ kỳ ngộ / sự kiện, chưa làm).
 - **Bản vẽ Động phủ (N, #3496; mục 121 B3; chờ duyệt, CHƯA vào game):** phòng riêng một người với bốn luống linh dược (trống / mọc / chín, cây non mỗi loài một dáng), rãnh nước có phiến đá bắc qua, rương cất đồ, đài bế quan (thẻ KC-42, KC-43) và Thạch Quản Sự (tên tạm), người giữ sổ dẫn vào, đứng thở 8 khung và giơ lệnh bài mở cửa đá 8 khung (thẻ NPC-72, NPC-72-DT).
 - **Bản vẽ bốn người ở trại Hàn Giao Lĩnh (J, #3426; chờ duyệt, CHƯA vào game):** Hàn Lão Cô, Đỗ Tam, Liên Châu, Mạc Hải (tên tạm), mỗi người đứng thở 8 khung và một động tác riêng 8 khung; thẻ NPC-68..71 trên trang duyệt.
-- **Hàn Giao Lĩnh đăng ký ở máy chủ và công cụ (mục 121, 127, #3665; người chơi CHƯA thấy đổi):** bản đồ 192×168 có trạm Băng Ổ Trạm, vùng quái và chỗ năm trùm, nằm ở `CLOSED_MAPS`: chưa có cổng, chưa có phòng, client chưa tải dữ liệu.
 
 ## [0.7.5] — 29/12/2026
 
