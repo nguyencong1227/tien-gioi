@@ -1,7 +1,7 @@
 /**
- * Hình đòn của quái THƯỜNG (#2942; người dùng duyệt 25/12, mục 106): đạn theo hệ (DQ-01..08) và vệt đòn gần theo loài + hệ (VQ-01..07). Phần THUẦN: loài nào dùng tờ nào, khung nào.
- * Tờ cũ ở `assets/mon-fx/` là bản sao byte-giống `docs/art/tu-lam/<mã>/T.png` (`npm run cong -w client`; test canh). Trùm, hệ chưa có hình, tờ chưa về: giữ hình vẽ bằng nét cũ.
- * Bộ vẽ lại (mục 139, duyệt ở mục 144: VQ-08, 10, 11) xuất từ mã vẽ bằng `npm run don-quai -w client`, có bộ khung rút gọn cho bậc Thấp; tờ cũ thì bậc Thấp không nạp.
+ * Hình đòn của quái THƯỜNG (#2942; người dùng duyệt 25/12, mục 106): đạn theo hệ (DQ-01..08) hoặc riêng loài (DQ-09, 10), đòn gần theo họ loài + hệ (VQ-08, 10..20). Phần THUẦN: loài nào dùng tờ nào, khung nào.
+ * Tờ đạn theo hệ ở `assets/mon-fx/` là bản sao byte-giống `docs/art/tu-lam/<mã>/T.png` (`npm run cong -w client`; test canh). Trùm, hệ chưa có hình, tờ chưa về: giữ hình vẽ bằng nét cũ.
+ * Bộ vẽ lại (mục 139, 144) xuất từ mã vẽ bằng `npm run don-quai -w client`, có bộ khung rút gọn cho bậc Thấp.
  */
 import { MONSTER_BY_ID, PLAYER_RADIUS, SKILLS } from "@tien-gioi/shared";
 import {
@@ -14,8 +14,63 @@ import {
   type PieceId,
 } from "./charge-art";
 
-/** Đạn: ô 64x40, tâm đạn (40, 20), hướng sang phải; 8 khung bay (lặp) rồi 6 khung trúng. */
-export const BOLT_ART = { w: 64, h: 40, ax: 40, ay: 20, fly: 8, flyMs: 60, hit: 6, hitMs: 50 };
+/** Một pha của viên đạn (bay, hoặc vỡ): ô `w` x `h`, neo (`ax`, `ay`), `count` khung, mỗi khung `ms`. */
+export interface BoltPhase {
+  w: number;
+  h: number;
+  ax: number;
+  ay: number;
+  count: number;
+  ms: number;
+  /** Chỉ các khung này có trong texture (bậc Thấp) */
+  pick?: readonly number[];
+}
+export interface BoltArt {
+  fly: BoltPhase;
+  hit: BoltPhase;
+  /** Hình vỡ nằm trên MẶT ĐẤT: đặt ở chân người trúng, không quay, không lật */
+  flat?: boolean;
+  /** Chưa hiện khi mới bay được ít hơn bấy nhiêu px (còn trong miệng con thú) */
+  hide?: number;
+}
+/** Các khung giữ lại ở bậc Thấp của mỗi pha. */
+interface BoltLow {
+  fly: readonly number[];
+  hit: readonly number[];
+}
+/** Đạn theo hệ: bay ở 8 khung đầu của tờ `<sheet>` (ô 64x40, tâm đạn (40, 20)), vỡ ở tờ `<sheet>-trung` (mục 144), văng tới theo đà nên quay theo hướng bay. */
+export const BOLT_ART: BoltArt = {
+  fly: { w: 64, h: 40, ax: 40, ay: 20, count: 8, ms: 60 },
+  hit: { w: 48, h: 58, ax: 12, ay: 29, count: 8, ms: 45 },
+};
+export const BOLT_LOW: BoltLow = { fly: [0, 4], hit: [0, 2, 4, 6] };
+/** Số khung trong tệp tờ đạn theo hệ: 6 khung sau là cảnh vỡ cũ, không nạp. */
+export const BOLT_FILE = 14;
+/** Đạn riêng của loài (mục 139, 144): hai tờ `<sheet>-bay`, `<sheet>-trung`; `low` = các khung giữ lại ở bậc Thấp. */
+export const BOLT_OWN: Readonly<Record<string, { sheet: string; art: BoltArt; low: BoltLow }>> = {
+  // Rắn phun độc: nọc lục, đọng vũng sủi
+  thanh_lan_xa: {
+    sheet: "dq-09",
+    art: {
+      fly: { w: 56, h: 36, ax: 42, ay: 18, count: 8, ms: 55 },
+      hit: { w: 54, h: 48, ax: 27, ay: 32, count: 9, ms: 70 },
+      flat: true,
+      hide: 14,
+    },
+    low: { fly: [0, 4], hit: [0, 2, 4, 7] },
+  },
+  // Hồ bắn hỏa: cầu lửa ba đuôi cáo
+  huyen_ho: {
+    sheet: "dq-10",
+    art: {
+      fly: { w: 64, h: 44, ax: 50, ay: 22, count: 8, ms: 55 },
+      hit: { w: 60, h: 64, ax: 30, ay: 42, count: 8, ms: 60 },
+      flat: true,
+      hide: 14,
+    },
+    low: { fly: [0, 4], hit: [0, 2, 5, 6] },
+  },
+};
 /** Khuôn của một tờ đòn gần: ô `w` x `h`, neo (`ax`, `ay`), `count` khung mỗi hệ, mỗi khung `ms`. */
 export interface MeleeArt {
   w: number;
@@ -69,71 +124,6 @@ export interface MeleeSheet {
   low?: readonly number[];
 }
 export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
-  "vq-01": {
-    reach: 45,
-    elements: ["none", "kim", "moc", "hoa", "tho", "bang"],
-    kinds: [
-      "ngan_ho",
-      "nhi_vi_linh_ho",
-      "hong_diep_ho",
-      "ngu_vi_yeu_ho",
-      "cuu_vi_thien_ho",
-      "hung_au",
-      "hung_non",
-      "thiet_bi_hung",
-      "ban_son_hung",
-      "kim_boi_hung",
-      "thai_nhac_hung",
-      "hung_u_lanh",
-    ],
-  },
-  "vq-02": {
-    reach: 37,
-    elements: ["none", "thuy", "hoa", "phong", "bang"],
-    kinds: [
-      "tho",
-      "lang",
-      "da_lang",
-      "han_lang",
-      "huyet_nguyet_lang",
-      "xich_diem_lang",
-      "thuong_nguyet_lang",
-      "ngan_nguyet_lang",
-      "nga_quy",
-      "han_giao_au",
-      "huyen_bang_giao",
-      "han_giao_ho_ve",
-      "tan_anh_giao",
-      "boi_son_quy",
-    ],
-  },
-  "vq-03": {
-    reach: 39,
-    elements: ["none", "moc", "thuy"],
-    kinds: ["ran_con", "thanh_lan_mang", "xa_tram", "bich_lan_xa", "xa_ma_mang", "kim_lan_mang"],
-  },
-  "vq-04": {
-    reach: 49,
-    elements: ["kim", "hoa", "am"],
-    kinds: [
-      "luyen_huyet_de_tu",
-      "am_binh",
-      "thiet_giap_am_binh",
-      "am_tuong",
-      "tan_anh_am_binh",
-      "co_chien_khoi_binh",
-    ],
-  },
-  "vq-06": {
-    reach: 45,
-    elements: ["none", "kim", "moc", "tho"],
-    kinds: ["thach_quy", "cot_tuong", "co_chien_khoi_loi", "tran_mon_thach_tuong", "co_an_linh"],
-  },
-  "vq-07": {
-    reach: 45,
-    elements: ["none", "tho", "am"],
-    kinds: ["cuong_thi", "thuy_thi", "nich_hon", "xich_anh_thu", "phan_than_yeu_vuong"],
-  },
   // Hổ cào
   "vq-08": {
     reach: 49,
@@ -175,6 +165,102 @@ export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
     low: [1, 2, 4, 8],
     kinds: ["da_vien", "vien_con", "vien_tinh_anh", "bach_mi_vien_ton"],
   },
+  // Gấu vả
+  "vq-12": {
+    reach: 51,
+    elements: ["tho", "bang"],
+    art: { w: 54, h: 88, ax: 1, ay: 48, count: 8, ms: 50, still: 2 },
+    low: [1, 2, 4, 6],
+    kinds: [
+      "hung_au",
+      "hung_non",
+      "thiet_bi_hung",
+      "ban_son_hung",
+      "kim_boi_hung",
+      "thai_nhac_hung",
+      "hung_u_lanh",
+    ],
+  },
+  // Cáo cào chéo
+  "vq-13": {
+    reach: 45,
+    elements: ["moc", "hoa"],
+    art: { w: 46, h: 60, ax: 1, ay: 31, count: 9, ms: 45, still: 3 },
+    low: [1, 3, 5, 6],
+    kinds: ["ngan_ho", "nhi_vi_linh_ho", "hong_diep_ho", "ngu_vi_yeu_ho", "cuu_vi_thien_ho"],
+  },
+  // Rắn đớp
+  "vq-14": {
+    reach: 39,
+    elements: ["none", "moc", "thuy"],
+    art: { w: 48, h: 46, ax: 7, ay: 22, count: 8, ms: 45, still: 2 },
+    low: [1, 2, 4, 6],
+    kinds: ["ran_con", "thanh_lan_mang", "xa_tram", "bich_lan_xa", "xa_ma_mang", "kim_lan_mang"],
+  },
+  // Sói cắn giật
+  "vq-15": {
+    reach: 43,
+    elements: ["none", "thuy", "hoa", "phong"],
+    art: { w: 46, h: 54, ax: 1, ay: 27, count: 8, ms: 50, still: 2 },
+    low: [1, 2, 4, 6],
+    kinds: [
+      "lang",
+      "da_lang",
+      "han_lang",
+      "huyet_nguyet_lang",
+      "xich_diem_lang",
+      "thuong_nguyet_lang",
+      "ngan_nguyet_lang",
+      "nga_quy",
+    ],
+  },
+  // Giao long quật đuôi
+  "vq-16": {
+    reach: 49,
+    elements: ["thuy", "bang"],
+    art: { w: 64, h: 82, ax: 13, ay: 44, count: 8, ms: 50, still: 2 },
+    low: [1, 2, 4, 6],
+    kinds: ["han_giao_au", "huyen_bang_giao", "han_giao_ho_ve", "tan_anh_giao", "boi_son_quy"],
+  },
+  // Thỏ đá
+  "vq-17": {
+    reach: 37,
+    elements: ["none"],
+    art: { w: 46, h: 36, ax: 7, ay: 18, count: 6, ms: 55, still: 2 },
+    low: [1, 2, 4],
+    kinds: ["tho"],
+  },
+  // Đao trảm của binh khí
+  "vq-18": {
+    reach: 49,
+    elements: ["kim", "hoa", "am"],
+    art: { w: 56, h: 90, ax: 5, ay: 50, count: 8, ms: 45, still: 2 },
+    low: [1, 2, 4, 6],
+    kinds: [
+      "luyen_huyet_de_tu",
+      "am_binh",
+      "thiet_giap_am_binh",
+      "am_tuong",
+      "tan_anh_am_binh",
+      "co_chien_khoi_binh",
+    ],
+  },
+  // Tượng đá đấm
+  "vq-19": {
+    reach: 45,
+    elements: ["none", "kim", "moc", "tho"],
+    art: { w: 48, h: 54, ax: 1, ay: 27, count: 8, ms: 50, still: 2 },
+    low: [1, 2, 4, 6],
+    kinds: ["thach_quy", "cot_tuong", "co_chien_khoi_loi", "tran_mon_thach_tuong", "co_an_linh"],
+  },
+  // Thi quỷ gọi tay ma
+  "vq-20": {
+    reach: 45,
+    elements: ["none", "tho", "am"],
+    art: { w: 60, h: 50, ax: 30, ay: 37, count: 9, ms: 50, still: 3, ground: 24 },
+    low: [1, 2, 4, 6],
+    kinds: ["cuong_thi", "thuy_thi", "nich_hon", "xich_anh_thu", "phan_than_yeu_vuong"],
+  },
 };
 
 const BOLT_OF = new Map<string, string>();
@@ -197,11 +283,42 @@ export interface MonFxPart {
   total: number;
 }
 
-export function boltPart(element: unknown): MonFxPart | null {
+/** Hình một viên đạn: hai tờ (bay, vỡ) và khuôn của chúng. */
+export interface BoltSet {
+  fly: MonFxPart;
+  hit: MonFxPart;
+  art: BoltArt;
+}
+function boltSet(
+  files: [string, string],
+  art: BoltArt,
+  low: BoltLow | null,
+  flyFile: number,
+): BoltSet {
+  const { fly, hit } = art;
+  const to = (p: BoltPhase, sheet: string, total: number, pick?: readonly number[]): MonFxPart => {
+    const part = { key: `mf:${sheet}`, sheet, w: p.w, h: p.h, from: 0, count: p.count, total };
+    return pick ? { ...part, key: `${part.key}:thap`, count: pick.length, pick } : part;
+  };
+  return {
+    fly: to(fly, files[0], flyFile, low?.fly),
+    hit: to(hit, files[1], hit.count, low?.hit),
+    art: low ? { ...art, fly: { ...fly, pick: low.fly }, hit: { ...hit, pick: low.hit } } : art,
+  };
+}
+
+/** Đạn theo hệ; `null` = hệ lạ hoặc không có hệ. */
+export function elementBolt(element: unknown, low = false): BoltSet | null {
   if (typeof element !== "string" || !Object.hasOwn(BOLT_SHEET, element)) return null;
   const sheet = BOLT_SHEET[element]!;
-  const { w, h, fly, hit } = BOLT_ART;
-  return { key: `mf:${sheet}`, sheet, w, h, from: 0, count: fly + hit, total: fly + hit };
+  return boltSet([sheet, `${sheet}-trung`], BOLT_ART, low ? BOLT_LOW : null, BOLT_FILE);
+}
+
+/** Đạn riêng của loài; `null` = loài dùng đạn theo hệ. */
+export function ownBolt(kind: string | undefined, low = false): BoltSet | null {
+  if (kind === undefined || !Object.hasOwn(BOLT_OWN, kind)) return null;
+  const { sheet, art, low: rut } = BOLT_OWN[kind]!;
+  return boltSet([`${sheet}-bay`, `${sheet}-trung`], art, low ? rut : null, art.fly.count);
 }
 
 /** Khuôn ở bậc Thấp của các tờ có bản rút gọn. */
@@ -287,11 +404,12 @@ export function bitePart(kind: string | undefined, low = false): MonFxPart | nul
   return low ? { ...part, key: `${key}:thap`, count: pick.length, pick } : part;
 }
 
-/** Mọi phần hình một loài quái dùng tới; bậc Thấp chưa có hình đạn. */
+/** Mọi phần hình một loài quái dùng tới; bậc Thấp thì bản rút gọn. */
 export function partsOfKind(kind: string, low = false): MonFxPart[] {
   const lao = (Object.keys(CHARGE_PIECES) as PieceId[]).map((id) => chargePart(kind, id, low));
-  const don = [meleePart(kind, low), low ? null : boltPart(BOLT_OF.get(kind))];
-  return [...don, ...lao, bitePart(kind, low)].filter((p) => p !== null);
+  const o = ownBolt(kind, low) ?? elementBolt(BOLT_OF.get(kind), low);
+  const dan = o ? [o.fly, o.hit] : [];
+  return [meleePart(kind, low), ...dan, ...lao, bitePart(kind, low)].filter((p) => p !== null);
 }
 
 export const partBytes = (p: MonFxPart): number => p.w * p.h * p.count * 4;
@@ -302,14 +420,22 @@ export const facesLeft = (angle: number): boolean => Math.cos(angle) < 0;
 export const uprightScale = (rotation: number, scale: number): number =>
   facesLeft(rotation) ? -scale : scale;
 
-/** Khung bay của đạn sau `elapsed` ms. */
-export const flyFrame = (elapsed: number): number =>
-  Math.floor(Math.max(0, elapsed) / BOLT_ART.flyMs) % BOLT_ART.fly;
+/** Số thứ tự trong texture của khung `f`: bậc Thấp lấy khung giữ lại gần nhất không muộn hơn `f`. */
+function picked(f: number, pick: readonly number[] | undefined): number {
+  if (!pick) return f;
+  let i = pick.length - 1;
+  while (i > 0 && pick[i]! > f) i--;
+  return i;
+}
+
+/** Khung bay của đạn sau `elapsed` ms (lặp). */
+export const flyFrame = (elapsed: number, { fly }: BoltArt = BOLT_ART): number =>
+  picked(Math.floor(Math.max(0, elapsed) / fly.ms) % fly.count, fly.pick);
 
 /** Khung trúng sau `since` ms kể từ lúc trúng; `null` khi đã hết. */
-export function hitFrame(since: number): number | null {
-  const k = Math.floor(Math.max(0, since) / BOLT_ART.hitMs);
-  return k < BOLT_ART.hit ? BOLT_ART.fly + k : null;
+export function hitFrame(since: number, { hit }: BoltArt = BOLT_ART): number | null {
+  const k = Math.floor(Math.max(0, since) / hit.ms);
+  return k < hit.count ? picked(k, hit.pick) : null;
 }
 
 /** Khung đòn gần; giảm chuyển động thì đứng ở khung vung hết tầm. `null` khi đã hết. */
@@ -320,10 +446,5 @@ export function meleeFrame(
 ): number | null {
   const k = Math.floor(Math.max(0, since) / art.ms);
   if (k >= art.count) return null;
-  const f = still ? art.still : k;
-  if (!art.pick) return f;
-  // bậc Thấp: số thứ tự trong texture của khung giữ lại gần nhất, không muộn hơn `f`
-  let i = art.pick.length - 1;
-  while (i > 0 && art.pick[i]! > f) i--;
-  return i;
+  return picked(still ? art.still : k, art.pick);
 }
