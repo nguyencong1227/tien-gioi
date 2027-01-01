@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import {
   AMBUSH_FOES,
   ARENA_MAPS,
+  CLOSED_MAPS,
   BOSSES,
   DUNGEON_MAPS,
   HIDDEN_MAPS,
@@ -178,7 +179,8 @@ export function summonedBy(kind: string): string[] {
 export function mapKinds(
   schedule: readonly { boss: string; mapId: string }[] = WORLD_BOSS_SCHEDULE,
 ): MapKinds[] {
-  const defs = [...MAPS, ...DUNGEON_MAPS, ...ARENA_MAPS, ...HIDDEN_MAPS];
+  // Bản đồ chưa mở cổng (`CLOSED_MAPS`) cũng tính: đóng gói và cân ngân sách TRƯỚC khi mở
+  const defs = [...MAPS, ...CLOSED_MAPS, ...DUNGEON_MAPS, ...ARENA_MAPS, ...HIDDEN_MAPS];
   const out: MapKinds[] = [];
   const seen = new Set<string>();
   for (const d of defs) {

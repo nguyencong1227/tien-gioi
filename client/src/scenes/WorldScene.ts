@@ -16,6 +16,8 @@ import { TranZones } from "../gfx/tran-phap/tran-zones";
 import type { TranLayer } from "../gfx/tran-phap/tran-layer";
 import { DongPhuPanel } from "../dong-phu-ui";
 import { setTranLive } from "../tran-phap-state";
+import { TilePoolLayer } from "../gfx/map-pool/tile-pool";
+import { tilePoolWanted } from "../gfx/map-pool/tile-window";
 import { TranChip, type ChipTran } from "../tran-phap-ui";
 import { LinhThuPanel } from "../linh-thu-ui";
 import {
@@ -544,7 +546,7 @@ import {
   type MonAnimState,
 } from "../gfx/anim/mon-anim";
 import {
-  MONSTER_ATLAS_PACKS,
+  ALL_ATLAS_PACKS,
   loadMonsterAtlas,
   monAtlasKey,
   packOfKind,
@@ -995,7 +997,10 @@ export class WorldScene extends Phaser.Scene {
    */
   private visualMap?: VisualMap;
   private visualMapId = "";
-  visualLayers: Phaser.Tilemaps.TilemapLayer[] = [];
+  visualLayers: (Phaser.Tilemaps.TilemapLayer | TilePoolLayer)[] = [];
+  /** Các lớp ô CẮT MẢNH (bản thử `?tilepool=1`, chỉ bản đồ > 192x168; mặc định tắt, mọi bản đồ hiện có dùng lớp đầy đủ): cảnh cuộn chúng mỗi khung trong `stepTilePool`. */
+  private tilePools: TilePoolLayer[] = [];
+  private tilePoolPrefilled = false;
   private visualTilemaps: Phaser.Tilemaps.Tilemap[] = [];
   /** Nền tự nhiên (mục 100, `?diahinh=1` tới khi được duyệt): các mảnh vẽ bằng mã phủ trên lớp ô nền; công khai cho script chụp. */
   ground?: GroundLayer;
@@ -1839,6 +1844,19 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Huỷ ba lớp hình Tiled (nếu có). */
+  /** Lớp ô cắt mảnh mỗi khung (không có thì thoát ngay): lần đầu nạp hết mảnh quanh khung nhìn, sau đó cuộn theo ngân sách chung cho ba lớp. */
+  private stepTilePool(): void {
+    if (this.tilePools.length === 0) return;
+    const view = this.cameras.main.worldView;
+    if (!this.tilePoolPrefilled) {
+      this.tilePoolPrefilled = true;
+      for (const p of this.tilePools) p.prefill(view);
+      return;
+    }
+    const share = 1 / this.tilePools.length;
+    for (const p of this.tilePools) p.step(view, share);
+  }
+
   private destroyTiledVisual() {
     this.groundSeq++;
     this.ground?.destroy();
@@ -1862,6 +1880,8 @@ export class WorldScene extends Phaser.Scene {
     this.sceneryFx = null; // hiệu ứng thêm thuộc bản đồ vừa gỡ
     this.visualLayers = [];
     this.visualTilemaps = [];
+    this.tilePools = [];
+    this.tilePoolPrefilled = false;
     this.visualTrees = [];
   }
 
@@ -2080,7 +2100,22 @@ export class WorldScene extends Phaser.Scene {
     const key = visualTextureKey(mapArtId(id));
     if (!this.textures.exists(key)) return false;
     const ts = vm.tileset;
+    // Bản đồ rất lớn (> 192x168 ô) VÀ `?tilepool=1`: lớp cắt mảnh (heap cố định thay vì tỉ lệ với số ô); mọi bản đồ hiện có (<= 128x128) và mọi lần không có cờ đi đường đầy đủ bên dưới
+    const pooled = tilePoolWanted(window.location.search, vm.width, vm.height);
     const mk = (data: Uint16Array, depth: number) => {
+      if (pooled) {
+        const pool = new TilePoolLayer(
+          this,
+          { key, margin: ts.margin, spacing: ts.spacing, firstgid: ts.firstgid },
+          data,
+          vm.width,
+          vm.height,
+          { depth, tile: TILE, vtile: VISUAL_TILE },
+        );
+        this.tilePools.push(pool);
+        this.visualLayers.push(pool);
+        return true;
+      }
       const tm = this.make.tilemap({
         data: visualRows(data, vm.width, vm.height),
         tileWidth: VISUAL_TILE,
@@ -4052,6 +4087,7 @@ export class WorldScene extends Phaser.Scene {
    * Mỗi gói một lần xin tại một thời điểm; lỗi thì lần quái thuộc gói sinh sau xin lại (tối đa 3 lần mỗi gói, `packs.ts` cũng giới hạn số lần tải); đã có texture thì thôi.
    */
   private wantMonsterPack(pack: MonsterAtlasPack) {
+    if (pack.lowOnly && motionTierAllowed(getQuality().tier)) return; // bậc khác vẽ bằng gói nhiều khung
     const tries = this.monPackTries.get(pack.name) ?? 0;
     if (this.monPackAsking.has(pack.name) || tries >= 3 || this.textures.exists(pack.key)) return;
     this.monPackAsking.add(pack.name);
@@ -4083,6 +4119,7 @@ export class WorldScene extends Phaser.Scene {
         const frame = `mon-${kind}`;
         if (!this.textures.get(pack.key).has(frame)) continue;
         e.sprite.setTexture(pack.key, frame);
+        this.resetMonTint(e); // hình riêng thay hình mượn: bỏ màu nhuộm
         e.monAnimState = undefined; // `updateMonsterAnim` phát lại hoạt ảnh (đã dựng lại từ khung riêng) ở lần cập nhật kế
       }
     });
@@ -4092,13 +4129,13 @@ export class WorldScene extends Phaser.Scene {
    * Gỡ atlas quái KHÔNG còn cần ở bản đồ hiện tại, cùng luật với gói nhiều khung (`releaseMotionPacks`): bộ nhớ hình tính theo BẢN ĐỒ, không cộng dồn mọi bản đồ đã đi qua. Gọi SAU `clearEntities`.
    * Gói còn cần (bản đồ khai, hoặc đang có quái thuộc gói, kể cả xác đang gục) được giữ. Trả số gói đã gỡ texture.
    */
-  public releaseMonsterPacks(list: readonly MonsterAtlasPack[] = MONSTER_ATLAS_PACKS): number {
+  public releaseMonsterPacks(list: readonly MonsterAtlasPack[] = ALL_ATLAS_PACKS): number {
     let n = 0;
     for (const pack of motionPacksToRelease(list, this.map.def.id, this.liveMonsterKinds())) {
       this.monPackAsking.delete(pack.name);
       this.monPackTries.delete(pack.name); // quay lại thì được xin từ đầu
       packs().release(pack.packId);
-      if (releaseMonsterAtlas(this.anims, this.textures, ATLAS_KEY, pack)) n++;
+      if (releaseMonsterAtlas(this, pack, ATLAS_KEY)) n++;
     }
     return n;
   }
@@ -4213,12 +4250,12 @@ export class WorldScene extends Phaser.Scene {
     e.motion = undefined;
     e.motionFrame = undefined;
     e.monAnimState = undefined; // `updateMonsterAnim` phát lại hoạt ảnh cũ ở lần cập nhật kế
-    this.resetMonTint(e); // về hình mượn: nhuộm lại
     const kind = e.monKind;
     if (kind) {
       const frame = `mon-${kind}`;
       e.sprite.setTexture(monAtlasKey(this.textures, ATLAS_KEY, kind, frame), frame);
     }
+    this.resetMonTint(e); // sau khi đổi texture: về hình mượn thì nhuộm lại
   }
 
   /** Bậc đồ hoạ đổi: xuống Thấp thì mọi quái nhiều khung về đường cũ; lên lại thì quái đang sống có manifest đi đường mới. */
@@ -4227,6 +4264,12 @@ export class WorldScene extends Phaser.Scene {
     for (const [id, e] of this.monsters) {
       if (allowed) this.attachMotion(e, id);
       else this.detachMotion(e);
+    }
+    if (allowed) return;
+    // vừa xuống Thấp: gói khung tĩnh chưa được xin lúc vào bản đồ (loài sinh ra sau tự xin lúc hiện)
+    for (const kind of this.liveMonsterKinds()) {
+      const pack = packOfKind(kind);
+      if (pack) this.wantMonsterPack(pack);
     }
   }
 
@@ -4938,6 +4981,7 @@ export class WorldScene extends Phaser.Scene {
     this.syncMonsters(k);
     this.stepOcclusion(deltaMs);
     this.stepScenery();
+    this.stepTilePool();
     this.ground?.step();
     this.ground?.stepWaves(this.time.now, wavesWanted(window.location.search, getQuality()));
     this.dungeonGate?.step(this.predX, this.predY, this.time.now, getQuality().reducedMotion);
@@ -6757,9 +6801,12 @@ export class WorldScene extends Phaser.Scene {
       .setAlpha(Math.min(1, 0.35 + 0.65 * Math.min(1, a.frac * 3)) * (0.75 + 0.25 * pulse));
   }
 
-  /** Trả màu của sprite quái về MÀU GỐC của nó: quái mượn hình có `art.tint` thì nhuộm lại màu đó, còn lại bỏ nhuộm. Quái đang vẽ bằng gói nhiều khung có hình RIÊNG đúng màu nên không nhuộm. */
+  /** Trả màu của sprite quái về MÀU GỐC của nó: quái mượn hình có `art.tint` thì nhuộm lại màu đó, còn lại bỏ nhuộm. Quái đang vẽ bằng gói (nhiều khung, hoặc khung tĩnh của bậc Thấp) có hình RIÊNG đúng màu nên không nhuộm. */
   private resetMonTint(e: Entity): void {
-    const tint = e.monKind && !e.motion ? MONSTER_BY_ID[e.monKind]?.art?.tint : undefined;
+    const tint =
+      e.monKind && !e.motion && e.sprite.texture.key === ATLAS_KEY
+        ? MONSTER_BY_ID[e.monKind]?.art?.tint
+        : undefined;
     if (tint === undefined) e.sprite.clearTint();
     else e.sprite.setTint(tint);
   }
