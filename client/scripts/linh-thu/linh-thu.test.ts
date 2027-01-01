@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
-import { DONG_TAC, HUONG, KHUNG, LINH_THU, ve, veTrung } from "./linh-thu.mjs";
+import { DONG_TAC, HUONG, KHUNG, LINH_THU, MOI_LOAI, ve, veTrung } from "./linh-thu.mjs";
 
 interface Mat {
   w: number;
@@ -9,7 +9,7 @@ interface Mat {
   rgb(x: number, y: number): number;
 }
 const DT = DONG_TAC as Record<string, number>;
-const CON = LINH_THU as { id: string; the: string; vien: number }[];
+const CON = MOI_LOAI as { id: string; the: string; vien: number }[];
 const diem = (s: Mat) =>
   Array.from({ length: s.w * s.h }, (_, i) => {
     const [x, y] = [i % s.w, Math.floor(i / s.w)];
@@ -21,11 +21,14 @@ const moi = (id: string, xet: (s: Mat, ten: string) => void) => {
       for (let i = 0; i < DT[dt]!; i++) xet(ve(id, dt, h, i), `${dt} ${h} ${i}`);
 };
 
-describe("sáu linh thú đợt đầu (#3504)", () => {
-  it("sáu con, id và mã thẻ không trùng", () => {
-    expect(CON).toHaveLength(6);
-    expect(new Set(CON.map((c) => c.id)).size).toBe(6);
-    expect(new Set(CON.map((c) => c.the)).size).toBe(6);
+describe("mười tám linh thú (#3504, mục 132.3)", () => {
+  it("mười tám con, id và mã thẻ không trùng; sáu con đầu là sáu con đã duyệt", () => {
+    expect(CON).toHaveLength(18);
+    expect(new Set(CON.map((c) => c.id)).size).toBe(18);
+    expect(CON.map((c) => c.the)).toEqual(
+      CON.map((_, i) => `LT-${String(i + 1).padStart(2, "0")}`),
+    );
+    expect(LINH_THU).toEqual(MOI_LOAI.slice(0, 6));
   });
 
   it.each(CON)("$id: mọi khung đặc hẳn, không chạm mép khung, có dây đỏ", ({ id }) => {
@@ -68,6 +71,6 @@ describe("sáu linh thú đợt đầu (#3504)", () => {
   });
 
   it("mỗi con một quả trứng khác nhau", () => {
-    expect(new Set(CON.map((c) => diem(veTrung(c.id)).join())).size).toBe(6);
+    expect(new Set(CON.map((c) => diem(veTrung(c.id)).join())).size).toBe(18);
   });
 });

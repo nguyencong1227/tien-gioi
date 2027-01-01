@@ -82,11 +82,11 @@ export const MOTION = motionRegistry(MOTION_PACKS);
  * không cộng dồn mọi bản đồ: bậc Vừa cộng dồn 84 MB > 80 MB, theo bản đồ ~49 MB; `docs/BAO_CAO_BO_NHO_QUAI_NHIEU_KHUNG.md`). Còn cần = bản đồ hiện tại khai gói đó (`pack.maps`), hoặc đang có quái thuộc gói
  * (vd trùm thế giới từ bản đồ khác tới). Texture nạp theo GÓI nên cả gói đi cùng nhau.
  */
-export function motionPacksToRelease(
-  packs: readonly MotionPack[],
+export function motionPacksToRelease<P extends Pick<MotionPack, "maps" | "kinds">>(
+  packs: readonly P[],
   mapId: string,
   liveKinds: ReadonlySet<string>,
-): MotionPack[] {
+): P[] {
   return packs.filter((p) => !p.maps.includes(mapId) && !p.kinds.some((k) => liveKinds.has(k)));
 }
 

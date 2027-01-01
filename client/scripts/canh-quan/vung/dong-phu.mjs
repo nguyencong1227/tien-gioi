@@ -1,5 +1,5 @@
 // Động phủ (QUYET_DINH_M3 mục 121 B3, #3496): phòng riêng một người, khoét trong lòng núi. Nền phòng, bốn luống linh dược (trống / mọc / chín), rương cất đồ, đài bế quan và đồ bày.
-// CHỜ người dùng duyệt: game chưa đọc, không tờ nào vào `client/public/`.
+// Người dùng đã duyệt (KC-42, KC-43, mục 132). Bảng Động phủ trong game đọc hai tờ do `dong-goi-dong-phu.mjs` xuất.
 // Cỡ theo px nhìn (ô 16), game phóng x2; mọi điểm ảnh đặc hẳn. Ánh ngọc và hào quang là nét sáng đặc, không phải lớp mờ.
 import { bam, tong, Tranh, tron } from "../net.mjs";
 import { phan, vo } from "./u-hung-linh.mjs";
@@ -495,10 +495,10 @@ export const BAY = [
   ["den_ngoc", 8, 11],
   ["den_ngoc", 11, 11],
 ];
-/** Cảnh cả phòng (px nhìn): `tt` = trạng thái bốn luống, `beQuan` = khung đài bế quan (0 để không), `mo` = rương mở. */
+/** Cảnh cả phòng (px nhìn): `tt` = trạng thái bốn luống (`null` = không vẽ luống), `beQuan` = khung đài bế quan (0 để không), `mo` = rương mở. */
 export function canhPhong({ tt = [0, 1, 2, 2], beQuan = 0, mo = 0, them = [] } = {}) {
   const { s } = nenPhong();
-  const vat = BAY.map(([slug, x, y, i]) => {
+  const vat = BAY.filter(([slug]) => tt || slug !== "luong").map(([slug, x, y, i]) => {
     const d =
       slug === "luong" ? tt[i] : slug === "dai_be_quan" ? beQuan : slug === "ruong" ? mo : 0;
     const h = HINH[slug].ve(i ?? 0, d).s;

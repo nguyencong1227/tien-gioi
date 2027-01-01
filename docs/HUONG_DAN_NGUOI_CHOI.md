@@ -208,6 +208,8 @@ Bạn tích **tu vi** để lên bậc. Thanh đầy thì tới bước **Đột
 
 Bấm **Z** để đả tọa: khí huyết và linh lực hồi nhanh, đồng thời tu vi tự tăng. **Động thân (bất kỳ hành động nào) sẽ ngắt nhịp hồi phục — phải ngồi lại để tiếp tục hồi nhanh.** Lưu ý: số giây bạn đã ngồi **không mất** — nếu một nhiệm vụ đòi ngồi đả tọa, thời gian đã ngồi vẫn được đếm và ngồi tiếp sẽ cộng dồn, không phải ngồi lại từ đầu. Đả tọa chậm hơn săn quái cùng cấp — dùng nó để nghỉ, hồi phục và cày tu vi khi không có quái.
 
+**Tốc độ hồi phục:** dưới Luyện Khí tầng 5, đả tọa hồi 6 % khí huyết và 10 % linh lực mỗi giây, trong trấn hồi 8 % khí huyết mỗi giây. **Từ Luyện Khí tầng 5:** đả tọa hồi 5 % khí huyết, 5 % linh lực, chỉ sau **8 giây** không giao chiến (vẫn ngồi và tích tu vi được ngay); đứng trong trấn hồi 2 % khí huyết, chỉ sau **10 giây**. Giao chiến là đánh trúng quái / người hoặc bị đánh; màn hình ghi còn bao lâu nữa. Đan dược hồi như cũ.
+
 ### Đột phá cảnh giới lớn
 
 Khi ở **tầng cuối** của một cảnh giới và thanh tu vi **đầy**, bấm **V** để thử đột phá lên cảnh giới kế. Đột phá **có thể thất bại**: thất bại mất **30% tu vi** đã tích, nhưng không mất cảnh giới. Xác suất thành công giảm dần theo cảnh giới (xấp xỉ):
@@ -523,6 +525,7 @@ Chi tiết thiết kế: [docs/THIET_KE_LUA_CHON_CUOI.md](THIET_KE_LUA_CHON_CUOI
 - **Khi nào gặp:** **ở ngoài hoang** (không trong trấn / khu an toàn) và **rảnh** (không đang đánh, trong bí cảnh, thách đấu, bị chặn đường…) — **không cần đang đi bộ**. Cứ mỗi **30 phút THỜI GIAN CHƠI** (không phải thời gian thật — **đăng nhập lại không rút ngắn** hồi) máy chủ xét; **nếu đến hạn mà bạn đang bận thì xét lại sau 30 giây**; gặp rồi thì chờ thêm 30 phút mới gặp lại, và mỗi sự kiện còn có hồi riêng (60–120 phút thời gian chơi).
 - **Hộp kỳ ngộ:** hiện trong **60 giây**, **không khoá** bạn — vẫn di chuyển và đánh được; hết giờ, bị đánh, hoặc chết thì hộp đóng. Bấm một lựa chọn, hoặc **Để sau** để bỏ.
 - **Lựa chọn:** có loại cho thẳng **tu vi / Linh thạch / vật phẩm**; có loại mở một **trận đánh một-một** với một con quái riêng sinh ra cạnh bạn (chỉ bạn đánh được nó, nó chỉ nhắm bạn). Trận có đồng hồ **2 phút**: **thắng** thì nhận phần thưởng đầy đủ của lựa chọn; **thua / bỏ chạy / hết giờ** thì nhận **kết cục thua** của lựa chọn (thường ít hoặc không thưởng) — **máu và đồ giữ nguyên, KHÔNG mất gì, KHÔNG mất kiếp**. Chỉ khi đang đánh mà **sắp chết**, đòn chí tử sẽ **giữ bạn ở 30% máu + hộ thể ngắn** rồi mới kết thúc trận.
+- **Thương thế:** vài kết cục xấu làm bạn **suy yếu** tối đa 10 phút chơi: sát thương gây lên quái giảm **20%** (thách đấu không bị giảm). Thoát game không làm thời gian này trôi; sang kiếp mới thì hết.
 - **Giới hạn thưởng:** mỗi sự kiện tối đa **+2% thanh tu vi**, **20 Linh thạch**; tổng Linh thạch từ kỳ ngộ **100 mỗi ngày** (ngày tính theo giờ Việt Nam).
 - Chỉ có khi cờ `KY_NGO` bật. **Đoạt xá** là một biến thể dùng chung khung này, chỉ xuất hiện khi cờ `DOAT_XA` bật (độc lập với kỳ ngộ — hai cờ bật riêng rẽ).
 
@@ -559,7 +562,7 @@ Chi tiết thiết kế: [docs/THIET_KE_LUA_CHON_CUOI.md](THIET_KE_LUA_CHON_CUOI
 - **Là gì:** đặt một trận bàn ngoài trời để tăng phúc cho nhóm.
 - **Ba trận:** **Tụ Linh Trận** (+5% tu vi), **Hộ Trận** (giảm tối đa 10% sát thương từ quái), **Khốn Trận** (làm chậm quái tối đa 30%); bán kính vùng tròn 88 px, hết hạn sau **10 phút**. Chỉ **Khốn Trận** là **không làm chậm được trùm**; **Hộ Trận** (giảm sát thương) và **Tụ Linh** (cộng tu vi) vẫn tác dụng với trùm.
 - **Trận bàn:** **chế ở Bàn phù** (cần nguyên liệu + Linh thạch); **không rơi từ quái, không bán được**.
-- **Đặt:** mở **túi**, chọn một **trận bàn**, bấm **Đặt trận** — mỗi người chỉ giữ **một trận** (đặt trận mới thì trận cũ **mất, kèm trận bàn đã tiêu**); trận **biến khi máy chủ khởi động lại hoặc phòng đóng**. **Chưa vẽ vòng trận** trên màn hình. **Không đặt** trong trấn, bí cảnh / đấu trường / tháp, quá gần cổng dịch chuyển, khi đang thách đấu hoặc bị chặn đường.
+- **Đặt:** mở **túi**, chọn một **trận bàn**, bấm **Đặt trận** — mỗi người chỉ giữ **một trận** (đặt trận mới thì trận cũ **mất, kèm trận bàn đã tiêu**); trận **biến khi máy chủ khởi động lại hoặc phòng đóng**. Trận hiện thành **hình vẽ trên mặt đất**, mỗi loại một hình; còn khoảng **8 giây** thì nhấp nháy báo sắp hết hạn. **Không đặt** trong trấn, bí cảnh / đấu trường / tháp, quá gần cổng dịch chuyển, khi đang thách đấu hoặc bị chặn đường.
 - **Ai hưởng:** **Tụ Linh Trận** (+tu vi) và **Hộ Trận** (giảm sát thương) chỉ tác dụng cho **chủ trận, đồng đội và đồng môn**; **Khốn Trận** (giảm tốc) thì **làm chậm mọi quái thường trong vùng** cho tất cả ai đứng gần.
 - Chỉ có khi cờ `TRAN_PHAP` bật.
 

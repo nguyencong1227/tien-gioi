@@ -134,6 +134,12 @@ export function checkTowerOpen(i: {
   return { ok: true };
 }
 
+function gmTowerCheck(w: World, me: string, floor: number): TowerOpenCheck {
+  if (memberOf(w, me, floor).inRun) return { ok: false, reason: "busy" };
+  if (w.hub.runs.size >= MAX_DUNGEON_RUNS) return { ok: false, reason: "runs_full" };
+  return { ok: true };
+}
+
 /** Câu báo người chơi cho từng lý do không mở được. */
 export function towerOpenFailMessage(reason: TowerOpenFail, who?: string): string {
   const name = who ?? "Một đồng đội";
@@ -182,20 +188,27 @@ function memberOf(w: World, key: string, floor: number): TowerMemberCheck {
  * `towerEnter { npcId, floor }`: đội trưởng đứng gần Thủ Môn Vô Nhai chọn tầng. Kiểm LẠI mọi điều kiện (`checkTowerOpen`), lập run `gathering` có `Run.tower`, `Run.entryMapId` = bản đồ của
  * NPC (chỗ vào và chỗ về), rồi nhờ phòng tạo phòng tạm (`w.onDungeonOpen`, y hệt bí cảnh) và mời cả đội. Trả run vừa lập hoặc `null` nếu từ chối (đã báo người chơi bằng toast).
  */
-export function openTower(w: World, sid: string, raw: unknown): Run | null {
+export function openTower(w: World, sid: string, raw: unknown, gm = false): Run | null {
   const msg = parseTowerEnter(raw);
   if (!msg) return null; // tin rác: im lặng (đã tính vào hạn mức tin nhắn)
   // Chỉ NPC trong `TOWER_NPCS` (dữ liệu của E): bảng rỗng thì tháp chưa mở cho ai
-  const near = TOWER_NPCS.includes(msg.npcId) ? nearNpc(w, sid, msg.npcId) : null;
+  // GM (mục 141): không cần đứng cạnh Thủ Môn, đi một mình, bỏ qua cảnh giới / tầng đã mở
+  const near = TOWER_NPCS.includes(msg.npcId)
+    ? gm
+      ? w.ready(sid)
+      : nearNpc(w, sid, msg.npcId)
+    : null;
   if (!near) return toastNull(w, sid, "Phải đứng gần Thủ Môn Vô Nhai mới vào được tháp.");
   const me = keyOfName(near.p.name);
-  const { keys, isLeader } = partyOf(w, me);
-  const check = checkTowerOpen({
-    isLeader,
-    members: keys.map((k) => memberOf(w, k, msg.floor)),
-    runsOpen: w.hub.runs.size,
-    cooldownLeftMs: w.hub.runs.cooldownLeft(me, w.now),
-  });
+  const { keys, isLeader } = gm ? { keys: [me], isLeader: true } : partyOf(w, me);
+  const check = gm
+    ? gmTowerCheck(w, me, msg.floor)
+    : checkTowerOpen({
+        isLeader,
+        members: keys.map((k) => memberOf(w, k, msg.floor)),
+        runsOpen: w.hub.runs.size,
+        cooldownLeftMs: w.hub.runs.cooldownLeft(me, w.now),
+      });
   if (!check.ok) return toastNull(w, sid, towerOpenFailMessage(check.reason, check.who));
 
   const members = new Map<string, { key: string; name: string; status: "invited" }>();
