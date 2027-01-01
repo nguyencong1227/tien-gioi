@@ -52,21 +52,20 @@ describe.each([HAC_PHONG_RONG, AM_SUONG_RONG])(
   },
 );
 
-it("Khe Gió Hú: vách ghép cụm hai, ba mảnh sát nhau so le một ô; cụm trên dưới hở ít nhất hai ô; cả hai bên đường đều có", () => {
-  const vach = xepDo(HAC_PHONG_RONG)
-    .do.filter(([t]) => t.startsWith("vach_"))
-    .map(([t, , [x, y]]) => ({ x, y, r: LOAI[t].chan[0]![1] }));
-  expect(vach.length).toBeGreaterThan(14);
-  for (const a of vach) {
-    const khac = vach.filter((b) => b !== a);
-    const ke = khac.filter((b) => Math.abs(a.x - b.x) === (a.r + b.r) / 2 && Math.abs(a.y - b.y) === 1); // prettier-ignore
-    expect(ke.length, `${a.x},${a.y}`).toBeGreaterThanOrEqual(1);
-    for (const b of khac)
-      if (Math.abs(a.x - b.x) < (a.r + b.r) / 2) expect(Math.abs(a.y - b.y)).toBeGreaterThanOrEqual(5); // prettier-ignore
+it("Khe Gió Hú: mỗi sườn là một dải liền không hở, hai bên đường đều có; quanh sườn không còn đá cuội", () => {
+  const khe = xepDo(HAC_PHONG_RONG).do.filter(([t]) => t.startsWith("khe_"));
+  const suon = Map.groupBy(khe, ([, , [x]]) => x);
+  expect([...suon.keys()].sort()).toEqual([150, 171, 184]); // đường chạy ở cột 155 tới 163
+  const g = luoiGame(HAC_PHONG_RONG);
+  for (const [x, ds] of suon) {
+    expect([ds[0]![0], ds.at(-1)![0]]).toEqual(["khe_3", "khe_1"]);
+    for (const [k, [ten, , [, y]]] of ds.entries()) {
+      if (k) expect(ds[k - 1]![2][1] - y).toBe(LOAI[ten].chan[0]![2]);
+      for (let b = -9; b < 2; b++)
+        for (let a = -6; a < 6; a++)
+          expect(g[(y + b) * 192 + x + a], `${x + a},${y + b}`).not.toBe(T.Rock);
+    }
   }
-  // đường qua khe chạy ở cột 157 tới 163
-  expect(vach.filter((v) => v.x < 158).length).toBeGreaterThanOrEqual(6);
-  expect(vach.filter((v) => v.x > 164 && v.x < 178).length).toBeGreaterThanOrEqual(6);
 });
 
 it("chừa cây: quanh chân mọi món một ô, phía trước hai ô", () => {
@@ -135,10 +134,10 @@ describe("Hắc Phong: đồ cảnh đặt đúng chỗ (mục 144)", () => {
   beforeAll(() => void adoptTiledMapFiles());
   const bc = BO_CUC.find((b) => b.map === "hac_phong")!;
 
-  it("bộ kiểm bắt được lau sậy lên cạn và vách gió xuống nước", () => {
+  it("bộ kiểm bắt được lau sậy lên cạn và sườn khe xuống nước", () => {
     const lau = bc.ngoai!.find(([t]) => t === "kc_lau_say")!;
-    const vach = bc.ngoai!.find(([t]) => t === "kc_vach_4")!;
-    const sai = { ...bc, ngoai: [["kc_lau_say", vach[1], vach[2]], ["kc_vach_4", lau[1], lau[2]]] as Do[] }; // prettier-ignore
+    const vach = bc.ngoai!.find(([t]) => t === "kc_khe_3")!;
+    const sai = { ...bc, ngoai: [["kc_lau_say", vach[1], vach[2]], ["kc_khe_3", lau[1], lau[2]]] as Do[] }; // prettier-ignore
     const loi = kiemBoCuc(sai).filter((l) => l.includes("nước"));
     expect(loi).toEqual([
       expect.stringContaining("không ở dưới nước"),

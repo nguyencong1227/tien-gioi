@@ -45,7 +45,7 @@ const RONG = Object.fromEntries(
 const tenRong = (...nen: string[]) =>
   Object.entries(LOAI_RONG).flatMap(([ten, l]) => (nen.includes(l.nen) ? [`kc_${ten}`] : []));
 /** Đứng dưới nước; dựa vào vách hoặc đứng lẫn trong đá. */
-export const DUOI_NUOC: readonly string[] = tenRong("nuoc");
+export const DUOI_NUOC: readonly string[] = tenRong("nuoc", "bo");
 export const LAN_DA: readonly string[] = tenRong("da", "moi");
 export const LOAI: Readonly<Record<string, Loai>> = {
   ...GIAO,

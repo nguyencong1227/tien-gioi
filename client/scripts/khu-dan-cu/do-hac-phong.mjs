@@ -266,6 +266,118 @@ export function vachGio(rong = 3, hat = 1) {
   return vien(t, MUC);
 }
 
+/** Sườn khe: rộng 8 ô, dựng từ bản đồ độ cao rồi cắt thành ba khúc 8 ô (1 đầu bắc, 2 giữa, 3 đầu nam có vách cao). Khúc giữa lặp lại được vì hoa văn tuần hoàn theo đúng bề dài khúc. */
+export const KHUC_KHE = 8;
+const caSuon = () => {
+  const L = KHUC_KHE * O;
+  const t = to(L + 14, L * 3 + 6);
+  const y = t.h - 3;
+  const CAO = 46; // đỉnh cao gần ba ô
+  const TAU = (PI * 2) / L;
+  const song = (q, n, pha) => sin(q * TAU * n + pha);
+  // ba bậc đá: mỗi bậc một đường mép trái, phải uốn theo chiều dọc; hai đầu bo tròn
+  const bac = [
+    { z: 20, mep: 4, lan: [5, 2.4] },
+    { z: 34, mep: 17, lan: [6, 3] },
+    { z: CAO, mep: 32, lan: [6, 3] },
+  ];
+  // tầng đỉnh ngắt thành mỏm: khúc nào cũng có hai khe lõm [tâm theo chiều dọc, nửa bề dài]
+  const lom = [[30, 9], [92, 13]]; // prettier-ignore
+  const dau = CAO + 4; // mép bắc của chân, chừa chỗ cho đỉnh nhô lên
+  const caoO = (p, q) => {
+    let z = 0;
+    for (const [i, b] of bac.entries()) {
+      const rang = (bam(((q + L * 8) % L) >> 2, i, 31) - 0.5) * 2.4;
+      const tr = 5 + b.mep + b.lan[0] * song(q, 1, i * 2) + b.lan[1] * song(q, 3, i * 3 + 1) + rang;
+      const ph = t.w - 6 - b.mep - b.lan[0] * song(q, 1, i * 2.6 + 1) - b.lan[1] * song(q, 2, i * 1.7) - rang; // prettier-ignore
+      const r = 24 - i * 3;
+      const bo = (k) => (k < r ? r - Math.sqrt(max(0, r * r - (r - k) ** 2)) : 0);
+      const [bac0, nam] = [q - dau - b.mep * 0.8 - 3 * sin(p * 0.12), y - b.mep * 0.3 - 2.5 - 2.5 * sin(p * 0.1 + i * 2) - q]; // prettier-ignore
+      const g = (((q + sin(p * 0.13) * 6) % L) + L) % L;
+      if (i === 2 && lom.some(([c, d]) => abs(g - c) < d)) continue;
+      if (bac0 < 0 || nam < 0) continue;
+      const o = max(bo(bac0), bo(nam) * 0.5);
+      if (p >= tr + o && p <= ph - o) z = b.z;
+    }
+    return z;
+  };
+  // tấm đá nứt: điểm gieo trên lưới 26 điểm, tuần hoàn theo chiều dọc
+  const G = L / 5;
+  const tam = (p, q) => {
+    let [a, b, ma] = [1e9, 1e9, 0];
+    const [u, w] = [floor(p / G), floor(q / G)];
+    for (let j = w - 1; j <= w + 1; j++)
+      for (let i = u - 1; i <= u + 1; i++) {
+        const m = ((j % 5) + 5) % 5;
+        const d = hypot((i + bam(i, m, 32)) * G - p, ((j + bam(i, m, 33)) * G - q) * 1.4);
+        if (d < a) [a, b, ma] = [d, a, bam(i, m, 34)];
+        else if (d < b) b = d;
+      }
+    return [b - a, ma];
+  };
+  const vong = (q) => ((q % L) + L) % L;
+  for (let p = 1; p < t.w - 1; p++)
+    for (let q = 0; q <= y; q++) {
+      const z = caoO(p, q);
+      if (!z) continue;
+      const g = vong(q);
+      const [nut, ma] = tam(p, g);
+      let m =
+        2.2 +
+        (z / CAO) * 1.1 +
+        (ma - 0.5) * 0.45 +
+        (bam(p >> 1, g >> 1, 35) - 0.5) * 0.45 +
+        sin(p * 0.05 + song(q, 2, 1)) * 0.35;
+      if (nut < 1.3 && bam(p >> 3, g >> 3, 42) < 0.62) m -= 1.2;
+      else if (nut > 1.3 && nut < 2.6 && bam(p >> 3, g >> 3, 42) < 0.5) m += 0.5;
+      // mép tây, bắc đón sáng; mép đông khuất
+      if (caoO(p - 1, q) < z || caoO(p, q - 1) < z) m = 4.3;
+      else if (caoO(p + 2, q) < z) m = 1.3;
+      else if (caoO(p - 3, q) > z) m -= 1.1; // bóng của bậc trên đổ sang đông
+      t.px(p, q - z, chon(DA, m));
+      const duoi = caoO(p, q + 1);
+      // mặt đứng quay về nam: lớp đá gió mài, gờ trên sáng
+      for (let k = 0; k < z - duoi; k++) {
+        const c = z - k + sin(p * 0.08 + 1) * 2.6;
+        const l = floor(c / 6);
+        let n =
+          2.3 -
+          k * 0.018 +
+          (bam(l, p >> 4, 36) - 0.5) * 1.3 +
+          (bam(p >> 1, k >> 1, 37) - 0.5) * 0.5;
+        if (c - l * 6 < 1.1) n -= 1.1;
+        if (bam(p >> 1, 5, 38) < 0.07 && k > 2) n -= 1.2;
+        t.px(p, q - z + k + 1, chon(DA, k < 2 ? 4.5 - k : n));
+      }
+    }
+  for (let k = 0; k < 15; k++) {
+    if (bam(k, 3, 39) < 0.3) continue;
+    const r = 2.6 + bam(k, 3, 40) * 3;
+    daLo(t, [[min(t.w - r * 1.3 - 12, max(r * 1.3 + 10, k * 9 + bam(k, 3, 41) * 6)), r]], y);
+  }
+  // cỏ bám mặt bậc, tuần hoàn như hoa văn đá
+  for (let k = 0; k < 3; k++)
+    for (let i = 0; i < 13; i++) {
+      const [p, q] = [floor(bam(i, 1, 43) * (t.w - 24)) + 12, floor(bam(i, 2, 43) * L) + k * L];
+      for (let e = -4; e <= 4; e++) {
+        const cao = floor(bam(e + 9, i, 44) * 4) + (abs(e) < 3 ? 1 : 0);
+        for (let j = 0; j < cao; j++) if (t.dac(p + e, q - j) && t.dac(p + e, q + 2)) t.px(p + e, q - j, REU[j === cao - 1 ? 2 : 1]); // prettier-ignore
+      }
+    }
+  return vien(t, MUC);
+};
+let suon;
+export function vachKhe(khuc = 1) {
+  suon ??= caSuon();
+  const L = KHUC_KHE * O;
+  const cuoi = suon.h - (3 - khuc) * L;
+  const dau = khuc === 1 ? 0 : cuoi - L;
+  const t = to(suon.w, cuoi - dau);
+  for (let q = dau; q < cuoi; q++)
+    for (let p = 0; p < t.w; p++) if (suon.dac(p, q)) t.px(p, q - dau, suon.mau(p, q));
+  return t;
+}
+
 /** Đá hú: vòm đá gió khoét thủng hai lỗ, thân nghiêng theo chiều gió, hơi trắng luồn qua. */
 export function daHu(hat = 1) {
   const t = to(74, 68);
@@ -520,11 +632,11 @@ export function tungCo() {
   tan(52, y - 68, 21, 9);
   // cọc chống
   for (const [a, b] of [
-    [70, y - 52],
-    [96, y - 64],
+    [72, y - 56],
+    [98, y - 69],
   ]) {
-    t.khoi([[a + 6, y, 1.9, a, b, 1.7]], go, { day: 2 });
-    t.khoi([[a - 8, b + 5, 1.6, a + 8, b + 2, 1.6]], go, { day: 2 });
+    t.khoi([[a + 5, y, 2.3, a, b, 2]], go, { day: 2 });
+    vui(t, a, a + 5, y, 5, DAT, 2);
   }
   t.khoi(
     than.slice(1).map((b, i) => [...than[i], ...b]),

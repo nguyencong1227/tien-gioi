@@ -18,7 +18,7 @@ const DUONG: readonly (readonly Diem[])[] = [
   [[142, 102], [154, 105], [168, 110], [176, 120], [176, 132]],
   // đường đá xuyên đầm, qua hai gò
   [[141, 111], [147, 120], [151, 128], [157, 133], [165, 141], [172, 136], [176, 132]],
-  [[96, 134], [97, 148], [110, 155], [124, 154], [136, 156]],
+  [[96, 134], [97, 148], [110, 155], [124, 154], [136, 156], [146, 155]],
   [[34, 131], [37, 144], [50, 152], [66, 150], [80, 153], [97, 148]],
 ]; // prettier-ignore
 /** Suối từ hồ đông nam cũ chảy xuống Đầm Mãng. */
@@ -78,6 +78,7 @@ function o(x: number, y: number): T {
   if (go < 1.05) return T.Sand;
   if (dam < 1 || suoi < 1.9) return T.Water;
   if (dam < 1.16 || suoi < 2.8) return T.Sand;
+  if (bau(x, y, [160, 16.5], 3.6, 4) + n * 0.1 < 1) return T.Stone; // lối đá từ đường tới chân cự kiếm
   if (duong < 2.3) return T.Grass;
   if (Math.min(...NUI.map(([p, q, d]) => xa(x + l * 1.6, y - l, p, q) / d)) + n * 0.6 < 1)
     return T.Rock;

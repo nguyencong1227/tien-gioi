@@ -1312,8 +1312,8 @@
       "files": [
         {
           "path": "map-am_suong/scenery.json",
-          "bytes": 39872,
-          "sha256": "14d96c6317dc0fb27b5fd731faffe089e285074c659bce7038445fccdae7f14d"
+          "bytes": 39904,
+          "sha256": "6e15f360efa93c900223696941b6a9b3fe3295286942de6ec28ca13a4d2f27ac"
         },
         {
           "path": "map-am_suong/tileset_world.png",
@@ -1322,11 +1322,11 @@
         },
         {
           "path": "map-am_suong/visual.json",
-          "bytes": 275875,
-          "sha256": "efd806eb3f50551b906819d499b9bc836dc124989147050afc21a58b359526d9"
+          "bytes": 275804,
+          "sha256": "ebba81409b5dedd4a17a552ae42a00f85a006baeaf1dd0bcd78503e6393abed4"
         }
       ],
-      "bytes": 360409
+      "bytes": 360370
     },
     {
       "id": "map:bi_canh_linh_hu",
@@ -1368,11 +1368,11 @@
         },
         {
           "path": "map-hac_phong/visual.json",
-          "bytes": 282029,
-          "sha256": "aea734021b8b3f8557b97c8c52bd1026e20c962196b751094ee1e10bebe61f42"
+          "bytes": 280544,
+          "sha256": "3fdc35c3c750532414f7992ced0932b1f71cc9366b630609b0477e57ae80f17b"
         }
       ],
-      "bytes": 361310
+      "bytes": 359825
     },
     {
       "id": "map:han_giao_linh",

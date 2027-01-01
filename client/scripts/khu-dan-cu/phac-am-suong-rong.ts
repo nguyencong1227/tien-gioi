@@ -33,6 +33,10 @@ const LACH: readonly (readonly Diem[])[] = [
 /** Suối Ghềnh Sương: từ chân thác ở vách bắc, cắt đường qua một quãng lội, xuống hồ rừng đước. */
 const SUOI: readonly (readonly Diem[])[] = [
   [[169, 12], [168, 17], [166, 22], [170, 28], [177, 34], [180, 42], [178, 50], [177, 55]],
+  // lạch hẹp nối các vũng rừng đước thành một vùng ngập
+  [[166, 65], [170, 67], [172, 70]],
+  [[178, 58], [179, 63], [177, 68]],
+  [[164, 79], [166, 83], [167, 87]],
 ]; // prettier-ignore
 /** Rừng đước ngập: vũng nông xen gò. */
 const VUNG: readonly (readonly [Diem, number, number])[] = [

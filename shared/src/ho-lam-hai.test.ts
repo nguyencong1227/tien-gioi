@@ -51,7 +51,7 @@ describe("Hồ Lâm Hải: đăng ký bản đồ yêu tộc đầu tiên (mục
     ]);
     const p = hp.portal("hac_phong_dong")!;
     expect(hp.isBlockedPx(p.x, p.y)).toBe(false);
-    expect(hp.worldW - p.x).toBeLessThanOrEqual(6 * TILE); // rìa đông
+    expect((hp.def.core?.w ?? hp.def.w) * TILE - p.x).toBeLessThanOrEqual(6 * TILE); // rìa đông của phần cũ (mục 144 nới thêm về đông)
     expect(hp.inTown(p.x, p.y)).toBe(false);
     expect(hp.inSafe(p.x, p.y)).toBe(true); // khu an toàn bán kính `safeR` quanh cổng
   });
