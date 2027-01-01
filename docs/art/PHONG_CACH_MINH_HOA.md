@@ -30,7 +30,7 @@ Lấy THẲNG từ mã (test đối chiếu từng màu với `style.css` / `MAP
 | `ho_lam_hai` | `#a8c98a` | Hồ Lâm Hải: lục rêu sáng, rừng đom đóm | `MAP_STYLES.ho_lam_hai.ambient.color` |
 | `ma_xa_hoang` | `#c2c07a` | Ma Xà Hoang: vàng úa pha lục độc, chướng khí | `MAP_STYLES.ma_xa_hoang.ambient.color` |
 | `u_hung_linh` | `#bccbd6` | U Hùng Lĩnh: sơn mạch tuyết, gió tuyết xanh xám | `MAP_STYLES.u_hung_linh.ambient.color` |
-| `han_giao_linh` | `#a9c0cc` | Hàn Giao Lĩnh: lam xám lạnh, hồ băng sương muối | `MAP_STYLES.han_giao_linh.ambient.color` |
+| `han_giao_linh` | `#b4cad8` | Hàn Giao Lĩnh: lam xám lạnh, hồ băng sương muối | `MAP_STYLES.han_giao_linh.ambient.color` |
 | `liet_ho_hoang` | `#e2c27c` | Liệt Hổ Hoang: vàng cam khô, rừng cỏ sắc | `MAP_STYLES.liet_ho_hoang.ambient.color` |
 | `linh_vien_son` | `#b8d8c4` | Linh Viên Sơn: xanh ngọc rêu, sơn mạch chùa, khói hương | `MAP_STYLES.linh_vien_son.ambient.color` |
 

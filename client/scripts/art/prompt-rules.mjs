@@ -80,7 +80,7 @@ export const STYLE_PALETTE = [
   },
   {
     id: "han_giao_linh",
-    hex: "#a9c0cc",
+    hex: "#b4cad8",
     role: "Hàn Giao Lĩnh: lam xám lạnh, hồ băng sương muối",
     from: { map: "han_giao_linh" },
   },
