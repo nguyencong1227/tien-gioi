@@ -123,6 +123,22 @@ describe("WorldScene: quái nhiều khung", () => {
     expect(attach).toContain("this.clearEntities();");
   });
 
+  it("atlas quái vẽ riêng cũng gỡ theo bản đồ: changeMap gỡ SAU attachRoom và TRƯỚC khi xin gói mới; gói về muộn thì gỡ thay vì dùng", () => {
+    const c = body("public changeMap(");
+    const rel = c.indexOf("this.releaseMonsterPacks();");
+    expect(rel).toBeGreaterThan(c.indexOf("this.attachRoom(room);"));
+    expect(c.indexOf("this.wantMonsterPack(pack);")).toBeGreaterThan(rel);
+    const r = body("public releaseMonsterPacks(");
+    expect(r).toContain("motionPacksToRelease(list, this.map.def.id, this.liveMonsterKinds())");
+    expect(r).toContain("this.monPackAsking.delete(pack.name)");
+    expect(r).toContain("this.monPackTries.delete(pack.name)");
+    expect(r).toContain("packs().release(pack.packId)");
+    const a = body("private applyMonsterPack(");
+    const late = a.indexOf("if (this.releaseMonsterPacks([pack])) return;");
+    expect(late).toBeGreaterThan(-1);
+    expect(late).toBeLessThan(a.indexOf("registerMonsterAnimations("));
+  });
+
   it("xác quái đang gục (A, review #2757): mọi nhánh gục theo dõi bằng trackDying, endDying thay root.destroy trực tiếp, clearEntities huỷ xác TRƯỚC khi huỷ quái, gói còn cần khi còn xác", () => {
     const sync = scene.slice(
       scene.indexOf("private syncMonsters("),

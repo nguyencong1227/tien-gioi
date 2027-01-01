@@ -7,6 +7,7 @@ import os from "node:os";
 import { TRAN_LOAI } from "../src/gfx/linh-thu/linh-thu-canh";
 import { boCuc, LOAI_THU } from "../src/gfx/linh-thu/to-linh-thu";
 import {
+  MONSTER_ATLAS_MAPS,
   runtimeTextureBytesByTier,
   readPngDimensions,
   readWebpDimensions,
@@ -53,6 +54,7 @@ import {
   warnArtBytesByTier,
 } from "./check-perf-budget.mjs";
 import { MAP_CARDS } from "../src/map-card";
+import { MONSTER_ATLAS_PACKS } from "../src/gfx/atlas-overlay";
 import { GATE_LOW_FRAMES, GATE_MAP, GATE_SHEET } from "../src/gfx/dungeon-gate/gate-art";
 import { MARK_FRAMES, marksToLoad, type MarkArt } from "../src/gfx/mark/mark-art";
 import { speciesOf } from "../src/gfx/critters/critter-plan";
@@ -1054,6 +1056,43 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     });
     expect(over.ok).toBe(false);
     expect(over.errors[0]).toMatch(/ở bậc low.*vượt ngân sách 46 MB/);
+  });
+
+  it("atlas quái vẽ riêng tính theo BẢN ĐỒ ở mọi bậc (client gỡ khi sang bản đồ khác); gói chưa gắn bản đồ hoặc không khai thì cộng vào mọi bản đồ", () => {
+    const MB = 1024 * 1024;
+    const p = (id: string, kind: string, mb: number) => ({ id, kind, vramBytes: mb * MB });
+    const packs = [
+      p("core", "core", 10),
+      p("map:a", "map", 4),
+      p("map:b", "map", 5),
+      p("atlas:qa", "atlas", 3),
+      p("atlas:qb", "atlas", 1),
+      p("atlas:cho", "atlas", 2),
+      p("atlas:than", "atlas", 0.5),
+    ];
+    const monsterAtlases = [
+      { name: "qa", maps: ["a"] },
+      { name: "qb", maps: ["b"] },
+      { name: "cho", maps: [] },
+    ];
+    const res = checkWorstCaseTextureMemoryByTier({
+      staticTextureBytes: 0,
+      packs,
+      monsterAtlases,
+    });
+    // a: 10 + 4 + 3 = 17; b: 10 + 5 + 1 = 16; cộng 2 (chưa gắn bản đồ) + 0,5 (không phải quái)
+    for (const t of ["low", "mid", "high", "ultra"]) {
+      expect(res.tiers[t].totalMb, t).toBe(19.5);
+      expect(res.tiers[t].mapId, t).toBe("a");
+    }
+  });
+
+  it("bảng `MONSTER_ATLAS_MAPS` khớp `MONSTER_ATLAS_PACKS` của client (lệch thì ngân sách tính sai bản đồ)", () => {
+    expect(MONSTER_ATLAS_MAPS).toEqual(
+      MONSTER_ATLAS_PACKS.map((p) => ({ name: p.name, maps: [...p.maps] })),
+    );
+    const src = fs.readFileSync(new URL("./check-perf-budget.mjs", import.meta.url), "utf8");
+    expect(src).toMatch(/monsterAtlases: MONSTER_ATLAS_MAPS,/);
   });
 
   it("nền bản đồ tự nhiên (mục 100) cộng vào ca xấu nhất cùng trang ghép ngoại hình", () => {

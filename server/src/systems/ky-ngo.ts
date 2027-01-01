@@ -358,6 +358,36 @@ export function tickKyNgo(w: World, sid: string, p: Player, c: PlayerCtrl): void
   w.events.kyNgoOffer(sid, kyNgoOfferMsg(event, statsOf(w, p, c)));
 }
 
+/**
+ * Mở ngay một hộp kỳ ngộ cho GM (mục 141): bỏ qua nhịp và hồi chiêu, vẫn giữ điều kiện an toàn. Trả lý do từ chối, `null` = đã mở.
+ */
+export function forceKyNgo(w: World, sid: string, eventId?: string): string | null {
+  const rt = w.kyNgo;
+  const p = w.state.players.get(sid);
+  const c = w.ctrl.get(sid);
+  if (rt === null || !p || !c) return "Kỳ ngộ đang tắt.";
+  const k = ctrlOf(w, sid, c);
+  if (k.offer || k.fight) return "Đang có kỳ ngộ.";
+  if (kyNgoBusy(w, sid, p, c)) return "Lúc này chưa mở được kỳ ngộ.";
+  const inSafe = w.map.inSafe(p.x, p.y);
+  const event = eventId
+    ? rt.events.find((e) => e.id === eventId && supported(e, rt.stats))
+    : pickKyNgo(
+        rt,
+        p,
+        { ...k.mem, ready: {}, done: [] },
+        c.life.playMs,
+        w.map.inTown(p.x, p.y),
+        inSafe,
+      );
+  if (!event) return "Không có sự kiện hợp ở chỗ này.";
+  // Sự kiện ngoài hoang mở trong khu an toàn thì đánh nhau bị huỷ ngay
+  if (event.noi !== "tran" && inSafe) return "Ra ngoài khu an toàn đã.";
+  k.offer = { event, openedAt: w.now };
+  w.events.kyNgoOffer(sid, kyNgoOfferMsg(event, statsOf(w, p, c)));
+  return null;
+}
+
 /** Gửi lại hộp đang mở cho client vừa nối lại. */
 export function kyNgoResend(w: World, sid: string): void {
   const c = w.ctrl.get(sid);

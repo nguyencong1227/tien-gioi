@@ -10,6 +10,7 @@
  *  - Rơi tại chỗ / vũng / dịch chuyển (`circleAt`, `pool`, `blink`): tâm là điểm của `warn`; KHÔNG có `warn` thì không vẽ (`null`: đặt ở thân trùm là sai chỗ, giữ hình báo trước cũ). Vành / kéo / triệu hồi / giáp /
  *    hồi máu: tâm là thân trùm (máy chủ khoá `cast.x/y` = chỗ trùm đứng, `server/src/systems/boss.ts` `planCast`), có `warn` thì dùng chính nó.
  *  - Giờ: hình nổ lúc đòn đáp (`castMs` = `bossCast.ms` đã rút theo RTT, cùng nguồn với vùng báo); riêng HỒI MÁU chạy NGAY LÚC VẬN công, suốt `castMs`, vì khung lặp là cảnh đang vận.
+ *    Tờ có `van` (mục 139) chạy chừng ấy khung VẬN trước, khung số `van` rơi đúng lúc nổ.
  *  - Khung: không `pha.lap` = phát một lần `HU_FRAME_MS` mỗi khung. Có `pha.lap` = đoạn đầu một lần, đoạn lặp cho tới khi hết giờ rồi đoạn cuối một lần; giờ của vũng là `ttlMs`, của giáp là `ms`, của hồi máu là `castMs`.
  *  - Mưa (`rain`): MỖI vòng có `warn` riêng, tờ là hình của MỘT vòng: dùng `ctRainPlan` cho từng `warn` (lớp vẽ lát sau gọi khi đang có chiêu mưa của trùm đó).
  */
@@ -54,8 +55,10 @@ export interface CtPlan {
   scale: number;
   /** Đi theo thân trùm mỗi khung (chiêu lao, giáp): chỗ `x`, `y` chỉ là chỗ lúc bắt đầu */
   bam: boolean;
-  /** Chờ bấy nhiêu ms kể từ lúc nhận tin rồi mới hiện khung đầu */
+  /** Chờ bấy nhiêu ms kể từ lúc nhận tin rồi mới hiện khung đầu; ÂM khi báo trước ngắn hơn nhịp vận (bỏ bớt khung vận, lúc nổ vẫn đúng) */
   delayMs: number;
+  /** Đòn NỔ sau bấy nhiêu ms kể từ lúc nhận tin (= `delayMs` khi tờ không có nhịp vận) */
+  noMs: number;
   /** Hiện bấy nhiêu ms (từ khung đầu tới hết) */
   durationMs: number;
   frames: number;
@@ -120,9 +123,12 @@ export function ctPlanOf(
   if ((lap === null) !== (span === null)) return null;
   const intro = lap ? lap[0] : 0;
   const outro = lap ? info.frames - 1 - lap[1] : 0;
+  // nhịp vận chạy TRƯỚC lúc nổ; hồi máu vốn đã chạy suốt lúc vận nên không có
+  const vanMs = hinh.t === "heal" ? 0 : (info.van ?? 0) * CT_FRAME_MS;
+  const noMs = hinh.t === "heal" ? 0 : cast.ms;
   const durationMs =
     lap && span !== null
-      ? Math.max(span, (intro + outro + (lap[1] - lap[0] + 1)) * CT_FRAME_MS)
+      ? Math.max(span + vanMs, (intro + outro + (lap[1] - lap[0] + 1)) * CT_FRAME_MS)
       : info.frames * CT_FRAME_MS;
   return {
     id,
@@ -139,7 +145,8 @@ export function ctPlanOf(
     flipX: huong !== undefined && Math.cos(angle) < -1e-6,
     scale: info.tiLe,
     bam: info.bam,
-    delayMs: hinh.t === "heal" ? 0 : cast.ms,
+    delayMs: noMs - vanMs,
+    noMs,
     durationMs,
     frames: info.frames,
     lap: lap ? [lap[0], lap[1]] : null,
@@ -168,7 +175,8 @@ export function ctRainPlan(
     flipX: false,
     scale: info.tiLe,
     bam: false,
-    delayMs: warnMs,
+    delayMs: warnMs - (info.van ?? 0) * CT_FRAME_MS,
+    noMs: warnMs,
     durationMs: info.frames * CT_FRAME_MS,
     frames: info.frames,
     lap: null,
