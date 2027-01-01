@@ -5,7 +5,9 @@
 ## [Chưa phát hành] — sau v0.7.6
 
 ### Người chơi
+
 - **Lạc Hà rộng gấp gần ba lần (J, QUYET_DINH_M3 mục 131, 132):** trấn và bãi cũ giữ nguyên chỗ; đi về phía đông và phía nam gặp năm khu mới: Vườn Đào Trăm Gốc, Hồ Sen Hạ Nguồn, Đồi Đá Vân Mộng, Cổ Miếu Hoang, Rừng Hoè Già. Mỗi khu có quái riêng (không có trùm) và một điểm dịch chuyển, mở khi đi tới gần.
+- **Chiêu trùm rơi tại chỗ không còn lúc mất hình (M, #3552):** chiêu nổ thành vòng, vũng độc và dịch chuyển đôi khi chỉ thấy vùng báo, không thấy hình chiêu; nay luôn hiện. Sát thương và vùng trúng không đổi.
 
 ## [0.7.6] — 01/01/2027
 
