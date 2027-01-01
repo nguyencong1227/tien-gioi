@@ -557,7 +557,7 @@ Chi tiết thiết kế: [docs/THIET_KE_LUA_CHON_CUOI.md](THIET_KE_LUA_CHON_CUOI
 ### Trận pháp
 
 - **Là gì:** đặt một trận bàn ngoài trời để tăng phúc cho nhóm.
-- **Ba trận:** **Tụ Linh Trận** (+5% tu vi), **Hộ Trận** (giảm tối đa 10% sát thương từ quái), **Khốn Trận** (làm chậm quái tối đa 30%); bán kính vùng tròn 88 px, hết hạn sau **5 phút**. Chỉ **Khốn Trận** là **không làm chậm được trùm**; **Hộ Trận** (giảm sát thương) và **Tụ Linh** (cộng tu vi) vẫn tác dụng với trùm.
+- **Ba trận:** **Tụ Linh Trận** (+5% tu vi), **Hộ Trận** (giảm tối đa 10% sát thương từ quái), **Khốn Trận** (làm chậm quái tối đa 30%); bán kính vùng tròn 88 px, hết hạn sau **10 phút**. Chỉ **Khốn Trận** là **không làm chậm được trùm**; **Hộ Trận** (giảm sát thương) và **Tụ Linh** (cộng tu vi) vẫn tác dụng với trùm.
 - **Trận bàn:** **chế ở Bàn phù** (cần nguyên liệu + Linh thạch); **không rơi từ quái, không bán được**.
 - **Đặt:** mở **túi**, chọn một **trận bàn**, bấm **Đặt trận** — mỗi người chỉ giữ **một trận** (đặt trận mới thì trận cũ **mất, kèm trận bàn đã tiêu**); trận **biến khi máy chủ khởi động lại hoặc phòng đóng**. **Chưa vẽ vòng trận** trên màn hình. **Không đặt** trong trấn, bí cảnh / đấu trường / tháp, quá gần cổng dịch chuyển, khi đang thách đấu hoặc bị chặn đường.
 - **Ai hưởng:** **Tụ Linh Trận** (+tu vi) và **Hộ Trận** (giảm sát thương) chỉ tác dụng cho **chủ trận, đồng đội và đồng môn**; **Khốn Trận** (giảm tốc) thì **làm chậm mọi quái thường trong vùng** cho tất cả ai đứng gần.

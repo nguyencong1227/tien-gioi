@@ -108,7 +108,7 @@ export function formatTranLinhThuReport(
   }
   lines.push("");
   lines.push(
-    "### 2. Đo riêng `TRAN_PHAP_DELTA_MSG` khi cờ BẬT (trạng thái ổn định, `durationS = 300 s`)",
+    "### 2. Đo riêng `TRAN_PHAP_DELTA_MSG` khi cờ BẬT (trạng thái ổn định, `durationS = 600 s`)",
   );
   lines.push("");
   lines.push(

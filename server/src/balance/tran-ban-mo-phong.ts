@@ -177,12 +177,12 @@ export function khonTranSlow(pct: number): number {
   return 1 - pct / 100;
 }
 
-/** Một trận đặt xuống hoạt động `ACTIVE_SEC` giây (5 phút); giới trên của lợi ích = hoạt động liên tục. */
-export const ACTIVE_SEC = TRAN_PHAP[0]!.durationS; // 300
+/** Một trận đặt xuống hoạt động `ACTIVE_SEC` giây (10 phút); giới trên của lợi ích = hoạt động liên tục. */
+export const ACTIVE_SEC = TRAN_PHAP[0]!.durationS; // 600
 
 /**
  * Giới trên lợi ích Tụ Linh: nếu giữ trận hoạt động LIÊN TỤC suốt đường tu PN→hết Trúc Cơ (`simulate(2)`), tiết kiệm bao nhiêu phút.
- * Thật tế trận chỉ hoạt động 5 phút / lần đặt nên lợi ích mỗi lần nhỏ — đây là trần, ghi rõ trong doc.
+ * Thật tế trận chỉ hoạt động 10 phút / lần đặt nên lợi ích mỗi lần nhỏ — đây là trần, ghi rõ trong doc.
  */
 export function tuLinhPathSavingMinutes(pathMinutes: number): number {
   return (pathMinutes * expTimeSavedPct(5)) / 100;
@@ -322,10 +322,11 @@ export function renderTranBan(): string {
     beRows.filter((r) => r.breakEven).length > 0
       ? "có hoà vốn từ cột trái"
       : `~${Math.ceil(beRows[beRows.length - 1]!.investMin / oneTableSoloMin)} người hưởng trở lên`;
-  // Phương án B (durationS 600, trần khung): lợi ích mỗi lần đặt sinh thẳng từ hàm (KHÔNG viết tay cứng → KHÔNG lệch khi main đổi thu nhập).
-  const solo600 = tuLinhBenefitPerPersonMin(5, 600);
-  const group10_300 = tuLinhGroupBenefitMin(10, 5, ACTIVE_SEC);
-  const group10_600 = tuLinhGroupBenefitMin(10, 5, 600);
+  // Lợi ích MỖI LẦN ĐẶT trước (300 s) và sau khi chốt (600 s = ACTIVE_SEC): sinh thẳng từ hàm, KHÔNG viết tay cứng.
+  const solo300 = tuLinhBenefitPerPersonMin(5, 300);
+  const group10_300 = tuLinhGroupBenefitMin(10, 5, 300);
+  const solo600 = tuLinhBenefitPerPersonMin(5, 600); // = ACTIVE_SEC sau khi chốt
+  const group10_600 = tuLinhGroupBenefitMin(10, 5, 600); // = ACTIVE_SEC sau khi chốt
   // Ước lượng Hộ Trận quy LT (quái tốt nhất an toàn ở Trúc Cơ).
   const hoLt = hoTranBenefitLt(ERA_REALM.ho_tran!, hoTran.pct, ACTIVE_SEC);
 
@@ -379,19 +380,12 @@ ${beRows.map((r) => `| ${r.members} | ${r.investMin.toFixed(1)} | ${r.benefitMin
 
 - Quái chậm **${((1 - khonTranSlow(30)) * 100).toFixed(0)}%** tốc độ di chuyển. Trong mô hình đánh **giáp lá cà** (quái không di chuyển khi đánh) thời gian đánh KHÔNG đổi; lợi ích thật ở **kiting / tránh đòn của quái lao (Hôi Lang, Hắc Hổ)**, có giá với lớp tầm xa / máu mỏng. Giá trị khó lượng hoá trong mô hình hiện tại — để playtest / bot đo.
 
-## 3. Đánh giá + chốt số
+## 3. Đánh giá + đã chốt
 
 - **Tỉ lệ phí theo sức mạnh đúng thứ tự:** Tụ Linh (800) < Hộ Trận (1500) < Khốn Trận (2000); nguyên liệu và lợi ích cũng tăng dần. **Không cần đổi tỉ lệ.**
 - **Lợi ích NHỎ hơn nhiều so với chi phí — đây là kết luận chính của mô phỏng:** dù hưởng chung cho nhóm, một lần đặt vẫn KHÔNG hoà vốn (Tụ Linh: ${beNote}; Hộ Trận: lợi ~${hoLt.totalLt.toFixed(0)} LT << chi ${n0(hoTran.totalLt)} LT). Điều này KHÔNG phải lỗi số — trận là **tiện ích theo phiên** (buff nhóm, sống dai, kiting), cố ý KHÔNG phải kênh kiếm lời. Phí đóng vai **rào chống spam**, đủ cao để không đặt bừa, đủ thấp để người Trúc Cơ cày được.
 - **Nguyên liệu nhẹ (vài phút) là cố ý:** rào cày không nên nặng vì trận là tiện ích theo phiên; rào THẬT của Hộ/Khốn là **vảy mãng phải cày đội trùm** — đã đủ phân tầng với Tụ Linh (cày đơn). (Sau khi sửa mô hình rơi đồ chung, thời gian cày vảy mãng tăng gấp đôi — rào đội càng rõ.)
-
-### Đề xuất số (cho A chốt — PR này KHÔNG đổi \`shared/\`)
-
-- **Pct đã ở trần** (\`TRAN_PCT_MAX\` 5/10/30) — KHÔNG thể tăng lợi ích theo %; đòn bẩy duy nhất để tăng giá trị mỗi lần đặt là **\`durationS\`** (khung 60-600 s).
-- **Phương án A — giữ nguyên (tiện ích cao cấp):** phí **800 / 1500 / 2000**, \`durationS = 300\`. Hoà vốn: KHÔNG (như bảng trên). Phù hợp nếu thiết kế muốn trận là món xa xỉ cho phiên cày nhóm lớn.
-- **Phương án B — tăng giá trị mỗi lần đặt (gợi ý):** giữ phí, nâng \`durationS\` lên **600** (trần khung) → lợi ích mỗi lần đặt **gấp đôi** (Tụ Linh solo ${oneTableSoloMin.toFixed(2)} → ${solo600.toFixed(2)} phút; nhóm 10 người ~${group10_300.toFixed(1)} → ${group10_600.toFixed(1)} phút), cải thiện hoà vốn ~2× (vẫn KHÔNG hoà vốn tuyệt đối, nhưng đáng giá hơn cho phiên cày). Nguyên liệu giữ nguyên.
-- **Không gợi ý hạ phí:** hạ phí làm yếu rào chống spam mà KHÔNG khiến trận "hời" (lợi vẫn rất nhỏ). Muốn trận hời hơn thì tăng \`durationS\` (phương án B), không hạ phí.
-- **Chốt tạm:** nghiêng **Phương án B** (\`durationS = 600\`, giữ phí / nguyên liệu) vì tăng giá trị thực cho phiên cày nhóm mà không làm yếu rào kinh tế. **A quyết** — PR này chỉ mô phỏng, chưa đổi \`shared/\`.
+- **Đã chốt (\`durationS = 600\` s — A quyết sau mô phỏng #3645):** pct đã ở trần (\`TRAN_PCT_MAX\` 5/10/30) nên đòn bẩy duy nhất để tăng giá trị mỗi lần đặt là **\`durationS\`**; A chốt nâng từ 300 lên **600** (trần khung 60-600 s), **giữ nguyên phí / nguyên liệu / pct**. Lợi ích mỗi lần đặt **gấp đôi** (Tụ Linh solo ${solo300.toFixed(2)} → ${solo600.toFixed(2)} phút; nhóm 10 người ~${group10_300.toFixed(1)} → ${group10_600.toFixed(1)} phút), cải thiện hoà vốn ~2× (vẫn KHÔNG hoà vốn tuyệt đối, nhưng đáng giá hơn cho phiên cày). **Bảng trên đã tính theo 600 s** (\`ACTIVE_SEC\`); PR này đổi \`shared/\` (\`durationS: 300 → 600\`) + sinh lại tài liệu.
 
 ## 4. Ghi chú mô hình & mở
 
