@@ -48,30 +48,43 @@ function hoDap(m, k, { X, Y }) {
 }
 
 // ---- HỒ LƯỚT
+/** Lửa hồn của hồ hệ mộc ngả ngọc trắng: màu lục của hệ chìm vào cỏ. */
+const HON_LAM = [0xffffff, 0xd0ffe0, 0x60e0b0, 0x1c8068, 0x0c3430];
+const mauHon = (P) => (P === MAU.moc ? HON_LAM : P);
 /** Dải sáng mảnh của một đoạn chữ chi, sáng dần về đầu. */
-function hoLuot(m, _k, { X, Y, P }) {
+function hoLuot(m, _k, { X, Y, P: he }) {
+  const P = mauHon(he);
   const ds = cong([X - 84, Y], [X - 40, Y - 5], [X, Y], null, 50);
   quang(m, ds, (t) => 1 + 5 * t, P[2], 90);
   net(m, ds, (t) => 0.3 + 2.3 * t ** 1.4, [[0.78, P[0], 255], [0.35, P[1], 240], [0, P[2], 190]]); // prettier-ignore
 }
 /** Lửa hồn bùng lên ở chỗ vừa lướt qua: đầu tròn, ngọn vểnh ngược hướng chạy. */
-function hoLua(m, k, { X, Y, P }) {
+function hoLua(m, k, { X, Y, P: he }) {
+  const P = mauHon(he);
   const q = k / 6;
   const co = [0.55, 1, 1.05, 0.85, 0.6, 0.35][k];
   const y = Y - q * 5;
   const lay = sin(k * 1.9) * 2;
   const ds = cong([X - 5 + lay, y - 17 * co], [X + 3 + lay, y - 9 * co], [X, y], null, 24);
   const a = k > 3 ? 190 : 255;
-  quang(m, ds, (t) => (2 + 6 * t) * co, P[2], 95);
-  net(m, ds, (t) => (0.5 + 4.6 * t ** 1.2) * co, [[0.86, P[0], a], [0.62, P[1], a], [0.24, P[2], a], [0, P[3], a]]); // prettier-ignore
+  // lưỡi phụ thấp hơn, liếm ngược phía: thiếu nó thì giống giọt nước
+  const phu = cong([X + 6 - lay, y - 11 * co], [X + 1 - lay, y - 7 * co], [X + 2, y - 1], null, 24);
+  const r = (t) => (0.5 + 4.4 * t ** 1.2) * co;
+  const r2 = (t) => (0.4 + 3 * t) * co;
+  quang(m, ds, (t) => r(t) + 1.6, P[2], 95);
+  net(m, phu, (t) => r2(t) + 1, [[0, P[4], a]]); // viền sẫm cho nổi trên cỏ
+  net(m, ds, (t) => r(t) + 1, [[0, P[4], a]]);
+  net(m, phu, r2, [[0.5, P[1], a], [0, P[2], a]]); // prettier-ignore
+  net(m, ds, r, [[0.8, P[0], a], [0.5, P[1], a], [0.18, P[2], a], [0, P[3], a]]); // prettier-ignore
 }
 
 // ---- MÃNG TRƯỜN
-/** Một nhịp rãnh trườn: nửa chu kỳ sóng, hai đầu nằm trên trục nên nối được với nhau. */
+/** Một nhịp rãnh trườn: nửa chu kỳ sóng, hằn sâu ở khúc uốn, mảnh dần rồi đứt ở chỗ đổi bên. */
 function manRanh(m, _k, { X, Y }) {
-  const ds = Array.from({ length: 49 }, (_, i) => [X + i - 4, Y - 9 * sin(((i - 4) / 40) * PI)]);
-  net(m, ds, () => 3.1, [[0.55, RANH[0], 190], [0, RANH[1], 150]]); // prettier-ignore
-  net(m, ds.map(([u, v]) => [u, v - 3.2]), () => 0.7, [[0, RANH[2], 170]]); // prettier-ignore
+  const ds = Array.from({ length: 37 }, (_, i) => [X + i + 2, Y - 9 * sin(((i + 2) / 40) * PI)]);
+  const day = (t) => 0.5 + 3.5 * sin(PI * t) ** 0.8 + (nhieu(t * 9, 1, 96) - 0.5) * 1.2;
+  net(m, ds, day, [[0.5, RANH[0], 200], [0, RANH[1], 155]]); // prettier-ignore
+  net(m, ds.slice(8, 30).map(([u, v]) => [u, v - 3.6]), (t) => 0.9 * sin(PI * t), [[0, RANH[2], 190]]); // prettier-ignore
 }
 /** Nước bắn thành vương miện ở mỗi khúc uốn: bốn lưỡi nước cao thấp so le, ngọn cong ra rồi rơi thành giọt. */
 function manNuoc(m, k, { X, Y, P }) {
@@ -185,10 +198,11 @@ function hatDuoi(m, _k, { X, Y }) {
   for (let i = 0; i < 4; i++) {
     const [u, v] = ds[floor([0.06, 0.34, 0.62, 0.88][i] * (ds.length - 1))];
     const r = [5, 4.5, 4, 4.4][i];
+    const C = i === 3 ? [N[1], N[2]] : [CAT[1], CAT[2]]; // đốt đuôi màu cát, chỉ bầu nọc tím
     m.to((x, y) => {
       const d = hypot(x - u, y - v) / r;
       if (d > 1) return null;
-      return [d > 0.78 ? N[4] : x + y < u + v - 1.5 ? N[1] : i === 3 ? N[2] : N[3], 255];
+      return [d > 0.78 ? (i === 3 ? N[4] : CAT[4]) : x + y < u + v - 1.5 ? C[0] : C[1], 255];
     });
   }
   const [u, v] = ds.at(-1);
@@ -231,7 +245,7 @@ export const LAO_HO = {
     ten: "Hồ lướt", loai: "ngan_ho", cac_he: ["moc", "hoa"],
     manh: {
       luot: { w: 93, h: 15, neo: [86, 8], khung: 1, mau: true, ve: hoLuot },
-      lua: { w: 18, h: 31, neo: [9, 23], khung: 6, mau: true, ve: hoLua },
+      lua: { w: 19, h: 29, neo: [9, 23], khung: 6, mau: true, ve: hoLua },
     },
   },
   man: {
@@ -340,8 +354,9 @@ export function xepLaoHo(kieu, ms, dai) {
     const n = max(3, round(dai / 17));
     for (let i = 0; i < n; i++) {
       const x = ((i + 0.5) / n) * (dai - 6);
-      const t = luc0(x);
-      // phụt nhanh, xẹp chậm
+      if (bam(i, 95) < 0.2 && i < n - 2) continue; // vài quãng trống
+      // phụt nhanh, xẹp chậm; càng xa con quái càng xẹp sớm nên ụn to dần về phía nó
+      const t = luc0(x) * (2 - (1.2 * x) / dai);
       if (t >= 0 && k < 12) them("mo", t < 2 ? floor(t) : min(5, 2 + floor((t - 2) / 2)), x, (i % 2 ? 2.5 : -2.5) + 2, kep((12 - k) / 3), 0, true); // prettier-ignore
     }
     const t = k - TOI + 0.9;
