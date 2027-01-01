@@ -38,3 +38,14 @@ E1 linh trùng lột xác | E2 hóa thân làm việc vặt | E3 vay công lực
 - **K8** Lời phán mệnh: đầu mỗi kiếp thầy bói cho một câu sấm mơ hồ; ứng nghiệm hoặc phá được đều nhận danh hiệu ghi vào chân linh → luân hồi, nhiệm vụ · vừa · thưởng chỉ là danh hiệu · mới.
 - **K9** Kiếp khí ẩn: tích dần theo việc đã làm; người chơi không thấy số, chỉ thấy điềm (NPC nói lạ, quạ bám theo) trước một biến cố lớn; Thần thức cao nhận ra sớm và né được → kỳ ngộ, Thần thức · vừa · biến cố không được làm mất kiếp · gần K5 nhưng là điềm báo, không phải thiên kiếp.
 - **T15** Thiên phú tích chậm: mỗi ngày có đăng nhập được một điểm nhỏ, có trần theo tuần, dành cho người chơi ít giờ → tiến trình · nhỏ · không cho cộng khi thoát game lâu (giữ quyết định bế quan), không ăn vào PK · mới.
+
+### 仙业 (Tiên Nghiệp)
+
+Đọc được: phần hỏi đáp trên Qidian (do máy tạo, cần kiểm lại): chân khí chia hạng quyết định đạo cơ; công pháp mạnh kèm độc phải dùng thuốc áp; mô phỏng tâm tướng người khác để luyện; chín nạn trước khi hợp đạo; cưỡng lấy quả vị thì được hạng thấp; tiệc tuyển đệ tử đòi lễ vật lớn.
+
+- **T16** Hạng chân khí ở Luyện Khí (đa dạng việc đã làm thì hạng cao) quyết định hạng đạo cơ khi Trúc Cơ: đổi hào quang và danh hiệu → đột phá, ngoại hình · vừa · không cộng chỉ số đáng kể · khác T2 (Kim Đan).
+- **T17** Công pháp bá đạo tích hàn độc khi dùng; quá ngưỡng thì suy yếu nếu không uống đan áp → công pháp, luyện đan (chỗ tiêu đan) · vừa · phải cân bằng với DPS đã đo; dùng lại được \`weakenMs\` · mới.
+- **D9** Luyện với "bóng" người chơi khác: đấu với bản sao chỉ số và bộ chiêu của họ do máy điều khiển, lúc nào cũng được → thách đấu, tháp · lớn · không thưởng lớn, không ai mất gì, chủ bản sao được tắt · khác D1 (bóng của người thật).
+- **T18** Chín nạn trước bậc cuối: chín thử thách khác loại (đánh, nhịn đòn, cứu người, bỏ của, ...) làm theo thứ tự tự chọn → đột phá · lớn · thử thách bỏ của không được lấy đồ quý ngoài ý muốn · mới.
+- **G14** Chọn khi phi thăng: lấy quả vị ngay (hạng thấp) hay chuẩn bị thêm (hạng cao hơn, mở truyện khác) → phi thăng · vừa · hạng không cộng sức PK · gần D5.
+- **E8** Yến tuyển của một phủ NPC theo mùa: nộp Linh thạch hoặc vật phẩm, ba người góp nhiều nhất được danh hiệu có hạn → thế cục · nhỏ · hút tiền tốt; tránh thành đua nạp của người giàu (trần góp) · mới.
