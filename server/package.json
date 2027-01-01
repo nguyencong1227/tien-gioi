@@ -17,6 +17,7 @@
     "doat-xa-x2": "tsx src/balance/doat-xa-x2.ts",
     "linh-thu-mo-phong": "tsx src/balance/linh-thu-mo-phong.ts",
     "tran-ban-mo-phong": "tsx src/balance/tran-ban-mo-phong.ts",
+    "nap-tien-mo-phong": "tsx src/balance/nap-tien-mo-phong.ts",
     "bench": "tsx src/perf/bench.ts",
     "bench:tran-linh-thu": "tsx scripts/bench-tran-linh-thu.ts",
     "bots": "tsx scripts/bots.ts",
