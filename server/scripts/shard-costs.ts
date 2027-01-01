@@ -165,6 +165,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:npc-dt": 30, // cùng 5 lượt: 29,4 s
   "e2e:dong-phu": 21, // #3580: trung vị 5 lượt CI only=dong-phu no_retry XANH (52892296360 / 52892318045 / 52894054102 / 52894073908 / 52895646014): 14,2 / 19,8 / 21,0 / 22,8 / 24,0 s (3 x lớn nhất = 72 s < 300)
   "e2e:linh-thu": 14, // #3637: trung vị 5 lượt CI only=linh-thu no_retry XANH (53098813356 / 53099252501 / 53099566697 / 53099834777 / 53100168085): 13,9 / 19,0 / 15,6 / 11,9 / 11,5 s (trung vị 13,9 s; 3 x lớn nhất = 57,0 s < 300)
+  "e2e:gm-bang": 25, // ƯỚC (B, #3707: đo cục bộ ~40 s ở tải thấp gồm cả dựng client; runner CI chậm hơn): thay bằng trung vị CI >= 5 lượt only=gm-bang no_retry sau khi vào main
   "e2e:quay-le": 18, // #3596: trung vị 5 lượt CI only=quay-le no_retry XANH (53018378249 / 53018476987 / 53020684012 / 53020773289 / 53023068803): 15,2 / 16,1 / 17,5 / 20,2 / 57,6 s (3 x lớn nhất = 172,8 s < 300)
   "e2e:tran-phap": 24, // #3633: trung vị 5 lượt CI only=tran-phap no_retry XANH (53034977383 / 53034991326 / 53037035985 / 53037048463 / 53039163988): 14,6 / 22,1 / 24,0 / 24,2 / 45,0 s (3 x lớn nhất = 135,0 s < 300)
 };

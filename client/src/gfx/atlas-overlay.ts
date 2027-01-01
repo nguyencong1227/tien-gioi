@@ -14,7 +14,7 @@
  */
 
 import { MON_ONE_SHOT, monAnimKey } from "./anim/mon-anim";
-import lowPackList from "./mon-low-packs.json";
+import motionPackList from "./anim/mon-motion-packs.json";
 import { atlasPackId } from "./packs";
 
 /** Một gói atlas quái: tên (đuôi `atlas:<tên>`), khoá texture trong Phaser, tệp trong `/packs/`, bản đồ cần gói và loài có khung riêng trong gói. */
@@ -200,10 +200,22 @@ export const MONSTER_ATLAS_PACKS: readonly MonsterAtlasPack[] = [
 /**
  * Gói khung tĩnh CHỈ cho bậc Thấp (#3720): năm bản đồ yêu tộc khai `art.like` (mượn hổ / sói / giao) từ lúc chưa có tranh, bậc Thấp không nạp gói nhiều khung nên vượn, gấu hiện thành hổ.
  * Bậc khác đã có tranh thật ở gói nhiều khung nên không xin. Gỡ khi sang bản đồ khác (`releaseMonsterPacks`): bậc Thấp sát trần bộ nhớ, không cộng dồn được.
- * Bảng ở `mon-low-packs.json`: `gen-assets.mjs` (đóng gói) và `check-perf-budget.mjs` (đo) đọc cùng tệp.
+ * Loài của gói = loài có gói nhiều khung ở cùng bản đồ (bảng đã nằm sẵn trong gói JS, khỏi chép lại 41 tên). `mon-low-packs.json` là bản đầy đủ cho công cụ chạy bằng node
+ * (`gen-assets.mjs` đóng gói, `check-perf-budget.mjs` đo); `mon-low-packs.test.ts` canh hai bên bằng nhau.
  */
-export const LOW_ATLAS_PACKS: readonly MonsterAtlasPack[] = lowPackList.map((p) => ({
-  ...defPack(p.name, `atlas-${p.name}`, p.maps, p.kinds),
+export const LOW_ATLAS_PACKS: readonly MonsterAtlasPack[] = [
+  "ho_lam_hai",
+  "ma_xa_hoang",
+  "u_hung_linh",
+  "liet_ho_hoang",
+  "linh_vien_son",
+].map((id) => ({
+  ...defPack(
+    `thap_${id}`,
+    `atlas-thap_${id}`,
+    [id, `arena_${id}`],
+    motionPackList.filter((p) => p.maps.includes(id)).flatMap((p) => p.kinds),
+  ),
   lowOnly: true,
 }));
 
