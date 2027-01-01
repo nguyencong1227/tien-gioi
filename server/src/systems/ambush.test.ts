@@ -39,6 +39,7 @@ import {
   applyReturnGrace,
   AMBUSH_RETURN_WINDOW_MS,
   createAmbushRuntime,
+  forceAmbush,
   isBotPlayer,
   onAmbushChoose,
   onAmbushSeen,
@@ -1096,5 +1097,20 @@ describe("bảo hộ sau khi được đưa về từ đấu trường (applyRet
     s.c.save.ambushReturnAt = s.w.now;
     applyReturnGrace(s.w, s.sid, s.c);
     expect(mc.target).toBeNull();
+  });
+});
+
+describe("phục kích GM gọi (mục 141)", () => {
+  it("bỏ qua hồi, vẫn giữ điều kiện an toàn", () => {
+    const { w, p, c, sid } = setup();
+    p.x = w.map.townPx.x;
+    p.y = w.map.townPx.y;
+    expect(forceAmbush(w, sid)).toContain("safe");
+    expect(c.ambush?.offer).toBeUndefined();
+    const wild = setup();
+    ambushOf(wild.w, wild.c).cooldownUntil = wild.w.now + 60_000;
+    expect(forceAmbush(wild.w, wild.sid)).toBeNull();
+    expect(wild.c.ambush?.offer).toBeDefined();
+    expect(forceAmbush(wild.w, wild.sid)).toContain("offer");
   });
 });
