@@ -22,8 +22,8 @@ export const CT_DA_DUYET = Array.from(
   { length: 123 },
   (_, i) => `CT-${String(i + 1).padStart(2, "0")}`,
 );
-/** Năm chiêu rồng / rắn vẽ lại, duyệt phương án U ngày 27/12/2026 (QUYET_DINH_M3 mục 115.4); còn lại là T. */
-export const CT_DUNG_U = new Set(["CT-06", "CT-07", "CT-14", "CT-49", "CT-50"]);
+/** Chiêu vẽ lại đã duyệt phương án U; còn lại là T. Năm chiêu rồng / rắn: 27/12/2026 (QUYET_DINH_M3 mục 115.4); CT-89, CT-119: 02/01/2027 (mục 144). */
+export const CT_DUNG_U = new Set(["CT-06", "CT-07", "CT-14", "CT-49", "CT-50", "CT-89", "CT-119"]);
 /** Tờ đã duyệt của mã `ma` ở trang duyệt. */
 export const nguonCua = (ma) => path.join(NGUON, ma, CT_DUNG_U.has(ma) ? "U.png" : "T.png");
 
