@@ -12,7 +12,7 @@ describe("hồi phục chậm (mục 130)", () => {
     expect(SLOW_RECOVERY).toMatchObject({
       townHpPct: 0.02,
       townCalmMs: 10_000,
-      meditateHpPct: 0.03,
+      meditateHpPct: 0.05,
       meditateMpPct: 0.05,
       meditateCalmMs: 8_000,
     });

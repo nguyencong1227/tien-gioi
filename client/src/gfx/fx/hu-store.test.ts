@@ -164,7 +164,7 @@ describe("hu-store: manifest không tin", () => {
       (n, s) => n + huSheetBytes({ ...s, cat: undefined }),
       0,
     );
-    expect(nguyen / 1048576).toBeCloseTo(90.58, 1);
+    expect(nguyen / 1048576).toBeCloseTo(90.04, 1);
     // tờ có bảng cắt (#3112): chỉ phần có hình
     expect(tong).toBeLessThan(nguyen * 0.65);
     expect(huSheetBytes({ ...e, cat: { w: 30, h: 20, o: [] } })).toBe(30 * 20 * 4);

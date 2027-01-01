@@ -1,4 +1,4 @@
-// Trùm (#3434) và quái thường (#3440) Hàn Giao Lĩnh, giữ điều kiện khung cho cả hình chưa vào `QUAI_KHUNG` (`client/src/quai-khung.test.ts` chỉ soi hình đã vào).
+// Trùm (#3434) và quái thường (#3440) Hàn Giao Lĩnh, năm trùm Mê Hạt Hoang (mục 134), giữ điều kiện khung cho cả hình chưa vào `QUAI_KHUNG` (`client/src/quai-khung.test.ts` chỉ soi hình đã vào).
 import { describe, expect, it } from "vitest";
 
 interface Mat {
@@ -26,6 +26,9 @@ const { TRUM_HAN_GIAO, QUAI_HAN_GIAO } = (await nap("./mau-han-giao.mjs")) as un
   TRUM_HAN_GIAO: Record<string, Loai>;
   QUAI_HAN_GIAO: Record<string, Loai>;
 };
+const { TRUM_ME_HAT } = (await nap("./mau-me-hat.mjs")) as unknown as {
+  TRUM_ME_HAT: Record<string, Loai>;
+};
 const { QUAI_KHUNG } = (await nap("./gen-quai.mjs")) as unknown as {
   QUAI_KHUNG: Record<string, unknown>;
 };
@@ -44,8 +47,8 @@ const DA_NOI: Record<string, string> = {
 };
 const chuoi = (f: Mat) => Buffer.from(f.data).toString("base64");
 
-describe.each(Object.entries({ ...TRUM_HAN_GIAO, ...QUAI_HAN_GIAO }))(
-  "Hàn Giao Lĩnh: %s",
+describe.each(Object.entries({ ...TRUM_HAN_GIAO, ...QUAI_HAN_GIAO, ...TRUM_ME_HAT }))(
+  "Hàn Giao Lĩnh, Mê Hạt Hoang: %s",
   (ten, v) => {
     const khung = DONG_TAC.map((d) => ({
       d,
