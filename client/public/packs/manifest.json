@@ -1368,11 +1368,11 @@
         },
         {
           "path": "map-hac_phong/visual.json",
-          "bytes": 282033,
-          "sha256": "987396584a010d769cacad34b99c1a09022b49fb08c872a5a91981b35aa99757"
+          "bytes": 280548,
+          "sha256": "9b266ed142934cca51ea4c74dccef05ed58e2d377e918b60c1b85c86c01e0054"
         }
       ],
-      "bytes": 361314
+      "bytes": 359829
     },
     {
       "id": "map:han_giao_linh",

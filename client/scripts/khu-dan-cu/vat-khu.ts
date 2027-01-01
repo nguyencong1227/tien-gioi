@@ -210,6 +210,9 @@ export function bongDo(
 function bongRong([ten, x, y]: Do, rong: number): Pick<VatKhu, "bong" | "bong2"> {
   const day = y * TILE - 4;
   const chan = LOAI[ten]!.chanRoi!;
+  if (ten === "kc_khe_1" || ten === "kc_khe_2") return {}; // chân các khúc này nằm dưới khúc phía nam
+  // tùng cổ: gốc một bóng, hai cọc chống một bóng hẹp
+  if (ten === "kc_tung_co") return { bong: tron((x - 2.4) * TILE, day, 46, 8), bong2: tron((x + 1.3) * TILE, day, 44, 5) }; // prettier-ignore
   if (chan.length !== 2) return { bong: tron(x * TILE + 4, day, rong * 0.84, 8) };
   const [bong, bong2] = chan.map(([l, r]) => tron((x + l + r / 2) * TILE + 4, day, r * 20, 8));
   return { bong, bong2 };

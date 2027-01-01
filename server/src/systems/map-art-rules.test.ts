@@ -38,16 +38,16 @@ describe("Quy tắc lớp hình bản đồ Tiled (S4b, Issue #1222)", () => {
       expect(resLacHa.overlapCount).toBe(814);
       expect(Math.round(resLacHa.overlapRate * 1000) / 10).toBe(36);
 
-      // hac_phong: 794 / 2303 (mở rộng 192 x 168, mục 144)
+      // hac_phong: 790 / 2275 (mở rộng 192 x 168, mục 144)
       const hacPhong = loadMapTiles("hac_phong");
       const resHacPhong = analyzeTreeCanopyOverlaps(
         hacPhong.tiles,
         hacPhong.width,
         hacPhong.height,
       );
-      expect(resHacPhong.totalTrees).toBe(2303);
-      expect(resHacPhong.overlapCount).toBe(794);
-      expect(Math.round(resHacPhong.overlapRate * 1000) / 10).toBe(34.5);
+      expect(resHacPhong.totalTrees).toBe(2275);
+      expect(resHacPhong.overlapCount).toBe(790);
+      expect(Math.round(resHacPhong.overlapRate * 1000) / 10).toBe(34.7);
 
       // am_suong: 729 / 1663
       const amSuong = loadMapTiles("am_suong");
@@ -64,7 +64,7 @@ describe("Quy tắc lớp hình bản đồ Tiled (S4b, Issue #1222)", () => {
       expect(Math.round(resHanVan.overlapRate * 1000) / 10).toBe(42.2);
     });
 
-    it("đo chính xác số ô cát thuộc dải hẹp rộng 1 ô (430 / 445 / 432 / 235)", () => {
+    it("đo chính xác số ô cát thuộc dải hẹp rộng 1 ô (430 / 444 / 432 / 235)", () => {
       // lac_ha: 430 / 693
       const lacHa = loadMapTiles("lac_ha");
       const resLacHa = analyzeNarrowSandStrips(lacHa.tiles, lacHa.width, lacHa.height);
@@ -72,12 +72,12 @@ describe("Quy tắc lớp hình bản đồ Tiled (S4b, Issue #1222)", () => {
       expect(resLacHa.narrowCount).toBe(430);
       expect(Math.round(resLacHa.narrowRate * 1000) / 10).toBe(62);
 
-      // hac_phong: 445 / 792
+      // hac_phong: 444 / 791
       const hacPhong = loadMapTiles("hac_phong");
       const resHacPhong = analyzeNarrowSandStrips(hacPhong.tiles, hacPhong.width, hacPhong.height);
-      expect(resHacPhong.totalSand).toBe(792);
-      expect(resHacPhong.narrowCount).toBe(445);
-      expect(Math.round(resHacPhong.narrowRate * 1000) / 10).toBe(56.2);
+      expect(resHacPhong.totalSand).toBe(791);
+      expect(resHacPhong.narrowCount).toBe(444);
+      expect(Math.round(resHacPhong.narrowRate * 1000) / 10).toBe(56.1);
 
       // am_suong: 432 / 898
       const amSuong = loadMapTiles("am_suong");
@@ -94,18 +94,18 @@ describe("Quy tắc lớp hình bản đồ Tiled (S4b, Issue #1222)", () => {
       expect(Math.round(resHanVan.narrowRate * 1000) / 10).toBe(38.4);
     });
 
-    it("đo chính xác số cặp cạnh tiếp giáp cát - nước (736 / 815 / 821 / 400)", () => {
+    it("đo chính xác số cặp cạnh tiếp giáp cát - nước (736 / 814 / 821 / 400)", () => {
       // lac_ha: 736 cặp
       const lacHa = loadMapTiles("lac_ha");
       const resLacHa = analyzeSandWaterBorders(lacHa.tiles, lacHa.width, lacHa.height);
       expect(resLacHa.borderPairs).toBe(736);
       expect(resLacHa.sandAdjacentToWaterCount).toBe(526);
 
-      // hac_phong: 815 cặp
+      // hac_phong: 814 cặp
       const hacPhong = loadMapTiles("hac_phong");
       const resHacPhong = analyzeSandWaterBorders(hacPhong.tiles, hacPhong.width, hacPhong.height);
-      expect(resHacPhong.borderPairs).toBe(815);
-      expect(resHacPhong.sandAdjacentToWaterCount).toBe(571);
+      expect(resHacPhong.borderPairs).toBe(814);
+      expect(resHacPhong.sandAdjacentToWaterCount).toBe(570);
 
       // am_suong: 821 cặp
       const amSuong = loadMapTiles("am_suong");
