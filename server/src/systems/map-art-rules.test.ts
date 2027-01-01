@@ -30,13 +30,13 @@ function loadMapTiles(mapId: string): { tiles: Uint8Array; width: number; height
 
 describe("Quy tắc lớp hình bản đồ Tiled (S4b, Issue #1222)", () => {
   describe("1. Số đo trên 4 bản đồ thật (khớp 100% số đo của Dev B)", () => {
-    it("đo chính xác tỷ lệ tán cây đè lên thân cây khác (39-44%)", () => {
-      // lac_ha: 1053 / 2657 (mở rộng 160 x 160, mục 132)
+    it("đo chính xác tỷ lệ tán cây đè lên thân cây khác (36-44%)", () => {
+      // lac_ha: 814 / 2259 (mở rộng 160 x 160, mục 132)
       const lacHa = loadMapTiles("lac_ha");
       const resLacHa = analyzeTreeCanopyOverlaps(lacHa.tiles, lacHa.width, lacHa.height);
-      expect(resLacHa.totalTrees).toBe(2657);
-      expect(resLacHa.overlapCount).toBe(1053);
-      expect(Math.round(resLacHa.overlapRate * 1000) / 10).toBe(39.6);
+      expect(resLacHa.totalTrees).toBe(2259);
+      expect(resLacHa.overlapCount).toBe(814);
+      expect(Math.round(resLacHa.overlapRate * 1000) / 10).toBe(36);
 
       // hac_phong: 738 / 1690
       const hacPhong = loadMapTiles("hac_phong");

@@ -105,6 +105,9 @@ const NUI: readonly (readonly [Diem, Diem, number])[] = [
 const toi = (x: number, y: number, d: readonly Diem[]) =>
   Math.min(...d.slice(1).map((b, i) => xa(x, y, d[i]!, b)));
 
+/** Trong Vườn Đào: gốc cây ở đây trồng thật từng cây đào, vì ô cây thường thì game tự chọn loài và phần lớn ra hoè. */
+const trongVuon = (x: number, y: number) => x >= CU && bau(x, y, [126, 21], 26, 16) < 1;
+
 function o(x: number, y: number): T {
   if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) return T.Rock; // vành đá như bản cũ
   const n = nhieu(x, y, 7, 3) + nhieu(x, y, 3, 4) * 0.5;
@@ -139,14 +142,15 @@ function o(x: number, y: number): T {
   const quang = Math.min(bau(x, y, [13, 139], 5, 4), bau(x, y, [25, 148], 5, 3.4), bau(x, y, [10, 122], 4, 3)) + n * 0.15; // prettier-ignore
   if (quang < 1) return n > 0.2 ? T.TallGrass : T.Grass;
   if (bau(x, y, [22, 133], 22, 23) + n * 0.14 < 1)
-    return bam(x, y, 75) < 0.33 ? T.Tree : n > 0.1 ? T.TallGrass : T.Grass;
+    return bam(x, y, 75) < 0.3 ? T.Tree : n > 0.1 ? T.TallGrass : T.Grass;
   // còn lại: đồng cỏ có rừng thưa theo mảng như phần cũ
   const f = nhieu(x, y, 9, 76);
-  if (f > 0.34 && bam(x, y, 77) < 0.5) return T.Tree;
+  // độ dày vừa đủ để bậc Thấp không vượt trần 2600 hình cảnh (`TIER_MAX_SPRITES`)
+  if (f > 0.34 && bam(x, y, 77) < (trongVuon(x, y) ? 0.5 : 0.34)) return T.Tree;
   if (f > 0.08 && bam(x, y, 78) < 0.4) return T.TallGrass;
   const doi = bau(x, y, [131, 126], 26, 24) < 1;
   if (doi && bam(x, y, 79) < 0.05) return T.Rock;
-  return bam(x, y, 80) < 0.03 ? T.Tree : T.Grass;
+  return bam(x, y, 80) < 0.022 ? T.Tree : T.Grass;
 }
 
 /** Ô chép từ bản cũ: mọi ô bên trong viền, trừ hai mối nối đường (hai ô cuối của đường đông và đường nam cũ). */
@@ -164,8 +168,7 @@ const CHAN_DO = DO.map(chanCua).filter((h) => h !== null);
 /** Ô dưới chân đồ và sát quanh nó: dọn cây, đá để hình không đâm vào nhau. */
 const sanDo = (x: number, y: number) =>
   CHAN_DO.some(([a, b, w, h]) => trong([a - 1, b - 1, w + 2, h + 2], x, y));
-/** Trong Vườn Đào: gốc cây ở đây trồng thật từng cây đào, vì ô cây thường thì game tự chọn loài và phần lớn ra hoè. */
-const trongVuon = (x: number, y: number) => x >= CU && bau(x, y, [126, 21], 26, 16) < 1;
+/** Gốc đào trồng thật của Vườn Đào. */
 export const DAO_VUON: readonly Diem[] = Array.from({ length: W * H }, (_, i): Diem => [i % W, Math.floor(i / W)]).filter(([x, y]) => trongVuon(x, y) && !sanDo(x, y) && !satDiem(x, y) && o(x, y) === T.Tree); // prettier-ignore
 /** Quanh các gốc hoè rỗng chỉ trồng hoè, cùng lý do. */
 const ganHoe = (x: number, y: number) =>
