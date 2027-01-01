@@ -34,7 +34,7 @@ const SO_DO = {
   // thu mình -> chìm nửa thân -> chỉ còn sừng và mắt -> bật đớp -> rơi sập -> thu thế
   rieng(k) {
     return [
-      { dau: [-3, 3], cong: 1.3, bien: 1.2, cuon: 0.5, chim: 3, vui: 0.5 },
+      { dau: [-3, 3], cong: 1.3, bien: 1.2, cuon: 0.25, chim: 3, vui: 0.5 },
       { dau: [-4, 2], cong: 1.3, cuon: 0.9, goc: 0.06, chim: 9, vui: 0.9 },
       { dau: [-4, 3], cong: 1.2, cuon: 1, goc: 0.1, chim: 13.5, vui: 1.1, anMinh: 1 },
       { dau: [-0.5, -4], cong: 0.5, bien: 0.7, goc: 0.5, ham: 1, chim: 2, vui: 0.8, bat: 1 },
