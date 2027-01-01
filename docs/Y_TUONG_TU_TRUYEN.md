@@ -110,3 +110,10 @@ E1 linh trùng lột xác | E2 hóa thân làm việc vặt | E3 vay công lực
 - **E14** Trận văn thành ghép: mỗi trận chọn thêm một văn phụ (rộng hơn, lâu hơn, rẻ hơn), Thần thức giới hạn số văn → trận pháp, Thần thức · vừa · giữ trần buff hiện có · mới.
 - **E15** Nháp trận miễn phí: xem trước tầm và hiệu ứng trước khi tốn trận bàn → trận pháp, giao diện · nhỏ · không · mới.
 - **T26** Thiên về thần thức hay thân thể: phân bổ điểm đổi được ở trấn, cái này tăng thì cái kia giảm → chỉ số · vừa · phải đo PK · mới.
+
+### 榆仙 (Du Tiên)
+
+Đọc được: tóm tắt bách khoa và mục lục (nhiều châu, đi lần lượt; lối "phàm nhân lưu" không có hệ thống; có cảnh giới Phản Hư trong tên chương). Chưa tìm được thông tin về Hợp Đạo và giới ngoài.
+
+- **G16** Mỗi châu một giọng: mở thêm vùng theo châu, mỗi châu có tiền đặc sản và luật chợ riêng nhưng đổi được ở thành trung tâm → bản đồ, shop · lớn · phải giữ một ví Linh thạch chung để không vỡ kinh tế · gần G11.
+- **T27** Linh thực bản mệnh: chọn một cây nhỏ gắn với người, cho uống linh dịch thì lớn theo tu vi, đổi dáng theo hệ công pháp → động phủ, ngoại hình · vừa · chỉ trang trí hoặc lợi ích rất nhỏ ngoài PK · gần K7.
