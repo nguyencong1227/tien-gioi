@@ -1,5 +1,6 @@
 // Lưu nhân vật bằng file JSON (bản thử). M4 sẽ thay bằng PostgreSQL.
 import type { DongPhuRecord, LinhThuRecord } from "@tien-gioi/shared";
+import type { Soul } from "@tien-gioi/shared";
 import type { KyNgoSave } from "./systems/ky-ngo";
 import type { ThanThucSave } from "./systems/than-thuc";
 import { promises as fs } from "node:fs";
@@ -92,6 +93,8 @@ export interface SavedPlayer {
   dongPhu?: DongPhuRecord;
   /** Linh thú (mục 121 B4); giữ qua kiếp. Đọc bằng `sanitizeLinhThu`, không tin giá trị trong file. */
   linhThu?: LinhThuRecord;
+  /** Bản chụp trước khi dùng GM (mục 141): `/gm restore` ghi lại đúng bản này. `record` không lồng `gmSnapshot` */
+  gmSnapshot?: { record: SavedPlayer; soul: Soul };
   /** Đã từng dùng lệnh GM (mục 141): dính vĩnh viễn, chỉ xoá khi trả về bản chụp. Xem `systems/gm-guard.ts` */
   gmUsed?: boolean;
   /** Tài khoản đang nằm trong `GM_ACCOUNTS`; tính lại mỗi lần vào phòng (để bảng xếp hạng loại ra) */

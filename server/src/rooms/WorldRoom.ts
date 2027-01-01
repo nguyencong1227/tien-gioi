@@ -27,6 +27,7 @@ import {
   JOIN_BAD_TOKEN,
   JOIN_NEED_CHARACTER,
   DUNGEON_MSG,
+  GM_MSG,
   TOWER_MSG,
   towerRecordWin,
   type TowerWin,
@@ -295,6 +296,7 @@ import {
   type AmbushTicket,
 } from "../systems/arena";
 import { testExpMultFor } from "../test-exp";
+import { gmHandle, sendGmState } from "../systems/gm";
 import type { LeaderboardService } from "../leaderboard";
 import { achievementsMsgOf, grantDue, unlockedTitles, wornTitle } from "../systems/achievements";
 import {
@@ -538,6 +540,15 @@ export class WorldRoom extends Room<WorldState> {
         return false;
       }
     };
+    // GM để thử game (mục 141): danh sách đọc sống từ `GM_ACCOUNTS`, rỗng thì không ai qua được `isGmAccount`
+    w.gm = {
+      get accounts() {
+        return WorldRoom.gmAccounts;
+      },
+      send: (sid, type, msg) => this.sendTo(sid, type, msg),
+      snapshot: (sid) => this.gmSnapshot(sid),
+      restore: (sid) => this.gmRestore(sid),
+    };
     // Bí cảnh (4b): tạo phòng cho run mới, đưa người vào phòng bí cảnh, đưa người về Lạc Hà
     w.onDungeonOpen = (run) => void this.openDungeonRoom(w, run);
     w.onDungeonEnter = (sid, run) => void this.enterDungeonRoom(sid, run);
@@ -633,6 +644,7 @@ export class WorldRoom extends Room<WorldState> {
     this.on(SKILL_MSG.cast, (sid, m) => cast(w, sid, m));
     this.on(SKILL_MSG.slot, (sid, m) => skillSlot(w, sid, m));
     this.on<ChatMsg>("chat", (sid, m) => chat(w, sid, m?.text));
+    this.on(GM_MSG.cmd, (sid, m) => void gmHandle(w, sid, m).catch((e) => console.error("gm", e)));
     this.on<UseItemMsg>("useItem", (sid, m) => useItem(w, sid, m?.slot));
     this.on<PickupMsg>("pickup", (sid, m) => pickup(w, sid, m?.lootId));
     this.on<DropItemMsg>("dropItem", (sid, m) => dropItem(w, sid, m?.slot, m?.qty));
@@ -1067,6 +1079,7 @@ export class WorldRoom extends Room<WorldState> {
     sendThanThuc(this.world, client.sessionId);
     sendTheCuc(this.world, client.sessionId);
     sendTranZones(this.world, client.sessionId);
+    sendGmState(this.world, client.sessionId); // chỉ tài khoản GM nhận
     sendWardrobe(this.world, client.sessionId); // kho ngoại trang + Thợ Tóc (mục 81), chỉ chủ
     sendWaypoints(this.world, client.sessionId);
     sendLifeNow(this.world, client.sessionId, p, this.world.ctrl.get(client.sessionId)!); // thọ nguyên: gửi tuổi/thọ/tóc HIỆN TẠI mỗi lần vào phòng (kể cả qua cổng / nối lại — client mới cần giá trị, A #3349)
@@ -1272,6 +1285,52 @@ export class WorldRoom extends Room<WorldState> {
       ...(dest?.roomId ? { roomId: dest.roomId } : {}),
     } satisfies TravelToMsg);
     client.leave(CLOSE_TRAVEL);
+    return true;
+  }
+
+  // ---------------- GM (mục 141) ----------------
+
+  /** Chụp hồ sơ + chân linh vào chính hồ sơ (bền qua khởi động lại, cả kho tệp và PostgreSQL). Đã có thì giữ nguyên. */
+  private async gmSnapshot(sid: string): Promise<boolean> {
+    const c = this.world.ctrl.get(sid);
+    if (!c) return false;
+    if (c.save.gmSnapshot) return true;
+    if (!(await this.world.onSaveNow?.(sid))) return false;
+    const soul = await this.souls.get(c.identity.soulKey);
+    if (!soul) return false;
+    const record = structuredClone(c.save);
+    delete record.gmSnapshot;
+    c.save = { ...c.save, gmSnapshot: { record, soul: structuredClone(soul) } };
+    if (await this.world.onSaveNow?.(sid)) return true;
+    c.save = { ...c.save, gmSnapshot: undefined };
+    return false;
+  }
+
+  /**
+   * Trả nhân vật về bản chụp: ghi chân linh rồi hồ sơ (bản cũ không còn `gmSnapshot`; hỏng giữa chừng thì bản chụp vẫn còn để trả lại lần nữa),
+   * gỡ người chơi mà KHÔNG lưu đè, rồi cho client vào lại: hồ sơ được nạp qua đúng các hàm làm sạch.
+   */
+  private async gmRestore(sid: string): Promise<boolean> {
+    const c = this.world.ctrl.get(sid);
+    const snap = c?.save.gmSnapshot;
+    if (!c || !snap) return false;
+    c.travelling = true; // `persist` thường bỏ qua từ đây: không đè bản đang khôi phục
+    c.inputs.length = 0;
+    const done = this.hub.writes.begin();
+    try {
+      await this.souls.update(c.identity.soulKey, () => structuredClone(snap.soul));
+      await this.players.save(structuredClone(snap.record));
+      done(true);
+    } catch (e) {
+      done(false);
+      console.error("save failed (gm restore)", e);
+      c.travelling = false;
+      return false;
+    }
+    const client = this.clients.find((x) => x.sessionId === sid);
+    this.dropPlayer(sid, true);
+    client?.send("travelTo", { mapId: mapIdOf(snap.record) } satisfies TravelToMsg);
+    client?.leave(CLOSE_TRAVEL);
     return true;
   }
 
