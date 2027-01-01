@@ -1,6 +1,9 @@
+import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   AMP_ELEMENTS,
+  MONSTER_BOX_PX,
+  MONSTER_BY_ID,
   STATUS_BIT,
   markIndexOf,
   statusMask,
@@ -19,6 +22,7 @@ import {
   type PipGraphics,
   type PipPoint,
   type PipShape,
+  monsterHeadR,
   pipRowTop,
   targetLabelRise,
   MARK_ICON_R,
@@ -146,6 +150,37 @@ describe("monster-status: drawPips", () => {
     expect(drawPips(g, [], -30)).toBe(0);
     expect(g.calls).toEqual(["clear"]);
     expect(g.styles).toEqual([]);
+  });
+});
+
+describe("monster-status: tên và thanh máu không đè lên đầu quái", () => {
+  it("loài nào cũng có đáy thanh máu (-headR - 6) nằm trên đỉnh hình thật, và không thấp hơn chỗ cũ", () => {
+    for (const [kind, [, up]] of Object.entries(MONSTER_BOX_PX)) {
+      const r = MONSTER_BY_ID[kind]!.radius;
+      const headR = monsterHeadR(kind, r);
+      expect(headR + 6, kind).toBeGreaterThanOrEqual(up + 2);
+      expect(headR, kind).toBeGreaterThanOrEqual(r);
+      if (up <= r + 4) expect(headR, `${kind}: hình thấp thì giữ nguyên`).toBe(r);
+    }
+  });
+
+  it("ca đã thấy trong game: Trấn Uyên Giao (sừng cao 52 px, bán kính 32); loài lạ thì theo bán kính", () => {
+    expect(monsterHeadR("tran_uyen_giao", 32)).toBe(48);
+    expect(monsterHeadR("khong_co_that", 20)).toBe(20);
+    expect(monsterHeadR("constructor", 20)).toBe(20);
+  });
+
+  it("cảnh xếp cả tên, thanh máu, hàng chấm và nhãn mục tiêu theo mốc này", () => {
+    const scene = fs.readFileSync(new URL("./scenes/WorldScene.ts", import.meta.url), "utf8");
+    for (const noi of [
+      "e.headR = monsterHeadR(m.kind, def.radius);",
+      ".text(0, -e.headR - 22, def.name",
+      "const headR = e.headR ?? def.radius;",
+      "        -headR - 10,\n",
+      "this.syncMonsterStatus(e, m.fx, m.mark, headR,",
+      ": (e.headR ?? 0) + 10;",
+    ])
+      expect(scene, noi).toContain(noi);
   });
 });
 

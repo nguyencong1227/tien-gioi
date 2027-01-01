@@ -26,6 +26,7 @@ import {
   drawPips,
   MARK_ICON_R,
   markRow,
+  monsterHeadR,
   PIP_R,
   pipRowTop,
   pipsLabel,
@@ -635,6 +636,8 @@ interface Entity {
   pipCount?: number;
   /** Mép trên của hàng chấm (px phía trên tâm quái; 0 = không có chấm): nhãn mục tiêu khoá nâng lên trên đó (`targetLabelRise`) */
   pipTop?: number;
+  /** Quái: mốc xếp thanh máu / tên / hàng chấm trên đầu (`monsterHeadR`), tính một lần lúc sinh. */
+  headR?: number;
   pipText?: string;
   /** Số lần vẽ lại hàng chấm (script kiểm: chỉ tăng khi mặt nạ đổi) */
   pipDraws?: number;
@@ -3761,7 +3764,7 @@ export class WorldScene extends Phaser.Scene {
       this.targetInfoKey = name;
       this.targetInfo.setText(name);
     }
-    const barTop = isPlayer ? PLAYER_BAR_Y + (e.bodyExtraH ?? 0) : 0;
+    const barTop = isPlayer ? PLAYER_BAR_Y + (e.bodyExtraH ?? 0) : (e.headR ?? 0) + 10;
     this.targetInfo
       .setPosition(e.root.x, e.root.y - targetLabelRise(ringR, e.pipTop ?? 0, barTop))
       .setVisible(true);
@@ -6435,6 +6438,7 @@ export class WorldScene extends Phaser.Scene {
       if (!e) {
         e = this.makeEntity(`mon-${m.kind}`, m.x, m.y, false, monsterShadow(def.radius), m.kind);
         e.monKind = m.kind;
+        e.headR = monsterHeadR(m.kind, def.radius);
         this.resetMonTint(e); // quái mượn hình (`MonsterKind.art.tint`): nhuộm màu riêng ngay từ lúc sinh
         this.monFx.want(m.kind);
         sound.prepareMon(m.kind, def.boss);
@@ -6458,7 +6462,7 @@ export class WorldScene extends Phaser.Scene {
         this.attachMotion(e, id);
         if (def.boss) {
           e.label = this.add
-            .text(0, -def.radius - 22, def.name, {
+            .text(0, -e.headR - 22, def.name, {
               fontFamily: '"Noto Serif", Georgia, serif',
               fontSize: "13px",
               color: "#ffb0a0",
@@ -6470,6 +6474,7 @@ export class WorldScene extends Phaser.Scene {
         }
         this.monsters.set(id, e);
       }
+      const headR = e.headR ?? def.radius;
       const elite = isElite(m.elite);
       if (elite !== !!e.elite) this.setMonsterElite(e, def, elite);
       const monDist = Math.hypot(m.x - e.root.x, m.y - e.root.y);
@@ -6517,14 +6522,14 @@ export class WorldScene extends Phaser.Scene {
         e,
         m.hp / m.maxHp,
         elite ? ELITE_STYLE.bar : 0xc0392b,
-        -def.radius - 10,
+        -headR - 10,
         elite ? eliteBarWidth(def.radius) : Math.max(24, def.radius * 2),
         elite || m.hp < m.maxHp || this.lockedTargetId === id, // đang nhắm thì thấy thanh cả khi đầy máu (mục 124)
         elite,
       );
       // hình trạng thái (TR) thay chấm của trạng thái ĐÃ có hình; phần còn lại giữ chấm
       const trReady = this.trLayer.sync(e.root, typeof m.fx === "number" ? m.fx : 0, def.radius);
-      this.syncMonsterStatus(e, m.fx, m.mark, def.radius, !!def.boss, trReady);
+      this.syncMonsterStatus(e, m.fx, m.mark, headR, !!def.boss, trReady);
       if (def.boss) this.syncBossArmor(e, id, def.radius);
     });
     for (const [id, e] of this.monsters) {
