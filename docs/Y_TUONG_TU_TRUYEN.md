@@ -138,3 +138,11 @@ E1 linh trùng lột xác | E2 hóa thân làm việc vặt | E3 vay công lực
 
 - **N20** Đất lưu đày có lối ra bằng công đức: người bị truy nã làm việc công ích (dọn quái, chữa đường) để xoá án sớm → truy nã, nhiệm vụ · vừa · không lấy đồ · bổ sung lối ra cho D6.
 - **M7** Đèn nguyện: dân trấn gửi lời cầu, làm được thì đèn sáng; đủ đèn cả trấn được một buff nhỏ trong ngày → thế cục, trấn · vừa · buff không tính trong PK · mới.
+
+### 仙道尽头 (Tận cùng tiên đạo)
+
+Đọc được: phần hỏi đáp Qidian, do máy tạo (linh khí cạn sau đại chiến; bốn tiên môn ra công pháp phổ cập, ai cũng tu được; công pháp mang ấn nhận dạng, tu cổ pháp là tà; tiến độ hiện bằng hình hồ lô; khí huyết, tinh thần, linh lực phải cân; linh thạch tinh luyện làm tiền).
+
+- **T29** Công pháp chính thống và cổ pháp: cổ pháp mạnh hơn chút nhưng dùng trong trấn thì bị NPC để ý, có nhiệm vụ truy cứu → công pháp, truy nã · vừa · chênh nhỏ để PK công bằng · mới.
+- **T30** Thanh tiến độ bằng hình: mỗi tầng Luyện Khí là một chiếc hồ lô đầy dần trên HUD → giao diện · nhỏ · không (hình do bộ đồ hoạ làm) · mới.
+- **T31** Cân ba thứ: khí huyết, thần, linh lực lệch quá thì chiêu mạnh không thi triển được → chỉ số · vừa · dễ làm người mới khó chịu; cần đo · gần T26.
