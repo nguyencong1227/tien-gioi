@@ -4,6 +4,7 @@
  */
 import { T, getMap, type GameMap } from "@tien-gioi/shared";
 import { NAM_TRAM } from "./bo-cuc-tram";
+import type { Do } from "./do-lac-ha-rong";
 
 export type Hop = readonly [x: number, y: number, w: number, h: number];
 /** Một hình đứng: `ve` = tên trong bộ mảnh, `chan` = phần chặn đường (bỏ trống là đi qua được), chân hình ở giữa cạnh dưới của `o`. */
@@ -29,6 +30,8 @@ export interface BoCuc {
   readonly do: readonly (readonly [string, number, number, boolean?])[];
   /** Cây trồng trong khu: [loài, x, y ô gốc]. */
   readonly cay: readonly (readonly [string, number, number])[];
+  /** Đồ cảnh ngoài khu dân cư, vẽ cùng lớp: bảng `do-lac-ha-rong.ts`. */
+  readonly ngoai?: readonly Do[];
   /** Chỗ đứng mới của NPC (ô, có lẻ). */
   readonly npc: Readonly<Record<string, readonly [number, number]>>;
   /** Đường chính và ngõ, mỗi đường rộng ít nhất 3 ô. */
