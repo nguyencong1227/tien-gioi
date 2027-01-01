@@ -32,7 +32,7 @@ import { HE_LAO, toLao } from "./vat-the/dong-goi-don-quai.mjs";
 import { LAO_HO, thanLao, xepLaoHo } from "./vat-the/lao-ho-loai.mjs";
 import { LAO_MANH, LAO_THAP, MAU_DON, xepLao } from "./vat-the/don-quai-2.mjs";
 
-const HO = ["ho", "cao", "man", "gau", "hat"] as const;
+const HO = ["ho", "cao", "man", "gau", "hat", "giao", "quy"] as const;
 describe("đường lao: khớp bản vẽ và máy chủ", () => {
   it("bảng mảnh, bậc Thấp, quãng lao và chỗ đặt từng mảnh giống hệt `xepLao`", () => {
     expect(CHARGE_MAX).toBe(CHARGE_LEN);
@@ -123,22 +123,26 @@ it("loài có hình lao: đúng quái THƯỜNG mà máy chủ cho lao, mỗi lo
   }
   // cả họ cùng kiểu: loài dùng chung tờ đòn gần với hổ, hồ, mãng mà biết lao thì phải có hình lao
   for (const [sheet, style] of [
-    ["vq-08", "ho"],
-    ["vq-13", "cao"],
-    ["vq-14", "man"],
-    ["vq-12", "gau"],
-    ["vq-10", "hat"],
+    ["vq-08", ["ho"]],
+    ["vq-13", ["cao"]],
+    ["vq-14", ["man"]],
+    ["vq-12", ["gau"]],
+    ["vq-10", ["hat"]],
+    ["vq-16", ["giao", "quy"]],
   ] as const)
     // prettier-ignore
-    expect([...CHARGE_STYLES[style].kinds].sort()).toEqual(
+    expect(style.flatMap((s) => [...CHARGE_STYLES[s].kinds]).sort()).toEqual(
       lao.map((m) => m.id).filter((k) => MELEE_SHEETS[sheet]!.kinds.includes(k)).sort(), // prettier-ignore
     );
   expect(CHARGE_STYLES.soi.elements).toEqual(HE_LAO);
   for (const h of HO) {
     expect(CHARGE_STYLES[h].elements).toEqual(LAO_HO[h].cac_he);
     const mau = Object.entries(LAO_HO[h].manh as Record<string, any>).filter(([, m]) => m.mau);
-    expect([...CHARGE_STYLES[h].tinted].sort()).toEqual(mau.map(([id]) => id).sort());
+    expect([...CHARGE_STYLES[h].tinted].sort()).toEqual([...mau.map(([id]) => id), ...((LAO_HO[h] as { muon?: string[] }).muon ?? [])].sort()); // prettier-ignore
   }
+  // mảnh mượn: cùng tờ với họ chủ và cùng thứ tự hệ, không thì lấy nhầm hàng màu
+  expect(CHARGE_STYLES.quy.sheets.nuoc).toBe(CHARGE_STYLES.man.sheets.nuoc);
+  expect(CHARGE_STYLES.quy.elements).toEqual(CHARGE_STYLES.man.elements);
   expect([chargeStyle("constructor"), chargeStyle(undefined), chargeMain("tho")]).toEqual([undefined, undefined, null]); // prettier-ignore
   expect(CHARGE_REACH).toBe(CHARGE_WIDTH / 2 + PLAYER_RADIUS);
   const tap = (MAU_DON as Record<string, any>)["VQ-09"].phan[1];
@@ -332,6 +336,39 @@ describe("ChargeLayer", () => {
       expect(hien()).toContain("lao:mo");
       expect(hien()).not.toContain("lao:troi");
     }
+  });
+
+  it("giao cưỡi sóng: ngọn sóng đi trước thân và soi gương khi lao sang trái; bậc Thấp còn sóng và băng, bỏ gai", () => {
+    for (const phai of [true, false]) {
+      const { l, made, st, hien } = gia();
+      l.play("han_giao_au", chargePath(0, 0, phai ? 280 : -280, 0, phai ? 0 : Math.PI)!, GHOST, 0);
+      l.update(90);
+      const o = made.filter((x) => x.Visible[0]);
+      const song = o.find((x) => x.Texture[0] === "lao:song")!;
+      expect([song.FlipX[0], song.Rotation[0], song.Scale[1]]).toEqual([!phai, 0, 1]);
+      const than = o.filter((x) => x.Texture[0] === "soi").map((x) => Math.abs(x.Position[0]));
+      expect(Math.abs(song.Position[0])).toBeGreaterThan(Math.max(...than));
+      l.update(200);
+      expect(hien()).toContain("lao:gai");
+      st.low = true;
+      l.update(210);
+      expect(new Set(hien().filter((t) => t !== "soi"))).toEqual(new Set(["lao:song", "lao:bang"]));
+    }
+  });
+
+  it("quy xoay mai: vòng nước ôm đúng thân, dừng ở cuối đường; nước chỉ bắn sau lưng; bậc Thấp còn vòng nước", () => {
+    const { l, made, st, hien } = gia();
+    l.play("boi_son_quy", NGANG, null, 0);
+    for (const ms of [40, 95, 150, 190, 300]) {
+      l.update(ms);
+      const x = (id: string) => made.filter((o) => o.Visible[0] && o.Texture[0] === id).map((o) => o.Position[0]); // prettier-ignore
+      const than = Math.min(1, ms / 190) * 280;
+      expect(x("lao:xoay")).toEqual([expect.closeTo(than, 0)]);
+      for (const n of x("lao:nuoc")) expect(n).toBeLessThanOrEqual(than + 1);
+    }
+    st.low = true;
+    l.update(310);
+    expect(hien()).toEqual(["lao:xoay"]);
   });
 
   it("hồ, mãng: bóng mờ uốn theo đường; lửa và nước đứng thẳng dù lao chéo", () => {
