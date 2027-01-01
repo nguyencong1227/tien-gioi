@@ -468,14 +468,14 @@ describe("registerMonsterAnimations (gói Hóa Thần): dựng lại hoạt ản
         return t.remove(k);
       },
     };
-    expect(releaseMonsterAtlas(a.anims, tex, MAIN, HOA_THAN_PACK)).toBe(true);
+    expect(releaseMonsterAtlas({ textures: tex, anims: a.anims }, HOA_THAN_PACK, MAIN)).toBe(true);
     expect(a.log.at(-1)).toBe(`texture ${HOA_THAN_ATLAS_KEY}`);
     expect(a.created.map((c) => c.key).sort()).toEqual([...oldKeys].sort());
     for (const c of a.created) for (const fr of c.frames) expect(fr.key).toBe(MAIN);
     expect(t.exists(HOA_THAN_ATLAS_KEY)).toBe(false);
     expect(t.exists(MAIN) && t.exists(LUYEN_HU_PACK.key)).toBe(true);
     const n = a.log.length;
-    expect(releaseMonsterAtlas(a.anims, tex, MAIN, HOA_THAN_PACK)).toBe(false);
+    expect(releaseMonsterAtlas({ textures: tex, anims: a.anims }, HOA_THAN_PACK, MAIN)).toBe(false);
     expect(a.log.length).toBe(n);
   });
 });

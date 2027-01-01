@@ -14276,6 +14276,10 @@ const MONSTER_PACKS = [
   // Hàn Giao Lĩnh (#3478): khung lấy từ bản nhiều khung đã duyệt (`quai-khung/khung-tinh.mjs`); tách quái thường / trùm vì gộp lại chạm trần 1024 px cao
   { dir: "atlas-han_giao", W: 1024, monsters: HAN_GIAO_THUONG, ve: veKhungTinh, catLe: true },
   { dir: "atlas-han_giao_trum", W: 1024, monsters: HAN_GIAO_TRUM, ve: veKhungTinh, catLe: true },
+  // Chỉ bậc Thấp (#3720): khung tĩnh của năm bản đồ yêu tộc thay hình mượn hổ / sói
+  ...JSON.parse(
+    fs.readFileSync(new URL("../src/gfx/mon-low-packs.json", import.meta.url), "utf8"),
+  ).map((p) => ({ dir: `atlas-${p.name}`, monsters: p.kinds, ve: veKhungTinh, catLe: true })),
 ];
 
 /** Khung tĩnh lấy từ bản nhiều khung, đổi sang `Surface` của tệp này. */

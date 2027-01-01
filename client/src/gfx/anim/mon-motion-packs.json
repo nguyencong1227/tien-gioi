@@ -84,6 +84,21 @@
     ]
   },
   {
+    "name": "mot_han_giao_linh",
+    "maps": ["han_giao_linh"],
+    "kinds": ["boi_son_quy", "phuc_hai_giao", "tran_uyen_giao"]
+  },
+  {
+    "name": "mot_han_giao_linh_2",
+    "maps": ["han_giao_linh"],
+    "kinds": ["giao_thu_mo", "hai_ca_ngu_co", "ngu_nhan_thong_linh"]
+  },
+  {
+    "name": "mot_han_giao_linh_3",
+    "maps": ["han_giao_linh"],
+    "kinds": ["co_an_linh", "han_son_quy", "liet_khong_ung", "tran_mon_thach_tuong"]
+  },
+  {
     "name": "mot_han_van",
     "maps": ["han_van", "arena_han_van", "han_mai_lu"],
     "kinds": ["cot_tuong", "phong_nha"]

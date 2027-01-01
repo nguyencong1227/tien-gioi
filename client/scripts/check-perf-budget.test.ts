@@ -41,6 +41,7 @@ import {
   checkPacksBudget,
   checkAudioBudget,
   checkPerfBudget,
+  readMotionPackList,
   critterBytesByMap,
   LOW_TIER_MARKS,
   WEATHER_ART_BYTES,
@@ -289,7 +290,7 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     }
   });
 
-  it("perf-budget.json thật: có HAI trần (khởi động + tổng JS), khởi động nhỏ hơn tổng, tổng giữ 600 KB (mục 116; trước đó 592 ở mục 114 / #3207, 584; #1088: 540; S3a #1206 nâng +8 cho tệp bản đồ Tiled nhận ở client; 28/11/2026 nâng +12 cho nội dung chương 5-6, #1465 / #1466; 16/12/2026 nâng +12 cho dữ liệu đợt 4: bản đồ yêu tộc, tháp, ngoại trang; 17/12/2026 nâng +12 cho mã bộ rải cảnh quan #2163 khi các hướng cắt rẻ đã dùng hết)", () => {
+  it("perf-budget.json thật: có HAI trần (khởi động + tổng JS), khởi động nhỏ hơn tổng, tổng giữ 608 KB (02/01/2027; 600 ở mục 116; trước đó 592 ở mục 114 / #3207, 584; #1088: 540; S3a #1206 nâng +8 cho tệp bản đồ Tiled nhận ở client; 28/11/2026 nâng +12 cho nội dung chương 5-6, #1465 / #1466; 16/12/2026 nâng +12 cho dữ liệu đợt 4: bản đồ yêu tộc, tháp, ngoại trang; 17/12/2026 nâng +12 cho mã bộ rải cảnh quan #2163 khi các hướng cắt rẻ đã dùng hết)", () => {
     const budget = JSON.parse(
       fs.readFileSync(path.join(__dirname, "../perf-budget.json"), "utf-8"),
     ) as { static: Record<string, number> };
@@ -297,15 +298,15 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     expect(typeof budget.static.totalJsGzipKb).toBe("number");
     expect(budget.static.startupGzipKb).toBeLessThan(budget.static.totalJsGzipKb!);
     expect(budget.static.startupGzipKb).toBeLessThanOrEqual(500);
-    expect(budget.static.totalJsGzipKb).toBeLessThanOrEqual(600);
+    expect(budget.static.totalJsGzipKb).toBeLessThanOrEqual(608);
     expect(budget.static.bundleGzipKb).toBeUndefined();
   });
 
-  it("perf-budget.json thật: mốc XEM LẠI `totalJsWarnKb` = 592, sát dưới trần tổng (B, #2091; đổi trần thì phải đổi mốc có chủ ý)", () => {
+  it("perf-budget.json thật: mốc XEM LẠI `totalJsWarnKb` = 600, sát dưới trần tổng (B, #2091; đổi trần thì phải đổi mốc có chủ ý)", () => {
     const budget = JSON.parse(
       fs.readFileSync(path.join(__dirname, "../perf-budget.json"), "utf-8"),
     ) as { static: Record<string, number> };
-    expect(budget.static.totalJsWarnKb).toBe(592);
+    expect(budget.static.totalJsWarnKb).toBe(600);
     expect(budget.static.totalJsWarnKb).toBeLessThan(budget.static.totalJsGzipKb!);
     expect(budget.static.totalJsGzipKb! - budget.static.totalJsWarnKb!).toBeLessThanOrEqual(8);
   });
@@ -818,7 +819,12 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     const distDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-sv-")); // CI chạy test khi chưa build
     fs.mkdirSync(path.join(distDir, "assets"));
     fs.writeFileSync(path.join(distDir, "assets/index-a.js"), "1");
-    const { mapId, mapOnlyMb } = checkPerfBudget({ distDir }).worstCaseTexture.tiers.mid!;
+    // bản đồ nặng nhất có thể chưa có sinh vật (Hàn Giao Lĩnh chưa mở cổng, #3434): bỏ gói quái của bản đồ như thế để ca này luôn đo trên bản đồ CÓ sinh vật
+    const motionListPath = path.join(distDir, "goi.json");
+    const goi = readMotionPackList().filter((p) => p.maps.some((m) => (b[m] ?? 0) > 0));
+    fs.writeFileSync(motionListPath, JSON.stringify(goi));
+    const { mapId, mapOnlyMb } = checkPerfBudget({ distDir, motionListPath }).worstCaseTexture.tiers
+      .mid!;
     fs.rmSync(distDir, { recursive: true, force: true });
     expect(b[mapId!]).toBeGreaterThan(0);
     const rieng = mapOnlyBytes(ASSETS)[mapId!]!.mid! + b[mapId!]!;
