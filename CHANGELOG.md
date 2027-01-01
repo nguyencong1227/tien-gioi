@@ -11,6 +11,7 @@
 ### Người chơi
 
 - **Hổ, hồ, mãng lao tới mỗi loài một kiểu (N, mục 139, #3779):** hổ bật lên rồi vồ xuống, cày ba rãnh vuốt; hồ lướt chữ chi kéo lửa hồn; mãng trườn uốn sóng, nước bắn hai bên. Ai trúng thì thấy vệt cào, vệt cắn ngay trên người mình. Áp cho tám loài; bậc đồ hoạ Thấp có bản rút gọn. Sát thương, tầm và vùng báo không đổi.
+- **Gấu và Hạt tộc cũng có kiểu lao riêng (N, mục 139, #3779):** gấu dậm từng bước nứt đất, ủi đất đá trước đầu; hạt chui xuống cát, chỉ thò ngòi đuôi, rồi trồi lên ở cuối đường. Áp cho tám loài; bậc đồ hoạ Thấp có bản rút gọn. Sát thương, tầm và vùng báo không đổi.
 - **Đòn gần của hổ, bọ cạp và vượn vẽ lại (N, mục 139, 144):** hổ xé ba vệt toạc không khí, bọ cạp chích để lại nọc tím, vượn giáng nứt đất và bật đá; màu theo hệ của con quái. Bậc đồ hoạ Thấp nay cũng thấy các đòn này bằng hình, trước chỉ có nét vẽ. Sát thương, tầm và nhịp đòn không đổi.
 - Sói lao tới nay cuốn bụi, xé gió và để lại bóng mờ dọc đường chạy; ai trúng thì thấy hàm sói táp vào đúng mình. Hàn Lang màu lam, Huyết Nguyệt Lang màu lửa. Máy bậc Thấp có bản rút gọn. (mục 139, 144)
 - **Đạn của Thanh Lân Xà và Huyễn Hồ vẽ lại (N, mục 139, 144):** rắn phun cục nọc lục kéo dây nhớt, trúng thì đọng vũng sủi; hồ bắn cầu lửa ba đuôi, trúng thì bung cánh lửa. Bậc đồ hoạ Thấp nay cũng thấy bằng hình. Sát thương, tốc độ và tầm bắn không đổi.

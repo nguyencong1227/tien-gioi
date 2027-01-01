@@ -101,7 +101,7 @@ export class ChargeLayer {
         .setOrigin(a.ax / a.w, a.ay / a.h)
         .setPosition(x + ox, y + oy)
         .setRotation(p.up ? 0 : angle + p.rot * mat)
-        .setFlipX(false)
+        .setFlipX(p.up && p.flip && mat < 0)
         .setScale(p.sx, !p.up && p.flip !== mat < 0 ? -1 : 1)
         .setAlpha(p.alpha)
         .setTint(0xffffff)
@@ -120,7 +120,7 @@ export class ChargeLayer {
           .setRotation(0)
           .setFlipX(g.flipX)
           .setScale(g.scaleX, g.scaleY)
-          .setAlpha(b.alpha)
+          .setAlpha(b.alpha * (than.show ?? 1))
           .setTint(g.tint)
           .setDepth(y + oy - 1)
           .setCrop();

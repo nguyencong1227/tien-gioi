@@ -396,7 +396,9 @@ export function chargePart(kind: string | undefined, id: PieceId, low = false): 
 /** Mảnh chính của đường lao: chưa nạp xong thì quái đánh bằng hình đòn gần như thường. */
 export function chargeMain(kind: string | undefined): MonFxPart | null {
   const style = chargeStyle(kind);
-  const id = style && CHARGE_STYLES[style].tinted.find((t) => !HIGH_ONLY.includes(t));
+  if (!style) return null;
+  const { tinted, sheets } = CHARGE_STYLES[style];
+  const id = [...tinted, ...(Object.keys(sheets) as PieceId[])].find((t) => !HIGH_ONLY.includes(t));
   return id ? chargePart(kind, id) : null;
 }
 /** Hàm sói táp vào người trúng cú lao; họ khác dùng lại tờ đòn gần (`chargeHitShift`). */
