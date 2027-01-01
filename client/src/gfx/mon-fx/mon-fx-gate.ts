@@ -16,7 +16,7 @@ export interface MonFxDeps {
 /** Phần của một con quái mà hình đòn cần. */
 export interface Striker {
   monKind?: string;
-  root: { x: number; y: number };
+  root: { x: number; y: number; active?: boolean };
   sprite: Phaser.GameObjects.Sprite;
 }
 
