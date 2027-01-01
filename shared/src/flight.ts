@@ -26,6 +26,35 @@ export interface FlyRequest {
   on: boolean;
 }
 
+/** Client hỏi (lúc vào phòng) mình có được ngự kiếm không; máy chủ chỉ trả `ready` khi được, còn lại im lặng. */
+export interface FlyAsk {
+  ask: true;
+}
+
+export function isFlyAsk(raw: unknown): raw is FlyAsk {
+  return (raw as { ask?: unknown } | null | undefined)?.ask === true;
+}
+
+/**
+ * Máy chủ báo cho CHỦ (cùng tên tin `FLY_MSG`). `takeoff` / `land`: đứng yên trong `ms` (client đoán trước cũng phải đứng);
+ * `cancel`: thôi vận cất cánh. Đang bay hay không đọc ở `Player.fly`.
+ */
+export type FlyNotice =
+  | { kind: "ready" }
+  | { kind: "takeoff"; ms: number }
+  | { kind: "land"; ms: number }
+  | { kind: "cancel" };
+
+export function parseFlyNotice(raw: unknown): FlyNotice | undefined {
+  const m = raw as { kind?: unknown; ms?: unknown } | null | undefined;
+  if (m?.kind === "ready" || m?.kind === "cancel") return { kind: m.kind };
+  if (m?.kind !== "takeoff" && m?.kind !== "land") return undefined;
+  const max = m.kind === "takeoff" ? FLY_TAKEOFF_MS : FLY_LAND_MS;
+  return typeof m.ms === "number" && m.ms > 0 && m.ms <= max
+    ? { kind: m.kind, ms: m.ms }
+    : undefined;
+}
+
 export function parseFlyRequest(raw: unknown): FlyRequest | undefined {
   const on = (raw as { on?: unknown } | null | undefined)?.on;
   return typeof on === "boolean" ? { on } : undefined;
