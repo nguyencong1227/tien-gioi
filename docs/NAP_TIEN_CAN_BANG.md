@@ -191,9 +191,9 @@ chơi thuần cày (thu nhập §1.2, tu luyện §1.1). Số "đo" là thật; 
 
 - Nhóm (d) bán LT trực tiếp = **bơm LT mới** vào nền kinh tế (không phải chuyển từ túi này sang túi kia).
 - **Mô hình:** thu nhập **một tuần** của người cày cuối game ~**255.000 LT** (§1.2 — 36.000 LT là thu nhập MỘT
-  NGÀY, KHÔNG phải một tuần). Trần LT lớn nhất (Nguyên Anh 100.000/tuần, §6.1) ≈ **~40 % thu nhập một tuần**, nên
-  một người nạp mua hết trần LT mỗi tuần ≈ **bổ sung ~40 % thu nhập một tuần** vào nền kinh tế — dưới một tuần.
-  → Cần **trần LT/tuần nhỏ hơn thu nhập một tuần** của người cày để tránh phình. Đề xuất trần LT nhóm (d) ở §6.1.
+  NGÀY, KHÔNG phải một tuần). Tính lạm phát trên **trần TỔNG nhóm (d)** (LT + vật liệu/rèn phí, §6.1+§6.2):
+  Nguyên Anh ~134.604 LT/tuần ≈ **~53 % thu nhập một tuần** — vẫn **dưới một tuần**, nên kết luận không đổi.
+  → Cần **trần TỔNG/tuần nhỏ hơn thu nhập một tuần** của người cày để tránh phình. Đề xuất trần nhóm (d) ở §6.
 - LT mua bằng tiền nạp **không chuyển được** cho người khác (khoá theo tài khoản, 142.2) → không bị rút ruột sang
   tài khoản khác, giới hạn lạm phát ở chính người nạp.
 - **Kết luận:** với trần §6, LT bơm thêm ≈ **dưới một tuần thu nhập/cuối game mỗi tuần mỗi người nạp** — mức có
@@ -223,7 +223,11 @@ nhập một tuần; (3) chỉ bán thứ người không nạp cũng kiếm đ�
 ### 6.2 Nguyên liệu + rèn phí (để rèn bộ cùng cảnh giới)
 
 - Trần: **đủ rèn 1 bộ/cảnh giới/tuần** (theo chi §2). Ví dụ Kim Đan III = 54.050, Nguyên Anh = 34.604 (LT-equivalent).
-- Không cho vượt quá 1 bộ/tuần → người nạp nhanh nhất cũng chỉ **1 bộ ahead** của người cày, đúng §4.3.
+- **Giới hạn số bộ (đọc kỹ):** vì LT mua được (§6.1) có thể dùng trả phí rèn (§6.2), trần TỔNG (114.050 KD III /
+  134.604 NA) ĐỦ trả rèn **cả ba bộ** Kim Đan I+II+III (89.414 LT). Nên đặt thêm giới hạn RIÊNG: **≤ 1 bộ vật
+  liệu/tuần** (chỉ được rèn / tích luỹ vật liệu cho 1 bộ cùng cảnh giới mỗi tuần), KHÔNG cho mua vật liệu đủ rèn
+  nhiều bộ cùng lúc. Lợi thế PK vẫn chỉ ~1 bộ **đang mặc** (người chơi chỉ mặc một bộ tại một thời điểm), nên cửa
+  sổ §4.3 KHÔNG đổi — giới hạn này chỉ ngăn tích trữ vật liệu vượt ~1 bộ ahead.
 
 **Hai trần §6.1 + §6.2 cộng thế nào (đọc kỹ — tránh "cộng chồng"):** nguyên liệu và phí rèn về bản chất cũng là
 Linh thạch, nên người nạp có thể dùng LT mua (§6.1) để trả luôn chi rèn bộ (§6.2). Nếu coi hai trần là hai ngân
@@ -282,15 +286,17 @@ kiện (2). Để giữ khoảng này, trần nhóm (d) nên đọc là **trần
 ### 7.4 Nhóm (d): Linh thạch / đan / đồ (sức mạnh)
 
 - Như §6. Giá TNT của LT: đề xuất **~100 TNT = 1.000 LT** (CHỜ CHỐT) — neo vào thu nhập §1.2. Quy ra tiền thật
-  khi mua **kịch trần nhóm (d) mỗi tuần** (theo tỷ lệ §7.5, ~1.000đ ≈ 5,6 TNT ≈ 179đ/TNT; gói to hơn rẻ hơn):
+  khi mua **kịch trần TỔNG nhóm (d) mỗi tuần** (LT §6.1 + vật liệu/rèn phí §6.2; theo tỷ lệ §7.5, gói Khủng rẻ
+  nhất ~151đ/TNT, gói Vừa ~179đ/TNT — gói to hơn rẻ hơn):
 
-  | Cảnh giới | Trần LT/tuần | ≈ TNT/tuần | ≈ đ/tuần (kịch trần) |
+  | Cảnh giới | Trần TỔNG/tuần (LT-eq) | ≈ TNT/tuần | ≈ đ/tuần (kịch trần) |
   |---|---:|---:|---:|
-  | Kim Đan | 60.000 | 6.000 | ~1,1 triệu |
-  | Nguyên Anh | 100.000 | 10.000 | ~1,5–1,8 triệu |
+  | Kim Đan III | 114.050 | ~11.400 | ~1,7–2,0 triệu |
+  | Nguyên Anh | 134.604 | ~13.500 | ~2,0–2,4 triệu |
 
-  (Nguyên Anh 10.000 TNT/tuần ≈ **5,6 gói Lớn (1.800 TNT) mỗi tuần** ≈ ~22–24 gói **mỗi tháng** — KHÔNG phải
+  (Nguyên Anh ~13.500 TNT/tuần ≈ **~7,5 gói Lớn (1.800 TNT) mỗi tuần** ≈ ~32 gói **mỗi tháng** — KHÔNG phải
   "~4 gói lớn/tháng" như nháp trước; và thẻ tháng ~760 TNT/tháng KHÔNG thể "vừa đủ mua nhóm (d) ở trần".)
+  **Bảng này CHƯA gồm Tụ Khí Đan (§6.3)** vì đan chưa có giá TNT — chỉ tính LT + vật liệu/rèn phí.
 
 ### 7.5 Bảng quy đổi đồng → Tiên Ngọc (đề xuất)
 
@@ -317,8 +323,10 @@ kiện (2). Để giữ khoảng này, trần nhóm (d) nên đọc là **trần
 3. **Trần nhóm (d) cuối cùng** (§6): nếu ~100 % winrate trong vài giờ (§5.2) vẫn bị coi là "thắng PK quá dễ",
    hạ trần LT/nguyên liệu (ví dụ giảm 30–50 %) và nói rõ.
 4. **Đan hộ đạo có bán không** (§6.4): đề xuất KHÔNG hoặc trần ≤ 2/tuần.
-5. **LT mua bằng nạp có được dùng ở cửa hàng tông môn / quỹ không** (142.3 đặt câu hỏi): đề xuất KHÔNG — LT nạp
-   tách ví, chỉ dùng ở cửa hàng nạp, không vào quỹ tông môn (tránh chuyển gián tiếp). Cần Dev A / K xác nhận cách xử lý.
+5. **LT mua bằng nạp dùng ở đâu / có vào quỹ tông môn không** (142.3 đặt câu hỏi): LT nạp vào **ví riêng khoá theo
+   tài khoản** — KHÔNG chuyển cho người khác, KHÔNG vào quỹ / tủ tông môn (tránh chuyển gián tiếp). **Được** chi ở
+   cửa hàng nạp, trả phí rèn (§4.1 / §6.2), và mua đồ thường; chỉ **không** chuyển / khoán ra ngoài. Cần Dev A / K
+   xác nhận danh sách nơi được chi (điều này thống nhất với §4.1 / §6.2 cho phép dùng LT nạp trả phí rèn).
 6. PR tài liệu này **đã mở khoá merge** (v0.7.6 gắn thẻ, A 01/01); chỉ cần CI xanh + LGTM. Merge tài liệu
    KHÔNG = bắt đầu code: người dùng vẫn phải duyệt thiết kế / tên tiền / bảng giá / trần cuối cùng TRƯỚC khi viết mã (mục 142, 143.4).
 
