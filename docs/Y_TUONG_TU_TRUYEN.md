@@ -160,3 +160,11 @@ E1 linh trùng lột xác | E2 hóa thân làm việc vặt | E3 vay công lực
 
 - **T32** Võ công từ dị thú: hạ trùm hiếm được một mảnh "thực ký", đủ mảnh mở một chiêu mang hình con thú → chiêu, trùm · vừa · qua khung \`SkillDef\` và đo DPS · khác T7 (không đổi thân người).
 - **N21** Sổ dị thú: gặp, đánh, quan sát đủ loài thì sổ mở trang kể chuyện và chỗ yếu → nhiệm vụ, giao diện · vừa · gợi ý không cộng sát thương · mới.
+
+### 凡人修仙传 (Phàm Nhân Tu Tiên, phần Linh Giới và Tiên Giới)
+
+Đọc được: bài phân tích và bài tổng hợp cảnh giới (tiểu thiên kiếp theo chu kỳ ở bậc giữa, đại thiên kiếp ở bậc cao, tiên kiếp khi phi thăng; đại kiếp dùng chính pháp tắc của người tu đánh lại; linh vực bốn bậc; người mạnh nhất dùng sức đại đạo càng nhiều càng bị đồng hoá).
+
+- **T33** Kiếp phản chiêu: thiên kiếp dùng lại chính các chiêu người chơi đang mang → đột phá, trùm · vừa · không mất kiếp ngoài luật sẵn có · khác K5.
+- **T34** Linh vực: từ Hóa Thần trở lên mở một vùng riêng quanh người, luyện dần qua bốn bậc, mỗi bậc thêm hiệu ứng theo hệ → chiêu, chỉ số · lớn · trần buff rõ, đo PK và băng thông · mới.
+- **G17** Đạo hoá: dùng quyền năng giới trên quá nhiều thì hiện dấu đồng hoá, phải về Nhân Giới nghỉ mới hết → giới vực · vừa · giữ người cấp cao quay lại gặp người mới · gần G5.
