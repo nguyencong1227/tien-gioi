@@ -50,10 +50,10 @@ export const QUEST_MARK_Y = -49;
 /** Tâm vành quầng so với gốc món đồ. */
 export const HALO_Y = 4;
 
-/** Bậc Thấp không vẽ quầng (vòng màu cũ cũng tắt ở bậc này) và chỉ giữ nửa số khung của dấu nhiệm vụ. */
-export function marksToLoad(low: boolean): { arts: readonly MarkArt[]; step: number } {
+/** Bậc Thấp không vẽ quầng (vòng màu cũ cũng tắt ở bậc này). `nua` (bậc Thấp, Vừa): giữ nửa số khung, mỗi khung lâu gấp đôi nên tốc độ không đổi. */
+export function marksToLoad(low: boolean, nua = low): { arts: readonly MarkArt[]; step: number } {
   const quest = Object.values(QUEST_ART);
-  return low ? { arts: quest, step: 2 } : { arts: [...quest, ...HALO_ART], step: 1 };
+  return { arts: low ? quest : [...quest, ...HALO_ART], step: nua ? 2 : 1 };
 }
 
 export function haloArt(rarity: number | undefined): MarkArt {

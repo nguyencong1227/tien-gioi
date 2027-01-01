@@ -35,3 +35,5 @@ client/public/assets/avatar-fx/**/*.json
 client/public/packs/atlas-mot_*/
 client/public/assets/ky-canh/
 client/public/assets/khu-dan-cu/
+# gói trận pháp: tệp sinh (`client/scripts/tran-phap/dong-goi.mjs`), `tran-tep.test.ts` canh
+client/public/assets/fx-tran/manifest.json

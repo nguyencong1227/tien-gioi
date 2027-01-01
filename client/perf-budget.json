@@ -39,6 +39,15 @@
       "capByTier": { "low": 3, "mid": 4, "high": 12, "ultra": 12 },
       "lowMaxBytes": 262144
     },
+    "tranPhap": {
+      "_ghiChu": "Trận pháp (`assets/fx-tran/`, #3508) tải LƯỜI khi phòng có trận. Mọi bậc: tờ vật dựng 0,05 MB. Lớp đất: Thấp / Vừa một tờ một khung 0,12 MB (hai bậc này gần chạm trần), Cao trở lên ba tờ 16 khung 2 MB mỗi tờ. Khớp `TRAN_TEP_BY_TIER` ở `client/src/gfx/tran-phap/tran-tep.ts` (`tran-tep.test.ts` canh).",
+      "byTier": {
+        "low": { "khung": false, "tran": 1 },
+        "mid": { "khung": false, "tran": 1 },
+        "high": { "khung": true, "tran": 3 },
+        "ultra": { "khung": true, "tran": 3 }
+      }
+    },
     "ground": {
       "_ghiChu": "Nền bản đồ tự nhiên (mục 100): các mảnh vẽ lúc chạy quanh camera, cộng vào ca xấu nhất. Số đo = mọi mảnh của khung nhìn lớn nhất (VIEW_MAX_W x VIEW_MAX_H, gfx/scale.ts) + vành + mảnh dư; bậc Thấp và Vừa nửa độ phân giải. 25/12 (A, #2963): bậc Thấp khai 6 (ca xấu nhất đo được 94 mảnh = 5,97 MB, trước khai dư 6,5) để tờ cảnh quan cao hơn (mục 104) vừa trần 48 MB: Thấp còn ~47,7 / 48, gần sát, thêm tài sản tĩnh phải đo lại. `ground.test.ts` đỏ nếu lớp nền dùng nhiều hơn mức khai ở đây.",
       "maxMbByTier": { "low": 6, "mid": 6.5, "high": 25, "ultra": 25 }

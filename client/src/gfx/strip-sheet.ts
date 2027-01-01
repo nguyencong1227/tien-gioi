@@ -1,5 +1,9 @@
 /** Dải khung ngang (một tệp PNG) thành texture có hoạt ảnh; dùng chung cho cổng (`portal/`) và dấu nhiệm vụ / quầng đồ rơi (`mark/`). */
 import type Phaser from "phaser";
+import type { Tier } from "./quality";
+
+/** Bậc Thấp và Vừa (bộ nhớ hình sát trần) giữ nửa số khung của cổng, dấu nhiệm vụ và quầng đồ rơi. */
+export const nuaKhung = (tier: Tier): boolean => tier === "low" || tier === "mid";
 
 export interface StripSpec {
   /** Khoá texture, cũng là khoá hoạt ảnh. */
