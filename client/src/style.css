@@ -10393,6 +10393,12 @@ body.in-arena .boss-bar {
   font-size: 16px;
   color: #ffd98a;
 }
+/* Bảng Kỳ ngộ, Động phủ và Linh thú (Linh thú dùng lại lớp của Động phủ): máy bàn mặc định vẽ dải thanh cuộn TRẮNG trên nền tối. Chỉ đổi MÀU như bảng Cài đặt,
+   không đổi bề rộng nội dung */
+.ky-ngo-body,
+.dong-phu-body {
+  scrollbar-color: rgba(243, 236, 218, 0.4) transparent;
+}
 .ky-ngo-body {
   overflow-y: auto;
   min-height: 0;
