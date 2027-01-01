@@ -26520,6 +26520,78 @@
         }
       ]
     },
+    "Q-92": {
+      "doi_tuong": "Sa Giác Xà",
+      "nhom": "Q",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-92/U.png",
+          "chu_thich": "Sa Giác Xà 84x68, 39 khung: rắn sừng sa mạc nâu đen hoa vàng cam, đuôi lục lạc xương; thở, trườn, lao, phóng cắn, trúng đòn, chết lật bụng, vùi mình dưới cát rồi bật lên đớp",
+          "co_goc": [84, 68],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Vùi cát",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 60,
+            "di": {
+              "tru": 1,
+              "sai": 19,
+              "quang": 19
+            },
+            "chay": {
+              "tru": 1,
+              "sai": 19,
+              "quang": 19
+            }
+          },
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
     "SV-01": {
       "doi_tuong": "Sinh vật nền: bướm",
       "phuong_an": [
