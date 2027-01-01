@@ -183,6 +183,7 @@ function giaoVuot(m, k, { X, Y, P, tam }) {
   const duoi = [0, 0, 0.12, 0.3, 0.46, 0.6, 0.72, 0.82, 0.9][k];
   if (k)
     for (let i = 0; i < 4; i++) {
+      if (k > 3 && i % 3) continue; // trúng xong: bỏ hai rãnh giữa, không che người
       // bốn rãnh nước theo bốn móng, rãnh ngoài dài và dày nhất
       const le = (i - 1) * 6.2;
       const ds = khuc(duong, duoi + i * 0.03, dau - i * 0.03).map(([u, v], j, A) => {
@@ -206,7 +207,7 @@ function giaoVuot(m, k, { X, Y, P, tam }) {
     banVuot(m, x, y, g, c, cup, xoe, P, k ? 1 : 0.85, k === 3 ? 0.42 : 0);
   }
   if (k > 1) {
-    // sóng vỡ: vành nước loang trên đất, từ đó nước dựng thành vương miện gai cong ra ngoài, cao thấp so le rồi đổ xuống
+    // sóng vỡ: vành nước loang trên đất, từ đó nước dựng thành vương miện gai cong ra ngoài, hai bên cao, giữa thấp để còn thấy người đứng trong đó, rồi đổ xuống
     const s = (k - 2) / 6;
     const t = em(-0.35, 1, s);
     const moNuoc = kep((1 - s) * 2 + 0.15);
@@ -220,7 +221,7 @@ function giaoVuot(m, k, { X, Y, P, tam }) {
     const n = moi(m.w, m.h);
     for (const i of [0, 6, 1, 5, 2, 4, 3]) {
       const e = (i - 3) / 3; // -1 trái .. 1 phải
-      const cao = [13, 20, 15, 27, 18, 23, 12][i] * [0.62, 1, 1.02, 0.84, 0.55, 0.26, 0.1][k - 2];
+      const cao = [19, 25, 12, 9, 11, 23, 17][i] * [0.62, 1, 0.98, 0.8, 0.52, 0.26, 0.1][k - 2];
       const x = hx + e * rx * 0.72;
       const y = dayY + (1 - e * e) * rx * 0.24;
       const ng = [x + e * (4 + 5 * t), y - cao];
@@ -235,8 +236,9 @@ function giaoVuot(m, k, { X, Y, P, tam }) {
     if (k > 2)
       for (let i = 0; i < 11; i++) {
         const w = em(0, 1, (k - 2.3) / 5.7) * (0.35 + bam(i, 211) * 0.65);
-        const g = -2.75 + i * 0.236;
-        const x = hx + cos(g) * (8 + 11 * w);
+        const ben = i % 2 ? 1 : -1;
+        const g = -PI / 2 + ben * (0.55 + bam(i, 213) * 0.75);
+        const x = hx + ben * 7 + cos(g) * 12 * w;
         const y = hy - 4 + sin(g) * (14 + (50 + bam(i, 212) * 18) * w) + 52 * w * w;
         const a = 255 * kep((1 - s) * 2.4);
         if (i % 3)

@@ -68,6 +68,25 @@ describe("đòn đánh thường của trùm (mẫu)", () => {
     }
   });
 
+  it("không che người quá lâu: thân người khuất quá nửa trong nhiều nhất ba khung", () => {
+    for (const [ten, p, mau] of DOAN) {
+      // tâm thân người so với neo: đòn trên đất neo ở chân người, đòn quay thì người đứng cách trùm 42 px
+      const [tx, ty] = p.kieu === "dat" ? [2, -17] : [42, 0];
+      const che = Array.from(
+        { length: p.khung },
+        (_, k) =>
+          diem(p, k, mau).filter(
+            ([x, y, a]) => Math.abs(x! - tx) < 8 && Math.abs(y! - ty) < 15 && a! > 160,
+          ).length /
+          (16 * 30),
+      );
+      expect(
+        che.filter((c) => c > 0.5).length,
+        `${ten}: ${che.map((c) => c.toFixed(2))}`,
+      ).toBeLessThanOrEqual(3);
+    }
+  });
+
   it("nhẹ: mỗi màu dưới 0,3 MB bộ nhớ hình, bậc Thấp dưới 120 KB", () => {
     for (const [ten, p] of DOAN) {
       expect(p.w * p.h * 4 * p.khung, ten).toBeLessThan(0.3 * 1024 * 1024);
