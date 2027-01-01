@@ -2,6 +2,7 @@
 import { Man, bam, cong, cung, doi, mang, net, nhieu } from "./but.mjs";
 import { DAT, DO, bui, manh, the, xenLan, xenNon, xenTron } from "./ct-but.mjs";
 import { SON_HA_139, TAM_VIEN_139 } from "./ct-chuan-139-lo2.mjs";
+import { PHACH_CHUONG_139, YEU_HONG_139 } from "./ct-chuan-139-lo4.mjs";
 
 const { PI, abs, atan2, cos, floor, hypot, max, min, sin } = Math;
 const TAU = PI * 2;
@@ -409,11 +410,11 @@ const [T1, T2] = ["Đại Thánh Viên", "Thính Pháp Viên Vương"];
 export const CT_VIEN = {
   "CT-109": the(TH, "manh_phac", 206, 88, 8, [160, 44], namDam, `${T1}: Mãnh Phác (charge)`, "hai nắm đấm rễ cây bện nện so le tới trước, sau lưng in dấu bốn đốt lún đất", { bam: true }), // prettier-ignore
   "CT-110": the(TH, "son_ha", 232, 232, 6, [116, 116], sonHa, `${T1}: Sơn Hà chấn địa (ring)`, "tám ngọn núi trồi thành vòng, sông bạc uốn giữa chân núi, rồi núi sụt thành đá (vẽ nửa cỡ)", { ti_le: 2, u: SON_HA_139 }), // prettier-ignore
-  "CT-111": the(TH, "yeu_hong", 154, 262, 6, [3, 131], vanGo, `${T1}: Yêu Hống (cone)`, "tiếng gầm thành các vòng vân gỗ méo quanh mắt gỗ dồn ra xa, cuốn lá xanh"), // prettier-ignore
+  "CT-111": the(TH, "yeu_hong", 154, 262, 6, [3, 131], vanGo, `${T1}: Yêu Hống (cone)`, "tiếng gầm thành các vòng vân gỗ méo quanh mắt gỗ dồn ra xa, cuốn lá xanh", { u: YEU_HONG_139 }), // prettier-ignore
   "CT-112": the(VV, "phuc_ma", 220, 92, 8, [172, 46], chayKimCuong, `${T2}: Kim Cương Phục Ma (charge)`, "chày kim cương vàng nằm ngang xoay quanh trục lao tới, năm vệt sáng xoắn phía sau", { bam: true }), // prettier-ignore
   "CT-113": the(VV, "kim_than", 120, 118, 8, [60, 60], chuoiHat, `${T2}: Kim Cương hộ thể (buff)`, "hai chuỗi hạt bồ đề lớn, một quấn ngang một vắt đứng, quay ngược nhau quanh thân, hạt cái son có tua", { bam: true, pha: { lap: [2, 5] } }), // prettier-ignore
   "CT-114": the(VV, "tam_vien", 252, 252, 5, [126, 126], denKeoQuan, `${T2}: Tâm Viên Ý Mã (ring)`, "đèn kéo quân mười hai ô giấy vàng, bóng khỉ và bóng ngựa chạy ngược chiều (vẽ nửa cỡ)", { ti_le: 2, u: TAM_VIEN_139 }), // prettier-ignore
-  "CT-115": the(VV, "phach_chuong", 154, 262, 6, [3, 131], banTay, `${T2}: Vượn chưởng (cone)`, "bàn tay vượn khổng lồ bằng khí vàng đẩy ra lớn dần, lòng tay vân xoáy, đầu ngón bung đốm"), // prettier-ignore
+  "CT-115": the(VV, "phach_chuong", 154, 262, 6, [3, 131], banTay, `${T2}: Vượn chưởng (cone)`, "bàn tay vượn khổng lồ bằng khí vàng đẩy ra lớn dần, lòng tay vân xoáy, đầu ngón bung đốm", { u: PHACH_CHUONG_139 }), // prettier-ignore
   "CT-116": the(VV, "tai_sinh", 116, 118, 8, [58, 64], daoTien, `${T2}: Yêu Huyết Tái Sinh (heal)`, "quả đào tiên lớn, gân máu trong vỏ đập theo nhịp, tinh huyết thấm vào, cuối cùng chín nứt", { pha: { lap: [2, 5] } }), // prettier-ignore
   "CT-117": the(VV, "goi_con", 118, 84, 8, [59, 46], cuonKinh, `${T2}: Gọi con (summon)`, "cuộn kinh mở sang hai bên, hàng chấm vàng sáng dần, bạch viên ngồi chắp tay hiện ra từ tranh"), // prettier-ignore
 };

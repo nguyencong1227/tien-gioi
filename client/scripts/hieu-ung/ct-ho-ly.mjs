@@ -3,6 +3,7 @@
 import { Man, bam, cong, cung, doi, mang, net } from "./but.mjs";
 import { DO, bui, manh, the, xenNon, xenTron } from "./ct-but.mjs";
 import { MAT_NA_139, VAN_TUONG_139 } from "./ct-chuan-139-lo1.mjs";
+import { MI_THUAT_139 } from "./ct-chuan-139-lo4.mjs";
 
 const { PI, abs, atan2, cos, floor, hypot, min, sin } = Math;
 const TAU = PI * 2;
@@ -404,7 +405,7 @@ const HV = "van_tuong_ho_vuong";
 const [TC, TV] = ["Ngọc Diện Hồ Cơ", "Vạn Tướng Hồ Vương"];
 export const CT_HO_LY = {
   "CT-94": the(HC, "huyen_anh", 214, 214, 7, [107, 107], bayHo, `${TC}: Huyễn ảnh (ring)`, "năm bóng hồ ly lửa chạy vòng quanh trùm, vòng nở dần, đuôi lửa hồng quét kín vành rồi tan thành cánh đào (vẽ nửa cỡ)", { ti_le: 2 }), // prettier-ignore
-  "CT-95": the(HC, "mi_thuat", 152, 264, 6, [2, 132], quatLua, `${TC}: Mị thuật (cone)`, "quạt lụa khổng lồ xoè đúng hình nón, mặt quạt vẽ cành đào, phất một cái thì cánh hoa bay ra khỏi tranh"), // prettier-ignore
+  "CT-95": the(HC, "mi_thuat", 152, 264, 6, [2, 132], quatLua, `${TC}: Mị thuật (cone)`, "quạt lụa khổng lồ xoè đúng hình nón, mặt quạt vẽ cành đào, phất một cái thì cánh hoa bay ra khỏi tranh", { u: MI_THUAT_139 }), // prettier-ignore
   "CT-96": the(HC, "hoa_hinh", 184, 184, 7, [92, 92], hoaNo, `${TC}: Hóa hình (blink)`, "chỗ đáp nở bung một đoá đào năm cánh, nhuỵ vàng bắn ra, khói hồng tan, cánh rụng quanh vành"), // prettier-ignore
   "CT-97": the(HV, "huyen_anh", 224, 224, 6, [112, 112], vanTuong, `${TV}: Huyễn ảnh vạn tướng (ring)`, "hai vành mặt nạ hồ, quỷ, tướng quay ngược chiều, treo bằng tơ tím, tơ đứt thì vỡ đôi (vẽ nửa cỡ)", { ti_le: 2, u: VAN_TUONG_139 }), // prettier-ignore
   "CT-98": the(HV, "mi_thuat", 152, 264, 6, [2, 132], chinDuoi, `${TV}: Mị thuật (cone)`, "chín cái đuôi bạc phóng ra xoè kín nón, uốn sóng lệch pha, chót đuôi thắp hồ hoả rồi bung thành đốm"), // prettier-ignore
