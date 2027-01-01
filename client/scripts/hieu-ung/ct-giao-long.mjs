@@ -3,6 +3,7 @@
 import { LONG_TUC_MOI, SONG_GIAO_MOI } from "./ct-rong-ran-2.mjs";
 import { Man, bam, cong, cung, doi, giot, mang, net, nhieu } from "./but.mjs";
 import { DO, bui, manh, the, thanRan, xenLan, xenNon, xenTron } from "./ct-but.mjs";
+import { LONG_NGAM_DA_139, LONG_NGAM_HUYET_139 } from "./ct-chuan-139-lo2.mjs";
 
 const { PI, abs, atan2, cos, floor, hypot, max, min, sin } = Math;
 const TAU = PI * 2;
@@ -815,6 +816,7 @@ export const CT_GIAO_LONG = {
     longNgamDa,
     "Trầm Uyên Lão Giao: Giao Long Ngâm (circleAt)",
     "ba vòng phiến đá khắc dấu hiện quanh thân, tiếng ngâm đẩy từng vòng nảy lên từ trong ra ngoài",
+    { u: LONG_NGAM_DA_139 },
   ),
   "CT-49": the(
     GV,
@@ -850,6 +852,7 @@ export const CT_GIAO_LONG = {
     longNgamSong,
     "Long Huyết Giao Vương: Giao Long Ngâm (circleAt)",
     "tiếng ngâm rung thành ba vòng sóng, mỗi vòng hai sợi máu và vàng bện ngược pha, hạt ngọc ở chỗ giao",
+    { u: LONG_NGAM_HUYET_139 },
   ),
   "CT-52": the(
     GV,

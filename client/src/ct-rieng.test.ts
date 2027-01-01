@@ -46,7 +46,7 @@ const MA = Object.keys(CT_RIENG);
 const REPO = fileURLToPath(url("../../docs/art/tu-lam/"));
 /** Phương án U kiểm vùng trúng như T: mã giả `CT-06 U` trỏ tới bản U. */
 const MA_U = MA.filter((ma) => CT_RIENG[ma]!.u).map((ma) => `${ma} U`);
-/** Bốn mẫu vẽ lại theo chuẩn mục 139 (có nhịp vận `van`); còn lại là năm chiêu rồng / rắn của mục 115.4. */
+/** Chiêu vẽ lại theo chuẩn mục 139 (có nhịp vận `van`); còn lại là năm chiêu rồng / rắn của mục 115.4. */
 const MA_139 = MA_U.filter((m) => CT_RIENG[m.slice(0, -2)]!.u!.van);
 const MA_RONG = MA_U.filter((m) => !MA_139.includes(m));
 for (const m of MA_U) {
@@ -552,8 +552,8 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
     }
   });
 
-  it("bốn mẫu chuẩn mục 139: tờ + manifest khớp bản sinh, đủ ba nhịp, hình lệch chứ không đối xứng, không nặng hơn tờ lớn nhất đang có", async () => {
-    expect(MA_139).toEqual(["CT-02 U", "CT-13 U", "CT-89 U", "CT-119 U"]);
+  it("chiêu vẽ lại theo chuẩn mục 139: tờ + manifest khớp bản sinh, đủ ba nhịp, hình lệch chứ không đối xứng, không nặng hơn tờ lớn nhất đang có", async () => {
+    expect(MA_139).toEqual(["CT-02 U", "CT-13 U", "CT-16 U", "CT-30 U", "CT-31 U", "CT-42 U", "CT-48 U", "CT-51 U", "CT-54 U", "CT-55 U", "CT-86 U", "CT-87 U", "CT-89 U", "CT-90 U", "CT-95 U", "CT-97 U", "CT-99 U", "CT-103 U", "CT-106 U", "CT-110 U", "CT-111 U", "CT-114 U", "CT-115 U", "CT-119 U", "CT-127 U", "CT-129 U", "CT-130 U", "CT-135 U"]); // prettier-ignore
     const { catKhung } = (await import(
       /* @vite-ignore */ url("../scripts/hieu-ung/cat-khung.mjs").href
     )) as {

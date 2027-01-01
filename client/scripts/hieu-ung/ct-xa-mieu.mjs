@@ -2,6 +2,7 @@
 // Hai trùm có ba chiêu TRÙNG TÊN nên cố ý khác hẳn dáng: vòng cuộn lò xo / hai thân bện thừng; đầm mực vảy rắn / đầm ngọc soi bóng miếu; ba nén hương / ngôi miếu vàng.
 import { Man, bam, cong, cung, doi, mang, net, nhieu } from "./but.mjs";
 import { bui, manh, thanRan, the, xenLan, xenTron } from "./ct-but.mjs";
+import { DAM_MIEU_139, DAM_MUC_139 } from "./ct-chuan-139-lo3.mjs";
 
 const { PI, abs, atan2, cos, floor, hypot, max, min, sin } = Math;
 const TAU = PI * 2;
@@ -349,10 +350,10 @@ const XV = "bach_mieu_xa_vuong";
 const [TQ, TV] = ["Huyền Lân Xà Quân", "Bách Miếu Xà Vương"];
 export const CT_XA_MIEU = {
   "CT-102": the(XQ, "xa_siet", 150, 46, 6, [126, 23], loXo, `${TQ}: Quấn siết (charge)`, "thân vảy huyền cuộn lò xo năm vòng quanh đường lao, siết sát dần quanh trùm, vảy bong", { bam: true }), // prettier-ignore
-  "CT-103": the(XQ, "xa_doc_vu", 180, 180, 7, [90, 90], damMuc, `${TQ}: Phun độc bủa vũng (pool)`, "đầm mực đen, mặt nước lợp vảy rắn trôi ra, bong bóng độc phồng rồi vỡ", { pha: { lap: [2, 5] } }), // prettier-ignore
+  "CT-103": the(XQ, "xa_doc_vu", 180, 180, 7, [90, 90], damMuc, `${TQ}: Phun độc bủa vũng (pool)`, "đầm mực đen, mặt nước lợp vảy rắn trôi ra, bong bóng độc phồng rồi vỡ", { pha: { lap: [2, 5] }, u: DAM_MUC_139 }), // prettier-ignore
   "CT-104": the(XQ, "xa_kim_than", 112, 120, 8, [56, 82], baNenHuong, `${TQ}: Hương hỏa kim thân (buff)`, "ba nén hương lớn sau lưng trùm, khói trầm uốn lên, vành vảy huyền viền vàng xoay dưới chân", { bam: true, pha: { lap: [2, 5] } }), // prettier-ignore
   "CT-105": the(XV, "xa_siet", 170, 48, 6, [145, 24], bienThung, `${TV}: Quấn siết (charge)`, "hai thân rắn ngọc và ngà bện thừng kéo sau trùm, thít lại, nút thắt loé vàng", { bam: true }), // prettier-ignore
-  "CT-106": the(XV, "xa_doc_vu", 188, 188, 7, [94, 94], damSoiMieu, `${TV}: Phun độc bủa vũng (pool)`, "đầm ngọc bích soi bóng ngôi miếu lộn ngược lay theo sóng, mười hai hoa đăng trôi quanh bờ", { pha: { lap: [2, 5] } }), // prettier-ignore
+  "CT-106": the(XV, "xa_doc_vu", 188, 188, 7, [94, 94], damSoiMieu, `${TV}: Phun độc bủa vũng (pool)`, "đầm ngọc bích soi bóng ngôi miếu lộn ngược lay theo sóng, mười hai hoa đăng trôi quanh bờ", { pha: { lap: [2, 5] }, u: DAM_MIEU_139 }), // prettier-ignore
   "CT-107": the(XV, "xa_kim_than", 120, 116, 8, [60, 76], mieuVang, `${TV}: Hương hỏa kim thân (buff)`, "ngôi miếu vàng trong suốt dựng quanh trùm, mái cong hai tầng, vệt sáng chạy dọc ngói, chuông gió đong đưa", { bam: true, pha: { lap: [2, 5] } }), // prettier-ignore
   "CT-108": the(XV, "xa_loi_xac", 120, 84, 8, [60, 44], lotXac, `${TV}: Lột xác (summon)`, "tấm xác rắn trắng nứt dọc sống lưng, hai vệt vảy lục trườn ra hai bên, xác khô vụn đi"), // prettier-ignore
 };
