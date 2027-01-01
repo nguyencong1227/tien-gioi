@@ -84,3 +84,11 @@ it("Ghềnh Sương: dưới chân thác là nước, sau lưng thác là vách 
     expect(o(a, -5)).toBe(T.Rock);
   }
 });
+
+it("Rừng Đước Ngập: cả hàng rễ của mọi đước tổ nằm trong nước", () => {
+  const g = luoi(AM_SUONG_RONG);
+  const duoc = xepDo(AM_SUONG_RONG, g).do.filter(([t]) => t === "duoc_to");
+  expect(duoc.length).toBe(4);
+  for (const [, , [x, y]] of duoc)
+    for (let a = -4; a < 4; a++) expect(g[(y - 1) * 192 + x + a], `${x},${y}`).toBe(T.Water);
+});
