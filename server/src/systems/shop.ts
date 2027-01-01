@@ -13,6 +13,8 @@ import type { World } from "../world";
 import { exchangeItems, sendInv, slotIndex, takeFromSlot } from "./inventory";
 import { leHoiWare } from "./le-hoi";
 import { eggLocked } from "./linh-thu";
+import { isGmAccount } from "./gm-guard";
+import { gmEnter } from "./gm-prepare";
 import { nearNpc } from "./near-npc";
 import { changeCoin, trySpendCoin } from "./wallet";
 
@@ -30,7 +32,12 @@ const toast = (w: World, sid: string, text: string, tone: ToastMsg["tone"]) =>
 export function buy(w: World, sid: string, npcId: unknown, itemId: unknown, qty: unknown) {
   const r = nearNpc(w, sid, npcId); // còn sống, NPC có thật, đứng trong NPC_RANGE
   // includes trên mảng, không tra bảng bằng khóa từ client: "constructor" không lọt qua
-  if (!r || typeof itemId !== "string" || !validQty(qty) || eggLocked(w, itemId)) return;
+  if (!r || typeof itemId !== "string" || !validQty(qty)) return;
+  // `LINH_THU=gm` (mục 145): GM mua trứng lần đầu thì chụp và đánh dấu rồi mới mua
+  if (eggLocked(w, itemId, r.c)) {
+    if (!w.linhThu?.gmOnly || !isGmAccount(w, r.c) || r.c.save.gmUsed === true) return;
+    return gmEnter(w, sid, r.c, () => buy(w, sid, npcId, itemId, qty));
+  }
   const sold = SHOP_BY_NPC[r.npc.id]?.itemIds.includes(itemId);
   // hàng thường trước; còn lại thử quầy lễ hội (giá và hạn mức riêng)
   const ware = sold ? null : leHoiWare(w, r.c, r.npc.id, itemId);

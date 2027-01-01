@@ -4,10 +4,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { getMap } from "@tien-gioi/shared";
+import { adoptTiledMaps, getMap } from "@tien-gioi/shared";
 import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
+import { CLOSED_TILED_MAP_FILES } from "@tien-gioi/shared/src/map-files-closed";
 import { sanitizeScenery } from "../src/gfx/scenery/scenery-data";
 import { sceneryViolations } from "../src/gfx/scenery/scenery-check";
+import { spritesInGame } from "./canh-quan-sprite";
 import { npcSpotsOf, placeScenery } from "../src/gfx/scenery/scenery-place";
 import { VISUAL_TREE_FRAME } from "../src/gfx/map-visual";
 import { MAP_STYLES, hasOwnStyle, type MapStyle } from "../src/gfx/map-style";
@@ -26,6 +28,7 @@ import { DEFAULT_PACKS_DIR } from "./build-packs.mjs";
 import { fixtureMd } from "./canh-quan-fixture";
 
 adoptTiledMapFiles();
+adoptTiledMaps(CLOSED_TILED_MAP_FILES); // thiếu dòng này thì bản đồ chưa mở là bản sinh tạm theo seed, không phải tệp thật
 
 /** Mọi màu của một kiểu bản đồ (chữ thường, không `#`): ánh phủ, phủ nền (nếu có), vignette, sương, nước, hai màu của năm loại trang trí. Bảng màu của md PHẢI đủ chừng ấy màu (A bắt thiếu vignette ở ma_xa_hoang, 18/12). */
 function styleColorsOf(st: MapStyle): Set<string> {
@@ -367,7 +370,10 @@ describe("MD THẬT của D / G -> tệp THẬT trong gói bản đồ (canh b�
       const npcs = npcSpotsOf(id);
       for (const tier of TIERS) {
         const set = placeScenery(map, cat, tier, npcs);
-        expect(sceneryViolations(map, set, cat, tier, npcs), `${id}/${tier}`).toEqual([]);
+        const loi = sceneryViolations(map, set, cat, tier, npcs, {
+          sprites: spritesInGame(id, map, set, cat),
+        });
+        expect(loi, `${id}/${tier}`).toEqual([]);
       }
     },
   );

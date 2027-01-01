@@ -265,7 +265,7 @@ import {
 } from "../systems/hidden-zone";
 import { audit, auditCoinThreshold } from "../audit";
 import { bossMovesOf } from "../systems/boss-config";
-import { lifeFlagFromEnv, sendLifeNow } from "../systems/tho-nguyen-msg";
+import { sendLifeNow, setThoNguyen } from "../systems/tho-nguyen-msg";
 import { kyNgoRuntimeOf } from "../systems/ky-ngo-config";
 import { sendThanThuc } from "../systems/than-thuc";
 import { onDongPhu } from "../systems/dong-phu";
@@ -483,7 +483,7 @@ export class WorldRoom extends Room<WorldState> {
     // Chết do quái = luân hồi: lưu hồ sơ ở trạng thái Hoàng Tuyền, cộng Duyên, gửi màn hình Hoàng Tuyền
     w.reincarnate = true;
     // Thọ nguyên (mục 118, lát 2): mặc định `off` (không đếm); `THO_NGUYEN=show|full` để bật. Bật ở bản thật cần người dùng đồng ý riêng.
-    w.thoNguyen = lifeFlagFromEnv(process.env);
+    setThoNguyen(w, process.env);
     w.bossMoves = bossMovesOf(process.env); // bộ chiêu trùm (mục 42): mặc định tắt, `BOSS_MOVES=on` để bật
     // Gặp chặn đường (mục 52): mặc định TẮT (`w.ambush` null), `AMBUSH=on` để bật; ngẫu nhiên do phòng tiêm vào (system không gọi `Math.random` trong tick)
     if (ambushOn(process.env)) {
@@ -1031,7 +1031,9 @@ export class WorldRoom extends Room<WorldState> {
     const life = sanitizeLife(save.life);
     // Gán mức tóc bạc CÔNG KHAI NGAY khi vào phòng (trước state.players.set) để người khác vẽ đúng liền, khỏi chớp đen→bạc lượt tick
     // đầu (M, #3349). Tuổi lấy từ hồ sơ đã làm sạch (ctrl chưa dựng ở đây); tickWorld vẫn là nơi cập nhật khi tuổi trôi. Cờ off → giữ 0.
-    if (this.world.thoNguyen !== "off") p.grey = greyLevelOf(ageFromMy(life.ageMy ?? 0), p.realm);
+    // Cờ `gm`: chưa biết có phải GM đã đánh dấu không, tick đầu tiên đặt tóc
+    if (this.world.thoNguyen !== "off" && !this.world.thoGmOnly)
+      p.grey = greyLevelOf(ageFromMy(life.ageMy ?? 0), p.realm);
     // GM (mục 141): tính lại mỗi lần vào phòng; ghi vào hồ sơ để bảng xếp hạng loại ra. Dấu `gmUsed` thì dính, không đụng ở đây
     const gmListed =
       identity.accountId !== undefined && WorldRoom.gmAccounts.has(identity.accountId);

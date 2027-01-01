@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { getMap, TILE } from "@tien-gioi/shared";
+import { adoptTiledMaps, getMap, TILE } from "@tien-gioi/shared";
 import {
   GATE_MAP,
   GATE_NPC,
@@ -8,6 +8,7 @@ import {
   gatePlace,
 } from "../../src/gfx/dungeon-gate/gate-art";
 import { adoptTiledMapFiles } from "../../../shared/src/map-files";
+import { CLOSED_TILED_MAP_FILES } from "../../../shared/src/map-files-closed";
 import { BO_CUC, CHAN_DO, chanDo, LAC_HA, UY_VAN, type BoCuc } from "./bo-cuc";
 import { dongTo, TRAN_MB, veTo } from "./dong-to";
 import { run } from "./gen-khu-dan-cu";
@@ -16,7 +17,10 @@ import { phoiCanh } from "./phoi-canh";
 import { Surface } from "../avatar/surface.mjs";
 import { bongDo, khungYen, vatKhu } from "./vat-khu";
 
-beforeAll(() => void adoptTiledMapFiles());
+beforeAll(() => {
+  adoptTiledMapFiles();
+  adoptTiledMaps(CLOSED_TILED_MAP_FILES); // Hàn Giao Lĩnh chưa mở cổng nhưng hình đã có
+});
 
 /** Phần thân người (28 x 40 px, chân ở `y`) bị các hình đứng TRƯỚC che, 0..1. */
 function che(ds: ReturnType<typeof phoiCanh>["ds"], px: number, py: number, boQua?: string) {
@@ -190,6 +194,7 @@ describe("bố cục khu dân cư (mục 114)", () => {
       for (const to of [chinh, phu]) {
         const { rong, cao, cho, mb } = to;
         expect(mb).toBeLessThanOrEqual(TRAN_MB);
+        expect(Math.min(rong, cao)).toBeGreaterThan(0);
         expect(Math.max(rong, cao)).toBeLessThanOrEqual(2048);
         cho.forEach((a, i) => {
           expect(a.x + a.s.w <= rong && a.y + a.s.h <= cao, a.ten).toBe(true);

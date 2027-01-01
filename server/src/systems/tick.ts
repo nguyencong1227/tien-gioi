@@ -26,7 +26,7 @@ import { tickWorldBoss } from "./world-boss";
 import { tickTranPhap } from "./tran-phap";
 import { tickTheCuc } from "./the-cuc";
 import { tickHiddenZones } from "./hidden-zone";
-import { sendLifeIfChanged } from "./tho-nguyen-msg";
+import { lifeAges, sendLifeIfChanged } from "./tho-nguyen-msg";
 import { ageFromMy, greyLevelOf, thoMinutesPerYear } from "@tien-gioi/shared";
 
 export function tickWorld(w: World, dtMs: number) {
@@ -44,7 +44,8 @@ export function tickWorld(w: World, dtMs: number) {
     // Thọ nguyên (mục 118, lát 2): tuổi trôi CHỈ khi cờ bật VÀ ở NGOÀI trấn (không trong trấn / đệm cổng, `inSafe`).
     // `ageMy` cộng phần nghìn năm theo `thoMinutesPerYear` cảnh giới; `outMs` ghi ms ngoài trấn theo cảnh giới để đo đợt 1 + chỉnh tốc độ (mục 2.3).
     // Luyện Hư trở lên (`thoMinutesPerYear` undefined): không thọ tối đa → không già, bỏ qua. Cờ `off` thì không tốn gì.
-    if (w.thoNguyen !== "off") {
+    const ages = w.thoNguyen !== "off" && lifeAges(w, c);
+    if (ages) {
       const perYear = thoMinutesPerYear(p.realm);
       if (perYear !== undefined && perYear > 0 && !w.map.inSafe(p.x, p.y)) {
         c.life.ageMy = (c.life.ageMy ?? 0) + dtMs / (60 * perYear);
@@ -55,7 +56,8 @@ export function tickWorld(w: World, dtMs: number) {
     // Thọ nguyên: mức tóc bạc CÔNG KHAI (Player.grey uint8 0..3) — người khác nhận qua state chung. Ghi CHỈ khi ĐỔI (hiếm: tuổi trôi qua
     // ngưỡng 60/75/90% thọ, hoặc lên cảnh giới làm tỉ số giảm → tóc đen lại). Cờ off → luôn 0. Không phụ thuộc inSafe: lên cảnh giới trong trấn cũng cập nhật.
     if (w.thoNguyen !== "off") {
-      const stage = greyLevelOf(ageFromMy(c.life.ageMy ?? 0), p.realm);
+      // Không già được (cờ `gm`, người thường hoặc GM đã trả bản chụp) thì tóc đen
+      const stage = ages ? greyLevelOf(ageFromMy(c.life.ageMy ?? 0), p.realm) : 0;
       if (p.grey !== stage) p.grey = stage;
     }
     w.inputStats.dropped += applyInputs(w.map, p, c, dtMs); // ngân sách bước theo thời gian thật (`dtMs` đồng hồ phòng), không +1 mỗi tick; input cũ vượt backlog bị bỏ (mục 41)

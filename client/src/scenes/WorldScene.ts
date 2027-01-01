@@ -26,6 +26,7 @@ import {
   drawPips,
   MARK_ICON_R,
   markRow,
+  monsterHeadR,
   PIP_R,
   pipRowTop,
   pipsLabel,
@@ -142,6 +143,8 @@ import {
   planFloorTiles,
   planRocks,
   planTallTiles,
+  spriteObjects,
+  tileGridOf,
   type GridTile,
   type TileGrid,
 } from "../gfx/scenery/scenery-tile";
@@ -636,6 +639,8 @@ interface Entity {
   pipCount?: number;
   /** Mép trên của hàng chấm (px phía trên tâm quái; 0 = không có chấm): nhãn mục tiêu khoá nâng lên trên đó (`targetLabelRise`) */
   pipTop?: number;
+  /** Quái nhiều khung: mốc xếp thanh máu / tên / hàng chấm trên đầu (`monsterHeadR`); không có thì theo bán kính. */
+  headR?: number;
   pipText?: string;
   /** Số lần vẽ lại hàng chấm (script kiểm: chỉ tăng khi mặt nạ đổi) */
   pipDraws?: number;
@@ -2600,15 +2605,7 @@ export class WorldScene extends Phaser.Scene {
     const ts = this.visualMap?.tileset;
     const src = this.textures.exists(key) ? this.textures.get(key).source[0] : undefined;
     if (!ts || !src) return null;
-    return {
-      firstgid: ts.firstgid,
-      columns: ts.columns,
-      baseRows: Math.ceil(ts.tilecount / ts.columns),
-      margin: ts.margin,
-      spacing: ts.spacing,
-      imageW: src.width,
-      imageH: src.height,
-    };
+    return tileGridOf(ts, src.width, src.height);
   }
 
   /** Ghi gid đá / thảm vào lớp `decor` (đá: thay GID 622 tại chỗ; thảm: vào ô trống; lật ngang nếu khuôn lật). Không đổi `map.tiles` (va chạm). */
@@ -2681,14 +2678,11 @@ export class WorldScene extends Phaser.Scene {
       out.push(im);
       if (sp.tint !== undefined) im.setTint(sp.tint);
     };
-    for (const p of set.objects) if (p.kind.group === "cay") make(p);
-    for (const p of rocks) make(p);
     let free = 0;
-    for (const p of set.floor)
-      if (p.kind.free === true) {
-        make(p);
-        free++;
-      }
+    for (const p of spriteObjects(set, rocks)) {
+      make(p);
+      if (p.kind.free === true) free++;
+    }
     return { real, rocks: rocks.length, free };
   }
 
@@ -3772,7 +3766,7 @@ export class WorldScene extends Phaser.Scene {
       this.targetInfoKey = name;
       this.targetInfo.setText(name);
     }
-    const barTop = isPlayer ? PLAYER_BAR_Y + (e.bodyExtraH ?? 0) : 0;
+    const barTop = isPlayer ? PLAYER_BAR_Y + (e.bodyExtraH ?? 0) : (e.headR ?? 0) + 10;
     this.targetInfo
       .setPosition(e.root.x, e.root.y - targetLabelRise(ringR, e.pipTop ?? 0, barTop))
       .setVisible(true);
@@ -4253,6 +4247,16 @@ export class WorldScene extends Phaser.Scene {
     e.sprite.anims.stop();
     this.resetMonTint(e); // hình riêng thay hình mượn: bỏ màu nhuộm
     this.setMotionFrame(e, monFrameName(kind, "idle", 0));
+    const { height, frame } = e.sprite; // khung atlas đã cắt viền trống: `frame.y` = phần trống phía trên
+    this.setHeadR(e, monsterHeadR(height / 2 - frame.y, MONSTER_BY_ID[kind].radius));
+  }
+
+  /** Đổi mốc trên đầu: tên dời theo, thanh máu và hàng chấm vẽ lại ở khung kế. */
+  private setHeadR(e: Entity, r?: number) {
+    e.headR = r;
+    e.label?.setY(-(r ?? MONSTER_BY_ID[e.monKind!].radius) - 22);
+    e.lastBarKey = undefined;
+    e.lastFx = -1; // khác mọi khoá: hết trạng thái đúng lúc này vẫn được xoá
   }
 
   /** Quái `e` về đường cũ (hạ xuống bậc Thấp giữa chừng): bỏ bộ chọn động tác, trả khung / hoạt ảnh của atlas như hôm nay. */
@@ -4267,6 +4271,7 @@ export class WorldScene extends Phaser.Scene {
       e.sprite.setTexture(monAtlasKey(this.textures, ATLAS_KEY, kind, frame), frame);
     }
     this.resetMonTint(e); // sau khi đổi texture: về hình mượn thì nhuộm lại
+    this.setHeadR(e);
   }
 
   /** Bậc đồ hoạ đổi: xuống Thấp thì mọi quái nhiều khung về đường cũ; lên lại thì quái đang sống có manifest đi đường mới. */
@@ -6483,7 +6488,7 @@ export class WorldScene extends Phaser.Scene {
         this.attachMotion(e, id);
         if (def.boss) {
           e.label = this.add
-            .text(0, -def.radius - 22, def.name, {
+            .text(0, -(e.headR ?? def.radius) - 22, def.name, {
               fontFamily: '"Noto Serif", Georgia, serif',
               fontSize: "13px",
               color: "#ffb0a0",
@@ -6495,6 +6500,7 @@ export class WorldScene extends Phaser.Scene {
         }
         this.monsters.set(id, e);
       }
+      const headR = e.headR ?? def.radius;
       const elite = isElite(m.elite);
       if (elite !== !!e.elite) this.setMonsterElite(e, def, elite);
       const monDist = Math.hypot(m.x - e.root.x, m.y - e.root.y);
@@ -6542,14 +6548,14 @@ export class WorldScene extends Phaser.Scene {
         e,
         m.hp / m.maxHp,
         elite ? ELITE_STYLE.bar : 0xc0392b,
-        -def.radius - 10,
+        -headR - 10,
         elite ? eliteBarWidth(def.radius) : Math.max(24, def.radius * 2),
         elite || m.hp < m.maxHp || this.lockedTargetId === id, // đang nhắm thì thấy thanh cả khi đầy máu (mục 124)
         elite,
       );
       // hình trạng thái (TR) thay chấm của trạng thái ĐÃ có hình; phần còn lại giữ chấm
       const trReady = this.trLayer.sync(e.root, typeof m.fx === "number" ? m.fx : 0, def.radius);
-      this.syncMonsterStatus(e, m.fx, m.mark, def.radius, !!def.boss, trReady);
+      this.syncMonsterStatus(e, m.fx, m.mark, headR, !!def.boss, trReady);
       if (def.boss) this.syncBossArmor(e, id, def.radius);
     });
     for (const [id, e] of this.monsters) {

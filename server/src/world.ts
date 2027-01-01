@@ -463,6 +463,8 @@ export class World {
    * `WorldRoom` đặt từ env `THO_NGUYEN`; bench / test đơn vị mặc định `off` nên tick không tốn gì. Lát 2 CHỈ đếm + hiện, KHÔNG hậu quả (chết già là đợt 3).
    */
   thoNguyen: LifeFlag = "off";
+  /** `THO_NGUYEN=gm` (mục 145): chỉ tài khoản GM thấy và già đi. */
+  thoGmOnly = false;
   /**
    * Trùm nhiều chiêu (mục 42, `systems/boss.ts`): bật thì trùm có bộ chiêu trong `BOSSES` dùng bộ thực thi mới (báo trước, giai đoạn, triệu hồi, cuồng nộ) thay cho đòn thường / đập đất / lao.
    * Mặc định TẮT (bản chạy thật không đổi cho tới khi dữ liệu thật của E và cân bằng của D xong); `WorldRoom` đặt từ `BOSS_MOVES` (`server/src/systems/boss-config.ts`).

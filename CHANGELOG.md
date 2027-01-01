@@ -4,6 +4,10 @@
 
 ## [Chưa phát hành] — sau v0.7.7
 
+### Người vận hành
+
+- **Thử tính năng đang tắt bằng GM (K, mục 145):** `DONG_PHU`, `DOAT_XA`, `LINH_THU`, `TRAN_PHAP` và `THO_NGUYEN` nhận thêm giá trị `gm`: chỉ tài khoản GM dùng được, người thường không thấy gì. Dùng `on` vẫn cần người dùng đồng ý riêng.
+
 ### Người chơi
 
 - **Hổ, hồ, mãng lao tới mỗi loài một kiểu (N, mục 139, #3779):** hổ bật lên rồi vồ xuống, cày ba rãnh vuốt; hồ lướt chữ chi kéo lửa hồn; mãng trườn uốn sóng, nước bắn hai bên. Ai trúng thì thấy vệt cào, vệt cắn ngay trên người mình. Áp cho tám loài; bậc đồ hoạ Thấp có bản rút gọn. Sát thương, tầm và vùng báo không đổi.
@@ -13,9 +17,11 @@
 - **Đạn của quái trúng người thì vỡ theo đà bay (N, mục 139, 144):** tám hệ tám kiểu, lưỡi kim xuyên tới, gai băng đâm ra, lửa phụt, đá văng, tay khói cuộn; trước là hình tròn đều. Bậc đồ hoạ Thấp nay cũng thấy đạn bằng hình.
 - **Đòn gần của mọi quái thường còn lại vẽ lại (N, mục 139, 144):** gấu bạt cả bàn chân, cáo cào hai nhát chéo có lửa hồn, rắn phóng tới khép nanh, sói ngoạm rồi giật, giao long quật đuôi, thỏ đá, âm binh vung đao, tượng đá đấm, thi quỷ gọi tay ma trồi lên; màu theo hệ, bậc Thấp có bản rút gọn. Sát thương, tầm và nhịp đòn không đổi.
 - **Lạc Hà rộng gấp gần ba lần (J, QUYET_DINH_M3 mục 131, 132):** trấn và bãi cũ giữ nguyên chỗ; đi về phía đông và phía nam gặp năm khu mới: Vườn Đào Trăm Gốc, Hồ Sen Hạ Nguồn, Đồi Đá Vân Mộng, Cổ Miếu Hoang, Rừng Hoè Già. Mỗi khu có quái riêng (không có trùm) và một điểm dịch chuyển, mở khi đi tới gần.
+- **Hình nền Hàn Giao Lĩnh (#3426, bản đồ CHƯA mở cổng nên người chơi chưa vào được):** bộ ô đất, cảnh quan, bảng màu và thời tiết sương muối riêng của vùng hồ băng 192 x 168. Trại Giao tộc (điện, bốn nhà, rào, cổng xương) và đồ cảnh (cầu xương, bia luật, sườn rồng, thuyền vỡ, đàn canh, vách băng ở Hẻm Băng Vọng, tường gãy ở Thuỷ Phủ) cũng đã có hình. NPC và cổng làm ở các lát sau.
 - **Hai chiêu trùm vẽ lại (M, mục 139, 144):** Bạch Sát Hổ Vương vồ ba lần, mỗi lần để lại ba vệt vuốt toạc; biển lửa của Tàn hồn Yêu Hoàng phun ra bầy thú lửa, để lại vết nứt cháy. Thời gian, tầm và vùng trúng không đổi.
 - **Quái và trùm Hàn Giao Lĩnh cử động đủ khung (M, #3434; người chơi CHƯA thấy vì bản đồ chưa mở cổng):** năm quái thường, năm trùm, mỗi loài 39 khung ở bậc Vừa trở lên; bậc Thấp giữ hình ít khung.
 - **Bản vẽ năm quái thường Mê Hạt Hoang (I, mục 134, 144; CHƯA vào game, chờ dữ liệu và bản đồ):** Độc Giác Trùng, Xương Rồng Tinh, Quỷ Diện Chu, Sa Giác Xà, Hủ Cốt Thứu (thẻ Q-89..93, đã duyệt), mỗi con 39 khung; loài của Tiên Giới, không theo nguồn.
+- **Mẫu đòn riêng cho Độc Giác Trùng (I, mục 139.3; thẻ DQ-11, chờ duyệt, CHƯA nối vào game):** hai tuyến dịch phụt ra, xoắn vào nhau khi bay, trúng thì khoét đất thành hố mép cháy sáng và phụt hơi; 22 khung, vẽ bằng mã.
 - **Máy cấu hình thấp thấy đúng con vật ở năm bản đồ yêu tộc (I, #3720):** 41 loài từng mượn hình con khác ở mức đồ hoạ Thấp (Kim Cương Viên hiện thành hổ...) nay có hình riêng; mức Vừa và Cao không đổi.
 - **Vệt đòn không còn bị cắt thẳng ở mép (I, góp ý của M):** tia vuốt của Cửu Vĩ Thiên Hồ, mảnh đá của Đại Thánh Viên, hơi sương của Thanh Lân Xà; dáng con vật giữ nguyên.
 
@@ -26,10 +32,12 @@
 ### Client
 
 - **Lớp ô cắt mảnh bằng pool cho bản đồ rất lớn (B, bản thử, Refs #3724; sau cờ `?tilepool=1`, MẶC ĐỊNH TẮT, người chơi KHÔNG thấy đổi, chưa bản đồ nào dùng):** bản đồ > 192x168 ô dựng ba lớp ô bằng MỘT tilemap + MỘT tileset + 27 lớp 64x64 dùng lại (không bao giờ tạo / huỷ lớp khi chơi), nạp mảnh quanh camera rải nhiều khung (`gfx/map-pool/tile-window.ts`, `tile-pool.ts`; nối ở `WorldScene.buildTiledVisual` / `stepTilePool`). Đo Chrome + Phaser thật (`docs/DO_TILEPOOL_BAN_THU.md`): heap giữ cố định ~22 MB (cả bản đồ: 39 MB ở 288x252, 69 MB ở 384x336), dựng nhanh hơn 1,2-3,6 lần, khung đứng yên không đổi, bay ngang 440 px/giây không khung nào hở nền. Không cờ hoặc bản đồ nhỏ (mọi bản đồ hiện có): đường cũ, không đổi.
+- **Lớp ô cắt mảnh: `removeTileAt` trả ô về mặc định ngay (B, Refs #3724; lưu ý của A ở #3738; vẫn sau cờ `?tilepool=1`, mặc định TẮT):** ô Phaser là một đối tượng dùng lại, `putTileAt(-1)` chỉ đổi chỉ số nên lật / lệch của ô đã xoá ở lại; `putTileAt` lại đúng ô đó trước lần nạp mảnh kế bị lệch / lật. Nay xoá ô là trả luôn `pixelX` / `pixelY` / `flipX` về mặc định. Có test tái hiện (đỏ trước khi sửa) và đột biến.
 
 ### Công cụ & kiểm thử
 
 - **`server/scripts/do-tilepool.ts` (B):** đo trước / sau lớp ô cắt mảnh (đóng gói CHÍNH `TilePoolLayer` bằng esbuild, Chrome thật, CPU x1/4/6, mô phỏng bay 440 px/giây); test đơn vị `map-pool/*.test.ts` + `tile-pool-wiring.test.ts` (cờ tắt / bản đồ nhỏ giữ đường cũ), đột biến chứng minh đỏ.
+- **Tên và thanh máu không còn đè lên đầu quái cao (M):** loài có sừng, mũ hay vũ khí giơ cao (Vạn Kiếm Oán Hồn, Đoạn Thiên Chiến Hồn, Cổ Chiến Khôi Tướng...) nay có tên, thanh máu và dấu trạng thái nằm ngay trên đỉnh hình.
 
 ## [0.7.7] — 02/01/2027
 
