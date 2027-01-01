@@ -140,6 +140,9 @@ describe("nhận tệp Tiled", () => {
     const cu = Object.values(nho.monsterCap).reduce((a, b) => a + b, 0);
     expect(con / (160 * 160 - 96 * 96)).toBeLessThan(cu / (96 * 96));
     for (const z of to.outerZones) expect(["tho", "lang", "ho"]).toContain(z.monster);
+    // Hắc Hổ bậc Trúc Cơ: chỉ ở Đồi Đá phía đông nam, không ở hai khu Luyện Khí giữa phía tây
+    const ho = to.outerZones.filter((z) => z.monster === "ho");
+    expect(ho.map((z) => [z.count, z.x > 96 * TILE])).toEqual([[6, true]]);
     // điểm dịch chuyển nhà nằm trong trấn, năm điểm kia ở đất mới
     expect(to.waypoints.map((p) => to.inCore(p.x, p.y))).toEqual([true, false, false, false, false, false]); // prettier-ignore
   });
