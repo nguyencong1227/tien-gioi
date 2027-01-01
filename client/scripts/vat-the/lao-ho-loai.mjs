@@ -314,12 +314,12 @@ function giaoBang(m, _k, { X, Y, P }) {
 function quyXoay(m, k, { X, Y, P }) {
   for (let j = 0; j < 2; j++)
     for (let i = 0; i < 2; i++) {
-      const g0 = (k / 4) * PI + i * PI + j * 0.9;
-      const [rx, ry, y] = [25 - j * 6, 10.5 - j * 2, Y - j * 7];
-      const c = cung(X, y, rx, ry, g0, g0 + 2.3, 40);
+      const g0 = (k / 3) * PI + i * PI + j * 0.9;
+      const [rx, ry, y] = [45 - j * 7, 14 - j * 2, Y - j * 8];
+      const c = cung(X, y, rx, ry, g0, g0 + 2.3, 70);
       const r = (t) => {
         const truoc = 0.5 + 0.5 * sin(g0 + 2.3 * t);
-        return (0.5 + (3.3 - j) * truoc) * sin(PI * (0.08 + t * 0.9)) ** 0.6;
+        return (0.6 + (4.6 - j * 1.4) * truoc) * sin(PI * (0.08 + t * 0.9)) ** 0.6;
       };
       quang(m, c, (t) => r(t) + 2.5, P[2], 60);
       luc(m, c, r, P, j ? 0.8 : 1);
@@ -378,7 +378,7 @@ export const LAO_HO = {
   },
   quy: {
     ten: "Quy xoay mai", loai: "boi_son_quy", cac_he: ["thuy"], muon: ["nuoc"],
-    manh: { xoay: { w: 61, h: 39, neo: [31, 21], khung: 4, mau: true, ve: quyXoay } },
+    manh: { xoay: { w: 103, h: 47, neo: [52, 25], khung: 3, mau: true, ve: quyXoay } },
   },
 }; // prettier-ignore
 
@@ -477,10 +477,10 @@ export function xepLaoHo(kieu, ms, dai) {
     const n = max(2, round(dai / 40));
     for (let i = 0; i < n; i++) {
       const x = ((i + 0.5) / n) * dai;
-      const t = (k - (3.8 * x) / dai) * 0.8; // bắn lên khi mai đã lướt qua
+      const t = (luc0(x) - 0.2) * 0.8;
       if (t >= 0 && t < 6) them("nuoc", floor(t), x, i % 2 ? 13 : -9, 1, 0, true);
     }
-    if (k < 8) them("xoay", floor(k * 1.6) % 4, kep(k / 3.8) * dai, 2, kep((8 - k) / 3), 0, true);
+    if (k < 8) them("xoay", floor(k * 1.6) % 3, dau, 2, kep((8 - k) / 3), 0, true);
   } else if (kieu === "hat") {
     const n = max(3, round(dai / 17));
     for (let i = 0; i < n; i++) {

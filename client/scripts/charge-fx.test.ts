@@ -356,16 +356,19 @@ describe("ChargeLayer", () => {
     }
   });
 
-  it("quy xoay mai: vòng nước ôm đúng thân, dừng ở cuối đường; nước chỉ bắn sau lưng; bậc Thấp còn vòng nước", () => {
+  it("quy xoay mai: vòng nước chạy từ đầu tới cuối đường, dừng ở cuối đường; nước chỉ bắn sau lưng; bậc Thấp còn vòng nước", () => {
     const { l, made, st, hien } = gia();
     l.play("boi_son_quy", NGANG, null, 0);
-    for (const ms of [40, 95, 150, 190, 300]) {
+    const cho: number[] = [];
+    for (const ms of [0, 40, 80, 130, 300]) {
       l.update(ms);
       const x = (id: string) => made.filter((o) => o.Visible[0] && o.Texture[0] === id).map((o) => o.Position[0]); // prettier-ignore
-      const than = Math.min(1, ms / 190) * 280;
-      expect(x("lao:xoay")).toEqual([expect.closeTo(than, 0)]);
-      for (const n of x("lao:nuoc")) expect(n).toBeLessThanOrEqual(than + 1);
+      expect(x("lao:xoay").length).toBe(1);
+      cho.push(x("lao:xoay")[0]);
+      for (const n of x("lao:nuoc")) expect(n).toBeLessThan(cho.at(-1)!);
     }
+    expect(cho).toEqual([...cho].sort((a, b) => a - b));
+    expect([cho[0]! < 40, cho.at(-1)]).toEqual([true, 280]);
     st.low = true;
     l.update(310);
     expect(hien()).toEqual(["lao:xoay"]);

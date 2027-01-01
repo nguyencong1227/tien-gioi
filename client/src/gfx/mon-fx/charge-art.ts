@@ -62,7 +62,7 @@ export const CHARGE_PIECES: Readonly<Record<PieceId, ChargePiece>> = {
   gai: { w: 35, h: 27, ax: 17, ay: 25, count: 6 },
   bang: { w: 50, h: 22, ax: 25, ay: 11, count: 1 },
   // quy xoay mai: dải nước quấn quanh mai
-  xoay: { w: 61, h: 39, ax: 31, ay: 21, count: 4 },
+  xoay: { w: 103, h: 47, ax: 52, ay: 25, count: 3 },
 };
 /** Mảnh nặng hoặc phụ, bậc Thấp bỏ. */
 export const HIGH_ONLY: readonly PieceId[] = ["bui_to", "dap", "nuoc", "da", "troi", "gai"];
@@ -345,11 +345,11 @@ export function chargePieces(ms: number, len: number, style: ChargeStyle = "soi"
     const n = Math.max(2, Math.round(len / 40));
     for (let i = 0; i < n; i++) {
       const x = ((i + 0.5) / n) * len;
-      const t = (k - (3.8 * x) / len) * 0.8; // bắn lên khi mai đã lướt qua
+      const t = (age(x) - 0.2) * 0.8;
       if (t >= 0 && t < 6) add("nuoc", Math.floor(t), x, i % 2 ? 13 : -9, up);
     }
     if (k < 8)
-      add("xoay", Math.floor(k * 1.6) % 4, kep(k / 3.8) * len, 2, {
+      add("xoay", Math.floor(k * 1.6) % 3, head, 2, {
         ...up,
         alpha: kep((8 - k) / 3),
       });
