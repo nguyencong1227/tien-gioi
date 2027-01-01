@@ -17,6 +17,7 @@ import {
   type DialogMsg,
   type WaypointListMsg,
   type ToastMsg,
+  type RecoveryMsg,
   type ChatOut,
   type PartyMsg,
   type PartyInvitedMsg,
@@ -67,6 +68,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
   const fx: FxMsg[] = [];
   const waypointMsgs: { sid: string; msg: WaypointListMsg }[] = [];
   const toasts: { sid: string; msg: ToastMsg }[] = [];
+  const recoveries: { sid: string; msg: RecoveryMsg }[] = [];
   const sys: string[] = [];
   const theCucs: { sid: string | null; msg: TheCucMsg }[] = [];
   const tranZones: { sid: string; msg: TranZonesMsg }[] = [];
@@ -126,6 +128,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
       chat: (from, text, titleId) =>
         chats.push(titleId === undefined ? { from, text } : { from, text, titleId }),
       toast: (sid, msg) => toasts.push({ sid, msg }),
+      recovery: (sid, msg) => recoveries.push({ sid, msg }),
       waypoints: (sid, msg) => waypointMsgs.push({ sid, msg }),
       inv: (sid, msg) => invs.push({ sid, msg }),
       quests: (sid, msg) => quests.push({ sid, msg }),
@@ -174,6 +177,7 @@ export function makeWorld(map: GameMap = getMap(DEFAULT_MAP_ID)!, hub?: Hub) {
     w,
     fx,
     toasts,
+    recoveries,
     sys,
     theCucs,
     tranZones,

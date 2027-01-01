@@ -27,6 +27,7 @@ import { VAT_DAT as DAT_HO } from "../ky-canh/bo-cuc-liet-ho-hoang";
 import { VAT as VAT_VUON } from "../ky-canh/linh-vien-son.mjs";
 import { VAT_DAT as DAT_VUON } from "../ky-canh/bo-cuc-linh-vien-son";
 import type { BoCuc } from "./bo-cuc";
+import { DEN_MIEU, hinhCua, LOAI, SAT_DAT } from "./do-lac-ha-rong";
 import { congPhuong } from "./cong-phuong.mjs";
 import { cauVan, sanDai } from "./loi-di-vung.mjs";
 import { congAi, leuLinh, soaiPhu, vongLauAi } from "./nha-ai.mjs";
@@ -251,6 +252,21 @@ export function vatKhu(bc: BoCuc): VatKhu[] {
       ...bongDo(ds[0]!, neo, x * TILE, y * TILE, lat),
     });
   });
+  for (const d of bc.ngoai ?? []) {
+    const [ten, x, y] = d;
+    const s = hinhCua(d);
+    const day = y * TILE;
+    ra.push({
+      v: ten,
+      khung: [s],
+      neo: [s.w / 2, s.h],
+      x: Math.round(x * TILE),
+      y: Math.round(day),
+      z: SAT_DAT.includes(ten) ? "dat" : day,
+      // hình của N đã vẽ sẵn bóng, chỉ đồ miếu cần thêm
+      ...(DEN_MIEU.includes(ten) && { bong: tron(x * TILE, day - 4, LOAI[ten]!.chan[0] * 16 + 8, 10) }), // prettier-ignore
+    });
+  }
   const cay = cayCua(bc.map);
   for (const [ten, x, y] of bc.cay) {
     const l = ten === "*" ? cay : cay.filter((e) => e.kind.split(".").pop() === ten);
