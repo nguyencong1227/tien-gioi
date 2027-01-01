@@ -3,6 +3,7 @@
 // Nên khác hẳn nọc rắn (một cục nhớt, đọng vũng phẳng): đây có hai dây xoắn, hố thủng viền cháy sáng, hơi phụt thành cột.
 // Vẽ hướng sang phải. `phut` ở chỗ đạn rời thân, `dan` đạn đang bay (hai đoạn này quay theo hướng), `trung` nằm trên mặt đất nên không quay.
 import { bam, cong, doi, em, kep, mang, net, nhieu } from "../hieu-ung/but.mjs";
+import { DON_ME_HAT_2 } from "./don-quai-me-hat-2.mjs";
 import { moi, TAU, vien } from "./vt-but.mjs";
 
 const { PI, sin, cos, abs, min, hypot, atan2, floor } = Math;
@@ -272,6 +273,7 @@ export const DON_ME_HAT = {
       { ten: "trúng, ăn mòn", kieu: "trung", ve: trung, thap: [0, 2, 4, 7], w: 50, h: 60, neo: [22, 43], khung: 9, ms: 70 },
     ],
   },
+  ...DON_ME_HAT_2,
 }; // prettier-ignore
 
 /** Một khung của đoạn `p`. */
