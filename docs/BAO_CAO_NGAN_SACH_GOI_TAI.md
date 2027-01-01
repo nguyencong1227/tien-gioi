@@ -138,6 +138,8 @@ Dữ liệu lặp (id, hệ số, bảng rơi) nén gzip rất tốt nên phần
 
 Cộng thực tế ~ **-2,5 đến -3,5 KiB** tổng (và về khởi động tương đương, vì cả `shared/src` nằm ở `index-*.js`). **CẬP NHẬT 17/12:** `MONSTERS` / `BOSSES` đã cắt ở #1702 lát 2/4 (-2,42 KiB) nên phần còn lại chỉ ~0,7 KiB (mục 8).
 
+**Cập nhật 02/01/2027 (#3726):** đã cắt `min` / `max` của `DROP_TABLES` bằng `strip-server-fields.ts` (`keyed: true`): tổng JS -0,4 KiB (600,13 -> 599,69), hơn số ước ở bảng vì bảng rơi đồ đã dài ra.
+
 ### 6.3 Đòn bẩy khác đã đo
 
 | Thử                                                                                                         | Tổng mã | Giảm   | Ghi chú                                                                 |
