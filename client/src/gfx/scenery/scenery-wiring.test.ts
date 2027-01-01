@@ -116,12 +116,9 @@ describe("nối cảnh quan ở WorldScene", () => {
       /\} catch \(e\) \{\s*(?:\/\/[^\n]*\s*)?for \(const im of fresh\) im\.destroy\(\);\s*st\.state = "kept";[\s\S]*?st\.error = [^;]+;\s*return;\s*\}/,
     );
     const c = body("createSceneryTrees");
-    expect(c).toMatch(/for \(const p of set\.objects\) if \(p\.kind\.group === "cay"\) make\(p\)/);
-    expect(c).toMatch(/for \(const p of rocks\) make\(p\)/);
-    // cảnh KHÔNG chặn chỉ vẽ khi gói ghi `free` (bản đồ vẽ riêng, mục 96)
-    expect(c).toMatch(
-      /for \(const p of set\.floor\)\s*if \(p\.kind\.free === true\) \{\s*make\(p\);/,
-    );
+    // dựng ĐÚNG danh sách mà luật V7 đếm (`spriteObjects`, nội dung kiểm ở `scenery-tile.test.ts`), không vòng nào khác gọi `make`
+    expect(c).toMatch(/for \(const p of spriteObjects\(set, rocks\)\) \{\s*make\(p\);/);
+    expect(c.match(/\bmake\(p\)/g)).toHaveLength(1);
     expect(c, "xê dịch hình chỉ khi gói bật jitter").toMatch(
       /const \[dx, dy\] = jitter \? treeJitter\(p\) : \[0, 0\];/,
     );
@@ -171,9 +168,7 @@ describe("nối cảnh quan ở WorldScene", () => {
     // lưới lấy từ tileset của `visual.json` đã kiểm + cỡ ảnh texture THẬT (không suy từ `tilecount`)
     const g = body("tileGrid");
     expect(g).toMatch(/this\.visualMap\?\.tileset/);
-    expect(g).toMatch(/firstgid: ts\.firstgid/);
-    expect(g).toMatch(/baseRows: Math\.ceil\(ts\.tilecount \/ ts\.columns\)/); // số hàng THẬT của tileset gốc, không suy từ cỡ ảnh
-    expect(g).toMatch(/imageW: src\.width,\s*imageH: src\.height/);
+    expect(g).toMatch(/return tileGridOf\(ts, src\.width, src\.height\);/);
     expect(g).toMatch(/if \(!ts \|\| !src\) return null;/);
     // đá nhiều ô (3b-3): ô chặn đọc bằng `map.tileBlocked`, số liệu tách VẬT (`rockTiles`) và Ô (`rockTileCells`)
     expect(f).toMatch(/st\.rockTileCells = 0;/);

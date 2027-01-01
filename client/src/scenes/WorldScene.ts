@@ -134,6 +134,8 @@ import {
   planFloorTiles,
   planRocks,
   planTallTiles,
+  spriteObjects,
+  tileGridOf,
   type GridTile,
   type TileGrid,
 } from "../gfx/scenery/scenery-tile";
@@ -2586,15 +2588,7 @@ export class WorldScene extends Phaser.Scene {
     const ts = this.visualMap?.tileset;
     const src = this.textures.exists(key) ? this.textures.get(key).source[0] : undefined;
     if (!ts || !src) return null;
-    return {
-      firstgid: ts.firstgid,
-      columns: ts.columns,
-      baseRows: Math.ceil(ts.tilecount / ts.columns),
-      margin: ts.margin,
-      spacing: ts.spacing,
-      imageW: src.width,
-      imageH: src.height,
-    };
+    return tileGridOf(ts, src.width, src.height);
   }
 
   /** Ghi gid đá / thảm vào lớp `decor` (đá: thay GID 622 tại chỗ; thảm: vào ô trống; lật ngang nếu khuôn lật). Không đổi `map.tiles` (va chạm). */
@@ -2667,14 +2661,11 @@ export class WorldScene extends Phaser.Scene {
       out.push(im);
       if (sp.tint !== undefined) im.setTint(sp.tint);
     };
-    for (const p of set.objects) if (p.kind.group === "cay") make(p);
-    for (const p of rocks) make(p);
     let free = 0;
-    for (const p of set.floor)
-      if (p.kind.free === true) {
-        make(p);
-        free++;
-      }
+    for (const p of spriteObjects(set, rocks)) {
+      make(p);
+      if (p.kind.free === true) free++;
+    }
     return { real, rocks: rocks.length, free };
   }
 

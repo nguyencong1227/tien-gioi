@@ -1,9 +1,11 @@
 /** Tệp Tiled dựng từ bản phác Hàn Giao Lĩnh (#3426) qua ĐÚNG bộ nạp và bộ kiểm của game. */
-import { GameMap, inSpawnZone, PLAYER_RADIUS, TILE, mapDefFromTiled } from "@tien-gioi/shared";
+import { T, GameMap, inSpawnZone, PLAYER_RADIUS, TILE, mapDefFromTiled } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
 import { checkTiledMapComplete } from "../../../server/src/systems/map-visual-checks";
 import * as P from "./phac-han-giao-rong";
 import { gopO, soLieu, tepBanDo } from "./tep-han-giao";
+import { CLOSED_TILED_MAP_FILES } from "../../../shared/src/map-files-closed";
+import { xepDa } from "./xep-da-giao";
 
 const map = new GameMap(mapDefFromTiled(tepBanDo(), TILE));
 const giua = (o: number) => (o + 0.5) * TILE;
@@ -72,5 +74,76 @@ describe("tệp Tiled Hàn Giao Lĩnh", () => {
         for (let a = x; a < x + w; a++) dem.set(`${a},${b}`, (dem.get(`${a},${b}`) ?? 0) + 1);
     for (let y = 0; y < 7; y++)
       for (let x = 0; x < 9; x++) expect(dem.get(`${x},${y}`) ?? 0, `${x},${y}`).toBe(f(x, y) ? 1 : 0); // prettier-ignore
+  });
+
+  it("vách băng và tường gãy chỉ phủ ô đá của tệp bản đồ ĐANG dùng, không mảnh nào đè mảnh nào", () => {
+    const that = new GameMap(mapDefFromTiled(CLOSED_TILED_MAP_FILES.han_giao_linh, TILE));
+    const ds = xepDa(P.luoi());
+    const dem = (l: string) => ds.filter(([k]) => k === l).length;
+    expect(dem("vach")).toBeGreaterThan(50);
+    expect(dem("gayNgang") + dem("gayDoc")).toBeGreaterThan(5);
+    const da = new Set<string>();
+    const loi: string[] = [];
+    for (const [loai, [x, y, w, h]] of ds)
+      for (let b = y; b < y + h; b++)
+        for (let a = x; a < x + w; a++) {
+          if (that.tileAt(a, b) !== T.Rock) loi.push(`${loai} ${a},${b} không phải đá`);
+          if (da.has(`${a},${b}`)) loi.push(`${loai} ${a},${b} đè mảnh khác`);
+          da.add(`${a},${b}`);
+        }
+    expect(loi).toEqual([]);
+  });
+
+  it("hai mảnh vách cạnh nhau không cùng dáng; đầu tường không giáp tường nào thì vẽ chỗ đứt, đầu nối tiếp thì liền", () => {
+    const ds = xepDa(P.luoi());
+    const o = new Map<string, (typeof ds)[number]>();
+    for (const m of ds) {
+      const [x, y, w, h] = m[1];
+      for (let b = y; b < y + h; b++) for (let a = x; a < x + w; a++) o.set(`${a},${b}`, m);
+    }
+    const tuong = (x: number, y: number) => (o.get(`${x},${y}`)?.[0] ?? "vach") !== "vach";
+    let trung = 0;
+    const loi: string[] = [];
+    for (const [loai, [x, y, w, h], hat] of ds) {
+      if (loai === "vach") {
+        const ben = [0, 1, 2].map((j) => o.get(`${x + w},${y + j}`));
+        if (ben.some((m) => m?.[0] === "vach" && m[2] === hat)) trung++;
+        continue;
+      }
+      const [c, d] = [x + w - 1, y + h - 1];
+      const dau =
+        loai === "gayNgang"
+          ? [
+              [
+                [x - 1, y],
+                [x, y - 1],
+                [x, y + 1],
+              ],
+              [
+                [c + 1, y],
+                [c, y - 1],
+                [c, y + 1],
+              ],
+            ]
+          : [
+              [
+                [x, y - 1],
+                [x - 1, y],
+                [x + 1, y],
+              ],
+              [
+                [x, d + 1],
+                [x - 1, d],
+                [x + 1, d],
+              ],
+            ];
+      const dung = dau.reduce(
+        (n, ke, i) => n + (ke.some(([a, b]) => tuong(a!, b!)) ? 0 : 1 << i),
+        0,
+      );
+      if (dung !== hat) loi.push(`${loai} ${x},${y}: ${hat}, đúng ra ${dung}`);
+    }
+    expect(loi).toEqual([]);
+    expect(trung).toBe(0);
   });
 });

@@ -190,6 +190,15 @@ PALETTES = {
         "water": ["#9cc3d6", "#e4f0f6"],
         "stone": {"mortar": "#7a828b", "stone": "#9aa3ad", "deep": "#5d656f", "hi": "#b9c2cb"},
     },
+    # Hàn Giao Lĩnh (bản đồ yêu tộc thứ sáu, #3426): đá phiến xanh xám lấm sương, hồ sâu gần đen; bộ cây / đá / bụi dùng lại của Hàn Vân (`TU_LAM_SO` = 4).
+    "han_giao_linh": {
+        "grass": ["#8b9da3", "#7b8e96", "#6b7f88", "#52656f"],
+        "dirt": ["#767a80", "#666a71", "#969ba1", "#565b63"],
+        "tuft": ["#b4c3c8", "#a2aeb8"],
+        "sand": ["#c3d0d6", "#b1c0c8", "#e0e9ec", "#a0b0b9"],
+        "water": ["#4d8199", "#e6f3f7"],
+        "stone": {"mortar": "#505c68", "stone": "#68747f", "deep": "#3c4752", "hi": "#93a0aa"},
+    },
     # Liệt Hổ Hoang (bản đồ yêu tộc thứ tư, A5-4): bảng màu bằng mã, rừng cỏ sắc vàng cam khô; bộ cây / đá / bụi dùng lại của Lang Hoang (`TU_LAM_SO` = 5).
     "liet_ho_hoang": {
         "grass": ["#b9964f", "#a2823f", "#836a32", "#5f4d25"],
@@ -372,7 +381,7 @@ def with_trees(extruded, src, pal):
 # Cảnh TỰ LÀM đã được người dùng duyệt (QUYET_DINH_M3 mục 81, 14/12/2026: CAY / DA / BUI-01..10 = T): số thứ tự mã theo bản đồ (KHỚP `CANH_TU_LAM` của gen-assets.mjs).
 # Hình lấy từ `docs/art/tu-lam/<mã>/T.png` (do `gen-assets.mjs --tu-lam` sinh, có test canh): cây 32 x 32 thay sprite ở `TREE_FRAME`, đá / bụi 16 x 16 thay ô `SLOT_ROCK` / `SLOT_BUSH`.
 TU_LAM_DIR = os.path.join(ROOT, "docs", "art", "tu-lam")
-TU_LAM_SO = {"lac_ha": 1, "hac_phong": 2, "am_suong": 3, "han_van": 4, "lang_hoang": 5, "uy_van": 6, "trieu_khu": 7, "u_hon_dien": 8, "kiem_trach": 9, "thien_mon_ha": 10, "ho_lam_hai": 2, "ma_xa_hoang": 3, "u_hung_linh": 4, "liet_ho_hoang": 5, "linh_vien_son": 6, "bi_canh_linh_hu": 10}  # ho_lam_hai (bản đồ yêu tộc, nhánh phụ của Hắc Phong, mục 83 A5) dùng lại bộ cây / đá / bụi tự làm của bản đồ cha (hac_phong = 2)
+TU_LAM_SO = {"lac_ha": 1, "hac_phong": 2, "am_suong": 3, "han_van": 4, "lang_hoang": 5, "uy_van": 6, "trieu_khu": 7, "u_hon_dien": 8, "kiem_trach": 9, "thien_mon_ha": 10, "ho_lam_hai": 2, "ma_xa_hoang": 3, "u_hung_linh": 4, "han_giao_linh": 4, "liet_ho_hoang": 5, "linh_vien_son": 6, "bi_canh_linh_hu": 10}  # ho_lam_hai (bản đồ yêu tộc, nhánh phụ của Hắc Phong, mục 83 A5) dùng lại bộ cây / đá / bụi tự làm của bản đồ cha (hac_phong = 2)
 
 
 # Địa hình TỰ LÀM đã duyệt (mục 81: DH-01 = T): tờ vá cùng bố cục 22 x 28 ô CHƯA đùn mép do `gen-assets.mjs --tu-lam` sinh (`diaHinhTo`); ô nào của tờ vá có hình thì thay ô gốc.
@@ -405,7 +414,7 @@ def with_dia_hinh(sheet, mid):
 
 # Tờ CẢNH QUAN tự làm (mục 84, #2141; `docs/THIET_KE_CANH_DA_DANG.md` mục 2.3): khung cây / thảm / cảnh của `docs/canh-quan/<id>.md` do `client/scripts/canh-quan/dung-to.mjs` vẽ
 # (KHỚP `TO_BAN_DO` ở đó), nối DƯỚI ảnh đã đùn mép để nền + cây + cảnh quan chung MỘT texture. Client chỉ buộc ĐÚNG chiều rộng (`visualImageFits`); trần ảnh 396 x 1008.
-CANH_QUAN_TU_LAM = {"lac_ha": os.path.join("canh-quan", "to-lac_ha.png"), "hac_phong": os.path.join("canh-quan", "to-hac_phong.png"), "am_suong": os.path.join("canh-quan", "to-am_suong.png"), "han_van": os.path.join("canh-quan", "to-han_van.png"), "lang_hoang": os.path.join("canh-quan", "to-lang_hoang.png"), "ho_lam_hai": os.path.join("canh-quan", "to-ho_lam_hai.png"), "thien_mon_ha": os.path.join("canh-quan", "to-thien_mon_ha.png"), "kiem_trach": os.path.join("canh-quan", "to-kiem_trach.png"), "uy_van": os.path.join("canh-quan", "to-uy_van.png"), "ma_xa_hoang": os.path.join("canh-quan", "to-ma_xa_hoang.png"), "trieu_khu": os.path.join("canh-quan", "to-trieu_khu.png"), "u_hon_dien": os.path.join("canh-quan", "to-u_hon_dien.png"), "u_hung_linh": os.path.join("canh-quan", "to-u_hung_linh.png"), "liet_ho_hoang": os.path.join("canh-quan", "to-liet_ho_hoang.png"), "linh_vien_son": os.path.join("canh-quan", "to-linh_vien_son.png"), "bi_canh_linh_hu": os.path.join("canh-quan", "to-bi_canh_linh_hu.png")}
+CANH_QUAN_TU_LAM = {"lac_ha": os.path.join("canh-quan", "to-lac_ha.png"), "hac_phong": os.path.join("canh-quan", "to-hac_phong.png"), "am_suong": os.path.join("canh-quan", "to-am_suong.png"), "han_van": os.path.join("canh-quan", "to-han_van.png"), "lang_hoang": os.path.join("canh-quan", "to-lang_hoang.png"), "ho_lam_hai": os.path.join("canh-quan", "to-ho_lam_hai.png"), "thien_mon_ha": os.path.join("canh-quan", "to-thien_mon_ha.png"), "kiem_trach": os.path.join("canh-quan", "to-kiem_trach.png"), "uy_van": os.path.join("canh-quan", "to-uy_van.png"), "ma_xa_hoang": os.path.join("canh-quan", "to-ma_xa_hoang.png"), "trieu_khu": os.path.join("canh-quan", "to-trieu_khu.png"), "u_hon_dien": os.path.join("canh-quan", "to-u_hon_dien.png"), "u_hung_linh": os.path.join("canh-quan", "to-u_hung_linh.png"), "liet_ho_hoang": os.path.join("canh-quan", "to-liet_ho_hoang.png"), "linh_vien_son": os.path.join("canh-quan", "to-linh_vien_son.png"), "bi_canh_linh_hu": os.path.join("canh-quan", "to-bi_canh_linh_hu.png"), "han_giao_linh": os.path.join("canh-quan", "to-han_giao_linh.png")}
 ANH_CAO_TOI_DA = 1008
 
 
@@ -696,6 +705,7 @@ MAP_PREVIEW_BOX = {
     "u_hung_linh": (52, 84, 76, 100),
     "liet_ho_hoang": (52, 84, 76, 100),
     "linh_vien_son": (52, 84, 76, 100),
+    "han_giao_linh": (122, 128, 146, 144),
 }
 # Bốn bản đồ ĐẦU của ảnh xem trước 05 / 06 (docs/art/huong-moi; test so từng byte): bản đồ thêm sau KHÔNG làm đổi hai ảnh đó, xem bằng `--map-view <id> <ảnh.png>`.
 PREVIEW_IDS = ("lac_ha", "hac_phong", "am_suong", "han_van")
