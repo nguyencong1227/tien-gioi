@@ -49,3 +49,10 @@ E1 linh trùng lột xác | E2 hóa thân làm việc vặt | E3 vay công lực
 - **T18** Chín nạn trước bậc cuối: chín thử thách khác loại (đánh, nhịn đòn, cứu người, bỏ của, ...) làm theo thứ tự tự chọn → đột phá · lớn · thử thách bỏ của không được lấy đồ quý ngoài ý muốn · mới.
 - **G14** Chọn khi phi thăng: lấy quả vị ngay (hạng thấp) hay chuẩn bị thêm (hạng cao hơn, mở truyện khác) → phi thăng · vừa · hạng không cộng sức PK · gần D5.
 - **E8** Yến tuyển của một phủ NPC theo mùa: nộp Linh thạch hoặc vật phẩm, ba người góp nhiều nhất được danh hiệu có hạn → thế cục · nhỏ · hút tiền tốt; tránh thành đua nạp của người giàu (trần góp) · mới.
+
+### 这个修者太刑了 (Cái tu sĩ này phạm pháp quá)
+
+Đọc được: trang giới thiệu trên Chuangshi, tên đăng ở đó là 这个修者太刑了！ (nhân vật có pháp điển không chịu nhân quả, chọn đường tắt bỏ qua bước thường). Chưa tìm được cảnh giới, phe phái, kinh tế.
+
+- **T19** Đường tắt có giá: bỏ qua một điều kiện đột phá, đổi lại một thời gian suy yếu hoặc thiên kiếp nặng hơn → đột phá · nhỏ · không được dẫn tới mất kiếp ngoài luật sẵn có; dùng lại \`weakenMs\` · mới.
+- **N13** Pháp điển xử án: nhặt được một quyển luật cổ, gặp vụ tranh chấp của NPC thì phán; phán thế nào đổi thái độ hai phe → kỳ ngộ, Đạo tâm · vừa · không · mới.
