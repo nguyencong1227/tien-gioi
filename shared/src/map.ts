@@ -1504,15 +1504,13 @@ export const MO_RONG_BAN_DO: Readonly<
       { monster: "lang", shape: "ellipse", x: 3280, y: 240, w: 1536, h: 896, count: 3 },
       // Hồ Sen Hạ Nguồn
       { monster: "lang", shape: "ellipse", x: 3376, y: 1584, w: 1536, h: 1088, count: 4 },
-      // Đồi Đá Vân Mộng
-      { monster: "lang", shape: "ellipse", x: 3472, y: 3312, w: 1472, h: 1408, count: 5 },
-      { monster: "ho", shape: "ellipse", x: 3472, y: 3312, w: 1472, h: 1408, count: 4 },
+      // Đồi Đá Vân Mộng (Luyện Khí cao): chỗ duy nhất có Hắc Hổ, hai khu Luyện Khí giữa bên dưới không đặt
+      { monster: "lang", shape: "ellipse", x: 3472, y: 3312, w: 1472, h: 1408, count: 4 },
+      { monster: "ho", shape: "ellipse", x: 3472, y: 3312, w: 1472, h: 1408, count: 6 },
       // Cổ Miếu Hoang
-      { monster: "lang", shape: "ellipse", x: 1712, y: 3888, w: 1280, h: 896, count: 3 },
-      { monster: "ho", shape: "ellipse", x: 1712, y: 3888, w: 1280, h: 896, count: 2 },
+      { monster: "lang", shape: "ellipse", x: 1712, y: 3888, w: 1280, h: 896, count: 5 },
       // Rừng Hoè Già
-      { monster: "lang", shape: "ellipse", x: 112, y: 3632, w: 1216, h: 1216, count: 4 },
-      { monster: "ho", shape: "ellipse", x: 112, y: 3632, w: 1216, h: 1216, count: 3 },
+      { monster: "lang", shape: "ellipse", x: 112, y: 3632, w: 1216, h: 1216, count: 6 },
     ],
     waypoints: [
       { id: "lac_ha_tran", name: "Lạc Hà Trấn", x: 1520, y: 1840 },
