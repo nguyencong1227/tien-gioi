@@ -27,7 +27,7 @@ const FLAGS: readonly FeatureFlag[] = [
   { name: "THE_CUC", label: "Thế cục", on: theCucOn },
   { name: "DONG_PHU", label: "Động phủ", on: dongPhuOn, gm: true, rows: LINH_DUOC.length },
   { name: "LINH_THU", label: "Linh thú", on: linhThuOn, gm: true, rows: LINH_THU.length },
-  { name: "TRAN_PHAP", label: "Trận pháp", on: tranPhapOn, rows: TRAN_PHAP.length },
+  { name: "TRAN_PHAP", label: "Trận pháp", on: tranPhapOn, gm: true, rows: TRAN_PHAP.length },
 ];
 
 const gmOnly = (f: FeatureFlag, env: NodeJS.ProcessEnv) =>

@@ -5,7 +5,11 @@ import {
   DONG_PHU_PRICE,
   KY_NGO_EVENTS,
   LINH_THU,
+  MONSTERS,
   NPC_BY_ID,
+  countItem,
+  TRAN_BAN_RECIPES,
+  TRAN_PHAP,
   SHOP_BY_NPC,
   type LinhDuocDef,
 } from "@tien-gioi/shared";
@@ -20,7 +24,11 @@ import { partyAnswer, partyInvite } from "./party";
 import { applyLinhThu, eggLocked, onLinhThu } from "./linh-thu";
 import { linhThuRuntimeOf } from "./linh-thu-config";
 import { buy } from "./shop";
-import { addPlayer, makeWorld } from "./test-helpers";
+import { tickMonsters } from "./monsters";
+import { craft } from "./npc";
+import { onTranPhap, sendTranZones, tranPct, tranSlow } from "./tran-phap";
+import { tranPhapRuntimeOf } from "./tran-phap-config";
+import { addMonster, addPlayer, makeWorld } from "./test-helpers";
 import { gainThucHai, sendThanThuc } from "./than-thuc";
 
 const HERBS: LinhDuocDef[] = [
@@ -286,5 +294,104 @@ describe("LINH_THU=gm", () => {
     expect(s.gm.c.save.gmSnapshot).toEqual({ coin: 100_000 });
     expect(s.gm.c.coin).toBeLessThan(100_000);
     expect(s.gm.c.inv.some((x) => x?.itemId === npc.item)).toBe(true);
+  });
+});
+
+describe("TRAN_PHAP=gm", () => {
+  const item = (loai: string) => TRAN_PHAP.find((d) => d.loai === loai)!.itemId;
+  function field() {
+    const s = setup();
+    s.w.tranPhap = tranPhapRuntimeOf({ TRAN_PHAP: "gm" }, TRAN_PHAP);
+    const x = s.w.map.townPx.x + 900;
+    for (const who of [s.gm, s.other]) {
+      who.p.x = x;
+      who.p.expMax = 1e9;
+      who.c.inv.fill(null);
+    }
+    const place = async (sid: "gm" | "ng", loai: string) => {
+      const c = s.w.ctrl.get(sid)!;
+      c.inv[0] = { itemId: item(loai), qty: 1 };
+      onTranPhap(s.w, sid, { op: "place", itemId: item(loai) });
+      await tick();
+    };
+    return { ...s, x, y: s.gm.p.y, place };
+  }
+
+  it("đọc cờ", () => {
+    expect(tranPhapRuntimeOf({ TRAN_PHAP: "gm" }, TRAN_PHAP)?.gmOnly).toBe(true);
+    expect(tranPhapRuntimeOf({ TRAN_PHAP: "on" }, TRAN_PHAP)?.gmOnly).toBeUndefined();
+    expect(featureFlagWarnings({ TRAN_PHAP: "gm" })).toEqual([]);
+  });
+
+  it("người thường y như cờ tắt: không ảnh chụp, không đặt được, không mất đồ", async () => {
+    const s = field();
+    sendTranZones(s.w, "ng");
+    await s.place("ng", "tu_linh");
+    expect(s.tranZones).toEqual([]);
+    expect(s.w.tranPhap!.zones.size).toBe(0);
+    expect(countItem(s.other.c.inv, item("tu_linh"))).toBe(1);
+    expect(s.snaps).toEqual([]);
+    sendTranZones(s.w, "gm");
+    expect(s.tranZones.map((z) => z.sid)).toEqual(["gm"]);
+  });
+
+  it("GM đặt trận: chụp trước; chỉ chính GM được hưởng, đồng môn thì không; trả bản chụp rồi thì thôi", async () => {
+    const s = field();
+    s.gm.p.sect = s.other.p.sect = "abc";
+    await s.place("gm", "tu_linh");
+    expect(s.snaps).toEqual(["gm"]);
+    expect(s.gm.c.save.gmUsed).toBe(true);
+    expect(s.w.tranPhap!.zones.size).toBe(1);
+    expect(tranPct(s.w, "gm", "tu_linh")).toBeGreaterThan(0);
+    expect(tranPct(s.w, "ng", "tu_linh")).toBe(0);
+    s.gm.c.save = { ...s.gm.c.save, gmUsed: undefined };
+    expect(tranPct(s.w, "gm", "tu_linh")).toBe(0);
+  });
+
+  const melee = MONSTERS.find((d) => !d.behavior && !d.slam && !d.boss && d.aggro > 0)!.id;
+
+  it("khốn trận của GM chỉ làm chậm quái RIÊNG của GM, kể cả trong vòng tick thật", async () => {
+    const run = async (only: string | undefined) => {
+      const s = field();
+      await s.place("gm", "khon_tran");
+      s.other.p.x += 5000;
+      s.gm.p.x = s.x + 90;
+      const { m, mc } = addMonster(s.w, melee, s.x, s.y);
+      mc.only = only;
+      mc.target = "gm";
+      tickMonsters(s.w, 0.05);
+      return { s, moved: m.x - s.x };
+    };
+    const mine = await run("gm");
+    const common = await run(undefined);
+    expect(mine.moved).toBeGreaterThan(0);
+    expect(mine.moved).toBeLessThan(common.moved * 0.95);
+    const { s } = common;
+    expect(tranSlow(s.w, s.x, s.y)).toBe(1);
+    expect(tranSlow(s.w, s.x, s.y, "ng")).toBe(1);
+    expect(tranSlow(s.w, s.x, s.y, "gm")).toBeLessThan(1);
+  });
+
+  it("chế trận bàn: người thường bị từ chối, GM chụp TRƯỚC khi trừ nguyên liệu", async () => {
+    const s = field();
+    const rc = TRAN_BAN_RECIPES[0]!;
+    const npc = NPC_BY_ID[rc.npcId]!;
+    for (const who of [s.gm, s.other]) {
+      who.p.x = npc.x;
+      who.p.y = npc.y;
+      who.c.coin = 100_000;
+      rc.inputs.forEach((g, i) => (who.c.inv[i] = { ...g }));
+    }
+    craft(s.w, "ng", rc.id);
+    await tick();
+    expect(s.other.c.coin).toBe(100_000);
+    expect(countItem(s.other.c.inv, rc.output.itemId)).toBe(0);
+    expect(s.snaps).toEqual([]);
+    craft(s.w, "gm", rc.id);
+    expect(s.gm.c.coin).toBe(100_000);
+    await tick();
+    expect(s.gm.c.save.gmSnapshot).toEqual({ coin: 100_000 });
+    expect(s.gm.c.coin).toBeLessThan(100_000);
+    expect(countItem(s.gm.c.inv, rc.output.itemId)).toBe(1);
   });
 });
