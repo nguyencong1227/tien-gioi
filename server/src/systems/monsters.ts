@@ -420,7 +420,7 @@ function updateMonster(w: World, id: string, m: Monster, mc: MonsterCtrl, dt: nu
       speed = 0;
     } else if (isRanged(def)) {
       // Tầm xa (M7.3, `bolt.ts`): đứng bắn / lùi / đuổi tới tầm bắn; không đánh gần
-      const mv = rangedStep(w, m, mc, target, d, stunned);
+      const mv = rangedStep(w, m, mc, target, d, stunned, id);
       tx = mv.tx;
       seeking = mv.tx === target.x && mv.ty === target.y; // tầm xa: chỉ khi đang TIẾN tới người (lui / đứng bắn thì không)
       ty = mv.ty;
