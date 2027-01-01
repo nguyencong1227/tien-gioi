@@ -242,9 +242,11 @@ function soiLao(m, k, { X, Y, P, thap }) {
 /** Hàm sói bản lề ở phía sau, há rồi táp sập vào người trúng: chỉ hiện khi máy chủ báo trúng, không táp vào chỗ trống. */
 function soiTap(m, c, { X, Y, P }) {
   const [hx, hy] = [X - 26, Y];
-  const ha = [0.68, 0.2, 0.1, 0.12, 0.2, 0.34, 0.5][c];
+  const ha = [0.46, 0.2, 0.1, 0.12, 0.2, 0.34, 0.5][c];
   const mo = [1, 1, 1, 0.95, 0.7, 0.45, 0.22][c];
   if (c === 1) chop(m, hx + 28, hy, 24, 10, P, 0.1);
+  // hai hàm vẽ riêng rồi viền tối cả khối: nền cỏ sáng nuốt mất viền trắng
+  const n = moi(m.w, m.h);
   for (const s of [-1, 1]) {
     const g = s * ha;
     const L = s < 0 ? 44 : 38;
@@ -257,26 +259,31 @@ function soiTap(m, c, { X, Y, P }) {
       40,
     );
     quang(m, ds, () => 6, P[2], 70 * mo);
-    luc(m, ds, (t) => 3.6 * sin(PI * (0.12 + t * 0.8)) ** 0.6, P, mo);
+    luc(n, ds, (t) => 3.6 * sin(PI * (0.12 + t * 0.8)) ** 0.6, P);
     // răng: nanh dài gần mũi, răng hàm ngắn dần về sau
     [0.34, 0.5, 0.64, 0.82, 0.94].forEach((t, i) => {
       const [u, v] = ds[round(t * 40)];
       const R = [5, 6, 7, 14, 6][i];
       const h = g - (s * PI) / 2;
       mang(
-        m,
+        n,
         [
           [...doi(u, v, g, 2.7), 1],
           [...doi(...doi(u, v, h, R), g, -1.5), 1],
           [...doi(u, v, g, -2.7), 1],
         ],
         (a) => (a < u ? P[0] : P[1]),
-        P[4],
-        255 * mo,
+        null,
+        255,
         0.8,
       );
     });
   }
+  const o = moi(m.w, m.h);
+  vien(o, n, P[4]);
+  for (let i = 0; i < o.data.length; i += 4)
+    if (o.data[i + 3])
+      m.phu((i / 4) % m.w, floor(i / 4 / m.w), (o.data[i] << 16) | (o.data[i + 1] << 8) | o.data[i + 2], o.data[i + 3] * mo); // prettier-ignore
   if (c > 0)
     for (let i = 0; i < 10; i++) {
       const q = (c - 1) / 6;
