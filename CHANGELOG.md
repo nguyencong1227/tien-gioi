@@ -6,6 +6,9 @@
 
 ### Người chơi
 
+- **Đòn gần của hổ, bọ cạp và vượn vẽ lại (N, mục 139, 144):** hổ xé ba vệt toạc không khí, bọ cạp chích để lại nọc tím, vượn giáng nứt đất và bật đá; màu theo hệ của con quái. Bậc đồ hoạ Thấp nay cũng thấy các đòn này bằng hình, trước chỉ có nét vẽ. Sát thương, tầm và nhịp đòn không đổi.
+- **Nhẹ hơn khi đi nhiều bản đồ (N, #3731):** sang bản đồ mới thì hình quái của bản đồ cũ được gỡ; bậc Thấp bớt khoảng 9 MB bộ nhớ hình.
+- **Hình phòng Động phủ (N, #3697; chỉ thấy khi máy chủ bật Động phủ):** bảng Động phủ có cảnh phòng, luống linh dược đổi hình theo loài và lúc chín.
 - **Chiêu của trùm có hình cả ở bậc đồ hoạ Thấp (mục 139):** trước đây bậc Thấp chỉ thấy vòng báo đòn; nay có hình nhỏ gọn hơn của đúng chiêu đó, cùng nhịp, cùng tầm với bậc cao.
 - **Linh thú đi theo chủ trên bản đồ (M, #3504; chỉ khi bật `LINH_THU`, mặc định tắt):** con đang chọn bám sau lưng khi đi, ra đứng cạnh khi dừng; thấy cả linh thú của người khác. Sáu loài đầu, mỗi loài ba hướng.
 - **Thế cục có hình (M, #3495; chỉ khi bật `THE_CUC`, mặc định tắt):** sát khí quanh quái và bóng trăng máu trên hồ lúc huyết nguyệt, đèn lồng và hoa đăng lúc lễ hội, đài lửa và cờ báo ở cổng trấn trước thú triều; huy hiệu ở góc bản đồ nhỏ cho biết sự kiện gì, ở đâu, lúc nào.

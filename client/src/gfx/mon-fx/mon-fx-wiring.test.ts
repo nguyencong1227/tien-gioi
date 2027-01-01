@@ -9,15 +9,17 @@ const body = (name: string): string => {
 };
 
 describe("canh nối mã: hình đòn quái thường ở WorldScene.ts (#2942)", () => {
-  it("quái vừa xuất hiện thì xin tờ; bậc Thấp không dùng", () => {
+  it("quái vừa xuất hiện thì xin tờ; kho biết bậc Thấp để nạp bộ rút gọn", () => {
     expect(body("syncMonsters")).toMatch(
       /\n {8}this\.resetMonTint\(e\);.*\n {8}this\.monFx\.want\(m\.kind\);/,
     );
-    expect(src).toMatch(/new MonFxStore\(this, \(\) => getQuality\(\)\.tier !== "low"\)/);
+    expect(src).toMatch(/new MonFxStore\(this, \(\) => getQuality\(\)\.tier === "low"\)/);
   });
 
   it("đạn lấy hình từ kho; người chơi trúng đòn thì báo lớp đạn, bù 20 px máy chủ đã trừ", () => {
-    expect(src).toMatch(/boltSkin: \(element\) => this\.monFx\.ready\(boltPart\(element\)\)/);
+    expect(src).toMatch(
+      /boltSkin: \(element\) =>\s*getQuality\(\)\.tier === "low" \? null : this\.monFx\.ready\(boltPart\(element\)\)/,
+    );
     expect(body("onDmg")).toMatch(
       /if \(m\.toPlayer\) this\.telegraphs\.boltHit\(m\.x, m\.y \+ 20, this\.time\.now\);/,
     );
@@ -25,7 +27,7 @@ describe("canh nối mã: hình đòn quái thường ở WorldScene.ts (#2942)"
 
   it("đòn gần: có tờ thì vẽ tờ, không thì vệt cũ", () => {
     expect(body("onFx")).toMatch(
-      /this\.monFx\.ready\(meleePart\(mon\?\.monKind\)\);\s*if \(art\)\s+return this\.melee\.play\(\s*art,\s*m\.x,\s*m\.y,\s*m\.angle,\s*this\.time\.now,\s*meleeShift\(mon\?\.monKind\),\s*meleeArt\(mon\?\.monKind\),\s*\);\s*return this\.fxMonSlash\(/,
+      /const don = this\.monFx\.melee\(mon\?\.monKind\);\s*if \(don\) \{\s*const shift = meleeShift\(mon\?\.monKind\);\s*return this\.melee\.play\(don\.key, m\.x, m\.y, m\.angle, this\.time\.now, shift, don\.art\);\s*\}\s*return this\.fxMonSlash\(/,
     );
   });
 
@@ -35,10 +37,13 @@ describe("canh nối mã: hình đòn quái thường ở WorldScene.ts (#2942)"
     expect(src).toMatch(/\n {4}this\.attachRoom\(room\);\n {4}this\.monFx\.release\(\);/);
   });
 
-  it("đổi bậc đồ hoạ giữa chừng: xuống Thấp thì thôi dùng hình rồi mới gỡ texture, lên lại thì xin cho quái đang có mặt", () => {
+  it("đổi bậc đồ hoạ giữa chừng: qua lại bậc Thấp thì thôi dùng hình rồi mới gỡ texture, và luôn xin lại cho quái đang có mặt", () => {
     expect(src).toMatch(/onQualityChange\(\(\) => \{[^}]*this\.syncMonFxTier\(\);/);
     expect(body("syncMonFxTier")).toMatch(
-      /tier === "low"\) \{\s*this\.melee\.clear\(\);\s*this\.telegraphs\.dropSkins\(\);\s*this\.bossMoments\?\.clear\(true\);\s*this\.playerMoments\?\.clear\(\);\s*this\.monFx\.release\(\);\s*return;\s*\}\s*for \(const e of this\.monsters\.values\(\)\) if \(e\.monKind\) this\.monFx\.want\(e\.monKind\);/,
+      /if \(low !== this\.monFxLow\) \{\s*this\.monFxLow = low;\s*this\.melee\.clear\(\);\s*this\.telegraphs\.dropSkins\(\);\s*this\.monFx\.release\(\);\s*\}\s*for \(const e of this\.monsters\.values\(\)\) if \(e\.monKind\) this\.monFx\.want\(e\.monKind\);/,
+    );
+    expect(src).toMatch(
+      /this\.monFxLow = getQuality\(\)\.tier === "low";\n {4}this\.melee = new MeleeLayer/,
     );
   });
 });
