@@ -41,6 +41,7 @@ import {
   checkPacksBudget,
   checkAudioBudget,
   checkPerfBudget,
+  readMotionPackList,
   critterBytesByMap,
   LOW_TIER_MARKS,
   WEATHER_ART_BYTES,
@@ -818,7 +819,12 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     const distDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-sv-")); // CI chạy test khi chưa build
     fs.mkdirSync(path.join(distDir, "assets"));
     fs.writeFileSync(path.join(distDir, "assets/index-a.js"), "1");
-    const { mapId, mapOnlyMb } = checkPerfBudget({ distDir }).worstCaseTexture.tiers.mid!;
+    // bản đồ nặng nhất có thể chưa có sinh vật (Hàn Giao Lĩnh chưa mở cổng, #3434): bỏ gói quái của bản đồ như thế để ca này luôn đo trên bản đồ CÓ sinh vật
+    const motionListPath = path.join(distDir, "goi.json");
+    const goi = readMotionPackList().filter((p) => p.maps.some((m) => (b[m] ?? 0) > 0));
+    fs.writeFileSync(motionListPath, JSON.stringify(goi));
+    const { mapId, mapOnlyMb } = checkPerfBudget({ distDir, motionListPath }).worstCaseTexture.tiers
+      .mid!;
     fs.rmSync(distDir, { recursive: true, force: true });
     expect(b[mapId!]).toBeGreaterThan(0);
     const rieng = mapOnlyBytes(ASSETS)[mapId!]!.mid! + b[mapId!]!;
