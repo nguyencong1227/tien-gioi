@@ -677,7 +677,7 @@ export const MAU_DON = {
   "VQ-11": {
     ten: "Vượn giáng", loai: "vien_tinh_anh", he: "kim",
     chu_thich: "lực ép sập xuống theo hai tay vượn, đất lún và nứt, đá tảng bật lên, bụi cuộn vòng",
-    phan: [{ ten: "giáng", kieu: "dat", ve: vuonGiang, thap: [1, 2, 4, 7], w: 62, h: 68, neo: [31, 48], khung: 10, ms: 50, R: 24, cach: 29, tam: 53 }],
+    phan: [{ ten: "giáng", kieu: "dat", ve: vuonGiang, thap: [1, 2, 4, 8], w: 62, h: 68, neo: [31, 48], khung: 10, ms: 50, R: 24, cach: 29, tam: 53 }],
   },
   "DQ-10": {
     ten: "Hồ bắn hỏa", loai: "huyen_ho", he: "hoa",
