@@ -6,16 +6,21 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Surface } from "../avatar/surface.mjs";
 import { LAO_MANH, MAU, MAU_DON, veMau } from "./don-quai-2.mjs";
+import { TRUNG_HE, VE_TRUNG, veTrung } from "./dan-trung.mjs";
+import { DON_3 } from "./don-quai-3.mjs";
 import { MON_FX_DIR } from "./dong-goi-cong.mjs";
 import { moi } from "./vt-but.mjs";
 
 /** Mã -> các hệ cần màu riêng; rỗng = một màu cho mọi loài (nọc hạt luôn tím). */
 export const HE_DON_2 = { "VQ-08": ["none", "kim"], "VQ-10": [], "VQ-11": ["kim", "moc", "tho"] };
+for (const [ma, b] of Object.entries(DON_3)) HE_DON_2[ma] = b.cac_he;
+/** Mọi bộ đòn vẽ lại, cả hai đợt. */
+export const BO_DON = { ...MAU_DON, ...DON_3 };
 
 /** Tờ của mã `ma`: đoạn đầu của bộ, lần lượt từng hệ. */
 export function toDon(ma) {
-  const [p] = MAU_DON[ma].phan;
-  const he = HE_DON_2[ma].length ? HE_DON_2[ma] : [MAU_DON[ma].he];
+  const [p] = BO_DON[ma].phan;
+  const he = HE_DON_2[ma].length ? HE_DON_2[ma] : [BO_DON[ma].he];
   const o = new Surface(p.w * p.khung * he.length, p.h);
   he.forEach((h, j) => {
     for (let k = 0; k < p.khung; k++) {
@@ -25,6 +30,34 @@ export function toDon(ma) {
     }
   });
   return o;
+}
+
+/** Đạn riêng của loài: mỗi bộ hai tờ, `-bay` và `-trung`; kèm tờ `-trung` của đạn theo hệ. Trả tên tệp (không đuôi) -> hình. */
+export const DAN_RIENG = ["DQ-09", "DQ-10"];
+export function toDan() {
+  const ra = {};
+  for (const ma of DAN_RIENG)
+    MAU_DON[ma].phan.forEach((p, i) => {
+      const o = new Surface(p.w * p.khung, p.h);
+      for (let k = 0; k < p.khung; k++) {
+        const s = new Surface(p.w, p.h);
+        s.data.set(veMau(ma, p, k).data);
+        o.blit(s, k * p.w, 0);
+      }
+      ra[`${ma.toLowerCase()}-${["bay", "trung"][i]}`] = o;
+    });
+  // hình trúng của đạn theo hệ: `dq-01-trung` .. `dq-08-trung`
+  Object.keys(VE_TRUNG).forEach((he, i) => {
+    const { w, h, khung } = TRUNG_HE;
+    const o = new Surface(w * khung, h);
+    for (let k = 0; k < khung; k++) {
+      const s = new Surface(w, h);
+      s.data.set(veTrung(he, k).data);
+      o.blit(s, k * w, 0);
+    }
+    ra[`dq-0${i + 1}-trung`] = o;
+  });
+  return ra;
 }
 
 /** Hệ của các loài sói, theo thứ tự hàng khung trong tờ gió và tờ táp; bụi, vết cào dùng chung một màu. */
@@ -61,7 +94,7 @@ export function toLao() {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const to = Object.fromEntries(Object.keys(HE_DON_2).map((ma) => [ma.toLowerCase(), toDon(ma)]));
-  for (const [ten, s] of Object.entries({ ...to, ...toLao() })) {
+  for (const [ten, s] of Object.entries({ ...to, ...toLao(), ...toDan() })) {
     const png = s.toPNG();
     fs.writeFileSync(path.join(MON_FX_DIR, `${ten}.png`), png);
     console.log(`${ten}.png ${s.w}x${s.h} ${png.length} byte`);

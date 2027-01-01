@@ -16,9 +16,9 @@ describe("canh nối mã: hình đòn quái thường ở WorldScene.ts (#2942)"
     expect(src).toMatch(/new MonFxStore\(this, \(\) => getQuality\(\)\.tier === "low"\)/);
   });
 
-  it("đạn lấy hình từ kho; người chơi trúng đòn thì báo lớp đạn, bù 20 px máy chủ đã trừ", () => {
+  it("đạn lấy hình từ kho theo loài bắn (`by`); người chơi trúng đòn thì báo lớp đạn, bù 20 px máy chủ đã trừ", () => {
     expect(src).toMatch(
-      /boltSkin: \(element\) =>\s*getQuality\(\)\.tier === "low" \? null : this\.monFx\.ready\(boltPart\(element\)\)/,
+      /boltSkin: \(m\) => this\.monFx\.bolt\(this\.monsters\.get\(m\.by \?\? ""\)\?\.monKind, m\.element\),/,
     );
     expect(body("onDmg")).toMatch(
       /if \(m\.toPlayer\) this\.telegraphs\.boltHit\(m\.x, m\.y \+ 20, this\.time\.now\);/,
