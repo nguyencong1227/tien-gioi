@@ -4,6 +4,7 @@ import { COIN_DROPS, DROP_TABLES, MONSTERS, MONSTER_BY_ID, killExp } from "@tien
 import { addPlayer, makeWorld } from "./test-helpers";
 import { killMonster } from "./combat";
 import { placeMonster, spawnMonster, tickMonsters } from "./monsters";
+import { eggLocked } from "./linh-thu";
 import {
   ELITE_ATK_MULT,
   ELITE_CHANCE,
@@ -159,7 +160,7 @@ describe("tinh anh: phần thưởng", () => {
     vi.spyOn(Math, "random").mockReturnValue(0);
     killMonster(t.w, id, mc);
     vi.restoreAllMocks();
-    return { coin: t.w.ctrl.get("A")!.coin, loot: t.w.state.loot.size, exp: p.exp };
+    return { w: t.w, coin: t.w.ctrl.get("A")!.coin, loot: t.w.state.loot.size, exp: p.exp };
   }
 
   it("tiền rơi gấp ELITE_COIN_MULT, đồ rơi gấp đôi số món (tung bảng thêm một lần), tu vi gấp đôi", () => {
@@ -167,9 +168,11 @@ describe("tinh anh: phần thưởng", () => {
     const elite = killOne(true);
     expect(normal.coin).toBe(COIN_DROPS.lang!.min);
     expect(elite.coin).toBe(normal.coin * ELITE_COIN_MULT);
-    // random = 0 -> mọi mục của bảng đều rơi; tinh anh tung hai lần nên đủ gấp đôi số món
-    expect(normal.loot).toBe(DROP_TABLES.lang!.length);
-    expect(elite.loot).toBe(2 * normal.loot);
+    // random = 0 -> mọi mục của bảng đều rơi; trứng linh thú bị lọc lúc rơi khi cờ LINH_THU tắt (unit test mặc định tắt);
+    // tinh anh tung hai lần nên đủ gấp đôi số món (không tính trứng)
+    const expected = DROP_TABLES.lang!.filter((d) => !eggLocked(normal.w, d.itemId)).length;
+    expect(normal.loot).toBe(expected);
+    expect(elite.loot).toBe(2 * expected);
     expect(elite.exp).toBeGreaterThan(normal.exp);
   });
 });

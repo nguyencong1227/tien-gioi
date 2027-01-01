@@ -37,7 +37,8 @@ export interface LinhThuDef {
  * (`enemies/yeu_thu/linh_thu_tien_hoa.yaml` + `tay_tho.yaml`, bỏ chữ Hán — đã là tiếng Việt), mỗi mục
  * một dòng ở `docs/NGUON_NOI_DUNG.md` mục 3. Trứng là sáu vật phẩm mới (`trung_*`); thức ăn là thảo dược
  * ĐÃ CÓ (`nam_chi_do` rarity 0 cho loài cảnh giới 0, `sam` rarity 1 cho loài cảnh giới 1) — không cần icon
- * mới. CHƯA có nguồn rơi / bán trứng (lát sau #3600, sau khi D mô phỏng).
+ * mới. Nguồn rơi / bán trứng (#3624, theo `docs/LINH_THU_MO_PHONG.md` mục 2): LT-01..05 bán được + rơi hiếm từ quái hợp cảnh giới;
+ * LT-06 (Bạch Hạc Linh) chỉ kỳ ngộ / sự kiện (chưa làm). Chi tiết ở `ITEM_VALUE` / `SHOPS` / `DROP_TABLES` / `NGOAI_LE`.
  *
  * `hatchHours` (giờ thật 1-48): loài thường (canh 0) nở nhanh, loài canh 1 chậm hơn một chút.
  * `perk` chia bốn loại, mỗi loài nêu lý do:
