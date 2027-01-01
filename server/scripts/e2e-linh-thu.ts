@@ -9,6 +9,9 @@
 //     con đầu tự đi theo (chứng minh client đếm ngược theo giờ máy chủ `view.now`, không lệ thuộc đồng hồ máy người chơi).
 //  5. Cho ăn (trừ đúng thức ăn) -> exp +1; SỐ trên bảng (cấp / exp / lượt cho ăn / con đang theo) KHỚP máy chủ.
 //  6. Cất (không cho theo) rồi Cho theo lại -> `active` đổi đúng trên máy chủ + DOM.
+// Phạm vi: KHÔNG đo FPS/animation, KHÔNG nhận cờ `--slow-frame` (khác e2e:dong-phu); chỉ kiểm chuỗi máy chủ -> DOM.
+// Trứng ở CỬA HÀNG (quầy duoc_su/lai_buon) khi cờ tắt bị ẩn là bộ lọc client `the-cuc-state.shopEntries` -> `linhThuEggHidden`
+// (đã có test đơn vị); e2e này chưa đi tới NPC mở quầy (tránh rủi ro timing di chuyển); bổ sung sau khi có client build mới (#3648).
 // Hình linh thú đi theo trong cảnh KHÔNG kiểm (chờ người dùng duyệt hình).
 // Chạy: `npm run build -w client && npm run e2e:linh-thu -w server` (cần google-chrome).
 import { type ChildProcess } from "node:child_process";
@@ -29,7 +32,14 @@ import {
   countItem,
   type Inventory,
 } from "@tien-gioi/shared";
-import { Tab, sleep, listenWithRetry, removeTmpDirs, killChrome, ensureClientDist } from "./e2e-kit";
+import {
+  Tab,
+  sleep,
+  listenWithRetry,
+  removeTmpDirs,
+  killChrome,
+  ensureClientDist,
+} from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { freePort } from "../src/test-port.js";
 
@@ -98,7 +108,11 @@ async function main() {
     { itemId: KIND.feedItemId, qty: FOOD_QTY },
   ];
 
-  const until = async <T>(fn: () => T | undefined | false, label: string, ms = 10000): Promise<T> => {
+  const until = async <T>(
+    fn: () => T | undefined | false,
+    label: string,
+    ms = 10000,
+  ): Promise<T> => {
     const end = Date.now() + ms;
     while (Date.now() < end) {
       try {
@@ -161,7 +175,11 @@ async function main() {
       await ev(
         `const inp = document.getElementById('login-name'); if (inp) inp.value = ${JSON.stringify(NAME)}; document.getElementById('login-form').requestSubmit(); 1`,
       );
-      await T.waitFor(`!document.getElementById('ui')?.hidden && !!window.__scene?.room`, `vào game (${phase})`, 30000);
+      await T.waitFor(
+        `!document.getElementById('ui')?.hidden && !!window.__scene?.room`,
+        `vào game (${phase})`,
+        30000,
+      );
       const sid = (await ev(`window.__scene.room.sessionId`)) as string;
       const roomId = (await ev(`window.__scene.room.roomId`)) as string;
       const room = matchMaker.getLocalRoomById(roomId) as any;
@@ -206,7 +224,9 @@ async function main() {
 
     // Nút hiện sau khi máy chủ trả view lúc vào phòng
     await T.waitFor(btnVisible(), "nút Linh thú hiện trong menu khi cờ bật", 15000);
-    const btnText = (await ev(`document.getElementById('btn-linh-thu')?.textContent || ''`)) as string;
+    const btnText = (await ev(
+      `document.getElementById('btn-linh-thu')?.textContent || ''`,
+    )) as string;
     must(btnText.includes("Linh thú"), `nhãn nút có chữ "Linh thú" (thấy "${btnText}")`);
     ok("cờ LINH_THU=on: nút Linh thú hiện trong #hud-menu-items");
 
@@ -228,15 +248,17 @@ async function main() {
       b.click();
       return 1;
     })()`);
-    await until(
-      () => countItem(ctrl.inv, KIND.eggItemId) === 0,
-      "máy chủ trừ trứng khi ấp",
-    );
+    await until(() => countItem(ctrl.inv, KIND.eggItemId) === 0, "máy chủ trừ trứng khi ấp");
     await barrier();
     const rec1 = ctrl.save.linhThu as LinhThuServerRec;
-    must(!!rec1.egg && rec1.egg.id === KIND.id, `máy chủ ghi trứng ấp (${KIND.id}), thấy ${JSON.stringify(rec1.egg)}`);
+    must(
+      !!rec1.egg && rec1.egg.id === KIND.id,
+      `máy chủ ghi trứng ấp (${KIND.id}), thấy ${JSON.stringify(rec1.egg)}`,
+    );
     must(rec1.pets.length === 0, "chưa có pet nào trước khi đón");
-    ok(`Ấp: trừ trứng (còn ${countItem(ctrl.inv, KIND.eggItemId)}), máy chủ ghi trứng startedAt=${rec1.egg!.startedAt}`);
+    ok(
+      `Ấp: trừ trứng (còn ${countItem(ctrl.inv, KIND.eggItemId)}), máy chủ ghi trứng startedAt=${rec1.egg!.startedAt}`,
+    );
     noErrors("sau khi mở & ấp");
 
     // === GIAI ĐOẠN 3: Giả nở bằng w.linhThu.now (KHÔNG sleep thật) -> Đón ===
@@ -255,7 +277,9 @@ async function main() {
       "dòng trứng báo «đã nở» sau khi giả giờ máy chủ",
     );
     // Nút Đón hiện (chứng minh client dùng giờ máy chủ view.now, không lệ thuộc đồng hồ Chrome)
-    const hatchText = (await ev(`document.querySelector('.dong-phu-plot')?.textContent || ''`)) as string;
+    const hatchText = (await ev(
+      `document.querySelector('.dong-phu-plot')?.textContent || ''`,
+    )) as string;
     must(hatchText.includes("đã nở"), `trứng báo đã nở ("${hatchText}")`);
     must(!hatchText.includes(`Ấp (${KIND.hatchHours} giờ)`), "không còn dòng Ấp khi trứng đã nở");
     await ev(`(() => {
@@ -264,13 +288,22 @@ async function main() {
       b.click();
       return 1;
     })()`);
-    await until(() => (ctrl.save.linhThu as LinhThuServerRec).pets.length === 1, "máy chủ thêm pet khi đón");
+    await until(
+      () => (ctrl.save.linhThu as LinhThuServerRec).pets.length === 1,
+      "máy chủ thêm pet khi đón",
+    );
     await barrier();
     const rec2 = ctrl.save.linhThu as LinhThuServerRec;
-    must(rec2.pets.length === 1 && rec2.pets[0]!.id === KIND.id, `máy chủ ghi pet ${KIND.id} (thấy ${JSON.stringify(rec2.pets)})`);
+    must(
+      rec2.pets.length === 1 && rec2.pets[0]!.id === KIND.id,
+      `máy chủ ghi pet ${KIND.id} (thấy ${JSON.stringify(rec2.pets)})`,
+    );
     must(rec2.active === KIND.id, `con đầu tự đi theo (active=${rec2.active})`);
     must(rec2.egg === null, "trứng hết sau khi đón");
-    ok(`Đón: pet ${KIND.id} cấp ${rec2.pets[0]!.exp}, con đầu tự theo (active=${rec2.active})`);
+    // Vừa đón: exp=0 nhưng linhThuLevel(0)=1 (ngưỡng [0,6,18]) -> là cấp 1, KHÔNG phải «cấp 0». In exp riêng, tránh nhầm.
+    ok(
+      `Đón: pet ${KIND.id} (exp=${rec2.pets[0]!.exp}, vừa nở = cấp 1), con đầu tự theo (active=${rec2.active})`,
+    );
     noErrors("sau khi đón");
 
     // === GIAI ĐOẠN 4: Cho ăn -> exp+1; số trên bảng KHỚP máy chủ ===
@@ -286,7 +319,9 @@ async function main() {
       "nút cho ăn hiện",
     );
     const feedBefore = countItem(ctrl.inv, KIND.feedItemId);
-    const feedLeftBefore = (await ev(`document.querySelector('.dong-phu-box')?.textContent || ''`)) as string;
+    const feedLeftBefore = (await ev(
+      `document.querySelector('.dong-phu-box')?.textContent || ''`,
+    )) as string;
     must(feedLeftBefore.includes("Còn cho ăn được"), "bảng báo lượt cho ăn còn lại");
     await ev(`(() => {
       const b = [...document.querySelectorAll('.dong-phu-act')].find((x) => (x.textContent||'').includes('Cho ăn'));
@@ -295,21 +330,38 @@ async function main() {
       return 1;
     })()`);
     await until(
-      () => countItem(ctrl.inv, KIND.feedItemId) === feedBefore - 1 && (ctrl.save.linhThu as LinhThuServerRec).pets[0]!.exp === 1,
+      () =>
+        countItem(ctrl.inv, KIND.feedItemId) === feedBefore - 1 &&
+        (ctrl.save.linhThu as LinhThuServerRec).pets[0]!.exp === 1,
       "máy chủ trừ thức ăn + exp+1 khi cho ăn",
     );
     await barrier();
     const rec3 = ctrl.save.linhThu as LinhThuServerRec;
     must(rec3.pets[0]!.exp === 1, `exp = 1 sau 1 lần cho ăn (thấy ${rec3.pets[0]!.exp})`);
-    must(countItem(ctrl.inv, KIND.feedItemId) === FOOD_QTY - 1, `trừ đúng 1 thức ăn (còn ${countItem(ctrl.inv, KIND.feedItemId)})`);
+    must(
+      countItem(ctrl.inv, KIND.feedItemId) === FOOD_QTY - 1,
+      `trừ đúng 1 thức ăn (còn ${countItem(ctrl.inv, KIND.feedItemId)})`,
+    );
     must(rec3.active === KIND.id, "vẫn đang theo sau khi cho ăn");
     // SỐ trên DOM khớp máy chủ: cấp + exp + lượt cho ăn
-    const petText = (await ev(`([...document.querySelectorAll('.dong-phu-plot')][0]?.querySelector('.dong-phu-name')?.textContent || '')`)) as string;
+    const petText = (await ev(
+      `([...document.querySelectorAll('.dong-phu-plot')][0]?.querySelector('.dong-phu-name')?.textContent || '')`,
+    )) as string;
     // exp=1 -> linhThuLevel(1)=1 (ngưỡng [0,6,18]: 1>=0 đạt, nên con vừa cho ăn đã ở cấp 1) -> DOM "cấp 1 (1/6 lần ăn)"
-    must(petText.includes(`cấp 1 (1/${LINH_THU_LEVEL_EXP[1]} lần ăn)`), `DOM pet khớp exp=1 level=1 ("${petText}")`);
-    const feedLeftDom = (await ev(`document.querySelector('.dong-phu-box')?.textContent || ''`)) as string;
-    must(feedLeftDom.includes("Còn cho ăn được 1 lần hôm nay."), `DOM lượt cho ăn khớp máy chủ (feedLeft=${rec3.fed}) ("${feedLeftDom}")`);
-    ok(`Cho ăn: trừ 1 ${foodName} (còn ${countItem(ctrl.inv, KIND.feedItemId)}), exp=1; DOM khớp máy chủ`);
+    must(
+      petText.includes(`cấp 1 (1/${LINH_THU_LEVEL_EXP[1]} lần ăn)`),
+      `DOM pet khớp exp=1 level=1 ("${petText}")`,
+    );
+    const feedLeftDom = (await ev(
+      `document.querySelector('.dong-phu-box')?.textContent || ''`,
+    )) as string;
+    must(
+      feedLeftDom.includes("Còn cho ăn được 1 lần hôm nay."),
+      `DOM lượt cho ăn khớp máy chủ (feedLeft=${rec3.fed}) ("${feedLeftDom}")`,
+    );
+    ok(
+      `Cho ăn: trừ 1 ${foodName} (còn ${countItem(ctrl.inv, KIND.feedItemId)}), exp=1; DOM khớp máy chủ`,
+    );
     noErrors("sau khi cho ăn");
 
     // === GIAI ĐOẠN 5: Cất / Cho theo ===
@@ -321,12 +373,20 @@ async function main() {
       b.click();
       return 1;
     })()`);
-    await until(() => (ctrl.save.linhThu as LinhThuServerRec).active === null, "máy chủ cất (active=null)");
+    await until(
+      () => (ctrl.save.linhThu as LinhThuServerRec).active === null,
+      "máy chủ cất (active=null)",
+    );
     await barrier();
     const rec4 = ctrl.save.linhThu as LinhThuServerRec;
     must(rec4.active === null, "active = null sau khi cất");
-    const afterStore = (await ev(`([...document.querySelectorAll('.dong-phu-plot')][0]?.querySelector('.dong-phu-name')?.textContent || '')`)) as string;
-    must(!afterStore.includes("đang theo"), `DOM không còn «đang theo» sau khi cất ("${afterStore}")`);
+    const afterStore = (await ev(
+      `([...document.querySelectorAll('.dong-phu-plot')][0]?.querySelector('.dong-phu-name')?.textContent || '')`,
+    )) as string;
+    must(
+      !afterStore.includes("đang theo"),
+      `DOM không còn «đang theo» sau khi cất ("${afterStore}")`,
+    );
     // Bấm "Cho theo" -> active = KIND.id
     await ev(`(() => {
       const b = [...document.querySelectorAll('.dong-phu-act')].find((x) => (x.textContent||'').includes('Cho theo'));
@@ -334,14 +394,29 @@ async function main() {
       b.click();
       return 1;
     })()`);
-    await until(() => (ctrl.save.linhThu as LinhThuServerRec).active === KIND.id, "máy chủ cho theo lại");
+    await until(
+      () => (ctrl.save.linhThu as LinhThuServerRec).active === KIND.id,
+      "máy chủ cho theo lại",
+    );
     await barrier();
     const rec5 = ctrl.save.linhThu as LinhThuServerRec;
+    // DOM phải hiện «đang theo» (khớp máy chủ active=KIND.id) — kiểm cả hai phía như lúc cất.
+    const afterFollow = (await ev(
+      `([...document.querySelectorAll('.dong-phu-plot')][0]?.querySelector('.dong-phu-name')?.textContent || '')`,
+    )) as string;
+    must(
+      afterFollow.includes("đang theo"),
+      `DOM hiện «đang theo» sau khi cho theo ("${afterFollow}")`,
+    );
     must(rec5.active === KIND.id, `active = ${KIND.id} sau khi cho theo lại`);
-    ok("Cất -> active=null; Cho theo -> active trở lại; DOM + máy chủ khớp");
+    ok(
+      "Cất -> active=null (DOM hết «đang theo»); Cho theo -> active trở lại + DOM «đang theo»; máy chủ khớp",
+    );
     noErrors("cuối buổi");
 
-    out("\n=== E2E Linh thú qua: cờ tắt ẩn nút, cờ bật ấp -> đón -> cho ăn -> theo/cất, số khớp máy chủ ===");
+    out(
+      "\n=== E2E Linh thú qua: cờ tắt ẩn nút, cờ bật ấp -> đón -> cho ăn -> theo/cất, số khớp máy chủ ===",
+    );
   } finally {
     if (chrome) await killChrome(chrome);
     if (tab) await tab.close?.();
