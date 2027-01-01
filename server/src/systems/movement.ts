@@ -1,8 +1,12 @@
 // Di chuyển của người chơi: nhận input, áp từng bước TICK_MS, chọn chỗ đứng an toàn.
 import {
+  FLY_QUEUE_MAX,
   TICK_MS,
   TILE,
   PLAYER_RADIUS,
+  canLandAt,
+  flyMove,
+  flySpeed,
   statsFor,
   type GameMap,
   type InputMsg,
@@ -115,13 +119,16 @@ export function applyInputs(
   const step = TICK_MS / 1000;
   // dt sai (NaN, âm) thì coi như một tick đúng nhịp; dt lớn (máy chủ bị treo) bị MAX_MOVE_BUDGET chặn
   const credit = Number.isFinite(dtMs) && dtMs >= 0 ? dtMs / TICK_MS : 1;
-  c.moveBudget = Math.min(MAX_MOVE_BUDGET, c.moveBudget + credit);
+  // đang bay: hạ trần bước dồn để gửi dồn không nhảy xa (mục 4 thiết kế ngự kiếm)
+  c.moveBudget = Math.min(p.fly ? FLY_QUEUE_MAX : MAX_MOVE_BUDGET, c.moveBudget + credit);
   // Giới hạn độ trễ: chỉ giữ số input áp được ngay tick này (theo ngân sách) cộng `MAX_INPUT_BACKLOG` chờ tick sau; cũ nhất bỏ trước (giữ thứ tự seq)
   const keep = Math.floor(c.moveBudget + (1 - BUDGET_EPS)) + MAX_INPUT_BACKLOG;
   const dropped = c.inputs.length > keep ? c.inputs.length - keep : 0;
   if (dropped > 0) c.inputs.splice(0, dropped);
   // hộ phù có tốc độ; tăng tốc / tê cóng nhân thêm `moveSpeedMul` (bản nhớ trong `c.moveMul`, client dùng CÙNG hàm để đoán trước)
-  const speed = statsFor(p.realm, p.tier, p).speed * (c.moveMul ?? 1);
+  const walk = statsFor(p.realm, p.tier, p).speed * (c.moveMul ?? 1);
+  const speed = p.fly ? flySpeed(walk) : walk;
+  const still = c.flyAt !== undefined || c.flyLandUntil !== undefined; // vận cất cánh / khựng đáp
   while (c.inputs.length && c.moveBudget >= BUDGET_EPS) {
     const inp = c.inputs.shift()!;
     c.moveBudget -= 1;
@@ -132,17 +139,13 @@ export function applyInputs(
       dy /= len;
     }
     // Choáng / đang mở hộp thoại chặn đường (mục 52): vẫn TIÊU THỤ input và tăng `lastSeq` (chỉ không di chuyển) để hàng đợi dự đoán của client rỗng được, `reconcile` không chạy lại input cũ
-    if (len > 0.05 && !c.stunned && c.ambush?.offer === undefined) {
+    if (len > 0.05 && !c.stunned && !still && c.ambush?.offer === undefined) {
       p.meditating = false;
-      const next = map.moveWithCollision(
-        p.x,
-        p.y,
-        dx * speed * step,
-        dy * speed * step,
-        PLAYER_RADIUS,
-      );
+      const move = p.fly ? flyMove.bind(null, map) : map.moveWithCollision.bind(map);
+      const next = move(p.x, p.y, dx * speed * step, dy * speed * step, PLAYER_RADIUS);
       p.x = next.x;
       p.y = next.y;
+      if (p.fly && canLandAt(map, p.x, p.y, PLAYER_RADIUS)) c.flyLast = { x: p.x, y: p.y };
       p.angle = quantAngle(Math.atan2(dy, dx));
     }
     p.lastSeq = inp.seq;

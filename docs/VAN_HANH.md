@@ -688,6 +688,7 @@ Nhiều tính năng **mặc định TẮT**, bật bằng biến môi trường 
 | `DONG_PHU` | 121 B3 | TẮT | Động phủ trồng linh dược | Bảng linh dược rỗng → coi tắt |
 | `LINH_THU` | 121 B4 | TẮT | Linh thú (ấp trứng / nuôi lớn) | **Cần `DONG_PHU`** mới có thức ăn; bảng loài rỗng → coi tắt |
 | `TRAN_PHAP` | 121 B5 | TẮT | Trận pháp đặt ở hoang | Bảng trận rỗng → coi tắt |
+| `NGU_KIEM` | 138.2 | TẮT | Ngự kiếm (bay) từ Nguyên Anh; nhận `on` / `gm` | Chưa xong, chưa được bật ở bản thật |
 | `WORLD_BOSS` | M9.4 | TẮT | Trùm thế giới theo giờ | Lịch `WORLD_BOSS_SCHEDULE` rỗng → bật cũng không chạy |
 | `AMBUSH` | 52 | TẮT | Gặp chặn đường ở hoang | Họ `AMBUSH_BOTS`, `AMBUSH_MIN_POTIONS` |
 | `BOSS_MOVES` | 42 | TẮT | Bộ chiêu nhiều chiêu cho trùm | Bản chạy thật ĐÃ bật (`BOSS_MOVES=on`) |
