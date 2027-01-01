@@ -156,6 +156,14 @@ function locDoc(m, k, { X, Y, R }) {
   });
   const o = moi(m.w, m.h);
   vien(o, n, DOC[4]);
+  // cú trúng (khung 2) đặc nhất; từ khung sau, phần lốc trước thân người mờ đi để còn thấy người đứng trong
+  if (k > 2)
+    for (let y = 0; y < m.h; y++)
+      for (let x = 0; x < m.w; x++) {
+        const ngang = kep((13 - Math.abs(x + 0.5 - X)) / 5);
+        const doc = kep((y + 0.5 - (Y - 36)) / 6);
+        o.data[(y * m.w + x) * 4 + 3] *= 1 - 0.45 * ngang * doc;
+      }
   dan(m, o, () => mo);
   // miệng lốc loe: vành sáng
   if (k > 0 && k < 7) {
