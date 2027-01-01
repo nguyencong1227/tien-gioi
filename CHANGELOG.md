@@ -33,6 +33,7 @@
 ### Công cụ & kiểm thử
 
 - **`server/scripts/do-tilepool.ts` (B):** đo trước / sau lớp ô cắt mảnh (đóng gói CHÍNH `TilePoolLayer` bằng esbuild, Chrome thật, CPU x1/4/6, mô phỏng bay 440 px/giây); test đơn vị `map-pool/*.test.ts` + `tile-pool-wiring.test.ts` (cờ tắt / bản đồ nhỏ giữ đường cũ), đột biến chứng minh đỏ.
+- **Tên và thanh máu không còn đè lên đầu quái cao (M):** loài có sừng, mũ hay vũ khí giơ cao (Vạn Kiếm Oán Hồn, Đoạn Thiên Chiến Hồn, Cổ Chiến Khôi Tướng...) nay có tên, thanh máu và dấu trạng thái nằm ngay trên đỉnh hình.
 
 ## [0.7.7] — 02/01/2027
 
