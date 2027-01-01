@@ -311,7 +311,7 @@ export const KY_NGO_DOT2: SuKienKyNgo[] = [
     maxRealm: 4,
     weight: 3,
     cooldownPlayMs: 90 * 60_000,
-    text: "Bão cát quét qua rồi tạnh, nhưng cát dưới chân vẫn chuyển động. Một con cóc độc da mọt trồi lên, bụng phình, miệng rỉ nhựa độc, sau lưng còn vài con nhỏ hơn.",
+    text: "Bão cát quét qua rồi tạnh, nhưng cát dưới chân vẫn chuyển động. Một con cóc độc da sần trồi lên, bụng phình, miệng rỉ nhựa độc, sau lưng còn vài con nhỏ hơn.",
     choices: [
       {
         id: "chep_dau_dan",
@@ -322,7 +322,7 @@ export const KY_NGO_DOT2: SuKienKyNgo[] = [
           itemId: "hoi_linh_dan",
         },
         fail: {
-          log: "Đuôi móc của độc trùng quất tới, ngươi bị đánh văng ra khỏi vùng cát, phải tìm đường lui.",
+          log: "Con cóc đầu đàn quật lưỡi tới, ngươi bị đánh văng ra khỏi vùng cát, phải tìm đường lui.",
         },
       },
       {
