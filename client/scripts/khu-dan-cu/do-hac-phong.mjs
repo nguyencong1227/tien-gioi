@@ -24,6 +24,7 @@ import {
   cotDa,
   dayLeo,
   daLo,
+  vui,
 } from "./net-canh.mjs";
 
 const { abs, cos, floor, hypot, max, min, PI, round, sin } = Math;
@@ -406,7 +407,7 @@ export function daLot() {
   const P = (k) => [6 + k * 88, y - 9 - sin(k * PI * 2.6 + 0.2) * 9 * (1 - k * 0.25)];
   daLo(t, [[24, 7], [34, 5], [78, 6]], y); // prettier-ignore
   const K = Array.from({ length: 40 }, (_, i) => i / 39);
-  const R = (k) => 1.2 + sin(min(1, k * 1.6) * PI * 0.5) * 5.4;
+  const R = (k) => 1.2 + sin(min(1, k * 1.6) * PI * 0.5) * 5.4 - max(0, k - 0.64) * 11; // mỏng dần về chỗ rách
   const ong = K.slice(1).map((k, i) => [...P(K[i]), R(K[i]), ...P(k), R(k)]);
   t.khoi(ong, (p, q, s) => {
     const k = (p - 6) / 88;
@@ -415,18 +416,17 @@ export function daLot() {
     if (thoi < 3.2) return thoi < 1.6 ? 0x6f6a44 : 0x8f8c5c;
     return chon(DA_RAN, 0.5 + s * 3.2 - ((p + (q % 2)) % 3 === 0 ? 0.7 : 0) - (v > R(k) * 0.4 && p % 2 ? 0.6 : 0)); // prettier-ignore
   }, { day: 5 }); // prettier-ignore
+  // đầu rách mỏng dính, tưa hai sợi lệch nhau
   const [mx, my] = P(1);
-  t.da([[mx - 3, my - 7], [mx + 6, my - 6], [mx + 3, my - 3], [mx + 9, my - 1], [mx + 4, my + 2], [mx + 7, my + 6], [mx - 3, my + 7]], DA_RAN[1]); // prettier-ignore
-  t.da(
-    [
-      [mx - 3, my - 4],
-      [mx + 3, my - 3],
-      [mx + 1, my],
-      [mx + 2, my + 3],
-      [mx - 3, my + 4],
-    ],
-    MUC,
-  );
+  t.da([[mx - 3, my - 3], [mx + 5, my - 5], [mx + 1, my - 1], [mx + 9, my + 1], [mx, my + 2], [mx - 3, my + 3]], (p) => DA_RAN[p % 3 ? 2 : 1]); // prettier-ignore
+  // vết rách dọc sống lưng: lộ lòng rỗng, mép da trắng quăn
+  for (let k = 0.34; k < 0.62; k += 0.004) {
+    const [x, b] = P(k);
+    const h = sin(((k - 0.34) / 0.28) * PI) * 2.6 + bam(floor(x / 2), 3, 9) * 0.8;
+    for (let q = -h; q <= h * 0.6; q++) t.px(x, b - 1.5 + q, MUC);
+    t.px(x, b - 2.5 - h, DA_RAN[3]);
+    t.px(x, b - 0.5 + h * 0.6, DA_RAN[floor(x) % 3 ? 3 : 2]);
+  }
   return vien(t, MUC);
 }
 
@@ -492,7 +492,7 @@ export function xuongMang() {
   t.px(31, y - 23, 0x8fd08a);
   hop(t, 9, y - 20, 10, y - 19, MUC);
   // bùn và rong
-  t.khoi([[20, y, 3, 108, y, 3]], (p, q, s) => (bam(p >> 2, q, 12) < 0.25 ? REU[1] : chon(DAT, s * 2.6)), { day: 3 }); // prettier-ignore
+  vui(t, 8, 116, y, 6, DAT, 2);
   reu(t, 9, 0.22);
   return vien(t, MUC);
 }

@@ -3,7 +3,7 @@
 import { bam } from "../canh-quan/net.mjs";
 import { MUC, to } from "../ky-canh/do-tran.mjs";
 import { hop, vien } from "../ky-canh/net-chung.mjs";
-import { DA, DAT, DONG, GO, LA, RI, SAT, VAI, XUONG, da, daLo, dayLeo, go, goDat, reu } from "./net-canh.mjs"; // prettier-ignore
+import { DA, DAT, DONG, GO, LA, RI, SAT, VAI, XUONG, da, daLo, dayLeo, go, goDat, reu, vui } from "./net-canh.mjs"; // prettier-ignore
 import { chon, O } from "./nha-vung.mjs";
 
 const { abs, ceil, cos, floor, hypot, max, min, PI, round, sin } = Math;
@@ -40,20 +40,6 @@ const suong = (t, x, y, d, dam = 0.45) => {
       );
 };
 
-/** Ụ cát / đất vùi chân từ `x0` tới `x1`: lưng nhấp nhô, hai đầu thoai thoải, cao nhất `cao` điểm trên mặt `y`. */
-const vui = (t, x0, x1, y, cao, R, hat) => {
-  for (let p = x0; p <= x1; p++) {
-    const mep = min(1, (p - x0) / 9, (x1 - p) / 9) ** 0.7;
-    const h =
-      mep * cao * (0.62 + 0.38 * sin(p * 0.17 + hat) * cos(p * 0.071 + hat * 2)) +
-      bam(p >> 1, hat, 81);
-    const d = mep * 1.8 + (bam(p >> 2, hat, 82) < 0.5 ? 0.6 : 0);
-    for (let q = round(y - h); q <= y + d; q++) {
-      const v = q - (y - h);
-      t.px(p, q, chon(R, v < 1.2 ? 2.4 : v < 3 ? 1.6 - bam(p >> 1, q, 83) * 0.7 : 0.7 + bam(p >> 1, q >> 1, 84) * 0.7)); // prettier-ignore
-    }
-  }
-};
 const CAT = [0x8a7c5a, 0xaa9c76, 0xc8bc94];
 
 // ------------------------------------------------------------------ GHỀNH SƯƠNG

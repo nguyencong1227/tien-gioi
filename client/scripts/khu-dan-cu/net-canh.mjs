@@ -2,7 +2,7 @@
 import { bam } from "../canh-quan/net.mjs";
 import { chon } from "./nha-vung.mjs";
 
-const { abs, floor, max, round, sin } = Math;
+const { abs, cos, floor, max, min, round, sin } = Math;
 export const DA = [0x2a2b36, 0x41434f, 0x5f626d, 0x838690, 0xaaacb2, 0xcfd0d0];
 export const REU = [0x3a4a34, 0x566b42, 0x7c9058];
 export const SAT = [0x23272f, 0x3d444f, 0x626c78, 0x97a2ac, 0xd3dade];
@@ -85,4 +85,18 @@ export const dayLeo = (t, x, y, d) => {
 /** Đá lở quanh chân. */
 export const daLo = (t, ds, y) => {
   for (const [x, r] of ds) t.khoi([[x - r * 0.3, y + 0.6 - r, r, x + r * 0.3, y + 0.6 - r, r * 0.9]], da, { day: 3 }); // prettier-ignore
+};
+/** Ụ cát / đất vùi chân từ `x0` tới `x1`: lưng nhấp nhô, hai đầu thoai thoải, cao nhất `cao` điểm trên mặt `y`. */
+export const vui = (t, x0, x1, y, cao, R, hat) => {
+  for (let p = x0; p <= x1; p++) {
+    const mep = min(1, (p - x0) / 9, (x1 - p) / 9) ** 0.7;
+    const h =
+      mep * cao * (0.62 + 0.38 * sin(p * 0.17 + hat) * cos(p * 0.071 + hat * 2)) +
+      bam(p >> 1, hat, 81);
+    const d = mep * 1.8 + (bam(p >> 2, hat, 82) < 0.5 ? 0.6 : 0);
+    for (let q = round(y - h); q <= y + d; q++) {
+      const v = q - (y - h);
+      t.px(p, q, chon(R, v < 1.2 ? 2.4 : v < 3 ? 1.6 - bam(p >> 1, q, 83) * 0.7 : 0.7 + bam(p >> 1, q >> 1, 84) * 0.7)); // prettier-ignore
+    }
+  }
 };
