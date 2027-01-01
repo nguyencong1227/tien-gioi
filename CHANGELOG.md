@@ -2,7 +2,7 @@
 
 Định dạng theo từng bản phát hành (thẻ `vX.Y.Z`). Số `#` là PR / issue trên GitHub.
 
-## [Chưa phát hành] — sau v0.7.5
+## [0.7.6] — 01/01/2027
 
 Giao thức giữ nguyên **9** (`PROTOCOL_VERSION` 9 → 9, `MIN_PROTOCOL_VERSION` giữ nguyên 0; KHÔNG đổi `Dockerfile` / `docker-compose.yml` / `docker-compose.pg.yml`). Đối chiếu `git diff v0.7.5..origin/main`.
 
@@ -17,6 +17,7 @@ Giao thức giữ nguyên **9** (`PROTOCOL_VERSION` 9 → 9, `MIN_PROTOCOL_VERSI
   3. **Bảng dữ liệu rỗng = bật cũng không chạy:** `DONG_PHU` / `LINH_THU` / `TRAN_PHAP` / `WORLD_BOSS` — xác nhận bảng đã có dữ liệu trước khi bật.
 
 ### Người chơi
+- **Năm chiêu vẽ lại cho vừa vùng trúng (#3668):** hình chiêu HU-38, 48, 103, 104, 115 nay khớp chỗ chiêu thật sự chạm.
 - **Kỳ ngộ có thể để lại thương thế (mục 121 B1, 134; chỉ khi bật `KY_NGO`):** máy chủ đã hỗ trợ kết cục suy yếu (sát thương lên quái giảm 20%, tối đa 10 phút chơi). Chưa biến cố nào dùng; lô 2 sẽ dùng.
 - **Bảng Linh thú (mục 121 B4, #3599; chỉ khi bật `LINH_THU`, mặc định tắt):** nút "Linh thú" trong menu để ấp trứng, đón con đã nở, cho ăn và chọn con đi theo.
 - **Nguồn trứng linh thú (mục 121 B4, #3624; chỉ khi bật `LINH_THU`, mặc định tắt):** năm loài LT-01..05 đã có cách lấy — LT-01 Bạch Linh Hồ mua ở quầy Dược sư (trấn Lạc Hà) / Lái buôn (Hắc Phong Cốc) giá 300, rơi hiếm (~0,15%) từ Linh Thố; LT-02 Kim Mao Thử rơi hiếm (~0,1%) từ Hôi Lang; LT-03 Ngân Nguyệt Ấu Lang mua ở quầy Lái buôn (Hắc Phong Cốc) giá 2.000, rơi hiếm (~0,08%) từ Hôi Lang; LT-04 Bạch Văn Ấu Hổ rơi hiếm (~0,1%) từ Hắc Hổ (Trúc Cơ); LT-05 Thanh Ngọc Linh Xà rơi hiếm (~0,5%) từ Xích Mãng (trùm Trúc Cơ). **Năm trứng LT-01..05 bán được** cho NPC thu mua (từ 75 đến 3.750 Linh thạch); **LT-06 Bạch Hạc Linh chưa có nguồn** (chỉ kỳ ngộ / sự kiện, chưa làm), nên không bán được. Thức ăn (sâm / nấm chi đỏ) chỉ **trồng ở Động phủ**, nên **cần bật `DONG_PHU` cùng `LINH_THU`** mới nuôi lớn được thú (linh thú và Động phủ là hai cờ bật độc lập).
