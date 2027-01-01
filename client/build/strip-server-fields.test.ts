@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import ts from "typescript";
-import { BOSSES, MONSTERS } from "@tien-gioi/shared";
+import { BOSSES, DROP_TABLES, KY_NGO_EVENTS, MONSTERS } from "@tien-gioi/shared";
 import {
   SERVER_FIELD_TARGETS,
   fieldTargetOf,
@@ -116,6 +116,26 @@ describe("strip-server-fields: trên nguồn thật của shared/src", () => {
     expect(heals).toBeGreaterThan(0);
   });
 
+  it("DROP_TABLES: số loài và số dòng KHÔNG đổi; mỗi dòng mất `min` / `max`, giữ `itemId` và `chance`", () => {
+    const r = pruneServerFields(read("items"), "items.ts", target("items"));
+    const rows = Object.values(DROP_TABLES).flat().length;
+    expect(r.cuts).toBe(rows * 2);
+    const sf = parse(r.code);
+    expect((sf as unknown as { parseDiagnostics: unknown[] }).parseDiagnostics).toEqual([]);
+    const decl = sf.statements
+      .filter(ts.isVariableStatement)
+      .flatMap((st) => [...st.declarationList.declarations])
+      .find((d) => d.name.getText(sf) === "DROP_TABLES")!;
+    const lists = (decl.initializer as ts.ObjectLiteralExpression).properties.map(
+      (p) => (p as ts.PropertyAssignment).initializer as ts.ArrayLiteralExpression,
+    );
+    expect(lists).toHaveLength(Object.keys(DROP_TABLES).length);
+    const els = lists.flatMap((l) => [...l.elements] as ts.ObjectLiteralExpression[]);
+    expect(els).toHaveLength(rows);
+    for (const el of els) expect(keysOf(el)).toEqual(["itemId", "chance"]);
+    expect(r.code).toContain("min: number"); // khai báo kiểu giữ nguyên
+  });
+
   it("khai báo KIỂU (`interface MonsterKind { atk: number ... }`, `BossAbility`...) giữ nguyên: chỉ DỮ LIỆU bị cắt", () => {
     expect(monsters.code).toContain("atk: number");
     expect(bosses.code).toContain("telegraphMs: number");
@@ -141,9 +161,20 @@ const DROPPED_BY_TYPE: Record<string, readonly string[]> = {
   BossAbility: target("bosses").drop["abilities[]"]!,
   BossCond: ["*"], // `cond` bỏ nguyên
   BossPhase: target("bosses").drop["phases[]"]!,
+  DropEntry: target("items").drop[""]!,
+  // Kỳ ngộ: client chỉ giữ `id` + `title`; lựa chọn và kết cục bỏ theo `choices`
+  SuKienKyNgo: target("ky-ngo-data").drop[""]!,
+  LuaChonKyNgo: ["*"],
+  KetCucKyNgo: ["*"],
 };
-/** Hàm của shared/ chỉ máy chủ / công cụ dùng (KHÔNG nằm trong gói client: `killExp` do máy chủ tính tu vi, `bossViolations` do test / kiểm dữ liệu): được phép đọc trường đã bỏ. */
-const SERVER_ONLY_FUNCTIONS = new Set(["killExp", "bossViolations"]);
+/** Hàm của shared/ chỉ máy chủ / công cụ dùng (KHÔNG nằm trong gói client: `killExp` do máy chủ tính tu vi, `rollDrops` do máy chủ tung đồ rơi, `bossViolations` do test / kiểm dữ liệu): được phép đọc trường đã bỏ. */
+const SERVER_ONLY_FUNCTIONS = new Set([
+  "killExp",
+  "rollDrops",
+  "bossViolations",
+  "kyNgoViolations",
+  "doatXaViolations",
+]);
 
 function scanReads(): { key: string; where: string }[] {
   const cfgPath = join(ROOT, "client/tsconfig.json");
@@ -185,11 +216,11 @@ function scanReads(): { key: string; where: string }[] {
 }
 
 describe("client không đọc trường chỉ máy chủ dùng của quái / trùm (quét BẰNG KIỂU)", () => {
-  it("không chỗ nào của client / shared (không kể test và hàm chỉ máy chủ) đọc trường đã bỏ của MonsterKind, BossDef, BossAbility, BossPhase, BossEnrage, BossCond, SlamDef", () => {
+  it("không chỗ nào của client / shared (không kể test và hàm chỉ máy chủ) đọc trường đã bỏ của MonsterKind, BossDef, BossAbility, BossPhase, BossEnrage, BossCond, SlamDef, DropEntry", () => {
     expect(scanReads()).toEqual([]);
   }, 60000);
 
-  it("hai hàm ngoại lệ chỉ máy chủ (`killExp`, `bossViolations`) KHÔNG được client / shared gọi ngoài định nghĩa, test và chú thích", () => {
+  it("các hàm ngoại lệ chỉ máy chủ (`killExp`, `rollDrops`, `bossViolations`, `kyNgoViolations`, `doatXaViolations`) KHÔNG được client / shared gọi, trừ chính các hàm ngoại lệ gọi nhau (test không tính)", () => {
     const files: string[] = [];
     const walk = (d: string) => {
       for (const n of readdirSync(d)) {
@@ -204,7 +235,12 @@ describe("client không đọc trường chỉ máy chủ dùng của quái / tr
     for (const f of files) {
       const sf = parse(readFileSync(f, "utf-8"));
       const visit = (n: ts.Node): void => {
+        // gọi từ BÊN TRONG một hàm ngoại lệ khác (`doatXaViolations` dùng lại `kyNgoViolations`): cùng chỉ máy chủ / kiểm dữ liệu, không vào đường chạy của client
+        let fn: ts.Node | undefined = n;
+        while (fn && !(ts.isFunctionDeclaration(fn) && fn.name)) fn = fn.parent;
+        const inside = fn && SERVER_ONLY_FUNCTIONS.has((fn as ts.FunctionDeclaration).name!.text);
         if (
+          !inside &&
           ts.isCallExpression(n) &&
           ts.isIdentifier(n.expression) &&
           SERVER_ONLY_FUNCTIONS.has(n.expression.text)
@@ -264,6 +300,82 @@ describe("client không đọc trường chỉ máy chủ dùng của quái / tr
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
+describe("strip-server-fields: kỳ ngộ dọc đường (client chỉ giữ id + title)", () => {
+  const t = target("ky-ngo-data");
+  const src = read("ky-ngo-data");
+  const r = pruneServerFields(src, "ky-ngo-data.ts", t);
+  const KEEP = ["id", "title"];
+
+  it("mọi sự kiện viết thẳng trong tệp chỉ còn `id` + `title` (lời kể, lựa chọn, kết cục, luật chọn đều mất); số sự kiện KHÔNG đổi", () => {
+    const before = elementsOf(src, "KY_NGO_EVENTS");
+    const after = elementsOf(r.code, "KY_NGO_EVENTS");
+    expect(after).toHaveLength(before.length);
+    expect(before.length).toBeGreaterThan(10); // dữ liệu thật
+    for (const el of after) expect(keysOf(el).sort()).toEqual(KEEP);
+    // số thuộc tính đã bỏ = mọi thuộc tính trừ id / title
+    const dropped = before.reduce(
+      (n, el) => n + keysOf(el).filter((k) => !KEEP.includes(k)).length,
+      0,
+    );
+    expect(r.cuts).toBe(dropped);
+  });
+
+  it("khớp dữ liệu thật: sự kiện viết thẳng + lô gộp bằng spread = KY_NGO_EVENTS; id và tên thứ tự giữ nguyên", () => {
+    const literal = elementsOf(r.code, "KY_NGO_EVENTS");
+    const realIds = KY_NGO_EVENTS.map((e) => e.id);
+    expect(literal.map((el) => (child(el, "id") as ts.StringLiteral).text)).toEqual(
+      realIds.slice(0, literal.length),
+    );
+    expect(literal.map((el) => (child(el, "title") as ts.StringLiteral).text)).toEqual(
+      KY_NGO_EVENTS.slice(0, literal.length).map((e) => e.title),
+    );
+  });
+
+  it("mã còn hợp lệ cú pháp, khai báo KIỂU `SuKienKyNgo` (ky-ngo.ts) không bị đụng, và bỏ được >= 15 KB mã nguồn", () => {
+    expect((parse(r.code) as unknown as { parseDiagnostics: unknown[] }).parseDiagnostics).toEqual(
+      [],
+    );
+    const types = pruneServerFields(`export const T = [{ id: "a" }];`, "x.ts", {
+      file: "x",
+      decl: "T",
+      drop: {},
+    });
+    expect(types.cuts).toBe(0);
+    expect(src.length - r.code.length).toBeGreaterThan(15_000);
+  });
+
+  it("client/tsconfig: `gmKyNgoOptions` chỉ đọc `id` và `title` (đúng phần được giữ)", () => {
+    const gm = readFileSync(join(ROOT, "client/src/gm-model.ts"), "utf-8");
+    expect(gm).toMatch(
+      /gmKyNgoOptions = \(\): GmOption\[\] => KY_NGO_EVENTS\.map\(\(e\) => opt\(e\.id, e\.title\)\)/,
+    );
+  });
+});
+
+describe("strip-server-fields: đích đủ (tệp dữ liệu kỳ ngộ mới không lọt lời kể vào gói)", () => {
+  it("mọi tệp shared/src (không kể test) khai báo `<tên>: SuKienKyNgo[] = [...]` đều là một đích của SERVER_FIELD_TARGETS", () => {
+    const targets = new Map(SERVER_FIELD_TARGETS.map((x) => [x.file, x.decl]));
+    const stray: string[] = [];
+    for (const name of readdirSync(SHARED_SRC)) {
+      if (!name.endsWith(".ts") || name.endsWith(".test.ts")) continue;
+      const code = readFileSync(join(SHARED_SRC, name), "utf-8");
+      for (const m of code.matchAll(/export const ([A-Z0-9_]+): SuKienKyNgo\[\] =/g))
+        if (targets.get(name.replace(/\.ts$/, "")) !== m[1])
+          stray.push(
+            `${name}: \`${m[1]}\` chưa nằm trong SERVER_FIELD_TARGETS (thêm đích, lời kể sẽ lọt vào gói client)`,
+          );
+    }
+    expect(stray).toEqual([]);
+  });
+
+  it("đột biến: bộ quét BẮT được tệp khai báo SuKienKyNgo[] mà không có đích (không chỉ trả rỗng)", () => {
+    const re = /export const ([A-Z0-9_]+): SuKienKyNgo\[\] =/g;
+    expect(
+      [...`export const KY_NGO_LO3: SuKienKyNgo[] = [];`.matchAll(re)].map((m) => m[1]),
+    ).toEqual(["KY_NGO_LO3"]);
+  });
+});
+
 describe("strip-server-fields: nguồn giả (đột biến cách viết)", () => {
   const T: FieldTarget = {
     file: "x",
@@ -308,6 +420,36 @@ describe("strip-server-fields: nguồn giả (đột biến cách viết)", () =
     expect(() => run(`export const TABLE = { a: 1 };`)).toThrow(/không phải mảng literal/);
   });
 
+  it("bảng theo khoá (`keyed`): cắt trong từng danh sách; spread, danh sách không literal, mảng thay cho object đều ném lỗi", () => {
+    const K: FieldTarget = { file: "x", decl: "TABLE", keyed: true, drop: { "": ["a"] } };
+    const go = (src: string) => pruneServerFields(src, "x.ts", K);
+    const r = go(
+      `export const TABLE = { p: [{ id: 1, a: 2 }, { a: 3, id: 4 }], q: [], "r": [{ a: 5 }] };`,
+    );
+    expect(r.cuts).toBe(3);
+    expect(r.code).not.toMatch(/\ba:/);
+    expect(r.code).toContain("id: 4");
+    expect(() => go(`export const TABLE = { ...BASE };`)).toThrow(/không phải `khoá: \[...\]`/);
+    expect(() => go(`export const TABLE = { p: SHARED };`)).toThrow(/không phải mảng literal/);
+    expect(() => go(`export const TABLE = [{ a: 1 }];`)).toThrow(/không phải object literal/);
+  });
+
+  it("spread Ở GỐC mảng (`...KHAC`): mặc định ném lỗi; có `spread: true` thì bỏ qua đúng phần tử đó, vẫn cắt các phần tử literal, và giữ nguyên `...KHAC`", () => {
+    const src = `export const TABLE = [{ id: 1, a: 1 }, ...REST, { id: 2, a: 2 }];`;
+    expect(() => run(src)).toThrow(/phần tử không phải object literal/);
+    const r = pruneServerFields(src, "x.ts", { ...T, spread: true });
+    expect(r.cuts).toBe(2);
+    expect(r.code).toContain("...REST");
+    expect(r.code).not.toMatch(/\ba:/);
+    // spread ở gốc KHÔNG nới cho spread BÊN TRONG object (vẫn ném lỗi)
+    expect(() =>
+      pruneServerFields(`export const TABLE = [{ ...BASE, id: 1 }];`, "x.ts", {
+        ...T,
+        spread: true,
+      }),
+    ).toThrow(/không phải `khoá: giá trị`/);
+  });
+
   it("đổi tên trường (`a` -> `aa`) thì cắt được 0 trường (cổng 'cắt 0' của plugin sẽ làm build đỏ)", () => {
     expect(run(`export const TABLE = [{ aa: 1, id: 2 }];`).cuts).toBe(0);
   });
@@ -329,36 +471,48 @@ describe("strip-server-fields: plugin (hook của Vite)", () => {
     expect(plugin.enforce).toBe("pre");
   });
 
-  it("chỉ hai tệp của shared/src (kể cả kèm ?query hay dấu `\\`); tệp khác trùng tên ở thư mục khác KHÔNG bị đụng", () => {
+  it("chỉ ba tệp của shared/src (kể cả kèm ?query hay dấu `\\`); tệp khác trùng tên ở thư mục khác KHÔNG bị đụng", () => {
     expect(fieldTargetOf("/r/shared/src/game.ts")?.decl).toBe("MONSTERS");
     expect(fieldTargetOf("/r/shared/src/bosses.ts?x=1")?.decl).toBe("BOSSES");
+    expect(fieldTargetOf("/r/shared/src/items.ts")?.decl).toBe("DROP_TABLES");
     expect(fieldTargetOf("C:\\r\\shared\\src\\game.ts")?.decl).toBe("MONSTERS");
     expect(fieldTargetOf("/r/server/src/game.ts")).toBeUndefined();
     expect(fieldTargetOf("/r/shared/src/game.test.ts")).toBeUndefined();
     expect(transform("export const X = 1;", "/r/other/file.ts")).toBeNull();
   });
 
-  it("đủ hai tệp đều cắt được thì build qua; thiếu một tệp (không vào gói) hoặc cắt 0 trường thì build ĐỎ", () => {
+  it("đủ ba tệp đều cắt được thì build qua; thiếu một tệp (không vào gói) hoặc cắt 0 trường thì build ĐỎ", () => {
     const p = stripServerFields();
     const t = p.transform as typeof transform;
     expect(() => generate(p)).toThrow(/cắt được 0 trường ở shared\/src\/game\.ts/);
     t(read("game"), join(SHARED_SRC, "game.ts"));
     expect(() => generate(p)).toThrow(/cắt được 0 trường ở shared\/src\/bosses\.ts/);
     t(read("bosses"), join(SHARED_SRC, "bosses.ts"));
-    expect(() => generate(p)).not.toThrow();
+    expect(() => generate(p)).toThrow(/cắt được 0 trường ở shared\/src\/items\.ts/);
+    t(read("items"), join(SHARED_SRC, "items.ts"));
+    expect(() => generate(p)).toThrow(/cắt được 0 trường ở shared\/src\/ky-ngo-data\.ts/);
+    t(read("ky-ngo-data"), join(SHARED_SRC, "ky-ngo-data.ts"));
+    expect(() => generate(p)).not.toThrow(); // ky-ngo-dot2 là đích TUỲ CHỌN: chưa thấy thì không bắt buộc
+    // tuỳ chọn nhưng ĐÃ thấy mà cắt 0 trường (đổi cách viết dữ liệu) thì vẫn ĐỎ
+    t(`export const KY_NGO_DOT2 = [{ id: "x", title: "y" }];`, join(SHARED_SRC, "ky-ngo-dot2.ts"));
+    expect(() => generate(p)).toThrow(/cắt được 0 trường ở shared\/src\/ky-ngo-dot2\.ts/);
     const q = stripServerFields();
     (q.transform as typeof transform)(
       `export const MONSTERS = [{ id: "x" }];`,
       join(SHARED_SRC, "game.ts"),
     );
     (q.transform as typeof transform)(read("bosses"), join(SHARED_SRC, "bosses.ts"));
+    (q.transform as typeof transform)(read("ky-ngo-data"), join(SHARED_SRC, "ky-ngo-data.ts"));
     expect(() => generate(q)).toThrow(/cắt được 0 trường ở shared\/src\/game\.ts/);
   });
 
-  it("danh sách đích đúng hai tệp đã chốt", () => {
+  it("danh sách đích đúng các tệp đã chốt", () => {
     expect(SERVER_FIELD_TARGETS.map((t) => `${t.file}:${t.decl}`)).toEqual([
       "game:MONSTERS",
       "bosses:BOSSES",
+      "items:DROP_TABLES",
+      "ky-ngo-data:KY_NGO_EVENTS",
+      "ky-ngo-dot2:KY_NGO_DOT2",
     ]);
   });
 });

@@ -11,18 +11,23 @@ const BANG = [0x1f4a66, 0x34728f, 0x5fa4bd, 0x9dd3e0, 0xe2f7fb];
 const TUYET = [0x9db6c6, 0xc6d8e3, 0xe4eef4, 0xfafdfe];
 /** Độ sâu khối chặn của một mảnh (ô). */
 export const SAU = 3;
+/** Mép vách lấn quá ô nhiều nhất chừng này điểm mỗi bên. */
+const LAN = 2;
 
 /** Mảnh vách rộng `rong` ô (2 tới 4); `hat` đổi nhịp cột nên cùng bề rộng vẫn ra nhiều dáng. */
 export function vachBang(rong = 3, hat = 1) {
   const w = rong * O;
-  const t = to(w + 4, SAU * O + 16);
+  // mép hai bên ăn lồi lõm, lấn sang mảnh kề vài điểm: hai mảnh đứng sát không lộ đường khung thẳng
+  const t = to(w + 2 * LAN + 2, SAU * O + 16);
   const y = t.h - 3;
-  let [x, i] = [2, 0];
-  while (x < w + 2) {
+  const [trai, phai] = [1, w + 2 * LAN + 1];
+  const an = (q, ben) => floor(bam((q + ben * 3) >> 3, hat, 20 + ben) * 3.99);
+  let [x, i] = [trai, 0];
+  while (x < phai) {
     const bang = i > 0 && bam(i, hat, 5) < 0.3; // kẽ băng hẹp chen giữa các cột đá
     let r = bang ? 4 + floor(bam(i, hat, 1) * 3) : 8 + floor(bam(i, hat, 1) * 8);
-    if (w + 2 - x - r < 6) r = w + 2 - x;
-    const giua = 1 - abs((x + r / 2 - 2) / w - 0.5) * 2; // 0 ở hai đầu, 1 ở giữa: hai đầu thấp và thụt vào
+    if (phai - x - r < 6) r = phai - x;
+    const giua = 1 - abs((x + r / 2 - trai) / (phai - trai) - 0.5) * 2; // 0 ở hai đầu, 1 ở giữa: hai đầu thấp và thụt vào
     const bien = 1 - Math.min(1, giua * 2.2);
     const dinh = 5 + bien * 15 + bam(i, hat, 2) * 11 + (bang ? 5 : 0);
     const mat = 5 + bam(i, hat, 3) * 5; // bề sâu mặt đỉnh nhìn từ trên
@@ -35,6 +40,7 @@ export function vachBang(rong = 3, hat = 1) {
       const xien = u < gay ? (gay - u) * 0.35 : (u - gay) * 0.5; // mép mặt đỉnh gãy theo cạnh cột
       const mep = round(dinh + mat - xien + (u - r / 2) * doc);
       for (let q = round(dinh + abs(u - r / 2) * 0.5 + (u - r / 2) * doc); q <= chan; q++) {
+        if (p < trai + an(q, 0) || p >= phai - an(q, 1)) continue;
         if (q < mep) {
           t.px(p, q, TUYET[q === mep - 1 ? 3 : u > gay || bam(p >> 2, q >> 1, hat) < 0.25 ? 1 : 2]);
           continue;
@@ -74,7 +80,7 @@ export function vachBang(rong = 3, hat = 1) {
     t.da(da(0), (p, q) => (q < cy - r * 0.45 ? TUYET[2] : chon(DA, p < cx + r * 0.2 ? 3.6 : 2)));
   }
   // tuyết dồn ở chân vách, đứt quãng
-  for (let p = 2; p < w + 2; p++) {
+  for (let p = trai + 2; p < phai - 2; p++) {
     const c = floor(bam(p >> 3, hat, 11) * 4 + bam(p >> 1, hat, 12) * 1.6 - 1);
     if (c < 2) continue;
     for (let q = 0; q < c; q++) t.px(p, y - q, TUYET[q === c - 1 ? 3 : q ? 2 : 1]);

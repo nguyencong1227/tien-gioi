@@ -7,12 +7,14 @@ import { hop, vien } from "../ky-canh/net-chung.mjs";
 import { bangNhu, chon, den, DEN, mai, O } from "./nha-vung.mjs";
 import { them } from "./nha-vung-3.mjs";
 
-const { abs, ceil, cos, floor, hypot, PI, round, sin } = Math;
+const { abs, ceil, cos, floor, hypot, max, PI, round, sin } = Math;
 export const VAY = [0x16283f, 0x22466a, 0x35709a, 0x5aa3c4, 0x9cd6e4, 0xe0f8fa];
 export const DA_MO = [0x2b3446, 0x435066, 0x61718a, 0x8797ac, 0xb6c4d2];
 export const XUONG = [0x7c7468, 0xaea48f, 0xd9d0b8, 0xf3ecd8, 0xfffcf0];
 export const SUNG = [0x6a4a2c, 0x9c743c, 0xd0a454, 0xf2d488];
 export const HON = [0x1c6c98, 0x48c4e0, 0xb8f4f8, 0xffffff];
+/** Xoá hẳn một điểm (chỗ tường vỡ). */
+const xoa = (t, x, y) => t.s.set(x, y, 0, 0);
 const DEN_LAM = [0x1c5c84, 0x58c0dc, 0xe8ffff];
 
 /** Vảy lớn hình quạt xếp so le; `m` là độ sáng nền (0..5). */
@@ -58,8 +60,36 @@ function dauGiao(t, x, y) {
   }
 }
 
-/** Tường đá mộ `n` ô: khối đá xám lam, trên đỉnh hai con sóng bạc đầu mỗi ô cuộn cùng chiều. */
-export function raoGiaoNgang(n = 1) {
+/**
+ * Làm vỡ một đầu tường ngang: khối đá rụng theo bậc từ trên xuống, mất sóng vây, đá rơi và vảy vỡ dưới chân. `ben`: -1 đầu trái, 1 đầu phải.
+ */
+function voDau(t, ben, n) {
+  const y = t.h - 2;
+  const q0 = (k) => (ben < 0 ? k : n * O - 1 - k); // k: khoảng cách tới đầu tường
+  const BAC = [25, 25, 25, 19, 19, 19, 19, 11, 11, 11]; // đỉnh còn lại của từng cột, tính từ đầu đứt
+  for (const [k, cao] of BAC.entries()) {
+    const x = q0(k);
+    const d = n === 1 ? max(cao, 18) : cao; // khúc một ô: không còn vây nào đứng được
+    const tren = d + (bam(k, n, ben + 3) < 0.35 ? 1 : 0);
+    for (let q = 0; q < tren; q++) xoa(t, x, q);
+    t.px(x, tren, DA_MO[4]);
+    if (tren < 17) t.px(x, tren, VAY[3]);
+  }
+  for (let q = 26; q <= y; q++) if (bam(q >> 1, n, 31) < 0.5) xoa(t, q0(0), q);
+  // đá rơi, vảy vỡ
+  for (const [k, r, v] of [
+    [1, 2.6, 0],
+    [6, 2, 0],
+    [10, 1.6, 1],
+  ]) {
+    const [x, c] = [q0(k), y - r + 0.6];
+    if (v) t.da([[x - 2, y], [x + 2, y], [x + ben, y - 5]], (p) => VAY[p < x ? 5 : 3]);
+    else t.da([[x - r, y], [x - r + 0.4, c - r * 0.5], [x + 0.4, c - r], [x + r, c], [x + r, y]], (p, q) => DA_MO[q < c - r * 0.3 ? 4 : p < x ? 3 : 2]); // prettier-ignore
+  }
+}
+
+/** Tường đá mộ `n` ô (`dut`: 1 = đầu trái đứt, 2 = đầu phải, 3 = cả hai): khối đá xám lam, trên đỉnh hai con sóng bạc đầu mỗi ô cuộn cùng chiều. */
+export function raoGiaoNgang(n = 1, dut = 0) {
   const w = n * O;
   const t = to(w, 36);
   const y = t.h - 2;
@@ -77,11 +107,13 @@ export function raoGiaoNgang(n = 1) {
     hop(t, x - 1, 22, x, 28, (_x, q) => SUNG[q === 22 ? 3 : 1]);
     hop(t, x - 3, 27, x + 2, 28, (p) => SUNG[p < x ? 2 : 1]);
   }
+  if (dut & 1) voDau(t, -1, n);
+  if (dut & 2) voDau(t, 1, n);
   return vien(t, MUC);
 }
 
-/** Tường dọc `n` ô: sống tường phủ vảy có vây lưng, đầu dưới thấy mặt đá. */
-export function raoGiaoDoc(n = 1) {
+/** Tường dọc `n` ô (`dut`: 1 = đầu trên đứt, 2 = đầu dưới): sống tường phủ vảy có vây lưng, đầu dưới thấy mặt đá. */
+export function raoGiaoDoc(n = 1, dut = 0) {
   const w = 18;
   const t = to(w, n * O + 30);
   const y = t.h - 2;
@@ -96,6 +128,18 @@ export function raoGiaoDoc(n = 1) {
   for (let q = 14; q <= y2; q += 8) {
     t.da([[6, q + 1], [12, q + 1], [10.5, q - 7]], (x) => VAY[x < 9 ? 5 : 4]); // prettier-ignore
     hop(t, 6, q + 1, 11, q + 1, VAY[0]);
+  }
+  // đầu trên sạt chéo; đầu dưới mất một góc mặt đá
+  if (dut & 1)
+    for (let x = 0; x < w; x++) {
+      const d = 13 + floor(x / 3) * 2 + (bam(x, n, 33) < 0.4 ? 1 : 0);
+      for (let q = 0; q < d; q++) xoa(t, x, q);
+      if (x > 1 && x < w - 2) t.px(x, d, DA_MO[4]);
+    }
+  if (dut & 2) {
+    // mẻ từng bậc ở hai cạnh mặt đá
+    for (const [x, a, b] of [[w - 3, 13, 3], [w - 4, 11, 5], [w - 5, 9, 7], [2, 9, 4]]) for (let q = y - a; q < y - b; q++) xoa(t, x, q); // prettier-ignore
+    for (const [x, r] of [[4, 2], [13, 2.6]]) t.da([[x - r, y], [x - r + 0.4, y - r], [x + 0.4, y - r * 1.5], [x + r, y - r * 0.6], [x + r, y]], (p) => DA_MO[p < x ? 4 : 2]); // prettier-ignore
   }
   return vien(t, MUC);
 }

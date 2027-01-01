@@ -4,10 +4,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { getMap } from "@tien-gioi/shared";
+import { adoptTiledMaps, getMap } from "@tien-gioi/shared";
 import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
+import { CLOSED_TILED_MAP_FILES } from "@tien-gioi/shared/src/map-files-closed";
 import { sanitizeScenery } from "../src/gfx/scenery/scenery-data";
 import { sceneryViolations } from "../src/gfx/scenery/scenery-check";
+import { spritesInGame } from "./canh-quan-sprite";
 import { npcSpotsOf, placeScenery } from "../src/gfx/scenery/scenery-place";
 import { DEFAULT_SCENERY_LIMITS, type SceneryCatalog } from "../src/gfx/scenery/scenery-types";
 import type { Tier } from "../src/gfx/quality";
@@ -30,6 +32,7 @@ import {
 import { fixtureMd, fixtureSheet, type FixtureSheet } from "./canh-quan-fixture";
 
 adoptTiledMapFiles();
+adoptTiledMaps(CLOSED_TILED_MAP_FILES); // thiếu dòng này thì bản đồ chưa mở là bản sinh tạm theo seed, không phải tệp thật
 
 const TIERS: Tier[] = ["low", "mid", "high", "ultra"];
 const MD = fixtureMd("lac_ha");
@@ -510,7 +513,11 @@ describe("BẢNG THẬT của Dev I trong repo (nếu có) qua đúng bộ kiể
     const npcs = npcSpotsOf(id);
     for (const tier of TIERS) {
       const set = placeScenery(map, cat, tier, npcs);
-      expect(sceneryViolations(map, set, cat, tier, npcs), `${id}/${tier}`).toEqual([]);
+      const sprites = spritesInGame(id, map, set, cat);
+      // bản đồ đã có gói thì V7 phải đếm sprite thật, không lặng lẽ lùi về đếm mọi vật
+      expect(sprites, `${id}/${tier}: gói thiếu tileset`).toBeGreaterThan(0);
+      const loi = sceneryViolations(map, set, cat, tier, npcs, { sprites });
+      expect(loi, `${id}/${tier}`).toEqual([]);
     }
   };
   // Chưa có bảng nào trong repo thì không có ca nào (vitest đỏ suite rỗng): giữ một ca bỏ qua để suite không rỗng

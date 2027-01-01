@@ -2,6 +2,7 @@
 // Không vẽ thân trùm / quái con; hình xuất phát từ điểm neo, không ra ngoài tầm thật của chiêu ở `BOSSES`.
 import { Man, bam, cong, cung, doi, gay, giot, mang, net, nhieu } from "./but.mjs";
 import { manh, the, xenLan, xenTron } from "./ct-but.mjs";
+import { VUNG_NGUYET_139 } from "./ct-chuan-139-lo3.mjs";
 
 const { PI, abs, atan2, cos, floor, hypot, max, min, sin, sqrt } = Math;
 const TAU = PI * 2;
@@ -741,7 +742,7 @@ export const CT_HUYET = {
     vungNguyet,
     "Thiên Lang Vương: Vũng huyết nguyệt (pool)",
     "giọt máu rơi loang thành vũng, đáy vũng soi vầng trăng khuyết đỏ bị sóng cắt lát, gợn tròn lan mãi",
-    { pha: { lap: [2, 5] } },
+    { pha: { lap: [2, 5] }, u: VUNG_NGUYET_139 },
   ),
   "CT-32": the(
     "thien_lang_vuong",

@@ -461,7 +461,7 @@ function grant(
   if (
     out.itemId &&
     byId(ITEM_BY_ID, out.itemId) &&
-    !eggLocked(w, out.itemId) &&
+    !eggLocked(w, out.itemId, c) &&
     giveItem(w, sid, out.itemId, 1) > 0
   )
     w.events.toast(sid, { text: "Túi đầy, vật phẩm đã mất.", tone: "bad" });

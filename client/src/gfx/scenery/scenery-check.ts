@@ -41,8 +41,9 @@ export function sceneryViolations(
   /**
    * `groups` = nhóm vật chặn mà catalog này CÓ PHẠM VI phủ (mặc định cả `cay` và `canh`). Catalog tạm của L2 chỉ có cây (chưa có hình đá): đưa `["cay"]` thì ô `T.Rock` không bị đòi khuôn / khuôn mặc định
    * (đá giữ hình mặc định cũ); ô `T.Tree` vẫn phải phủ đúng một lần.
+   * `sprites` = số vật THỰC SỰ thành sprite (`spriteObjects(...).length`, đá vẽ bằng ô nền không tính) để so trần V7; không đưa (chưa có tileset) thì đếm mọi vật `objects`.
    */
-  opts: { groups?: readonly ("cay" | "canh")[] } = {},
+  opts: { groups?: readonly ("cay" | "canh")[]; sprites?: number } = {},
 ): string[] {
   const covers = {
     cay: (opts.groups ?? ["cay", "canh"]).includes("cay"),
@@ -185,8 +186,9 @@ export function sceneryViolations(
   const kindsInTier = catalog.kinds.filter((k) => k.priority <= maxPri).length;
   if (kindsInTier > TIER_MAX_KINDS[tier])
     push(`V7 ${kindsInTier} loại ở bậc ${tier} > trần ${TIER_MAX_KINDS[tier]}`);
-  if (set.objects.length > TIER_MAX_SPRITES[tier])
-    push(`V7 ${set.objects.length} sprite ở bậc ${tier} > trần ${TIER_MAX_SPRITES[tier]}`);
+  const sprites = opts.sprites ?? set.objects.length;
+  if (sprites > TIER_MAX_SPRITES[tier])
+    push(`V7 ${sprites} sprite ở bậc ${tier} > trần ${TIER_MAX_SPRITES[tier]}`);
   for (const p of all)
     if (p.kind.priority > maxPri && !p.kind.blocks)
       push(`V7 ${p.kind.id}: ưu tiên ${p.kind.priority} không được có ở bậc ${tier}`);

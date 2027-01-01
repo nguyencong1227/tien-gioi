@@ -2,6 +2,7 @@
 // Cố ý khác bộ máu tím của Huyết Hải Lão Ma: ở đây là sắt, ngà, vàng và máu nóng. Không vẽ thân trùm / quái con, không ra ngoài tầm thật ở `BOSSES`.
 import { Man, bam, cong, cung, doi, giot, mang, net, nhieu } from "./but.mjs";
 import { DO, manh, the, xenLan, xenNon, xenTron } from "./ct-but.mjs";
+import { HUYET_TRI_139 } from "./ct-chuan-139-lo3.mjs";
 
 const { PI, abs, atan2, cos, floor, hypot, max, min, sin } = Math;
 const TAU = PI * 2;
@@ -749,7 +750,7 @@ export const CT_HO_PHAP = {
     huyetTri,
     "Huyết Ma Hộ Pháp: Huyết trì (pool)",
     "ao máu sôi bọt viền vàng, giữa ao nở đoá sen máu tám cánh, cánh rụng trôi vòng quanh",
-    { pha: { lap: [2, 5] } },
+    { pha: { lap: [2, 5] }, u: HUYET_TRI_139 },
   ),
   "CT-43": the(
     HP,

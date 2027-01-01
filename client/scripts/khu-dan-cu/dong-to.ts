@@ -23,7 +23,9 @@ type Khung = { ten: string; i: number; s: Surface };
 type Neo = readonly [number, number];
 
 function xep(khung: readonly Khung[], neo: ReadonlyMap<string, Neo>) {
-  const to = xepTo(khung, 512, TRAN_MB * DIEM_MB);
+  const xepXong = xepTo(khung, 512, TRAN_MB * DIEM_MB);
+  // khu không có đồ chuyển động: tờ rỗng vẫn cao 1 điểm, PNG cao 0 thì trình duyệt coi là ảnh hỏng
+  const to = { ...xepXong, cao: Math.max(1, xepXong.cao) };
   const o: Record<string, { neo: Neo; o: [number, number, number, number][] }> = {};
   for (const k of khung) o[k.ten] ??= { neo: neo.get(k.ten)!, o: [] };
   for (const { ten, i, s, x, y } of to.cho) o[ten]!.o[i] = [x, y, s.w, s.h];

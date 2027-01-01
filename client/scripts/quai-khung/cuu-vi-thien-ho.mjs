@@ -136,7 +136,8 @@ const loai = {
       }
       if (p.tia) {
         // tia sáng uốn từ chóp đuôi hội về trước mặt
-        const [dx, dy] = [45.5, 7 + i * 3.8];
+        // đầu tia nằm trên vòng cung: dừng cùng một cột thì nhìn như bị cắt ở mép khung
+        const [dx, dy] = [45.8 - ((i - 4.4) / 4.4) ** 2 * 7, 7 + i * 3.8];
         const [t0, t1] = p.tia > 1 ? [0.55, 1] : [0, p.tia];
         for (let j = 0; j <= 46; j++) {
           const t = j / 46;

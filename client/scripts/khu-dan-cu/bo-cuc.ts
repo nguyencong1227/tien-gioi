@@ -3,8 +3,10 @@
  * `docs/THIET_KE_KHU_DAN_CU.md` nói cách đưa vào game; `kiem.ts` kiểm bố cục trên địa hình thật (đường đi, chỗ NPC, tên không chồng nhau).
  */
 import { T, getMap, type GameMap } from "@tien-gioi/shared";
+import { HAN_GIAO_LINH } from "./bo-cuc-giao";
 import { NAM_TRAM } from "./bo-cuc-tram";
 import type { Do } from "./do-lac-ha-rong";
+import { DAO_VUON, DO as DO_LAC_HA, HOE_RUNG } from "./phac-lac-ha-rong";
 
 export type Hop = readonly [x: number, y: number, w: number, h: number];
 /** Một hình đứng: `ve` = tên trong bộ mảnh, `chan` = phần chặn đường (bỏ trống là đi qua được), chân hình ở giữa cạnh dưới của `o`. */
@@ -21,6 +23,8 @@ export interface Cong {
 export interface BoCuc {
   readonly map: string;
   readonly kieu: string;
+  /** Ô nền, tường, vùng trấn đã có sẵn trong tệp bản đồ: bố cục chỉ cho hình, `ap-ban-do.ts` không được ghi đè. */
+  readonly chiHinh?: true;
   /** Vùng an toàn mới: hợp của các chữ nhật (thay cho vòng tròn `town.r`). */
   readonly vung: readonly Hop[];
   /** Đổi nền theo thứ tự. */
@@ -196,7 +200,10 @@ export const LAC_HA: BoCuc = {
     ["truc_ven_song", 64, 33],
     ["dao_non", 51, 38],
     ["hoe_xanh", 29, 58],
+    ...DAO_VUON.map(([x, y]) => ["dao_hoa", x, y] as const),
+    ...HOE_RUNG.map(([x, y]) => ["hoe_xanh", x, y] as const),
   ],
+  ngoai: DO_LAC_HA,
   npc: {
     truong_tran: [43, 37.2],
     an_gia_van_mong: [54.5, 37.6],
@@ -1144,6 +1151,7 @@ export const BO_CUC = [
   AM_SUONG,
   HAC_PHONG,
   ...NAM_TRAM,
+  HAN_GIAO_LINH,
 ] as const;
 
 /** Mảnh bắc trên nước mà người đi được. */

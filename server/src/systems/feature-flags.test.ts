@@ -26,7 +26,7 @@ describe("log khởi động của cờ Đợt 5", () => {
 
   it.each(NAMES)("%s gõ nhầm: cảnh báo đi qua startupWarnings", (name) => {
     const mine = startupWarnings({ [name]: "onn" }).filter((w) => w.startsWith(`${name}=`));
-    const gm = name === "DOAT_XA" || name === "DONG_PHU" ? ", gm" : "";
+    const gm = ["DOAT_XA", "DONG_PHU", "LINH_THU", "TRAN_PHAP"].includes(name) ? ", gm" : "";
     expect(mine).toEqual([`${name}='onn' không hợp lệ (dùng on${gm} hoặc off): đang TẮT.`]);
     expect(featureFlagNotices({ [name]: "onn" })).toEqual([]);
   });

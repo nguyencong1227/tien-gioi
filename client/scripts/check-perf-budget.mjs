@@ -772,7 +772,7 @@ const GATE = { map: "lac_ha", frames: 16, lowFrames: 2 };
 
 /**
  * Bộ nhớ texture của thứ chỉ nạp ở MỘT bản đồ và được gỡ khi rời đi: kỳ cảnh (`ky-canh/<bản đồ>.png`, #2964, bậc Thấp không nạp), khu dân cư (`khu-dan-cu/`, #3175) và cửa bí cảnh (`cua/`, #2941).
- * Cùng bản đồ có nhiều thứ thì CỘNG. Hình đòn của quái (`mon-fx/`, #2942, bậc Thấp không nạp) lấy từ `MON_FX_MAPS_FILE`, NPC nhiều khung (`npc-dt/`, #3114, bậc Thấp không nạp) lấy từ `NPC_DT_MAPS_FILE`.
+ * Cùng bản đồ có nhiều thứ thì CỘNG. Hình đòn của quái (`mon-fx/`, #2942) lấy từ `MON_FX_MAPS_FILE`, mỗi bản đồ `{ low, full }` vì bậc Thấp chỉ nạp bộ khung rút gọn, NPC nhiều khung (`npc-dt/`, #3114, bậc Thấp không nạp) lấy từ `NPC_DT_MAPS_FILE`.
  * @param {string} assetsDir
  * @returns {Record<string, Record<string, number>>} bản đồ -> bậc -> byte
  */
@@ -799,13 +799,12 @@ export function mapOnlyBytes(assetsDir) {
     }
   const gate = path.join(assetsDir, "cua", "vt-07.png");
   if (fs.existsSync(gate)) add(GATE.map, (size(gate) * GATE.lowFrames) / GATE.frames, size(gate));
-  for (const [goi, bang] of [
-    ["mon-fx", MON_FX_MAPS_FILE],
-    ["npc-dt", NPC_DT_MAPS_FILE],
-  ])
-    if (fs.existsSync(path.join(assetsDir, goi)))
-      for (const [mapId, b] of Object.entries(JSON.parse(fs.readFileSync(bang, "utf8"))))
-        add(mapId, 0, b);
+  const doc = (goi, bang) =>
+    fs.existsSync(path.join(assetsDir, goi))
+      ? Object.entries(JSON.parse(fs.readFileSync(bang, "utf8")))
+      : [];
+  for (const [mapId, b] of doc("mon-fx", MON_FX_MAPS_FILE)) add(mapId, b.low, b.full);
+  for (const [mapId, b] of doc("npc-dt", NPC_DT_MAPS_FILE)) add(mapId, 0, b);
   return out;
 }
 
@@ -1550,6 +1549,9 @@ export function checkAudioBudget({
 /** Danh sách gói quái nhiều khung (tệp sinh bởi `quai-khung/dong-goi.ts`, client đọc cùng tệp này qua `MOTION_PACKS`). */
 export const MOTION_PACK_LIST_FILE = path.resolve(CLIENT_DIR, "src/gfx/anim/mon-motion-packs.json");
 
+/** Gói khung tĩnh chỉ bậc Thấp nạp, gỡ khi sang bản đồ khác (#3720; client đọc cùng tệp qua `LOW_ATLAS_PACKS`). */
+export const LOW_PACK_LIST_FILE = path.resolve(CLIENT_DIR, "src/gfx/mon-low-packs.json");
+
 /** @returns {Array<{ name: string, maps: string[], kinds: string[] }>} rỗng khi tệp chưa có */
 export function readMotionPackList(file = MOTION_PACK_LIST_FILE) {
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : [];
@@ -1593,7 +1595,7 @@ export function motionVramByMap(packs, motionPacks) {
  * Kiểm tra bộ nhớ texture ca xấu nhất lúc chạy (Worst-case Texture Memory) theo từng bậc đồ hoạ. Tính tổng ở TỪNG bản đồ rồi lấy bản đồ nặng nhất (A chốt 25/12, #2941),
  * vì gói cảnh, gói quái nhiều khung, kỳ cảnh và cửa bí cảnh của bản đồ cũ đều được gỡ khi sang bản đồ khác:
  * - Mọi bản đồ đều cộng: texture tĩnh + core + icons + gói atlas không theo bản đồ (thân, áo) + `tierExtraBytes`
- * - Riêng bản đồ: gói cảnh + gói quái nhiều khung (bậc Thấp không nạp, `motionTierAllowed`) + atlas quái vẽ riêng (mọi bậc) + `mapExtraBytes`
+ * - Riêng bản đồ: gói cảnh + gói quái nhiều khung (bậc Thấp không nạp, `motionTierAllowed`; thay bằng gói khung tĩnh `lowPacks`) + atlas quái vẽ riêng (mọi bậc) + `mapExtraBytes`
  * - Bản đồ không có gói cảnh riêng (đấu trường, vùng ẩn mượn hình vùng khác) thì tính gói cảnh LỚN NHẤT
  * - Bậc Rất cao (ultra) dùng `hd:*` khi có
  * @param {{
@@ -1603,7 +1605,8 @@ export function motionVramByMap(packs, motionPacks) {
  *   tierExtraBytes?: Record<string, number>,
  *   mapExtraBytes?: Record<string, Record<string, number>>,
  *   motionPacks?: Array<{ name: string, maps: string[] }>,
- *   monsterAtlases?: Array<{ name: string, maps: string[] }>
+ *   monsterAtlases?: Array<{ name: string, maps: string[] }>,
+ *   lowPacks?: Array<{ name: string, maps: string[] }>
  * }} params
  * @returns {{
  *   ok: boolean,
@@ -1619,6 +1622,7 @@ export function checkWorstCaseTextureMemoryByTier({
   mapExtraBytes = {},
   motionPacks = [],
   monsterAtlases = [],
+  lowPacks = [],
 }) {
   const packMap = new Map();
   for (const p of packs) {
@@ -1633,8 +1637,9 @@ export function checkWorstCaseTextureMemoryByTier({
   // Gói atlas không gắn với bản đồ nào (thân, áo) KHÔNG gỡ: ca xấu nhất cộng cả tổng. Atlas quái vẽ riêng gỡ theo bản đồ như gói nhiều khung, nhưng nạp ở MỌI bậc
   const motion = motionVramByMap(packs, motionPacks);
   const monster = motionVramByMap(packs, monsterAtlases);
+  const low = motionVramByMap(packs, lowPacks);
   const atlasVram = packs
-    .filter((p) => p.kind === "atlas" && !motion.ids.has(p.id) && !monster.ids.has(p.id))
+    .filter((p) => p.kind === "atlas" && ![motion, monster, low].some((m) => m.ids.has(p.id)))
     .reduce((sum, p) => sum + (p.vramBytes || 0), monster.always);
 
   // Bậc Rất cao: dùng bản HD nếu có
@@ -1645,6 +1650,7 @@ export function checkWorstCaseTextureMemoryByTier({
     ...mapPackOf.keys(),
     ...motion.byMap.keys(),
     ...monster.byMap.keys(),
+    ...low.byMap.keys(),
     ...Object.keys(mapExtraBytes),
   ]);
   /** Bản đồ nặng nhất ở `tier`: gói (cảnh + quái) và phần riêng của bản đồ. */
@@ -1658,7 +1664,7 @@ export function checkWorstCaseTextureMemoryByTier({
       const pack =
         (own ? vramOf(own, ultra) : maxMap) +
         (monster.byMap.get(mapId) ?? 0) +
-        (tier === "low" ? 0 : (motion.byMap.get(mapId) ?? 0));
+        ((tier === "low" ? low : motion).byMap.get(mapId) ?? 0);
       const extra = mapExtraBytes[mapId]?.[tier] ?? 0;
       if (pack + extra > bestSum) {
         bestSum = pack + extra;
@@ -1679,7 +1685,7 @@ export function checkWorstCaseTextureMemoryByTier({
       vramOf(corePack, ultra) +
       vramOf(iconsPack, ultra) +
       atlasVram +
-      (tier === "low" ? 0 : motion.always) +
+      (tier === "low" ? low : motion).always +
       map.pack;
     const totalBytes = staticTextureBytes + packVram + map.extra + (tierExtraBytes[tier] ?? 0);
     const totalMb = Number((totalBytes / (1024 * 1024)).toFixed(2));
@@ -1903,6 +1909,7 @@ export function checkPerfBudget(opts = {}) {
     mapExtraBytes: withTheCuc(withCritters(mapOnlyBytes(assetsDir)), assetsDir),
     motionPacks: readMotionPackList(motionListPath),
     monsterAtlases: MONSTER_ATLAS_MAPS,
+    lowPacks: readMotionPackList(LOW_PACK_LIST_FILE),
   });
   if (!worstCaseTexture.ok) {
     errors.push(...worstCaseTexture.errors);

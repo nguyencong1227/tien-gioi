@@ -271,7 +271,7 @@ describe("canh nối mã ở WorldScene.ts", () => {
       /this\.wantBossMoments\(\[m\.kind\]\);/,
       /\n {4}this\.bossMoments\?\.clear\(\);\s*this\.melee\.clear\(\);/,
       /this\.bossMoments\?\.clear\(true\);\s*this\.bossMoments = undefined;/,
-      /this\.telegraphs\.dropSkins\(\);\s*this\.bossMoments\?\.clear\(true\);/,
+      /if \(low\) \{\s*this\.bossMoments\?\.clear\(true\);/,
     );
   });
 });

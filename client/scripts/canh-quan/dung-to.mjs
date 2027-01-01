@@ -34,6 +34,7 @@ export const TO_BAN_DO = [
   "liet_ho_hoang",
   "linh_vien_son",
   "bi_canh_linh_hu",
+  "han_giao_linh",
 ];
 /** Chiều cao `tileset_world.png` trước khi nối tờ (28 hàng ô 16 px đùn mép: 28 x 18) và trần ảnh sau khi nối (THIET_KE_CANH_DA_DANG mục 6.2). */
 export const TILESET_CAO = 504;

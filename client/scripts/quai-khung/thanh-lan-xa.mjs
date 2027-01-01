@@ -146,9 +146,12 @@ export function veThanhLanXa(id, k) {
     const m = D(8, 2);
     for (let i = 0; i < 84 * p.suong; i++) {
       const xa = bam(i, k, 51) ** 0.7;
+      const lech = bam(i, k, 53) - 0.5;
+      // đầu luồng bo tròn, chừa chỗ cho hạt to nhất: dồn vào một cột thì nhìn như bị cắt ở mép khung
+      const toi = 59 - (lech * 2) ** 2 * 7;
       const [a, b] = [
-        m[0] + xa * (61 - m[0]) * Math.min(1, 0.5 + p.suong),
-        Math.min(m[1] + xa * 16 + (bam(i, k, 53) - 0.5) * (3 + xa * 17), SO_DO.dat - 1),
+        m[0] + xa * (toi - m[0]) * Math.min(1, 0.5 + p.suong),
+        Math.min(m[1] + xa * 16 + lech * (3 + xa * 17), SO_DO.dat - 1),
       ];
       const R = 1 + xa * 2.4 * bam(i, k, 55);
       for (let dy = -3; dy <= 3; dy++)

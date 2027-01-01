@@ -2,6 +2,7 @@
 // Ba chiêu trùng tên với Trầm Uyên Lão Giao / Long Huyết Giao Vương nên cố ý khác hẳn dáng. KHÔNG vẽ đầu rồng (Dev I làm mẫu đầu, mục 106.5).
 import { Man, bam, cong, cung, doi, mang, net, nhieu } from "./but.mjs";
 import { khungHuong, manh, the, xenTron } from "./ct-but.mjs";
+import { LONG_NGAM_139, LONG_TUC_139 } from "./ct-chuan-139-lo1.mjs";
 
 const { PI, abs, atan2, cos, hypot, max, min, sin } = Math;
 const TAU = PI * 2;
@@ -323,7 +324,7 @@ export const CT_GIAO_HOANG = {
     vanXoay,
     "Giao Hoàng: Long Tức Phúc Hải (ring)",
     "vành biển chàm dâng quanh trùm, mười bốn xoáy nước hai hàng quay ngược nhau, mắt xoáy kết hoa băng sáu cánh, sát thân trùm để trống",
-    { ti_le: 2 },
+    { ti_le: 2, u: LONG_TUC_139 },
   ),
   "CT-55": the(
     GH,
@@ -335,6 +336,7 @@ export const CT_GIAO_HOANG = {
     vuongMien,
     "Giao Hoàng: Giao Long Ngâm (circleAt)",
     "long châu rung, mặt nước bắn thành một vương miện mười sáu chóp nở rộng, đầu chóp đậu hạt vàng",
+    { u: LONG_NGAM_139 },
   ),
   "CT-56": the(
     GH,
