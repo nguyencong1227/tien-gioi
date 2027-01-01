@@ -158,6 +158,8 @@ function dapDat(k) {
 
 // ---------------------------------------------------------------- CT-02 Phun độc bủa vũng (Xích Mãng, vũng r 68, lặp 5 giây)
 const DOC = [0xf4ffb0, 0xb4f03c, 0x5cb41c, 0x2c7414, 0x10380c];
+/** Gờ mép vũng ngả vàng chanh, để không lẫn nền cỏ. */
+const CHANH = [0xf0f46c, 0xc4d42c];
 const boVung = (g, nho) =>
   nho * (62 + 4.5 * nhieu(cos(g) * 1.6 + 9, sin(g) * 1.6 + 9, 3) - 7 * nhieu(cos(g) * 3.4 + 5, sin(g) * 3.4 + 5, 8)); // prettier-ignore
 /** Khối nọc bay: giọt nặng có đuôi, lõi sáng. */
@@ -193,11 +195,11 @@ function phunDoc(k) {
     const e = b - r;
     if (tan && nhieu(x * 0.12, y * 0.12, 55) < tan + 0.12) return null;
     const a = tan ? 0.9 - tan : 1;
-    if (e < 1.3) return [DOC[4], 235 * a];
+    if (e < 2.2) return [DOC[4], 245 * a];
     // mép phồng như chất lỏng đặc: phía dưới trái bắt sáng, phía trên phải chìm, chuyển dần chứ không cắt ngang
     const sang = (dy - dx * 0.35) / b + (nhieu(x * 0.15, y * 0.15, 41) - 0.5) * 0.7;
-    if (e < 4.5) return [sang > 0.45 ? DOC[1] : sang > -0.25 ? DOC[2] : DOC[3], 228 * a];
-    if (e < 6.5) return [sang > 0.45 ? DOC[2] : DOC[4], 175 * a];
+    if (e < 5.6) return [sang > 0.5 ? CHANH[0] : sang > -0.1 ? CHANH[1] : DOC[2], 235 * a];
+    if (e < 8) return [sang > 0.45 ? DOC[2] : DOC[4], 175 * a];
     // dòng nọc cuộn: bẻ toạ độ bằng nhiễu rồi mới lấy vân nên không lộ ô lưới
     const [ux, uy] = [x * 0.045 + y * 0.018, y * 0.06 - x * 0.02];
     const w1 = nhieu(ux * 1.3 + cos(phi) * 0.35 + 40, uy * 1.3 + 40, 12) * 2.6;
@@ -256,6 +258,32 @@ function phunDoc(k) {
           const [u, v] = doi(x, y - 2, -PI * (j + 0.5) / 5, R * (p - 2.6)); // prettier-ignore
           dom(m, u, v, 1, DOC[0], DOC[3]);
         }
+    }
+    // hai bọt lớn phồng thành vòm khỏi mặt vũng rồi nổ, lệch nhau nửa vòng lặp
+    for (const [i, [bx, by]] of [
+      [-24, 12],
+      [22, -10],
+    ].entries()) {
+      const p = (((k - 5 + i * 3) % 6) + 6) % 6;
+      const [x, y] = [c + bx, c + by];
+      if (p < 4) {
+        const [R, H] = [4 + p * 2.2, 3 + p * 3.4];
+        m.to((u, v) => {
+          const dy = v - y;
+          const d = hypot((u - x) / R, dy / (dy < 0 ? H : R * 0.45));
+          if (d > 1) return null;
+          if (d > 1 - 1.5 / R) return [DOC[4], 250];
+          if (hypot(u - x + R * 0.35, (dy + H * 0.5) * 1.2) < R * 0.24) return [0xffffff, 255];
+          return [u < x - R * 0.1 && dy < 0 ? CHANH[0] : dy < H * 0.1 ? DOC[1] : DOC[2], 150];
+        });
+      } else {
+        // vành miệng bọt vừa vỡ và giọt tung lên
+        m.to((u, v) => { const d = hypot((u - x) / 11, (v - y) / 5); return d > 1 || d < 0.62 ? null : [v > y ? CHANH[0] : DOC[4], 235]; }); // prettier-ignore
+        for (let j = 0; j < 7; j++) {
+          const [u, v] = nem(x, y - 6, -PI * (j + 0.5) / 7, 15, 9, (p - 3) * 0.42); // prettier-ignore
+          dom(m, u, v, p === 4 ? 2 : 1, j % 2 ? CHANH[0] : DOC[0], DOC[4]);
+        }
+      }
     }
     for (let i = 0; i < 5; i++) {
       const x = c - 38 + i * 19 + lech(i, 73) * 5;
@@ -320,6 +348,21 @@ function lietSat(k) {
       }
     return vanh(m, c);
   }
+  // máy chủ tính trúng CẢ vành ngay khung nổ: gió xé quét kín vòng ở đúng khung đó, ba vồ nối nhau là phần lực
+  if (T < 2)
+    for (let i = 0; i < 30; i++) {
+      const g = (TAU * i) / 30 + lech(i, 91) * 0.09;
+      const r = [49, 76, 103][i % 3] + lech(i, 93) * 8 + T * 4;
+      const dai = (30 + bam(i, 95) * 20) * (1 - T * 0.35);
+      const ds = Array.from({ length: 20 }, (_, q) => {
+        const t = q / 19;
+        return doi(c, c, g + (t * dai) / r, r + 5 * t * t + lech(floor(q / 4), 97 + i) * 0.5);
+      });
+      const a = T ? 0.45 : 1;
+      const day = (t) => min(1, t * 3) * (1 - t) ** 0.6 * (1.7 + bam(i, 99) * 1.1);
+      net(m, ds, (t) => day(t) + 0.9, [[0, THEP[4], 200]], a);
+      net(m, ds, day, [[0.35, THEP[0], 255], [0, THEP[2], 240]], a); // prettier-ignore
+    }
   for (const [i, v] of VO.entries()) {
     const s = T - v.t;
     if (s < 0) continue;
@@ -467,14 +510,14 @@ function lamThe(k) {
   for (const [i, h] of THU.entries()) {
     const r = min(dau * h.r, 152) - 6;
     const [x, y] = doi(nx, ny, h.g, r);
-    if (T < 4) {
+    if (T < 5) {
       const ds = Array.from({ length: 16 }, (_, q) => doi(nx, ny, h.g + sin(q * 0.55 + T * 1.5 + i) * 0.035 * (1 - q / 15), r - 52 + q * 3)); // prettier-ignore
-      net(m, ds.filter((p) => hypot(p[0] - nx, p[1] - ny) > 16), (t) => t * 6.5 * h.z + 0.6, [[0, LUA[5], 200]], T === 3 ? 0.6 : 1); // prettier-ignore
-      net(m, ds.filter((p) => hypot(p[0] - nx, p[1] - ny) > 16), (t) => t * 5 * h.z, [[0.5, LUA[1], 255], [0.2, LUA[2], 245], [0, LUA[3], 220]], T === 3 ? 0.6 : 1); // prettier-ignore
-      dauThu(m, x, y, h.g, h.z * (T === 0 ? 0.75 : 1), T === 3 ? 0.75 : 1);
+      net(m, ds.filter((p) => hypot(p[0] - nx, p[1] - ny) > 16), (t) => t * 6.5 * h.z + 0.6, [[0, LUA[5], 200]], T === 4 ? 0.6 : 1); // prettier-ignore
+      net(m, ds.filter((p) => hypot(p[0] - nx, p[1] - ny) > 16), (t) => t * 5 * h.z, [[0.5, LUA[1], 255], [0.2, LUA[2], 245], [0, LUA[3], 220]], T === 4 ? 0.6 : 1); // prettier-ignore
+      dauThu(m, x, y, h.g, h.z * (T === 0 ? 0.75 : 1), T === 4 ? 0.8 : 1);
     } else
       for (let j = 0; j < 9; j++) {
-        const t = (T - 3) / 5;
+        const t = (T - 4) / 4;
         const [u, v] = nem(x, y, h.g + lech(i * 9 + j, 51) * 1.9, 10 + bam(j, 53) * 26, 9, t);
         dom(m, u, v - t * 8, T < 6 && j % 2 ? 2 : 1, LUA[1 + (j % 3)], LUA[4], 255 * (1 - t * 0.7));
       }
@@ -499,7 +542,7 @@ function lamThe(k) {
 
 const NGAY = "2027-01-01";
 /** Phương án U của bốn thẻ: trường `u` ở `the(...)`. */
-export const PHUN_DOC_139 = { ten: "chuẩn mục 139: khối nọc rơi, bắn vương miện, vũng sôi", ngay: NGAY, so_khung: 13, van: 3, pha: { lap: [5, 10] }, ve: phunDoc, chu_thich: "Khối nọc rơi xuống bắn tung thành tia dựng đứng, loang ra vũng mép dày, bọt phồng rồi vỡ, hơi độc uốn lên; hết giờ thì khô rách từng mảng" }; // prettier-ignore
+export const PHUN_DOC_139 = { ten: "chuẩn mục 139: khối nọc rơi, bắn vương miện, vũng sôi", ngay: NGAY, so_khung: 13, van: 3, pha: { lap: [5, 10] }, ve: phunDoc, chu_thich: "Khối nọc rơi xuống bắn tung thành tia dựng đứng, loang ra vũng mép sẫm gờ vàng chanh, bọt lớn phồng rồi vỡ, hơi độc uốn lên; hết giờ thì khô rách từng mảng" }; // prettier-ignore
 export const DAP_DAT_139 = { ten: "chuẩn mục 139: gai băng dựng đứng mọc lan", ngay: NGAY, so_khung: 10, van: 3, ve: dapDat, chu_thich: "Sương lạnh xoáy tụ vào chân, đất rạn gãy khúc, gai băng dựng đứng mọc lan ba đợt từ trong ra rồi vỡ vụn văng mảnh, sương tan chậm" }; // prettier-ignore
-export const LIET_SAT_139 = { ten: "chuẩn mục 139: ba lần vồ xé toạc không khí", ngay: NGAY, so_khung: 7, van: 2, ve: lietSat, chu_thich: "Gió rút vào, ánh vuốt loé, rồi ba lần vồ nối nhau bổ quanh thân; mỗi vồ ba vệt trắng thép, để lại khe rách đen mép đỏ, bụi cuộn (vẽ nửa cỡ)" }; // prettier-ignore
+export const LIET_SAT_139 = { ten: "chuẩn mục 139: ba lần vồ xé toạc không khí", ngay: NGAY, so_khung: 7, van: 2, ve: lietSat, chu_thich: "Gió rút vào, ánh vuốt loé, rồi gió xé quét kín vành, ba lần vồ nối nhau; mỗi vồ ba vệt trắng thép, để lại khe rách đen mép đỏ, bụi cuộn (vẽ nửa cỡ)" }; // prettier-ignore
 export const LAM_THE_139 = { ten: "chuẩn mục 139: biển lửa hồn và năm đầu thú", ngay: NGAY, so_khung: 10, van: 2, ve: lamThe, chu_thich: "Lửa hồn hút ngược về ngực trùm rồi phụt thành biển lửa, năm hồn thú há hàm cưỡi đầu sóng, tới nơi vỡ thành than hồng, đất xém nứt đỏ" }; // prettier-ignore

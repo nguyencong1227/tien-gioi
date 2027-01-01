@@ -591,6 +591,18 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
     }
   });
 
+  it("CT-119 U: máy chủ tính trúng cả vành ngay khung nổ, nên khung đó không hướng nào trống quá 15 độ", () => {
+    const v = CT_RIENG["CT-119 U"]!;
+    const co = new Set(
+      loc(khung("CT-119 U", v.van!), (_c, a) => a > 160).map(([x, y]) =>
+        Math.floor((Math.atan2(y + 0.5 - v.neo[1], x + 0.5 - v.neo[0]) / Math.PI) * 180 + 180),
+      ),
+    );
+    let [trong, dai] = [0, 0];
+    for (let d = 0; d < 720; d++) dai = Math.max(dai, (trong = co.has(d % 360) ? 0 : trong + 1));
+    expect(dai).toBeLessThanOrEqual(15);
+  });
+
   it("khung rõ nhất của hai chiêu bất kỳ chồng nhau dưới 60 %", () => {
     const N = 40;
     const bong = MA.map((ma) => {
