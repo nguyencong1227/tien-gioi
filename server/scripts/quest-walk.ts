@@ -1645,7 +1645,8 @@ export function getPatrolPoints(
       if (grid.free[idx] !== 1) continue;
       const x = (tx + 0.5) * 32;
       const y = (ty + 0.5) * 32;
-      if (map.inSafe(x, y)) continue;
+      // bản đồ đã nới (mục 131): quái rải theo `monsterCap` chỉ sinh trong vùng lõi
+      if (map.inSafe(x, y) || !map.inCore(x, y)) continue;
 
       const d = map.dangerAt(x, y);
       if (d >= minD && d <= maxD) {

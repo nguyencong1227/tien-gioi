@@ -140,13 +140,13 @@ export function dai(v, khung) {
   return s;
 }
 
-/** Ghi ảnh + manifest vào `dir`; `anh` = false thì chỉ manifest. */
-export function ghiTuLam(dir, { anh = true } = {}) {
+/** Ghi ảnh + manifest vào `dir`; `anh` = false thì chỉ manifest; `loai` = bảng loài khác (hình chờ duyệt chưa vào `QUAI_KHUNG`). */
+export function ghiTuLam(dir, { anh = true, loai = QUAI_KHUNG } = {}) {
   const file = path.join(dir, "manifest.json");
   const manifest = fs.existsSync(file)
     ? JSON.parse(fs.readFileSync(file, "utf-8"))
     : { phien_ban: 1, ma: {} };
-  for (const v of Object.values(QUAI_KHUNG)) {
+  for (const v of Object.values(loai)) {
     if (anh) {
       fs.mkdirSync(path.join(dir, v.ma), { recursive: true });
       fs.writeFileSync(path.join(dir, v.ma, "U.png"), dai(v).toPNG());

@@ -473,6 +473,11 @@ Tư thế đánh / bị đánh / gục của yêu thú và nhân vật suy từ 
 | `client/public/packs/art-trum/the_van_kiem_oan_hon.webp` | `docs/art/nguon/the_van_kiem_oan_hon.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
 | `client/public/packs/art-trum/the_van_tuong_ho_vuong.webp` | `docs/art/nguon/the_van_tuong_ho_vuong.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
 | `client/public/packs/art-trum/the_vien_lao_to.webp` | `docs/art/nguon/the_vien_lao_to.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-trum/the_ngu_nhan_thong_linh.webp` | `docs/art/nguon/the_ngu_nhan_thong_linh.json` | 2027-01-01 (sinh 2027-01-01) | Người dùng duyệt tự động (mục 109); Dev M xem ở cỡ phóng đôi và 40 px |
+| `client/public/packs/art-trum/the_tran_uyen_giao.webp` | `docs/art/nguon/the_tran_uyen_giao.json` | 2027-01-01 (sinh 2027-01-01) | Người dùng duyệt tự động (mục 109); Dev M xem ở cỡ phóng đôi và 40 px |
+| `client/public/packs/art-trum/the_hai_ca_ngu_co.webp` | `docs/art/nguon/the_hai_ca_ngu_co.json` | 2027-01-01 (sinh 2027-01-01) | Người dùng duyệt tự động (mục 109); Dev M xem ở cỡ phóng đôi và 40 px |
+| `client/public/packs/art-trum/the_phuc_hai_giao.webp` | `docs/art/nguon/the_phuc_hai_giao.json` | 2027-01-01 (sinh 2027-01-01) | Người dùng duyệt tự động (mục 109); Dev M xem ở cỡ phóng đôi và 40 px |
+| `client/public/packs/art-trum/the_giao_thu_mo.webp` | `docs/art/nguon/the_giao_thu_mo.json` | 2027-01-01 (sinh 2027-01-01) | Người dùng duyệt tự động (mục 109); Dev M xem ở cỡ phóng đôi và 40 px |
 
 ---
 
@@ -549,6 +554,8 @@ Danh sách HIỆN HÀNH, lấy từ dữ liệu của `shared/` (bản M4 ghi id
 | **Cộng** | **64** | | không loài nào thiếu khung; không cặp nào cùng khuôn đổi màu |
 
 Kiểm: mỗi gói có đủ khung của mọi loài trong `kinds` (58 loài, 10 khung mỗi loài, `mon-<id>` là bí danh của `-0`); sáu sói có `mon-<id>-0` ở atlas chính.
+
+**Năm bản đồ yêu tộc (41 loài, #3720):** dữ liệu khai `art.like` (mượn hổ / sói / giao) vì có trước tranh. Bậc Vừa trở lên vẽ bằng gói nhiều khung; bậc Thấp vẽ bằng năm gói khung tĩnh `atlas:thap_*` (bảng `client/src/gfx/mon-low-packs.json`), gỡ khi sang bản đồ khác. Hình mượn chỉ còn hiện khi gói chưa tải xong hoặc tải lỗi.
 
 **Hình mượn dự phòng (đây là thiết kế, A đã đồng ý ở B1):** atlas chính giữ 46 loài × 9 tên khung bí danh = 414 khung trỏ tới khung quái cũ, CHỈ hiện khi gói chưa tải xong / mạng lỗi / APK; gói về thì sprite đổi sang khung riêng. Loài → khung đang mượn:
 

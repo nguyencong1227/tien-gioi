@@ -3,6 +3,7 @@
 // Không vẽ thân trùm.
 import { Man, bam, cong, cung, doi, em, gay, giot, mang, net, nhieu } from "./but.mjs";
 import { DO, manh, the, xenLan, xenNon } from "./ct-but.mjs";
+import { LANG_KHIEU_139 } from "./ct-chuan-139-lo2.mjs";
 
 const { PI, abs, atan2, cos, hypot, max, min, sin, sqrt } = Math;
 const TAU = PI * 2;
@@ -665,6 +666,6 @@ export const CT_LANG = {
     langKhieu,
     "Thiên Lang Vương: Thiên Lang Khiếu (ring)",
     "tám pha trăng bật ra thành vòng lớn, nối bằng vành gió, rồi vỡ thành bụi trăng (vẽ nửa cỡ)",
-    { ti_le: 2 },
+    { ti_le: 2, u: LANG_KHIEU_139 },
   ),
 };

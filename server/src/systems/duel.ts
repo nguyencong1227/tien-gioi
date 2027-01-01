@@ -38,6 +38,7 @@ import type { Player } from "../schema";
 import { type PlayerCtrl, type World } from "../world";
 import { rollDamage } from "./damage";
 import { recordPkResult } from "./social";
+import { isGmSid } from "./gm-guard";
 
 /** Sai số khoảng cách (px) cho độ trễ: client kiểm bằng vị trí đoán trước nên có thể lệch vài bước (như `PORTAL_SLACK`). */
 export const DUEL_RANGE_SLACK = 24;
@@ -250,6 +251,8 @@ export function duelChallenge(w: World, sid: string, raw: unknown) {
   const me = partyOf(w, sid);
   if (!me) return;
   const targetSid = sidByName(w, msg.name);
+  if (targetSid !== null && isGmSid(w, sid) !== isGmSid(w, targetSid))
+    return toast(w, sid, "Không thể thách đấu người này.");
   const target = targetSid === null ? null : partyOf(w, targetSid);
   const check = canChallenge({
     self: me.party,
@@ -288,7 +291,7 @@ export function duelAnswer(w: World, sid: string, raw: unknown, accept: boolean)
   }
   // Kiểm LẠI lúc nhận: người thách còn trong tầm, ngoài trấn, chưa trong trận khác; cả hai còn sống và rảnh
   const stale = () => toast(w, sid, "Lời thách đấu không còn hiệu lực.");
-  if (!challenger || inDungeonRoom(w)) return stale();
+  if (!challenger || inDungeonRoom(w) || isGmSid(w, sid) !== isGmSid(w, fromSid)) return stale();
   const ok = (x: DuelParty) => x.alive && !x.inDuel && !x.inSafe && !x.busy;
   if (!ok(me.party) || !ok(challenger.party)) return stale();
   if (!(distanceOf(me.p, challenger.p) <= DUEL_RANGE)) return stale();
@@ -347,6 +350,11 @@ export function duelHit(w: World, attacker: string, target: string, mult: number
   const guard = equipBonus(pt, pt.realm).guard;
   const dmg = guard > 0 ? Math.max(1, Math.round(raw * (1 - guard / 100))) : raw;
   pt.hp = Math.max(0, pt.hp - dmg);
+  // giao chiến (mục 130): cả hai bên phải ngừng một lúc mới hồi chậm trở lại
+  for (const sid of [attacker, target]) {
+    const c = w.ctrl.get(sid);
+    if (c) c.lastDealtAt = w.now;
+  }
   w.events.dmg({ target, amount: dmg, x: pt.x, y: pt.y - 20, crit, toPlayer: true });
   if (pt.hp <= 0) endDuel(w, d, attacker, "ko");
   return true;

@@ -2,7 +2,7 @@
   "name": "@tien-gioi/server",
   "private": true,
   "license": "UNLICENSED",
-  "version": "0.7.5",
+  "version": "0.7.7",
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
@@ -188,6 +188,7 @@
     "e2e:npc-dt": "tsx scripts/e2e-npc-dt.ts",
     "e2e:dong-phu": "tsx scripts/e2e-dong-phu.ts",
     "e2e:linh-thu": "tsx scripts/e2e-linh-thu.ts",
+    "e2e:gm-bang": "tsx scripts/e2e-gm-bang.ts",
     "e2e:quay-le": "tsx scripts/e2e-quay-le.ts",
     "e2e:tran-phap": "tsx scripts/e2e-tran-phap.ts",
     "kiem-mat-ket-noi": "tsx scripts/kiem-mat-ket-noi.ts",

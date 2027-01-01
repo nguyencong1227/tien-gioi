@@ -161,7 +161,13 @@ async function main() {
 
     // ---------------------------------------------------------------- 3. ra khỏi sau tán: giữ >= 400 ms rồi sáng (đo theo TỪNG KHUNG bằng đồng hồ cảnh, không bằng sleep của Node)
     // Bộ ghi chạy TRONG trang: đặt vị trí rồi ghi (thời gian cảnh, alpha) mỗi khung; t0 là thời gian cảnh lúc đặt vị trí nên không đua với độ trễ bộ hẹn giờ của Node.
-    const record = async (x: number, y: number, ms: number): Promise<{ t: number; a: number }[]> =>
+    // `den`: dừng ngay khi alpha tới mức cuối mong đợi (1 = sáng hẳn, 0.45 = mờ hẳn), `ms` chỉ là hạn trên. Máy chậm (khung ~70 ms) thì Phaser kẹp delta nên quãng sáng dần (và quãng hình người trôi tới chỗ mới) dài hơn nhiều so với đồng hồ cảnh: cửa sổ cố định 1,6 s từng đỏ oan trên CI.
+    const record = async (
+      x: number,
+      y: number,
+      ms: number,
+      den?: 1 | 0.45,
+    ): Promise<{ t: number; a: number }[]> =>
       JSON.parse(
         String(
           await ev(`new Promise((resolve) => {
@@ -169,14 +175,14 @@ async function main() {
             me.x = ${x}; me.y = ${y}; if ('px' in me) { me.px = ${x}; me.py = ${y}; }
             sc.predX = ${x}; sc.predY = ${y}; sc.corrX = 0; sc.corrY = 0; sc.pending && (sc.pending.length = 0);
             const t0 = sc.time.now; const rows = [];
-            const tick = () => { rows.push({ t: Math.round(sc.time.now - t0), a: Number(im.alpha.toFixed(3)) }); if (sc.time.now - t0 < ${ms}) requestAnimationFrame(tick); else resolve(JSON.stringify(rows)); };
+            const tick = () => { rows.push({ t: Math.round(sc.time.now - t0), a: Number(im.alpha.toFixed(3)) }); if (sc.time.now - t0 < ${ms} && !(rows.length > 1 && Math.abs(im.alpha - ${den ?? -1}) < 0.001)) requestAnimationFrame(tick); else resolve(JSON.stringify(rows)); };
             tick();
           })`),
         ),
       );
     await setMe(pick.x, pick.y - 24); // đang sau tán, đã mờ hẳn
     await waitAlpha(pick.i, (a) => a <= 0.46, "đứng sau cây phải mờ hẳn");
-    const leave = await record(pick.x, pick.y + 60, 1600);
+    const leave = await record(pick.x, pick.y + 60, 10000, 1);
     const early = leave.filter((r) => r.t < 350);
     // số khung phụ thuộc tốc độ máy (CI chậm: 5 khung trong 350 ms, đỏ oan ở nightly thử 17/12): chỉ cần ĐỦ KHUNG ĐỂ CHỨNG MINH độ trễ giữ, tức có khung ở cuối cửa sổ
     // (>= 200 ms sau khi rời tán, mọi khung tới đó vẫn mờ <= 0,5) thay vì đòi một số khung cố định
@@ -205,7 +211,7 @@ async function main() {
     );
     ok("tập hoạt động rỗng (không tốn gì khi không ai sau tán)");
     // mờ đi cũng DẦN
-    const dim = await record(pick.x, pick.y - 24, 700);
+    const dim = await record(pick.x, pick.y - 24, 10000, 0.45);
     must(
       dim.some((r) => r.a > 0.46 && r.a < 0.99),
       "mờ đi phải DẦN (có giá trị trung gian) khi không giảm chuyển động",
@@ -219,8 +225,8 @@ async function main() {
     await open("map=kiem_trach&crowd=3&debug=1&visual=1&occ=2&scenery=0");
     await setMe(pick.x, pick.y + 60);
     await sleep(700);
-    const rmIn = await record(pick.x, pick.y - 24, 600);
-    const rmOut = await record(pick.x, pick.y + 60, 1500);
+    const rmIn = await record(pick.x, pick.y - 24, 10000, 0.45);
+    const rmOut = await record(pick.x, pick.y + 60, 10000, 1);
     const vals = new Set([...rmIn, ...rmOut].map((r) => r.a));
     out(`  giảm chuyển động: các giá trị alpha thấy = ${JSON.stringify([...vals].sort())}`);
     must(

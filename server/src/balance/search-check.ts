@@ -314,6 +314,8 @@ export function sweepOf(map: GameMap, def: (typeof MONSTERS)[number]): Sweep {
           if (!reach[ty * grid.w + tx]) continue;
           const x = (tx + 0.5) * TILE,
             y = (ty + 0.5) * TILE;
+          // bản đồ đã nới (mục 131): `spawnMonster` chỉ rải trong vùng lõi, nên thợ săn cũng chỉ quét ở đó
+          if (!map.inCore(x, y)) continue;
           const d = map.dangerAt(x, y);
           if (d < def.minDanger || (def.id === "tho" && d > 0.45) || map.inSafe(x, y, 160))
             continue;

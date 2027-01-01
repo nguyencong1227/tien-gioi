@@ -1,8 +1,10 @@
 // HIỆU ỨNG CHIÊU TRÙM, lô 3 (#2894, mục 100.4): Thiên Hàn Vương, sư tử băng lam thẫm bờm tinh thể (thủy + băng).
 // Tinh thể băng ở đây có MẶT CẮT phẳng (sáng / vừa / tối), khác nước mềm của Hắc Giao. Chiêu vòng rộng vẽ nửa cỡ (`ti_le: 2`).
+import { DAP_DAT_139 } from "./ct-chuan-139.mjs";
 import { HAN_LONG_MOI } from "./ct-rong-ran.mjs";
 import { Man, bam, cung, doi, gay, mang, net, nhieu } from "./but.mjs";
 import { bui, manh, the, xenLan, xenTron } from "./ct-but.mjs";
+import { VUNG_BANG_139 } from "./ct-chuan-139-lo3.mjs";
 
 const { PI, abs, atan2, cos, floor, hypot, max, min, sin } = Math;
 const TAU = PI * 2;
@@ -626,6 +628,7 @@ export const CT_HAN_VUONG = {
     dapDatBangGia,
     "Thiên Hàn Vương: Đập đất băng giá (circleAt)",
     "hai vòng gai băng đâm lên nối nhau từ trong ra ngoài, sương giá nứt hình sao, rồi vỡ vụn",
+    { u: DAP_DAT_139 },
   ),
   "CT-14": the(
     "thien_han_vuong",
@@ -660,7 +663,7 @@ export const CT_HAN_VUONG = {
     vungBangGia,
     "Thiên Hàn Vương: Vùng băng giá (pool)",
     "mặt băng ghép mảng đông lại từ tâm, rìa kết gai băng, vệt loé quét qua, tuyết xoay chậm",
-    { pha: { lap: [2, 5] } },
+    { pha: { lap: [2, 5] }, u: VUNG_BANG_139 },
   ),
   "CT-17": the(
     "thien_han_vuong",

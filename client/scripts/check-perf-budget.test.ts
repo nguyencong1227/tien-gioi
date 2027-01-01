@@ -4,7 +4,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { MAPS } from "@tien-gioi/shared";
 import os from "node:os";
+import { TRAN_LOAI } from "../src/gfx/linh-thu/linh-thu-canh";
+import { boCuc, LOAI_THU } from "../src/gfx/linh-thu/to-linh-thu";
 import {
+  MONSTER_ATLAS_MAPS,
   runtimeTextureBytesByTier,
   readPngDimensions,
   readWebpDimensions,
@@ -38,17 +41,21 @@ import {
   checkPacksBudget,
   checkAudioBudget,
   checkPerfBudget,
+  readMotionPackList,
   critterBytesByMap,
   LOW_TIER_MARKS,
   WEATHER_ART_BYTES,
   mapOnlyBytes,
   NPC_DT_MAPS_FILE,
   MON_FX_MAPS_FILE,
+  LINH_THU_MAX,
+  linhThuBytesByTier,
   markBytesByTier,
   portalBytesByTier,
   warnArtBytesByTier,
 } from "./check-perf-budget.mjs";
 import { MAP_CARDS } from "../src/map-card";
+import { MONSTER_ATLAS_PACKS } from "../src/gfx/atlas-overlay";
 import { GATE_LOW_FRAMES, GATE_MAP, GATE_SHEET } from "../src/gfx/dungeon-gate/gate-art";
 import { MARK_FRAMES, marksToLoad, type MarkArt } from "../src/gfx/mark/mark-art";
 import { speciesOf } from "../src/gfx/critters/critter-plan";
@@ -607,14 +614,14 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     }
   });
 
-  it("cổng theo vùng (`cong/`, #2941) KHÔNG tính là texture tĩnh; ca xấu nhất = MỘT tờ, bậc Thấp một nửa", () => {
+  it("cổng theo vùng (`cong/`, #2941) KHÔNG tính là texture tĩnh; ca xấu nhất = MỘT tờ, bậc Thấp / Vừa một nửa", () => {
     const assets = path.join(import.meta.dirname, "../public/assets");
     const names = calculateStaticTextureMemory(assets).items.map((i) => i.name);
     expect(names.some((n) => n.startsWith(`cong${path.sep}`))).toBe(false);
     const b = portalBytesByTier(assets);
-    expect(b.mid).toBe(832 * 112 * 4);
-    expect(b.low).toBe(b.mid! / 2);
-    expect(b.ultra).toBe(b.mid);
+    expect(b.high).toBe(832 * 112 * 4);
+    expect([b.low, b.mid]).toEqual([b.high! / 2, b.high! / 2]);
+    expect(b.ultra).toBe(b.high);
     expect(portalBytesByTier(path.join(assets, "khong-co")).mid).toBe(0);
   });
 
@@ -749,7 +756,7 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     }
   });
 
-  it("dấu nhiệm vụ + quầng (`dau/`, #2941) tính riêng: bậc Thấp chỉ hai dấu, nửa số khung", () => {
+  it("dấu nhiệm vụ + quầng (`dau/`, #2941) tính riêng: bậc Vừa nửa số khung, bậc Thấp chỉ hai dấu", () => {
     const names = calculateStaticTextureMemory(ASSETS).items.map((i) => i.name);
     expect(names.some((n) => n.startsWith(`dau${path.sep}`))).toBe(false);
     const { arts, step } = marksToLoad(true);
@@ -758,9 +765,23 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
       xs.reduce((t, a) => t + a.w * a.rows * n * 4, 0);
     const b = markBytesByTier(ASSETS);
     expect(b.low).toBe(bytes(arts, MARK_FRAMES / step));
-    expect(b.mid).toBe(bytes(marksToLoad(false).arts, MARK_FRAMES));
-    expect(b.ultra).toBe(b.mid);
+    const vua = marksToLoad(false, true);
+    expect(b.mid).toBe(bytes(vua.arts, MARK_FRAMES / vua.step));
+    expect(b.high).toBe(bytes(marksToLoad(false).arts, MARK_FRAMES));
+    expect(b.ultra).toBe(b.high);
     expect(markBytesByTier(path.join(ASSETS, "khong-co")).mid).toBe(0);
+  });
+
+  it("linh thú (`linh-thu/`, #3504) tính riêng: bậc Thấp, Vừa ít khung hơn", () => {
+    const names = calculateStaticTextureMemory(ASSETS).items.map((i) => i.name);
+    expect(names.some((n) => n.startsWith(`linh-thu${path.sep}`))).toBe(false);
+    expect(LINH_THU_MAX).toEqual(TRAN_LOAI);
+    const nang = (nua: boolean, n: number) =>
+      LOAI_THU.map((id) => boCuc(id, nua)).map((c) => c.w * c.h * 4).sort((x, y) => y - x).slice(0, n).reduce((x, y) => x + y, 0); // prettier-ignore
+    const b = linhThuBytesByTier(ASSETS);
+    expect([b.low, b.mid]).toEqual([nang(true, TRAN_LOAI.low), nang(true, TRAN_LOAI.mid)]);
+    expect([b.high, b.ultra]).toEqual([nang(false, TRAN_LOAI.high), nang(false, TRAN_LOAI.ultra)]);
+    expect(linhThuBytesByTier(path.join(ASSETS, "khong-co")).mid).toBe(0);
   });
 
   it("ảnh khe nứt báo đòn (`bao-truoc/`, #2942) tính riêng: bậc Thấp không nạp nên bằng 0", () => {
@@ -798,7 +819,12 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     const distDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-sv-")); // CI chạy test khi chưa build
     fs.mkdirSync(path.join(distDir, "assets"));
     fs.writeFileSync(path.join(distDir, "assets/index-a.js"), "1");
-    const { mapId, mapOnlyMb } = checkPerfBudget({ distDir }).worstCaseTexture.tiers.mid!;
+    // bản đồ nặng nhất có thể chưa có sinh vật (Hàn Giao Lĩnh chưa mở cổng, #3434): bỏ gói quái của bản đồ như thế để ca này luôn đo trên bản đồ CÓ sinh vật
+    const motionListPath = path.join(distDir, "goi.json");
+    const goi = readMotionPackList().filter((p) => p.maps.some((m) => (b[m] ?? 0) > 0));
+    fs.writeFileSync(motionListPath, JSON.stringify(goi));
+    const { mapId, mapOnlyMb } = checkPerfBudget({ distDir, motionListPath }).worstCaseTexture.tiers
+      .mid!;
     fs.rmSync(distDir, { recursive: true, force: true });
     expect(b[mapId!]).toBeGreaterThan(0);
     const rieng = mapOnlyBytes(ASSETS)[mapId!]!.mid! + b[mapId!]!;
@@ -1036,6 +1062,43 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     });
     expect(over.ok).toBe(false);
     expect(over.errors[0]).toMatch(/ở bậc low.*vượt ngân sách 46 MB/);
+  });
+
+  it("atlas quái vẽ riêng tính theo BẢN ĐỒ ở mọi bậc (client gỡ khi sang bản đồ khác); gói chưa gắn bản đồ hoặc không khai thì cộng vào mọi bản đồ", () => {
+    const MB = 1024 * 1024;
+    const p = (id: string, kind: string, mb: number) => ({ id, kind, vramBytes: mb * MB });
+    const packs = [
+      p("core", "core", 10),
+      p("map:a", "map", 4),
+      p("map:b", "map", 5),
+      p("atlas:qa", "atlas", 3),
+      p("atlas:qb", "atlas", 1),
+      p("atlas:cho", "atlas", 2),
+      p("atlas:than", "atlas", 0.5),
+    ];
+    const monsterAtlases = [
+      { name: "qa", maps: ["a"] },
+      { name: "qb", maps: ["b"] },
+      { name: "cho", maps: [] },
+    ];
+    const res = checkWorstCaseTextureMemoryByTier({
+      staticTextureBytes: 0,
+      packs,
+      monsterAtlases,
+    });
+    // a: 10 + 4 + 3 = 17; b: 10 + 5 + 1 = 16; cộng 2 (chưa gắn bản đồ) + 0,5 (không phải quái)
+    for (const t of ["low", "mid", "high", "ultra"]) {
+      expect(res.tiers[t].totalMb, t).toBe(19.5);
+      expect(res.tiers[t].mapId, t).toBe("a");
+    }
+  });
+
+  it("bảng `MONSTER_ATLAS_MAPS` khớp `MONSTER_ATLAS_PACKS` của client (lệch thì ngân sách tính sai bản đồ)", () => {
+    expect(MONSTER_ATLAS_MAPS).toEqual(
+      MONSTER_ATLAS_PACKS.map((p) => ({ name: p.name, maps: [...p.maps] })),
+    );
+    const src = fs.readFileSync(new URL("./check-perf-budget.mjs", import.meta.url), "utf8");
+    expect(src).toMatch(/monsterAtlases: MONSTER_ATLAS_MAPS,/);
   });
 
   it("nền bản đồ tự nhiên (mục 100) cộng vào ca xấu nhất cùng trang ghép ngoại hình", () => {
@@ -2358,7 +2421,7 @@ describe("checkCtFxMemory: kho hình chiêu trùm CT (#2987)", () => {
     }
   });
 
-  it("ca xấu nhất = `capByTier[bậc]` tờ LỚN NHẤT cộng lại (không hạ độ phân giải); bậc Thấp 0 tờ = 0 byte; trần mặc định khớp `static.ctFx` của perf-budget.json", () => {
+  it("ca xấu nhất = `capByTier[bậc]` tờ LỚN NHẤT cộng lại (không hạ độ phân giải); bậc Thấp 3 tờ rút gọn, mỗi tờ `lowMaxBytes`; trần mặc định khớp `static.ctFx` của perf-budget.json", () => {
     const dir = mk();
     try {
       // năm tờ cỡ khác nhau: 100x80x6, 200x100x8, 50x50x4, 120x90x5, 10x10x1
@@ -2380,7 +2443,7 @@ describe("checkCtFxMemory: kho hình chiêu trùm CT (#2987)", () => {
       const r = checkCtFxMemory(dir);
       expect(r.sheetCount).toBe(5);
       expect(r.bytesByTier).toEqual({
-        low: 0,
+        low: 3 * 256 * 1024,
         mid: bytes.slice(0, 4).reduce((a, b) => a + b, 0),
         high: bytes.reduce((a, b) => a + b, 0),
         ultra: bytes.reduce((a, b) => a + b, 0),
@@ -2389,11 +2452,11 @@ describe("checkCtFxMemory: kho hình chiêu trùm CT (#2987)", () => {
         low: bytes[0],
         mid: bytes[0]! + bytes[1]!,
       });
-      expect(DEFAULT_CT_FX_LIMITS.capByTier).toEqual({ low: 0, mid: 4, high: 12, ultra: 12 });
+      expect(DEFAULT_CT_FX_LIMITS.capByTier).toEqual({ low: 3, mid: 4, high: 12, ultra: 12 });
       const budget = JSON.parse(
         fs.readFileSync(path.resolve(__dirname, "../perf-budget.json"), "utf8"),
       );
-      expect(budget.static.ctFx.capByTier).toEqual(DEFAULT_CT_FX_LIMITS.capByTier);
+      expect(budget.static.ctFx).toMatchObject(DEFAULT_CT_FX_LIMITS);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

@@ -1,6 +1,6 @@
 /**
  * Lớp vẽ hình chiêu TRÙM CT-xx (#2987, CT lát 2): nối tin `bossCast` (+ `warn` đi kèm) với kho tờ CT (`ct-textures.ts`) và kế hoạch vẽ THUẦN (`ct-plan.ts`). Mỗi lần trùm vận chiêu có hình CT thì MỘT sprite (lấy từ pool)
- * hiện đúng lúc đòn nổ, đúng chỗ, đúng hướng, phát hết khung rồi trả pool. Hình CT chỉ THÊM phần trang trí lúc nổ: vùng báo `warn` của máy chủ không bị thay (CT bậc Thấp / giảm chuyển động / chưa nạp xong = vẫn chỉ có hình cũ).
+ * hiện đúng lúc đòn nổ, đúng chỗ, đúng hướng, phát hết khung rồi trả pool. Hình CT chỉ THÊM phần trang trí lúc nổ: vùng báo `warn` của máy chủ không bị thay (giảm chuyển động / chưa nạp xong = vẫn chỉ có hình cũ; bậc Thấp dùng bản rút gọn).
  *
  * Hình chiêu thật (loại, bán kính, giờ) lấy từ `info.hinh` của MANIFEST CT, KHÔNG từ `BOSS_BY_KIND`: gói client cắt trường chỉ-máy-chủ của `BOSSES` lúc dựng (xem `CtHinh`); `ct-layer.test.ts` canh tệp này không import `shared`.
  * Ghép `warn` với `bossCast` (K báo ở #2987: hai tin lọc người nhận RIÊNG, người ở mép tầm có thể nhận cái này mà không có cái kia) nên KHÔNG giả định tin kế tiếp là `warn` của chiêu: chỉ nhận một `warn` tròn cho chiêu
@@ -174,7 +174,7 @@ export class CtLayer {
     this.d.textures.prefetchBoss(boss);
   }
 
-  /** Trùm bắt đầu vận chiêu. Chiêu không có hình CT (hoặc bậc Thấp / giảm chuyển động) thì không làm gì. */
+  /** Trùm bắt đầu vận chiêu. Chiêu không có hình CT (hoặc giảm chuyển động) thì không làm gì. */
   onCast(a: CtCastArgs): void {
     if (!this.enabled()) return;
     if (!Number.isFinite(a.x + a.y + a.ms + a.shownMs)) return;
@@ -289,8 +289,9 @@ export class CtLayer {
         continue;
       }
       // chiêu rơi tại chỗ / vũng / dịch chuyển mà quá hạn ghép `warn` vẫn chưa có tâm: bỏ (không vẽ sai chỗ)
-      if (CAN_TAM.has(p.hinh.t) && !p.centre && now - p.castAt > CT_WARN_WINDOW_MS) {
-        this.drop("thieuWarn");
+      if (CAN_TAM.has(p.hinh.t) && !p.centre) {
+        if (now - p.castAt > CT_WARN_WINDOW_MS) this.drop("thieuWarn");
+        else keep.push(p); // `warn` tới ở khung sau `bossCast`: còn trong cửa sổ thì chờ, lập kế hoạch lúc này là mất hình
         continue;
       }
       const id = this.d.textures.idOf(p.boss, p.ability);
@@ -338,12 +339,13 @@ export class CtLayer {
   private spawn(p: Pending, plan: CtPlan, tex: CtTex): void {
     this.d.textures.pin(plan.id, plan.delayMs + plan.durationMs + CT_PIN_MARGIN_MS);
     const s = this.take(tex.key);
+    const scale = plan.scale * tex.phong; // bậc Thấp: tờ thu nhỏ, phóng lại cho đúng tầm
     const ground = MAT_DAT.has(p.hinh.t);
     const boss = this.d.anchor(p.by);
     s.setPosition(plan.x, plan.y)
       .setOrigin(plan.originX, plan.originY)
       .setRotation(plan.rotation)
-      .setScale(plan.flipX ? -plan.scale : plan.scale, uprightScale(plan.rotation, plan.scale))
+      .setScale(plan.flipX ? -scale : scale, uprightScale(plan.rotation, scale))
       .setDepth(ground ? CT_GROUND_DEPTH : overBoss(plan.y, boss))
       .setAlpha(1)
       .setVisible(false)
@@ -377,7 +379,7 @@ export class CtLayer {
     for (let i = this.active.length - 1; i >= 0; i--) {
       const it = this.active[i]!;
       if (it.by !== by) continue;
-      const chuaNo = now - it.start < it.plan.delayMs;
+      const chuaNo = now - it.start < it.plan.noMs;
       if (tatCa || chuaNo || it.channel) this.release(i);
     }
   }

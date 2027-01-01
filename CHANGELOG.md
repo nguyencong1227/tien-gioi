@@ -2,13 +2,82 @@
 
 Định dạng theo từng bản phát hành (thẻ `vX.Y.Z`). Số `#` là PR / issue trên GitHub.
 
-## [Chưa phát hành] — sau v0.7.5
+## [Chưa phát hành] — sau v0.7.7
 
 ### Người chơi
+
+- **Lạc Hà rộng gấp gần ba lần (J, QUYET_DINH_M3 mục 131, 132):** trấn và bãi cũ giữ nguyên chỗ; đi về phía đông và phía nam gặp năm khu mới: Vườn Đào Trăm Gốc, Hồ Sen Hạ Nguồn, Đồi Đá Vân Mộng, Cổ Miếu Hoang, Rừng Hoè Già. Mỗi khu có quái riêng (không có trùm) và một điểm dịch chuyển, mở khi đi tới gần.
+- **Hai chiêu trùm vẽ lại (M, mục 139, 144):** Bạch Sát Hổ Vương vồ ba lần, mỗi lần để lại ba vệt vuốt toạc; biển lửa của Tàn hồn Yêu Hoàng phun ra bầy thú lửa, để lại vết nứt cháy. Thời gian, tầm và vùng trúng không đổi.
+- **Quái và trùm Hàn Giao Lĩnh cử động đủ khung (M, #3434; người chơi CHƯA thấy vì bản đồ chưa mở cổng):** năm quái thường, năm trùm, mỗi loài 39 khung ở bậc Vừa trở lên; bậc Thấp giữ hình ít khung.
+- **Bản vẽ năm quái thường Mê Hạt Hoang (I, mục 134, 144; CHƯA vào game, chờ dữ liệu và bản đồ):** Độc Giác Trùng, Xương Rồng Tinh, Quỷ Diện Chu, Sa Giác Xà, Hủ Cốt Thứu (thẻ Q-89..93, đã duyệt), mỗi con 39 khung; loài của Tiên Giới, không theo nguồn.
+- **Mẫu đòn riêng cho Độc Giác Trùng (I, mục 139.3; thẻ DQ-11, chờ duyệt, CHƯA nối vào game):** hai tuyến dịch phụt ra, xoắn vào nhau khi bay, trúng thì khoét đất thành hố mép cháy sáng và phụt hơi; 22 khung, vẽ bằng mã.
+- **Máy cấu hình thấp thấy đúng con vật ở năm bản đồ yêu tộc (I, #3720):** 41 loài từng mượn hình con khác ở mức đồ hoạ Thấp (Kim Cương Viên hiện thành hổ...) nay có hình riêng; mức Vừa và Cao không đổi.
+- **Vệt đòn không còn bị cắt thẳng ở mép (I, góp ý của M):** tia vuốt của Cửu Vĩ Thiên Hồ, mảnh đá của Đại Thánh Viên, hơi sương của Thanh Lân Xà; dáng con vật giữ nguyên.
+
+### Công cụ & kiểm thử
+
+- **Test hợp đồng bảng GM: ca riêng cho lệnh gọi quái `spawn` (B, `server/src/rooms/WorldRoom.gm-bang.test.ts`, Refs #3707; lệnh của K, #3735):** mã quái lấy từ danh sách của bảng; mã lạ và khu an toàn bị từ chối (kiểm đúng lý do 'khu an toàn'), ngoài đất trống sinh đúng số quái của riêng GM (đếm từ sổ máy chủ, không tin chữ trả lời), và trần số con sống (15) chặn lệnh thứ ba. Năm đột biến (đổi tên op ở bộ dựng lệnh, máy chủ không sinh quái, bỏ `only`, bỏ trần số con, bỏ kiểm khu an toàn) đều làm test đỏ.
+
+## [0.7.7] — 02/01/2027
+
+Giao thức giữ nguyên **9** (`PROTOCOL_VERSION` 9 → 9, `MIN_PROTOCOL_VERSION` giữ nguyên 0; KHÔNG đổi `Dockerfile` / `docker-compose.yml` / `docker-compose.pg.yml`). Biến môi trường mới, tuỳ chọn: `GM_ACCOUNTS`.
+
+### Người vận hành
+
+- **Quyền GM để thử game (K, mục 141, #3706):** biến môi trường `GM_ACCOUNTS` (ID tài khoản, mặc định rỗng = tắt; chỉ khi `AUTH_MODE=account`). Lệnh `/gm` chỉ tác động lên chính nhân vật GM; nhân vật đã dùng GM không đưa được đồ, Linh thạch, tu vi hay thành tích sang người khác cho tới khi trả về bản chụp.
+
+### Người chơi
+
+- **Trận pháp của mình có chip "Thu" (B, #3709; chỉ khi bật `TRAN_PHAP`, mặc định tắt):** khi bạn có trận còn hạn, cột HUD trái hiện một dòng "Tụ Linh Trận, còn 9 phút" kèm nút "Thu" để thu trận về sớm (mất trận đang đặt, không hoàn trận bàn); hết hạn hoặc thu xong thì chip tự ẩn. Hình trận trên bản đồ là của M (#3670), B chỉ thêm chip.
+- **Chiêu của trùm có hình cả ở bậc đồ hoạ Thấp (mục 139):** trước đây bậc Thấp chỉ thấy vòng báo đòn; nay có hình nhỏ gọn hơn của đúng chiêu đó, cùng nhịp, cùng tầm với bậc cao.
+- **Linh thú đi theo chủ trên bản đồ (M, #3504; chỉ khi bật `LINH_THU`, mặc định tắt):** con đang chọn bám sau lưng khi đi, ra đứng cạnh khi dừng; thấy cả linh thú của người khác. Mười tám loài có hình, mỗi loài ba hướng; game chỉ tải hình loài đang thấy. Mười hai loài sau (LT-07..18) chờ dữ liệu nên chưa nuôi được.
+- **Thế cục có hình (M, #3495; chỉ khi bật `THE_CUC`, mặc định tắt):** sát khí quanh quái và bóng trăng máu trên hồ lúc huyết nguyệt, đèn lồng và hoa đăng lúc lễ hội, đài lửa và cờ báo ở cổng trấn trước thú triều; huy hiệu ở góc bản đồ nhỏ cho biết sự kiện gì, ở đâu, lúc nào.
+- **Trụ dịch chuyển trong bản đồ có hình (M, #3527; người chơi CHƯA thấy đổi vì chưa bản đồ nào đặt điểm):** trụ chưa mở, đã mở và đang dùng khác nhau rõ; Sơn Hà Đồ và bản đồ nhỏ có dấu riêng.
+- **Đồ hoạ bậc Vừa (M, #3508):** cổng, dấu nhiệm vụ và quầng đồ rơi dùng nửa số khung hình để nhường bộ nhớ cho hình đợt 5; tốc độ không đổi, chuyển động kém mượt hơn một chút.
+- **Chiêu trùm rơi tại chỗ không còn lúc mất hình (M, #3552):** chiêu nổ thành vòng, vũng độc và dịch chuyển đôi khi chỉ thấy vùng báo, không thấy hình chiêu; nay luôn hiện. Sát thương và vùng trúng không đổi.
+- **Hình hai giao con Hàn Giao Lĩnh (I, mục 132; chưa thấy trong game tới khi có dữ liệu và bản đồ):** Tiểu Hàn Giao, Thanh Lân Giao đã duyệt, đủ bộ nhiều khung và khung tĩnh. Hai gói khung tĩnh Hàn Giao được cắt lề, đỡ bộ nhớ ở mọi bậc đồ hoạ.
+- **Hàn Giao Lĩnh đăng ký ở máy chủ và công cụ (mục 121, 127, #3665; người chơi CHƯA thấy đổi):** bản đồ 192×168 có trạm Băng Ổ Trạm, vùng quái và chỗ năm trùm, nằm ở `CLOSED_MAPS`: chưa có cổng, chưa có phòng, client chưa tải dữ liệu.
+
+### Client
+
+- **Bảng nút GM để thử game (B, #3707, mục 141; chỉ hiện cho tài khoản GM, mặc định KHÔNG ai là GM nên người chơi chưa thấy đổi):** chip "GM · Bất tử TẮT / BẬT" trong cột HUD trái mở một bảng bấm được trên điện thoại dọc và ngang (hồi đầy, học hết chiêu, chụp lại / trả về bản chụp, đặt cảnh giới, Linh thạch, vật phẩm, ngoại trang, đi tới, bí cảnh và tháp, gọi quái / kỳ ngộ / chặn đường, nhiệm vụ). Lệnh đổi mạnh (đặt cảnh giới, trả về bản chụp) bấm hai lần. Client chỉ hiện bảng khi máy chủ gửi `gmState`; mã nằm ở chunk nạp theo nhu cầu `gm-panel-ui`, người thường không bao giờ tải. Quyền do máy chủ kiểm ở từng lệnh (#3705, #3721, #3723).
+- **Vùng giữ phím (`data-giu-phim`):** phần tử trong vùng này được tính là "đang gõ", nên gõ chữ trong ô chọn hay nhấn phím trên nút của bảng GM không kích phím tắt hay di chuyển của game (trước đây gõ `B` trong ô chọn mở Túi đồ). Chỉ bảng GM dùng; các bảng khác giữ hành vi cũ.
+
+### Công cụ & kiểm thử
+
+- **`e2e:gm-bang` (mới):** máy chủ Colyseus thật + Chrome; kiểm phiên thường không thấy bảng và không tải chunk GM, lệnh tới máy chủ đúng dạng, bố cục 360x640 / 320x568 / 915x412 (mọi điều khiển >= 40 px, không đè nút chiêu, nút Mục tiêu, cột HUD) và ca gõ `B` trong ô chọn không mở Túi đồ.
+- **Test hợp đồng bảng GM với máy chủ GM thật (B, `server/src/rooms/WorldRoom.gm-bang.test.ts`, #3707):** dựng máy chủ + tài khoản GM thật, dùng đúng bộ dựng lệnh và danh sách lựa chọn của bảng: `gmState` / `gmResult` thật qua bộ làm sạch, mọi loại lệnh (hồi đầy, bất tử, linh thạch, cảnh giới, vật phẩm, chiêu, ngoại trang, chuyển chỗ cùng bản đồ, nhiệm vụ, kỳ ngộ, phục kích, bí cảnh, tháp) được máy chủ hiểu; chuyển chỗ đổi vị trí thật. Đột biến ở bộ dựng lệnh của client và ở máy chủ đều làm test đỏ.
+
+### Client
+
+- **Lớp ô cắt mảnh bằng pool cho bản đồ rất lớn (B, bản thử, Refs #3724; sau cờ `?tilepool=1`, MẶC ĐỊNH TẮT, người chơi KHÔNG thấy đổi, chưa bản đồ nào dùng):** bản đồ > 192x168 ô dựng ba lớp ô bằng MỘT tilemap + MỘT tileset + 27 lớp 64x64 dùng lại (không bao giờ tạo / huỷ lớp khi chơi), nạp mảnh quanh camera rải nhiều khung (`gfx/map-pool/tile-window.ts`, `tile-pool.ts`; nối ở `WorldScene.buildTiledVisual` / `stepTilePool`). Đo Chrome + Phaser thật (`docs/DO_TILEPOOL_BAN_THU.md`): heap giữ cố định ~22 MB (cả bản đồ: 39 MB ở 288x252, 69 MB ở 384x336), dựng nhanh hơn 1,2-3,6 lần, khung đứng yên không đổi, bay ngang 440 px/giây không khung nào hở nền. Không cờ hoặc bản đồ nhỏ (mọi bản đồ hiện có): đường cũ, không đổi.
+
+### Công cụ & kiểm thử
+
+- **`server/scripts/do-tilepool.ts` (B):** đo trước / sau lớp ô cắt mảnh (đóng gói CHÍNH `TilePoolLayer` bằng esbuild, Chrome thật, CPU x1/4/6, mô phỏng bay 440 px/giây); test đơn vị `map-pool/*.test.ts` + `tile-pool-wiring.test.ts` (cờ tắt / bản đồ nhỏ giữ đường cũ), đột biến chứng minh đỏ.
+
+## [0.7.6] — 01/01/2027
+
+Giao thức giữ nguyên **9** (`PROTOCOL_VERSION` 9 → 9, `MIN_PROTOCOL_VERSION` giữ nguyên 0; KHÔNG đổi `Dockerfile` / `docker-compose.yml` / `docker-compose.pg.yml`). Đối chiếu `git diff v0.7.5..origin/main`.
+
+- **Cấu hình & hạ tầng (người vận hành):**
+  - **Sáu cờ tính năng MỚI trong `.env.production.example`** — `KY_NGO`, `DOAT_XA`, `THE_CUC`, `DONG_PHU`, `LINH_THU`, `TRAN_PHAP`, tất cả mặc định **TẮT**. (`WORLD_BOSS` KHÔNG mới: logic trùm thế giới `world-boss-config.ts` đã có từ v0.7.5, chỉ lần này mới thêm dòng cờ vào `.env.production.example`; `AMBUSH` / `BOSS_MOVES` cũng đã có từ trước, `BOSS_MOVES` ĐÃ bật trên bản chạy thật.) Bật cờ nào cũng cần sự đồng ý riêng của người dùng; chi tiết xem `docs/VAN_HANH.md` mục 14.
+  - **Từ #3661, bật cờ in log + cảnh báo lúc khởi động:** mỗi cờ Đợt 5 bật in một dòng `…: BẬT (CỜ)` (`grep <CỜ>` log theo tên cờ), gõ giá trị lạ in `[CẢNH BÁO] CỜ='…' không hợp lệ (dùng on hoặc off): đang TẮT`; `LINH_THU` bật mà `DONG_PHU` tắt có cảnh báo riêng.
+  - **State đồng bộ thêm một trường** (`server/src/schema.ts`): `Player.pet` (loài linh thú đang đi theo, mục 121 B4; chuỗi rỗng = không có) — chỉ là state đồng bộ, KHÔNG phải dữ liệu lưu.
+  - **Dữ liệu lưu thêm các trường tuỳ chọn** (`SavedPlayer`, `server/src/store.ts`): `kyNgo`, `thanThuc`, `dongPhu`, `linhThu`, `waypoints` (tất cả tuỳ chọn, không có thì coi như chưa có). Bản chạy PostgreSQL cất toàn bộ bản ghi vào `characters.data` (jsonb, `pg/game-store.ts`), bản tệp ghi vào `data/players/` — **cả hai KHÔNG cần migration** (diff SQL `v0.7.5..origin/main` rỗng; migration SQL chỉ gồm tài khoản `0001` + tông môn `0002`).
+- **Lưu ý triển khai & thứ tự khi nâng máy chủ (chỉ ghi điều kiểm được từ mã):**
+  1. **Bật cờ Đợt 5 từng cái một, có đồng ý người dùng:** mọi cờ mới mặc định TẮT; bật cờ nào người chơi mới thấy tính năng đó (kỳ ngộ / đoạt xá / thế cục / động phủ / linh thú / trận pháp / trùm thế giới).
+  2. **`LINH_THU` cần `DONG_PHU`:** thức ăn linh thú chỉ trồng ở Động phủ — bật `LINH_THU` mà tắt `DONG_PHU` thì ấp / trứng nở được nhưng KHÔNG nuôi lớn lên cấp 2–3 (khởi động cảnh báo).
+  3. **Bảng dữ liệu rỗng = bật cũng không chạy:** `DONG_PHU` / `LINH_THU` / `TRAN_PHAP` / `WORLD_BOSS` — xác nhận bảng đã có dữ liệu trước khi bật.
+
+### Người chơi
+- **Năm chiêu vẽ lại cho vừa vùng trúng (#3668):** hình chiêu HU-38, 48, 103, 104, 115 nay khớp chỗ chiêu thật sự chạm.
+- **Kỳ ngộ có thể để lại thương thế (mục 121 B1, 134; chỉ khi bật `KY_NGO`):** máy chủ đã hỗ trợ kết cục suy yếu (sát thương lên quái giảm 20%, tối đa 10 phút chơi). Chưa biến cố nào dùng; lô 2 sẽ dùng.
 - **Bảng Linh thú (mục 121 B4, #3599; chỉ khi bật `LINH_THU`, mặc định tắt):** nút "Linh thú" trong menu để ấp trứng, đón con đã nở, cho ăn và chọn con đi theo.
 - **Nguồn trứng linh thú (mục 121 B4, #3624; chỉ khi bật `LINH_THU`, mặc định tắt):** năm loài LT-01..05 đã có cách lấy — LT-01 Bạch Linh Hồ mua ở quầy Dược sư (trấn Lạc Hà) / Lái buôn (Hắc Phong Cốc) giá 300, rơi hiếm (~0,15%) từ Linh Thố; LT-02 Kim Mao Thử rơi hiếm (~0,1%) từ Hôi Lang; LT-03 Ngân Nguyệt Ấu Lang mua ở quầy Lái buôn (Hắc Phong Cốc) giá 2.000, rơi hiếm (~0,08%) từ Hôi Lang; LT-04 Bạch Văn Ấu Hổ rơi hiếm (~0,1%) từ Hắc Hổ (Trúc Cơ); LT-05 Thanh Ngọc Linh Xà rơi hiếm (~0,5%) từ Xích Mãng (trùm Trúc Cơ). **Năm trứng LT-01..05 bán được** cho NPC thu mua (từ 75 đến 3.750 Linh thạch); **LT-06 Bạch Hạc Linh chưa có nguồn** (chỉ kỳ ngộ / sự kiện, chưa làm), nên không bán được. Thức ăn (sâm / nấm chi đỏ) chỉ **trồng ở Động phủ**, nên **cần bật `DONG_PHU` cùng `LINH_THU`** mới nuôi lớn được thú (linh thú và Động phủ là hai cờ bật độc lập).
 - **Nhiệm vụ Tĩnh tọa dưỡng khí tách hai bước (mục 129, #3465):** bước 1 — ngồi đả tọa đủ ba mươi giây; thời gian ngồi **cộng dồn**, đứng dậy giữa chừng không mất phần đã ngồi (kể cả trong trấn). Bước 2 — đạt Luyện Khí tầng 3 bằng cách nào cũng được; đánh quái thường cũng tăng tu vi nên không bắt ngồi chờ. Khi đang theo dõi nhiệm vụ này, game dẫn trong màn hình: câu ngắn nhắc cách ngồi khi vừa vào bước đả tọa, làm nổi nút Đả tọa, đếm "Đả tọa n/30 giây" khi đang ngồi, nhắc "ngồi tiếp cho đủ 30 giây" khi cử động giữa chừng (không mất phần đã đếm), báo "đánh quái cũng tăng tu vi" khi xong bước 1, và nhắc cách lên tầng khi thanh tu vi đầy. Gợi ý không khoá màn hình; bỏ theo dõi nhiệm vụ thì tắt hết. Trong CÙNG một phiên chơi, đã ngồi xong ở kiếp trước thì sang kiếp mới KHÔNG nhắc lại; tải lại trang ở kiếp sau thì gợi ý hiện lại.
 - Vì đòn giờ trúng hơn: trùm thế giới Thiên Hàn Vương nhiều máu hơn (x42), Thính Pháp Viên Vương đánh đau hơn (vẫn cần đội 3-4 người), tầng tinh anh thấp của Vô Nhai Uyên thưởng 205 Linh thạch (trước 220).
+- **Hồi phục chậm lại từ Luyện Khí tầng 5 (mục 130):** trong trấn hồi 2 % khí huyết mỗi giây (trước 8 %), chỉ sau 10 giây không giao chiến; đả tọa 5 % khí huyết, 5 % linh lực, chỉ sau 8 giây. Màn hình ghi còn bao lâu nữa mới hồi.
 - **Đánh thường và Kiếm khí trúng đúng chỗ hình chạm (mục 128, #3458):** máy chủ xét theo thân đang thấy của quái thay vì một vòng nhỏ quanh tâm, tính từ đúng chỗ lưỡi / luồng mọc ra; thách đấu dùng chung cách xét cho cả hai bên. Chiêu nón, tia, toả, lao, quanh người, đặt đất, sét lan cũng xét theo thân; đạn bay, vùng bền và đòn quái sửa ở lát sau.
 - **Đạn của quái bay ngang đầu, ngang người là trúng (mục 128, #3458):** đi ngang né đạn phải ra hẳn khỏi thân nhân vật đang thấy.
 - **Vùng, bẫy, hào quang và tượng cũng tính theo thân quái đang thấy (mục 128, #3458).**
@@ -20,7 +89,9 @@
 - **Động phủ (mục 121 B3, #3561, #3583; chỉ khi bật `DONG_PHU`, mặc định tắt):** mở bằng nút **Động phủ** trên menu HUD khi đứng trong trấn (chưa có phòng để bước vào, chưa có NPC dẫn vào), trả một lần 5.000 Linh thạch (từ Trúc Cơ trở lên); bốn luống linh dược — mua hạt bằng Linh thạch rồi gieo, chín theo giờ thật **2 / 4 / 8 / 12 giờ**, mỗi luống thu **4 / 3 / 2 / 2** đồ, mỗi ngày thu tối đa 8 lần, thu vào túi; hồ sơ giữ qua kiếp. Hình phòng và NPC chưa vào game (ghi ở dưới); icon nút Động phủ và bốn linh dược đã có.
 - **Trận pháp (mục 121 B5, #3606, #3607, #3611; chỉ khi bật `TRAN_PHAP`, mặc định tắt):** nghề thứ ba — chế ba trận bàn ở Bàn phù (`lao_phu`), rồi đặt ngoài trấn (KHÔNG trong trấn, thách đấu, chặn đường, quá gần cổng); mỗi người một trận, hết hạn sau 10 phút, chỉ nằm trong bộ nhớ phòng (mất khi đóng / khởi động lại phòng). Ba loại: Tụ Linh Trận (tu vi nhận được +5%), Hộ Trận (giảm tối đa 10% sát thương từ quái), Khốn Trận (làm chậm quái tối đa 30%); chỉ **Khốn Trận** là không làm chậm được trùm, còn Hộ Trận và Tụ Linh vẫn tác dụng với trùm. Tụ Linh và Hộ Trận chỉ lợi cho chủ trận, đồng đội và đồng môn; Khốn Trận thì làm chậm quái thường cho mọi người đứng trong vùng. Trận bàn KHÔNG rơi / KHÔNG bán. Client chưa vẽ vòng trận (server đã gửi vị trí).
 - **Khung mở rộng bản đồ và điểm dịch chuyển trong bản đồ (mục 131, #3522, #3524, #3532, #3535; người chơi CHƯA thấy đổi):** khung sẵn cho khoảng 20 người — máy chủ sinh quái theo vùng mở rộng (`outerZones`) và đông theo số người (`crowdFactor`); tin `waypoint` dịch chuyển tới điểm đã mở trong cùng bản đồ (phải đứng ở điểm, không đang đánh); Sơn Hà Đồ vẽ theo vùng lõi + vùng quái thật và vẽ các điểm dịch chuyển. **Chưa bản đồ nào khai vùng lõi / điểm dịch chuyển nên hiện tại không có gì đổi**; mở Lạc Hà 160x160 và các bản đồ khác khi có dữ liệu cảnh quan.
+- **Thanh cuộn ba bảng Đợt 5 gọn trên nền tối (#3646):** trước đây dải thanh cuộn trắng loang trên nền tối ở bảng Động phủ, Linh thú và Kỳ ngộ; nay đổi màu thanh cuộn (rãnh trong suốt, tay kéo tương phản >= 3:1 với nền bảng) cùng màu với bảng Cài đặt. Chỉ thấy khi máy chủ bật Động phủ / Linh thú / Kỳ ngộ.
 
+- **Năm chiêu có hình mới vừa vùng trúng (N, #3458, QUYET_DINH_M3 mục 132.3):** Lôi Đình Nhất Miết, Huyền Băng Chỉ, Cửu Tiêu Thần Lôi, Thiên Lôi Cửu Giáng và Tử Trúc Phi Diệp; tia sét, tia băng nằm dọc đường đánh, bụi trúc thấp lại. Chỉ đổi hình, sát thương và tầm đánh giữ nguyên.
 - **Hiệu ứng đánh khớp tầm thật (N, #3458, QUYET_DINH_M3 mục 128):** đánh thường, kiếm khí và chiêu có hướng không còn vẽ xa hơn tầm đánh, rõ nhất khi đánh lên. Chiêu hình chuông, núi, bóng ma và vài chiêu nón, toả lớn cũng thu lại cho vừa tầm; tia, lao và đạn bay mảnh hơn, đúng bề ngang trúng đòn. Hơn hai mươi chiêu trước đây vẽ hụt (Sư Tử Hống, Liệt Diễm Chưởng...) nay vươn tới hết tầm. Sét giáng của Cửu Tiêu Thần Lôi, Thiên Lôi Cửu Giáng luôn đứng thẳng, bắn hướng nào cũng vậy.
 - **Đòn gần của trùm và quái vẽ tới đúng chỗ đánh trúng (N, #3458):** trước đây vệt đòn của trùm nằm gọn trong thân trùm trong khi người đứng ngoài vẫn mất máu; nay vệt vươn tới đúng tầm đánh của từng loài.
 - **Xem thử ngoại hình đúng dáng trong game (N, #3414):** khung xem thử ở tạo nhân vật, tủ ngoại trang, tiệm và Thợ Tóc dùng dáng đứng, đi mới thay cho dáng cũ.
@@ -29,13 +100,8 @@
 - **Tên mục tiêu gọn hơn (M, QUYET_DINH_M3 mục 124, 125):** trên đầu mục tiêu chỉ còn tên, bỏ phần trăm máu; đang nhắm ai thì luôn thấy thanh máu của họ, kể cả khi đầy. Quái tinh anh bỏ dòng chữ "★ … tinh anh"; nhận ra bằng vòng sáng dưới chân (viền đậm hơn, rõ trên mọi nền đất) và thanh máu cam.
 - **Bản vẽ năm trùm Hàn Giao Lĩnh (M, #3434; đã duyệt, hiện trong game khi bản đồ có dữ liệu):** Ngư Nhân Thống Lĩnh, Trấn Uyên Giao, Hải Ca Ngư Cơ, Phúc Hải Giao, Giao Thủ Mộ (tên A chốt, mục 121 #3478), mỗi trùm 39 khung; ảnh mẫu ở `docs/screenshots/han-giao/`.
 - **Gói khung tĩnh cho mười loài Hàn Giao Lĩnh (I, #3478; chưa thấy trong game tới khi có dữ liệu và bản đồ):** năm quái thường và năm trùm đã duyệt có đủ khung đi, đánh, trúng đòn, gục, dùng khi bộ nhiều khung chưa tải xong.
-- **Bản vẽ quái mới Độc Giác Trùng cho Mê Hạt Hoang (I, mục 134; thẻ Q-89, chờ duyệt, CHƯA vào game):** bọ cánh cứng sa mạc vỏ xanh đen, sừng xương chẻ đôi, bật cánh phun độc vòng qua lưng; 39 khung, loài của Tiên Giới, không theo nguồn.
-- **Bản vẽ quái mới Xương Rồng Tinh cho Mê Hạt Hoang (I, mục 134; thẻ Q-90, chờ duyệt, CHƯA vào game):** cây xương rồng thành tinh có hoa đỏ trên đỉnh, chân rễ bện, quật tay gai, nở hoa phóng gai độc quanh mình; 39 khung, loài của Tiên Giới, không theo nguồn.
-- **Bản vẽ quái mới Quỷ Diện Chu cho Mê Hạt Hoang (I, mục 134; thẻ Q-91, chờ duyệt, CHƯA vào game):** nhện sa mạc chân dài, bụng đỏ sẫm có vằn trắng hình mặt quỷ, chồm bổ hai chân trước, cong bụng phóng lưới tơ; 39 khung, loài của Tiên Giới, không theo nguồn.
-- **Bản vẽ quái mới Sa Giác Xà cho Mê Hạt Hoang (I, mục 134; thẻ Q-92, chờ duyệt, CHƯA vào game):** rắn sừng sa mạc nâu đen hoa vàng cam, đuôi lục lạc xương, vùi mình dưới cát rồi bật lên đớp; 39 khung, loài của Tiên Giới, không theo nguồn.
-- **Bản vẽ quái mới Hủ Cốt Thứu cho Mê Hạt Hoang (I, mục 134; thẻ Q-93, chờ duyệt, CHƯA vào game):** kền kền lưng gù cánh rách, cổ trụi, mặt sọ xương nhỏ dãi độc, phóng mỏ mổ, quạt cánh dựng cuộn cát độc; con thường thứ năm của vùng; 39 khung, loài của Tiên Giới, không theo nguồn.
-- **Mẫu đòn riêng cho Độc Giác Trùng (I, mục 139.3; thẻ DQ-11, chờ duyệt, CHƯA nối vào game):** hai tuyến dịch phụt ra, xoắn vào nhau khi bay, trúng thì khoét đất thành hố mép cháy sáng và phụt hơi; 22 khung, vẽ bằng mã.
-- **Bản vẽ bảy quái thường Hàn Giao Lĩnh (I, #3440; CHƯA vào game):** Hàn Sơn Quỷ, Cổ Ấn Linh, Trấn Môn Thạch Tướng, Bối Sơn Quy, Liệt Không Ưng đã duyệt (mục 127), hình đã vào bộ quái nhiều khung, chờ bản đồ; Tiểu Hàn Giao, Thanh Lân Giao đã duyệt (mục 132), hình và gói khung tĩnh đã nối, chờ dữ liệu. Mỗi con 39 khung; ảnh mẫu ở `docs/screenshots/han-giao/`.
+- **Thẻ trùm Hàn Giao Lĩnh (M, #3434; chưa thấy trong game tới khi mở bản đồ):** năm trùm có ảnh đại diện ở đầu thanh máu như các trùm khác.
+- **Bản vẽ bảy quái thường Hàn Giao Lĩnh (I, #3440; CHƯA vào game):** Hàn Sơn Quỷ, Cổ Ấn Linh, Trấn Môn Thạch Tướng, Bối Sơn Quy, Liệt Không Ưng đã duyệt (mục 127), hình đã vào bộ quái nhiều khung, chờ dữ liệu và bản đồ; Tiểu Hàn Giao, Thanh Lân Giao chờ duyệt. Mỗi con 39 khung; ảnh mẫu ở `docs/screenshots/han-giao/`.
 - **Liên Châu đã được tháo xích (J, #3538; mục 121; chờ duyệt, CHƯA vào game):** dáng thứ hai của giao nhân ở trại Hàn Giao Lĩnh (thẻ NPC-73, NPC-73-DT), dùng sau khi người chơi mở xiềng: không còn cọc và cùm tay, đứng thở và dâng châu tạ ơn, mỗi động tác 8 khung.
 - **Ba icon vật phẩm nhiệm vụ Hàn Giao Lĩnh (J, #3538; mục 121; chờ duyệt, CHƯA vào game):** Mảnh bia mộ rồng, Ngọc lam lệ, Vảy giao non (tên tạm; thẻ VP-274..276).
 - **Icon nút Động phủ (I, mục 121 B3):** nút Động phủ trên menu dùng hình núi có cửa hang, cùng nét với các nút khác, thay cho hình lá. Chỉ thấy khi máy chủ bật Động phủ.

@@ -185,14 +185,14 @@ describe("Xà tộc tự làm: khung chung (Q-55..60)", () => {
         ).toBe(true);
     },
   );
-  // gói `atlas-mot_*` là bản NHIỀU KHUNG đã duyệt (#2824), canh ở `dong-goi.test.ts`; bản hai nhịp (T) thì chưa
+  // gói `atlas-mot_*` là bản NHIỀU KHUNG đã duyệt (#2824), canh ở `dong-goi.test.ts`; `atlas-thap_*` lấy khung từ chính bản đó, canh ở `mon-low-packs.test.ts` (#3720); bản hai nhịp (T) thì chưa
   it("bản hai nhịp CHƯA vào game: ngoài gói nhiều khung, không atlas nào có khung riêng của sáu loài", () => {
     const packs = url("../public/packs/");
     const tep = [
       url("../public/assets/atlas.json"),
       ...fs
         .readdirSync(packs)
-        .filter((d) => !d.startsWith("atlas-mot_"))
+        .filter((d) => !/^atlas-(mot|thap)_/.test(d))
         .map((d) => path.join(packs, d, "atlas.json")),
     ].filter((f) => fs.existsSync(f));
     for (const f of tep) {
