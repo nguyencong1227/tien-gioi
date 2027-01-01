@@ -59,6 +59,7 @@ const DASH_STEP = 16;
 export function bossCanTarget(w: World, sid: string, p: Player, only?: string): boolean {
   if (only !== undefined && sid !== only) return false; // trùm riêng (GM gọi)
   if (p.dead) return false;
+  if (p.fly) return false; // đang bay: chưa nhắm, chưa hút (đòn vùng đánh rớt làm ở lát sau)
   if (w.ghosts.size > 0 && w.ghosts.has(sid)) return false;
   if (isShielded(w, sid)) return false;
   if (w.duels.active && w.duels.has(sid)) return false;

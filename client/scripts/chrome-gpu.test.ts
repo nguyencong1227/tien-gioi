@@ -4,7 +4,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import WebSocket from "ws";
-import { detectGpu, getChromeGpuFlags, WEBGL_RENDERER_EXPR } from "./chrome-gpu.mjs";
+import {
+  detectGpu,
+  getChromeGpuFlags,
+  LOW_VRAM_MIB,
+  machineGpuFault,
+  probeNvidiaDriver,
+  WEBGL_RENDERER_EXPR,
+} from "./chrome-gpu.mjs";
 import { freePort } from "./free-port.mjs";
 import { writeExecutable } from "../../tools/test/write-executable";
 
@@ -154,10 +161,50 @@ exit 3
     }
   });
 
-  it("Khởi động Chrome headless thật: kiểm chứng chuỗi WEBGL renderer", async () => {
+  it("probeNvidiaDriver: phân biệt driver tốt, driver hỏng và không có nvidia-smi", () => {
+    const stubDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-stub-nvidia-smi-"));
+    const stub = (body: string) =>
+      writeExecutable(path.join(stubDir, "nvidia-smi"), `#!/bin/sh\n${body}\n`);
+    // Chỉ đổi PATH quanh lúc hỏi: writeExecutable cũng cần PATH thật để ghi tệp
+    const probe = () => {
+      const origPath = process.env.PATH;
+      process.env.PATH = stubDir;
+      try {
+        return probeNvidiaDriver();
+      } finally {
+        process.env.PATH = origPath;
+      }
+    };
+    try {
+      expect(probe().state).toBe("unknown");
+
+      stub('echo "620.85.02, 256 MiB"');
+      expect(probe()).toEqual({ state: "ok", detail: "620.85.02, 256 MiB" });
+
+      // Lỗi khi thư viện đã nâng mà máy chưa khởi động lại
+      stub('echo "Failed to initialize NVML: Driver/library version mismatch"; exit 18');
+      expect(probe()).toEqual({
+        state: "broken",
+        detail: "Failed to initialize NVML: Driver/library version mismatch",
+      });
+    } finally {
+      fs.rmSync(stubDir, { recursive: true, force: true });
+    }
+  });
+
+  it("machineGpuFault: chỉ đổ cho máy khi driver hỏng hoặc VRAM gần cạn", () => {
+    const ok = (mib: number) => ({ state: "ok", detail: `620.85.02, ${mib} MiB` });
+    expect(machineGpuFault({ state: "broken", detail: "mismatch" })).toContain("mismatch");
+    expect(machineGpuFault(ok(LOW_VRAM_MIB - 1))).toContain(`${LOW_VRAM_MIB - 1} MiB`);
+    expect(machineGpuFault(ok(LOW_VRAM_MIB))).toBeNull();
+    expect(machineGpuFault({ state: "ok", detail: "chữ lạ" })).toBeNull();
+    expect(machineGpuFault({ state: "unknown", detail: "ENOENT" })).toBeNull();
+  });
+
+  it("Khởi động Chrome headless thật: kiểm chứng chuỗi WEBGL renderer", async (ctx) => {
     // Trên GitHub Actions CI: vitest chỉ kiểm tra logic cờ và fallback, tránh khởi động Chrome thật trong luồng song song
     if (process.env.CI) {
-      return;
+      ctx.skip("CI: không khởi động Chrome thật trong vitest");
     }
 
     const gpuInfo = detectGpu();
@@ -212,13 +259,20 @@ exit 3
         ws.once("error", reject);
       });
 
+      const RENDER_WAIT_MS = 6_000;
       let reqId = 1;
+      // Hết VRAM thì Chrome có thể không bao giờ trả lời: có hạn chờ để còn chẩn đoán, đừng để cả ca hết giờ
       const evaluate = (expression: string) =>
         new Promise<any>((resolve, reject) => {
           const id = reqId++;
+          const timer = setTimeout(() => {
+            ws.off("message", handler);
+            resolve({ ok: false, error: "Chrome không trả lời" });
+          }, RENDER_WAIT_MS);
           const handler = (data: WebSocket.RawData) => {
             const msg = JSON.parse(data.toString());
             if (msg.id === id) {
+              clearTimeout(timer);
               ws.off("message", handler);
               if (msg.error) reject(new Error(msg.error.message));
               else resolve(msg.result?.result?.value);
@@ -239,7 +293,6 @@ exit 3
       // đỏ giả. Nên quét nhiều lần cho tới khi thấy NVIDIA (xác nhận GPU thật) hoặc hết
       // ngân sách (lúc đó tin vào giá trị cuối — fallback phần mềm thật). KHÔNG nới lỏng
       // yêu cầu NVIDIA-không-SwiftShader: các expect bên dưới vẫn bắt buộc.
-      const RENDER_WAIT_MS = 6_000;
       const RENDER_POLL_MS = 250;
       let webgl: { ok: boolean; unmaskedRenderer?: string | null } = {
         ok: false,
@@ -261,6 +314,20 @@ exit 3
         webgl = await evaluate(WEBGL_RENDERER_EXPR);
       }
 
+      ws.close();
+
+      if (gpuInfo.hasGpu && !/NVIDIA|GeForce/i.test(webgl.unmaskedRenderer ?? "")) {
+        // Có tệp thiết bị mà Chrome không dùng card NVIDIA: do máy (driver hỏng) hay do mã (cờ sai)?
+        const driver = probeNvidiaDriver();
+        const seen = `Chrome vẽ bằng ${webgl.unmaskedRenderer ?? "(không có WebGL)"}`;
+        const fault = machineGpuFault(driver);
+        if (fault) ctx.skip(`${fault}. ${seen}`);
+        expect.fail(
+          `${seen} thay vì card NVIDIA; nvidia-smi: ${driver.state} (${driver.detail}). ` +
+            "Máy vẫn tốt thì xem cờ ở getChromeGpuFlags.",
+        );
+      }
+
       expect(webgl.ok).toBe(true);
 
       if (gpuInfo.hasGpu) {
@@ -272,8 +339,6 @@ exit 3
         // Trên CI hoặc khi không có GPU: tự động lùi về phần mềm an toàn
         expect(webgl.unmaskedRenderer).toMatch(/SwiftShader|llvmpipe|software/i);
       }
-
-      ws.close();
     } finally {
       chrome.kill();
       try {
@@ -282,5 +347,5 @@ exit 3
         // bỏ qua
       }
     }
-  }, 25000);
+  }, 40000);
 });

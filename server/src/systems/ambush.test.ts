@@ -553,6 +553,25 @@ describe("quãng đi THẬT (trackAmbushWalk)", () => {
     }
   }
 
+  it("ngự kiếm: tính nửa quãng; trúng thì đáp rồi mới mở hộp thoại", () => {
+    const s = setup();
+    trackAmbushWalk(s.w, s.sid, s.p, s.c); // đặt mốc
+    s.p.fly = true;
+    walk(s, 200);
+    expect(s.c.ambush!.walked).toBeCloseTo(100, 5);
+    // chỗ dưới chân không đáp được thì giữ quãng, chưa tung
+    s.c.ambush!.walked = AMBUSH_STRIDE_PX - 3;
+    const blocked = s.w.map.circleBlocked.bind(s.w.map);
+    s.w.map.circleBlocked = () => true;
+    walk(s, 20);
+    expect(s.c.ambush!.offer).toBeUndefined();
+    expect(s.p.fly).toBe(true);
+    s.w.map.circleBlocked = blocked;
+    walk(s, 10);
+    expect(s.c.ambush!.offer).toBeDefined();
+    expect(s.p.fly).toBe(false);
+  });
+
   it("chỉ cộng quãng thật (px); tung đúng MỘT lần mỗi AMBUSH_STRIDE_PX", () => {
     const s = setup({ rolls: [0.99, 0.99, 0.99, 0.99, 0.99, 0.99] });
     trackAmbushWalk(s.w, s.sid, s.p, s.c); // mốc đầu

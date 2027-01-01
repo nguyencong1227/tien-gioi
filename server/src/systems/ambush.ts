@@ -12,6 +12,8 @@
 //  - BỎ CHẠY: trừ (ví hoặc tu vi) -> LƯU hồ sơ -> mới đóng; lưu hỏng thì giữ hộp thoại, lần thử lại chỉ LƯU (không trừ hai lần). Chỉ được MẤT, không bao giờ tăng.
 //  - Tung xúc xắc dùng `AmbushRuntime.random` tiêm vào: KHÔNG `Math.random` trong luồng tick (bench có hạt giống không đổi khi tính năng tắt: `World.ambush === null`).
 import {
+  PLAYER_RADIUS,
+  canLandAt,
   AMBUSH_CALM_MS,
   AMBUSH_COOLDOWN_MS,
   AMBUSH_DAY_CAP,
@@ -506,11 +508,16 @@ export function trackAmbushWalk(w: World, sid: string, p: Player, c: PlayerCtrl)
   const d = Math.hypot(p.x - lx, p.y - ly);
   if (d === 0 || d > AMBUSH_TELEPORT_PX) return;
   if (w.map.inSafe(p.x, p.y)) return; // trong trấn / khu an toàn: không tính quãng đi
-  a.walked += d;
+  // bay tính NỬA quãng (nhanh gấp đôi nên tần suất theo phút như đi bộ); chỗ không đáp được thì chưa tung
+  a.walked += p.fly ? d / 2 : d;
   if (a.walked < AMBUSH_STRIDE_PX) return;
+  if (p.fly && !canLandAt(w.map, p.x, p.y, PLAYER_RADIUS)) return; // giữ quãng, tung khi bay tới chỗ đáp được
   a.walked -= AMBUSH_STRIDE_PX;
   if (a.walked > AMBUSH_STRIDE_PX) a.walked = 0; // không để dành hai lần liền
-  rollAmbush(w, sid, p, c);
+  if (rollAmbush(w, sid, p, c) && p.fly) {
+    p.fly = false; // trúng thì đáp rồi mới hiện hộp thoại
+    c.flyLast = undefined;
+  }
 }
 
 /** Tung MỘT lần: trúng xác suất theo độ nguy hiểm, đủ điều kiện, có cảnh + bầy hợp thì mở hộp thoại. Trả `true` nếu đã mở. Đưa vào hàm riêng để test tung trực tiếp. */

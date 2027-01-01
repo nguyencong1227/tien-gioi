@@ -120,6 +120,16 @@ describe("lệnh GM đổi nhân vật", () => {
     expect(travels).toEqual([]);
   });
 
+  it("goto khi đang ngự kiếm: tới nơi thì đứng đất (đích có thể là trấn, không đáp được)", async () => {
+    const { w, p, c, run } = setup();
+    p.fly = true;
+    c.flyAt = 1;
+    const npc = npcsOfMap(w.map.def.id)[0]!;
+    await run({ op: "goto", mapId: w.map.def.id, at: { kind: "npc", id: npc.id } });
+    expect(p.fly).toBe(false);
+    expect(c.flyAt).toBeUndefined();
+  });
+
   it("goto bản đồ khác đi qua travel; bản đồ lạ, NPC bản đồ khác thì từ chối và không đánh dấu", async () => {
     const { w, c, last, run, travels } = setup();
     const other = MAPS.find((m) => m.id !== w.map.def.id)!;
