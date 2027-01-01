@@ -2,7 +2,7 @@
 
 Định dạng theo từng bản phát hành (thẻ `vX.Y.Z`). Số `#` là PR / issue trên GitHub.
 
-## [Chưa phát hành] — sau v0.7.5
+## [0.7.6] — 01/01/2027
 
 Giao thức giữ nguyên **9** (`PROTOCOL_VERSION` 9 → 9, `MIN_PROTOCOL_VERSION` giữ nguyên 0; KHÔNG đổi `Dockerfile` / `docker-compose.yml` / `docker-compose.pg.yml`). Đối chiếu `git diff v0.7.5..origin/main`.
 
@@ -17,10 +17,13 @@ Giao thức giữ nguyên **9** (`PROTOCOL_VERSION` 9 → 9, `MIN_PROTOCOL_VERSI
   3. **Bảng dữ liệu rỗng = bật cũng không chạy:** `DONG_PHU` / `LINH_THU` / `TRAN_PHAP` / `WORLD_BOSS` — xác nhận bảng đã có dữ liệu trước khi bật.
 
 ### Người chơi
+- **Năm chiêu vẽ lại cho vừa vùng trúng (#3668):** hình chiêu HU-38, 48, 103, 104, 115 nay khớp chỗ chiêu thật sự chạm.
+- **Kỳ ngộ có thể để lại thương thế (mục 121 B1, 134; chỉ khi bật `KY_NGO`):** máy chủ đã hỗ trợ kết cục suy yếu (sát thương lên quái giảm 20%, tối đa 10 phút chơi). Chưa biến cố nào dùng; lô 2 sẽ dùng.
 - **Bảng Linh thú (mục 121 B4, #3599; chỉ khi bật `LINH_THU`, mặc định tắt):** nút "Linh thú" trong menu để ấp trứng, đón con đã nở, cho ăn và chọn con đi theo.
 - **Nguồn trứng linh thú (mục 121 B4, #3624; chỉ khi bật `LINH_THU`, mặc định tắt):** năm loài LT-01..05 đã có cách lấy — LT-01 Bạch Linh Hồ mua ở quầy Dược sư (trấn Lạc Hà) / Lái buôn (Hắc Phong Cốc) giá 300, rơi hiếm (~0,15%) từ Linh Thố; LT-02 Kim Mao Thử rơi hiếm (~0,1%) từ Hôi Lang; LT-03 Ngân Nguyệt Ấu Lang mua ở quầy Lái buôn (Hắc Phong Cốc) giá 2.000, rơi hiếm (~0,08%) từ Hôi Lang; LT-04 Bạch Văn Ấu Hổ rơi hiếm (~0,1%) từ Hắc Hổ (Trúc Cơ); LT-05 Thanh Ngọc Linh Xà rơi hiếm (~0,5%) từ Xích Mãng (trùm Trúc Cơ). **Năm trứng LT-01..05 bán được** cho NPC thu mua (từ 75 đến 3.750 Linh thạch); **LT-06 Bạch Hạc Linh chưa có nguồn** (chỉ kỳ ngộ / sự kiện, chưa làm), nên không bán được. Thức ăn (sâm / nấm chi đỏ) chỉ **trồng ở Động phủ**, nên **cần bật `DONG_PHU` cùng `LINH_THU`** mới nuôi lớn được thú (linh thú và Động phủ là hai cờ bật độc lập).
 - **Nhiệm vụ Tĩnh tọa dưỡng khí tách hai bước (mục 129, #3465):** bước 1 — ngồi đả tọa đủ ba mươi giây; thời gian ngồi **cộng dồn**, đứng dậy giữa chừng không mất phần đã ngồi (kể cả trong trấn). Bước 2 — đạt Luyện Khí tầng 3 bằng cách nào cũng được; đánh quái thường cũng tăng tu vi nên không bắt ngồi chờ. Khi đang theo dõi nhiệm vụ này, game dẫn trong màn hình: câu ngắn nhắc cách ngồi khi vừa vào bước đả tọa, làm nổi nút Đả tọa, đếm "Đả tọa n/30 giây" khi đang ngồi, nhắc "ngồi tiếp cho đủ 30 giây" khi cử động giữa chừng (không mất phần đã đếm), báo "đánh quái cũng tăng tu vi" khi xong bước 1, và nhắc cách lên tầng khi thanh tu vi đầy. Gợi ý không khoá màn hình; bỏ theo dõi nhiệm vụ thì tắt hết. Trong CÙNG một phiên chơi, đã ngồi xong ở kiếp trước thì sang kiếp mới KHÔNG nhắc lại; tải lại trang ở kiếp sau thì gợi ý hiện lại.
 - Vì đòn giờ trúng hơn: trùm thế giới Thiên Hàn Vương nhiều máu hơn (x42), Thính Pháp Viên Vương đánh đau hơn (vẫn cần đội 3-4 người), tầng tinh anh thấp của Vô Nhai Uyên thưởng 205 Linh thạch (trước 220).
+- **Hồi phục chậm lại từ Luyện Khí tầng 5 (mục 130):** trong trấn hồi 2 % khí huyết mỗi giây (trước 8 %), chỉ sau 10 giây không giao chiến; đả tọa 5 % khí huyết, 5 % linh lực, chỉ sau 8 giây. Màn hình ghi còn bao lâu nữa mới hồi.
 - **Đánh thường và Kiếm khí trúng đúng chỗ hình chạm (mục 128, #3458):** máy chủ xét theo thân đang thấy của quái thay vì một vòng nhỏ quanh tâm, tính từ đúng chỗ lưỡi / luồng mọc ra; thách đấu dùng chung cách xét cho cả hai bên. Chiêu nón, tia, toả, lao, quanh người, đặt đất, sét lan cũng xét theo thân; đạn bay, vùng bền và đòn quái sửa ở lát sau.
 - **Đạn của quái bay ngang đầu, ngang người là trúng (mục 128, #3458):** đi ngang né đạn phải ra hẳn khỏi thân nhân vật đang thấy.
 - **Vùng, bẫy, hào quang và tượng cũng tính theo thân quái đang thấy (mục 128, #3458).**

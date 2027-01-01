@@ -347,6 +347,11 @@ export function duelHit(w: World, attacker: string, target: string, mult: number
   const guard = equipBonus(pt, pt.realm).guard;
   const dmg = guard > 0 ? Math.max(1, Math.round(raw * (1 - guard / 100))) : raw;
   pt.hp = Math.max(0, pt.hp - dmg);
+  // giao chiến (mục 130): cả hai bên phải ngừng một lúc mới hồi chậm trở lại
+  for (const sid of [attacker, target]) {
+    const c = w.ctrl.get(sid);
+    if (c) c.lastDealtAt = w.now;
+  }
   w.events.dmg({ target, amount: dmg, x: pt.x, y: pt.y - 20, crit, toPlayer: true });
   if (pt.hp <= 0) endDuel(w, d, attacker, "ko");
   return true;

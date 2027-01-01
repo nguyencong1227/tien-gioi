@@ -35,7 +35,7 @@ export const SLOW_RECOVERY = {
   townHpPct: 0.02,
   townCalmMs: 10_000,
   /** Đả tọa: tỉ lệ khí huyết / linh lực mỗi giây, chỉ sau `meditateCalmMs` không giao chiến (trước đó vẫn ngồi và tích tu vi) */
-  meditateHpPct: 0.03,
+  meditateHpPct: 0.05,
   meditateMpPct: 0.05,
   meditateCalmMs: 8_000,
 } as const;
