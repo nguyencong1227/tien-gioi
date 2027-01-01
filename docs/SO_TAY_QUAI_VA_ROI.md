@@ -326,8 +326,8 @@
 | **Trứng Bạch Linh Hồ** | `trung_bach_linh_ho` | Nguyên liệu | Linh phẩm | Linh Thố 0,15% |
 | **Trứng Kim Mao Thử** | `trung_kim_mao_thu` | Nguyên liệu | Linh phẩm | Hôi Lang 0,1% |
 | **Trứng Ngân Nguyệt Lang** | `trung_ngan_nguyet_au_lang` | Nguyên liệu | Linh phẩm | Hôi Lang 0,08% |
-| **Trứng Bạch Văn Hổ** | `trung_bach_van_au_ho` | Nguyên liệu | Linh phẩm | Hắc Hổ 0,04% |
-| **Trứng Thanh Ngọc Linh Xà** | `trung_thanh_ngoc_linh_xa` | Nguyên liệu | Linh phẩm | Xích Mãng 0,02% |
+| **Trứng Bạch Văn Hổ** | `trung_bach_van_au_ho` | Nguyên liệu | Linh phẩm | Hắc Hổ 0,1% |
+| **Trứng Thanh Ngọc Linh Xà** | `trung_thanh_ngoc_linh_xa` | Nguyên liệu | Linh phẩm | Xích Mãng 0,5% |
 
 ## Mục 3 — Sách chiêu rơi từ đâu, và soát luật bậc quái
 

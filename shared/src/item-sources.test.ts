@@ -263,8 +263,11 @@ describe("itemSourceViolations: bắt đủ 4 lớp lỗi (dữ liệu giả)", 
 describe("trứng linh thú (mục 121 B4): nguồn rơi / bán + được cơ chế ấp tiêu thụ", () => {
   // Trứng → cảnh giới mong muốn (theo `docs/LINH_THU_MO_PHONG.md` mục 2) + nguồn rơi / bán kỳ vọng.
   // Cảnh giới quái = `MONSTER_REALM`; luật: quái rơi trứng phải có bậc trong [trứng_bậc, trứng_bậc + 1] (giống book-drop-realm).
-  const TRUNG_NGUON: Record<string, { realm: number; drops: readonly string[]; shops: readonly string[] }> = {
-    trung_bach_linh_ho: { realm: 0, drops: ["tho"], shops: ["lai_buon"] }, // LT-01 Phàm Nhân -> quái bậc thấp nhất + quầy lái buôn (KHÔNG bán ở quầy trấn: client ẩn trứng khi cờ LINH_THU tắt)
+  const TRUNG_NGUON: Record<
+    string,
+    { realm: number; drops: readonly string[]; shops: readonly string[] }
+  > = {
+    trung_bach_linh_ho: { realm: 0, drops: ["tho"], shops: ["duoc_su", "lai_buon"] }, // LT-01 Phàm Nhân -> quái bậc thấp nhất + quầy trấn Lạc Hà (duoc_su, người mới tiếp cận ngay) lẫn quầy lái buôn (lai_buon, Hắc Phong Cốc)
     trung_kim_mao_thu: { realm: 1, drops: ["lang"], shops: [] }, // LT-02 Luyện Khí, chỉ rơi
     trung_ngan_nguyet_au_lang: { realm: 1, drops: ["lang"], shops: ["lai_buon"] }, // LT-03 Luyện Khí + quầy lái buôn
     trung_bach_van_au_ho: { realm: 2, drops: ["ho"], shops: [] }, // LT-04 Trúc Cơ (hiếm)
@@ -290,10 +293,7 @@ describe("trứng linh thú (mục 121 B4): nguồn rơi / bán + được cơ c
       // bán: quầy kỳ vọng đều bán trứng này
       for (const npc of exp.shops) {
         const shop = SHOPS.find((s) => s.npcId === npc);
-        expect(
-          shop?.itemIds.includes(eggId),
-          `Quầy ${npc} phải bán trứng ${eggId}`,
-        ).toBe(true);
+        expect(shop?.itemIds.includes(eggId), `Quầy ${npc} phải bán trứng ${eggId}`).toBe(true);
       }
       // có ít nhất MỘT nguồn vào (rơi hoặc bán)
       expect(

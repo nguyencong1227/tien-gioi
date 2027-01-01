@@ -147,8 +147,8 @@ export function ambushHuntExpPerMin(step: unknown): number {
  * `chan-duong.test.ts` buộc bảng này khớp bản sinh, đổi số liệu quái / đồ làm lệch thì test đỏ và in ra bảng đúng để dán lại. CD6b chốt (comment #1066 7078639156).
  */
 export const AMBUSH_HUNT_COIN_PER_MIN: readonly number[] = [
-  19, 26, 28, 29, 32, 33, 51, 65, 70, 75, 86, 90, 93, 266, 276, 283, 292, 296, 299, 305, 307, 309,
-  311, 312, 313, 315, 315, 316, 317, 317, 317, 318, 318, 318,
+  19, 26, 28, 29, 32, 33, 53, 67, 72, 78, 90, 93, 97, 276, 286, 294, 303, 307, 310, 317, 318, 320,
+  323, 324, 325, 327, 327, 328, 328, 329, 329, 330, 330, 330,
 ];
 
 /** Linh thạch / phút săn ở bậc `step` (kẹp vào bảng: bậc ngoài bảng lấy bậc gần nhất; không phải số hữu hạn -> bậc 0). Thuần. */

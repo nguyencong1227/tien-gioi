@@ -1865,8 +1865,8 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
   ],
   ho: [
     { itemId: "da_ho", chance: 0.5, min: 1, max: 1 },
-    // Trứng LT-04 Bạch Văn Ấu Hổ (mục 121 B4, #3624): rơi RẤT HIẾM từ Hắc Hổ (quái Trúc Cơ), chỉ có từ săn quái bậc này. Tỉ lệ thấp để thu nhập bán trứng không lấn át số Linh thạch/giờ của mục 30.
-    { itemId: "trung_bach_van_au_ho", chance: 0.0004, min: 1, max: 1 },
+    // Trứng LT-04 Bạch Văn Ấu Hổ (mục 121 B4, #3624): rơi HIẾM từ Hắc Hổ (quái Trúc Cơ), chỉ có từ săn quái bậc này. Tỉ lệ (A, #3648): ~0,1 % — trung bình 1.000 con; đủ hiếm nhưng không phải 5.000 lần như lô 2 cũ.
+    { itemId: "trung_bach_van_au_ho", chance: 0.001, min: 1, max: 1 },
     { itemId: "hoi_huyet_dan", chance: 0.2, min: 1, max: 2 },
     { itemId: "hoi_linh_dan", chance: 0.15, min: 1, max: 2 },
     { itemId: "tu_khi_dan", chance: 0.01, min: 1, max: 1 },
@@ -1887,8 +1887,8 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
   ],
   mang: [
     { itemId: "vay_mang", chance: 1, min: 2, max: 4 },
-    // Trứng LT-05 Thanh Ngọc Linh Xà (mục 121 B4, #3624): rơi RẤT HIẾM từ Xích Mãng (trùm Trúc Cơ); loài cao, mục tiêu dài hạn. Tỉ lệ thấp để thu nhập bán trứng không lấn át số Linh thạch/giờ của mục 30.
-    { itemId: "trung_thanh_ngoc_linh_xa", chance: 0.0002, min: 1, max: 1 },
+    // Trứng LT-05 Thanh Ngọc Linh Xà (mục 121 B4, #3624): rơi HIẾM từ Xích Mãng (trùm Trúc Cơ); loài cao, mục tiêu dài hạn. Tỉ lệ (A, #3648): 0,5 % — trung bình 200 trùm; thu nhập bán trứng ~4 % tiền một con trùm, không lấn át số Linh thạch/giờ của mục 30.
+    { itemId: "trung_thanh_ngoc_linh_xa", chance: 0.005, min: 1, max: 1 },
     // 0.6 x 1-2 -> 0.3 x 1 (M6, #403): đan là phần thưởng hiếm, không phải nguồn tu vi chính của người Kim Đan săn Xích Mãng
     { itemId: "tu_khi_dan", chance: 0.3, min: 1, max: 1 },
     { itemId: "hoi_huyet_dan", chance: 1, min: 2, max: 3 },

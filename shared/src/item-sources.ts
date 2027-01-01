@@ -165,7 +165,8 @@ export const NGOAI_LE: Readonly<Record<string, string>> = {
   cuc_vang: "linh dược Động phủ, thu từ luống (chưa nối sinh/harvest; việc sau #3560)",
   // Trứng LT-06 Bạch Hạc Linh (mục 121 B4, #3624): loài hiếm nhất, nguồn CHỈ từ kỳ ngộ / sự kiện đặc biệt — chưa làm, KHÔNG chế nguồn tạm.
   // Đã có nguồn rơi / bán (LT-01..05, #3624) nên khỏi ngoại lệ; riêng LT-06 giữ ở đây tới khi kỳ ngộ/sự kiện nối nguồn.
-  trung_bach_hac: "trứng linh thú LT-06 (mục 121 B4); nguồn CHỈ từ kỳ ngộ / sự kiện đặc biệt, chưa làm (#3624)",
+  trung_bach_hac:
+    "trứng linh thú LT-06 (mục 121 B4); nguồn CHỈ từ kỳ ngộ / sự kiện đặc biệt, chưa làm (#3624)",
 };
 
 /** Vật phẩm MỒ CÔI: không có nguồn vào nào VÀ không nằm trong bảng ngoại lệ `ngoaiLe` (nhận tham số để ca kiểm chứng dùng bảng giả). */
