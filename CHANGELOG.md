@@ -4,6 +4,10 @@
 
 ## [Chưa phát hành] — sau v0.7.6
 
+### Người vận hành
+
+- **Quyền GM để thử game (K, mục 141, #3706):** biến môi trường `GM_ACCOUNTS` (ID tài khoản, mặc định rỗng = tắt; chỉ khi `AUTH_MODE=account`). Lệnh `/gm` chỉ tác động lên chính nhân vật GM; nhân vật đã dùng GM không đưa được đồ, Linh thạch, tu vi hay thành tích sang người khác cho tới khi trả về bản chụp.
+
 ### Người chơi
 
 - **Chiêu trùm rơi tại chỗ không còn lúc mất hình (M, #3552):** chiêu nổ thành vòng, vũng độc và dịch chuyển đôi khi chỉ thấy vùng báo, không thấy hình chiêu; nay luôn hiện. Sát thương và vùng trúng không đổi.
