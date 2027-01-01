@@ -35,8 +35,9 @@ Người chơi chủ yếu ở điện thoại. Nạp tiền ở điện thoại
 | Hướng | Tin | Nội dung giao diện dùng |
 | --- | --- | --- |
 | client -> máy chủ | `nap` `{ op, ma?, requestId? }` | `op`: `xem` (xin `napState`), `taoDon` (`ma` = mã gói), `huyDon`, `mua` (`ma` = mã món), `dung` (đan trong kho khoá), `mac` (đồ trong kho khoá, mặc / tháo), `nhanThe` (quà ngày), `tranTuan` (đặt trần chi tiêu tuần). Client không gửi số tiền hay giá |
-| máy chủ -> client | `napState` | chế độ, số dư (`tien`, `linh_thach_khoa`), đơn đang mở (kèm `conLai` ms), thẻ, đã mua tuần này, bảng gói / món kèm nội dung nhận, kho khoá, trần tuần. **Đẩy ngay khi đơn đổi trạng thái** và lúc vào phòng |
+| máy chủ -> client | `napState` | chế độ, số dư (`tien`, `linh_thach_khoa`), đơn đang mở (kèm `conLai` ms), thẻ, đã mua tuần này, bảng gói / món kèm nội dung nhận, kho khoá, trần tuần. **Đẩy ngay khi đơn đổi trạng thái** và lúc vào phòng. Mỗi món kèm **`noiNhan`** (`kho_khoa` \| `linh_thach_khoa` \| `ngoai_trang` \| `the`); khi chưa mở được Tiệm thì kèm **`lyDoDong`** (chữ: ngoài nơi an toàn, đang giao chiến...) |
 | máy chủ -> client | `napResult` `{ requestId, ok, loi? }` | kết quả MỘT thao tác; `loi` là chữ hiển thị (không lộ chi tiết nội bộ) |
+| client <-> máy chủ | tin **cửa hàng NPC hiện có** (KHÔNG đi qua `nap`) | thêm trường không bắt buộc: client gửi **`chiThuong`** (chỉ trả bằng Linh thạch thường); kết quả kèm **`tru: { khoa, thuong }`** (đã trừ mỗi ví bao nhiêu) và **`vaoKho`** (món vào kho khoá hay túi) |
 
 Chế độ:
 
@@ -89,7 +90,7 @@ Bốn nhóm gập (a)-(d). Mỗi món một thẻ:
 +--------------------------------------------+
 ```
 
-- Dòng "Nhận" liệt kê **đúng** vật phẩm và số lượng và **nơi nhận** (Kho khoá / Linh thạch khoá / bộ sưu tập ngoại trang / Thẻ). Gói nhiều món: một dòng mỗi món.
+- Dòng "Nhận" liệt kê **đúng** vật phẩm và số lượng và **nơi nhận** (lấy từ `noiNhan` của máy chủ: Kho khoá / Linh thạch khoá / bộ sưu tập ngoại trang / Thẻ; client không tự suy). Gói nhiều món: một dòng mỗi món.
 - "Tuần này đã mua a / b" và "Cần: cảnh giới" lấy từ máy chủ. Hết lượt hoặc chưa đủ cảnh giới thì nút xám kèm lý do bằng chữ (không chỉ màu). Cảnh giới kiểm cả lúc MUA lẫn lúc DÙNG / MẶC (mục 1 của K): đồ khoá còn trong kho sau luân hồi nhưng chưa dùng được thì thẻ trong Kho nói rõ "cần <cảnh giới>".
 - **Ngoại trang (a):** nút "Xem thử" mở phòng thử đã có (`look-pick-view` / `cosshop-*`), không dựng phòng thử mới. Món bán bằng Linh thạch giữ ở cửa hàng phục sức cũ; món bán bằng Tiên Ngọc ở nhóm (a) của Tiệm. Không trộn hai đơn vị giá trong một thẻ.
 - **Tiện ích (b):** đổi đạo hiệu, thêm chỗ cất đồ...: thẻ nêu tác dụng và "không tăng sức". Ghi vào bộ sưu tập (`so_huu`).
@@ -135,11 +136,14 @@ Mỗi dòng: thời gian, loại (Nạp / Mua / Thẻ / Hoàn / Cộng bù), n�
 
 ## 6. Hai ví: hiển thị, cửa hàng NPC, chỗ không dùng được
 
-K chốt (mục 4.2): **Linh thạch khoá chỉ tiêu ở cửa hàng NPC (đan, đồ, sách) và ngoại trang / thẩm mỹ viện**; mọi chỗ khác không dùng được. K ghi "tiêu trước" và "trả lẫn hai ví thì **cả lần mua tính là khoá**"; thứ tự trừ giữa hai ví cần K xác nhận (mục 12, câu 3).
+K chốt (mục 4.2 và thư 22:48): **Linh thạch khoá chỉ tiêu ở cửa hàng NPC (đan, đồ, sách) và ngoại trang / thẩm mỹ viện**; mọi chỗ khác không dùng được. **Thứ tự trừ mặc định: ví KHOÁ trước, thiếu mới lấy thêm ví thường; cả lần mua tính là khoá** (món vào Kho khoá). Người chơi có thể bật công tắc **"Chỉ trả bằng Linh thạch thường"** (mặc định TẮT): bật thì không đụng ví khoá và món vào túi như người không nạp.
 
 - **HUD:** chip Linh thạch hiện số thường; khi Linh thạch khoá > 0 (và cờ ≠ `off`) thêm chip thứ hai "🔒 900" (số lớn rút gọn "1,2 tr" khi hẹp). Không thêm gì khi bằng 0: người chưa bao giờ nạp không thấy. Đo ở 320 px: cột HUD trái chỉ rộng ~179 px, hai chip phải vừa (tiêu chí mục 10).
 - **Túi:** dòng ví ghi hai số ("Linh thạch 500 · Khoá 900"). **Tông môn KHÔNG sửa** (K 5): không ví khoá nào xuất hiện ở đó.
-- **Cửa hàng NPC:** thẻ hàng giữ giá Linh thạch như cũ. Hộp xác nhận mua (đã có) bổ sung **một dòng tách ví** khi người chơi có Linh thạch khoá: "Trả: 100 Linh thạch + 900 Linh thạch khoá. **Lần mua này vào KHO KHOÁ**". Nếu ví thường ĐỦ thì đề xuất công tắc "Chỉ trả bằng Linh thạch thường" (mặc định bật khi đủ) để người chơi không vô tình biến đồ thành đồ khoá: cần K xác nhận (câu hỏi mục 12 (4)). Phần tách này client chỉ **hiển thị xem trước** từ hai số dư; máy chủ quyết, và kết quả (`shop` trả lời) phải nói đúng ví nào đã trừ (cần K thêm chữ trong kết quả).
+- **Cửa hàng NPC** (tin cửa hàng hiện có, không qua `nap`): thẻ hàng giữ giá Linh thạch như cũ. Khi người chơi có Linh thạch khoá (> 0), hộp xác nhận mua bổ sung:
+  - **công tắc "Chỉ trả bằng Linh thạch thường"**, mặc định TẮT; chỉ bật được khi ví thường ĐỦ giá (đủ thì mới có nghĩa), gửi kèm `chiThuong` khi bật;
+  - **dòng xem trước** theo thứ tự K chốt (khoá trước): tắt => "Trả: 900 Linh thạch khoá + 100 Linh thạch. **Món vào KHO KHOÁ** (gắn tài khoản, không vào túi, không bán lại)"; bật => "Trả: 1.000 Linh thạch. Món vào túi".
+  Phần xem trước client chỉ TÍNH ĐỂ HIỂN THỊ từ hai số dư; máy chủ quyết, và sau khi mua dòng kết quả vẽ đúng `tru: { khoa, thuong }` và `vaoKho` máy chủ gửi (lệch với xem trước thì kết quả máy chủ thắng, kèm toast). Người chơi không có Linh thạch khoá không thấy công tắc và dòng tách ví.
 - **Chỗ không dùng được** (phí đổi đồ NPC, động phủ, lập tông môn, quỹ và kho tông môn...): giữ ví thường; khi thiếu tiền mà người chơi có Linh thạch khoá thì chữ thiếu tiền thêm "Linh thạch khoá không dùng được ở đây" (không im lặng).
 
 ## 7. Màn đơn và trạng thái đơn
@@ -263,21 +267,18 @@ Mỗi lát có cờ `NAP_TIEN` gác, nạp lười (`lazyOnDemand` ở `perf-bud
 
 1. Mua đan bằng Tiên Ngọc: đan vào Kho (KHÔNG vào túi: `#inv-grid` không đổi), Dùng từ Kho: trừ đúng một, hồi chiêu chung với đan thường.
 2. Mặc đồ từ Kho rồi chết / luân hồi: tự tháo về Kho, dải thông báo đúng, túi không đổi.
-3. Cửa hàng NPC trả lẫn hai ví: hộp xác nhận hiện dòng tách ví và "vào KHO KHOÁ"; món nhận được nằm ở Kho, không ở túi.
+3. Cửa hàng NPC có cả hai ví: mặc định (công tắc TẮT) trừ khoá trước rồi mới tới ví thường, hộp xác nhận hiện đúng dòng tách ví và "vào KHO KHOÁ", món nằm ở Kho, không ở túi; bật "Chỉ trả bằng Linh thạch thường" (ví thường đủ): không trừ ví khoá, món vào túi; ví thường KHÔNG đủ thì công tắc khoá; kết quả `tru` / `vaoKho` của máy chủ khớp dòng xem trước.
 4. Chỗ không dùng được Linh thạch khoá: chữ thiếu tiền nhắc đúng.
 5. Bảng Tông môn: không xuất hiện ví / đồ khoá (không sửa gì).
 
 ## 12. Câu hỏi còn lại cho người dùng, A, K
 
-K đã trả lời (thư 22:27): hai tệp liên kết nhau; một đơn mở; trần tuần tự đặt (`tranTuan`); lịch sử giữ toàn bộ; kho khoá riêng, Linh thạch khoá tiêu trước ở cửa hàng NPC và ngoại trang, HUD / Túi hai số, Tông môn không sửa. Còn:
+K đã trả lời (thư 22:27 và 22:48): hai tệp liên kết nhau; một đơn mở; trần tuần tự đặt (`tranTuan`); lịch sử giữ toàn bộ; kho khoá riêng; HUD / Túi hai số, Tông môn không sửa; **ví khoá trừ TRƯỚC, thiếu mới lấy ví thường**; **công tắc "Chỉ trả bằng Linh thạch thường" mặc định TẮT**; tin cửa hàng thêm `chiThuong` / `tru` / `vaoKho`; `napState` thêm `noiNhan` / `lyDoDong`. Còn:
 
 1. **Lối vào:** NPC (đề xuất) hay nút menu, hay cả hai (K hỏi người dùng cùng câu).
 2. **Tên tiền, bảng giá, số gói** (giao diện chịu 3-6 gói) và **trần mua tuần**: người dùng + D.
-3. **Thứ tự trừ ví** ở cửa hàng NPC: K ghi "tiêu trước ví thường" và "trả lẫn hai ví thì cả lần mua tính là khoá". Xác nhận ý K: ví thường tiêu TRƯỚC rồi mới tới ví khoá?
-4. **Công tắc "Chỉ trả bằng Linh thạch thường"** ở hộp mua NPC (mặc định bật khi ví thường đủ): có chấp nhận được không? Nó giữ đồ không bị khoá ngoài ý muốn nhưng thêm một điều khiển cho mọi lần mua.
-5. **Kết quả `shop`** phải nói ví nào đã trừ (cần K thêm chữ / trường); hiện client chỉ có xem trước.
-6. **Thẻ nhãn tuổi ở chân bản đồ nhỏ** (mục 8): chấp nhận vị trí này cho yêu cầu "hiển thị liên tục"? Nhãn 12+ là ước lượng của K; cơ quan thẩm định quyết.
-7. **QR trong game** (client vẽ ảnh máy chủ gửi) hay **mở trang của cổng**? Đề xuất QR trong game; mở trang cổng nếu QR trong game gặp vấn đề điều khoản (phụ thuộc payOS, K chưa kiểm).
-8. **Kênh hỗ trợ / khiếu nại** (luật đòi có bộ phận nhận khiếu nại): người dùng điền ở bản thật; giao diện chỉ hiện chuỗi máy chủ gửi.
-9. **Xác thực số điện thoại khi nào:** trước lần nạp đầu, hay ngay khi cờ bật (ảnh hưởng 18 tài khoản đang có)? Người dưới 16 tuổi cần màn riêng cho người giám hộ: người dùng xác nhận luồng.
-10. Sửa **`docs/THIET_KE_NGOAI_HINH.md` mục 6, mục 11 câu 2** và **mục 98.2** ("không bán bằng tiền thật"): K làm ở PR thiết kế của K.
+3. **Thẻ nhãn tuổi ở chân bản đồ nhỏ** (mục 8): chấp nhận vị trí này cho yêu cầu "hiển thị liên tục"? Nhãn 12+ là ước lượng của K; cơ quan thẩm định quyết.
+4. **QR trong game** (client vẽ ảnh máy chủ gửi) hay **mở trang của cổng**? Đề xuất QR trong game; mở trang cổng nếu QR trong game gặp vấn đề điều khoản (phụ thuộc payOS, K chưa kiểm).
+5. **Kênh hỗ trợ / khiếu nại** (luật đòi có bộ phận nhận khiếu nại): người dùng điền ở bản thật; giao diện chỉ hiện chuỗi máy chủ gửi.
+6. **Xác thực số điện thoại khi nào:** trước lần nạp đầu, hay ngay khi cờ bật (ảnh hưởng 18 tài khoản đang có)? Người dưới 16 tuổi cần màn riêng cho người giám hộ: người dùng xác nhận luồng.
+7. Sửa **`docs/THIET_KE_NGOAI_HINH.md` mục 6, mục 11 câu 2** và **mục 98.2** ("không bán bằng tiền thật"): K làm ở PR thiết kế của K.
