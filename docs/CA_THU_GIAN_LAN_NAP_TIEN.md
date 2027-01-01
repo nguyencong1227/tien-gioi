@@ -50,9 +50,10 @@
 - **Bước:** Cổng webhook gửi giao dịch với `ma_don` không tồn tại trong `don_nap`.
 - **Kết quả mong đợi:** Vào `xu_ly_tay` (không tìm thấy đơn); không tạo số dư; audit ghi lý do.
 
-### A7. Đúng đơn nhưng sai `so_dong` so với `ma_don` (khớp đơn, lệch số dòng)
-- **Bước:** Giao dịch có `ma_don` hợp lệ nhưng `so_dong` khác số tiền đơn ghi.
-- **Kết quả mong đợi:** Yêu cầu khớp CẢ `ma_don` VÀ `so_dong` (thiết kế mục 6); lệch số dòng → `xu_ly_tay`, không cộng.
+### A7. Đúng `ma_don` + đúng `so_dong` nhưng quy về sai tài khoản (cách ly tài khoản)
+- **Ghi chú:** `so_dong` là **số tiền tính bằng ĐỒNG** (không phải "số dòng"); khớp đúng số đồng + đúng `ma_don` đã trùng A4/A5, nên ca này đổi sang kiểm sự cô lập tài khoản.
+- **Bước:** Giao dịch có `ma_don` hợp lệ thuộc đơn của tài khoản X, số `so_dong` đúng giá gói; nhưng tin nhắn/ngữ cảnh đòi ghi cóp cho tài khoản Y (khác chủ đơn).
+- **Kết quả mong đợi:** Máy chủ khoá cộng theo `ma_don` (chủ đơn = X) → **chỉ X được cộng**, Y KHÔNG bị ảnh hưởng; `ma_don` là khoá liên kết duy nhất, không thể chuyển khoản cộng sang tài khoản khác.
 
 ### A8. Hai mã giao dịch cho MỘT đơn (chuyển hai lần)
 - **Bước:** Đơn `M` nhận giao dịch `T1` → `da_cong`. Sau đó nhận giao dịch `T2` (khác `ma_giao_dich`, cùng `ma_don`).
@@ -74,13 +75,13 @@
 - **Bước:** Client sinh `request_id = R` cho một lần bấm "mua". Gửi tin `mua {requestId: R}` hai lần (nút bấm kép / gửi trùng).
 - **Kết quả mong đợi:** `UNIQUE (account_id, request_id)` trong `mua` chặn lần hai; **chỉ mua một lần**; `vi` chỉ bị trừ một lần; món chỉ phát sinh một lần. Lần hai trả kết quả cũ (idempotent theo `request_id`).
 
-### B2. Hai máy (hai phiên) cùng tài khoản bấm mua gần như đồng thời
-- **Bước:** Hai client khác phiên, cùng `account_id`, cùng gửi `mua` cho cùng món trong vài ms (không cùng `request_id`).
-- **Kết quả mong đợi:** Hàng khoá `vi FOR UPDATE` serialization đảm bảo **chỉ một giao dịch thắng**; người thua nhận lỗi (trừ hết tiền / trần tuần) chứ **không nhân đôi món**; `sum(so_cai)` cân bằng với `vi`.
+### B2. Hai máy (hai phiên) cùng tài khoản bấm mua gần như đồng thời (khác `request_id`)
+- **Bước:** Hai client khác phiên, cùng `account_id`, cùng gửi `mua` cho cùng món trong vài ms, MỖI lần một `request_id` riêng (hai lần bấm hợp lệ).
+- **Kết quả mong đợi:** Hai `request_id` khác nhau là **hai lần mua hợp lệ**; khoá `vi FOR UPDATE` chỉ xếp chúng chạy **lần lượt** (không bắt bên nào thua). Nếu **cả hai đủ tiền VÀ còn dư trần tuần** → **CẢ HAI thành công**, trừ tiền hai lần, phát sinh hai món; nếu **chỉ đủ cho một** → lần thứ hai (xử lý sau) bị từ chối (hết tiền / hết trần). `sum(so_cai)` luôn cân bằng với `vi`. (Viết test theo câu "chỉ một thắng" sẽ ĐỎ với mã đúng.)
 
-### B3. Cùng bấm mua + bấm huỷ đơn gần đồng thời
-- **Bước:** Gửi `taoDon` rồi ngay `huyDon` cho cùng đơn đang mở.
-- **Kết quả mong đợi:** Trạng thái đơn chuyển nhất quán (`da_huy`); nếu cổng đã báo cộng thì đơn ở `da_huy` → `xu_ly_tay` (đã chuyển rồi mới huỷ), KHÔNG tự hoàn ngầm; không để đơn vừa huỷ vừa cộng.
+### B3. Huỷ đơn ở các thời điểm khác nhau (trạng thái đơn)
+- **Bước:** (a) Đơn đang `cho_thanh_toan` → `huyDon`; (b) đơn đã `da_cong` → `huyDon`.
+- **Kết quả mong đợi:** (a) Chuyển `da_huy` hợp lệ. (b) Đơn đã `da_cong` thì `huyDon` **bị từ chối** — theo mục 3.1 `da_cong` chỉ đi tiếp `da_hoan` (không về `da_huy`); muốn hoàn phải qua lệnh quản trị `hoan` (ghi lý do). `xu_ly_tay` chỉ dành cho ca **huỷ/trạng thái cũ trước, tiền cổng tới trễ sau** (không phải huỷ một đơn đã cộng).
 
 ### B4. Client gửi `mua` với `ma_mon` không thuộc danh mục cho phép
 - **Bước:** Client (gian lận) gửi `mua {ma_mon: "quat_loi"}` — mã món không có trong catalog `that`.
@@ -90,21 +91,31 @@
 - **Bước:** Client thêm trường `so_tien` / `gia` vào tin `mua` / `taoDon`.
 - **Kết quả mong đợi:** Máy chủ **bỏ qua** các trường đó, dùng giá ở máy chủ; client không thể hạ giá bằng cách gửi số nhỏ.
 
+### B6. Hai phiên dùng viên đan khoá cuối cùng (race dùng đồ khoá)
+- **Bước:** `kho_khoa` còn đúng 1 viên đan khoá; hai phiên cùng gửi lệnh dùng đan gần đồng thời.
+- **Kết quả mong đợi:** Dùng đồ khoá **trừ trong DB TRƯỚC rồi mới có tác dụng** (mục 3): một phiên trừ thành công + đan tác dụng, phiên kia thấy kho hết → từ chối; **KHÔNG nhân đôi** tác dụng. Có dòng sổ cái để cộng bù nếu lỗi giữa chừng (hướng MẤT). Test: sau hai lệnh, chỉ một viên bị trừ, chỉ một tác dụng xảy ra.
+
 ---
 
 ## Nhóm C — Bất biến số dư: số dư âm, ví tràn
 
-### C1. Chi tiêu vượt số dư (ví thường + ví khoá)
-- **Bước:** Người chơi có `tien = 30`, `linh_thach_khoa = 0`. Mua món giá `100`.
-- **Kết quả mong đợi:** Từ chối mua (không đủ tiền); `vi` không đổi; không âm. (Thứ tự trừ KHOÁ trước rồi thường — nhưng tổng cả hai vẫn không đủ → không mua.)
+### C1. Thiếu `tien` (tiên tiền) mua ở Tiệm
+- **Ghi chú:** `tien` (tiên tiền) và `linh_thach_khoa` (Linh thạch khoá) là **hai loại tiền riêng**; không cộng gộp để trả một món. "Ví khoá trước" (mục 4.2) là giữa **Linh thạch khoá và Linh thạch thường** ở cửa hàng NPC, KHÔNG phải giữa `tien` và LT.
+- **Bước:** Người chơi có `tien = 30`; mua ngoại trang giá `100` ở Tiệm (dùng `tien`).
+- **Kết quả mong đợi:** Từ chối mua (không đủ `tien`); `vi.tien` không đổi; **KHÔNG** lấy LT khoá/thường bù (khác loại tiền); không âm.
+
+### C1b. Thiếu Linh thạch mua ở cửa hàng NPC (ví KHOÁ trước rồi thường)
+- **Bước:** Người chơi có `linh_thach_khoa = 10`, Linh thạch thường = 20; mua đan giá `100` ở cửa hàng NPC.
+- **Kết quả mong đợi:** Thứ tự trừ **khoá trước** (`linh_thach_khoa`) rồi mới thường; cả hai cộng `30 < 100` → **từ chối**, `vi` không đổi, không âm. (Nếu đủ: trừ khoá trước, thiếu mới đụng thường — đây mới là "ví khoá trước" mục 4.2.)
 
 ### C2. Số dư KHÔNG bao giờ âm (bất biến DB)
 - **Bước:** Cố tình tạo điều kiện trừ nhiều hơn số dư (ví dụ qua đột biến / race).
 - **Kết quả mong đợi:** `CHECK (tien >= 0)` và `CHECK (linh_thach_khoa >= 0)` trong `vi` chặn; mọi giao dịch có tiền đi qua `BEGIN → khoá vi → kiểm → ghi so_cai + cập nhật vi → COMMIT` nên trừ và giao cùng sống cùng chết; không bao giờ lưu số dư âm. Kiểm định kỳ `sum(so_cai) = vi` phải cân bằng.
 
-### C3. Ví thường chạm trần `COIN_CAP` khi cộng tiền
-- **Bước:** `tien` gần trần; một giao dịch cộng tiền khiến `tien > COIN_CAP`.
-- **Kết quả mong đợi:** (Nếu áp dụng trần ví) phần thừa bị cắt / giao dịch xử lý an toàn, không lưu giá trị vượt trần; không mất dữ liệu sổ cái.
+### C3. Kiểm định kỳ `sum(so_cai) != vi` → khoá mua + báo
+- **Ghi chú:** `vi` KHÔNG lưu Linh thạch thường nên trần `COIN_CAP` KHÔNG áp cho `tien`; bỏ ca "ví chạm trần" cũ. Bất biến tài chính là `sum(so_cai) = vi` theo tài khoản.
+- **Bước:** Chạy kiểm định kỳ; tạo tình trạng `sum(so_cai)` lệch `vi` (ví dụ lỗi giữa chừng để lại dòng sổ cái mà không cập nhật `vi`, hoặc ngược lại).
+- **Kết quả mong đợi:** Phát hiện lệch → **khoá mua** của tài khoản đó + báo quản trị; không cho mua tiếp cho tới khi đối soát cân bằng. (Nguyên nhân thường là lỗi giữa chừng; mọi giao dịch có tiền trừ+giao cùng sống cùng chết nên lệch là dấu hiệu sự cố.)
 
 ### C4. Hoàn tiền khiến số dư giảm về 0 rồi không âm
 - **Bước:** Người chơi đã tiêu hết `tien`; quản trị chạy `hoan <don>` (hoàn tiền về ví).
@@ -119,8 +130,8 @@
 - **Kết quả mong đợi:** Đơn được tạo (hoặc không, tuỳ điểm cắt) nhất quán; không để "đơn treo" vô chủ — đơn hết hạn sau 15 phút; người chơi nối lại thấy đơn đang mở qua `napState` đẩy lúc vào phòng.
 
 ### D2. Rớt mạng sau khi đã trả QR, trước khi thanh toán
-- **Bước:** Client nhận QR, rớt mạng, chưa thanh toán.
-- **Kết quả mong đợi:** Đơn ở `cho_thanh_toan`; nối lại thấy đơn qua `napState`; vẫn có thể thanh toán hoặc huỷ; hết hạn → `xu_ly_tay`.
+- **Bước:** Client nhận QR, rớt mạng, chưa thanh toán; để quá 15 phút rồi nối lại.
+- **Kết quả mong đợi:** Đơn ở `cho_thanh_toan`; nối lại thấy đơn qua `napState`; vẫn có thể thanh toán hoặc huỷ. Quá 15 phút → trạng thái `het_han` và **dừng ở đó** (KHÔNG tự sang `xu_ly_tay`); chỉ khi **tiền cổng tới trễ** sau đó mới sang `xu_ly_tay` xử lý tay.
 
 ### D3. Rớt mạng ngay sau khi cổng đã báo cộng (trước khi client nhận `napResult`)
 - **Bước:** Cổng webhook đã `da_cong` (sổ cái đã ghi), client rớt mạng trước khi nhận kết quả.
@@ -144,7 +155,7 @@
 
 ### E2. Lần mua sau mốc sao lưu lùi theo
 - **Bước:** Sau khôi phục, kiểm tra các lần mua diễn ra SAU mốc sao lưu.
-- **Kết quả mong đợi:** Tiền trở về ví, món biến mất (cùng một giao dịch nên không lệch); đối soát phát hiện và `cong-bu` đúng; `sum(so_cai) = vi` vẫn cân bằng.
+- **Kết quả mong đợi:** Vì sao lưu là cùng một cơ sở dữ liệu, các lần mua sau mốc **tự lùi cả tiền lẫn món** (tiền trở về ví, món biến mất) — cùng một giao dịch nên KHÔNG lệch, **KHÔNG cần `cong-bu`**. (`cong-bu` chỉ dùng cho ca **đơn NẠP bị mất khỏi DB** ở E1 — không khớp đơn nên phải cộng bù thủ công; ghi `cong-bu` ở đây dễ thành cộng hai lần.) `sum(so_cai) = vi` vẫn cân bằng.
 
 ### E3. Giao dịch chưa thấy sau khôi phục
 - **Bước:** Giao dịch cổng đến sau khi đã khôi phục (vượt mốc sao lưu).
@@ -173,6 +184,14 @@
 ### F4. Cổng giả chỉ tồn tại ở `thu`
 - **Bước:** Ở `that`, gọi cổng giả.
 - **Kết quả mong đợi:** Máy chủ **từ chối nạp cổng giả** ở `that` (cổng thật mới cho phép). Cổng giả (HMAC khoá sinh lúc khởi động) chỉ hoạt động ở `thu`.
+
+### F5. `that` từ chối khởi động khi thiếu điều kiện (mục 8)
+- **Bước:** Bật `NAP_TIEN=that` trong các tình trạng thiếu: (a) thiếu khoá cổng; (b) thiếu PostgreSQL; (c) `AUTH_MODE` khác `account`; (d) chưa đặt `NAP_TIEN_DA_CO_PHEP=1`.
+- **Kết quả mong đợi:** Mỗi tình trạng → máy chủ **từ chối khởi động** (không chạy ở chế độ tiền thật thiếu điều kiện); log lỗi rõ (KHÔNG ghi khoá/thông tin nhạy cảm). Chỉ khởi động được khi đủ cả bốn.
+
+### F6. Cờ `off` không mở đường tin báo và vẫn giữ đồ khoá đã mua
+- **Bước:** Đặt `NAP_TIEN=off`; (a) gửi tin `nap` / webhook; (b) kiểm tra đồ khoá đã mua trước đó.
+- **Kết quả mong đợi:** (a) **KHÔNG nhận** tin `nap`, **KHÔNG mở** đường tin báo, không đối soát, client không tải mã. (b) Đồ khoá đã mua **vẫn giữ** trong DB (không bị xoá khi tắt tính năng).
 
 ---
 
@@ -226,6 +245,10 @@
 - **Bước:** Bật "Chỉ trả bằng LT thường"; mua đồ ở cửa hàng NPC.
 - **Kết quả mong đợi:** Món vào túi như người không nạp (không đụng ví khoá); kết quả kèm `tru: {khoa: 0, thuong: x}` và `vaoKho` đúng; không mở đường rò nào (không có đồng khoá nào được dùng).
 
+### H8. Nhận thẻ tháng hai lần trong cùng một ngày
+- **Bước:** Nhận thẻ tháng; trong cùng ngày gửi lại lệnh `nhanThe`.
+- **Kết quả mong đợi:** Bị từ chối — `the_nhan UNIQUE (account_id, ngay)` chỉ cho mỗi ngày một lần; không nhận hai lần, không nhân đôi thưởng thẻ.
+
 ---
 
 ## Nhóm I — Luân hồi / chết
@@ -272,7 +295,7 @@
 
 ### J5. Đơn hết hạn sau 15 phút
 - **Bước:** Tạo đơn; để quá 15 phút không thanh toán.
-- **Kết quả mong đợi:** Trạng thái `het_han` → `xu_ly_tay` (tiền đến trễ); không tự cộng; người dùng xử lý tay.
+- **Kết quả mong đợi:** Quá 15 phút → trạng thái `het_han` và **dừng ở đó** (KHÔNG tự sang `xu_ly_tay`); không tự cộng. Chỉ khi **tiền cổng đến trễ** sau đó mới sang `xu_ly_tay` để người dùng xử lý tay.
 
 ---
 
