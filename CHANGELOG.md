@@ -10,6 +10,7 @@
 - **Thế cục có hình (M, #3495; chỉ khi bật `THE_CUC`, mặc định tắt):** sát khí quanh quái và bóng trăng máu trên hồ lúc huyết nguyệt, đèn lồng và hoa đăng lúc lễ hội, đài lửa và cờ báo ở cổng trấn trước thú triều; huy hiệu ở góc bản đồ nhỏ cho biết sự kiện gì, ở đâu, lúc nào.
 - **Trụ dịch chuyển trong bản đồ có hình (M, #3527; người chơi CHƯA thấy đổi vì chưa bản đồ nào đặt điểm):** trụ chưa mở, đã mở và đang dùng khác nhau rõ; Sơn Hà Đồ và bản đồ nhỏ có dấu riêng.
 - **Đồ hoạ bậc Vừa (M, #3508):** cổng, dấu nhiệm vụ và quầng đồ rơi dùng nửa số khung hình để nhường bộ nhớ cho hình đợt 5; tốc độ không đổi, chuyển động kém mượt hơn một chút.
+- **Chiêu trùm rơi tại chỗ không còn lúc mất hình (M, #3552):** chiêu nổ thành vòng, vũng độc và dịch chuyển đôi khi chỉ thấy vùng báo, không thấy hình chiêu; nay luôn hiện. Sát thương và vùng trúng không đổi.
 
 ## [0.7.6] — 01/01/2027
 
