@@ -4,7 +4,7 @@
 // DX-1: ba sự kiện + chuỗi tàn hồn trong nhẫn, lấy nguyên văn từ bản sao Vạn Kiếp Tu Tiên (Asset nguồn 3), bỏ chữ Hán, trung tính tên riêng.
 // DX-3: dấu hiệu báo trước (khen căn cốt, tặng đan, mời đêm) + lựa chọn né / gài thế — ý thể loại, KHÔNG lấy từ truyện khác.
 // Mỗi sự kiện ghi một dòng ở `docs/NGUON_NOI_DUNG.md` mục 3. Quái trong `fight` hợp cảnh giới theo `MONSTER_REALM`, KHÔNG là trùm.
-// KHUNG CHƯA CÓ: suy yếu (`weakenMs`) chưa làm (sự kiện dùng bị `supported` từ chối); trong trấn KHÔNG sinh quái đánh (khu an toàn). Các lựa chọn "né / đốt tinh huyết" dùng `requires` (thần thức / đạo tâm đủ thì mới thấy), KHÔNG gieo xúc xắc.
+// KHUNG: suy yếu (`weakenMs`) dùng được (máy chủ giảm sát thương lên quái); trong trấn KHÔNG sinh quái đánh (khu an toàn). Các lựa chọn "né / đốt tinh huyết" dùng `requires` (thần thức / đạo tâm đủ thì mới thấy), KHÔNG gieo xúc xắc.
 import { SuKienDoatXa } from "./doat-xa";
 
 /** Cờ hiệu của chuỗi tàn hồn trong nhẫn: đeo nhẫn rồi mới tới bước tàn hồn thức tỉnh (`tan_hon_thuc_tinh` dùng `requiresFlag`). */
