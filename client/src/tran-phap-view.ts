@@ -89,6 +89,11 @@ export class TranPhapBook {
     return this.live(now).find((t) => t.zone.owner === key);
   }
 
+  /** Sổ trống (chưa dọn trận hết hạn): khung hình không làm việc gì khi không có trận. */
+  isEmpty(): boolean {
+    return this.zones.length === 0;
+  }
+
   clear(): void {
     this.zones = [];
     this.until.clear();

@@ -12,6 +12,9 @@ import { KyNgoBox } from "../ky-ngo-ui";
 import { resetTheCuc, setTheCuc } from "../the-cuc-state";
 import { DongPhuPanel } from "../dong-phu-ui";
 import { setTranLive } from "../tran-phap-state";
+import { TranPhapBook } from "../tran-phap-view";
+import { TranChip } from "../tran-phap-ui";
+import { TranPhapRing } from "../gfx/fx/tran-phap-ring";
 import { LinhThuPanel } from "../linh-thu-ui";
 import {
   PIP_ROW_Y,
@@ -309,6 +312,7 @@ import {
   KY_NGO_MSG,
   DONG_PHU_MSG,
   TRAN_PHAP_DELTA_MSG,
+  TRAN_PHAP_MSG,
   TRAN_PHAP_ZONES_MSG,
   LINH_THU_MSG,
   THE_CUC_MSG,
@@ -1321,6 +1325,10 @@ export class WorldScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off("resize", this.applyCameraFrame, this);
       offQuality();
+      this.tranRing?.destroy();
+      this.tranRing = undefined;
+      this.tranChip.hide();
+      this.tranBook.clear();
       this.critters.destroy();
       this.unregisterRendererStat?.();
       this.unregisterRendererStat = undefined;
@@ -3414,6 +3422,10 @@ export class WorldScene extends Phaser.Scene {
 
   private dongPhu = new DongPhuPanel((m) => this.sendAmbush(DONG_PHU_MSG, m));
   private linhThu = new LinhThuPanel((m) => this.sendAmbush(LINH_THU_MSG, m));
+  /** Trận pháp (mục 121 B5): sổ trận trong phòng, vòng vẽ (tạo lười khi có trận) và chip "Thu" của trận mình. Đồng hồ sổ = `performance.now()` (cả lúc nhận tin lẫn lúc hỏi). */
+  private tranBook = new TranPhapBook();
+  private tranRing?: TranPhapRing;
+  private tranChip = new TranChip((m) => this.sendAmbush(TRAN_PHAP_MSG, m));
 
   private sendAmbush(type: string, msg: unknown): boolean {
     if (this.isReconnecting) return false;
@@ -4586,8 +4598,15 @@ export class WorldScene extends Phaser.Scene {
     this.room.send(DONG_PHU_MSG, { op: "state" });
     // Linh thú (mục 121 B4): cũng hỏi một lần; cờ `LINH_THU` tắt thì nút không hiện
     setTranLive(false);
-    reg(TRAN_PHAP_ZONES_MSG, () => setTranLive(true));
-    reg(TRAN_PHAP_DELTA_MSG, () => {}); // chưa vẽ trận: đăng ký để colyseus.js không cảnh báo
+    this.tranBook.clear();
+    this.tranChip.hide();
+    reg(TRAN_PHAP_ZONES_MSG, (m: unknown) => {
+      setTranLive(true);
+      this.tranBook.setSnapshot(m, performance.now());
+    });
+    reg(TRAN_PHAP_DELTA_MSG, (m: unknown) => {
+      this.tranBook.applyDelta(m, performance.now());
+    });
     this.linhThu.reset();
     reg(LINH_THU_MSG, (m: unknown) => this.linhThu.on(m));
     this.room.send(LINH_THU_MSG, { op: "state" });
@@ -4794,6 +4813,7 @@ export class WorldScene extends Phaser.Scene {
     this.syncTargetBtnIdle();
     this.syncLoot();
     this.stepTransientFx(this.time.now);
+    this.stepTran();
     this.npcDt.update(); // NPC nhiều khung (#3114): đổi khung theo giờ (mỗi khung: nhịp 95-190 ms, không để theo `lastAuxSync` 150 ms)
     if (this.time.now - this.lastAuxSync >= 150) {
       this.lastAuxSync = this.time.now;
@@ -6796,6 +6816,17 @@ export class WorldScene extends Phaser.Scene {
   }
 
   // ---------------- Hiệu ứng ----------------
+
+  /** Trận pháp mỗi khung: sổ trống (cờ tắt / chưa ai đặt) thì không làm gì; có trận thì vẽ vòng và cập nhật chip "Thu" của trận mình. */
+  private stepTran(): void {
+    if (this.tranBook.isEmpty() && !this.tranRing) return;
+    const now = performance.now();
+    const live = this.tranBook.live(now);
+    const key = this.me()?.name.toLowerCase() ?? "";
+    this.tranRing ??= new TranPhapRing(this);
+    this.tranRing.step(live, now, key, this.cameras.main.worldView, getQuality().reducedMotion);
+    this.tranChip.sync(live.find((t) => t.zone.owner === key));
+  }
 
   private stepTransientFx(now: number) {
     // 0. Báo trước đòn + đạn của quái: vẽ lại theo đồng hồ cảnh (vị trí đạn tính từ lúc bắn, không từ khung)
