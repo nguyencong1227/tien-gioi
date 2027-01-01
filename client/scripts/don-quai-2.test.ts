@@ -125,7 +125,7 @@ describe("đòn quái vẽ lại: sáu bộ mẫu", () => {
     expect((parseManifest({ phien_ban: 1, ma: rieng }) as { loi: string[] }).loi).toEqual([]);
     for (const [ma] of BO) {
       const the = rieng[ma];
-      const noi = ma in HE_DON_2;
+      const noi = ma in HE_DON_2 || ma === "VQ-09"; // cú lao: các tờ ở `toLao`
       expect(the.phuong_an[0].chu_thich, ma).toContain(`${noi ? "đã" : "chưa"} nối vào game`);
       for (const a of [the.hien_tai, the.phuong_an[0]])
         expect(fs.statSync(path.join(tu, a.anh)).size, a.anh).toBeGreaterThan(1000);

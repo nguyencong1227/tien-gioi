@@ -4,6 +4,15 @@
  * Bộ vẽ lại (mục 139, duyệt ở mục 144: VQ-08, 10, 11) xuất từ mã vẽ bằng `npm run don-quai -w client`, có bộ khung rút gọn cho bậc Thấp; tờ cũ thì bậc Thấp không nạp.
  */
 import { MONSTER_BY_ID, PLAYER_RADIUS, SKILLS } from "@tien-gioi/shared";
+import {
+  BITE_ART,
+  BITE_ART_LOW,
+  CHARGE_ELEMENTS,
+  CHARGE_KINDS,
+  CHARGE_PIECES,
+  LOW_PIECES,
+  type PieceId,
+} from "./charge-art";
 
 /** Đạn: ô 64x40, tâm đạn (40, 20), hướng sang phải; 8 khung bay (lặp) rồi 6 khung trúng. */
 export const BOLT_ART = { w: 64, h: 40, ax: 40, ay: 20, fly: 8, flyMs: 60, hit: 6, hitMs: 50 };
@@ -250,9 +259,39 @@ export function monSlash(kind: string | undefined): { range: number; arc: number
   return { range: r / MON_SLASH_SCALE, arc: Math.min(arc, (arc * goc) / r) };
 }
 
+/** Hàng màu của loài trong tờ gió và tờ táp; -1 = loài không có hình lao. */
+const chargeRow = (kind: string | undefined): number =>
+  kind !== undefined && CHARGE_KINDS.includes(kind)
+    ? CHARGE_ELEMENTS.indexOf(MONSTER_BY_ID[kind]?.element ?? "none")
+    : -1;
+/** Một mảnh đường lao của loài: gió theo hệ, bụi và vết cào dùng chung; bậc Thấp không dùng cụm bụi to. */
+export function chargePart(kind: string | undefined, id: PieceId, low = false): MonFxPart | null {
+  const row = chargeRow(kind);
+  if (row < 0 || (low && !LOW_PIECES.includes(id))) return null;
+  const { w, h, count } = CHARGE_PIECES[id];
+  const sheet = `vq-09-${id.replace("_", "-")}`;
+  const part = { key: `mf:${sheet}`, sheet, w, h, from: 0, count, total: count };
+  if (id !== "gio") return part;
+  const total = CHARGE_ELEMENTS.length * count;
+  return { ...part, key: `${part.key}:${CHARGE_ELEMENTS[row]}`, from: row * count, total };
+}
+/** Hàm sói táp vào người trúng cú lao. */
+export function bitePart(kind: string | undefined, low = false): MonFxPart | null {
+  const row = chargeRow(kind);
+  if (row < 0) return null;
+  const { w, h, count } = BITE_ART;
+  const key = `mf:vq-09:${CHARGE_ELEMENTS[row]}`;
+  const total = CHARGE_ELEMENTS.length * count;
+  const part = { key, sheet: "vq-09", w, h, from: row * count, count, total };
+  const pick = BITE_ART_LOW.pick!;
+  return low ? { ...part, key: `${key}:thap`, count: pick.length, pick } : part;
+}
+
 /** Mọi phần hình một loài quái dùng tới; bậc Thấp chưa có hình đạn. */
 export function partsOfKind(kind: string, low = false): MonFxPart[] {
-  return [meleePart(kind, low), low ? null : boltPart(BOLT_OF.get(kind))].filter((p) => p !== null);
+  const lao = (Object.keys(CHARGE_PIECES) as PieceId[]).map((id) => chargePart(kind, id, low));
+  const don = [meleePart(kind, low), low ? null : boltPart(BOLT_OF.get(kind))];
+  return [...don, ...lao, bitePart(kind, low)].filter((p) => p !== null);
 }
 
 export const partBytes = (p: MonFxPart): number => p.w * p.h * p.count * 4;

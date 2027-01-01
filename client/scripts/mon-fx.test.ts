@@ -12,7 +12,7 @@ import {
 } from "./check-perf-budget.mjs";
 import { mapKinds } from "./motion-budget";
 import { DAN_NEO, DAN_QUAI, DH, DW } from "./vat-the/dan-quai.mjs";
-import { HE_DON_2, toDon } from "./vat-the/dong-goi-don-quai.mjs";
+import { HE_DON_2, toDon, toLao } from "./vat-the/dong-goi-don-quai.mjs";
 import { MAU_DON } from "./vat-the/don-quai-2.mjs";
 import { DON, HE_DON, VH, VQ_NEO, VW } from "./vat-the/don-gan.mjs";
 import { MELEE_MAX, MeleeLayer } from "../src/gfx/mon-fx/melee-layer";
@@ -33,6 +33,7 @@ import {
   partBytes,
   partsOfKind,
 } from "../src/gfx/mon-fx/mon-fx-art";
+import { BITE_ART_LOW } from "../src/gfx/mon-fx/charge-art";
 import { MON_FX_CAP, MonFxStore } from "../src/gfx/mon-fx/mon-fx-store";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
@@ -45,13 +46,21 @@ const size = (f: string) => {
 describe("đòn quái thường: dữ liệu (#2942)", () => {
   it("tệp trong game giống từng byte tờ đã duyệt, không thừa tệp, đúng số khung", () => {
     const dir = path.join(ROOT, "client/public/assets/mon-fx");
+    const lao = toLao() as Record<string, { toPNG(): Buffer }>;
     const parts = [
+      ...partsOfKind("lang").filter((p) => p.sheet in lao),
       ...HE.map((e) => boltPart(e)!),
       ...Object.values(MELEE_SHEETS).map((s) => meleePart(s.kinds[0])!),
     ];
     expect(fs.readdirSync(dir).sort()).toEqual(parts.map((p) => `${p.sheet}.png`).sort());
     for (const p of parts) {
       const f = path.join(dir, `${p.sheet}.png`);
+      if (p.sheet in lao) {
+        // đường lao của sói (mục 144): dựng lại từ mã vẽ
+        expect(lao[p.sheet]!.toPNG().equals(fs.readFileSync(f)), p.sheet).toBe(true);
+        expect(size(f), p.sheet).toEqual([p.w * p.total, p.h]);
+        continue;
+      }
       if (p.sheet.toUpperCase() in HE_DON_2) {
         // bộ vẽ lại (mục 144): dựng lại từ mã vẽ
         expect(toDon(p.sheet.toUpperCase()).toPNG().equals(fs.readFileSync(f)), p.sheet).toBe(true);
@@ -274,10 +283,18 @@ describe("MonFxStore: nạp theo loài đang có mặt", () => {
     for (const k of ["lang", "huyen_ho", "ho_van"]) g.store.want(k);
     await xong();
     const p = meleePart("ho_van", true)!;
-    expect(g.urls).toEqual(["/assets/mon-fx/vq-08.png"]);
+    // sói: đường lao không có bụi to, hàm táp ba khung
+    expect(g.urls.map((u) => path.basename(u, ".png")).sort()).toEqual(["vq-08", "vq-09", "vq-09-bui-nho", "vq-09-cao", "vq-09-gio"]); // prettier-ignore
+    expect(g.tex.get("mf:vq-09:none:thap")).toEqual([0, 1, 5].map((f) => f * 62));
+    expect(g.store.bite("lang")).toEqual({ key: "mf:vq-09:none:thap", art: BITE_ART_LOW });
+    expect([g.store.bite("han_lang"), g.store.bite("ho"), g.store.bite(undefined)]).toEqual([null, null, null]); // prettier-ignore
     expect(g.tex.get(p.key)).toEqual([1, 2, 4, 6].map((f) => (8 + f) * 52));
     expect(g.store.melee("ho_van")).toEqual({ key: p.key, art: meleeArt("ho_van", true) });
     expect(g.store.melee("lang")).toBeNull();
+    g.store.want("huyet_nguyet_lang"); // hệ hoả: hàng thứ ba của tờ táp và tờ gió
+    await xong();
+    expect(g.tex.get("mf:vq-09:hoa:thap")).toEqual([14, 15, 19].map((f) => f * 62));
+    expect(g.tex.get("mf:vq-09-gio:hoa")).toEqual([2 * 122]);
     g.st.low = false;
     expect(g.store.melee("ho_van")).toBeNull();
     g.store.want("ho_van");

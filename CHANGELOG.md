@@ -11,6 +11,7 @@
 ### Người chơi
 
 - **Đòn gần của hổ, bọ cạp và vượn vẽ lại (N, mục 139, 144):** hổ xé ba vệt toạc không khí, bọ cạp chích để lại nọc tím, vượn giáng nứt đất và bật đá; màu theo hệ của con quái. Bậc đồ hoạ Thấp nay cũng thấy các đòn này bằng hình, trước chỉ có nét vẽ. Sát thương, tầm và nhịp đòn không đổi.
+- Sói lao tới nay cuốn bụi, xé gió và để lại bóng mờ dọc đường chạy; ai trúng thì thấy hàm sói táp vào đúng mình. Hàn Lang màu lam, Huyết Nguyệt Lang màu lửa. Máy bậc Thấp có bản rút gọn. (mục 139, 144)
 - **Lạc Hà rộng gấp gần ba lần (J, QUYET_DINH_M3 mục 131, 132):** trấn và bãi cũ giữ nguyên chỗ; đi về phía đông và phía nam gặp năm khu mới: Vườn Đào Trăm Gốc, Hồ Sen Hạ Nguồn, Đồi Đá Vân Mộng, Cổ Miếu Hoang, Rừng Hoè Già. Mỗi khu có quái riêng (không có trùm) và một điểm dịch chuyển, mở khi đi tới gần.
 - **Hình nền Hàn Giao Lĩnh (#3426, bản đồ CHƯA mở cổng nên người chơi chưa vào được):** bộ ô đất, cảnh quan, bảng màu và thời tiết sương muối riêng của vùng hồ băng 192 x 168. Trại Giao tộc (điện, bốn nhà, rào, cổng xương) và đồ cảnh (cầu xương, bia luật, sườn rồng, thuyền vỡ, đàn canh, vách băng ở Hẻm Băng Vọng, tường gãy ở Thuỷ Phủ) cũng đã có hình. NPC và cổng làm ở các lát sau.
 - **Hai chiêu trùm vẽ lại (M, mục 139, 144):** Bạch Sát Hổ Vương vồ ba lần, mỗi lần để lại ba vệt vuốt toạc; biển lửa của Tàn hồn Yêu Hoàng phun ra bầy thú lửa, để lại vết nứt cháy. Thời gian, tầm và vùng trúng không đổi.
