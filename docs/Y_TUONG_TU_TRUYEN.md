@@ -117,3 +117,10 @@ E1 linh trùng lột xác | E2 hóa thân làm việc vặt | E3 vay công lực
 
 - **G16** Mỗi châu một giọng: mở thêm vùng theo châu, mỗi châu có tiền đặc sản và luật chợ riêng nhưng đổi được ở thành trung tâm → bản đồ, shop · lớn · phải giữ một ví Linh thạch chung để không vỡ kinh tế · gần G11.
 - **T27** Linh thực bản mệnh: chọn một cây nhỏ gắn với người, cho uống linh dịch thì lớn theo tu vi, đổi dáng theo hệ công pháp → động phủ, ngoại hình · vừa · chỉ trang trí hoặc lợi ích rất nhỏ ngoài PK · gần K7.
+
+### 原来我是仙道天骄 (Hoá ra ta là thiên kiêu)
+
+Đọc được: tóm tắt bách khoa và trang đọc (học nghề luyện đan để được cấy linh căn; một viên châu cho đi cả thân sang một giới tu cổ; nhân vật bị nhầm là thiên kiêu rồi đóng vai luôn). Chưa tìm được cảnh giới.
+
+- **N19** Bị nhận nhầm: kỳ ngộ mà NPC tưởng người chơi là cao nhân; chọn đóng vai (trả lời khéo qua ba câu, được thưởng danh tiếng) hoặc nói thật → kỳ ngộ, danh hiệu · nhỏ · không xúc xắc, đúng sai theo lời đáp · mới.
+- **E16** Trường nghề: học nghề qua khoá ngắn có đề thực hành, tốt nghiệp được công thức đầu tiên → luyện đan, nhiệm vụ · vừa · không · nối E4.
