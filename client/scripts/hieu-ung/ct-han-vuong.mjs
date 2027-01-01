@@ -4,6 +4,7 @@ import { DAP_DAT_139 } from "./ct-chuan-139.mjs";
 import { HAN_LONG_MOI } from "./ct-rong-ran.mjs";
 import { Man, bam, cung, doi, gay, mang, net, nhieu } from "./but.mjs";
 import { bui, manh, the, xenLan, xenTron } from "./ct-but.mjs";
+import { VUNG_BANG_139 } from "./ct-chuan-139-lo3.mjs";
 
 const { PI, abs, atan2, cos, floor, hypot, max, min, sin } = Math;
 const TAU = PI * 2;
@@ -662,7 +663,7 @@ export const CT_HAN_VUONG = {
     vungBangGia,
     "Thiên Hàn Vương: Vùng băng giá (pool)",
     "mặt băng ghép mảng đông lại từ tâm, rìa kết gai băng, vệt loé quét qua, tuyết xoay chậm",
-    { pha: { lap: [2, 5] } },
+    { pha: { lap: [2, 5] }, u: VUNG_BANG_139 },
   ),
   "CT-17": the(
     "thien_han_vuong",

@@ -29,6 +29,7 @@ export const LOAI = {
   khe_1: v(() => H.vachKhe(1), mot(8, H.KHUC_KHE), "moi"),
   khe_2: v(() => H.vachKhe(2), mot(8, H.KHUC_KHE), "moi"),
   khe_3: v(() => H.vachKhe(3), mot(8, H.KHUC_KHE), "moi"),
+  khe_4: v(() => H.vachKhe(4), mot(8, H.KHUC_KHE), "moi"),
   da_hu: v(H.daHu, mot(4)),
   phong_linh: v(H.phongLinh, mot(1)),
   lau_say: v(H.lauSay, [], "nuoc"),
@@ -130,9 +131,13 @@ export function xepDo(p: BanPhac, g = luoi(p)) {
     for (const i of thuoc(d[0], d[2])) chan[i] = 1;
   };
   if (p.id === "hac_phong")
-    for (const [x, y, n] of KHE)
+    for (const [i, [x, y, n]] of KHE.entries())
       for (let k = 0; k < n; k++)
-        dat([k === 0 ? "khe_3" : k === n - 1 ? "khe_1" : "khe_2", 1, [x, y - k * H.KHUC_KHE]]);
+        dat([
+          k === 0 ? "khe_3" : k === n - 1 ? "khe_1" : (i + k) % 2 ? "khe_2" : "khe_4",
+          1,
+          [x, y - k * H.KHUC_KHE],
+        ]);
   const LECH = Array.from({ length: 121 }, (_, i) => [(i % 11) - 5, Math.floor(i / 11) - 5] as const)
     .sort((a, b) => Math.hypot(...a) - Math.hypot(...b)); // prettier-ignore
   const hong: Do[] = [];

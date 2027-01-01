@@ -143,7 +143,9 @@ describe("dây resetMonTint ở WorldScene", () => {
   });
 
   it("quái đang vẽ bằng gói nhiều khung (hình riêng) thì không nhuộm; gắn / gỡ gói đều đặt lại màu (#2824)", () => {
-    expect(region("private resetMonTint(")).toContain("e.monKind && !e.motion ?");
+    expect(region("private resetMonTint(")).toContain(
+      "e.monKind && !e.motion && e.sprite.texture.key === ATLAS_KEY",
+    );
     expect(region("private attachMotion(")).toContain("this.resetMonTint(e);");
     expect(region("private detachMotion(")).toContain("this.resetMonTint(e);");
   });

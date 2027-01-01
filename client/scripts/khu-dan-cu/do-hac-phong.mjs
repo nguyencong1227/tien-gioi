@@ -266,9 +266,9 @@ export function vachGio(rong = 3, hat = 1) {
   return vien(t, MUC);
 }
 
-/** Sườn khe: rộng 8 ô, dựng từ bản đồ độ cao rồi cắt thành ba khúc 8 ô (1 đầu bắc, 2 giữa, 3 đầu nam có vách cao). Khúc giữa lặp lại được vì hoa văn tuần hoàn theo đúng bề dài khúc. */
+/** Sườn khe: rộng 8 ô, dựng từ bản đồ độ cao rồi cắt thành các khúc 8 ô (1 đầu bắc, 2 giữa, 3 đầu nam có vách cao, 4 giữa dáng khác). Khúc giữa lặp lại được vì hoa văn tuần hoàn theo đúng bề dài khúc. */
 export const KHUC_KHE = 8;
-const caSuon = () => {
+const caSuon = (khac = false) => {
   const L = KHUC_KHE * O;
   const t = to(L + 14, L * 3 + 6);
   const y = t.h - 3;
@@ -282,14 +282,25 @@ const caSuon = () => {
     { z: CAO, mep: 32, lan: [6, 3] },
   ];
   // tầng đỉnh ngắt thành mỏm: khúc nào cũng có hai khe lõm [tâm theo chiều dọc, nửa bề dài]
-  const lom = [[30, 9], [92, 13]]; // prettier-ignore
+  const lom = khac ? [[30, 9], [87, 30]] : [[30, 9], [92, 13]]; // prettier-ignore
+  // dáng khác: mép phình và thắt ở lòng khúc giữa, tắt dần về hai đầu để vẫn nối khít
+  const phinh = (q) => {
+    const k = (q - (L + 6 + CAO + 4)) / (L - CAO - 6);
+    return khac && k > 0 && k < 1 ? sin(k * PI) ** 2 : 0;
+  };
   const dau = CAO + 4; // mép bắc của chân, chừa chỗ cho đỉnh nhô lên
   const caoO = (p, q) => {
     let z = 0;
     for (const [i, b] of bac.entries()) {
       const rang = (bam(((q + L * 8) % L) >> 2, i, 31) - 0.5) * 2.4;
-      const tr = 5 + b.mep + b.lan[0] * song(q, 1, i * 2) + b.lan[1] * song(q, 3, i * 3 + 1) + rang;
-      const ph = t.w - 6 - b.mep - b.lan[0] * song(q, 1, i * 2.6 + 1) - b.lan[1] * song(q, 2, i * 1.7) - rang; // prettier-ignore
+      const tr =
+        5 +
+        b.mep +
+        b.lan[0] * song(q, 1, i * 2) +
+        b.lan[1] * song(q, 3, i * 3 + 1) +
+        rang +
+        phinh(q) * (i * 8 - 5);
+      const ph = t.w - 6 - b.mep - b.lan[0] * song(q, 1, i * 2.6 + 1) - b.lan[1] * song(q, 2, i * 1.7) - rang - phinh(q) * (10 - i * 9); // prettier-ignore
       const r = 24 - i * 3;
       const bo = (k) => (k < r ? r - Math.sqrt(max(0, r * r - (r - k) ** 2)) : 0);
       const [bac0, nam] = [q - dau - b.mep * 0.8 - 3 * sin(p * 0.12), y - b.mep * 0.3 - 2.5 - 2.5 * sin(p * 0.1 + i * 2) - q]; // prettier-ignore
@@ -366,9 +377,10 @@ const caSuon = () => {
     }
   return vien(t, MUC);
 };
-let suon;
-export function vachKhe(khuc = 1) {
-  suon ??= caSuon();
+const suonDa = {};
+export function vachKhe(so = 1) {
+  const suon = (suonDa[so === 4] ??= caSuon(so === 4));
+  const khuc = so === 4 ? 2 : so;
   const L = KHUC_KHE * O;
   const cuoi = suon.h - (3 - khuc) * L;
   const dau = khuc === 1 ? 0 : cuoi - L;

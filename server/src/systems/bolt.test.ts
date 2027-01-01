@@ -4,6 +4,7 @@ import {
   MAX_BOLTS,
   MONSTER_BY_ID,
   PLAYER_RADIUS,
+  TICK_MS,
   TILE,
   elementMult,
   type MonsterKind,
@@ -26,6 +27,7 @@ import {
   tickBolts,
 } from "./bolt";
 import { hurtPlayer } from "./combat";
+import { tickMonsters } from "./monsters";
 import { tickWorld } from "./tick";
 import { addMonster, addPlayer, makeWorld } from "./test-helpers";
 
@@ -80,6 +82,16 @@ describe("fireBolt", () => {
     const fx = boltFx(t);
     expect(fx).toHaveLength(1);
     expect(fx[0]).toMatchObject({ kind: "bolt", angle: 0, speed: 300, range: 300 });
+  });
+
+  it("vòng quái thật điền `by` = id thực thể của quái bắn (#3703)", () => {
+    const t = setup(200);
+    t.mon.mc.nextAttack = 0;
+    tickMonsters(t.w, TICK_MS / 1000);
+    const fx = boltFx(t);
+    expect(fx).toHaveLength(1);
+    const [id] = [...t.w.state.monsters.entries()].find(([, m]) => m === t.mon.m)!;
+    expect(fx[0]).toMatchObject({ kind: "bolt", by: id });
   });
 
   it("đủ MAX_BOLTS thì bỏ đạn mới (không ném lỗi, không gửi fx)", () => {

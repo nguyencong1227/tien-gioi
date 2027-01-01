@@ -722,6 +722,72 @@
       "bytes": 75204
     },
     {
+      "id": "atlas:mot_han_giao_linh",
+      "kind": "atlas",
+      "files": [
+        {
+          "path": "atlas-mot_han_giao_linh/atlas.json",
+          "bytes": 19202,
+          "sha256": "070925af738e560ad97582e185541298e656bfe6fccfb8c172a875aa07822f4e"
+        },
+        {
+          "path": "atlas-mot_han_giao_linh/atlas.png",
+          "bytes": 231371,
+          "sha256": "73b257d29737297f894e1a364ef7f987aeba4615a680173a458ceecc1395e06c"
+        },
+        {
+          "path": "atlas-mot_han_giao_linh/mon-motion.json",
+          "bytes": 866,
+          "sha256": "4c5f93b3e1bdead9958c779efce960d3e04f7dc99cf07d7c02a273d6194e56b0"
+        }
+      ],
+      "bytes": 251439
+    },
+    {
+      "id": "atlas:mot_han_giao_linh_2",
+      "kind": "atlas",
+      "files": [
+        {
+          "path": "atlas-mot_han_giao_linh_2/atlas.json",
+          "bytes": 19413,
+          "sha256": "ebd5a4c30ae961d9ddd6d248d385cf6996f60462c07bc7f915dd723bd9235765"
+        },
+        {
+          "path": "atlas-mot_han_giao_linh_2/atlas.png",
+          "bytes": 229428,
+          "sha256": "ac41095024555a9957182bd3bb0282f1916c913f299aa4b3218a164220b44711"
+        },
+        {
+          "path": "atlas-mot_han_giao_linh_2/mon-motion.json",
+          "bytes": 864,
+          "sha256": "adfe65345f55a345bade2abb948ba357a4ca95dcf5e9e879cff73432064c5376"
+        }
+      ],
+      "bytes": 249705
+    },
+    {
+      "id": "atlas:mot_han_giao_linh_3",
+      "kind": "atlas",
+      "files": [
+        {
+          "path": "atlas-mot_han_giao_linh_3/atlas.json",
+          "bytes": 25444,
+          "sha256": "5ec1d585f5c650886ec656c2a517a28ae89ca668d468956560f0cff256c9080b"
+        },
+        {
+          "path": "atlas-mot_han_giao_linh_3/atlas.png",
+          "bytes": 173754,
+          "sha256": "270244ab3785977741e289d3cbb0573a43e379a4ad9d357b069d89f99b8adb26"
+        },
+        {
+          "path": "atlas-mot_han_giao_linh_3/mon-motion.json",
+          "bytes": 1136,
+          "sha256": "a3ce50655ff5d7976d30bc08f8b098d0de51decc4610309d978edf90ff10ad1c"
+        }
+      ],
+      "bytes": 200334
+    },
+    {
       "id": "atlas:mot_han_van",
       "kind": "atlas",
       "files": [
@@ -1306,6 +1372,91 @@
       "bytes": 50130
     },
     {
+      "id": "atlas:thap_ho_lam_hai",
+      "kind": "atlas",
+      "files": [
+        {
+          "path": "atlas-thap_ho_lam_hai/atlas.json",
+          "bytes": 27801,
+          "sha256": "3e4d4d44ce532b9cc9a58ae3cbbb13aaeb28700637b8f40fe08b0562937c41cc"
+        },
+        {
+          "path": "atlas-thap_ho_lam_hai/atlas.png",
+          "bytes": 61963,
+          "sha256": "5e0dfe5c44d77898230dc6ffe95031a4c16f1ca719a227312358ae882e662926"
+        }
+      ],
+      "bytes": 89764
+    },
+    {
+      "id": "atlas:thap_liet_ho_hoang",
+      "kind": "atlas",
+      "files": [
+        {
+          "path": "atlas-thap_liet_ho_hoang/atlas.json",
+          "bytes": 27822,
+          "sha256": "74e75d12430b465f822513fd4881e48757be207fb53306c5d2016def0300a3e7"
+        },
+        {
+          "path": "atlas-thap_liet_ho_hoang/atlas.png",
+          "bytes": 56128,
+          "sha256": "9f1df5f93d58313b4fbe6ee43c415d9c4cd156f9adc1d18a575dfdf51abed94d"
+        }
+      ],
+      "bytes": 83950
+    },
+    {
+      "id": "atlas:thap_linh_vien_son",
+      "kind": "atlas",
+      "files": [
+        {
+          "path": "atlas-thap_linh_vien_son/atlas.json",
+          "bytes": 31293,
+          "sha256": "3ab8fd468ec185d42389002e1bde48980323d26c269a412a0ba342ac617ae7fd"
+        },
+        {
+          "path": "atlas-thap_linh_vien_son/atlas.png",
+          "bytes": 70872,
+          "sha256": "9e36df063aed010255a6b89acde187ade60653fa62d5bdeee5588f4f857b12e5"
+        }
+      ],
+      "bytes": 102165
+    },
+    {
+      "id": "atlas:thap_ma_xa_hoang",
+      "kind": "atlas",
+      "files": [
+        {
+          "path": "atlas-thap_ma_xa_hoang/atlas.json",
+          "bytes": 27843,
+          "sha256": "d581b281d64d423276c359ee46f4ef514c4f5eabc00e04a8d59c41c3e63c8e70"
+        },
+        {
+          "path": "atlas-thap_ma_xa_hoang/atlas.png",
+          "bytes": 66965,
+          "sha256": "8a75df8ad8b4dc8401d436a7866d9046ebd2ed80d07e51878a34764544d9c79e"
+        }
+      ],
+      "bytes": 94808
+    },
+    {
+      "id": "atlas:thap_u_hung_linh",
+      "kind": "atlas",
+      "files": [
+        {
+          "path": "atlas-thap_u_hung_linh/atlas.json",
+          "bytes": 27675,
+          "sha256": "bde115cf598a03dbab7512550ee1a492a84092fc10f3f20819a85d86584e7603"
+        },
+        {
+          "path": "atlas-thap_u_hung_linh/atlas.png",
+          "bytes": 53939,
+          "sha256": "57d2b6f1e5be0fbd852df1ae24b22b8f2b7dae9337cafb5aa05a2d69e64569de"
+        }
+      ],
+      "bytes": 81614
+    },
+    {
       "id": "map:am_suong",
       "kind": "map",
       "mapId": "am_suong",
@@ -1369,7 +1520,7 @@
         {
           "path": "map-hac_phong/visual.json",
           "bytes": 280548,
-          "sha256": "9b266ed142934cca51ea4c74dccef05ed58e2d377e918b60c1b85c86c01e0054"
+          "sha256": "696c7c05f873a21e27d2367ca7b98a510877e1c1e01d44e9d12f395a388cb4aa"
         }
       ],
       "bytes": 359829

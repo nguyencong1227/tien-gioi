@@ -21,14 +21,15 @@ describe.each([HAC_PHONG_RONG, AM_SUONG_RONG].map((p) => [p.id, p] as const))("%
   const buoc = ([x, y]: readonly [number, number]) => d[Math.floor(y) * w + Math.floor(x)]!;
   const moi = new GameMap(mapDefFromTiled(tepBanDo(p), TILE));
 
-  it("phần cũ giữ nguyên tới sát viền; ở ba ô viền chỉ cây và đá được đổi", () => {
+  it("phần cũ giữ nguyên tới sát viền; ở ba ô viền chỉ cây, đá được đổi và đường mới được chạy qua", () => {
     const co = oCu(p);
     const lech: string[] = [];
     for (let y = 0; y < ch - 1; y++)
       for (let x = 0; x < cw - 1; x++) {
         const t = co[y * cw + x]!;
         const vien = x >= cw - 3 || y >= ch - 3;
-        if (g[y * w + x] !== t && !(vien && (t === T.Tree || t === T.Rock))) lech.push(`${x},${y}`); // prettier-ignore
+        const doi = t === T.Tree || t === T.Rock || (g[y * w + x] === T.Dirt && t !== T.Water);
+        if (g[y * w + x] !== t && !(vien && doi)) lech.push(`${x},${y}`);
       }
     expect(lech).toEqual([]);
   });
