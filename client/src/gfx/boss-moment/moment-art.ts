@@ -36,6 +36,9 @@ export const FAMILIES: readonly Family[] = [
     tram_uyen_lao_giao: 1,
     long_huyet_giao_vuong: 1,
     giao_hoang: 1,
+    tran_uyen_giao: 1.5,
+    phuc_hai_giao: 1.5,
+    giao_thu_mo: 1.5,
   }),
   family("kt-07", "kt-08", "kt-09", { lang_vuong: 1, thien_lang_vuong: 1 }),
   family("kt-10", "kt-11", "kt-12", { ho_hoang_tan_hon: 1, bach_sat_ho_vuong: 1 }),
@@ -50,7 +53,12 @@ export const FAMILIES: readonly Family[] = [
     van_kiem_oan_hon: 1.5,
     ngu_to_tan_tran: 1.5,
   }),
-  family("kt-31", "kt-32", "kt-33", { thien_han_vuong: 1, tan_bang_lao_to: 1 }),
+  family("kt-31", "kt-32", "kt-33", {
+    thien_han_vuong: 1,
+    tan_bang_lao_to: 1,
+    ngu_nhan_thong_linh: 1,
+    hai_ca_ngu_co: 1,
+  }),
   family("kt-34", "kt-35", "kt-36", { yeu_vuong: 1, tan_hon_yeu_hoang: 1 }),
 ];
 

@@ -96,6 +96,12 @@ export const BOSS_PLAYER_STEP: Readonly<Record<string, number>> = {
   tu_sa_hat_vuong: 27,
   hat_hoang_thu_lang: 27,
   yeu_vuong: DUNGEONS.find((d) => d.boss === "yeu_vuong")?.minStep ?? 9,
+  // Năm trùm Hàn Giao Lĩnh (#3552, bậc Luyện Hư, CHƯA SINH): đội tới đánh ở Luyện Hư Hậu kỳ
+  ngu_nhan_thong_linh: 24,
+  tran_uyen_giao: 24,
+  hai_ca_ngu_co: 24,
+  phuc_hai_giao: 24,
+  giao_thu_mo: 24,
 };
 
 /** Bậc tu "đúng bậc" của trùm (xem `BOSS_PLAYER_STEP`). */
