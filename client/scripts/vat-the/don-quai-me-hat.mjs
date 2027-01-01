@@ -1,4 +1,4 @@
-// ĐÒN QUÁI Mê Hạt Hoang (QUYET_DINH_M3 mục 134, 139.3), MẪU chờ duyệt, chưa nối vào game. Cùng khuôn với `don-quai-2.mjs` của N: mỗi đoạn khai ô, neo, khung, ms, kiểu.
+// ĐÒN QUÁI Mê Hạt Hoang (QUYET_DINH_M3 mục 134, 139.3), MẪU chờ duyệt, chưa nối vào game. Cùng khuôn với `don-quai-2.mjs` của N: mỗi đoạn khai ô, neo, khung, ms, kiểu, và `thap` = các khung giữ lại ở bậc đồ hoạ Thấp.
 // Độc Giác Trùng phun theo lối bọ pháo: HAI tuyến dịch tách nhau, xoắn vào nhau trên đường bay, chạm đất thì trộn lại, sôi lên và ĂN MÒN thành hố.
 // Nên khác hẳn nọc rắn (một cục nhớt, đọng vũng phẳng): đây có hai dây xoắn, hố thủng viền cháy sáng, hơi phụt thành cột.
 // Vẽ hướng sang phải. `phut` ở chỗ đạn rời thân, `dan` đạn đang bay (hai đoạn này quay theo hướng), `trung` nằm trên mặt đất nên không quay.
@@ -206,7 +206,7 @@ function trung(m, k, { X, Y }) {
     for (let i = 0; i < 12; i++) {
       const t = (k - 0.4) / 6.2;
       const g = PI + (i + 0.5) * (PI / 12);
-      const xa = (17 + bam(i, 23) * 15) * (1 + 0.15 * cos(g));
+      const xa = (15 + bam(i, 23) * 11) * (1 + 0.15 * cos(g)) * (i % 4 === 3 ? 0.8 : 1);
       const cao = 12 + 30 * -sin(g) * (0.45 + bam(i, 24) * 0.75);
       const x = X + cos(g) * xa * em(-0.5, 1, t);
       const y = y0 - cao * 4 * t * (1 - t) + t * t * 5;
@@ -267,9 +267,9 @@ export const DON_ME_HAT = {
     chu_thich:
       "hai tuyến dịch xoắn vào nhau khi bay; trúng thì toé lên, khoét đất thành hố mép cháy sáng, hơi phụt thành cột",
     phan: [
-      { ten: "phụt", kieu: "phut", ve: phut, w: 60, h: 48, neo: [22, 24], khung: 5, ms: 50, xoay: true },
-      { ten: "bay", kieu: "dan", ve: bay, w: 60, h: 36, neo: [47, 18], khung: 8, ms: 55, lap: true, xoay: true },
-      { ten: "trúng, ăn mòn", kieu: "trung", ve: trung, w: 72, h: 68, neo: [36, 42], khung: 9, ms: 70 },
+      { ten: "phụt", kieu: "phut", ve: phut, thap: [1, 3], w: 62, h: 46, neo: [25, 22], khung: 5, ms: 50, xoay: true },
+      { ten: "bay", kieu: "dan", ve: bay, thap: [0, 4], w: 56, h: 26, neo: [45, 14], khung: 8, ms: 55, lap: true, xoay: true },
+      { ten: "trúng, ăn mòn", kieu: "trung", ve: trung, thap: [0, 2, 4, 7], w: 50, h: 60, neo: [22, 43], khung: 9, ms: 70 },
     ],
   },
 }; // prettier-ignore

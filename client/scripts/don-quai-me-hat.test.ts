@@ -40,13 +40,44 @@ describe("đòn riêng quái Mê Hạt Hoang", () => {
           expect(x!, `${ten} ${k}`).toBeLessThanOrEqual(BOLT_RADIUS + 2);
   });
 
-  it("không điểm đặc nào bị cắt ở mép ô", () => {
+  it("không điểm nào chạm mép ô, kể cả hơi mờ", () => {
     for (const [ten, p] of DOAN)
       for (let k = 0; k < p.khung; k++)
-        for (const [x, y, a] of diem(p, k)) {
+        for (const [x, y] of diem(p, k)) {
           const [u, v] = [x! + p.neo[0], y! + p.neo[1]];
-          if (a! > 127) expect(u > 1 && v > 1 && u < p.w - 1 && v < p.h - 1, `${ten} ${k}: ${u},${v}`).toBe(true); // prettier-ignore
+          expect(u > 1 && v > 1 && u < p.w - 1 && v < p.h - 1, `${ten} ${k}: ${u},${v}`).toBe(true);
         }
+  });
+
+  it("nhẹ: mỗi bộ dưới 0,3 MB bộ nhớ hình, bản bậc Thấp dưới 96 KB", () => {
+    for (const [ma, b] of BO) {
+      const nang = (so: (p: any) => number) =>
+        b.phan.reduce((t: number, p: any) => t + p.w * p.h * 4 * so(p), 0);
+      expect(
+        nang((p) => p.khung),
+        ma,
+      ).toBeLessThan(0.3 * 1024 * 1024);
+      expect(
+        nang((p) => p.thap.length),
+        ma,
+      ).toBeLessThan(96 * 1024);
+    }
+  });
+
+  it("bậc Thấp: khung giữ lại có thật, xếp tăng, còn khung đậm nhất; đòn một lần thì khung cuối đã nhạt", () => {
+    for (const [ten, p] of DOAN) {
+      expect(p.thap.length, ten).toBeGreaterThanOrEqual(2);
+      expect(p.thap.length, ten).toBeLessThanOrEqual(4);
+      expect(
+        [...new Set(p.thap as number[])].sort((a, b) => a - b),
+        ten,
+      ).toEqual(p.thap);
+      expect(p.thap.every((k: number) => Number.isInteger(k) && k >= 0 && k < p.khung), ten).toBe(true); // prettier-ignore
+      const m = Array.from({ length: p.khung }, (_, k) => luong(p, k));
+      const dinh = Math.max(...m);
+      expect(Math.max(...p.thap.map((k: number) => m[k]!)) / dinh, ten).toBeGreaterThan(0.8);
+      if (!p.lap) expect(m[p.thap.at(-1)]! / dinh, ten).toBeLessThan(0.6);
+    }
   });
 
   it("khung nào cũng khác nhau; đòn một lần mạnh ở giữa rồi tan, đạn bay giữ đều và khép vòng", () => {
