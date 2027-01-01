@@ -10444,6 +10444,43 @@ body.in-arena .boss-bar {
   overflow-y: auto;
   min-height: 0;
 }
+/* Cảnh phòng 320x224 giữ đúng cỡ điểm ảnh, canh giữa; bảng hẹp thì cắt hai mép vách, không thu nhỏ */
+.dong-phu-canh {
+  position: relative;
+  height: 224px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.dong-phu-phong {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 320px;
+  height: 224px;
+  margin-left: -160px;
+}
+.dong-phu-phong img {
+  display: block;
+  max-width: none;
+  image-rendering: pixelated;
+}
+.dong-phu-luong {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  background: url("/assets/dong-phu/luong.png") no-repeat;
+  image-rendering: pixelated;
+}
+@media (max-height: 740px) {
+  /* màn thấp: chỉ để dải có bốn luống, chừa chỗ cho nút */
+  .dong-phu-canh {
+    height: 96px;
+  }
+  .dong-phu-phong {
+    top: -72px;
+  }
+}
 .dong-phu-plot {
   display: flex;
   flex-wrap: wrap;
