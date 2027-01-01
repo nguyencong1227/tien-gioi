@@ -103,6 +103,11 @@ describe("MonFxPack: chọn hình cho một đòn", () => {
     expect(p.strike(e("ho"), 5, 0, 0, 5)).toBe(true);
     expect(gan.mock.calls[0]!.slice(0, 6)).toEqual([GAN, 5, 0, 0, 5, meleeShift("ho")]);
     expect(gia([]).p.strike(e("ho"), 200, 0, 0, 5)).toBe(false);
+    // loài tầm khác tờ: hình dời cho khớp tầm
+    const lech = MONSTERS.find((m) => meleePart(m.id) && meleeShift(m.id) !== 0)!.id;
+    const g = gia([meleePart(lech)!.key]);
+    g.p.strike(g.e(lech), 5, 0, 0, 5);
+    expect(g.gan.mock.calls[0]![5]).toBe(meleeShift(lech));
   });
 
   it("chưa có tờ lao hoặc giảm chuyển động: cú lao vẫn vẽ bằng tờ đòn gần", () => {
