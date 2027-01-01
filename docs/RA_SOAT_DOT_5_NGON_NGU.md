@@ -60,7 +60,7 @@
 
 | # | `tệp` | Phạm vi rà | Kết quả |
 | --- | --- | --- | --- |
-| 1 | `shared/src/tran-phap.ts` — `TRAN_PHAP` 3 trận | `name` + `desc` của `tu_linh` (Tụ Linh Trận), `ho_tran` (Hộ Trận), `khon_tran` (Khốn Trận). | **KHÔNG phát hiện.** CJK = 0; xưng hô trung tính (KHÔNG lộ "Ngươi"/"Người"); thuật ngữ khớp Từ điển ("trùm" = boss, "đồng đội"/"đồng môn" cùng tông, "vùng tròn" mô tả vùng hình tròn). Mô tả khớp cơ chế (`pct` 5/10/30 khớp `TRAN_PCT_MAX`, "hết hạn sau 5 phút" khớp `durationS:300`). |
+| 1 | `shared/src/tran-phap.ts` — `TRAN_PHAP` 3 trận | `name` + `desc` của `tu_linh` (Tụ Linh Trận), `ho_tran` (Hộ Trận), `khon_tran` (Khốn Trận). | **KHÔNG phát hiện.** CJK = 0; xưng hô trung tính (KHÔNG lộ "Ngươi"/"Người"); thuật ngữ khớp Từ điển ("trùm" = boss, "đồng đội"/"đồng môn" cùng tông, "vùng tròn" mô tả vùng hình tròn). Mô tả khớp cơ chế (`pct` 5/10/30 khớp `TRAN_PCT_MAX`, "hết hạn sau 10 phút" khớp `durationS:600`). |
 | 2 | `shared/src/items.ts` — 3 trận bàn | `name` + `desc` của `tran_ban_tu_linh` (Tụ Linh Trận Bàn), `tran_ban_ho_tran` (Huyền Quy Hộ Trận), `tran_ban_khon_tran` (Thiên La Khốn Trận). | **KHÔNG phát hiện.** CJK = 0; xưng hô trung tính; thuật ngữ khớp Từ điển ("Linh thạch" tiền tệ). Tên trận bàn = tên trận + hậu tố flavor (Bàn / Huyền Quy / Thiên La) — nhất quán. Mô tả vị giác (ngọc / mai rùa / bạc lưới) KHÔNG đụng chữ cấm, KHÔNG lộ tên game khác. |
 
 **Tổng PART 3:** 6 name + 6 desc (3 trận + 3 trận bàn) — **KHÔNG lỗi chính tả / xưng hô / thuật ngữ / CJK (=0 mọi tệp).**
