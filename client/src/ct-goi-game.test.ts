@@ -55,17 +55,17 @@ describe("gói CT trong game", () => {
     expect(g.kiemGoi()).toEqual([]);
   });
 
-  it("đúng 123 mã đã tick (CT-01..123); năm chiêu rồng / rắn lấy bản U (mục 115.4), còn lại bản T", async () => {
+  it("đúng 142 mã đã tick (CT-01..142); năm chiêu rồng / rắn lấy bản U (mục 115.4), còn lại bản T", async () => {
     const g = await goi();
-    expect(g.CT_DA_DUYET).toHaveLength(123);
-    expect(new Set(g.CT_DA_DUYET).size).toBe(123);
+    expect(g.CT_DA_DUYET).toHaveLength(142);
+    expect(new Set(g.CT_DA_DUYET).size).toBe(142);
     expect([...g.CT_DUNG_U]).toEqual(["CT-06", "CT-07", "CT-14", "CT-49", "CT-50"]);
     for (const ma of g.CT_DA_DUYET) {
       const pa = g.CT_DUNG_U.has(ma) ? "U.png" : "T.png";
       expect(g.nguonCua(ma), ma).toBe(path.join(g.NGUON, ma, pa));
       expect(fs.existsSync(path.join(GAME, `${g.idCua(ma)}.png`)), ma).toBe(true);
     }
-    expect(fs.readdirSync(GAME)).toHaveLength(130); // 123 tờ + 6 tờ lên / xuống + manifest.json
+    expect(fs.readdirSync(GAME)).toHaveLength(149); // 142 tờ + 6 tờ lên / xuống + manifest.json
   });
 
   it("mỗi cặp (trùm, chiêu) của gói là trùm và chiêu CÓ THẬT trong `shared/src/bosses.ts` (gói không trỏ vào chiêu không tồn tại)", async () => {
@@ -107,7 +107,7 @@ describe("gói CT trong game", () => {
     }
   });
 
-  it("CREDITS.md liệt kê đủ 130 tệp (123 tờ + 6 tờ lên / xuống + manifest) trong khối tự động, khớp công cụ", async () => {
+  it("CREDITS.md liệt kê đủ 149 tệp (142 tờ + 6 tờ lên / xuống + manifest) trong khối tự động, khớp công cụ", async () => {
     const g = await goi();
     const c = fs.readFileSync(repo("CREDITS.md"), "utf8");
     const i = c.indexOf(g.CREDITS_BAT_DAU);
@@ -167,6 +167,6 @@ describe("gói CT trong game", () => {
       for (let i = 0; i < goc.length; i++) if (goc[i]! >>> 24 && goc[i] !== dung[i]) lech++;
       expect({ id, lech, de, mep }).toEqual({ id, lech: 0, de: 0, mep: 0 });
     }
-    expect(co).toBe(129);
+    expect(co).toBe(148);
   });
 });
