@@ -224,10 +224,21 @@ describe("ct-store: đường dẫn và trần", () => {
     const nho = ctRutGon({ w: 60, h: 40, frames: 8, van: 3 });
     expect(nho.he).toBe(2);
     expect(nho.o).toHaveLength(6);
-    const to = ctRutGon({ w: 200, h: 200, frames: 8, van: 3 }, 60 * 1024);
+    // khung vận 4 gần khung nổ 5 hơn khung vận 2, vẫn phải mượn khung vận
+    const to = ctRutGon({ w: 200, h: 200, frames: 10, van: 5 }, 60 * 1024);
     expect(to.he).toBe(3);
-    expect(to.o.map((c) => c.k)).toEqual([1, 3, 7]);
-    expect(to.cua).toEqual([0, 0, 0, 1, 1, 1, 2, 2]);
+    expect(to.o.map((c) => c.k)).toEqual([2, 5, 9]);
+    expect(to.cua).toEqual([0, 0, 0, 0, 0, 1, 1, 1, 2, 2]);
+  });
+
+  it("ctRutGon: chỗ chỉ đủ ba khung thì giữ lúc nổ, khung loang rộng nhất, khung tan", () => {
+    const o = Array.from({ length: 7 }, (_, k) => {
+      const c = k === 2 ? 90 : 40;
+      return [0, 0, c, c, 0, 0] as [number, number, number, number, number, number];
+    });
+    const i = { w: 100, h: 100, frames: 7, cat: { w: 330, h: 90, o } };
+    expect(ctKhungDinh(i)).toBe(2);
+    expect(ctRutGon(i, 15_400).o.map((c) => c.k)).toEqual([0, 2, 6]);
   });
 
   it("byte tờ nạp = w x frames x h x 4", () => {
