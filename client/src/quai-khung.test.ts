@@ -155,7 +155,7 @@ describe("quái nhiều khung", () => {
         );
         let dem = 0;
         for (let k = 0; k < n; k++)
-          for (let c = 0; c < 4; c++) {
+          for (let c = 0; c < x[k]!.length; c++) {
             const [a, b] = [x[k]![c]!, x[k + 1]![c]!];
             if (!a.cham || !b.cham) continue;
             dem++;

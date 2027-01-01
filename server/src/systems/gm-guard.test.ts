@@ -4,6 +4,20 @@ import { dealMonsterDamage } from "./combat";
 import { duelChallenge } from "./duel";
 import { isGmTainted } from "./gm-guard";
 import { profileRowOf } from "../store";
+import type { World } from "../world";
+import {
+  sectAnswer,
+  sectCreate,
+  sectDeposit,
+  sectInvite,
+  sectQuestAccept,
+  sectQuestTurnIn,
+  sectShopBuy,
+  sectVaultDeposit,
+  sectVaultWithdraw,
+  sectWithdraw,
+} from "./sect";
+import { onTranPhap } from "./tran-phap";
 import { giveItem } from "./inventory";
 import { dropItem, releaseLootOwner, spawnLoot, tickLoot } from "./loot";
 import { placeMonster } from "./monster-place";
@@ -122,6 +136,34 @@ describe("cách ly nhân vật GM (mục 141 điểm 3)", () => {
       const hp = mon.hp;
       dealMonsterDamage(w, mid, mon, "gm", 10, false);
       expect(mon.hp, flag).toBe(hp);
+    }
+  });
+
+  it("tông môn (lập, mời, nộp, kho, nhiệm vụ, cửa hàng) và trận pháp từ chối GM, không từ chối người thường", async () => {
+    const { w } = setup();
+    const toasts: Array<{ sid: string; text: string }> = [];
+    w.events.toast = (sid, m) => void toasts.push({ sid, text: m.text });
+    const refused = (sid: string) =>
+      toasts.filter((t) => t.sid === sid && t.text.startsWith("Nhân vật GM")).length;
+    const doors = {
+      sectCreate,
+      sectInvite,
+      sectAnswer: (w: World, sid: string) => sectAnswer(w, sid, {}, true),
+      sectDeposit,
+      sectWithdraw,
+      sectVaultDeposit,
+      sectVaultWithdraw,
+      sectQuestAccept,
+      sectQuestTurnIn,
+      sectShopBuy,
+      onTranPhap,
+    };
+    for (const [name, door] of Object.entries(doors)) {
+      toasts.length = 0;
+      await door(w, "gm", {});
+      await door(w, "ng", {});
+      expect(refused("gm"), name).toBe(1);
+      expect(refused("ng"), name).toBe(0);
     }
   });
 

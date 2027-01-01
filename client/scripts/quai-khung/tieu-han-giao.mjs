@@ -665,11 +665,15 @@ function hieuUng(v, x, id, k) {
 }
 
 export const TIEU_HAN_GIAO = {
+  ma: "Q-87",
+  // quái mới: không có hình cũ để so, trang duyệt chỉ có phương án U
+  the: { doi_tuong: "Tiểu Hàn Giao", nhom: "Q" },
   w: W,
   h: H,
   rieng: "Kén băng",
   chu_thich:
     "Tiểu Hàn Giao 80x52, 39 khung: giao ấu trùng da tím nhạt, mang tua san hô, vây lụa, đuôi mái chèo; bò lượn đuôi, phóng tới đớp, cuộn trong kén băng rồi bung vỡ, chết thì sương giá phủ mình",
+  ngay: "2027-01-01",
   soDo: SO_DO,
   xuong,
   ve,

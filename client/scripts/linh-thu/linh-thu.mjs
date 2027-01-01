@@ -260,7 +260,7 @@ export const LINH_THU = [
   { id: "thanh_ngoc_linh_xa", ten: "Thanh Ngọc Linh Xà", the: "LT-05", vien: 0x08302c, ve: ran, trung: { S: NGOC, nam: true, cao: 16, R: 4.8, hoa: ([a, b]) => (abs(a) < 0.62 && abs(b - 0.3 - 0.34 * sin(a * 7)) < 0.2 ? -1.3 : 0.7) } }, // prettier-ignore
   { id: "bach_hac_linh", ten: "Bạch Hạc Linh", the: "LT-06", vien: 0x343a54, ve: hac, trung: { S: [0xa89c84, 0xd0c4a8, 0xf0e8d0, 0xfffcf0], cao: 17, R: 5 } }, // prettier-ignore
 ];
-/** Mọi loài đã vẽ. `LINH_THU` là sáu loài người dùng đã duyệt và đã đóng gói; `LINH_THU_2` chờ duyệt, chưa vào game. */
+/** Mọi loài đã vẽ. Cả mười tám đã duyệt và đã đóng gói; `LINH_THU` là sáu loài đã có trong bảng `LINH_THU` của `shared/`, `LINH_THU_2` có hình rồi, chờ dữ liệu. */
 export const MOI_LOAI = [...LINH_THU, ...LINH_THU_2];
 export const KHUNG = { w: 48, h: 50, dat: 39 };
 
