@@ -551,16 +551,16 @@
       "files": [
         {
           "path": "atlas-han_giao/atlas.json",
-          "bytes": 24560,
-          "sha256": "2c77e74dc3e1a2a891e3922cbc3d58b848302c952d801b11bcc6f88e83e8e690"
+          "bytes": 24486,
+          "sha256": "c7c0ba42870a6d38711317d2a3f54915c358ea158fd30af94d5c01430a21dfa7"
         },
         {
           "path": "atlas-han_giao/atlas.png",
-          "bytes": 102699,
-          "sha256": "a930342e746d00152a6e5cdd57572aac7e7f85f700f228039b691bbcd04e171c"
+          "bytes": 99536,
+          "sha256": "51857f57951d97c012fcaf324d63dc8294a9a758e2ae4391fce8bb8e07e50a8f"
         }
       ],
-      "bytes": 127259
+      "bytes": 124022
     },
     {
       "id": "atlas:han_giao_trum",
@@ -568,16 +568,16 @@
       "files": [
         {
           "path": "atlas-han_giao_trum/atlas.json",
-          "bytes": 17835,
-          "sha256": "862db764b7b71d6202f14a067a3faf7af6e167efbba274b9b110178a8ad42e61"
+          "bytes": 17716,
+          "sha256": "88d31bd6211fea5c8278354586e3455fc370e94042590be351747e6038f86d24"
         },
         {
           "path": "atlas-han_giao_trum/atlas.png",
-          "bytes": 114631,
-          "sha256": "83a6edc80500d9a2ecfac5211e6fcae3a1c57cbfe60cf6323de69b2a37e40c47"
+          "bytes": 114018,
+          "sha256": "c6ccd44bb6d0ea4432f0ba66b777287865ec180a2db0616e04e9cffc1fecc36b"
         }
       ],
-      "bytes": 132466
+      "bytes": 131734
     },
     {
       "id": "atlas:hoa_than",
