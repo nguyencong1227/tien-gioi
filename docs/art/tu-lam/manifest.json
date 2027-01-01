@@ -5386,6 +5386,80 @@
         }
       ]
     },
+    "DQ-09": {
+      "doi_tuong": "Đòn quái vẽ lại: Rắn phun độc (Thanh Lân Xà)",
+      "nhom": "DQ",
+      "hien_tai": {
+        "anh": "DQ-09/hien-tai.webp",
+        "chu_thich": "đòn đang có, quay trong game",
+        "co_goc": [349, 146],
+        "so_khung": 34,
+        "dong_tac": [
+          {
+            "ten": "Rắn phun độc (Thanh Lân Xà)",
+            "khung": 34,
+            "ms": 50,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "đòn mới",
+          "anh": "DQ-09/T.webp",
+          "chu_thich": "quay trong game: cục nọc kéo dây nhớt; trúng thì toé lên, đọng vũng sủi rồi bốc hơi; chưa nối vào game",
+          "co_goc": [349, 146],
+          "so_khung": 34,
+          "dong_tac": [
+            {
+              "ten": "Rắn phun độc (Thanh Lân Xà)",
+              "khung": 34,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "DQ-10": {
+      "doi_tuong": "Đòn quái vẽ lại: Hồ bắn hỏa (Huyễn Hồ)",
+      "nhom": "DQ",
+      "hien_tai": {
+        "anh": "DQ-10/hien-tai.webp",
+        "chu_thich": "đòn đang có, quay trong game",
+        "co_goc": [349, 146],
+        "so_khung": 32,
+        "dong_tac": [
+          {
+            "ten": "Hồ bắn hỏa (Huyễn Hồ)",
+            "khung": 32,
+            "ms": 50,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "đòn mới",
+          "anh": "DQ-10/T.webp",
+          "chu_thich": "quay trong game: cầu lửa kéo ba đuôi cáo; trúng thì bung cánh lửa, tàn bay, đất cháy xém; chưa nối vào game",
+          "co_goc": [349, 146],
+          "so_khung": 32,
+          "dong_tac": [
+            {
+              "ten": "Hồ bắn hỏa (Huyễn Hồ)",
+              "khung": 32,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
     "FX-01": {
       "doi_tuong": "Vệt chém (đòn đánh thường)",
       "nhom": "HU",
@@ -37830,6 +37904,154 @@
             }
           ],
           "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VQ-08": {
+      "doi_tuong": "Đòn quái vẽ lại: Hổ cào (Hắc Hổ)",
+      "nhom": "VQ",
+      "hien_tai": {
+        "anh": "VQ-08/hien-tai.webp",
+        "chu_thich": "đòn đang có, quay trong game",
+        "co_goc": [214, 146],
+        "so_khung": 16,
+        "dong_tac": [
+          {
+            "ten": "Hổ cào (Hắc Hổ)",
+            "khung": 16,
+            "ms": 50,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "đòn mới",
+          "anh": "VQ-08/T.webp",
+          "chu_thich": "quay trong game: ba móng xé chéo, vết toác mở ruột đỏ rồi vỡ vụn; chưa nối vào game",
+          "co_goc": [214, 146],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Hổ cào (Hắc Hổ)",
+              "khung": 16,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "VQ-09": {
+      "doi_tuong": "Đòn quái vẽ lại: Sói lao (Hôi Lang)",
+      "nhom": "VQ",
+      "hien_tai": {
+        "anh": "VQ-09/hien-tai.webp",
+        "chu_thich": "đòn đang có, quay trong game",
+        "co_goc": [450, 146],
+        "so_khung": 36,
+        "dong_tac": [
+          {
+            "ten": "Sói lao (Hôi Lang)",
+            "khung": 36,
+            "ms": 50,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "đòn mới",
+          "anh": "VQ-09/T.webp",
+          "chu_thich": "quay trong game: bóng mờ của chính con sói, gió xé, bụi cuộn, đất bị cào; hàm sói chỉ táp vào người trúng; chưa nối vào game",
+          "co_goc": [450, 146],
+          "so_khung": 36,
+          "dong_tac": [
+            {
+              "ten": "Sói lao (Hôi Lang)",
+              "khung": 36,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "VQ-10": {
+      "doi_tuong": "Đòn quái vẽ lại: Hạt chích (Sa Hạt)",
+      "nhom": "VQ",
+      "hien_tai": {
+        "anh": "VQ-10/hien-tai.webp",
+        "chu_thich": "đòn đang có, quay trong game",
+        "co_goc": [214, 146],
+        "so_khung": 16,
+        "dong_tac": [
+          {
+            "ten": "Hạt chích (Sa Hạt)",
+            "khung": 16,
+            "ms": 50,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "đòn mới",
+          "anh": "VQ-10/T.webp",
+          "chu_thich": "quay trong game: ngòi khí tím phóng từ đuôi, vồng qua đầu rồi bổ xuống, nọc bắn và loang ở vết chích; chưa nối vào game",
+          "co_goc": [214, 146],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Hạt chích (Sa Hạt)",
+              "khung": 16,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "VQ-11": {
+      "doi_tuong": "Đòn quái vẽ lại: Vượn giáng (Kim Cương Viên)",
+      "nhom": "VQ",
+      "hien_tai": {
+        "anh": "VQ-11/hien-tai.webp",
+        "chu_thich": "đòn đang có, quay trong game",
+        "co_goc": [214, 146],
+        "so_khung": 18,
+        "dong_tac": [
+          {
+            "ten": "Vượn giáng (Kim Cương Viên)",
+            "khung": 18,
+            "ms": 50,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "đòn mới",
+          "anh": "VQ-11/T.webp",
+          "chu_thich": "quay trong game: bóng đè sập xuống, vết nứt lan hết tầm, đá tảng bật lên, bụi cuộn vòng; chưa nối vào game",
+          "co_goc": [214, 146],
+          "so_khung": 18,
+          "dong_tac": [
+            {
+              "ten": "Vượn giáng (Kim Cương Viên)",
+              "khung": 18,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-01"
         }
       ]
     },
