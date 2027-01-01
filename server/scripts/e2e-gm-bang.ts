@@ -2,7 +2,7 @@
 // Phần MÁY CHỦ của GM (K, #3706) không cần có: kịch bản tự đóng vai máy chủ ở hai đầu: gửi `gmState` / `gmResult` tới đúng client, và bắt lệnh `gm` của client bằng `room.onMessage`
 // (chỉ để xem client GỬI GÌ; quyền và tác dụng của lệnh là việc của máy chủ + test của F). Không ghi ID / tên đăng nhập thật nào (repo PUBLIC).
 // Kiểm:
-//  1. Phiên THƯỜNG (chưa nhận `gmState`): không có chip `.gm-chip`, không có bảng `.gm-box` (client không tự suy ra quyền).
+//  1. Phiên THƯỜNG (chưa nhận `gmState`): không có chip `.gm-chip`, không có bảng `.gm-box`, KHÔNG tải chunk mã GM (client không tự suy ra quyền).
 //  2. Nhận `gmState`: chip "GM · Bất tử TẮT" hiện trong cột HUD trái; bấm chip mở bảng.
 //  3. Lệnh đi đúng dạng tới máy chủ: bất tử (bật rồi, sau `gmState` mới, tắt), hồi đầy, chụp lại; nhãn bất tử + chip + màu theo `gmState`; `gmResult` hiện xanh / đỏ;
 //     "Trả về bản chụp" khoá tới khi `gmState.snapshot`, rồi cần BẤM HAI LẦN (lần đầu không có tin nào tới máy chủ); cho đồ: ô trống -> báo lỗi, không gửi; ô đúng -> gửi `give`.
@@ -170,12 +170,19 @@ async function main() {
       ((await ev(`document.querySelectorAll('.gm-chip, .gm-box').length`)) as number) === 0,
       "không có .gm-chip / .gm-box khi máy chủ chưa báo GM",
     );
-    ok("chưa nhận gmState: không chip, không bảng (client không tự suy ra quyền)");
+    // Người thường KHÔNG BAO GIỜ tải mã GM (chunk nạp theo nhu cầu, chỉ kéo về khi có gmState)
+    const gmChunkLoads = () =>
+      ev(
+        `performance.getEntriesByType('resource').filter((e) => e.name.includes('gm-panel-ui')).length`,
+      ) as Promise<number>;
+    must((await gmChunkLoads()) === 0, "phiên thường KHÔNG tải chunk gm-panel-ui");
+    ok("chưa nhận gmState: không chip, không bảng, không tải mã GM (client không tự suy ra quyền)");
 
     // === 2. NHẬN gmState ===
     out("\n--- 2. Nhận gmState: chip 'GM · Bất tử TẮT', bấm mở bảng ---");
     toClient(GM_MSG.state, { god: false, snapshot: false });
     await T.waitFor(`!!document.querySelector('.gm-chip')`, "chip GM hiện");
+    must((await gmChunkLoads()) >= 1, "nhận gmState thì chunk gm-panel-ui được nạp");
     const chipText = (await ev(`document.querySelector('.gm-chip').textContent`)) as string;
     must(chipText === "GM · Bất tử TẮT", `chữ chip, thấy "${chipText}"`);
     await ev(`document.querySelector('.gm-chip').click(); 1`);

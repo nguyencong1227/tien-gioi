@@ -352,11 +352,17 @@ describe("dây nối và CSS", () => {
   const ws = fs.readFileSync(new URL("./scenes/WorldScene.ts", import.meta.url), "utf8");
   const css = fs.readFileSync(new URL("./style.css", import.meta.url), "utf8");
 
-  it("WorldScene: nhận gmState / gmResult, gửi lệnh qua sendAmbush, dọn khi vào phòng mới và đóng cảnh", () => {
-    expect(ws).toContain("reg(GM_MSG.state, (m: unknown) => this.gmPanel.onState(m));");
-    expect(ws).toContain("reg(GM_MSG.result, (m: unknown) => this.gmPanel.onResult(m));");
+  it("WorldScene: mã GM nạp THEO NHU CẦU (không import tĩnh), chỉ gmState kéo chunk, lệnh qua sendAmbush, dọn khi vào phòng mới / đóng cảnh", () => {
+    expect(ws).not.toMatch(/^import\s*\{[^}]*\}\s*from\s*"\.\.\/gm-panel-ui"/m); // import tĩnh làm người thường tải cả mã GM
+    expect(ws).not.toMatch(/^import\s*\{[^}]*\}\s*from\s*"\.\.\/gm-model"/m);
+    expect(ws).toContain('void import("../gm-panel-ui")');
+    expect(ws).toContain('reg(GM_MSG.state, (m: unknown) => this.onGm("state", m));');
+    expect(ws).toContain('reg(GM_MSG.result, (m: unknown) => this.onGm("result", m));');
+    expect(ws).toContain('if (kind !== "state" || this.gmLoading) return;');
     expect(ws).toContain("new GmPanel((cmd) => this.sendAmbush(GM_MSG.cmd, cmd))");
-    expect(ws.match(/this\.gmPanel\.reset\(\);/g)).toHaveLength(2);
+    expect(ws).toMatch(/this\.gmPanel\?\.reset\(\);\s*this\.gmLatest = \{\};/); // vào phòng mới
+    expect(ws).toMatch(/this\.gmClosed = true;\s*this\.gmPanel\?\.reset\(\);/); // đóng cảnh
+    expect(ws).toContain("if (this.gmClosed) return;");
   });
 
   it("CSS: điều khiển cao >= 40 px, bảng chừa nút Mục tiêu trên cảm ứng dọc, ô nhập >= 16 px", () => {

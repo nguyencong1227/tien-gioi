@@ -4427,7 +4427,7 @@ html[data-form="phone"][data-orient="landscape"] .gm-box {
 }
 .gm-btn:disabled {
   opacity: 0.45;
-  cursor: default;
+  cursor: var(--con-tro-cam, not-allowed);
 }
 .gm-btn.gm-armed {
   border-color: #ff6b5e;
