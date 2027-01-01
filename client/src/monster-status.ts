@@ -3,7 +3,6 @@
 // chữ thập, ngôi sao bốn cánh) để người khó phân biệt màu vẫn đọc được. Lớp THUẦN: hình học + màu; `drawPips` vẽ qua giao diện Graphics tối thiểu nên test được không cần Phaser.
 // Client không tin tin nhắn: `fx` lạ (không phải số nguyên, bit lạ) thì bỏ phần lạ (`statusesOfMask`), không vẽ gì.
 import {
-  MONSTER_BOX_PX,
   markElementOf,
   markStatusIdOf,
   statusesOfMask,
@@ -66,15 +65,11 @@ export const PIP_ROW_Y = 21;
 export const PIP_ROW_Y_BOSS = 36;
 
 /**
- * "Bán kính" dùng để xếp thanh máu, tên và hàng chấm trên đầu quái: bằng bán kính va chạm, trừ loài có hình cao hơn hẳn (sừng, đinh ba, mũ...) thì theo đỉnh hình thật
- * (`MONSTER_BOX_PX`), để thanh máu (cao 4 px, mép trên ở -headR - 10) nằm TRÊN đỉnh hình 2 px thay vì đè lên đầu.
+ * Mốc xếp thanh máu, tên và hàng chấm trên đầu quái: bằng bán kính va chạm, trừ hình cao hơn hẳn (sừng, đinh ba, mũ...) thì theo đỉnh hình. `up` = đỉnh khung đứng yên
+ * cao hơn tâm quái bao nhiêu px; các khung thở nhô thêm tối đa 4 px nên đáy thanh máu (-mốc - 6) cách đỉnh khung đúng 4 px. Đọc từ khung atlas lúc chạy, KHÔNG nhập
+ * `MONSTER_BOX_PX` vào client (bảng ~1 KB gzip, tổng JS đang sát trần).
  */
-export function monsterHeadR(kind: string, radius: number): number {
-  const up = Object.prototype.hasOwnProperty.call(MONSTER_BOX_PX, kind)
-    ? MONSTER_BOX_PX[kind]![1]
-    : 0;
-  return Math.max(radius, up - 4);
-}
+export const monsterHeadR = (up: number, radius: number): number => Math.max(radius, up - 2);
 
 /** Mép TRÊN của hàng chấm, tính từ tâm quái (px phía trên): tâm hàng + nửa chấm + quầng đen 2 px. */
 export function pipRowTop(radius: number, boss: boolean): number {

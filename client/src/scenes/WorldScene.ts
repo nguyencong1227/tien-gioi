@@ -636,7 +636,7 @@ interface Entity {
   pipCount?: number;
   /** Mép trên của hàng chấm (px phía trên tâm quái; 0 = không có chấm): nhãn mục tiêu khoá nâng lên trên đó (`targetLabelRise`) */
   pipTop?: number;
-  /** Quái: mốc xếp thanh máu / tên / hàng chấm trên đầu (`monsterHeadR`), tính một lần lúc sinh. */
+  /** Quái nhiều khung: mốc xếp thanh máu / tên / hàng chấm trên đầu (`monsterHeadR`); không có thì theo bán kính. */
   headR?: number;
   pipText?: string;
   /** Số lần vẽ lại hàng chấm (script kiểm: chỉ tăng khi mặt nạ đổi) */
@@ -4245,6 +4245,16 @@ export class WorldScene extends Phaser.Scene {
     e.sprite.anims.stop();
     this.resetMonTint(e); // hình riêng thay hình mượn: bỏ màu nhuộm
     this.setMotionFrame(e, monFrameName(kind, "idle", 0));
+    const { height, frame } = e.sprite; // khung atlas đã cắt viền trống: `frame.y` = phần trống phía trên
+    this.setHeadR(e, monsterHeadR(height / 2 - frame.y, MONSTER_BY_ID[kind].radius));
+  }
+
+  /** Đổi mốc trên đầu: tên dời theo, thanh máu và hàng chấm vẽ lại ở khung kế. */
+  private setHeadR(e: Entity, r?: number) {
+    e.headR = r;
+    e.label?.setY(-(r ?? MONSTER_BY_ID[e.monKind!].radius) - 22);
+    e.lastBarKey = undefined;
+    e.lastFx = -1; // khác mọi khoá: hết trạng thái đúng lúc này vẫn được xoá
   }
 
   /** Quái `e` về đường cũ (hạ xuống bậc Thấp giữa chừng): bỏ bộ chọn động tác, trả khung / hoạt ảnh của atlas như hôm nay. */
@@ -4259,6 +4269,7 @@ export class WorldScene extends Phaser.Scene {
       e.sprite.setTexture(monAtlasKey(this.textures, ATLAS_KEY, kind, frame), frame);
     }
     this.resetMonTint(e); // sau khi đổi texture: về hình mượn thì nhuộm lại
+    this.setHeadR(e);
   }
 
   /** Bậc đồ hoạ đổi: xuống Thấp thì mọi quái nhiều khung về đường cũ; lên lại thì quái đang sống có manifest đi đường mới. */
@@ -6447,7 +6458,6 @@ export class WorldScene extends Phaser.Scene {
         e = this.makeEntity(`mon-${m.kind}`, m.x, m.y, false, monsterShadow(def.radius), m.kind);
         e.monKind = m.kind;
         this.resetMonTint(e); // quái mượn hình (`MonsterKind.art.tint`): nhuộm màu riêng ngay từ lúc sinh
-        e.headR = monsterHeadR(m.kind, def.radius);
         this.monFx.want(m.kind);
         sound.prepareMon(m.kind, def.boss);
         if (def.boss) {
@@ -6470,7 +6480,7 @@ export class WorldScene extends Phaser.Scene {
         this.attachMotion(e, id);
         if (def.boss) {
           e.label = this.add
-            .text(0, -e.headR - 22, def.name, {
+            .text(0, -(e.headR ?? def.radius) - 22, def.name, {
               fontFamily: '"Noto Serif", Georgia, serif',
               fontSize: "13px",
               color: "#ffb0a0",

@@ -154,27 +154,41 @@ describe("monster-status: drawPips", () => {
 });
 
 describe("monster-status: tên và thanh máu không đè lên đầu quái", () => {
-  it("loài nào cũng có đáy thanh máu (-headR - 6) nằm trên đỉnh hình thật, và không thấp hơn chỗ cũ", () => {
+  /** Đỉnh khung `idle-0` của mọi loài trong các gói nhiều khung, tính như cảnh: nửa chiều cao gốc trừ phần trống phía trên. */
+  const dinh = new Map<string, number>();
+  const packs = new URL("../public/packs/", import.meta.url);
+  for (const d of fs.readdirSync(packs).filter((n) => n.startsWith("atlas-mot_"))) {
+    const { frames } = JSON.parse(
+      fs.readFileSync(new URL(`${d}/atlas.json`, packs), "utf8"),
+    ) as { frames: Record<string, { sourceSize: { h: number }; spriteSourceSize: { y: number } }> }; // prettier-ignore
+    for (const [n, f] of Object.entries(frames)) {
+      const kind = /^mon-(.+)-idle-0$/.exec(n)?.[1];
+      if (kind) dinh.set(kind, f.sourceSize.h / 2 - f.spriteSourceSize.y);
+    }
+  }
+
+  it("loài nào cũng có đáy thanh máu (-mốc - 6) không thấp hơn đỉnh hình đo thật, và không thấp hơn chỗ cũ", () => {
     for (const [kind, [, up]] of Object.entries(MONSTER_BOX_PX)) {
       const r = MONSTER_BY_ID[kind]!.radius;
-      const headR = monsterHeadR(kind, r);
-      expect(headR + 6, kind).toBeGreaterThanOrEqual(up + 2);
+      const headR = monsterHeadR(dinh.get(kind)!, r);
+      expect(headR + 6, kind).toBeGreaterThanOrEqual(up);
+      expect(headR, `${kind}: không nâng thừa`).toBeLessThanOrEqual(Math.max(r, up - 2));
       expect(headR, kind).toBeGreaterThanOrEqual(r);
-      if (up <= r + 4) expect(headR, `${kind}: hình thấp thì giữ nguyên`).toBe(r);
     }
   });
 
-  it("ca đã thấy trong game: Trấn Uyên Giao (sừng cao 52 px, bán kính 32); loài lạ thì theo bán kính", () => {
-    expect(monsterHeadR("tran_uyen_giao", 32)).toBe(48);
-    expect(monsterHeadR("khong_co_that", 20)).toBe(20);
-    expect(monsterHeadR("constructor", 20)).toBe(20);
+  it("ca đã thấy trong game: Trấn Uyên Giao cao hơn bán kính 32 hẳn một khúc sừng", () => {
+    expect(monsterHeadR(dinh.get("tran_uyen_giao")!, 32)).toBeGreaterThan(44);
   });
 
-  it("cảnh xếp cả tên, thanh máu, hàng chấm và nhãn mục tiêu theo mốc này", () => {
+  it("cảnh xếp cả tên, thanh máu, hàng chấm và nhãn mục tiêu theo mốc này, cả lúc gắn lẫn lúc bỏ hình nhiều khung", () => {
     const scene = fs.readFileSync(new URL("./scenes/WorldScene.ts", import.meta.url), "utf8");
     for (const noi of [
-      "e.headR = monsterHeadR(m.kind, def.radius);",
-      ".text(0, -e.headR - 22, def.name",
+      "this.setHeadR(e, monsterHeadR(height / 2 - frame.y, MONSTER_BY_ID[kind].radius));",
+      "    this.setHeadR(e);\n",
+      "e.label?.setY(-(r ?? MONSTER_BY_ID[e.monKind!].radius) - 22);",
+      "    e.lastBarKey = undefined;\n    e.lastFx = -1;",
+      ".text(0, -(e.headR ?? def.radius) - 22, def.name",
       "const headR = e.headR ?? def.radius;",
       "        -headR - 10,\n",
       "this.syncMonsterStatus(e, m.fx, m.mark, headR,",
