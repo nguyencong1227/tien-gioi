@@ -67,9 +67,9 @@ Nguồn: `docs/CAN_BANG.md` + `docs/NAP_TIEN_MO_PHONG.md` (`simulate.ts`, `monst
 | Kim Đan | 16.600 – 17.600 |
 | Nguyên Anh | 18.200 – 18.600 |
 
-Ví dụ: người chơi cuối game (Nguyên Anh) cày ~2 giờ/ngày kiếm **~36.000 LT/tuần**. Con số này là mốc để đánh
-giá "lạm phát" khi bán LT trực tiếp (§6.3): một gói LT phải nhỏ hơn nhiều lần thu nhập một tuần của người cày
-thì mới không làm phình nền kinh tế.
+Ví dụ: người chơi cuối game (Nguyên Anh) cày ~2 giờ/ngày kiếm **~36.000 LT/ngày (~255.000/tuần** nếu cày đủ
+7 ngày). Con số này là mốc để đánh giá "lạm phát" khi bán LT trực tiếp (§6.1): một gói LT phải nhỏ hơn nhiều
+lần thu nhập một tuần của người cày thì mới không làm phình nền kinh tế.
 
 ---
 
@@ -92,15 +92,16 @@ thì mới không làm phình nền kinh tế.
 - Chi phí rèn tăng rất nhanh: bộ Kim Đan III hết **54.050 LT ≈ 3,1 giờ cày solo**; Nguyên Anh **34.604 LT ≈ 1,9 giờ**.
   Đây là "cửa xả Linh thạch" chính của game (CAN_BANG: Luyện Khí hậu kỳ gần như không có chỗ tiêu, Kim Đan trở lên
   mới có chỗ tiêu lớn). Nhóm (d) bán được thứ này — nhưng phải trần để không trở thành "mua sức mạnh".
-- Luyện Khí / Trúc Cơ đồ rất rẻ (< 1 phút cày): nhóm (d) gần như KHÔNG nên bán đồ hai cảnh giới đầu (không đáng tiền,
-  không ảnh hưởng PK). Trọng tâm nhóm (d) là **Kim Đan trở lên**.
+- Luyện Khí / Trúc Cơ đồ rất rẻ (~2–8 phút cày, xem cột "Giờ tự kiếm chi" ở bảng trên): nhóm (d) gần như KHÔNG
+  nên bán đồ hai cảnh giới đầu (không đáng tiền, không ảnh hưởng PK). Trọng tâm nhóm (d) là **Kim Đan trở lên**.
 
 ---
 
 ## 3. Khoảng cách sức PK do trang bị (đo thật — duel thật)
 
 `docs/NAP_TIEN_MO_PHONG.md` mục B. Dùng `duelOnce` (mã server thật, `pk.ts`): hai người cùng cảnh giới, một người
-mặc đủ bộ tốt nhất, một người CHƯA có bộ của cảnh giới đó (giữ đồ cảnh giới trước).
+mặc đủ bộ tốt nhất, một người **KHÔNG có bộ Kim Đan nào** — script dựng bằng `gearUpTo: 0` (mặc đồ Phàm Nhân,
+KHÔNG phải "giữ đồ cảnh giới trước").
 
 | Bậc (Kim Đan) | WinRate người mặc đủ bộ | Giây trận |
 |---|---:|---:|
@@ -108,7 +109,8 @@ mặc đủ bộ tốt nhất, một người CHƯA có bộ của cảnh giới
 | Trung kỳ | **100 %** | ~29,2 |
 | Hậu kỳ | **100 %** | ~28,8 |
 
-Baseline hai người **cùng** mặc đủ bộ Kim Đan sơ kỳ: winRate ~65 % (lệch do người ra đòn trước — mốc ~50 %),
+Baseline hai người **cùng** mặc đủ bộ Kim Đan sơ kỳ: winRate ~65 % — con số này **lệch do người ra đòn trước**
+(script chỉ đo một thứ tự đánh; mốc công bằng thực sự là ~50 %, nên đừng đọc 65 % này là "lợi thế có sẵn"),
 trận ~33 s (trong mục tiêu PK 25–45 s).
 
 **Kết luận cân bằng quan trọng:**
@@ -188,10 +190,11 @@ chơi thuần cày (thu nhập §1.2, tu luyện §1.1). Số "đo" là thật; 
 ### 5.3 Lạm phát Linh thạch (bơm LT vào kinh tế)
 
 - Nhóm (d) bán LT trực tiếp = **bơm LT mới** vào nền kinh tế (không phải chuyển từ túi này sang túi kia).
-- **Mô hình:** nếu gói LT lớn nhất ≈ thu nhập **một tuần** của người cày cuối game (~36.000 LT, §1.2) thì một
-  người nạp mua hết trần LT mỗi tuần ≈ **bổ sung ~50–100 % thu nhập một tuần** của họ vào nền kinh tế.
-  → Cần **trần LT/tuần nhỏ hơn thu nhập một tuần** của người cày để tránh phình. Đề xuất trần LT nhóm (d) ở §6.3.
-- LT mua bằng tiền nạp **không chuyển được** cho người khác (khoác tài khoản, 142.2) → không bị rút ruột sang
+- **Mô hình:** thu nhập **một tuần** của người cày cuối game ~**255.000 LT** (§1.2 — 36.000 LT là thu nhập MỘT
+  NGÀY, KHÔNG phải một tuần). Trần LT lớn nhất (Nguyên Anh 100.000/tuần, §6.1) ≈ **~40 % thu nhập một tuần**, nên
+  một người nạp mua hết trần LT mỗi tuần ≈ **bổ sung ~40 % thu nhập một tuần** vào nền kinh tế — dưới một tuần.
+  → Cần **trần LT/tuần nhỏ hơn thu nhập một tuần** của người cày để tránh phình. Đề xuất trần LT nhóm (d) ở §6.1.
+- LT mua bằng tiền nạp **không chuyển được** cho người khác (khoá theo tài khoản, 142.2) → không bị rút ruột sang
   tài khoản khác, giới hạn lạm phát ở chính người nạp.
 - **Kết luận:** với trần §6, LT bơm thêm ≈ **dưới một tuần thu nhập/cuối game mỗi tuần mỗi người nạp** — mức có
   thể chấp nhận, đặc biệt khi phần lớn người chơi KHÔNG nạp. Theo dõi sổ cái (PostgreSQL, mục 142.3) để điều chỉnh.
@@ -208,15 +211,32 @@ nhập một tuần; (3) chỉ bán thứ người không nạp cũng kiếm đ�
 ### 6.1 Linh thạch (bán trực tiếp)
 
 | Cảnh giới | Trần LT/tuần (đề xuất) | So thu nhập 1 tuần cày |
-|---|---:|---:|
-| Luyện Khí / Trúc Cơ | 20.000 | << thu nhập (đồ rẻ, không cần) |
-| Kim Đan | 60.000 | ~3–4 giờ cày |
-| Nguyên Anh | 100.000 | ~1 tuần cày (ngưỡng trên cùng) |
+|---|---:|---|
+| Luyện Khí / Trúc Cơ | 20.000 | Vượt toàn bộ thu nhập **cả đời** của hai cảnh giới ngắn này (Luyện Khí ~2.600, Trúc Cơ ~10.000 LT); trần tuần KHÔNG ràng buộc ở đây — nhóm (d) gần như không bán LT hai cảnh giới đầu (§2). |
+| Kim Đan | 60.000 | ~3,5 giờ cày (~25 % thu nhập tuần) |
+| Nguyên Anh | 100.000 | ~5,4 giờ cày (~40 % thu nhập tuần; thu nhập tuần cuối game ~255.000 LT, §1.2) |
+
+> **Đừng nhầm ngày / tuần:** 36.000 LT là thu nhập **một NGÀY** (2 giờ × ~18.400), KHÔNG phải một tuần; thu nhập
+> **tuần** cuối game ~**255.000 LT** (~14 giờ cày). Luyện Khí / Trúc Cơ quá ngắn (51 phút / ~1,9 giờ) để một trần
+> tuần có ý nghĩa, nên hai cảnh giới đầu gần như KHÔNG nằm trong phạm vi bán LT của nhóm (d).
 
 ### 6.2 Nguyên liệu + rèn phí (để rèn bộ cùng cảnh giới)
 
-- Trần: **đủ rèn 1 bộ/cảnh giới/tuần** (theo chi §2). Ví dụ Kim Đan III = 54.050 LT-equivalent, Nguyên Anh = 34.604.
+- Trần: **đủ rèn 1 bộ/cảnh giới/tuần** (theo chi §2). Ví dụ Kim Đan III = 54.050, Nguyên Anh = 34.604 (LT-equivalent).
 - Không cho vượt quá 1 bộ/tuần → người nạp nhanh nhất cũng chỉ **1 bộ ahead** của người cày, đúng §4.3.
+
+**Hai trần §6.1 + §6.2 cộng thế nào (đọc kỹ — tránh "cộng chồng"):** nguyên liệu và phí rèn về bản chất cũng là
+Linh thạch, nên người nạp có thể dùng LT mua (§6.1) để trả luôn chi rèn bộ (§6.2). Nếu coi hai trần là hai ngân
+sách RIÊNG rồi cộng dồn, người nạp kịch trần thực tế bơm mỗi tuần (LT + LT-equivalent của 1 bộ):
+
+| Cảnh giới | LT (§6.1) | + 1 bộ (§6.2) | = Tổng LT-equivalent/tuần |
+|---|---:|---:|---:|
+| Kim Đan III | 60.000 | 54.050 | **114.050** |
+| Nguyên Anh | 100.000 | 34.604 | **134.604** |
+
+→ Dù cộng dồn, tổng bơm cuối game ~134.604 LT/tuần vẫn **dưới một tuần thu nhập** (~255.000, §1.2) — đúng điều
+kiện (2). Để giữ khoảng này, trần nhóm (d) nên đọc là **trần TỔNG LT-equivalent/tuần** (~115.000 Kim Đan III /
+~135.000 Nguyên Anh), KHÔNG phải hai trần độc lập cộng tự do. Muốn chặt hơn thì hạ trần tổng (~giảm 30–50 %, §8).
 
 ### 6.3 Tụ Khí Đan (đan tu vi)
 
@@ -253,14 +273,24 @@ nhập một tuần; (3) chỉ bán thứ người không nạp cũng kiếm đ�
 
 ### 7.3 Nhóm (c): thẻ tháng / thẻ mùa
 
-- **Thẻ tháng** (30 ngày): mỗi ngày领取 một khoản TNT nhỏ + tiện ích nhóm (b). Đề xuất **~135.000đ/tháng** (giá
-  tham khảo thị trường mobile, CHỜ CHỐT). Tổng TNT/tháng thiết kế để **vừa đủ** mua nhóm (d) ở mức trần §6 vừa phải.
+- **Thẻ tháng** (30 ngày): mỗi ngày **nhận** một khoản TNT nhỏ + tiện ích nhóm (b). Đề xuất **~135.000đ/tháng**
+  (giá tham khảo thị trường mobile, CHỜ CHỐT). Quy ra ~760 TNT/tháng (~7.600 LT-equivalent theo tỷ lệ §7.4) —
+  **thấp hơn nhiều** trần nhóm (d) mỗi tuần (§6), nên thẻ tháng là tiện ích "nhận đều mỗi ngày", KHÔNG phải cách
+  mua kịch trần nhóm (d).
 - **Thẻ mùa** (90 ngày): ưu đãi hơn theo thời gian, thêm ngoại trang theo mùa.
 
 ### 7.4 Nhóm (d): Linh thạch / đan / đồ (sức mạnh)
 
-- Như §6. Giá TNT của LT: đề xuất **~100 TNT = 1.000 LT** (CHỜ CHỐT) — neo vào thu nhập §1.2 để gói lớn nhất
-  < thu nhập vài tuần. Ví dụ trần Nguyên Anh 100.000 LT/tuần ≈ 10.000 TNT/tuần ≈ ~4 gói lớn/tháng.
+- Như §6. Giá TNT của LT: đề xuất **~100 TNT = 1.000 LT** (CHỜ CHỐT) — neo vào thu nhập §1.2. Quy ra tiền thật
+  khi mua **kịch trần nhóm (d) mỗi tuần** (theo tỷ lệ §7.5, ~1.000đ ≈ 5,6 TNT ≈ 179đ/TNT; gói to hơn rẻ hơn):
+
+  | Cảnh giới | Trần LT/tuần | ≈ TNT/tuần | ≈ đ/tuần (kịch trần) |
+  |---|---:|---:|---:|
+  | Kim Đan | 60.000 | 6.000 | ~1,1 triệu |
+  | Nguyên Anh | 100.000 | 10.000 | ~1,5–1,8 triệu |
+
+  (Nguyên Anh 10.000 TNT/tuần ≈ **5,6 gói Lớn (1.800 TNT) mỗi tuần** ≈ ~22–24 gói **mỗi tháng** — KHÔNG phải
+  "~4 gói lớn/tháng" như nháp trước; và thẻ tháng ~760 TNT/tháng KHÔNG thể "vừa đủ mua nhóm (d) ở trần".)
 
 ### 7.5 Bảng quy đổi đồng → Tiên Ngọc (đề xuất)
 
