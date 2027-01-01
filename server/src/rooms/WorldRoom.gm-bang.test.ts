@@ -1,7 +1,7 @@
 // HỢP ĐỒNG bảng nút GM (client, #3717) với MÁY CHỦ GM THẬT (K, #3721 / #3723): dùng đúng bộ dựng lệnh `gmCmd` và bộ làm sạch `parseGmState` / `parseGmResult` của client trên tin máy chủ thật.
-// Cổng lệnh GM trên máy chủ thật (QUYET_DINH_M3 mục 141): khoá quyền theo ID tài khoản, /gm không lọt ra chat, chụp / trả.
+// Dựng máy chủ + tài khoản thật như `WorldRoom.gm.test.ts` của K (nhánh k/141-gm-*).
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { Server, matchMaker } from "colyseus";
