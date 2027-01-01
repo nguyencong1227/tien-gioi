@@ -205,3 +205,11 @@ E1 linh trùng lột xác | E2 hóa thân làm việc vặt | E3 vay công lực
 
 - **E17** Sổ độ thạo: chặt, đào, câu, săn đều tăng bậc nghề, bậc cao đổi dáng động tác và ra thêm nguyên liệu hiếm chút ít → nghề nhỏ · vừa · thêm nguồn đồ là thêm thu nhập, cần mô phỏng \`can-bang\` · mới.
 - **N22** Đời thợ săn: nhiệm vụ dài cho người thích chơi chậm, không đòi đánh trùm, thưởng nhà cửa và trang trí → nhiệm vụ, động phủ · vừa · không · mới.
+
+### 大道争锋, 一世之尊, 修真聊天群
+
+Đọc được: bách khoa và bài bình (tông môn vận hành như tổ chức thật, càng cao càng là chuyện chia phe trong tông; bậc tiên có "phân ảnh" của mình ở nhiều thế giới; nhóm trò chuyện của người tu).
+
+- **M11** Nghị sự tông: tông cấp cao mỗi tuần bỏ phiếu một việc (ưu tiên nhiệm vụ, loại buff trong trần sẵn có) → tông môn · vừa · quyền bỏ phiếu theo linh hồn, chống tài khoản phụ · mới.
+- **G20** Hình chiếu: người đã lên giới trên gửi một bóng về Nhân Giới chỉ dẫn người mới, nhận điểm sư đạo → sư đồ, giới vực · vừa · không đánh hộ, không chuyển đồ · mới.
+- **N23** Nhóm tin tu sĩ: kênh chung nơi NPC thỉnh thoảng rao việc, ai trả lời trước được nhận → chat, kỳ ngộ · nhỏ · tránh lợi cho người treo máy (chọn ngẫu nhiên trong số người trả lời) · mới.
