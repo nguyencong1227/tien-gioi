@@ -1337,6 +1337,11 @@ Thời gian thật = giây mô phỏng / 0.6 (né làm đánh chậm đi; `ASSUM
 | Đại Thánh Viên | bậc 21 (khí huyết 6.825) | 1,8 phút, 13,3 chiêu (100% thắng, 0 chết) | 0,9 phút, 7 chiêu (100% thắng, 0 chết) | 0,6 phút, 5 chiêu (100% thắng, 0 chết) | 0,4 phút, 3 chiêu (100% thắng, 0 chết) |
 | Thính Pháp Viên Vương | bậc 21 (khí huyết 6.825) | không hạ nổi | không hạ nổi | 1,5 phút, 15,4 chiêu (100% thắng, 0,3 chết) | 1,1 phút, 11 chiêu (100% thắng, 0,5 chết) |
 | Bạch Sát Hổ Vương | bậc 21 (khí huyết 6.825) | không hạ nổi | không hạ nổi | 2 phút, 20,5 chiêu (100% thắng, 0,8 chết) | 1,4 phút, 14,5 chiêu (100% thắng, 0 chết) |
+| Ngư Nhân Thống Lĩnh | bậc 24 (khí huyết 12.174) | không hạ nổi | 2 phút, 12,3 chiêu (100% thắng, 0 chết) | 1,3 phút, 8 chiêu (100% thắng, 0 chết) | 1 phút, 6 chiêu (100% thắng, 0 chết) |
+| Trấn Uyên Giao | bậc 24 (khí huyết 12.174) | không hạ nổi | 2 phút, 20,6 chiêu (100% thắng, 0 chết) | 1,3 phút, 13 chiêu (100% thắng, 0 chết) | 1 phút, 10 chiêu (100% thắng, 0 chết) |
+| Hải Ca Ngư Cơ | bậc 24 (khí huyết 12.174) | không hạ nổi | 2 phút, 19,1 chiêu (100% thắng, 0 chết) | 1,3 phút, 13 chiêu (100% thắng, 0 chết) | 1 phút, 10 chiêu (100% thắng, 0 chết) |
+| Phúc Hải Giao | bậc 24 (khí huyết 12.174) | không hạ nổi | 2,1 phút, 21 chiêu (100% thắng, 0 chết) | 1,4 phút, 14,1 chiêu (100% thắng, 0 chết) | 1,1 phút, 10 chiêu (100% thắng, 0 chết) |
+| Giao Thủ Mộ | bậc 24 (khí huyết 12.174) | không hạ nổi | 2,1 phút, 17 chiêu (100% thắng, 0 chết) | 1,4 phút, 12 chiêu (100% thắng, 0 chết) | 1,1 phút, 9 chiêu (100% thắng, 0 chết) |
 
 ### 2. Sát thương mỗi đòn và cuồng nộ
 
@@ -1373,6 +1378,11 @@ Mỗi đòn / khí huyết tối đa của người đúng bậc, hệ số côn
 | Đại Thánh Viên | 3 chiêu / 2 giai đoạn | 3 | manh_phac 19% (1.265) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 | Thính Pháp Viên Vương | 6 chiêu / 3 giai đoạn | 3 | phuc_ma 53% (3.608) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 | Bạch Sát Hổ Vương | 6 chiêu / 3 giai đoạn | 3 | phac_sat 42% (2.835) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Ngư Nhân Thống Lĩnh | 3 chiêu / 2 giai đoạn | 3 | cam_neo 14% (1.757) | không có | 0% / 0% / 0% / 0% |
+| Trấn Uyên Giao | 4 chiêu / 2 giai đoạn | 4 | nhat_van 14% (1.757) | không có | 0% / 0% / 0% / 0% |
+| Hải Ca Ngư Cơ | 3 chiêu / 2 giai đoạn | 3 | tho_tuc 11% (1.318) | không có | 0% / 0% / 0% / 0% |
+| Phúc Hải Giao | 5 chiêu / 2 giai đoạn | 4 | bang_lan 14% (1.757) | không có | 0% / 0% / 0% / 0% |
+| Giao Thủ Mộ | 4 chiêu / 2 giai đoạn | 3 | huc_mo 12% (1.464) | không có | 0% / 0% / 0% / 0% |
 
 ### 3. Tỉ lệ trúng: bot né hoàn hảo vs bot đứng yên
 
@@ -1409,6 +1419,11 @@ Bot né: phản xạ 400 ms rồi chạy 150 px/giây (`boss-dodge-bot.ts`, lờ
 | Đại Thánh Viên | 57 | 0 | 57 | 57 (100%) |
 | Thính Pháp Viên Vương | 73 | 0 | 73 | 72 (99%) |
 | Bạch Sát Hổ Vương | 75 | 0 | 75 | 75 (100%) |
+| Ngư Nhân Thống Lĩnh | 46 | 0 | 46 | 46 (100%) |
+| Trấn Uyên Giao | 54 | 0 | 52 | 52 (100%) |
+| Hải Ca Ngư Cơ | 62 | 0 | 63 | 63 (100%) |
+| Phúc Hải Giao | 48 | 0 | 51 | 51 (100%) |
+| Giao Thủ Mộ | 43 | 0 | 43 | 43 (100%) |
 
 ### 4. Hồi máu "cắt được" (chiêu `heal`, #1606)
 

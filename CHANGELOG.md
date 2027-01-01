@@ -26,6 +26,7 @@
 
 ### Công cụ & kiểm thử
 
+- **Test máy chủ thật: cờ `DONG_PHU=gm` (B, `server/src/rooms/WorldRoom.co-gm-client.test.ts`, Refs #3761, mục 145):** máy chủ + tài khoản thật, làm đúng như client lúc vào phòng (gửi `{op: "state"}`): GM nhận view động phủ qua `parseDongPhuView` (nút hiện); người thường gửi `state` / `open` thì KHÔNG nhận gì (nút không bao giờ hiện). Mốc chặn 'không nhận gì' là `ping` / `pong` cùng kết nối, không `sleep` cố định. Ba đột biến trên mã của K (bỏ chặn người thường, cờ gm không đặt `gmOnly`, chặn cả GM) đều làm test đỏ. Cờ `gm` còn lại (LINH_THU, TRAN_PHAP, THO_NGUYEN) thêm ca khi vào main.
 - **Test hợp đồng bảng GM: ca riêng cho lệnh gọi quái `spawn` (B, `server/src/rooms/WorldRoom.gm-bang.test.ts`, Refs #3707; lệnh của K, #3735):** mã quái lấy từ danh sách của bảng; mã lạ và khu an toàn bị từ chối (kiểm đúng lý do 'khu an toàn'), ngoài đất trống sinh đúng số quái của riêng GM (đếm từ sổ máy chủ, không tin chữ trả lời), và trần số con sống (15) chặn lệnh thứ ba. Năm đột biến (đổi tên op ở bộ dựng lệnh, máy chủ không sinh quái, bỏ `only`, bỏ trần số con, bỏ kiểm khu an toàn) đều làm test đỏ.
 
 ### Client
@@ -38,6 +39,7 @@
 
 - **`server/scripts/do-tilepool.ts` (B):** đo trước / sau lớp ô cắt mảnh (đóng gói CHÍNH `TilePoolLayer` bằng esbuild, Chrome thật, CPU x1/4/6, mô phỏng bay 440 px/giây); test đơn vị `map-pool/*.test.ts` + `tile-pool-wiring.test.ts` (cờ tắt / bản đồ nhỏ giữ đường cũ), đột biến chứng minh đỏ.
 - **Tên và thanh máu không còn đè lên đầu quái cao (M):** loài có sừng, mũ hay vũ khí giơ cao (Vạn Kiếm Oán Hồn, Đoạn Thiên Chiến Hồn, Cổ Chiến Khôi Tướng...) nay có tên, thanh máu và dấu trạng thái nằm ngay trên đỉnh hình.
+- **Chiêu riêng của năm trùm Hàn Giao Lĩnh (M, #3552, QUYET_DINH_M3 mục 132; bản đồ chưa mở nên người chơi CHƯA gặp):** 19 chiêu có hình vẽ riêng đúng tầm đòn và cảnh xuất hiện riêng cho từng trùm.
 
 ## [0.7.7] — 02/01/2027
 
