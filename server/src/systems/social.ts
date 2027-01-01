@@ -1,7 +1,8 @@
 // Sự kiện XÃ HỘI của người chơi (M9, docs/PHAN_CONG_M9.md): ghi thống kê PK vào chân linh. Phần thành tựu / danh hiệu (`trackSocial`) làm ở M9.5 cùng chỗ này.
 // Mọi thay đổi `Soul.social` đi qua `World.onSocial` (phòng chạy `SoulStore.update` ngoài tick); system KHÔNG chạm kho.
 import { dayKey, newSocial, socialPkRecord, socialTrack } from "@tien-gioi/shared";
-import type { World } from "../world";
+import type { PlayerCtrl, World } from "../world";
+import { isGmTainted } from "./gm-guard";
 
 /**
  * Ghi kết quả một trận PK phân thắng thua bằng HẠ GỤC cho hai linh hồn: người thắng +1 thắng, người thua +1 thua, nhưng CHỈ khi còn trong CẢ HAI hạn mức của ngày (`Hub.pkPairs`: cặp không thứ tự
@@ -32,8 +33,16 @@ export function recordPkResult(w: World, winnerSid: string, loserSid: string): b
  */
 export function trackSocial(w: World, sid: string, ...entries: Array<[string, number]>): void {
   const c = w.ctrl.get(sid);
-  if (!c) return;
-  trackSocialKey(w, c.identity.soulKey, ...entries);
+  if (c) trackSocialCtrl(w, c, ...entries);
+}
+
+/** Như `trackSocial` khi đã cầm sẵn `PlayerCtrl` (người có thể đã rời phòng): GM không vào thành tựu / bảng (mục 141). */
+export function trackSocialCtrl(
+  w: World,
+  c: PlayerCtrl,
+  ...entries: Array<[string, number]>
+): void {
+  if (!isGmTainted(c)) trackSocialKey(w, c.identity.soulKey, ...entries);
 }
 
 /**

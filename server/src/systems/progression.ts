@@ -26,6 +26,7 @@ import { tranPct } from "./tran-phap";
 import { bumpSitSeconds, refreshQuests } from "./quests";
 import { consumeBreakAid } from "./status";
 import { trackSocial } from "./social";
+import { isGmTainted } from "./gm-guard";
 
 const BREAK_COOLDOWN_MS = 3000;
 
@@ -123,7 +124,8 @@ export function breakthrough(w: World, sid: string) {
     applyStats(p, true, c.mult);
     w.events.fx({ kind: "levelup", by: sid, x: p.x, y: p.y, major: true });
     refreshQuests(w, sid);
-    w.events.sys(`⚡ ${p.name} đột phá thành công, bước vào ${REALMS[p.realm].name}!`);
+    if (!isGmTainted(c))
+      w.events.sys(`⚡ ${p.name} đột phá thành công, bước vào ${REALMS[p.realm].name}!`);
     // Số đo thọ nguyên (mục 3): đột phá thành công — ghi cảnh giới vừa hoàn tất, ms ngoài trấn của cảnh giới đó, thời gian chơi, tuổi.
     // Chỉ ghi khi audit bật (null trong test/bench nên an toàn). Không ghi tên mới ngoài những gì audit cho phép.
     // `why: "breakthrough"` để phân biệt với `why: "reset"` (mất kiếp, reincarnation.ts) khi đo H_r (A, #3349).
