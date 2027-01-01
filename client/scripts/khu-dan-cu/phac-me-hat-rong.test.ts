@@ -1,7 +1,18 @@
 import { BLOCKING, T } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
-import { chanDo, CONG, DO, H, luoi, luoiChan, ME_HAT_RONG, vungDoc, W } from "./phac-me-hat-rong";
-import { buocTuTram } from "./phac-rong";
+import {
+  chanDo,
+  CONG,
+  DO,
+  DUONG,
+  H,
+  luoi,
+  luoiChan,
+  ME_HAT_RONG,
+  vungDoc,
+  W,
+} from "./phac-me-hat-rong";
+import { buocTuTram, toiDuong } from "./phac-rong";
 
 const g = luoi();
 const chan = luoiChan(g);
@@ -33,6 +44,19 @@ describe("bản phác Mê Hạt Hoang 192 x 168 (mục 134)", () => {
         expect([T.Dirt, T.Water], `${d[0]} ${d[2].join(",")}`).not.toContain(g[i]);
         expect(dung.get(i), `${d[0]} ${d[2].join(",")}`).toBeUndefined();
         dung.set(i, d[0]);
+      }
+  });
+
+  it("đầu đường nào cũng tới một chỗ: cổng, đường khác, cửa hang, giếng, tháp hoặc bờ nước", () => {
+    const nuoc = [...g.keys()].filter((i) => g[i] === T.Water);
+    for (const [k, d] of DUONG.entries())
+      for (const [x, y] of [d[0]!, d.at(-1)!]) {
+        const khac = toiDuong(x, y, DUONG.filter((_, i) => i !== k)); // prettier-ignore
+        const cong = Math.hypot(x - CONG[0], y - CONG[1]);
+        const bo = Math.min(...nuoc.map((i) => Math.hypot((i % W) + 0.5 - x, Math.floor(i / W) + 0.5 - y))); // prettier-ignore
+        // cửa hang, miệng giếng, cửa tháp quay về nam: đường phải dừng ở trước chân hình
+        const cua = DO.some(([l, , [a, b]]) => ["hang_hat", "gieng_co", "thap_vui"].includes(l) && Math.abs(x - a) < 1.5 && y > b && y - b < 4.5); // prettier-ignore
+        expect(khac < 1.5 || cong < 3 || bo < 3 || cua, `đầu đường ${x},${y}`).toBe(true);
       }
   });
 

@@ -38,6 +38,8 @@ export class Player extends Schema {
   @type("number") exp = 0;
   @type("number") expMax = 40;
   @type("boolean") meditating = false;
+  /** Đang ngự kiếm (mục 138.2) */
+  @type("boolean") fly = false;
   @type("boolean") dead = false;
   /** Đang trong trận thách đấu (công khai: người ngoài vẽ dấu ⚔; đổi chỉ lúc bắt đầu / kết thúc, docs/THIET_KE_PK.md) */
   @type("boolean") duel = false;
