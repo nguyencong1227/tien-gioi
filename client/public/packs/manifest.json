@@ -1463,11 +1463,11 @@
         },
         {
           "path": "map-lac_ha/visual.json",
-          "bytes": 225711,
-          "sha256": "24a5006bbcbac8c6cf1abfdbbea873fee932f25238b8565612b5cc91fae607dc"
+          "bytes": 224455,
+          "sha256": "d894d1737669bf60fe7da5278f3b1ca5b0272bf9ebc0478d069f6f61f8d4f0ca"
         }
       ],
-      "bytes": 311124
+      "bytes": 309868
     },
     {
       "id": "map:lang_hoang",
