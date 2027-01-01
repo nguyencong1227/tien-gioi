@@ -29115,6 +29115,366 @@
         }
       ]
     },
+    "T-35": {
+      "doi_tuong": "Song Vĩ Cốt Hạt",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-35/U.png",
+          "chu_thich": "Song Vĩ Cốt Hạt 139x98, 39 khung: bọ cạp hai đuôi ngòi tím và lục, lưng xương trắng, mặt nạ sọ; bò, chạy, hai đuôi bổ nối nhau, chết lật ngửa, chụm ngòi đổ mưa kim",
+          "co_goc": [139, 98],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Song Độc Giao Châm",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 91.35,
+            "di": {
+              "tru": 0.62,
+              "sai": 13,
+              "quang": 21
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 20,
+              "quang": 40
+            }
+          },
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "T-36": {
+      "doi_tuong": "Lưu Sa Nghĩ Sư",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-36/U.png",
+          "chu_thich": "Lưu Sa Nghĩ Sư 152x88, 39 khung: kiến sư tử bụng phồng lông cứng, hai hàm liềm ứa độc hổ phách; bò, chạy, kẹp sập, chết cát phủ, chìm vào phễu cát xoáy rồi hất cát",
+          "co_goc": [152, 88],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Lưu Sa Phễu",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 82,
+            "di": {
+              "tru": 0.6,
+              "sai": 15,
+              "quang": 25
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 22,
+              "quang": 44
+            }
+          },
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "T-37": {
+      "doi_tuong": "Thôi Nhật Giáp Trùng",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-37/U.png",
+          "chu_thich": "Thôi Nhật Giáp Trùng 150x108, 39 khung: bọ hung vỏ sơn xanh viền đồng đẩy cầu gạch phế tích mạch độc; cầu lăn theo bước, húc cầu, chết ngửa cầu sụp, nâng cầu nện nứt đất",
+          "co_goc": [150, 108],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Nhật Luân Toái Địa",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 102,
+            "di": {
+              "tru": 0.6,
+              "sai": 21.67698930976957,
+              "quang": 36.1
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 18.06415775814131,
+              "quang": 36.1
+            }
+          },
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "T-38": {
+      "doi_tuong": "Độc Hoa Tiên Chưởng",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-38/U.png",
+          "chu_thich": "Độc Hoa Tiên Chưởng 124x116, 39 khung: cây xương rồng thành tinh, mặt hốc cây, vòng hoa tím độc, rễ làm chân; đi, chạy, vung tay nện gai văng, đổ ngang, bung hoa bắn vạn gai",
+          "co_goc": [124, 116],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Vạn Châm Độc Hoa",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 110,
+            "di": {
+              "tru": 0.64,
+              "sai": 15,
+              "quang": 23.4
+            },
+            "chay": {
+              "tru": 0.54,
+              "sai": 20,
+              "quang": 37
+            }
+          },
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "T-39": {
+      "doi_tuong": "Mê Hạt Tế Tư",
+      "nhom": "T",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "T-39/U.png",
+          "chu_thich": "Mê Hạt Tế Tư 150x122, 39 khung: nửa người nửa bọ cạp men lam, áo tế đỏ, mặt nạ xương, gậy chuông; đi, chạy, bổ gậy rồi đuôi đâm, chết gục, rung chuông gọi đàn hạt con",
+          "co_goc": [150, 122],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Vạn Hạt Triều Bái",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 115,
+            "di": {
+              "tru": 0.62,
+              "sai": 13,
+              "quang": 21
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 20,
+              "quang": 40
+            }
+          },
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
     "TOC-09": {
       "doi_tuong": "Kiểu tóc song kế (nữ)",
       "nhom": "NV",
