@@ -413,10 +413,12 @@ export function bitePart(kind: string | undefined, low = false): MonFxPart | nul
   const pick = BITE_ART_LOW.pick!;
   return low ? { ...part, key: `${key}:thap`, count: pick.length, pick } : part;
 }
-/** Dời tờ đòn gần của loài khi vẽ ngay trên người TRÚNG cú lao (neo ở tâm người): mép hình dừng ở rìa bên kia của người. */
+/** Mép tờ đòn gần vượt tâm người trúng cú lao bấy nhiêu px: nét chính của tờ nằm đúng giữa người. */
+const HIT_EDGE = 20;
+/** Dời tờ đòn gần của loài khi vẽ ngay trên người TRÚNG cú lao (neo ở tâm người). */
 export function chargeHitShift(kind: string): number {
   const sheet = MELEE_OF.get(kind);
-  return sheet ? PLAYER_RADIUS - MELEE_SHEETS[sheet]!.reach : 0;
+  return sheet ? HIT_EDGE - MELEE_SHEETS[sheet]!.reach : 0;
 }
 
 /** Mọi phần hình một loài quái dùng tới; bậc Thấp thì bản rút gọn. */

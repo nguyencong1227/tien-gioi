@@ -175,11 +175,13 @@ it("bậc Thấp: vẫn có mảnh chính, bỏ mảnh nặng nên nhẹ hơn í
     }
 });
 
-it("trúng cú lao của họ khác sói: tờ đòn gần dời về đúng người, mép hình dừng ở rìa bên kia", () => {
+it("trúng cú lao của họ khác sói: tờ đòn gần dời về đúng người, mép hình vượt qua thân, không quá một bán kính nữa", () => {
   for (const h of HO)
     for (const k of CHARGE_STYLES[h].kinds) {
       const s = Object.values(MELEE_SHEETS).find((x) => x.kinds.includes(k))!;
-      expect(s.reach + chargeHitShift(k), k).toBe(PLAYER_RADIUS);
+      const mep = s.reach + chargeHitShift(k);
+      expect(mep, k).toBeGreaterThanOrEqual(PLAYER_RADIUS);
+      expect(mep, k).toBeLessThanOrEqual(PLAYER_RADIUS * 2);
       expect(s.art?.ground, k).toBeUndefined();
     }
 });
