@@ -11,6 +11,7 @@ import {
   GameMap,
   MAPS,
   MAP_BY_ID,
+  MO_RONG_BAN_DO,
   PROCEDURAL_MAPS,
   adoptTiledMaps,
   arenaMapIdOf,
@@ -91,7 +92,10 @@ describe("bốn bản đồ thường đọc từ tệp Tiled == bản sinh theo
         it("sổ đăng ký khớp tệp ở mọi thứ KHÔNG phải ô: kích thước, trấn, tên, hạt giống, monsterCap, hang, cổng", () => {
           const file = getMap(def.id)!;
           const reg = new GameMap(def);
-          expect([file.def.w, file.def.h]).toEqual([reg.def.w, reg.def.h]);
+          // bản đồ đã mở rộng (mục 131): tệp được LỚN hơn bản sinh theo seed, không bao giờ nhỏ hơn
+          if (MO_RONG_BAN_DO[def.id])
+            expect(Math.min(file.def.w - reg.def.w, file.def.h - reg.def.h)).toBeGreaterThanOrEqual(0); // prettier-ignore
+          else expect([file.def.w, file.def.h]).toEqual([reg.def.w, reg.def.h]);
           // `zone` (khu dân cư, mục 114) chỉ khai ở tệp
           expect({ ...file.def.town, zone: undefined }).toEqual({
             ...reg.def.town,
