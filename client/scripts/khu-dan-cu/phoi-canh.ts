@@ -8,8 +8,9 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
-import { getMap, NPCS, T, TILE } from "@tien-gioi/shared";
+import { adoptTiledMaps, getMap, NPCS, T, TILE } from "@tien-gioi/shared";
 import { adoptTiledMapFiles } from "../../../shared/src/map-files";
+import { CLOSED_TILED_MAP_FILES } from "../../../shared/src/map-files-closed";
 import { GroundPainter } from "../../src/gfx/ground/ground-paint";
 import { GROUND_PALETTES } from "../../src/gfx/ground/ground-palette";
 import { fitZoom } from "../../src/gfx/scale";
@@ -178,6 +179,7 @@ export function khungNhin(
 
 if (process.argv[2] && process.argv[1]?.endsWith("phoi-canh.ts")) {
   adoptTiledMapFiles();
+  adoptTiledMaps(CLOSED_TILED_MAP_FILES);
   const ra = process.argv[2];
   mkdirSync(ra, { recursive: true });
   for (const bc of BO_CUC) {

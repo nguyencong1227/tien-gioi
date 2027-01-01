@@ -284,6 +284,26 @@ export const GROUND_PALETTES: Readonly<Record<string, GroundPalette>> = {
     water: { base: 0x8fbdd2, shallow: 0xbddbe4, deep: 0x669ab3, foam: 0xf2f8fa },
     pebble: { base: 0x868b8c, dark: 0x5a6062, light: 0xbcc1c2 },
   },
+  // Lãnh địa Giao tộc: đá phiến xanh xám lấm sương, hồ sâu gần đen phủ băng mỏng
+  han_giao_linh: {
+    ice: true,
+    grass: {
+      base: 0x8b9da3,
+      dark: 0x6b7f88,
+      light: 0xb4c3c8,
+      alt: 0xa2aeb8,
+      blade: 0x5d7480,
+      tip: 0xcfdde1,
+      density: 0.25,
+      lean: 0.12,
+      specks: [0xf4f7f8, 0xf4f7f8],
+    },
+    dirt: { base: 0x767a80, dark: 0x565b63, light: 0x969ba1 },
+    sand: { base: 0xc3d0d6, dark: 0xa0b0b9, light: 0xe0e9ec },
+    stone: { base: 0x68747f, dark: 0x3c4752, light: 0x93a0aa },
+    water: { base: 0x4d8199, shallow: 0x8fbccb, deep: 0x264f69, foam: 0xe6f3f7 },
+    pebble: { base: 0x868b8c, dark: 0x5a6062, light: 0xbcc1c2 },
+  },
   // Hoang mạc cỏ cháy: cỏ vàng hung, đất nẻ, vũng nước xanh nhạt
   liet_ho_hoang: {
     grass: {

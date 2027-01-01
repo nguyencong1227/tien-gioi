@@ -290,7 +290,7 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     }
   });
 
-  it("perf-budget.json thật: có HAI trần (khởi động + tổng JS), khởi động nhỏ hơn tổng, tổng giữ 600 KB (mục 116; trước đó 592 ở mục 114 / #3207, 584; #1088: 540; S3a #1206 nâng +8 cho tệp bản đồ Tiled nhận ở client; 28/11/2026 nâng +12 cho nội dung chương 5-6, #1465 / #1466; 16/12/2026 nâng +12 cho dữ liệu đợt 4: bản đồ yêu tộc, tháp, ngoại trang; 17/12/2026 nâng +12 cho mã bộ rải cảnh quan #2163 khi các hướng cắt rẻ đã dùng hết)", () => {
+  it("perf-budget.json thật: có HAI trần (khởi động + tổng JS), khởi động nhỏ hơn tổng, tổng giữ 608 KB (02/01/2027; 600 ở mục 116; trước đó 592 ở mục 114 / #3207, 584; #1088: 540; S3a #1206 nâng +8 cho tệp bản đồ Tiled nhận ở client; 28/11/2026 nâng +12 cho nội dung chương 5-6, #1465 / #1466; 16/12/2026 nâng +12 cho dữ liệu đợt 4: bản đồ yêu tộc, tháp, ngoại trang; 17/12/2026 nâng +12 cho mã bộ rải cảnh quan #2163 khi các hướng cắt rẻ đã dùng hết)", () => {
     const budget = JSON.parse(
       fs.readFileSync(path.join(__dirname, "../perf-budget.json"), "utf-8"),
     ) as { static: Record<string, number> };
@@ -298,15 +298,15 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     expect(typeof budget.static.totalJsGzipKb).toBe("number");
     expect(budget.static.startupGzipKb).toBeLessThan(budget.static.totalJsGzipKb!);
     expect(budget.static.startupGzipKb).toBeLessThanOrEqual(500);
-    expect(budget.static.totalJsGzipKb).toBeLessThanOrEqual(600);
+    expect(budget.static.totalJsGzipKb).toBeLessThanOrEqual(608);
     expect(budget.static.bundleGzipKb).toBeUndefined();
   });
 
-  it("perf-budget.json thật: mốc XEM LẠI `totalJsWarnKb` = 592, sát dưới trần tổng (B, #2091; đổi trần thì phải đổi mốc có chủ ý)", () => {
+  it("perf-budget.json thật: mốc XEM LẠI `totalJsWarnKb` = 600, sát dưới trần tổng (B, #2091; đổi trần thì phải đổi mốc có chủ ý)", () => {
     const budget = JSON.parse(
       fs.readFileSync(path.join(__dirname, "../perf-budget.json"), "utf-8"),
     ) as { static: Record<string, number> };
-    expect(budget.static.totalJsWarnKb).toBe(592);
+    expect(budget.static.totalJsWarnKb).toBe(600);
     expect(budget.static.totalJsWarnKb).toBeLessThan(budget.static.totalJsGzipKb!);
     expect(budget.static.totalJsGzipKb! - budget.static.totalJsWarnKb!).toBeLessThanOrEqual(8);
   });
@@ -699,7 +699,10 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     const frame = GATE_SHEET.w * GATE_SHEET.h * 4;
     const cua = { low: frame * GATE_LOW_FRAMES.length, full: frame * GATE_SHEET.count };
     const b = mapOnlyBytes(ASSETS);
-    const monFx = JSON.parse(fs.readFileSync(MON_FX_MAPS_FILE, "utf8")) as Record<string, number>; // đòn quái (#2942) cộng vào cùng bảng
+    const monFx = JSON.parse(fs.readFileSync(MON_FX_MAPS_FILE, "utf8")) as Record<
+      string,
+      { low: number; full: number }
+    >; // đòn quái (#2942) cộng vào cùng bảng; bậc Thấp nạp bộ rút gọn (mục 144)
     const npcDt = JSON.parse(fs.readFileSync(NPC_DT_MAPS_FILE, "utf8")) as Record<string, number>; // NPC nhiều khung (#3114) cũng vậy
     // đồ trong trấn Lạc Hà (#2943), bậc Thấp không nạp
     const tran = JSON.parse(
@@ -712,19 +715,24 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     const nha = khu.w * khu.h * 4;
     const full =
       cua.full +
-      monFx[GATE_MAP]! +
+      monFx[GATE_MAP]!.full +
       npcDt[GATE_MAP]! +
       tran.w * tran.h * 4 +
       nha +
       khu.dong.w * khu.dong.h * 4;
-    expect(b[GATE_MAP]).toEqual({ low: cua.low + nha, mid: full, high: full, ultra: full });
+    expect(b[GATE_MAP]).toEqual({
+      low: cua.low + nha + monFx[GATE_MAP]!.low,
+      mid: full,
+      high: full,
+      ultra: full,
+    });
     // Thiên Môn Hạ cũng có khu dân cư (nhà chặn đường nên bậc Thấp vẫn nạp tờ chính)
     const khuTmh = JSON.parse(
       fs.readFileSync(path.join(ASSETS, "khu-dan-cu/thien_mon_ha.json"), "utf8"),
     ) as KhuDanCuData;
     const nhaTmh = khuTmh.w * khuTmh.h * 4;
     const nhaTmhDong = khuTmh.dong.w * khuTmh.dong.h * 4;
-    expect(b.thien_mon_ha!.low).toBe(nhaTmh);
+    expect(b.thien_mon_ha!.low).toBe(nhaTmh + monFx.thien_mon_ha!.low);
     expect(b.thien_mon_ha!.mid).toBeGreaterThan(500_000);
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-cua-"));
     try {
@@ -746,7 +754,7 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
         mid:
           cua.full +
           b.thien_mon_ha!.mid! -
-          monFx.thien_mon_ha! -
+          monFx.thien_mon_ha!.full -
           npcDt.thien_mon_ha! -
           nhaTmh -
           nhaTmhDong,

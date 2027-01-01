@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { getMap } from "@tien-gioi/shared";
+import { CLOSED_MAPS, getMap } from "@tien-gioi/shared";
 import { MAP_STYLES } from "./gfx/map-style";
 import {
   applyMapCard,
@@ -125,8 +125,10 @@ describe("thẻ ở gói tải theo nhu cầu (#3222)", () => {
 });
 
 describe("MAP_CARDS phủ MỌI bản đồ có kiểu riêng (bản đồ mới phải có thẻ, hoặc được miễn kèm lý do)", () => {
-  /** Bản đồ KHÔNG có thẻ minh hoạ, kèm lý do (bỏ khỏi đây CÙNG PR với ảnh). Từ 27/12/2026 (#3222) không còn bản đồ nào. */
-  const EXEMPT: Record<string, string> = {};
+  /** Bản đồ KHÔNG có thẻ minh hoạ, kèm lý do (bỏ khỏi đây CÙNG PR với ảnh). Từ 27/12/2026 (#3222) mọi bản đồ đã mở đều có thẻ. */
+  const EXEMPT: Record<string, string> = {
+    han_giao_linh: "bản đồ chưa mở cổng (`CLOSED_MAPS`, #3426); thẻ do điều phối sinh trước khi mở",
+  };
 
   it("mỗi mapId trong MAP_STYLES có dòng ở MAP_CARDS (trừ danh sách miễn)", () => {
     for (const id of Object.keys(MAP_STYLES)) {
@@ -134,6 +136,10 @@ describe("MAP_CARDS phủ MỌI bản đồ có kiểu riêng (bản đồ mới
       if (id in EXEMPT) {
         expect(cards, `${id}: đã có thẻ thì bỏ khỏi danh sách miễn`).not.toContain(id);
         expect(EXEMPT[id], `${id}: miễn thì phải có lý do`).not.toBe("");
+        expect(
+          CLOSED_MAPS.map((m) => m.id),
+          `${id}: chỉ miễn khi chưa mở cổng`,
+        ).toContain(id);
         continue;
       }
       expect(cards, `thiếu thẻ cho bản đồ ${id}`).toContain(id);

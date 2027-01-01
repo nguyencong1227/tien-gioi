@@ -37,7 +37,8 @@ export type WeatherKind =
   | "miasma"
   | "blizzard"
   | "razor"
-  | "incense";
+  | "incense"
+  | "rime";
 
 export interface MapStyle {
   /** Nhãn cho log / doc. */
@@ -380,6 +381,25 @@ export const MAP_STYLES: Readonly<Record<string, MapStyle>> = {
         pebble: [0x8c949c, 0x6b727a], // đá xám lạnh
         mushroom: [0xa9b9a0, 0x7f9078], // nấm xám xanh
         bush: [0x2f4a44, 0x233a35], // tùng sẫm
+      },
+    },
+  },
+  // Hàn Giao Lĩnh (#3426): lãnh địa Giao tộc quanh hồ băng, nền đá phiến xanh xám theo bản phác đã duyệt. Tối và ẩm hơn U Hùng Lĩnh: sương hồ dày, sương muối lơ lửng, gần như không rơi (`rime`, công thức riêng).
+  han_giao_linh: {
+    label: "Hàn Giao Lĩnh (hồ băng, sương lạnh)",
+    ambient: { color: 0xb4cad8, alpha: 0.16 },
+    vignette: { color: 0x0f1620, strength: 0.52 },
+    fog: { color: 0xd8e6ee, alpha: 0.22, speed: 6 },
+    weather: { kind: "rime", rate: 12 },
+    water: { shimmer: 0x4d8199, alpha: 0.34, speed: 4 },
+    decor: {
+      density: { tuft: 0.03, flower: 0.006, pebble: 0.06, mushroom: 0.006, bush: 0.03 },
+      palette: {
+        tuft: [0x8b9da3, 0x6b7f88], // cỏ bạc
+        flower: [0xbda2a8, 0xa2d2de], // san hô hồng, vụn băng
+        pebble: [0x6b7f92, 0x5e8ea6], // đá phiến
+        mushroom: [0x9ea8bf, 0xd9d0b8], // san hô xám, xương ngà
+        bush: [0x285664, 0x5c9084], // tùng vảy, tảo lạnh
       },
     },
   },

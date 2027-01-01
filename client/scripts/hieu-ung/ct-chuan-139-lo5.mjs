@@ -317,24 +317,32 @@ function vayBuom(m, x, y, z, s, w) {
     net(m, q(g).map((a) => [a[0], a[1]]), (t) => (2.3 - t * 1.3) * z, [[0.55, HO[2], 255], [0, HO[4], 255]]); // prettier-ignore
   }
 }
+/** Kéo vây vào trong cho tới khi cả cánh buồm (dời xuống `chim`) nằm gọn trong vòng `R`: vây không bị mép vùng chiêu cắt cụt. */
+const GOC_VAY = [[20, 1], [18, -14], [15, -31], [6, -45], [-9, -53], [-21, -46], [-27, -31], [-24, 2]]; // prettier-ignore
+const vayGon = (c, g, r, z, s, chim, R) => {
+  for (let q = r; q > 62; q--) {
+    const [x, y] = doi(c, c + 17, g, q);
+    if (GOC_VAY.every(([u, v]) => hypot(x + u * z * s - c, min(y, y + chim + v * z) - c) < R)) return [x, y]; // prettier-ignore
+  }
+  return doi(c, c + 17, g, 62);
+};
 function longTucHai(k) {
   const m = new Man(242, 242);
   const c = 121;
   const T = k - 2;
   const [r0, r1] = [35.5, 119];
-  const cho = (q, t) => doi(c, c + 17, q.g + t * 0.2, q.r);
   if (T < 0) {
     hutVanh(m, c, 58, 96 - k * 6, 13, [NGOC[0], NGOC[2]], 1005);
     for (const q of VAY) {
-      const [x, y] = cho(q, T);
       const s = cos(q.g + PI / 2) < 0 ? -1 : 1;
+      const [x, y] = vayGon(c, q.g + T * 0.2, q.r, q.z * 0.9, s, [34, 22][k] * q.z, 102);
       // chỉ mới nhô chóp vây, nước gợn quanh
       const n = new Man(m.w, m.h);
       vayBuom(n, x, y + [34, 22][k] * q.z, q.z * 0.9, s, k);
       dan(m, n, (_u, v) => (v < y ? 0.58 : 0)); // vây mờ: người đứng đó chưa bị che
-      for (let j = 0; j < 2; j++) net(m, [[x - 16 - j * 6, y + j * 4], [x, y + 3 + j * 4], [x + 16 + j * 6, y + j * 4]], (t) => 1.8 * sin(PI * t) + 0.2, [[0, NGOC[j + 1], 235]]); // prettier-ignore
+      for (let j = 0; j < 2; j++) net(m, [[x - 16 - j * 6, y + j * 4], [x, y + 3 + j * 4], [x + 16 + j * 6, y + j * 4]], (t) => 1.8 * sin(PI * t) + 0.2, [[0, NGOC[j + 1], j ? 140 : 215]]); // prettier-ignore
     }
-    return vanh(gomMau(m, [...HO, ...NGOC], 40), c, r0, 103);
+    return vanh(gomMau(m, [...HO, ...NGOC], 40), c, r0, 104);
   }
   const mo = [1, 1, 0.85, 0.6, 0.34][T];
   const R = [r1, r1, 108, 96, 84][T];
@@ -342,11 +350,12 @@ function longTucHai(k) {
   for (const [j, r] of [52, 78, 106].entries())
     if (T < 4 && r < R - 4) gonAm(m, c, r + T * 2, [3.6, 3.2, 2.4, 1.6][T], NGOC, 245 * mo, 1009 + j, 0.42); // prettier-ignore
   for (const q of [...VAY].sort((a, b) => sin(a.g + T * 0.2) - sin(b.g + T * 0.2))) {
-    const [x, y] = cho(q, T);
     const s = cos(q.g + T * 0.2 + PI / 2) < 0 ? -1 : 1;
-    const z = min(q.z * 1.08, (troi(c, 117, x, y, 18) - 1) / 53);
+    const z = q.z * 1.02;
+    const [x, y] = vayGon(c, q.g + T * 0.2, q.r, z, s, 0, [116, 116, 106, 96, 86][T]); // xoáy rút thì vây trôi dần vào tâm
+    const xa = hypot(x - c, y - c - 17);
     // bọt rẽ hai bên và vệt đuôi dài phía sau
-    const duoi = Array.from({ length: 12 }, (_, i) => doi(c, c + 17, q.g + T * 0.2 - i * 0.055, q.r + 2)); // prettier-ignore
+    const duoi = Array.from({ length: 12 }, (_, i) => doi(c, c + 17, q.g + T * 0.2 - i * 0.055, xa + 2)); // prettier-ignore
     net(m, duoi, (t) => 6.5 * (1 - t) + 0.6, [[0.5, NGOC[0], 245], [0, NGOC[1], 220]], mo); // prettier-ignore
     const chim = [6, 0, 16, 34, 60][T] * z; // lặn dần
     if (T < 4) {
@@ -362,7 +371,7 @@ function longTucHai(k) {
   }
   gomMau(m, [...HO, ...NGOC], 40);
   if (T >= 2) xuyen(m);
-  return vanh(m, c, r0, R);
+  return vanh(m, c, r0, [r1, r1, 108, 98, 90][T]); // nền nước tự rút theo `R`, vây và bọt thì giữ nguyên hình
 }
 
 const NGAY = "2027-01-02";

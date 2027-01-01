@@ -124,16 +124,22 @@ it("checkPerfBudget đọc danh sách gói: cùng gói, cùng bản đồ thì c
         .worstCaseTexture.tiers;
     };
     // gói A đặt ở bản đồ có thứ riêng nặng nhất (cửa, đòn quái, đồ trấn, khu dân cư) để hai ca cùng
-    // cộng phần đó; hỏi bộ kiểm chứ không ghi cứng tên: thêm hình cho bản đồ khác là đổi (#3203)
-    const nang = mid([], []).low.mapId;
+    // cộng phần đó; hỏi bộ kiểm chứ không ghi cứng tên: thêm hình cho bản đồ khác là đổi (#3203).
+    // Hỏi RIÊNG từng bậc: bậc Thấp không có đòn quái nên bản đồ nặng nhất có thể khác bậc Trung (#3710)
+    const trong = mid([], []);
+    const nang = trong.mid.mapId;
+    const nangThap = trong.low.mapId;
     expect(nang).toBeTruthy();
+    expect(nangThap).toBeTruthy();
     const cung = mid([nang], [nang]);
     const khac = mid([nang], ["m2"]);
     const motGoi = (640 * 688 * 4) / MB;
     expect(cung.mid.totalMb - khac.mid.totalMb).toBeCloseTo(motGoi, 1);
     expect(cung.low.totalMb).toBe(khac.low.totalMb);
-    // hình riêng của bản đồ có vào phép tính, kể cả bậc Thấp (bậc này không có gói quái)
-    expect(cung.low.mapId).toBe(nang);
+    // bậc Thấp không có gói quái: đặt cả hai gói ngay bản đồ nặng nhất của bậc này cũng không đổi
+    expect(mid([nangThap], [nangThap]).low).toEqual(trong.low);
+    // hình riêng của bản đồ có vào phép tính, kể cả bậc Thấp
+    expect(cung.low.mapId).toBe(nangThap);
     expect(cung.low.mapOnlyMb).toBeGreaterThan(0);
   } finally {
     fs.rmSync(tam, { recursive: true, force: true });

@@ -84,8 +84,9 @@ for (const id of mapIds) {
       label: `client/public/packs/map-${id}/visual.json (visual runtime)`,
     },
   ];
-  // bản đồ chưa mở cổng: client không nạp, nên chưa sinh gói hình (`visual.json` phải có trong manifest gói)
-  if (CLOSED_MAPS.some((m) => m.id === id)) filesToCheckOrWrite.pop();
+  // bản đồ chưa mở cổng: chỉ sinh `visual.json` khi gói hình của nó đã có (`visual.json` phải có trong manifest gói)
+  const coGoi = existsSync(packMapDir) || !CLOSED_MAPS.some((m) => m.id === id);
+  if (!coGoi) filesToCheckOrWrite.pop();
 
   if (checkOnly) {
     for (const f of filesToCheckOrWrite) {
@@ -99,7 +100,7 @@ for (const id of mapIds) {
     }
   } else {
     mkdirSync(mapsDir, { recursive: true });
-    if (!CLOSED_MAPS.some((m) => m.id === id)) mkdirSync(packMapDir, { recursive: true });
+    if (coGoi) mkdirSync(packMapDir, { recursive: true });
 
     for (const f of filesToCheckOrWrite) {
       writeFileSync(f.target, f.text);

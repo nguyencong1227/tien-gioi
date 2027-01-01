@@ -1,6 +1,6 @@
 /** Kiểm bố cục khu dân cư trên địa hình THẬT của bản đồ (mục 114 điểm 7). Trả danh sách lỗi, rỗng là đạt. */
 import { getMap, NPCS, PLAYER_RADIUS, T, TILE } from "@tien-gioi/shared";
-import { chanCua, NOI } from "./do-lac-ha-rong";
+import { chanCua, NOI, PHU_DA } from "./do-lac-ha-rong";
 import { BAC_NUOC, chanDo, nenMoi, trong, type BoCuc, type Hop } from "./bo-cuc";
 
 /** Lưới dò (px) và khung tên NPC (px), cùng số với ca "nhãn NPC" của `ky-canh.test.ts`. */
@@ -116,7 +116,7 @@ export function kiemBoCuc(bc: BoCuc): string[] {
   });
   // gốc cây, chân đồ đứng trên đất: không dưới nước, không trong nhà hay tường
   // (cây rừng mọc liền phía sau một gốc cây trồng thì không sao; đồ nổi như sen, thuyền thì ở dưới nước)
-  const noi = (bc.ngoai ?? []).filter(([v]) => !NOI.includes(v));
+  const noi = (bc.ngoai ?? []).filter(([v]) => !NOI.includes(v) && !PHU_DA.includes(v));
   const dat = (x: number, y: number) => Math.floor(y - 0.1) * w + Math.floor(x);
   for (const [ten, x, y] of [
     ...bc.cay.filter(([, x, y]) => map.tiles[dat(x, y)] !== T.Tree),
@@ -124,6 +124,9 @@ export function kiemBoCuc(bc: BoCuc): string[] {
     ...noi,
   ])
     if (oChan[dat(x, y)]) loi.push(`${ten} ở ${x},${y} không đứng trên đất`);
+  for (const [ten, x, y] of bc.ngoai ?? [])
+    if (PHU_DA.includes(ten) && map.tiles[dat(x, y)] !== T.Rock)
+      loi.push(`${ten} ở ${x},${y} không phủ lên ô đá`);
   // ranh giới kín ngoài các cửa đã khai
   for (const [vx, vy, vw, vh] of bc.vung)
     for (let y = vy; y < vy + vh; y++)

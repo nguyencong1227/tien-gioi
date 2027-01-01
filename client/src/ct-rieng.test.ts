@@ -128,66 +128,8 @@ const quang = (f: Khung, P: [number, number][], g: Loc) => {
 const day = (n: number, f: (i: number) => [number, number]) =>
   Array.from({ length: n }, (_, i) => f(i));
 
-/**
- * Chiêu của năm trùm Hàn Giao Lĩnh vẽ TRƯỚC khi có dữ liệu (#3552): hình theo bảng `id` + `shape` ở #3478. Có trong `BOSSES` rồi thì lấy ở đó
- * và phải gỡ khỏi đây (test bên dưới đỏ nếu quên).
- */
-const CHO_BOSSES: Record<
-  string,
-  { ten: string; chieu: Record<string, Pick<BossSkill, "name" | "shape">> }
-> = {
-  ngu_nhan_thong_linh: {
-    ten: "Ngư Nhân Thống Lĩnh",
-    chieu: {
-      manh_phac: { name: "Mãnh Phác", shape: { t: "charge", len: 360, w: 90 } },
-      yeu_hong: { name: "Yêu Hống", shape: { t: "cone", r: 150, arc: (2 * Math.PI) / 3 } },
-      cam_neo: { name: "Cắm Neo Dậy Sóng", shape: { t: "circleAt", at: "self", r: 110 } },
-    },
-  },
-  tran_uyen_giao: {
-    ten: "Trấn Uyên Giao",
-    chieu: {
-      tho_tuc: { name: "Hàn Giao Thổ Tức", shape: { t: "cone", r: 150, arc: (2 * Math.PI) / 3 } },
-      han_trieu: { name: "Hàn Triều Phúc Hải", shape: { t: "line", len: 460, w: 110 } },
-      long_ngam: { name: "Giao Long Ngâm", shape: { t: "circleAt", at: "self", r: 100 } },
-      nhat_van: { name: "Nhất Vấn Thành Băng", shape: { t: "ring", r0: 60, r: 200 } },
-    },
-  },
-  hai_ca_ngu_co: {
-    ten: "Hải Ca Ngư Cơ",
-    chieu: {
-      me_hon: { name: "Hải Ca Mê Hồn", shape: { t: "cone", r: 180, arc: Math.PI / 2 } },
-      tho_tuc: { name: "Hàn Giao Thổ Tức", shape: { t: "line", len: 380, w: 70 } },
-      dam_sen: {
-        name: "Đầm Sen Lạnh",
-        shape: { t: "pool", r: 80, ttlMs: 6000, tickMs: 1000 },
-      },
-    },
-  },
-  phuc_hai_giao: {
-    ten: "Phúc Hải Giao",
-    chieu: {
-      han_trieu: { name: "Hàn Triều Phúc Hải", shape: { t: "line", len: 500, w: 120 } },
-      long_tuc: { name: "Long Tức Phúc Hải", shape: { t: "ring", r0: 70, r: 240 } },
-      long_ngam: { name: "Giao Long Ngâm", shape: { t: "circleAt", at: "self", r: 100 } },
-      co_lan: { name: "Cổ Lân Hộ Thể", shape: { t: "buff", dmgTakenMult: 0.6, ms: 4000 } },
-      bang_lan: { name: "Băng Lân Phong Hải", shape: { t: "circleAt", at: "self", r: 180 } },
-    },
-  },
-  giao_thu_mo: {
-    ten: "Giao Thủ Mộ",
-    chieu: {
-      huc_mo: { name: "Húc Mộ", shape: { t: "charge", len: 340, w: 100 } },
-      tho_tuc: { name: "Hàn Giao Thổ Tức", shape: { t: "cone", r: 150, arc: (2 * Math.PI) / 3 } },
-      long_ngam: { name: "Giao Long Ngâm", shape: { t: "circleAt", at: "self", r: 100 } },
-      long_cot: { name: "Long Cốt Hộ Mộ", shape: { t: "buff", dmgTakenMult: 0.6, ms: 4000 } },
-    },
-  },
-};
 const chieuCua = (ma: string): Pick<BossSkill, "name" | "shape"> => {
   const v = CT_RIENG[ma]!;
-  const cho = CHO_BOSSES[v.boss]?.chieu[v.chieu];
-  if (cho) return cho;
   const a = BOSSES.find((b) => b.kind === v.boss)!.abilities.find((c) => c.id === v.chieu);
   if (!a) throw new Error(`${ma}: không có chiêu ${v.boss}/${v.chieu}`);
   return a;
@@ -402,10 +344,6 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
     ]);
   });
 
-  it("trùm vẽ trước dữ liệu: vào `BOSSES` rồi thì gỡ khỏi `CHO_BOSSES` để kiểm theo tầm đòn thật", () => {
-    expect(BOSSES.map((b) => b.kind).filter((k) => k in CHO_BOSSES)).toEqual([]);
-  });
-
   it.each(MA)("%s: T.png + manifest khớp bản sinh, tên đúng chiêu trùm thật, đủ nhẹ", (ma) => {
     const v = CT_RIENG[ma]!;
     const a = fs.readFileSync(path.join(out, ma, "T.png"));
@@ -415,8 +353,7 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
       JSON.parse(fs.readFileSync(path.join(d, "manifest.json"), "utf-8")).ma[ma];
     expect(doc(REPO)).toEqual(doc(out));
     const c = chieuCua(ma);
-    const trum =
-      MONSTER_BY_ID[v.boss as keyof typeof MONSTER_BY_ID]?.name ?? CHO_BOSSES[v.boss]?.ten;
+    const trum = MONSTER_BY_ID[v.boss as keyof typeof MONSTER_BY_ID]?.name;
     const ten = `${trum}: ${c.name} (${c.shape.t})`;
     expect(doc(out)).toMatchObject({ doi_tuong: ten, nhom: "HU" });
     expect(v.chu_thich.startsWith(`${ten}: VẼ RIÊNG`)).toBe(true);

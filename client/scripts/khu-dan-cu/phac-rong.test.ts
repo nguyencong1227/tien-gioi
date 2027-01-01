@@ -1,5 +1,13 @@
 /** Bản phác mở rộng Hắc Phong, Âm Sương (mục 134): phần đang chạy giữ nguyên, mọi khu mới đi bộ tới được, số liệu qua bộ kiểm của `GameMap`. */
-import { BLOCKING, GameMap, T, TILE, mapDefFromTiled } from "@tien-gioi/shared";
+import {
+  BLOCKING,
+  GameMap,
+  MO_RONG_BAN_DO,
+  PLAYER_RADIUS,
+  T,
+  TILE,
+  mapDefFromTiled,
+} from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
 import { checkTiledMapComplete } from "../../../server/src/systems/map-visual-checks";
 import { AM_SUONG_RONG } from "./phac-am-suong-rong";
@@ -40,14 +48,14 @@ describe.each([HAC_PHONG_RONG, AM_SUONG_RONG].map((p) => [p.id, p] as const))("%
     expect(thoang.filter((i) => d[i]! >= 0).length / thoang.length).toBeGreaterThan(0.95);
   });
 
-  it("vùng quái nằm hẳn ngoài phần cũ, trong bản đồ; điểm dịch chuyển đứng được, đúng dạng id", () => {
-    const m = new GameMap({
-      ...moi.def,
-      core: { x: 0, y: 0, w: cw, h: ch },
-      outerZones: p.khu.map(([, [x, y], rx, ry]) => ({ monster: "lang", shape: "ellipse", x: (x - rx) * TILE, y: (y - ry) * TILE, w: rx * 2 * TILE, h: ry * 2 * TILE, count: 1 })), // prettier-ignore
-      waypoints: p.dichChuyen.map(([name, [x, y], id]) => ({ id, name, x: x * TILE, y: y * TILE })),
-    });
-    expect(m.outerZones).toHaveLength(5);
-    for (const q of m.waypoints) expect(q.id.startsWith(`${p.id}_`)).toBe(true);
+  it("số liệu `MO_RONG_BAN_DO` khớp bản phác: vùng lõi, năm khu, sáu điểm dịch chuyển; dựng được trên địa hình thật", () => {
+    const mr = MO_RONG_BAN_DO[p.id]!;
+    expect(mr.core).toEqual({ x: 0, y: 0, w: cw, h: ch });
+    const khung = new Set(mr.outerZones!.map((z) => [z.shape, z.x, z.y, z.w, z.h].join()));
+    expect([...khung]).toEqual(p.khu.map(([, [x, y], rx, ry]) => ["ellipse", (x - rx) * TILE, (y - ry) * TILE, rx * 2 * TILE, ry * 2 * TILE].join())); // prettier-ignore
+    expect(mr.waypoints).toEqual(p.dichChuyen.map(([name, [x, y], id]) => ({ id, name, x: x * TILE, y: y * TILE }))); // prettier-ignore
+    const m = new GameMap({ ...moi.def, ...mr });
+    for (const q of m.waypoints) expect(m.circleBlocked(q.x, q.y, PLAYER_RADIUS), q.id).toBe(false);
+    expect(m.inSafe(m.waypoints[0]!.x, m.waypoints[0]!.y)).toBe(true);
   });
 });

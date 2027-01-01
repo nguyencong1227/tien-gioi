@@ -7,7 +7,7 @@
  *
  * Phaser lấy tổng số ô của tileset từ CỠ ẢNH (không đọc `tilecount` của `visual.json`: `Tileset.updateTileData`), và `putTileAt` không đi qua `sanitizeVisualMap`, nên `visual.json` KHÔNG phải đổi.
  */
-import type { PlacedScenery, SceneryFrame } from "./scenery-types";
+import type { PlacedScenery, SceneryFrame, ScenerySet } from "./scenery-types";
 
 /** Cỡ ô nguồn của tileset (px). Bằng `VISUAL_TILE` ở `map-visual.ts`; chép lại để module này thuần và không kéo `map-visual` vào test. */
 const CELL = 16;
@@ -23,6 +23,21 @@ export interface TileGrid {
   imageW: number;
   imageH: number;
 }
+
+/** Lưới ô của tileset `ts` (từ `visual.json`) với cỡ ảnh thật. */
+export const tileGridOf = (
+  ts: Pick<TileGrid, "firstgid" | "columns" | "margin" | "spacing"> & { tilecount: number },
+  imageW: number,
+  imageH: number,
+): TileGrid => ({
+  firstgid: ts.firstgid,
+  columns: ts.columns,
+  baseRows: Math.ceil(ts.tilecount / ts.columns),
+  margin: ts.margin,
+  spacing: ts.spacing,
+  imageW,
+  imageH,
+});
 
 /** Một ô cần ghi vào lớp `decor` (đá 1x1, thảm): ô logic (x, y) (= ô nhìn, lưới 1:1), gid, lật ngang. */
 export interface GridTile {
@@ -224,6 +239,18 @@ export function planRocks(
     }
   }
   return { tiles, tiledRocks, images };
+}
+
+/**
+ * MỌI vật đã rải thành `Image` (mỗi phần tử đúng một sprite), theo thứ tự dựng: cây, đá không vẽ được bằng ô (`RockPlan.images`), cảnh đặt tự do.
+ * `WorldScene` dựng sprite từ đúng danh sách này và luật V7 đếm độ dài của nó (A chốt ở #3710), nên số đếm không lệch với trò chơi.
+ */
+export function spriteObjects(set: ScenerySet, rockImages: readonly PlacedScenery[]) {
+  return [
+    ...set.objects.filter((p) => p.kind.group === "cay"),
+    ...rockImages,
+    ...set.floor.filter((p) => p.kind.free === true),
+  ];
 }
 
 export interface FloorPlan {
