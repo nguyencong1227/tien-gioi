@@ -10475,3 +10475,9 @@ body.in-arena .boss-bar {
   color: inherit;
   font: inherit;
 }
+/* Bảng Linh thú: mô tả loài dài (cả đoạn văn) nên chữ luôn chiếm trọn một dòng và đẩy biểu tượng 24 px đứng MỘT MÌNH trên dòng riêng. Cho chữ nở từ 200 px: biểu tượng nằm cạnh chữ,
+   nút xuống dòng dưới (điện thoại dọc: mỗi hàng bớt ~30 px). Chỉ Linh thú: hàng Động phủ chữ ngắn, giữ [biểu tượng][chữ][nút] trên một dòng. */
+.linh-thu-box .dong-phu-name {
+  flex: 1 1 200px;
+  min-width: 0;
+}
