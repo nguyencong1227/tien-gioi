@@ -9,6 +9,10 @@
 - **Hai chiêu trùm vẽ lại (M, mục 139, 144):** Bạch Sát Hổ Vương vồ ba lần, mỗi lần để lại ba vệt vuốt toạc; biển lửa của Tàn hồn Yêu Hoàng phun ra bầy thú lửa, để lại vết nứt cháy. Thời gian, tầm và vùng trúng không đổi.
 - **Quái và trùm Hàn Giao Lĩnh cử động đủ khung (M, #3434; người chơi CHƯA thấy vì bản đồ chưa mở cổng):** năm quái thường, năm trùm, mỗi loài 39 khung ở bậc Vừa trở lên; bậc Thấp giữ hình ít khung.
 
+### Client
+
+- **Gói client không còn mang lời kể, lựa chọn và luật chọn của kỳ ngộ dọc đường (B, Refs #3739; người chơi KHÔNG thấy đổi):** client chỉ cần `id` + `title` của sự kiện (danh sách chọn của bảng nút GM, `gmKyNgoOptions`); lời kể, dấu hiệu, gợi ý, lựa chọn, kết cục và luật chọn chỉ máy chủ dùng (gửi tin đã dựng sẵn) nhưng nằm trong chunk `gm-panel-ui` và phình theo từng lô sự kiện (lô 2 của G làm chunk 10,16 -> 13,19 KB / trần 12, Build Client đỏ). `client/build/strip-server-fields.ts` thêm đích `ky-ngo-data` (`KY_NGO_EVENTS`, cho phép `...KY_NGO_DOT2` ở gốc mảng) và đích `ky-ngo-dot2` (tuỳ chọn: chưa có thì không bắt buộc, có mà cắt 0 trường thì build ĐỎ). Đo: chunk `gm-panel-ui` 10,16 -> **4,17 KB** trên main; ghép thử nhánh lô 2 của G (+10 sự kiện) ra 4,36 KB. Tổng JS không đổi (chunk theo nhu cầu không tính vào tổng). Lưới an toàn: bộ quét BẰNG KIỂU của `strip-server-fields.test.ts` nay canh cả `SuKienKyNgo` / `LuaChonKyNgo` / `KetCucKyNgo` (client / shared đọc trường đã bỏ thì đỏ; `kyNgoViolations` / `doatXaViolations` là hàm chỉ máy chủ / kiểm dữ liệu); tệp `shared/src` nào khai `<TÊN>: SuKienKyNgo[] =` mà chưa có đích thì đỏ (lô sau không lọt lời kể vào gói); ca nguồn giả cho spread ở gốc mảng và đích tuỳ chọn.
+
 ## [0.7.7] — 02/01/2027
 
 Giao thức giữ nguyên **9** (`PROTOCOL_VERSION` 9 → 9, `MIN_PROTOCOL_VERSION` giữ nguyên 0; KHÔNG đổi `Dockerfile` / `docker-compose.yml` / `docker-compose.pg.yml`). Biến môi trường mới, tuỳ chọn: `GM_ACCOUNTS`.
