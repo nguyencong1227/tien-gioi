@@ -551,16 +551,16 @@
       "files": [
         {
           "path": "atlas-han_giao/atlas.json",
-          "bytes": 17596,
-          "sha256": "a5184d38a8b233c868f14504acdf97b67f6aede1b521fe652473322d4311f0e8"
+          "bytes": 24560,
+          "sha256": "2c77e74dc3e1a2a891e3922cbc3d58b848302c952d801b11bcc6f88e83e8e690"
         },
         {
           "path": "atlas-han_giao/atlas.png",
-          "bytes": 73132,
-          "sha256": "819b71994bd6c1813f0e3d00edf1f63d92347dc76bf474541e18173f9b87a54b"
+          "bytes": 102699,
+          "sha256": "a930342e746d00152a6e5cdd57572aac7e7f85f700f228039b691bbcd04e171c"
         }
       ],
-      "bytes": 90728
+      "bytes": 127259
     },
     {
       "id": "atlas:han_giao_trum",

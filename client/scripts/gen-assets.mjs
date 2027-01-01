@@ -13811,6 +13811,8 @@ function buildAtlas() {
     ["tran_mon_thach_tuong", "thach_quy"],
     ["boi_son_quy", "thach_quy"],
     ["liet_khong_ung", "phong_nha"],
+    ["tieu_han_giao", "thanh_xa"],
+    ["thanh_lan_giao", "hac_giao"],
     ["ngu_nhan_thong_linh", "yeu_vuong"],
     ["tran_uyen_giao", "hac_giao"],
     ["hai_ca_ngu_co", "yeu_vuong"],

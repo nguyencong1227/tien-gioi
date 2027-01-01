@@ -26160,6 +26160,150 @@
         }
       ]
     },
+    "Q-87": {
+      "doi_tuong": "Tiểu Hàn Giao",
+      "nhom": "Q",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-87/U.png",
+          "chu_thich": "Tiểu Hàn Giao 80x52, 39 khung: giao ấu trùng da tím nhạt, mang tua san hô, vây lụa, đuôi mái chèo; bò lượn đuôi, phóng tới đớp, cuộn trong kén băng rồi bung vỡ, chết thì sương giá phủ mình",
+          "co_goc": [80, 52],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Kén băng",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 46,
+            "di": {
+              "tru": 0.64,
+              "sai": 7,
+              "quang": 10.9
+            },
+            "chay": {
+              "tru": 0.46,
+              "sai": 11,
+              "quang": 23.9
+            }
+          },
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "Q-88": {
+      "doi_tuong": "Thanh Lân Giao",
+      "nhom": "Q",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-88/U.png",
+          "chu_thich": "Thanh Lân Giao 108x90, 39 khung: giao vảy ngọc bích hai chân trước, một sừng ngọc, lưng cắm thương gãy phủ băng; trườn, ngả cổ bổ xuống cắn, gọi thác đổ lên lưng đông thành trụ rồi nổ tung",
+          "co_goc": [108, 90],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Thác băng",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 81,
+            "di": {
+              "tru": 0.64,
+              "sai": 11,
+              "quang": 17.2
+            },
+            "chay": {
+              "tru": 0.46,
+              "sai": 17,
+              "quang": 37
+            }
+          },
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
     "SV-01": {
       "doi_tuong": "Sinh vật nền: bướm",
       "phuong_an": [

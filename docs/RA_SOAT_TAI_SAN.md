@@ -358,7 +358,7 @@
 >
 > **Ấn kinh quyển (#1303, B):** quyển KHÔNG có dấu vẽ tay trong bảng `BOOKS` (`gen-assets.mjs`) tự có "ấn" 7 x 7 đối xứng sinh tất định từ id (`client/scripts/book-marks.mjs`; luật chống chữ Hán: không nét liền dài từ 4 điểm trở lên), nên quyển mới của G / D / E không phải vẽ tay. `client/scripts/book-marks.test.ts` giữ bất biến cho mọi quyển học được: không hai icon giống hệt, không cùng (bìa, viền, dấu), và hai quyển bìa + viền gần nhau phải khác nhau từ 10 điểm ảnh ở vùng dấu (trùng thì thêm `salt` ở phần tử thứ tư của mục `BOOKS`). Số khung atlas không đổi (mỗi quyển đã có khung).
 
-<!-- AUTO-RA-SOAT-ATLAS-HEADER:START -->### 2b. Khung atlas (tệp 2-3) sau NPC `tran_uy` (D7 #755, E): 1360 khung, toàn bộ sinh bằng `gen-assets.mjs`<!-- AUTO-RA-SOAT-ATLAS-HEADER:END -->
+<!-- AUTO-RA-SOAT-ATLAS-HEADER:START -->### 2b. Khung atlas (tệp 2-3) sau NPC `tran_uy` (D7 #755, E): 1380 khung, toàn bộ sinh bằng `gen-assets.mjs`<!-- AUTO-RA-SOAT-ATLAS-HEADER:END -->
 
 | Nhóm khung | Số khung | Nội dung |
 |---|:---:|---|
@@ -545,10 +545,10 @@ Danh sách HIỆN HÀNH, lấy từ dữ liệu của `shared/` (bản M4 ghi id
 | Chương 8 U Hồn Điện (`atlas:hop_the`) | 8 | gói | |
 | Chương 9 Kiếm Trạch (`atlas:dai_thua`) | 10 | gói | |
 | Chương 10 Thiên Môn Hạ (`atlas:do_kiep`) | 9 | gói | |
-| Hàn Giao Lĩnh (`atlas:han_giao`, `atlas:han_giao_trum`) | 10 | hai gói, có hình trước dữ liệu | #3478 |
-| **Cộng** | **62** | | không loài nào thiếu khung; không cặp nào cùng khuôn đổi màu |
+| Hàn Giao Lĩnh (`atlas:han_giao`, `atlas:han_giao_trum`) | 12 | hai gói, hai giao con có hình trước dữ liệu | #3478, mục 132 |
+| **Cộng** | **64** | | không loài nào thiếu khung; không cặp nào cùng khuôn đổi màu |
 
-Kiểm: mỗi gói có đủ khung của mọi loài trong `kinds` (56 loài, 10 khung mỗi loài, `mon-<id>` là bí danh của `-0`); sáu sói có `mon-<id>-0` ở atlas chính.
+Kiểm: mỗi gói có đủ khung của mọi loài trong `kinds` (58 loài, 10 khung mỗi loài, `mon-<id>` là bí danh của `-0`); sáu sói có `mon-<id>-0` ở atlas chính.
 
 **Hình mượn dự phòng (đây là thiết kế, A đã đồng ý ở B1):** atlas chính giữ 46 loài × 9 tên khung bí danh = 414 khung trỏ tới khung quái cũ, CHỈ hiện khi gói chưa tải xong / mạng lỗi / APK; gói về thì sprite đổi sang khung riêng. Loài → khung đang mượn:
 

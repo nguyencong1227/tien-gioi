@@ -29,13 +29,15 @@ const { TRUM_HAN_GIAO, QUAI_HAN_GIAO } = (await nap("./mau-han-giao.mjs")) as un
 const { QUAI_KHUNG } = (await nap("./gen-quai.mjs")) as unknown as {
   QUAI_KHUNG: Record<string, unknown>;
 };
-/** Năm trùm và năm quái thường người dùng đã duyệt (mục 127): tên tệp mẫu -> id trong game. Con khác chờ duyệt / chờ nối thì KHÔNG được vào bảng. */
+/** Năm trùm và bảy quái thường người dùng đã duyệt (mục 127, 132): tên tệp mẫu -> id trong game. Con khác chờ duyệt / chờ nối thì KHÔNG được vào bảng. */
 const DA_NOI: Record<string, string> = {
   "han-son-quy": "han_son_quy",
   "co-an-linh": "co_an_linh",
   "tran-mon-thach-tuong": "tran_mon_thach_tuong",
   "boi-son-quy": "boi_son_quy",
   "liet-khong-ung": "liet_khong_ung",
+  "tieu-han-giao": "tieu_han_giao",
+  "thanh-lan-giao": "thanh_lan_giao",
   "ngu-nhan-thong-linh": "ngu_nhan_thong_linh",
   "tran-uyen-giao": "tran_uyen_giao",
   "hai-ca-ngu-co": "hai_ca_ngu_co",
