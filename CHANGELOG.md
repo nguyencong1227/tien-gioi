@@ -4,6 +4,10 @@
 
 ## [Chưa phát hành] — sau v0.7.6
 
+### Người vận hành
+
+- **Quyền GM để thử game (K, mục 141, #3706):** biến môi trường `GM_ACCOUNTS` (ID tài khoản, mặc định rỗng = tắt; chỉ khi `AUTH_MODE=account`). Lệnh `/gm` chỉ tác động lên chính nhân vật GM; nhân vật đã dùng GM không đưa được đồ, Linh thạch, tu vi hay thành tích sang người khác cho tới khi trả về bản chụp.
+
 ### Người chơi
 
 - **Chiêu của trùm có hình cả ở bậc đồ hoạ Thấp (mục 139):** trước đây bậc Thấp chỉ thấy vòng báo đòn; nay có hình nhỏ gọn hơn của đúng chiêu đó, cùng nhịp, cùng tầm với bậc cao.

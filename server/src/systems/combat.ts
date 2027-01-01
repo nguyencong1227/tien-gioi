@@ -129,7 +129,7 @@ export function dealMonsterDamage(
   combo = false,
 ) {
   const mc = w.mctrl.get(id);
-  if (!mc || (mc.kyNgo !== undefined && by !== mc.kyNgo)) return;
+  if (!mc || (mc.only !== undefined && by !== mc.only)) return;
   if (by && isGmSid(w, by)) {
     if (mc.wboss || mc.trieu) return; // tiến độ chung của cả máy chủ: GM không đụng vào (mục 141)
     (mc.gmSids ??= new Set()).add(by);
