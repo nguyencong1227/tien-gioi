@@ -1,9 +1,7 @@
 // Kiểm chip trận của mình (`tran-phap-ui.ts`): chỉ hiện khi có trận, cập nhật chữ, nút Thu gửi đúng tin, ẩn khi hết / thu.
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { TranZoneView } from "@tien-gioi/shared";
-import { TranChip } from "./tran-phap-ui";
-import type { LiveTran } from "./tran-phap-view";
+import { TranChip, tranStatusText, type ChipTran } from "./tran-phap-ui";
 
 /** DOM giả đủ dùng cho chip. */
 class Node {
@@ -33,8 +31,7 @@ class Node {
   }
 }
 
-const zone: TranZoneView = { loai: "tu_linh", owner: "toi", x: 1, y: 2, ms: 600_000 };
-const mine = (left: number): LiveTran => ({ zone, left });
+const mine = (left: number): ChipTran => ({ loai: "tu_linh", left });
 
 function setup(ok = true, withHost = true) {
   const host = new Node();
@@ -47,6 +44,20 @@ function setup(ok = true, withHost = true) {
   );
   return { host, sent, chip };
 }
+
+describe("chữ trạng thái", () => {
+  it("tên theo bảng TRAN_PHAP + thời gian còn lại (dưới một phút vẫn ghi 1 phút)", () => {
+    expect(tranStatusText({ loai: "tu_linh", left: 9 * 60_000 })).toBe("Tụ Linh Trận, còn 9 phút");
+    expect(tranStatusText({ loai: "ho_tran", left: 5_000 })).toBe("Hộ Trận, còn 1 phút");
+    expect(tranStatusText({ loai: "khon_tran", left: 125 * 60_000 })).toBe(
+      "Khốn Trận, còn 2 giờ 05 phút",
+    );
+  });
+
+  it("loại lạ không làm vỡ chữ", () => {
+    expect(tranStatusText({ loai: "la" as never, left: 60_000 })).toBe("Trận pháp, còn 1 phút");
+  });
+});
 
 describe("chip trận của mình", () => {
   it("không có trận: không dựng gì", () => {

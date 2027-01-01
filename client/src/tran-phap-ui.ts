@@ -1,8 +1,20 @@
 // Chip TRẬN CỦA MÌNH (mục 121 B5): một dòng nhỏ trong cột HUD trái "Tụ Linh Trận, còn 9 phút" kèm nút "Thu" (gửi `{ op: "remove" }`).
 // Chỉ hiện khi mình có trận còn hạn (cờ `TRAN_PHAP` tắt thì máy chủ không gửi trận nào: chip không bao giờ hiện). Máy chủ quyết định thu được hay không
 // (thu xong gửi `tranPhapDelta`, sổ bỏ trận, chip tự ẩn). Nằm TRONG dòng chảy của `#hud-col-left` (như Tổ đội / Nhiệm vụ) nên không đè bảng nào.
-import type { TranPhapRequest } from "@tien-gioi/shared";
-import { tranStatusText, type LiveTran } from "./tran-phap-view";
+import { TRAN_PHAP, type TranPhapLoai, type TranPhapRequest } from "@tien-gioi/shared";
+import { dongPhuWait } from "./dong-phu-ui";
+
+/** Trận của mình còn hạn: loại + còn bao nhiêu ms (tính từ sổ trận `tranZones` của M, đồng hồ `time.now`). */
+export interface ChipTran {
+  loai: TranPhapLoai;
+  left: number;
+}
+
+/** Dòng báo trận của mình: "Tụ Linh Trận, còn 9 phút" (tên theo bảng `TRAN_PHAP`, loại lạ thì chỉ "Trận pháp"). */
+export function tranStatusText(t: ChipTran): string {
+  const name = TRAN_PHAP.find((d) => d.loai === t.loai)?.name ?? "Trận pháp";
+  return `${name}, còn ${dongPhuWait(t.left)}`;
+}
 
 export class TranChip {
   private el: HTMLElement | null = null;
@@ -17,7 +29,7 @@ export class TranChip {
   ) {}
 
   /** Gọi mỗi khung (rẻ: chỉ đụng DOM khi chữ đổi, tức mỗi phút). `mine` = trận còn hạn của mình, hoặc `undefined`. */
-  sync(mine: LiveTran | undefined): void {
+  sync(mine: ChipTran | undefined): void {
     if (!mine) {
       this.hide();
       return;

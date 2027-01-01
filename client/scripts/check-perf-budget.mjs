@@ -467,10 +467,14 @@ export function calculateStaticTextureMemory(assetsDir) {
         // Hình chiêu trùm CT (`fx-ct/`, #2987) tải LƯỜI theo trùm đang đánh vào kho LRU theo bậc (Thấp không nạp): tính riêng ở `checkCtFxMemory`.
         // Tờ hình chiêu HU (`fx-hu/`, #2869) tải LƯỜI vào kho LRU theo bậc (không nằm sẵn trong VRAM cả 93 tờ): tính riêng ở `checkHuFxMemory`, ca xấu nhất theo bậc.
         const rel = path.relative(assetsDir, fullPath);
-        // Cổng theo vùng (`cong/`, #2941): mỗi lúc chỉ một tờ, bậc Thấp nửa số khung: tính ở `portalBytesByTier`.
+        // Cổng theo vùng (`cong/`, #2941): mỗi lúc chỉ một tờ, bậc Thấp / Vừa nửa số khung: tính ở `portalBytesByTier`.
         // Kỳ cảnh (`ky-canh/`, #2964) chỉ nạp ở bản đồ của nó, bậc Thấp không nạp: tính theo bản đồ ở `mapOnlyBytes`.
         // Khu dân cư (`khu-dan-cu/`, #3175) chỉ nạp ở bản đồ của nó, bậc Thấp nạp tờ chính: cũng ở `mapOnlyBytes`.
+        // Thế cục (`the-cuc/`, #3495) tải lười khi sự kiện diễn ra ở bản đồ đang đứng: tính ở `theCucBytesByMap`.
+        // Trụ dịch chuyển (`dich-chuyen/`, #3527) tải lười ở bản đồ có điểm, bậc Thấp / Vừa bốn khung: tính ở `dichChuyenBytesByTier`.
+        // Linh thú (`linh-thu/`, #3504) tải lười, bậc Thấp và Vừa ít khung hơn: tính ở `linhThuBytesByTier`.
         // Dấu nhiệm vụ + quầng đồ rơi (`dau/`, #2941): bậc Thấp chỉ nạp dấu, nửa số khung: tính ở `markBytesByTier`.
+        // Trận pháp (`fx-tran/`, #3508) tải lười, bậc Thấp / Vừa chỉ một tờ một khung: tính ở `tranPhapBytesByTier`.
         // Khe nứt của vùng báo đòn (`bao-truoc/`, #2942): bậc Thấp không nạp, tính ở `warnArtBytesByTier`.
         // Hoa văn trận của thang hào nhoáng (`fx-bac/`, #2842) tải lười, chỉ bậc Cao trở lên: tính ở `tranBytesByTier`.
         if (
@@ -482,11 +486,15 @@ export function calculateStaticTextureMemory(assetsDir) {
             "fx-tr",
             "fx-ct",
             "fx-bac",
+            "fx-tran",
             "cong",
             "cua",
+            "dich-chuyen",
             "dau",
             "ky-canh",
             "khu-dan-cu",
+            "linh-thu",
+            "the-cuc",
             "mon-fx",
             "sinh-vat",
             "npc-dt",
@@ -689,13 +697,35 @@ export function checkCtFxMemory(assetsDir, limits = DEFAULT_CT_FX_LIMITS) {
 }
 
 /**
- * Bộ nhớ texture của cổng theo vùng (`assets/cong/`, #2941): mỗi bản đồ một tờ nên lấy tờ LỚN NHẤT; bậc Thấp giữ nửa số khung (`portalFrames`).
+ * Bộ nhớ texture của cổng theo vùng (`assets/cong/`, #2941): mỗi bản đồ một tờ nên lấy tờ LỚN NHẤT; bậc Thấp / Vừa giữ nửa số khung (`portalFrames`).
  * @param {string} assetsDir
  * @returns {Record<string, number>}
  */
 export function portalBytesByTier(assetsDir) {
   const max = maxSheetBytes(path.join(assetsDir, "cong"));
-  return { low: max / 2, mid: max, high: max, ultra: max };
+  return { low: max / 2, mid: max / 2, high: max, ultra: max };
+}
+
+/** Số khung bậc Thấp / Vừa giữ của mỗi tờ trụ dịch chuyển (`TRU_KHUNG_NHE` ở `gfx/dich-chuyen/tru-art.ts`; test canh) và số khung của tệp. */
+const TRU_KHUNG = { "be.png": [2, 17], "tru-chua.png": [1, 1], "tru-mo.png": [1, 8], "tru-dung.png": [0, 8] }; // prettier-ignore
+
+/**
+ * Bộ nhớ texture của trụ dịch chuyển (`assets/dich-chuyen/`, #3527). Tính cho mọi bản đồ: bản đồ nào cũng có thể có điểm.
+ * @param {string} assetsDir
+ * @returns {Record<string, number>}
+ */
+export function dichChuyenBytesByTier(assetsDir) {
+  const dir = path.join(assetsDir, "dich-chuyen");
+  let nhe = 0;
+  let du = 0;
+  for (const [f, [it, het]] of Object.entries(TRU_KHUNG)) {
+    const p = path.join(dir, f);
+    const d = fs.existsSync(p) ? readPngDimensions(fs.readFileSync(p)) : null;
+    if (!d) continue;
+    du += d.width * d.height * 4;
+    nhe += (d.width * d.height * 4 * it) / het;
+  }
+  return { low: nhe, mid: nhe, high: du, ultra: du };
 }
 
 /** Số tờ khoảnh khắc trùm phát cùng lúc theo bậc (`MOMENT_LIVE` ở `gfx/boss-moment/moment-art.ts`; test canh). */
@@ -801,6 +831,68 @@ function withCritters(byMap) {
   return out;
 }
 
+/** Hình thế cục (`TO_HINH` ở `gfx/the-cuc/to-hinh.ts`; test canh): loại -> tờ [tên, số khung]. */
+export const THE_CUC_TO = {
+  huyet_nguyet: [
+    ["sat-khi", 8],
+    ["trang-nuoc", 8],
+  ],
+  le_hoi: [
+    ["day-den", 8],
+    ["thap-den", 8],
+    ["trong-hoi", 8],
+    ["co-hoi", 8],
+    ["hoa-dang", 8],
+    ["hoa-dang-vang", 8],
+    ["hoa-dang-lam", 8],
+    ["thien-dang", 8],
+  ],
+  thu_trieu: [
+    ["phong-hoa-dai", 8],
+    ["co-bao", 8],
+    ["cu-ma", 1],
+    ["dau-chan", 8],
+  ],
+};
+/** Quầng đèn vẽ lúc chạy (`QUANG_CO` ở `gfx/the-cuc/do-bay.ts`), chỉ lễ hội, bậc Thấp không có. */
+const THE_CUC_QUANG = 64 * 64 * 4;
+
+/**
+ * Bộ nhớ texture của thế cục (`assets/the-cuc/`, #3495) theo bản đồ: đọc bảng sự kiện `shared/src/the-cuc-data.ts`; mỗi lúc chỉ MỘT sự kiện nên lấy cái nặng nhất. Bậc Thấp giữ một khung mỗi tờ.
+ * @param {string} assetsDir
+ * @returns {Record<string, Record<string, number>>} bản đồ -> bậc -> byte
+ */
+export function theCucBytesByMap(assetsDir) {
+  const src = fs.readFileSync(path.resolve(CLIENT_DIR, "../shared/src/the-cuc-data.ts"), "utf8");
+  const out = {};
+  for (const [, loai, mapId] of src.matchAll(/loai: "(\w+)",[^}]*?mapId: "(\w+)"/g)) {
+    let low = 0;
+    let full = 0;
+    for (const [ten, khung] of THE_CUC_TO[loai] ?? []) {
+      const p = path.join(assetsDir, "the-cuc", `${ten}.png`);
+      const d = fs.existsSync(p) ? readPngDimensions(fs.readFileSync(p)) : null;
+      if (!d) continue;
+      full += d.width * d.height * 4;
+      low += (d.width * d.height * 4) / khung;
+    }
+    if (full && loai === "le_hoi") full += THE_CUC_QUANG;
+    const o = (out[mapId] ??= { low: 0, mid: 0, high: 0, ultra: 0 });
+    o.low = Math.max(o.low, low);
+    for (const t of ["mid", "high", "ultra"]) o[t] = Math.max(o[t], full);
+  }
+  return out;
+}
+
+/** Cộng hình thế cục vào bảng theo bản đồ. */
+function withTheCuc(byMap, assetsDir) {
+  const out = { ...byMap };
+  for (const [id, b] of Object.entries(theCucBytesByMap(assetsDir))) {
+    const o = out[id] ?? { low: 0, mid: 0, high: 0, ultra: 0 };
+    out[id] = Object.fromEntries(Object.keys(o).map((t) => [t, o[t] + b[t]]));
+  }
+  return out;
+}
+
 /** Số hàng giữ trong bộ nhớ của từng quầng (`HALO_ART[].rows` ở `gfx/mark/mark-art.ts`; test canh); tờ không có ở đây giữ cả khung. */
 export const MARK_ROWS = {
   "vt-10.png": 14,
@@ -828,6 +920,16 @@ export function tranBytesByTier(assetsDir) {
   return { low: 0, mid: 0, high: sum, ultra: sum };
 }
 
+/** Mặc định khi `perf-budget.json` không khai `static.tranPhap`. Khớp `TRAN_TEP_BY_TIER` ở `client/src/gfx/tran-phap/tran-tep.ts` (test canh). */
+export const DEFAULT_TRAN_PHAP_LIMITS = {
+  byTier: {
+    low: { khung: false, tran: 1 },
+    mid: { khung: false, tran: 1 },
+    high: { khung: true, tran: 3 },
+    ultra: { khung: true, tran: 3 },
+  },
+};
+
 /**
  * Bộ nhớ texture của ảnh khe nứt vùng báo đòn (`assets/bao-truoc/`, #2942): `WorldScene` chỉ gọi `loadWarnArt` từ bậc Vừa trở lên (test canh).
  * @param {string} assetsDir
@@ -839,7 +941,31 @@ export function warnArtBytesByTier(assetsDir) {
 }
 
 /**
- * Bộ nhớ texture của dấu nhiệm vụ + quầng đồ rơi (`assets/dau/`, #2941): nạp cả bộ; bậc Thấp chỉ hai dấu, nửa số khung.
+ * Bộ nhớ texture ca xấu nhất của trận pháp (`assets/fx-tran/`, #3508): tờ vật dựng dùng chung + `tran` tờ lớp đất lớn nhất (`<loại>.png` đủ khung, `<loại>-1.png` một khung).
+ * @param {string} assetsDir
+ * @returns {Record<string, number>}
+ */
+export function tranPhapBytesByTier(assetsDir, limits = DEFAULT_TRAN_PHAP_LIMITS) {
+  const dir = path.join(assetsDir, "fx-tran");
+  let vat = 0;
+  const to = { true: [], false: [] };
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
+    const d = f.endsWith(".png") ? readPngDimensions(fs.readFileSync(path.join(dir, f))) : null;
+    if (!d) continue;
+    const b = d.width * d.height * 4;
+    if (f === "vat.png") vat = b;
+    else to[!f.endsWith("-1.png")].push(b);
+  }
+  return Object.fromEntries(
+    Object.entries(limits.byTier).map(([t, { khung, tran }]) => {
+      const lon = to[khung].sort((a, b) => b - a).slice(0, tran);
+      return [t, lon.reduce((a, b) => a + b, vat)];
+    }),
+  );
+}
+
+/**
+ * Bộ nhớ texture của dấu nhiệm vụ + quầng đồ rơi (`assets/dau/`, #2941): nạp cả bộ; bậc Vừa nửa số khung, bậc Thấp chỉ hai dấu, nửa số khung.
  * @param {string} assetsDir
  * @returns {Record<string, number>}
  */
@@ -853,7 +979,16 @@ export function markBytesByTier(assetsDir) {
     all += d.width * (MARK_ROWS[f] ?? d.height) * 4;
     if (LOW_TIER_MARKS.includes(f)) low += d.width * d.height * 2;
   }
-  return { low, mid: all, high: all, ultra: all };
+  return { low, mid: all / 2, high: all, ultra: all };
+}
+
+/** Bộ nhớ hình linh thú (#3504, `gfx/linh-thu/linh-thu-canh.ts`): một tờ cho cả sáu loài; bậc Thấp và Vừa giữ 5 trong 12 khung mỗi hướng (`boCuc`; test canh). */
+export function linhThuBytesByTier(assetsDir) {
+  const p = path.join(assetsDir, "linh-thu/linh-thu.png");
+  const d = fs.existsSync(p) ? readPngDimensions(fs.readFileSync(p)) : null;
+  const all = d ? d.width * d.height * 4 : 0;
+  const nhe = (all * 5) / 12;
+  return { low: nhe, mid: nhe, high: all, ultra: all };
 }
 
 /**
@@ -1691,9 +1826,12 @@ export function checkPerfBudget(opts = {}) {
   };
   const groundMbByTier = budget.static.ground?.maxMbByTier ?? {};
   const portal = portalBytesByTier(assetsDir);
+  const tru = dichChuyenBytesByTier(assetsDir);
   const mark = markBytesByTier(assetsDir);
+  const linhThu = linhThuBytesByTier(assetsDir);
   const warnArt = warnArtBytesByTier(assetsDir);
   const tran = tranBytesByTier(assetsDir);
+  const tranPhap = tranPhapBytesByTier(assetsDir, budget.static.tranPhap);
   const moment = bossMomentBytesByTier(assetsDir);
   const kn = playerMomentBytesByTier(assetsDir);
   const worstCaseTexture = checkWorstCaseTextureMemoryByTier({
@@ -1717,9 +1855,12 @@ export function checkPerfBudget(opts = {}) {
             (trFx.bytesByTier[t] ?? 0) +
             (ctFx.bytesByTier[t] ?? 0) +
             (portal[t] ?? 0) +
+            (tru[t] ?? 0) +
             (mark[t] ?? 0) +
+            linhThu[t] +
             (warnArt[t] ?? 0) +
             (tran[t] ?? 0) +
+            (tranPhap[t] ?? 0) +
             (moment[t] ?? 0) +
             (kn[t] ?? 0) +
             (t === "low" ? 0 : WEATHER_ART_BYTES),
@@ -1727,7 +1868,7 @@ export function checkPerfBudget(opts = {}) {
       ),
       groundMbByTier,
     ),
-    mapExtraBytes: withCritters(mapOnlyBytes(assetsDir)),
+    mapExtraBytes: withTheCuc(withCritters(mapOnlyBytes(assetsDir)), assetsDir),
     motionPacks: readMotionPackList(motionListPath),
   });
   if (!worstCaseTexture.ok) {

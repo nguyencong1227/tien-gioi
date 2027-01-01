@@ -1288,6 +1288,26 @@ html:not([data-input="touch"]) .tap-t {
   border-radius: 6px;
   background: #1d1a16;
 }
+/* Huy hiệu thế cục (#3495): đè lên góc trái trên của bản đồ nhỏ, không đẩy bố cục */
+#the-cuc-bieu {
+  --co: 32px;
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: var(--co);
+  height: var(--co);
+  background: url("/assets/the-cuc/bieu.png") calc(var(--o) * var(--co) * -1) 0 /
+    calc(var(--co) * 4) var(--co) no-repeat;
+}
+@media (max-width: 900px), (max-height: 500px) {
+  #the-cuc-bieu {
+    --co: 24px;
+  }
+}
+#minimap-wrap.collapsed #the-cuc-bieu {
+  position: static;
+  --co: 20px;
+}
 .mm-foot {
   display: flex;
   align-items: flex-start;

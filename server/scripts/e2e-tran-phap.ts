@@ -13,8 +13,8 @@
 //     - Dời nhân vật ra NGOÀI trấn (`findOpenTranSpot`: không trong trấn, không kẹt, cách mọi cổng >= `TRAN_PORTAL_PX`),
 //       bấm `"Đặt trận"` -> mất 1 trận bàn trong túi (máy chủ & `#inv-grid`), máy chủ có đúng trận `tu_linh` của người chơi
 //       tại toạ độ đứng, toast `"Đã đặt Tụ Linh Trận."`, `0` lỗi console.
-//  5. CLIENT THẤY TRẬN (B, mục 134): chip `.tran-chip` "Tụ Linh Trận, còn N phút" hiện trong cột HUD trái, vòng bán kính `TRAN_RADIUS_PX` được vẽ (Graphics
-//     độ sâu -6, đúng toạ độ đặt); bố cục ĐIỆN THOẠI DỌC 360x640 / 320x568 với HUD đông: chip nằm gọn, bấm trúng được, không đè nút chiêu / Mục tiêu;
+//  5. CLIENT THẤY TRẬN (B, mục 134): chip `.tran-chip` "Tụ Linh Trận, còn N phút" hiện trong cột HUD trái, trận được vẽ (sổ `tranZones` + lớp vẽ
+//     `tranLayer` của M, #3670; đúng toạ độ đặt); bố cục ĐIỆN THOẠI DỌC 360x640 / 320x568 với HUD đông: chip nằm gọn, bấm trúng được, không đè nút chiêu / Mục tiêu;
 //     trận của NGƯỜI KHÁC chỉ có vòng, không có chip; bấm "Thu" -> máy chủ bỏ trận, toast "Đã thu trận.", chip + vòng biến mất.
 // Chạy: `npm run build -w client && npm run e2e:tran-phap -w server` (cần google-chrome).
 import { type ChildProcess } from "node:child_process";
@@ -444,36 +444,22 @@ async function main() {
       chipText.includes(TARGET_DEF.name) && chipText.includes("còn"),
       `chip ghi tên trận và thời gian còn lại, thấy "${chipText}"`,
     );
-    const ringState = () =>
-      ev(`(() => {
-        const sc = window.__scene;
-        const g = sc.tranRing?.g;
-        const live = sc.tranBook.live(performance.now());
-        return { has: !!g, depth: g?.depth, drawn: (g?.commandBuffer?.length ?? 0) > 0,
-          dirty: sc.tranRing?.dirty ?? false, n: live.length, x: live[0]?.zone.x, y: live[0]?.zone.y, loai: live[0]?.zone.loai };
-      })()`) as Promise<{
-        has: boolean;
-        depth?: number;
-        drawn: boolean;
-        dirty: boolean;
-        n: number;
-        x?: number;
-        y?: number;
-        loai?: string;
-      }>;
-    await T.waitFor(
-      `(() => { const g = window.__scene.tranRing?.g; return !!g && (g.commandBuffer?.length ?? 0) > 0; })()`,
-      "vòng trận được vẽ (Graphics có lệnh)",
-    );
-    const rs = await ringState();
+    // Sổ trận và lớp vẽ là của M (#3670, `gfx/tran-phap/`): `tranZones` (sổ) và `tranLayer.thongKe()` (số trận vẽ bằng tờ hình `dat` hoặc vòng mép `vong`)
+    const zonesExpr = `[...window.__scene.tranZones.conHan(window.__scene.time.now)]`;
+    const drawnExpr = `(() => { const t = window.__scene.tranLayer?.thongKe(); return t ? t.dat + t.vong : 0; })()`;
+    await T.waitFor(`${drawnExpr} >= 1`, "trận được vẽ (lớp vẽ của M có hình hoặc vòng mép)");
+    const rs = (await ev(`(() => {
+      const zs = ${zonesExpr};
+      return { n: zs.length, x: zs[0]?.x, y: zs[0]?.y, loai: zs[0]?.loai, owner: zs[0]?.owner };
+    })()`)) as { n: number; x?: number; y?: number; loai?: string; owner?: string };
     must(
-      rs.n === 1 && Math.hypot(rs.x! - spot.x, rs.y! - spot.y) <= 1 && rs.loai === TARGET_DEF.loai,
-      `sổ trận client có đúng 1 trận tại chỗ đặt, thấy ${JSON.stringify(rs)}`,
+      rs.n === 1 &&
+        Math.hypot(rs.x! - spot.x, rs.y! - spot.y) <= 1 &&
+        rs.loai === TARGET_DEF.loai &&
+        rs.owner === NAME.toLowerCase(),
+      `sổ trận client có đúng 1 trận của mình tại chỗ đặt, thấy ${JSON.stringify(rs)}`,
     );
-    must(rs.depth === -6, `vòng nằm trên nền, dưới thực thể (độ sâu -6), thấy ${rs.depth}`);
-    ok(
-      `client thấy trận: chip "${chipText}", vòng ${TARGET_DEF.loai} tại (${rs.x},${rs.y}), độ sâu -6`,
-    );
+    ok(`client thấy trận: chip "${chipText}", sổ + vẽ ${TARGET_DEF.loai} tại (${rs.x},${rs.y})`);
 
     // Điện thoại dọc, HUD đông (tổ đội + nhiệm vụ + chat): chip nằm gọn, bấm trúng, không đè nút chiêu / Mục tiêu
     const phones: Viewport[] = [viewportOf(360), { w: 320, h: 568, touch: true, note: "320x568" }];
@@ -510,17 +496,14 @@ async function main() {
       add: [{ loai: TARGET_DEF.loai, owner: other, x: otherZone.x, y: otherZone.y, ms: 120_000 }],
       remove: [],
     });
-    await T.waitFor(`window.__scene.tranBook.live(performance.now()).length === 2`, "sổ có 2 trận");
+    await T.waitFor(`${zonesExpr}.length === 2`, "sổ có 2 trận");
     must(
       ((await ev(`document.querySelectorAll('.tran-chip').length`)) as number) === 1,
       "chỉ MỘT chip (của mình), trận người khác không có chip",
     );
     rt.zones.delete(other);
     p2.world.events.tranDelta({ add: [], remove: [other] });
-    await T.waitFor(
-      `window.__scene.tranBook.live(performance.now()).length === 1`,
-      "trận người khác biến mất",
-    );
+    await T.waitFor(`${zonesExpr}.length === 1`, "trận người khác biến mất");
     ok("trận của người khác: có vòng, không chip; hết trận thì vòng biến mất");
 
     // Bấm Thu: máy chủ bỏ trận, client bỏ chip + vòng
@@ -534,8 +517,8 @@ async function main() {
     );
     await T.waitFor(`!document.querySelector('.tran-chip')`, "chip biến mất sau khi thu");
     await T.waitFor(
-      `window.__scene.tranBook.isEmpty() && window.__scene.tranRing.dirty === false`,
-      "sổ trống và vòng đã xoá",
+      `${zonesExpr}.length === 0 && ${drawnExpr} === 0`,
+      "sổ trống và hình / vòng đã gỡ",
     );
     ok('bấm "Thu": máy chủ bỏ trận, toast "Đã thu trận.", chip + vòng biến mất');
 

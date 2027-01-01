@@ -1,5 +1,5 @@
 // Trận pháp (mục 121 B5, `shared/src/tran-phap.ts`): đặt / thu trận và ba tác dụng. Chỉ chạy khi cờ `TRAN_PHAP` bật (`World.tranPhap`).
-// Trận chỉ nằm trong bộ nhớ của phòng; khoá theo đạo hiệu nên vào lại phòng không đặt được trận thứ hai. Ảnh chụp (`TRAN_PHAP_ZONES_MSG`) chỉ gửi lúc vào / nối lại; đặt / thu / hết hạn gửi tin thay đổi (`TRAN_PHAP_DELTA_MSG`, #3642); client chưa vẽ.
+// Trận chỉ nằm trong bộ nhớ của phòng; khoá theo đạo hiệu nên vào lại phòng không đặt được trận thứ hai. Ảnh chụp (`TRAN_PHAP_ZONES_MSG`) chỉ gửi lúc vào / nối lại; đặt / thu / hết hạn gửi tin thay đổi (`TRAN_PHAP_DELTA_MSG`, #3642); client vẽ ở `client/src/gfx/tran-phap/`.
 import {
   TRAN_ZONES_MAX,
   parseTranPhapRequest,
