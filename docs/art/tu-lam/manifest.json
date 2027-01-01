@@ -5350,6 +5350,29 @@
         }
       ]
     },
+    "DQ-11": {
+      "doi_tuong": "Đòn quái mới: Bọ phun độc (Độc Giác Trùng)",
+      "nhom": "DQ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đòn riêng của loài",
+          "anh": "DQ-11/U.png",
+          "chu_thich": "cảnh ghép thử, chưa nối vào game: hai tuyến dịch xoắn vào nhau khi bay; trúng thì toé lên, khoét đất thành hố mép cháy sáng, hơi phụt thành cột",
+          "co_goc": [300, 116],
+          "so_khung": 35,
+          "dong_tac": [
+            {
+              "ten": "Bọ phun độc",
+              "khung": 35,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
     "FX-01": {
       "doi_tuong": "Vệt chém (đòn đánh thường)",
       "nhom": "HU",
