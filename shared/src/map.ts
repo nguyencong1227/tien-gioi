@@ -1489,6 +1489,41 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
  * Mảng này được SỬA TẠI CHỖ bởi `adoptTiledMaps`: giữ tham chiếu `MAPS` thì thấy bản mới.
  */
 const worldDefs: MapDef[] = [...PROCEDURAL_MAPS];
+/**
+ * Phần mở rộng (mục 131) của bản đồ mà bản sinh theo `seed` vẫn là cỡ CŨ: chỉ gắn vào lúc `adoptTiledMaps` nhận một tệp LỚN HƠN bản đó, vì các chỗ này nằm ngoài bản cũ.
+ * Lạc Hà (mục 132): phần cũ 96 x 96 ở góc tây bắc, năm khu mới phía đông và nam; số lấy từ `soLieu()` ở `client/scripts/khu-dan-cu/phac-lac-ha-rong.ts` (test giữ khớp).
+ */
+export const MO_RONG_BAN_DO: Readonly<
+  Record<string, Pick<MapDef, "core" | "outerZones" | "waypoints">>
+> = {
+  [DEFAULT_MAP_ID]: {
+    core: { x: 0, y: 0, w: 96, h: 96 },
+    outerZones: [
+      // Vườn Đào Trăm Gốc
+      { monster: "tho", shape: "ellipse", x: 3280, y: 240, w: 1536, h: 896, count: 8 },
+      { monster: "lang", shape: "ellipse", x: 3280, y: 240, w: 1536, h: 896, count: 3 },
+      // Hồ Sen Hạ Nguồn
+      { monster: "lang", shape: "ellipse", x: 3376, y: 1584, w: 1536, h: 1088, count: 4 },
+      // Đồi Đá Vân Mộng
+      { monster: "lang", shape: "ellipse", x: 3472, y: 3312, w: 1472, h: 1408, count: 5 },
+      { monster: "ho", shape: "ellipse", x: 3472, y: 3312, w: 1472, h: 1408, count: 4 },
+      // Cổ Miếu Hoang
+      { monster: "lang", shape: "ellipse", x: 1712, y: 3888, w: 1280, h: 896, count: 3 },
+      { monster: "ho", shape: "ellipse", x: 1712, y: 3888, w: 1280, h: 896, count: 2 },
+      // Rừng Hoè Già
+      { monster: "lang", shape: "ellipse", x: 112, y: 3632, w: 1216, h: 1216, count: 4 },
+      { monster: "ho", shape: "ellipse", x: 112, y: 3632, w: 1216, h: 1216, count: 3 },
+    ],
+    waypoints: [
+      { id: "lac_ha_tran", name: "Lạc Hà Trấn", x: 1520, y: 1840 },
+      { id: "lac_ha_vuon_dao", name: "Vườn Đào", x: 3472, y: 880 },
+      { id: "lac_ha_ben_ho_sen", name: "Bến Hồ Sen", x: 3472, y: 1872 },
+      { id: "lac_ha_chan_doi_da", name: "Chân Đồi Đá", x: 3760, y: 3472 },
+      { id: "lac_ha_co_mieu", name: "Cổ Miếu", x: 2352, y: 3920 },
+      { id: "lac_ha_rung_hoe", name: "Cửa Rừng Hoè", x: 1168, y: 3728 },
+    ],
+  },
+};
 export const MAPS: readonly MapDef[] = worldDefs;
 
 /** Id bản đồ bí cảnh đầu tiên (docs/THIET_KE_BI_CANH.md). */
@@ -1622,7 +1657,8 @@ export function adoptTiledMaps(sources: Readonly<Record<string, unknown>>): stri
         `adoptTiledMaps: '${id}' khai town.zone / walls ở sổ đăng ký; khai trong tệp Tiled`,
       );
     // vật đặt tay và phần mở rộng (mục 131) khai ở sổ đăng ký, tệp Tiled không có
-    const { props, core, outerZones, waypoints } = worldDefs[idx]!;
+    const moRong = goc && (file.w > goc.w || file.h > goc.h) ? MO_RONG_BAN_DO[id] : undefined;
+    const { props, core, outerZones, waypoints } = { ...moRong, ...worldDefs[idx]! };
     const def = {
       ...file,
       ...(props ? { props } : {}),

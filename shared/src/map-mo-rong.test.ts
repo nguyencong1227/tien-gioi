@@ -4,13 +4,17 @@ import { CROWD_MAX_FACTOR, crowdFactor } from "./crowd";
 import {
   adoptTiledMaps,
   GameMap,
+  getMap,
   MAP_BY_ID,
   MAPS,
+  MO_RONG_BAN_DO,
+  PROCEDURAL_MAPS,
   T,
   TILE,
   type MapDef,
   type OuterZoneDef,
 } from "./map";
+import { bakeTiledMap } from "./tiled-bake";
 
 const co = (w: number): Uint8Array =>
   Uint8Array.from({ length: w * w }, (_, i) =>
@@ -116,6 +120,28 @@ describe("nhận tệp Tiled", () => {
     adoptTiledMaps({ lac_ha: JSON.parse(readFileSync(file, "utf8")) });
     expect(MAP_BY_ID.lac_ha).toMatchObject(them);
     expect(MAP_BY_ID.lac_ha!.tiles).toBeDefined();
+  });
+
+  it("phần mở rộng của Lạc Hà chỉ gắn khi tệp lớn hơn bản 96 x 96, và qua bộ kiểm của `GameMap`", () => {
+    const goc = PROCEDURAL_MAPS.find((d) => d.id === "lac_ha")!;
+    const nhan = (w: number) => {
+      const sua = MAPS as MapDef[];
+      sua[sua.findIndex((d) => d.id === "lac_ha")] = goc;
+      adoptTiledMaps({ lac_ha: bakeTiledMap(new GameMap({ ...goc, w, h: w, tiles: co(w) })) });
+      return getMap("lac_ha")!;
+    };
+    const nho = nhan(96);
+    expect([nho.def.core, nho.outerZones, nho.waypoints]).toEqual([undefined, [], []]);
+    const to = nhan(160);
+    expect(to.def).toMatchObject(MO_RONG_BAN_DO.lac_ha!);
+    expect(to.waypoints).toHaveLength(6);
+    // đất mới không đông hơn phần cũ, không có loài nào ngoài ba loài quen của Lạc Hà
+    const con = to.outerZones.reduce((n, z) => n + z.count, 0);
+    const cu = Object.values(nho.monsterCap).reduce((a, b) => a + b, 0);
+    expect(con / (160 * 160 - 96 * 96)).toBeLessThan(cu / (96 * 96));
+    for (const z of to.outerZones) expect(["tho", "lang", "ho"]).toContain(z.monster);
+    // điểm dịch chuyển nhà nằm trong trấn, năm điểm kia ở đất mới
+    expect(to.waypoints.map((p) => to.inCore(p.x, p.y))).toEqual([true, false, false, false, false, false]); // prettier-ignore
   });
 });
 
