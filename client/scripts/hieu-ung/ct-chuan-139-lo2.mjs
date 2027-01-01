@@ -829,7 +829,7 @@ function longNgamHuyet(k) {
 /** Bán kính trong của từng vành, theo px của tờ. */
 const R0 = { son: 31, lang: 36 };
 const NGAY = "2027-01-02";
-export const SON_HA_139 = { ten: "chuẩn mục 139: núi đá trồi lên, sông vỡ bờ", ngay: NGAY, so_khung: 7, van: 2, ve: sonHa, chu_thich: "Đất phồng nứt, chín ngọn núi đá to nhỏ khác nhau trồi lên, sông vỡ bờ uốn giữa chân núi, rồi núi lở thành đá và bụi (vẽ nửa cỡ)" }; // prettier-ignore
+export const SON_HA_139 = { ten: "chuẩn mục 139: núi đá trồi lên, sông vỡ bờ", ngay: NGAY, so_khung: 7, van: 2, ve: sonHa, chu_thich: "Đất phồng nứt, bảy ngọn núi đá to nhỏ khác nhau trồi lên, sông vỡ bờ uốn giữa chân núi, rồi núi lở thành đá và bụi (vẽ nửa cỡ)" }; // prettier-ignore
 export const LANG_KHIEU_139 = { ten: "chuẩn mục 139: năm hồn sói tru trăng", ngay: NGAY, so_khung: 6, van: 2, ve: langKhieu, chu_thich: "Ánh trăng rót xuống năm chỗ, hồn sói hiện ra ngửa cổ tru, sóng âm và lưỡi trăng khuyết bay ra mép, sói tan thành bụi trăng (vẽ nửa cỡ)" }; // prettier-ignore
 export const HO_UY_139 = { ten: "chuẩn mục 139: đầu hổ gầm rạn đất", ngay: NGAY, so_khung: 9, van: 3, ve: hoUyAp, chu_thich: "Mắt hổ mở dần trong khói, đầu hổ khổng lồ há miệng gầm, sóng gầm dồn ra mép làm đất rạn, hồn hổ tan dần thành than hồng" }; // prettier-ignore
 export const TAM_VIEN_139 = { ten: "chuẩn mục 139: ngựa lửa và vượn vàng đuổi nhau", ngay: NGAY, so_khung: 6, van: 2, ve: tamVien, chu_thich: "Khói hương cuộn thành bóng, ba con ngựa bờm lửa phi vòng ngoài, ba con vượn nhảy đuổi ngược vòng trong, bụi vó vàng cuộn kín vành rồi tan (vẽ nửa cỡ)" }; // prettier-ignore
