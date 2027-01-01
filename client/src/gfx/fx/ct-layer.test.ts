@@ -204,6 +204,23 @@ describe("CtLayer.cancel: máy chủ bỏ chiêu đang vận (đổi giai đoạ
     expect(k.sprites[0]!.visible).toBe(true);
   });
 
+  it("tờ có nhịp vận (`van`): bỏ chiêu GIỮA nhịp vận (đã hiện, chưa nổ) thì hình tắt ngay", () => {
+    const goc = MAN.sheets["ct_01"]!;
+    MAN.sheets["ct_01"] = { ...goc, van: 2 };
+    try {
+      const h = dung();
+      h.layer.onCast(cast("mang", "quat_duoi")); // nổ sau 900 ms, vận từ 740
+      h.layer.update(1000);
+      h.layer.update(1000 + 800);
+      expect(h.sprites[0]!.visible).toBe(true);
+      h.layer.cancel("b1");
+      expect(h.layer.stats().active).toBe(0);
+      expect(h.sprites[0]!.visible).toBe(false);
+    } finally {
+      MAN.sheets["ct_01"] = goc;
+    }
+  });
+
   it("các vòng mưa: cửa sổ mưa và vòng đã báo đều bị bỏ", () => {
     const h = dung();
     h.layer.onCast(cast("thien_han_vuong", "mua_bang"));

@@ -1,5 +1,5 @@
 // Trận pháp (mục 121 B5, `shared/src/tran-phap.ts`): đặt / thu trận và ba tác dụng. Chỉ chạy khi cờ `TRAN_PHAP` bật (`World.tranPhap`).
-// Trận chỉ nằm trong bộ nhớ của phòng; khoá theo đạo hiệu nên vào lại phòng không đặt được trận thứ hai. Ảnh chụp (`TRAN_PHAP_ZONES_MSG`) chỉ gửi lúc vào / nối lại; đặt / thu / hết hạn gửi tin thay đổi (`TRAN_PHAP_DELTA_MSG`, #3642); client chưa vẽ.
+// Trận chỉ nằm trong bộ nhớ của phòng; khoá theo đạo hiệu nên vào lại phòng không đặt được trận thứ hai. Ảnh chụp (`TRAN_PHAP_ZONES_MSG`) chỉ gửi lúc vào / nối lại; đặt / thu / hết hạn gửi tin thay đổi (`TRAN_PHAP_DELTA_MSG`, #3642); client vẽ ở `client/src/gfx/tran-phap/`.
 import {
   TRAN_ZONES_MAX,
   parseTranPhapRequest,
@@ -12,6 +12,7 @@ import {
 } from "@tien-gioi/shared";
 import type { World } from "../world";
 import { exchangeItems, sendInv } from "./inventory";
+import { gmBlocked } from "./gm-guard";
 
 export type TranZone = TranPhapZone & { sect: string };
 
@@ -80,6 +81,7 @@ export function tickTranPhap(w: World): void {
 }
 
 export function onTranPhap(w: World, sid: string, raw: unknown): void {
+  if (gmBlocked(w, sid)) return; // trận cộng sức cho đồng đội / đồng môn đứng trong đó
   const msg = parseTranPhapRequest(raw);
   const rt = w.tranPhap;
   // `ready`: đang mở hộp thoại chặn đường thì bị khoá, không đặt / thu được
