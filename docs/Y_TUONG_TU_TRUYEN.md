@@ -76,3 +76,11 @@ E1 linh trùng lột xác | E2 hóa thân làm việc vặt | E3 vay công lực
 - **T23** Đủ N thần thông mới được thử đột phá lớn: thần thông lấy từ nhiều nguồn (bí cảnh, trùm, kỳ ngộ) → đột phá · vừa · không khoá người chơi ít giờ · gần T5.
 - **K10** Gia phả kiếp: bảng ghi mỗi kiếp sống được bao lâu, làm được gì, chết vì sao; đời sau đọc được → luân hồi, giao diện · nhỏ · không · bổ sung cho K1.
 - **D10** Chức vị "mượn": khi người giữ danh vị vắng lâu, người khác được giữ tạm, trả lại khi chủ về → thành tựu, danh hiệu toàn máy chủ · vừa · không cộng sức PK · nối D5.
+
+### 没钱修什么仙 (Không tiền tu tiên cái gì)
+
+Đọc được: bài giới thiệu, phân tích và bách khoa (tu luyện gắn với tiền: vay để học, thuê linh căn, pháp lực vay có lãi, trường học xếp hạng, tông môn vận hành như công ty). Các nguồn lệch nhau về nhân vật.
+
+- **E11** Khế ước đi làm công: nhận ứng trước đan hoặc công pháp từ một phường NPC, trả bằng việc giao hàng trong một tuần; không trả thì phường đóng cửa với mình một thời gian → nhiệm vụ, cửa hàng · vừa · không âm ví, không lấy đồ · khác E3 (trả bằng việc).
+- **M6** Điểm chuyên cần tông môn đổi giờ học ở "giảng đường": nghe giảng được thêm tiến độ một công pháp → cống hiến tông · nhỏ · nằm trong trần ngày sẵn có · mới.
+- **E12** Bảng giá phường thị biến động theo lượng cả máy chủ mua bán, có trần sàn; người chơi buôn chênh giữa các trấn → shop, Sơn Hà Đồ · lớn · dễ vỡ kinh tế, cần mô phỏng · mới.
