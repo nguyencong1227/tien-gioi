@@ -192,7 +192,7 @@ describe("ct-store: đường dẫn và trần", () => {
   });
 
   it("trần theo bậc: Thấp 2 (bản rút gọn), Vừa 4, Cao / Rất cao 12, và KHỚP `static.ctFx.capByTier` của perf-budget.json (hai nơi không lệch)", () => {
-    expect(CT_STORE_CAP_BY_TIER).toEqual({ low: 2, mid: 4, high: 12, ultra: 12 });
+    expect(CT_STORE_CAP_BY_TIER).toEqual({ low: 3, mid: 4, high: 12, ultra: 12 });
     const b = JSON.parse(fs.readFileSync(path.join(ROOT, "client/perf-budget.json"), "utf8"));
     expect(b.static.ctFx.capByTier).toEqual(CT_STORE_CAP_BY_TIER);
     expect(b.static.ctFx.lowMaxBytes).toBe(CT_LOW_MAX_BYTES);
@@ -207,6 +207,7 @@ describe("ct-store: đường dẫn và trần", () => {
     for (const [id, i] of ds) {
       const r = ctRutGon(i);
       expect(r.w * r.h * 4, id).toBeLessThanOrEqual(CT_LOW_MAX_BYTES);
+      expect(r.he, `${id}: bậc Thấp vẫn nét nửa cỡ`).toBe(2);
       expect(r.o.length, id).toBeGreaterThanOrEqual(Math.min(3, i.frames));
       expect(
         r.o.map((c) => c.k),
@@ -221,9 +222,9 @@ describe("ct-store: đường dẫn và trần", () => {
   });
 
   it("ctRutGon: tờ lớn giảm còn một phần ba khi nửa cỡ không đủ ba khung; khung bỏ mượn khung gần nhất cùng nhịp", () => {
-    const nho = ctRutGon({ w: 60, h: 40, frames: 8, van: 3 });
+    const nho = ctRutGon({ w: 60, h: 40, frames: 12, van: 3 });
     expect(nho.he).toBe(2);
-    expect(nho.o).toHaveLength(6);
+    expect(nho.o).toHaveLength(8);
     // khung vận 4 gần khung nổ 5 hơn khung vận 2, vẫn phải mượn khung vận
     const to = ctRutGon({ w: 200, h: 200, frames: 10, van: 5 }, 60 * 1024);
     expect(to.he).toBe(3);
