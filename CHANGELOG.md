@@ -5,6 +5,7 @@
 ## [Chưa phát hành] — sau v0.7.6
 
 - **Hình hai giao con Hàn Giao Lĩnh (I, mục 132; chưa thấy trong game tới khi có dữ liệu và bản đồ):** Tiểu Hàn Giao, Thanh Lân Giao đã duyệt, đủ bộ nhiều khung và khung tĩnh. Hai gói khung tĩnh Hàn Giao được cắt lề, đỡ bộ nhớ ở mọi bậc đồ hoạ.
+- **Máy cấu hình thấp thấy đúng con vật ở năm bản đồ yêu tộc (I, #3720):** 41 loài từng mượn hình con khác ở mức đồ hoạ Thấp (Kim Cương Viên hiện thành hổ...) nay có hình riêng; mức Vừa và Cao không đổi.
 
 ## [0.7.6] — 01/01/2027
 
