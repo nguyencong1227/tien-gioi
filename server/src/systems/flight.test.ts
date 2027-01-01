@@ -1,10 +1,28 @@
 // Ngự kiếm phía máy chủ: cất, đáp, di chuyển, khoá hành động (mục 138.2, 140).
 import { describe, expect, it } from "vitest";
-import { FLY_LAND_MS, FLY_TAKEOFF_MS, SKILL_MSG, TILE, TICK_MS } from "@tien-gioi/shared";
+import {
+  FLY_LAND_MS,
+  FLY_TAKEOFF_MS,
+  MAPS,
+  SKILL_MSG,
+  TILE,
+  TICK_MS,
+  TRAN_PHAP,
+  canLandAt,
+  flyAllowedOn,
+  getMap,
+} from "@tien-gioi/shared";
 import { flightGate, flightRuntimeOf, onFly, tickFlight } from "./flight";
 import { applyInputs, queueInput } from "./movement";
 import { hurtPlayer, hurtPlayerDot } from "./combat";
-import { addPlayer, makeWorld } from "./test-helpers";
+import { tickMonsters } from "./monsters";
+import { bossCanTarget } from "./boss";
+import { onTranPhap } from "./tran-phap";
+import { killShares, partyAnswer, partyInvite } from "./party";
+import { duelAnswer, duelChallenge } from "./duel";
+import { tickHiddenZones } from "./hidden-zone";
+import { kyNgoBusy } from "./ky-ngo";
+import { addMonster, addPlayer, makeWorld } from "./test-helpers";
 
 const NGUYEN_ANH = 4;
 
@@ -173,5 +191,120 @@ describe("ngự kiếm: khi đang bay", () => {
     expect(hurtPlayer(w, "a", p, 10, { kind: "lang" })).toBe(false);
     hurtPlayerDot(w, "a", p, 10);
     expect(p.hp).toBe(hp);
+  });
+});
+
+describe("ngự kiếm: thế giới dưới đất không đụng tới người bay", () => {
+  it("quái thường bỏ mục tiêu và không chọn người bay", () => {
+    const { w, p, c, fly } = setup();
+    const m = addMonster(w, "lang", p.x + 30, p.y);
+    const mc = w.mctrl.get(m.id)!;
+    tickMonsters(w, TICK_MS / 1000);
+    expect(mc.target).toBe("a");
+    c.lastHitAt = 0; // đòn vừa ăn không được khoá cất cánh trong ca này
+    fly();
+    expect(p.fly).toBe(true);
+    tickMonsters(w, TICK_MS / 1000);
+    expect(mc.target).toBeNull();
+  });
+
+  it("trùm chưa nhắm người bay", () => {
+    const { w, p, fly } = setup();
+    expect(bossCanTarget(w, "a", p)).toBe(true);
+    fly();
+    expect(bossCanTarget(w, "a", p)).toBe(false);
+  });
+
+  it("không đặt trận khi đang bay", () => {
+    const { w, fly, toasts } = setup();
+    w.tranPhap = { table: TRAN_PHAP, zones: new Map() };
+    fly();
+    onTranPhap(w, "a", { op: "place", itemId: TRAN_PHAP[0]!.itemId });
+    expect(w.tranPhap.zones.size).toBe(0);
+    expect(toasts.at(-1)!.msg.text).toContain("ngự kiếm");
+  });
+});
+
+describe("ngự kiếm: người khác và sự kiện dưới đất", () => {
+  /** Người thứ hai đứng sát người thứ nhất. */
+  function pair() {
+    const s = setup();
+    const other = addPlayer(s.w, "b", NGUYEN_ANH, 1);
+    s.p.name = "Kiem Mot";
+    other.p.name = "Kiem Hai";
+    other.p.x = s.p.x + 20;
+    other.p.y = s.p.y;
+    return { ...s, other };
+  }
+
+  it("đội: người bay không nhận chia tu vi", () => {
+    const { w, p, fly } = pair();
+    partyInvite(w, "a", "Kiem Hai");
+    partyAnswer(w, "b", "Kiem Mot", true);
+    const damage = new Map([["b", 10]]);
+    expect([...killShares(w, damage, p.x, p.y).keys()].sort()).toEqual(["a", "b"]);
+    fly();
+    expect([...killShares(w, damage, p.x, p.y).keys()]).toEqual(["b"]);
+  });
+
+  it("thách đấu: không thách được người đang bay", () => {
+    for (const flying of [false, true]) {
+      const s = pair();
+      if (flying) s.fly();
+      duelChallenge(s.w, "b", { name: "Kiem Mot" });
+      duelAnswer(s.w, "a", { from: "Kiem Hai" }, true);
+      expect(s.w.duels.has("b"), `bay=${flying}`).toBe(!flying);
+    }
+  });
+
+  it("vùng ẩn và kỳ ngộ không kích hoạt trên đầu", () => {
+    const { w, p, c, fly } = setup();
+    const moves: string[] = [];
+    w.onHiddenMove = (sid) => void moves.push(sid);
+    w.hiddenZones = [
+      {
+        id: "thu",
+        mapId: w.map.def.id,
+        sourceMapId: "khac",
+        candidates: [],
+        radius: 30,
+        periodMs: 1000,
+        reqRealm: 0,
+        exit: { x: p.x, y: p.y, r: 30 },
+      },
+    ];
+    w.tick = 0;
+    c.hiddenArmed = true;
+    c.lastHitAt = 0;
+    expect(kyNgoBusy(w, "a", p, c)).toBe(false);
+    fly();
+    expect(kyNgoBusy(w, "a", p, c)).toBe(true);
+    tickHiddenZones(w);
+    expect(moves).toEqual([]);
+    p.fly = false;
+    tickHiddenZones(w);
+    expect(moves).toEqual(["a"]);
+  });
+});
+
+describe("ngự kiếm: bản đồ thật", () => {
+  it("mọi bản đồ thường: điểm đến của cổng đáp được hoặc nằm trong khu an toàn", () => {
+    let checked = 0;
+    for (const map of Object.values(MAPS).map((d) => getMap(d.id)!)) {
+      if (!flyAllowedOn(map)) continue;
+      for (const portal of map.portals) {
+        const { x, y } = portal.spawn;
+        if (map.inSafe(x, y, 13)) continue;
+        expect(canLandAt(map, x, y, 13), `${map.def.id} ${portal.id}`).toBe(true);
+        checked++;
+      }
+      // ngoài trấn phải có chỗ đáp: quét thưa cả bản đồ
+      let landable = 0;
+      for (let y = TILE; y < map.worldH; y += TILE * 4)
+        for (let x = TILE; x < map.worldW; x += TILE * 4) if (canLandAt(map, x, y, 13)) landable++;
+      expect(landable, map.def.id).toBeGreaterThan(20);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(4);
   });
 });
