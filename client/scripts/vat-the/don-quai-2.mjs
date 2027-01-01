@@ -136,83 +136,107 @@ function hoCao(m, k, { X, Y, P }) {
 }
 
 // ---- SÓI LAO: bụi cuộn hai bên đường chạy, gió xé, cào đất; con sói mờ do game vẽ bằng chính hình của nó
+// Cả dải dài 280 px mà vẽ thành khung thì nặng khoảng 1 MB, quá trần của kho đòn quái. Nên chỉ có vài MẢNH nhỏ, lúc chạy xếp theo `xepLao`: nhẹ, và đường lao bị tường chặn thì ngắn lại theo.
 export const LAO = { dai: 280, rong: 56 };
+/** Mỗi mảnh: ô `w` x `h`, tâm `neo`, `khung` hình. Cụm bụi có hai cỡ. */
+export const LAO_MANH = {
+  bui_to: { w: 32, h: 30, neo: [17, 17], khung: 8, ve: (m, k, c) => manhBui(m, k, c, 1.15) },
+  bui_nho: { w: 20, h: 22, neo: [11, 13], khung: 8, ve: (m, k, c) => manhBui(m, k, c, 0.62) },
+  gio: { w: 122, h: 42, neo: [119, 21], khung: 1, ve: manhGio },
+  cao: { w: 26, h: 9, neo: [1, 4], khung: 1, ve: manhCao },
+};
+function manhBui(m, k, { X, Y }, co) {
+  const q = k / 8;
+  bui(
+    m,
+    X - q * 2,
+    Y - q * 2,
+    (3.4 + 8 * em(0, 0.7, q)) * co,
+    225 * (1 - q) ** 0.8,
+    co > 1 ? 1 : 3,
+  );
+  if (co < 1 && q < 0.6)
+    hon(m, X - 2 - q * 7, Y - 2 - 24 * co * q * (1 - q * 1.5), 1.4 + co, q * 9);
+}
+function manhGio(m, _k, { X, Y, P }) {
+  for (let i = 0; i < 7; i++) {
+    const y = Y - 17 + i * 5.6;
+    const ds = [
+      [X - 112 + bam(i, 9) * 50, y],
+      [X - 2 - abs(i - 3) * 9, y],
+    ];
+    quang(m, ds, (t) => 3.4 * t, P[2], 70);
+    net(m, ds, (t) => (i % 2 ? 1 : 1.8) * t, [
+      [0.5, P[0], 255],
+      [0.15, P[1], 235],
+      [0, P[3], 150],
+    ]);
+  }
+}
+function manhCao(m, _k, { X, Y }) {
+  for (let i = 0; i < 3; i++)
+    net(
+      m,
+      [
+        [X + i * 3, Y - 2 + i * 2.6],
+        [X + 15 + i * 3 + bam(i, 4) * 5, Y - 3 + i * 2.6],
+      ],
+      (t) => 1.1 * sin(PI * (0.1 + 0.85 * t)),
+      [[0, DAT[3], 170]],
+    );
+}
+/** Chỗ đặt từng mảnh sau `ms` kể từ lúc lao, trên đường dài `dai` px (toạ độ tính từ chỗ bắt đầu, hướng lao là +x): `[{ manh, k, x, y, mo }]`, xếp từ dưới lên; `cat` = số cột bên trái phải che (gió không thò ra sau vạch xuất phát). */
+export function xepLao(ms, dai = LAO.dai) {
+  const k = ms / 50;
+  const ra = [];
+  const dau = em(0, 3.2, k + 0.6) * dai; // đầu sóng tới cuối đường sau khoảng 130 ms
+  for (let j = 0; j < 7; j++) {
+    const x = 10 + j * 38 + bam(j, 2) * 12;
+    if (x + 24 <= dau && k < 12)
+      ra.push({ manh: "cao", k: 0, x, y: j % 2 ? 15 : 5, mo: kep((12 - k) / 6) });
+  }
+  for (let i = 0; i < 24; i++) {
+    const x = 12 + (i / 23) * (LAO.dai - 30) + bam(i, 5) * 9;
+    const t = k - (x / dai) * 3.2;
+    if (x > dai - 6 || t < 0 || t >= 8) continue;
+    ra.push({
+      manh: bam(i, 6) > 0.45 ? "bui_to" : "bui_nho",
+      k: floor(t),
+      x: x - t,
+      y: 9 + (bam(i, 7) - 0.45) * 18 - t * 0.7,
+      mo: 1,
+    });
+  }
+  if (k < 6 && dau > 20)
+    ra.push({
+      manh: "gio",
+      k: 0,
+      x: min(dai - 8, dau),
+      y: -2,
+      cat: max(0, LAO_MANH.gio.neo[0] - min(dai - 8, dau)),
+      mo: [0.7, 1, 1, 1, 0.6, 0.35][floor(k)],
+    });
+  return ra;
+}
 function soiLao(m, k, { X, Y, P }) {
-  const n = 12;
-  const dau = em(0, 3.2, k + 0.6) * LAO.dai; // đầu sóng tới cuối đường ở khung 3
-  // vết cào trên đất: từng cụm ba móng, mỗi cụm một nhịp chạy, mờ dần
-  for (let j = 0; j < 7; j++)
-    for (let i = 0; i < 3; i++) {
-      const x0 = X + 10 + j * 38 + bam(j, 2) * 12 + i * 3;
-      const x1 = min(X + dau, x0 + 13 + bam(i, j, 4) * 9);
-      const y = Y + 8 + (j % 2 ? 7 : -3) + i * 2.6;
-      if (x1 > x0 + 3)
-        net(
-          m,
-          [
-            [x0, y],
-            [x1, y - 1],
-          ],
-          (t) => 1.1 * sin(PI * (0.1 + 0.85 * t)),
-          [[0, DAT[3], 170]],
-          kep((n - k) / 6),
-        );
-    }
-  // gió xé: vệt dài bám theo đầu sóng, ngắn dần
-  if (k < 6)
-    for (let i = 0; i < 7; i++) {
-      const y = Y - 19 + i * 5.6;
-      const a = X + max(0, dau - 120 + bam(i, 9) * 50 + k * 8);
-      const b = X + min(LAO.dai - 8, dau - 6 - abs(i - 3) * 9);
-      if (b > a + 6) {
-        quang(
-          m,
-          [
-            [a, y],
-            [b, y],
-          ],
-          (t) => 3.4 * t,
-          P[2],
-          70,
-        );
-        net(
-          m,
-          [
-            [a, y],
-            [b, y],
-          ],
-          (t) => (i % 2 ? 1 : 1.8) * t,
-          [
-            [0.5, P[0], 255],
-            [0.15, P[1], 235],
-            [0, P[3], 150],
-          ],
-          k < 4 ? 1 : 0.6,
-        );
+  for (const o of xepLao(k * 50)) {
+    const p = LAO_MANH[o.manh];
+    const n = moi(p.w, p.h);
+    p.ve(n, o.k, { X: p.neo[0], Y: p.neo[1], P });
+    const [x0, y0] = [round(X + o.x - p.neo[0]), round(Y + o.y - p.neo[1])];
+    for (let y = 0; y < p.h; y++)
+      for (let x = 0; x < p.w; x++) {
+        const i = (y * p.w + x) * 4;
+        const a = n.data[i + 3];
+        if (a && x >= (o.cat ?? 0))
+          m.phu(x0 + x, y0 + y, (n.data[i] << 16) | (n.data[i + 1] << 8) | n.data[i + 2], a * o.mo);
       }
-    }
-  // bụi: mỗi cụm nổi lên khi đầu sóng đi qua, nở, cuộn lên rồi tan; cỡ và chỗ không đều
-  for (let i = 0; i < 30; i++) {
-    const x = 6 + (i / 29) * (LAO.dai - 26) + bam(i, 5) * 9;
-    const t = k - (x / LAO.dai) * 3.2;
-    if (t < 0 || t > 8) continue;
-    const q = t / 8;
-    const r = (3 + 8 * em(0, 0.7, q)) * (0.45 + bam(i, 6) * 0.9);
-    bui(m, X + x - q * 9, Y + 9 + (bam(i, 7) - 0.45) * 20 - q * 7, r, 225 * (1 - q) ** 0.8, i % 5);
-    if (q < 0.6 && i % 2)
-      hon(
-        m,
-        X + x - 4 - q * 14,
-        Y + 7 + (bam(i, 8) - 0.5) * 22 - 26 * q * (1 - q * 1.5),
-        1.6 + bam(i, 7) * 1.4,
-        q * 9 + i,
-      );
   }
 }
 /** Hàm sói bản lề ở phía sau, há rồi táp sập vào người trúng: chỉ hiện khi máy chủ báo trúng, không táp vào chỗ trống. */
 function soiTap(m, c, { X, Y, P }) {
   const [hx, hy] = [X - 26, Y];
-  const ha = [0.85, 0.2, 0.1, 0.12, 0.2, 0.34, 0.5][c];
+  const ha = [0.68, 0.2, 0.1, 0.12, 0.2, 0.34, 0.5][c];
   const mo = [1, 1, 1, 0.95, 0.7, 0.45, 0.22][c];
   if (c === 1) chop(m, hx + 28, hy, 24, 10, P, 0.1);
   for (const s of [-1, 1]) {
@@ -626,14 +650,14 @@ export const MAU_DON = {
   "VQ-08": {
     ten: "Hổ cào", loai: "ho", he: "none",
     chu_thich: "ba móng xé toạc không khí, vết toác mở ra rồi vỡ vụn",
-    phan: [{ ten: "cào", kieu: "gan", ve: hoCao, w: 76, h: 76, neo: [14, 38], khung: 8, ms: 45, xoay: true, tam: 49 }],
+    phan: [{ ten: "cào", kieu: "gan", ve: hoCao, w: 52, h: 58, neo: [1, 29], khung: 8, ms: 45, xoay: true, tam: 49 }],
   },
   "VQ-09": {
     ten: "Sói lao", loai: "lang", he: "none",
     chu_thich: "bụi cuộn theo đường lao, gió xé, đất bị cào, hàm sói táp vào người trúng; bóng mờ là chính hình con sói",
     phan: [
       { ten: "lao", kieu: "duong", ve: soiLao, w: 292, h: 72, neo: [8, 34], khung: 12, ms: 50, xoay: true },
-      { ten: "táp trúng", kieu: "trung", ve: soiTap, w: 76, h: 76, neo: [36, 38], khung: 7, ms: 55, xoay: true },
+      { ten: "táp trúng", kieu: "trung", ve: soiTap, w: 62, h: 76, neo: [33, 39], khung: 7, ms: 55, xoay: true },
     ],
   },
   "DQ-09": {
@@ -641,25 +665,25 @@ export const MAU_DON = {
     chu_thich: "cục nọc sủi bọt kéo dây nhớt; trúng thì toé lên, đọng vũng sủi rồi bốc hơi",
     phan: [
       { ten: "nọc bay", kieu: "dan", ve: docBay, w: 56, h: 36, neo: [42, 18], khung: 8, ms: 55, lap: true, xoay: true },
-      { ten: "trúng, đọng vũng", kieu: "trung", ve: docTrung, w: 64, h: 60, neo: [32, 36], khung: 9, ms: 70 },
+      { ten: "trúng, đọng vũng", kieu: "trung", ve: docTrung, w: 54, h: 48, neo: [27, 32], khung: 9, ms: 70 },
     ],
   },
   "VQ-10": {
     ten: "Hạt chích", loai: "sa_hat", he: "tho",
     chu_thich: "ngòi khí tím phóng từ đuôi, vồng qua đầu rồi bổ xuống, nọc bắn và loang ở vết chích",
-    phan: [{ ten: "chích", kieu: "gan", ve: hatChich, w: 76, h: 76, neo: [14, 42], khung: 8, ms: 50, xoay: true, tam: 49 }],
+    phan: [{ ten: "chích", kieu: "gan", ve: hatChich, w: 56, h: 54, neo: [3, 41], khung: 8, ms: 50, xoay: true, tam: 49 }],
   },
   "VQ-11": {
     ten: "Vượn giáng", loai: "vien_tinh_anh", he: "kim",
     chu_thich: "lực ép sập xuống theo hai tay vượn, đất lún và nứt, đá tảng bật lên, bụi cuộn vòng",
-    phan: [{ ten: "giáng", kieu: "dat", ve: vuonGiang, w: 76, h: 92, neo: [38, 62], khung: 10, ms: 50, R: 24, cach: 29, tam: 53 }],
+    phan: [{ ten: "giáng", kieu: "dat", ve: vuonGiang, w: 62, h: 68, neo: [31, 48], khung: 10, ms: 50, R: 24, cach: 29, tam: 53 }],
   },
   "DQ-10": {
     ten: "Hồ bắn hỏa", loai: "huyen_ho", he: "hoa",
     chu_thich: "cầu lửa kéo ba đuôi cáo; trúng thì bung cánh lửa, tàn bay lên, đất cháy xém",
     phan: [
       { ten: "cầu lửa bay", kieu: "dan", ve: hoaBay, w: 64, h: 44, neo: [50, 22], khung: 8, ms: 55, lap: true, xoay: true },
-      { ten: "trúng, bung lửa", kieu: "trung", ve: hoaTrung, w: 72, h: 76, neo: [36, 46], khung: 8, ms: 60 },
+      { ten: "trúng, bung lửa", kieu: "trung", ve: hoaTrung, w: 60, h: 64, neo: [30, 42], khung: 8, ms: 60 },
     ],
   },
 }; // prettier-ignore

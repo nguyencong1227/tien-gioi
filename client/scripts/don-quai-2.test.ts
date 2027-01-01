@@ -5,7 +5,7 @@ import { MONSTER_BY_ID, PLAYER_RADIUS } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
 import { CHARGE_LEN, CHARGE_WIDTH } from "../../server/src/systems/charge";
 import { parseManifest } from "../../tools/duyet-do-hoa/tu-lam.mjs";
-import { LAO, MAU_DON, veMau } from "./vat-the/don-quai-2.mjs";
+import { LAO, LAO_MANH, MAU_DON, veMau, xepLao } from "./vat-the/don-quai-2.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const BO = Object.entries(MAU_DON as Record<string, any>);
@@ -61,6 +61,42 @@ describe("đòn quái vẽ lại: sáu bộ mẫu", () => {
       for (const v of m) expect(v, `${ma} ${p.ten}`).toBeGreaterThan(0);
       if (p.lap) expect(Math.min(...m) / Math.max(...m), ma).toBeGreaterThan(0.75);
       else expect(m.at(-1)! / Math.max(...m), `${ma} ${p.ten}`).toBeLessThan(0.3);
+    }
+  });
+
+  it("nhẹ: mỗi bộ dưới 0,3 MB bộ nhớ hình (đường lao tính theo mảnh), không khung nào chạm mép ô", () => {
+    const o = (p: any) => p.w * p.h * p.khung * 4;
+    const manhLao = Object.values(LAO_MANH).reduce((a: number, p: any) => a + o(p), 0);
+    for (const [ma, b] of BO) {
+      const nang = b.phan.reduce(
+        (a: number, p: any) => a + (p.kieu === "duong" ? manhLao : o(p)),
+        0,
+      );
+      expect(nang, ma).toBeLessThan(0.3 * 1024 * 1024);
+    }
+    for (const [ma, , p] of DOAN)
+      for (let k = 0; k < p.khung; k++)
+        for (const [x, y] of diem(ma, p, k)) {
+          const [u, v] = [x! + p.neo[0], y! + p.neo[1]];
+          expect(u > 1 && v > 1 && u < p.w - 1 && v < p.h - 1, `${ma} ${p.ten} ${k}`).toBe(true);
+        }
+  });
+
+  it("đường lao bị tường chặn thì mảnh xếp gọn trong quãng còn lại, khung mảnh luôn có thật", () => {
+    for (const dai of [60, 130, 200, LAO.dai]) {
+      let nhieu = 0;
+      for (let ms = 0; ms < 700; ms += 10) {
+        const ds = xepLao(ms, dai);
+        nhieu = Math.max(nhieu, ds.length);
+        for (const m of ds) {
+          const p = (LAO_MANH as any)[m.manh];
+          expect(m.x, `${dai} ${ms} ${m.manh}`).toBeLessThanOrEqual(dai);
+          expect(m.k >= 0 && m.k < p.khung && m.mo > 0 && m.mo <= 1, `${dai} ${ms}`).toBe(true);
+        }
+      }
+      expect(nhieu).toBeGreaterThan(2);
+      expect(nhieu).toBeLessThanOrEqual(32);
+      expect(xepLao(700, dai)).toEqual([]);
     }
   });
 
