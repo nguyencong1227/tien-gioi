@@ -146,3 +146,10 @@ E1 linh trùng lột xác | E2 hóa thân làm việc vặt | E3 vay công lực
 - **T29** Công pháp chính thống và cổ pháp: cổ pháp mạnh hơn chút nhưng dùng trong trấn thì bị NPC để ý, có nhiệm vụ truy cứu → công pháp, truy nã · vừa · chênh nhỏ để PK công bằng · mới.
 - **T30** Thanh tiến độ bằng hình: mỗi tầng Luyện Khí là một chiếc hồ lô đầy dần trên HUD → giao diện · nhỏ · không (hình do bộ đồ hoạ làm) · mới.
 - **T31** Cân ba thứ: khí huyết, thần, linh lực lệch quá thì chiêu mạnh không thi triển được → chỉ số · vừa · dễ làm người mới khó chịu; cần đo · gần T26.
+
+### 让仙门再次伟大 (Làm tiên môn vĩ đại lần nữa)
+
+Đọc được: bách khoa và trang Qidian (người xuyên không ở một giáo phái thời vương triều; tiên môn chia ba viện: khí, đan, luật, cạnh tranh nhau; tám ngọn núi mỗi ngọn một việc). Một số trang lẫn với truyện khác.
+
+- **M8** Ba viện trong tông: thành viên chọn viện khí, đan hoặc luật; cống hiến theo viện, tuần nào viện dẫn đầu được màu cờ và món đổi riêng → tông môn · vừa · vẫn trong trần cống hiến ngày · mới.
+- **M9** Đỉnh núi có chức: tông cấp cao mở "ngọn" (dược viên, lò khí, đài luật), mỗi ngọn một người trông → tông môn · lớn · quyền kiểm trên máy chủ · mới.
