@@ -4,6 +4,10 @@
 
 ## [Chưa phát hành] — sau v0.7.7
 
+### Người vận hành
+
+- **Thử tính năng đang tắt bằng GM (K, mục 145):** `DONG_PHU` và `DOAT_XA` nhận thêm giá trị `gm`: chỉ tài khoản GM dùng được, người thường không thấy gì. Dùng `on` vẫn cần người dùng đồng ý riêng.
+
 ### Người chơi
 
 - **Lạc Hà rộng gấp gần ba lần (J, QUYET_DINH_M3 mục 131, 132):** trấn và bãi cũ giữ nguyên chỗ; đi về phía đông và phía nam gặp năm khu mới: Vườn Đào Trăm Gốc, Hồ Sen Hạ Nguồn, Đồi Đá Vân Mộng, Cổ Miếu Hoang, Rừng Hoè Già. Mỗi khu có quái riêng (không có trùm) và một điểm dịch chuyển, mở khi đi tới gần.

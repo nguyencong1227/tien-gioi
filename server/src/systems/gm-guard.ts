@@ -3,6 +3,12 @@
 // `GM_ACCOUNTS` rồi đồ GM vẫn không ra ngoài được; `gmListed` tính lại mỗi lần vào phòng theo cấu hình.
 import type { MonsterCtrl, PlayerCtrl, World } from "../world";
 
+/** Tài khoản đang nằm trong `GM_ACCOUNTS` (quyền dùng lệnh và tính năng mở bằng `gm`). */
+export function isGmAccount(w: World, c: PlayerCtrl | undefined): boolean {
+  const id = c?.identity.accountId;
+  return id !== undefined && w.gm?.accounts.has(id) === true;
+}
+
 /** Nhân vật thuộc tài khoản GM, hoặc đã từng dùng lệnh GM. */
 export function isGmTainted(c: PlayerCtrl | undefined): boolean {
   return c?.save?.gmUsed === true || c?.save?.gmListed === true;
