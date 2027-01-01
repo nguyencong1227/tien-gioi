@@ -1869,7 +1869,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     );
 
     console.log(
-      `\n3e. Hình chiêu trùm CT (tải lười theo trùm đang đánh, kho LRU theo bậc, Thấp không nạp; ca xấu nhất cộng vào mục 5):`,
+      `\n3e. Hình chiêu trùm CT (tải lười theo trùm đang đánh, kho LRU theo bậc, Thấp dùng tờ rút gọn; ca xấu nhất cộng vào mục 5):`,
     );
     console.log(
       `   • ${res.ctFx.sheetCount} tờ, nếu nạp hết ${res.ctFx.totalMb} MB RGBA. Ca xấu nhất theo bậc: ${Object.entries(
