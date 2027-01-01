@@ -12,8 +12,9 @@ import {
   flyAllowedOn,
   getMap,
 } from "@tien-gioi/shared";
-import { flightGate, flightRuntimeOf, onFly, tickFlight } from "./flight";
-import { applyInputs, queueInput } from "./movement";
+import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
+import { flightGate, flightRuntimeOf, knockDown, onFly, tickFlight } from "./flight";
+import { applyInputs, queueInput, safeSpot } from "./movement";
 import { hurtPlayer, hurtPlayerDot } from "./combat";
 import { tickMonsters } from "./monsters";
 import { bossCanTarget } from "./boss";
@@ -23,6 +24,8 @@ import { duelAnswer, duelChallenge } from "./duel";
 import { tickHiddenZones } from "./hidden-zone";
 import { kyNgoBusy } from "./ky-ngo";
 import { addMonster, addPlayer, makeWorld } from "./test-helpers";
+
+adoptTiledMapFiles(); // bản chạy thật dùng tệp Tiled, không phải bản sinh theo seed
 
 const NGUYEN_ANH = 4;
 
@@ -287,6 +290,53 @@ describe("ngự kiếm: người khác và sự kiện dưới đất", () => {
   });
 });
 
+describe("ngự kiếm: đang vận cất cánh và đường GM", () => {
+  it("đang vận thì cũng không thách đấu, không đặt trận", () => {
+    const s = setup();
+    const b = addPlayer(s.w, "b", NGUYEN_ANH, 1);
+    s.p.name = "Kiem Mot";
+    b.p.name = "Kiem Hai";
+    b.p.x = s.p.x + 20;
+    b.p.y = s.p.y;
+    onFly(s.w, "a", { on: true });
+    duelChallenge(s.w, "b", { name: "Kiem Mot" });
+    duelAnswer(s.w, "a", { from: "Kiem Hai" }, true);
+    expect(s.w.duels.has("b")).toBe(false);
+    s.w.tranPhap = { table: TRAN_PHAP, zones: new Map() };
+    onTranPhap(s.w, "a", { op: "place", itemId: TRAN_PHAP[0]!.itemId });
+    expect(s.toasts.at(-1)!.msg.text).toContain("ngự kiếm");
+  });
+
+  it("truyền thừa không nhận khi đang bay", () => {
+    const { w, p, c, fly } = setup();
+    const got: string[] = [];
+    w.onHiddenMove = () => {};
+    w.onHeritage = (sid) => void got.push(sid);
+    const at = { x: p.x, y: p.y, r: 30 };
+    w.hiddenZones = [
+      {
+        id: "thu",
+        mapId: w.map.def.id,
+        sourceMapId: "khac",
+        candidates: [],
+        radius: 30,
+        periodMs: 1000,
+        reqRealm: 0,
+        exit: { x: 0, y: 0, r: 1 },
+        heritage: { ...at, exp: 1, coin: 1, items: [] },
+      },
+    ];
+    w.tick = 0;
+    c.hiddenWarned = true;
+    fly();
+    tickHiddenZones(w);
+    expect(got).toEqual([]);
+    p.fly = false;
+    tickHiddenZones(w);
+    expect(got).toEqual(["a"]);
+  });
+});
+
 describe("ngự kiếm: bản đồ thật", () => {
   it("mọi bản đồ thường: điểm đến của cổng đáp được hoặc nằm trong khu an toàn", () => {
     let checked = 0;
@@ -306,5 +356,45 @@ describe("ngự kiếm: bản đồ thật", () => {
       checked++;
     }
     expect(checked).toBeGreaterThan(4);
+  });
+});
+
+describe("đòn vùng của trùm và đảo bay", () => {
+  it("knockDown: đáp tại chỗ nếu đáp được, đứng khựng", () => {
+    const { w, p, c, fly } = setup();
+    fly();
+    const x = p.x;
+    knockDown(w, "a", p);
+    expect(p.fly).toBe(false);
+    expect(p.x).toBe(x);
+    expect(c.flyLandUntil).toBe(w.now + FLY_LAND_MS);
+  });
+
+  it("knockDown trên chỗ không đáp được thì về điểm đáp cuối", () => {
+    const { w, p, c, fly } = setup();
+    fly();
+    const last = { ...c.flyLast! };
+    p.x = -100; // ngoài bản đồ: không đáp được
+    knockDown(w, "a", p);
+    expect({ x: p.x, y: p.y }).toEqual(last);
+  });
+
+  it("safeSpot giữ chỗ trên đảo bay cho người ngự kiếm, dời người thường", () => {
+    const base = setup().w.map;
+    const tx = 12;
+    const ty = 12;
+    // ô "đi bộ không tới" giả: bao đảo bằng mặt nạ chặn xung quanh
+    const map = Object.create(base) as typeof base;
+    const ring = (x: number, y: number) => Math.max(Math.abs(x - tx), Math.abs(y - ty)) === 2;
+    Object.assign(map, {
+      def: { ...base.def, flyIslands: [{ x: tx - 1, y: ty - 1, w: 3, h: 3 }] },
+      tileBlocked: ring,
+      circleBlocked: (x: number, y: number) => ring(Math.floor(x / TILE), Math.floor(y / TILE)),
+      inSafe: () => false,
+    });
+    const x = (tx + 0.5) * TILE;
+    const y = (ty + 0.5) * TILE;
+    expect(safeSpot(map, x, y, true)).toEqual({ x, y });
+    expect(safeSpot(map, x, y).moved).toBeDefined();
   });
 });
