@@ -2,7 +2,13 @@ import { existsSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { DONG_PHU_PRICE, LINH_DUOC, type DongPhuRequest } from "@tien-gioi/shared";
 import { compositeOver, contrast, parseHex } from "./contrast";
-import { DongPhuPanel, dongPhuRecipeHidden, dongPhuWait, parseDongPhuView } from "./dong-phu-ui";
+import {
+  DongPhuPanel,
+  dongPhuRecipeHidden,
+  dongPhuWait,
+  parseDongPhuView,
+  plotFrame,
+} from "./dong-phu-ui";
 
 const SERVER_NOW = 1_800_000_000_000;
 const H = 3_600_000;
@@ -23,6 +29,10 @@ class Node {
   kids: Node[] = [];
   parent?: Node;
   src = "";
+  hidden = false;
+  scrollTop = 0;
+  onerror?: () => void;
+  style: Record<string, string> = {};
   setAttribute() {}
   addEventListener() {}
   focus() {}
@@ -155,6 +165,93 @@ describe("bảng động phủ", () => {
     expect(icon.map((n) => n.src)).toEqual([anh(LINH_DUOC[3]!), ...LINH_DUOC.map(anh)]);
     for (const n of icon)
       expect(existsSync(new URL(`../public${n.src}`, import.meta.url)), n.src).toBe(true);
+  });
+
+  const plotsOf = (now: number) => [
+    { herbId: LINH_DUOC[2]!.id, ripeAt: now - 1 },
+    null,
+    { herbId: LINH_DUOC[1]!.id, ripeAt: now + H },
+    { herbId: LINH_DUOC[3]!.id, ripeAt: now },
+  ];
+  const openWith = (plots: unknown[]) => {
+    const s = setup();
+    current = s.panel;
+    const on = (p: unknown[]) =>
+      s.panel.on({ owned: true, harvestLeft: 8, now: SERVER_NOW, plots: p });
+    on(plots);
+    s.btn()!.onclick!();
+    const find = (c: string) => s.body.all().filter((n) => n.className === c);
+    return { ...s, on, find };
+  };
+
+  it("cảnh phòng ghép từ hai tờ đúng y hình đã duyệt, luống theo trạng thái thật", async () => {
+    const nap = (f: string) => import(new URL(f, import.meta.url).href);
+    const { canhPhong, HINH } = await nap("../scripts/canh-quan/vung/dong-phu.mjs");
+    const { toPhong, toLuong } = await nap("../scripts/canh-quan/dong-goi-dong-phu.mjs");
+    const { decodePNG } = await nap("../scripts/avatar/surface.mjs");
+    const doc = (f: string) =>
+      decodePNG(readFileSync(new URL(`../public/assets/dong-phu/${f}.png`, import.meta.url)));
+    const hex = (h: { data: Uint8Array }) => Buffer.from(h.data).toString("hex");
+    const [phong, luong] = [doc("phong"), doc("luong")];
+    expect(hex(phong) === hex(toPhong()), "phong.png cũ: chạy npm run dong-phu").toBe(true);
+    expect(hex(luong) === hex(toLuong()), "luong.png cũ: chạy npm run dong-phu").toBe(true);
+
+    const s = openWith(plotsOf(SERVER_NOW));
+    const o = s.find("dong-phu-luong").map((n) => {
+      const [x, y] = [parseInt(n.style.left!), parseInt(n.style.top!)];
+      return [x, y, Math.abs(parseInt(n.style.backgroundPosition!)) / 32] as const;
+    });
+    expect(o.map((v) => v[2])).toEqual([7, 0, 2, 8]);
+    // dán từng luống như trình duyệt dán, so với cảnh vẽ thẳng một lượt
+    for (const [x, y, k] of o)
+      for (let q = 0; q < 32; q++)
+        for (let p = 0; p < 32; p++)
+          if (luong.alpha(k * 32 + p, q)) phong.set(x + p, y + q, luong.rgb(k * 32 + p, q));
+    const goc = canhPhong({ tt: null });
+    const ve = [
+      [2, 2],
+      [0, 0],
+      [1, 1],
+      [3, 2],
+    ] as const;
+    ve.forEach(([loai, tt], i) => goc.blit(HINH.luong.ve(loai, tt).s, o[i]![0], o[i]![1]));
+    expect(hex(phong) === hex(goc)).toBe(true);
+    // toạ độ luống trong bảng trùng chỗ bày của tờ đã duyệt: luống trống cả bốn thì y hệt `canhPhong`
+    const trong = canhPhong({ tt: null });
+    for (const [x, y] of o) trong.blit(HINH.luong.ve(0, 0).s, x, y);
+    expect(hex(trong) === hex(canhPhong({ tt: [0, 0, 0, 0] }))).toBe(true);
+  });
+
+  it("loài lạ vẽ luống trống; đúng giờ chín thì đổi khung", () => {
+    expect(plotFrame({ herbId: "constructor", ripeAt: 0 }, 1)).toBe(0);
+    expect(plotFrame(undefined, 1)).toBe(0);
+    expect(plotFrame({ herbId: herb.id, ripeAt: 10 }, 9)).toBe(1);
+    expect(plotFrame({ herbId: herb.id, ripeAt: 10 }, 10)).toBe(5);
+  });
+
+  it("vẽ lại giữ nguyên phần tử cảnh và vị trí cuộn; mất hình thì ẩn cảnh, chữ vẫn đủ", () => {
+    const s = openWith([null, null, null, null]);
+    const [canh] = s.find("dong-phu-canh");
+    s.find("dong-phu-body")[0]!.scrollTop = 120;
+    s.on(plotsOf(SERVER_NOW));
+    expect(s.find("dong-phu-canh")).toEqual([canh]);
+    expect(s.find("dong-phu-canh")[0] === canh).toBe(true);
+    expect(s.find("dong-phu-body")[0]!.scrollTop).toBe(120);
+    canh!.all().find((n) => n.src)!.onerror!();
+    expect(canh!.hidden).toBe(true);
+    expect(s.text()).toContain("đã chín");
+    s.btn()!.onclick!(); // đóng rồi mở lại: thử tải hình lần nữa, về đầu bảng
+    s.btn()!.onclick!();
+    expect(s.find("dong-phu-canh")[0]!.hidden).toBe(false);
+    expect(s.find("dong-phu-body")[0]!.scrollTop).toBe(0);
+  });
+
+  it("chưa mở động phủ thì không tải cảnh phòng", () => {
+    const s = setup();
+    current = s.panel;
+    s.panel.on({ owned: false, plots: [], harvestLeft: 0, now: SERVER_NOW });
+    s.btn()!.onclick!();
+    expect(s.body.all().some((n) => n.src.includes("/dong-phu/"))).toBe(false);
   });
 
   it("thanh cuộn của bảng nền tối: rãnh trong suốt, tay kéo thấy rõ trên nền bảng", () => {

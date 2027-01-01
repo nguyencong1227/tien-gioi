@@ -9514,6 +9514,30 @@
         }
       ]
     },
+    "KC-54": {
+      "doi_tuong": "Mê Hạt Hoang 192 x 168: toàn cảnh",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "bản đồ mới, trạm ở tây, ổ Hạt ở đông nam",
+          "anh": "KC-54/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Bản đồ mới của Tiên Giới, bố cục không theo nguồn. Trạm buôn và bảy khu, càng về đông nam càng khó. D: điểm dịch chuyển. Cổng nối với bản đồ nào thì chưa chốt",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "KC-55": {
+      "doi_tuong": "Mê Hạt Hoang: sáu khung nhìn",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trạm, ốc đảo, thành vùi, trụ đá, ổ Hạt, đường buôn",
+          "anh": "KC-55/U.webp",
+          "chu_thich": "dựng bằng bộ vẽ nền của game với đồ cảnh KC-44, KC-49, đúng độ phóng trên máy tính. Chưa có quái, ánh sáng và gió cát",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
     "KC-58": {
       "doi_tuong": "Hắc Phong mở rộng: đồ cảnh riêng của năm khu mới",
       "phuong_an": [
