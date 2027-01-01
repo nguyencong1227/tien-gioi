@@ -37,6 +37,8 @@ import { onTalked, questCtx, questsView, sendQuests } from "./quests";
 import { byId } from "./lookup";
 import { leHoiShopAt } from "./le-hoi";
 import { nearNpc } from "./near-npc";
+import { isGmAccount } from "./gm-guard";
+import { gmEnter } from "./gm-prepare";
 import { GATEKEEPER_ID, dungeonDialog } from "./dungeon";
 import { finalChoiceReaction, sendFinalChoiceState } from "./final-choice";
 
@@ -239,8 +241,14 @@ export function craft(w: World, sid: string, recipeId: unknown) {
   const r = rc && nearNpc(w, sid, rc.npcId);
   if (!rc || !r) return;
   // Cờ trận pháp tắt thì trận bàn không dùng được: đừng lấy nguyên liệu và phí của người chơi để đổi lấy nó
-  if (!w.tranPhap && TRAN_PHAP.some((t) => t.itemId === rc.output.itemId))
-    return w.events.toast(sid, { text: "Trận pháp chưa mở.", tone: "bad" });
+  if (TRAN_PHAP.some((t) => t.itemId === rc.output.itemId)) {
+    const gmOnly = w.tranPhap?.gmOnly === true;
+    if (!w.tranPhap || (gmOnly && !isGmAccount(w, r.c)))
+      return w.events.toast(sid, { text: "Trận pháp chưa mở.", tone: "bad" });
+    // Cờ `gm` (mục 145): chụp và đánh dấu GM TRƯỚC khi trừ nguyên liệu
+    if (gmOnly && r.c.save.gmUsed !== true)
+      return gmEnter(w, sid, r.c, () => craft(w, sid, recipeId));
+  }
   const fee = craftFee(rc.coin);
   if (r.c.coin < fee) {
     return w.events.toast(sid, {

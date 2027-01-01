@@ -12,14 +12,18 @@ import {
 } from "@tien-gioi/shared";
 import type { World } from "../world";
 import { exchangeItems, sendInv } from "./inventory";
-import { gmBlocked } from "./gm-guard";
+import { gmBlocked, isGmAccount, isGmSid } from "./gm-guard";
+import { gmEnter } from "./gm-prepare";
 
-export type TranZone = TranPhapZone & { sect: string };
+/** `gm`: trận đặt khi cờ là `gm` (mục 145), chỉ có tác dụng với chính GM đặt nó. */
+export type TranZone = TranPhapZone & { sect: string; gm?: boolean };
 
 export interface TranPhapRuntime {
   table: readonly TranPhapDef[];
   /** Khoá: đạo hiệu viết thường của chủ trận (mỗi người một trận). */
   zones: Map<string, TranZone>;
+  /** Cờ `TRAN_PHAP=gm` (mục 145): chỉ tài khoản GM. */
+  gmOnly?: boolean;
 }
 
 /** Phần trăm loại `loai` mà người chơi `sid` đang được hưởng: trận của mình, của đồng đội hoặc đồng môn. */
@@ -30,16 +34,24 @@ export function tranPct(w: World, sid: string, loai: TranPhapLoai): number {
   if (!p) return 0;
   const me = p.name.toLowerCase();
   return tranBonus(rt.zones.values(), rt.table, loai, p.x, p.y, w.now, (owner) => {
+    const z = rt.zones.get(owner);
+    // Trận của GM chỉ cộng cho chính GM đang trong lượt thử (đã trả về bản chụp thì thôi)
+    if (z?.gm) return owner === me && isGmSid(w, sid);
     if (owner === me || w.parties.sameParty(me, owner)) return true;
-    return p.sect !== "" && rt.zones.get(owner)?.sect === p.sect;
+    return p.sect !== "" && z?.sect === p.sect;
   });
 }
 
-/** Hệ số tốc độ của quái THƯỜNG đứng tại (x, y): khốn trận của ai cũng làm chậm. */
-export function tranSlow(w: World, x: number, y: number): number {
+/**
+ * Hệ số tốc độ của quái THƯỜNG đứng tại (x, y): khốn trận của ai cũng làm chậm. Riêng trận của GM (cờ `gm`) chỉ làm chậm quái
+ * RIÊNG của chính GM đó (`only`): làm chậm quái chung là người khác được lợi.
+ */
+export function tranSlow(w: World, x: number, y: number, only?: string): number {
   const rt = w.tranPhap;
   if (!rt || rt.zones.size === 0) return 1;
-  return 1 - tranBonus(rt.zones.values(), rt.table, "khon_tran", x, y, w.now, () => true) / 100;
+  const mine = only === undefined ? undefined : w.state.players.get(only)?.name.toLowerCase();
+  const slows = (owner: string) => !rt.zones.get(owner)?.gm || owner === mine;
+  return 1 - tranBonus(rt.zones.values(), rt.table, "khon_tran", x, y, w.now, slows) / 100;
 }
 
 /** Trận còn hạn ở dạng gửi đi (toạ độ làm tròn: số lẻ chỉ làm phình tin); `null` nếu đã hết hạn. */
@@ -56,7 +68,8 @@ function viewOf(w: World, rt: TranPhapRuntime, z: TranZone): TranZoneView | null
 export function sendTranZones(w: World, sid: string): void {
   const rt = w.tranPhap;
   const p = w.state.players.get(sid);
-  if (!rt || !p) return;
+  // Cờ `gm`: người thường không nhận ảnh chụp (client coi tin này là "trận pháp đang bật")
+  if (!rt || !p || (rt.gmOnly && !isGmAccount(w, w.ctrl.get(sid)))) return;
   const zones: TranZoneView[] = [];
   for (const z of rt.zones.values()) {
     const v = viewOf(w, rt, z);
@@ -81,7 +94,17 @@ export function tickTranPhap(w: World): void {
 }
 
 export function onTranPhap(w: World, sid: string, raw: unknown): void {
-  if (gmBlocked(w, sid)) return; // trận cộng sức cho đồng đội / đồng môn đứng trong đó
+  if (!w.tranPhap?.gmOnly) {
+    if (gmBlocked(w, sid)) return; // trận cộng sức cho đồng đội / đồng môn đứng trong đó
+    return handle(w, sid, raw);
+  }
+  const c = w.ctrl.get(sid);
+  if (!c || !isGmAccount(w, c)) return; // người thường: y như cờ tắt
+  if (parseTranPhapRequest(raw)?.op !== "place") return handle(w, sid, raw);
+  gmEnter(w, sid, c, () => handle(w, sid, raw));
+}
+
+function handle(w: World, sid: string, raw: unknown): void {
   const msg = parseTranPhapRequest(raw);
   const rt = w.tranPhap;
   // `ready`: đang mở hộp thoại chặn đường thì bị khoá, không đặt / thu được
@@ -117,6 +140,7 @@ export function onTranPhap(w: World, sid: string, raw: unknown): void {
     y: p.y,
     until: w.now + def.durationS * 1000,
     sect: p.sect,
+    ...(rt.gmOnly ? { gm: true } : {}),
   };
   rt.zones.set(key, zone);
   w.events.tranDelta({ add: [viewOf(w, rt, zone)!], remove: [] });
