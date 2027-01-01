@@ -1,10 +1,10 @@
 # Thiết kế ngự kiếm và bản đồ lớn (bản nháp)
 
-> QUYET_DINH_M3 mục 138. Dev K viết, A review, người dùng chốt. **Chưa viết mã.** Xếp sau `THIET_KE_NHIEU_GIOI.md` (PR #3682). Mọi con số là đề xuất, trừ chỗ ghi "đo".
+> QUYET_DINH_M3 mục 138. Dev K viết, A review, người dùng chốt. **Chưa viết mã.** Mục 140: người dùng đã đồng ý luật bay (138.2) và cỡ bản đồ (138.3); A LGTM thì K viết lát đầu sau cờ `NGU_KIEM` (mặc định tắt). Xếp sau `THIET_KE_NHIEU_GIOI.md` (PR #3682). Mọi con số là đề xuất, trừ chỗ ghi "đo".
 
 ## 1. Hiện trạng
 
-- Chốt: từ cảnh giới bay được, bản đồ to hơn mục 131. **Chưa chốt:** luật bay (mục 2).
+- Chốt: từ cảnh giới bay được, bản đồ to hơn mục 131. Luật bay đã chốt (mục 140).
 - Game chưa có bay: `shared/src/avatar-anim.ts` để trống `fly`. N phác động tác, chưa nối.
 - Tốc độ đi: `150 + min(cảnh giới, 6) x 8` + đồ (`statsFor`): Nguyên Anh 182 px/giây, Luyện Hư trở lên 198.
 - Client chỉ gửi hướng; máy chủ tự tính quãng đi mỗi bước 50 ms (`applyInputs`).
@@ -16,11 +16,13 @@
 | Mở | từ Nguyên Anh; luân hồi về Phàm Nhân thì mất |
 | Tốc độ | 2 x tốc độ đi (kể cả làm chậm / tăng tốc), trần 440 px/giây |
 | Cất cánh | đứng yên vận 1 giây; bị đánh hoặc vừa ra đòn trong 5 giây thì không được |
-| Đáp xuống | bấm lại, chỉ trên ô đáp được; đứng khựng 0,3 giây |
+| Đáp xuống | bấm lại, chỉ trên ô đáp được; khựng 0,4 giây |
 | Trong khi bay | không đánh, không dùng chiêu, không nhặt đồ, không nói chuyện NPC, không qua cổng, không đả tọa |
 | Cấm bay | trấn và khu an toàn, bí cảnh, tháp, đấu trường; bay tới ranh thì tự đáp ngoài ranh |
 
 Phím đề xuất: `F`, và một nút trên điện thoại.
+
+Hình (N phác ở #3691): cất cánh 0,96 giây, khớp vận 1 giây. Đáp dài 0,75 giây nhưng chân chạm đất ở khung 5/10 (~0,38 giây): khựng 0,4 giây rồi cho đi, đi thì cắt phần đuôi động tác. Bay cao 24 px; phi kiếm là hình riêng dưới chân, lúc bay ẩn kiếm cầm tay.
 
 ## 3. Va chạm khi bay
 
@@ -90,7 +92,7 @@ Chỗ sẽ đau khi bản đồ to (ước tính, **chưa đo**):
 
 ## 9. Câu hỏi cho bạn
 
-1. Đồng ý bảng luật bay ở mục 2 (mở ở Nguyên Anh, nhanh gấp đôi, không đánh, không nhặt)? Đề xuất: đồng ý.
+1. Luật bay: **đã đồng ý** (mục 140). Các câu dưới A quyết theo đề xuất được, đổi luật đã chốt mới cần bạn.
 2. Quái thường không đụng được người bay, chỉ đòn vùng của trùm đánh rớt. Được không, hay muốn có **quái bay** chặn trên trời (thêm nội dung và hình)?
 3. Chặn đường khi bay: **(a)** tính nửa quãng, bị chặn thì đáp (đề xuất); **(b)** bay là né được hoàn toàn?
 4. Cỡ 288x252 và 384x336 ổn chứ, hay muốn làm bản đồ thử rồi bay thử trước khi chốt? Đề xuất: bay thử trước.
