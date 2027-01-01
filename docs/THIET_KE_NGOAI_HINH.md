@@ -109,7 +109,7 @@ export function sanitizeLook(raw: unknown, ctx: { gender: Gender; owned: Readonl
 
 ## 6. Nguồn mở khoá ngoại trang
 
-Một nguyên tắc: **ngoại trang là danh dự và sưu tầm, không là sức mạnh, không bán bằng tiền thật, gắn với linh hồn (không giao dịch / không chuyển)** (mặc định của A, mục 11 câu 2).
+Một nguyên tắc: **ngoại trang là danh dự và sưu tầm, không là sức mạnh, gắn với linh hồn (không giao dịch / không chuyển)** (mặc định của A, mục 11 câu 2). Về tiền nạp: QUYET_DINH_M3 mục 142 (thay mục 98.2) cho phép bán **ngoại trang MỚI** bằng tiền nạp; món đang có nguồn miễn phí / Linh thạch giữ nguyên (`docs/THIET_KE_NAP_TIEN.md`).
 
 | Nguồn | Ví dụ | Đợt |
 | --- | --- | --- |
@@ -176,7 +176,7 @@ Chống lạm dụng: cấp chỉ ở máy chủ và chỉ qua `grantCosmetic` (
 ## 11. Điểm cần người dùng quyết (đã ghi `~/TT/orchestra/questions.md`; không chặn L0-L1)
 
 1. **Đổi ngoại hình gốc (tóc, mặt, màu tóc, mắt) sau khi tạo:** mặc định của A = **một lần miễn phí cho mọi nhân vật** rồi **thu Linh thạch nhỏ** ở Thợ Tóc; da và giới tính cố định. Có muốn khác (miễn phí mãi / không cho đổi) không?
-2. **Nguồn ngoại trang:** mặc định = miễn phí (bộ khởi đầu), Linh thạch, thành tựu, nhiệm vụ, Duyên; **gắn linh hồn, không giao dịch, không bán bằng tiền thật**. Có cho phép trao đổi giữa người chơi không?
+2. **Nguồn ngoại trang:** mặc định = miễn phí (bộ khởi đầu), Linh thạch, thành tựu, nhiệm vụ, Duyên; **gắn linh hồn, không giao dịch**; ngoại trang MỚI có thể bán bằng tiền nạp (QUYET_DINH_M3 mục 142, `docs/THIET_KE_NAP_TIEN.md`). Có cho phép trao đổi giữa người chơi không?
 3. **Cỡ khung nhân vật:** đề xuất 48x64 (to hơn chibi 32x40 / thân 46 px) để đủ chi tiết; mục 79 nói giữ cỡ khung. I sẽ đưa mẫu hai cỡ (48x64 và 40x52) lên trang duyệt: người dùng chọn (B đo: 48x64 tốn hơn ~48% bộ nhớ, thời gian ghép và lần tải trang so với 40x52; nếu hai mẫu trông ngang nhau thì 40x52 rẻ hơn). **ĐÃ CHỐT 40x52 (21/12/2026, mục 86 + 89).**
 4. **"Chạy" và "ngự kiếm":** game chỉ có MỘT tốc độ đi; A đề xuất vẽ `run` nhưng chỉ phát khi đang được tăng tốc, và để `fly` (ngự kiếm) làm sau. Đồng ý không?
 5. **Ngoại trang thưởng bằng thành tựu** hơi mở rộng quy tắc "thưởng thành tựu chỉ là danh hiệu + Duyên" (`shared/src/social.ts`): cấp ở bảng `COSMETICS` trỏ ngược, không sửa `AchievementDef`. Chấp nhận mở rộng này không?
