@@ -26,6 +26,7 @@
 
 ### Công cụ & kiểm thử
 
+- **Test máy chủ thật: cờ `DONG_PHU=gm` (B, `server/src/rooms/WorldRoom.co-gm-client.test.ts`, Refs #3761, mục 145):** máy chủ + tài khoản thật, làm đúng như client lúc vào phòng (gửi `{op: "state"}`): GM nhận view động phủ qua `parseDongPhuView` (nút hiện); người thường gửi `state` / `open` thì KHÔNG nhận gì (nút không bao giờ hiện). Mốc chặn 'không nhận gì' là `ping` / `pong` cùng kết nối, không `sleep` cố định. Ba đột biến trên mã của K (bỏ chặn người thường, cờ gm không đặt `gmOnly`, chặn cả GM) đều làm test đỏ. Cờ `gm` còn lại (LINH_THU, TRAN_PHAP, THO_NGUYEN) thêm ca khi vào main.
 - **Test hợp đồng bảng GM: ca riêng cho lệnh gọi quái `spawn` (B, `server/src/rooms/WorldRoom.gm-bang.test.ts`, Refs #3707; lệnh của K, #3735):** mã quái lấy từ danh sách của bảng; mã lạ và khu an toàn bị từ chối (kiểm đúng lý do 'khu an toàn'), ngoài đất trống sinh đúng số quái của riêng GM (đếm từ sổ máy chủ, không tin chữ trả lời), và trần số con sống (15) chặn lệnh thứ ba. Năm đột biến (đổi tên op ở bộ dựng lệnh, máy chủ không sinh quái, bỏ `only`, bỏ trần số con, bỏ kiểm khu an toàn) đều làm test đỏ.
 
 ### Client
