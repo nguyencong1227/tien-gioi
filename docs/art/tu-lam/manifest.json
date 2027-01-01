@@ -9406,6 +9406,30 @@
         }
       ]
     },
+    "KC-48": {
+      "doi_tuong": "Mê Hạt Hoang: nền đất",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "cát son, đá đỏ, ốc đảo",
+          "anh": "KC-48/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Nền vẽ bằng đúng bộ vẽ nền của game: cát son, đường buôn, sàn đá đỏ, hồ ốc đảo; đặt đồ cảnh của KC-44 lên trên. Chưa có lớp thời tiết và ánh sáng của vùng",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "KC-49": {
+      "doi_tuong": "Mê Hạt Hoang: cây, cỏ, đá rải tự động",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "cây trữ nước, ốc đảo chà là, đá son",
+          "anh": "KC-49/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trên: một góc ốc đảo đặt thử. Dưới: tờ hình 21 loài, gồm chà là, liễu hồng, gai khô, cỏ kim, sậy, hoa cát, đá thấp; loài này game tự rải khắp bản đồ",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
     "KC-50": {
       "doi_tuong": "Hắc Phong mở rộng 192 x 168: toàn cảnh",
       "phuong_an": [

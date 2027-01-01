@@ -254,14 +254,15 @@ const DEM = [0x0c0c24, 0x181a3c, 0x282c5c, 0x404880, 0x6470a8, 0x98a8d4];
 const LAM = [0x1c4c8c, 0x2c84c4, 0x50c4ec, 0xa4f0fc, 0xffffff];
 const TIM = [0x3c1c6c, 0x6c34a8, 0xa45cdc, 0xd8a0f8, 0xfff0ff];
 
-/** Bia sao: trụ đá đen bốn mặt khắc trận văn sáng, đỉnh tách rời lơ lửng. */
+/** Bia sao: trụ đá đen khắc hình chòm sao sáng, đỉnh tách rời lơ lửng. */
 function biaSao(R) {
   const v = new Tranh(40, 104);
   const mat = (pts, l) => phan(v, (t) => t.da(pts, (x, y) => tong(DEM, l + (bam(x >> 1, y >> 2, 3) - 0.5) * 0.1))); // prettier-ignore
   mat([[8, 96], [20, 101], [20, 34], [11, 31]], 0.62); // prettier-ignore
   mat([[20, 101], [32, 96], [29, 31], [20, 34]], 0.3); // prettier-ignore
   mat([[11, 31], [20, 34], [29, 31], [20, 28]], 0.9); // prettier-ignore
-  for (const [x, k] of [[14, 0], [25, 1]]) for (let i = 0; i < 8; i++) { const y = 40 + i * 7; const d = k ? -0.4 : 0.4; for (const [a, b] of [[[0, 0], [0, 1], [0, 2], [0, 3], [1, 3]], [[0, 0], [1, 0], [2, 1], [1, 2], [0, 3]], [[0, 1], [1, 0], [2, 1], [1, 2], [1, 3]]][floor(bam(i, k, 6) * 3)]) v.px(x + a, y + b + a * d, R[k ? 2 : 3]); } // prettier-ignore
+  // hình chòm sao: chấm sao nối nét mảnh, không xếp hàng đều để khỏi giống chữ
+  for (const [ds, sang] of [[[[13, 42], [17, 50], [12, 58], [16, 69], [11, 77], [15, 88]], 3], [[[27, 46], [23, 56], [28, 63], [24, 78], [29, 86]], 2]]) { v.net(ds, R[0]); for (const [n, [x, y]] of ds.entries()) { v.px(x, y, R[sang + (n % 2)]); if (n % 2 === 0) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) v.px(x + a, y + b, R[sang - 1]); } } // prettier-ignore
   phan(v, (t) => t.da([[20, 2], [29, 17], [20, 26], [11, 17]], (x, y) => R[x < 20 ? (y < 16 ? 4 : 2) : y < 16 ? 3 : 1])); // prettier-ignore
   return v.s;
 }
