@@ -238,7 +238,10 @@ describe("vào game", () => {
     expect(p.expMax).toBe(expToNext(0, 0));
     expect(Math.hypot(p.x - TOWN_PX.x, p.y - TOWN_PX.y)).toBeLessThan(TOWN_PX.r);
     // Quái trên bản đồ nằm ở server; client chỉ thấy phần ở gần (xem "vùng nhìn")
-    const total = Object.values(MONSTER_CAP).reduce((a, b) => a + b, 0);
+    // Lạc Hà đã mở rộng (mục 132): năm khu mới tự giữ số con riêng, ngoài `MONSTER_CAP`
+    const moi = getMap(DEFAULT_MAP_ID)!.outerZones.reduce((a, z) => a + z.count, 0);
+    expect(moi).toBeGreaterThan(0);
+    const total = Object.values(MONSTER_CAP).reduce((a, b) => a + b, 0) + moi;
     const monsters = serverState(room).monsters.size;
     expect(monsters).toBeLessThanOrEqual(total);
     expect(monsters).toBeGreaterThan(total * 0.8);

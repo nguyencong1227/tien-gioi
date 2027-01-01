@@ -14,6 +14,6 @@ describe("defineRooms: bản đồ thường đọc từ tệp Tiled", () => {
       expect(getMap(m.id)!.def.tiles, `${m.id}: getMap`).toBeDefined();
       expect(defined).toContain(roomNameOf(m.id));
     }
-    expect(getMap(DEFAULT_MAP_ID)!.worldW).toBe(96 * 32);
+    expect(getMap(DEFAULT_MAP_ID)!.worldW).toBe(160 * 32); // mục 132: bản sinh theo seed chỉ 96 ô
   });
 });

@@ -9,10 +9,11 @@ import fs from "node:fs";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { format, resolveConfig } from "prettier";
-import { formatTiledJson, getMap, T, TILE, type TiledMap } from "@tien-gioi/shared";
+import { adoptTiledMaps, formatTiledJson, getMap, T, TILE, type TiledMap } from "@tien-gioi/shared";
 import { KHU_DAN_CU_NPC } from "../../../shared/src/khu-dan-cu";
 import { adoptTiledMapFiles } from "../../../shared/src/map-files";
 import { BAC_NUOC, BO_CUC, chanDo, nenMoi, type BoCuc } from "./bo-cuc";
+import { chanCua } from "./do-lac-ha-rong";
 
 const SHARED = fileURLToPath(new URL("../../../shared/", import.meta.url));
 
@@ -37,6 +38,7 @@ export function khuCua(bc: BoCuc) {
       ...bc.nha.flatMap((c) => c.chan ?? []).map((o) => [...o]),
       ...bc.cay.map(([, x, y]) => [x, y, 1, 1]),
       ...chanDo(bc).map((o) => [...o]),
+      ...(bc.ngoai ?? []).map(chanCua).flatMap((o) => (o ? [[...o]] : [])),
     ],
     npcs: Object.fromEntries(
       Object.entries(bc.npc).map(([id, [x, y]]) => [
@@ -71,6 +73,12 @@ async function chay(ids: string[]) {
         .map((b) => b.map)
         .join(", ")}`,
     );
+  // tệp nguồn có thể vừa đổi cỡ (bản `.logic.json` còn cũ tới khi `map:build`): dựng ô nền từ chính tệp nguồn
+  adoptTiledMaps(
+    Object.fromEntries(
+      ids.map((id) => [id, JSON.parse(fs.readFileSync(`${SHARED}maps/${id}.json`, "utf8"))]),
+    ),
+  );
   for (const bc of nhan) {
     const khu = khuCua(bc);
     const tep = `${SHARED}maps/${bc.map}.json`;

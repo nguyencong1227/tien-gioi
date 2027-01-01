@@ -47,6 +47,8 @@ export const LOAI: Readonly<Record<string, Loai>> = {
 };
 /** Nổi trên mặt nước: mọi ô dưới hình phải là nước. */
 export const NOI: readonly string[] = ["sen_ho", "thuyen_sen", "giao_senLanh", "giao_cauXuong"];
+/** Mảnh phủ lên ô đá có sẵn của bản đồ (vách băng, tường gãy Hàn Giao Lĩnh): chân phải ở đúng ô đá. */
+export const PHU_DA: readonly string[] = ["giao_vach", "giao_gayNgang", "giao_gayDoc"];
 /** Nằm bẹt: vẽ dưới mọi thứ đứng. */
 export const SAT_DAT: readonly string[] = [
   "hoa_hoe_rung",
@@ -73,7 +75,7 @@ export const DO: readonly Do[] = [
   ["thang_hai", 118.5, 30.2],
   ["gio_dao", 127.5, 15.4, 0, 0],
   ["gio_dao", 124.5, 18.3, 0, 1],
-  ["gio_dao", 119.5, 20.2, 0, 0],
+  ["gio_dao", 115.2, 20.4, 0, 0],
   ["gio_dao", 138.4, 30.3, 0, 1],
   ...[114, 116, 118, 120, 126, 128, 130, 132].map((x, i): Do => ["rao_tre", x, 36, 0, i % 2]),
   ...[122, 124, 132, 134, 136].map((x, i): Do => ["rao_tre", x, 9, 0, i % 2]),

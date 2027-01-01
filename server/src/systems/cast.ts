@@ -187,7 +187,7 @@ export function chainTargets(
     w.state.monsters.forEach((mon, id) => {
       const mc = w.mctrl.get(id);
       if (!mc || mon.hp <= 0 || done.has(id)) return;
-      if (sid !== undefined && mc.kyNgo !== undefined && mc.kyNgo !== sid) return;
+      if (sid !== undefined && mc.only !== undefined && mc.only !== sid) return;
       const d = Math.hypot(mon.x - cx, mon.y - cy);
       const body = monsterBody(mon.kind, mon.x, mon.y, mc.def.radius);
       if (front) {
@@ -404,7 +404,7 @@ function release(w: World, sid: string, def: SkillDef, level: number, angle: num
     } else {
       w.state.monsters.forEach((mon, id) => {
         const mc = w.mctrl.get(id);
-        if (!mc || (mc.kyNgo !== undefined && mc.kyNgo !== sid)) return;
+        if (!mc || (mc.only !== undefined && mc.only !== sid)) return;
         const body = monsterBody(mon.kind, mon.x, mon.y, mc.def.radius);
         const n =
           def.shape === "dash"
@@ -482,7 +482,7 @@ function strikeMonster(
   const mc = w.mctrl.get(id);
   const p = w.state.players.get(sid);
   if (!mon || !mc || !p) return;
-  if (mc.kyNgo !== undefined && mc.kyNgo !== sid) return; // quái kỳ ngộ của người khác: không chịu hiệu ứng / sát thương / credit (mục 121 B1)
+  if (mc.only !== undefined && mc.only !== sid) return; // quái riêng của người khác: không chịu hiệu ứng / sát thương / credit (mục 121 B1)
   if (!sk.credited) {
     sk.credited = true;
     creditMastery(w, sid, def); // trúng quái đầu tiên của lần dùng này: +1 điểm luyện (chỉ quái, không phải đối thủ thách đấu)

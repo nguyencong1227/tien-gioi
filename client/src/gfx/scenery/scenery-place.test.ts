@@ -104,7 +104,7 @@ describe("16 bản đồ THẬT x 4 bậc: sceneryViolations rỗng", () => {
   it("khoá kết quả (đổi quy tắc / bản đồ là đổi băm CÓ CHỦ Ý, không trôi im lặng; D3 của A, #2155)", () => {
     const fp = (id: string, tier: Tier) =>
       placeScenery(getMap(id)!, sampleCatalog(id), tier, npcSpotsOf(id)).fingerprint;
-    expect(fp("lac_ha", "high")).toBe("ae092684"); // đổi CÓ CHỦ Ý: Lạc Hà thành khu dân cư (mục 114); đường đất nối cổng nam (#3366)
+    expect(fp("lac_ha", "high")).toBe("279d2494"); // đổi CÓ CHỦ Ý: Lạc Hà mở rộng 160 x 160 (mục 132)
     expect(fp("kiem_trach", "high")).toBe("65df3a98"); // đổi CÓ CHỦ Ý: Tiểu Phong Quan thành khu dân cư (mục 114)
     expect(fp("bi_canh_linh_hu", "low")).toBe("3c1a183f");
   });

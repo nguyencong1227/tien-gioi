@@ -91,7 +91,9 @@ describe("WorldScene.fxSlash: bản tự làm chỉ sau công tắc", () => {
       "return this.fxSlash(m.x, m.y, m.angle, this.weaponColorFor(attacker, 0xdfe8f0));",
     );
     expect(SRC).toContain("return this.fxMonSlash(m.x, m.y, m.angle, mon?.monKind);");
-    expect(SRC).toContain("m.angle, this.time.now, meleeShift(mon?.monKind));");
+    expect(SRC).toMatch(
+      /m\.angle,\s*this\.time\.now,\s*meleeShift\(mon\?\.monKind\),\s*meleeArt\(mon\?\.monKind\),?\s*\)/,
+    );
     expect(SRC.match(/this\.fxSlash\(/g)).toHaveLength(2);
   });
 });
