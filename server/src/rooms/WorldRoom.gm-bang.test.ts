@@ -348,6 +348,9 @@ describe("bảng nút GM (client) với máy chủ GM thật", () => {
     expect(world.map.inSafe(p.x, p.y, 20)).toBe(true);
     const inTown = await say(gmCmd.spawn(monsterId, "2"));
     expect(inTown.ok, inTown.text).toBe(false);
+    expect(inTown.text, "phải từ chối vì KHU AN TOÀN (không phải vì hết chỗ đặt quái)").toContain(
+      "an toàn",
+    );
     expect(mine()).toBe(0);
 
     // Ra chỗ đất trống ngoài khu an toàn (tìm trong dữ liệu bản đồ thật) rồi gọi 2 con
