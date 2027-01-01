@@ -8,6 +8,14 @@
 
 - **Chiêu trùm rơi tại chỗ không còn lúc mất hình (M, #3552):** chiêu nổ thành vòng, vũng độc và dịch chuyển đôi khi chỉ thấy vùng báo, không thấy hình chiêu; nay luôn hiện. Sát thương và vùng trúng không đổi.
 
+### Client
+
+- **Lớp ô cắt mảnh bằng pool cho bản đồ rất lớn (B, bản thử, Refs #3724; sau cờ `?tilepool=1`, MẶC ĐỊNH TẮT, người chơi KHÔNG thấy đổi, chưa bản đồ nào dùng):** bản đồ > 192x168 ô dựng ba lớp ô bằng MỘT tilemap + MỘT tileset + 27 lớp 64x64 dùng lại (không bao giờ tạo / huỷ lớp khi chơi), nạp mảnh quanh camera rải nhiều khung (`gfx/map-pool/tile-window.ts`, `tile-pool.ts`; nối ở `WorldScene.buildTiledVisual` / `stepTilePool`). Đo Chrome + Phaser thật (`docs/DO_TILEPOOL_BAN_THU.md`): heap giữ cố định ~22 MB (cả bản đồ: 39 MB ở 288x252, 69 MB ở 384x336), dựng nhanh hơn 1,2-3,6 lần, khung đứng yên không đổi, bay ngang 440 px/giây không khung nào hở nền. Không cờ hoặc bản đồ nhỏ (mọi bản đồ hiện có): đường cũ, không đổi.
+
+### Công cụ & kiểm thử
+
+- **`server/scripts/do-tilepool.ts` (B):** đo trước / sau lớp ô cắt mảnh (đóng gói CHÍNH `TilePoolLayer` bằng esbuild, Chrome thật, CPU x1/4/6, mô phỏng bay 440 px/giây); test đơn vị `map-pool/*.test.ts` + `tile-pool-wiring.test.ts` (cờ tắt / bản đồ nhỏ giữ đường cũ), đột biến chứng minh đỏ.
+
 ## [0.7.6] — 01/01/2027
 
 Giao thức giữ nguyên **9** (`PROTOCOL_VERSION` 9 → 9, `MIN_PROTOCOL_VERSION` giữ nguyên 0; KHÔNG đổi `Dockerfile` / `docker-compose.yml` / `docker-compose.pg.yml`). Đối chiếu `git diff v0.7.5..origin/main`.
