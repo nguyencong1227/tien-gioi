@@ -31,6 +31,7 @@ import { CT_SONG_VI } from "./ct-song-vi.mjs";
 import { CT_LUU_SA } from "./ct-luu-sa.mjs";
 import { CT_GIAP_TRUNG } from "./ct-giap-trung.mjs";
 import { CT_DOC_HOA } from "./ct-doc-hoa.mjs";
+import { CT_TE_TU } from "./ct-te-tu.mjs";
 
 export const CT_RIENG = {
   ...CT_RAN,
@@ -64,4 +65,5 @@ export const CT_RIENG = {
   ...CT_LUU_SA,
   ...CT_GIAP_TRUNG,
   ...CT_DOC_HOA,
+  ...CT_TE_TU,
 };

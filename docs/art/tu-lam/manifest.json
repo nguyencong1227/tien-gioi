@@ -4928,6 +4928,81 @@
         }
       ]
     },
+    "CT-157": {
+      "doi_tuong": "Mê Hạt Tế Tư: Trấn Mộ Pháp Trượng (circleAt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-157/T.png",
+          "chu_thich": "Mê Hạt Tế Tư: Trấn Mộ Pháp Trượng (circleAt): VẼ RIÊNG: gậy chuông vàng khổng lồ cắm xuống, năm bia mộ đá trồi quanh, khe tím toả, chuông lắc dội cung vàng",
+          "co_goc": [184, 184],
+          "so_khung": 7,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-158": {
+      "doi_tuong": "Mê Hạt Tế Tư: Độc Vĩ Châm (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-158/T.png",
+          "chu_thich": "Mê Hạt Tế Tư: Độc Vĩ Châm (cone): VẼ RIÊNG: đuôi giáp lam khớp vàng đâm rồi quật ngang, rạch lưỡi liềm tím qua năm hố mọc tinh thể độc",
+          "co_goc": [164, 280],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-159": {
+      "doi_tuong": "Mê Hạt Tế Tư: Chuông Chiêu Hồn (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-159/T.png",
+          "chu_thich": "Mê Hạt Tế Tư: Chuông Chiêu Hồn (ring): VẼ RIÊNG: sóng chuông vàng gợn răng, mười một hồn mũ trùm đeo mặt nạ lao ra (vẽ nửa cỡ)",
+          "co_goc": [254, 254],
+          "so_khung": 5,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-160": {
+      "doi_tuong": "Mê Hạt Tế Tư: Vạn Hạt Triều Bái (line)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-160/T.png",
+          "chu_thich": "Mê Hạt Tế Tư: Vạn Hạt Triều Bái (line): VẼ RIÊNG: cát phập phồng rồi đàn hạt con tràn dọc đường, đuôi cong kim tím, chạy hết thì chui xuống cát (vẽ nửa cỡ)",
+          "co_goc": [252, 62],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-161": {
+      "doi_tuong": "Mê Hạt Tế Tư: Sa Giáp Hộ Thân (buff)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-161/T.png",
+          "chu_thich": "Mê Hạt Tế Tư: Sa Giáp Hộ Thân (buff): VẼ RIÊNG: bảy tấm giáp hạt lam viền vàng trồi lên quay quanh thân, vành cát cuốn dưới chân",
+          "co_goc": [120, 118],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {

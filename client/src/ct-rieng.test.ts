@@ -177,6 +177,16 @@ const CHO_BOSSES: Record<
       tich_thuy: { name: "Tích Thuỷ Hồi Sinh", shape: { t: "heal", pct: 0.1, interruptPct: 0.05 } },
     },
   },
+  me_hat_te_tu: {
+    ten: "Mê Hạt Tế Tư",
+    chieu: {
+      phap_truong: { name: "Trấn Mộ Pháp Trượng", shape: { t: "circleAt", at: "target", r: 90 } },
+      doc_vi_cham: { name: "Độc Vĩ Châm", shape: { t: "cone", r: 160, arc: (2 * Math.PI) / 3 } },
+      chuong_hon: { name: "Chuông Chiêu Hồn", shape: { t: "ring", r0: 70, r: 250 } },
+      trieu_bai: { name: "Vạn Hạt Triều Bái", shape: { t: "line", len: 460, w: 120 } },
+      sa_giap: { name: "Sa Giáp Hộ Thân", shape: { t: "buff", dmgTakenMult: 0.6, ms: 4000 } },
+    },
+  },
 };
 const chieuCua = (ma: string): Pick<BossSkill, "name" | "shape"> => {
   const v = CT_RIENG[ma]!;
@@ -407,6 +417,11 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
       "doc_hoa_tien_chuong/doc_phan",
       "doc_hoa_tien_chuong/van_cham",
       "doc_hoa_tien_chuong/tich_thuy",
+      "me_hat_te_tu/phap_truong",
+      "me_hat_te_tu/doc_vi_cham",
+      "me_hat_te_tu/chuong_hon",
+      "me_hat_te_tu/trieu_bai",
+      "me_hat_te_tu/sa_giap",
     ]);
   });
 
@@ -4072,5 +4087,83 @@ describe("Độc Hoa Tiên Chưởng (#3683): nét nhận dạng từng chiêu",
     const hoa = (k: number) => dem(khung("CT-156", k), hong);
     expect(hoa(0)).toBe(0);
     expect(hoa(3)).toBeGreaterThan(hoa(1) * 1.2);
+  });
+});
+
+describe("Mê Hạt Tế Tư (#3683): nét nhận dạng từng chiêu", () => {
+  const vang = mau(0xfff4b0, 0xffc838, 0xc8801c);
+  const lam = mau(0xd8ecff, 0x8cb8e8, 0x4c7cc4, 0x28488c);
+  const da = mau(0xb8b0c0, 0x807890, 0x504860);
+
+  it("CT-157 Pháp Trượng: gậy vàng cắm giữa, bia mộ trồi cao dần ở đủ bốn góc", () => {
+    for (const k of [0, 1]) expect(dem(khung("CT-157", k), da)).toBe(0);
+    expect(dem(khung("CT-157", 3), da)).toBeGreaterThan(dem(khung("CT-157", 2), da) * 1.5);
+    const P = loc(khung("CT-157", 3), da);
+    for (const sx of [-1, 1])
+      for (const sy of [-1, 1])
+        expect(P.filter(([x, y]) => (x - 92) * sx > 25 && (y - 92) * sy > 0).length).toBeGreaterThan(80); // prettier-ignore
+    // móc gậy và chuông ở phía trên, lệch phải so với thân gậy
+    const moc = loc(khung("CT-157", 2), (c, a, x, y) => y < 50 && vang(c, a, x, y));
+    expect(moc.length).toBeGreaterThan(300);
+    expect(tb(moc.map(([x]) => x))).toBeGreaterThan(95);
+  });
+
+  it("CT-158 Độc Vĩ Châm: đuôi lam đâm phía trên rồi quật xuống dưới, tinh thể độc ở lại", () => {
+    // 250 điểm giáp xa gốc nhất = các đốt sát ngòi, nằm phía nào so với trục đòn
+    const r = ([x, y]: [number, number]) => Math.hypot(x - 3, y - 140);
+    const phia = (k: number) =>
+      tb(
+        loc(khung("CT-158", k), lam)
+          .sort((a, b) => r(b) - r(a))
+          .slice(0, 250)
+          .map(([, y]) => y - 140),
+      );
+    expect(phia(1)).toBeLessThan(-8);
+    expect(phia(2)).toBeGreaterThan(20);
+    for (const k of [3, 4]) expect(dem(khung("CT-158", k), lam)).toBe(0);
+    const tim = (k: number) => dem(khung("CT-158", k), mau(0xf8e0ff, 0xc878ff, 0x8434d8));
+    expect(tim(2)).toBeGreaterThan(tim(1) * 1.3);
+  });
+
+  it("CT-159 Chiêu Hồn: lòng vành trống, mười một mặt nạ trắng trôi ra xa dần", () => {
+    for (const f of moi("CT-159"))
+      expect(dem(f, (_c, _a, x, y) => Math.hypot(x + 0.5 - 127, y + 0.5 - 127) < 35)).toBe(0);
+    const trang: Loc = ([r, g, b], a) => a > 0 && r === 0xff && g === 0xf8 && b === 0xe8;
+    /** Gom điểm mặt nạ thành cụm: mỗi cụm một hồn. */
+    const cum = (k: number) => {
+      const C: [number, number][] = [];
+      for (const p of loc(khung("CT-159", k), trang))
+        if (!C.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 11)) C.push(p);
+      return C;
+    };
+    expect(cum(0)).toEqual([]);
+    const xa = (k: number) => tb(cum(k).map(xaTam(127)));
+    for (const k of [1, 2, 3, 4]) expect(cum(k).length, `khung ${k}`).toBe(11);
+    expect(xa(2)).toBeGreaterThan(xa(1) + 8);
+    expect(xa(4)).toBeGreaterThan(xa(2) + 3);
+  });
+
+  it("CT-160 Triều Bái: đàn hạt con rải suốt đường lúc nổ, chạy tới trước rồi thưa dần", () => {
+    const giap = (k: number) => loc(khung("CT-160", k), lam);
+    for (let i = 0; i < 5; i++)
+      expect(giap(2).filter(([x]) => Math.floor((x - 10) / 47) === i).length).toBeGreaterThan(60);
+    // khớp khung sau với khung trước dời `d` px: khớp nhất khi dời đúng bước chạy
+    const o = (k: number) => new Set(giap(k).map(([x, y]) => x * 100 + y));
+    const [a, b] = [o(2), o(3)];
+    const khop = (d: number) => [...a].filter((q) => b.has(q + d * 100)).length;
+    const tot = Array.from({ length: 41 }, (_, i) => i - 20).sort((p, q) => khop(q) - khop(p))[0]!;
+    expect(tot).toBeGreaterThan(12);
+    const dam = (k: number) =>
+      dem(khung("CT-160", k), ([r, g, b2], al) => al > 0 && b2 > r + 30 && b2 > g + 10);
+    for (const k of [4, 5, 6]) expect(dam(k + 1), `khung ${k + 1}`).toBeLessThan(dam(k));
+  });
+
+  it("CT-161 Sa Giáp: bảy tấm giáp trồi lên rồi quay quanh thân, chừa phần đầu trùm", () => {
+    lapKin("CT-161");
+    const cao = (k: number) => tb(loc(khung("CT-161", k), lam).map(([, y]) => y));
+    expect(cao(1)).toBeLessThan(cao(0) - 5);
+    expect(cao(2)).toBeLessThan(cao(1) - 2);
+    for (const k of [2, 3, 4, 5])
+      expect(dem(khung("CT-161", k), (_c, a, x, y) => a > 160 && Math.abs(x - 60) < 20 && y < 24)).toBeLessThan(20); // prettier-ignore
   });
 });
