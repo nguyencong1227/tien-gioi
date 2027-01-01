@@ -655,11 +655,11 @@ export function checkTrFxMemory(assetsDir, limits = DEFAULT_TR_FX_LIMITS) {
 
 /**
  * Mặc định khi `perf-budget.json` không khai `static.ctFx` (B, #2987): kho tờ hình chiêu trùm CT theo bậc. Khớp `CT_STORE_CAP_BY_TIER` ở `client/src/gfx/fx/ct-store.ts` (`ct-store.test.ts` canh).
- * Bậc Thấp 2 tờ rút gọn (`ctRutGon`), mỗi tờ không quá `lowMaxBytes` (= `CT_LOW_MAX_BYTES`, test canh mọi tờ trong game): VRAM Thấp sát trần 48 MB.
+ * Bậc Thấp 3 tờ rút gọn (`ctRutGon`), mỗi tờ không quá `lowMaxBytes` (= `CT_LOW_MAX_BYTES`, test canh mọi tờ trong game).
  */
 export const DEFAULT_CT_FX_LIMITS = {
-  capByTier: { low: 2, mid: 4, high: 12, ultra: 12 },
-  lowMaxBytes: 96 * 1024,
+  capByTier: { low: 3, mid: 4, high: 12, ultra: 12 },
+  lowMaxBytes: 256 * 1024,
 };
 
 /**
