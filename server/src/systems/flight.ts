@@ -79,7 +79,7 @@ export function onFly(w: World, sid: string, raw: unknown): void {
   if (!w.flight || !r) return;
   const { p, c } = r;
   if (isFlyAsk(raw)) {
-    // chỉ trả lời người bay được (cờ `gm`: tài khoản GM); hỏi không tính là dùng tính năng
+    // `ready` chỉ xét cờ và quyền GM (`gm`), KHÔNG xét cảnh giới: client tự so `Player.realm` nên đột phá xong là có nút ngay. Hỏi không tính là dùng tính năng
     if (!w.flight.gmOnly || isGmAccount(w, c)) w.events.fly(sid, { kind: "ready" });
     return;
   }
