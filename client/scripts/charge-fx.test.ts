@@ -386,10 +386,10 @@ describe("ChargeLayer", () => {
         l.play(kind, { x: 0, y: 0, angle: goc, len: 280 }, null, 0, body);
         const cho = (t: string) => made.filter((o) => o.Visible[0] && o.Texture[0] === t).map((o) => o.Position[0] * c + o.Position[1] * s); // prettier-ignore
         const bu = Math.abs(s) * (id === "song" ? 6 : 3); // độ lệch dọc màn hình của mảnh
-        for (const d of [0, 60, 140, 265]) {
+        for (const d of [-30, 0, 60, 140, 275]) {
           [body.x, body.y] = [d * c, d * s];
           l.update(100);
-          expect(Math.abs(cho(`lao:${id}`)[0]! - Math.min(280, d + truoc)), `${id} ${goc} ${d}`).toBeLessThanOrEqual(bu + 1e-6); // prettier-ignore
+          expect(Math.abs(cho(`lao:${id}`)[0]! - Math.max(0, Math.min(280, d + truoc))), `${id} ${goc} ${d}`).toBeLessThanOrEqual(bu + 1e-6); // prettier-ignore
         }
         const dat = id === "xoay" ? "lao:nuoc" : "lao:bang";
         const truocKhi = cho(dat);
