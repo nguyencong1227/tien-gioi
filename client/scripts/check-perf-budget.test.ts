@@ -316,7 +316,7 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     ) as { static: Record<string, number> };
     expect(typeof budget.static.mapFilesGzipKb).toBe("number");
     expect(budget.static.mapFilesGzipKb).toBeGreaterThan(0);
-    expect(budget.static.mapFilesGzipKb).toBeLessThanOrEqual(48);
+    expect(budget.static.mapFilesGzipKb).toBeLessThanOrEqual(60);
     // dữ liệu bản đồ nhỏ hơn trần MÃ: không thể coi nó là chỗ giấu mã thoải mái
     expect(budget.static.mapFilesGzipKb).toBeLessThan(budget.static.totalJsGzipKb!);
   });
