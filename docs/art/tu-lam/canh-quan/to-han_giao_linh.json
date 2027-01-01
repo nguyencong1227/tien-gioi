@@ -1,10 +1,10 @@
 {
   "mapId": "han_giao_linh",
   "w": 396,
-  "h": 302,
+  "h": 318,
   "offsetY": 504,
   "dai": {
-    "tu": 176,
+    "tu": 192,
     "den": 252,
     "h": 126
   },
@@ -571,7 +571,7 @@
     },
     "han_giao_linh.canh.bia_luat#0": {
       "x": 2,
-      "y": 178,
+      "y": 194,
       "w": 40,
       "h": 66,
       "ax": 20,
@@ -579,7 +579,7 @@
     },
     "han_giao_linh.cay.tung_vay_co_thu#0": {
       "x": 44,
-      "y": 178,
+      "y": 194,
       "w": 64,
       "h": 64,
       "ax": 32,
@@ -587,7 +587,7 @@
     },
     "han_giao_linh.cay.tung_vay_co_thu#1": {
       "x": 110,
-      "y": 178,
+      "y": 194,
       "w": 64,
       "h": 64,
       "ax": 32,
@@ -595,7 +595,7 @@
     },
     "han_giao_linh.cay.tung_vay_co_thu#2": {
       "x": 176,
-      "y": 178,
+      "y": 194,
       "w": 64,
       "h": 64,
       "ax": 32,
@@ -603,7 +603,7 @@
     },
     "han_giao_linh.cay.tung_vay_co_thu#3": {
       "x": 242,
-      "y": 178,
+      "y": 194,
       "w": 64,
       "h": 64,
       "ax": 32,
@@ -611,7 +611,7 @@
     },
     "han_giao_linh.canh.mo_neo#0": {
       "x": 308,
-      "y": 178,
+      "y": 194,
       "w": 46,
       "h": 60,
       "ax": 23,
@@ -619,7 +619,7 @@
     },
     "han_giao_linh.canh.mo_neo#1": {
       "x": 308,
-      "y": 240,
+      "y": 256,
       "w": 46,
       "h": 60,
       "ax": 23,
@@ -627,7 +627,7 @@
     },
     "han_giao_linh.canh.dan_canh#0": {
       "x": 44,
-      "y": 244,
+      "y": 260,
       "w": 42,
       "h": 54,
       "ax": 21,
@@ -635,7 +635,7 @@
     },
     "han_giao_linh.cay.lieu_bang#0": {
       "x": 356,
-      "y": 178,
+      "y": 194,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -643,7 +643,7 @@
     },
     "han_giao_linh.cay.lieu_bang#1": {
       "x": 356,
-      "y": 228,
+      "y": 244,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -651,7 +651,7 @@
     },
     "han_giao_linh.cay.lieu_bang#2": {
       "x": 88,
-      "y": 244,
+      "y": 260,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -659,7 +659,7 @@
     },
     "han_giao_linh.cay.lieu_bang#3": {
       "x": 122,
-      "y": 244,
+      "y": 260,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -667,7 +667,7 @@
     },
     "han_giao_linh.cay.san_ho_da#0": {
       "x": 156,
-      "y": 244,
+      "y": 260,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -675,7 +675,7 @@
     },
     "han_giao_linh.cay.san_ho_da#1": {
       "x": 190,
-      "y": 244,
+      "y": 260,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -683,7 +683,7 @@
     },
     "han_giao_linh.cay.san_ho_da#2": {
       "x": 224,
-      "y": 244,
+      "y": 260,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -691,7 +691,7 @@
     },
     "han_giao_linh.cay.san_ho_da#3": {
       "x": 258,
-      "y": 244,
+      "y": 260,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -699,7 +699,7 @@
     },
     "han_giao_linh.cay.san_ho_da#4": {
       "x": 2,
-      "y": 246,
+      "y": 262,
       "w": 32,
       "h": 48,
       "ax": 16,
@@ -887,15 +887,33 @@
         }
       ]
     },
-    "han_giao_linh.cay.san_ho_non#0": {
+    "han_giao_linh.canh.da_tang_vay#3": {
       "x": 172,
       "y": 124,
       "w": 32,
       "h": 32,
       "ax": 16,
-      "ay": 32
+      "ay": 32,
+      "cells": [
+        {
+          "col": 2,
+          "row": 31
+        },
+        {
+          "col": 3,
+          "row": 31
+        },
+        {
+          "col": 4,
+          "row": 31
+        },
+        {
+          "col": 5,
+          "row": 31
+        }
+      ]
     },
-    "han_giao_linh.cay.san_ho_non#1": {
+    "han_giao_linh.cay.san_ho_non#0": {
       "x": 206,
       "y": 124,
       "w": 32,
@@ -903,7 +921,7 @@
       "ax": 16,
       "ay": 32
     },
-    "han_giao_linh.cay.san_ho_non#2": {
+    "han_giao_linh.cay.san_ho_non#1": {
       "x": 240,
       "y": 124,
       "w": 32,
@@ -911,7 +929,7 @@
       "ax": 16,
       "ay": 32
     },
-    "han_giao_linh.cay.san_ho_non#3": {
+    "han_giao_linh.cay.san_ho_non#2": {
       "x": 274,
       "y": 124,
       "w": 32,
@@ -919,7 +937,7 @@
       "ax": 16,
       "ay": 32
     },
-    "han_giao_linh.cay.san_ho_non#4": {
+    "han_giao_linh.cay.san_ho_non#3": {
       "x": 308,
       "y": 124,
       "w": 32,
@@ -927,9 +945,17 @@
       "ax": 16,
       "ay": 32
     },
-    "han_giao_linh.cay.san_ho_non#5": {
+    "han_giao_linh.cay.san_ho_non#4": {
       "x": 342,
       "y": 124,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "han_giao_linh.cay.san_ho_non#5": {
+      "x": 70,
+      "y": 158,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -944,11 +970,11 @@
       "ay": 32,
       "cells": [
         {
-          "col": 8,
+          "col": 12,
           "row": 31
         },
         {
-          "col": 9,
+          "col": 13,
           "row": 31
         }
       ]
@@ -962,54 +988,18 @@
       "ay": 32,
       "cells": [
         {
-          "col": 10,
+          "col": 14,
           "row": 31
         },
         {
-          "col": 11,
+          "col": 15,
           "row": 31
         }
       ]
     },
     "han_giao_linh.canh.da_dai_vay#0": {
       "x": 356,
-      "y": 278,
-      "w": 32,
-      "h": 16,
-      "ax": 16,
-      "ay": 16,
-      "cells": [
-        {
-          "col": 2,
-          "row": 31
-        },
-        {
-          "col": 3,
-          "row": 31
-        }
-      ]
-    },
-    "han_giao_linh.canh.da_dai_vay#1": {
-      "x": 70,
-      "y": 158,
-      "w": 32,
-      "h": 16,
-      "ax": 16,
-      "ay": 16,
-      "cells": [
-        {
-          "col": 4,
-          "row": 31
-        },
-        {
-          "col": 5,
-          "row": 31
-        }
-      ]
-    },
-    "han_giao_linh.canh.da_dai_vay#2": {
-      "x": 104,
-      "y": 158,
+      "y": 294,
       "w": 32,
       "h": 16,
       "ax": 16,
@@ -1021,6 +1011,42 @@
         },
         {
           "col": 7,
+          "row": 31
+        }
+      ]
+    },
+    "han_giao_linh.canh.da_dai_vay#1": {
+      "x": 104,
+      "y": 158,
+      "w": 32,
+      "h": 16,
+      "ax": 16,
+      "ay": 16,
+      "cells": [
+        {
+          "col": 8,
+          "row": 31
+        },
+        {
+          "col": 9,
+          "row": 31
+        }
+      ]
+    },
+    "han_giao_linh.canh.da_dai_vay#2": {
+      "x": 138,
+      "y": 158,
+      "w": 32,
+      "h": 16,
+      "ax": 16,
+      "ay": 16,
+      "cells": [
+        {
+          "col": 10,
+          "row": 31
+        },
+        {
+          "col": 11,
           "row": 31
         }
       ]
@@ -1154,7 +1180,8 @@
     "han_giao_linh.canh.da_tang_vay": [
       "han_giao_linh.canh.da_tang_vay#0",
       "han_giao_linh.canh.da_tang_vay#1",
-      "han_giao_linh.canh.da_tang_vay#2"
+      "han_giao_linh.canh.da_tang_vay#2",
+      "han_giao_linh.canh.da_tang_vay#3"
     ],
     "han_giao_linh.canh.da_dai_vay": [
       "han_giao_linh.canh.da_dai_vay#0",
@@ -1194,7 +1221,7 @@
     "han_giao_linh.canh.da_vay": 4,
     "han_giao_linh.canh.da_vay_lam": 4,
     "han_giao_linh.canh.da_vun": 3,
-    "han_giao_linh.canh.da_tang_vay": 3,
+    "han_giao_linh.canh.da_tang_vay": 4,
     "han_giao_linh.canh.da_dai_vay": 3,
     "han_giao_linh.canh.tru_bang": 2,
     "han_giao_linh.canh.mo_neo": 2,
@@ -1202,5 +1229,5 @@
     "han_giao_linh.canh.dan_canh": 1
   },
   "tall": "han_giao_linh.tham.o_co_cao",
-  "colors": 96
+  "colors": 95
 }

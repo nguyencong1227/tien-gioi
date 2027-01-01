@@ -219,14 +219,6 @@
       "ay": 64
     },
     "han_giao_linh_cay_san_ho_non_0": {
-      "x": 172,
-      "y": 628,
-      "w": 32,
-      "h": 32,
-      "ax": 16,
-      "ay": 32
-    },
-    "han_giao_linh_cay_san_ho_non_1": {
       "x": 206,
       "y": 628,
       "w": 32,
@@ -234,7 +226,7 @@
       "ax": 16,
       "ay": 32
     },
-    "han_giao_linh_cay_san_ho_non_2": {
+    "han_giao_linh_cay_san_ho_non_1": {
       "x": 240,
       "y": 628,
       "w": 32,
@@ -242,7 +234,7 @@
       "ax": 16,
       "ay": 32
     },
-    "han_giao_linh_cay_san_ho_non_3": {
+    "han_giao_linh_cay_san_ho_non_2": {
       "x": 274,
       "y": 628,
       "w": 32,
@@ -250,7 +242,7 @@
       "ax": 16,
       "ay": 32
     },
-    "han_giao_linh_cay_san_ho_non_4": {
+    "han_giao_linh_cay_san_ho_non_3": {
       "x": 308,
       "y": 628,
       "w": 32,
@@ -258,9 +250,17 @@
       "ax": 16,
       "ay": 32
     },
-    "han_giao_linh_cay_san_ho_non_5": {
+    "han_giao_linh_cay_san_ho_non_4": {
       "x": 342,
       "y": 628,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "han_giao_linh_cay_san_ho_non_5": {
+      "x": 70,
+      "y": 662,
       "w": 32,
       "h": 32,
       "ax": 16,
@@ -708,6 +708,20 @@
         683
       ]
     },
+    "han_giao_linh_canh_da_tang_vay_3": {
+      "x": 172,
+      "y": 628,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32,
+      "cells": [
+        684,
+        685,
+        686,
+        687
+      ]
+    },
     "han_giao_linh_canh_da_dai_vay_0": {
       "x": 356,
       "y": 354,
@@ -716,23 +730,11 @@
       "ax": 16,
       "ay": 16,
       "cells": [
-        684,
-        685
+        688,
+        689
       ]
     },
     "han_giao_linh_canh_da_dai_vay_1": {
-      "x": 70,
-      "y": 662,
-      "w": 32,
-      "h": 16,
-      "ax": 16,
-      "ay": 16,
-      "cells": [
-        686,
-        687
-      ]
-    },
-    "han_giao_linh_canh_da_dai_vay_2": {
       "x": 104,
       "y": 662,
       "w": 32,
@@ -740,8 +742,20 @@
       "ax": 16,
       "ay": 16,
       "cells": [
-        688,
-        689
+        690,
+        691
+      ]
+    },
+    "han_giao_linh_canh_da_dai_vay_2": {
+      "x": 138,
+      "y": 662,
+      "w": 32,
+      "h": 16,
+      "ax": 16,
+      "ay": 16,
+      "cells": [
+        692,
+        693
       ]
     },
     "han_giao_linh_canh_tru_bang_0": {
@@ -752,8 +766,8 @@
       "ax": 8,
       "ay": 32,
       "cells": [
-        690,
-        691
+        694,
+        695
       ]
     },
     "han_giao_linh_canh_tru_bang_1": {
@@ -764,8 +778,8 @@
       "ax": 8,
       "ay": 32,
       "cells": [
-        692,
-        693
+        696,
+        697
       ]
     },
     "han_giao_linh_canh_mo_neo_0": {
@@ -1199,14 +1213,15 @@
       "frames": [
         "han_giao_linh_canh_da_tang_vay_0",
         "han_giao_linh_canh_da_tang_vay_1",
-        "han_giao_linh_canh_da_tang_vay_2"
+        "han_giao_linh_canh_da_tang_vay_2",
+        "han_giao_linh_canh_da_tang_vay_3"
       ],
       "density": "day",
       "grows": [
         "co"
       ],
       "priority": 1,
-      "shapes": 3
+      "shapes": 4
     },
     {
       "id": "han_giao_linh.canh.da_dai_vay",

@@ -1381,13 +1381,13 @@
       "files": [
         {
           "path": "map-han_giao_linh/scenery.json",
-          "bytes": 26031,
-          "sha256": "62a16239907abdf8400dc3b10156699537fa9990dd0b5bb4a122cdd480390326"
+          "bytes": 26294,
+          "sha256": "7e4d533d166ca94a7b71c1e30ff5f614699e21a2eff96d826368a80a6b34c6aa"
         },
         {
           "path": "map-han_giao_linh/tileset_world.png",
-          "bytes": 32589,
-          "sha256": "95409b2fd439efe5d919f0d3e1cc7f62c2b9bc355570559aa8a929e964f8fc2e"
+          "bytes": 33906,
+          "sha256": "d4757d0825029f9dea73a26709e71d1e9d75a0dc6cbb7e51534af2a2f6d6e110"
         },
         {
           "path": "map-han_giao_linh/visual.json",
@@ -1395,7 +1395,7 @@
           "sha256": "17903b2e1e49381cbeebbe7da01460041f504069dd24a63678d38dff1f036f33"
         }
       ],
-      "bytes": 347697
+      "bytes": 349277
     },
     {
       "id": "map:han_mai_lu",
