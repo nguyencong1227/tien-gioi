@@ -1,6 +1,8 @@
 import {
   KY_NGO_COIN_DAY_CAP,
   KY_NGO_EVENTS,
+  KY_NGO_WEAKEN_MS_MAX,
+  MONSTER_BY_ID,
   DOAT_XA_EVENTS,
   MONSTER_REALM,
   SKILL_BY_ID,
@@ -13,6 +15,7 @@ import { cast, chainTargets } from "./cast";
 import { chargerStep } from "./charge";
 import { dealMonsterDamage, hurtPlayer } from "./combat";
 import { tickMonsters } from "./monsters";
+import { placeMonster } from "./monster-place";
 import { fireBolts, tickPBolts } from "./pbolt";
 import { applyRebirth, beginLimbo } from "./reincarnation";
 import { slamStep } from "./slam";
@@ -22,6 +25,7 @@ import {
   KY_NGO_GAP_MS,
   KY_NGO_OFFER_MS,
   KY_NGO_RETRY_MS,
+  KY_NGO_WEAKEN_DMG_PCT,
   kyNgoLeave,
   onKyNgoChoose,
   sanitizeKyNgo,
@@ -130,7 +134,6 @@ describe("kỳ ngộ: chọn và hỏi", () => {
       event({
         choices: [{ id: "d", label: "Đánh", fight: { monsterId: "thanh_xa" }, ok: fail, fail }],
       }),
-      event({ choices: [{ id: "w", label: "W", ok: { log: "x", weakenMs: 1 } }] }),
       event({ choices: [{ id: "t", label: "T", ok: { log: "x", stat: { daoTam: 1 } } }] }),
     ];
     for (const e of unsupported) expect(supported(e)).toBe(false);
@@ -527,14 +530,11 @@ describe("kỳ ngộ: hồ sơ và cờ", () => {
 });
 
 describe("kỳ ngộ: dữ liệu thật luôn giải quyết được (review C #3470)", () => {
-  // `supported()` sai (trùm / weakenMs / stat / fight trong trấn) thì sự kiện bị bỏ yên — không bao giờ xuất hiện.
+  // `supported()` sai (trùm / stat / fight trong trấn) thì sự kiện bị bỏ yên — không bao giờ xuất hiện.
   // minRealm 0 cho phép gặp kỳ ngộ ngay Luyện Khí tầng 1; quái fight bậc CAO HƠN minRealm thì người đủ minRealm chưa đánh thắng.
   it("mọi sự kiện: supported(), minRealm>=1, quái fight KHÔNG trùm và bậc <= minRealm", () => {
     for (const e of KY_NGO_EVENTS) {
-      expect(
-        supported(e),
-        `${e.id}: không supported (trùm / weakenMs / stat / fight trong trấn)`,
-      ).toBe(true);
+      expect(supported(e), `${e.id}: không supported (trùm / stat / fight trong trấn)`).toBe(true);
       expect(e.minRealm, `${e.id}: minRealm phải >= 1`).toBeGreaterThanOrEqual(1);
       for (const c of e.choices) {
         if (!c.fight) continue;
@@ -642,7 +642,7 @@ describe("đoạt xá: thần thức / đạo tâm (#3408)", () => {
 
 describe("đoạt xá: dữ liệu thật luôn giải quyết được (#3518, review A)", () => {
   // Cờ DOAT_XA bật thì chỉ số thức hải mới có, nên kiểm `supported(e, true)` (stats=true).
-  // `supported()` sai (trùm / weakenMs / stat khi tắt cờ / fight trong trấn) thì sự kiện KHÔNG bao giờ xuất hiện.
+  // `supported()` sai (trùm / stat khi tắt cờ / fight trong trấn) thì sự kiện KHÔNG bao giờ xuất hiện.
   it("mọi sự kiện DX: supported(e, true), minRealm>=1, quái fight KHÔNG trùm và bậc <= minRealm", () => {
     for (const e of DOAT_XA_EVENTS) {
       expect(
@@ -665,5 +665,60 @@ describe("đoạt xá: dữ liệu thật luôn giải quyết được (#3518, 
         }
       }
     }
+  });
+});
+
+describe("kỳ ngộ: suy yếu (weakenMs)", () => {
+  const weak = (ms: number) =>
+    event({ choices: [{ id: "w", label: "W", ok: { log: "x", weakenMs: ms } }] });
+  /** Sát thương thật quái nhận từ một đòn 100 của `sid`. */
+  function hit(s: ReturnType<typeof setup>, sid = "s"): number {
+    const id = placeMonster(s.w, MONSTER_BY_ID.lang!, s.p.x + 40, s.p.y);
+    const mon = s.w.state.monsters.get(id)!;
+    mon.hp = 1000;
+    dealMonsterDamage(s.w, id, mon, sid, 100, false);
+    s.w.state.monsters.delete(id);
+    s.w.mctrl.delete(id);
+    return 1000 - mon.hp;
+  }
+  function wounded(ms = 5 * 60_000) {
+    const s = setup([weak(ms)]);
+    s.due();
+    onKyNgoChoose(s.w, "s", { eventId: "thu", choiceId: "w" });
+    return s;
+  }
+
+  it("giảm sát thương lên quái của đúng người đó, hết hạn theo thời gian chơi thì thôi", () => {
+    const s = wounded();
+    addPlayer(s.w, "o");
+    expect(hit(s)).toBe(100 - KY_NGO_WEAKEN_DMG_PCT);
+    expect(hit(s, "o")).toBe(100);
+    s.w.now += 60 * 60_000; // giờ thật trôi không tính
+    expect(hit(s)).toBe(100 - KY_NGO_WEAKEN_DMG_PCT);
+    s.c.life.playMs += 5 * 60_000;
+    expect(hit(s)).toBe(100);
+    s.tick();
+    expect(s.c.save.kyNgo?.weakUntil).toBeUndefined();
+  });
+
+  it("đăng nhập lại vẫn còn; kiếp mới thì hết", () => {
+    const s = wounded();
+    s.c.kyNgo = undefined;
+    s.tick();
+    expect(hit(s)).toBe(100 - KY_NGO_WEAKEN_DMG_PCT);
+    s.c.lifeId = "kiep-khac";
+    expect(hit(s)).toBe(100);
+    s.tick();
+    expect(s.c.save.kyNgo?.weakUntil).toBeUndefined();
+  });
+
+  it("dữ liệu vượt trần và mốc rác trong hồ sơ đều bị kẹp", () => {
+    const s = wounded(24 * 60 * 60_000);
+    expect(s.c.save.kyNgo!.weakUntil).toBe(s.c.life.playMs + KY_NGO_WEAKEN_MS_MAX);
+    expect(sanitizeKyNgo({ life: "a", weakUntil: 1e15 }, "a", 1000).weakUntil).toBe(
+      1000 + KY_NGO_WEAKEN_MS_MAX,
+    );
+    for (const bad of [-5, NaN, "9", 1000])
+      expect(sanitizeKyNgo({ life: "a", weakUntil: bad }, "a", 1000).weakUntil).toBeUndefined();
   });
 });
