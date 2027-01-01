@@ -52,7 +52,7 @@ function datNoi(s, trong, sau, troi, dat, suon) {
   }
 }
 /** Trụ tròn: từ hàng `y0` tới `y1`, nửa rộng `r0` -> `r1`; `to(u, v, x, y)` với u = -1..1, v = 0..1. */
-function tru(t, cx, y0, y1, r0, r1, to, cong = 0.28) {
+export function tru(t, cx, y0, y1, r0, r1, to, cong = 0.28) {
   const R = max(r0, r1);
   for (let x = floor(cx - R); x <= cx + R; x++)
     for (let y = floor(y0); y <= y1 + R * cong; y++) {
@@ -67,7 +67,7 @@ function tru(t, cx, y0, y1, r0, r1, to, cong = 0.28) {
     }
 }
 /** Vòm: nửa bầu dục, đáy cong ra trước. */
-function vom(t, cx, day, rx, ry, to) {
+export function vom(t, cx, day, rx, ry, to) {
   for (let y = floor(day - ry); y <= day + rx * 0.28; y++)
     for (let x = floor(cx - rx); x <= cx + rx; x++) {
       const u = (x + 0.5 - cx) / rx;
@@ -79,7 +79,7 @@ function vom(t, cx, day, rx, ry, to) {
     }
 }
 /** Vòng lơ lửng: bầu dục dày `day`, `nua` = -1 chỉ nửa sau, 1 nửa trước, 0 cả hai. */
-function vong(v, cx, cy, rx, ry, day, R, nua = 0, xoay = 0) {
+export function vong(v, cx, cy, rx, ry, day, R, nua = 0, xoay = 0) {
   phan(v, (t) => {
     const n = round((rx + ry) * 5);
     for (let i = 0; i < n; i++) {
@@ -91,16 +91,16 @@ function vong(v, cx, cy, rx, ry, day, R, nua = 0, xoay = 0) {
     }
   });
 }
-const sangTru = (u) => 0.74 - u * 0.3 - max(0, abs(u) - 0.7) * 0.7;
+export const sangTru = (u) => 0.74 - u * 0.3 - max(0, abs(u) - 0.7) * 0.7;
 
 // ------------------------------------------------------------------ BẢN 1: ĐẢO NGỌC TRÊN BIỂN MÂY
-const NGOC = [0x6c86a4, 0x94b0c4, 0xbcd4dc, 0xdcecec, 0xf6fcf8];
-const VANG = [0x7c5020, 0xb07c30, 0xe0b048, 0xf8dc7c, 0xfff6c8];
-const THIEN = [0x2c7c9c, 0x4cacc4, 0x84dce0, 0xc8f8f0, 0xffffff];
-const DAO = [0x6c4484, 0x9860a8, 0xc888c8, 0xe8b0dc, 0xfcdcf0];
+export const NGOC = [0x6c86a4, 0x94b0c4, 0xbcd4dc, 0xdcecec, 0xf6fcf8];
+export const VANG = [0x7c5020, 0xb07c30, 0xe0b048, 0xf8dc7c, 0xfff6c8];
+export const THIEN = [0x2c7c9c, 0x4cacc4, 0x84dce0, 0xc8f8f0, 0xffffff];
+export const DAO = [0x6c4484, 0x9860a8, 0xc888c8, 0xe8b0dc, 0xfcdcf0];
 
 /** Bảo tháp ngọc: bốn thân tròn thu dần, khe hở giữa các tầng có vòng vàng lơ lửng. */
-function thapNgoc() {
+export function thapNgoc() {
   const v = new Tranh(96, 148);
   const X = 48;
   const tang = [[118, 138, 21, 25], [92, 109, 16, 19], [69, 84, 12, 14.5], [49, 61, 8.5, 10.5]]; // prettier-ignore
@@ -131,7 +131,7 @@ function thapNgoc() {
   return v.s;
 }
 /** Điện vòm: vòm ngọc lớn kẹp hai vòm nhỏ, hàng cột tròn, không mái ngói. */
-function dienVom() {
+export function dienVom() {
   const v = new Tranh(136, 96);
   const mot = (cx, day, rx, ry, cao) =>
     phan(v, (t) => {
@@ -167,7 +167,7 @@ function dienVom() {
   return v.s;
 }
 /** Cổng vòng: vòng ngọc đứng lơ lửng, lòng như mặt nước. */
-function congVong() {
+export function congVong() {
   const v = new Tranh(64, 72);
   for (let y = 4; y < 60; y++) for (let x = 6; x < 58; x++) { const r = hypot(x + 0.5 - 32, y + 0.5 - 32); if (r < 23) v.px(x, y, THIEN[sin(r * 0.9 + atan2(y - 32, x - 32) * 2) > 0.3 ? 3 : 2]); } // prettier-ignore
   phan(v, (t) => {
@@ -184,7 +184,7 @@ function congVong() {
   return v.s;
 }
 /** Cây mây: thân ngọc trắng, tán hồng tím cuộn tròn như mây. */
-function cayMay(d) {
+export function cayMay(d) {
   const v = new Tranh(64, 72);
   phan(v, (t) => t.khoi([[32, 68, 4.4, 30, 50, 2.6], [30, 50, 2.6, 18, 36, 1.6], [30, 52, 2.4, 44, 34, 1.6], [31, 50, 2, 32, 30, 1.4]], (_x, _y, s) => tong(NGOC, s * 1.05), { dinh: 1, day: 4 })); // prettier-ignore
   const C = d ? [[46, 30, 14, 9], [17, 33, 14, 9], [32, 18, 17, 11]] : [[16, 28, 13, 9], [47, 33, 14, 9], [30, 17, 18, 12]]; // prettier-ignore
@@ -207,7 +207,7 @@ function may(s, x0, y0, r, mau, hat) {
   }
 }
 
-function banMay() {
+export function banMay() {
   const troi = new Surface(RONG, CAO);
   for (let y = 0; y < CAO; y++) for (let x = 0; x < RONG; x++) { const k = floor((y / CAO) * 9 + bam(x, y) * 0.7) / 9; troi.set(x, y, k < 0.5 ? tron(0x6cb4e0, 0xa8dcec, k * 2) : tron(0xa8dcec, 0xfce4d0, k * 2 - 1)); } // prettier-ignore
   for (let i = 0; i < 44; i++) {
