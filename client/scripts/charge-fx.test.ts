@@ -146,7 +146,7 @@ it("loài có hình lao: đúng quái THƯỜNG mà máy chủ cho lao, mỗi lo
   expect(BITE_ART_LOW.pick).toEqual(tap.thap);
 });
 
-it("mảnh của từng họ: khung nào cũng có hình, không bị xén ở mép ô (rãnh của mãng cố ý chạm hai đầu để nối nhau)", () => {
+it("mảnh của từng họ: khung nào cũng có hình, không bị xén ở mép ô", () => {
   const to = toLao() as Record<string, { w: number; h: number; data: Uint8Array }>;
   for (const h of HO)
     for (const [id, m] of Object.entries(LAO_HO[h].manh as Record<string, any>)) {
@@ -157,7 +157,7 @@ it("mảnh của từng họ: khung nào cũng có hình, không bị xén ở m
           for (let x = 0; x < m.w; x++) {
             if (!s.data[(y * s.w + k * m.w + x) * 4 + 3]) continue;
             day++;
-            const mep = y === 0 || y === m.h - 1 || (id !== "ranh" && (x === 0 || x === m.w - 1));
+            const mep = y === 0 || y === m.h - 1 || x === 0 || x === m.w - 1;
             expect(mep, `${h} ${id} khung ${k} (${x}, ${y})`).toBe(false);
           }
         expect(day, `${h} ${id} ${k}`).toBeGreaterThan(20);
