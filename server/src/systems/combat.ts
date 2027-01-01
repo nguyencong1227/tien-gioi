@@ -40,6 +40,7 @@ import { isEvading } from "./nav-chase";
 import { trackSocial } from "./social";
 import { tranPct } from "./tran-phap";
 import { worldBossCredit, worldBossKilled } from "./world-boss";
+import { gmTouched, isGmSid } from "./gm-guard";
 
 /** Kiếm chém: hình quạt trước mặt. */
 export function slash(w: World, sid: string, angle: unknown) {
@@ -129,6 +130,10 @@ export function dealMonsterDamage(
 ) {
   const mc = w.mctrl.get(id);
   if (!mc || (mc.kyNgo !== undefined && by !== mc.kyNgo)) return;
+  if (by && isGmSid(w, by)) {
+    if (mc.wboss || mc.trieu) return; // tiến độ chung của cả máy chủ: GM không đụng vào (mục 141)
+    (mc.gmSids ??= new Set()).add(by);
+  }
   if (mc.st && mc.st.list.length > 0) dmg = Math.max(1, Math.round(dmg * takenMult(mc.st, w.now)));
   if (mc.boss) dmg = Math.max(1, Math.round(dmg * bossArmorMult(mc, w.now))); // giáp của trùm (`buff`, mục 42)
   if (by) dmg = kyNgoWeakened(w.ctrl.get(by), dmg); // thương thế từ kỳ ngộ
@@ -190,6 +195,10 @@ export function killMonster(w: World, id: string, mc: MonsterCtrl) {
     kyNgoWon(w, mc.kyNgo, id);
     return;
   }
+  // Quái GM đã đánh: chỉ GM nhận thưởng (người khác không được kéo cấp hộ), không loan tin (mục 141)
+  const gm = gmTouched(mc);
+  if (gm)
+    for (const sid of [...mc.damageBy.keys()]) if (!mc.gmSids!.has(sid)) mc.damageBy.delete(sid);
   // Hệ số tu vi của từng người (đội chia đều có thưởng, người lẻ theo sát thương: xem killShares)
   const shares = killShares(w, mc.damageBy, mon?.x ?? 0, mon?.y ?? 0);
   for (const [sid, frac] of shares) {
@@ -208,7 +217,7 @@ export function killMonster(w: World, id: string, mc: MonsterCtrl) {
     if (mc.def.boss) trackSocial(w, sid, [`boss:${mc.def.id}`, 1]); // thành tựu theo linh hồn (M9.5): số lần hạ từng loài trùm
   }
   if (mon) dropCoin(w, mc, mon.x, mon.y);
-  if (mc.def.boss) w.events.sys(`🐉 ${mc.def.name} đã bị hạ!`);
+  if (mc.def.boss && !gm) w.events.sys(`🐉 ${mc.def.name} đã bị hạ!`);
   if (mon) dropLoot(w, mc, mon.x, mon.y);
   w.state.monsters.delete(id);
   w.mctrl.delete(id);

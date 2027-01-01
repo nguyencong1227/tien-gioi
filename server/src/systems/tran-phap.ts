@@ -12,6 +12,7 @@ import {
 } from "@tien-gioi/shared";
 import type { World } from "../world";
 import { exchangeItems, sendInv } from "./inventory";
+import { gmBlocked } from "./gm-guard";
 
 export type TranZone = TranPhapZone & { sect: string };
 
@@ -80,6 +81,7 @@ export function tickTranPhap(w: World): void {
 }
 
 export function onTranPhap(w: World, sid: string, raw: unknown): void {
+  if (gmBlocked(w, sid)) return; // trận cộng sức cho đồng đội / đồng môn đứng trong đó
   const msg = parseTranPhapRequest(raw);
   const rt = w.tranPhap;
   // `ready`: đang mở hộp thoại chặn đường thì bị khoá, không đặt / thu được
