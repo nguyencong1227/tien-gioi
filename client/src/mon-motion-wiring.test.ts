@@ -181,9 +181,14 @@ describe("WorldScene: quái nhiều khung", () => {
     expect(d).toContain("} else if (dieKey && e.monAnim && !animReducedMotion()");
   });
 
-  it("gói chuyển động đăng ký RIÊNG gói thay thế (khoá texture khác, không đụng MONSTER_ATLAS_PACKS)", () => {
+  it("gói chuyển động đăng ký RIÊNG gói thay thế (khoá texture khác, không đụng MONSTER_ATLAS_PACKS)", async () => {
+    // được đọc bảng tên loài `mon-motion-packs.json` (#3720), không được dùng mã của gói chuyển động
     const old = read("./gfx/atlas-overlay.ts");
-    expect(old).not.toContain("mon-motion");
+    expect(old).not.toMatch(/from "[^"]*mon-motion(-pack)?"/);
+    const { ALL_ATLAS_PACKS } = await import("./gfx/atlas-overlay");
+    const { MOTION_PACKS } = await import("./gfx/anim/mon-motion-pack");
+    const khoa = [...ALL_ATLAS_PACKS, ...MOTION_PACKS].flatMap((p) => [p.key, p.packId, p.image]);
+    expect(new Set(khoa).size).toBe(khoa.length);
     const pk = read("./gfx/anim/mon-motion-pack.ts");
     expect(pk).toContain("`atlas-mot-${name}`");
   });

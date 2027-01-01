@@ -2,7 +2,7 @@ import ts from "typescript";
 import type { Plugin } from "vite";
 
 /**
- * Trường CHỈ MÁY CHỦ dùng của bảng quái `MONSTERS` (`shared/src/game.ts`) và bảng trùm `BOSSES` (`shared/src/bosses.ts`) không vào gói client (#1702 lát 2/4, quyết định của A 30/11/2026;
+ * Trường CHỈ MÁY CHỦ dùng của bảng quái `MONSTERS` (`shared/src/game.ts`), bảng trùm `BOSSES` (`shared/src/bosses.ts`) và bảng rơi đồ `DROP_TABLES` (`shared/src/items.ts`) không vào gói client (#1702 lát 2/4, quyết định của A 30/11/2026;
  * cùng cách `strip-server-text.ts` của #1658): máy chủ đọc chúng để mô phỏng (đòn đánh, hồi chiêu, tầm phát hiện, bộ chiêu trùm), client chỉ cần tên / máu / bán kính / cấp / màu /
  * hệ / ngưỡng nguy hiểm của quái và tên chiêu / giai đoạn / hệ của trùm (`boss-bar.ts`). Đo 30/11/2026 trên `main`: tổng JS gzip -1,8 KiB (khởi động -1,8) so với giữ đủ trường.
  *
@@ -22,6 +22,8 @@ export interface FieldTarget {
    * Trường bỏ theo đường dẫn từ MỖI phần tử của mảng: khoá "" là chính phần tử; `abilities[]` là mỗi phần tử của mảng `abilities` của nó; `abilities[].shape` là object `shape` của mỗi chiêu.
    */
   drop: Readonly<Record<string, readonly string[]>>;
+  /** Bảng dạng `{ khoá: [ {...}, ... ] }` (vd `DROP_TABLES`) thay vì mảng; đường dẫn của `drop` vẫn tính từ mỗi phần tử. */
+  keyed?: boolean;
   /** Cho phép phần tử `...KHAC` ở GỐC mảng (bỏ qua: mảng được gộp từ tệp khác; tệp đó phải có đích riêng). Mặc định KHÔNG: hình lạ thì ném lỗi. */
   spread?: boolean;
   /** Tệp có thể chưa tồn tại / chưa vào gói (vd lô dữ liệu thêm sau): không thấy tệp thì cổng "cắt 0" KHÔNG đỏ; đã thấy mà cắt 0 thì vẫn ĐỎ. */
@@ -104,6 +106,13 @@ export const SERVER_FIELD_TARGETS: readonly FieldTarget[] = [
       // client chỉ đọc `phases[].fromHp` (mốc giai đoạn trên thanh trùm)
       "phases[]": ["id", "speedMult", "atkMult", "cdMult", "castGapMs", "abilities", "onEnter"],
     },
+  },
+  {
+    // client chỉ đọc `itemId` và `chance` (`quest-nav.ts` tìm quái rơi đồ); số lượng do máy chủ tung (`rollDrops`)
+    file: "items",
+    decl: "DROP_TABLES",
+    keyed: true,
+    drop: { "": ["min", "max"] },
   },
   // `KY_NGO_EVENTS` gộp lô 2 bằng `...KY_NGO_DOT2` (spread ở gốc mảng): lô 2 có đích riêng, chưa có trên main nên `optional`
   { file: "ky-ngo-data", decl: "KY_NGO_EVENTS", spread: true, drop: { "": KY_NGO_SERVER_ONLY } },
@@ -193,16 +202,34 @@ export function pruneServerFields(
       if (!ts.isIdentifier(d.name) || d.name.text !== target.decl || !d.initializer) continue;
       let init: ts.Expression = d.initializer;
       while (ts.isAsExpression(init) || ts.isParenthesizedExpression(init)) init = init.expression;
-      if (!ts.isArrayLiteralExpression(init))
-        throw new Error(`${where}: không phải mảng literal (\`${init.getText(sf).slice(0, 40)}\`)`);
+      const lists: ts.Expression[] = [];
+      if (!target.keyed) lists.push(init);
+      else if (ts.isObjectLiteralExpression(init))
+        for (const p of init.properties) {
+          if (!ts.isPropertyAssignment(p))
+            throw new Error(
+              `${where}: dòng không phải \`khoá: [...]\` (\`${p.getText(sf).slice(0, 40)}\`)`,
+            );
+          lists.push(p.initializer);
+        }
+      else
+        throw new Error(
+          `${where}: không phải object literal (\`${init.getText(sf).slice(0, 40)}\`)`,
+        );
       found = true;
-      for (const el of init.elements) {
-        if (target.spread && ts.isSpreadElement(el)) continue;
-        if (!ts.isObjectLiteralExpression(el))
+      for (const list of lists) {
+        if (!ts.isArrayLiteralExpression(list))
           throw new Error(
-            `${where}: phần tử không phải object literal (\`${el.getText(sf).slice(0, 40)}\`)`,
+            `${where}: không phải mảng literal (\`${list.getText(sf).slice(0, 40)}\`)`,
           );
-        pruneObject(el, "", target.drop, sf, edits, where);
+        for (const el of list.elements) {
+          if (target.spread && ts.isSpreadElement(el)) continue;
+          if (!ts.isObjectLiteralExpression(el))
+            throw new Error(
+              `${where}: phần tử không phải object literal (\`${el.getText(sf).slice(0, 40)}\`)`,
+            );
+          pruneObject(el, "", target.drop, sf, edits, where);
+        }
       }
     }
   }
