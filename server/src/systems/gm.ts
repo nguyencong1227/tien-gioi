@@ -11,6 +11,7 @@ import {
   ITEM_BY_ID,
   LEARNABLE_SKILLS,
   MAPS,
+  MONSTER_BY_ID,
   NPC_BY_ID,
   parseGmCommand,
   QUEST_BY_ID,
@@ -21,6 +22,7 @@ import {
   type GmCommand,
   type GmResultMsg,
   type GmStateMsg,
+  type MonsterKind,
 } from "@tien-gioi/shared";
 import type { PlayerCtrl, World } from "../world";
 import { forceAmbush } from "./ambush";
@@ -29,6 +31,7 @@ import { equipmentOf, sanitizeEquipment, setEquipment } from "./equipment";
 import { giveItem } from "./inventory";
 import { forceKyNgo } from "./ky-ngo";
 import { byId } from "./lookup";
+import { placeMonster } from "./monster-place";
 import type { GrantResult } from "./look";
 import { safeSpot, syncPublicPos } from "./movement";
 import { partyLeave } from "./party";
@@ -206,6 +209,27 @@ async function run(w: World, sid: string, c: PlayerCtrl, cmd: GmCommand) {
       const why = cmd.op === "kyngo" ? forceKyNgo(w, sid, cmd.eventId) : forceAmbush(w, sid);
       return reply(w, sid, why === null, why ?? "Đã mở.");
     }
+    case "spawn": {
+      const def = byId(MONSTER_BY_ID, cmd.monsterId);
+      if (!def) return reply(w, sid, false, `Không có quái "${cmd.monsterId}".`);
+      const at = w.state.players.get(sid);
+      if (!at || at.dead) return reply(w, sid, false, "Đang gục, chưa gọi quái được.");
+      if (w.map.inSafe(at.x, at.y, 20)) return reply(w, sid, false, "Ra khỏi khu an toàn đã.");
+      let live = 0;
+      for (const m of w.mctrl.values()) if (m.gmUntil !== undefined && m.only === sid) live++;
+      if (live + cmd.count > GM_SPAWN_LIVE_MAX)
+        return reply(w, sid, false, `Đang có ${live} con, chờ chúng tan bớt.`);
+      if (!(await prepare(w, sid, c))) return;
+      const r = w.ready(sid);
+      if (!r) return;
+      let placed = 0;
+      for (let i = 0; i < cmd.count; i++) {
+        if (spawnBeside(w, sid, def, r.p, i)) placed++;
+      }
+      return placed
+        ? reply(w, sid, true, `Đã gọi ${placed} ${def.name}.`)
+        : reply(w, sid, false, "Quanh đây không còn chỗ trống.");
+    }
     case "dungeon":
     case "tower": {
       if (w.map.def.kind === "hidden") return reply(w, sid, false, "Ra khỏi vùng ẩn đã.");
@@ -249,6 +273,33 @@ function finishStep(
   if (prog.step !== at) return; // cấp đồ đã tự đẩy bước
   prog.step += 1;
   prog.count = 0;
+}
+
+/** Số quái GM gọi còn sống cùng lúc, và tuổi thọ của mỗi con. */
+export const GM_SPAWN_LIVE_MAX = 15;
+export const GM_SPAWN_TTL_MS = 5 * 60_000;
+
+/** Dựng một con quái riêng của GM `sid` ở chỗ trống cạnh `at`; `i` để các con không chồng nhau. */
+function spawnBeside(
+  w: World,
+  sid: string,
+  def: MonsterKind,
+  at: { x: number; y: number },
+  i: number,
+): boolean {
+  const dist = def.radius + 96;
+  for (let t = 0; t < 8; t++) {
+    const a = ((i + t) * Math.PI) / 4;
+    const x = at.x + Math.cos(a) * dist;
+    const y = at.y + Math.sin(a) * dist;
+    if (w.map.circleBlocked(x, y, def.radius) || w.map.inSafe(x, y, def.radius + 8)) continue;
+    const id = placeMonster(w, def, x, y);
+    const mc = w.mctrl.get(id)!;
+    mc.only = sid;
+    mc.gmUntil = w.now + GM_SPAWN_TTL_MS;
+    return true;
+  }
+  return false;
 }
 
 /** Đứng cách trùm bấy nhiêu px (không đè lên trùm). */
