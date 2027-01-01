@@ -6573,8 +6573,10 @@ export class WorldScene extends Phaser.Scene {
 
   /** Trả màu của sprite quái về MÀU GỐC của nó: quái mượn hình có `art.tint` thì nhuộm lại màu đó, còn lại bỏ nhuộm. Quái đang vẽ bằng gói (nhiều khung, hoặc khung tĩnh của bậc Thấp) có hình RIÊNG đúng màu nên không nhuộm. */
   private resetMonTint(e: Entity): void {
-    const borrowed = e.monKind && !e.motion && e.sprite.texture.key === ATLAS_KEY;
-    const tint = borrowed ? MONSTER_BY_ID[e.monKind!]?.art?.tint : undefined;
+    const tint =
+      e.monKind && !e.motion && e.sprite.texture.key === ATLAS_KEY
+        ? MONSTER_BY_ID[e.monKind]?.art?.tint
+        : undefined;
     if (tint === undefined) e.sprite.clearTint();
     else e.sprite.setTint(tint);
   }

@@ -1,5 +1,6 @@
 // Gói khung tĩnh của bậc Thấp (#3720): loài có tranh ở gói nhiều khung thì bậc Thấp cũng phải có tranh của chính nó, không mượn con khác.
 import fs from "node:fs";
+import zlib from "node:zlib";
 import { MONSTERS, getMap } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
 import { MON_ONE_SHOT, monAnimKey } from "./anim/mon-anim";
@@ -17,6 +18,7 @@ import {
 
 interface Khung {
   frame: { x: number; y: number; w: number; h: number };
+  spriteSourceSize: { x: number; y: number };
   sourceSize: { w: number; h: number };
 }
 const khungCua = (json: string) =>
@@ -32,6 +34,23 @@ const HAU_TO = [
   ...Object.values(MON_ONE_SHOT).flatMap((s) => s.frames.map((n) => `-${n}`)),
 ];
 const TRANG_THAI = Object.keys(MON_ONE_SHOT) as Array<keyof typeof MON_ONE_SHOT>;
+const KHUNG_TINH = new URL("../../scripts/quai-khung/khung-tinh.mjs", import.meta.url).href;
+const { khungTinh } = (await import(KHUNG_TINH)) as {
+  khungTinh(id: string, hauTo: string): { w: number; h: number; data: Uint8ClampedArray };
+};
+/** Điểm ảnh PNG RGBA 8 bit, bộ lọc None (bộ mã hoá của `gen-assets.mjs`). */
+function giaiMa(b: Buffer) {
+  const idat: Buffer[] = [];
+  for (let o = 8; o < b.length; o += 12 + b.readUInt32BE(o))
+    if (b.toString("ascii", o + 4, o + 8) === "IDAT")
+      idat.push(b.subarray(o + 8, o + 8 + b.readUInt32BE(o)));
+  const raw = zlib.inflateSync(Buffer.concat(idat));
+  const w = b.readUInt32BE(16);
+  return (x: number, y: number, n: number) => {
+    const i = y * (w * 4 + 1) + 1 + x * 4;
+    return raw.subarray(i, i + n * 4);
+  };
+}
 const VIEN = packOfKind("vien_tinh_anh")!;
 
 describe("bậc Thấp vẽ đúng con vật", () => {
@@ -54,6 +73,25 @@ describe("bậc Thấp vẽ đúng con vật", () => {
         for (const h of HAU_TO)
           expect(f[`mon-${k}${h}`]!.sourceSize, k + h).toEqual(goc.sourceSize);
       }
+    }
+  });
+
+  it("từng điểm ảnh lấy từ bản nhiều khung ĐÃ DUYỆT, không phải bản vẽ khác", () => {
+    for (const p of LOW_ATLAS_PACKS) {
+      const f = khungCua(p.json);
+      const doc = giaiMa(
+        fs.readFileSync(new URL(`../../public/packs/${p.image}`, import.meta.url)),
+      );
+      for (const k of p.kinds)
+        for (const h of HAU_TO.slice(1)) {
+          const { frame: o, spriteSourceSize: le } = f[`mon-${k}${h}`]!;
+          const goc = khungTinh(k, h.slice(1));
+          const lech = Array.from({ length: o.h }, (_, y) => y).filter((y) => {
+            const i = ((le.y + y) * goc.w + le.x) * 4;
+            return !doc(o.x, o.y + y, o.w).equals(Buffer.from(goc.data.subarray(i, i + o.w * 4)));
+          });
+          expect(lech, `${k}${h}: hàng lệch`).toEqual([]);
+        }
     }
   });
 
