@@ -38,9 +38,10 @@ describe("bench --tran-linh-thu (#3639)", () => {
 
   it("khi bật cờ, gói trận pháp không phình theo số trận, mỗi client chỉ tăng tuyến tính (#3642)", () => {
     const map = getMap(DEFAULT_MAP_ID)!;
-    // Dùng 35 s để ngay cả với 10 người (hạn 300 s, cách nhau 30 s) có ít nhất 1 trận hết hạn & đặt lại
-    const r10 = runBench(10, 35, 1, "crowd", map, false, { tranLinhThu: true });
-    const r50 = runBench(50, 35, 1, "crowd", map, false, { tranLinhThu: true });
+    // Dùng 130 s để ngay cả với 10 người (hạn 600 s sau #3655, các trận hết hạn cách nhau 60 s)
+    // có ít nhất 2 trận hết hạn & đặt lại (vượt cửa sổ 60 s → replaces >= 1, broadcasts >= 2).
+    const r10 = runBench(10, 130, 1, "crowd", map, false, { tranLinhThu: true });
+    const r50 = runBench(50, 130, 1, "crowd", map, false, { tranLinhThu: true });
     expect(r10.tranZones!.replaces).toBeGreaterThanOrEqual(1);
     expect(r10.tranZones!.broadcasts).toBeGreaterThanOrEqual(2);
     expect(r50.tranZones!.broadcasts).toBeGreaterThan(r10.tranZones!.broadcasts);
