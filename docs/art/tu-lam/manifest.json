@@ -4868,6 +4868,66 @@
         }
       ]
     },
+    "CT-153": {
+      "doi_tuong": "Độc Hoa Tiên Chưởng: Tiên Chưởng Loạn Kích (cone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-153/T.png",
+          "chu_thich": "Độc Hoa Tiên Chưởng: Tiên Chưởng Loạn Kích (cone): VẼ RIÊNG: bốn cánh tay xương rồng đầu đội hoa nện hai đợt, đất nứt toè, gai và cánh hoa văng",
+          "co_goc": [154, 262],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-154": {
+      "doi_tuong": "Độc Hoa Tiên Chưởng: Độc Hoa Phấn Vụ (pool)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-154/T.png",
+          "chu_thich": "Độc Hoa Tiên Chưởng: Độc Hoa Phấn Vụ (pool): VẼ RIÊNG: rễ gai bò ra, bảy bông hoa trổ trên cát phun phấn vàng, mây độc tím hồng cuộn quanh",
+          "co_goc": [174, 174],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-155": {
+      "doi_tuong": "Độc Hoa Tiên Chưởng: Vạn Châm Độc Hoa (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-155/T.png",
+          "chu_thich": "Độc Hoa Tiên Chưởng: Vạn Châm Độc Hoa (ring): VẼ RIÊNG: bảy chùm kim gai đuôi hồng bắn ra, găm nghiêng xuống cát rồi trổ hoa ở đuôi (vẽ nửa cỡ)",
+          "co_goc": [222, 222],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-156": {
+      "doi_tuong": "Độc Hoa Tiên Chưởng: Tích Thuỷ Hồi Sinh (heal)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-156/T.png",
+          "chu_thich": "Độc Hoa Tiên Chưởng: Tích Thuỷ Hồi Sinh (heal): VẼ RIÊNG: rễ hút hạt nước về gốc, hai dải nước xoắn dâng quanh thân, giọt nước nhỏ xuống, hoa mới trổ",
+          "co_goc": [118, 118],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {

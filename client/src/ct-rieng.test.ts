@@ -106,11 +106,12 @@ const lech = (ma: string, a: number, b: number) => {
   return n;
 };
 /** Vòng lặp khung 2-5 nối êm: bước 5 -> 2 cỡ bằng các bước khác, không giật cũng không đứng. */
-const lapKin = (ma: string) => {
-  expect(CT_RIENG[ma]!.pha).toEqual({ lap: [2, 5] });
-  const d = [lech(ma, 2, 3), lech(ma, 3, 4), lech(ma, 4, 5)];
-  expect(lech(ma, 5, 2)).toBeLessThan(1.3 * Math.max(...d));
-  expect(lech(ma, 5, 2)).toBeGreaterThan(0.6 * Math.min(...d));
+const lapKin = (ma: string, dau = 2) => {
+  const cuoi = dau + 3;
+  expect(CT_RIENG[ma]!.pha).toEqual({ lap: [dau, cuoi] });
+  const d = [0, 1, 2].map((i) => lech(ma, dau + i, dau + i + 1));
+  expect(lech(ma, cuoi, dau)).toBeLessThan(1.3 * Math.max(...d));
+  expect(lech(ma, cuoi, dau)).toBeGreaterThan(0.6 * Math.min(...d));
 };
 
 /** Số quãng liền nhau thoả `f` khi đi dọc các điểm `P`. */
@@ -162,6 +163,18 @@ const CHO_BOSSES: Record<
       toai_gach: { name: "Phế Gạch Phi Tán", shape: { t: "ring", r0: 70, r: 230 } },
       toai_dia: { name: "Nhật Luân Toái Địa", shape: { t: "circleAt", at: "self", r: 130 } },
       sa_giap: { name: "Sa Giáp Hộ Thân", shape: { t: "buff", dmgTakenMult: 0.6, ms: 4000 } },
+    },
+  },
+  doc_hoa_tien_chuong: {
+    ten: "Độc Hoa Tiên Chưởng",
+    chieu: {
+      tien_chuong: {
+        name: "Tiên Chưởng Loạn Kích",
+        shape: { t: "cone", r: 150, arc: (2 * Math.PI) / 3 },
+      },
+      doc_phan: { name: "Độc Hoa Phấn Vụ", shape: { t: "pool", r: 85, ttlMs: 6000, tickMs: 1000 } },
+      van_cham: { name: "Vạn Châm Độc Hoa", shape: { t: "ring", r0: 60, r: 220 } },
+      tich_thuy: { name: "Tích Thuỷ Hồi Sinh", shape: { t: "heal", pct: 0.1, interruptPct: 0.05 } },
     },
   },
 };
@@ -390,6 +403,10 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
       "thoi_nhat_giap_trung/toai_gach",
       "thoi_nhat_giap_trung/toai_dia",
       "thoi_nhat_giap_trung/sa_giap",
+      "doc_hoa_tien_chuong/tien_chuong",
+      "doc_hoa_tien_chuong/doc_phan",
+      "doc_hoa_tien_chuong/van_cham",
+      "doc_hoa_tien_chuong/tich_thuy",
     ]);
   });
 
@@ -3986,5 +4003,74 @@ describe("Thôi Nhật Giáp Trùng (#3683): nét nhận dạng từng chiêu", 
       for (const s of [-1, 1]) expect(X.filter((x) => (x - 58.5) * s > 20).length).toBeGreaterThan(700); // prettier-ignore
       expect(dem(khung("CT-152", k), (_c, a, x, y) => a > 160 && Math.abs(x - 58.5) < 20 && y > 36 && y < 79)).toBe(0); // prettier-ignore
     }
+  });
+});
+
+describe("Độc Hoa Tiên Chưởng (#3683): nét nhận dạng từng chiêu", () => {
+  const than = mau(0x74bc4c, 0xc0e880, 0x3a8844); // thân xương rồng
+  const hong = mau(0xffe8f8, 0xff9cd8, 0xf048b0); // cánh hoa
+  const gai = mau(0xfffae4);
+
+  it("CT-153 Loạn Kích: hai đợt nện, mỗi đợt hai cánh tay ở hai hướng khác đợt trước", () => {
+    // điểm thân đậm ở vành r 70-90 chỉ thuộc cánh tay ĐANG nện; gom theo hướng
+    const huong = (k: number) => {
+      const g = loc(khung("CT-153", k), (c, a, x, y) => a > 200 && than(c, a, x, y))
+        .filter(([x, y]) => Math.abs(Math.hypot(x - 3, y - 131) - 80) < 10)
+        .map(([x, y]) => Math.atan2(y - 131, x - 3))
+        .sort((a, b) => a - b);
+      const nhom: number[][] = [];
+      for (const q of g) {
+        if (!nhom.length || q - nhom.at(-1)!.at(-1)! > 0.15) nhom.push([]);
+        nhom.at(-1)!.push(q);
+      }
+      return nhom.filter((n) => n.length > 40).map(tb);
+    };
+    const [a, b] = [huong(2), huong(3)];
+    expect([a.length, b.length]).toEqual([2, 2]);
+    for (const q of a) for (const p of b) expect(Math.abs(q - p)).toBeGreaterThan(0.25);
+    for (const k of [0, 1, 5]) expect(huong(k)).toEqual([]);
+  });
+
+  it("CT-154 Phấn Vụ: nụ thành hoa, hoa rải khắp vũng chứ không dồn giữa, lặp kín", () => {
+    lapKin("CT-154", 3);
+    const n = (k: number) => dem(khung("CT-154", k), (c, a, x, y) => a > 200 && hong(c, a, x, y));
+    expect(n(2)).toBeGreaterThan(n(1) * 2);
+    for (const k of [3, 4, 5, 6]) {
+      expect(n(k)).toBeGreaterThan(n(2));
+      const P = loc(khung("CT-154", k), (c, a, x, y) => a > 200 && hong(c, a, x, y));
+      for (const sx of [-1, 1])
+        for (const sy of [-1, 1])
+          expect(P.filter(([x, y]) => (x - 87) * sx > 0 && (y - 87) * sy > 0).length).toBeGreaterThan(100); // prettier-ignore
+    }
+  });
+
+  it("CT-155 Vạn Châm: lòng vành luôn trống, kim bay ra xa dần rồi trổ hoa ở đuôi", () => {
+    for (const f of moi("CT-155"))
+      expect(dem(f, (_c, _a, x, y) => Math.hypot(x + 0.5 - 111, y + 0.5 - 111) < 30)).toBe(0);
+    const xa = (k: number) => tb(loc(khung("CT-155", k), gai).map(xaTam(111)));
+    expect(xa(1)).toBeGreaterThan(xa(0) + 3);
+    expect(xa(2)).toBeGreaterThan(xa(1) + 5);
+    expect(xa(3)).toBeGreaterThan(xa(2) + 5);
+    // khung dư chấn đã mờ nên chỉ xét màu, không xét alpha
+    const nhuy = (k: number) => dem(khung("CT-155", k), ([r, g, b]) => r === 0xff && g === 0xc8 && b === 0x38); // prettier-ignore
+    expect(nhuy(2)).toBe(0);
+    expect(nhuy(4)).toBeGreaterThan(30);
+  });
+
+  it("CT-156 Tích Thuỷ: nước dâng từ chân lên quá đầu, hoa trổ theo, lặp kín", () => {
+    lapKin("CT-156");
+    const nuoc = mau(0x4cbcec, 0xa4f0ff, 0x2070bc);
+    // bỏ hạt nước rơi: chỉ tính hàng có nhiều điểm nước liền nhau
+    const dinh = (k: number) => {
+      const hang = new Map<number, number>();
+      for (const [, y] of loc(khung("CT-156", k), nuoc)) hang.set(y, (hang.get(y) ?? 0) + 1);
+      return Math.min(...[...hang].filter(([, n]) => n >= 14).map(([y]) => y));
+    };
+    expect(dinh(0)).toBeGreaterThan(70);
+    expect(dinh(1)).toBeLessThan(dinh(0) - 10);
+    expect(dinh(3)).toBeLessThan(dinh(1) - 5);
+    const hoa = (k: number) => dem(khung("CT-156", k), hong);
+    expect(hoa(0)).toBe(0);
+    expect(hoa(3)).toBeGreaterThan(hoa(1) * 1.2);
   });
 });
