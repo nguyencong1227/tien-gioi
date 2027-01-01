@@ -198,6 +198,15 @@ const COMMANDS: Record<GmOp, string> = {
   restore: "/gm restore",
 };
 const LINES = Object.values(COMMANDS);
+/** Dọn quái hoang và vết giao chiến: đang bị quái nhắm thì kỳ ngộ không mở, kết quả sẽ tuỳ quái có kịp chạy tới không. */
+const calm = ({ w, c }: Joined) => {
+  for (const id of [...w.mctrl.keys()]) {
+    w.state.monsters.delete(id);
+    w.mctrl.delete(id);
+  }
+  c.lastHitAt = 0;
+  c.lastDealtAt = undefined;
+};
 /** Đưa người ra chỗ thoáng, máu dày để quái quanh đó không làm gục giữa ca. */
 const toField = (u: Joined) => {
   Object.assign(u.p, field);
@@ -302,6 +311,7 @@ describe("người thường gửi lệnh GM", () => {
       // Đối chứng: đúng những dòng đó, GM gõ thì lệnh nào cũng được trả lời (cú pháp, hạn mức tin không phải lý do im lặng ở trên)
       toField(boss);
       for (const line of LINES.filter((l) => l !== COMMANDS.restore)) {
+        calm(boss);
         const n = boss.got.results.length;
         boss.room.send("chat", { text: line });
         await waitFor(() => boss.got.results.length > n, 5000, `GM: ${line}`);
