@@ -7,7 +7,7 @@ import { moi, TAU, vien } from "./vt-but.mjs";
 const { PI, sin, cos, hypot, atan2, abs, ceil, floor, min } = Math;
 
 /** Dán màn phụ lên `m` với độ đục `mo` (cả hình mờ đều, không chồng đậm). */
-function dan(m, o, mo = 1) {
+export function dan(m, o, mo = 1) {
   for (let i = 0; i < o.data.length; i += 4) {
     const c = (o.data[i] << 16) | (o.data[i + 1] << 8) | o.data[i + 2];
     m.phu((i / 4) % m.w, floor(i / 4 / m.w), c, o.data[i + 3] * mo);

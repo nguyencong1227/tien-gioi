@@ -319,10 +319,10 @@ export class TelegraphLayer {
   private dress(it: BoltItem, hit: boolean): void {
     if (!it.img || !it.skin) return;
     const { art } = it.skin;
-    const { w, h, ax, ay, first } = hit ? art.hit : art.fly;
+    const { w, h, ax, ay } = hit ? art.hit : art.fly;
     const angle = hit && art.flat ? 0 : it.plan.angle;
     it.img
-      .setTexture(hit ? it.skin.hit : it.skin.fly, first ?? 0)
+      .setTexture(hit ? it.skin.hit : it.skin.fly, 0)
       .setOrigin(ax / w, ay / h)
       .setRotation(angle)
       .setFlipY(facesLeft(angle));

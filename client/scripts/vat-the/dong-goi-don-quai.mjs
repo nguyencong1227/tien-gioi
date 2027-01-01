@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Surface } from "../avatar/surface.mjs";
 import { LAO_MANH, MAU, MAU_DON, veMau } from "./don-quai-2.mjs";
+import { TRUNG_HE, VE_TRUNG, veTrung } from "./dan-trung.mjs";
 import { DON_3 } from "./don-quai-3.mjs";
 import { MON_FX_DIR } from "./dong-goi-cong.mjs";
 import { moi } from "./vt-but.mjs";
@@ -31,7 +32,7 @@ export function toDon(ma) {
   return o;
 }
 
-/** Đạn riêng của loài: mỗi bộ hai tờ, `-bay` và `-trung`. Trả tên tệp (không đuôi) -> hình. */
+/** Đạn riêng của loài: mỗi bộ hai tờ, `-bay` và `-trung`; kèm tờ `-trung` của đạn theo hệ. Trả tên tệp (không đuôi) -> hình. */
 export const DAN_RIENG = ["DQ-09", "DQ-10"];
 export function toDan() {
   const ra = {};
@@ -45,6 +46,17 @@ export function toDan() {
       }
       ra[`${ma.toLowerCase()}-${["bay", "trung"][i]}`] = o;
     });
+  // hình trúng của đạn theo hệ: `dq-01-trung` .. `dq-08-trung`
+  Object.keys(VE_TRUNG).forEach((he, i) => {
+    const { w, h, khung } = TRUNG_HE;
+    const o = new Surface(w * khung, h);
+    for (let k = 0; k < khung; k++) {
+      const s = new Surface(w, h);
+      s.data.set(veTrung(he, k).data);
+      o.blit(s, k * w, 0);
+    }
+    ra[`dq-0${i + 1}-trung`] = o;
+  });
   return ra;
 }
 

@@ -1,7 +1,7 @@
 /**
  * Hình đòn của quái THƯỜNG (#2942; người dùng duyệt 25/12, mục 106): đạn theo hệ (DQ-01..08) hoặc riêng loài (DQ-09, 10), đòn gần theo họ loài + hệ (VQ-08, 10..20). Phần THUẦN: loài nào dùng tờ nào, khung nào.
  * Tờ đạn theo hệ ở `assets/mon-fx/` là bản sao byte-giống `docs/art/tu-lam/<mã>/T.png` (`npm run cong -w client`; test canh). Trùm, hệ chưa có hình, tờ chưa về: giữ hình vẽ bằng nét cũ.
- * Bộ vẽ lại (mục 139, 144) xuất từ mã vẽ bằng `npm run don-quai -w client`, có bộ khung rút gọn cho bậc Thấp; đạn theo hệ thì bậc Thấp không nạp.
+ * Bộ vẽ lại (mục 139, 144) xuất từ mã vẽ bằng `npm run don-quai -w client`, có bộ khung rút gọn cho bậc Thấp.
  */
 import { MONSTER_BY_ID, PLAYER_RADIUS, SKILLS } from "@tien-gioi/shared";
 import {
@@ -22,8 +22,6 @@ export interface BoltPhase {
   ay: number;
   count: number;
   ms: number;
-  /** Khung đầu của pha trong texture (hai pha chung một tờ) */
-  first?: number;
   /** Chỉ các khung này có trong texture (bậc Thấp) */
   pick?: readonly number[];
 }
@@ -35,16 +33,21 @@ export interface BoltArt {
   /** Chưa hiện khi mới bay được ít hơn bấy nhiêu px (còn trong miệng con thú) */
   hide?: number;
 }
-const DAN_CU = { w: 64, h: 40, ax: 40, ay: 20 };
-/** Đạn theo hệ: ô 64x40, tâm đạn (40, 20), hướng sang phải; một tờ gồm 8 khung bay (lặp) rồi 6 khung trúng. */
+/** Các khung giữ lại ở bậc Thấp của mỗi pha. */
+interface BoltLow {
+  fly: readonly number[];
+  hit: readonly number[];
+}
+/** Đạn theo hệ: bay ở 8 khung đầu của tờ `<sheet>` (ô 64x40, tâm đạn (40, 20)), vỡ ở tờ `<sheet>-trung` (mục 144), văng tới theo đà nên quay theo hướng bay. */
 export const BOLT_ART: BoltArt = {
-  fly: { ...DAN_CU, count: 8, ms: 60 },
-  hit: { ...DAN_CU, count: 6, ms: 50, first: 8 },
+  fly: { w: 64, h: 40, ax: 40, ay: 20, count: 8, ms: 60 },
+  hit: { w: 46, h: 56, ax: 10, ay: 28, count: 8, ms: 45 },
 };
+export const BOLT_LOW: BoltLow = { fly: [0, 4], hit: [0, 2, 4, 6] };
+/** Số khung trong tệp tờ đạn theo hệ: 6 khung sau là cảnh vỡ cũ, không nạp. */
+export const BOLT_FILE = 14;
 /** Đạn riêng của loài (mục 139, 144): hai tờ `<sheet>-bay`, `<sheet>-trung`; `low` = các khung giữ lại ở bậc Thấp. */
-export const BOLT_OWN: Readonly<
-  Record<string, { sheet: string; art: BoltArt; low: { fly: number[]; hit: number[] } }>
-> = {
+export const BOLT_OWN: Readonly<Record<string, { sheet: string; art: BoltArt; low: BoltLow }>> = {
   // Rắn phun độc: nọc lục, đọng vũng sủi
   thanh_lan_xa: {
     sheet: "dq-09",
@@ -280,34 +283,42 @@ export interface MonFxPart {
   total: number;
 }
 
-export function boltPart(element: unknown): MonFxPart | null {
-  if (typeof element !== "string" || !Object.hasOwn(BOLT_SHEET, element)) return null;
-  const sheet = BOLT_SHEET[element]!;
-  const { fly, hit } = BOLT_ART;
-  const total = fly.count + hit.count;
-  return { key: `mf:${sheet}`, sheet, w: fly.w, h: fly.h, from: 0, count: total, total };
+/** Hình một viên đạn: hai tờ (bay, vỡ) và khuôn của chúng. */
+export interface BoltSet {
+  fly: MonFxPart;
+  hit: MonFxPart;
+  art: BoltArt;
+}
+function boltSet(
+  files: [string, string],
+  art: BoltArt,
+  low: BoltLow | null,
+  flyFile: number,
+): BoltSet {
+  const { fly, hit } = art;
+  const to = (p: BoltPhase, sheet: string, total: number, pick?: readonly number[]): MonFxPart => {
+    const part = { key: `mf:${sheet}`, sheet, w: p.w, h: p.h, from: 0, count: p.count, total };
+    return pick ? { ...part, key: `${part.key}:thap`, count: pick.length, pick } : part;
+  };
+  return {
+    fly: to(fly, files[0], flyFile, low?.fly),
+    hit: to(hit, files[1], hit.count, low?.hit),
+    art: low ? { ...art, fly: { ...fly, pick: low.fly }, hit: { ...hit, pick: low.hit } } : art,
+  };
 }
 
-/** Hai tờ đạn riêng của loài (bay, vỡ) và khuôn của chúng; `null` = loài dùng đạn theo hệ. */
-export function ownBolt(
-  kind: string | undefined,
-  low = false,
-): { fly: MonFxPart; hit: MonFxPart; art: BoltArt } | null {
+/** Đạn theo hệ; `null` = hệ lạ hoặc không có hệ. */
+export function elementBolt(element: unknown, low = false): BoltSet | null {
+  if (typeof element !== "string" || !Object.hasOwn(BOLT_SHEET, element)) return null;
+  const sheet = BOLT_SHEET[element]!;
+  return boltSet([sheet, `${sheet}-trung`], BOLT_ART, low ? BOLT_LOW : null, BOLT_FILE);
+}
+
+/** Đạn riêng của loài; `null` = loài dùng đạn theo hệ. */
+export function ownBolt(kind: string | undefined, low = false): BoltSet | null {
   if (kind === undefined || !Object.hasOwn(BOLT_OWN, kind)) return null;
-  const o = BOLT_OWN[kind]!;
-  const to = (p: BoltPhase, ten: string, pick: number[]): MonFxPart => {
-    const sheet = `${o.sheet}-${ten}`;
-    const part = { key: `mf:${sheet}`, sheet, w: p.w, h: p.h, from: 0, count: p.count, total: p.count }; // prettier-ignore
-    return low ? { ...part, key: `${part.key}:thap`, count: pick.length, pick } : part;
-  };
-  const { fly, hit } = o.art;
-  return {
-    fly: to(fly, "bay", o.low.fly),
-    hit: to(hit, "trung", o.low.hit),
-    art: low
-      ? { ...o.art, fly: { ...fly, pick: o.low.fly }, hit: { ...hit, pick: o.low.hit } }
-      : o.art,
-  };
+  const { sheet, art, low: rut } = BOLT_OWN[kind]!;
+  return boltSet([`${sheet}-bay`, `${sheet}-trung`], art, low ? rut : null, art.fly.count);
 }
 
 /** Khuôn ở bậc Thấp của các tờ có bản rút gọn. */
@@ -393,11 +404,11 @@ export function bitePart(kind: string | undefined, low = false): MonFxPart | nul
   return low ? { ...part, key: `${key}:thap`, count: pick.length, pick } : part;
 }
 
-/** Mọi phần hình một loài quái dùng tới; bậc Thấp chỉ có đạn riêng của loài. */
+/** Mọi phần hình một loài quái dùng tới; bậc Thấp thì bản rút gọn. */
 export function partsOfKind(kind: string, low = false): MonFxPart[] {
   const lao = (Object.keys(CHARGE_PIECES) as PieceId[]).map((id) => chargePart(kind, id, low));
-  const rieng = ownBolt(kind, low);
-  const dan = rieng ? [rieng.fly, rieng.hit] : [low ? null : boltPart(BOLT_OF.get(kind))];
+  const o = ownBolt(kind, low) ?? elementBolt(BOLT_OF.get(kind), low);
+  const dan = o ? [o.fly, o.hit] : [];
   return [meleePart(kind, low), ...dan, ...lao, bitePart(kind, low)].filter((p) => p !== null);
 }
 
@@ -419,12 +430,12 @@ function picked(f: number, pick: readonly number[] | undefined): number {
 
 /** Khung bay của đạn sau `elapsed` ms (lặp). */
 export const flyFrame = (elapsed: number, { fly }: BoltArt = BOLT_ART): number =>
-  (fly.first ?? 0) + picked(Math.floor(Math.max(0, elapsed) / fly.ms) % fly.count, fly.pick);
+  picked(Math.floor(Math.max(0, elapsed) / fly.ms) % fly.count, fly.pick);
 
 /** Khung trúng sau `since` ms kể từ lúc trúng; `null` khi đã hết. */
 export function hitFrame(since: number, { hit }: BoltArt = BOLT_ART): number | null {
   const k = Math.floor(Math.max(0, since) / hit.ms);
-  return k < hit.count ? (hit.first ?? 0) + picked(k, hit.pick) : null;
+  return k < hit.count ? picked(k, hit.pick) : null;
 }
 
 /** Khung đòn gần; giảm chuyển động thì đứng ở khung vung hết tầm. `null` khi đã hết. */

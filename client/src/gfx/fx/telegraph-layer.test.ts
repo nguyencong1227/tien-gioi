@@ -737,7 +737,7 @@ describe("Viền trên tán cây (#2777)", () => {
 });
 
 describe("TelegraphLayer: đạn có hình nhiều khung (#2942)", () => {
-  const theoHe: BoltSkin = { fly: "mf:dq-04", hit: "mf:dq-04", art: BOLT_ART };
+  const theoHe: BoltSkin = { fly: "mf:dq-04", hit: "mf:dq-04-trung", art: BOLT_ART };
   const ran = ownBolt("thanh_lan_xa")!;
   const rieng: BoltSkin = { fly: ran.fly.key, hit: ran.hit.key, art: ran.art };
   const skin = (m: BoltMsg) => (m.by === "ran" ? rieng : m.element === "hoa" ? theoHe : null);
@@ -766,10 +766,12 @@ describe("TelegraphLayer: đạn có hình nhiều khung (#2942)", () => {
     expect(imgs[0]!.frame.name).toBe("0");
     layer.boltHit(262, 206, 510);
     layer.update(520);
-    expect([imgs[0]!.x, imgs[0]!.frame.name]).toEqual([253, "8"]);
+    expect(imgs[0]).toMatchObject({ x: 253, key: "mf:dq-04-trung", frame: { name: "0" } });
     layer.update(700);
-    expect([imgs[0]!.x, imgs[0]!.frame.name]).toEqual([253, "11"]);
-    layer.update(811);
+    expect([imgs[0]!.x, imgs[0]!.frame.name]).toEqual([253, "4"]);
+    layer.update(869);
+    expect(layer.stats().bolts).toBe(1);
+    layer.update(870);
     expect([layer.stats().bolts, imgs[0]!.visible]).toEqual([0, false]);
   });
 
@@ -808,19 +810,19 @@ describe("TelegraphLayer: đạn có hình nhiều khung (#2942)", () => {
     for (const y of [170, 202, 225]) layer.bolt(bolt({ element: "hoa", y }), 0);
     layer.boltHit(250, 200, 500);
     layer.update(500);
-    expect(imgs.map((i) => Number(i.frame.name) >= 8)).toEqual([false, true, false]);
+    expect(imgs.map((i) => i.key.endsWith("-trung"))).toEqual([false, true, false]);
   });
 
   it("chạm tường thì vỡ ở chân tường; hết tầm giữa trời thì chỉ mờ đi", () => {
     const t = co({ blocked: (x) => x >= 250 });
     t.layer.bolt(bolt({ element: "hoa" }), 0);
     t.layer.update(560);
-    expect(Number(t.imgs[0]!.frame.name)).toBeGreaterThanOrEqual(8);
+    expect(t.imgs[0]!.key).toBe("mf:dq-04-trung");
     expect(t.imgs[0]!.x).toBeLessThanOrEqual(250);
     const h = co();
     h.layer.bolt(bolt({ element: "hoa" }), 0);
     h.layer.update(1530);
-    expect(Number(h.imgs[0]!.frame.name)).toBeLessThan(8);
+    expect(h.imgs[0]!.key).toBe("mf:dq-04");
     expect(h.imgs[0]!.alpha).toBeLessThan(1);
   });
 
