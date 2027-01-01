@@ -29,6 +29,7 @@ export const LOAI = {
   khe_1: v(() => H.vachKhe(1), mot(8, H.KHUC_KHE), "moi"),
   khe_2: v(() => H.vachKhe(2), mot(8, H.KHUC_KHE), "moi"),
   khe_3: v(() => H.vachKhe(3), mot(8, H.KHUC_KHE), "moi"),
+  khe_4: v(() => H.vachKhe(4), mot(8, H.KHUC_KHE), "moi"),
   da_hu: v(H.daHu, mot(4)),
   phong_linh: v(H.phongLinh, mot(1)),
   lau_say: v(H.lauSay, [], "nuoc"),
@@ -89,8 +90,8 @@ export const MUON: Record<string, readonly Do[]> = {
     // Rừng Đước Ngập
     ["duoc_to", 1, [163, 64]], ["duoc_to", 1, [175, 74]], ["duoc_to", 1, [168, 89]], ["duoc_to", 1, [178, 58]],
     ["cau_khi", 1, [158.5, 78]], ["cau_khi", 1, [168.5, 73]], ["re_tho", 1, [158, 62]], ["re_tho", 2, [170, 62]], ["re_tho", 3, [170, 76]], ["re_tho", 4, [179, 71]], ["re_tho", 1, [158, 77]], ["re_tho", 2, [164, 90]], ["re_tho", 3, [177, 57]], ["re_tho", 4, [164, 59]], ["lo_ca", 1, [157, 74]], ["lo_ca", 2, [168, 80]], ["lo_ca", 1, [150, 70]],
-    // Mộ Rồng
-    ["so_rong", 1, [169, 132]], ["suon_rong", 1, [175.5, 134]], ["song_rong", 1, [181, 132]], ["song_rong", 2, [180, 137]], ["suon_rong", 1, [174, 138]], ["bia_rong", 1, [169, 124]], ["bia_rong", 1, [180, 122]],
+    // Mộ Rồng: một bộ xương cuộn, sọ quay về tây, sườn, lưng rồi đuôi vòng lại phía dưới
+    ["so_rong", 1, [169, 129]], ["suon_rong", 1, [175.5, 130]], ["suon_rong", 1, [180.5, 133]], ["song_rong", 2, [178.5, 137]], ["song_rong", 3, [171.5, 138]], ["bia_rong", 1, [166, 134]], ["bia_rong", 1, [183, 125]],
     // Bãi Triều Rút
     ["xac_thuyen", 1, [106, 153]], ["mo_neo", 1, [96, 151]], ["go_troi", 1, [90, 155]], ["go_troi", 2, [116, 158]], ["go_troi", 1, [128, 152]], ["thuyen_up", 1, [136, 158]],
     ["vo_oc", 1, [99, 155]], ["vo_oc", 2, [113, 149]], ["vo_oc", 3, [94, 147]], ["vo_oc", 4, [102, 147]], ["vo_oc", 1, [121, 161]], ["vo_oc", 3, [109, 158]], ["vo_oc", 2, [87, 158]], ["vo_oc", 4, [131, 158]],
@@ -135,9 +136,13 @@ export function xepDo(p: BanPhac, g = luoi(p)) {
     for (const i of thuoc(d[0], d[2])) chan[i] = 1;
   };
   if (p.id === "hac_phong")
-    for (const [x, y, n] of KHE)
+    for (const [i, [x, y, n]] of KHE.entries())
       for (let k = 0; k < n; k++)
-        dat([k === 0 ? "khe_3" : k === n - 1 ? "khe_1" : "khe_2", 1, [x, y - k * H.KHUC_KHE]]);
+        dat([
+          k === 0 ? "khe_3" : k === n - 1 ? "khe_1" : (i + k) % 2 ? "khe_2" : "khe_4",
+          1,
+          [x, y - k * H.KHUC_KHE],
+        ]);
   const LECH = Array.from({ length: 121 }, (_, i) => [(i % 11) - 5, Math.floor(i / 11) - 5] as const)
     .sort((a, b) => Math.hypot(...a) - Math.hypot(...b)); // prettier-ignore
   const hong: Do[] = [];

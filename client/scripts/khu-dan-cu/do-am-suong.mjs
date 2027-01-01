@@ -367,17 +367,17 @@ export function suonRong(hat = 1) {
   return v;
 }
 
-/** Sống lưng rồng: chuỗi đốt sống có gai nhô khỏi đất rồi chìm dần, nằm ngang. */
+/** Sống lưng rồng: chuỗi đốt sống có gai nhô khỏi đất rồi chìm dần, nằm ngang; `hat` 3 là khúc đuôi, đốt nhỏ nối sau khúc 2. */
 export function songRong(hat = 1) {
   const t = to(112, 40);
-  const n = hat % 2 ? 1 : -1;
+  const n = hat === 1 ? 1 : -1;
   const X = (a) => 56 + n * a;
   const y = t.h - 5;
   for (let i = 9; i >= 0; i--) {
     const k = i / 9;
     const a = -42 + k * 84;
     const b = y - 9 - sin(k * PI * 0.8 + 0.5) * 6 + k * 5;
-    const r = 6.4 - k * 3;
+    const r = hat === 3 ? 3.8 - k * 2.4 : 6.4 - k * 3;
     t.da([[X(a) - r * 0.7, b - r * 0.5], [X(a) + r * 0.7, b - r * 0.5], [X(a + r * 0.9), b - r * 2.5]], (p) => XUONG[p < X(a) ? 3 : 1]); // prettier-ignore
     t.khoi([[X(a - r * 0.5), b, r, X(a + r * 0.5), b, r]], xuong, { day: 4 });
     for (let q = -r; q < r; q++) t.px(X(a + r * 0.95), b + q, XUONG[0]);

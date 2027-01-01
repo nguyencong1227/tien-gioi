@@ -56,8 +56,8 @@ describe("đồ cảnh Hắc Phong Cốc mở rộng (KC-58)", () => {
     expect(vuong).toEqual([]);
   });
 
-  it("sườn khe: ba khúc nối khít, khúc giữa lặp lại được", () => {
-    const [dau, giua, cuoi]: Hinh[] = [1, 2, 3].map((k) => D.vachKhe(k));
+  it.each([2, 4])("sườn khe: khúc giữa dáng %i nối khít hai đầu và lặp lại được", (so) => {
+    const [dau, giua, cuoi]: Hinh[] = [1, so, 3].map((k) => D.vachKhe(k));
     const hang = (t: Hinh, y: number) => Array.from({ length: t.w }, (_, x) => (t.dac(x, y) ? t.mau(x, y) : -1)); // prettier-ignore
     const lech = (a: number[], b: number[]) => a.filter((m, i) => m !== b[i]).length;
     const g = giua!;

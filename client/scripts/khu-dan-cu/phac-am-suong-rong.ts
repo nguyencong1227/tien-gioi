@@ -89,7 +89,7 @@ function o(x: number, y: number): T {
   const bai = Math.max(0, Math.min(1, (x - 44 + n * 5) / 26)); // bãi mở rộng dần từ xóm chài sang đông
   if (bien < 10 + bai * (11 + n * 3)) {
     if (n < -0.95) return T.Water;
-    return bam(x, y, 93) < 0.012 ? T.Rock : T.Sand;
+    return T.Sand;
   }
   if (bien < 11 || lach < 2.6 || vung < 1.16) return T.Sand;
   if (duong < 2.3) return T.Grass;

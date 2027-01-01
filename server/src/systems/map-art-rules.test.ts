@@ -49,10 +49,10 @@ describe("Quy tắc lớp hình bản đồ Tiled (S4b, Issue #1222)", () => {
       expect(resHacPhong.overlapCount).toBe(790);
       expect(Math.round(resHacPhong.overlapRate * 1000) / 10).toBe(34.7);
 
-      // am_suong: 821 / 2243 (mở rộng 192 x 168, mục 144)
+      // am_suong: 821 / 2244 (mở rộng 192 x 168, mục 144)
       const amSuong = loadMapTiles("am_suong");
       const resAmSuong = analyzeTreeCanopyOverlaps(amSuong.tiles, amSuong.width, amSuong.height);
-      expect(resAmSuong.totalTrees).toBe(2243);
+      expect(resAmSuong.totalTrees).toBe(2244);
       expect(resAmSuong.overlapCount).toBe(821);
       expect(Math.round(resAmSuong.overlapRate * 1000) / 10).toBe(36.6);
 
@@ -79,10 +79,10 @@ describe("Quy tắc lớp hình bản đồ Tiled (S4b, Issue #1222)", () => {
       expect(resHacPhong.narrowCount).toBe(444);
       expect(Math.round(resHacPhong.narrowRate * 1000) / 10).toBe(56.1);
 
-      // am_suong: 744 / 2905
+      // am_suong: 744 / 2926
       const amSuong = loadMapTiles("am_suong");
       const resAmSuong = analyzeNarrowSandStrips(amSuong.tiles, amSuong.width, amSuong.height);
-      expect(resAmSuong.totalSand).toBe(2905);
+      expect(resAmSuong.totalSand).toBe(2926);
       expect(resAmSuong.narrowCount).toBe(744);
       expect(Math.round(resAmSuong.narrowRate * 1000) / 10).toBe(25.6);
 
@@ -94,7 +94,7 @@ describe("Quy tắc lớp hình bản đồ Tiled (S4b, Issue #1222)", () => {
       expect(Math.round(resHanVan.narrowRate * 1000) / 10).toBe(38.4);
     });
 
-    it("đo chính xác số cặp cạnh tiếp giáp cát - nước (736 / 814 / 1666 / 400)", () => {
+    it("đo chính xác số cặp cạnh tiếp giáp cát - nước (736 / 814 / 1670 / 400)", () => {
       // lac_ha: 736 cặp
       const lacHa = loadMapTiles("lac_ha");
       const resLacHa = analyzeSandWaterBorders(lacHa.tiles, lacHa.width, lacHa.height);
@@ -107,10 +107,10 @@ describe("Quy tắc lớp hình bản đồ Tiled (S4b, Issue #1222)", () => {
       expect(resHacPhong.borderPairs).toBe(814);
       expect(resHacPhong.sandAdjacentToWaterCount).toBe(570);
 
-      // am_suong: 1666 cặp
+      // am_suong: 1670 cặp
       const amSuong = loadMapTiles("am_suong");
       const resAmSuong = analyzeSandWaterBorders(amSuong.tiles, amSuong.width, amSuong.height);
-      expect(resAmSuong.borderPairs).toBe(1666);
+      expect(resAmSuong.borderPairs).toBe(1670);
       expect(resAmSuong.sandAdjacentToWaterCount).toBe(1222);
 
       // han_van: 400 cặp
