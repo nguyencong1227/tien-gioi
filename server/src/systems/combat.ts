@@ -129,7 +129,7 @@ export function dealMonsterDamage(
   combo = false,
 ) {
   const mc = w.mctrl.get(id);
-  if (!mc || (mc.kyNgo !== undefined && by !== mc.kyNgo)) return;
+  if (!mc || (mc.only !== undefined && by !== mc.only)) return;
   if (by && isGmSid(w, by)) {
     if (mc.wboss || mc.trieu) return; // tiến độ chung của cả máy chủ: GM không đụng vào (mục 141)
     (mc.gmSids ??= new Set()).add(by);
@@ -254,7 +254,7 @@ export function hurtPlayer(
   how: "melee" | "bolt" = "melee",
 ): boolean {
   const c = w.ctrl.get(sid);
-  if (!c || p.dead) return false;
+  if (!c || p.dead || c.gmGod) return false;
   if (w.ghosts.has(sid)) return false; // rớt mạng, đang chờ nối lại: bất tử
   if (isShielded(w, sid)) return false; // hộ thể sau nối lại / có tin lại / được tha chết do mạng (mục 33): bất tử
   if (w.duels.has(sid)) return false; // đang thách đấu: bất tử trước quái (không để một con hổ đi ngang giết người thật)
@@ -284,7 +284,7 @@ function tranGuard(w: World, sid: string, dmg: number): number {
  */
 export function hurtPlayerDot(w: World, sid: string, p: Player, dmg: number) {
   const c = w.ctrl.get(sid);
-  if (!c || p.dead) return;
+  if (!c || p.dead || c.gmGod) return;
   if (w.ghosts.has(sid)) return;
   if (isShielded(w, sid)) return;
   if (w.duels.has(sid)) return;

@@ -527,6 +527,24 @@ export function rollAmbush(w: World, sid: string, p: Player, c: PlayerCtrl): boo
   return true;
 }
 
+/**
+ * Gọi một cuộc phục kích ngay cho GM (mục 141): bỏ qua xác suất, hồi và trần ngày (hai điều kiện này kiểm CUỐI trong `ambushBlocked`),
+ * các điều kiện còn lại giữ nguyên. Trả lý do từ chối, `null` = đã mở.
+ */
+export function forceAmbush(w: World, sid: string): string | null {
+  const rt = w.ambush;
+  const p = w.state.players.get(sid);
+  const c = w.ctrl.get(sid);
+  if (rt === null || !p || !c) return "Phục kích đang tắt.";
+  const block = ambushBlocked(w, sid);
+  if (block !== null && block !== "cooldown" && block !== "day_cap")
+    return `Chưa mở được phục kích lúc này (${block}).`;
+  const pick = pickAmbush(rt, w.map.def.id, stepOf(p.realm, p.tier));
+  if (pick === null) return "Không có bầy hợp với bản đồ / cảnh giới này.";
+  openOffer(w, sid, p, c, pick);
+  return null;
+}
+
 // ---------- Nhịp: hết giờ, huỷ ----------
 
 /** Cho `fight` (hết giờ hoặc người chơi chọn): CD3 dựng đấu trường; không có móc / móc từ chối thì huỷ lặng lẽ. */

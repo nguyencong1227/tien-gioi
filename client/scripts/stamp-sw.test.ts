@@ -140,6 +140,7 @@ describe("M7.15: stamp-sw (Đóng dấu Service Worker và chỉ precache gói c
         "/assets/cong/vt-01.png",
         "/assets/dau/vt-08.png",
         "/assets/cua/vt-07.png",
+        "/assets/dong-phu/phong.png",
         "/assets/mon-fx/dq-01.png",
         "/assets/bao-truoc/nut.png",
         "/assets/sinh-vat/sinh-vat.png",
@@ -150,6 +151,7 @@ describe("M7.15: stamp-sw (Đóng dấu Service Worker và chỉ precache gói c
       ]);
       expect(p).not.toContain("/assets/dau/vt-08.png");
       expect(p).not.toContain("/assets/cua/vt-07.png");
+      expect(p).not.toContain("/assets/dong-phu/phong.png");
       expect(p).not.toContain("/assets/mon-fx/dq-01.png");
       expect(p).not.toContain("/assets/bao-truoc/nut.png");
       expect(p).not.toContain("/assets/sinh-vat/sinh-vat.png");
@@ -215,6 +217,14 @@ describe("M7.15: stamp-sw (Đóng dấu Service Worker và chỉ precache gói c
       expect(buildPrecacheUrls(tmpDir, ["/assets/khu-dan-cu/x.png"])).not.toContain(
         "/assets/khu-dan-cu/x.png",
       );
+      // hình linh thú (#3504) cũng vậy
+      expect(buildPrecacheUrls(tmpDir, ["/assets/linh-thu/x.png"])).toEqual(["/"]);
+      // hình thế cục (#3495) cũng vậy
+      expect(buildPrecacheUrls(tmpDir, ["/assets/the-cuc/x.png"])).toEqual(["/"]);
+      // trận pháp (#3508) cũng vậy
+      expect(buildPrecacheUrls(tmpDir, ["/assets/fx-tran/x.png"])).toEqual(["/"]);
+      // trụ dịch chuyển (#3527) cũng vậy
+      expect(buildPrecacheUrls(tmpDir, ["/assets/dich-chuyen/x.png"])).toEqual(["/"]);
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }

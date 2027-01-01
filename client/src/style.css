@@ -1288,6 +1288,26 @@ html:not([data-input="touch"]) .tap-t {
   border-radius: 6px;
   background: #1d1a16;
 }
+/* Huy hiệu thế cục (#3495): đè lên góc trái trên của bản đồ nhỏ, không đẩy bố cục */
+#the-cuc-bieu {
+  --co: 32px;
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: var(--co);
+  height: var(--co);
+  background: url("/assets/the-cuc/bieu.png") calc(var(--o) * var(--co) * -1) 0 /
+    calc(var(--co) * 4) var(--co) no-repeat;
+}
+@media (max-width: 900px), (max-height: 500px) {
+  #the-cuc-bieu {
+    --co: 24px;
+  }
+}
+#minimap-wrap.collapsed #the-cuc-bieu {
+  position: static;
+  --co: 20px;
+}
 .mm-foot {
   display: flex;
   align-items: flex-start;
@@ -4300,6 +4320,168 @@ html[data-input="touch"] #set-prefer-row {
   display: flex;
   flex-direction: column;
   gap: 5px;
+}
+/* Bảng nút GM (mục 141, #3707). Chip nằm trong cột HUD trái (dòng chảy, không đè bảng nào); bảng nổi ở giữa, bấm được trên điện thoại dọc và ngang. Mọi điều khiển cao >= 40 px. */
+.gm-chip {
+  display: block;
+  box-sizing: border-box;
+  max-width: min(240px, 56vw);
+  min-height: 40px;
+  padding: 4px 12px;
+  border: 1px solid #b89b5e;
+  border-radius: 8px;
+  background: rgba(24, 21, 18, 0.92);
+  color: #f1ead8;
+  font: inherit;
+  font-size: var(--fs-12);
+  text-align: left;
+  cursor: var(--con-tro-bam, pointer);
+}
+/* Bất tử đang BẬT phải nổi bật: thử luật chết (mất kiếp) cần biết mình đang miễn chết */
+.gm-chip.gm-god-on,
+.gm-btn.gm-god-on {
+  border-color: #ff6b5e;
+  background: #5a2420;
+}
+.gm-box {
+  position: fixed;
+  top: max(72px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100dvh - 84px);
+  padding: 10px 12px;
+  border: 1px solid #b89b5e;
+  border-radius: 10px;
+  background: #1d222e;
+  color: #e8e6df;
+  font-size: 14px;
+}
+.gm-box[hidden] {
+  display: none;
+}
+/* Cảm ứng DỌC: chừa nút Mục tiêu và cụm chiêu (như hộp Kỳ ngộ): đáy hộp = 72 px + chiều cao, Mục tiêu cách đáy max(14px, tai thỏ) + 224 px, chừa 6 px */
+html[data-input="touch"][data-orient="portrait"] .gm-box {
+  max-height: min(70vh, calc(100dvh - 302px - max(14px, env(safe-area-inset-bottom, 0px))));
+}
+/* Điện thoại NGANG: cột HUD trái dừng ở ~246 px (bảng Tổ đội / Nhiệm vụ rộng 240), cột phải (hàng menu ~386 px) bắt đầu ở (rộng - ~396) px; giữa hai cột là dải TRỐNG suốt chiều cao (thanh nhanh, cụm chiêu nằm ở mép phải).
+   Đặt bảng vào dải đó để KHÔNG che HUD (915x412: rộng 261 px, cao hết khung; đo bằng e2e-gm-bang). Màn rất hẹp (< 840 px) dải co lại tới 220 px: chấp nhận đè nhẹ cột phải thay vì bảng quá hẹp. */
+html[data-form="phone"][data-orient="landscape"] .gm-box {
+  top: max(6px, env(safe-area-inset-top));
+  left: calc(env(safe-area-inset-left, 0px) + 252px);
+  transform: none;
+  width: clamp(220px, calc(100vw - 252px - 402px), 420px);
+  max-height: calc(100dvh - 12px);
+}
+.gm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.gm-title {
+  margin: 0;
+  font-size: 16px;
+  color: #ffd98a;
+}
+.gm-result {
+  min-height: 1.4em;
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+.gm-result.gm-ok {
+  color: #9be58a;
+}
+.gm-result.gm-bad {
+  color: #ff9a8e;
+}
+.gm-body {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-color: rgba(243, 236, 218, 0.4) transparent;
+}
+.gm-quick,
+.gm-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.gm-sum {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  color: #ffd98a;
+  font-weight: 600;
+  cursor: var(--con-tro-bam, pointer);
+}
+.gm-btn,
+.gm-sel,
+.gm-in {
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid #b89b5e;
+  border-radius: 8px;
+  background: #2b3242;
+  color: inherit;
+  font: inherit;
+}
+/* Ô nhập >= 16 px để iOS không tự phóng to khi chạm vào */
+.gm-in {
+  flex: 1 1 90px;
+  min-width: 0;
+  font-size: 16px;
+}
+.gm-sel {
+  flex: 1 1 110px;
+  min-width: 0;
+  max-width: 100%;
+}
+.gm-btn {
+  cursor: var(--con-tro-bam, pointer);
+}
+.gm-btn:disabled {
+  opacity: 0.45;
+  cursor: var(--con-tro-cam, not-allowed);
+}
+.gm-btn.gm-armed {
+  border-color: #ff6b5e;
+  background: #5a2420;
+}
+/* Chip trận pháp của mình (mục 121 B5): một dòng trong cột HUD trái (cùng họ với Tổ đội / Nhiệm vụ, nằm trong dòng chảy nên không đè bảng nào). Chỉ có khi mình có trận còn hạn.
+   Bề rộng như bảng Tổ đội (tối đa 240 px, không quá 56vw như #hud) để không nới cột trái trên điện thoại hẹp; chữ dài thì xuống dòng, nút "Thu" giữ cỡ chạm >= 40 px. */
+.tran-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: min(240px, 56vw);
+  padding: 4px 6px 4px 10px;
+  font-size: var(--fs-12);
+  background: rgba(24, 21, 18, 0.92);
+  border: 1px solid rgba(255, 216, 107, 0.55);
+  border-radius: 8px;
+}
+.tran-chip-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.tran-chip-btn {
+  flex: none;
+  min-width: 48px;
+  min-height: 40px;
+  padding: 4px 12px;
+  border: 1px solid #b89b5e;
+  border-radius: 8px;
+  background: #2b3242;
+  color: inherit;
+  font: inherit;
+  cursor: var(--con-tro-bam, pointer);
 }
 .party-head {
   display: flex;
@@ -10457,6 +10639,43 @@ html[data-input="touch"][data-orient="portrait"] .ky-ngo-box {
 .dong-phu-body {
   overflow-y: auto;
   min-height: 0;
+}
+/* Cảnh phòng 320x224 giữ đúng cỡ điểm ảnh, canh giữa; bảng hẹp thì cắt hai mép vách, không thu nhỏ */
+.dong-phu-canh {
+  position: relative;
+  height: 224px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.dong-phu-phong {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 320px;
+  height: 224px;
+  margin-left: -160px;
+}
+.dong-phu-phong img {
+  display: block;
+  max-width: none;
+  image-rendering: pixelated;
+}
+.dong-phu-luong {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  background: url("/assets/dong-phu/luong.png") no-repeat;
+  image-rendering: pixelated;
+}
+@media (max-height: 740px) {
+  /* màn thấp: chỉ để dải có bốn luống, chừa chỗ cho nút */
+  .dong-phu-canh {
+    height: 96px;
+  }
+  .dong-phu-phong {
+    top: -72px;
+  }
 }
 .dong-phu-plot {
   display: flex;

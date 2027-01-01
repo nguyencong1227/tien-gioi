@@ -9,6 +9,7 @@ import { Client, type Room } from "colyseus.js";
 import {
   DEFAULT_MAP_ID,
   GM_MSG,
+  MAPS,
   roomNameOf,
   type GmResultMsg,
   type GmStateMsg,
@@ -228,5 +229,33 @@ describe("cổng lệnh GM", () => {
     for (let i = 0; i < 100 && (await social(ng.id)) === ngBefore; i++) await sleep(20);
     expect(await social(ng.id)).not.toBe(ngBefore);
     expect(await social(gm.id)).toBe(gmBefore);
+  });
+
+  it("goto sang bản đồ khác: lưu bản đồ đích rồi gửi travelTo", async () => {
+    const gm = await account("Gm Thu Nam");
+    WorldRoomClass.gmAccounts = new Set([gm.id]);
+    const u = await joinWith(gm.token);
+    const other = MAPS.find((m) => m.id !== DEFAULT_MAP_ID)!;
+    u.room.send(GM_MSG.cmd, { op: "goto", mapId: other.id });
+    await waitFor(() => u.got.travel === 1, 3000, "travelTo");
+    expect(record("Gm Thu Nam")?.mapId).toBe(other.id);
+    expect(record("Gm Thu Nam")?.gmUsed).toBe(true);
+  });
+
+  it("cosmetic: cấp vào tủ của chân linh GM qua cổng cấp thật; restore thì mất lại", async () => {
+    const gm = await account("Gm Thu Sau");
+    WorldRoomClass.gmAccounts = new Set([gm.id]);
+    const u = await joinWith(gm.token);
+    const wardrobe = async () => (await souls.get(gm.id))!.wardrobe;
+    const before = await wardrobe();
+    u.room.send(GM_MSG.cmd, { op: "cosmetic", id: "boots_xich_mang" });
+    await waitFor(() => u.got.results.length === 1, 3000, "cosmetic");
+    expect(u.got.results[0]).toMatchObject({ ok: true });
+    expect(JSON.stringify(await wardrobe())).toContain("boots_xich_mang");
+
+    u.room.send(GM_MSG.cmd, { op: "restore" });
+    await waitFor(() => u.got.travel > 0, 3000, "travelTo");
+    await waitFor(() => record("Gm Thu Sau")?.gmSnapshot === undefined, 3000, "ghi khôi phục");
+    expect(await wardrobe()).toEqual(before);
   });
 });

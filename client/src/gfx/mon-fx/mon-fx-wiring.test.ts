@@ -25,7 +25,7 @@ describe("canh nối mã: hình đòn quái thường ở WorldScene.ts (#2942)"
 
   it("đòn gần: có tờ thì vẽ tờ, không thì vệt cũ", () => {
     expect(body("onFx")).toMatch(
-      /this\.monFx\.ready\(meleePart\(mon\?\.monKind\)\);\s*if \(art\)\s+return this\.melee\.play\(art, m\.x, m\.y, m\.angle, this\.time\.now, meleeShift\(mon\?\.monKind\)\);\s*return this\.fxMonSlash\(/,
+      /this\.monFx\.ready\(meleePart\(mon\?\.monKind\)\);\s*if \(art\)\s+return this\.melee\.play\(\s*art,\s*m\.x,\s*m\.y,\s*m\.angle,\s*this\.time\.now,\s*meleeShift\(mon\?\.monKind\),\s*meleeArt\(mon\?\.monKind\),\s*\);\s*return this\.fxMonSlash\(/,
     );
   });
 

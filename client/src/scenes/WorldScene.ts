@@ -9,11 +9,16 @@ import { shakeCamera } from "../gfx/fx/shake";
 import { fxTuLam } from "../gfx/fx/fx-variant";
 import { veVetChemGoc, veVetChemTuLam } from "../gfx/fx/vet-chem";
 import { KyNgoBox } from "../ky-ngo-ui";
-import { resetTheCuc, setTheCuc } from "../the-cuc-state";
+import { resetTheCuc, setTheCuc, theCucNow } from "../the-cuc-state";
+import { veBieu } from "../the-cuc-bieu";
+import type { TheCucCanh } from "../gfx/the-cuc/the-cuc-canh";
+import { TranZones } from "../gfx/tran-phap/tran-zones";
+import type { TranLayer } from "../gfx/tran-phap/tran-layer";
 import { DongPhuPanel } from "../dong-phu-ui";
 import { setTranLive } from "../tran-phap-state";
 import { TilePoolLayer } from "../gfx/map-pool/tile-pool";
 import { tilePoolWanted } from "../gfx/map-pool/tile-window";
+import { TranChip, type ChipTran } from "../tran-phap-ui";
 import { LinhThuPanel } from "../linh-thu-ui";
 import {
   PIP_ROW_Y,
@@ -91,6 +96,7 @@ import {
 import { MeleeLayer } from "../gfx/mon-fx/melee-layer";
 import {
   boltPart,
+  meleeArt,
   meleePart,
   meleeShift,
   MON_SLASH_SCALE,
@@ -100,6 +106,7 @@ import { MonFxStore } from "../gfx/mon-fx/mon-fx-store";
 import { GATE_MAP, GATE_NPC } from "../gfx/dungeon-gate/gate-art";
 import { HALO_Y, haloArt, QUEST_ART, QUEST_MARK_Y, type MarkArt } from "../gfx/mark/mark-art";
 import { loadMarkSheets, markKey, wearMark } from "../gfx/mark/mark-sheet";
+import { nuaKhung } from "../gfx/strip-sheet";
 import { getQuality, onQualityChange } from "../gfx/quality";
 import { MonMotionTracker, monFrameName, type MonMotionDef } from "../gfx/anim/mon-motion";
 import {
@@ -209,6 +216,7 @@ import { kyCanhWanted } from "../gfx/ky-canh/ky-canh-gate";
 import { skyCells, skyPatches, skyTiles } from "../gfx/ky-canh/sky-flat";
 import type { KyCanhLayer } from "../gfx/ky-canh/ky-canh-layer";
 import { CritterHost } from "../gfx/critters/critter-gate";
+import { LinhThuCanh } from "../gfx/linh-thu/linh-thu-canh";
 import { WeatherArt } from "../gfx/weather-art/weather-gate";
 import { arenaSceneryCatalog, buildsVisualInPlace, visualFromTiles } from "../gfx/arena-visual";
 import { planTileTint, styleIdFor, styleKeyOf, styleOf } from "../gfx/map-style";
@@ -309,11 +317,13 @@ import {
   DUEL_MSG,
   AMBUSH_MSG,
   KY_NGO_MSG,
+  GM_MSG,
   DONG_PHU_MSG,
   TRAN_PHAP_DELTA_MSG,
-  TRAN_PHAP_ZONES_MSG,
+  TRAN_PHAP_MSG,
   LINH_THU_MSG,
   THE_CUC_MSG,
+  TRAN_PHAP_ZONES_MSG,
   FINAL_CHOICE_MSG,
   type FinalChoiceId,
   type FinalChoiceMsg,
@@ -485,6 +495,7 @@ import {
 } from "../keybinds";
 import { getMapOverview, mapGraph, type MapOverview } from "../map-overview";
 import { waypointChoices, waypointHere } from "../waypoint-menu";
+import type { TruLayer } from "../gfx/dich-chuyen/tru-layer";
 import { hasTown, huntPoint } from "../map-town";
 import { MapCameraControl, attachMapInput } from "../map-input";
 import {
@@ -1001,6 +1012,10 @@ export class WorldScene extends Phaser.Scene {
   doTran?: KyCanhLayer;
   /** Sinh vật nền (#2901, `?sinhvat=0` để tắt): tự tải, tự dựng lại khi đổi bản đồ. */
   critters = new CritterHost(window.location.search);
+  /** Linh thú đi theo người chơi (#3504). */
+  linhThuCanh = new LinhThuCanh(this);
+  private readonly petCua = (id: string): unknown => this.state.players.get(id)?.pet;
+  private readonly thuChan = (x: number, y: number): boolean => this.map.circleBlocked(x, y, 6);
   /** Hạt thời tiết tự làm + mưa (#2901, `?thoitiet=0` về hình cũ, `mua` xem mưa). */
   private weatherArt = new WeatherArt(window.location.search);
   /** Cây nguyên khối của lớp hình Tiled (mục 73): mỗi ô thân cây là một sprite neo ở gốc, xếp lớp theo y */
@@ -1011,6 +1026,10 @@ export class WorldScene extends Phaser.Scene {
   private propSheet?: PropSheet;
   /** Khu dân cư (mục 114; `?khudancu=1` tới khi được duyệt): sống tới khi đổi bản đồ như vật đặt tay, không phụ thuộc cờ cảnh kiểu mới; công khai cho script chụp. */
   khuDanCu?: KhuDanCuLayer;
+  /** Trận pháp đang đứng trong phòng (mục 121 B5): sổ theo tin của máy chủ; lớp vẽ nạp lười ở lần đầu có trận. */
+  readonly tranZones = new TranZones(0);
+  tranLayer?: TranLayer;
+  private tranDangNap = false;
   /** Nền nhà vẽ tạm theo `MapDef.walls` khi tờ khu dân cư tải hỏng: chỗ chặn đường không bao giờ vô hình. */
   private nenNha?: Phaser.GameObjects.Graphics;
   private khuSeq = 0;
@@ -1139,6 +1158,9 @@ export class WorldScene extends Phaser.Scene {
   /** Điểm dịch chuyển đã mở ở bản đồ này (tin riêng từ máy chủ) và điểm đang đứng cạnh (mục 131) */
   private waypointIds: readonly string[] = [];
   private nearWaypoint: WaypointDef | null = null;
+  /** Trụ dịch chuyển của bản đồ đang đứng; bản đồ không có điểm thì không nạp gì. Công khai cho script chụp. */
+  truLayer?: TruLayer;
+  private truSeq = 0;
   /** Lúc (ms, performance.now) bấm Dùng vật phẩm gần nhất: chip chế phẩm mới hiện ngay sau đó thì báo thành công (`useSuccessText`, #514) */
   private lastUseAt: number | null = null;
 
@@ -1189,6 +1211,7 @@ export class WorldScene extends Phaser.Scene {
     this.refreshMapVisual();
     this.refreshMapProps();
     this.startKhuDanCu();
+    this.startTru();
     // Người chơi bật / tắt "Cảnh bản đồ kiểu mới" ở Cài đặt: dựng lại nền ngay
     const offVisualPref = onMapVisualPref(() => this.applyMapVisualPref());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, offVisualPref);
@@ -1330,9 +1353,19 @@ export class WorldScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off("resize", this.applyCameraFrame, this);
       offQuality();
+      this.tranChip.hide();
       this.critters.destroy();
+      this.linhThuCanh.destroy();
+      this.theCucCanh?.destroy();
+      this.theCucCanh = undefined;
+      this.tranLayer?.destroy();
+      this.tranLayer = undefined;
+      this.dropTru();
       this.unregisterRendererStat?.();
       this.unregisterRendererStat = undefined;
+      this.gmClosed = true;
+      this.gmPanel?.reset();
+      this.gmPanel = undefined;
       this.avatar?.destroy();
       this.avatar = undefined;
       this.fxStore = undefined;
@@ -1595,6 +1628,37 @@ export class WorldScene extends Phaser.Scene {
         .setVisible(true);
     else this.lightVignette.setVisible(false);
     this.lightLayoutKey = ""; // đặt lại kích thước ở khung kế
+  }
+
+  /** Hình thế cục (#3495): nạp khi có tin đầu tiên của phòng. */
+  private theCucCanh?: TheCucCanh;
+  private theCucDangNap = false;
+  private vaoPhongLuc = 0;
+  private napTheCucCanh() {
+    if (this.theCucCanh || this.theCucDangNap || !theCucNow()) return;
+    this.theCucDangNap = true;
+    import("../gfx/the-cuc/the-cuc-canh")
+      .then(({ TheCucCanh }) => {
+        if (this.sys.isActive()) this.theCucCanh = new TheCucCanh(this, this.vaoPhongLuc);
+      })
+      .catch(() => {})
+      .finally(() => (this.theCucDangNap = false));
+  }
+
+  private stepTheCucCanh(deltaMs: number) {
+    if (!this.theCucCanh) return;
+    const q = getQuality();
+    this.theCucCanh.step({
+      msg: theCucNow(),
+      mapId: this.map.def.id,
+      now: this.time.now,
+      deltaMs,
+      depth: this.map.worldH + 198,
+      thap: q.tier === "low",
+      itDong: q.reducedMotion,
+      nhuom: getRendererKind() !== "canvas",
+      quai: this.monsters.values(),
+    });
   }
 
   /** Dựng lại các mảng sương theo kiểu bản đồ + hồ sơ chất lượng (số mảng 0 / không sương thì chỉ dọn). */
@@ -1981,6 +2045,18 @@ export class WorldScene extends Phaser.Scene {
       this.khuDanCu = l;
       this.buildOccluders();
     });
+  }
+
+  /** Lớp vẽ trận pháp: nạp chunk ở tin đầu tiên. Lỗi mạng thì thử lại ở tin sau. */
+  private napTranLayer() {
+    if (this.tranLayer || this.tranDangNap) return;
+    this.tranDangNap = true;
+    import("../gfx/tran-phap/tran-layer")
+      .then(({ TranLayer }) => {
+        if (this.sys.isActive()) this.tranLayer = new TranLayer(this, this.tranZones);
+      })
+      .catch(() => {})
+      .finally(() => (this.tranDangNap = false));
   }
 
   /** Mỗi căn nhà, đoạn tường là một nền phẳng đúng các ô nó chặn; nằm sát đất, dưới mọi bóng. */
@@ -2898,7 +2974,8 @@ export class WorldScene extends Phaser.Scene {
     }
     this.startPortalArt(gates);
     this.startDungeonGate();
-    void loadMarkSheets(this, ui.isLowFx(), () => this.sys.isActive());
+    const nua = nuaKhung(getQuality().tier);
+    void loadMarkSheets(this, ui.isLowFx(), () => this.sys.isActive(), nua);
 
     // 5. Khởi tạo / cập nhật lại các NPC của bản đồ hiện tại
     this.spawnNpcs();
@@ -3450,9 +3527,40 @@ export class WorldScene extends Phaser.Scene {
   /** Gửi tin chặn đường; `false` (không gửi) khi đang nối lại. */
   /** Hộp kỳ ngộ dọc đường (mục 121 B1). */
   private kyNgoBox = new KyNgoBox((m) => this.sendAmbush(KY_NGO_MSG.choose, m));
+  /**
+   * Bảng nút GM (mục 141, #3707): mã nằm ở chunk nạp THEO NHU CẦU (`gm-panel-ui`, khai ở `static.lazyOnDemand`): người thường KHÔNG BAO GIỜ tải nó; chỉ nạp khi máy chủ gửi `gmState` đầu tiên.
+   * Lệnh đi qua `sendAmbush` (không gửi khi đang nối lại). `gmLatest` giữ tin mới nhất nhận trước khi chunk về để áp lại ngay khi bảng dựng xong.
+   */
+  private gmPanel?: InstanceType<(typeof import("../gm-panel-ui"))["GmPanel"]>;
+  private gmLoading = false;
+  private gmClosed = false;
+  private gmLatest: { state?: unknown; result?: unknown } = {};
+
+  private onGm(kind: "state" | "result", m: unknown): void {
+    this.gmLatest[kind] = m;
+    if (this.gmPanel) {
+      if (kind === "state") this.gmPanel.onState(m);
+      else this.gmPanel.onResult(m);
+      return;
+    }
+    if (kind !== "state" || this.gmLoading) return; // chỉ `gmState` (tin báo là GM) kéo chunk về
+    this.gmLoading = true;
+    void import("../gm-panel-ui")
+      .then(({ GmPanel }) => {
+        if (this.gmClosed) return; // cảnh đã đóng trong lúc chunk về
+        this.gmPanel = new GmPanel((cmd) => this.sendAmbush(GM_MSG.cmd, cmd));
+        if (this.gmLatest.state !== undefined) this.gmPanel.onState(this.gmLatest.state);
+        if (this.gmLatest.result !== undefined) this.gmPanel.onResult(this.gmLatest.result);
+      })
+      .catch(() => {
+        this.gmLoading = false; // chunk lỗi mạng: gmState kế tiếp thử lại
+      });
+  }
 
   private dongPhu = new DongPhuPanel((m) => this.sendAmbush(DONG_PHU_MSG, m));
   private linhThu = new LinhThuPanel((m) => this.sendAmbush(LINH_THU_MSG, m));
+  /** Chip "Thu" của trận MÌNH (mục 121 B5): sổ trận (`tranZones`) và lớp vẽ (`tranLayer`) là của M (#3670); chip chỉ đọc sổ đó. */
+  private tranChip = new TranChip((m) => this.sendAmbush(TRAN_PHAP_MSG, m));
 
   private sendAmbush(type: string, msg: unknown): boolean {
     if (this.isReconnecting) return false;
@@ -4268,6 +4376,7 @@ export class WorldScene extends Phaser.Scene {
     this.refreshMapVisual();
     this.refreshMapProps();
     this.startKhuDanCu();
+    this.startTru();
     this.attachRoom(room);
     this.monFx.release(); // sau `clearEntities` như dòng dưới; quái của bản đồ mới tự xin lại
     this.bossMoments?.clear(true);
@@ -4338,6 +4447,7 @@ export class WorldScene extends Phaser.Scene {
     }
     this.players.clear();
     this.fxShown.clear(); // cùng lý do với đường gỡ người chơi ở `syncPlayers`
+    this.linhThuCanh.clear();
 
     for (const [, e] of this.monsters) {
       this.trLayer.release(e.root);
@@ -4640,22 +4750,47 @@ export class WorldScene extends Phaser.Scene {
     // Gặp chặn đường (mục 52, CD7): hộp thoại + kết cục; gửi lại cùng `id` sau nối lại là bản CẬP NHẬT (`ui.onAmbushOffer` tự phân biệt)
     this.kyNgoBox.hide(); // phòng mới: hộp của phòng cũ không còn hiệu lực (nối lại thì máy chủ gửi lại)
     reg(KY_NGO_MSG.offer, (m: unknown) => this.kyNgoBox.on(m));
+    // Bảng GM (mục 141): phòng mới thì gỡ bảng cũ; máy chủ gửi lại `gmState` lúc vào phòng nếu phiên này là GM
+    this.gmPanel?.reset();
+    this.gmLatest = {};
+    reg(GM_MSG.state, (m: unknown) => this.onGm("state", m));
+    reg(GM_MSG.result, (m: unknown) => this.onGm("result", m));
     // Động phủ (mục 121 B3): hỏi một lần khi vào phòng; cờ tắt thì máy chủ im lặng, nút không hiện
     this.dongPhu.reset();
     reg(DONG_PHU_MSG, (m: unknown) => this.dongPhu.on(m));
     this.room.send(DONG_PHU_MSG, { op: "state" });
     // Linh thú (mục 121 B4): cũng hỏi một lần; cờ `LINH_THU` tắt thì nút không hiện
     setTranLive(false);
-    reg(TRAN_PHAP_ZONES_MSG, () => setTranLive(true));
-    reg(TRAN_PHAP_DELTA_MSG, () => {}); // chưa vẽ trận: đăng ký để colyseus.js không cảnh báo
+    this.tranChip.hide(); // phòng mới: chip của phòng cũ không còn hiệu lực (sổ trận do `tranZones` của M dọn)
     this.linhThu.reset();
     reg(LINH_THU_MSG, (m: unknown) => this.linhThu.on(m));
     this.room.send(LINH_THU_MSG, { op: "state" });
     // Thế cục (mục 121 B2): giữ tin mới nhất; cửa hàng đang mở thì vẽ lại (quầy lễ mở / đóng)
     resetTheCuc();
+    veBieu(null);
+    this.vaoPhongLuc = this.time.now;
+    this.theCucCanh?.vao(this.time.now);
     reg(THE_CUC_MSG, (m: unknown) => {
       setTheCuc(m);
+      veBieu(theCucNow());
+      this.napTheCucCanh();
       ui.refreshShop();
+    });
+    // Trận pháp (mục 121 B5): ảnh chụp mọi trận trong phòng; phòng không có trận thì máy chủ không gửi nên phải tự xoá sổ
+    this.tranZones.reset(this.time.now);
+    // Danh sách rỗng (cờ bật mà chưa ai đặt) thì chưa tải lớp vẽ
+    const veTran = () => {
+      if (!this.tranZones.conHan(this.time.now).next().done) this.napTranLayer();
+    };
+    reg(TRAN_PHAP_ZONES_MSG, (m: unknown) => {
+      setTranLive(true); // chỉ MỘT chỗ nghe loại tin này: `handlers` giữ một hàm mỗi loại
+      this.tranZones.nhan(m, this.time.now);
+      veTran();
+    });
+    // Ảnh chụp chỉ tới lúc vào phòng; đặt / thu / hết hạn sau đó đi bằng tin thay đổi (#3642)
+    reg(TRAN_PHAP_DELTA_MSG, (m: unknown) => {
+      this.tranZones.nhanDoi(m, this.time.now);
+      veTran();
     });
     reg(AMBUSH_MSG.offer, (m: unknown) => ui.onAmbushOffer(m));
     reg(AMBUSH_MSG.end, (m: unknown) => ui.onAmbushEnd(m));
@@ -4826,6 +4961,15 @@ export class WorldScene extends Phaser.Scene {
 
     const k = 1 - Math.exp(-LERP_RATE * (deltaMs / 1000));
     this.syncPlayers(k, deltaMs);
+    this.linhThuCanh.step(
+      this.players,
+      this.petCua,
+      this.sid,
+      this.time.now,
+      deltaMs,
+      getQuality(),
+      this.thuChan,
+    );
     this.syncMonsters(k);
     this.stepOcclusion(deltaMs);
     this.stepScenery();
@@ -4835,9 +4979,25 @@ export class WorldScene extends Phaser.Scene {
     this.dungeonGate?.step(this.predX, this.predY, this.time.now, getQuality().reducedMotion);
     this.kyCanh?.step(this.time.now, getQuality().reducedMotion);
     this.doTran?.step(this.time.now, getQuality().reducedMotion);
+    if (this.truLayer) {
+      const { tier, reducedMotion } = getQuality();
+      const du = tier === "high" || tier === "ultra";
+      this.truLayer.step(
+        this.time.now,
+        this.waypointIds,
+        du,
+        reducedMotion,
+        this.predX,
+        this.predY,
+      );
+    }
     if (this.khuDanCu) {
       const q = getQuality();
       this.khuDanCu.step(this.time.now, q.tier !== "low" && !q.reducedMotion);
+    }
+    if (this.tranLayer) {
+      const q = getQuality();
+      this.tranLayer.step(this.time.now, q.tier, q.reducedMotion, this.predX, this.predY);
     }
     this.critters.step(
       this,
@@ -4848,6 +5008,7 @@ export class WorldScene extends Phaser.Scene {
       this.predX,
       this.predY,
     );
+    this.stepTheCucCanh(deltaMs);
     this.syncBossBar(this.time.now);
     this.tickAutoTarget();
     this.syncShield();
@@ -4855,6 +5016,7 @@ export class WorldScene extends Phaser.Scene {
     this.syncTargetBtnIdle();
     this.syncLoot();
     this.stepTransientFx(this.time.now);
+    this.stepTran();
     this.npcDt.update(); // NPC nhiều khung (#3114): đổi khung theo giờ (mỗi khung: nhịp 95-190 ms, không để theo `lastAuxSync` 150 ms)
     if (this.time.now - this.lastAuxSync >= 150) {
       this.lastAuxSync = this.time.now;
@@ -5043,9 +5205,30 @@ export class WorldScene extends Phaser.Scene {
   private openWaypoints() {
     const here = this.nearWaypoint;
     if (!here) return;
-    ui.openWaypointMenu(waypointChoices(this.map.waypoints, this.waypointIds, here.id), (id) =>
-      this.room.send(WAYPOINT_MSG.go, { id }),
-    );
+    ui.openWaypointMenu(waypointChoices(this.map.waypoints, this.waypointIds, here.id), (id) => {
+      this.room.send(WAYPOINT_MSG.go, { id });
+      this.truLayer?.diToi(id, this.time.now);
+    });
+  }
+
+  /** Dựng trụ ở các điểm dịch chuyển; gọi lại mỗi khi đổi bản đồ. */
+  private startTru() {
+    this.dropTru();
+    const { waypoints } = this.map;
+    if (waypoints.length === 0) return;
+    const seq = this.truSeq;
+    import("../gfx/dich-chuyen/tru-layer")
+      .then(({ TruLayer }) => {
+        if (seq === this.truSeq && this.sys.isActive())
+          this.truLayer = new TruLayer(this, waypoints);
+      })
+      .catch(() => {}); // không có hình thì vẫn còn nút "Trận" và dấu trên Sơn Hà Đồ
+  }
+
+  private dropTru() {
+    this.truSeq++;
+    this.truLayer?.destroy();
+    this.truLayer = undefined;
   }
 
   /** Dựng cửa bí cảnh ở bản đồ có Thủ môn; nạp lỗi thì không có cửa, vào bí cảnh vẫn như cũ. */
@@ -5090,7 +5273,7 @@ export class WorldScene extends Phaser.Scene {
     const seq = ++this.portalSeq;
     this.portalArt = "";
     const alive = () => seq === this.portalSeq && this.sys.isActive();
-    void loadPortalSheet(this, this.map.def.id, getQuality().tier === "low", alive)
+    void loadPortalSheet(this, this.map.def.id, nuaKhung(getQuality().tier), alive)
       .then((key) => {
         if (!key || !alive()) return;
         this.portalArt = key;
@@ -6858,6 +7041,20 @@ export class WorldScene extends Phaser.Scene {
 
   // ---------------- Hiệu ứng ----------------
 
+  /** Chip "Thu" mỗi khung: chỉ đọc sổ trận (`tranZones`, đồng hồ `time.now` như lúc nhận tin); sổ trống / không có trận của mình thì ẩn. */
+  private stepTran(): void {
+    const key = this.me()?.name.toLowerCase();
+    const now = this.time.now;
+    let mine: ChipTran | undefined;
+    if (key)
+      for (const z of this.tranZones.conHan(now))
+        if (z.owner === key) {
+          mine = { loai: z.loai, left: z.het - now };
+          break;
+        }
+    this.tranChip.sync(mine);
+  }
+
   private stepTransientFx(now: number) {
     // 0. Báo trước đòn + đạn của quái: vẽ lại theo đồng hồ cảnh (vị trí đạn tính từ lúc bắn, không từ khung)
     this.bossMoments?.update(now);
@@ -6987,7 +7184,15 @@ export class WorldScene extends Phaser.Scene {
         sound.mon(mon?.monKind, "danh", this.hearing(m.x, m.y));
         const art = this.monFx.ready(meleePart(mon?.monKind));
         if (art)
-          return this.melee.play(art, m.x, m.y, m.angle, this.time.now, meleeShift(mon?.monKind));
+          return this.melee.play(
+            art,
+            m.x,
+            m.y,
+            m.angle,
+            this.time.now,
+            meleeShift(mon?.monKind),
+            meleeArt(mon?.monKind),
+          );
         return this.fxMonSlash(m.x, m.y, m.angle, mon?.monKind);
       }
       case "cast": {
