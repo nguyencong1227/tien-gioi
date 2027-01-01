@@ -39,6 +39,7 @@ import {
   DONG_PHU_MSG,
   LINH_THU_MSG,
   LINH_THU,
+  FLY_MIN_REALM,
   FLY_MSG,
   TRAN_PHAP,
   TRAN_PHAP_DELTA_MSG,
@@ -1013,7 +1014,14 @@ export class WorldRoom extends Room<WorldState> {
     p.exp = progress.exp;
     // Phòng bí cảnh: luôn xuất hiện ở cổng vào (toạ độ trong file là của Lạc Hà, vô nghĩa ở đây)
     const inRun = this.world.runId !== null || this.world.arena !== null;
-    const spot = inRun ? safeSpot(this.world.map) : safeSpot(this.world.map, save.x, save.y);
+    const spot = inRun
+      ? safeSpot(this.world.map)
+      : safeSpot(
+          this.world.map,
+          save.x,
+          save.y,
+          this.world.flight !== undefined && p.realm >= FLY_MIN_REALM,
+        );
     // Vị trí đã lưu không dùng được (bản đồ đổi, hồ sơ rơi vào tường): ghi nhật ký kiểm toán (không có dữ liệu cá nhân: chỉ bản đồ, khoảng dời, về đâu)
     if (spot.moved)
       audit("map.relocate", { map: this.mapId, dist: spot.moved.dist, to: spot.moved.to });

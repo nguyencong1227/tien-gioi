@@ -526,7 +526,7 @@ export function xepLaoHo(kieu, ms, dai) {
     for (let i = 0; i < n; i++) {
       const x = ((i + 0.5) / n) * dai;
       const t = luc0(x);
-      if (t >= 0 && k < 12) them("bang", 0, x, 1, kep((12 - k) / 5), 0, true, 1, i % 2 === 1);
+      if (t >= 0 && k < 12) them("bang", 0, x + (bam(i, 134) - 0.5) * 12, 1, kep((12 - k) / 5), 0, true, 0.75 + bam(i, 135) * 0.45, i % 2 === 1); // prettier-ignore
     }
     for (let i = 0; i < n; i++) {
       const x = ((i + 0.5) / n) * dai;

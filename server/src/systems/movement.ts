@@ -230,6 +230,8 @@ export function safeSpot(
   map: GameMap,
   x?: number,
   y?: number,
+  /** Người ngự kiếm được: chỗ trên đảo bay (không đi bộ tới được) vẫn giữ */
+  flyer = false,
 ): { x: number; y: number; moved?: SpotMoved } {
   const town = map.townPx;
   const hasCoords = typeof x === "number" && typeof y === "number";
@@ -239,7 +241,8 @@ export function safeSpot(
   if (
     finite &&
     !map.circleBlocked(x as number, y as number, PLAYER_RADIUS) &&
-    reachableFromTown(map, x as number, y as number)
+    (reachableFromTown(map, x as number, y as number) ||
+      (flyer && canLandAt(map, x as number, y as number, PLAYER_RADIUS)))
   )
     return { x: x as number, y: y as number };
   if (finite) {

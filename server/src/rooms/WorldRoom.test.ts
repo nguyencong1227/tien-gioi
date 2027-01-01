@@ -83,6 +83,7 @@ import type { WorldState } from "../schema";
 const dataDir = mkdtempSync(path.join(tmpdir(), "tien-gioi-test-"));
 import { listenWithRetry } from "../test-port";
 import { choHoang } from "../test-wild";
+import { kiemDuQuai } from "../test-du-quai";
 
 // cổng do hệ điều hành cấp ở beforeAll (`listenWithRetry`): tự động thử lại nếu gặp EADDRINUSE giữa các tệp chạy song song
 let PORT = 0;
@@ -2664,7 +2665,7 @@ describe("đi qua cổng giữa hai bản đồ (M3 bước 1)", () => {
     ).toBe(5);
     expect(fileOf(name).mapId).toBe(LANG_HOANG_ID);
     // phòng mới chỉ sinh quái theo `monsterCap` của Lang Hoang (sáu loài sói Hóa Thần 62 con + hai trùm; D1 #1466 lát A3 / B), không rơi về quái Lạc Hà
-    expect(serverState(b.room).monsters.size).toBe(64);
+    await kiemDuQuai((serverRoom(b.room) as any).world, 64);
     const gotB = listenTravel(b.room);
 
     // Bước 2: Lang Hoang -> Uy Vân Kinh (cổng bắc)
@@ -2681,7 +2682,7 @@ describe("đi qua cổng giữa hai bản đồ (M3 bước 1)", () => {
     expect(Math.hypot(c.me().x - uvNam.spawn.x, c.me().y - uvNam.spawn.y)).toBeLessThan(2);
     expect(uyVan.inSafe(c.me().x, c.me().y)).toBe(true);
     expect(c.me().exp).toBe(250);
-    expect(serverState(c.room).monsters.size).toBe(64); // `monsterCap` Uy Vân Kinh: 62 quái + hai trùm (D1 #1466 lát A3 / E chương 6)
+    await kiemDuQuai((serverRoom(c.room) as any).world, 64); // `monsterCap` Uy Vân Kinh: 62 quái + hai trùm (D1 #1466 lát A3 / E chương 6)
     expect(fileOf(name).mapId).toBe(UY_VAN_ID);
 
     // Vào nhầm phòng Lang Hoang từ Uy Vân Kinh: bị từ chối và chỉ sang UY_VAN_ID
@@ -2775,7 +2776,7 @@ describe("đi qua cổng giữa hai bản đồ (M3 bước 1)", () => {
     // Hồ tộc (#2038 lát Hồ-B): sinh đúng tổng `monsterCap` của bản đồ (64), KHÔNG rơi về quái mặc định của Lạc Hà (mọi loài ngoài Hồ tộc = 0)
     const capSum = Object.values(hoLamHai.def.monsterCap ?? {}).reduce((a, n) => a + n, 0);
     expect(capSum).toBe(64);
-    expect(serverState(b.room).monsters.size).toBe(capSum);
+    await kiemDuQuai((serverRoom(b.room) as any).world, capSum);
     const loai = new Set<string>();
     serverState(b.room).monsters.forEach((m) => loai.add(m.kind));
     expect([...loai].sort()).toEqual(Object.keys(hoLamHai.def.monsterCap ?? {}).sort());
@@ -2846,7 +2847,7 @@ describe("đi qua cổng giữa hai bản đồ (M3 bước 1)", () => {
     // Xà tộc (#2104 lát Xà-B): sinh đúng tổng `monsterCap` của bản đồ (64), KHÔNG rơi về quái mặc định của Lạc Hà (mọi loài ngoài Xà tộc = 0)
     const capSum = Object.values(maXaHoang.def.monsterCap ?? {}).reduce((a, n) => a + n, 0);
     expect(capSum).toBe(64);
-    expect(serverState(b.room).monsters.size).toBe(capSum);
+    await kiemDuQuai((serverRoom(b.room) as any).world, capSum);
     const loai = new Set<string>();
     serverState(b.room).monsters.forEach((m) => loai.add(m.kind));
     expect([...loai].sort()).toEqual(Object.keys(maXaHoang.def.monsterCap ?? {}).sort());
@@ -2918,7 +2919,7 @@ describe("đi qua cổng giữa hai bản đồ (M3 bước 1)", () => {
     const hungCap = uHungLinh.def.monsterCap!;
     const capSum = Object.values(hungCap).reduce((t, n) => t + (n ?? 0), 0);
     expect(capSum).toBe(65);
-    await waitFor(() => serverState(b.room).monsters.size === capSum);
+    await kiemDuQuai((serverRoom(b.room) as any).world, capSum);
     expect(new Set([...serverState(b.room).monsters.values()].map((m) => m.kind))).toEqual(
       new Set(Object.keys(hungCap)),
     );
@@ -2989,7 +2990,7 @@ describe("đi qua cổng giữa hai bản đồ (M3 bước 1)", () => {
     // Hổ tộc (#2431 lát Hổ-B, #2480 Hổ-C): sinh đúng tổng `monsterCap` (64 quái + 1 trùm), KHÔNG rơi về quái mặc định của Lạc Hà
     const capSum = Object.values(lietHo.def.monsterCap ?? {}).reduce((x, n) => x + n, 0);
     expect(capSum).toBe(65);
-    expect(serverState(b.room).monsters.size).toBe(capSum);
+    await kiemDuQuai((serverRoom(b.room) as any).world, capSum);
     const loai = new Set<string>();
     serverState(b.room).monsters.forEach((m) => loai.add(m.kind));
     expect([...loai].sort()).toEqual(Object.keys(lietHo.def.monsterCap ?? {}).sort());
@@ -3060,7 +3061,7 @@ describe("đi qua cổng giữa hai bản đồ (M3 bước 1)", () => {
     // Viên tộc (#2465 lát Viên-B, hai trùm #2486): sinh đúng tổng `monsterCap` (66), KHÔNG rơi về quái mặc định của Lạc Hà
     const capSum = Object.values(linhVien.def.monsterCap ?? {}).reduce((x, n) => x + n, 0);
     expect(capSum).toBe(66);
-    expect(serverState(b.room).monsters.size).toBe(capSum);
+    await kiemDuQuai((serverRoom(b.room) as any).world, capSum);
     const loai = new Set<string>();
     serverState(b.room).monsters.forEach((m) => loai.add(m.kind));
     expect([...loai].sort()).toEqual(Object.keys(linhVien.def.monsterCap ?? {}).sort());

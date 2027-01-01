@@ -73,6 +73,12 @@ export const CHARGE_PIECES: Readonly<Record<PieceId, ChargePiece>> = {
 };
 /** Mảnh nặng hoặc phụ, bậc Thấp bỏ. */
 export const HIGH_ONLY: readonly PieceId[] = ["bui_to", "dap", "nuoc", "da", "troi", "gai", "tia"];
+/** Mảnh đi CÙNG thân: bám chỗ con quái đang được vẽ (hình trôi theo sau đầu sóng), nằm trước nó bấy nhiêu px. */
+export const WITH_BODY: Readonly<Partial<Record<PieceId, number>>> = {
+  xoay: 0,
+  song: 14,
+  giao: 18,
+};
 /** Quãng lao dài nhất của máy chủ (`CHARGE_LEN`, test canh) và quãng ngắn nhất còn đáng vẽ: dưới mức này là bước đánh gần. */
 export const CHARGE_MAX = 280;
 export const CHARGE_MIN = 60;
@@ -346,7 +352,8 @@ export function chargePieces(ms: number, len: number, style: ChargeStyle = "soi"
     const n = Math.max(2, Math.round(len / 36));
     for (let i = 0; i < n; i++) {
       const x = ((i + 0.5) / n) * len;
-      if (age(x) >= 0) add("bang", 0, x, 1, { ...up, alpha: kep((12 - k) / 5), flip: i % 2 === 1 });
+      if (age(x) >= 0)
+        add("bang", 0, x + (bam(i, 134) - 0.5) * 12, 1, { ...up, alpha: kep((12 - k) / 5), sx: 0.75 + bam(i, 135) * 0.45, flip: i % 2 === 1 }); // prettier-ignore
     }
     for (let i = 0; i < n; i++) {
       const x = ((i + 0.5) / n) * len;

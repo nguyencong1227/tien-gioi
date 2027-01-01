@@ -34,6 +34,7 @@ import {
 } from "./boss-state";
 import { segDist } from "./charge";
 import { hurtPlayer } from "./combat";
+import { knockDown } from "./flight";
 import { byId } from "./lookup";
 import { placeMonster } from "./monster-place";
 import { isShielded } from "./net-guard";
@@ -57,9 +58,13 @@ const DASH_STEP = 16;
  * Dùng cho cả chọn mục tiêu, đếm người quanh trùm, và gom người trong vùng đáp đòn.
  */
 export function bossCanTarget(w: World, sid: string, p: Player, only?: string): boolean {
+  return !p.fly && bossCanHit(w, sid, p, only); // đang bay: không nhắm, không đếm, không hút
+}
+
+/** Như `bossCanTarget` nhưng tính cả người đang bay: đòn vùng đáp xuống trúng được họ (mục 138.2). */
+function bossCanHit(w: World, sid: string, p: Player, only?: string): boolean {
   if (only !== undefined && sid !== only) return false; // trùm riêng (GM gọi)
   if (p.dead) return false;
-  if (p.fly) return false; // đang bay: chưa nhắm, chưa hút (đòn vùng đánh rớt làm ở lát sau)
   if (w.ghosts.size > 0 && w.ghosts.has(sid)) return false;
   if (isShielded(w, sid)) return false;
   if (w.duels.active && w.duels.has(sid)) return false;
@@ -89,11 +94,12 @@ export function bossInZone(z: BossZone, px: number, py: number): boolean {
   }
 }
 
-/** Mọi người có thể bị nhắm đang nằm trong vùng. Gom TRƯỚC rồi mới gây sát thương (`hurtPlayer` có thể làm người chết / đổi `w.state.players`). */
-function hitList(w: World, z: BossZone, only?: string): string[] {
+/** Mọi người trúng được đang nằm trong vùng (`air`: kể cả người đang bay). Gom TRƯỚC rồi mới gây sát thương (`hurtPlayer` có thể làm người chết / đổi `w.state.players`). */
+function hitList(w: World, z: BossZone, only?: string, air = false): string[] {
+  const can = air ? bossCanHit : bossCanTarget;
   const out: string[] = [];
   w.state.players.forEach((p, sid) => {
-    if (bossCanTarget(w, sid, p, only) && bossInZone(z, p.x, p.y)) out.push(sid);
+    if (can(w, sid, p, only) && bossInZone(z, p.x, p.y)) out.push(sid);
   });
   return out;
 }
@@ -115,8 +121,9 @@ function strike(
 ) {
   const dmg = damageOf(w, mc, bs, ab);
   w.events.fx({ kind: "mslash", by: id, x: m.x, y: m.y, angle: m.angle });
-  for (const sid of hitList(w, z, mc.only)) {
+  for (const sid of hitList(w, z, mc.only, true)) {
     const p = w.state.players.get(sid);
+    if (p?.fly) knockDown(w, sid, p);
     if (p && hurtPlayer(w, sid, p, dmg, m) && ab.effect)
       applyPlayerStatus(w, sid, ab.effect, dmg, "", () => bossRand(bs));
   }

@@ -2,9 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
   canLandAt,
   canTakeOffAt,
+  FLY_LAND_MS,
   FLY_SPEED_CAP,
+  FLY_TAKEOFF_MS,
   flyMove,
   flySpeed,
+  isFlyAsk,
+  parseFlyNotice,
   parseFlyRequest,
 } from "./flight";
 import { GameMap, T, TILE, type MapDef } from "./map";
@@ -92,5 +96,28 @@ describe("ngự kiếm (mục 138.2)", () => {
     expect(canLandAt(m, at(30), at(20), R)).toBe(true);
     expect(canLandAt(m, at(35), at(20), R)).toBe(false);
     expect(canLandAt(m, at(30), at(10), R)).toBe(false);
+  });
+});
+
+describe("tin ngự kiếm máy chủ báo chủ", () => {
+  it("chỉ `ask: true` là câu hỏi, không lẫn với ý định cất / đáp", () => {
+    expect(isFlyAsk({ ask: true })).toBe(true);
+    expect(isFlyAsk({ ask: 1 })).toBe(false);
+    expect(isFlyAsk(null)).toBe(false);
+    expect(parseFlyRequest({ ask: true })).toBeUndefined();
+  });
+
+  it("nhận đúng bốn loại; thời gian đứng yên không được quá luật", () => {
+    expect(parseFlyNotice({ kind: "ready" })).toEqual({ kind: "ready" });
+    expect(parseFlyNotice({ kind: "cancel", ms: 5 })).toEqual({ kind: "cancel" });
+    expect(parseFlyNotice({ kind: "takeoff", ms: FLY_TAKEOFF_MS })).toEqual({
+      kind: "takeoff",
+      ms: FLY_TAKEOFF_MS,
+    });
+    expect(parseFlyNotice({ kind: "land", ms: FLY_LAND_MS })).toBeDefined();
+    for (const ms of [0, -1, NaN, FLY_LAND_MS + 1, "400"])
+      expect(parseFlyNotice({ kind: "land", ms })).toBeUndefined();
+    expect(parseFlyNotice({ kind: "bay" })).toBeUndefined();
+    expect(parseFlyNotice(undefined)).toBeUndefined();
   });
 });

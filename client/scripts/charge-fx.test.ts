@@ -375,6 +375,36 @@ describe("ChargeLayer", () => {
     expect(hien()).toEqual(["lao:xoay"]);
   });
 
+  it("vòng nước và ngọn sóng bám chỗ con quái ĐANG HIỆN, không chạy trước nó; quái bị gỡ thì theo đầu sóng; mảnh in trên đất không đổi", () => {
+    for (const [kind, id, truoc] of [
+      ["boi_son_quy", "xoay", 0],
+      ["han_giao_au", "song", 14],
+      ["am_binh", "giao", 18],
+    ] as const)
+      for (const goc of [0, Math.PI, Math.PI / 2]) {
+        const [c, s] = [Math.cos(goc), Math.sin(goc)];
+        const body = { x: 0, y: 0, active: true };
+        const { l, made } = gia();
+        l.play(kind, { x: 0, y: 0, angle: goc, len: 280 }, null, 0, body);
+        const cho = (t: string) => made.filter((o) => o.Visible[0] && o.Texture[0] === t).map((o) => o.Position[0] * c + o.Position[1] * s); // prettier-ignore
+        const bu = Math.abs(s) * (id === "song" ? 6 : id === "xoay" ? 3 : 0); // độ lệch dọc màn hình của mảnh
+        for (const d of [-30, 0, 60, 140, 275]) {
+          [body.x, body.y] = [d * c, d * s];
+          l.update(100);
+          expect(Math.abs(cho(`lao:${id}`)[0]! - Math.max(0, Math.min(280, d + truoc))), `${id} ${goc} ${d}`).toBeLessThanOrEqual(bu + 1e-6); // prettier-ignore
+        }
+        const dat = { xoay: "lao:nuoc", song: "lao:bang", giao: "lao:tia" }[id];
+        const truocKhi = cho(dat);
+        expect(truocKhi.length).toBeGreaterThan(0);
+        [body.x, body.y] = [0, 0];
+        l.update(100);
+        expect(cho(dat)).toEqual(truocKhi);
+        body.active = false;
+        l.update(100);
+        expect(cho(`lao:${id}`)[0]).toBeGreaterThan(150);
+      }
+  });
+
   it("lao ngang: băng nằm DƯỚI thân quái, sóng và vòng nước nằm TRÊN, không mảnh nào trùng độ sâu với thân", () => {
     for (const [kind, id, tren] of [
       ["han_giao_au", "bang", false],
