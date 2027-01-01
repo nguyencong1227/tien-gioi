@@ -581,6 +581,10 @@ describe("quãng đi THẬT (trackAmbushWalk)", () => {
     expect(s.c.ambush!.walked).toBeCloseTo(10, 5);
     expect(forceAmbush(s.w, s.sid)).toContain("ngự kiếm");
     expect(s.c.ambush!.offer).toBeUndefined();
+    s.p.fly = false;
+    s.c.flyAt = s.w.now + 500; // đang vận cất cánh cũng từ chối
+    expect(forceAmbush(s.w, s.sid)).toContain("ngự kiếm");
+    expect(s.c.ambush!.offer).toBeUndefined();
   });
 
   it("chỉ cộng quãng thật (px); tung đúng MỘT lần mỗi AMBUSH_STRIDE_PX", () => {
