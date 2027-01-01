@@ -4,12 +4,12 @@ import zlib from "node:zlib";
 import { MONSTERS, getMap } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
 import { MON_ONE_SHOT, monAnimKey } from "./anim/mon-anim";
-import { MOTION_PACKS } from "./anim/mon-motion-pack";
+import { MOTION_PACKS, motionPacksToRelease } from "./anim/mon-motion-pack";
 import {
+  ALL_ATLAS_PACKS,
   LOW_ATLAS_PACKS,
   MONSTER_ATLAS_PACKS,
   type AnimsLike,
-  lowPacksToRelease,
   monAtlasKey,
   packOfKind,
   packsOfMap,
@@ -114,7 +114,9 @@ describe("bậc Thấp vẽ đúng con vật", () => {
 describe("gỡ gói khi sang bản đồ khác", () => {
   it("giữ gói bản đồ đang đứng và gói có quái còn sống, gỡ phần còn lại", () => {
     const con = (map: string, live: string[] = []) =>
-      LOW_ATLAS_PACKS.filter((p) => !lowPacksToRelease(map, new Set(live)).includes(p));
+      LOW_ATLAS_PACKS.filter(
+        (p) => !motionPacksToRelease(LOW_ATLAS_PACKS, map, new Set(live)).includes(p),
+      );
     expect(con("lac_ha")).toEqual([]);
     expect(con("linh_vien_son")).toEqual([VIEN]);
     expect(con("arena_linh_vien_son")).toEqual([VIEN]);
@@ -172,11 +174,9 @@ describe("nối trong WorldScene", () => {
     );
   });
 
-  it("sang bản đồ khác: gỡ gói sau khi quái cũ đã huỷ, trước khi xin gói mới", () => {
-    const i = ma.indexOf("    this.releaseLowPacks();");
-    expect(i).toBeGreaterThan(ma.lastIndexOf("    this.attachRoom(room);", i));
-    expect(ma.lastIndexOf("    this.attachRoom(room);", i)).toBeGreaterThan(0);
-    expect(ma.indexOf("packsOfMap(newMap.def.id)) this.wantMonsterPack(pack)")).toBeGreaterThan(i);
+  it("gói bậc Thấp đi cùng đường gỡ với mọi atlas quái (thứ tự gọi: `mon-motion-wiring.test.ts`)", () => {
+    expect(ALL_ATLAS_PACKS).toEqual([...MONSTER_ATLAS_PACKS, ...LOW_ATLAS_PACKS]);
+    expect(ma).toContain("list: readonly MonsterAtlasPack[] = ALL_ATLAS_PACKS");
   });
 
   it("chỉ nhuộm màu khi đang mượn khung của atlas chính; đổi texture trước rồi mới tính màu", () => {

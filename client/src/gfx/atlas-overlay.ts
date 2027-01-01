@@ -5,6 +5,7 @@
  *
  * - **Gói tải theo nhu cầu** `atlas:<tên>` (`client/public/packs/atlas-<tên>/`, `gfx/packs.ts`): KHÔNG precache, tải khi vào bản đồ của gói (`maps`, theo `mapId` của phòng)
  *   hoặc khi state có quái thuộc gói (`kinds`, vd trùm thế giới sinh ở bản đồ khác).
+ * - **Gỡ theo bản đồ** (`WorldScene.releaseMonsterPacks`): sang bản đồ không khai gói và không có quái thuộc gói thì gỡ texture (`releaseMonsterAtlas`), nên bộ nhớ hình không cộng dồn mọi bản đồ đã qua.
  * - **Client chạy đủ khi thiếu gói** (chưa tải xong, mạng lỗi, không có gói, bản APK): atlas CHÍNH vẫn có khung BÍ DANH cùng tên (`mon-lang_vuong-0`... trỏ tới ô của loài mượn,
  *   không tốn điểm ảnh) nên quái luôn có hình; gói về thì sprite đang sống đổi sang khung riêng, hoạt ảnh dựng lại (`registerMonsterAnimations`).
  * - Khung trong gói đặt tên Y HỆT khung bí danh cùng loài (`mon-<loài>`, `-0`, `-1`, `-atk-0`...): `monAtlasKey` chọn atlas có khung riêng, không thì atlas chính.
@@ -29,7 +30,7 @@ export interface MonsterAtlasPack {
   readonly maps: readonly string[];
   /** Loài có khung riêng trong gói (test canh gói có ĐỦ mười khung mỗi loài và atlas chính có khung bí danh cùng tên). */
   readonly kinds: readonly string[];
-  /** Chỉ bậc Thấp xin gói, và gỡ khi sang bản đồ không cần (xem `LOW_ATLAS_PACKS`). */
+  /** Chỉ bậc Thấp xin gói (xem `LOW_ATLAS_PACKS`). */
   readonly lowOnly?: boolean;
 }
 
@@ -198,7 +199,7 @@ export const MONSTER_ATLAS_PACKS: readonly MonsterAtlasPack[] = [
 
 /**
  * Gói khung tĩnh CHỈ cho bậc Thấp (#3720): năm bản đồ yêu tộc khai `art.like` (mượn hổ / sói / giao) từ lúc chưa có tranh, bậc Thấp không nạp gói nhiều khung nên vượn, gấu hiện thành hổ.
- * Bậc khác đã có tranh thật ở gói nhiều khung nên không xin. Gỡ khi sang bản đồ khác (`lowPacksToRelease`): bậc Thấp sát trần bộ nhớ, không cộng dồn được.
+ * Bậc khác đã có tranh thật ở gói nhiều khung nên không xin. Gỡ khi sang bản đồ khác (`releaseMonsterPacks`): bậc Thấp sát trần bộ nhớ, không cộng dồn được.
  * Bảng ở `mon-low-packs.json`: `gen-assets.mjs` (đóng gói) và `check-perf-budget.mjs` (đo) đọc cùng tệp.
  */
 export const LOW_ATLAS_PACKS: readonly MonsterAtlasPack[] = lowPackList.map((p) => ({
@@ -206,17 +207,11 @@ export const LOW_ATLAS_PACKS: readonly MonsterAtlasPack[] = lowPackList.map((p) 
   lowOnly: true,
 }));
 
-const ALL_PACKS: readonly MonsterAtlasPack[] = [...MONSTER_ATLAS_PACKS, ...LOW_ATLAS_PACKS];
-
-/** Gói bậc Thấp không còn cần ở bản đồ `mapId` khi đang có các loài `liveKinds` (sống hoặc đang gục: sprite còn vẽ bằng texture của gói). */
-export function lowPacksToRelease(
-  mapId: string,
-  liveKinds: ReadonlySet<string>,
-): MonsterAtlasPack[] {
-  return LOW_ATLAS_PACKS.filter(
-    (p) => !p.maps.includes(mapId) && !p.kinds.some((k) => liveKinds.has(k)),
-  );
-}
+/** Mọi gói atlas quái, kể cả gói chỉ của bậc Thấp; đều gỡ khi sang bản đồ không cần (`WorldScene.releaseMonsterPacks`). */
+export const ALL_ATLAS_PACKS: readonly MonsterAtlasPack[] = [
+  ...MONSTER_ATLAS_PACKS,
+  ...LOW_ATLAS_PACKS,
+];
 
 // Tên cũ của gói Hóa Thần (tệp kiểm Chrome thật `check-atlas-hoa-than.mjs`, test) giữ nguyên làm lối tắt tới `HOA_THAN_PACK`
 export const HOA_THAN_PACK_ID = HOA_THAN_PACK.packId;
@@ -228,14 +223,14 @@ export const HOA_THAN_KINDS: readonly string[] = HOA_THAN_PACK.kinds;
 
 // `Map` (không phải object): id lạ như "constructor" không được trùng thuộc tính của Object
 const KIND_PACK: ReadonlyMap<string, MonsterAtlasPack> = new Map(
-  ALL_PACKS.flatMap((p) => p.kinds.map((k) => [k, p] as const)),
+  ALL_ATLAS_PACKS.flatMap((p) => p.kinds.map((k) => [k, p] as const)),
 );
 
 /** Gói chứa khung riêng của quái `kind` (hoặc `undefined` khi loài dùng atlas chính). */
 export const packOfKind = (kind: string): MonsterAtlasPack | undefined => KIND_PACK.get(kind);
 /** Mọi gói cần khi vào bản đồ `mapId` (thường 0 hoặc 1). */
 export const packsOfMap = (mapId: string): MonsterAtlasPack[] =>
-  ALL_PACKS.filter((p) => p.maps.includes(mapId));
+  ALL_ATLAS_PACKS.filter((p) => p.maps.includes(mapId));
 
 /** Phần của `Phaser.Textures.TextureManager` mà `monAtlasKey` cần (test dùng bản giả). */
 export interface FrameLookup {

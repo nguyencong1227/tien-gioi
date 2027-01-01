@@ -1412,6 +1412,20 @@ export function readMotionPackList(file = MOTION_PACK_LIST_FILE) {
 }
 
 /**
+ * Bản đồ cần từng gói atlas quái vẽ riêng. Bản sao của `MONSTER_ATLAS_PACKS` (`client/src/gfx/atlas-overlay.ts`; script này chạy bằng node thuần nên không import được tệp đó),
+ * `check-perf-budget.test.ts` canh hai bên khớp. Client gỡ gói khi sang bản đồ không cần nó (`releaseMonsterPacks`). `maps` rỗng hoặc gói vắng ở đây thì tính vào MỌI bản đồ.
+ */
+export const MONSTER_ATLAS_MAPS = [
+  { name: "hoa_than", maps: ["lang_hoang", "uy_van"] },
+  { name: "luyen_hu", maps: ["trieu_khu"] },
+  { name: "hop_the", maps: ["u_hon_dien"] },
+  { name: "dai_thua", maps: ["kiem_trach"] },
+  { name: "do_kiep", maps: ["thien_mon_ha"] },
+  { name: "han_giao", maps: [] },
+  { name: "han_giao_trum", maps: [] },
+];
+
+/**
  * Bộ nhớ texture của gói quái nhiều khung ở TỪNG bản đồ: client gỡ gói của bản đồ cũ khi sang bản đồ khác (`motionPacksToRelease`, A chốt #2744) nên không cộng dồn mọi bản đồ.
  * Cộng NGUYÊN GÓI (texture nạp theo gói). Gói không khai bản đồ nào thì không biết lúc nào gỡ: vào `always`.
  * @returns {{ always: number, byMap: Map<string, number>, ids: Set<string> }}
@@ -1434,8 +1448,8 @@ export function motionVramByMap(packs, motionPacks) {
 /**
  * Kiểm tra bộ nhớ texture ca xấu nhất lúc chạy (Worst-case Texture Memory) theo từng bậc đồ hoạ. Tính tổng ở TỪNG bản đồ rồi lấy bản đồ nặng nhất (A chốt 25/12, #2941),
  * vì gói cảnh, gói quái nhiều khung, kỳ cảnh và cửa bí cảnh của bản đồ cũ đều được gỡ khi sang bản đồ khác:
- * - Mọi bản đồ đều cộng: texture tĩnh + core + icons + MỌI gói atlas không phải gói quái nhiều khung + `tierExtraBytes`
- * - Riêng bản đồ: gói cảnh + gói quái nhiều khung (bậc Thấp không nạp, `motionTierAllowed`; thay bằng gói khung tĩnh `lowPacks`) + `mapExtraBytes`
+ * - Mọi bản đồ đều cộng: texture tĩnh + core + icons + gói atlas không theo bản đồ (thân, áo) + `tierExtraBytes`
+ * - Riêng bản đồ: gói cảnh + gói quái nhiều khung (bậc Thấp không nạp, `motionTierAllowed`; thay bằng gói khung tĩnh `lowPacks`) + atlas quái vẽ riêng (mọi bậc) + `mapExtraBytes`
  * - Bản đồ không có gói cảnh riêng (đấu trường, vùng ẩn mượn hình vùng khác) thì tính gói cảnh LỚN NHẤT
  * - Bậc Rất cao (ultra) dùng `hd:*` khi có
  * @param {{
@@ -1445,6 +1459,7 @@ export function motionVramByMap(packs, motionPacks) {
  *   tierExtraBytes?: Record<string, number>,
  *   mapExtraBytes?: Record<string, Record<string, number>>,
  *   motionPacks?: Array<{ name: string, maps: string[] }>,
+ *   monsterAtlases?: Array<{ name: string, maps: string[] }>,
  *   lowPacks?: Array<{ name: string, maps: string[] }>
  * }} params
  * @returns {{
@@ -1460,6 +1475,7 @@ export function checkWorstCaseTextureMemoryByTier({
   tierExtraBytes = {},
   mapExtraBytes = {},
   motionPacks = [],
+  monsterAtlases = [],
   lowPacks = [],
 }) {
   const packMap = new Map();
@@ -1472,12 +1488,13 @@ export function checkWorstCaseTextureMemoryByTier({
   const mapPacks = packs.filter((p) => p.kind === "map");
   const mapPackOf = new Map(mapPacks.map((p) => [p.mapId ?? p.id.replace(/^map:/, ""), p]));
 
-  // Gói atlas (quái Hóa Thần vẽ riêng...) nạp THÊM khi vào bản đồ cần và KHÔNG gỡ: ca xấu nhất cộng cả tổng, không chỉ gói lớn nhất
+  // Gói atlas không gắn với bản đồ nào (thân, áo) KHÔNG gỡ: ca xấu nhất cộng cả tổng. Atlas quái vẽ riêng gỡ theo bản đồ như gói nhiều khung, nhưng nạp ở MỌI bậc
   const motion = motionVramByMap(packs, motionPacks);
+  const monster = motionVramByMap(packs, monsterAtlases);
   const low = motionVramByMap(packs, lowPacks);
   const atlasVram = packs
-    .filter((p) => p.kind === "atlas" && !motion.ids.has(p.id) && !low.ids.has(p.id))
-    .reduce((sum, p) => sum + (p.vramBytes || 0), 0);
+    .filter((p) => p.kind === "atlas" && ![motion, monster, low].some((m) => m.ids.has(p.id)))
+    .reduce((sum, p) => sum + (p.vramBytes || 0), monster.always);
 
   // Bậc Rất cao: dùng bản HD nếu có
   const vramOf = (pack, ultra) =>
@@ -1486,6 +1503,7 @@ export function checkWorstCaseTextureMemoryByTier({
   const mapIds = new Set([
     ...mapPackOf.keys(),
     ...motion.byMap.keys(),
+    ...monster.byMap.keys(),
     ...low.byMap.keys(),
     ...Object.keys(mapExtraBytes),
   ]);
@@ -1499,6 +1517,7 @@ export function checkWorstCaseTextureMemoryByTier({
       const own = mapPackOf.get(mapId);
       const pack =
         (own ? vramOf(own, ultra) : maxMap) +
+        (monster.byMap.get(mapId) ?? 0) +
         ((tier === "low" ? low : motion).byMap.get(mapId) ?? 0);
       const extra = mapExtraBytes[mapId]?.[tier] ?? 0;
       if (pack + extra > bestSum) {
@@ -1737,6 +1756,7 @@ export function checkPerfBudget(opts = {}) {
     ),
     mapExtraBytes: withCritters(mapOnlyBytes(assetsDir)),
     motionPacks: readMotionPackList(motionListPath),
+    monsterAtlases: MONSTER_ATLAS_MAPS,
     lowPacks: readMotionPackList(LOW_PACK_LIST_FILE),
   });
   if (!worstCaseTexture.ok) {

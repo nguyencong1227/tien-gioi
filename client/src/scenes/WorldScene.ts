@@ -533,8 +533,8 @@ import {
   type MonAnimState,
 } from "../gfx/anim/mon-anim";
 import {
+  ALL_ATLAS_PACKS,
   loadMonsterAtlas,
-  lowPacksToRelease,
   monAtlasKey,
   packOfKind,
   packsOfMap,
@@ -3966,6 +3966,8 @@ export class WorldScene extends Phaser.Scene {
     if (!imageUrl || !jsonUrl) return;
     loadMonsterAtlas(this, pack, imageUrl, jsonUrl, (ok) => {
       if (!ok || !this.sys.isActive()) return;
+      // gói về MUỘN sau khi đã sang bản đồ không cần nó: gỡ ngay, không thì nằm lại tới lần đổi bản đồ sau
+      if (this.releaseMonsterPacks([pack])) return;
       registerMonsterAnimations(this.anims, this.textures, pack);
       for (const e of this.monsters.values()) {
         const kind = e.monKind;
@@ -3980,14 +3982,19 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
-  /** Gỡ gói bậc Thấp mà bản đồ hiện tại không cần. Gọi SAU `clearEntities`, như `releaseMotionPacks`. */
-  private releaseLowPacks() {
-    for (const pack of lowPacksToRelease(this.map.def.id, this.liveMonsterKinds())) {
+  /**
+   * Gỡ atlas quái KHÔNG còn cần ở bản đồ hiện tại, cùng luật với gói nhiều khung (`releaseMotionPacks`): bộ nhớ hình tính theo BẢN ĐỒ, không cộng dồn mọi bản đồ đã đi qua. Gọi SAU `clearEntities`.
+   * Gói còn cần (bản đồ khai, hoặc đang có quái thuộc gói, kể cả xác đang gục) được giữ. Trả số gói đã gỡ texture.
+   */
+  public releaseMonsterPacks(list: readonly MonsterAtlasPack[] = ALL_ATLAS_PACKS): number {
+    let n = 0;
+    for (const pack of motionPacksToRelease(list, this.map.def.id, this.liveMonsterKinds())) {
       this.monPackAsking.delete(pack.name);
-      this.monPackTries.delete(pack.name);
+      this.monPackTries.delete(pack.name); // quay lại thì được xin từ đầu
       packs().release(pack.packId);
-      releaseMonsterAtlas(this, pack, ATLAS_KEY);
+      if (releaseMonsterAtlas(this, pack, ATLAS_KEY)) n++;
     }
+    return n;
   }
 
   /**
@@ -4239,8 +4246,8 @@ export class WorldScene extends Phaser.Scene {
     this.monFx.release(); // sau `clearEntities` như dòng dưới; quái của bản đồ mới tự xin lại
     this.bossMoments?.clear(true);
     this.startBossMoments();
+    this.releaseMonsterPacks();
     this.releaseMotionPacks(); // sau `clearEntities` (trong `attachRoom`): gỡ gói chuyển động của bản đồ cũ, giữ gói bản đồ mới cần
-    this.releaseLowPacks();
     this.syncAudioZone();
     this.prefetchPacks();
     for (const pack of packsOfMap(newMap.def.id)) this.wantMonsterPack(pack);
