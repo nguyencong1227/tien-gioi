@@ -84,3 +84,12 @@ E1 linh trùng lột xác | E2 hóa thân làm việc vặt | E3 vay công lực
 - **E11** Khế ước đi làm công: nhận ứng trước đan hoặc công pháp từ một phường NPC, trả bằng việc giao hàng trong một tuần; không trả thì phường đóng cửa với mình một thời gian → nhiệm vụ, cửa hàng · vừa · không âm ví, không lấy đồ · khác E3 (trả bằng việc).
 - **M6** Điểm chuyên cần tông môn đổi giờ học ở "giảng đường": nghe giảng được thêm tiến độ một công pháp → cống hiến tông · nhỏ · nằm trong trần ngày sẵn có · mới.
 - **E12** Bảng giá phường thị biến động theo lượng cả máy chủ mua bán, có trần sàn; người chơi buôn chênh giữa các trấn → shop, Sơn Hà Đồ · lớn · dễ vỡ kinh tế, cần mô phỏng · mới.
+
+### 赤心巡天 (Xích Tâm Tuần Thiên)
+
+Đọc được: bách khoa và bài giới thiệu (chín phẩm đến một phẩm, trên là chân nhân và siêu thoát; mở mạch, ngưng đạo nguyên, thông thiên địa môn; mỗi người có "đạo đồ" riêng; chỉ đạt Thần Lâm ở hiện thế mới thấy được quy tắc thật). Chưa tìm được tư liệu về huyễn cảnh liên thông.
+
+- **T24** Mở mạch bằng hành động: Luyện Khí mở lần lượt các "khiếu", mỗi khiếu một thử thách ngắn khác nhau thay vì chỉ đầy thanh tu vi → tầng tu vi · vừa · không kéo dài thời gian lên cấp (xem mục 130) · mới.
+- **T25** Đạo đồ: hồ sơ tự tính theo cách chơi (cận chiến, trận, cứu người) ra một "con đường" đặt tên, hiện trên đầu → thành tựu, ngoại hình · nhỏ · chỉ trang trí · gần T4.
+- **G15** Phải có gốc ở giới nhà mới thấy luật giới khác: người lên giới trên bằng đường chính được đọc điềm, khách vãng lai thì không → giới vực, kỳ ngộ · nhỏ · không · mới.
+- **D11** Đài tỷ thí ảo toàn giới: đấu chỉ số chuẩn hoá theo bậc, bảng xếp hạng theo mùa → thách đấu · lớn · chuẩn hoá nên công bằng, không mất gì · gần D8.
