@@ -2,6 +2,13 @@
 
 Định dạng theo từng bản phát hành (thẻ `vX.Y.Z`). Số `#` là PR / issue trên GitHub.
 
+## [Chưa phát hành] — sau v0.7.7
+
+### Người chơi
+
+- **Hai chiêu trùm vẽ lại (M, mục 139, 144):** Bạch Sát Hổ Vương vồ ba lần, mỗi lần để lại ba vệt vuốt toạc; biển lửa của Tàn hồn Yêu Hoàng phun ra bầy thú lửa, để lại vết nứt cháy. Thời gian, tầm và vùng trúng không đổi.
+- **Quái và trùm Hàn Giao Lĩnh cử động đủ khung (M, #3434; người chơi CHƯA thấy vì bản đồ chưa mở cổng):** năm quái thường, năm trùm, mỗi loài 39 khung ở bậc Vừa trở lên; bậc Thấp giữ hình ít khung.
+
 ## [0.7.7] — 02/01/2027
 
 Giao thức giữ nguyên **9** (`PROTOCOL_VERSION` 9 → 9, `MIN_PROTOCOL_VERSION` giữ nguyên 0; KHÔNG đổi `Dockerfile` / `docker-compose.yml` / `docker-compose.pg.yml`). Biến môi trường mới, tuỳ chọn: `GM_ACCOUNTS`.
@@ -18,7 +25,6 @@ Giao thức giữ nguyên **9** (`PROTOCOL_VERSION` 9 → 9, `MIN_PROTOCOL_VERSI
 - **Thế cục có hình (M, #3495; chỉ khi bật `THE_CUC`, mặc định tắt):** sát khí quanh quái và bóng trăng máu trên hồ lúc huyết nguyệt, đèn lồng và hoa đăng lúc lễ hội, đài lửa và cờ báo ở cổng trấn trước thú triều; huy hiệu ở góc bản đồ nhỏ cho biết sự kiện gì, ở đâu, lúc nào.
 - **Trụ dịch chuyển trong bản đồ có hình (M, #3527; người chơi CHƯA thấy đổi vì chưa bản đồ nào đặt điểm):** trụ chưa mở, đã mở và đang dùng khác nhau rõ; Sơn Hà Đồ và bản đồ nhỏ có dấu riêng.
 - **Đồ hoạ bậc Vừa (M, #3508):** cổng, dấu nhiệm vụ và quầng đồ rơi dùng nửa số khung hình để nhường bộ nhớ cho hình đợt 5; tốc độ không đổi, chuyển động kém mượt hơn một chút.
-- **Quái và trùm Hàn Giao Lĩnh cử động đủ khung (M, #3434; người chơi CHƯA thấy vì bản đồ chưa mở cổng):** năm quái thường, năm trùm, mỗi loài 39 khung ở bậc Vừa trở lên; bậc Thấp giữ hình ít khung.
 - **Chiêu trùm rơi tại chỗ không còn lúc mất hình (M, #3552):** chiêu nổ thành vòng, vũng độc và dịch chuyển đôi khi chỉ thấy vùng báo, không thấy hình chiêu; nay luôn hiện. Sát thương và vùng trúng không đổi.
 - **Hình hai giao con Hàn Giao Lĩnh (I, mục 132; chưa thấy trong game tới khi có dữ liệu và bản đồ):** Tiểu Hàn Giao, Thanh Lân Giao đã duyệt, đủ bộ nhiều khung và khung tĩnh. Hai gói khung tĩnh Hàn Giao được cắt lề, đỡ bộ nhớ ở mọi bậc đồ hoạ.
 - **Hàn Giao Lĩnh đăng ký ở máy chủ và công cụ (mục 121, 127, #3665; người chơi CHƯA thấy đổi):** bản đồ 192×168 có trạm Băng Ổ Trạm, vùng quái và chỗ năm trùm, nằm ở `CLOSED_MAPS`: chưa có cổng, chưa có phòng, client chưa tải dữ liệu.
