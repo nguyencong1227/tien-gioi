@@ -35,7 +35,7 @@ export const SLOW_RECOVERY = {
   townHpPct: 0.02,
   townCalmMs: 10_000,
   /** Đả tọa: tỉ lệ khí huyết / linh lực mỗi giây, chỉ sau `meditateCalmMs` không giao chiến (trước đó vẫn ngồi và tích tu vi) */
-  meditateHpPct: 0.03,
+  meditateHpPct: 0.05,
   meditateMpPct: 0.05,
   meditateCalmMs: 8_000,
 } as const;
@@ -2806,6 +2806,8 @@ export type FxMsg =
   /** Đạn tầm xa bắn ra lúc này: bay thẳng từ (x, y) theo `angle` với `speed` (px/giây) tối đa `range` px; client tự vẽ, server tự kiểm trúng */
   | {
       kind: "bolt";
+      /** Id thực thể quái bắn (như `by` của `mslash`): client tra loài để vẽ đạn riêng. TUỲ CHỌN; thiếu, hoặc quái không còn trong vùng nhìn, thì vẽ theo `element` */
+      by?: string;
       x: number;
       y: number;
       angle: number;

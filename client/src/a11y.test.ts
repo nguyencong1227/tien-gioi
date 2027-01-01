@@ -122,6 +122,33 @@ describe("a11y: isTypingElement", () => {
   });
 });
 
+describe("a11y: isTypingElement, vùng giữ phím (data-giu-phim)", () => {
+  /** Phần tử giả có `closest` như DOM: chỉ khớp bộ chọn của vùng giữ phím khi `inside`. */
+  const el = (tagName: string, inside: boolean, extra: object = {}) =>
+    ({
+      tagName,
+      closest: (sel: string) => (inside && sel === "[data-giu-phim]" ? {} : null),
+      ...extra,
+    }) as unknown as Element;
+
+  it("phần tử trong vùng giữ phím luôn tính là đang gõ (ô chọn, nút, ô đánh dấu, thanh trượt)", () => {
+    expect(isTypingElement(el("SELECT", true))).toBe(true);
+    expect(isTypingElement(el("BUTTON", true))).toBe(true);
+    expect(isTypingElement(el("INPUT", true, { type: "checkbox" }))).toBe(true);
+    expect(isTypingElement(el("INPUT", true, { type: "range" }))).toBe(true);
+  });
+
+  it("ngoài vùng giữ phím thì như cũ (ô chọn và nút KHÔNG tính là gõ)", () => {
+    expect(isTypingElement(el("SELECT", false))).toBe(false);
+    expect(isTypingElement(el("BUTTON", false))).toBe(false);
+    expect(isTypingElement(el("INPUT", false, { type: "text" }))).toBe(true);
+  });
+
+  it("phần tử không có closest (đối tượng giả cũ) không làm vỡ", () => {
+    expect(isTypingElement({ tagName: "SELECT" } as unknown as Element)).toBe(false);
+  });
+});
+
 describe("a11y: processEscapeKey", () => {
   it("ưu tiên blur chat khi đang ở ô chat", () => {
     const handlers: EscapeHandlers = {

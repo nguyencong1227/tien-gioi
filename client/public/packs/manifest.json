@@ -304,9 +304,19 @@
           "sha256": "3c95535537f7d7c58f29564fb8a27254d1e678c145b8e38e84f03c6804e8f761"
         },
         {
+          "path": "art-trum/the_giao_thu_mo.webp",
+          "bytes": 10724,
+          "sha256": "f4240e80f509b1afec8aa850d86d0d3df7cf620423c173e2a04f6f3cb2ed19c5"
+        },
+        {
           "path": "art-trum/the_hac_giao.webp",
           "bytes": 20092,
           "sha256": "03c24079de760d7b5c0fba24c0d338f30fda00f36bc92c8ba12fed97e00c8a0c"
+        },
+        {
+          "path": "art-trum/the_hai_ca_ngu_co.webp",
+          "bytes": 9694,
+          "sha256": "3ebb224b1d1f23fd367e9994d1971f9bc906efcc8dd551e88b2f7d5aa2441426"
         },
         {
           "path": "art-trum/the_hat_hoang_thu_lang.webp",
@@ -349,9 +359,19 @@
           "sha256": "d2030f4b652294619b3222073889edd2edd0468b8e5e710c4f899887643843b2"
         },
         {
+          "path": "art-trum/the_ngu_nhan_thong_linh.webp",
+          "bytes": 10884,
+          "sha256": "21fe9da60a89989a71111e1f38bb79fadbd50b124575489367ad0e2efaf62bcd"
+        },
+        {
           "path": "art-trum/the_ngu_to_tan_tran.webp",
           "bytes": 11772,
           "sha256": "2159f10223af6d0bcac98d6fe76b1a2540292324aa3daae1b9cd1d80968f0ad9"
+        },
+        {
+          "path": "art-trum/the_phuc_hai_giao.webp",
+          "bytes": 10998,
+          "sha256": "2efc197fe1bf9b9c40a2dc5d360fefae4eaa6fdd40b1b5f57131ccb47951d4d5"
         },
         {
           "path": "art-trum/the_tan_bang_lao_to.webp",
@@ -389,6 +409,11 @@
           "sha256": "5c2e11ddeff16332a31a54eb43e179c933e47525708bbf6e59af0d3103f86813"
         },
         {
+          "path": "art-trum/the_tran_uyen_giao.webp",
+          "bytes": 11496,
+          "sha256": "07d4d0faa022bb274fde65506c79913ce4c8d9960d225066427b89ef0548950e"
+        },
+        {
           "path": "art-trum/the_tu_sa_hat_vuong.webp",
           "bytes": 12104,
           "sha256": "b76809b1e7cde76927cd6d8537ce6d1ce5eb327bd0005b042e5844838428c626"
@@ -424,7 +449,7 @@
           "sha256": "0ff7f3a7e8755f0ce219e10fe7c80cbbbb5b36d9cd5c6ad871f94a0db0b47ad8"
         }
       ],
-      "bytes": 369568
+      "bytes": 423364
     },
     {
       "id": "atlas:ao_xianxia",

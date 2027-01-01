@@ -473,6 +473,11 @@ Tư thế đánh / bị đánh / gục của yêu thú và nhân vật suy từ 
 | `client/public/packs/art-trum/the_van_kiem_oan_hon.webp` | `docs/art/nguon/the_van_kiem_oan_hon.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
 | `client/public/packs/art-trum/the_van_tuong_ho_vuong.webp` | `docs/art/nguon/the_van_tuong_ho_vuong.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
 | `client/public/packs/art-trum/the_vien_lao_to.webp` | `docs/art/nguon/the_vien_lao_to.json` | 2026-12-27 (sinh 2026-12-27) | Người dùng duyệt tự động (mục 109); Dev N xem ở cỡ phóng đôi và 40 px, phóng chỗ giống chữ ở ảnh thô |
+| `client/public/packs/art-trum/the_ngu_nhan_thong_linh.webp` | `docs/art/nguon/the_ngu_nhan_thong_linh.json` | 2027-01-01 (sinh 2027-01-01) | Người dùng duyệt tự động (mục 109); Dev M xem ở cỡ phóng đôi và 40 px |
+| `client/public/packs/art-trum/the_tran_uyen_giao.webp` | `docs/art/nguon/the_tran_uyen_giao.json` | 2027-01-01 (sinh 2027-01-01) | Người dùng duyệt tự động (mục 109); Dev M xem ở cỡ phóng đôi và 40 px |
+| `client/public/packs/art-trum/the_hai_ca_ngu_co.webp` | `docs/art/nguon/the_hai_ca_ngu_co.json` | 2027-01-01 (sinh 2027-01-01) | Người dùng duyệt tự động (mục 109); Dev M xem ở cỡ phóng đôi và 40 px |
+| `client/public/packs/art-trum/the_phuc_hai_giao.webp` | `docs/art/nguon/the_phuc_hai_giao.json` | 2027-01-01 (sinh 2027-01-01) | Người dùng duyệt tự động (mục 109); Dev M xem ở cỡ phóng đôi và 40 px |
+| `client/public/packs/art-trum/the_giao_thu_mo.webp` | `docs/art/nguon/the_giao_thu_mo.json` | 2027-01-01 (sinh 2027-01-01) | Người dùng duyệt tự động (mục 109); Dev M xem ở cỡ phóng đôi và 40 px |
 
 ---
 

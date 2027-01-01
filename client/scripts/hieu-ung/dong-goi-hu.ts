@@ -36,7 +36,7 @@ export interface HuPha {
 export interface HuNguon {
   /** Mã trang duyệt, `HU-01`... */
   ma: string;
-  /** Phương án đưa vào game (`T`, hoặc `U` của chín chiêu `HU_DUNG_U`). */
+  /** Phương án đưa vào game (`T`, hoặc `U` của các chiêu `HU_DUNG_U`). */
   phuongAn: "T" | "U";
   w: number;
   h: number;
@@ -250,11 +250,12 @@ export const HU_DA_DUYET_DEN = 128;
 export const HU_RUT_LAI: ReadonlySet<number> = new Set();
 
 /**
- * Mười lăm chiêu dùng phương án **U**: chín chiêu bỏ "nạn nhân" / tà vật vẽ sẵn (QUYET_DINH_M3 mục 108.6: 57, 63, 66, 68, 75, 78, 84, 85, 91) và sáu chiêu rồng / rắn vẽ lại
- * (mục 115.4, 27/12/2026: 11, 59, 62, 65, 109, 127). Số khung và pha như bản T; cỡ khung và neo lấy của bản U khi bản U khai riêng (HU-59, 62, 109).
+ * Hai mươi chiêu dùng phương án **U**: chín chiêu bỏ "nạn nhân" / tà vật vẽ sẵn (QUYET_DINH_M3 mục 108.6: 57, 63, 66, 68, 75, 78, 84, 85, 91) và sáu chiêu rồng / rắn vẽ lại
+ * (mục 115.4, 27/12/2026: 11, 59, 62, 65, 109, 127), năm chiêu vẽ lại cho vừa vùng trúng (mục 132.3, 01/01/2027: 38, 48, 103, 104, 115). Pha như bản T; cỡ khung, số khung và neo
+ * lấy của bản U khi bản U khai riêng (HU-38, 48, 59, 62, 109).
  */
 export const HU_DUNG_U: ReadonlySet<number> = new Set([
-  11, 57, 59, 62, 63, 65, 66, 68, 75, 78, 84, 85, 91, 109, 127,
+  11, 38, 48, 57, 59, 62, 63, 65, 66, 68, 75, 78, 84, 85, 91, 103, 104, 109, 115, 127,
 ]);
 
 /** Phương án (tệp `<mã>/<phương án>.png` ở trang duyệt) của mã HU `n` được đưa vào game. */

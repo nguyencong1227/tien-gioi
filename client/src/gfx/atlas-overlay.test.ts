@@ -19,6 +19,7 @@ import {
   packOfKind,
   packsOfMap,
   registerMonsterAnimations,
+  releaseMonsterAtlas,
   type AnimsLike,
   type AtlasLoaderScene,
 } from "./atlas-overlay";
@@ -454,5 +455,27 @@ describe("registerMonsterAnimations (gói Hóa Thần): dựng lại hoạt ản
     expect(keys).not.toContain(dieKey);
     expect(a.log).not.toContain(`remove ${dieKey}`);
     expect(keys).toContain(`mon-${lack}-move`);
+  });
+
+  it("releaseMonsterAtlas: hoạt ảnh về khung của atlas chính TRƯỚC khi gỡ texture; chỉ gỡ texture của gói; gọi lại thì không làm gì", () => {
+    const a = fakeAnims(oldKeys);
+    const all = HOA_THAN_KINDS.flatMap((k) => framesOf(k));
+    const t = fakeTextures({ [MAIN]: all, [HOA_THAN_ATLAS_KEY]: all, [LUYEN_HU_PACK.key]: ["x"] });
+    const tex = {
+      ...t,
+      remove: (k: string) => {
+        a.log.push(`texture ${k}`);
+        return t.remove(k);
+      },
+    };
+    expect(releaseMonsterAtlas(a.anims, tex, MAIN, HOA_THAN_PACK)).toBe(true);
+    expect(a.log.at(-1)).toBe(`texture ${HOA_THAN_ATLAS_KEY}`);
+    expect(a.created.map((c) => c.key).sort()).toEqual([...oldKeys].sort());
+    for (const c of a.created) for (const fr of c.frames) expect(fr.key).toBe(MAIN);
+    expect(t.exists(HOA_THAN_ATLAS_KEY)).toBe(false);
+    expect(t.exists(MAIN) && t.exists(LUYEN_HU_PACK.key)).toBe(true);
+    const n = a.log.length;
+    expect(releaseMonsterAtlas(a.anims, tex, MAIN, HOA_THAN_PACK)).toBe(false);
+    expect(a.log.length).toBe(n);
   });
 });

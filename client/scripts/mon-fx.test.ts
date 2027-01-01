@@ -20,6 +20,7 @@ import {
   boltPart,
   hitFrame,
   MELEE_ART,
+  meleeArt,
   MELEE_SHEETS,
   meleeFrame,
   meleePart,
@@ -307,11 +308,47 @@ describe("MeleeLayer", () => {
     expect([Math.round(x), Math.round(y), made[0]!.Depth]).toEqual([100, 212, [201]]);
   });
 
+  it("tờ có khuôn riêng: neo, số khung, nhịp và khung đứng yên lấy theo khuôn, không theo mặc định", () => {
+    const art = { w: 52, h: 58, ax: 1, ay: 29, count: 8, ms: 40, still: 2 };
+    const { l, made, st } = gia();
+    l.play("a", 0, 0, 0, 0, 0, art);
+    l.play("b", 0, 0, 0, 0);
+    expect([made[0]!.Origin, made[1]!.Origin]).toEqual([
+      [1 / 52, 0.5],
+      [0.1, 0.5],
+    ]);
+    l.update(230); // tờ mặc định hết ở 225 ms, tờ riêng còn chạy
+    expect([l.count, made[0]!.Frame]).toEqual([1, [5]]);
+    st.still = true;
+    l.update(240);
+    expect(made[0]!.Frame).toEqual([2]);
+    l.update(320);
+    expect(l.count).toBe(0);
+  });
+
+  it("đòn nằm trên mặt đất: đặt ở chỗ rơi theo hướng đánh, không quay, không lật", () => {
+    const { l, made } = gia();
+    l.play("a", 100, 200, Math.PI, 0, 5, { ...MELEE_ART, ground: 29 });
+    const [x, y] = made[0]!.Position as [number, number];
+    expect([Math.round(x), Math.round(y)]).toEqual([66, 208]);
+    expect(made[0]).toMatchObject({ Rotation: [0], FlipY: [false] });
+  });
+
   it("quá đông thì dùng lại vệt cũ nhất, không tạo thêm ảnh", () => {
     const { l, made } = gia();
     for (let i = 0; i < MELEE_MAX + 5; i++) l.play("a", i, 0, 0, i);
     expect([l.count, made.length]).toEqual([MELEE_MAX, MELEE_MAX]);
   });
+});
+
+it("khuôn của loài: tờ chưa khai riêng dùng khuôn mặc định; loài lạ cũng vậy; khung đứng yên nằm trong tờ", () => {
+  for (const s of Object.values(MELEE_SHEETS))
+    for (const k of s.kinds) {
+      expect(meleeArt(k), k).toBe(s.art ?? MELEE_ART);
+      expect(meleeArt(k).still, k).toBeLessThan(meleeArt(k).count);
+      expect(meleePart(k), k).toMatchObject({ w: meleeArt(k).w, count: meleeArt(k).count });
+    }
+  for (const k of [undefined, "constructor", "khong_co"]) expect(meleeArt(k)).toBe(MELEE_ART);
 });
 
 it("quái có trong bảng đòn gần đều còn trong game", () => {
