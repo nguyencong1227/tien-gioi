@@ -4,7 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { MAPS } from "@tien-gioi/shared";
 import os from "node:os";
-import { boCuc } from "../src/gfx/linh-thu/to-linh-thu";
+import { TRAN_LOAI } from "../src/gfx/linh-thu/linh-thu-canh";
+import { boCuc, LOAI_THU } from "../src/gfx/linh-thu/to-linh-thu";
 import {
   MONSTER_ATLAS_MAPS,
   runtimeTextureBytesByTier,
@@ -46,6 +47,7 @@ import {
   mapOnlyBytes,
   NPC_DT_MAPS_FILE,
   MON_FX_MAPS_FILE,
+  LINH_THU_MAX,
   linhThuBytesByTier,
   markBytesByTier,
   portalBytesByTier,
@@ -772,10 +774,12 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
   it("linh thú (`linh-thu/`, #3504) tính riêng: bậc Thấp, Vừa ít khung hơn", () => {
     const names = calculateStaticTextureMemory(ASSETS).items.map((i) => i.name);
     expect(names.some((n) => n.startsWith(`linh-thu${path.sep}`))).toBe(false);
-    const [du, nua] = [boCuc(false), boCuc(true)];
+    expect(LINH_THU_MAX).toEqual(TRAN_LOAI);
+    const nang = (nua: boolean, n: number) =>
+      LOAI_THU.map((id) => boCuc(id, nua)).map((c) => c.w * c.h * 4).sort((x, y) => y - x).slice(0, n).reduce((x, y) => x + y, 0); // prettier-ignore
     const b = linhThuBytesByTier(ASSETS);
-    expect([b.low, b.mid]).toEqual([nua.w * nua.h * 4, nua.w * nua.h * 4]);
-    expect([b.high, b.ultra]).toEqual([du.w * du.h * 4, du.w * du.h * 4]);
+    expect([b.low, b.mid]).toEqual([nang(true, TRAN_LOAI.low), nang(true, TRAN_LOAI.mid)]);
+    expect([b.high, b.ultra]).toEqual([nang(false, TRAN_LOAI.high), nang(false, TRAN_LOAI.ultra)]);
     expect(linhThuBytesByTier(path.join(ASSETS, "khong-co")).mid).toBe(0);
   });
 
@@ -2411,7 +2415,7 @@ describe("checkCtFxMemory: kho hình chiêu trùm CT (#2987)", () => {
     }
   });
 
-  it("ca xấu nhất = `capByTier[bậc]` tờ LỚN NHẤT cộng lại (không hạ độ phân giải); bậc Thấp 2 tờ rút gọn, mỗi tờ `lowMaxBytes`; trần mặc định khớp `static.ctFx` của perf-budget.json", () => {
+  it("ca xấu nhất = `capByTier[bậc]` tờ LỚN NHẤT cộng lại (không hạ độ phân giải); bậc Thấp 3 tờ rút gọn, mỗi tờ `lowMaxBytes`; trần mặc định khớp `static.ctFx` của perf-budget.json", () => {
     const dir = mk();
     try {
       // năm tờ cỡ khác nhau: 100x80x6, 200x100x8, 50x50x4, 120x90x5, 10x10x1
@@ -2433,7 +2437,7 @@ describe("checkCtFxMemory: kho hình chiêu trùm CT (#2987)", () => {
       const r = checkCtFxMemory(dir);
       expect(r.sheetCount).toBe(5);
       expect(r.bytesByTier).toEqual({
-        low: 2 * 96 * 1024,
+        low: 3 * 256 * 1024,
         mid: bytes.slice(0, 4).reduce((a, b) => a + b, 0),
         high: bytes.reduce((a, b) => a + b, 0),
         ultra: bytes.reduce((a, b) => a + b, 0),
@@ -2442,7 +2446,7 @@ describe("checkCtFxMemory: kho hình chiêu trùm CT (#2987)", () => {
         low: bytes[0],
         mid: bytes[0]! + bytes[1]!,
       });
-      expect(DEFAULT_CT_FX_LIMITS.capByTier).toEqual({ low: 2, mid: 4, high: 12, ultra: 12 });
+      expect(DEFAULT_CT_FX_LIMITS.capByTier).toEqual({ low: 3, mid: 4, high: 12, ultra: 12 });
       const budget = JSON.parse(
         fs.readFileSync(path.resolve(__dirname, "../perf-budget.json"), "utf8"),
       );
