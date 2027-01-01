@@ -38,13 +38,13 @@ const byId = (id: string) => TRAN_PHAP.find((d) => d.id === id)!;
 const recipeOf = (itemId: string) => TRAN_BAN_RECIPES.find((r) => r.output.itemId === itemId)!;
 
 describe("tran-ban-mo-phong: hằng số hợp đồng (mục 121 B5, #3611)", () => {
-  it("ba trận, pct 5/10/30, durationS 300 (khớp TRAN_PHAP)", () => {
+  it("ba trận, pct 5/10/30, durationS 600 (khớp TRAN_PHAP)", () => {
     expect(TRAN_PHAP.map((d) => d.id)).toEqual(["tu_linh", "ho_tran", "khon_tran"]);
     expect(byId("tu_linh").pct).toBe(5);
     expect(byId("ho_tran").pct).toBe(10);
     expect(byId("khon_tran").pct).toBe(30);
-    for (const d of TRAN_PHAP) expect(d.durationS).toBe(300);
-    expect(ACTIVE_SEC).toBe(300);
+    for (const d of TRAN_PHAP) expect(d.durationS).toBe(600);
+    expect(ACTIVE_SEC).toBe(600);
   });
 
   it("phí coin 800/1500/2000 trong công thức (KHÔNG đổi nếu không có lý do)", () => {
@@ -210,8 +210,7 @@ describe("tran-ban-mo-phong: renderTranBan", () => {
       "# Trận bàn: mô phỏng phí",
       "## 1. Phí + nguyên liệu",
       "## 2. Lợi ích 5 / 10 / 30 %",
-      "## 3. Đánh giá + chốt số",
-      "### Đề xuất số",
+      "## 3. Đánh giá + đã chốt",
       "## 4. Ghi chú mô hình",
       "Tụ Linh Trận",
       "Hộ Trận",

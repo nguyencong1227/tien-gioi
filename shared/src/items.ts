@@ -1295,7 +1295,7 @@ export const ITEMS: ItemDef[] = [
     type: "consumable",
     stack: 9,
     rarity: 1,
-    desc: "Bàn ngọc khảm Linh thạch vụn, bày ra thì linh khí quanh chỗ ngồi tụ lại. Thêm tu vi cho chủ trận, đồng đội và đồng môn trong vùng; hết hạn sau vài phút.",
+    desc: "Bàn ngọc khảm Linh thạch vụn, bày ra thì linh khí quanh chỗ ngồi tụ lại. Thêm tu vi cho chủ trận, đồng đội và đồng môn trong vùng; hết hạn sau 10 phút.",
     color: 0x4fd9a0,
   },
   {
