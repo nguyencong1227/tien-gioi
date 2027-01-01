@@ -706,3 +706,12 @@ Mọi cờ đều in **một dòng log lúc khởi động khi BẬT** và **c�
 - **Gõ nhầm giá trị:** log ra `[CẢNH BÁO] <CỜ>='<giá trị>' không hợp lệ (dùng on hoặc off): đang TẮT.` — cờ vẫn coi là TẮT. Chỉ `on` / `1` / `true` / `yes` mới bật.
 - **Bảng rỗng:** bật `DONG_PHU` / `LINH_THU` / `TRAN_PHAP` mà bảng dữ liệu trống thì log nói `<tên tính năng>: <CỜ>=on nhưng bảng dữ liệu RỖNG: không chạy`.
 - Vẫn nên **thử tính năng trực tiếp trong game** (kỳ ngộ / đoạt xá / thế cục / động phủ / linh thú / trận pháp) để xác nhận cuối cùng.
+
+## 15. Quyền GM để thử game (`GM_ACCOUNTS`, `QUYET_DINH_M3.md` mục 141, 145)
+
+- **Bật:** đặt `GM_ACCOUNTS` trong `.env.production` là **ID tài khoản** (không phải đạo hiệu), cách nhau dấu phẩy, rồi khởi động lại dịch vụ game. Để trống = TẮT. Chỉ có tác dụng khi `AUTH_MODE=account`. Không chép giá trị vào log, issue, PR hay tài liệu.
+- **Xác nhận:** `./prod.sh logs game | grep GM_ACCOUNTS` ra dòng `[CẢNH BÁO] GM_ACCOUNTS đang BẬT: N tài khoản GM` (chỉ in số lượng). Dòng báo `AUTH_MODE không phải 'account'` nghĩa là không ai là GM.
+- **Dùng:** bảng nút GM (chip `GM` ở HUD) hoặc gõ `/gm ...` trong ô chat; danh sách lệnh là `GM_HELP` (`shared/src/gm.ts`). Mọi lệnh chỉ tác động lên chính nhân vật GM. Mỗi lệnh ghi một dòng nhật ký kiểm toán `gm.cmd`.
+- **Nhân vật GM bị cách ly:** đang nằm trong `GM_ACCOUNTS`, hoặc đã dùng một lệnh đổi nhân vật, thì không đưa được đồ, Linh thạch, tu vi hay thành tích sang người khác.
+- **Bản chụp:** trước lệnh đổi nhân vật đầu tiên, máy chủ tự chụp hồ sơ (một ô, không ghi đè). `/gm restore` trả về bản chụp và xoá dấu đã dùng GM.
+- **Tắt:** bỏ ID khỏi `GM_ACCOUNTS` rồi khởi động lại. Nhân vật đã dùng lệnh GM mà chưa trả về bản chụp thì **vẫn bị cách ly**, nên trả về bản chụp trước khi gỡ quyền (gỡ rồi thì không còn gọi được `/gm restore`).

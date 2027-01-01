@@ -2806,6 +2806,8 @@ export type FxMsg =
   /** Đạn tầm xa bắn ra lúc này: bay thẳng từ (x, y) theo `angle` với `speed` (px/giây) tối đa `range` px; client tự vẽ, server tự kiểm trúng */
   | {
       kind: "bolt";
+      /** Id thực thể quái bắn (như `by` của `mslash`): client tra loài để vẽ đạn riêng. TUỲ CHỌN; thiếu, hoặc quái không còn trong vùng nhìn, thì vẽ theo `element` */
+      by?: string;
       x: number;
       y: number;
       angle: number;
