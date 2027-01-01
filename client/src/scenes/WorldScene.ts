@@ -91,14 +91,7 @@ import {
   pickupMoment,
 } from "../gfx/player-moment/moment-queue";
 import { MeleeLayer } from "../gfx/mon-fx/melee-layer";
-import {
-  boltPart,
-  meleeArt,
-  meleePart,
-  meleeShift,
-  MON_SLASH_SCALE,
-  monSlash,
-} from "../gfx/mon-fx/mon-fx-art";
+import { boltPart, meleeShift, MON_SLASH_SCALE, monSlash } from "../gfx/mon-fx/mon-fx-art";
 import { MonFxStore } from "../gfx/mon-fx/mon-fx-store";
 import { GATE_MAP, GATE_NPC } from "../gfx/dungeon-gate/gate-art";
 import { HALO_Y, haloArt, QUEST_ART, QUEST_MARK_Y, type MarkArt } from "../gfx/mark/mark-art";
@@ -314,6 +307,7 @@ import {
   DUEL_MSG,
   AMBUSH_MSG,
   KY_NGO_MSG,
+  GM_MSG,
   DONG_PHU_MSG,
   TRAN_PHAP_DELTA_MSG,
   LINH_THU_MSG,
@@ -923,6 +917,8 @@ export class WorldScene extends Phaser.Scene {
   /** Hình đòn của quái thường (#2942): kho tờ và lớp vẽ đòn gần; đạn vẽ ở `telegraphs`. Công khai cho kịch bản kiểm. */
   monFx!: MonFxStore;
   melee!: MeleeLayer;
+  /** Hình đòn quái đang nạp theo bộ của bậc Thấp */
+  private monFxLow = false;
   /** Xuất hiện / chuyển pha / gục của trùm (#2900): mô-đun nạp lười ở bản đồ có trùm; chưa có thì giữ hiệu ứng cũ. */
   bossMoments?: BossMoments;
   /** Khoảnh khắc của nhân vật (#2895), nạp lười; vắng thì giữ hạt cũ. */
@@ -1239,13 +1235,15 @@ export class WorldScene extends Phaser.Scene {
       });
     for (const anim of FX_ANIM_LIST) this.fxStore?.get(anim); // tải sẵn sáu tờ vệt (đòn đánh + năm tư thế niệm, mỗi tờ hai tệp nhỏ ~1,5 KB) để đòn / chiêu ĐẦU TIÊN đã có vệt
     this.fx = createFxSystem(this, { getProfile: getQuality, depth: () => this.map.worldH });
-    this.monFx = new MonFxStore(this, () => getQuality().tier !== "low");
+    this.monFx = new MonFxStore(this, () => getQuality().tier === "low");
+    this.monFxLow = getQuality().tier === "low";
     this.melee = new MeleeLayer(this, () => getQuality().reducedMotion);
     this.momentsFrom = this.time.now;
     this.startBossMoments();
     this.startPlayerMoments();
     this.telegraphs = new TelegraphLayer(this, {
-      boltSkin: (element) => this.monFx.ready(boltPart(element)),
+      boltSkin: (element) =>
+        getQuality().tier === "low" ? null : this.monFx.ready(boltPart(element)),
       warnImage: () => makeWarnImage(this),
       emitterBudget: () => getQuality().emitterBudget,
       reduced: () => getQuality().reducedMotion,
@@ -1354,6 +1352,9 @@ export class WorldScene extends Phaser.Scene {
       this.dropTru();
       this.unregisterRendererStat?.();
       this.unregisterRendererStat = undefined;
+      this.gmClosed = true;
+      this.gmPanel?.reset();
+      this.gmPanel = undefined;
       this.avatar?.destroy();
       this.avatar = undefined;
       this.fxStore = undefined;
@@ -3485,6 +3486,35 @@ export class WorldScene extends Phaser.Scene {
   /** Gửi tin chặn đường; `false` (không gửi) khi đang nối lại. */
   /** Hộp kỳ ngộ dọc đường (mục 121 B1). */
   private kyNgoBox = new KyNgoBox((m) => this.sendAmbush(KY_NGO_MSG.choose, m));
+  /**
+   * Bảng nút GM (mục 141, #3707): mã nằm ở chunk nạp THEO NHU CẦU (`gm-panel-ui`, khai ở `static.lazyOnDemand`): người thường KHÔNG BAO GIỜ tải nó; chỉ nạp khi máy chủ gửi `gmState` đầu tiên.
+   * Lệnh đi qua `sendAmbush` (không gửi khi đang nối lại). `gmLatest` giữ tin mới nhất nhận trước khi chunk về để áp lại ngay khi bảng dựng xong.
+   */
+  private gmPanel?: InstanceType<(typeof import("../gm-panel-ui"))["GmPanel"]>;
+  private gmLoading = false;
+  private gmClosed = false;
+  private gmLatest: { state?: unknown; result?: unknown } = {};
+
+  private onGm(kind: "state" | "result", m: unknown): void {
+    this.gmLatest[kind] = m;
+    if (this.gmPanel) {
+      if (kind === "state") this.gmPanel.onState(m);
+      else this.gmPanel.onResult(m);
+      return;
+    }
+    if (kind !== "state" || this.gmLoading) return; // chỉ `gmState` (tin báo là GM) kéo chunk về
+    this.gmLoading = true;
+    void import("../gm-panel-ui")
+      .then(({ GmPanel }) => {
+        if (this.gmClosed) return; // cảnh đã đóng trong lúc chunk về
+        this.gmPanel = new GmPanel((cmd) => this.sendAmbush(GM_MSG.cmd, cmd));
+        if (this.gmLatest.state !== undefined) this.gmPanel.onState(this.gmLatest.state);
+        if (this.gmLatest.result !== undefined) this.gmPanel.onResult(this.gmLatest.result);
+      })
+      .catch(() => {
+        this.gmLoading = false; // chunk lỗi mạng: gmState kế tiếp thử lại
+      });
+  }
 
   private dongPhu = new DongPhuPanel((m) => this.sendAmbush(DONG_PHU_MSG, m));
   private linhThu = new LinhThuPanel((m) => this.sendAmbush(LINH_THU_MSG, m));
@@ -4677,6 +4707,11 @@ export class WorldScene extends Phaser.Scene {
     // Gặp chặn đường (mục 52, CD7): hộp thoại + kết cục; gửi lại cùng `id` sau nối lại là bản CẬP NHẬT (`ui.onAmbushOffer` tự phân biệt)
     this.kyNgoBox.hide(); // phòng mới: hộp của phòng cũ không còn hiệu lực (nối lại thì máy chủ gửi lại)
     reg(KY_NGO_MSG.offer, (m: unknown) => this.kyNgoBox.on(m));
+    // Bảng GM (mục 141): phòng mới thì gỡ bảng cũ; máy chủ gửi lại `gmState` lúc vào phòng nếu phiên này là GM
+    this.gmPanel?.reset();
+    this.gmLatest = {};
+    reg(GM_MSG.state, (m: unknown) => this.onGm("state", m));
+    reg(GM_MSG.result, (m: unknown) => this.onGm("result", m));
     // Động phủ (mục 121 B3): hỏi một lần khi vào phòng; cờ tắt thì máy chủ im lặng, nút không hiện
     this.dongPhu.reset();
     reg(DONG_PHU_MSG, (m: unknown) => this.dongPhu.on(m));
@@ -5212,17 +5247,21 @@ export class WorldScene extends Phaser.Scene {
       .catch(() => {}); // mất mạng: giữ hình tròn
   }
 
-  /** Đổi bậc đồ hoạ: xuống Thấp thì gỡ ngay hình đòn quái (#2942), lên lại thì xin cho quái đang có mặt. */
+  /** Đổi bậc đồ hoạ: qua lại bậc Thấp thì gỡ ngay hình đòn quái (#2942) rồi xin lại bộ của bậc mới cho quái đang có mặt. */
   private syncMonFxTier() {
-    if (getQuality().tier === "low") {
+    const low = getQuality().tier === "low";
+    if (low !== this.monFxLow) {
+      this.monFxLow = low;
       this.melee.clear();
       this.telegraphs.dropSkins();
-      this.bossMoments?.clear(true);
-      this.playerMoments?.clear();
       this.monFx.release();
-      return;
     }
     for (const e of this.monsters.values()) if (e.monKind) this.monFx.want(e.monKind);
+    if (low) {
+      this.bossMoments?.clear(true);
+      this.playerMoments?.clear();
+      return;
+    }
     this.startBossMoments();
     this.startPlayerMoments();
   }
@@ -7087,17 +7126,11 @@ export class WorldScene extends Phaser.Scene {
         if (mon?.motion && !animReducedMotion()) mon.motion.markAttack(this.time.now);
         if (!this.inView(m.x, m.y, 96)) return;
         sound.mon(mon?.monKind, "danh", this.hearing(m.x, m.y));
-        const art = this.monFx.ready(meleePart(mon?.monKind));
-        if (art)
-          return this.melee.play(
-            art,
-            m.x,
-            m.y,
-            m.angle,
-            this.time.now,
-            meleeShift(mon?.monKind),
-            meleeArt(mon?.monKind),
-          );
+        const don = this.monFx.melee(mon?.monKind);
+        if (don) {
+          const shift = meleeShift(mon?.monKind);
+          return this.melee.play(don.key, m.x, m.y, m.angle, this.time.now, shift, don.art);
+        }
         return this.fxMonSlash(m.x, m.y, m.angle, mon?.monKind);
       }
       case "cast": {

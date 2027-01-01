@@ -772,7 +772,7 @@ const GATE = { map: "lac_ha", frames: 16, lowFrames: 2 };
 
 /**
  * Bộ nhớ texture của thứ chỉ nạp ở MỘT bản đồ và được gỡ khi rời đi: kỳ cảnh (`ky-canh/<bản đồ>.png`, #2964, bậc Thấp không nạp), khu dân cư (`khu-dan-cu/`, #3175) và cửa bí cảnh (`cua/`, #2941).
- * Cùng bản đồ có nhiều thứ thì CỘNG. Hình đòn của quái (`mon-fx/`, #2942, bậc Thấp không nạp) lấy từ `MON_FX_MAPS_FILE`, NPC nhiều khung (`npc-dt/`, #3114, bậc Thấp không nạp) lấy từ `NPC_DT_MAPS_FILE`.
+ * Cùng bản đồ có nhiều thứ thì CỘNG. Hình đòn của quái (`mon-fx/`, #2942) lấy từ `MON_FX_MAPS_FILE`, mỗi bản đồ `{ low, full }` vì bậc Thấp chỉ nạp bộ khung rút gọn, NPC nhiều khung (`npc-dt/`, #3114, bậc Thấp không nạp) lấy từ `NPC_DT_MAPS_FILE`.
  * @param {string} assetsDir
  * @returns {Record<string, Record<string, number>>} bản đồ -> bậc -> byte
  */
@@ -799,13 +799,12 @@ export function mapOnlyBytes(assetsDir) {
     }
   const gate = path.join(assetsDir, "cua", "vt-07.png");
   if (fs.existsSync(gate)) add(GATE.map, (size(gate) * GATE.lowFrames) / GATE.frames, size(gate));
-  for (const [goi, bang] of [
-    ["mon-fx", MON_FX_MAPS_FILE],
-    ["npc-dt", NPC_DT_MAPS_FILE],
-  ])
-    if (fs.existsSync(path.join(assetsDir, goi)))
-      for (const [mapId, b] of Object.entries(JSON.parse(fs.readFileSync(bang, "utf8"))))
-        add(mapId, 0, b);
+  const doc = (goi, bang) =>
+    fs.existsSync(path.join(assetsDir, goi))
+      ? Object.entries(JSON.parse(fs.readFileSync(bang, "utf8")))
+      : [];
+  for (const [mapId, b] of doc("mon-fx", MON_FX_MAPS_FILE)) add(mapId, b.low, b.full);
+  for (const [mapId, b] of doc("npc-dt", NPC_DT_MAPS_FILE)) add(mapId, 0, b);
   return out;
 }
 

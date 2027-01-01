@@ -696,7 +696,10 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     const frame = GATE_SHEET.w * GATE_SHEET.h * 4;
     const cua = { low: frame * GATE_LOW_FRAMES.length, full: frame * GATE_SHEET.count };
     const b = mapOnlyBytes(ASSETS);
-    const monFx = JSON.parse(fs.readFileSync(MON_FX_MAPS_FILE, "utf8")) as Record<string, number>; // đòn quái (#2942) cộng vào cùng bảng
+    const monFx = JSON.parse(fs.readFileSync(MON_FX_MAPS_FILE, "utf8")) as Record<
+      string,
+      { low: number; full: number }
+    >; // đòn quái (#2942) cộng vào cùng bảng; bậc Thấp nạp bộ rút gọn (mục 144)
     const npcDt = JSON.parse(fs.readFileSync(NPC_DT_MAPS_FILE, "utf8")) as Record<string, number>; // NPC nhiều khung (#3114) cũng vậy
     // đồ trong trấn Lạc Hà (#2943), bậc Thấp không nạp
     const tran = JSON.parse(
@@ -709,19 +712,24 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     const nha = khu.w * khu.h * 4;
     const full =
       cua.full +
-      monFx[GATE_MAP]! +
+      monFx[GATE_MAP]!.full +
       npcDt[GATE_MAP]! +
       tran.w * tran.h * 4 +
       nha +
       khu.dong.w * khu.dong.h * 4;
-    expect(b[GATE_MAP]).toEqual({ low: cua.low + nha, mid: full, high: full, ultra: full });
+    expect(b[GATE_MAP]).toEqual({
+      low: cua.low + nha + monFx[GATE_MAP]!.low,
+      mid: full,
+      high: full,
+      ultra: full,
+    });
     // Thiên Môn Hạ cũng có khu dân cư (nhà chặn đường nên bậc Thấp vẫn nạp tờ chính)
     const khuTmh = JSON.parse(
       fs.readFileSync(path.join(ASSETS, "khu-dan-cu/thien_mon_ha.json"), "utf8"),
     ) as KhuDanCuData;
     const nhaTmh = khuTmh.w * khuTmh.h * 4;
     const nhaTmhDong = khuTmh.dong.w * khuTmh.dong.h * 4;
-    expect(b.thien_mon_ha!.low).toBe(nhaTmh);
+    expect(b.thien_mon_ha!.low).toBe(nhaTmh + monFx.thien_mon_ha!.low);
     expect(b.thien_mon_ha!.mid).toBeGreaterThan(500_000);
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tg-cua-"));
     try {
@@ -743,7 +751,7 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
         mid:
           cua.full +
           b.thien_mon_ha!.mid! -
-          monFx.thien_mon_ha! -
+          monFx.thien_mon_ha!.full -
           npcDt.thien_mon_ha! -
           nhaTmh -
           nhaTmhDong,

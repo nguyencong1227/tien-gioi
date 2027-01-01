@@ -246,6 +246,10 @@ export interface MonsterCtrl {
   damageBy: Map<string, number>;
   /** sessionId của GM đã đánh con quái này (mục 141): người khác không được thưởng, đồ không bao giờ thành của chung */
   gmSids?: Set<string>;
+  /** Quái RIÊNG (kỳ ngộ, GM gọi): chỉ nhắm, đánh trúng và chịu đòn của đúng sessionId này */
+  only?: string;
+  /** Quái GM gọi (mục 141): tự tan lúc này (ms của `World.now`) hoặc khi GM rời phòng */
+  gmUntil?: number;
   /** Phần lẻ của hồi khí huyết chưa đủ 1 đơn vị */
   hpFrac: number;
   /** Chỉ số vùng mở rộng đã sinh ra con này (`GameMap.outerZones`, mục 131); trống là quái theo `monsterCap` */

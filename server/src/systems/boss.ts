@@ -56,7 +56,8 @@ const DASH_STEP = 16;
  * Người này có thể bị trùm NHẮM / TRÚNG đòn không? Cùng bộ lọc với `monsters.ts` (chết, hồn lìa xác, hộ thể, thách đấu, khu an toàn): `hurtPlayer` còn kiểm lại (một nơi giữ luật).
  * Dùng cho cả chọn mục tiêu, đếm người quanh trùm, và gom người trong vùng đáp đòn.
  */
-export function bossCanTarget(w: World, sid: string, p: Player): boolean {
+export function bossCanTarget(w: World, sid: string, p: Player, only?: string): boolean {
+  if (only !== undefined && sid !== only) return false; // trùm riêng (GM gọi)
   if (p.dead) return false;
   if (w.ghosts.size > 0 && w.ghosts.has(sid)) return false;
   if (isShielded(w, sid)) return false;
@@ -88,10 +89,10 @@ export function bossInZone(z: BossZone, px: number, py: number): boolean {
 }
 
 /** Mọi người có thể bị nhắm đang nằm trong vùng. Gom TRƯỚC rồi mới gây sát thương (`hurtPlayer` có thể làm người chết / đổi `w.state.players`). */
-function hitList(w: World, z: BossZone): string[] {
+function hitList(w: World, z: BossZone, only?: string): string[] {
   const out: string[] = [];
   w.state.players.forEach((p, sid) => {
-    if (bossCanTarget(w, sid, p) && bossInZone(z, p.x, p.y)) out.push(sid);
+    if (bossCanTarget(w, sid, p, only) && bossInZone(z, p.x, p.y)) out.push(sid);
   });
   return out;
 }
@@ -113,7 +114,7 @@ function strike(
 ) {
   const dmg = damageOf(w, mc, bs, ab);
   w.events.fx({ kind: "mslash", by: id, x: m.x, y: m.y, angle: m.angle });
-  for (const sid of hitList(w, z)) {
+  for (const sid of hitList(w, z, mc.only)) {
     const p = w.state.players.get(sid);
     if (p && hurtPlayer(w, sid, p, dmg, m) && ab.effect)
       applyPlayerStatus(w, sid, ab.effect, dmg, "", () => bossRand(bs));
@@ -182,11 +183,11 @@ function emitWarn(w: World, cast: BossCast) {
 // ---------- Lập kế hoạch một chiêu ----------
 
 /** Người có thể nhắm XA trùm nhất (trong `BOSS_FAR_RANGE`); không có ai khác thì chính mục tiêu hiện tại. */
-function farthestPoint(w: World, m: Monster, fallback: { x: number; y: number }) {
+function farthestPoint(w: World, m: Monster, fallback: { x: number; y: number }, only?: string) {
   let best = fallback;
   let bd = -1;
   w.state.players.forEach((p, sid) => {
-    if (!bossCanTarget(w, sid, p)) return;
+    if (!bossCanTarget(w, sid, p, only)) return;
     const d = Math.hypot(p.x - m.x, p.y - m.y);
     if (d <= BOSS_FAR_RANGE && d > bd) {
       bd = d;
@@ -231,7 +232,8 @@ function planCast(
   };
   switch (s.t) {
     case "circleAt": {
-      const at = s.at === "target" ? target : s.at === "farthest" ? farthestPoint(w, m, target) : m;
+      const at =
+        s.at === "target" ? target : s.at === "farthest" ? farthestPoint(w, m, target, mc.only) : m;
       cast.x = at.x;
       cast.y = at.y;
       break;
@@ -304,7 +306,10 @@ function pickCast(
         if (near < 0) {
           near = 0;
           w.state.players.forEach((p, sid) => {
-            if (bossCanTarget(w, sid, p) && Math.hypot(p.x - m.x, p.y - m.y) <= BOSS_COND_RADIUS)
+            if (
+              bossCanTarget(w, sid, p, mc.only) &&
+              Math.hypot(p.x - m.x, p.y - m.y) <= BOSS_COND_RADIUS
+            )
               near++;
           });
         }
@@ -396,6 +401,8 @@ function summonAdds(
       const amc = w.mctrl.get(aid);
       if (amc) {
         amc.addOf = id;
+        amc.only = mc.only;
+        amc.gmUntil = mc.gmUntil;
         amc.target = mc.target;
         bs.adds.add(aid);
       }
@@ -512,7 +519,10 @@ function resolveCast(
       const reach = PLAYER_RADIUS - BOSS_HIT_GRACE_PX;
       const pulled: string[] = [];
       w.state.players.forEach((p, sid) => {
-        if (bossCanTarget(w, sid, p) && Math.hypot(p.x - cast.x, p.y - cast.y) <= s.r + reach)
+        if (
+          bossCanTarget(w, sid, p, mc.only) &&
+          Math.hypot(p.x - cast.x, p.y - cast.y) <= s.r + reach
+        )
           pulled.push(sid);
       });
       for (const sid of pulled) {
@@ -574,7 +584,7 @@ function resolveCast(
 }
 
 /** Vũng gây sát thương theo nhịp; hết hạn thì bỏ. Chạy cả khi trùm đang vận chiêu khác. */
-function tickPools(w: World, m: Monster, bs: BossCtrl) {
+function tickPools(w: World, m: Monster, bs: BossCtrl, only?: string) {
   if (bs.pools.length === 0) return;
   let keep = 0;
   for (let i = 0; i < bs.pools.length; i++) {
@@ -582,7 +592,7 @@ function tickPools(w: World, m: Monster, bs: BossCtrl) {
     if (w.now >= pl.until) continue;
     if (w.now >= pl.next) {
       pl.next = w.now + pl.tickMs;
-      for (const sid of hitList(w, { t: "circle", x: pl.x, y: pl.y, r: pl.r, r0: 0 })) {
+      for (const sid of hitList(w, { t: "circle", x: pl.x, y: pl.y, r: pl.r, r0: 0 }, only)) {
         const p = w.state.players.get(sid);
         if (p && hurtPlayer(w, sid, p, pl.dmg, m) && pl.effect)
           applyPlayerStatus(w, sid, pl.effect, pl.dmg, "", () => bossRand(bs));
@@ -681,7 +691,7 @@ export function bossStep(
       w.events.fx({ kind: "bossEnrage", by: id, x: m.x, y: m.y });
     }
   }
-  tickPools(w, m, bs);
+  tickPools(w, m, bs, mc.only);
   if (now < bs.roarUntil) return true; // đang gầm: đứng yên, không sát thương
   if (bs.cast) {
     runCast(w, id, m, mc, bs, bs.cast);
