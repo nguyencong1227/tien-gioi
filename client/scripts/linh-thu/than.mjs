@@ -45,6 +45,7 @@ export function bonChan(k, c, dt, i) {
   const tho = di ? 0 : [0, 0.25, 0.5, 0.25][i];
   const uT = c.chan + c.than * 0.72 + nhun;
   const L = c.dai / 2;
+  const vai = c.vai ?? 0; // vai cao hơn mông (khỉ chống tay)
   // chân: chéo cặp
   [
     [L * 0.8, -1, 0],
@@ -54,23 +55,23 @@ export function bonChan(k, c, dt, i) {
   ].forEach(([f, b, l]) => {
     const [x, y] = di ? buoc(pha + l, c.sai, c.nhac) : [0, 0];
     const r = b * c.than * (f < 0 ? 0.74 : 0.6);
-    k.chuoi([[f, r, uT - 1, c.rChan * 1.15], [f + x * 0.5, r, c.chan * 0.55 + y, c.rChan], [f + x + 0.5, r, c.rChan * 0.8 + y, c.rChan]], c.S, { hoa: c.hoaChan, nen: b < 0 ? -0.5 : 0 }); // prettier-ignore
+    k.chuoi([[f, r, uT - 1 + (f > 0 ? vai : 0), c.rChan * 1.15], [f + x * 0.5, r, c.chan * 0.55 + y, c.rChan], [f + x + 0.5, r, c.rChan * 0.8 + y, c.rChan]], c.S, { hoa: c.hoaChan, nen: b < 0 ? -0.5 : 0 }); // prettier-ignore
   });
   // đuôi
   k.chuoi(c.duoi(pha, di).map(([f, r, u, R]) => [f - L, r, u + uT, R]), c.Sduoi ?? c.S, { hoa: c.hoaDuoi }); // prettier-ignore
   // thân
-  k.chuoi([[-L, 0, uT + (c.mong ?? 0), c.than * 1.16], [0, 0, uT + tho * 0.4, c.than * 0.95 + tho * 0.4], [L, 0, uT + 0.4, c.than * 0.98]], c.S, { hoa: c.hoaThan, nen: 0.6 }); // prettier-ignore
+  k.chuoi([[-L, 0, uT + (c.mong ?? 0), c.than * 1.16], [0, 0, uT + tho * 0.4, c.than * 0.95 + tho * 0.4], [L, 0, uT + 0.4 + vai, c.than * 0.98]], c.S, { hoa: c.hoaThan, nen: 0.6 }); // prettier-ignore
   // đầu
   const gat = di ? sin(pha * TAU * 2) * 0.35 : tho * 0.6;
-  const [df, du] = [L + c.dau[0], uT + c.dau[1] + gat];
+  const [df, du] = [L + c.dau[0], uT + vai + c.dau[1] + gat];
   vongCo(
     k,
-    [L + 1.4 + (c.toiCo ?? 0), 0, uT + c.dau[1] * 0.1 + (c.nangCo ?? 0)],
+    [L + 1.4 + (c.toiCo ?? 0), 0, uT + vai + c.dau[1] * 0.1 + (c.nangCo ?? 0)],
     c.than * 1.06,
     0.85,
   );
   // nơ ở gáy: nhìn từ sau lưng vẫn thấy dấu linh thú. Một khối LIỀN: hai chấm đỏ rời thì ra đôi mắt
-  k.chuoi([[L - 2.2, -2.5, uT + c.than + 0.9, 1.3], [L - 2.2, 0, uT + c.than + (c.noGiua ?? 0.5), 1.1], [L - 2.2, 2.5, uT + c.than + 0.9, 1.3]], DO); // prettier-ignore
+  k.chuoi([[L - 2.2, -2.5, uT + vai * 0.7 + c.than + 0.9, 1.3], [L - 2.2, 0, uT + vai * 0.7 + c.than + (c.noGiua ?? 0.5), 1.1], [L - 2.2, 2.5, uT + vai * 0.7 + c.than + 0.9, 1.3]], DO); // prettier-ignore
   const R = c.rDau;
   const o = (f, r, u, m) => [df + f * R, r * R, du + u * R, m * R];
   for (const b of [-1, 1]) {

@@ -125,14 +125,16 @@ const NGUA = {
 /** Tử Điện Ấu Hầu: khỉ con lông tím, đuôi dài móc lên, má hồng, chóp lông toé điện. */
 const KHI = {
   S: TIM,
-  dai: 6,
-  than: 3.3,
-  chan: 4.6,
+  vai: 3.4, // vai cao, tay dài chống đất: nhìn ngang ra khỉ chứ không ra mèo
+  toiCo: 0.9,
+  dai: 6.4,
+  than: 3,
+  chan: 3.8,
   rChan: 1.2,
   sai: 5,
   nhac: 2,
   rDau: 5.1,
-  dau: [2.2, 5.6],
+  dau: [2.6, 4.4],
   mauMat: 0x6c3c20,
   mui: 0x84503c,
   mat: [0.86, 0.34, 0.14],
@@ -144,7 +146,7 @@ const KHI = {
   ],
   hoaTai: (_p, t, n) =>
     n[0] > 0.45 || (t > 0.5 && n[0] > -0.3 && abs(n[1]) > 0.5) ? DA_MAT : null,
-  hoaDau: ([f, r, u]) => (f > 0.3 && hypot((abs(r) - 0.3) / 0.36, (u - 0.08) / 0.34) < 1 ? DA_MAT : u > 0.72 ? 1 : null), // prettier-ignore
+  hoaDau: ([f, r, u]) => (f > 0.3 && hypot((abs(r) - 0.3) / 0.36, (u - 0.08) / 0.34) < 1 ? DA_MAT : f > 0.34 && u > -0.7 && u < 0.4 ? DA_MAT : u > 0.72 ? 1 : null), // prettier-ignore
   hoaThan: (_p, _t, n) => (n[2] < -0.4 ? DA_MAT : null),
   hoaChan: (_p, t) => (t > 0.84 ? DA_MAT : null),
   duoi: (pha, di) => Array.from({ length: 12 }, (_, j) => {
@@ -381,13 +383,17 @@ function doi(k, dt, i) {
   for (const b of [-1, 1]) {
     // màng cánh: quét các gân từ vai ra chóp, mép sau khía lượn
     const ngang = k.huong === "ngang"; // nhìn ngang thì cánh ngả về sau, không thì chỉ thấy mép cánh
-    const chop = ngang ? [-10.5, 5 * b, u + 5 + dap * 6] : [1.2, 13.2 * b, u + 3.4 + dap * 5.4];
-    const khuyu = ngang ? [-4, 4 * b, u + 5.6 + dap * 3] : [2, 6.4 * b, u + 4.6 + dap * 2.6];
+    const chop = ngang ? [-13, 5 * b, u + 6 + dap * 6] : [1.2, 13.2 * b, u + 3.4 + dap * 5.4];
+    const khuyu = ngang ? [-6.6, 4 * b, u + 7 + dap * 3] : [2, 6.4 * b, u + 4.6 + dap * 2.6];
     for (let t = 0; t <= 1; t += 0.05) {
       const r = t < 0.45 ? t / 0.45 : (t - 0.45) / 0.55;
-      const [A, B] = t < 0.45 ? [[0.6, 2.4 * b, u + 1], khuyu] : [khuyu, chop];
+      const [A, B] =
+        t < 0.45 ? [[ngang ? -2.6 : 0.6, 2.4 * b, u + (ngang ? 2.4 : 1)], khuyu] : [khuyu, chop];
       const m = A.map((v, j) => v + (B[j] - v) * r);
-      const sau = (1 - t * 0.72) * 8 * (0.74 + 0.26 * abs(cos(t * PI * 3)));
+      const sau =
+        (1 - t * 0.72) *
+        (ngang ? 8 * min(1, 0.2 + t * 2.6) : 8) *
+        (0.74 + 0.26 * abs(cos(t * PI * 3)));
       k.chuoi([[...m, 0.8], [m[0] - sau * 0.5, m[1], m[2] - sau * 0.55, 0.7], [m[0] - sau * 0.72, m[1] * 0.97, m[2] - sau, 0.5]], CANH_DOI, { gop: t > 0, hoa: (_p, q) => (q < 0.1 ? MUC : abs(sin(t * PI * 3)) < 0.24 ? -1 : q > 0.7 ? 1 : null) }); // prettier-ignore
     }
   }
@@ -465,7 +471,7 @@ export const LINH_THU_2 = [
   { id: "tu_dien_au_hau", ten: "Tử Điện Ấu Hầu", the: "LT-11", vien: 0x201040, ve: (k, dt, i) => bonChan(k, KHI, dt, i), trung: { S: TIM, hoa: ([a, b]) => (abs(a - 0.5 * (abs(((b * 2.2 + 4) % 1) - 0.5) * 2 - 0.5)) < 0.12 ? [0xfff088, 0xffffff] : null) } }, // prettier-ignore
   { id: "thuc_thiet_au_thu", ten: "Thực Thiết Ấu Thú", the: "LT-12", vien: 0x14161e, ve: (k, dt, i) => bonChan(k, GAU, dt, i), trung: { S: TRANG, R: 6.2, hoa: ([a, b]) => (sin(a * 4 + 1) + sin(b * 5 - a * 2) > 0.7 ? MUC : null) } }, // prettier-ignore
   { id: "bach_trach_au_thu", ten: "Bạch Trạch Ấu Thú", the: "LT-13", vien: 0x34405c, ve: (k, dt, i) => bonChan(k, TRACH, dt, i), trung: { S: [0xa89c84, 0xd0c4a8, 0xf0e8d0, 0xfffcf0], hoa: ([a, b]) => (abs(hypot(a * 1.1, b) - 0.42) < 0.08 || abs(hypot(a * 1.1, b) - 0.8) < 0.06 ? MAY : null) } }, // prettier-ignore
-  { id: "da_anh_kieu", ten: "Dạ Ảnh Kiêu", the: "LT-14", vien: 0x100c18, ve: (k, dt, i) => chim(k, KIEU, dt, i), trung: { S: CU, hoa: ([a, b]) => (cham(a, b, 3) ? 1.4 : null) } }, // prettier-ignore
+  { id: "da_anh_kieu", ten: "Dạ Ảnh Kiêu", the: "LT-14", vien: 0x100c18, ve: (k, dt, i) => chim(k, KIEU, dt, i), trung: { S: CU, hoa: ([a, b]) => { const g = hypot((abs(a) - 0.36) / 0.3, (b - 0.16) / 0.2); return g < 0.45 ? MUC : g < 1 ? VANG : cham(a, b, 3) ? 1.4 : null; } } }, // prettier-ignore
   { id: "huyen_duc_au_buc", ten: "Huyền Dực Ấu Bức", the: "LT-15", vien: 0x0c0812, ve: doi, trung: { S: MUC, cao: 14, R: 5, hoa: ([a, b]) => (abs(b + 0.1 - 0.5 * abs(sin(a * 3.4))) < 0.09 ? CANH_DOI : null) } }, // prettier-ignore
   { id: "ngoc_tho", ten: "Ngọc Thố", the: "LT-16", vien: 0x34406a, ve: (k, dt, i) => bonChan(k, THO, dt, i), trung: { S: NGOC_THO, hoa: ([a, b]) => (hypot(a + 0.1, (b - 0.1) * 1.2) < 0.46 ? MAY : null) } }, // prettier-ignore
   { id: "thanh_van_au_quy", ten: "Thanh Văn Ấu Quy", the: "LT-17", vien: 0x142414, ve: rua, trung: { S: REU, cao: 13, R: 6.2, hoa: ([a, b]) => ((a * 2.4 + 40) % 1 < 0.16 || (b * 2.4 + 40) % 1 < 0.16 ? MACH : 0.6) } }, // prettier-ignore
