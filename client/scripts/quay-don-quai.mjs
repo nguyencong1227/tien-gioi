@@ -1,10 +1,10 @@
 /* global console, setTimeout */
 /**
- * Quay sáu bộ MẪU đòn quái (`vat-the/don-quai-2.mjs`, mục 139) TRONG CẢNH GAME THẬT, cạnh đòn đang có: Chrome thật, `client/dist`, con quái, người chơi, nền đất và vùng báo đều là của game.
+ * Quay các bộ đòn quái (`vat-the/don-quai-2.mjs`, `don-quai-3.mjs`, mục 139) TRONG CẢNH GAME THẬT, cạnh đòn đang có: Chrome thật, `client/dist`, con quái, người chơi, nền đất và vùng báo đều là của game.
  * Mẫu chưa nối vào client nên kịch bản nạp tờ hình vào cảnh rồi tự đặt đúng chỗ, đúng lúc theo tin `fx` mà máy chủ gửi (`mslash`, `warn`, `bolt`). Đồng hồ game do kịch bản đẩy từng
  * bước cố định nên máy chậm vẫn ra cùng một đoạn phim.
  *
- * Chạy: npm run build -w client && node client/scripts/quay-don-quai.mjs --out <thư mục> [--ma VQ-08]
+ * Chạy: npm run build -w client && node client/scripts/quay-don-quai.mjs --out <thư mục> [--ma VQ-08] [--loai <loài khác>] [--he <hệ của đạn>]
  * Ra `<mã>-cu-NN.png`, `<mã>-moi-NN.png`, `<mã>-thap-NN.png` (mỗi khung `BUOC` ms); ghép thành ảnh động bằng `ghep-don-quai.py`.
  */
 import { Buffer } from "node:buffer";
@@ -17,7 +17,8 @@ import WebSocket from "ws";
 import { Surface } from "./avatar/surface.mjs";
 import { launchChrome } from "./chrome-launch.mjs";
 import { freePort } from "./free-port.mjs";
-import { khungThap, MAU_DON, veMau } from "./vat-the/don-quai-2.mjs";
+import { khungThap, veMau } from "./vat-the/don-quai-2.mjs";
+import { BO_DON } from "./vat-the/dong-goi-don-quai.mjs";
 
 const argOf = (n, d) => {
   const i = process.argv.indexOf(n);
@@ -64,7 +65,7 @@ const dai = (ma, p, thap) => {
   const o = new Surface(p.w * p.khung, p.h);
   for (let k = 0; k < p.khung; k++) {
     const s = new Surface(p.w, p.h);
-    s.data.set(veMau(ma, p, thap && p.thap ? khungThap(p, k) : k, thap).data);
+    s.data.set(veMau(ma, p, thap && p.thap ? khungThap(p, k) : k, thap, BO_DON[ma].he).data);
     for (let y = 0; y < p.h; y++)
       o.data.set(s.data.subarray(y * p.w * 4, (y + 1) * p.w * 4), (y * o.w + k * p.w) * 4);
   }
@@ -104,7 +105,7 @@ try {
   await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false }); // prettier-ignore
 
   const chon = argOf("--ma", "");
-  for (const [ma, bo] of Object.entries(MAU_DON)) {
+  for (const [ma, bo] of Object.entries(BO_DON)) {
     if (chon && chon !== ma) continue;
     // `cu`, `cu-thap`: hình do chính game vẽ ở bậc Cao, bậc Thấp (bộ đã nối thì là hình mới); `moi`, `thap`: dán bộ mẫu lên cảnh
     for (const ban of argOf("--ban", "cu,moi,thap").split(",")) {
@@ -118,7 +119,7 @@ try {
         if (Date.now() - t0 > 60000) throw new Error("cảnh không dựng kịp");
       }
       const phan = bo.phan.map((p) => ({ ...p, ve: undefined, url: dai(ma, p, ban === "thap") }));
-      const c = CANH[ma];
+      const c = CANH[ma] ?? CANH["VQ-08"];
       await js(`(async () => {
         const sc = window.__scene, me = sc.me(), t = sc.map.townPx;
         const D = ${c.cach}, M = ${ma === "VQ-09" ? 280 : 0};
@@ -168,7 +169,7 @@ try {
           viec.push([DON - 700, () => sc.room.emit("fx", { kind: "warn", shape: "line", x: q.mx, y: q.gy, r: 280, w: 56, angle: 0, ms: 700 })]);
           viec.push([DON, () => { const m = sc.state.monsters.get("mau"); m.x = q.mx + 280; sc.room.emit("fx", { kind: "mslash", by: "mau", x: m.x, y: m.y, angle: 0 }); if (!moi) sc.room.emit("dmg", { target: sc.sid, toPlayer: true, x: q.px, y: q.gy - 20, amount: 21, crit: false }); }]);
         } else if (ma.startsWith("DQ")) {
-          viec.push([DON, () => { if (ma0?.motion) ma0.motion.markAttack(sc.time.now); sc.room.emit("fx", { kind: "bolt", x: q.mx, y: q.gy, angle: 0, speed: V, range: 320, element: "${bo.he === "hoa" ? "hoa" : "thuy"}" }); }]);
+          viec.push([DON, () => { if (ma0?.motion) ma0.motion.markAttack(sc.time.now); sc.room.emit("fx", { kind: "bolt", by: "mau", x: q.mx, y: q.gy, angle: 0, speed: V, range: 320, element: "${argOf("--he", bo.he === "hoa" ? "hoa" : "thuy")}" }); }]);
           viec.push([DON + XA / V * 1000, () => sc.telegraphs.boltHit(q.px, q.gy, sc.time.now)]);
         } else viec.push([DON, () => sc.room.emit("fx", { kind: "mslash", by: "mau", x: q.mx, y: q.gy, angle: 0 })]);
         window.__buoc = (f) => new Promise((xong) => {

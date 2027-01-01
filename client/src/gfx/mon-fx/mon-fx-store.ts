@@ -4,16 +4,26 @@ import { loadStrip } from "../strip-sheet";
 import { BITE_ART, BITE_ART_LOW } from "./charge-art";
 import {
   bitePart,
+  elementBolt,
   meleeArt,
   meleePart,
+  ownBolt,
   partBytes,
   partsOfKind,
+  type BoltArt,
   type MeleeArt,
   type MonFxPart,
 } from "./mon-fx-art";
 
 /** Trần bộ nhớ hình (byte). Bản đồ nặng nhất cần ~0,9 MB (`scripts/mon-fx-maps.json`); phần dư cho quái lạc bản đồ. Hết chỗ thì loài tới sau giữ hình cũ. */
 export const MON_FX_CAP = 1024 * 1024;
+
+/** Hình một viên đạn: texture của hai pha và khuôn. */
+export interface BoltSkin {
+  fly: string;
+  hit: string;
+  art: BoltArt;
+}
 
 export class MonFxStore {
   private readonly parts = new Map<string, MonFxPart>();
@@ -54,6 +64,16 @@ export class MonFxStore {
     const low = this.low();
     const key = this.ready(meleePart(kind, low));
     return key ? { key, art: meleeArt(kind, low) } : null;
+  }
+
+  /** Hình đạn ở bậc hiện tại: của riêng loài bắn nếu có, không thì theo hệ; chưa nạp đủ hai tờ thì `null`, vẽ bằng nét. */
+  bolt(kind: string | undefined, element: unknown): BoltSkin | null {
+    const low = this.low();
+    for (const o of [ownBolt(kind, low), elementBolt(element, low)]) {
+      const [fly, hit] = [this.ready(o?.fly ?? null), this.ready(o?.hit ?? null)];
+      if (o && fly && hit) return { fly, hit, art: o.art };
+    }
+    return null;
   }
 
   /** Hàm táp vào người trúng cú lao của loài, ở bậc hiện tại; `null` khi chưa có. */
