@@ -12,7 +12,7 @@ Một biến cố có lời kể và lựa chọn tìm tới người chơi. Dù
 
 - **Khi nào:** chỉ khi ở ngoài trấn (hoặc trong trấn với sự kiện khai `noi: "tran"`), không giao chiến, không trong bí cảnh / tháp / thách đấu / chặn đường. Tối đa một lần mỗi 30 phút chơi; mỗi sự kiện có hồi riêng.
 - **Cách hiện:** hộp nhỏ, không khoá di chuyển. Không chọn trong 60 giây hoặc bị đánh thì đóng, không hậu quả.
-- **Kết cục:** tu vi (tối đa 2% thanh bậc), vật phẩm, Linh thạch nhỏ (đi qua `changeCoin`, có trần ngày), suy yếu ngắn, cờ mở bước sau của chuỗi. Không mất kiếp, không tụt cảnh giới, không lấy đồ.
+- **Kết cục:** tu vi (tối đa 2% thanh bậc), vật phẩm, Linh thạch nhỏ (đi qua `changeCoin`, có trần ngày), suy yếu ngắn (`weakenMs`: sát thương lên quái -20% theo thời gian chơi, không tính thách đấu), cờ mở bước sau của chuỗi. Không mất kiếp, không tụt cảnh giới, không lấy đồ.
 - **Đánh nhau:** đánh thật với quái sinh riêng cho người đó; không gieo xúc xắc.
 - **Cờ:** `KY_NGO = off | on`; đoạt xá giữ cờ riêng `DOAT_XA`.
 
