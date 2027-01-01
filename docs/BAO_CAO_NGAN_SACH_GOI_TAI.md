@@ -236,3 +236,15 @@ Canh: `client/build/phaser-slim.test.ts` đỏ khi `client/src` dùng `input.key
   - Khởi động `index`: `175,25 / 220 KB`; `map-files` `42,50 / 48 KB`; `ui-panels` `42,50 / 45 KB`; `ui-sect-panel` `9,49 / 11 KB`.
 - **Ước lượng các lô `COSMETICS` còn lại của `#2999`:** `cosmetics.ts` hiện có `168` mục (`10,40 KB` gzip riêng lẻ; ~`62 B/mục` tính cả cấu trúc nền, ~`30–40 B/mục` biên độ gia tăng). Phần còn lại của `#2999` gồm khoảng `54` mục (`30` kiểu tóc mã `15–44` + `24` vũ khí mã `08–31`, trong đó PR `#3387` thêm `8` vũ khí đầu tiên): mỗi lô `8` mục tốn ~`0,30–0,50 KB` gzip, toàn bộ `54` mục còn lại tốn ~`1,5–2,5 KB` gzip (hoàn toàn lọt sâu trong khoảng dư `32,14 KB`).
 - **Canh chống gãy khi mở rộng / nâng Phaser:** `client/build/phaser-slim.test.ts` quét cấp lồng trên `Phaser.*`, cấm `client/src` gọi các API đã bỏ, chạy từng bộ thu hẹp trên tệp thật của `node_modules/phaser/src/` (ném lỗi ngay nếu Phaser đổi nguồn).
+
+## 13. 02/01/2027 (N, #3779): hình đòn quái thường sang chunk `mon-fx-pack`
+
+A giao tách trước khi thêm 14 loài lao và đòn bắn xa, phun độc. Ở lại gói cảnh: cổng `mon-fx-gate.ts` và `frames.ts` (phần lớp đạn, lớp chiêu, vệt vẽ bằng nét cần thường trực). Vào chunk: bảng loài, kho tờ, lớp đòn gần, lớp đường lao. Chunk tải khi quái thường đầu tiên xuất hiện; chưa có thì đòn vẽ bằng nét như lúc tờ hình chưa về.
+
+| Số đo (KB gzip)                         | Trước  | Sau    |
+| --------------------------------------- | -----: | -----: |
+| Tổng JS kể cả `mon-fx-pack`             | 605,67 | 606,67 |
+| `mon-fx-pack` (trần riêng 8)            |      - |   6,68 |
+| Tổng JS theo trần 608 (`lazyOnDemand`)  | 605,67 | 599,97 |
+
+Byte người chơi phải tải KHÔNG giảm: tăng 1 KB vì có thêm cổng và hai tệp nén riêng. Cái được là gói cảnh nhẹ hơn lúc vào game, và các loài thêm sau tính vào trần riêng của chunk. `mon-fx-gate.test.ts` đỏ nếu tệp ngoài thư mục `mon-fx` nhập tĩnh phần nặng.
