@@ -19,7 +19,17 @@ const khiLen = (v, x, y, n) => {
 };
 
 // ------------------------------------------------------------------ CÂY CỎ
-const cayMay = (_m, d) => khung(cayMayGoc(d), 64, 80, 77, bong, 15);
+/** Dáng 1: thân uốn chữ S, tán dẹt so le ba tầng, mảnh tán trên cùng tách rời lơ lửng. */
+function cayMayNghieng() {
+  const v = new Tranh(64, 80);
+  phan(v, (t) => t.khoi([[26, 76, 4.2, 25, 66, 3], [25, 66, 3, 36, 54, 2.4], [36, 54, 2.4, 31, 38, 1.8], [31, 38, 1.7, 36, 25, 1.3], [33, 57, 1.8, 47, 47, 1.3], [32, 44, 1.5, 17, 37, 1.2]], (_x, _y, s) => tong(NGOC, s * 1.05), { dinh: 1, day: 4 })); // prettier-ignore
+  for (const [cx, cy, rx, ry] of [[49, 43, 12, 5], [15, 32, 13, 5.4], [37, 22, 15, 6], [27, 7, 8, 3.6]]) phan(v, (t) => t.tan([[cx, cy, rx, ry]], DAO, { hat: cx, la: 2.2, sangThem: 0.14 })); // prettier-ignore
+  khiLen(v, 24, 15, 4);
+  khiLen(v, 30, 14, 3);
+  bong(v, 27, 76.5, 14, 2.2);
+  return v;
+}
+const cayMay = (_m, d) => (d ? cayMayNghieng() : khung(cayMayGoc(0), 64, 80, 77, bong, 15));
 /** Trúc ngọc: lóng trong suốt, đốt vàng phát sáng, lá cong như lưỡi trăng. */
 function trucNgoc(_m, d) {
   const v = new Tranh(48, 64);
