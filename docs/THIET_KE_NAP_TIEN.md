@@ -93,7 +93,7 @@ Vì không nằm trong túi nên vứt đồ, bán NPC, kho và quỹ tông môn
 
 ### 4.2 Linh thạch khoá tiêu ở đâu
 
-Mặc định **cấm**, chỉ mở cho các chỗ trong danh sách trắng, và **tiêu trước** ví thường:
+Mặc định **cấm**, chỉ mở cho các chỗ trong danh sách trắng, thứ tự trừ xem ngay bên dưới (ví KHOÁ trước):
 
 | Chỗ tiêu | Dùng Linh thạch khoá | Món nhận được |
 | --- | --- | --- |
