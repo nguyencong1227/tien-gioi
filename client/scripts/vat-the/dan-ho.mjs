@@ -1,6 +1,6 @@
 // ĐẠN QUÁI THƯỜNG theo HỌ (#3807; QUYET_DINH_M3 mục 139, 144), MẪU chờ duyệt, chưa nối vào game. Thay cho tám tờ đạn theo hệ mà 17 loài đang dùng chung.
 // Cùng khuôn với `don-quai-2.mjs`: đoạn `dan` vẽ bay sang phải (quay theo hướng bắn), đoạn `trung` nằm trên mặt đất nên không quay; `thap` = khung giữ lại ở bậc Thấp. Màu lấy theo hệ đạn của từng loài.
-import { bam, cong, doi, em, kep, net, nhieu } from "../hieu-ung/but.mjs";
+import { bam, cong, doi, em, kep, mang, net, nhieu } from "../hieu-ung/but.mjs";
 import { bui, chop, giotDoc, hon, luc, manh, MAU, quang } from "./don-quai-2.mjs";
 import { moi, TAU, vien } from "./vt-but.mjs";
 
@@ -205,6 +205,196 @@ function vuTrung(m, k, { X, Y, P }) {
     }
 }
 
+// ---- HUYẾT PHÁP (huyết tu): bàn tay máu quơ tới, cánh tay là hai dải huyết xoắn; trúng thì năm vuốt máu trồi quanh chân, khép lại như lồng rồi vỡ thành mưa máu
+/** Máu theo hệ đạn: hỏa = đỏ tươi, âm = đỏ tím nhiễm độc (tím vẫn là màu của độc). */
+const HUYET = {
+  hoa: [0xffe4d8, 0xff7c60, 0xd81c2c, 0x7c0a1c, 0x2a0410],
+  am: [0xffe4ff, 0xf088ec, 0xb02cc4, 0x5c1074, 0x200428],
+};
+/** Dải máu đặc: thân đỏ sẫm, chỉ một vệt sáng mảnh ở sống. */
+const dacMau = (m, ds, rong, P, mo = 1) =>
+  net(m, ds, rong, [[0.86, P[1], 255], [0.42, P[2], 255], [0.1, P[3], 255], [0, P[4], 240]], mo); // prettier-ignore
+/** Giọt máu: đầu tròn, đuôi nhọn. */
+const giotMau = (m, x, y, g, r, P, a = 255) =>
+  net(m, [doi(x, y, g + PI, r * 2.8), [x, y]], (t) => 0.5 + t * t * r, [[0.8, P[1], a], [0.36, P[2], a], [0, P[3], a]]); // prettier-ignore
+/** Vuốt cong thon nhọn từ `a` qua `b` tới `c`, gốc dày `r`. */
+const vuot = (m, a, b, c, r, P, mo = 1) =>
+  dacMau(m, cong(a, b, c, null, 26), (t) => r * (1 - t) ** 0.62 + 0.55, P, mo);
+function huyetBay(m, k, { X, Y, P }) {
+  const g = (k / 8) * TAU;
+  quang(m, [[X - 26, Y], [X - 2, Y]], (t) => 3 + 6 * t, P[2], 60); // prettier-ignore
+  // cánh tay: hai dải xoắn, dải khuất vẽ trước
+  const dai = (s) =>
+    Array.from({ length: 37 }, (_, i) => {
+      const t = i / 36; // 0 = đuôi
+      const pha = t * 7.2 + g + (s > 0 ? PI : 0);
+      return [X - 42 + t * 36, Y + sin(pha) * 5 * sin(PI * (0.12 + t * 0.8)), cos(pha)];
+    });
+  const doan = [-1, 1].flatMap((s) => {
+    const ds = dai(s);
+    return Array.from({ length: 6 }, (_, i) => [ds[i * 6 + 3][2], ds.slice(i * 6, i * 6 + 8), i / 6]); // prettier-ignore
+  });
+  doan.sort((a, b) => a[0] - b[0]);
+  for (const [z, ds, t] of doan)
+    dacMau(m, ds, () => 0.9 + 2.4 * t, z > 0 ? P : [P[1], P[2], P[3], P[3], P[4]]);
+  // bàn tay xoè: ba ngón cong quắp, ngón cái tách hẳn phía dưới; co duỗi theo nhịp
+  const co = 1 + 0.12 * sin(g);
+  dacMau(m, cong([X - 12, Y], [X - 8, Y - 1], [X - 4, Y], null, 12), (t) => 2.6 + 2 * t, P);
+  for (const [x0, y0, x1, y1, x2, y2] of [
+    [-6, -3, -3, -12, 4, -8],
+    [-4, -2, 2, -7, 7, -2.6],
+    [-4, 1, 3, 1.5, 6.6, 4],
+    [-7, 3, -6, 11, 1.6, 9],
+  ])
+    // prettier-ignore
+    vuot(m, [X + x0, Y + y0], [X + x1, Y + y1 * co], [X + x2, Y + y2 * co], 2.2, P);
+  for (const [x, y] of [[4, -8], [7, -2.6], [6.6, 4], [1.6, 9]]) m.phu(floor(X + x - 1), floor(Y + y * co), P[0], 255); // prettier-ignore
+  // giọt rơi lại phía sau
+  for (let i = 0; i < 6; i++) {
+    const t = (bam(i, 52) + k / 8) % 1;
+    giotMau(m, X - 10 - t * 28, Y + (bam(i, 53) - 0.5) * 16 + t * 2, 0, 1.9 - t, P, 255 * kep((1 - t) * 3) * kep(t * 9)); // prettier-ignore
+  }
+}
+function huyetTrung(m, k, { X, Y, P }) {
+  const q = k / 8;
+  const y0 = Y + 4;
+  const mo = [1, 1, 1, 1, 1, 0.94, 0.8, 0.58, 0.3][k];
+  const R = [9, 15, 19, 20, 21, 21, 21, 20, 18][k];
+  // vũng máu loang, mép gợn, ánh sáng trườn trên mặt
+  m.to((u, v) => {
+    const [a, b] = [(u - X) / R, (v - y0) / (R * DET)];
+    const g = atan2(b, a);
+    const d = hypot(a, b) / (0.84 + 0.1 * sin(g * 5 + 1) + 0.06 * sin(g * 9 + k * 0.5));
+    if (d > 1) return null;
+    const h = nhieu(u / 4, v / 1.7 + k * 0.3, 54);
+    return [d > 0.87 ? P[4] : h > 0.66 && q < 0.75 ? P[1] : h > 0.45 ? P[2] : P[3], (d > 0.87 ? 235 : 215) * mo]; // prettier-ignore
+  });
+  // năm vuốt: trồi, khép ở khung 3, rồi nhũn xuống
+  const cao = [7, 20, 27, 28, 27, 20, 11, 4, 0][k];
+  const khep = [0, 0.15, 0.5, 1, 0.95, 0.8, 0.5, 0.2, 0][k];
+  const ve = [[0.5, 0.75], [-1, 0.9], [1, 0.95], [-0.62, 1.04], [0.72, 1]]; // prettier-ignore
+  if (cao)
+    for (const [i, [e, he]] of ve.entries()) {
+      const sau = i === 0 ? -1 : 1;
+      const goc = [X + e * 15.5, y0 + sau * (1 - e * e * 0.6) * 5];
+      const h = cao * he;
+      const bung = [goc[0] + e * 6, goc[1] - h * 0.72];
+      const dinh = [X + e * (17 - 15.5 * khep), goc[1] - h];
+      vuot(m, goc, bung, dinh, k > 4 ? 2.5 : 3.3, P, mo);
+    }
+  if (k < 2) chop(m, X, Y - 2, [13, 16][k], 8, P, 0.3);
+  if (k === 3) chop(m, X, Y - 23, 11, 7, P, 0.1);
+  // mưa máu sau cú khép
+  if (k > 3 && k < 8)
+    for (let i = 0; i < 9; i++) {
+      const t = (k - 3.2 + bam(i, 57) * 0.5) / 5;
+      const g = -PI * (0.03 + (i / 8) * 0.94);
+      const x = X + cos(g) * (4 + 20 * em(-0.5, 1, t));
+      const y = y0 - 20 * (1 - t) - 15 * -sin(g) * (0.3 + bam(i, 55)) * 4 * t * (1 - t) + t * 3;
+      giotMau(m, x, y, atan2(-(1 - 2.4 * t), cos(g)), 2.3 - t, P, 255 * kep((1 - t) * 3));
+    }
+  // giọt toé lúc mới trúng
+  if (k < 3)
+    for (let i = 0; i < 8; i++) {
+      const g = -PI * (0.05 + (i / 7) * 0.9);
+      const [x, y] = doi(X, Y, g, 9 + k * 6 + bam(i, 56) * 4);
+      giotMau(m, x, y, g, 2 - k * 0.3, P);
+    }
+}
+
+// ---- SÓI HÚ PHONG: đầu sói bằng gió há hàm lao tới, bờm là các dải gió; trúng thì hàm gió vỡ thành ba lưỡi cong quay tít, xén đất, bốc lên thành lốc nhỏ rồi lặng
+function soiBay(m, k, { X, Y, P }) {
+  const g = (k / 8) * TAU;
+  quang(m, [[X - 20, Y], [X, Y]], (t) => 3 + 6 * t, P[2], 60); // prettier-ignore
+  // bờm: năm dải gió uốn sóng chạy về đuôi
+  for (let i = 0; i < 5; i++) {
+    const e = (i - 2) / 2;
+    const L = [29, 35, 39, 34, 27][i];
+    const ds = Array.from({ length: 31 }, (_, j) => {
+      const t = j / 30; // 0 = chót đuôi
+      const u = 1 - t;
+      return [X - 5 - u * L, Y - 0.5 + e * (4.6 + u * 2.4) + sin(u * 6.6 - g + i * 1.4) * 2.3 * u];
+    });
+    luc(m, ds, (t) => 0.5 + 2.1 * t ** 0.8, i % 2 ? [P[1], P[1], P[2], P[3], P[4]] : P, 0.95);
+  }
+  // đầu sói nhìn ngang: tai, trán, mõm trên; hàm dưới mở khép theo nhịp
+  const ha = 1.8 + 1.5 * sin(g);
+  const n = moi(m.w, m.h);
+  const mau = (u, v) => (v < Y - 3.6 ? P[0] : v < Y - 0.4 ? P[1] : P[2]);
+  mang(n, [[X - 9, Y + 4, 1], [X - 10, Y - 2], [X - 11, Y - 10.5, 1], [X - 5.6, Y - 6, 1], [X - 3.6, Y - 9.4, 1], [X - 1.6, Y - 4.8], [X + 3, Y - 3.2], [X + 7, Y - 2.2, 1], [X + 6.4, Y + 0.3, 1], [X - 2, Y + 1, 1], [X - 4, Y + 4, 1]], mau); // prettier-ignore
+  mang(n, [[X - 8, Y + 2, 1], [X - 3, Y + 2.6, 1], [X + 4.6, Y + 1.8 + ha, 1], [X + 3.4, Y + 4 + ha], [X - 3, Y + 6.4 + ha * 0.4], [X - 8.5, Y + 5]], (u, v) => (v < Y + 3.6 + ha * 0.6 ? P[1] : P[2])); // prettier-ignore
+  vien(m, n, P[4]);
+  // nanh và mắt
+  for (const [x, y, h] of [
+    [X + 5, Y + 1, 1],
+    [X + 1.6, Y + 1.4, 1],
+    [X + 3.4, Y + 1 + ha, -1],
+  ])
+    // prettier-ignore
+    for (let j = 0; j < 2; j++) m.phu(floor(x), floor(y + j * h), 0xffffff, 255);
+  for (const [x, c] of [[X - 4, P[4]], [X - 3, P[4]], [X - 2, P[3]]]) m.phu(floor(x), floor(Y - 2.6), c, 255); // prettier-ignore
+  // bụi gió
+  for (let i = 0; i < 5; i++) {
+    const t = (bam(i, 62) + k / 8) % 1;
+    const [x, y] = [X - 12 - t * 24, Y + (bam(i, 63) - 0.5) * 22];
+    net(m, [[x - 5, y], [x, y]], (u) => 0.2 + 0.6 * u, [[0, P[1], 220 * kep((1 - t) * 3) * kep(t * 9)]]); // prettier-ignore
+  }
+}
+function soiTrung(m, k, { X, Y, P }) {
+  const q = k / 8;
+  const y0 = Y + 3;
+  const mo = [1, 1, 1, 1, 0.95, 0.85, 0.7, 0.48, 0.24][k];
+  const R = [8, 15, 20, 22, 23, 23, 22, 21, 20][k];
+  // đất bị xén: các vệt cong theo vòng xoáy
+  for (let i = 0; i < 6; i++) {
+    const g0 = (i / 6) * TAU + 0.4;
+    const ds = Array.from({ length: 15 }, (_, j) => {
+      const g = g0 + (j / 14) * 0.85;
+      const r = R * (0.62 + 0.3 * bam(i, 64) + (j / 14) * 0.08);
+      return [X + cos(g) * r, y0 + sin(g) * r * DET];
+    });
+    net(m, ds, (t) => 1.7 * sin(PI * t), [[0, i % 2 ? 0x54402c : 0x2c2018, 220 * kep((1 - q) * 2.2)]]); // prettier-ignore
+  }
+  // ba tầng lưỡi gió quay: nửa sau mờ hơn, nửa trước sáng; tầng trên rộng và trễ nhịp
+  const lop = (truoc) => {
+    for (let tg = 0; tg < 3; tg++) {
+      const t = kep((k - tg * 0.55) / 7.4);
+      if (k < tg) continue;
+      const r = R * (0.72 + tg * 0.14) * (1 + t * 0.12);
+      const cao = 2 + tg * 9.5 * em(-0.1, 0.45, t) + t * 5;
+      for (let i = 0; i < 2; i++) {
+        const dau = k * 1.25 + tg * 1.1 + i * PI;
+        const ds = Array.from({ length: 33 }, (_, j) => {
+          const g = dau - (1 - j / 32) * 2.2;
+          return [X + cos(g) * r, y0 - cao + sin(g) * r * DET, sin(g)];
+        });
+        // cắt theo nửa trước / sau rồi vẽ từng đoạn liền nhau
+        let c = [];
+        const ve = () => {
+          if (c.length > 1) luc(m, c.map((e) => e.p), (w) => (0.5 + 2.9 * sin(PI * (0.08 + 0.84 * (c[0].t + (c.at(-1).t - c[0].t) * w))) ) * (1 - t * 0.5), truoc ? P : [P[1], P[2], P[3], P[3], P[4]], mo * (truoc ? 1 : 0.8)); // prettier-ignore
+          c = [];
+        };
+        ds.forEach((e, j) => (e[2] > 0 === truoc ? c.push({ p: [e[0], e[1]], t: j / 32 }) : ve()));
+        ve();
+      }
+    }
+  };
+  lop(false);
+  if (k < 2) chop(m, X, Y - 4, [14, 18][k], 6, P, 0.45);
+  lop(true);
+  // bụi đất bị cuốn theo vòng
+  if (k > 0)
+    for (let i = 0; i < 10; i++) {
+      const t = (k - 0.5) / 7.8;
+      const g = (i / 10) * TAU + k * 0.8;
+      const r = R * (0.7 + bam(i, 65) * 0.4);
+      const x = X + cos(g) * r;
+      const y = y0 - t * (8 + bam(i, 66) * 20) + sin(g) * r * DET;
+      if (i % 3 === 0) hon(m, x, y, 2 - t, i + k, 255 * kep((1 - t) * 2.5));
+      else m.sao(x, y, t < 0.5 ? 1 : 0, P[1], P[0], 230 * kep((1 - t) * 2));
+    }
+}
+
 /** `loai`: loài dùng bộ này -> hệ màu đạn (khớp `boltElement ?? element` của máy chủ, test đối chiếu). Ô, neo, khung cùng nghĩa với `MAU_DON`. */
 export const DAN_HO = {
   "DQ-14": {
@@ -225,11 +415,30 @@ export const DAN_HO = {
       { ten: "trúng, cắm đất", kieu: "trung", ve: vuTrung, thap: [0, 2, 4, 7], w: 60, h: 58, neo: [30, 42], khung: 9, ms: 65 },
     ],
   },
+  "DQ-16": {
+    ten: "Huyết pháp",
+    loai: { huyet_anh: "hoa", huyet_mi: "am", huyet_sat_chan_truyen: "am" },
+    mau: HUYET,
+    chu_thich: "bàn tay máu quơ tới, cánh tay là hai dải huyết xoắn; trúng thì năm vuốt trồi quanh chân, khép lại rồi vỡ thành mưa máu",
+    phan: [
+      { ten: "bay", kieu: "dan", ve: huyetBay, thap: [0, 4], w: 62, h: 32, neo: [50, 16], khung: 8, ms: 55, lap: true },
+      { ten: "trúng, vuốt khép", kieu: "trung", ve: huyetTrung, thap: [0, 2, 4, 7], w: 58, h: 58, neo: [29, 42], khung: 9, ms: 65 },
+    ],
+  },
+  "DQ-17": {
+    ten: "Sói hú phong",
+    loai: { hac_phong_lang: "phong", tan_anh_lang: "am" },
+    chu_thich: "đầu sói bằng gió há hàm, bờm là dải gió; trúng thì vỡ thành các lưỡi gió cong quay tít, xén đất rồi bốc lên tan",
+    phan: [
+      { ten: "bay", kieu: "dan", ve: soiBay, thap: [0, 4], w: 60, h: 34, neo: [48, 17], khung: 8, ms: 50, lap: true },
+      { ten: "trúng, lưỡi gió", kieu: "trung", ve: soiTrung, thap: [0, 2, 4, 7], w: 62, h: 58, neo: [31, 42], khung: 9, ms: 60 },
+    ],
+  },
 }; // prettier-ignore
 
-/** Một khung của đoạn `p`, tô theo hệ `he`. */
-export function veDanHo(p, k, he) {
+/** Một khung của đoạn `p`, tô theo hệ `he`; `mau` = bảng màu riêng của họ nếu có. */
+export function veDanHo(p, k, he, mau = MAU) {
   const m = moi(p.w, p.h);
-  p.ve(m, k, { X: p.neo[0], Y: p.neo[1], P: MAU[he] });
+  p.ve(m, k, { X: p.neo[0], Y: p.neo[1], P: mau[he] });
   return m;
 }

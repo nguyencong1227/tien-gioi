@@ -6085,6 +6085,52 @@
         }
       ]
     },
+    "DQ-16": {
+      "doi_tuong": "Đạn quái theo họ: Huyết pháp (Huyết Ảnh, Huyết Mị, Huyết Sát Chân Truyền)",
+      "nhom": "DQ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đạn riêng của họ",
+          "anh": "DQ-16/U.png",
+          "chu_thich": "cảnh ghép thử, chưa nối vào game: bàn tay máu quơ tới, cánh tay là hai dải huyết xoắn; trúng thì năm vuốt trồi quanh chân, khép lại rồi vỡ thành mưa máu",
+          "co_goc": [300, 116],
+          "so_khung": 55,
+          "dong_tac": [
+            {
+              "ten": "Huyết pháp",
+              "khung": 55,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "DQ-17": {
+      "doi_tuong": "Đạn quái theo họ: Sói hú phong (Hắc Phong Lang, Tàn Ảnh Lang)",
+      "nhom": "DQ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đạn riêng của họ",
+          "anh": "DQ-17/U.png",
+          "chu_thich": "cảnh ghép thử, chưa nối vào game: đầu sói bằng gió há hàm, bờm là dải gió; trúng thì vỡ thành các lưỡi gió cong quay tít, xén đất rồi bốc lên tan",
+          "co_goc": [300, 116],
+          "so_khung": 50,
+          "dong_tac": [
+            {
+              "ten": "Sói hú phong",
+              "khung": 50,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
     "FX-01": {
       "doi_tuong": "Vệt chém (đòn đánh thường)",
       "nhom": "HU",

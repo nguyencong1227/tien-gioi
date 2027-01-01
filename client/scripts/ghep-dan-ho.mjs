@@ -13,6 +13,11 @@ export const CANH_LOAI = {
   doc_tuoc: { ten: "Độc Tước", toc: 240, mieng: [12, -14] },
   phong_nha: { ten: "Phong Nha", toc: 300, mieng: [14, -18] },
   liet_khong_ung: { ten: "Liệt Không Ưng", toc: 340, mieng: [20, -34] },
+  huyet_anh: { ten: "Huyết Ảnh", toc: 320, mieng: [12, -18] },
+  huyet_mi: { ten: "Huyết Mị", toc: 240, mieng: [12, -18] },
+  huyet_sat_chan_truyen: { ten: "Huyết Sát Chân Truyền", toc: 240, mieng: [14, -18] },
+  hac_phong_lang: { ten: "Hắc Phong Lang", toc: 320, mieng: [18, -18] },
+  tan_anh_lang: { ten: "Tàn Ảnh Lang", toc: 320, mieng: [18, -18] },
 };
 const QUAI_X = 54;
 const NGUOI_X = 206;
@@ -44,7 +49,7 @@ function canh(bo, loai, nguoi) {
   for (let t = 0; t < het + 50; t += BUOC) {
     const s = new Uint8ClampedArray(nen);
     const dat = (p, k, x, y) =>
-      dan(s, veDanHo(p, k, he).data, p.w, p.h, x - p.neo[0], y - p.neo[1]);
+      dan(s, veDanHo(p, k, he, bo.mau).data, p.w, p.h, x - p.neo[0], y - p.neo[1]);
     const kq = Math.floor(t / MS_DANH);
     const h = kq < 6 ? q.ve("danh", kq) : q.ve("tho", Math.floor((t - 450) / 220) % 4);
     dan(s, h.data, q.w, q.h, QUAI_X - q.w / 2, DAT - q.soDo.dat);
@@ -65,7 +70,9 @@ export function dungThe() {
   return Object.fromEntries(
     Object.entries(DAN_HO).map(([ma, bo]) => {
       const loai = Object.keys(bo.loai);
-      const ds = loai.flatMap((l) => canh(bo, l, nguoi));
+      // trang duyệt nhận tối đa 64 khung: ghép hai loài, ưu tiên hai hệ màu khác nhau
+      const khac = loai.find((l) => bo.loai[l] !== bo.loai[loai[0]]) ?? loai[1];
+      const ds = [loai[0], khac].filter(Boolean).flatMap((l) => canh(bo, l, nguoi));
       const muc = {
         doi_tuong: `Đạn quái theo họ: ${bo.ten} (${loai.map((l) => CANH_LOAI[l].ten).join(", ")})`,
         nhom: "DQ",
