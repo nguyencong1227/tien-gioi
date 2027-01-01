@@ -64,6 +64,13 @@ export const PIP_STEP = 11;
 export const PIP_ROW_Y = 21;
 export const PIP_ROW_Y_BOSS = 36;
 
+/**
+ * Mốc xếp thanh máu, tên và hàng chấm trên đầu quái: bằng bán kính va chạm, trừ hình cao hơn hẳn (sừng, đinh ba, mũ...) thì theo đỉnh hình. `up` = đỉnh khung đứng yên
+ * cao hơn tâm quái bao nhiêu px; các khung thở nhô thêm tối đa 4 px nên đáy thanh máu (-mốc - 6) cách đỉnh khung đúng 4 px. Đọc từ khung atlas lúc chạy, KHÔNG nhập
+ * `MONSTER_BOX_PX` vào client (bảng ~1 KB gzip, tổng JS đang sát trần).
+ */
+export const monsterHeadR = (up: number, radius: number): number => Math.max(radius, up - 2);
+
 /** Mép TRÊN của hàng chấm, tính từ tâm quái (px phía trên): tâm hàng + nửa chấm + quầng đen 2 px. */
 export function pipRowTop(radius: number, boss: boolean): number {
   return radius + (boss ? PIP_ROW_Y_BOSS : PIP_ROW_Y) + PIP_R + 2;

@@ -92,7 +92,7 @@ describe("WorldScene.fxSlash: bản tự làm chỉ sau công tắc", () => {
     );
     expect(SRC).toContain("return this.fxMonSlash(m.x, m.y, m.angle, mon?.monKind);");
     expect(SRC).toMatch(
-      /m\.angle,\s*this\.time\.now,\s*meleeShift\(mon\?\.monKind\),\s*meleeArt\(mon\?\.monKind\),?\s*\)/,
+      /const shift = meleeShift\(mon\?\.monKind\);\s*return this\.melee\.play\(don\.key, m\.x, m\.y, m\.angle, this\.time\.now, shift, don\.art\);/,
     );
     expect(SRC.match(/this\.fxSlash\(/g)).toHaveLength(2);
   });

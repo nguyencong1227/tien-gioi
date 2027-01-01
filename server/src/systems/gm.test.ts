@@ -1,5 +1,6 @@
 // Lệnh GM đổi nhân vật (mục 141): mỗi lệnh chỉ tác động lên chính GM, người thường bị bỏ im.
 import {
+  CLOSED_MAPS,
   DEFAULT_MAP_ID,
   DUNGEONS,
   TOWER_NPCS,
@@ -133,6 +134,17 @@ describe("lệnh GM đổi nhân vật", () => {
     await run({ op: "goto", mapId: other.id });
     expect(travels.map((t) => t.mapId)).toEqual([other.id]);
     expect(c.save.gmUsed).toBe(true);
+  });
+
+  // Mọi bản đồ đã mở cổng thì vòng lặp rỗng: lúc đó không còn gì để chặn
+  it("goto bản đồ CHƯA mở cổng thì từ chối, không đi và không đánh dấu", async () => {
+    const { c, last, run, travels } = setup();
+    for (const map of CLOSED_MAPS) {
+      await run({ op: "goto", mapId: map.id });
+      expect(last().ok).toBe(false);
+    }
+    expect(travels).toEqual([]);
+    expect(c.save.gmUsed).toBeUndefined();
   });
 
   it("goto trùm: đứng gần trùm đang sống, không đè lên nó", async () => {

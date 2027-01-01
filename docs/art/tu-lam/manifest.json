@@ -5685,6 +5685,29 @@
         }
       ]
     },
+    "DQ-11": {
+      "doi_tuong": "Đòn quái mới: Bọ phun độc (Độc Giác Trùng)",
+      "nhom": "DQ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đòn riêng của loài",
+          "anh": "DQ-11/U.png",
+          "chu_thich": "cảnh ghép thử, chưa nối vào game: hai tuyến dịch xoắn vào nhau khi bay; trúng thì toé lên, khoét đất thành hố mép cháy sáng, hơi phụt thành cột",
+          "co_goc": [300, 116],
+          "so_khung": 35,
+          "dong_tac": [
+            {
+              "ten": "Bọ phun độc",
+              "khung": 35,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
     "FX-01": {
       "doi_tuong": "Vệt chém (đòn đánh thường)",
       "nhom": "HU",
@@ -38742,7 +38765,7 @@
           "chu": "T",
           "ten": "đòn mới",
           "anh": "VQ-08/T.webp",
-          "chu_thich": "quay trong game: ba móng xé chéo, vết toác mở ruột đỏ rồi vỡ vụn; chưa nối vào game",
+          "chu_thich": "quay trong game: ba móng xé chéo, vết toác mở ruột đỏ rồi vỡ vụn; đã nối vào game",
           "co_goc": [214, 146],
           "so_khung": 16,
           "dong_tac": [
@@ -38779,7 +38802,7 @@
           "chu": "T",
           "ten": "đòn mới",
           "anh": "VQ-09/T.webp",
-          "chu_thich": "quay trong game: bóng mờ của chính con sói, gió xé, bụi cuộn, đất bị cào; hàm sói chỉ táp vào người trúng; chưa nối vào game",
+          "chu_thich": "quay trong game: bóng mờ của chính con sói, gió xé, bụi cuộn, đất bị cào; hàm sói chỉ táp vào người trúng; đã nối vào game",
           "co_goc": [450, 146],
           "so_khung": 36,
           "dong_tac": [
@@ -38816,7 +38839,7 @@
           "chu": "T",
           "ten": "đòn mới",
           "anh": "VQ-10/T.webp",
-          "chu_thich": "quay trong game: ngòi khí tím phóng từ đuôi, vồng qua đầu rồi bổ xuống, nọc bắn và loang ở vết chích; chưa nối vào game",
+          "chu_thich": "quay trong game: ngòi khí tím phóng từ đuôi, vồng qua đầu rồi bổ xuống, nọc bắn và loang ở vết chích; đã nối vào game",
           "co_goc": [214, 146],
           "so_khung": 16,
           "dong_tac": [
@@ -38853,7 +38876,7 @@
           "chu": "T",
           "ten": "đòn mới",
           "anh": "VQ-11/T.webp",
-          "chu_thich": "quay trong game: bóng đè sập xuống, vết nứt lan hết tầm, đá tảng bật lên, bụi cuộn vòng; chưa nối vào game",
+          "chu_thich": "quay trong game: bóng đè sập xuống, vết nứt lan hết tầm, đá tảng bật lên, bụi cuộn vòng; đã nối vào game",
           "co_goc": [214, 146],
           "so_khung": 18,
           "dong_tac": [
