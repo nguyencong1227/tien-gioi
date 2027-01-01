@@ -26376,6 +26376,78 @@
         }
       ]
     },
+    "Q-90": {
+      "doi_tuong": "Xương Rồng Tinh",
+      "nhom": "Q",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-90/U.png",
+          "chu_thich": "Xương Rồng Tinh 92x84, 39 khung: cây xương rồng thành tinh, hoa đỏ trên đỉnh, chân rễ bện; thở, đi lạch bạch, chạy, quật tay gai, trúng đòn, đổ ngửa nứt thân, nở hoa phóng gai độc quanh mình",
+          "co_goc": [92, 84],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Nở hoa phóng gai",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 76,
+            "di": {
+              "tru": 0.62,
+              "sai": 9,
+              "quang": 14.5
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 15,
+              "quang": 30
+            }
+          },
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
     "SV-01": {
       "doi_tuong": "Sinh vật nền: bướm",
       "phuong_an": [
