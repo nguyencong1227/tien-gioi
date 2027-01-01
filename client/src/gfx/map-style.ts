@@ -384,7 +384,7 @@ export const MAP_STYLES: Readonly<Record<string, MapStyle>> = {
       },
     },
   },
-  // Hàn Giao Lĩnh (#3426): lãnh địa Giao tộc quanh hồ băng, nền đá phiến xanh xám theo bản phác đã duyệt. Tối và ẩm hơn U Hùng Lĩnh: sương hồ dày, tuyết rơi thưa và chậm.
+  // Hàn Giao Lĩnh (#3426): lãnh địa Giao tộc quanh hồ băng, nền đá phiến xanh xám theo bản phác đã duyệt. Tối và ẩm hơn U Hùng Lĩnh: sương hồ dày, sương muối lơ lửng, gần như không rơi (`rime`, công thức riêng).
   han_giao_linh: {
     label: "Hàn Giao Lĩnh (hồ băng, sương lạnh)",
     ambient: { color: 0xb4cad8, alpha: 0.16 },
