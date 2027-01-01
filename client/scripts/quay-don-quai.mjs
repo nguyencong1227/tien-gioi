@@ -156,7 +156,7 @@ try {
         g.loop.sleep();
         let T = sc.time.now + 50;
         const moi = ${!ban.startsWith("cu")}, ma = "${ma}", DON = ${c.don};
-        if (moi) { sc.melee.play = () => {}; sc.fxMonSlash = () => {}; if (ma.startsWith("DQ")) sc.telegraphs.bolt = () => true; }
+        if (moi) { sc.monFx.strike = () => true; sc.monFx.hitAt = () => {}; if (ma.startsWith("DQ")) sc.telegraphs.bolt = () => true; }
         const hinh = P.map((p, i) => sc.add.image(0, 0, "mau" + i).setOrigin(p.neo[0] / p.w, p.neo[1] / p.h).setVisible(false));
         const dat = (i, t, x, y, sau) => { // đoạn i sau t ms
           const p = P[i], k = Math.floor(t / p.ms), an = t < 0 || (!p.lap && k >= p.khung);

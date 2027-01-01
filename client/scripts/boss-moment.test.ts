@@ -269,7 +269,7 @@ describe("canh nối mã ở WorldScene.ts", () => {
       /if \(me\.dead\) \{[^}]*this\.momentsFrom = this\.time\.now;/,
       /this\.monFx\.release\(\);.*\n {4}this\.bossMoments\?\.clear\(true\);\n {4}this\.startBossMoments\(\);/,
       /this\.wantBossMoments\(\[m\.kind\]\);/,
-      /\n {4}this\.bossMoments\?\.clear\(\);\s*this\.melee\.clear\(\);/,
+      /\n {4}this\.bossMoments\?\.clear\(\);\s*this\.monFx\.clear\(\);/,
       /this\.bossMoments\?\.clear\(true\);\s*this\.bossMoments = undefined;/,
       /if \(low\) \{\s*this\.bossMoments\?\.clear\(true\);/,
     );
