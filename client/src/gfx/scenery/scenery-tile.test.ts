@@ -9,12 +9,14 @@ import {
   nudgeTiles,
   planFloorTiles,
   planRocks,
+  spriteObjects,
+  tileGridOf,
   type GridTile,
   type TileGrid,
 } from "./scenery-tile";
 import { sceneryFromPackJson } from "./scenery-pack";
 import { blockingScenes } from "./scenery-sprite";
-import type { PlacedScenery, SceneryFrame, SceneryKind } from "./scenery-types";
+import type { PlacedScenery, SceneryFrame, SceneryKind, ScenerySet } from "./scenery-types";
 import { getMap, T } from "@tien-gioi/shared";
 import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
 import { hash01 } from "../map-decor";
@@ -116,6 +118,22 @@ const place = (k: SceneryKind, x: number, y: number, variant = 0, flip = false):
   y,
   variant,
   flip,
+});
+
+it("tileGridOf: số hàng gốc lấy từ `tilecount` của tileset, không suy từ cỡ ảnh đã nối", () => {
+  const ts = { firstgid: 10, columns: 22, tilecount: 616, margin: 1, spacing: 2 };
+  expect(tileGridOf(ts, 396, 676)).toEqual(GRID);
+});
+
+it("spriteObjects: cây + đá còn là Image + cảnh đặt tự do; đá vẽ bằng ô, thảm và cảnh sát đất khác không tính", () => {
+  const k = (id: string, them: Partial<SceneryKind>) => ({ ...kind(id, 1, 1, [id]), ...them });
+  const cay = place(k("cay", { group: "cay" }), 1, 1);
+  const daO = place(k("da_o", {}), 2, 2);
+  const daAnh = place(k("da_anh", {}), 3, 3);
+  const tham = place(k("tham", { group: "tham", blocks: false }), 4, 4);
+  const cau = place(k("cau", { blocks: false, free: true }), 5, 5);
+  const set = { objects: [daO, cay, daAnh], floor: [tham, cau] } as unknown as ScenerySet;
+  expect(spriteObjects(set, [daAnh])).toEqual([cay, daAnh, cau]);
 });
 
 describe("planRocks: chia cảnh chặn thành ô và Image", () => {

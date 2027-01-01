@@ -717,10 +717,10 @@ Bốn mức hiểu biết của thợ săn (đo càng thật thì càng chậm):
 
 | Bản đồ | Loài | Số con | Giả định (s) | Biết hết bản đồ | Máy tính 1280x720 (nhìn 1138x640 px) | Điện thoại ngang 844x390 (nhìn 1125x520 px) | Điện thoại dọc 390x844 (nhìn 508x1100 px) |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Lạc Hà Trấn | Linh Thố | 40 | 6 | 1.2 (0.8) | 1.3 (0.8) | 1.7 (0.8) | 1.2 (0.8) |
-| Lạc Hà Trấn | Hôi Lang | 30 | 8 | 2.4 (1.8) | 2.4 (1.9) | 2.6 (2.0) | 2.8 (2.0) |
-| Lạc Hà Trấn | Hắc Hổ | 16 | 12 | 3.7 (2.6) | 3.1 (2.3) | 2.8 (2.7) | 3.1 (2.4) |
-| Lạc Hà Trấn | Xích Mãng | 2 | 90 | 12.5 (13.2) | 17.1 (14.9) | 17.2 (14.6) | 18.0 (14.4) |
+| Lạc Hà Trấn | Linh Thố | 40 | 6 | 1.5 (0.8) | 1.5 (1.1) | 2.1 (1.0) | 1.4 (0.7) |
+| Lạc Hà Trấn | Hôi Lang | 30 | 8 | 2.4 (2.0) | 2.3 (1.8) | 2.9 (1.9) | 3.6 (2.3) |
+| Lạc Hà Trấn | Hắc Hổ | 16 | 12 | 3.0 (1.8) | 3.9 (2.3) | 4.0 (2.3) | 4.2 (2.6) |
+| Lạc Hà Trấn | Xích Mãng | 2 | 90 | 11.0 (12.7) | 15.0 (14.0) | 15.9 (14.5) | 24.2 (18.1) |
 | Hắc Phong Cốc | Hôi Lang | 20 | 8 | 3.9 (3.4) | 4.9 (3.6) | 4.0 (3.1) | 5.1 (3.8) |
 | Hắc Phong Cốc | Hắc Hổ | 36 | 12 | 2.0 (2.0) | 2.3 (1.7) | 2.6 (2.1) | 2.7 (1.8) |
 | Hắc Phong Cốc | Xích Mãng | 6 | 90 | 3.0 (2.3) | 5.8 (2.3) | 5.2 (2.5) | 5.0 (3.3) |
@@ -736,36 +736,36 @@ Bốn mức hiểu biết của thợ săn (đo càng thật thì càng chậm):
 
 - **Mô hình KHÔNG lạc quan:** thợ săn biết hết bản đồ (cận dưới) đo tối đa **0.48x** giả định (ngưỡng #406: mô hình lạc quan nếu > 1.25x). `search-check.test.ts` giữ điều này: ai hạ `ASSUME.searchSec` xuống dưới cận dưới thì test đỏ.
 - **Loài thường: giả định nằm trên cận dưới và quanh các mức nhìn thật.** Đo / giả định: 0.03x - 0.61x ở máy tính 1280x720; 0.03x - 0.52x ở điện thoại ngang 844x390; 0.03x - 0.64x ở điện thoại dọc 390x844 (quét theo vùng sinh: người thật có thể khéo hơn nhờ nhớ chỗ quái hay đứng, hoặc vụng hơn vì do dự). Không sửa số nào.
-- **Xích Mãng (giả định 90 giây) và Hắc Giao (90 giây) là chỗ nhạy:** Xích Mãng đo 6 - 17 giây ở máy tính 1280x720; 5 - 17 giây ở điện thoại ngang 844x390; 5 - 18 giây ở điện thoại dọc 390x844 (quái thưa: 2 con ở Lạc Hà Trấn, 6 con ở Hắc Phong Cốc); Hắc Giao (6 con) 6 giây ở máy tính 1280x720; 6 giây ở điện thoại ngang 844x390; 7 giây ở điện thoại dọc 390x844.
+- **Xích Mãng (giả định 90 giây) và Hắc Giao (90 giây) là chỗ nhạy:** Xích Mãng đo 6 - 15 giây ở máy tính 1280x720; 5 - 16 giây ở điện thoại ngang 844x390; 5 - 24 giây ở điện thoại dọc 390x844 (quái thưa: 2 con ở Lạc Hà Trấn, 6 con ở Hắc Phong Cốc); Hắc Giao (6 con) 6 giây ở máy tính 1280x720; 6 giây ở điện thoại ngang 844x390; 7 giây ở điện thoại dọc 390x844.
 
 **Nhịp tu luyện nhạy với giả định này.** Cùng `simulate(3)` như mục "Kim Đan sau nội dung" (một người, quái an toàn nhanh nhất mỗi bậc; "tối ưu" kể cả Xích Mãng, "bãi mới" không đụng Xích Mãng), thay `ASSUME.searchSec` bằng số đo từng mức nhìn (loài ở nhiều bản đồ: lấy bản đồ chậm hơn). Phút cộng dồn tới hết Luyện Khí và Trúc Cơ, rồi phút RIÊNG cảnh giới Kim Đan (mục tiêu: 5-7 giờ):
 
 | Giả định tìm quái | Hết Luyện Khí (cộng dồn) | Hết Trúc Cơ (cộng dồn) | Riêng Kim Đan (tối ưu) | Riêng Kim Đan (bãi mới) | Nguồn nhanh nhất ở Kim Đan (tối ưu) | Xích Mãng / bãi mới tốt nhất (Sơ / Trung / Hậu) |
 |---|---:|---:|---:|---:|---|---:|
 | Mô hình (giả định hiện tại) | 51 | 162 | 229 (3.8 giờ) | 229 (3.8 giờ) | Thạch Quy | 0.95 / 0.86 / 0.78 |
-| Biết hết bản đồ | 30 | 82 | 75 (1.3 giờ) | 157 (2.6 giờ) | Xích Mãng | 2.45 / 2.30 / 2.16 |
-| Máy tính 1280x720 (nhìn 1138x640 px) | 31 | 78 | 89 (1.5 giờ) | 158 (2.6 giờ) | Xích Mãng | 2.14 / 1.98 / 1.83 |
-| Điện thoại ngang 844x390 (nhìn 1125x520 px) | 32 | 77 | 89 (1.5 giờ) | 160 (2.7 giờ) | Xích Mãng | 2.17 / 2.00 / 1.82 |
-| Điện thoại dọc 390x844 (nhìn 508x1100 px) | 30 | 77 | 91 (1.5 giờ) | 167 (2.8 giờ) | Xích Mãng | 2.20 / 2.03 / 1.86 |
+| Biết hết bản đồ | 31 | 78 | 71 (1.2 giờ) | 157 (2.6 giờ) | Xích Mãng | 2.58 / 2.44 / 2.30 |
+| Máy tính 1280x720 (nhìn 1138x640 px) | 33 | 85 | 83 (1.4 giờ) | 158 (2.6 giờ) | Xích Mãng | 2.28 / 2.12 / 1.97 |
+| Điện thoại ngang 844x390 (nhìn 1125x520 px) | 35 | 88 | 85 (1.4 giờ) | 160 (2.7 giờ) | Xích Mãng | 2.26 / 2.08 / 1.91 |
+| Điện thoại dọc 390x844 (nhìn 508x1100 px) | 32 | 87 | 109 (1.8 giờ) | 167 (2.8 giờ) | Xích Mãng | 1.87 / 1.70 / 1.54 |
 
-Tiêu chí #406 mục 1 ("không nguồn nào vượt ~1,5x bãi mới tốt nhất cùng bậc", cột cuối): mô hình ĐẠT (tối đa 0.95x); biết hết bản đồ KHÔNG ĐẠT (tối đa 2.45x); máy tính 1280x720 KHÔNG ĐẠT (tối đa 2.14x); điện thoại ngang 844x390 KHÔNG ĐẠT (tối đa 2.17x); điện thoại dọc 390x844 KHÔNG ĐẠT (tối đa 2.20x).
+Tiêu chí #406 mục 1 ("không nguồn nào vượt ~1,5x bãi mới tốt nhất cùng bậc", cột cuối): mô hình ĐẠT (tối đa 0.95x); biết hết bản đồ KHÔNG ĐẠT (tối đa 2.58x); máy tính 1280x720 KHÔNG ĐẠT (tối đa 2.28x); điện thoại ngang 844x390 KHÔNG ĐẠT (tối đa 2.26x); điện thoại dọc 390x844 KHÔNG ĐẠT (tối đa 1.87x).
 
-**So công bằng: hiệu chỉnh theo độ vụng của loài thường.** Thợ săn là thuật toán (biết loài sống ở vùng nào, đường đi hoàn hảo, không bao giờ dừng), nên mọi số đo ở trên đều nhanh hơn giả định của mô hình; mô hình đã chừa cho người chơi thật một khoảng thời gian tìm quái lớn hơn thợ săn (do dự, đả tọa, nhặt đồ, tranh quái). So Xích Mãng / Hắc Giao với số đo THÔ là so không công bằng (mô hình cho chúng 90 giây, không chừa khoảng ấy). Bảng dưới giữ giả định mô hình cho loài thường và đặt Xích Mãng / Hắc Giao = số đo (bản đồ chậm hơn) cộng độ vụng. Độ vụng chỉ ước lượng được từ các loài thường (trung vị trên 36 dòng: 8 loài x 3 cỡ màn hình, 3 hạt giống) và **dạng của nó là giả thuyết chưa kiểm chứng**, nên cho hai dạng: NHÂN (người chậm gấp k lần thợ săn ở mọi nơi) và CỘNG (người mất thêm b giây cố định mỗi lần tìm). Một hệ số CHUNG cho cả ba cỡ màn hình, vì số đo thô của trùm gần y hệt giữa ba cỡ (Xích Mãng Lạc Hà 17.1 / 17.2 / 18.0 giây) nên hệ số riêng từng cỡ chỉ thêm nhiễu của loài thường. Thật nằm đâu đó giữa hai dạng; **số đo của bot / người (#410) mới phân xử được**.
+**So công bằng: hiệu chỉnh theo độ vụng của loài thường.** Thợ săn là thuật toán (biết loài sống ở vùng nào, đường đi hoàn hảo, không bao giờ dừng), nên mọi số đo ở trên đều nhanh hơn giả định của mô hình; mô hình đã chừa cho người chơi thật một khoảng thời gian tìm quái lớn hơn thợ săn (do dự, đả tọa, nhặt đồ, tranh quái). So Xích Mãng / Hắc Giao với số đo THÔ là so không công bằng (mô hình cho chúng 90 giây, không chừa khoảng ấy). Bảng dưới giữ giả định mô hình cho loài thường và đặt Xích Mãng / Hắc Giao = số đo (bản đồ chậm hơn) cộng độ vụng. Độ vụng chỉ ước lượng được từ các loài thường (trung vị trên 36 dòng: 8 loài x 3 cỡ màn hình, 3 hạt giống) và **dạng của nó là giả thuyết chưa kiểm chứng**, nên cho hai dạng: NHÂN (người chậm gấp k lần thợ săn ở mọi nơi) và CỘNG (người mất thêm b giây cố định mỗi lần tìm). Một hệ số CHUNG cho cả ba cỡ màn hình, vì số đo thô của trùm gần y hệt giữa ba cỡ (Xích Mãng Lạc Hà 15.0 / 15.9 / 24.2 giây) nên hệ số riêng từng cỡ chỉ thêm nhiễu của loài thường. Thật nằm đâu đó giữa hai dạng; **số đo của bot / người (#410) mới phân xử được**.
 
 | Giả thuyết độ vụng | Mức nhìn | Xích Mãng (s, giả định 90) | Hắc Giao (s, giả định 90) | Riêng Kim Đan (tối ưu) | Riêng Kim Đan (bãi mới) | Xích Mãng / bãi mới tốt nhất (Sơ / Trung / Hậu) |
 |---|---|---:|---:|---:|---:|---:|
-| Nhân (người chậm gấp 3.1x) | Máy tính 1280x720 (nhìn 1138x640 px) | 53 | 17 | 190 (3.2 giờ) | 229 (3.8 giờ) | 1.46 / 1.34 / 1.23 |
-| Nhân (người chậm gấp 3.1x) | Điện thoại ngang 844x390 (nhìn 1125x520 px) | 53 | 19 | 191 (3.2 giờ) | 229 (3.8 giờ) | 1.45 / 1.33 / 1.22 |
-| Nhân (người chậm gấp 3.1x) | Điện thoại dọc 390x844 (nhìn 508x1100 px) | 55 | 21 | 198 (3.3 giờ) | 229 (3.8 giờ) | 1.40 / 1.29 / 1.18 |
-| Cộng (người mất thêm 7 giây) | Máy tính 1280x720 (nhìn 1138x640 px) | 24 | 12 | 108 (1.8 giờ) | 229 (3.8 giờ) | 2.47 / 2.35 / 2.24 |
-| Cộng (người mất thêm 7 giây) | Điện thoại ngang 844x390 (nhìn 1125x520 px) | 24 | 13 | 108 (1.8 giờ) | 229 (3.8 giờ) | 2.46 / 2.34 / 2.23 |
-| Cộng (người mất thêm 7 giây) | Điện thoại dọc 390x844 (nhìn 508x1100 px) | 25 | 13 | 110 (1.8 giờ) | 229 (3.8 giờ) | 2.42 / 2.30 / 2.18 |
+| Nhân (người chậm gấp 2.9x) | Máy tính 1280x720 (nhìn 1138x640 px) | 43 | 16 | 163 (2.7 giờ) | 229 (3.8 giờ) | 1.68 / 1.55 / 1.44 |
+| Nhân (người chậm gấp 2.9x) | Điện thoại ngang 844x390 (nhìn 1125x520 px) | 46 | 18 | 171 (2.9 giờ) | 229 (3.8 giờ) | 1.61 / 1.48 / 1.37 |
+| Nhân (người chậm gấp 2.9x) | Điện thoại dọc 390x844 (nhìn 508x1100 px) | 70 | 19 | 225 (3.7 giờ) | 229 (3.8 giờ) | 1.17 / 1.06 / 0.97 |
+| Cộng (người mất thêm 7 giây) | Máy tính 1280x720 (nhìn 1138x640 px) | 22 | 12 | 102 (1.7 giờ) | 229 (3.8 giờ) | 2.60 / 2.49 / 2.38 |
+| Cộng (người mất thêm 7 giây) | Điện thoại ngang 844x390 (nhìn 1125x520 px) | 23 | 13 | 104 (1.7 giờ) | 229 (3.8 giờ) | 2.54 / 2.43 / 2.32 |
+| Cộng (người mất thêm 7 giây) | Điện thoại dọc 390x844 (nhìn 508x1100 px) | 31 | 13 | 128 (2.1 giờ) | 229 (3.8 giờ) | 2.11 / 1.98 / 1.86 |
 
-Tiêu chí #406 mục 1 sau hiệu chỉnh (tối đa của ba bậc; ĐẠT khi <= 1,5x), nhân: máy tính 1280x720 1.46x ĐẠT; điện thoại ngang 844x390 1.45x ĐẠT; điện thoại dọc 390x844 1.40x ĐẠT. Cộng: máy tính 1280x720 2.47x KHÔNG ĐẠT; điện thoại ngang 844x390 2.46x KHÔNG ĐẠT; điện thoại dọc 390x844 2.42x KHÔNG ĐẠT. Xích Mãng tìm mỗi 53-55 giây (nhân) hoặc 24-25 giây (cộng) chứ không phải 90; nhịp Kim Đan "tối ưu" ra 3.2-3.3 giờ (nhân) hoặc 1.8 giờ (cộng), mục tiêu 5-7. Có dòng ĐẠT, có dòng KHÔNG ĐẠT: xem từng dòng ở cột cuối. Lấy bản đồ CHẬM hơn của Xích Mãng (Lạc Hà Trấn, 2 con) là cách nghiêng về phía mô hình: người chơi chọn Hắc Phong Cốc (6 con) sẽ tìm nhanh hơn (số đo thô 5.0-5.8 giây so với 17.1-18.0 giây).
+Tiêu chí #406 mục 1 sau hiệu chỉnh (tối đa của ba bậc; ĐẠT khi <= 1,5x), nhân: máy tính 1280x720 1.68x KHÔNG ĐẠT; điện thoại ngang 844x390 1.61x KHÔNG ĐẠT; điện thoại dọc 390x844 1.17x ĐẠT. Cộng: máy tính 1280x720 2.60x KHÔNG ĐẠT; điện thoại ngang 844x390 2.54x KHÔNG ĐẠT; điện thoại dọc 390x844 2.11x KHÔNG ĐẠT. Xích Mãng tìm mỗi 43-70 giây (nhân) hoặc 22-31 giây (cộng) chứ không phải 90; nhịp Kim Đan "tối ưu" ra 2.7-3.7 giờ (nhân) hoặc 1.7-2.1 giờ (cộng), mục tiêu 5-7. Có dòng ĐẠT, có dòng KHÔNG ĐẠT: xem từng dòng ở cột cuối. Lấy bản đồ CHẬM hơn của Xích Mãng (Lạc Hà Trấn, 2 con) là cách nghiêng về phía mô hình: người chơi chọn Hắc Phong Cốc (6 con) sẽ tìm nhanh hơn (số đo thô 5.0-5.8 giây so với 15.0-24.2 giây).
 
-**Ngưỡng hoà vốn cho #410.** Chạy `simulate` với `ASSUME.searchSec.mang` = T (thời gian TÌM: từ lúc hạ con trước tới lúc chạm con kế, KHÔNG gồm trận và đả tọa hồi sức), tiêu chí #406 mục 1 đạt khi T >= **51 giây** (mô hình hiện tại: 90 giây, tối đa 0.95x). Trận + đả tọa hồi sức của Xích Mãng theo mô hình thêm 17.8 / 14.2 / 11.4 giây mỗi con (Sơ / Trung / Hậu kỳ), nên nếu bot đo từ lúc hạ tới lúc hạ con kế (kill-to-kill) thì phải trừ khoảng đó trước khi so với ngưỡng (khoảng 68 / 65 / 62 giây kill-to-kill ở ba bậc). Bot (#410) là thuật toán như thợ săn ở đây, nên so số đo THỜI GIAN TÌM của bot với ngưỡng đó phải trừ độ vụng: bot đo NGẮN hơn ~16 giây (giả thuyết nhân) hoặc ~44 giây (giả thuyết cộng) thì Xích Mãng nhanh quá mức tiêu chí; dài hơn thì đạt.
+**Ngưỡng hoà vốn cho #410.** Chạy `simulate` với `ASSUME.searchSec.mang` = T (thời gian TÌM: từ lúc hạ con trước tới lúc chạm con kế, KHÔNG gồm trận và đả tọa hồi sức), tiêu chí #406 mục 1 đạt khi T >= **51 giây** (mô hình hiện tại: 90 giây, tối đa 0.95x). Trận + đả tọa hồi sức của Xích Mãng theo mô hình thêm 17.8 / 14.2 / 11.4 giây mỗi con (Sơ / Trung / Hậu kỳ), nên nếu bot đo từ lúc hạ tới lúc hạ con kế (kill-to-kill) thì phải trừ khoảng đó trước khi so với ngưỡng (khoảng 68 / 65 / 62 giây kill-to-kill ở ba bậc). Bot (#410) là thuật toán như thợ săn ở đây, nên so số đo THỜI GIAN TÌM của bot với ngưỡng đó phải trừ độ vụng: bot đo NGẮN hơn ~17 giây (giả thuyết nhân) hoặc ~44 giây (giả thuyết cộng) thì Xích Mãng nhanh quá mức tiêu chí; dài hơn thì đạt.
 
-Đọc bảng: nhịp Kim Đan là hàm của giả định tìm quái. Mô hình ra 3.8 giờ (tối ưu) / 3.8 giờ (bãi mới); thợ săn máy tính 1280x720 1.5 / 2.6 giờ, điện thoại ngang 844x390 1.5 / 2.7 giờ, điện thoại dọc 390x844 1.5 / 2.8 giờ; biết hết bản đồ 1.3 / 2.6 giờ. Phần lớn chênh lệch tới từ Xích Mãng (nguồn nhanh nhất của cả ba bậc ở kịch bản tối ưu: Thạch Quy): giả định 90 giây cho nó là một con số đoán và là cái quyết định nhịp "tối ưu". **Kết luận (chốt trước phát hành 0.2.0, #406 mục 7): GIỮ NGUYÊN `ASSUME.searchSec`, mật độ và EXP Xích Mãng; chấp nhận đường tắt Xích Mãng và theo dõi bằng số liệu thật.** Lý do: (1) số đo là thợ săn thuật toán, không phải người, nên chỉ là cận dưới (mô hình không lạc quan); người chơi chậm hơn bao nhiêu thì không ai biết: hai giả thuyết hiệu chỉnh ở trên cho thời gian TÌM Xích Mãng 53-55 giây (nhân) và 24-25 giây (cộng), so với ngưỡng hoà vốn 51 giây (đạt / không đạt tiêu chí 1,5x theo từng giả thuyết: xem đoạn sau bảng hiệu chỉnh); nhịp "bãi mới" (người không cày Xích Mãng) là 3.8 giờ, mục tiêu 5-7 giờ. (2) Chỉnh mật độ hay EXP Xích Mãng bây giờ là căn theo MỘT trong hai giả thuyết trái nhau, kéo theo chạy lại mô phỏng luân hồi, nhiệm vụ và trang bị ngay trước phát hành: rủi ro cao hơn lợi ích. Bot (`bots.ts`) cũng không phân xử được vì cũng là thuật toán, nên phần "bot săn Kim Đan" của #410 được thay bằng chính phép đo này (thợ săn trong `World` thật, vùng nhìn chữ nhật như client) cùng `hunt-check` (mục 9). (3) Đường tắt đã biết và đã chặn bớt (Tụ Khí Đan trần 300 tu vi mỗi viên, Xích Mãng rơi ít hơn, #403 / #425; ca "tìm nhanh" 30 giây có trong `kim-dan.ts`). **Sau phát hành:** tệp lưu ghi `life.playMs` cùng cảnh giới / bậc; nếu trung vị người chơi hết Kim Đan trong dưới ~4 giờ thì chỉnh ở bản 0.2.x theo thứ tự (a) giảm mật độ / kéo dài hồi sinh Xích Mãng (`shared/`, PR riêng, B review), (b) chỉnh EXP; KHÔNG sửa `ASSUME.searchSec` cho tới khi có số đo người thật. Số hạt giống nhiều hơn (12 cho trùm) và thợ săn khoá mục tiêu / quét vòng đã loại các lần kẹt hàng nghìn giây mô phỏng của bản đầu (#459).
+Đọc bảng: nhịp Kim Đan là hàm của giả định tìm quái. Mô hình ra 3.8 giờ (tối ưu) / 3.8 giờ (bãi mới); thợ săn máy tính 1280x720 1.4 / 2.6 giờ, điện thoại ngang 844x390 1.4 / 2.7 giờ, điện thoại dọc 390x844 1.8 / 2.8 giờ; biết hết bản đồ 1.2 / 2.6 giờ. Phần lớn chênh lệch tới từ Xích Mãng (nguồn nhanh nhất của cả ba bậc ở kịch bản tối ưu: Thạch Quy): giả định 90 giây cho nó là một con số đoán và là cái quyết định nhịp "tối ưu". **Kết luận (chốt trước phát hành 0.2.0, #406 mục 7): GIỮ NGUYÊN `ASSUME.searchSec`, mật độ và EXP Xích Mãng; chấp nhận đường tắt Xích Mãng và theo dõi bằng số liệu thật.** Lý do: (1) số đo là thợ săn thuật toán, không phải người, nên chỉ là cận dưới (mô hình không lạc quan); người chơi chậm hơn bao nhiêu thì không ai biết: hai giả thuyết hiệu chỉnh ở trên cho thời gian TÌM Xích Mãng 43-70 giây (nhân) và 22-31 giây (cộng), so với ngưỡng hoà vốn 51 giây (đạt / không đạt tiêu chí 1,5x theo từng giả thuyết: xem đoạn sau bảng hiệu chỉnh); nhịp "bãi mới" (người không cày Xích Mãng) là 3.8 giờ, mục tiêu 5-7 giờ. (2) Chỉnh mật độ hay EXP Xích Mãng bây giờ là căn theo MỘT trong hai giả thuyết trái nhau, kéo theo chạy lại mô phỏng luân hồi, nhiệm vụ và trang bị ngay trước phát hành: rủi ro cao hơn lợi ích. Bot (`bots.ts`) cũng không phân xử được vì cũng là thuật toán, nên phần "bot săn Kim Đan" của #410 được thay bằng chính phép đo này (thợ săn trong `World` thật, vùng nhìn chữ nhật như client) cùng `hunt-check` (mục 9). (3) Đường tắt đã biết và đã chặn bớt (Tụ Khí Đan trần 300 tu vi mỗi viên, Xích Mãng rơi ít hơn, #403 / #425; ca "tìm nhanh" 30 giây có trong `kim-dan.ts`). **Sau phát hành:** tệp lưu ghi `life.playMs` cùng cảnh giới / bậc; nếu trung vị người chơi hết Kim Đan trong dưới ~4 giờ thì chỉnh ở bản 0.2.x theo thứ tự (a) giảm mật độ / kéo dài hồi sinh Xích Mãng (`shared/`, PR riêng, B review), (b) chỉnh EXP; KHÔNG sửa `ASSUME.searchSec` cho tới khi có số đo người thật. Số hạt giống nhiều hơn (12 cho trùm) và thợ săn khoá mục tiêu / quét vòng đã loại các lần kẹt hàng nghìn giây mô phỏng của bản đầu (#459).
 
 ## Nguyên Anh sau nội dung (M7.5 / M7.9)
 
@@ -1337,6 +1337,11 @@ Thời gian thật = giây mô phỏng / 0.6 (né làm đánh chậm đi; `ASSUM
 | Đại Thánh Viên | bậc 21 (khí huyết 6.825) | 1,8 phút, 13,3 chiêu (100% thắng, 0 chết) | 0,9 phút, 7 chiêu (100% thắng, 0 chết) | 0,6 phút, 5 chiêu (100% thắng, 0 chết) | 0,4 phút, 3 chiêu (100% thắng, 0 chết) |
 | Thính Pháp Viên Vương | bậc 21 (khí huyết 6.825) | không hạ nổi | không hạ nổi | 1,5 phút, 15,4 chiêu (100% thắng, 0,3 chết) | 1,1 phút, 11 chiêu (100% thắng, 0,5 chết) |
 | Bạch Sát Hổ Vương | bậc 21 (khí huyết 6.825) | không hạ nổi | không hạ nổi | 2 phút, 20,5 chiêu (100% thắng, 0,8 chết) | 1,4 phút, 14,5 chiêu (100% thắng, 0 chết) |
+| Ngư Nhân Thống Lĩnh | bậc 24 (khí huyết 12.174) | không hạ nổi | 2 phút, 12,3 chiêu (100% thắng, 0 chết) | 1,3 phút, 8 chiêu (100% thắng, 0 chết) | 1 phút, 6 chiêu (100% thắng, 0 chết) |
+| Trấn Uyên Giao | bậc 24 (khí huyết 12.174) | không hạ nổi | 2 phút, 20,6 chiêu (100% thắng, 0 chết) | 1,3 phút, 13 chiêu (100% thắng, 0 chết) | 1 phút, 10 chiêu (100% thắng, 0 chết) |
+| Hải Ca Ngư Cơ | bậc 24 (khí huyết 12.174) | không hạ nổi | 2 phút, 19,1 chiêu (100% thắng, 0 chết) | 1,3 phút, 13 chiêu (100% thắng, 0 chết) | 1 phút, 10 chiêu (100% thắng, 0 chết) |
+| Phúc Hải Giao | bậc 24 (khí huyết 12.174) | không hạ nổi | 2,1 phút, 21 chiêu (100% thắng, 0 chết) | 1,4 phút, 14,1 chiêu (100% thắng, 0 chết) | 1,1 phút, 10 chiêu (100% thắng, 0 chết) |
+| Giao Thủ Mộ | bậc 24 (khí huyết 12.174) | không hạ nổi | 2,1 phút, 17 chiêu (100% thắng, 0 chết) | 1,4 phút, 12 chiêu (100% thắng, 0 chết) | 1,1 phút, 9 chiêu (100% thắng, 0 chết) |
 
 ### 2. Sát thương mỗi đòn và cuồng nộ
 
@@ -1373,6 +1378,11 @@ Mỗi đòn / khí huyết tối đa của người đúng bậc, hệ số côn
 | Đại Thánh Viên | 3 chiêu / 2 giai đoạn | 3 | manh_phac 19% (1.265) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 | Thính Pháp Viên Vương | 6 chiêu / 3 giai đoạn | 3 | phuc_ma 53% (3.608) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 | Bạch Sát Hổ Vương | 6 chiêu / 3 giai đoạn | 3 | phac_sat 42% (2.835) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
+| Ngư Nhân Thống Lĩnh | 3 chiêu / 2 giai đoạn | 3 | cam_neo 14% (1.757) | không có | 0% / 0% / 0% / 0% |
+| Trấn Uyên Giao | 4 chiêu / 2 giai đoạn | 4 | nhat_van 14% (1.757) | không có | 0% / 0% / 0% / 0% |
+| Hải Ca Ngư Cơ | 3 chiêu / 2 giai đoạn | 3 | tho_tuc 11% (1.318) | không có | 0% / 0% / 0% / 0% |
+| Phúc Hải Giao | 5 chiêu / 2 giai đoạn | 4 | bang_lan 14% (1.757) | không có | 0% / 0% / 0% / 0% |
+| Giao Thủ Mộ | 4 chiêu / 2 giai đoạn | 3 | huc_mo 12% (1.464) | không có | 0% / 0% / 0% / 0% |
 
 ### 3. Tỉ lệ trúng: bot né hoàn hảo vs bot đứng yên
 
@@ -1409,6 +1419,11 @@ Bot né: phản xạ 400 ms rồi chạy 150 px/giây (`boss-dodge-bot.ts`, lờ
 | Đại Thánh Viên | 57 | 0 | 57 | 57 (100%) |
 | Thính Pháp Viên Vương | 73 | 0 | 73 | 72 (99%) |
 | Bạch Sát Hổ Vương | 75 | 0 | 75 | 75 (100%) |
+| Ngư Nhân Thống Lĩnh | 46 | 0 | 46 | 46 (100%) |
+| Trấn Uyên Giao | 54 | 0 | 52 | 52 (100%) |
+| Hải Ca Ngư Cơ | 62 | 0 | 63 | 63 (100%) |
+| Phúc Hải Giao | 48 | 0 | 51 | 51 (100%) |
+| Giao Thủ Mộ | 43 | 0 | 43 | 43 (100%) |
 
 ### 4. Hồi máu "cắt được" (chiêu `heal`, #1606)
 

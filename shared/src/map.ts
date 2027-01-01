@@ -269,6 +269,10 @@ export interface MapDef {
   /** Điểm dịch chuyển trong bản đồ */
   readonly waypoints?: readonly WaypointDef[];
   /**
+   * Bản đồ mà hình `seed` KHÔNG giống tệp Tiled (bản đồ mới vẽ tay): trước khi `adoptTiledMaps` nhận tệp, không kiểm điểm dịch chuyển nằm trên ô chặn (ô sinh theo seed chỉ là chỗ giữ).
+   */
+  readonly fileOnly?: boolean;
+  /**
    * Ô DỰNG SẴN (loại ô `T`, đúng `w * h`, hàng trước cột sau) từ tệp Tiled (`mapDefFromTiled`, docs/THIET_KE_BAN_DO_TILED.md). Có thì `GameMap` dùng đúng các ô này
    * (đã gồm trấn, đường, hang: tệp là nguồn duy nhất) và KHÔNG sinh theo `seed`; không có thì sinh theo `seed` như trước.
    */
@@ -280,6 +284,8 @@ export interface MapDef {
    * Tính theo ô nên tra một lần mỗi điểm, dù trấn có mấy chục nhà (khác `props`: dò từng vật).
    */
   readonly walls?: readonly TownRect[];
+  /** Đảo chỉ bay mới tới (ngự kiếm, mục 138.2), chữ nhật tính bằng Ô: đáp được dù không đi bộ nối về trấn. */
+  readonly flyIslands?: readonly TownRect[];
 }
 
 /**
@@ -592,7 +598,8 @@ export class GameMap {
       ids.add(p.id);
       if (!Number.isFinite(p.x) || !Number.isFinite(p.y))
         throw new Error(`${at}: toạ độ phải hữu hạn`);
-      if (this.circleBlocked(p.x, p.y, PLAYER_RADIUS)) throw new Error(`${at}: nằm trên ô chặn`);
+      if (!(this.def.fileOnly && !this.def.tiles) && this.circleBlocked(p.x, p.y, PLAYER_RADIUS))
+        throw new Error(`${at}: nằm trên ô chặn`);
     }
   }
 
@@ -761,6 +768,8 @@ export const U_HUNG_LINH_ID = "u_hung_linh";
 export const LIET_HO_HOANG_ID = "liet_ho_hoang";
 /** Bản đồ yêu tộc thứ năm (mục 83 đợt 4, A5-5): sơn mạch chùa của Viên tộc (vượn hiếu học, bắt chước người, nghe kinh dưới chùa Kim Cương) cho Hóa Thần - Luyện Hư, NHÁNH PHỤ của Uy Vân Kinh qua cổng phụ `uy_van_dong` ở rìa ĐÔNG (không có cổng bắc). MỞ NHƯNG TRỐNG như các bản đồ trước. */
 export const LINH_VIEN_SON_ID = "linh_vien_son";
+/** Hàn Giao Lĩnh (mục 121, #3665): quê nhà Giao tộc; CHƯA mở cổng (mục 127). */
+export const HAN_GIAO_LINH_ID = "han_giao_linh";
 /**
  * Bản đồ NHÁNH PHỤ ngoài mạch chính (mục 83 đợt 4: bản đồ yêu tộc): KHÔNG có dòng `CHAPTERS`, không có cổng `<id>_bac`, không nằm trên trục bắc-nam của mạch truyện; vào bằng cổng phụ ở một bản đồ của mạch chính.
  * Các test "trục bắc-nam / một dòng chương mỗi bản đồ" lọc bản đồ này ra; thêm bản đồ yêu tộc mới thì thêm id vào đây.
@@ -1489,6 +1498,96 @@ export const PROCEDURAL_MAPS: readonly MapDef[] = [
  * Mảng này được SỬA TẠI CHỖ bởi `adoptTiledMaps`: giữ tham chiếu `MAPS` thì thấy bản mới.
  */
 const worldDefs: MapDef[] = [...PROCEDURAL_MAPS];
+/**
+ * Phần mở rộng (mục 131) của bản đồ mà bản sinh theo `seed` vẫn là cỡ CŨ: chỉ gắn vào lúc `adoptTiledMaps` nhận một tệp LỚN HƠN bản đó, vì các chỗ này nằm ngoài bản cũ.
+ * Lạc Hà (mục 132): phần cũ 96 x 96 ở góc tây bắc, năm khu mới phía đông và nam; số lấy từ `soLieu()` ở `client/scripts/khu-dan-cu/phac-lac-ha-rong.ts` (test giữ khớp).
+ */
+export const MO_RONG_BAN_DO: Readonly<
+  Record<string, Pick<MapDef, "core" | "outerZones" | "waypoints">>
+> = {
+  [DEFAULT_MAP_ID]: {
+    core: { x: 0, y: 0, w: 96, h: 96 },
+    outerZones: [
+      // Vườn Đào Trăm Gốc
+      { monster: "tho", shape: "ellipse", x: 3280, y: 240, w: 1536, h: 896, count: 8 },
+      { monster: "lang", shape: "ellipse", x: 3280, y: 240, w: 1536, h: 896, count: 3 },
+      // Hồ Sen Hạ Nguồn
+      { monster: "lang", shape: "ellipse", x: 3376, y: 1584, w: 1536, h: 1088, count: 4 },
+      // Đồi Đá Vân Mộng (Luyện Khí cao): chỗ duy nhất có Hắc Hổ, hai khu Luyện Khí giữa bên dưới không đặt
+      { monster: "lang", shape: "ellipse", x: 3472, y: 3312, w: 1472, h: 1408, count: 4 },
+      { monster: "ho", shape: "ellipse", x: 3472, y: 3312, w: 1472, h: 1408, count: 6 },
+      // Cổ Miếu Hoang
+      { monster: "lang", shape: "ellipse", x: 1712, y: 3888, w: 1280, h: 896, count: 5 },
+      // Rừng Hoè Già
+      { monster: "lang", shape: "ellipse", x: 112, y: 3632, w: 1216, h: 1216, count: 6 },
+    ],
+    waypoints: [
+      { id: "lac_ha_tran", name: "Lạc Hà Trấn", x: 1520, y: 1840 },
+      { id: "lac_ha_vuon_dao", name: "Vườn Đào", x: 3472, y: 880 },
+      { id: "lac_ha_ben_ho_sen", name: "Bến Hồ Sen", x: 3472, y: 1872 },
+      { id: "lac_ha_chan_doi_da", name: "Chân Đồi Đá", x: 3760, y: 3472 },
+      { id: "lac_ha_co_mieu", name: "Cổ Miếu", x: 2352, y: 3920 },
+      { id: "lac_ha_rung_hoe", name: "Cửa Rừng Hoè", x: 1168, y: 3728 },
+    ],
+  },
+  // Mục 134, 144 (KC-50, 51, 58): loài và số con là ĐỀ XUẤT của J, Dev D chốt
+  [HAC_PHONG_ID]: {
+    core: { x: 0, y: 0, w: 128, h: 96 },
+    outerZones: [
+      // Bãi Kiếm Gãy
+      { monster: "lang", shape: "ellipse", x: 4336, y: 208, w: 1536, h: 896, count: 4 },
+      { monster: "ho", shape: "ellipse", x: 4336, y: 208, w: 1536, h: 896, count: 4 },
+      // Khe Gió Hú
+      { monster: "lang", shape: "ellipse", x: 4624, y: 1296, w: 1216, h: 1280, count: 3 },
+      { monster: "ho", shape: "ellipse", x: 4624, y: 1296, w: 1216, h: 1280, count: 6 },
+      // Đầm Mãng: bậc cao nhất nên toàn Hắc Hổ (Xích Mãng là trùm, không được đặt ở vùng mở rộng)
+      { monster: "ho", shape: "ellipse", x: 4208, y: 3408, w: 1664, h: 1536, count: 8 },
+      // Rừng Tùng Nghiêng
+      { monster: "lang", shape: "ellipse", x: 2320, y: 4016, w: 1536, h: 1088, count: 5 },
+      { monster: "ho", shape: "ellipse", x: 2320, y: 4016, w: 1536, h: 1088, count: 3 },
+      // Hoang Thạch Lâm
+      { monster: "lang", shape: "ellipse", x: 208, y: 3568, w: 1536, h: 1408, count: 3 },
+      { monster: "ho", shape: "ellipse", x: 208, y: 3568, w: 1536, h: 1408, count: 6 },
+    ],
+    waypoints: [
+      { id: "hac_phong_tram", name: "Thanh Lộ Trạm", x: 2064, y: 2832 },
+      { id: "hac_phong_bai_kiem", name: "Bãi Kiếm Gãy", x: 4816, y: 1008 },
+      { id: "hac_phong_khe_gio", name: "Khe Gió Hú", x: 4688, y: 2384 },
+      { id: "hac_phong_dam_mang", name: "Bờ Đầm Mãng", x: 4528, y: 3472 },
+      { id: "hac_phong_rung_tung", name: "Rừng Tùng", x: 2704, y: 4048 },
+      { id: "hac_phong_thach_lam", name: "Hoang Thạch Lâm", x: 1488, y: 3984 },
+    ],
+  },
+  // Mục 134, 144 (KC-52, 53, 59): như trên
+  [AM_SUONG_ID]: {
+    core: { x: 0, y: 0, w: 128, h: 112 },
+    outerZones: [
+      // Ghềnh Sương
+      { monster: "suong_ho", shape: "ellipse", x: 4336, y: 208, w: 1536, h: 1152, count: 5 },
+      { monster: "thach_quy", shape: "ellipse", x: 4336, y: 208, w: 1536, h: 1152, count: 3 },
+      // Rừng Đước Ngập
+      { monster: "suong_ho", shape: "ellipse", x: 4208, y: 1552, w: 1536, h: 1408, count: 3 },
+      { monster: "doc_thiem", shape: "ellipse", x: 4208, y: 1552, w: 1536, h: 1408, count: 6 },
+      // Mộ Rồng
+      { monster: "thach_quy", shape: "ellipse", x: 5168, y: 3696, w: 896, h: 960, count: 2 },
+      { monster: "doc_thiem", shape: "ellipse", x: 5168, y: 3696, w: 896, h: 960, count: 2 },
+      // Bãi Triều Rút
+      { monster: "thach_quy", shape: "ellipse", x: 2192, y: 4400, w: 2304, h: 768, count: 6 },
+      { monster: "doc_thiem", shape: "ellipse", x: 2192, y: 4400, w: 2304, h: 768, count: 3 },
+      // Xóm Chài Bỏ Hoang
+      { monster: "suong_ho", shape: "ellipse", x: 272, y: 3792, w: 1536, h: 1152, count: 6 },
+      { monster: "doc_thiem", shape: "ellipse", x: 272, y: 3792, w: 1536, h: 1152, count: 2 },
+    ],
+    waypoints: [
+      { id: "am_suong_tram", name: "Vọng Sương Trạm", x: 1968, y: 3280 },
+      { id: "am_suong_ghenh", name: "Ghềnh Sương", x: 4816, y: 1232 },
+      { id: "am_suong_rung_duoc", name: "Rừng Đước", x: 4624, y: 2704 },
+      { id: "am_suong_mo_rong", name: "Lối vào Mộ Rồng", x: 5136, y: 3504 },
+      { id: "am_suong_bai_trieu", name: "Bãi Triều Rút", x: 3056, y: 4368 },
+      { id: "am_suong_xom_chai", name: "Xóm Chài", x: 1680, y: 4016 },
+    ],
+  },
+};
 export const MAPS: readonly MapDef[] = worldDefs;
 
 /** Id bản đồ bí cảnh đầu tiên (docs/THIET_KE_BI_CANH.md). */
@@ -1551,8 +1650,70 @@ const hiddenDefs: MapDef[] = [hanMaiLuDef(T)];
  */
 export const HIDDEN_MAPS: readonly MapDef[] = hiddenDefs;
 
+/**
+ * Bản đồ ĐÃ đăng ký nhưng CHƯA mở cổng (mục 127: nối vào game trước, chờ đủ nội dung). KHÔNG nằm trong `MAPS`: không có phòng, không cổng nào tới, các bộ kiểm "đủ nội dung"
+ * (chương truyện, chặn đường, hướng dẫn...) chưa đòi. `getMap` / `adoptTiledMaps` vẫn dùng được (client dựng cảnh, gói hình, công cụ). Mở bản đồ = chuyển mục sang `PROCEDURAL_MAPS` và thêm cổng hai đầu.
+ */
+const closedDefs: MapDef[] = [
+  {
+    id: HAN_GIAO_LINH_ID,
+    fileOnly: true,
+    name: "Hàn Giao Lĩnh",
+    // Bản đồ SỬA TAY ngay từ đầu: tệp Tiled dựng một lần từ bản phác của J (`client/scripts/khu-dan-cu/tep-han-giao.ts`, #3426), là nguồn duy nhất của ô / trấn / tường / vùng sinh.
+    // CHƯA mở cổng hai đầu (mục 127: chờ đủ nội dung): không ai vào được. Khi mở: thêm `han_giao_linh_nam` vào tệp và `trieu_khu_tay` ở Triều Khư.
+    seed: 20350001,
+    w: 192,
+    h: 168,
+    town: { cx: 136, cy: 146, r: 5 },
+    townName: "Băng Ổ Trạm",
+    wildName: "Hàn Giao Lĩnh",
+    // Phần 128 x 112 đã duyệt (mục 131); năm khu mới nằm ngoài
+    core: { x: 32, y: 56, w: 128, h: 112 },
+    // Phải khớp `monsterCap` trong `shared/maps/han_giao_linh.json` (`docs/QUAI_HAN_GIAO_LINH_DE_XUAT.md` mục 3; hai giao con chờ duyệt hình #3450)
+    monsterCap: {
+      liet_khong_ung: 10,
+      han_son_quy: 8,
+      boi_son_quy: 6,
+      tran_mon_thach_tuong: 4,
+      co_an_linh: 2,
+      ngu_nhan_thong_linh: 1,
+      tran_uyen_giao: 1,
+      hai_ca_ngu_co: 1,
+      phuc_hai_giao: 1,
+      giao_thu_mo: 1,
+    },
+    outerZones: [
+      { monster: "co_an_linh", shape: "ellipse", x: 4352, y: 288, w: 1344, h: 832, count: 4 },
+      {
+        monster: "tran_mon_thach_tuong",
+        shape: "ellipse",
+        x: 2304,
+        y: 416,
+        w: 1280,
+        h: 704,
+        count: 5,
+      },
+      { monster: "han_son_quy", shape: "ellipse", x: 352, y: 448, w: 1216, h: 896, count: 5 },
+      { monster: "boi_son_quy", shape: "ellipse", x: 224, y: 2528, w: 704, h: 1600, count: 5 },
+      { monster: "han_son_quy", shape: "ellipse", x: 5248, y: 2368, w: 704, h: 768, count: 5 },
+      { monster: "liet_khong_ung", shape: "ellipse", x: 5248, y: 3296, w: 704, h: 960, count: 5 },
+    ],
+    waypoints: [
+      { id: "han_giao_trai", name: "Trại Giao tộc", x: 4368, y: 4912 },
+      { id: "han_giao_bo_ho_tay", name: "Bờ hồ tây", x: 752, y: 3632 },
+      { id: "han_giao_cao_nguyen", name: "Cao nguyên Gọi Triều", x: 2896, y: 1712 },
+      { id: "han_giao_hem_bang", name: "Hẻm Băng Vọng", x: 784, y: 1520 },
+      { id: "han_giao_thuy_phu", name: "Thuỷ Phủ Hoang Phế", x: 5392, y: 1392 },
+      { id: "han_giao_san_ho", name: "Rừng San Hô Cổ", x: 5488, y: 3056 },
+    ],
+  },
+];
+export const CLOSED_MAPS: readonly MapDef[] = closedDefs;
+/** Bản sổ gốc (trước khi `adoptTiledMaps` thay mục bằng bản từ tệp). */
+const closedRegistry: readonly MapDef[] = [...closedDefs];
+
 const mapById: Record<string, MapDef> = Object.fromEntries(
-  [...MAPS, ...DUNGEON_MAPS, ...ARENA_MAPS, ...HIDDEN_MAPS].map((m) => [m.id, m]),
+  [...MAPS, ...CLOSED_MAPS, ...DUNGEON_MAPS, ...ARENA_MAPS, ...HIDDEN_MAPS].map((m) => [m.id, m]),
 );
 export const MAP_BY_ID: Readonly<Record<string, MapDef>> = mapById;
 
@@ -1611,26 +1772,29 @@ const mapCache = new Map<string, GameMap>();
 export function adoptTiledMaps(sources: Readonly<Record<string, unknown>>): string[] {
   const done: string[] = [];
   for (const [id, src] of Object.entries(sources)) {
-    const idx = worldDefs.findIndex((d) => d.id === id);
+    const list = closedDefs.some((d) => d.id === id) ? closedDefs : worldDefs;
+    const idx = list.findIndex((d) => d.id === id);
     if (idx < 0) throw new Error(`adoptTiledMaps: '${id}' không phải bản đồ thường`);
     const file = mapDefFromTiled(src, TILE);
     if (file.id !== id) throw new Error(`adoptTiledMaps: tệp của '${id}' khai id '${file.id}'`);
     // vùng trấn và tường (mục 114) chỉ khai ở tệp: khai ở sổ thì báo ngay, đừng bỏ lặng lẽ (nhà vẽ ra mà đi xuyên được)
-    const goc = PROCEDURAL_MAPS.find((d) => d.id === id);
+    const goc = [...PROCEDURAL_MAPS, ...closedRegistry].find((d) => d.id === id);
     if (goc?.town.zone || goc?.walls)
       throw new Error(
         `adoptTiledMaps: '${id}' khai town.zone / walls ở sổ đăng ký; khai trong tệp Tiled`,
       );
     // vật đặt tay và phần mở rộng (mục 131) khai ở sổ đăng ký, tệp Tiled không có
-    const { props, core, outerZones, waypoints } = worldDefs[idx]!;
+    const moRong = goc && (file.w > goc.w || file.h > goc.h) ? MO_RONG_BAN_DO[id] : undefined;
+    const { props, core, outerZones, waypoints, flyIslands } = { ...moRong, ...list[idx]! };
     const def = {
       ...file,
       ...(props ? { props } : {}),
       ...(core ? { core } : {}),
       ...(outerZones ? { outerZones } : {}),
       ...(waypoints ? { waypoints } : {}),
+      ...(flyIslands ? { flyIslands } : {}),
     };
-    worldDefs[idx] = def;
+    list[idx] = def;
     mapById[id] = def;
     mapCache.delete(id);
     done.push(id);

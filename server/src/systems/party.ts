@@ -21,6 +21,8 @@ import {
 import { titleField } from "./chat-title";
 import type { World } from "../world";
 import type { Located } from "../hub";
+import { gmBlocked, isGmSid } from "./gm-guard";
+import { gmHooks } from "./gm-hooks";
 
 /** Thành viên không ở phòng nào quá lâu (đóng tab giữa lúc qua cổng, mất mạng) thì bị gỡ khỏi đội (ms). */
 export const PARTY_AWAY_MS = 30_000;
@@ -255,6 +257,8 @@ export function partyInvite(w: World, sid: string, rawName: unknown) {
   const target = findByName(w, rawName);
   if (target === null) return bad(w, sid, "Không tìm thấy đạo hữu này.");
   if (target.key === me) return bad(w, sid, "Không thể tự mời mình.");
+  if (gmBlocked(w, sid)) return;
+  if (isGmSid(target.w, target.sid)) return bad(w, sid, "Đạo hữu này không nhận lời mời.");
   if (book.partyIdOf(target.key) !== undefined)
     return bad(w, sid, `${target.p.name} đã ở trong một đội.`);
   const myParty = book.partyIdOf(me);
@@ -297,6 +301,8 @@ export function partyAnswer(w: World, sid: string, rawFrom: unknown, accept: boo
   if (book.partyIdOf(meKey) !== undefined) return bad(w, sid, "Ngươi đã ở trong một đội.");
   const inviter = w.hub.locate(from);
   if (!inviter) return bad(w, sid, "Người mời đã rời đi.");
+  if (gmBlocked(w, sid) || isGmSid(inviter.w, inviter.sid))
+    return bad(w, sid, "Lời mời không còn hiệu lực.");
   if ((book.partyIdOf(from) ?? 0) !== inv.partyId)
     return bad(w, sid, "Lời mời không còn hiệu lực.");
   let party = inv.partyId ? book._get(inv.partyId) : undefined;
@@ -505,3 +511,5 @@ export function lootOwner(w: World, damageBy: ReadonlyMap<string, number>): stri
   }
   return owner;
 }
+
+gmHooks.leaveParty = partyLeave; // GM bắt đầu đổi nhân vật thì rời đội (mục 141)

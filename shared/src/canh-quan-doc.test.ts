@@ -7,7 +7,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { bannedViolations } from "./glossary-banned";
-import { DUNGEON_MAPS, LINH_HU_MAP_ID, MAPS } from "./map";
+import { CLOSED_MAPS, DUNGEON_MAPS, LINH_HU_MAP_ID, MAPS } from "./map";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const DIR = resolve(here, "../../docs/canh-quan");
@@ -614,7 +614,7 @@ export function sampleDoc(
 // tên nhân vật của truyện khác dựng từ hai nửa: tệp này không được chứa nguyên tên (client/src/no-foreign-names.test.ts quét shared/src)
 const FOREIGN = ["Hàn", "Lập"].join(" ");
 
-const KNOWN_IDS = [...MAPS.map((m) => m.id), ...DUNGEON_MAPS.map((m) => m.id)];
+const KNOWN_IDS = [...MAPS, ...CLOSED_MAPS, ...DUNGEON_MAPS].map((m) => m.id);
 
 describe("khung danh mục cảnh quan: hàm kiểm", () => {
   const sach = (t: string, dungeon = false) => canhQuanViolations("zz", t, dungeon).errors;

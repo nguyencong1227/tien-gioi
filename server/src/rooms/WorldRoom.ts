@@ -27,6 +27,7 @@ import {
   JOIN_BAD_TOKEN,
   JOIN_NEED_CHARACTER,
   DUNGEON_MSG,
+  GM_MSG,
   TOWER_MSG,
   towerRecordWin,
   type TowerWin,
@@ -38,6 +39,7 @@ import {
   DONG_PHU_MSG,
   LINH_THU_MSG,
   LINH_THU,
+  FLY_MSG,
   TRAN_PHAP,
   TRAN_PHAP_DELTA_MSG,
   TRAN_PHAP_MSG,
@@ -187,6 +189,7 @@ import {
   lookSet,
   sendWardrobe,
   withAchievementCosmetics,
+  grantCosmeticResult,
 } from "../systems/look";
 import { buy, sell } from "../systems/shop";
 import { abandonQuest, acceptQuest, craft, talk, trade, turnInQuest } from "../systems/npc";
@@ -263,7 +266,7 @@ import {
 } from "../systems/hidden-zone";
 import { audit, auditCoinThreshold } from "../audit";
 import { bossMovesOf } from "../systems/boss-config";
-import { lifeFlagFromEnv, sendLifeNow } from "../systems/tho-nguyen-msg";
+import { sendLifeNow, setThoNguyen } from "../systems/tho-nguyen-msg";
 import { kyNgoRuntimeOf } from "../systems/ky-ngo-config";
 import { sendThanThuc } from "../systems/than-thuc";
 import { onDongPhu } from "../systems/dong-phu";
@@ -272,6 +275,7 @@ import { applyLinhThu, onLinhThu } from "../systems/linh-thu";
 import { linhThuRuntimeOf } from "../systems/linh-thu-config";
 import { onTranPhap, sendTranZones } from "../systems/tran-phap";
 import { tranPhapRuntimeOf } from "../systems/tran-phap-config";
+import { flightGate, flightRuntimeOf, onFly } from "../systems/flight";
 import { sendTheCuc } from "../systems/the-cuc";
 import { theCucOn } from "../systems/the-cuc-config";
 import { kyNgoLeave, kyNgoResend, onKyNgoChoose } from "../systems/ky-ngo";
@@ -295,6 +299,7 @@ import {
   type AmbushTicket,
 } from "../systems/arena";
 import { testExpMultFor } from "../test-exp";
+import { gmHandle, sendGmState } from "../systems/gm";
 import type { LeaderboardService } from "../leaderboard";
 import { achievementsMsgOf, grantDue, unlockedTitles, wornTitle } from "../systems/achievements";
 import {
@@ -307,7 +312,7 @@ import {
   sendFinalChoiceState,
   type FinalChoiceRefusal,
 } from "../systems/final-choice";
-import { trackSocial, trackSocialKey } from "../systems/social";
+import { trackSocial, trackSocialCtrl } from "../systems/social";
 import { worldBossStatus } from "../systems/world-boss";
 import { defaultHub, type Hub } from "../hub";
 
@@ -374,6 +379,8 @@ export class WorldRoom extends Room<WorldState> {
    * Mặc định rỗng = tắt. Tra MỘT lần lúc vào phòng (`onJoin`), không đọc lại trong tick.
    */
   static testExpMult: ReadonlyMap<string, number> = new Map();
+  /** ID tài khoản GM (`GM_ACCOUNTS`, mục 141, `server/src/gm-accounts.ts`); rỗng = tắt. `index.ts` đặt từ môi trường. */
+  static gmAccounts: ReadonlySet<string> = new Set();
   /** Vùng ẩn (`hidden/zones.ts`) và khoá chọn chỗ (`HIDDEN_ZONE_SECRET`, thiếu = không ai vào được); test ghi đè trước khi tạo phòng. */
   static hiddenZones = HIDDEN_ZONES;
   static hiddenSecret = hiddenSecret();
@@ -478,7 +485,7 @@ export class WorldRoom extends Room<WorldState> {
     // Chết do quái = luân hồi: lưu hồ sơ ở trạng thái Hoàng Tuyền, cộng Duyên, gửi màn hình Hoàng Tuyền
     w.reincarnate = true;
     // Thọ nguyên (mục 118, lát 2): mặc định `off` (không đếm); `THO_NGUYEN=show|full` để bật. Bật ở bản thật cần người dùng đồng ý riêng.
-    w.thoNguyen = lifeFlagFromEnv(process.env);
+    setThoNguyen(w, process.env);
     w.bossMoves = bossMovesOf(process.env); // bộ chiêu trùm (mục 42): mặc định tắt, `BOSS_MOVES=on` để bật
     // Gặp chặn đường (mục 52): mặc định TẮT (`w.ambush` null), `AMBUSH=on` để bật; ngẫu nhiên do phòng tiêm vào (system không gọi `Math.random` trong tick)
     if (ambushOn(process.env)) {
@@ -503,6 +510,7 @@ export class WorldRoom extends Room<WorldState> {
     // Bảng loài còn rỗng thì linh thú tắt dù đặt cờ
     w.linhThu = linhThuRuntimeOf(process.env, LINH_THU);
     w.tranPhap = tranPhapRuntimeOf(process.env, TRAN_PHAP);
+    w.flight = flightRuntimeOf(process.env);
     // Thế cục (mục 121 B2): mặc định TẮT
     if (theCucOn(process.env)) w.theCuc = { events: THE_CUC_EVENTS };
     w.onArenaExit = (sid) => void this.exitArenaRoom(sid);
@@ -535,6 +543,17 @@ export class WorldRoom extends Room<WorldState> {
         console.error("save failed (sect)", e);
         return false;
       }
+    };
+    // GM để thử game (mục 141): danh sách đọc sống từ `GM_ACCOUNTS`, rỗng thì không ai qua được `isGmAccount`
+    w.gm = {
+      get accounts() {
+        return WorldRoom.gmAccounts;
+      },
+      send: (sid, type, msg) => this.sendTo(sid, type, msg),
+      snapshot: (sid) => this.gmSnapshot(sid),
+      restore: (sid) => this.gmRestore(sid),
+      travel: (sid, to) => this.handOff(sid, to),
+      grantCosmetic: (sid, id) => grantCosmeticResult(w, this.souls, sid, id, "gm", false),
     };
     // Bí cảnh (4b): tạo phòng cho run mới, đưa người vào phòng bí cảnh, đưa người về Lạc Hà
     w.onDungeonOpen = (run) => void this.openDungeonRoom(w, run);
@@ -631,6 +650,7 @@ export class WorldRoom extends Room<WorldState> {
     this.on(SKILL_MSG.cast, (sid, m) => cast(w, sid, m));
     this.on(SKILL_MSG.slot, (sid, m) => skillSlot(w, sid, m));
     this.on<ChatMsg>("chat", (sid, m) => chat(w, sid, m?.text));
+    this.on(GM_MSG.cmd, (sid, m) => void gmHandle(w, sid, m).catch((e) => console.error("gm", e)));
     this.on<UseItemMsg>("useItem", (sid, m) => useItem(w, sid, m?.slot));
     this.on<PickupMsg>("pickup", (sid, m) => pickup(w, sid, m?.lootId));
     this.on<DropItemMsg>("dropItem", (sid, m) => dropItem(w, sid, m?.slot, m?.qty));
@@ -675,6 +695,7 @@ export class WorldRoom extends Room<WorldState> {
     this.on(AMBUSH_MSG.choose, (sid, m) => void onAmbushChoose(w, sid, m));
     this.on(AMBUSH_MSG.flee, (sid, m) => void onAmbushFlee(w, sid, m)); // bỏ chạy giữa trận (đấu trường)
     this.on(KY_NGO_MSG.choose, (sid, m) => onKyNgoChoose(w, sid, m));
+    this.on(FLY_MSG, (sid, m) => onFly(w, sid, m));
     this.on(DONG_PHU_MSG, (sid, m) => onDongPhu(w, sid, m));
     this.on(LINH_THU_MSG, (sid, m) => onLinhThu(w, sid, m));
     this.on(TRAN_PHAP_MSG, (sid, m) => onTranPhap(w, sid, m));
@@ -743,7 +764,8 @@ export class WorldRoom extends Room<WorldState> {
       const v = lim.check(type, Date.now());
       if (v === "kick") return this.kick(c);
       // Tin nhắn hợp lệ luôn là object (hoặc không có, vd "breakthrough"); m có thể là bất cứ gì
-      if (v === "ok") fn(c.sessionId, m !== null && typeof m === "object" ? (m as T) : undefined);
+      if (v === "ok" && !flightGate(this.world, c.sessionId, type))
+        fn(c.sessionId, m !== null && typeof m === "object" ? (m as T) : undefined);
     });
   }
 
@@ -1014,7 +1036,13 @@ export class WorldRoom extends Room<WorldState> {
     const life = sanitizeLife(save.life);
     // Gán mức tóc bạc CÔNG KHAI NGAY khi vào phòng (trước state.players.set) để người khác vẽ đúng liền, khỏi chớp đen→bạc lượt tick
     // đầu (M, #3349). Tuổi lấy từ hồ sơ đã làm sạch (ctrl chưa dựng ở đây); tickWorld vẫn là nơi cập nhật khi tuổi trôi. Cờ off → giữ 0.
-    if (this.world.thoNguyen !== "off") p.grey = greyLevelOf(ageFromMy(life.ageMy ?? 0), p.realm);
+    // Cờ `gm`: chưa biết có phải GM đã đánh dấu không, tick đầu tiên đặt tóc
+    if (this.world.thoNguyen !== "off" && !this.world.thoGmOnly)
+      p.grey = greyLevelOf(ageFromMy(life.ageMy ?? 0), p.realm);
+    // GM (mục 141): tính lại mỗi lần vào phòng; ghi vào hồ sơ để bảng xếp hạng loại ra. Dấu `gmUsed` thì dính, không đụng ở đây
+    const gmListed =
+      identity.accountId !== undefined && WorldRoom.gmAccounts.has(identity.accountId);
+    save.gmListed = gmListed || undefined;
     this.state.players.set(client.sessionId, p);
     this.world.ctrl.set(client.sessionId, {
       testExpMult: testMult > 1 ? testMult : undefined,
@@ -1061,6 +1089,7 @@ export class WorldRoom extends Room<WorldState> {
     sendThanThuc(this.world, client.sessionId);
     sendTheCuc(this.world, client.sessionId);
     sendTranZones(this.world, client.sessionId);
+    sendGmState(this.world, client.sessionId); // chỉ tài khoản GM nhận
     sendWardrobe(this.world, client.sessionId); // kho ngoại trang + Thợ Tóc (mục 81), chỉ chủ
     sendWaypoints(this.world, client.sessionId);
     sendLifeNow(this.world, client.sessionId, p, this.world.ctrl.get(client.sessionId)!); // thọ nguyên: gửi tuổi/thọ/tóc HIỆN TẠI mỗi lần vào phòng (kể cả qua cổng / nối lại — client mới cần giá trị, A #3349)
@@ -1266,6 +1295,52 @@ export class WorldRoom extends Room<WorldState> {
       ...(dest?.roomId ? { roomId: dest.roomId } : {}),
     } satisfies TravelToMsg);
     client.leave(CLOSE_TRAVEL);
+    return true;
+  }
+
+  // ---------------- GM (mục 141) ----------------
+
+  /** Chụp hồ sơ + chân linh vào chính hồ sơ (bền qua khởi động lại, cả kho tệp và PostgreSQL). Đã có thì giữ nguyên. */
+  private async gmSnapshot(sid: string): Promise<boolean> {
+    const c = this.world.ctrl.get(sid);
+    if (!c) return false;
+    if (c.save.gmSnapshot) return true;
+    if (!(await this.world.onSaveNow?.(sid))) return false;
+    const soul = await this.souls.get(c.identity.soulKey);
+    if (!soul) return false;
+    const record = structuredClone(c.save);
+    delete record.gmSnapshot;
+    c.save = { ...c.save, gmSnapshot: { record, soul: structuredClone(soul) } };
+    if (await this.world.onSaveNow?.(sid)) return true;
+    c.save = { ...c.save, gmSnapshot: undefined };
+    return false;
+  }
+
+  /**
+   * Trả nhân vật về bản chụp: ghi chân linh rồi hồ sơ (bản cũ không còn `gmSnapshot`; hỏng giữa chừng thì bản chụp vẫn còn để trả lại lần nữa),
+   * gỡ người chơi mà KHÔNG lưu đè, rồi cho client vào lại: hồ sơ được nạp qua đúng các hàm làm sạch.
+   */
+  private async gmRestore(sid: string): Promise<boolean> {
+    const c = this.world.ctrl.get(sid);
+    const snap = c?.save.gmSnapshot;
+    if (!c || !snap) return false;
+    c.travelling = true; // `persist` thường bỏ qua từ đây: không đè bản đang khôi phục
+    c.inputs.length = 0;
+    const done = this.hub.writes.begin();
+    try {
+      await this.souls.update(c.identity.soulKey, () => structuredClone(snap.soul));
+      await this.players.save(structuredClone(snap.record));
+      done(true);
+    } catch (e) {
+      done(false);
+      console.error("save failed (gm restore)", e);
+      c.travelling = false;
+      return false;
+    }
+    const client = this.clients.find((x) => x.sessionId === sid);
+    this.dropPlayer(sid, true);
+    client?.send("travelTo", { mapId: mapIdOf(snap.record) } satisfies TravelToMsg);
+    client?.leave(CLOSE_TRAVEL);
     return true;
   }
 
@@ -1644,7 +1719,7 @@ export class WorldRoom extends Room<WorldState> {
       else towerNoReward(this.world, sid, floor);
     }
     // bộ đếm xã hội theo LINH HỒN: người đã rời phòng lúc chờ ghi vẫn được tính (sổ tầng đã ghi rồi)
-    trackSocialKey(this.world, soulKey, ["tower", done.tower.best]);
+    trackSocialCtrl(this.world, c, ["tower", done.tower.best]);
   }
 
   /**
@@ -1963,7 +2038,11 @@ export class WorldRoom extends Room<WorldState> {
         : { x: Math.round(at.x), y: Math.round(at.y) }
       : p.dead || inRun || this.world.map.inTown(p.x, p.y)
         ? {}
-        : savePos(this.world.map, p.x, p.y);
+        : p.fly // đang bay: lưu điểm đáp cuối, vào lại đứng trên đất
+          ? c.flyLast
+            ? savePos(this.world.map, c.flyLast.x, c.flyLast.y)
+            : {}
+          : savePos(this.world.map, p.x, p.y);
     c.save = {
       ...c.save,
       realm: p.realm,

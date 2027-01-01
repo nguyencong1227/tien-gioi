@@ -1,5 +1,6 @@
 /** Kiểm bố cục khu dân cư trên địa hình THẬT của bản đồ (mục 114 điểm 7). Trả danh sách lỗi, rỗng là đạt. */
 import { getMap, NPCS, PLAYER_RADIUS, T, TILE } from "@tien-gioi/shared";
+import { chanCua, NOI, PHU_DA } from "./do-lac-ha-rong";
 import { BAC_NUOC, chanDo, nenMoi, trong, type BoCuc, type Hop } from "./bo-cuc";
 
 /** Lưới dò (px) và khung tên NPC (px), cùng số với ca "nhãn NPC" của `ky-canh.test.ts`. */
@@ -13,8 +14,13 @@ export function luoiDi(bc: BoCuc, cu = false) {
   const o = cu ? map.tiles : nenMoi(bc, map);
   const cau = cu ? [] : bc.nha.filter((c) => BAC_NUOC.includes(c.v)).map((c) => c.o);
   const chan = cu ? [] : bc.nha.flatMap((c) => c.chan ?? []);
-  const doTo = cu ? [] : chanDo(bc);
   const oChan = new Uint8Array(w * h);
+  // đồ to và đồ cảnh ngoài trấn: chặn người đi, nhưng không tính vào `oChan` (ở đó chỉ có địa hình và nhà)
+  const doTo = new Uint8Array(w * h);
+  if (!cu)
+    for (const c of [...chanDo(bc), ...(bc.ngoai ?? []).map(chanCua)])
+      if (c)
+        for (let y = c[1]; y < c[1] + c[3]; y++) doTo.fill(1, y * w + c[0], y * w + c[0] + c[2]);
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const t = o[y * w + x];
@@ -28,7 +34,7 @@ export function luoiDi(bc: BoCuc, cu = false) {
         const x = Math.floor((px + a) / TILE);
         const y = Math.floor((py + b) / TILE);
         if (x < 0 || y < 0 || x >= w || y >= h || oChan[y * w + x]) return false;
-        if (doTo.some((c) => trong(c, x, y))) return false;
+        if (doTo[y * w + x]) return false;
       }
     return true;
   };
@@ -109,9 +115,18 @@ export function kiemBoCuc(bc: BoCuc): string[] {
       if (ten !== "tường" && ten2 !== "tường" && giao(a, b)) loi.push(`${ten} đè ${ten2}`);
   });
   // gốc cây, chân đồ đứng trên đất: không dưới nước, không trong nhà hay tường
-  for (const [ten, x, y] of [...bc.cay, ...bc.do])
-    if (oChan[Math.floor(y - 0.1) * w + Math.floor(x)])
-      loi.push(`${ten} ở ${x},${y} không đứng trên đất`);
+  // (cây rừng mọc liền phía sau một gốc cây trồng thì không sao; đồ nổi như sen, thuyền thì ở dưới nước)
+  const noi = (bc.ngoai ?? []).filter(([v]) => !NOI.includes(v) && !PHU_DA.includes(v));
+  const dat = (x: number, y: number) => Math.floor(y - 0.1) * w + Math.floor(x);
+  for (const [ten, x, y] of [
+    ...bc.cay.filter(([, x, y]) => map.tiles[dat(x, y)] !== T.Tree),
+    ...bc.do,
+    ...noi,
+  ])
+    if (oChan[dat(x, y)]) loi.push(`${ten} ở ${x},${y} không đứng trên đất`);
+  for (const [ten, x, y] of bc.ngoai ?? [])
+    if (PHU_DA.includes(ten) && map.tiles[dat(x, y)] !== T.Rock)
+      loi.push(`${ten} ở ${x},${y} không phủ lên ô đá`);
   // ranh giới kín ngoài các cửa đã khai
   for (const [vx, vy, vw, vh] of bc.vung)
     for (let y = vy; y < vy + vh; y++)

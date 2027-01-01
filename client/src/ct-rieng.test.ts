@@ -27,6 +27,8 @@ interface The {
   chu_thich: string;
   pha?: { lap: [number, number] };
   bam?: boolean;
+  /** Số khung vận đòn đầu tờ: khung số `van` rơi đúng lúc nổ (mục 139). */
+  van?: number;
   /** Hình vẽ thu nhỏ mấy lần so với tầm thật (chiêu tầm quá lớn: 2). */
   ti_le?: number;
   ve: (k: number) => Khung;
@@ -44,8 +46,11 @@ const MA = Object.keys(CT_RIENG);
 const REPO = fileURLToPath(url("../../docs/art/tu-lam/"));
 /** Phương án U kiểm vùng trúng như T: mã giả `CT-06 U` trỏ tới bản U. */
 const MA_U = MA.filter((ma) => CT_RIENG[ma]!.u).map((ma) => `${ma} U`);
+/** Chiêu vẽ lại theo chuẩn mục 139 (có nhịp vận `van`); còn lại là năm chiêu rồng / rắn của mục 115.4. */
+const MA_139 = MA_U.filter((m) => CT_RIENG[m.slice(0, -2)]!.u!.van);
+const MA_RONG = MA_U.filter((m) => !MA_139.includes(m));
 for (const m of MA_U) {
-  const v = CT_RIENG[m.slice(0, 5)]!;
+  const v = CT_RIENG[m.slice(0, -2)]!;
   CT_RIENG[m] = { ...v, ...v.u };
 }
 
@@ -123,66 +128,8 @@ const quang = (f: Khung, P: [number, number][], g: Loc) => {
 const day = (n: number, f: (i: number) => [number, number]) =>
   Array.from({ length: n }, (_, i) => f(i));
 
-/**
- * Chiêu của năm trùm Hàn Giao Lĩnh vẽ TRƯỚC khi có dữ liệu (#3552): hình theo bảng `id` + `shape` ở #3478. Có trong `BOSSES` rồi thì lấy ở đó
- * và phải gỡ khỏi đây (test bên dưới đỏ nếu quên).
- */
-const CHO_BOSSES: Record<
-  string,
-  { ten: string; chieu: Record<string, Pick<BossSkill, "name" | "shape">> }
-> = {
-  ngu_nhan_thong_linh: {
-    ten: "Ngư Nhân Thống Lĩnh",
-    chieu: {
-      manh_phac: { name: "Mãnh Phác", shape: { t: "charge", len: 360, w: 90 } },
-      yeu_hong: { name: "Yêu Hống", shape: { t: "cone", r: 150, arc: (2 * Math.PI) / 3 } },
-      cam_neo: { name: "Cắm Neo Dậy Sóng", shape: { t: "circleAt", at: "self", r: 110 } },
-    },
-  },
-  tran_uyen_giao: {
-    ten: "Trấn Uyên Giao",
-    chieu: {
-      tho_tuc: { name: "Hàn Giao Thổ Tức", shape: { t: "cone", r: 150, arc: (2 * Math.PI) / 3 } },
-      han_trieu: { name: "Hàn Triều Phúc Hải", shape: { t: "line", len: 460, w: 110 } },
-      long_ngam: { name: "Giao Long Ngâm", shape: { t: "circleAt", at: "self", r: 100 } },
-      nhat_van: { name: "Nhất Vấn Thành Băng", shape: { t: "ring", r0: 60, r: 200 } },
-    },
-  },
-  hai_ca_ngu_co: {
-    ten: "Hải Ca Ngư Cơ",
-    chieu: {
-      me_hon: { name: "Hải Ca Mê Hồn", shape: { t: "cone", r: 180, arc: Math.PI / 2 } },
-      tho_tuc: { name: "Hàn Giao Thổ Tức", shape: { t: "line", len: 380, w: 70 } },
-      dam_sen: {
-        name: "Đầm Sen Lạnh",
-        shape: { t: "pool", r: 80, ttlMs: 6000, tickMs: 1000 },
-      },
-    },
-  },
-  phuc_hai_giao: {
-    ten: "Phúc Hải Giao",
-    chieu: {
-      han_trieu: { name: "Hàn Triều Phúc Hải", shape: { t: "line", len: 500, w: 120 } },
-      long_tuc: { name: "Long Tức Phúc Hải", shape: { t: "ring", r0: 70, r: 240 } },
-      long_ngam: { name: "Giao Long Ngâm", shape: { t: "circleAt", at: "self", r: 100 } },
-      co_lan: { name: "Cổ Lân Hộ Thể", shape: { t: "buff", dmgTakenMult: 0.6, ms: 4000 } },
-      bang_lan: { name: "Băng Lân Phong Hải", shape: { t: "circleAt", at: "self", r: 180 } },
-    },
-  },
-  giao_thu_mo: {
-    ten: "Giao Thủ Mộ",
-    chieu: {
-      huc_mo: { name: "Húc Mộ", shape: { t: "charge", len: 340, w: 100 } },
-      tho_tuc: { name: "Hàn Giao Thổ Tức", shape: { t: "cone", r: 150, arc: (2 * Math.PI) / 3 } },
-      long_ngam: { name: "Giao Long Ngâm", shape: { t: "circleAt", at: "self", r: 100 } },
-      long_cot: { name: "Long Cốt Hộ Mộ", shape: { t: "buff", dmgTakenMult: 0.6, ms: 4000 } },
-    },
-  },
-};
 const chieuCua = (ma: string): Pick<BossSkill, "name" | "shape"> => {
   const v = CT_RIENG[ma]!;
-  const cho = CHO_BOSSES[v.boss]?.chieu[v.chieu];
-  if (cho) return cho;
   const a = BOSSES.find((b) => b.kind === v.boss)!.abilities.find((c) => c.id === v.chieu);
   if (!a) throw new Error(`${ma}: không có chiêu ${v.boss}/${v.chieu}`);
   return a;
@@ -397,10 +344,6 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
     ]);
   });
 
-  it("trùm vẽ trước dữ liệu: vào `BOSSES` rồi thì gỡ khỏi `CHO_BOSSES` để kiểm theo tầm đòn thật", () => {
-    expect(BOSSES.map((b) => b.kind).filter((k) => k in CHO_BOSSES)).toEqual([]);
-  });
-
   it.each(MA)("%s: T.png + manifest khớp bản sinh, tên đúng chiêu trùm thật, đủ nhẹ", (ma) => {
     const v = CT_RIENG[ma]!;
     const a = fs.readFileSync(path.join(out, ma, "T.png"));
@@ -410,8 +353,7 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
       JSON.parse(fs.readFileSync(path.join(d, "manifest.json"), "utf-8")).ma[ma];
     expect(doc(REPO)).toEqual(doc(out));
     const c = chieuCua(ma);
-    const trum =
-      MONSTER_BY_ID[v.boss as keyof typeof MONSTER_BY_ID]?.name ?? CHO_BOSSES[v.boss]?.ten;
+    const trum = MONSTER_BY_ID[v.boss as keyof typeof MONSTER_BY_ID]?.name;
     const ten = `${trum}: ${c.name} (${c.shape.t})`;
     expect(doc(out)).toMatchObject({ doi_tuong: ten, nhom: "HU" });
     expect(v.chu_thich.startsWith(`${ten}: VẼ RIÊNG`)).toBe(true);
@@ -530,8 +472,8 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
   });
 
   it("phương án U: đúng năm chiêu rồng / rắn, tờ + manifest khớp bản sinh, đầu nghiêng nên khai `nghieng`", () => {
-    expect(MA_U).toEqual(["CT-06 U", "CT-07 U", "CT-14 U", "CT-49 U", "CT-50 U"]);
-    for (const m of MA_U) {
+    expect(MA_RONG).toEqual(["CT-06 U", "CT-07 U", "CT-14 U", "CT-49 U", "CT-50 U"]);
+    for (const m of MA_RONG) {
       const ma = m.slice(0, 5);
       const v = CT_RIENG[m]!;
       const a = fs.readFileSync(path.join(out, ma, "U.png"));
@@ -545,6 +487,57 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
       expect(dem(khung(m, 2), mieng), ma).toBeGreaterThan(20);
       if (v.so_khung === 8) expect(dem(khung(m, 6), mieng) + dem(khung(m, 7), mieng), ma).toBe(0);
     }
+  });
+
+  it("chiêu vẽ lại theo chuẩn mục 139: tờ + manifest khớp bản sinh, đủ ba nhịp, hình lệch chứ không đối xứng, không nặng hơn tờ lớn nhất đang có", async () => {
+    expect(MA_139).toEqual(["CT-02 U", "CT-13 U", "CT-16 U", "CT-30 U", "CT-31 U", "CT-42 U", "CT-48 U", "CT-51 U", "CT-54 U", "CT-55 U", "CT-86 U", "CT-87 U", "CT-89 U", "CT-90 U", "CT-95 U", "CT-97 U", "CT-99 U", "CT-103 U", "CT-106 U", "CT-110 U", "CT-111 U", "CT-114 U", "CT-115 U", "CT-119 U", "CT-127 U", "CT-128 U", "CT-129 U", "CT-130 U", "CT-135 U"]); // prettier-ignore
+    const { catKhung } = (await import(
+      /* @vite-ignore */ url("../scripts/hieu-ung/cat-khung.mjs").href
+    )) as {
+      catKhung: (b: Buffer, w: number, h: number, n: number) => { w: number; h: number };
+    };
+    for (const m of MA_139) {
+      const ma = m.slice(0, -2);
+      const v = CT_RIENG[m]!;
+      const a = fs.readFileSync(path.join(out, ma, "U.png"));
+      expect(a.equals(fs.readFileSync(path.join(REPO, ma, "U.png"))), ma).toBe(true);
+      expect([a.readUInt32BE(16), a.readUInt32BE(20)], ma).toEqual([v.w * v.so_khung, v.h]);
+      expect(v.w * v.so_khung, ma).toBeLessThanOrEqual(2048);
+      expect(a.length, ma).toBeLessThanOrEqual(64 * 1024);
+      expect(v.chu_thich.length, ma).toBeLessThanOrEqual(200);
+      // phần thật sự lên GPU (đã cắt khoảng trống)
+      const cat = catKhung(a, v.w, v.h, v.so_khung);
+      expect(cat.w * cat.h * 4, ma).toBeLessThanOrEqual(1_350_000);
+      // ba nhịp: lúc vận nhẹ hơn hẳn đỉnh, đỉnh nằm từ lúc nổ trở đi, cuối tờ tan
+      const nang = moi(m).map((f) => dem(f, (_c, q) => q > 120));
+      const dinh = Math.max(...nang);
+      for (let k = 0; k < v.van!; k++) expect(nang[k]! / dinh, `${ma} khung vận ${k}`).toBeLessThan(0.5); // prettier-ignore
+      expect(nang.indexOf(dinh), ma).toBeGreaterThanOrEqual(v.van!);
+      // không phải con dấu: lật trên xuống dưới quanh neo thì quá nửa số điểm đậm không trùng màu
+      const f = khung(m, nang.indexOf(dinh));
+      const at = (x: number, y: number) => (y * f.w + x) * 4;
+      let [chung, khac] = [0, 0];
+      for (const [x, y] of loc(f, (_c, q) => q > 120)) {
+        const y2 = 2 * v.neo[1] - 1 - y;
+        if (y2 < 0 || y2 >= f.h) continue;
+        chung++;
+        const [p, q] = [at(x, y), at(x, y2)];
+        if (f.data[q + 3]! <= 120 || [0, 1, 2].some((i) => Math.abs(f.data[p + i]! - f.data[q + i]!) > 24)) khac++; // prettier-ignore
+      }
+      expect(khac / chung, ma).toBeGreaterThan(0.5);
+    }
+  });
+
+  it("CT-119 U: máy chủ tính trúng cả vành ngay khung nổ, nên khung đó không hướng nào trống quá 15 độ", () => {
+    const v = CT_RIENG["CT-119 U"]!;
+    const co = new Set(
+      loc(khung("CT-119 U", v.van!), (_c, a) => a > 160).map(([x, y]) =>
+        Math.floor((Math.atan2(y + 0.5 - v.neo[1], x + 0.5 - v.neo[0]) / Math.PI) * 180 + 180),
+      ),
+    );
+    let [trong, dai] = [0, 0];
+    for (let d = 0; d < 720; d++) dai = Math.max(dai, (trong = co.has(d % 360) ? 0 : trong + 1));
+    expect(dai).toBeLessThanOrEqual(15);
   });
 
   it("khung rõ nhất của hai chiêu bất kỳ chồng nhau dưới 60 %", () => {
@@ -3545,6 +3538,22 @@ describe("Trấn Uyên Giao (#3552): nét nhận dạng từng chiêu", () => {
     for (const k of [1, 2, 3]) expect(dai[k]!).toBeGreaterThan(dai[k - 1]! + 40);
     expect(giua(4).length).toBeGreaterThan(1200);
     expect(giua(6).length).toBeLessThan(giua(4).length * 0.2);
+  });
+
+  it("CT-128 U: khe nước mở suốt đường ngay khung nổ, tảng băng trắng trôi về cuối đường, cuối tờ nhìn xuyên được", () => {
+    const v = CT_RIENG["CT-128 U"]!;
+    const n = v.van!;
+    // máy chủ tính trúng cả đường cùng lúc: không đoạn nào của đường trống ở khung nổ
+    const cot = new Set(loc(khung("CT-128 U", n), (_c, a) => a > 160).map(([x]) => x));
+    expect(cot.size).toBeGreaterThan(245);
+    // trọng tâm vùng trắng ở lòng khe dời dần về cuối đường
+    const tam = [n, n + 1, n + 2].map(
+      (k) =>
+      tb(loc(khung("CT-128 U", k), (c, a, _x, y) => a > 90 && c[0] === 255 && Math.abs(y - 30) < 12).map(([x]) => x)), // prettier-ignore
+    );
+    expect(tam[2]!).toBeGreaterThan(tam[0]! + 8);
+    expect(dem(khung("CT-128 U", n), trang)).toBeGreaterThan(1200);
+    expect(dem(khung("CT-128 U", v.so_khung - 1), (_c, a) => a > 130)).toBe(0);
   });
 
   it("CT-129 Giao Long Ngâm: bông tuyết đúng sáu cánh, kẽ cánh trống", () => {

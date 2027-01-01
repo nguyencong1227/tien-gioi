@@ -303,7 +303,7 @@ export function fireBolts(
   const targets: PTarget[] = [];
   w.state.monsters.forEach((mon, id) => {
     const mc = w.mctrl.get(id);
-    if (!mc || (mc.kyNgo !== undefined && mc.kyNgo !== sid)) return; // quái kỳ ngộ của người khác: không phải mục tiêu hợp (mục 121 B1)
+    if (!mc || (mc.only !== undefined && mc.only !== sid)) return; // quái riêng của người khác: không phải mục tiêu hợp (mục 121 B1)
     if (Math.abs(mon.x - x0) > lim || Math.abs(mon.y - y0) > lim) return;
     const body = monsterBody(mon.kind, mon.x, mon.y, mc.def.radius);
     targets.push({ id, x: mon.x, y: mon.y, r: mc.def.radius, body });

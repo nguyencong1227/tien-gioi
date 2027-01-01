@@ -1,7 +1,7 @@
 // Đóng gói HÌNH CHIÊU TRÙM CT-xx đã duyệt vào game (#2987, hạ tầng CT; `docs/THIET_KE_DO_HOA_TU_LAM.md` mục "Hiệu ứng riêng cho chiêu TRÙM"): chép NGUYÊN BYTE `docs/art/tu-lam/CT-xx/T.png` (năm mã rồng / rắn: `U.png`)
 // sang `client/public/assets/fx-ct/ct_xx.png` (tên theo mã, chữ thường, gạch dưới) và ghi `manifest.json` (dạng `HuManifest` của `gfx/fx/hu-store.ts` cộng các trường của chiêu trùm) từ bảng `CT_RIENG`
 // của `hieu-ung/ct.mjs`. Chạy: `npm run ct:dong-goi -w client` (ghi), `... -- --kiem` (chỉ kiểm, đỏ nếu tệp trong game lệch nguồn).
-// CHỈ mã có trong `CT_DA_DUYET` (người dùng tick ở `~/TT/orchestra/DUYET_DO_HOA.json`; dev chỉ đọc): trọn bộ CT-01..123 (QUYET_DINH_M3 mục 106, 115.4, 116.1).
+// CHỈ mã có trong `CT_DA_DUYET` (người dùng tick ở `~/TT/orchestra/DUYET_DO_HOA.json`; dev chỉ đọc): trọn bộ CT-01..142 (QUYET_DINH_M3 mục 106, 115.4, 116.1, 132).
 // Mỗi cặp (trùm, chiêu) có đúng MỘT tờ: khoá tra của client là `<trùm>/<chiêu>` (id `BossDef.kind` / `BossAbility.id` ở `shared/src/bosses.ts`).
 import fs from "node:fs";
 import path from "node:path";
@@ -19,11 +19,11 @@ export const DICH = path.join(ROOT, "client/public/assets/fx-ct");
 
 /** Mã CT người dùng đã duyệt. Thêm mã khi `DUYET_DO_HOA.json` có tick; test `ct-goi-game.test.ts` canh bản này khớp thư mục game. */
 export const CT_DA_DUYET = Array.from(
-  { length: 123 },
+  { length: 142 },
   (_, i) => `CT-${String(i + 1).padStart(2, "0")}`,
 );
-/** Năm chiêu rồng / rắn vẽ lại, duyệt phương án U ngày 27/12/2026 (QUYET_DINH_M3 mục 115.4); còn lại là T. */
-export const CT_DUNG_U = new Set(["CT-06", "CT-07", "CT-14", "CT-49", "CT-50"]);
+/** Chiêu vẽ lại đã duyệt phương án U; còn lại là T. Năm chiêu rồng / rắn: 27/12/2026 (QUYET_DINH_M3 mục 115.4); CT-89, CT-119: 02/01/2027 (mục 144). */
+export const CT_DUNG_U = new Set(["CT-06", "CT-07", "CT-14", "CT-49", "CT-50", "CT-89", "CT-119"]);
 /** Tờ đã duyệt của mã `ma` ở trang duyệt. */
 export const nguonCua = (ma) => path.join(NGUON, ma, CT_DUNG_U.has(ma) ? "U.png" : "T.png");
 
@@ -79,7 +79,9 @@ export function dungGoi() {
   const tep = [];
   const cap = new Map();
   for (const ma of CT_DA_DUYET) {
-    const t = CT_RIENG[ma];
+    const goc = CT_RIENG[ma];
+    // tờ U thiếu trường nào thì theo T (số khung, đoạn lặp, nhịp vận có thể khác T)
+    const t = goc && CT_DUNG_U.has(ma) ? { ...goc, ...goc.u } : goc;
     if (!t) throw new Error(`${ma}: không có trong bảng CT_RIENG`);
     if (!KHOA_RE.test(t.boss) || !KHOA_RE.test(t.chieu))
       throw new Error(`${ma}: trùm "${t.boss}" / chiêu "${t.chieu}" không hợp lệ làm khoá`);
@@ -108,6 +110,7 @@ export function dungGoi() {
       neo: [t.neo[0], t.neo[1]],
       hinh,
       ...(t.pha?.lap && LAP_DUOC.has(hinh.t) ? { pha: { lap: [t.pha.lap[0], t.pha.lap[1]] } } : {}),
+      ...(t.van ? { van: t.van } : {}),
       ...(t.bam ? { bam: true } : {}),
       ...(t.ti_le && t.ti_le !== 1 ? { ti_le: t.ti_le } : {}),
       ...(cat ? { cat: { w: cat.w, h: cat.h, o: cat.o } } : {}),

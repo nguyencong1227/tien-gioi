@@ -10,6 +10,8 @@ import { MONSTER_ATLAS_PACKS } from "./gfx/atlas-overlay";
 
 interface Frame {
   frame: { x: number; y: number; w: number; h: number };
+  spriteSourceSize: { x: number; y: number; w: number; h: number };
+  sourceSize: { w: number; h: number };
 }
 interface AtlasJson {
   frames: Record<string, Frame>;
@@ -57,19 +59,21 @@ const packOf = (kind: string) => {
 };
 const mainSheet = decode(mainPng);
 
+/** Khung ở cỡ GỐC: khung đã cắt lề thì đặt lại đúng chỗ. */
 function pixelsOf(
   sheet: ReturnType<typeof decode>,
   atlas: AtlasJson,
   name: string,
 ): { w: number; h: number; data: Uint8Array } {
-  const f = atlas.frames[name]?.frame;
-  expect(f, `thiếu khung ${name}`).toBeDefined();
-  const data = new Uint8Array(f.w * f.h * 4);
+  const khung = atlas.frames[name];
+  expect(khung, `thiếu khung ${name}`).toBeDefined();
+  const { frame: f, spriteSourceSize: le, sourceSize: goc } = khung;
+  const data = new Uint8Array(goc.w * goc.h * 4);
   for (let y = 0; y < f.h; y++) {
     const src = ((f.y + y) * sheet.w + f.x) * 4;
-    data.set(sheet.px.subarray(src, src + f.w * 4), y * f.w * 4);
+    data.set(sheet.px.subarray(src, src + f.w * 4), ((le.y + y) * goc.w + le.x) * 4);
   }
-  return { w: f.w, h: f.h, data };
+  return { ...goc, data };
 }
 /** Điểm ảnh của một khung ở gói chứa loài đó (tên khung `mon-<loài>[-hậu tố]`). */
 const own = (name: string) => {
@@ -207,6 +211,8 @@ const SIZE: Record<string, [number, number]> = {
   tran_mon_thach_tuong: [92, 88],
   boi_son_quy: [104, 88],
   liet_khong_ung: [104, 100],
+  tieu_han_giao: [80, 52],
+  thanh_lan_giao: [108, 90],
   ngu_nhan_thong_linh: [104, 104],
   tran_uyen_giao: [116, 112],
   hai_ca_ngu_co: [112, 96],
@@ -271,6 +277,8 @@ const ALIAS_OF: Record<string, string> = {
   tran_mon_thach_tuong: "thach_quy",
   boi_son_quy: "thach_quy",
   liet_khong_ung: "phong_nha",
+  tieu_han_giao: "thanh_xa",
+  thanh_lan_giao: "hac_giao",
   ngu_nhan_thong_linh: "yeu_vuong",
   tran_uyen_giao: "hac_giao",
   hai_ca_ngu_co: "yeu_vuong",
@@ -301,7 +309,11 @@ describe("các gói atlas quái (atlas:hoa_than, atlas:luyen_hu, atlas:hop_the, 
         ]) {
           const f = atlas.frames[name]?.frame;
           expect(f, name).toBeDefined();
-          expect([f.w, f.h], `${name} cỡ`).toEqual([w, h]);
+          expect(atlas.frames[name].sourceSize, `${name} cỡ`).toEqual({ w, h });
+          const le = atlas.frames[name].spriteSourceSize;
+          expect([le.w, le.h], `${name} phần có hình`).toEqual([f.w, f.h]);
+          expect(le.x + le.w, name).toBeLessThanOrEqual(w);
+          expect(le.y + le.h, name).toBeLessThanOrEqual(h);
           expect(f.x + f.w, `${name} trong atlas`).toBeLessThanOrEqual(sheet.w);
           expect(f.y + f.h, `${name} trong atlas`).toBeLessThanOrEqual(sheet.h);
         }

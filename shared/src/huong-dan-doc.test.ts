@@ -71,6 +71,7 @@ describe("docs/HUONG_DAN_NGUOI_CHOI.md", () => {
 // ---------- Số liệu trong hướng dẫn khớp dữ liệu thật (issue #1421) ----------
 // Mọi con số / tên dưới đây được TÍNH từ `shared/` (không viết cứng số trong test) rồi tra trong tài liệu; lệch thì test đỏ kèm câu cần sửa.
 // Thời gian cày ước tính lấy từ `docs/CAN_BANG.md` (do `npm run can-bang -w server` sinh).
+import { adoptTiledMapFiles } from "./map-files";
 import {
   AMBUSH_COOLDOWN_MS,
   AMBUSH_DAY_CAP,
@@ -94,6 +95,7 @@ import {
   BOSS_MIN_TELEGRAPH_MS,
   BREAK_CHANCE_CAP,
   BREAK_FAIL_EXP_LOSS,
+  CLOSED_MAPS,
   COIN_CAP,
   DUEL_COUNTDOWN_MS,
   DUEL_INVITE_TTL_MS,
@@ -177,8 +179,10 @@ describe("docs/HUONG_DAN_NGUOI_CHOI.md: số liệu khớp dữ liệu thật (#
   it("cảnh bản đồ kiểu mới: số bản đồ trong hướng dẫn = số gói map-<id> THẬT có visual.json (lớp hình Tiled)", () => {
     // WorldScene vẽ cảnh kiểu mới cho MỌI bản đồ có gói `map:<id>` kèm `visual.json` (gfx/map-visual.ts), nên đếm từ chính thư mục gói, không viết cứng
     const packs = resolve(here, "../../client/public/packs");
+    // bản đồ chưa mở cổng có thể đã có hình nhưng người chơi chưa vào được: không tính
+    const dong = new Set(CLOSED_MAPS.map((m) => `map-${m.id}`));
     const coHinh = readdirSync(packs).filter(
-      (d) => d.startsWith("map-") && existsSync(resolve(packs, d, "visual.json")),
+      (d) => d.startsWith("map-") && !dong.has(d) && existsSync(resolve(packs, d, "visual.json")),
     );
     expect(
       coHinh.length,
@@ -487,6 +491,7 @@ describe("docs/HUONG_DAN_NGUOI_CHOI.md: số liệu khớp dữ liệu thật (#
   });
 
   it("bản đồ và quái ở Phụ lục khớp dữ liệu", () => {
+    adoptTiledMapFiles(); // cỡ thật là cỡ trong tệp: Lạc Hà đã nới, bản sinh theo seed vẫn 96 ô
     for (const m of [...MAPS, ...DUNGEON_MAPS])
       co(`| ${m.name} | ${m.w} × ${m.h} |`, `bản đồ ${m.id}`);
     // mọi quái sinh ra ở một bản đồ nào đó đều có tên trong bảng "Quái tiêu biểu"

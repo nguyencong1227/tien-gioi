@@ -5,6 +5,7 @@
  *
  * - **Gói tải theo nhu cầu** `atlas:<tên>` (`client/public/packs/atlas-<tên>/`, `gfx/packs.ts`): KHÔNG precache, tải khi vào bản đồ của gói (`maps`, theo `mapId` của phòng)
  *   hoặc khi state có quái thuộc gói (`kinds`, vd trùm thế giới sinh ở bản đồ khác).
+ * - **Gỡ theo bản đồ** (`WorldScene.releaseMonsterPacks`): sang bản đồ không khai gói và không có quái thuộc gói thì gỡ texture (`releaseMonsterAtlas`), nên bộ nhớ hình không cộng dồn mọi bản đồ đã qua.
  * - **Client chạy đủ khi thiếu gói** (chưa tải xong, mạng lỗi, không có gói, bản APK): atlas CHÍNH vẫn có khung BÍ DANH cùng tên (`mon-lang_vuong-0`... trỏ tới ô của loài mượn,
  *   không tốn điểm ảnh) nên quái luôn có hình; gói về thì sprite đang sống đổi sang khung riêng, hoạt ảnh dựng lại (`registerMonsterAnimations`).
  * - Khung trong gói đặt tên Y HỆT khung bí danh cùng loài (`mon-<loài>`, `-0`, `-1`, `-atk-0`...): `monAtlasKey` chọn atlas có khung riêng, không thì atlas chính.
@@ -13,6 +14,7 @@
  */
 
 import { MON_ONE_SHOT, monAnimKey } from "./anim/mon-anim";
+import motionPackList from "./anim/mon-motion-packs.json";
 import { atlasPackId } from "./packs";
 
 /** Một gói atlas quái: tên (đuôi `atlas:<tên>`), khoá texture trong Phaser, tệp trong `/packs/`, bản đồ cần gói và loài có khung riêng trong gói. */
@@ -28,6 +30,8 @@ export interface MonsterAtlasPack {
   readonly maps: readonly string[];
   /** Loài có khung riêng trong gói (test canh gói có ĐỦ mười khung mỗi loài và atlas chính có khung bí danh cùng tên). */
   readonly kinds: readonly string[];
+  /** Chỉ bậc Thấp xin gói (xem `LOW_ATLAS_PACKS`). */
+  readonly lowOnly?: boolean;
 }
 
 function defPack(
@@ -158,19 +162,27 @@ export const DO_KIEP_PACK = defPack(
 );
 
 /**
- * Hàn Giao Lĩnh (đợt 5, #3478): năm quái thường và năm trùm, khung lấy từ bản nhiều khung đã duyệt (mục 127). `maps` RỖNG tới khi bản đồ `han_giao_linh` đăng ký
- * (lúc đó thêm id vào CẢ HAI gói); trước đó gói chỉ được xin khi state có quái thuộc gói. Tách trùm vì gộp lại chạm trần 1024 px cao.
+ * Hàn Giao Lĩnh (đợt 5, #3478): bảy quái thường và năm trùm, khung lấy từ bản nhiều khung đã duyệt (mục 127, 132). Cả hai gói khai `maps` = bản đồ `han_giao_linh` (chưa mở cổng).
+ * Tách trùm vì gộp lại chạm trần 1024 px cao.
  */
 export const HAN_GIAO_PACK = defPack(
   "han_giao",
   "atlas-han-giao",
-  [],
-  ["han_son_quy", "co_an_linh", "tran_mon_thach_tuong", "boi_son_quy", "liet_khong_ung"],
+  ["han_giao_linh"],
+  [
+    "han_son_quy",
+    "co_an_linh",
+    "tran_mon_thach_tuong",
+    "boi_son_quy",
+    "liet_khong_ung",
+    "tieu_han_giao",
+    "thanh_lan_giao",
+  ],
 );
 export const HAN_GIAO_TRUM_PACK = defPack(
   "han_giao_trum",
   "atlas-han-giao-trum",
-  [],
+  ["han_giao_linh"],
   ["ngu_nhan_thong_linh", "tran_uyen_giao", "hai_ca_ngu_co", "phuc_hai_giao", "giao_thu_mo"],
 );
 
@@ -185,6 +197,34 @@ export const MONSTER_ATLAS_PACKS: readonly MonsterAtlasPack[] = [
   HAN_GIAO_TRUM_PACK,
 ];
 
+/**
+ * Gói khung tĩnh CHỈ cho bậc Thấp (#3720): năm bản đồ yêu tộc khai `art.like` (mượn hổ / sói / giao) từ lúc chưa có tranh, bậc Thấp không nạp gói nhiều khung nên vượn, gấu hiện thành hổ.
+ * Bậc khác đã có tranh thật ở gói nhiều khung nên không xin. Gỡ khi sang bản đồ khác (`releaseMonsterPacks`): bậc Thấp sát trần bộ nhớ, không cộng dồn được.
+ * Loài của gói = loài có gói nhiều khung ở cùng bản đồ (bảng đã nằm sẵn trong gói JS, khỏi chép lại 41 tên). `mon-low-packs.json` là bản đầy đủ cho công cụ chạy bằng node
+ * (`gen-assets.mjs` đóng gói, `check-perf-budget.mjs` đo); `mon-low-packs.test.ts` canh hai bên bằng nhau.
+ */
+export const LOW_ATLAS_PACKS: readonly MonsterAtlasPack[] = [
+  "ho_lam_hai",
+  "ma_xa_hoang",
+  "u_hung_linh",
+  "liet_ho_hoang",
+  "linh_vien_son",
+].map((id) => ({
+  ...defPack(
+    `thap_${id}`,
+    `atlas-thap_${id}`,
+    [id, `arena_${id}`],
+    motionPackList.filter((p) => p.maps.includes(id)).flatMap((p) => p.kinds),
+  ),
+  lowOnly: true,
+}));
+
+/** Mọi gói atlas quái, kể cả gói chỉ của bậc Thấp; đều gỡ khi sang bản đồ không cần (`WorldScene.releaseMonsterPacks`). */
+export const ALL_ATLAS_PACKS: readonly MonsterAtlasPack[] = [
+  ...MONSTER_ATLAS_PACKS,
+  ...LOW_ATLAS_PACKS,
+];
+
 // Tên cũ của gói Hóa Thần (tệp kiểm Chrome thật `check-atlas-hoa-than.mjs`, test) giữ nguyên làm lối tắt tới `HOA_THAN_PACK`
 export const HOA_THAN_PACK_ID = HOA_THAN_PACK.packId;
 export const HOA_THAN_ATLAS_KEY = HOA_THAN_PACK.key;
@@ -195,14 +235,14 @@ export const HOA_THAN_KINDS: readonly string[] = HOA_THAN_PACK.kinds;
 
 // `Map` (không phải object): id lạ như "constructor" không được trùng thuộc tính của Object
 const KIND_PACK: ReadonlyMap<string, MonsterAtlasPack> = new Map(
-  MONSTER_ATLAS_PACKS.flatMap((p) => p.kinds.map((k) => [k, p] as const)),
+  ALL_ATLAS_PACKS.flatMap((p) => p.kinds.map((k) => [k, p] as const)),
 );
 
 /** Gói chứa khung riêng của quái `kind` (hoặc `undefined` khi loài dùng atlas chính). */
 export const packOfKind = (kind: string): MonsterAtlasPack | undefined => KIND_PACK.get(kind);
 /** Mọi gói cần khi vào bản đồ `mapId` (thường 0 hoặc 1). */
 export const packsOfMap = (mapId: string): MonsterAtlasPack[] =>
-  MONSTER_ATLAS_PACKS.filter((p) => p.maps.includes(mapId));
+  ALL_ATLAS_PACKS.filter((p) => p.maps.includes(mapId));
 
 /** Phần của `Phaser.Textures.TextureManager` mà `monAtlasKey` cần (test dùng bản giả). */
 export interface FrameLookup {
@@ -320,4 +360,19 @@ export function registerMonsterAnimations(
     }
   }
   return done;
+}
+
+/**
+ * Gỡ texture của gói và trả hoạt ảnh các loài trong gói về khung mượn ở atlas chính `mainKey` (hoạt ảnh cũ trỏ vào texture đã gỡ làm Phaser lỗi khung null).
+ * Sprite đang vẽ bằng gói PHẢI đã bị huỷ trước. Trả `true` nếu có gỡ.
+ */
+export function releaseMonsterAtlas(
+  scene: { textures: AtlasLoaderScene["textures"]; anims: AnimsLike },
+  pack: MonsterAtlasPack,
+  mainKey: string,
+): boolean {
+  if (!scene.textures.exists(pack.key)) return false;
+  registerMonsterAnimations(scene.anims, scene.textures, { ...pack, key: mainKey });
+  scene.textures.remove(pack.key);
+  return true;
 }

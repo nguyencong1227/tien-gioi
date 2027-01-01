@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 // @ts-expect-error mô-đun vẽ .mjs không có khai báo kiểu
 import { VAT_NHO } from "../../../scripts/vat-the/vat-nho.mjs";
 import { HALO_ART, haloArt, MARK_FRAMES, marksToLoad, QUEST_ART } from "./mark-art";
+import { nuaKhung } from "../strip-sheet";
 import { loadMarkSheets, markKey, wearMark } from "./mark-sheet";
 
 const ROOT = path.resolve(import.meta.dirname, "../../../..");
@@ -131,6 +132,34 @@ describe("dấu nhiệm vụ và quầng: nạp tờ", () => {
     expect(an.frames.length / an.frameRate).toBeCloseTo((MARK_FRAMES * 110) / 1000);
     expect(markKey(g.scene, QUEST_ART["!"])).toBe("dau:vt-08:thap");
     expect(markKey(g.scene, haloArt(0))).toBeNull();
+  });
+
+  it("bậc Vừa nạp đủ bảy tờ, nửa số khung, cùng tốc độ; chỉ bậc Thấp và Vừa giảm khung", async () => {
+    expect((["low", "mid", "high", "ultra"] as const).map(nuaKhung)).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ]);
+    const g = gia();
+    await loadMarkSheets(g.scene, false, () => true, true);
+    expect(g.tex.size).toBe(7);
+    for (const a of all) {
+      const k = markKey(g.scene, a)!;
+      expect(g.tex.get(k), a.id).toBe((a.w * MARK_FRAMES) / 2);
+      const an = g.anims.get(k)!;
+      expect(an.frames.length / an.frameRate).toBeCloseTo((MARK_FRAMES * a.ms) / 1000);
+    }
+  });
+
+  it("cảnh thật truyền đúng cờ nửa khung cho cả dấu lẫn cổng", () => {
+    const src = fs.readFileSync(path.join(ROOT, "client/src/scenes/WorldScene.ts"), "utf8");
+    expect(src).toMatch(
+      /const nua = nuaKhung\(getQuality\(\)\.tier\);\s+void loadMarkSheets\([^;]*, nua\);/,
+    );
+    expect(src).toMatch(
+      /loadPortalSheet\(this, this\.map\.def\.id, nuaKhung\(getQuality\(\)\.tier\), alive\)/,
+    );
   });
 
   it("đổi từ bậc Thấp lên bậc cao: chỉ nạp thêm năm quầng, hai dấu dùng tiếp tờ đang có", async () => {

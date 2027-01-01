@@ -1,7 +1,9 @@
 // Hiệu ứng CHIÊU TRÙM lô 13 (#2894, mục 100.4): năm chiêu của Tàn hồn Yêu Hoàng (vàng đế vương, son, ngọc, hồn hổ cam, hồn bằng băng). Không vẽ thân trùm.
+import { LAM_THE_139 } from "./ct-chuan-139.mjs";
 import { Man, bam, cong, cung, doi, mang, net, nhieu } from "./but.mjs";
 import { DO, manh, the, xenLan, xenNon, xenTron } from "./ct-but.mjs";
 import { hon } from "./ct-ho-hoang.mjs";
+import { THIEN_MON_139 } from "./ct-chuan-139-lo1.mjs";
 
 const { PI, abs, atan2, cos, floor, hypot, min, sin } = Math;
 const TAU = PI * 2;
@@ -266,8 +268,8 @@ function tuHon(k) {
 const YH = "tan_hon_yeu_hoang";
 const TEN = "Tàn hồn Yêu Hoàng";
 export const CT_YEU_HOANG = {
-  "CT-89": the(YH, "yeu_hoang_lam_the", 170, 294, 5, [1, 147], mienLuu, `${TEN}: Yêu Hoàng Lâm Thế (cone)`, "thanh miện vàng cong quét ra xa, sau nó mười một chuỗi ngọc rủ lắc về phía trùm"), // prettier-ignore
-  "CT-90": the(YH, "thien_mon_ap_dinh", 290, 290, 4, [145, 145], thienMon, `${TEN}: Thiên Môn Áp Đỉnh (ring)`, "bốn cổng trời từ trên cao ập xuống bốn phía, chạm đất thì dải sáng khoá bốn cổng (vẽ nửa cỡ)", { ti_le: 2 }), // prettier-ignore
+  "CT-89": the(YH, "yeu_hoang_lam_the", 170, 294, 5, [1, 147], mienLuu, `${TEN}: Yêu Hoàng Lâm Thế (cone)`, "thanh miện vàng cong quét ra xa, sau nó mười một chuỗi ngọc rủ lắc về phía trùm", { u: LAM_THE_139 }), // prettier-ignore
+  "CT-90": the(YH, "thien_mon_ap_dinh", 290, 290, 4, [145, 145], thienMon, `${TEN}: Thiên Môn Áp Đỉnh (ring)`, "bốn cổng trời từ trên cao ập xuống bốn phía, chạm đất thì dải sáng khoá bốn cổng (vẽ nửa cỡ)", { ti_le: 2, u: THIEN_MON_139 }), // prettier-ignore
   "CT-91": the(YH, "hon_ho_hoang", 216, 102, 8, [160, 51], honHo, `${TEN}: Hồn Hổ Hoàng (charge)`, "hai vuốt hồn hổ chồm tới trước, hai sườn lửa vằn đen hai bên trùm, đuôi vằn quất phía sau", { bam: true, pha: { lap: [2, 5] } }), // prettier-ignore
   "CT-92": the(YH, "hon_bang_lao_to", 114, 114, 8, [57, 57], honBang, `${TEN}: Hồn Bằng Lão Tổ (rain)`, "hồn chim bằng băng bổ xuống to dần, mỏ chạm tâm thì vỡ thành vành lông băng (hình của một vòng)"), // prettier-ignore
   "CT-93": the(YH, "yeu_hoang_tu_hon", 118, 120, 8, [59, 66], tuHon, `${TEN}: Yêu Hoàng Tụ Hồn (heal)`, "mũ miện lưu ván phẳng rủ chuỗi ngọc treo trên đỉnh, các dải hồn từ vành đất uốn bay lên nạp vào miện", { pha: { lap: [2, 5] } }), // prettier-ignore

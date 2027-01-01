@@ -1,6 +1,6 @@
 // Canh dự báo bộ nhớ quái nhiều khung theo bậc đồ hoạ (#2744): hàm thuần + dữ liệu thật của repo. Xem `motion-budget.ts` (hai cách tính: cộng dồn / theo bản đồ).
 import { describe, expect, it } from "vitest";
-import { MONSTERS, WORLD_BOSS_SCHEDULE } from "@tien-gioi/shared";
+import { CLOSED_MAPS, MONSTERS, WORLD_BOSS_SCHEDULE } from "@tien-gioi/shared";
 import { QUAI_KHUNG } from "./quai-khung/gen-quai.mjs";
 import { TONG_KHUNG } from "./quai-khung/dong-tac.mjs";
 import {
@@ -21,6 +21,13 @@ const BASE = { mid: 40, high: 50, ultra: 60 };
 const LIM = { mid: 80, high: 256, ultra: 512 };
 
 describe("motion-budget: hàm thuần", () => {
+  it("bản đồ chưa mở cổng (`CLOSED_MAPS`) cũng có loài: đóng gói và cân ngân sách trước khi mở (#3434)", () => {
+    const k = new Map(mapKinds().map((m) => [m.id, m.kinds]));
+    expect(CLOSED_MAPS.length).toBeGreaterThan(0);
+    for (const m of CLOSED_MAPS)
+      for (const id of Object.keys(m.monsterCap ?? {})) expect(k.get(m.id), m.id).toContain(id);
+  });
+
   it("speciesBytes = khung x w x h x 4 x hệ số đóng gói (làm tròn lên)", () => {
     expect(speciesBytes({ id: "a", w: 32, h: 48, frames: 39 }, 1)).toBe(39 * 32 * 48 * 4);
     expect(speciesBytes({ id: "a", w: 32, h: 48, frames: 39 }, 1.5)).toBe(
@@ -122,8 +129,16 @@ describe("motion-budget: hàm thuần", () => {
 
 describe("motion-budget: dữ liệu thật của repo", () => {
   it("mọi loài đã vẽ nhiều khung đều là loài có trong game, cỡ khung hợp lệ", () => {
-    // Hàn Giao Lĩnh (mục 127): 5 quái thường (#3478 PR 1) + 5 trùm (#3478 PR 2) ĐÃ có dữ liệu trong `MONSTERS` nên đã gỡ khỏi danh sách chờ; CHƯA có loài yêu tộc nào còn chờ hình nhiều khung. Dữ liệu vào `MONSTERS` thì gỡ id khỏi đây và chạy `quai-khung:dong-goi`.
-    const choDuLieu: string[] = [];
+    // Hàn Giao Lĩnh (mục 127): 5 quái thường (#3478 PR 1) + 5 trùm (#3478 PR 2) ĐÃ có dữ liệu trong `MONSTERS` nên đã gỡ khỏi danh sách chờ; hai giao con (mục 132) có hình trước, còn chờ dữ liệu; Độc Giác Trùng, Xương Rồng Tinh, Quỷ Diện Chu, Sa Giác Xà, Hủ Cốt Thứu (Mê Hạt Hoang, mục 134, đã duyệt) cũng vậy. Dữ liệu vào `MONSTERS` thì gỡ id khỏi đây và chạy `quai-khung:dong-goi`.
+    const choDuLieu: string[] = [
+      "tieu_han_giao",
+      "thanh_lan_giao",
+      "doc_giac_trung",
+      "xuong_rong_tinh",
+      "quy_dien_chu",
+      "sa_giac_xa",
+      "hu_cot_thuu",
+    ];
     const ids = new Set(MONSTERS.map((m) => m.id));
     expect(
       choDuLieu.filter((id) => ids.has(id) || !(id in QUAI_KHUNG)),

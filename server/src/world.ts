@@ -1,6 +1,7 @@
 // Trạng thái thế giới dùng chung cho các system. Không phụ thuộc Colyseus Room,
 // nên các system có thể test riêng bằng một World giả.
 import type { DongPhuRuntime } from "./systems/dong-phu";
+import type { FlightRuntime } from "./systems/flight";
 import type { DongPhuView, LinhThuPerk, LinhThuView } from "@tien-gioi/shared";
 import type { LinhThuRuntime } from "./systems/linh-thu";
 import type { TranPhapRuntime } from "./systems/tran-phap";
@@ -71,6 +72,7 @@ import { COSMETICS, COSMETIC_NPCS } from "@tien-gioi/shared";
 import { Interest } from "./systems/interest";
 import type { SectService } from "./sect-service";
 import type { AuditFn } from "./audit";
+import type { GmRuntime } from "./systems/gm";
 import { Hub } from "./hub";
 import type { Identity } from "./identity";
 import type { Run } from "./systems/dungeon";
@@ -94,6 +96,10 @@ import type { ArenaCtrl } from "./systems/arena";
 
 /** Dữ liệu riêng của server cho mỗi người chơi (không gửi xuống client). */
 export interface PlayerCtrl {
+  /** Đang chạy một lệnh GM bất đồng bộ (mục 141) */
+  gmBusy?: boolean;
+  /** Bất tử của GM (`/gm god`): chỉ trong phiên, không lưu */
+  gmGod?: boolean;
   save: SavedPlayer;
   /** Danh tính sau đăng nhập: khoá chân linh (`soulKey`), tài khoản nếu có (docs/THIET_KE_TAI_KHOAN.md mục 5) */
   identity: Identity;
@@ -106,6 +112,14 @@ export interface PlayerCtrl {
   /** Lệch pha ghi px, py giữa các người chơi (0..POS_SYNC_EVERY_TICKS-1) để không cùng ghi một tick */
   posPhase: number;
   lastHitAt: number;
+  /** Ngự kiếm: lúc vận cất cánh xong (ms); đang vận thì đứng yên */
+  flyAt?: number;
+  /** Ngự kiếm: khựng sau khi đáp tới mốc này (ms) */
+  flyLandUntil?: number;
+  /** Ngự kiếm: lần cuối ra đòn (ms), khoá cất cánh */
+  flyActAt?: number;
+  /** Ngự kiếm: điểm đáp được cuối cùng đã bay qua (dùng khi lưu) */
+  flyLast?: { x: number; y: number };
   /**
    * Đang gục sau khi thua thách đấu (`p.dead` nhưng KHÔNG phải chết thật): lúc đứng dậy TẠI CHỖ (ms). `tickRespawn` thấy cờ này
    * thì đứng dậy tại chỗ thay vì hồi sinh ở trấn.
@@ -223,6 +237,8 @@ export interface PlayerCtrl {
 export interface LootCtrl {
   /** Lúc hết quyền nhặt trước của owner */
   ownerUntil: number;
+  /** Đồ từ quái GM đã đánh (mục 141): không bao giờ mở cho mọi người; chủ rời phòng thì biến mất */
+  keep?: boolean;
   expiresAt: number;
 }
 
@@ -237,6 +253,12 @@ export interface MonsterCtrl {
   wanderY: number;
   nextWander: number;
   damageBy: Map<string, number>;
+  /** sessionId của GM đã đánh con quái này (mục 141): người khác không được thưởng, đồ không bao giờ thành của chung */
+  gmSids?: Set<string>;
+  /** Quái RIÊNG (kỳ ngộ, GM gọi): chỉ nhắm, đánh trúng và chịu đòn của đúng sessionId này */
+  only?: string;
+  /** Quái GM gọi (mục 141): tự tan lúc này (ms của `World.now`) hoặc khi GM rời phòng */
+  gmUntil?: number;
   /** Phần lẻ của hồi khí huyết chưa đủ 1 đơn vị */
   hpFrac: number;
   /** Chỉ số vùng mở rộng đã sinh ra con này (`GameMap.outerZones`, mục 131); trống là quái theo `monsterCap` */
@@ -410,6 +432,8 @@ export class World {
    * chơi chỉ phải tra tập này khi nó khác rỗng (hầu hết thời gian là rỗng).
    */
   readonly ghosts = new Set<string>();
+  /** Ngự kiếm (mục 138.2): chỉ có khi cờ `NGU_KIEM` bật. */
+  flight?: FlightRuntime;
   /** Động phủ (mục 121 B3): chỉ có khi cờ `DONG_PHU` bật. */
   dongPhu?: DongPhuRuntime;
   /** Linh thú (mục 121 B4): chỉ có khi cờ `LINH_THU` bật. */
@@ -450,6 +474,8 @@ export class World {
    * `WorldRoom` đặt từ env `THO_NGUYEN`; bench / test đơn vị mặc định `off` nên tick không tốn gì. Lát 2 CHỈ đếm + hiện, KHÔNG hậu quả (chết già là đợt 3).
    */
   thoNguyen: LifeFlag = "off";
+  /** `THO_NGUYEN=gm` (mục 145): chỉ tài khoản GM thấy và già đi. */
+  thoGmOnly = false;
   /**
    * Trùm nhiều chiêu (mục 42, `systems/boss.ts`): bật thì trùm có bộ chiêu trong `BOSSES` dùng bộ thực thi mới (báo trước, giai đoạn, triệu hồi, cuồng nộ) thay cho đòn thường / đập đất / lao.
    * Mặc định TẮT (bản chạy thật không đổi cho tới khi dữ liệu thật của E và cân bằng của D xong); `WorldRoom` đặt từ `BOSS_MOVES` (`server/src/systems/boss-config.ts`).
@@ -536,6 +562,8 @@ export class World {
   arena: ArenaCtrl | null = null;
   /** Phòng đấu trường đăng ký: đưa một người từ đấu trường về CHỖ CŨ của vé (lưu rồi `travelTo`); thử lại mỗi 2 giây nếu lỗi. Không có hook (test đơn vị): không làm gì. */
   onArenaExit: ((sid: string) => void) | null = null;
+  /** Quyền GM để thử game (mục 141); `null` = tắt */
+  gm: GmRuntime | null = null;
   /** Nhật ký kiểm toán (`server/src/audit.ts`): `WorldRoom` đặt; null (test, bench) = không ghi. Chỉ gọi khi có sự kiện nhạy cảm, không trong tick nóng. */
   audit: AuditFn | null = null;
   /** Bảng ngoại trang đang dùng (mục 81; mặc định `COSMETICS`): test thay bằng bảng thử để thử mục mua / thưởng khi bảng thật mới có bộ khởi đầu. */

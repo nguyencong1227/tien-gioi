@@ -4,7 +4,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import WebSocket from "ws";
-import { detectGpu, getChromeGpuFlags, WEBGL_RENDERER_EXPR } from "./chrome-gpu.mjs";
+import {
+  detectGpu,
+  getChromeGpuFlags,
+  probeNvidiaDriver,
+  WEBGL_RENDERER_EXPR,
+} from "./chrome-gpu.mjs";
 import { freePort } from "./free-port.mjs";
 import { writeExecutable } from "../../tools/test/write-executable";
 
@@ -154,10 +159,41 @@ exit 3
     }
   });
 
-  it("Khởi động Chrome headless thật: kiểm chứng chuỗi WEBGL renderer", async () => {
+  it("probeNvidiaDriver: phân biệt driver tốt, driver hỏng và không có nvidia-smi", () => {
+    const stubDir = fs.mkdtempSync(path.join(os.tmpdir(), "tg-stub-nvidia-smi-"));
+    const stub = (body: string) =>
+      writeExecutable(path.join(stubDir, "nvidia-smi"), `#!/bin/sh\n${body}\n`);
+    // Chỉ đổi PATH quanh lúc hỏi: writeExecutable cũng cần PATH thật để ghi tệp
+    const probe = () => {
+      const origPath = process.env.PATH;
+      process.env.PATH = stubDir;
+      try {
+        return probeNvidiaDriver();
+      } finally {
+        process.env.PATH = origPath;
+      }
+    };
+    try {
+      expect(probe().state).toBe("unknown");
+
+      stub('echo "620.85.02, 256 MiB"');
+      expect(probe()).toEqual({ state: "ok", detail: "620.85.02, 256 MiB" });
+
+      // Lỗi khi thư viện đã nâng mà máy chưa khởi động lại
+      stub('echo "Failed to initialize NVML: Driver/library version mismatch"; exit 18');
+      expect(probe()).toEqual({
+        state: "broken",
+        detail: "Failed to initialize NVML: Driver/library version mismatch",
+      });
+    } finally {
+      fs.rmSync(stubDir, { recursive: true, force: true });
+    }
+  });
+
+  it("Khởi động Chrome headless thật: kiểm chứng chuỗi WEBGL renderer", async (ctx) => {
     // Trên GitHub Actions CI: vitest chỉ kiểm tra logic cờ và fallback, tránh khởi động Chrome thật trong luồng song song
     if (process.env.CI) {
-      return;
+      ctx.skip("CI: không khởi động Chrome thật trong vitest");
     }
 
     const gpuInfo = detectGpu();
@@ -261,6 +297,23 @@ exit 3
         webgl = await evaluate(WEBGL_RENDERER_EXPR);
       }
 
+      ws.close();
+
+      if (gpuInfo.hasGpu && !/NVIDIA|GeForce/i.test(webgl.unmaskedRenderer ?? "")) {
+        // Có tệp thiết bị mà Chrome không dùng card NVIDIA: do máy (driver hỏng) hay do mã (cờ sai)?
+        const driver = probeNvidiaDriver();
+        const seen = `Chrome vẽ bằng ${webgl.unmaskedRenderer ?? "(không có WebGL)"}`;
+        if (driver.state === "broken") {
+          ctx.skip(
+            `driver NVIDIA của máy không dùng được, thường phải khởi động lại máy: ${driver.detail}. ${seen}`,
+          );
+        }
+        expect.fail(
+          `${seen} thay vì card NVIDIA; nvidia-smi: ${driver.state} (${driver.detail}). ` +
+            "Driver còn tốt thì xem cờ ở getChromeGpuFlags, hoặc VRAM đã cạn.",
+        );
+      }
+
       expect(webgl.ok).toBe(true);
 
       if (gpuInfo.hasGpu) {
@@ -272,8 +325,6 @@ exit 3
         // Trên CI hoặc khi không có GPU: tự động lùi về phần mềm an toàn
         expect(webgl.unmaskedRenderer).toMatch(/SwiftShader|llvmpipe|software/i);
       }
-
-      ws.close();
     } finally {
       chrome.kill();
       try {

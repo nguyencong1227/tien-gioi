@@ -4,6 +4,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
   GameMap,
+  MO_RONG_BAN_DO,
   PROCEDURAL_MAPS,
   T,
   TILE,
@@ -49,9 +50,17 @@ describe("client sau khi tải chunk game: bản đồ = bản dựng từ tệp
       expect(client.def.w, id).toBe(fromFile.def.w);
       expect(cells(client), `${id}: ô`).toEqual(cells(fromFile));
       // vật đặt tay không nằm trong tệp: lấy từ sổ đăng ký (#2663)
-      const { props } = PROCEDURAL_MAPS.find((d) => d.id === id)!;
+      // phần mở rộng (mục 131) cũng vậy, khai ở `MO_RONG_BAN_DO`, chỉ gắn khi tệp lớn hơn bản gốc
+      const goc = PROCEDURAL_MAPS.find((d) => d.id === id)!;
+      const { props } = goc;
+      const noi = fromFile.def.w > goc.w || fromFile.def.h > goc.h;
       expect(sansTiles(client), `${id}: trường ngoài ô`).toBe(
-        JSON.stringify({ ...fromFile.def, tiles: undefined, props }),
+        JSON.stringify({
+          ...fromFile.def,
+          tiles: undefined,
+          props,
+          ...(noi ? MO_RONG_BAN_DO[id] : {}),
+        }),
       );
       expect(client.townPx, id).toEqual(fromFile.townPx);
       expect(client.portals, id).toEqual(fromFile.portals);
@@ -72,9 +81,9 @@ describe("client sau khi tải chunk game: bản đồ = bản dựng từ tệp
       if (x > 2 && y > 2 && seedMap.tileAt(x, y) === T.Grass) at = i;
     }
     expect(at).toBeGreaterThan(0);
-    (logic.data as number[])[at] = firstgid + T.Rock;
     const x = at % seedMap.def.w;
     const y = Math.floor(at / seedMap.def.w);
+    (logic.data as number[])[y * edited.width + x] = firstgid + T.Rock; // tệp có thể rộng hơn bản sinh
     const loader = createGameLoader({
       ...fakes,
       mapFiles: async () => ({ adoptTiledMapFiles: () => adoptTiledMaps({ [id]: edited }) }),

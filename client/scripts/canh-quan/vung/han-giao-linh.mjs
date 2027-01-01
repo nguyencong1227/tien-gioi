@@ -338,43 +338,48 @@ function phien(t, cx, cy, rx, ry, hat, R = DA, lop = 3) {
     }
   }
 }
-/** Vài tảng xếp trước sau, mỗi tảng viền và tuyết riêng. */
+/**
+ * Vài tảng xếp trước sau, mỗi tảng viền, bóng và tuyết riêng. Bóng và vệt tuyết bám chân TỪNG tảng, không kẻ ngang cả ô: đá rải theo lưới nên đường chân chung là lộ hàng gạch (góp ý của N ở #3710).
+ */
 const daPhien = (v, ds, ti = 0.7) => {
-  for (const [i, [cx, cy, rx, ry, R, lop]] of ds.entries())
+  for (const [cx, cy, rx, ry] of ds) bong(v, cx, cy + ry - 1, rx + 1, 2.6);
+  for (const [i, [cx, cy, rx, ry, R, lop]] of ds.entries()) {
     phan(v, (t) => phien(t, cx, cy, rx, ry, i * 13 + round(cx * 3), R, lop), { tuyet: { day: 2, ti, hat: i + round(cx) }, vien: VIEN }); // prettier-ignore
+    // tuyết dồn một bên chân, dài ngắn khác nhau
+    const k = bam(round(cx * 7), round(cy * 5), 17);
+    const x0 = cx - rx * (0.9 - k * 0.7);
+    for (let x = floor(x0); x < x0 + rx * (0.5 + k * 0.5); x++)
+      if (bam(x, i, 18) > 0.25) v.px(x, min(v.h - 1, round(cy + ry) - (bam(x >> 1, i, 19) < 0.4 ? 1 : 0)), TUYET[x & 1 ? 1 : 2]); // prettier-ignore
+  }
 };
 function daVay(_m, d) {
   const v = o();
-  bong(v, 8, 13, 8, 3);
   daPhien(v, [
-    [[8, 8.6, 6.8, 6, DA, 2]],
-    [[11, 7.6, 4, 6.4, DA_LAM, 2], [4.8, 10.8, 3.8, 3.8, DA, 1]],
-    [[8, 10.4, 7, 4.6, DA, 1]],
-    [[5.4, 8, 4.2, 6.6, DA, 2], [11.6, 10.8, 3.4, 3.8, DA_LAM, 1]],
+    [[8, 7, 6.8, 6, DA, 2]],
+    [[11, 7.6, 4, 6.4, DA_LAM, 2], [4.4, 11.4, 3.8, 3.6, DA, 1]],
+    [[8.6, 10.4, 7, 4.6, DA, 1]],
+    [[4.8, 7, 4.2, 6.2, DA, 2], [11.8, 11.4, 3.4, 3.4, DA_LAM, 1]],
   ][d]); // prettier-ignore
-  chan(v, 8, 7);
   return v;
 }
+/** Đá tảng: chân mỗi dáng cao thấp khác nhau, vài tảng chạm mép khung để khối liền kề dính thành sườn núi. */
 function daTangVay(_m, d) {
   const v = o(32, 32);
-  bong(v, 16, 28, 16, 4);
   daPhien(v, [
-    [[22, 13, 8, 12, DA_LAM, 3], [11.6, 16, 10, 13, DA, 3], [24, 25, 6.4, 5, DA, 1]],
-    [[16, 18, 14.4, 12, DA, 3], [6, 25.6, 5, 5, DA_LAM, 1]],
-    [[9, 12, 7, 11, DA, 3], [21, 17, 9.6, 13, DA_LAM, 3], [8, 26, 6, 4.4, DA, 1]],
+    [[23, 10, 8.8, 10, DA_LAM, 3], [9.6, 15, 9.6, 13, DA, 3], [24, 25, 8, 6.4, DA, 1]],
+    [[25, 8.4, 6.8, 7.6, DA_LAM, 2], [12, 11.4, 12, 11.4, DA, 3], [22.6, 22.6, 9.2, 8.4, DA, 2], [6, 27.4, 5.4, 4, DA_LAM, 0]],
+    [[8, 9.6, 8, 9.6, DA, 3], [22.4, 17, 9.6, 14, DA_LAM, 3], [7.6, 24.6, 7.6, 6.4, DA, 1]],
+    [[24, 7, 8, 7, DA, 2], [8.4, 10, 8.4, 10, DA_LAM, 3], [17, 23, 14.6, 8.4, DA, 2]],
   ][d]); // prettier-ignore
-  chan(v, 16, 14);
   return v;
 }
 function daDaiVay(_m, d) {
   const v = o(32, 16);
-  bong(v, 16, 13, 16, 3);
   daPhien(v, [
-    [[16, 9, 14.6, 5.8, DA, 2]],
-    [[9, 8.4, 7.8, 6, DA, 2], [23.6, 10, 7.2, 4.6, DA_LAM, 1]],
-    [[22, 8, 8.4, 6.4, DA_LAM, 2], [8, 10.6, 7, 4, DA, 1]],
+    [[17, 7.4, 14.4, 5.8, DA, 2], [5, 12.6, 4, 2.6, DA_LAM, 0]],
+    [[8.6, 7, 8, 6, DA, 2], [23.6, 10.6, 7.6, 4.4, DA_LAM, 1]],
+    [[22.6, 7, 8.8, 6.2, DA_LAM, 2], [8, 11, 7.4, 4, DA, 1]],
   ][d]); // prettier-ignore
-  chan(v, 16, 14);
   return v;
 }
 /** Đá phiến lam: mấy phiến mỏng dựng nghiêng cùng một phía như vây lưng, cạnh trên bắt sáng. */
@@ -397,19 +402,17 @@ function daVayLam(_m, d) {
         }
       }
     }, { tuyet: { day: 1, ti: 0.7, hat: i + d }, vien: VIEN }); // prettier-ignore
-  chan(v, 8, 7);
+  chan(v, 8 - h * 2, 4);
   return v;
 }
 /** Đá vụn phủ giá: đống mảnh phiến dẹt đổ chồng, giá đọng kẽ. */
 function daVun(_m, d) {
   const v = o();
-  bong(v, 8, 13, 8, 3);
   daPhien(v, [
     [[8, 7.6, 4, 2.8, DA_LAM, 0], [4.6, 10.6, 4, 3, DA, 0], [11.4, 11, 4, 3, DA, 0]],
     [[11, 8.6, 3.6, 2.8, DA, 0], [5.4, 9.4, 4.4, 3.4, DA, 0], [10.6, 12, 3.4, 2.2, DA_LAM, 0]],
     [[5, 8.6, 3.4, 2.6, DA, 0], [10.6, 9.6, 4.6, 3.6, DA_LAM, 0], [5.2, 12, 3.6, 2.2, DA, 0]],
   ][d], 0.5); // prettier-ignore
-  chan(v, 8, 7);
   return v;
 }
 /** Cụm trụ băng: lăng trụ vát đỉnh, mặt trái sáng, mặt phải sẫm. */
@@ -434,7 +437,7 @@ function truBang(_m, d) {
         }
       }
     }, { vien: 0x173448 }); // prettier-ignore
-  chan(v, 8, 7, 30);
+  chan(v, d ? 10 : 6, 4.5, 30);
   return v;
 }
 
@@ -640,7 +643,7 @@ export const HINH = {
   da_vay: { dang: 4, ve: daVay },
   da_vay_lam: { dang: 4, ve: daVayLam },
   da_vun: { dang: 3, ve: daVun },
-  da_tang_vay: { dang: 3, ve: daTangVay },
+  da_tang_vay: { dang: 4, ve: daTangVay },
   da_dai_vay: { dang: 3, ve: daDaiVay },
   tru_bang: { dang: 2, ve: truBang },
   co_bac: { dang: 3, ve: coBac },

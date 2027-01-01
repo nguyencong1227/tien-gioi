@@ -3,17 +3,40 @@
  * Toạ độ tính bằng ô; (x, y) là giữa cạnh dưới của chân hình. `chan` = [rộng, sâu] ô chặn đường, [0, 0] là đi đè lên được.
  */
 import type { Surface } from "../avatar/surface.mjs";
+import { vachBang } from "./vach-bang.mjs";
 import { HINH } from "../canh-quan/vung/lac-ha-rong.mjs";
 import { bam } from "../canh-quan/net.mjs";
 import type { Hop } from "./bo-cuc";
+import * as G from "./do-giao.mjs";
 import * as M from "./do-mieu.mjs";
+import { congGiao, raoGiaoDoc, raoGiaoNgang } from "./giao-toc.mjs";
 
 interface Loai {
   readonly ve: (m: number, d: number) => { s: Surface };
   readonly chan: readonly [number, number];
 }
 const mieu = (ve: () => unknown, w: number, h: number): Loai => ({ ve: ve as Loai["ve"], chan: [w, h] }); // prettier-ignore
+/**
+ * Đồ cảnh Hàn Giao Lĩnh (`bo-cuc-giao.ts`). `chan` để [0, 0] vì chân nhiều món là hai trụ rời (sườn rồng, cổng xương): ô chặn nằm sẵn trong tệp bản đồ, `tep-han-giao.test.ts` canh.
+ */
+const giao = (ve: (...p: any[]) => unknown): Loai => ({ ve: ve as Loai["ve"], chan: [0, 0] });
+const GIAO: Readonly<Record<string, Loai>> = {
+  giao_cong: giao(congGiao),
+  giao_cauXuong: giao(G.cauXuong),
+  giao_senLanh: giao(G.senLanh),
+  giao_danCanh: giao(G.danCanh),
+  giao_mocNeo: giao(G.mocNeo),
+  giao_thuyenVo: giao(G.thuyenVo),
+  giao_biaLuat: giao(G.biaLuat),
+  giao_biaVay: giao(G.biaVay),
+  giao_coLenh: giao(G.coLenh),
+  giao_vach: giao(vachBang),
+  giao_gayNgang: giao(raoGiaoNgang),
+  giao_gayDoc: giao(raoGiaoDoc),
+  giao_suonRong: giao((n: number, vo: number) => G.suonRong(n, vo > 0)),
+};
 export const LOAI: Readonly<Record<string, Loai>> = {
+  ...GIAO,
   ...(HINH as unknown as Record<string, Loai>),
   dien_do: mieu(() => M.mieuDo(), 9, 3),
   lu_huong: mieu(() => M.luHuong(), 3, 1),
@@ -23,9 +46,16 @@ export const LOAI: Readonly<Record<string, Loai>> = {
   sen_ho: { ve: (_m, d) => M.senHa(d + 1) as { s: Surface }, chan: [0, 0] },
 };
 /** Nổi trên mặt nước: mọi ô dưới hình phải là nước. */
-export const NOI: readonly string[] = ["sen_ho", "thuyen_sen"];
+export const NOI: readonly string[] = ["sen_ho", "thuyen_sen", "giao_senLanh", "giao_cauXuong"];
+/** Mảnh phủ lên ô đá có sẵn của bản đồ (vách băng, tường gãy Hàn Giao Lĩnh): chân phải ở đúng ô đá. */
+export const PHU_DA: readonly string[] = ["giao_vach", "giao_gayNgang", "giao_gayDoc"];
 /** Nằm bẹt: vẽ dưới mọi thứ đứng. */
-export const SAT_DAT: readonly string[] = ["hoa_hoe_rung", "ngoi_vo"];
+export const SAT_DAT: readonly string[] = [
+  "hoa_hoe_rung",
+  "ngoi_vo",
+  "giao_senLanh",
+  "giao_cauXuong",
+];
 /** Đồ miếu chưa có bóng vẽ sẵn trong hình. */
 export const DEN_MIEU: readonly string[] = ["dien_do", "lu_huong", "tuong_gay", "den_da_mieu", "den_da_nga"]; // prettier-ignore
 
@@ -45,7 +75,7 @@ export const DO: readonly Do[] = [
   ["thang_hai", 118.5, 30.2],
   ["gio_dao", 127.5, 15.4, 0, 0],
   ["gio_dao", 124.5, 18.3, 0, 1],
-  ["gio_dao", 119.5, 20.2, 0, 0],
+  ["gio_dao", 115.2, 20.4, 0, 0],
   ["gio_dao", 138.4, 30.3, 0, 1],
   ...[114, 116, 118, 120, 126, 128, 130, 132].map((x, i): Do => ["rao_tre", x, 36, 0, i % 2]),
   ...[122, 124, 132, 134, 136].map((x, i): Do => ["rao_tre", x, 9, 0, i % 2]),

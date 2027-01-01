@@ -27,6 +27,10 @@ export const NHOM_AN = Object.freeze([
     ly_do: "Năm quái thường Hàn Giao Lĩnh: người dùng đã duyệt hình 29/12 (mục 127)",
     ma: dai("Q", 82, 86),
   },
+  {
+    ly_do: "Tiểu Hàn Giao, Thanh Lân Giao: người dùng đã duyệt hình 01/01/2027 (mục 132)",
+    ma: dai("Q", 87, 88),
+  },
 ]);
 
 export const MA_AN = new Set(NHOM_AN.flatMap((n) => n.ma));

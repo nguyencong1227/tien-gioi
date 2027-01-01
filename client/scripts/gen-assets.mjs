@@ -13811,6 +13811,8 @@ function buildAtlas() {
     ["tran_mon_thach_tuong", "thach_quy"],
     ["boi_son_quy", "thach_quy"],
     ["liet_khong_ung", "phong_nha"],
+    ["tieu_han_giao", "thanh_xa"],
+    ["thanh_lan_giao", "hac_giao"],
     ["ngu_nhan_thong_linh", "yeu_vuong"],
     ["tran_uyen_giao", "hac_giao"],
     ["hai_ca_ngu_co", "yeu_vuong"],
@@ -14115,7 +14117,20 @@ function buildAtlas() {
  * Xếp (shelf packing) các khung vào MỘT atlas rộng `W`, cao vừa đủ (làm tròn 16, không vượt `MAX_H`) và trả PNG + JSON kiểu Phaser.
  * `entries`: `{ name, surf }` (khung thật) hoặc `{ name, alias }` (BÍ DANH: chép toạ độ khung `alias` ĐÃ xếp trước đó, không tốn điểm ảnh).
  */
-function packAtlas(entries, { W, MAX_H, image }) {
+/** Ô nhỏ nhất chứa mọi điểm có hình của `surf`. */
+function oCoHinh(surf) {
+  let [x0, y0, x1, y1] = [surf.w, surf.h, 0, 0];
+  for (let y = 0; y < surf.h; y++)
+    for (let x = 0; x < surf.w; x++) {
+      if (surf.data[(y * surf.w + x) * 4 + 3] === 0) continue;
+      [x0, y0] = [Math.min(x0, x), Math.min(y0, y)];
+      [x1, y1] = [Math.max(x1, x + 1), Math.max(y1, y + 1)];
+    }
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
+/** `catLe`: chỉ chép phần có hình của mỗi khung (`trimmed`); Phaser vẫn giữ cỡ sprite và điểm neo theo khung gốc. */
+function packAtlas(entries, { W, MAX_H, image, catLe = false }) {
   const pad = 2;
   const frames = {};
   const placed = [];
@@ -14128,26 +14143,36 @@ function packAtlas(entries, { W, MAX_H, image }) {
       frames[name] = JSON.parse(JSON.stringify(frames[alias]));
       continue;
     }
-    if (cx + surf.w + pad > W) {
+    const o = catLe ? oCoHinh(surf) : { x: 0, y: 0, w: surf.w, h: surf.h };
+    if (cx + o.w + pad > W) {
       cx = 2;
       cy += rowH + pad;
       rowH = 0;
     }
-    placed.push({ surf, x: cx, y: cy });
+    placed.push({ surf, o, x: cx, y: cy });
     frames[name] = {
-      frame: { x: cx, y: cy, w: surf.w, h: surf.h },
+      frame: { x: cx, y: cy, w: o.w, h: o.h },
       rotated: false,
-      trimmed: false,
-      spriteSourceSize: { x: 0, y: 0, w: surf.w, h: surf.h },
+      trimmed: catLe,
+      spriteSourceSize: { ...o },
       sourceSize: { w: surf.w, h: surf.h },
     };
-    cx += surf.w + pad;
-    rowH = Math.max(rowH, surf.h);
+    cx += o.w + pad;
+    rowH = Math.max(rowH, o.h);
   }
   const H = Math.ceil((cy + rowH + pad) / 16) * 16;
   if (H > MAX_H) throw new Error(`Atlas ${image} cao ${H}px vượt trần ${MAX_H}px`);
   const atlas = new Surface(W, H);
-  for (const p of placed) atlas.blit(p.surf, p.x, p.y);
+  for (const { surf, o, x, y } of placed) {
+    if (!catLe) {
+      atlas.blit(surf, x, y);
+      continue;
+    }
+    for (let r = 0; r < o.h; r++) {
+      const tu = ((o.y + r) * surf.w + o.x) * 4;
+      atlas.data.set(surf.data.subarray(tu, tu + o.w * 4), ((y + r) * W + x) * 4);
+    }
+  }
   const json =
     JSON.stringify(
       {
@@ -14173,7 +14198,7 @@ function packAtlas(entries, { W, MAX_H, image }) {
  * `-atk-0` ...): chưa tải gói thì client dùng khung bí danh (hình mượn), tải xong thì đổi sang khung này (`client/src/gfx/atlas-overlay.ts`, bảng `MONSTER_ATLAS_PACKS`: danh sách loài
  * ở đây PHẢI khớp `kinds` ở đó, test `atlas-hoa-than.test.ts` canh). Mỗi loài ĐỦ MƯỜI khung (`mon-<loài>` là bí danh của `-0`, không tốn điểm ảnh).
  * `atlas:hoa_than` = Lang Hoang + Uy Vân Kinh; `atlas:luyen_hu` = Triều Khư (chương 7; U Hồn Điện sẽ có gói thứ ba).
- * `ve` (tuỳ chọn): hàm vẽ khung riêng của gói `(loài, hậu tố khung) -> Surface`.
+ * `ve` (tuỳ chọn): hàm vẽ khung riêng của gói `(loài, hậu tố khung) -> Surface`. `catLe`: bỏ lề trong suốt (gói không được gỡ nên mỗi hàng thừa đều cộng vào bộ nhớ hình của mọi bản đồ).
  */
 const MONSTER_PACKS = [
   {
@@ -14249,8 +14274,12 @@ const MONSTER_PACKS = [
     ],
   },
   // Hàn Giao Lĩnh (#3478): khung lấy từ bản nhiều khung đã duyệt (`quai-khung/khung-tinh.mjs`); tách quái thường / trùm vì gộp lại chạm trần 1024 px cao
-  { dir: "atlas-han_giao", W: 1024, monsters: HAN_GIAO_THUONG, ve: veKhungTinh },
-  { dir: "atlas-han_giao_trum", W: 1024, monsters: HAN_GIAO_TRUM, ve: veKhungTinh },
+  { dir: "atlas-han_giao", W: 1024, monsters: HAN_GIAO_THUONG, ve: veKhungTinh, catLe: true },
+  { dir: "atlas-han_giao_trum", W: 1024, monsters: HAN_GIAO_TRUM, ve: veKhungTinh, catLe: true },
+  // Chỉ bậc Thấp (#3720): khung tĩnh của năm bản đồ yêu tộc thay hình mượn hổ / sói
+  ...JSON.parse(
+    fs.readFileSync(new URL("../src/gfx/mon-low-packs.json", import.meta.url), "utf8"),
+  ).map((p) => ({ dir: `atlas-${p.name}`, monsters: p.kinds, ve: veKhungTinh, catLe: true })),
 ];
 
 /** Khung tĩnh lấy từ bản nhiều khung, đổi sang `Surface` của tệp này. */
@@ -14264,7 +14293,7 @@ function buildMonsterPacks() {
     MONSTER_POSES.includes(hauTo)
       ? drawMonsterPose(id, hauTo)
       : drawMonsterFrameGame(id, Number(hauTo));
-  for (const { dir, monsters, W = 640, ve = veGoc } of MONSTER_PACKS) {
+  for (const { dir, monsters, W = 640, ve = veGoc, catLe } of MONSTER_PACKS) {
     const entries = [];
     for (const mId of monsters) {
       entries.push({ name: `mon-${mId}-0`, surf: ve(mId, "0") });
@@ -14273,7 +14302,7 @@ function buildMonsterPacks() {
       for (const pose of MONSTER_POSES)
         entries.push({ name: `mon-${mId}-${pose}`, surf: ve(mId, pose) });
     }
-    const { png, json } = packAtlas(entries, { W, MAX_H: 1024, image: "atlas.png" });
+    const { png, json } = packAtlas(entries, { W, MAX_H: 1024, image: "atlas.png", catLe });
     const outDir = fileURLToPath(new URL(`../public/packs/${dir}`, import.meta.url));
     fs.mkdirSync(outDir, { recursive: true });
     fs.writeFileSync(path.join(outDir, "atlas.png"), png);

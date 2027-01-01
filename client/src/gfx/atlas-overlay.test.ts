@@ -19,6 +19,7 @@ import {
   packOfKind,
   packsOfMap,
   registerMonsterAnimations,
+  releaseMonsterAtlas,
   type AnimsLike,
   type AtlasLoaderScene,
 } from "./atlas-overlay";
@@ -79,10 +80,11 @@ describe("nhiều gói atlas quái (mỗi chương một gói): Hóa Thần + Lu
   it("mỗi loài thuộc ĐÚNG MỘT gói; mọi loài / bản đồ của MỌI gói là quái / bản đồ có thật", () => {
     const all = MONSTER_ATLAS_PACKS.flatMap((p) => p.kinds);
     expect(new Set(all).size, "loài trùng giữa hai gói").toBe(all.length);
+    const choDuLieu = ["tieu_han_giao", "thanh_lan_giao"];
     for (const pack of MONSTER_ATLAS_PACKS) {
       for (const k of pack.kinds) {
-        // hình có trước dữ liệu (#3478) thì được, miễn gói chưa gắn bản đồ nào
-        if (pack.maps.length > 0) expect(MONSTER_BY_ID[k], `quái ${k}`).toBeDefined();
+        // hình có trước dữ liệu thì phải ghi tên ở đây (mục 132); có dữ liệu rồi thì gỡ
+        expect(MONSTER_BY_ID[k] === undefined, `quái ${k}`).toBe(choDuLieu.includes(k));
         expect(packOfKind(k), k).toBe(pack);
       }
       for (const id of pack.maps) expect(getMap(id), `bản đồ ${id}`).toBeDefined();
@@ -196,8 +198,8 @@ describe("nhiều gói atlas quái (mỗi chương một gói): Hóa Thần + Lu
       expect(packsOfMap(id)).not.toContain(DO_KIEP_PACK);
   });
 
-  it("Hàn Giao Lĩnh (#3478) có HAI gói: năm quái thường và năm trùm; chưa đăng ký bản đồ thì chưa bản đồ nào xin gói, đăng ký rồi thì phải xin cả hai", () => {
-    expect(HAN_GIAO_PACK.kinds).toHaveLength(5);
+  it("Hàn Giao Lĩnh (#3478) có HAI gói: bảy quái thường và năm trùm; chưa đăng ký bản đồ thì chưa bản đồ nào xin gói, đăng ký rồi thì phải xin cả hai", () => {
+    expect(HAN_GIAO_PACK.kinds).toHaveLength(7);
     expect(HAN_GIAO_TRUM_PACK.kinds).toHaveLength(5);
     expect(packOfKind("liet_khong_ung")).toBe(HAN_GIAO_PACK);
     expect(packOfKind("giao_thu_mo")).toBe(HAN_GIAO_TRUM_PACK);
@@ -453,5 +455,27 @@ describe("registerMonsterAnimations (gói Hóa Thần): dựng lại hoạt ản
     expect(keys).not.toContain(dieKey);
     expect(a.log).not.toContain(`remove ${dieKey}`);
     expect(keys).toContain(`mon-${lack}-move`);
+  });
+
+  it("releaseMonsterAtlas: hoạt ảnh về khung của atlas chính TRƯỚC khi gỡ texture; chỉ gỡ texture của gói; gọi lại thì không làm gì", () => {
+    const a = fakeAnims(oldKeys);
+    const all = HOA_THAN_KINDS.flatMap((k) => framesOf(k));
+    const t = fakeTextures({ [MAIN]: all, [HOA_THAN_ATLAS_KEY]: all, [LUYEN_HU_PACK.key]: ["x"] });
+    const tex = {
+      ...t,
+      remove: (k: string) => {
+        a.log.push(`texture ${k}`);
+        return t.remove(k);
+      },
+    };
+    expect(releaseMonsterAtlas({ textures: tex, anims: a.anims }, HOA_THAN_PACK, MAIN)).toBe(true);
+    expect(a.log.at(-1)).toBe(`texture ${HOA_THAN_ATLAS_KEY}`);
+    expect(a.created.map((c) => c.key).sort()).toEqual([...oldKeys].sort());
+    for (const c of a.created) for (const fr of c.frames) expect(fr.key).toBe(MAIN);
+    expect(t.exists(HOA_THAN_ATLAS_KEY)).toBe(false);
+    expect(t.exists(MAIN) && t.exists(LUYEN_HU_PACK.key)).toBe(true);
+    const n = a.log.length;
+    expect(releaseMonsterAtlas({ textures: tex, anims: a.anims }, HOA_THAN_PACK, MAIN)).toBe(false);
+    expect(a.log.length).toBe(n);
   });
 });

@@ -4,13 +4,17 @@ import { CROWD_MAX_FACTOR, crowdFactor } from "./crowd";
 import {
   adoptTiledMaps,
   GameMap,
+  getMap,
   MAP_BY_ID,
   MAPS,
+  MO_RONG_BAN_DO,
+  PROCEDURAL_MAPS,
   T,
   TILE,
   type MapDef,
   type OuterZoneDef,
 } from "./map";
+import { bakeTiledMap } from "./tiled-bake";
 
 const co = (w: number): Uint8Array =>
   Uint8Array.from({ length: w * w }, (_, i) =>
@@ -116,6 +120,72 @@ describe("nhận tệp Tiled", () => {
     adoptTiledMaps({ lac_ha: JSON.parse(readFileSync(file, "utf8")) });
     expect(MAP_BY_ID.lac_ha).toMatchObject(them);
     expect(MAP_BY_ID.lac_ha!.tiles).toBeDefined();
+  });
+
+  it("phần mở rộng của Lạc Hà chỉ gắn khi tệp lớn hơn bản 96 x 96, và qua bộ kiểm của `GameMap`", () => {
+    const goc = PROCEDURAL_MAPS.find((d) => d.id === "lac_ha")!;
+    const nhan = (w: number) => {
+      const sua = MAPS as MapDef[];
+      sua[sua.findIndex((d) => d.id === "lac_ha")] = goc;
+      adoptTiledMaps({ lac_ha: bakeTiledMap(new GameMap({ ...goc, w, h: w, tiles: co(w) })) });
+      return getMap("lac_ha")!;
+    };
+    const nho = nhan(96);
+    expect([nho.def.core, nho.outerZones, nho.waypoints]).toEqual([undefined, [], []]);
+    const to = nhan(160);
+    expect(to.def).toMatchObject(MO_RONG_BAN_DO.lac_ha!);
+    expect(to.waypoints).toHaveLength(6);
+    // đất mới không đông hơn phần cũ, không có loài nào ngoài ba loài quen của Lạc Hà
+    const con = to.outerZones.reduce((n, z) => n + z.count, 0);
+    const cu = Object.values(nho.monsterCap).reduce((a, b) => a + b, 0);
+    expect(con / (160 * 160 - 96 * 96)).toBeLessThan(cu / (96 * 96));
+    for (const z of to.outerZones) expect(["tho", "lang", "ho"]).toContain(z.monster);
+    // Hắc Hổ bậc Trúc Cơ: chỉ ở Đồi Đá phía đông nam, không ở hai khu Luyện Khí giữa phía tây
+    const ho = to.outerZones.filter((z) => z.monster === "ho");
+    expect(ho.map((z) => [z.count, z.x > 96 * TILE])).toEqual([[6, true]]);
+    // điểm dịch chuyển nhà nằm trong trấn, năm điểm kia ở đất mới
+    expect(to.waypoints.map((p) => to.inCore(p.x, p.y))).toEqual([true, false, false, false, false, false]); // prettier-ignore
+  });
+});
+
+describe.each([
+  ["hac_phong", ["lang", "ho"]],
+  ["am_suong", ["suong_ho", "thach_quy", "doc_thiem"]],
+] as const)("phần mở rộng của %s (mục 144)", (id, loai) => {
+  const goc = PROCEDURAL_MAPS.find((d) => d.id === id)!;
+  const nhan = (w: number, h: number) => {
+    const sua = MAPS as MapDef[];
+    sua[sua.findIndex((d) => d.id === id)] = goc;
+    const tiles = new Uint8Array(w * h).fill(T.Grass);
+    adoptTiledMaps({ [id]: bakeTiledMap(new GameMap({ ...goc, w, h, tiles })) });
+    return getMap(id)!;
+  };
+
+  it("cỡ cũ thì không gắn gì; cỡ 192 x 168 thì gắn đủ và qua bộ kiểm của `GameMap`", () => {
+    const nho = nhan(goc.w, goc.h);
+    expect([nho.def.core, nho.outerZones, nho.waypoints]).toEqual([undefined, [], []]);
+    const to = nhan(192, 168);
+    expect(to.def).toMatchObject(MO_RONG_BAN_DO[id]!);
+    expect(to.def.core).toEqual({ x: 0, y: 0, w: goc.w, h: goc.h });
+    expect(to.waypoints.map((p) => to.inCore(p.x, p.y))).toEqual([true, false, false, false, false, false]); // prettier-ignore
+  });
+
+  it("chỉ loài quen của bản đồ; năm khu, mật độ chung thưa hơn phần cũ, không khu nào đông hơn khu đông nhất của Lạc Hà", () => {
+    const { core, outerZones } = MO_RONG_BAN_DO[id]!;
+    const cu = Object.values(goc.monsterCap!).reduce((a, b) => a + b, 0) / (core!.w * core!.h);
+    const khu = new Map<string, number>();
+    for (const z of outerZones!) {
+      expect(loai).toContain(z.monster);
+      const k = [z.x, z.y, z.w, z.h].join();
+      khu.set(k, (khu.get(k) ?? 0) + z.count);
+    }
+    expect(khu.size).toBe(5);
+    const tong = [...khu.values()].reduce((a, b) => a + b, 0);
+    expect(tong / (192 * 168 - core!.w * core!.h)).toBeLessThan(cu);
+    for (const [k, n] of khu) {
+      const [, , w, h] = k.split(",").map(Number) as [number, number, number, number];
+      expect(n / ((Math.PI * w * h) / 4 / TILE ** 2), k).toBeLessThan(1.53 * cu); // Vườn Đào của Lạc Hà: 1,52 lần mật độ phần cũ
+    }
   });
 });
 

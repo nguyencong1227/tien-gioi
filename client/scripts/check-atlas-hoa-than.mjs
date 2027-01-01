@@ -14,6 +14,8 @@
  *   3. không có gói (manifest 404): quái giữ khung BÍ DANH ở atlas chính (hiện đủ, không ô trống), không texture gói;
  *   4. tệp gói lỗi (atlas.png 404): như ca 3, không treo;
  *   5. gói về MUỘN (máy chủ giữ atlas.png): quái hiện bằng khung bí danh TRƯỚC, thả phản hồi thì sprite đổi sang khung riêng và hoạt ảnh phát lại từ khung riêng.
+ *   6. gỡ theo bản đồ: sang bản đồ dùng chung gói thì giữ, sang bản đồ không cần thì texture mất và hoạt ảnh về atlas chính, quái thuộc gói sinh sau đó xin lại được; rời bản đồ lúc gói
+ *      còn đang tải thì gói không nằm lại, quay về vẫn tải được.
  * `--shots <thư mục>`: lưu ảnh ba quái (Thiên Lang Vương, Lang Vương, Hàn Lang) ở ca 1 và ảnh Lang Vương bằng khung bí danh ở ca 3, để so trước / sau.
  * Chờ THEO ĐIỀU KIỆN (không `sleep` cố định): máy chủ giả ghi lại từng yêu cầu để biết khi nào client đã thử xong. Hồ sơ Chrome được xoá (Service Worker, Cache Storage, bộ nhớ đệm HTTP)
  * trước MỖI ca vì Service Worker lưu tệp gói có `?v=` kiểu cache-first (ca sau sẽ lấy bản đã lưu của ca trước). `--slow-frame <ms>` (hoặc `TG_SLOW_FRAME_MS`): giả lập runner khung chậm.
@@ -277,7 +279,7 @@ async function main() {
         url: `http://127.0.0.1:${HTTP_PORT}/?dungeon=mock&debug=1&map=${mapId}`,
       });
       const ready = await untilJs(
-        `Boolean(!window.__isOldPage && window.__scene && window.__ui && window.__craftData && !document.getElementById("ui")?.hidden)`,
+        `Boolean(!window.__isOldPage && window.__scene?.me?.() && window.__ui && window.__craftData && !document.getElementById("ui")?.hidden)`,
         45000,
       );
       if (!ready) return false;
@@ -340,11 +342,11 @@ async function main() {
     };
     /**
      * Chờ các sprite `ids` ỔN ĐỊNH: đã có hoạt ảnh đang phát và đang hiện. Sprite vừa tạo (`monsters.has`) chưa chắc đã qua lần cập nhật đầu (khung chậm: `visible` còn false, chưa có
-     * hoạt ảnh) nên đo ngay sẽ đỏ giả (ma trận `--slow-frame 25`: 3 / 3 lượt đỏ ở chỗ này trước khi thêm hàm chờ này).
+     * hoạt ảnh) nên đo ngay sẽ đỏ giả. Gói vừa về thì texture đổi ngay, còn hoạt ảnh mới phát ở lần cập nhật kế (quái xa cập nhật thưa): chờ cả hai cùng một texture. Trước khi có hàm này từng đỏ giả (ma trận `--slow-frame 25`: 3 / 3 lượt đỏ ở chỗ này trước khi thêm hàm chờ này).
      */
     const settled = (ids) =>
       untilJs(
-        `(() => { const m = window.__scene.monsters; return ${JSON.stringify(ids)}.every((k) => { const e = m.get(k); return Boolean(e && e.sprite.visible && e.sprite.alpha > 0 && e.root.visible && e.sprite.anims.currentAnim); }); })()`,
+        `(() => { const m = window.__scene.monsters; return ${JSON.stringify(ids)}.every((k) => { const e = m.get(k); return Boolean(e && e.sprite.visible && e.sprite.alpha > 0 && e.root.visible && e.sprite.anims.currentAnim && e.sprite.anims.currentAnim.frames[0].textureKey === e.sprite.texture.key); }); })()`,
       );
     const packTex = () => evalJs(`window.__scene.textures.exists(${JSON.stringify(POOL_KEY)})`);
     const animTex = (key) =>
@@ -368,8 +370,12 @@ async function main() {
         `hai tệp gói tải bằng URL có băm (${state.packReqs.length} yêu cầu tới máy chủ)`,
       );
       check(
-        (await animTex("mon-lang_vuong-move")) === POOL_KEY &&
-          (await animTex("mon-thien_lang_vuong-die")) === POOL_KEY,
+        // texture có mặt TRƯỚC lúc bộ nạp báo xong và dựng lại hoạt ảnh: chờ, không đọc ngay
+        await untilTrue(
+          async () =>
+            (await animTex("mon-lang_vuong-move")) === POOL_KEY &&
+            (await animTex("mon-thien_lang_vuong-die")) === POOL_KEY,
+        ),
         "hoạt ảnh của loài trong gói đã dựng lại từ khung RIÊNG (đi, gục)",
       );
       check(
@@ -416,6 +422,76 @@ async function main() {
         `không có lỗi chưa bắt trong trang (${pageErrors.join(" | ")})`,
       );
     }
+
+    // ---- 6. gỡ gói theo bản đồ (bộ nhớ hình không cộng dồn mọi bản đồ đã qua) ----
+    console.log("\n=== 6. đổi bản đồ: gỡ gói không còn cần ===");
+    /** Sang bản đồ `id` bằng đúng `changeMap` của game; phòng mới chưa có quái. */
+    const sangBanDo = (id) =>
+      evalJs(
+        `(() => { const sc = window.__scene; sc.state.monsters.clear(); sc.changeMap(sc.room, window.__getMap(${JSON.stringify(id)})); return 1; })()`,
+      );
+    if (!(await loadPage("lang_hoang", "ok"))) {
+      check(false, "cảnh không sẵn sàng");
+    } else {
+      await untilTrue(packTex);
+      await spawn("g1", "lang_vuong", 80);
+      await untilJs(`window.__scene.monsters.has("g1")`);
+      await settled(["g1"]);
+      await evalJs("window.__scene.releaseMonsterPacks()");
+      check(await packTex(), "bản đồ còn khai gói: không gỡ");
+      await sangBanDo("uy_van");
+      await frames(5);
+      check(await packTex(), "sang Uy Vân Kinh (dùng chung gói): giữ nguyên texture");
+      await sangBanDo("am_suong");
+      check((await packTex()) === false, "sang Âm Sương: texture gói đã gỡ");
+      check(
+        (await animTex("mon-lang_vuong-move")) === "atlas" &&
+          (await animTex("mon-thien_lang_vuong-die")) === "atlas",
+        "hoạt ảnh các loài trong gói trỏ về atlas chính, không còn trỏ vào texture đã gỡ",
+      );
+      await frames(20);
+      await spawn("g2", "lang_vuong", -80);
+      check(
+        await untilJs(
+          `(() => { const e = window.__scene.monsters.get("g2"); const a = e && e.sprite.anims.currentAnim; return Boolean(a && e.sprite.texture.key === ${JSON.stringify(POOL_KEY)} && a.frames[0].textureKey === ${JSON.stringify(POOL_KEY)}); })()`,
+        ),
+        "quái thuộc gói sinh ở bản đồ khác: xin lại gói và dùng khung riêng",
+      );
+      await evalJs("window.__scene.releaseMonsterPacks()");
+      check(await packTex(), "đang có quái thuộc gói: không gỡ");
+    }
+    // gói chỉ của bậc Thấp (#3720): cùng đường gỡ; trang này chạy bậc Thấp
+    if (!(await loadPage("linh_vien_son", "ok"))) {
+      check(false, "cảnh không sẵn sàng");
+    } else {
+      const THAP = "atlas-thap_linh_vien_son";
+      const coThap = () => evalJs(`window.__scene.textures.exists("${THAP}")`);
+      check(await untilTrue(coThap), "Linh Viên Sơn ở bậc Thấp: xin gói khung tĩnh");
+      await spawn("v1", "vien_tinh_anh", 60);
+      check(
+        await untilJs(
+          `(() => { const e = window.__scene.monsters.get("v1"); return Boolean(e && e.sprite.texture.key === "${THAP}" && !e.sprite.isTinted); })()`,
+        ),
+        "Kim Cương Viên vẽ bằng hình của chính nó, không nhuộm",
+      );
+      await sangBanDo("am_suong");
+      check(
+        (await coThap()) === false && (await animTex("mon-vien_tinh_anh-move")) === "atlas",
+        "sang Âm Sương: gói bậc Thấp đã gỡ, hoạt ảnh về atlas chính",
+      );
+    }
+    if (!(await loadPage("lang_hoang", "slow"))) {
+      check(false, "cảnh không sẵn sàng");
+    } else {
+      check(await untilTrue(() => Boolean(state.held)), "gói đang tải dở");
+      await sangBanDo("am_suong");
+      releaseSlow();
+      await frames(40);
+      check((await packTex()) === false, "gói về sau khi đã rời bản đồ: không nằm lại");
+      await sangBanDo("lang_hoang");
+      check(await untilTrue(packTex), "quay lại: gói tải được");
+    }
+    check(pageErrors.length === 0, `không lỗi trang khi đổi bản đồ (${pageErrors.join(" | ")})`);
 
     // ---- 1b. bản đồ Uy Vân Kinh: sáu quái + hai trùm Huyết Sát ----
     console.log("\n=== 1b. bản đồ Uy Vân Kinh, gói tải OK ===");

@@ -408,7 +408,9 @@ const VE = {
       for (let i = 0; i < 20; i++) {
         const g = -PI * (0.04 + 0.92 * bam(i, 529));
         const l = l0 * (0.45 + 0.7 * bam(i, 530));
-        const [a, b] = [m + Math.cos(g) * l, DAT - 3 + Math.sin(g) * l * 1.3 + (p.da - 2) * 4];
+        // bên phải chỉ còn 11 cột tới mép khung: ép tầm văng lại để mảnh đá không bị cắt thẳng
+        const ep = Math.cos(g) > 0 ? Math.min(1, 7 / l0) : 1;
+        const [a, b] = [m + Math.cos(g) * l * ep, DAT - 3 + Math.sin(g) * l * 1.3 + (p.da - 2) * 4];
         const to = p.da === 4 ? 2 : 2 + (i % 3);
         if (b > DAT - 1 || a < (p.da === 2 ? 56 : 62) || (p.da === 4 && i % 2)) continue;
         for (let q = 0; q < to; q++)
@@ -420,7 +422,7 @@ const VE = {
               i % 5 === 0 ? REU[3 - q] : DAT_DA[Math.max(0, 4 - q - (e > 1 ? 1 : 0))],
             );
       }
-      buiDat(v, m, 15, [0, 0, 7, 8, 4][p.da], [0, 0, 0.9, 0.65, 0.35][p.da], k);
+      buiDat(v, m - 2, 9, [0, 0, 7, 8, 4][p.da], [0, 0, 0.9, 0.65, 0.35][p.da], k);
     }
 
     if (p.chan_) {

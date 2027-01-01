@@ -678,7 +678,7 @@ Cuối lượt chạy, `soak:map` in sẵn **bảng Markdown** có thể dán th
 
 ## 14. Cờ tính năng (feature flags)
 
-Nhiều tính năng **mặc định TẮT**, bật bằng biến môi trường nhận giá trị `on` / `1` / `true` / `yes` — **mọi giá trị khác (kể cả gõ nhầm) coi là TẮT, không bao giờ bật ngầm**. **Bật bất kỳ cờ nào trên bản chạy thật đều cần sự đồng ý riêng của người dùng.** Đổi cờ phải khởi động lại máy chủ. Bảng dưới đọc từ `server/src/systems/*-config.ts` (mặc định & giá trị nhận tra từng tệp, KHÔNG suy từ tên cờ).
+Nhiều tính năng **mặc định TẮT**, bật bằng biến môi trường nhận giá trị `on` / `1` / `true` / `yes` — **mọi giá trị khác (kể cả gõ nhầm) coi là TẮT, không bao giờ bật ngầm**. **Bật bất kỳ cờ nào trên bản chạy thật đều cần sự đồng ý riêng của người dùng.** Đổi cờ phải khởi động lại máy chủ. Riêng `DOAT_XA`, `DONG_PHU`, `LINH_THU`, `TRAN_PHAP` và `THO_NGUYEN` nhận thêm `gm` (mục 145): chỉ tài khoản trong `GM_ACCOUNTS` dùng được, người thường chơi y như khi cờ tắt; GM dùng tính năng đó thì nhân vật được tự chụp và đánh dấu đã dùng GM như khi dùng lệnh `/gm`. Linh thú của GM đang đi theo thì người khác vẫn nhìn thấy, nhưng không có tác dụng gì lên họ; trứng chỉ rơi / mua được sau khi nhân vật GM đã được đánh dấu. Trận pháp của GM người khác vẫn thấy vẽ trên đất, nhưng chỉ cộng cho chính GM (không cho đồng đội, đồng môn) và khốn trận chỉ làm chậm quái riêng của GM (quái `/gm spawn`), không làm chậm quái chung. `THO_NGUYEN=gm` chạy như `show` cho riêng tài khoản GM: tuổi chỉ trôi khi nhân vật GM đã được đánh dấu (dùng một lệnh `/gm` bất kỳ), trả về bản chụp thì tuổi và tóc về như cũ; tóc bạc của GM người khác vẫn thấy, không có tác dụng gì. Bảng dưới đọc từ `server/src/systems/*-config.ts` (mặc định & giá trị nhận tra từng tệp, KHÔNG suy từ tên cờ).
 
 | Cờ | Mục | Mặc định | Ý nghĩa | Phụ thuộc / lưu ý |
 | --- | --- | --- | --- | --- |
@@ -688,6 +688,7 @@ Nhiều tính năng **mặc định TẮT**, bật bằng biến môi trường 
 | `DONG_PHU` | 121 B3 | TẮT | Động phủ trồng linh dược | Bảng linh dược rỗng → coi tắt |
 | `LINH_THU` | 121 B4 | TẮT | Linh thú (ấp trứng / nuôi lớn) | **Cần `DONG_PHU`** mới có thức ăn; bảng loài rỗng → coi tắt |
 | `TRAN_PHAP` | 121 B5 | TẮT | Trận pháp đặt ở hoang | Bảng trận rỗng → coi tắt |
+| `NGU_KIEM` | 138.2 | TẮT | Ngự kiếm (bay) từ Nguyên Anh; nhận `on` / `gm` | Chưa xong, chưa được bật ở bản thật |
 | `WORLD_BOSS` | M9.4 | TẮT | Trùm thế giới theo giờ | Lịch `WORLD_BOSS_SCHEDULE` rỗng → bật cũng không chạy |
 | `AMBUSH` | 52 | TẮT | Gặp chặn đường ở hoang | Họ `AMBUSH_BOTS`, `AMBUSH_MIN_POTIONS` |
 | `BOSS_MOVES` | 42 | TẮT | Bộ chiêu nhiều chiêu cho trùm | Bản chạy thật ĐÃ bật (`BOSS_MOVES=on`) |
@@ -706,3 +707,12 @@ Mọi cờ đều in **một dòng log lúc khởi động khi BẬT** và **c�
 - **Gõ nhầm giá trị:** log ra `[CẢNH BÁO] <CỜ>='<giá trị>' không hợp lệ (dùng on hoặc off): đang TẮT.` — cờ vẫn coi là TẮT. Chỉ `on` / `1` / `true` / `yes` mới bật.
 - **Bảng rỗng:** bật `DONG_PHU` / `LINH_THU` / `TRAN_PHAP` mà bảng dữ liệu trống thì log nói `<tên tính năng>: <CỜ>=on nhưng bảng dữ liệu RỖNG: không chạy`.
 - Vẫn nên **thử tính năng trực tiếp trong game** (kỳ ngộ / đoạt xá / thế cục / động phủ / linh thú / trận pháp) để xác nhận cuối cùng.
+
+## 15. Quyền GM để thử game (`GM_ACCOUNTS`, `QUYET_DINH_M3.md` mục 141, 145)
+
+- **Bật:** đặt `GM_ACCOUNTS` trong `.env.production` là **ID tài khoản** (không phải đạo hiệu), cách nhau dấu phẩy, rồi khởi động lại dịch vụ game. Để trống = TẮT. Chỉ có tác dụng khi `AUTH_MODE=account`. Không chép giá trị vào log, issue, PR hay tài liệu.
+- **Xác nhận:** `./prod.sh logs game | grep GM_ACCOUNTS` ra dòng `[CẢNH BÁO] GM_ACCOUNTS đang BẬT: N tài khoản GM` (chỉ in số lượng). Dòng báo `AUTH_MODE không phải 'account'` nghĩa là không ai là GM.
+- **Dùng:** bảng nút GM (chip `GM` ở HUD) hoặc gõ `/gm ...` trong ô chat; danh sách lệnh là `GM_HELP` (`shared/src/gm.ts`). Mọi lệnh chỉ tác động lên chính nhân vật GM. Mỗi lệnh ghi một dòng nhật ký kiểm toán `gm.cmd`.
+- **Nhân vật GM bị cách ly:** đang nằm trong `GM_ACCOUNTS`, hoặc đã dùng một lệnh đổi nhân vật, thì không đưa được đồ, Linh thạch, tu vi hay thành tích sang người khác.
+- **Bản chụp:** trước lệnh đổi nhân vật đầu tiên, máy chủ tự chụp hồ sơ (một ô, không ghi đè). `/gm restore` trả về bản chụp và xoá dấu đã dùng GM.
+- **Tắt:** bỏ ID khỏi `GM_ACCOUNTS` rồi khởi động lại. Nhân vật đã dùng lệnh GM mà chưa trả về bản chụp thì **vẫn bị cách ly**, nên trả về bản chụp trước khi gỡ quyền (gỡ rồi thì không còn gọi được `/gm restore`).

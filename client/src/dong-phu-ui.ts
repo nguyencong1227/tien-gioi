@@ -37,6 +37,22 @@ export function herbName(herbId: string): string {
   return (def && ITEM_BY_ID[def.itemId]?.name) || "Linh dược";
 }
 
+/** Góc trên trái của bốn luống trong cảnh phòng 320x224 (px; khớp `BAY` ở `scripts/canh-quan/vung/dong-phu.mjs`, test canh). */
+const PLOT_XY = [
+  [48, 80],
+  [96, 80],
+  [48, 128],
+  [96, 128],
+] as const;
+const PLOT_PX = 32;
+
+/** Khung của `luong.png`: 0 luống trống, 1-4 đang mọc, 5-8 đã chín (thứ tự `LINH_DUOC`). Loài lạ vẽ như luống trống. */
+export function plotFrame(plot: DongPhuView["plots"][number] | undefined, now: number): number {
+  const kind = plot ? LINH_DUOC.findIndex((h) => h.id === plot.herbId) : -1;
+  if (!plot || kind < 0) return 0;
+  return 1 + kind + (plot.ripeAt > now ? 0 : LINH_DUOC.length);
+}
+
 /** Máy chủ của phòng hiện tại đã trả view (tức cờ `DONG_PHU` bật). */
 let live = false;
 
@@ -51,6 +67,9 @@ export class DongPhuPanel {
   private skew = 0;
   private button: HTMLButtonElement | null = null;
   private box: HTMLElement | null = null;
+  /** Phần cuộn được và cảnh phòng của lần mở này (cảnh giữ nguyên phần tử qua các lần vẽ lại để hình không nháy). */
+  private body: HTMLElement | null = null;
+  private scene: { root: HTMLElement; plots: HTMLElement[] } | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
 
   constructor(
@@ -103,7 +122,7 @@ export class DongPhuPanel {
     if (this.timer !== null) clearInterval(this.timer);
     this.timer = null;
     this.box?.remove();
-    this.box = null;
+    this.box = this.body = this.scene = null;
   }
 
   private make<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: string) {
@@ -130,6 +149,32 @@ export class DongPhuPanel {
     b.type = "button";
     b.onclick = () => void this.send(msg);
     return b;
+  }
+
+  /** Cảnh phòng nhìn từ trên, bốn luống đúng trạng thái. Chỉ để ngắm: chữ và nút bên dưới nêu đủ. */
+  private roomScene(view: DongPhuView, now: number): HTMLElement {
+    if (!this.scene) {
+      const root = this.make("div", "dong-phu-canh");
+      root.setAttribute("aria-hidden", "true");
+      const room = this.make("div", "dong-phu-phong");
+      const img = this.make("img", "");
+      img.src = "/assets/dong-phu/phong.png";
+      img.alt = "";
+      img.onerror = () => void (root.hidden = true); // thiếu hình: bảng chữ vẫn đủ dùng
+      const plots = PLOT_XY.map(([x, y]) => {
+        const n = this.make("i", "dong-phu-luong");
+        n.style.left = `${x}px`;
+        n.style.top = `${y}px`;
+        return n;
+      });
+      room.append(img, ...plots);
+      root.append(room);
+      this.scene = { root, plots };
+    }
+    this.scene.plots.forEach((n, i) => {
+      n.style.backgroundPosition = `${-PLOT_PX * plotFrame(view.plots[i], now)}px 0px`;
+    });
+    return this.scene.root;
   }
 
   private mountButton(): void {
@@ -167,13 +212,19 @@ export class DongPhuPanel {
         this.action("Mở động phủ", { op: "open" }),
       );
     } else {
-      body.append(this.make("p", "", `Còn thu được ${view.harvestLeft} luống hôm nay.`));
       const now = this.clock() + this.skew;
+      body.append(
+        this.roomScene(view, now),
+        this.make("p", "", `Còn thu được ${view.harvestLeft} luống hôm nay.`),
+      );
       view.plots.forEach((plot, i) => body.append(this.plotRow(i, plot, now)));
     }
     // Vẽ lại (nhịp đếm ngược) không được làm rơi focus bàn phím khỏi bảng
     const hadFocus = box.contains(this.doc.activeElement);
+    const scrolled = this.body?.scrollTop ?? 0;
     box.replaceChildren(head, body);
+    this.body = body;
+    body.scrollTop = scrolled; // cũng không được kéo người đang xem luống dưới về đầu bảng
     if (hadFocus) box.focus({ preventScroll: true });
   }
 

@@ -59,6 +59,7 @@ import {
   SECT_MSG,
   SOCIAL_MSG,
   FINAL_CHOICE_MSG,
+  FLY_MSG,
   roomNameOf,
   type ChatMsg,
   WAYPOINT_MSG,
@@ -68,6 +69,8 @@ import {
 export const EXPECTED_MESSAGE_TYPES = [
   // Di chuyển & chiến đấu
   "input",
+  FLY_MSG, // mục 138.2: cất / đáp ngự kiếm (cờ NGU_KIEM; máy chủ kiểm cảnh giới, chỗ đứng, giao chiến)
+  "gm", // lệnh GM (mục 141): người thường bị bỏ im
   "attack",
   "skill",
   "cast", // dùng chiêu thức ở ô L U I O (M7.2b)

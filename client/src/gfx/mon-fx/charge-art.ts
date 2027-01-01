@@ -1,0 +1,275 @@
+/**
+ * Đường LAO của quái (mục 139, mẫu VQ-09): bụi, gió, vết cào ghép từ bốn mảnh nhỏ nên nhẹ và co theo quãng lao thật. Phần THUẦN; cách xếp phải y hệt `xepLao` của bản vẽ đã duyệt
+ * (`scripts/vat-the/don-quai-2.mjs`, test canh). Máy chủ không gửi tin "bắt đầu lao": quái nhảy thẳng tới cuối đường rồi báo `mslash`, nên client lấy chỗ quái ĐANG HIỆN làm điểm xuất phát.
+ */
+import { PLAYER_RADIUS } from "@tien-gioi/shared";
+import type { MeleeArt } from "./mon-fx-art";
+
+export interface ChargePiece {
+  w: number;
+  h: number;
+  ax: number;
+  ay: number;
+  count: number;
+}
+export type PieceId =
+  "bui_to" | "bui_nho" | "gio" | "cao" | "vet" | "dap" | "luot" | "lua" | "ranh" | "nuoc" | "mui";
+export const CHARGE_PIECES: Readonly<Record<PieceId, ChargePiece>> = {
+  bui_to: { w: 32, h: 30, ax: 17, ay: 17, count: 8 },
+  bui_nho: { w: 20, h: 22, ax: 11, ay: 13, count: 8 },
+  gio: { w: 122, h: 42, ax: 119, ay: 21, count: 1 },
+  cao: { w: 26, h: 9, ax: 1, ay: 4, count: 1 },
+  // hổ vồ: vệt vuốt, chỗ đáp
+  vet: { w: 88, h: 48, ax: 83, ay: 34, count: 1 },
+  dap: { w: 43, h: 28, ax: 22, ay: 16, count: 4 },
+  // hồ lướt: nét chữ chi, lửa hồn
+  luot: { w: 93, h: 15, ax: 86, ay: 8, count: 1 },
+  lua: { w: 18, h: 31, ax: 9, ay: 23, count: 6 },
+  // mãng trườn: rãnh, nước bắn, mũi nước
+  ranh: { w: 40, h: 21, ax: 0, ay: 14, count: 1 },
+  nuoc: { w: 46, h: 28, ax: 23, ay: 23, count: 6 },
+  mui: { w: 53, h: 40, ax: 47, ay: 20, count: 1 },
+};
+/** Mảnh nặng hoặc phụ, bậc Thấp bỏ. */
+export const HIGH_ONLY: readonly PieceId[] = ["bui_to", "dap", "nuoc"];
+/** Quãng lao dài nhất của máy chủ (`CHARGE_LEN`, test canh) và quãng ngắn nhất còn đáng vẽ: dưới mức này là bước đánh gần. */
+export const CHARGE_MAX = 280;
+export const CHARGE_MIN = 60;
+/** Hết hình sau bấy nhiêu ms. */
+export const CHARGE_MS = 600;
+/** Nhiều nhất bấy nhiêu mảnh một lúc cho một đường lao. */
+export const CHARGE_PIECE_MAX = 32;
+
+export type ChargeStyle = "soi" | "ho" | "cao" | "man";
+export interface ChargeStyleDef {
+  kinds: readonly string[];
+  /** Hệ có màu riêng, theo thứ tự hàng khung trong các tờ `tinted` (và tờ táp của sói) */
+  elements: readonly string[];
+  /** Mảnh -> tên tệp tờ hình */
+  sheets: Readonly<Partial<Record<PieceId, string>>>;
+  tinted: readonly PieceId[];
+}
+const BUI = { bui_to: "vq-09-bui-to", bui_nho: "vq-09-bui-nho" };
+/** Kiểu lao của từng họ quái THƯỜNG (mục 139, #3779). Loài ghi tay vì gói client không có `behavior`; test đối chiếu với máy chủ. */
+export const CHARGE_STYLES: Readonly<Record<ChargeStyle, ChargeStyleDef>> = {
+  // Sói chạy thẳng: bụi, gió, vết cào
+  soi: {
+    kinds: ["lang", "da_lang", "han_lang", "huyet_nguyet_lang"],
+    elements: ["none", "thuy", "hoa"],
+    sheets: { ...BUI, gio: "vq-09-gio", cao: "vq-09-cao" },
+    tinted: ["gio"],
+  },
+  // Hổ vồ: bật lên rồi bổ xuống
+  ho: {
+    kinds: ["ho", "ho_au", "ho_van", "ho_liet_vuong", "bach_van_thieu_ho"],
+    elements: ["none", "kim"],
+    sheets: { ...BUI, vet: "lao-ho-vet", dap: "lao-ho-dap" },
+    tinted: ["vet"],
+  },
+  // Hồ lướt chữ chi, lửa hồn bùng sau lưng
+  cao: {
+    kinds: ["ngan_ho", "nhi_vi_linh_ho"],
+    elements: ["moc", "hoa"],
+    sheets: { luot: "lao-cao-luot", lua: "lao-cao-lua" },
+    tinted: ["luot", "lua"],
+  },
+  // Mãng trườn uốn sóng, nước bắn hai bên
+  man: {
+    kinds: ["thanh_lan_mang"],
+    elements: ["thuy"],
+    sheets: { ranh: "lao-man-ranh", nuoc: "lao-man-nuoc", mui: "lao-man-mui" },
+    tinted: ["nuoc", "mui"],
+  },
+};
+const STYLE_OF = new Map<string, ChargeStyle>();
+for (const [style, d] of Object.entries(CHARGE_STYLES))
+  for (const kind of d.kinds) STYLE_OF.set(kind, style as ChargeStyle);
+/** Kiểu lao của loài; `undefined` = chưa có hình lao. */
+export const chargeStyle = (kind: string | undefined): ChargeStyle | undefined =>
+  kind === undefined ? undefined : STYLE_OF.get(kind);
+/** Màu nhuộm bóng mờ theo hệ của loài. */
+export const GHOST_TINT: Readonly<Record<string, number>> = { none: 0xffb090, thuy: 0xa0d0ff, hoa: 0xffb060, kim: 0xffe0a0, moc: 0xc8f0a0 }; // prettier-ignore
+/** Hàm sói táp vào người TRÚNG cú lao: khuôn của tờ `vq-09`, neo là tâm người; bậc Thấp giữ ba khung. */
+export const BITE_ART: MeleeArt = { w: 62, h: 76, ax: 33, ay: 39, count: 7, ms: 55, still: 1 };
+export const BITE_ART_LOW: MeleeArt = { ...BITE_ART, pick: [0, 1, 5] };
+/** Máy chủ báo sát thương ngay sau cú lao: trễ hơn bấy nhiêu ms thì là đòn khác. */
+export const BITE_WAIT_MS = 120;
+/** Nửa bề rộng đường lao + bán kính người, như máy chủ xét (test canh). */
+export const CHARGE_REACH = 28 + PLAYER_RADIUS;
+
+/** Điểm (`px`, `py`) có nằm sát đường lao không. */
+export function onChargePath(p: ChargePath, px: number, py: number): boolean {
+  const [dx, dy, c, s] = [px - p.x, py - p.y, Math.cos(p.angle), Math.sin(p.angle)];
+  const t = Math.max(0, Math.min(p.len, dx * c + dy * s));
+  return Math.hypot(dx - t * c, dy - t * s) <= CHARGE_REACH + 4; // 4 px: số trên đường truyền đã làm tròn
+}
+
+export interface ChargePath {
+  x: number;
+  y: number;
+  angle: number;
+  len: number;
+}
+/**
+ * Đường lao từ chỗ quái đang hiện (`fx`, `fy`) tới chỗ máy chủ báo đòn (`x`, `y`, hướng `angle`); `null` khi chỉ là đòn gần, khi quái bị dời đi chỗ khác (không theo hướng đánh), hoặc số hỏng.
+ */
+export function chargePath(
+  fx: number,
+  fy: number,
+  x: number,
+  y: number,
+  angle: number,
+): ChargePath | null {
+  const [dx, dy] = [x - fx, y - fy];
+  const d = Math.hypot(dx, dy);
+  if (!Number.isFinite(d + angle) || d < CHARGE_MIN || d > CHARGE_MAX * 1.25) return null;
+  if ((dx * Math.cos(angle) + dy * Math.sin(angle)) / d < 0.9) return null;
+  const len = Math.min(d, CHARGE_MAX);
+  return { x: x - Math.cos(angle) * len, y: y - Math.sin(angle) * len, angle, len };
+}
+
+export interface PiecePlace {
+  id: PieceId;
+  frame: number;
+  /** So với điểm xuất phát, trục x dọc đường lao, trục y vuông góc */
+  x: number;
+  y: number;
+  alpha: number;
+  /** Số cột bên trái phải che: gió không thò ra sau vạch xuất phát */
+  crop: number;
+  /** Góc so với đường lao */
+  rot: number;
+  /** Luôn đứng thẳng trên màn hình dù lao hướng nào (bụi, lửa, nước) */
+  up: boolean;
+  /** Co theo chiều dài */
+  sx: number;
+  flip: boolean;
+}
+/** Băm tất định 0..1, cùng công thức với `bam` của bút vẽ. */
+function bam(a: number, b: number): number {
+  let h = (Math.imul(a, 73856093) ^ Math.imul(b, 19349663)) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 0x5bd1e995) >>> 0;
+  return ((h ^ (h >>> 15)) >>> 0) / 4294967296;
+}
+const kep = (t: number): number => Math.min(1, Math.max(0, t));
+/** Trơn bậc ba từ `a` tới `b`. */
+const em = (a: number, b: number, t: number): number => {
+  const u = kep((t - a) / (b - a));
+  return u * u * (3 - 2 * u);
+};
+/** Nghịch đảo của `em(0, 1, t)`: mảnh tại `x` sinh ra đúng lúc đầu sóng đi qua. */
+const nguoc = (v: number): number => 0.5 - Math.sin(Math.asin(1 - 2 * kep(v)) / 3);
+/** Đầu sóng tới cuối đường sau bấy nhiêu nhịp 50 ms. */
+const TOI = 3.2;
+const GIO_MO = [0.7, 1, 1, 1, 0.6, 0.35];
+/** Hồ: số đoạn chữ chi và độ lệch ngang. */
+const DOAN = 4;
+const LECH = 15;
+function chi(q: number): number {
+  const t = kep(q) * DOAN;
+  const i = Math.min(DOAN - 1, Math.floor(t));
+  const dinh = (j: number) => (j === 0 || j === DOAN ? 0 : j % 2 ? -LECH : LECH);
+  return dinh(i) + (dinh(i + 1) - dinh(i)) * (t - i);
+}
+/** Mãng: bề dài một khúc uốn, quanh 40 px, chia vừa khít quãng lao. */
+const nhipTruon = (len: number): number => len / Math.max(1, Math.round(len / 40));
+
+/** Độ lệch của THÂN quái khỏi đường thẳng ở chỗ `q` (0..1): `lift` lên trên màn hình, `side` vuông góc đường lao. Bóng mờ đi theo đây. */
+export function chargeBody(
+  style: ChargeStyle,
+  q: number,
+  len: number,
+): { lift: number; side: number } {
+  if (style === "ho") return { lift: 0.17 * len * Math.sin(Math.PI * kep(q)) ** 0.9, side: 0 };
+  if (style === "cao") return { lift: 0, side: chi(q) };
+  if (style === "man")
+    return { lift: 0, side: -9 * Math.sin((q * len * Math.PI) / nhipTruon(len)) };
+  return { lift: 0, side: 0 };
+}
+
+/** Các mảnh cần vẽ sau `ms`, từ dưới lên; `[]` khi đã hết. Khớp từng số với `xepLao` / `xepLaoHo` của bản vẽ (test canh). */
+export function chargePieces(ms: number, len: number, style: ChargeStyle = "soi"): PiecePlace[] {
+  const k = ms / 50;
+  const out: PiecePlace[] = [];
+  if (k >= CHARGE_MS / 50) return out;
+  const add = (id: PieceId, frame: number, x: number, y: number, o: Partial<PiecePlace> = {}) =>
+    out.push({ id, frame, x, y, alpha: 1, crop: 0, rot: 0, up: false, sx: 1, flip: false, ...o });
+  const head = em(0, TOI, k + 0.6) * len;
+  /** Số nhịp từ lúc đầu sóng đi qua `x` */
+  const age = (x: number) => k + 0.6 - TOI * nguoc(x / len);
+  const up = { up: true };
+  if (style === "ho") {
+    if (k < 8)
+      for (let i = 0; i < 5; i++)
+        add(i % 2 ? "bui_to" : "bui_nho", Math.floor(k), -6 + i * 7, 6 + bam(i, 3) * 8 - 4, up);
+    const t = k - TOI + 0.9;
+    if (t >= 0) {
+      if (t < 8)
+        for (let i = 0; i < 6; i++)
+          add(i % 2 ? "bui_nho" : "bui_to", Math.floor(t), len - 26 + i * 7, 7 + bam(i, 4) * 10 - 5, up); // prettier-ignore
+      if (t < 6)
+        add("dap", Math.min(3, Math.floor(t / 1.5)), len - 8, 4, { alpha: t < 5 ? 1 : 0.5 });
+    }
+    if (k >= 2 && k < 7) {
+      const con = 1 - em(2, 3.8, k);
+      const alpha = [0.75, 1, 0.9, 0.6, 0.3][Math.floor(k) - 2]!;
+      add("vet", 0, len - 4 - 26 * con, -4 - 10 * con, { alpha });
+    }
+  } else if (style === "cao") {
+    for (let i = 0; i < DOAN; i++) {
+      const q = (i + 1) / DOAN;
+      const t = age(q * len);
+      if (t < 0 || t >= 4) continue;
+      const [dx, dy] = [len / DOAN, chi(q) - chi(i / DOAN)];
+      const alpha = [1, 0.85, 0.55, 0.3][Math.floor(t)]!;
+      add("luot", 0, q * len, chi(q), { alpha, rot: Math.atan2(dy, dx), sx: Math.hypot(dx, dy) / 84 }); // prettier-ignore
+    }
+    const n = Math.max(3, Math.floor(len / 25));
+    for (let i = 0; i < n; i++) {
+      const x = ((i + 0.5) / n) * len;
+      const t = (age(x) - 0.3) * 0.75;
+      if (t >= 0 && t < 6) add("lua", Math.floor(t), x, chi(x / len) + (bam(i, 8) - 0.5) * 6, up);
+    }
+  } else if (style === "man") {
+    const nhip = nhipTruon(len);
+    for (let i = 0; i * nhip < len - 1; i++) {
+      if (age((i + 1) * nhip) >= 0)
+        add("ranh", 0, i * nhip, 0, { alpha: kep((12 - k) / 5), sx: nhip / 40, flip: i % 2 === 1 });
+      const t = (age((i + 0.5) * nhip) - 0.2) * 0.8;
+      if (t >= 0 && t < 6) add("nuoc", Math.floor(t), (i + 0.5) * nhip, i % 2 ? 9 : -9, up);
+    }
+    if (k < 5)
+      add("mui", 0, Math.min(len, Math.max(44, head)), 0, { alpha: [0.8, 1, 1, 0.7, 0.35][Math.floor(k)]! }); // prettier-ignore
+  } else {
+    for (let j = 0; j < 7; j++) {
+      const x = 10 + j * 38 + bam(j, 2) * 12;
+      if (x + 24 <= head) add("cao", 0, x, j % 2 ? 15 : 5, { alpha: kep((12 - k) / 6) });
+    }
+    for (let i = 0; i < 24; i++) {
+      const x = 12 + (i / 23) * (CHARGE_MAX - 30) + bam(i, 5) * 9;
+      const t = k - (x / len) * 3.2;
+      if (x > len - 6 || t < 0 || t >= 8) continue;
+      const id = bam(i, 6) > 0.45 ? "bui_to" : "bui_nho";
+      add(id, Math.floor(t), x - t, 9 + (bam(i, 7) - 0.45) * 18 - t * 0.7, up);
+    }
+    if (k < 6 && head > 20) {
+      const x = Math.min(len - 8, head);
+      add("gio", 0, x, -2, {
+        alpha: GIO_MO[Math.floor(k)]!,
+        crop: Math.max(0, CHARGE_PIECES.gio.ax - x),
+      });
+    }
+  }
+  return out;
+}
+
+/** Bóng mờ của chính con quái: `q` 0..1 là chỗ trên đường lao; `[]` khi đã tan. */
+export function chargeGhosts(ms: number): { q: number; alpha: number }[] {
+  const u = Math.min(1, ms / 190);
+  const tan = 1 - Math.max(0, ms - 120) / 260;
+  if (tan <= 0) return [];
+  return [0, 1, 2, 3].map((i) => ({
+    q: Math.max(0, u - (i + 1) * 0.17),
+    alpha: (0.62 - i * 0.12) * tan,
+  }));
+}

@@ -53,6 +53,13 @@ import { BOI_SON_QUY } from "./boi-son-quy.mjs";
 import { CO_AN_LINH } from "./co-an-linh.mjs";
 import { HAN_SON_QUY } from "./han-son-quy.mjs";
 import { LIET_KHONG_UNG } from "./liet-khong-ung.mjs";
+import { TIEU_HAN_GIAO } from "./tieu-han-giao.mjs";
+import { THANH_LAN_GIAO } from "./thanh-lan-giao.mjs";
+import { DOC_GIAC_TRUNG } from "./doc-giac-trung.mjs";
+import { XUONG_RONG_TINH } from "./xuong-rong-tinh.mjs";
+import { QUY_DIEN_CHU } from "./quy-dien-chu.mjs";
+import { SA_GIAC_XA } from "./sa-giac-xa.mjs";
+import { HU_COT_THUU } from "./hu-cot-thuu.mjs";
 import { TRAN_MON_THACH_TUONG } from "./tran-mon-thach-tuong.mjs";
 
 export const LOAI_XUONG_RIENG = {
@@ -105,10 +112,18 @@ export const LOAI_XUONG_RIENG = {
   cot_tuong: COT_TUONG,
   doc_tuoc: DOC_TUOC,
   phan_than_yeu_vuong: PHAN_THAN_YEU_VUONG,
-  // Hàn Giao Lĩnh (mục 127): đã duyệt hình, chưa có dữ liệu quái / bản đồ nên chưa đóng gói
+  // Hàn Giao Lĩnh (mục 127, hai giao con ở mục 132): đã duyệt hình; đóng gói khi có dữ liệu quái và bản đồ
   han_son_quy: HAN_SON_QUY,
   co_an_linh: CO_AN_LINH,
   tran_mon_thach_tuong: TRAN_MON_THACH_TUONG,
   boi_son_quy: BOI_SON_QUY,
   liet_khong_ung: LIET_KHONG_UNG,
+  tieu_han_giao: TIEU_HAN_GIAO,
+  thanh_lan_giao: THANH_LAN_GIAO,
+  // Mê Hạt Hoang (mục 134): đã duyệt (Q-89..93, mục 139, 144); chưa có dữ liệu quái (#3746) thì công cụ đóng gói bỏ qua
+  doc_giac_trung: DOC_GIAC_TRUNG,
+  xuong_rong_tinh: XUONG_RONG_TINH,
+  quy_dien_chu: QUY_DIEN_CHU,
+  sa_giac_xa: SA_GIAC_XA,
+  hu_cot_thuu: HU_COT_THUU,
 };

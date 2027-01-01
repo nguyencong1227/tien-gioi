@@ -1,4 +1,5 @@
 // Một tick của thế giới (TICK_MS). WorldRoom gọi mỗi tick; benchmark (server/src/perf) gọi y hệt.
+import { tickFlight } from "./flight";
 import type { World } from "../world";
 import { INPUT_BACKLOG_WARN, POS_SYNC_EVERY_TICKS, applyInputs, syncPublicPos } from "./movement";
 import { tickRespawn } from "./combat";
@@ -26,7 +27,7 @@ import { tickWorldBoss } from "./world-boss";
 import { tickTranPhap } from "./tran-phap";
 import { tickTheCuc } from "./the-cuc";
 import { tickHiddenZones } from "./hidden-zone";
-import { sendLifeIfChanged } from "./tho-nguyen-msg";
+import { lifeAges, sendLifeIfChanged } from "./tho-nguyen-msg";
 import { ageFromMy, greyLevelOf, thoMinutesPerYear } from "@tien-gioi/shared";
 
 export function tickWorld(w: World, dtMs: number) {
@@ -44,7 +45,8 @@ export function tickWorld(w: World, dtMs: number) {
     // Thọ nguyên (mục 118, lát 2): tuổi trôi CHỈ khi cờ bật VÀ ở NGOÀI trấn (không trong trấn / đệm cổng, `inSafe`).
     // `ageMy` cộng phần nghìn năm theo `thoMinutesPerYear` cảnh giới; `outMs` ghi ms ngoài trấn theo cảnh giới để đo đợt 1 + chỉnh tốc độ (mục 2.3).
     // Luyện Hư trở lên (`thoMinutesPerYear` undefined): không thọ tối đa → không già, bỏ qua. Cờ `off` thì không tốn gì.
-    if (w.thoNguyen !== "off") {
+    const ages = w.thoNguyen !== "off" && lifeAges(w, c);
+    if (ages) {
       const perYear = thoMinutesPerYear(p.realm);
       if (perYear !== undefined && perYear > 0 && !w.map.inSafe(p.x, p.y)) {
         c.life.ageMy = (c.life.ageMy ?? 0) + dtMs / (60 * perYear);
@@ -55,12 +57,14 @@ export function tickWorld(w: World, dtMs: number) {
     // Thọ nguyên: mức tóc bạc CÔNG KHAI (Player.grey uint8 0..3) — người khác nhận qua state chung. Ghi CHỈ khi ĐỔI (hiếm: tuổi trôi qua
     // ngưỡng 60/75/90% thọ, hoặc lên cảnh giới làm tỉ số giảm → tóc đen lại). Cờ off → luôn 0. Không phụ thuộc inSafe: lên cảnh giới trong trấn cũng cập nhật.
     if (w.thoNguyen !== "off") {
-      const stage = greyLevelOf(ageFromMy(c.life.ageMy ?? 0), p.realm);
+      // Không già được (cờ `gm`, người thường hoặc GM đã trả bản chụp) thì tóc đen
+      const stage = ages ? greyLevelOf(ageFromMy(c.life.ageMy ?? 0), p.realm) : 0;
       if (p.grey !== stage) p.grey = stage;
     }
+    if (w.flight !== undefined) tickFlight(w, sid, p, c);
     w.inputStats.dropped += applyInputs(w.map, p, c, dtMs); // ngân sách bước theo thời gian thật (`dtMs` đồng hồ phòng), không +1 mỗi tick; input cũ vượt backlog bị bỏ (mục 41)
-    if (w.map.waypoints.length > 0) discoverWaypoints(w, sid, p, c); // mục 131: tới gần thì mở điểm dịch chuyển
-    if (w.ambush !== null) trackAmbushWalk(w, sid, p, c); // chặn đường (mục 52): cộng quãng đi THẬT sau khi áp input; tính năng tắt thì không tốn gì
+    if (w.map.waypoints.length > 0 && !p.fly) discoverWaypoints(w, sid, p, c); // mục 131: tới gần thì mở điểm dịch chuyển
+    if (w.ambush !== null && !p.fly) trackAmbushWalk(w, sid, p, c); // chặn đường (mục 52): cộng quãng đi THẬT sau khi áp input; tính năng tắt thì không tốn gì
     if (c.inputs.length >= INPUT_BACKLOG_WARN) w.inputStats.backlogTicks++;
     if ((w.tick + c.posPhase) % POS_SYNC_EVERY_TICKS === 0) syncPublicPos(p);
     if (!w.duels.has(sid)) tickRecovery(w, sid, p, c, dt); // trong trận thách đấu: không hồi khí huyết / linh lực, không đả tọa

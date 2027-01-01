@@ -319,3 +319,23 @@ Bộ vẽ `client/scripts/avatar/dot-pha.mjs`, thẻ `the-dot-pha.mjs` (NV-27 na
 | Mỗi ngoại hình đang đột phá, trong kho 24 MiB (cắt lề) | khoảng 0,24 MiB    |
 
 Tóc, mặt, mũ dùng lại cột đang có, không thêm tờ. Chưa đo trang ghép trên GPU: phải đo trên Chrome khi nối.
+
+## 13. Ngự kiếm (mục 138.6): mẫu NV-30 .. NV-36, CHỜ DUYỆT, chưa nối vào game
+
+Bộ vẽ `client/scripts/avatar/ngu-kiem.mjs`, thẻ `the-ngu-kiem.mjs`. Mẫu một bộ: đạo bào, tóc 1, nam và nữ. Năm hướng vẽ, ba hướng trái lật từ phải.
+
+| Đoạn             | Khung | ms mỗi khung | Lặp   | Thẻ                                        |
+| ---------------- | ----- | ------------ | ----- | ------------------------------------------ |
+| cất cánh         | 12    | 80           | không | NV-33 nam, NV-34 nữ                        |
+| bay tới          | 8     | 90           | có    | NV-30 nam, NV-31 nữ (bày đủ tám hướng)     |
+| lơ lửng tại chỗ  | 6     | 190          | có    | NV-32 nam và nữ                            |
+| đáp xuống        | 10    | 75           | không | NV-35 nam, NV-36 nữ                        |
+
+- **Hai phần rời nhau:** người vẫn là khung 40x52 và các lớp đang có; **phi kiếm là hình riêng** dưới chân (`phiKiem`), dải màu như lớp vũ khí nên nhuộm theo kiếm đang đeo. Trong lúc bay thì lớp kiếm cầm tay phải ẩn (`tayKhong`). Mọi kiếm đang dùng chung MỘT dáng phi kiếm.
+- Độ cao là `doi.cao`, lúc bay khoảng 24 px (`CAO_BAY`); bóng ở lại dưới đất, nhỏ và nhạt đi.
+- Mốc để nối: cất cánh rời đất ở khung 5 (`nhay`), đứng lên kiếm ở khung 6 (`dung`); đáp thì rời kiếm ở khung 4 (`roi`), chạm đất ở khung 5 (`cham`).
+- Cất cánh dài 0,96 giây, vừa với đề xuất vận 1 giây ở `THIET_KE_NGU_KIEM.md` (luật bay chưa chốt). Đáp dài 0,75 giây, trong khi bản nháp ghi khựng 0,3 giây: nếu giữ 0,3 giây thì phải phát nhanh hơn hoặc cho đi sau khung 5.
+- Viền khí quanh lưỡi và vệt khí ở đuôi kiếm vẽ riêng, bậc Thấp bỏ được.
+- Gió lướt hai bên người lúc bay tới cũng vẽ riêng như vệt khí.
+- Tóc bay ra sau tối đa 4 px, là nấc lớn nhất của các tờ tóc đang có.
+- Chưa làm: phi kiếm riêng cho từng kiếm, gói tờ cho mọi trang phục, đo dung lượng khi nhân ra.

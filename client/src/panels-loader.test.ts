@@ -537,11 +537,14 @@ describe("chunk UI nạp lười KHÔNG lọt vào gói khởi động (#1702 P2
         totalJsGzipKb: number;
       };
     };
-    expect(Object.keys(budget.static.lazyOnDemand ?? {})).toEqual(["ui-sect-panel"]);
+    expect(Object.keys(budget.static.lazyOnDemand ?? {})).toEqual(["ui-sect-panel", "gm-panel-ui"]);
     expect(budget.static.lazyOnDemand!["ui-sect-panel"]).toBeGreaterThan(0);
+    // bảng nút GM (mục 141, #3707): tên tệp cửa vào `gm-panel-ui.ts` = khoá trần riêng (đổi tên một bên thì chunk rơi lại vào tổng MÃ)
+    expect(budget.static.lazyOnDemand!["gm-panel-ui"]).toBeGreaterThan(0);
+    expect(fs.existsSync(path.join(here, "gm-panel-ui.ts"))).toBe(true);
     // hai trần cũ KHÔNG được nâng để nhường chỗ cho chunk mới (#2576)
     expect(budget.static.lazyUiGzipKb).toBe(45);
-    expect(budget.static.totalJsGzipKb).toBe(600); // 592 -> 600 cho khoảnh khắc nhân vật và vùng báo trước (A, mục 116)
+    expect(budget.static.totalJsGzipKb).toBe(608); // 600 ở mục 116; 608 ngày 02/01/2027 (A)
   });
 
   it("tên tệp cửa vào quyết định tên chunk: `ui-panels.ts` ra `ui-panels-<băm>.js` (khớp LAZY_UI_CHUNK_RE của check:budget; đổi tên thì chunk rơi lại vào tổng)", () => {
