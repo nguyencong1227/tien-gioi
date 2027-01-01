@@ -1375,6 +1375,29 @@
       "bytes": 189142
     },
     {
+      "id": "map:han_giao_linh",
+      "kind": "map",
+      "mapId": "han_giao_linh",
+      "files": [
+        {
+          "path": "map-han_giao_linh/scenery.json",
+          "bytes": 26031,
+          "sha256": "62a16239907abdf8400dc3b10156699537fa9990dd0b5bb4a122cdd480390326"
+        },
+        {
+          "path": "map-han_giao_linh/tileset_world.png",
+          "bytes": 32589,
+          "sha256": "95409b2fd439efe5d919f0d3e1cc7f62c2b9bc355570559aa8a929e964f8fc2e"
+        },
+        {
+          "path": "map-han_giao_linh/visual.json",
+          "bytes": 289077,
+          "sha256": "17903b2e1e49381cbeebbe7da01460041f504069dd24a63678d38dff1f036f33"
+        }
+      ],
+      "bytes": 347697
+    },
+    {
       "id": "map:han_mai_lu",
       "kind": "map",
       "mapId": "han_mai_lu",

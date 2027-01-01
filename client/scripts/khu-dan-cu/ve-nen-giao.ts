@@ -6,15 +6,8 @@ import { Surface } from "../avatar/surface.mjs";
 import { bam } from "../canh-quan/net.mjs";
 import { HINH, SO_MAU } from "../canh-quan/vung/han-giao-linh.mjs";
 
-/** Nền thật của game với bảng màu thử: đá phiến xanh xám lấm sương, hồ sâu gần đen. */
-export const MAU = {
-  ...GROUND_PALETTES.u_hung_linh!,
-  grass: { ...GROUND_PALETTES.u_hung_linh!.grass, base: 0x8b9da3, dark: 0x6b7f88, light: 0xb4c3c8, alt: 0xa2aeb8, blade: 0x5d7480, tip: 0xcfdde1, density: 0.25 },
-  dirt: { base: 0x767a80, dark: 0x565b63, light: 0x969ba1 },
-  sand: { base: 0xc3d0d6, dark: 0xa0b0b9, light: 0xe0e9ec },
-  stone: { base: 0x68747f, dark: 0x3c4752, light: 0x93a0aa },
-  water: { base: 0x4d8199, shallow: 0x8fbccb, deep: 0x264f69, foam: 0xe6f3f7 },
-}; // prettier-ignore
+/** Bảng màu của bản đồ trong game: đá phiến xanh xám lấm sương, hồ sâu gần đen. */
+export const MAU = GROUND_PALETTES.han_giao_linh!;
 
 export function veNen(g: Uint8Array, W: number, H: number, hat: number, mau: typeof MAU) {
   const anh = new Surface(W * TILE, H * TILE);

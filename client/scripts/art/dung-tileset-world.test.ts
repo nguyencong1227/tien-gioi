@@ -28,6 +28,7 @@ const MAP_IDS = [
   "liet_ho_hoang",
   "linh_vien_son",
   "bi_canh_linh_hu",
+  "han_giao_linh",
 ];
 const hasPillow =
   spawnSync("python3", ["-I", "-c", "import PIL"], { encoding: "utf8" }).status === 0;
@@ -59,7 +60,7 @@ describe("dung-tileset-world.py: cam kết bố cục (đọc mã, chạy đư�
     expect(builder).toMatch(/spacing: 2\b/);
   });
 
-  it("đủ mười sáu bản đồ có bảng màu riêng, mỗi bản đồ đủ nhóm màu (cỏ, đất, bụi, cát, nước)", () => {
+  it("đủ mười bảy bản đồ có bảng màu riêng, mỗi bản đồ đủ nhóm màu (cỏ, đất, bụi, cát, nước)", () => {
     for (const id of MAP_IDS) {
       expect(code).toContain(`"${id}": {`);
     }

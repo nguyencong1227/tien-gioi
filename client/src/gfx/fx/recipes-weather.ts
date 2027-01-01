@@ -298,4 +298,22 @@ export const WEATHER_RECIPES: readonly FxRecipe[] = [
       zone: { w: 1200, h: 700 },
     },
   },
+  {
+    // Sương muối lơ lửng trên hồ băng (Hàn Giao Lĩnh, #3426): tinh thể li ti gần như đứng yên, trôi NGANG rất chậm về phía đông, không rơi như tuyết Hàn Vân và không bay xéo như gió tuyết U Hùng; không cộng sáng; <= 4 s
+    id: "weather-rime",
+    priority: 0,
+    particles: {
+      frames: ["dot"],
+      count: WEATHER_COUNT,
+      lifespan: { min: 2400, max: 4000 },
+      speed: { min: 6, max: 20 },
+      angle: { min: -15, max: 15 },
+      scale: { start: 0.3, end: 0.12 },
+      alpha: { start: 0.85, end: 0 },
+      tint: 0xd6ecf4,
+      blend: "normal",
+      gravityY: 0,
+      zone: { w: 1200, h: 700 },
+    },
+  },
 ];
