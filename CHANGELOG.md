@@ -41,6 +41,7 @@
 
 - **`server/scripts/do-tilepool.ts` (B):** đo trước / sau lớp ô cắt mảnh (đóng gói CHÍNH `TilePoolLayer` bằng esbuild, Chrome thật, CPU x1/4/6, mô phỏng bay 440 px/giây); test đơn vị `map-pool/*.test.ts` + `tile-pool-wiring.test.ts` (cờ tắt / bản đồ nhỏ giữ đường cũ), đột biến chứng minh đỏ.
 - **Tên và thanh máu không còn đè lên đầu quái cao (M):** loài có sừng, mũ hay vũ khí giơ cao (Vạn Kiếm Oán Hồn, Đoạn Thiên Chiến Hồn, Cổ Chiến Khôi Tướng...) nay có tên, thanh máu và dấu trạng thái nằm ngay trên đỉnh hình.
+- **Chiêu riêng của năm trùm Hàn Giao Lĩnh (M, #3552, QUYET_DINH_M3 mục 132; bản đồ chưa mở nên người chơi CHƯA gặp):** 19 chiêu có hình vẽ riêng đúng tầm đòn và cảnh xuất hiện riêng cho từng trùm.
 
 ## [0.7.7] — 02/01/2027
 
