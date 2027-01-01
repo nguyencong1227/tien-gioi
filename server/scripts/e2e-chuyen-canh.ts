@@ -20,6 +20,7 @@ import { Tab, sleep, listenWithRetry, removeTmpDirs, ensureClientDist } from "./
 import { launchChrome } from "./e2e-chrome";
 import { freePort } from "../src/test-port.js";
 import { getMap, DEFAULT_MAP_ID } from "@tien-gioi/shared";
+import { ALL_ATLAS_PACKS, packsOfMap } from "../../client/src/gfx/atlas-overlay";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../..");
@@ -348,7 +349,19 @@ async function main() {
     };
 
     // Qua cổng `id`: màn chuyển cảnh hiện, bản đồ đích đúng, màn chuyển cảnh ẩn lại (trả về các mẫu bán kính mống mắt)
+    // Atlas quái theo bản đồ (#3731): gói bản đồ hiện tại phải ĐÃ nạp, gói bản đồ khác phải đã gỡ texture. Chờ trạng thái cuối (gói tải nền), không đặt hạn theo khung hình
+    const checkMonAtlas = async (mapId: string) => {
+      const need = packsOfMap(mapId).filter((p) => !p.lowOnly).map((p) => p.key); // prettier-ignore
+      const extra = ALL_ATLAS_PACKS.map((p) => p.key).filter((k) => !need.includes(k));
+      await T.waitFor(
+        `(() => { const t = window.__scene.textures; return ${JSON.stringify(need)}.every((k) => t.exists(k)) && !${JSON.stringify(extra)}.some((k) => t.exists(k)); })()`,
+        `atlas quái ở ${mapId}: còn đúng [${need.join(", ")}], gói của bản đồ khác đã gỡ`,
+        30000,
+      );
+      ok(`atlas quái ở ${mapId}: còn đúng [${need.join(", ") || "không gói nào"}]`);
+    };
     const crossPortal = async (id: string, destMapId: string) => {
+      await checkMonAtlas(String(await ev(`window.__scene.map.def.id`))); // gói bản đồ cũ có thật thì ca gỡ ở dưới mới có nghĩa
       // Ghi mống mắt TRONG TRANG: sự kiện `transitionrun` / `transitionend` của biến --iris-r (transition CSS 0,4 s, thuộc tính đã đăng ký bằng @property)
       // cộng mẫu mỗi khung vẽ (chỉ để báo cáo). KHÔNG đòi "có mẫu ở giữa": khi một khung đứng > 400 ms (máy tải, runner ~4-6 FPS) giá trị nhảy
       // thẳng từ đầy sang 0 giữa hai khung dù transition vẫn chạy đúng 0,4 s (đo: [1920, 1920, 1920, 0, 0, 0] khi ghim một nhân CPU)
@@ -418,6 +431,7 @@ async function main() {
       must(bao.chan > 0 && !bao.con, "điều khiển bị chặn trong lúc qua cổng và mở lại khi tới nơi");
       ok("qua cổng không báo mất kết nối; điều khiển chặn rồi mở lại");
       await checkDest(destMapId);
+      await checkMonAtlas(destMapId);
     };
 
     // ---------------- Chặng một: Lạc Hà -> Hắc Phong Cốc ----------------
