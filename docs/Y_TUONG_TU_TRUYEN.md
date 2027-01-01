@@ -21,3 +21,12 @@ N1 lệnh bài bí cảnh rơi ngẫu nhiên | N2 bí cảnh thời gian trôi k
 E1 linh trùng lột xác | E2 hóa thân làm việc vặt | E3 vay công lực trả Linh thạch | E4 bằng nghề, đơn đặt | E5 mỏ chung theo ca | E6 lớp học chui | E7 khảo nghiệm cả người và thú
 
 ## Phần 2: đọc thêm theo truyện
+
+### 临圣 (Lâm Thánh)
+
+Đọc được: chương 1 miễn phí và tóm tắt công bố sách (tu hành phải chọn "đóng vai thần" hoặc "chống lại thần"; dùng hiểu biết dân tục để giải thần quyền). Chưa tìm được bảng cảnh giới.
+
+- **T14** Hai lối đi theo một vị thần dã sử: "khoác vai" (được phúc nhỏ, phải giữ giới như không dùng đan trong trận) hoặc "bài trừ" (mạnh hơn khi đánh quái tà) → Đạo tâm, công pháp · vừa · phúc chỉ ăn ngoài PK · mới.
+- **N10** Trùm "thần giả": đi hỏi dân, đọc bia để biết kiêng kỵ của nó; đủ manh mối thì trận đánh mất một chiêu hoặc lớp giáp → trùm, nhiệm vụ · vừa · thưởng như trùm thường · mới.
+- **N11** Bị bôi hương truy tung khi cướp bảo vật sự kiện: đội truy đuổi thấy hướng trong vài phút, tắm suối thì mất → thế cục, chặn đường · nhỏ · phải báo trước rõ, không ép PK người không tham gia · mới.
+- **N12** Hội kín không treo bảng: chỉ tìm đến người có hành vi nhất định (hay đi đêm, hay tha mạng), giao việc mật → nhiệm vụ ẩn, Đạo tâm · vừa · không · khác M2 (không phải thi tuyển công khai).
