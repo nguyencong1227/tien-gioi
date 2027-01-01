@@ -71,9 +71,10 @@ export class TranZones {
   nhanDoi(raw: unknown, now: number): void {
     const msg = parseTranDeltaMsg(raw);
     if (!msg) return;
-    const bo = new Set([...msg.remove, ...msg.add.map((z) => z.owner)]);
+    const { add: moi, remove } = msg; // `phaser-slim.test.ts` coi chữ `.add.map` là lệnh của Phaser
+    const bo = new Set([...remove, ...moi.map((z) => z.owner)]);
     for (const [key, t] of this.tran) if (bo.has(t.owner)) this.tran.delete(key);
-    for (const z of msg.add) this.them(z, now, now);
+    for (const z of moi) this.them(z, now, now);
     for (const key of this.tran.keys()) {
       if (this.tran.size <= TRAN_ZONES_MAX) break;
       this.tran.delete(key);
