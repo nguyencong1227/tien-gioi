@@ -464,7 +464,7 @@ export function calculateStaticTextureMemory(assetsDir) {
       if (entry.isDirectory()) {
         // Tờ lớp ngoại hình (`avatar/`) được giải mã ra RAM (`layer-store.ts`), KHÔNG phải texture GPU: tính riêng ở `checkAvatarMemory`.
         // Dấu hiệu trạng thái TR (`fx-tr/`, #2987) tải LƯỜI vào kho theo bậc (Thấp không nạp): tính riêng ở `checkTrFxMemory`.
-        // Hình chiêu trùm CT (`fx-ct/`, #2987) tải LƯỜI theo trùm đang đánh vào kho LRU theo bậc (Thấp không nạp): tính riêng ở `checkCtFxMemory`.
+        // Hình chiêu trùm CT (`fx-ct/`, #2987) tải LƯỜI theo trùm đang đánh vào kho LRU theo bậc (Thấp nạp bản rút gọn): tính riêng ở `checkCtFxMemory`.
         // Tờ hình chiêu HU (`fx-hu/`, #2869) tải LƯỜI vào kho LRU theo bậc (không nằm sẵn trong VRAM cả 93 tờ): tính riêng ở `checkHuFxMemory`, ca xấu nhất theo bậc.
         const rel = path.relative(assetsDir, fullPath);
         // Cổng theo vùng (`cong/`, #2941): mỗi lúc chỉ một tờ, bậc Thấp / Vừa nửa số khung: tính ở `portalBytesByTier`.
@@ -663,9 +663,12 @@ export function checkTrFxMemory(assetsDir, limits = DEFAULT_TR_FX_LIMITS) {
 
 /**
  * Mặc định khi `perf-budget.json` không khai `static.ctFx` (B, #2987): kho tờ hình chiêu trùm CT theo bậc. Khớp `CT_STORE_CAP_BY_TIER` ở `client/src/gfx/fx/ct-store.ts` (`ct-store.test.ts` canh).
- * Bậc Thấp 0 tờ (giữ vẽ cũ): VRAM Thấp sát trần 48 MB.
+ * Bậc Thấp 3 tờ rút gọn (`ctRutGon`), mỗi tờ không quá `lowMaxBytes` (= `CT_LOW_MAX_BYTES`, test canh mọi tờ trong game).
  */
-export const DEFAULT_CT_FX_LIMITS = { capByTier: { low: 0, mid: 4, high: 12, ultra: 12 } };
+export const DEFAULT_CT_FX_LIMITS = {
+  capByTier: { low: 3, mid: 4, high: 12, ultra: 12 },
+  lowMaxBytes: 256 * 1024,
+};
 
 /**
  * Bộ nhớ texture CA XẤU NHẤT của kho tờ hình chiêu trùm (`assets/fx-ct/`) theo bậc: kho giữ tối đa `capByTier[bậc]` tờ, ca xấu nhất là các tờ LỚN NHẤT nằm cùng lúc (không hạ độ phân giải; tờ vẽ nửa cỡ
@@ -677,7 +680,7 @@ export function checkCtFxMemory(assetsDir, limits = DEFAULT_CT_FX_LIMITS) {
   const sizes = [];
   if (fs.existsSync(file)) {
     const m = JSON.parse(fs.readFileSync(file, "utf8"));
-    // tờ có bảng cắt khoảng trống (`cat`, #3112 của M) chỉ nạp phần có hình: texture rộng `cat.w` x cao `cat.h` (bậc Thấp của CT không nạp nên không cần nhánh nửa cỡ)
+    // tờ có bảng cắt khoảng trống (`cat`, #3112 của M) chỉ nạp phần có hình: texture rộng `cat.w` x cao `cat.h` (bậc Thấp nạp bản rút gọn, tính theo `lowMaxBytes`)
     for (const e of Object.values(m.sheets ?? {}))
       sizes.push(e.cat ? e.cat.w * e.cat.h * 4 : e.w * e.frames * e.h * 4);
   }
@@ -686,7 +689,9 @@ export function checkCtFxMemory(assetsDir, limits = DEFAULT_CT_FX_LIMITS) {
   const bytesByTier = Object.fromEntries(
     Object.entries(limits.capByTier).map(([tier, cap]) => [
       tier,
-      sizes.slice(0, cap).reduce((a, b) => a + b, 0),
+      tier === "low" && limits.lowMaxBytes
+        ? Math.min(cap, sizes.length) * limits.lowMaxBytes
+        : sizes.slice(0, cap).reduce((a, b) => a + b, 0),
     ]),
   );
   return {
@@ -1553,8 +1558,8 @@ export const MONSTER_ATLAS_MAPS = [
   { name: "hop_the", maps: ["u_hon_dien"] },
   { name: "dai_thua", maps: ["kiem_trach"] },
   { name: "do_kiep", maps: ["thien_mon_ha"] },
-  { name: "han_giao", maps: [] },
-  { name: "han_giao_trum", maps: [] },
+  { name: "han_giao", maps: ["han_giao_linh"] },
+  { name: "han_giao_trum", maps: ["han_giao_linh"] },
 ];
 
 /**
@@ -2026,7 +2031,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     );
 
     console.log(
-      `\n3e. Hình chiêu trùm CT (tải lười theo trùm đang đánh, kho LRU theo bậc, Thấp không nạp; ca xấu nhất cộng vào mục 5):`,
+      `\n3e. Hình chiêu trùm CT (tải lười theo trùm đang đánh, kho LRU theo bậc, Thấp dùng tờ rút gọn; ca xấu nhất cộng vào mục 5):`,
     );
     console.log(
       `   • ${res.ctFx.sheetCount} tờ, nếu nạp hết ${res.ctFx.totalMb} MB RGBA. Ca xấu nhất theo bậc: ${Object.entries(

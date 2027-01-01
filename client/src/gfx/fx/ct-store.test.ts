@@ -5,10 +5,13 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   CT_ID_RE,
+  CT_LOW_MAX_BYTES,
   CT_MANIFEST_URL,
   CT_STORE_CAP_BY_TIER,
   ctKey,
   ctLoadedBytes,
+  ctKhungDinh,
+  ctRutGon,
   ctSheetUrl,
   parseCtHinh,
   parseCtManifest,
@@ -188,10 +191,55 @@ describe("ct-store: đường dẫn và trần", () => {
     expect(CT_MANIFEST_URL).toBe("/assets/fx-ct/manifest.json");
   });
 
-  it("trần theo bậc: Thấp 0 (giữ vẽ cũ), Vừa 4, Cao / Rất cao 12, và KHỚP `static.ctFx.capByTier` của perf-budget.json (hai nơi không lệch)", () => {
-    expect(CT_STORE_CAP_BY_TIER).toEqual({ low: 0, mid: 4, high: 12, ultra: 12 });
+  it("trần theo bậc: Thấp 2 (bản rút gọn), Vừa 4, Cao / Rất cao 12, và KHỚP `static.ctFx.capByTier` của perf-budget.json (hai nơi không lệch)", () => {
+    expect(CT_STORE_CAP_BY_TIER).toEqual({ low: 3, mid: 4, high: 12, ultra: 12 });
     const b = JSON.parse(fs.readFileSync(path.join(ROOT, "client/perf-budget.json"), "utf8"));
     expect(b.static.ctFx.capByTier).toEqual(CT_STORE_CAP_BY_TIER);
+    expect(b.static.ctFx.lowMaxBytes).toBe(CT_LOW_MAX_BYTES);
+  });
+
+  it("bản rút gọn bậc Thấp của MỌI tờ trong game: vừa trần byte, còn chuyển động, giữ khung loang rộng nhất, khung nổ là khung nổ thật, khung vận không lộ hình nổ", () => {
+    const raw = JSON.parse(
+      fs.readFileSync(path.join(ROOT, "client/public/assets/fx-ct/manifest.json"), "utf8"),
+    );
+    const ds = Object.entries(parseCtManifest(raw)!.sheets);
+    expect(ds.length).toBeGreaterThan(100);
+    for (const [id, i] of ds) {
+      const r = ctRutGon(i);
+      expect(r.w * r.h * 4, id).toBeLessThanOrEqual(CT_LOW_MAX_BYTES);
+      expect(r.he, `${id}: bậc Thấp vẫn nét nửa cỡ`).toBe(2);
+      expect(r.o.length, id).toBeGreaterThanOrEqual(Math.min(3, i.frames));
+      expect(
+        r.o.map((c) => c.k),
+        id,
+      ).toEqual(expect.arrayContaining([ctKhungDinh(i), i.frames - 1]));
+      expect(r.cua, id).toHaveLength(i.frames);
+      const no = i.van ?? 0;
+      const dau = i.pha?.lap?.[0] ?? no;
+      expect(r.o[r.cua[dau]!]!.k, id).toBe(dau);
+      r.cua.forEach((j, k) => expect(r.o[j]!.k < no, `${id} khung ${k}`).toBe(k < no));
+    }
+  });
+
+  it("ctRutGon: tờ lớn giảm còn một phần ba khi nửa cỡ không đủ ba khung; khung bỏ mượn khung gần nhất cùng nhịp", () => {
+    const nho = ctRutGon({ w: 60, h: 40, frames: 12, van: 3 });
+    expect(nho.he).toBe(2);
+    expect(nho.o).toHaveLength(8);
+    // khung vận 4 gần khung nổ 5 hơn khung vận 2, vẫn phải mượn khung vận
+    const to = ctRutGon({ w: 200, h: 200, frames: 10, van: 5 }, 60 * 1024);
+    expect(to.he).toBe(3);
+    expect(to.o.map((c) => c.k)).toEqual([2, 5, 9]);
+    expect(to.cua).toEqual([0, 0, 0, 0, 0, 1, 1, 1, 2, 2]);
+  });
+
+  it("ctRutGon: chỗ chỉ đủ ba khung thì giữ lúc nổ, khung loang rộng nhất, khung tan", () => {
+    const o = Array.from({ length: 7 }, (_, k) => {
+      const c = k === 2 ? 90 : 40;
+      return [0, 0, c, c, 0, 0] as [number, number, number, number, number, number];
+    });
+    const i = { w: 100, h: 100, frames: 7, cat: { w: 330, h: 90, o } };
+    expect(ctKhungDinh(i)).toBe(2);
+    expect(ctRutGon(i, 15_400).o.map((c) => c.k)).toEqual([0, 2, 6]);
   });
 
   it("byte tờ nạp = w x frames x h x 4", () => {
