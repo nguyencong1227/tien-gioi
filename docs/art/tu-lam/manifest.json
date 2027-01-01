@@ -9406,6 +9406,42 @@
         }
       ]
     },
+    "KC-56": {
+      "doi_tuong": "Linh Giới, giới Đảo Ngọc: đồ cảnh",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "cây mây, trúc ngọc, tinh thể, đá nổi, kiến trúc ngọc trắng",
+          "anh": "KC-56/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trên: đặt thử trên nền KC-45 đã duyệt. Dưới: tờ hình 15 loài. Không gỗ, không mái ngói; vật nào cũng có phần lơ lửng, nước chảy ngược lên",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "KC-57": {
+      "doi_tuong": "Khoảng không giữa các giới, Hư Không Tinh Hà: đồ cảnh",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "cây sao, tinh thạch, đá trôi, cổng sao, bia sao, thiên nghi",
+          "anh": "KC-57/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trên: đặt thử trên nền KC-46 đã duyệt. Dưới: tờ hình 15 loài, phần lớn có hai màu lam và tím. Ánh sáng đều là ánh sao, không lửa, không cát",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "KC-60": {
+      "doi_tuong": "Linh Giới, giới Đại Thụ: đồ cảnh",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "nhà trong thân cây, nhà nụ hoa, nấm ô, đèn quả, rễ vòng, giọt sương lớn",
+          "anh": "KC-60/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trên: đặt thử trên nền KC-47 đã duyệt. Dưới: tờ hình 15 loài. Mọi thứ to quá khổ vì người sống trên cành cây khổng lồ; không đá, không nhà gỗ",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
     "KC-48": {
       "doi_tuong": "Mê Hạt Hoang: nền đất",
       "phuong_an": [
