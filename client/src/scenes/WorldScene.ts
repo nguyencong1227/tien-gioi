@@ -4266,8 +4266,7 @@ export class WorldScene extends Phaser.Scene {
       else this.detachMotion(e);
     }
     if (allowed) return;
-    // vừa xuống Thấp: gói khung tĩnh của bậc Thấp chưa được xin lúc vào bản đồ
-    for (const pack of packsOfMap(this.map.def.id)) this.wantMonsterPack(pack);
+    // vừa xuống Thấp: gói khung tĩnh chưa được xin lúc vào bản đồ (loài sinh ra sau tự xin lúc hiện)
     for (const kind of this.liveMonsterKinds()) {
       const pack = packOfKind(kind);
       if (pack) this.wantMonsterPack(pack);
