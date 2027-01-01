@@ -1,0 +1,126 @@
+/** Vẽ đường lao của quái bằng ảnh lấy từ pool (`charge-art.ts` tính chỗ đặt). Thiếu tờ của mảnh nào thì bỏ mảnh đó; giảm chuyển động thì không vẽ. */
+import type Phaser from "phaser";
+import {
+  CHARGE_MS,
+  CHARGE_PIECES,
+  chargeGhosts,
+  chargePieces,
+  LOW_PIECES,
+  type ChargePath,
+  type PieceId,
+} from "./charge-art";
+
+/** Trần số đường lao cùng lúc: vượt thì bỏ đường cũ nhất (bụi đã tan gần hết). */
+export const CHARGE_LIVE_MAX = 6;
+
+/** Khung hình đang hiện của con quái, để vẽ bóng mờ. */
+export interface GhostOf {
+  key: string;
+  frame: string | number;
+  scaleX: number;
+  scaleY: number;
+  originX: number;
+  originY: number;
+  flipX: boolean;
+  /** Sprite nằm cao hơn chân quái bấy nhiêu px (âm = lên trên) */
+  dy: number;
+}
+interface Item {
+  path: ChargePath;
+  ghost: GhostOf | null;
+  start: number;
+  imgs: Phaser.GameObjects.Image[];
+}
+
+export class ChargeLayer {
+  private readonly live: Item[] = [];
+  private readonly pool: Phaser.GameObjects.Image[] = [];
+
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly deps: {
+      /** Khoá texture của mảnh, `null` khi chưa có */
+      piece: (id: PieceId) => string | null;
+      low: () => boolean;
+      reduced: () => boolean;
+    },
+  ) {}
+
+  play(path: ChargePath, ghost: GhostOf | null, now: number): void {
+    if (this.deps.reduced()) return;
+    if (this.live.length >= CHARGE_LIVE_MAX) this.release(this.live.shift()!);
+    this.live.push({ path, ghost, start: now, imgs: [] });
+  }
+
+  update(now: number): void {
+    for (let i = this.live.length - 1; i >= 0; i--) {
+      const it = this.live[i]!;
+      const ms = now - it.start;
+      if (ms < CHARGE_MS) this.draw(it, Math.max(0, ms));
+      else {
+        this.release(it);
+        this.live.splice(i, 1);
+      }
+    }
+  }
+
+  private draw(it: Item, ms: number): void {
+    const { x, y, angle, len } = it.path;
+    const [c, s] = [Math.cos(angle), Math.sin(angle)];
+    const low = this.deps.low();
+    let n = 0;
+    for (const p of chargePieces(ms, len)) {
+      if (low && !LOW_PIECES.includes(p.id)) continue;
+      const key = this.deps.piece(p.id);
+      if (!key) continue;
+      const a = CHARGE_PIECES[p.id];
+      const bui = p.id === "bui_to" || p.id === "bui_nho";
+      // lệch ngang: bụi luôn bốc LÊN màn hình dù lao hướng nào; gió và vết cào quay theo đường
+      const [ox, oy] = bui ? [p.x * c, p.x * s + p.y] : [p.x * c - p.y * s, p.x * s + p.y * c];
+      this.take(it, n++, key, p.frame)
+        .setOrigin(a.ax / a.w, a.ay / a.h)
+        .setPosition(x + ox, y + oy)
+        .setRotation(bui ? 0 : angle)
+        .setFlipX(false)
+        .setScale(1)
+        .setAlpha(p.alpha)
+        .setDepth(y + oy - 2)
+        .setCrop(p.crop, 0, a.w - p.crop, a.h);
+    }
+    if (it.ghost) {
+      const g = it.ghost;
+      for (const b of chargeGhosts(ms)) {
+        const oy = b.q * len * s;
+        this.take(it, n++, g.key, g.frame)
+          .setOrigin(g.originX, g.originY)
+          .setPosition(x + b.q * len * c, y + oy + g.dy)
+          .setRotation(0)
+          .setFlipX(g.flipX)
+          .setScale(g.scaleX, g.scaleY)
+          .setAlpha(b.alpha)
+          .setDepth(y + oy - 1)
+          .setCrop();
+      }
+    }
+    for (let i = n; i < it.imgs.length; i++) it.imgs[i]!.setVisible(false);
+  }
+
+  private take(it: Item, i: number, key: string, frame: string | number) {
+    const img = (it.imgs[i] ??= this.pool.pop() ?? this.scene.add.image(0, 0, key, frame));
+    return img.setTexture(key, frame).setVisible(true);
+  }
+
+  private release(it: Item): void {
+    for (const img of it.imgs) this.pool.push(img.setVisible(false));
+    it.imgs.length = 0;
+  }
+
+  get count(): number {
+    return this.live.length;
+  }
+
+  clear(): void {
+    for (const it of this.live) this.release(it);
+    this.live.length = 0;
+  }
+}
