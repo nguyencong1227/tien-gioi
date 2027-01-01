@@ -4808,6 +4808,66 @@
         }
       ]
     },
+    "CT-149": {
+      "doi_tuong": "Thôi Nhật Giáp Trùng: Thôi Nhật Lăn Cầu (charge)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-149/T.png",
+          "chu_thich": "Thôi Nhật Giáp Trùng: Thôi Nhật Lăn Cầu (charge): VẼ RIÊNG: cầu gạch cổ lăn trước mũi, khe lục sáng dần rồi vỡ bung, sau lưng vệt lăn in dấu gạch và than lục",
+          "co_goc": [192, 102],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-150": {
+      "doi_tuong": "Thôi Nhật Giáp Trùng: Phế Gạch Phi Tán (ring)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-150/T.png",
+          "chu_thich": "Thôi Nhật Giáp Trùng: Phế Gạch Phi Tán (ring): VẼ RIÊNG: gạch vụn rung lên rồi văng ra bốn phía kéo vệt bụi, găm xuống cát thành hố, nứt vụn (vẽ nửa cỡ)",
+          "co_goc": [232, 232],
+          "so_khung": 6,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-151": {
+      "doi_tuong": "Thôi Nhật Giáp Trùng: Nhật Luân Toái Địa (circleAt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-151/T.png",
+          "chu_thich": "Thôi Nhật Giáp Trùng: Nhật Luân Toái Địa (circleAt): VẼ RIÊNG: cầu nâng cao nện xuống, đất nứt như tia nắng, pha lê lục trồi theo khe (vẽ nửa cỡ)",
+          "co_goc": [134, 134],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "CT-152": {
+      "doi_tuong": "Thôi Nhật Giáp Trùng: Sa Giáp Hộ Thân (buff)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "CT-152/T.png",
+          "chu_thich": "Thôi Nhật Giáp Trùng: Sa Giáp Hộ Thân (buff): VẼ RIÊNG: đôi cánh cứng lam ngọc dựng hai bên ôm thân, ánh vàng chạy trong gân, gạch và cát xoay quanh chân",
+          "co_goc": [118, 118],
+          "so_khung": 8,
+          "ngay": "2026-12-25"
+        }
+      ]
+    },
     "DA-01": {
       "doi_tuong": "Tảng đá — Lạc Hà Trấn",
       "hien_tai": {

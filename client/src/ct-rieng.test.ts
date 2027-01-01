@@ -155,6 +155,15 @@ const CHO_BOSSES: Record<
       luu_sa: { name: "Lưu Sa Phễu", shape: { t: "pull", r: 220, pullPx: 40, blastR: 80 } },
     },
   },
+  thoi_nhat_giap_trung: {
+    ten: "Thôi Nhật Giáp Trùng",
+    chieu: {
+      lan_cau: { name: "Thôi Nhật Lăn Cầu", shape: { t: "charge", len: 400, w: 100 } },
+      toai_gach: { name: "Phế Gạch Phi Tán", shape: { t: "ring", r0: 70, r: 230 } },
+      toai_dia: { name: "Nhật Luân Toái Địa", shape: { t: "circleAt", at: "self", r: 130 } },
+      sa_giap: { name: "Sa Giáp Hộ Thân", shape: { t: "buff", dmgTakenMult: 0.6, ms: 4000 } },
+    },
+  },
 };
 const chieuCua = (ma: string): Pick<BossSkill, "name" | "shape"> => {
   const v = CT_RIENG[ma]!;
@@ -377,6 +386,10 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
       "luu_sa_nghi_su/hat_sa",
       "luu_sa_nghi_su/don_sa",
       "luu_sa_nghi_su/luu_sa",
+      "thoi_nhat_giap_trung/lan_cau",
+      "thoi_nhat_giap_trung/toai_gach",
+      "thoi_nhat_giap_trung/toai_dia",
+      "thoi_nhat_giap_trung/sa_giap",
     ]);
   });
 
@@ -387,7 +400,7 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
   it("chiêu mới từ CT-143 theo chuẩn mục 139: khung vận nhẹ hơn hẳn đỉnh, đỉnh từ lúc nổ trở đi", () => {
     for (const ma of MA.slice(142)) {
       const v = CT_RIENG[ma]!;
-      if (["buff", "heal"].includes(chieuCua(ma).shape.t)) continue;
+      if (["buff", "heal", "charge"].includes(chieuCua(ma).shape.t)) continue;
       expect(v.van, ma).toBeGreaterThan(0);
       const nang = moi(ma).map((f) => dem(f, (_c, q) => q > 120));
       const dinh = Math.max(...nang);
@@ -413,7 +426,10 @@ describe("hiệu ứng chiêu trùm: khung chung", () => {
     expect(v.chu_thich.length).toBeLessThanOrEqual(200);
     // vẽ 1:1 với tầm trùm nên trần cao hơn chiêu người chơi (0,8 MB), nhưng vẫn có trần
     // chiêu tầm lớn vẽ nửa cỡ (`ti_le: 2`) thì trần 1,35 MB; tầm vừa phải vẽ đúng 1:1
-    const lon = (c.shape.t === "line" ? c.shape.len / 2 : (tamCua(c.shape) ?? 0)) >= 180;
+    // vòng tròn từ 120 px trở lên cũng vẽ nửa cỡ: đúng 1:1 thì trần 1 MB chỉ còn ba khung, không đủ ba nhịp
+    const lon =
+      (c.shape.t === "line" ? c.shape.len / 2 : (tamCua(c.shape) ?? 0)) >=
+      (c.shape.t === "circleAt" ? 120 : 180);
     expect(v.ti_le ?? 1).toBe(lon ? 2 : 1);
     expect(v.w * v.h * v.so_khung * 4).toBeLessThanOrEqual(lon ? 1_350_000 : 1_000_000);
     expect(v.w * v.so_khung).toBeLessThanOrEqual(2048);
@@ -3921,5 +3937,54 @@ describe("Lưu Sa Nghĩ Sư (#3683): nét nhận dạng từng chiêu", () => {
     for (const k of [0, 1, 3, 4, 5]) expect(dem(khung("CT-148", k), ham), `khung ${k}`).toBe(0);
     const loi = (k: number) => dem(khung("CT-148", k), (c, a, x, y) => bo(c, a, x, y) && Math.hypot(x - 111, y - 111) < 41); // prettier-ignore
     expect(loi(3)).toBeGreaterThan(loi(2) * 2);
+  });
+});
+
+describe("Thôi Nhật Giáp Trùng (#3683): nét nhận dạng từng chiêu", () => {
+  const vien = mau(0x2a2220); // viền gạch
+  const lucSang = mau(0xf0ffd0, 0xa0f458);
+
+  it("CT-149 Lăn Cầu: cầu gạch trước mũi lăn và sáng dần, vết lăn dài dần, rồi cầu vỡ", () => {
+    const cau: Loc = (c, a, x, y) => Math.abs(Math.hypot(x - 160.5, y - 49.5) - 25) < 1 && vien(c, a, x, y); // prettier-ignore
+    for (const k of [0, 1, 2, 3, 4]) expect(dem(khung("CT-149", k), cau), `khung ${k}`).toBeGreaterThan(70); // prettier-ignore
+    for (const k of [5, 6, 7]) expect(dem(khung("CT-149", k), cau), `khung ${k}`).toBeLessThan(20);
+    const sang = (k: number) => dem(khung("CT-149", k), (c, a, x, y) => Math.hypot(x - 161, y - 50) < 23 && lucSang(c, a, x, y)); // prettier-ignore
+    expect(sang(4)).toBeGreaterThan(sang(0) * 1.4);
+    const duoi = (k: number) => Math.min(...loc(khung("CT-149", k), () => true).map((p) => p[0]));
+    expect(duoi(0)).toBeGreaterThan(duoi(1) + 20);
+    expect(duoi(1)).toBeGreaterThan(duoi(2) + 20);
+  });
+
+  it("CT-150 Phế Gạch: gạch rung sát thân lúc vận, văng ra rồi găm xa dần, sau cùng vụn hết", () => {
+    const xa = (k: number) => tb(loc(khung("CT-150", k), vien).map(xaTam(116)));
+    // khung nổ còn gạch vừa rời thân nên trung bình chỉ nhích ít
+    expect(xa(2)).toBeGreaterThan(xa(1) + 3);
+    expect(xa(3)).toBeGreaterThan(xa(2) + 10);
+    for (const k of [4, 5]) expect(dem(khung("CT-150", k), vien)).toBe(0);
+  });
+
+  it("CT-151 Nhật Luân: cầu nâng quá đầu rồi nện xuống, khe lục toả đủ mọi hướng", () => {
+    const cauY = (k: number) => tb(loc(khung("CT-151", k), (c, a, x, y) => Math.abs(x - 67) < 15 && vien(c, a, x, y)).map((p) => p[1])); // prettier-ignore
+    expect(cauY(1)).toBeLessThan(cauY(0) - 3);
+    expect(cauY(2)).toBeGreaterThan(cauY(1) + 30);
+    const huong = (k: number) =>
+      new Set(
+        loc(khung("CT-151", k), lucSang)
+          .filter((p) => xaTam(67)(p) > 24 && xaTam(67)(p) < 52)
+          .map(([x, y]) => Math.floor((Math.atan2(y - 67, x - 67) / Math.PI + 1) * 5.999)),
+      ).size;
+    // lúc vận chỉ có tia quanh cầu ở phía trên, chưa có khe đất
+    expect(huong(1)).toBeLessThanOrEqual(3);
+    expect(huong(2)).toBe(12);
+  });
+
+  it("CT-152 Sa Giáp: hai cánh lam ngọc dựng hai bên, chừa giữa cho trùm, ánh vàng chạy trong gân", () => {
+    lapKin("CT-152");
+    const lam: Loc = ([r, g, b], a) => a > 200 && g > r + 30 && b > r + 30;
+    for (const k of [2, 3, 4, 5]) {
+      const X = loc(khung("CT-152", k), lam).map((p) => p[0]);
+      for (const s of [-1, 1]) expect(X.filter((x) => (x - 58.5) * s > 20).length).toBeGreaterThan(700); // prettier-ignore
+      expect(dem(khung("CT-152", k), (_c, a, x, y) => a > 160 && Math.abs(x - 58.5) < 20 && y > 36 && y < 79)).toBe(0); // prettier-ignore
+    }
   });
 });
