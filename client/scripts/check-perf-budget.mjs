@@ -1553,8 +1553,8 @@ export const MONSTER_ATLAS_MAPS = [
   { name: "hop_the", maps: ["u_hon_dien"] },
   { name: "dai_thua", maps: ["kiem_trach"] },
   { name: "do_kiep", maps: ["thien_mon_ha"] },
-  { name: "han_giao", maps: [] },
-  { name: "han_giao_trum", maps: [] },
+  { name: "han_giao", maps: ["han_giao_linh"] },
+  { name: "han_giao_trum", maps: ["han_giao_linh"] },
 ];
 
 /**
