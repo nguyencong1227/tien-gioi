@@ -145,13 +145,15 @@ export class LeaderboardService {
     }
     const soulByKey = new Map(souls.map((s) => [s.id, s]));
 
+    // Nhân vật GM (mục 141): không vào bảng nào
+    const gmNames = new Set(profiles.filter((p) => p.gm).map((p) => soulIdOf(p.name)));
     const rows = emptyBoards<BoardRow[]>(() => []);
     const pkGames = new Map<string, number>();
     const mark = (r: BoardRow, name: string): BoardRow => (isTest(name) ? { ...r, test: true } : r);
 
     // tuvi: nhân vật còn sống kiếp hiện tại, loại tài khoản thử nghiệm
     for (const p of profiles) {
-      if (p.limbo || isTest(p.name)) continue;
+      if (p.limbo || p.gm || isTest(p.name)) continue;
       const soul = soulByKey.get(keyOfName.get(soulIdOf(p.name)) ?? "");
       const row: BoardRow = { rank: 0, name: p.name, realm: p.realm, tier: p.tier, exp: p.exp };
       if (soul?.social?.title) row.titleId = soul.social.title;
@@ -160,7 +162,7 @@ export class LeaderboardService {
     // linhhon + pk: theo chân linh (cần đạo hiệu để hiển thị)
     for (const s of souls) {
       const name = nameOfKey.get(s.id);
-      if (!name) continue;
+      if (!name || gmNames.has(soulIdOf(name))) continue;
       const base: BoardRow = { rank: 0, name };
       if (s.social?.title) base.titleId = s.social.title;
       rows.linhhon.push(mark({ ...base, step: s.best.step, kiep: s.kiep }, name));
