@@ -9392,6 +9392,18 @@
         }
       ]
     },
+    "KC-59": {
+      "doi_tuong": "Âm Sương mở rộng: đồ cảnh riêng của năm khu mới",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "thác sương, đước tổ, mộ rồng, xác thuyền, chòi chài",
+          "anh": "KC-59/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Mỗi hàng một khu: Ghềnh Sương, Rừng Đước Ngập, Mộ Rồng, Bãi Triều Rút, Xóm Chài Bỏ Hoang. Ghềnh Sương có thác và đá giữa dòng; vòm sườn rồng rộng 3 ô, người đi qua được",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {
