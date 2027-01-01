@@ -275,7 +275,7 @@ function xuong(id, k) {
   return { p, tam, B, chan };
 }
 /** Khối bầu dục gắn vào thân: `mau(a, b, l)` với a, b trong -1..1 theo trục của khối, l = mức sáng 0..1 tính theo hướng thật trên màn hình. */
-function bau(v, [ox, oy], rx, ry, g, lat, mau) {
+export function bau(v, [ox, oy], rx, ry, g, lat, mau) {
   const c = Math.cos(-g);
   const s = Math.sin(-g);
   const R = Math.max(rx, ry) + 1;

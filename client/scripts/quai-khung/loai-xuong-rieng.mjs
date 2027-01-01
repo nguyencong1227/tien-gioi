@@ -57,6 +57,7 @@ import { TIEU_HAN_GIAO } from "./tieu-han-giao.mjs";
 import { THANH_LAN_GIAO } from "./thanh-lan-giao.mjs";
 import { DOC_GIAC_TRUNG } from "./doc-giac-trung.mjs";
 import { XUONG_RONG_TINH } from "./xuong-rong-tinh.mjs";
+import { QUY_DIEN_CHU } from "./quy-dien-chu.mjs";
 import { TRAN_MON_THACH_TUONG } from "./tran-mon-thach-tuong.mjs";
 
 export const LOAI_XUONG_RIENG = {
@@ -120,4 +121,5 @@ export const LOAI_XUONG_RIENG = {
   // Mê Hạt Hoang (mục 134): CHỜ DUYỆT, ở đây chỉ để lên trang duyệt; chưa tick `U` và chưa có dữ liệu thì công cụ đóng gói bỏ qua
   doc_giac_trung: DOC_GIAC_TRUNG,
   xuong_rong_tinh: XUONG_RONG_TINH,
+  quy_dien_chu: QUY_DIEN_CHU,
 };

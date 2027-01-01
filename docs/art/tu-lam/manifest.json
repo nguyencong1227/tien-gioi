@@ -26448,6 +26448,78 @@
         }
       ]
     },
+    "Q-91": {
+      "doi_tuong": "Quỷ Diện Chu",
+      "nhom": "Q",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-91/U.png",
+          "chu_thich": "Quỷ Diện Chu 104x72, 39 khung: nhện sa mạc chân dài khoang ngà, bụng đỏ sẫm có vằn mặt quỷ; thở, bò, chạy, chồm bổ hai chân trước, trúng đòn, chết lật ngửa co chân, cong bụng phóng lưới tơ",
+          "co_goc": [104, 72],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Giăng lưới",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 64,
+            "di": {
+              "tru": 0.6,
+              "sai": 10,
+              "quang": 16.7
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 17,
+              "quang": 34
+            }
+          },
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
     "SV-01": {
       "doi_tuong": "Sinh vật nền: bướm",
       "phuong_an": [
