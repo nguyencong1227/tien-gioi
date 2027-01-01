@@ -12,6 +12,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 BUOC = 50  # ms mỗi khung, khớp `BUOC` của quay-don-quai.mjs
+DAU, CUOI = 3, 16  # bỏ khung đứng yên ở hai đầu: dải webp rộng tối đa 16.383 px
 # mã -> (tên, mô tả, cảnh đòn cũ, các cảnh đòn mới); cảnh = (thư mục, bản quay, tên hiện trên thẻ)
 THE = {
     "VQ-23": (
@@ -35,7 +36,7 @@ def khung(nguon, ma, thu_muc, ban):
     ds = [Image.open(f).convert("RGB") for f in sorted(glob.glob(f"{nguon}/{thu_muc}/{ma}-{ban}-[0-9]*.png"))]
     if not ds:
         raise SystemExit(f"Thiếu khung: {thu_muc} {ma} {ban}")
-    return ds
+    return ds[DAU:CUOI]
 
 
 def ghi(mf):
