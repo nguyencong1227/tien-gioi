@@ -5386,6 +5386,80 @@
         }
       ]
     },
+    "DQ-09": {
+      "doi_tuong": "Đòn quái vẽ lại: Rắn phun độc (Thanh Lân Xà)",
+      "nhom": "DQ",
+      "hien_tai": {
+        "anh": "DQ-09/hien-tai.webp",
+        "chu_thich": "đòn đang có, quay trong game",
+        "co_goc": [349, 146],
+        "so_khung": 34,
+        "dong_tac": [
+          {
+            "ten": "Rắn phun độc (Thanh Lân Xà)",
+            "khung": 34,
+            "ms": 50,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "đòn mới",
+          "anh": "DQ-09/T.webp",
+          "chu_thich": "quay trong game: cục nọc kéo dây nhớt; trúng thì toé lên, đọng vũng sủi rồi bốc hơi; chưa nối vào game",
+          "co_goc": [349, 146],
+          "so_khung": 34,
+          "dong_tac": [
+            {
+              "ten": "Rắn phun độc (Thanh Lân Xà)",
+              "khung": 34,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "DQ-10": {
+      "doi_tuong": "Đòn quái vẽ lại: Hồ bắn hỏa (Huyễn Hồ)",
+      "nhom": "DQ",
+      "hien_tai": {
+        "anh": "DQ-10/hien-tai.webp",
+        "chu_thich": "đòn đang có, quay trong game",
+        "co_goc": [349, 146],
+        "so_khung": 32,
+        "dong_tac": [
+          {
+            "ten": "Hồ bắn hỏa (Huyễn Hồ)",
+            "khung": 32,
+            "ms": 50,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "đòn mới",
+          "anh": "DQ-10/T.webp",
+          "chu_thich": "quay trong game: cầu lửa kéo ba đuôi cáo; trúng thì bung cánh lửa, tàn bay, đất cháy xém; chưa nối vào game",
+          "co_goc": [349, 146],
+          "so_khung": 32,
+          "dong_tac": [
+            {
+              "ten": "Hồ bắn hỏa (Huyễn Hồ)",
+              "khung": 32,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
     "FX-01": {
       "doi_tuong": "Vệt chém (đòn đánh thường)",
       "nhom": "HU",
@@ -9328,6 +9402,66 @@
           "ten": "đại thụ thông thiên",
           "anh": "KC-47/U.webp",
           "chu_thich": "ảnh ý tưởng, chưa phải đồ trong game. Trời: biển tán lá, tia nắng. Đất: cành cây khổng lồ phủ rêu. Nhà: nụ hoa, nấm ô, phòng khoét trong thân cây; cầu bằng lá",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "KC-56": {
+      "doi_tuong": "Linh Giới, giới Đảo Ngọc: đồ cảnh",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "cây mây, trúc ngọc, tinh thể, đá nổi, kiến trúc ngọc trắng",
+          "anh": "KC-56/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trên: đặt thử trên nền KC-45 đã duyệt. Dưới: tờ hình 15 loài. Không gỗ, không mái ngói; vật nào cũng có phần lơ lửng, nước chảy ngược lên",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "KC-57": {
+      "doi_tuong": "Khoảng không giữa các giới, Hư Không Tinh Hà: đồ cảnh",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "cây sao, tinh thạch, đá trôi, cổng sao, bia sao, thiên nghi",
+          "anh": "KC-57/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trên: đặt thử trên nền KC-46 đã duyệt. Dưới: tờ hình 15 loài, phần lớn có hai màu lam và tím. Ánh sáng đều là ánh sao, không lửa, không cát",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "KC-60": {
+      "doi_tuong": "Linh Giới, giới Đại Thụ: đồ cảnh",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "nhà trong thân cây, nhà nụ hoa, nấm ô, đèn quả, rễ vòng, giọt sương lớn",
+          "anh": "KC-60/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trên: đặt thử trên nền KC-47 đã duyệt. Dưới: tờ hình 15 loài. Mọi thứ to quá khổ vì người sống trên cành cây khổng lồ; không đá, không nhà gỗ",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "KC-48": {
+      "doi_tuong": "Mê Hạt Hoang: nền đất",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "cát son, đá đỏ, ốc đảo",
+          "anh": "KC-48/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Nền vẽ bằng đúng bộ vẽ nền của game: cát son, đường buôn, sàn đá đỏ, hồ ốc đảo; đặt đồ cảnh của KC-44 lên trên. Chưa có lớp thời tiết và ánh sáng của vùng",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "KC-49": {
+      "doi_tuong": "Mê Hạt Hoang: cây, cỏ, đá rải tự động",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "cây trữ nước, ốc đảo chà là, đá son",
+          "anh": "KC-49/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Trên: một góc ốc đảo đặt thử. Dưới: tờ hình 21 loài, gồm chà là, liễu hồng, gai khô, cỏ kim, sậy, hoa cát, đá thấp; loài này game tự rải khắp bản đồ",
           "ngay": "2027-01-01"
         }
       ]
@@ -37974,6 +38108,154 @@
             }
           ],
           "ngay": "2026-12-25"
+        }
+      ]
+    },
+    "VQ-08": {
+      "doi_tuong": "Đòn quái vẽ lại: Hổ cào (Hắc Hổ)",
+      "nhom": "VQ",
+      "hien_tai": {
+        "anh": "VQ-08/hien-tai.webp",
+        "chu_thich": "đòn đang có, quay trong game",
+        "co_goc": [214, 146],
+        "so_khung": 16,
+        "dong_tac": [
+          {
+            "ten": "Hổ cào (Hắc Hổ)",
+            "khung": 16,
+            "ms": 50,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "đòn mới",
+          "anh": "VQ-08/T.webp",
+          "chu_thich": "quay trong game: ba móng xé chéo, vết toác mở ruột đỏ rồi vỡ vụn; chưa nối vào game",
+          "co_goc": [214, 146],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Hổ cào (Hắc Hổ)",
+              "khung": 16,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "VQ-09": {
+      "doi_tuong": "Đòn quái vẽ lại: Sói lao (Hôi Lang)",
+      "nhom": "VQ",
+      "hien_tai": {
+        "anh": "VQ-09/hien-tai.webp",
+        "chu_thich": "đòn đang có, quay trong game",
+        "co_goc": [450, 146],
+        "so_khung": 36,
+        "dong_tac": [
+          {
+            "ten": "Sói lao (Hôi Lang)",
+            "khung": 36,
+            "ms": 50,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "đòn mới",
+          "anh": "VQ-09/T.webp",
+          "chu_thich": "quay trong game: bóng mờ của chính con sói, gió xé, bụi cuộn, đất bị cào; hàm sói chỉ táp vào người trúng; chưa nối vào game",
+          "co_goc": [450, 146],
+          "so_khung": 36,
+          "dong_tac": [
+            {
+              "ten": "Sói lao (Hôi Lang)",
+              "khung": 36,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "VQ-10": {
+      "doi_tuong": "Đòn quái vẽ lại: Hạt chích (Sa Hạt)",
+      "nhom": "VQ",
+      "hien_tai": {
+        "anh": "VQ-10/hien-tai.webp",
+        "chu_thich": "đòn đang có, quay trong game",
+        "co_goc": [214, 146],
+        "so_khung": 16,
+        "dong_tac": [
+          {
+            "ten": "Hạt chích (Sa Hạt)",
+            "khung": 16,
+            "ms": 50,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "đòn mới",
+          "anh": "VQ-10/T.webp",
+          "chu_thich": "quay trong game: ngòi khí tím phóng từ đuôi, vồng qua đầu rồi bổ xuống, nọc bắn và loang ở vết chích; chưa nối vào game",
+          "co_goc": [214, 146],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Hạt chích (Sa Hạt)",
+              "khung": 16,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "VQ-11": {
+      "doi_tuong": "Đòn quái vẽ lại: Vượn giáng (Kim Cương Viên)",
+      "nhom": "VQ",
+      "hien_tai": {
+        "anh": "VQ-11/hien-tai.webp",
+        "chu_thich": "đòn đang có, quay trong game",
+        "co_goc": [214, 146],
+        "so_khung": 18,
+        "dong_tac": [
+          {
+            "ten": "Vượn giáng (Kim Cương Viên)",
+            "khung": 18,
+            "ms": 50,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "đòn mới",
+          "anh": "VQ-11/T.webp",
+          "chu_thich": "quay trong game: bóng đè sập xuống, vết nứt lan hết tầm, đá tảng bật lên, bụi cuộn vòng; chưa nối vào game",
+          "co_goc": [214, 146],
+          "so_khung": 18,
+          "dong_tac": [
+            {
+              "ten": "Vượn giáng (Kim Cương Viên)",
+              "khung": 18,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-01"
         }
       ]
     },
