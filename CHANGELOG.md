@@ -10,6 +10,7 @@
 
 ### Người chơi
 
+- **Âm Sương Trạch rộng gấp hơn hai lần (J, QUYET_DINH_M3 mục 134, 144):** phần cũ giữ nguyên chỗ; đi về phía đông và phía nam gặp năm khu mới: Ghềnh Sương, Rừng Đước Ngập, Mộ Rồng, Bãi Triều Rút, Xóm Chài Bỏ Hoang. Mỗi khu có đồ cảnh riêng, quái riêng (không có trùm) và một điểm dịch chuyển, mở khi đi tới gần.
 - **Hắc Phong Cốc rộng gấp hơn hai lần rưỡi (J, QUYET_DINH_M3 mục 134, 144):** phần cũ giữ nguyên chỗ; đi về phía đông và phía nam gặp năm khu mới: Bãi Kiếm Gãy, Khe Gió Hú, Đầm Mãng, Rừng Tùng Nghiêng, Hoang Thạch Lâm. Mỗi khu có đồ cảnh riêng, quái riêng (không có trùm) và một điểm dịch chuyển, mở khi đi tới gần.
 - **Lạc Hà rộng gấp gần ba lần (J, QUYET_DINH_M3 mục 131, 132):** trấn và bãi cũ giữ nguyên chỗ; đi về phía đông và phía nam gặp năm khu mới: Vườn Đào Trăm Gốc, Hồ Sen Hạ Nguồn, Đồi Đá Vân Mộng, Cổ Miếu Hoang, Rừng Hoè Già. Mỗi khu có quái riêng (không có trùm) và một điểm dịch chuyển, mở khi đi tới gần.
 - **Hình nền Hàn Giao Lĩnh (#3426, bản đồ CHƯA mở cổng nên người chơi chưa vào được):** bộ ô đất, cảnh quan, bảng màu và thời tiết sương muối riêng của vùng hồ băng 192 x 168. Trại Giao tộc (điện, bốn nhà, rào, cổng xương) và đồ cảnh (cầu xương, bia luật, sườn rồng, thuyền vỡ, đàn canh, vách băng ở Hẻm Băng Vọng, tường gãy ở Thuỷ Phủ) cũng đã có hình. NPC và cổng làm ở các lát sau.

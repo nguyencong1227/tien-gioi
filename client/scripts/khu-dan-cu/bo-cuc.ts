@@ -7,6 +7,7 @@ import { HAN_GIAO_LINH } from "./bo-cuc-giao";
 import { NAM_TRAM } from "./bo-cuc-tram";
 import { xepDo } from "./dat-do-rong";
 import type { Do } from "./do-lac-ha-rong";
+import { AM_SUONG_RONG } from "./phac-am-suong-rong";
 import { HAC_PHONG_RONG } from "./phac-hac-phong-rong";
 import { DAO_VUON, DO as DO_LAC_HA, HOE_RUNG } from "./phac-lac-ha-rong";
 import type { BanPhac } from "./phac-rong";
@@ -84,6 +85,10 @@ const vat = (
   p: Record<string, unknown> = {},
   chan: readonly Hop[] = [o],
 ): Cong => ({ ten, v, o, p, chan });
+
+/** Đồ cảnh ở phần đất mới của bản đồ đã nới (mục 144). */
+const doRong = (p: BanPhac) =>
+  xepDo(p).do.map(([ten, dang, [x, y]]): Do => [`kc_${ten}`, x, y, 0, dang]);
 
 export const LAC_HA: BoCuc = {
   map: "lac_ha",
@@ -1059,16 +1064,13 @@ export const AM_SUONG: BoCuc = {
     ["*", 65, 100],
     ["*", 53, 98],
   ],
+  ngoai: doRong(AM_SUONG_RONG),
   npc: {
     tram_truong: [56.5, 93.2],
     lai_buon_suong: [67.6, 95.4],
     tho_ren_suong: [76.4, 95.4],
   },
 };
-
-/** Đồ cảnh ở phần đất mới của bản đồ đã nới (mục 144). */
-const doRong = (p: BanPhac) =>
-  xepDo(p).do.map(([ten, dang, [x, y]]): Do => [`kc_${ten}`, x, y, 0, dang]);
 
 /** Hắc Phong: trại cản gió nép sau miệng hẻm đá phía bắc. */
 export const HAC_PHONG: BoCuc = {

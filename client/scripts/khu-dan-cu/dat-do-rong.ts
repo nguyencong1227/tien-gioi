@@ -2,7 +2,7 @@
  * Chỗ đặt đồ cảnh riêng (KC-58, KC-59) trên bản phác Hắc Phong và Âm Sương 192 x 168 (mục 134): game chưa đọc. Ghi chỗ MUỐN đặt, `xepDo` dời tới ô hợp lệ gần nhất.
  * Ba điều N dặn: hai vách gió trên dưới lệch ngang và cách nhau, thác tựa vào vách đá, cầu khỉ nằm trong nước (không thành lối đi).
  */
-import { T } from "@tien-gioi/shared";
+import { BLOCKING, T } from "@tien-gioi/shared";
 import { bam } from "../canh-quan/net.mjs";
 import * as A from "./do-am-suong.mjs";
 import * as H from "./do-hac-phong.mjs";
@@ -90,13 +90,13 @@ export const MUON: Record<string, readonly Do[]> = {
     ["duoc_to", 1, [163, 64]], ["duoc_to", 1, [175, 74]], ["duoc_to", 1, [168, 89]], ["duoc_to", 1, [178, 58]],
     ["cau_khi", 1, [161.5, 78]], ["cau_khi", 1, [168.5, 72]], ["re_tho", 1, [158, 62]], ["re_tho", 2, [170, 62]], ["re_tho", 3, [170, 76]], ["re_tho", 4, [179, 71]], ["re_tho", 1, [158, 77]], ["re_tho", 2, [164, 90]], ["re_tho", 3, [177, 57]], ["re_tho", 4, [164, 59]], ["lo_ca", 1, [157, 74]], ["lo_ca", 2, [168, 80]], ["lo_ca", 1, [150, 70]],
     // Mộ Rồng
-    ["so_rong", 1, [181, 129]], ["suon_rong", 1, [173, 134]], ["suon_rong", 2, [172, 140]], ["song_rong", 2, [167, 131]], ["bia_rong", 1, [169, 124]], ["bia_rong", 1, [180, 122]], ["song_rong", 1, [180, 136]],
+    ["so_rong", 1, [181, 129]], ["suon_rong", 1, [173, 134]], ["suon_rong", 1, [172, 140]], ["song_rong", 2, [167, 131]], ["bia_rong", 1, [169, 124]], ["bia_rong", 1, [180, 122]], ["song_rong", 1, [180, 136]],
     // Bãi Triều Rút
     ["xac_thuyen", 1, [106, 153]], ["mo_neo", 1, [96, 151]], ["go_troi", 1, [90, 155]], ["go_troi", 2, [116, 158]], ["go_troi", 1, [128, 152]], ["thuyen_up", 1, [136, 158]],
     ["vo_oc", 1, [99, 155]], ["vo_oc", 2, [113, 149]], ["vo_oc", 3, [94, 147]], ["vo_oc", 4, [102, 147]], ["vo_oc", 1, [121, 161]], ["vo_oc", 3, [109, 158]], ["vo_oc", 2, [87, 158]], ["vo_oc", 4, [131, 158]],
     // Xóm Chài Bỏ Hoang
     ["choi_hoang", 1, [40, 135]], ["choi_hoang", 2, [51, 136]], ["choi_hoang", 2, [37, 145]], ["choi_hoang", 1, [26, 142]], ["choi_hoang", 1, [51, 146]],
-    ["gian_luoi", 1, [44, 141]], ["gian_luoi", 2, [31, 150]], ["thuyen_up", 2, [40, 152]], ["thuyen_up", 1, [56, 150]], ["chum_gio", 1, [36, 136]], ["chum_gio", 2, [55, 137]], ["chum_gio", 1, [47, 147]], ["chum_gio", 2, [30, 143]],
+    ["gian_luoi", 1, [44, 141]], ["gian_luoi", 1, [31, 150]], ["thuyen_up", 2, [40, 152]], ["thuyen_up", 1, [56, 150]], ["chum_gio", 1, [36, 136]], ["chum_gio", 2, [55, 137]], ["chum_gio", 1, [47, 147]], ["chum_gio", 2, [30, 143]],
   ],
 }; // prettier-ignore
 
@@ -125,7 +125,10 @@ export function xepDo(p: BanPhac, g = luoi(p)) {
       if (nen === "nuoc") return t === T.Water;
       return t !== T.Water && (nen === "da" ? t === T.Rock : t !== T.Rock);
     };
-    return o.every(hop);
+    // hai chân rời là cửa để đi qua: lòng cửa cũng phải trống
+    const [trai, phai] = ch;
+    const long = phai ? Array.from({ length: phai[0] - trai![0] - trai![1] }, (_, k) => (c[1] - 1) * W + Math.round(c[0] + trai![0] + trai![1]) + k) : []; // prettier-ignore
+    return o.every(hop) && long.every((i) => g[i] === T.Tree || !BLOCKING.has(g[i]! as T));
   };
   const dat = (d: Do) => {
     ra.push(d);
@@ -176,5 +179,9 @@ export function xepDo(p: BanPhac, g = luoi(p)) {
 export function luoiGame(p: BanPhac, g = luoi(p)): Uint8Array {
   const { don } = xepDo(p, g);
   const [[cw, ch], [W]] = [p.cu, p.moi];
+  // cây sát trụ dịch chuyển (kể cả hai hàng phía trước, tán che ngược lên) cũng dọn
+  for (const [, [x, y]] of p.dichChuyen)
+    for (let b = -1; b <= 2; b++)
+      for (let a = -2; a <= 2; a++) don[(Math.floor(y) + b) * W + Math.floor(x) + a] = 1;
   return g.map((t, i) => (don[i] && t === T.Tree && (i % W >= cw || i >= ch * W) ? T.Grass : t));
 }

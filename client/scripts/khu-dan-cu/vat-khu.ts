@@ -2,7 +2,7 @@
  * Mọi hình của một khu dân cư (nhà, tường, đồ, cây) kèm chỗ đặt: MỘT nguồn cho ảnh mẫu (`phoi-canh.ts`) và tệp game đọc (`gen-khu-dan-cu.ts`), để ảnh người dùng duyệt đúng là thứ sẽ vẽ.
  */
 import { TILE } from "@tien-gioi/shared";
-import type { Surface } from "../avatar/surface.mjs";
+import { Surface } from "../avatar/surface.mjs";
 import { bam } from "../canh-quan/net.mjs";
 import { veBanDo } from "../canh-quan/to-canh-quan.mjs";
 import { VAT as VAT_AM_SUONG } from "../ky-canh/am-suong.mjs";
@@ -206,6 +206,18 @@ export function bongDo(
   return { bong, bong2 };
 }
 
+/** Xén lề trong suốt trên và hai bên cho tờ hình gọn (giữ mép dưới vì đó là chân). `x0` = số cột đã xén bên trái. */
+function xen(s: Surface): { s: Surface; x0: number } {
+  const co = (x: number, y: number) => s.alpha(x, y) > 0;
+  const cot = Array.from({ length: s.w }, (_, x) => x).filter((x) => Array.from({ length: s.h }, (_, y) => y).some((y) => co(x, y))); // prettier-ignore
+  const hang = Array.from({ length: s.h }, (_, y) => y).findIndex((y) => cot.some((x) => co(x, y)));
+  const [x0, x1] = [cot[0]!, cot.at(-1)!];
+  const ra = new Surface(x1 - x0 + 1, s.h - hang);
+  for (let y = 0; y < ra.h; y++)
+    ra.data.set(s.data.subarray(((y + hang) * s.w + x0) * 4, ((y + hang) * s.w + x1 + 1) * 4), y * ra.w * 4); // prettier-ignore
+  return { s: ra, x0 };
+}
+
 /** Bóng đồ `kc_`: cửa đá, vòm sườn có hai chân rời thì mỗi chân một bóng, lòng cửa để sáng. */
 function bongRong([ten, x, y]: Do, rong: number): Pick<VatKhu, "bong" | "bong2"> {
   const day = y * TILE - 4;
@@ -273,18 +285,19 @@ export function vatKhu(bc: BoCuc): VatKhu[] {
   });
   for (const d of bc.ngoai ?? []) {
     const [ten, x, y] = d;
-    const s = hinhCua(d);
+    const goc = hinhCua(d);
     const day = y * TILE;
+    const { s, x0 } = ten.startsWith("kc_") ? xen(goc) : { s: goc, x0: 0 };
     ra.push({
       v: ten,
       khung: [s],
-      neo: [s.w / 2, s.h],
+      neo: [goc.w / 2 - x0, s.h],
       x: Math.round(x * TILE),
       y: Math.round(day),
       z: SAT_DAT.includes(ten) ? "dat" : day,
       // hình của N đã vẽ sẵn bóng; đồ miếu và đồ `kc_` đứng trên cạn cần thêm
       ...(DEN_MIEU.includes(ten) && { bong: tron(x * TILE, day - 4, LOAI[ten]!.chan[0] * 16 + 8, 10) }), // prettier-ignore
-      ...(ten.startsWith("kc_") && !DUOI_NUOC.includes(ten) && bongRong(d, s.w)),
+      ...(ten.startsWith("kc_") && !DUOI_NUOC.includes(ten) && bongRong(d, goc.w)),
     });
   }
   const cay = cayCua(bc.map);

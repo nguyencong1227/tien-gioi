@@ -1322,11 +1322,11 @@
         },
         {
           "path": "map-am_suong/visual.json",
-          "bytes": 125584,
-          "sha256": "d53e85222966bd6dcb51249d10a96b034e17f0649b407c26cf54d500ea45beac"
+          "bytes": 275875,
+          "sha256": "efd806eb3f50551b906819d499b9bc836dc124989147050afc21a58b359526d9"
         }
       ],
-      "bytes": 210118
+      "bytes": 360409
     },
     {
       "id": "map:bi_canh_linh_hu",
@@ -1368,11 +1368,11 @@
         },
         {
           "path": "map-hac_phong/visual.json",
-          "bytes": 282033,
-          "sha256": "987396584a010d769cacad34b99c1a09022b49fb08c872a5a91981b35aa99757"
+          "bytes": 282029,
+          "sha256": "aea734021b8b3f8557b97c8c52bd1026e20c962196b751094ee1e10bebe61f42"
         }
       ],
-      "bytes": 361314
+      "bytes": 361310
     },
     {
       "id": "map:han_giao_linh",

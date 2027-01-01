@@ -98,22 +98,42 @@ it("Rừng Đước Ngập: cả hàng rễ của mọi đước tổ nằm tron
     for (let a = -4; a < 4; a++) expect(g[(y - 1) * 192 + x + a], `${x},${y}`).toBe(T.Water);
 });
 
-describe("Hắc Phong mở rộng trong game (mục 144)", () => {
+describe.each([HAC_PHONG_RONG, AM_SUONG_RONG].map((p) => [p.id, p] as const))(
+  "%s mở rộng trong game (mục 144)",
+  (id, p) => {
+    beforeAll(() => void adoptTiledMapFiles());
+    const bc = BO_CUC.find((b) => b.map === id)!;
+
+    it("tệp của game đúng bằng bản phác đã dọn cây; ô chặn của đồ cảnh có đủ trong `walls`", () => {
+      const m = getMap(id)!;
+      expect([m.def.w, m.def.h]).toEqual(p.moi);
+      const g = luoiGame(p);
+      const [cw, ch] = p.cu;
+      const lech = [...g.keys()].filter((i) => (i % m.def.w >= cw || i >= ch * m.def.w) && g[i] !== m.tiles[i]); // prettier-ignore
+      expect(lech).toEqual([]);
+      const { do: ds, chan } = xepDo(p);
+      expect(bc.ngoai).toHaveLength(ds.length);
+      for (const [i, v] of chan.entries())
+      if (v) expect(m.circleBlocked(((i % m.def.w) + 0.5) * 32, (Math.floor(i / m.def.w) + 0.5) * 32, 4), `ô ${i}`).toBe(true); // prettier-ignore
+    });
+
+    it("không cây nào che trụ dịch chuyển; qua bộ kiểm bố cục", () => {
+      const m = getMap(id)!;
+      for (const [ten, [x, y]] of p.dichChuyen.slice(1))
+        for (let b = -1; b <= 2; b++)
+          for (let a = -2; a <= 2; a++)
+            expect(
+              m.tiles[(Math.floor(y) + b) * m.def.w + Math.floor(x) + a],
+              `${ten} ${a},${b}`,
+            ).not.toBe(T.Tree);
+      expect(kiemBoCuc(bc)).toEqual([]);
+    });
+  },
+);
+
+describe("Hắc Phong: đồ cảnh đặt đúng chỗ (mục 144)", () => {
   beforeAll(() => void adoptTiledMapFiles());
   const bc = BO_CUC.find((b) => b.map === "hac_phong")!;
-
-  it("tệp của game đúng bằng bản phác đã dọn cây; ô chặn của đồ cảnh có đủ trong `walls`", () => {
-    const m = getMap("hac_phong")!;
-    expect([m.def.w, m.def.h]).toEqual(HAC_PHONG_RONG.moi);
-    const g = luoiGame(HAC_PHONG_RONG);
-    const [cw, ch] = HAC_PHONG_RONG.cu;
-    const lech = [...g.keys()].filter((i) => (i % m.def.w >= cw || i >= ch * m.def.w) && g[i] !== m.tiles[i]); // prettier-ignore
-    expect(lech).toEqual([]);
-    const { do: ds, chan } = xepDo(HAC_PHONG_RONG);
-    expect(bc.ngoai).toHaveLength(ds.length);
-    for (const [i, v] of chan.entries())
-      if (v) expect(m.circleBlocked(((i % m.def.w) + 0.5) * 32, (Math.floor(i / m.def.w) + 0.5) * 32, 4), `ô ${i}`).toBe(true); // prettier-ignore
-  });
 
   it("bộ kiểm bắt được lau sậy lên cạn và vách gió xuống nước", () => {
     const lau = bc.ngoai!.find(([t]) => t === "kc_lau_say")!;
