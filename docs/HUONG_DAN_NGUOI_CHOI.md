@@ -549,9 +549,9 @@ Chi tiết thiết kế: [docs/THIET_KE_LUA_CHON_CUOI.md](THIET_KE_LUA_CHON_CUOI
 
 - **Là gì:** một vật nuôi đồng hành.
 - **Sáu loài:** ấp **trứng** theo **giờ thật** (1–48 giờ); **trứng nở xong phải bấm đón** mới nhận thú.
-- **Nuôi:** **cho ăn** **sâm** hoặc **nấm chi đỏ** (tùy loài — hai thứ này **trồng ở Động phủ**) để lớn (tối đa **cấp 3**; mỗi ngày cho ăn **2 lần** tổng cho mọi con, nên lên cấp 3 mất ít nhất 9 ngày), rồi chọn **một con đi theo**.
+- **Nuôi:** **cho ăn** **sâm** hoặc **nấm chi đỏ** (tùy loài — hai thứ này **trồng ở Động phủ**, nên **cần có Động phủ** mới nuôi lớn được) để lớn (tối đa **cấp 3**; mỗi ngày cho ăn **2 lần** tổng cho mọi con, nên lên cấp 3 mất ít nhất 9 ngày), rồi chọn **một con đi theo**.
 - **Tác dụng:** chỉ **giúp nhặt đồ** hoặc một **buff nhỏ** (tối đa **3%** ở cấp tối đa) cho tu vi / hồi phục / rơi đồ; **không đụng sát thương**, **không tính** trong thách đấu / chặn đường / PK.
-- **CHƯA có cách lấy trứng:** hiện tại **không có nguồn rơi hay bán trứng linh thú** nào, nên tính năng này **chưa thể dùng** cho tới khi nguồn trứng được thêm. Nếu bạn thấy nút Linh thú mà không có trứng để ấp, đó là vì chưa có nguồn — không phải bỏ sót.
+- **Lấy trứng:** **Bạch Linh Hồ** (rẻ nhất) **mua ở quầy Dược sư** (trấn Lạc Hà) hay **quầy Lái buôn** (Hắc Phong Cốc), giá **300 Linh thạch**, hoặc **rơi rất hiếm** (~0,15%) từ **Linh Thố**; **Kim Mao Thử** chỉ **rơi hiếm** (~0,1%) từ **Hôi Lang**; **Ngân Nguyệt Lang** **mua ở quầy Lái buôn** (Hắc Phong Cốc), giá **2.000 Linh thạch**, hoặc **rơi hiếm** (~0,08%) từ **Hôi Lang**; **Bạch Văn Hổ** **rơi hiếm** (~0,1%) từ **Hắc Hổ** (Trúc Cơ); **Thanh Ngọc Linh Xà** **rơi hiếm** (~0,5%) từ **Xích Mãng** (trùm Trúc Cơ). Mọi trứng đều **bán được** cho NPC thu mua (từ **75** đến **3.750** Linh thạch theo loài). **Bạch Hạc** (cao nhất) **chưa có nguồn** — chỉ kỳ ngộ / sự kiện (chưa làm). Thấy nút Linh thú mà chưa có trứng để ấp là do loài bạn chưa gặp nguồn — không phải bỏ sót.
 - Nút **Linh thú** ở menu HUD. Chỉ có khi cờ `LINH_THU` bật.
 
 ### Trận pháp
