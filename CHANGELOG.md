@@ -2,6 +2,12 @@
 
 Định dạng theo từng bản phát hành (thẻ `vX.Y.Z`). Số `#` là PR / issue trên GitHub.
 
+## [Chưa phát hành] — sau v0.7.6
+
+### Người chơi
+
+- **Chiêu trùm rơi tại chỗ không còn lúc mất hình (M, #3552):** chiêu nổ thành vòng, vũng độc và dịch chuyển đôi khi chỉ thấy vùng báo, không thấy hình chiêu; nay luôn hiện. Sát thương và vùng trúng không đổi.
+
 ## [0.7.6] — 01/01/2027
 
 Giao thức giữ nguyên **9** (`PROTOCOL_VERSION` 9 → 9, `MIN_PROTOCOL_VERSION` giữ nguyên 0; KHÔNG đổi `Dockerfile` / `docker-compose.yml` / `docker-compose.pg.yml`). Đối chiếu `git diff v0.7.5..origin/main`.
@@ -35,7 +41,6 @@ Giao thức giữ nguyên **9** (`PROTOCOL_VERSION` 9 → 9, `MIN_PROTOCOL_VERSI
 - **Động phủ (mục 121 B3, #3561, #3583; chỉ khi bật `DONG_PHU`, mặc định tắt):** mở bằng nút **Động phủ** trên menu HUD khi đứng trong trấn (chưa có phòng để bước vào, chưa có NPC dẫn vào), trả một lần 5.000 Linh thạch (từ Trúc Cơ trở lên); bốn luống linh dược — mua hạt bằng Linh thạch rồi gieo, chín theo giờ thật **2 / 4 / 8 / 12 giờ**, mỗi luống thu **4 / 3 / 2 / 2** đồ, mỗi ngày thu tối đa 8 lần, thu vào túi; hồ sơ giữ qua kiếp. Hình phòng và NPC chưa vào game (ghi ở dưới); icon nút Động phủ và bốn linh dược đã có.
 - **Trận pháp (mục 121 B5, #3606, #3607, #3611; chỉ khi bật `TRAN_PHAP`, mặc định tắt):** nghề thứ ba — chế ba trận bàn ở Bàn phù (`lao_phu`), rồi đặt ngoài trấn (KHÔNG trong trấn, thách đấu, chặn đường, quá gần cổng); mỗi người một trận, hết hạn sau 10 phút, chỉ nằm trong bộ nhớ phòng (mất khi đóng / khởi động lại phòng). Ba loại: Tụ Linh Trận (tu vi nhận được +5%), Hộ Trận (giảm tối đa 10% sát thương từ quái), Khốn Trận (làm chậm quái tối đa 30%); chỉ **Khốn Trận** là không làm chậm được trùm, còn Hộ Trận và Tụ Linh vẫn tác dụng với trùm. Tụ Linh và Hộ Trận chỉ lợi cho chủ trận, đồng đội và đồng môn; Khốn Trận thì làm chậm quái thường cho mọi người đứng trong vùng. Trận bàn KHÔNG rơi / KHÔNG bán. Client chưa vẽ vòng trận (server đã gửi vị trí).
 - **Khung mở rộng bản đồ và điểm dịch chuyển trong bản đồ (mục 131, #3522, #3524, #3532, #3535; người chơi CHƯA thấy đổi):** khung sẵn cho khoảng 20 người — máy chủ sinh quái theo vùng mở rộng (`outerZones`) và đông theo số người (`crowdFactor`); tin `waypoint` dịch chuyển tới điểm đã mở trong cùng bản đồ (phải đứng ở điểm, không đang đánh); Sơn Hà Đồ vẽ theo vùng lõi + vùng quái thật và vẽ các điểm dịch chuyển. **Chưa bản đồ nào khai vùng lõi / điểm dịch chuyển nên hiện tại không có gì đổi**; mở Lạc Hà 160x160 và các bản đồ khác khi có dữ liệu cảnh quan.
-- **Chiêu trùm rơi tại chỗ không còn lúc mất hình (M, #3552):** chiêu nổ thành vòng, vũng độc và dịch chuyển đôi khi chỉ thấy vùng báo, không thấy hình chiêu; nay luôn hiện. Sát thương và vùng trúng không đổi.
 - **Thanh cuộn ba bảng Đợt 5 gọn trên nền tối (#3646):** trước đây dải thanh cuộn trắng loang trên nền tối ở bảng Động phủ, Linh thú và Kỳ ngộ; nay đổi màu thanh cuộn (rãnh trong suốt, tay kéo tương phản >= 3:1 với nền bảng) cùng màu với bảng Cài đặt. Chỉ thấy khi máy chủ bật Động phủ / Linh thú / Kỳ ngộ.
 
 - **Năm chiêu có hình mới vừa vùng trúng (N, #3458, QUYET_DINH_M3 mục 132.3):** Lôi Đình Nhất Miết, Huyền Băng Chỉ, Cửu Tiêu Thần Lôi, Thiên Lôi Cửu Giáng và Tử Trúc Phi Diệp; tia sét, tia băng nằm dọc đường đánh, bụi trúc thấp lại. Chỉ đổi hình, sát thương và tầm đánh giữ nguyên.
