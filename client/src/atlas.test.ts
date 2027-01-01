@@ -7,6 +7,7 @@ import { MON_ONE_SHOT } from "./gfx/anim/mon-anim";
 // `textures.ts` (đăng ký hoạt ảnh) và ngân sách M5 mục 8 / 10 (atlas <= 2048x2048).
 interface Frame {
   frame: { x: number; y: number; w: number; h: number };
+  sourceSize: { w: number; h: number };
 }
 const read = (f: string) => fs.readFileSync(new URL(`../public/assets/${f}`, import.meta.url));
 const atlas = JSON.parse(read("atlas.json").toString("utf-8")) as {
@@ -89,8 +90,8 @@ describe("atlas.json / atlas.png (sinh bằng gen-assets.mjs)", () => {
         for (const n of shot.frames) {
           const f = frames[`mon-${m.id}-${n}`];
           expect(f, `mon-${m.id}-${n}`).toBeDefined();
-          expect(f.frame.w).toBe(base.frame.w);
-          expect(f.frame.h).toBe(base.frame.h);
+          // gói Hàn Giao cắt lề trong suốt: so cỡ khung GỐC
+          expect(f.sourceSize).toEqual(base.sourceSize);
         }
       }
     }

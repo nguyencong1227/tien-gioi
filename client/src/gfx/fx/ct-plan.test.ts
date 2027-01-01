@@ -30,6 +30,26 @@ const CONE: BossShape = { t: "cone", r: 200, arc: 1 };
 const POOL: BossShape = { t: "pool", r: 70, ttlMs: 5000, tickMs: 1000 };
 const cast = { x: 300, y: 400, angle: 1.25, ms: 1000 };
 
+describe("nhịp VẬN trước lúc nổ (`van`, mục 139)", () => {
+  const van = info({ van: 2 });
+  it("khung số `van` rơi ĐÚNG lúc nổ; khung vận chạy ngay trước đó; không có `van` thì như cũ", () => {
+    const p = ctPlanOf("ct_x", van, CONE, cast)!;
+    expect([p.delayMs, p.noMs, p.durationMs]).toEqual([1000 - 2 * CT_FRAME_MS, 1000, 6 * CT_FRAME_MS]); // prettier-ignore
+    expect([839, 840, 920, 999, 1000, 1080].map((t) => ctFrameAt(p, t))).toEqual([-1, 0, 1, 1, 2, 3]); // prettier-ignore
+    expect(ctPlanOf("ct_x", info(), CONE, cast)).toMatchObject({ delayMs: 1000, noMs: 1000 });
+    expect(ctRainPlan("ct_x", van, 1, 2, 500)).toMatchObject({ delayMs: 340, noMs: 500 });
+  });
+  it("báo trước ngắn hơn nhịp vận (mạng trễ): bỏ bớt khung vận, lúc nổ vẫn là khung `van`", () => {
+    const p = ctPlanOf("ct_x", van, CONE, { ...cast, ms: 50 })!;
+    expect([0, 49, 50].map((t) => ctFrameAt(p, t))).toEqual([1, 1, 2]);
+  });
+  it("vũng: nhịp vận KHÔNG ăn vào thời gian vũng tồn tại", () => {
+    const p = ctPlanOf("ct_x", info({ van: 3, frames: 13, pha: { lap: [5, 10] } }), POOL, cast, { x: 1, y: 2 })!; // prettier-ignore
+    expect(p.delayMs + p.durationMs).toBe(1000 + 5000);
+    expect(ctFrameAt(p, 1000)).toBe(3);
+  });
+});
+
 describe("ctPlanOf: chỗ đặt, xoay, phóng", () => {
   it("nón: đặt ở thân trùm, XOAY theo hướng đòn, gốc = neo / cỡ khung, giờ = lúc đòn nổ", () => {
     const p = ctPlanOf("ct_01", info(), CONE, cast)!;

@@ -11,6 +11,7 @@ import type {
   FxMsg,
   DmgMsg,
   ToastMsg,
+  RecoveryMsg,
   MonsterKind,
   Inventory,
   InvMsg,
@@ -70,6 +71,7 @@ import { COSMETICS, COSMETIC_NPCS } from "@tien-gioi/shared";
 import { Interest } from "./systems/interest";
 import type { SectService } from "./sect-service";
 import type { AuditFn } from "./audit";
+import type { GmRuntime } from "./systems/gm";
 import { Hub } from "./hub";
 import type { Identity } from "./identity";
 import type { Run } from "./systems/dungeon";
@@ -93,6 +95,10 @@ import type { ArenaCtrl } from "./systems/arena";
 
 /** Dữ liệu riêng của server cho mỗi người chơi (không gửi xuống client). */
 export interface PlayerCtrl {
+  /** Đang chạy một lệnh GM bất đồng bộ (mục 141) */
+  gmBusy?: boolean;
+  /** Bất tử của GM (`/gm god`): chỉ trong phiên, không lưu */
+  gmGod?: boolean;
   save: SavedPlayer;
   /** Danh tính sau đăng nhập: khoá chân linh (`soulKey`), tài khoản nếu có (docs/THIET_KE_TAI_KHOAN.md mục 5) */
   identity: Identity;
@@ -208,6 +214,8 @@ export interface PlayerCtrl {
   proto?: number;
   /** Lần gần nhất người này GÂY sát thương cho quái (`w.now`, `dealMonsterDamage`): chặn đường coi "đang đánh" trong `AMBUSH_CALM_MS`. */
   lastDealtAt?: number;
+  /** Mốc hết chặn hồi phục đã báo cho client (mục 130, `w.now`, ms); 0 / thiếu = chưa báo */
+  recoveryTold?: number;
   /** Chặn đường (mục 52, `systems/ambush.ts`): quãng đi, hồi, hộp thoại đang mở. Dựng lười khi `World.ambush` bật; tính năng tắt thì không có. */
   ambush?: AmbushCtrl;
   /** Kỳ ngộ dọc đường (mục 121 B1, `systems/ky-ngo.ts`): dựng lười khi `World.kyNgo` bật. */
@@ -220,6 +228,8 @@ export interface PlayerCtrl {
 export interface LootCtrl {
   /** Lúc hết quyền nhặt trước của owner */
   ownerUntil: number;
+  /** Đồ từ quái GM đã đánh (mục 141): không bao giờ mở cho mọi người; chủ rời phòng thì biến mất */
+  keep?: boolean;
   expiresAt: number;
 }
 
@@ -234,6 +244,12 @@ export interface MonsterCtrl {
   wanderY: number;
   nextWander: number;
   damageBy: Map<string, number>;
+  /** sessionId của GM đã đánh con quái này (mục 141): người khác không được thưởng, đồ không bao giờ thành của chung */
+  gmSids?: Set<string>;
+  /** Quái RIÊNG (kỳ ngộ, GM gọi): chỉ nhắm, đánh trúng và chịu đòn của đúng sessionId này */
+  only?: string;
+  /** Quái GM gọi (mục 141): tự tan lúc này (ms của `World.now`) hoặc khi GM rời phòng */
+  gmUntil?: number;
   /** Phần lẻ của hồi khí huyết chưa đủ 1 đơn vị */
   hpFrac: number;
   /** Chỉ số vùng mở rộng đã sinh ra con này (`GameMap.outerZones`, mục 131); trống là quái theo `monsterCap` */
@@ -306,6 +322,8 @@ export interface WorldEvents {
   /** Chat toàn server. `titleId` = danh hiệu đang đeo của người nói (M9, `titleOf`), bỏ trống nếu không đeo; hệ thống không có người nói thì không truyền. */
   chat(from: string, text: string, titleId?: string): void;
   toast(sessionId: string, msg: ToastMsg): void;
+  /** Tin riêng `recovery` (mục 130): còn bao lâu nữa mới hồi */
+  recovery(sessionId: string, msg: RecoveryMsg): void;
   /** Gửi túi đồ cho đúng chủ túi. */
   inv(sessionId: string, msg: InvMsg): void;
   /** Gửi sổ nhiệm vụ cho đúng người. */
@@ -531,6 +549,8 @@ export class World {
   arena: ArenaCtrl | null = null;
   /** Phòng đấu trường đăng ký: đưa một người từ đấu trường về CHỖ CŨ của vé (lưu rồi `travelTo`); thử lại mỗi 2 giây nếu lỗi. Không có hook (test đơn vị): không làm gì. */
   onArenaExit: ((sid: string) => void) | null = null;
+  /** Quyền GM để thử game (mục 141); `null` = tắt */
+  gm: GmRuntime | null = null;
   /** Nhật ký kiểm toán (`server/src/audit.ts`): `WorldRoom` đặt; null (test, bench) = không ghi. Chỉ gọi khi có sự kiện nhạy cảm, không trong tick nóng. */
   audit: AuditFn | null = null;
   /** Bảng ngoại trang đang dùng (mục 81; mặc định `COSMETICS`): test thay bằng bảng thử để thử mục mua / thưởng khi bảng thật mới có bộ khởi đầu. */

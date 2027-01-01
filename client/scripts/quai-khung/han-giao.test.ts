@@ -1,4 +1,4 @@
-// Trùm (#3434) và quái thường (#3440) Hàn Giao Lĩnh, giữ điều kiện khung cho cả hình chưa vào `QUAI_KHUNG` (`client/src/quai-khung.test.ts` chỉ soi hình đã vào).
+// Trùm (#3434) và quái thường (#3440) Hàn Giao Lĩnh, năm trùm Mê Hạt Hoang (mục 134), giữ điều kiện khung cho cả hình chưa vào `QUAI_KHUNG` (`client/src/quai-khung.test.ts` chỉ soi hình đã vào).
 import { describe, expect, it } from "vitest";
 
 interface Mat {
@@ -26,16 +26,21 @@ const { TRUM_HAN_GIAO, QUAI_HAN_GIAO } = (await nap("./mau-han-giao.mjs")) as un
   TRUM_HAN_GIAO: Record<string, Loai>;
   QUAI_HAN_GIAO: Record<string, Loai>;
 };
+const { TRUM_ME_HAT } = (await nap("./mau-me-hat.mjs")) as unknown as {
+  TRUM_ME_HAT: Record<string, Loai>;
+};
 const { QUAI_KHUNG } = (await nap("./gen-quai.mjs")) as unknown as {
   QUAI_KHUNG: Record<string, unknown>;
 };
-/** Năm trùm và năm quái thường người dùng đã duyệt (mục 127): tên tệp mẫu -> id trong game. Con khác chờ duyệt / chờ nối thì KHÔNG được vào bảng. */
+/** Năm trùm và bảy quái thường người dùng đã duyệt (mục 127, 132): tên tệp mẫu -> id trong game. Con khác chờ duyệt / chờ nối thì KHÔNG được vào bảng. */
 const DA_NOI: Record<string, string> = {
   "han-son-quy": "han_son_quy",
   "co-an-linh": "co_an_linh",
   "tran-mon-thach-tuong": "tran_mon_thach_tuong",
   "boi-son-quy": "boi_son_quy",
   "liet-khong-ung": "liet_khong_ung",
+  "tieu-han-giao": "tieu_han_giao",
+  "thanh-lan-giao": "thanh_lan_giao",
   "ngu-nhan-thong-linh": "ngu_nhan_thong_linh",
   "tran-uyen-giao": "tran_uyen_giao",
   "hai-ca-ngu-co": "hai_ca_ngu_co",
@@ -44,8 +49,8 @@ const DA_NOI: Record<string, string> = {
 };
 const chuoi = (f: Mat) => Buffer.from(f.data).toString("base64");
 
-describe.each(Object.entries({ ...TRUM_HAN_GIAO, ...QUAI_HAN_GIAO }))(
-  "Hàn Giao Lĩnh: %s",
+describe.each(Object.entries({ ...TRUM_HAN_GIAO, ...QUAI_HAN_GIAO, ...TRUM_ME_HAT }))(
+  "Hàn Giao Lĩnh, Mê Hạt Hoang: %s",
   (ten, v) => {
     const khung = DONG_TAC.map((d) => ({
       d,

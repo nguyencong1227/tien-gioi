@@ -55,11 +55,19 @@ describe("gói CT trong game", () => {
     expect(g.kiemGoi()).toEqual([]);
   });
 
-  it("đúng 142 mã đã tick (CT-01..142); năm chiêu rồng / rắn lấy bản U (mục 115.4), còn lại bản T", async () => {
+  it("đúng 142 mã đã tick (CT-01..142); bảy chiêu vẽ lại lấy bản U (mục 115.4, 144), còn lại bản T", async () => {
     const g = await goi();
     expect(g.CT_DA_DUYET).toHaveLength(142);
     expect(new Set(g.CT_DA_DUYET).size).toBe(142);
-    expect([...g.CT_DUNG_U]).toEqual(["CT-06", "CT-07", "CT-14", "CT-49", "CT-50"]);
+    expect([...g.CT_DUNG_U]).toEqual([
+      "CT-06",
+      "CT-07",
+      "CT-14",
+      "CT-49",
+      "CT-50",
+      "CT-89",
+      "CT-119",
+    ]);
     for (const ma of g.CT_DA_DUYET) {
       const pa = g.CT_DUNG_U.has(ma) ? "U.png" : "T.png";
       expect(g.nguonCua(ma), ma).toBe(path.join(g.NGUON, ma, pa));

@@ -2,6 +2,7 @@ import { authModeOf, parseTrustProxy } from "./auth-http";
 import { storeKindOf } from "./stores";
 import { minProtocolOf } from "./protocol";
 import { testExpMultOf } from "./test-exp";
+import { gmAccountsOf } from "./gm-accounts";
 import { corsOriginsOf } from "./cors";
 import { metricsTokenOf, thresholdsOf } from "./metrics";
 import { earnWarmupOf, newLifeLockOf } from "./sect-config";
@@ -54,6 +55,7 @@ export function startupWarnings(env: NodeJS.ProcessEnv): string[] {
   }
   warnings.push(...minProtocolOf(env).warnings);
   warnings.push(...testExpMultOf(env).warnings);
+  warnings.push(...gmAccountsOf(env).warnings);
   warnings.push(...newLifeLockOf(env).warnings);
   warnings.push(...earnWarmupOf(env).warnings);
   warnings.push(...bossMovesWarnings(env));
