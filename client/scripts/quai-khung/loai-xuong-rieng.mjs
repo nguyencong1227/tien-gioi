@@ -120,7 +120,7 @@ export const LOAI_XUONG_RIENG = {
   liet_khong_ung: LIET_KHONG_UNG,
   tieu_han_giao: TIEU_HAN_GIAO,
   thanh_lan_giao: THANH_LAN_GIAO,
-  // Mê Hạt Hoang (mục 134): CHỜ DUYỆT, ở đây chỉ để lên trang duyệt; chưa tick `U` và chưa có dữ liệu thì công cụ đóng gói bỏ qua
+  // Mê Hạt Hoang (mục 134): đã duyệt (Q-89..93, mục 139, 144); chưa có dữ liệu quái (#3746) thì công cụ đóng gói bỏ qua
   doc_giac_trung: DOC_GIAC_TRUNG,
   xuong_rong_tinh: XUONG_RONG_TINH,
   quy_dien_chu: QUY_DIEN_CHU,
