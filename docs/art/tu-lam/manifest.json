@@ -6039,6 +6039,52 @@
         }
       ]
     },
+    "DQ-14": {
+      "doi_tuong": "Đạn quái theo họ: Phun độc (Độc Thiềm, Độc Tước)",
+      "nhom": "DQ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đạn riêng của họ",
+          "anh": "DQ-14/U.png",
+          "chu_thich": "cảnh ghép thử, chưa nối vào game: bong bóng nọc căng phồng, dịch sóng sánh; trúng thì màng rách, sương độc cuộn ra, bọt con nổi lên",
+          "co_goc": [300, 116],
+          "so_khung": 59,
+          "dong_tac": [
+            {
+              "ten": "Phun độc",
+              "khung": 59,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "DQ-15": {
+      "doi_tuong": "Đạn quái theo họ: Phi vũ (Phong Nha, Liệt Không Ưng)",
+      "nhom": "DQ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đạn riêng của họ",
+          "anh": "DQ-15/U.png",
+          "chu_thich": "cảnh ghép thử, chưa nối vào game: ba lông cứng như dao bay so le; trúng thì cắm nghiêng xuống đất, lông tơ bung ra rồi lả tả rơi",
+          "co_goc": [300, 116],
+          "so_khung": 52,
+          "dong_tac": [
+            {
+              "ten": "Phi vũ",
+              "khung": 52,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
     "FX-01": {
       "doi_tuong": "Vệt chém (đòn đánh thường)",
       "nhom": "HU",
