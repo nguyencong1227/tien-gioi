@@ -26,8 +26,15 @@
 - **Máy cấu hình thấp thấy đúng con vật ở năm bản đồ yêu tộc (I, #3720):** 41 loài từng mượn hình con khác ở mức đồ hoạ Thấp (Kim Cương Viên hiện thành hổ...) nay có hình riêng; mức Vừa và Cao không đổi.
 - **Vệt đòn không còn bị cắt thẳng ở mép (I, góp ý của M):** tia vuốt của Cửu Vĩ Thiên Hồ, mảnh đá của Đại Thánh Viên, hơi sương của Thanh Lân Xà; dáng con vật giữ nguyên.
 
+### Máy chủ
+
+- **Luật bay ngự kiếm ở `shared/` (A, mục 138.2, 140, #3742; người chơi CHƯA thấy):** tốc độ bay, va chạm khi bay, ô đáp được, đảo bay, tin `fly {on}`. Chưa phía nào gọi; cờ `NGU_KIEM` thêm cùng phần máy chủ. Giao thức không đổi.
+- **Ngự kiếm phía máy chủ, lát 1 (A, #3742; người chơi CHƯA thấy, cờ `NGU_KIEM` mặc định tắt):** vận cất cánh 1 giây, đáp khựng 0,4 giây, khoá 5 giây sau giao chiến, bay nhanh gấp đôi và bù dồn tối đa 5 bước; đang bay thì không đánh, nhặt, nói chuyện, qua cổng, đả toạ, thách đấu, đòn quái không trúng; lưu điểm đáp cuối.
+
 ### Công cụ & kiểm thử
 
+- **`chrome-gpu.test.ts` phân biệt driver máy hỏng với lỗi mã (C):** khi có tệp thiết bị NVIDIA mà Chrome không vẽ bằng card đó, test hỏi `nvidia-smi` (`probeNvidiaDriver`): driver tự báo lỗi (vd thư viện đã nâng mà máy chưa khởi động lại) thì BỎ QUA kèm lý do; driver còn tốt thì vẫn ĐỎ, nói rõ Chrome vẽ bằng gì và còn bao nhiêu VRAM. Trên CI ca này nay hiện là "skipped" thay vì "xanh" mà không kiểm gì.
+- **Test cách ly GM ở mọi cổng tông môn (C, `server/src/systems/gm-tong-mon.test.ts`, mục 141, Refs #3708):** mười cổng trước đây chưa có test nào canh (lập tông, mời, nhận lời mời, rút Linh thạch, góp / rút đồ, nhận / trả nhiệm vụ, cửa hàng, thưởng bí cảnh): người thường làm được, nhân vật có dấu GM thì ví, túi, nhiệm vụ và bản ghi tông môn không đổi. Mười hai đột biến (gỡ từng cổng, bỏ từng dấu GM) đều làm đúng ca của nó đỏ.
 - **Test máy chủ thật: cờ `DONG_PHU=gm` (B, `server/src/rooms/WorldRoom.co-gm-client.test.ts`, Refs #3761, mục 145):** máy chủ + tài khoản thật, làm đúng như client lúc vào phòng (gửi `{op: "state"}`): GM nhận view động phủ qua `parseDongPhuView` (nút hiện); người thường gửi `state` / `open` thì KHÔNG nhận gì (nút không bao giờ hiện). Mốc chặn 'không nhận gì' là `ping` / `pong` cùng kết nối, không `sleep` cố định. Ba đột biến trên mã của K (bỏ chặn người thường, cờ gm không đặt `gmOnly`, chặn cả GM) đều làm test đỏ. Cờ `gm` còn lại (LINH_THU, TRAN_PHAP, THO_NGUYEN) thêm ca khi vào main.
 - **Test hợp đồng bảng GM: ca riêng cho lệnh gọi quái `spawn` (B, `server/src/rooms/WorldRoom.gm-bang.test.ts`, Refs #3707; lệnh của K, #3735):** mã quái lấy từ danh sách của bảng; mã lạ và khu an toàn bị từ chối (kiểm đúng lý do 'khu an toàn'), ngoài đất trống sinh đúng số quái của riêng GM (đếm từ sổ máy chủ, không tin chữ trả lời), và trần số con sống (15) chặn lệnh thứ ba. Năm đột biến (đổi tên op ở bộ dựng lệnh, máy chủ không sinh quái, bỏ `only`, bỏ trần số con, bỏ kiểm khu an toàn) đều làm test đỏ.
 
