@@ -9344,6 +9344,18 @@
         }
       ]
     },
+    "KC-58": {
+      "doi_tuong": "Hắc Phong mở rộng: đồ cảnh riêng của năm khu mới",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "cự kiếm, vách gió, ổ mãng, tùng cổ, rừng đá",
+          "anh": "KC-58/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Mỗi hàng một khu: Bãi Kiếm Gãy, Khe Gió Hú, Đầm Mãng, Rừng Tùng Nghiêng, Hoang Thạch Lâm. Vách gió thay cho đá xếp hàng ở Khe Gió Hú; cửa đá rộng 3 ô, người đi qua được",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {
