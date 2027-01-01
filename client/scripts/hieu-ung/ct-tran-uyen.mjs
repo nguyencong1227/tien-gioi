@@ -2,6 +2,8 @@
 // Ba chiêu trùng tên với các trùm giao ở Triều Khư nên khác hẳn dáng: cành sương mọc, mặt hồ nứt đôi, bông tuyết ngân.
 import { Man, bam, cung, doi, em, mang, net, nhieu } from "./but.mjs";
 import { manh, the, xenNon, xenTron } from "./ct-but.mjs";
+import { LONG_NGAM_TUYET_139, NHAT_VAN_139, THO_TUC_139 } from "./ct-chuan-139-lo5.mjs";
+import { HAN_TRIEU_139 } from "./ct-chuan-139-lo6.mjs";
 
 const { PI, abs, atan2, floor, hypot, max, min, sin } = Math;
 const TAU = PI * 2;
@@ -308,6 +310,7 @@ export const CT_TRAN_UYEN = {
     canhSuong,
     "Trấn Uyên Giao: Hàn Giao Thổ Tức (cone)",
     "hơi lạnh mọc thành ba cành sương muối như dương xỉ loang trên đất, đầu cành kết nụ băng rồi gãy vụn",
+    { u: THO_TUC_139 },
   ),
   "CT-128": the(
     TU,
@@ -319,7 +322,7 @@ export const CT_TRAN_UYEN = {
     hoNut,
     "Trấn Uyên Giao: Hàn Triều Phúc Hải (line)",
     "mặt hồ băng nứt đôi, khe nước đen toác rộng, tảng băng xô dạt hai bên rồi khe đông lại (vẽ nửa cỡ)",
-    { ti_le: 2 },
+    { ti_le: 2, u: HAN_TRIEU_139 },
   ),
   "CT-129": the(
     TU,
@@ -331,6 +334,7 @@ export const CT_TRAN_UYEN = {
     bongTuyet,
     "Trấn Uyên Giao: Giao Long Ngâm (circleAt)",
     "một bông tuyết sáu cánh khổng lồ ngân rung quanh thân, hình thoi băng ở kẽ cánh văng ra",
+    { u: LONG_NGAM_TUYET_139 },
   ),
   "CT-130": the(
     TU,
@@ -342,6 +346,6 @@ export const CT_TRAN_UYEN = {
     nhatVan,
     "Trấn Uyên Giao: Nhất Vấn Thành Băng (ring)",
     "hai vành dấu băng quay ngược nhau khép lại quanh sáu hàn châu, rồi hai lớp gai băng toả ra (vẽ nửa cỡ)",
-    { ti_le: 2 },
+    { ti_le: 2, u: NHAT_VAN_139 },
   ),
 };
