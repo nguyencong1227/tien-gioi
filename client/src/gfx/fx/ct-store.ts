@@ -1,6 +1,6 @@
 /**
  * Dữ liệu và luật của kho tờ HÌNH CHIÊU TRÙM CT-xx (#2987, hạ tầng CT; `docs/THIET_KE_DO_HOA_TU_LAM.md` mục "Hiệu ứng riêng cho chiêu TRÙM"): logic THUẦN (không Phaser, không DOM). Mỗi tờ là hình của MỘT chiêu
- * của MỘT trùm lúc đòn NỔ (vẽ 1:1 với tầm thật của `shape` ở `shared/src/bosses.ts`), nạp LƯỜI theo trùm đang đánh vào kho LRU của `HuStore` (`ct-textures.ts`), KHÔNG precache, bậc Thấp không nạp.
+ * của MỘT trùm lúc đòn NỔ (vẽ 1:1 với tầm thật của `shape` ở `shared/src/bosses.ts`), nạp LƯỜI theo trùm đang đánh vào kho LRU của `HuStore` (`ct-textures.ts`), KHÔNG precache, bậc Thấp nạp bản RÚT GỌN (`ctRutGon`).
  *
  *  - Khoá tra của client là cặp (`boss`, `chieu`) = (`BossDef.kind`, `BossAbility.id`): `fx` `bossCast` mang `ability`, trùm thì tra `kind` qua `monKind`. Mỗi cặp có DUY NHẤT một tờ (`ct-dong-goi.mjs` ném lỗi nếu trùng).
  *  - Trần số tờ theo bậc (`CT_STORE_CAP_BY_TIER`) khớp `static.ctFx.capByTier` của `client/perf-budget.json` (`check:budget` cộng ca xấu nhất vào VRAM; `ct-store.test.ts` canh hai nơi khớp nhau).
@@ -8,9 +8,11 @@
  */
 import { HU_ID_RE, parseHuManifest, type HuCat, type HuSheetInfo } from "./hu-store";
 
-/** Số tờ giữ tối đa theo bậc đồ hoạ. Tờ ~1,0-1,3 MB RGBA (lớn nhất 1,27 MB, bốn tờ lớn nhất 5,0 MB): Thấp 0 (giữ vẽ cũ, VRAM Thấp sát trần 48 MB), Vừa 4 (dư VRAM Vừa chỉ ~6 MB), Cao / Rất cao 12 (đủ trùm nhiều chiêu nhất: 7). */
-export const CT_STORE_CAP_BY_TIER = { low: 0, mid: 4, high: 12, ultra: 12 } as const;
+/** Số tờ giữ tối đa theo bậc đồ hoạ. Tờ ~1,0-1,3 MB RGBA (lớn nhất 1,27 MB, bốn tờ lớn nhất 5,0 MB): Thấp 2 tờ rút gọn (`ctRutGon`, mỗi tờ <= `CT_LOW_MAX_BYTES`, VRAM Thấp sát trần 48 MB), Vừa 4 (dư VRAM Vừa chỉ ~6 MB), Cao / Rất cao 12 (đủ trùm nhiều chiêu nhất: 7). */
+export const CT_STORE_CAP_BY_TIER = { low: 2, mid: 4, high: 12, ultra: 12 } as const;
 export type CtTier = keyof typeof CT_STORE_CAP_BY_TIER;
+/** Trần byte RGBA của một tờ rút gọn ở bậc Thấp; khớp `static.ctFx.lowMaxBytes` của `perf-budget.json` (test canh, và canh mọi tờ trong game không vượt). */
+export const CT_LOW_MAX_BYTES = 96 * 1024;
 
 export const CT_MANIFEST_URL = "/assets/fx-ct/manifest.json";
 /** id tờ (`CT-01` -> `ct_01`): vừa là tên tệp vừa là khoá kho; `HU_ID_RE` không nhận gạch ngang. */
@@ -87,6 +89,8 @@ export interface CtSheetInfo extends HuSheetInfo {
   bam: boolean;
   /** Hệ số phóng khi vẽ (1 = nguyên cỡ; 2 = tờ vẽ NỬA cỡ cho chiêu tầm lớn, game phóng gấp đôi). */
   tiLe: number;
+  /** Số khung VẬN đòn ở đầu tờ (mục 139): chạy trước, khung số `van` rơi đúng lúc đòn nổ. Thiếu = 0 (khung đầu là lúc nổ). */
+  van?: number;
   /** Hình chiêu thật của máy chủ (`CtHinh`); thiếu / sai thì `CtLayer` không vẽ chiêu này. */
   hinh?: CtHinh;
   /** Id tờ phụ cho đòn đánh lên / xuống (chỉ chiêu có vật đứng, #3337); thiếu hướng nào thì hướng đó xoay tờ gốc. */
@@ -113,12 +117,20 @@ export function parseCtManifest(raw: unknown): CtManifest | undefined {
   const byBoss = new Map<string, string[]>();
   for (const [id, info] of Object.entries(base.sheets)) {
     if (!CT_ID_RE.test(id)) continue;
-    const e = rs[id] as { boss?: unknown; chieu?: unknown; bam?: unknown; ti_le?: unknown };
+    const e = rs[id] as {
+      boss?: unknown;
+      chieu?: unknown;
+      bam?: unknown;
+      ti_le?: unknown;
+      van?: unknown;
+    };
     if (typeof e.boss !== "string" || !KEY_RE.test(e.boss)) continue;
     if (typeof e.chieu !== "string" || !KEY_RE.test(e.chieu)) continue;
     if (e.bam !== undefined && e.bam !== true) continue;
     const tiLe = e.ti_le === undefined ? 1 : e.ti_le;
     if (typeof tiLe !== "number" || !Number.isInteger(tiLe) || tiLe < 1 || tiLe > 4) continue;
+    const van = e.van;
+    if (van !== undefined && !(Number.isInteger(van) && (van as number) > 0 && (van as number) < info.frames)) continue; // prettier-ignore
     const key = ctKey(e.boss, e.chieu);
     if (byKey.has(key)) continue;
     byKey.set(key, id);
@@ -132,6 +144,7 @@ export function parseCtManifest(raw: unknown): CtManifest | undefined {
       chieu: e.chieu,
       bam: e.bam === true,
       tiLe,
+      ...(van !== undefined ? { van: van as number } : {}),
       ...(hinh ? { hinh } : {}),
     };
   }
@@ -155,3 +168,89 @@ export function parseCtManifest(raw: unknown): CtManifest | undefined {
 export const ctLoadedBytes = (
   info: Pick<CtSheetInfo, "w" | "h" | "frames"> & { cat?: HuCat },
 ): number => (info.cat ? info.cat.w * info.cat.h * 4 : info.w * info.frames * info.h * 4);
+
+/** Tờ rút gọn của bậc Thấp: thu nhỏ `he` lần mỗi chiều, chỉ giữ vài khung; khung bị bỏ dùng chung ô với khung giữ gần nhất nên giờ phát không đổi. */
+export interface CtRut {
+  he: number;
+  /** Cỡ texture */
+  w: number;
+  h: number;
+  /** Ô của từng khung GIỮ: chỗ trên texture (x, y = 0), cỡ, và chỗ trong khung đã thu nhỏ */
+  o: readonly { k: number; x: number; w: number; h: number; dx: number; dy: number }[];
+  /** Khung `k` của tờ gốc -> chỉ số trong `o` */
+  cua: readonly number[];
+}
+type CtRutInfo = Pick<CtSheetInfo, "w" | "h" | "frames" | "van" | "pha"> & { cat?: HuCat };
+
+/** Khung hình loang rộng nhất từ lúc nổ (bỏ nó thì người chơi không thấy đòn lan tới đâu); chỉ xét một phần ba đầu sau lúc nổ, về sau chỉ còn vết cháy và khói. */
+export function ctKhungDinh(i: CtRutInfo): number {
+  let dinh = i.van ?? 0;
+  const dt = (k: number) => (i.cat ? i.cat.o[k]![2] * i.cat.o[k]![3] : 1);
+  const het = dinh + Math.ceil((i.frames - dinh) / 3);
+  for (let k = dinh + 1; k < het; k++) if (dt(k) > dt(dinh)) dinh = k;
+  return dinh;
+}
+
+/** Khung phải giữ, quan trọng trước: lúc nổ, một khung vận, khung đỉnh, giữa đoạn lặp, khung tan. */
+function khungChinh(i: CtRutInfo): number[] {
+  const no = i.van ?? 0;
+  const lap = i.pha?.lap;
+  const ds = [lap ? lap[0] : no];
+  if (no > 0) ds.push(no >> 1);
+  ds.push(ctKhungDinh(i));
+  if (lap) ds.push((lap[0] + lap[1] + 1) >> 1);
+  ds.push(i.frames - 1);
+  return [...new Set(ds)];
+}
+
+function xep(i: CtRutInfo, he: number, giu: readonly number[]): CtRut {
+  let [x, cao] = [0, 0];
+  const o = [...giu]
+    .sort((a, b) => a - b)
+    .map((k) => {
+      const [, , bw, bh, bx, by] = i.cat?.o[k] ?? [0, 0, i.w, i.h, 0, 0];
+      const [dx, dy] = [Math.floor(bx / he), Math.floor(by / he)];
+      const c = { k, x, w: Math.ceil((bx + bw) / he) - dx, h: Math.ceil((by + bh) / he) - dy, dx, dy }; // prettier-ignore
+      x += c.w;
+      cao = Math.max(cao, c.h);
+      return c;
+    });
+  const no = i.van ?? 0;
+  const cua = Array.from({ length: i.frames }, (_, k) => {
+    // khung vận không mượn hình lúc nổ và ngược lại: người chơi né theo khung nổ
+    let tot = -1;
+    o.forEach((c, j) => {
+      if (k < no !== c.k < no) return;
+      if (tot < 0 || Math.abs(c.k - k) < Math.abs(o[tot]!.k - k)) tot = j;
+    });
+    return tot;
+  });
+  return { he, w: x, h: cao, o, cua };
+}
+
+/** Bản rút gọn của một tờ: nửa cỡ, giữ tối đa 6 khung vừa trần; không đủ 3 khung, thiếu khung đỉnh hoặc khung tan (vành lớn) thì thu còn một phần ba, một phần tư. */
+export function ctRutGon(i: CtRutInfo, tran = CT_LOW_MAX_BYTES): CtRut {
+  let tot: CtRut | undefined;
+  const dinh = ctKhungDinh(i);
+  for (const he of [2, 3, 4]) {
+    const chinh = khungChinh(i);
+    const batBuoc = i.van ? 2 : 1;
+    const giu = chinh.slice(0, batBuoc);
+    const cho = chinh.slice(batBuoc);
+    while (giu.length < Math.min(6, i.frames)) {
+      let k = cho.shift();
+      if (k === undefined) {
+        // khung xa mọi khung đã giữ nhất
+        const xa = (q: number) => Math.min(...giu.map((g) => Math.abs(g - q)));
+        k = Array.from({ length: i.frames }, (_, q) => q).reduce((a, b) => (xa(b) > xa(a) ? b : a));
+      }
+      const thu = xep(i, he, [...giu, k]);
+      if (thu.w * thu.h * 4 > tran) break;
+      giu.push(k);
+    }
+    const r = xep(i, he, giu);
+    tot = r;
+    if (r.o.length >= Math.min(3, i.frames) && giu.includes(dinh) && giu.includes(i.frames - 1) && r.w * r.h * 4 <= tran) break; // prettier-ignore
+  }
+  return tot!;
+}

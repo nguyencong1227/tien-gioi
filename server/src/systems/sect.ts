@@ -76,6 +76,7 @@ import { gainExp } from "./progression";
 import { questCtx, refreshQuests, sendQuests } from "./quests";
 import { spawnLoot } from "./loot";
 import { changeCoin, trySpendCoin } from "./wallet";
+import { gmBlocked, isGmSid } from "./gm-guard";
 
 // ---------- Sổ chung (một cho cả tiến trình, qua `Hub.sects`) ----------
 
@@ -429,6 +430,7 @@ async function awardContribution(
  * ném ra ngoài (bí cảnh đã trao thưởng xong).
  */
 export async function sectDungeonBonus(w: World, sids: readonly string[]) {
+  sids = sids.filter((sid) => !isGmSid(w, sid)); // GM không cộng cống hiến / điểm tông (mục 141)
   if (!w.sectService) return;
   const groups = new Map<string, { sid: string; a: SectActor }[]>();
   for (const sid of sids) {
@@ -514,6 +516,7 @@ export function sectChat(w: World, sid: string, text: string) {
 
 /** `sectCreate { name, tag }`: trừ `SECT_CREATE_COST` -> lưu hồ sơ -> lập; kho từ chối thì hoàn tiền. */
 export async function sectCreate(w: World, sid: string, raw: unknown) {
+  if (gmBlocked(w, sid)) return;
   const svc = w.sectService;
   if (!svc) return toastFail(w, sid, "disabled");
   const a = actorOf(w, sid);
@@ -549,6 +552,7 @@ export async function sectCreate(w: World, sid: string, raw: unknown) {
 
 /** `sectInvite { name }`: mời người đang trực tuyến (ở phòng nào cũng được). */
 export async function sectInvite(w: World, sid: string, raw: unknown) {
+  if (gmBlocked(w, sid)) return;
   const svc = w.sectService;
   if (!svc) return toastFail(w, sid, "disabled");
   const msg = parseSectInvite(raw);
@@ -582,6 +586,7 @@ export async function sectInvite(w: World, sid: string, raw: unknown) {
 
 /** `sectAccept` / `sectDecline { from }`: trả lời lời mời của `from` (đạo hiệu người mời). Dùng một lần; nhận thì kiểm lại tất cả. */
 export async function sectAnswer(w: World, sid: string, raw: unknown, accept: boolean) {
+  if (gmBlocked(w, sid)) return;
   const svc = w.sectService;
   if (!svc) return toastFail(w, sid, "disabled");
   const msg = parseSectAnswer(raw);
@@ -697,6 +702,7 @@ export async function sectMotd(w: World, sid: string, raw: unknown) {
 
 /** `sectDeposit { amount }`: trừ ví -> LƯU hồ sơ -> cộng kho; kho từ chối thì hoàn ví. */
 export async function sectDeposit(w: World, sid: string, raw: unknown) {
+  if (gmBlocked(w, sid)) return;
   const svc = w.sectService;
   if (!svc) return toastFail(w, sid, "disabled");
   const msg = parseSectAmount(raw);
@@ -745,6 +751,7 @@ export async function sectDeposit(w: World, sid: string, raw: unknown) {
  * giữa chừng ví đầy lên hoặc người chơi đã rời thì GÓP LẠI phần chưa cộng được vào kho (không để Linh thạch biến mất khi tránh được).
  */
 export async function sectWithdraw(w: World, sid: string, raw: unknown) {
+  if (gmBlocked(w, sid)) return;
   const svc = w.sectService;
   if (!svc) return toastFail(w, sid, "disabled");
   const msg = parseSectAmount(raw);
@@ -829,6 +836,7 @@ async function vaultFail(w: World, sid: string, a: SectActor, reason: SectFail, 
 
 /** `sectVaultDeposit { slot, qty }`: kiểm sớm -> trừ túi -> LƯU hồ sơ -> cộng kho; từ chối / lỗi thì trả túi. */
 export async function sectVaultDeposit(w: World, sid: string, raw: unknown) {
+  if (gmBlocked(w, sid)) return;
   const svc = w.sectService;
   if (!svc) return toastFail(w, sid, "disabled");
   const msg = parseSectVaultDeposit(raw);
@@ -893,6 +901,7 @@ export async function sectVaultDeposit(w: World, sid: string, raw: unknown) {
  * LƯU hồ sơ. Túi không nhận trọn (vừa đầy, người chơi đã rời / gục / đang qua cổng) thì TRẢ phần thừa vào kho; kho cũng hết chỗ thì rơi đất tại chân.
  */
 export async function sectVaultWithdraw(w: World, sid: string, raw: unknown) {
+  if (gmBlocked(w, sid)) return;
   const svc = w.sectService;
   if (!svc) return toastFail(w, sid, "disabled");
   const msg = parseSectVaultWithdraw(raw);
@@ -1005,6 +1014,7 @@ function activeOfTemplate(
  * của người nhận), nên không cần khoá `busy`: kiểm và ghi sổ nằm gọn sau MỘT `await` (không chen được).
  */
 export async function sectQuestAccept(w: World, sid: string, raw: unknown) {
+  if (gmBlocked(w, sid)) return;
   const svc = w.sectService;
   if (!svc) return toastFail(w, sid, "disabled");
   const msg = parseSectQuest(raw);
@@ -1053,6 +1063,7 @@ export async function sectQuestAccept(w: World, sid: string, raw: unknown) {
  * -> trừ đồ nộp + thêm đồ thưởng + tu vi (qua `gainExp`, nên có buff tông) -> gỡ khỏi sổ nhiệm vụ -> LƯU hồ sơ. Sập giữa `award` và lưu: mất phần thưởng đồ / tu vi, không bao giờ trả được lần hai.
  */
 export async function sectQuestTurnIn(w: World, sid: string, raw: unknown) {
+  if (gmBlocked(w, sid)) return;
   const svc = w.sectService;
   if (!svc) return toastFail(w, sid, "disabled");
   const msg = parseSectQuest(raw);
@@ -1143,6 +1154,7 @@ export async function sectQuestTurnIn(w: World, sid: string, raw: unknown) {
  * (người chơi vừa nhặt đầy, rời phòng, gục, đang qua cổng) thì HOÀN cống hiến bằng một `update` nữa. Lưu lỗi thì KHÔNG hoàn (hàng đã nằm trong túi; chỉ có thể MẤT nếu sập trước lần lưu kế).
  */
 export async function sectShopBuy(w: World, sid: string, raw: unknown) {
+  if (gmBlocked(w, sid)) return;
   const svc = w.sectService;
   if (!svc) return toastFail(w, sid, "disabled");
   const msg = parseSectShopBuy(raw);

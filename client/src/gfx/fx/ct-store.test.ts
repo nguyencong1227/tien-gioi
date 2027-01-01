@@ -5,10 +5,13 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   CT_ID_RE,
+  CT_LOW_MAX_BYTES,
   CT_MANIFEST_URL,
   CT_STORE_CAP_BY_TIER,
   ctKey,
   ctLoadedBytes,
+  ctKhungDinh,
+  ctRutGon,
   ctSheetUrl,
   parseCtHinh,
   parseCtManifest,
@@ -80,11 +83,11 @@ describe("ct-store: đọc manifest KHÔNG tin", () => {
       expect(parseCtManifest(bad), JSON.stringify(bad)).toBeUndefined();
   });
 
-  it("mục sai bị BỎ, mục đúng giữ: id không phải ct_xx, thiếu / sai boss hoặc chieu, bam không phải true, ti_le ngoài 1..4 hoặc không nguyên", () => {
+  it("mục sai bị BỎ, mục đúng giữ: id không phải ct_xx, thiếu / sai boss hoặc chieu, bam không phải true, ti_le ngoài 1..4 hoặc không nguyên, van ngoài số khung", () => {
     const m = parseCtManifest(
       man({
         ct_01: ent(),
-        ct_02: ent({ ma: "CT-02", chieu: "b", bam: true, ti_le: 2 }),
+        ct_02: ent({ ma: "CT-02", chieu: "b", bam: true, ti_le: 2, van: 2 }),
         burn: ent({ chieu: "c" }),
         ct_1: ent({ chieu: "d" }),
         ct_03: ent({ chieu: undefined }),
@@ -96,10 +99,13 @@ describe("ct-store: đọc manifest KHÔNG tin", () => {
         ct_09: ent({ chieu: "i", ti_le: 1.5 }),
         ct_10: ent({ chieu: "j", w: 0 }),
         ct_11: ent({ chieu: "k", pha: { lap: [3, 9] } }),
+        ct_12: ent({ chieu: "l", van: 0 }),
+        ct_13: ent({ chieu: "m", van: 99 }),
+        ct_14: ent({ chieu: "n", van: "2" }),
       }),
     )!;
     expect(Object.keys(m.sheets)).toEqual(["ct_01", "ct_02"]);
-    expect(m.sheets.ct_02).toMatchObject({ bam: true, tiLe: 2 });
+    expect(m.sheets.ct_02).toMatchObject({ bam: true, tiLe: 2, van: 2 });
     expect(m.sheets.ct_01).toMatchObject({ bam: false, tiLe: 1 });
   });
 
@@ -185,10 +191,54 @@ describe("ct-store: đường dẫn và trần", () => {
     expect(CT_MANIFEST_URL).toBe("/assets/fx-ct/manifest.json");
   });
 
-  it("trần theo bậc: Thấp 0 (giữ vẽ cũ), Vừa 4, Cao / Rất cao 12, và KHỚP `static.ctFx.capByTier` của perf-budget.json (hai nơi không lệch)", () => {
-    expect(CT_STORE_CAP_BY_TIER).toEqual({ low: 0, mid: 4, high: 12, ultra: 12 });
+  it("trần theo bậc: Thấp 2 (bản rút gọn), Vừa 4, Cao / Rất cao 12, và KHỚP `static.ctFx.capByTier` của perf-budget.json (hai nơi không lệch)", () => {
+    expect(CT_STORE_CAP_BY_TIER).toEqual({ low: 2, mid: 4, high: 12, ultra: 12 });
     const b = JSON.parse(fs.readFileSync(path.join(ROOT, "client/perf-budget.json"), "utf8"));
     expect(b.static.ctFx.capByTier).toEqual(CT_STORE_CAP_BY_TIER);
+    expect(b.static.ctFx.lowMaxBytes).toBe(CT_LOW_MAX_BYTES);
+  });
+
+  it("bản rút gọn bậc Thấp của MỌI tờ trong game: vừa trần byte, còn chuyển động, giữ khung loang rộng nhất, khung nổ là khung nổ thật, khung vận không lộ hình nổ", () => {
+    const raw = JSON.parse(
+      fs.readFileSync(path.join(ROOT, "client/public/assets/fx-ct/manifest.json"), "utf8"),
+    );
+    const ds = Object.entries(parseCtManifest(raw)!.sheets);
+    expect(ds.length).toBeGreaterThan(100);
+    for (const [id, i] of ds) {
+      const r = ctRutGon(i);
+      expect(r.w * r.h * 4, id).toBeLessThanOrEqual(CT_LOW_MAX_BYTES);
+      expect(r.o.length, id).toBeGreaterThanOrEqual(Math.min(3, i.frames));
+      expect(
+        r.o.map((c) => c.k),
+        id,
+      ).toEqual(expect.arrayContaining([ctKhungDinh(i), i.frames - 1]));
+      expect(r.cua, id).toHaveLength(i.frames);
+      const no = i.van ?? 0;
+      const dau = i.pha?.lap?.[0] ?? no;
+      expect(r.o[r.cua[dau]!]!.k, id).toBe(dau);
+      r.cua.forEach((j, k) => expect(r.o[j]!.k < no, `${id} khung ${k}`).toBe(k < no));
+    }
+  });
+
+  it("ctRutGon: tờ lớn giảm còn một phần ba khi nửa cỡ không đủ ba khung; khung bỏ mượn khung gần nhất cùng nhịp", () => {
+    const nho = ctRutGon({ w: 60, h: 40, frames: 8, van: 3 });
+    expect(nho.he).toBe(2);
+    expect(nho.o).toHaveLength(6);
+    // khung vận 4 gần khung nổ 5 hơn khung vận 2, vẫn phải mượn khung vận
+    const to = ctRutGon({ w: 200, h: 200, frames: 10, van: 5 }, 60 * 1024);
+    expect(to.he).toBe(3);
+    expect(to.o.map((c) => c.k)).toEqual([2, 5, 9]);
+    expect(to.cua).toEqual([0, 0, 0, 0, 0, 1, 1, 1, 2, 2]);
+  });
+
+  it("ctRutGon: chỗ chỉ đủ ba khung thì giữ lúc nổ, khung loang rộng nhất, khung tan", () => {
+    const o = Array.from({ length: 7 }, (_, k) => {
+      const c = k === 2 ? 90 : 40;
+      return [0, 0, c, c, 0, 0] as [number, number, number, number, number, number];
+    });
+    const i = { w: 100, h: 100, frames: 7, cat: { w: 330, h: 90, o } };
+    expect(ctKhungDinh(i)).toBe(2);
+    expect(ctRutGon(i, 15_400).o.map((c) => c.k)).toEqual([0, 2, 6]);
   });
 
   it("byte tờ nạp = w x frames x h x 4", () => {
