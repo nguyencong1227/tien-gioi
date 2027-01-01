@@ -79,7 +79,9 @@ export function dungGoi() {
   const tep = [];
   const cap = new Map();
   for (const ma of CT_DA_DUYET) {
-    const t = CT_RIENG[ma];
+    const goc = CT_RIENG[ma];
+    // tờ U thiếu trường nào thì theo T (số khung, đoạn lặp, nhịp vận có thể khác T)
+    const t = goc && CT_DUNG_U.has(ma) ? { ...goc, ...goc.u } : goc;
     if (!t) throw new Error(`${ma}: không có trong bảng CT_RIENG`);
     if (!KHOA_RE.test(t.boss) || !KHOA_RE.test(t.chieu))
       throw new Error(`${ma}: trùm "${t.boss}" / chiêu "${t.chieu}" không hợp lệ làm khoá`);
@@ -108,6 +110,7 @@ export function dungGoi() {
       neo: [t.neo[0], t.neo[1]],
       hinh,
       ...(t.pha?.lap && LAP_DUOC.has(hinh.t) ? { pha: { lap: [t.pha.lap[0], t.pha.lap[1]] } } : {}),
+      ...(t.van ? { van: t.van } : {}),
       ...(t.bam ? { bam: true } : {}),
       ...(t.ti_le && t.ti_le !== 1 ? { ti_le: t.ti_le } : {}),
       ...(cat ? { cat: { w: cat.w, h: cat.h, o: cat.o } } : {}),

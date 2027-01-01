@@ -4,12 +4,12 @@ import { loadStrip } from "../strip-sheet";
 import { MARK_FRAMES, marksToLoad, type MarkArt } from "./mark-art";
 
 const PREFIX = "dau:";
-const keyOf = (a: MarkArt, low: boolean) => `${PREFIX}${a.id}${low ? ":thap" : ""}`;
+const keyOf = (a: MarkArt, nua: boolean) => `${PREFIX}${a.id}${nua ? ":thap" : ""}`;
 
 /** Khoá texture (cũng là khoá hoạt ảnh) đang có của `a`; `null` khi chưa nạp xong. Đổi bậc giữa chừng thì tờ của bậc trước vẫn dùng được. */
 export function markKey(scene: Phaser.Scene, a: MarkArt): string | null {
-  for (const low of [false, true]) {
-    const key = keyOf(a, low);
+  for (const nua of [false, true]) {
+    const key = keyOf(a, nua);
     if (scene.textures.exists(key)) return key;
   }
   return null;
@@ -20,8 +20,9 @@ export async function loadMarkSheets(
   scene: Phaser.Scene,
   low: boolean,
   alive: () => boolean,
+  nua = low,
 ): Promise<void> {
-  const { arts, step } = marksToLoad(low);
+  const { arts, step } = marksToLoad(low, nua);
   await Promise.all(
     arts
       .filter((a) => !markKey(scene, a))
@@ -29,7 +30,7 @@ export async function loadMarkSheets(
         loadStrip(
           scene,
           {
-            key: keyOf(a, low),
+            key: keyOf(a, nua),
             url: `/assets/dau/${a.id}.png`,
             w: a.w,
             h: a.h,
