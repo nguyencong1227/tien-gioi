@@ -1,7 +1,7 @@
 /**
- * Hình đòn của quái THƯỜNG (#2942; người dùng duyệt 25/12, mục 106): đạn theo hệ (DQ-01..08) và vệt đòn gần theo loài + hệ (VQ-02, 04, 06, 07). Phần THUẦN: loài nào dùng tờ nào, khung nào.
- * Tờ cũ ở `assets/mon-fx/` là bản sao byte-giống `docs/art/tu-lam/<mã>/T.png` (`npm run cong -w client`; test canh). Trùm, hệ chưa có hình, tờ chưa về: giữ hình vẽ bằng nét cũ.
- * Bộ vẽ lại (mục 139, duyệt ở mục 144: VQ-08, 10..14) xuất từ mã vẽ bằng `npm run don-quai -w client`, có bộ khung rút gọn cho bậc Thấp; tờ cũ thì bậc Thấp không nạp.
+ * Hình đòn của quái THƯỜNG (#2942; người dùng duyệt 25/12, mục 106): đạn theo hệ (DQ-01..08) hoặc riêng loài (DQ-09, 10), đòn gần theo họ loài + hệ (VQ-08, 10..20). Phần THUẦN: loài nào dùng tờ nào, khung nào.
+ * Tờ đạn theo hệ ở `assets/mon-fx/` là bản sao byte-giống `docs/art/tu-lam/<mã>/T.png` (`npm run cong -w client`; test canh). Trùm, hệ chưa có hình, tờ chưa về: giữ hình vẽ bằng nét cũ.
+ * Bộ vẽ lại (mục 139, 144) xuất từ mã vẽ bằng `npm run don-quai -w client`, có bộ khung rút gọn cho bậc Thấp; đạn theo hệ thì bậc Thấp không nạp.
  */
 import { MONSTER_BY_ID, PLAYER_RADIUS, SKILLS } from "@tien-gioi/shared";
 import {
@@ -121,48 +121,6 @@ export interface MeleeSheet {
   low?: readonly number[];
 }
 export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
-  "vq-02": {
-    reach: 37,
-    elements: ["none", "thuy", "hoa", "phong", "bang"],
-    kinds: [
-      "tho",
-      "lang",
-      "da_lang",
-      "han_lang",
-      "huyet_nguyet_lang",
-      "xich_diem_lang",
-      "thuong_nguyet_lang",
-      "ngan_nguyet_lang",
-      "nga_quy",
-      "han_giao_au",
-      "huyen_bang_giao",
-      "han_giao_ho_ve",
-      "tan_anh_giao",
-      "boi_son_quy",
-    ],
-  },
-  "vq-04": {
-    reach: 49,
-    elements: ["kim", "hoa", "am"],
-    kinds: [
-      "luyen_huyet_de_tu",
-      "am_binh",
-      "thiet_giap_am_binh",
-      "am_tuong",
-      "tan_anh_am_binh",
-      "co_chien_khoi_binh",
-    ],
-  },
-  "vq-06": {
-    reach: 45,
-    elements: ["none", "kim", "moc", "tho"],
-    kinds: ["thach_quy", "cot_tuong", "co_chien_khoi_loi", "tran_mon_thach_tuong", "co_an_linh"],
-  },
-  "vq-07": {
-    reach: 45,
-    elements: ["none", "tho", "am"],
-    kinds: ["cuong_thi", "thuy_thi", "nich_hon", "xich_anh_thu", "phan_than_yeu_vuong"],
-  },
   // Hổ cào
   "vq-08": {
     reach: 49,
@@ -235,6 +193,70 @@ export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
     art: { w: 42, h: 46, ax: 1, ay: 22, count: 8, ms: 45, still: 2 },
     low: [1, 2, 4, 6],
     kinds: ["ran_con", "thanh_lan_mang", "xa_tram", "bich_lan_xa", "xa_ma_mang", "kim_lan_mang"],
+  },
+  // Sói cắn giật
+  "vq-15": {
+    reach: 43,
+    elements: ["none", "thuy", "hoa", "phong"],
+    art: { w: 46, h: 54, ax: 1, ay: 27, count: 8, ms: 50, still: 2 },
+    low: [1, 2, 4, 6],
+    kinds: [
+      "lang",
+      "da_lang",
+      "han_lang",
+      "huyet_nguyet_lang",
+      "xich_diem_lang",
+      "thuong_nguyet_lang",
+      "ngan_nguyet_lang",
+      "nga_quy",
+    ],
+  },
+  // Giao long quật đuôi
+  "vq-16": {
+    reach: 49,
+    elements: ["thuy", "bang"],
+    art: { w: 52, h: 82, ax: 1, ay: 44, count: 8, ms: 50, still: 2 },
+    low: [1, 2, 4, 6],
+    kinds: ["han_giao_au", "huyen_bang_giao", "han_giao_ho_ve", "tan_anh_giao", "boi_son_quy"],
+  },
+  // Thỏ đá
+  "vq-17": {
+    reach: 37,
+    elements: ["none"],
+    art: { w: 40, h: 36, ax: 1, ay: 18, count: 6, ms: 55, still: 2 },
+    low: [1, 2, 4],
+    kinds: ["tho"],
+  },
+  // Đao trảm của binh khí
+  "vq-18": {
+    reach: 49,
+    elements: ["kim", "hoa", "am"],
+    art: { w: 52, h: 84, ax: 1, ay: 46, count: 8, ms: 45, still: 2 },
+    low: [1, 2, 4, 6],
+    kinds: [
+      "luyen_huyet_de_tu",
+      "am_binh",
+      "thiet_giap_am_binh",
+      "am_tuong",
+      "tan_anh_am_binh",
+      "co_chien_khoi_binh",
+    ],
+  },
+  // Tượng đá đấm
+  "vq-19": {
+    reach: 45,
+    elements: ["none", "kim", "moc", "tho"],
+    art: { w: 48, h: 54, ax: 1, ay: 27, count: 8, ms: 50, still: 2 },
+    low: [1, 2, 4, 6],
+    kinds: ["thach_quy", "cot_tuong", "co_chien_khoi_loi", "tran_mon_thach_tuong", "co_an_linh"],
+  },
+  // Thi quỷ gọi tay ma
+  "vq-20": {
+    reach: 45,
+    elements: ["none", "tho", "am"],
+    art: { w: 56, h: 50, ax: 28, ay: 37, count: 9, ms: 50, still: 3, ground: 24 },
+    low: [1, 2, 4, 6],
+    kinds: ["cuong_thi", "thuy_thi", "nich_hon", "xich_anh_thu", "phan_than_yeu_vuong"],
   },
 };
 
