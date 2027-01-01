@@ -56,3 +56,14 @@ E1 linh trùng lột xác | E2 hóa thân làm việc vặt | E3 vay công lực
 
 - **T19** Đường tắt có giá: bỏ qua một điều kiện đột phá, đổi lại một thời gian suy yếu hoặc thiên kiếp nặng hơn → đột phá · nhỏ · không được dẫn tới mất kiếp ngoài luật sẵn có; dùng lại \`weakenMs\` · mới.
 - **N13** Pháp điển xử án: nhặt được một quyển luật cổ, gặp vụ tranh chấp của NPC thì phán; phán thế nào đổi thái độ hai phe → kỳ ngộ, Đạo tâm · vừa · không · mới.
+
+### 遮天 (Già Thiên)
+
+Đọc được: tóm tắt và bài viết qua công cụ tìm kiếm (đá thô cắt ra mới biết có linh nguyên; có tiệm gian lận cắt rồi dán lại; chín bí thuật rải rác, học thêm cái nào thì các cái kia mạnh lên; vùng cấm; đại loạn theo chu kỳ; cảnh giới gắn với các bộ phận trong thân). Bách khoa không tải được.
+
+- **E9** Đổ thạch: mua đá thô ở phường thị, cắt ra Linh thạch hoặc vật phẩm; Thần thức cao thấy gợi ý → cửa hàng, Thần thức · vừa · mang tính cờ bạc: giá trị kỳ vọng phải thấp hơn giá mua, trần lượt mỗi ngày, công bố tỉ lệ · mới.
+- **E10** Tiệm gian: một phần đá đã bị cắt rồi dán lại; soi ra được thì tố cáo, đổi thái độ phường thị → kỳ ngộ, Thần thức · nhỏ · không · mới (nối với E9).
+- **N14** Đá lớn cả máy chủ: hiện ở trấn, mọi người góp Linh thạch để cắt; cắt xong ra sự kiện ngẫu nhiên (bảo vật, trùm, đá rỗng) → thế cục · vừa · hút tiền; chia thưởng theo góp có trần · mới.
+- **T20** Bộ bí thuật rải rác: mỗi kiếp tìm được một phần, chân linh nhớ; đủ bộ mở một chiêu hoặc hiệu ứng riêng → công pháp, luân hồi · lớn · không cộng dồn chỉ số (giữ PK công bằng) · gần K2.
+- **N15** Vùng cấm tuế nguyệt: càng ở lâu càng suy yếu, đổi lại quái và đồ hiếm; phải canh giờ mà rút → bản đồ, \`weakenMs\` · vừa · không bào thọ nguyên thật, chỉ suy yếu có hạn · mới.
+- **T21** Ngũ phủ: trong một cảnh giới mở dần năm "cung" theo ngũ hành, người chơi chọn thứ tự; mỗi cung cho một lợi ích nhỏ theo hệ → tầng tu vi, chiêu hệ · vừa · cân bằng hệ · khác T1.
