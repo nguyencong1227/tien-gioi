@@ -2,6 +2,9 @@
  * Đường LAO của quái (mục 139, mẫu VQ-09): bụi, gió, vết cào ghép từ bốn mảnh nhỏ nên nhẹ và co theo quãng lao thật. Phần THUẦN; cách xếp phải y hệt `xepLao` của bản vẽ đã duyệt
  * (`scripts/vat-the/don-quai-2.mjs`, test canh). Máy chủ không gửi tin "bắt đầu lao": quái nhảy thẳng tới cuối đường rồi báo `mslash`, nên client lấy chỗ quái ĐANG HIỆN làm điểm xuất phát.
  */
+import { PLAYER_RADIUS } from "@tien-gioi/shared";
+import type { MeleeArt } from "./mon-fx-art";
+
 export interface ChargePiece {
   w: number;
   h: number;
@@ -25,6 +28,27 @@ export const CHARGE_MIN = 60;
 export const CHARGE_MS = 600;
 /** Nhiều nhất bấy nhiêu mảnh một lúc cho một đường lao. */
 export const CHARGE_PIECE_MAX = 32;
+
+/** Loài có hình lao (họ sói, mẫu VQ-09). Ghi tay vì gói client không có `behavior`; test đối chiếu với máy chủ. */
+export const CHARGE_KINDS: readonly string[] = ["lang", "da_lang", "han_lang", "huyet_nguyet_lang"];
+/** Hệ có màu riêng, theo thứ tự hàng khung trong tờ gió và tờ táp. */
+export const CHARGE_ELEMENTS: readonly string[] = ["none", "thuy", "hoa"];
+/** Màu nhuộm bóng mờ theo hệ của loài. */
+export const GHOST_TINT: Readonly<Record<string, number>> = { none: 0xffb090, thuy: 0xa0d0ff, hoa: 0xffb060 }; // prettier-ignore
+/** Hàm sói táp vào người TRÚNG cú lao: khuôn của tờ `vq-09`, neo là tâm người; bậc Thấp giữ ba khung. */
+export const BITE_ART: MeleeArt = { w: 62, h: 76, ax: 33, ay: 39, count: 7, ms: 55, still: 1 };
+export const BITE_ART_LOW: MeleeArt = { ...BITE_ART, pick: [0, 1, 5] };
+/** Máy chủ báo sát thương ngay sau cú lao: trễ hơn bấy nhiêu ms thì là đòn khác. */
+export const BITE_WAIT_MS = 120;
+/** Nửa bề rộng đường lao + bán kính người, như máy chủ xét (test canh). */
+export const CHARGE_REACH = 28 + PLAYER_RADIUS;
+
+/** Điểm (`px`, `py`) có nằm sát đường lao không. */
+export function onChargePath(p: ChargePath, px: number, py: number): boolean {
+  const [dx, dy, c, s] = [px - p.x, py - p.y, Math.cos(p.angle), Math.sin(p.angle)];
+  const t = Math.max(0, Math.min(p.len, dx * c + dy * s));
+  return Math.hypot(dx - t * c, dy - t * s) <= CHARGE_REACH + 4; // 4 px: số trên đường truyền đã làm tròn
+}
 
 export interface ChargePath {
   x: number;

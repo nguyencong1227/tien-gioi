@@ -1,11 +1,13 @@
 /** Vẽ đường lao của quái bằng ảnh lấy từ pool (`charge-art.ts` tính chỗ đặt). Thiếu tờ của mảnh nào thì bỏ mảnh đó; giảm chuyển động thì không vẽ. */
 import type Phaser from "phaser";
 import {
+  BITE_WAIT_MS,
   CHARGE_MS,
   CHARGE_PIECES,
   chargeGhosts,
   chargePieces,
   LOW_PIECES,
+  onChargePath,
   type ChargePath,
   type PieceId,
 } from "./charge-art";
@@ -22,10 +24,12 @@ export interface GhostOf {
   originX: number;
   originY: number;
   flipX: boolean;
+  tint: number;
   /** Sprite nằm cao hơn chân quái bấy nhiêu px (âm = lên trên) */
   dy: number;
 }
 interface Item {
+  kind: string;
   path: ChargePath;
   ghost: GhostOf | null;
   start: number;
@@ -39,17 +43,27 @@ export class ChargeLayer {
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly deps: {
-      /** Khoá texture của mảnh, `null` khi chưa có */
-      piece: (id: PieceId) => string | null;
+      /** Khoá texture của mảnh cho loài này, `null` khi chưa có */
+      piece: (kind: string, id: PieceId) => string | null;
       low: () => boolean;
       reduced: () => boolean;
     },
   ) {}
 
-  play(path: ChargePath, ghost: GhostOf | null, now: number): void {
+  play(kind: string, path: ChargePath, ghost: GhostOf | null, now: number): void {
     if (this.deps.reduced()) return;
     if (this.live.length >= CHARGE_LIVE_MAX) this.release(this.live.shift()!);
-    this.live.push({ path, ghost, start: now, imgs: [] });
+    this.live.push({ kind, path, ghost, start: now, imgs: [] });
+  }
+
+  /** Có người trúng đòn ở (`x`, `y`): trả loài và hướng lao nếu đó là cú lao vừa vẽ, không thì `null`. */
+  hit(x: number, y: number, now: number): { kind: string; angle: number } | null {
+    for (let i = this.live.length - 1; i >= 0; i--) {
+      const { kind, path, start } = this.live[i]!;
+      if (now - start <= BITE_WAIT_MS && onChargePath(path, x, y))
+        return { kind, angle: path.angle };
+    }
+    return null;
   }
 
   update(now: number): void {
@@ -71,7 +85,7 @@ export class ChargeLayer {
     let n = 0;
     for (const p of chargePieces(ms, len)) {
       if (low && !LOW_PIECES.includes(p.id)) continue;
-      const key = this.deps.piece(p.id);
+      const key = this.deps.piece(it.kind, p.id);
       if (!key) continue;
       const a = CHARGE_PIECES[p.id];
       const bui = p.id === "bui_to" || p.id === "bui_nho";
@@ -84,6 +98,7 @@ export class ChargeLayer {
         .setFlipX(false)
         .setScale(1)
         .setAlpha(p.alpha)
+        .setTint(0xffffff)
         .setDepth(y + oy - 2)
         .setCrop(p.crop, 0, a.w - p.crop, a.h);
     }
@@ -98,6 +113,7 @@ export class ChargeLayer {
           .setFlipX(g.flipX)
           .setScale(g.scaleX, g.scaleY)
           .setAlpha(b.alpha)
+          .setTint(g.tint)
           .setDepth(y + oy - 1)
           .setCrop();
       }

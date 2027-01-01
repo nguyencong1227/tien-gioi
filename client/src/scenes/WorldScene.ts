@@ -90,8 +90,16 @@ import {
   QUEST_DONE_DELAY_MS,
   pickupMoment,
 } from "../gfx/player-moment/moment-queue";
+import { chargePath, GHOST_TINT } from "../gfx/mon-fx/charge-art";
+import { ChargeLayer } from "../gfx/mon-fx/charge-layer";
 import { MeleeLayer } from "../gfx/mon-fx/melee-layer";
-import { boltPart, meleeShift, MON_SLASH_SCALE, monSlash } from "../gfx/mon-fx/mon-fx-art";
+import {
+  boltPart,
+  chargePart,
+  meleeShift,
+  MON_SLASH_SCALE,
+  monSlash,
+} from "../gfx/mon-fx/mon-fx-art";
 import { MonFxStore } from "../gfx/mon-fx/mon-fx-store";
 import { GATE_MAP, GATE_NPC } from "../gfx/dungeon-gate/gate-art";
 import { HALO_Y, haloArt, QUEST_ART, QUEST_MARK_Y, type MarkArt } from "../gfx/mark/mark-art";
@@ -917,6 +925,8 @@ export class WorldScene extends Phaser.Scene {
   /** Hình đòn của quái thường (#2942): kho tờ và lớp vẽ đòn gần; đạn vẽ ở `telegraphs`. Công khai cho kịch bản kiểm. */
   monFx!: MonFxStore;
   melee!: MeleeLayer;
+  /** Đường lao của sói (mục 139) */
+  charge!: ChargeLayer;
   /** Hình đòn quái đang nạp theo bộ của bậc Thấp */
   private monFxLow = false;
   /** Xuất hiện / chuyển pha / gục của trùm (#2900): mô-đun nạp lười ở bản đồ có trùm; chưa có thì giữ hiệu ứng cũ. */
@@ -1238,6 +1248,11 @@ export class WorldScene extends Phaser.Scene {
     this.monFx = new MonFxStore(this, () => getQuality().tier === "low");
     this.monFxLow = getQuality().tier === "low";
     this.melee = new MeleeLayer(this, () => getQuality().reducedMotion);
+    this.charge = new ChargeLayer(this, {
+      piece: (kind, id) => this.monFx.ready(chargePart(kind, id, getQuality().tier === "low")),
+      low: () => getQuality().tier === "low",
+      reduced: () => getQuality().reducedMotion,
+    });
     this.momentsFrom = this.time.now;
     this.startBossMoments();
     this.startPlayerMoments();
@@ -4430,6 +4445,7 @@ export class WorldScene extends Phaser.Scene {
     this.playerMoments?.clear();
     this.bossMoments?.clear();
     this.melee.clear();
+    this.charge.clear();
     this.telegraphs.clear();
     this.pbolts.clear();
     this.windups.clear();
@@ -5253,6 +5269,7 @@ export class WorldScene extends Phaser.Scene {
     if (low !== this.monFxLow) {
       this.monFxLow = low;
       this.melee.clear();
+      this.charge.clear();
       this.telegraphs.dropSkins();
       this.monFx.release();
     }
@@ -7015,6 +7032,7 @@ export class WorldScene extends Phaser.Scene {
     }
     this.playerMoments?.update(now);
     this.melee.update(now);
+    this.charge.update(now);
     this.telegraphs.update(now);
     this.pbolts.update(now);
     this.windups.update(now);
@@ -7063,6 +7081,40 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Tin `dmg`: chữ bay + âm thanh, và đánh dấu "bị đánh" cho quái / người chơi bị trúng (hoạt ảnh bị đánh, M5.2 #328). */
+  /** Sói LAO (mục 139): máy chủ dời quái thẳng tới cuối đường rồi mới báo đòn, nên chỗ hình đang đứng chính là chỗ xuất phát. `false` = đòn gần thường. */
+  private playCharge(e: Entity, x: number, y: number, angle: number): boolean {
+    const kind = e.monKind;
+    if (!kind || getQuality().reducedMotion || !this.monFx.ready(chargePart(kind, "gio")))
+      return false;
+    const path = chargePath(e.root.x, e.root.y, x, y, angle);
+    if (!path) return false;
+    const s = e.sprite;
+    this.charge.play(
+      kind,
+      path,
+      {
+        key: s.texture.key,
+        frame: s.frame.name,
+        scaleX: s.scaleX,
+        scaleY: s.scaleY,
+        originX: s.originX,
+        originY: s.originY,
+        flipX: s.flipX,
+        tint: GHOST_TINT[MONSTER_BY_ID[kind]?.element ?? "none"] ?? 0xffffff,
+        dy: s.y,
+      },
+      this.time.now,
+    );
+    return true;
+  }
+
+  /** Người ở (`x`, `y`) vừa trúng đòn: nếu do cú lao vừa vẽ thì hàm sói táp vào đúng chỗ đó. */
+  private playChargeBite(x: number, y: number) {
+    const hit = this.charge.hit(x, y, this.time.now);
+    const bite = hit && this.monFx.bite(hit.kind);
+    if (bite) this.melee.play(bite.key, x, y, hit.angle, this.time.now, 0, bite.art);
+  }
+
   private onDmg(m: DmgMsg) {
     if (m.target === this.sid) {
       this.recordCombat();
@@ -7070,6 +7122,7 @@ export class WorldScene extends Phaser.Scene {
     if (!m.toPlayer) this.recentHit.set(m.target, this.time.now);
     if (m.toPlayer) this.telegraphs.boltHit(m.x, m.y + 20, this.time.now); // máy chủ gửi y cao hơn chân 20 px (chỗ hiện số)
     if (!this.inView(m.x, m.y, 96)) return;
+    if (m.toPlayer) this.playChargeBite(m.x, m.y + 20);
     if (!animReducedMotion()) {
       if (m.toPlayer) {
         const pe = this.players.get(m.target);
@@ -7126,6 +7179,7 @@ export class WorldScene extends Phaser.Scene {
         if (mon?.motion && !animReducedMotion()) mon.motion.markAttack(this.time.now);
         if (!this.inView(m.x, m.y, 96)) return;
         sound.mon(mon?.monKind, "danh", this.hearing(m.x, m.y));
+        if (mon && this.playCharge(mon, m.x, m.y, m.angle)) return;
         const don = this.monFx.melee(mon?.monKind);
         if (don) {
           const shift = meleeShift(mon?.monKind);

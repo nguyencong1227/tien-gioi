@@ -31,16 +31,29 @@ describe("canh nối mã: hình đòn quái thường ở WorldScene.ts (#2942)"
     );
   });
 
+  it("sói lao: xét TRƯỚC vệt gần, từ chỗ hình đang đứng; người trúng thì táp đúng chỗ (máy chủ gửi y trừ 20)", () => {
+    expect(body("onFx")).toMatch(
+      /if \(mon && this\.playCharge\(mon, m\.x, m\.y, m\.angle\)\) return;\s*const don = /,
+    );
+    expect(body("playCharge")).toContain("chargePath(e.root.x, e.root.y, x, y, angle)");
+    expect(body("onDmg")).toContain("if (m.toPlayer) this.playChargeBite(m.x, m.y + 20);");
+    expect(body("stepTransientFx")).toContain("\n    this.charge.update(now);");
+    expect(src.match(/this\.melee\.clear\(\);/g)).toHaveLength(2);
+    expect(src.match(/this\.melee\.clear\(\);\s*this\.charge\.clear\(\);/g)).toHaveLength(2);
+  });
+
   it("chạy mỗi khung, dọn khi đổi bản đồ, và chỉ gỡ texture SAU khi đã dọn hình đang dùng", () => {
     expect(body("stepTransientFx")).toContain("\n    this.melee.update(now);");
-    expect(src).toMatch(/\n {4}this\.melee\.clear\(\);\n {4}this\.telegraphs\.clear\(\);/);
+    expect(src).toMatch(
+      /\n {4}this\.melee\.clear\(\);\n {4}this\.charge\.clear\(\);\n {4}this\.telegraphs\.clear\(\);/,
+    );
     expect(src).toMatch(/\n {4}this\.attachRoom\(room\);\n {4}this\.monFx\.release\(\);/);
   });
 
   it("đổi bậc đồ hoạ giữa chừng: qua lại bậc Thấp thì thôi dùng hình rồi mới gỡ texture, và luôn xin lại cho quái đang có mặt", () => {
     expect(src).toMatch(/onQualityChange\(\(\) => \{[^}]*this\.syncMonFxTier\(\);/);
     expect(body("syncMonFxTier")).toMatch(
-      /if \(low !== this\.monFxLow\) \{\s*this\.monFxLow = low;\s*this\.melee\.clear\(\);\s*this\.telegraphs\.dropSkins\(\);\s*this\.monFx\.release\(\);\s*\}\s*for \(const e of this\.monsters\.values\(\)\) if \(e\.monKind\) this\.monFx\.want\(e\.monKind\);/,
+      /if \(low !== this\.monFxLow\) \{\s*this\.monFxLow = low;\s*this\.melee\.clear\(\);\s*this\.charge\.clear\(\);\s*this\.telegraphs\.dropSkins\(\);\s*this\.monFx\.release\(\);\s*\}\s*for \(const e of this\.monsters\.values\(\)\) if \(e\.monKind\) this\.monFx\.want\(e\.monKind\);/,
     );
     expect(src).toMatch(
       /this\.monFxLow = getQuality\(\)\.tier === "low";\n {4}this\.melee = new MeleeLayer/,

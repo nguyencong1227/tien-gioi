@@ -5,8 +5,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Surface } from "../avatar/surface.mjs";
-import { MAU_DON, veMau } from "./don-quai-2.mjs";
+import { LAO_MANH, MAU, MAU_DON, veMau } from "./don-quai-2.mjs";
 import { MON_FX_DIR } from "./dong-goi-cong.mjs";
+import { moi } from "./vt-but.mjs";
 
 /** Mã -> các hệ cần màu riêng; rỗng = một màu cho mọi loài (nọc hạt luôn tím). */
 export const HE_DON_2 = { "VQ-08": ["none", "kim"], "VQ-10": [], "VQ-11": ["kim", "moc", "tho"] };
@@ -26,11 +27,43 @@ export function toDon(ma) {
   return o;
 }
 
+/** Hệ của các loài sói, theo thứ tự hàng khung trong tờ gió và tờ táp; bụi, vết cào dùng chung một màu. */
+export const HE_LAO = ["none", "thuy", "hoa"];
+/** Các tờ của cú LAO (VQ-09): bốn mảnh ghép đường lao và hàm sói táp. Trả tên tệp (không đuôi) -> hình. */
+export function toLao() {
+  const ra = {};
+  for (const [ten, p] of Object.entries(LAO_MANH)) {
+    const he = ten === "gio" ? HE_LAO : ["none"];
+    const o = new Surface(p.w * p.khung * he.length, p.h);
+    he.forEach((h, j) => {
+      for (let k = 0; k < p.khung; k++) {
+        const s = new Surface(p.w, p.h);
+        const m = moi(p.w, p.h);
+        p.ve(m, k, { X: p.neo[0], Y: p.neo[1], P: MAU[h] });
+        s.data.set(m.data);
+        o.blit(s, (j * p.khung + k) * p.w, 0);
+      }
+    });
+    ra[`vq-09-${ten.replace("_", "-")}`] = o;
+  }
+  const tap = MAU_DON["VQ-09"].phan[1];
+  const o = new Surface(tap.w * tap.khung * HE_LAO.length, tap.h);
+  HE_LAO.forEach((h, j) => {
+    for (let k = 0; k < tap.khung; k++) {
+      const s = new Surface(tap.w, tap.h);
+      s.data.set(veMau("VQ-09", tap, k, false, h).data);
+      o.blit(s, (j * tap.khung + k) * tap.w, 0);
+    }
+  });
+  ra["vq-09"] = o;
+  return ra;
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
-  for (const ma of Object.keys(HE_DON_2)) {
-    const s = toDon(ma);
+  const to = Object.fromEntries(Object.keys(HE_DON_2).map((ma) => [ma.toLowerCase(), toDon(ma)]));
+  for (const [ten, s] of Object.entries({ ...to, ...toLao() })) {
     const png = s.toPNG();
-    fs.writeFileSync(path.join(MON_FX_DIR, `${ma.toLowerCase()}.png`), png);
-    console.log(`${ma.toLowerCase()}.png ${s.w}x${s.h} ${png.length} byte`);
+    fs.writeFileSync(path.join(MON_FX_DIR, `${ten}.png`), png);
+    console.log(`${ten}.png ${s.w}x${s.h} ${png.length} byte`);
   }
 }
