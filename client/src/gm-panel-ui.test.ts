@@ -163,6 +163,13 @@ describe("bảng GM: chỉ hiện khi máy chủ báo GM", () => {
     expect(s.host.kids).toHaveLength(0);
   });
 
+  it("bảng là vùng GIỮ PHÍM: phím tắt / di chuyển của game không chạy khi tiêu điểm ở trong bảng", () => {
+    const s = setup();
+    s.panel.onState(on);
+    s.panel.open();
+    expect(s.body.all("gm-box")[0]!.attrs["data-giu-phim"]).toBe("");
+  });
+
   it("bấm chip mở bảng (dựng một lần), bấm lại / ✕ / Esc đóng", () => {
     const s = setup();
     s.panel.onState(on);

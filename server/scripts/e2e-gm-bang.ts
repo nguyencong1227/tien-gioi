@@ -6,6 +6,7 @@
 //  2. Nhận `gmState`: chip "GM · Bất tử TẮT" hiện trong cột HUD trái; bấm chip mở bảng.
 //  3. Lệnh đi đúng dạng tới máy chủ: bất tử (bật rồi, sau `gmState` mới, tắt), hồi đầy, chụp lại; nhãn bất tử + chip + màu theo `gmState`; `gmResult` hiện xanh / đỏ;
 //     "Trả về bản chụp" khoá tới khi `gmState.snapshot`, rồi cần BẤM HAI LẦN (lần đầu không có tin nào tới máy chủ); cho đồ: ô trống -> báo lỗi, không gửi; ô đúng -> gửi `give`.
+//  3b. Vùng GIỮ PHÍM: gõ phím tắt Túi đồ (B) khi tiêu điểm ở một ô chọn của bảng KHÔNG mở túi.
 //  4. Bố cục ĐIỆN THOẠI (dọc 360x640 và 320x568, ngang 915x412) với HUD đông: mọi nhóm mở hết, bảng nằm gọn trong khung, nút bấm trúng được, mọi điều khiển cao >= 40 px,
 //     bảng KHÔNG đè nút chiêu / Mục tiêu; ở điện thoại ngang còn không đè cột HUD trái / phải và thanh nhanh.
 // (Gỡ bảng khi vào phòng mới / đóng cảnh đã có test đơn vị `gm-panel-ui.test.ts`; không lặp ở đây vì vào lại cùng tên trong thời gian chờ nối lại dễ chập chờn.)
@@ -292,6 +293,22 @@ async function main() {
     ok(
       "bất tử bật / tắt, hồi đầy, chụp lại, trả về (hai lần bấm), cho đồ: đúng dạng; nhãn + chip + kết quả theo tin máy chủ",
     );
+    // Bảng là vùng GIỮ PHÍM: tiêu điểm ở một ô chọn của bảng, gõ `B` (phím tắt Túi đồ) không được mở túi (ô chọn không tính là "đang gõ" nếu ngoài vùng)
+    await ev(`(() => {
+      const box = document.querySelector('.gm-box');
+      box.querySelectorAll('.gm-group').forEach((d) => { d.open = true; });
+      const sel = box.querySelector('select');
+      sel.focus();
+      sel.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyB', key: 'b', bubbles: true, cancelable: true }));
+      sel.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyB', key: 'b', bubbles: true, cancelable: true }));
+      return 1;
+    })()`);
+    await sleep(300);
+    must(
+      ((await ev(`document.getElementById('inv-modal').hidden`)) as boolean) === true,
+      "gõ B trong ô chọn của bảng GM KHÔNG được mở Túi đồ (vùng giữ phím)",
+    );
+    ok("bảng GM là vùng giữ phím: phím tắt game không chạy khi tiêu điểm ở trong bảng");
     noErrors("sau khi thử lệnh");
 
     // === 4. BỐ CỤC ĐIỆN THOẠI ===

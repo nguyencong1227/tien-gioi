@@ -122,6 +122,9 @@ const NON_TEXT_INPUT_TYPES: readonly string[] = [
  */
 export function isTypingElement(el?: Element | null): boolean {
   if (!el) return false;
+  // Vùng GIỮ PHÍM (`data-giu-phim`, vd bảng GM #3707): mọi phần tử trong đó, kể cả ô chọn và nút, nhận phím cho riêng mình (gõ chữ để nhảy tới mục trong ô chọn, Space / Enter
+  // trên nút); không để phím tắt hay phím di chuyển của game chạy khi tiêu điểm đang ở trong vùng đó. Chỉ vùng có thuộc tính này, nên các bảng khác giữ nguyên hành vi cũ.
+  if (el.closest?.("[data-giu-phim]")) return true;
   const tag = el.tagName?.toLowerCase();
   if (tag === "input" || tag === "textarea") {
     const type = (el as HTMLInputElement).type?.toLowerCase();

@@ -234,6 +234,7 @@ export class GmPanel {
     const box = this.make("section", "gm-box");
     box.setAttribute("role", "dialog");
     box.setAttribute("aria-label", "Bảng GM");
+    box.setAttribute("data-giu-phim", ""); // phím thuộc về bảng: gõ chữ trong ô chọn / ô nhập không kích phím tắt hay di chuyển của game (a11y.isTypingElement)
     box.tabIndex = -1;
     box.onkeydown = (e) => {
       if (e.key === "Escape") this.close();
