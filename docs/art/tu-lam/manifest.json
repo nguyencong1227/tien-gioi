@@ -26304,6 +26304,78 @@
         }
       ]
     },
+    "Q-89": {
+      "doi_tuong": "Độc Giác Trùng",
+      "nhom": "Q",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "tự làm v2, nhiều khung",
+          "anh": "Q-89/U.png",
+          "chu_thich": "Độc Giác Trùng 88x72, 39 khung: bọ cánh cứng sa mạc vỏ xanh đen, sừng xương chẻ đôi; thở, bò sáu chân, chạy tung cát, húc hất, trúng đòn, chết lật ngửa, bật cánh phun độc qua lưng",
+          "co_goc": [88, 72],
+          "so_khung": 39,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 4,
+              "ms": 220,
+              "lap": true
+            },
+            {
+              "ten": "Đi",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Chạy",
+              "khung": 6,
+              "ms": 70,
+              "lap": true
+            },
+            {
+              "ten": "Đánh",
+              "khung": 6,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Trúng đòn",
+              "khung": 3,
+              "ms": 90,
+              "lap": false
+            },
+            {
+              "ten": "Chết",
+              "khung": 6,
+              "ms": 110,
+              "lap": false
+            },
+            {
+              "ten": "Phun độc",
+              "khung": 6,
+              "ms": 130,
+              "lap": false
+            }
+          ],
+          "buoc": {
+            "dat": 64,
+            "di": {
+              "tru": 0.6,
+              "sai": 9,
+              "quang": 15
+            },
+            "chay": {
+              "tru": 0.5,
+              "sai": 15,
+              "quang": 30
+            }
+          },
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
     "SV-01": {
       "doi_tuong": "Sinh vật nền: bướm",
       "phuong_an": [

@@ -55,6 +55,7 @@ import { HAN_SON_QUY } from "./han-son-quy.mjs";
 import { LIET_KHONG_UNG } from "./liet-khong-ung.mjs";
 import { TIEU_HAN_GIAO } from "./tieu-han-giao.mjs";
 import { THANH_LAN_GIAO } from "./thanh-lan-giao.mjs";
+import { DOC_GIAC_TRUNG } from "./doc-giac-trung.mjs";
 import { TRAN_MON_THACH_TUONG } from "./tran-mon-thach-tuong.mjs";
 
 export const LOAI_XUONG_RIENG = {
@@ -115,4 +116,6 @@ export const LOAI_XUONG_RIENG = {
   liet_khong_ung: LIET_KHONG_UNG,
   tieu_han_giao: TIEU_HAN_GIAO,
   thanh_lan_giao: THANH_LAN_GIAO,
+  // Mê Hạt Hoang (mục 134): CHỜ DUYỆT, ở đây chỉ để lên trang duyệt; chưa tick `U` và chưa có dữ liệu thì công cụ đóng gói bỏ qua
+  doc_giac_trung: DOC_GIAC_TRUNG,
 };

@@ -122,8 +122,8 @@ describe("motion-budget: hàm thuần", () => {
 
 describe("motion-budget: dữ liệu thật của repo", () => {
   it("mọi loài đã vẽ nhiều khung đều là loài có trong game, cỡ khung hợp lệ", () => {
-    // Hàn Giao Lĩnh (mục 127): 5 quái thường (#3478 PR 1) + 5 trùm (#3478 PR 2) ĐÃ có dữ liệu trong `MONSTERS` nên đã gỡ khỏi danh sách chờ; hai giao con (mục 132) có hình trước, còn chờ dữ liệu. Dữ liệu vào `MONSTERS` thì gỡ id khỏi đây và chạy `quai-khung:dong-goi`.
-    const choDuLieu: string[] = ["tieu_han_giao", "thanh_lan_giao"];
+    // Hàn Giao Lĩnh (mục 127): 5 quái thường (#3478 PR 1) + 5 trùm (#3478 PR 2) ĐÃ có dữ liệu trong `MONSTERS` nên đã gỡ khỏi danh sách chờ; hai giao con (mục 132) có hình trước, còn chờ dữ liệu; Độc Giác Trùng (Mê Hạt Hoang, mục 134) chờ duyệt. Dữ liệu vào `MONSTERS` thì gỡ id khỏi đây và chạy `quai-khung:dong-goi`.
+    const choDuLieu: string[] = ["tieu_han_giao", "thanh_lan_giao", "doc_giac_trung"];
     const ids = new Set(MONSTERS.map((m) => m.id));
     expect(
       choDuLieu.filter((id) => ids.has(id) || !(id in QUAI_KHUNG)),
