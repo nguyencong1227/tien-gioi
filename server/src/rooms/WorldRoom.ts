@@ -188,6 +188,7 @@ import {
   lookSet,
   sendWardrobe,
   withAchievementCosmetics,
+  grantCosmeticResult,
 } from "../systems/look";
 import { buy, sell } from "../systems/shop";
 import { abandonQuest, acceptQuest, craft, talk, trade, turnInQuest } from "../systems/npc";
@@ -548,6 +549,7 @@ export class WorldRoom extends Room<WorldState> {
       send: (sid, type, msg) => this.sendTo(sid, type, msg),
       snapshot: (sid) => this.gmSnapshot(sid),
       restore: (sid) => this.gmRestore(sid),
+      grantCosmetic: (sid, id) => grantCosmeticResult(w, this.souls, sid, id, "gm", false),
     };
     // Bí cảnh (4b): tạo phòng cho run mới, đưa người vào phòng bí cảnh, đưa người về Lạc Hà
     w.onDungeonOpen = (run) => void this.openDungeonRoom(w, run);
