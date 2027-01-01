@@ -2,7 +2,7 @@
   "name": "tien-gioi",
   "private": true,
   "license": "UNLICENSED",
-  "version": "0.7.6",
+  "version": "0.7.7",
   "workspaces": [
     "shared",
     "server",
