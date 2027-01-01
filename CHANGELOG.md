@@ -6,7 +6,7 @@
 
 ### Người vận hành
 
-- **Thử tính năng đang tắt bằng GM (K, mục 145):** `DONG_PHU` và `DOAT_XA` nhận thêm giá trị `gm`: chỉ tài khoản GM dùng được, người thường không thấy gì. Dùng `on` vẫn cần người dùng đồng ý riêng.
+- **Thử tính năng đang tắt bằng GM (K, mục 145):** `DONG_PHU`, `DOAT_XA` và `LINH_THU` nhận thêm giá trị `gm`: chỉ tài khoản GM dùng được, người thường không thấy gì. Dùng `on` vẫn cần người dùng đồng ý riêng.
 
 ### Người chơi
 

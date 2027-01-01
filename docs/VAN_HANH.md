@@ -678,7 +678,7 @@ Cuối lượt chạy, `soak:map` in sẵn **bảng Markdown** có thể dán th
 
 ## 14. Cờ tính năng (feature flags)
 
-Nhiều tính năng **mặc định TẮT**, bật bằng biến môi trường nhận giá trị `on` / `1` / `true` / `yes` — **mọi giá trị khác (kể cả gõ nhầm) coi là TẮT, không bao giờ bật ngầm**. **Bật bất kỳ cờ nào trên bản chạy thật đều cần sự đồng ý riêng của người dùng.** Đổi cờ phải khởi động lại máy chủ. Riêng `DOAT_XA` và `DONG_PHU` nhận thêm `gm` (mục 145): chỉ tài khoản trong `GM_ACCOUNTS` dùng được, người thường chơi y như khi cờ tắt; GM dùng tính năng đó thì nhân vật được tự chụp và đánh dấu đã dùng GM như khi dùng lệnh `/gm`. Bảng dưới đọc từ `server/src/systems/*-config.ts` (mặc định & giá trị nhận tra từng tệp, KHÔNG suy từ tên cờ).
+Nhiều tính năng **mặc định TẮT**, bật bằng biến môi trường nhận giá trị `on` / `1` / `true` / `yes` — **mọi giá trị khác (kể cả gõ nhầm) coi là TẮT, không bao giờ bật ngầm**. **Bật bất kỳ cờ nào trên bản chạy thật đều cần sự đồng ý riêng của người dùng.** Đổi cờ phải khởi động lại máy chủ. Riêng `DOAT_XA`, `DONG_PHU` và `LINH_THU` nhận thêm `gm` (mục 145): chỉ tài khoản trong `GM_ACCOUNTS` dùng được, người thường chơi y như khi cờ tắt; GM dùng tính năng đó thì nhân vật được tự chụp và đánh dấu đã dùng GM như khi dùng lệnh `/gm`. Linh thú của GM đang đi theo thì người khác vẫn nhìn thấy, nhưng không có tác dụng gì lên họ; trứng chỉ rơi / mua được sau khi nhân vật GM đã được đánh dấu. Bảng dưới đọc từ `server/src/systems/*-config.ts` (mặc định & giá trị nhận tra từng tệp, KHÔNG suy từ tên cờ).
 
 | Cờ | Mục | Mặc định | Ý nghĩa | Phụ thuộc / lưu ý |
 | --- | --- | --- | --- | --- |
