@@ -2,6 +2,7 @@
 // Khác mọi bản đồ Nhân Giới: không gỗ, không mái ngói, không đá xám; vật nào cũng có một phần tách rời lơ lửng. Cỡ theo px nhìn (ô 16), game phóng x2; mọi điểm ảnh đặc hẳn.
 import { bam, tong, Tranh, tron } from "../net.mjs";
 import { cayMay as cayMayGoc, congVong as congVongGoc, DAO, dienVom as dienVomGoc, NGOC, sangTru, thapNgoc as thapNgocGoc, THIEN, tru, VANG, vom, vong } from "../phac-linh-gioi.mjs"; // prettier-ignore
+import { khung, taoBong } from "./gioi-noi.mjs";
 import { phan } from "./u-hung-linh.mjs";
 
 const { abs, cos, floor, hypot, max, min, PI, sin } = Math;
@@ -11,31 +12,14 @@ export const BONG = 0x3c8c90;
 export const CO = [0x2c6c74, 0x3c8c8c, 0x4ca49c, 0x74ccb4, 0xa8e8cc, 0xe0fff0];
 export const TIM = [0x5c5890, 0x7c78a8, 0x9c9cc4, 0xbcc4dc, 0xdce4ec, 0xf8fcfc]; // đá dưới sườn đảo
 
-/** Bóng tiếp đất: đốm đặc so le ở mép, chỉ vào chỗ trống. Vật lơ lửng cũng có bóng, tách hẳn khỏi thân. */
-export function bong(v, cx, cy, rx, ry) {
-  for (let y = floor(cy - ry); y <= cy + ry; y++)
-    for (let x = floor(cx - rx); x <= cx + rx; x++) {
-      const d = ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2;
-      if (d >= 1 || !v.s.inside(x, y) || v.s.alpha(x, y)) continue;
-      if (d < 0.5 || (x + y) % 2 === 0) v.px(x, y, BONG);
-    }
-}
-/** Dán hình của bản phác vào khung bội 16, chân đặt ở hàng `chan`, kèm bóng. */
-function khung(s, w, h, chan, rx, ry = 2.2) {
-  const v = new Tranh(w, h);
-  let day = 0;
-  for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) if (s.alpha(x, y)) day = y;
-  v.s.blit(s, (w - s.w) >> 1, chan - day);
-  bong(v, w / 2, chan - 0.5, rx, ry);
-  return v;
-}
+const bong = taoBong(BONG);
 /** Giọt khí bay ngược lên: nét dọc sáng dần về đỉnh. */
 const khiLen = (v, x, y, n) => {
   for (let i = 0; i < n; i++) v.px(x, y - i, THIEN[i > n * 0.6 ? 4 : i > n * 0.3 ? 3 : 2]);
 };
 
 // ------------------------------------------------------------------ CÂY CỎ
-const cayMay = (_m, d) => khung(cayMayGoc(d), 64, 80, 77, 15);
+const cayMay = (_m, d) => khung(cayMayGoc(d), 64, 80, 77, bong, 15);
 /** Trúc ngọc: lóng trong suốt, đốt vàng phát sáng, lá cong như lưỡi trăng. */
 function trucNgoc(_m, d) {
   const v = new Tranh(48, 64);
@@ -179,9 +163,9 @@ function phienBuoc(_m, d) {
 }
 
 // ------------------------------------------------------------------ KIẾN TRÚC NGỌC
-const thapNgoc = () => khung(thapNgocGoc(), 96, 160, 156, 30, 3);
-const dienVom = () => khung(dienVomGoc(), 144, 96, 93, 34, 2.4);
-const congVong = () => khung(congVongGoc(), 64, 80, 75, 20);
+const thapNgoc = () => khung(thapNgocGoc(), 96, 160, 156, bong, 30, 3);
+const dienVom = () => khung(dienVomGoc(), 144, 96, 93, bong, 34, 2.4);
+const congVong = () => khung(congVongGoc(), 64, 80, 75, bong, 20);
 /** Cột ngọc: thân có rãnh, hai vòng vàng lơ lửng quanh thân, đỉnh tách rời đỡ viên châu. */
 function cotNgoc(_m, d) {
   const v = new Tranh(32, 80);

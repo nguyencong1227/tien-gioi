@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { HINH as HINH_ME_HAT } from "./vung/me-hat-hoang.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
-import { BONG as MAU_BONG, HINH } from "./vung/dao-ngoc.mjs";
+import { BONG as BONG_DAO, HINH as HINH_DAO } from "./vung/dao-ngoc.mjs";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { BONG as BONG_SAO, HINH as HINH_SAO } from "./vung/tinh-ha.mjs";
 
 interface Mat {
   w: number;
@@ -17,21 +19,36 @@ interface Loai {
   khu: string;
   chan: [number, number];
   noi?: boolean;
+  phang?: boolean;
 }
-const LOAI = Object.entries(HINH as Record<string, Loai>);
 const diem = (s: Mat) =>
   Array.from({ length: s.w * s.h }, (_, i) => {
     const [x, y] = [i % s.w, Math.floor(i / s.w)];
     return s.alpha(x, y) ? s.rgb(x, y) : -1;
   });
-/** Màu bóng tiếp đất: được loang tới mép khung. */
-const BONG = new Set([MAU_BONG]);
 const sang = (c: number) => ((c >> 16) & 255) + ((c >> 8) & 255) + (c & 255);
 
-describe("đồ cảnh giới Đảo Ngọc (KC-56, #3669)", () => {
+/** [tên, bảng hình, màu bóng tiếp đất (được loang tới mép khung), các nhóm phải có]. */
+const GIOI: [string, Record<string, Loai>, number, string[]][] = [
+  ["Đảo Ngọc (KC-56)", HINH_DAO, BONG_DAO, ["cay", "da", "ngoc"]],
+  ["Tinh Hà (KC-57)", HINH_SAO, BONG_SAO, ["cay", "da", "tich"]],
+];
+it("hai giới không trùng tên loài", () => {
+  expect(Object.keys(HINH_DAO).filter((t) => t in HINH_SAO)).toEqual([]);
+});
+
+describe.each(GIOI)("đồ cảnh giới %s (#3669)", (_ten, HINH, MAU_BONG, KHU) => {
+  const LOAI = Object.entries(HINH);
+  const BONG = new Set([MAU_BONG]);
+
   it("đủ ba nhóm, không trùng tên với Mê Hạt Hoang; vật lơ lửng không chặn đường và có khe hở trên bóng", () => {
-    expect(new Set(LOAI.map(([, v]) => v.khu))).toEqual(new Set(["cay", "da", "ngoc"]));
+    expect(new Set(LOAI.map(([, v]) => v.khu))).toEqual(new Set(KHU));
     expect(LOAI.map(([t]) => t).filter((t) => t in HINH_ME_HAT)).toEqual([]);
+    for (const [t, v] of LOAI) {
+      const { s } = v.ve(0, 0);
+      // mọi vật đều có bóng, trừ vật nằm phẳng trên đất
+      expect(diem(s).some((c) => BONG.has(c)), t).toBe(!v.phang); // prettier-ignore
+    }
     for (const [t, v] of LOAI.filter(([, x]) => x.noi))
       for (let d = 0; d < v.dang; d++) {
         expect(v.chan, t).toEqual([0, 0]);

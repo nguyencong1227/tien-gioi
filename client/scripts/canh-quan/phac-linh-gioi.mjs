@@ -250,23 +250,24 @@ export function banMay() {
 }
 
 // ------------------------------------------------------------------ BẢN 2: HƯ KHÔNG TINH HÀ
-const DEM = [0x0c0c24, 0x181a3c, 0x282c5c, 0x404880, 0x6470a8, 0x98a8d4];
-const LAM = [0x1c4c8c, 0x2c84c4, 0x50c4ec, 0xa4f0fc, 0xffffff];
-const TIM = [0x3c1c6c, 0x6c34a8, 0xa45cdc, 0xd8a0f8, 0xfff0ff];
+export const DEM = [0x0c0c24, 0x181a3c, 0x282c5c, 0x404880, 0x6470a8, 0x98a8d4];
+export const LAM = [0x1c4c8c, 0x2c84c4, 0x50c4ec, 0xa4f0fc, 0xffffff];
+export const TIM = [0x3c1c6c, 0x6c34a8, 0xa45cdc, 0xd8a0f8, 0xfff0ff];
 
-/** Bia sao: trụ đá đen bốn mặt khắc trận văn sáng, đỉnh tách rời lơ lửng. */
-function biaSao(R) {
+/** Bia sao: trụ đá đen khắc hình chòm sao sáng, đỉnh tách rời lơ lửng. */
+export function biaSao(R) {
   const v = new Tranh(40, 104);
   const mat = (pts, l) => phan(v, (t) => t.da(pts, (x, y) => tong(DEM, l + (bam(x >> 1, y >> 2, 3) - 0.5) * 0.1))); // prettier-ignore
   mat([[8, 96], [20, 101], [20, 34], [11, 31]], 0.62); // prettier-ignore
   mat([[20, 101], [32, 96], [29, 31], [20, 34]], 0.3); // prettier-ignore
   mat([[11, 31], [20, 34], [29, 31], [20, 28]], 0.9); // prettier-ignore
-  for (const [x, k] of [[14, 0], [25, 1]]) for (let i = 0; i < 8; i++) { const y = 40 + i * 7; const d = k ? -0.4 : 0.4; for (const [a, b] of [[[0, 0], [0, 1], [0, 2], [0, 3], [1, 3]], [[0, 0], [1, 0], [2, 1], [1, 2], [0, 3]], [[0, 1], [1, 0], [2, 1], [1, 2], [1, 3]]][floor(bam(i, k, 6) * 3)]) v.px(x + a, y + b + a * d, R[k ? 2 : 3]); } // prettier-ignore
+  // hình chòm sao: chấm sao nối nét mảnh, không xếp hàng đều để khỏi giống chữ
+  for (const [ds, sang] of [[[[13, 42], [17, 50], [12, 58], [16, 69], [11, 77], [15, 88]], 3], [[[27, 46], [23, 56], [28, 63], [24, 78], [29, 86]], 2]]) { v.net(ds, R[0]); for (const [n, [x, y]] of ds.entries()) { v.px(x, y, R[sang + (n % 2)]); if (n % 2 === 0) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) v.px(x + a, y + b, R[sang - 1]); } } // prettier-ignore
   phan(v, (t) => t.da([[20, 2], [29, 17], [20, 26], [11, 17]], (x, y) => R[x < 20 ? (y < 16 ? 4 : 2) : y < 16 ? 3 : 1])); // prettier-ignore
   return v.s;
 }
 /** Thiên nghi: ba vòng lồng nhau quay quanh một ngôi sao, trên bệ tròn. */
-function thienNghi() {
+export function thienNghi() {
   const v = new Tranh(96, 104);
   phan(v, (t) => { tru(t, 48, 88, 94, 24, 28, (u) => tong(DEM, sangTru(u) * 0.8), 0.26); tru(t, 48, 82, 88, 15, 18, (u) => tong(DEM, sangTru(u) * 0.95), 0.26); tru(t, 48, 74, 82, 4, 7, (u) => tong(VANG, sangTru(u)), 0.26); }); // prettier-ignore
   const [X, Y] = [48, 42];
@@ -280,7 +281,7 @@ function thienNghi() {
   return v.s;
 }
 /** Tinh điện: ba bậc khối đá đen chồng lên nhau nhưng không chạm, ánh sao rỉ qua khe. */
-function tinhDien() {
+export function tinhDien() {
   const v = new Tranh(152, 124);
   const khoi = (cy, rx, cao, l) => {
     const X = 76;
@@ -303,7 +304,7 @@ function tinhDien() {
   return v.s;
 }
 /** Cụm tinh thạch. */
-function tinhThach(R, d) {
+export function tinhThach(R, d) {
   const v = new Tranh(40, 40);
   const G = d ? [[13, 36, -0.35, 20, 4], [27, 36, 0.4, 17, 4], [20, 37, 0.06, 31, 5]] : [[11, 36, -0.5, 16, 4], [28, 36, 0.3, 24, 4.4], [18, 37, -0.08, 28, 5]]; // prettier-ignore
   for (const [x, y, g, dai, r] of G) {
