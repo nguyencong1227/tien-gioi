@@ -9296,6 +9296,54 @@
         }
       ]
     },
+    "KC-50": {
+      "doi_tuong": "Hắc Phong mở rộng 192 x 168: toàn cảnh",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "mở sang đông và nam, phần cũ giữ nguyên",
+          "anh": "KC-50/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Nét đứt là bản đồ hiện nay. Năm khu mới: bãi kiếm gãy, khe gió, đầm mãng, rừng tùng, rừng đá. D: điểm dịch chuyển. Đồ cảnh riêng từng khu vẽ sau khi duyệt",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "KC-51": {
+      "doi_tuong": "Hắc Phong mở rộng: sáu khung nhìn trong game",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "năm khu mới và suối xuống đầm",
+          "anh": "KC-51/U.webp",
+          "chu_thich": "chụp trong game với bản đồ thử, mới có nền, cây, đá sẵn có: bãi kiếm gãy, khe gió, đầm mãng, rừng tùng, rừng đá, suối",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "KC-52": {
+      "doi_tuong": "Âm Sương mở rộng 192 x 168: toàn cảnh",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "mở sang đông và nam, có bờ biển",
+          "anh": "KC-52/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Nét đứt là bản đồ hiện nay. Năm khu mới: ghềnh sương, rừng đước, mộ rồng, bãi triều rút, xóm chài bỏ hoang. D: điểm dịch chuyển. Đồ cảnh riêng từng khu vẽ sau khi duyệt",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "KC-53": {
+      "doi_tuong": "Âm Sương mở rộng: sáu khung nhìn trong game",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "năm khu mới và hồ nối với phần cũ",
+          "anh": "KC-53/U.webp",
+          "chu_thich": "chụp trong game với bản đồ thử, mới có nền, cây, đá sẵn có: ghềnh sương, rừng đước, mộ rồng, bãi triều rút, xóm chài, hồ nối",
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {
@@ -18593,6 +18641,733 @@
             }
           ],
           "ngay": "2026-12-26"
+        }
+      ]
+    },
+    "NV-30": {
+      "doi_tuong": "Ngự kiếm: bay tới, nam, tám hướng (mẫu một bộ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-30/hien-tai.png",
+        "chu_thich": "đang có: chưa có ngự kiếm, chỉ chạy bộ",
+        "co_goc": [76, 108],
+        "so_khung": 48,
+        "dong_tac": [
+          {
+            "ten": "Nam, chạy bộ, xuống",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nam, chạy bộ, chéo xuống phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nam, chạy bộ, phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nam, chạy bộ, chéo lên phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nam, chạy bộ, lên",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nam, chạy bộ, chéo lên trái",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nam, chạy bộ, trái",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nam, chạy bộ, chéo xuống trái",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "ngự kiếm",
+          "anh": "NV-30/T.png",
+          "chu_thich": "8 khung mỗi hướng (trái = lật phải): người đổ tới trước, một tay bắt kiếm quyết chỉ đường, một tay thả sau; lưỡi kiếm dập dềnh, tóc và vạt áo bay ra sau, có vệt khí ở đuôi kiếm; mẫu đạo bào + tóc 1",
+          "co_goc": [76, 108],
+          "so_khung": 64,
+          "dong_tac": [
+            {
+              "ten": "Nam, bay, xuống",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Nam, bay, chéo xuống phải",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Nam, bay, phải",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Nam, bay, chéo lên phải",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Nam, bay, lên",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Nam, bay, chéo lên trái",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Nam, bay, trái",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Nam, bay, chéo xuống trái",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "NV-31": {
+      "doi_tuong": "Ngự kiếm: bay tới, nữ, tám hướng (mẫu một bộ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-31/hien-tai.png",
+        "chu_thich": "đang có: chưa có ngự kiếm, chỉ chạy bộ",
+        "co_goc": [76, 108],
+        "so_khung": 48,
+        "dong_tac": [
+          {
+            "ten": "Nữ, chạy bộ, xuống",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chạy bộ, chéo xuống phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chạy bộ, phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chạy bộ, chéo lên phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chạy bộ, lên",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chạy bộ, chéo lên trái",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chạy bộ, trái",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chạy bộ, chéo xuống trái",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "ngự kiếm",
+          "anh": "NV-31/T.png",
+          "chu_thich": "8 khung mỗi hướng (trái = lật phải): người đổ tới trước, một tay bắt kiếm quyết chỉ đường, một tay thả sau; lưỡi kiếm dập dềnh, tóc và vạt áo bay ra sau, có vệt khí ở đuôi kiếm; mẫu đạo bào + tóc 1",
+          "co_goc": [76, 108],
+          "so_khung": 64,
+          "dong_tac": [
+            {
+              "ten": "Nữ, bay, xuống",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, bay, chéo xuống phải",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, bay, phải",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, bay, chéo lên phải",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, bay, lên",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, bay, chéo lên trái",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, bay, trái",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, bay, chéo xuống trái",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "NV-32": {
+      "doi_tuong": "Ngự kiếm: lơ lửng tại chỗ, nam và nữ (mẫu một bộ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-32/hien-tai.png",
+        "chu_thich": "đang có: chưa có ngự kiếm, chỉ chạy bộ",
+        "co_goc": [76, 108],
+        "so_khung": 60,
+        "dong_tac": [
+          {
+            "ten": "Nam, chạy bộ, xuống",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nam, chạy bộ, phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nam, chạy bộ, lên",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nam, chạy bộ, chéo xuống phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nam, chạy bộ, chéo lên phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chạy bộ, xuống",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chạy bộ, phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chạy bộ, lên",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chạy bộ, chéo xuống phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chạy bộ, chéo lên phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "ngự kiếm",
+          "anh": "NV-32/T.png",
+          "chu_thich": "6 khung mỗi hướng (trái = lật phải): đứng thẳng trên kiếm, một tay bắt quyết trước ngực, một tay chắp sau lưng, nhấp nhô chậm; mẫu đạo bào + tóc 1",
+          "co_goc": [76, 108],
+          "so_khung": 60,
+          "dong_tac": [
+            {
+              "ten": "Nam, lơ lửng tại chỗ, xuống",
+              "khung": 6,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Nam, lơ lửng tại chỗ, phải",
+              "khung": 6,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Nam, lơ lửng tại chỗ, lên",
+              "khung": 6,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Nam, lơ lửng tại chỗ, chéo xuống phải",
+              "khung": 6,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Nam, lơ lửng tại chỗ, chéo lên phải",
+              "khung": 6,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, lơ lửng tại chỗ, xuống",
+              "khung": 6,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, lơ lửng tại chỗ, phải",
+              "khung": 6,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, lơ lửng tại chỗ, lên",
+              "khung": 6,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, lơ lửng tại chỗ, chéo xuống phải",
+              "khung": 6,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, lơ lửng tại chỗ, chéo lên phải",
+              "khung": 6,
+              "ms": 190,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "NV-33": {
+      "doi_tuong": "Ngự kiếm: cất cánh, nam (mẫu một bộ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-33/hien-tai.png",
+        "chu_thich": "đang có: chưa có ngự kiếm, chỉ chạy bộ",
+        "co_goc": [76, 108],
+        "so_khung": 30,
+        "dong_tac": [
+          {
+            "ten": "Nam, chạy bộ, xuống",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nam, chạy bộ, phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nam, chạy bộ, lên",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nam, chạy bộ, chéo xuống phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nam, chạy bộ, chéo lên phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "ngự kiếm",
+          "anh": "NV-33/T.png",
+          "chu_thich": "12 khung mỗi hướng (trái = lật phải): giơ kiếm, phóng kiếm ra; kiếm lớn dần, lượn xuống sát đất; nhún nhảy lên lưỡi kiếm rồi bay lên; mẫu đạo bào + tóc 1",
+          "co_goc": [76, 108],
+          "so_khung": 60,
+          "dong_tac": [
+            {
+              "ten": "Nam, cất cánh, xuống",
+              "khung": 12,
+              "ms": 80,
+              "lap": false
+            },
+            {
+              "ten": "Nam, cất cánh, phải",
+              "khung": 12,
+              "ms": 80,
+              "lap": false
+            },
+            {
+              "ten": "Nam, cất cánh, lên",
+              "khung": 12,
+              "ms": 80,
+              "lap": false
+            },
+            {
+              "ten": "Nam, cất cánh, chéo xuống phải",
+              "khung": 12,
+              "ms": 80,
+              "lap": false
+            },
+            {
+              "ten": "Nam, cất cánh, chéo lên phải",
+              "khung": 12,
+              "ms": 80,
+              "lap": false
+            }
+          ],
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "NV-34": {
+      "doi_tuong": "Ngự kiếm: cất cánh, nữ (mẫu một bộ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-34/hien-tai.png",
+        "chu_thich": "đang có: chưa có ngự kiếm, chỉ chạy bộ",
+        "co_goc": [76, 108],
+        "so_khung": 30,
+        "dong_tac": [
+          {
+            "ten": "Nữ, chạy bộ, xuống",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chạy bộ, phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chạy bộ, lên",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chạy bộ, chéo xuống phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chạy bộ, chéo lên phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "ngự kiếm",
+          "anh": "NV-34/T.png",
+          "chu_thich": "12 khung mỗi hướng (trái = lật phải): giơ kiếm, phóng kiếm ra; kiếm lớn dần, lượn xuống sát đất; nhún nhảy lên lưỡi kiếm rồi bay lên; mẫu đạo bào + tóc 1",
+          "co_goc": [76, 108],
+          "so_khung": 60,
+          "dong_tac": [
+            {
+              "ten": "Nữ, cất cánh, xuống",
+              "khung": 12,
+              "ms": 80,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, cất cánh, phải",
+              "khung": 12,
+              "ms": 80,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, cất cánh, lên",
+              "khung": 12,
+              "ms": 80,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, cất cánh, chéo xuống phải",
+              "khung": 12,
+              "ms": 80,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, cất cánh, chéo lên phải",
+              "khung": 12,
+              "ms": 80,
+              "lap": false
+            }
+          ],
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "NV-35": {
+      "doi_tuong": "Ngự kiếm: đáp xuống, nam (mẫu một bộ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-35/hien-tai.png",
+        "chu_thich": "đang có: chưa có ngự kiếm, chỉ chạy bộ",
+        "co_goc": [76, 108],
+        "so_khung": 30,
+        "dong_tac": [
+          {
+            "ten": "Nam, chạy bộ, xuống",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nam, chạy bộ, phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nam, chạy bộ, lên",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nam, chạy bộ, chéo xuống phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nam, chạy bộ, chéo lên phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "ngự kiếm",
+          "anh": "NV-35/T.png",
+          "chu_thich": "10 khung mỗi hướng (trái = lật phải): ghìm lại, hạ xuống, bước khỏi lưỡi kiếm, khuỵu gối chạm đất; kiếm nhỏ dần bay về tay; mẫu đạo bào + tóc 1",
+          "co_goc": [76, 108],
+          "so_khung": 50,
+          "dong_tac": [
+            {
+              "ten": "Nam, đáp xuống, xuống",
+              "khung": 10,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Nam, đáp xuống, phải",
+              "khung": 10,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Nam, đáp xuống, lên",
+              "khung": 10,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Nam, đáp xuống, chéo xuống phải",
+              "khung": 10,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Nam, đáp xuống, chéo lên phải",
+              "khung": 10,
+              "ms": 75,
+              "lap": false
+            }
+          ],
+          "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "NV-36": {
+      "doi_tuong": "Ngự kiếm: đáp xuống, nữ (mẫu một bộ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-36/hien-tai.png",
+        "chu_thich": "đang có: chưa có ngự kiếm, chỉ chạy bộ",
+        "co_goc": [76, 108],
+        "so_khung": 30,
+        "dong_tac": [
+          {
+            "ten": "Nữ, chạy bộ, xuống",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chạy bộ, phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chạy bộ, lên",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chạy bộ, chéo xuống phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, chạy bộ, chéo lên phải",
+            "khung": 6,
+            "ms": 83,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "ngự kiếm",
+          "anh": "NV-36/T.png",
+          "chu_thich": "10 khung mỗi hướng (trái = lật phải): ghìm lại, hạ xuống, bước khỏi lưỡi kiếm, khuỵu gối chạm đất; kiếm nhỏ dần bay về tay; mẫu đạo bào + tóc 1",
+          "co_goc": [76, 108],
+          "so_khung": 50,
+          "dong_tac": [
+            {
+              "ten": "Nữ, đáp xuống, xuống",
+              "khung": 10,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, đáp xuống, phải",
+              "khung": 10,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, đáp xuống, lên",
+              "khung": 10,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, đáp xuống, chéo xuống phải",
+              "khung": 10,
+              "ms": 75,
+              "lap": false
+            },
+            {
+              "ten": "Nữ, đáp xuống, chéo lên phải",
+              "khung": 10,
+              "ms": 75,
+              "lap": false
+            }
+          ],
+          "ngay": "2027-01-01"
         }
       ]
     },
