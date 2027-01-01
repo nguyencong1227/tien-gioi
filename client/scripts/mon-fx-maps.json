@@ -59,6 +59,10 @@
     "low": 202368,
     "full": 936000
   },
+  "han_giao_linh": {
+    "low": 0,
+    "full": 502720
+  },
   "bi_canh_linh_hu": {
     "low": 140312,
     "full": 438680
