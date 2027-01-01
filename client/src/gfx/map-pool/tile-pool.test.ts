@@ -202,6 +202,17 @@ describe("TilePoolLayer.step: nạp và cuộn", () => {
     expect(b.pool.stats().loaded).toBe(9);
   });
 
+  it("missingInView: đếm mảnh đang nhìn thấy mà chưa nạp (chỗ hở nền)", () => {
+    let t = 0;
+    const { pool } = make(() => (t += 10));
+    const v = view(1 * SIZE, 1 * SIZE); // ngay góc bốn mảnh (0..1, 0..1): nhìn thấy cả bốn
+    expect(pool.missingInView(v)).toBe(4);
+    pool.step(v); // ngân sách cạn sau mảnh đầu
+    expect(pool.missingInView(v)).toBe(3);
+    pool.prefill(v);
+    expect(pool.missingInView(v)).toBe(0);
+  });
+
   it("mảnh đang nhìn thấy được ghi trước mảnh vành", () => {
     let t = 0;
     const { layers, pool } = make(() => (t += 10));

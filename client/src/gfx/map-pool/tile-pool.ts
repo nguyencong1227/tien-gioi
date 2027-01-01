@@ -171,6 +171,26 @@ export class TilePoolLayer {
     return moves.length - done;
   }
 
+  /** Số mảnh đang nhìn thấy mà CHƯA nạp (chỗ hở nền): 0 là đủ. Cho test và script đo. */
+  missingInView(view: { x: number; y: number; width: number; height: number }): number {
+    let n = 0;
+    for (const w of wantedChunks(
+      view.x + view.width / 2,
+      view.y + view.height / 2,
+      this.cols,
+      this.rows,
+      this.tile,
+      this.chunk,
+      this.span,
+    ))
+      if (
+        chunkInView(w, view, this.tile, this.chunk) &&
+        !this.held.some((h) => h && h.cx === w.cx && h.cy === w.cy)
+      )
+        n++;
+    return n;
+  }
+
   /** Nạp hết mảnh cần quanh khung nhìn, tối đa `maxMs` (lúc vào bản đồ, trước khi hiện): không để hở nền ở những khung đầu. Trả số mảnh còn chờ. */
   prefill(view: { x: number; y: number; width: number; height: number }, maxMs = 80): number {
     const t0 = this.now();
