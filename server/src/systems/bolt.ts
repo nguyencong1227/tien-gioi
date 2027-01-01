@@ -89,6 +89,7 @@ export function fireBolt(
   def: MonsterKind,
   angle: number,
   mc?: MonsterCtrl,
+  by?: string,
 ): boolean {
   if (w.bolts.length >= MAX_BOLTS) return false;
   const speed = boltSpeedOf(def);
@@ -110,6 +111,7 @@ export function fireBolt(
   // Màu đạn: `boltElement` (chỉ để tô màu, không đổi `elementMult`) rồi tới `element` của quái, rồi màu trung tính
   w.events.fx({
     kind: "bolt",
+    ...(by !== undefined ? { by } : {}),
     x: m.x,
     y: m.y,
     angle,
@@ -138,6 +140,7 @@ export function rangedStep(
   target: { x: number; y: number },
   d: number,
   stunned: boolean,
+  id?: string,
 ): RangedMove {
   const def = mc.def;
   const range = boltRangeOf(def);
@@ -148,7 +151,7 @@ export function rangedStep(
   }
   m.angle = quantAngle(aim);
   if (!stunned && d <= range && w.now >= mc.nextAttack) {
-    if (fireBolt(w, m, def, aim, mc)) mc.nextAttack = w.now + def.attackCd;
+    if (fireBolt(w, m, def, aim, mc, id)) mc.nextAttack = w.now + def.attackCd;
   }
   if (d < range * BOLT_HOLD_MIN) {
     // Mục tiêu áp sát: lùi ra xa mục tiêu (vẫn bắn)

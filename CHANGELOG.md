@@ -10,6 +10,7 @@
 - **Hình nền Hàn Giao Lĩnh (#3426, bản đồ CHƯA mở cổng nên người chơi chưa vào được):** bộ ô đất, cảnh quan, bảng màu và thời tiết sương muối riêng của vùng hồ băng 192 x 168. Trại Giao tộc (điện, bốn nhà, rào, cổng xương) và đồ cảnh (cầu xương, bia luật, sườn rồng, thuyền vỡ, đàn canh, vách băng ở Hẻm Băng Vọng, tường gãy ở Thuỷ Phủ) cũng đã có hình. NPC và cổng làm ở các lát sau.
 - **Hai chiêu trùm vẽ lại (M, mục 139, 144):** Bạch Sát Hổ Vương vồ ba lần, mỗi lần để lại ba vệt vuốt toạc; biển lửa của Tàn hồn Yêu Hoàng phun ra bầy thú lửa, để lại vết nứt cháy. Thời gian, tầm và vùng trúng không đổi.
 - **Quái và trùm Hàn Giao Lĩnh cử động đủ khung (M, #3434; người chơi CHƯA thấy vì bản đồ chưa mở cổng):** năm quái thường, năm trùm, mỗi loài 39 khung ở bậc Vừa trở lên; bậc Thấp giữ hình ít khung.
+- **Máy cấu hình thấp thấy đúng con vật ở năm bản đồ yêu tộc (I, #3720):** 41 loài từng mượn hình con khác ở mức đồ hoạ Thấp (Kim Cương Viên hiện thành hổ...) nay có hình riêng; mức Vừa và Cao không đổi.
 
 ## [0.7.7] — 02/01/2027
 
