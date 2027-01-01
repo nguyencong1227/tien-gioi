@@ -30,8 +30,14 @@ const LACH: readonly (readonly Diem[])[] = [
   [[120, 166], [122, 154], [116, 145]],
   [[146, 164], [144, 152], [150, 144]],
 ]; // prettier-ignore
+/** Suối Ghềnh Sương: từ chân thác ở vách bắc, cắt đường qua một quãng lội, xuống hồ rừng đước. */
+const SUOI: readonly (readonly Diem[])[] = [
+  [[169, 12], [168, 17], [166, 22], [170, 28], [177, 34], [180, 42], [178, 50], [177, 55]],
+]; // prettier-ignore
 /** Rừng đước ngập: vũng nông xen gò. */
 const VUNG: readonly (readonly [Diem, number, number])[] = [
+  // vũng chân thác
+  [[169, 13.5], 6, 3],
   // nối các hồ cũ bị cắt ở rìa đông
   [[128, 53], 5, 6.5],
   [[128, 105], 5.5, 5],
@@ -64,7 +70,8 @@ function o(x: number, y: number): T {
   const [a, b] = [x + 0.5, y + 0.5];
   const duong = toiDuong(a, b, DUONG);
   const bien = toiDuong(a + l, b + l, BIEN) + n;
-  const lach = toiDuong(a + l, b + l, LACH) + n * 0.5;
+  const lach =
+    Math.min(toiDuong(a + l, b + l, LACH), toiDuong(a + l * 0.5, b + l * 0.5, SUOI)) + n * 0.5;
   const vung = hop(a, b, VUNG) + nhieu(x, y, 5, 92) * 0.2;
   if (duong < 1.35) return vung < 1.06 || lach < 2.2 ? T.Stone : T.Dirt;
   if (bien < 8 || lach < 1.5) return T.Water;

@@ -84,7 +84,7 @@ function dung(
     get: (id) => {
       if (!st.ready || chuaVe.has(id) || !MAN.sheets[id]) return undefined;
       alive.add(`ct-${id}`);
-      return { id, key: `ct-${id}`, info: MAN.sheets[id]! };
+      return { id, key: `ct-${id}`, info: MAN.sheets[id]!, phong: (over.tier ?? "high") === "low" ? 2 : 1 }; // prettier-ignore
     },
     pin: (id, ms) => void pinned.push([id, ms]),
     requestAbility: (b, c, _p, h) => {
@@ -283,8 +283,18 @@ describe("CtLayer: tải sẵn tờ của trùm", () => {
     expect(h.prefetched).toHaveLength(4);
   });
 
-  it("bậc Thấp / giảm chuyển động: không tải sẵn", () => {
-    for (const over of [{ tier: "low" as const }, { reduced: true }]) {
+  it("bậc Thấp: tờ thu nhỏ hai lần được phóng lại hai lần, tầm trên màn hình như bậc Cao", () => {
+    const [cao, thap] = (["high", "low"] as const).map((tier) => {
+      const h = dung({ tier });
+      h.layer.onCast(cast("mang", "quat_duoi"));
+      h.layer.update(1000);
+      return h.sprites[0]!;
+    });
+    expect([thap!.scale, thap!.scaleY]).toEqual([cao!.scale * 2, cao!.scaleY * 2]);
+  });
+
+  it("giảm chuyển động: không tải sẵn", () => {
+    for (const over of [{ reduced: true }]) {
       const h = dung(over);
       h.layer.prefetch("mang");
       expect(h.prefetched).toEqual([]);
@@ -501,7 +511,7 @@ describe("CtLayer: rơi tại chỗ / vũng / dịch chuyển cần tâm của `
     expect(h.sprites).toHaveLength(1);
   });
 
-  it("vũng (có đoạn lặp): kéo dài `ttlMs`, bậc Thấp không có", () => {
+  it("vũng (có đoạn lặp): kéo dài `ttlMs`, bậc Thấp cũng xin tờ", () => {
     const h = dung();
     const ab = abil("mang", "phun_doc");
     h.layer.onCast(cast("mang", "phun_doc"));
@@ -517,7 +527,7 @@ describe("CtLayer: rơi tại chỗ / vũng / dịch chuyển cần tâm của `
     expect(s.visible).toBe(false);
     const low = dung({ tier: "low" });
     low.layer.onCast(cast("mang", "phun_doc"));
-    expect(low.asked).toEqual([]);
+    expect(low.asked).toEqual(["mang/phun_doc"]);
   });
 });
 
@@ -586,8 +596,8 @@ describe("CtLayer: bám thân (lao), tờ về muộn, mất texture, hạn ch�
     expect(late.layer.stats().dropped).toBe(1);
   });
 
-  it("giảm chuyển động hoặc bậc Thấp: không xin tải, không dựng; chiêu / trùm lạ: bỏ qua, không ném", () => {
-    for (const over of [{ reduced: true }, { tier: "low" as const }]) {
+  it("giảm chuyển động: không xin tải, không dựng; chiêu / trùm lạ: bỏ qua, không ném", () => {
+    for (const over of [{ reduced: true }]) {
       const h = dung(over);
       h.layer.onCast(cast("mang", "quat_duoi"));
       h.layer.update(1000);

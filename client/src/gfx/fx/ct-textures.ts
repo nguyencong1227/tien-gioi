@@ -1,6 +1,6 @@
 /**
  * Nối kho tờ CT (`ct-store.ts`) với bộ nhớ ảnh của cảnh (#2987, hạ tầng CT): tải `manifest.json` LƯỜI (lúc có chiêu trùm đầu tiên cần), nạp từng tờ thành texture có khung `0..frames-1` (tái dùng `HuStore`: LRU theo
- * bậc, ưu tiên, ghim), gỡ texture khi kho bỏ tờ, `clear` khi đổi cảnh. KHÔNG hạ nửa độ phân giải (bậc Thấp không nạp tờ nào: `CT_STORE_CAP_BY_TIER.low` = 0). Mọi việc chạm Phaser / mạng đi qua `HuTextureIo` (bản thật
+ * bậc, ưu tiên, ghim), gỡ texture khi kho bỏ tờ, `clear` khi đổi cảnh. Bậc Thấp nạp bản rút gọn (`ctRutGon`: thu nhỏ, vài khung), các bậc khác nguyên độ phân giải. Mọi việc chạm Phaser / mạng đi qua `HuTextureIo` (bản thật
  * `createHuTextureIo` ở `hu-io.ts`, dùng chung) nên test được bằng đối tượng giả.
  *
  * Khác kho TR: yêu cầu nạp theo SỰ KIỆN (một lần mỗi chiêu, `bossCast` báo trước tới lúc đòn nổ >= vài trăm ms) chứ không mỗi khung, nên KHÔNG cần luật chống nạp xoay vòng của TR: kho đầy thì tờ ưu tiên thấp / dùng
@@ -12,6 +12,7 @@ import {
   CT_ID_RE,
   CT_MANIFEST_URL,
   CT_STORE_CAP_BY_TIER,
+  ctRutGon,
   ctSheetUrl,
   parseCtManifest,
   type CtManifest,
@@ -24,6 +25,8 @@ export interface CtTex {
   id: string;
   key: string;
   info: CtSheetInfo;
+  /** Tờ đã thu nhỏ bao nhiêu lần (bậc Thấp 2 hoặc 3): lúc vẽ phóng lại chừng ấy. */
+  phong: number;
 }
 
 export interface CtTexturesOptions {
@@ -52,8 +55,11 @@ export class CtTextures {
   private manifestFailedAt = -Infinity;
   private readonly store: HuStore<CtTex>;
   private waiting: Waiting[] = [];
+  /** Đang giữ tờ rút gọn (bậc Thấp) hay tờ nguyên */
+  private rut: boolean;
 
   constructor(private readonly o: CtTexturesOptions) {
+    this.rut = o.tier() === "low";
     this.store = new HuStore<CtTex>({
       capacity: () => CT_STORE_CAP_BY_TIER[o.tier()],
       now: o.now,
@@ -72,9 +78,9 @@ export class CtTextures {
     return this.manifest?.byKey.get(`${boss}/${chieu}`);
   }
 
-  /** Tờ đã nạp (tính là vừa dùng) hoặc `undefined` (chưa có / bậc Thấp / lỗi: gọi `request`, tạm giữ hình cũ). */
+  /** Tờ đã nạp (tính là vừa dùng) hoặc `undefined` (chưa có / lỗi: gọi `request`, tạm giữ hình cũ). */
   get(id: string): CtTex | undefined {
-    this.store.tick();
+    this.syncTier();
     if (!CT_ID_RE.test(id)) return undefined;
     return this.store.get(id);
   }
@@ -84,14 +90,14 @@ export class CtTextures {
     if (CT_ID_RE.test(id)) this.store.pin(id, ms);
   }
 
-  /** Xin nạp tờ của chiêu `chieu` của trùm `boss` (lúc `bossCast` tới: ưu tiên cao). Bậc Thấp (trần 0) và chiêu chưa có hình thì bỏ qua; manifest chưa về thì nhớ lời xin. `huong`: chiêu có tờ phụ lên / xuống thì xin tờ đó thay tờ gốc. */
+  /** Xin nạp tờ của chiêu `chieu` của trùm `boss` (lúc `bossCast` tới: ưu tiên cao). Chiêu chưa có hình thì bỏ qua; manifest chưa về thì nhớ lời xin. `huong`: chiêu có tờ phụ lên / xuống thì xin tờ đó thay tờ gốc. */
   requestAbility(
     boss: string,
     chieu: string,
     prio: number = HU_PRIO_OWN,
     huong?: "len" | "xuong",
   ): void {
-    if (CT_STORE_CAP_BY_TIER[this.o.tier()] <= 0) return;
+    this.syncTier();
     if (!this.manifest) {
       this.waiting.push({ kind: "ability", boss, chieu, prio, huong });
       this.loadManifest();
@@ -104,7 +110,7 @@ export class CtTextures {
 
   /** Tải SẴN các tờ của trùm `boss` (lúc trùm vào tầm nhìn): ưu tiên thấp nhất, chỉ tới hết chỗ trống của kho (không đuổi tờ nào). */
   prefetchBoss(boss: string, prio: number = HU_PRIO_PREFETCH): void {
-    if (CT_STORE_CAP_BY_TIER[this.o.tier()] <= 0) return;
+    this.syncTier();
     if (!this.manifest) {
       this.waiting.push({ kind: "boss", boss, prio });
       this.loadManifest();
@@ -112,19 +118,21 @@ export class CtTextures {
     }
     // Chỉ xin tới hết CHỖ TRỐNG (trần - đang giữ / đang nạp / đang chờ): cùng ưu tiên thì `HuStore` cho tờ mới chen chỗ tờ cũ, nên xin dư sẽ nạp rồi gỡ nhau vô ích (tốn băng thông + giải mã)
     const cap = CT_STORE_CAP_BY_TIER[this.o.tier()];
-    const st = this.store.stats();
-    let used = st.resident + st.loading + st.queued;
     for (const id of this.manifest.byBoss.get(boss) ?? []) {
       if (this.store.has(id)) continue;
-      if (used >= cap) break;
+      const st = this.store.stats(); // đọc lại mỗi lượt: tờ đang nạp xin lại không chiếm thêm chỗ
+      if (st.resident + st.loading + st.queued >= cap) break;
       this.store.request(id, prio);
-      used++;
     }
   }
 
-  /** Đổi bậc: gỡ phần dư theo trần mới (về Thấp thì gỡ hết, hình cũ quay lại). Gọi ở `onQualityChange` (bậc Thấp không có đường nào khác chạm kho). */
+  /** Đổi bậc: vào / ra bậc Thấp thì bỏ hết (cỡ tờ khác nhau, nạp lại theo nhu cầu), còn lại chỉ gỡ phần dư theo trần mới. Gọi ở `onQualityChange`. */
   syncTier(): void {
-    this.store.tick();
+    const rut = this.o.tier() === "low";
+    if (rut !== this.rut) {
+      this.rut = rut;
+      this.store.clear();
+    } else this.store.tick();
   }
 
   clear(): void {
@@ -169,7 +177,16 @@ export class CtTextures {
     const url = ctSheetUrl(id);
     if (!info || !url) throw new Error(`không có tờ CT ${id}`);
     const key = ctTextureKey(id, ++loadSeq);
-    await this.o.io.addSheet({ url, key, info, half: false, frameW: info.w, frameH: info.h });
-    return { id, key, info };
+    const rut = this.rut ? ctRutGon(info) : undefined;
+    await this.o.io.addSheet({
+      url,
+      key,
+      info,
+      half: false,
+      frameW: info.w,
+      frameH: info.h,
+      ...(rut ? { rut } : {}),
+    });
+    return { id, key, info, phong: rut?.he ?? 1 };
   }
 }
