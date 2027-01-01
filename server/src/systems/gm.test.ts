@@ -13,12 +13,15 @@ import {
   npcsOfMap,
   MONSTER_BY_ID,
   REALMS,
+  bossDefOf,
   expToNext,
   getMap,
 } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
-import { hurtPlayer, hurtPlayerDot } from "./combat";
-import { gmHandle } from "./gm";
+import { bossCanTarget } from "./boss";
+import { dealMonsterDamage, hurtPlayer, hurtPlayerDot } from "./combat";
+import { GM_SPAWN_LIVE_MAX, GM_SPAWN_TTL_MS, gmHandle } from "./gm";
+import { tickMonsters } from "./monsters";
 import { supported } from "./ky-ngo";
 import { placeMonster } from "./monster-place";
 import { addPlayer, makeWorld } from "./test-helpers";
@@ -228,5 +231,93 @@ describe("lệnh GM đổi nhân vật", () => {
       await run(cmd);
     expect([c.coin, p.realm, c.gmGod]).toEqual([coin, 1, undefined]);
     expect(sent).toEqual([]);
+  });
+});
+
+describe("/gm spawn", () => {
+  function field() {
+    const s = setup();
+    const map = s.w.map;
+    // chỗ thoáng ngoài khu an toàn
+    s.p.x = 2100;
+    s.p.y = 1300;
+    expect(map.inSafe(s.p.x, s.p.y, 20)).toBe(false);
+    const other = addPlayer(s.w, "ng", 1, 0).p;
+    other.x = s.p.x + 20;
+    other.y = s.p.y;
+    const mine = () => [...s.w.mctrl.entries()].filter(([, m]) => m.gmUntil !== undefined);
+    return { ...s, other, mine };
+  }
+
+  it("gọi quái cạnh GM: chỉ nhắm GM, người khác đánh không được, không chiếm chỗ quái thường", async () => {
+    const { w, p, other, run, mine } = field();
+    await run({ op: "spawn", monsterId: "lang", count: 3 });
+    expect(mine()).toHaveLength(3);
+    const [id, mc] = mine()[0]!;
+    const m = w.state.monsters.get(id)!;
+    expect(mc.only).toBe("gm");
+    // người thường đứng sát hơn GM vẫn không bị nhắm
+    other.x = m.x;
+    other.y = m.y;
+    tickMonsters(w, 0.05);
+    expect(mc.target).toBe("gm");
+    const hp = m.hp;
+    dealMonsterDamage(w, id, m, "ng", 10, false);
+    expect(m.hp).toBe(hp);
+    dealMonsterDamage(w, id, m, "gm", 10, false);
+    expect(m.hp).toBeLessThan(hp);
+    expect(p.hp).toBeGreaterThan(0);
+  });
+
+  it("tự tan khi hết hạn và khi GM rời phòng", async () => {
+    const { w, run, mine } = field();
+    await run({ op: "spawn", monsterId: "lang", count: 2 });
+    w.now += GM_SPAWN_TTL_MS;
+    tickMonsters(w, 0.05);
+    expect(mine()).toHaveLength(0);
+    await run({ op: "spawn", monsterId: "lang", count: 2 });
+    w.state.players.delete("gm");
+    tickMonsters(w, 0.05);
+    expect(mine()).toHaveLength(0);
+    expect(w.state.monsters.size).toBe(0);
+  });
+
+  it("trần số con còn sống; mã lạ và khu an toàn bị từ chối, không đánh dấu nhân vật", async () => {
+    const { w, p, c, run, last, mine } = field();
+    await run({ op: "spawn", monsterId: "khong_co", count: 1 });
+    expect(last().ok).toBe(false);
+    p.x = w.map.townPx.x;
+    p.y = w.map.townPx.y;
+    await run({ op: "spawn", monsterId: "lang", count: 1 });
+    expect(last().ok).toBe(false);
+    expect(mine()).toHaveLength(0);
+    expect(c.save.gmUsed).toBeUndefined();
+    p.x = 2100;
+    p.y = 1300;
+    for (let i = 0; i < 5; i++) await run({ op: "spawn", monsterId: "lang", count: 5 });
+    expect(mine()).toHaveLength(GM_SPAWN_LIVE_MAX);
+    expect(last().ok).toBe(false);
+  });
+
+  it("trùm GM gọi: đòn vùng không trúng người khác", async () => {
+    const { w, p, other, run, mine } = field();
+    const boss = MONSTERS.find((d) => d.boss && bossDefOf(d.id))!;
+    w.bossMoves = true;
+    await run({ op: "spawn", monsterId: boss.id, count: 1 });
+    const [id, mc] = mine()[0]!;
+    const m = w.state.monsters.get(id)!;
+    expect(mc.boss).toBeDefined();
+    p.x = other.x = m.x + 60;
+    p.y = other.y = m.y;
+    expect(bossCanTarget(w, "ng", other, mc.only)).toBe(false);
+    p.maxHp = p.hp = other.maxHp = other.hp = 1_000_000;
+    for (let i = 0; i < 600; i++) {
+      w.now += 50;
+      p.x = other.x = m.x + 60;
+      p.y = other.y = m.y;
+      tickMonsters(w, 0.05);
+    }
+    expect(p.hp).toBeLessThan(1_000_000);
+    expect(other.hp).toBe(1_000_000);
   });
 });
