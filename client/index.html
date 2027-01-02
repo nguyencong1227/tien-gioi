@@ -43,6 +43,7 @@
     <link rel="stylesheet" href="/src/sheet.css" />
     <link rel="stylesheet" href="/src/text-scale.css" />
     <link rel="stylesheet" href="/src/gd-tulam.css" />
+    <link rel="stylesheet" href="/src/hud-cung.css" />
   </head>
   <body>
     <!-- Biểu tượng nút HUD / hành động: vẽ bằng SVG (thay chữ Hán, QUYET_DINH_M3 mục 12). Dùng <use href="#i-...">; màu / nét do CSS (.ico svg). -->
@@ -792,7 +793,8 @@
             aria-controls="quest-tracker-list"
             title="Thu gọn / mở bảng nhiệm vụ"
           >
-            <b>Nhiệm vụ<span id="qt-count"></span></b>
+            <canvas id="qt-hinh" width="64" height="64" aria-hidden="true" hidden></canvas>
+            <b>Nhiệm vụ<span id="qt-count"></span><span id="qt-tien-do"></span></b>
             <span class="qt-caret" aria-hidden="true">▾</span>
           </button>
           <small id="qt-hint" class="qt-hint" hidden
