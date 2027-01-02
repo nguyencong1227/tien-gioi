@@ -255,6 +255,7 @@ import {
 } from "../gfx/scale";
 import { readHudBoxes } from "../hud-boxes";
 import { dimPanelsOver } from "../hud-mo";
+import { clearReach, coveredByHud, NAV_REACH } from "../nhan-nhiem-vu";
 import Phaser from "phaser";
 import type { Room } from "colyseus.js";
 import {
@@ -551,6 +552,7 @@ import { FLY_LIFT_PX, FlightClient, predictStep } from "../flight-client";
 import { absorbJump, decayCorr } from "../move-smooth";
 import { IME_HINT_TEXT, ImeSniffer } from "../ime-hint";
 import { isTypingElement, isReducedMotion } from "../a11y";
+import { describeStep } from "../ui-quest-tracker";
 import { perfFrameMs, perfPercentile } from "../perf-frame";
 import {
   markMonAttack,
@@ -1482,9 +1484,8 @@ export class WorldScene extends Phaser.Scene {
           }
         }
       },
-      onTrackQuest: () => {
-        // Tracker được cập nhật tự động trong update()
-      },
+      onTrackQuest: (id) => this.showQuestNav(id),
+      drawQuestAim: (canvas, art) => this.drawQuestAim(canvas, art),
       onPartyLeave: () => !this.isReconnecting && this.room.send("partyLeave"),
       onPartyKick: (name) => !this.isReconnecting && this.room.send("partyKick", { name }),
       onPartyInvite: (name) => !this.isReconnecting && this.room.send("partyInvite", { name }),
@@ -5756,6 +5757,68 @@ export class WorldScene extends Phaser.Scene {
     return null;
   }
 
+  /** Người chơi chạm "chỉ đường": mũi tên hiện ngay và nảy một nhịp; không có mũi tên thì nói vì sao. Nhân vật không tự đi (mục 152). */
+  private showQuestNav(questId: string | null) {
+    if (!questId) return;
+    this.syncQuestNav();
+    if (this.navArrow.visible) {
+      if (isReducedMotion()) return;
+      this.tweens.killTweensOf(this.navArrow);
+      this.navArrow.setScale(1);
+      this.tweens.add({ targets: this.navArrow, scale: 1.7, duration: 160, yoyo: true, repeat: 1 });
+      return;
+    }
+    const def = questDefAny(questId);
+    const prog = ui.getQuestLog().active.find((a) => a.id === questId);
+    if (!def || !prog) return;
+    const text = this.resolveQuestTarget(questId)
+      ? "Mục tiêu ở ngay gần đây"
+      : describeStep(def, prog, ui.getQuestContext()).text;
+    ui.toast({ text, tone: "info" });
+  }
+
+  /** Mũi tên cách người bao xa: 44 px, gần hơn khi chỗ đó nằm dưới nút / bảng (chỉ bố cục nút điện thoại mới sát người tới vậy). */
+  private navReach(angle: number): number {
+    if (!document.documentElement.classList.contains("hud-cung")) return NAV_REACH[0];
+    const cam = this.cameras.main;
+    const view = cam.worldView;
+    return clearReach(NAV_REACH, (reach) => {
+      const p = toCssPoint(
+        (this.predX + Math.cos(angle) * reach - view.x) * cam.zoom,
+        (this.predY - 8 + Math.sin(angle) * reach - view.y) * cam.zoom,
+        this.scale.displayScale,
+      );
+      return coveredByHud(document, p.x, p.y);
+    });
+  }
+
+  /** Hình mục tiêu cho nhãn Nhiệm vụ, lấy từ texture đang có (không tải thêm). */
+  private drawQuestAim(canvas: HTMLCanvasElement, art: { kind: string; id: string }): boolean {
+    const key =
+      art.kind === "npc"
+        ? npcTextureKey(art.id, (k) => this.textures.exists(k))
+        : `${art.kind}-${art.id}`;
+    const ctx = canvas.getContext("2d");
+    if (!ctx || !this.textures.exists(key)) return false;
+    const f = this.textures.getFrame(key);
+    const k = Math.min(canvas.width / f.cutWidth, canvas.height / f.cutHeight);
+    const w = f.cutWidth * k;
+    const h = f.cutHeight * k;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(
+      f.source.image as CanvasImageSource,
+      f.cutX,
+      f.cutY,
+      f.cutWidth,
+      f.cutHeight,
+      (canvas.width - w) / 2,
+      (canvas.height - h) / 2,
+      w,
+      h,
+    );
+    return true;
+  }
+
   private syncQuestNav() {
     const trackId = ui.getTrackingQuestId();
     if (!trackId) {
@@ -5779,9 +5842,10 @@ export class WorldScene extends Phaser.Scene {
     }
 
     const angle = Math.atan2(dy, dx);
+    const reach = this.navReach(angle);
     this.navArrow.setPosition(
-      this.predX + Math.cos(angle) * 44,
-      this.predY - 8 + Math.sin(angle) * 44,
+      this.predX + Math.cos(angle) * reach,
+      this.predY - 8 + Math.sin(angle) * reach,
     );
     this.navArrow.setRotation(angle);
     this.navArrow.setVisible(true);

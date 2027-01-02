@@ -337,3 +337,33 @@ html.hud-cung[data-orient="landscape"] #ui #chat.collapsed.idle:not(.typing) #ch
 html.hud-cung[data-orient="landscape"] #ui .chat-toggle {
   min-height: 44px;
 }
+
+/* --- nhãn Nhiệm vụ (#3884): bảng thu gọn mà đang có nhiệm vụ thì hiện hình mục tiêu + tiến độ --- */
+#qt-hinh,
+#qt-tien-do {
+  display: none;
+}
+html.hud-cung #quest-tracker.collapsed.co-dich #qt-hinh:not([hidden]) {
+  display: block;
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+html.hud-cung #quest-tracker.collapsed.co-dich #qt-tien-do {
+  display: block;
+  color: var(--paper);
+  font-size: var(--fs-12);
+}
+html.hud-cung #quest-tracker.collapsed.co-dich :is(#qt-count, .qt-caret) {
+  display: none;
+}
+html.hud-cung #quest-tracker.collapsed.co-dich .qt-head {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+html.hud-cung #quest-tracker.collapsed.co-dich .qt-head:active {
+  filter: brightness(1.35);
+  transform: translateY(1px);
+}

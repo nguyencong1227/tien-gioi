@@ -207,6 +207,7 @@ import { avatarLayersOn } from "./gfx/avatar/avatar-flag";
 import { transitionMs, waitOrSkip } from "./gfx/scene-transition";
 import { getDisplay, onDisplayChange } from "./gfx/display";
 import { placeBreak } from "./hud-cung";
+import { bindTapHold, renderQuestLabel, type DrawAim } from "./nhan-nhiem-vu";
 import { optionTag, skipHintText, skipTitleText } from "./dialog-opt";
 import { partyInviteState } from "./party-invite";
 import {
@@ -329,6 +330,8 @@ export interface UiCallbacks {
   /** Esc khi không còn gì để đóng: bỏ chọn mục tiêu; trả true nếu đã bỏ (#463) */
   onClearTarget?: () => boolean;
   onTrackQuest?: (questId: string | null) => void;
+  /** Vẽ hình mục tiêu nhiệm vụ cho nhãn trên màn chơi (#3884) */
+  drawQuestAim?: DrawAim;
   onPartyLeave?: () => void;
   onPartyKick?: (name: string) => void;
   onPartyInvite?: (name: string) => void;
@@ -1303,6 +1306,15 @@ function bumpChat() {
 function setupQuestTrackerToggle(bindTap: (id: string, fn: () => void) => void) {
   const tracker = $("quest-tracker");
   const btn = $("qt-toggle");
+  bindTapHold(
+    btn,
+    () =>
+      document.documentElement.classList.contains("hud-cung") &&
+      tracker.classList.contains("collapsed") &&
+      tracker.classList.contains("co-dich"),
+    () => callbacks?.onTrackQuest?.(trackingQuestId),
+    () => ui.toggleQuestModal(true),
+  );
   setupPanelPref(
     {
       key: TRACKER_PREF_KEY,
@@ -1327,6 +1339,12 @@ function renderQuestTracker() {
       callbacks?.onTrackQuest?.(id);
     },
   });
+  renderQuestLabel(
+    document,
+    questLog.active.find((a) => a.id === trackingQuestId),
+    getCtx(),
+    callbacks?.drawQuestAim,
+  );
   // Hướng dẫn trong game (QUYET_DINH_M3 mục 129, bước 3): làm nổi nút Đả tọa khi ĐANG THEO DÕI nhiệm vụ Tĩnh tọa dưỡng khí ở bước đả tọa.
   // Gate theo `sitGuidanceLatch`: đã ngồi xong (kể cả kiếp trước trong cùng phiên) thì KHÔNG làm nổi nữa — không lặp khi sang kiếp mới (điểm 2).
   // "Tắt được" (điểm 3): bỏ theo dõi nhiệm vụ này (`trackingQuestId` đổi) là tắt nhấp nháy — chỉ hiện khi người chơi đang theo dõi tinh_toa.
