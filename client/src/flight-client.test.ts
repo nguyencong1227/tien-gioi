@@ -10,7 +10,8 @@ import {
   TILE,
   flySpeed,
 } from "@tien-gioi/shared";
-import { FLY_BLOCKED_TEXT, FlightClient, predictStep } from "./flight-client";
+import { FlightClient, predictStep } from "./flight-client";
+import { FLY_BUSY_TEXT } from "@tien-gioi/shared";
 
 const W = 40;
 const H = 30;
@@ -69,15 +70,15 @@ describe("chặn hành động khi ngự kiếm", () => {
   it("dưới đất thì làm được; đang bay thì chặn, lời nhắc không dồn", () => {
     const f = new FlightClient();
     expect(f.refusal(false, 10_000)).toBeNull();
-    expect(f.refusal(true, 10_000)).toBe(FLY_BLOCKED_TEXT);
+    expect(f.refusal(true, 10_000)).toBe(FLY_BUSY_TEXT);
     expect(f.refusal(true, 10_100)).toBe("");
-    expect(f.refusal(true, 11_500)).toBe(FLY_BLOCKED_TEXT);
+    expect(f.refusal(true, 11_500)).toBe(FLY_BUSY_TEXT);
   });
 
   it("đang vận cất cánh / khựng đáp cũng chặn", () => {
     const f = new FlightClient();
     f.onNotice({ kind: "takeoff", ms: FLY_TAKEOFF_MS }, 1000);
-    expect(f.refusal(false, 1001)).toBe(FLY_BLOCKED_TEXT);
+    expect(f.refusal(false, 1001)).toBe(FLY_BUSY_TEXT);
     expect(f.refusal(false, 1000 + FLY_TAKEOFF_MS)).toBeNull();
   });
 

@@ -1,6 +1,7 @@
 // Ngự kiếm phía máy chủ: cất, đáp, di chuyển, khoá hành động (mục 138.2, 140).
 import { describe, expect, it } from "vitest";
 import {
+  FLY_BUSY_TEXT,
   FLY_LAND_MS,
   FLY_TAKEOFF_MS,
   MAPS,
@@ -474,12 +475,25 @@ describe("ngự kiếm: tin bị bỏ thì có lời nhắc", () => {
     p.fly = true;
     expect(flightGate(w, "a", "buy")).toBe(true);
     expect(flightGate(w, "a", "sell")).toBe(true);
-    expect(said).toEqual(["Đang ngự kiếm, đáp xuống đã."]);
+    expect(said).toEqual([FLY_BUSY_TEXT]);
     w.now += 1500;
     expect(flightGate(w, "a", "craft")).toBe(true);
     expect(said).toHaveLength(2);
     expect(flightGate(w, "a", "chat")).toBe(false);
     expect(said).toHaveLength(2);
+  });
+
+  it.each([
+    ["đang vận cất cánh", "flyAt"],
+    ["đang khựng sau khi đáp", "flyLandUntil"],
+  ] as const)("%s (chân còn ở đất): vẫn bỏ tin và nhắc cùng câu", (_n, field) => {
+    const { w, p, c } = setup();
+    const said: string[] = [];
+    w.events.toast = (_sid, t) => void said.push(t.text);
+    p.fly = false;
+    c[field] = w.now + 400;
+    expect(flightGate(w, "a", "buy")).toBe(true);
+    expect(said).toEqual([FLY_BUSY_TEXT]);
   });
 
   it("dưới đất thì không nhắc", () => {
