@@ -556,6 +556,11 @@ try {
     const early = await shown(1500);
     await evalJs("delete window.__scene.isInCombat; 1");
     check(!early && (await shown()), "đang đánh thì chưa hỏi, đánh xong mới hỏi");
+    await evalJs("window.__slotMsgs.length = 0; window.__scene.recordCombat(); 1");
+    check(
+      (await gone()) && (await slotMsgs()).length === 0,
+      "bị đánh lúc hộp đang mở: hộp tự đóng, không gửi gì",
+    );
   }
 
   // ---------------------------------------------------------------- 2 chiêu: ô 4, 5 khoá

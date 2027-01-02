@@ -7,3 +7,5 @@
 export * as daoTheMoi from "./panels/dao-the-moi";
 export * as tuiMoi from "./panels/tui-moi";
 export * as menuMoi from "./panels/menu-moi";
+// Thẻ mặc nhanh ở màn chơi (#3884): KHÔNG phụ thuộc cờ `?menu=moi`, nạp khi túi vừa thêm trang bị; ở đây vì dùng chung `equip-better`
+export * as macNhanh from "./panels/mac-nhanh";
