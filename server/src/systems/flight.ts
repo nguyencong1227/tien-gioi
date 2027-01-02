@@ -1,6 +1,7 @@
 // Ngự kiếm phía máy chủ (mục 138.2, 140; `docs/THIET_KE_NGU_KIEM.md`): cất, đáp, chặn hành động khi đang bay. Di chuyển ở `movement.ts`, luật chung ở `shared/flight.ts`.
 import {
   DUEL_MSG,
+  FLY_BUSY_TEXT,
   FLY_COMBAT_LOCK_MS,
   FLY_LAND_MS,
   FLY_MIN_REALM,
@@ -71,7 +72,7 @@ export function flightGate(w: World, sid: string, type: string): boolean {
     // bảng mở sẵn lúc cất cánh (cửa hàng, chế tạo, nhiệm vụ...) vẫn gửi được: báo lý do, không im lặng
     if (w.now >= (c.flyWarnAt ?? 0)) {
       c.flyWarnAt = w.now + 1500;
-      say(w, sid, "Đang ngự kiếm, đáp xuống đã.");
+      say(w, sid, FLY_BUSY_TEXT);
     }
     return true;
   }

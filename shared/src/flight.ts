@@ -10,6 +10,8 @@ export const FLY_SPEED_CAP = 440;
 export const FLY_TAKEOFF_MS = 1000;
 /** Khựng sau khi đáp: đứng yên. */
 export const FLY_LAND_MS = 400;
+/** Lời nhắc khi làm việc dưới đất lúc còn vướng ngự kiếm (đang vận, đang bay, đang khựng sau khi đáp): client và máy chủ nói cùng một câu. */
+export const FLY_BUSY_TEXT = "Chưa làm được khi đang ngự kiếm hoặc vừa đáp.";
 /** Bị đánh hoặc vừa ra đòn trong quãng này thì không cất cánh được. */
 export const FLY_COMBAT_LOCK_MS = 5000;
 /** Số bước input dồn tối đa được chạy khi đang bay (đi bộ: nhiều hơn), để gửi dồn không nhảy qua vùng cấm. */
