@@ -135,6 +135,33 @@ describe("lớp ngoài biên", () => {
     expect(t.depth).toBeLessThan(-6);
   });
 
+  it("vật rộng hai ô sát mép đông và mép tây đều soi ra ngoài, liền với vật gốc", () => {
+    const rong = (x: number) => ({ ...cay(0, 8), x: x * TILE });
+    const dong = dung([rong(W - 1)], khung(W * TILE - 500, 0)).thay();
+    expect(dong.map((t) => t.x)).toEqual([W * TILE]);
+    expect(
+      dung([rong(1)], khung(-300, 0))
+        .thay()
+        .map((t) => t.x),
+    ).toEqual([0]);
+  });
+
+  it("đường vẽ cũ: ô nền ngoài biên giữ nguyên màu, ô trang trí mới nhuộm xỉn", () => {
+    const { scene, made } = gia();
+    const lop = (key: string): any => ({
+      getTileAt: () => ({
+        index: 0,
+        flipX: false,
+        tileset: { image: { key, has: () => true }, tileWidth: TILE, tileHeight: TILE },
+      }),
+    });
+    const nb = new NgoaiBien(scene, map, 0xffffff);
+    nb.step(khung(-300, 64), { trees: [], ground: lop("nen"), decor: lop("do") }, "");
+    const mau = (k: string) => [...new Set(made.filter((o) => o.key === k).map((o) => o.tint))];
+    expect(mau("nen")).toEqual([0xffffff]);
+    expect(mau("do")).toEqual([OUT_TINT]);
+  });
+
   it("dưới mép nam: cây thấp vẫn mọc, cây cao lấn vào trong bản đồ thì bỏ", () => {
     const v = khung(200, H * TILE - 300);
     expect(
