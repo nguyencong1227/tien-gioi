@@ -1355,7 +1355,7 @@ describe("tóc dưới mũ (#2830): mũ phủ đỉnh đầu giấu búi / quai 
     const a = anchorsOf(size);
     const T = a.headTile;
     const [hx, hy] = a.frames.get("down")!.get("idle")![0]!.head;
-    /** Số điểm tóc ở ba hàng dưới hàng cắt, ngoài bề ngang đầu. */
+    /** Số điểm tóc ở ba hàng dưới hàng cắt, ngoài bề ngang tóc ôm đầu (14 điểm). */
     const ria = (ma: number, mu: boolean) => {
       const im = tocCua(ma);
       const hat = { w: T.w, h: T.h * 3, data: new Uint8ClampedArray(T.w * T.h * 12) };
@@ -1364,13 +1364,13 @@ describe("tóc dưới mũ (#2830): mũ phủ đỉnh đầu giấu búi / quai 
       let n = 0;
       for (let y = T.hairCut; y < T.hairCut + 3; y++)
         for (let x = 0; x < T.w; x++)
-          if (x < T.cx - 6 || x >= T.cx + 6)
+          if (x < T.cx - 7 || x >= T.cx + 7)
             if (b.data[((hy - T.cy + y) * b.w + hx - T.cx + x) * 4 + 3]) n++;
       return n;
     };
     for (const ma of [34, 42]) {
       expect(ria(ma, false), `tóc ${ma} không mũ`).toBeGreaterThan(5);
-      expect(ria(ma, true), `tóc ${ma} đội mũ`).toBeLessThanOrEqual(2);
+      expect(ria(ma, true), `tóc ${ma} đội mũ`).toBe(0);
     }
     expect(ria(16, true)).toBe(ria(16, false));
     expect(ria(16, true)).toBeGreaterThan(5);
