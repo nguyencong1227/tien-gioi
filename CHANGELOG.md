@@ -10,6 +10,7 @@
 
 ### Người chơi
 
+- **Hình chiêu trên nút điện thoại to hơn (I, #3919):** hình trong nút tăng từ 28 lên 36 px, chiêu màu tối dễ nhận ra hơn; cỡ nút không đổi.
 - **Thông báo nhận đồ không còn che nút trên điện thoại (I, #3919):** dòng "+1 ..." nay hiện dưới bảng bên trái, tối đa ba dòng; trước đây đè lên ô chiêu, nút Nói, nút ☰ và bản đồ nhỏ.
 - **Hình món đồ rõ hơn trong túi (I, #3919):** bỏ viên bi cùng màu nằm sau hình, hình to hơn và không còn bị cắt mũi kiếm, góc bùa. Áp dụng ở túi đồ, trang bị, lò rèn, cửa hàng, ô đan dược và thông báo nhận đồ. Cửa hàng nay hiện hình từng món (trước đây để trống). Danh sách "Trang bị trong túi" trên điện thoại không còn chồng chữ.
 - **Giữ ô để đổi chiêu và đan (C, mục 151.4, #3884):** trên cảm ứng, giữ ô chiêu 0,4 giây hiện tối đa sáu chiêu đã học chưa gắn (vừa dùng đứng trước), trượt ngón tới rồi thả để đổi, thả chỗ khác là huỷ. Giữ ô đan để chọn loại đan khác, máy nhớ lựa chọn. Lúc không đánh, chiêu và đan dùng khi nhấc ngón; đang đánh thì vẫn dùng ngay khi chạm.
