@@ -165,7 +165,8 @@ export class NgoaiBien {
     this.byCell = new Map();
     const { w, h } = this.map.def;
     for (const t of trees) {
-      const x = Math.floor(t.x / TILE);
+      // vật rộng chẵn ô có tâm đúng ranh hai ô: nửa đông tính về ô bên tây, kẻo vật sát mép đông rơi vào ô mép và không được soi
+      const x = t.x > this.map.worldW / 2 ? Math.ceil(t.x / TILE) - 1 : Math.floor(t.x / TILE);
       const y = Math.floor((t.y - 1) / TILE);
       if (x >= BAND && y >= BAND && x < w - BAND && y < h - BAND) continue;
       const k = y * w + x;
@@ -199,6 +200,7 @@ export class NgoaiBien {
         .setOrigin(0, 0)
         .setDisplaySize(TILE, TILE)
         .setFlipX(t.flipX !== o.flip)
+        .setTint(lift ? OUT_TINT : 0xffffff) // nền giữ nguyên màu: liền với nền trong bản đồ, chỉ tối dần theo sương
         .setDepth(OUT_DEPTH - 0.2 + lift * 0.1);
     }
     for (const t of this.byCell.get(o.my * w + o.mx) ?? []) {
