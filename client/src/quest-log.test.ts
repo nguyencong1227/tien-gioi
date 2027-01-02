@@ -210,7 +210,11 @@ describe("giao diện dùng đúng loại nhiệm vụ (không gọi việc ph�
     fs.readFileSync(path.resolve(__dirname, "ui-quest-tracker.ts"), "utf8");
 
   it("ui.ts dán nhãn thẻ đang làm / huy hiệu hộp thoại / hàng đã xong qua `questKind`, không còn nhãn cứng 'Chính tuyến' theo `daily`", () => {
-    expect(ui).toContain("questCardSubtitle(def)");
+    // thẻ "Đang làm" nay do `nhiem-vu-model.ts` dựng (bảng cũ đã xoá khi bật mặc định kiểu mới): loại + nhãn đều qua `questKind`
+    const model = fs.readFileSync(path.resolve(__dirname, "nhiem-vu-model.ts"), "utf8");
+    expect(model).toContain("const kind = questKind(def);");
+    expect(model).toContain("QUEST_KIND_LABEL[kind]");
+    expect(model).toContain("QUEST_KIND_BADGE[kind]");
     expect(ui).toContain("QUEST_KIND_BADGE[questKind(def)]");
     expect(ui).toContain('row.side ? "Việc phụ"');
     expect(ui).not.toMatch(/def\.daily \? "Hằng ngày" : "Chính tuyến"/);

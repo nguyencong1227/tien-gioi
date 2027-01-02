@@ -102,7 +102,7 @@ import { bindHdGate, createHdGate } from "./gfx/hd-gate";
 import { gameCanvasEl, isReducedMotion } from "./a11y";
 
 // Lõi hiển thị M5 (#322): đặt data-form / data-orient / data-input và --safe-*, --vw, --vh lên <html> SỚM, trước khi dựng giao diện.
-applyMenuMoi(document.documentElement, location.search); // bảng menu kiểu mới (mục 151): lớp `menu-moi`, MẶC ĐỊNH TẮT, `?menu=moi` bật
+applyMenuMoi(document.documentElement); // bảng menu kiểu mới (mục 151): lớp `menu-moi` luôn bật (bảng cũ đã xoá)
 applyGdVariant(document.documentElement, location.search); // giao diện bản tự làm (#1830) BẬT mặc định (mục 90); `?gd=cu` gỡ lớp quay về bản cũ
 initDisplay();
 setupHudCung(document, location.search);
