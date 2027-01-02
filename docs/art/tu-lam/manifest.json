@@ -10598,6 +10598,22 @@
         }
       ]
     },
+    "KC-71": {
+      "doi_tuong": "Mê Hạt Hoang: núi đá",
+      "hien_tai": {
+        "anh": "KC-71/hien-tai.webp",
+        "chu_thich": "đang dùng: đá rời xếp kín khối núi nên trông như lưới. Bản đồ chưa mở cổng"
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "núi sa thạch nhiều lớp",
+          "anh": "KC-71/U.webp",
+          "chu_thich": "chụp trong game, cùng chỗ đứng. Khối đá lớn thành vách sa thạch đỉnh phủ cát; đá rời chỉ còn ở chân và dải hẹp. Chỗ đi được không đổi. Chưa bật cho tới khi được duyệt",
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {
