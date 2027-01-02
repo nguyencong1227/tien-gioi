@@ -69,10 +69,8 @@ describe("WorldScene nối ngoại hình theo lớp (cờ ?avatar=lop)", () => {
   it("đổi giữa hình ghép / bản dựng sẵn làm mới ngay độ lệch, nhãn và y của sprite (đứng yên thì stepTween không ghi y)", () => {
     expect(scene).toContain("e.sprite.y = e.spriteBaseY ?? -12;");
     expect(scene).toContain("e.lastEquipKey = undefined;\n    this.applyPlayerEquip(");
-    expect(scene).toContain(
-      "e.nhanY = layered ? layered.labelY : PLAYER_LABEL_Y;",
-      "e.label.y = e.nhanY - (e.nhanLen ?? 0);",
-    );
+    expect(scene).toContain("e.nhanY = layered ? layered.labelY : PLAYER_LABEL_Y;");
+    expect(scene).toContain("e.label.y = e.nhanY - (e.nhanLen ?? 0);");
   });
 });
 
