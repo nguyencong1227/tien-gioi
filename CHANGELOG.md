@@ -15,6 +15,7 @@
 - **Đột phá, gục, hồi sinh, luân hồi, qua cổng có hình ở mọi mức đồ hoạ (I, #3998):** mức Thấp và chế độ giảm chuyển động trước đây không hiện hình nào; nay hiện một hình đứng yên rồi mờ đi.
 - **Gục và quyết đấu dễ nhìn hơn trên điện thoại (I, #3998):** chữ "Trọng thương" và số đếm ngược nằm phía trên, không che nhân vật. Bảng quyết đấu gọn lại, không đè nút Nhiệm vụ. Ở Hoàng Tuyền khung chat thu gọn chỉ còn một nút.
 - **Nhận ra đồng đội và đối thủ bằng màu (I, #3998):** tên và thanh máu của đối thủ quyết đấu màu đỏ, của đồng đội màu xanh.
+- **Bật "Giảm chuyển động" vẫn đọc được thông báo (I, #3998):** dòng báo (lỗi, túi đầy, nhận nhiệm vụ) và dòng nhận đồ trước đây tắt ngay khi vừa hiện; nay đứng yên đủ khoảng 3 giây.
 - **Giảm chuyển động: ba chiêu hiện rõ hơn (I, #3984):** Chưởng Tâm Lôi Bạo, Xích Tước Phù và Chướng Vụ Phong Lâm trước đây dừng đúng lúc hình gần như trống; nay dừng ở lúc rõ nhất.
 - **Cỡ nút Nhỏ / Vừa / Lớn (C, mục 151.7, #3884):** trên điện thoại, Cài đặt có mục "Cỡ nút trên màn chơi", đổi là thấy ngay và được nhớ. Màn nhỏ thì Lớn chỉ nới ít hoặc giữ như Vừa, để nút không che nhân vật và thanh trùm.
 - **Đổi bên nút cho người thuận tay trái (C, mục 151.7, #3884):** trên điện thoại, Cài đặt có ô "Đổi bên nút". Bật lên thì nút đánh sang trái, điều khiển di chuyển sang phải, các bảng trên màn chơi cũng đổi bên theo.
