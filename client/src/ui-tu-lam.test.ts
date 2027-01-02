@@ -42,6 +42,8 @@ const CASES = [
   ["UI-09", 20, 16],
   ["UI-10", 20, 16],
   ["UI-11", 24, 17],
+  ["UI-12", 24, 4],
+  ["UI-13", 12, 4],
 ] as const;
 
 let outA: string;
@@ -370,5 +372,71 @@ describe("UI-11 biểu tượng menu (#3889)", () => {
           cap === "am_thanh / am_thanh_tat" ? 25 : 60,
         );
       }
+  });
+});
+
+describe("UI-12 ô số liệu và UI-13 dấu nhỏ (#3889 lô 2)", () => {
+  const nguon = fs.readFileSync(UI.replace("ui.mjs", "so-lieu.mjs"), "utf-8");
+  const TEN = [...nguon.matchAll(/id: "([a-z_]+)",\s*nhan: "([^"]+)"/g)].map((m) => m[2]!);
+  const MUC = "20,16,12,255";
+  const DAI = [
+    ["UI-12", 24, TEN.slice(0, 4)],
+    ["UI-13", 12, TEN.slice(4)],
+  ] as const;
+  /** Điểm đặc không phải viền mực. */
+  const ruot = (ma: string, n: number, k: number) => {
+    const p = khung(ma, n, k);
+    return Array.from({ length: n * n }, (_, i) => {
+      const c = px(p, i % n, Math.floor(i / n));
+      return c[3] === 255 && [...c].join() !== MUC;
+    });
+  };
+
+  it("chú thích nêu đủ nhãn của từng khung", () => {
+    for (const [ma, , ten] of DAI) {
+      expect(ten).toHaveLength(4);
+      for (const t of ten)
+        expect(String(manifest(outA).ma[ma]!.phuong_an[0]!.chu_thich)).toContain(t.toLowerCase());
+    }
+  });
+
+  it.each(DAI)(
+    "%s: lấp đủ ô, mọi nét đều có viền mực bọc ngoài (không bị mép khung cắt)",
+    (ma, n, ten) => {
+      ten.forEach((t, k) => {
+        const p = khung(ma, n, k);
+        const r = ruot(ma, n, k);
+        const o = r.flatMap((v, i) => (v ? [[i % n, Math.floor(i / n)] as const] : []));
+        const canh = (j: 0 | 1) => Math.max(...o.map((c) => c[j])) - Math.min(...o.map((c) => c[j])) + 1; // prettier-ignore
+        expect(Math.max(canh(0), canh(1)), t).toBeGreaterThanOrEqual(n * 0.75);
+        const ho = o.filter(([x, y]) =>
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => {
+          const [u, v] = [x + a!, y + b!];
+          return u < 0 || v < 0 || u >= n || v >= n || px(p, u, v)[3] === 0;
+        }),
+      ); // prettier-ignore
+        expect(ho, `${t}: nét hở viền`).toEqual([]);
+      });
+    },
+  );
+
+  it.each(DAI)("%s: hai hình bất kỳ khác DÁNG, không chỉ khác màu", (ma, n, ten) => {
+    const r = ten.map((_, k) => ruot(ma, n, k));
+    for (let a = 0; a < r.length; a++)
+      for (let b = a + 1; b < r.length; b++)
+        expect(
+          r[a]!.filter((v, i) => v !== r[b]![i]).length,
+          `${ten[a]} / ${ten[b]}`,
+        ).toBeGreaterThanOrEqual(n === 24 ? 60 : 24);
+  });
+
+  it("tốt hơn chỉ LÊN, kém hơn chỉ XUỐNG: hàng rộng nhất nằm ở nửa trên / nửa dưới", () => {
+    const rong = (k: number) => {
+      const r = ruot("UI-13", 12, k);
+      const hang = Array.from({ length: 12 }, (_, y) => r.slice(y * 12, y * 12 + 12).filter(Boolean).length); // prettier-ignore
+      return hang.indexOf(Math.max(...hang));
+    };
+    expect(TEN.slice(4, 6)).toEqual(["Tốt hơn", "Kém hơn"]);
+    expect([rong(0), rong(1)]).toEqual([5, 6]);
   });
 });
