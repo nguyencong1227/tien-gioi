@@ -76,6 +76,11 @@ describe("nguyên liệu dư", () => {
     expect(rows.every((r) => r.qty <= SHOP_MAX_QTY)).toBe(true);
   });
 
+  it("túi hỏng có ô > SHOP_MAX_QTY: vẫn không bán quá trần một tin (phần còn lại để lần sau)", () => {
+    const rows = surplusRows(ctx({ inv: bag({ 0: ["long_tho", 150] }) }));
+    expect(rows.map((r) => [r.slot, r.qty])).toEqual([[0, SHOP_MAX_QTY]]);
+  });
+
   it("nguyên liệu hiếm (bảo phẩm trở lên), món khoá, vật liệu không công thức, đan, kinh quyển: KHÔNG chọn sẵn", () => {
     const inv = bag({
       0: ["vay_mang", 99], // bảo phẩm, có công thức
