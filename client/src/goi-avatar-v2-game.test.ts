@@ -8,6 +8,8 @@ import * as D from "../scripts/avatar/goi-v2-du.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { HUONG_VE, neoV2 } from "../scripts/avatar/goi-v2.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { TEP_PHI_KIEM } from "../scripts/avatar/phi-kiem.mjs";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { decodePNG } from "../scripts/avatar/surface.mjs";
 import { parseAnchors } from "./gfx/avatar/anchors";
 import { FRAME_GRID_LAYERS } from "./gfx/avatar/indexed";
@@ -42,7 +44,10 @@ describe("gói nhân vật phiên bản 2 trong game", () => {
 
   it("tờ vệt nằm ở thư mục riêng, đúng hình sinh ra, và đủ mọi tờ mà bảng neo trỏ tới", () => {
     const ve = D.toVet() as Record<string, Hinh>;
-    expect(fs.readdirSync(D.GOI_V2_VET).sort()).toEqual(Object.keys(ve).sort());
+    // phi kiếm của ngự kiếm ở chung thư mục: `phi-kiem.test.ts` canh hình và bảng của nó
+    expect(fs.readdirSync(D.GOI_V2_VET).sort()).toEqual(
+      [...Object.keys(ve), ...TEP_PHI_KIEM].sort(),
+    );
     for (const [ten, to] of Object.entries(ve)) expect(giong(decodePNG(fs.readFileSync(path.join(D.GOI_V2_VET, ten))), to), ten).toBe(true); // prettier-ignore
   });
 

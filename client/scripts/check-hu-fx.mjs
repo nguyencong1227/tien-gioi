@@ -9,6 +9,7 @@
 //   - bậc Thấp: kho giữ tối đa 2 tờ dù xin 3 tờ khác nhau, và tờ của người khác KHÔNG gỡ / không đòi nạp khi kho đã đầy tờ ưu tiên của mình;
 //   - vùng (`fx zone`, L2b-3a): MỘT sprite ở tâm vùng đúng tờ, khung vào -> vòng 2..5, `fxEnd gone` mờ tắt rồi trả pool;
 //   - bẫy (`fx trap`, L2b-3b): sprite ở tâm bẫy giữ khung CHỜ 0, `fxEnd pop` phát cảnh nổ (khung >= 1) rồi trả pool; tượng (`fx totem`): cỡ cố định ở chân, độ sâu y + 1, vòng 2..7, `fxEnd gone` trả pool;
+//   - hào quang (`fx aura`, #3848): sprite bám người dùng (chỗ + độ sâu theo chân), vòng 2..5, người dùng chết thì tắt dù không có `fxEnd`;
 //   - chuỗi sét (`fx chain`, L2b-3c): MỘT sprite mỗi đoạn, đoạn nảy sau ẩn tới giờ rồi hiện (xoay theo đoạn), hết khung trả về pool, hạt vẫn phát;
 //   - giảm chuyển động (`tg_reduced_motion=1`): không sprite, KHÔNG tải tờ, `limited` tăng, hạt vẫn phát;
 //   - tờ VẬT ĐỨNG (cờ `dung`, #3332): tám hướng không xoay, lật ngang khi đánh sang trái, đánh ngang trùng chỗ với cách vẽ cũ;
@@ -67,6 +68,7 @@ const SHOTS = argOf("--shots", "");
 
 /** Chiêu có tờ HU: nón (depth theo y), vùng đặt đất (depth cố định dưới lớp báo trước), ba chiêu để thử trần kho. */
 const CONE = ["hoa_van_kiem", "cone"];
+const AURA = "phong_huyen_hao";
 const GROUND = ["cuu_cung_khon_sat", "ground"];
 /** Nón có tờ VẬT ĐỨNG (chuông, #3332). */
 const DUNG = ["chuong_vu_phong_lam", "cone"];
@@ -680,6 +682,58 @@ try {
       await shot(`${q}-bay-no`);
     }
     await settle();
+  }
+
+  for (const q of ["high", "low"]) {
+    console.log(`--- hào quang (aura) bậc ${q === "high" ? "Cao" : "Thấp"} ---`);
+    await open(q, false);
+    await settle();
+    await evalJs("window.__scene.hu.clear(); window.__scene.huTex.clear(); 0");
+    check(await preload([[AURA, "aura"]]), `tờ HU của hào quang nạp lười thật: ${AURA}`);
+    const hq = JSON.parse(
+      await evalJs(`(async () => {
+        const sc = window.__scene;
+        const me = () => sc.state.players.get(sc.sid);
+        const spr = () => {
+          const o = sc.children.list.find((o) => o.type === "Sprite" && o.visible && String(o.texture?.key).startsWith("hu-${AURA}"));
+          return o && { x: o.x, frame: Number(o.frame.name), dx: o.x - sc.predX, dy: o.y - sc.predY, sau: o.depth - sc.predY };
+        };
+        ${PAGE_HELPERS}
+        const id = 900020;
+        sc.room.emit("fx", { kind: "aura", by: sc.sid, skill: "${AURA}", id, x: sc.predX - 200, y: sc.predY, r: 50, ms: 60000 });
+        const dau = spr();
+        const w = watch(() => spr()?.frame);
+        const lap = await until(() => w.seen.some((f) => f >= 2 && f <= 5));
+        const x0 = sc.predX;
+        // VÒNG THẬT: dời người rồi chờ chính vòng cập nhật của cảnh đưa sprite tới (cảnh giả không có \`hasMe\` nên lấy chỗ của thân nhân vật, tới sau một khung)
+        sc.predX += 90;
+        await until(() => Math.abs(spr().dx) <= 2 && Math.abs(spr().x - x0 - 90) <= 2);
+        const di = spr();
+        sc.predX = x0;
+        const song = me().dead;
+        me().dead = true;
+        const tat = await until(() => !sc.hu.persistActive(id));
+        me().dead = song;
+        w.stop();
+        return JSON.stringify({ dau, lap, di, tat, max: Math.max(...w.seen.filter(Number.isFinite)) });
+      })()`),
+    );
+    const gan = (s) => s && Math.abs(s.dx) <= 2 && Math.abs(s.dy) <= 2;
+    check(
+      gan(hq.dau) && Math.abs(hq.dau.sau - 1) <= 2,
+      `hào quang dựng ở CHỖ NGƯỜI DÙNG (không phải tâm cũ của tin), ngay trên thân: ${JSON.stringify(hq.dau)}`,
+    );
+    check(hq.lap, "hào quang vào vòng lặp 2..5");
+    check(gan(hq.di), `người dùng dời 90 px: sprite theo tới nơi (${JSON.stringify(hq.di)})`);
+    check(hq.tat, "người dùng chết: sprite tắt dù không có `fxEnd`");
+    if (SHOTS) {
+      await settle();
+      await evalJs(`(() => { const sc = window.__scene; sc.cameras.main.centerOn(sc.predX, sc.predY);
+        sc.room.emit("fx", { kind: "aura", by: sc.sid, skill: "${AURA}", id: 900021, x: sc.predX, y: sc.predY, r: 50, ms: 6000 }); return 1; })()`);
+      await frames(25);
+      await shot(`${q}-hao-quang`);
+      await evalJs("window.__scene.hu.clear(); window.__scene.persists.clear(); 0");
+    }
   }
 
   for (const q of ["high", "low"]) {

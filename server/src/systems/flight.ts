@@ -1,6 +1,7 @@
 // Ngự kiếm phía máy chủ (mục 138.2, 140; `docs/THIET_KE_NGU_KIEM.md`): cất, đáp, chặn hành động khi đang bay. Di chuyển ở `movement.ts`, luật chung ở `shared/flight.ts`.
 import {
   DUEL_MSG,
+  FLY_BUSY_TEXT,
   FLY_COMBAT_LOCK_MS,
   FLY_LAND_MS,
   FLY_MIN_REALM,
@@ -67,7 +68,14 @@ export function flightGate(w: World, sid: string, type: string): boolean {
   const p = w.state.players.get(sid);
   const c = w.ctrl.get(sid);
   if (!p || !c) return false;
-  if (airborne(p, c)) return true;
+  if (airborne(p, c)) {
+    // bảng mở sẵn lúc cất cánh (cửa hàng, chế tạo, nhiệm vụ...) vẫn gửi được: báo lý do, không im lặng
+    if (w.now >= (c.flyWarnAt ?? 0)) {
+      c.flyWarnAt = w.now + 1500;
+      say(w, sid, FLY_BUSY_TEXT);
+    }
+    return true;
+  }
   if (ATTACKS.has(type)) c.flyActAt = w.now;
   return false;
 }
@@ -75,16 +83,18 @@ export function flightGate(w: World, sid: string, type: string): boolean {
 const say = (w: World, sid: string, text: string) => w.events.toast(sid, { text, tone: "bad" });
 
 export function onFly(w: World, sid: string, raw: unknown): void {
-  const r = w.ready(sid);
-  if (!w.flight || !r) return;
-  const { p, c } = r;
+  if (!w.flight) return;
   if (isFlyAsk(raw)) {
-    // `ready` chỉ xét cờ và quyền GM (`gm`), KHÔNG xét cảnh giới: client tự so `Player.realm` nên đột phá xong là có nút ngay. Hỏi không tính là dùng tính năng
-    if (!w.flight.gmOnly || isGmAccount(w, c)) w.events.fly(sid, { kind: "ready" });
+    // trả lời cả khi đang trọng thương / mở hộp thoại: client chỉ hỏi lúc vào phòng.
+    // `ready` chỉ xét cờ và quyền GM (`gm`), KHÔNG xét cảnh giới: client tự so `Player.realm`. Hỏi không tính là dùng tính năng
+    const c = w.ctrl.get(sid);
+    if (c && (!w.flight.gmOnly || isGmAccount(w, c))) w.events.fly(sid, { kind: "ready" });
     return;
   }
   const req = parseFlyRequest(raw);
-  if (!req) return;
+  const r = w.ready(sid);
+  if (!req || !r) return;
+  const { p, c } = r;
   if (!req.on) return land(w, sid, p, c);
   if (!w.flight.gmOnly) return takeOff(w, sid, p, c);
   if (!isGmAccount(w, c)) return; // người thường: y như cờ tắt

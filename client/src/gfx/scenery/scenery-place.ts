@@ -297,12 +297,16 @@ function* placeAllGen(
     return true;
   };
 
-  /** Vật CHẶN `k` neo góc trên-trái (x, y) có hợp `Mọc ở` không: nhóm kề ô và nhóm vị trí (nhóm loại ô bỏ qua), HOẶC trên các ô chân (một ô hợp là đủ: "liền kề nước" của khuôn 2x2 chỉ cần một ô kề nước). */
+  /** Vật CHẶN `k` neo góc trên-trái (x, y) có hợp `Mọc ở` không: nhóm kề ô và nhóm vị trí (nhóm loại ô bỏ qua), HOẶC trên các ô chân (một ô hợp là đủ: "liền kề nước" của khuôn 2x2 chỉ cần một ô kề nước). Riêng `xa_nuoc` là điều kiện cấm: MỌI ô chân phải cách nước. */
   const blockerFits = (k: SceneryKind, x: number, y: number): boolean => {
+    const dry = k.grows.includes("xa_nuoc");
+    let ok = false;
     for (let j = 0; j < k.d; j++)
-      for (let i = 0; i < k.w; i++)
-        if (growsOk(map, zones, x + i, y + j, k.grows, true)) return true;
-    return false;
+      for (let i = 0; i < k.w; i++) {
+        if (dry && !growsOk(map, zones, x + i, y + j, ["xa_nuoc"], true)) return false;
+        ok ||= growsOk(map, zones, x + i, y + j, k.grows, true);
+      }
+    return ok;
   };
 
   const boost = (k: SceneryKind, x: number, y: number): number => {

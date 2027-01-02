@@ -214,8 +214,8 @@ describe("kích thước ảnh tileset đùn mép", () => {
 describe("gói bản đồ thật trong repo (client/public/packs/map-<id>/visual.json)", () => {
   const sizes: Record<string, [number, number]> = {
     lac_ha: [160, 160],
-    hac_phong: [128, 96],
-    am_suong: [128, 112],
+    hac_phong: [192, 168],
+    am_suong: [192, 168],
     han_van: [128, 128],
   };
   it("cả bốn bản đồ qua kiểm; ảnh tileset_world 396 rộng đúng (22 cột, margin 1, spacing 2)", () => {
@@ -267,6 +267,23 @@ describe("visualPackPaths / visualTextureKey / visualRows", () => {
       [1, 2, 3],
       [4, 5, 6],
     ]);
+  });
+  it("ô trống (gid 0) thành -1, và WorldScene dựng lớp với insertNull: Phaser không tạo Tile cho ô trống", () => {
+    expect(visualRows(Uint16Array.from([0, 2, 3, 0]), 2, 2)).toEqual([
+      [-1, 2],
+      [3, -1],
+    ]);
+    const scene = fs.readFileSync(path.join(here, "../scenes/WorldScene.ts"), "utf8");
+    expect(scene).toMatch(/data: visualRows\(data, vm\.width, vm\.height\),\s*insertNull: true,/);
+    // hợp đồng với Phaser đã ghim: chỉ -1 mới thành `null`; ghi lên ô `null` thì Phaser tự dựng Tile
+    const phaser = (f: string) =>
+      fs.readFileSync(path.join(here, "../../../node_modules/phaser/src/tilemaps", f), "utf8");
+    expect(phaser("parsers/Parse2DArray.js")).toMatch(
+      /tileIndex === -1\)\s*\{\s*tiles\[y\]\[x\] = insertNull\s*\? null/,
+    );
+    expect(phaser("components/PutTileAt.js")).toMatch(
+      /layer\.data\[tileY\]\[tileX\] === null\)\s*\{\s*layer\.data\[tileY\]\[tileX\] = new Tile/,
+    );
   });
 });
 

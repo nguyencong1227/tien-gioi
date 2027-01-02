@@ -16,7 +16,7 @@ const DS: [string, () => Hinh][] = [
   ...nhieu("lờ cá", D.loCa, 2),
   ["sọ rồng", D.soRong],
   ...nhieu("sườn rồng", D.suonRong, 2),
-  ...nhieu("sống lưng rồng", D.songRong, 2),
+  ...nhieu("sống lưng rồng", D.songRong, 3),
   ["bia rồng", D.biaRong],
   ["xác thuyền", D.xacThuyen],
   ...nhieu("vỏ ốc", D.voOc, 4),

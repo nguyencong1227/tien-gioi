@@ -2312,6 +2312,98 @@ describe("LÔ 124 (#2870), một chiêu Đại Thừa + bốn chiêu Độ Kiế
   });
 });
 
+describe("sáu chiêu Băng / Phong của người mới (mục 150.3): nét nhận dạng từng chiêu", () => {
+  /** Gần một trong các màu (bộ bút trộn màu nên lệch vài bậc). */
+  const gan =
+    (a0: number, ...m: number[]): Loc =>
+    (c, a) =>
+      a > a0 && m.some((q) => rgb(c).every((v, t) => Math.abs(v - rgb(q)[t]!) < 14));
+  const che = (ma: string, k: number, x0: number, x1: number, y0: number, y1: number) =>
+    do1(ma, k, (_c, a, x, y) => a > 160 && x >= x0 && x < x1 && y >= y0 && y < y1).n /
+    ((x1 - x0) * (y1 - y0));
+  /** Số điểm khác nhau rõ giữa hai khung. */
+  const khac = (ma: string, i: number, j: number) => {
+    const [a, b] = [khung(ma, i).data, khung(ma, j).data];
+    let n = 0;
+    for (let q = 0; q < a.length; q += 4)
+      if ([0, 1, 2, 3].some((t) => Math.abs(a[q + t]! - b[q + t]!) > 24)) n++;
+    return n;
+  };
+  const lapKin = (ma: string) => {
+    expect(HU_RIENG[ma]!.pha).toEqual({ lap: [2, 5] });
+    const buoc = Math.max(khac(ma, 2, 3), khac(ma, 3, 4), khac(ma, 4, 5));
+    expect(khac(ma, 5, 2)).toBeLessThan(buoc * 1.15);
+  };
+  /** Dải bay của tên: trong 14 px mỗi bên trục (`DAN_BAN_KINH` + `QUANG_LO`), mũi chạm `neo`. */
+  const bayGon = (ma: string) => {
+    const [nx, ny] = HU_RIENG[ma]!.neo;
+    expect(HU_RIENG[ma]!.pha).toEqual({ bay: [0, 3], trung: [4, 8] });
+    for (let k = 0; k < 4; k++) {
+      const d = do1(ma, k, (_c, a) => a > 120);
+      expect(Math.max(ny - d.y0, d.y1 + 1 - ny), `${ma} khung ${k}`).toBeLessThanOrEqual(14);
+      expect(Math.abs(d.x1 - nx), `${ma} khung ${k}`).toBeLessThanOrEqual(4);
+    }
+  };
+  it("HU-129 Hàn Thi Tỏa Mạch: kinh mạch chạy suốt bàn tay nằm ngang, tay cứng nhô ở rìa, lặp khép kín; giữa còn nhìn xuyên", () => {
+    lapKin("HU-129");
+    const mach = (k: number) => do1("HU-129", k, gan(200, 0x8cf0ff));
+    expect(mach(0).n).toBe(0);
+    for (const k of [2, 3, 4, 5]) {
+      expect(mach(k).x1 - mach(k).x0, `khung ${k}`).toBeGreaterThan(65);
+      expect(do1("HU-129", k, (_c, a, _x, y) => a > 200 && y < 66).n).toBeGreaterThan(500);
+      expect(che("HU-129", k, 68, 96, 56, 104), `khung ${k}`).toBeLessThan(0.45);
+    }
+    expect(mach(7).n).toBe(0);
+  });
+  it("HU-130 Băng Tiễn Vũ: SÁU mảnh băng dáng đầu tên so le, dải bay gọn; trúng thì khóm tinh thể chĩa về TRƯỚC rồi vỡ rơi xuống", () => {
+    bayGon("HU-130");
+    for (let k = 0; k < 4; k++)
+      expect(cum("HU-130", k, gan(200, 0x2460a8), 6), `khung ${k}`).toBeGreaterThanOrEqual(6);
+    const dac = (k: number) => do1("HU-130", k, (_c, a) => a > 240);
+    expect(dac(6).x1 - 108).toBeGreaterThan(108 - dac(6).x0);
+    expect(dac(6).n).toBeGreaterThan(dac(4).n * 2);
+    expect(do1("HU-130", 8, (_c, a) => a > 60).y).toBeGreaterThan(dac(6).y + 3);
+  });
+  it("HU-131 Hàn Tiêm Phục: lúc chờ chỉ là ụ tuyết phủ tro; kim bật CAO từ vòng trong ra, rồi khóm băng nở ở giữa", () => {
+    const kim = (k: number) => do1("HU-131", k, gan(200, 0x3478bc));
+    expect(kim(0).n).toBe(0);
+    expect(do1("HU-131", 0, gan(120, 0x6c6c70)).n).toBeGreaterThan(300);
+    for (const k of [2, 3, 4]) expect(108 - kim(k).y0, `khung ${k}`).toBeGreaterThan(60);
+    for (const k of [2, 3]) expect(kim(k).x1 - kim(k).x0).toBeGreaterThan(kim(k - 1).x1 - kim(k - 1).x0); // prettier-ignore
+    const giua = (k: number) =>
+      do1("HU-131", k, (_c, a, x, y) => a > 200 && Math.hypot((x - 80) / 40, (y - 108) / 18) < 1).n;
+    expect(giua(5)).toBeGreaterThan(giua(2) * 1.7);
+  });
+  it("HU-132 Phong Lâm Phục: lúc chờ chỉ có vòng trận dưới đất; rừng dao gió dựng quanh, thân TRONG, chỗ quái đứng còn nhìn xuyên", () => {
+    const dao = (k: number, a0: number) => do1("HU-132", k, (_c, a, _x, y) => a > a0 && y < 80).n;
+    expect(dao(0, 20)).toBe(0);
+    for (const k of [2, 3, 4, 5]) {
+      expect(dao(k, 60), `khung ${k}`).toBeGreaterThan(2500);
+      expect(dao(k, 200), `khung ${k}`).toBeLessThan(dao(k, 60) * 0.5);
+      expect(che("HU-132", k, 68, 96, 64, 112), `khung ${k}`).toBeLessThan(0.55);
+    }
+  });
+  it("HU-133 Cuồng Phong Vũ: chuỗi lưỡi liềm xoay, dải bay gọn; trúng thì vảy giáp sắt văng XA dần, máu chỉ có lúc trúng", () => {
+    bayGon("HU-133");
+    const giap = (k: number) => do1("HU-133", k, gan(90, 0xc8ccd4, 0x80889c));
+    const mau = (k: number) => do1("HU-133", k, gan(150, 0xe83c48, 0x8c1428)).n;
+    // vài điểm màu pha ở viền lưỡi gió ra xám như giáp; giáp / máu thật là hơn trăm điểm
+    for (let k = 0; k < 5; k++) expect(giap(k).n + mau(k), `khung ${k}`).toBeLessThan(10);
+    for (const k of [6, 7, 8])
+      expect(giap(k).x1 - giap(k).x0, `khung ${k}`).toBeGreaterThan(giap(k - 1).x1 - giap(k - 1).x0); // prettier-ignore
+    expect(mau(5)).toBeGreaterThan(100);
+    expect(mau(8)).toBe(0);
+  });
+  it("HU-134 Phong Huyền Hào: lưỡi gió quây HAI bên thân, lặp khép kín; giữa trống cho người dùng đứng", () => {
+    lapKin("HU-134");
+    for (const k of [2, 3, 4, 5]) {
+      const d = do1("HU-134", k, (_c, a) => a > 200);
+      expect(Math.min(64 - d.x0, d.x1 - 64), `khung ${k}`).toBeGreaterThan(38);
+      expect(che("HU-134", k, 52, 76, 44, 96), `khung ${k}`).toBeLessThan(0.3);
+    }
+  });
+});
+
 describe("bản cho game (phương án U) và pha của bẫy / trụ", () => {
   /** Phương án U, mỗi khung chỉ vẽ MỘT lần cho mọi ca (vẽ lại từng ca làm quá hạn 5 s ở máy bận). */
   const u = (ma: string) => {
@@ -2331,11 +2423,11 @@ describe("bản cho game (phương án U) và pha của bẫy / trụ", () => {
     const dam = (k: number) => dem(khung("HU-54", k), (_c, a) => a > 240);
     for (let k = 2; k <= 6; k++) expect(dam(k), `${k}`).toBeGreaterThan(dam(7) * 2);
   });
-  it("trang duyệt có đúng hai mươi phương án U, tệp khớp bản sinh", async () => {
+  it("trang duyệt có đúng hai mươi ba phương án U, tệp khớp bản sinh", async () => {
     const out = await banSinh();
     const m = JSON.parse(fs.readFileSync(path.join(REPO, "manifest.json"), "utf-8")).ma;
     const co = MA.filter((ma) => m[ma].phuong_an.some((p: any) => p.chu === "U"));
-    expect(co.sort()).toEqual(["HU-09", "HU-11", "HU-48", "HU-57", "HU-59", "HU-62", "HU-63", "HU-65", "HU-66", "HU-68", "HU-75", "HU-78", "HU-84", "HU-85", "HU-91", "HU-103", "HU-104", "HU-109", "HU-115", "HU-127"].sort()); // prettier-ignore
+    expect(co.sort()).toEqual(["HU-09", "HU-11", "HU-48", "HU-57", "HU-59", "HU-62", "HU-63", "HU-65", "HU-66", "HU-68", "HU-75", "HU-78", "HU-84", "HU-85", "HU-91", "HU-103", "HU-104", "HU-109", "HU-115", "HU-127", "HU-132", "HU-133", "HU-134"].sort()); // prettier-ignore
     for (const ma of co) {
       const a = fs.readFileSync(path.join(REPO, ma, "U.png"));
       expect(a.equals(fs.readFileSync(path.join(out, ma, "U.png"))), ma).toBe(true);
@@ -2512,6 +2604,78 @@ describe("bản cho game (phương án U) và pha của bẫy / trụ", () => {
       }
       if (khung0Giong)
         expect(Buffer.from(u(ma).ve(0).data).equals(Buffer.from(khung(ma, 0).data)), ma).toBe(true);
+    }
+  });
+});
+
+describe("bản U của ba chiêu Phong: nổi trên cỏ (QUYET_DINH_M3 mục 153.2)", () => {
+  type Ve = { so_khung: number; w: number; h: number; ve: (k: number) => Img; u: { ve: (k: number) => Img } }; // prettier-ignore
+  type Img = { data: Uint8ClampedArray };
+  const the = (ma: string) => HU_RIENG[ma] as unknown as Ve;
+  const sang = (d: ArrayLike<number>, i: number) =>
+    d[i]! * 0.3 + d[i + 1]! * 0.59 + d[i + 2]! * 0.11;
+  const MA = ["HU-132", "HU-133", "HU-134"];
+  /** Phần điểm ở mép nét sáng có điểm tối đặc kề bên: nét có viền thì không chìm vào cỏ. */
+  const coVien = (img: Img, w: number) => {
+    const d = img.data;
+    let net = 0;
+    let vien = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3]! < 200 || sang(d, i) < 180) continue;
+      // chỉ xét MÉP nét: ruột của nhát chém dày không thể kề viền
+      if (![-4, 4, -w * 4, w * 4].some((o) => d[i + o + 3]! < 200 || sang(d, i + o) < 180))
+        continue;
+      net++;
+      const toi = [-4, 4, -w * 4, w * 4].some((o) => d[i + o + 3]! > 200 && sang(d, i + o) < 75);
+      if (toi) vien++;
+    }
+    return vien / net;
+  };
+
+  it.each(MA)(
+    "%s: nét sáng có viền tối sát cạnh, gấp rưỡi bản T trở lên ở mọi khung rõ nét",
+    (ma) => {
+      const v = the(ma);
+      for (let k = 1; k < v.so_khung - 2; k++) {
+        const [t, u] = [coVien(v.ve(k), v.w), coVien(v.u.ve(k), v.w)];
+        expect(u, `khung ${k}`).toBeGreaterThan(0.4);
+        expect(u, `khung ${k}: T ${t}`).toBeGreaterThan(t * 1.5);
+      }
+    },
+  );
+
+  it.each(MA)(
+    "%s: cùng thiết kế: bóng hình chỉ nở quanh nét, không mất điểm nào của bản T",
+    (ma) => {
+      const v = the(ma);
+      for (let k = 0; k < v.so_khung; k++) {
+        const [t, u] = [v.ve(k).data, v.u.ve(k).data];
+        for (let i = 3; i < t.length; i += 4) {
+          expect(u[i]! >= t[i]!).toBe(true);
+          if (t[i]! > 0 || u[i] === 0) continue;
+          // điểm mới phải kề nét của T (kể cả chéo)
+          const w = v.w * 4;
+          const ke = [-4, 4, -w, w, -w - 4, -w + 4, w - 4, w + 4].some((o) => t[i + o]! > 100);
+          expect(ke, `khung ${k} điểm ${(i - 3) / 4}`).toBe(true);
+        }
+      }
+    },
+  );
+
+  it("máu và vảy giáp giữ nguyên màu (không bị nhuộm sắc gió, không bị viền đè)", () => {
+    for (const ma of ["HU-132", "HU-133"]) {
+      const v = the(ma);
+      let n = 0;
+      for (let k = 0; k < v.so_khung; k++) {
+        const [t, u] = [v.ve(k).data, v.u.ve(k).data];
+        for (let i = 0; i < t.length; i += 4) {
+          const la = t[i]! > t[i + 1]! + 20 || t[i + 2]! > t[i + 1]! + 3;
+          if (t[i + 3]! < 200 || !la) continue;
+          n++;
+          expect([...u.subarray(i, i + 4)]).toEqual([...t.subarray(i, i + 4)]);
+        }
+      }
+      expect(n, ma).toBeGreaterThan(20);
     }
   });
 });

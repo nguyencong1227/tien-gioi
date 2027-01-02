@@ -34,7 +34,10 @@ import {
   type AvatarArtManifest,
   type AvatarLookSpec,
   avatarLookKey,
+  layerPalettesOf,
+  weaponArtOf,
 } from "./look-assets";
+import { rampOf, type DyePalette } from "./dye";
 import { AVATAR_PACK_BASE_URL } from "./shared-store";
 import { loadV2, type V2Bundle } from "./v2-load";
 import { dir4Of8, isDiagonal8, type Dir8 } from "./dir8";
@@ -180,6 +183,7 @@ export class AvatarSystem {
   /** Bảng kê v2 đang tải: chưa quyết gói cho ai (#3569). */
   private v2Loading = false;
   private readonly specs = new Map<string, AvatarLookSpec>();
+  private readonly swordPalettes = new Map<string, DyePalette>();
   /** Khoá bản 1 -> khoá v2 (có `V2_KEY_PREFIX`) hoặc `null` (không đủ tờ ở v2, ở lại bản 1). Chỉ ghi sau khi v2 sẵn sàng. */
   private readonly upgraded = new Map<string, string | null>();
 
@@ -382,6 +386,18 @@ export class AvatarSystem {
   v2Anchors(lookKey: string): AvatarAnchors | null {
     const key = this.keyOf(lookKey);
     return isV2Key(key) ? this.anchorsOf(key) : null;
+  }
+
+  /** Bảng nhuộm PHI KIẾM của người này: màu kiếm đang đeo; kiếm mẫu không có màu riêng thì màu viền áo và lam nhạt (bản người dùng duyệt). Nhớ theo ngoại hình. */
+  flySwordPalette(lookKey: string): DyePalette | null {
+    let p = this.swordPalettes.get(lookKey);
+    const spec = this.specs.get(lookKey);
+    if (!p && spec) {
+      const { weapon, body } = layerPalettesOf(spec, this.manifest);
+      p = weaponArtOf(spec, this.manifest).colors ? weapon : { main: body!.sub, sub: rampOf(0x9fdcff) }; // prettier-ignore
+      this.swordPalettes.set(lookKey, p!);
+    }
+    return p ?? null;
   }
 
   /**

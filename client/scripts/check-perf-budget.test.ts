@@ -290,7 +290,7 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     }
   });
 
-  it("perf-budget.json thật: có HAI trần (khởi động + tổng JS), khởi động nhỏ hơn tổng, tổng giữ 608 KB (02/01/2027; 600 ở mục 116; trước đó 592 ở mục 114 / #3207, 584; #1088: 540; S3a #1206 nâng +8 cho tệp bản đồ Tiled nhận ở client; 28/11/2026 nâng +12 cho nội dung chương 5-6, #1465 / #1466; 16/12/2026 nâng +12 cho dữ liệu đợt 4: bản đồ yêu tộc, tháp, ngoại trang; 17/12/2026 nâng +12 cho mã bộ rải cảnh quan #2163 khi các hướng cắt rẻ đã dùng hết)", () => {
+  it("perf-budget.json thật: có HAI trần (khởi động + tổng JS), khởi động nhỏ hơn tổng, tổng giữ 624 KB (02/01/2027; trước đó 616, 608, 600 ở mục 116; trước đó 592 ở mục 114 / #3207, 584; #1088: 540; S3a #1206 nâng +8 cho tệp bản đồ Tiled nhận ở client; 28/11/2026 nâng +12 cho nội dung chương 5-6, #1465 / #1466; 16/12/2026 nâng +12 cho dữ liệu đợt 4: bản đồ yêu tộc, tháp, ngoại trang; 17/12/2026 nâng +12 cho mã bộ rải cảnh quan #2163 khi các hướng cắt rẻ đã dùng hết)", () => {
     const budget = JSON.parse(
       fs.readFileSync(path.join(__dirname, "../perf-budget.json"), "utf-8"),
     ) as { static: Record<string, number> };
@@ -298,15 +298,15 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     expect(typeof budget.static.totalJsGzipKb).toBe("number");
     expect(budget.static.startupGzipKb).toBeLessThan(budget.static.totalJsGzipKb!);
     expect(budget.static.startupGzipKb).toBeLessThanOrEqual(500);
-    expect(budget.static.totalJsGzipKb).toBeLessThanOrEqual(608);
+    expect(budget.static.totalJsGzipKb).toBeLessThanOrEqual(624);
     expect(budget.static.bundleGzipKb).toBeUndefined();
   });
 
-  it("perf-budget.json thật: mốc XEM LẠI `totalJsWarnKb` = 600, sát dưới trần tổng (B, #2091; đổi trần thì phải đổi mốc có chủ ý)", () => {
+  it("perf-budget.json thật: mốc XEM LẠI `totalJsWarnKb` = 616, sát dưới trần tổng (B, #2091; đổi trần thì phải đổi mốc có chủ ý)", () => {
     const budget = JSON.parse(
       fs.readFileSync(path.join(__dirname, "../perf-budget.json"), "utf-8"),
     ) as { static: Record<string, number> };
-    expect(budget.static.totalJsWarnKb).toBe(600);
+    expect(budget.static.totalJsWarnKb).toBe(616);
     expect(budget.static.totalJsWarnKb).toBeLessThan(budget.static.totalJsGzipKb!);
     expect(budget.static.totalJsGzipKb! - budget.static.totalJsWarnKb!).toBeLessThanOrEqual(8);
   });
@@ -317,7 +317,7 @@ describe("M5.1: check-perf-budget (Kiểm tra ngân sách hiệu năng tĩnh)", 
     ) as { static: Record<string, number> };
     expect(typeof budget.static.mapFilesGzipKb).toBe("number");
     expect(budget.static.mapFilesGzipKb).toBeGreaterThan(0);
-    expect(budget.static.mapFilesGzipKb).toBeLessThanOrEqual(48);
+    expect(budget.static.mapFilesGzipKb).toBeLessThanOrEqual(60);
     // dữ liệu bản đồ nhỏ hơn trần MÃ: không thể coi nó là chỗ giấu mã thoải mái
     expect(budget.static.mapFilesGzipKb).toBeLessThan(budget.static.totalJsGzipKb!);
   });

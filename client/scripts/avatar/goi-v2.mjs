@@ -28,6 +28,7 @@ export const NHOM = {
   chieu: ["slash", ...NIEM],
   chieu_cao: NIEM_CAO,
   dot_pha: ["dot_pha"],
+  ngu_kiem: ["ngu_cat_canh", "ngu_bay", "ngu_lo_lung", "ngu_dap"],
 };
 export const tenTo = (to, nhom) => (nhom === "co_ban" ? `${to}.png` : `${to}-${nhom}.png`);
 const soCot = (nhom) => NHOM[nhom].reduce((n, a) => n + DONG_TAC[a].khung, 0);
@@ -63,6 +64,8 @@ function vetCua(anim, f, dir, J) {
   return [goc, v.cu, v.x, v.y];
 }
 
+/** Chỗ đặt ô vũ khí khi TAY KHÔNG (đã phóng kiếm làm phi kiếm): nằm hẳn ngoài khung 40x52 nên client cắt bỏ, không cần mã riêng. */
+export const NGOAI_KHUNG = -96;
 /** Một khung của bảng neo. Trường tuỳ chọn chỉ ghi khi khác mặc định. */
 export function neoKhung(anim, f, dir, gioi = "nam") {
   const { P, ve, lat } = khungCua(anim, f, dir);
@@ -75,7 +78,7 @@ export function neoKhung(anim, f, dir, gioi = "nam") {
     handL: pt(J.armL.hand),
     footR: pt(J.legR.ankle),
     footL: pt(J.legL.ankle),
-    weapon: J.weapon,
+    weapon: P.tayKhong ? { ...J.weapon, x: NGOAI_KHUNG, y: NGOAI_KHUNG } : J.weapon,
   };
   const { x = 0, y = 0, cao = 0 } = P.doi ?? {};
   const can = (lat ? -1 : 1) * (P.can ?? 0);

@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { Server, matchMaker } from "colyseus";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { Client } from "colyseus.js";
-import { DEFAULT_MAP_ID, FLY_MSG, roomNameOf } from "@tien-gioi/shared";
+import { DEFAULT_MAP_ID, FLY_MSG, FLY_TAKEOFF_MS, roomNameOf } from "@tien-gioi/shared";
 import { listenWithRetry } from "../test-port";
 import type { WorldRoom } from "./WorldRoom";
 
@@ -62,8 +62,12 @@ describe("ngự kiếm trên máy chủ thật", () => {
     w.state.monsters.clear();
     w.mctrl.clear();
 
+    const notices: unknown[] = [];
+    room.onMessage(FLY_MSG, (m: unknown) => notices.push(m));
     room.send(FLY_MSG, { on: true });
     await waitFor(() => p.fly, "bay");
+    await waitFor(() => notices.length > 0, "tin cất cánh tới client"); // dây `events.fly` của phòng thật
+    expect(notices[0]).toEqual({ kind: "takeoff", ms: FLY_TAKEOFF_MS });
     const mp = p.mp;
     const angle = p.angle;
     room.send("attack", { angle: 2 });

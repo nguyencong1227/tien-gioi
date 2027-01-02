@@ -39,6 +39,9 @@ export const WARDROBE_SLOTS = [
   "face",
 ] as const satisfies readonly CosmeticSlot[];
 
+/** Ô của chế độ `wear` CHƯA hiện ở tủ đồ: vật ngự (mục 147) chờ lát client, và chỉ hiện khi cờ `NGU_KIEM` cho phép. Đổi sang ô khác thì giữ nguyên giá trị. */
+export const HIDDEN_WEAR_SLOTS = ["mount"] as const satisfies readonly CosmeticSlot[];
+
 /** Ô GỐC không có "không đeo" (ai cũng có mặt và tóc): bấm mục đang dùng không gỡ được, không có dòng "Không đeo". */
 export const REQUIRED_SLOTS: readonly CosmeticSlot[] = ["face", "hair"];
 

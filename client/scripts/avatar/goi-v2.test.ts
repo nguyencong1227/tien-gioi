@@ -88,7 +88,9 @@ function goc(anim: string, f: number, dir: string) {
   const { P, ve, lat } = V.khungCua(anim, f, dir);
   const { parts, order } = frameLayers(S, V.LOOK_THU, ve, anim, f, P);
   const o = new Surface(S.W, S.H);
-  for (const l of order) o.blit(parts[l].layer.paint(), parts[l].x, parts[l].y);
+  // tay không (kiếm đã phóng ra làm phi kiếm): không vẽ kiếm trong tay
+  for (const l of order)
+    if (l !== "weapon" || !P.tayKhong) o.blit(parts[l].layer.paint(), parts[l].x, parts[l].y);
   return lat ? o.flipX() : o;
 }
 const moiKhung = (fn: (a: string, f: number, d: string, n: Neo) => void) => {
@@ -112,7 +114,7 @@ describe("gói hình phiên bản 2", () => {
       so++;
       if (!Buffer.from(ghep(a, f, d).data).equals(Buffer.from(goc(a, f, d).data))) lech.push(`${a} ${f} ${d}`); // prettier-ignore
     });
-    expect(so).toBe(5 * 167);
+    expect(so).toBe(5 * 203);
     expect(lech).toEqual([]);
   });
 

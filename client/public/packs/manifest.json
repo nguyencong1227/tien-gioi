@@ -1463,8 +1463,8 @@
       "files": [
         {
           "path": "map-am_suong/scenery.json",
-          "bytes": 39872,
-          "sha256": "14d96c6317dc0fb27b5fd731faffe089e285074c659bce7038445fccdae7f14d"
+          "bytes": 39904,
+          "sha256": "6e15f360efa93c900223696941b6a9b3fe3295286942de6ec28ca13a4d2f27ac"
         },
         {
           "path": "map-am_suong/tileset_world.png",
@@ -1473,11 +1473,11 @@
         },
         {
           "path": "map-am_suong/visual.json",
-          "bytes": 125584,
-          "sha256": "d53e85222966bd6dcb51249d10a96b034e17f0649b407c26cf54d500ea45beac"
+          "bytes": 275744,
+          "sha256": "74e5bce08d66aa34a7761f6965af868c589ce26956fa193229b4bbe4380b70ed"
         }
       ],
-      "bytes": 210118
+      "bytes": 360310
     },
     {
       "id": "map:bi_canh_linh_hu",
@@ -1519,11 +1519,11 @@
         },
         {
           "path": "map-hac_phong/visual.json",
-          "bytes": 109861,
-          "sha256": "779bf2bd6f979ef9b94d32dd9d672884493738c5349ec2928ef8cfdf6913cbb6"
+          "bytes": 280544,
+          "sha256": "3fdc35c3c750532414f7992ced0932b1f71cc9366b630609b0477e57ae80f17b"
         }
       ],
-      "bytes": 189142
+      "bytes": 359825
     },
     {
       "id": "map:han_giao_linh",
@@ -1759,6 +1759,29 @@
         }
       ],
       "bytes": 205151
+    },
+    {
+      "id": "map:me_hat_hoang",
+      "kind": "map",
+      "mapId": "me_hat_hoang",
+      "files": [
+        {
+          "path": "map-me_hat_hoang/scenery.json",
+          "bytes": 23929,
+          "sha256": "e712c11d41ce404470091d194d16af53078fb84e5f7612dd42705798440eafb8"
+        },
+        {
+          "path": "map-me_hat_hoang/tileset_world.png",
+          "bytes": 26425,
+          "sha256": "894dea46082e162fb150b3ca5c0ca5d7648c17223b9ccd95320b89ef71a1410f"
+        },
+        {
+          "path": "map-me_hat_hoang/visual.json",
+          "bytes": 273747,
+          "sha256": "77a7fd6e0494607f486c233971d6a38a2a5f6b3d91fe2ec09bc17a025d9de104"
+        }
+      ],
+      "bytes": 324101
     },
     {
       "id": "map:thien_mon_ha",

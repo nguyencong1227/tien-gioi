@@ -6,6 +6,7 @@
 // để KHÔNG đụng Dev E — xem comment đầu tệp đó.
 import { SuKienKyNgo } from "./ky-ngo";
 import { KY_NGO_DOT2 } from "./ky-ngo-dot2";
+import { KY_NGO_DOT3 } from "./ky-ngo-dot3";
 
 export const KY_NGO_EVENTS: SuKienKyNgo[] = [
   {
@@ -661,6 +662,8 @@ export const KY_NGO_EVENTS: SuKienKyNgo[] = [
       },
     ],
   },
-  // Lô 2 (mục 137.4): bien_co + di_tich chưa dùng ở lô 1, dữ liệu riêng của G trong ky-ngo-dot2.ts.
+  // Lô 2 part 1 (mục 137.4): bien_co + di_tich chưa dùng ở lô 1, dữ liệu riêng của G trong ky-ngo-dot2.ts.
   ...KY_NGO_DOT2,
+  // Lô 2 part 2 (mục 137.4): bien_co/duong + hoang_da + di_tuong + phan_do chưa dùng, dữ liệu riêng của G trong ky-ngo-dot3.ts.
+  ...KY_NGO_DOT3,
 ];

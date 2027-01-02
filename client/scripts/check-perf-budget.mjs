@@ -478,11 +478,13 @@ export function calculateStaticTextureMemory(assetsDir) {
         // Khe nứt của vùng báo đòn (`bao-truoc/`, #2942): bậc Thấp không nạp, tính ở `warnArtBytesByTier`.
         // Hoa văn trận của thang hào nhoáng (`fx-bac/`, #2842) tải lười, chỉ bậc Cao trở lên: tính ở `tranBytesByTier`.
         // Cảnh phòng Động phủ (`dong-phu/`, #3685) là ảnh DOM chỉ tải khi mở bảng (~0,3 MB sau giải mã), không phải texture GPU của Phaser.
+        // Biểu tượng chiêu (`bieu-tuong/`, #3875) là ảnh DOM (`<image>` trong SVG của `skill-icon.ts`), không phải texture của Phaser.
         if (
           ![
             "avatar",
             "avatar-v2",
             "bao-truoc",
+            "bieu-tuong",
             "fx-hu",
             "fx-tr",
             "fx-ct",
@@ -1015,7 +1017,7 @@ export const DEFAULT_AVATAR_LIMITS = {
 };
 
 /** Tên nhóm tờ của gói bản 2 (`nhom` ở `anchors.json`; đuôi `-<nhóm>` của tên tệp tờ lưới khung): khớp `look-assets.ts` (`groupFileSuffix`), `goi-avatar-game.test.ts` canh khi gói có anchors bản 2. */
-export const AVATAR_SHEET_GROUPS = ["chieu", "chieu_cao", "dot_pha"];
+export const AVATAR_SHEET_GROUPS = ["chieu", "chieu_cao", "dot_pha", "ngu_kiem"];
 
 /** "Ô" của một tờ lớp: mọi biến thể của cùng một lớp (body-nam / body-nu, outfit-<bộ>-<giới>, hair-<mã>-back...) chung một ô; một ngoại hình dùng MỖI ô đúng một tờ. */
 function avatarSheetSlot(fileName) {

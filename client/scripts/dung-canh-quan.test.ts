@@ -9,7 +9,7 @@ import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
 import { CLOSED_TILED_MAP_FILES } from "@tien-gioi/shared/src/map-files-closed";
 import { sanitizeScenery } from "../src/gfx/scenery/scenery-data";
 import { sceneryViolations } from "../src/gfx/scenery/scenery-check";
-import { spritesInGame } from "./canh-quan-sprite";
+import { canhTrongGame } from "./canh-quan-sprite";
 import { npcSpotsOf, placeScenery } from "../src/gfx/scenery/scenery-place";
 import { VISUAL_TREE_FRAME } from "../src/gfx/map-visual";
 import { MAP_STYLES, hasOwnStyle, type MapStyle } from "../src/gfx/map-style";
@@ -371,7 +371,7 @@ describe("MD THẬT của D / G -> tệp THẬT trong gói bản đồ (canh b�
       for (const tier of TIERS) {
         const set = placeScenery(map, cat, tier, npcs);
         const loi = sceneryViolations(map, set, cat, tier, npcs, {
-          sprites: spritesInGame(id, map, set, cat),
+          sprites: canhTrongGame(id, map, set, cat)?.sprites,
         });
         expect(loi, `${id}/${tier}`).toEqual([]);
       }

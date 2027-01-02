@@ -119,6 +119,8 @@ export interface PlayerCtrl {
   flyLandUntil?: number;
   /** Ngự kiếm: lần cuối ra đòn (ms), khoá cất cánh */
   flyActAt?: number;
+  /** Lần sớm nhất được nhắc lại "đang ngự kiếm" (giữ phím không dồn lời). */
+  flyWarnAt?: number;
   /** Ngự kiếm: điểm đáp được cuối cùng đã bay qua (dùng khi lưu) */
   flyLast?: { x: number; y: number };
   /**

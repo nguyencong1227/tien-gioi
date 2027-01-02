@@ -1,5 +1,5 @@
 /**
- * Hình đòn của quái THƯỜNG (#2942; người dùng duyệt 25/12, mục 106): đạn theo hệ (DQ-01..08) hoặc riêng loài (DQ-09, 10), đòn gần theo họ loài + hệ (VQ-08, 10..20). Phần THUẦN: loài nào dùng tờ nào, khung nào.
+ * Hình đòn của quái THƯỜNG (#2942; người dùng duyệt 25/12, mục 106): đạn riêng theo họ loài (DQ-09, 10, 14..22) hoặc theo hệ (DQ-01..08, cho loài chưa có hình riêng), đòn gần theo họ loài + hệ (VQ-08, 10..20). Phần THUẦN: loài nào dùng tờ nào, khung nào.
  * Tờ đạn theo hệ ở `assets/mon-fx/` là bản sao byte-giống `docs/art/tu-lam/<mã>/T.png` (`npm run cong -w client`; test canh). Trùm, hệ chưa có hình, tờ chưa về: giữ hình vẽ bằng nét cũ.
  * Bộ vẽ lại (mục 139, 144) xuất từ mã vẽ bằng `npm run don-quai -w client`, có bộ khung rút gọn cho bậc Thấp.
  */
@@ -25,31 +25,62 @@ export const BOLT_LOW: BoltLow = { fly: [0, 4], hit: [0, 2, 4, 6] };
 /** Số khung trong tệp tờ đạn theo hệ: 6 khung sau là cảnh vỡ cũ, không nạp. */
 export const BOLT_FILE = 14;
 /** Đạn riêng của loài (mục 139, 144): hai tờ `<sheet>-bay`, `<sheet>-trung`; `low` = các khung giữ lại ở bậc Thấp. */
-export const BOLT_OWN: Readonly<Record<string, { sheet: string; art: BoltArt; low: BoltLow }>> = {
+export interface OwnBolt {
+  sheet: string;
+  art: BoltArt;
+  low: BoltLow;
+  /** Hàng khung theo hệ màu của loài, trên tổng số hàng trong tờ */
+  row: readonly [number, number];
+}
+/** Một pha: ô rộng, cao, neo ngang, neo dọc, ms mỗi khung, số khung. */
+type Pha = readonly [number, number, number, number, number, number];
+const pha = ([w, h, ax, ay, ms, count]: Pha): BoltPhase => ({ w, h, ax, ay, count, ms });
+/** Ô đã cắt lề trong suốt, chừa 1 px (`catLe`, test canh). Mỗi họ: tờ, loài của từng hàng màu (mỗi chuỗi một hàng khung, các loài cách nhau dấu cách), pha bay, pha trúng (nằm ở chân người trúng), khung trúng giữ lại ở bậc Thấp. */
+const HO_DAN: readonly (readonly [string, readonly string[], Pha, Pha, number[]?])[] = [
   // Rắn phun độc: nọc lục, đọng vũng sủi
-  thanh_lan_xa: {
-    sheet: "dq-09",
-    art: {
-      fly: { w: 56, h: 36, ax: 42, ay: 18, count: 8, ms: 55 },
-      hit: { w: 54, h: 48, ax: 27, ay: 32, count: 9, ms: 70 },
-      flat: true,
-      hide: 14,
-    },
-    low: { fly: [0, 4], hit: [0, 2, 4, 7] },
-  },
+  ["09", ["thanh_lan_xa"], [52, 22, 41, 11, 55, 8], [52, 34, 26, 21, 70, 9]],
   // Hồ bắn hỏa: cầu lửa ba đuôi cáo
-  huyen_ho: {
-    sheet: "dq-10",
-    art: {
-      fly: { w: 64, h: 44, ax: 50, ay: 22, count: 8, ms: 55 },
-      hit: { w: 60, h: 64, ax: 30, ay: 42, count: 8, ms: 60 },
-      flat: true,
-      hide: 14,
-    },
-    low: { fly: [0, 4], hit: [0, 2, 5, 6] },
-  },
-};
-/** Khuôn của một tờ đòn gần: ô `w` x `h`, neo (`ax`, `ay`), `count` khung mỗi hệ, mỗi khung `ms`. */
+  ["10", ["huyen_ho"], [58, 34, 44, 17, 55, 8], [52, 57, 25, 36, 60, 8], [0, 2, 5, 6]],
+  // Từ đây là chín họ #3807. Phun độc: bong bóng nọc
+  ["14", ["doc_thiem doc_tuoc"], [50, 24, 38, 12, 55, 8], [51, 44, 26, 30, 65, 9]],
+  // Phi vũ: chùm lông dao
+  ["15", ["phong_nha liet_khong_ung"], [49, 32, 40, 17, 50, 8], [58, 47, 30, 33, 65, 9]],
+  // Huyết pháp: bàn tay máu (hỏa, âm)
+  [
+    "16",
+    ["huyet_anh", "huyet_mi huyet_sat_chan_truyen"],
+    [53, 26, 44, 13, 55, 8],
+    [52, 46, 26, 32, 65, 9],
+  ],
+  // Sói hú: đầu sói bằng gió (phong, âm)
+  ["17", ["hac_phong_lang", "tan_anh_lang"], [56, 22, 46, 12, 50, 8], [56, 49, 28, 36, 60, 9]],
+  // U hồn: lửa ma có mặt (âm, băng)
+  ["18", ["hai_u_linh", "han_son_quy"], [53, 26, 40, 13, 55, 8], [47, 54, 24, 38, 65, 9]],
+  // Vượn ném linh thạch (mộc, kim, thổ)
+  [
+    "19",
+    ["vien_linh", "thong_ty_vien", "thinh_kinh_bach_vien"],
+    [54, 24, 42, 12, 55, 8],
+    [56, 49, 28, 33, 60, 9],
+  ],
+  // Kiếm khí
+  ["20", ["kiem_linh"], [52, 32, 39, 16, 50, 8], [48, 60, 24, 43, 60, 9]],
+  // Nhật luân: bánh xe nắng
+  ["21", ["hao_quang_linh"], [55, 28, 41, 14, 55, 8], [46, 55, 23, 40, 60, 9], [0, 1, 4, 7]],
+  // Hồ băng: hoa tuyết ba đuôi
+  ["22", ["suong_ho"], [58, 30, 45, 14, 55, 8], [52, 39, 26, 24, 60, 9]],
+];
+export const BOLT_OWN: Readonly<Record<string, OwnBolt>> = Object.fromEntries(
+  HO_DAN.flatMap(([so, hang, bay, trung, hit = [0, 2, 4, 7]]) => {
+    const art = { fly: pha(bay), hit: pha(trung), flat: true, hide: 14 };
+    const low = { fly: BOLT_LOW.fly, hit };
+    return hang.flatMap(
+      (loai, i) =>
+      loai.split(" ").map((k) => [k, { sheet: `dq-${so}`, art, low, row: [i, hang.length] }] as const), // prettier-ignore
+    );
+  }),
+);
+/** Khuôn của một tờ đòn gần: ô `w` x `h` đã cắt lề, neo (`ax`, `ay`) có thể nằm ngoài ô (âm), `count` khung mỗi hệ, mỗi khung `ms`. */
 export interface MeleeArt {
   w: number;
   h: number;
@@ -67,28 +98,11 @@ export interface MeleeArt {
 /** Khuôn mặc định: ô 60x60, tâm quái (6, 30), hướng sang phải; 5 khung mỗi hệ, các hệ nối nhau trong một tờ. */
 export const MELEE_ART: MeleeArt = { w: 60, h: 60, ax: 6, ay: 30, count: 5, ms: 45, still: 1 };
 
-const BOLT_SHEET: Readonly<Record<string, string>> = {
-  kim: "dq-01",
-  moc: "dq-02",
-  thuy: "dq-03",
-  hoa: "dq-04",
-  tho: "dq-05",
-  phong: "dq-06",
-  bang: "dq-07",
-  am: "dq-08",
-};
+/** Hệ có đạn chung, theo thứ tự tờ `dq-01` .. `dq-08`. */
+const BOLT_ELEMENTS = ["kim", "moc", "thuy", "hoa", "tho", "phong", "bang", "am"];
 
-/** Hệ đạn -> loài bắn nó. Ghi tay vì gói client không có `behavior` / `boltElement` (`build/strip-server-fields.ts`); test đối chiếu với luật bắn của máy chủ. */
-export const BOLT_KINDS: Readonly<Record<string, readonly string[]>> = {
-  kim: ["phong_nha", "kiem_linh", "hao_quang_linh", "thong_ty_vien", "liet_khong_ung"],
-  moc: ["vien_linh"],
-  thuy: ["thanh_lan_xa"],
-  hoa: ["huyet_anh", "huyen_ho"],
-  tho: ["thinh_kinh_bach_vien"],
-  phong: ["hac_phong_lang"],
-  bang: ["suong_ho", "han_son_quy"],
-  am: ["doc_thiem", "doc_tuoc", "huyet_mi", "huyet_sat_chan_truyen", "hai_u_linh", "tan_anh_lang"],
-};
+/** Loài bắn xa CHƯA có hình riêng ở `BOLT_OWN` -> hệ đạn của nó (hiện không còn loài nào; quái mới chưa vẽ đạn thì thêm vào đây). Ghi tay vì gói client không có `behavior` / `boltElement` (`build/strip-server-fields.ts`); test đối chiếu với luật bắn của máy chủ. */
+export const BOLT_KINDS: ReadonlyMap<string, string> = new Map();
 
 export interface MeleeSheet {
   /** Mỗi hệ một hàng khung trong tệp, theo thứ tự này; rỗng = một hàng dùng cho mọi hệ. */
@@ -106,7 +120,7 @@ export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
   "vq-08": {
     reach: 49,
     elements: ["none", "kim"],
-    art: { w: 52, h: 58, ax: 1, ay: 29, count: 8, ms: 45, still: 2 },
+    art: { w: 50, h: 55, ax: 0, ay: 27, count: 8, ms: 45, still: 2 },
     low: [1, 2, 4, 6],
     kinds: [
       "ho",
@@ -123,7 +137,7 @@ export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
   "vq-10": {
     reach: 49,
     elements: [],
-    art: { w: 56, h: 54, ax: 3, ay: 41, count: 8, ms: 50, still: 2 },
+    art: { w: 52, h: 44, ax: 2, ay: 32, count: 8, ms: 50, still: 2 },
     low: [1, 2, 4, 6],
     kinds: [
       "sa_hat",
@@ -139,7 +153,7 @@ export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
   "vq-11": {
     reach: 53,
     elements: ["kim", "moc", "tho"],
-    art: { w: 62, h: 68, ax: 31, ay: 48, count: 10, ms: 50, still: 3, ground: 29 },
+    art: { w: 59, h: 61, ax: 30, ay: 44, count: 10, ms: 50, still: 3, ground: 29 },
     low: [1, 2, 4, 8],
     kinds: ["da_vien", "vien_con", "vien_tinh_anh", "bach_mi_vien_ton"],
   },
@@ -147,7 +161,7 @@ export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
   "vq-12": {
     reach: 51,
     elements: ["tho", "bang"],
-    art: { w: 54, h: 88, ax: 1, ay: 48, count: 8, ms: 50, still: 2 },
+    art: { w: 50, h: 86, ax: -1, ay: 46, count: 8, ms: 50, still: 2 },
     low: [1, 2, 4, 6],
     kinds: [
       "hung_au",
@@ -163,7 +177,7 @@ export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
   "vq-13": {
     reach: 45,
     elements: ["moc", "hoa"],
-    art: { w: 46, h: 60, ax: 1, ay: 31, count: 9, ms: 45, still: 3 },
+    art: { w: 42, h: 54, ax: -3, ay: 27, count: 9, ms: 45, still: 3 },
     low: [1, 3, 5, 6],
     kinds: ["ngan_ho", "nhi_vi_linh_ho", "hong_diep_ho", "ngu_vi_yeu_ho", "cuu_vi_thien_ho"],
   },
@@ -171,7 +185,7 @@ export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
   "vq-14": {
     reach: 39,
     elements: ["none", "moc", "thuy"],
-    art: { w: 48, h: 46, ax: 7, ay: 22, count: 8, ms: 45, still: 2 },
+    art: { w: 44, h: 44, ax: 4, ay: 22, count: 8, ms: 45, still: 2 },
     low: [1, 2, 4, 6],
     kinds: ["ran_con", "thanh_lan_mang", "xa_tram", "bich_lan_xa", "xa_ma_mang", "kim_lan_mang"],
   },
@@ -179,7 +193,7 @@ export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
   "vq-15": {
     reach: 43,
     elements: ["none", "thuy", "hoa", "phong"],
-    art: { w: 46, h: 54, ax: 1, ay: 27, count: 8, ms: 50, still: 2 },
+    art: { w: 38, h: 47, ax: -6, ay: 20, count: 8, ms: 50, still: 2 },
     low: [1, 2, 4, 6],
     kinds: [
       "lang",
@@ -196,7 +210,7 @@ export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
   "vq-16": {
     reach: 49,
     elements: ["thuy", "bang"],
-    art: { w: 64, h: 82, ax: 13, ay: 44, count: 8, ms: 50, still: 2 },
+    art: { w: 58, h: 80, ax: 9, ay: 44, count: 8, ms: 50, still: 2 },
     low: [1, 2, 4, 6],
     kinds: ["han_giao_au", "huyen_bang_giao", "han_giao_ho_ve", "tan_anh_giao", "boi_son_quy"],
   },
@@ -204,7 +218,7 @@ export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
   "vq-17": {
     reach: 37,
     elements: ["none"],
-    art: { w: 46, h: 36, ax: 7, ay: 18, count: 6, ms: 55, still: 2 },
+    art: { w: 40, h: 32, ax: 3, ay: 17, count: 6, ms: 55, still: 2 },
     low: [1, 2, 4],
     kinds: ["tho"],
   },
@@ -212,7 +226,7 @@ export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
   "vq-18": {
     reach: 49,
     elements: ["kim", "hoa", "am"],
-    art: { w: 56, h: 90, ax: 5, ay: 50, count: 8, ms: 45, still: 2 },
+    art: { w: 53, h: 79, ax: 3, ay: 48, count: 8, ms: 45, still: 2 },
     low: [1, 2, 4, 6],
     kinds: [
       "luyen_huyet_de_tu",
@@ -227,7 +241,7 @@ export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
   "vq-19": {
     reach: 45,
     elements: ["none", "kim", "moc", "tho"],
-    art: { w: 48, h: 54, ax: 1, ay: 27, count: 8, ms: 50, still: 2 },
+    art: { w: 46, h: 49, ax: 0, ay: 25, count: 8, ms: 50, still: 2 },
     low: [1, 2, 4, 6],
     kinds: ["thach_quy", "cot_tuong", "co_chien_khoi_loi", "tran_mon_thach_tuong", "co_an_linh"],
   },
@@ -235,15 +249,12 @@ export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
   "vq-20": {
     reach: 45,
     elements: ["none", "tho", "am"],
-    art: { w: 60, h: 50, ax: 30, ay: 37, count: 9, ms: 50, still: 3, ground: 24 },
+    art: { w: 59, h: 40, ax: 29, ay: 29, count: 9, ms: 50, still: 3, ground: 24 },
     low: [1, 2, 4, 6],
     kinds: ["cuong_thi", "thuy_thi", "nich_hon", "xich_anh_thu", "phan_than_yeu_vuong"],
   },
 };
 
-const BOLT_OF = new Map<string, string>();
-for (const [element, kinds] of Object.entries(BOLT_KINDS))
-  for (const kind of kinds) BOLT_OF.set(kind, element);
 const MELEE_OF = new Map<string, string>();
 for (const [sheet, s] of Object.entries(MELEE_SHEETS))
   for (const kind of s.kinds) MELEE_OF.set(kind, sheet);
@@ -272,10 +283,12 @@ function boltSet(
   art: BoltArt,
   low: BoltLow | null,
   flyFile: number,
+  [row, rows]: readonly [number, number] = [0, 1],
 ): BoltSet {
   const { fly, hit } = art;
   const to = (p: BoltPhase, sheet: string, total: number, pick?: readonly number[]): MonFxPart => {
-    const part = { key: `mf:${sheet}`, sheet, w: p.w, h: p.h, from: 0, count: p.count, total };
+    const key = `mf:${sheet}${rows > 1 ? `:${row}` : ""}`;
+    const part = { key, sheet, w: p.w, h: p.h, from: row * p.count, count: p.count, total: total * rows }; // prettier-ignore
     return pick ? { ...part, key: `${part.key}:thap`, count: pick.length, pick } : part;
   };
   return {
@@ -287,16 +300,17 @@ function boltSet(
 
 /** Đạn theo hệ; `null` = hệ lạ hoặc không có hệ. */
 export function elementBolt(element: unknown, low = false): BoltSet | null {
-  if (typeof element !== "string" || !Object.hasOwn(BOLT_SHEET, element)) return null;
-  const sheet = BOLT_SHEET[element]!;
+  const i = BOLT_ELEMENTS.indexOf(element as string);
+  if (i < 0) return null;
+  const sheet = `dq-0${i + 1}`;
   return boltSet([sheet, `${sheet}-trung`], BOLT_ART, low ? BOLT_LOW : null, BOLT_FILE);
 }
 
 /** Đạn riêng của loài; `null` = loài dùng đạn theo hệ. */
 export function ownBolt(kind: string | undefined, low = false): BoltSet | null {
   if (kind === undefined || !Object.hasOwn(BOLT_OWN, kind)) return null;
-  const { sheet, art, low: rut } = BOLT_OWN[kind]!;
-  return boltSet([`${sheet}-bay`, `${sheet}-trung`], art, low ? rut : null, art.fly.count);
+  const { sheet, art, low: rut, row } = BOLT_OWN[kind]!;
+  return boltSet([`${sheet}-bay`, `${sheet}-trung`], art, low ? rut : null, art.fly.count, row);
 }
 
 /** Khuôn ở bậc Thấp của các tờ có bản rút gọn. */
@@ -377,14 +391,15 @@ export function bitePart(kind: string | undefined, low = false): MonFxPart | nul
 const HIT_EDGE = 20;
 /** Dời tờ đòn gần của loài khi vẽ ngay trên người TRÚNG cú lao (neo ở tâm người). */
 export function chargeHitShift(kind: string): number {
-  const sheet = MELEE_OF.get(kind);
-  return sheet ? HIT_EDGE - MELEE_SHEETS[sheet]!.reach : 0;
+  const sheet = MELEE_SHEETS[MELEE_OF.get(kind) ?? ""];
+  // tờ nằm trên mặt đất: đặt ngay dưới người trúng
+  return sheet ? -(sheet.art?.ground ?? sheet.reach - HIT_EDGE) : 0;
 }
 
 /** Mọi phần hình một loài quái dùng tới; bậc Thấp thì bản rút gọn. */
 export function partsOfKind(kind: string, low = false): MonFxPart[] {
   const lao = (Object.keys(CHARGE_PIECES) as PieceId[]).map((id) => chargePart(kind, id, low));
-  const o = ownBolt(kind, low) ?? elementBolt(BOLT_OF.get(kind), low);
+  const o = ownBolt(kind, low) ?? elementBolt(BOLT_KINDS.get(kind), low);
   const dan = o ? [o.fly, o.hit] : [];
   return [meleePart(kind, low), ...dan, ...lao, bitePart(kind, low)].filter((p) => p !== null);
 }

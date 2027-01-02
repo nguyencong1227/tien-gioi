@@ -2,6 +2,4 @@
 
 Tệp ở đây đúng khung của [`docs/canh-quan/README.md`](../canh-quan/README.md) nhưng bản đồ chưa có trong `shared/`, nên chưa đặt vào `docs/canh-quan/` được (test ở đó đòi id bản đồ thật). Khi PR nối bản đồ thêm id vào `shared/`, chuyển tệp sang `docs/canh-quan/` trong cùng PR.
 
-| Tệp | Bản đồ | Issue |
-|---|---|---|
-| `me_hat_hoang.md` | Mê Hạt Hoang | #3669 |
+Hiện không có vùng nào chờ: Mê Hạt Hoang đã chuyển sang `docs/canh-quan/` (#3746).

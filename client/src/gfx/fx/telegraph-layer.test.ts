@@ -782,11 +782,11 @@ describe("TelegraphLayer: đạn có hình nhiều khung (#2942)", () => {
     expect(imgs[0]!.visible).toBe(false);
     layer.update(60);
     expect(imgs[0]).toMatchObject({ visible: true, key: "mf:dq-09-bay", rotation: Math.PI });
-    expect(imgs[0]).toMatchObject({ flipY: true, origin: [42 / 56, 0.5], frame: { name: "1" } });
+    expect(imgs[0]).toMatchObject({ flipY: true, origin: [41 / 52, 0.5], frame: { name: "1" } });
     layer.boltHit(70, 210, 120); // đạn ở (64, 200)
     layer.update(330);
     expect(imgs[0]).toMatchObject({ x: 70, y: 210, key: "mf:dq-09-trung", rotation: 0 });
-    expect(imgs[0]).toMatchObject({ flipY: false, origin: [0.5, 32 / 48], frame: { name: "3" } });
+    expect(imgs[0]).toMatchObject({ flipY: false, origin: [0.5, 21 / 34], frame: { name: "3" } });
     layer.update(120 + 629);
     expect(layer.stats().bolts).toBe(1);
     layer.update(120 + 630);
@@ -848,6 +848,22 @@ describe("TelegraphLayer: đạn có hình nhiều khung (#2942)", () => {
     expect(imgs).toHaveLength(8);
     layer.destroy();
     expect(imgs.every((i) => i.destroyed)).toBe(true);
+  });
+
+  it("tờ đạn có neo không nằm giữa ô: bay sang trái là ảnh gương đúng của bay sang phải, không bị dời dọc", () => {
+    const soi = ownBolt("hac_phong_lang")!;
+    const { h, ay } = soi.art.fly;
+    expect(ay * 2).not.toBe(h);
+    const tam = (angle: number) => {
+      const mac = { fly: soi.fly.key, hit: soi.hit.key, art: soi.art };
+      const { layer, imgs } = make(24, { value: true }, undefined, undefined, () => mac);
+      layer.bolt(bolt({ angle }), 0);
+      // Phaser lật TRONG ô: hàng `ay` của tờ hiện ở hàng `h - ay`; lệch bao nhiêu so với đường bay?
+      const { flipY, origin } = imgs[0]!;
+      return [flipY, (flipY ? h - ay : ay) - origin[1]! * h];
+    };
+    expect(tam(0)).toEqual([false, 0]);
+    expect(tam(Math.PI)).toEqual([true, 0]);
   });
 
   it("gỡ tờ giữa chừng (xuống bậc Thấp): đạn bay tiếp bằng nét, đạn đang vỡ thì bỏ, vùng báo trước còn nguyên", () => {

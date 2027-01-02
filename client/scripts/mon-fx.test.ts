@@ -13,8 +13,9 @@ import {
 import { mapKinds } from "./motion-budget";
 import { TRUNG_HE, VE_TRUNG } from "./vat-the/dan-trung.mjs";
 import { DAN_NEO, DAN_QUAI, DH, DW } from "./vat-the/dan-quai.mjs";
-import { BO_DON, DAN_RIENG, HE_DON_2, toDan, toDon, toLao } from "./vat-the/dong-goi-don-quai.mjs";
-import { MAU_DON } from "./vat-the/don-quai-2.mjs";
+import { DAN_HO } from "./vat-the/dan-ho.mjs";
+import { BO_DON, catDan, catDon, catHo, catTap, DAN_RIENG, HE_DON_2, HE_LAO, heHo, toDan, toDon, toHo, toLao } from "./vat-the/dong-goi-don-quai.mjs"; // prettier-ignore
+import { MAU_DON, veMau } from "./vat-the/don-quai-2.mjs";
 import { DON, VH, VQ_NEO, VW } from "./vat-the/don-gan.mjs";
 import { MELEE_MAX, MeleeLayer } from "../src/gfx/mon-fx/melee-layer";
 import {
@@ -40,7 +41,7 @@ import {
   partBytes,
   partsOfKind,
 } from "../src/gfx/mon-fx/mon-fx-art";
-import { BITE_ART_LOW, CHARGE_STYLES } from "../src/gfx/mon-fx/charge-art";
+import { BITE_ART, BITE_ART_LOW, CHARGE_STYLES } from "../src/gfx/mon-fx/charge-art";
 import { MON_FX_CAP, MonFxStore } from "../src/gfx/mon-fx/mon-fx-store";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
@@ -53,7 +54,7 @@ const size = (f: string) => {
 describe("đòn quái thường: dữ liệu (#2942)", () => {
   it("tệp trong game giống từng byte tờ đã duyệt, không thừa tệp, đúng số khung", () => {
     const dir = path.join(ROOT, "client/public/assets/mon-fx");
-    const lao = { ...toLao(), ...toDan() } as Record<string, { toPNG(): Buffer }>;
+    const lao = { ...toLao(), ...toDan(), ...toHo() } as Record<string, { toPNG(): Buffer }>;
     const parts = [
       ...new Map(
         [...Object.values(CHARGE_STYLES).map((d) => d.kinds[0]!), ...Object.keys(BOLT_OWN)]
@@ -100,7 +101,8 @@ describe("đòn quái thường: dữ liệu (#2942)", () => {
       const [p] = (BO_DON as Record<string, any>)[ma].phan;
       const s = MELEE_SHEETS[ma.toLowerCase()]!;
       expect([s.elements, s.reach, s.low], ma).toEqual([he, p.tam, p.thap]);
-      const art = { w: p.w, h: p.h, ax: p.neo[0], ay: p.neo[1], count: p.khung, ms: p.ms };
+      const c = catDon(ma);
+      const art = { w: c.w, h: c.h, ax: c.neo[0], ay: c.neo[1], count: p.khung, ms: p.ms };
       expect(s.art, ma).toMatchObject(art);
       expect(s.art!.ground, ma).toBe(p.cach);
     }
@@ -111,15 +113,34 @@ describe("đòn quái thường: dữ liệu (#2942)", () => {
     expect(BOLT_LOW.hit).toEqual(thap);
     expect(Object.keys(VE_TRUNG)).toEqual(HE);
     // đạn riêng: loài, khuôn hai pha và khung bậc Thấp như bản vẽ đã duyệt
-    const rieng = Object.entries(BOLT_OWN);
+    const rieng = Object.entries(BOLT_OWN).filter(([, o]) => DAN_RIENG.includes(o.sheet.toUpperCase())); // prettier-ignore
     expect(rieng.map(([, o]) => o.sheet.toUpperCase())).toEqual(DAN_RIENG);
     for (const [kind, o] of rieng) {
       const bo = (MAU_DON as Record<string, any>)[o.sheet.toUpperCase()];
-      const khuon = (p: any) => ({ w: p.w, h: p.h, ax: p.neo[0], ay: p.neo[1], count: p.khung, ms: p.ms }); // prettier-ignore
+      const khuon = (p: any, i: number) => {
+        const c = catDan(o.sheet.toUpperCase(), i);
+        return { w: c.w, h: c.h, ax: c.neo[0], ay: c.neo[1], count: p.khung, ms: p.ms };
+      };
       expect([kind, o.art.fly, o.art.hit]).toEqual([bo.loai, ...bo.phan.map(khuon)]);
       expect([o.low.fly, o.low.hit]).toEqual(bo.phan.map((p: any) => p.thap));
       expect(o.art.flat).toBe(!bo.phan[1].xoay);
     }
+    // họ đạn #3807: đúng loài, đúng hàng màu theo hệ đạn, khuôn đã cắt lề
+    for (const [ma, b] of Object.entries(DAN_HO as Record<string, any>)) {
+      const cua = Object.entries(BOLT_OWN).filter(([, o]) => o.sheet === ma.toLowerCase());
+      expect(cua.map(([k]) => k).sort(), ma).toEqual(Object.keys(b.loai).sort());
+      const khuon = b.phan.map((p: any) => {
+        const c = catHo(ma, p);
+        return { w: c.w, h: c.h, ax: c.neo[0], ay: c.neo[1], count: p.khung, ms: p.ms };
+      });
+      const he = heHo(ma) as string[];
+      for (const [k, o] of cua) {
+        expect([o.art.fly, o.art.hit], k).toEqual(khuon);
+        expect([o.low.fly, o.low.hit], k).toEqual(b.phan.map((p: any) => p.thap));
+        expect([o.art.flat, he[o.row[0]], o.row[1]], k).toEqual([true, b.loai[k], he.length]); // prettier-ignore
+      }
+    }
+    expect(Object.keys(BOLT_OWN)).toHaveLength(DAN_RIENG.length + Object.values(DAN_HO as Record<string, any>).reduce((n, b) => n + Object.keys(b.loai).length, 0)); // prettier-ignore
     expect([MELEE_ART.w, MELEE_ART.h, MELEE_ART.ax, MELEE_ART.ay]).toEqual([VW, VH, ...VQ_NEO]);
     HE.forEach((he, i) => {
       const { fly, hit } = elementBolt(he)!;
@@ -131,11 +152,53 @@ describe("đòn quái thường: dữ liệu (#2942)", () => {
     }
   });
 
+  it("cắt lề không đổi hình (#3834): mọi điểm của bản vẽ nằm đúng chỗ so với neo trong tờ của game, không mất, không thừa", () => {
+    const so = (ten: string, to: any, art: any, p: any, he: string[], ve: (k: number, h: string) => any) => {
+      // `Surface.blit` nhân màu của điểm bán trong suốt với độ đục
+      const mau = (d: any, i: number, n: number) => (n === 3 ? d[i + 3] : Math.round((d[i + n] * d[i + 3]) / 255)); // prettier-ignore
+      let [sai, diem, coTrongTo] = [0, 0, 0];
+      for (let i = 3; i < to.data.length; i += 4) if (to.data[i]) coTrongTo++;
+      he.forEach((h, j) => {
+        for (let k = 0; k < p.khung; k++) {
+          const { data } = ve(k, h);
+          for (let y = 0; y < p.h; y++)
+            for (let x = 0; x < p.w; x++) {
+              const i = (y * p.w + x) * 4;
+              if (!data[i + 3]) continue;
+              diem++;
+              const [u, v] = [x - p.neo[0] + art.ax, y - p.neo[1] + art.ay];
+              const t = (v * to.w + (j * p.khung + k) * art.w + u) * 4;
+              if (u < 0 || v < 0 || u >= art.w || v >= art.h) sai++;
+              else if ([0, 1, 2, 3].some((n) => to.data[t + n] !== mau(data, i, n))) sai++;
+            }
+        }
+      });
+      expect(diem, ten).toBeGreaterThan(0);
+      expect([sai, coTrongTo], ten).toEqual([0, diem]);
+    }; // prettier-ignore
+    const bo = BO_DON as Record<string, any>;
+    for (const [ma, he] of Object.entries(HE_DON_2)) {
+      const p = bo[ma].phan[0];
+      so(ma, toDon(ma), MELEE_SHEETS[ma.toLowerCase()]!.art, p, he.length ? he : [bo[ma].he], (k, h) => veMau(ma, p, k, false, h)); // prettier-ignore
+    }
+    const dan = toDan() as Record<string, any>;
+    for (const ma of DAN_RIENG) {
+      const { art } = ownBolt(bo[ma].loai)!;
+      [art.fly, art.hit].forEach((a, i) => {
+        const p = bo[ma].phan[i];
+        so(`${ma} ${i}`, dan[`${ma.toLowerCase()}-${["bay", "trung"][i]}`], a, p, [bo[ma].he], (k, h) => veMau(ma, p, k, false, h)); // prettier-ignore
+      });
+    }
+    const tap = bo["VQ-09"].phan[1];
+    so("táp", (toLao() as Record<string, any>)["vq-09"], BITE_ART, tap, HE_LAO, (k, h) => veMau("VQ-09", tap, k, false, h)); // prettier-ignore
+    expect(BITE_ART.h).toBe(catTap().h);
+  });
+
   it("mọi quái thường có hình cho đòn của nó: bắn thì có đạn đúng hệ, đánh gần thì có vệt đúng hệ", () => {
     for (const d of MONSTERS) {
       const el = d.boltElement ?? d.element;
-      const bolts = Object.keys(BOLT_KINDS).filter((e) => BOLT_KINDS[e]!.includes(d.id));
-      expect(bolts, d.id).toEqual(isRanged(d) ? [el] : []);
+      // mỗi loài bắn xa có đúng MỘT nguồn hình: riêng, hoặc theo hệ
+      expect(BOLT_KINDS.get(d.id), d.id).toBe(isRanged(d) && !ownBolt(d.id) ? el : undefined);
       for (const low of [false, true]) {
         const o = ownBolt(d.id, low) ?? (isRanged(d) ? elementBolt(el, low) : null);
         if (o) expect([isRanged(d), partsOfKind(d.id, low)], d.id).toEqual([true, [o.fly, o.hit]]);
@@ -309,7 +372,7 @@ describe("MonFxStore: nạp theo loài đang có mặt", () => {
     for (let i = 0; i < 5; i++) g.store.want(kind);
     await xong();
     expect(g.urls.filter((u) => u.includes("vq-19"))).toHaveLength(1);
-    expect(g.tex.get(p.key)).toEqual(Array.from({ length: 8 }, (_, i) => (p.from + i) * 48));
+    expect(g.tex.get(p.key)).toEqual(Array.from({ length: 8 }, (_, i) => (p.from + i) * p.w));
     expect(g.store.ready(p)).toBe(p.key);
   });
 
@@ -319,15 +382,15 @@ describe("MonFxStore: nạp theo loài đang có mặt", () => {
     await xong();
     const p = meleePart("ho_van", true)!;
     // đường lao không có bụi to, không có tờ đáp của hổ; hàm táp ba khung
-    expect(g.urls.map((u) => path.basename(u, ".png")).sort()).toEqual(["dq-04", "dq-04-trung", "lao-ho-vet", "vq-08", "vq-09", "vq-09-bui-nho", "vq-09-cao", "vq-09-gio", "vq-15"]); // prettier-ignore
-    expect(g.tex.get("mf:vq-09:none:thap")).toEqual([0, 1, 5].map((f) => f * 62));
+    expect(g.urls.map((u) => path.basename(u, ".png")).sort()).toEqual(["dq-16-bay", "dq-16-trung", "lao-ho-vet", "vq-08", "vq-09", "vq-09-bui-nho", "vq-09-cao", "vq-09-gio", "vq-15"]); // prettier-ignore
+    expect(g.tex.get("mf:vq-09:none:thap")).toEqual([0, 1, 5].map((f) => f * BITE_ART.w));
     expect(g.store.bite("lang")).toEqual({
       key: "mf:vq-09:none:thap",
       art: BITE_ART_LOW,
       shift: 0,
     });
     expect([g.store.bite("han_lang"), g.store.bite("ho"), g.store.bite(undefined)]).toEqual([null, null, null]); // prettier-ignore
-    expect(g.tex.get(p.key)).toEqual([1, 2, 4, 6].map((f) => (8 + f) * 52));
+    expect(g.tex.get(p.key)).toEqual([1, 2, 4, 6].map((f) => (8 + f) * p.w));
     expect(g.store.melee("ho_van")).toEqual({ key: p.key, art: meleeArt("ho_van", true) });
     // hổ trúng cú vồ: tờ cào sẵn có, dời về đúng người
     expect(g.store.bite("ho_van")).toEqual({ key: p.key, art: meleeArt("ho_van", true), shift: chargeHitShift("ho_van") }); // prettier-ignore
@@ -335,7 +398,7 @@ describe("MonFxStore: nạp theo loài đang có mặt", () => {
     expect(g.store.melee("huyet_anh")).toBeNull();
     g.store.want("huyet_nguyet_lang"); // hệ hoả: hàng thứ ba của tờ táp và tờ gió
     await xong();
-    expect(g.tex.get("mf:vq-09:hoa:thap")).toEqual([14, 15, 19].map((f) => f * 62));
+    expect(g.tex.get("mf:vq-09:hoa:thap")).toEqual([14, 15, 19].map((f) => f * BITE_ART.w));
     expect(g.tex.get("mf:vq-09-gio:hoa")).toEqual([2 * 122]);
     g.st.low = false;
     expect(g.store.melee("ho_van")).toBeNull();
@@ -351,33 +414,45 @@ describe("MonFxStore: nạp theo loài đang có mặt", () => {
     const g = gia();
     expect(g.store.bolt("huyen_ho", "hoa")).toBeNull();
     g.store.want("huyen_ho");
-    g.store.want("huyet_anh");
     await xong();
     const o = ownBolt("huyen_ho")!;
     expect(g.store.bolt("huyen_ho", "hoa")).toEqual({ fly: o.fly.key, hit: o.hit.key, art: o.art });
+    // đạn theo hệ: hiện mọi loài đã có hình riêng nên đặt sẵn hai tờ như thể một loài mới chưa vẽ đã nạp
     const h = elementBolt("hoa")!;
+    for (const p of [h.fly, h.hit]) g.tex.set(p.key, []);
     const he = { fly: h.fly.key, hit: h.hit.key, art: BOLT_ART };
-    expect([g.store.bolt("huyet_anh", "hoa"), g.store.bolt(undefined, "hoa")]).toEqual([he, he]);
+    expect([g.store.bolt("loai_moi", "hoa"), g.store.bolt(undefined, "hoa")]).toEqual([he, he]);
     g.tex.delete(o.hit.key); // thiếu một tờ thì không dùng nửa bộ
     expect(g.store.bolt("huyen_ho", "hoa")).toEqual(he);
     g.tex.delete(h.hit.key);
     expect(g.store.bolt(undefined, "hoa")).toBeNull();
     expect(g.store.bolt(undefined, "thuy")).toBeNull();
     g.st.low = true;
-    expect(g.store.bolt("huyet_anh", "hoa")).toBeNull();
+    expect(g.store.bolt("huyen_ho", "hoa")).toBeNull();
     g.store.want("huyen_ho");
-    g.store.want("huyet_anh");
     await xong();
     const t = ownBolt("huyen_ho", true)!;
     expect(g.store.bolt("huyen_ho", "hoa")).toEqual({ fly: t.fly.key, hit: t.hit.key, art: t.art });
-    expect(g.tex.get(t.hit.key)).toEqual([0, 2, 5, 6].map((f) => f * 60));
+    expect(g.tex.get(t.hit.key)).toEqual([0, 2, 5, 6].map((f) => f * t.hit.w));
     const n = elementBolt("hoa", true)!;
-    expect(g.store.bolt("huyet_anh", "hoa")).toEqual({
-      fly: n.fly.key,
-      hit: n.hit.key,
-      art: n.art,
-    });
-    expect(g.tex.get(n.fly.key)).toEqual([0, 4 * 64]);
+    expect([n.fly.pick, n.hit.pick]).toEqual([BOLT_LOW.fly, BOLT_LOW.hit]);
+  });
+
+  it("họ đạn nhiều hệ màu: mỗi loài nạp đúng hàng của mình, cùng hệ thì dùng chung tờ; bậc Thấp cũng đúng hàng", async () => {
+    const g = gia();
+    for (const k of ["thinh_kinh_bach_vien", "huyet_mi", "huyet_sat_chan_truyen"]) g.store.want(k);
+    await xong();
+    const [vuon, mi] = [ownBolt("thinh_kinh_bach_vien")!, ownBolt("huyet_mi")!];
+    expect(g.tex.get(vuon.fly.key)).toEqual(Array.from({ length: 8 }, (_, i) => (16 + i) * 54));
+    expect(g.tex.get(mi.hit.key)).toEqual(Array.from({ length: 9 }, (_, i) => (9 + i) * 52));
+    expect(ownBolt("huyet_sat_chan_truyen")).toEqual(mi);
+    expect(ownBolt("huyet_anh")!.fly.key).not.toBe(mi.fly.key);
+    expect(g.urls.filter((u) => u.includes("dq-16"))).toHaveLength(2);
+    g.st.low = true;
+    g.store.want("thinh_kinh_bach_vien");
+    await xong();
+    const thap = ownBolt("thinh_kinh_bach_vien", true)!;
+    expect(g.tex.get(thap.hit.key)).toEqual([0, 2, 4, 7].map((f) => (18 + f) * 56));
   });
 
   it("không bao giờ vượt trần bộ nhớ dù mọi loài cùng xuất hiện", async () => {
@@ -476,6 +551,24 @@ describe("MeleeLayer", () => {
     expect(made[0]!.Frame).toEqual([2]);
     l.update(320);
     expect(l.count).toBe(0);
+  });
+
+  it("đánh sang trái là ảnh gương của đánh sang phải, dù neo không ở giữa ô (#3834)", () => {
+    // chỗ hiện của hàng `v` trong ô: Phaser lật trong ô (`MultiPipeline.batchSprite`), rồi mới quay quanh neo
+    const hang = (o: Record<string, unknown>, h: number, v: number) => {
+      const goc = (o.Origin as number[])[1]! * h;
+      const y = (o.FlipY as boolean[])[0] ? h - v - goc : v - goc;
+      return y * Math.cos((o.Rotation as number[])[0]!);
+    };
+    const to = Object.entries(MELEE_SHEETS).map(([ten, s]) => [ten, s.art ?? MELEE_ART] as const);
+    expect(to.some(([, a]) => a.ground === undefined && Math.abs(a.h - 2 * a.ay) > 10)).toBe(true);
+    for (const [ten, art] of [...to, ["vq-09", BITE_ART] as const]) {
+      const { l, made } = gia();
+      l.play("a", 0, 0, 0, 0, 0, art);
+      l.play("a", 0, 0, Math.PI, 0, 0, art);
+      for (const v of [0, art.ay, art.h])
+        expect(hang(made[1]!, art.h, v), `${ten} hàng ${v}`).toBeCloseTo(hang(made[0]!, art.h, v));
+    }
   });
 
   it("đòn nằm trên mặt đất: đặt ở chỗ rơi theo hướng đánh, không quay, không lật", () => {

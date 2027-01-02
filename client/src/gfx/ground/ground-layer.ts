@@ -33,28 +33,32 @@ export interface ChunkRef {
   seen: boolean;
 }
 
-/** Các mảnh cần có cho khung nhìn (px thế giới), thêm vành `ring` mảnh; trong khung nhìn trước, rồi gần tâm trước. */
+/** Số mảnh vẽ thêm ngoài mỗi biên bản đồ (mục 149.2): phủ hết dải còn nhìn thấy qua sương (`BAND` của `ngoai-bien`). */
+export const GROUND_OUT = 2;
+
+/** Các mảnh cần có cho khung nhìn (px thế giới), thêm vành `ring` mảnh, tối đa `out` mảnh ngoài biên; trong khung nhìn trước, rồi gần tâm trước. */
 export function wantedChunks(
   view: { x: number; y: number; width: number; height: number },
   worldW: number,
   worldH: number,
   ring = 1,
+  out = 0,
 ): ChunkRef[] {
   const C = GROUND_CHUNK;
-  const maxX = Math.ceil(worldW / C) - 1;
-  const maxY = Math.ceil(worldH / C) - 1;
+  const maxX = Math.ceil(worldW / C) - 1 + out;
+  const maxY = Math.ceil(worldH / C) - 1 + out;
   const x0 = Math.floor(view.x / C);
   const y0 = Math.floor(view.y / C);
   const x1 = Math.ceil((view.x + view.width) / C) - 1;
   const y1 = Math.ceil((view.y + view.height) / C) - 1;
   const mx = (view.x + view.width / 2) / C - 0.5;
   const my = (view.y + view.height / 2) / C - 0.5;
-  const out: ChunkRef[] = [];
-  for (let cy = Math.max(0, y0 - ring); cy <= Math.min(maxY, y1 + ring); cy++)
-    for (let cx = Math.max(0, x0 - ring); cx <= Math.min(maxX, x1 + ring); cx++)
-      out.push({ cx, cy, seen: cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1 });
+  const list: ChunkRef[] = [];
+  for (let cy = Math.max(0 - out, y0 - ring); cy <= Math.min(maxY, y1 + ring); cy++)
+    for (let cx = Math.max(0 - out, x0 - ring); cx <= Math.min(maxX, x1 + ring); cx++)
+      list.push({ cx, cy, seen: cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1 });
   const far = (c: ChunkRef) => (c.cx - mx) ** 2 + (c.cy - my) ** 2;
-  return out.sort((a, b) => Number(b.seen) - Number(a.seen) || far(a) - far(b));
+  return list.sort((a, b) => Number(b.seen) - Number(a.seen) || far(a) - far(b));
 }
 
 /** Bộ nhớ đồ hoạ của một mảnh (byte RGBA): bậc Thấp và Vừa giữ nửa độ phân giải nên chỉ còn một phần tư. */
@@ -188,7 +192,7 @@ export class GroundLayer {
 
   private fill(now: () => number): void {
     const cam = this.scene.cameras.main;
-    const want = wantedChunks(cam.worldView, this.map.worldW, this.map.worldH);
+    const want = wantedChunks(cam.worldView, this.map.worldW, this.map.worldH, 1, GROUND_OUT);
     const todo = want.filter((c) => !this.chunks.has(`${c.cx},${c.cy}`));
     this.missing = todo.reduce((n, c) => n + Number(c.seen), 0);
     this.idle = todo.length === 0;

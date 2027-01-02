@@ -5,7 +5,9 @@
  * bước cố định nên máy chậm vẫn ra cùng một đoạn phim.
  *
  * Chạy: npm run build -w client && node client/scripts/quay-don-quai.mjs --out <thư mục> [--ma VQ-08] [--loai <loài khác>] [--he <hệ của đạn>]
+      const doc = laoDoc(ma);
  * Mẫu đòn của TRÙM (`don-trum.mjs`, #3809) chỉ quay khi gọi đúng mã: --ma VQ-23 [--loai thanh_xa] [--huong <độ, 0 = phải, 90 = xuống>].
+ * Họ đạn (`dan-ho.mjs`, #3807, đã nối vào game) cũng chỉ quay khi gọi đúng mã: --ma DQ-16 [--loai huyet_mi] --ban cu,cu-thap; hệ màu lấy theo loài.
  * Ra `<mã>-cu-NN.png`, `<mã>-moi-NN.png`, `<mã>-thap-NN.png` (mỗi khung `BUOC` ms); ghép thành ảnh động bằng `ghep-don-quai.py`.
  */
 import { Buffer } from "node:buffer";
@@ -18,6 +20,7 @@ import WebSocket from "ws";
 import { Surface } from "./avatar/surface.mjs";
 import { launchChrome } from "./chrome-launch.mjs";
 import { freePort } from "./free-port.mjs";
+import { DAN_HO, veDanHo } from "./vat-the/dan-ho.mjs";
 import { khungThap, veMau } from "./vat-the/don-quai-2.mjs";
 import { DON_TRUM, veDonTrum } from "./vat-the/don-trum.mjs";
 import { BO_DON } from "./vat-the/dong-goi-don-quai.mjs";
@@ -43,6 +46,8 @@ const CANH = {
   "VQ-11": { n: 18, don: 200, cach: 40, w: 190, h: 130 },
   "VQ-23": { n: 18, don: 200, cach: 42, w: 200, h: 170 },
   "VQ-24": { n: 18, don: 200, cach: 48, w: 200, h: 170 },
+  "VQ-25": { n: 18, don: 200, cach: 42, w: 200, h: 170 },
+  "VQ-26": { n: 18, don: 200, cach: 48, w: 200, h: 170 },
   "DQ-10": { n: 32, don: 200, cach: 190, w: 310, h: 130 },
 };
 
@@ -66,13 +71,21 @@ for (const s of ["SIGINT", "SIGTERM"]) process.on(s, () => dong().then(() => pro
 
 /** Hướng đánh (rad); chỉ mẫu đòn trùm dùng. */
 const HUONG = (Number(argOf("--huong", "0")) * Math.PI) / 180;
+/** Cú lao (VQ-09) lao dọc: khung hình dựng đứng. */
+const laoDoc = (ma) => ma === "VQ-09" && Math.abs(Math.sin(HUONG)) > 0.5;
 /** Loài đang quay của bộ `bo`. */
-const loaiCua = (bo) => argOf("--loai", bo.loai ?? Object.keys(bo.trum)[0]);
+const loaiCua = (bo) =>
+  argOf("--loai", typeof bo.loai === "string" ? bo.loai : Object.keys(bo.loai ?? bo.trum)[0]);
+/** Hệ của viên đạn mà bộ `bo` bắn. */
+const heDan = (bo) =>
+  argOf("--he", typeof bo.loai === "object" ? bo.loai[loaiCua(bo)] : bo.he === "hoa" ? "hoa" : "thuy"); // prettier-ignore
 /** Một khung của mẫu, đúng màu của loài đang quay. */
 const veKhung = (ma, p, k, thap) =>
-  DON_TRUM[ma]
-    ? veDonTrum(p, k, DON_TRUM[ma].trum[loaiCua(DON_TRUM[ma])])
-    : veMau(ma, p, k, thap, BO_DON[ma].he);
+  DAN_HO[ma]
+    ? veDanHo(p, k, heDan(DAN_HO[ma]), DAN_HO[ma].mau)
+    : DON_TRUM[ma]
+      ? veDonTrum(p, k, DON_TRUM[ma].trum[loaiCua(DON_TRUM[ma])])
+      : veMau(ma, p, k, thap, BO_DON[ma].he);
 /** Dải khung của một đoạn, dạng data URL. */
 const dai = (ma, p, thap) => {
   const o = new Surface(p.w * p.khung, p.h);
@@ -118,7 +131,7 @@ try {
   await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false }); // prettier-ignore
 
   const chon = argOf("--ma", "");
-  for (const [ma, bo] of Object.entries(chon ? { ...BO_DON, ...DON_TRUM } : BO_DON)) {
+  for (const [ma, bo] of Object.entries(chon ? { ...BO_DON, ...DON_TRUM, ...DAN_HO } : BO_DON)) {
     if (chon && chon !== ma) continue;
     // `cu`, `cu-thap`: hình do chính game vẽ ở bậc Cao, bậc Thấp (bộ đã nối thì là hình mới); `moi`, `thap`: dán bộ mẫu lên cảnh
     for (const ban of argOf("--ban", "cu,moi,thap").split(",")) {
@@ -132,7 +145,10 @@ try {
         if (Date.now() - t0 > 60000) throw new Error("cảnh không dựng kịp");
       }
       const phan = bo.phan.map((p) => ({ ...p, ve: undefined, url: dai(ma, p, ban === "thap") }));
-      const c = CANH[ma] ?? CANH["VQ-08"];
+      const doc = laoDoc(ma);
+      const canh = CANH[ma] ?? CANH[DAN_HO[ma] ? "DQ-10" : "VQ-08"];
+      const c = doc ? { ...canh, w: 200, h: 400 } : canh;
+      const [cx, cy] = [Math.cos(HUONG), Math.sin(HUONG)];
       await js(`(async () => {
         const sc = window.__scene, me = sc.me(), t = sc.map.townPx;
         const D = ${c.cach}, M = ${ma === "VQ-09" ? 280 : 0};
@@ -143,13 +159,12 @@ try {
         tim: for (let r = 700; r < 2200; r += 40) for (let a = 0; a < 6.28; a += 0.15) {
           const x = t.x + Math.cos(a) * r, y = t.y + Math.sin(a) * r;
           if (x < 500 || y < 400 || x > sc.map.worldW - 500 || y > sc.map.worldH - 400) continue;
-          let ok = !vat.some((o) => Math.abs(o.x - x) < 190 && Math.abs(o.y - y) < 75);
-          for (let i = -210; ok && i <= 210; i += 21) for (let j = -75; j <= 75; j += 15) if (sc.map.isBlockedPx(x + i, y + j)) { ok = false; break; }
+          let ok = !vat.some((o) => Math.abs(o.x - x) < ${doc ? 75 : 190} && Math.abs(o.y - y) < ${doc ? 190 : 75});
+          for (let i = -210; ok && i <= 210; i += 21) for (let j = -75; j <= 75; j += 15) if (sc.map.isBlockedPx(${doc ? "x + j, y + i" : "x + i, y + j"})) { ok = false; break; }
           if (ok) { gx = x; gy = y; break tim; }
         }
         if (!gx) throw new Error("không thấy bãi trống");
-        const mx = gx - (M ? M / 2 : (D / 2) * ${Math.cos(HUONG)}), px = mx + D * ${Math.cos(HUONG)};
-        const my = gy - (D / 2) * ${Math.sin(HUONG)}, py = my + D * ${Math.sin(HUONG)};
+        const nua = M ? M / 2 : D / 2, mx = gx - nua * ${cx}, my = gy - nua * ${cy}, px = mx + D * ${cx}, py = my + D * ${cy};
         me.x = px; me.y = py; sc.predX = px; sc.predY = py; sc.hasMe = true; sc.pending.length = 0;
         sc.state.monsters.clear?.();
         sc.state.monsters.set("mau", { kind: "${loaiCua(bo)}", x: mx, y: my, angle: ${HUONG}, hp: 100, maxHp: 100, fx: 0, elite: 0 });
@@ -180,10 +195,10 @@ try {
         const V = 260, XA = q.px - q.mx; // đạn: tốc độ px/giây
         const viec = [];
         if (ma === "VQ-09") {
-          viec.push([DON - 700, () => sc.room.emit("fx", { kind: "warn", shape: "line", x: q.mx, y: q.gy, r: 280, w: 56, angle: 0, ms: 700 })]);
-          viec.push([DON, () => { const m = sc.state.monsters.get("mau"); m.x = q.mx + 280; sc.room.emit("fx", { kind: "mslash", by: "mau", x: m.x, y: m.y, angle: 0 }); if (!moi) sc.room.emit("dmg", { target: sc.sid, toPlayer: true, x: q.px, y: q.gy - 20, amount: 21, crit: false }); }]);
+          viec.push([DON - 700, () => sc.room.emit("fx", { kind: "warn", shape: "line", x: q.mx, y: q.my, r: 280, w: 56, angle: ${HUONG}, ms: 700 })]);
+          viec.push([DON, () => { const m = sc.state.monsters.get("mau"); m.x = q.mx + 280 * ${cx}; m.y = q.my + 280 * ${cy}; sc.room.emit("fx", { kind: "mslash", by: "mau", x: m.x, y: m.y, angle: ${HUONG} }); if (!moi) sc.room.emit("dmg", { target: sc.sid, toPlayer: true, x: q.px, y: q.py - 20, amount: 21, crit: false }); }]);
         } else if (ma.startsWith("DQ")) {
-          viec.push([DON, () => { if (ma0?.motion) ma0.motion.markAttack(sc.time.now); sc.room.emit("fx", { kind: "bolt", by: "mau", x: q.mx, y: q.gy, angle: 0, speed: V, range: 320, element: "${argOf("--he", bo.he === "hoa" ? "hoa" : "thuy")}" }); }]);
+          viec.push([DON, () => { if (ma0?.motion) ma0.motion.markAttack(sc.time.now); sc.room.emit("fx", { kind: "bolt", by: "mau", x: q.mx, y: q.gy, angle: 0, speed: V, range: 320, element: "${heDan(bo)}" }); }]);
           viec.push([DON + XA / V * 1000, () => sc.telegraphs.boltHit(q.px, q.gy, sc.time.now)]);
         } else viec.push([DON, () => sc.room.emit("fx", { kind: "mslash", by: "mau", x: q.mx, y: q.my, angle: ${HUONG} })]);
         window.__buoc = (f) => new Promise((xong) => {

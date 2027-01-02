@@ -12,12 +12,16 @@ import { sigilRows } from "./book-marks.mjs";
 import { NPC_CHO_DUYET } from "./npc-tu-lam/an-gia.mjs";
 import { DONG_PHU_NGAY, NPC_DONG_PHU } from "./npc-tu-lam/dong-phu.mjs";
 import { HAN_GIAO_NGAY, NPC_HAN_GIAO } from "./npc-tu-lam/han-giao.mjs";
+import { NPC_SA_O, SA_O_NGAY } from "./npc-tu-lam/sa-o.mjs";
+import { NPC_SU_GIA, SU_GIA_NGAY } from "./npc-tu-lam/su-gia.mjs";
 import {
   VAT_PHAM_HAN_GIAO,
   veVatPhamHanGiao,
   VP_HAN_GIAO_NGAY,
 } from "./vat-pham-tu-lam/han-giao.mjs";
 import { ICON_LINH_DUOC, LINH_DUOC_NGAY, veLinhDuoc } from "./vat-pham-tu-lam/linh-duoc.mjs";
+import { DO_RIENG, DO_RIENG_NGAY, veDoRieng } from "./vat-pham-tu-lam/do-rieng.mjs"; // prettier-ignore
+import { NGUYEN_LIEU_TOC, NGUYEN_LIEU_TOC_NGAY, veNguyenLieuToc } from "./vat-pham-tu-lam/nguyen-lieu-toc.mjs"; // prettier-ignore
 import { ICON_TRAN_BAN, TRAN_BAN_NGAY, veTranBan } from "./vat-pham-tu-lam/tran-ban.mjs";
 import { ICON_TRUNG, TRUNG_NGAY, veTrungLinhThu } from "./vat-pham-tu-lam/trung-linh-thu.mjs";
 import {
@@ -25,6 +29,8 @@ import {
   NPC_DONG_TAC_CHO_DUYET,
   NPC_DONG_TAC_DONG_PHU,
   NPC_DONG_TAC_HAN_GIAO,
+  NPC_DONG_TAC_SA_O,
+  NPC_DONG_TAC_SU_GIA,
   NPC_DT_NGAY,
   theNpcDongTac,
   THO_MS,
@@ -5423,7 +5429,9 @@ function drawNpcSpriteTuLam(id, P = {}) {
     NPC_NGOAI_TRANG[id] ??
     NPC_CHO_DUYET[id] ??
     NPC_HAN_GIAO[id] ??
-    NPC_DONG_PHU[id];
+    NPC_DONG_PHU[id] ??
+    NPC_SU_GIA[id] ??
+    NPC_SA_O[id];
   if (!cfg) throw new Error(`drawNpcSpriteTuLam: chưa có bản tự làm cho '${id}'`);
   if (cfg.vat) return drawCaoThiTuLam();
   const mat = new Surface(...(P.co ?? [36, 42]));
@@ -7359,6 +7367,13 @@ const KINH_QUYEN_2_TU_LAM = {
   kinh_huyen_hon_tru_mo: ["VP-271", "Huyền Hồn Kinh"],
   kinh_vong_xuyen_hu_mo: ["VP-272", "Hư Mộ Kinh"],
   kinh_minh_khong_miet_hon: ["VP-273", "Minh Không Quyết"],
+  // đợt 11 (02/01; sáu sách chiêu Phong / Băng Trúc Cơ -> Nguyên Anh thêm sau đợt 10, game còn bìa trơn): cùng khung tự làm CHỜ tick
+  kinh_phong_lam_phuc: ["VP-308", "Phong Lâm Quyết"],
+  kinh_han_tiem_phuc: ["VP-309", "Hàn Tiêm Kinh"],
+  kinh_bang_tien_vu: ["VP-310", "Băng Tiễn Quyết"],
+  kinh_cuong_phong_vu: ["VP-311", "Cuồng Phong Quyết"],
+  kinh_han_thi_chuong: ["VP-312", "Hàn Thi Chưởng"],
+  kinh_phong_huyen_hao: ["VP-313", "Phong Huyền Kinh"],
 };
 for (const [id, [ma, ten]] of Object.entries(KINH_QUYEN_2_TU_LAM))
   VAT_PHAM_TU_LAM[id] = {
@@ -7400,9 +7415,16 @@ for (const [id, [ma, , ten]] of Object.entries(DAN_PHU_3_TU_LAM))
 /**
  * Mã CHƯA được người dùng tick ở trang duyệt (`DUYET_DO_HOA.json`): bản tự làm CHỈ vào trang duyệt (`docs/art/tu-lam/<mã>/T.png`),
  * `buildAtlas` vẫn dùng hình nền `drawItemIcon` cho các id này (`docs/THIET_KE_DO_HOA_TU_LAM.md` mục 2). Người dùng tick xong thì XOÁ id khỏi đây ở MỘT PR riêng (atlas + `items/` đổi theo).
- * Hiện KHÔNG còn mã nào chờ tick: VP-265..273 (9 kinh quyển đợt 8 + đợt 9 + đợt 10) được người dùng duyệt 25/12 (mục 102.2, #2840) và đã vào game. VP-001..236 duyệt 14/12 (mục 81), VP-237..264 duyệt 21/12 (mục 86, #2366; tiền lệ #2006) đều đã vào game. Đợt icon mới chưa tick thì thêm id vào đây (test `vat-pham-tu-lam.test.ts` canh bảng khớp danh sách CHỜ tick).
+ * Hiện chờ tick: VP-308..313 (sáu kinh quyển đợt 11). VP-265..273 (9 kinh quyển đợt 8 + đợt 9 + đợt 10) được người dùng duyệt 25/12 (mục 102.2, #2840) và đã vào game. VP-001..236 duyệt 14/12 (mục 81), VP-237..264 duyệt 21/12 (mục 86, #2366; tiền lệ #2006) đều đã vào game. Đợt icon mới chưa tick thì thêm id vào đây (test `vat-pham-tu-lam.test.ts` canh bảng khớp danh sách CHỜ tick).
  */
-const VAT_PHAM_CHO_TICK = new Set([]);
+const VAT_PHAM_CHO_TICK = new Set([
+  "kinh_phong_lam_phuc",
+  "kinh_han_tiem_phuc",
+  "kinh_bang_tien_vu",
+  "kinh_cuong_phong_vu",
+  "kinh_han_thi_chuong",
+  "kinh_phong_huyen_hao",
+]);
 
 /** Sách khâu chỉ: thân lấy từ hình đang dùng (bìa + dấu), thêm đường chỉ dọc sát gáy, bốn mũi chỉ ngắn nhú về phía gáy, và một hàng ruột giấy ló dưới đáy bìa. */
 function sachTuLam(id) {
@@ -14586,13 +14608,14 @@ if (tuLam >= 0) {
       ],
     };
   }
-  // NPC MỚI chờ duyệt (#2902): mỗi người hai thẻ, hình một khung (cạnh hình đang dùng trong game) + nhiều khung (cạnh hình một khung)
+  // NPC MỚI chờ duyệt (#2902; ba sứ giả #3853): mỗi người hai thẻ, hình một khung (cạnh hình đang dùng trong game) + nhiều khung (cạnh hình một khung)
   for (const { id, v, dai, w, h, so } of theNpcDongTac(
     drawNpcSpriteTuLam,
     (rong, cao) => new Surface(rong, cao),
-    NPC_DONG_TAC_CHO_DUYET,
+    { ...NPC_DONG_TAC_CHO_DUYET, ...NPC_DONG_TAC_SU_GIA },
   )) {
-    const c = NPC_CHO_DUYET[id];
+    const c = NPC_CHO_DUYET[id] ?? NPC_SU_GIA[id];
+    const ngay = NPC_SU_GIA[id] ? SU_GIA_NGAY : NPC_DT_NGAY;
     const tinh = drawNpcSpriteTuLam(id);
     const cu = hinhNpcDangDung(c.muon ?? id);
     const ghi = (ma, ten, s) => {
@@ -14625,7 +14648,7 @@ if (tuLam >= 0) {
           chu_thich: c.chu_thich,
           co_goc: [tinh.w, tinh.h],
           so_khung: 1,
-          ngay: NPC_DT_NGAY,
+          ngay,
         },
       ],
     };
@@ -14645,19 +14668,19 @@ if (tuLam >= 0) {
             { ten: "Đứng thở", khung: so / 2, ms: THO_MS, lap: true },
             { ten: v.nghe.ten, khung: so / 2, ms: v.nghe.ms, lap: true },
           ],
-          ngay: NPC_DT_NGAY,
+          ngay,
         },
       ],
     };
   }
-  // NPC của bản đồ mới Hàn Giao Lĩnh (#3426) và người giữ sổ động phủ (#3496): chưa có hình nào trong game nên thẻ một khung không có `hien_tai`; thẻ nhiều khung đặt cạnh bản một khung
+  // NPC của bản đồ mới Hàn Giao Lĩnh (#3426), Sa Ổ Trạm (#3871) và người giữ sổ động phủ (#3496): chưa có hình nào trong game nên thẻ một khung không có `hien_tai`; thẻ nhiều khung đặt cạnh bản một khung
   for (const { id, v, dai, w, h, so } of theNpcDongTac(
     drawNpcSpriteTuLam,
     (rong, cao) => new Surface(rong, cao),
-    { ...NPC_DONG_TAC_HAN_GIAO, ...NPC_DONG_TAC_DONG_PHU },
+    { ...NPC_DONG_TAC_HAN_GIAO, ...NPC_DONG_TAC_DONG_PHU, ...NPC_DONG_TAC_SA_O },
   )) {
-    const c = NPC_HAN_GIAO[id] ?? NPC_DONG_PHU[id];
-    const ngay = NPC_HAN_GIAO[id] ? HAN_GIAO_NGAY : DONG_PHU_NGAY;
+    const c = NPC_HAN_GIAO[id] ?? NPC_DONG_PHU[id] ?? NPC_SA_O[id];
+    const ngay = NPC_HAN_GIAO[id] ? HAN_GIAO_NGAY : NPC_SA_O[id] ? SA_O_NGAY : DONG_PHU_NGAY;
     const tinh = drawNpcSpriteTuLam(id);
     for (const [ma, ten, s] of [
       [c.ma, "T.png", tinh],
@@ -15130,6 +15153,41 @@ if (tuLam >= 0) {
       ],
     };
   }
+  // nguyên liệu năm tộc yêu (#3848): thay icon tạm đang có trong game; người dùng tick rồi mới cho `drawItemIcon` dùng
+  for (const [id, v] of Object.entries(NGUYEN_LIEU_TOC)) {
+    fs.mkdirSync(path.join(dir, v.ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, v.ma, "hien-tai.png"), drawItemIcon(id).toPNG());
+    fs.writeFileSync(path.join(dir, v.ma, "T.png"), veNguyenLieuToc(new Surface(24, 24), id).toPNG()); // prettier-ignore
+    manifest.ma[v.ma] = {
+      doi_tuong: v.ten,
+      nhom: "VP",
+      hien_tai: { anh: `${v.ma}/hien-tai.png`, chu_thich: "hiện tại (hình đang dùng trong game)" },
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${v.ma}/T.png`,
+          chu_thich: v.chu_thich,
+          co_goc: [24, 24],
+          so_khung: 1,
+          ngay: NGUYEN_LIEU_TOC_NGAY,
+        },
+      ],
+    };
+  }
+  // hài, ngọc bội, pháp bảo vẽ mới (#3861): phương án U ở thẻ cũ; T là bản đang dùng, người dùng tick U rồi mới cho `drawItemIconTuLam` dùng
+  for (const [id, v] of Object.entries(DO_RIENG)) {
+    fs.writeFileSync(path.join(dir, v.ma, "U.png"), veDoRieng(new Surface(24, 24), id).toPNG());
+    manifest.ma[v.ma].phuong_an.push({
+      chu: "U",
+      ten: "vẽ mới, dáng riêng",
+      anh: `${v.ma}/U.png`,
+      chu_thich: v.chu_thich,
+      co_goc: [24, 24],
+      so_khung: 1,
+      ngay: DO_RIENG_NGAY,
+    });
+  }
   for (const [ma, ds] of khacT)
     for (const p of ds)
       if (!manifest.ma[ma].phuong_an.some((q) => q.chu === p.chu))
@@ -15252,6 +15310,8 @@ if (xemThu >= 0) {
     ...Object.keys(NPC_CHO_DUYET),
     ...Object.keys(NPC_HAN_GIAO),
     ...Object.keys(NPC_DONG_PHU),
+    ...Object.keys(NPC_SU_GIA),
+    ...Object.keys(NPC_SA_O),
   ])
     fs.writeFileSync(path.join(dir, `npc-moi-${id}.png`), drawNpcSpriteTuLam(id).toPNG());
   // Hạt tộc tự làm chờ duyệt: khung thô 1x (`cu` = đang dùng trong gói, `moi` = tự làm), hai nhịp: `client/src/hat-toc-tu-lam.test.ts` giải mã

@@ -1,6 +1,7 @@
 // Ngự kiếm phía máy chủ: cất, đáp, di chuyển, khoá hành động (mục 138.2, 140).
 import { describe, expect, it } from "vitest";
 import {
+  FLY_BUSY_TEXT,
   FLY_LAND_MS,
   FLY_TAKEOFF_MS,
   MAPS,
@@ -416,6 +417,19 @@ describe("tin báo chủ", () => {
     expect(c.flyAt).toBeUndefined(); // hỏi không phải lệnh cất cánh
   });
 
+  it("đang trọng thương vẫn được trả lời; cờ `gm` trả lời tài khoản GM", () => {
+    const { w, p, c, flies } = setup();
+    p.dead = true;
+    ask(w);
+    expect(flies.map((f) => f.msg)).toEqual([{ kind: "ready" }]);
+    flies.length = 0;
+    w.flight = { gmOnly: true };
+    w.gm = { accounts: new Set(["gm"]) } as unknown as NonNullable<typeof w.gm>;
+    c.identity = { ...c.identity, accountId: "gm" };
+    ask(w);
+    expect(flies.map((f) => f.msg)).toEqual([{ kind: "ready" }]);
+  });
+
   it("cất, huỷ, bị cắt ngang, đáp, đánh rớt đều báo để client đoán trước đứng yên", () => {
     const { w, p, c, flies, wait } = setup();
     const got = () => flies.splice(0).map((f) => f.msg);
@@ -450,5 +464,43 @@ describe("tin báo chủ", () => {
     p.x = -100;
     knockDown(w, "a", p);
     expect([p.px, p.py]).toEqual([Math.round(last.x), Math.round(last.y)]);
+  });
+});
+
+describe("ngự kiếm: tin bị bỏ thì có lời nhắc", () => {
+  it("đang bay gửi tin dưới đất: bỏ, nhắc một lần trong 1,5 giây; tin được phép thì không nhắc", () => {
+    const { w, p } = setup();
+    const said: string[] = [];
+    w.events.toast = (_sid, t) => void said.push(t.text);
+    p.fly = true;
+    expect(flightGate(w, "a", "buy")).toBe(true);
+    expect(flightGate(w, "a", "sell")).toBe(true);
+    expect(said).toEqual([FLY_BUSY_TEXT]);
+    w.now += 1500;
+    expect(flightGate(w, "a", "craft")).toBe(true);
+    expect(said).toHaveLength(2);
+    expect(flightGate(w, "a", "chat")).toBe(false);
+    expect(said).toHaveLength(2);
+  });
+
+  it.each([
+    ["đang vận cất cánh", "flyAt"],
+    ["đang khựng sau khi đáp", "flyLandUntil"],
+  ] as const)("%s (chân còn ở đất): vẫn bỏ tin và nhắc cùng câu", (_n, field) => {
+    const { w, p, c } = setup();
+    const said: string[] = [];
+    w.events.toast = (_sid, t) => void said.push(t.text);
+    p.fly = false;
+    c[field] = w.now + 400;
+    expect(flightGate(w, "a", "buy")).toBe(true);
+    expect(said).toEqual([FLY_BUSY_TEXT]);
+  });
+
+  it("dưới đất thì không nhắc", () => {
+    const { w } = setup();
+    const said: string[] = [];
+    w.events.toast = (_sid, t) => void said.push(t.text);
+    expect(flightGate(w, "a", "buy")).toBe(false);
+    expect(said).toEqual([]);
   });
 });

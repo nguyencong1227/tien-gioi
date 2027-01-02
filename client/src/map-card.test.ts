@@ -128,6 +128,7 @@ describe("MAP_CARDS phủ MỌI bản đồ có kiểu riêng (bản đồ mới
   /** Bản đồ KHÔNG có thẻ minh hoạ, kèm lý do (bỏ khỏi đây CÙNG PR với ảnh). Từ 27/12/2026 (#3222) mọi bản đồ đã mở đều có thẻ. */
   const EXEMPT: Record<string, string> = {
     han_giao_linh: "bản đồ chưa mở cổng (`CLOSED_MAPS`, #3426); thẻ do điều phối sinh trước khi mở",
+    me_hat_hoang: "bản đồ chưa mở cổng (`CLOSED_MAPS`, #3746); thẻ do điều phối sinh trước khi mở",
   };
 
   it("mỗi mapId trong MAP_STYLES có dòng ở MAP_CARDS (trừ danh sách miễn)", () => {
