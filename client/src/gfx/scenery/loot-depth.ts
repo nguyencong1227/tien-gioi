@@ -24,6 +24,26 @@ export function laNguonBaoDon(qx: number, qy: number, x: number, y: number): boo
   return Math.abs(qx - x) <= GOC_BAO_DON && Math.abs(qy - y) <= GOC_BAO_DON;
 }
 
+/** Hình nhân vật quanh gốc (px): nửa rộng và phần trên gốc. */
+const NGUOI_NUA_RONG = 16;
+const NGUOI_TREN = 32;
+
+/**
+ * Độ sâu cho nhân vật của mình khi đứng cạnh con quái đã được nâng lên trên vật che (#3919): người ở TRƯỚC quái (`y` lớn hơn) và hai hình chồng nhau thì nằm ngay trên quái; còn lại giữ `z`.
+ */
+export function nguoiTruocQuai(
+  z: number,
+  x: number,
+  y: number,
+  quai: { x: number; y: number; z: number },
+  quaiNuaRong: number,
+  quaiNuaCao: number,
+): number {
+  if (quai.z <= z || y < quai.y) return z;
+  if (Math.abs(x - quai.x) >= quaiNuaRong + NGUOI_NUA_RONG) return z;
+  return y - NGUOI_TREN < quai.y + quaiNuaCao ? quai.z + 0.01 : z;
+}
+
 export class LootDepth {
   private readonly grid: OccluderGrid;
   private readonly cand: Int32Array;
