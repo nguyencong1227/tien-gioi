@@ -1,4 +1,4 @@
-// Động tác của NPC-74..76 (#3853, ba sứ giả tông môn), CHỜ DUYỆT, chưa vào game. Chỉ có DỮ LIỆU tư thế; nét vẽ ở `su-gia.mjs`.
+// Động tác của NPC-74..76 (#3853, ba sứ giả tông môn), trải vào `NPC_DONG_TAC_CHO_DUYET`. Chỉ có DỮ LIỆU tư thế; nét vẽ ở `su-gia.mjs`.
 // Quy ước `P` như `dong-tac-npc.mjs`. Khung 0 của cả hai động tác là hình một khung nên nối vào nhau không giật.
 
 /** Dộng thiền trượng: [trượng nhấc, khoen lệch], sóng đất, hào quang, đầu hạ */

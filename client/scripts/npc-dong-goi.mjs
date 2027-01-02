@@ -17,7 +17,7 @@ import {
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 export const NGUON = path.join(ROOT, "docs/art/tu-lam");
 export const DICH = path.join(ROOT, "client/public/assets/npc-dt");
-/** Người đã tick phương án T ở `DUYET_DO_HOA.json` (đủ 68 thẻ, 25/12/2026 19:15). NPC thêm sau này phải ghi vào `CHUA_TICK` tới khi có tick. */
+/** Người đã tick phương án T ở `DUYET_DO_HOA.json` (68 thẻ ngày 25/12/2026, thêm NPC-74..76 ở #3853). NPC thêm sau này phải ghi vào `CHUA_TICK` tới khi có tick. */
 export const CHUA_TICK = [];
 /** Khung hình đứng trong atlas: mọi NPC 36x42, đặt bằng tâm. */
 const GOC = [36, 42];

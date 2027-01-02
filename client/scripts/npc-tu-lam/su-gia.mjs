@@ -1,5 +1,5 @@
-// NPC-74..76 (#3853): ba sứ giả tông môn đang mượn khung người khác. CHỜ NGƯỜI DÙNG DUYỆT, game vẫn dùng khung mượn (`muon`): bảng TÁCH khỏi `NPC_CHO_DUYET` (bảng đó dựng atlas)
-// như `dong-phu.mjs`; có tick thì trải vào `NPC_CHO_DUYET`, bỏ ba dòng `pushAlias` và thêm ba id vào danh sách `push` của atlas.
+// NPC-74..76 (#3853): ba sứ giả tông môn, trước mượn khung người khác (`muon` = người từng cho mượn, chỉ còn dùng cho ô "hình đang dùng" của thẻ duyệt).
+// Trải vào `NPC_CHO_DUYET` (`an-gia.mjs`) nên atlas và gói NPC động dùng hình riêng này.
 // Ý nghĩa `ve` / `K` / `P` như `an-gia.mjs`; động tác ở `dong-tac-su-gia.mjs`. Khung 36x42, nét đặc trong x 2..33, y 2..39.
 import { cham, dauTroc } from "./ben-do.mjs";
 import { canhTay, diem } from "./dong-tac-npc.mjs";

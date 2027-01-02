@@ -30,7 +30,6 @@ import {
   NPC_DONG_TAC_DONG_PHU,
   NPC_DONG_TAC_HAN_GIAO,
   NPC_DONG_TAC_SA_O,
-  NPC_DONG_TAC_SU_GIA,
   NPC_DT_NGAY,
   theNpcDongTac,
   THO_MS,
@@ -5435,7 +5434,6 @@ function drawNpcSpriteTuLam(id, P = {}) {
     NPC_CHO_DUYET[id] ??
     NPC_HAN_GIAO[id] ??
     NPC_DONG_PHU[id] ??
-    NPC_SU_GIA[id] ??
     NPC_SA_O[id];
   if (!cfg) throw new Error(`drawNpcSpriteTuLam: chưa có bản tự làm cho '${id}'`);
   if (cfg.vat) return drawCaoThiTuLam();
@@ -13934,6 +13932,10 @@ function buildAtlas() {
     "lao_do_ben_cuoi",
     "vo_nhai",
     "uy_tri_han",
+    // Ba sứ giả tông môn (#3853, NPC-74..76): trước mượn khung của NPC-53 và NPC-50
+    "hue_nghiem",
+    "to_kiem_thanh",
+    "yen_bac_quy",
   ]) {
     // 28 NPC có bản TỰ LÀM đã được người dùng duyệt (`DUYET_DO_HOA.json`: NPC-01..15 = T ngày 14/12/2026, NPC-16..28 = T ngày 25/12/2026) dùng bản tự làm; từ 25/12 19:12 (mục 106.1) người dùng tick TẤT CẢ NPC-29..67 (`NPC_CHO_DUYET`, tên bảng giữ nguyên cho test / thẻ duyệt) nên 39 NPC mới cũng dùng bản tự làm; NPC còn lại giữ nét cũ
     push(
@@ -13944,12 +13946,6 @@ function buildAtlas() {
   // Hai NPC ngoại trang (NT-01, NT-02 = T, 25/12/2026): tranh vào trước, dữ liệu NPC nối sau (#2003)
   for (const npcId of Object.keys(NPC_NGOAI_TRANG)) push(`npc-${npcId}`, drawNpcSpriteTuLam(npcId));
   // Lão Đò Bến Cuối, Thủ Môn Vô Nhai (Diêu Không), Úy Trì Hàn: từng mượn khung của NPC khác; từ mục 106.1 có hình tự làm riêng (NPC-43 / 36 / 33) nên có khung riêng ở danh sách trên.
-  // Sứ giả Kim Cương Tự Huệ Nghiêm (#2036 lô ii): trưởng lão tuần biên hộ Ma Xà Hoang, KHÔNG vẽ mới (E không làm đồ hoạ; Dev I vẽ riêng sau) — mượn khung quan uy `quan_uy_vong_quan` (cùng vai "trưởng lão tuần biên" như uy_tri_han; Dev I có thể tách khung riêng sau)
-  pushAlias("npc-hue_nghiem", "npc-quan_uy_vong_quan");
-  // Sứ giả Thanh Vân Kiếm Tông Tô Kiếm Thanh (#3132 PR1): đệ tử kiếm tông chính đạo hệ kim được đại tông sai tới Hàn Vân xem biên sự, KHÔNG vẽ mới (E không làm đồ hoạ; Dev I vẽ riêng sau) — mượn khung kiếm nhân giả `kiem_nhan_gia` (cùng vai "thầy kiếm thử tài"; Dev I có thể tách khung riêng sau)
-  pushAlias("npc-to_kiem_thanh", "npc-kiem_nhan_gia");
-  // Kiếm khách Yến Bắc Quy (#3132 PR2): thanh niên tuấn tú phe quạt hệ hỏa của Ngân Hạc Kiếm Tông, KHÔNG vẽ mới (E không làm đồ hoạ; Dev I vẽ riêng sau — nên tách khung phe quạt riêng) — mượn khung kiếm nhân giả `kiem_nhan_gia` (cùng vai kiếm khách); Dev I có thể tách khung riêng sau
-  pushAlias("npc-yen_bac_quy", "npc-kiem_nhan_gia");
 
   const itemIds = [
     "hoi_huyet_dan",
@@ -14625,9 +14621,9 @@ if (tuLam >= 0) {
   for (const { id, v, dai, w, h, so } of theNpcDongTac(
     drawNpcSpriteTuLam,
     (rong, cao) => new Surface(rong, cao),
-    { ...NPC_DONG_TAC_CHO_DUYET, ...NPC_DONG_TAC_SU_GIA },
+    NPC_DONG_TAC_CHO_DUYET,
   )) {
-    const c = NPC_CHO_DUYET[id] ?? NPC_SU_GIA[id];
+    const c = NPC_CHO_DUYET[id];
     const ngay = NPC_SU_GIA[id] ? SU_GIA_NGAY : NPC_DT_NGAY;
     const tinh = drawNpcSpriteTuLam(id);
     const cu = hinhNpcDangDung(c.muon ?? id);
@@ -15323,7 +15319,6 @@ if (xemThu >= 0) {
     ...Object.keys(NPC_CHO_DUYET),
     ...Object.keys(NPC_HAN_GIAO),
     ...Object.keys(NPC_DONG_PHU),
-    ...Object.keys(NPC_SU_GIA),
     ...Object.keys(NPC_SA_O),
   ])
     fs.writeFileSync(path.join(dir, `npc-moi-${id}.png`), drawNpcSpriteTuLam(id).toPNG());

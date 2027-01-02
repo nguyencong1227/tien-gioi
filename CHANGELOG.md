@@ -10,6 +10,7 @@
 
 ### Người chơi
 
+- **Ba sứ giả tông môn có hình riêng (N, #3853):** Huệ Nghiêm (Ma Xà Hoang), Tô Kiếm Thanh và Yến Bắc Quy (Hàn Vân) trước đây dùng chung hình với người khác. Từ mức đồ hoạ Vừa, họ còn đứng thở và có động tác riêng: dộng thiền trượng, chém tách mây, phẩy quạt gọi hạc lửa.
 - **Động tác niệm chiêu khớp với hiệu ứng trên điện thoại (N, #4032):** lần niệm đầu sau khi vào game, nhân vật không còn đứng yên một nhịp rồi vung dở. Khi bật giảm chuyển động, người gục nằm xuống luôn.
 - **Kinh quyển hiện hình của chiêu nó dạy (C, mục 150.3, #3876):** ở túi đồ, cửa hàng, thưởng nhiệm vụ và thông báo nhận đồ, mỗi quyển nay mang đúng hình như ở ô chiêu, kèm quyển sách nhỏ ở góc. Trước đây các quyển chỉ khác nhau ở màu bìa và dấu nhỏ.
 - **Đột phá, gục, hồi sinh, luân hồi, qua cổng có hình ở mọi mức đồ hoạ (I, #3998):** mức Thấp và chế độ giảm chuyển động trước đây không hiện hình nào; nay hiện một hình đứng yên rồi mờ đi.

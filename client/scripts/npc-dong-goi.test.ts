@@ -46,9 +46,9 @@ const cat = (a: Anh, x0: number, y0: number, w: number, h: number) => {
 };
 
 describe("gói NPC nhiều khung", () => {
-  it("khớp bản sinh từng byte; 68 người, id nào cũng là NPC có thật", () => {
+  it("khớp bản sinh từng byte; 71 người, id nào cũng là NPC có thật", () => {
     expect(kiemGoi()).toEqual([]);
-    expect(IDS).toHaveLength(68);
+    expect(IDS).toHaveLength(71);
     expect(IDS.filter((id) => !NPC_BY_ID[id])).toEqual([]);
   });
 

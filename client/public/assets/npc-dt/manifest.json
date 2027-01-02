@@ -1156,6 +1156,57 @@
         "khung": [0, 5, 6, 7, 8, 9, 10, 11],
         "ms": 170
       }
+    },
+    "hue_nghiem": {
+      "ma": "NPC-74-DT",
+      "tep": "npc-74.png",
+      "w": 56,
+      "h": 52,
+      "frames": 12,
+      "neo": [28, 31],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Dộng thiền trượng",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 170
+      }
+    },
+    "to_kiem_thanh": {
+      "ma": "NPC-75-DT",
+      "tep": "npc-75.png",
+      "w": 64,
+      "h": 50,
+      "frames": 12,
+      "neo": [19, 29],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Kiếm khí rạch mây",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 150
+      }
+    },
+    "yen_bac_quy": {
+      "ma": "NPC-76-DT",
+      "tep": "npc-76.png",
+      "w": 60,
+      "h": 48,
+      "frames": 12,
+      "neo": [19, 27],
+      "tho": {
+        "khung": [0, 0, 0, 1, 2, 3, 4, 0],
+        "ms": 190
+      },
+      "nghe": {
+        "ten": "Phẩy quạt thả hạc lửa",
+        "khung": [0, 5, 6, 7, 8, 9, 10, 11],
+        "ms": 170
+      }
     }
   }
 }
