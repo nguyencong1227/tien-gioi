@@ -8,6 +8,7 @@
  *
  * Tờ chưa sẵn (chưa nạp xong / chiêu chưa có hình / lỗi) thì `play` trả `false` và xin nạp; mã gọi giữ hạt hiện có. Texture bị gỡ giữa chừng (đổi bậc) thì sprite dùng nó được thả TRƯỚC (`dropKey`).
  */
+import { HU_VIEN_ALPHA, HU_VIEN_LECH, HU_VIEN_MAU } from "./hu-vien";
 import { uprightScale } from "../mon-fx/frames";
 import type Phaser from "phaser";
 import { castFacesLeft, HuPlayLimiter, isHuImmediate, planHuCast } from "./hu-fx";
@@ -57,6 +58,8 @@ export interface HuLayerDeps {
   reduced: () => boolean;
   /** Texture còn trong bộ nhớ không (đề phòng gỡ ngoài ý muốn) */
   alive: (key: string) => boolean;
+  /** Chiêu này có cần lót viền tối trên bản đồ đang đứng không (`hu-vien.ts`); bỏ trống = không */
+  vien?: (skill: string) => boolean;
 }
 
 export interface HuPlayArgs {
@@ -88,6 +91,8 @@ interface Item {
   bolt?: HuBoltPlan;
   /** Đoạn của CHUỖI trễ: ẩn tới `start` (`playChain`), tới giờ thì hiện và phát khung 0 */
   pending?: boolean;
+  /** Bản sao tô một màu lót dưới hình (`hu-vien.ts`): trả về pool thì phải bỏ nhuộm */
+  vien?: boolean;
   /** Có = sprite của VẬT BỀN (vùng / bẫy / tượng): khung theo `pha.lap`, sống tới hết `ms` hoặc `fxEnd` (`hu-persist.ts`) */
   persist?: { id: number; plan: HuPersistPlan; ms: number; end: PersistEnd | null };
 }
@@ -204,6 +209,32 @@ export class HuLayer {
     const ghosts = Math.min(HU_GHOST_ALPHA.length, Math.max(0, a.ghosts ?? 0));
     this.d.textures.pin(a.skill, plan.durationMs + ghosts * plan.frameMs + HU_PIN_MARGIN_MS);
     const depth = a.shape === "ground" ? HU_GROUND_DEPTH : a.y + 1;
+    if (this.d.vien?.(a.skill))
+      for (const lech of HU_VIEN_LECH) {
+        const s = this.take(tex.key);
+        s.setPosition(plan.x + lech * plan.scale, plan.y)
+          .setOrigin(plan.originX, plan.originY)
+          .setRotation(plan.rotation)
+          .setScale(
+            plan.flipX ? -plan.scale : plan.scale,
+            uprightScale(plan.rotation, plan.scale * plan.dep),
+          )
+          .setDepth(depth - 0.005) // trên dư ảnh, dưới hình chính
+          .setTintFill(HU_VIEN_MAU)
+          .setAlpha(HU_VIEN_ALPHA)
+          .setVisible(true)
+          .setActive(true);
+        s.setFrame(0);
+        this.active.push({
+          s,
+          key: tex.key,
+          start: a.now,
+          frames: plan.frames,
+          frameMs: plan.frameMs,
+          frame: 0,
+          vien: true,
+        });
+      }
     // dư ảnh trước, hình chính sau (vẽ trên): dư ảnh `i` ẩn tới giờ của nó rồi phát lại đúng các khung đó (`pending` như đoạn chuỗi)
     for (let i = ghosts; i >= 0; i--) {
       const s = this.take(tex.key);
@@ -563,6 +594,7 @@ export class HuLayer {
     const it = this.active[i]!;
     this.active.splice(i, 1);
     it.s.setVisible(false).setActive(false);
+    if (it.vien) it.s.clearTint();
     if (this.pool.length < HU_POOL_MAX) this.pool.push(it.s);
     else it.s.destroy();
   }
