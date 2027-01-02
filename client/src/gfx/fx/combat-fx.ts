@@ -243,8 +243,8 @@ export function planMonsterDeath(kind: string | undefined): DeathPlan {
 /** Màu số sát thương bay lên TRÙM đang có giáp (xanh nhạt, khác trắng thường / vàng chí mạng). */
 export const ARMORED_NUMBER_COLOR = 0x9fd3ff;
 
-/** Màu số của đòn người khác lên quái (thường / chí mạng): trắng xám và vàng đục. */
-export const OTHERS_NUMBER_COLOR = 0xb9c0ca;
+/** Màu số của đòn người khác lên quái (thường / chí mạng): trắng ngà (tách khỏi đá xanh xám và cỏ) và vàng đục. */
+export const OTHERS_NUMBER_COLOR = 0xd8d2c0;
 export const OTHERS_CRIT_COLOR = 0xcdb878;
 /** Số trên người chơi bắt đầu dưới chân từng này px rồi bay lên tới chân: trên đầu là tên và huy hiệu. */
 export const PLAYER_NUMBER_DY = 46;
