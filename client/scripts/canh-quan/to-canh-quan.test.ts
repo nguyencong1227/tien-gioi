@@ -5,10 +5,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { decodePNG } from "../avatar/surface.mjs";
-import { parseCanhQuanMd } from "../canh-quan-md.mjs";
+import { buildSceneryJson, parseCanhQuanMd } from "../canh-quan-md.mjs";
 import { listCanhQuanIds } from "../dung-canh-quan.mjs";
 import { DEFAULT_PACKS_DIR } from "../build-packs.mjs";
-import { ANH_CAO_TOI_DA, TILESET_CAO, TO_BAN_DO, TO_DIR, run, toCua } from "./dung-to.mjs";
+import { ANH_CAO_TOI_DA, TILESET_CAO, TO_BAN_DO, TO_CHO, TO_DIR, run, toCua } from "./dung-to.mjs";
 import {
   BUOC_LUOI,
   COT_LUOI,
@@ -535,6 +535,27 @@ describe("tờ cảnh quan đã ghi + nối vào gói bản đồ", () => {
       }
     },
   );
+
+  it("vùng chờ bản đồ: tờ đã ghi, chưa có gói, md còn ở canh-quan-cho (có gói rồi thì phải chuyển sang TO_BAN_DO)", () => {
+    for (const id of TO_CHO as string[]) {
+      expect(TO_BAN_DO).not.toContain(id);
+      expect(fs.existsSync(path.join(TO_DIR, `to-${id}.png`)), id).toBe(true);
+      expect(fs.existsSync(path.join(DEFAULT_PACKS_DIR, `map-${id}`)), `${id}: gói`).toBe(false);
+      expect(path.basename(thuMucMd(id)), id).toBe("canh-quan-cho");
+      const j = JSON.parse(fs.readFileSync(path.join(TO_DIR, `to-${id}.json`), "utf8")) as {
+        colors: number;
+        kinds: Record<string, string[]>;
+      };
+      // ảnh ô của gói phải lưu được bằng bảng 256 màu, chừa chỗ cho màu của nền
+      expect(j.colors, id).toBeLessThan(200);
+      // md + tờ dựng được `scenery.json` không lỗi, loại nào cũng có khung thật
+      const md = parseCanhQuanMd(fs.readFileSync(path.join(thuMucMd(id), `${id}.md`), "utf8"));
+      const canh = buildSceneryJson(id, md, j) as { frames: Record<string, unknown> };
+      const tam = Object.keys(canh.frames).filter((k) => !k.startsWith(`${id}_`));
+      expect(tam, `${id}: chỉ cây chung của bộ rải là hình tạm`).toEqual(["tg_tree"]);
+      expect(Object.keys(canh.frames).length - 1, id).toBe(Object.values(j.kinds).flat().length);
+    }
+  });
 
   it("danh sách bản đồ có tờ KHỚP `CANH_QUAN_TU_LAM` của dung-tileset-world.py", () => {
     const py = fs.readFileSync(
