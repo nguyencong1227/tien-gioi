@@ -108,7 +108,7 @@ try {
     fs.writeFileSync(path.join(SHOTS, `${name}.png`), Buffer.from(png.result.data, "base64"));
   };
   /** Chạm thật (chuột) vào tâm phần tử khớp `selector`; trả false nếu không có hoặc không nhìn thấy. */
-  const tap = async (selector) => {
+  const tap = async (selector, settleMs = 350) => {
     await evalJs(
       `(() => { const e = document.querySelector(${JSON.stringify(selector)}); if (e) e.scrollIntoView({ block: 'nearest' }); return 1; })()`,
     );
@@ -121,7 +121,7 @@ try {
     await send("Input.dispatchMouseEvent", { type: "mouseMoved", ...base });
     await send("Input.dispatchMouseEvent", { type: "mousePressed", ...base });
     await send("Input.dispatchMouseEvent", { type: "mouseReleased", ...base });
-    await sleep(350);
+    if (settleMs > 0) await sleep(settleMs);
     return true;
   };
   const state = () =>
@@ -324,26 +324,32 @@ try {
   await sleep(500);
   await evalJs("window.__sent.length = 0; 1");
   const t0 = Date.now();
-  await tap(".nvm-turnin");
-  await sleep(500);
-  let sentTurn = await sentLogNv();
-  st = await state();
+  // Đo TRONG MỘT lượt chạy của trang (AGENTS.md, bài học #1577 (1)): máy tải cao làm trang đứng hình giữa hai lệnh CDP,
+  // mà vòng trả chờ xác nhận chỉ 2,5 s; ghép nhiều lệnh rời thì hết hạn chờ TRƯỚC khi máy chủ giả xác nhận và nhiệm
+  // vụ thứ hai đi ngay (đỏ oan ~30 %). Bấm xong (không nghỉ), rồi MỘT evalJs đọc trạng thái sau bấm, xác nhận nhiệm vụ
+  // đầu và ghi giờ xác nhận bằng đồng hồ của trang; khoảng nghỉ đo cũng bằng đồng hồ trang (`__sent[].at`).
+  await tap(".nvm-turnin", 0);
+  const after = await J(`(() => {
+    const b = document.querySelector('#nhiem-vu-moi .nvm-turnin');
+    const snap = { sent: window.__sent.map((m) => m.d.questId), text: b ? b.textContent : null, disabled: b ? b.disabled : null };
+    window.__ui.onQuests({ active: ${JSON.stringify([P("nop_nanh", 1, 0), P("nhap_the", 1, 0)])}, done: [], dailyDone: [] });
+    snap.tGone = Date.now();
+    return snap;
+  })()`);
   check(
-    sentTurn.length === 1 &&
-      sentTurn[0].d.questId === "lang_hai" &&
-      st.turnin &&
-      st.turnin.disabled &&
-      /Đang trả/.test(st.turnin.text),
-    `bấm: chỉ MỘT tin questTurnIn đi ngay (${JSON.stringify(sentTurn.map((m) => m.d.questId))}), nút "${st.turnin?.text}" mờ trong lúc chạy`,
+    after.sent.length === 1 &&
+      after.sent[0] === "lang_hai" &&
+      after.disabled &&
+      /Đang trả/.test(after.text ?? ""),
+    `bấm: chỉ MỘT tin questTurnIn đi ngay (${JSON.stringify(after.sent)}), nút "${after.text}" mờ trong lúc chạy`,
   );
-  // máy chủ giả xác nhận nhiệm vụ đầu (rời sổ): nhiệm vụ kế chỉ đi sau một nhịp cho bảng thưởng hiện
-  await evalJs(
-    `window.__ui.onQuests({ active: ${JSON.stringify([P("nop_nanh", 1, 0), P("nhap_the", 1, 0)])}, done: [], dailyDone: [] }); 1`,
-  );
-  const tGone = Date.now();
-  for (let k = 0; k < 40 && (await sentLogNv()).length < 2; k++) await sleep(100);
-  sentTurn = await sentLogNv();
-  const gap = sentTurn[1] ? sentTurn[1].at - tGone : -1;
+  // máy chủ giả đã xác nhận nhiệm vụ đầu (rời sổ): nhiệm vụ kế chỉ đi sau một nhịp cho bảng thưởng hiện
+  let sentTurn = await sentLogNv();
+  for (let k = 0; k < 40 && sentTurn.length < 2; k++) {
+    await sleep(100);
+    sentTurn = await sentLogNv();
+  }
+  const gap = sentTurn[1] ? sentTurn[1].at - after.tGone : -1;
   check(
     sentTurn.length === 2 && sentTurn[1].d.questId === "nop_nanh" && gap >= 900,
     `nhiệm vụ thứ hai đi SAU khi máy chủ xác nhận + nghỉ một nhịp (${gap} ms >= 900), đúng thứ tự (${sentTurn.map((m) => m.d.questId).join(", ")})`,
