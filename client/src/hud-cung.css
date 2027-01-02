@@ -228,6 +228,12 @@ html.hud-cung[data-orient="landscape"][data-touch-scheme="dpad"] #ui #hud-col-le
   /* cột gập không tự tính bề rộng cột hai: 150 + khe + nhãn Nhiệm vụ lúc mở 190 */
   width: 348px;
 }
+/* ... nên khung chat thu gọn phải dừng trước cột đó: 468 = 310 (mép phải Tổ đội) + khe 6 + 152 (mép phải khung chat tới mép màn) */
+html.hud-cung[data-orient="landscape"][data-touch-scheme="dpad"]
+  #ui
+  #chat.collapsed:not(.idle, .typing) {
+  width: min(340px, 34vw, 100vw - 468px);
+}
 
 /* Dọc: Tổ đội và Nhiệm vụ cùng mở thì cột trái dừng trên hàng nút ngữ cảnh rồi tự cuộn */
 html.hud-cung[data-orient="portrait"] #ui #hud-col-left {
@@ -514,7 +520,7 @@ html[data-input="touch"] :is(#skill-slots .sk.slot, .qslot) {
   justify-items: center;
   gap: 2px;
   width: 72px;
-  height: 72px;
+  height: 86px;
   box-sizing: border-box;
   border: 2px solid rgba(201, 162, 74, 0.45);
   border-radius: 10px;
@@ -526,16 +532,27 @@ html[data-input="touch"] :is(#skill-slots .sk.slot, .qslot) {
   transform: scale(1.08);
 }
 #giu-o .go-hinh {
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   border-radius: 8px;
   background-size: contain;
   background-position: center;
   background-repeat: no-repeat;
 }
 #giu-o .go-hinh svg {
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
+}
+/* hình món vẽ sát mép ô: không bo góc, màn 3x dùng 40 px (5 lần hình gốc) như các ô khác ở style.css */
+#giu-o .go-hinh.hinh-mon {
+  border-radius: 0;
+}
+@media (min-resolution: 3dppx) {
+  #giu-o .go-hinh.hinh-mon {
+    width: 40px;
+    height: 40px;
+    margin: -2px;
+  }
 }
 #giu-o small {
   max-width: 66px;
@@ -554,6 +571,9 @@ html[data-input="touch"] :is(#skill-slots .sk.slot, .qslot) {
 /* thông báo nhận đồ nằm ở mép trái (`nhan-do-cho.ts`) nên trượt vào từ bên trái */
 html.hud-cung .gain-item {
   --gain-dx: -18px;
+  /* khe và lề hẹp để tên dài ở cột 164 px (màn 568x320) không xuống ba dòng */
+  gap: 4px;
+  padding: 4px 6px 4px 8px;
 }
 html.hud-cung[data-tay="trai"] .gain-item {
   --gain-dx: 18px;
