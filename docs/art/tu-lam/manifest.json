@@ -9633,6 +9633,15 @@
           "co_goc": [164, 152],
           "so_khung": 8,
           "ngay": "2027-01-02"
+        },
+        {
+          "chu": "U",
+          "ten": "ngón quắp như vuốt",
+          "anh": "HU-129/U.png",
+          "chu_thich": "Cùng thiết kế với bản T: sáu bàn tay ở rìa quắp cả bốn ngón như vuốt, hết giống ký hiệu tay",
+          "co_goc": [164, 152],
+          "so_khung": 8,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -34707,6 +34716,21 @@
           "chu_thich": "12x12, khác nhau cả về dáng: tốt hơn, kém hơn, đã khoá, có việc mới",
           "co_goc": [12, 12],
           "so_khung": 4,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "UI-14": {
+      "doi_tuong": "Cờ hiệu tông môn",
+      "nhom": "UI",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "UI-14/T.png",
+          "chu_thich": "18 nền (son, lam, ngọc, tía, đồng, huyền; đuôi nhọn, én, hai chóp) rồi 6 hình thêu: song kiếm, núi, sét, sen, lửa, sóng nước. Game ghép một hình lên một nền",
+          "co_goc": [24, 32],
+          "so_khung": 24,
           "ngay": "2027-01-02"
         }
       ]

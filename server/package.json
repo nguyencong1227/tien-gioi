@@ -90,6 +90,7 @@
     "e2e:inv-select": "node ../client/scripts/check-inv-select.mjs",
     "e2e:move-keys": "node ../client/scripts/check-move-keys.mjs",
     "e2e:skills-panel": "node ../client/scripts/check-skills-panel.mjs",
+    "e2e:dan-duong": "node ../client/scripts/check-dan-duong.mjs",
     "e2e:thanh-the": "node ../client/scripts/check-panel-tabs.mjs",
     "e2e:social-shell": "node ../client/scripts/check-social-shell.mjs",
     "e2e:sect-hall": "node ../client/scripts/check-sect-hall.mjs",
