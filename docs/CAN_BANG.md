@@ -721,9 +721,9 @@ Bốn mức hiểu biết của thợ săn (đo càng thật thì càng chậm):
 | Lạc Hà Trấn | Hôi Lang | 30 | 8 | 2.4 (2.0) | 2.3 (1.8) | 2.9 (1.9) | 3.6 (2.3) |
 | Lạc Hà Trấn | Hắc Hổ | 16 | 12 | 3.0 (1.8) | 3.9 (2.3) | 4.0 (2.3) | 4.2 (2.6) |
 | Lạc Hà Trấn | Xích Mãng | 2 | 90 | 11.0 (12.7) | 15.0 (14.0) | 15.9 (14.5) | 24.2 (18.1) |
-| Hắc Phong Cốc | Hôi Lang | 20 | 8 | 3.9 (3.4) | 4.9 (3.6) | 4.0 (3.1) | 5.1 (3.8) |
-| Hắc Phong Cốc | Hắc Hổ | 36 | 12 | 2.0 (2.0) | 2.3 (1.7) | 2.6 (2.1) | 2.7 (1.8) |
-| Hắc Phong Cốc | Xích Mãng | 6 | 90 | 3.0 (2.3) | 5.8 (2.3) | 5.2 (2.5) | 5.0 (3.3) |
+| Hắc Phong Cốc | Hôi Lang | 20 | 8 | 4.5 (4.3) | 4.2 (3.8) | 5.4 (3.7) | 4.3 (3.4) |
+| Hắc Phong Cốc | Hắc Hổ | 36 | 12 | 1.8 (1.6) | 2.2 (1.8) | 2.4 (1.9) | 2.5 (2.0) |
+| Hắc Phong Cốc | Xích Mãng | 6 | 90 | 4.0 (3.2) | 6.2 (2.9) | 6.0 (3.9) | 6.6 (3.9) |
 | Âm Sương Trạch | Sương Hồ | 24 | 10 | 3.2 (2.5) | 3.3 (2.2) | 3.8 (2.8) | 5.0 (3.1) |
 | Âm Sương Trạch | Thạch Quy | 18 | 12 | 0.3 (0.3) | 0.3 (0.3) | 0.3 (0.2) | 1.4 (0.2) |
 | Âm Sương Trạch | Độc Thiềm | 18 | 14 | 0.4 (0.4) | 0.4 (0.3) | 0.4 (0.3) | 0.4 (0.4) |
@@ -734,18 +734,18 @@ Bốn mức hiểu biết của thợ săn (đo càng thật thì càng chậm):
 | Hàn Vân Lĩnh | Độc Tước | 12 | 14 | 3.0 (2.4) | 4.7 (3.8) | 5.6 (3.7) | 3.8 (2.6) |
 | Hàn Vân Lĩnh | Thiên Hàn Vương | 2 | 90 | 7.3 (7.0) | 21.0 (13.2) | 24.8 (18.0) | 24.0 (14.2) |
 
-- **Mô hình KHÔNG lạc quan:** thợ săn biết hết bản đồ (cận dưới) đo tối đa **0.48x** giả định (ngưỡng #406: mô hình lạc quan nếu > 1.25x). `search-check.test.ts` giữ điều này: ai hạ `ASSUME.searchSec` xuống dưới cận dưới thì test đỏ.
-- **Loài thường: giả định nằm trên cận dưới và quanh các mức nhìn thật.** Đo / giả định: 0.03x - 0.61x ở máy tính 1280x720; 0.03x - 0.52x ở điện thoại ngang 844x390; 0.03x - 0.64x ở điện thoại dọc 390x844 (quét theo vùng sinh: người thật có thể khéo hơn nhờ nhớ chỗ quái hay đứng, hoặc vụng hơn vì do dự). Không sửa số nào.
-- **Xích Mãng (giả định 90 giây) và Hắc Giao (90 giây) là chỗ nhạy:** Xích Mãng đo 6 - 15 giây ở máy tính 1280x720; 5 - 16 giây ở điện thoại ngang 844x390; 5 - 24 giây ở điện thoại dọc 390x844 (quái thưa: 2 con ở Lạc Hà Trấn, 6 con ở Hắc Phong Cốc); Hắc Giao (6 con) 6 giây ở máy tính 1280x720; 6 giây ở điện thoại ngang 844x390; 7 giây ở điện thoại dọc 390x844.
+- **Mô hình KHÔNG lạc quan:** thợ săn biết hết bản đồ (cận dưới) đo tối đa **0.56x** giả định (ngưỡng #406: mô hình lạc quan nếu > 1.25x). `search-check.test.ts` giữ điều này: ai hạ `ASSUME.searchSec` xuống dưới cận dưới thì test đỏ.
+- **Loài thường: giả định nằm trên cận dưới và quanh các mức nhìn thật.** Đo / giả định: 0.03x - 0.56x ở máy tính 1280x720; 0.03x - 0.68x ở điện thoại ngang 844x390; 0.03x - 0.57x ở điện thoại dọc 390x844 (quét theo vùng sinh: người thật có thể khéo hơn nhờ nhớ chỗ quái hay đứng, hoặc vụng hơn vì do dự). Không sửa số nào.
+- **Xích Mãng (giả định 90 giây) và Hắc Giao (90 giây) là chỗ nhạy:** Xích Mãng đo 6 - 15 giây ở máy tính 1280x720; 6 - 16 giây ở điện thoại ngang 844x390; 7 - 24 giây ở điện thoại dọc 390x844 (quái thưa: 2 con ở Lạc Hà Trấn, 6 con ở Hắc Phong Cốc); Hắc Giao (6 con) 6 giây ở máy tính 1280x720; 6 giây ở điện thoại ngang 844x390; 7 giây ở điện thoại dọc 390x844.
 
 **Nhịp tu luyện nhạy với giả định này.** Cùng `simulate(3)` như mục "Kim Đan sau nội dung" (một người, quái an toàn nhanh nhất mỗi bậc; "tối ưu" kể cả Xích Mãng, "bãi mới" không đụng Xích Mãng), thay `ASSUME.searchSec` bằng số đo từng mức nhìn (loài ở nhiều bản đồ: lấy bản đồ chậm hơn). Phút cộng dồn tới hết Luyện Khí và Trúc Cơ, rồi phút RIÊNG cảnh giới Kim Đan (mục tiêu: 5-7 giờ):
 
 | Giả định tìm quái | Hết Luyện Khí (cộng dồn) | Hết Trúc Cơ (cộng dồn) | Riêng Kim Đan (tối ưu) | Riêng Kim Đan (bãi mới) | Nguồn nhanh nhất ở Kim Đan (tối ưu) | Xích Mãng / bãi mới tốt nhất (Sơ / Trung / Hậu) |
 |---|---:|---:|---:|---:|---|---:|
 | Mô hình (giả định hiện tại) | 51 | 162 | 229 (3.8 giờ) | 229 (3.8 giờ) | Thạch Quy | 0.95 / 0.86 / 0.78 |
-| Biết hết bản đồ | 31 | 78 | 71 (1.2 giờ) | 157 (2.6 giờ) | Xích Mãng | 2.58 / 2.44 / 2.30 |
-| Máy tính 1280x720 (nhìn 1138x640 px) | 33 | 85 | 83 (1.4 giờ) | 158 (2.6 giờ) | Xích Mãng | 2.28 / 2.12 / 1.97 |
-| Điện thoại ngang 844x390 (nhìn 1125x520 px) | 35 | 88 | 85 (1.4 giờ) | 160 (2.7 giờ) | Xích Mãng | 2.26 / 2.08 / 1.91 |
+| Biết hết bản đồ | 32 | 78 | 71 (1.2 giờ) | 157 (2.6 giờ) | Xích Mãng | 2.58 / 2.44 / 2.30 |
+| Máy tính 1280x720 (nhìn 1138x640 px) | 32 | 85 | 83 (1.4 giờ) | 158 (2.6 giờ) | Xích Mãng | 2.28 / 2.12 / 1.97 |
+| Điện thoại ngang 844x390 (nhìn 1125x520 px) | 35 | 89 | 85 (1.4 giờ) | 160 (2.7 giờ) | Xích Mãng | 2.26 / 2.08 / 1.91 |
 | Điện thoại dọc 390x844 (nhìn 508x1100 px) | 32 | 87 | 109 (1.8 giờ) | 167 (2.8 giờ) | Xích Mãng | 1.87 / 1.70 / 1.54 |
 
 Tiêu chí #406 mục 1 ("không nguồn nào vượt ~1,5x bãi mới tốt nhất cùng bậc", cột cuối): mô hình ĐẠT (tối đa 0.95x); biết hết bản đồ KHÔNG ĐẠT (tối đa 2.58x); máy tính 1280x720 KHÔNG ĐẠT (tối đa 2.28x); điện thoại ngang 844x390 KHÔNG ĐẠT (tối đa 2.26x); điện thoại dọc 390x844 KHÔNG ĐẠT (tối đa 1.87x).
@@ -761,7 +761,7 @@ Tiêu chí #406 mục 1 ("không nguồn nào vượt ~1,5x bãi mới tốt nh�
 | Cộng (người mất thêm 7 giây) | Điện thoại ngang 844x390 (nhìn 1125x520 px) | 23 | 13 | 104 (1.7 giờ) | 229 (3.8 giờ) | 2.54 / 2.43 / 2.32 |
 | Cộng (người mất thêm 7 giây) | Điện thoại dọc 390x844 (nhìn 508x1100 px) | 31 | 13 | 128 (2.1 giờ) | 229 (3.8 giờ) | 2.11 / 1.98 / 1.86 |
 
-Tiêu chí #406 mục 1 sau hiệu chỉnh (tối đa của ba bậc; ĐẠT khi <= 1,5x), nhân: máy tính 1280x720 1.68x KHÔNG ĐẠT; điện thoại ngang 844x390 1.61x KHÔNG ĐẠT; điện thoại dọc 390x844 1.17x ĐẠT. Cộng: máy tính 1280x720 2.60x KHÔNG ĐẠT; điện thoại ngang 844x390 2.54x KHÔNG ĐẠT; điện thoại dọc 390x844 2.11x KHÔNG ĐẠT. Xích Mãng tìm mỗi 43-70 giây (nhân) hoặc 22-31 giây (cộng) chứ không phải 90; nhịp Kim Đan "tối ưu" ra 2.7-3.7 giờ (nhân) hoặc 1.7-2.1 giờ (cộng), mục tiêu 5-7. Có dòng ĐẠT, có dòng KHÔNG ĐẠT: xem từng dòng ở cột cuối. Lấy bản đồ CHẬM hơn của Xích Mãng (Lạc Hà Trấn, 2 con) là cách nghiêng về phía mô hình: người chơi chọn Hắc Phong Cốc (6 con) sẽ tìm nhanh hơn (số đo thô 5.0-5.8 giây so với 15.0-24.2 giây).
+Tiêu chí #406 mục 1 sau hiệu chỉnh (tối đa của ba bậc; ĐẠT khi <= 1,5x), nhân: máy tính 1280x720 1.68x KHÔNG ĐẠT; điện thoại ngang 844x390 1.61x KHÔNG ĐẠT; điện thoại dọc 390x844 1.17x ĐẠT. Cộng: máy tính 1280x720 2.60x KHÔNG ĐẠT; điện thoại ngang 844x390 2.54x KHÔNG ĐẠT; điện thoại dọc 390x844 2.11x KHÔNG ĐẠT. Xích Mãng tìm mỗi 43-70 giây (nhân) hoặc 22-31 giây (cộng) chứ không phải 90; nhịp Kim Đan "tối ưu" ra 2.7-3.7 giờ (nhân) hoặc 1.7-2.1 giờ (cộng), mục tiêu 5-7. Có dòng ĐẠT, có dòng KHÔNG ĐẠT: xem từng dòng ở cột cuối. Lấy bản đồ CHẬM hơn của Xích Mãng (Lạc Hà Trấn, 2 con) là cách nghiêng về phía mô hình: người chơi chọn Hắc Phong Cốc (6 con) sẽ tìm nhanh hơn (số đo thô 6.0-6.6 giây so với 15.0-24.2 giây).
 
 **Ngưỡng hoà vốn cho #410.** Chạy `simulate` với `ASSUME.searchSec.mang` = T (thời gian TÌM: từ lúc hạ con trước tới lúc chạm con kế, KHÔNG gồm trận và đả tọa hồi sức), tiêu chí #406 mục 1 đạt khi T >= **51 giây** (mô hình hiện tại: 90 giây, tối đa 0.95x). Trận + đả tọa hồi sức của Xích Mãng theo mô hình thêm 17.8 / 14.2 / 11.4 giây mỗi con (Sơ / Trung / Hậu kỳ), nên nếu bot đo từ lúc hạ tới lúc hạ con kế (kill-to-kill) thì phải trừ khoảng đó trước khi so với ngưỡng (khoảng 68 / 65 / 62 giây kill-to-kill ở ba bậc). Bot (#410) là thuật toán như thợ săn ở đây, nên so số đo THỜI GIAN TÌM của bot với ngưỡng đó phải trừ độ vụng: bot đo NGẮN hơn ~17 giây (giả thuyết nhân) hoặc ~44 giây (giả thuyết cộng) thì Xích Mãng nhanh quá mức tiêu chí; dài hơn thì đạt.
 

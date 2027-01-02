@@ -5,8 +5,11 @@
 import { T, getMap, type GameMap } from "@tien-gioi/shared";
 import { HAN_GIAO_LINH } from "./bo-cuc-giao";
 import { NAM_TRAM } from "./bo-cuc-tram";
+import { xepDo } from "./dat-do-rong";
 import type { Do } from "./do-lac-ha-rong";
+import { HAC_PHONG_RONG } from "./phac-hac-phong-rong";
 import { DAO_VUON, DO as DO_LAC_HA, HOE_RUNG } from "./phac-lac-ha-rong";
+import type { BanPhac } from "./phac-rong";
 
 export type Hop = readonly [x: number, y: number, w: number, h: number];
 /** Một hình đứng: `ve` = tên trong bộ mảnh, `chan` = phần chặn đường (bỏ trống là đi qua được), chân hình ở giữa cạnh dưới của `o`. */
@@ -1063,6 +1066,10 @@ export const AM_SUONG: BoCuc = {
   },
 };
 
+/** Đồ cảnh ở phần đất mới của bản đồ đã nới (mục 144). */
+const doRong = (p: BanPhac) =>
+  xepDo(p).do.map(([ten, dang, [x, y]]): Do => [`kc_${ten}`, x, y, 0, dang]);
+
 /** Hắc Phong: trại cản gió nép sau miệng hẻm đá phía bắc. */
 export const HAC_PHONG: BoCuc = {
   map: "hac_phong",
@@ -1134,6 +1141,7 @@ export const HAC_PHONG: BoCuc = {
     ["*", 60, 76],
     ["*", 76, 80],
   ],
+  ngoai: doRong(HAC_PHONG_RONG),
   npc: {
     tran_uy: [56, 80.9],
     lai_buon: [61.6, 85.2],

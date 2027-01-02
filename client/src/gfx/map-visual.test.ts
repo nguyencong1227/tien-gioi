@@ -214,7 +214,7 @@ describe("kích thước ảnh tileset đùn mép", () => {
 describe("gói bản đồ thật trong repo (client/public/packs/map-<id>/visual.json)", () => {
   const sizes: Record<string, [number, number]> = {
     lac_ha: [160, 160],
-    hac_phong: [128, 96],
+    hac_phong: [192, 168],
     am_suong: [128, 112],
     han_van: [128, 128],
   };
