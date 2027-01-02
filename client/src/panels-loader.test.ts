@@ -541,11 +541,19 @@ describe("chunk UI nạp lười KHÔNG lọt vào gói khởi động (#1702 P2
       "ui-sect-panel",
       "gm-panel-ui",
       "xem-truoc-chieu",
+      "menu-moi-khung",
     ]);
     expect(budget.static.lazyOnDemand!["ui-sect-panel"]).toBeGreaterThan(0);
     // bảng nút GM (mục 141, #3707): tên tệp cửa vào `gm-panel-ui.ts` = khoá trần riêng (đổi tên một bên thì chunk rơi lại vào tổng MÃ)
     expect(budget.static.lazyOnDemand!["gm-panel-ui"]).toBeGreaterThan(0);
     expect(fs.existsSync(path.join(here, "gm-panel-ui.ts"))).toBe(true);
+    // bảng KIỂU MỚI `?menu=moi` (A chốt ở #3879): mỗi bảng một chunk `menu-moi-<bảng>` nạp theo nhu cầu, tên tệp cửa vào = khoá trần; tổng các dòng `menu-moi-*` <= 30 KiB (quá thì hỏi lại A)
+    expect(budget.static.lazyOnDemand!["menu-moi-khung"]).toBeGreaterThan(0);
+    expect(fs.existsSync(path.join(here, "menu-moi-khung.ts"))).toBe(true);
+    const menuMoiKib = Object.entries(budget.static.lazyOnDemand ?? {})
+      .filter(([name]) => name.startsWith("menu-moi-"))
+      .reduce((a, [, kb]) => a + kb, 0);
+    expect(menuMoiKib).toBeLessThanOrEqual(30);
     // hai trần cũ KHÔNG được nâng để nhường chỗ cho chunk mới (#2576)
     expect(budget.static.lazyUiGzipKb).toBe(45);
     expect(budget.static.totalJsGzipKb).toBe(624); // 600 ở mục 116; 608, 616, 624 ngày 02/01/2027 (A)

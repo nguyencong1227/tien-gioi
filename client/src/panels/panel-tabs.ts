@@ -152,11 +152,15 @@ export interface PanelTabsDeps {
   open: (panel: string) => void;
   /** Đóng tấm `panel` (gọi `toggle...(false)` của `ui.ts`). */
   close: (panel: string) => void;
+  /**
+   * Số việc làm được ngay của một thẻ (0 = không báo). `ui.ts` giữ số này (tính từ mô hình của từng bảng, vd `skillsBadgeCount`) để thanh dựng SAU khi số đã có vẫn hiện đúng:
+   * chunk của thanh nạp lười nên không thể là nơi DUY NHẤT nhớ số.
+   */
+  badgeOf: (id: TabId) => number;
 }
 
 let deps: PanelTabsDeps | null = null;
 const memory = createTabMemory();
-const badges: Partial<Record<TabId, number>> = {};
 /** Thanh đã dựng theo tấm (mỗi tấm một thanh, dựng MỘT lần rồi dùng lại). */
 const bars = new Map<string, HTMLElement>();
 
@@ -170,11 +174,8 @@ export function lastTab(): TabId | null {
   return memory.last();
 }
 
-/** Số việc làm được ngay của một thẻ (0 = không báo). Người gọi tự tính từ mô hình của bảng đó; thanh chỉ hiển thị. */
-export function setBadge(id: TabId, n: number): void {
-  const v = Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0;
-  if (badges[id] === v) return;
-  badges[id] = v;
+/** Vẽ lại huy hiệu số của mọi thanh đã dựng (gọi khi số việc làm được ngay đổi; thanh chưa dựng thì lần `show` đầu đọc số mới). */
+export function refreshBadges(): void {
   for (const [panel, bar] of bars) refreshBar(panel, bar);
 }
 
@@ -269,7 +270,7 @@ function refreshBar(panel: string, bar: HTMLElement): void {
     if (active) b.setAttribute("aria-current", "page");
     else b.removeAttribute("aria-current");
     b.classList.toggle("active", active);
-    const n = badges[tab.id] ?? 0;
+    const n = deps?.badgeOf(tab.id) ?? 0;
     const text = badgeText(n);
     const badge = b.querySelector<HTMLElement>(".ptab-badge");
     if (badge) {

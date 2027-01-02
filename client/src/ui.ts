@@ -187,6 +187,7 @@ import {
   prefetchSectPanelWhenIdle,
   sectPanelLoader,
   uiPanelsLoader,
+  menuMoiKhung,
 } from "./panels-loader";
 import {
   INITIAL_FINAL_CHOICE_FLOW,
@@ -200,9 +201,9 @@ import type { SocialDeps } from "./panels/social-modal";
 import type { AmbushDeps } from "./panels/ambush-modal";
 import { LEAVE_BUTTONS, pickPromptButton, pickVisible, type PromptAnswer } from "./prompts";
 import { dirOfArrowKey, moveFocus, ownsArrowKeys, withFocusKept } from "./panel-nav";
-import type { SkillsPanelModel } from "./skills-panel";
+import { skillsBadgeCount, type SkillsPanelModel } from "./skills-panel";
 import type { SkillsPanelDeps } from "./panels/skills-modal";
-import type { PanelTabsDeps } from "./panels/panel-tabs";
+import type { PanelTabsDeps, TabId } from "./panels/panel-tabs";
 import { menuMoiOn } from "./menu-moi-flag";
 import type { CharPanelDeps } from "./panels/char-modal";
 import { avatarLayersOn } from "./gfx/avatar/avatar-flag";
@@ -1883,13 +1884,16 @@ const cachedBarPct: Record<string, number> = {};
 const cachedBarText: Record<string, string> = {};
 const cachedCooldownFrac: Record<string, number> = {};
 
-// ---------- Thanh thẻ dưới đáy của bốn bảng chính (mục 151.5, cờ `?menu=moi`): NẠP LƯỜI (`panels/panel-tabs.ts`) ----------
+// ---------- Thanh thẻ dưới đáy của bốn bảng chính (mục 151.5, cờ `?menu=moi`): NẠP THEO NHU CẦU (`panels/panel-tabs.ts`, chunk `menu-moi-khung`) ----------
 // `ui.ts` chỉ gọi `showPanelTabs` SAU khi bảng mở (cờ tắt = không làm gì, không kéo chunk); đổi bảng là đóng bảng này rồi mở bảng kia bằng chính `toggle...` (phím tắt, modalStack, Esc, id nút cũ giữ nguyên).
+// Số việc làm được ngay của từng thẻ do `ui.ts` giữ (chunk nạp sau nên không thể là nơi duy nhất nhớ số): hiện có thẻ Công pháp (`skillsBadgeCount`).
+const panelTabBadges: Partial<Record<TabId, number>> = {};
 const panelTabsDeps: PanelTabsDeps = {
   open: (panel) => setPanelOpen(panel, true),
   close: (panel) => setPanelOpen(panel, false),
+  badgeOf: (id) => panelTabBadges[id] ?? 0,
 };
-const panelTabsRunner = createPanelRunner(uiPanelsLoader, (m) => m.panelTabs.init(panelTabsDeps));
+const panelTabsRunner = createPanelRunner(menuMoiKhung, (m) => m.panelTabs.init(panelTabsDeps));
 
 function setPanelOpen(panel: string, open: boolean) {
   switch (panel) {
@@ -1907,6 +1911,13 @@ function setPanelOpen(panel: string, open: boolean) {
 function showPanelTabs(panel: string) {
   if (!menuMoiOn()) return;
   panelTabsRunner.run((m) => m.panelTabs.show(panel));
+}
+
+/** Số việc làm được ngay của thẻ `id` đổi: nhớ số, rồi vẽ lại huy hiệu nếu chunk thanh đã nạp (chưa nạp thì lần `show` đầu đọc số mới qua `badgeOf`). */
+function setPanelTabBadge(id: TabId, n: number) {
+  if (!menuMoiOn() || panelTabBadges[id] === n) return;
+  panelTabBadges[id] = n;
+  panelTabsRunner.run((m) => m.panelTabs.refreshBadges(), { load: false });
 }
 
 // ---------- Bảng Công pháp (M7.6, #507) ----------
@@ -3646,6 +3657,7 @@ export const ui = {
   /** Cảnh đưa mô hình bảng Công pháp (sổ chiêu đổi / vừa mở): đang mở thì vẽ lại, giữ focus bàn phím. */
   setSkillsModel(m: SkillsPanelModel) {
     skillsModel = m;
+    setPanelTabBadge("skills", skillsBadgeCount(m)); // số chiêu gắn được ngay (mục 151.3), để thẻ Công pháp báo ngay cả khi đang ở bảng khác
     if (skillsModalOpen) renderSkillsModal();
   },
 

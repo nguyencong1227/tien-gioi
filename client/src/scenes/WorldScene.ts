@@ -101,6 +101,7 @@ import { HALO_Y, haloArt, QUEST_ART, QUEST_MARK_Y, type MarkArt } from "../gfx/m
 import { loadMarkSheets, markKey, wearMark } from "../gfx/mark/mark-sheet";
 import { nuaKhung } from "../gfx/strip-sheet";
 import { getQuality, onQualityChange } from "../gfx/quality";
+import { QUAI_CHIM_NEN, VienQuai } from "../gfx/anim/vien-quai";
 import { MonMotionTracker, monFrameName, type MonMotionDef } from "../gfx/anim/mon-motion";
 import {
   MOTION,
@@ -690,6 +691,8 @@ interface Entity {
   /** Bóng đốm dưới chân (hiện theo `blobShadows` của hồ sơ chất lượng) và trạng thái đã áp dụng. */
   shadow?: Phaser.GameObjects.Image;
   shadowOn?: boolean;
+  /** Viền tối của quái cùng màu nền (#3919); chỉ loài trong `QUAI_CHIM_NEN` có. */
+  vien?: VienQuai;
   /** Tween nhẹ (M5.2 #328 2b đợt 3): vị trí dọc gốc của sprite, lệch pha nhịp nảy riêng, đang áp tween (để trả về trung tính đúng một lần). */
   spriteBaseY?: number;
   /** Độ nhấc khi ngự kiếm (px, âm là lên): chỉ khi hình KHÔNG tự có độ cao (bản dựng sẵn, giảm chuyển động, tờ bay chưa tải xong). */
@@ -6745,9 +6748,9 @@ export class WorldScene extends Phaser.Scene {
       if (laNguonBaoDon(e.tx, e.ty, m.x, m.y)) e.warnUntil = Math.max(e.warnUntil ?? 0, until);
   }
 
-  /** Xếp lớp theo `y`; trùm và quái đang gồng đòn thì nâng lên trên cây che nó (#2938, `LootDepth.unit`). */
-  private monsterDepth(e: Entity, boss: boolean): number {
-    const seeThrough = boss || (e.warnUntil !== undefined && this.time.now < e.warnUntil);
+  /** Xếp lớp theo `y`; trùm, quái đang gồng đòn (#2938) và con đang bị nhắm (#3919) thì nâng lên trên cây, nhà che nó (`LootDepth.unit`). */
+  private monsterDepth(e: Entity, boss: boolean, locked: boolean): number {
+    const seeThrough = boss || locked || (e.warnUntil !== undefined && this.time.now < e.warnUntil);
     if (!seeThrough || !this.lootDepth) return e.root.y;
     // hình quái phủ phía trên chân như ở `stepOcclusion`: sprite đặt ở y = -12 so với gốc
     return this.lootDepth.unit(
@@ -6789,6 +6792,7 @@ export class WorldScene extends Phaser.Scene {
         const motionPack = MOTION.packOfKind(m.kind);
         if (motionPack) this.wantMotionPack(motionPack); // loài có gói chuyển động ở bản đồ khác (vd trùm thế giới): xin gói
         this.attachMotion(e, id);
+        if (QUAI_CHIM_NEN.has(m.kind)) e.vien = new VienQuai(this, e.root, e.sprite);
         if (def.boss) {
           e.label = this.add
             .text(0, -(e.headR ?? def.radius) - 22, def.name, {
@@ -6837,8 +6841,9 @@ export class WorldScene extends Phaser.Scene {
         pose,
       );
       this.syncShadow(e);
-      e.root.setDepth(this.monsterDepth(e, !!def.boss));
+      e.root.setDepth(this.monsterDepth(e, !!def.boss, this.lockedTargetId === id));
       e.sprite.setFlipX(Math.cos(m.angle) < 0);
+      e.vien?.sync(!!e.shadowOn); // sau mọi thay đổi của sprite; bậc Thấp tắt cùng bóng
       if (e.eliteAura) {
         // Nhịp chung của cảnh (không tween riêng từng con); giảm chuyển động thì đứng yên
         const pulse = eliteAuraPulse(this.auraWave, animReducedMotion());
@@ -6864,6 +6869,7 @@ export class WorldScene extends Phaser.Scene {
     for (const [id, e] of this.monsters) {
       if (seen.has(id)) continue;
       this.trLayer.release(e.root); // hình trạng thái của quái này: huỷ + trả sổ (không để sót bản ghi khi `root` bị huỷ)
+      e.vien?.sync(false); // gục: hình đổ rồi tan, không kéo theo viền
       this.stepTween(e, false, false, true, -1, -1); // gục: trả sprite về tỉ lệ gốc (nhát chí mạng đang nén dở thì không kẹt tỉ lệ lệch)
       if (e.bossGlow) {
         e.bossGlow = 0;
