@@ -382,7 +382,7 @@ async function main() {
         window.__baoMo?.disconnect(); window.__baoMo = new MutationObserver(() => {
           if (!b.hidden) R.banner++; if (document.body.classList.contains('reconnecting')) R.chan++; });
         window.__baoMo.observe(b, { attributes: true }); window.__baoMo.observe(document.body, { attributes: true, attributeFilter: ['class'] }); return 1; })()`);
-      // Lúc màn BẮT ĐẦU mở, cây thật phải đã thay cây mặc định (#3998); runner chậm thì màn mở khi hết hạn chờ 800 ms, nên ghi cả quãng đã chờ
+      // Lúc màn BẮT ĐẦU mở, cây thật phải đã thay cây mặc định (#3998; chỉ kiểm khi `E2E_VISUAL=1`, cảnh kiểu cũ không có gì để chờ); runner chậm thì màn mở khi hết hạn chờ 800 ms, nên ghi cả quãng đã chờ
       await ev(`(() => { const o = document.getElementById('transition-overlay'), sc = window.__scene; window.__mo = null; let t = 0, che = false;
         const doi = Object.getPrototypeOf(sc).changeMap; sc.changeMap = function (...a) { const v = doi.apply(this, a); t = performance.now(); delete this.changeMap; return v; };
         const m = new MutationObserver(() => { const c = o.classList.contains('active'); if (c) che = true; else if (che) { m.disconnect();
@@ -437,10 +437,10 @@ async function main() {
         tham: number;
       };
       must(
-        (mo.lop > 0 && mo.cay !== "running" && mo.tham === 0) || mo.cho >= 750,
+        !VISUAL || (mo.lop > 0 && mo.cay !== "running" && mo.tham === 0) || mo.cho >= 750,
         `màn mở khi cảnh đã vào chỗ hoặc đã hết hạn chờ: ${JSON.stringify(mo)}`,
       );
-      ok(`lúc màn bắt đầu mở, cảnh: ${JSON.stringify(mo)}`);
+      if (VISUAL) ok(`lúc màn bắt đầu mở, cảnh: ${JSON.stringify(mo)}`);
       const bao = (await ev(
         `({ ...window.__bao, con: document.body.classList.contains('reconnecting') })`,
       )) as { banner: number; chan: number; con: boolean };
