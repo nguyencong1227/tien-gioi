@@ -118,7 +118,8 @@ function place(c: NonNullable<typeof card>): void {
     cur.height,
     buttons,
     seen("#ui .panel, #gain-feed"),
-    document.documentElement.dataset.tay === "trai",
+    // không có bố cục vòng cung (máy tính bảng, `?hud=cu`) thì nút vẫn ở bên phải dù máy còn nhớ "Đổi bên nút"
+    document.documentElement.matches('.hud-cung[data-tay="trai"]'),
   );
   c.box.style.left = `${p.x}px`;
   c.box.style.top = `${p.y}px`;
