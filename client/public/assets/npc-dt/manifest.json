@@ -55,7 +55,7 @@
     "thu_mon": {
       "ma": "NPC-13-DT",
       "tep": "npc-13.png",
-      "w": 36,
+      "w": 38,
       "h": 42,
       "frames": 15,
       "neo": [18, 21],
@@ -140,7 +140,7 @@
     "tram_truong": {
       "ma": "NPC-07-DT",
       "tep": "npc-07.png",
-      "w": 36,
+      "w": 38,
       "h": 42,
       "frames": 15,
       "neo": [18, 21],
@@ -191,7 +191,7 @@
     "tram_truong_han": {
       "ma": "NPC-10-DT",
       "tep": "npc-10.png",
-      "w": 36,
+      "w": 38,
       "h": 42,
       "frames": 15,
       "neo": [18, 21],
@@ -650,7 +650,7 @@
     "minh_do": {
       "ma": "NPC-38-DT",
       "tep": "npc-38.png",
-      "w": 36,
+      "w": 38,
       "h": 46,
       "frames": 12,
       "neo": [18, 25],
@@ -701,7 +701,7 @@
     "nguoi_giu_den_ben": {
       "ma": "NPC-41-DT",
       "tep": "npc-41.png",
-      "w": 36,
+      "w": 40,
       "h": 42,
       "frames": 15,
       "neo": [18, 21],
@@ -1092,7 +1092,7 @@
     "the_an_tram_truong": {
       "ma": "NPC-64-DT",
       "tep": "npc-64.png",
-      "w": 36,
+      "w": 38,
       "h": 42,
       "frames": 12,
       "neo": [18, 21],

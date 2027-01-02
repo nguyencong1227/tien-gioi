@@ -10,6 +10,7 @@
 
 ### Người chơi
 
+- **Ngự Phong Quyết và Thái Hoa Bổ Nguyên không còn che mất nhân vật (I, #3919):** chiếc lá và cánh tay hứng sương nay nằm sau người dùng chiêu.
 - **Ba chiêu màu nhạt dễ thấy hơn trên nền tuyết (I, #3919):** Lạc Tuyết Phân Phi, Thu Thủy Kiếm Ảnh và Mạn Đà Hoa Vũ có viền tối khi dùng ở Hàn Vân, Hàn Mai Lư và Thiên Môn Hạ.
 - **Sáu loài quái dễ lẫn vào nền nay có viền tối quanh thân (I, #3919):** Thạch Quy, Linh Viên, Thủy Thi, Miếu Xà, Hổ Ấu và Hào Quang Linh. Cài đặt đồ hoạ Thấp thì không có viền.
 - **Quái đang bị nhắm không còn khuất sau cây, mái nhà (I, #3919):** trước đây quái thường đứng sau bụi cây hoặc nhà chỉ còn thấy vòng đỏ và tên; nay con đang nhắm hiện rõ phía trên, nhả nhắm thì về chỗ cũ. Nhân vật đứng trước nó vẫn được vẽ phía trên.
@@ -19,6 +20,7 @@
 - **Bảng menu kiểu mới, bước 2: Công pháp (B, mục 150.3 / 151.5, Refs #3879; CHỈ khi thêm `?menu=moi`, mặc định TẮT nên người chơi chưa thấy):** chiêu đang chọn hiện KHUNG XEM TRƯỚC (nhân vật đang mặc ra chiêu đó vào một con quái, lặp lại; xem được cả chiêu chưa học; module của N, #3875; màn cao hiện rộng cả bảng, màn thấp thu nhỏ thay chỗ ô biểu tượng; đổi chiêu hoặc đóng bảng là dừng hẳn, thiếu hình thì còn ô biểu tượng) kèm bốn ô số có biểu tượng và nhãn chữ (Sức, Tầm, Hồi, Linh lực); mô tả dài gập sau nút "Mô tả và hiệu ứng"; lưới chiêu đã học mỗi chiêu một ô hình (cả ô bấm được, >= 44 px); hàng bốn ô chiêu thức nằm DƯỚI, sát ngón cái: chọn một chiêu rồi chạm một ô là gắn (chạm ô đang giữ chính chiêu đó thì gỡ), luật mở ô và đổi chiêu vẫn do máy chủ quyết. Mã ở chunk riêng `menu-moi-cong-phap` (3,6 KB, trần 4), cờ tắt thì không tải gì.
 - **Bảng menu kiểu mới, bước 3: Đạo thể (B, mục 150 / 151.5, Refs #3880; CHỈ khi thêm `?menu=moi`, mặc định TẮT nên người chơi chưa thấy):** nhân vật đang mặc ở giữa, sáu ô trang bị chia hai bên (ô có hình món, khung phẩm, nhãn; ô chưa mở hiện khoá kèm "Mở ở Kim Đan"); ô nào có món trong túi TỐT HƠN HẲN (đủ cảnh giới, không chỉ số nào giảm, ít nhất một chỉ số tăng; được cái này mất cái kia thì không gợi ý) mang chữ "▲ Tốt hơn". Chạm một ô mở chi tiết (tên, chỉ số, nút Tháo / Mặc món tốt hơn), chạm lại thì gập. Nút "Mặc N món tốt hơn" dính đáy, ngay trên thanh thẻ: mở bảng rồi mặc đồ tốt hơn chỉ 2 chạm. Bốn thanh chỉ số (Khí huyết, Linh lực, Công kích, Tốc độ) tách phần trang bị cộng; trang bị trong túi xếp món tốt hơn lên đầu, cả hàng bấm được để mặc. Máy chủ vẫn quyết mọi việc mặc / tháo, bảng không đoán trước kết quả. Mã ở chunk riêng `menu-moi-dao-the` (4,2 KB, trần 5), cờ tắt thì không tải gì. Điện thoại ngang chia hai cột cuộn riêng.
 - **Mũi tên "Dẫn đường" rõ hơn (B, mục 152.2):** mũi tên chỉ hướng nay luôn kèm khoảng cách theo ô ("55 ô"; đích ở bản đồ khác thì "Qua Bắc Môn Quan · 48 ô"), và đích có dấu riêng (vòng vàng có bốn vạch ngắm) trên bản đồ nhỏ lẫn bản đồ lớn; trước đây bản đồ nhỏ không đánh dấu gì. Nhân vật vẫn tự đi bằng tay người chơi, mũi tên tắt khi tới nơi. Hình dấu là hình tạm bằng mã, chờ hình của J (#3896).
+- **Niệm chiêu hộ thân khi quay lưng (N, #3924):** không còn đốm sáng đè giữa gáy.
 - **Mỗi chiêu một biểu tượng riêng (N, mục 150.3, #3875):** ô chiêu và bảng Công pháp hiện đúng hình của chiêu trên nền màu hệ, đủ 134 chiêu; bốn kiểu khung phẩm giữ nguyên, chỉ áp sát mép hơn. Chiêu có hình tối hoặc gần màu nền được thêm viền sáng.
 - **Hình riêng cho sáu chiêu Băng và Phong chưa có hình (I, mục 150.3, #3848; chờ duyệt, CHƯA vào game):** Hàn Thi Tỏa Mạch, Băng Tiễn Vũ, Hàn Tiêm Phục, Phong Lâm Phục, Cuồng Phong Vũ, Phong Huyền Hào. Mỗi chiêu một hình theo đúng mô tả, thẻ HU-129 đến HU-134 ở trang duyệt.
 - **Hình Dẫn đường (J, #3896, mục 152; thẻ UI-20, chờ duyệt, CHƯA nối vào game):** mũi tên vàng lõi son quanh người kèm biển số khoảng cách, dấu dưới chân đích, ghim trên bản đồ nhỏ và lớn; đích còn phải qua cổng có dáng riêng (mũi tên kép, khung thoi, hình cổng).
@@ -67,6 +69,7 @@
 - **Máy cấu hình thấp thấy đúng con vật ở năm bản đồ yêu tộc (I, #3720):** 41 loài từng mượn hình con khác ở mức đồ hoạ Thấp (Kim Cương Viên hiện thành hổ...) nay có hình riêng; mức Vừa và Cao không đổi.
 - **Vệt đòn không còn bị cắt thẳng ở mép (I, góp ý của M):** tia vuốt của Cửu Vĩ Thiên Hồ, mảnh đá của Đại Thánh Viên, hơi sương của Thanh Lân Xà; dáng con vật giữ nguyên.
 - **Vòng báo đòn ở cài đặt đồ hoạ Thấp rõ hơn trên nền tuyết, đá trắng (I, #3919):** viền có thêm nét đỏ thẫm lót dưới; trước đây viền trắng gần như biến mất ở Thiên Môn Hạ và Hàn Vân.
+- **Vùng chiêu của người chơi không còn che vùng báo đòn (I, #3919):** đứng trong Âm Hỏa Thiêu Cốt, Phần Thiên Liệt Diễm hay Cửu U Hàn Ma Vực vẫn thấy vòng đỏ lớn dần, biết lúc nào đòn đáp.
 
 ### Máy chủ
 
@@ -110,6 +113,7 @@ Giao thức giữ nguyên **9** (`PROTOCOL_VERSION` 9 → 9, `MIN_PROTOCOL_VERSI
 - **Linh thú đi theo chủ trên bản đồ (M, #3504; chỉ khi bật `LINH_THU`, mặc định tắt):** con đang chọn bám sau lưng khi đi, ra đứng cạnh khi dừng; thấy cả linh thú của người khác. Mười tám loài có hình, mỗi loài ba hướng; game chỉ tải hình loài đang thấy. Mười hai loài sau (LT-07..18) chờ dữ liệu nên chưa nuôi được.
 - **Thế cục có hình (M, #3495; chỉ khi bật `THE_CUC`, mặc định tắt):** sát khí quanh quái và bóng trăng máu trên hồ lúc huyết nguyệt, đèn lồng và hoa đăng lúc lễ hội, đài lửa và cờ báo ở cổng trấn trước thú triều; huy hiệu ở góc bản đồ nhỏ cho biết sự kiện gì, ở đâu, lúc nào.
 - **Động tác nhân vật đúng hướng, đủ nhịp (N, #3924):** đánh hoặc niệm chiêu khi đang đi thì người quay theo đòn; chém, niệm, giật lùi không còn bị cắt giữa chừng; rẽ không làm chân giật; gục thì thấy rõ động tác ngã rồi mới mờ.
+- Quầng sáng của sáu NPC không còn bị cắt thẳng ở mép (N, #3924): người giữ đèn Tào Đăng, ba người soi đèn (Huyền Cơ, Tống Vân Hạc, Thôi Tuyết Phong), tăng nhân Minh Độ, Phùng Trọng Thạch.
 - **Trụ dịch chuyển trong bản đồ có hình (M, #3527; người chơi CHƯA thấy đổi vì chưa bản đồ nào đặt điểm):** trụ chưa mở, đã mở và đang dùng khác nhau rõ; Sơn Hà Đồ và bản đồ nhỏ có dấu riêng.
 - **Đồ hoạ bậc Vừa (M, #3508):** cổng, dấu nhiệm vụ và quầng đồ rơi dùng nửa số khung hình để nhường bộ nhớ cho hình đợt 5; tốc độ không đổi, chuyển động kém mượt hơn một chút.
 - **Chiêu trùm rơi tại chỗ không còn lúc mất hình (M, #3552):** chiêu nổ thành vòng, vũng độc và dịch chuyển đôi khi chỉ thấy vùng báo, không thấy hình chiêu; nay luôn hiện. Sát thương và vùng trúng không đổi.
