@@ -163,8 +163,14 @@ describe("spawnZoneViolations trên bản đồ thật (lưới an toàn cho S6)
       monster: "lang",
     });
     expect(spawnZoneViolations(onTown).join("\n")).toMatch(/chỉ có 0 chỗ sinh hợp lệ/);
-    // trùm ở NỬA NHỎ do trấn cắt Âm Sương, nhiều cây: mọi chỗ ứng viên vừa sát cây / đá vừa ngoài vùng chính (B đo ở review #1218); cả hai lý do phải được báo, không chỉ "sát cây"
-    const half = withZone("am_suong", { tx: 97, ty: 61, tw: 4, th: 4, monster: "hac_giao" });
+    // trùm ở NỬA NHỎ do trấn cắt Ma Xà Hoang (Âm Sương nới rộng ở mục 144 thì hai nửa đã nối nhau), nhiều cây: mọi chỗ ứng viên vừa sát cây / đá vừa ngoài vùng chính (B đo ở review #1218); cả hai lý do phải được báo, không chỉ "sát cây"
+    const half = withZone("ma_xa_hoang", {
+      tx: 93,
+      ty: 69,
+      tw: 4,
+      th: 4,
+      monster: "huyen_lan_xa_quan",
+    });
     const why = spawnZoneViolations(half).join("\n");
     expect(why).toMatch(/\d+ chỗ sát cây \/ đá/);
     expect(why).toMatch(/\d+ chỗ ngoài vùng chính của lưới quái cho trùm/);

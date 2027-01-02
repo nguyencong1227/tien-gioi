@@ -1,9 +1,8 @@
 /**
  * Chỗ đặt đồ cảnh riêng (KC-58, KC-59) trên bản phác Hắc Phong và Âm Sương 192 x 168 (mục 134): game chưa đọc. Ghi chỗ MUỐN đặt, `xepDo` dời tới ô hợp lệ gần nhất.
- * Ba điều N dặn: hai vách gió trên dưới lệch ngang và cách nhau, thác tựa vào vách đá, cầu khỉ nằm trong nước (không thành lối đi).
+ * Ba điều N dặn: vách khe thành dải liền, thác tựa vào vách đá, cầu khỉ nằm trong nước (không thành lối đi).
  */
-import { T } from "@tien-gioi/shared";
-import { bam } from "../canh-quan/net.mjs";
+import { BLOCKING, T } from "@tien-gioi/shared";
 import * as A from "./do-am-suong.mjs";
 import * as H from "./do-hac-phong.mjs";
 import type { Diem } from "./phac-han-giao";
@@ -15,7 +14,7 @@ interface Loai {
   /** Ô chặn: [lệch trái so với giữa chân, rộng, sâu]; sâu đếm từ chân lên bắc. Rỗng = đi xuyên được. */
   chan: readonly (readonly [lech: number, rong: number, sau: number])[];
   /** Nền đứng được. */
-  nen: "dat" | "da" | "nuoc" | "moi";
+  nen: "dat" | "da" | "nuoc" | "bo" | "moi";
 }
 const mot = (rong: number, sau = 1) => [[-rong / 2, rong, sau]] as const;
 /** Cửa đá và vòm sườn: hai chân, lòng giữa 3 ô để trống. */
@@ -27,8 +26,10 @@ export const LOAI = {
   co_tran: v(H.coTran, mot(1)),
   kiem_cam: v(H.kiemCam, []),
   mo_kiem: v(H.moKiem, mot(2)),
-  vach_4: v((h: number) => H.vachGio(4, h), mot(4, 3), "da"),
-  vach_3: v((h: number) => H.vachGio(3, h), mot(3, 3), "da"),
+  khe_1: v(() => H.vachKhe(1), mot(8, H.KHUC_KHE), "moi"),
+  khe_2: v(() => H.vachKhe(2), mot(8, H.KHUC_KHE), "moi"),
+  khe_3: v(() => H.vachKhe(3), mot(8, H.KHUC_KHE), "moi"),
+  khe_4: v(() => H.vachKhe(4), mot(8, H.KHUC_KHE), "moi"),
   da_hu: v(H.daHu, mot(4)),
   phong_linh: v(H.phongLinh, mot(1)),
   lau_say: v(H.lauSay, [], "nuoc"),
@@ -45,7 +46,7 @@ export const LOAI = {
   den_suong: v(A.denSuong, mot(1)),
   duoc_to: v(A.duocTo, mot(8), "nuoc"),
   re_tho: v(A.reTho, mot(2), "nuoc"),
-  cau_khi: v(() => A.cauKhi(5), mot(5), "nuoc"),
+  cau_khi: v(() => A.cauKhi(5), mot(5), "bo"),
   lo_ca: v(A.loCa, mot(2)),
   so_rong: v(A.soRong, mot(8, 2)),
   suon_rong: v(A.suonRong, cua(1)),
@@ -72,10 +73,10 @@ export const MUON: Record<string, readonly Do[]> = {
     ["cu_kiem", 1, [160, 15]], ["co_tran", 1, [155, 14]], ["co_tran", 2, [172, 15]], ["co_tran", 1, [165, 28]], ["co_tran", 2, [148, 19]],
     ["mo_kiem", 1, [152, 15]], ["mo_kiem", 1, [167, 14]], ["mo_kiem", 1, [162, 25]], ["mo_kiem", 1, [175, 21]],
     ["kiem_cam", 1, [156, 17]], ["kiem_cam", 2, [164, 16]], ["kiem_cam", 3, [150, 13]], ["kiem_cam", 4, [170, 18]], ["kiem_cam", 2, [158, 24]], ["kiem_cam", 1, [168, 24]], ["kiem_cam", 3, [172, 24]], ["kiem_cam", 4, [147, 15]], ["kiem_cam", 2, [162, 12]], ["kiem_cam", 1, [174, 17]], ["kiem_cam", 2, [155, 11]], ["kiem_cam", 3, [165, 21]],
-    // Khe Gió Hú: vách gió xếp theo dãy đá ở `vachKhe`
+    // Khe Gió Hú: sườn khe ở `KHE`
     ["da_hu", 1, [157, 72]], ["da_hu", 2, [164, 47]], ["phong_linh", 1, [155.5, 43]], ["phong_linh", 2, [163, 56]], ["phong_linh", 1, [156, 65]], ["da_hu", 1, [163, 33]],
     // Đầm Mãng
-    ["o_mang", 1, [158, 132]], ["xuong_mang", 1, [172, 133]], ["da_lot", 1, [148, 117]], ["o_mang", 1, [174, 126]], ["da_lot", 1, [164, 149]], ["xuong_mang", 1, [140, 138]],
+    ["o_mang", 1, [185, 134]], ["xuong_mang", 1, [172, 133]], ["da_lot", 1, [148, 117]], ["o_mang", 1, [174, 126]], ["da_lot", 1, [164, 149]], ["xuong_mang", 1, [140, 138]],
     ["lau_say", 1, [144, 129]], ["lau_say", 2, [146, 126]], ["lau_say", 3, [153, 124]], ["lau_say", 4, [160, 127]], ["lau_say", 1, [162, 134]], ["lau_say", 2, [157, 138]], ["lau_say", 3, [170, 142]], ["lau_say", 4, [168, 124]], ["lau_say", 1, [151, 139]], ["lau_say", 3, [148, 134]], ["lau_say", 2, [176, 143]], ["lau_say", 4, [159, 144]],
     // Rừng Tùng Nghiêng
     ["tung_co", 1, [93, 139]], ["tung_co", 1, [110, 144]], ["tung_co", 1, [83, 158]], ["tung_co", 1, [78, 133]], ["tung_do", 1, [87, 143]], ["tung_do", 2, [104, 147]], ["tung_do", 1, [103, 138]], ["tung_do", 2, [90, 131]], ["tung_do", 1, [114, 151]],
@@ -88,24 +89,20 @@ export const MUON: Record<string, readonly Do[]> = {
     ["den_suong", 1, [161, 20]], ["den_suong", 2, [172, 20]], ["den_suong", 1, [155, 27]], ["den_suong", 2, [150, 34]],
     // Rừng Đước Ngập
     ["duoc_to", 1, [163, 64]], ["duoc_to", 1, [175, 74]], ["duoc_to", 1, [168, 89]], ["duoc_to", 1, [178, 58]],
-    ["cau_khi", 1, [161.5, 78]], ["cau_khi", 1, [168.5, 72]], ["re_tho", 1, [158, 62]], ["re_tho", 2, [170, 62]], ["re_tho", 3, [170, 76]], ["re_tho", 4, [179, 71]], ["re_tho", 1, [158, 77]], ["re_tho", 2, [164, 90]], ["re_tho", 3, [177, 57]], ["re_tho", 4, [164, 59]], ["lo_ca", 1, [157, 74]], ["lo_ca", 2, [168, 80]], ["lo_ca", 1, [150, 70]],
-    // Mộ Rồng
-    ["so_rong", 1, [181, 129]], ["suon_rong", 1, [173, 134]], ["suon_rong", 2, [172, 140]], ["song_rong", 2, [167, 131]], ["bia_rong", 1, [169, 124]], ["bia_rong", 1, [180, 122]], ["song_rong", 1, [180, 136]],
+    ["cau_khi", 1, [158.5, 78]], ["cau_khi", 1, [168.5, 73]], ["re_tho", 1, [158, 62]], ["re_tho", 2, [170, 62]], ["re_tho", 3, [170, 76]], ["re_tho", 4, [179, 71]], ["re_tho", 1, [158, 77]], ["re_tho", 2, [164, 90]], ["re_tho", 3, [177, 57]], ["re_tho", 4, [164, 59]], ["lo_ca", 1, [157, 74]], ["lo_ca", 2, [168, 80]], ["lo_ca", 1, [150, 70]],
+    // Mộ Rồng: một bộ xương cuộn, sọ quay về tây, sườn, lưng rồi đuôi vòng lại phía dưới
+    ["so_rong", 1, [169, 129]], ["suon_rong", 1, [175.5, 130]], ["suon_rong", 1, [180.5, 133]], ["song_rong", 2, [178.5, 137]], ["song_rong", 3, [171.5, 138]], ["bia_rong", 1, [166, 134]], ["bia_rong", 1, [183, 125]],
     // Bãi Triều Rút
     ["xac_thuyen", 1, [106, 153]], ["mo_neo", 1, [96, 151]], ["go_troi", 1, [90, 155]], ["go_troi", 2, [116, 158]], ["go_troi", 1, [128, 152]], ["thuyen_up", 1, [136, 158]],
     ["vo_oc", 1, [99, 155]], ["vo_oc", 2, [113, 149]], ["vo_oc", 3, [94, 147]], ["vo_oc", 4, [102, 147]], ["vo_oc", 1, [121, 161]], ["vo_oc", 3, [109, 158]], ["vo_oc", 2, [87, 158]], ["vo_oc", 4, [131, 158]],
     // Xóm Chài Bỏ Hoang
     ["choi_hoang", 1, [40, 135]], ["choi_hoang", 2, [51, 136]], ["choi_hoang", 2, [37, 145]], ["choi_hoang", 1, [26, 142]], ["choi_hoang", 1, [51, 146]],
-    ["gian_luoi", 1, [44, 141]], ["gian_luoi", 2, [31, 150]], ["thuyen_up", 2, [40, 152]], ["thuyen_up", 1, [56, 150]], ["chum_gio", 1, [36, 136]], ["chum_gio", 2, [55, 137]], ["chum_gio", 1, [47, 147]], ["chum_gio", 2, [30, 143]],
+    ["gian_luoi", 1, [44, 141]], ["gian_luoi", 1, [31, 150]], ["thuyen_up", 2, [40, 152]], ["thuyen_up", 1, [56, 150]], ["chum_gio", 1, [36, 136]], ["chum_gio", 2, [55, 137]], ["chum_gio", 1, [47, 147]], ["chum_gio", 2, [30, 143]],
   ],
 }; // prettier-ignore
 
-/**
- * Khe Gió Hú: mỗi dãy đá [cột đầu, cột cuối, hàng đầu, nhích về phía đường]. Vách ghép cụm hai, ba mảnh sát nhau theo chiều ngang, so le một ô, hở giữa các cụm:
- * vách đứng lẻ thì ra bãi đá chứ không ra lòng khe, xếp khít dọc thì trông như dãy nhà gạch.
- */
-const KHE = [[142, 160, 42, 1], [162, 178, 40, -1], [179, 190, 47, 0]] as const; // prettier-ignore
-const KHE_CUOI = 76;
+/** Khe Gió Hú: mỗi sườn là [giữa sườn, hàng chân đầu nam, số khúc], các khúc nối khít từ nam lên bắc thành một dải. */
+const KHE = [[150, 66, 3], [171, 74, 4], [184, 70, 3]] as const; // prettier-ignore
 
 /** Xếp đồ: trả chỗ thật, ô bị chặn (`chan`) và ô không để cây mọc (`don`). Ưu tiên chỗ muốn, không được thì ô hợp lệ gần nhất trong 5 ô. */
 export function xepDo(p: BanPhac, g = luoi(p)) {
@@ -123,35 +120,29 @@ export function xepDo(p: BanPhac, g = luoi(p)) {
       if (chan[i] || t === T.Dirt) return false;
       if (nen === "moi") return true;
       if (nen === "nuoc") return t === T.Water;
+      // cầu khỉ: đầu tây gác lên bờ, còn lại trên nước
+      if (nen === "bo") return i === o[0] ? t !== T.Water && t !== T.Rock : t === T.Water;
       return t !== T.Water && (nen === "da" ? t === T.Rock : t !== T.Rock);
     };
-    return o.every(hop);
+    // ổ trứng, vỏ ốc nằm hẳn trên đất, không thò ra mặt nước
+    if ((loai === "o_mang" || loai === "vo_oc") && o.some((i) => [-W, -1, 1, W].some((e) => g[i + e] === T.Water))) return false; // prettier-ignore
+    // hai chân rời là cửa để đi qua: lòng cửa cũng phải trống
+    const [trai, phai] = ch;
+    const long = phai ? Array.from({ length: phai[0] - trai![0] - trai![1] }, (_, k) => (c[1] - 1) * W + Math.round(c[0] + trai![0] + trai![1]) + k) : []; // prettier-ignore
+    return o.every(hop) && long.every((i) => g[i] === T.Tree || !BLOCKING.has(g[i]! as T));
   };
   const dat = (d: Do) => {
     ra.push(d);
     for (const i of thuoc(d[0], d[2])) chan[i] = 1;
   };
   if (p.id === "hac_phong")
-    for (const [x0, x1, y0, nhich] of KHE)
-      for (let y = y0, h = 0; y < KHE_CUOI; y += 7 + Math.floor(bam(y, x0, 5) * 2), h++) {
-        const da = Array.from({ length: x1 - x0 }, (_, k) => x0 + k).filter((x) => g[(y - 2) * W + x] === T.Rock); // prettier-ignore
-        if (da.length < 5) continue;
-        const giua = (da[0]! + da.at(-1)! + 1) / 2;
-        const cum = (["vach_4", "vach_3", "vach_4"] as const).slice(0, da.length > 8 ? 3 : 2);
-        const rong = cum.reduce((n, l) => n + LOAI[l].chan[0]![1], 0);
-        const xep = (x: number): Do[] =>
-          cum.map((l, k) => {
-            const r = LOAI[l].chan[0]![1];
-            x += r;
-            return [l, 1 + Math.floor(bam(y, x0 + k, 7) * 4), [x - r / 2, y + ((k + h) % 2)]];
-          });
-        // chân vách được lấn ra cỏ quanh dãy đá, nhưng cách đường ít nhất một ô
-        const hop = (d: Do) =>
-          thuoc(d[0], d[2]).every((i) => !chan[i] && ![-W, -1, 0, 1, W].some((e) => g[i + e] === T.Dirt || g[i + e] === T.Water)); // prettier-ignore
-        const dau = Math.round(giua - rong / 2);
-        const c = [nhich, 0, -nhich, 2 * -nhich].map((e) => xep(dau + e)).find((l) => l.every(hop));
-        for (const d of c ?? []) dat(d);
-      }
+    for (const [i, [x, y, n]] of KHE.entries())
+      for (let k = 0; k < n; k++)
+        dat([
+          k === 0 ? "khe_3" : k === n - 1 ? "khe_1" : (i + k) % 2 ? "khe_2" : "khe_4",
+          1,
+          [x, y - k * H.KHUC_KHE],
+        ]);
   const LECH = Array.from({ length: 121 }, (_, i) => [(i % 11) - 5, Math.floor(i / 11) - 5] as const)
     .sort((a, b) => Math.hypot(...a) - Math.hypot(...b)); // prettier-ignore
   const hong: Do[] = [];
@@ -170,4 +161,22 @@ export function xepDo(p: BanPhac, g = luoi(p)) {
       for (let b = -1; b <= 2; b++) for (let a = -1; a <= 1; a++) don[i + b * W + a] = 1;
   }
   return { do: ra, chan, don, hong };
+}
+
+/** Lưới ô đưa vào game (chỉ sửa ở đất mới): bỏ cây quanh chân đồ cảnh; đá cuội dưới và sát sườn khe cũng bỏ, để sườn tựa thẳng lên cỏ. */
+export function luoiGame(p: BanPhac, g = luoi(p)): Uint8Array {
+  const { do: ds, don } = xepDo(p, g);
+  const [[cw, ch], [W]] = [p.cu, p.moi];
+  // cây sát trụ dịch chuyển (kể cả hai hàng phía trước, tán che ngược lên) cũng dọn
+  for (const [, [x, y]] of p.dichChuyen)
+    for (let b = -1; b <= 2; b++)
+      for (let a = -2; a <= 2; a++) don[(Math.floor(y) + b) * W + Math.floor(x) + a] = 1;
+  const da = new Uint8Array(g.length);
+  for (const [loai, , [x, y]] of ds)
+    if (loai.startsWith("khe_"))
+      for (let b = -H.KHUC_KHE - 3; b < 2; b++) for (let a = -7; a < 7; a++) da[(y + b) * W + x + a] = 1; // prettier-ignore
+  return g.map((t, i) => {
+    if (i % W < cw && i < ch * W) return t;
+    return (don[i] && t === T.Tree) || (da[i] && (t === T.Rock || t === T.Tree)) ? T.Grass : t;
+  });
 }

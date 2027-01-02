@@ -1529,7 +1529,9 @@
       ],
       "density": "vua",
       "grows": [
-        "ven_nuoc"
+        "ven_nuoc",
+        "co",
+        "co_cao"
       ],
       "priority": 2,
       "shapes": 2
