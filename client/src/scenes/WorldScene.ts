@@ -243,7 +243,15 @@ import {
   lightRect,
   planLight,
 } from "../gfx/map-light";
-import { cameraBoundsFor, fitZoom, toCssPoint } from "../gfx/scale";
+import {
+  NO_INSETS,
+  cameraBoundsFor,
+  fitZoom,
+  hudInsets,
+  toCssPoint,
+  type Insets,
+} from "../gfx/scale";
+import { readHudBoxes } from "../hud-boxes";
 import Phaser from "phaser";
 import type { Room } from "colyseus.js";
 import {
@@ -1419,6 +1427,8 @@ export class WorldScene extends Phaser.Scene {
     // Mũi tên chỉ hướng nhiệm vụ xoay quanh người chơi
     this.createNavArrow();
 
+    this.hudNextAt = 0;
+    this.hudSnap = true;
     this.applyCameraFrame();
     this.scale.on("resize", this.applyCameraFrame, this);
 
@@ -3012,14 +3022,58 @@ export class WorldScene extends Phaser.Scene {
   private applyCameraFrame(): void {
     const cam = this.cameras.main;
     const d = getDisplay();
-    cam.setZoom(fitZoom(d.cssW, d.cssH) * d.renderScale);
+    const zoom = fitZoom(d.cssW, d.cssH);
+    cam.setZoom(zoom * d.renderScale);
+    const size = `${d.cssW}x${d.cssH}`;
+    if (size !== this.hudSize) {
+      // xoay máy / đổi cỡ: đo lại ngay, không trượt từ lề của cỡ cũ
+      this.hudSize = size;
+      this.hudSnap = true;
+      this.hudNextAt = 0;
+    }
+    const h = this.hudPad;
     const b = cameraBoundsFor(
       this.map.worldW,
       this.map.worldH,
       cam.displayWidth,
       cam.displayHeight,
+      { top: h.top / zoom, right: h.right / zoom, bottom: h.bottom / zoom, left: h.left / zoom },
     );
     cam.setBounds(b.x, b.y, b.width, b.height);
+  }
+
+  /** Lề camera theo HUD thật (CSS px, mục 149): giá trị đang dùng, đích vừa đo, lúc đo kế, và cỡ màn lúc đo. */
+  private hudPad: Insets = { ...NO_INSETS };
+  private hudGoal: Insets = { ...NO_INSETS };
+  private hudNextAt = 0;
+  private hudSnap = true;
+  private hudSize = "";
+  private hudKey = "";
+
+  /** Đo hộp HUD 4 lần/giây (mở / thu bảng, hiện nút), rồi trượt lề về đích để camera không giật. */
+  private stepHudPad(now: number, deltaMs: number): void {
+    if (typeof document === "undefined") return;
+    if (now >= this.hudNextAt) {
+      this.hudNextAt = now + 250;
+      const d = getDisplay();
+      const boxes = readHudBoxes(document, d.cssW, d.cssH);
+      const key = `${d.cssW}x${d.cssH}:${JSON.stringify(boxes)}`;
+      if (key !== this.hudKey) {
+        this.hudKey = key;
+        this.hudGoal = hudInsets(d.cssW, d.cssH, boxes);
+      }
+    }
+    const k = this.hudSnap ? 1 : 1 - Math.exp(-8 * (deltaMs / 1000));
+    this.hudSnap = false;
+    let changed = false;
+    for (const side of ["top", "right", "bottom", "left"] as const) {
+      const gap = this.hudGoal[side] - this.hudPad[side];
+      if (gap === 0) continue;
+      this.hudPad[side] =
+        Math.abs(gap * (1 - k)) < 0.5 ? this.hudGoal[side] : this.hudPad[side] + gap * k;
+      changed = true;
+    }
+    if (changed) this.applyCameraFrame();
   }
 
   private spawnNpcs() {
@@ -5033,6 +5087,7 @@ export class WorldScene extends Phaser.Scene {
     const t0 = this.perfEnabled ? performance.now() : 0;
     this.acc = Math.min(this.acc + deltaMs, 250);
     this.stepMoveStop();
+    this.stepHudPad(performance.now(), deltaMs);
     while (this.acc >= TICK_MS) {
       this.acc -= TICK_MS;
       this.fixedStep();
