@@ -60,6 +60,15 @@ export function markMonHurt(c: MonAnimClock, now: number): void {
 }
 
 /**
+ * Chiều hình của quái (`true` = quay trái) theo góc nhắm; `cu` là chiều đang vẽ. Gần thẳng đứng (góc máy chủ làm tròn 11,25 độ: hai nấc sát trục dọc) thì GIỮ chiều cũ: người
+ * chơi chạy lên / xuống mà cần gạt lắc nhẹ thì mục tiêu qua lại trục dọc, hình lật liên tục (#3970).
+ */
+export function quayTrai(angle: number, cu: boolean): boolean {
+  const c = Math.cos(angle);
+  return Math.abs(c) < 0.2 ? cu : c < 0;
+}
+
+/**
  * Tần suất cập nhật hoạt ảnh của thực thể ở xa (`farAnimHz` của hồ sơ chất lượng, #323): có đến lượt cập nhật chưa?
  * `hz <= 0` hoặc không hữu hạn = luôn cập nhật. Thuần; người gọi tự lưu `lastMs`.
  */

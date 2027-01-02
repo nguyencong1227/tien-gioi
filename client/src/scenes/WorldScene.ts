@@ -588,6 +588,7 @@ import {
   monAnimMs,
   monAnimState,
   newMonAnimClock,
+  quayTrai,
   type MonAnimClock,
   type MonAnimState,
 } from "../gfx/anim/mon-anim";
@@ -7018,7 +7019,7 @@ export class WorldScene extends Phaser.Scene {
       this.syncShadow(e);
       e.root.setDepth(this.monsterDepth(e, !!def.boss, this.lockedTargetId === id));
       this.keepMeInFront(e);
-      e.sprite.setFlipX(Math.cos(m.angle) < 0);
+      e.sprite.setFlipX(quayTrai(m.angle, e.sprite.flipX));
       e.vien?.sync(!!e.shadowOn); // sau mọi thay đổi của sprite; bậc Thấp tắt cùng bóng
       if (e.eliteAura) {
         // Nhịp chung của cảnh (không tween riêng từng con); giảm chuyển động thì đứng yên
