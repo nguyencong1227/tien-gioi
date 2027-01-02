@@ -154,18 +154,20 @@ try {
       })()`);
       // Đo cụm nút + thông báo nhận đồ ở một cỡ nút (Cài đặt, mục 151.7); "" = cỡ Vừa mặc định
       const doNut = async (co) => {
-        let last = "";
+        let last = co === CO ? "" : await read();
         let same = 0;
-        await waitUntilTrue(
-          async () => {
-            const cur = await read();
-            same = cur === last ? same + 1 : 0;
-            last = cur;
-            return same >= 5 && JSON.parse(cur).vw === w && JSON.parse(cur).vh === h;
-          },
-          30000,
-          100,
-        );
+        // chỉ lượt đầu mới phải chờ khung hình đổi cỡ xong; đổi cỡ nút thì đọc ngay (CSS không có chuyển động, `read` tự ép tính lại bố cục)
+        if (!last)
+          await waitUntilTrue(
+            async () => {
+              const cur = await read();
+              same = cur === last ? same + 1 : 0;
+              last = cur;
+              return same >= 5 && JSON.parse(cur).vw === w && JSON.parse(cur).vh === h;
+            },
+            30000,
+            100,
+          );
         const m = JSON.parse(last);
         const list = m.btn.map((b) => ({ ...b, round: b.id in ROUND }));
         const small = list.filter(
