@@ -215,6 +215,15 @@ describe("gfx/fx: FloatSet xếp chữ cùng mục tiêu (#3961)", () => {
     return { set, song, ban };
   }
 
+  it("số bị đẩy lên nhạt dần theo hàng, số mới nhất và số của mục tiêu khác vẫn rõ (#3969)", () => {
+    const { set, song, ban } = make();
+    ban("khac", 0, "q2");
+    for (const ten of ["cu", "giua", "moi"]) ban(ten, 0, "q1");
+    set.step(FLOAT_MS / 2, false);
+    const a = Object.fromEntries([...song.values()].map((c) => [c.text, c.a]));
+    expect(a).toEqual({ khac: 1, moi: 1, giua: 1 / 2, cu: 1 / 3 });
+  });
+
   it("dồn đòn ở mọi nhịp: hai chữ bất kỳ cách nhau ít nhất một dòng trong suốt lúc bay", () => {
     for (const nhip of [0, 16, 50, 110, 200, 400]) {
       const { set, song, ban } = make();
