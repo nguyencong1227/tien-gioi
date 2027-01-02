@@ -3395,6 +3395,10 @@ body.in-duel #toast {
   letter-spacing: 0.3px;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
 }
+/* Gục trong bí cảnh / tháp (#4001): bảng và thanh trùm nằm trên lớp tối, che mất chữ đầu câu báo ở màn ngang. Vài giây nữa là ra ngoài nên cất đi */
+body.in-dungeon:has(#death:not([hidden])) :is(.dungeon-hud, .boss-bar) {
+  visibility: hidden;
+}
 
 /* Gợi ý phím (máy tính). Dòng dài 878 px neo mép phải (`right: 12px`) nằm ĐÈ LÊN bản đồ nhỏ (rộng 122 px, đo 06/12 ở 1280 / 1366 / 1920 / 1024: 122 x 15 = 1800 px2 ở MỌI cỡ, mất "... M bản đồ · E cài đặt · Enter chat"),
    và từ ~1160 px trở xuống còn bị cột HUD trái (rộng 260) che đầu dòng ("WASD / mũi tên đi ..."). Nay nằm trong KHOẢNG GIỮA hai khối (khe 12 px mỗi bên) và tự xuống dòng khi hẹp; ẩn hẳn ở <= 760 px và trên cảm ứng (có sẵn).

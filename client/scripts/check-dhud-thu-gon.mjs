@@ -305,6 +305,19 @@ try {
     );
     check(trum.hien && trum.khung === 0, "có trùm: bảng bí cảnh bỏ khung trùm trùng lặp");
 
+    // màn gục (#4001): bảng bí cảnh cất đi để không che câu báo, hết màn gục thì hiện lại
+    const guc = await evalJs(`(() => {
+      const thay = () => getComputedStyle(document.getElementById("dungeon-hud")).visibility;
+      window.__ui.death(3, "Ngươi đã gục!");
+      const luc = thay();
+      window.__ui.death(null);
+      return { luc, sau: thay() };
+    })()`);
+    check(
+      guc.luc === "hidden" && guc.sau === "visible",
+      "màn gục: bảng bí cảnh cất đi, xong thì hiện lại",
+    );
+
     // đang chờ xác nhận rời (phím R / bàn phím vật lý): hộp xác nhận vẫn hiện dù thu gọn
     await evalJs(
       "document.getElementById('dhud-btn-leave').hidden = true; document.getElementById('dhud-leave-confirm').hidden = false; 0",
