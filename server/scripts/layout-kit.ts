@@ -52,7 +52,8 @@ export async function applyViewport(t: Tab, v: Viewport): Promise<void> {
   await t.send("Emulation.setTouchEmulationEnabled", { enabled: v.touch });
   await sleep(900); // Scale Manager + lõi hiển thị (data-form / data-orient) phân loại lại
   await t.ev(
-    `document.documentElement.setAttribute('data-input', ${JSON.stringify(v.touch ? "touch" : "mouse")}); 1`,
+    // đổi kiểu nhập bằng SỰ KIỆN để lõi hiển thị tự phân loại (đặt thẳng `data-input` thì `getDisplay().touch` vẫn là chuột và bố cục vòng cung không bật)
+    `window.dispatchEvent(new PointerEvent('pointerdown', { pointerType: ${JSON.stringify(v.touch ? "touch" : "mouse")} })); 1`,
   );
   await sleep(300);
 }
