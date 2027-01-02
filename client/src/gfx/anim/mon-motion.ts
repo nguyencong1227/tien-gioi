@@ -145,6 +145,12 @@ function hash01(a: number, b: number): number {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
+/**
+ * Trần tốc độ khung đi / chạy (khung/giây, #3970). Loài bước ngắn mà đuổi nhanh (rắn con 100 khung/giây) bị bỏ tư thế, nhìn thành nhấp nháy; dưới 30 thì màn 30 Hz vẫn vẽ đủ.
+ * Quá trần thì chân trượt một phần.
+ */
+export const MAX_GAIT_FPS = 27;
+
 /** Một động tác chơi một lần: bắt đầu lúc nào, kéo dài bao lâu (ms). */
 interface Span {
   start: number;
@@ -318,6 +324,7 @@ export class MonMotionTracker {
     this.running = this.running ? this.speed > this.runAt * 0.85 : this.speed > this.runAt;
     // pha theo quãng đường THẬT đã đi (không theo tốc độ làm mượt): bàn chân bám đất
     const g = this.running && this.def.run ? this.def.run : this.def.walk;
-    this.phase = (this.phase + dist / (g.stride * this.scale)) % 1;
+    this.phase =
+      (this.phase + Math.min(dist / (g.stride * this.scale), (dt * MAX_GAIT_FPS) / 1000 / g.n)) % 1;
   }
 }

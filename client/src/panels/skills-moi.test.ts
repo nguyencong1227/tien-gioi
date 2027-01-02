@@ -191,15 +191,13 @@ describe("hàng ô chiêu (chạm ô là gắn)", () => {
   });
 });
 
-describe("nối vào ui.ts, chunk riêng và CSS (chỉ khi bật ?menu=moi)", () => {
+describe("nối vào ui.ts, chunk riêng và CSS (bật mặc định)", () => {
   const ui = read("../ui.ts");
-  it("renderSkillsModal rẽ theo cờ: kiểu mới nạp chunk menu-moi-cong-phap, cờ tắt vẫn đường cũ", () => {
+  it("renderSkillsModal nạp chunk menu-moi-cong-phap (bảng cũ đã xoá khi bật mặc định, không còn rẽ theo cờ)", () => {
     const at = ui.indexOf("function renderSkillsModal()");
     const fn = ui.slice(at, ui.indexOf("\n}\n", at));
-    expect(fn).toMatch(
-      /if \(menuMoiOn\(\)\) skillsMoiRunner\.run\(\(m\) => m\.skillsMoi\.render\(\)/,
-    );
-    expect(fn).toMatch(/else skillsRunner\.run\(\(m\) => m\.skills\.render\(\)/);
+    expect(fn).toMatch(/skillsMoiRunner\.run\(\(m\) => m\.skillsMoi\.render\(\)/);
+    expect(fn).not.toMatch(/skillsRunner|menuMoiOn/);
     expect(ui).toContain("createPanelRunner(menuMoiCongPhap, (m) => m.skillsMoi.init(skillsDeps))");
     expect(ui).toMatch(
       /skillsMoiRunner\.run\(\(m\) => m\.skillsMoi\.reset\(\), \{ load: false \}\)/,

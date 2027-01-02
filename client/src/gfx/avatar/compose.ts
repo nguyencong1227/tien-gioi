@@ -303,6 +303,50 @@ function hatCovers(
   return false;
 }
 
+/** Mẩu đồ cài tóc còn lại dưới hàng cắt ngắn tới chừng này hàng thì bỏ nốt; đuôi tóc, tóc mai dài hơn nên giữ. */
+const STUB_ROWS = 5;
+/** Nửa bề ngang đầu (điểm ảnh) quanh `cx`: trong khoảng này là tóc trên đầu, không bao giờ coi là mẩu vụn. */
+const HEAD_HALF = 6;
+const stubCache = new WeakMap<LayerImage, Map<number, Uint8Array | null>>();
+
+/**
+ * Hàng bắt đầu vẽ của từng cột tóc khi mũ phủ đỉnh đầu (#3955). Quạt, lông chim cài tóc xoè rộng hơn mũ bị hàng cắt xén ngang, phần sót lại thành mẩu vụn lơ lửng cạnh mũ:
+ * cột ngoài bề ngang đầu, đặc ở cả hai bên hàng cắt mà hết trong `STUB_ROWS` hàng thì bắt đầu SAU mẩu đó, kéo theo cột viền ngắn kề bên. `null` = mọi cột đều bắt đầu ở hàng cắt. Nhớ theo tờ hình.
+ */
+function hairStarts(
+  img: LayerImage,
+  T: AvatarAnchors["headTile"],
+  sx: number,
+  row: number,
+): Uint8Array | null {
+  let m = stubCache.get(img);
+  if (!m) stubCache.set(img, (m = new Map()));
+  const key = sx * 64 + row;
+  const old = m.get(key);
+  if (old !== undefined) return old;
+  const cut = T.hairCut;
+  const solid = (x: number, y: number) =>
+    y < T.h && sx + x < img.w && row * T.h + y < img.h && solidAt(img, sx + x, row * T.h + y);
+  let out: Uint8Array | null = null;
+  const trim = (x: number, edge: boolean) => {
+    if (x >= T.cx - HEAD_HALF && x < T.cx + HEAD_HALF) return;
+    if (solid(x, cut - 1) === edge || (out && out[x]! > cut)) return;
+    let y = cut;
+    if (edge) while (y - cut < STUB_ROWS && !solid(x, y)) y++;
+    if (!solid(x, y)) return;
+    while (y - cut <= STUB_ROWS && solid(x, y)) y++;
+    if (y - cut <= STUB_ROWS) (out ??= new Uint8Array(T.w).fill(cut))[x] = y;
+  };
+  for (let x = 0; x < T.w; x++) trim(x, false);
+  // cột viền bắt đầu từ hàng cắt trở xuống: bỏ theo cột vừa bỏ ở kề bên, không thì thành nét lơ lửng
+  for (let x = 1; x < T.w; x++) if (out && out[x - 1]! > cut) trim(x, true);
+  for (let x = T.w - 2; x >= 0; x--) if (out && out[x + 1]! > cut) trim(x, true);
+  m.set(key, out);
+  return out;
+}
+
+const PART = mkPlace();
+
 /** Các lớp vẽ theo ô đầu (`headTile`), đặt theo neo `head`. */
 const HEAD_LAYERS = ["hairBack", "hairFront", "face", "hat"] as const;
 
@@ -387,7 +431,24 @@ export function composeFrameInto(
       pl.dx += pad.x;
       pl.dy += pad.y;
     }
-    blit(dst, ox, oy, cw, ch, flip, img, pl, lookupFor(palettes[name]));
+    const lookup = lookupFor(palettes[name]);
+    const starts =
+      cut > 0 && (name === "hairBack" || name === "hairFront")
+        ? hairStarts(img, T, pl.sx, headRow)
+        : null;
+    if (!starts) {
+      blit(dst, ox, oy, cw, ch, flip, img, pl, lookup);
+      continue;
+    }
+    // mỗi nhóm cột liền nhau có cùng hàng bắt đầu vẽ một lượt
+    for (let x = 0; x < T.w;) {
+      let e = x + 1;
+      while (e < T.w && starts[e] === starts[x]) e++;
+      const skip = starts[x]! - cut;
+      setPlace(PART, pl.sx + x, pl.sy + skip, e - x, pl.h - skip, pl.dx + x, pl.dy + skip);
+      blit(dst, ox, oy, cw, ch, flip, img, PART, lookup);
+      x = e;
+    }
   }
   return true;
 }
