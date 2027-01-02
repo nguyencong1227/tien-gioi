@@ -30,8 +30,8 @@ import { fxTuLam } from "./fx-variant";
 import { isHuPersist } from "./hu-persist";
 import { veHoaVanTran } from "./hoa-van-tran";
 
-/** Vùng / bẫy / hào quang là hình trên mặt đất: vẽ trên nền, dưới mọi thực thể (cùng lớp với vùng báo trước đòn, trên nó một bậc). */
-export const PERSIST_GROUND_DEPTH = -3;
+/** Vùng / bẫy / hào quang là hình trên mặt đất: vẽ trên nền, dưới mọi thực thể và dưới vùng báo trước đòn của quái (`WARN_DEPTH` = -4, #3919), trên hình `ground` của chiêu (-4,5). */
+export const PERSIST_GROUND_DEPTH = -4.2;
 /** Tượng đứng như một thực thể: vẽ theo hàng y của chân. */
 export const PERSIST_TOTEM_DEPTH_OFFSET = 1;
 /** Phần ngoài khung nhìn vẫn được vẽ (cộng thêm bán kính). */
