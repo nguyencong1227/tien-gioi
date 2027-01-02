@@ -3,7 +3,7 @@
 //  2. Cờ bật: nút hiện; phím 5 -> đứng yên trong lúc vận dù đang giữ phím đi (client đoán VÀ máy chủ) -> bay.
 //  3. Bay qua nước, sai lệch đoán trước nhỏ suốt quãng; hình nhấc lên; giữa nước bấm đáp thì vẫn bay.
 //  4. Bay về bờ rồi đáp: hình hạ xuống, đi bộ lại được.
-// Chạy: `npm run build -w client && npm run kiem:ngu-kiem -w server` (cần google-chrome). Chưa nối nightly (chờ đủ 5 lượt CI xanh, VAN_HANH 10.3).
+// Chạy: `npm run build -w client && npm run kiem:ngu-kiem -w server [-- --slow-frame <ms>]` (cần google-chrome). Chưa nối nightly (chờ đủ 5 lượt CI xanh, VAN_HANH 10.3).
 import { type ChildProcess } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import http from "node:http";
@@ -23,6 +23,7 @@ import {
   ensureClientDist,
 } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
+import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame";
 import { freePort } from "../src/test-port.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -67,9 +68,10 @@ async function until(fn: () => unknown, label: string, ms = 15000) {
   throw new Error(`Hết thời gian chờ (${ms} ms): ${label}`);
 }
 
-/** Hàng có 5 ô đất thoáng ngoài khu an toàn rồi tới ít nhất 4 ô nước về bên phải. */
+/** Hàng có 5 ô đất thoáng ngoài khu an toàn rồi tới dải nước về bên phải; lấy dải RỘNG nhất (tối đa 16 ô) để nhả phím trễ không bay qua mất. */
 function findShore(map: import("@tien-gioi/shared").GameMap) {
   const mid = (t: number) => (t + 0.5) * TILE;
+  let best: { x: number; y: number; water: number; width: number } | undefined;
   for (let ty = 4; ty < map.def.h - 4; ty++)
     for (let tx = 4; tx < map.def.w - 16; tx++) {
       const y = mid(ty);
@@ -77,10 +79,14 @@ function findShore(map: import("@tien-gioi/shared").GameMap) {
         (k) =>
           canLandAt(map, mid(tx + k), y, PLAYER_RADIUS) && !map.inSafe(mid(tx + k), y, TILE * 3),
       );
-      if (land && [5, 6, 7, 8].every((k) => map.tileAt(tx + k, ty) === O.Water))
-        return { x: mid(tx + 1), y, water: (tx + 5) * TILE };
+      if (!land) continue;
+      let width = 0;
+      while (width < 16 && map.tileAt(tx + 5 + width, ty) === O.Water) width++;
+      if (width >= 4 && width > (best?.width ?? 0))
+        best = { x: mid(tx + 1), y, water: (tx + 5) * TILE, width };
     }
-  throw new Error("bản đồ mặc định không có bờ nước phù hợp");
+  if (!best) throw new Error("bản đồ mặc định không có bờ nước phù hợp");
+  return best;
 }
 
 async function main() {
@@ -135,7 +141,8 @@ async function main() {
         `if (location.protocol.startsWith("http")) {` +
         `localStorage.setItem("tg_newbie_guide_dismissed", "1");` +
         `localStorage.setItem("tien-gioi:name", ${JSON.stringify(NAME)});` +
-        `localStorage.setItem("tien-gioi:secret", ${JSON.stringify(SECRET)});}`,
+        `localStorage.setItem("tien-gioi:secret", ${JSON.stringify(SECRET)});}` +
+        slowFrameSource(slowFrameMs()),
     });
 
     const enter = async (phase: string) => {
@@ -199,16 +206,44 @@ async function main() {
     await sleep(1300);
     must(!p.fly, "đã huỷ mà vẫn cất cánh");
     ok("bấm lại lúc đang vận thì huỷ");
-    await press(T, KEY_5);
-    await until(holding, "nhận tin vận kiếm lần hai");
-    const x0 = p.x;
-    const pred0 = await pred();
-    await key(T, KEY_D, "rawKeyDown");
-    await sleep(500);
-    const moved = { server: Math.abs(p.x - x0), client: Math.abs((await pred()) - pred0) };
-    await key(T, KEY_D, "keyUp");
-    must(moved.server < 1 && moved.client < 1, `đang vận mà vẫn đi: ${JSON.stringify(moved)}`);
-    await until(() => p.fly, "cất cánh");
+    // Đo TRONG trang, mỗi khung, chỉ khi còn đang vận: đọc rời bằng hai lệnh CDP thì trang đứng hình giữa chừng là hết vận và đỏ oan.
+    // Lượt nào không kịp đủ mẫu (trang đứng hình) thì đáp, về bờ và đo lại.
+    let measured = false;
+    for (let attempt = 1; attempt <= 3 && !measured; attempt++) {
+      await press(T, KEY_5);
+      await until(holding, `nhận tin vận kiếm (lượt đo ${attempt})`);
+      const x0 = p.x;
+      await ev(
+        `(() => { const s = window.__scene; const m = (window.__hold = { n: 0, max: 0 }); let down = false, x0;
+          addEventListener("keydown", (e) => { if (e.code === "KeyD") down = true; }, { once: true });
+          const f = () => { if (!s.flight.holding(performance.now())) return;
+            if (down) { x0 ??= s.predX; m.n++; m.max = Math.max(m.max, Math.abs(s.predX - x0)); }
+            requestAnimationFrame(f); }; f(); })(); 1`,
+      );
+      await key(T, KEY_D, "rawKeyDown");
+      let server = 0;
+      await until(() => {
+        if (p.fly) return true;
+        server = Math.max(server, Math.abs(p.x - x0));
+        return false;
+      }, "cất cánh");
+      await until(async () => !(await holding()), "client hết vận");
+      await key(T, KEY_D, "keyUp");
+      const m = (await ev(`window.__hold`)) as { n: number; max: number };
+      must(server < 1 && m.max < 1, `đang vận mà vẫn đi: máy chủ ${server}, client ${m.max}`);
+      measured = m.n >= 3;
+      if (!measured) {
+        out(`  (lượt đo ${attempt}: chỉ ${m.n} khung có giữ phím lúc vận, đo lại)`);
+        calm();
+        p.x = shore.x;
+        syncPublicPos(p);
+        await until(async () => Math.abs((await pred()) - shore.x) < 2, "client về bờ");
+        await press(T, KEY_5);
+        await until(() => !p.fly, "đáp để đo lại");
+        await sleep(700);
+      }
+    }
+    must(measured, "ba lượt đều không đo được lúc đang vận");
     await until(
       () => ev(`window.__scene.players.get(window.__scene.sid).flyLift < 0`),
       "hình nhấc lên",
@@ -232,6 +267,15 @@ async function main() {
     must(drift < 2, `client và máy chủ lệch ${drift.toFixed(1)} px sau khi dừng`);
     const corr = (await ev(`window.__corr`)) as number;
     must(corr < MAX_CORR_PX, `đoán trước lệch tới ${corr.toFixed(1)} px khi bay`);
+    // nhả phím trễ có thể đã bay qua hết dải nước (lên đất thì đáp được là đúng): đặt lại giữa dải trước khi bấm đáp
+    const onWater = () =>
+      world.map.tileAt(Math.floor(p.x / TILE), Math.floor(p.y / TILE)) === O.Water;
+    if (!onWater()) {
+      p.x = shore.water + TILE * 2;
+      syncPublicPos(p);
+      await until(async () => Math.abs((await pred()) - p.x) < 2, "client về giữa nước");
+    }
+    must(onWater(), `không đứng trên nước trước khi thử đáp (x=${p.x})`);
     await press(T, KEY_5);
     await sleep(800);
     must(p.fly, "giữa nước mà đáp được");
