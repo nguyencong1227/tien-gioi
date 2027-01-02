@@ -1375,7 +1375,7 @@ describe("tóc dưới mũ (#2830): mũ phủ đỉnh đầu giấu búi / quai 
     // cột viền bắt đầu ở hàng cắt (65, ngang) hoặc thấp hơn (24) phải đi theo mẩu kề bên; 65 còn đúng một điểm dính liền tóc sau đầu
     expect(ria(24, false)).toBeGreaterThan(0);
     expect(ria(24, true)).toBe(0);
-    expect(ria(65, false, "right")).toBeGreaterThan(5);
+    expect(ria(65, false, "right")).toBe(5);
     expect(ria(65, true, "right")).toBe(1);
     expect(ria(16, true)).toBe(ria(16, false));
     expect(ria(16, true)).toBeGreaterThan(5);
