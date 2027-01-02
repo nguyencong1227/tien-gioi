@@ -273,15 +273,17 @@ function huyetTrung(m, k, { X, Y, P }) {
   // năm vuốt: trồi, khép ở khung 3, rồi nhũn xuống
   const cao = [7, 20, 27, 28, 27, 20, 11, 4, 0][k];
   const khep = [0, 0.15, 0.5, 1, 0.95, 0.8, 0.5, 0.2, 0][k];
-  const ve = [[0.5, 0.75], [-1, 0.9], [1, 0.95], [-0.62, 1.04], [0.72, 1]]; // prettier-ignore
+  const ve = [[0.12, 1.06], [-1, 0.72], [1, 0.78], [-0.56, 0.98], [0.66, 0.94]]; // prettier-ignore
   if (cao)
     for (const [i, [e, he]] of ve.entries()) {
       const sau = i === 0 ? -1 : 1;
       const goc = [X + e * 15.5, y0 + sau * (1 - e * e * 0.6) * 5];
       const h = cao * he;
-      const bung = [goc[0] + e * 6, goc[1] - h * 0.72];
-      const dinh = [X + e * (17 - 15.5 * khep), goc[1] - h];
-      vuot(m, goc, bung, dinh, k > 4 ? 2.5 : 3.3, P, mo);
+      const giua = i === 0 ? 1 : 0; // ngón giữa gập hẳn về một bên, thẳng đứng thì ra cái cọc
+      const bung = [goc[0] + e * 6 - giua * 7, goc[1] - h * 0.8];
+      // ngón không chụm hẳn vào một điểm: còn khe giữa các ngón thì mới ra bàn tay
+      const dinh = [X + e * (19 - 10 * khep) + giua * 7 * khep, goc[1] - h * (1 - giua * 0.16 * khep)]; // prettier-ignore
+      vuot(m, goc, bung, dinh, k > 4 ? 2.1 : 2.6, P, mo);
     }
   if (k < 2) chop(m, X, Y - 2, [13, 16][k], 8, P, 0.3);
   if (k === 3) chop(m, X, Y - 23, 11, 7, P, 0.1);
