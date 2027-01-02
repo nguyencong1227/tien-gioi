@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { getMap } from "@tien-gioi/shared";
+import { readFileSync } from "node:fs";
+import { GameMap, mapDefFromTiled, TILE } from "@tien-gioi/shared";
 import { BO_CUC } from "./bo-cuc";
 import { bacThem, CAU, cauVan, CUM, DAY, LE, LOI_CU, loiCu, sanDai, THEM } from "./loi-di-vung.mjs";
 
@@ -66,7 +67,9 @@ describe.each(Object.keys(THEM))("thềm và sân vùng %s (mục 114)", (v) => 
 describe.each(Object.keys(LOI_CU))("lối lát cũ ở cổng phụ %s (#3989)", (v) => {
   const bc = BO_CUC.find((b) => b.map === v)!;
   const loi = bc.nha.filter((c) => c.v === "loi_cu");
-  const map = getMap(v)!;
+  // tệp trong game: Hắc Phong đã nới rộng, `getMap` ở đây còn trả bản cũ
+  const tep = new URL(`../../../shared/maps/${v}.json`, import.meta.url);
+  const map = new GameMap(mapDefFromTiled(JSON.parse(readFileSync(tep, "utf8")), TILE));
   it("bắt đầu sát cổng phụ, liền mạch, sát đất, không chặn, mọi cụm có tâm ở ô đi được", () => {
     expect(loi.length).toBeGreaterThanOrEqual(6);
     const tam = loi.map((c) => [c.o[0] + CUM / 2, c.o[1] + CUM / 2] as const);
