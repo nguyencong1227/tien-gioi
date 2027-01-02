@@ -20,8 +20,16 @@ export interface PanelSample {
   controls: ControlProbe[];
 }
 
-/** Id các phần tử điều khiển cảm ứng mà hộp nhỏ không được đè (nút chiêu thức, nút Mục tiêu). */
-export const TOUCH_CONTROL_IDS = ["skills", "btn-target"] as const;
+/** Id các phần tử điều khiển cảm ứng mà hộp nhỏ không được đè. Từng NÚT chứ không phải khung `#skills`: bố cục vòng cung (#3868) để khung đó `display: contents`, không có hộp. */
+export const TOUCH_CONTROL_IDS = [
+  "sk-slash",
+  "sk-sword",
+  "sk-slot2",
+  "sk-slot3",
+  "sk-slot4",
+  "sk-slot5",
+  "btn-target",
+] as const;
 
 const overlaps = (a: BoxRect, b: BoxRect): boolean =>
   a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
