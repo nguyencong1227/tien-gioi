@@ -422,6 +422,8 @@ export interface UiCallbacks {
   onSkillSlot?: (slot: SkillSlot, skillId: string) => void;
   /** Đang đánh (ô đan dùng ngay lúc chạm) hay không (đợi nhấc ngón, để giữ đổi loại đan) */
   isFighting?: () => boolean;
+  /** Túi đồ kiểu mới: khoá / mở khoá một LOẠI món (`invLock`); máy chủ trả lại `InvMsg.locked`, client không đoán trước */
+  onInvLock?: (itemId: string, locked: boolean) => void;
   /** Bảng Công pháp vừa mở: cảnh dựng mô hình mới từ sổ chiêu hiện tại (`ui.setSkillsModel`) */
   onSkillsOpen?: () => void;
   /**
@@ -443,6 +445,8 @@ const itemCdUntil = new Map<string, number>();
 /** Hồi đan còn dưới chừng này (ms) thì vẫn gửi: đồng hồ của mình chậm hơn máy chủ một chặng mạng. */
 const ITEM_CD_SLACK_MS = 200;
 let selectedSlot = 0;
+/** Các LOẠI món đang khoá (`InvMsg.locked`, #3880): chỉ dùng ở Túi kiểu mới (`?menu=moi`); máy chủ là bên quyết. */
+let lockedItems: ReadonlySet<string> = new Set();
 let invOpen = false;
 let charModalOpen = false;
 let forgeModalOpen = false;
@@ -1853,6 +1857,9 @@ const tuiDeps: TuiDeps = {
   realm: () => currentRealm,
   tier: () => currentTier,
   invSlots: () => invSlots,
+  selected: () => selectedSlot,
+  locked: () => lockedItems,
+  onLock: (itemId, locked) => callbacks?.onInvLock?.(itemId, locked),
 };
 const tuiMoiRunner = createPanelRunner(menuMoiDaoThe, (m) => m.tuiMoi.init(tuiDeps));
 // Menu kiểu mới (`?menu=moi`, điện thoại): nút ☰ mở tấm ô hình lớn ở chunk `menu-moi-dao-the` (bấm ô = bấm NÚT HUD THẬT); cờ tắt / máy tính thì ☰ mở hàng nút cũ
@@ -4263,6 +4270,9 @@ export const ui = {
 
   onInv(m: InvMsg) {
     invSlots = m.slots;
+    // loại món đang khoá: máy chủ luôn gửi CẢ danh sách; tin không kèm `locked` (máy chủ cũ) là KHÔNG ĐỔI, không xoá khoá oan
+    if (Array.isArray(m.locked))
+      lockedItems = new Set(m.locked.filter((x): x is string => typeof x === "string"));
     questReadyWatcher.noteInv();
     notifyQuestsReady();
     // túi đổi trong lúc hộp xác nhận vứt đang mở và món định vứt không còn đúng (đổi món / không đủ số lượng): đóng hộp, lời trong hộp không còn đúng
