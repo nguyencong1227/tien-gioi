@@ -92,6 +92,12 @@ export const MONSTER_FX_TINT: Readonly<Record<string, number>> = {
   tran_mon_thach_tuong: 0xa89a84, // bụi đá xám nâu
   co_an_linh: 0xe8b838, // vàng ấn cổ
   boi_son_quy: 0x7fa86a, // rêu mai rùa
+  // Năm quái thường Mê Hạt Hoang (#3746): màu nét riêng của từng con, đọc được trên cát son
+  doc_giac_trung: 0x7cc84a, // lục túi độc
+  xuong_rong_tinh: 0xe03672, // hồng hoa xương rồng
+  quy_dien_chu: 0xece4d4, // trắng tơ nhện
+  sa_giac_xa: 0xf0b848, // vàng hoa văn lưng rắn
+  hu_cot_thuu: 0x6c4a78, // tím lông ám độc
   // Ba trùm Giao của Triều Khư (#1663 lát 7-A2)
   giao_hoang: 0x2b5fd9, // xanh biển sâu rực (trùm chương 7)
   long_huyet_giao_vuong: 0xc04a6a, // đỏ thẫm long huyết (trùm nhỏ)

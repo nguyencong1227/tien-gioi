@@ -1,14 +1,13 @@
 /* global console */
 /**
  * Sinh ảnh xem trước của nút Nam / Nữ ở màn tạo nhân vật (#3985): `client/public/assets/bieu-tuong/gioi-tinh.png`, hai khung 40x52 (nam | nữ), nhìn thẳng, đứng yên.
- * Ghép bằng CHÍNH bộ ghép của game từ gói nhân vật bản 2, chưa mặc trang bị. Nam là ngoại hình khởi đầu (`defaultLook`); nữ thay tóc + mặt (`TIEU_BIEU`) vì hai giới khởi đầu CHUNG tóc 1 và
- * mặt 1, để nguyên thì hai nút gần như một hình. Mã thay phải là món khởi đầu (chọn được ngay ở bảng ngoại hình bên dưới nút; test canh). Tất định; `--check` chỉ so.
+ * Ghép bằng CHÍNH bộ ghép của game từ gói nhân vật bản 2, chưa mặc trang bị, theo `newLook`: hình ở nút là hình nhân vật tạo mới nhận được khi không chỉnh gì. Tất định; `--check` chỉ so.
  *   npx tsx client/scripts/gioi-tinh/gen-gioi-tinh.ts [--check]
  */
 import fs from "node:fs";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
-import { defaultLook, GENDERS, type Gender, type Look } from "@tien-gioi/shared";
+import { GENDERS, newLook } from "@tien-gioi/shared";
 import { parseAnchors } from "../../src/gfx/avatar/anchors";
 import { composeFrame, type RawImage } from "../../src/gfx/avatar/compose";
 import { AVATAR_ART_L0, layerFilesOf, layerPalettesOf } from "../../src/gfx/avatar/look-assets";
@@ -24,22 +23,16 @@ export const GIOI_TINH_PNG = fileURLToPath(
   new URL("../../public/assets/bieu-tuong/gioi-tinh.png", import.meta.url),
 );
 
-/** Ngoại hình tiêu biểu từng giới, đè lên `defaultLook`. */
-export const TIEU_BIEU: Readonly<Record<Gender, Partial<Look>>> = {
-  nam: {},
-  nu: { hair: 11, face: 4 },
-};
-
 const json = (ten: string): unknown => JSON.parse(fs.readFileSync(GOI + ten, "utf8"));
 
-export function dungGioiTinh(tieuBieu = TIEU_BIEU): Buffer {
+export function dungGioiTinh(lookOf = newLook): Buffer {
   const goi = parseV2Manifest(json("manifest.json"), AVATAR_ART_L0);
   const doc = parseAnchors(json("anchors.json"));
   if (!goi || !doc.ok) throw new Error("gói nhân vật bản 2 hỏng");
   const neo = doc.anchors;
   const to = new Surface(neo.frame.w * GENDERS.length, neo.frame.h);
   GENDERS.forEach((g, i) => {
-    const spec = previewSpec(g, { ...defaultLook(g), ...tieuBieu[g] });
+    const spec = previewSpec(g, lookOf(g));
     const lop: Record<string, RawImage> = {};
     for (const [ten, tep] of Object.entries(layerFilesOf(spec, goi.manifest)))
       lop[ten] = decodePNG(fs.readFileSync(GOI + tep)) as RawImage;

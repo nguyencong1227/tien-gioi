@@ -548,7 +548,7 @@ export const DON_3 = {
     phan: [{ ten: "cào chéo", kieu: "gan", ve: caoCao, thap: [1, 3, 5, 6], w: 46, h: 60, neo: [1, 31], khung: 9, ms: 45, xoay: true, tam: 45 }],
   },
   "VQ-14": {
-    ten: "Rắn đớp", loai: "bich_lan_xa", he: "moc", cac_he: ["none", "moc", "thuy"],
+    ten: "Rắn đớp", loai: "bich_lan_xa", he: "moc", cac_he: ["none", "moc", "thuy", "tho"],
     chu_thich: "thân chữ S duỗi phắt, hai nanh dài cắm xuống, giọt nhớt văng",
     phan: [{ ten: "đớp", kieu: "gan", ve: ranDop, thap: [1, 2, 4, 6], w: 48, h: 46, neo: [7, 22], khung: 8, ms: 45, xoay: true, tam: 39 }],
   },

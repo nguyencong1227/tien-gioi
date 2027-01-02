@@ -78,6 +78,12 @@ export const MONSTER_REALM: Readonly<Record<string, number>> = {
   thien_doc_hat: 7,
   tu_sa_hat_vuong: 7,
   hat_hoang_thu_lang: 7,
+  // Năm quái thường Mê Hạt Hoang (#3746 lát A, nhánh Hợp Thể bậc 7): cùng bậc 7 với U Hồn Điện. Chưa loài nào rơi sách chiêu (Mê Hạt Hoang KHÔNG thêm sách — U Hồn Điện đã có ba chiêu GỐC Hợp Thể); khai bậc để `so-tay-quai` + `book-drop-realm.test.ts` đủ mọi quái. Năm TRÙM thêm bậc ở lát trùm (khi có trong `MONSTERS`, vì `book-drop-realm.test.ts` đòi mọi khóa `MONSTER_REALM` phải là quái thật)
+  doc_giac_trung: 7,
+  sa_giac_xa: 7,
+  quy_dien_chu: 7,
+  xuong_rong_tinh: 7,
+  hu_cot_thuu: 7,
   // Quái Đại Thừa của Kiếm Trạch (#1703 lát 9-A1): bậc 8 (chưa loài nào rơi sách chiêu; sách `reqRealm` 8 thêm ở lát sau)
   am_binh: 8,
   co_chien_khoi_binh: 8,
