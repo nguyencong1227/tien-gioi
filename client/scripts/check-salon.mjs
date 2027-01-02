@@ -230,7 +230,7 @@ try {
   const emitWardrobe = (o) =>
     evalJs(`window.__scene.room.emit('wardrobe', ${JSON.stringify(o)}); 0`);
   /** Ngoại hình KHỞI ĐẦU đã biết (LOOK_KEYS: skin, face, eyeColor, hair, hairColor, outfit, legs, boots, hat, cloak, accessory, weaponSkin, dyeA, dyeB): da 2, mặt 1, tóc 1, y phục 1, còn lại 0. */
-  const LOOK0 = "2.1.0.1.0.1.0.0.0.0.0.0.0.0";
+  const LOOK0 = "2.1.0.1.0.1.0.0.0.0.0.0.0.0.0";
   const setLook = () => evalJs(`window.__scene.me().look = ${JSON.stringify(LOOK0)}; 0`);
   const setCoin = (coin) => evalJs(`window.__ui.onWallet({ coin: ${coin} }); 0`);
 

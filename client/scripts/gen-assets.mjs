@@ -44,7 +44,12 @@ import { veXa, XA_NGAY, XA_TU_LAM } from "./quai-tu-lam/xa.mjs";
 import { HUNG_NGAY, HUNG_TU_LAM, veHung } from "./quai-tu-lam/hung.mjs";
 import { TRUM_NGAY, TRUM_TU_LAM, veTrum } from "./quai-tu-lam/trum.mjs";
 import { VIEN_NGAY, VIEN_TU_LAM, veVien } from "./quai-tu-lam/vien.mjs";
-import { HAN_GIAO_THUONG, HAN_GIAO_TRUM, khungTinh } from "./quai-khung/khung-tinh.mjs";
+import {
+  HAN_GIAO_THUONG,
+  HAN_GIAO_TRUM,
+  khungTinh,
+  ME_HAT_THUONG,
+} from "./quai-khung/khung-tinh.mjs";
 import { KHUNG_CON_TRO, veConTro } from "./giao-dien/ui.mjs";
 import { veDaiHuyHieu } from "./giao-dien/ui.mjs";
 import { syncAssetDocs } from "./sync-asset-docs.mjs";
@@ -13840,6 +13845,12 @@ function buildAtlas() {
     ["hai_ca_ngu_co", "yeu_vuong"],
     ["phuc_hai_giao", "hac_giao"],
     ["giao_thu_mo", "thien_han_vuong"],
+    // Mê Hạt Hoang (#3746): tranh RIÊNG ở `atlas:me_hat`
+    ["doc_giac_trung", "doc_thiem"],
+    ["xuong_rong_tinh", "cot_tuong"],
+    ["quy_dien_chu", "doc_thiem"],
+    ["sa_giac_xa", "thanh_xa"],
+    ["hu_cot_thuu", "doc_tuoc"],
   ])
     for (const suffix of monAliasSuffixes)
       pushAlias(`mon-${mId}${suffix}`, `mon-${target}${suffix}`);
@@ -14298,6 +14309,8 @@ const MONSTER_PACKS = [
   // Hàn Giao Lĩnh (#3478): khung lấy từ bản nhiều khung đã duyệt (`quai-khung/khung-tinh.mjs`); tách quái thường / trùm vì gộp lại chạm trần 1024 px cao
   { dir: "atlas-han_giao", W: 1024, monsters: HAN_GIAO_THUONG, ve: veKhungTinh, catLe: true },
   { dir: "atlas-han_giao_trum", W: 1024, monsters: HAN_GIAO_TRUM, ve: veKhungTinh, catLe: true },
+  // Mê Hạt Hoang (#3746)
+  { dir: "atlas-me_hat", W: 1024, monsters: ME_HAT_THUONG, ve: veKhungTinh, catLe: true },
   // Chỉ bậc Thấp (#3720): khung tĩnh của năm bản đồ yêu tộc thay hình mượn hổ / sói
   ...JSON.parse(
     fs.readFileSync(new URL("../src/gfx/mon-low-packs.json", import.meta.url), "utf8"),

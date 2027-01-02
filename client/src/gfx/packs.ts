@@ -22,18 +22,10 @@
  * bằng môi trường giả; `browserPacksEnv` ở cuối là bản thật.
  */
 
-import {
-  PRIVATE_PACK_MANIFEST_URL,
-  getMap,
-  isDungeonMap,
-  parsePrivatePackManifest,
-  privatePackUrl,
-} from "@tien-gioi/shared";
+import { getMap, isDungeonMap } from "@tien-gioi/shared";
 import { hiddenMapArt } from "./hidden-map-art";
-import { PRIVATE_MAP_PACKS } from "./private-art";
 
-/** `private`: gói tài nguyên RIÊNG (mục 63: cấm phân phối lại, chỉ máy chủ phục vụ ở `/assets-private/`); KHÔNG bao giờ do `/packs/manifest.json` khai báo (`sanitizeManifest` bỏ). */
-export type PackKind = "core" | "map" | "icons" | "audio" | "art" | "atlas" | "hd" | "private";
+export type PackKind = "core" | "map" | "icons" | "audio" | "art" | "atlas" | "hd";
 export type PackResult = "loaded" | "cached" | "failed" | "skipped";
 export type PackState = "idle" | "loading" | "ready" | "failed";
 
@@ -51,21 +43,10 @@ export interface PackDef {
   files: PackFile[];
   /** Tổng `bytes` các tệp (tính lại khi làm sạch, không tin giá trị trong tệp) */
   bytes: number;
-  /** Chỉ gói `private`: tên / trang chính thức / giấy phép cho màn Ghi công (đã kiểm bởi `parsePrivatePackManifest`). */
-  title?: string;
-  url?: string;
-  license?: string;
 }
 
 export interface PackManifest {
   packs: PackDef[];
-}
-
-/** Một dòng màn Ghi công của gói riêng (chuỗi đã qua `parsePrivatePackManifest`; `url` chỉ có khi `isSafePrivatePackUrl`). */
-export interface PrivateCredit {
-  title: string;
-  url?: string;
-  license?: string;
 }
 
 /** Thời gian chờ gói ở màn chuyển cảnh (ms): khớp `client/perf-budget.json` `packs.mapLoadTimeoutMs` / `dungeonLoadTimeoutMs` (có test). */
@@ -82,7 +63,6 @@ export const MAP_WAIT_TTL_MS = 30_000;
 /** `hd:*` chỉ nạp khi bậc Rất cao đã ổn định chừng này (ms). */
 export const HD_STABLE_MS = 60_000;
 
-// KHÔNG có "private": gói riêng chỉ đến từ `/assets-private/manifest.json` (đi qua `parsePrivatePackManifest`), nên `/packs/manifest.json` không thể khai báo / ghi đè chúng
 const KINDS: ReadonlySet<string> = new Set(["core", "map", "icons", "audio", "art", "atlas", "hd"]);
 const ID_RE = /^[a-z0-9_:.-]{1,64}$/i;
 const SHA_RE = /^[0-9a-f]{64}$/i;
@@ -98,13 +78,6 @@ export const mapPackId = (mapId: string): string => `map:${mapArtId(mapId)}`;
 export const artPackId = (name: string): string => `art:${name}`;
 /** Gói atlas hình tải theo nhu cầu (`atlas:hoa_than`: quái Hóa Thần vẽ riêng; `gfx/atlas-overlay.ts`). */
 export const atlasPackId = (name: string): string => `atlas:${name}`;
-/** Mã gói riêng trong bộ nạp: `private:<mã gói của manifest riêng>`. */
-export const PRIVATE_PACK_ID_PREFIX = "private:";
-export const privatePackDefId = (packId: string): string => `${PRIVATE_PACK_ID_PREFIX}${packId}`;
-export const isPrivatePackDefId = (id: string): boolean => id.startsWith(PRIVATE_PACK_ID_PREFIX);
-/** Hạn chờ manifest riêng (ms): quá hạn thì coi như KHÔNG có gói (client chạy bằng hình thay thế), không chặn gì. */
-export const PRIVATE_MANIFEST_TIMEOUT_MS = 3000;
-
 function cleanPath(p: unknown): string | null {
   if (typeof p !== "string" || p.length === 0 || p.length > 200) return null;
   if (p.startsWith("/") || p.includes("\\") || p.includes("?") || p.includes("#")) return null;
@@ -158,13 +131,6 @@ export function sanitizeManifest(raw: unknown): PackManifest {
 /** URL của một tệp gói: gắn băm (`?v=`) để bản mới tự thay và Service Worker không tải hai lần (thiết kế mục 10.2). */
 export function packFileUrl(f: PackFile): string {
   return `/packs/${f.path}?v=${f.sha256.slice(0, 12)}`;
-}
-
-/** URL của một tệp theo LOẠI gói: gói thường dưới `/packs/`, gói riêng dưới `/assets-private/<gói>/` (cùng `?v=` 12 hex đầu sha256). */
-export function defFileUrl(def: PackDef, f: PackFile): string {
-  return isPrivatePackDefId(def.id)
-    ? privatePackUrl(def.id.slice(PRIVATE_PACK_ID_PREFIX.length), f.path, f.sha256)
-    : packFileUrl(f);
 }
 
 /** Phần môi trường mà bộ nạp cần (tiêm vào để test không cần trình duyệt). */
@@ -228,11 +194,6 @@ export interface PackController {
   takeMapWait(mapId: string): Promise<PackResult>;
   /** Lúc rảnh sau khi vào thế giới: tải trước gói của các bản đồ KỀ (tối đa `NEIGHBOR_PREFETCH_MAX`), chỉ khi mạng 4g và không tiết kiệm dữ liệu. */
   prefetchNeighbors(neighborMapIds: readonly string[]): void;
-  /**
-   * Màn Ghi công: tên / trang chính thức / giấy phép của MỖI gói riêng đang DÙNG (đã `ready`; gói chưa tải xong hoặc đã giải phóng thì không hiện, vì hình chưa / không còn trên màn).
-   * Đồng bộ (không tải gì); chưa nạp manifest riêng thì rỗng. Thứ tự theo manifest.
-   */
-  privateCredits(): PrivateCredit[];
 }
 
 interface Entry {
@@ -245,22 +206,11 @@ interface Entry {
   progress: Set<(loaded: number, total: number) => void>;
 }
 
-/**
- * `privateMapPacks`: bản đồ -> mã gói riêng (không kèm `private:`) mà bản đồ đó cần; vào bản đồ thì `startMapWait` / `takeMapWait` chờ cả các gói này (CÙNG hạn với gói bản đồ), nên nền / cây / nhà
- * của gói riêng có sẵn lúc dựng cảnh (không nháy hình); về muộn thì `onReady` báo để dựng lại một lần. Mặc định `PRIVATE_MAP_PACKS` (rỗng cho tới khi chọn hình).
- */
-export function createPacks(
-  env: PacksEnv,
-  privateMapPacks: Readonly<Record<string, readonly string[]>> = PRIVATE_MAP_PACKS,
-): PackController {
+export function createPacks(env: PacksEnv): PackController {
   let manifest: Promise<Map<string, Entry>> | null = null;
   // `state` / `release` cần đồng bộ: giữ bảng đã nạp để tra ngay (chưa nạp xong thì mọi gói là `idle`)
   let loadedMap: Map<string, Entry> | null = null;
-  // Gói RIÊNG ở bảng riêng (manifest riêng, tải LƯỜI khi có người xin gói `private:*`): manifest thường không bị chậm vì manifest riêng
-  let privateManifest: Promise<Map<string, Entry>> | null = null;
-  let privateMap: Map<string, Entry> | null = null;
-  const entryOf = (id: string): Entry | undefined =>
-    (isPrivatePackDefId(id) ? privateMap : loadedMap)?.get(id);
+  const entryOf = (id: string): Entry | undefined => loadedMap?.get(id);
   const readyCbs = new Set<(id: string) => void>();
   const releaseCbs = new Set<(id: string) => void>();
   const prefetched = new Set<string>();
@@ -308,56 +258,6 @@ export function createPacks(
     return manifest;
   };
 
-  /**
-   * Manifest RIÊNG (`/assets-private/manifest.json`, mục 63): 404 / lỗi mạng / quá `PRIVATE_MANIFEST_TIMEOUT_MS` / JSON sai / `index.html` / sai hợp đồng (`parsePrivatePackManifest`)
-   * đều là KHÔNG có gói, IM LẶNG (không cảnh báo: thiếu gói là trạng thái bình thường của CI và máy dev). Kết quả giữ cả phiên như manifest thường.
-   */
-  const loadPrivate = (): Promise<Map<string, Entry>> => {
-    privateManifest ??= (async () => {
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      const text = await Promise.race([
-        Promise.resolve()
-          .then(() => env.fetchText(PRIVATE_PACK_MANIFEST_URL))
-          .catch(() => null),
-        new Promise<null>((r) => (timer = setTimeout(() => r(null), PRIVATE_MANIFEST_TIMEOUT_MS))),
-      ]);
-      if (timer !== undefined) clearTimeout(timer);
-      let parsed: unknown = null;
-      if (text !== null) {
-        try {
-          parsed = JSON.parse(text);
-        } catch {
-          parsed = null;
-        }
-      }
-      const m = parsePrivatePackManifest(parsed);
-      const map = new Map<string, Entry>();
-      for (const p of m?.packs ?? []) {
-        const id = privatePackDefId(p.id);
-        map.set(id, {
-          def: {
-            id,
-            kind: "private",
-            files: p.files.map((f) => ({ ...f })),
-            bytes: p.files.reduce((a, f) => a + f.bytes, 0),
-            title: p.title,
-            ...(p.url !== undefined ? { url: p.url } : {}),
-            ...(p.license !== undefined ? { license: p.license } : {}),
-          },
-          state: "idle",
-          attempts: 0,
-          promise: null,
-          abort: null,
-          loaded: 0,
-          progress: new Set(),
-        });
-      }
-      privateMap = map;
-      return map;
-    })();
-    return privateManifest;
-  };
-
   const fire = (set: Set<(id: string) => void>, id: string): void => {
     for (const cb of [...set]) {
       try {
@@ -383,7 +283,7 @@ export function createPacks(
         let allCached = e.def.files.length > 0 && env.isCached !== undefined;
         if (allCached) {
           for (const f of e.def.files) {
-            if (!(await env.isCached!(defFileUrl(e.def, f)))) {
+            if (!(await env.isCached!(packFileUrl(f)))) {
               allCached = false;
               break;
             }
@@ -391,7 +291,7 @@ export function createPacks(
         }
         if (!allCached) {
           for (const f of e.def.files) {
-            const got = await env.fetchBytes(defFileUrl(e.def, f), {
+            const got = await env.fetchBytes(packFileUrl(f), {
               signal: ctl.signal,
               lowPriority,
             });
@@ -434,10 +334,8 @@ export function createPacks(
     try {
       const isHd = id.startsWith("hd:");
       if (isHd && (env.native() || !env.hdAllowed())) return "skipped";
-      const isPrivate = isPrivatePackDefId(id);
-      if (isPrivate && env.native()) return "skipped"; // gói riêng KHÔNG nằm trong APK (cấm phân phối lại): bản native dùng hình thay thế
       if (env.native()) return "cached"; // đã đóng sẵn trong APK
-      const m = isPrivate ? await loadPrivate() : await loadManifest();
+      const m = await loadManifest();
       if (m.size === 0) return "skipped"; // chưa có tài sản nào: không có gì để tải
       const e = m.get(id);
       if (!e) {
@@ -501,12 +399,7 @@ export function createPacks(
 
   const waitFor = (mapId: string): Promise<PackResult> => {
     const timeoutMs = mapPackTimeoutMs(isDungeonMap(mapId));
-    const own = Object.prototype.hasOwnProperty.call(privateMapPacks, mapId)
-      ? privateMapPacks[mapId]!
-      : [];
-    // gói riêng của bản đồ chờ CÙNG hạn nhưng KHÔNG đổi kết quả trả về (chỉ kết quả gói bản đồ): thiếu / lỗi gói riêng thì từng khoá lùi về hình thay thế, về muộn thì `onReady` dựng lại
-    const privates = own.map((p) => ensure(privatePackDefId(p), { timeoutMs }));
-    return Promise.all([ensure(mapPackId(mapId), { timeoutMs }), ...privates]).then(([r]) => r!);
+    return ensure(mapPackId(mapId), { timeoutMs });
   };
 
   return {
@@ -522,14 +415,13 @@ export function createPacks(
     },
     release,
     releaseKind(kind) {
-      for (const m of [loadedMap, privateMap])
-        if (m) for (const e of m.values()) if (e.def.kind === kind) release(e.def.id);
+      if (loadedMap) for (const e of loadedMap.values()) if (e.def.kind === kind) release(e.def.id);
     },
     prefetch,
     fileUrl(id, path) {
       const def = entryOf(id)?.def;
       const f = def?.files.find((x) => x.path === path);
-      if (def && f) return defFileUrl(def, f);
+      if (def && f) return packFileUrl(f);
       // Bản native trả `cached` mà KHÔNG nạp manifest (mọi gói đã đóng sẵn trong APK): URL không băm vẫn đúng tệp trong `dist/packs/`
       return env.native() && cleanPath(path) !== null ? `/packs/${path}` : null;
     },
@@ -544,19 +436,6 @@ export function createPacks(
     prefetchNeighbors(ids) {
       if (env.connection() !== "4g") return;
       for (const id of ids.slice(0, NEIGHBOR_PREFETCH_MAX)) prefetch(mapPackId(id));
-    },
-    privateCredits() {
-      const out: PrivateCredit[] = [];
-      if (privateMap)
-        for (const e of privateMap.values()) {
-          if (e.state !== "ready" || e.def.title === undefined) continue;
-          out.push({
-            title: e.def.title,
-            ...(e.def.url !== undefined ? { url: e.def.url } : {}),
-            ...(e.def.license !== undefined ? { license: e.def.license } : {}),
-          });
-        }
-      return out;
     },
   };
 }
@@ -637,7 +516,6 @@ export function packs(): PackController {
       startMapWait: () => undefined,
       takeMapWait: async () => "skipped",
       prefetchNeighbors: () => undefined,
-      privateCredits: () => [],
     }
   );
 }

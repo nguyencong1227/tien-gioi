@@ -25,7 +25,7 @@ describe("canh nối mã: NPC nhiều khung ở WorldScene.ts", () => {
     expect(i).toBeLessThan(scene.indexOf("this.buildMapVisuals();", create));
   });
 
-  it("cuối `spawnNpcs`: `npcDt.bind` chỉ NPC đang dùng hình đứng `npc-<id>` và KHÔNG phải thân riêng; sau khi NPC cũ đã bị huỷ", () => {
+  it("cuối `spawnNpcs`: `npcDt.bind` chỉ NPC đang dùng hình đứng `npc-<id>`; sau khi NPC cũ đã bị huỷ", () => {
     const i = scene.indexOf("private spawnNpcs() {");
     const fn = scene.slice(i, scene.indexOf("private createNavArrow() {", i));
     const destroyOld = fn.indexOf("ne.root.destroy()");
@@ -34,7 +34,6 @@ describe("canh nối mã: NPC nhiều khung ở WorldScene.ts", () => {
     expect(bind, "thiếu bind").toBeGreaterThan(destroyOld);
     const call = fn.slice(bind);
     expect(call).toContain("ne.sprite.texture.key === `npc-${n.id}`");
-    expect(call).toContain("!hasPrivateNpcArt(n.id)");
     expect(call).toContain("staticKey: `npc-${n.id}`");
     expect(fn).toMatch(/\n\s*this\.npcDt\.bind\(/); // đứng một mình (không bị bọc điều kiện vô hiệu)
   });

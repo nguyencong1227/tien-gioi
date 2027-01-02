@@ -421,6 +421,16 @@ html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-slot-ico {
 html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-slot-label {
   white-space: nowrap;
 }
+/* ô trống không có hình món: bỏ cột hình để nhãn dài ("Pháp bảo") không sát mép */
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-slot.empty {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "label" "sub" "up";
+  align-content: center;
+  text-align: center;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-slot.empty .dtm-slot-ico {
+  display: none;
+}
 html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-mid,
 html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-figure {
   min-height: 0;

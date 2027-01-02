@@ -57,6 +57,13 @@ export function phan(v, ve, { tuyet = null, vien = VIEN, sang = 0.6 } = {}) {
   for (let y = 0; y < v.h; y++)
     for (let x = 0; x < v.w; x++) if (t.dac(x, y)) v.px(x, y, t.mau(x, y));
 }
+/** Tuyết chân đá thấp: vài đốm rời `[x, rộng]`, giữa hai đốm hở chân đá tối (gờ liền thành một vạch sáng ngang cả ô). */
+function domTuyet(v, ds, y0) {
+  for (const [x, n] of ds) {
+    for (let a = 0; a < n; a++) v.px(x + a, y0, TUYET[a === 0 || a === n - 1 ? 1 : 2]);
+    if (n > 2) v.px(x + 1, y0 - 1, TUYET[3]);
+  }
+}
 /** Gờ tuyết ôm chân vật + vài ngọn cỏ giá. */
 function chanTuyet(v, ds, y0, coCo = true) {
   for (const x of ds) {
@@ -1328,7 +1335,26 @@ function daXam(_m, d) {
   );
   xenMep(v, 601 + d);
   v.vien(VIEN);
-  chanTuyet(v, [[3, 8], [2, 8], [4], [3, 8]][d], 15, d % 2 === 0);
+  domTuyet(
+    v,
+    [
+      [
+        [5, 3],
+        [10, 2],
+      ],
+      [
+        [4, 2],
+        [9, 3],
+      ],
+      [[6, 3]],
+      [
+        [3, 2],
+        [8, 2],
+        [12, 1],
+      ],
+    ][d],
+    15,
+  );
   return v;
 }
 function daPhuGia(_m, d) {
@@ -1369,7 +1395,22 @@ function daPhuGia(_m, d) {
     v.px(x, y, 0xffffff);
     v.px(x, y + 1, 0xbfe2f0);
   }
-  chanTuyet(v, [[3, 8], [3], [6], [7]][d], 15, false);
+  domTuyet(
+    v,
+    [
+      [
+        [3, 2],
+        [9, 3],
+      ],
+      [[4, 3]],
+      [
+        [5, 2],
+        [10, 2],
+      ],
+      [[8, 3]],
+    ][d],
+    15,
+  );
   return v;
 }
 function soi(_m, d) {
@@ -1524,17 +1565,29 @@ function daDai(_m, d) {
   phuTuyet(v, { day: 2, ti: 0.7, hat: 399 + d });
   xenMep(v, 621 + d);
   v.vien(VIEN);
-  chanTuyet(
+  domTuyet(
     v,
     [
-      [3, 14, 23],
-      [5, 21],
-      [10, 19],
-      [14, 24],
-      [3, 22],
+      [
+        [3, 3],
+        [13, 2],
+        [24, 4],
+      ],
+      [
+        [6, 4],
+        [20, 2],
+      ],
+      [
+        [6, 3],
+        [22, 3],
+      ],
+      [
+        [9, 2],
+        [16, 4],
+        [26, 2],
+      ],
     ][d],
     15,
-    d !== 1,
   );
   return v;
 }

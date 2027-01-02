@@ -427,6 +427,7 @@
     "xa_tram": ["xa", 1.05],
     "thanh_lan_xa": ["xa", 1.12],
     "bich_lan_xa": ["xa", 1.08],
+    "sa_giac_xa": ["xa", 1],
     "xa_ma_mang": ["xa", 0.9],
     "kim_lan_mang": ["xa", 0.86],
     "huyen_lan_xa_quan": ["xa", 0.76],
@@ -447,6 +448,7 @@
     "ngu_to_tan_tran": ["da", 0.7],
     "kiem_linh": ["da", 1.3],
     "cot_tuong": ["da", 1.18],
+    "xuong_rong_tinh": ["da", 1.06],
     "boi_son_quy": ["da", 0.92],
     "tran_mon_thach_tuong": ["da", 0.86],
     "co_an_linh": ["da", 1.24],
@@ -494,6 +496,8 @@
     "tu_sa_hat_vuong": ["hat", 0.78],
     "hat_hoang_thu_lang": ["hat", 0.7],
     "tan_anh_hat": ["hat", 0.88],
+    "quy_dien_chu": ["hat", 1.18],
+    "doc_giac_trung": ["hat", 0.9],
     "hung_au": ["hung", 1.32],
     "hung_non": ["hung", 1.16],
     "thiet_bi_hung": ["hung", 1.02],
@@ -513,6 +517,7 @@
     "thinh_phap_vien_vuong": ["vien", 0.72],
     "doc_tuoc": ["chim", 1.1],
     "liet_khong_ung": ["chim", 0.98],
+    "hu_cot_thuu": ["chim", 0.86],
     "tan_bang_lao_to": ["chim", 0.72]
   }
 }

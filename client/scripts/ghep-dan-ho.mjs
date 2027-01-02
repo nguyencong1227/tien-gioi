@@ -11,6 +11,10 @@ import { DAN_HO, veDanHo } from "./vat-the/dan-ho.mjs";
 export const CANH_LOAI = {
   doc_thiem: { ten: "Độc Thiềm", toc: 220, mieng: [14, -12] },
   doc_tuoc: { ten: "Độc Tước", toc: 240, mieng: [12, -14] },
+  doc_giac_trung: { ten: "Độc Giác Trùng", toc: 240, mieng: [16, -24] },
+  quy_dien_chu: { ten: "Quỷ Diện Chu", toc: 240, mieng: [18, -20] },
+  xuong_rong_tinh: { ten: "Xương Rồng Tinh", toc: 240, mieng: [16, -28] },
+  hu_cot_thuu: { ten: "Hủ Cốt Thứu", toc: 230, mieng: [24, -28] },
   phong_nha: { ten: "Phong Nha", toc: 300, mieng: [14, -18] },
   liet_khong_ung: { ten: "Liệt Không Ưng", toc: 340, mieng: [20, -34] },
   huyet_anh: { ten: "Huyết Ảnh", toc: 320, mieng: [12, -18] },

@@ -2780,6 +2780,35 @@ export const DROP_TABLES: Record<string, DropEntry[]> = {
     { itemId: "thuong_hoi_huyet_dan", chance: 1, min: 1, max: 2 },
     { itemId: "thuong_hoi_linh_dan", chance: 1, min: 1, max: 2 },
   ],
+  // Năm quái thường Mê Hạt Hoang (#3746 lát A): rơi CHUNG nguyên liệu bộ VII với U Hồn Điện (đáp A điểm 3: dùng nguyên liệu bộ VII sẵn có, KHÔNG thêm material chết — `tuy_tu_sa` chỉ từ hai trùm Hạt). Trùng nguồn nên player săn map nhánh cũng gom đủ bộ VII; cân bằng do `can-bang` đo.
+  doc_giac_trung: [
+    { itemId: "nang_doc_hat", chance: 0.5, min: 1, max: 2 }, // nguyên liệu bộ VII (#3746 lát A; chung với U Hồn Điện)
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.06, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.05, min: 1, max: 1 },
+  ],
+  sa_giac_xa: [
+    { itemId: "gai_doc_hat_vuong", chance: 0.4, min: 1, max: 2 }, // nguyên liệu bộ VII (#3746 lát A)
+    { itemId: "kim_vi_cat", chance: 0.3, min: 1, max: 2 },
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.07, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+  ],
+  quy_dien_chu: [
+    { itemId: "gai_doc_hat_vuong", chance: 0.35, min: 1, max: 2 }, // nguyên liệu bộ VII (#3746 lát A)
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.07, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.06, min: 1, max: 1 },
+  ],
+  xuong_rong_tinh: [
+    { itemId: "duoi_cuu_tiet", chance: 0.3, min: 1, max: 2 }, // nguyên liệu bộ VII (#3746 lát A)
+    { itemId: "nang_doc_hat", chance: 0.3, min: 1, max: 2 },
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.08, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.07, min: 1, max: 1 },
+  ],
+  hu_cot_thuu: [
+    { itemId: "nang_doc_hat", chance: 0.45, min: 1, max: 2 }, // nguyên liệu bộ VII (#3746 lát A; mạnh nhất quái thường)
+    { itemId: "kim_vi_cat", chance: 0.4, min: 1, max: 2 },
+    { itemId: "thuong_hoi_huyet_dan", chance: 0.1, min: 1, max: 1 },
+    { itemId: "thuong_hoi_linh_dan", chance: 0.08, min: 1, max: 1 },
+  ],
   // Trùm bí cảnh (docs/THIET_KE_BI_CANH.md): đồ rơi như quái thường (chủ đồ theo đội); thưởng hoàn thành riêng ở `DUNGEONS`.
   // Đã tính vào cân bằng 4c-2 (`server/src/balance/dungeon.ts`).
   yeu_vuong: [
