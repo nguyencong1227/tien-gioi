@@ -384,9 +384,11 @@ async function main() {
           camTruoc = cam;
           return camYen >= 10;
         },
-        15000,
+        45000, // cảnh rải theo ngân sách mỗi khung: máy đông thì lâu
         "camera đứng yên, cảnh rải xong",
-      );
+      ).catch((e) => {
+        throw new Error(`${e.message} (cuối: ${camTruoc})`);
+      });
       await setMyShadow(false);
       const info0 = await snap("sh0");
       await setMyShadow(true);
