@@ -43,7 +43,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:skills-panel": 71, // đo CI trung vị 08/12 (61 -> 96; trung vị CI 95.1 s (3 lượt)); 11/12 trung vị 3 lượt 7 shard: 96 -> 71
   "e2e:dan-duong": 90, // ước (B, 02/01/2027, mục 152): ~40 s cục bộ x ~2,3 (hai khung); thay bằng trung vị CI của >= 5 lượt only=e2e:dan-duong
   "e2e:thanh-the": 80, // 02/01/2027 trung vị 5 lượt CI only=thanh-the no_retry: 74,5 / 79,2 / 80,3 / 82,7 / 99,7 s (ước cũ 90)
-  "e2e:cong-phap-moi": 180, // ước (B, 02/01/2027, #3879): 77 s cục bộ x ~2,3 (5 khung + khung xem trước chiêu + ca đổi chiêu 3 chạm + ô tìm); thay bằng trung vị CI của >= 5 lượt only=e2e:cong-phap-moi
+  "e2e:cong-phap-moi": 129, // 02/01/2027 trung vị 5 lượt CI only=cong-phap-moi no_retry: 118,1 / 119,3 / 128,9 / 130,9 / 143,7 s (ước cũ 180)
   "e2e:dao-the-moi": 160, // ước (B, 02/01/2027, #3880): 62 s cục bộ x ~2,3 (5 khung + hình nhân vật thật + ca Luyện Khí + 2 chạm); thay bằng trung vị CI của >= 5 lượt only=e2e:dao-the-moi
   "e2e:tui-moi": 115, // ước (B, 02/01/2027, #3880): 48 s cục bộ x ~2,3 (5 khung + lọc / sắp xếp / đóng mở + ca hết món); thay bằng trung vị CI của >= 5 lượt only=e2e:tui-moi
   "e2e:nhiem-vu-moi": 90, // ước (B, 02/01/2027, #3881): 33 s cục bộ x ~2,3 (5 khung + Dẫn đường một chạm + hai thẻ); thay bằng trung vị CI của >= 5 lượt only=e2e:nhiem-vu-moi
