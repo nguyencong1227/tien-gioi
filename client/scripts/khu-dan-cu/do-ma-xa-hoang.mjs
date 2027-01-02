@@ -546,6 +546,9 @@ export function khucCuon() {
     }
   // mút ngoài cắt phẳng ngay dưới bệ chân (hình bệ cách vạch chân 5 điểm): thân liền vào cổ, không thành một khúc rời
   for (let i = 0; i < ((CUON.dau_ran[1] - Y0) * O - 5) * t.w; i++) if ((khuc[i] < 0 ? -2 - khuc[i] : khuc[i]) >= cuoi - 1) khuc[i] = -1; // prettier-ignore
+  // vòng trong nép hẳn sau chân phải: cắt phần ló vào lòng miệng rắn
+  const [mx, my] = [(CUON.dau_ran[0] - X0) * O, (CUON.dau_ran[1] - Y0) * O - 5];
+  for (let y = my - 72; y < my; y++) for (let x = mx - 20; x < mx + 38; x++) khuc[y * t.w + x] = -1; // prettier-ignore
   const hop_ = new Map();
   for (const [i, k0] of khuc.entries()) {
     if (k0 === -1) continue;
