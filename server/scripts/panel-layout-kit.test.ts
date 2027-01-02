@@ -28,7 +28,7 @@ function okSample(over: Partial<PanelSample> = {}): PanelSample {
       },
     ],
     controls: [
-      { id: "skills", rect: rect(190, 470, 346, 626) },
+      { id: "sk-slash", rect: rect(190, 470, 346, 626) },
       { id: "btn-target", rect: rect(290, 410, 346, 460) },
     ],
     ...over,
@@ -78,7 +78,7 @@ describe("findPanelLayoutIssues", () => {
   it("hộp đè nút chiêu / Mục tiêu chỉ bị bắt khi controlsFree", () => {
     const low = okSample({ box: rect(12, 300, 348, 560) }); // phủ cả hai
     const issues = findPanelLayoutIssues(low, "t", { controlsFree: true });
-    expect(issues.join("|")).toContain("#skills");
+    expect(issues.join("|")).toContain("#sk-slash");
     expect(issues.join("|")).toContain("#btn-target");
     // Bảng chiếm màn (Linh thú) được phép phủ nút điều khiển
     expect(findPanelLayoutIssues(low, "t")).toEqual([]);
@@ -96,7 +96,7 @@ describe("measurePanelExpr", () => {
     expect(() => new Function(`return ${expr}`)).not.toThrow();
     expect(expr).toContain('".ky-ngo-box"');
     expect(expr).toContain('".ky-ngo-body"');
-    expect(expr).toContain('"skills"');
+    expect(expr).toContain('"sk-slash"');
     expect(expr).toContain('"btn-target"');
   });
 });

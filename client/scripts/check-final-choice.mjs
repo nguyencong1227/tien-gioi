@@ -427,13 +427,13 @@ try {
     })()`);
   const overlaps = (a, b) =>
     Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1;
-  // [rộng, cao, cảm ứng, số nút mỗi hàng từ trên xuống]: một hàng 9 nút ở >= 670 px; 3 + 3 + 3 ở màn hẹp; 5 + 4 ở điện thoại ngang thấp (568x320: ba hàng làm nút thứ chín chạm đáy)
+  // [rộng, cao, cảm ứng, số nút mỗi hàng từ trên xuống]: máy tính một hàng 9 nút; điện thoại bốn nút một hàng, thêm mục Đột phá khi chưa đủ tu vi (bố cục vòng cung, #3868)
   for (const [w, h, mobile, rows] of [
-    [360, 640, true, [3, 3, 3]],
-    [412, 915, true, [3, 3, 3]],
-    [568, 320, true, [5, 4]],
-    [640, 360, true, [3, 3, 3]],
-    [844, 390, true, [9]],
+    [360, 640, true, [4, 4, 2]],
+    [412, 915, true, [4, 4, 2]],
+    [568, 320, true, [4, 4, 2]],
+    [640, 360, true, [4, 4, 2]],
+    [844, 390, true, [4, 4, 2]],
     [1366, 768, false, [9]],
   ]) {
     await open(w, h, mobile);
@@ -453,14 +453,15 @@ try {
       else tops.push({ t: it.t, n: 1 });
     }
     const tag = `${w}x${h}`;
-    check(m.items.length === 9, `${tag}: đủ 9 nút menu đang hiện (${m.items.length})`);
+    const want = rows.reduce((a, n) => a + n, 0);
+    check(m.items.length === want, `${tag}: đủ ${want} nút menu đang hiện (${m.items.length})`);
     check(
       m.items.every((i) => i.l >= 0 && i.r <= m.W && i.t >= 0 && i.b <= m.H),
-      `${tag}: cả 9 nút nằm TRONG khung nhìn (nút thấp nhất b = ${Math.round(Math.max(...m.items.map((i) => i.b)))} / ${m.H})`,
+      `${tag}: mọi nút nằm TRONG khung nhìn (nút thấp nhất b = ${Math.round(Math.max(...m.items.map((i) => i.b)))} / ${m.H})`,
     );
     check(
       JSON.stringify(tops.map((x) => x.n)) === JSON.stringify(rows),
-      `${tag}: xếp ${rows.join(" + ")} nút mỗi hàng, không nút lẻ (đo được ${tops.map((x) => x.n).join(" + ")})`,
+      `${tag}: xếp ${rows.join(" + ")} nút mỗi hàng (đo được ${tops.map((x) => x.n).join(" + ")})`,
     );
     check(
       !m.mini || m.items.every((i) => !overlaps(i, m.mini)),

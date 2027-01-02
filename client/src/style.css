@@ -10714,3 +10714,11 @@ html[data-input="touch"][data-orient="portrait"] .ky-ngo-box {
   flex: 1 1 200px;
   min-width: 0;
 }
+
+/* Bảng HUD đang che mục tiêu / trùm / vật phẩm đang nhắm (`hud-mo.ts`, mục 149.4): lùi ra cho thấy vật bên dưới, vẫn bấm được; đang dùng bằng bàn phím thì giữ rõ */
+#ui :is(#hud, #party-panel, #quest-tracker, #minimap-wrap, #chat, #dungeon-hud, #duel-hud) {
+  transition: opacity 0.2s;
+}
+#ui .mo-vi-che:not(:focus-within) {
+  opacity: 0.35 !important;
+}
