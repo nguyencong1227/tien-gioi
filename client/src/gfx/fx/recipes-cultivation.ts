@@ -104,6 +104,7 @@ export const CULTIVATION_RECIPES: readonly FxRecipe[] = [
       alpha: { start: 0.7, end: 0 },
       tint: CULTIVATION_COLOR.mote,
       gravityY: -10,
+      zone: { w: 40, h: 8 },
     },
   },
 ];

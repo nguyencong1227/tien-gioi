@@ -127,7 +127,7 @@ import {
   type OccSubject,
   type Occluder,
 } from "../gfx/scenery/occlusion";
-import { LootDepth, laNguonBaoDon, nguoiTruocQuai } from "../gfx/scenery/loot-depth";
+import { LootDepth, chonNhan, laNguonBaoDon, nguoiTruocQuai } from "../gfx/scenery/loot-depth";
 import { SceneryJob } from "../gfx/scenery/scenery-job";
 import { sceneryFromPackJson, sceneryPackPath } from "../gfx/scenery/scenery-pack";
 import { npcSpotsOf } from "../gfx/scenery/scenery-place";
@@ -773,7 +773,7 @@ interface SwordFxItem {
 
 interface LootEntity {
   root: Phaser.GameObjects.Container;
-  /** Vòng màu độ hiếm: chỉ còn dùng khi chưa có tờ quầng. */
+  /** Vòng màu độ hiếm: khi chưa có tờ quầng, và cho đồ từ lam trở lên ở bậc Thấp (bậc này không nạp quầng). */
   ring: Phaser.GameObjects.Arc;
   /** Quầng nhiều khung theo độ hiếm (VT-10..14); có nó thì `ring` ẩn. */
   halo?: Phaser.GameObjects.Sprite;
@@ -781,6 +781,8 @@ interface LootEntity {
   label: Phaser.GameObjects.Text;
   itemId: string;
   qty: number;
+  /** Độ hiếm 0..4. */
+  bac: number;
   /** Mốc lấp lánh kế tiếp (ms, đồng hồ cảnh) cho đồ từ lam trở lên (M5.2 #329). */
   nextGlintAt?: number;
   /** Độ sâu đã tính cho chỗ (`zx`, `zy`) với bộ vật che `zOf` (`LootDepth`): cây đứng yên nên không tính lại mỗi khung. */
@@ -937,6 +939,8 @@ export class WorldScene extends Phaser.Scene {
   private targetBtnIdle?: boolean;
   private nextSword = 0;
   private nearestLootId: string | null = null;
+  /** Có đồ mới, mất hay đổi số lượng: chọn lại tên nào được hiện. */
+  private lootDirty = false;
   private closestNpcId: string | null = null;
   public lastCombatAt = 0;
   private prevHp = 0;
@@ -5403,7 +5407,7 @@ export class WorldScene extends Phaser.Scene {
       if (healed > 0) {
         // Hồi máu bằng đan dược...: chữ xanh + ánh sáng (hồi tự nhiên từng số nguyên không qua ngưỡng nên không ồn)
         const n = healNumber(healed);
-        this.fx.play("heal-glow", this.predX, this.predY - 8);
+        this.fx.play("heal-glow", this.predX, this.predY + 12);
         this.fx.floatNumber(n.text, this.predX, this.predY + PLAYER_NUMBER_DY, {
           ...n,
           key: this.sid,
@@ -6834,7 +6838,9 @@ export class WorldScene extends Phaser.Scene {
         if (nextAt !== null) {
           e.nextMoteAt = nextAt;
           if (this.inView(e.root.x, e.root.y, 32))
-            this.fx.play("meditate-mote", e.root.x, e.root.y - 6, { priority: motePriority(isMe) });
+            this.fx.play("meditate-mote", e.root.x, e.root.y + 10, {
+              priority: motePriority(isMe),
+            });
         }
       }
       if (e.talismanRing) {
@@ -7185,7 +7191,7 @@ export class WorldScene extends Phaser.Scene {
           })
           .setOrigin(0.5);
         root.add([ring, icon, label]);
-        le = { root, ring, icon, label, itemId: l.itemId, qty: 0 };
+        le = { root, ring, icon, label, itemId: l.itemId, qty: 0, bac: def?.rarity ?? 0 };
         this.loots.set(id, le);
         if (this.time.now >= this.lootFxFrom && this.inView(l.x, l.y, 48)) {
           // Đồ xuất hiện: hạt màu theo độ hiếm (gfx/fx/world-fx.ts)
@@ -7217,16 +7223,13 @@ export class WorldScene extends Phaser.Scene {
         le.zx = l.x;
         le.zy = l.y;
         le.zOf = this.lootDepth;
-        le.z = this.lootDepth?.at(l.x, l.y) ?? l.y - 2;
+        // chồng nhau thì món hiếm hơn nằm trên
+        le.z = (this.lootDepth?.at(l.x, l.y) ?? l.y - 2) + 2 * le.bac;
       }
       le.root.setDepth(le.z);
       if (!le.halo && !lowFx) this.addLootHalo(le);
       le.halo?.setVisible(!lowFx);
-      le.ring.setVisible(!lowFx && !le.halo);
-      if (le.ring.visible) {
-        const s = 1 + 0.3 * this.lootWave;
-        le.ring.setScale(s, s).setAlpha(0.18 + 0.17 * this.lootWave);
-      }
+      le.ring.setVisible(lowFx ? le.bac > 1 : !le.halo);
       le.icon.y = -3 - 3 * this.lootWave;
       if (!lowFx && def && lootGlints(def.rarity)) {
         const due = nextDueAt(
@@ -7247,6 +7250,7 @@ export class WorldScene extends Phaser.Scene {
         le.qty = l.qty;
         const name = def?.name ?? l.itemId;
         le.label.setText(l.qty > 1 ? `${name} ×${l.qty}` : name);
+        this.lootDirty = true;
       }
       // Đồ của người khác (trong 30 giây đầu) hiện mờ đi; đồ của mình hoặc đồng đội hiện rõ
       le.root.setAlpha(canPickup ? 1 : 0.35);
@@ -7265,8 +7269,13 @@ export class WorldScene extends Phaser.Scene {
       }
       le.root.destroy();
       this.loots.delete(id);
+      this.lootDirty = true;
     }
 
+    if (this.lootDirty || bestId !== this.nearestLootId) {
+      this.lootDirty = false;
+      chonNhan(this.loots.values(), bestId ? this.loots.get(bestId) : undefined);
+    }
     this.nearestLootId = bestId;
     ui.pickupPrompt(bestLabel);
   }

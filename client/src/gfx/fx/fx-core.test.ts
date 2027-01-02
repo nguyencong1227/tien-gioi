@@ -166,15 +166,16 @@ describe("gfx/fx: FloatSet (chữ bay)", () => {
     expect(set.spawn(spec("m"), FLOAT_MS + 2)).toBe(true);
   });
 
-  it("chuyển động: bay lên + mờ dần (Cubic.easeOut); giảm chuyển động ngắn hơn và trôi nhẹ 8 px", () => {
+  it("chuyển động: bay lên (Cubic.easeOut), rõ hẳn nửa đầu rồi mới tan (#3969); giảm chuyển động ngắn hơn và trôi nhẹ 8 px", () => {
     const a = make(1);
     a.set.spawn(a.spec("n"), 0);
     a.set.step(FLOAT_MS / 2, false);
     const [y, al] = a.log.placed.at(-1)!;
     expect(y).toBeLessThan(100);
     expect(y).toBeGreaterThan(100 - 36);
-    expect(al).toBeGreaterThan(0);
-    expect(al).toBeLessThan(1);
+    expect(al).toBe(1);
+    a.set.step(FLOAT_MS * 0.75, false);
+    expect(a.log.placed.at(-1)![1]).toBeCloseTo(0.5, 6);
 
     const r = make(1);
     r.set.spawn(r.spec("n"), 0);
