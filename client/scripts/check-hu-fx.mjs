@@ -11,7 +11,7 @@
 //   - bẫy (`fx trap`, L2b-3b): sprite ở tâm bẫy giữ khung CHỜ 0, `fxEnd pop` phát cảnh nổ (khung >= 1) rồi trả pool; tượng (`fx totem`): cỡ cố định ở chân, độ sâu y + 1, vòng 2..7, `fxEnd gone` trả pool;
 //   - hào quang (`fx aura`, #3848): sprite bám người dùng (chỗ + độ sâu theo chân), vòng 2..5, người dùng chết thì tắt dù không có `fxEnd`;
 //   - chuỗi sét (`fx chain`, L2b-3c): MỘT sprite mỗi đoạn, đoạn nảy sau ẩn tới giờ rồi hiện (xoay theo đoạn), hết khung trả về pool, hạt vẫn phát;
-//   - giảm chuyển động (`tg_reduced_motion=1`): không sprite, KHÔNG tải tờ, `limited` tăng, hạt vẫn phát;
+//   - giảm chuyển động (`tg_reduced_motion=1`, #3984): vẫn có hình nhưng MỘT khung đứng yên rồi mờ đi, không dư ảnh, hạt vẫn phát; vùng cũng đứng một khung;
 //   - tờ VẬT ĐỨNG (cờ `dung`, #3332): tám hướng không xoay, lật ngang khi đánh sang trái, đánh ngang trùng chỗ với cách vẽ cũ;
 //   - không lỗi JS trên trang. Có thể chụp ảnh: `--shots <thư mục>`.
 // Phục vụ `client/dist` bằng máy chủ tĩnh của script: chạy `npm run build -w client` trước.
@@ -808,23 +808,57 @@ try {
 
   console.log("--- giảm chuyển động (bậc Cao) ---");
   await open("high", true);
+  check(await preload([CONE, ZONE]), "giảm chuyển động: tờ vẫn được nạp");
   await settle();
-  const rm = await burst([{ skill: CONE[0], by: "me" }]);
+  // đọc khung và độ đục ở từng khung hình của vòng cập nhật THẬT, trong một lượt chạy trên trang, tới khi hình trả về pool
+  const rm = JSON.parse(
+    await evalJs(`new Promise((xong) => {
+      const sc = window.__scene, h0 = sc.hu.stats(), a0 = window.__fx.stats().admitted;
+      sc.room.emit("fx", { kind: "cast", by: sc.sid, skill: ${JSON.stringify(CONE[0])}, x: sc.predX, y: sc.predY, angle: 0, range: 150 });
+      const played = sc.hu.stats().played - h0.played, admitted = window.__fx.stats().admitted - a0;
+      const khung = new Set(), mo = []; let nhieu = 0;
+      const t0 = performance.now();
+      const doc = () => {
+        const l = sc.children.list.filter((o) => o.type === "Sprite" && o.visible && String(o.texture?.key).startsWith("hu-"));
+        nhieu = Math.max(nhieu, l.length);
+        for (const o of l) { khung.add(String(o.frame.name)); mo.push(o.alpha); }
+        if (sc.hu.stats().active === 0 || performance.now() - t0 > 20000)
+          return xong(JSON.stringify({ played, admitted, nhieu, khung: [...khung], dau: mo[0], cuoi: mo.at(-1), giam: mo.every((m, i) => !i || m <= mo[i - 1]), con: sc.hu.stats().active }));
+        requestAnimationFrame(doc);
+      };
+      doc();
+    })`),
+  );
   check(
-    rm.played === 0 && rm.sprites.length === 0,
-    `giảm chuyển động: KHÔNG sprite (played ${rm.played}, ${rm.sprites.length} sprite)`,
+    rm.played === 1 && rm.nhieu === 1 && rm.con === 0,
+    `giảm chuyển động: chiêu của mình CÓ hình, đúng 1 sprite, hết giờ trả về pool (played ${rm.played}, nhiều nhất ${rm.nhieu})`,
+  );
+  check(
+    rm.khung.length === 1 && rm.khung[0] !== "0",
+    `giảm chuyển động: hình đứng yên một khung (${rm.khung.join(", ")})`,
+  );
+  check(
+    rm.dau === 1 && rm.cuoi < 1 && rm.giam,
+    `giảm chuyển động: mờ dần, không nháy (${rm.dau} -> ${rm.cuoi?.toFixed(2)})`,
   );
   check(rm.admitted >= 1, `giảm chuyển động: hạt vẫn phát (nhận ${rm.admitted})`);
-  // giảm chuyển động KHÔNG xin tải tờ (tải một tờ không bao giờ phát chỉ tốn băng thông; A góp ý ở #2918, sửa ở L2b): kho không nạp gì, notReady không tăng, limited tính đủ
-  const rmSt = JSON.parse(
-    await evalJs(
-      "JSON.stringify({ hu: window.__scene.hu.stats(), kho: window.__scene.huTex.stats() })",
-    ),
+  const rv = JSON.parse(
+    await evalJs(`new Promise((xong) => {
+      const sc = window.__scene, khung = new Set(); let n = 0;
+      sc.room.emit("fx", { kind: "zone", by: sc.sid, skill: ${JSON.stringify(ZONE[0])}, id: 900777, x: sc.predX + 60, y: sc.predY, r: 110, ms: 60000 });
+      const doc = () => {
+        for (const o of sc.children.list) if (o.type === "Sprite" && o.visible && String(o.texture?.key).startsWith("hu-")) khung.add(String(o.frame.name));
+        if (++n < 40) return requestAnimationFrame(doc);
+        xong(JSON.stringify({ khung: [...khung], co: sc.hu.persistActive(900777) }));
+      };
+      doc();
+    })`),
   );
   check(
-    rmSt.kho.loads === 0 && rmSt.hu.notReady === 0 && rm.limited === 1,
-    `giảm chuyển động: KHÔNG tải tờ (nạp ${rmSt.kho.loads}), notReady ${rmSt.hu.notReady}, limited ${rm.limited}`,
+    rv.co && rv.khung.length === 1,
+    `giảm chuyển động: vùng có hình, đứng một khung (${rv.khung.join(", ")})`,
   );
+  await shot("giam-vung");
   check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
   ws.close();
 } catch (err) {

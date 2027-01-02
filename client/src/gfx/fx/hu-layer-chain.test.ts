@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { CHAIN_SEG_MS } from "./ct2-fx";
 import { HU_FRAME_MS, HU_OTHERS_MAX } from "./hu-fx";
-import { HU_PIN_MARGIN_MS, HuLayer } from "./hu-layer";
+import { HU_PIN_MARGIN_MS, HuLayer, huStill } from "./hu-layer";
 import { planHuChain } from "./hu-chain";
 import { HU_PRIO_OTHER, HU_PRIO_OWN, type HuSheetInfo } from "./hu-store";
 import type { HuTex } from "./hu-textures";
@@ -140,11 +140,24 @@ describe("HuLayer.playChain", () => {
     expect(h.sprites[0]!.scale[1]).toBeCloseTo(f.sprites[0]!.scale[1] * 2, 10);
   });
 
-  it("không phát (trả false): giảm chuyển động (không xin tải), tờ chưa sẵn (xin theo ưu tiên), texture đã gỡ, không đoạn nào đủ dài", () => {
-    const a = dung({ reduced: true });
-    expect(a.layer.playChain(chain())).toBe(false);
-    expect(a.asked).toEqual([]);
-    expect(a.layer.stats().limited).toBe(1);
+  it("giảm chuyển động (#3984): mỗi đoạn một khung đứng yên, vẫn nảy lần lượt, hết giờ thì trả hết", () => {
+    const { layer, sprites } = dung({ reduced: true });
+    expect(layer.playChain(chain())).toBe(true);
+    const plan = planHuChain({ info: CHAIN, pts: PTS, half: false })!;
+    const thay = new Set<number>();
+    for (let t = 0; t < plan.totalMs; t += 16) {
+      layer.update(1000 + t);
+      plan.segs.forEach((g, i) => {
+        if (t < g.delayMs) expect(sprites[i]!.visible, `đoạn ${i} lúc ${t}`).toBe(false);
+        else thay.add(sprites[i]!.frame);
+      });
+    }
+    expect([...thay]).toEqual([huStill(CHAIN.frames)]);
+    layer.update(1000 + plan.totalMs);
+    expect(layer.stats().active).toBe(0);
+  });
+
+  it("không phát (trả false): tờ chưa sẵn (xin theo ưu tiên), texture đã gỡ, không đoạn nào đủ dài", () => {
     const b = dung({ ready: false });
     expect(b.layer.playChain(chain())).toBe(false);
     expect(b.layer.playChain(chain({ mine: false }))).toBe(false);
