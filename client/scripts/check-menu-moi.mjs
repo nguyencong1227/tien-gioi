@@ -130,7 +130,7 @@ try {
       const root = $('#menu-moi'), sheet = root && root.querySelector('.mmoi-sheet');
       const vis = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[hidden]');
       const tiles = root ? [...root.querySelectorAll('.mmoi-tile')].map((b) => ({ btn: b.dataset.btn, label: b.querySelector('.mmoi-label').textContent, badge: b.querySelector('.mmoi-badge') ? b.querySelector('.mmoi-badge').textContent : '', aria: b.getAttribute('aria-label'), glyph: b.querySelector('.mmoi-ico').textContent, svg: !!b.querySelector('.mmoi-ico svg'), keep: b.classList.contains('keep'), ...r(b) })) : [];
-      const realShown = ['btn-char','btn-skills','btn-bag','btn-quest','btn-sect','btn-social','btn-final-choice','btn-mute','btn-settings'].filter((id) => { const b = document.getElementById(id); return b && !b.closest('[hidden]'); });
+      const realShown = ['btn-char','btn-skills','btn-bag','btn-quest','btn-sect','btn-social','btn-dong-phu','btn-linh-thu','btn-final-choice','btn-mute','btn-settings'].filter((id) => { const b = document.getElementById(id); return b && !b.closest('[hidden]'); });
       const close = root && root.querySelector('.mmoi-close');
       return { exists: !!root, open: !!root && !root.hidden && vis(sheet), tiles, realShown, sheet: sheet && vis(sheet) ? r(sheet) : null, close: close && vis(close) ? r(close) : null,
         menuBtnExpanded: $('#btn-menu').getAttribute('aria-expanded'), menuBtnVisible: vis($('#btn-menu')), oldOpen: $('#hud-menu').classList.contains('open'),
@@ -303,6 +303,67 @@ try {
     await evalJs("window.__ui.toggleSettingsModal(false); 1");
     await sleep(300);
     check(!(await state()).oldOpen, "hàng nút cũ không bị mở theo");
+
+    // ---- Động phủ + Linh thú (C báo 19:17): hai nút HUD do tính năng gắn vào `#hud-menu-items` LÚC CHẠY; hàng đó không mở trên
+    // điện thoại nên phải có ô trong tấm. Giả đúng cách gắn của `dong-phu-ui.ts` / `linh-thu-ui.ts` (nút `hud-btn` thêm vào hàng).
+    console.log("  -- ô Động phủ / Linh thú (nút gắn lúc chạy) --");
+    await evalJs(`(() => { window.__fakeClicks = { dp: 0, lt: 0 };
+      const host = document.getElementById('hud-menu-items');
+      for (const [id, key] of [['btn-dong-phu', 'dp'], ['btn-linh-thu', 'lt']]) {
+        if (document.getElementById(id)) continue;
+        const b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'hud-btn';
+        b.onclick = () => { window.__fakeClicks[key]++; }; host.append(b);
+      }
+      return 1; })()`);
+    await openMenu();
+    st = await state();
+    const ids = st.tiles.map((t) => t.btn);
+    check(
+      ids.includes("btn-dong-phu") &&
+        ids.indexOf("btn-linh-thu") === ids.indexOf("btn-dong-phu") + 1 &&
+        ids.join() === st.realShown.join(),
+      `nút gắn lúc chạy có ô: ${st.tiles.map((t) => t.label).join(" | ")}`,
+    );
+    check(
+      ["btn-dong-phu", "btn-linh-thu"].every((b) => {
+        const t = st.tiles.find((x) => x.btn === b);
+        return t && t.label !== "" && t.svg && t.h >= 72 && t.w >= 72;
+      }),
+      "hai ô mới có nhãn, hình, đích chạm >= 72 px",
+    );
+    check(
+      st.sheet && st.sheet.b <= st.vh + 1 && st.close && st.close.b <= st.vh && st.ow <= st.vw + 1,
+      `thêm hai ô tấm vẫn trong khung, nút Đóng còn thấy (đáy tấm ${st.sheet?.b}/${st.vh}), không tràn ngang`,
+    );
+    await shot(`menu-moi-dong-phu-${f.id}`);
+    await tap('.mmoi-tile[data-btn="btn-dong-phu"]');
+    await sleep(300);
+    let fc = await J("window.__fakeClicks");
+    check(
+      fc.dp === 1 && fc.lt === 0 && !(await state()).open,
+      "bấm ô Động phủ: bấm nút HUD thật đúng một lần, tấm đóng",
+    );
+    await openMenu();
+    await tap('.mmoi-tile[data-btn="btn-linh-thu"]');
+    await sleep(300);
+    fc = await J("window.__fakeClicks");
+    check(
+      fc.lt === 1 && fc.dp === 1 && !(await state()).open,
+      "bấm ô Linh thú: bấm nút HUD thật đúng một lần, tấm đóng",
+    );
+    // tính năng tắt (nút bị gỡ / ẩn): ô biến mất, các ô cũ không đổi
+    await evalJs(
+      `document.getElementById('btn-linh-thu').hidden = true; document.getElementById('btn-dong-phu').remove(); 1`,
+    );
+    await openMenu();
+    st = await state();
+    check(
+      !st.tiles.some((t) => t.btn === "btn-dong-phu" || t.btn === "btn-linh-thu") &&
+        st.tiles.map((t) => t.btn).join() === st.realShown.join(),
+      "nút bị gỡ hoặc ẩn: không còn ô Động phủ / Linh thú",
+    );
+    await tap(".mmoi-close");
+    await evalJs("document.getElementById('btn-linh-thu').remove(); 1");
   }
 
   check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);

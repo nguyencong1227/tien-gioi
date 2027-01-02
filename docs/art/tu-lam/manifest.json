@@ -5875,7 +5875,7 @@
           "chu": "T",
           "ten": "tự làm v1",
           "anh": "DQ-08/T.png",
-          "chu_thich": "Thân đạn đúng cỡ máy chủ tính trúng (6 px), đuôi chỉ kéo về sau. Quái dùng: Độc Thiềm, Độc Tước, Huyết Mị, Huyết Sát Chân Truyền, Hải U Linh, Tàn Ảnh Lang.",
+          "chu_thich": "Thân đạn đúng cỡ máy chủ tính trúng (6 px), đuôi chỉ kéo về sau. Quái dùng: Độc Thiềm, Độc Tước, Huyết Mị, Huyết Sát Chân Truyền, Hải U Linh, Tàn Ảnh Lang, Hủ Cốt Thứu.",
           "co_goc": [64, 40],
           "so_khung": 14,
           "dong_tac": [
@@ -6040,7 +6040,7 @@
       ]
     },
     "DQ-14": {
-      "doi_tuong": "Đạn quái theo họ: Phun độc (Độc Thiềm, Độc Tước)",
+      "doi_tuong": "Đạn quái theo họ: Phun độc (Độc Thiềm, Độc Tước, Độc Giác Trùng, Quỷ Diện Chu, Xương Rồng Tinh, Hủ Cốt Thứu)",
       "nhom": "DQ",
       "phuong_an": [
         {
@@ -10610,6 +10610,22 @@
           "ten": "núi sa thạch nhiều lớp",
           "anh": "KC-71/U.webp",
           "chu_thich": "chụp trong game, cùng chỗ đứng. Khối đá lớn thành vách sa thạch đỉnh phủ cát; đá rời chỉ còn ở chân và dải hẹp. Chỗ đi được không đổi. Chưa bật cho tới khi được duyệt",
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "KC-72": {
+      "doi_tuong": "Lạc Hà: núi đá",
+      "hien_tai": {
+        "anh": "KC-72/hien-tai.webp",
+        "chu_thich": "đang dùng: đá rời xếp kín khối núi nên trông như lưới. Ba khung đầu là Đồi Đá Vân Mộng, khung cuối là cửa bí cảnh trong trấn"
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "vách đá phủ cỏ",
+          "anh": "KC-72/U.webp",
+          "chu_thich": "chụp trong game, cùng chỗ đứng. Khối đá lớn thành vách đá đỉnh phủ cỏ, chỗ đi được không đổi. Duyệt thì các bản đồ khác có lỗi này làm theo, màu đá riêng từng vùng. Chưa bật cho tới khi duyệt",
           "ngay": "2027-01-02"
         }
       ]
@@ -40772,7 +40788,7 @@
           "anh": "VQ-03/T.png",
           "chu_thich": "Mỗi hàng động tác một hệ. Không vượt tầm đánh ngắn nhất của nhóm (39 px tính từ tâm quái).",
           "co_goc": [60, 60],
-          "so_khung": 15,
+          "so_khung": 20,
           "dong_tac": [
             {
               "ten": "không hệ",
@@ -40788,6 +40804,12 @@
             },
             {
               "ten": "thuỷ",
+              "khung": 5,
+              "ms": 45,
+              "lap": false
+            },
+            {
+              "ten": "thổ",
               "khung": 5,
               "ms": 45,
               "lap": false

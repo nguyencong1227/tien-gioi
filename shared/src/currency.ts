@@ -416,6 +416,12 @@ export const COIN_DROPS: Record<string, CoinDrop> = {
   huyet_vi_hat: { chance: 0.9, min: 2100, max: 4450 },
   cuu_tiet_hat: { chance: 0.9, min: 2400, max: 4930 },
   thien_doc_hat: { chance: 0.9, min: 3000, max: 5670 },
+  // Năm quái thường Mê Hạt Hoang (#3746 lát A, nhánh Hợp Thể bậc 7): CHƯA sinh nên xếp nhóm "chưa sinh" (bi_canh) với U Hồn Điện; tiền trung bình TĂNG THEO exp (cùng nhóm bi_canh). doc_giac_trung CÙNG exp với sa_hat -> đặt SAU, cho tiền trung bình cao hơn một chút để xử lý hòa (như liet_khong_ung). Số khởi đầu, lát cho sinh hiệu chỉnh theo `docs/CAN_BANG.md`.
+  doc_giac_trung: { chance: 0.8, min: 1950, max: 4200 },
+  quy_dien_chu: { chance: 0.8, min: 2050, max: 4400 },
+  xuong_rong_tinh: { chance: 0.8, min: 2250, max: 4600 },
+  sa_giac_xa: { chance: 0.9, min: 2350, max: 4800 },
+  hu_cot_thuu: { chance: 0.9, min: 3050, max: 5700 },
   // Quái Đại Thừa của Kiếm Trạch (#1703 lát 9-A1): CHƯA sinh nên xếp nhóm "chưa sinh": ~x2,3 tiền của vai tương ứng ở U Hồn Điện (tu vi ~x6, tiền tăng chậm hơn như mọi bậc trước).
   // Giữ thứ tự theo `exp` (am_binh 1.454.112 < co_chien_khoi_binh 1.539.648 < kiem_linh 1.969.920 < thiet_giap_am_binh 3.176.496 < am_tuong 3.398.112 < co_chien_khoi_loi 4.012.416). Số khởi đầu, lát cho sinh hiệu chỉnh theo `docs/CAN_BANG.md`.
   am_binh: { chance: 0.8, min: 4400, max: 9400 },

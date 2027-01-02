@@ -435,7 +435,15 @@ export const DON = {
     ten: "Nanh rắn (xà, mãng)",
     ve: nanh,
     tam: 39,
-    loai: ["ran_con", "thanh_lan_mang", "xa_tram", "bich_lan_xa", "xa_ma_mang", "kim_lan_mang"],
+    loai: [
+      "ran_con",
+      "thanh_lan_mang",
+      "xa_tram",
+      "bich_lan_xa",
+      "xa_ma_mang",
+      "kim_lan_mang",
+      "sa_giac_xa",
+    ],
   },
   "VQ-04": {
     ten: "Đao khí chém (binh, tướng, đệ tử)",
@@ -491,7 +499,7 @@ export const DON = {
 export const HE_DON = {
   "VQ-01": ["none", "kim", "moc", "hoa", "tho", "bang"],
   "VQ-02": ["none", "thuy", "hoa", "phong", "bang"],
-  "VQ-03": ["none", "moc", "thuy"],
+  "VQ-03": ["none", "moc", "thuy", "tho"],
   "VQ-04": ["kim", "hoa", "am"],
   "VQ-05": ["tho", "am"],
   "VQ-06": ["none", "kim", "moc", "tho"],

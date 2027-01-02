@@ -28,6 +28,7 @@ const monPacks = [
   readPack("atlas-do_kiep"),
   readPack("atlas-han_giao"),
   readPack("atlas-han_giao_trum"),
+  readPack("atlas-me_hat"),
 ];
 /** Khung của một loài: ở gói atlas quái nếu loài đó có hình riêng (đủ mười khung cùng một atlas), không thì ở atlas chính. */
 const monFrames = (id: string): Record<string, Frame> =>
