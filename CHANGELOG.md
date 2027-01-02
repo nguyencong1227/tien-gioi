@@ -10,7 +10,6 @@
 
 ### Người chơi
 
-- **Quái và trùm không còn lật mặt liên tục (M, #3970):** khi bạn ở ngay phía trên hoặc phía dưới, chúng giữ nguyên hướng đang quay; lệch hẳn sang bên thì mới quay.
 - **Quái và trùm đuổi theo không còn quẫy chân như nhấp nháy (M, #3970):** rõ nhất ở rắn, vượn con, cóc; tốc độ di chuyển không đổi.
 - **Thẻ mặc nhanh (C, mục 151.4, #3884):** vừa nhận món tốt hơn hẳn món đang mặc thì hiện thẻ có hình món, chỉ số tăng thêm và nút Mặc; đang đánh thì đợi đánh xong, 8 giây không chạm thì tự mất. Mặc rồi có nút Hoàn tác trong 5 giây, món cũ về túi.
 - **Học xong kinh quyển được hỏi gắn vào ô nào (C, mục 151.4, #3884):** còn ô trống thì chiêu mới tự vào ô như trước. Hết ô trống thì hiện hộp các ô đang mở, chạm một ô là thay, hoặc chọn Để sau. Đang đánh thì đợi đánh xong mới hỏi.
@@ -22,6 +21,7 @@
 - **Giữ ô để đổi chiêu và đan (C, mục 151.4, #3884):** trên cảm ứng, giữ ô chiêu 0,4 giây hiện tối đa sáu chiêu đã học chưa gắn (vừa dùng đứng trước), trượt ngón tới rồi thả để đổi, thả chỗ khác là huỷ. Giữ ô đan để chọn loại đan khác, máy nhớ lựa chọn. Lúc không đánh, chiêu và đan dùng khi nhấc ngón; đang đánh thì vẫn dùng ngay khi chạm.
 - **Nút phản hồi ngay khi chạm (C, mục 151.3, #3884):** nút trên màn chơi sáng và lún từ lúc đặt ngón, máy rung nhẹ nếu có hỗ trợ (bật "giảm chuyển động" thì không rung). Ô đan và Kiếm khí đang hồi hiện số giây; chạm vào thì nút lắc và rung hai nhịp.
 - **Ngự Phong Quyết và Thái Hoa Bổ Nguyên không còn che mất nhân vật (I, #3919):** chiếc lá và cánh tay hứng sương nay nằm sau người dùng chiêu.
+- **Quái và trùm không còn lật mặt liên tục (M, #3970):** khi bạn ở ngay phía trên hoặc phía dưới, chúng giữ nguyên hướng đang quay; lệch hẳn sang bên thì mới quay.
 - **Ba chiêu màu nhạt dễ thấy hơn trên nền tuyết (I, #3919):** Lạc Tuyết Phân Phi, Thu Thủy Kiếm Ảnh và Mạn Đà Hoa Vũ có viền tối khi dùng ở Hàn Vân, Hàn Mai Lư và Thiên Môn Hạ.
 - **Sáu loài quái dễ lẫn vào nền nay có viền tối quanh thân (I, #3919):** Thạch Quy, Linh Viên, Thủy Thi, Miếu Xà, Hổ Ấu và Hào Quang Linh. Cài đặt đồ hoạ Thấp thì không có viền.
 - **Quái đang bị nhắm không còn khuất sau cây, mái nhà (I, #3919):** trước đây quái thường đứng sau bụi cây hoặc nhà chỉ còn thấy vòng đỏ và tên; nay con đang nhắm hiện rõ phía trên, nhả nhắm thì về chỗ cũ. Nhân vật đứng trước nó vẫn được vẽ phía trên.
