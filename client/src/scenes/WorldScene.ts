@@ -249,9 +249,11 @@ import {
   fitZoom,
   hudInsets,
   toCssPoint,
+  type HudBox,
   type Insets,
 } from "../gfx/scale";
 import { readHudBoxes } from "../hud-boxes";
+import { dimPanelsOver } from "../hud-mo";
 import Phaser from "phaser";
 import type { Room } from "colyseus.js";
 import {
@@ -3050,6 +3052,31 @@ export class WorldScene extends Phaser.Scene {
   private hudSize = "";
   private hudKey = "";
 
+  /** Hộp trên màn (CSS px) của mục tiêu đang nhắm, trùm đang thấy và vật phẩm sắp nhặt: bảng HUD nằm trên chúng sẽ mờ đi (mục 149.4). */
+  private aimedBoxes(): HudBox[] {
+    const cam = this.cameras.main;
+    const view = cam.worldView;
+    const out: HudBox[] = [];
+    const add = (x: number, y: number, r: number, up: number) => {
+      const at = (wx: number, wy: number) =>
+        toCssPoint((wx - view.x) * cam.zoom, (wy - view.y) * cam.zoom, this.scale.displayScale);
+      const a = at(x - r, y - up);
+      const b = at(x + r, y + r);
+      out.push({ left: a.x, top: a.y, right: b.x, bottom: b.y });
+    };
+    const aimed = this.lockedTargetId ? this.targetEntity(this.lockedTargetId) : undefined;
+    const addEntity = (e: Entity) => {
+      const r = MONSTER_BY_ID[e.monKind ?? ""]?.radius ?? 16;
+      add(e.root.x, e.root.y, r, Math.max(r, e.headR ?? 0));
+    };
+    if (aimed) addEntity(aimed);
+    for (const e of this.monsters.values())
+      if (e !== aimed && e.root.visible && MONSTER_BY_ID[e.monKind ?? ""]?.boss) addEntity(e);
+    const loot = this.nearestLootId ? this.loots.get(this.nearestLootId) : undefined;
+    if (loot) add(loot.root.x, loot.root.y, 12, 16);
+    return out;
+  }
+
   /** Đo hộp HUD 4 lần/giây (mở / thu bảng, hiện nút), rồi trượt lề về đích để camera không giật. */
   private stepHudPad(now: number, deltaMs: number): void {
     if (typeof document === "undefined") return;
@@ -3062,6 +3089,7 @@ export class WorldScene extends Phaser.Scene {
         this.hudKey = key;
         this.hudGoal = hudInsets(d.cssW, d.cssH, boxes);
       }
+      dimPanelsOver(document, this.aimedBoxes());
     }
     const k = this.hudSnap ? 1 : 1 - Math.exp(-8 * (deltaMs / 1000));
     this.hudSnap = false;

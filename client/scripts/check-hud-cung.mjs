@@ -208,6 +208,69 @@ try {
         "    " + m.panels.map((p) => `${p.id} ${[p.x, p.y, p.w, p.h].map(Math.round)}`).join(" | "),
       );
       await shot(name);
+      // Người ở bốn góc + giữa bốn cạnh bản đồ: camera chừa lề nên TÊN trên đầu không nằm dưới bảng hay nút nào (mục 150.1)
+      const spots = JSON.parse(
+        await js(`(async () => {
+        const sc = window.__scene, me = sc.me(), out = [];
+        const raf = () => new Promise((r) => requestAnimationFrame(r));
+        const keep = { x: sc.predX, y: sc.predY };
+        const go = async (x, y) => {
+          me.x = me.px = sc.predX = x; me.y = me.py = sc.predY = y; sc.pending.length = 0;
+          let last = '', same = 0;
+          for (let i = 0; i < 240 && same < 6; i++) {
+            await raf();
+            const e = sc.players.get(sc.sid);
+            if (Math.hypot(e.root.x - x, e.root.y - y) > 2) { e.root.setPosition(x, y); sc.cameras.main.centerOn(x, y); same = 0; continue; }
+            const v = sc.cameras.main.worldView, cur = [v.x, v.y].map(Math.round).join();
+            same = cur === last ? same + 1 : 0; last = cur;
+          }
+        };
+        const seen = (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+        const W = sc.map.worldW, H = sc.map.worldH, m = 40;
+        for (const [ten, x, y] of [['trên trái', m, m], ['trên', W / 2, m], ['trên phải', W - m, m], ['phải', W - m, H / 2], ['dưới phải', W - m, H - m], ['dưới', W / 2, H - m], ['dưới trái', m, H - m], ['trái', m, H / 2]]) {
+          await go(x, y);
+          const b = sc.players.get(sc.sid).label.getBounds(), cam = sc.cameras.main, v = cam.worldView, ds = sc.scale.displayScale;
+          const at = (wx, wy) => [(wx - v.x) * cam.zoom / ds.x, (wy - v.y) * cam.zoom / ds.y];
+          const [l, t] = at(b.left, b.top), [r, d] = at(b.right, b.bottom);
+          const hit = [...document.querySelectorAll('#ui .panel, #ui button, #minimap-wrap, #dpad')]
+            .filter((e) => !e.closest('[role="dialog"], dialog, .modal') && seen(e))
+            .filter((e) => { const q = e.getBoundingClientRect(); return q.width > 0 && Math.min(r, q.right) - Math.max(l, q.left) > 2 && Math.min(d, q.bottom) - Math.max(t, q.top) > 2; })
+            .map((e) => e.id || e.className);
+          out.push({ ten, hop: [l, t, r, d].map(Math.round), hit, ngoai: l < 0 || t < 0 || r > innerWidth || d > innerHeight });
+        }
+        await go(keep.x, keep.y);
+        return JSON.stringify(out);
+      })()`),
+      );
+      const covered = spots.filter((s) => s.hit.length || s.ngoai);
+      check(
+        covered.length === 0,
+        `tên người không bị che ở góc / mép bản đồ${bad(covered.map((s) => `${s.ten} [${s.hop}] ${s.hit.join("+") || "ngoài màn"}`))}`,
+      );
+      // Mục tiêu đang khoá nằm dưới bảng chỉ số: bảng mờ; mục tiêu đi chỗ khác: rõ lại (mục 149.4)
+      const dim = JSON.parse(
+        await js(`(async () => {
+        const sc = window.__scene, hud = document.getElementById('hud');
+        const until = async (f) => { const end = performance.now() + 8000; while (performance.now() < end) { if (f()) return true; await new Promise((r) => setTimeout(r, 50)); } return f(); };
+        const put = (cx, cy) => { const cam = sc.cameras.main, v = cam.worldView, ds = sc.scale.displayScale; return { x: v.x + cx * ds.x / cam.zoom, y: v.y + cy * ds.y / cam.zoom }; };
+        const q = hud.getBoundingClientRect();
+        const a = put(q.left + q.width / 2, q.top + q.height / 2);
+        const mon = { kind: 'lang', x: a.x, y: a.y, angle: 0, hp: 100, maxHp: 100, fx: 0, elite: 0 };
+        sc.state.monsters.set('che1', mon);
+        await until(() => sc.monsters.has('che1'));
+        sc.setLockedTarget('che1'); sc.targetPinned = true;
+        const mo = await until(() => hud.classList.contains('mo-vi-che') && parseFloat(getComputedStyle(hud).opacity) < 0.5);
+        const b = put(innerWidth / 2 + 30, innerHeight / 2);
+        mon.x = b.x; mon.y = b.y;
+        const ro = await until(() => !hud.classList.contains('mo-vi-che') && parseFloat(getComputedStyle(hud).opacity) > 0.95);
+        sc.setLockedTarget(null); sc.state.monsters.delete('che1');
+        return JSON.stringify({ mo, ro });
+      })()`),
+      );
+      check(
+        dim.mo && dim.ro,
+        `bảng chỉ số mờ khi che mục tiêu rồi rõ lại (${JSON.stringify(dim)})`,
+      );
       if (HUD === "cung") {
         // đủ tu vi: nút Đột phá lên ngay dưới thanh tu vi; mở menu: hộp nằm trong màn
         const r = JSON.parse(
