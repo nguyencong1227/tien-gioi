@@ -3,6 +3,7 @@
 import { mix, Ve } from "../so-sanh-opus/ve.mjs";
 import { TRANG_THAI_HE } from "./huy-hieu-he.mjs";
 import { BIEU_TUONG_MENU, veBieuTuongMenu } from "./menu.mjs";
+import { CO_CHU_THICH, CO_HINH, CO_NEN } from "./co-hieu.mjs";
 import { BIEU_TUONG_SO_LIEU, DAU_NHO, veDau, veSoLieu } from "./so-lieu.mjs";
 
 export const UI_NGAY = "2026-12-23";
@@ -475,5 +476,12 @@ export const UI_TU_LAM = {
     ngay: "2027-01-02",
     khung: () => DAU_NHO.map((d) => veDau(d.id)),
     chu_thich: `12x12, khác nhau cả về dáng: ${DAU_NHO.map((d) => d.nhan.toLowerCase()).join(", ")}`,
+  },
+  "UI-14": {
+    doi_tuong: "Cờ hiệu tông môn",
+    nhom: "UI",
+    ngay: "2027-01-02",
+    khung: () => [...CO_NEN, ...CO_HINH].map((c) => c.ve()),
+    chu_thich: CO_CHU_THICH,
   },
 };
