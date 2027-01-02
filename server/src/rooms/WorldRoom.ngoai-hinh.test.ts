@@ -463,4 +463,52 @@ describe("Thợ Tóc và người bán phục sức ở phòng thật (bảng th
     const c = world.ctrl.get(room.sessionId)!;
     expect(c.soul.wardrobe?.owned).toEqual(["hat_nhap_the"]);
   });
+
+  it("vật ngự từ thành tựu: cờ NGU_KIEM tắt thì không cấp; bật rồi thì cấp BÙ dù thống kê không đổi (mục 147)", async () => {
+    const room = await join(newName());
+    const sr = serverRoom(room);
+    const world = (sr as unknown as { world: World }).world;
+    const ctrl = world.ctrl.get(room.sessionId)!;
+    const key = ctrl.identity.soulKey;
+    const social = (
+      sr as unknown as { socialUpdate(k: string, fn: (s: unknown) => unknown): Promise<void> }
+    ).socialUpdate.bind(sr);
+    const Room = sr.constructor as typeof WorldRoomT;
+    const saved = { on: Room.achievements, table: world.cosmetics, flight: world.flight };
+    Room.achievements = true;
+    world.cosmetics = [
+      ...saved.table,
+      {
+        id: "ngu_ho_lo",
+        slot: "mount",
+        code: 1,
+        name: "Hồ lô",
+        desc: "Hồ lô để đứng mà bay.",
+        for: "chung",
+        source: { kind: "achievement", id: "kiep_2" },
+        ride: { pose: "dung" },
+      },
+    ];
+    const owned = () => world.ctrl.get(room.sessionId)!.soul.wardrobe?.owned ?? [];
+    try {
+      world.flight = undefined;
+      await social(key, (s) => ({
+        ...(s as object),
+        v: 1,
+        pk: { won: 0, lost: 0 },
+        counters: {},
+        ach: { kiep_2: "x" },
+        title: null,
+      }));
+      expect(ctrl.soul.social?.ach.kiep_2).toBe("x");
+      expect(owned()).not.toContain("ngu_ho_lo");
+      world.flight = {};
+      await social(key, (s) => s);
+      expect(owned()).toContain("ngu_ho_lo");
+    } finally {
+      Room.achievements = saved.on;
+      world.cosmetics = saved.table;
+      world.flight = saved.flight;
+    }
+  });
 });
