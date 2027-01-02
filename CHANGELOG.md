@@ -15,6 +15,7 @@
 - **Âm Sương Trạch: bãi cát ven biển có đồ triều bỏ lại (J, #3989):** vỏ sò, ốc, sao biển, rong dạt nằm rải rác, không chặn đường.
 - **Tên của bạn không còn bị tán cây, mái nhà che mất một góc (J, #3989):** chữ nổi lên trên khi cây đứng chếch phía trước chạm vào tên.
 - **U Hùng Lĩnh: đá nhỏ ven đường có dáng đá (J, #3989):** trước đây mỗi viên nằm trên một miếng nền vuông như bị dán vào đất; va chạm không đổi.
+- **Bản đồ nhiều cây chạy nhẹ hơn trên điện thoại (J, #4016):** cây, đá ngoài màn hình không còn bị vẽ; hình trên màn hình giữ nguyên.
 - **Cổng phụ có lối lát cũ dẫn vào trong (J, #3989):** ở Hắc Phong, Hàn Vân, Lang Hoang và Uy Vân, cổng ở mép bản đồ trước đây đứng trơ giữa bãi; nay có phiến đá cũ lát từ chân cổng, thưa dần vào trong. Đường đi được không đổi.
 - **Sửa nhỏ cảnh vật:** tuyết chân đá thấp ở U Hùng Lĩnh thành vài đốm rời, bãi cát Âm Sương có thêm sao biển tím, lối lát cũ ở Uy Vân sáng hơn và ở Lang Hoang ấm màu hơn (#3989).
 - **Khung chat không còn đè bảng Tổ đội và nhãn Nhiệm vụ (C, #3884):** trên điện thoại nhỏ nằm ngang dùng D-pad, khung chat vừa có tin nay ngắn lại vừa chỗ trống.
