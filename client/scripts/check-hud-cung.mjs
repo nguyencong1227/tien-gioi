@@ -513,7 +513,9 @@ try {
           const sc = window.__scene, slots = [2, 3, 4, 5].map((n) => sc.skills.skillAt(n));
           const them = ['bang_tien_vu', 'bon_thach_quyen', 'han_quang_tien', 'cuong_phong_vu', 'han_phach_chu', 'bang_hoa_loan', 'chu_canh_dao_hong'];
           localStorage.setItem('tg_chieu_gan_day', JSON.stringify(['han_quang_tien']));
-          sc.onSkills({ learned: Object.fromEntries([...slots, ...them].map((id) => [id, 1])), slots, cd: [0, 0, 0, 0], cdMax: [0, 0, 0, 0] });
+          // giữ cả chiêu đã học: bỏ bớt rồi trả lại thì sổ sau bị coi là vừa học, hộp hỏi gắn ô bật lên
+          const cu = sc.skills.learnedList().map((x) => x.def.id);
+          sc.onSkills({ learned: Object.fromEntries([...cu, ...slots, ...them].map((id) => [id, 1])), slots, cd: [0, 0, 0, 0], cdMax: [0, 0, 0, 0] });
         })()`);
         const swap = await holdSlot("sk-slot3", "chọn");
         check(
