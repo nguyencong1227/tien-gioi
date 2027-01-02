@@ -1,12 +1,14 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig, loadEnv } from "vite";
+import { colyseusDecodeOnly } from "./build/colyseus-decode-only";
 import { colyseusNoH3 } from "./build/colyseus-no-h3";
 import { compactMapTiles } from "./build/compact-map-tiles";
 import { PHASER_ENTRY, phaserSlim } from "./build/phaser-slim";
 import { isNativeBuild, stripNativeMusic } from "./build/strip-native-music";
 import { stripServerFields } from "./build/strip-server-fields";
 import { stripServerText } from "./build/strip-server-text";
+import { webNoCapacitor } from "./build/web-no-capacitor";
 
 /**
  * Bản ESM của một gói trong `node_modules` gốc (đường dẫn TUYỆT ĐỐI, vì `exports` của gói cấm nhập sâu kiểu `gói/build/esm/...`). Thiếu tệp (nâng phiên bản đổi cấu trúc thư mục) thì DỪNG build với
@@ -59,6 +61,10 @@ export default defineConfig(({ command, mode }) => {
       stripServerText(),
       // `H3Transport` của colyseus.js (WebTransport) không có đường tới được: -0,67 KiB gzip (#1702); chỉ `vite build`, xem `build/colyseus-no-h3.ts`
       colyseusNoH3(),
+      // Bộ mã hoá và in gỡ lỗi của `@colyseus/schema`: client chỉ giải mã, xem `build/colyseus-decode-only.ts`
+      colyseusDecodeOnly(),
+      // `@capacitor/app` chỉ bản APK dùng, xem `build/web-no-capacitor.ts`
+      webNoCapacitor(isNativeBuild(mode, env.VITE_NATIVE)),
       // Trường chỉ máy chủ dùng của `MONSTERS` / `BOSSES` (hồi chiêu, số sát thương, tầm phát hiện, bộ chiêu trùm) không vào gói client (#1702 lát 2/4); xem `build/strip-server-fields.ts`
       stripServerFields(),
       // Cờ `typeof` của bản Phaser chọn lọc (#2807), xem `build/phaser-slim.ts`
