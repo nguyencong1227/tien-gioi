@@ -129,6 +129,7 @@ Giao thức giữ nguyên **9** (`PROTOCOL_VERSION` 9 → 9, `MIN_PROTOCOL_VERSI
 - **Động tác nhân vật đúng hướng, đủ nhịp (N, #3924):** đánh hoặc niệm chiêu khi đang đi thì người quay theo đòn; chém, niệm, giật lùi không còn bị cắt giữa chừng; rẽ không làm chân giật; gục thì thấy rõ động tác ngã rồi mới mờ.
 - Lúc gục, tóc dài không còn lòi thành mảng đen dưới mặt đất (N, #3937).
 - Áo choàng và dải lụa nhìn từ sau không còn thủng hai lỗ ở lưng khi đập xuống, quét ngang, trúng đòn (N, #3937).
+- Đội mũ kín thì lông chim, quạt cài tóc không còn sót mẩu vụn lơ lửng cạnh mũ (N, #3955).
 - Quầng sáng của sáu NPC không còn bị cắt thẳng ở mép (N, #3924): người giữ đèn Tào Đăng, ba người soi đèn (Huyền Cơ, Tống Vân Hạc, Thôi Tuyết Phong), tăng nhân Minh Độ, Phùng Trọng Thạch.
 - **Trụ dịch chuyển trong bản đồ có hình (M, #3527; người chơi CHƯA thấy đổi vì chưa bản đồ nào đặt điểm):** trụ chưa mở, đã mở và đang dùng khác nhau rõ; Sơn Hà Đồ và bản đồ nhỏ có dấu riêng.
 - **Đồ hoạ bậc Vừa (M, #3508):** cổng, dấu nhiệm vụ và quầng đồ rơi dùng nửa số khung hình để nhường bộ nhớ cho hình đợt 5; tốc độ không đổi, chuyển động kém mượt hơn một chút.

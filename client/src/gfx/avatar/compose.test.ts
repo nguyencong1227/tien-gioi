@@ -1290,9 +1290,15 @@ describe("mũ (lớp `hat`) == khung của bản tham chiếu (từng byte), t�
 
 describe("tóc dưới mũ (#2830): mũ phủ đỉnh đầu giấu búi / quai / trâm, từng byte như bản tham chiếu", () => {
   const size = "40x52";
-  const TOC = [5, 9, 11, 14]; // búi cao, song kế, phi tiên (quai), búi cài: những kiểu từng lòi ra ngoài mũ
+  // búi cao, song kế, phi tiên (quai), búi cài: những kiểu từng lòi ra ngoài mũ; 34 (lông chim), 42 (quạt), 51 (tua trâm), 24, 65 (cột viền kề mẩu đã bỏ): còn mẩu vụn cạnh mũ (#3955)
+  const TOC = [5, 9, 11, 14, 24, 34, 42, 51, 65];
   const tocCua = (ma: number) => {
-    const d = ma <= 8 ? dirOf(size) : repo(`docs/art/ngoai-hinh/dau/${size}`);
+    const d =
+      ma <= 8
+        ? dirOf(size)
+        : repo(
+            ma <= 14 ? `docs/art/ngoai-hinh/dau/${size}` : `client/public/assets/avatar/${size}`,
+          );
     return {
       hairBack: loadPng(`${d}/hair-${ma}-back.png`),
       hairFront: loadPng(`${d}/hair-${ma}-front.png`),
@@ -1316,7 +1322,7 @@ describe("tóc dưới mũ (#2830): mũ phủ đỉnh đầu giấu búi / quai 
     ) as LayerImages;
 
   it.each([1, 2, 3, 4])(
-    "mũ %i x bốn kiểu tóc x 4 hướng: RGBA, dạng chỉ số và dạng cắt lề cùng kết quả với `composeFrame` tham chiếu",
+    "mũ %i x chín kiểu tóc x 4 hướng: RGBA, dạng chỉ số và dạng cắt lề cùng kết quả với `composeFrame` tham chiếu",
     async (ma) => {
       const { MU_MAU } = await import(script("mu.mjs"));
       const a = anchorsOf(size);
@@ -1344,6 +1350,36 @@ describe("tóc dưới mũ (#2830): mũ phủ đỉnh đầu giấu búi / quai 
     },
     30_000,
   );
+
+  it("đồ cài tóc bị mũ xén (#3955): lông chim, quạt, tua trâm không sót mẩu vụn cạnh đầu; hai bím dài, và tóc không đội mũ thì giữ nguyên", () => {
+    const a = anchorsOf(size);
+    const T = a.headTile;
+    /** Số điểm tóc ở ba hàng dưới hàng cắt, ngoài bề ngang tóc ôm đầu (14 điểm). */
+    const ria = (ma: number, mu: boolean, dir: "down" | "right" = "down") => {
+      const [hx, hy] = a.frames.get(dir)!.get("idle")![0]!.head;
+      const im = tocCua(ma);
+      const hat = { w: T.w, h: T.h * 3, data: new Uint8ClampedArray(T.w * T.h * 12) };
+      for (let r = 0; r < 3; r++) hat.data[((r * T.h + T.hairCut - 1) * T.w + T.cx) * 4 + 3] = 255; // mũ giả một điểm: chỉ để bật luật cắt
+      const b = composeFrame(a, mu ? { ...im, hat } : im, {}, dir, "idle", 0)!;
+      let n = 0;
+      for (let y = T.hairCut; y < T.hairCut + 3; y++)
+        for (let x = 0; x < T.w; x++)
+          if (x < T.cx - 7 || x >= T.cx + 7)
+            if (b.data[((hy - T.cy + y) * b.w + hx - T.cx + x) * 4 + 3]) n++;
+      return n;
+    };
+    for (const ma of [34, 42, 51]) {
+      expect(ria(ma, false), `tóc ${ma} không mũ`).toBeGreaterThan(5);
+      expect(ria(ma, true), `tóc ${ma} đội mũ`).toBe(0);
+    }
+    // cột viền bắt đầu ở hàng cắt (65, ngang) hoặc thấp hơn (24) phải đi theo mẩu kề bên; 65 còn đúng một điểm dính liền tóc sau đầu
+    expect(ria(24, false)).toBeGreaterThan(0);
+    expect(ria(24, true)).toBe(0);
+    expect(ria(65, false, "right")).toBe(5);
+    expect(ria(65, true, "right")).toBe(1);
+    expect(ria(16, true)).toBe(ria(16, false));
+    expect(ria(16, true)).toBeGreaterThan(5);
+  });
 
   it("dải buộc trán (hở đỉnh đầu), mũ chưa tải, hướng không có lớp `hat` và gói cũ thiếu `cat_toc`: tóc vẽ đủ", () => {
     const a = anchorsOf(size);
