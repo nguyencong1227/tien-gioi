@@ -191,6 +191,7 @@ import {
   menuMoiKhung,
   menuMoiCongPhap,
   menuMoiDaoThe,
+  menuMoiNhiemVu,
 } from "./panels-loader";
 import {
   INITIAL_FINAL_CHOICE_FLOW,
@@ -211,10 +212,12 @@ import { menuMoiOn } from "./menu-moi-flag";
 import type { CharPanelDeps } from "./panels/char-modal";
 import type { DaoTheDeps } from "./panels/dao-the-moi";
 import type { TuiDeps } from "./panels/tui-moi";
+import type { NhiemVuDeps } from "./panels/nhiem-vu-moi";
 import { avatarLayersOn } from "./gfx/avatar/avatar-flag";
 import { transitionMs, waitOrSkip } from "./gfx/scene-transition";
 import { getDisplay, onDisplayChange } from "./gfx/display";
 import { placeBreak } from "./hud-cung";
+import { datChoNhanDo } from "./nhan-do-cho";
 import { refuseButton } from "./cham-nut";
 import { bindHoldSlot, MAX_CHOICES } from "./giu-o";
 import { bindTapHold, renderQuestLabel, type DrawAim } from "./nhan-nhiem-vu";
@@ -278,7 +281,7 @@ import {
   shouldShowNewbieGuide,
   markNewbieGuideDismissed,
 } from "./a11y";
-import { $, buttonShown, fmt, hexColor, onPress, readPref, writePref } from "./ui-util";
+import { $, buttonShown, fmt, onPress, readPref, writePref } from "./ui-util";
 import { showMapCard } from "./art-image";
 import { NpcPortraitSlot } from "./npc-portrait";
 import { packs } from "./gfx/packs";
@@ -780,16 +783,10 @@ const slotNameEls: HTMLElement[] = [];
 const slotQtyEls: HTMLElement[] = [];
 const slotCdEls: HTMLElement[] = [];
 
-/** Áp biểu tượng vật phẩm (ảnh asset thật kèm màu nền dự phòng). */
+/** Áp biểu tượng vật phẩm. KHÔNG lót nền cùng màu món: hình chìm vào viên bi cùng màu (173 / 310 món, #3919); khung chung ở luật `.hinh-mon` của `style.css`. */
 function applyItemVisual(el: HTMLElement, def: ItemDef | undefined) {
-  if (!def) {
-    el.style.backgroundImage = "none";
-    el.style.backgroundColor = "transparent";
-    return;
-  }
-  const color = hexColor(def.color);
-  el.style.backgroundColor = color;
-  el.style.backgroundImage = `url("/assets/items/${def.id}.png"), radial-gradient(circle at 35% 30%, rgba(255,255,255,0.65), ${color} 70%)`;
+  el.classList.toggle("hinh-mon", !!def);
+  el.style.backgroundImage = def ? `url("/assets/items/${def.id}.png")` : "none";
 }
 
 function getCtx(): QuestCtx {
@@ -1263,6 +1260,7 @@ function showGainFeed(itemId: string, qty: number) {
   item.className = "gain-item";
   item.style.borderLeftColor = rarityStyle(def.rarity).color;
   applyRarityText(item, def.rarity);
+  item.dataset.bac = `${def.rarity}`;
 
   const icon = document.createElement("i");
   applyItemVisual(icon, def);
@@ -1270,7 +1268,7 @@ function showGainFeed(itemId: string, qty: number) {
   text.textContent = `+${qty} ${def.name}`;
   item.append(icon, text);
   feed.append(item);
-  while (feed.children.length > 6) feed.firstChild!.remove();
+  datChoNhanDo(document, feed);
   setTimeout(() => item.remove(), 2800);
 }
 
@@ -1292,7 +1290,7 @@ function showCoinGainFeed(amount: number) {
   text.textContent = `${isGain ? "+" : ""}${amount} ${CURRENCY_NAME}`;
   item.append(icon, text);
   feed.append(item);
-  while (feed.children.length > 6) feed.firstChild!.remove();
+  datChoNhanDo(document, feed);
   setTimeout(() => item.remove(), 2800);
 }
 
@@ -1676,6 +1674,23 @@ function showQuestReward(view: QuestRewardView, questId: string) {
 
 // ---------- Sổ nhiệm vụ (Quest Log Modal - Phím Q) ----------
 
+// Nhiệm vụ kiểu mới (`?menu=moi`): thẻ "Đang làm" ở chunk riêng `menu-moi-nhiem-vu` (thẻ "Đã hoàn thành" giữ danh sách cũ); cờ tắt thì KHÔNG bao giờ nạp
+const nhiemVuDeps: NhiemVuDeps = {
+  active: () => questLog.active,
+  ctx: () => getCtx(),
+  drawAim: () => callbacks?.drawQuestAim,
+  // "Dẫn đường": đặt nhiệm vụ làm mục tiêu theo dõi, hiện mũi tên (nhân vật KHÔNG tự đi, mục 152) và đóng bảng
+  track: (id) => {
+    trackingQuestId = id;
+    renderQuestTracker();
+    callbacks?.onTrackQuest?.(id);
+    ui.toggleQuestModal(false);
+  },
+  tracking: () => trackingQuestId,
+  applyItemVisual,
+};
+const nhiemVuMoiRunner = createPanelRunner(menuMoiNhiemVu, (m) => m.nhiemVuMoi.init(nhiemVuDeps));
+
 function renderQuestModal() {
   withFocusKept($("quest-modal"), renderQuestModalImpl);
 }
@@ -1684,6 +1699,15 @@ function renderQuestModalImpl() {
   $("quest-count").textContent = `${questLog.active.length} / 8 đang làm`;
   const container = $("quest-list");
   container.replaceChildren();
+  // kiểu mới: thẻ "Đang làm" do chunk `menu-moi-nhiem-vu` vẽ (danh sách cũ để trống và bị CSS ẩn); thẻ "Đã hoàn thành" và cờ tắt đi đường cũ bên dưới
+  if (menuMoiOn() && questTab === "active") {
+    nhiemVuMoiRunner.run((m) => m.nhiemVuMoi.render(), {
+      onFail: () =>
+        showToastLine({ text: "Chưa tải được sổ nhiệm vụ, hãy thử lại.", tone: "bad" }, 4000),
+    });
+    return;
+  }
+  nhiemVuMoiRunner.run((m) => m.nhiemVuMoi.hide(), { load: false });
 
   if (questTab === "active") {
     if (!questLog.active.length) {
@@ -1833,6 +1857,15 @@ const tuiDeps: TuiDeps = {
   select: (slot) => selectSlot(slot), // chunk Túi gọi sau khi bộ lọc ẩn ô đang chọn (không phải rê chuột)
 };
 const tuiMoiRunner = createPanelRunner(menuMoiDaoThe, (m) => m.tuiMoi.init(tuiDeps));
+// Menu kiểu mới (`?menu=moi`, điện thoại): nút ☰ mở tấm ô hình lớn ở chunk `menu-moi-dao-the` (bấm ô = bấm NÚT HUD THẬT); cờ tắt / máy tính thì ☰ mở hàng nút cũ
+const menuMoiSheetRunner = createPanelRunner(menuMoiDaoThe, (m) =>
+  m.menuMoi.init({
+    ...tuiDeps,
+    active: () => questLog.active,
+    ctx: () => getCtx(),
+    skillsBadge: () => panelTabBadges.skills ?? 0,
+  }),
+);
 
 function renderCharModal() {
   const onFail = () =>
@@ -3089,7 +3122,12 @@ export const ui = {
       $("btn-menu").setAttribute("aria-expanded", String(open));
       $("btn-menu").setAttribute("aria-label", open ? "Đóng menu" : "Mở menu");
     };
-    bindTap("btn-menu", () => setMenuOpen(!hudMenu.classList.contains("open")));
+    bindTap("btn-menu", () => {
+      const toggleOld = () => setMenuOpen(!hudMenu.classList.contains("open"));
+      if (!menuMoiOn() || document.documentElement.dataset.form !== "phone") return toggleOld();
+      // tấm mới: chunk chưa nạp được thì về hàng nút cũ (không để ☰ chết)
+      menuMoiSheetRunner.run((m) => m.menuMoi.toggle(), { onFail: toggleOld });
+    });
     $("hud-menu-items").addEventListener("click", () => setMenuOpen(false));
     document.addEventListener("pointerdown", (e) => {
       if (hudMenu.classList.contains("open") && !hudMenu.contains(e.target as Node))
@@ -3933,6 +3971,9 @@ export const ui = {
         return true;
       case "quest-modal":
         this.toggleQuestModal(false);
+        return true;
+      case "menu-moi":
+        menuMoiSheetRunner.run((m) => m.menuMoi.close(), { load: false });
         return true;
       case "skills-modal":
         this.toggleSkillsModal(false);

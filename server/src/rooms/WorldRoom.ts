@@ -88,6 +88,9 @@ import {
   type Gender,
   type JoinOptions,
   type UseItemMsg,
+  INV_LOCK_MSG,
+  type InvLockMsg,
+  sanitizeLocks,
   type PickupMsg,
   type DropItemMsg,
   type TalkMsg,
@@ -176,7 +179,7 @@ import {
 } from "../systems/monsters";
 import { applyStats, breakthrough, setMeditating } from "../systems/progression";
 import { chat } from "../systems/chat";
-import { sanitizeInventory, sendInv, useItem } from "../systems/inventory";
+import { sanitizeInventory, sendInv, setItemLock, useItem } from "../systems/inventory";
 import { dropItem, pickup, releaseLootOwner } from "../systems/loot";
 import { sanitizeQuests, sendQuests } from "../systems/quests";
 import { cast } from "../systems/cast";
@@ -655,6 +658,7 @@ export class WorldRoom extends Room<WorldState> {
     this.on(SKILL_MSG.slot, (sid, m) => skillSlot(w, sid, m));
     this.on<ChatMsg>("chat", (sid, m) => chat(w, sid, m?.text));
     this.on(GM_MSG.cmd, (sid, m) => void gmHandle(w, sid, m).catch((e) => console.error("gm", e)));
+    this.on<InvLockMsg>(INV_LOCK_MSG, (sid, m) => setItemLock(w, sid, m?.itemId, m?.locked));
     this.on<UseItemMsg>("useItem", (sid, m) => useItem(w, sid, m?.slot));
     this.on<PickupMsg>("pickup", (sid, m) => pickup(w, sid, m?.lootId));
     this.on<DropItemMsg>("dropItem", (sid, m) => dropItem(w, sid, m?.slot, m?.qty));
@@ -1073,6 +1077,7 @@ export class WorldRoom extends Room<WorldState> {
       lastHitAt: 0,
       deadAt: 0,
       inv: sanitizeInventory(save.inventory),
+      locked: sanitizeLocks(save.lockedItems),
       itemCd: new Map(),
       quests: sanitizeQuests(save.quests),
       skills: sanitizeSkillBook(save.skills, p.realm),
@@ -2067,6 +2072,7 @@ export class WorldRoom extends Room<WorldState> {
       y: undefined,
       ...pos,
       inventory: c.inv,
+      lockedItems: c.locked,
       quests: c.quests,
       skills: c.skills,
       equipment: equipmentOf(p),

@@ -114,6 +114,37 @@ describe("lề ô cho kiếm của gói v2 (#2987)", () => {
   }, 60_000);
 });
 
+describe("ghép có lề: tóc và mũ không thòng xuống dưới mặt đất (#3937)", () => {
+  /** Ghép riêng các lớp ô đầu của một khung: [số điểm trong khung gốc, số điểm trong lề dưới]. */
+  const dau = (images: Record<string, RawImage>, dir: string, anim: string, f: number) => {
+    const pad = AVATAR_V2_PAD;
+    const c = paddedCell(A.frame, pad);
+    const b = blank(c.w, c.h);
+    composeFrameInto(b, 0, 0, A, images, {}, dir as never, anim, f, pad);
+    const day = (pad.y + A.frame.h) * c.w * 4;
+    return [
+      opaque({ ...b, data: b.data.slice(0, day) }),
+      opaque({ ...b, data: b.data.slice(day) }),
+    ] as const;
+  };
+  it("mọi tóc, mũ ở mọi khung gục: lề dưới trống, tóc trong khung vẫn còn", () => {
+    const ten = fs.readdirSync(PACK).filter((f) => /^(hair|hat)-.*\.png$/.test(f));
+    expect(ten.length).toBeGreaterThan(100);
+    const lop = (f: string) =>
+      f.startsWith("hat") ? "hat" : f.includes("back") ? "hairBack" : "hairFront";
+    const thong: string[] = [];
+    for (const f of ten) {
+      const im = decodePNG(fs.readFileSync(path.join(PACK, f)));
+      for (let k = 0; k < rowFrameCount(A, "down", "die"); k++) {
+        const [tren, duoi] = dau({ [lop(f)]: im }, "down", "die", k);
+        if (duoi > 0) thong.push(`${f} khung ${k}: ${duoi}`);
+        if (f === "hair-1-back.png") expect(tren, `khung ${k}`).toBeGreaterThan(50);
+      }
+    }
+    expect(thong).toEqual([]);
+  }, 30_000);
+});
+
 describe("ghép có lề: không đổi gì ở phần thân", () => {
   it("vùng giữa ô có lề GIỐNG TỪNG BYTE ô không lề cho lớp thân (tâm ô trùng tâm khung nên độ lệch sprite không đổi), cả hướng phải lẫn trái", () => {
     const body = decodePNG(fs.readFileSync(path.join(PACK, "body-nam.png")));
