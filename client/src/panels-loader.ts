@@ -16,6 +16,7 @@ import type * as UiPanels from "./ui-panels";
 import type * as UiSectPanel from "./ui-sect-panel";
 import type * as MenuMoiKhung from "./menu-moi-khung";
 import type * as MenuMoiCongPhap from "./menu-moi-cong-phap";
+import type * as MenuMoiDaoThe from "./menu-moi-dao-the";
 import { schedulePrefetch, type PrefetchEnv } from "./game-modules";
 
 export interface PanelLoader<T> {
@@ -139,3 +140,9 @@ const menuMoiCongPhapLoader = createPanelLoader<typeof MenuMoiCongPhap>(
 );
 /** Chunk bảng Công pháp KIỂU MỚI (`menu-moi-cong-phap`, #3879): NẠP THEO NHU CẦU như `menuMoiKhung`, trần riêng ở `static.lazyOnDemand`. */
 export const menuMoiCongPhap: PanelLoader<typeof MenuMoiCongPhap> = menuMoiCongPhapLoader;
+
+const menuMoiDaoTheLoader = createPanelLoader<typeof MenuMoiDaoThe>(
+  () => import("./menu-moi-dao-the"),
+);
+/** Chunk bảng Đạo thể KIỂU MỚI (`menu-moi-dao-the`, #3880): NẠP THEO NHU CẦU như `menuMoiKhung`, trần riêng ở `static.lazyOnDemand`. */
+export const menuMoiDaoThe: PanelLoader<typeof MenuMoiDaoThe> = menuMoiDaoTheLoader;

@@ -290,6 +290,7 @@ import {
   skillOf,
   skillDamageMult,
   displayLook,
+  sanitizeGender,
   statusMask,
   statusOf,
   type SkillSlot,
@@ -1483,6 +1484,8 @@ export class WorldScene extends Phaser.Scene {
       onSkillsOpen: () => this.refreshSkillsPanel(),
       // Bảng Công pháp kiểu mới (`?menu=moi`, #3879): khung xem trước chiêu. `import()` PHẢI nằm ở đây (đầu `xem-truoc-chieu.ts` giải thích), chunk chỉ nạp lúc người chơi chọn xem một chiêu
       onSkillPreview: (host, skillId, level) => this.mountSkillPreview(host, skillId, level),
+      // Bảng Đạo thể kiểu mới (`?menu=moi`, #3880): hình nhân vật đang mặc. `import()` ở đây (cùng lý do), cả hai module nạp lười lúc người chơi mở bảng
+      onFigure: (host) => this.mountFigure(host),
       onDialogAction: (action) => {
         if (this.isReconnecting) return;
         if (action.kind === "accept") {
@@ -4774,6 +4777,38 @@ export class WorldScene extends Phaser.Scene {
         damage,
         reducedMotion: getQuality().reducedMotion,
       }),
+    );
+  }
+
+  /**
+   * Gắn hình nhân vật ĐANG MẶC vào `host` (bảng Đạo thể kiểu mới): cùng bộ ghép lớp và kho ảnh với game (`LookPreview` + `previewSource`). Trạng thái ở `host.dataset.hinh`
+   * (`loading` / `ready` / `missing`: thiếu gói hình thì CSS ẩn khung, ô trang bị vẫn dùng được). `setLook` gọi lại mỗi lần vẽ lại bảng nên rẻ (cùng ngoại hình thì bỏ qua).
+   */
+  private mountFigure(host: HTMLElement) {
+    if (!this.me()) return undefined;
+    return Promise.all([import("../look-preview"), import("../gfx/avatar/preview-source")]).then(
+      ([lp, ps]) => {
+        const canvas = document.createElement("canvas");
+        canvas.setAttribute("role", "img");
+        canvas.setAttribute("aria-label", "Nhân vật đang mặc");
+        host.append(canvas);
+        const preview = new lp.LookPreview(canvas, {
+          source: ps.previewSource(),
+          reducedMotion: () => getQuality().reducedMotion,
+          onStatus: (s) => (host.dataset.hinh = s),
+        });
+        preview.start(); // vòng vẽ chỉ chạy khi canvas hiện: bảng đóng thì không tốn khung nào
+        return {
+          setLook: (a: { look: unknown; gender: unknown; robe?: unknown; weapon?: unknown }) => {
+            const gender = sanitizeGender(a.gender);
+            preview.core.setLook(gender, displayLook(a.look, gender), a.robe, a.weapon);
+          },
+          destroy: () => {
+            preview.stop();
+            canvas.remove();
+          },
+        };
+      },
     );
   }
 

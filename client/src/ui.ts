@@ -189,6 +189,7 @@ import {
   uiPanelsLoader,
   menuMoiKhung,
   menuMoiCongPhap,
+  menuMoiDaoThe,
 } from "./panels-loader";
 import {
   INITIAL_FINAL_CHOICE_FLOW,
@@ -207,6 +208,7 @@ import type { SkillsPanelDeps } from "./panels/skills-modal";
 import type { PanelTabsDeps, TabId } from "./panels/panel-tabs";
 import { menuMoiOn } from "./menu-moi-flag";
 import type { CharPanelDeps } from "./panels/char-modal";
+import type { DaoTheDeps } from "./panels/dao-the-moi";
 import { avatarLayersOn } from "./gfx/avatar/avatar-flag";
 import { transitionMs, waitOrSkip } from "./gfx/scene-transition";
 import { getDisplay, onDisplayChange } from "./gfx/display";
@@ -422,6 +424,16 @@ export interface UiCallbacks {
     skillId: string,
     level: number,
   ) => Promise<{ destroy(): void }> | undefined;
+  /**
+   * Bảng Đạo thể KIỂU MỚI (`?menu=moi`): gắn hình nhân vật đang mặc vào `host`. Lời gọi `import()` lười nằm ở CẢNH (cùng lý do với `onSkillPreview`), bảng chỉ nhận hàm này. Trả `undefined` khi chưa dựng được;
+   * lời hứa trả tay cầm (`setLook` đổi ngoại hình, `destroy` dừng vòng vẽ), bị từ chối thì bảng chỉ ẩn khung hình.
+   */
+  onFigure?: (host: HTMLElement) =>
+    | Promise<{
+        setLook(look: { look: unknown; gender: unknown; robe?: unknown; weapon?: unknown }): void;
+        destroy(): void;
+      }>
+    | undefined;
 }
 
 // ---------- Trạng thái Client ----------
@@ -1759,11 +1771,25 @@ const charDeps: CharPanelDeps = {
 };
 const charRunner = createPanelRunner(uiPanelsLoader, (m) => m.char.init(charDeps));
 
+// Kiểu mới (`?menu=moi`): bảng Đạo thể ở chunk riêng `menu-moi-dao-the`. Bảng CŨ vẫn chạy `render()` (ẩn phần của nó bằng CSS) vì còn đổ dòng Thọ nguyên / Thần thức vào `#char-life` / `#char-thuc-hai`;
+// khi bật mặc định và xoá bảng cũ thì chuyển hai dòng đó sang bảng mới. Cờ tắt thì KHÔNG bao giờ nạp chunk mới.
+const daoTheDeps: DaoTheDeps = {
+  equip: () => currentEquip,
+  realm: () => currentRealm,
+  tier: () => currentTier,
+  name: () => currentName,
+  invSlots: () => invSlots,
+  callbacks: () => callbacks,
+  toast: (m) => ui.toast(m),
+  applyItemVisual,
+};
+const daoTheMoiRunner = createPanelRunner(menuMoiDaoThe, (m) => m.daoTheMoi.init(daoTheDeps));
+
 function renderCharModal() {
-  charRunner.run((m) => m.char.render(), {
-    onFail: () =>
-      showToastLine({ text: "Chưa tải được bảng Nhân vật, hãy thử lại.", tone: "bad" }, 4000),
-  });
+  const onFail = () =>
+    showToastLine({ text: "Chưa tải được bảng Nhân vật, hãy thử lại.", tone: "bad" }, 4000);
+  if (menuMoiOn()) daoTheMoiRunner.run((m) => m.daoTheMoi.render(), { onFail });
+  charRunner.run((m) => m.char.render(), { onFail });
 }
 
 // ---------- Giao diện Cửa hàng Lão Dược Sư (#100) ----------
@@ -3363,6 +3389,7 @@ export const ui = {
       showPanelTabs("char-modal");
     } else {
       modalStack.remove("char-modal");
+      daoTheMoiRunner.run((m) => m.daoTheMoi.reset(), { load: false }); // kiểu mới: bỏ ô đang chọn, dừng hình nhân vật
       returnFocus($("btn-char"));
     }
   },
