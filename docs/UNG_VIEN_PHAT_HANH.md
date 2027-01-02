@@ -66,7 +66,6 @@ Các số liệu được đo trực tiếp từ git (ghi kèm lệnh kiểm tra
    - **Cơ chế phục hồi vị trí lưu rơi vào ô vật cản (#1213, #1220):** Nếu vị trí lưu của nhân vật rơi vào ô bị chặn (ví dụ do chỉnh sửa địa hình bản đồ), máy chủ tự động đặt nhân vật vào vị trí di chuyển hợp lệ gần nhất trong bán kính an toàn thay vì kéo giật lùi về điểm sinh ngẫu nhiên trong khu an toàn / trấn của chính bản đồ đó.
 3. **Chỉ xuất hiện khi bật cờ tính năng (Bản chạy thật đang TẮT nên người chơi chưa thấy):**
    - **Cảnh báo túi đan trong hộp thoại Chặn đường (CHỈ KHI `AMBUSH=on`):** Hộp thoại có dòng nhắc dưới nút Chiến, chữ thật: *Túi không có đan hồi huyết: nên mang ít nhất 2.* (hoặc *Túi chỉ còn 1 đan hồi huyết: nên mang ít nhất 2.*), hiện cho MỌI mức (thường, tinh anh, cầm đầu) khi túi có dưới 2 đan hồi huyết; chỉ là lời nhắc, không khoá nút Chiến.
-   - **Khung ghi công tài nguyên riêng (CHỈ KHI CÓ GÓI):** Nằm trong mục "Giới thiệu và ghi công" của bảng Cài đặt (`client/src/private-credits.ts`), tự động ẩn khi máy chủ chưa cấu hình gói tài nguyên riêng.
 
 ---
 

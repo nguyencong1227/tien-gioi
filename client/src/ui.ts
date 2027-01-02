@@ -280,8 +280,6 @@ import {
 import { $, buttonShown, fmt, onPress, readPref, writePref } from "./ui-util";
 import { showMapCard } from "./art-image";
 import { NpcPortraitSlot } from "./npc-portrait";
-import { packs } from "./gfx/packs";
-import { renderPrivateCredits } from "./private-credits";
 import {
   BreakReadyWatcher,
   doingSitGuidance,
@@ -3192,13 +3190,6 @@ export const ui = {
     $("btn-settings").classList.toggle("active", settingsModalOpen);
     $("btn-settings").setAttribute("aria-expanded", String(settingsModalOpen));
     if (settingsModalOpen) {
-      // Ghi công gói riêng (mục 63): danh sách phản ánh gói đang dùng LÚC MỞ; không có gói thì khối ẩn
-      renderPrivateCredits(
-        $("set-credit-private"),
-        $("set-credit-private-list"),
-        packs().privateCredits(),
-        document,
-      );
       modalStack.push("settings-modal", $("btn-settings"));
       focusModal($("settings-modal"));
     } else {

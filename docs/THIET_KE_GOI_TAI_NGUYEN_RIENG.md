@@ -1,5 +1,7 @@
 # Thiết kế: gói tài nguyên KHÔNG được phân phối lại, chỉ để trên máy chủ (QUYET_DINH_M3 mục 63)
 
+> **02/01/2027 (#4016): phần CLIENT đã gỡ.** Từ mục 78 không nhận thêm đồ hoạ ngoài và bảng khoá rỗng từ mục 81, nên `private-art.ts`, `private-tileset.ts`, `private-npc.ts`, `private-credits.ts`, nhánh `private:*` trong `packs.ts` và `check-npc-wuxia.mjs` không còn. Máy chủ, hợp đồng `shared/` và công cụ đóng gói giữ nguyên. Muốn dùng lại thì lấy phần client từ lịch sử git. Các đoạn dưới tả client là bản trước khi gỡ.
+
 > Người dùng đồng ý 22/11/2026 ~00:25. Cho các gói miễn phí đẹp nhưng cấm phân phối lại (Cainos Pixel Art Top Down Basic, Tiny Swords, Cute Fantasy RPG bản free, Sunnyside bản free...): **không bao giờ vào repo GitHub**, chỉ nằm trên máy chủ; bản chạy thật gắn chỉ đọc; thiếu gói thì client tự dùng hình thay thế để CI vẫn xanh. Chia việc: **G** kiểm giấy phép + danh sách gói; **A** cơ chế gắn / phục vụ gói (tài liệu này); **B** chọn hình + client dùng gói / hình thay thế (`docs/HUONG_DO_HOA_MOI.md`). Làm SAU giai đoạn 1 Ninja Adventure (#1196 đã có tài liệu + ảnh mẫu, #1197 G tải gói về `/mnt/data`).
 
 ## 1. Ràng buộc (từ mục 63 và AGENTS.md)
