@@ -55,6 +55,12 @@ describe("WorldScene nối ngoại hình theo lớp (cờ ?avatar=lop)", () => {
     expect(scene).toContain("this.setAvatarShown(e, false);");
   });
 
+  it("giảm chuyển động: gục ở hình ghép vào thẳng khung cuối, như bản dựng sẵn (#4032)", () => {
+    expect(scene).toMatch(
+      /st === "die" && animReducedMotion\(\)\s*\? Math\.max\(0, n - 1\)\s*: carryStride\(/,
+    );
+  });
+
   it("đòn tới muộn (hàng hình vừa xong) vào đúng khung theo giờ đã trôi (#4032)", () => {
     expect(scene).toContain("const startFrame = actStartFrame(e.act, this.time.now, n);");
     expect(scene).toContain("e.act = { angle, from: now, until, fresh: true };");

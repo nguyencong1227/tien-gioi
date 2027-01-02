@@ -6314,7 +6314,11 @@ export class WorldScene extends Phaser.Scene {
           const startFrame = actStartFrame(e.act, this.time.now, n); // hàng tới muộn thì vào đúng nhịp đòn
           e.sprite.play({ key: f.anim.key, startFrame });
         } else if (e.sprite.anims.currentAnim?.key !== f.anim.key) {
-          const startFrame = carryStride(e.avatarState, st, e.sprite.anims.currentFrame?.index, n);
+          // giảm chuyển động: gục thì hiện thẳng tư thế nằm như bản dựng sẵn bên dưới, không đổ xuống từng khung
+          const startFrame =
+            st === "die" && animReducedMotion()
+              ? Math.max(0, n - 1)
+              : carryStride(e.avatarState, st, e.sprite.anims.currentFrame?.index, n);
           e.sprite.play({ key: f.anim.key, startFrame });
         }
         e.avatarState = st;
