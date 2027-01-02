@@ -311,7 +311,7 @@ const stubCache = new WeakMap<LayerImage, Map<number, Uint8Array | null>>();
 
 /**
  * Hàng bắt đầu vẽ của từng cột tóc khi mũ phủ đỉnh đầu (#3955). Quạt, lông chim cài tóc xoè rộng hơn mũ bị hàng cắt xén ngang, phần sót lại thành mẩu vụn lơ lửng cạnh mũ:
- * cột ngoài bề ngang đầu, đặc ở cả hai bên hàng cắt mà hết trong `STUB_ROWS` hàng thì bắt đầu SAU mẩu đó. `null` = mọi cột đều bắt đầu ở hàng cắt. Nhớ theo tờ hình.
+ * cột ngoài bề ngang đầu, đặc ở cả hai bên hàng cắt mà hết trong `STUB_ROWS` hàng thì bắt đầu SAU mẩu đó, kéo theo cột viền ngắn kề bên. `null` = mọi cột đều bắt đầu ở hàng cắt. Nhớ theo tờ hình.
  */
 function hairStarts(
   img: LayerImage,
@@ -328,14 +328,19 @@ function hairStarts(
   const solid = (x: number, y: number) =>
     y < T.h && sx + x < img.w && row * T.h + y < img.h && solidAt(img, sx + x, row * T.h + y);
   let out: Uint8Array | null = null;
-  for (let x = 0; x < T.w; x++) {
-    if (x >= T.cx - HEAD_HALF && x < T.cx + HEAD_HALF) continue;
-    if (!solid(x, cut - 1) || !solid(x, cut)) continue;
-    let y = cut + 1;
+  const trim = (x: number, edge: boolean) => {
+    if (x >= T.cx - HEAD_HALF && x < T.cx + HEAD_HALF) return;
+    if (solid(x, cut - 1) === edge || (out && out[x]! > cut)) return;
+    let y = cut;
+    if (edge) while (y - cut < STUB_ROWS && !solid(x, y)) y++;
+    if (!solid(x, y)) return;
     while (y - cut <= STUB_ROWS && solid(x, y)) y++;
-    if (y - cut > STUB_ROWS) continue;
-    (out ??= new Uint8Array(T.w).fill(cut))[x] = y;
-  }
+    if (y - cut <= STUB_ROWS) (out ??= new Uint8Array(T.w).fill(cut))[x] = y;
+  };
+  for (let x = 0; x < T.w; x++) trim(x, false);
+  // cột viền bắt đầu từ hàng cắt trở xuống: bỏ theo cột vừa bỏ ở kề bên, không thì thành nét lơ lửng
+  for (let x = 1; x < T.w; x++) if (out && out[x - 1]! > cut) trim(x, true);
+  for (let x = T.w - 2; x >= 0; x--) if (out && out[x + 1]! > cut) trim(x, true);
   m.set(key, out);
   return out;
 }

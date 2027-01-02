@@ -239,12 +239,21 @@ export function phuDinh(mu, T, cat) {
  * hết trong 5 hàng. Đuôi tóc, tóc mai dài hơn nên giữ. Phải khớp `hairStarts` ở `client/src/gfx/avatar/compose.ts`.
  */
 export function catTocDuoiMu(im, ox, cat) {
-  for (let x = 0; x < im.w; x++) {
-    if ((x >= ox - 6 && x < ox + 6) || !im.alpha(x, cat - 1) || !im.alpha(x, cat)) continue;
-    let y = cat + 1;
+  const bo = new Set();
+  // `vien`: cột viền bắt đầu từ hàng cắt trở xuống, chỉ bỏ khi kề một cột đã bỏ
+  const xet = (x, vien) => {
+    if (bo.has(x) || (x >= ox - 6 && x < ox + 6) || !im.alpha(x, cat - 1) !== vien) return;
+    let y = cat;
+    if (vien) while (y - cat < 5 && !im.alpha(x, y)) y++;
+    if (!im.alpha(x, y)) return;
     while (y - cat <= 5 && im.alpha(x, y)) y++;
-    if (y - cat <= 5) for (let i = cat; i < y; i++) im.set(x, i, 0, 0);
-  }
+    if (y - cat > 5) return;
+    for (let i = cat; i < y; i++) im.set(x, i, 0, 0);
+    bo.add(x);
+  };
+  for (let x = 0; x < im.w; x++) xet(x, false);
+  for (let x = 1; x < im.w; x++) if (bo.has(x - 1)) xet(x, true);
+  for (let x = im.w - 2; x >= 0; x--) if (bo.has(x + 1)) xet(x, true);
   im.data.fill(0, 0, cat * im.w * 4);
 }
 
