@@ -91,7 +91,7 @@ export function dauDich(cong = false, pha = 0): Net[] {
   if (cong) {
     // khung thoi hở bốn góc
     for (let i = 0; i < 4; i++)
-      vang.push(dat(quay([36, 7, 7, 36, 4, 33, 33, 4], (i * Math.PI) / 2)));
+      vang.push(dat(quay([34, 7, 7, 34, 4, 31, 31, 4], (i * Math.PI) / 2)));
     // hai vạch tiến về phía trên (vào cổng)
     for (const y of [3, 17])
       son.push(dat([0, y - 17 - day, 13, y - 3 - day, 13, y + 4 - day, 0, y - 10 - day, -13, y + 4 - day, -13, y - 3 - day])); // prettier-ignore
