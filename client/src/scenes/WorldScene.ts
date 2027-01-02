@@ -250,9 +250,12 @@ import {
   fitZoom,
   hudInsets,
   toCssPoint,
+  type HudBox,
   type Insets,
 } from "../gfx/scale";
 import { readHudBoxes } from "../hud-boxes";
+import { dimPanelsOver } from "../hud-mo";
+import { clearReach, coveredByHud, NAV_REACH } from "../nhan-nhiem-vu";
 import Phaser from "phaser";
 import type { Room } from "colyseus.js";
 import {
@@ -467,7 +470,14 @@ import {
 import { towerFallenDeathText } from "../tower";
 import { MOCK_SESSION_ID } from "../mock-map";
 import { respawnDeathText } from "../death-text";
-import { dropSourceIn, hopLabel, nextHop, questGoal, type NavHop } from "../quest-nav";
+import {
+  dropSourceIn,
+  hopLabel,
+  navLabelText,
+  nextHop,
+  questGoal,
+  type NavHop,
+} from "../quest-nav";
 import { npcMarkerStyle, type NpcMarkerKind } from "../npc-marker";
 import { clientCanChallenge } from "../duel";
 import { replayEarlyMessages } from "../early-messages";
@@ -518,6 +528,7 @@ import {
   cameraView,
   canvasPixelSize,
   drawDiamond,
+  drawTargetMark,
   drawDot,
   drawHaloText,
   drawMapBase,
@@ -549,6 +560,7 @@ import { FLY_LIFT_PX, FlightClient, predictStep } from "../flight-client";
 import { absorbJump, decayCorr } from "../move-smooth";
 import { IME_HINT_TEXT, ImeSniffer } from "../ime-hint";
 import { isTypingElement, isReducedMotion } from "../a11y";
+import { describeStep } from "../ui-quest-tracker";
 import { perfFrameMs, perfPercentile } from "../perf-frame";
 import {
   markMonAttack,
@@ -1480,9 +1492,8 @@ export class WorldScene extends Phaser.Scene {
           }
         }
       },
-      onTrackQuest: () => {
-        // Tracker được cập nhật tự động trong update()
-      },
+      onTrackQuest: (id) => this.showQuestNav(id),
+      drawQuestAim: (canvas, art) => this.drawQuestAim(canvas, art),
       onPartyLeave: () => !this.isReconnecting && this.room.send("partyLeave"),
       onPartyKick: (name) => !this.isReconnecting && this.room.send("partyKick", { name }),
       onPartyInvite: (name) => !this.isReconnecting && this.room.send("partyInvite", { name }),
@@ -3093,6 +3104,31 @@ export class WorldScene extends Phaser.Scene {
   private hudSize = "";
   private hudKey = "";
 
+  /** Hộp trên màn (CSS px) của mục tiêu đang nhắm, trùm đang thấy và vật phẩm sắp nhặt: bảng HUD nằm trên chúng sẽ mờ đi (mục 149.4). */
+  private aimedBoxes(): HudBox[] {
+    const cam = this.cameras.main;
+    const view = cam.worldView;
+    const out: HudBox[] = [];
+    const add = (x: number, y: number, r: number, up: number) => {
+      const at = (wx: number, wy: number) =>
+        toCssPoint((wx - view.x) * cam.zoom, (wy - view.y) * cam.zoom, this.scale.displayScale);
+      const a = at(x - r, y - up);
+      const b = at(x + r, y + r);
+      out.push({ left: a.x, top: a.y, right: b.x, bottom: b.y });
+    };
+    const aimed = this.lockedTargetId ? this.targetEntity(this.lockedTargetId) : undefined;
+    const addEntity = (e: Entity) => {
+      const r = MONSTER_BY_ID[e.monKind ?? ""]?.radius ?? 16;
+      add(e.root.x, e.root.y, r, Math.max(r, e.headR ?? 0));
+    };
+    if (aimed) addEntity(aimed);
+    for (const e of this.monsters.values())
+      if (e !== aimed && e.root.visible && MONSTER_BY_ID[e.monKind ?? ""]?.boss) addEntity(e);
+    const loot = this.nearestLootId ? this.loots.get(this.nearestLootId) : undefined;
+    if (loot) add(loot.root.x, loot.root.y, 12, 16);
+    return out;
+  }
+
   /** Đo hộp HUD 4 lần/giây (mở / thu bảng, hiện nút), rồi trượt lề về đích để camera không giật. */
   private stepHudPad(now: number, deltaMs: number): void {
     if (typeof document === "undefined") return;
@@ -3105,6 +3141,7 @@ export class WorldScene extends Phaser.Scene {
         this.hudKey = key;
         this.hudGoal = hudInsets(d.cssW, d.cssH, boxes);
       }
+      dimPanelsOver(document, this.aimedBoxes());
     }
     const k = this.hudSnap ? 1 : 1 - Math.exp(-8 * (deltaMs / 1000));
     this.hudSnap = false;
@@ -5734,6 +5771,68 @@ export class WorldScene extends Phaser.Scene {
     return null;
   }
 
+  /** Người chơi chạm "chỉ đường": mũi tên hiện ngay và nảy một nhịp; không có mũi tên thì nói vì sao. Nhân vật không tự đi (mục 152). */
+  private showQuestNav(questId: string | null) {
+    if (!questId) return;
+    this.syncQuestNav();
+    if (this.navArrow.visible) {
+      if (isReducedMotion()) return;
+      this.tweens.killTweensOf(this.navArrow);
+      this.navArrow.setScale(1);
+      this.tweens.add({ targets: this.navArrow, scale: 1.7, duration: 160, yoyo: true, repeat: 1 });
+      return;
+    }
+    const def = questDefAny(questId);
+    const prog = ui.getQuestLog().active.find((a) => a.id === questId);
+    if (!def || !prog) return;
+    const text = this.resolveQuestTarget(questId)
+      ? "Mục tiêu ở ngay gần đây"
+      : describeStep(def, prog, ui.getQuestContext()).text;
+    ui.toast({ text, tone: "info" });
+  }
+
+  /** Mũi tên cách người bao xa: 44 px, gần hơn khi chỗ đó nằm dưới nút / bảng (chỉ bố cục nút điện thoại mới sát người tới vậy). */
+  private navReach(angle: number): number {
+    if (!document.documentElement.classList.contains("hud-cung")) return NAV_REACH[0];
+    const cam = this.cameras.main;
+    const view = cam.worldView;
+    return clearReach(NAV_REACH, (reach) => {
+      const p = toCssPoint(
+        (this.predX + Math.cos(angle) * reach - view.x) * cam.zoom,
+        (this.predY - 8 + Math.sin(angle) * reach - view.y) * cam.zoom,
+        this.scale.displayScale,
+      );
+      return coveredByHud(document, p.x, p.y);
+    });
+  }
+
+  /** Hình mục tiêu cho nhãn Nhiệm vụ, lấy từ texture đang có (không tải thêm). */
+  private drawQuestAim(canvas: HTMLCanvasElement, art: { kind: string; id: string }): boolean {
+    const key =
+      art.kind === "npc"
+        ? npcTextureKey(art.id, (k) => this.textures.exists(k))
+        : `${art.kind}-${art.id}`;
+    const ctx = canvas.getContext("2d");
+    if (!ctx || !this.textures.exists(key)) return false;
+    const f = this.textures.getFrame(key);
+    const k = Math.min(canvas.width / f.cutWidth, canvas.height / f.cutHeight);
+    const w = f.cutWidth * k;
+    const h = f.cutHeight * k;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(
+      f.source.image as CanvasImageSource,
+      f.cutX,
+      f.cutY,
+      f.cutWidth,
+      f.cutHeight,
+      (canvas.width - w) / 2,
+      (canvas.height - h) / 2,
+      w,
+      h,
+    );
+    return true;
+  }
+
   private syncQuestNav() {
     const trackId = ui.getTrackingQuestId();
     if (!trackId) {
@@ -5757,23 +5856,21 @@ export class WorldScene extends Phaser.Scene {
     }
 
     const angle = Math.atan2(dy, dx);
+    const reach = this.navReach(angle);
     this.navArrow.setPosition(
-      this.predX + Math.cos(angle) * 44,
-      this.predY - 8 + Math.sin(angle) * 44,
+      this.predX + Math.cos(angle) * reach,
+      this.predY - 8 + Math.sin(angle) * reach,
     );
     this.navArrow.setRotation(angle);
     this.navArrow.setVisible(true);
-    if (target.hop) {
-      const text = hopLabel(target.hop);
-      if (text !== this.navLabelText) {
-        this.navLabel.setText(text);
-        this.navLabelText = text;
-      }
-      // Dưới mũi tên (phía trên là tên nhân vật, dễ chồng chữ)
-      this.navLabel.setPosition(this.navArrow.x, this.navArrow.y + 16).setVisible(true);
-    } else {
-      this.navLabel.setVisible(false);
+    // nhãn LUÔN có (mục 152.2): khoảng cách, thêm cổng phải qua khi đích ở bản đồ khác
+    const text = navLabelText(target.hop, dist);
+    if (text !== this.navLabelText) {
+      this.navLabel.setText(text);
+      this.navLabelText = text;
     }
+    // Dưới mũi tên (phía trên là tên nhân vật, dễ chồng chữ)
+    this.navLabel.setPosition(this.navArrow.x, this.navArrow.y + 16).setVisible(text !== "");
   }
 
   // ---------------- Bản đồ nhỏ & Bản đồ lớn ----------------
@@ -5957,13 +6054,14 @@ export class WorldScene extends Phaser.Scene {
     const avoid: { x: number; y: number; r: number }[] = [];
     const pins: { x: number; y: number; text: string }[] = [];
     let questTarget: { x: number; y: number } | null = null;
+    // đích Dẫn đường có dấu ở CẢ bản đồ nhỏ lẫn lớn (mục 152.2); ghim + nhãn chỉ ở bản đồ lớn
+    const trackId = ui.getTrackingQuestId();
+    const target = here && trackId ? this.resolveQuestTarget(trackId) : null;
+    if (target) questTarget = target;
     if (big) {
       if (here) avoid.push({ x: this.predX, y: this.predY, r: 10 * u });
       for (const pm of sameMapParty) avoid.push({ x: pm.x, y: pm.y, r: 8 * u });
-      const trackId = ui.getTrackingQuestId();
-      const target = here && trackId ? this.resolveQuestTarget(trackId) : null;
-      if (target) {
-        questTarget = target;
+      if (target && trackId) {
         // ghim đích nhiệm vụ: ở bản đồ KHÁC thì đích là cổng kế tiếp trên đường tới đó ("Qua <cổng>")
         const name = questDefAny(trackId)?.title ?? "Nhiệm vụ";
         pins.push({ x: target.x, y: target.y, text: target.hop ? hopLabel(target.hop) : name });
@@ -6035,6 +6133,16 @@ export class WorldScene extends Phaser.Scene {
         ctx.stroke();
         ctx.setLineDash([]);
       }
+    }
+    // Dấu đích Dẫn đường (mục 152.2), vẽ SAU cùng để không bị chấm người / quái đè: vòng + vạch ngắm, ở bản đồ nhỏ lẫn lớn
+    if (here && questTarget) {
+      drawTargetMark(
+        ctx,
+        v.ox + questTarget.x * v.scale,
+        v.oy + questTarget.y * v.scale,
+        (big ? 5 : 3.6) * u,
+        u,
+      );
     }
 
     // Chính mình: mũi tên theo hướng nhìn (chỉ trên bản đồ mình đứng)

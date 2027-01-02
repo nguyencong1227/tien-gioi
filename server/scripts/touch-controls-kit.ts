@@ -30,6 +30,8 @@ export interface TouchControl {
   hitInside: boolean;
   /** key của các điều khiển khác nằm trong điều khiển này (quan hệ chứa nhau) */
   contains: string[];
+  /** nút tròn (`border-radius` từ 50 %, rộng = cao): so với nút tròn khác theo hình tròn, góc hộp vuông giao nhau không phải là chồng */
+  round?: boolean;
   /** tâm điều khiển bị khung cuộn của tổ tiên cắt (người chơi vuốt cuộn tới được: không tính chồng lấn / chạm trượt / tràn khung) */
   clipped?: boolean;
 }
@@ -85,6 +87,7 @@ export const TOUCH_CONTROLS_SCRIPT = `(() => {
       l: b.left, t: b.top, r: b.right, b: b.bottom,
       hit,
       hitInside: !!hitEl && el.contains(hitEl),
+      round: Math.abs(b.width - b.height) < 1 && (parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0) * (getComputedStyle(el).borderTopLeftRadius.endsWith('%') ? b.width / 100 : 1) >= b.width / 2 - 1,
       contains: els.filter((o) => o !== el && el.contains(o)).map((o) => keys.get(o)),
       clipped: clippedByScroller(el, (b.left + b.right) / 2, (b.top + b.bottom) / 2),
     };
@@ -127,6 +130,12 @@ export function findTouchConflicts(
       const d = list[j];
       if (c.contains.includes(d.key) || d.contains.includes(c.key)) continue;
       if (allowed.has(`${c.key}|${d.key}`)) continue;
+      if (
+        c.round &&
+        d.round &&
+        Math.hypot(c.l + c.r - d.l - d.r, c.t + c.b - d.t - d.b) >= c.r - c.l + d.r - d.l
+      )
+        continue;
       const w = Math.min(c.r, d.r) - Math.max(c.l, d.l);
       const h = Math.min(c.b, d.b) - Math.max(c.t, d.t);
       if (w > 1 && h > 1)

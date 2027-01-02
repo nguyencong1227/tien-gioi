@@ -432,6 +432,8 @@ export const MAP_COLORS = {
   /** Tinh anh (M7.3 bước 6): thoi cam viền trắng, khác chấm đỏ của quái thường và chấm vàng của NPC */
   elite: "#ff8a2b",
   npc: "#ffd74a",
+  /** Dấu đích Dẫn đường (mục 152): vòng kép + bốn vạch ngắm, khác chấm đặc (người), thoi (tinh anh) và ghim NPC; màu vàng đậm viền tối để nổi trên mọi địa hình */
+  target: "#ffc02e",
   portal: "#a8ff78",
   waypoint: "#38bdf8",
   town: "#d94a4a",
@@ -816,6 +818,36 @@ export function drawTownZone(
     ctx.lineTo(ox + x1 * k, oy + y1 * k);
   }
   ctx.stroke();
+}
+
+/**
+ * Dấu ĐÍCH Dẫn đường (mục 152.2) trên bản đồ nhỏ và lớn: vòng tròn + bốn vạch ngắm, nét tối ngoài nét vàng trong (nổi trên nền sáng lẫn tối). Phân biệt bằng HÌNH DẠNG, không chỉ màu:
+ * chấm đặc là người / quái, thoi là tinh anh, còn đây là vòng rỗng có vạch. `r` = bán kính vòng (điểm ảnh canvas), `u` = điểm ảnh canvas mỗi điểm ảnh CSS. Hình tạm bằng mã, thay bằng hình của J (#3896) khi có.
+ */
+export function drawTargetMark(ctx: Canvas2D, x: number, y: number, r: number, u: number): void {
+  ctx.lineCap = "round";
+  for (const [w, col] of [
+    [3.2 * u, "rgba(29, 26, 22, 0.95)"],
+    [1.6 * u, MAP_COLORS.target],
+  ] as const) {
+    ctx.lineWidth = w;
+    ctx.strokeStyle = col;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.moveTo(x - r * 1.6, y);
+    ctx.lineTo(x - r * 0.55, y);
+    ctx.moveTo(x + r * 0.55, y);
+    ctx.lineTo(x + r * 1.6, y);
+    ctx.moveTo(x, y - r * 1.6);
+    ctx.lineTo(x, y - r * 0.55);
+    ctx.moveTo(x, y + r * 0.55);
+    ctx.lineTo(x, y + r * 1.6);
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.arc(x, y, Math.max(1, r * 0.28), 0, Math.PI * 2);
+  ctx.fillStyle = MAP_COLORS.target;
+  ctx.fill();
 }
 
 /** Hình thoi có viền (tinh anh trên bản đồ: nổi hơn chấm vuông của quái thường, không lẫn với chấm tròn của NPC / người chơi). `r` là nửa đường chéo. */
