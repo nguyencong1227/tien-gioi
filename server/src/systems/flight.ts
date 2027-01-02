@@ -12,6 +12,7 @@ import {
   TOWER_MSG,
   canLandAt,
   canTakeOffAt,
+  isFlyAsk,
   parseFlyRequest,
 } from "@tien-gioi/shared";
 import type { Player } from "../schema";
@@ -74,10 +75,16 @@ export function flightGate(w: World, sid: string, type: string): boolean {
 const say = (w: World, sid: string, text: string) => w.events.toast(sid, { text, tone: "bad" });
 
 export function onFly(w: World, sid: string, raw: unknown): void {
-  const req = parseFlyRequest(raw);
   const r = w.ready(sid);
-  if (!w.flight || !req || !r) return;
+  if (!w.flight || !r) return;
   const { p, c } = r;
+  if (isFlyAsk(raw)) {
+    // `ready` chỉ xét cờ và quyền GM (`gm`), KHÔNG xét cảnh giới: client tự so `Player.realm` nên đột phá xong là có nút ngay. Hỏi không tính là dùng tính năng
+    if (!w.flight.gmOnly || isGmAccount(w, c)) w.events.fly(sid, { kind: "ready" });
+    return;
+  }
+  const req = parseFlyRequest(raw);
+  if (!req) return;
   if (!req.on) return land(w, sid, p, c);
   if (!w.flight.gmOnly) return takeOff(w, sid, p, c);
   if (!isGmAccount(w, c)) return; // người thường: y như cờ tắt
@@ -95,18 +102,25 @@ function takeOff(w: World, sid: string, p: Player, c: PlayerCtrl): void {
   if (!canTakeOffAt(w.map, p.x, p.y, PLAYER_RADIUS)) return say(w, sid, "Chỗ này cấm ngự kiếm.");
   c.flyAt = w.now + FLY_TAKEOFF_MS;
   p.meditating = false;
+  w.events.fly(sid, { kind: "takeoff", ms: FLY_TAKEOFF_MS });
 }
 
 function land(w: World, sid: string, p: Player, c: PlayerCtrl): void {
   if (c.flyAt !== undefined) {
     c.flyAt = undefined; // huỷ khi đang vận
+    w.events.fly(sid, { kind: "cancel" });
     return;
   }
   if (!p.fly) return;
   if (!canLandAt(w.map, p.x, p.y, PLAYER_RADIUS)) return say(w, sid, "Chỗ này không đáp được.");
+  settle(w, sid, p, c);
+}
+
+function settle(w: World, sid: string, p: Player, c: PlayerCtrl): void {
   p.fly = false;
   c.flyLast = undefined;
   c.flyLandUntil = w.now + FLY_LAND_MS;
+  w.events.fly(sid, { kind: "land", ms: FLY_LAND_MS });
 }
 
 /** Đòn vùng của trùm đánh rớt: đáp tại chỗ; chỗ đó không đáp được thì về điểm đáp cuối (không nhích tới trước). */
@@ -118,9 +132,7 @@ export function knockDown(w: World, sid: string, p: Player): void {
     p.y = c.flyLast.y;
     syncPublicPos(p);
   }
-  p.fly = false;
-  c.flyLast = undefined;
-  c.flyLandUntil = w.now + FLY_LAND_MS;
+  settle(w, sid, p, c);
 }
 
 /** Mỗi tick, TRƯỚC khi áp input: kết thúc vận cất cánh / khựng đáp. Bị đánh hoặc choáng lúc đang vận thì huỷ. */
@@ -129,6 +141,7 @@ export function tickFlight(w: World, sid: string, p: Player, c: PlayerCtrl): voi
   if (c.flyAt === undefined) return;
   if (c.stunned || c.lastHitAt >= c.flyAt - FLY_TAKEOFF_MS) {
     c.flyAt = undefined;
+    w.events.fly(sid, { kind: "cancel" });
     return say(w, sid, "Vận kiếm bị cắt ngang.");
   }
   if (w.now < c.flyAt) return;

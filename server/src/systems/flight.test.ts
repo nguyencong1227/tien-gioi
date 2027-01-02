@@ -398,3 +398,57 @@ describe("đòn vùng của trùm và đảo bay", () => {
     expect(safeSpot(map, x, y).moved).toBeDefined();
   });
 });
+
+describe("tin báo chủ", () => {
+  const ask = (w: Parameters<typeof onFly>[0]) => onFly(w, "a", { ask: true });
+
+  it("hỏi quyền: cờ tắt im; cờ bật trả `ready`; cờ `gm` chỉ trả cho GM", () => {
+    const { w, c, flies } = setup();
+    w.flight = undefined;
+    ask(w);
+    expect(flies).toEqual([]);
+    w.flight = { gmOnly: true };
+    ask(w);
+    expect(flies).toEqual([]);
+    w.flight = {};
+    ask(w);
+    expect(flies.map((f) => f.msg)).toEqual([{ kind: "ready" }]);
+    expect(c.flyAt).toBeUndefined(); // hỏi không phải lệnh cất cánh
+  });
+
+  it("cất, huỷ, bị cắt ngang, đáp, đánh rớt đều báo để client đoán trước đứng yên", () => {
+    const { w, p, c, flies, wait } = setup();
+    const got = () => flies.splice(0).map((f) => f.msg);
+    onFly(w, "a", { on: true });
+    expect(got()).toEqual([{ kind: "takeoff", ms: FLY_TAKEOFF_MS }]);
+    onFly(w, "a", { on: false });
+    expect(got()).toEqual([{ kind: "cancel" }]);
+    onFly(w, "a", { on: true });
+    got();
+    c.stunned = true;
+    wait(100);
+    expect(got()).toEqual([{ kind: "cancel" }]);
+    c.stunned = false;
+    onFly(w, "a", { on: true });
+    wait(FLY_TAKEOFF_MS);
+    got();
+    onFly(w, "a", { on: false });
+    expect(got()).toEqual([{ kind: "land", ms: FLY_LAND_MS }]);
+    p.fly = true;
+    knockDown(w, "a", p);
+    expect(got()).toEqual([{ kind: "land", ms: FLY_LAND_MS }]);
+  });
+
+  it("knockDown: GM bất tử không rớt; về điểm đáp cuối thì người khác thấy ngay", () => {
+    const { w, p, c, fly } = setup();
+    fly();
+    c.gmGod = true;
+    knockDown(w, "a", p);
+    expect(p.fly).toBe(true);
+    c.gmGod = false;
+    const last = { ...c.flyLast! };
+    p.x = -100;
+    knockDown(w, "a", p);
+    expect([p.px, p.py]).toEqual([Math.round(last.x), Math.round(last.y)]);
+  });
+});
