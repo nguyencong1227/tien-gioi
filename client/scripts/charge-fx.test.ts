@@ -28,7 +28,7 @@ import {
   MELEE_SHEETS,
   partBytes,
 } from "../src/gfx/mon-fx/mon-fx-art";
-import { HE_LAO, toLao } from "./vat-the/dong-goi-don-quai.mjs";
+import { catTap, HE_LAO, toLao } from "./vat-the/dong-goi-don-quai.mjs";
 import { LAO_HO, thanLao, xepLaoHo } from "./vat-the/lao-ho-loai.mjs";
 import { LAO_MANH, LAO_THAP, MAU_DON, xepLao } from "./vat-the/don-quai-2.mjs";
 
@@ -147,7 +147,8 @@ it("loài có hình lao: đúng quái THƯỜNG mà máy chủ cho lao, mỗi lo
   expect([chargeStyle("constructor"), chargeStyle(undefined), chargeMain("tho")]).toEqual([undefined, undefined, null]); // prettier-ignore
   expect(CHARGE_REACH).toBe(CHARGE_WIDTH / 2 + PLAYER_RADIUS);
   const tap = (MAU_DON as Record<string, any>)["VQ-09"].phan[1];
-  expect(BITE_ART).toMatchObject({ w: tap.w, h: tap.h, ax: tap.neo[0], ay: tap.neo[1], count: tap.khung, ms: tap.ms }); // prettier-ignore
+  const o = catTap();
+  expect(BITE_ART).toMatchObject({ w: o.w, h: o.h, ax: o.neo[0], ay: o.neo[1], count: tap.khung, ms: tap.ms }); // prettier-ignore
   expect(BITE_ART_LOW.pick).toEqual(tap.thap);
 });
 
