@@ -138,8 +138,9 @@ export function isTypingElement(el?: Element | null): boolean {
  * Lấy danh sách các phần tử có thể nhận focus bên trong một container
  */
 export function getFocusableElements(container: HTMLElement): HTMLElement[] {
+  // `a[href]`, KHÔNG `[href]` trần: `<image href>` / `<use href>` trong biểu tượng SVG cũng khớp mà không nhận focus được, mũi tên và bẫy Tab chọn trúng là đứng yên (#3891)
   const selector =
-    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    'button:not([disabled]), a[href], area[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
   return Array.from(container.querySelectorAll<HTMLElement>(selector)).filter((el) => {
     if (el.hidden) return false;
     // Kiểm tra hiển thị: không dùng offsetParent vì phần tử position: fixed có offsetParent === null
