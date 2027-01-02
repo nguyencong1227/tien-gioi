@@ -25,6 +25,7 @@ export const COSMETIC_SLOTS = [
   "cloak",
   "accessory",
   "weaponSkin",
+  "mount",
 ] as const;
 
 export type CosmeticSlot = (typeof COSMETIC_SLOTS)[number];
@@ -40,6 +41,7 @@ export const COSMETIC_SLOT_NAMES: Record<CosmeticSlot, string> = {
   cloak: "Áo choàng",
   accessory: "Phụ kiện",
   weaponSkin: "Ngoại hình vũ khí",
+  mount: "Vật ngự",
 };
 
 /** Dùng cho giới nào: `chung` = cả hai (lớp ĐẦU và vũ khí dùng chung hai thân, lớp THÂN vẽ riêng mỗi giới). */
@@ -66,6 +68,17 @@ export type CosmeticSource =
 
 export type CosmeticSourceKind = CosmeticSource["kind"];
 
+/** Dáng của người trên vật ngự (ô `mount`, mục 147): đứng / ngồi trên pháp khí, cưỡi linh thú. */
+export const RIDE_POSES = ["dung", "ngoi", "cuoi"] as const;
+export type RidePose = (typeof RIDE_POSES)[number];
+
+/** Riêng ô `mount`. Chỉ là hình thức: mọi vật bay cùng tốc độ, cùng luật (`flight.ts` không đọc). */
+export interface CosmeticRide {
+  pose: RidePose;
+  /** Chỉ số cảnh giới tối thiểu để vật được VẼ (`mountOf`); thiếu = đủ bay là vẽ. */
+  minRealm?: number;
+}
+
 export interface CosmeticDef {
   /** Khoá bền, `COSMETIC_ID_RE`. */
   id: string;
@@ -78,6 +91,8 @@ export interface CosmeticDef {
   desc: string;
   for: CosmeticFor;
   source: CosmeticSource;
+  /** Bắt buộc ở ô `mount`, cấm ở ô khác (`cosmeticViolations`). */
+  ride?: CosmeticRide;
   /** Đã gỡ khỏi danh mục: KHÔNG ai nhận thêm, người đang đeo vẫn thấy (mã không bao giờ dùng lại). */
   retired?: boolean;
 }
