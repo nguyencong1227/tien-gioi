@@ -83,7 +83,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:khac-nguon": 27, // 01/01 trung vị 3 lượt 9-shard: 40 -> 27 (26,9 s)
   "e2e:net-shield": 26,
   "e2e:tai-khoan": 11, // đo CI trung vị 08/12 (26 -> 11; trung vị CI 10.8 s (3 lượt))
-  "e2e:skill-bar": 30, // 18/12 trung vị 5 lượt nightly: 43 -> 30 (29,7 s)
+  "e2e:skill-bar": 61, // 02/01/2027 một lượt CI 60,8 s sau khi thêm ca hỏi gắn ô (#3884); trước đó 30
   "e2e:bi-canh": 14, // đo CI trung vị 08/12 (24 -> 14; trung vị CI 13.8 s (3 lượt))
   "e2e:limbo-engrave": 38, // đo CI trung vị 08/12 (24 -> 38; trung vị CI 37.2 s (3 lượt))
   "e2e:map-zoom": 23,
