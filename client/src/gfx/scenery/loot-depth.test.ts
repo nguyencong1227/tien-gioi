@@ -46,6 +46,18 @@ describe("LootDepth: đồ rơi sau vật cảnh (#2777)", () => {
     expect(new LootDepth([{ ...quay[0]!, baseY: 199 }]).nhan(100, 200, 40)).toBe(200);
     expect(new LootDepth([{ ...quay[0]!, h: 32 }]).nhan(100, 200, 40)).toBe(200);
   });
+  it("tên của mình (#3989): khung riêng, theo thân mỗi khung SAU khi quái đã nâng độ sâu, mất cùng thân", () => {
+    const s = readFileSync(new URL("../../scenes/WorldScene.ts", import.meta.url), "utf8");
+    expect(s).toMatch(
+      /if \(isMe\) \{\s*this\.cameras\.main\.startFollow\([^;]*;\s*this\.tachNhanMinh\(e\);/,
+    );
+    expect(s).toMatch(/e\.root\.once\("destroy", \(\) => nhan\.destroy\(\)\)/);
+    expect(s).toMatch(/this\.syncMonsters\(k\);\s*this\.xepNhanMinh\(\);/);
+    expect(s).toMatch(/this\.lootDepth\?\.nhan\(x, y, e\.label!\.width \/ 2\)/);
+    expect(s).toMatch(
+      /e\.nhan\.setPosition\(x, y\)\.setAlpha\(alpha\)\.setDepth\(Math\.max\(depth, tren\)\)/,
+    );
+  });
   it("`phu`: vùng bán kính r có chạm hộp cây không, đúng ở cả bốn mép", () => {
     const d = new LootDepth([cay(100, 270)]); // hộp: x 68..132, y 206..270
     for (const [x, y, co] of [

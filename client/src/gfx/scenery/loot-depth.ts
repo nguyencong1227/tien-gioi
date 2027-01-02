@@ -91,7 +91,7 @@ export class LootDepth {
     return this.tren(y, x - nuaRong, y - cao, x + nuaRong, y + DUOI_QUAI);
   }
 
-  /** Độ sâu cho nhãn (tên, chức danh, dấu nhiệm vụ) của NPC đứng ở (`x`, `y`), rộng `2 * nuaRong`: `y` như thường, hoặc trên vật che chạm vào nhãn (#3363). */
+  /** Độ sâu cho nhãn (tên, chức danh, dấu nhiệm vụ) của NPC, hoặc tên của nhân vật mình, đứng ở (`x`, `y`), rộng `2 * nuaRong`: `y` như thường, hoặc trên vật che chạm vào nhãn (#3363). */
   nhan(x: number, y: number, nuaRong: number): number {
     return this.tren(y, x - nuaRong, y - NHAN_TREN, x + nuaRong, y - NHAN_DUOI);
   }

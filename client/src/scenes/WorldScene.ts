@@ -644,6 +644,8 @@ interface Entity {
   /** Xác quái đang chơi hoạt ảnh gục: các tween giữ `root` sống thêm một lúc (xem `trackDying`). */
   dyingTweens?: Phaser.Tweens.Tween[];
   label?: Phaser.GameObjects.Text;
+  /** Khung riêng của tên, chỉ nhân vật của mình (`tachNhanMinh`). */
+  nhan?: Phaser.GameObjects.Container;
   aura?: Phaser.GameObjects.Ellipse;
   talismanRing?: Phaser.GameObjects.Arc;
   weaponVisual?: Phaser.GameObjects.Graphics;
@@ -5344,6 +5346,7 @@ export class WorldScene extends Phaser.Scene {
       this.thuChan,
     );
     this.syncMonsters(k);
+    this.xepNhanMinh();
     this.stepOcclusion(deltaMs);
     this.stepScenery();
     this.stepTilePool();
@@ -6689,7 +6692,10 @@ export class WorldScene extends Phaser.Scene {
       if (!e) {
         e = this.makeEntity(who, posX, posY, true);
         e.pid = id;
-        if (isMe) this.cameras.main.startFollow(e.root, true, 0.2, 0.2);
+        if (isMe) {
+          this.cameras.main.startFollow(e.root, true, 0.2, 0.2);
+          this.tachNhanMinh(e);
+        }
         this.players.set(id, e);
       }
       if (isMe) {
@@ -6937,6 +6943,23 @@ export class WorldScene extends Phaser.Scene {
       e.sprite.displayHeight / 2,
     );
     if (z !== me.depth) me.setDepth(z);
+  }
+
+  /** Tên của mình ra khung riêng để nổi lên trên cây, nhà chạm vào chữ (#3989): cây chếch phía trước che tên mà không che thân nên không mờ. Khung mất cùng `root`. */
+  private tachNhanMinh(e: Entity): void {
+    e.root.remove(e.label!);
+    const nhan = this.add.container(e.root.x, e.root.y, [e.label!]);
+    e.nhan = nhan;
+    e.root.once("destroy", () => nhan.destroy());
+  }
+
+  /** Mỗi khung, sau khi thân mình đã có chỗ đứng và độ sâu cuối. */
+  private xepNhanMinh(): void {
+    const e = this.players.get(this.sid);
+    if (!e?.nhan) return;
+    const { x, y, alpha, depth } = e.root;
+    const tren = this.lootDepth?.nhan(x, y, e.label!.width / 2) ?? y;
+    e.nhan.setPosition(x, y).setAlpha(alpha).setDepth(Math.max(depth, tren));
   }
 
   private syncMonsters(k: number) {
