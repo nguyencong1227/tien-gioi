@@ -20,24 +20,24 @@
     "full": 760072
   },
   "uy_van": {
-    "low": 315832,
-    "full": 728584
+    "low": 408128,
+    "full": 926992
   },
   "trieu_khu": {
-    "low": 211884,
-    "full": 484516
+    "low": 230688,
+    "full": 503320
   },
   "u_hon_dien": {
     "low": 78440,
     "full": 175224
   },
   "kiem_trach": {
-    "low": 302576,
-    "full": 652112
+    "low": 303056,
+    "full": 652592
   },
   "thien_mon_ha": {
-    "low": 453388,
-    "full": 1029828
+    "low": 453628,
+    "full": 1030068
   },
   "ho_lam_hai": {
     "low": 209896,
@@ -56,12 +56,12 @@
     "full": 177472
   },
   "linh_vien_son": {
-    "low": 397440,
-    "full": 1018944
+    "low": 424624,
+    "full": 1046128
   },
   "han_giao_linh": {
-    "low": 355052,
-    "full": 764844
+    "low": 381880,
+    "full": 866168
   },
   "bi_canh_linh_hu": {
     "low": 244952,
@@ -88,24 +88,24 @@
     "full": 509576
   },
   "arena_uy_van": {
-    "low": 225272,
-    "full": 484552
+    "low": 225512,
+    "full": 484792
   },
   "arena_trieu_khu": {
-    "low": 244824,
-    "full": 556664
+    "low": 263628,
+    "full": 575468
   },
   "arena_u_hon_dien": {
     "low": 157672,
     "full": 352696
   },
   "arena_kiem_trach": {
-    "low": 217016,
-    "full": 456040
+    "low": 295232,
+    "full": 609648
   },
   "arena_thien_mon_ha": {
-    "low": 225272,
-    "full": 484552
+    "low": 225512,
+    "full": 484792
   },
   "arena_ho_lam_hai": {
     "low": 245224,
@@ -124,8 +124,8 @@
     "full": 290880
   },
   "arena_linh_vien_son": {
-    "low": 276736,
-    "full": 688128
+    "low": 289840,
+    "full": 701232
   },
   "han_mai_lu": {
     "low": 106496,

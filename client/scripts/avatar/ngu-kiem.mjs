@@ -1,8 +1,8 @@
-// NGỰ KIẾM (QUYET_DINH_M3 mục 138.6, thẻ NV-30 .. NV-36, CHỜ DUYỆT, chưa nối vào game): đứng trên phi kiếm, có cất cánh và đáp xuống, đủ năm hướng vẽ (ba hướng trái là gương).
+// NGỰ KIẾM (QUYET_DINH_M3 mục 138.6, thẻ NV-30 .. NV-36, đã duyệt bản U ở mục 144): đứng trên phi kiếm, có cất cánh và đáp xuống, đủ năm hướng vẽ (ba hướng trái là gương).
 // Thân, áo, tóc dùng đúng khung 40x52 và các lớp đang có; PHI KIẾM là một hình riêng nằm dưới chân, nên đổi trang phục hay đổi kiếm không phải vẽ lại nhau.
-// Tệp này KHÔNG có trong `DONG_TAC` của `dong-tac.mjs`: bộ sinh gói không đụng tới khi chưa duyệt.
-import { chanToi, nacToc } from "./dong-tac.mjs";
+// Trong gói v2 là nhóm tờ `ngu_kiem` (`NHOM` ở `goi-v2.mjs`), tên động tác thêm đầu `ngu_`. Tờ cho mọi món và chỗ phát ở client chưa có.
 import { laCheo } from "./goc-cheo.mjs";
+import { chanToi, nacToc } from "./khop.mjs";
 import { Layer, lerp, RAMP } from "./layers.mjs";
 import { pose } from "./rig.mjs";
 
