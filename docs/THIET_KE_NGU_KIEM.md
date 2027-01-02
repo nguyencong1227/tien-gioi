@@ -1,6 +1,6 @@
 # Thiết kế ngự kiếm và bản đồ lớn (bản nháp)
 
-> QUYET_DINH_M3 mục 138. Dev K viết, A review, người dùng chốt. **Chưa viết mã.** Mục 140: người dùng đã đồng ý luật bay (138.2) và cỡ bản đồ (138.3); A LGTM thì K viết lát đầu sau cờ `NGU_KIEM` (mặc định tắt). Xếp sau `THIET_KE_NHIEU_GIOI.md` (PR #3682). Mọi con số là đề xuất, trừ chỗ ghi "đo".
+> QUYET_DINH_M3 mục 138. Dev K viết, A review, người dùng chốt. Lúc viết mục 1-9 chưa có mã (luật bay đã merge sau đó, #3742). Mục 140: người dùng đã đồng ý luật bay (138.2) và cỡ bản đồ (138.3); A LGTM thì K viết lát đầu sau cờ `NGU_KIEM` (mặc định tắt). Xếp sau `THIET_KE_NHIEU_GIOI.md` (PR #3682). Mọi con số là đề xuất, trừ chỗ ghi "đo".
 
 ## 1. Hiện trạng
 
@@ -98,3 +98,80 @@ Chỗ sẽ đau khi bản đồ to (ước tính, **chưa đo**):
 3. Chặn đường khi bay: **(a)** tính nửa quãng, bị chặn thì đáp (đề xuất); **(b)** bay là né được hoàn toàn?
 4. Cỡ 288x252 và 384x336 ổn chứ, hay muốn làm bản đồ thử rồi bay thử trước khi chốt? Đề xuất: bay thử trước.
 5. Đảo chỉ bay mới tới nên có gì: kho báu / kỳ ngộ riêng (đề xuất), hay cả bãi quái và trùm?
+
+## 10. Ngự vật (QUYET_DINH_M3 mục 147, 148)
+
+Chọn được vật để ngự; phi kiếm là mặc định. Chốt rồi: danh sách đợt đầu (148.1), mọi vật **cùng tốc độ, cùng luật bay**, không cộng sức, không lợi thế PK, Nguyên Anh có sẵn phi kiếm, phi chu làm sau cùng. Còn lại trong mục này là đề xuất.
+
+### 10.1 Dữ liệu: dùng lại tủ ngoại trang
+
+Vật ngự chỉ là hình thức, đúng định nghĩa ngoại trang (mục 81), nên thêm một ô `mount` ("Vật ngự") vào `COSMETIC_SLOTS` thay vì dựng kho mới.
+
+| Việc | Cách làm | Đã có sẵn |
+| --- | --- | --- |
+| Một vật = một dòng | `CosmeticDef` ở ô `mount`, thêm trường `ride: { pose, minRealm? }`; `pose` là `dung` / `ngoi` / `cuoi` | `id` bền, `code` không dùng lại |
+| Phi kiếm | mã `0`, không cần dòng nào; hồ sơ cũ đọc ra `0` | luật "0 = trống" |
+| Đang chọn vật nào | thêm `mount` vào CUỐI `LOOK_KEYS`; người khác thấy qua `Player.look` | không thêm trường state; chỉ tốn thêm khoảng 2 byte mỗi lần chuỗi được gửi |
+| Đổi vật | `lookSet` (tủ đồ, miễn phí); Thợ Tóc không đụng ô này | kiểm sở hữu ở máy chủ |
+| Sở hữu | `Soul.wardrobe` | giữ qua luân hồi |
+| Cấp | cổng `grantCosmetic`; nguồn thành tựu tự cấp bù | `/gm cosmetic` |
+
+Hàm chung `mountOf(look, realm)` trong `shared/` trả vật cần VẼ: mã lạ, vật đã gỡ khỏi bảng hoặc cảnh giới chưa đủ `minRealm` thì trả phi kiếm. Chỉ ảnh hưởng hình, nên máy chủ bay (`flight.ts`) không đọc ô này.
+
+Thêm vật mới: một dòng `COSMETICS` + một bộ hình theo `id`. Client chỉ nạp hình của vật đang thấy trên màn hình; chưa có hình thì vẽ phi kiếm. Chỉ thêm dòng khi hình đã được duyệt, để không ai nhận một vật vô hình. `PROTOCOL_VERSION` không đổi: client cũ bỏ phần thừa của chuỗi ngoại hình.
+
+### 10.2 Cách kiếm (đề xuất)
+
+Đợt đầu chỉ dùng nguồn thành tựu, vì đã chạy sẵn, và người đã đạt từ trước được cấp ngay. Id là thành tựu đang có trong `ACHIEVEMENTS`.
+
+| Vật | Dáng | Thành tựu | Ý |
+| --- | --- | --- | --- |
+| Hồ lô | đứng | `dan_10` (mười lò đan) | luyện đan |
+| Quạt ba tiêu | đứng | `phu_10` (mười lá phù) | vẽ phù |
+| Cự bút | đứng | `phu_50` | vẽ phù bậc cao |
+| Lá ngọc | đứng | `den_am_suong` | đi xa |
+| Ô giấy | đứng | `den_han_van` | đi xa |
+| Đài sen | ngồi | `kiep_3` | luân hồi |
+| Cổ cầm | ngồi | `trum_han_1` | trùm |
+| Cuộn tranh | ngồi | `thap_20` | tháp |
+| Mây lành | ngồi | `sk_trum_5` | trùm thế giới |
+| Bạch hạc | cưỡi | `trum_mang_5` | trùm |
+| Hổ có cánh | cưỡi | `trum_yeu_1` | trùm |
+| Giao long | cưỡi | `trum_giao_5`, `minRealm` Hóa Thần | trùm, cảnh giới cao |
+
+Nguồn **kỳ ngộ** và chế tạo thẳng ra vật (mục 147.3) cần thêm đường cấp riêng: làm lát sau, khi đó đổi nguồn của một hai vật ở bảng trên (đổi nguồn không thu hồi vật đã có). Bán bằng tiền nạp: chưa làm, hỏi người dùng khi trình thiết kế nạp tiền.
+
+### 10.3 Lưu qua luân hồi
+
+- Sở hữu nằm ở linh hồn: đầu thai vẫn còn.
+- Vật đang chọn nằm ở hồ sơ nhân vật như phần còn lại của ngoại hình: kiếp mới về phi kiếm, chọn lại ở tủ đồ. Kiếp mới còn phải tu tới Nguyên Anh mới bay được nên không mất gì.
+
+### 10.4 Cờ `NGU_KIEM`
+
+- Cờ tắt: không cấp vật ngự nào (kể cả cấp bù), tủ đồ không hiện ô này. Bật cờ sau thì lần vào game kế tiếp cấp bù đủ.
+- Cờ `gm`: chỉ tài khoản GM được cấp.
+
+### 10.5 Phi chu (chỉ thiết kế, làm sau cùng)
+
+Phi chu không phải ngoại trang: nó chở người khác nên cần trạng thái và luật riêng.
+
+| Việc | Đề xuất |
+| --- | --- |
+| Ai lái | chủ thuyền (người cất), đủ Nguyên Anh; người khác chỉ ngồi, không điều khiển |
+| Ai lên được | đồng đội trong tầm NPC, đang đứng đất, không giao chiến, bấm "Lên thuyền"; tối đa bằng cỡ đội |
+| Người dưới Nguyên Anh | được đi nhờ tới chỗ đáp được nối với trấn; không xuống được đảo bay |
+| Trong khi ngồi | như đang bay: không đánh, không nhặt, không bị quái thường đụng |
+| Xuống | bấm "Xuống" khi thuyền ở chỗ đáp được |
+| Chủ rớt mạng, thoát, qua cổng | thuyền về điểm đáp cuối, mọi người xuống tại đó |
+| Khách rớt mạng | lưu điểm đáp cuối của thuyền, không lưu giữa biển |
+| Đòn vùng trùm trúng thuyền | cả thuyền đáp; chỗ không đáp được thì về điểm đáp cuối |
+
+Hình dùng phi chu của Vạn Kiếp (được phép, mục 147.2) nếu hợp phong cách, ghi nguồn theo quy tắc asset.
+
+### 10.6 Thứ tự làm
+
+1. `shared/`: ô `mount`, trường `ride`, `mountOf`, bộ kiểm dữ liệu. Chưa thêm dòng vật nào.
+2. Máy chủ: chặn cấp khi cờ tắt.
+3. I vẽ mẫu hồ lô, đài sen, bạch hạc; người dùng duyệt.
+4. Client: vẽ vật theo `mountOf` (cả dáng ngồi, cưỡi), ô "Vật ngự" ở tủ đồ.
+5. D / E thêm dòng `COSMETICS` cho từng vật đã duyệt hình.
