@@ -262,7 +262,7 @@ Ba ô đầu (Vũ khí, Áo bào, Hộ phù) ảnh hưởng ngoại hình và hi
 
 Trên đầu NPC (và trên bản đồ) có hai dấu: **!** là NPC có nhiệm vụ mới để bạn **nhận**; **?** màu **vàng**, to hơn, là NPC đang chờ bạn **trả nhiệm vụ** (bạn đã làm đủ mục tiêu). Bảng **Nhiệm vụ** mở bằng **N**.
 
-- **Bảng Nhiệm vụ** có hai thẻ **Đang làm** và **Đã hoàn thành**. Mỗi nhiệm vụ đang làm là một **thẻ** có khuôn mặt người giao, hình mục tiêu và thanh tiến độ; bấm nút **Dẫn đường** trên thẻ là hiện mũi tên chỉ hướng tới mục tiêu — **nhân vật KHÔNG tự đi**, bạn vẫn phải tự điều khiển (**W A S D**) tới đó (mục 152).
+- **Bảng Nhiệm vụ** có hai thẻ **Đang làm** và **Đã hoàn thành**. Mỗi nhiệm vụ đang làm là một **thẻ** có khuôn mặt người giao, hình mục tiêu và thanh tiến độ; bấm nút **Dẫn đường** trên thẻ là hiện mũi tên chỉ hướng tới mục tiêu — **nhân vật KHÔNG tự đi**, bạn vẫn phải tự điều khiển (**W A S D**) tới đó.
 
 - **Chuỗi chính** dẫn bạn từ Phàm Nhân qua Luyện Khí, Trúc Cơ, Kim Đan, Nguyên Anh tới tận Độ Kiếp: mười chương, mỗi chương ở một vùng đất mới (Lạc Hà Trấn → Hắc Phong Cốc → Âm Sương Trạch → Hàn Vân Lĩnh → Lang Hoang → Uy Vân Kinh → Triều Khư → U Hồn Điện → Kiếm Trạch → Thiên Môn Hạ). Mấy chương đầu dạy lần lượt: đánh quái, nhặt đồ, đột phá, đả tọa, đổi đồ, dùng đan.
 - **Việc phụ** (không bắt buộc): thường là hạ một con trùm (Xích Mãng, Hắc Giao…) — **nên đi theo đội**. Ở **Mị Ảnh Trạm** (Hồ Lâm Hải, nhánh phụ phía đông Hắc Phong Cốc) có **ba việc phụ săn hồ, độc lập theo bậc (không nối tiếp)**: trạm trưởng **Cung Vọng Nguyệt** giao "Tiếng cười dưới trăng" (Trúc Cơ) và "Mật Hồ khử mị khí" (Kim Đan); chủ quán trà **Bà Diệp** giao "Lời của người đeo mặt" (Kim Đan trung kỳ). Săn hồ lấy Da Hồ Lâm Hải / Mật Hồ / Châu Mị Hồ. Chi tiết xem [Phụ lục: quái theo bậc và bản đồ](#phụ-lục-quái-theo-bậc-và-bản-đồ).
@@ -275,7 +275,7 @@ Các bước nhiệm vụ gồm: hạ quái, thu thập vật phẩm, nói chuy�
 Thưởng chỉ tới khi bạn **trả** nhiệm vụ, không phải lúc vừa làm xong mục tiêu:
 
 1. **Nhận:** ở NPC giao nhiệm vụ, ngay dưới dòng "Nhận nhiệm vụ" có dòng **Thưởng (gốc)** cho biết sẽ được gì. Số tu vi thật có thể nhiều hơn số gốc nếu bạn có buff tông môn.
-2. **Làm đủ mục tiêu:** thẻ theo dõi và sổ nhiệm vụ đổi sang **"ĐÃ ĐỦ — về gặp (tên NPC) ở (bản đồ) để trả nhiệm vụ"**, game báo một lần, và NPC đó hiện dấu **?** vàng. Nếu đã đủ mục tiêu mà lỡ vứt, bán hay dùng mất vật phẩm thu thập thì thẻ ghi "Cần đủ (vật phẩm): có / cần để trả nhiệm vụ" cho tới khi bạn có đủ lại.
+2. **Làm đủ mục tiêu:** thẻ theo dõi và bảng Nhiệm vụ đổi sang **"ĐÃ ĐỦ — về gặp (tên NPC) ở (bản đồ) để trả nhiệm vụ"**, game báo một lần, và NPC đó hiện dấu **?** vàng. Nếu đã đủ mục tiêu mà lỡ vứt, bán hay dùng mất vật phẩm thu thập thì thẻ ghi "Cần đủ (vật phẩm): có / cần để trả nhiệm vụ" cho tới khi bạn có đủ lại.
 3. **Trả:** về gặp NPC giao, chọn **Trả nhiệm vụ: (tên)**. Một bảng **"Hoàn thành: (tên)"** hiện ra, liệt kê đúng những gì bạn vừa nhận: **+N tu vi** (số thật, đã nhân buff tông môn nếu có), từng vật phẩm kèm số lượng, và Linh thạch nếu có. Bảng ở lại vài giây, không chặn thao tác.
 
 - **Túi đồ đầy** thì chưa nhận được thưởng và nhiệm vụ vẫn còn nguyên: dọn bớt túi rồi trả lại.
