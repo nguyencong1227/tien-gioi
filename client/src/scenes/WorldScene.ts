@@ -7045,6 +7045,9 @@ export class WorldScene extends Phaser.Scene {
         this.resetMonTint(e); // trùm gục giữa lúc vận chiêu: không giữ ánh đỏ cam lên hình đổ (quái mượn hình thì về màu nhuộm riêng)
       }
       if (e.root.visible) {
+        // gục: thanh máu và tên trùm ẩn ngay, không treo lơ lửng trên xác (#3970)
+        e.bar.setVisible(false);
+        e.label?.setVisible(false);
         // Quái biến khỏi state khi đang hiện trong màn hình = gục: tan thành điểm sáng (ngoài camera thì root ẩn, không vào đây)
         // Chỉ khi còn gần mình: quái rời vùng nhìn của server (xa hơn 1100 px) cũng biến khỏi state nhưng KHÔNG gục
         if (isMonsterDeath(Math.hypot(e.root.x - this.predX, e.root.y - this.predY))) {
@@ -7061,11 +7064,10 @@ export class WorldScene extends Phaser.Scene {
         }
         const dieKey = e.monKind ? monAnimKey(e.monKind, "die") : "";
         if (e.motion?.has("die") && !animReducedMotion()) {
-          // quái nhiều khung: chơi chuỗi chết của chính loài (theo giờ, giữ khung cuối) rồi mờ dần; thanh máu ẩn ngay
+          // quái nhiều khung: chơi chuỗi chết của chính loài (theo giờ, giữ khung cuối) rồi mờ dần
           const m = e.motion;
           const dieMs = m.dieMs();
           m.markDie(this.time.now);
-          e.bar.setVisible(false);
           const draw = () => this.updateMotionFrame(e, this.time.now, e.root.x, e.root.y);
           draw();
           this.trackDying(e, [
@@ -7079,10 +7081,9 @@ export class WorldScene extends Phaser.Scene {
             }),
           ]);
         } else if (dieKey && e.monAnim && !animReducedMotion() && this.anims.exists(dieKey)) {
-          // Gục: 4 khung (đổ bẹp, tan thành điểm sáng) rồi mờ dần; thanh máu ẩn ngay
+          // Gục: 4 khung (đổ bẹp, tan thành điểm sáng) rồi mờ dần
           e.monAnim.dying = true;
           e.monAnimState = "die";
-          e.bar.setVisible(false);
           e.sprite.play(dieKey, true);
           this.trackDying(e, [
             this.tweens.add({
