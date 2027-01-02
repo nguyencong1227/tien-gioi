@@ -207,7 +207,7 @@ describe("nối cảnh quan ở WorldScene", () => {
     expect(src).toMatch(/const SCENERY_TILES_PER_FRAME = 800;/);
     const f = body("stepScenery");
     expect(f).toMatch(
-      /if \(this\.pendingGridTiles\.length > 0\) \{[\s\S]*?const n = Math\.min\(SCENERY_TILES_PER_FRAME, this\.pendingGridTiles\.length\);\s*this\.putGridTiles\(this\.pendingGridTiles\.splice\(this\.pendingGridTiles\.length - n, n\)\);/,
+      /if \(this\.pendingGridTiles\.length > 0\) \{[\s\S]*?const n = this\.manChe \? cho : Math\.min\(SCENERY_TILES_PER_FRAME, cho\);\s*this\.putGridTiles\(this\.pendingGridTiles\.splice\(this\.pendingGridTiles\.length - n, n\)\);/,
     );
     expect(f).toMatch(/sc\.putMs = \(sc\.putMs \?\? 0\) \+ \(performance\.now\(\) - t\);/);
     expect(f).toMatch(/sc\.thamPending = this\.pendingGridTiles\.length;/);

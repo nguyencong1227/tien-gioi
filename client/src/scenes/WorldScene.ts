@@ -735,7 +735,7 @@ const SLASH_MS = 220;
 const SCENERY_BUDGET_MS = 1.5;
 const SCENERY_APPLY_DELAY_MS = 600;
 /** Lúc màn chuyển cảnh còn che (`choCanh`): rải nhanh hơn vì không ai thấy khung hình dài. */
-const SCENERY_COVERED_MS = 30;
+const SCENERY_COVERED_MS = 200;
 /** Màn chuyển cảnh chờ cảnh tối đa chừng này (ms). Ngắn vì nhân vật đã ở phòng mới, quái đánh được. */
 const CANH_CHO_MS = 800;
 /** Số sprite cây mặc định huỷ mỗi khung sau khi cảnh quan thay cây (~1,5 ms ở CPU 4x). */
@@ -2450,7 +2450,8 @@ export class WorldScene extends Phaser.Scene {
     if (this.pendingGridTiles.length > 0) {
       // thảm ghi dần vào lớp `decor` (lô cố định mỗi khung, không đột biến thời gian khung)
       const t = performance.now();
-      const n = Math.min(SCENERY_TILES_PER_FRAME, this.pendingGridTiles.length);
+      const cho = this.pendingGridTiles.length;
+      const n = this.manChe ? cho : Math.min(SCENERY_TILES_PER_FRAME, cho);
       this.putGridTiles(this.pendingGridTiles.splice(this.pendingGridTiles.length - n, n));
       const sc = this.scenery;
       if (sc) {
