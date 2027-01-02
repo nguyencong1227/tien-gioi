@@ -10582,6 +10582,22 @@
         }
       ]
     },
+    "KC-70": {
+      "doi_tuong": "Rìa bản đồ: cây, đá mọc tiếp ra ngoài biên",
+      "hien_tai": {
+        "anh": "KC-70/hien-tai.webp",
+        "chu_thich": "đang dùng: cây, đá soi gương qua vạch biên nên hai bên đối xứng. Từ trái: Lạc Hà, Hồ Lâm Hải, Thiên Môn Hạ; hàng trên mép tây rồi đông, hàng dưới mép bắc rồi nam"
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "cây, đá ngoài biên lấy từ chỗ khác dọc mép",
+          "anh": "KC-70/U.webp",
+          "chu_thich": "chụp trong game, cùng chỗ đứng. Hết hình đối xứng; nền đất, hồ nước vẫn liền qua biên; không tảng đá nào bị cắt ở vạch biên. Chưa bật cho tới khi được duyệt",
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {
@@ -13872,7 +13888,7 @@
           "ten": "nhiều khung",
           "anh": "NPC-07-DT/T.png",
           "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung soi đèn",
-          "co_goc": [36, 42],
+          "co_goc": [38, 42],
           "so_khung": 16,
           "dong_tac": [
             {
@@ -14016,7 +14032,7 @@
           "ten": "nhiều khung",
           "anh": "NPC-10-DT/T.png",
           "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung soi đèn",
-          "co_goc": [36, 42],
+          "co_goc": [38, 42],
           "so_khung": 16,
           "dong_tac": [
             {
@@ -14160,7 +14176,7 @@
           "ten": "nhiều khung",
           "anh": "NPC-13-DT/T.png",
           "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung soi đèn",
-          "co_goc": [36, 42],
+          "co_goc": [38, 42],
           "so_khung": 16,
           "dong_tac": [
             {
@@ -15440,7 +15456,7 @@
           "ten": "nhiều khung",
           "anh": "NPC-38-DT/T.png",
           "chu_thich": "khung gốc là thẻ NPC-38; 8 khung đứng thở (chớp mắt) + 8 khung lần chuỗi đếm triều",
-          "co_goc": [36, 46],
+          "co_goc": [38, 46],
           "so_khung": 16,
           "dong_tac": [
             {
@@ -15608,7 +15624,7 @@
           "ten": "nhiều khung",
           "anh": "NPC-41-DT/T.png",
           "chu_thich": "khung gốc là thẻ NPC-41; 8 khung đứng thở (chớp mắt) + 8 khung rót dầu đèn",
-          "co_goc": [36, 42],
+          "co_goc": [40, 42],
           "so_khung": 16,
           "dong_tac": [
             {
@@ -16896,7 +16912,7 @@
           "ten": "nhiều khung",
           "anh": "NPC-64-DT/T.png",
           "chu_thich": "khung gốc là thẻ NPC-64; 8 khung đứng thở (chớp mắt) + 8 khung đóng tay lên đá thề",
-          "co_goc": [36, 42],
+          "co_goc": [38, 42],
           "so_khung": 16,
           "dong_tac": [
             {

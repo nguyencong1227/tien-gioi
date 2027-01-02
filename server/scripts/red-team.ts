@@ -53,6 +53,7 @@ import {
   DUNGEON_MSG,
   TOWER_MSG,
   HEARTBEAT_MSG,
+  INV_LOCK_MSG,
   LOOK_MSG,
   NPCS,
   PROTOCOL_VERSION,
@@ -80,6 +81,7 @@ export const EXPECTED_MESSAGE_TYPES = [
   "chat",
   // Túi đồ & trang bị
   "useItem",
+  INV_LOCK_MSG, // #3880: khoá / mở khoá một loại món (máy chủ tra id, có trần số loại)
   "pickup",
   "dongPhu",
   "linhThu",

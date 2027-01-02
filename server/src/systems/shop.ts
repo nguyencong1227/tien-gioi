@@ -10,7 +10,7 @@ import {
   type ToastMsg,
 } from "@tien-gioi/shared";
 import type { World } from "../world";
-import { exchangeItems, sendInv, slotIndex, takeFromSlot } from "./inventory";
+import { exchangeItems, refuseLocked, sendInv, slotIndex, takeFromSlot } from "./inventory";
 import { leHoiWare } from "./le-hoi";
 import { eggLocked } from "./linh-thu";
 import { isGmAccount } from "./gm-guard";
@@ -65,7 +65,7 @@ export function sell(w: World, sid: string, npcId: unknown, slot: unknown, qty: 
   if (!r || !SHOP_BY_NPC[r.npc.id]) return;
   const i = slotIndex(slot);
   const s = i < 0 ? null : r.c.inv[i];
-  if (!s || !validQty(qty)) return;
+  if (!s || !validQty(qty) || refuseLocked(w, sid, [s.itemId])) return;
   const name = itemName(s.itemId);
   const unit = sellPrice(s.itemId);
   if (unit <= 0) return toast(w, sid, `${name} không bán được.`, "bad");

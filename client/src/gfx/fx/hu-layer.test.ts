@@ -1,6 +1,7 @@
 // Lớp phát hình chiêu HU (#2869 L2a): đặt sprite đúng theo kế hoạch, đổi khung theo giờ, pool, cổng số lượng, độ sâu, thả khi mất texture. Cảnh / sprite / kho texture là đối tượng giả.
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { HU_FRAME_MS, HU_OTHERS_MAX, planHuCast } from "./hu-fx";
+import { HU_FRAME_MS, HU_OTHERS_MAX, isHuImmediate, planHuCast } from "./hu-fx";
 import { huBoltAt, planHuBolt } from "./hu-bolt";
 import { PBOLT_Y_OFFSET } from "./pbolt-fx";
 import { HU_PRIO_OTHER, HU_PRIO_OWN, HU_STORE_CAP_BY_TIER, type HuSheetInfo } from "./hu-store";
@@ -9,10 +10,14 @@ import {
   HU_BOLT_DEPTH_OFFSET,
   HU_GHOST_ALPHA,
   HU_GROUND_DEPTH,
+  HU_SAU_NGUOI,
+  HU_SAU_NGUOI_LUI,
   HU_PIN_MARGIN_MS,
   HuLayer,
   huFrameAt,
 } from "./hu-layer";
+import { HU_CHIM_TUYET, mauVienChieu, NEN_TRANG } from "./hu-vien";
+import { getMap, LEARNABLE_SKILLS } from "@tien-gioi/shared";
 import { WARN_DEPTH } from "./telegraph-layer";
 
 const INFO: HuSheetInfo = {
@@ -45,6 +50,8 @@ class FakeSprite {
   setScale(x: number, y = x) { return this.rec("scale", x, y); } // prettier-ignore
   setDepth(d: number) { this.depth = d; return this.rec("depth", d); } // prettier-ignore
   setAlpha(a: number) { return this.rec("alpha", a); } // prettier-ignore
+  setTintFill(c: number) { return this.rec("tint", c); } // prettier-ignore
+  clearTint() { return this.rec("clearTint"); } // prettier-ignore
   setVisible(v: boolean) { this.visible = v; return this.rec("visible", v); } // prettier-ignore
   setActive(v: boolean) { this.active = v; return this.rec("active", v); } // prettier-ignore
   setFrame(f: number) { return this.rec("frame", f); } // prettier-ignore
@@ -69,6 +76,7 @@ function dung(
     ready?: boolean;
     half?: boolean;
     info?: HuSheetInfo;
+    vien?: (skill: string) => number | undefined;
   } = {},
 ) {
   const sprites: FakeSprite[] = [];
@@ -92,6 +100,7 @@ function dung(
     tier: () => tier,
     reduced: () => over.reduced ?? false,
     alive: (k) => alive.has(k),
+    vien: over.vien,
   });
   return { layer, sprites, asked, pinned, alive, setTier: (t: typeof tier) => { tier = t; } }; // prettier-ignore
 }
@@ -206,6 +215,22 @@ describe("HuLayer.play", () => {
     expect(lat("a", Math.PI)).toBe(true);
     layer.clear();
     expect(lat("a", Math.PI / 2)).toBe(false);
+  });
+
+  it("chiêu có hình là VẬT bên cạnh (lá, cánh tay) vẽ SAU người dùng, kể cả dư ảnh; áo giáp bọc thân vẫn ở trước", () => {
+    expect([...HU_SAU_NGUOI].sort()).toEqual(["ngu_phong_quyet", "thai_hoa_bo_nguyen"]);
+    for (const skill of HU_SAU_NGUOI) {
+      expect(LEARNABLE_SKILLS.find((s) => s.id === skill)?.shape, skill).toBe("self");
+      const d = dung();
+      d.alive.add(`hu-${skill}`);
+      expect(d.layer.play(cast({ skill, shape: "self", ghosts: 2 }))).toBe(true);
+      expect(d.sprites.length).toBe(3);
+      for (const s of d.sprites) expect(s.depth, skill).toBeLessThanOrEqual(200 - HU_SAU_NGUOI_LUI);
+    }
+    const g = dung();
+    g.alive.add("hu-ban_thach_ho_the");
+    g.layer.play(cast({ skill: "ban_thach_ho_the", shape: "self" }));
+    expect(g.sprites[0]!.depth).toBe(201);
   });
 
   it("`ground` nằm DƯỚI vùng báo trước đòn của quái; mọi hình khác sắp theo hàng y", () => {
@@ -553,5 +578,63 @@ describe("dư ảnh của thang hào nhoáng (#2842)", () => {
       layer.play(cast({ ghosts }));
       expect(sprites).toHaveLength(n);
     }
+  });
+});
+
+describe("viền tối cho chiêu nhạt trên nền trắng (#3919)", () => {
+  it("chỉ chiêu trong danh sách và chỉ trên bản đồ nền trắng; id có thật", () => {
+    const tam = JSON.parse(
+      readFileSync(new URL("../../../public/assets/fx-hu/manifest.json", import.meta.url), "utf8"),
+    ).sheets;
+    for (const id of HU_CHIM_TUYET.keys()) expect(isHuImmediate(tam[id]?.shape), id).toBe(true);
+    for (const id of NEN_TRANG) expect(getMap(id), id).toBeDefined();
+    expect(mauVienChieu("lac_tuyet_phan_phi", "han_van")).toBe(0x14325a);
+    expect(mauVienChieu("lac_tuyet_phan_phi", "lac_ha")).toBeUndefined();
+    expect(mauVienChieu("kim_chung_trao", "han_van")).toBeUndefined();
+  });
+  it("hai bản sao tô màu lệch hai bên, dưới hình chính, chạy cùng khung; trả pool thì bỏ nhuộm", () => {
+    const { layer, sprites } = dung({ vien: (s) => (s === "a" ? 0x123456 : undefined) });
+    layer.play(cast());
+    expect(sprites).toHaveLength(3);
+    const [trai, phai, chinh] = sprites as [FakeSprite, FakeSprite, FakeSprite];
+    const x = (s: FakeSprite) => s.last("pos")![0] as number;
+    expect(x(trai)).toBeLessThan(x(chinh));
+    expect(x(phai)).toBeGreaterThan(x(chinh));
+    for (const s of [trai, phai]) {
+      expect(s.last("tint")).toEqual([0x123456]);
+      expect(s.last("scale")).toEqual(chinh.last("scale"));
+      expect(s.last("rot")).toEqual(chinh.last("rot"));
+      expect(s.depth).toBeLessThan(chinh.depth);
+      expect(s.depth).toBeGreaterThan(chinh.depth - 0.01);
+    }
+    expect(chinh.count("tint")).toBe(0);
+    layer.update(1000 + HU_FRAME_MS);
+    for (const s of sprites) expect(s.last("frame")).toEqual([1]);
+    layer.update(1000 + DUR);
+    expect(layer.stats()).toMatchObject({ active: 0, pooled: 3, played: 1 });
+    expect(trai.count("clearTint")).toBe(1);
+    expect(phai.count("clearTint")).toBe(1);
+  });
+  it.each([0, Math.PI / 2, -Math.PI / 2, Math.PI])(
+    "lệch theo hướng đánh %f: đánh lên, xuống vẫn đủ viền; nửa độ phân giải cũng lệch đúng bấy nhiêu",
+    (angle) => {
+      for (const half of [false, true]) {
+        const { layer, sprites } = dung({ half, vien: () => 1 });
+        layer.play(cast({ angle }));
+        const [a, b, chinh] = sprites.map((s) => s.last("pos") as [number, number]);
+        const px = Math.hypot(b![0] - chinh![0], b![1] - chinh![1]);
+        const tiLe = planHuCast({ info: INFO, ...cast({ angle }), half: false })!.scale;
+        expect(px).toBeCloseTo(tiLe);
+        expect(b![0] - chinh![0]).toBeCloseTo(Math.cos(angle) * px);
+        expect(b![1] - chinh![1]).toBeCloseTo(Math.sin(angle) * px);
+        expect(a![0] + b![0]).toBeCloseTo(2 * chinh![0]);
+        expect(a![1] + b![1]).toBeCloseTo(2 * chinh![1]);
+      }
+    },
+  );
+  it("chiêu khác không có bản sao", () => {
+    const { layer, sprites } = dung({ vien: (s) => (s === "a" ? 0x123456 : undefined) });
+    layer.play(cast({ skill: "b" }));
+    expect(sprites).toHaveLength(1);
   });
 });

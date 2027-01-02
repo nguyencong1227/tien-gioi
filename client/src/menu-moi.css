@@ -1,0 +1,162 @@
+/*
+ * MENU KIỂU MỚI (`panels/menu-moi.ts`, QUYET_DINH_M3 mục 150 / 151.5, #3882): chỉ khi bật `?menu=moi` và ở điện thoại. Nạp cùng chunk `menu-moi-dao-the`; MỌI luật bắt đầu bằng `html.menu-moi` (cờ tắt thì không
+ * luật nào khớp, không byte CSS nào tải). Tấm từ dưới lên, cao tối đa ~60% màn (phần trên vẫn thấy màn chơi); ô hình lớn >= 88 px có nhãn chữ; số báo là SỐ (không chỉ màu); nút Đóng cao 52 px ở dưới.
+ * Không đụng CSS của nút ☰ / dải nút HUD (`style.css`, `hud-cung.css`: vị trí ☰ do C): tấm là phần tử riêng, gắn vào `#ui`.
+ */
+html.menu-moi .mmoi {
+  position: fixed;
+  inset: 0;
+  z-index: 24;
+}
+html.menu-moi .mmoi[hidden] {
+  display: none;
+}
+html.menu-moi .mmoi-back {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+}
+html.menu-moi .mmoi-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 62%;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 8px max(14px, var(--safe-r, env(safe-area-inset-right, 0px)))
+    max(10px, var(--safe-b, env(safe-area-inset-bottom, 0px)))
+    max(14px, var(--safe-l, env(safe-area-inset-left, 0px)));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: rgba(24, 21, 18, 0.97);
+  border-top: 1px solid var(--gold);
+  border-radius: 14px 14px 0 0;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.6);
+  animation: mmoi-up 0.2s ease-out;
+}
+@keyframes mmoi-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.menu-moi body:not(.motion-ok) .mmoi-sheet {
+    animation: none;
+  }
+}
+html.menu-moi body.reduced-motion .mmoi-sheet {
+  animation: none;
+}
+html.menu-moi .mmoi-grip {
+  align-self: center;
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(243, 220, 160, 0.4);
+}
+html.menu-moi .mmoi-title {
+  margin: 0;
+  font-size: var(--fs-16, 16px);
+  color: #ffe08a;
+}
+html.menu-moi .mmoi-grid {
+  /* chỉ LƯỚI ô cuộn (màn thấp): tiêu đề và nút Đóng luôn thấy */
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+html.menu-moi .mmoi-tile {
+  position: relative;
+  min-height: 88px;
+  padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid rgba(201, 162, 74, 0.6);
+  border-radius: 12px;
+  background: rgba(40, 32, 20, 0.85);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+html.menu-moi .mmoi-ico {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--gold);
+}
+html.menu-moi .mmoi-ico svg {
+  width: 32px;
+  height: 32px;
+  fill: currentColor;
+  stroke: currentColor;
+}
+html.menu-moi .mmoi-label {
+  font-size: var(--fs-12, 12px);
+  font-weight: 700;
+  text-align: center;
+}
+html.menu-moi .mmoi-badge {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid #fff3c8;
+  background: #c0392b;
+  color: #fff;
+  font-size: var(--fs-12, 12px);
+  font-weight: 700;
+}
+html.menu-moi .mmoi-close {
+  flex: 0 0 auto;
+  min-height: 52px;
+  border: 2px solid var(--gold);
+  border-radius: 10px;
+  background: rgba(120, 90, 30, 0.85);
+  color: #fff3c8;
+  font: inherit;
+  font-size: var(--fs-14, 14px);
+  font-weight: 700;
+  cursor: pointer;
+}
+html.menu-moi .mmoi-tile:active,
+html.menu-moi .mmoi-close:active {
+  transform: scale(0.97);
+  filter: brightness(1.25);
+}
+html.menu-moi .mmoi-tile:focus-visible,
+html.menu-moi .mmoi-close:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+/* điện thoại ngang: tấm thấp, bốn ô một hàng để không che cả màn */
+html.menu-moi[data-orient="landscape"] .mmoi-sheet {
+  max-height: 85%;
+  left: auto;
+  width: min(560px, 100%);
+}
+html.menu-moi[data-orient="landscape"] .mmoi-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+html.menu-moi[data-orient="landscape"] .mmoi-tile {
+  min-height: 72px;
+}

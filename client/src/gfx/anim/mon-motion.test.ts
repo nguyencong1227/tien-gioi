@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   DEFAULT_RUN_FROM,
+  MAX_GAIT_FPS,
   MOVE_OFF,
   MOVE_ON,
   MonMotionTracker,
@@ -285,6 +286,20 @@ describe("MonMotionTracker: chân không trượt (pha theo QUÃNG ĐƯỜNG)", 
     tr.step(0, 0, 0);
     const r = walk(tr, 0, 0, 200, 800);
     expect(r.seq.slice(-3).every((s) => s.startsWith("walk:"))).toBe(true);
+  });
+
+  it("bước ngắn mà đuổi nhanh (#3970): khung chạy không quá trần, không bỏ tư thế ở màn 30 Hz", () => {
+    const ran = { ...DEF, run: { n: 6, stride: 7, ms: 70 } }; // 110 px/s: không trần thì ~94 khung/giây
+    for (const dt of [1000 / 60, 1000 / 30]) {
+      const tr = new MonMotionTracker(ran, 1, 1);
+      tr.step(0, 0, 0);
+      const { t, x } = walk(tr, 0, 0, 110, 1000, dt);
+      const run = walk(tr, t, x, 110, 2000, dt).seq.map((s) => Number(s.split(":")[1]));
+      const buoc = run.slice(1).map((k, i) => (k - run[i]! + 6) % 6);
+      expect(Math.max(...buoc), `dt=${dt}`).toBe(1);
+      const fps = buoc.reduce((a, b) => a + b, 0) / 2;
+      expect(Math.abs(fps - MAX_GAIT_FPS), `dt=${dt}`).toBeLessThan(1.5);
+    }
   });
 });
 

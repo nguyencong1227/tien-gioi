@@ -143,6 +143,8 @@ export interface SkillRow {
   shape: string;
   /** Dòng số THẬT: sát thương, linh lực, hồi chiêu, tầm */
   stats: string[];
+  /** Bốn số chính NGẮN cho bốn ô của bảng kiểu mới (`?menu=moi`): cùng công thức với `stats` */
+  facts: SkillFacts;
   effects: string[];
   /** "Cần đạt ..." khi chưa đủ cảnh giới để DÙNG (kiếp mới giữ chiêu khắc), không thì null */
   need: string | null;
@@ -165,6 +167,44 @@ export interface SkillsPanelModel {
   count: string;
   /** Câu hiện khi chưa học chiêu nào, không thì null */
   empty: string | null;
+}
+
+/** Bốn số chính của một chiêu, chữ NGẮN kèm đơn vị ("1,84×", "6 ô", "3 giây", "40") cho bốn ô của bảng kiểu mới. */
+export interface SkillFacts {
+  /** Sát thương: "1,84×" lần công ("—" khi chiêu không gây sát thương) */
+  power: string;
+  /** Tầm: "6 ô" ("Bản thân" khi chiêu hộ thể) */
+  range: string;
+  /** Hồi chiêu GỐC theo tầng ("3 giây") */
+  cooldown: string;
+  /** Linh lực tiêu hao ("40") */
+  mp: string;
+}
+
+/** Bốn số chính của chiêu `def` ở tầng `level` (cùng hàm với `statLines`, nên cùng số với dòng chữ đầy đủ). Chiêu đặt xuống đất / bẫy / tượng / lao: tầm là chỗ đặt (`reach`). */
+export function skillFacts(def: SkillDef, level: number, maxMp: number): SkillFacts {
+  const tiles = (px: number): string => `${fmtNum(px / TILE, 1)} ô`;
+  let range: string;
+  switch (def.shape) {
+    case "self":
+      range = "Bản thân";
+      break;
+    case "dash":
+    case "ground":
+    case "zone":
+    case "trap":
+    case "totem":
+      range = tiles(def.reach ?? def.range);
+      break;
+    default:
+      range = tiles(def.range);
+  }
+  return {
+    power: def.mult > 0 ? `${fmtNum(def.mult * skillDamageMult(level))}×` : "—",
+    range,
+    cooldown: `${seconds(skillCooldownMs(def, level, 0))} giây`,
+    mp: String(skillMpCost(def, maxMp)),
+  };
 }
 
 /** Các dòng số của một chiêu ở tầng `level` (cùng công thức máy chủ). */
@@ -330,6 +370,7 @@ export function buildSkillsPanel(skills: SkillTracker, me: SlotMe): SkillsPanelM
       styleName: styleName(style),
       shape: SHAPE_LABEL[def.shape] ?? "",
       stats: statLines(def, level, me.maxMp),
+      facts: skillFacts(def, level, me.maxMp),
       effects: def.effects.map(effectText).filter((t) => t !== ""),
       need,
       desc: def.desc,

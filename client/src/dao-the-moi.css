@@ -1,0 +1,450 @@
+/*
+ * Bảng ĐẠO THỂ KIỂU MỚI (`panels/dao-the-moi.ts`, QUYET_DINH_M3 mục 150 / 151.5): chỉ khi bật `?menu=moi`. Nạp cùng chunk `menu-moi-dao-the` và MỌI luật bắt đầu bằng `html.menu-moi`
+ * (cờ tắt thì không luật nào khớp, không byte CSS nào tải). Cỡ chữ theo `--fs-N` của tấm (điện thoại >= 14 px, `text-scale.css`): không đặt cỡ px riêng.
+ * Bố cục: dọc một cột (tên, nhân vật giữa + sáu ô hai bên, chi tiết ô đang chọn, bốn thanh chỉ số, trang bị trong túi, nút "Mặc N món tốt hơn" dính đáy ngay trên thanh thẻ);
+ * điện thoại ngang hai cột (nhân vật + ô bên trái, chỉ số + túi bên phải). Đích chạm >= 48 px; "tốt hơn" luôn có CHỮ ("▲ Tốt hơn"), không chỉ màu.
+ */
+
+/* Phần cũ của bảng (danh sách ô, bảng chỉ số, Thọ nguyên / Thần thức, túi) nhường chỗ; giữ nút Ngoại trang */
+html.menu-moi
+  #char-modal.dt-moi
+  > .char-body
+  > :is(#char-equip-slots, #char-stats, #char-life, #char-thuc-hai, .char-bag-section) {
+  display: none;
+}
+html.menu-moi #char-modal.dt-moi > .char-body {
+  flex: 0 0 auto;
+  overflow: visible;
+  gap: 6px;
+}
+
+html.menu-moi #char-modal.dt-moi > .dtm {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* nút "Mặc N món" dính đáy che phần cuối: cuộn tới một hàng (chạm, bàn phím Tab) phải dừng TRÊN nút, không nằm dưới nó */
+  scroll-padding-bottom: 76px;
+}
+
+/* ---- đầu: tên + cảnh giới ---- */
+html.menu-moi .dtm-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+html.menu-moi .dtm-name {
+  color: #ffe08a;
+  font-size: var(--fs-16, 16px);
+}
+html.menu-moi .dtm-realm {
+  opacity: 0.85;
+}
+
+/* ---- nhân vật giữa, sáu ô hai bên ---- */
+html.menu-moi .dtm-stage {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(88px, 0.9fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+}
+html.menu-moi .dtm-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+html.menu-moi .dtm-mid {
+  display: grid;
+  place-items: center;
+  min-height: 150px;
+  border-radius: 12px;
+  border: 1px solid var(--gold);
+  background: radial-gradient(circle at 50% 55%, rgba(201, 162, 74, 0.2), rgba(0, 0, 0, 0.4));
+  overflow: hidden;
+}
+html.menu-moi .dtm-figure {
+  width: 100%;
+  height: 100%;
+  min-height: 150px;
+  display: grid;
+  place-items: center;
+}
+html.menu-moi .dtm-figure canvas {
+  width: 100%;
+  height: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+html.menu-moi .dtm-figure[data-hinh="missing"] {
+  display: none;
+}
+html.menu-moi .dtm-slot {
+  position: relative;
+  min-height: 68px;
+  padding: 4px 4px 6px;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  grid-template-areas:
+    "ico label"
+    "ico sub"
+    "up up";
+  align-items: center;
+  gap: 0 6px;
+  text-align: left;
+  border: 2px solid rgba(243, 220, 160, 0.3);
+  border-radius: 10px;
+  background: rgba(40, 32, 20, 0.7);
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-12, 12px);
+  cursor: pointer;
+}
+html.menu-moi .dtm-slot.empty {
+  border-style: dashed;
+}
+html.menu-moi .dtm-slot.locked {
+  opacity: 0.7;
+}
+html.menu-moi .dtm-slot.locked .dtm-slot-ico {
+  background: none;
+  color: var(--gold);
+}
+html.menu-moi .dtm-slot[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--gold);
+  background: rgba(70, 54, 26, 0.85);
+}
+html.menu-moi .dtm-slot-ico {
+  grid-area: ico;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+}
+/* hình món là nền của phần tử (`applyItemVisual`): một lần, vừa khung, không lặp (như `.equip-slot-card .slot-icon` của bảng cũ) */
+html.menu-moi .dtm-slot-ico,
+html.menu-moi .dtm-bag-ico {
+  border-radius: 50%;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+html.menu-moi .dtm-slot-ico svg {
+  width: 28px;
+  height: 28px;
+}
+html.menu-moi .dtm-slot-label {
+  grid-area: label;
+  opacity: 0.75;
+}
+html.menu-moi .dtm-slot-sub {
+  grid-area: sub;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html.menu-moi .dtm-up {
+  grid-area: up;
+  margin-top: 2px;
+  padding: 1px 4px;
+  border-radius: 6px;
+  background: rgba(230, 190, 80, 0.2);
+  color: #ffe08a;
+  font-weight: 700;
+}
+html.menu-moi .dtm-slot:active,
+html.menu-moi .dtm-act:active,
+html.menu-moi .dtm-bag-row:active,
+html.menu-moi .dtm-wear-btn:active {
+  transform: scale(0.97);
+  filter: brightness(1.25);
+}
+html.menu-moi .dtm-slot:focus-visible,
+html.menu-moi .dtm-act:focus-visible,
+html.menu-moi .dtm-bag-row:focus-visible,
+html.menu-moi .dtm-wear-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+/* ---- chi tiết ô đang chọn ---- */
+html.menu-moi .dtm-detail {
+  flex: 0 0 auto;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(201, 162, 74, 0.5);
+  background: rgba(30, 24, 14, 0.85);
+}
+html.menu-moi .dtm-detail[hidden] {
+  display: none;
+}
+html.menu-moi .dtm-detail-name {
+  margin: 0 0 2px;
+  font-size: var(--fs-14, 14px);
+}
+html.menu-moi .dtm-detail-text {
+  margin: 2px 0;
+}
+html.menu-moi .dtm-detail-better {
+  color: #ffe08a;
+}
+html.menu-moi .dtm-detail-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+html.menu-moi .dtm-act {
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  background: rgba(60, 46, 24, 0.8);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+html.menu-moi .dtm-act.unequip {
+  border-color: rgba(200, 120, 100, 0.7);
+  background: rgba(70, 30, 24, 0.7);
+}
+
+/* ---- bốn thanh chỉ số ---- */
+html.menu-moi .dtm-bars {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+html.menu-moi .dtm-bar {
+  display: grid;
+  grid-template-columns: 88px auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+html.menu-moi .dtm-bar-label {
+  opacity: 0.85;
+}
+html.menu-moi .dtm-bar-num {
+  font-weight: 700;
+  min-width: 64px;
+}
+html.menu-moi .dtm-bar-bonus {
+  color: #9be29b;
+  font-weight: 400;
+}
+html.menu-moi .dtm-bar-track {
+  position: relative;
+  height: 10px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+html.menu-moi .dtm-bar-base,
+html.menu-moi .dtm-bar-eq {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+}
+html.menu-moi .dtm-bar-base {
+  width: calc(var(--fill, 0) * 100%);
+  background: linear-gradient(90deg, #8a6a2c, #d9b25a);
+}
+/* phần trang bị nằm CUỐI thanh, vạch chéo để khác với phần gốc không chỉ bằng màu */
+html.menu-moi .dtm-bar-eq {
+  left: calc((var(--fill, 0) - var(--bonus, 0)) * 100%);
+  width: calc(var(--bonus, 0) * 100%);
+  background: repeating-linear-gradient(45deg, #7fcf7f 0 4px, #4c9a4c 4px 8px);
+}
+html.menu-moi .dtm-pct {
+  margin: 2px 0 0;
+  opacity: 0.85;
+}
+
+/* ---- trang bị trong túi ---- */
+html.menu-moi .dtm-bag {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+html.menu-moi .dtm-bag-title {
+  margin: 4px 0 0;
+  font-size: var(--fs-14, 14px);
+}
+html.menu-moi .dtm-bag-empty {
+  margin: 6px 0;
+  text-align: center;
+  opacity: 0.75;
+}
+html.menu-moi .dtm-bag-row {
+  min-height: 56px;
+  padding: 6px 8px;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  border: 2px solid rgba(243, 220, 160, 0.3);
+  border-radius: 10px;
+  background: rgba(40, 32, 20, 0.7);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+html.menu-moi .dtm-bag-row.blocked {
+  opacity: 0.65;
+}
+html.menu-moi .dtm-bag-ico {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+}
+html.menu-moi .dtm-bag-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+html.menu-moi .dtm-bag-cmp {
+  opacity: 0.9;
+}
+html.menu-moi .dtm-bag-go {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--gold);
+  background: rgba(60, 46, 24, 0.8);
+  font-weight: 700;
+  white-space: nowrap;
+}
+html.menu-moi .dtm-bag-row.v-better .dtm-bag-go {
+  background: rgba(230, 190, 80, 0.25);
+  color: #ffe08a;
+}
+
+/* ---- nút "Mặc N món tốt hơn": dính đáy, ngay trên thanh thẻ ---- */
+html.menu-moi .dtm-wear {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  flex: 0 0 auto;
+  padding: 6px 0 2px;
+  background: linear-gradient(to top, #181512 70%, rgba(24, 21, 18, 0));
+}
+html.menu-moi .dtm-wear[hidden] {
+  display: none;
+}
+html.menu-moi .dtm-wear-btn {
+  width: 100%;
+  min-height: 52px;
+  border: 2px solid var(--gold);
+  border-radius: 10px;
+  background: rgba(120, 90, 30, 0.85);
+  color: #fff3c8;
+  font: inherit;
+  font-size: var(--fs-14, 14px);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ---- hai cột: xếp dọc một cột thì vỏ cột không tạo hộp ---- */
+html.menu-moi .dtm-a,
+html.menu-moi .dtm-b {
+  display: contents;
+}
+
+/* ---- điện thoại ngang: hai cột cuộn riêng (nhân vật + ô + chi tiết | chỉ số + túi), nút "Mặc N món" nằm dưới cột phải (không dính, không che hàng nào); chiều cao chỉ còn ~190 px nên nút Ngoại trang của thân cũ thu gọn ---- */
+html.menu-moi[data-form="phone"][data-orient="landscape"] #char-modal.dt-moi > .dtm {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "a b"
+    "a wear";
+  gap: 6px 12px;
+  overflow: hidden;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-a,
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-b {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-a {
+  grid-area: a;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-b {
+  grid-area: b;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-wear {
+  grid-area: wear;
+  position: static;
+  padding: 0;
+  background: none;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-wear-btn {
+  min-height: 48px;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-stage {
+  grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
+  gap: 6px;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-mid,
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-figure {
+  min-height: 0;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-figure canvas {
+  max-height: 200px;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-bar {
+  grid-template-columns: 76px auto minmax(0, 1fr);
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"]
+  #char-modal.dt-moi
+  > .char-body
+  #btn-wardrobe {
+  min-height: 40px;
+  padding-block: 2px;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] #char-modal.dt-moi #char-subtitle {
+  display: none;
+}
+
+/* ---- Thọ nguyên + Thần thức / Đạo tâm ---- */
+html.menu-moi .dtm-life {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(201, 162, 74, 0.35);
+  background: rgba(30, 24, 14, 0.6);
+}
+html.menu-moi .dtm-life[hidden] {
+  display: none;
+}
+html.menu-moi .dtm-life-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+html.menu-moi .dtm-life-line {
+  margin: 0;
+}
+/* dòng cuối mỗi nhóm là ghi chú luật: nhạt hơn, nhỏ hơn */
+html.menu-moi .dtm-life-group .dtm-life-line:last-child {
+  opacity: 0.75;
+  font-size: var(--fs-12, 12px);
+}

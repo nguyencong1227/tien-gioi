@@ -15,6 +15,9 @@
 import type * as UiPanels from "./ui-panels";
 import type * as UiSectPanel from "./ui-sect-panel";
 import type * as MenuMoiKhung from "./menu-moi-khung";
+import type * as MenuMoiCongPhap from "./menu-moi-cong-phap";
+import type * as MenuMoiDaoThe from "./menu-moi-dao-the";
+import type * as MenuMoiNhiemVu from "./menu-moi-nhiem-vu";
 import { schedulePrefetch, type PrefetchEnv } from "./game-modules";
 
 export interface PanelLoader<T> {
@@ -132,3 +135,21 @@ const menuMoiKhungLoader = createPanelLoader<typeof MenuMoiKhung>(() => import("
  * (cờ tắt thì không ai tải nó). Trần RIÊNG theo tên ở `static.lazyOnDemand` (A chốt: KHÔNG nâng `lazyUiGzipKb`).
  */
 export const menuMoiKhung: PanelLoader<typeof MenuMoiKhung> = menuMoiKhungLoader;
+
+const menuMoiCongPhapLoader = createPanelLoader<typeof MenuMoiCongPhap>(
+  () => import("./menu-moi-cong-phap"),
+);
+/** Chunk bảng Công pháp KIỂU MỚI (`menu-moi-cong-phap`, #3879): NẠP THEO NHU CẦU như `menuMoiKhung`, trần riêng ở `static.lazyOnDemand`. */
+export const menuMoiCongPhap: PanelLoader<typeof MenuMoiCongPhap> = menuMoiCongPhapLoader;
+
+const menuMoiDaoTheLoader = createPanelLoader<typeof MenuMoiDaoThe>(
+  () => import("./menu-moi-dao-the"),
+);
+/** Chunk bảng Đạo thể KIỂU MỚI (`menu-moi-dao-the`, #3880): NẠP THEO NHU CẦU như `menuMoiKhung`, trần riêng ở `static.lazyOnDemand`. */
+export const menuMoiDaoThe: PanelLoader<typeof MenuMoiDaoThe> = menuMoiDaoTheLoader;
+
+const menuMoiNhiemVuLoader = createPanelLoader<typeof MenuMoiNhiemVu>(
+  () => import("./menu-moi-nhiem-vu"),
+);
+/** Chunk bảng Nhiệm vụ KIỂU MỚI (`menu-moi-nhiem-vu`, #3881): NẠP THEO NHU CẦU như `menuMoiKhung`, trần riêng ở `static.lazyOnDemand`. */
+export const menuMoiNhiemVu: PanelLoader<typeof MenuMoiNhiemVu> = menuMoiNhiemVuLoader;

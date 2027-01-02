@@ -367,3 +367,98 @@ html.hud-cung #quest-tracker.collapsed.co-dich .qt-head:active {
   filter: brightness(1.35);
   transform: translateY(1px);
 }
+
+/* --- giữ ô chiêu / ô đan để đổi (giu-o.ts, #3884) --- */
+html[data-input="touch"] :is(#skill-slots .sk.slot, .qslot) {
+  touch-action: none;
+}
+#giu-o {
+  position: fixed;
+  z-index: 13;
+  box-sizing: border-box;
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  background: rgba(24, 21, 18, 0.94);
+  pointer-events: none;
+}
+#giu-o > div {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  width: 72px;
+  height: 86px;
+  box-sizing: border-box;
+  border: 2px solid rgba(201, 162, 74, 0.45);
+  border-radius: 10px;
+  color: var(--paper);
+}
+#giu-o > .chon {
+  border-color: #ffe08a;
+  background: rgba(201, 162, 74, 0.4);
+  transform: scale(1.08);
+}
+#giu-o .go-hinh {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+#giu-o .go-hinh svg {
+  width: 36px;
+  height: 36px;
+}
+/* hình món vẽ sát mép ô: không bo góc, màn 3x dùng 40 px (5 lần hình gốc) như các ô khác ở style.css */
+#giu-o .go-hinh.hinh-mon {
+  border-radius: 0;
+}
+@media (min-resolution: 3dppx) {
+  #giu-o .go-hinh.hinh-mon {
+    width: 40px;
+    height: 40px;
+    margin: -2px;
+  }
+}
+#giu-o small {
+  max-width: 66px;
+  overflow: hidden;
+  font-size: var(--fs-10);
+  line-height: 1.15;
+  text-align: center;
+}
+#giu-o b {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: var(--fs-10);
+}
+
+/* thông báo nhận đồ nằm ở mép trái (`nhan-do-cho.ts`) nên trượt vào từ bên trái */
+html.hud-cung .gain-item {
+  --gain-dx: -18px;
+  /* khe và lề hẹp để tên dài ở cột 164 px (màn 568x320) không xuống ba dòng */
+  gap: 4px;
+  padding: 4px 6px 4px 8px;
+}
+
+/* ô chiêu: hình 36 px trong nút 56 (28 px thì hình chiêu chỉ còn ~21 px, chiêu tối màu không đọc được ở màn 1x); chấm tầng nằm sát đáy nút */
+html.hud-cung #skill-slots .sk.slot .ico,
+html.hud-cung #skill-slots .sk.slot .ico svg {
+  width: 36px;
+  height: 36px;
+}
+html.hud-cung #skill-slots .sk.slot .ico {
+  margin-top: -5px;
+}
+html.hud-cung #skill-slots .sk.slot .pips {
+  position: absolute;
+  inset: auto 0 3px;
+  margin: 0;
+  line-height: 1;
+}

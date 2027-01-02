@@ -75,6 +75,7 @@ import { limitReconnectPost, runReconnect } from "./reconnect";
 import { sound } from "./audio";
 import { initDisplay } from "./gfx/display";
 import { setupHudCung } from "./hud-cung";
+import { setupPressFeedback } from "./cham-nut";
 import { initSheetSwipe } from "./gfx/sheet-swipe";
 import { installTouchGuards } from "./touch";
 import { initUiScale } from "./ui-scale";
@@ -101,10 +102,11 @@ import { bindHdGate, createHdGate } from "./gfx/hd-gate";
 import { gameCanvasEl, isReducedMotion } from "./a11y";
 
 // Lõi hiển thị M5 (#322): đặt data-form / data-orient / data-input và --safe-*, --vw, --vh lên <html> SỚM, trước khi dựng giao diện.
-applyMenuMoi(document.documentElement, location.search); // bảng menu kiểu mới (mục 151): lớp `menu-moi`, MẶC ĐỊNH TẮT, `?menu=moi` bật
+applyMenuMoi(document.documentElement); // bảng menu kiểu mới (mục 151): lớp `menu-moi` luôn bật (bảng cũ đã xoá)
 applyGdVariant(document.documentElement, location.search); // giao diện bản tự làm (#1830) BẬT mặc định (mục 90); `?gd=cu` gỡ lớp quay về bản cũ
 initDisplay();
 setupHudCung(document, location.search);
+setupPressFeedback(document);
 // Chặn cử chỉ mặc định của trình duyệt trên cảm ứng (phóng to hai ngón / chạm đúp, trình đơn nhấn giữ) (#327)
 installTouchGuards();
 initUiScale(); // nối ô Cài đặt -> Cỡ chữ với display.ts (`setUiScale`); PHẢI sau initDisplay()
