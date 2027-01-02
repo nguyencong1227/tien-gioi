@@ -253,6 +253,7 @@ export function addPlayer(w: World, sid: string, realm = 0, tier = 0) {
     lastHitAt: 0,
     deadAt: 0,
     inv: emptyInventory(),
+    locked: [],
     itemCd: new Map(),
     quests: { active: [], done: [], daily: {} },
     skills: emptySkillBook(),

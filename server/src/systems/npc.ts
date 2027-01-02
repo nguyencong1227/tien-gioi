@@ -30,7 +30,7 @@ import {
 } from "@tien-gioi/shared";
 import type { Player } from "../schema";
 import type { World, PlayerCtrl } from "../world";
-import { exchangeItems, sendInv } from "./inventory";
+import { exchangeItems, refuseLocked, sendInv } from "./inventory";
 import { changeCoin } from "./wallet";
 import { gainExp } from "./progression";
 import { onTalked, questCtx, questsView, sendQuests } from "./quests";
@@ -168,6 +168,14 @@ export function turnInQuest(w: World, sid: string, questId: unknown) {
     s.kind === "collect" ? [{ itemId: s.itemId, qty: s.count }] : [],
   );
   const add = def.rewards.items ?? [];
+  if (
+    refuseLocked(
+      w,
+      sid,
+      remove.map((x) => x.itemId),
+    )
+  )
+    return;
   if (!exchangeItems(c.inv, remove, add)) {
     return w.events.toast(sid, {
       text: "Túi đồ đã đầy, không nhận được phần thưởng.",
@@ -213,6 +221,14 @@ export function trade(w: World, sid: string, tradeId: unknown) {
   if (!t.give.every((g) => countItem(r.c.inv, g.itemId) >= g.qty)) {
     return w.events.toast(sid, { text: "Không đủ nguyên liệu.", tone: "bad" });
   }
+  if (
+    refuseLocked(
+      w,
+      sid,
+      t.give.map((x) => x.itemId),
+    )
+  )
+    return;
   if (!exchangeItems(r.c.inv, t.give, [t.get])) {
     return w.events.toast(sid, { text: "Túi đồ đã đầy.", tone: "bad" });
   }
@@ -259,6 +275,14 @@ export function craft(w: World, sid: string, recipeId: unknown) {
   if (!rc.inputs.every((g) => countItem(r.c.inv, g.itemId) >= g.qty)) {
     return w.events.toast(sid, { text: "Không đủ nguyên liệu.", tone: "bad" });
   }
+  if (
+    refuseLocked(
+      w,
+      sid,
+      rc.inputs.map((x) => x.itemId),
+    )
+  )
+    return;
   // exchangeItems làm trên bản sao: túi đầy thì không trừ gì, không mất nguyên liệu (cũng chưa trừ phí)
   if (!exchangeItems(r.c.inv, rc.inputs, [rc.output])) {
     return w.events.toast(sid, { text: "Túi đồ đã đầy.", tone: "bad" });

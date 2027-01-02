@@ -169,6 +169,22 @@ function expectCorePreserved(room: Room, sid: string) {
   expect(ctrlOf(room, sid).quests.done, "nhiệm vụ đã xong").toContain("nhap_the");
 }
 
+describe("khoá món được lưu theo nhân vật (#3880)", () => {
+  it("tin invLock: lưu xuống đĩa, vào lại vẫn khoá", async () => {
+    const name = "Khoa Mon";
+    let room = await join(name);
+    room.send("invLock", { itemId: "hoi_huyet_dan", locked: true });
+    await waitFor(
+      () => ctrlOf(room, room.sessionId).locked.length === 1,
+      5000,
+      "máy chủ nhận khoá",
+    );
+    await leaveAndDrop(room);
+    room = await join(name);
+    expect(ctrlOf(room, room.sessionId).locked).toEqual(["hoi_huyet_dan"]);
+  });
+});
+
 describe("hồ sơ kiểu v0.7.5 nạp trên máy chủ v0.7.6 (#3701)", () => {
   it("case 1: hồ sơ v0.7.5 (KHÔNG có trường mới) — vào được, giữ nguyên tu vi / túi / Linh thạch / nhiệm vụ (cờ TẮT)", async () => {
     errSpy = vi.spyOn(console, "error").mockImplementation(() => {});

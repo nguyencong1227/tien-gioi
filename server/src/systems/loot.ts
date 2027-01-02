@@ -8,7 +8,7 @@ import {
 } from "@tien-gioi/shared";
 import { Loot } from "../schema";
 import { rand, type World, type MonsterCtrl } from "../world";
-import { giveItem, sendInv, slotIndex, takeFromSlot } from "./inventory";
+import { giveItem, refuseLocked, sendInv, slotIndex, takeFromSlot } from "./inventory";
 import { eggLocked, petMult } from "./linh-thu";
 import { lootOwner, sameParty } from "./party";
 import { theCucDrop } from "./the-cuc";
@@ -94,6 +94,7 @@ export function dropItem(w: World, sid: string, slot: unknown, qty?: unknown) {
   if (!s || !ITEM_BY_ID[s.itemId]) return;
   const n = qty === undefined ? s.qty : typeof qty === "number" && Number.isInteger(qty) ? qty : 0;
   if (n < 1 || n > s.qty) return;
+  if (refuseLocked(w, sid, [s.itemId])) return;
   const itemId = s.itemId;
   takeFromSlot(r.c.inv, i, n);
   spawnLoot(w, itemId, n, r.p.x, r.p.y, "");
