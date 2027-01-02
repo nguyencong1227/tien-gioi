@@ -451,6 +451,20 @@ describe("tờ cảnh quan đã ghi + nối vào gói bản đồ", () => {
             const cot = Array.from({ length: 16 }, (_, y) => dac(x, y)).filter(Boolean).length;
             expect(cot, `${ten} mép ${x}`).toBeLessThanOrEqual(12);
           }
+        // tuyết chân đá thấp là vài đốm rời, không thành một vạch sáng ngang đáy (#3989)
+        if (
+          id === "u_hung_linh" &&
+          f.h === 16 &&
+          /\.(da_xam_lanh|da_phu_gia|da_dai_phu_tuyet)#/.test(ten)
+        ) {
+          let dai = 0;
+          for (let x = 0, n = 0; x < f.w; x++) {
+            const k = ((f.y + 15) * to.w + f.x + x) * 4;
+            n = dac(x, 15) && to.data[k]! > 150 ? n + 1 : 0;
+            dai = Math.max(dai, n);
+          }
+          expect(dai, `${ten} vạch tuyết đáy`).toBeLessThanOrEqual(4);
+        }
         if (!ten.includes(".da_tang_lon#")) continue;
         // góc dưới có thể dính cỏ chân đá nên chỉ đòi hai góc trên
         for (const x of [0, f.w - 1]) expect(dac(x, 0), `${ten} góc ${x},0`).toBe(false);

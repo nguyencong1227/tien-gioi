@@ -1196,6 +1196,8 @@ function trieuBo(_m, d) {
   const so = [".0330.", "032230", "031320", ".0120.", "..00.."];
   const oc = ["..00...", ".0330..", "0323100", "0212310", ".000000"];
   const sao = ["...0...", "..030..", "0032100", "0322210", ".03210.", "022010.", "00..00."];
+  // sao biển thứ hai: lộn ngược, tím nhạt của vùng; đừng đặt cạnh rong xanh kẻo trông như bông hoa
+  const saoTim = ["00..00.", "022030.", ".03220.", "0322210", "0021100", "..010..", "...0..."];
   const soi = [".00.", "0320", "0110", ".00."];
   // rong dạt: dải cong mảnh, mép so le
   const rong = (x0, y0, n, cong) => {
@@ -1207,11 +1209,11 @@ function trieuBo(_m, d) {
     }
   };
   if (d === 0) {
-    ve(2, 4, so, SO);
-    ve(10, 9, soi, SO);
+    ve(3, 2, so, SO);
+    rong(1, 10, 13, 0.6);
   } else if (d === 1) {
-    rong(1, 9, 13, 0.6);
-    ve(8, 3, soi, SO);
+    ve(3, 6, saoTim, [TIM[0], TIM[1], TIM[2], TIM[3]]);
+    ve(11, 4, soi, SO);
   } else if (d === 2) {
     ve(5, 5, sao, SAO);
   } else {

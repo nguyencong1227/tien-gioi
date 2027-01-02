@@ -186,6 +186,14 @@ export const HAN_GIAO_TRUM_PACK = defPack(
   ["ngu_nhan_thong_linh", "tran_uyen_giao", "hai_ca_ngu_co", "phuc_hai_giao", "giao_thu_mo"],
 );
 
+/** Năm quái thường Mê Hạt Hoang (#3746), khung lấy từ bản nhiều khung đã duyệt (Q-89..93); bản đồ chưa mở cổng. */
+export const ME_HAT_PACK = defPack(
+  "me_hat",
+  "atlas-me-hat",
+  ["me_hat_hoang"],
+  ["doc_giac_trung", "xuong_rong_tinh", "quy_dien_chu", "sa_giac_xa", "hu_cot_thuu"],
+);
+
 /** Mọi gói atlas quái (thứ tự không quan trọng; một loài chỉ thuộc MỘT gói, test canh). */
 export const MONSTER_ATLAS_PACKS: readonly MonsterAtlasPack[] = [
   HOA_THAN_PACK,
@@ -195,6 +203,7 @@ export const MONSTER_ATLAS_PACKS: readonly MonsterAtlasPack[] = [
   DO_KIEP_PACK,
   HAN_GIAO_PACK,
   HAN_GIAO_TRUM_PACK,
+  ME_HAT_PACK,
 ];
 
 /**

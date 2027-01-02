@@ -222,9 +222,9 @@ export function sanDai(vung, n, m) {
 /** Đá của lối lát cũ trước cổng phụ: viền tối, khuất, mặt, sáng; `phu` = tuyết hoặc rêu bám. */
 export const LOI_CU = {
   hac_phong: { da: [0x2c3434, 0x465050, 0x667070, 0x868e8a], phu: [0x3e5a3a, 0x587848] },
-  uy_van: { da: [0x38302e, 0x5a504c, 0x80746c, 0xa2968a], phu: [0x4a6a3c, 0x6a8c4c] },
+  uy_van: { da: [0x38302e, 0x6c6058, 0x9a8e82, 0xc0b4a6], phu: [0x4a6a3c, 0x6a8c4c] },
   han_van: { da: [0x4a5460, 0x6c7684, 0x909aa6, 0xb2bcc6], phu: [0xcddcea, 0xf4f9fc] },
-  lang_hoang: { da: [0x4a4640, 0x6c665c, 0x928a7c, 0xb4ac9a], phu: [0x8c7c3c, 0xaa9a50] },
+  lang_hoang: { da: [0x4c4234, 0x74664c, 0x9e8c68, 0xc4b288], phu: [0x8c7c3c, 0xaa9a50] },
 };
 /** Cạnh của một cụm phiến (ô). */
 export const CUM = 2;
