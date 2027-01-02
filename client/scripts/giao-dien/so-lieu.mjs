@@ -30,7 +30,7 @@ function tam(s) {
   ong(s, [[5.4, 4, 0.5], [2.6, 11.7, 0.5], [5.4, 19.4, 0.5]], NGA); // prettier-ignore
   o(s, 3, 11, 18, 12, VANG, (k) => 0.7 - k * 0.4);
   to(s, (x, y) => (x >= 17 && x <= 21 && abs(y - 11.5) <= (21.6 - x) * 0.95 ? [SAT, 0.7] : null));
-  diem(s, SON[3], [[3, 9], [4, 10], [5, 10], [3, 14], [4, 13], [5, 13]]); // prettier-ignore
+  diem(s, SON[3], [[3, 10], [4, 10], [3, 13], [4, 13]]); // prettier-ignore
 }
 /** Hồi chiêu: đồng hồ cát, cát ngọc đang chảy. */
 function hoiChieu(s) {
@@ -119,19 +119,19 @@ export const DAU_NHO = [
     ".kkkkkkkkkk.",
   ] },
   { id: "moi", nhan: "Có việc mới", hinh: [
-    "...kkkkkk...",
-    "..kRRrrrek..",
-    ".kRrrwwrrek.",
-    "kRrrrwwrrrek",
-    "kRrrrwwrrrek",
-    "krrrrwwrrrek",
-    "krrrrwwrrrek",
-    "krrrrrrrrrek",
-    "krrrrwwrrrek",
-    ".kerrwwreek.",
-    "..keeeeeek..",
-    "...kkkkkk...",
-  ] },
+      "...kkkkkk...",
+      "..kVVvvvnk..",
+      ".kVvvkkvvnk.",
+      "kVvvvkkvvvnk",
+      "kVvvvkkvvvnk",
+      "kvvvvkkvvvnk",
+      "kvvvvkkvvvnk",
+      "kvvvvvvvvvnk",
+      "kvvvvkkvvvnk",
+      ".knvvkkvnnk.",
+      "..knnnnnnk..",
+      "...kkkkkk...",
+    ] },
 ]; // prettier-ignore
 export function veDau(id) {
   const s = new Surface(12, 12);
