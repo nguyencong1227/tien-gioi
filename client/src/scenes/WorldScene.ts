@@ -942,7 +942,6 @@ export class WorldScene extends Phaser.Scene {
   private prevHp = 0;
   /** Đòn gần nhất của chính mình (suy "đòn trúng này của mình" cho hiệu ứng; xem gfx/fx/combat-fx.ts). */
   private lastAttack: MyAttack | null = null;
-  /** Hàng chữ bay theo mục tiêu: dồn đòn không đè chữ lên nhau (gfx/fx/combat-fx.ts). */
 
   /** Đánh dấu người chơi vừa tham gia giao tranh (tấn công hoặc bị tấn công) */
   public recordCombat() {
