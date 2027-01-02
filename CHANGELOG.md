@@ -10,6 +10,7 @@
 
 ### Người chơi
 
+- **Năm loài quái dễ lẫn vào nền nay có viền tối quanh thân (I, #3919):** Thạch Quy, Linh Viên, Thủy Thi, Miếu Xà và Hổ Ấu. Cài đặt đồ hoạ Thấp thì không có viền.
 - **Quái đang bị nhắm không còn khuất sau cây, mái nhà (I, #3919):** trước đây quái thường đứng sau bụi cây hoặc nhà chỉ còn thấy vòng đỏ và tên; nay con đang nhắm hiện rõ phía trên, nhả nhắm thì về chỗ cũ.
 - **Mũi tên "Dẫn đường" rõ hơn (B, mục 152.2):** mũi tên chỉ hướng nay luôn kèm khoảng cách theo ô ("55 ô"; đích ở bản đồ khác thì "Qua Bắc Môn Quan · 48 ô"), và đích có dấu riêng (vòng vàng có bốn vạch ngắm) trên bản đồ nhỏ lẫn bản đồ lớn; trước đây bản đồ nhỏ không đánh dấu gì. Nhân vật vẫn tự đi bằng tay người chơi, mũi tên tắt khi tới nơi. Hình dấu là hình tạm bằng mã, chờ hình của J (#3896).
 - **Bảng menu kiểu mới, bước 1: thanh thẻ dưới đáy (B, mục 151, #3879; CHỈ khi thêm `?menu=moi`, mặc định TẮT nên người chơi chưa thấy):** Đạo thể, Công pháp, Túi đồ, Nhiệm vụ có chung một thanh ở đáy (Đạo thể, Công pháp, Túi đồ, Nhiệm vụ, Đóng); chạm một lần là đổi bảng, bảng cũ đóng và bảng mới mở ngay không trượt lại, mũi tên Trái / Phải đi giữa các thẻ; lần mở sau nhớ chỗ cuộn. Nút cao 52 px, có nhãn chữ; điện thoại thay nút Đóng nổi và dấu ✕ đầu bảng bằng nút Đóng của thanh. Mã và CSS nạp lười cùng chunk bảng, cờ tắt thì không tải gì.
