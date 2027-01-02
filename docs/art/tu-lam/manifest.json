@@ -9633,6 +9633,15 @@
           "co_goc": [164, 152],
           "so_khung": 8,
           "ngay": "2027-01-02"
+        },
+        {
+          "chu": "U",
+          "ten": "ngón quắp như vuốt",
+          "anh": "HU-129/U.png",
+          "chu_thich": "Cùng thiết kế với bản T: sáu bàn tay ở rìa quắp cả bốn ngón như vuốt, hết giống ký hiệu tay",
+          "co_goc": [164, 152],
+          "so_khung": 8,
+          "ngay": "2027-01-02"
         }
       ]
     },
