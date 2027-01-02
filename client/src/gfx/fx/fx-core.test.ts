@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { AMBIENT_SHARE, FxBudget, OWN_OVERSHOOT, type FxCost } from "./budget";
-import { FLOAT_MS, FLOAT_MS_REDUCED, FloatSet, type FloatHooks, type FloatSpec } from "./float-set";
+import {
+  FLOAT_MS,
+  FLOAT_MS_REDUCED,
+  FLOAT_ROWS,
+  FloatSet,
+  type FloatHooks,
+  type FloatSpec,
+} from "./float-set";
 import { FX_CHARS, glyphUvs, layoutGlyphGrid, missingGlyphs } from "./glyphs";
 import {
   FX_FRAMES,
@@ -187,6 +194,60 @@ describe("gfx/fx: FloatSet (chữ bay)", () => {
     expect(log.hidden).toBe(3);
     set.spawn(spec("n"), 10);
     expect(log.created).toBe(3);
+  });
+});
+
+describe("gfx/fx: FloatSet xếp chữ cùng mục tiêu (#3961)", () => {
+  function make() {
+    const song = new Map<{ text: string }, { text: string; y: number; a: number }>();
+    const set = new FloatSet<{ text: string }>(
+      {
+        create: () => ({ text: "" }),
+        show: (i, s) => void song.set(i, { text: s.text, y: s.y, a: 1 }),
+        place: (i, y, a) => void Object.assign(song.get(i)!, { y, a }),
+        hide: (i) => void song.delete(i),
+      },
+      () => 20,
+    );
+    const ban = (text: string, now: number, key?: string, priority: 1 | 2 = 2) =>
+      set.spawn({ text, x: 0, y: 100, color: 0, size: 15, priority, key }, now);
+    return { set, song, ban };
+  }
+
+  it("dồn đòn ở mọi nhịp: hai chữ bất kỳ cách nhau ít nhất một dòng trong suốt lúc bay", () => {
+    for (const nhip of [0, 16, 50, 110, 200, 400]) {
+      const { set, song, ban } = make();
+      for (let t = 0; t <= 1600; t += 8) {
+        const k = nhip ? t / nhip : t === 0 ? 0 : -1;
+        if (Number.isInteger(k) && k >= 0 && k < 4)
+          for (let j = 0; j < (nhip ? 1 : 4); j++) ban(`${k}.${j}`, t, "q");
+        set.step(t, false);
+        const ys = [...song.values()].map((v) => v.y).sort((a, b) => a - b);
+        for (let i = 1; i < ys.length; i++)
+          expect(ys[i]! - ys[i - 1]!, `nhịp ${nhip}, lúc ${t}`).toBeGreaterThanOrEqual(15 - 1e-9);
+      }
+    }
+  });
+
+  it("mục tiêu khác hoặc không có mục tiêu: không đẩy nhau", () => {
+    const { set, song, ban } = make();
+    ban("a", 0, "q1");
+    ban("b", 0, "q2");
+    ban("c", 0);
+    ban("d", 0);
+    set.step(0, false);
+    expect([...song.values()].map((v) => v.y)).toEqual([100, 100, 100, 100]);
+  });
+
+  it("quá số hàng thì tắt chữ của người khác, giữ chữ của mình", () => {
+    const { set, song, ban } = make();
+    ban("mình", 0, "q", 2);
+    ban("khác", 0, "q", 1);
+    for (let i = 0; i < FLOAT_ROWS; i++) ban(`${i}`, 0, "q", 2);
+    set.step(1, false);
+    const con = [...song.values()].map((v) => v.text);
+    expect(con).toContain("mình");
+    expect(con).not.toContain("khác");
   });
 });
 

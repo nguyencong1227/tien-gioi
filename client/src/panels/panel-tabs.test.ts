@@ -139,7 +139,7 @@ describe("bộ nhớ thẻ và chỗ cuộn", () => {
   });
 });
 
-describe("nối vào ui.ts (chỉ khi bật ?menu=moi, nạp lười)", () => {
+describe("nối vào ui.ts (bật mặc định, nạp lười)", () => {
   /** Thân hàm `toggleXxx(...) {...}` của đối tượng `ui` (cắt tới hàm kế). */
   const body = (name: string): string => {
     const at = ui.indexOf(`\n  ${name}(force?: boolean) {`);
@@ -162,9 +162,11 @@ describe("nối vào ui.ts (chỉ khi bật ?menu=moi, nạp lười)", () => {
     }
   });
 
-  it("cờ tắt thì không làm gì (không kéo chunk): showPanelTabs rẽ ở menuMoiOn()", () => {
+  it("bật mặc định: showPanelTabs chỉ gọi thanh thẻ sau khi bảng mở, không còn rẽ theo cờ", () => {
     const fn = ui.slice(ui.indexOf("function showPanelTabs"));
-    expect(fn.slice(0, fn.indexOf("\n}\n"))).toMatch(/if \(!menuMoiOn\(\)\) return;/);
+    const body = fn.slice(0, fn.indexOf("\n}\n"));
+    expect(body).toContain("panelTabsRunner.run((m) => m.panelTabs.show(panel));");
+    expect(body).not.toMatch(/menuMoiOn/);
   });
 
   it("đổi bảng dùng chính toggle... của ui (phím tắt, modalStack, Esc giữ nguyên)", () => {

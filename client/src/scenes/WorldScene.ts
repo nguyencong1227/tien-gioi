@@ -73,13 +73,13 @@ import {
   rarityTint,
 } from "../gfx/fx/world-fx";
 import {
-  FloatLanes,
   healAmount,
   healNumber,
   isMonsterDeath,
   isMyHit,
   planHitFx,
   planHitNumber,
+  PLAYER_NUMBER_DY,
   planMonsterDeath,
   type HitInput,
   type MyAttack,
@@ -942,8 +942,6 @@ export class WorldScene extends Phaser.Scene {
   private prevHp = 0;
   /** Đòn gần nhất của chính mình (suy "đòn trúng này của mình" cho hiệu ứng; xem gfx/fx/combat-fx.ts). */
   private lastAttack: MyAttack | null = null;
-  /** Hàng chữ bay theo mục tiêu: dồn đòn không đè chữ lên nhau (gfx/fx/combat-fx.ts). */
-  private floatLanes = new FloatLanes();
 
   /** Đánh dấu người chơi vừa tham gia giao tranh (tấn công hoặc bị tấn công) */
   public recordCombat() {
@@ -1510,6 +1508,7 @@ export class WorldScene extends Phaser.Scene {
       onInvLock: (itemId, locked) =>
         !this.isReconnecting && this.room.send(INV_LOCK_MSG, { itemId, locked }),
       isFighting: () => this.isFighting(),
+      inCombat: () => this.isInCombat(),
       // Bảng Công pháp kiểu mới (`?menu=moi`, #3879): khung xem trước chiêu. `import()` PHẢI nằm ở đây (đầu `xem-truoc-chieu.ts` giải thích), chunk chỉ nạp lúc người chơi chọn xem một chiêu
       onSkillPreview: (host, skillId, level) => this.mountSkillPreview(host, skillId, level),
       onDialogAction: (action) => {
@@ -3725,6 +3724,8 @@ export class WorldScene extends Phaser.Scene {
    * Bảng nút GM (mục 141, #3707): mã nằm ở chunk nạp THEO NHU CẦU (`gm-panel-ui`, khai ở `static.lazyOnDemand`): người thường KHÔNG BAO GIỜ tải nó; chỉ nạp khi máy chủ gửi `gmState` đầu tiên.
    * Lệnh đi qua `sendAmbush` (không gửi khi đang nối lại). `gmLatest` giữ tin mới nhất nhận trước khi chunk về để áp lại ngay khi bảng dựng xong.
    */
+  /** Hộp "Gắn vào ô nào" đang mở hoặc đang đợi đánh xong */
+  private askingSlot = false;
   private gmPanel?: InstanceType<(typeof import("../gm-panel-ui"))["GmPanel"]>;
   private gmLoading = false;
   private gmClosed = false;
@@ -4784,6 +4785,56 @@ export class WorldScene extends Phaser.Scene {
     this.skills.set(m, performance.now());
     this.nextSkillBarAt = 0; // vẽ lại ngay khung hình sau
     this.refreshSkillsPanel();
+    this.askNewSkill();
+  }
+
+  /** Vừa học chiêu mà hết ô trống: hỏi gắn vào ô nào (#3884). Đang đánh thì đợi đánh xong; học nhiều quyển liền thì hỏi lần lượt. */
+  private askNewSkill() {
+    if (this.askingSlot || !this.skills.hasFresh) return;
+    this.askingSlot = true;
+    const again = () => {
+      this.askingSlot = false;
+      this.askNewSkill();
+    };
+    // `isInCombat`, không phải `isFighting`: khoá mục tiêu đứng yên thì không được đợi mãi
+    if (this.isInCombat()) {
+      window.setTimeout(again, 1000);
+      return;
+    }
+    const me = this.me();
+    const def = this.skills.takeUnslotted();
+    const open = BAR_SLOTS.filter((n) => me && slotOpen(n, me.realm));
+    if (!def || !open.length) {
+      this.askingSlot = false;
+      return;
+    }
+    import("../gan-o").then(
+      (m) =>
+        m.askSlot(
+          def.name,
+          open.map((slot) => {
+            const d = skillOf(this.skills.skillAt(slot));
+            return {
+              slot,
+              name: d?.name ?? "",
+              paint: (icon: HTMLElement) => d && this.paintSkillIcon(icon, d),
+            };
+          }),
+          () => this.isInCombat(),
+          (slot) => {
+            if (slot !== null && !this.isReconnecting)
+              this.room.send(SKILL_MSG.slot, slotMessage(slot as SkillSlot, def.id));
+            again();
+          },
+        ),
+      again, // tải chunk lỗi: bỏ câu hỏi này, người chơi vẫn gắn được ở bảng Công pháp
+    );
+  }
+
+  private paintSkillIcon(icon: HTMLElement, d: SkillDef) {
+    icon.classList.add("skico");
+    icon.innerHTML = skillIconSvg(d);
+    icon.style.setProperty("--si-c", elementColor(d.element));
   }
 
   /** Dựng lại mô hình bảng Công pháp từ sổ chiêu + cảnh giới hiện tại (khi nhận `skills`, khi mở bảng, khi cảnh giới / linh lực tối đa đổi lúc đang mở). */
@@ -4936,11 +4987,7 @@ export class WorldScene extends Phaser.Scene {
           return {
             id,
             name: d.name,
-            paint: (icon: HTMLElement) => {
-              icon.classList.add("skico");
-              icon.innerHTML = skillIconSvg(d);
-              icon.style.setProperty("--si-c", elementColor(d.element));
-            },
+            paint: (icon: HTMLElement) => this.paintSkillIcon(icon, d),
           };
         });
       },
@@ -5357,12 +5404,10 @@ export class WorldScene extends Phaser.Scene {
         // Hồi máu bằng đan dược...: chữ xanh + ánh sáng (hồi tự nhiên từng số nguyên không qua ngưỡng nên không ồn)
         const n = healNumber(healed);
         this.fx.play("heal-glow", this.predX, this.predY - 8);
-        this.fx.floatNumber(
-          n.text,
-          this.predX,
-          this.predY - 24 + this.floatLanes.offset("heal", this.time.now),
-          n,
-        );
+        this.fx.floatNumber(n.text, this.predX, this.predY + PLAYER_NUMBER_DY, {
+          ...n,
+          key: this.sid,
+        });
       }
       this.prevHp = me.hp;
       ui.hud(me, this.state.online ?? this.state.players.size);
@@ -8146,8 +8191,8 @@ export class WorldScene extends Phaser.Scene {
     this.fx.floatNumber(
       n.text,
       m.x + Phaser.Math.Between(-8, 8),
-      m.y + this.floatLanes.offset(m.target, this.time.now),
-      n,
+      m.toPlayer ? m.y + 20 + PLAYER_NUMBER_DY : m.y, // máy chủ gửi y cao hơn chân người chơi 20 px
+      { ...n, key: m.target },
     );
   }
 
@@ -8159,6 +8204,10 @@ export class WorldScene extends Phaser.Scene {
         ? this.state?.players?.get(m.target)
         : this.state?.monsters?.get(m.target);
     const maxHp = target?.maxHp ?? 0;
+    const mine =
+      !targetIsMe &&
+      !m.toPlayer &&
+      isMyHit(this.lastAttack, this.time.now, { x: this.predX, y: this.predY }, m);
     return {
       amount: m.amount,
       crit: Boolean(m.crit),
@@ -8169,10 +8218,9 @@ export class WorldScene extends Phaser.Scene {
       kind: m.toPlayer ? undefined : (target as { kind?: string } | undefined)?.kind,
       // Trùm đang có giáp: số bay xanh nhạt, nhỏ hơn (người đánh biết sát thương đang bị giảm)
       armored: !m.toPlayer && this.bossFx.armorOf(m.target, this.time.now) !== null,
-      mine:
-        !targetIsMe &&
-        !m.toPlayer &&
-        isMyHit(this.lastAttack, this.time.now, { x: this.predX, y: this.predY }, m),
+      mine,
+      // `mine` là suy đoán (độc, vùng chiêu của mình tới trễ thì trượt): không thấy ai khác thì chắc chắn là của mình
+      others: !mine && !m.toPlayer && this.players.size > 1,
     };
   }
 }

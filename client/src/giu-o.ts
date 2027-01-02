@@ -4,7 +4,9 @@ import { readPref, writePref } from "./ui-util";
 
 export const PICK_HOLD_MS = 400;
 export const MAX_CHOICES = 6;
-const CELL = 72; // khớp `#giu-o > div` ở hud-cung.css
+// khớp `#giu-o > div` ở hud-cung.css; cao đủ cho hình 36 px và tên ba dòng
+const CELL = 72;
+const CELL_H = 86;
 const GAP = 6;
 const PAD = 8;
 const COLS = 3;
@@ -96,7 +98,7 @@ function openPicker(btn: HTMLElement, list: readonly Choice[]): Picker {
   const cols = Math.min(COLS, list.length);
   const rows = Math.ceil(list.length / COLS);
   const w = cols * CELL + (cols - 1) * GAP + 2 * PAD;
-  const h = rows * CELL + (rows - 1) * GAP + 2 * PAD;
+  const h = rows * CELL_H + (rows - 1) * GAP + 2 * PAD;
   const at = pickerSpot(btn.getBoundingClientRect(), w, h, window.innerWidth, window.innerHeight);
   root.style.cssText = `left:${at.left}px;top:${at.top}px;width:${w}px;grid-template-columns:repeat(${cols},${CELL}px)`;
   doc.getElementById("ui")?.append(root);

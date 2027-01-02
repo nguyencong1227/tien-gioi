@@ -167,21 +167,11 @@ try {
     await sleep(500); // điện thoại: tấm trượt lên (0,22 s)
   };
 
-  // ---------------------------------------------------------------- 1. cờ TẮT = sổ cũ nguyên vẹn
-  console.log("--- cờ TẮT (mặc định): sổ cũ, không có #nhiem-vu-moi ---");
-  await openWith("skills=mock&n=2&realm=3", { w: 1280, h: 720, mobile: false });
-  await seed();
-  await openQuest();
-  let st = await state();
-  check(
-    !st.rootExists && st.oldCards === 4,
-    `không có #nhiem-vu-moi, sổ cũ còn ${st.oldCards} thẻ .q-card`,
-  );
-
+  let st;
   // ---------------------------------------------------------------- 2. cờ BẬT ở mọi khung
   for (const f of FRAMES.filter((x) => !ONLY || x.id === ONLY)) {
     console.log(`--- ?menu=moi ở ${f.w}x${f.h} (${f.id}): 4 nhiệm vụ, 1 đã đủ ---`);
-    await openWith("skills=mock&n=2&realm=3&menu=moi", f);
+    await openWith("skills=mock&n=2&realm=3", f);
     await seed();
     await openQuest();
     st = await state();

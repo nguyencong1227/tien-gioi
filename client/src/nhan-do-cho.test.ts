@@ -97,6 +97,10 @@ describe("chỗ của thông báo nhận đồ ở bố cục vòng cung (#3919)
     expect(dung([0, 2, 1, 3, 1], true).con).toEqual(["1:2", "3:3", "4:1"]);
   });
 
+  it("dòng vừa thêm luôn được giữ, kể cả khi bậc thấp nhất", () => {
+    expect(dung([2, 3, 2, 0], true).con).toEqual(["1:3", "2:2", "3:0"]);
+  });
+
   it("ngoài bố cục vòng cung: trả chỗ về style.css, giữ sáu dòng mới nhất", () => {
     const r = dung([4, 0, 0, 0, 0, 0, 0, 0], false);
     expect([r.style.left, r.style.top, r.style.maxWidth]).toEqual(["", "", ""]);
