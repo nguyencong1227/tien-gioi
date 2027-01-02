@@ -199,6 +199,28 @@ try {
       check(hide.length === 0, `không che người đứng giữa màn${bad(hide.map((b) => b.id))}`);
       const miss = list.filter((b) => b.hit !== b.id);
       check(miss.length === 0, `chạm trúng nút${bad(miss.map((b) => `${b.id} -> ${b.hit}`))}`);
+      if (HUD === "cung") {
+        // Thông báo nhận đồ (#3919): năm món tên dài một lúc, không dòng nào đè nút, bảng hay người
+        const feed = JSON.parse(
+          await js(`(() => {
+          const feed = document.getElementById('gain-feed'); feed.replaceChildren();
+          window.__ui.onInv({ slots: [], cd: {}, gained: ['nanh_soi', 'xich_mang_kiem', 'phu_hoa_dan', 'thuong_hoi_linh_dan', 'kinh_bich_thuy_hoi_xuan'].map((itemId) => ({ itemId, qty: 1 })) });
+          const out = [...feed.children].map((e) => { e.style.animation = 'none'; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
+          return JSON.stringify(out);
+        })()`),
+        );
+        const hitFeed = [
+          ...list.map((b) => ({ ...b, round: false })),
+          ...m.panels,
+          { id: "người chơi", ...me },
+        ].filter((t) => feed.some((f) => gapOf(f, t) <= 0));
+        const offFeed = feed.filter((f) => f.x < 0 || f.y < 0 || f.x + f.w > w || f.y + f.h > h);
+        check(
+          feed.length >= 1 && feed.length <= 3 && hitFeed.length === 0 && offFeed.length === 0,
+          `thông báo nhận đồ (${feed.length} dòng) không đè gì${bad(hitFeed.map((t) => t.id))}`,
+        );
+        await shot(`${name}-nhan-do`);
+      }
       if (HUD === "cung") check(m.brk !== "skills", `nút Đột phá nằm ở ${m.brk}`);
       for (let i = 0; i < m.panels.length; i++)
         for (let j = i + 1; j < m.panels.length; j++)
