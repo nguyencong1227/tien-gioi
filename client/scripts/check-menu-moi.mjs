@@ -172,18 +172,10 @@ try {
     await sleep(350); // tấm trượt lên 0,2 s
   };
 
-  // ---------------------------------------------------------------- 1. cờ TẮT: ☰ mở hàng nút cũ
-  console.log("--- cờ TẮT (mặc định), 390x844: ☰ mở hàng nút cũ, không có tấm mới ---");
-  await openWith("skills=mock&n=2&realm=3", { w: 390, h: 844, mobile: true });
-  await seed();
-  await evalJs("document.getElementById('btn-menu').click(); 1");
-  await sleep(300);
-  let st = await state();
-  check(!st.exists && st.oldOpen, `không có #menu-moi, hàng nút cũ mở (form ${st.form})`);
-
+  let st;
   // ---------------------------------------------------------------- 2. cờ BẬT ở mọi khung
   for (const f of FRAMES.filter((x) => !ONLY || x.id === ONLY)) {
-    await openWith("skills=mock&n=2&realm=3&menu=moi", f);
+    await openWith("skills=mock&n=2&realm=3", f);
     await seed();
     st = await state();
     console.log(`--- ?menu=moi ở ${f.w}x${f.h} (${f.id}, form ${st.form}) ---`);

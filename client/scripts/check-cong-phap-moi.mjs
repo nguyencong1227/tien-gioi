@@ -180,19 +180,13 @@ try {
     await sleep(500); // điện thoại: tấm trượt lên (0,22 s)
   };
 
-  // ---------------------------------------------------------------- 1. cờ TẮT = bảng cũ nguyên vẹn
-  console.log("--- cờ TẮT (mặc định): bảng Công pháp cũ, không có #skills-moi ---");
-  await openWith("skills=mock&n=2", { w: 1280, h: 720, mobile: false });
-  await openSkills();
-  let st = await state();
-  check(!st.root && st.oldListShown, "không có #skills-moi, danh sách cũ còn hiện");
-
+  let st;
   // ---------------------------------------------------------------- 2. cờ BẬT ở mọi khung
   for (const f of FRAMES.filter((x) => !ONLY || x.id === ONLY)) {
     console.log(
       `--- ?menu=moi ở ${f.w}x${f.h} (${f.id}), Kim Đan (mở ô 2-4), 2 chiêu đã gắn (ô 2, 3), học 5 chiêu ---`,
     );
-    await openWith("skills=mock&n=2&realm=3&menu=moi", f);
+    await openWith("skills=mock&n=2&realm=3", f);
     await openSkills();
     st = await state();
     check(
@@ -433,7 +427,7 @@ try {
   // ---------------------------------------------------------------- 3. đổi chiêu <= 3 chạm từ lúc bảng đóng (mục 151.6)
   console.log("--- đổi một chiêu: mở bảng + chọn + chạm ô = 3 chạm (hạn mức 151.6: <= 4) ---");
   // máy tính: nút Công pháp nằm sẵn ở HUD (điện thoại còn phải mở ☰ trước, việc của #3884)
-  await openWith("skills=mock&n=2&realm=3&menu=moi", { w: 1280, h: 720, mobile: false });
+  await openWith("skills=mock&n=2&realm=3", { w: 1280, h: 720, mobile: false });
   let taps = 0;
   const tapN = async (sel) => {
     taps++;
@@ -455,7 +449,7 @@ try {
 
   // ---------------------------------------------------------------- 4. nhiều chiêu: ô tìm
   console.log("--- 20 chiêu: có ô tìm, gõ là lọc lưới ---");
-  await openWith("skills=mock&n=2&realm=3&menu=moi", { w: 1280, h: 720, mobile: false });
+  await openWith("skills=mock&n=2&realm=3", { w: 1280, h: 720, mobile: false });
   await evalJs(`(() => { const ui = window.__ui, orig = ui.setSkillsModel.bind(ui);
     ui.setSkillsModel = (m) => { const rows = [];
       for (let k = 0; k < 4; k++) for (const r of m.rows) rows.push(k === 0 ? r : { ...r, id: r.id + '_' + k, name: r.name + ' ' + k, slotNow: null, slotLabel: 'Chưa gắn', unequip: null, slots: r.slots.map((s) => ({ ...s, here: false })) });
