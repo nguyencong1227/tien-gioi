@@ -5,6 +5,7 @@
  *   npm run build -w client && node client/scripts/check-quai-cay.mjs [--map <id>] [--shots <thư mục>] [--slow-frame <ms>]
  *
  * Đặt quái sau một cây thật của bản đồ rồi chạy ĐÚNG `sc.update` của cảnh với giờ ảo, đọc độ sâu của quái: thường = theo y (dưới cây), gồng (`onFx warn`) = trên cây, hết `ms` = trả về; bị nhắm = trên cây, nhả nhắm = trả về; trùm = luôn trên cây.
+ * Thêm: quái cùng màu nền (`QUAI_CHIM_NEN`) có viền tối bám sprite, quái khác không có, gục thì tắt.
  * `--shots` chụp ảnh 360x640: `truoc` (như khi chưa có luật) và `sau`.
  */
 import http from "node:http";
@@ -177,6 +178,39 @@ async function main() {
       m.set("trum", { kind: "lang_vuong", x: ${tree.x}, y: ${tree.y - 12}, hp: 100, maxHp: 100, angle: 0 }); return 1; })()`);
     await until("Boolean(window.__scene.monsters.get('trum'))", "trùm hiện");
     check((await depthAt("trum")) > tree.y, "trùm sau cây: luôn nằm trên cây, không cần vùng báo");
+
+    // #3919: quái cùng màu nền có viền tối bám đúng khung hình; một lượt `evaluate`, vòng `sc.update` thật
+    const vien = JSON.parse(
+      await evalJs(`(() => { const sc = window.__scene, M = sc.state.monsters, now = sc.time.now;
+        M.clear(); sc.update(now, 16);
+        const m = (kind, angle) => ({ kind, x: sc.predX + 40, y: sc.predY + 40, hp: 30, maxHp: 40, angle });
+        M.set("v-nen", m("ho_au", 0)); M.set("v-thuong", m("lang", 0));
+        sc.update(now, 16); sc.update(now, 16);
+        const e = sc.monsters.get("v-nen"), s = e.sprite, root = e.root;
+        const ban = () => root.list.filter((o) => o !== s && o.frame === s.frame);
+        const doc = () => ({ so: ban().length, hien: ban().filter((o) => o.visible).length,
+          lech: ban().map((o) => Math.round(o.x - s.x) + "," + Math.round(o.y - s.y)).sort().join(" "),
+          duoi: ban().every((o) => root.getIndex(o) < root.getIndex(s)), lat: ban().every((o) => o.flipX === s.flipX), flip: s.flipX });
+        const a = doc();
+        M.get("v-nen").angle = Math.PI; s.y += 3; sc.update(now + 400, 16);
+        const b = doc();
+        const l = sc.monsters.get("v-thuong");
+        const thuong = l.root.list.filter((o) => o !== l.sprite && o.frame === l.sprite.frame).length;
+        const giu = ban();
+        M.delete("v-nen"); sc.update(now + 420, 16);
+        return JSON.stringify({ a, b, thuong, bong: e.shadowOn, guc: giu.filter((o) => o.visible).length, sau: giu.length }); })()`),
+    );
+    const LECH = "-1,0 0,-1 0,1 1,0";
+    check(
+      vien.bong && vien.a.so === 4 && vien.a.hien === 4 && vien.a.lech === LECH && vien.a.duoi,
+      `quái cùng màu nền: bốn bản viền dưới sprite (${JSON.stringify(vien.a)})`,
+    );
+    check(
+      vien.b.flip !== vien.a.flip && vien.b.lat && vien.b.so === 4 && vien.b.lech === LECH,
+      "quay mặt, đổi khung: viền bám theo sprite",
+    );
+    check(vien.thuong === 0, "quái khác không có viền");
+    check(vien.sau === 4 && vien.guc === 0, "gục: viền tắt ngay");
     check(pageErrors === 0, `không lỗi trang (${pageErrors})`);
     ws.close();
   } finally {
