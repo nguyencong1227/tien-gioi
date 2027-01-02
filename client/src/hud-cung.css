@@ -196,6 +196,12 @@ html.hud-cung[data-orient="landscape"][data-touch-scheme="dpad"] #ui #hud-col-le
   /* cột gập không tự tính bề rộng cột hai: 150 + khe + nhãn Nhiệm vụ lúc mở 190 */
   width: 348px;
 }
+/* ... nên khung chat thu gọn phải dừng trước cột đó: 468 = 310 (mép phải Tổ đội) + khe 6 + 152 (mép phải khung chat tới mép màn) */
+html.hud-cung[data-orient="landscape"][data-touch-scheme="dpad"]
+  #ui
+  #chat.collapsed:not(.idle, .typing) {
+  width: min(340px, 34vw, 100vw - 468px);
+}
 
 /* Dọc: Tổ đội và Nhiệm vụ cùng mở thì cột trái dừng trên hàng nút ngữ cảnh rồi tự cuộn */
 html.hud-cung[data-orient="portrait"] #ui #hud-col-left {
