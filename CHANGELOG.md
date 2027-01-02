@@ -11,6 +11,7 @@
 ### Người chơi
 
 - **Menu kiểu mới thành MẶC ĐỊNH, bảng cũ được gỡ (B, mục 150 / 151, Refs #3880 #3881 #3882; A chốt bật mặc định):** Đạo thể (sáu ô hai bên nhân vật, dấu ▲ tốt hơn, nút Mặc N món, Thọ nguyên / Thần thức), Túi đồ (▲, lọc, sắp xếp, khoá món), Công pháp (khung xem trước chiêu, gắn ô bằng một chạm), Nhiệm vụ (thẻ có mặt người giao, hình mục tiêu, tiến độ, Dẫn đường một chạm) và Menu ☰ ô hình lớn trên điện thoại nay hiện cho MỌI người chơi, không cần `?menu=moi`. Không còn `?menu=cu`: các bảng Nhân vật, Công pháp và thẻ "Đang làm" của Sổ nhiệm vụ kiểu cũ đã xoá khỏi mã (gói tải lười `ui-panels` nhẹ đi ~4,7 KB, tổng JS khởi động ~1 KB); thẻ "Đã hoàn thành", lưới Túi, hộp xác nhận vứt và hàng nút HUD trên máy tính giữ nguyên. Id nút cũ (`#btn-char`, `#btn-skills`...) và phím tắt giữ nguyên.
+- **Quái và trùm đuổi theo không còn quẫy chân như nhấp nháy (M, #3970):** rõ nhất ở rắn, vượn con, cóc; tốc độ di chuyển không đổi.
 - **Thẻ mặc nhanh (C, mục 151.4, #3884):** vừa nhận món tốt hơn hẳn món đang mặc thì hiện thẻ có hình món, chỉ số tăng thêm và nút Mặc; đang đánh thì đợi đánh xong, 8 giây không chạm thì tự mất. Mặc rồi có nút Hoàn tác trong 5 giây, món cũ về túi.
 - **Học xong kinh quyển được hỏi gắn vào ô nào (C, mục 151.4, #3884):** còn ô trống thì chiêu mới tự vào ô như trước. Hết ô trống thì hiện hộp các ô đang mở, chạm một ô là thay, hoặc chọn Để sau. Đang đánh thì đợi đánh xong mới hỏi.
 - **Hình chiêu trên nút điện thoại to hơn (I, #3919):** hình trong nút tăng từ 28 lên 36 px, chiêu màu tối dễ nhận ra hơn; cỡ nút không đổi.
