@@ -23,7 +23,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:move-keys": 130,
   "e2e:text-size": 209, // đo CI trung vị 08/12 (170 -> 209; trung vị CI 208.8 s (3 lượt))
   "e2e:skill-touch": 141, // 11/12 trung vị 3 lượt 7 shard: 120 -> 141
-  "e2e:hud-cung": 170, // TẠM: đo ở một lõi cục bộ 169 s (02/01); thay bằng trung vị CI của 5 lượt only=hud-cung
+  "e2e:hud-cung": 245, // 02/01/2027 trung vị 3 lượt CI only=hud-cung có ca giữ ô: 242,6 / 245,4 / 279,0 s
   "e2e:sell-confirm": 98, // trung vị CI 97,5 s (4 lượt)
   "e2e:shop-qty": 111, // 01/01 trung vị 3 lượt 9-shard: 152 -> 111 (110,1 s)
   "e2e:limbo-confirm": 132, // đo CI trung vị 08/12 (109 -> 132; trung vị CI 132 s (3 lượt))

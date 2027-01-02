@@ -10,6 +10,7 @@
 
 ### Người chơi
 
+- **Học xong kinh quyển được hỏi gắn vào ô nào (C, mục 151.4, #3884):** còn ô trống thì chiêu mới tự vào ô như trước. Hết ô trống thì hiện hộp các ô đang mở, chạm một ô là thay, hoặc chọn Để sau. Đang đánh thì đợi đánh xong mới hỏi.
 - **Giữ ô để đổi chiêu và đan (C, mục 151.4, #3884):** trên cảm ứng, giữ ô chiêu 0,4 giây hiện tối đa sáu chiêu đã học chưa gắn (vừa dùng đứng trước), trượt ngón tới rồi thả để đổi, thả chỗ khác là huỷ. Giữ ô đan để chọn loại đan khác, máy nhớ lựa chọn. Lúc không đánh, chiêu và đan dùng khi nhấc ngón; đang đánh thì vẫn dùng ngay khi chạm.
 - **Nút phản hồi ngay khi chạm (C, mục 151.3, #3884):** nút trên màn chơi sáng và lún từ lúc đặt ngón, máy rung nhẹ nếu có hỗ trợ (bật "giảm chuyển động" thì không rung). Ô đan và Kiếm khí đang hồi hiện số giây; chạm vào thì nút lắc và rung hai nhịp.
 - **Ngự Phong Quyết và Thái Hoa Bổ Nguyên không còn che mất nhân vật (I, #3919):** chiếc lá và cánh tay hứng sương nay nằm sau người dùng chiêu.
