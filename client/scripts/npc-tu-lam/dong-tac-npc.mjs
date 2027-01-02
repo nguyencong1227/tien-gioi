@@ -599,6 +599,8 @@ const NGHE = {
     nghe: { ten: "Rèn sắt", ms: 95, khung: renSat },
   },
   den: {
+    // rộng thêm hai cột phải: quầng đèn lúc đưa ra xa (#3924)
+    co: [38, 42],
     tho: (f) => ({
       den: [[0, 0, 1, 1, 0, 0, -1, -1][f], 0],
       quang: 1 + 0.08 * Math.sin((TAU * f) / 8),
