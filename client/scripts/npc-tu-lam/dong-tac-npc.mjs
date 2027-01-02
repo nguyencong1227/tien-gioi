@@ -8,6 +8,7 @@
 import { NPC_DONG_TAC_CHO_DUYET } from "./dong-tac-an-gia.mjs";
 import { NPC_DONG_TAC_DONG_PHU } from "./dong-tac-dong-phu.mjs";
 import { NPC_DONG_TAC_HAN_GIAO } from "./dong-tac-han-giao.mjs";
+import { NPC_DONG_TAC_SA_O } from "./dong-tac-sa-o.mjs";
 import { NPC_DONG_TAC_SU_GIA } from "./dong-tac-su-gia.mjs";
 import { NPC_DONG_TAC_UY_VAN } from "./dong-tac-uy-van.mjs";
 
@@ -675,6 +676,7 @@ export {
   NPC_DONG_TAC_CHO_DUYET,
   NPC_DONG_TAC_DONG_PHU,
   NPC_DONG_TAC_HAN_GIAO,
+  NPC_DONG_TAC_SA_O,
   NPC_DONG_TAC_SU_GIA,
 };
 export const SO_KHUNG = 8;
@@ -688,7 +690,8 @@ export function tuTheNpc(id, kieu, f) {
     NPC_DONG_TAC_CHO_DUYET[id] ??
     NPC_DONG_TAC_HAN_GIAO[id] ??
     NPC_DONG_TAC_DONG_PHU[id] ??
-    NPC_DONG_TAC_SU_GIA[id];
+    NPC_DONG_TAC_SU_GIA[id] ??
+    NPC_DONG_TAC_SA_O[id];
   const P = kieu === "tho" ? { ...tho(f), ...v.tho?.(f) } : v.nghe.khung(f);
   return { co: v.co, goc: v.goc, ...P };
 }
