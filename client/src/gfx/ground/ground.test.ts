@@ -149,6 +149,44 @@ describe("GroundPainter", () => {
     expect(shore).toBeGreaterThan(100);
     expect(off / shore).toBeLessThan(0.03);
   });
+
+  it("vũng nước 1-2 ô (#3910) ở mọi bản đồ: vẽ gần đủ cỡ ô chặn, không còn là đốm mờ, không tràn quá nửa ô", () => {
+    let vung = 0;
+    for (const id of Object.keys(GROUND_PALETTES)) {
+      const g = getMap(id);
+      if (!g) continue;
+      const { w, h, seed } = g.def;
+      const wet = (x: number, y: number) =>
+        x >= 0 && y >= 0 && x < w && y < h && g.tiles[y * w + x] === T.Water;
+      const quanh = (x: number, y: number) =>
+        [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].filter(([a, b]) => wet(a!, b!)); // prettier-ignore
+      let p: GroundPainter | undefined;
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) {
+          if (!wet(x, y)) continue;
+          const ke = quanh(x, y);
+          if (ke.length > 1 || (ke[0] && quanh(ke[0][0]!, ke[0][1]!).length > 1)) continue;
+          // ô kề chéo nước khác thì mép hai vũng nhập nhau, không đo được cỡ riêng
+          if ([-1, 1].some((i) => wet(x + i, y - 1) || wet(x + i, y + 1))) continue;
+          vung++;
+          p ??= new GroundPainter(g.tiles, w, h, seed, GROUND_PALETTES[id]!);
+          const S = TILE * 2;
+          const m = p.materials(x * TILE - TILE / 2, y * TILE - TILE / 2, S);
+          let trong = 0;
+          let vien = 0;
+          for (let i = 0; i < S * S; i++) {
+            if (m[i] !== Mat.Water) continue;
+            const [px, py] = [i % S, Math.floor(i / S)];
+            if (px >= S / 4 && px < (S * 3) / 4 && py >= S / 4 && py < (S * 3) / 4) trong++;
+            else if (ke.length === 0 && (px === 0 || py === 0 || px === S - 1 || py === S - 1))
+              vien++;
+          }
+          expect(trong / TILE ** 2, `${id} ô ${x},${y}`).toBeGreaterThan(0.45);
+          expect(vien, `${id} ô ${x},${y}`).toBe(0);
+        }
+    }
+    expect(vung).toBeGreaterThan(20);
+  });
 });
 
 describe("GroundLayer", () => {

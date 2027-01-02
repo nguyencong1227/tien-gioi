@@ -2,7 +2,7 @@
 // `HINH[slug] = { dang, ve(màu, dáng) -> Tranh }`, `màu` theo cột `Biến thể` của docs/canh-quan/linh_vien_son.md; mọi điểm ảnh đặc hẳn.
 // Dấu riêng của vùng: rêu rủ từ mọi mép ngang (`reuRu`), đá vôi dựng có khía dọc (`cotDa`), lá to kiểu rừng ẩm (cọ, chuối, dương xỉ thân gỗ), đồ chùa son vàng.
 import { coBong, cucDai, hoaChuong, hoaLiTi } from "../bai-hoa.mjs";
-import { bam, tong, Tranh } from "../net.mjs";
+import { bam, tong, Tranh, trongBai } from "../net.mjs";
 import { kho, khoiDa } from "./ho-lam-hai.mjs";
 import { phan as phanChung, vo } from "./liet-ho-hoang.mjs";
 
@@ -1277,6 +1277,7 @@ function nenDa(v, y0, hat) {
     const tren =
       y0 + Math.round(Math.sin((x / v.w) * Math.PI * 4 + hat) * 1.4 + bam(x >> 1, hat, 7) * 2);
     for (let y = tren; y < v.h; y++) {
+      if (!trongBai(x, y, v.w, v.h, hat)) continue;
       const h = bam(x >> 1, y >> 1, hat);
       v.px(
         x,
@@ -1423,13 +1424,15 @@ function soi(_m, d) {
   return v;
 }
 /** Vách nền của khối đá 2 ô: nét chỉ phụ thuộc `x` theo chu kỳ 32 nên hai ô cạnh nhau (dáng nào cũng vậy) nối liền, không lộ đường ghép. */
-function vachNen(v, cao = 32) {
+function vachNen(v, hat) {
+  const cao = 32;
   const song = (x, k, p) => Math.sin(((x * k) / 32) * Math.PI * 2 + p);
   for (let x = 0; x < 32; x++) {
     const mep = 6 + Math.round(song(x, 1, 0.4) * 1.8 + song(x, 3, 1) * 1.1);
     const tua = mep + 3 + Math.round(song(x, 5, 2) * 1.6 + song(x, 9, 0) * 1.2);
     const day = cao - 4 + Math.round(song(x, 2, 1) * 1.2);
     for (let y = 0; y < cao; y++) {
+      if (!trongBai(x, y, 32, cao, hat)) continue;
       const h = bam(x >> 1, y >> 1, 641);
       if (y > day) v.px(x, y, h > 0.5 ? REU[1] : h > 0.2 ? DA[2] : DA[1]);
       else if (y <= mep) v.px(x, y, y === mep ? REU[4] : h > 0.7 ? REU[3] : REU[2]);
@@ -1452,7 +1455,7 @@ function vachNen(v, cao = 32) {
 }
 function daTang(_m, d) {
   const v = new Tranh(32, 32);
-  vachNen(v);
+  vachNen(v, 651 + d);
   cotDa(
     v,
     [
