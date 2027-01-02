@@ -424,7 +424,7 @@ describe("nối dây (canh mã nguồn)", () => {
   it("look-pick-ui.ts: bảng PHÁT sự kiện đồng bộ khi đổi và NHẬN sự kiện của bảng khác (bỏ qua của chính mình, không ghi bộ nhớ khi nhận)", () => {
     expect(LOOK_SYNC_EVENT).toBe("tg-look-changed");
     expect(ui).toMatch(
-      /new CustomEvent\(LOOK_SYNC_EVENT, \{ detail: \{ source: groupId, gender: view\.gender, look: view\.look \} \}\)/,
+      /new CustomEvent\(LOOK_SYNC_EVENT, \{\s*detail: \{ source: groupId, gender: view\.gender, look: view\.look \},?\s*\}\)/,
     );
     const onSync = ui.slice(
       ui.indexOf("const onSync = (e: Event) => {"),
