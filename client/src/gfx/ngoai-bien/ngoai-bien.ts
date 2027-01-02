@@ -1,9 +1,9 @@
 /**
- * Phần lộ ra ngoài biên bản đồ (QUYET_DINH_M3 mục 149.2, 150.1): cây, đá của chính vùng đó soi gương qua mép, nhuộm xỉn, tối dần rồi chìm vào sương. Nền đất ngoài biên do `GroundLayer` vẽ.
+ * Phần lộ ra ngoài biên bản đồ (QUYET_DINH_M3 mục 149.2, 150.1): cây, đá của chính vùng đó mọc tiếp qua mép (lấy từ hàng lệch dọc mép cho khỏi đối xứng, #3910), nhuộm xỉn, tối dần rồi chìm vào sương. Nền đất ngoài biên do `GroundLayer` vẽ.
  * Chỉ là hình: không đụng va chạm, bản đồ nhỏ. Không thêm tệp hình: mượn khung của texture đang có; chỉ dựng ô đang thấy, trong `BAND` ô sát biên.
  */
 import type Phaser from "phaser";
-import { TILE, type GameMap } from "@tien-gioi/shared";
+import { T, TILE, type GameMap } from "@tien-gioi/shared";
 import { mirror } from "../ground/ground-mirror";
 
 /** Bề rộng dải còn nhìn thấy qua sương (ô); xa hơn là sương đặc. Phải <= `GROUND_OUT` mảnh nền. */
@@ -19,6 +19,10 @@ export const OUT_TINT = 0x7c8692;
 const FADE = 2 * TILE;
 /** Cây dưới mép nam chỉ được thò vào trong bản đồ chừng này px, kẻo che người đứng sát mép. */
 const PEEK = 20;
+/** Cây cỏ ngoài biên lấy từ hàng (cột) lệch chừng này ô dọc mép, kẻo hai bên vạch biên đối xứng như gập giấy. */
+export const LECH = 17;
+/** Vật rộng hơn chừng này px (cổ thụ, tảng lớn) chỉ có một, không lặp ra ngoài biên. */
+const LON = 3 * TILE;
 const KEY = "ngoai-bien-suong";
 const G = 64;
 /** Bề ngang tờ sương: góc, hai cột đệm, dải cạnh tám cột. */
@@ -45,11 +49,22 @@ export interface OutCell {
   /** Ô ngoài biên. */
   x: number;
   y: number;
-  /** Ô trong bản đồ được soi sang. */
+  /** Ô trong bản đồ được soi sang (nền đất). */
   mx: number;
   my: number;
   flip: boolean;
 }
+
+/** Ô trong bản đồ cho mượn cây, đá, cỏ: cùng độ sâu tính từ mép như ô soi gương nhưng lệch `LECH` ô DỌC mép; quá đầu kia thì vòng lại, chừa vành đá. */
+export function muonO(o: OutCell, w: number, h: number): { x: number; y: number } {
+  const vong = (i: number, n: number) => (n > 2 ? ((i - 1 + LECH) % (n - 2)) + 1 : i);
+  const ngang = o.x < 0 || o.x >= w;
+  return ngang ? { x: o.mx, y: vong(o.my, h) } : { x: vong(o.mx, w), y: o.my };
+}
+
+/** Chỗ cắm được cây, đá ngoài biên: nền soi sang là cỏ / rừng / đá, không phải nước, đường, cát, sân lát. */
+const camDuoc = (t: number | undefined): boolean =>
+  t === T.Grass || t === T.TallGrass || t === T.Tree || t === T.Rock;
 
 /** Các ô ngoài biên trong khung nhìn (px), chỉ trong dải `BAND`, từ bắc xuống nam. `pad` ô dư quanh khung cho cây cao. */
 export function outCells(
@@ -193,13 +208,15 @@ export class NgoaiBien {
     const { worldW: W, worldH: H } = this.map;
     const xa = (x: number, y: number) => Math.hypot(Math.max(0, -x, x - W), Math.max(0, -y, y - H));
     // ô soi từ vành đá chặn biên: bỏ, kẻo hàng đá chạy thẳng ra ngoài ở góc bản đồ
+    const m = muonO(o, w, h);
+    const cam = camDuoc(this.map.tiles[o.my * w + o.mx]);
     const ring = o.mx === 0 || o.my === 0 || o.mx === w - 1 || o.my === h - 1;
     for (const [layer, lift] of [
       [src.ground, 0],
       [src.decor, 1],
     ] as const) {
-      if (lift && ring) continue;
-      const t = layer?.getTileAt?.(o.mx, o.my);
+      if (lift && (ring || !cam)) continue;
+      const t = lift ? layer?.getTileAt?.(m.x, m.y) : layer?.getTileAt?.(o.mx, o.my);
       const set = t?.tileset;
       if (!t || !set || t.index < 0) continue;
       const tex = set.image!;
@@ -216,16 +233,16 @@ export class NgoaiBien {
         .setTint(lift ? outTint(xa((o.x + 0.5) * TILE, (o.y + 0.5) * TILE)) : 0xffffff) // nền giữ nguyên màu: liền với nền trong bản đồ, chỉ tối dần theo sương
         .setDepth(OUT_DEPTH - 0.2 + lift * 0.1);
     }
-    for (const t of this.byCell.get(o.my * w + o.mx) ?? []) {
-      if (!t.visible) continue; // cây kỳ cảnh xin tỉa
-      const x = o.x < 0 ? TILE - t.x : o.x >= w ? 2 * W - TILE - t.x : t.x;
-      // gốc cây ở đáy ô: soi theo Ô (đáy ô sang đáy ô), không theo điểm
-      const y = o.y < 0 ? 2 * TILE - t.y : o.y >= h ? 2 * H - t.y : t.y;
+    if (!cam) return;
+    for (const t of this.byCell.get(m.y * w + m.x) ?? []) {
+      if (!t.visible || t.displayWidth > LON) continue; // cây kỳ cảnh xin tỉa; vật lớn
+      const x = t.x + (o.x - m.x) * TILE;
+      const y = t.y + (o.y - m.y) * TILE;
       if (o.y >= h && y - t.displayHeight * t.originY < H - PEEK) continue;
       this.take(t.texture.key, t.frame.name, x, y)
-        .setOrigin(o.flip ? 1 - t.originX : t.originX, t.originY)
+        .setOrigin(t.originX, t.originY)
         .setScale(t.scaleX, t.scaleY)
-        .setFlipX(t.flipX !== o.flip)
+        .setFlipX(t.flipX)
         .setTint(outTint(xa(x, y - TILE / 2)))
         .setDepth(OUT_DEPTH + (y + FAR) / (H + FAR * 2) / 2);
     }

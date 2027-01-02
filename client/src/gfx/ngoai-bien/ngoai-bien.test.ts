@@ -1,11 +1,22 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
-import { TILE } from "@tien-gioi/shared";
+import { T, TILE } from "@tien-gioi/shared";
 import { VIEW_MAX_W } from "../scale";
 import { mirror } from "../ground/ground-mirror";
 import { GROUND_OUT, wantedChunks } from "../ground/ground-layer";
 import { GROUND_CHUNK } from "../ground/ground-paint";
-import { BAND, FAR, NgoaiBien, OUT_TINT, mistAt, mistColor, outCells, outTint } from "./ngoai-bien";
+import {
+  BAND,
+  FAR,
+  LECH,
+  NgoaiBien,
+  OUT_TINT,
+  mistAt,
+  mistColor,
+  muonO,
+  outCells,
+  outTint,
+} from "./ngoai-bien";
 
 describe("ngoài biên bản đồ (mục 149.2)", () => {
   it("soi quanh ô mép: không lặp hàng đá chặn biên, trong bản đồ giữ nguyên", () => {
@@ -93,12 +104,20 @@ function gia() {
   return { scene, made };
 }
 const [W, H] = [40, 30];
-const map: any = { def: { w: W, h: H }, worldW: W * TILE, worldH: H * TILE };
+const map: any = {
+  def: { w: W, h: H },
+  worldW: W * TILE,
+  worldH: H * TILE,
+  tiles: new Uint8Array(W * H).fill(T.Grass),
+};
+/** Hàng / cột ngoài biên mượn đồ của hàng / cột `i` (ngược của `muonO`). */
+const sang = (i: number, n: number) => ((((i - 1 - LECH) % (n - 2)) + n - 2) % (n - 2)) + 1;
 const cay = (cx: number, cy: number, cao = 96, visible = true): any => ({
   x: (cx + 0.5) * TILE,
   y: (cy + 1) * TILE,
   originX: 0.5,
   originY: 1,
+  displayWidth: TILE,
   displayHeight: cao,
   scaleX: 1,
   scaleY: 1,
@@ -117,36 +136,50 @@ const khung = (x: number, y: number): any => ({
 });
 
 describe("lớp ngoài biên", () => {
-  const dung = (trees: any[], v: any) => {
+  const dung = (trees: any[], v: any, map_ = map) => {
     const { scene, made } = gia();
-    const nb = new NgoaiBien(scene, map, 0xffffff);
+    const nb = new NgoaiBien(scene, map_, 0xffffff);
     nb.step(v, { trees }, "");
     const thay = () => made.filter((o) => o.key === "cay" && o.visible && !o.dead);
     return { nb, made, thay };
   };
 
-  it("cây sát mép tây soi sang ngoài, lật, nhuộm xỉn, nằm dưới mọi thực thể", () => {
+  it("cây sát mép tây mọc ra ngoài ở hàng khác (không đối xứng), nhuộm xỉn, nằm dưới mọi thực thể", () => {
     const { thay } = dung([cay(2, 8), cay(5, 8, 96, false), cay(20, 15)], khung(-300, 0));
     expect(thay()).toHaveLength(1);
     const t = thay()[0];
-    expect([t.x, t.y]).toEqual([-1.5 * TILE, 9 * TILE]);
-    expect(t.flipX).toBe(true);
+    expect([t.x, t.y]).toEqual([-1.5 * TILE, (sang(8, H) + 1) * TILE]);
+    expect(t.y).not.toBe(9 * TILE);
     expect(t.tint).toBe(outTint(1.5 * TILE));
     expect(t.tint).not.toBe(0xffffff);
     expect(t.depth).toBeLessThan(-6);
   });
 
-  it("vật rộng hai ô sát mép đông và mép tây đều soi ra ngoài, liền với vật gốc", () => {
+  it("vật rộng hai ô sát mép: hiện ngoài biên, không đè lên vạch biên", () => {
     const rong = (x: number) => ({ ...cay(0, 8), x: x * TILE });
     const dong = dung([rong(W - 1)], khung(W * TILE - 500, 0)).thay();
-    expect(dong.map((t) => t.x)).toEqual([W * TILE]);
-    expect(
-      dung([rong(1)], khung(-300, 0))
-        .thay()
-        .map((t) => t.x),
-    ).toEqual([0]);
-    // hai nửa cùng màu ở vạch biên
-    expect(dong[0].tint).toBe(0xffffff);
+    expect(dong.map((t) => t.x)).toEqual([(W + 1) * TILE]);
+    const tay = dung([rong(1)], khung(-300, 0)).thay();
+    expect(tay.map((t) => t.x)).toEqual([-TILE]);
+  });
+
+  it("ô mượn: cùng khoảng cách tới mép, lệch dọc mép, không lấy vành đá, mỗi hàng đúng một lần", () => {
+    const tay = Array.from({ length: H - 2 }, (_, i) =>
+      muonO({ x: -3, y: i + 1, mx: 3, my: i + 1, flip: true }, W, H),
+    );
+    expect(tay.every((m, i) => m.x === 3 && m.y !== i + 1 && m.y > 0 && m.y < H - 1)).toBe(true);
+    expect(new Set(tay.map((m) => m.y)).size).toBe(H - 2);
+    const bac = muonO({ x: 5, y: -2, mx: 5, my: 2, flip: false }, W, H);
+    expect(bac).toEqual({ x: 5 + LECH, y: 2 });
+  });
+
+  it("chỗ nền soi sang là nước, đường, cát, sân thì không mọc cây; cổ thụ không lặp ra ngoài", () => {
+    const v = khung(-300, 0);
+    for (const t of [T.Water, T.Dirt, T.Sand, T.Stone]) {
+      const tiles = new Uint8Array(W * H).fill(t);
+      expect(dung([cay(2, 8)], v, { ...map, tiles }).thay()).toHaveLength(0);
+    }
+    expect(dung([{ ...cay(2, 8), displayWidth: 6 * TILE }], v).thay()).toHaveLength(0);
   });
 
   it("xỉn dần: ngay biên giữ màu, sâu vào thì hết mức", () => {

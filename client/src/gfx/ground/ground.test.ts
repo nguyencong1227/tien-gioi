@@ -26,6 +26,17 @@ const paint = (p: GroundPainter, x: number, y: number, s: number) => {
   return o;
 };
 
+it("đất quanh tảng đá không lan ra ngoài biên: ngoài đó đá đứng chỗ khác (#3910)", () => {
+  const co = new Uint8Array(20 * 20).fill(T.Grass);
+  const da = co.slice();
+  for (let y = 6; y < 12; y++) for (let x = 0; x < 5; x++) da[y * 20 + x] = T.Rock;
+  const [a, b] = [make(co, 20, 20), make(da, 20, 20)];
+  const ngoai = [-3 * TILE, 8 * TILE, 48] as const;
+  expect(paint(b, ...ngoai)).toEqual(paint(a, ...ngoai));
+  const trong = [2 * TILE, 8 * TILE, 48] as const;
+  expect(paint(b, ...trong)).not.toEqual(paint(a, ...trong));
+});
+
 /** Cảnh giả: đếm texture / hình còn sống (`live`, `at`), khung nhìn `view` dời được. */
 function fakeScene() {
   vi.stubGlobal(
