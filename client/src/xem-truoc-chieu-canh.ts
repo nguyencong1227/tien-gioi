@@ -216,12 +216,19 @@ const NUA_THAN = 24;
 const CAO_THAN = 60;
 const DUOI_CHAN = 14;
 export const TI_LE_KHUNG = 16 / 9;
+/** Cảnh không rộng hơn chừng này: khung trên điện thoại khoảng 360 px, rộng hơn nữa thì người và quái quá nhỏ. */
+export const RONG_TOI_DA = 380;
 
-/** Vùng nhìn ôm trọn người, quái và MỌI khung hình của chiêu, tỉ lệ 16:9, số nguyên. */
+/**
+ * Vùng nhìn tỉ lệ 16:9, số nguyên: ôm trọn người, quái và mọi khung hình của chiêu. Chiêu rộng quá `RONG_TOI_DA` thì rìa hình tràn ra ngoài,
+ * nhưng người và quái luôn nằm trọn trong khung.
+ */
 export function vungNhin(c: Canh, info: HuSheetInfo): Hop {
   let [x0, x1, y0, y1] = [-NUA_THAN, c.quai.x + NUA_THAN, -CAO_THAN, DUOI_CHAN];
+  let xa = x1; // mép phải xa nhất mà người hoặc quái chạm tới
   for (let t = c.dap; t < c.vong; t += HU_FRAME_MS / 2) {
-    x1 = Math.max(x1, c.nguoiX(t) + NUA_THAN);
+    xa = Math.max(xa, c.nguoiX(t) + NUA_THAN);
+    x1 = Math.max(x1, xa);
     for (const v of c.hinh(t)) {
       // hộp của phần CÓ hình (bảng cắt), không phải cả khung trống
       const [, , w, h, dx, dy] = info.cat?.o[v.k] ?? [0, 0, info.w, info.h, 0, 0];
@@ -238,9 +245,18 @@ export function vungNhin(c: Canh, info: HuSheetInfo): Hop {
     }
   }
   const le = 6;
-  const w = Math.ceil(Math.max(x1 - x0 + 2 * le, (y1 - y0 + 2 * le) * TI_LE_KHUNG, 200));
+  const can = Math.max(x1 - x0 + 2 * le, (y1 - y0 + 2 * le) * TI_LE_KHUNG, 200);
+  const w = Math.ceil(Math.min(can, Math.max(RONG_TOI_DA, xa + NUA_THAN + 2 * le)));
   const h = Math.ceil(w / TI_LE_KHUNG);
-  return { x: Math.floor((x0 + x1 - w) / 2), y: Math.floor((y0 + y1 - h) / 2), w, h };
+  // giữa hình chiêu, nhưng không đẩy người hay quái ra ngoài khung
+  const giu = (giua: number, dau: number, cuoi: number, dai: number) =>
+    Math.floor(Math.min(dau - le, Math.max(cuoi + le - dai, giua - dai / 2)));
+  return {
+    x: giu((x0 + x1) / 2, -NUA_THAN, xa, w),
+    y: giu((y0 + y1) / 2, -CAO_THAN, DUOI_CHAN, h),
+    w,
+    h,
+  };
 }
 
 /** Lúc đẹp nhất để đứng yên (giảm chuyển động): giữa đoạn có hình, và sau khi đã trúng. */

@@ -1,7 +1,8 @@
 // Biểu tượng của bảng Menu mới (#3889): tra tên -> phần tử hình. Module lá, chỉ bảng nạp lười dùng.
-// Ba thẻ duyệt: UI-11 (thanh thẻ đáy, ô Menu), UI-12 (ô số liệu của chiêu), UI-13 (dấu nhỏ). Thẻ CHƯA được người dùng tick thì `DA_DUYET` của
+// Bốn thẻ duyệt: UI-11 (thanh thẻ đáy, ô Menu), UI-12 (ô số liệu của chiêu), UI-13 (dấu nhỏ), UI-14 (cờ hiệu tông môn). Thẻ CHƯA được người dùng tick thì `DA_DUYET` của
 // nó = false: trả hình nét sẵn có trong index.html (hoặc chữ dự phòng), chưa tải tệp nào. Tick rồi: đổi cờ, sinh dải `assets/menu/<tệp>.png`
 // bằng gen-assets; nơi gọi không phải sửa.
+import { sectKey } from "@tien-gioi/shared";
 
 /** Đúng thứ tự khung của dải UI-11 (`client/scripts/giao-dien/menu.mjs`). Giá trị: [symbol sẵn có, chữ dự phòng]. */
 const MENU = {
@@ -45,7 +46,7 @@ export const BIEU_TUONG_MENU = Object.keys(MENU) as (keyof typeof MENU)[];
 export const BIEU_TUONG_SO_LIEU = Object.keys(SO_LIEU) as (keyof typeof SO_LIEU)[];
 export const DAU_NHO = Object.keys(DAU) as DauNho[];
 /** Thẻ nào đã được tick, theo tên tệp dải. */
-export const DA_DUYET = { "bieu-tuong": false, "so-lieu": false, dau: false };
+export const DA_DUYET = { "bieu-tuong": false, "so-lieu": false, dau: false, "co-hieu": false };
 
 function ve(
   doc: Document,
@@ -88,4 +89,37 @@ export function dauNho(
   duyet: boolean = DA_DUYET.dau,
 ): HTMLElement {
   return ve(doc, DAU, "dau", id, co, duyet);
+}
+
+/** Dải UI-14 (`client/scripts/giao-dien/co-hieu.mjs`): 18 nền cờ rồi 6 hình thêu, mỗi khung 24x32. */
+export const CO_SO_NEN = 18;
+export const CO_SO_HINH = 6;
+/** Chọn [nền, hình] từ biệt hiệu tông môn: mọi máy ra cùng một cờ, không cần máy chủ lưu. Khoá `sectKey` như máy chủ: hoa / thường như nhau. */
+export function coCuaTong(bietHieu: string): [nen: number, hinh: number] {
+  let h = 0x811c9dc5;
+  for (const c of sectKey(bietHieu)) h = Math.imul(h ^ c.codePointAt(0)!, 0x01000193);
+  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
+  h = (h ^ (h >>> 13)) >>> 0;
+  return [h % CO_SO_NEN, Math.floor(h / CO_SO_NEN) % CO_SO_HINH];
+}
+/** Cờ hiệu của tông môn, cũng ẩn với trình đọc màn hình: nơi gọi hiện tên tông môn. Cỡ 24x32 nhân `lan`. */
+export function coHieuTong(
+  doc: Document,
+  bietHieu: string,
+  lan: 1 | 2 | 3 = 2,
+  duyet: boolean = DA_DUYET["co-hieu"],
+): HTMLElement {
+  const [w, h] = [24 * lan, 32 * lan];
+  const el = doc.createElement("span");
+  el.className = "ico bt-menu";
+  el.setAttribute("aria-hidden", "true");
+  el.style.cssText = `width:${w}px;height:${h}px;font-size:${w / 1.2}px;line-height:1;color:#ffe08a`;
+  if (!duyet) {
+    el.innerHTML = '<svg focusable="false"><use href="#i-sect" /></svg>';
+    return el;
+  }
+  const [nen, hinh] = coCuaTong(bietHieu);
+  const lop = (k: number) => `url("/assets/menu/co-hieu.png") ${-k * w}px 0/auto ${h}px no-repeat`;
+  el.style.cssText += `;background:${lop(CO_SO_NEN + hinh)},${lop(nen)};image-rendering:pixelated`;
+  return el;
 }
