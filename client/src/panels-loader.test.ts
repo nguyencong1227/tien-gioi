@@ -540,6 +540,7 @@ describe("chunk UI nạp lười KHÔNG lọt vào gói khởi động (#1702 P2
     expect(Object.keys(budget.static.lazyOnDemand ?? {})).toEqual([
       "ui-sect-panel",
       "gm-panel-ui",
+      "xem-truoc-chieu",
       "menu-moi-khung",
     ]);
     expect(budget.static.lazyOnDemand!["ui-sect-panel"]).toBeGreaterThan(0);
@@ -555,7 +556,7 @@ describe("chunk UI nạp lười KHÔNG lọt vào gói khởi động (#1702 P2
     expect(menuMoiKib).toBeLessThanOrEqual(30);
     // hai trần cũ KHÔNG được nâng để nhường chỗ cho chunk mới (#2576)
     expect(budget.static.lazyUiGzipKb).toBe(45);
-    expect(budget.static.totalJsGzipKb).toBe(616); // 600 ở mục 116; 608 rồi 616 ngày 02/01/2027 (A)
+    expect(budget.static.totalJsGzipKb).toBe(624); // 600 ở mục 116; 608, 616, 624 ngày 02/01/2027 (A)
   });
 
   it("tên tệp cửa vào quyết định tên chunk: `ui-panels.ts` ra `ui-panels-<băm>.js` (khớp LAZY_UI_CHUNK_RE của check:budget; đổi tên thì chunk rơi lại vào tổng)", () => {

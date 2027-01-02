@@ -2,6 +2,8 @@
 // ĐÃ DUYỆT (người dùng tick T 25/12, mục 102.2, #2840): `gen-ui.mjs` vẫn chỉ ghi ra trang duyệt; `gen-assets.mjs` gọi `veDaiHuyHieu` để sinh dải huy hiệu của game (16 khung của mẫu UI-09).
 import { mix, Ve } from "../so-sanh-opus/ve.mjs";
 import { TRANG_THAI_HE } from "./huy-hieu-he.mjs";
+import { BIEU_TUONG_MENU, veBieuTuongMenu } from "./menu.mjs";
+import { BIEU_TUONG_SO_LIEU, DAU_NHO, veDau, veSoLieu } from "./so-lieu.mjs";
 
 export const UI_NGAY = "2026-12-23";
 
@@ -452,5 +454,26 @@ export const UI_TU_LAM = {
     khung: () => TRANG_THAI_HE.map((t) => veHuyHieu(t.id)),
     chu_thich:
       "cùng khuôn mẫu Hỏa đã duyệt; mỗi hệ một cặp phù + dấu: kim kiếm, mộc lá, thuỷ hai giọt nước, thổ núi, băng tuyết, phong gió, lôi sét, âm trăng khuyết",
+  },
+  "UI-11": {
+    doi_tuong: "Biểu tượng thanh thẻ đáy và các ô của bảng Menu",
+    nhom: "UI",
+    ngay: "2027-01-02",
+    khung: () => BIEU_TUONG_MENU.map((b) => veBieuTuongMenu(b.id)),
+    chu_thich: `24x24, trong game luôn có nhãn chữ: ${BIEU_TUONG_MENU.map((b) => b.nhan.toLowerCase()).join(", ")}`,
+  },
+  "UI-12": {
+    doi_tuong: "Biểu tượng bốn ô số liệu của chiêu",
+    nhom: "UI",
+    ngay: "2027-01-02",
+    khung: () => BIEU_TUONG_SO_LIEU.map((b) => veSoLieu(b.id)),
+    chu_thich: `24x24, cạnh số trong bảng Công pháp: ${BIEU_TUONG_SO_LIEU.map((b) => b.nhan.toLowerCase()).join(", ")}`,
+  },
+  "UI-13": {
+    doi_tuong: "Dấu nhỏ ở góc ô và cạnh chỉ số",
+    nhom: "UI",
+    ngay: "2027-01-02",
+    khung: () => DAU_NHO.map((d) => veDau(d.id)),
+    chu_thich: `12x12, khác nhau cả về dáng: ${DAU_NHO.map((d) => d.nhan.toLowerCase()).join(", ")}`,
   },
 };

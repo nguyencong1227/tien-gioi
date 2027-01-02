@@ -5,7 +5,7 @@ import { VIEW_MAX_W } from "../scale";
 import { mirror } from "../ground/ground-mirror";
 import { GROUND_OUT, wantedChunks } from "../ground/ground-layer";
 import { GROUND_CHUNK } from "../ground/ground-paint";
-import { BAND, FAR, NgoaiBien, OUT_TINT, mistAt, mistColor, outCells } from "./ngoai-bien";
+import { BAND, FAR, NgoaiBien, OUT_TINT, mistAt, mistColor, outCells, outTint } from "./ngoai-bien";
 
 describe("ngoài biên bản đồ (mục 149.2)", () => {
   it("soi quanh ô mép: không lặp hàng đá chặn biên, trong bản đồ giữ nguyên", () => {
@@ -131,7 +131,8 @@ describe("lớp ngoài biên", () => {
     const t = thay()[0];
     expect([t.x, t.y]).toEqual([-1.5 * TILE, 9 * TILE]);
     expect(t.flipX).toBe(true);
-    expect(t.tint).toBe(OUT_TINT);
+    expect(t.tint).toBe(outTint(1.5 * TILE));
+    expect(t.tint).not.toBe(0xffffff);
     expect(t.depth).toBeLessThan(-6);
   });
 
@@ -144,6 +145,40 @@ describe("lớp ngoài biên", () => {
         .thay()
         .map((t) => t.x),
     ).toEqual([0]);
+    // hai nửa cùng màu ở vạch biên
+    expect(dong[0].tint).toBe(0xffffff);
+  });
+
+  it("xỉn dần: ngay biên giữ màu, sâu vào thì hết mức", () => {
+    expect([-5, 0].map(outTint)).toEqual([0xffffff, 0xffffff]);
+    expect([2, 9].map((o) => outTint(o * TILE))).toEqual([OUT_TINT, OUT_TINT]);
+    for (let d = TILE / 2; d <= 2 * TILE; d += TILE / 2)
+      expect(outTint(d) >> 16).toBeLessThan(outTint(d - TILE / 2) >> 16);
+  });
+
+  it("tờ sương: dải cạnh và cột sát hai bên đều như nhau, kéo giãn không lem sang màu của góc", () => {
+    let anh: any;
+    const o: Record<string, number[]> = {};
+    const { scene } = gia();
+    scene.textures = {
+      exists: () => false,
+      createCanvas: () => ({
+        getContext: () => ({
+          createImageData: (w: number, h: number) => ({ w, h, data: new Uint8Array(w * h * 4) }),
+          putImageData: (i: any) => (anh = i),
+        }),
+        add: (k: string, _: number, ...c: number[]) => (o[k] = c),
+        refresh: () => {},
+      }),
+    };
+    new NgoaiBien(scene, map, 0xffffff);
+    const duc = (x: number, y: number) => anh.data[(y * anh.w + x) * 4 + 3];
+    const [x0, , w, h] = o.canh!;
+    expect(x0! + w!).toBeLessThan(anh.w);
+    for (let y = 0; y < h!; y++)
+      for (let x = x0! - 1; x <= x0! + w!; x++) expect(duc(x, y)).toBe(duc(x0!, y));
+    // góc và cạnh gặp nhau: cùng độ đậm
+    for (let y = 0; y < h!; y++) expect(Math.abs(duc(0, y) - duc(x0!, y))).toBeLessThan(6);
   });
 
   it("đường vẽ cũ: ô nền ngoài biên giữ nguyên màu, ô trang trí mới nhuộm xỉn", () => {
@@ -159,7 +194,8 @@ describe("lớp ngoài biên", () => {
     nb.step(khung(-300, 64), { trees: [], ground: lop("nen"), decor: lop("do") }, "");
     const mau = (k: string) => [...new Set(made.filter((o) => o.key === k).map((o) => o.tint))];
     expect(mau("nen")).toEqual([0xffffff]);
-    expect(mau("do")).toEqual([OUT_TINT]);
+    expect(mau("do")).toContain(OUT_TINT);
+    expect(mau("do")).toContain(outTint(TILE / 2));
   });
 
   it("dưới mép nam: cây thấp vẫn mọc, cây cao lấn vào trong bản đồ thì bỏ", () => {
