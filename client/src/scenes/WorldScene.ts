@@ -6811,7 +6811,8 @@ export class WorldScene extends Phaser.Scene {
           e.root.setAlpha(1);
         }
       }
-      e.root.setDepth(e.root.y);
+      // đang ngự kiếm thì bay TRÊN cây và nhà (#3969); đi bộ theo `y` như thường
+      e.root.setDepth(this.monsterDepth(e, e.flying === true, false));
       this.syncLifeMoment(e, id, Boolean(p.dead), Boolean(p.duel));
       const veil = isMe ? this.playerMoments?.veil(e.root) : undefined;
       if (isMe) {
@@ -6905,7 +6906,7 @@ export class WorldScene extends Phaser.Scene {
       if (laNguonBaoDon(e.tx, e.ty, m.x, m.y)) e.warnUntil = Math.max(e.warnUntil ?? 0, until);
   }
 
-  /** Xếp lớp theo `y`; trùm, quái đang gồng đòn (#2938) và con đang bị nhắm (#3919) thì nâng lên trên cây, nhà che nó (`LootDepth.unit`). */
+  /** Xếp lớp theo `y`; trùm, quái đang gồng đòn (#2938) và con đang bị nhắm (#3919) thì nâng lên trên cây, nhà che nó (`LootDepth.unit`). Người đang ngự kiếm cũng đi đường này (`boss`). */
   private monsterDepth(e: Entity, boss: boolean, locked: boolean): number {
     const seeThrough = boss || locked || (e.warnUntil !== undefined && this.time.now < e.warnUntil);
     if (!seeThrough || !this.lootDepth) return e.root.y;
