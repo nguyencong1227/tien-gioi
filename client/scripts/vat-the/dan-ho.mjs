@@ -402,7 +402,7 @@ function soiTrung(m, k, { X, Y, P }) {
 export const DAN_HO = {
   "DQ-14": {
     ten: "Phun độc",
-    loai: { doc_thiem: "am", doc_tuoc: "am" },
+    loai: { doc_thiem: "am", doc_tuoc: "am", doc_giac_trung: "am", quy_dien_chu: "am", xuong_rong_tinh: "am", hu_cot_thuu: "am" },
     chu_thich: "bong bóng nọc căng phồng, dịch sóng sánh; trúng thì màng rách, sương độc cuộn ra, bọt con nổi lên",
     phan: [
       { ten: "bay", kieu: "dan", ve: bongBay, thap: [0, 4], w: 56, h: 30, neo: [44, 15], khung: 8, ms: 55, lap: true },

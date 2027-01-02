@@ -141,7 +141,7 @@ try {
       const fig = root.querySelector('.dtm-figure'), cv = fig && fig.querySelector('canvas');
       const wear = root.querySelector('.dtm-wear-btn'), bar = modal.querySelector(':scope > .ptabs'), detail = root.querySelector('.dtm-detail');
       return { root: true, oldSlotsShown: shown('#char-equip-slots'), oldStatsShown: shown('#char-stats'), oldBagShown: shown('.char-bag-section'),
-        left, right, bars, rows, fig: fig ? fig.dataset.hinh : null, cvW: cv ? cv.width : 0, cvH: cv ? cv.height : 0, figBox: fig ? r(fig) : null, cvBox: cv ? r(cv) : null, aBox: r(root.querySelector('.dtm-a')), tran: [...root.querySelectorAll('.dtm-a, .dtm-b, .dtm-slot')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.className + ":" + (e.dataset.slot ?? [...e.querySelectorAll('*')].filter((c) => c.getBoundingClientRect().right > e.getBoundingClientRect().left + e.clientWidth + 1).map((c) => c.className).slice(0, 4)) + ":" + e.scrollWidth + "/" + e.clientWidth), cosBox: r(modal.querySelector('#btn-wardrobe')),
+        left, right, bars, rows, fig: fig ? fig.dataset.hinh : null, cvW: cv ? cv.width : 0, cvH: cv ? cv.height : 0, figBox: fig ? r(fig) : null, cvBox: cv ? r(cv) : null, aBox: r(root.querySelector('.dtm-a')), tran: [...root.querySelectorAll('.dtm-a, .dtm-b, .dtm-slot')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.className + ":" + (e.dataset.slot ?? [...e.querySelectorAll('*')].filter((c) => c.getBoundingClientRect().right > e.getBoundingClientRect().left + e.clientWidth + 1).map((c) => c.className).slice(0, 4)) + ":" + e.scrollWidth + "/" + e.clientWidth), cosBox: r(modal.querySelector('#btn-wardrobe')), trongHo: [...root.querySelectorAll('.dtm-slot.empty')].map((e) => { const g = document.createRange(); g.selectNodeContents(e.querySelector('.dtm-slot-label')); const c = g.getBoundingClientRect(); const b = e.getBoundingClientRect(); return { slot: e.dataset.slot, ho: Math.round(Math.min(c.left - b.left, b.right - c.right)) }; }),
         wear: wear ? { text: wear.textContent, aria: wear.getAttribute('aria-label'), ...r(wear) } : null, wearHidden: root.querySelector('.dtm-wear').hidden,
         detailShown: detail ? !detail.hidden : false, detailName: detail && !detail.hidden ? detail.querySelector('.dtm-detail-name').textContent : '',
         detailActs: detail ? [...detail.querySelectorAll('.dtm-act')].map((b) => ({ text: b.textContent, h: r(b).h })) : [],
@@ -225,6 +225,33 @@ try {
       st.left.length === 3 && st.right.length === 3,
       `sáu ô chia hai bên nhân vật: ${st.left.length} + ${st.right.length}`,
     );
+    // nút Ngoại trang (#2000 lát 3b) vốn nằm trong bảng Nhân vật cũ; sau #3973 còn đúng một đường vào ở đây: phải hiện, chạm được, mở bảng
+    const wd =
+      await J(`(() => { const b = document.getElementById('btn-wardrobe'); if (!b) return null;
+      b.scrollIntoView({ block: 'nearest' });
+      const r = b.getBoundingClientRect(), cs = getComputedStyle(b);
+      const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { shown: !b.hidden && !b.closest('[hidden]') && r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden',
+        w: Math.round(r.width), h: Math.round(r.height), inView: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth,
+        hit: !!at && (at === b || b.contains(at)), text: b.textContent.trim(),
+        land: document.documentElement.dataset.form === 'phone' && document.documentElement.dataset.orient === 'landscape' }; })()`);
+    check(
+      wd && wd.shown && wd.inView && wd.hit && wd.h >= (wd.land ? 40 : 44) && wd.w >= 44, // điện thoại ngang: CSS cố ý 40 px để nhường chỗ cho nhân vật
+      `nút "${wd?.text}" (Ngoại trang) còn trong bảng Đạo thể mới: hiện, chạm được, không bị phủ (${wd?.w}x${wd?.h})`,
+    );
+    if (wd?.shown) {
+      await tap("#btn-wardrobe");
+      let wopen = false;
+      for (let k = 0; k < 30 && !wopen; k++) {
+        await sleep(150);
+        wopen = await J(
+          "(() => { const m = document.getElementById('wardrobe-modal'); return !!m && !m.hidden; })()",
+        );
+      }
+      check(wopen, "bấm nút Ngoại trang: mở bảng Ngoại trang (nạp lười)");
+      await evalJs("window.__ui.toggleWardrobe(false); 1");
+      await sleep(300);
+    }
     const all = sides(st);
     check(
       all.every((s) => s.h >= 48 && s.w >= 44),
@@ -251,6 +278,10 @@ try {
       check(
         figSt.tran.length === 0,
         `điện thoại ngang: không cột / ô nào tràn ngang (nhãn không cụt chữ) ${figSt.tran.join(" ; ")}`,
+      );
+      check(
+        figSt.trongHo.length > 0 && figSt.trongHo.every((o) => o.ho >= 8),
+        `điện thoại ngang: nhãn ô trống cách mép ô ít nhất 8 px ${JSON.stringify(figSt.trongHo)}`,
       );
       check(
         cos.h >= 44 && cos.t >= 0 && cos.b <= a.t + 1 && cos.r <= f.w,

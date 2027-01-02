@@ -274,6 +274,7 @@ describe("đập đất: dữ liệu (M7.3)", () => {
       "long_huyet_giao_vuong",
       "ngu_nhan_thong_linh", // Hàn Giao Lĩnh HG-01 (#3478 PR 2)
       "phuc_hai_giao", // Hàn Giao Lĩnh HG-04 (#3478 PR 2)
+      "sa_giac_xa", // Mê Hạt Hoang (#3746 lát A)
       "thien_han_vuong",
       "thien_lang_vuong",
       "thuong_nguyet_lang",

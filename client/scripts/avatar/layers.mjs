@@ -502,9 +502,9 @@ export function outfitLayer(S, J, def) {
     const r = J.G.rArm + 0.9 * k;
     const fl = g.sleeve.flare * k;
     const end = mix(A.elbow, A.hand, g.sleeve.len);
-    // góc chéo, tay vươn hết cỡ: miệng tay áo rộng co vào trong khung chứ không bị cắt phẳng
-    if (laGocCheo(J.dir)) {
-      const le = r + fl + 1.6;
+    // tay vươn hết cỡ (góc chéo; bộ động tác mới thì mọi hướng, #4007): miệng tay áo rộng co vào trong khung chứ không bị cắt phẳng
+    if (laGocCheo(J.dir) || J.pose.phu) {
+      const le = r + fl + (laGocCheo(J.dir) ? 1.6 : 0.6); // 0,6: nét viền nằm đúng cột mép, tay áo chỉ dời vừa đủ nên không rời chuôi kiếm
       end.x = Math.max(le, Math.min(S.W - le, end.x));
       end.y = Math.max(le, end.y);
     }
