@@ -198,14 +198,14 @@ export const ACTIONS: readonly ActionDef[] = [
   { id: "panel.inventory", label: "Túi đồ", group: "panel", defaults: ["KeyB"], world: false },
   {
     id: "panel.char",
-    label: "Nhân vật và trang bị",
+    label: "Đạo thể (mặc trang bị)",
     group: "panel",
     defaults: ["KeyC"],
     world: false,
   },
   {
     id: "panel.quest",
-    label: "Sổ nhiệm vụ",
+    label: "Nhiệm vụ",
     group: "panel",
     defaults: ["KeyN", "KeyQ"],
     world: false,

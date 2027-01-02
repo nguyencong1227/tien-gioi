@@ -1817,7 +1817,7 @@ const menuMoiSheetRunner = createPanelRunner(menuMoiDaoThe, (m) =>
 
 function renderCharModal() {
   const onFail = () =>
-    showToastLine({ text: "Chưa tải được bảng Nhân vật, hãy thử lại.", tone: "bad" }, 4000);
+    showToastLine({ text: "Chưa tải được bảng Đạo thể, hãy thử lại.", tone: "bad" }, 4000);
   // kiểu mới tự đổ cả Thọ nguyên / Thần thức; bảng CŨ chỉ chạy khi cờ tắt (không nạp `ui-panels` chỉ để vẽ phần đã ẩn)
   daoTheMoiRunner.run((m) => m.daoTheMoi.render(), { onFail });
 }
