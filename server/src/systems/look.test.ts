@@ -21,6 +21,7 @@ import {
   currentLook,
   cosmeticsBySource,
   grantCosmetic,
+  grantCosmeticResult,
   grantFromSource,
   loadLook,
   lookBuy,
@@ -30,6 +31,7 @@ import {
   sendWardrobe,
   wardrobeMsgOf,
   withAchievementCosmetics,
+  cosmeticAllowed,
 } from "./look";
 
 /** Bảng thử: mặt / tóc khởi đầu, áo khởi đầu, áo bán, váy riêng nữ, mũ thành tựu. */
@@ -961,3 +963,84 @@ function fuzzOwned(rand: () => number): Set<string> {
   for (const id of FUZZ_OWNED_IDS) if (rand() < 0.5) s.add(id);
   return s;
 }
+
+describe("vật ngự chỉ được cấp theo cờ NGU_KIEM (mục 147, cả hai đường cấp)", () => {
+  const VAT: CosmeticDef = {
+    id: "ngu_ho_lo",
+    slot: "mount",
+    code: 1,
+    name: "Hồ lô",
+    desc: "Hồ lô để đứng mà bay.",
+    for: "chung",
+    source: { kind: "achievement", id: "kiep_2" },
+    ride: { pose: "dung" },
+  };
+  const MUA: CosmeticDef = {
+    ...VAT,
+    id: "ngu_quat",
+    code: 2,
+    source: { kind: "shop", price: 500 },
+  };
+  const CASES = [
+    ["cờ tắt", undefined, false, false],
+    ["cờ tắt, tài khoản GM", undefined, true, false],
+    ["cờ on", {}, false, true],
+    ["cờ gm, người thường", { gmOnly: true }, false, false],
+    ["cờ gm, tài khoản GM", { gmOnly: true }, true, true],
+  ] as const;
+
+  function prep(flight: { gmOnly?: boolean } | undefined, isGm: boolean) {
+    const t = setup();
+    t.w.cosmetics = [VAT, MUA];
+    t.w.flight = flight;
+    t.c.identity.accountId = "tk1";
+    t.w.gm = { accounts: new Set(isGm ? ["tk1"] : []) } as never;
+    return t;
+  }
+
+  it.each(CASES)("%s: cổng grantCosmeticResult", async (_n, flight, isGm, ok) => {
+    const t = prep(flight, isGm);
+    const souls = memorySouls(t.c);
+    const res = await grantCosmeticResult(t.w, souls, "a", "ngu_ho_lo", "gm");
+    expect(res).toBe(ok ? "added" : "off");
+    expect(souls.writes).toBe(ok ? 1 : 0);
+  });
+
+  it.each(CASES)("%s: đường thành tựu", (_n, flight, isGm, ok) => {
+    const t = prep(flight, isGm);
+    const s: Soul = {
+      ...newSoul("linh_hon_thu", "t"),
+      social: { v: 1, pk: { won: 0, lost: 0 }, counters: {}, ach: { kiep_2: "x" }, title: null },
+    };
+    const r = withAchievementCosmetics(s, t.w.cosmetics, (d) => cosmeticAllowed(t.w, t.c, d));
+    expect(r.added.map((d) => d.id)).toEqual(ok ? ["ngu_ho_lo"] : []);
+  });
+
+  it("quên truyền điều kiện thì đường thành tựu KHÔNG cấp vật ngự", () => {
+    const s: Soul = {
+      ...newSoul("linh_hon_thu", "t"),
+      social: { v: 1, pk: { won: 0, lost: 0 }, counters: {}, ach: { kiep_2: "x" }, title: null },
+    };
+    expect(withAchievementCosmetics(s, [VAT]).added).toEqual([]);
+  });
+
+  it.each(CASES)("%s: cửa mua (không trừ tiền khi không được)", async (_n, flight, isGm, ok) => {
+    const t = prep(flight, isGm);
+    t.w.onCosmeticDue = null;
+    const npc = NPC_BY_ID.tong_cam_nhi!;
+    t.p.x = npc.x + 10;
+    t.p.y = npc.y;
+    t.c.coin = 1000;
+    let saves = 0; // lưu hồ sơ chỉ xảy ra SAU khi đã trừ ví: bị chặn thì không được trừ rồi hoàn
+    t.w.onSaveNow = async () => (saves++, true);
+    await lookBuy(t.w, memorySouls(t.c), "a", { npcId: npc.id, id: "ngu_quat" });
+    expect(saves).toBe(ok ? 1 : 0);
+    expect(t.c.coin).toBe(ok ? 500 : 1000);
+    expect(t.c.soul.wardrobe?.owned ?? []).toEqual(ok ? ["ngu_quat"] : []);
+  });
+
+  it("người gm không rõ là ai (không trực tuyến) thì không được", () => {
+    const t = prep({ gmOnly: true }, true);
+    expect(cosmeticAllowed(t.w, undefined, VAT)).toBe(false);
+  });
+});

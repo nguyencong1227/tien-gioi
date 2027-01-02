@@ -465,3 +465,28 @@ describe("tin báo chủ", () => {
     expect([p.px, p.py]).toEqual([Math.round(last.x), Math.round(last.y)]);
   });
 });
+
+describe("ngự kiếm: tin bị bỏ thì có lời nhắc", () => {
+  it("đang bay gửi tin dưới đất: bỏ, nhắc một lần trong 1,5 giây; tin được phép thì không nhắc", () => {
+    const { w, p } = setup();
+    const said: string[] = [];
+    w.events.toast = (_sid, t) => void said.push(t.text);
+    p.fly = true;
+    expect(flightGate(w, "a", "buy")).toBe(true);
+    expect(flightGate(w, "a", "sell")).toBe(true);
+    expect(said).toEqual(["Đang ngự kiếm, đáp xuống đã."]);
+    w.now += 1500;
+    expect(flightGate(w, "a", "craft")).toBe(true);
+    expect(said).toHaveLength(2);
+    expect(flightGate(w, "a", "chat")).toBe(false);
+    expect(said).toHaveLength(2);
+  });
+
+  it("dưới đất thì không nhắc", () => {
+    const { w } = setup();
+    const said: string[] = [];
+    w.events.toast = (_sid, t) => void said.push(t.text);
+    expect(flightGate(w, "a", "buy")).toBe(false);
+    expect(said).toEqual([]);
+  });
+});

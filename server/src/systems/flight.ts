@@ -67,7 +67,14 @@ export function flightGate(w: World, sid: string, type: string): boolean {
   const p = w.state.players.get(sid);
   const c = w.ctrl.get(sid);
   if (!p || !c) return false;
-  if (airborne(p, c)) return true;
+  if (airborne(p, c)) {
+    // bảng mở sẵn lúc cất cánh (cửa hàng, chế tạo, nhiệm vụ...) vẫn gửi được: báo lý do, không im lặng
+    if (w.now >= (c.flyWarnAt ?? 0)) {
+      c.flyWarnAt = w.now + 1500;
+      say(w, sid, "Đang ngự kiếm, đáp xuống đã.");
+    }
+    return true;
+  }
   if (ATTACKS.has(type)) c.flyActAt = w.now;
   return false;
 }
