@@ -55,7 +55,7 @@ describe("LootDepth: đồ rơi sau vật cảnh (#2777)", () => {
     expect(s).toMatch(/this\.syncMonsters\(k\);\s*this\.xepNhanMinh\(\);/);
     expect(s).toMatch(/this\.lootDepth\?\.nhan\(x, y, e\.label!\.width \/ 2\)/);
     expect(s).toMatch(
-      /e\.nhan\.setPosition\(x, y\)\.setAlpha\(alpha\)\.setDepth\(Math\.max\(depth, tren\)\)/,
+      /datSau\(e\.nhan\.setPosition\(x, y\)\.setAlpha\(alpha\), Math\.max\(depth, tren\)\)/,
     );
   });
   it("`phu`: vùng bán kính r có chạm hộp cây không, đúng ở cả bốn mép", () => {

@@ -1720,7 +1720,14 @@ const closedDefs: MapDef[] = [
     town: { cx: 28, cy: 62, r: 5 },
     townName: "Sa Ổ Trạm",
     wildName: "Mê Hạt Hoang",
-    monsterCap: {},
+    // Khớp `monsterCap` trong tệp Tiled (`docs/QUAI_ME_HAT_HOANG_DE_XUAT.md` mục 6); năm trùm thêm ở lát trùm. Bản đồ VẪN đóng.
+    monsterCap: {
+      doc_giac_trung: 16,
+      sa_giac_xa: 12,
+      xuong_rong_tinh: 10,
+      quy_dien_chu: 8,
+      hu_cot_thuu: 6,
+    },
     waypoints: [
       { id: "me_hat_tram", name: "Sa Ổ Trạm", x: 912, y: 2000 },
       { id: "me_hat_oc_dao", name: "Ốc Đảo Chà Là", x: 2384, y: 2000 },

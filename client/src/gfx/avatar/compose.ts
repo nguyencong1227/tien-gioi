@@ -423,6 +423,14 @@ export function composeFrameInto(
   // Có lề: dời chỗ đặt của MỌI lớp vào trong ô lớn (nguồn vẫn đọc theo lưới khung `fw x fh`), cửa sổ cắt là cả ô lớn
   const cw = fw + 2 * pad.x;
   const ch = fh + 2 * pad.y;
+  // Tờ phụ kiện HAI TẦNG (cao gấp đôi, #4007): nửa trên vẽ sau mọi lớp, nửa dưới vẽ ở chỗ thường của phụ kiện
+  const tier = anchors.dirs.length * fh;
+  const acc = images.accessory;
+  if (acc && acc.h > tier && order.includes("accessory")) {
+    setPlace(PART, colX, rowY, fw, fh, pad.x, pad.y);
+    blit(dst, ox, oy, cw, ch, flip, acc, PART, lookupFor(palettes.accessory));
+    places.accessory.sy += tier;
+  }
   for (const name of layers) {
     const img = images[name];
     if (!img) continue;

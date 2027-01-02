@@ -34,3 +34,24 @@ export function playerLabelText(p: PlayerLabelIn): string {
   const name = `${p.duel ? "⚔ " : ""}${p.name}`;
   return top ? `${top}\n${name}\n${p.realm}` : `${name}\n${p.realm}`;
 }
+
+/** Người đang hiện là ai đối với mình (#3998): chọn màu tên và thanh máu. Đối thủ quyết đấu đứng trước đồng đội (hai người cùng đội vẫn đấu được). */
+export type QuanHe = "minh" | "doi_thu" | "dong_doi" | "khac";
+export function quanHeCua(
+  isMe: boolean,
+  name: string,
+  doiThu: string,
+  doi: readonly { name: string }[],
+): QuanHe {
+  if (isMe) return "minh";
+  if (doiThu !== "" && name.toLowerCase() === doiThu.toLowerCase()) return "doi_thu";
+  for (const m of doi) if (m.name === name) return "dong_doi";
+  return "khac";
+}
+/** Màu [chữ tên, thanh máu]. */
+export const MAU_QUAN_HE: Readonly<Record<QuanHe, readonly [string, number]>> = {
+  minh: ["#fff6dc", 0x6ad06a],
+  khac: ["#fff6dc", 0xd0a040],
+  doi_thu: ["#ffb3a6", 0xe0503c],
+  dong_doi: ["#a8f0b0", 0x4cc3a0],
+};

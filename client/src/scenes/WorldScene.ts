@@ -129,6 +129,7 @@ import {
   type Occluder,
 } from "../gfx/scenery/occlusion";
 import { LootDepth, chonNhan, laNguonBaoDon, nguoiTruocQuai } from "../gfx/scenery/loot-depth";
+import { CatKhung, datSau } from "../gfx/scenery/cat-khung";
 import { SceneryJob } from "../gfx/scenery/scenery-job";
 import { sceneryFromPackJson, sceneryPackPath } from "../gfx/scenery/scenery-pack";
 import { npcSpotsOf } from "../gfx/scenery/scenery-place";
@@ -358,7 +359,7 @@ import {
 import { preloadAssets, makeTextures, dirFromAngle, TILESET_KEY, ATLAS_KEY } from "../textures";
 import { mapHint } from "../map-hint";
 import { ui } from "../ui";
-import { playerLabelText } from "../player-label";
+import { MAU_QUAN_HE, playerLabelText, quanHeCua } from "../player-label";
 import { genderOfPlayer, playerLook } from "../gender-pick";
 import { avatar8On, avatarLayersOn } from "../gfx/avatar/avatar-flag";
 import { isCosShopNpc } from "../cosshop-npc";
@@ -1079,6 +1080,7 @@ export class WorldScene extends Phaser.Scene {
   private weatherArt = new WeatherArt(window.location.search);
   /** Cây nguyên khối của lớp hình Tiled (mục 73): mỗi ô thân cây là một sprite neo ở gốc, xếp lớp theo y */
   private visualTrees: Phaser.GameObjects.Image[] = [];
+  private readonly catKhung = new CatKhung();
   /** Hình vật đặt tay (`MapDef.props`, #2663): sống tới khi đổi bản đồ, không dựng lại cùng nền. */
   private propImages: { im: Phaser.GameObjects.Image; standing: boolean }[] = [];
   private propsSeq = 0;
@@ -1243,6 +1245,14 @@ export class WorldScene extends Phaser.Scene {
   create() {
     this.detectRenderer(); // TRƯỚC mọi lớp phủ: Canvas2D không có `setTint` (#2149)
     makeTextures(this);
+
+    // cắt cây ngoài khung nhìn ngay trước khi Phaser lọc danh sách vẽ: lúc này camera đã chốt khung nhìn nên không trễ khung nào, kể cả khi dịch chuyển (#4016)
+    const cams = this.cameras;
+    const loc = Object.getPrototypeOf(cams).getVisibleChildren as typeof cams.getVisibleChildren;
+    cams.getVisibleChildren = (ds, cam) => {
+      if (cam === cams.main) this.catKhung.step(this.visualTrees, cam.worldView, cam.id);
+      return loc.call(cams, ds, cam);
+    };
 
     // NPC nhiều khung (#3114): dựng TRƯỚC `buildMapVisuals()` (nó dựng NPC của bản đồ và `spawnNpcs` gọi `npcDt.bind`)
     this.npcDt = new NpcDtLayer({
@@ -5602,11 +5612,9 @@ export class WorldScene extends Phaser.Scene {
     for (const e of this.monsters.values()) if (e.monKind) this.monFx.want(e.monKind);
     if (low) {
       this.bossMoments?.clear(true);
-      this.playerMoments?.clear();
       return;
     }
     this.startBossMoments();
-    this.startPlayerMoments();
   }
 
   /** Bản đồ có trùm sinh sẵn: tải trước tờ xuất hiện để lần sinh đầu tiên đã có; trùm đang có mặt thì tải đủ. */
@@ -5623,8 +5631,6 @@ export class WorldScene extends Phaser.Scene {
 
   /** Bộ hình khoảnh khắc của nhân vật (#2895): nhẹ, dùng ở mọi bản đồ nên tải sẵn một lần khi vào cảnh. */
   private startPlayerMoments() {
-    const q = getQuality();
-    if (q.tier === "low" || q.reducedMotion) return;
     void import("../gfx/player-moment/player-moments")
       .then(({ PlayerMoments, lifeMoment }) => {
         if (!this.sys.isActive()) return;
@@ -6599,6 +6605,8 @@ export class WorldScene extends Phaser.Scene {
     seen.clear();
     const lowFx = ui.isLowFx();
     const hideNames = ui.isHideNames();
+    const doiThu = ui.isDuelActive() ? ui.getDuelOpponent() : "";
+    const doi = ui.getParty().members;
     this.state.players.forEach((p: any, id: string) => {
       seen.add(id);
       const isMe = id === this.sid;
@@ -6740,7 +6748,7 @@ export class WorldScene extends Phaser.Scene {
         }
       }
       // đang ngự kiếm thì bay TRÊN cây và nhà (#3969); đi bộ theo `y` như thường
-      e.root.setDepth(this.monsterDepth(e, e.flying === true, false));
+      datSau(e.root, this.monsterDepth(e, e.flying === true, false));
       this.syncLifeMoment(e, id, Boolean(p.dead), Boolean(p.duel));
       const veil = isMe ? this.playerMoments?.veil(e.root) : undefined;
       if (isMe) {
@@ -6783,6 +6791,7 @@ export class WorldScene extends Phaser.Scene {
       const distToMe = isMe ? 0 : Math.hypot(e.root.x - this.predX, e.root.y - this.predY);
       const showLabel =
         !veil?.label && labelVisible(isMe, hideNames, distToMe, getQuality().nameLabelRadius);
+      const [mauTen, mauMau] = MAU_QUAN_HE[quanHeCua(isMe, p.name, doiThu, doi)];
       this.syncShadow(e);
       e.label!.setVisible(showLabel);
       if (showLabel) {
@@ -6794,6 +6803,7 @@ export class WorldScene extends Phaser.Scene {
           duel: Boolean((p as any).duel),
           showTitle: this.socialOn,
         });
+        if (e.label!.style.color !== mauTen) e.label!.setColor(mauTen); // đặt màu là vẽ lại chữ
         if (label !== e.lastLabel) {
           e.label!.setText(label);
           e.lastLabel = label;
@@ -6802,7 +6812,7 @@ export class WorldScene extends Phaser.Scene {
       this.drawBar(
         e,
         p.hp / p.maxHp,
-        isMe ? 0x6ad06a : 0xd0a040,
+        mauMau,
         -PLAYER_BAR_Y - (e.bodyExtraH ?? 0),
         28,
         p.hp < p.maxHp || this.lockedTargetId === WorldScene.PLAYER_TARGET + id,
@@ -6878,7 +6888,7 @@ export class WorldScene extends Phaser.Scene {
     if (!e?.nhan) return;
     const { x, y, alpha, depth } = e.root;
     const tren = this.lootDepth?.nhan(x, y, e.label!.width / 2) ?? y;
-    e.nhan.setPosition(x, y).setAlpha(alpha).setDepth(Math.max(depth, tren));
+    datSau(e.nhan.setPosition(x, y).setAlpha(alpha), Math.max(depth, tren));
   }
 
   private syncMonsters(k: number) {
@@ -6961,7 +6971,7 @@ export class WorldScene extends Phaser.Scene {
         pose,
       );
       this.syncShadow(e);
-      e.root.setDepth(this.monsterDepth(e, !!def.boss, this.lockedTargetId === id));
+      datSau(e.root, this.monsterDepth(e, !!def.boss, this.lockedTargetId === id));
       this.keepMeInFront(e);
       e.sprite.setFlipX(quayTrai(m.angle, e.sprite.flipX));
       e.vien?.sync(!!e.shadowOn); // sau mọi thay đổi của sprite; bậc Thấp tắt cùng bóng
@@ -7173,7 +7183,7 @@ export class WorldScene extends Phaser.Scene {
         // chồng nhau thì món hiếm hơn nằm trên
         le.z = (this.lootDepth?.at(l.x, l.y) ?? l.y - 2) + 2 * le.bac;
       }
-      le.root.setDepth(le.z);
+      datSau(le.root, le.z);
       if (!le.halo && !lowFx) this.addLootHalo(le);
       le.halo?.setVisible(!lowFx);
       le.ring.setVisible(lowFx ? le.bac > 1 : !le.halo);

@@ -11,6 +11,7 @@ import { LEN_LE, vetLen } from "./fx-len.mjs";
 import { FX_KHUNG, fxLe, fxLeY, paintFx } from "./fx-slash.mjs";
 import { CHEO, laCheo } from "./goc-cheo.mjs";
 import { kiemTile } from "./kiem.mjs";
+import { laHaiTang } from "./phu-kien-2.mjs";
 import { headTileSize, weaponTile, Z_CHEO, Z_ORDER } from "./layers.mjs";
 import { COT_MAT, matTile } from "./mat.mjs";
 import { gocCua, NIEM, NIEM_CAO, VET_NIEM } from "./ra-chieu.mjs";
@@ -125,14 +126,21 @@ export function neoV2() {
 /** Tờ lưới khung của nhiều lớp cùng lúc (một lần dựng khung ra mọi lớp): `{ lớp: Surface }`. */
 export function toThan(look, lop, nhom) {
   const ra = Object.fromEntries(
-    lop.map((l) => [l, new Surface(soCot(nhom) * S.W, HUONG_VE.length * S.H)]),
+    lop.map((l) => {
+      // phụ kiện hai tầng: năm hàng đầu vẽ sau người, năm hàng sau vẽ trước (`composeFrameInto` nhận ra nhờ chiều cao tờ)
+      const tang = l === "accessory" && laHaiTang(look.phuKien) ? 2 : 1;
+      return [l, new Surface(soCot(nhom) * S.W, tang * HUONG_VE.length * S.H)];
+    }),
   );
   HUONG_VE.forEach((dir, r) => {
     for (const a of NHOM[nhom])
       for (let f = 0; f < DONG_TAC[a].khung; f++) {
         const { P, ve } = khungCua(a, f, dir);
         const { parts } = frameLayers(S, look, ve, a, f, P);
-        for (const l of lop) ra[l].blit(parts[l].layer.paint(), (COT[a] + f) * S.W, r * S.H);
+        for (const l of lop) {
+          const ds = l === "accessory" && parts.accessorySau ? [parts.accessorySau, parts[l]] : [parts[l]]; // prettier-ignore
+          ds.forEach((p, t) => ra[l].blit(p.layer.paint(), (COT[a] + f) * S.W, (t * HUONG_VE.length + r) * S.H)); // prettier-ignore
+        }
       }
   });
   return ra;
