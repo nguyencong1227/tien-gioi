@@ -369,6 +369,7 @@ try {
   await openWith("skills=mock&n=2&realm=3&menu=moi", { w: 390, h: 844, mobile: true });
   await seed(WEAR, BAG, ["hoi_huyet_dan"]);
   await openBag();
+  await shot("tui-moi-khoa");
   st = await state();
   check(
     st.cells[0].lock &&
