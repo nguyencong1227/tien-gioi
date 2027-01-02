@@ -320,11 +320,13 @@ export class TelegraphLayer {
     const { art } = it.skin;
     const { w, h, ax, ay } = hit ? art.hit : art.fly;
     const angle = hit && art.flat ? 0 : it.plan.angle;
+    // Phaser lật ảnh trong ô chứ không quanh neo: neo không nằm giữa ô thì phải lật cả neo
+    const lat = facesLeft(angle);
     it.img
       .setTexture(hit ? it.skin.hit : it.skin.fly, 0)
-      .setOrigin(ax / w, ay / h)
+      .setOrigin(ax / w, (lat ? h - ay : ay) / h)
       .setRotation(angle)
-      .setFlipY(facesLeft(angle));
+      .setFlipY(lat);
   }
 
   private releaseArt(it: WarnItem): void {
