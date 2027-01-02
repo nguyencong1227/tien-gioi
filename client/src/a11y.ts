@@ -103,6 +103,27 @@ export class ModalStack {
 
 export const modalStack = new ModalStack();
 
+/**
+ * Các `<dialog>` gốc đang mở (chỉ hộp "Gắn vào ô nào" của `gan-o.ts`; `a11y.test.ts` canh không có hộp nào khác). `ui.isKeyboardCaptured()` chạy MỖI KHUNG (`moveDir`),
+ * nên KHÔNG quét DOM bằng `document.querySelector("dialog[open]")` (1,2-2,2 ms mỗi khung ở CPU 4x, #4027): hộp tự báo mở, còn đóng thì bỏ khỏi bộ theo dõi ở lần hỏi kế
+ * (hộp tắt hoặc bị gỡ khỏi trang mà không phát sự kiện `close` cũng không làm kẹt phím).
+ */
+const openNativeDialogs = new Set<{ open: boolean; isConnected: boolean }>();
+
+/** Gọi NGAY SAU `showModal()`. */
+export function trackNativeDialog(box: { open: boolean; isConnected: boolean }): void {
+  openNativeDialogs.add(box);
+}
+
+/** Có hộp `<dialog>` gốc nào đang mở không (đọc vài thuộc tính của các hộp đã báo, không duyệt DOM). */
+export function hasOpenNativeDialog(): boolean {
+  for (const box of openNativeDialogs) {
+    if (box.open && box.isConnected) return true;
+    openNativeDialogs.delete(box);
+  }
+  return false;
+}
+
 /** Kiểu `<input>` KHÔNG nhận chữ gõ: giữ focus ở đây không được chặn phím di chuyển / phím tắt (thanh trượt âm lượng, ô đánh dấu của Cài đặt...). */
 const NON_TEXT_INPUT_TYPES: readonly string[] = [
   "checkbox",

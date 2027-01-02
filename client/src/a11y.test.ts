@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -10,6 +10,8 @@ import {
   returnFocus,
   processEscapeKey,
   type EscapeHandlers,
+  trackNativeDialog,
+  hasOpenNativeDialog,
   isReducedMotion,
   setReducedMotionPref,
   syncReducedMotionDom,
@@ -822,5 +824,75 @@ describe("a11y: canvas game nhận focus bằng mã, trả focus sau khi đóng 
     expect(main).toMatch(/Phaser\.Core\.Events\.READY, \(\) => void gameCanvasEl\(\)/);
     const css = readFileSync(path.join(here, "style.css"), "utf8");
     expect(css).toMatch(/#game canvas:focus,\s*#game canvas:focus-visible \{\s*outline: none;/);
+  });
+});
+
+describe("a11y: hộp <dialog> gốc đang mở (#4027: isKeyboardCaptured chạy mỗi khung, không quét DOM)", () => {
+  const box = (open: boolean, isConnected = true) => ({ open, isConnected });
+
+  it("chưa có hộp nào báo: không mở", () => {
+    expect(hasOpenNativeDialog()).toBe(false);
+  });
+
+  it("hộp báo rồi còn mở: có; hộp đóng: không, và bị bỏ khỏi bộ theo dõi", () => {
+    const b = box(true);
+    trackNativeDialog(b);
+    expect(hasOpenNativeDialog()).toBe(true);
+    expect(hasOpenNativeDialog()).toBe(true);
+    b.open = false;
+    expect(hasOpenNativeDialog()).toBe(false);
+    b.open = true; // đã bị bỏ: mở lại không tự tính (hộp phải báo lại sau showModal)
+    expect(hasOpenNativeDialog()).toBe(false);
+  });
+
+  it("hộp bị gỡ khỏi trang mà KHÔNG phát `close` (vẫn open=true): không kẹt phím", () => {
+    const b = box(true);
+    trackNativeDialog(b);
+    expect(hasOpenNativeDialog()).toBe(true);
+    b.isConnected = false;
+    expect(hasOpenNativeDialog()).toBe(false);
+  });
+
+  it("hai hộp: còn một hộp mở thì vẫn có; hộp đóng trước không che hộp còn mở", () => {
+    const a = box(true);
+    const b = box(true);
+    trackNativeDialog(a);
+    trackNativeDialog(b);
+    a.open = false;
+    expect(hasOpenNativeDialog()).toBe(true);
+    b.open = false;
+    expect(hasOpenNativeDialog()).toBe(false);
+  });
+
+  // CI không có Chrome (hành vi thật: `check-skill-bar.mjs` ca "Gắn vào ô nào"): các ca canh nguồn giữ cho mọi `<dialog>` phải báo ở bộ theo dõi
+  const here = path.dirname(new URL(import.meta.url).pathname);
+  const sources = (dir: string): string[] =>
+    readdirSync(dir).flatMap((f) => {
+      const p = path.join(dir, f);
+      if (statSync(p).isDirectory()) return sources(p);
+      return /\.(ts|html)$/.test(f) && !/\.test\.ts$/.test(f) ? [p] : [];
+    });
+
+  it("ui.isKeyboardCaptured KHÔNG quét DOM tìm dialog[open] mỗi khung, mà hỏi hasOpenNativeDialog()", () => {
+    const ui = readFileSync(path.join(here, "ui.ts"), "utf8");
+    expect(ui).not.toMatch(/querySelector(All)?\(["'`]dialog/);
+    expect(ui).toContain("hasOpenNativeDialog()");
+  });
+
+  it("mọi nơi dựng <dialog> gốc (createElement / thẻ HTML) báo bằng trackNativeDialog; hiện chỉ gan-o.ts", () => {
+    // mã dựng bằng createElement; thẻ viết thẳng chỉ có thể nằm ở index.html (các tệp .ts chỉ nhắc `<dialog>` trong chú thích)
+    const makers = [...sources(here), path.join(here, "..", "index.html")].filter((f) => {
+      const src = readFileSync(f, "utf8");
+      return (
+        /createElement\(["'`]dialog["'`]\)/.test(src) ||
+        (f.endsWith(".html") && /<dialog[\s>]/.test(src))
+      );
+    });
+    expect(makers.map((f) => path.basename(f))).toEqual(["gan-o.ts"]);
+    for (const f of makers)
+      expect(
+        readFileSync(f, "utf8"),
+        `${path.basename(f)} dựng <dialog> mà không báo trackNativeDialog: phím thế giới sẽ chạy phía sau hộp`,
+      ).toMatch(/box\.showModal\(\);\s*\n\s*trackNativeDialog\(box\)/);
   });
 });
