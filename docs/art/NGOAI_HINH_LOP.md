@@ -357,3 +357,17 @@ Bộ vẽ `client/scripts/avatar/ngoi-vat.mjs`, hàm `tuTheNgoi(dang, doan, khun
 - Vật nằm DƯỚI người, trừ lúc ở trong tay hoặc lượn trước mặt (`toi > 5`) khi nhìn `down`, `down_right`.
 - Cổ cầm có phần nhô lên trước bụng thì phải tách thành hai lớp, lớp trước vẽ đè lên vạt áo.
 - **Cưỡi (`cuoi`):** `vatBay.cao` là mặt LƯNG thú, cao hơn bàn chân người 12 px (`YEN`). Người trùm lên lưng khoảng 24 px khi nhìn thẳng, 16 px khi nhìn ngang. Mình thú vẽ DƯỚI người; cổ và đầu thú vẽ TRÊN người ở `down`, `down_right`, vẽ dưới ở ba hướng còn lại. Lúc dưới đất lưng thú cũng cao 12 px.
+
+### 14.1 Hình vật (thẻ NV-37 .. NV-39, chờ duyệt, chưa nối vào game)
+
+Bộ vẽ `client/scripts/avatar/ngu-vat.mjs`, thẻ duyệt `the-ngu-vat.mjs`. Mỗi vật là một khối dựng ba chiều rồi chiếu xuống năm hướng; ba hướng trái là gương.
+
+| Thẻ   | Vật (`NGU_VAT`) | Dáng người          | Bề dày `day` |
+| ----- | --------------- | ------------------- | ------------ |
+| NV-37 | `ho_lo`         | đứng, như ngự kiếm  | 15 px        |
+| NV-38 | `dai_sen`       | `thien`             | 11 px        |
+| NV-39 | `bach_hac`      | `cuoi`              | 12 px        |
+
+- `hinhVat(ma, huong, { bay, pha, to })` trả hai lớp 96x96: `duoi` vẽ trước người, `tren` vẽ đè lên người (cánh sen phía trước, cổ và đầu hạc). Mặt ngồi ở giữa ô.
+- `tuTheNguVat(ma, doan, khung, huong)` lấy tư thế người ở trên rồi nâng người và vật theo `day` lúc còn sát đất. Hạc nằm phục, xếp cánh lúc dưới đất (`dangHac`).
+- Ô ghép là 92x112 để đủ sải cánh hạc, lớn hơn ô của ngự kiếm; khi nối vào game phải tính lại cỡ gói tải.
