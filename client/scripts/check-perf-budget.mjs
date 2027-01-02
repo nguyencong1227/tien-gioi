@@ -751,7 +751,7 @@ export function bossMomentBytesByTier(assetsDir) {
 }
 
 /** Số khoảnh khắc nhân vật phát cùng lúc theo bậc (`KN_LIVE` ở `gfx/player-moment/player-moments.ts`; test canh). */
-export const PLAYER_MOMENT_LIVE = { low: 0, mid: 3, high: 5, ultra: 5 };
+export const PLAYER_MOMENT_LIVE = { low: 1, mid: 3, high: 5, ultra: 5 };
 
 /**
  * Bộ nhớ texture của khoảnh khắc nhân vật (`assets/kn/`, #2895): như khoảnh khắc trùm, texture rộng MỘT khung; mỗi tờ có 8 hoặc 9 khung, chia 8 là mức cao.

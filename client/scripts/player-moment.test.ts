@@ -59,7 +59,6 @@ describe("dữ liệu", () => {
     const b = playerMomentBytesByTier(ASSETS);
     for (const t of ["low", "mid", "high", "ultra"] as const)
       expect(b[t], t).toBeGreaterThanOrEqual(lon * KN_LIVE[t]);
-    expect(b.low).toBe(0);
     const names = calculateStaticTextureMemory(ASSETS).items.map((i) => i.name);
     expect(names.some((n) => /(^|\/)kn/.test(n))).toBe(false);
   });
@@ -108,7 +107,7 @@ describe("PlayerMoments", () => {
       add: {
         image: () => {
           const o: Record<string, unknown> = {};
-          for (const f of ["Origin", "Position", "Depth"])
+          for (const f of ["Origin", "Position", "Depth", "Alpha"])
             o[`set${f}`] = (...a: unknown[]) => ((o[f] = a), o);
           o.destroy = () => (o.dead = true);
           imgs.push(o);
@@ -122,10 +121,10 @@ describe("PlayerMoments", () => {
 
   it("đặt đúng chỗ chân, bám theo người đang đi, mỗi khung vẽ một lần, hết thì gỡ", () => {
     const { pm, tex, imgs } = gia();
-    const b = { x: 10, y: 20 };
+    const b = { x: 10, y: 20, depth: 50 };
     pm.want();
     expect(pm.play("tier", b, true, 1000)).toBe(true);
-    expect(imgs[0]).toMatchObject({ Position: [10, 28], Depth: [21], Origin: [36 / 72, 92 / 108] });
+    expect(imgs[0]).toMatchObject({ Position: [10, 28], Depth: [51], Origin: [36 / 72, 92 / 108] });
     b.x = 40;
     pm.update(1085);
     pm.update(1090);
@@ -139,7 +138,7 @@ describe("PlayerMoments", () => {
     const { pm, imgs } = gia();
     let chay = true;
     pm.want();
-    pm.play("breakthrough", { x: 0, y: 20 }, true, 0, () => chay);
+    pm.play("breakthrough", { x: 0, y: 20, depth: 20 }, true, 0, () => chay);
     expect(imgs[0]!.Depth).toEqual([19]);
     chay = false;
     pm.update(100);
@@ -149,8 +148,8 @@ describe("PlayerMoments", () => {
   it("qua cổng giấu người đúng khung, nhiệm vụ ẩn bảng tên; hết lượt thì hiện lại, không đụng người khác", () => {
     const { pm } = gia();
     const [b, khac] = [
-      { x: 0, y: 0 },
-      { x: 1, y: 0 },
+      { x: 0, y: 0, depth: 0 },
+      { x: 1, y: 0, depth: 0 },
     ];
     const an = (t: number) => (pm.update(t), pm.veil(b).body);
     pm.want();
@@ -171,7 +170,7 @@ describe("PlayerMoments", () => {
 
   it("mỗi người một cái; hết chỗ thì của mình lấy chỗ người khác, của người khác bị bỏ", () => {
     const { pm, tex, imgs } = gia("mid");
-    const [a, b, c, d] = [1, 2, 3, 4].map((x) => ({ x, y: 0 }));
+    const [a, b, c, d] = [1, 2, 3, 4].map((x) => ({ x, y: 0, depth: 0 }));
     pm.want();
     pm.play("tier", a!, true, 0);
     pm.play("breakthrough", a!, true, 0);
@@ -187,9 +186,9 @@ describe("PlayerMoments", () => {
     expect([pm.count, tex.size]).toEqual([0, 0]);
   });
 
-  it("trả false để giữ hạt cũ: chưa tải, tệp hỏng (tải lại lần sau), bậc Thấp, giảm chuyển động", () => {
-    const { pm, files, q, tex } = gia();
-    const go = () => pm.play("revive", { x: 0, y: 0 }, true, 0);
+  it("trả false để giữ hạt cũ: chưa tải, tệp hỏng (tải lại lần sau)", () => {
+    const { pm, files, tex } = gia();
+    const go = () => pm.play("revive", { x: 0, y: 0, depth: 0 }, true, 0);
     expect(go()).toBe(false);
     pm.want();
     pm.want();
@@ -202,13 +201,36 @@ describe("PlayerMoments", () => {
     expect(go()).toBe(false);
     pm.want();
     expect(files).toHaveLength(24);
-    q.tier = "low";
-    expect(go()).toBe(false);
-    Object.assign(q, { tier: "mid", reducedMotion: true });
-    expect(go()).toBe(false);
     expect(tex.size).toBe(0);
-    q.reducedMotion = false;
     expect(go()).toBe(true);
+  });
+
+  it("bậc Thấp, giảm chuyển động (#3998): vẽ đúng một khung giữa rồi mờ dần, không giấu người; bậc Thấp mỗi lúc một hình", () => {
+    for (const giam of [false, true]) {
+      const { pm, q, tex, imgs } = gia(giam ? "high" : "low");
+      q.reducedMotion = giam;
+      const b = { x: 0, y: 0, depth: 0 };
+      pm.want();
+      for (const id of Object.keys(KN) as (keyof typeof KN)[]) {
+        const s = KN[id];
+        const dai = s.ms * s.count;
+        expect(pm.play(id, b, true, 0), id).toBe(true);
+        const mo = [0, 0.5, 0.75, 0.999].map((t) => {
+          pm.update(dai * t);
+          expect(pm.veil(b).body, id).toBe(false);
+          return (imgs.at(-1)!.Alpha as number[])[0]!;
+        });
+        expect(mo[0]).toBe(1);
+        expect(mo[1]).toBe(1);
+        expect(mo[2]).toBeCloseTo(0.5, 5);
+        expect(mo[3]).toBeLessThan(0.01);
+        expect([...tex.values()], id).toEqual([[-1, (s.count >> 1) * s.w]]);
+        pm.update(dai);
+        expect(pm.count, id).toBe(0);
+      }
+      pm.play("tier", b, true, 0);
+      expect(pm.play("death", { x: 9, y: 0, depth: 0 }, false, 0)).toBe(giam);
+    }
   });
 });
 
@@ -242,6 +264,17 @@ describe("hàng chờ của chính mình", () => {
 });
 
 describe("chỗ nối ở WorldScene", () => {
+  it("#3998: bậc Thấp và giảm chuyển động vẫn nạp bộ hình; tên và thanh máu theo quan hệ, chỉ đặt màu khi đổi", () => {
+    for (const d of [
+      /private startPlayerMoments\(\) \{\s*void import\("\.\.\/gfx\/player-moment\/player-moments"\)/,
+      /const doiThu = ui\.isDuelActive\(\) \? ui\.getDuelOpponent\(\) : "";\s*const doi = ui\.getParty\(\)\.members;/,
+      /MAU_QUAN_HE\[quanHeCua\(isMe, p\.name, doiThu, doi\)\]/,
+      /if \(e\.label!\.style\.color !== mauTen\) e\.label!\.setColor\(mauTen\);/,
+      /p\.hp \/ p\.maxHp,\s*mauMau,/,
+    ])
+      expect(scene).toMatch(d);
+  });
+
   it("KN-06..12: đúng tin, đợi hết che, giấu người và bảng tên, không phát khi đổi phòng cùng bản đồ", () => {
     for (const d of [
       /this\.pickedAt = this\.time\.now;\n {4}this\.room\.send\("pickup"/,
@@ -272,6 +305,6 @@ describe("chỗ nối ở WorldScene", () => {
       /e\.wasDead = undefined;/,
     ])
       expect(scene).toMatch(d);
-    expect(scene.match(/this\.playerMoments\?\.clear\(\);/g)).toHaveLength(3); // đóng cảnh, đổi bản đồ, xuống bậc Thấp
+    expect(scene.match(/this\.playerMoments\?\.clear\(\);/g)).toHaveLength(2); // đóng cảnh, đổi bản đồ
   });
 });
