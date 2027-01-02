@@ -535,7 +535,7 @@ async function main() {
     await applyViewport(T, viewportOf(915));
     const landSample = (await ev(MEASURE_DONG_PHU_LAYOUT)) as DongPhuLayoutSample;
     const landIssues = findDongPhuLayoutIssues(landSample, "mobile-ngang 915x412", {
-      expectMenuButtonVisible: true,
+      expectMenuButtonVisible: false, // màn ngang cũng gộp thanh nút vào ☰ (#3868)
     });
     layoutIssues.push(...landIssues);
     await T.shot("mobile-ngang-trong");
