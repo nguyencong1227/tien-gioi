@@ -86,6 +86,8 @@ const CHUA_NAP = [
   "bon_thach_quyen",
   "trong_nhac_tram",
 ];
+/** Nón loé tắt giữa chừng: manifest khai khung đứng yên riêng `yen` cho lúc giảm chuyển động. */
+const YEN = ["chuong_tam_loi_bao", "cone"];
 /** Chiêu hình tức thời KHÔNG có tờ HU (đối chứng: chỉ hạt). */
 // Từ 27/12 mọi chiêu tức thời đều có tờ: bỏ mục này khỏi manifest ĐÃ NẠP của trang để giả một chiêu chưa có hình
 const NO_SHEET = "trien_xa_thu";
@@ -808,13 +810,14 @@ try {
 
   console.log("--- giảm chuyển động (bậc Cao) ---");
   await open("high", true);
-  check(await preload([CONE, ZONE]), "giảm chuyển động: tờ vẫn được nạp");
+  check(await preload([CONE, ZONE, YEN]), "giảm chuyển động: tờ vẫn được nạp");
   await settle();
   // đọc khung và độ đục ở từng khung hình của vòng cập nhật THẬT, trong một lượt chạy trên trang, tới khi hình trả về pool
-  const rm = JSON.parse(
-    await evalJs(`new Promise((xong) => {
+  for (const [chieu] of [CONE, YEN]) {
+    const rm = JSON.parse(
+      await evalJs(`new Promise((xong) => {
       const sc = window.__scene, h0 = sc.hu.stats(), a0 = window.__fx.stats().admitted;
-      sc.room.emit("fx", { kind: "cast", by: sc.sid, skill: ${JSON.stringify(CONE[0])}, x: sc.predX, y: sc.predY, angle: 0, range: 150 });
+      sc.room.emit("fx", { kind: "cast", by: sc.sid, skill: ${JSON.stringify(chieu)}, x: sc.predX, y: sc.predY, angle: 0, range: 150 });
       const played = sc.hu.stats().played - h0.played, admitted = window.__fx.stats().admitted - a0;
       const khung = new Set(), mo = []; let nhieu = 0;
       const t0 = performance.now();
@@ -823,25 +826,28 @@ try {
         nhieu = Math.max(nhieu, l.length);
         for (const o of l) { khung.add(String(o.frame.name)); mo.push(o.alpha); }
         if (sc.hu.stats().active === 0 || performance.now() - t0 > 20000)
-          return xong(JSON.stringify({ played, admitted, nhieu, khung: [...khung], dau: mo[0], cuoi: mo.at(-1), giam: mo.every((m, i) => !i || m <= mo[i - 1]), con: sc.hu.stats().active }));
+          return xong(JSON.stringify({ played, admitted, nhieu, khung: [...khung], dau: mo[0], cuoi: mo.at(-1), yen: sc.huTex.get(${JSON.stringify(chieu)}).info.yen ?? null, giam: mo.every((m, i) => !i || m <= mo[i - 1]), con: sc.hu.stats().active }));
         requestAnimationFrame(doc);
       };
       doc();
     })`),
-  );
-  check(
-    rm.played === 1 && rm.nhieu === 1 && rm.con === 0,
-    `giảm chuyển động: chiêu của mình CÓ hình, đúng 1 sprite, hết giờ trả về pool (played ${rm.played}, nhiều nhất ${rm.nhieu})`,
-  );
-  check(
-    rm.khung.length === 1 && rm.khung[0] !== "0",
-    `giảm chuyển động: hình đứng yên một khung (${rm.khung.join(", ")})`,
-  );
-  check(
-    rm.dau === 1 && rm.cuoi < 1 && rm.giam,
-    `giảm chuyển động: mờ dần, không nháy (${rm.dau} -> ${rm.cuoi?.toFixed(2)})`,
-  );
-  check(rm.admitted >= 1, `giảm chuyển động: hạt vẫn phát (nhận ${rm.admitted})`);
+    );
+    check(
+      rm.played === 1 && rm.nhieu === 1 && rm.con === 0,
+      `giảm chuyển động: chiêu của mình CÓ hình, đúng 1 sprite, hết giờ trả về pool (played ${rm.played}, nhiều nhất ${rm.nhieu})`,
+    );
+    check(
+      rm.khung.length === 1 &&
+        (chieu === YEN[0] ? rm.yen > 0 && rm.khung[0] === String(rm.yen) : rm.khung[0] !== "0"),
+      `giảm chuyển động: ${chieu} đứng yên một khung (${rm.khung.join(", ")})`,
+    );
+    check(
+      rm.dau === 1 && rm.cuoi < 1 && rm.giam,
+      `giảm chuyển động: mờ dần, không nháy (${rm.dau} -> ${rm.cuoi?.toFixed(2)})`,
+    );
+    check(rm.admitted >= 1, `giảm chuyển động: hạt vẫn phát (nhận ${rm.admitted})`);
+    await settle();
+  }
   const rv = JSON.parse(
     await evalJs(`new Promise((xong) => {
       const sc = window.__scene, khung = new Set(); let n = 0;
