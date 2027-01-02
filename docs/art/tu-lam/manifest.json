@@ -10384,6 +10384,18 @@
         }
       ]
     },
+    "KC-67": {
+      "doi_tuong": "Hồ Lâm Hải mở rộng: đồ cảnh đặt đúng chỗ trên bản đồ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "cây mẹ cuối đường, cầu qua cổng trăng, động, phủ, chợ",
+          "anh": "KC-67/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game, chưa có quái và ánh sáng. So với KC-62: cầu thu còn 2 ô và có lan can, đường kéo tới cây mẹ và đài chín đuôi, phủ có tường kín",
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {

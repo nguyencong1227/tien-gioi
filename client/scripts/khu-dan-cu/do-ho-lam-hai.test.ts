@@ -19,6 +19,7 @@ const DS: [string, () => Hinh][] = [
   ...nhieu("ổ xương", D.oXuong, 2),
   ["cổng phủ", D.congPhu],
   ...nhieu("tường phủ", D.tuongPhu, 4),
+  ...nhieu("tường dọc", D.tuongDoc, 2),
   ...nhieu("nhà đổ", D.nhaDo, 2),
   ["kiệu cưới", D.kieuCuoi],
   ...nhieu("nấm mồ", D.moPhu, 2),
@@ -73,6 +74,16 @@ describe("đồ cảnh Hồ Lâm Hải mở rộng (KC-63)", () => {
     const t: Hinh = D.tuongPhu(1);
     const dinh = (x: number) => Array.from({ length: t.h }, (_, y) => y).find((y) => t.dac(x, y) && t.mau(x, y) !== MUC); // prettier-ignore
     expect(dinh(1)).toBe(dinh(t.w - 2));
+  });
+
+  it("tường dọc: cao bằng tường ngang, hai khúc đặt liền phủ kín không hở hàng nào", () => {
+    const t: Hinh = D.tuongDoc(1);
+    const cot = Array.from({ length: t.h }, (_, y) => y).filter((y) => t.dac(8, y));
+    expect(cot.length).toBe(cot.at(-1)! - cot[0]! + 1);
+    // dài 3 ô (48) cộng chiều cao tường ngang
+    const n: Hinh = D.tuongPhu(1);
+    const cao = Array.from({ length: n.h }, (_, y) => y).filter((y) => n.dac(25, y)).length;
+    expect(Math.abs(cot.length - 47 - cao)).toBeLessThanOrEqual(1);
   });
 
   it("cửa động: miệng hang tối ở giữa, sát đất, rộng ít nhất một ô rưỡi; cả hình không quá 5 ô (lấn mỗi bên tối đa 6 điểm)", () => {
