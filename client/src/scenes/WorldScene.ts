@@ -285,6 +285,7 @@ import {
   type SkillDef,
   skillOf,
   skillDamageMult,
+  displayLook,
   statusMask,
   statusOf,
   type SkillSlot,
@@ -4717,7 +4718,13 @@ export class WorldScene extends Phaser.Scene {
     return import("../xem-truoc-chieu").then((m) =>
       m.mountSkillPreview(host, {
         skillId,
-        look: { look: me.look, gender: me.gender, robe: me.robe, weapon: me.weapon },
+        // `me.look` là CHUỖI công khai (`encodeLook`); khung cần `Look` đã đưa về giá trị vẽ được, như mọi nơi vẽ người
+        look: {
+          look: displayLook(me.look, me.gender),
+          gender: me.gender,
+          robe: me.robe,
+          weapon: me.weapon,
+        },
         damage,
         reducedMotion: getQuality().reducedMotion,
       }),

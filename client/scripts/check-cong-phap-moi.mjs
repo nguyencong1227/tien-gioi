@@ -50,7 +50,13 @@ try {
   let pageErrors = 0;
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
-    if (msg.method === "Runtime.exceptionThrown") pageErrors++;
+    if (msg.method === "Runtime.exceptionThrown") {
+      pageErrors++;
+      const d = msg.params?.exceptionDetails;
+      console.log(
+        `  ! lỗi JS: ${(d?.exception?.description ?? d?.text ?? "").split("\n").slice(0, 4).join(" | ").slice(0, 400)}`,
+      );
+    }
     if (msg.id && pending.has(msg.id)) {
       pending.get(msg.id)(msg);
       pending.delete(msg.id);
@@ -327,6 +333,100 @@ try {
     check(
       sent.length === 1 && sent[0].d.skillId === "",
       `Delete trên ô chiêu: gỡ chiêu đang chọn khỏi ô đang giữ (${JSON.stringify(sent)})`,
+    );
+
+    // ---- khung xem trước chiêu (N #3875, #3879): hình lớn của chiêu đang chọn; đóng bảng là dừng hẳn
+    console.log("  -- khung xem trước chiêu --");
+    const stageInfo = () =>
+      J(`(() => {
+        const r = (e) => { const b = e.getBoundingClientRect(); return { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom), w: Math.round(b.width), h: Math.round(b.height) }; };
+        const hosts = [...document.querySelectorAll('#skills-moi .skm-stage')];
+        const cvs = [...document.querySelectorAll('canvas.xem-truoc-chieu')];
+        const h = hosts[0], cv = h && h.querySelector('canvas.xem-truoc-chieu');
+        const ico = document.querySelector('#skills-moi .skm-preview');
+        return { hosts: hosts.length, canvases: cvs.length, state: h ? h.dataset.xemTruoc : null, box: h ? r(h) : null,
+          cvW: cv ? cv.width : 0, cvH: cv ? cv.height : 0, icoShown: ico ? getComputedStyle(ico).display !== 'none' : null,
+          vw: innerWidth, vh: innerHeight };
+      })()`);
+    const stageReady = async () => {
+      for (let k = 0; k < 60; k++) {
+        const s2 = await stageInfo();
+        if (s2.state === "ready") return s2;
+        await sleep(250);
+      }
+      return stageInfo();
+    };
+    await evalJs("window.__ui.toggleSkillsModal(false); 1");
+    await sleep(400);
+    let sg = await stageInfo();
+    check(
+      sg.hosts === 0 && sg.canvases === 0,
+      `bảng đóng: không còn khung / canvas xem trước (${sg.hosts} khung, ${sg.canvases} canvas)`,
+    );
+    await openSkills();
+    sg = await stageReady();
+    check(
+      sg.hosts === 1 && sg.canvases === 1 && sg.state === "ready",
+      `mở bảng: đúng MỘT khung xem trước, trạng thái '${sg.state}' (${sg.hosts} khung, ${sg.canvases} canvas)`,
+    );
+    const tall = sg.vh >= 780;
+    check(
+      sg.box &&
+        sg.box.l >= 0 &&
+        sg.box.r <= sg.vw &&
+        sg.box.b <= sg.vh &&
+        sg.box.w >= 88 &&
+        sg.box.h >= 48 &&
+        Math.abs(sg.box.w / sg.box.h - 16 / 9) < 0.15,
+      `khung nằm trong màn hình, tỉ lệ 16:9 (${sg.box?.w}x${sg.box?.h} tại ${sg.box?.l},${sg.box?.t})`,
+    );
+    check(
+      sg.cvW >= 200 && sg.cvH >= 100,
+      `canvas có hình thật (${sg.cvW}x${sg.cvH} px, không phải khung rỗng)`,
+    );
+    check(
+      sg.icoShown === tall,
+      `ô biểu tượng ${tall ? "hiện lại cạnh tên (màn cao)" : "nhường chỗ cho khung (màn thấp)"}: ${sg.icoShown}`,
+    );
+    await shot(`cong-phap-moi-xem-truoc-${f.id}`);
+    // hoạt ảnh thật: hình đổi theo thời gian (nhân vật ra chiêu rồi về thế đứng)
+    const frames = new Set();
+    for (let k = 0; k < 25; k++) {
+      frames.add(
+        await evalJs("document.querySelector('canvas.xem-truoc-chieu').toDataURL().length"),
+      );
+      await sleep(120);
+    }
+    check(
+      frames.size >= 3,
+      `hình chuyển động theo thời gian (${frames.size} khung khác nhau trong 3 giây)`,
+    );
+    // vẽ lại bảng (máy chủ gửi lại sổ chiêu, ...) KHÔNG dựng lại khung: vẫn đúng canvas cũ
+    await evalJs(
+      "window.__cv0 = document.querySelector('canvas.xem-truoc-chieu'); window.__scene.refreshSkillsPanel(); window.__scene.refreshSkillsPanel(); 1",
+    );
+    await sleep(300);
+    check(
+      await evalJs("document.querySelector('canvas.xem-truoc-chieu') === window.__cv0"),
+      "vẽ lại bảng cùng chiêu: giữ nguyên khung đang chạy (hoạt ảnh không khựng)",
+    );
+    // đổi chiêu: khung cũ bỏ, khung mới của chiêu mới
+    const other = (await state()).tiles.find((t) => !t.pressed);
+    await tap(`.skm-tile[data-skill="${other.id}"]`);
+    sg = await stageReady();
+    check(
+      sg.hosts === 1 &&
+        sg.canvases === 1 &&
+        sg.state === "ready" &&
+        (await evalJs("document.querySelector('canvas.xem-truoc-chieu') !== window.__cv0")),
+      `đổi chiêu: khung cũ bị bỏ, vẫn đúng một khung mới '${sg.state}' (${sg.canvases} canvas)`,
+    );
+    await evalJs("window.__ui.toggleSkillsModal(false); 1");
+    await sleep(400);
+    sg = await stageInfo();
+    check(
+      sg.hosts === 0 && sg.canvases === 0,
+      `đóng bảng sau khi đổi chiêu: không còn canvas nào (${sg.canvases})`,
     );
   }
 
