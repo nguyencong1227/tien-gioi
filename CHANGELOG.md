@@ -63,6 +63,7 @@
 - **Đạn bay sang trái đúng đường bay (I, #3807):** đạn lông dao, sói hú và hoa tuyết bay sang trái từng bị lệch 2 px so với khi bay sang phải.
 - **Máy cấu hình thấp thấy đúng con vật ở năm bản đồ yêu tộc (I, #3720):** 41 loài từng mượn hình con khác ở mức đồ hoạ Thấp (Kim Cương Viên hiện thành hổ...) nay có hình riêng; mức Vừa và Cao không đổi.
 - **Vệt đòn không còn bị cắt thẳng ở mép (I, góp ý của M):** tia vuốt của Cửu Vĩ Thiên Hồ, mảnh đá của Đại Thánh Viên, hơi sương của Thanh Lân Xà; dáng con vật giữ nguyên.
+- **Vòng báo đòn ở cài đặt đồ hoạ Thấp rõ hơn trên nền tuyết, đá trắng (I, #3919):** viền có thêm nét đỏ thẫm lót dưới; trước đây viền trắng gần như biến mất ở Thiên Môn Hạ và Hàn Vân.
 
 ### Máy chủ
 

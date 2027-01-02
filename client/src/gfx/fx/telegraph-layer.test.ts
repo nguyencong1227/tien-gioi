@@ -7,6 +7,10 @@ import {
   BOLT_DEPTH_OFFSET,
   BOLT_OUTLINE_COLOR,
   BOLT_OUTLINE_WIDTH,
+  BURST_EDGE,
+  OUTLINE_EDGE_ALPHA,
+  OUTLINE_EDGE_EXTRA,
+  WARN_LINE,
 } from "./telegraph-layer";
 import { WARN_FADE_MS, BOLT_FADE_MS, type BoltMsg, type WarnMsg } from "./telegraph";
 
@@ -303,31 +307,46 @@ describe("TelegraphLayer: vùng báo trước", () => {
     layer.warn(warn({ shape: "cone", angle: 0, arc: 1 }), 0);
     layer.warn(warn({ shape: "line", angle: 0, w: 30 }), 0);
     layer.update(400);
-    expect(made[0].calls).toEqual(["fillCircle", "strokeCircle"]);
-    expect(made[1].calls).toEqual(["fillPoints:14", "strokePoints:14"]); // tâm + 13 điểm cung
-    expect(made[2].calls).toEqual(["fillPoints:14", "strokePoints:14"]); // hai nửa cung đầu tròn (#3035)
+    expect(made[0].calls).toEqual(["fillCircle", "strokeCircle", "strokeCircle"]);
+    expect(made[1].calls).toEqual(["fillPoints:14", "strokePoints:14", "strokePoints:14"]); // tâm + 13 điểm cung
+    expect(made[2].calls).toEqual(["fillPoints:14", "strokePoints:14", "strokePoints:14"]); // hai nửa cung đầu tròn (#3035)
+  });
+
+  it("viền có nét lót đỏ thẫm rộng hơn nằm DƯỚI nét sáng, để đọc được trên nền trắng (#3919); cả lúc mình đứng trong vùng", () => {
+    for (const trong of [false, true]) {
+      const { layer, made, me } = make(4); // bậc Thấp: vùng vẽ bằng nét
+      me.value = trong ? { x: 100, y: 100, r: 11 } : null;
+      layer.warn(warn({ x: 100, y: 100, ms: 1000 }), 0);
+      layer.update(300);
+      const [lot, sang] = made[0].lines;
+      expect(lot![1]).toBe(BURST_EDGE);
+      expect(lot![2]).toBeCloseTo(OUTLINE_EDGE_ALPHA);
+      expect(sang![1]).toBe(trong ? 0xffffff : WARN_LINE);
+      expect(lot![0]).toBe(sang![0]! + OUTLINE_EDGE_EXTRA);
+    }
   });
 
   it("circle lúc đáp (ms, ms + WARN_FADE_MS): thêm chớp phủ vòng + vòng sóng hai lớp nở ra ngoài r; trước lúc đáp thì chưa có", () => {
     const { layer, made } = make();
     layer.warn(warn({ shape: "circle", r: 60, ms: 800 }), 0);
     layer.update(799);
-    expect(made[0].calls).toEqual(["fillCircle", "strokeCircle"]); // đang gồng: chỉ vùng tô + viền
+    expect(made[0].calls).toEqual(["fillCircle", "strokeCircle", "strokeCircle"]); // đang gồng: chỉ vùng tô + viền (nét lót + nét sáng)
     layer.update(800 + 40);
     // vùng tô + viền cũ, rồi chớp, rồi hai nét của vòng sóng (nét thẫm ngoài + lõi sáng) cùng bán kính
     expect(made[0].calls).toEqual([
       "fillCircle",
       "strokeCircle",
+      "strokeCircle",
       "fillCircle",
       "strokeCircle",
       "strokeCircle",
     ]);
-    expect(made[0].radii[2]).toBe(60); // chớp đúng bằng vòng
-    const r1 = made[0].radii[3];
+    expect(made[0].radii[3]).toBe(60); // chớp đúng bằng vòng
+    const r1 = made[0].radii[4];
     expect(r1).toBeGreaterThan(60); // vòng sóng đã nở ra ngoài viền
-    expect(made[0].radii[4]).toBe(r1); // hai lớp trùng tâm, cùng bán kính
+    expect(made[0].radii[5]).toBe(r1); // hai lớp trùng tâm, cùng bán kính
     layer.update(800 + 120);
-    const r2 = made[0].radii[3];
+    const r2 = made[0].radii[4];
     expect(r2).toBeGreaterThan(r1); // và tiếp tục nở
     expect(r2).toBeLessThanOrEqual(60 * 1.2 + 1e-9);
   });
@@ -337,8 +356,14 @@ describe("TelegraphLayer: vùng báo trước", () => {
     reduced.value = true;
     layer.warn(warn({ shape: "circle", r: 60, ms: 800 }), 0);
     layer.update(800 + 40);
-    expect(made[0].calls).toEqual(["fillCircle", "strokeCircle", "strokeCircle", "strokeCircle"]);
-    expect(made[0].radii).toEqual([60, 60, 60, 60]); // vùng tô (r * tiến độ 1) + viền + hai nét sóng, không nở
+    expect(made[0].calls).toEqual([
+      "fillCircle",
+      "strokeCircle",
+      "strokeCircle",
+      "strokeCircle",
+      "strokeCircle",
+    ]);
+    expect(made[0].radii).toEqual([60, 60, 60, 60, 60]); // vùng tô (r * tiến độ 1) + hai nét viền + hai nét sóng, không nở
   });
 
   it("cone / line lúc đáp KHÔNG có sóng xung kích (chỉ circle)", () => {
@@ -346,8 +371,8 @@ describe("TelegraphLayer: vùng báo trước", () => {
     layer.warn(warn({ shape: "cone", angle: 0, arc: 1, ms: 800 }), 0);
     layer.warn(warn({ shape: "line", angle: 0, w: 30, ms: 800 }), 0);
     layer.update(800 + 40);
-    expect(made[0].calls).toEqual(["fillPoints:14", "strokePoints:14"]);
-    expect(made[1].calls).toEqual(["fillPoints:14", "strokePoints:14"]);
+    expect(made[0].calls).toEqual(["fillPoints:14", "strokePoints:14", "strokePoints:14"]);
+    expect(made[1].calls).toEqual(["fillPoints:14", "strokePoints:14", "strokePoints:14"]);
   });
 
   it("sóng xung kích dùng CHUNG Graphics của vùng báo (không tạo thêm đối tượng, không đổi số vùng đang sống)", () => {
