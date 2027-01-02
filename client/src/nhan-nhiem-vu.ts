@@ -104,7 +104,8 @@ export function bindTapHold(
   on("pointerleave", stop);
   on("contextmenu", (e) => owned && e.preventDefault());
   on("click", (e) => {
-    if (!owned) return;
+    // `detail` 0 = bàn phím / trình đọc màn hình, không phải lần nhả ngón (lần đó có thể không tới nút: bảng vừa mở đã che nút)
+    if (!owned || (e as MouseEvent).detail === 0) return;
     owned = false;
     e.preventDefault();
     e.stopImmediatePropagation();

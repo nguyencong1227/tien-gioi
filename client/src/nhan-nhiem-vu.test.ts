@@ -118,6 +118,13 @@ describe("bindTapHold: chạm / giữ", () => {
     fire("pointerup");
     expect([tap, hold].map((f) => f.mock.calls.length)).toEqual([0, 0]);
   });
+  it("giữ xong mà click của lần nhả không tới: click của trình đọc màn hình sau đó vẫn chạy", () => {
+    fire("pointerdown");
+    vi.advanceTimersByTime(HOLD_MS);
+    fire("pointerup");
+    el.dispatchEvent(Object.assign(new Event("click", { cancelable: true }), { detail: 0 }));
+    expect(old.mock.calls.flat()).toEqual(["click"]);
+  });
   it("không ở dạng nhãn, hoặc click không kèm con trỏ: bộ nghe cũ vẫn chạy", () => {
     fire("click");
     on = false;
