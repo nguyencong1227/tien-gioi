@@ -73,13 +73,13 @@ import {
   rarityTint,
 } from "../gfx/fx/world-fx";
 import {
-  FloatLanes,
   healAmount,
   healNumber,
   isMonsterDeath,
   isMyHit,
   planHitFx,
   planHitNumber,
+  PLAYER_NUMBER_DY,
   planMonsterDeath,
   type HitInput,
   type MyAttack,
@@ -942,8 +942,6 @@ export class WorldScene extends Phaser.Scene {
   private prevHp = 0;
   /** Đòn gần nhất của chính mình (suy "đòn trúng này của mình" cho hiệu ứng; xem gfx/fx/combat-fx.ts). */
   private lastAttack: MyAttack | null = null;
-  /** Hàng chữ bay theo mục tiêu: dồn đòn không đè chữ lên nhau (gfx/fx/combat-fx.ts). */
-  private floatLanes = new FloatLanes();
 
   /** Đánh dấu người chơi vừa tham gia giao tranh (tấn công hoặc bị tấn công) */
   public recordCombat() {
@@ -1510,6 +1508,7 @@ export class WorldScene extends Phaser.Scene {
       onInvLock: (itemId, locked) =>
         !this.isReconnecting && this.room.send(INV_LOCK_MSG, { itemId, locked }),
       isFighting: () => this.isFighting(),
+      inCombat: () => this.isInCombat(),
       // Bảng Công pháp kiểu mới (`?menu=moi`, #3879): khung xem trước chiêu. `import()` PHẢI nằm ở đây (đầu `xem-truoc-chieu.ts` giải thích), chunk chỉ nạp lúc người chơi chọn xem một chiêu
       onSkillPreview: (host, skillId, level) => this.mountSkillPreview(host, skillId, level),
       onDialogAction: (action) => {
@@ -4821,6 +4820,7 @@ export class WorldScene extends Phaser.Scene {
               paint: (icon: HTMLElement) => d && this.paintSkillIcon(icon, d),
             };
           }),
+          () => this.isInCombat(),
           (slot) => {
             if (slot !== null && !this.isReconnecting)
               this.room.send(SKILL_MSG.slot, slotMessage(slot as SkillSlot, def.id));
@@ -5404,12 +5404,10 @@ export class WorldScene extends Phaser.Scene {
         // Hồi máu bằng đan dược...: chữ xanh + ánh sáng (hồi tự nhiên từng số nguyên không qua ngưỡng nên không ồn)
         const n = healNumber(healed);
         this.fx.play("heal-glow", this.predX, this.predY - 8);
-        this.fx.floatNumber(
-          n.text,
-          this.predX,
-          this.predY - 24 + this.floatLanes.offset("heal", this.time.now),
-          n,
-        );
+        this.fx.floatNumber(n.text, this.predX, this.predY + PLAYER_NUMBER_DY, {
+          ...n,
+          key: this.sid,
+        });
       }
       this.prevHp = me.hp;
       ui.hud(me, this.state.online ?? this.state.players.size);
@@ -8193,8 +8191,8 @@ export class WorldScene extends Phaser.Scene {
     this.fx.floatNumber(
       n.text,
       m.x + Phaser.Math.Between(-8, 8),
-      m.y + this.floatLanes.offset(m.target, this.time.now),
-      n,
+      m.toPlayer ? m.y + 20 + PLAYER_NUMBER_DY : m.y, // máy chủ gửi y cao hơn chân người chơi 20 px
+      { ...n, key: m.target },
     );
   }
 
@@ -8206,6 +8204,10 @@ export class WorldScene extends Phaser.Scene {
         ? this.state?.players?.get(m.target)
         : this.state?.monsters?.get(m.target);
     const maxHp = target?.maxHp ?? 0;
+    const mine =
+      !targetIsMe &&
+      !m.toPlayer &&
+      isMyHit(this.lastAttack, this.time.now, { x: this.predX, y: this.predY }, m);
     return {
       amount: m.amount,
       crit: Boolean(m.crit),
@@ -8216,10 +8218,9 @@ export class WorldScene extends Phaser.Scene {
       kind: m.toPlayer ? undefined : (target as { kind?: string } | undefined)?.kind,
       // Trùm đang có giáp: số bay xanh nhạt, nhỏ hơn (người đánh biết sát thương đang bị giảm)
       armored: !m.toPlayer && this.bossFx.armorOf(m.target, this.time.now) !== null,
-      mine:
-        !targetIsMe &&
-        !m.toPlayer &&
-        isMyHit(this.lastAttack, this.time.now, { x: this.predX, y: this.predY }, m),
+      mine,
+      // `mine` là suy đoán (độc, vùng chiêu của mình tới trễ thì trượt): không thấy ai khác thì chắc chắn là của mình
+      others: !mine && !m.toPlayer && this.players.size > 1,
     };
   }
 }
