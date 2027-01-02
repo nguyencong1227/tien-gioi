@@ -55,6 +55,18 @@ describe("findTouchConflicts", () => {
     ).toHaveLength(1);
   });
 
+  it("hai nút TRÒN: góc hộp giao nhau mà hình tròn rời nhau thì không tính, hình tròn đè nhau hay một nút vuông thì tính", () => {
+    const slash = ctl("sk-slash", 100, 100, 84, 84, { round: true });
+    // tâm lệch (59, 59): khoảng tâm 83,4 > tổng bán kính 70, nhưng hộp giao 11 x 11
+    const slot = ctl("sk-slot2", 55, 55, 56, 56, { round: true });
+    const near = ctl("sk-slot2", 70, 70, 56, 56, { round: true });
+    expect(findTouchConflicts([slash, slot], 300, 300).overlaps).toHaveLength(0);
+    expect(findTouchConflicts([slash, near], 300, 300).overlaps).toHaveLength(1);
+    expect(findTouchConflicts([slash, { ...slot, round: false }], 300, 300).overlaps).toHaveLength(
+      1,
+    );
+  });
+
   it("quan hệ chứa nhau (ở hai chiều) không phải chồng lấn", () => {
     const outer = ctl("minimap-wrap", 0, 0, 100, 100, { contains: ["inner"] });
     const inner = ctl("inner", 10, 10, 30, 30);

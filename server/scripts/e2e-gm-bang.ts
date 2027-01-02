@@ -32,7 +32,12 @@ import {
 } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
 import { applyViewport, crowdHud, viewportOf, type Viewport } from "./layout-kit";
-import { findPanelLayoutIssues, measurePanelExpr, type PanelSample } from "./panel-layout-kit";
+import {
+  TOUCH_CONTROL_IDS,
+  findPanelLayoutIssues,
+  measurePanelExpr,
+  type PanelSample,
+} from "./panel-layout-kit";
 import { freePort } from "../src/test-port.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -316,15 +321,15 @@ async function main() {
       "\n--- 4. Bố cục điện thoại dọc / ngang: gọn trong khung, bấm được, >= 40 px, không đè điều khiển ---",
     );
     const phones: { vp: Viewport; controls: string[]; tag: string }[] = [
-      { vp: viewportOf(360), controls: ["skills", "btn-target"], tag: "mobile-doc 360x640" },
+      { vp: viewportOf(360), controls: [...TOUCH_CONTROL_IDS], tag: "mobile-doc 360x640" },
       {
         vp: { w: 320, h: 568, touch: true, note: "320x568" },
-        controls: ["skills", "btn-target"],
+        controls: [...TOUCH_CONTROL_IDS],
         tag: "mobile-doc 320x568",
       },
       {
         vp: viewportOf(915),
-        controls: ["skills", "btn-target", "hud-col-left", "hud-col-right", "quickbar"],
+        controls: [...TOUCH_CONTROL_IDS, "hud-col-left", "hud-col-right", "quick-1", "quick-2"],
         tag: "mobile-ngang 915x412",
       },
     ];
