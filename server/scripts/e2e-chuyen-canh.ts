@@ -117,7 +117,7 @@ async function main() {
       }
     };
     // E2E_VISUAL=1: chạy cùng hành trình nhưng bật LỚP HÌNH Tiled (?visual=1; ?debug mặc định tắt) và kiểm lớp hình thay cho lớp trang trí cũ (S3b, #1206)
-    const VISUAL = process.env.E2E_VISUAL === "1";
+    const VISUAL = process.env.E2E_VISUAL !== "0";
     const url = `http://127.0.0.1:${PORT}/?debug=1${VISUAL ? "&visual=1" : ""}`;
     const ev = (expr: string) => T.ev(expr) as Promise<any>;
 
