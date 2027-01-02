@@ -126,7 +126,7 @@ import {
   type OccSubject,
   type Occluder,
 } from "../gfx/scenery/occlusion";
-import { LootDepth, laNguonBaoDon } from "../gfx/scenery/loot-depth";
+import { LootDepth, laNguonBaoDon, nguoiTruocQuai } from "../gfx/scenery/loot-depth";
 import { SceneryJob } from "../gfx/scenery/scenery-job";
 import { sceneryFromPackJson, sceneryPackPath } from "../gfx/scenery/scenery-pack";
 import { npcSpotsOf } from "../gfx/scenery/scenery-place";
@@ -6761,6 +6761,23 @@ export class WorldScene extends Phaser.Scene {
     );
   }
 
+  /** Quái `e` vừa được nâng lên trên vật che: nhân vật của mình đứng trước nó thì nâng theo (#3919). Gọi sau `syncPlayers`, nơi đặt lại độ sâu mỗi khung. */
+  private keepMeInFront(e: Entity): void {
+    const q = e.root;
+    if (q.depth <= q.y) return;
+    const me = this.players.get(this.sid)?.root;
+    if (!me) return;
+    const z = nguoiTruocQuai(
+      me.depth,
+      me.x,
+      me.y,
+      { x: q.x, y: q.y, z: q.depth },
+      e.sprite.displayWidth / 2,
+      e.sprite.displayHeight / 2,
+    );
+    if (z !== me.depth) me.setDepth(z);
+  }
+
   private syncMonsters(k: number) {
     const seen = this.seenIds;
     seen.clear();
@@ -6792,7 +6809,7 @@ export class WorldScene extends Phaser.Scene {
         const motionPack = MOTION.packOfKind(m.kind);
         if (motionPack) this.wantMotionPack(motionPack); // loài có gói chuyển động ở bản đồ khác (vd trùm thế giới): xin gói
         this.attachMotion(e, id);
-        if (QUAI_CHIM_NEN.has(m.kind)) e.vien = new VienQuai(this, e.root, e.sprite);
+        if (QUAI_CHIM_NEN.has(m.kind)) e.vien = new VienQuai(this, e.root, e.sprite, m.kind);
         if (def.boss) {
           e.label = this.add
             .text(0, -(e.headR ?? def.radius) - 22, def.name, {
@@ -6842,6 +6859,7 @@ export class WorldScene extends Phaser.Scene {
       );
       this.syncShadow(e);
       e.root.setDepth(this.monsterDepth(e, !!def.boss, this.lockedTargetId === id));
+      this.keepMeInFront(e);
       e.sprite.setFlipX(Math.cos(m.angle) < 0);
       e.vien?.sync(!!e.shadowOn); // sau mọi thay đổi của sprite; bậc Thấp tắt cùng bóng
       if (e.eliteAura) {

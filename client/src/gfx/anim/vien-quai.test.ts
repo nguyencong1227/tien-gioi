@@ -1,11 +1,18 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { MONSTER_BY_ID } from "@tien-gioi/shared";
-import { QUAI_CHIM_NEN, VIEN_LECH, VienQuai } from "./vien-quai";
+import {
+  CO_BONG_VE_SAN,
+  QUAI_CHIM_NEN,
+  VIEN_ALPHA,
+  VIEN_ALPHA_BONG,
+  VIEN_LECH,
+  VienQuai,
+} from "./vien-quai";
 
 const scene = readFileSync(new URL("../../scenes/WorldScene.ts", import.meta.url), "utf8");
 
-function dung() {
+function dung(kind = "ho_au") {
   const tao = () => {
     const o: any = { visible: true, doiTexture: 0, rotation: 0 };
     const gan =
@@ -35,8 +42,8 @@ function dung() {
         Object.assign(tao(), { frame: khung[`${k}/${f}`] }),
     },
   };
-  const v = new VienQuai(canh, root, s);
-  return { v, s, list, khung, ban: list.slice(1, 5) };
+  const v = new VienQuai(canh, root, s, kind);
+  return { v, s, list, khung, ban: list.slice(1, list.indexOf(s)) };
 }
 
 describe("viền tối của quái cùng màu nền (#3919)", () => {
@@ -60,6 +67,15 @@ describe("viền tối của quái cùng màu nền (#3919)", () => {
         flipX: true,
         rotation: 0.2,
       });
+  });
+  it("loài có bóng vẽ sẵn: bỏ bản lệch xuống và nhạt hơn, để bóng không thành mảng đen", () => {
+    for (const k of CO_BONG_VE_SAN) expect(QUAI_CHIM_NEN.has(k), k).toBe(true);
+    const { v, s, ban } = dung("xa_tram");
+    v.sync(true);
+    expect(ban).toHaveLength(3);
+    expect(ban.some((o) => o.y > s.y)).toBe(false);
+    expect(ban.every((o) => o.alpha === VIEN_ALPHA_BONG)).toBe(true);
+    expect(dung().ban.every((o) => o.alpha === VIEN_ALPHA)).toBe(true);
   });
   it("chỉ đổi texture khi khung hình đổi", () => {
     const { v, s, khung, ban } = dung();
