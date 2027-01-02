@@ -232,7 +232,7 @@ export interface PiecePlace {
   crop: number;
   /** Góc so với đường lao */
   rot: number;
-  /** Luôn đứng thẳng trên màn hình dù lao hướng nào (bụi, lửa, nước) */
+  /** Luôn đứng thẳng trên màn hình dù lao hướng nào (bụi, lửa, nước, hố trên mặt đất) */
   up: boolean;
   /** Co theo chiều dài */
   sx: number;
@@ -354,7 +354,7 @@ export function chargePieces(ms: number, len: number, style: ChargeStyle = "soi"
       const y = i === n ? 0 : i % 2 ? 7 : -7; // chân trái, chân phải
       const t = age(x);
       if (t < 0) continue;
-      add("nen", 0, x - 4, y, { alpha: kep((12 - k) / 5) });
+      add("nen", 0, x - 4, y, { ...up, alpha: kep((12 - k) / 5) });
       if (t < 8) {
         add("bui_to", Math.floor(t), x - 15, y + 5, up);
         add("bui_nho", Math.floor(t), x + 3, y + 5, up);
@@ -393,8 +393,9 @@ export function chargePieces(ms: number, len: number, style: ChargeStyle = "soi"
     const n = Math.max(2, Math.round(len / 45));
     const nhip = len / n;
     for (let i = 0; i < n; i++) {
-      if (age((i + 1) * nhip) >= 0)
-        add("cay", 0, i * nhip, 0, { alpha: kep((12 - k) / 5), sx: nhip / 45 });
+      const alpha = kep((8 + (4 * i) / n - k) / 4); // tan dần từ đầu đường
+      if (alpha && age((i + 1) * nhip) >= 0)
+        add("cay", 0, i * nhip, i % 2 ? 1 : -1, { alpha, sx: nhip / 45 });
       const x = (i + 0.6) * nhip;
       const t = age(x);
       if (t >= 0 && t < 5) add("tia", Math.floor(t), x, 1, { ...up, flip: true });
@@ -407,7 +408,7 @@ export function chargePieces(ms: number, len: number, style: ChargeStyle = "soi"
       const x = (i / n) * len;
       const t = age(x) - 1; // thân tới sau đầu sóng chừng một nhịp: đáp rồi đất mới nứt
       if (t < 0) continue;
-      add("nen", 0, x, 0, { alpha: kep((12 - k) / 5) });
+      add("nen", 0, x, 0, { ...up, alpha: kep((12 - k) / 5) });
       if (t < 4) add("vong", Math.floor(t / 2), x, 1, { ...up, alpha: t < 3 ? 1 : 0.5 });
       if (t < 8)
         for (const s of [-1, 1]) add("bui_nho", Math.floor(t), x - 3 + s * (7 + t * 0.85), 5, up);

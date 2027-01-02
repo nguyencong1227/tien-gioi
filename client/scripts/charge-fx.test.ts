@@ -415,6 +415,23 @@ describe("ChargeLayer", () => {
     }
   });
 
+  it("lao dọc: hố chân vẫn nằm bẹt trên đất, ngọn sóng canh giữa thân; lao ngang thì sóng giữ neo cũ", () => {
+    for (const [kind, id] of [
+      ["hung_au", "nen"],
+      ["da_vien", "nen"],
+      ["han_giao_au", "song"],
+    ] as const)
+      for (const goc of [0, Math.PI / 2, -Math.PI / 2]) {
+        const { l, made } = gia();
+        l.play(kind, { x: 0, y: 0, angle: goc, len: 280 }, null, 0);
+        l.update(150);
+        const o = made.filter((x) => x.Visible[0] && x.Texture[0] === `lao:${id}`);
+        expect(o.length, kind).toBeGreaterThan(0);
+        const { ax, w } = CHARGE_PIECES[id];
+        for (const x of o) expect([x.Rotation[0], x.Origin[0]], `${kind} ${goc}`).toEqual([0, goc ? 0.5 : ax / w]); // prettier-ignore
+      }
+  });
+
   it("vượn nhảy chặng: thân đang trên không ở giữa chặng, chạm đất rồi hố mới nứt; hố cuối ở chỗ dừng; bậc Thấp vẫn đủ hình", () => {
     const { l, made, st, hien } = gia();
     st.low = true;

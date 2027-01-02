@@ -542,7 +542,7 @@ export function xepLaoHo(kieu, ms, dai) {
       const y = i === n ? 0 : i % 2 ? 7 : -7; // chân trái, chân phải
       const t = luc0(x);
       if (t < 0) continue;
-      if (k < 12) them("nen", 0, x - 4, y, kep((12 - k) / 5));
+      if (k < 12) them("nen", 0, x - 4, y, kep((12 - k) / 5), 0, true);
       if (t < 8) for (const s of [-1, 1]) them(s < 0 ? "bui_to" : "bui_nho", floor(t), x - 6 + s * 9, y + 5, 1, 0, true); // prettier-ignore
       if (t < 6) them("da", floor(t), x - 4, y, 1, 0, true);
     }
@@ -572,7 +572,8 @@ export function xepLaoHo(kieu, ms, dai) {
     const n = max(2, round(dai / 45));
     const nhip = dai / n;
     for (let i = 0; i < n; i++) {
-      if (luc0((i + 1) * nhip) >= 0) them("cay", 0, i * nhip, 0, kep((12 - k) / 5), 0, false, nhip / 45); // prettier-ignore
+      const mo = kep((8 + (4 * i) / n - k) / 4); // tan dần từ đầu đường
+      if (mo && luc0((i + 1) * nhip) >= 0) them("cay", 0, i * nhip, i % 2 ? 1 : -1, mo, 0, false, nhip / 45); // prettier-ignore
       const t = luc0((i + 0.6) * nhip);
       if (t >= 0 && t < 5) them("tia", floor(t), (i + 0.6) * nhip, 1, 1, 0, true, 1, true);
     }
@@ -583,7 +584,7 @@ export function xepLaoHo(kieu, ms, dai) {
       const x = (i / n) * dai;
       const t = luc0(x) - 1; // thân tới sau đầu sóng chừng một nhịp: đáp rồi đất mới nứt
       if (t < 0) continue;
-      them("nen", 0, x, 0, kep((12 - k) / 5));
+      them("nen", 0, x, 0, kep((12 - k) / 5), 0, true);
       if (t < 4) them("vong", floor(t / 2), x, 1, t < 3 ? 1 : 0.5, 0, true);
       if (t < 8) for (const s of [-1, 1]) them("bui_nho", floor(t), x - 3 + s * (7 + t * 0.85), 5, 1, 0, true); // prettier-ignore
     }
