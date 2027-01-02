@@ -112,3 +112,9 @@ export function questCards(active: readonly QuestProgress[], ctx: QuestCtx): Que
 export function readyCardCount(cards: readonly QuestCard[]): number {
   return cards.filter((c) => c.ready).length;
 }
+
+/** Dòng tóm tắt đầu bảng: chỉ khi có nhiệm vụ đã đủ (số báo chỉ khi làm được ngay, mục 151.3); chữ kèm dấu ✓ để không chỉ dựa vào màu. */
+export function nhiemVuSummary(cards: readonly QuestCard[]): string | null {
+  const n = readyCardCount(cards);
+  return n > 0 ? `✓ ${n} nhiệm vụ đã đủ, về trả` : null;
+}
