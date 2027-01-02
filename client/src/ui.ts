@@ -188,6 +188,7 @@ import {
   sectPanelLoader,
   uiPanelsLoader,
   menuMoiKhung,
+  menuMoiCongPhap,
 } from "./panels-loader";
 import {
   INITIAL_FINAL_CHOICE_FLOW,
@@ -412,6 +413,15 @@ export interface UiCallbacks {
   onSkillSlot?: (slot: SkillSlot, skillId: string) => void;
   /** Bảng Công pháp vừa mở: cảnh dựng mô hình mới từ sổ chiêu hiện tại (`ui.setSkillsModel`) */
   onSkillsOpen?: () => void;
+  /**
+   * Bảng Công pháp KIỂU MỚI (`?menu=moi`): gắn khung xem trước chiêu (`xem-truoc-chieu.ts`, N #3875) vào `host`. Lời gọi `import()` lười nằm ở CẢNH (luật đặt hình dùng chung của Rollup, xem đầu tệp đó),
+   * bảng chỉ nhận hàm này. Trả `undefined` khi chưa dựng được (chưa vào thế giới); lời hứa trả tay cầm `destroy`, bị từ chối (chunk / hình không nạp được) thì bảng chỉ ẩn khung.
+   */
+  onSkillPreview?: (
+    host: HTMLElement,
+    skillId: string,
+    level: number,
+  ) => Promise<{ destroy(): void }> | undefined;
 }
 
 // ---------- Trạng thái Client ----------
@@ -1934,12 +1944,14 @@ const skillsDeps: SkillsPanelDeps = {
   },
 };
 const skillsRunner = createPanelRunner(uiPanelsLoader, (m) => m.skills.init(skillsDeps));
+// Kiểu mới (`?menu=moi`): bảng Công pháp ở chunk riêng `menu-moi-cong-phap`, cùng `skillsDeps` (mô hình, callbacks, toast, mở Túi đồ); cờ tắt thì KHÔNG bao giờ nạp
+const skillsMoiRunner = createPanelRunner(menuMoiCongPhap, (m) => m.skillsMoi.init(skillsDeps));
 
 function renderSkillsModal() {
-  skillsRunner.run((m) => m.skills.render(), {
-    onFail: () =>
-      showToastLine({ text: "Chưa tải được bảng Công pháp, hãy thử lại.", tone: "bad" }, 4000),
-  });
+  const onFail = () =>
+    showToastLine({ text: "Chưa tải được bảng Công pháp, hãy thử lại.", tone: "bad" }, 4000);
+  if (menuMoiOn()) skillsMoiRunner.run((m) => m.skillsMoi.render(), { onFail });
+  else skillsRunner.run((m) => m.skills.render(), { onFail });
 }
 
 // ---------- Luân hồi (M3.2): phần vẽ + trạng thái màn Hoàng Tuyền nằm ở `panels/limbo.ts` (NẠP LƯỜI, #1702 P2 PR 3) ----------
@@ -3645,6 +3657,7 @@ export const ui = {
       showPanelTabs("skills-modal");
     } else {
       skillsRunner.run((m) => m.skills.reset(), { load: false }); // lần mở sau luôn là danh sách gọn, không lọc
+      skillsMoiRunner.run((m) => m.skillsMoi.reset(), { load: false }); // kiểu mới: về chiêu đang dùng, không lọc, mô tả gập
       modalStack.remove("skills-modal");
       returnFocus($("btn-skills"));
     }

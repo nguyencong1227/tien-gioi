@@ -37,7 +37,7 @@ export const PANEL_TABS: readonly TabDef[] = [
     label: "Công pháp",
     icon: "i-skills",
     key: "Shift+K",
-    scrollers: ["", "#skills-list"],
+    scrollers: ["", "#skills-list", ".skm-grid"],
   },
   {
     id: "bag",
