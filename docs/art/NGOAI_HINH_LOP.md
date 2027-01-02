@@ -380,3 +380,7 @@ Bộ vẽ `client/scripts/avatar/ngu-vat.mjs`, thẻ duyệt `the-ngu-vat.mjs`. 
 - `hinhVat(ma, huong, { bay, pha, to })` trả hai lớp 96x96: `duoi` vẽ trước người, `tren` vẽ đè lên người (cánh sen phía trước, cổ và đầu hạc). Mặt ngồi ở giữa ô.
 - `tuTheNguVat(ma, doan, khung, huong)` lấy tư thế người ở trên rồi nâng người và vật theo `day` lúc còn sát đất. Hạc nằm phục, xếp cánh lúc dưới đất (`dangHac`).
 - Ô ghép là 92x112 để đủ sải cánh hạc, lớn hơn ô của ngự kiếm; khi nối vào game phải tính lại cỡ gói tải.
+
+## Phụ kiện hai tầng (gói v2, #4007)
+
+Món là mảng đặc sau lưng (47 Kim chung hộ thể) khai `haiTang: true` trong bảng phụ kiện. Tờ v2 của món đó cao GẤP ĐÔI: năm hàng đầu là cả món, bộ ghép vẽ dưới mọi lớp; năm hàng sau chỉ có phần mang `PHAN_TRUOC` (vành chuông trước chân), vẽ ở chỗ thường của `accessory`. `composeFrameInto` nhận ra món hai tầng nhờ chiều cao tờ, nên `manifest.json` và `anchors.json` không đổi. Khi có `tang` thì `ve` không được khoét chỗ cho người. Gói bản 1 giữ tờ một tầng. Test: `client/src/gfx/avatar/phu-kien-hai-tang.test.ts`.

@@ -12,7 +12,7 @@ import { kiemTile } from "./kiem.mjs";
 import { matTile } from "./mat.mjs";
 import { MU, muTile } from "./mu.mjs";
 import { PHU_KIEN, phuKienLayer } from "./phu-kien.mjs";
-import { PHU_KIEN_2, phuKienLayer2 } from "./phu-kien-2.mjs";
+import { laHaiTang, PHU_KIEN_2, phuKienLayer2 } from "./phu-kien-2.mjs";
 import { PHU_KIEN_3 } from "./phu-kien-3.mjs";
 import { PHU_KIEN_4 } from "./lo-4.mjs";
 import { PHU_KIEN_5 } from "./lo-5.mjs";
@@ -347,6 +347,9 @@ export function frameLayers(S, look, dir, anim, f, P) {
     if (phuDinh(parts.hat.layer.paint(), T, cat))
       for (const k of ["hairBack", "hairFront"]) parts[k].tu = cat;
   }
+  // phụ kiện hai tầng chỉ có ở bộ động tác mới; gói bản 1 giữ tờ một tầng
+  const hai = J.moi && laHaiTang(look.phuKien);
+  const tangCua = (tang) => (hai ? { ...J, tang } : J);
   if (PHU_KIEN[look.phuKien])
     parts.accessory = { layer: phuKienLayer(S, J, look.phuKien), x: 0, y: 0 };
   if (
@@ -365,12 +368,14 @@ export function frameLayers(S, look, dir, anim, f, P) {
     PHU_KIEN_14[look.phuKien] ??
     PHU_KIEN_15[look.phuKien]
   )
-    parts.accessory = { layer: phuKienLayer2(S, J, look.phuKien), x: 0, y: 0 };
+    parts.accessory = { layer: phuKienLayer2(S, tangCua("truoc"), look.phuKien), x: 0, y: 0 };
+  if (hai) parts.accessorySau = { layer: phuKienLayer2(S, tangCua("sau"), look.phuKien), x: 0, y: 0 }; // prettier-ignore
   // không mặc áo choàng / không đeo phụ kiện / không đội mũ thì không có lớp đó (client: thiếu tờ thì bỏ qua)
   const order = (Z_ORDER[dir] ?? Z_CHEO[dir]).filter((n) => parts[n]);
-  if (look.kiem === null) return { J, parts, order };
-  if (J.weapon.z === "front") order.push("weapon");
-  else order.unshift("weapon");
+  if (look.kiem !== null)
+    if (J.weapon.z === "front") order.push("weapon");
+    else order.unshift("weapon");
+  if (hai) order.unshift("accessorySau");
   return { J, parts, order };
 }
 
@@ -382,7 +387,7 @@ export function composeFrame(S, look, dir, anim, f, P) {
   const out = new Surface(S.W, S.H);
   for (const name of order) {
     const p = parts[name];
-    const im = p.layer.paint(palette(look, name));
+    const im = p.layer.paint(palette(look, name === "accessorySau" ? "accessory" : name));
     if (p.tu) catTocDuoiMu(im, headTileSize(S).ox, p.tu);
     out.blit(im, p.x, p.y);
   }
