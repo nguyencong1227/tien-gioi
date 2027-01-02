@@ -184,7 +184,7 @@ function coDinh(id: string): Do[] {
   if (id === "ma_xa_hoang")
     return [
       ...(X.khucCuon() as [unknown, Diem][]).map(([, c], i): Do => ["khuc_cuon", i + 1, c]),
-      ["dau_ran", 1, [82, 145]],
+      ["dau_ran", 1, [X.CUON.dau_ran[0]!, X.CUON.dau_ran[1]!]],
       ["mieu_lang", 1, [166, 76]],
       ...([[157.5, 77], [174.5, 78], [157.5, 88], [173.5, 87]] as const).map((c): Do => ["nha_ran", 1, c]),
       ["cong_lang", 1, [164, 87]],

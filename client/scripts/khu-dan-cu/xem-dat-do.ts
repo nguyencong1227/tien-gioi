@@ -1,7 +1,7 @@
-/* global console */
 /**
  * Khung nhìn bản phác Hắc Phong / Âm Sương / Hồ Lâm Hải / Ma Xà Hoang mở rộng có đồ cảnh riêng đặt đúng chỗ (KC-58, KC-59, KC-67, KC-68): `npx tsx client/scripts/khu-dan-cu/xem-dat-do.ts <hac_phong|am_suong|ho_lam_hai|ma_xa_hoang> <thư mục ra>`.
  * Ra `<id>-<số>.png` 1366 x 768, đúng độ phóng trên máy tính. Nền bằng bộ vẽ nền của game, cây cỏ là hình đang dùng của vùng; chưa có quái, ánh sáng, thời tiết.
+ * Thêm tham số `toan`: ra 35 mảnh `<id>-t-<x>-<y>.png` (40 x 26 ô, gốc tính theo ô) phủ cả bản đồ để ghép toàn cảnh; nhà và cảnh của phần cũ không có trong mảnh.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -52,9 +52,8 @@ const phu = (x: number, y: number) => p.id === "ma_xa_hoang" && Math.hypot(x - 9
 const nguoi = composeFrame(SIZES.S, LOOKS.nam, "down", "idle", 0) as Surface;
 
 const R = 24; // nửa bề ngang mảnh vẽ (ô), đủ trùm khung 1366 x 768
-for (const [n, [cx, cy]] of NHIN[p.id]!.entries()) {
-  const X0 = Math.max(0, Math.min(W - R * 2, cx - R));
-  const Y0 = Math.max(0, Math.min(H - 32, cy - 16));
+/** Vẽ mảnh 48 x 32 ô có góc tây bắc ở (X0, Y0); `dung` = nơi muốn đặt người so cỡ. */
+function ve(X0: number, Y0: number, dung?: Diem): Surface {
   const anh = new Surface(R * 2 * TILE, 32 * TILE);
   const M = 256;
   const buf = new Uint8ClampedArray(M * M * 4);
@@ -113,14 +112,33 @@ for (const [n, [cx, cy]] of NHIN[p.id]!.entries()) {
     if (!d.nuoc) bong(px + 4, py - 4, Math.round(d.s.w * 0.42), 8);
     dat(d.s, px, py);
   }
-  // người đứng ở ô trống gần giữa khung nhất
-  const trong = [...Array(441).keys()].map((i) => [cx - 10 + (i % 21), cy - 10 + Math.floor(i / 21)] as const)
+  // người đứng ở ô trống gần chỗ muốn nhất
+  if (dung) {
+    const [cx, cy] = dung;
+    const trong = [...Array(441).keys()].map((i) => [cx - 10 + (i % 21), cy - 10 + Math.floor(i / 21)] as const)
     .filter(([x, y]) => [0, 1, 2].every((k) => !chan[(y + k) * W + x] && !chan[(y + k) * W + x + 1] && !chan[(y + k) * W + x - 1]) && [T.Grass, T.Dirt, T.Stone, T.Sand].includes(g[y * W + x]!))
     .sort((a, b) => Math.hypot(a[0] - cx, a[1] - cy) - Math.hypot(b[0] - cx, b[1] - cy))[0]!; // prettier-ignore
-  dat(nguoi, (trong[0] + 0.5 - X0) * TILE, (trong[1] + 1 - Y0) * TILE);
+    dat(nguoi, (trong[0] + 0.5 - X0) * TILE, (trong[1] + 1 - Y0) * TILE);
+  }
   ds.sort((a, b) => a.z - b.z);
   for (const d of ds) anh.blit(d.s, d.x, d.y);
-  const khung = khungNhin({ anh, X0, Y0 }, cx, cy, 1366, 768);
-  writeFileSync(path.join(ra, `${p.id}-${n + 1}.png`), khung.toPNG());
-  console.log(p.id, n + 1, ds.length);
+  return anh;
 }
+
+const kep = (v: number, tran: number) => Math.max(0, Math.min(tran, v));
+if (process.argv[4] === "toan") {
+  for (let y = 0; y < H; y += 26)
+    for (let x = 0; x < W; x += 40) {
+      // vẽ thừa quanh mảnh rồi cắt, để hình đứng ở mép không bị cụt
+      const [X0, Y0] = [kep(x - 4, W - R * 2), kep(y - 2, H - 32)];
+      const anh = ve(X0, Y0);
+      const m = new Surface(Math.min(40, W - x) * TILE, Math.min(26, H - y) * TILE);
+      m.blit(anh, (X0 - x) * TILE, (Y0 - y) * TILE);
+      writeFileSync(path.join(ra, `${p.id}-t-${x}-${y}.png`), m.toPNG());
+    }
+} else
+  for (const [n, [cx, cy]] of NHIN[p.id]!.entries()) {
+    const [X0, Y0] = [kep(cx - R, W - R * 2), kep(cy - 16, H - 32)];
+    const khung = khungNhin({ anh: ve(X0, Y0, [cx, cy]), X0, Y0 }, cx, cy, 1366, 768);
+    writeFileSync(path.join(ra, `${p.id}-${n + 1}.png`), khung.toPNG());
+  }

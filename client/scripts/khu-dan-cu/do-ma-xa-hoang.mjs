@@ -509,8 +509,8 @@ export function khucRan(hat = 1) {
   return vien(t, MUC);
 }
 
-/** Thân rắn đá cuộn quanh Cổ Miếu (ô): tâm, bán kính vòng trong, độ giãn mỗi vòng, số vòng, góc bắt đầu, độ dẹt. Miệng vòng ở phía tây, mở lên bắc. Bản phác và hình dùng chung. */
-export const CUON = { tam: [97, 145], trong: 5.2, buoc: 6.4, dau: 0.3, vong: 2.073, goc: 2.639, dep: 1.1 }; // prettier-ignore
+/** Thân rắn đá cuộn quanh Cổ Miếu (ô): tâm, bán kính vòng trong, độ giãn mỗi vòng, số vòng, góc bắt đầu, độ dẹt, chân đầu rắn (`dauRanDa`). Miệng vòng ở phía tây, mở lên bắc. Bản phác và hình dùng chung. */
+export const CUON = { tam: [97, 145], trong: 5.2, buoc: 6.4, dau: 0.3, vong: 2.073, goc: 2.639, dep: 1.1, dau_ran: [82, 145] }; // prettier-ignore
 /** Nửa bề dày thân ở vòng thứ `k`: chóp đuôi trong cùng thon lại. */
 export const dayCuon = (k) => 1.25 * min(1, 0.4 + (k - CUON.dau) * 2.6);
 const diemCuon = (k) => {
@@ -525,8 +525,10 @@ export function khucCuon() {
   const t = to(44 * O, 42 * O);
   const nut = [];
   for (let i = 0; i <= 90; i++) {
-    const k = CUON.dau + ((CUON.vong - 0.009 - CUON.dau) * i) / 90; // chót đuôi dừng ngay dưới bệ chân đầu rắn
-    const [x, y] = diemCuon(k);
+    const k = CUON.dau + ((CUON.vong - CUON.dau) * i) / 90;
+    const [x0, y] = diemCuon(k);
+    // quãng cuối lượn vào đúng giữa bệ chân trái của đầu rắn
+    const x = x0 + (CUON.dau_ran[0] - 48 / O - x0) * max(0, min(1, (k - CUON.vong + 0.06) / 0.05));
     nut.push([(x - X0) * O, (y - Y0) * O - NHO, dayCuon(k) * O + 1]);
   }
   const khuc = new Int16Array(t.w * t.h).fill(-1);
@@ -542,6 +544,8 @@ export function khucCuon() {
       if (!t.dac(x, y) || khuc[i] >= 0) continue;
       khuc[i] = -2 - max(...[-t.w, -1, 1, t.w].map((d) => khuc[i + d])); // nét viền theo ruột kề bên
     }
+  // mút ngoài cắt phẳng ngay dưới bệ chân (hình bệ cách vạch chân 5 điểm): thân liền vào cổ, không thành một khúc rời
+  for (let i = 0; i < ((CUON.dau_ran[1] - Y0) * O - 5) * t.w; i++) if ((khuc[i] < 0 ? -2 - khuc[i] : khuc[i]) >= cuoi - 1) khuc[i] = -1; // prettier-ignore
   const hop_ = new Map();
   for (const [i, k0] of khuc.entries()) {
     if (k0 === -1) continue;
