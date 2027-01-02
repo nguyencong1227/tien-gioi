@@ -416,6 +416,50 @@ async function main() {
       lb = await labels();
       checkVp(lb.near && lb.far, `bậc Cao (bán kính 640): cả hai hiện (${lb.near} / ${lb.far})`);
 
+      // 4b) Hai người đứng sát nhau (#3998): tên bạn trượt lên trên tên mình, rời ra thì về chỗ cũ. Chờ trạng thái cuối của vòng cập nhật thật
+      const tenHai = () =>
+        evalJs(`(() => { const sc = window.__scene, a = sc.players.get(sc.sid), b = sc.players.get("${NEAR}"), A = a.label.getBounds(), B = b.label.getBounds();
+          return JSON.stringify({ gan: Math.hypot(a.root.x - b.root.x, a.root.y - b.root.y), hien: a.label.visible && b.label.visible, minh: a.label.y, ban: b.label.y,
+            chong: Math.round(Math.min(A.right, B.right) - Math.max(A.left, B.left)) > 6 ? Math.round(Math.min(A.bottom, B.bottom) - Math.max(A.top, B.top)) : 0 }); })()`).then(
+          (v) => JSON.parse(v),
+        );
+      const truoc = await tenHai();
+      await evalJs(
+        `(() => { const sc = window.__scene, b = sc.state.players.get("${NEAR}"); window.__cho = [b.px, b.py]; b.px = Math.round(sc.predX + 30); b.py = Math.round(sc.predY + 4); return 1; })()`,
+      );
+      let hai = null;
+      await until(
+        async () => {
+          hai = await tenHai();
+          return hai.gan < 40 && hai.hien && hai.chong <= 4;
+        },
+        15000,
+        "tên hai người tách nhau",
+      ).catch(() => {});
+      checkVp(
+        hai.gan < 40 &&
+          hai.hien &&
+          hai.chong <= 4 &&
+          hai.minh === truoc.minh &&
+          hai.ban < truoc.ban - 15,
+        `đứng sát nhau: tên không chồng, tên mình giữ chỗ (${JSON.stringify(hai)}, lúc xa ${truoc.ban})`,
+      );
+      await evalJs(
+        `(() => { const b = window.__scene.state.players.get("${NEAR}"); [b.px, b.py] = window.__cho; return 1; })()`,
+      );
+      await until(
+        async () => {
+          hai = await tenHai();
+          return hai.gan > 200 && hai.ban === truoc.ban;
+        },
+        15000,
+        "tên về chỗ cũ",
+      ).catch(() => {});
+      checkVp(
+        hai.gan > 200 && hai.ban === truoc.ban,
+        `rời ra: tên bạn về chỗ cũ (${hai.ban}, cần ${truoc.ban})`,
+      );
+
       // 5) Chi phí: bật / tắt MỌI bóng cùng bậc, cùng cảnh: draw call mỗi khung (WebGL thật) chỉ tăng tối đa 2 (bóng cùng một texture, gộp lô)
       const drawsWithShadows = (on) =>
         evalJs(`new Promise((resolve) => { const s = window.__scene, g = s.game, gl = g.renderer.gl;

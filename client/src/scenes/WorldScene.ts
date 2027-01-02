@@ -359,7 +359,8 @@ import {
 import { preloadAssets, makeTextures, dirFromAngle, TILESET_KEY, ATLAS_KEY } from "../textures";
 import { mapHint } from "../map-hint";
 import { ui } from "../ui";
-import { MAU_QUAN_HE, playerLabelText, quanHeCua } from "../player-label";
+import { MAU_QUAN_HE, playerLabelText, quanHeCua, type QuanHe } from "../player-label";
+import { xepNhan, type NhanHop } from "../xep-nhan";
 import { genderOfPlayer, playerLook } from "../gender-pick";
 import { avatar8On, avatarLayersOn } from "../gfx/avatar/avatar-flag";
 import { isCosShopNpc } from "../cosshop-npc";
@@ -626,6 +627,10 @@ interface Entity {
   label?: Phaser.GameObjects.Text;
   /** Khung riêng của tên, chỉ nhân vật của mình (`tachNhanMinh`). */
   nhan?: Phaser.GameObjects.Container;
+  /** Chỗ của tên khi không bị ai chen (`label.y`), quan hệ với mình và số px đang dời lên (`xepNhanNguoi`). */
+  nhanY?: number;
+  quanHe?: QuanHe;
+  nhanLen?: number;
   aura?: Phaser.GameObjects.Ellipse;
   talismanRing?: Phaser.GameObjects.Arc;
   weaponVisual?: Phaser.GameObjects.Graphics;
@@ -5280,6 +5285,7 @@ export class WorldScene extends Phaser.Scene {
     );
     this.syncMonsters(k);
     this.xepNhanMinh();
+    this.xepNhanNguoi(deltaMs);
     this.stepOcclusion(deltaMs);
     this.stepScenery();
     this.stepTilePool();
@@ -6561,7 +6567,10 @@ export class WorldScene extends Phaser.Scene {
     const body = layered ?? bodyOffsets(look.prefix);
     e.spriteBaseY = body ? body.baseY : -12;
     e.bodyExtraH = body ? body.extraH : 0;
-    if (avatar && e.label) e.label.y = layered ? layered.labelY : PLAYER_LABEL_Y;
+    if (avatar && e.label) {
+      e.nhanY = layered ? layered.labelY : PLAYER_LABEL_Y;
+      e.label.y = e.nhanY - (e.nhanLen ?? 0);
+    }
     e.lastBarKey = undefined; // thanh máu vẽ lại ở vị trí mới
     if (look.bespokeRobe || body) {
       e.sprite.clearTint();
@@ -6797,7 +6806,8 @@ export class WorldScene extends Phaser.Scene {
       const distToMe = isMe ? 0 : Math.hypot(e.root.x - this.predX, e.root.y - this.predY);
       const showLabel =
         !veil?.label && labelVisible(isMe, hideNames, distToMe, getQuality().nameLabelRadius);
-      const [mauTen, mauMau] = MAU_QUAN_HE[quanHeCua(isMe, p.name, doiThu, doi)];
+      e.quanHe = quanHeCua(isMe, p.name, doiThu, doi);
+      const [mauTen, mauMau] = MAU_QUAN_HE[e.quanHe];
       this.syncShadow(e);
       e.label!.setVisible(showLabel);
       if (showLabel) {
@@ -6895,6 +6905,26 @@ export class WorldScene extends Phaser.Scene {
     const { x, y, alpha, depth } = e.root;
     const tren = this.lootDepth?.nhan(x, y, e.label!.width / 2) ?? y;
     datSau(e.nhan.setPosition(x, y).setAlpha(alpha), Math.max(depth, tren));
+  }
+
+  /** Mỗi khung, sau `syncPlayers` (nơi bật / tắt tên): tên của những người đứng sát nhau trượt lên cho khỏi chồng chữ (#3998). */
+  private xepNhanNguoi(deltaMs: number): void {
+    const ds: (NhanHop & { e: Entity })[] = [];
+    for (const e of this.players.values()) {
+      const l = e.label!;
+      if (!e.root.visible || !l.visible) continue;
+      const y = e.root.y + (e.nhanY ?? PLAYER_LABEL_Y);
+      ds.push({ e, x: e.root.x, y, w: l.width, h: l.height, quanHe: e.quanHe ?? "khac", len: 0 });
+    }
+    xepNhan(ds);
+    const k = Math.min(1, deltaMs / 120);
+    for (const { e, len } of ds) {
+      if (len < 0) e.label!.setVisible(false);
+      const cu = e.nhanLen ?? 0;
+      const moi = Math.max(0, len);
+      e.nhanLen = Math.abs(moi - cu) < 0.5 ? moi : cu + (moi - cu) * k;
+      e.label!.y = (e.nhanY ?? PLAYER_LABEL_Y) - e.nhanLen;
+    }
   }
 
   private syncMonsters(k: number) {
