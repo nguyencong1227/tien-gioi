@@ -392,3 +392,16 @@ export function slotMessage(slot: SkillSlot, skillId: string): SkillSlotMsg {
 export function lockedSlotToast(slot: SkillSlot, me: Pick<SlotMe, "realm">): string | null {
   return slotOpen(slot, me.realm) ? null : `Ô chiêu thức ${slot} chưa mở: ${unlockText(slot)}.`;
 }
+
+/**
+ * Số việc "gắn chiêu" làm được NGAY cho huy hiệu thẻ Công pháp (mục 151.3: số báo đỏ CHỈ khi có việc làm được ngay): min(số ô đã mở còn TRỐNG, số chiêu đã học, dùng được, CHƯA gắn).
+ * Chiêu thiếu cảnh giới (`need`) không tính (chưa dùng được); ô khoá không tính. Sổ chiêu trống hoặc không còn ô trống -> 0.
+ */
+export function skillsBadgeCount(model: Pick<SkillsPanelModel, "rows"> | null): number {
+  if (!model || model.rows.length === 0) return 0;
+  const taken = new Set<SkillSlot>();
+  for (const r of model.rows) if (r.slotNow !== null) taken.add(r.slotNow);
+  const emptyOpen = model.rows[0].slots.filter((s) => s.open && !taken.has(s.slot)).length;
+  const spare = model.rows.filter((r) => r.slotNow === null && r.need === null).length;
+  return Math.min(emptyOpen, spare);
+}
