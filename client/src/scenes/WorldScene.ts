@@ -467,7 +467,14 @@ import {
 import { towerFallenDeathText } from "../tower";
 import { MOCK_SESSION_ID } from "../mock-map";
 import { respawnDeathText } from "../death-text";
-import { dropSourceIn, hopLabel, nextHop, questGoal, type NavHop } from "../quest-nav";
+import {
+  dropSourceIn,
+  hopLabel,
+  navLabelText,
+  nextHop,
+  questGoal,
+  type NavHop,
+} from "../quest-nav";
 import { npcMarkerStyle, type NpcMarkerKind } from "../npc-marker";
 import { clientCanChallenge } from "../duel";
 import { replayEarlyMessages } from "../early-messages";
@@ -518,6 +525,7 @@ import {
   cameraView,
   canvasPixelSize,
   drawDiamond,
+  drawTargetMark,
   drawDot,
   drawHaloText,
   drawMapBase,
@@ -5757,17 +5765,14 @@ export class WorldScene extends Phaser.Scene {
     );
     this.navArrow.setRotation(angle);
     this.navArrow.setVisible(true);
-    if (target.hop) {
-      const text = hopLabel(target.hop);
-      if (text !== this.navLabelText) {
-        this.navLabel.setText(text);
-        this.navLabelText = text;
-      }
-      // Dưới mũi tên (phía trên là tên nhân vật, dễ chồng chữ)
-      this.navLabel.setPosition(this.navArrow.x, this.navArrow.y + 16).setVisible(true);
-    } else {
-      this.navLabel.setVisible(false);
+    // nhãn LUÔN có (mục 152.2): khoảng cách, thêm cổng phải qua khi đích ở bản đồ khác
+    const text = navLabelText(target.hop, dist);
+    if (text !== this.navLabelText) {
+      this.navLabel.setText(text);
+      this.navLabelText = text;
     }
+    // Dưới mũi tên (phía trên là tên nhân vật, dễ chồng chữ)
+    this.navLabel.setPosition(this.navArrow.x, this.navArrow.y + 16).setVisible(text !== "");
   }
 
   // ---------------- Bản đồ nhỏ & Bản đồ lớn ----------------
@@ -5951,13 +5956,14 @@ export class WorldScene extends Phaser.Scene {
     const avoid: { x: number; y: number; r: number }[] = [];
     const pins: { x: number; y: number; text: string }[] = [];
     let questTarget: { x: number; y: number } | null = null;
+    // đích Dẫn đường có dấu ở CẢ bản đồ nhỏ lẫn lớn (mục 152.2); ghim + nhãn chỉ ở bản đồ lớn
+    const trackId = ui.getTrackingQuestId();
+    const target = here && trackId ? this.resolveQuestTarget(trackId) : null;
+    if (target) questTarget = target;
     if (big) {
       if (here) avoid.push({ x: this.predX, y: this.predY, r: 10 * u });
       for (const pm of sameMapParty) avoid.push({ x: pm.x, y: pm.y, r: 8 * u });
-      const trackId = ui.getTrackingQuestId();
-      const target = here && trackId ? this.resolveQuestTarget(trackId) : null;
-      if (target) {
-        questTarget = target;
+      if (target && trackId) {
         // ghim đích nhiệm vụ: ở bản đồ KHÁC thì đích là cổng kế tiếp trên đường tới đó ("Qua <cổng>")
         const name = questDefAny(trackId)?.title ?? "Nhiệm vụ";
         pins.push({ x: target.x, y: target.y, text: target.hop ? hopLabel(target.hop) : name });
@@ -6029,6 +6035,16 @@ export class WorldScene extends Phaser.Scene {
         ctx.stroke();
         ctx.setLineDash([]);
       }
+    }
+    // Dấu đích Dẫn đường (mục 152.2), vẽ SAU cùng để không bị chấm người / quái đè: vòng + vạch ngắm, ở bản đồ nhỏ lẫn lớn
+    if (here && questTarget) {
+      drawTargetMark(
+        ctx,
+        v.ox + questTarget.x * v.scale,
+        v.oy + questTarget.y * v.scale,
+        (big ? 5 : 3.6) * u,
+        u,
+      );
     }
 
     // Chính mình: mũi tên theo hướng nhìn (chỉ trên bản đồ mình đứng)
