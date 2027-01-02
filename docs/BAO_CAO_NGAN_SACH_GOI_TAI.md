@@ -248,3 +248,10 @@ A giao tách trước khi thêm 14 loài lao và đòn bắn xa, phun độc. �
 | Tổng JS trừ `mon-fx-pack`               | 605,67 | 599,97 |
 
 Byte người chơi phải tải KHÔNG giảm: tăng 1 KB vì có thêm cổng và hai tệp nén riêng. Cái được là đường vào cảnh nhẹ hơn 5,7 KB. Chunk KHÔNG được miễn trừ (A chốt ở #3798: gần như ai gặp quái cũng tải nó): tính vào tổng, tức 606,67 / 608. Sắp chạm trần thì đo, thử đưa bảng hình ra tệp dữ liệu; không được thì gửi A số đo để nâng `totalJsGzipKb`. `mon-fx-gate.test.ts` đỏ nếu tệp ngoài thư mục `mon-fx` nhập tĩnh phần nặng.
+
+## 14. 02/01/2027 (C): mã vẽ nền chỉ nằm một lần trong gói, tổng JS ~623,1 -> 617,91 KiB
+
+`new Worker(new URL("./tệp.ts", import.meta.url))` làm Vite đóng gói RIÊNG cho luồng nền, nên mã vẽ nền (`ground-paint`, `ground-chunk`, `ground-waves`) có hai bản: một trong `ground-pack` (đường dự phòng trên luồng chính), một trong `ground-worker`. Nay `manualChunks` gom nó thành chunk `ground-core`; luồng chính import chunk đó, luồng nền mở đúng địa chỉ của nó (`GROUND_WORKER_URL`).
+
+- Chunk `ground-core` không được import gì từ gói chính; `ground-worker.test.ts` đỏ nếu thiếu tệp. `e2e:dao-bay` kiểm luồng nền chạy thật trên bản đã dựng.
+- Luồng nền mới về sau: làm theo cách này nếu luồng chính cũng cần cùng mã.
