@@ -396,7 +396,6 @@ try {
         $('boss-bar').hidden = false; look('trùm', ['boss-bar']); $('boss-bar').hidden = true;
         // khung chat lâu không có tin thì nghỉ (chỉ còn nút mở): ép trạng thái đó, không chờ hẹn giờ
         for (const nghi of [true, false]) { $('chat').classList.toggle('idle', nghi); lat(nghi ? 'chat nghỉ' : 'chat vừa có tin', []); }
-        $('btn-menu').click(); await wait(); lat('menu mở', ['hud-menu-items']); $('btn-menu').click(); await wait();
         return JSON.stringify(out);
       })()`),
       );
@@ -773,7 +772,9 @@ try {
           for (const end = performance.now() + 15000; !tam() && performance.now() < end; ) await wait();
           await Promise.all((tam()?.getAnimations() ?? []).map((a) => a.finished)); // tấm trượt lên 24 px
           const nut = [...(tam()?.querySelectorAll('button') ?? [])].map(box);
-          const o = { up, menu: tam() && box(tam()), nut: nut.length, be: nut.filter((n) => n.w < 44 || n.h < 44).length };
+          const root = document.documentElement;
+          root.dataset.tay = 'trai'; const trai = tam() && box(tam()); root.dataset.tay = 'phai';
+          const o = { up, trai, menu: tam() && box(tam()), nut: nut.length, be: nut.filter((n) => n.w < 44 || n.h < 44).length };
           return JSON.stringify(o);
         })()`),
         );
@@ -784,6 +785,10 @@ try {
         check(
           r.menu?.w > 0 && r.menu.x >= 0 && r.menu.x + r.menu.w <= w && r.menu.y + r.menu.h <= h,
           `menu mở nằm trong màn (${r.menu && Object.values(r.menu).map(Math.round)})`,
+        );
+        check(
+          r.menu && Math.abs(w - r.menu.x - r.menu.w - r.trai.x) <= 1 && r.trai.y === r.menu.y,
+          `đổi bên: tấm Menu lật gương (${r.trai && Object.values(r.trai).map(Math.round)})`,
         );
         check(r.nut >= 6 && r.be === 0, `tấm Menu: ${r.nut} nút, ${r.be} nút dưới 44 px`);
         await shot(`${name}-menu`);
