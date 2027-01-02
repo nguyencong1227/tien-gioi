@@ -138,10 +138,10 @@ describe("lớp vẽ phi kiếm", () => {
     expect(tex.size).toBe(0);
   });
 
-  /** Một khung vẽ: mười người, mỗi người một màu, mình là người thứ `minh` (sync sau cùng, khi kho đã đầy). */
-  const muoi = async (minh: number) => {
+  /** Một khung vẽ: `so` người, mỗi người một màu, mình là người thứ `minh` (sync sau cùng, khi kho đã đầy). */
+  const muoi = async (minh: number, so = 10) => {
     const c = await dung();
-    const ds = Array.from({ length: 10 }, (_, i) => ({ i, e: c.nguoi().e }));
+    const ds = Array.from({ length: so }, (_, i) => ({ i, e: c.nguoi().e }));
     const khung = (bo: number[] = []) => {
       for (const { i, e } of ds)
         if (bo.includes(i)) c.s.hide(e);
@@ -167,13 +167,14 @@ describe("lớp vẽ phi kiếm", () => {
   }); // prettier-ignore
 
   it("có chỗ trống thì người đang mượn lấy lại màu của mình, kể cả khi màu trống còn người khác mượn", async () => {
-    const { khung, dungMau } = await muoi(0);
+    // mười sáu người: mười người mượn sáu màu, nên có màu bị hai người mượn chung
+    const { khung, dungMau } = await muoi(0, 16);
     khung();
     const chu = dungMau().filter((i) => i !== 0);
-    // bốn chủ màu đáp xuống: đủ chỗ cho bốn người đang mượn
-    khung(chu.slice(0, 4));
-    khung(chu.slice(0, 4));
-    expect(dungMau().filter((i) => !chu.slice(0, 4).includes(i))).toHaveLength(6);
+    expect(chu).toHaveLength(MAX_COLORS - 1);
+    khung(chu); // mọi chủ màu trừ mình đáp xuống
+    khung(chu);
+    expect(dungMau().filter((i) => !chu.includes(i))).toHaveLength(MAX_COLORS);
   });
 
   it("đáp, màu bị bỏ khỏi kho, rồi bay lại cùng màu cùng khung: hình dùng texture mới, không cầm cái đã huỷ", async () => {
