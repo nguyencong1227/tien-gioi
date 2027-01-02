@@ -88,8 +88,10 @@
   margin: 0;
   accent-color: #e0a93b;
 }
+/* `<span>` / `<i>` mặc định là inline: phải đổi sang khối thì mới có kích thước (hình món là nền của `<i class="hinh-mon">`, `applyItemVisual`) */
 .bdt-ico,
 .bdt-ico .slot-icon {
+  display: block;
   flex: 0 0 auto;
   width: 36px;
   height: 36px;

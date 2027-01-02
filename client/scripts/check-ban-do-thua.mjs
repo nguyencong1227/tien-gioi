@@ -188,7 +188,7 @@ try {
       if (!root || root.hidden) return out;
       const box = root.querySelector('.bdt-box'), ok = root.querySelector('.bdt-ok'), later = root.querySelector('.bdt-later');
       const rows = [...root.querySelectorAll('.bdt-row')].map((li) => ({ name: li.querySelector('.bdt-name').textContent, why: li.querySelector('.bdt-why').textContent,
-        price: Number(li.querySelector('.bdt-price').textContent.replace(/[^0-9]/g, '')), on: li.querySelector('input').checked, off: li.classList.contains('off'), h: r(li.querySelector('.bdt-pick')).h }));
+        price: Number(li.querySelector('.bdt-price').textContent.replace(/[^0-9]/g, '')), on: li.querySelector('input').checked, off: li.classList.contains('off'), h: r(li.querySelector('.bdt-pick')).h, ico: (() => { const i = li.querySelector('.bdt-ico .slot-icon'); return i ? Math.round(i.getBoundingClientRect().width) : 0; })() }));
       const cx = box.getBoundingClientRect(); const at = document.elementFromPoint(cx.left + cx.width / 2, cx.top + 20);
       return { ...out, box: r(box), rows, sum: root.querySelector('.bdt-sum').hidden ? '' : root.querySelector('.bdt-sum').textContent,
         ok: ok.hidden ? null : { ...r(ok), disabled: ok.disabled, text: ok.textContent }, later: { ...r(later), text: later.textContent },
@@ -269,6 +269,10 @@ try {
         st.box.r <= st.vw &&
         st.ow <= st.vw + 1,
       `đích chạm đủ lớn (nút ${st.ok?.h} px, hàng thấp nhất ${Math.min(...st.rows.map((r) => r.h))} px), tấm trong khung, không tràn ngang (${st.ow}/${st.vw})`,
+    );
+    check(
+      st.rows.every((r) => r.ico >= 30),
+      `mỗi hàng có biểu tượng món có kích thước thật (${st.rows.map((r) => r.ico).join(" / ")} px; <i> inline thì 0)`,
     );
     await shot(`ban-do-thua-${f.id}`);
 
