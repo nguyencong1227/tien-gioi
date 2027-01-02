@@ -14,6 +14,7 @@ import {
   centerCamera,
   clampCamera,
   drawDiamond,
+  drawTargetMark,
   fitCamera,
   fitView,
   panCamera,
@@ -433,5 +434,68 @@ describe("map-render: thoi tinh anh (drawDiamond)", () => {
   it("màu tinh anh khác màu quái thường và NPC (không lẫn trên bản đồ nhỏ)", () => {
     expect(MAP_COLORS.elite).not.toBe(MAP_COLORS.monster);
     expect(MAP_COLORS.elite).not.toBe(MAP_COLORS.npc);
+  });
+});
+
+describe("map-render: dấu đích Dẫn đường (drawTargetMark, mục 152.2)", () => {
+  function recCtx() {
+    const log: string[] = [];
+    const styles: string[] = [];
+    const widths: number[] = [];
+    const raw = {
+      beginPath: () => log.push("begin"),
+      moveTo: (x: number, y: number) => log.push(`M${x},${y}`),
+      lineTo: (x: number, y: number) => log.push(`L${x},${y}`),
+      arc: (x: number, y: number, r: number) => log.push(`A${x},${y},${r}`),
+      fill: () => log.push("fill"),
+      stroke: () => {
+        log.push("stroke");
+        styles.push(String(raw.strokeStyle));
+        widths.push(raw.lineWidth);
+      },
+      strokeStyle: "" as string,
+      fillStyle: "" as string,
+      lineWidth: 0,
+      lineCap: "",
+    };
+    return { ctx: raw as never, log, styles, widths, raw };
+  }
+
+  it("vòng bán kính r tại đúng toạ độ, bốn vạch ngắm ngoài vòng, rồi chấm giữa", () => {
+    const { ctx, log } = recCtx();
+    drawTargetMark(ctx, 50, 40, 10, 1);
+    const arcs = log.filter((l) => l.startsWith("A"));
+    expect(arcs[0]).toBe("A50,40,10");
+    // bốn vạch: trái, phải, trên, dưới, mỗi vạch bắt đầu bên NGOÀI vòng tâm 0,55 r và dài tới 1,6 r
+    for (const seg of [
+      "M34,40",
+      "L44.5,40",
+      "M55.5,40",
+      "L66,40",
+      "M50,24",
+      "L50,34.5",
+      "M50,45.5",
+      "L50,56",
+    ])
+      expect(log, seg).toContain(seg);
+    expect(arcs[arcs.length - 1]).toMatch(/^A50,40,2\.8/); // chấm giữa r x 0,28
+    expect(log[log.length - 1]).toBe("fill");
+  });
+
+  it("nét tối vẽ TRƯỚC, nét vàng (MAP_COLORS.target) đè lên; nét tối dày hơn (nổi trên nền sáng lẫn tối)", () => {
+    const { ctx, styles, widths, raw } = recCtx();
+    drawTargetMark(ctx, 0, 0, 5, 2);
+    expect(styles).toHaveLength(2);
+    expect(styles[0]).toContain("29, 26, 22");
+    expect(styles[1]).toBe(MAP_COLORS.target);
+    expect(widths[0]).toBeGreaterThan(widths[1]);
+    expect(raw.fillStyle).toBe(MAP_COLORS.target);
+  });
+
+  it("bán kính nhỏ vẫn có chấm giữa (>= 1) và không ném lỗi với số rác", () => {
+    const { ctx, log } = recCtx();
+    drawTargetMark(ctx, 1, 1, 0.5, 1);
+    expect(log.filter((l) => l.startsWith("A")).pop()).toBe("A1,1,1");
+    expect(() => drawTargetMark(recCtx().ctx, NaN, NaN, NaN, NaN)).not.toThrow();
   });
 });

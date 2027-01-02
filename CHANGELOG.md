@@ -10,6 +10,7 @@
 
 ### Người chơi
 
+- **Mũi tên "Dẫn đường" rõ hơn (B, mục 152.2):** mũi tên chỉ hướng nay luôn kèm khoảng cách theo ô ("55 ô"; đích ở bản đồ khác thì "Qua Bắc Môn Quan · 48 ô"), và đích có dấu riêng (vòng vàng có bốn vạch ngắm) trên bản đồ nhỏ lẫn bản đồ lớn; trước đây bản đồ nhỏ không đánh dấu gì. Nhân vật vẫn tự đi bằng tay người chơi, mũi tên tắt khi tới nơi. Hình dấu là hình tạm bằng mã, chờ hình của J (#3896).
 - **Hình riêng cho sáu chiêu Băng và Phong chưa có hình (I, mục 150.3, #3848; chờ duyệt, CHƯA vào game):** Hàn Thi Tỏa Mạch, Băng Tiễn Vũ, Hàn Tiêm Phục, Phong Lâm Phục, Cuồng Phong Vũ, Phong Huyền Hào. Mỗi chiêu một hình theo đúng mô tả, thẻ HU-129 đến HU-134 ở trang duyệt.
 - **Hình nền Mê Hạt Hoang (J, N, #3746; bản đồ CHƯA mở cổng nên người chơi chưa vào được):** bộ ô đất cát son, cây cỏ và đá riêng của vùng, bảng màu, nắng gắt và cát bay thưa.
 - **Bản vẽ ba người ở Sa Ổ Trạm, Mê Hạt Hoang (N, #3871; chờ duyệt, CHƯA vào game):** lái buôn sa mạc lắc chuông lạc đà, cô gái giữ giếng rót nước cho cát nảy mầm, kẻ đào mộ xúc cát tìm cổ vật; thẻ NPC-77..79.

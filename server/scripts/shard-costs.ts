@@ -40,6 +40,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:look": 120, // ƯỚC ban đầu (2 tab Chrome + 3 login + ca 1/ca 3); cập nhật bằng trung vị CI >=5 lượt khi nối nightly
   "e2e:doc-duoc": 82, // 18/12 trung vị 4 lượt nightly XANH: 64 -> 82 (81,7 s)
   "e2e:skills-panel": 71, // đo CI trung vị 08/12 (61 -> 96; trung vị CI 95.1 s (3 lượt)); 11/12 trung vị 3 lượt 7 shard: 96 -> 71
+  "e2e:dan-duong": 90, // ước (B, 02/01/2027, mục 152): ~40 s cục bộ x ~2,3 (hai khung); thay bằng trung vị CI của >= 5 lượt only=e2e:dan-duong
   "e2e:act-confirm": 64, // 01/01 trung vị 3 lượt 9-shard: 76 -> 64 (63,4 s)
   "e2e:giao-dien": 59,
   "e2e:equip-six": 82, // 01/01 trung vị 3 lượt 9-shard: 97 -> 82 (82,0 s)
