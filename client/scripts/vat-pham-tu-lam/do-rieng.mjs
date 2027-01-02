@@ -271,17 +271,17 @@ const HINH = {
   // ---- Ngọc bội ----
   tho_nguyet_boi: {
     muc: 0x3c3848,
-    // trăng khuyết ngọc trắng, một con thỏ nhỏ ngồi trong lòng trăng
+    // trăng khuyết ngọc trắng ngà, một con thỏ bé ngồi trên sừng dưới, chừa khoảng trống để còn thấy trăng
     ve(s) {
-      const C = [0xa09880, 0xc8c0a8, 0xe8e0c8, 0xfcf8e8, 0xffffff];
+      const C = [0xa89058, 0xd0b878, 0xf0dca0, 0xfcf0c8, 0xfffce8];
       day(s, 8, 5);
       to(s, (x, y) => {
-        const d = hypot(x - 11, y - 12);
-        if (d > 7.6 || hypot(x - 14.6, y - 9.4) < 6.2) return null;
-        return [C, 0.5 - (x - 11) * 0.05 - (y - 12) * 0.08 + (d > 6.6 ? (y < 11 ? 0.3 : -0.4) : 0)]; // prettier-ignore
+        const d = hypot(x - 10.6, y - 11.8);
+        if (d > 8 || hypot(x - 14.4, y - 8.6) < 7.2) return null;
+        return [C, 0.5 - (x - 11) * 0.04 - (y - 12) * 0.08 + (d > 7 ? (y < 11 ? 0.3 : -0.4) : 0)]; // prettier-ignore
       });
-      luoi(s, 10, 7, ["..a.b..", "..a.b..", "..ap.b.", "..aaab.", ".aaaeb.", "aaaaab.", "aaabbb.", "baaabb.", ".bbbb.."], { a: 0xffffff, b: 0xd0d0e4, p: 0xf0a0b0, e: 0xd03848 }); // prettier-ignore
-      tua(s, 11, 19);
+      luoi(s, 13, 7, [".a.b.", ".a.b.", ".aab.", ".aeab", "aaab.", "aaabb", "baab."], { a: 0xffffff, b: 0xc8c8e0, e: 0xd03848 }); // prettier-ignore
+      tua(s, 11, 20);
     },
   },
   mang_tinh_boi: {
@@ -352,31 +352,22 @@ const HINH = {
     },
   },
   han_tinh_boi: {
-    muc: 0x1c3464,
-    // ngôi sao băng tám cánh mài giác, bốn cánh dài bốn cánh ngắn
+    muc: 0x141844,
+    // ngôi sao đặc tám cánh xanh chàm mài giác, lõi trắng (đặc và sẫm, khác bông tuyết thưa và trắng của Sương Linh)
     ve(s) {
-      const C = [0x3c78c0, 0x64a4e0, 0x98ccf4, 0xd0f0ff, 0xffffff];
+      const C = [0x2c3c9c, 0x4460cc, 0x6c90f0, 0xa0c4ff, 0xe8f4ff];
       day(s, 11, 3);
       to(s, (x, y) => {
-        const [dx, dy] = [x - 11, y - 11.6];
-        const [a, b] = [abs(dx), abs(dy)];
-        const dai = min(a, b) * 2.7 + max(a, b) < 8.4;
-        const ngan = abs(a - b) * 1.5 + max(a, b) < 5.9;
-        if (!dai && !ngan) return null;
-        // mỗi cánh hai mặt giác: một sáng một tối
-        const mat = dai && (!ngan || min(a, b) < 1.4) ? (a > b ? dy < 0 : dx < 0) : dy < dx * (dx * dy > 0 ? 1 : -1); // prettier-ignore
-        return [C, hypot(dx, dy) < 1.5 ? 0.9 : mat ? 0.6 : -0.2];
+        const [dx, dy] = [x - 11, y - 11.8];
+        const r = hypot(dx, dy);
+        const g = (((atan2(dy, dx) / (PI / 4)) % 1) + 1) % 1; // vị trí trong một múi 45 độ, đỉnh cánh ở 0
+        const xa = abs(g - 0.5) * 2;
+        if (r > 5.4 + 3 * xa * xa) return null;
+        if (r < 2) return [[0xa0c4ff, 0xe8f4ff, 0xffffff, 0xffffff, 0xffffff], 0.9];
+        // mỗi cánh hai mặt giác, mặt nào quay về trên-trái thì sáng hơn
+        return [C, (g < 0.5 ? 0.25 : -0.25) - (dx + dy) * 0.07];
       });
-      diem(s, 0xffffff, [
-        [11, 11],
-        [11, 12],
-        [10, 11],
-        [12, 11],
-        [3, 5],
-        [19, 17],
-        [4, 18],
-      ]);
-      tua(s, 11, 20, [0x2c5488, 0x3c70ac, 0x5c94cc, 0x84b8e8, 0xffffff]);
+      tua(s, 11, 20, [0x2c3c9c, 0x4460cc, 0x6c90f0, 0xa0c4ff, 0xffffff]);
     },
   },
   huyet_tinh_boi: {
@@ -724,11 +715,11 @@ const TEN = [
   ["sa_hanh_ngoa", "VP-212", "Sa Hành Ngoa", "hài da cát, mũi vểnh thành đuôi bọ cạp ngòi tím, gót mọc gai"],
   ["hanh_quan_ngoa", "VP-217", "Hành Quân Ngoa", "giày trận thép xếp lớp, ốp ống chân nhọn, treo lệnh bài, đế đinh"],
   ["thien_giai_ngoa", "VP-222", "Thiên Giai Ngoa", "hài ngà quấn xích vàng, gót mọc cánh, vòng hào quang, đứng trên bậc đá"],
-  ["tho_nguyet_boi", "VP-086", "Thố Nguyệt Bội", "trăng khuyết ngọc trắng, con thỏ nhỏ ngồi trong lòng trăng"],
+  ["tho_nguyet_boi", "VP-086", "Thố Nguyệt Bội", "trăng khuyết ngọc ngà, con thỏ bé ngồi trên sừng dưới"],
   ["mang_tinh_boi", "VP-088", "Mãng Tinh Bội", "bài ngọc xanh, con mãng đắp nổi bò ngoằn ngoèo ra khỏi mép"],
   ["suong_linh_boi", "VP-100", "Sương Linh Bội", "bông tuyết sáu nhánh bằng ngọc trong, lõi sương"],
   ["giao_chau_boi", "VP-104", "Giao Châu Bội", "châu xanh sẫm nước cuộn, giữ trong vuốt giao bằng vàng"],
-  ["han_tinh_boi", "VP-109", "Hàn Tinh Bội", "ngôi sao băng tám cánh mài giác, cánh dài xen cánh ngắn"],
+  ["han_tinh_boi", "VP-109", "Hàn Tinh Bội", "ngôi sao đặc tám cánh xanh chàm mài giác, lõi trắng"],
   ["huyet_tinh_boi", "VP-203", "Huyết Tinh Bội", "tinh thể máu mài giác đai vàng, sợi tơ cuộn bên trong, một giọt đang rơi"],
   ["vong_xuyen_boi", "VP-208", "Vong Xuyên Bội", "vảy giao lục giác viền bạc, trong lòng sông đêm ba lớp sóng dưới trăng"],
   ["tu_sa_boi", "VP-213", "Tử Sa Bội", "đồng hồ cát khung vàng, cát tím đang chảy"],
