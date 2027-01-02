@@ -1,10 +1,10 @@
 /* global console, Buffer */
 /**
- * Kiểm #2938 trong Chrome thật: quái đang gồng đòn và trùm không bị cây che khuất. Mock `?duel=mock&debug=1&map=<id>` trên dist tĩnh, KHÔNG cần server:
+ * Kiểm #2938, #3919 trong Chrome thật: quái đang gồng đòn, quái đang bị nhắm và trùm không bị cây che khuất. Mock `?duel=mock&debug=1&map=<id>` trên dist tĩnh, KHÔNG cần server:
  *
  *   npm run build -w client && node client/scripts/check-quai-cay.mjs [--map <id>] [--shots <thư mục>] [--slow-frame <ms>]
  *
- * Đặt quái sau một cây thật của bản đồ rồi chạy ĐÚNG `sc.update` của cảnh với giờ ảo, đọc độ sâu của quái: thường = theo y (dưới cây), gồng (`onFx warn`) = trên cây, hết `ms` = trả về; trùm = luôn trên cây.
+ * Đặt quái sau một cây thật của bản đồ rồi chạy ĐÚNG `sc.update` của cảnh với giờ ảo, đọc độ sâu của quái: thường = theo y (dưới cây), gồng (`onFx warn`) = trên cây, hết `ms` = trả về; bị nhắm = trên cây, nhả nhắm = trả về; trùm = luôn trên cây.
  * `--shots` chụp ảnh 360x640: `truoc` (như khi chưa có luật) và `sau`.
  */
 import http from "node:http";
@@ -154,7 +154,15 @@ async function main() {
         `window.__scene.onFx({ kind: "warn", shape: "circle", x: ${tree.x}, y: ${tree.y - 12}, r: 56, ms: ${ms} }); 1`,
       );
 
+    // chế độ Tự động nhắm lại con gần nhất mỗi nhịp: tắt để ca kiểm tự quyết lúc nào nhắm
+    await evalJs(
+      "window.__scene.tickAutoTarget = () => {}; window.__scene.setLockedTarget(null); 1",
+    );
     check((await depthAt("m-cay")) < tree.y, "quái thường sau cây: xếp lớp theo y (dưới cây)");
+    await evalJs("window.__scene.setLockedTarget('m-cay'); 1");
+    check((await depthAt("m-cay")) > tree.y, "đang bị nhắm: nằm trên cây");
+    await evalJs("window.__scene.setLockedTarget(null); 1");
+    check((await depthAt("m-cay")) < tree.y, "nhả nhắm: trả về xếp lớp theo y");
     // ảnh `truoc`: cùng vùng báo nhưng tắt luật
     await evalJs("window.__scene.monsterDepth = (e) => e.root.y; 1");
     await warn(2500);
