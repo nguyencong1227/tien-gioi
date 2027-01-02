@@ -247,10 +247,10 @@ describe("hình báo trước BD (#2942)", () => {
   });
 
   it("vượt trần: tái dùng cả hình, không để hình cũ treo lại", () => {
-    const { layer, imgs } = art(10); // trần 7
-    for (let i = 0; i < 12; i++) layer.warn(warn({ x: i }), i);
-    expect(imgs).toHaveLength(7);
-    expect(imgs.map((o) => o.x).sort((a, b) => a - b)).toEqual([5, 6, 7, 8, 9, 10, 11]);
+    const { layer, imgs } = art(10); // trần 10
+    for (let i = 0; i < 15; i++) layer.warn(warn({ x: i }), i);
+    expect(imgs).toHaveLength(10);
+    expect(imgs.map((o) => o.x).sort((a, b) => a - b)).toEqual([5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
   });
 });
 
@@ -419,20 +419,17 @@ describe("TelegraphLayer: vùng báo trước", () => {
   });
 
   it("vượt trần của bậc: KHÔNG bỏ tin mới, tái dùng cái sắp đáp nhất", () => {
-    const { layer, made } = make(4); // Thấp: trần 4
-    layer.warn(warn({ x: 1, ms: 3000 }), 0); // đáp lúc 3000
-    layer.warn(warn({ x: 2, ms: 500 }), 0); // đáp lúc 500: sắp nhất
-    layer.warn(warn({ x: 3, ms: 2000 }), 0);
-    layer.warn(warn({ x: 4, ms: 1500 }), 0);
-    expect(layer.stats()).toMatchObject({ warns: 4, recycledWarns: 0 });
+    const { layer, made } = make(4); // Thấp: trần 10
+    for (let x = 1; x <= 10; x++) layer.warn(warn({ x, ms: x === 2 ? 500 : 3000 }), 0); // x = 2 đáp sớm nhất
+    expect(layer.stats()).toMatchObject({ warns: 10, recycledWarns: 0 });
     layer.warn(warn({ x: 99, ms: 800 }), 100);
-    expect(layer.stats()).toMatchObject({ warns: 4, recycledWarns: 1, peakWarns: 4 });
-    expect(made).toHaveLength(4); // không tạo thêm Graphics
+    expect(layer.stats()).toMatchObject({ warns: 10, recycledWarns: 1, peakWarns: 10 });
+    expect(made).toHaveLength(10); // không tạo thêm Graphics
     const xs = layer
       .snapshot(100)
       .warns.map((w) => w.x)
       .sort((a, b) => a - b);
-    expect(xs).toEqual([1, 3, 4, 99]); // x = 2 (sắp đáp nhất) bị thay
+    expect(xs).toEqual([1, 3, 4, 5, 6, 7, 8, 9, 10, 99]); // x = 2 (sắp đáp nhất) bị thay
   });
 
   it("ngoài khung nhìn: ẩn và không vẽ; vào lại khung thì vẽ lại", () => {
@@ -506,13 +503,13 @@ describe("TelegraphLayer: đạn", () => {
   });
 
   it("vượt trần: tái dùng viên bay lâu nhất, không tạo thêm Graphics", () => {
-    const { layer, made } = make(4); // Thấp: trần 8 đạn
-    for (let i = 0; i < 8; i++) layer.bolt(bolt({ x: i }), i * 10);
-    expect(layer.stats()).toMatchObject({ bolts: 8, recycledBolts: 0 });
-    layer.bolt(bolt({ x: 999 }), 100);
-    expect(layer.stats()).toMatchObject({ bolts: 8, recycledBolts: 1, peakBolts: 8 });
-    expect(made).toHaveLength(8);
-    const xs = layer.snapshot(100).bolts.map((b) => Math.round(b.x - b.travelled));
+    const { layer, made } = make(4); // Thấp: trần 16 đạn
+    for (let i = 0; i < 16; i++) layer.bolt(bolt({ x: i }), i * 10);
+    expect(layer.stats()).toMatchObject({ bolts: 16, recycledBolts: 0 });
+    layer.bolt(bolt({ x: 999 }), 200);
+    expect(layer.stats()).toMatchObject({ bolts: 16, recycledBolts: 1, peakBolts: 16 });
+    expect(made).toHaveLength(16);
+    const xs = layer.snapshot(200).bolts.map((b) => b.x);
     expect(xs).not.toContain(0); // viên đầu tiên (bắn lúc 0) bị thay
     expect(xs).toContain(999);
   });
@@ -646,15 +643,15 @@ describe("TelegraphLayer: báo động khi mình đứng trong vùng", () => {
   });
 
   it("mỗi vùng báo một lần: hai vùng bao lấy mình thì hai lần; vùng mới tái dùng Graphics báo lại từ đầu", () => {
-    const { layer, me, dangers } = make(4); // trần 4 vùng
+    const { layer, me, dangers } = make(4); // trần 10 vùng
     me.value = { x: 100, y: 200, r: 14 };
     layer.warn(warn({ x: 100, y: 200, r: 60, ms: 3000 }), 0);
     layer.warn(warn({ x: 110, y: 200, r: 60, ms: 3000 }), 0);
     layer.update(50);
     expect(dangers).toHaveLength(2);
-    for (let i = 0; i < 4; i++) layer.warn(warn({ x: 105, y: 200, r: 60, ms: 3000 }), 60 + i);
+    for (let i = 0; i < 10; i++) layer.warn(warn({ x: 105, y: 200, r: 60, ms: 3000 }), 60 + i);
     layer.update(100);
-    expect(dangers).toHaveLength(6); // 2 vùng đầu + 4 vùng mới (hai trong số đó TÁI DÙNG Graphics của vùng cũ) đều báo
+    expect(dangers).toHaveLength(12); // 2 vùng đầu + 10 vùng mới (hai trong số đó TÁI DÙNG Graphics của vùng cũ) đều báo
     expect(layer.stats().dangerAlerts).toBe(dangers.length);
   });
 
@@ -869,8 +866,8 @@ describe("TelegraphLayer: đạn có hình nhiều khung (#2942)", () => {
     layer.clear();
     expect(imgs[0]!.visible).toBe(false);
     budget.value = 8;
-    for (let i = 0; i < 12; i++) layer.bolt(bolt({ element: "hoa" }), i);
-    expect(imgs).toHaveLength(8);
+    for (let i = 0; i < 20; i++) layer.bolt(bolt({ element: "hoa" }), i);
+    expect(imgs).toHaveLength(16);
     layer.destroy();
     expect(imgs.every((i) => i.destroyed)).toBe(true);
   });

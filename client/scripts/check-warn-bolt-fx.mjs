@@ -5,7 +5,7 @@
 //  - vùng tô đặc lớn dần theo thời gian (nhiều điểm ảnh đỏ hơn lúc gần đáp so với lúc mới báo; MÉP tô đặc ở đúng `r * p` và độ đậm tô tăng đúng `warnFillAlpha`, đo dọc tia từ gốc ở tiến độ ảo 0,3 và 0,9), hết hạn thì biến mất và Graphics về pool;
 //  - hình báo trước BD-01..04 (#2942, từ bậc Vừa, shader `warn-art.ts`): bốn dáng khớp từng điểm ảnh với hình đã duyệt (`veVung`), không điểm nào ngoài vùng trúng; ca sóng xung kích đo hình vẽ bằng nét cũ;
 //  - đạn bay ĐÚNG chỗ theo `speed` / `angle` (vị trí đo cùng khung hình với ảnh chụp) và có đúng màu hệ; hết tầm thì biến mất;
-//  - trần theo bậc chất lượng (Thấp 4 vùng / 8 đạn, Cao 14 / 24): vượt trần thì tái dùng, không tạo thêm Graphics; tin hỏng bị bỏ, không lỗi JS.
+//  - trần theo bậc chất lượng (Thấp 10 vùng / 16 đạn, Cao 14 / 24): vượt trần thì tái dùng, không tạo thêm Graphics; tin hỏng bị bỏ, không lỗi JS.
 // Có thể chụp ảnh: `--shots <thư mục>`. Phục vụ `client/dist` bằng máy chủ tĩnh của script (nightly #1458, lô 35: không còn dựng Vite): chạy `npm run build -w client` trước.
 //   node client/scripts/check-warn-bolt-fx.mjs [--shots /tmp/tg-b-shots] [--slow-frame <ms>]
 // ĐO Ở THỜI GIAN ẢO, KHÔNG `sleep`: vị trí đạn, tiến độ / độ mờ / hạn sống của vùng báo là hàm THUẦN của (`now` - lúc bắt đầu), nên mỗi ca TẠM DỪNG vòng cập nhật của cảnh (`telegraphs.update` = no-op),
@@ -67,7 +67,7 @@ const SHOTS = argOf("--shots", "");
 /** Hạn chờ cảnh mock dựng xong sau mỗi lần nạp trang (ms) */
 const SCENE_WAIT_MS = 60000;
 /** Trần theo bậc (khớp `telegraphLimits`): Thấp emitterBudget 4, Cao 24 */
-const LIMITS = { low: { warns: 4, bolts: 8 }, high: { warns: 14, bolts: 24 } };
+const LIMITS = { low: { warns: 10, bolts: 16 }, high: { warns: 14, bolts: 24 } };
 let launched = null;
 let failures = 0;
 const check = (ok, msg) => {

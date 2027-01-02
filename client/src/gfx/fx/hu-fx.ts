@@ -164,8 +164,8 @@ export function planHuCast(input: HuCastInput): HuPlacement | undefined {
 export const HU_OTHERS_MAX = { low: 2, mid: 6, high: 10, ultra: 14 } as const;
 
 /**
- * Cổng cho phép phát hình HU của một lần dùng chiêu (THUẦN, nhớ thời điểm kết thúc của các hình đang phát của người khác): của mình luôn được (trừ giảm chuyển động), của người khác
- * chỉ khi chưa đủ `HU_OTHERS_MAX[bậc]` hình đang chạy. Giảm chuyển động -> không phát (rơi về hạt hiện có, theo `THANG_HAO_NHOANG.md` mục 4).
+ * Cổng cho phép phát hình HU của một lần dùng chiêu (THUẦN, nhớ thời điểm kết thúc của các hình đang phát của người khác): của mình luôn được, của người khác
+ * chỉ khi chưa đủ `HU_OTHERS_MAX[bậc]` hình đang chạy. Giảm chuyển động: `HuLayer` tự hiện một khung đứng yên (#3984).
  */
 export class HuPlayLimiter {
   private readonly ends: number[] = [];
@@ -174,11 +174,9 @@ export class HuPlayLimiter {
   tryStart(args: {
     mine: boolean;
     tier: keyof typeof HU_OTHERS_MAX;
-    reducedMotion: boolean;
     now: number;
     durationMs: number;
   }): boolean {
-    if (args.reducedMotion) return false;
     this.prune(args.now);
     if (args.mine) return true;
     if (this.ends.length >= HU_OTHERS_MAX[args.tier]) return false;
