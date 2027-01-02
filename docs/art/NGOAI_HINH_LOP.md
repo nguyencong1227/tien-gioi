@@ -324,6 +324,13 @@ Tóc, mặt, mũ dùng lại cột đang có, không thêm tờ. Chưa đo trang
 
 Trong gói v2 là nhóm tờ riêng `ngu_kiem` (36 khung: `ngu_cat_canh` 12, `ngu_bay` 8, `ngu_lo_lung` 6, `ngu_dap` 10). Bảng neo đã khai; tờ cho mọi món CHƯA ghi vào gói vì client chưa phát (chờ trần JS). Số đo khi ghi đủ (`goi-v2-du.mjs`): 366 tờ, 4,3 MB trên đĩa; một ngoại hình tải thêm tối đa ~75 KB và giữ thêm ~0,6 MiB RAM, chỉ khi có người đang bay. Khung đã phóng kiếm đặt ô vũ khí ở (-96, -96): client tự cắt bỏ nên không cần mã ẩn kiếm. Độ cao nằm sẵn trong `doi` của từng khung, nên lúc nối phải BỎ phần nhấc `FLY_LIFT_PX` (không thì người bay cao gấp đôi).
 
+**Phi kiếm và vệt gió** (`client/scripts/avatar/phi-kiem.mjs`, tệp ở `avatar-v2-fx/40x52/`, chưa nối vào game):
+
+- `phi-kiem.png` (17 cột x năm hướng vẽ) mang màu quy ước: nhuộm dải chính / phụ theo kiếm đang đeo như tờ vũ khí; viền khí bán trong suốt giữ nguyên. `vet-gio.png` (8 khung x năm hướng) chỉ hiện khi bay tới, đặt tại chỗ của kiếm.
+- `phi-kiem.json`: `khung[động tác][hướng][f]` = `[cột, x, y]` so với chỗ đứng DƯỚI ĐẤT (y âm = lên cao), `null` = không có kiếm. `neo` = chỗ đứng trong ô. Hướng trái lật ô và đổi dấu `x`.
+- Kiếm nằm DƯỚI người; khung có số 1 ở cuối (kiếm đang lượn trước mặt) thì nằm trên.
+- Hai tờ ~15 KB tải, texture 0,78 MiB cho mỗi màu kiếm và 0,67 MiB cho tờ gió dùng chung.
+
 Bộ vẽ `client/scripts/avatar/ngu-kiem.mjs`, thẻ `the-ngu-kiem.mjs`. Mẫu một bộ: đạo bào, tóc 1, nam và nữ. Năm hướng vẽ, ba hướng trái lật từ phải.
 
 | Đoạn             | Khung | ms mỗi khung | Lặp   | Thẻ                                        |
