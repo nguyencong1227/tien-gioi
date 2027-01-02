@@ -241,6 +241,22 @@ describe("nối vào ui.ts, chunk riêng và CSS (bật mặc định)", () => {
     expect(min("html.menu-moi .skm-slot")).toBeGreaterThanOrEqual(56);
     expect(min("html.menu-moi .skm-more")).toBeGreaterThanOrEqual(48);
     expect(min("html.menu-moi .skm-unequip")).toBeGreaterThanOrEqual(48);
+    // mục gập "Chưa học": đầu mục / nút hiện thêm >= 48, ô tìm >= 44
+    expect(min("html.menu-moi .skm-fold-head")).toBeGreaterThanOrEqual(48);
+    expect(min("html.menu-moi .skm-fold-more")).toBeGreaterThanOrEqual(48);
+    expect(min("html.menu-moi .skm-fold-find")).toBeGreaterThanOrEqual(44);
+  });
+
+  it("mục gập 'Chưa học': dùng mô hình thuần, không đổi vị trí khi vẽ lưới, có thể truy cập bằng bàn phím", () => {
+    const src = read("./skills-moi.ts");
+    expect(src).toContain('from "../chua-hoc-model"');
+    // lưới chỉ thay CON của hộp ô chiêu: mục gập (con riêng của lưới) không bị gỡ khỏi DOM mỗi lần vẽ lại
+    expect(src).toContain("d.tiles.replaceChildren(...tiles)");
+    expect(src).not.toMatch(/d\.grid\.replaceChildren/);
+    expect(src).toContain('head.setAttribute("aria-expanded"');
+    expect(src).toContain('head.setAttribute("aria-controls", "skm-fold-body")');
+    // đóng bảng thì gập lại, xoá ô tìm, về trang đầu
+    expect(src).toMatch(/export function reset\(\)[\s\S]*foldOpen = false;[\s\S]*foldShown = 0;/);
   });
 });
 
