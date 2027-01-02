@@ -10348,6 +10348,30 @@
         }
       ]
     },
+    "KC-61": {
+      "doi_tuong": "Hồ Lâm Hải mở rộng 192 x 168: toàn cảnh",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "mở sang đông và nam, phần cũ giữ nguyên",
+          "anh": "KC-61/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Nét đứt là bản đồ hiện nay. Năm khu mới: rừng phong, hồ có cầu, chín hang, phủ hoang, chợ đêm. D: điểm dịch chuyển. Đồ cảnh riêng từng khu vẽ sau khi duyệt",
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "KC-62": {
+      "doi_tuong": "Hồ Lâm Hải mở rộng: sáu khung nhìn trong game",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "năm khu mới và hồ nối ở cổng nam",
+          "anh": "KC-62/U.webp",
+          "chu_thich": "chụp trong game với bản đồ thử, mới có nền, cây, đá sẵn có: rừng phong, cầu qua hồ, chín hang, phủ hoang, chợ đêm, hồ nối",
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {
