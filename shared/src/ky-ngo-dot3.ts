@@ -5,12 +5,12 @@
 // khêu gợi, KHÔNG chép cơ chế (mãi lộ / xúc xắc thân pháp) mà khung ky-ngo không có.
 // Khung luật ở `ky-ngo.ts` (kết cục KHÔNG được mất kiếp / tụt cảnh giới / lấy đồ). Mỗi sự kiện ghi một dòng
 // ở `docs/NGUON_NOI_DUNG.md` mục 3. Quái trong `fight` hợp cảnh giới theo `MONSTER_REALM`, KHÔNG phải trùm.
-// "Chia theo vùng bản đồ": khung `ky-ngo.ts` CHƯA có trường vùng — mỗi sự kiện ghi vùng dự kiến vào comment
-// và NGUON_NOI_DUNG.md; sự kiện vẫn `noi: "duong"` chung như lô 1.
+// "Chia theo vùng bản đồ": khung `ky-ngo.ts` có trường `noi` (duong/tran) — đa số sự kiện `noi: "duong"`,
+// riêng `ky_ngo_gui_boc` xảy ra trong quán trọ nên `noi: "tran"` (hộp chỉ hiện đúng nơi diễn ra).
 import { SuKienKyNgo } from "./ky-ngo";
 
 export const KY_NGO_DOT3: SuKienKyNgo[] = [
-  // Vùng: rừng núi ven đường (bien_co/duong). Cây sồi già đổ chắn lối, mấy kẻ cơ duyên núp lùm đòi mãi lộ.
+  // Vùng: rừng núi ven đường (bien_co/duong). Cây sồi già đổ chắn lối, mấy kẻ cướp đường núp lùm đòi mãi lộ.
   {
     id: "ky_ngo_cay_do_chan_loi",
     title: "Cây đổ chắn lối",
@@ -19,14 +19,14 @@ export const KY_NGO_DOT3: SuKienKyNgo[] = [
     maxRealm: 2,
     weight: 3,
     cooldownPlayMs: 60 * 60_000,
-    text: "Một cây sồi già đổ rầm chắn ngang đường, vết rìu ở gốc còn trắng nhựa. Hai bên lùm cây vọng ra tiếng cười, vài kẻ cơ duyên nhô đầu ra đòi “mãi lộ” mới cho qua.",
+    text: "Một cây sồi già đổ rầm chắn ngang đường, vết rìu ở gốc còn trắng nhựa. Hai bên lùm cây vọng ra tiếng cười, vài kẻ cướp đường nhô đầu ra đòi “mãi lộ” mới cho qua.",
     choices: [
       {
         id: "ep_chung_lui",
         label: "Thần thức rợn lên, ép chúng lui",
         requires: { stat: "thanThuc", min: 2 },
         ok: {
-          log: "Thần thức ngươi rợn lên như mây đen đè đỉnh. Mấy kẻ cơ duyên mặt cắt không còn giọt máu, kéo nhau lủi vào rừng. Ngươi bước qua thân cây, lòng thêm hiểu một tầng về thế của người mạnh.",
+          log: "Thần thức ngươi rợn lên như mây đen đè đỉnh. Mấy kẻ cướp đường mặt cắt không còn giọt máu, kéo nhau lủi vào rừng. Ngươi bước qua thân cây, lòng thêm hiểu một tầng về thế của người mạnh.",
           tuViPct: 1,
         },
       },
@@ -47,7 +47,7 @@ export const KY_NGO_DOT3: SuKienKyNgo[] = [
       },
     ],
   },
-  // Vùng: khúc quanh sơn đạo (bien_co/duong). Đoàn buôn bị yêu hổ vây, tiêu sư còn đứng che chủ.
+  // Vùng: khúc quanh sơn đạo (bien_co/duong). Đoàn buôn bị Hắc Hổ vây, tiêu sư còn đứng che chủ.
   {
     id: "ky_ngo_doan_buon_bi_vay",
     title: "Đoàn buôn bị vây",
@@ -56,19 +56,19 @@ export const KY_NGO_DOT3: SuKienKyNgo[] = [
     maxRealm: 3,
     weight: 3,
     cooldownPlayMs: 90 * 60_000,
-    text: "Khúc quanh phía trước, mấy cỗ xe hàng đổ nghiêng, ngựa hí loạn. Một con yêu hổ vàng vọt đang hạ thấp người chực vồ, còn gã tiêu sư thì gươm đã ra khỏi vỏ, đứng che cho chủ đoàn trước nanh thú.",
+    text: "Khúc quanh phía trước, mấy cỗ xe hàng đổ nghiêng, ngựa hí loạn. Một con Hắc Hổ đang hạ thấp người chực vồ, còn gã tiêu sư thì gươm đã ra khỏi vỏ, đứng che cho chủ đoàn trước nanh thú.",
     choices: [
       {
         id: "chan_thu",
         label: "Đứng ra chặn yêu hổ, hiệp với tiêu sư",
         fight: { monsterId: "ho" },
         ok: {
-          log: "Ngươi đâm tới đón đầu yêu hổ, cùng tiêu sư hạ nó. Mảng da hổ rơi lại, ngươi nhận phần linh thạch chúng dự phòng. Gã tiêu sư cảm kích vái một vái.",
+          log: "Ngươi đâm tới đón đầu Hắc Hổ, cùng tiêu sư hạ nó. Ngươi nhận phần linh thạch chúng dự phòng. Gã tiêu sư cảm kích vái một vái.",
           tuViPct: 1,
           coin: 3,
         },
         fail: {
-          log: "Yêu hổ quá nhanh, một chưởng bạt ngươi văng ra. May tiêu sư đỡ thay một đòn, đoàn buôn tìm đường rút lui.",
+          log: "Hắc Hổ quá nhanh, một chưởng bạt ngươi văng ra. May tiêu sư đỡ thay một đòn, đoàn buôn tìm đường rút lui.",
         },
       },
       {
@@ -87,7 +87,7 @@ export const KY_NGO_DOT3: SuKienKyNgo[] = [
       },
     ],
   },
-  // Vùng: cầu treo qua vực (bien_co/duong). Khôi lỗi canh cầu, mời đấu ba kiếm hoặc nộp tiền.
+  // Vùng: cầu treo qua vực (bien_co/duong). Cốt Tượng canh cầu, mời đấu ba kiếm hoặc nộp tiền.
   {
     id: "ky_ngo_cau_treo",
     title: "Cầu treo có chủ",
@@ -96,32 +96,32 @@ export const KY_NGO_DOT3: SuKienKyNgo[] = [
     maxRealm: 4,
     weight: 2,
     cooldownPlayMs: 90 * 60_000,
-    text: "Cây cầu treo duy nhất qua vực đung đưa trong gió. Giữa cầu ngồi một khôi lỗi gỗ cũ, kiếm đặt ngang gối, mắt đá sáng mờ. Nó cất tiếng như người sống: “Qua đây thì đỡ ta ba kiếm, hoặc để lại linh thạch làm lệ qua cầu.”",
+    text: "Cây cầu treo duy nhất qua vực đung đưa trong gió. Giữa cầu ngồi một Cốt Tượng — khôi lỗi ghép từ xương tượng cũ, kiếm đặt ngang gối, mắt đá sáng mờ. Nó cất tiếng như người sống: “Qua đây thì đỡ ta ba kiếm, hoặc để lại linh thạch làm lệ qua cầu.”",
     choices: [
       {
         id: "dau_khoi_loi",
-        label: "Đấu với khôi lỗi để vượt cầu",
+        label: "Đấu với Cốt Tượng để vượt cầu",
         fight: { monsterId: "cot_tuong" },
         ok: {
-          log: "Ngươi đỡ trọn ba kiếm của khôi lỗi rồi đánh tan nó. Gỗ vụn rơi xuống vực, cầu vẫn còn đó. Ngươi bước qua, cảm ngộ thêm về chữ kiên ở chỗ đứng yên chịu đòn.",
+          log: "Ngươi đỡ trọn ba kiếm của Cốt Tượng rồi đánh tan nó. Xương tượng vỡ vụn rơi xuống vực, cầu vẫn còn đó. Ngươi bước qua, cảm ngộ thêm về chữ kiên ở chỗ đứng yên chịu đòn.",
           tuViPct: 1,
         },
         fail: {
-          log: "Kiếm của khôi lỗi quá nặng, ngươi bị đánh văng ra khỏi cầu, phải bám lấy dây mà leo lên, suýt rơi xuống vực.",
+          log: "Kiếm của Cốt Tượng quá nặng, ngươi bị đánh văng ra khỏi cầu, phải bám lấy dây mà leo lên, suýt rơi xuống vực.",
         },
       },
       {
         id: "thuyet_phuc",
-        label: "Nói với khôi lỗi rằng chủ nó đã mất nhiều đời",
+        label: "Nói với Cốt Tượng rằng chủ nó đã mất nhiều đời",
         ok: {
-          log: "Ngươi nói với khôi lỗi rằng kẻ giao ước với nó đã tái thế nhiều đời, đến lúc nên nghỉ. Nó ngồi im rất lâu, rồi tự tắt ánh mắt đá, để cầu mở ra. Ngươi qua cầu, lòng nhẹ vì đã an ủi được một kẻ thủ tín trăm năm.",
+          log: "Ngươi nói với Cốt Tượng rằng kẻ giao ước với nó đã tái thế nhiều đời, đến lúc nên nghỉ. Nó ngồi im rất lâu, rồi tự tắt ánh mắt đá, để cầu mở ra. Ngươi qua cầu, lòng nhẹ vì đã an ủi được một kẻ thủ tín trăm năm.",
           tuViPct: 1,
         },
       },
       {
         id: "quay_di_2",
         label: "Không qua, quay tìm đường khác",
-        ok: { log: "Ngươi quay đi, để khôi lỗi tiếp tục ngồi canh cầu giữa gió vực." },
+        ok: { log: "Ngươi quay đi, để Cốt Tượng tiếp tục ngồi canh cầu giữa gió vực." },
       },
     ],
   },
@@ -177,7 +177,7 @@ export const KY_NGO_DOT3: SuKienKyNgo[] = [
         label: "Đánh hạ con đầu đàn phá vòng vây",
         fight: { monsterId: "lang" },
         ok: {
-          log: "Ngươi nhắm thẳng con đầu đàn, đánh hạ gọn. Bầy sói thấy chúa chết tan tác bỏ chạy. Ngươi thu được ít da thú, nghỉ tiếp an toàn.",
+          log: "Ngươi nhắm thẳng con đầu đàn, đánh hạ gọn. Bầy sói thấy chúa chết tan tác bỏ chạy. Ngươi lượm vài đồng linh thạch chúng để lại, nghỉ tiếp an toàn.",
           tuViPct: 1,
           coin: 2,
         },
@@ -266,7 +266,7 @@ export const KY_NGO_DOT3: SuKienKyNgo[] = [
         id: "doan_thien",
         label: "Nói chuyện, hỏi vì sao chúng phải cướp",
         ok: {
-          log: "Ngươi hỏi đầu lĩnh vì sao phải làm điều này. Hắn kể làng đói, không còn đường sống. Ngươi biếu hắn vài viên linh thạch dự phòng, hắn cúi đầu cảm tạ, dẫn bọn rút đi. Ngươi giữ được túi mà còn làm được việc nghĩa.",
+          log: "Ngươi hỏi đầu lĩnh vì sao phải làm điều này. Hắn kể làng đói, không còn đường sống. Ngươi bẻ đôi túi lương khô dự phòng chia cho chúng, chỉ đường xuống trấn tìm ăn, hắn cúi đầu cảm tạ, dẫn bọn rút đi. Ngươi giữ được túi mà còn làm được việc nghĩa.",
           tuViPct: 1,
         },
       },
@@ -314,7 +314,7 @@ export const KY_NGO_DOT3: SuKienKyNgo[] = [
       },
     ],
   },
-  // Vùng: dưới núi — di tượng (bien_co/di_tuong). Tàn hồn từ khe đá lên, xin được giải thoát.
+  // Vùng: dưới núi — di tượng (bien_co/di_tuong). Tàn hồn nhập xác khô dưới khe, cương thi đứng dậy.
   {
     id: "ky_ngo_tan_hon_duoi_nui",
     title: "Tàn hồn dưới núi",
@@ -323,18 +323,18 @@ export const KY_NGO_DOT3: SuKienKyNgo[] = [
     maxRealm: 5,
     weight: 2,
     cooldownPlayMs: 90 * 60_000,
-    text: "Bế quan được nửa tháng, mặt đá dưới bồ đoàn lạnh dần. Một làn khói xám chui từ khe đá lên, xộc vào giữa trán. Trong thần hải vang tiếng một tàn hồn: “Ba trăm năm dưới núi, cuối cùng cũng có người tới.”",
+    text: "Bế quan được nửa tháng, mặt đá dưới bồ đoàn lạnh dần. Một làn khói xám chui từ khe đá lên, lao xuống nhập vào bộ xương khô nằm dưới khe. Xác khô giật mình đứng dậy, mắt trũng sáng mờ, và trong thần hải vang tiếng nó: “Ba trăm năm dưới núi, cuối cùng cũng có người tới.”",
     choices: [
       {
         id: "dot_tan_hon",
-        label: "Đánh tan tàn hồn để nó siêu thoát",
+        label: "Đánh tan cương thi để nó siêu thoát",
         fight: { monsterId: "cuong_thi" },
         ok: {
-          log: "Ngươi đánh tan tàn hồn trong thần hải. Khói xám tan biến, để lại trong tâm trí ngươi một chút an tịnh, như giúp ai đó được nghỉ ngơi.",
+          log: "Ngươi đánh tan xác cương thi vừa đứng dậy, làn khói xám trong thần hải cũng tan theo. Để lại trong tâm trí ngươi một chút an tịnh, như giúp ai đó được nghỉ ngơi.",
           tuViPct: 1,
         },
         fail: {
-          log: "Tàn hồn quá mạnh, quấn lấy thần thức ngươi một lúc. May ngươi đẩy lùi được, nhưng đầu đau mấy ngày.",
+          log: "Cương thi quá mạnh, quấn lấy thần thức ngươi một lúc. May ngươi đẩy lùi được, nhưng đầu đau mấy ngày.",
         },
       },
       {
@@ -356,7 +356,7 @@ export const KY_NGO_DOT3: SuKienKyNgo[] = [
   {
     id: "ky_ngo_gui_boc",
     title: "Bọc đồ gửi nhờ",
-    noi: "duong",
+    noi: "tran",
     minRealm: 1,
     maxRealm: 2,
     weight: 3,
