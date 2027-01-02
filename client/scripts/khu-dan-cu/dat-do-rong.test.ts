@@ -1,9 +1,14 @@
-import { BLOCKING, T } from "@tien-gioi/shared";
-import { describe, expect, it } from "vitest";
-import { LOAI, MUON, xepDo } from "./dat-do-rong";
+import { BLOCKING, getMap, T } from "@tien-gioi/shared";
+import { beforeAll, describe, expect, it } from "vitest";
+import { adoptTiledMapFiles } from "../../../shared/src/map-files";
+import { BO_CUC } from "./bo-cuc";
+import { LOAI, luoiGame, MUON, xepDo } from "./dat-do-rong";
+import type { Do } from "./do-lac-ha-rong";
+import { kiemBoCuc } from "./kiem";
 import { AM_SUONG_RONG } from "./phac-am-suong-rong";
 import { HAC_PHONG_RONG } from "./phac-hac-phong-rong";
 import { buocTuTram, luoi } from "./phac-rong";
+import { vatKhu } from "./vat-khu";
 
 describe.each([HAC_PHONG_RONG, AM_SUONG_RONG])(
   "đồ cảnh đặt trên bản phác $id (KC-58, KC-59)",
@@ -47,21 +52,20 @@ describe.each([HAC_PHONG_RONG, AM_SUONG_RONG])(
   },
 );
 
-it("Khe Gió Hú: vách ghép cụm hai, ba mảnh sát nhau so le một ô; cụm trên dưới hở ít nhất hai ô; cả hai bên đường đều có", () => {
-  const vach = xepDo(HAC_PHONG_RONG)
-    .do.filter(([t]) => t.startsWith("vach_"))
-    .map(([t, , [x, y]]) => ({ x, y, r: LOAI[t].chan[0]![1] }));
-  expect(vach.length).toBeGreaterThan(14);
-  for (const a of vach) {
-    const khac = vach.filter((b) => b !== a);
-    const ke = khac.filter((b) => Math.abs(a.x - b.x) === (a.r + b.r) / 2 && Math.abs(a.y - b.y) === 1); // prettier-ignore
-    expect(ke.length, `${a.x},${a.y}`).toBeGreaterThanOrEqual(1);
-    for (const b of khac)
-      if (Math.abs(a.x - b.x) < (a.r + b.r) / 2) expect(Math.abs(a.y - b.y)).toBeGreaterThanOrEqual(5); // prettier-ignore
+it("Khe Gió Hú: mỗi sườn là một dải liền không hở, hai bên đường đều có; quanh sườn không còn đá cuội", () => {
+  const khe = xepDo(HAC_PHONG_RONG).do.filter(([t]) => t.startsWith("khe_"));
+  const suon = Map.groupBy(khe, ([, , [x]]) => x);
+  expect([...suon.keys()].sort()).toEqual([150, 171, 184]); // đường chạy ở cột 155 tới 163
+  const g = luoiGame(HAC_PHONG_RONG);
+  for (const [x, ds] of suon) {
+    expect([ds[0]![0], ds.at(-1)![0]]).toEqual(["khe_3", "khe_1"]);
+    for (const [k, [ten, , [, y]]] of ds.entries()) {
+      if (k) expect(ds[k - 1]![2][1] - y).toBe(LOAI[ten].chan[0]![2]);
+      for (let b = -9; b < 2; b++)
+        for (let a = -6; a < 6; a++)
+          expect(g[(y + b) * 192 + x + a], `${x + a},${y + b}`).not.toBe(T.Rock);
+    }
   }
-  // đường qua khe chạy ở cột 157 tới 163
-  expect(vach.filter((v) => v.x < 158).length).toBeGreaterThanOrEqual(6);
-  expect(vach.filter((v) => v.x > 164 && v.x < 178).length).toBeGreaterThanOrEqual(6);
 });
 
 it("chừa cây: quanh chân mọi món một ô, phía trước hai ô", () => {
@@ -91,4 +95,60 @@ it("Rừng Đước Ngập: cả hàng rễ của mọi đước tổ nằm tron
   expect(duoc.length).toBe(4);
   for (const [, , [x, y]] of duoc)
     for (let a = -4; a < 4; a++) expect(g[(y - 1) * 192 + x + a], `${x},${y}`).toBe(T.Water);
+});
+
+describe.each([HAC_PHONG_RONG, AM_SUONG_RONG].map((p) => [p.id, p] as const))(
+  "%s mở rộng trong game (mục 144)",
+  (id, p) => {
+    beforeAll(() => void adoptTiledMapFiles());
+    const bc = BO_CUC.find((b) => b.map === id)!;
+
+    it("tệp của game đúng bằng bản phác đã dọn cây; ô chặn của đồ cảnh có đủ trong `walls`", () => {
+      const m = getMap(id)!;
+      expect([m.def.w, m.def.h]).toEqual(p.moi);
+      const g = luoiGame(p);
+      const [cw, ch] = p.cu;
+      const lech = [...g.keys()].filter((i) => (i % m.def.w >= cw || i >= ch * m.def.w) && g[i] !== m.tiles[i]); // prettier-ignore
+      expect(lech).toEqual([]);
+      const { do: ds, chan } = xepDo(p);
+      expect(bc.ngoai).toHaveLength(ds.length);
+      for (const [i, v] of chan.entries())
+      if (v) expect(m.circleBlocked(((i % m.def.w) + 0.5) * 32, (Math.floor(i / m.def.w) + 0.5) * 32, 4), `ô ${i}`).toBe(true); // prettier-ignore
+    });
+
+    it("không cây nào che trụ dịch chuyển; qua bộ kiểm bố cục", () => {
+      const m = getMap(id)!;
+      for (const [ten, [x, y]] of p.dichChuyen.slice(1))
+        for (let b = -1; b <= 2; b++)
+          for (let a = -2; a <= 2; a++)
+            expect(
+              m.tiles[(Math.floor(y) + b) * m.def.w + Math.floor(x) + a],
+              `${ten} ${a},${b}`,
+            ).not.toBe(T.Tree);
+      expect(kiemBoCuc(bc)).toEqual([]);
+    });
+  },
+);
+
+describe("Hắc Phong: đồ cảnh đặt đúng chỗ (mục 144)", () => {
+  beforeAll(() => void adoptTiledMapFiles());
+  const bc = BO_CUC.find((b) => b.map === "hac_phong")!;
+
+  it("bộ kiểm bắt được lau sậy lên cạn và sườn khe xuống nước", () => {
+    const lau = bc.ngoai!.find(([t]) => t === "kc_lau_say")!;
+    const vach = bc.ngoai!.find(([t]) => t === "kc_khe_3")!;
+    const sai = { ...bc, ngoai: [["kc_lau_say", vach[1], vach[2]], ["kc_khe_3", lau[1], lau[2]]] as Do[] }; // prettier-ignore
+    const loi = kiemBoCuc(sai).filter((l) => l.includes("nước"));
+    expect(loi).toEqual([
+      expect.stringContaining("không ở dưới nước"),
+      expect.stringContaining("rơi xuống nước"),
+    ]);
+    expect(kiemBoCuc(bc)).toEqual([]);
+  });
+
+  it("cửa đá: mỗi chân một bóng, lòng cửa không có bóng", () => {
+    const cua = vatKhu(bc).find((v) => v.v === "kc_cua_da")!;
+    expect(cua.bong![0] + cua.bong![2]).toBeLessThan(cua.x - 32);
+    expect(cua.bong2![0] - cua.bong2![2]).toBeGreaterThan(cua.x + 32);
+  });
 });

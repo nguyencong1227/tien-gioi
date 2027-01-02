@@ -32,7 +32,7 @@ export function oCu({ id, cu: [w, h] }: BanPhac, tep = tepGame(id)): number[] {
   return Array.from({ length: w * h }, (_, i) => data[Math.floor(i / w) * tep.width + (i % w)]! - 1); // prettier-ignore
 }
 
-/** Lưới ô cỡ mới. Ba ô viền đông và nam của phần cũ: cây, đá theo đất mới để hai phần liền nhau; nước, đường, cỏ giữ tới sát viền. */
+/** Lưới ô cỡ mới. Ba ô viền đông và nam của phần cũ: cây, đá theo đất mới để hai phần liền nhau; nước, đường, cỏ giữ tới sát viền, trừ chỗ đường mới nối vào cổng. */
 export function luoi(p: BanPhac, co = oCu(p)): Uint8Array {
   const [[cw, ch], [w, h]] = [p.cu, p.moi];
   const g = new Uint8Array(w * h);
@@ -42,7 +42,9 @@ export function luoi(p: BanPhac, co = oCu(p)): Uint8Array {
       const sau = x < cw - 3 && y < ch - 3;
       const vien = x === cw - 1 || y === ch - 1;
       const giu = t !== undefined && (sau || (!vien && t !== T.Tree && t !== T.Rock));
-      g[y * w + x] = giu ? t : p.o(x, y);
+      const moi = giu && sau ? t : p.o(x, y);
+      // đường mới chạy xuyên viền để nối liền vào chân cổng
+      g[y * w + x] = giu && (moi !== T.Dirt || t === T.Water) ? t : moi;
     }
   return g;
 }
@@ -52,9 +54,9 @@ export const buocTuTram = ({ moi: [w, h], tram }: BanPhac, g: Uint8Array) =>
   loangO(w, h, tram, (x, y) => x < 0 || y < 0 || x >= w || y >= h || BLOCKING.has(g[y * w + x]!)); // prettier-ignore
 
 /** Tệp Tiled cỡ mới: chỉ thay kích thước và lớp `logic`; `map:build` sinh lại các lớp hình. */
-export function tepBanDo(p: BanPhac, tep = tepGame(p.id)): TiledMap {
+export function tepBanDo(p: BanPhac, tep = tepGame(p.id), g = luoi(p, oCu(p, tep))): TiledMap {
   const [width, height] = p.moi;
-  const data = Array.from(luoi(p, oCu(p, tep)), (t) => t + 1);
+  const data = Array.from(g, (t) => t + 1);
   const vat = tep.layers.filter((l) => l.type === "objectgroup");
   return { ...tep, width, height, layers: [{ ...tep.layers[0]!, width, height, data }, ...vat] } as TiledMap; // prettier-ignore
 }

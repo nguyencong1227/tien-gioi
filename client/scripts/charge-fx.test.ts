@@ -32,7 +32,7 @@ import { HE_LAO, toLao } from "./vat-the/dong-goi-don-quai.mjs";
 import { LAO_HO, thanLao, xepLaoHo } from "./vat-the/lao-ho-loai.mjs";
 import { LAO_MANH, LAO_THAP, MAU_DON, xepLao } from "./vat-the/don-quai-2.mjs";
 
-const HO = ["ho", "cao", "man", "gau", "hat"] as const;
+const HO = ["ho", "cao", "man", "gau", "hat", "giao", "quy", "binh"] as const;
 describe("đường lao: khớp bản vẽ và máy chủ", () => {
   it("bảng mảnh, bậc Thấp, quãng lao và chỗ đặt từng mảnh giống hệt `xepLao`", () => {
     expect(CHARGE_MAX).toBe(CHARGE_LEN);
@@ -123,22 +123,27 @@ it("loài có hình lao: đúng quái THƯỜNG mà máy chủ cho lao, mỗi lo
   }
   // cả họ cùng kiểu: loài dùng chung tờ đòn gần với hổ, hồ, mãng mà biết lao thì phải có hình lao
   for (const [sheet, style] of [
-    ["vq-08", "ho"],
-    ["vq-13", "cao"],
-    ["vq-14", "man"],
-    ["vq-12", "gau"],
-    ["vq-10", "hat"],
+    ["vq-08", ["ho"]],
+    ["vq-13", ["cao"]],
+    ["vq-14", ["man"]],
+    ["vq-12", ["gau"]],
+    ["vq-10", ["hat"]],
+    ["vq-16", ["giao", "quy"]],
+    ["vq-18", ["binh"]],
   ] as const)
     // prettier-ignore
-    expect([...CHARGE_STYLES[style].kinds].sort()).toEqual(
+    expect(style.flatMap((s) => [...CHARGE_STYLES[s].kinds]).sort()).toEqual(
       lao.map((m) => m.id).filter((k) => MELEE_SHEETS[sheet]!.kinds.includes(k)).sort(), // prettier-ignore
     );
   expect(CHARGE_STYLES.soi.elements).toEqual(HE_LAO);
   for (const h of HO) {
     expect(CHARGE_STYLES[h].elements).toEqual(LAO_HO[h].cac_he);
     const mau = Object.entries(LAO_HO[h].manh as Record<string, any>).filter(([, m]) => m.mau);
-    expect([...CHARGE_STYLES[h].tinted].sort()).toEqual(mau.map(([id]) => id).sort());
+    expect([...CHARGE_STYLES[h].tinted].sort()).toEqual([...mau.map(([id]) => id), ...((LAO_HO[h] as { muon?: string[] }).muon ?? [])].sort()); // prettier-ignore
   }
+  // mảnh mượn: cùng tờ với họ chủ và cùng thứ tự hệ, không thì lấy nhầm hàng màu
+  expect(CHARGE_STYLES.quy.sheets.nuoc).toBe(CHARGE_STYLES.man.sheets.nuoc);
+  expect(CHARGE_STYLES.quy.elements).toEqual(CHARGE_STYLES.man.elements);
   expect([chargeStyle("constructor"), chargeStyle(undefined), chargeMain("tho")]).toEqual([undefined, undefined, null]); // prettier-ignore
   expect(CHARGE_REACH).toBe(CHARGE_WIDTH / 2 + PLAYER_RADIUS);
   const tap = (MAU_DON as Record<string, any>)["VQ-09"].phan[1];
@@ -331,6 +336,110 @@ describe("ChargeLayer", () => {
       l.update(200);
       expect(hien()).toContain("lao:mo");
       expect(hien()).not.toContain("lao:troi");
+    }
+  });
+
+  it("giao cưỡi sóng: ngọn sóng đi trước thân và soi gương khi lao sang trái; bậc Thấp còn sóng và băng, bỏ gai", () => {
+    for (const phai of [true, false]) {
+      const { l, made, st, hien } = gia();
+      l.play("han_giao_au", chargePath(0, 0, phai ? 280 : -280, 0, phai ? 0 : Math.PI)!, GHOST, 0);
+      l.update(90);
+      const o = made.filter((x) => x.Visible[0]);
+      const song = o.find((x) => x.Texture[0] === "lao:song")!;
+      expect([song.FlipX[0], song.Rotation[0], song.Scale[1]]).toEqual([!phai, 0, 1]);
+      const than = o.filter((x) => x.Texture[0] === "soi").map((x) => Math.abs(x.Position[0]));
+      expect(Math.abs(song.Position[0])).toBeGreaterThan(Math.max(...than));
+      l.update(200);
+      expect(hien()).toContain("lao:gai");
+      st.low = true;
+      l.update(210);
+      expect(new Set(hien().filter((t) => t !== "soi"))).toEqual(new Set(["lao:song", "lao:bang"]));
+    }
+  });
+
+  it("quy xoay mai: vòng nước chạy từ đầu tới cuối đường, dừng ở cuối đường; nước chỉ bắn sau lưng; bậc Thấp còn vòng nước", () => {
+    const { l, made, st, hien } = gia();
+    l.play("boi_son_quy", NGANG, null, 0);
+    const cho: number[] = [];
+    for (const ms of [0, 40, 80, 130, 300]) {
+      l.update(ms);
+      const x = (id: string) => made.filter((o) => o.Visible[0] && o.Texture[0] === id).map((o) => o.Position[0]); // prettier-ignore
+      expect(x("lao:xoay").length).toBe(1);
+      cho.push(x("lao:xoay")[0]);
+      for (const n of x("lao:nuoc")) expect(n).toBeLessThan(cho.at(-1)!);
+    }
+    expect(cho).toEqual([...cho].sort((a, b) => a - b));
+    expect([cho[0]! < 40, cho.at(-1)]).toEqual([true, 280]);
+    st.low = true;
+    l.update(310);
+    expect(hien()).toEqual(["lao:xoay"]);
+  });
+
+  it("vòng nước và ngọn sóng bám chỗ con quái ĐANG HIỆN, không chạy trước nó; quái bị gỡ thì theo đầu sóng; mảnh in trên đất không đổi", () => {
+    for (const [kind, id, truoc] of [
+      ["boi_son_quy", "xoay", 0],
+      ["han_giao_au", "song", 14],
+      ["am_binh", "giao", 18],
+    ] as const)
+      for (const goc of [0, Math.PI, Math.PI / 2]) {
+        const [c, s] = [Math.cos(goc), Math.sin(goc)];
+        const body = { x: 0, y: 0, active: true };
+        const { l, made } = gia();
+        l.play(kind, { x: 0, y: 0, angle: goc, len: 280 }, null, 0, body);
+        const cho = (t: string) => made.filter((o) => o.Visible[0] && o.Texture[0] === t).map((o) => o.Position[0] * c + o.Position[1] * s); // prettier-ignore
+        const bu = Math.abs(s) * (id === "song" ? 6 : id === "xoay" ? 3 : 0); // độ lệch dọc màn hình của mảnh
+        for (const d of [-30, 0, 60, 140, 275]) {
+          [body.x, body.y] = [d * c, d * s];
+          l.update(100);
+          expect(Math.abs(cho(`lao:${id}`)[0]! - Math.max(0, Math.min(280, d + truoc))), `${id} ${goc} ${d}`).toBeLessThanOrEqual(bu + 1e-6); // prettier-ignore
+        }
+        const dat = { xoay: "lao:nuoc", song: "lao:bang", giao: "lao:tia" }[id];
+        const truocKhi = cho(dat);
+        expect(truocKhi.length).toBeGreaterThan(0);
+        [body.x, body.y] = [0, 0];
+        l.update(100);
+        expect(cho(dat)).toEqual(truocKhi);
+        body.active = false;
+        l.update(100);
+        expect(cho(`lao:${id}`)[0]).toBeGreaterThan(150);
+      }
+  });
+
+  it("lao ngang: băng nằm DƯỚI thân quái, sóng và vòng nước nằm TRÊN, không mảnh nào trùng độ sâu với thân", () => {
+    for (const [kind, id, tren] of [
+      ["han_giao_au", "bang", false],
+      ["han_giao_au", "song", true],
+      ["boi_son_quy", "xoay", true],
+    ] as const) {
+      const { l, made } = gia();
+      l.play(kind, NGANG, null, 0);
+      l.update(150);
+      const d = made.filter((o) => o.Visible[0] && o.Texture[0] === `lao:${id}`).map((o) => o.Depth[0]); // prettier-ignore
+      expect(d.length, id).toBeGreaterThan(0);
+      for (const x of d) expect(tren ? x > NGANG.y : x < NGANG.y, `${id} ${x}`).toBe(true);
+    }
+  });
+
+  it("binh tướng kéo đao: mũi khí đi trước thân và dừng ở cuối đường, rãnh nối liền từ đầu tới cuối, tia lửa soi gương khi lao sang trái; bậc Thấp bỏ tia", () => {
+    for (const phai of [true, false]) {
+      const { l, made, st, hien } = gia();
+      l.play("am_binh", chargePath(0, 0, phai ? 280 : -280, 0, phai ? 0 : Math.PI)!, GHOST, 0);
+      const x = (id: string) => made.filter((o) => o.Visible[0] && o.Texture[0] === id).map((o) => Math.abs(o.Position[0])); // prettier-ignore
+      l.update(90);
+      expect(x("lao:giao").length).toBe(1);
+      expect(x("lao:giao")[0]).toBeGreaterThan(Math.max(...x("soi")));
+      const tia = made.find((o) => o.Visible[0] && o.Texture[0] === "lao:tia")!;
+      expect([tia.FlipX[0], tia.Rotation[0]]).toEqual([!phai, 0]);
+      l.update(240);
+      expect(x("lao:giao")).toEqual([280]);
+      const ranh = made.filter((o) => o.Visible[0] && o.Texture[0] === "lao:cay");
+      const dai = ranh[0]!.Scale[0] * 45;
+      expect(ranh.length * dai).toBeCloseTo(280);
+      ranh.forEach((o, i) => expect(Math.abs(o.Position[0])).toBeCloseTo(i * dai));
+      for (const o of ranh) expect(o.Depth[0]).toBeLessThan(0); // rãnh luôn dưới thân
+      st.low = true;
+      l.update(245);
+      expect(new Set(hien().filter((t) => t !== "soi"))).toEqual(new Set(["lao:giao", "lao:cay"]));
     }
   });
 

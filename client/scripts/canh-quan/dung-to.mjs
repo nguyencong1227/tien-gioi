@@ -6,7 +6,7 @@
  * `client/scripts/art/dung-tileset-world.py` (`with_canh_quan`) nối tờ này DƯỚI `tileset_world.png` của gói bản đồ (cùng một texture); người ghi `scenery.json`
  * cộng thêm chiều cao ảnh gốc (`TILESET_CAO`) vào `y`.
  *
- *   node client/scripts/canh-quan/dung-to.mjs           # ghi mọi bản đồ trong TO_BAN_DO
+ *   node client/scripts/canh-quan/dung-to.mjs           # ghi mọi bản đồ trong TO_BAN_DO và TO_CHO
  *   node client/scripts/canh-quan/dung-to.mjs --check   # không ghi: đỏ (mã 1) nếu tệp trên đĩa lệch bản vẽ lại
  */
 import { Buffer } from "node:buffer";
@@ -36,6 +36,11 @@ export const TO_BAN_DO = [
   "bi_canh_linh_hu",
   "han_giao_linh",
 ];
+/**
+ * Vùng người dùng ĐÃ DUYỆT hình nhưng bản đồ chưa có trong `shared/` nên chưa có gói: tờ ghi sẵn để người nối bản đồ dùng ngay.
+ * Nối bản đồ thì chuyển id lên `TO_BAN_DO` (kèm `CANH_QUAN_TU_LAM`) và chuyển md khỏi `docs/canh-quan-cho/`.
+ */
+export const TO_CHO = ["me_hat_hoang"];
 /** Chiều cao `tileset_world.png` trước khi nối tờ (28 hàng ô 16 px đùn mép: 28 x 18) và trần ảnh sau khi nối (THIET_KE_CANH_DA_DANG mục 6.2). */
 export const TILESET_CAO = 504;
 export const ANH_CAO_TOI_DA = 1008;
@@ -118,7 +123,7 @@ export function toCua(mapId, docsDir) {
 
 export function run({ check = false, dir = TO_DIR } = {}) {
   const drift = [];
-  for (const id of TO_BAN_DO) {
+  for (const id of [...TO_BAN_DO, ...TO_CHO]) {
     const t = toCua(id);
     for (const [ten, want] of [
       [`to-${id}.png`, t.png],

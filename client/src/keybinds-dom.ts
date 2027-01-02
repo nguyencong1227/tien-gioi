@@ -36,6 +36,7 @@ export const HUD_KEYS: readonly HudKey[] = [
     keycap: "kbd",
   })),
   { id: "sk-med", action: "skill.meditate", name: "Đả tọa hồi phục", keycap: "kbd" },
+  { id: "sk-fly", action: "skill.fly", name: "Ngự kiếm hoặc đáp xuống", keycap: "kbd" },
   { id: "sk-break", action: "skill.breakthrough", name: "Đột phá cảnh giới", keycap: "kbd" },
   { id: "btn-target", action: "target.next", name: "Khoá hoặc chuyển mục tiêu", keycap: "kbd" },
   { id: "quick-1", action: "quick.1", name: "Đan dược ô 1", keycap: "qkey" },
