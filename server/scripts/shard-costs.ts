@@ -40,7 +40,6 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:chan-duong": 65,
   "e2e:look": 120, // ƯỚC ban đầu (2 tab Chrome + 3 login + ca 1/ca 3); cập nhật bằng trung vị CI >=5 lượt khi nối nightly
   "e2e:doc-duoc": 82, // 18/12 trung vị 4 lượt nightly XANH: 64 -> 82 (81,7 s)
-  "e2e:skills-panel": 71, // đo CI trung vị 08/12 (61 -> 96; trung vị CI 95.1 s (3 lượt)); 11/12 trung vị 3 lượt 7 shard: 96 -> 71
   "e2e:dan-duong": 90, // ước (B, 02/01/2027, mục 152): ~40 s cục bộ x ~2,3 (hai khung); thay bằng trung vị CI của >= 5 lượt only=e2e:dan-duong
   "e2e:thanh-the": 80, // 02/01/2027 trung vị 5 lượt CI only=thanh-the no_retry: 74,5 / 79,2 / 80,3 / 82,7 / 99,7 s (ước cũ 90)
   "e2e:cong-phap-moi": 129, // 02/01/2027 trung vị 5 lượt CI only=cong-phap-moi no_retry: 118,1 / 119,3 / 128,9 / 130,9 / 143,7 s (ước cũ 180)
@@ -50,7 +49,6 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:menu-moi": 90, // ước (B, 02/01/2027, #3882): 35 s cục bộ x ~2,3 (5 khung, chỉ khung điện thoại có tấm); thay bằng trung vị CI của >= 5 lượt only=e2e:menu-moi
   "e2e:act-confirm": 64, // 01/01 trung vị 3 lượt 9-shard: 76 -> 64 (63,4 s)
   "e2e:giao-dien": 59,
-  "e2e:equip-six": 82, // 01/01 trung vị 3 lượt 9-shard: 97 -> 82 (82,0 s)
   "e2e:tap-hold": 104, // đo CI trung vị 08/12 (50 -> 104; trung vị CI 103.5 s (3 lượt))
   "e2e:craft-ui": 61, // 01/01 trung vị 3 lượt 9-shard: 47 -> 61 (60,4 s)
   "e2e:chieu": 57, // 09/12 trung vị 5 lượt: 46 -> 57
