@@ -276,6 +276,7 @@ import {
   syncReducedMotionDom,
   shouldShowNewbieGuide,
   markNewbieGuideDismissed,
+  hasOpenNativeDialog,
 } from "./a11y";
 import { $, buttonShown, fmt, onPress, readPref, writePref } from "./ui-util";
 import { showMapCard } from "./art-image";
@@ -4150,7 +4151,7 @@ export const ui = {
       this.isDialogOpen() ||
       this.isPlayerMenuOpen() ||
       this.isActConfirmOpen() ||
-      document.querySelector("dialog[open]") !== null // hộp "Gắn vào ô nào" (gan-o.ts)
+      hasOpenNativeDialog() // hộp "Gắn vào ô nào" (gan-o.ts): bộ theo dõi, KHÔNG quét DOM mỗi khung (#4027)
     );
   },
 
