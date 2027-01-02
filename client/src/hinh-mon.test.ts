@@ -71,6 +71,10 @@ describe("khung hình món đồ (.hinh-mon)", () => {
     expect(luat(".equip-slot-card").isolation).toBe("isolate");
   });
 
+  it("dòng nhận đồ có tên dài không ép nhỏ hình món", () => {
+    expect(luat(".gain-item i.hinh-mon").flex).toBe("none");
+  });
+
   it("hàng trang bị trong túi không bị ép thấp hơn chữ", () => {
     expect(luat(".char-bag-item")["flex-shrink"]).toBe("0");
   });
