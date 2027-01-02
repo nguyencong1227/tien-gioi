@@ -94,6 +94,22 @@ describe("tệp Tiled Hàn Giao Lĩnh", () => {
     expect(loi).toEqual([]);
   });
 
+  it("khối đá lớn ốp kín vách: không còn mảng đá rời 4 x 4 ô nào xếp thành lưới", () => {
+    const g = P.luoi();
+    const phu = new Set<number>();
+    for (const [, [x, y, w, h]] of xepDa(g))
+      for (let b = y; b < y + h; b++) for (let a = x; a < x + w; a++) phu.add(b * P.W + a);
+    const roi = (x: number, y: number) => g[y * P.W + x] === T.Rock && !phu.has(y * P.W + x);
+    const sot: string[] = [];
+    for (let y = 0; y + 4 <= P.H; y++)
+      for (let x = 0; x + 4 <= P.W; x++) {
+        let du = true;
+        for (let k = 0; du && k < 16; k++) du = roi(x + (k % 4), y + (k >> 2));
+        if (du) sot.push(`${x},${y}`);
+      }
+    expect(sot).toEqual([]);
+  });
+
   it("hai mảnh vách cạnh nhau không cùng dáng; đầu tường không giáp tường nào thì vẽ chỗ đứt, đầu nối tiếp thì liền", () => {
     const ds = xepDa(P.luoi());
     const o = new Map<string, (typeof ds)[number]>();
