@@ -6,6 +6,7 @@ import {
   decodeLook,
   defaultLook,
   encodeLook,
+  newLook,
   type CosmeticDef,
   type Gender,
 } from "@tien-gioi/shared";
@@ -137,7 +138,7 @@ describe("adoptLook (bảng ở màn kia vừa chọn)", () => {
 
   it("giữ GIỚI của bảng này, nhận ngoại hình (da, màu...) của bảng kia", () => {
     const other = reduceLookView(nu, { type: "set", key: "skin", value: 1 }, TABLE);
-    const adopted = adoptLook(nu, other.look, TABLE);
+    const adopted = adoptLook(nu, other.look, "nu", TABLE);
     expect(adopted.gender).toBe("nu");
     expect(adopted.look.skin).toBe(1);
   });
@@ -145,7 +146,7 @@ describe("adoptLook (bảng ở màn kia vừa chọn)", () => {
   it("làm sạch theo giới của bảng này: tóc nữ không lọt sang bảng nam, màu giữ", () => {
     let other = reduceLookView(nu, { type: "set", key: "hair", value: 3 }, TABLE); // tóc nữ 2
     other = reduceLookView(other, { type: "set", key: "skin", value: 1 }, TABLE);
-    const adopted = adoptLook(nam, other.look, TABLE);
+    const adopted = adoptLook(nam, other.look, "nu", TABLE);
     expect(adopted.gender).toBe("nam");
     expect(adopted.look.hair).toBe(defaultLook("nam", TABLE).hair);
     expect(adopted.look.skin).toBe(1);
@@ -153,14 +154,14 @@ describe("adoptLook (bảng ở màn kia vừa chọn)", () => {
 
   it("rác (null, chuỗi, mảng, số) -> giữ nguyên trạng thái, không ném; không sửa đầu vào", () => {
     for (const bad of [null, undefined, "x", 7, [], true])
-      expect(adoptLook(nu, bad, TABLE)).toBe(nu);
+      expect(adoptLook(nu, bad, "nu", TABLE)).toBe(nu);
     const before = JSON.stringify(nu);
-    adoptLook(nu, { ...nu.look, skin: 5 }, TABLE);
+    adoptLook(nu, { ...nu.look, skin: 5 }, "nu", TABLE);
     expect(JSON.stringify(nu)).toBe(before);
   });
 
   it("KHÔNG ghi bộ nhớ (bảng nguồn đã ghi): hàm thuần, không nhận bộ nhớ", () => {
-    expect(adoptLook.length).toBeLessThanOrEqual(3);
+    expect(adoptLook.length).toBeLessThanOrEqual(4);
   });
 });
 
@@ -172,6 +173,51 @@ describe("persistLookView theo giới", () => {
     expect(encodeLook(defaultLook("nu", TABLE))).not.toBe(encodeLook(defaultLook("nam", TABLE)));
     expect(persistLookView(st, nu, TABLE)).toBeUndefined();
     expect(st.getItem(PENDING_LOOK_KEY)).toBeNull();
+  });
+});
+
+describe("bộ mặc định của nhân vật tạo mới (bảng thật, #3985)", () => {
+  const goc = (g: Gender) => initialLookView(new MemStorage(), g);
+
+  it("chưa chọn gì: xem trước đúng bộ máy chủ sẽ dùng, không ghi bộ nhớ", () => {
+    for (const g of ["nam", "nu"] as const) {
+      const st = new MemStorage();
+      expect(goc(g).look).toEqual(newLook(g));
+      expect(persistLookView(st, goc(g))).toBeUndefined();
+      expect(st.data.size).toBe(0);
+    }
+  });
+
+  it("đổi giới khi chưa chọn gì: sang hẳn bộ của giới kia, hai chiều", () => {
+    const nu = reduceLookView(goc("nam"), { type: "gender", gender: "nu" });
+    expect(nu.look).toEqual(newLook("nu"));
+    expect(reduceLookView(nu, { type: "gender", gender: "nam" }).look).toEqual(newLook("nam"));
+  });
+
+  it("đã chọn thì đổi giới giữ lựa chọn", () => {
+    const v = reduceLookView(goc("nam"), { type: "set", key: "hair", value: 2 });
+    const nu = reduceLookView(v, { type: "gender", gender: "nu" });
+    expect(nu.look).toMatchObject({ hair: 2, face: newLook("nu").face }); // mặt chưa chọn thì theo giới mới
+  });
+
+  it("chỉnh màu da trước rồi mới đổi giới: da giữ, tóc + mặt theo giới mới, hai chiều", () => {
+    const v = reduceLookView(goc("nam"), { type: "set", key: "skin", value: 5 });
+    const nu = reduceLookView(v, { type: "gender", gender: "nu" });
+    expect(nu.look).toEqual({ ...newLook("nu"), skin: 5 });
+    expect(reduceLookView(nu, { type: "gender", gender: "nam" }).look).toEqual(v.look);
+  });
+
+  it("nữ chủ động chọn tóc 1 + mặt 1: được ghi để gửi đi và đọc lại nguyên vẹn", () => {
+    const st = new MemStorage();
+    let v = reduceLookView(goc("nu"), { type: "set", key: "hair", value: 1 });
+    v = reduceLookView(v, { type: "set", key: "face", value: 1 });
+    expect(persistLookView(st, v)).toBe(encodeLook(v.look));
+    expect(initialLookView(st, "nu").look).toMatchObject({ hair: 1, face: 1 });
+  });
+
+  it("bảng kia (giới khác) chưa chọn gì: bảng này về bộ của giới mình; đã chọn thì nhận lựa chọn", () => {
+    expect(adoptLook(goc("nu"), newLook("nam"), "nam").look).toEqual(newLook("nu"));
+    expect(adoptLook(goc("nu"), { ...newLook("nam"), hair: 2 }, "nam").look.hair).toBe(2);
   });
 });
 
@@ -385,14 +431,14 @@ describe("nối dây (canh mã nguồn)", () => {
   it("look-pick-ui.ts: bảng PHÁT sự kiện đồng bộ khi đổi và NHẬN sự kiện của bảng khác (bỏ qua của chính mình, không ghi bộ nhớ khi nhận)", () => {
     expect(LOOK_SYNC_EVENT).toBe("tg-look-changed");
     expect(ui).toMatch(
-      /new CustomEvent\(LOOK_SYNC_EVENT, \{ detail: \{ source: groupId, look: view\.look \} \}\)/,
+      /new CustomEvent\(LOOK_SYNC_EVENT, \{\s*detail: \{ source: groupId, gender: view\.gender, look: view\.look \},?\s*\}\)/,
     );
     const onSync = ui.slice(
       ui.indexOf("const onSync = (e: Event) => {"),
       ui.indexOf("document.addEventListener(LOOK_SYNC_EVENT, onSync)"),
     );
     expect(onSync).toContain("d.source === groupId");
-    expect(onSync).toContain("adoptLook(view, d.look)");
+    expect(onSync).toContain("adoptLook(view, d.look, sanitizeGender(d.gender))");
     expect(onSync).not.toContain("persistLookView");
     expect(ui).toContain("document.removeEventListener(LOOK_SYNC_EVENT, onSync)");
   });

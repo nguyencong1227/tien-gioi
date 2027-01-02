@@ -41,7 +41,7 @@ export function mapsSpawning(monsterId: string): string[] {
 }
 
 /** Quái (id) rơi `itemId`, theo tỉ lệ rơi giảm dần. */
-function droppers(itemId: string): string[] {
+export function droppers(itemId: string): string[] {
   const rows: [string, number][] = [];
   for (const [monId, entries] of Object.entries(DROP_TABLES)) {
     const e = entries.find((x) => x.itemId === itemId);

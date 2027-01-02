@@ -53,6 +53,16 @@ export interface BoCuc {
   readonly hienRa?: Readonly<Record<string, readonly [number, number]>>;
 }
 
+/** Lối lát cũ từ cổng phụ vào trong: cụm phiến đá 2 x 2 ô, tâm ở `tam` (ô), dày ở cổng rồi thưa dần. */
+const loiCu = (tam: readonly (readonly [number, number])[]): Cong[] =>
+  tam.map(([x, y], i) => ({
+    ten: `Lối lát cũ ${i + 1}`,
+    v: "loi_cu",
+    o: [x - 1, y - 1, 2, 2],
+    p: { n: Math.max(1, 5 - Math.floor((i * 5) / tam.length)), hat: i * 7 + Math.round(x) },
+    dat: true,
+  }));
+
 /** Nhà `rong` ô, chân ở hàng `y` (mép dưới), chặn 3 ô sâu. */
 const nha = (
   ten: string,
@@ -321,6 +331,15 @@ export const UY_VAN: BoCuc = {
     nha("Văn các", 73, 101, 4, { dau: "so", hat: 4 }),
     nha("Nhà dân", 78, 101, 5, { bep: 1, dan: true, hat: 2 }),
     vat("Giếng", "gieng", [70, 91, 2, 1]),
+    ...loiCu([
+      [123.5, 65],
+      [123.3, 67],
+      [123, 69],
+      [122, 71],
+      [121.5, 73.2],
+      [121.3, 75.6],
+      [120.8, 78.2],
+    ]),
   ],
   do: [
     ["den_long", 60.4, 88.4],
@@ -456,6 +475,15 @@ export const LANG_HOANG: BoCuc = {
     trai("Soái phủ", 72, 93, 7, {}, "phu"),
     trai("Lều lính", 51, 101, 4, { hat: 5, mau: "lam" }, "leu"),
     trai("Lò rèn", 74, 100, 5, { hat: 9 }),
+    ...loiCu([
+      [122, 43.6],
+      [120, 43.4],
+      [118, 43.8],
+      [116, 44.6],
+      [113.8, 45.2],
+      [111.4, 45.2],
+      [108.8, 45.8],
+    ]),
   ],
   do: [
     ["den_long", 61.4, 92.8],
@@ -960,6 +988,15 @@ export const HAN_VAN: BoCuc = {
     trai("Quán trọ", 69, 105, 5, { hat: 2 }),
     trai("Nhà củi", 52, 113, 4, { hat: 5 }),
     trai("Chuồng ngựa", 72, 112, 5, { hat: 8 }),
+    ...loiCu([
+      [7, 43.8],
+      [8.8, 45],
+      [10.6, 46.4],
+      [12.6, 47.3],
+      [14.8, 47.6],
+      [17.2, 47.4],
+      [19.8, 47.6],
+    ]),
   ],
   do: [
     ["den_long", 62.4, 109.4],
@@ -1129,6 +1166,15 @@ export const HAC_PHONG: BoCuc = {
     trai("Điện trại", 53, 80, 6, {}, "dien_trai"),
     trai("Nhà ván", 68, 78, 4, { hat: 2 }),
     trai("Lều da", 73, 78, 4, { hat: 3 }, "leu_da"),
+    ...loiCu([
+      [123.5, 36],
+      [123.4, 34],
+      [123.5, 32],
+      [124, 30],
+      [124.3, 27.8],
+      [124.2, 25.4],
+      [123.6, 22.8],
+    ]),
   ],
   do: [
     ["den_long", 61.2, 79],

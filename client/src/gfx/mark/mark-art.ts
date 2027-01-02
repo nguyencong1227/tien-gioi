@@ -45,8 +45,6 @@ export const HALO_ART: readonly MarkArt[] = (
   ms: 120,
 }));
 
-/** Chân dấu so với gốc NPC: ngay trên dòng tên (chữ 12 px ở -42). */
-export const QUEST_MARK_Y = -49;
 /** Tâm vành quầng so với gốc món đồ. */
 export const HALO_Y = 4;
 

@@ -163,6 +163,9 @@ export interface SkillRow {
 
 export interface SkillsPanelModel {
   rows: SkillRow[];
+  /** Cảnh giới và bậc lúc dựng (mục gập "Chưa học" của bảng kiểu mới đánh dấu chiêu đủ điều kiện học ngay) */
+  realm: number;
+  tier: number;
   /** "3 chiêu đã học" */
   count: string;
   /** Câu hiện khi chưa học chiêu nào, không thì null */
@@ -385,6 +388,8 @@ export function buildSkillsPanel(skills: SkillTracker, me: SlotMe): SkillsPanelM
   }
   return {
     rows,
+    realm: me.realm,
+    tier: me.tier,
     count: `${rows.length} chiêu đã học`,
     empty:
       rows.length === 0 ? "Chưa học chiêu nào. Đọc kinh quyển trong Túi đồ để học chiêu." : null,

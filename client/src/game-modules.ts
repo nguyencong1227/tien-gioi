@@ -129,21 +129,12 @@ export function schedulePrefetch(prefetch: () => void, env: PrefetchEnv): boolea
   return true;
 }
 
-/**
- * Hẹn tải sẵn gói trò chơi, rồi chạy `then` ĐÚNG MỘT lần khi gói đã về hoặc tải lỗi: chỗ cho các tải nền kém gấp hơn (ảnh xem trước ở màn đăng nhập), để chúng không giành băng thông với gói
- * trò chơi (#3165). "Tiết kiệm dữ liệu" thì không có lượt tải sẵn nào để chờ: chạy `then` ngay.
- */
-export function prefetchThen(load: () => Promise<unknown>, then: () => void, env: PrefetchEnv) {
-  const scheduled = schedulePrefetch(() => void load().then(then, then), env);
-  if (!scheduled) then();
-}
-
-export function prefetchGameModulesWhenIdle(then: () => void): void {
+export function prefetchGameModulesWhenIdle(): void {
   const g = globalThis as {
     navigator?: { connection?: { saveData?: boolean } };
     requestIdleCallback?: PrefetchEnv["requestIdleCallback"];
   };
-  prefetchThen(loadGameModules, then, {
+  schedulePrefetch(() => void loadGameModules().catch(() => {}), {
     saveData: g.navigator?.connection?.saveData === true,
     requestIdleCallback: g.requestIdleCallback?.bind(globalThis),
     setTimeout: (cb, ms) => setTimeout(cb, ms),

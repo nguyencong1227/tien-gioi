@@ -3,8 +3,8 @@
 import {
   COSMETICS,
   decodeLook,
-  defaultLook,
   encodeLook,
+  newLook,
   type CosmeticDef,
   type Gender,
   type Look,
@@ -30,7 +30,7 @@ export interface LookPickView {
   look: Look;
 }
 
-/** Tên sự kiện `document` mà một bảng phát khi người chơi đổi lựa chọn, để bảng ở màn kia cập nhật theo (`detail`: `{ source: groupId, look }`). */
+/** Tên sự kiện `document` mà một bảng phát khi người chơi đổi lựa chọn, để bảng ở màn kia cập nhật theo (`detail`: `{ source: groupId, gender, look }`). */
 export const LOOK_SYNC_EVENT = "tg-look-changed";
 
 export type LookPickAction =
@@ -54,11 +54,29 @@ export function initialLookView(
   const pending = readPendingLook(storage, gender, table);
   return {
     gender,
-    look: pending ? decodeLook(pending, gender, table) : defaultLook(gender, table),
+    look: pending ? decodeLook(pending, gender, table) : newLook(gender, table),
   };
 }
 
-/** Áp một thao tác lên trạng thái, trả trạng thái MỚI (không sửa đầu vào). Đổi giới: giữ ô còn hợp lệ (màu...), ô không còn hợp giới về bộ khởi đầu của giới mới. */
+/**
+ * Ngoại hình `look` của giới `from` chuyển sang giới `to`: tóc / mặt nào còn bằng mặc định của `from` thì sang mặc định của `to` (xét TỪNG ô: chỉnh màu da trước rồi mới đổi giới vẫn ra hình của
+ * giới mới); ô khác giữ nếu còn hợp lệ.
+ */
+function lookForGender(
+  look: unknown,
+  from: Gender,
+  to: Gender,
+  table: readonly CosmeticDef[],
+): Look {
+  const l = normalizeCreateLook(look, from, table);
+  const cu = newLook(from, table);
+  const moi = newLook(to, table);
+  const doi = { ...l };
+  for (const k of ["hair", "face"] as const) if (l[k] === cu[k]) doi[k] = moi[k];
+  return normalizeCreateLook(doi, to, table);
+}
+
+/** Áp một thao tác lên trạng thái, trả trạng thái MỚI (không sửa đầu vào). Đổi giới: giữ ô còn hợp lệ (màu...), ô không còn hợp giới về bộ mặc định của giới mới; tóc / mặt chưa chọn thì theo giới mới. */
 export function reduceLookView(
   view: LookPickView,
   action: LookPickAction,
@@ -71,21 +89,22 @@ export function reduceLookView(
     };
   return {
     gender: action.gender,
-    look: normalizeCreateLook(view.look, action.gender, table),
+    look: lookForGender(view.look, view.gender, action.gender, table),
   };
 }
 
 /**
- * Nhận ngoại hình do bảng Ở MÀN KHÁC vừa chọn (cùng `tg.pendingLook`): giữ giới của bảng này, làm sạch lại theo giới đó (ô không hợp giới về bộ khởi đầu). KHÔNG ghi bộ nhớ (bảng nguồn đã ghi),
+ * Nhận ngoại hình do bảng Ở MÀN KHÁC vừa chọn (cùng `tg.pendingLook`): giữ giới của bảng này, làm sạch lại theo giới đó (ô không hợp giới về bộ mặc định); `from` là giới của bảng kia, tóc / mặt bảng kia chưa chọn thì bảng này cũng lấy mặc định của giới mình. KHÔNG ghi bộ nhớ (bảng nguồn đã ghi),
  * nên người chơi thấy trên màn đang mở đúng cái sẽ gửi đi. Rác (không phải đối tượng ngoại hình) thì giữ nguyên.
  */
 export function adoptLook(
   view: LookPickView,
   look: unknown,
+  from: Gender = view.gender,
   table: readonly CosmeticDef[] = COSMETICS,
 ): LookPickView {
   if (look === null || typeof look !== "object" || Array.isArray(look)) return view;
-  return { gender: view.gender, look: normalizeCreateLook(look, view.gender, table) };
+  return { gender: view.gender, look: lookForGender(look, from, view.gender, table) };
 }
 
 /**
@@ -97,7 +116,7 @@ export function persistLookView(
   view: LookPickView,
   table: readonly CosmeticDef[] = COSMETICS,
 ): string | undefined {
-  const def = encodeLook(defaultLook(view.gender, table));
+  const def = encodeLook(newLook(view.gender, table));
   if (encodeLook(view.look) === def) {
     clearPendingLook(storage);
     return undefined;
