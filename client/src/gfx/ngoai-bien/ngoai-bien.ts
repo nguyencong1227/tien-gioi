@@ -15,10 +15,14 @@ export const OUT_DEPTH = -7;
 export const MIST_DEPTH = -6;
 /** Nhuộm cây, đá ngoài biên: bớt sáng, ngả lam cho đỡ sặc sỡ (mục 150.1). */
 export const OUT_TINT = 0x7c8692;
+/** Xỉn dần từ 0 ở ngay biên tới hết mức sau chừng này px: đá vắt qua biên không bị cắt đôi sáng / tối. */
+const FADE = 2 * TILE;
 /** Cây dưới mép nam chỉ được thò vào trong bản đồ chừng này px, kẻo che người đứng sát mép. */
 const PEEK = 20;
 const KEY = "ngoai-bien-suong";
 const G = 64;
+/** Bề ngang tờ sương: góc, hai cột đệm, dải cạnh tám cột. */
+const RONG = G + 10;
 
 /** Độ đậm của sương ở cách biên `t` (0 = ngay mép, 1 = hết dải). */
 export const mistAt = (t: number): number => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - (1 - t) ** 2.8);
@@ -27,6 +31,13 @@ export const mistAt = (t: number): number => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - (1 -
 export function mistColor(fog: number, k = 0.62): number {
   const dark = 0x1c2028;
   const ch = (s: number) => Math.round(((fog >> s) & 255) * (1 - k) + ((dark >> s) & 255) * k);
+  return (ch(16) << 16) | (ch(8) << 8) | ch(0);
+}
+
+/** Màu nhuộm của vật có tâm cách biên `d` px. */
+export function outTint(d: number): number {
+  const k = Math.min(1, Math.max(0, d / FADE));
+  const ch = (s: number) => Math.round(255 - (255 - ((OUT_TINT >> s) & 255)) * k);
   return (ch(16) << 16) | (ch(8) << 8) | ch(0);
 }
 
@@ -77,20 +88,21 @@ export interface OutSource {
 
 function mistTexture(scene: Phaser.Scene): void {
   if (scene.textures.exists(KEY)) return;
-  const t = scene.textures.createCanvas(KEY, G * 2 + 2, G)!;
+  const t = scene.textures.createCanvas(KEY, RONG, G)!;
   const c = t.getContext();
-  const im = c.createImageData(G * 2 + 2, G);
+  const im = c.createImageData(RONG, G);
   for (let y = 0; y < G; y++)
-    for (let x = 0; x < G * 2 + 2; x++) {
-      // trái: góc (cách theo hai chiều); phải: dải hai cột cho cạnh
-      const d = x < G * 2 ? Math.hypot(x >= G ? 0 : x + 0.5, y + 0.5) / G : (y + 0.5) / G;
-      const i = (y * (G * 2 + 2) + x) * 4;
+    for (let x = 0; x < RONG; x++) {
+      // trái: góc (cách theo hai chiều), dư hai cột; phải: dải cho cạnh, mọi cột như nhau
+      const d = Math.hypot(x < G + 2 ? x + 0.5 : 0, y + 0.5) / G;
+      const i = (y * RONG + x) * 4;
       im.data[i] = im.data[i + 1] = im.data[i + 2] = 255;
       im.data[i + 3] = Math.round(mistAt(d) * 255);
     }
   c.putImageData(im, 0, 0);
   t.add("goc", 0, 0, 0, G, G);
-  t.add("canh", 0, G, 0, G, G);
+  // chừa hai cột mỗi bên: khung này bị kéo giãn cả trăm lần, lọc tuyến tính lấy nhầm cột của góc là hai đầu cạnh đậm lên
+  t.add("canh", 0, G + 4, 0, 4, G);
   t.refresh();
 }
 
@@ -179,6 +191,7 @@ export class NgoaiBien {
   private fill(o: OutCell, src: OutSource): void {
     const { w, h } = this.map.def;
     const { worldW: W, worldH: H } = this.map;
+    const xa = (x: number, y: number) => Math.hypot(Math.max(0, -x, x - W), Math.max(0, -y, y - H));
     // ô soi từ vành đá chặn biên: bỏ, kẻo hàng đá chạy thẳng ra ngoài ở góc bản đồ
     const ring = o.mx === 0 || o.my === 0 || o.mx === w - 1 || o.my === h - 1;
     for (const [layer, lift] of [
@@ -200,7 +213,7 @@ export class NgoaiBien {
         .setOrigin(0, 0)
         .setDisplaySize(TILE, TILE)
         .setFlipX(t.flipX !== o.flip)
-        .setTint(lift ? OUT_TINT : 0xffffff) // nền giữ nguyên màu: liền với nền trong bản đồ, chỉ tối dần theo sương
+        .setTint(lift ? outTint(xa((o.x + 0.5) * TILE, (o.y + 0.5) * TILE)) : 0xffffff) // nền giữ nguyên màu: liền với nền trong bản đồ, chỉ tối dần theo sương
         .setDepth(OUT_DEPTH - 0.2 + lift * 0.1);
     }
     for (const t of this.byCell.get(o.my * w + o.mx) ?? []) {
@@ -213,6 +226,7 @@ export class NgoaiBien {
         .setOrigin(o.flip ? 1 - t.originX : t.originX, t.originY)
         .setScale(t.scaleX, t.scaleY)
         .setFlipX(t.flipX !== o.flip)
+        .setTint(outTint(xa(x, y - TILE / 2)))
         .setDepth(OUT_DEPTH + (y + FAR) / (H + FAR * 2) / 2);
     }
   }
@@ -220,7 +234,7 @@ export class NgoaiBien {
   private take(key: string, frame: string, x: number, y: number): Img {
     const im = (this.pool[this.used] ??= this.scene.add.image(0, 0, key, frame));
     this.used++;
-    return im.setTexture(key, frame).setPosition(x, y).setTint(OUT_TINT).setVisible(true);
+    return im.setTexture(key, frame).setPosition(x, y).setVisible(true);
   }
 
   destroy(): void {

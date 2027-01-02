@@ -343,6 +343,26 @@ function liem(m, x, y, R, g, mo_, d, a = 1, det = 1) {
   );
 }
 
+/** HU-132: hai đường chém ngang rừng dao gió (khung 3..5). */
+function chemNgang(m, k) {
+  const [cx, cy] = [82, 112];
+  if (k >= 3 && k <= 5)
+    for (const [i, [y, g0]] of [
+      [-22, 0.1],
+      [-40, -0.12],
+      [-58, 0.06],
+    ].entries()) {
+      if ((i + k) % 3 === 0) continue;
+      const w = 62;
+      net(
+        m,
+        cong([cx - w, cy + y + g0 * 60], [cx, cy + y - 9], [cx + w, cy + y - g0 * 60]),
+        (t) => 1.7 * sin(PI * t) + 0.2,
+        [[0.4, 0xffffff, 255], [0, G.sang, 170]], // prettier-ignore
+      );
+    }
+  return m;
+}
 /** HU-132 Phong Lâm Phục (khung 0 chờ): vòng trận gió xoáy chìm trong đất; dẫm phải thì RỪNG DAO GIÓ trong suốt mọc quanh, thân cong như trúc, lá là lưỡi dao, cả rừng nghiêng quét rồi tan. */
 function phongLamPhuc(k) {
   const m = new Man(164, 152);
@@ -391,22 +411,7 @@ function phongLamPhuc(k) {
     net(m, song, () => 0.75, [[0, G.toi, 210]], mo); // prettier-ignore
     net(m, luoi, (t) => 1.6 * sin(PI * (0.06 + 0.8 * t)) + 0.2, [[0.45, G.trang, 255], [0, G.sang, 210]], mo); // prettier-ignore
   }
-  // đường chém ngang rừng
-  if (k >= 3 && k <= 5)
-    for (const [i, [y, g0]] of [
-      [-22, 0.1],
-      [-40, -0.12],
-      [-58, 0.06],
-    ].entries()) {
-      if ((i + k) % 3 === 0) continue;
-      const w = 62;
-      net(
-        m,
-        cong([cx - w, cy + y + g0 * 60], [cx, cy + y - 9], [cx + w, cy + y - g0 * 60]),
-        (t) => 1.7 * sin(PI * t) + 0.2,
-        [[0.4, 0xffffff, 255], [0, G.sang, 170]], // prettier-ignore
-      );
-    }
+  chemNgang(m, k);
   // vụn gió + vài vệt đỏ: chiêu gây chảy máu
   if (k >= 2)
     for (let i = 0; i < 20; i++) {
@@ -579,12 +584,53 @@ function phongHuyenHao(k) {
   return m;
 }
 
+/**
+ * Bản U của ba chiêu Phong (QUYET_DINH_M3 mục 153.2): cùng nét vẽ với bản T, tăng tương phản để nổi trên cỏ. Sắc gió tách hai đầu (sáng gần trắng, tối lam thẫm),
+ * rồi kẻ viền mực lam 1 điểm quanh mọi nét sáng. Nền phủ rộng và màu máu, vảy giáp giữ nguyên.
+ */
+function noiNen(m, tru = null) {
+  /** Nét của lớp `tru` chỉ được làm sáng, không kẻ viền. */
+  const boQua = (j) => tru !== null && tru.data[j * 4 + 3] > 0;
+  const { w, h, data: d } = m;
+  const nhat = (i) => (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 255;
+  /** Sắc gió: lục trội hơn cả đỏ (máu) lẫn lam (vảy giáp). */
+  const gio = (i) => d[i + 1] >= d[i] + 4 && d[i + 1] >= d[i + 2];
+  const ro = new Uint8Array(w * h);
+  for (let j = 0, i = 0; j < w * h; j++, i += 4) {
+    if (d[i + 3] < 100 || !gio(i)) continue;
+    const L = nhat(i);
+    if (d[i + 3] >= 150 && L > 0.5 && !boQua(j)) ro[j] = 1;
+    const [c, n] = L > 0.78 ? [0xffffff, 0.5] : L > 0.5 ? [0x9cffdc, 0.6] : [0x08343c, 0.55];
+    for (let k = 0; k < 3; k++) d[i + k] += (((c >> (16 - 8 * k)) & 255) - d[i + k]) * n;
+    d[i + 3] = min(255, d[i + 3] * 1.2);
+  }
+  const co = (x, y) => x >= 0 && y >= 0 && x < w && y < h && ro[y * w + x];
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      if (ro[y * w + x] || boQua(y * w + x) || (d[i + 3] >= 150 && (nhat(i) < 0.3 || !gio(i))))
+        continue;
+      const canh = co(x - 1, y) || co(x + 1, y) || co(x, y - 1) || co(x, y + 1);
+      const cheo = co(x - 1, y - 1) || co(x + 1, y - 1) || co(x - 1, y + 1) || co(x + 1, y + 1);
+      if (canh || cheo) m.phu(x, y, 0x062830, canh ? 235 : 120);
+    }
+  return m;
+}
+/** Phương án U: như bản T, qua `noiNen`. */
+const banU = (ve, tru = () => null) => ({
+  ten: "viền đậm, nổi trên cỏ",
+  ngay: "2027-01-02",
+  ve: (k) => noiNen(ve(k), tru(k)),
+  chu_thich:
+    "Cùng thiết kế với bản T: nét gió sáng hơn, viền lam thẫm quanh từng nét để nổi trên nền cỏ",
+});
+
 const NGAY = "2027-01-02";
 export const HU_SAU_CHIEU = {
   "HU-129": muc(164, 152, [82, 104], hanThiToaMach, "Hàn Thi Tỏa Mạch (Băng, zone)", ", khung 2-5 lặp: bàn tay xác in dưới băng, kinh mạch sáng chạy ra năm ngón, hàn khí bị hút vào lòng tay; tay cứng đờ nhô ở rìa", { pha: { lap: [2, 5] }, ngay: NGAY }), // prettier-ignore
   "HU-130": muc(160, 104, [108, 52], bangTienVu, "Băng Tiễn Vũ (Băng, bolt)", ", 4 khung bay + 5 khung trúng: nắm mảnh băng dáng đầu tên lao so le; trúng thì bung khóm tinh thể rồi vỡ thành mưa vụn", { so_khung: 9, pha: { bay: [0, 3], trung: [4, 8] }, ngay: NGAY }), // prettier-ignore
   "HU-131": muc(160, 152, [80, 108], hanTiemPhuc, "Hàn Tiêm Phục (Băng, trap)", ": ụ tuyết phủ tro lấm tấm đầu kim; dẫm phải thì kim băng bật thẳng lên từng vòng, tro tung, băng nở từ trong ra", { pha: { lap: [0, 0] }, ngay: NGAY }), // prettier-ignore
-  "HU-132": muc(164, 152, [82, 112], phongLamPhuc, "Phong Lâm Phục (Phong, trap)", ": vòng trận xoáy chìm dưới đất; dẫm phải thì rừng dao gió trong suốt mọc quanh như trúc, nghiêng quét rồi tan", { pha: { lap: [0, 0] }, ngay: NGAY }), // prettier-ignore
-  "HU-133": muc(160, 112, [108, 56], cuongPhongVu, "Cuồng Phong Vũ (Phong, bolt)", ", 4 khung bay + 5 khung trúng: chuỗi lưỡi liềm gió xoay quanh trục; trúng thì năm nhát chém chéo, vảy giáp bị xé văng", { so_khung: 9, pha: { bay: [0, 3], trung: [4, 8] }, ngay: NGAY }), // prettier-ignore
-  "HU-134": muc(128, 124, [64, 96], phongHuyenHao, "Phong Huyền Hào (Phong, aura)", ", khung 2-5 lặp: sáu lưỡi gió đuổi nhau quanh eo, ba lưỡi nhỏ quay ngược trên vai, vòng bụi dưới chân; giữa trống", { pha: { lap: [2, 5] }, ngay: NGAY }), // prettier-ignore
+  "HU-132": muc(164, 152, [82, 112], phongLamPhuc, "Phong Lâm Phục (Phong, trap)", ": vòng trận xoáy chìm dưới đất; dẫm phải thì rừng dao gió trong suốt mọc quanh như trúc, nghiêng quét rồi tan", { pha: { lap: [0, 0] }, ngay: NGAY, u: banU(phongLamPhuc, (k) => chemNgang(new Man(164, 152), k)) }), // prettier-ignore
+  "HU-133": muc(160, 112, [108, 56], cuongPhongVu, "Cuồng Phong Vũ (Phong, bolt)", ", 4 khung bay + 5 khung trúng: chuỗi lưỡi liềm gió xoay quanh trục; trúng thì năm nhát chém chéo, vảy giáp bị xé văng", { so_khung: 9, pha: { bay: [0, 3], trung: [4, 8] }, ngay: NGAY, u: banU(cuongPhongVu) }), // prettier-ignore
+  "HU-134": muc(128, 124, [64, 96], phongHuyenHao, "Phong Huyền Hào (Phong, aura)", ", khung 2-5 lặp: sáu lưỡi gió đuổi nhau quanh eo, ba lưỡi nhỏ quay ngược trên vai, vòng bụi dưới chân; giữa trống", { pha: { lap: [2, 5] }, ngay: NGAY, u: banU(phongHuyenHao) }), // prettier-ignore
 };
