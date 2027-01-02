@@ -35,7 +35,9 @@ const must = (cond: boolean, msg: string) => {
   if (!cond) throw new Error(msg);
 };
 /** Lệch đoán trước lớn nhất chấp nhận khi đang bay (px). Hằng riêng của ca kiểm. */
-const MAX_CORR_PX = 40;
+const MAX_CORR_PX = 12; // bản đúng đo 0; client đoán bằng tốc độ / va chạm đi bộ đo ~39
+/** Hình của mình không được giật lùi quá mức này khi bay thẳng (px). */
+const MAX_BACK_PX = 4;
 
 const KEY_5 = { key: "5", code: "Digit5", vk: 53 };
 const KEY_D = { key: "d", code: "KeyD", vk: 68 };
@@ -189,8 +191,16 @@ async function main() {
     await until(async () => Math.abs((await pred()) - shore.x) < 2, "client tới bờ nước");
     ok("nút hiện; đã đứng ở bờ nước");
 
+    const holding = () => ev(`window.__scene.flight.holding(performance.now())`);
     await press(T, KEY_5);
-    await until(() => ev(`window.__scene.flight.holding(performance.now())`), "nhận tin vận kiếm");
+    await until(holding, "nhận tin vận kiếm");
+    await press(T, KEY_5);
+    await until(async () => !(await holding()), "bấm lại thì huỷ vận");
+    await sleep(1300);
+    must(!p.fly, "đã huỷ mà vẫn cất cánh");
+    ok("bấm lại lúc đang vận thì huỷ");
+    await press(T, KEY_5);
+    await until(holding, "nhận tin vận kiếm lần hai");
     const x0 = p.x;
     const pred0 = await pred();
     await key(T, KEY_D, "rawKeyDown");
@@ -208,12 +218,14 @@ async function main() {
     out("\n--- 3. Bay qua nước ---");
     // mỗi khung: giữ độ lệch đoán trước lớn nhất
     await ev(
-      `(() => { const s = window.__scene; window.__corr = 0; const f = () => { window.__corr = Math.max(window.__corr, Math.hypot(s.corrX, s.corrY)); window.__corrRaf = requestAnimationFrame(f); }; f(); })(); 1`,
+      `(() => { const s = window.__scene; window.__corr = 0; window.__back = 0; let last; const f = () => { window.__corr = Math.max(window.__corr, Math.hypot(s.corrX, s.corrY)); const x = s.players.get(s.sid).root.x; if (last !== undefined) window.__back = Math.max(window.__back, last - x); last = x; window.__corrRaf = requestAnimationFrame(f); }; f(); })(); 1`,
     );
     calm();
     await key(T, KEY_D, "rawKeyDown");
     await until(() => p.x > shore.water + TILE, "bay ra giữa nước");
     await key(T, KEY_D, "keyUp");
+    const back = (await ev(`window.__back`)) as number;
+    must(back < MAX_BACK_PX, `hình giật lùi ${back.toFixed(1)} px khi bay thẳng`);
     await sleep(500);
     must(p.x > shore.water + TILE / 2, `máy chủ không ở trên nước (x=${p.x})`);
     const drift = Math.abs((await pred()) - p.x);
@@ -242,8 +254,14 @@ async function main() {
     await key(T, KEY_A, "rawKeyDown");
     await until(() => p.x < x1 - TILE / 2, "đi bộ lại sau khi đáp");
     await key(T, KEY_A, "keyUp");
+    await key(T, KEY_D, "rawKeyDown");
+    await sleep(2500);
+    await key(T, KEY_D, "keyUp");
+    await sleep(300);
+    must(p.x < shore.water, `đáp rồi mà vẫn đi xuống nước (x=${p.x})`);
+    must(Math.abs((await pred()) - p.x) < 2, "đoán trước lệch sau khi đáp");
     must(T.errors.length === 0, `lỗi console: ${JSON.stringify(T.errors)}`);
-    ok("đáp rồi đi bộ lại, không lỗi console");
+    ok("đáp rồi đi bộ lại, nước lại chặn, không lỗi console");
     out("\n=== E2E NGỰ KIẾM ĐẠT ===");
   } catch (err) {
     failed = true;
