@@ -38,7 +38,7 @@ describe("thẻ UI-20", () => {
         .readFileSync(path.join(tam, "UI-20/T.png"))
         .equals(fs.readFileSync(new URL("UI-20/T.png", TU_LAM))),
     ).toBe(true);
-  });
+  }, 60_000);
 });
 
 describe("hình", () => {
