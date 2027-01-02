@@ -1,10 +1,10 @@
 // Ảnh xem trước ở nút Nam / Nữ (#3985): phải là nhân vật đang dùng trong game, không phải thân cũ, và hai nút nhìn ra hai người. Hành vi trong trang thật: e2e:tai-khoan.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { COSMETICS, defaultLook, GENDERS } from "@tien-gioi/shared";
+import { defaultLook, GENDERS, newLook } from "@tien-gioi/shared";
 // @ts-expect-error mô-đun .mjs của kịch bản không có tệp khai báo kiểu
 import { decodePNG } from "../scripts/avatar/surface.mjs";
-import { dungGioiTinh, GIOI_TINH_PNG, TIEU_BIEU } from "../scripts/gioi-tinh/gen-gioi-tinh";
+import { dungGioiTinh, GIOI_TINH_PNG } from "../scripts/gioi-tinh/gen-gioi-tinh";
 import { genderPickHtml } from "./gender-pick";
 
 const css = readFileSync(new URL("./style.css", import.meta.url), "utf8");
@@ -41,19 +41,16 @@ describe("tờ gioi-tinh.png", () => {
   });
 });
 
-describe("ngoại hình tiêu biểu", () => {
-  it("chỉ dùng món khởi đầu: người mới chọn được đúng hình thấy ở nút", () => {
-    for (const g of GENDERS)
-      for (const [slot, code] of Object.entries(TIEU_BIEU[g])) {
-        const c = COSMETICS.find((x) => x.slot === slot && x.code === code);
-        expect(c?.source.kind, `${g}: ${slot} ${code}`).toBe("start");
-      }
+describe("ngoại hình ở nút", () => {
+  it("là hình nhân vật tạo mới nhận được (`newLook`), không phải mặc định của hồ sơ cũ", () => {
+    const png = readFileSync(GIOI_TINH_PNG);
+    expect(png.equals(dungGioiTinh(newLook))).toBe(true);
+    expect(png.equals(dungGioiTinh(defaultLook))).toBe(false);
   });
 
-  it("nam và nữ khác tóc và khác mặt (khởi đầu của hai giới trùng nhau thì hai nút như một hình)", () => {
-    const ma = (g: "nam" | "nu") => ({ ...defaultLook(g), ...TIEU_BIEU[g] });
-    expect(ma("nu").hair).not.toBe(ma("nam").hair);
-    expect(ma("nu").face).not.toBe(ma("nam").face);
+  it("nam và nữ khác tóc và khác mặt (trùng nhau thì hai nút như một hình)", () => {
+    expect(newLook("nu").hair).not.toBe(newLook("nam").hair);
+    expect(newLook("nu").face).not.toBe(newLook("nam").face);
   });
 });
 
