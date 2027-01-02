@@ -68,6 +68,14 @@ const FRAME_BY_GRADE: readonly string[] = [
   `<rect x="2" y="2" width="20" height="20" rx="4.4" fill="none" stroke-width="2.2" /><rect x="4.4" y="4.4" width="15.2" height="15.2" rx="2.4" fill="none" stroke-width="0.9" /><g fill="${GRADE_GOLD}" fill-opacity="1" stroke="none"><circle cx="3.4" cy="3.4" r="1.5" /><circle cx="20.6" cy="3.4" r="1.5" /><circle cx="3.4" cy="20.6" r="1.5" /><circle cx="20.6" cy="20.6" r="1.5" /></g>`,
 ];
 
+/** Cùng bốn CẤU TRÚC khung ấy nhưng áp sát mép: nét không cắt ngang hình riêng của chiêu (`hinhRieng`). */
+const FRAME_SAT_MEP: readonly string[] = [
+  '<rect x="0.7" y="0.7" width="22.6" height="22.6" rx="4.6" fill="none" stroke-width="1" />',
+  '<rect x="1.3" y="1.3" width="21.4" height="21.4" rx="4.4" fill="none" stroke-width="2.4" />',
+  '<rect x="0.6" y="0.6" width="22.8" height="22.8" rx="4.6" fill="none" stroke-width="1" /><rect x="2.7" y="2.7" width="18.6" height="18.6" rx="2.8" fill="none" stroke-width="0.9" />',
+  `<rect x="1.1" y="1.1" width="21.8" height="21.8" rx="4.4" fill="none" stroke-width="2" /><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="2.4" fill="none" stroke-width="0.8" /><g fill="${GRADE_GOLD}" fill-opacity="1" stroke="none"><circle cx="2.4" cy="2.4" r="1.7" /><circle cx="21.6" cy="2.4" r="1.7" /><circle cx="2.4" cy="21.6" r="1.7" /><circle cx="21.6" cy="21.6" r="1.7" /></g>`,
+];
+
 /** Dữ liệu chiêu đủ để vẽ: `shape` / `element` như cũ, thêm `style` / `grade` / `rarity` (thiếu thì `shared/` suy). */
 export interface SkillIconDef {
   /** Id chiêu: có thì dùng hình riêng của chiêu (nếu tờ đã có), thiếu hay lạ thì vẽ theo phong cách. */
@@ -82,20 +90,21 @@ export interface SkillIconDef {
 /** Vị trí từng chiêu trong tờ; `Map` nên id độc ("constructor") không khớp gì. */
 const O_CHIEU: ReadonlyMap<unknown, number> = new Map(TO.id.map((id, i) => [id, i]));
 
-/** Vùng đặt hình riêng trong khung 24 x 24: sát mép trong của nét khung ngoài. */
-const HINH = { dau: 2, canh: 20 } as const;
+/** Vùng đặt hình riêng trong khung 24 x 24: lọt trong nét khung trong cùng của mọi phẩm. */
+const HINH = { dau: 3, canh: 18 } as const;
 
 /**
- * Nền màu hệ + ô của chiêu. Chỉ ghép SỐ và băm của tệp chỉ mục, không ghép id. Cỡ của `<svg>` trong đặt bằng `style` vì CSS `.ico svg { width }` đè được thuộc tính.
+ * Nền màu hệ + ô của chiêu. Chỉ ghép SỐ và băm của tệp chỉ mục, không ghép id. Cỡ của `<svg>` trong ghi CẢ thuộc tính (Chrome không đọc cỡ CSS
+ * của `<svg>` lồng, thiếu thì thành 100 %) LẪN `style` (trình duyệt có đọc thì `.ico svg { width }` đè mất thuộc tính).
  */
 function hinhRieng(o: number, mau: string): string {
   const { dau, canh } = HINH;
   const x = (o % TO.cot) * TO.o;
   const y = Math.floor(o / TO.cot) * TO.o;
-  const nen = `x="${dau}" y="${dau}" width="${canh}" height="${canh}" rx="3.6" stroke="none"`;
+  const nen = `x="1" y="1" width="22" height="22" rx="4" stroke="none"`;
   return (
     `<rect ${nen} fill="#15120e" fill-opacity="1" /><rect ${nen} fill="${mau}" fill-opacity="0.28" />` +
-    `<svg x="${dau}" y="${dau}" style="width:${canh}px;height:${canh}px" viewBox="${x} ${y} ${TO.o} ${TO.o}">` +
+    `<svg x="${dau}" y="${dau}" width="${canh}" height="${canh}" style="width:${canh}px;height:${canh}px" viewBox="${x} ${y} ${TO.o} ${TO.o}">` +
     `<image href="/assets/bieu-tuong/chieu.png?v=${TO.v}" width="${TO.cot * TO.o}" height="${Math.ceil(TO.id.length / TO.cot) * TO.o}" /></svg>`
   );
 }
@@ -116,7 +125,7 @@ export function skillIconSvg(def: SkillIconDef): string {
   // hình riêng nằm DƯỚI khung để nét phẩm luôn đọc được
   return (
     `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="${c}" fill-opacity="0.35" stroke="${c}" stroke-width="1.6">` +
-    `${o === undefined ? FRAME_BY_GRADE[grade] + hinh : hinh + FRAME_BY_GRADE[grade]}</svg>`
+    `${o === undefined ? FRAME_BY_GRADE[grade] + hinh : hinh + FRAME_SAT_MEP[grade]}</svg>`
   );
 }
 

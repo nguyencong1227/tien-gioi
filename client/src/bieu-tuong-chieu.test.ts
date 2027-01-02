@@ -87,6 +87,8 @@ describe("skillIconSvg với chiêu có hình riêng", () => {
     expect(s).toContain(`viewBox="${1 * TO.o} ${1 * TO.o} ${TO.o} ${TO.o}"`);
     expect(s).toContain(`href="/assets/bieu-tuong/chieu.png?v=${TO.v}"`);
     expect(s).not.toContain(STYLE_PATH.kiem);
+    // `<svg>` lồng phải có cỡ ở CẢ thuộc tính lẫn style: thiếu thuộc tính thì Chrome vẽ 100 %, hình tràn khỏi khung
+    expect(s).toMatch(/<svg x="3" y="3" width="18" height="18" style="width:18px;height:18px"/);
     expect(existsSync(tep("../public/assets/bieu-tuong/chieu.png"))).toBe(true);
     expect(new Set(TO.id.map((id) => ve(id))).size).toBe(TO.id.length);
   });
