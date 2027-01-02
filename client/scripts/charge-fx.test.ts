@@ -130,6 +130,8 @@ it("loài có hình lao: đúng quái THƯỜNG mà máy chủ cho lao, mỗi lo
     const mau = Object.entries(LAO_HO[h].manh as Record<string, any>).filter(([, m]) => m.mau);
     expect([...CHARGE_STYLES[h].tinted].sort()).toEqual([...mau.map(([id]) => id), ...((LAO_HO[h] as { muon?: string[] }).muon ?? [])].sort()); // prettier-ignore
   }
+  // rắn sừng chui cát như hạt nhưng không có ngòi bọ cạp, hạt thì vẫn có
+  expect([chargePart("sa_giac_xa", "duoi"), chargePart("sa_giac_xa", "mo")?.sheet, chargePart("sa_hat", "duoi")?.sheet]).toEqual([null, "lao-hat-mo", "lao-hat-duoi"]); // prettier-ignore
   // vượn mượn nguyên tờ một màu của gấu và bụi của sói
   expect(CHARGE_STYLES.vuon.sheets.nen).toBe(CHARGE_STYLES.gau.sheets.nen);
   expect(CHARGE_STYLES.gau.tinted).not.toContain("nen");

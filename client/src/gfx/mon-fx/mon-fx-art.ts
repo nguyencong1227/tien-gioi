@@ -41,8 +41,13 @@ const HO_DAN: readonly (readonly [string, readonly string[], Pha, Pha, number[]?
   ["09", ["thanh_lan_xa"], [52, 22, 41, 11, 55, 8], [52, 34, 26, 21, 70, 9]],
   // Hồ bắn hỏa: cầu lửa ba đuôi cáo
   ["10", ["huyen_ho"], [58, 34, 44, 17, 55, 8], [52, 57, 25, 36, 60, 8], [0, 2, 5, 6]],
-  // Từ đây là chín họ #3807. Phun độc: bong bóng nọc
-  ["14", ["doc_thiem doc_tuoc"], [50, 24, 38, 12, 55, 8], [51, 44, 26, 30, 65, 9]],
+  // Từ đây là chín họ #3807. Phun độc: bong bóng nọc (bốn loài Mê Hạt Hoang dùng chung tới khi có đạn riêng DQ-11..13)
+  [
+    "14",
+    ["doc_thiem doc_tuoc doc_giac_trung quy_dien_chu xuong_rong_tinh hu_cot_thuu"],
+    [50, 24, 38, 12, 55, 8],
+    [51, 44, 26, 30, 65, 9],
+  ],
   // Phi vũ: chùm lông dao
   ["15", ["phong_nha liet_khong_ung"], [49, 32, 40, 17, 50, 8], [58, 47, 30, 33, 65, 9]],
   // Huyết pháp: bàn tay máu (hỏa, âm)
@@ -184,10 +189,18 @@ export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
   // Rắn đớp
   "vq-14": {
     reach: 39,
-    elements: ["none", "moc", "thuy"],
+    elements: ["none", "moc", "thuy", "tho"],
     art: { w: 44, h: 44, ax: 4, ay: 22, count: 8, ms: 45, still: 2 },
     low: [1, 2, 4, 6],
-    kinds: ["ran_con", "thanh_lan_mang", "xa_tram", "bich_lan_xa", "xa_ma_mang", "kim_lan_mang"],
+    kinds: [
+      "ran_con",
+      "thanh_lan_mang",
+      "xa_tram",
+      "bich_lan_xa",
+      "xa_ma_mang",
+      "kim_lan_mang",
+      "sa_giac_xa",
+    ],
   },
   // Sói cắn giật
   "vq-15": {
@@ -353,9 +366,9 @@ const elementOf = (kind: string): string => MONSTER_BY_ID[kind]?.element ?? "non
 export function chargePart(kind: string | undefined, id: PieceId, low = false): MonFxPart | null {
   const style = chargeStyle(kind);
   if (!style || (low && HIGH_ONLY.includes(id))) return null;
-  const { sheets, tinted, elements } = CHARGE_STYLES[style];
+  const { sheets, tinted, elements, bo } = CHARGE_STYLES[style];
   const sheet = sheets[id];
-  if (!sheet) return null;
+  if (!sheet || bo?.[kind!] === id) return null;
   const { w, h, count } = CHARGE_PIECES[id];
   const part = { key: `mf:${sheet}`, sheet, w, h, from: 0, count, total: count };
   if (!tinted.includes(id)) return part;
