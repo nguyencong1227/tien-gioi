@@ -29,7 +29,9 @@ describe("nối dây (canh mã nguồn)", () => {
     );
     expect(src("./ui.ts")).toMatch(/currentThanThuc = parseThanThucSyncMsg\(raw\) \?\? /);
     // bảng Đạo thể kiểu mới tự đổ Thần thức / Đạo tâm (`lifeSections` gọi `thanThucLines`)
-    expect(src("./panels/dao-the-moi.ts")).toMatch(/lifeSections\(deps!\.life\(\), deps!\.thanThuc\(\), deps!\.realm\(\)\)/);
+    expect(src("./panels/dao-the-moi.ts")).toMatch(
+      /lifeSections\(deps!\.life\(\), deps!\.thanThuc\(\), deps!\.realm\(\)\)/,
+    );
     expect(src("./dao-the-model.ts")).toMatch(/thuc: thanThucLines\(thanThuc, realm\)/);
   });
 });
