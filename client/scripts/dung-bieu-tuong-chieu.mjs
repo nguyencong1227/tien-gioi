@@ -112,16 +112,48 @@ export function veO(anh, w, h, k, dung) {
 const TOI = 62;
 const VIEN_SANG = 0xc9bfe6;
 
-/** Hình quá tối (chiêu hệ Ám...) được thêm viền sáng 1 px NẰM DƯỚI hình; hình khác giữ nguyên. */
-export function vienSang(o) {
+/** Màu hệ, như `ELEMENT_COLOR` của `client/src/skill-bar.ts` (test canh): nền của ô do `skill-icon.ts` vẽ từ màu này. */
+export const MAU_HE = {
+  kim: 0xe0c25a,
+  moc: 0x5fbf6a,
+  thuy: 0x4a90e2,
+  hoa: 0xe8573a,
+  tho: 0xb8885a,
+  bang: 0x8fd8f0,
+  phong: 0x9fe3c2,
+  loi: 0xc58cf2,
+  am: 0x8a6fb0,
+  none: 0xb9b3a6,
+};
+const sang = (r, g, b) => r * 0.299 + g * 0.587 + b * 0.114;
+const sangHex = (m) => sang((m >> 16) & 255, (m >> 8) & 255, m & 255);
+/** Độ sáng nền ô: 28 % màu hệ trên nền #15120e. */
+const nenHe = (he) => 0.28 * sangHex(MAU_HE[he] ?? MAU_HE.none) + 0.72 * sangHex(0x15120e);
+/** Điểm lệch sáng với nền quá ngần này thì mắt tách được; dưới `RO_MIN` phần ô như vậy thì coi là chìm. */
+const LECH = 40;
+const RO_MIN = 0.065;
+
+/** Phần của ô (0..1) đọc được trên nền màu hệ `he`. */
+export function phanRo(o, he) {
+  const nen = nenHe(he);
+  let n = 0;
+  for (let i = 0; i < o.data.length; i += 4) {
+    const p = o.data[i + 3] / 255;
+    if (Math.abs(sang(o.data[i], o.data[i + 1], o.data[i + 2]) - nen) * p > LECH) n++;
+  }
+  return n / (o.w * o.h);
+}
+
+/** Hình quá tối (chiêu hệ Ám...) hoặc chìm vào nền màu hệ `he` được thêm viền sáng 1 px NẰM DƯỚI hình; hình khác giữ nguyên. */
+export function vienSang(o, he = "none") {
   let tong = 0;
   let het = 0;
   for (let i = 0; i < o.data.length; i += 4) {
     const p = o.data[i + 3];
-    tong += (o.data[i] * 0.299 + o.data[i + 1] * 0.587 + o.data[i + 2] * 0.114) * p;
+    tong += sang(o.data[i], o.data[i + 1], o.data[i + 2]) * p;
     het += p;
   }
-  if (!het || tong / het >= TOI) return o;
+  if (!het || (tong / het >= TOI && phanRo(o, he) >= RO_MIN)) return o;
   const ra = new Surface(o.w, o.h);
   for (let y = 0; y < o.h; y++)
     for (let x = 0; x < o.w; x++) {
@@ -215,7 +247,7 @@ export function dung(nguon = NGUON) {
     const e = sheets[ten];
     const anh = decodePNG(fs.readFileSync(path.join(nguon, `${ten}.png`)));
     const k = khungDucNhat(anh, e.w, e.h, e.frames);
-    const o = vienSang(veO(anh, e.w, e.h, k, e.dung === true));
+    const o = vienSang(veO(anh, e.w, e.h, k, e.dung === true), e.element);
     const [ox, oy] = [(i % COT) * O, Math.floor(i / COT) * O];
     for (let y = 0; y < O; y++)
       to.data.set(o.data.subarray(y * O * 4, (y + 1) * O * 4), ((oy + y) * to.w + ox) * 4);
