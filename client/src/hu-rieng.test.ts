@@ -2634,15 +2634,16 @@ describe("HU-129 bản U: bàn tay quắp như vuốt (góp ý M ở #3888)", ()
   });
 
   it("không ngón nào giơ thẳng một mình: bốn ngón của tay sau bên trái cao gần bằng nhau (T thì hai ngón vọt lên)", () => {
-    // tay thứ ba (góc -0,95): cột 42..66, tìm hàng cao nhất của từng cụm cột
+    // tay thứ ba (góc -0,95): đỉnh ngón ở từng cột quanh tay, bỏ cột chỉ có mặt băng (từ hàng 55)
     const dinh = (d: Uint8ClampedArray) =>
-      Array.from({ length: 15 }, (_, i) => {
-        for (let y = 20; y < 70; y++) if (dacO(d, 50 + i, y)) return y;
-        return 70;
-      });
+      Array.from({ length: 30 }, (_, i) => {
+        for (let y = 15; y < 55; y++) if (dacO(d, 46 + i, y)) return y;
+        return -1;
+      }).filter((y) => y >= 0);
     const lech = (d: Uint8ClampedArray) => Math.max(...dinh(d)) - Math.min(...dinh(d));
     for (let k = 2; k <= 5; k++) {
-      expect(lech(v.u.ve(k).data), `khung ${k}`).toBeLessThanOrEqual(8);
+      expect(lech(v.u.ve(k).data), `khung ${k}`).toBeLessThanOrEqual(7);
+      expect(dinh(v.u.ve(k).data).length).toBeGreaterThanOrEqual(15);
       expect(lech(v.ve(k).data), `khung ${k}: T`).toBeGreaterThan(8);
     }
   });
