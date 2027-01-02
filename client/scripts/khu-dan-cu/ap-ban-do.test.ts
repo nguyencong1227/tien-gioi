@@ -58,7 +58,7 @@ describe("đưa bố cục khu dân cư vào bản đồ (#3175)", () => {
 
   it("bố cục chỉ có hình: mọi ô nhà, tường, trụ cổng đều chặn trong tệp bản đồ; trục đường và cửa thì thông", () => {
     const ds = (BO_CUC as readonly BoCuc[]).filter((bc) => bc.chiHinh);
-    expect(ds.map((bc) => bc.map)).toEqual(["han_giao_linh"]);
+    expect(ds.map((bc) => bc.map)).toEqual(["han_giao_linh", "me_hat_hoang"]);
     for (const bc of ds) {
       const m = getMap(bc.map)!;
       const lech: string[] = [];

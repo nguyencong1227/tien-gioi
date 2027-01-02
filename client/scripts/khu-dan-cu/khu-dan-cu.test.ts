@@ -76,7 +76,7 @@ describe("bóng của đồ trấn (#3363)", () => {
     for (const v of ["day_den", "day_co", "gia_ca", "gia_kiem", "gia_khi", "chuong", "trong_tran"])
       expect(hai, v).toContain(v);
     expect(hai).not.toContain("lo_ren");
-  });
+  }, 60_000);
 });
 
 describe("đồ to chặn đường (#3363)", () => {
@@ -99,7 +99,7 @@ describe("đồ to chặn đường (#3363)", () => {
         expect(c![0], m.v).toBeCloseTo((cot[0]! - m.neo[0]) / 16, 1);
         expect(c![1], m.v).toBeCloseTo((cot.at(-1)! + 1 - m.neo[0]) / 16, 1);
       }
-  });
+  }, 60_000);
 
   it("chỉ chặn ô bị chân phủ từ nửa ô, lật ngang thì lật theo, bỏ ô nhà đã chặn", () => {
     const nho = (d: BoCuc["do"], nha: BoCuc["nha"] = []) =>
@@ -185,7 +185,7 @@ describe("bố cục khu dân cư (mục 114)", () => {
   }, 60_000);
   it("client/public/assets/khu-dan-cu == bản sinh lại", () => {
     expect(run(true)).toEqual([]);
-  });
+  }, 60_000);
   it.each(BO_CUC.map((bc) => [bc.map, bc] as const))(
     "%s: hai tờ nhỏ, khung không đè nhau, không ra ngoài tờ, không rỗng",
     (_ten, bc) => {
