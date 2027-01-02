@@ -5,11 +5,11 @@
  * điện thoại ngang hai cột (nhân vật + ô bên trái, chỉ số + túi bên phải). Đích chạm >= 48 px; "tốt hơn" luôn có CHỮ ("▲ Tốt hơn"), không chỉ màu.
  */
 
-/* Phần cũ của bảng (danh sách ô, bảng chỉ số, túi) nhường chỗ; giữ hộp Thọ nguyên / Thần thức (bảng cũ vẫn đổ chữ vào) và nút Ngoại trang */
+/* Phần cũ của bảng (danh sách ô, bảng chỉ số, Thọ nguyên / Thần thức, túi) nhường chỗ; giữ nút Ngoại trang */
 html.menu-moi
   #char-modal.dt-moi
   > .char-body
-  > :is(#char-equip-slots, #char-stats, .char-bag-section) {
+  > :is(#char-equip-slots, #char-stats, #char-life, #char-thuc-hai, .char-bag-section) {
   display: none;
 }
 html.menu-moi #char-modal.dt-moi > .char-body {
@@ -419,4 +419,32 @@ html.menu-moi[data-form="phone"][data-orient="landscape"]
 }
 html.menu-moi[data-form="phone"][data-orient="landscape"] #char-modal.dt-moi #char-subtitle {
   display: none;
+}
+
+/* ---- Thọ nguyên + Thần thức / Đạo tâm ---- */
+html.menu-moi .dtm-life {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(201, 162, 74, 0.35);
+  background: rgba(30, 24, 14, 0.6);
+}
+html.menu-moi .dtm-life[hidden] {
+  display: none;
+}
+html.menu-moi .dtm-life-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+html.menu-moi .dtm-life-line {
+  margin: 0;
+}
+/* dòng cuối mỗi nhóm là ghi chú luật: nhạt hơn, nhỏ hơn */
+html.menu-moi .dtm-life-group .dtm-life-line:last-child {
+  opacity: 0.75;
+  font-size: var(--fs-12, 12px);
 }

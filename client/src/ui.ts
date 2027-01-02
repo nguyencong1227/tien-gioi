@@ -1849,6 +1849,8 @@ const daoTheDeps: DaoTheDeps = {
   applyItemVisual,
   // hình nhân vật ở chunk `ui-panels` (đã có `LookPreview` của Ngoại trang): KHÔNG đặt `import()` ở cảnh, Rollup sẽ tách chunk chung (+2,4 KB tổng JS)
   mountFigure: (host) => uiPanelsLoader.load().then((m) => m.figure.mount(host)),
+  life: () => currentLife,
+  thanThuc: () => currentThanThuc,
 };
 const daoTheMoiRunner = createPanelRunner(menuMoiDaoThe, (m) => m.daoTheMoi.init(daoTheDeps));
 // Túi đồ kiểu mới (`?menu=moi`): CÙNG chunk `menu-moi-dao-the` (hai bảng dùng chung `equip-better`), chỉ gắn thêm dấu ▲ + lọc + sắp xếp lên lưới ô có sẵn; cờ tắt thì KHÔNG bao giờ nạp
@@ -1872,8 +1874,9 @@ const menuMoiSheetRunner = createPanelRunner(menuMoiDaoThe, (m) =>
 function renderCharModal() {
   const onFail = () =>
     showToastLine({ text: "Chưa tải được bảng Nhân vật, hãy thử lại.", tone: "bad" }, 4000);
+  // kiểu mới tự đổ cả Thọ nguyên / Thần thức; bảng CŨ chỉ chạy khi cờ tắt (không nạp `ui-panels` chỉ để vẽ phần đã ẩn)
   if (menuMoiOn()) daoTheMoiRunner.run((m) => m.daoTheMoi.render(), { onFail });
-  charRunner.run((m) => m.char.render(), { onFail });
+  else charRunner.run((m) => m.char.render(), { onFail });
 }
 
 // ---------- Giao diện Cửa hàng Lão Dược Sư (#100) ----------

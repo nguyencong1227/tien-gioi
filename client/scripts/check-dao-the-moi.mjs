@@ -147,7 +147,7 @@ try {
         detailActs: detail ? [...detail.querySelectorAll('.dtm-act')].map((b) => ({ text: b.textContent, h: r(b).h })) : [],
         detailText: detail && !detail.hidden ? detail.textContent : '', name: root.querySelector('.dtm-name').textContent,
         bar: bar ? r(bar) : null, vh: innerHeight, vw: innerWidth, ow: document.documentElement.scrollWidth, mw: modal.scrollWidth, mc: modal.clientWidth,
-        canvases: document.querySelectorAll('.dtm-figure canvas').length };
+        canvases: document.querySelectorAll('.dtm-figure canvas').length, life: root.querySelector('.dtm-life') ? { hidden: root.querySelector('.dtm-life').hidden, lines: [...root.querySelectorAll('.dtm-life-line')].map((p) => p.textContent), oldLifeShown: shown('#char-life'), oldThucShown: shown('#char-thuc-hai') } : null };
     })()`);
   const openWith = async (query, f) => {
     await open(query, f.w, f.h, f.mobile);
@@ -406,6 +406,36 @@ try {
       `chỉ số đổi theo máy chủ: công kích ${atkBefore} -> ${st.bars.find((b) => b.key === "atk").num}`,
     );
 
+    // Thọ nguyên + Thần thức / Đạo tâm: do CHÍNH bảng mới đổ (bảng cũ không còn chạy ở kiểu mới)
+    check(
+      st.life && st.life.hidden && st.life.lines.length === 0,
+      "chưa có tin thọ nguyên / thần thức: khung ẩn, không dòng nào",
+    );
+    await evalJs(
+      `window.__ui.onLife({ age: 321, max: 5000, stage: 0 }); window.__ui.onThanThuc({ thanThuc: 7, daoTam: 3 }); 1`,
+    );
+    await sleep(300);
+    st = await state();
+    check(
+      st.life &&
+        !st.life.hidden &&
+        st.life.lines.some((l) => /^Tuổi: 321$/.test(l)) &&
+        st.life.lines.some((l) => /^Thọ tối đa: 5\.000 tuổi$/.test(l)) &&
+        st.life.lines.some((l) => /^Thần thức: /.test(l)) &&
+        st.life.lines.some((l) => /^Đạo tâm: /.test(l)) &&
+        !st.life.oldLifeShown &&
+        !st.life.oldThucShown,
+      `có tin: bảng mới đổ ${st.life?.lines.length} dòng (tuổi, thọ tối đa, thần thức, đạo tâm), hộp cũ vẫn ẩn`,
+    );
+    await evalJs("window.__ui.onLife(null); 1");
+    await sleep(300);
+    st = await state();
+    check(
+      st.life &&
+        !st.life.lines.some((l) => /^Tuổi/.test(l)) &&
+        st.life.lines.some((l) => /^Thần thức/.test(l)),
+      "tin thọ nguyên về null (cờ tắt): bỏ nhóm tuổi, còn nhóm Thần thức",
+    );
     // đóng bảng: dừng hình nhân vật
     await evalJs("window.__ui.toggleCharModal(false); 1");
     await sleep(400);
