@@ -137,18 +137,22 @@ function hanThiToaMach(k) {
       const co = [x + nga * 15 * s, y - 15 * s];
       const da = [[0.55, 0xc4dce4, 255], [0.2, 0x84a8bc, 255], [0, 0x2c4c6c, 255]]; // prettier-ignore
       net(m, [[x, y + 1], co], (t) => (3.1 - 0.7 * t) * s, da, mo);
-      net(m, [co, [co[0] + nga * 5 * s, co[1] - 5 * s]], () => 3.9 * s, da, mo);
-      for (let j = 0; j < 4; j++) {
-        const e = (j - 1.5) * 2.5 * s;
-        const o = [co[0] + e + nga * 6 * s, co[1] - 6 * s];
-        net(
-          m,
-          cong(o, [o[0] + e * 0.9, o[1] - 7 * s], [o[0] + e * 0.5 + nga * 42 * s, o[1] - 8.5 * s]),
-          (t) => (1.75 - 0.8 * t) * s,
-          da,
-          mo,
-        );
+      net(m, [co, [co[0] + nga * 4 * s, co[1] - 4 * s]], () => 4.2 * s, da, mo);
+      // ngón dài ngắn khác nhau, mỗi tay một ngón gập; ngón cái tách thấp ở bên trong
+      const h = x < cx ? 1 : -1;
+      const gap = i % 3;
+      for (let j = 0; j < 3; j++) {
+        const o = [co[0] + (j - 1) * 3.3 * s + nga * 5 * s, co[1] - 6 * s];
+        const L = [8.5, 11.5, 9.5][j] * s;
+        const xoe = (j - 1) * 2.6 * s;
+        const ngon =
+          j === gap
+            ? cong(o, [o[0] + xoe * 0.4, o[1] - L * 0.85], [o[0] + xoe * 0.4 + h * 3.4 * s, o[1] - L * 0.3]) // prettier-ignore
+            : cong(o, [o[0] + xoe * 0.5, o[1] - L * 0.6], [o[0] + xoe + h * 1.6 * s, o[1] - L]);
+        net(m, ngon, (t) => (1.55 - 0.55 * t) * s, da, mo);
       }
+      const c0 = [co[0] + h * 3 * s, co[1] - 1.5 * s];
+      net(m, cong(c0, [c0[0] + h * 4.6 * s, c0[1] - 0.5 * s], [c0[0] + h * 5.4 * s, c0[1] - 5.5 * s]), (t) => (1.7 - 0.6 * t) * s, da, mo); // prettier-ignore
       tinhThe(m, x - 4 * s, y + 2, -PI / 2 - 0.5, 9 * s, 2.3 * s, 255 * mo);
       tinhThe(m, x + 4 * s, y + 2, -PI / 2 + 0.45, (7 + (i % 3)) * s, 2.1 * s, 255 * mo);
     }
@@ -334,7 +338,7 @@ function liem(m, x, y, R, g, mo_, d, a = 1, det = 1) {
     m,
     ds,
     (t) => d * sin(PI * t) ** 0.8 + 0.25,
-    [[0.66, G.trang, 255], [0.3, G.sang, 245], [0.1, G.giua, 225], [0, G.toi, 210]], // prettier-ignore
+    [[0.74, G.trang, 255], [0.44, G.sang, 245], [0.3, G.giua, 245], [0, G.vien, 255]], // prettier-ignore
     a,
   );
 }
@@ -428,7 +432,7 @@ function cuongPhongVu(k) {
         tx - 92 + i * 1.36,
         ty + sin(i * 0.2 - p * 2 + s) * (2 + i * 0.13),
       ]);
-      net(m, ds, (t) => 0.3 + 1.3 * t, [[0.5, G.sang, 215], [0, G.giua, 130]]); // prettier-ignore
+      net(m, ds, (t) => 0.3 + 1.3 * t, [[0.5, G.sang, 215], [0, G.toi, 190]]); // prettier-ignore
     }
     for (const [i, x, R, d] of [
       [3, -62, 8, 2.3],
