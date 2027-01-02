@@ -5,11 +5,11 @@ import { frameLayers, LOOKS } from "./compose.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { DONG_TAC } from "./dong-tac.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
-import { DANG_NGOI, NGOI_VAT, tuTheNgoi } from "./ngoi-vat.mjs";
+import { DANG_NGOI, NGOI_VAT, tuTheNgoi, YEN } from "./ngoi-vat.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { CAO_BAY, NGU_KIEM } from "./ngu-kiem.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
-import { SIZES } from "./rig.mjs";
+import { SIZES, skeleton } from "./rig.mjs";
 
 const S = SIZES.S;
 const HUONG = ["down", "right", "up", "down_right", "up_right"];
@@ -17,7 +17,8 @@ const DANG = Object.keys(DANG_NGOI);
 const DOAN = Object.keys(NGOI_VAT);
 const khung = (a: string) => Array.from({ length: NGOI_VAT[a].khung }, (_, f) => f);
 /** Khung mà người đã ngồi hẳn trên vật. */
-const ngoi = (a: string, f: number) => (a === "cat_canh" ? f >= 8 : a === "dap" ? f < 2 : true);
+const ngoi = (a: string, f: number, dang = "") =>
+  a === "cat_canh" ? f >= (dang === "cuoi" ? 9 : 8) : a === "dap" ? f < 2 : true;
 
 describe("dáng ngồi trên vật bay", () => {
   it.each(DANG)("%s: không chạm mép khung, không có kiếm; lúc ngồi thì chạm mặt vật và thấp hơn hẳn dáng đứng", (dang) => {
@@ -42,9 +43,9 @@ describe("dáng ngồi trên vật bay", () => {
                   if (!vien && (x === 0 || x === S.W - 1 || y === 0)) loi.add(`${ten} ${n} mép`);
                 }
             }
-            if (!ngoi(a, f)) continue;
+            if (!ngoi(a, f, dang)) continue;
             if (Math.abs(duoi - (S.ground - 1)) > 2) loi.add(`${ten} hở mặt vật ${duoi}`);
-            if (duoi - tren > 34) loi.add(`${ten} chưa ngồi ${duoi - tren}`);
+            if (duoi - tren > (dang === "cuoi" ? 38 : 34)) loi.add(`${ten} chưa ngồi ${duoi - tren}`);
           }
     expect([...loi]).toEqual([]);
   }); // prettier-ignore
@@ -52,7 +53,10 @@ describe("dáng ngồi trên vật bay", () => {
   it("cất cánh và đáp giữ nhịp, mốc của ngự kiếm; độ cao lên dần, xuống dần, nối liền với vòng bay", () => {
     for (const a of ["cat_canh", "dap"]) expect(NGOI_VAT[a]).toEqual(NGU_KIEM[a]);
     for (const dang of DANG) {
-      const cao = (a: string) => khung(a).map((f) => tuTheNgoi(dang, a, f, "right").doi.cao);
+      // đo mặt vật; cưỡi thì lưng thú cao hơn chân người `YEN`
+      const yen = dang === "cuoi" ? YEN : 0;
+      const cao = (a: string) =>
+        khung(a).map((f) => (tuTheNgoi(dang, a, f, "right").vatBay?.cao ?? 0) - yen);
       const [len, xuong] = [cao("cat_canh"), cao("dap")];
       for (let f = NGU_KIEM.cat_canh.dung + 1; f < len.length; f++)
         expect(len[f]).toBeGreaterThan(len[f - 1]);
@@ -72,13 +76,31 @@ describe("dáng ngồi trên vật bay", () => {
       for (const a of DOAN)
         for (const f of khung(a)) {
           const P = tuTheNgoi(dang, a, f, "down");
-          if (ngoi(a, f))
-            expect(P.vatBay, `${a} ${f}`).toEqual({ toi: 0, ben: 0, cao: P.doi.cao, to: 1 });
+          if (ngoi(a, f, dang))
+            expect(P.vatBay, `${a} ${f}`).toEqual({
+              toi: 0,
+              ben: 0,
+              cao: P.doi.cao + (dang === "cuoi" ? YEN : 0),
+              to: 1,
+            });
         }
       expect(tuTheNgoi(dang, "cat_canh", 0, "down").vatBay.tay).toBe(true);
       expect(tuTheNgoi(dang, "dap", NGOI_VAT.dap.khung - 2, "down").vatBay.tay).toBe(true);
       expect(tuTheNgoi(dang, "dap", NGOI_VAT.dap.khung - 1, "down").vatBay).toBeNull();
     }
+  });
+
+  it("cưỡi: hông ngồi đúng lưng thú ở mọi khung đã ngồi; lúc còn đứng thì chân không lún vào lưng thú", () => {
+    for (const d of HUONG)
+      for (const a of DOAN)
+        for (const f of khung(a)) {
+          const P = tuTheNgoi("cuoi", a, f, d);
+          if (ngoi(a, f, "cuoi")) {
+            const hong = S.ground - 1 - skeleton(S, "nam", d, "idle", f, P).hipC.y + P.doi.cao;
+            expect(Math.abs(hong - P.vatBay.cao), `${a} ${d} ${f}`).toBeLessThan(2.6);
+          } else if (a === "cat_canh" ? f === 5 || f === 6 : f === 3 || f === 4)
+            expect(P.doi.cao, `${a} ${d} ${f}`).toBeGreaterThanOrEqual(P.vatBay.cao);
+        }
   });
 
   it("hướng trái dùng hình phải; ba dáng khác nhau; chưa nằm trong gói game", () => {

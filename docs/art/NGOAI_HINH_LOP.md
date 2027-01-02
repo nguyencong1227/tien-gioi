@@ -349,9 +349,11 @@ Bộ vẽ `client/scripts/avatar/ngoi-vat.mjs`, hàm `tuTheNgoi(dang, doan, khun
 | `thien`       | xếp bằng, hai tay kết ấn       | đài sen, cuộn tranh  |
 | `tua`         | một gối co, một tay chống hông | mây lành, cuộn tranh |
 | `dan`         | xếp bằng gảy đàn               | cổ cầm               |
+| `cuoi`        | hai chân kẹp lưng thú, tay vịn cổ | bạch hạc, hổ có cánh, giao long |
 
 - Bốn đoạn: `cat_canh` 12 khung 80 ms, `bay` 8 khung 110 ms, `lo_lung` 8 khung 200 ms, `dap` 10 khung 75 ms. Cất cánh và đáp **cùng số khung, cùng mốc với ngự kiếm**, nên bộ phát không cần biết đang ngự vật gì.
 - **Mặt ngồi:** đường chân của khung 40x52 (`S.ground - 1`) nằm trên mặt vật; người rộng khoảng 26 px, nên mặt ngồi nên rộng từ 28 px, dày 6 đến 8 px theo chiều dọc.
 - **Chỗ của vật** là `vatBay`: `{ toi, ben, cao, to }` thì đổi ra px bằng `choKiem` của `ngu-kiem.mjs`; `{ tay: true, to }` là vật thu nhỏ trong tay phải (khớp `armR.hand` của `skeleton`); `null` là đã cất.
 - Vật nằm DƯỚI người, trừ lúc ở trong tay hoặc lượn trước mặt (`toi > 5`) khi nhìn `down`, `down_right`.
 - Cổ cầm có phần nhô lên trước bụng thì phải tách thành hai lớp, lớp trước vẽ đè lên vạt áo.
+- **Cưỡi (`cuoi`):** `vatBay.cao` là mặt LƯNG thú, cao hơn bàn chân người 12 px (`YEN`). Người trùm lên lưng khoảng 24 px khi nhìn thẳng, 16 px khi nhìn ngang. Mình thú vẽ DƯỚI người; cổ và đầu thú vẽ TRÊN người ở `down`, `down_right`, vẽ dưới ở ba hướng còn lại. Lúc dưới đất lưng thú cũng cao 12 px.

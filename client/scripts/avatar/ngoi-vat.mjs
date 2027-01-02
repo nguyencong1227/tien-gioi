@@ -17,11 +17,26 @@ export const DANG_NGOI = {
   thien: { ten: "xếp bằng, hai tay kết ấn", vat: ["đài sen", "cuộn tranh"] },
   tua: { ten: "ngồi thong thả, một gối co", vat: ["mây lành", "cuộn tranh"] },
   dan: { ten: "xếp bằng gảy đàn", vat: ["cổ cầm"] },
+  cuoi: {
+    ten: "cưỡi, hai chân kẹp hai bên lưng thú",
+    vat: ["bạch hạc", "hổ có cánh", "giao long"],
+  },
 };
+/** Cưỡi: hông cao hơn bàn chân chừng này px, nên mặt lưng thú (`vatBay.cao`) cao hơn `doi.cao` bấy nhiêu. */
+export const YEN = 12;
 const XEP_BANG = { a: 66, k: 10, s: 60, s2: -74 };
 const tay = (a, s, e, s2 = s * 0.7) => ({ a, s, e, s2 });
 
 const DANG = {
+  // cưỡi: người đổ tới theo nhịp cánh, hai tay vịn cổ thú; lơ lửng thì thẳng lưng
+  cuoi: (t, tre, bay) => ({
+    lean: 4 + bay * 14 + tre * 2,
+    L: tay(46 + bay * 8 - tre * 3, 2, 14, 0),
+    R: tay(40 + bay * 8 - tre * 3, 2, 18, 0),
+    chanL: { a: 74, k: 84 + bay * 14, s: 34, s2: 4 },
+    chanR: { a: 74, k: 84 + bay * 14, s: 34, s2: 4 },
+    mat: 0,
+  }),
   thien: (t, tre, bay) => ({
     lean: bay * 5 + tre * 0.6,
     L: tay(10, 12 + tre * 2, 58 + tre * 2, -40),
@@ -69,12 +84,17 @@ function dangNgoi(dang, a, f, h, them = {}) {
     hair: nacToc(ngang ? toc[0] : toc[1] * (h === "down" ? -1 : 1)),
     tayKhong: true,
     doi: { x: 0, y: 0, cao },
-    vatBay: { toi: 0, ben: 0, cao, to: 1 },
+    vatBay: { toi: 0, ben: 0, cao: cao + (dang === "cuoi" ? YEN : 0), to: 1 },
   });
 }
 /** Khung ngồi trong lúc lên / xuống: [độ cao, người ngả thêm, tóc [ngang, dọc], trộn từ dáng đứng khuỵu (bỏ trống = đã ngồi hẳn)]. */
 const LEN = { 7: [5, 6, [1, -1], 0.5], 8: [9, 7, [0, 1], 0.85], 9: [14, 5, [1, 1]], 10: [20, 2, [1, -1]], 11: [24, 0, [1, 0]] }; // prettier-ignore
 const XUONG = { 0: [21, -8, [-1, 1]], 1: [15, -2, [0, -1]], 2: [9, 4, [0, 1], 0.6] };
+/** Cưỡi: lưng thú đứng dưới đất đã cao `YEN`, người nhảy LÊN lưng rồi mới buông chân xuống hai bên. Khung còn đứng: [chân người, lưng thú]. */
+const LEN_THU = { 4: [0, 12], 5: [19, 12], 6: [13, 13] };
+const XUONG_THU = { 3: [13, 13], 4: [17, 12] };
+/** Độ cao chân của hai khung nửa đứng nửa ngồi khi cưỡi. */
+const TRON_THU = { cat_canh: { 7: 9, 8: 10 }, dap: { 2: 9 } };
 /** Cỡ vật khi còn nằm trong lòng bàn tay. */
 export const TO_TAY = 0.3;
 
@@ -91,6 +111,11 @@ export function tuTheNgoi(dang, a, f, dir) {
     delete p.kiem;
     const het = a === "dap" && i === NGOI_VAT.dap.khung - 1;
     const vatBay = het ? null : k ? { toi: k.toi, ben: k.ben, cao: k.cao, to: k.to } : { tay: true, to: TO_TAY }; // prettier-ignore
+    const thu = dang === "cuoi" && (a === "cat_canh" ? LEN_THU : XUONG_THU)[i];
+    if (thu) {
+      p.doi = { ...p.doi, cao: thu[0] };
+      vatBay.cao = thu[1];
+    }
     return { ...p, tayKhong: true, vatBay };
   };
   if (!moc) return dung(f);
@@ -100,5 +125,10 @@ export function tuTheNgoi(dang, a, f, dir) {
   // nửa đứng nửa ngồi: trộn góc các khớp với khung khuỵu gối trên mặt vật
   const dau = dung(a === "cat_canh" ? 6 : 3);
   const khop = (p) => Object.fromEntries(["lean", "breath", "armL", "armR", "legL", "legR"].map((k) => [k, k.startsWith("leg") ? { s: 0, s2: 0, ...p[k] } : p[k]])); // prettier-ignore
-  return { ...ngoi, ...lerpPose(khop(dau), khop(ngoi), tron) };
+  const p = { ...ngoi, ...lerpPose(khop(dau), khop(ngoi), tron) };
+  if (dang === "cuoi") {
+    p.doi = { ...p.doi, cao: TRON_THU[a][f] };
+    p.vatBay = { ...p.vatBay, cao: Math.round(TRON_THU[a][f] + YEN * tron) };
+  }
+  return p;
 }
