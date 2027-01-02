@@ -72,6 +72,7 @@ import {
   LOOK_MSG,
   LIFE_MSG,
   cosmeticOf,
+  type CosmeticDef,
   defaultLook,
   encodeLook,
   genderCode,
@@ -190,6 +191,7 @@ import {
   lookSet,
   sendWardrobe,
   withAchievementCosmetics,
+  cosmeticAllowed,
   grantCosmeticResult,
 } from "../systems/look";
 import { buy, sell } from "../systems/shop";
@@ -1665,12 +1667,14 @@ export class WorldRoom extends Room<WorldState> {
     try {
       const online = [...this.world.ctrl.values()].find((c) => c.identity.soulKey === soulKey);
       if (online) {
+        const allow = (d: CosmeticDef) => cosmeticAllowed(this.world, online, d);
         const next = fn(online.soul.social);
         if (
           next === online.soul.social &&
           (!WorldRoom.achievements ||
             (achievementsDue(next).length === 0 &&
-              withAchievementCosmetics(online.soul, this.world.cosmetics).added.length === 0))
+              withAchievementCosmetics(online.soul, this.world.cosmetics, allow).added.length ===
+                0))
         )
           return;
       }
@@ -1680,7 +1684,7 @@ export class WorldRoom extends Room<WorldState> {
       const soul = await this.souls.update(soulKey, (s) => {
         const base = { ...s, social: fn(s.social) };
         const r = WorldRoom.achievements
-          ? this.grantDueWithCosmetics(base, at)
+          ? this.grantDueWithCosmetics(base, at, online)
           : { soul: base, granted: [] as string[], cosmetics: [] as string[] }; // gán lại mỗi lần chạy (PostgreSQL có thể thử lại)
         granted = r.granted;
         cosmetics = r.cosmetics;
@@ -1780,9 +1784,11 @@ export class WorldRoom extends Room<WorldState> {
   }
 
   /** `grantDue` + ngoại trang có nguồn thành tựu (mục 81) TRONG CÙNG phép biến đổi chân linh (dùng trong `SoulStore.update`, thuần). */
-  private grantDueWithCosmetics(soul: Soul, at: string) {
+  private grantDueWithCosmetics(soul: Soul, at: string, who: PlayerCtrl | undefined) {
     const r = grantDue(soul, at);
-    const c = withAchievementCosmetics(r.soul, this.world.cosmetics);
+    const c = withAchievementCosmetics(r.soul, this.world.cosmetics, (d) =>
+      cosmeticAllowed(this.world, who, d),
+    );
     return { soul: c.soul, granted: r.granted, cosmetics: c.added.map((d) => d.id) };
   }
 
@@ -1814,7 +1820,7 @@ export class WorldRoom extends Room<WorldState> {
         const next = applyFinalChoice(s, choice, at);
         keepsake = keepsakeDue(s, next, choice); // sổ "đã nhận" = bộ đếm choice:<id>: đọc TRƯỚC, ghi cùng lần này
         const r = WorldRoom.achievements
-          ? this.grantDueWithCosmetics(next, at)
+          ? this.grantDueWithCosmetics(next, at, c)
           : { soul: next, granted: [] as string[], cosmetics: [] as string[] }; // gán lại mỗi lần chạy (PostgreSQL có thể thử lại)
         granted = r.granted;
         cosmetics = r.cosmetics;

@@ -7,11 +7,15 @@ import type { Do } from "./do-lac-ha-rong";
 import { kiemBoCuc } from "./kiem";
 import { AM_SUONG_RONG } from "./phac-am-suong-rong";
 import { HAC_PHONG_RONG } from "./phac-hac-phong-rong";
-import { buocTuTram, luoi } from "./phac-rong";
+import { bau } from "./phac-han-giao";
+import { CAU, CHO, HO_LAM_HAI_RONG, PHU } from "./phac-ho-lam-hai-rong";
+import { CUON } from "./do-ma-xa-hoang.mjs";
+import { DUONG, LANG, MA_XA_HOANG_RONG, RUONG } from "./phac-ma-xa-hoang-rong";
+import { buocTuTram, luoi, toiDuong } from "./phac-rong";
 import { vatKhu } from "./vat-khu";
 
-describe.each([HAC_PHONG_RONG, AM_SUONG_RONG])(
-  "đồ cảnh đặt trên bản phác $id (KC-58, KC-59)",
+describe.each([HAC_PHONG_RONG, AM_SUONG_RONG, HO_LAM_HAI_RONG, MA_XA_HOANG_RONG])(
+  "đồ cảnh đặt trên bản phác $id (KC-58, KC-59, KC-67, KC-68)",
   (p) => {
     const [W] = p.moi;
     const g = luoi(p);
@@ -34,7 +38,18 @@ describe.each([HAC_PHONG_RONG, AM_SUONG_RONG])(
           for (let b = 1; b <= s; b++)
             for (let a = 0; a < r; a++, o++) {
               const t = g[(y - b) * W + Math.round(x + l) + a];
-              expect(t, `${ten} ${x},${y}`).not.toBe(T.Dirt);
+              // sạp và hàng bày trên đất nện của sân chợ, không lấn lối lát; món khác không đè đường
+              if (LOAI[ten].nen === "san") {
+                expect(t, `${ten} ${x},${y}`).toBe(T.Dirt);
+                expect(bau(x + l + a + 0.5, y - b + 0.5, ...CHO), `${ten} ${x},${y}`).toBeLessThan(
+                  1,
+                );
+              } else if (LOAI[ten].nen === "kho") {
+                // bày được trên sân đất, nhưng không trên lối đi, không dưới nước hay trong đá
+                const [u, v] = [Math.round(x + l) + a + 0.5, y - b + 0.5];
+                expect(toiDuong(u, v, DUONG), `${ten} ${x},${y}`).toBeGreaterThanOrEqual(1.35);
+                expect([T.Water, T.Rock], `${ten} ${x},${y}`).not.toContain(t);
+              } else expect(t, `${ten} ${x},${y}`).not.toBe(T.Dirt);
               if (LOAI[ten].nen === "nuoc") expect(t, `${ten} ${x},${y}`).toBe(T.Water);
             }
       expect(chan.reduce((n, c) => n + c, 0)).toBe(o);
@@ -95,6 +110,113 @@ it("Rừng Đước Ngập: cả hàng rễ của mọi đước tổ nằm tron
   expect(duoc.length).toBe(4);
   for (const [, , [x, y]] of duoc)
     for (let a = -4; a < 4; a++) expect(g[(y - 1) * 192 + x + a], `${x},${y}`).toBe(T.Water);
+});
+
+describe("Hồ Lâm Hải: cầu, phủ, động (KC-67)", () => {
+  const p = HO_LAM_HAI_RONG;
+  const g = luoi(p);
+  const { do: ds, chan } = xepDo(p, g);
+  const c = g.slice();
+  for (const [i, v] of chan.entries()) if (v) c[i] = T.Rock;
+  const buoc = buocTuTram(p, c);
+  const o = (x: number, y: number) => y * 192 + x;
+
+  it("cầu rộng đúng 2 ô: mặt cầu đi được suốt nhịp, sát hai mép là nước, bờ hoặc lan can", () => {
+    for (const [x, y, dai] of CAU)
+      for (let a = x; a < x + dai; a++) {
+        for (const b of [y, y + 1]) expect(buoc[o(a, b)], `${a},${b}`).toBeGreaterThan(0);
+        if (a > x + 2 && a < x + dai - 3)
+          for (const b of [y - 1, y + 2]) expect(BLOCKING.has(c[o(a, b)]!), `${a},${b}`).toBe(true);
+      }
+  });
+
+  it("Phủ Vô Chủ: tường kín, chỉ vào được qua lòng cổng bắc 4 ô và quãng đổ 2 ô phía nam", () => {
+    const { x, y, w, h } = PHU;
+    const ho: string[] = [];
+    for (let a = x; a < x + w; a++)
+      for (const b of [y, y + h - 1]) if (!chan[o(a, b)]) ho.push(`${a},${b}`);
+    for (let b = y; b < y + h; b++)
+      for (const a of [x, x + w - 1]) if (!chan[o(a, b)]) ho.push(`${a},${b}`);
+    expect(ho.sort()).toEqual(["94,138", "95,138", "95,158", "96,138", "96,158", "97,138"]);
+  });
+
+  it("đường dẫn tới tận phong mẹ và đài chín đuôi; trước cửa động nào cũng đứng được", () => {
+    for (const ten of ["phong_me", "dai_cuu_vi"]) {
+      const [, , [x, y]] = ds.find(([t]) => t === ten)!;
+      let gan = Infinity;
+      for (const [i, t] of g.entries()) if (t === T.Dirt && buoc[i]! > 0) gan = Math.min(gan, Math.hypot((i % 192) - x, Math.floor(i / 192) - y)); // prettier-ignore
+      expect(gan, ten).toBeLessThan(5);
+    }
+    // đường dừng trước mặt đài, không phải sau lưng
+    const [, , [dx, dy]] = ds.find(([t]) => t === "dai_cuu_vi")!;
+    expect([2, 3].map((b) => g[o(dx, dy + b)])).toEqual([T.Dirt, T.Dirt]);
+    const cua = ds.filter(([t]) => t === "cua_dong");
+    expect(cua).toHaveLength(5);
+    for (const [, , [x, y]] of cua)
+      expect(buoc[o(Math.floor(x), y)], `${x},${y}`).toBeGreaterThan(0);
+  });
+});
+
+describe("Ma Xà Hoang: rắn cuộn, làng, cầu cụt (KC-68)", () => {
+  const p = MA_XA_HOANG_RONG;
+  const g = luoi(p);
+  const { do: ds, chan } = xepDo(p, g);
+  const c = g.slice();
+  for (const [i, v] of chan.entries()) if (v) c[i] = T.Rock;
+  const buoc = buocTuTram(p, c);
+  const o = (x: number, y: number) => Math.floor(y) * 192 + Math.floor(x);
+
+  it("vào lòng Cổ Miếu chỉ qua miệng rắn: bịt lòng miệng thì cả trong vòng không tới được", () => {
+    const [, , [mx, my]] = ds.find(([t]) => t === "dau_ran")!;
+    const [tx, ty] = CUON.tam;
+    expect(buoc[o(tx!, ty! + 2)]).toBeGreaterThan(0);
+    const bit = c.slice();
+    for (let a = -2; a < 2; a++) bit[o(mx + a, my - 1)] = T.Rock;
+    expect(buocTuTram(p, bit)[o(tx!, ty! + 2)]).toBe(-1);
+  });
+
+  it("thân rắn liền: khúc nào cũng nằm trên vòng đá, không ô đá nào của vòng hở ra ngoài hình", () => {
+    const phu = new Set<number>();
+    for (const [ten, i, [x, y]] of ds) {
+      if (ten !== "khuc_cuon") continue;
+      const h = LOAI[ten].ve(i);
+      let da = 0;
+      for (let b = 0; b < h.h; b++)
+        for (let a = 0; a < h.w; a++) {
+          if (!h.dac(a, b)) continue;
+          const k = o(x + (a - h.w / 2) / 16, y + (b - h.h) / 16);
+          phu.add(k);
+          if (g[k] === T.Rock) da++;
+        }
+      expect(da / (h.w * h.h), `khúc ${i}`).toBeGreaterThan(0.2);
+    }
+    const [tx, ty] = CUON.tam;
+    const ho = [...g.keys()].filter((i) => g[i] === T.Rock && Math.hypot((i % 192) - tx!, Math.floor(i / 192) - ty!) < 21 && !phu.has(i)); // prettier-ignore
+    expect(ho.map((i) => `${i % 192},${Math.floor(i / 192)}`)).toEqual([]);
+  });
+
+  it("ruộng làng và một ô quanh ruộng không có cây", () => {
+    const cay: string[] = [];
+    for (let y = RUONG.y - 1; y <= RUONG.y + RUONG.h; y++)
+      for (let x = RUONG.x - 1; x <= RUONG.x + RUONG.w; x++)
+        if (g[o(x, y)] === T.Tree) cay.push(`${x},${y}`);
+    expect(cay).toEqual([]);
+  });
+
+  it("đi qua được lòng cổng làng; đủ bốn nhà và miếu trong làng; cầu cụt một đầu bờ, một đầu nước", () => {
+    const [, , [x, y]] = ds.find(([t]) => t === "cong_lang")!;
+    for (let a = -2; a < 2; a++) expect(buoc[o(x + a, y - 1)], `${a}`).toBeGreaterThan(0);
+    const nha = ds.filter(([t]) => t === "nha_ran" || t === "mieu_lang");
+    expect(nha).toHaveLength(5);
+    for (const [, , [u, v]] of nha) expect(bau(u, v, ...LANG), `${u},${v}`).toBeLessThan(1.2);
+    const cau = ds.filter(([t]) => t.startsWith("cau_van"));
+    expect(cau).toHaveLength(5);
+    for (const [t, , [u, v]] of cau) {
+      const r = t === "cau_van" ? 2.5 : 2;
+      const nuoc = [u - r, u + r].filter((a) => g[o(a, v - 0.5)] === T.Water);
+      expect(nuoc, `${t} ${u},${v}`).toHaveLength(1);
+    }
+  });
 });
 
 describe.each([HAC_PHONG_RONG, AM_SUONG_RONG].map((p) => [p.id, p] as const))(

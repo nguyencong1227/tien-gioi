@@ -189,7 +189,7 @@ export const chargeStyle = (kind: string | undefined): ChargeStyle | undefined =
 /** Màu nhuộm bóng mờ theo hệ của loài. */
 export const GHOST_TINT: Readonly<Record<string, number>> = { none: 0xffb090, thuy: 0xa0d0ff, hoa: 0xffb060, kim: 0xffe0a0, moc: 0xc8f0a0, tho: 0xf0d0a0, bang: 0xc0ecff, am: 0xd0a0ff }; // prettier-ignore
 /** Hàm sói táp vào người TRÚNG cú lao: khuôn của tờ `vq-09`, neo là tâm người; bậc Thấp giữ ba khung. */
-export const BITE_ART: MeleeArt = { w: 62, h: 76, ax: 33, ay: 39, count: 7, ms: 55, still: 1 };
+export const BITE_ART: MeleeArt = { w: 59, h: 59, ax: 33, ay: 31, count: 7, ms: 55, still: 1 };
 export const BITE_ART_LOW: MeleeArt = { ...BITE_ART, pick: [0, 1, 5] };
 /** Máy chủ báo sát thương ngay sau cú lao: trễ hơn bấy nhiêu ms thì là đòn khác. */
 export const BITE_WAIT_MS = 120;

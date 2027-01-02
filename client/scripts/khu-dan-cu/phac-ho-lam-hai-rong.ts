@@ -13,10 +13,12 @@ const H = 168;
 
 /** Đường đất mới: nối đầu đường đông (hàng 96) và dải cát bên cổng nam của phần cũ. */
 const DUONG: readonly (readonly Diem[])[] = [
-  [[124, 96.5], [136, 95], [145, 89], [149, 78], [148, 64], [144, 52], [147, 41], [156, 33], [161, 25]],
-  // cầu đá qua Hồ Nguyệt Ảnh gãy khúc ở gò giữa hồ; từ bờ đông vòng về đường xuống Cửu Động
-  [[149, 78], [157, 80], [168, 77], [179, 72], [185, 73], [187, 84], [180, 93], [166, 97], [151, 101]],
-  [[145, 89], [151, 101], [154, 111], [156, 120], [162, 129], [165, 136]],
+  [[124, 96.5], [136, 95], [145, 89], [149, 78], [148, 64], [144, 52], [147, 41], [156, 33], [161, 25], [161.5, 24]],
+  // đầu cầu tây; lối trên gò luồn qua cổng trăng; đường Cửu Động vòng ra trước mặt tượng chín đuôi; từ bờ đông vòng về đường xuống Cửu Động
+  [[149, 78], [151, 80]],
+  [[166, 80], [168, 79], [168, 75.5], [171, 75]],
+  [[184, 75], [186, 76], [187, 84], [180, 93], [166, 97], [151, 101]],
+  [[145, 89], [151, 101], [154, 111], [156, 120], [161.5, 129], [161, 137], [161, 143], [163.5, 147], [167, 147.5]],
   [[154, 111], [142, 119], [126, 123], [111, 125], [96, 127], [78, 125], [66, 126], [50, 127], [40, 133], [34, 140]],
   [[54, 109], [53, 118], [50, 127]],
   [[96, 127], [96, 138], [96, 147]],
@@ -28,7 +30,12 @@ const HO_TRANG: readonly (readonly [Diem, number, number])[] = [
   [[163, 82], 10.5, 8],
   [[168, 77], 10, 9],
 ];
-const GO: readonly [Diem, number, number] = [[168, 77], 4.2, 3.2];
+const GO: readonly [Diem, number, number] = [[168, 77], 5, 4];
+/** Hai nhịp cầu đá rộng 2 ô (x, y, dài), gãy khúc ở gò; lan can nằm ở hàng nước sát hai mép. */
+export const CAU: readonly (readonly [x: number, y: number, dai: number])[] = [
+  [151, 79, 16],
+  [171, 74, 13],
+];
 /** Nước khác: nối các hồ cũ bị cắt ở rìa, ao trong rừng phong, ao sen cạn sau phủ. */
 const VUNG: readonly (readonly [Diem, number, number])[] = [
   [[66, 111], 10.5, 3.4],
@@ -40,9 +47,9 @@ const VUNG: readonly (readonly [Diem, number, number])[] = [
 ];
 /** Cửu Động: vành núi có chín hõm hang quay vào thung lũng, hở một lối phía tây bắc. */
 const DONG: Diem = [167, 141];
-/** Phủ Vô Chủ: tường ngoài (ô), cổng phía bắc, hai dãy sân. */
-const PHU = { x: 79, y: 138, w: 35, h: 21, cong: 96 };
-const CHO: readonly [Diem, number, number] = [[32, 142], 17, 11];
+/** Phủ Vô Chủ: tường ngoài (ô), cổng phía bắc rộng 8 ô, hai lớp sân. Bề dài các quãng tường chia hết cho 3 ô, bằng một khúc hình. */
+export const PHU = { x: 80, y: 138, w: 32, h: 21, cong: 96 };
+export const CHO: readonly [Diem, number, number] = [[32, 142], 17, 11];
 const PHONG: readonly [Diem, number, number] = [[161, 25], 23, 18];
 
 const NUI: readonly (readonly [Diem, Diem, number])[] = [
@@ -64,10 +71,10 @@ function tuongPhu(x: number, y: number): T | null {
   if (a < 0 || b < 0 || a >= w || b >= h) return null;
   const truc = Math.abs(x + 0.5 - cong);
   const ngoai = a === 0 || b === 0 || a === w - 1 || b === h - 1;
-  // tường ngăn hai dãy sân (có cửa giữa) và hai tường dọc chia nhà ngang
-  const trong = b === 10 || ((a === 9 || a === w - 10) && b > 10);
-  if (truc < 2.6 && (b === 0 || b === 10)) return T.Stone;
-  if (ngoai || trong) return bam(Math.floor(x / 3), Math.floor(y / 3), 211) < 0.3 ? T.Grass : T.Rock; // prettier-ignore
+  // cổng và cửa giữa hai lớp sân rộng 8 ô; tường nam đổ một quãng ở chính giữa
+  if (truc < 4 && (b === 0 || b === 10)) return T.Stone;
+  if (truc < 1 && b === h - 1) return T.Grass;
+  if (ngoai || b === 10) return T.Rock;
   if (truc < 1.6) return T.Stone;
   return nhieu(x, y, 5, 212) > 0.35 ? T.TallGrass : bam(x, y, 213) < 0.14 ? T.Grass : T.Stone;
 }
@@ -78,11 +85,14 @@ function o(x: number, y: number): T {
   const l = nhieu(x, y, 9, 203) * 1.6;
   const [a, b] = [x + 0.5, y + 0.5];
   const duong = toiDuong(a, b, DUONG);
-  const ho = Math.min(hop(a, b, HO_TRANG), hop(a, b, VUNG)) + nhieu(x, y, 5, 204) * 0.12;
+  const trang = hop(a, b, HO_TRANG);
+  const ho = Math.min(trang, hop(a, b, VUNG)) + nhieu(x, y, 5, 204) * 0.12;
   const go = bau(a, b, ...GO) + n * 0.06;
   const phu = tuongPhu(x, y);
   if (phu !== null) return phu;
-  if (duong < 1.35 && bau(a, b, ...CHO) > 0.9) return ho < 1.05 ? T.Stone : T.Dirt;
+  if (CAU.some(([p, q, d]) => x >= p && x < p + d && (y === q || y === q + 1))) return T.Stone;
+  if (duong < 1.35 && bau(a, b, ...CHO) > 0.9 && (trang >= 1 || go < 1))
+    return ho < 1.05 ? T.Stone : T.Dirt;
   if (go < 1) return go < 0.6 ? T.Grass : T.Sand;
   if (ho < 1) return T.Water;
   if (ho < 1.16) return T.Sand;

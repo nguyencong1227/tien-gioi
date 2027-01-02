@@ -37,19 +37,21 @@ export class MeleeLayer {
     const { w, h, ax, ay, ground } = art;
     const xa = shift + (ground ?? 0);
     const flat = ground !== undefined;
+    const flip = !flat && facesLeft(angle);
     const img =
       (this.live.length >= MELEE_MAX ? this.live.shift()!.img : this.pool.pop()) ??
       this.scene.add.image(0, 0, key);
     img
       .setTexture(key, meleeFrame(0, this.reduced(), art)!)
-      .setOrigin(ax / w, ay / h)
+      // Phaser lật ảnh trong ô chứ không quanh neo: lật thì neo cũng đổi phía, bên trái mới là ảnh gương của bên phải
+      .setOrigin(ax / w, (flip ? h - ay : ay) / h)
       .setPosition(
         x + Math.cos(angle) * xa,
         y + (flat ? GROUND_DROP : -LIFT) + Math.sin(angle) * xa,
       )
       .setDepth(y + 1)
       .setRotation(flat ? 0 : angle)
-      .setFlipY(!flat && facesLeft(angle))
+      .setFlipY(flip)
       .setVisible(true);
     this.live.push({ img, start: now, art });
   }
