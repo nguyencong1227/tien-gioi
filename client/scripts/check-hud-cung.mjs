@@ -446,7 +446,7 @@ try {
             pill.on &&
             pill.rung.length === 2 &&
             pill.rung[1].length === 3 &&
-            !pill.gui.includes("use"),
+            !pill.gui.includes("useItem"),
           `đan đang hồi: có số giây, rung hai nhịp, không gửi (${JSON.stringify(pill)})`,
         );
         // đủ tu vi: nút Đột phá lên ngay dưới thanh tu vi; mở menu: hộp nằm trong màn
