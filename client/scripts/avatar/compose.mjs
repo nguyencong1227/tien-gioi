@@ -235,6 +235,20 @@ export function phuDinh(mu, T, cat) {
 }
 
 /**
+ * Bỏ phần tóc trên hàng `cat`, và mẩu vụn của đồ cài tóc xoè rộng hơn mũ (#3955): cột ngoài bề ngang đầu (6 điểm mỗi bên `ox`) bị hàng cắt xén ngang mà phần sót lại
+ * hết trong 3 hàng. Đuôi tóc, tóc mai dài hơn nên giữ. Phải khớp `hairStarts` ở `client/src/gfx/avatar/compose.ts`.
+ */
+export function catTocDuoiMu(im, ox, cat) {
+  for (let x = 0; x < im.w; x++) {
+    if ((x >= ox - 6 && x < ox + 6) || !im.alpha(x, cat - 1) || !im.alpha(x, cat)) continue;
+    let y = cat + 1;
+    while (y - cat <= 3 && im.alpha(x, y)) y++;
+    if (y - cat <= 3) for (let i = cat; i < y; i++) im.set(x, i, 0, 0);
+  }
+  im.data.fill(0, 0, cat * im.w * 4);
+}
+
+/**
  * Các lớp của một khung (hướng `down` / `up` / `right`), mỗi lớp `{ layer, x, y, tu? }` (toạ độ đặt trong khung; `tu` = bỏ các hàng trên hàng này: tóc dưới mũ).
  * `P` (tuỳ chọn): tư thế thay cho `pose(anim, f)` (bộ động tác mới, `dong-tac.mjs`).
  */
@@ -360,7 +374,7 @@ export function composeFrame(S, look, dir, anim, f, P) {
   for (const name of order) {
     const p = parts[name];
     const im = p.layer.paint(palette(look, name));
-    if (p.tu) im.data.fill(0, 0, p.tu * im.w * 4);
+    if (p.tu) catTocDuoiMu(im, headTileSize(S).ox, p.tu);
     out.blit(im, p.x, p.y);
   }
   return lat ? out.flipX() : out;
