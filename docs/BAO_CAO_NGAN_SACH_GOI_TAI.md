@@ -255,3 +255,10 @@ Byte người chơi phải tải KHÔNG giảm: tăng 1 KB vì có thêm cổng 
 
 - Chunk `ground-core` không được import gì từ gói chính; `ground-worker.test.ts` đỏ nếu thiếu tệp. `e2e:dao-bay` kiểm luồng nền chạy thật trên bản đã dựng.
 - Luồng nền mới về sau: làm theo cách này nếu luồng chính cũng cần cùng mã.
+
+## 15. 02/01/2027 (C): bỏ mã bản web không bao giờ chạy, tổng JS 616,0 -> 609,55 KiB
+
+- `client/build/web-no-capacitor.ts`: bản web thay `@capacitor/app` (kéo theo `@capacitor/core`) bằng mô đun báo lỗi. `main.ts` chỉ nạp nó ở bản APK; bản `--mode native` vẫn giữ gói thật.
+- `client/build/colyseus-decode-only.ts`: gỡ `Reflection.encode` (giữ cả lớp `Encoder`) và các phương thức `debug*` khỏi `@colyseus/schema`; client chỉ giải mã. Nâng phiên bản mà thiếu phương thức thì build đỏ.
+
+Còn đo được mà chưa làm (KiB nén, ước từ sourcemap): phần kiểm dữ liệu bản đồ trong `GameMap` (`check*`) và lời báo lỗi của `tiled.ts` ~2-3; mã theo dõi thay đổi (`ChangeTree`) của schema ~2, rủi ro hơn vì các lớp tập hợp còn gọi tới.
