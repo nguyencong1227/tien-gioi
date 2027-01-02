@@ -36,8 +36,8 @@ export const HU_GROUND_DEPTH = -4.5;
 export const HU_PIN_MARGIN_MS = 250;
 /** Đạn HU vẽ trên thực thể cùng hàng, như đạn Graphics (`PBOLT_DEPTH_OFFSET` ở pbolt-layer). */
 export const HU_BOLT_DEPTH_OFFSET = 3;
-/** Vùng (vật bền) vẽ trên nền, dưới mọi thực thể, trên vùng báo trước đòn một bậc: BẰNG `PERSIST_GROUND_DEPTH` của `persist-layer.ts` (test canh). */
-export const HU_PERSIST_DEPTH = -3;
+/** Vùng (vật bền) vẽ trên nền, dưới mọi thực thể và DƯỚI vùng báo trước đòn (`WARN_DEPTH` = -4, #3919: hình vùng kín mặt đất từng che mất phần tô của vùng báo): BẰNG `PERSIST_GROUND_DEPTH` của `persist-layer.ts` (test canh). */
+export const HU_PERSIST_DEPTH = -4.2;
 /** Trần số sprite giữ trong pool (dư thì huỷ): đủ cho mười người cùng tung chiêu. */
 export const HU_POOL_MAX = 24;
 

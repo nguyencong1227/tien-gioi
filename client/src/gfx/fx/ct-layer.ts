@@ -17,7 +17,7 @@ import { CT_STORE_CAP_BY_TIER, type CtHinh, type CtSheetInfo, type CtTier } from
 import type { CtTex } from "./ct-textures";
 import { HU_PRIO_OWN } from "./hu-store";
 
-/** Trên vùng báo trước đòn (`WARN_DEPTH` = -4), dưới vùng bền của HU (`HU_PERSIST_DEPTH` = -3) và mọi thực thể. */
+/** Trên vùng báo trước đòn (`WARN_DEPTH` = -4) và vùng bền của người chơi (`HU_PERSIST_DEPTH` = -4,2), dưới mọi thực thể. */
 export const CT_GROUND_DEPTH = -3.5;
 /** Ghim tờ lâu hơn thời gian phát một chút (ms) để sprite không bao giờ chạm texture đã gỡ. */
 export const CT_PIN_MARGIN_MS = 250;
