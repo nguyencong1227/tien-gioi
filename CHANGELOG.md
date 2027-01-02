@@ -10,6 +10,7 @@
 
 ### Người chơi
 
+- **Bản đồ lớn nhẹ máy hơn (C, #3820):** ô trống của lớp hình không còn chiếm bộ nhớ và không vào danh sách vẽ mỗi khung; rõ nhất ở Lạc Hà mới. Hình không đổi.
 - **Hổ, hồ, mãng lao tới mỗi loài một kiểu (N, mục 139, #3779):** hổ bật lên rồi vồ xuống, cày ba rãnh vuốt; hồ lướt chữ chi kéo lửa hồn; mãng trườn uốn sóng, nước bắn hai bên. Ai trúng thì thấy vệt cào, vệt cắn ngay trên người mình. Áp cho tám loài; bậc đồ hoạ Thấp có bản rút gọn. Sát thương, tầm và vùng báo không đổi.
 - **Quái lao theo hướng dọc đã đúng hình (N, #3779):** hố chân của gấu, vượn và Cổ Ấn Linh luôn nằm bẹt trên mặt đất, ngọn sóng của giao nằm giữa thân. Rãnh của binh tướng tan dần từ đầu đường.
 - **Mọi quái thường biết lao đều đã có hình lao (N, mục 139, #3779):** Dã Viên và Bạch Viên nhảy từng chặng, mỗi lần đáp nứt đất; Nịch Hồn lướt chữ chi kéo lửa hồn tím; Cổ Ấn Linh dậm vỡ đất, ủi đá trước thân; Ngạ Quỷ xông tới cắn. Rãnh và tia lửa của binh tướng vẽ lại cho giống đất bị cày. Sát thương, tầm và vùng báo không đổi.
