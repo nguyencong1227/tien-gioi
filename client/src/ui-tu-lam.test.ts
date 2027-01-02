@@ -41,6 +41,7 @@ const CASES = [
   ["UI-05", 32, 3],
   ["UI-09", 20, 16],
   ["UI-10", 20, 16],
+  ["UI-11", 24, 17],
 ] as const;
 
 let outA: string;
@@ -300,5 +301,74 @@ describe("UI-10 phù hệ / dấu hệ của tám hệ còn thiếu (#3151)", ()
         for (let x = 6; x < 14; x++) if (ti(sang(px(dau, x, y)), nen) >= 4) ro++;
       expect(ro, `dấu ${he}`).toBeGreaterThanOrEqual(12);
     });
+  });
+});
+
+describe("UI-11 biểu tượng menu (#3889)", () => {
+  const nguon = fs.readFileSync(UI.replace("ui.mjs", "menu.mjs"), "utf-8");
+  const MUC = [...nguon.matchAll(/id: "([a-z_]+)", nhan: "([^"]+)"/g)].map((m) => [m[1]!, m[2]!]);
+  const N = 24;
+  const net = (k: number) => khung("UI-11", N, k);
+  /** Điểm đặc không phải viền mực. */
+  const ruot = (p: Img) =>
+    Array.from({ length: N * N }, (_, i) => {
+      const [r, g, b, a] = px(p, i % N, Math.floor(i / N));
+      return a === 255 && !(r === 20 && g === 16 && b === 12);
+    });
+
+  it("đủ năm thẻ đáy đứng đầu rồi tới các ô Menu, tên không trùng, chú thích nêu đủ nhãn", () => {
+    const ids = MUC.map(([id]) => id);
+    expect(ids).toHaveLength(17);
+    expect(new Set(ids).size).toBe(17);
+    expect(ids.slice(0, 5)).toEqual(["dao_the", "cong_phap", "tui_do", "nhiem_vu", "dong"]);
+    const chu = String(manifest(outA).ma["UI-11"]!.phuong_an[0]!.chu_thich);
+    for (const [, nhan] of MUC) expect(chu).toContain(nhan!.toLowerCase());
+  });
+
+  it("vừa khung: hình lấp đủ ô (cạnh dài >= 18) và không chạm mép tới mức viền bị cắt", () => {
+    MUC.forEach(([id], k) => {
+      const r = ruot(net(k));
+      const xs = r.flatMap((v, i) => (v ? [i % N] : []));
+      const ys = r.flatMap((v, i) => (v ? [Math.floor(i / N)] : []));
+      const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+      expect(Math.max(x1 - x0, y1 - y0) + 1, id).toBeGreaterThanOrEqual(18);
+      expect([id, x0 >= 1, y0 >= 1, x1 <= N - 2, y1 <= N - 2]).toEqual([
+        id,
+        true,
+        true,
+        true,
+        true,
+      ]);
+    });
+  });
+
+  it("nổi trên nền bảng tối: phần sáng (>= 3:1 với #1d1a16) chiếm ít nhất một phần ba hình", () => {
+    const sang = (c: Uint8Array | number[]) => {
+      const [r, g, b] = [...c].slice(0, 3).map((v) => {
+        const u = v / 255;
+        return u <= 0.03928 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+    };
+    const nen = sang([0x1d, 0x1a, 0x16]);
+    MUC.forEach(([id], k) => {
+      const p = net(k);
+      const r = ruot(p);
+      const ro = r.filter(
+        (v, i) => v && (sang(px(p, i % N, Math.floor(i / N))) + 0.05) / (nen + 0.05) >= 3,
+      ).length;
+      expect(ro / r.filter(Boolean).length, id).toBeGreaterThanOrEqual(1 / 3);
+    });
+  });
+
+  it("nhận ra bằng DÁNG chứ không chỉ bằng màu: bóng của hai hình bất kỳ lệch >= 60 điểm (có tiếng / tắt tiếng: >= 25)", () => {
+    const r = MUC.map((_, k) => ruot(net(k)));
+    for (let a = 0; a < r.length; a++)
+      for (let b = a + 1; b < r.length; b++) {
+        const cap = `${MUC[a]![0]} / ${MUC[b]![0]}`;
+        expect(r[a]!.filter((v, i) => v !== r[b]![i]).length, cap).toBeGreaterThanOrEqual(
+          cap === "am_thanh / am_thanh_tat" ? 25 : 60,
+        );
+      }
   });
 });
