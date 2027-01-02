@@ -9,7 +9,7 @@ import { adoptTiledMapFiles } from "@tien-gioi/shared/src/map-files";
 import { CLOSED_TILED_MAP_FILES } from "@tien-gioi/shared/src/map-files-closed";
 import { sanitizeScenery } from "../src/gfx/scenery/scenery-data";
 import { sceneryViolations } from "../src/gfx/scenery/scenery-check";
-import { spritesInGame } from "./canh-quan-sprite";
+import { canhTrongGame } from "./canh-quan-sprite";
 import { npcSpotsOf, placeScenery } from "../src/gfx/scenery/scenery-place";
 import { DEFAULT_SCENERY_LIMITS, type SceneryCatalog } from "../src/gfx/scenery/scenery-types";
 import type { Tier } from "../src/gfx/quality";
@@ -513,9 +513,11 @@ describe("BẢNG THẬT của Dev I trong repo (nếu có) qua đúng bộ kiể
     const npcs = npcSpotsOf(id);
     for (const tier of TIERS) {
       const set = placeScenery(map, cat, tier, npcs);
-      const sprites = spritesInGame(id, map, set, cat);
+      const { sprites, daConLai } = canhTrongGame(id, map, set, cat) ?? {};
       // bản đồ đã có gói thì V7 phải đếm sprite thật, không lặng lẽ lùi về đếm mọi vật
       expect(sprites, `${id}/${tier}: gói thiếu tileset`).toBeGreaterThan(0);
+      // E2E `canh-quan` kiểm điều này trong Chrome nhưng bỏ bản đồ chưa mở cổng, nên ở đây là chỗ duy nhất giữ cho chúng (#3835)
+      expect(daConLai, `${id}/${tier}: ô đá mặc định còn lại`).toBe(0);
       const loi = sceneryViolations(map, set, cat, tier, npcs, { sprites });
       expect(loi, `${id}/${tier}`).toEqual([]);
     }
