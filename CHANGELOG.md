@@ -15,6 +15,7 @@
 - **Âm Sương Trạch: bãi cát ven biển có đồ triều bỏ lại (J, #3989):** vỏ sò, ốc, sao biển, rong dạt nằm rải rác, không chặn đường.
 - **Tên của bạn không còn bị tán cây, mái nhà che mất một góc (J, #3989):** chữ nổi lên trên khi cây đứng chếch phía trước chạm vào tên.
 - **U Hùng Lĩnh: đá nhỏ ven đường có dáng đá (J, #3989):** trước đây mỗi viên nằm trên một miếng nền vuông như bị dán vào đất; va chạm không đổi.
+- **Bản đồ nhiều cây chạy nhẹ hơn trên điện thoại (J, #4016):** cây, đá ngoài màn hình không còn bị vẽ; hình trên màn hình giữ nguyên.
 - **Cổng phụ có lối lát cũ dẫn vào trong (J, #3989):** ở Hắc Phong, Hàn Vân, Lang Hoang và Uy Vân, cổng ở mép bản đồ trước đây đứng trơ giữa bãi; nay có phiến đá cũ lát từ chân cổng, thưa dần vào trong. Đường đi được không đổi.
 - **Khung chat không còn đè bảng Tổ đội và nhãn Nhiệm vụ (C, #3884):** trên điện thoại nhỏ nằm ngang dùng D-pad, khung chat vừa có tin nay ngắn lại vừa chỗ trống.
 - **Công pháp có mục gập "Chưa học" (B, A giao 02/01/2027, Refs #3879):** cuối danh sách chiêu có mục "Chưa học (N)", gập sẵn. Mở ra thấy từng chiêu chưa học kèm kinh quyển và nơi lấy ("Bán ở Hà lão (Lạc Hà Trấn)", "Rơi từ Xích Mãng (trùm) · Lạc Hà Trấn / Hắc Phong Cốc"): chiêu đủ cảnh giới (ghi "Học được ngay") đứng trước, chiêu còn thiếu ghi "Cần đạt ..." theo bậc tăng dần; hiện 12 chiêu mỗi lần, có ô tìm riêng (không cần gõ dấu). Sổ chiêu còn trống thì mục này nằm ngay dưới nút "Mở Túi đồ" để người mới biết cần sách nào. Chỉ đọc dữ liệu cửa hàng / bảng rơi sẵn có, không đổi số liệu.
