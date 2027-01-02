@@ -91,10 +91,10 @@ function nhiemVu(s) {
   o(s, 7, 10, 11, 10, NAU, () => -0.1);
   ong(s, [[8, 13.6, 1.2], [10.6, 16.4, 1.2], [16, 10, 1.2]], SON); // prettier-ignore
 }
-/** Dấu đóng: hai nét bút chéo. */
+/** Dấu đóng: hai nét bút son chéo, đặt bút đậm, đuôi vuốt nhọn. */
 function dong(s) {
-  ong(s, [[5, 5, 2], [18, 18, 2.2]], NGA); // prettier-ignore
-  ong(s, [[18, 5, 2], [5, 18, 2.2]], NGA); // prettier-ignore
+  ong(s, [[18.4, 4.4, 1.7], [12, 11, 1.9], [4, 19.6, 0.7]], SON); // prettier-ignore
+  ong(s, [[4.6, 4.2, 2.3], [11.5, 11.4, 1.9], [19.6, 19.8, 0.8]], SON); // prettier-ignore
 }
 /** Điện thờ hai tầng mái cong trên bậc đá, biển vàng. */
 function tongMon(s) {
@@ -172,14 +172,18 @@ function ngoaiTrang(s) {
   o(s, 6, 20, 17, 21, VANG);
   diem(s, NGOC[3], [[11, 13], [12, 13]]); // prettier-ignore
 }
-/** Mũi tên lửa vọt qua vạch mây: đột phá. */
+/** Luồng sáng nhọn phá thủng vành mây: mây rách giữa, thân ló bên dưới, tia toé quanh mũi. */
 function dotPha(s) {
+  ong(s, [[2.6, 15.4, 1.6], [6, 14.2, 2.4], [7.6, 16.4, 1.5]], LAM); // prettier-ignore
+  ong(s, [[20.4, 15.4, 1.6], [17, 14.2, 2.4], [15.4, 16.4, 1.5]], LAM); // prettier-ignore
   to(s, (x, y) => {
     const k = abs(x - 11.5);
-    if (y >= 2 && y <= 10 && k <= (y - 1) * 0.95) return [VANG, 0.9 - (x - 4) / 11];
-    return y > 10 && y <= 17 && k <= 3.4 ? [VANG, 0.7 - (x - 8) / 6] : null;
+    const r = y < 9 ? (y - 1) * 0.85 : 2.6 - (y > 17 ? (y - 17) * 0.4 : 0);
+    return y >= 2 && y <= 22 && k <= r
+      ? [VANG, 0.95 - k * 0.12 - (x > 11.5 ? 0.5 : 0) - y / 60]
+      : null;
   });
-  ong(s, [[3.4, 19, 1.9], [8, 20, 2.2], [14, 20, 2.2], [19.6, 19, 1.9]], LAM); // prettier-ignore
+  diem(s, VANG[3], [[2, 8], [3, 9], [21, 8], [20, 9], [4, 3], [5, 4], [19, 3], [18, 4]]); // prettier-ignore
 }
 /** Cửa vòm trên bậc mây, hai cánh hé, ánh sáng giữa. */
 function canhCua(s) {
