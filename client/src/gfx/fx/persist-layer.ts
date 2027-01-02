@@ -64,6 +64,10 @@ export interface PersistDeps {
   huOn?: (id: number) => boolean;
   /** Vật `id` bị thay chỗ (vượt trần): thả sprite HU của nó (`HuLayer.dropPersist`). Hết hạn / `fxEnd` thì sprite tự hết theo đời của nó (bẫy nổ sống lâu hơn Graphics: cảnh nổ phát đủ). */
   huDrop?: (id: number) => void;
+  /** Hào quang `id` bám theo người dùng: dời sprite HU của nó tới (x, y) (`HuLayer.movePersist`). */
+  huMove?: (id: number, x: number, y: number) => void;
+  /** Hào quang `id` tắt sớm vì người dùng chết / rời (không có `fxEnd`): sprite HU tắt cùng lúc (`HuLayer.endPersist`). */
+  huEnd?: (id: number, now: number) => void;
 }
 
 interface Item {
@@ -184,9 +188,11 @@ export class PersistLayer {
         if (a?.dead || (a === null && elapsed >= PERSIST_ANCHOR_GRACE_MS)) {
           it.end = { at: elapsed, why: "gone" };
           this.ended++;
+          this.deps.huEnd?.(it.plan.id, now);
         } else if (a !== null) {
           it.x = a.x;
           it.y = a.y;
+          this.deps.huMove?.(it.plan.id, a.x, a.y);
         }
       }
       if (!persistAlive(it.plan, elapsed, it.end)) {
@@ -236,7 +242,8 @@ export class PersistLayer {
           this.drawTotem(g, plan, r, a, mineBoost, pulse, lim.detail, hu);
           break;
         case "aura":
-          this.drawAura(g, plan, r, a, mineBoost, pulse, spin, lim.detail);
+          if (hu) this.drawHuRing(g, plan, r, a);
+          else this.drawAura(g, plan, r, a, mineBoost, pulse, spin, lim.detail);
           break;
       }
       // Hoa văn trận (bản tự làm, #1829 M5): vẽ THÊM sau hình đang dùng, chỉ cho vùng và bẫy ĐÃ kích hoạt (bẫy chưa kích hoạt phải giữ mờ), ở bậc có chi tiết
@@ -288,7 +295,7 @@ export class PersistLayer {
     }
   }
 
-  /** Vùng có sprite HU: chỉ vòng biên mảnh đúng bán kính thật (nền / sóng / cung quay do sprite lo). */
+  /** Vùng / bẫy / hào quang có sprite HU: chỉ vòng biên mảnh đúng bán kính thật (nền / sóng / cung quay do sprite lo). */
   private drawHuRing(
     g: Phaser.GameObjects.Graphics,
     plan: PersistPlan,
