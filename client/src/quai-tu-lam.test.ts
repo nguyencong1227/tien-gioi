@@ -1494,6 +1494,12 @@ describe("phương án tự làm cho trang duyệt (docs/art/tu-lam)", () => {
       "VP-305",
       "VP-306",
       "VP-307",
+      "VP-308",
+      "VP-309",
+      "VP-310",
+      "VP-311",
+      "VP-312",
+      "VP-313",
       "X-99",
     ]);
   });

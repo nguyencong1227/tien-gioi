@@ -134,7 +134,7 @@ export function kiemBoCuc(bc: BoCuc): string[] {
       loi.push(`${ten} ở ${x},${y} không phủ lên ô đá`);
   }
   // ranh giới kín ngoài các cửa đã khai
-  for (const [vx, vy, vw, vh] of bc.vung)
+  for (const [vx, vy, vw, vh] of bc.ngo ? [] : bc.vung)
     for (let y = vy; y < vy + vh; y++)
       for (let x = vx; x < vx + vw; x++) {
         if (oChan[y * w + x] || bc.cua.some((c) => trong(c, x, y))) continue;

@@ -8,6 +8,8 @@ import { ANH_CAO_TOI_DA, TILESET_CAO } from "./dung-to.mjs";
 import { thuMucMd, veBanDo, xepTo } from "./to-canh-quan.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { HINH, SO_MAU } from "./vung/me-hat-hoang-rai.mjs";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { CAT } from "./vung/me-hat-hoang.mjs";
 
 interface Mat {
   w: number;
@@ -47,7 +49,25 @@ describe("cảnh quan Mê Hạt Hoang (#3669)", () => {
     expect(khung.size).toBe(mau(ten) * dang);
   }); // prettier-ignore
 
-  // md chờ ở `docs/canh-quan-cho/` tới khi bản đồ vào `shared/`; chuyển sang `docs/canh-quan/` thì `to-canh-quan.test.ts` tự kiểm sâu hơn
+  it("đá rải theo lưới: gờ cát ở chân chỉ là vệt ngắn, không kẻ ngang cả ô (lộ hàng gạch)", () => {
+    const cat = new Set<number>(CAT);
+    for (const ten of ["da_son", "da_gio", "cuoi_son", "da_to_ong", "phien_da", "tru_non"]) {
+      const { dang, ve } = (
+        HINH as Record<string, { dang: number; ve(m: number, d: number): { s: Mat } }>
+      )[ten]!;
+      for (let d = 0; d < dang; d++) {
+        const { s } = ve(0, d);
+        for (let y = s.h - 3; y < s.h; y++) {
+          let dai = 0;
+          for (let x = 0; x < s.w; x++) {
+            dai = s.alpha(x, y) && cat.has(s.rgb(x, y)) ? dai + 1 : 0;
+            expect(dai, `${ten}/${d} hàng ${y}`).toBeLessThan(s.w * 0.7);
+          }
+        }
+      }
+    }
+  });
+
   const khung = veBanDo("me_hat_hoang") as { name: string; kind: string; surf: Mat }[];
   const rows = parseCanhQuanMd(readFileSync(`${thuMucMd("me_hat_hoang")}me_hat_hoang.md`, "utf8")).rows as Record<string, Record<string, string>[]>; // prettier-ignore
 

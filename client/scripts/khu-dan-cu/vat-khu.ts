@@ -294,7 +294,7 @@ export function vatKhu(bc: BoCuc): VatKhu[] {
     ra.push({
       v: ten,
       khung: [s],
-      neo: [goc.w / 2 - x0, s.h],
+      neo: [(LOAI[ten]!.tam?.[d[4] ?? 0] ?? goc.w / 2) - x0, s.h],
       x: Math.round(x * TILE),
       y: Math.round(day),
       z: SAT_DAT.includes(ten) ? "dat" : day,

@@ -304,6 +304,26 @@ export const GROUND_PALETTES: Readonly<Record<string, GroundPalette>> = {
     water: { base: 0x4d8199, shallow: 0x8fbccb, deep: 0x264f69, foam: 0xe6f3f7 },
     pebble: { base: 0x868b8c, dark: 0x5a6062, light: 0xbcc1c2 },
   },
+  // Quê nhà Hạt tộc: cát son ngả cam, đường buôn sẫm, sàn đá đỏ, nước ốc đảo lục lam
+  me_hat_hoang: {
+    ground: "cat",
+    grass: {
+      base: 0xd8a468,
+      dark: 0xbc8450,
+      light: 0xecc088,
+      alt: 0xcc8c58,
+      blade: 0x8c8458,
+      tip: 0xc8c890,
+      density: 0.025,
+      lean: 0.35,
+      specks: [],
+    },
+    dirt: { base: 0xb47c4c, dark: 0x8c5838, light: 0xcc9860 },
+    sand: { base: 0xecc894, dark: 0xd0a46c, light: 0xf8e0b4 },
+    stone: { base: 0xb4684a, dark: 0x703828, light: 0xd88c64 },
+    water: { base: 0x3c8c90, shallow: 0x7cc0b0, deep: 0x205c6c, foam: 0xe0f4e4 },
+    pebble: { base: 0xa8644a, dark: 0x6c3c30, light: 0xd89870 },
+  },
   // Hoang mạc cỏ cháy: cỏ vàng hung, đất nẻ, vũng nước xanh nhạt
   liet_ho_hoang: {
     grass: {
