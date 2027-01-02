@@ -11,8 +11,23 @@
  * (`nhan-nhiem-vu`, `quest-log`, `ui-quest-tracker`, `panel-nav`, `rarity`, `ui-util`); không import thứ `ui-panels` dùng mà gói khởi động không có (Rollup sẽ tách chunk chung vô danh tính vào tổng JS).
  */
 import "../nhiem-vu-moi.css";
-import { ITEM_BY_ID, type ItemDef, type QuestCtx, type QuestProgress } from "@tien-gioi/shared";
-import { nhiemVuSummary, questCards, type QuestCard } from "../nhiem-vu-model";
+import {
+  ITEM_BY_ID,
+  NPC_BY_ID,
+  NPC_RANGE,
+  DEFAULT_MAP_ID,
+  type ItemDef,
+  type QuestCtx,
+  type QuestProgress,
+} from "@tien-gioi/shared";
+import {
+  nhiemVuSummary,
+  questCards,
+  turnInHere,
+  turnInLabel,
+  type QuestCard,
+  type Spot,
+} from "../nhiem-vu-model";
 import type { DrawAim } from "../nhan-nhiem-vu";
 import { withFocusKept } from "../panel-nav";
 import { applyRarityText } from "../rarity";
@@ -27,6 +42,12 @@ export interface NhiemVuDeps {
   track: (questId: string) => void;
   tracking: () => string | null;
   applyItemVisual: (el: HTMLElement, def: ItemDef | undefined) => void;
+  /** Vị trí người chơi trong bản đồ hiện tại (`undefined` khi chưa có cảnh) */
+  pos: () => Spot | undefined;
+  /** Các LOẠI món đang khoá (máy chủ từ chối trả nhiệm vụ cần nộp món khoá) */
+  locked: () => ReadonlySet<string>;
+  /** Gửi ý định trả một nhiệm vụ (`questTurnIn`); máy chủ kiểm tầm NPC và mọi điều kiện */
+  turnIn: (questId: string) => void;
 }
 
 let deps: NhiemVuDeps | null = null;
@@ -43,6 +64,47 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: s
   if (text !== undefined) e.textContent = text;
   return e;
 };
+
+/** Một lượt "Trả N nhiệm vụ ở đây" đang chạy: gửi TUẦN TỰ, mỗi nhiệm vụ chờ máy chủ xác nhận (nhiệm vụ rời sổ) hoặc hết hạn, rồi nghỉ một nhịp cho bảng thưởng của nhiệm vụ trước hiện đủ lâu (máy chủ gửi hộp thoại + bảng thưởng cho MỖI lần trả: gửi dồn thì chúng đè nhau, chỉ còn bảng cuối). */
+let run: { left: string[] } | null = null;
+const CONFIRM_TIMEOUT_MS = 2500;
+const SHOW_REWARD_MS = 1100;
+const POLL_MS = 150;
+
+function runNext(): void {
+  if (!run || !deps) return;
+  const id = run.left.shift();
+  if (id === undefined) {
+    run = null;
+    render();
+    return;
+  }
+  deps.turnIn(id);
+  const t0 = Date.now();
+  const wait = (): void => {
+    const gone = !deps?.active().some((a) => a.id === id);
+    if (gone || Date.now() - t0 >= CONFIRM_TIMEOUT_MS) {
+      window.setTimeout(runNext, gone ? SHOW_REWARD_MS : 0);
+      return;
+    }
+    window.setTimeout(wait, POLL_MS);
+  };
+  window.setTimeout(wait, POLL_MS);
+}
+
+/** Bắt đầu trả lần lượt các nhiệm vụ `ids` (bỏ qua nếu đang có lượt chạy). */
+function startTurnIn(ids: readonly string[]): void {
+  if (run || ids.length === 0) return;
+  run = { left: [...ids] };
+  render();
+  runNext();
+}
+
+function npcSpot(id: string): Spot | undefined {
+  if (!Object.hasOwn(NPC_BY_ID, id)) return undefined;
+  const n = NPC_BY_ID[id];
+  return { x: n.x, y: n.y, mapId: n.mapId ?? DEFAULT_MAP_ID };
+}
 
 function ensureRoot(): HTMLElement {
   if (root && root.isConnected) return root;
@@ -178,7 +240,34 @@ function renderImpl() {
   const sum = nhiemVuSummary(cards);
   const list = el("div", "nvm-list");
   list.append(...cards.map(cardEl));
-  r.replaceChildren(...(sum ? [el("p", "nvm-sum", sum)] : []), list);
+  const head: HTMLElement[] = [];
+  if (sum) head.push(el("p", "nvm-sum", sum));
+  // "Trả N nhiệm vụ ở đây": chỉ khi có nhiệm vụ đã đủ mà người giao đứng trong tầm (việc làm được ngay); nhiệm vụ cần món ĐANG KHOÁ được báo MỘT dòng thay vì N thông báo của máy chủ
+  const here = turnInHere(cards, deps.pos(), npcSpot, NPC_RANGE - 6, deps.locked(), (id) =>
+    Object.hasOwn(ITEM_BY_ID, id) ? ITEM_BY_ID[id].name : id,
+  );
+  const label = turnInLabel(here.ids.length);
+  if (label) {
+    const b = el("button", "nvm-turnin", run ? "Đang trả…" : label);
+    b.type = "button";
+    b.dataset.nav = "nvm-turnin";
+    b.disabled = run !== null;
+    b.setAttribute(
+      "aria-label",
+      `${label}: ${here.ids.length} nhiệm vụ đã đủ, người giao đang ở gần`,
+    );
+    b.addEventListener("click", () => startTurnIn(here.ids));
+    head.push(b);
+  }
+  if (here.lockedNames.length > 0)
+    head.push(
+      el(
+        "p",
+        "nvm-lockednote",
+        `Cần nộp món đang khoá (${here.lockedNames.join(", ")}): mở khoá trong Túi đồ trước khi trả.`,
+      ),
+    );
+  r.replaceChildren(...head, list);
 }
 
 /** Vẽ lại các thẻ từ sổ nhiệm vụ hiện tại, giữ focus bàn phím (`withFocusKept`). */

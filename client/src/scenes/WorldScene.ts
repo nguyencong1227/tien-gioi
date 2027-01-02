@@ -1579,6 +1579,8 @@ export class WorldScene extends Phaser.Scene {
       onLookSalon: (msg) => !this.isReconnecting && this.room.send(LOOK_MSG.salon, msg),
       // Hộp thoại cửa hàng phục sức (#2658 d): máy chủ kiểm tầm NPC + vai `shop` + mục bán + ví (trừ ví -> lưu -> cấp kho), rồi gửi toast + `wardrobe` + ví mới
       onLookBuy: (msg) => !this.isReconnecting && this.room.send(LOOK_MSG.buy, msg),
+      // vị trí ĐOÁN TRƯỚC (cùng cái cảnh dùng để vẽ); máy chủ vẫn kiểm tầm NPC bằng vị trí THẬT của nó
+      getMyPos: () => ({ x: this.predX, y: this.predY, mapId: this.map.def.id }),
       getMyAppearance: () => {
         const me = this.me();
         return me

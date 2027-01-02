@@ -210,3 +210,34 @@ html.menu-moi .nvm-desc {
   margin: 0 0 4px;
   opacity: 0.85;
 }
+html.menu-moi .nvm-turnin {
+  flex: 0 0 auto;
+  min-height: 52px;
+  border: 2px solid var(--gold);
+  border-radius: 10px;
+  background: rgba(120, 90, 30, 0.9);
+  color: #fff3c8;
+  font: inherit;
+  font-size: var(--fs-14, 14px);
+  font-weight: 700;
+  cursor: pointer;
+}
+html.menu-moi .nvm-turnin:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+html.menu-moi .nvm-turnin:active:not(:disabled) {
+  transform: scale(0.97);
+  filter: brightness(1.25);
+}
+html.menu-moi .nvm-turnin:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+html.menu-moi .nvm-lockednote {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px dashed rgba(200, 120, 100, 0.7);
+  font-size: var(--fs-12, 12px);
+}

@@ -1,7 +1,23 @@
 // Mô hình thẻ của bảng Nhiệm vụ kiểu mới (`nhiem-vu-model.ts`), dùng nhiệm vụ THẬT của game (id ổn định của chuỗi đầu).
-import { questDefAny, type InvSlot, type QuestCtx, type QuestProgress } from "@tien-gioi/shared";
+import {
+  DEFAULT_MAP_ID,
+  ITEM_BY_ID,
+  NPC_BY_ID,
+  NPC_RANGE,
+  questDefAny,
+  type InvSlot,
+  type QuestCtx,
+  type QuestProgress,
+} from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
-import { cardFrac, questCards, readyCardCount } from "./nhiem-vu-model";
+import {
+  cardFrac,
+  questCards,
+  readyCardCount,
+  turnInHere,
+  turnInLabel,
+  type Spot,
+} from "./nhiem-vu-model";
 
 const ctx = (inv: (InvSlot | null)[] = [], realm = 0, tier = 0): QuestCtx => ({ realm, tier, inv });
 const prog = (id: string, step = 0, count = 0): QuestProgress =>
@@ -92,5 +108,101 @@ describe("questCards: thứ tự, id lạ, đếm", () => {
     const [c] = questCards([prog("lang_hai", 0, 1)], ctx());
     for (const part of [c.title, "Hằng ngày", c.giver!.name, c.step, "Thưởng:"])
       expect(c.aria).toContain(part);
+  });
+});
+
+describe("turnInHere: Trả N nhiệm vụ ở đây", () => {
+  const spotOf = (id: string): Spot | undefined =>
+    Object.hasOwn(NPC_BY_ID, id)
+      ? { x: NPC_BY_ID[id].x, y: NPC_BY_ID[id].y, mapId: NPC_BY_ID[id].mapId ?? DEFAULT_MAP_ID }
+      : undefined;
+  const nameOf = (id: string) => ITEM_BY_ID[id]?.name ?? id;
+  // ba nhiệm vụ ĐÃ ĐỦ: nhap_the (Trưởng trấn), lang_hai và nop_nanh (cùng Bảng cáo thị)
+  const cards = () =>
+    questCards(
+      [prog("lang_hai", 1), prog("nop_nanh", 1), prog("nhap_the", 1)],
+      ctx(bag("nanh_soi", 5)),
+    );
+  const near = (id: string, dy = 10): Spot => ({
+    x: spotOf(id)!.x,
+    y: spotOf(id)!.y + dy,
+    mapId: DEFAULT_MAP_ID,
+  });
+  const none = new Set<string>();
+
+  it("đứng gần người giao nào thì chỉ nhiệm vụ của người đó (theo thứ tự thẻ: chính tuyến trước)", () => {
+    const c = cards();
+    expect(c.map((x) => x.id)).toEqual(["nhap_the", "lang_hai", "nop_nanh"]);
+    expect(turnInHere(c, near("cao_thi"), spotOf, NPC_RANGE, none, nameOf).ids).toEqual([
+      "lang_hai",
+      "nop_nanh",
+    ]);
+    expect(turnInHere(c, near("truong_tran"), spotOf, NPC_RANGE, none, nameOf).ids).toEqual([
+      "nhap_the",
+    ]);
+  });
+
+  it("ngoài tầm, khác bản đồ, chưa có vị trí, vị trí hỏng: không có gì", () => {
+    const c = cards();
+    const far: Spot = {
+      x: spotOf("cao_thi")!.x,
+      y: spotOf("cao_thi")!.y + NPC_RANGE + 1,
+      mapId: DEFAULT_MAP_ID,
+    };
+    expect(turnInHere(c, far, spotOf, NPC_RANGE, none, nameOf).ids).toEqual([]);
+    expect(
+      turnInHere(c, { ...near("cao_thi"), mapId: "bản_đồ_khác" }, spotOf, NPC_RANGE, none, nameOf)
+        .ids,
+    ).toEqual([]);
+    expect(turnInHere(c, undefined, spotOf, NPC_RANGE, none, nameOf).ids).toEqual([]);
+    expect(
+      turnInHere(c, { x: Number.NaN, y: 0, mapId: DEFAULT_MAP_ID }, spotOf, NPC_RANGE, none, nameOf)
+        .ids,
+    ).toEqual([]);
+  });
+
+  it("đúng mép tầm thì còn tính, quá một chút thì không", () => {
+    const c = cards();
+    const edge = { ...near("cao_thi", 0), y: spotOf("cao_thi")!.y + NPC_RANGE };
+    expect(turnInHere(c, edge, spotOf, NPC_RANGE, none, nameOf).ids).toEqual([
+      "lang_hai",
+      "nop_nanh",
+    ]);
+    expect(
+      turnInHere(c, { ...edge, y: edge.y + 0.5 }, spotOf, NPC_RANGE, none, nameOf).ids,
+    ).toEqual([]);
+  });
+
+  it("nhiệm vụ chưa đủ không tính; nhiệm vụ không có NPC (tông môn) không tính", () => {
+    const c = questCards([prog("lang_hai", 0, 3), prog("nop_nanh", 1)], ctx(bag("nanh_soi", 5)));
+    expect(turnInHere(c, near("cao_thi"), spotOf, NPC_RANGE, none, nameOf).ids).toEqual([
+      "nop_nanh",
+    ]);
+    expect(turnInHere(c, near("cao_thi"), () => undefined, NPC_RANGE, none, nameOf).ids).toEqual(
+      [],
+    );
+  });
+
+  it("món cần NỘP đang khoá: nhiệm vụ đó bị loại và tên món ghi MỘT lần (máy chủ từ chối trả món khoá)", () => {
+    const c = cards();
+    const r = turnInHere(c, near("cao_thi"), spotOf, NPC_RANGE, new Set(["nanh_soi"]), nameOf);
+    expect(r.ids).toEqual(["lang_hai"]);
+    expect(r.lockedNames).toEqual([nameOf("nanh_soi")]);
+    // khoá món KHÔNG liên quan thì không ảnh hưởng
+    expect(
+      turnInHere(c, near("cao_thi"), spotOf, NPC_RANGE, new Set(["hoi_huyet_dan"]), nameOf).ids,
+    ).toHaveLength(2);
+  });
+
+  it("thẻ mang đúng danh sách món phải nộp", () => {
+    const [c] = questCards([prog("nop_nanh", 1)], ctx(bag("nanh_soi", 5)));
+    expect(c.collectIds).toEqual(["nanh_soi"]);
+    expect(questCards([prog("nhap_the", 1)], ctx())[0].collectIds).toEqual([]);
+  });
+
+  it("nhãn nút", () => {
+    expect(turnInLabel(1)).toBe("Trả 1 nhiệm vụ ở đây");
+    expect(turnInLabel(3)).toBe("Trả 3 nhiệm vụ ở đây");
+    for (const n of [0, -1, 1.5, Number.NaN]) expect(turnInLabel(n)).toBeNull();
   });
 });

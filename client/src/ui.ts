@@ -421,6 +421,8 @@ export interface UiCallbacks {
   onSkillSlot?: (slot: SkillSlot, skillId: string) => void;
   /** Đang đánh (ô đan dùng ngay lúc chạm) hay không (đợi nhấc ngón, để giữ đổi loại đan) */
   isFighting?: () => boolean;
+  /** Vị trí người chơi trong bản đồ hiện tại (Nhiệm vụ kiểu mới: nút "Trả N nhiệm vụ ở đây" chỉ hiện khi người giao trong tầm); `undefined` khi chưa có cảnh */
+  getMyPos?: () => { x: number; y: number; mapId: string } | undefined;
   /** Túi đồ kiểu mới: khoá / mở khoá một LOẠI món (`invLock`); máy chủ trả lại `InvMsg.locked`, client không đoán trước */
   onInvLock?: (itemId: string, locked: boolean) => void;
   /** Bảng Công pháp vừa mở: cảnh dựng mô hình mới từ sổ chiêu hiện tại (`ui.setSkillsModel`) */
@@ -1696,6 +1698,9 @@ const nhiemVuDeps: NhiemVuDeps = {
   },
   tracking: () => trackingQuestId,
   applyItemVisual,
+  pos: () => callbacks?.getMyPos?.(),
+  locked: () => lockedItems,
+  turnIn: (questId) => callbacks?.onDialogAction({ kind: "turnIn", questId }),
 };
 const nhiemVuMoiRunner = createPanelRunner(menuMoiNhiemVu, (m) => m.nhiemVuMoi.init(nhiemVuDeps));
 

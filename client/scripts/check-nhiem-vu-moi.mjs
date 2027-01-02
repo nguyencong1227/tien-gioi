@@ -136,14 +136,17 @@ try {
           aimItem: !!c.querySelector('.nvm-aim-item'), rw: [...c.querySelectorAll('.nvm-rw')].map((x) => ({ t: x.textContent, ico: !!x.querySelector('.nvm-rw-ico') })), nonav: !!c.querySelector('.nvm-nonav'), aria: c.getAttribute('aria-label'), ...r(c) }; }) : [];
       return { root: !!root && !root.hidden, rootExists: !!root, cards, sum: root && root.querySelector('.nvm-sum') ? root.querySelector('.nvm-sum').textContent : '', empty: !!(root && root.querySelector('.nvm-empty')),
         oldCards: document.querySelectorAll('#quest-list .q-card').length, oldRows: document.querySelectorAll('#quest-list .q-row').length, oldListText: $('#quest-list').textContent.length,
-        count: $('#quest-count').textContent, modalHidden: modal.hidden, tracking: window.__ui.getTrackingQuestId(), nav: window.__nav || [],
+        turnin: (() => { const b = $('#nhiem-vu-moi .nvm-turnin'); return b ? { text: b.textContent, disabled: b.disabled, h: r(b).h, aria: b.getAttribute('aria-label') } : null; })(), lockNote: (() => { const n = $('#nhiem-vu-moi .nvm-lockednote'); return n ? n.textContent : ''; })(), count: $('#quest-count').textContent, modalHidden: modal.hidden, tracking: window.__ui.getTrackingQuestId(), nav: window.__nav || [],
         bar: modal.querySelector(':scope > .ptabs') ? r(modal.querySelector(':scope > .ptabs')) : null, vh: innerHeight, vw: innerWidth, ow: document.documentElement.scrollWidth, mw: modal.scrollWidth, mc: modal.clientWidth };
     })()`);
+  const sentLogNv = () => J("window.__sent");
   const openWith = async (query, f) => {
     await open(query, f.w, f.h, f.mobile);
     await evalJs(`(() => { const sc = window.__scene; window.__nav = [];
       const orig = sc.showQuestNav.bind(sc);
       sc.showQuestNav = (id) => { window.__nav.push(id); return orig(id); };
+      window.__sent = []; const os = sc.room.send.bind(sc.room);
+      sc.room.send = (t, d) => { if (t === "questTurnIn") window.__sent.push({ t, d, at: Date.now() }); return os(t, d); };
       return 1; })()`);
   };
   const P = (id, step = 0, count = 0) => ({ id, step, count });
@@ -290,6 +293,96 @@ try {
       "không còn nhiệm vụ: thông báo trống, không thẻ nào",
     );
   }
+
+  // ---------------------------------------------------------------- 3. "Trả N nhiệm vụ ở đây" (A chốt ở #3881): chỉ khi người giao trong NPC_RANGE, trả TUẦN TỰ
+  console.log(
+    "--- Trả N nhiệm vụ ở đây, 390x844: chỉ khi người giao trong tầm; gửi tuần tự, không dồn ---",
+  );
+  await openWith("skills=mock&n=2&realm=3&menu=moi", { w: 390, h: 844, mobile: true });
+  const seedReady = async (locked) => {
+    const active = [P("lang_hai", 1, 0), P("nop_nanh", 1, 0), P("nhap_the", 1, 0)];
+    await evalJs(`(() => { const me = window.__scene.me(); me.tier = 0;
+      const slots = [{ itemId: "nanh_soi", qty: 5 }]; while (slots.length < 24) slots.push(null);
+      window.__ui.onInv({ slots, cd: {}${locked ? `, locked: ${JSON.stringify(locked)}` : ""} });
+      window.__ui.onQuests({ active: ${JSON.stringify(active)}, done: [], dailyDone: [] }); return 1; })()`);
+    await sleep(300);
+  };
+  // đứng cách NPC `npc` (`window.__craftData.NPC_BY_ID`, chỉ có ở ?debug=1) `dy` px về phía nam; dy lớn thì ở xa
+  const stand = (npc, dy) =>
+    evalJs(
+      `(() => { const sc = window.__scene, me = sc.me(), n = window.__craftData.NPC_BY_ID.${npc}; me.x = n.x; me.y = n.y + ${dy}; sc.predX = me.x; sc.predY = me.y; return 1; })()`,
+    );
+  await seedReady();
+  await stand("cao_thi", 10); // cách Bảng cáo thị 10 px, cách Trưởng trấn xa hơn tầm nhiều
+  await openQuest();
+  st = await state();
+  check(
+    st.turnin &&
+      st.turnin.text === "Trả 2 nhiệm vụ ở đây" &&
+      !st.turnin.disabled &&
+      st.turnin.h >= 48,
+    `đứng cạnh Bảng cáo thị: nút "${st.turnin?.text}" (cao ${st.turnin?.h} px), KHÔNG tính nhiệm vụ của Trưởng trấn ở xa`,
+  );
+  await shot("nhiem-vu-moi-tra-nhieu");
+  await stand("cao_thi", 500);
+  await evalJs("window.__ui.toggleQuestModal(false); window.__ui.toggleQuestModal(true); 1");
+  await sleep(500);
+  st = await state();
+  check(!st.turnin, "đứng xa mọi người giao: KHÔNG có nút Trả");
+  await stand("cao_thi", 10);
+  await evalJs("window.__ui.toggleQuestModal(false); window.__ui.toggleQuestModal(true); 1");
+  await sleep(500);
+  await evalJs("window.__sent.length = 0; 1");
+  const t0 = Date.now();
+  await tap(".nvm-turnin");
+  await sleep(500);
+  let sentTurn = await sentLogNv();
+  st = await state();
+  check(
+    sentTurn.length === 1 &&
+      sentTurn[0].d.questId === "lang_hai" &&
+      st.turnin &&
+      st.turnin.disabled &&
+      /Đang trả/.test(st.turnin.text),
+    `bấm: chỉ MỘT tin questTurnIn đi ngay (${JSON.stringify(sentTurn.map((m) => m.d.questId))}), nút "${st.turnin?.text}" mờ trong lúc chạy`,
+  );
+  // máy chủ giả xác nhận nhiệm vụ đầu (rời sổ): nhiệm vụ kế chỉ đi sau một nhịp cho bảng thưởng hiện
+  await evalJs(
+    `window.__ui.onQuests({ active: ${JSON.stringify([P("nop_nanh", 1, 0), P("nhap_the", 1, 0)])}, done: [], dailyDone: [] }); 1`,
+  );
+  const tGone = Date.now();
+  for (let k = 0; k < 40 && (await sentLogNv()).length < 2; k++) await sleep(100);
+  sentTurn = await sentLogNv();
+  const gap = sentTurn[1] ? sentTurn[1].at - tGone : -1;
+  check(
+    sentTurn.length === 2 && sentTurn[1].d.questId === "nop_nanh" && gap >= 900,
+    `nhiệm vụ thứ hai đi SAU khi máy chủ xác nhận + nghỉ một nhịp (${gap} ms >= 900), đúng thứ tự (${sentTurn.map((m) => m.d.questId).join(", ")})`,
+  );
+  // nhiệm vụ thứ hai KHÔNG được xác nhận: hết hạn chờ rồi kết thúc lượt, nút trở lại
+  await sleep(3200);
+  sentTurn = await sentLogNv();
+  st = await state();
+  check(
+    sentTurn.length === 2 && st.turnin && !st.turnin.disabled,
+    `không được xác nhận: hết hạn chờ, KHÔNG gửi thêm, nút dùng lại được ("${st.turnin?.text}")`,
+  );
+  check(
+    Date.now() - t0 > 3000,
+    "cả lượt kéo dài đủ lâu để bảng thưởng từng nhiệm vụ hiện được (không dồn)",
+  );
+  // món cần nộp đang khoá: nhiệm vụ đó bị loại, ghi chú MỘT dòng
+  await seedReady(["nanh_soi"]);
+  await stand("cao_thi", 10);
+  await evalJs("window.__ui.toggleQuestModal(false); window.__ui.toggleQuestModal(true); 1");
+  await sleep(500);
+  st = await state();
+  check(
+    st.turnin &&
+      st.turnin.text === "Trả 1 nhiệm vụ ở đây" &&
+      /Nanh/.test(st.lockNote) &&
+      /mở khoá/.test(st.lockNote),
+    `món nộp đang khoá: chỉ còn "${st.turnin?.text}", ghi chú một dòng "${st.lockNote}"`,
+  );
 
   check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
   ws.close();
