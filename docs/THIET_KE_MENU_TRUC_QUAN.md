@@ -42,7 +42,7 @@ Mảnh nào cũng là module lá (không import `ui.ts`), có test riêng.
 | **Tông môn** | Cờ hiệu + cấp + thanh cống hiến ở đầu; thành viên là hàng có chân dung; kho và cửa hàng tông dùng ô hình | Nhật ký gập lại |
 | **Xã hội** | Hàng có chân dung nhỏ, chấm trực tuyến, ba nút biểu tượng (nhắn, mời đội, thêm) | Tên, cảnh giới |
 
-Điều cần kiểm khi làm: chỉ số nào hiện "tốt hơn" phải dùng đúng phép so hiện có (hai món lệch chỉ số khác nhau thì không đánh mũi tên); chân dung NPC còn thiếu thì lùi về hình trên bản đồ, không để ô trống.
+Điều cần kiểm khi làm: mũi tên và nút mặc dùng chung MỘT hàm so, đúng định nghĩa "tốt hơn hẳn" ở 151.5 (đủ cảnh giới, không chỉ số nào giảm, ít nhất một chỉ số tăng); được cái này mất cái kia thì chỉ hiện ▲▼, không tự gợi ý mặc; chân dung NPC còn thiếu thì lùi về hình trên bản đồ, không để ô trống.
 
 ## 4. Thứ tự làm (151, mỗi bảng một PR, sau cờ `?menu=moi`)
 

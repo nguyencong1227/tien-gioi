@@ -11,7 +11,7 @@
 ### Người chơi
 
 - **Bảng menu kiểu mới, bước 1: thanh thẻ dưới đáy (B, mục 151, #3879; CHỈ khi thêm `?menu=moi`, mặc định TẮT nên người chơi chưa thấy):** Đạo thể, Công pháp, Túi đồ, Nhiệm vụ có chung một thanh ở đáy (Đạo thể, Công pháp, Túi đồ, Nhiệm vụ, Đóng); chạm một lần là đổi bảng, bảng cũ đóng và bảng mới mở ngay không trượt lại, mũi tên Trái / Phải đi giữa các thẻ; lần mở sau nhớ chỗ cuộn. Nút cao 52 px, có nhãn chữ; điện thoại thay nút Đóng nổi và dấu ✕ đầu bảng bằng nút Đóng của thanh. Mã và CSS nạp lười cùng chunk bảng, cờ tắt thì không tải gì.
-- **Mỗi chiêu một biểu tượng riêng (N, mục 150.3, #3875):** ô chiêu và bảng Công pháp hiện đúng hình của chiêu trên nền màu hệ, 128 chiêu; bốn kiểu khung phẩm giữ nguyên, chỉ áp sát mép hơn. Chiêu chưa có hình riêng vẫn dùng biểu tượng theo phong cách.
+- **Mỗi chiêu một biểu tượng riêng (N, mục 150.3, #3875):** ô chiêu và bảng Công pháp hiện đúng hình của chiêu trên nền màu hệ, đủ 134 chiêu; bốn kiểu khung phẩm giữ nguyên, chỉ áp sát mép hơn.
 - **Hình riêng cho sáu chiêu Băng và Phong chưa có hình (I, mục 150.3, #3848; chờ duyệt, CHƯA vào game):** Hàn Thi Tỏa Mạch, Băng Tiễn Vũ, Hàn Tiêm Phục, Phong Lâm Phục, Cuồng Phong Vũ, Phong Huyền Hào. Mỗi chiêu một hình theo đúng mô tả, thẻ HU-129 đến HU-134 ở trang duyệt.
 - **Hình nền Mê Hạt Hoang (J, N, #3746; bản đồ CHƯA mở cổng nên người chơi chưa vào được):** bộ ô đất cát son, cây cỏ và đá riêng của vùng, bảng màu, nắng gắt và cát bay thưa.
 - **Bản vẽ ba người ở Sa Ổ Trạm, Mê Hạt Hoang (N, #3871; chờ duyệt, CHƯA vào game):** lái buôn sa mạc lắc chuông lạc đà, cô gái giữ giếng rót nước cho cát nảy mầm, kẻ đào mộ xúc cát tìm cổ vật; thẻ NPC-77..79.
