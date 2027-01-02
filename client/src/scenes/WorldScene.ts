@@ -4818,6 +4818,7 @@ export class WorldScene extends Phaser.Scene {
               paint: (icon: HTMLElement) => d && this.paintSkillIcon(icon, d),
             };
           }),
+          () => this.isInCombat(),
           (slot) => {
             if (slot !== null && !this.isReconnecting)
               this.room.send(SKILL_MSG.slot, slotMessage(slot as SkillSlot, def.id));

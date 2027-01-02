@@ -111,7 +111,7 @@ function place(c: NonNullable<typeof card>): void {
   if (!cur.width) return;
   const inside = cur.right <= innerWidth && cur.bottom <= innerHeight;
   if (c.box.style.left && inside && !hitsButton(cur, buttons)) return;
-  const p = placeCard(innerWidth, innerHeight, cur.width, cur.height, buttons, seen("#ui .panel"));
+  const p = placeCard(innerWidth, innerHeight, cur.width, cur.height, buttons, seen("#ui .panel, #gain-feed"));
   c.box.style.left = `${p.x}px`;
   c.box.style.top = `${p.y}px`;
 }
