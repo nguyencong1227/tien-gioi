@@ -357,6 +357,15 @@ try {
         const gap = ['quest-tracker', 'party-panel'].filter((id) => $(id).classList.contains('collapsed'));
         const bam = () => gap.forEach((id) => $(id === 'quest-tracker' ? 'qt-toggle' : 'party-btn-toggle').click());
         await wait(); look('đội + nhiệm vụ thu gọn', ['party-panel', 'quest-tracker', 'hud']);
+        {
+          // khung chat vừa có tin (rộng nhất lúc thu gọn) không đè cột trái; ép trạng thái, không chờ hẹn giờ
+          const chat = $('chat'), nghi = chat.classList.contains('idle');
+          chat.classList.remove('idle');
+          const c = chat.getBoundingClientRect();
+          const de = ['hud', 'party-panel', 'quest-tracker'].filter((id) => { const r = boxOf($(id)); return Math.min(c.right, r.right) - Math.max(c.left, r.left) > -4 && Math.min(c.bottom, r.bottom) - Math.max(c.top, r.top) > -4; });
+          out.push({ ten: 'chat vừa có tin', hop: [[c.left, c.top, c.width, c.height].map(Math.round).join()], loi: de.map((id) => 'đè ' + id) });
+          chat.classList.toggle('idle', nghi);
+        }
         bam(); await wait(); look('đội + nhiệm vụ mở', ['party-panel', 'quest-tracker', 'hud']);
         bam();
         ui.onDungeonState({ phase: 'running', deadlineInMs: 300000, mobsLeft: 7, boss: { hp: 800, maxHp: 1000 }, members: [1, 2, 3, 4].map((i) => ({ name: 'Dao Huu So ' + i, hp: 50, maxHp: 100, alive: true })) });
