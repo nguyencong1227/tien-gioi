@@ -542,6 +542,32 @@ export function oXuong(hat = 1) {
 }
 
 // ------------------------------------------------------------------ PHỦ VÔ CHỦ
+/** Tường phủ chạy dọc bắc nam, dài 3 ô, cùng chiều cao với `tuongPhu`: 1 = nguyên, 2 = sụp quãng giữa. Khúc nam che mặt đầu tường của khúc bắc nên đặt liền là thành dải. */
+export function tuongDoc(hat = 1) {
+  const t = to(18, 84);
+  const y = t.h - 4;
+  for (let j = 0; j <= 47; j++) {
+    const day = y - 47 + j;
+    for (let p = 2; p <= 15; p++) {
+      const c = hat === 1 ? 31 : round(min(31, 3 + abs(j - 24) * 1.5 + bam(p >> 1, j >> 2, 40) * 9)); // prettier-ignore
+      for (let q = day - c; q <= day; q++) {
+        const d = day - q;
+        if (c === 31 && d > 25)
+          t.px(p, q, NGOI[p === 8 || p === 9 ? 4 : j % 4 === 0 ? 0 : p < 8 ? 3 : 1]); // prettier-ignore
+        else if (p === 2 || p === 15) continue;
+        else if (d < 5) t.px(p, q, chon(DA, d === 4 ? 4 : 2));
+        else if (c < 31 && d > c - 2) t.px(p, q, VOI[p < 9 ? 3 : 2]);
+        else if (c < 31 || bam(p >> 2, d >> 2, hat + 42) > 0.84)
+          t.px(p, q, d % 5 === 0 ? SON[0] : chon(SON, 2.2 + (bam(p >> 2, d >> 2, 6) - 0.5))); // prettier-ignore
+        else t.px(p, q, chon(VOI, 2.2 - (d > 22 ? 1.4 : 0) - (p > 9 ? 0.6 : 0)));
+      }
+    }
+  }
+  if (hat === 2) daLo(t, [[5, 2.4], [13, 2]], y - 14); // prettier-ignore
+  reu(t, hat + 5, 0.16);
+  return vien(t, MUC);
+}
+
 /** Cổng phủ: hai trụ son tróc, mái ngói thủng, dải lụa cưới rách, một đèn còn treo một đèn rơi. Lòng 4 ô. */
 export function congPhu() {
   const t = to(128, 106);
@@ -786,21 +812,22 @@ export function kieuCuoi() {
   return vien(t, MUC);
 }
 
-/** Nấm mồ nhà chồng: ụ đất, bài gỗ trơn buộc dải trắng, bát hương nguội; `hat` 2 bị bới một bên. */
+/** Nấm mồ nhà chồng: ụ đất, bia đá rộng để trơn buộc dải trắng, bát hương nguội; `hat` 2 bị bới một bên. */
 export function moPhu(hat = 1) {
   const t = to(48, 46);
   const y = t.h - 5;
-  t.da([[19, y - 12], [20, y - 36], [24, y - 39], [28, y - 36], [29, y - 12]], (p, q) => chon(GO, 3 - (p - 19) * 0.16 - (bam(p, q >> 3, hat) > 0.8 ? 1 : 0))); // prettier-ignore
-  t.khoi([[17, y - 29, 1.5, 31, y - 28, 1.5]], lang(TRANG, 0.3, 2.6), { day: 2 });
+  hop(t, 14, y - 32, 34, y - 8, (p, q) => (q === y - 32 && (p === 14 || p === 34) ? null : chon(DA, (q < y - 30 || p < 16 ? 5 : p > 32 ? 1.6 : 3.4) - (bam(p >> 1, q >> 1, hat) > 0.86 ? 1 : 0)))); // prettier-ignore
+  hop(t, 18, y - 28, 30, y - 12, (p, q) => DA[q === y - 28 || p === 18 ? 1 : 2]); // lòng bia lõm, để trống
+  t.khoi([[14, y - 23, 1.5, 34, y - 22, 1.5]], lang(TRANG, 0.3, 2.6), { day: 2 });
   t.net(
     [
-      [30, y - 28],
-      [33, y - 21],
-      [31, y - 16],
+      [33, y - 22],
+      [36, y - 16],
+      [34, y - 11],
     ],
     TRANG[1],
   );
-  t.khoi([[10, y - 2, 4.6, 38, y - 2, 4.6], [17, y - 5, 5.6, 31, y - 5, 5.6], [24, y - 7, 6.4]], (p, q, s) => chon([0x3c3428, ...DAT], 0.3 + s * 3.4 + (bam(p >> 1, q >> 1, 5) - 0.5)), { day: 6 }); // prettier-ignore
+  t.khoi([[7, y - 2, 4.4, 41, y - 2, 4.4], [17, y - 5, 5.6, 31, y - 5, 5.6], [24, y - 7, 6.4]], (p, q, s) => bam(p >> 1, q >> 1, 5) > 0.55 ? chon(LA, 1 + s * 2.4) : chon([0x3c3428, ...DAT], 0.3 + s * 3.4), { day: 6 }); // prettier-ignore
   if (hat % 2 === 0) { for (let b = -5; b <= 5; b++) for (let a = -7; a <= 7; a++) if (hypot(a / 7, b / 5) < 1) t.px(36 + a, y - 4 + b, b < -2 ? 0x3c3428 : MUC); daLo(t, [[43, 2.2]], y); } // prettier-ignore
   t.khoi([[22, y - 1, 3, 26, y - 1, 3]], lang(DONG, 0, 2.6), { day: 3 });
   for (const a of [22, 24, 26])

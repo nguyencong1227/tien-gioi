@@ -1,6 +1,6 @@
 /* global console */
 /**
- * Khung nhìn bản phác Hắc Phong / Âm Sương mở rộng có đồ cảnh riêng đặt đúng chỗ (KC-58, KC-59): `npx tsx client/scripts/khu-dan-cu/xem-dat-do.ts <hac_phong|am_suong> <thư mục ra>`.
+ * Khung nhìn bản phác Hắc Phong / Âm Sương / Hồ Lâm Hải mở rộng có đồ cảnh riêng đặt đúng chỗ (KC-58, KC-59, KC-67): `npx tsx client/scripts/khu-dan-cu/xem-dat-do.ts <hac_phong|am_suong|ho_lam_hai> <thư mục ra>`.
  * Ra `<id>-<số>.png` 1366 x 768, đúng độ phóng trên máy tính. Nền bằng bộ vẽ nền của game, cây cỏ là hình đang dùng của vùng; chưa có quái, ánh sáng, thời tiết.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -18,14 +18,16 @@ import { LOAI, xepDo } from "./dat-do-rong";
 import { AM_SUONG_RONG } from "./phac-am-suong-rong";
 import { HAC_PHONG_RONG } from "./phac-hac-phong-rong";
 import type { Diem } from "./phac-han-giao";
+import { HO_LAM_HAI_RONG } from "./phac-ho-lam-hai-rong";
 import { luoi } from "./phac-rong";
 import { khungNhin } from "./phoi-canh";
 
 const NHIN: Record<string, readonly Diem[]> = {
   hac_phong: [[161, 16], [158, 51], [161, 133], [93, 140], [34, 135], [158, 69]],
+  ho_lam_hai: [[161, 21], [167, 76], [167, 140], [96, 146], [32, 141], [96, 155]],
   am_suong: [[166, 12], [166, 67], [173, 129], [107, 151], [43, 141], [172, 32]],
 }; // prettier-ignore
-const p = [HAC_PHONG_RONG, AM_SUONG_RONG].find((b) => b.id === process.argv[2])!;
+const p = [HAC_PHONG_RONG, AM_SUONG_RONG, HO_LAM_HAI_RONG].find((b) => b.id === process.argv[2])!;
 const ra = process.argv[3] ?? "/var/tmp/dat-do";
 mkdirSync(ra, { recursive: true });
 const [W, H] = p.moi;
@@ -39,7 +41,7 @@ const DA_LON = loc(/canh\.da_/, (s) => s.w === 32 && s.h === 32);
 const DA_NHO = loc(/canh\.da_/, (s) => s.w === 16 && s.h === 16);
 const CO_CAO = loc(/o_co_cao/);
 const CO = loc(/\.tham\.(?!o_co_cao)(?!.*(sen|cat|reu|lau|nuoc|beo|say))/);
-const VEN = loc(/\.tham\..*(lau_tro|say_nuoc)/);
+const VEN = loc(/\.tham\..*(lau_tro|say_nuoc|lau_long_cao)/);
 const DO = dsDo.map(([ten, hat, [x, y]]) => ({ s: (LOAI[ten].ve(hat) as unknown as { s: Surface }).s.scale(2) as Surface, x, y, nuoc: LOAI[ten].nen === "nuoc" })); // prettier-ignore
 const nguoi = composeFrame(SIZES.S, LOOKS.nam, "down", "idle", 0) as Surface;
 
