@@ -34654,6 +34654,36 @@
         }
       ]
     },
+    "UI-12": {
+      "doi_tuong": "Biểu tượng bốn ô số liệu của chiêu",
+      "nhom": "UI",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "UI-12/T.png",
+          "chu_thich": "24x24, cạnh số trong bảng Công pháp: sức, tầm, hồi chiêu, linh lực",
+          "co_goc": [24, 24],
+          "so_khung": 4,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "UI-13": {
+      "doi_tuong": "Dấu nhỏ ở góc ô và cạnh chỉ số",
+      "nhom": "UI",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "UI-13/T.png",
+          "chu_thich": "12x12, khác nhau cả về dáng: tốt hơn, kém hơn, đã khoá, có việc mới",
+          "co_goc": [12, 12],
+          "so_khung": 4,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
     "VK-05": {
       "doi_tuong": "Ngoại hình vũ khí: Thanh vân kiếm ý (nam và nữ)",
       "nhom": "NV",
