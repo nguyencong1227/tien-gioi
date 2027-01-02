@@ -367,10 +367,26 @@ async function main() {
         await evalJs(
           // chỉ đo cái bóng: hình thân (vạt áo, giày) đè lên nó đổi theo đợt đồ hoạ nên làm trong suốt lúc đo
           `(() => { const sc = window.__scene; const me = sc.players.get(sc.sid); me.shadowOn = true; me.shadow.setVisible(${on});
-            for (const o of me.root.list) if (o !== me.shadow) o.setAlpha?.(0); return 1; })()`,
+            for (const o of me.root.list) if (o !== me.shadow) o.setAlpha?.(0);
+            return 1; })()`,
         );
         await frames(3);
       };
+      // hai lần đo phải cùng một điểm trên nền: camera còn trôi về nhân vật thì điểm đo lệch sang bụi cây bên cạnh (844x390)
+      let camTruoc = "";
+      let camYen = 0;
+      await until(
+        async () => {
+          const cam = await evalJs(
+            `(() => { const sc = window.__scene, v = sc.cameras.main.worldView, r = sc.players.get(sc.sid).root; return [sc.scenery?.state === "running", v.x, v.y, r.x, r.y].map((n) => (typeof n === "number" ? Math.round(n * 4) : n)).join(); })()`,
+          );
+          camYen = cam === camTruoc && !cam.startsWith("true") ? camYen + 1 : 0;
+          camTruoc = cam;
+          return camYen >= 10;
+        },
+        15000,
+        "camera đứng yên, cảnh rải xong",
+      );
       await setMyShadow(false);
       const info0 = await snap("sh0");
       await setMyShadow(true);
