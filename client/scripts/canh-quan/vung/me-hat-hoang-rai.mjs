@@ -1,4 +1,4 @@
-// Loài RẢI TỰ ĐỘNG của Mê Hạt Hoang (#3669): `docs/canh-quan-cho/me_hat_hoang.md`. Chưa có gói bản đồ nên game chưa đọc.
+// Loài RẢI TỰ ĐỘNG của Mê Hạt Hoang (#3669): `docs/canh-quan/me_hat_hoang.md`, gói `map-me_hat_hoang`.
 // Khung theo luật tờ cảnh quan: cây rộng Chân x 32 và cao Cao x 16, đá đúng bội ô, thảm một ô. Vật lớn đặt tay (tháp, cổng, lều, hang...) ở `me-hat-hoang.mjs`.
 import { bam, tong, Tranh } from "../net.mjs";
 import { BAC, bong, catDon, daVan, DOC, GO, HINH as DO_CANH, LUC, SON, VAN, XUONG } from "./me-hat-hoang.mjs"; // prettier-ignore
@@ -7,6 +7,7 @@ import { phan } from "./u-hung-linh.mjs";
 const { abs, cos, hypot, max, min, PI, sin } = Math;
 const o16 = () => new Tranh(16, 16);
 const CO = [0x7c6034, 0xa08044, 0xc4a458, 0xe0c878, 0xf4e4a4]; // cỏ kim khô
+const VAI_DO = [0x8c2c2c, 0xc04838, 0xe07850];
 const HONG = [0x7c3450, 0xa8506c, 0xd07c90, 0xeca8b0, 0xfcd4d0];
 
 /** Dùng lại hình đồ cảnh, chèn giữa khung rộng `w` (chân vẫn sát đáy). */
@@ -168,6 +169,21 @@ const phienDa = (_m, d) => da(32, 16, [[[6, 11, 4, 25, 10, 4.2]], [[7, 9, 4.4, 1
 /** Trụ non: chồng đá thót eo, mũ đá đội lệch. */
 const truNon = (_m, d) => da(16, 32, [[[8, 27, 4.6, 8, 15, 2.6], [7, 8, 4.4, 10, 8, 4]], [[8, 27, 4.8, 9, 17, 3], [8, 10, 3.6, 7, 6, 3.4]], [[7, 27, 4.4, 8, 16, 2.4], [6, 9, 3.6, 10, 7, 3.6]]][d], daVan(d + 3)); // prettier-ignore
 
+/** Mốc đá xếp: đá dẹt chồng so le, trên nhỏ dưới to, dải vải đỏ buộc ngang bay theo gió. */
+function mocDa(_m, d) {
+  const v = new Tranh(16, 32);
+  const lop = d
+    ? [[7.6, 28, 5.8, 2.4], [8.6, 24, 4.6, 2], [7.2, 20.6, 3.8, 1.8], [8.4, 17.4, 2.6, 1.6]]
+    : [[8, 28, 6, 2.6], [7, 23.8, 4.8, 2.2], [8.8, 19.8, 4, 2], [7.8, 16.2, 3.2, 1.8], [8.6, 13.2, 2, 1.4]]; // prettier-ignore
+  for (const [i, [x, y, rx, ry]] of lop.entries())
+    phan(v, (t) => t.khoi([[x - rx + ry, y, ry, x + rx - ry, y, ry]], (_x, _y, s) => tong(i % 2 ? VAN : SON, s), { dinh: 0.7, day: 2.4 })); // prettier-ignore
+  const [x, y] = lop[2];
+  for (let i = -3; i <= 3; i++) v.px(x + i, y + (abs(i) > 2 ? 0 : 1), VAI_DO[i < 0 ? 1 : 0]);
+  for (let i = 0; i < 5; i++) for (const k of [0, 1]) v.px(x + 3 + i, y + k + [0, 1, 1, 2, 2][i], VAI_DO[k ? 0 : 2]); // prettier-ignore
+  catDon(v, 1, 14, 2, { hat: d });
+  return v;
+}
+
 /** Cỏ cao: vạt cỏ kim kín ô. */
 function coCao(d) {
   const v = o16();
@@ -199,6 +215,9 @@ export const HINH = {
   da_to_ong: { dang: 2, ve: lai("da_to_ong", 32) },
   phien_da: { dang: 3, ve: phienDa },
   tru_non: { dang: 3, ve: truNon },
+  // đồ cảnh nhỏ, đi qua được, rải thưa ven đường
+  chum_vo: { dang: 2, ve: lai("chum_vo", 32) },
+  moc_da: { dang: 2, ve: mocDa },
 };
 /** Số màu của từng loài (mặc định 1), khớp cột Biến thể. */
 export const SO_MAU = { cha_la: 2, lieu_hong: 2, gai_kho: 2, co_kim: 2, hoa_cat: 3, say_bac: 2, dia_y: 2 }; // prettier-ignore

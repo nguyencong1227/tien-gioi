@@ -38,7 +38,8 @@ export type WeatherKind =
   | "blizzard"
   | "razor"
   | "incense"
-  | "rime";
+  | "rime"
+  | "redsand";
 
 export interface MapStyle {
   /** Nhãn cho log / doc. */
@@ -400,6 +401,25 @@ export const MAP_STYLES: Readonly<Record<string, MapStyle>> = {
         pebble: [0x6b7f92, 0x5e8ea6], // đá phiến
         mushroom: [0x9ea8bf, 0xd9d0b8], // san hô xám, xương ngà
         bush: [0x285664, 0x5c9084], // tùng vảy, tảo lạnh
+      },
+    },
+  },
+  // Mê Hạt Hoang (#3746): hoang mạc quê nhà Hạt tộc giữa ban ngày, nắng gắt nên viền nhẹ và sương mỏng, trái hẳn đêm tím chàm của U Hồn Điện. Cát son bay thưa từng cơn (`redsand`, công thức riêng).
+  me_hat_hoang: {
+    label: "Mê Hạt Hoang (hoang mạc cát son)",
+    ambient: { color: 0xf2c68e, alpha: 0.1 },
+    vignette: { color: 0x2a1618, strength: 0.34 },
+    fog: { color: 0xecc894, alpha: 0.1, speed: 16 },
+    weather: { kind: "redsand", rate: 7 },
+    water: { shimmer: 0x3c8c90, alpha: 0.34, speed: 6 },
+    decor: {
+      density: { tuft: 0.03, flower: 0.005, pebble: 0.05, mushroom: 0.004, bush: 0.03 },
+      palette: {
+        tuft: [0xc4a458, 0xb47c4c], // cỏ kim khô
+        flower: [0xd07c90, 0xd8a468], // liễu hồng, cát son
+        pebble: [0xc26a48, 0xeccca4], // đá son, đá vằn nhạt
+        mushroom: [0xac64cc, 0xe8dab8], // địa y tím, xương ngà
+        bush: [0x4a7c58, 0xa8bc98], // xương rồng, ngải bạc
       },
     },
   },

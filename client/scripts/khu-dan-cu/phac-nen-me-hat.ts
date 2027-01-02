@@ -1,12 +1,11 @@
 /**
- * Ảnh phác NỀN ĐẤT Mê Hạt Hoang (#3669), dựng bằng đúng bộ vẽ nền của game (`GroundPainter`) với bảng màu thử, rồi đặt đồ cảnh KC-44 lên:
+ * Ảnh phác NỀN ĐẤT Mê Hạt Hoang (#3669), dựng bằng đúng bộ vẽ nền của game (`GroundPainter`) với bảng màu của vùng, rồi đặt đồ cảnh KC-44 lên:
  *   npx tsx client/scripts/khu-dan-cu/phac-nen-me-hat.ts <tệp png ra> [rai]
  * Thêm `rai` thì dựng góc ốc đảo với các loài rải tự động (`me-hat-hoang-rai.mjs`), dưới là tờ hình.
- * Bảng màu để ở đây, CHƯA vào `GROUND_PALETTES`: bảng đó chỉ nhận vùng người dùng đã duyệt. Nối bản đồ thì chép `MAU_ME_HAT` sang.
  */
 import { writeFileSync } from "node:fs";
 import process from "node:process";
-import type { GroundPalette } from "../../src/gfx/ground/ground-palette";
+import { GROUND_PALETTES } from "../../src/gfx/ground/ground-palette";
 import { TILE, TILE_CODE as T } from "../../src/gfx/ground/ground-tile";
 import { Surface } from "../avatar/surface.mjs";
 import { bam } from "../canh-quan/net.mjs";
@@ -14,16 +13,8 @@ import { nhieu, toHinh, xepCanh } from "../canh-quan/phac-me-hat-hoang.mjs";
 import { HINH as RAI, SO_MAU } from "../canh-quan/vung/me-hat-hoang-rai.mjs";
 import { veNen } from "./ve-nen-giao";
 
-/** Cát son ngả cam, đường buôn sẫm, sàn đá đỏ, nước giếng lục lam. Khác U Hồn Điện (cát vàng nhạt, đá vàng nâu). */
-export const MAU_ME_HAT: GroundPalette = {
-  ground: "cat",
-  grass: { base: 0xd8a468, dark: 0xbc8450, light: 0xecc088, alt: 0xcc8c58, blade: 0x8c8458, tip: 0xc8c890, density: 0.025, lean: 0.35, specks: [] },
-  dirt: { base: 0xb47c4c, dark: 0x8c5838, light: 0xcc9860 },
-  sand: { base: 0xecc894, dark: 0xd0a46c, light: 0xf8e0b4 },
-  stone: { base: 0xb4684a, dark: 0x703828, light: 0xd88c64 },
-  water: { base: 0x3c8c90, shallow: 0x7cc0b0, deep: 0x205c6c, foam: 0xe0f4e4 },
-  pebble: { base: 0xa8644a, dark: 0x6c3c30, light: 0xd89870 },
-}; // prettier-ignore
+/** Bảng màu nền của vùng, đúng bảng trong game. */
+export const MAU_ME_HAT = GROUND_PALETTES.me_hat_hoang!;
 
 const [W, H] = [35, 22];
 /** Mã ô nền chính (`T.Grass` của `shared`; `TILE_CODE` chỉ chép các mã khác). */

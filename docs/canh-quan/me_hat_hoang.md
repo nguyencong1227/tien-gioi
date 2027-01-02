@@ -18,6 +18,7 @@
 | Ngà xương | #e8dab8 | xương, cỏ lăn, bông sậy |
 | Viền tối | #2a1618 | viền hình, khe đá |
 | Nước ốc đảo | #3c8c90 | hồ, giếng |
+| Ánh nắng | #f2c68e | ánh phủ ambient lên cảnh |
 
 ## Cây
 | id | Tên | Dáng | Chân | Cao | Chặn | Biến thể | Mật độ | Mọc ở | Ưu tiên | Ghi chú |
@@ -51,12 +52,15 @@
 | `me_hat_hoang.canh.da_to_ong` | Đá tổ ong | da_tang | 2x2 | 2 | co | day | co | 1 | Khối đá lỗ chỗ, Hạt Trùng hay núp trong bóng. |
 | `me_hat_hoang.canh.phien_da` | Phiến đá son | da_tang | 2x1 | 1 | co | day | co | 1 | Phiến nằm ngang nối các tảng rời. |
 | `me_hat_hoang.canh.tru_non` | Trụ đá non | khac | 1x2 | 2 | co | vua | co | 1 | Trụ thót eo đội mũ đá: bản nhỏ của trụ đá vằn lớn. |
+| `me_hat_hoang.canh.chum_vo` | Chum vỡ | tan_tich | 2x1 | 1 | khong | hiem | bo_duong | 2 | Mảnh gốm men còn hoa văn, cát tràn trong lòng: thương đoàn đánh rơi dọc đường. |
+| `me_hat_hoang.canh.moc_da` | Mốc đá xếp | bia | 1x1 | 2 | khong | hiem | bo_duong | 2 | Đá dẹt chồng cao buộc dải vải đỏ: người đi trước để lại cho kẻ đi sau lần ra đường buôn. |
 
 ## Lớp xa và hiệu ứng
 | id | Tên | Loại | Hạt | Ưu tiên | Ghi chú |
 |---|---|---|---|---|---|
 | `me_hat_hoang.xa.vach_da_son` | Vách đá son xa | xa | - | 2 | Dãy mặt bàn đá đỏ nhạt dần trong hơi nóng ở chân trời. |
 | `me_hat_hoang.fx.cat_bay` | Cát bay | hieu_ung | sand | 1 | Cát mịn bay ngang từng cơn, thưa hơn U Hồn Điện. |
+| `me_hat_hoang.fx.bui_son` | Bụi son | hieu_ung | dust | 3 | Lốc bụi đỏ nhỏ cuộn lên rồi tan giữa bãi trống. |
 | `me_hat_hoang.fx.hoi_doc` | Hơi độc | hieu_ung | mist | 2 | Sương tím mỏng sát đất quanh hang và vũng độc. |
 
 ## Cụm
