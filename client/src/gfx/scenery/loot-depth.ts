@@ -3,7 +3,7 @@
  * (chỉ vật cao >= 3 ô, và không theo dõi đồ rơi), nên món bị che được nâng lên NGAY TRÊN vật che nó; món ở chỗ trống giữ độ sâu cũ.
  * Thuần, không Phaser: cây đứng yên nên cảnh chỉ tính một lần cho mỗi món (tính lại khi đồ dời chỗ hoặc bộ cây đổi).
  *
- * QUÁI (#2938): trùm và quái đang gồng đòn cũng không được khuất sau cây (`unit`); quái di chuyển nên tính mỗi khung, nhưng chỉ cho các con đó.
+ * QUÁI (#2938, #3919): trùm, quái đang gồng đòn và con đang bị nhắm cũng không được khuất sau cây, nhà (`unit`); quái di chuyển nên tính mỗi khung, nhưng chỉ cho các con đó.
  */
 import { OccluderGrid, type Occluder } from "./occlusion";
 

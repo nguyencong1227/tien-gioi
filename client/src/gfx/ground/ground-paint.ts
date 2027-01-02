@@ -117,6 +117,8 @@ export class GroundPainter {
   private readonly depth: Float32Array;
   /** Cờ theo ô, xét vòng 5 x 5: 1 = có loại nền khác (cần tính ranh giới), 2 = có đá, 4 = có đường. */
   private readonly mixed: Uint8Array;
+  /** Phần bù cho ô nước của vũng 1-2 ô (`puddles`), 0 ở mọi ô khác. */
+  private readonly puddle: Float32Array;
   private readonly fine: Float32Array;
   private readonly seed: number;
 
@@ -136,6 +138,7 @@ export class GroundPainter {
       this.rock[i] = tiles[i] === T.Rock ? 1 : 0;
     }
     this.depth = this.shoreDistance();
+    this.puddle = this.puddles();
     this.mixed = new Uint8Array(n);
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
@@ -155,6 +158,27 @@ export class GroundPainter {
 
   private at(x: number, y: number): Mat {
     return this.mat[mirror(y, this.h) * this.w + mirror(x, this.w)]!;
+  }
+
+  /**
+   * Vũng nước chỉ 1-2 ô (#3910): làm mượt B-spline ăn gần hết vũng, còn một đốm mờ giữa chỗ vẫn chặn đường. Bù trọng số để mép nước ra lại cỡ ô thật.
+   * Vũng từ 3 ô trở lên tự đủ rộng nên không đụng.
+   */
+  private puddles(): Float32Array {
+    const { w, h, mat } = this;
+    const out = new Float32Array(w * h);
+    const wetBy = (i: number): number[] => {
+      const x = i % w;
+      const list = [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w];
+      return list.filter((j) => j >= 0 && j < w * h && mat[j] === Mat.Water);
+    };
+    for (let i = 0; i < out.length; i++) {
+      if (mat[i] !== Mat.Water) continue;
+      const near = wetBy(i);
+      if (near.length === 0) out[i] = 0.5;
+      else if (near.length === 1 && wetBy(near[0]!).length === 1) out[i] = 0.25;
+    }
+    return out;
   }
 
   /** Khoảng cách tới bờ bằng loang hai chiều (chamfer), đủ mịn sau khi nội suy B-spline. */
@@ -281,7 +305,7 @@ export class GroundPainter {
     to: number,
   ): void {
     const { f, n, gx, gy } = low;
-    const { w, h, mat, rock, depth, fine } = this;
+    const { w, h, mat, rock, depth, fine, puddle } = this;
     const L = new Float32Array(LOW);
     const wt = new Float32Array(5);
     const P = this.pal;
@@ -361,6 +385,7 @@ export class GroundPainter {
         const flags = this.mixed[cyT * w + cxT]!;
         const isMixed = (flags & 1) !== 0;
         let dep = 0;
+        let pud = 0;
         wt.fill(0);
         if (flags !== 0 || kind === Mat.Water)
           for (let j = 0; j < 3; j++) {
@@ -373,11 +398,12 @@ export class GroundPainter {
               wt[mat[id]!]! += ww;
               dep += depth[id]! * ww;
               rk += rock[id]! * ww;
+              pud += puddle[id]! * ww;
             }
           }
         if (isMixed) {
           // mép nước: thêm rộng hẹp + răng nhỏ
-          const wet = wt[Mat.Water]! - 0.5 + L[2]! * 0.13 + L[5]! * 0.085 + f2 * 0.02;
+          const wet = wt[Mat.Water]! + pud - 0.5 + L[2]! * 0.13 + L[5]! * 0.085 + f2 * 0.02;
           shore = -wet;
           if (wet > 0) {
             kind = Mat.Water;
