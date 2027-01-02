@@ -74,6 +74,22 @@ describe("kịch bản: mọi chiêu học được", () => {
     }
   });
 
+  it("hình chiêu lệch hẳn một bên: khung theo hình nhưng vẫn giữ trọn người và quái", () => {
+    const goc = canhCua("hoa_van_kiem");
+    const info = to.hoa_van_kiem!;
+    for (const [dx, dy] of [
+      [900, 0],
+      [-900, 0],
+      [0, 700],
+      [0, -700],
+    ] as const) {
+      const c = { ...goc, hinh: (t: number) => goc.hinh(t).map((v) => ({ ...v, x: v.x + dx, y: v.y + dy })) }; // prettier-ignore
+      const n = vungNhin(c, info);
+      expect(n.x <= -20 && n.x + n.w >= c.quai.x + 20, `${dx}`).toBe(true);
+      expect(n.y <= -55 && n.y + n.h >= 12, `${dy}`).toBe(true);
+    }
+  });
+
   it("đứng yên thì vẫn thấy hình chiêu", () => {
     for (const d of LEARNABLE_SKILLS) {
       const c = canhCua(d.id);
