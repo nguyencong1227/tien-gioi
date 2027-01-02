@@ -2053,6 +2053,10 @@ describe("đan dược tự làm: phân biệt LOẠI bằng dáng, phân biệt
   });
 });
 
+const { DO_RIENG } = (await import(
+  new URL("../scripts/vat-pham-tu-lam/do-rieng.mjs", import.meta.url).href
+)) as { DO_RIENG: Record<string, unknown> };
+
 describe("trang duyệt: mọi icon tự làm vào manifest thành phương án T", () => {
   it.each(CASES)("%s -> %s/T.png 24x24 đúng bản tự làm; tệp trong repo khớp bản sinh", (id, ma) => {
     const m = JSON.parse(fs.readFileSync(path.join(outDir, "manifest.json"), "utf-8")) as {
@@ -2075,16 +2079,19 @@ describe("trang duyệt: mọi icon tự làm vào manifest thành phương án 
       // thẻ VP đã có ở duyet.json: không khai doi_tuong / hien_tai
       expect(e.doi_tuong).toBeUndefined();
     }
-    expect(e.phuong_an).toHaveLength(1);
+    // hài, ngọc bội, pháp bảo có thêm bản vẽ mới U chờ tick (#3861, `nguyen-lieu-toc-icon.test.ts` kiểm hình); món khác chỉ có T
+    expect(e.phuong_an.map((p) => p.chu)).toEqual(DO_RIENG[id] ? ["T", "U"] : ["T"]);
     expect(e.phuong_an[0]).toMatchObject({
       chu: "T",
       anh: `${ma}/T.png`,
       co_goc: [24, 24],
       so_khung: 1,
     });
-    expect(String(e.phuong_an[0]!.chu_thich)).not.toMatch(/[\u3400-\u9fff]/);
-    // trang duyệt từ chối chú thích dài quá 200 ký tự (`tools/duyet-do-hoa`): canh ngay ở đây để không lọt tới bước ghép
-    expect(String(e.phuong_an[0]!.chu_thich).length).toBeLessThanOrEqual(200);
+    for (const p of e.phuong_an) {
+      expect(String(p.chu_thich)).not.toMatch(/[\u3400-\u9fff]/);
+      // trang duyệt từ chối chú thích dài quá 200 ký tự (`tools/duyet-do-hoa`): canh ngay ở đây để không lọt tới bước ghép
+      expect(String(p.chu_thich).length).toBeLessThanOrEqual(200);
+    }
     const t = decode(fs.readFileSync(path.join(outDir, ma, "T.png")));
     expect(sha(t)).toBe(sha(moi(id)));
     expect(sha(decode(fs.readFileSync(path.join(REPO_TU_LAM, ma, "T.png"))))).toBe(sha(t));
