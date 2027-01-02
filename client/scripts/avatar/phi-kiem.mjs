@@ -129,14 +129,13 @@ export function toPhiKiem() {
     bang: { huong: HUONG_VE, kiem: kiem.ta, gio: vet.ta, khung },
   };
 }
+/** Ba tệp của bộ này trong `avatar-v2-fx/`. */
+export const TEP_PHI_KIEM = ["phi-kiem.png", "vet-gio.png", "phi-kiem.json"];
 /** Mọi tệp: tên -> nội dung. */
 export function tepPhiKiem() {
   const { kiem, gio, bang } = toPhiKiem();
-  return {
-    "phi-kiem.png": kiem.toPNG(),
-    "vet-gio.png": gio.toPNG(),
-    "phi-kiem.json": `${JSON.stringify(bang)}\n`,
-  };
+  const noi = [kiem.toPNG(), gio.toPNG(), `${JSON.stringify(bang)}\n`];
+  return Object.fromEntries(TEP_PHI_KIEM.map((t, i) => [t, noi[i]]));
 }
 export const DIR_PHI_KIEM = GOI_V2_VET;
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
