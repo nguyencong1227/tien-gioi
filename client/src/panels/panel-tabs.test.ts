@@ -175,9 +175,29 @@ describe("nối vào ui.ts (chỉ khi bật ?menu=moi, nạp lười)", () => {
   });
 
   it("ui.ts KHÔNG import tĩnh panel-tabs (chỉ import type): giữ gói khởi động", () => {
-    expect(ui).toMatch(/import type \{ PanelTabsDeps \} from "\.\/panels\/panel-tabs"/);
+    expect(ui).toMatch(/import type \{ PanelTabsDeps(, TabId)? \} from "\.\/panels\/panel-tabs"/);
     expect(ui).not.toMatch(/import (?!type)[^;]*from "\.\/panels\/panel-tabs"/);
-    expect(read("../ui-panels.ts")).toContain('export * as panelTabs from "./panels/panel-tabs"');
+  });
+
+  it("thanh ở chunk RIÊNG `menu-moi-khung` (không vào ui-panels: trần lazyUiGzipKb không nâng), có trần riêng ở perf-budget", () => {
+    expect(read("../ui-panels.ts")).not.toContain("panel-tabs");
+    expect(read("../menu-moi-khung.ts")).toContain(
+      'export * as panelTabs from "./panels/panel-tabs"',
+    );
+    expect(read("../panels-loader.ts")).toContain('import("./menu-moi-khung")');
+    expect(ui).toMatch(/createPanelRunner\(menuMoiKhung,/);
+    const budget = JSON.parse(read("../../perf-budget.json")) as {
+      static: { lazyOnDemand: Record<string, number> };
+    };
+    expect(budget.static.lazyOnDemand["menu-moi-khung"]).toBeGreaterThan(0);
+  });
+
+  it("số việc làm được ngay: ui.ts giữ số (chunk nạp sau), cập nhật khi mô hình Công pháp đổi", () => {
+    const fn = ui.slice(ui.indexOf("  setSkillsModel(m: SkillsPanelModel) {"));
+    expect(fn.slice(0, fn.indexOf("\n  },\n"))).toContain(
+      'setPanelTabBadge("skills", skillsBadgeCount(m))',
+    );
+    expect(ui).toContain("badgeOf: (id) => panelTabBadges[id] ?? 0");
   });
 });
 
