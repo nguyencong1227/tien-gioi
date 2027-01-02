@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_MAP_ID,
   MAPS,
+  TILE,
   MONSTER_BY_ID,
   QUESTS,
   QUEST_BY_ID,
@@ -18,6 +19,8 @@ import {
   dropSourceIn,
   hopLabel,
   mapsSpawning,
+  navDistanceText,
+  navLabelText,
   nextHop,
   npcMapId,
   questGoal,
@@ -240,5 +243,53 @@ describe("WorldScene dùng quest-nav (không chép lại logic chỉ đường t
     expect(scene).toContain("nextHop(this.map.def.id, goal.mapIds)");
     expect(scene).toContain("dropSourceIn(step.itemId, this.map.def.id)");
     expect(scene).not.toMatch(/Object\.entries\(DROP_TABLES\)/);
+  });
+});
+
+describe("nhãn khoảng cách của mũi tên Dẫn đường (mục 152.2)", () => {
+  const hop = () => {
+    const from = DEFAULT_MAP_ID;
+    const to = getMap(from)!.def.portals![0].toMap;
+    return nextHop(from, [to])!;
+  };
+
+  it("khoảng cách làm tròn theo Ô; dưới nửa ô là 'sát bên'; số rác / âm -> rỗng", () => {
+    expect(navDistanceText(TILE * 12)).toBe("12 ô");
+    expect(navDistanceText(TILE * 12 + TILE * 0.4)).toBe("12 ô");
+    expect(navDistanceText(TILE * 12.6)).toBe("13 ô");
+    expect(navDistanceText(TILE * 0.3)).toBe("sát bên");
+    expect(navDistanceText(0)).toBe("sát bên");
+    for (const bad of [-1, NaN, Infinity]) expect(navDistanceText(bad), String(bad)).toBe("");
+  });
+
+  it("đích cùng bản đồ: chỉ khoảng cách", () => {
+    expect(navLabelText(undefined, TILE * 7)).toBe("7 ô");
+  });
+
+  it("đích ở bản đồ khác: cổng phải qua + khoảng cách tới CỔNG", () => {
+    const h = hop();
+    expect(navLabelText(h, TILE * 20)).toBe(`Qua ${h.portal.name} · 20 ô`);
+  });
+
+  it("khoảng cách hỏng thì vẫn nói được cổng; cả hai trống -> rỗng (nhãn ẩn)", () => {
+    const h = hop();
+    expect(navLabelText(h, NaN)).toBe(`Qua ${h.portal.name}`);
+    expect(navLabelText(undefined, NaN)).toBe("");
+  });
+
+  it("WorldScene dùng nhãn này cho MỌI đích (không chỉ đích ở bản đồ khác) và vẽ dấu đích ở bản đồ nhỏ lẫn lớn", () => {
+    const ws = readFileSync(new URL("./scenes/WorldScene.ts", import.meta.url), "utf-8");
+    const sync = ws.slice(
+      ws.indexOf("private syncQuestNav()"),
+      ws.indexOf("// ---------------- Bản đồ nhỏ & Bản đồ lớn"),
+    );
+    expect(sync).toMatch(/const text = navLabelText\(target\.hop, dist\);/);
+    expect(sync).not.toMatch(/if \(target\.hop\) \{/); // không còn nhánh chỉ hiện nhãn khi có cổng
+    const draw = ws.slice(ws.indexOf("private drawMapCanvas("));
+    expect(draw).toMatch(/if \(here && questTarget\) \{\s*drawTargetMark\(/);
+    // đích được tính cho CẢ bản đồ nhỏ: dòng tính đích nằm ở mức thân hàm (thụt 4 ô), không nằm trong `if (big) {` (thụt 6 ô)
+    expect(draw).toMatch(
+      /\n {4}const target = here && trackId \? this\.resolveQuestTarget\(trackId\) : null;/,
+    );
   });
 });

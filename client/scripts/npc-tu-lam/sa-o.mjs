@@ -38,12 +38,12 @@ const gayChuong = (s, x, y, g, lac = 0) => {
 };
 /** Chuột cát thò đầu khỏi gùi, mũi ở độ cao `y`. */
 const chuot = (s, y) => {
-  s.circle(3.6, y - 3, 1.6, 0xb08a64);
-  s.circle(9.4, y - 3, 1.6, 0xb08a64);
+  s.circle(3.6, y - 3, 1.6, 0xd4aa80);
+  s.circle(9.4, y - 3, 1.6, 0xd4aa80);
   s.set(4, y - 3, 0xf0a8a0);
   s.set(9, y - 3, 0xf0a8a0);
   s.ellipse(6.5, y, 3.4, 2.8, 0xc8a078);
-  s.rect(5, y + 1, 3, 2, 0xf0dcc0);
+  s.rect(5, y + 1, 3, 2, 0xfff2dc);
   s.set(5, y - 1, 0x241c18);
   s.set(8, y - 1, 0x241c18);
   s.set(6, y + 1, 0xd8605a);
@@ -141,7 +141,7 @@ export const NPC_SA_O = {
   // Lái buôn sa mạc: ông lão quấn khăn, gùi hàng có chuột cát trốn bên trong, gậy treo chuông lạc đà dẫn đường
   sa_o_lai_buon: {
     ma: "NPC-77",
-    ten: "Lái buôn sa mạc — Sa Ổ Trạm",
+    ten: "Cát Lão — Lái buôn Sa Ổ Trạm",
     robe: 0xb8643c,
     trim: 0xf0dca8,
     hair: 0xe4ded0,
@@ -223,7 +223,7 @@ export const NPC_SA_O = {
   // Người giữ giếng: cô gái trẻ da rám nắng, khăn voan san hô, ôm vò nước; rót một ngụm là cát nảy mầm
   sa_o_giu_gieng: {
     ma: "NPC-78",
-    ten: "Người giữ giếng — Sa Ổ Trạm",
+    ten: "Cam Nhi — Người giữ giếng Sa Ổ",
     robe: 0x2f98a0,
     trim: 0xf6ead0,
     hair: 0x3a241c,
@@ -320,7 +320,7 @@ export const NPC_SA_O = {
   // Kẻ đào mộ cải táng: gầy, bịt mặt tránh cát, cuộn dây vắt vai, bản đồ da dê giắt đai; xúc cát tìm đồ cổ Trung Châu
   sa_o_dao_mo: {
     ma: "NPC-79",
-    ten: "Kẻ đào mộ — Sa Ổ Trạm",
+    ten: "Đào Lăng — Kẻ đào mộ Sa Ổ",
     robe: 0x5c5870,
     trim: 0xb49c74,
     hair: 0x2a2428,
