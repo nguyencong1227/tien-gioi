@@ -110,7 +110,7 @@ function place(c: NonNullable<typeof card>): void {
   const cur = c.box.getBoundingClientRect();
   if (!cur.width) return;
   const inside = cur.right <= innerWidth && cur.bottom <= innerHeight;
-  if (c.box.style.left && inside && !hitsButton(cur, buttons)) return;
+  if (c.box.style.cssText && inside && !hitsButton(cur, buttons)) return;
   const p = placeCard(
     innerWidth,
     innerHeight,
@@ -118,10 +118,10 @@ function place(c: NonNullable<typeof card>): void {
     cur.height,
     buttons,
     seen("#ui .panel, #gain-feed"),
-    document.documentElement.dataset.tay === "trai",
+    // không có bố cục vòng cung (máy tính bảng, `?hud=cu`) thì nút vẫn ở bên phải dù máy còn nhớ "Đổi bên nút"
+    !!document.querySelector(".hud-cung[data-tay=trai]"),
   );
-  c.box.style.left = `${p.x}px`;
-  c.box.style.top = `${p.y}px`;
+  c.box.style.cssText = `left:${p.x}px;top:${p.y}px`;
 }
 
 function tick(): void {
