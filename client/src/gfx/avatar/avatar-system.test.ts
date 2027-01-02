@@ -97,6 +97,11 @@ const flush = async () => {
   for (let i = 0; i < 6; i++) await Promise.resolve();
   await new Promise((r) => setTimeout(r, 0));
 };
+/** Bộ ghép hỏi tờ lớp của các khoá này (trong game: lúc dựng hàng đầu tiên của người có chỗ ngồi, #4028) rồi chờ tờ về. */
+const load = async (sys: AvatarSystem, ...keys: string[]) => {
+  for (const k of keys) sys.store.assets(k);
+  await flush();
+};
 /** Chạy `tick` vài khung (ghép + tải trang lên). */
 const ticks = (sys: AvatarSystem, from: number, n = 4) => {
   for (let i = 0; i < n; i++) sys.tick(from + i * 50);
@@ -141,14 +146,14 @@ describe("AvatarSystem", () => {
   it("tóc bạc theo tuổi (#3351): `grey` 1..3 đổi khoá ngoại hình và KHÔNG tải thêm tệp; thiếu / số lạ như chưa bạc", async () => {
     const { sys, urls } = make();
     const den = sys.lookKeyFor(view());
-    await flush();
+    await load(sys, den);
     const daTai = urls.length;
     expect(daTai).toBeGreaterThan(0);
     const bac = [1, 2, 3].map((grey) => sys.lookKeyFor({ ...view(), grey }));
     expect(new Set([den, ...bac]).size).toBe(4);
     for (const grey of [undefined, 0, 4, -1, "2", NaN])
       expect(sys.lookKeyFor({ ...view(), grey }), String(grey)).toBe(den);
-    await flush();
+    await load(sys, den, ...bac);
     expect(urls).toHaveLength(daTai);
   });
 
@@ -169,7 +174,7 @@ describe("AvatarSystem", () => {
           return null;
         },
       });
-      sys.lookKeyFor(view("nu", "suong_ho_bao"));
+      sys.store.assets(sys.lookKeyFor(view("nu", "suong_ho_bao")));
       expect(urls.filter((u) => u.startsWith("outfit-"))).toEqual([tep]);
     }
   });
@@ -286,7 +291,7 @@ describe("AvatarSystem", () => {
       const { sys } = make(tier);
       const k1 = sys.lookKeyFor(view("nam"));
       const k2 = sys.lookKeyFor(view("nu"));
-      await flush();
+      await load(sys, k1, k2);
       const u1: AvatarUser = {};
       const u2: AvatarUser = {};
       sys.frame(u1, k1, "idle", "down", false, 0);
@@ -301,7 +306,7 @@ describe("AvatarSystem", () => {
     }
   });
 
-  it("lookKeyFor: cùng ngoại hình + cùng áo -> CÙNG khoá (dùng chung hàng); khác giới / khác nhuộm -> khoá khác; bắt đầu nạp tệp lớp", async () => {
+  it("lookKeyFor: cùng ngoại hình + cùng áo -> CÙNG khoá (dùng chung hàng); khác giới / khác nhuộm -> khoá khác; chỉ nạp bảng neo, tờ lớp nạp khi bộ ghép hỏi (#4028)", async () => {
     const { sys, urls } = make();
     const a = sys.lookKeyFor(view());
     expect(sys.lookKeyFor(view())).toBe(a);
@@ -309,6 +314,11 @@ describe("AvatarSystem", () => {
     expect(sys.lookKeyFor({ ...view(), look: "!!rác!!" })).toBe(a); // chuỗi rác -> bộ khởi đầu của giới
     await flush();
     expect(urls.some((u) => u.endsWith("/anchors.json"))).toBe(true);
+    expect(
+      urls.filter((u) => u.endsWith(".png")),
+      "chưa ai xin hàng",
+    ).toEqual([]);
+    await load(sys, a);
     expect(urls.filter((u) => u.endsWith(".png")).length).toBeGreaterThanOrEqual(7);
   });
 
@@ -323,7 +333,7 @@ describe("AvatarSystem", () => {
     expect(sys.lookKeyFor(view("nam", "xich_lan_bao"))).not.toBe(
       sys.lookKeyFor(view("nam", "bao_lan_giao")),
     );
-    await flush();
+    await load(sys, none, k1, k3, k9);
     const outfits = urls
       .filter((u) => /\/outfit-/.test(u))
       .map((u) => u.slice(u.lastIndexOf("/") + 1));
@@ -341,7 +351,7 @@ describe("AvatarSystem", () => {
     expect(new Set([none, han, ho]).size).toBe(3);
     expect(sys.lookKeyFor(view("nam", "", "khong_co_vu_khi_nay"))).toBe(none);
     expect(sys.lookKeyFor({ look: "", gender: "nam" })).toBe(none); // chưa biết vũ khí (không truyền): kiếm mẫu
-    await flush();
+    await load(sys, none, han, ho);
     const kiem = urls
       .filter((u) => /\/weapon-/.test(u))
       .map((u) => u.slice(u.lastIndexOf("/") + 1));
@@ -363,6 +373,7 @@ describe("AvatarSystem", () => {
     const key = sys.lookKeyFor(view());
     const user: AvatarUser = {};
     expect(sys.frame(user, key, "idle", "down", false, 0).step).toBe("fallback");
+    ticks(sys, 0, 1); // bộ ghép xin tờ
     await flush();
     let r = sys.frame(user, key, "idle", "down", false, 0);
     expect(r.step).toBe("fallback"); // ảnh đã về nhưng hàng chưa ghép
@@ -384,7 +395,7 @@ describe("AvatarSystem", () => {
     const { sys } = make();
     const key = sys.lookKeyFor(view());
     const user: AvatarUser = {};
-    await flush();
+    await load(sys, key);
     sys.frame(user, key, "idle", "down", false, 0);
     ticks(sys, 0);
     for (const st of ["hurt", "die", "meditate", "run"] as const) {
@@ -400,7 +411,7 @@ describe("AvatarSystem", () => {
     const { sys } = make();
     const key = sys.lookKeyFor(view());
     const user: AvatarUser = {};
-    await flush();
+    await load(sys, key);
     sys.frame(user, key, "idle", "down", false, 0);
     ticks(sys, 0);
     expect(user.want).toBeDefined();
@@ -415,7 +426,7 @@ describe("AvatarSystem", () => {
     const { sys } = make();
     const key = sys.lookKeyFor(view());
     const user: AvatarUser = {};
-    await flush();
+    await load(sys, key);
     sys.frame(user, key, "idle", "down", false, 0);
     ticks(sys, 0);
     expect(sys.frame(user, key, "idle", "down", false, 200).step).toBe("use");
@@ -442,7 +453,7 @@ describe("AvatarSystem", () => {
     const { sys, pages } = make();
     const key = sys.lookKeyFor(view());
     const user: AvatarUser = {};
-    await flush();
+    await load(sys, key);
     sys.frame(user, key, "idle", "down", false, 0);
     ticks(sys, 0);
     expect(sys.frame(user, key, "idle", "down", false, 200).step).toBe("use");
@@ -459,7 +470,7 @@ describe("AvatarSystem", () => {
     expect(line()).toBe("hàng 0 chờ 0 trang 0/2 ngồi 0/12 tải 0 ghép 0 (0 ms)");
     const key = sys.lookKeyFor(view());
     const user: AvatarUser = {};
-    await flush();
+    await load(sys, key);
     sys.frame(user, key, "idle", "down", false, 0);
     expect(line()).toMatch(/^hàng 0 chờ 1 trang 0\/2 ngồi 1\/12 tải 0 ghép 0 /); // đã xin, chưa ghép
     ticks(sys, 0);
@@ -479,7 +490,7 @@ describe("AvatarSystem", () => {
     const { sys } = make();
     const key = sys.lookKeyFor(view());
     const user: AvatarUser = {};
-    await flush();
+    await load(sys, key);
     // cảnh tin là đang hiện (shown = true) nhưng controller không giữ hàng nào của người này: KHÔNG được `keep`
     expect(sys.frame(user, key, "idle", "down", true, 0).step).toBe("fallback");
     ticks(sys, 0);
@@ -572,7 +583,7 @@ describe("AvatarSystem.frame: hàng niệm chiêu của người ở xa có phi�
     const { sys } = make();
     const key = sys.lookKeyFor(view());
     expect(sys.diagonals(key)).toBe(false); // bảng neo chưa tải
-    await flush();
+    await load(sys, key);
     expect(sys.diagonals(key)).toBe(false); // gói L0 bản 1
     const a: AvatarUser = {};
     sys.frame(a, key, "walk", "down_left", true, 0);
@@ -672,7 +683,11 @@ describe("gói v2 cạnh gói bản 1 (#2987)", () => {
     await flush();
     const a: AvatarUser = {};
     sys.frame(a, k1, "walk", "down", true, 0); // đăng ký thẳng ở kho v2
+    await flush(); // bảng neo v2 về
+    sys.frame(a, k1, "walk", "down", true, 50);
+    ticks(sys, 50); // bộ ghép xin tờ
     await flush();
+    expect(urls.some((u) => /^\/assets\/avatar-v2\/.*\.png$/.test(u))).toBe(true);
     sys.frame(a, k1, "walk", "down", true, 100);
     expect(a.want?.lookKey.startsWith("v2:")).toBe(true);
     expect(sys.diagonals(k1)).toBe(true);
@@ -688,11 +703,48 @@ describe("gói v2 cạnh gói bản 1 (#2987)", () => {
     const k2 = sys.lookKeyFor(ineligible());
     const b: AvatarUser = {};
     sys.frame(b, k2, "walk", "down", true, 0);
+    ticks(sys, 300);
     await flush();
     sys.frame(b, k2, "walk", "down", true, 100);
     expect(b.want?.lookKey.startsWith("v2:"), "tóc 12 -> ở lại bản 1").toBe(false);
     expect(v1Png().length).toBeGreaterThan(0);
     expect(urls.some((u) => /\/avatar-v2\/.*hair-12/.test(u))).toBe(false);
+  });
+
+  it("đám đông: chỉ tờ của người CÓ CHỖ NGỒI được nạp; người không có chỗ vẽ bản dựng sẵn nên không tốn tờ nào, được chỗ rồi mới nạp (#4028)", async () => {
+    const { sys, urls } = makeV2();
+    await flush();
+    const png = () => urls.filter((u) => u.endsWith(".png"));
+    const seat = sys.lookKeyFor(eligible());
+    const extra = sys.lookKeyFor({ ...eligible(), gender: "nu" });
+    const cap = sys.controller.stats().seatCap;
+    const crowd = Array.from({ length: cap }, () => ({}) as AvatarUser);
+    sys.frame({}, seat, "walk", "down", false, 0);
+    await flush(); // bảng neo v2 về: từ đây mới có chỗ ngồi
+    for (const u of crowd) sys.frame(u, seat, "walk", "down", false, 0, -50);
+    expect(sys.controller.stats()).toMatchObject({ seated: cap, seatCap: cap });
+    const far: AvatarUser = {};
+    const stepFar = (now: number, prio: number) =>
+      sys.frame(far, extra, "walk", "down", false, now, prio);
+    for (let i = 0; i < 5; i++) {
+      expect(stepFar(i * 50, -200).step).toBe("fallback");
+      sys.tick(i * 50);
+      await flush();
+    }
+    expect(far.seatedAt).toBeUndefined();
+    expect(png().some((u) => u.includes("outfit-dao_bao-nam"))).toBe(true);
+    expect(
+      png().filter((u) => /-nu[.-]/.test(u)),
+      "người không có chỗ",
+    ).toEqual([]);
+    sys.unbind(crowd[0]); // nhường chỗ
+    for (let i = 20; i < 30; i++) {
+      stepFar(i * 50, -50);
+      sys.tick(i * 50);
+      await flush();
+    }
+    expect(png().some((u) => u.includes("outfit-dao_bao-nu"))).toBe(true);
+    expect(stepFar(1600, -50).step).toBe("use");
   });
 
   it("tờ v2 tải lỗi: người đó vẽ bằng bản 1 chứ không mất hình; tờ về được thì quay lại v2 (#3569)", async () => {
@@ -795,7 +847,9 @@ describe("gói v2 cạnh gói bản 1 (#2987)", () => {
     const b: AvatarUser = {};
     sys.frame(b, k2, "walk", "down_left", true, 0);
     expect(b.want?.dir).toBe("right"); // bản 1: chéo trái -> trái -> hàng `right` lật
-    ticks(sys, 0, 6);
+    ticks(sys, 0, 1); // bộ ghép xin tờ
+    await flush();
+    ticks(sys, 50, 6);
     const r = sys.frame(a, k1, "walk", "down_left", true, 500);
     expect([r.step, r.anim?.flip]).toEqual(["use", true]);
   });

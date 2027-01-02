@@ -91,6 +91,24 @@ describe("AvatarLayerStore", () => {
     expect(store.loadedAnchors()).toBe(a.anchors);
   });
 
+  it("`register(spec, true)` (nạp lười, #4028): chỉ nạp bảng neo; lần `assets` đầu mới nạp tờ, mỗi tờ một lần; đăng ký lười lại không nạp thêm", async () => {
+    const { store, calls } = harness();
+    const key = store.register(spec(), true);
+    expect(key).toBe(avatarLookKey(spec(), AVATAR_ART_L0));
+    await flush();
+    expect(calls.map((u) => u.slice(u.lastIndexOf("/") + 1))).toEqual(["anchors.json"]);
+    expect(store.assets(key)).toBeNull(); // hỏi lần đầu: bắt đầu nạp
+    await flush();
+    const a = store.assets(key);
+    expect(a).not.toBeNull();
+    const n = calls.length;
+    expect(n).toBe(8); // bảng neo + bảy tờ
+    store.register(spec(), true);
+    expect(store.assets(key)).toBe(a);
+    await flush();
+    expect(calls).toHaveLength(n);
+  });
+
   it("áo choàng (`cloak`, B 23/12): người mặc áo choàng CÓ hình nạp thêm đúng tờ `cloak-<mã>-<giới>.png` và `assets.images.cloak` có mặt; người không mặc thì không nạp tờ nào của cloak", async () => {
     const calls: string[] = [];
     const store = new AvatarLayerStore({
