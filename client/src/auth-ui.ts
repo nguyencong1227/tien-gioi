@@ -22,8 +22,6 @@ import { genderPickHtml, readPendingGender, writePendingGender } from "./gender-
 import { avatarLayersOn } from "./gfx/avatar/avatar-flag";
 import { dropLookPick, reserveLookPick } from "./look-pick-host";
 import { loadUiPanels } from "./panels-loader";
-import { browserPreviewDeps, fillGenderPreviews } from "./gender-preview";
-import { xianxiaMaleEnabled } from "./gfx/body-pack";
 import { setGdIcon, setGdText, type GdTextTarget } from "./gd-icon";
 
 export type AuthView =
@@ -288,18 +286,6 @@ function initGenderPicks(): void {
       },
     );
   }
-}
-
-/**
- * Điền ảnh xem trước Nam / Nữ (nit A ở #1786): lỗi / thiếu gói thì ô giữ chữ Nam / Nữ (hàm không ném lỗi). `main.ts` gọi SAU khi gói trò chơi về: ảnh lấy từ `atlas.png` và gói thân nữ
- * (~230 KB), tải cùng lúc thì giành băng thông với Phaser + cảnh thế giới và làm chậm lúc vào game ở mạng yếu (#3165).
- */
-export function loadGenderPreviews(): void {
-  void fillGenderPreviews(
-    [...document.querySelectorAll<HTMLElement>(".gender-preview")],
-    xianxiaMaleEnabled(location.search),
-    browserPreviewDeps(),
-  );
 }
 
 /** Ghi lựa chọn đang hiện của một nhóm vào `tg.pendingGender` NGAY trước khi tạo / vào (kể cả mặc định nam): thứ người dùng thấy = thứ gửi đi. */
