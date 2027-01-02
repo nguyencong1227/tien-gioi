@@ -1786,8 +1786,20 @@
           <label class="set-row" id="set-touch-row">
             <span>Điều khiển di chuyển (cảm ứng)</span>
             <select id="set-touch-scheme">
-              <option value="float">Joystick nổi (chạm nửa trái màn hình)</option>
-              <option value="dpad">Nút hướng cố định (góc dưới trái)</option>
+              <option value="float">Joystick nổi (chạm đâu hiện đó)</option>
+              <option value="dpad">Nút hướng cố định (góc dưới)</option>
+            </select>
+          </label>
+          <label class="set-row toggle" id="set-tay-row">
+            <span>Đổi bên nút (tay trái): nút đánh sang trái, di chuyển sang phải</span>
+            <input type="checkbox" id="set-tay-trai" />
+          </label>
+          <label class="set-row" id="set-co-nut-row">
+            <span>Cỡ nút trên màn chơi (màn nhỏ thì Lớn nới ít hoặc giữ như Vừa)</span>
+            <select id="set-co-nut">
+              <option value="nho">Nhỏ</option>
+              <option value="vua" selected>Vừa</option>
+              <option value="lon">Lớn</option>
             </select>
           </label>
           <label class="set-row toggle">
@@ -3324,7 +3336,8 @@
               </p>
               <p class="guide-touch">
                 Chạm giữ rồi kéo ở nửa trái màn hình: cần điều khiển ảo hiện ra để đi. Nếu đổi kiểu
-                điều khiển trong Cài đặt thì dùng <b>nút hướng cố định</b> ở góc dưới trái.
+                điều khiển trong Cài đặt thì dùng <b>nút hướng cố định</b> ở góc dưới trái. Thuận
+                tay trái thì bật <b>Đổi bên nút</b> trong Cài đặt.
               </p>
             </div>
           </div>

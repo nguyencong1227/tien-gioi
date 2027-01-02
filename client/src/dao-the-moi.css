@@ -361,10 +361,10 @@ html.menu-moi .dtm-b {
   display: contents;
 }
 
-/* ---- điện thoại ngang: hai cột cuộn riêng (nhân vật + ô + chi tiết | chỉ số + túi), nút "Mặc N món" nằm dưới cột phải (không dính, không che hàng nào); chiều cao chỉ còn ~190 px nên nút Ngoại trang của thân cũ thu gọn ---- */
+/* ---- điện thoại ngang: hai cột cuộn riêng (nhân vật + ô + chi tiết | chỉ số + túi), nút "Mặc N món" nằm dưới cột phải (không dính, không che hàng nào); nút Ngoại trang của thân cũ lên góc phải hàng tiêu đề (#3985: nằm dưới hai cột thì cột trái chỉ còn ~175 px, nhân vật mất nửa người và hàng ô thứ ba bị khuất) ---- */
 html.menu-moi[data-form="phone"][data-orient="landscape"] #char-modal.dt-moi > .dtm {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
   grid-template-rows: minmax(0, 1fr) auto;
   grid-template-areas:
     "a b"
@@ -396,9 +396,30 @@ html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-wear {
 html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-wear-btn {
   min-height: 48px;
 }
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-a {
+  gap: 4px;
+}
+/* cột giữa 82 px = khung nhân vật 40x52 phóng đúng 2 lần + viền; ba ô một cột phải lọt hết chiều cao cột trái */
 html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-stage {
-  grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
-  gap: 6px;
+  grid-template-columns: minmax(0, 1fr) 82px minmax(0, 1fr);
+  gap: 4px;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-side {
+  gap: 4px;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-slot {
+  min-height: 62px;
+  padding: 2px 4px;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 0 4px;
+  line-height: 1.2;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-slot-ico {
+  width: 30px;
+  height: 30px;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-slot-label {
+  white-space: nowrap;
 }
 html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-mid,
 html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-figure {
@@ -410,12 +431,30 @@ html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-figure canvas {
 html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-bar {
   grid-template-columns: 76px auto minmax(0, 1fr);
 }
+/* cột phải hẹp (~200 px): nhãn "▲ Mặc" xuống dưới tên món, không đẩy hàng tràn ngang */
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-bag-row {
+  grid-template-columns: 40px minmax(0, 1fr);
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-bag-go {
+  grid-column: 1 / -1;
+  padding-block: 4px;
+  text-align: center;
+  white-space: normal;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] #char-modal.dt-moi > .char-body {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  z-index: 1;
+}
 html.menu-moi[data-form="phone"][data-orient="landscape"]
   #char-modal.dt-moi
   > .char-body
   #btn-wardrobe {
-  min-height: 40px;
-  padding-block: 2px;
+  width: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 2px 16px;
 }
 html.menu-moi[data-form="phone"][data-orient="landscape"] #char-modal.dt-moi #char-subtitle {
   display: none;

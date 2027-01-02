@@ -1,6 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { GOC_BAO_DON, laNguonBaoDon, LootDepth, nguoiTruocQuai } from "./loot-depth";
+import {
+  GOC_BAO_DON,
+  laNguonBaoDon,
+  LootDepth,
+  nguoiTruocQuai,
+  TEN_CAO,
+  chonNhan,
+} from "./loot-depth";
 
 const cay = (x: number, baseY: number, h = 64, w = 64) => ({ x, baseY, w, h });
 
@@ -33,11 +40,23 @@ describe("LootDepth: đồ rơi sau vật cảnh (#2777)", () => {
     expect(new LootDepth([...a].reverse()).at(100, 200)).toBe(250.5);
   });
   it("nhãn NPC (#3363): mái, quầy hàng đứng trước chạm vào chữ thì nhãn nổi lên trên; vật sau lưng, vật chỉ chạm thân dưới hay ở ngoài bề rộng chữ thì giữ `y`", () => {
-    const quay = [{ x: 180, baseY: 210, w: 100, h: 50 }]; // hộp: x 130..230, y 160..210; chữ: y 122..178
+    const quay = [{ x: 180, baseY: 210, w: 100, h: 50 }]; // hộp: x 130..230, y 160..210; chữ: y 115..171
     expect(new LootDepth(quay).nhan(100, 200, 40)).toBe(210.5);
     expect(new LootDepth(quay).nhan(100, 200, 30)).toBe(200);
     expect(new LootDepth([{ ...quay[0]!, baseY: 199 }]).nhan(100, 200, 40)).toBe(200);
-    expect(new LootDepth([{ ...quay[0]!, h: 32 }]).nhan(100, 200, 40)).toBe(200);
+    expect(new LootDepth([{ ...quay[0]!, h: 39 }]).nhan(100, 200, 40)).toBe(200);
+  });
+  it("tên của mình (#3989): khung riêng, theo thân mỗi khung SAU khi quái đã nâng độ sâu, mất cùng thân", () => {
+    const s = readFileSync(new URL("../../scenes/WorldScene.ts", import.meta.url), "utf8");
+    expect(s).toMatch(
+      /if \(isMe\) \{\s*this\.cameras\.main\.startFollow\([^;]*;\s*this\.tachNhanMinh\(e\);/,
+    );
+    expect(s).toMatch(/e\.root\.once\("destroy", \(\) => nhan\.destroy\(\)\)/);
+    expect(s).toMatch(/this\.syncMonsters\(k\);\s*this\.xepNhanMinh\(\);/);
+    expect(s).toMatch(/this\.lootDepth\?\.nhan\(x, y, e\.label!\.width \/ 2\)/);
+    expect(s).toMatch(
+      /e\.nhan\.setPosition\(x, y\)\.setAlpha\(alpha\)\.setDepth\(Math\.max\(depth, tren\)\)/,
+    );
   });
   it("`phu`: vùng bán kính r có chạm hộp cây không, đúng ở cả bốn mép", () => {
     const d = new LootDepth([cay(100, 270)]); // hộp: x 68..132, y 206..270
@@ -109,5 +128,44 @@ describe("người đứng trước quái đã được nâng (#3919)", () => {
   });
   it("vốn đã ở trên quái: không hạ xuống", () => {
     expect(z(110, 112, 200)).toBe(200);
+  });
+});
+
+describe("chonNhan: tên đồ rơi chồng nhau (#3969)", () => {
+  const mon = (x: number, y: number, bac: number, width = 60) => {
+    const m = {
+      root: { x, y },
+      bac,
+      hien: false,
+      label: { width, setVisible: (v: boolean) => (m.hien = v) },
+    };
+    return m;
+  };
+  it("đè nhau thì chỉ món hiếm hơn còn tên, bất kể thứ tự rơi", () => {
+    const [thuong, cam] = [mon(0, 0, 0), mon(10, 5, 4)];
+    for (const ds of [
+      [thuong, cam],
+      [cam, thuong],
+    ]) {
+      chonNhan(ds);
+      expect([thuong.hien, cam.hien]).toEqual([false, true]);
+    }
+  });
+  it("món sắp nhặt luôn có tên, kể cả cạnh món hiếm hơn", () => {
+    const [thuong, cam] = [mon(0, 0, 0), mon(10, 5, 4)];
+    chonNhan([cam, thuong], thuong);
+    expect([thuong.hien, cam.hien]).toEqual([true, false]);
+    chonNhan([cam, thuong]); // đi xa ra: trả tên cho món hiếm
+    expect([thuong.hien, cam.hien]).toEqual([false, true]);
+  });
+  it("không chạm nhau theo một trục thì cả hai đều hiện", () => {
+    const ds = [mon(0, 0, 0), mon(60, 0, 1), mon(0, TEN_CAO, 2)];
+    chonNhan(ds);
+    expect(ds.map((m) => m.hien)).toEqual([true, true, true]);
+  });
+  it("tên đã ẩn không làm ẩn tên khác", () => {
+    const ds = [mon(0, 0, 3), mon(40, 0, 2), mon(80, 0, 1)];
+    chonNhan(ds);
+    expect(ds.map((m) => m.hien)).toEqual([true, false, true]);
   });
 });

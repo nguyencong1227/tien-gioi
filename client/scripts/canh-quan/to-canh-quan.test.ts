@@ -444,6 +444,13 @@ describe("tờ cảnh quan đã ghi + nối vào gói bản đồ", () => {
         let so = 0;
         for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) if (dac(x, y)) so++;
         expect(so / (f.w * f.h), ten).toBeLessThan(0.97);
+        // mảnh thấp một ô hay đứng lẻ ven đường: hở cả bốn góc, mép trái / phải không thành vạch thẳng (#3989)
+        if (id === "u_hung_linh" && f.h === 16)
+          for (const x of [0, f.w - 1]) {
+            for (const y of [0, 15]) expect(dac(x, y), `${ten} góc ${x},${y}`).toBe(false);
+            const cot = Array.from({ length: 16 }, (_, y) => dac(x, y)).filter(Boolean).length;
+            expect(cot, `${ten} mép ${x}`).toBeLessThanOrEqual(12);
+          }
         if (!ten.includes(".da_tang_lon#")) continue;
         // góc dưới có thể dính cỏ chân đá nên chỉ đòi hai góc trên
         for (const x of [0, f.w - 1]) expect(dac(x, 0), `${ten} góc ${x},0`).toBe(false);

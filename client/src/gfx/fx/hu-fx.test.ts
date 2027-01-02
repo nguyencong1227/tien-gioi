@@ -255,7 +255,7 @@ describe("hu-fx: mọi tờ thật", () => {
 
 describe("hu-fx: cổng phát (HuPlayLimiter)", () => {
   const go = (l: HuPlayLimiter, o: Partial<Parameters<HuPlayLimiter["tryStart"]>[0]> = {}) =>
-    l.tryStart({ mine: false, tier: "low", reducedMotion: false, now: 0, durationMs: 640, ...o });
+    l.tryStart({ mine: false, tier: "low", now: 0, durationMs: 640, ...o });
 
   it("bậc Thấp: người khác tối đa 2 hình cùng lúc (A chốt), của mình luôn phát và không chiếm chỗ của người khác", () => {
     expect(HU_OTHERS_MAX.low).toBe(2);
@@ -278,17 +278,15 @@ describe("hu-fx: cổng phát (HuPlayLimiter)", () => {
     expect(l.active(2000)).toBe(0);
   });
 
-  it("trần tăng theo bậc; giảm chuyển động thì KHÔNG phát (kể cả của mình)", () => {
+  it("trần tăng theo bậc; chiêu của mình không tính vào trần", () => {
     expect(HU_OTHERS_MAX.low).toBeLessThan(HU_OTHERS_MAX.mid);
     expect(HU_OTHERS_MAX.mid).toBeLessThan(HU_OTHERS_MAX.high);
     expect(HU_OTHERS_MAX.high).toBeLessThanOrEqual(HU_OTHERS_MAX.ultra);
     const l = new HuPlayLimiter();
     for (let i = 0; i < HU_OTHERS_MAX.high; i++) expect(go(l, { tier: "high" })).toBe(true);
     expect(go(l, { tier: "high" })).toBe(false);
-    const r = new HuPlayLimiter();
-    expect(go(r, { reducedMotion: true })).toBe(false);
-    expect(go(r, { mine: true, reducedMotion: true })).toBe(false);
-    expect(r.active(0)).toBe(0);
+    expect(go(l, { tier: "high", mine: true })).toBe(true);
+    expect(l.active(0)).toBe(HU_OTHERS_MAX.high);
   });
 
   it("`clear` trả hết chỗ; thời lượng âm / không hữu hạn không làm hỏng sổ", () => {

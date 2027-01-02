@@ -164,6 +164,21 @@ try {
         unequip: !!root.querySelector('.skm-unequip'), count: $('#skills-count').textContent,
         form: document.documentElement.dataset.form, orient: document.documentElement.dataset.orient };
     })()`);
+  /** Mục gập "Chưa học": đọc một lượt trong trang. */
+  const foldInfo = () =>
+    J(`(() => {
+      const r = document.querySelector('.skm-fold'); if (!r) return null;
+      const h = r.querySelector('.skm-fold-head'), b = r.querySelector('.skm-fold-body'), more = r.querySelector('.skm-fold-more');
+      const rows = [...r.querySelectorAll('.skm-fold-row')];
+      const ready = (x) => x.classList.contains('ready');
+      return { title: r.querySelector('.skm-fold-title').textContent, expanded: h.getAttribute('aria-expanded'), bodyHidden: b.hidden,
+        inGrid: !!r.closest('.skm-grid'), headH: Math.round(h.getBoundingClientRect().height),
+        rows: rows.length, ready: rows.filter(ready).length, readyFirst: rows.every((x, i) => i === 0 || !(ready(x) && !ready(rows[i - 1]))),
+        names: rows.map((x) => x.querySelector('.skm-fold-name').textContent), src: rows.map((x) => x.querySelector('.skm-fold-src').textContent),
+        rowsRight: Math.max(0, ...rows.map((x) => Math.round(x.getBoundingClientRect().right))),
+        moreHidden: more.hidden, moreText: more.textContent, moreH: Math.round(more.getBoundingClientRect().height),
+        nomatch: !!r.querySelector('.skm-nomatch'), ow: document.documentElement.scrollWidth, vw: innerWidth };
+    })()`);
   const openWith = async (query, f) => {
     await open(query, f.w, f.h, f.mobile);
     await evalJs(`(() => { const sc = window.__scene; window.__sent = [];
@@ -240,6 +255,88 @@ try {
       `nút mô tả nằm trên thanh thẻ, không phải cuộn tới (đáy nút ${st.moreB}, đỉnh thanh ${st.bar.t})`,
     );
     await shot(`cong-phap-moi-${f.id}`);
+
+    // ---- mục gập "Chưa học" (A giao 02/01/2027): cuối lưới, gập mặc định; mở ra có nơi lấy kinh quyển, hiện thêm, tìm riêng
+    console.log("  -- mục gập Chưa học --");
+    let fd = await foldInfo();
+    const foldTotal = Number(fd?.title.match(/\((\d+)\)/)?.[1] ?? 0);
+    check(
+      fd &&
+        fd.inGrid &&
+        fd.expanded === "false" &&
+        fd.bodyHidden &&
+        fd.rows === 0 &&
+        foldTotal >= 100,
+      `mục "${fd?.title}" nằm cuối lưới, gập mặc định (không dựng hàng nào)`,
+    );
+    await tap(".skm-fold-head");
+    fd = await foldInfo();
+    check(
+      fd.expanded === "true" && !fd.bodyHidden && fd.rows === 12,
+      `bấm đầu mục: mở, hiện ${fd.rows} chiêu đầu (mỗi lần 12)`,
+    );
+    check(
+      fd.ready >= 1 && fd.readyFirst,
+      `chiêu đủ cảnh giới (Học được ngay) đứng trước, ${fd.ready} chiêu đầu danh sách học được ngay`,
+    );
+    check(
+      fd.src.every((t) => /^Kinh quyển .+: (Bán ở|Rơi từ) /.test(t)),
+      `mỗi hàng ghi kinh quyển và nơi lấy: "${fd.src[0]}"`,
+    );
+    check(
+      fd.headH >= 48 && fd.moreH >= 48 && fd.rowsRight <= fd.vw + 1 && fd.ow <= fd.vw + 1,
+      `đích chạm đủ lớn (đầu mục ${fd.headH} px, nút hiện thêm ${fd.moreH} px) và không tràn ngang (${fd.ow}/${fd.vw})`,
+    );
+    check(
+      !fd.moreHidden && fd.moreText === `Hiện thêm 12 chiêu (còn ${foldTotal - 12})`,
+      `nút "${fd.moreText}"`,
+    );
+    await shot(`cong-phap-moi-chua-hoc-${f.id}`);
+    await tap(".skm-fold-more");
+    fd = await foldInfo();
+    check(fd.rows === 24, `bấm "Hiện thêm": ${fd.rows} hàng (24)`);
+    // tìm riêng trong mục: gõ thật tên một chiêu ở cuối danh sách; lưới chiêu đã học KHÔNG đổi, focus không mất
+    const want = fd.names[fd.names.length - 1];
+    await evalJs("document.querySelector('.skm-fold-find').focus(); 1");
+    await send("Input.insertText", { text: want });
+    await sleep(250);
+    fd = await foldInfo();
+    check(
+      fd.rows >= 1 && fd.rows < 24 && fd.names.includes(want),
+      `gõ "${want}" vào ô tìm của mục: còn ${fd.rows} hàng, có chiêu đó`,
+    );
+    check(
+      (await evalJs("document.activeElement.className")) === "skm-fold-find" &&
+        (await state()).tiles.length === 5,
+      "gõ tìm không mất focus ở ô tìm của mục và không đụng lưới chiêu đã học (5 ô)",
+    );
+    await evalJs(
+      "(() => { const q = document.querySelector('.skm-fold-find'); q.value = 'zzzzqq'; q.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()",
+    );
+    await sleep(150);
+    fd = await foldInfo();
+    check(
+      fd.rows === 0 && fd.nomatch && fd.moreHidden,
+      "không khớp: báo 'Không có chiêu nào khớp', ẩn nút hiện thêm",
+    );
+    await evalJs(
+      "(() => { const q = document.querySelector('.skm-fold-find'); q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()",
+    );
+    await sleep(150);
+    fd = await foldInfo();
+    check(fd.rows === 12, `xoá ô tìm: về trang đầu (${fd.rows} hàng)`);
+    await tap(".skm-fold-head");
+    fd = await foldInfo();
+    check(
+      fd.expanded === "false" && fd.bodyHidden && fd.rows === 0,
+      "bấm lại đầu mục: gập, bỏ hàng khỏi DOM",
+    );
+    await tap(".skm-fold-head");
+    await evalJs("window.__ui.toggleSkillsModal(false); 1");
+    await sleep(300);
+    await openSkills();
+    fd = await foldInfo();
+    check(fd.expanded === "false" && fd.rows === 0, "đóng rồi mở bảng: mục về trạng thái gập");
 
     // mở mô tả
     await tap(".skm-more");
@@ -471,6 +568,37 @@ try {
     (await evalJs("document.activeElement.className")) === "skm-find",
     "gõ tìm không làm mất focus ở ô tìm",
   );
+
+  // ---------------------------------------------------------------- 5. sổ chiêu trống: vẫn thấy mục "Chưa học" (biết cần kinh quyển nào)
+  for (const f of [FRAMES[1], FRAMES[4]].filter((x) => !ONLY || x.id === ONLY)) {
+    console.log(
+      `--- sổ chiêu TRỐNG ở ${f.w}x${f.h} (${f.id}): mục Chưa học nằm dưới nút Mở Túi đồ ---`,
+    );
+    await openWith("skills=mock&n=2&realm=1", f);
+    await evalJs(`(() => { const ui = window.__ui, orig = ui.setSkillsModel.bind(ui);
+      ui.setSkillsModel = (m) => orig({ ...m, rows: [], count: '0 chiêu đã học', empty: 'Chưa học chiêu nào. Đọc kinh quyển trong Túi đồ để học chiêu.' });
+      return 1; })()`);
+    await openSkills();
+    await sleep(300);
+    const e =
+      await J(`(() => { const em = document.querySelector('.skm-empty'), f = em && em.querySelector('.skm-fold');
+      return { shown: !!em && !em.hidden, inEmpty: !!f, go: !!em && !!em.querySelector('.skm-empty-go'), ow: document.documentElement.scrollWidth, vw: innerWidth }; })()`);
+    check(
+      e.shown && e.go && e.inEmpty,
+      "sổ trống: thông báo + nút 'Mở Túi đồ' + mục 'Chưa học' cùng một khối",
+    );
+    await tap(".skm-fold-head");
+    const fe = await foldInfo();
+    check(
+      fe.expanded === "true" &&
+        fe.rows === 12 &&
+        fe.ready >= 1 &&
+        fe.src.every((t) => /(Bán ở|Rơi từ) /.test(t)) &&
+        fe.ow <= fe.vw + 1,
+      `sổ trống, mở mục: ${fe.rows} chiêu, ${fe.ready} học được ngay, nơi lấy có đủ, không tràn ngang (${fe.ow}/${fe.vw})`,
+    );
+    await shot(`cong-phap-moi-chua-hoc-trong-${f.id}`);
+  }
 
   check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
   ws.close();

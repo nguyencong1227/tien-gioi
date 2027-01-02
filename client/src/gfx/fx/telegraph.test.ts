@@ -385,14 +385,14 @@ describe("telegraph: clipBoltToWall (đạn cắt tầm ở ô chặn như máy 
 });
 
 describe("telegraph: trần theo bậc chất lượng", () => {
-  it("bậc cao nhiều hơn bậc thấp; số cụ thể của bốn bậc", () => {
+  it("bậc cao nhiều hơn bậc thấp; số cụ thể của bốn bậc; Thấp vẫn đủ 10 vùng / 16 đạn (#3984)", () => {
     const lim = (b: number) => telegraphLimits(b);
-    expect(lim(4)).toEqual({ warns: 4, bolts: 8, detail: false });
-    expect(lim(10)).toEqual({ warns: 7, bolts: 10, detail: true });
+    expect(lim(4)).toEqual({ warns: 10, bolts: 16, detail: false });
+    expect(lim(10)).toEqual({ warns: 10, bolts: 16, detail: true });
     expect(lim(24)).toEqual({ warns: 14, bolts: 24, detail: true });
     expect(lim(40)).toEqual({ warns: 16, bolts: 32, detail: true });
-    expect(lim(NaN)).toEqual({ warns: 4, bolts: 8, detail: false });
-    expect(lim(-5).warns).toBeGreaterThanOrEqual(4);
+    expect(lim(NaN)).toEqual({ warns: 10, bolts: 16, detail: false });
+    expect(lim(-5).warns).toBeGreaterThanOrEqual(10);
   });
 
   it("vệt đuôi đạn: 0 ở bậc không chi tiết, nhiều hơn ở bậc cao", () => {

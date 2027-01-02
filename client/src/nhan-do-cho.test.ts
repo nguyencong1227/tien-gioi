@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { choNhanDo, datChoNhanDo } from "./nhan-do-cho";
+import { choNhanDo, datChoNhanDo, gopLinhThach } from "./nhan-do-cho";
 
 const hop = (left: number, top: number, w: number, h: number) => ({
   left,
@@ -58,9 +58,16 @@ describe("chỗ của thông báo nhận đồ ở bố cục vòng cung (#3919)
     expect(n.top + 26).toBeLessThanOrEqual(320 - 14);
   });
 
+  it("màn ngang, cần nổi, cỡ nút Lớn: dòng hẹp lại theo nút Cổng dịch vào trong", () => {
+    const vua = choNhanDo(640, 360, HUD, NHIEM_VU, null);
+    const lon = choNhanDo(640, 360, HUD, NHIEM_VU, null, 1.15);
+    expect(vua.left + vua.rong + 6).toBe(640 - 392);
+    expect(lon.left + lon.rong + 6).toBeCloseTo(640 - 14 - 378 * 1.15);
+  });
+
   it("số đo nút Cổng trong hud-cung.css còn đúng với hằng MEP_CONG", () => {
     expect(css).toMatch(/\[data-orient="landscape"\] #btn-portal \{\s*--dx: 310px;/);
-    expect(css).toMatch(/--cx: calc\(max\(14px, [^;]*\+ 42px\)/);
+    expect(css).toMatch(/--cx: calc\(max\(14px, [^;]*\+ 42px \* var\(--k\)\)/);
   });
 
   /** `feed` giả: mỗi dòng mang bậc hiếm, `remove` gỡ chính nó. */
@@ -105,5 +112,35 @@ describe("chỗ của thông báo nhận đồ ở bố cục vòng cung (#3919)
     const r = dung([4, 0, 0, 0, 0, 0, 0, 0], false);
     expect([r.style.left, r.style.top, r.style.maxWidth]).toEqual(["", "", ""]);
     expect(r.con).toEqual(["2:0", "3:0", "4:0", "5:0", "6:0", "7:0"]);
+  });
+});
+
+describe("gopLinhThach: Linh thạch đến dồn chỉ chiếm một dòng (#3969)", () => {
+  /** Dòng có `linhThach` là dòng Linh thạch, `undefined` là dòng món đồ. */
+  function chay(dong: (number | undefined)[], them: number) {
+    const con: { dataset: { linhThach?: string }; remove(): void }[] = [];
+    for (const d of dong) {
+      const e = {
+        dataset: d === undefined ? {} : { linhThach: `${d}` },
+        remove: () => void con.splice(con.indexOf(e), 1),
+      };
+      con.push(e);
+    }
+    const tong = gopLinhThach({ children: con } as unknown as HTMLElement, them);
+    return [tong, con.map((e) => e.dataset.linhThach)];
+  }
+  it("cộng vào dòng cùng dấu và gỡ dòng cũ, không đụng dòng món đồ", () => {
+    expect(chay([undefined, 12, undefined], 9)).toEqual([21, [undefined, undefined]]);
+    expect(chay([-30], -20)).toEqual([-50, []]);
+  });
+  it("nhận và tiêu không trừ lẫn nhau; chưa có dòng nào thì giữ số vừa đến", () => {
+    expect(chay([12], -30)).toEqual([-30, ["12"]]);
+    expect(chay([undefined], 5)).toEqual([5, [undefined]]);
+  });
+  it("ui.ts ghi tổng đã cộng, có dấu chấm ngăn hàng nghìn", () => {
+    const ui = readFileSync(new URL("./ui.ts", import.meta.url), "utf-8");
+    expect(ui).toMatch(/const tong = gopLinhThach\(feed, amount\);/);
+    expect(ui).toMatch(/item\.dataset\.linhThach = `\$\{tong\}`;/);
+    expect(ui).toMatch(/\$\{tong\.toLocaleString\("vi-VN"\)\} \$\{CURRENCY_NAME\}/);
   });
 });

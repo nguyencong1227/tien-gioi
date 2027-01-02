@@ -10,9 +10,8 @@ import {
   LOOK_PALETTE_MAX,
   LOOK_STR_MAX,
   cosmeticFitsGender,
-  decodeLook,
-  defaultLook,
   encodeLook,
+  newLook,
   sanitizeLook,
   type CosmeticDef,
   type CosmeticSlot,
@@ -113,7 +112,7 @@ export function pickableLookKeys(
   return LOOK_KEYS.filter((k) => lookOptions(k, gender, table).length >= 2);
 }
 
-/** Làm sạch một ngoại hình theo luật TẠO nhân vật của `shared/` (cùng hàm máy chủ chạy): ô sai / không hợp giới thì giữ bộ khởi đầu của giới. */
+/** Làm sạch một ngoại hình theo luật TẠO nhân vật của `shared/` (cùng hàm máy chủ chạy): ô sai / không hợp giới thì lấy bộ mặc định của nhân vật tạo mới (`newLook`). */
 export function normalizeCreateLook(
   raw: unknown,
   gender: Gender,
@@ -122,7 +121,7 @@ export function normalizeCreateLook(
   return sanitizeLook(raw, {
     gender,
     owned: new Set<string>(),
-    prev: defaultLook(gender, table),
+    prev: newLook(gender, table),
     mode: "create",
     table,
   });
@@ -202,7 +201,7 @@ export function readPendingLook(
   }
   if (typeof raw !== "string" || raw.length > LOOK_STR_MAX || !LOOK_STR_RE.test(raw))
     return undefined;
-  return encodeLook(normalizeCreateLook(decodeLook(raw, gender, table), gender, table));
+  return encodeLook(normalizeCreateLook(raw, gender, table));
 }
 
 /** Ghi ngoại hình đang chọn (đã làm sạch theo luật tạo của `gender`; ghi đè lần trước). Bộ nhớ bị chặn thì nuốt lỗi: vẫn vào game được. Trả chuỗi đã ghi. */

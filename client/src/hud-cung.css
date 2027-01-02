@@ -3,8 +3,39 @@
    Mỗi nút khai `--dx` / `--dy` = độ lệch của TÂM nút so với tâm nút Chém (px, sang trái / lên trên) và `--s` = cỡ nút. Vòng trong bán kính 84, vòng ngoài 148
    (bản vẽ ghi 82 / 146 nhưng 82 chỉ cho khe 6,8 px giữa hai nút 56 cách nhau 45 độ; yêu cầu >= 8). `hud-cung.test.ts` tính lại khe từ chính tệp này. */
 html.hud-cung {
-  --cx: calc(max(14px, var(--safe-r, env(safe-area-inset-right, 0px))) + 42px);
-  --cy: calc(max(14px, var(--safe-b, env(safe-area-inset-bottom, 0px))) + 42px);
+  /* Cỡ nút (Cài đặt, mục 151.7): `--k` nhân khoảng cách, `--z` nhân cỡ. Nhỏ chỉ thu cỡ (khe rộng thêm), Lớn nhân cả hai; không nút nào dưới 44 px */
+  --k: 1;
+  --z: var(--k);
+  --cx: calc(max(14px, var(--safe-r, env(safe-area-inset-right, 0px))) + 42px * var(--k));
+  --cy: calc(max(14px, var(--safe-b, env(safe-area-inset-bottom, 0px))) + 42px * var(--k));
+}
+html.hud-cung[data-co-nut="nho"] {
+  --z: 0.88;
+}
+/* ba nút có chữ dưới hình: thu nữa thì chữ chạm viền */
+html.hud-cung[data-co-nut="nho"] :is(#btn-pickup, #btn-talk, #btn-portal) {
+  --z: 1;
+}
+/* Lớn: màn đủ chỗ thì 1,15; màn nhỏ nới tới mức nút chưa chạm người đứng giữa, bản đồ nhỏ hay D-pad */
+html.hud-cung[data-co-nut="lon"] {
+  --k: 1.15;
+}
+@media (orientation: portrait) and (max-height: 739px), (max-width: 379px) {
+  html.hud-cung[data-co-nut="lon"] {
+    --k: 1.05;
+  }
+}
+@media (orientation: landscape) and (max-height: 385px) {
+  html.hud-cung[data-co-nut="lon"] {
+    --k: 1.05;
+  }
+}
+/* dọc: đỉnh nút bay (380 trên lề) không chạm thanh trùm (đáy 244) */
+@media (orientation: portrait) and (max-height: 664px),
+  (orientation: landscape) and (max-height: 339px) {
+  html.hud-cung[data-co-nut="lon"] {
+    --k: 1;
+  }
 }
 html.hud-cung #ui :is(#skills, #skill-slots, #quickbar) {
   display: contents;
@@ -30,10 +61,11 @@ html.hud-cung
 html.hud-cung[data-orient="portrait"] #ui #btn-menu {
   position: fixed;
   z-index: 5;
-  right: calc(var(--cx) + var(--dx) - var(--s) / 2) !important;
-  bottom: calc(var(--cy) + var(--dy) - var(--s) / 2) !important;
-  width: var(--s);
-  height: var(--s);
+  --w: max(44px, var(--s) * var(--z));
+  right: calc(var(--cx) + var(--dx) * var(--k) - var(--w) / 2) !important;
+  bottom: calc(var(--cy) + var(--dy) * var(--k) - var(--w) / 2) !important;
+  width: var(--w);
+  height: var(--w);
   margin: 0;
 }
 
@@ -196,10 +228,18 @@ html.hud-cung[data-orient="landscape"][data-touch-scheme="dpad"] #ui #hud-col-le
   /* cột gập không tự tính bề rộng cột hai: 150 + khe + nhãn Nhiệm vụ lúc mở 190 */
   width: 348px;
 }
+/* ... nên khung chat thu gọn phải dừng trước cột đó: 468 = 310 (mép phải Tổ đội) + khe 6 + 152 (mép phải khung chat tới mép màn) */
+html.hud-cung[data-orient="landscape"][data-touch-scheme="dpad"]
+  #ui
+  #chat.collapsed:not(.idle, .typing) {
+  width: min(340px, 34vw, 100vw - 468px);
+}
 
 /* Dọc: Tổ đội và Nhiệm vụ cùng mở thì cột trái dừng trên hàng nút ngữ cảnh rồi tự cuộn */
 html.hud-cung[data-orient="portrait"] #ui #hud-col-left {
-  max-height: calc(100dvh - 302px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  max-height: calc(
+    100dvh - 30px - 272px * var(--k) - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+  );
 }
 /* Ngang: thanh trùm nằm giữa bảng chỉ số và nút ☰ */
 html.hud-cung[data-orient="landscape"] #boss-bar {
@@ -209,10 +249,12 @@ html.hud-cung[data-orient="landscape"] #boss-bar {
 /* --- bảng Bí cảnh / Quyết đấu: nằm gọn trong chỗ trống bên trái, không đè nút nào; dài hơn thì cuộn trong bảng --- */
 html.hud-cung[data-orient="portrait"] :is(#dungeon-hud, #duel-hud) {
   /* tới trên hàng nút ngữ cảnh: 162 đỉnh bảng + (56 tâm nút Chém + 204 + 26 nửa nút + 8 khe) */
-  max-height: calc(100dvh - 456px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  max-height: calc(
+    100dvh - 184px - 272px * var(--k) - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+  );
 }
 html.hud-cung[data-orient="landscape"] :is(#dungeon-hud, #duel-hud) {
-  width: min(218px, 100vw - 404px);
+  width: min(218px, 100vw - 26px - 378px * var(--k));
 }
 html.hud-cung[data-orient="landscape"][data-touch-scheme="dpad"] :is(#dungeon-hud, #duel-hud) {
   top: max(6px, env(safe-area-inset-top));
@@ -368,6 +410,93 @@ html.hud-cung #quest-tracker.collapsed.co-dich .qt-head:active {
   transform: translateY(1px);
 }
 
+/* --- "Đổi bên nút" cho người thuận tay trái (mục 151.7): LẬT GƯƠNG cả màn qua trục dọc, nên khe giữa các nút y như bản thuận tay phải.
+   Thêm luật neo trái / phải nào ở trên (hoặc ở style.css cho điện thoại) thì thêm bản gương ở đây; `check-hud-cung.mjs` so từng hộp với ảnh gương của nó. --- */
+html.hud-cung[data-tay="trai"] {
+  --cx: calc(max(14px, var(--safe-l, env(safe-area-inset-left, 0px))) + 42px * var(--k));
+}
+html.hud-cung[data-tay="trai"]
+  #ui
+  :is(
+    #sk-slash,
+    #sk-sword,
+    #sk-med,
+    #sk-fly,
+    #sk-slot2,
+    #sk-slot3,
+    #sk-slot4,
+    #sk-slot5,
+    #quick-1,
+    #quick-2,
+    #btn-target,
+    #btn-pickup,
+    #btn-talk,
+    #btn-portal
+  ),
+html.hud-cung[data-tay="trai"][data-orient="portrait"] #ui #btn-menu {
+  left: calc(var(--cx) + var(--dx) * var(--k) - var(--w) / 2) !important;
+  right: auto !important;
+}
+html.hud-cung[data-tay="trai"] #dpad {
+  left: auto;
+  right: max(14px, var(--safe-r, env(safe-area-inset-right, 0px)));
+}
+html.hud-cung[data-tay="trai"] #joyzone {
+  left: auto;
+  right: 0;
+}
+html.hud-cung[data-tay="trai"] #ui #hud-col-left {
+  left: auto;
+  right: max(8px, env(safe-area-inset-right));
+  align-items: flex-end;
+}
+html.hud-cung[data-tay="trai"][data-orient="landscape"] #ui #hud-col-left {
+  right: max(6px, env(safe-area-inset-right));
+}
+html.hud-cung[data-tay="trai"][data-orient="landscape"][data-touch-scheme="dpad"]
+  #ui
+  #hud-col-left {
+  flex-wrap: wrap-reverse;
+  align-items: flex-start; /* `wrap-reverse` đảo luôn hai đầu: đây là mép phải */
+}
+html.hud-cung[data-tay="trai"] #ui #hud-col-right {
+  right: auto;
+  left: max(10px, env(safe-area-inset-left));
+  align-items: flex-start;
+}
+html.hud-cung[data-tay="trai"][data-orient="landscape"] #ui #hud-col-right {
+  flex-direction: row;
+}
+html.hud-cung[data-tay="trai"][data-orient="landscape"] #ui .hud-menu-items {
+  right: auto;
+  left: 0;
+  justify-content: flex-start;
+}
+html.hud-cung[data-tay="trai"] #ui #chat {
+  right: auto;
+  left: max(8px, env(safe-area-inset-left));
+}
+html.hud-cung[data-tay="trai"][data-orient="landscape"] #ui #chat {
+  left: calc(max(10px, env(safe-area-inset-left)) + 84px + 6px + 44px + 8px);
+}
+/* đang nghỉ thì chỉ còn nút mở, không đệm: giữ luật `.idle` ở trên */
+html.hud-cung[data-tay="trai"][data-orient="landscape"] #ui #chat.collapsed:not(.typing, .idle) {
+  flex-direction: row;
+  padding: 0 6px 0 0;
+}
+html.hud-cung[data-tay="trai"] :is(#dungeon-hud, #duel-hud) {
+  left: auto;
+  right: max(8px, env(safe-area-inset-right));
+}
+html.hud-cung[data-tay="trai"][data-orient="landscape"][data-touch-scheme="dpad"]
+  :is(#dungeon-hud, #duel-hud) {
+  left: auto;
+  right: calc(max(6px, env(safe-area-inset-right)) + 158px);
+}
+html:not(.hud-cung) :is(#set-tay-row, #set-co-nut-row) {
+  display: none;
+}
+
 /* --- giữ ô chiêu / ô đan để đổi (giu-o.ts, #3884) --- */
 html[data-input="touch"] :is(#skill-slots .sk.slot, .qslot) {
   touch-action: none;
@@ -446,12 +575,15 @@ html.hud-cung .gain-item {
   gap: 4px;
   padding: 4px 6px 4px 8px;
 }
+html.hud-cung[data-tay="trai"] .gain-item {
+  --gain-dx: 18px;
+}
 
 /* ô chiêu: hình 36 px trong nút 56 (28 px thì hình chiêu chỉ còn ~21 px, chiêu tối màu không đọc được ở màn 1x); chấm tầng nằm sát đáy nút */
 html.hud-cung #skill-slots .sk.slot .ico,
 html.hud-cung #skill-slots .sk.slot .ico svg {
-  width: 36px;
-  height: 36px;
+  width: calc(36px * var(--z));
+  height: calc(36px * var(--z));
 }
 html.hud-cung #skill-slots .sk.slot .ico {
   margin-top: -5px;

@@ -2,7 +2,7 @@
 // Kiểm BỐ CỤC NÚT VÒNG CUNG (`?hud=cung`, #3868, QUYET_DINH_M3 mục 149.3) bằng Chrome THẬT giả lập cảm ứng, không cần máy chủ (`?skills=mock`).
 // Ở mỗi khung điện thoại và mỗi kiểu điều khiển, với MỌI nút ngữ cảnh ép hiện cùng lúc: nút nằm trọn trong màn, đích chạm >= 44 (ô chiêu >= 56),
 // khe giữa hai nút tròn >= 8 px (đo theo hình tròn), không nút nào đè bảng / bản đồ nhỏ / D-pad, chạm giữa nút trúng chính nó.
-//   node client/scripts/check-hud-cung.mjs [--url <client đang chạy>] [--only 390x844] [--scheme joystick|dpad] [--shots <thư mục>] [--hud cu]
+//   node client/scripts/check-hud-cung.mjs [--url <client đang chạy>] [--only 390x844] [--scheme joystick|dpad] [--shots <thư mục>] [--hud cu] [--co nho|lon: chạy trọn bài ở cỡ nút đó]
 import fs from "node:fs";
 import path from "node:path";
 import WebSocket from "ws";
@@ -18,6 +18,7 @@ const argOf = (name, dflt) => {
 const ONLY = argOf("--only", "");
 const SHOTS = argOf("--shots", "");
 const HUD = argOf("--hud", "cung");
+const CO = argOf("--co", "");
 const VIEWPORTS = [
   [360, 640],
   [390, 844],
@@ -62,6 +63,7 @@ const check = (ok, msg) => {
   console.log(`  ${ok ? "✓" : "✗"} ${msg}`);
   if (!ok) failures++;
 };
+const bad = (xs) => (xs.length ? `: ${xs.join("; ")}` : "");
 let chrome = null;
 try {
   chrome = await launchChrome({ name: "hud-cung" });
@@ -117,7 +119,7 @@ try {
         if (preload)
           await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: preload });
         const added = await send("Page.addScriptToEvaluateOnNewDocument", {
-          source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');localStorage.setItem('tg_touch_scheme','${scheme}')}catch(e){}${slowFrameSource(slowFrameMs())}`,
+          source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');localStorage.setItem('tg_touch_scheme','${scheme}');localStorage.setItem('tg_co_nut','${CO || "vua"}')}catch(e){}${slowFrameSource(slowFrameMs())}`,
         });
         preload = added.result.identifier;
         await js("window.__old = true");
@@ -150,79 +152,119 @@ try {
         const d = document.documentElement;
         return JSON.stringify({ btn, panels, cung: d.classList.contains('hud-cung'), form: d.dataset.form, vw: innerWidth, vh: innerHeight, brk: document.getElementById('sk-break').parentElement.id });
       })()`);
-      let last = "";
-      let same = 0;
-      await waitUntilTrue(
-        async () => {
-          const cur = await read();
-          same = cur === last ? same + 1 : 0;
-          last = cur;
-          return same >= 5 && JSON.parse(cur).vw === w && JSON.parse(cur).vh === h;
-        },
-        30000,
-        100,
-      );
-      const m = JSON.parse(last);
-      check(m.cung === (HUD === "cung"), `lớp hud-cung = ${m.cung}, form = ${m.form}`);
-      const list = m.btn.map((b) => ({ ...b, round: b.id in ROUND }));
-      const bad = (xs) => (xs.length ? `: ${xs.join("; ")}` : "");
-      const small = list.filter((b) => Math.min(b.w, b.h) < (ROUND[b.id] ?? SQUARE[b.id]) - 0.01);
-      check(small.length === 0, `đủ cỡ chạm${bad(small.map((b) => `${b.id} ${b.w}x${b.h}`))}`);
-      const off = list.filter((b) => b.x < 0 || b.y < 0 || b.x + b.w > w || b.y + b.h > h);
-      check(off.length === 0, `nằm trọn trong màn${bad(off.map((b) => b.id))}`);
-      const near = [];
-      for (let i = 0; i < list.length; i++)
-        for (let j = i + 1; j < list.length; j++) {
-          const g = gapOf(list[i], list[j]);
-          if (g < 7.9) near.push(`${list[i].id} ~ ${list[j].id} ${g.toFixed(1)}`);
-        }
-      check(near.length === 0, `khe giữa các nút >= 8${bad(near)}`);
-      const over = [];
-      for (const b of list)
-        for (const p of m.panels) {
-          const g = gapOf(
-            { ...b, round: b.round && p.id === "dpad" },
-            { ...p, round: p.id === "dpad" },
+      // Đo cụm nút + thông báo nhận đồ ở một cỡ nút (Cài đặt, mục 151.7); "" = cỡ Vừa mặc định
+      const doNut = async (co) => {
+        let last = co === CO ? "" : await read();
+        let same = 0;
+        // chỉ lượt đầu mới phải chờ khung hình đổi cỡ xong; đổi cỡ nút thì đọc ngay (CSS không có chuyển động, `read` tự ép tính lại bố cục)
+        if (!last)
+          await waitUntilTrue(
+            async () => {
+              const cur = await read();
+              same = cur === last ? same + 1 : 0;
+              last = cur;
+              return same >= 5 && JSON.parse(cur).vw === w && JSON.parse(cur).vh === h;
+            },
+            30000,
+            100,
           );
-          if (g < 4) over.push(`${b.id} ~ ${p.id} ${g.toFixed(1)}`);
+        const m = JSON.parse(last);
+        const list = m.btn.map((b) => ({ ...b, round: b.id in ROUND }));
+        const small = list.filter(
+          (b) => Math.min(b.w, b.h) < (co === "nho" ? 44 : (ROUND[b.id] ?? SQUARE[b.id])) - 0.01,
+        );
+        check(small.length === 0, `đủ cỡ chạm${bad(small.map((b) => `${b.id} ${b.w}x${b.h}`))}`);
+        const off = list.filter((b) => b.x < 0 || b.y < 0 || b.x + b.w > w || b.y + b.h > h);
+        check(off.length === 0, `nằm trọn trong màn${bad(off.map((b) => b.id))}`);
+        const near = [];
+        for (let i = 0; i < list.length; i++)
+          for (let j = i + 1; j < list.length; j++) {
+            const g = gapOf(list[i], list[j]);
+            if (g < 7.9) near.push(`${list[i].id} ~ ${list[j].id} ${g.toFixed(1)}`);
+          }
+        check(near.length === 0, `khe giữa các nút >= 8${bad(near)}`);
+        const over = [];
+        for (const b of list)
+          for (const p of m.panels) {
+            const g = gapOf(
+              { ...b, round: b.round && p.id === "dpad" },
+              { ...p, round: p.id === "dpad" },
+            );
+            if (g < 4) over.push(`${b.id} ~ ${p.id} ${g.toFixed(1)}`);
+          }
+        check(over.length === 0, `không đè bảng / bản đồ / D-pad${bad(over)}`);
+        // người đứng giữa màn (rộng 120, cao 65 trên / 25 dưới điểm chân như `hudInsets`): không nút nào che
+        const me = { x: w / 2 - 60, y: h / 2 - 65, w: 120, h: 90 };
+        // màn cao dưới 340 px: cho phép nút chạm phần CHÂN tới 14 px (không còn chỗ nào khác cho hàng nút thứ hai)
+        const slackY = h < 340 ? 14 : 5;
+        const hide = list.filter(
+          (b) =>
+            Math.min(b.x + b.w, me.x + me.w) - Math.max(b.x, me.x) > 5 &&
+            Math.min(b.y + b.h, me.y + me.h) - Math.max(b.y, me.y) > slackY,
+        );
+        check(hide.length === 0, `không che người đứng giữa màn${bad(hide.map((b) => b.id))}`);
+        const miss = list.filter((b) => b.hit !== b.id);
+        check(miss.length === 0, `chạm trúng nút${bad(miss.map((b) => `${b.id} -> ${b.hit}`))}`);
+        if (HUD === "cung") {
+          // Thông báo nhận đồ (#3919): năm món tên dài một lúc, không dòng nào đè nút, bảng hay người
+          const readFeed = (tay) =>
+            js(`(() => {
+            document.documentElement.dataset.tay = '${tay}';
+            const feed = document.getElementById('gain-feed'); feed.replaceChildren();
+            window.__ui.onInv({ slots: [], cd: {}, gained: ['nanh_soi', 'xich_mang_kiem', 'phu_hoa_dan', 'thuong_hoi_huyet_dan', 'kinh_bich_thuy_hoi_xuan'].map((itemId) => ({ itemId, qty: 1 })) });
+            const out = [...feed.children].map((e) => { e.style.animation = 'none'; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
+            document.documentElement.dataset.tay = 'phai';
+            return JSON.stringify(out);
+          })()`).then(JSON.parse);
+          const feedL = await readFeed("trai");
+          const feed = await readFeed("phai");
+          check(
+            feed.length === feedL.length &&
+              feed.every((f, i) => Math.abs(w - f.x - f.w - feedL[i].x) <= 1 && f.y === feedL[i].y),
+            `thông báo nhận đồ lật gương khi đổi bên nút (${feedL.map((f) => Math.round(f.x))})`,
+          );
+          const hitFeed = [
+            ...list.map((b) => ({ ...b, round: false })),
+            ...m.panels,
+            { id: "người chơi", ...me },
+          ].filter((t) => feed.some((f) => gapOf(f, t) <= 0));
+          const offFeed = feed.filter((f) => f.x < 0 || f.y < 0 || f.x + f.w > w || f.y + f.h > h);
+          check(
+            feed.length >= 1 && feed.length <= 3 && hitFeed.length === 0 && offFeed.length === 0,
+            `thông báo nhận đồ (${feed.length} dòng) không đè gì${bad(hitFeed.map((t) => t.id))}`,
+          );
+          // `CAO_DONG_HEP` ở nhan-do-cho.ts tính tối đa hai hàng chữ
+          const cao = Math.max(...feed.map((f) => f.h));
+          check(cao <= 46, `dòng nhận đồ tối đa hai hàng chữ (cao ${Math.round(cao)} px)`);
+          await shot(`${name}-nhan-do${co}`);
         }
-      check(over.length === 0, `không đè bảng / bản đồ / D-pad${bad(over)}`);
-      // người đứng giữa màn (rộng 120, cao 65 trên / 25 dưới điểm chân như `hudInsets`): không nút nào che
-      const me = { x: w / 2 - 60, y: h / 2 - 65, w: 120, h: 90 };
-      // màn cao dưới 340 px: cho phép nút chạm phần CHÂN tới 14 px (không còn chỗ nào khác cho hàng nút thứ hai)
-      const slackY = h < 340 ? 14 : 5;
-      const hide = list.filter(
-        (b) =>
-          Math.min(b.x + b.w, me.x + me.w) - Math.max(b.x, me.x) > 5 &&
-          Math.min(b.y + b.h, me.y + me.h) - Math.max(b.y, me.y) > slackY,
-      );
-      check(hide.length === 0, `không che người đứng giữa màn${bad(hide.map((b) => b.id))}`);
-      const miss = list.filter((b) => b.hit !== b.id);
-      check(miss.length === 0, `chạm trúng nút${bad(miss.map((b) => `${b.id} -> ${b.hit}`))}`);
-      if (HUD === "cung") {
-        // Thông báo nhận đồ (#3919): năm món tên dài một lúc, không dòng nào đè nút, bảng hay người
-        const feed = JSON.parse(
-          await js(`(() => {
-          const feed = document.getElementById('gain-feed'); feed.replaceChildren();
-          window.__ui.onInv({ slots: [], cd: {}, gained: ['nanh_soi', 'xich_mang_kiem', 'phu_hoa_dan', 'thuong_hoi_huyet_dan', 'kinh_bich_thuy_hoi_xuan'].map((itemId) => ({ itemId, qty: 1 })) });
-          const out = [...feed.children].map((e) => { e.style.animation = 'none'; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
-          return JSON.stringify(out);
-        })()`),
+        return m;
+      };
+      const m = await doNut(CO);
+      check(m.cung === (HUD === "cung"), `lớp hud-cung = ${m.cung}, form = ${m.form}`);
+      if (HUD === "cung" && !CO) {
+        const rong = [m.btn[0].w];
+        const kin = h < (w < h ? 665 : 340); // mức chặn ở `hud-cung.css`
+        for (const co of ["nho", "lon"]) {
+          console.log(`  cỡ nút ${co}:`);
+          await js(
+            `{ const e = document.getElementById('set-co-nut'); e.value = '${co}'; e.onchange(); } 1`,
+          );
+          const c = await doNut(co);
+          rong.push(c.btn[0].w);
+          check(
+            (await js("localStorage.getItem('tg_co_nut')")) === co,
+            `nhớ cỡ nút ${co}, nút Chém rộng ${c.btn[0].w.toFixed(1)}`,
+          );
+          await shot(`${name}-co-${co}`);
+        }
+        await js(
+          "{ const e = document.getElementById('set-co-nut'); e.value = 'vua'; e.onchange(); } 1",
         );
-        const hitFeed = [
-          ...list.map((b) => ({ ...b, round: false })),
-          ...m.panels,
-          { id: "người chơi", ...me },
-        ].filter((t) => feed.some((f) => gapOf(f, t) <= 0));
-        const offFeed = feed.filter((f) => f.x < 0 || f.y < 0 || f.x + f.w > w || f.y + f.h > h);
         check(
-          feed.length >= 1 && feed.length <= 3 && hitFeed.length === 0 && offFeed.length === 0,
-          `thông báo nhận đồ (${feed.length} dòng) không đè gì${bad(hitFeed.map((t) => t.id))}`,
+          rong[1] < rong[0] && (kin ? rong[2] === rong[0] : rong[2] > rong[0]),
+          `Nhỏ nhỏ hơn Vừa, Lớn lớn hơn (màn hết chỗ thì bằng): ${rong.map((x) => x.toFixed(1))}`,
         );
-        // `CAO_DONG_HEP` ở nhan-do-cho.ts tính tối đa hai hàng chữ
-        const cao = Math.max(...feed.map((f) => f.h));
-        check(cao <= 46, `dòng nhận đồ tối đa hai hàng chữ (cao ${Math.round(cao)} px)`);
-        await shot(`${name}-nhan-do`);
       }
       if (HUD === "cung") check(m.brk !== "skills", `nút Đột phá nằm ở ${m.brk}`);
       for (let i = 0; i < m.panels.length; i++)
@@ -338,6 +380,7 @@ try {
           return new DOMRect(p.x, p.y, Math.max(0, Math.min(p.right, c.right) - p.x), Math.max(0, Math.min(p.bottom, c.bottom) - p.y));
         };
         const look = (ten, panels) => {
+          lat(ten, panels);
           const vis = panels.map($).filter((e) => e && e.checkVisibility() && e.getBoundingClientRect().width > 0);
           const loi = [];
           for (const e of vis) {
@@ -350,6 +393,17 @@ try {
           }
           out.push({ ten, hop: vis.map((e) => { const p = boxOf(e); return e.id + ' ' + [p.x, p.y, p.width, p.height].map(Math.round); }), loi });
         };
+        // "Đổi bên nút" (#3884): bật lên thì mỗi hộp phải nằm đúng chỗ ảnh gương của nó qua trục dọc, nên mọi kiểm khe / đè ở trên đúng cho cả hai bên
+        const root = document.documentElement;
+        const lat = (ten, them) => {
+          const list = [...new Set([...keys, ...them, 'hud', 'minimap-wrap', 'chat', 'btn-menu', 'joyzone'])].map($).filter((e) => e && e.checkVisibility() && e.getBoundingClientRect().width > 0);
+          const at = () => list.map((e) => { const r = e.getBoundingClientRect(); const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return [r.left, r.right, r.top, r.width, r.height, e.tagName !== 'BUTTON' || e.contains(t)]; });
+          root.dataset.tay = 'phai'; const a = at();
+          root.dataset.tay = 'trai'; const b = at();
+          root.dataset.tay = 'phai';
+          const loi = list.flatMap((e, i) => Math.abs(innerWidth - a[i][1] - b[i][0]) > 1 || [2, 3, 4].some((k) => Math.abs(a[i][k] - b[i][k]) > 1) || a[i][5] !== b[i][5] ? [e.id + ' ' + b[i].map(Number).map(Math.round) + ' thay vì ' + [innerWidth - a[i][1], innerWidth - a[i][0], ...a[i].slice(2)].map(Number).map(Math.round)] : []);
+          out.push({ ten: 'đổi bên: ' + ten, hop: [list.length + ' hộp lật gương'], loi });
+        };
         const name = window.__scene.me().name;
         const mem = (n, hp) => ({ name: n, realm: 1, tier: 1, hp, maxHp: 100, online: true, map: 'lac_ha' });
         ui.onParty({ leader: name, members: [mem(name, 90), mem('Dao Huu Hai Nguyet', 70), mem('Dau Si Ha', 50), mem('Tieu Van', 20)] });
@@ -357,6 +411,15 @@ try {
         const gap = ['quest-tracker', 'party-panel'].filter((id) => $(id).classList.contains('collapsed'));
         const bam = () => gap.forEach((id) => $(id === 'quest-tracker' ? 'qt-toggle' : 'party-btn-toggle').click());
         await wait(); look('đội + nhiệm vụ thu gọn', ['party-panel', 'quest-tracker', 'hud']);
+        {
+          // khung chat vừa có tin (rộng nhất lúc thu gọn) không đè cột trái; ép trạng thái, không chờ hẹn giờ
+          const chat = $('chat'), nghi = chat.classList.contains('idle');
+          chat.classList.remove('idle');
+          const c = chat.getBoundingClientRect();
+          const de = ['hud', 'party-panel', 'quest-tracker'].filter((id) => { const r = boxOf($(id)); return Math.min(c.right, r.right) - Math.max(c.left, r.left) > -4 && Math.min(c.bottom, r.bottom) - Math.max(c.top, r.top) > -4; });
+          out.push({ ten: 'chat vừa có tin', hop: [[c.left, c.top, c.width, c.height].map(Math.round).join()], loi: de.map((id) => 'đè ' + id) });
+          chat.classList.toggle('idle', nghi);
+        }
         bam(); await wait(); look('đội + nhiệm vụ mở', ['party-panel', 'quest-tracker', 'hud']);
         bam();
         ui.onDungeonState({ phase: 'running', deadlineInMs: 300000, mobsLeft: 7, boss: { hp: 800, maxHp: 1000 }, members: [1, 2, 3, 4].map((i) => ({ name: 'Dao Huu So ' + i, hp: 50, maxHp: 100, alive: true })) });
@@ -365,6 +428,8 @@ try {
         ui.onDuelState({ phase: 'fight', opponent: 'Dao Huu Hai Nguyet', startsInMs: 0, endsInMs: 90000 });
         await wait(); look('quyết đấu', ['duel-hud']); $('duel-hud').hidden = true;
         $('boss-bar').hidden = false; look('trùm', ['boss-bar']); $('boss-bar').hidden = true;
+        // khung chat lâu không có tin thì nghỉ (chỉ còn nút mở): ép trạng thái đó, không chờ hẹn giờ
+        for (const nghi of [true, false]) { $('chat').classList.toggle('idle', nghi); lat(nghi ? 'chat nghỉ' : 'chat vừa có tin', []); }
         return JSON.stringify(out);
       })()`),
       );
@@ -693,6 +758,37 @@ try {
         await js(
           "window.__scene.room.send = window.__scene.room.__mac; window.__scene.room.__mac = undefined; 1",
         );
+        // Ô "Đổi bên nút" ở Cài đặt: bấm là đổi ngay và nhớ; chạm vào nửa phải thì cần nổi chạy, chạm nửa trái thì không
+        if (w === 844 && scheme === "joystick") {
+          const tay = () =>
+            js(
+              "JSON.stringify([document.documentElement.dataset.tay, localStorage.getItem('tg_tay')])",
+            );
+          const stick = async (x) => {
+            await send("Input.dispatchTouchEvent", {
+              type: "touchStart",
+              touchPoints: [{ id: 1, x, y: h - 30 }],
+            });
+            await send("Input.dispatchTouchEvent", {
+              type: "touchMove",
+              touchPoints: [{ id: 1, x: x - 40, y: h - 30 }],
+            });
+            const on = await js("window.__joystick.active && window.__joystick.x < -0.5");
+            await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+            return on;
+          };
+          const right0 = await stick(w - 300);
+          await js("document.getElementById('set-tay-trai').click(); 1");
+          const on = await tay();
+          const right = await stick(w - 300);
+          await shot(`${name}-tay-trai`);
+          await js("document.getElementById('set-tay-trai').click(); 1");
+          const off = await tay();
+          check(
+            on === '["trai","trai"]' && off === '["phai","phai"]' && right && !right0,
+            `ô Đổi bên nút: đổi ngay, nhớ, cần nổi sang nửa phải (${on} ${off} ${right0} ${right})`,
+          );
+        }
         // đủ tu vi: nút Đột phá lên ngay dưới thanh tu vi; mở menu: hộp nằm trong màn
         const r = JSON.parse(
           await js(`(async () => {
@@ -704,10 +800,16 @@ try {
           b.classList.add('ready'); document.querySelector('.bar.exp').after(b); await wait();
           const up = { btn: box(b), exp: box(document.querySelector('.bar.exp')), dpad: box(document.getElementById('dpad')) };
           b.classList.toggle('ready', had); home.append(b);
-          document.getElementById('btn-menu').click(); await wait();
-          const menu = box(document.getElementById('hud-menu-items'));
-          const inMenu = home.id === 'hud-menu-items' ? box(b) : null;
-          return JSON.stringify({ up, menu, inMenu });
+          // ☰ mở tấm Menu kiểu mới (chunk nạp lúc bấm); ô và nút Đóng đủ cỡ chạm
+          document.getElementById('btn-menu').click();
+          const tam = () => document.querySelector('#menu-moi:not([hidden]) .mmoi-sheet');
+          for (const end = performance.now() + 15000; !tam() && performance.now() < end; ) await wait();
+          await Promise.all((tam()?.getAnimations() ?? []).map((a) => a.finished)); // tấm trượt lên 24 px
+          const nut = [...(tam()?.querySelectorAll('button') ?? [])].map(box);
+          const root = document.documentElement;
+          root.dataset.tay = 'trai'; const trai = tam() && box(tam()); root.dataset.tay = 'phai';
+          const o = { up, trai, menu: tam() && box(tam()), nut: nut.length, be: nut.filter((n) => n.w < 44 || n.h < 44).length };
+          return JSON.stringify(o);
         })()`),
         );
         check(
@@ -715,12 +817,19 @@ try {
           `đủ tu vi: Đột phá dưới thanh tu vi, cao ${r.up.btn.h}`,
         );
         check(
-          r.menu.w > 0 && r.menu.x >= 0 && r.menu.x + r.menu.w <= w && r.menu.y + r.menu.h <= h,
-          `menu mở nằm trong màn (${[r.menu.x, r.menu.y, r.menu.w, r.menu.h].map(Math.round)})`,
+          r.menu?.w > 0 && r.menu.x >= 0 && r.menu.x + r.menu.w <= w && r.menu.y + r.menu.h <= h,
+          `menu mở nằm trong màn (${r.menu && Object.values(r.menu).map(Math.round)})`,
         );
-        check(!r.inMenu || (r.inMenu.w >= 44 && r.inMenu.h >= 44), "mục Đột phá trong menu >= 44");
+        check(
+          r.menu && Math.abs(w - r.menu.x - r.menu.w - r.trai.x) <= 1 && r.trai.y === r.menu.y,
+          `đổi bên: tấm Menu lật gương (${r.trai && Object.values(r.trai).map(Math.round)})`,
+        );
+        check(r.nut >= 6 && r.be === 0, `tấm Menu: ${r.nut} nút, ${r.be} nút dưới 44 px`);
         await shot(`${name}-menu`);
-        await js("document.getElementById('btn-menu').click(); 1");
+        const dong = await js(
+          "document.querySelector('#menu-moi .mmoi-close')?.click(); Boolean(document.querySelector('#menu-moi')?.hidden)",
+        );
+        check(dong, "nút Đóng của tấm Menu");
       }
     }
   }

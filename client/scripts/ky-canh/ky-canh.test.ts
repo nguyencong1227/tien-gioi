@@ -16,6 +16,7 @@ import {
 import { oDung } from "./bo-cuc";
 import { DA_THAY, TIA_CAY } from "./bo-cuc-kiem-trach";
 import { TRAN_DAT } from "./bo-cuc-tran";
+import { DAU_CHU_Y, NHAN_HIEU_Y, NHAN_TEN_Y } from "../../src/gfx/npc/npc-nhan";
 import { BAN_DO, run, sinh } from "./gen-ky-canh";
 
 adoptTiledMapFiles();
@@ -151,14 +152,14 @@ describe("nhãn NPC đọc được giữa đồ trấn (góp ý của B ở #30
   // khung chữ như `spawnNpcs` vẽ; bề rộng lấy trần đo trong Chrome (tên 8,4 px / chữ, chức danh 6 px / chữ)
   const khung = (n: (typeof NPCS)[number]) =>
     [
-      ["tên", n.name.length * 4.2, -51, -33],
-      ["chức danh", n.title.length * 3, -38, -22],
-      ["dấu !", 5, -68, -44],
+      ["tên", n.name.length * 4.2, NHAN_TEN_Y - 9, NHAN_TEN_Y + 9],
+      ["chức danh", n.title.length * 3, NHAN_HIEU_Y - 8, NHAN_HIEU_Y + 8],
+      ["dấu !", 5, DAU_CHU_Y - 12, DAU_CHU_Y + 12],
     ] as const;
   it("khung giả định trong test khớp chỗ `spawnNpcs` đặt chữ", () => {
     const s = fs.readFileSync(new URL("../../src/scenes/WorldScene.ts", import.meta.url), "utf8");
     const f = s.slice(s.indexOf("private spawnNpcs()"));
-    for (const c of ["0, -42, npc.name", "0, -30, npc.title", '0, -56, "!"'])
+    for (const c of ["0, NHAN_TEN_Y, npc.name", "0, NHAN_HIEU_Y, npc.title", '0, DAU_CHU_Y, "!"'])
       expect(f).toContain(c);
   });
   it.each(TRAN_CON)(

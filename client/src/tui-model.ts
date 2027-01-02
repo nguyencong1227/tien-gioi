@@ -116,6 +116,16 @@ export function effectiveFilter(filter: TuiFilter, counts: Record<TuiFilter, num
   return filter !== "all" && counts[filter] === 0 ? "all" : filter;
 }
 
+/**
+ * Ô nên chọn khi ô đang chọn bị bộ lọc ẩn (nếu không, phần chi tiết vẫn hiện món đã ẩn kèm nút Vứt / Dùng của nó): ô ĐẦU TIÊN có món trong danh sách đang hiện (theo thứ tự xem);
+ * `null` khi ô đang chọn vẫn hiện, hoặc không còn ô nào hiện có món (giữ nguyên, không có gì để chuyển tới).
+ */
+export function fallbackSelection(view: TuiView, inv: Inv, selected: number): number | null {
+  if (view.visible.has(selected)) return null;
+  const next = view.order.find((i) => view.visible.has(i) && inv[i] && itemOf(inv[i]!.itemId));
+  return next ?? null;
+}
+
 // ---------------------------------------------------------------- Khoá món (mục 151.5, #3880; hợp đồng `shared/` #3944, máy chủ #3949)
 
 /** Câu thêm vào nhãn đọc của ô có món đã khoá (biểu tượng khoá không phải cách báo duy nhất). */

@@ -1181,6 +1181,45 @@ function beo(m, d) {
   }
   return v;
 }
+/** Đồ triều bỏ lại trên cát: vỏ sò quạt, ốc xoắn, sao biển, rong dạt. Nhỏ và dẹt, không che chân người. */
+function trieuBo(_m, d) {
+  const v = o16();
+  const ve = (x0, y0, hang, bang) =>
+    hang.forEach((h, j) =>
+      [...h].forEach((c, i) => {
+        if (c !== ".") v.px(x0 + i, y0 + j, bang[Number(c)]);
+      }),
+    );
+  const SO = [0x6a5448, 0xb08c78, 0xdcc0a4, 0xf6e8d0];
+  const SAO = [0x6e3a2c, 0xb4603c, 0xdc8c54, 0xf4c088];
+  const RONG = [REU[0], REU[1], REU[2], REU[3]];
+  const so = [".0330.", "032230", "031320", ".0120.", "..00.."];
+  const oc = ["..00...", ".0330..", "0323100", "0212310", ".000000"];
+  const sao = ["...0...", "..030..", "0032100", "0322210", ".03210.", "022010.", "00..00."];
+  const soi = [".00.", "0320", "0110", ".00."];
+  // rong dạt: dải cong mảnh, mép so le
+  const rong = (x0, y0, n, cong) => {
+    for (let i = 0; i < n; i++) {
+      const y = y0 + Math.round(Math.sin(i * cong) * 1.6);
+      v.px(x0 + i, y, RONG[i % 3 === 0 ? 3 : 2]);
+      v.px(x0 + i, y + 1, RONG[i % 2]);
+      if (i % 3 === 1) v.px(x0 + i, y - 1, RONG[1]);
+    }
+  };
+  if (d === 0) {
+    ve(2, 4, so, SO);
+    ve(10, 9, soi, SO);
+  } else if (d === 1) {
+    rong(1, 9, 13, 0.6);
+    ve(8, 3, soi, SO);
+  } else if (d === 2) {
+    ve(5, 5, sao, SAO);
+  } else {
+    ve(6, 7, oc, SO);
+    rong(1, 5, 7, 0.9);
+  }
+  return v;
+}
 /** Sáu khóm cỏ cao (ô có luật chơi riêng): cói cao gần kín ô, vài khóm có đuôi mèo. */
 function coCao(d) {
   const v = o16();
@@ -1740,6 +1779,7 @@ export const HINH = {
   duong_xi_dam: { dang: 2, ve: duongXi },
   thao_duoc_suong_dem: { dang: 2, ve: thaoDuoc },
   beo_xanh_bo_nuoc: { dang: 2, ve: beo },
+  do_trieu_bo: { dang: 4, ve: trieuBo },
   cuc_chuong_dam: {
     dang: 3,
     ve: (m, d) => (m < 2 ? cucDai(BAI_CUC[m], d, LA_BAI) : hoaChuong(BAI_CHUONG[m - 2], d, LA_BAI)),

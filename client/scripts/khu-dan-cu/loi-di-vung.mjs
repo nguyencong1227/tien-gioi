@@ -218,3 +218,66 @@ export function sanDai(vung, n, m) {
   }
   return t;
 }
+
+/** Đá của lối lát cũ trước cổng phụ: viền tối, khuất, mặt, sáng; `phu` = tuyết hoặc rêu bám. */
+export const LOI_CU = {
+  hac_phong: { da: [0x2c3434, 0x465050, 0x667070, 0x868e8a], phu: [0x3e5a3a, 0x587848] },
+  uy_van: { da: [0x38302e, 0x5a504c, 0x80746c, 0xa2968a], phu: [0x4a6a3c, 0x6a8c4c] },
+  han_van: { da: [0x4a5460, 0x6c7684, 0x909aa6, 0xb2bcc6], phu: [0xcddcea, 0xf4f9fc] },
+  lang_hoang: { da: [0x4a4640, 0x6c665c, 0x928a7c, 0xb4ac9a], phu: [0x8c7c3c, 0xaa9a50] },
+};
+/** Cạnh của một cụm phiến (ô). */
+export const CUM = 2;
+
+/**
+ * Một cụm `n` phiến đá (1-5) của lối lát cũ trong khung 2 x 2 ô: phiến méo, chìm gần hết vào đất, hở nền giữa các phiến.
+ * `hat` đổi cách xếp và dáng phiến.
+ */
+export function loiCu(vung, n, hat) {
+  const { da, phu: P } = LOI_CU[vung];
+  const w = CUM * O;
+  const t = to(w, w);
+  // tâm phiến: năm chỗ so le, bỏ bớt từ cuối khi lối thưa dần
+  const CHO = [
+    [9, 8],
+    [22, 22],
+    [23, 7],
+    [8, 22],
+    [16, 15],
+  ];
+  const quay = Math.floor(bam(hat, 1, 3) * 4);
+  for (let i = 0; i < n; i++) {
+    let [cx, cy] = CHO[i];
+    if (quay & 1) cx = w - 1 - cx;
+    if (quay & 2) cy = w - 1 - cy;
+    cx += Math.round(bam(hat, i, 5) * 4 - 2);
+    cy += Math.round(bam(hat, i, 7) * 4 - 2);
+    const nho = i === 4 ? 0.5 : 1;
+    const rx = (6.2 + bam(hat, i, 11) * 1.8) * nho;
+    const ry = (5 + bam(hat, i, 13) * 1.4) * nho;
+    const lech = bam(hat, i, 17) * 6.28;
+    const trong = (x, y) => {
+      const [a, b] = [(x - cx) / rx, (y - cy) / ry];
+      const g = Math.atan2(b, a);
+      // giữa elip và chữ nhật, mép sứt theo góc
+      const d = (Math.abs(a) ** 3 + Math.abs(b) ** 3) ** (1 / 3);
+      return d < 1 + Math.sin(g * 3 + lech) * 0.1 + Math.sin(g * 5 + lech * 2) * 0.06;
+    };
+    for (let y = 1; y < w - 1; y++)
+      for (let x = 1; x < w - 1; x++) {
+        if (!trong(x, y)) continue;
+        if (!trong(x, y + 1)) t.px(x, y, da[0]);
+        else if (!trong(x + 1, y) || !trong(x, y + 2)) t.px(x, y, da[1]);
+        else if (!trong(x, y - 1) || !trong(x - 1, y)) t.px(x, y, da[3]);
+        else t.px(x, y, bam(x >> 1, y, hat + i) > 0.84 ? da[1] : da[2]);
+      }
+    // tuyết / rêu bám một góc phiến
+    const [px, py] = [cx + Math.cos(lech) * rx * 0.8, cy - Math.abs(Math.sin(lech)) * ry * 0.7];
+    for (let y = 1; y < w - 1; y++)
+      for (let x = 1; x < w - 1; x++) {
+        const d = Math.hypot((x - px) / 3.4, (y - py) / 2) + bam(x, y, hat) * 0.4;
+        if (d < 1.1 && trong(x, y)) t.px(x, y, P[d < 0.7 ? 1 : 0]);
+      }
+  }
+  return t;
+}
