@@ -38,7 +38,7 @@ describe("canh nối mã: chiêu vận ở WorldScene.ts", () => {
     const i = scene.indexOf("private castVisuals(");
     const fn = scene.slice(i, scene.indexOf("private windupWatch(", i)); // cả thân hàm (dài hơn từ khi có hình HU + thang hào nhoáng)
     expect(fn).toContain("this.lastAttack = { at: this.time.now, range }");
-    expect(fn).toContain("slashUntil");
+    expect(fn).toContain("this.markAttack(this.players.get(by), angle, def)");
     expect(fn).toContain("sound.cast(");
     expect(fn).toContain("planCastFx(");
   });

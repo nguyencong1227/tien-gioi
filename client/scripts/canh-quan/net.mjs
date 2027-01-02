@@ -19,6 +19,18 @@ export const tong = (R, l) => R[Math.max(0, Math.min(R.length - 1, Math.floor(l 
 
 const SANG = [-0.52, -0.66, 0.54];
 
+/**
+ * Mép bãi đá `w x h`: điểm (x, y) có nằm trong bãi không. Bốn góc khuyết tròn, cạnh lởm chởm theo `hat`, nên nền bãi không thành ô vuông khi đứng riêng;
+ * giữa cạnh chỉ hụt 0-1 điểm nên các bãi cạnh nhau vẫn liền.
+ */
+export function trongBai(x, y, w, h, hat) {
+  const r = Math.min(w, h) * 0.34;
+  const gx = Math.min(x + 0.5, w - x - 0.5);
+  const gy = Math.min(y + 0.5, h - y - 0.5);
+  const rang = bam(x >> 1, y >> 1, hat + 77) * 1.7;
+  if (gx >= r || gy >= r) return Math.min(gx, gy) >= rang * 0.9;
+  return Math.hypot(r - gx, r - gy) <= r - rang;
+}
 export class Tranh {
   constructor(w, h) {
     this.w = w;

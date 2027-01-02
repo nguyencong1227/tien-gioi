@@ -256,7 +256,18 @@ async function main() {
         last.playing === false && /-die-3$/.test(last.frame ?? ""),
         `[3] gục xong dừng ở khung cuối (${last.frame}, đang chạy: ${last.playing})`,
       );
-      check(last.alpha < 0.5, `[3] xác mờ như trước (alpha ${last.alpha})`);
+      // Rõ suốt lúc ngã rồi mới mờ (#3924): chạy đúng `sc.update` trong MỘT lượt với tuổi gục đặt sẵn, rồi chờ trạng thái cuối bằng vòng thật
+      const giua = await J(
+        `(() => { const sc = window.__scene, e = sc.players.get(sc.sid), cu = e.deadSince; e.deadSince = sc.time.now - 600; sc.update(sc.time.now, 16); const a = e.root.alpha; e.deadSince = cu; return { a }; })()`,
+      );
+      check(giua.a === 1, `[3] đang ngã: người còn rõ (alpha ${giua.a})`);
+      const alpha = () =>
+        J(
+          `(() => { const sc = window.__scene; return { a: sc.players.get(sc.sid).root.alpha }; })()`,
+        );
+      await until(async () => (await alpha()).a < 0.5, 5000);
+      const xac = await alpha();
+      check(Math.abs(xac.a - 0.35) < 0.15, `[3] ngã xong: xác mờ (alpha ${xac.a})`);
 
       // Hồi sinh
       await evalJs(
