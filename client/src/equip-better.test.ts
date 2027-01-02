@@ -161,6 +161,15 @@ describe("compareGear: pháp bảo (nội tại bằng chữ, không có số đ
     expect(c.verdict).toBe("mixed");
   });
 
+  it("hai nội tại khác nhau, chỉ số y hệt: vẫn mixed (được nội tại này, mất nội tại kia), không phải worse / same", () => {
+    const a = inject("t_a", "treasure", { atk: 4 }, { treasure: t0.id });
+    const b = inject("t_b", "treasure", { atk: 4 }, { treasure: t1.id });
+    const c = compareGear(equipmentOf({ treasure: a }), b, KIM_DAN, 0);
+    expect(c.up).toEqual([]);
+    expect(c.down).toEqual([]);
+    expect(c.verdict).toBe("mixed");
+  });
+
   it("món mới mất nội tại của món cũ: không bao giờ better", () => {
     const a = inject("t_a", "treasure", { atk: 1 }, { treasure: t0.id });
     const b = inject("t_b", "treasure", { atk: 99 });
@@ -185,6 +194,14 @@ describe("betterPicks: nút 'Mặc N món tốt hơn'", () => {
       ["weapon", w1],
       ["robe", rOk],
     ]);
+  });
+
+  it("kết quả theo thứ tự ô (lưới 3 x 2), không theo thứ tự trong túi", () => {
+    const boots = inject("t_boots", "boots", { speed: 5 });
+    const robe = inject("t_robe", "robe", { hp: 5 });
+    const weapon = inject("t_weapon", "weapon", { atk: 5 });
+    const picks = betterPicks(equipmentOf({}), [boots, robe, weapon], 1, 0);
+    expect(picks.map((p) => p.slot)).toEqual(["weapon", "robe", "boots"]);
   });
 
   it("hai món cùng tốt hơn hẳn nhưng không hơn nhau: giữ món ĐẦU trong túi (ổn định)", () => {
