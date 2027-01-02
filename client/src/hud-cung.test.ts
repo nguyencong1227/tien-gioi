@@ -38,7 +38,7 @@ function spots(when: string[]): Record<string, Spot> {
 const LAND = '[data-orient="landscape"]';
 const PORT = '[data-orient="portrait"]';
 const DPAD = '[data-touch-scheme="dpad"]';
-const SQUARE = new Set(["quick-1", "quick-2"]);
+const SQUARE = new Set(["quick-1", "quick-2", "btn-menu"]);
 
 describe("hud-cung.css: các nút không chạm nhau", () => {
   it.each([
@@ -46,9 +46,9 @@ describe("hud-cung.css: các nút không chạm nhau", () => {
     ["dọc, D-pad", [PORT, DPAD]],
     ["ngang, cần điều khiển nổi", [LAND]],
     ["ngang, D-pad", [LAND, DPAD]],
-  ])("%s: 14 nút, khe >= 8 px, ô chiêu >= 56, nút khác >= 44", (_n, when) => {
+  ])("%s: đủ nút, khe >= 8 px, ô chiêu >= 56, nút khác >= 44", (_n, when) => {
     const at = Object.entries(spots(when));
-    expect(at).toHaveLength(14);
+    expect(at).toHaveLength(when.includes(PORT) ? 15 : 14); // màn dọc thêm ☰
     for (const [id, p] of at)
       expect(p.s, id).toBeGreaterThanOrEqual(/slot|slash/.test(id) ? 56 : 44);
     for (let i = 0; i < at.length; i++)

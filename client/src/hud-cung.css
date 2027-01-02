@@ -26,7 +26,8 @@ html.hud-cung
     #btn-pickup,
     #btn-talk,
     #btn-portal
-  ) {
+  ),
+html.hud-cung[data-orient="portrait"] #ui #btn-menu {
   position: fixed;
   z-index: 5;
   right: calc(var(--cx) + var(--dx) - var(--s) / 2) !important;
@@ -118,6 +119,44 @@ html.hud-cung #sk-fly {
   --dx: 5.2px;
   --dy: 262px;
   --s: 52px;
+}
+
+/* Màn DỌC: ☰ xuống cột phải, ngay trên Đả tọa, trong tầm ngón cái (mục 151.4); Ngự kiếm lên trên ☰; khung chat lên chỗ cũ của ☰ dưới bản đồ nhỏ. Màn ngang ☰ vẫn ở trên vì đã vừa tầm */
+html.hud-cung[data-orient="portrait"] #btn-menu {
+  --dx: 5.2px;
+  --dy: 262px;
+  --s: 48px;
+}
+html.hud-cung[data-orient="portrait"] #sk-fly {
+  --dx: 5.2px;
+  --dy: 316px;
+  --s: 44px; /* 360 x 640: đỉnh nút vừa dưới thanh máu trùm */
+}
+html.hud-cung[data-orient="portrait"] #ui #chat {
+  top: calc(max(8px, env(safe-area-inset-top)) + 114px);
+}
+/* menu mở thành tấm ở đáy màn: ☰ vẫn lộ ra phía trên để đóng; chạm vào khe giữa các nút không lọt xuống cảnh */
+html.hud-cung[data-orient="portrait"] #ui .hud-menu-items {
+  position: fixed;
+  top: auto;
+  left: 8px;
+  right: 8px;
+  bottom: calc(max(8px, env(safe-area-inset-bottom)));
+  width: auto;
+  max-width: none;
+  padding: 10px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+html.hud-cung[data-orient="portrait"] #ui .hud-menu.open .hud-menu-items {
+  display: grid;
+}
+html.hud-cung[data-orient="portrait"] #ui #hud-menu-items > button {
+  width: 100%;
+  height: 52px;
+}
+html.hud-cung #ui #hud-menu.open #hud-menu-items {
+  pointer-events: auto;
 }
 
 /* Màn NGANG: trên cụm là bản đồ nhỏ và nút ☰ nên Đả tọa và nút ngữ cảnh sang trái cụm */

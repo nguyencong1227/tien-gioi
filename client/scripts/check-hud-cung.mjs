@@ -43,7 +43,7 @@ const ROUND = {
   "btn-talk": 44,
   "btn-portal": 44,
 };
-const SQUARE = { "quick-1": 44, "quick-2": 44 };
+const SQUARE = { "quick-1": 44, "quick-2": 44, "btn-menu": 44 };
 
 /** Khoảng trống giữa hai nút (âm = đè nhau): tròn - tròn theo tâm, còn lại theo hộp. */
 const gapOf = (a, b) => {
@@ -146,7 +146,7 @@ try {
         const btn = ${JSON.stringify(ids)}.map((id) => { const e = document.getElementById(id); const b = box(e);
           const t = document.elementFromPoint(b.x + b.w / 2, b.y + b.h / 2);
           return { id, ...b, hit: e.contains(t) ? id : (t?.id || t?.className || t?.tagName) }; });
-        const panels = ['hud','party-panel','quest-tracker','minimap-wrap','btn-menu','chat','dpad'].map((id) => document.getElementById(id)).filter(seen).map((e) => ({ id: e.id, ...box(e) }));
+        const panels = ['hud','party-panel','quest-tracker','minimap-wrap','chat','dpad'].map((id) => document.getElementById(id)).filter(seen).map((e) => ({ id: e.id, ...box(e) }));
         const d = document.documentElement;
         return JSON.stringify({ btn, panels, cung: d.classList.contains('hud-cung'), form: d.dataset.form, vw: innerWidth, vh: innerHeight, brk: document.getElementById('sk-break').parentElement.id });
       })()`);
