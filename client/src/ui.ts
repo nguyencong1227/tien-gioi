@@ -4626,6 +4626,8 @@ export const ui = {
     if (equipOrRealmChanged) {
       if (charModalOpen) renderCharModal();
       if (invOpen) renderSlotDetail();
+      // dấu ▲ của Túi kiểu mới so với đồ ĐANG MẶC: đồ mặc đổi (state tới sau tin `inv` một nhịp) hoặc lên cảnh giới thì phải tính lại
+      if (invOpen && menuMoiOn()) tuiMoiRunner.run((m) => m.tuiMoi.refresh(), { load: false });
       if (forgeModalOpen) renderForgeModal();
     }
 
