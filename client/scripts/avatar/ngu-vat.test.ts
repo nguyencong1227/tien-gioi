@@ -47,6 +47,11 @@ describe("vật để bay", () => {
     expect(tren("bach_hac", "up")).toBe(0);
   });
 
+  it("hồ lô nhìn thẳng vẫn ló eo và miệng ra một bên chứ không chỉ là quả tròn", () => {
+    const x = diem(hinhVat("ho_lo", "down", { bay: true }).duoi).map((d) => d[0] - O_VAT / 2);
+    expect(-Math.min(...x) - Math.max(...x)).toBeGreaterThan(6);
+  });
+
   it("người: cùng số khung với ngự kiếm, không cầm kiếm, lúc ở trên vật thì chân / hông sát mặt vật; vật không lún xuống đất", () => {
     for (const ma of VAT)
       for (const a of ["cat_canh", "dap"])
@@ -61,6 +66,13 @@ describe("vật để bay", () => {
             const tren = a === "cat_canh" ? f >= 6 : f <= 3;
             if (tren && ma !== "bach_hac") expect(P.doi.cao, ten).toBe(v.cao);
           }
+    // vật trườn tới thì người đã bật lên khỏi mặt vật; khung trước đó vật còn ở xa chân
+    for (const ma of VAT) {
+      const bat = tuTheNguVat(ma, "cat_canh", 4, "right");
+      expect(bat.doi.cao, ma).toBeGreaterThan(NGU_VAT[ma].day);
+      for (const [a, f] of [["cat_canh", 3], ["dap", 5]] as const)
+        expect(tuTheNguVat(ma, a, f, "right").vatBay.toi, ma).toBeGreaterThan(18);
+    }
     // cất cánh lên dần, đáp xuống dần
     for (const ma of VAT) {
       const cao = (a: string, f: number) => tuTheNguVat(ma, a, f, "right").vatBay.cao;

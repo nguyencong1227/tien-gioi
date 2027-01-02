@@ -43,7 +43,12 @@ export type AvatarState =
   | "cast_slam_cao"
   | "cast_channel_cao"
   // ĐỘT PHÁ cảnh giới (NV-27..29, QUYET_DINH_M3 mục 116): ngồi vận khí, nhấc khỏi đất, khí bung, đáp xuống. Chỉ gói bản 2 có hàng này; gói bản 1 thì client phải lùi về `idle`.
-  | "dot_pha";
+  | "dot_pha"
+  // NGỰ KIẾM (NV-30..36, mục 138.6 / 144): ném kiếm rồi nhảy lên, bay tới, lơ lửng, đáp xuống. Chỉ gói bản 2 có hàng này; thiếu tờ thì client tự lùi về `idle` / `walk`.
+  | "ngu_cat_canh"
+  | "ngu_bay"
+  | "ngu_lo_lung"
+  | "ngu_dap";
 
 export interface AvatarAnimDef {
   state: AvatarState;
@@ -53,13 +58,13 @@ export interface AvatarAnimDef {
   frames: number;
   /** Tốc độ gợi ý (khung / giây); L2 / L4 chỉnh khi thấy trong game. */
   fps: number;
-  /** Lặp mãi (`idle`, `walk`, `run`, `meditate`) hay phát một lần (còn lại). `die` giữ khung cuối khi nằm. */
+  /** Lặp mãi (`idle`, `walk`, `run`, `meditate`, `ngu_bay`, `ngu_lo_lung`) hay phát một lần (còn lại). `die` giữ khung cuối khi nằm. */
   loop: boolean;
 }
 
 /**
  * Bảng hoạt ảnh. `run` chỉ phát khi vận tốc đo được >= 1,25 x tốc độ cơ bản (game không có phím chạy riêng, suy ở client). `hurt` / `die` giữ nhịp cũ của
- * `player-anim.ts` (`PLAYER_HURT_FPS` 6, `PLAYER_DIE_FPS` 10). Ngự kiếm (`fly`) CHƯA có (game chưa có bay): chỗ trống, đợt sau thêm ở cuối.
+ * `player-anim.ts` (`PLAYER_HURT_FPS` 6, `PLAYER_DIE_FPS` 10).
  */
 export const AVATAR_ANIMS: readonly AvatarAnimDef[] = [
   { state: "idle", directional: true, frames: 4, fps: 6, loop: true },
@@ -83,6 +88,11 @@ export const AVATAR_ANIMS: readonly AvatarAnimDef[] = [
   { state: "cast_channel_cao", directional: true, frames: 10, fps: 14, loop: false },
   // Đột phá (mục 116): 16 khung x 110 ms = 1,76 giây, phát một lần; số chính thức vẫn do `anchors.json` của gói bản 2 khai.
   { state: "dot_pha", directional: true, frames: 16, fps: 9, loop: false },
+  // Ngự kiếm: cất cánh dài đúng quãng máy chủ bắt đứng yên (`FLY_TAKEOFF_MS`); nhịp chính thức vẫn do gói bản 2 khai.
+  { state: "ngu_cat_canh", directional: true, frames: 12, fps: 12, loop: false },
+  { state: "ngu_bay", directional: true, frames: 8, fps: 11, loop: true },
+  { state: "ngu_lo_lung", directional: true, frames: 6, fps: 5, loop: true },
+  { state: "ngu_dap", directional: true, frames: 10, fps: 13, loop: false },
 ];
 
 export const AVATAR_STATES: readonly AvatarState[] = AVATAR_ANIMS.map((a) => a.state);
@@ -175,7 +185,7 @@ export function avatarRows(): AvatarRow[] {
 }
 
 /**
- * Tổng số khung của một ngoại hình ĐỦ HƯỚNG (tính cả `left`): 445 với bảng hiện tại (181 của các trạng thái cũ + 200 của năm hàng bậc cao + 64 của đột phá). Con số của thiết kế mục 4.1 / 7: một ngoại hình ghép đầy đủ ~181 khung
+ * Tổng số khung của một ngoại hình ĐỦ HƯỚNG (tính cả `left`): 589 với bảng hiện tại (181 của các trạng thái cũ + 200 của năm hàng bậc cao + 64 của đột phá + 144 của ngự kiếm). Con số của thiết kế mục 4.1 / 7: một ngoại hình ghép đầy đủ ~181 khung
  * (~2,1 MB ở 48x64 RGBA) nên CẤM "một texture đầy đủ cho mỗi người", chỉ ghép theo hàng đang cần.
  */
 export function avatarTotalFrames(): number {

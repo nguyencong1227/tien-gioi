@@ -27,9 +27,9 @@ const chat = (dai, vien, trong = 0) => ({ dai, vien, trong });
 
 /** Khối đang dựng: toạ độ riêng của vật là [trước, phải, cao], gốc ở giữa mặt trên. */
 class Khoi {
-  constructor(dir, to) {
+  constructor(F, to) {
     const n = O_VAT * O_VAT;
-    Object.assign(this, { to, F: MAT[dir] });
+    Object.assign(this, { to, F });
     this.sau = new Float32Array(n).fill(-1e9);
     this.mau = new Int32Array(n).fill(-1);
     this.vien = new Int32Array(n);
@@ -285,17 +285,17 @@ function bachHac(o, a, t, { xep = 0, nam = 0 } = {}) {
 
 /**
  * Các vật: `dang` = tư thế người (`dung` lấy của ngự kiếm, còn lại là dáng của `ngoi-vat.mjs`), `day` = bề dày của vật (px màn hình) để lúc ở dưới đất vật không lún xuống,
- * `len` = nhấc hình vật lên bấy nhiêu px để người ngồi giữa mặt vật chứ không ở mép trong, `ve(khối, đang bay tới?, pha, thêm)`.
+ * `xoay` = hướng vẽ khác hướng bay (hồ lô nhìn thẳng chỉ còn một quả tròn nên đặt chếch cho thấy eo và miệng), `len` = nhấc hình vật lên bấy nhiêu px để người ngồi giữa mặt vật chứ không ở mép trong, `ve(khối, đang bay tới?, pha, thêm)`.
  */
 export const NGU_VAT = {
-  ho_lo: { ten: "hồ lô", dang: "dung", day: 15, ve: hoLo },
+  ho_lo: { ten: "hồ lô", dang: "dung", day: 15, xoay: { down: [0.57, 0.82] }, ve: hoLo },
   dai_sen: { ten: "đài sen", dang: "thien", day: 11, len: 4, ve: daiSen },
   bach_hac: { ten: "bạch hạc", dang: "cuoi", day: 12, ve: bachHac },
 };
 
 /** Hình của vật nhìn từ `dir`: `{duoi, tren}`, hai ô `O_VAT` có mặt ngồi ở giữa. `pha` theo radian. */
 export function hinhVat(ma, dir, { bay = false, pha = 0, to = 1, ...them } = {}) {
-  const o = new Khoi(dir, to);
+  const o = new Khoi(NGU_VAT[ma].xoay?.[dir] ?? MAT[dir], to);
   NGU_VAT[ma].ve(o, bay ? 1 : 0, pha, them);
   return o.xong();
 }
@@ -311,6 +311,12 @@ export function tuTheNguVat(ma, a, f, dir) {
     const vatBay = k ? { toi: k.toi, ben: k.ben, cao: k.cao, to: k.to } : a === "dap" && f === 9 ? null : { tay: true, to: TO_TAY }; // prettier-ignore
     p = { ...q, tayKhong: true, vatBay };
   } else p = tuTheNgoi(dang, a, f, dir);
+  // vật to hơn phi kiếm nhiều: lúc lượn ngang tầm chân phải ở xa và nhỏ hơn, và người bật lên ngay khi vật trườn tới, không để vật mọc xuyên qua chân
+  if ((a === "cat_canh" && f === 3) || (a === "dap" && f === 5)) p.vatBay = { ...p.vatBay, toi: 21, ben: 4, to: 0.6 }; // prettier-ignore
+  if (a === "cat_canh" && f === 4) {
+    p.vatBay = { ...p.vatBay, to: 0.85 };
+    p.doi = { ...p.doi, cao: day + 3 };
+  }
   const v = p.vatBay;
   if (!v || v.tay || lap || dang === "cuoi") return p;
   // dưới đất mặt vật đã cao `day`; lên tới độ cao bay thì hết nâng

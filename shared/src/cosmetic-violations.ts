@@ -17,13 +17,16 @@ import {
   COSMETIC_SHOP_PRICE_MAX,
   COSMETIC_SHOP_PRICE_MIN,
   COSMETIC_SLOTS,
+  RIDE_POSES,
   cosmeticFitsGender,
   type CosmeticDef,
   type CosmeticNpcDef,
 } from "./cosmetics";
 import { NPC_BY_ID } from "./npcs";
+import { FLY_MIN_REALM } from "./flight";
 import { QUEST_BY_ID } from "./quests";
 import { SECT_LEVEL_MAX } from "./sect-depth";
+import { REALMS } from "./realms";
 import { achievementOf } from "./social";
 
 const hasOwn = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k);
@@ -86,6 +89,7 @@ export function cosmeticViolations(
     if (d.retired !== undefined && typeof d.retired !== "boolean") {
       errs.push(`${where}: retired phải là boolean`);
     }
+    errs.push(...rideViolations(d, where));
     errs.push(...sourceViolations(d, where));
   }
   // Mỗi giới phải có mặt và tóc khởi đầu (nếu không `defaultLook` không dựng được bộ ngoại hình hợp lệ).
@@ -116,6 +120,22 @@ export function cosmeticViolations(
   const sells = table.some((d) => d?.source?.kind === "shop" && d.retired !== true);
   if (sells && !npcs.some((n) => n?.role === "shop"))
     errs.push("ngoại trang: có mục shop mà không có NPC nào bán (COSMETIC_NPCS)");
+  return errs;
+}
+
+function rideViolations(d: CosmeticDef, where: string): string[] {
+  const r = d.ride as unknown;
+  if (d.slot !== "mount") return r === undefined ? [] : [`${where}: ride chỉ dùng cho ô mount`];
+  if (r === null || typeof r !== "object") return [`${where}: ô mount thiếu ride`];
+  const { pose, minRealm } = r as Record<string, unknown>;
+  const errs: string[] = [];
+  if (!(RIDE_POSES as readonly unknown[]).includes(pose))
+    errs.push(`${where}: ride.pose lạ "${String(pose)}"`);
+  // Dưới FLY_MIN_REALM đã không bay được: đặt ngưỡng ở đó là vô nghĩa (viết nhầm).
+  if (minRealm !== undefined && !intIn(minRealm, FLY_MIN_REALM + 1, REALMS.length - 1))
+    errs.push(
+      `${where}: ride.minRealm phải là số nguyên ${FLY_MIN_REALM + 1}..${REALMS.length - 1}`,
+    );
   return errs;
 }
 

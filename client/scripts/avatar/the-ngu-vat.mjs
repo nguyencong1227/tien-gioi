@@ -58,6 +58,7 @@ function vet(o, ma, x, y, dir, f) {
     Math.round(x + (t.x * toi + b.x * ben) / 100),
     Math.round(y + (t.y * toi + b.y * ben) / 100 - cao),
   ];
+  const ngang = NGU_VAT[ma].xoay?.[dir] ? 0.6 : 0; // vật đặt chếch thì khói đi theo miệng vật
   const lop = new Surface(o.w, o.h);
   const dom = ([cx, cy], r, mau, mo) => {
     for (let j = -3; j <= 3; j++)
@@ -67,7 +68,7 @@ function vet(o, ma, x, y, dir, f) {
     // khói phun từ miệng hồ lô: sáu cụm nối đuôi, càng xa càng to và nhạt
     for (let i = 5; i >= 0; i--) {
       const k = (i + (f % 4) / 4) / 6;
-      dom(cho(-27 - k * 15, Math.sin(i * 2.4) * 3 * k, -5 + k * 2), 1.2 + k * 1.9, k < 0.35 ? 0xffffff : KHI, Math.round(235 * (1 - k))); // prettier-ignore
+      dom(cho(-27 - k * 15, Math.sin(i * 2.4) * 3 * k + ngang * (27 + k * 15), -5 + k * 2), 1.2 + k * 1.9, k < 0.35 ? 0xffffff : KHI, Math.round(235 * (1 - k))); // prettier-ignore
     }
   else {
     for (let i = 0; i < 4; i++) {

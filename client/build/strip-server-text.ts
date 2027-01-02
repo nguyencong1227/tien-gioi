@@ -8,8 +8,8 @@ import type { Plugin } from "vite";
  *
  * Plugin chỉ chạy ở `vite build` của client (`apply: "build"`): dev, test, server và dữ liệu nguồn KHÔNG đổi. Cắt bằng AST TypeScript (không biểu thức chính quy: chuỗi
  * chứa `{`, `[` hay `talk:` không làm lệch ranh giới, và khai báo KIỂU `talk: {...}` là `PropertySignature` nên không bị đụng, khác `PropertyAssignment` của dữ liệu).
- * Giá trị bị thay bằng khung rỗng CÙNG HÌNH (`{ offer: [], progress: [], complete: [] }`, `[]`) chứ không xoá thuộc tính, để mã chạy ở client (`SECT_QUEST_BY_ID` chép
- * `talk: t.talk`) không bao giờ gặp `undefined`.
+ * Giá trị bị thay bằng khung rỗng (`{}` cho object, `[]` cho mảng) chứ không xoá thuộc tính, để mã chạy ở client (`SECT_QUEST_BY_ID` chép
+ * `talk: t.talk`) không bao giờ gặp `undefined`. Object rỗng hẳn, không giữ ba mảng con: 113 bộ `{ offer: [], ... }` tốn ~0,2 KiB gzip mà client không đọc (test quét `client/src` canh).
  *
  * Hai lớp chống vô hiệu IM LẶNG: (1) build ĐỎ nếu một tệp đích cắt được 0 khối (ai đó đổi cách viết dữ liệu, đổi tên tệp...); (2) sau khi gói xong, build ĐỎ nếu một
  * đoạn chữ của khối đã cắt vẫn còn trong bất kỳ chunk JS nào (đường nhập khác lách qua plugin, hoặc chữ bị chép sang chỗ client dùng).
@@ -42,7 +42,7 @@ function stringsIn(node: ts.Node, out: string[]): void {
 }
 
 /**
- * Thay giá trị của mọi `PropertyAssignment` tên `key` trong `code` mà giá trị là mảng / object literal bằng khung rỗng cùng hình. Giá trị khác (vd `talk: t.talk`) và
+ * Thay giá trị của mọi `PropertyAssignment` tên `key` trong `code` mà giá trị là mảng / object literal bằng khung rỗng. Giá trị khác (vd `talk: t.talk`) và
  * khai báo kiểu giữ nguyên. Object literal có thuộc tính KHÔNG phải mảng literal thì ném lỗi (hình dữ liệu lạ: dừng build chứ không đoán).
  */
 export function cutServerText(code: string, fileName: string, key: string): CutResult {
@@ -58,19 +58,13 @@ export function cutServerText(code: string, fileName: string, key: string): CutR
         return;
       }
       if (ts.isObjectLiteralExpression(init)) {
-        const names = init.properties.map((p) => {
+        for (const p of init.properties)
           if (!ts.isPropertyAssignment(p) || !ts.isArrayLiteralExpression(p.initializer))
             throw new Error(
               `${fileName}: khối \`${key}\` có thuộc tính không phải mảng literal (\`${p.getText(sf).slice(0, 40)}\`): hình dữ liệu lạ, plugin không biết thay bằng khung rỗng`,
             );
-          return p.name.getText(sf);
-        });
         stringsIn(init, texts);
-        edits.push({
-          start: init.getStart(sf),
-          end: init.end,
-          text: `{ ${names.map((k) => `${k}: []`).join(", ")} }`,
-        });
+        edits.push({ start: init.getStart(sf), end: init.end, text: "{}" });
         return;
       }
       // giá trị khác (biến, lời gọi): không phải dữ liệu literal để cắt

@@ -2126,6 +2126,7 @@ export class WorldScene extends Phaser.Scene {
       }
       const tm = this.make.tilemap({
         data: visualRows(data, vm.width, vm.height),
+        insertNull: true, // ô trống không dựng `Tile` (heap, danh sách vẽ): xem `visualRows`
         tileWidth: VISUAL_TILE,
         tileHeight: VISUAL_TILE,
       });
@@ -3929,10 +3930,17 @@ export class WorldScene extends Phaser.Scene {
     return ITEM_BY_ID[wId]?.color ?? fallback;
   }
 
+  /** Đang ngự kiếm (hoặc vận / khựng): `true` = đừng làm hành động này. */
+  private airBlocked(): boolean {
+    const text = this.flight.refusal(!!this.me()?.fly, performance.now());
+    if (text) ui.toast({ text, tone: "info" });
+    return text !== null;
+  }
+
   private slash(angle?: number) {
     if (this.isReconnecting || ui.isLimboOpen()) return;
     const me = this.me();
-    if (!me || me.dead || this.time.now < this.nextSlash) return;
+    if (!me || me.dead || this.time.now < this.nextSlash || this.airBlocked()) return;
     this.recordCombat();
     this.nextSlash = this.time.now + SKILLS.slash.cooldown;
     this.lastAttack = { at: this.time.now, range: SKILLS.slash.range };
@@ -3948,7 +3956,7 @@ export class WorldScene extends Phaser.Scene {
   private sword() {
     if (this.isReconnecting || ui.isLimboOpen()) return;
     const me = this.me();
-    if (!me || me.dead || this.time.now < this.nextSword) return;
+    if (!me || me.dead || this.time.now < this.nextSword || this.airBlocked()) return;
     if (me.mp < SKILLS.sword.mp) return ui.toast({ text: "Linh lực không đủ.", tone: "bad" });
     this.recordCombat();
     this.nextSword = this.time.now + SKILLS.sword.cooldown;
@@ -4001,14 +4009,14 @@ export class WorldScene extends Phaser.Scene {
   private toggleMeditate() {
     if (this.isReconnecting || ui.isLimboOpen()) return;
     const me = this.me();
-    if (!me || me.dead) return;
+    if (!me || me.dead || this.airBlocked()) return;
     this.room.send("meditate", { on: !me.meditating });
   }
 
   private pickupNearest() {
     if (this.isReconnecting || ui.isLimboOpen()) return;
     const me = this.me();
-    if (!me || me.dead || !this.nearestLootId) return;
+    if (!me || me.dead || !this.nearestLootId || this.airBlocked()) return;
     this.lastPickup = { id: this.nearestLootId, at: this.time.now };
     this.pickedAt = this.time.now;
     this.room.send("pickup", { lootId: this.nearestLootId });
@@ -4017,7 +4025,7 @@ export class WorldScene extends Phaser.Scene {
   private talkClosestNpc() {
     if (this.isReconnecting || ui.isLimboOpen()) return;
     const me = this.me();
-    if (!me || me.dead || !this.closestNpcId) return;
+    if (!me || me.dead || !this.closestNpcId || this.airBlocked()) return;
     if (isMockDungeonEnabled() && this.closestNpcId === "thu_mon") {
       ui.onDialog(buildMockThuMonDialog({ canOpen: true }));
       return;
@@ -4058,7 +4066,7 @@ export class WorldScene extends Phaser.Scene {
    * đan hộ đạo), lúc xác nhận so lại kế hoạch rồi mới gửi `breakthrough`. Chưa đủ điều kiện thì gửi luôn: máy chủ từ chối KHÔNG mất gì và báo lý do.
    */
   private requestBreakthrough(opener: HTMLElement | null) {
-    if (this.isReconnecting) return;
+    if (this.isReconnecting || this.airBlocked()) return;
     const planNow = () => {
       const me = this.me();
       return me
@@ -4656,7 +4664,7 @@ export class WorldScene extends Phaser.Scene {
   private castSlot(slot: SkillSlot) {
     if (this.isReconnecting || ui.isLimboOpen()) return;
     const me = this.me();
-    if (!me || me.dead) return;
+    if (!me || me.dead || this.airBlocked()) return;
     const now = performance.now();
     const v = slotView(slot, this.skills, me, this.status.stunned(now), now);
     if (!v.canCast || !v.def) {

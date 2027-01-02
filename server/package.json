@@ -189,6 +189,7 @@
     "e2e:npc-dt": "tsx scripts/e2e-npc-dt.ts",
     "e2e:dong-phu": "tsx scripts/e2e-dong-phu.ts",
     "e2e:linh-thu": "tsx scripts/e2e-linh-thu.ts",
+    "kiem:ngu-kiem": "tsx scripts/e2e-ngu-kiem.ts",
     "e2e:gm-bang": "tsx scripts/e2e-gm-bang.ts",
     "e2e:quay-le": "tsx scripts/e2e-quay-le.ts",
     "e2e:tran-phap": "tsx scripts/e2e-tran-phap.ts",
