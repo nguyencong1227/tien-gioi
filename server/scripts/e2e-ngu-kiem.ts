@@ -3,7 +3,7 @@
 //  2. Cờ bật: nút hiện; phím 5 -> đứng yên trong lúc vận dù đang giữ phím đi (client đoán VÀ máy chủ) -> bay.
 //  3. Bay qua nước, sai lệch đoán trước nhỏ suốt quãng; hình nhấc lên; giữa nước bấm đáp thì vẫn bay.
 //  4. Bay về bờ rồi đáp: hình hạ xuống, đi bộ lại được.
-// Chạy: `npm run build -w client && npm run kiem:ngu-kiem -w server` (cần google-chrome). Chưa nối nightly (chờ đủ 5 lượt CI xanh, VAN_HANH 10.3).
+// Chạy: `npm run build -w client && npm run e2e:ngu-kiem -w server` (cần google-chrome); nhận `--slow-frame <ms>`.
 import { type ChildProcess } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import http from "node:http";
