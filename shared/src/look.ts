@@ -32,6 +32,7 @@ export const LOOK_KEYS = [
   "weaponSkin",
   "dyeA",
   "dyeB",
+  "mount",
 ] as const;
 
 export type LookKey = (typeof LOOK_KEYS)[number];
@@ -54,6 +55,7 @@ export const CODE_LOOK_KEYS = [
   "cloak",
   "accessory",
   "weaponSkin",
+  "mount",
 ] as const satisfies readonly CosmeticSlot[];
 
 /** Số tông da / màu mắt / màu tóc / màu nhuộm hiện có (bảng màu RGB nằm ở client, `gfx/avatar`; đây chỉ là số lượng hợp lệ). Thêm màu thì chỉ thêm ở CUỐI bảng: chỉ số cũ nằm trong tệp lưu. */
@@ -74,14 +76,14 @@ export const LOOK_PALETTE_MAX: Record<PaletteLookKey, number> = {
 /** Ô GỐC không có "trống": ai cũng có mặt và tóc. */
 const REQUIRED_CODE_KEYS: ReadonlySet<LookKey> = new Set<LookKey>(["face", "hair"]);
 
-/** Độ dài tối đa của chuỗi ngoại hình (14 ô x tối đa 3 chữ số + 13 dấu chấm = 55; chừa dư cho ô thêm sau này). */
+/** Độ dài tối đa của chuỗi ngoại hình (15 ô x tối đa 3 chữ số + 14 dấu chấm = 59; chừa dư cho ô thêm sau này). */
 export const LOOK_STR_MAX = 96;
 
 /**
  * Ai được đổi ô nào, ở đâu:
  *  - `create`: lúc tạo nhân vật, MỌI ô, nhưng chỉ mục khởi đầu (`start`) (chưa có kho ngoại trang).
  *  - `salon`: Thợ Tóc / gương đồng: tông da, mặt, màu mắt, tóc, màu tóc (giới tính cố định sau khi tạo; QUYET_DINH_M3 mục 96.4, A chốt 24/12: da đổi lại được).
- *  - `wear`: tủ đồ: TẤT CẢ ô trừ giới tính, tức da, mặt, màu mắt, tóc, màu tóc (cùng năm ô với `salon`) + y phục, quần váy, hài, mũ, áo choàng, phụ kiện, ngoại hình vũ khí, hai màu nhuộm. Đổi ở tủ đồ
+ *  - `wear`: tủ đồ: TẤT CẢ ô trừ giới tính, tức da, mặt, màu mắt, tóc, màu tóc (cùng năm ô với `salon`) + y phục, quần váy, hài, mũ, áo choàng, phụ kiện, ngoại hình vũ khí, hai màu nhuộm, vật ngự. Đổi ở tủ đồ
  *    KHÔNG thu phí (chỉ mục đã sở hữu / khởi đầu, như mọi ô ngoại trang); Thợ Tóc giữ luật "lần đầu miễn phí, sau đó thu Linh thạch" đã có. Mở rộng tương thích ngược: máy chủ cũ bỏ qua ô
  *    ngoài `mode` của nó, không đổi `PROTOCOL_VERSION`.
  */
@@ -105,6 +107,7 @@ export const LOOK_MODE_KEYS: Readonly<Record<LookMode, readonly LookKey[]>> = {
     "weaponSkin",
     "dyeA",
     "dyeB",
+    "mount",
   ],
 };
 
@@ -205,6 +208,21 @@ export function displayLook(
     }
   }
   return l;
+}
+
+/**
+ * Vật ngự cần VẼ cho một người (mục 147): mục ô `mount` mà `look.mount` trỏ tới, hoặc `null` = PHI KIẾM (mặc định) khi mã 0, mã lạ (không còn
+ * trong bảng của bên vẽ) hoặc `realm` chưa đủ `ride.minRealm`. Mục `retired` vẫn vẽ (người đang dùng giữ nguyên). Chỉ ảnh hưởng hình.
+ */
+export function mountOf(
+  look: Pick<Look, "mount">,
+  realm: number,
+  table: readonly CosmeticDef[] = COSMETICS,
+): CosmeticDef | null {
+  const def = cosmeticAt("mount", look.mount, table);
+  if (!def) return null;
+  const min = def.ride?.minRealm;
+  return min === undefined || realm >= min ? def : null;
 }
 
 export interface SanitizeLookCtx {

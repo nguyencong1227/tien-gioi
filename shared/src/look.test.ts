@@ -152,6 +152,7 @@ describe("LOOK_KEYS", () => {
       "weaponSkin",
       "dyeA",
       "dyeB",
+      "mount",
     ]);
   });
 

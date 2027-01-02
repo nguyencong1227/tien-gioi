@@ -5,7 +5,8 @@ import { lerpPose, pose } from "./rig.mjs";
 import { lechVet as lech, NIEM, NIEM_CAO, SO_KHUNG, tuTheChieu, VET_NIEM } from "./ra-chieu.mjs";
 import { DOT_PHA, tuTheDotPha } from "./dot-pha.mjs";
 import { laCheo } from "./goc-cheo.mjs";
-import { TOC_LECH } from "./toc.mjs";
+import { chanToi, nacToc } from "./khop.mjs";
+import { NGU_KIEM, tuTheNguKiem } from "./ngu-kiem.mjs";
 
 /** Động tác: số khung, thời lượng mỗi khung (ms), lặp. */
 export const DONG_TAC = {
@@ -30,6 +31,13 @@ export const DONG_TAC = {
   cast_channel_cao: { ten: "Toạ thiền giữa không trung", khung: SO_KHUNG, ms: 70, lap: false },
   // đột phá cảnh giới (`dot-pha.mjs`, NV-27 .. NV-29)
   dot_pha: { ten: DOT_PHA.ten, khung: DOT_PHA.khung, ms: DOT_PHA.ms, lap: false },
+  // ngự kiếm (`ngu-kiem.mjs`, NV-30 .. NV-36): `ngu_cat_canh`, `ngu_bay`, `ngu_lo_lung`, `ngu_dap`
+  ...Object.fromEntries(
+    Object.entries(NGU_KIEM).map(([d, { ten, khung, ms, lap }]) => [
+      `ngu_${d}`,
+      { ten: `Ngự kiếm: ${ten}`, khung, ms, lap },
+    ]),
+  ),
 };
 /**
  * Khung vệt kiếm đã có (`fx-slash.mjs`, cột 2-4 của bộ cũ) ứng với từng khung đánh mới. Khung bổ và khung quá đà giữ ĐÚNG tư thế cũ nên vệt vẫn bám mũi kiếm.
@@ -38,26 +46,8 @@ export const VET_CHEM = { 3: 2, 4: 3, 5: 4 };
 
 export { NIEM, NIEM_CAO, VET_NIEM };
 
-const DO = 180 / Math.PI;
 const TAU = 2 * Math.PI;
-/** Nấc tóc gần nhất với độ lệch đuôi `px`. */
-export function nacToc(px) {
-  const k = Math.round(px);
-  if (k === 0) return 0;
-  const lech = TOC_LECH.slice(2);
-  const gan = lech.reduce((a, b) => (Math.abs(b - k) < Math.abs(a - k) ? b : a));
-  return TOC_LECH.indexOf(gan);
-}
-
-/**
- * Động học ngược hai khúc: cổ chân cách hông `z` về trước và `y` xuống dưới (đơn vị = chiều dài đùi, ống chân dài bằng đùi), gối luôn gập ra trước.
- * Trả góc `{a, k}` cho `leg` của tư thế.
- */
-export function chanToi(z, y) {
-  const d = Math.min(1.998, Math.hypot(z, y));
-  const g = Math.acos(d / 2);
-  return { a: (Math.atan2(z, y) + g) * DO, k: 2 * g * DO };
-}
+export { chanToi, nacToc };
 
 /**
  * Bàn chân ở pha `p` (0..1) của chu kì: đặt trước, lướt THẲNG ĐỀU ra sau suốt phần chân trụ `tru`, rồi nhấc đưa lên trước.
@@ -327,6 +317,7 @@ const HAM = {
 export function tuThe(anim, f, dir) {
   if (anim.startsWith("cast_")) return tuTheChieu(anim, f, dir === "left" ? "right" : dir, nacToc);
   if (anim === "dot_pha") return tuTheDotPha(f, dir, nacToc);
+  if (anim.startsWith("ngu_")) return tuTheNguKiem(anim.slice(4), f, dir);
   const p = HAM[anim](f, DONG_TAC[anim].khung);
   const h = dir === "left" ? "right" : dir;
   const cheo = laCheo(h);
