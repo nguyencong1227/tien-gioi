@@ -10,7 +10,7 @@
 
 ### Người chơi
 
-- **Mỗi chiêu một biểu tượng riêng (N, mục 150.3, #3875):** ô chiêu và bảng Công pháp hiện đúng hình của chiêu trên nền màu hệ, 128 chiêu; bốn kiểu khung phẩm giữ nguyên, chỉ áp sát mép hơn. Chiêu chưa có hình riêng vẫn dùng biểu tượng theo phong cách.
+- **Mỗi chiêu một biểu tượng riêng (N, mục 150.3, #3875):** ô chiêu và bảng Công pháp hiện đúng hình của chiêu trên nền màu hệ, đủ 134 chiêu; bốn kiểu khung phẩm giữ nguyên, chỉ áp sát mép hơn.
 - **Hình riêng cho sáu chiêu Băng và Phong chưa có hình (I, mục 150.3, #3848; chờ duyệt, CHƯA vào game):** Hàn Thi Tỏa Mạch, Băng Tiễn Vũ, Hàn Tiêm Phục, Phong Lâm Phục, Cuồng Phong Vũ, Phong Huyền Hào. Mỗi chiêu một hình theo đúng mô tả, thẻ HU-129 đến HU-134 ở trang duyệt.
 - **Hình Dẫn đường (J, #3896, mục 152; thẻ UI-20, chờ duyệt, CHƯA nối vào game):** mũi tên vàng lõi son quanh người kèm biển số khoảng cách, dấu dưới chân đích, ghim trên bản đồ nhỏ và lớn; đích còn phải qua cổng có dáng riêng (mũi tên kép, khung thoi, hình cổng).
 - **Hình nền Mê Hạt Hoang (J, N, #3746; bản đồ CHƯA mở cổng nên người chơi chưa vào được):** bộ ô đất cát son, cây cỏ và đá riêng của vùng, bảng màu, nắng gắt và cát bay thưa.
