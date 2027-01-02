@@ -604,6 +604,7 @@ import {
   PLAYER_DIE_FRAMES,
   actAngle,
   animReducedMotion,
+  deadAlpha,
   markPlayerHurt,
   newPlayerAnimClock,
   playerAnimKey,
@@ -6565,7 +6566,7 @@ export class WorldScene extends Phaser.Scene {
             e.root.setAlpha(fadeAlpha);
             if (fadeAlpha <= 0) e.root.setVisible(false);
           } else {
-            e.root.setAlpha(0.35);
+            e.root.setAlpha(deadAlpha(deadAgeMs, animReducedMotion()));
           }
         } else {
           (e as any).deadSince = 0;
@@ -6576,7 +6577,8 @@ export class WorldScene extends Phaser.Scene {
       this.syncLifeMoment(e, id, Boolean(p.dead), Boolean(p.duel));
       const veil = isMe ? this.playerMoments?.veil(e.root) : undefined;
       if (isMe) {
-        e.root.setAlpha(veil?.body ? 0 : p.dead ? 0.35 : 1);
+        const age = this.time.now - ((e as any).deadSince || this.time.now);
+        e.root.setAlpha(veil?.body ? 0 : p.dead ? deadAlpha(age, animReducedMotion()) : 1);
         // Dấu hiệu trạng thái của chính mình (TR, cả có lợi): máy chủ chỉ gửi danh sách cho chủ (`StatusMsg`), người khác không có `fx` công khai nên chỉ mình thấy hình.
         // Không dính gì thì `sync(..., 0)` chỉ tra một WeakMap (không cấp phát); huy hiệu DOM của mình vẫn là kênh chính, hình chỉ là dấu thêm trên thân.
         let mask = 0;

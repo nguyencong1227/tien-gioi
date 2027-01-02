@@ -91,6 +91,19 @@ export function playerAnimState(
   return i.moving ? "walk" : "idle";
 }
 
+/** Độ đục của xác nằm lại. */
+export const CORPSE_ALPHA = 0.35;
+/** Động tác ngã dài nhất (gói hình ghép: 8 khung x 100 ms), rồi mờ dần về `CORPSE_ALPHA` trong `CORPSE_FADE_MS`. */
+const FALL_MS = 800;
+const CORPSE_FADE_MS = 300;
+
+/** Độ đục theo thời gian đã gục: giữ rõ cho tới khi ngã xong (mờ ngay thì không ai đọc được động tác), rồi mờ dần. Giảm chuyển động: mờ luôn như trước. */
+export function deadAlpha(ageMs: number, reduced: boolean): number {
+  if (reduced || !(ageMs >= 0)) return CORPSE_ALPHA;
+  const k = Math.min(1, Math.max(0, (ageMs - FALL_MS) / CORPSE_FADE_MS));
+  return 1 - (1 - CORPSE_ALPHA) * k;
+}
+
 /** Khoá hoạt ảnh đã đăng ký trong `textures.ts`: gục không có hướng (`<bộ>-die`), còn lại `<bộ>-<trạng thái>-<hướng>`. */
 export function playerAnimKey(prefix: string, state: PlayerAnimState, dir: PlayerDir): string {
   return state === "die" ? `${prefix}-die` : `${prefix}-${state}-${dir}`;

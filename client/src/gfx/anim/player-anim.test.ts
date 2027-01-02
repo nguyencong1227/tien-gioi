@@ -3,6 +3,8 @@ import {
   HURT_MAX_DEFER_MS,
   PLAYER_DIE_FRAMES,
   actAngle,
+  CORPSE_ALPHA,
+  deadAlpha,
   markPlayerHurt,
   newPlayerAnimClock,
   playerAnimKey,
@@ -138,5 +140,15 @@ describe("gfx/anim: động tác chạy đủ lượt, thân quay theo đòn (#3
     expect(actAngle(a, 1280, 1.5)).toBe(1.5);
     expect(actAngle(undefined, 0, 1.5)).toBe(1.5);
     expect(actAngle({ ...a, angle: NaN }, 1000, 1.5)).toBe(1.5);
+  });
+
+  it("gục: rõ tới khi ngã xong, rồi mờ dần về xác; giảm chuyển động thì mờ ngay", () => {
+    expect(deadAlpha(0, false)).toBe(1);
+    expect(deadAlpha(800, false)).toBe(1);
+    expect(deadAlpha(950, false)).toBeCloseTo((1 + CORPSE_ALPHA) / 2);
+    expect(deadAlpha(1100, false)).toBeCloseTo(CORPSE_ALPHA);
+    expect(deadAlpha(4999, false)).toBeCloseTo(CORPSE_ALPHA); // nối liền với đoạn mờ hẳn sau 5 giây
+    expect(deadAlpha(0, true)).toBe(CORPSE_ALPHA);
+    expect(deadAlpha(NaN, false)).toBe(CORPSE_ALPHA);
   });
 });
