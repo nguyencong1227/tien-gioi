@@ -310,6 +310,13 @@ async function main() {
 
     // Bản đồ đích đã dựng đủ lớp M5.3 + dấu cổng + tên vùng (dựng lại đúng khi đổi bản đồ thật)
     const checkDest = async (mapId: string) => {
+      // Gói hình tải sau khi vào phòng, runner chậm mất hơn 800 ms: chờ theo điều kiện rồi mới kiểm
+      if (VISUAL)
+        await T.waitFor(
+          `window.__scene.map.def.id === ${JSON.stringify(mapId)} && window.__scene.visualLayers.length === 3 && window.__scene.scenery?.state !== 'running'`,
+          `lớp hình và cây của ${mapId} vào chỗ`,
+          20000,
+        );
       await sleep(800);
       const dest =
         await ev(`(() => { try { const s = window.__scene; return { decor: !!s.decorLayer, vis: s.visualLayers.length, visFades: s.visualFades, visTex: s.textures.exists('map-visual:' + s.map.def.id), staleTex: ['lac_ha', 'hac_phong', 'am_suong', 'han_van', 'lang_hoang', 'uy_van'].filter((m) => m !== s.map.def.id && s.textures.exists('map-visual:' + m)), fog: s.fogImages.length, light: s.lightVignette ? 1 : 0, mapId: s.map.def.id,
@@ -440,15 +447,7 @@ async function main() {
         !VISUAL || (mo.lop > 0 && mo.cay !== "running" && mo.tham === 0) || mo.cho >= 750,
         `màn mở khi cảnh đã vào chỗ hoặc đã hết hạn chờ: ${JSON.stringify(mo)}`,
       );
-      if (VISUAL) {
-        ok(`lúc màn bắt đầu mở, cảnh: ${JSON.stringify(mo)}`);
-        // Runner chậm: màn mở vì hết hạn chờ, lớp hình và cây vào chỗ sau đó. Chờ theo điều kiện rồi mới kiểm bản đồ đích
-        await T.waitFor(
-          `window.__scene.visualLayers.length === 3 && !!window.__scene.scenery && window.__scene.scenery.state !== 'running'`,
-          "lớp hình và cây của bản đồ đích vào chỗ",
-          20000,
-        );
-      }
+      if (VISUAL) ok(`lúc màn bắt đầu mở, cảnh: ${JSON.stringify(mo)}`);
       const bao = (await ev(
         `({ ...window.__bao, con: document.body.classList.contains('reconnecting') })`,
       )) as { banner: number; chan: number; con: boolean };
