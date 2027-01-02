@@ -24,6 +24,7 @@
 - **Ngự kiếm không còn bị tán cây, mái nhà che mất người (I, #3969):** đang bay thì nhân vật hiện trên cây và nhà.
 - **Số sát thương và hồi máu hiện rõ lâu hơn; đốm sáng hồi máu, đả tọa không còn che mặt nhân vật (I, #3969).** Đốm sáng khi đồ rơi và khi nhặt giữ đúng màu độ hiếm trên nền cỏ sáng.
 - **Nút phản hồi ngay khi chạm (C, mục 151.3, #3884):** nút trên màn chơi sáng và lún từ lúc đặt ngón, máy rung nhẹ nếu có hỗ trợ (bật "giảm chuyển động" thì không rung). Ô đan và Kiếm khí đang hồi hiện số giây; chạm vào thì nút lắc và rung hai nhịp.
+- **Thông báo nhận Linh thạch gộp một dòng (I, #3969):** hạ nhiều quái liền nhau thì số được cộng dồn, không còn đẩy mất dòng món đồ vừa nhận; số lớn có dấu chấm ngăn hàng nghìn.
 - **Ngự Phong Quyết và Thái Hoa Bổ Nguyên không còn che mất nhân vật (I, #3919):** chiếc lá và cánh tay hứng sương nay nằm sau người dùng chiêu.
 - **Ba chiêu màu nhạt dễ thấy hơn trên nền tuyết (I, #3919):** Lạc Tuyết Phân Phi, Thu Thủy Kiếm Ảnh và Mạn Đà Hoa Vũ có viền tối khi dùng ở Hàn Vân, Hàn Mai Lư và Thiên Môn Hạ.
 - **Sáu loài quái dễ lẫn vào nền nay có viền tối quanh thân (I, #3919):** Thạch Quy, Linh Viên, Thủy Thi, Miếu Xà, Hổ Ấu và Hào Quang Linh. Cài đặt đồ hoạ Thấp thì không có viền.
