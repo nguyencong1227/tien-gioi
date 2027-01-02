@@ -40,4 +40,21 @@ describe("canh nối mã: qua cổng không báo mất kết nối", () => {
     expect(hold).not.toContain("reconnect-banner");
     expect(between(ui, "  showReconnectNotice(text", "\n  },")).toContain("this.holdControls();");
   });
+
+  it("màn chuyển cảnh chờ cây thật vào chỗ rồi mới mở (#3998); nối lại mạng giữa lúc chờ không làm màn kẹt", () => {
+    const main = read("./main.ts");
+    const mo = between(main, "activeScene?.changeMap(newRoom, finalMap);", "ui.hideTransition();");
+    expect(mo).toContain("await activeScene?.choCanh();");
+    expect(mo).toMatch(/if \(isTraveling\) return;/);
+    expect(mo, "nối lại đổi `activeRoom`: bỏ qua ở đây thì màn che mãi").not.toMatch(
+      /activeRoom !== newRoom/,
+    );
+    const cho = between(
+      read("./scenes/WorldScene.ts"),
+      "public async choCanh(",
+      "public attachRoom(",
+    );
+    expect(cho).toMatch(/!this\.canhXong\(\) && performance\.now\(\) < het/);
+    expect(cho).toMatch(/this\.manChe = false;/);
+  });
 });

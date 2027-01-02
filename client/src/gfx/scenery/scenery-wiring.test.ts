@@ -30,7 +30,9 @@ describe("nối cảnh quan ở WorldScene", () => {
     const b = upd.indexOf("this.stepScenery();");
     expect(a).toBeGreaterThan(0);
     expect(b).toBeGreaterThan(a);
-    expect(body("stepScenery")).toMatch(/run\.job\.tryStep\(SCENERY_BUDGET_MS\)/);
+    expect(body("stepScenery")).toMatch(
+      /run\.job\.tryStep\(this\.manChe \? SCENERY_COVERED_MS : SCENERY_BUDGET_MS\)/,
+    );
     expect(body("stepScenery"), "không gọi `step` trần (sẽ ném lỗi ra vòng cập nhật)").not.toMatch(
       /run\.job\.step\(/,
     );

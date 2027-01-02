@@ -735,6 +735,10 @@ function setupRoomLifecycle(room: Room) {
       // Thiết lập vòng đời mới cho phòng vừa vào
       setupRoomLifecycle(newRoom);
 
+      await activeScene?.choCanh();
+      // lại đang qua cổng khác: màn chuyển cảnh thuộc lần đó. Chỉ xét cờ này: nối lại mạng cũng đổi `activeRoom`, bỏ qua ở đây thì màn che mãi
+      if (isTraveling) return;
+
       // Sáng dần và thông báo kết quả
       ui.hideTransition();
       if (expiredDungeonFallback) {

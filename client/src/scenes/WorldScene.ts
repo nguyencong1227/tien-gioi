@@ -734,6 +734,10 @@ const SLASH_MS = 220;
 /** Ngân sách mỗi khung cho việc rải cảnh quan (ms; chia lát, `docs/THIET_KE_CANH_DA_DANG.md` mục 6.4) và độ trễ tối thiểu tới lúc thay cây (qua tween làm mờ chuyển bản đồ). */
 const SCENERY_BUDGET_MS = 1.5;
 const SCENERY_APPLY_DELAY_MS = 600;
+/** Lúc màn chuyển cảnh còn che (`choCanh`): rải nhanh hơn vì không ai thấy khung hình dài. */
+const SCENERY_COVERED_MS = 30;
+/** Màn chuyển cảnh chờ cảnh tối đa chừng này (ms). Ngắn vì nhân vật đã ở phòng mới, quái đánh được. */
+const CANH_CHO_MS = 800;
 /** Số sprite cây mặc định huỷ mỗi khung sau khi cảnh quan thay cây (~1,5 ms ở CPU 4x). */
 const SCENERY_RETIRE_PER_FRAME = 120;
 /** Số ô thảm ghi vào lớp `decor` mỗi khung (~2 us mỗi ô ở CPU 4x => ~2 ms): thảm nhiều nghìn ô (Hàn Vân 2881) ghi một lúc mất ~7 ms; thảm hiện dần qua vài khung thì mắt không thấy. Đá KHÔNG chia lô (phải đổi cùng khung với sprite đá tảng). */
@@ -1106,6 +1110,8 @@ export class WorldScene extends Phaser.Scene {
   /** Số thứ tự lần xin `scenery.json`: tăng khi dựng lại / rời bản đồ để lần tải dở về muộn bị bỏ. */
   private scenerySeq = 0;
   /** Cảnh quan (L2 của #2146, sau cờ `?scenery=1` mặc định TẮT): việc rải đang chạy theo lát (mỗi khung <= `SCENERY_BUDGET_MS`) và hình tạm theo loại. */
+  /** Màn chuyển cảnh đang che (`choCanh`). */
+  private manChe = false;
   private sceneryRun?: {
     job: SceneryJob;
     looks: ReadonlyMap<string, TempLook>;
@@ -2455,7 +2461,7 @@ export class WorldScene extends Phaser.Scene {
     const run = this.sceneryRun;
     if (!run) return;
     const st = this.scenery!;
-    const r = run.job.tryStep(SCENERY_BUDGET_MS);
+    const r = run.job.tryStep(this.manChe ? SCENERY_COVERED_MS : SCENERY_BUDGET_MS);
     st.steps = run.job.steps;
     st.ms = run.job.ms;
     st.maxStepMs = run.job.maxMs;
@@ -2467,7 +2473,7 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     if (r === "running") return;
-    if (this.time.now - run.startedAt < SCENERY_APPLY_DELAY_MS) return; // sau tween làm mờ chuyển bản đồ (đang chạy trên cây mặc định)
+    if (!this.manChe && this.time.now - run.startedAt < SCENERY_APPLY_DELAY_MS) return; // sau tween làm mờ chuyển bản đồ (đang chạy trên cây mặc định)
     this.sceneryRun = undefined;
     if (this.map.def.id !== run.mapId || !this.visualMap) return;
     this.applyScenery(run.job.result!, run.looks, run.frames, run.job, run.extra);
@@ -2837,7 +2843,7 @@ export class WorldScene extends Phaser.Scene {
     // `destroyTiledVisual` vừa bỏ bộ mờ; cảnh kiểu cũ không dựng lại, mà vật đặt tay thì vẫn đứng đó
     if (!tiled && this.propImages.length > 0) this.buildOccluders();
     const plan = visualFadePlan(legacy.length > 0, getQuality().reducedMotion);
-    if (tiled && fade && plan.fade) {
+    if (tiled && fade && plan.fade && !this.manChe) {
       this.visualFades++;
       const fresh = [...this.visualLayers, ...this.visualTrees]; // bản sao: nếu dựng lại giữa chừng thì tween chạy trên lớp đã gỡ (vô hại)
       for (const l of fresh) l.setAlpha(0);
@@ -4587,6 +4593,23 @@ export class WorldScene extends Phaser.Scene {
     for (const pack of packsOfMap(newMap.def.id)) this.wantMonsterPack(pack);
     for (const pack of MOTION.packsOfMap(newMap.def.id)) this.wantMotionPack(pack);
     this.wantBodyPack();
+  }
+
+  /** Cây, đá, thảm của bản đồ hiện tại đã vào chỗ, hoặc sẽ không có (gói chưa về, tắt cảnh kiểu mới). */
+  private canhXong(): boolean {
+    const { id } = this.map.def;
+    if (packs().state(mapPackId(id)) !== "ready") return true;
+    if (!mapVisualEnabled(window.location.search, safeLocalStorage())) return true;
+    if (this.visualLayers.length === 0) return false;
+    return this.scenery?.state !== "running" && this.pendingGridTiles.length === 0;
+  }
+
+  /** Gọi ngay sau `changeMap`, khi màn chuyển cảnh còn che: chờ cây thật thay cây mặc định để người chơi không thấy cây đổi hình (#3998). Luôn xong trong `CANH_CHO_MS`. */
+  public async choCanh(): Promise<void> {
+    this.manChe = true;
+    const het = performance.now() + CANH_CHO_MS;
+    while (!this.canhXong() && performance.now() < het) await new Promise((r) => setTimeout(r, 16));
+    this.manChe = false;
   }
 
   public attachRoom(room: Room) {
