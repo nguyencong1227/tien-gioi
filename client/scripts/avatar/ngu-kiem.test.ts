@@ -9,6 +9,8 @@ import { frameLayers, LOOKS } from "./compose.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { DONG_TAC } from "./dong-tac.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
+import { neoKhung, NHOM } from "./goi-v2.mjs";
+// @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { CAO_BAY, choKiem, NGU_KIEM, O_KIEM, phiKiem, tuTheNguKiem } from "./ngu-kiem.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { SIZES, skeleton } from "./rig.mjs";
@@ -107,11 +109,33 @@ describe("động tác ngự kiếm", () => {
     }
   });
 
-  it("hướng trái dùng hình phải; chưa duyệt nên chưa nằm trong bảng động tác của gói game", () => {
+  it("hướng trái dùng hình phải", () => {
     for (const a of DOAN)
       for (const f of khung(a))
         expect(tuTheNguKiem(a, f, "left")).toEqual(tuTheNguKiem(a, f, "right"));
-    for (const a of DOAN) expect(DONG_TAC).not.toHaveProperty(a);
+  });
+
+  it("nằm trong bảng động tác của gói với nhóm tờ RIÊNG, để chỉ khi có người bay mới phải tải", () => {
+    expect(NHOM.ngu_kiem).toEqual(DOAN.map((a) => `ngu_${a}`));
+    for (const a of DOAN) {
+      const { khung: n, ms, lap } = NGU_KIEM[a];
+      expect(DONG_TAC[`ngu_${a}`], a).toMatchObject({ khung: n, ms, lap });
+    }
+    for (const [n, ds] of Object.entries(NHOM as Record<string, string[]>))
+      if (n !== "ngu_kiem") expect(ds.filter((a) => a.startsWith("ngu_")), n).toEqual([]); // prettier-ignore
+  });
+
+  it("bảng neo: kiếm đã phóng thì ô kiếm cầm tay nằm hẳn ngoài khung, còn cầm thì ở trong; độ cao theo đúng động tác", () => {
+    const nua = 19; // nửa cạnh ô vũ khí 38 px
+    for (const a of DOAN)
+      for (const d of NAM_HUONG)
+        for (const f of khung(a)) {
+          const P = tuTheNguKiem(a, f, d);
+          const n = neoKhung(`ngu_${a}`, f, d);
+          const ngoai = n.weapon.x + nua < 0 && n.weapon.y + nua < 0;
+          expect(ngoai, `${a} ${d} ${f}`).toBe(P.kiemBay !== null);
+          expect(n.doi?.[2] ?? 0, `${a} ${d} ${f}`).toBe(P.doi.cao);
+        }
   });
 });
 
