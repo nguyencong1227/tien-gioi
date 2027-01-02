@@ -367,10 +367,28 @@ async function main() {
         await evalJs(
           // chỉ đo cái bóng: hình thân (vạt áo, giày) đè lên nó đổi theo đợt đồ hoạ nên làm trong suốt lúc đo
           `(() => { const sc = window.__scene; const me = sc.players.get(sc.sid); me.shadowOn = true; me.shadow.setVisible(${on});
-            for (const o of me.root.list) if (o !== me.shadow) o.setAlpha?.(0); return 1; })()`,
+            for (const o of me.root.list) if (o !== me.shadow) o.setAlpha?.(0);
+            return 1; })()`,
         );
         await frames(3);
       };
+      // hai lần đo phải cùng một điểm trên nền: camera còn trôi về nhân vật thì điểm đo lệch sang bụi cây bên cạnh (844x390)
+      let camTruoc = "";
+      let camYen = 0;
+      await until(
+        async () => {
+          const cam = await evalJs(
+            `(() => { const sc = window.__scene, v = sc.cameras.main.worldView, r = sc.players.get(sc.sid).root; return [sc.scenery?.state === "running", v.x, v.y, r.x, r.y].map((n) => (typeof n === "number" ? Math.round(n * 4) : n)).join(); })()`,
+          );
+          camYen = cam === camTruoc && !cam.startsWith("true") ? camYen + 1 : 0;
+          camTruoc = cam;
+          return camYen >= 10;
+        },
+        45000, // cảnh rải theo ngân sách mỗi khung: máy đông thì lâu
+        "camera đứng yên, cảnh rải xong",
+      ).catch((e) => {
+        throw new Error(`${e.message} (cuối: ${camTruoc})`);
+      });
       await setMyShadow(false);
       const info0 = await snap("sh0");
       await setMyShadow(true);
@@ -415,6 +433,50 @@ async function main() {
       await setQuality("high");
       lb = await labels();
       checkVp(lb.near && lb.far, `bậc Cao (bán kính 640): cả hai hiện (${lb.near} / ${lb.far})`);
+
+      // 4b) Hai người đứng sát nhau (#3998): tên bạn trượt lên trên tên mình, rời ra thì về chỗ cũ. Chờ trạng thái cuối của vòng cập nhật thật
+      const tenHai = () =>
+        evalJs(`(() => { const sc = window.__scene, a = sc.players.get(sc.sid), b = sc.players.get("${NEAR}"), A = a.label.getBounds(), B = b.label.getBounds();
+          return JSON.stringify({ gan: Math.hypot(a.root.x - b.root.x, a.root.y - b.root.y), hien: a.label.visible && b.label.visible, minh: a.label.y, ban: b.label.y,
+            chong: Math.round(Math.min(A.right, B.right) - Math.max(A.left, B.left)) > 6 ? Math.round(Math.min(A.bottom, B.bottom) - Math.max(A.top, B.top)) : 0 }); })()`).then(
+          (v) => JSON.parse(v),
+        );
+      const truoc = await tenHai();
+      await evalJs(
+        `(() => { const sc = window.__scene, b = sc.state.players.get("${NEAR}"); window.__cho = [b.px, b.py]; b.px = Math.round(sc.predX + 30); b.py = Math.round(sc.predY + 4); return 1; })()`,
+      );
+      let hai = null;
+      await until(
+        async () => {
+          hai = await tenHai();
+          return hai.gan < 40 && hai.hien && hai.chong <= 4;
+        },
+        15000,
+        "tên hai người tách nhau",
+      ).catch(() => {});
+      checkVp(
+        hai.gan < 40 &&
+          hai.hien &&
+          hai.chong <= 4 &&
+          hai.minh === truoc.minh &&
+          hai.ban < truoc.ban - 15,
+        `đứng sát nhau: tên không chồng, tên mình giữ chỗ (${JSON.stringify(hai)}, lúc xa ${truoc.ban})`,
+      );
+      await evalJs(
+        `(() => { const b = window.__scene.state.players.get("${NEAR}"); [b.px, b.py] = window.__cho; return 1; })()`,
+      );
+      await until(
+        async () => {
+          hai = await tenHai();
+          return hai.gan > 200 && hai.ban === truoc.ban;
+        },
+        15000,
+        "tên về chỗ cũ",
+      ).catch(() => {});
+      checkVp(
+        hai.gan > 200 && hai.ban === truoc.ban,
+        `rời ra: tên bạn về chỗ cũ (${hai.ban}, cần ${truoc.ban})`,
+      );
 
       // 5) Chi phí: bật / tắt MỌI bóng cùng bậc, cùng cảnh: draw call mỗi khung (WebGL thật) chỉ tăng tối đa 2 (bóng cùng một texture, gộp lô)
       const drawsWithShadows = (on) =>

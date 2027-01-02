@@ -18,6 +18,7 @@
 - **Nhận ra đồng đội và đối thủ bằng màu (I, #3998):** tên và thanh máu của đối thủ quyết đấu màu đỏ, của đồng đội màu xanh.
 - **Bật "Giảm chuyển động" vẫn đọc được thông báo (I, #3998):** dòng báo (lỗi, túi đầy, nhận nhiệm vụ) và dòng nhận đồ trước đây tắt ngay khi vừa hiện; nay đứng yên đủ khoảng 3 giây.
 - **Dòng báo không đè nút Nhiệm vụ và khung chat trên điện thoại dọc (I, #3998):** nay nằm ngay dưới khung chat; lúc đánh trùm, gục, bí cảnh và quyết đấu giữ chỗ cũ.
+- **Tên người chơi đứng sát nhau không còn chồng chữ (I, #3998):** tên của bạn giữ nguyên chỗ, tên người bên cạnh trượt lên trên. Chỗ quá đông thì tên vài người lạ tạm ẩn; đối thủ quyết đấu và đồng đội luôn hiện.
 - **Giảm chuyển động: ba chiêu hiện rõ hơn (I, #3984):** Chưởng Tâm Lôi Bạo, Xích Tước Phù và Chướng Vụ Phong Lâm trước đây dừng đúng lúc hình gần như trống; nay dừng ở lúc rõ nhất.
 - **Cỡ nút Nhỏ / Vừa / Lớn (C, mục 151.7, #3884):** trên điện thoại, Cài đặt có mục "Cỡ nút trên màn chơi", đổi là thấy ngay và được nhớ. Màn nhỏ thì Lớn chỉ nới ít hoặc giữ như Vừa, để nút không che nhân vật và thanh trùm.
 - **Đổi bên nút cho người thuận tay trái (C, mục 151.7, #3884):** trên điện thoại, Cài đặt có ô "Đổi bên nút". Bật lên thì nút đánh sang trái, điều khiển di chuyển sang phải, các bảng trên màn chơi cũng đổi bên theo.
