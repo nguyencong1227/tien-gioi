@@ -52,6 +52,8 @@ export class SkillTracker {
   private mastery: Record<string, number> = {};
   /** Đã từng nhận trường `mastery` (kể cả rỗng) chưa: máy chủ cũ không gửi thì không vẽ thanh luyện */
   private masteryGot = false;
+  /** Chiêu vừa học thêm trong phiên, chưa ai hỏi gắn (#3884) */
+  private fresh: string[] = [];
   /** Tăng mỗi lần nhận `skills`: người vẽ so để biết có phải dựng lại danh sách không */
   version = 0;
 
@@ -61,6 +63,9 @@ export class SkillTracker {
     // `realm` lớn: không lọc ô theo cảnh giới ở đây (server đã lọc; ô khoá do `slotView` quyết theo cảnh giới hiện tại, kể cả lúc vừa đột phá)
     const prev = this.book.learned;
     this.book = sanitizeSkillBook({ learned: r.learned, slots: r.slots }, 99);
+    // Một quyển dạy đúng MỘT chiêu: sổ đầu tiên (vào phòng, nối lại) và lệnh GM học mọi chiêu không phải "vừa đọc sách"
+    const added = Object.keys(this.book.learned).filter((id) => prev[id] === undefined);
+    if (this.got && added.length === 1) this.fresh.push(added[0]!);
     // LUYỆN CHIÊU: có trường `mastery` thì thay toàn bộ; vắng thì giữ, TRỪ chiêu đổi tầng / mất khỏi sổ (điểm tầng cũ hết nghĩa)
     const got = parseMastery(r.mastery, this.book.learned);
     if (got !== null) {
@@ -94,6 +99,7 @@ export class SkillTracker {
     this.cdMax = [0, 0, 0, 0];
     this.mastery = {};
     this.masteryGot = false;
+    this.fresh = [];
     this.got = false;
     this.version++;
   }
@@ -110,6 +116,20 @@ export class SkillTracker {
 
   get received(): boolean {
     return this.got;
+  }
+
+  /** Có chiêu vừa học đang đợi hỏi gắn ô. */
+  get hasFresh(): boolean {
+    return this.fresh.length > 0;
+  }
+
+  /** Lấy ra chiêu vừa học mà CHƯA nằm ở ô nào (máy chủ không tự gắn được vì hết ô trống); không còn thì `null`. */
+  takeUnslotted(): SkillDef | null {
+    for (let id = this.fresh.shift(); id !== undefined; id = this.fresh.shift()) {
+      const def = skillOf(id);
+      if (def && this.levelOf(id) > 0 && !this.book.slots.includes(id)) return def;
+    }
+    return null;
   }
 
   /** Chiêu đang gắn ở ô ("" = trống). */

@@ -12,7 +12,14 @@ import {
   type ItemDef,
 } from "@tien-gioi/shared";
 import { afterEach, describe, expect, it } from "vitest";
-import { bagPicks, slotCards, splitSides, statBars, wearAllLabel } from "./dao-the-model";
+import {
+  bagPicks,
+  lifeSections,
+  slotCards,
+  splitSides,
+  statBars,
+  wearAllLabel,
+} from "./dao-the-model";
 import { equipmentOf } from "./equip-panel";
 
 const KIM_DAN = EQUIP_SLOT_UNLOCK_REALM.treasure as number;
@@ -180,5 +187,30 @@ describe("wearAllLabel", () => {
     expect(wearAllLabel(-1)).toBeNull();
     expect(wearAllLabel(1.5)).toBeNull();
     expect(wearAllLabel(Number.NaN)).toBeNull();
+  });
+});
+
+describe("lifeSections: Thọ nguyên + Thần thức / Đạo tâm", () => {
+  it("chưa có tin (cờ tắt): hai nhóm rỗng, bảng không chừa khung", () => {
+    expect(lifeSections(null, null, 3)).toEqual({ life: [], thuc: [] });
+  });
+
+  it("có tin thọ nguyên: dòng tuổi + thọ tối đa + ghi chú; thọ không giới hạn (Luyện Hư trở lên) bỏ dòng tối đa", () => {
+    const a = lifeSections({ age: 1234, max: 5000, stage: 0 }, null, 3);
+    expect(a.life[0]).toMatch(/^Tuổi: /);
+    expect(a.life[1]).toMatch(/^Thọ tối đa: /);
+    expect(a.life).toHaveLength(3);
+    expect(a.thuc).toEqual([]);
+    const b = lifeSections({ age: 9, max: null, stage: 0 }, null, 6);
+    expect(b.life.some((l) => l.startsWith("Thọ tối đa"))).toBe(false);
+    expect(b.life).toHaveLength(2);
+  });
+
+  it("có tin Thần thức: dòng Thần thức, Đạo tâm và ghi chú; nhóm còn lại rỗng", () => {
+    const t = lifeSections(null, { thanThuc: 10, daoTam: 5 }, 3);
+    expect(t.life).toEqual([]);
+    expect(t.thuc[0]).toMatch(/^Thần thức: /);
+    expect(t.thuc[1]).toMatch(/^Đạo tâm: /);
+    expect(t.thuc).toHaveLength(3);
   });
 });
