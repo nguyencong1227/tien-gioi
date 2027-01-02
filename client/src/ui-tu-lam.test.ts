@@ -491,7 +491,17 @@ describe("UI-14 cờ hiệu tông môn (#3889 lô 2)", () => {
     for (let a = 0; a < HINH; a++)
       for (let b = a + 1; b < HINH; b++)
         expect(khac(theu(a), theu(b)), `${a}/${b}`).toBeGreaterThanOrEqual(40);
-    for (const [a, b] of [[0, 1], [0, 2], [1, 2]]) expect(khac(vai(a!), vai(b!)), `đuôi ${a}/${b}`).toBeGreaterThanOrEqual(20); // prettier-ignore
+    for (const [a, b] of [[0, 1], [0, 2], [1, 2]]) expect(khac(dac(a!), dac(b!)), `đuôi ${a}/${b}`).toBeGreaterThanOrEqual(20); // prettier-ignore
+  });
+
+  it("đuôi cờ lên xuống bằng VẢI chứ không chỉ bằng viền mực: bỏ viền thì mép dưới vẫn chênh >= 4 hàng", () => {
+    for (let k = 0; k < NEN; k++) {
+      const v = vai(k);
+      const day = Array.from({ length: 14 }, (_, x) =>
+        Math.max(...v.flatMap((c, i) => (c && i % W === x + 5 ? [Math.floor(i / W)] : []))),
+      );
+      expect(Math.max(...day) - Math.min(...day), `nền ${k}`).toBeGreaterThanOrEqual(4);
+    }
   });
 
   it("sáu màu vải phân biệt được: màu giữa vải của hai màu bất kỳ lệch >= 60", () => {
