@@ -10,11 +10,11 @@
 
 ### Người chơi
 
-- **Trùm gục thì tên biến mất ngay (M, #3970):** trước đây tên trùm vẫn treo lơ lửng phía trên xác cho tới khi xác tan.
 - **Quái và trùm đuổi theo không còn quẫy chân như nhấp nháy (M, #3970):** rõ nhất ở rắn, vượn con, cóc; tốc độ di chuyển không đổi.
 - **Thẻ mặc nhanh (C, mục 151.4, #3884):** vừa nhận món tốt hơn hẳn món đang mặc thì hiện thẻ có hình món, chỉ số tăng thêm và nút Mặc; đang đánh thì đợi đánh xong, 8 giây không chạm thì tự mất. Mặc rồi có nút Hoàn tác trong 5 giây, món cũ về túi.
 - **Học xong kinh quyển được hỏi gắn vào ô nào (C, mục 151.4, #3884):** còn ô trống thì chiêu mới tự vào ô như trước. Hết ô trống thì hiện hộp các ô đang mở, chạm một ô là thay, hoặc chọn Để sau. Đang đánh thì đợi đánh xong mới hỏi.
 - **Hình chiêu trên nút điện thoại to hơn (I, #3919):** hình trong nút tăng từ 28 lên 36 px, chiêu màu tối dễ nhận ra hơn; cỡ nút không đổi.
+- **Trùm gục thì tên biến mất ngay (M, #3970):** trước đây tên trùm vẫn treo lơ lửng phía trên xác cho tới khi xác tan.
 - **Thông báo nhận đồ không còn che nút trên điện thoại (I, #3919):** dòng "+1 ..." nay hiện dưới bảng bên trái, tối đa ba dòng; trước đây đè lên ô chiêu, nút Nói, nút ☰ và bản đồ nhỏ.
 - **Hình món đồ rõ hơn trong túi (I, #3919):** bỏ viên bi cùng màu nằm sau hình, hình to hơn và không còn bị cắt mũi kiếm, góc bùa. Áp dụng ở túi đồ, trang bị, lò rèn, cửa hàng, ô đan dược và thông báo nhận đồ. Cửa hàng nay hiện hình từng món (trước đây để trống). Danh sách "Trang bị trong túi" trên điện thoại không còn chồng chữ.
 - **Số sát thương dễ đọc hơn khi đánh dồn (I, #3961):** số mới đẩy số cũ lên thay vì đè lên nhau; số của người chơi khác nhỏ và nhạt hơn số của mình; số máu mình mất hoặc hồi hiện dưới chân, không còn đè lên tên.
