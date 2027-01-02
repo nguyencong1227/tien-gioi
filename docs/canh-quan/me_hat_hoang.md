@@ -26,10 +26,10 @@
 | `me_hat_hoang.cay.huyet_long` | Huyết long | co_thu | 2x2 | 4 | co | 1: lục đậm | hiem | co | 1 | Tán dẹt như ô úp, thân rỉ nhựa đỏ: bóng râm hiếm hoi, điểm nhấn giữa bãi trống. |
 | `me_hat_hoang.cay.cay_binh` | Cây bình nước | khac | 2x2 | 4 | co | 1: ngà hồng | hiem | co | 1 | Thân phình như bình gốm trữ nước, chùm lá nhỏ trên đỉnh: không vùng nào khác có. |
 | `me_hat_hoang.cay.xuong_rong_cot` | Xương rồng cột | khac | 1x1 | 3 | co | 1: lục | day | co | 1 | Cột có khía mọc nhánh, đỉnh nở hoa đỏ: cây nền của hoang mạc. |
-| `me_hat_hoang.cay.gai_kho` | Gai khô | kho | 1x1 | 3 | co | 2: xám bạc, nâu cháy | vua | co | 1 | Cây chết đứng, cành nhọn bạc nắng: dấu mạch nước đã cạn. |
+| `me_hat_hoang.cay.gai_kho` | Gai khô | kho | 1x1 | 3 | co | 2: xám bạc, nâu cháy | hiem | co | 1 | Cây chết đứng, cành nhọn bạc nắng: dấu mạch nước đã cạn. |
 | `me_hat_hoang.cay.xuong_rong_tai` | Xương rồng tai | non | 1x1 | 2 | co | 1: lục nhạt | vua | bo_duong | 2 | Khóm bản tròn có quả đỏ, mọc dọc đường buôn. |
-| `me_hat_hoang.cay.cha_la` | Chà là | khac | 1x1 | 4 | co | 2: lục, xám lục | vua | ven_nuoc | 2 | Tàu lá cong rủ, buồng quả cam: nhìn thấy là biết gần có nước. |
-| `me_hat_hoang.cay.lieu_hong` | Liễu hồng | hoa_no | 1x1 | 3 | co | 2: hồng, tím nhạt | vua | ven_nuoc | 2 | Tua hoa li ti rủ quanh thân chụm, viền bờ ốc đảo. |
+| `me_hat_hoang.cay.cha_la` | Chà là | khac | 1x1 | 4 | co | 2: lục, xám lục | day | ven_nuoc | 2 | Tàu lá cong rủ, buồng quả cam: nhìn thấy là biết gần có nước. |
+| `me_hat_hoang.cay.lieu_hong` | Liễu hồng | hoa_no | 1x1 | 3 | co | 2: hồng, tím nhạt | day | ven_nuoc | 2 | Tua hoa li ti rủ quanh thân chụm, viền bờ ốc đảo. |
 
 ## Thảm thực vật
 | id | Tên | Loại | Biến thể | Mật độ | Mọc ở | Ưu tiên | Ghi chú |

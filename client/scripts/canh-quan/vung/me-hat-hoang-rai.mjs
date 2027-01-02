@@ -1,10 +1,10 @@
 // Loài RẢI TỰ ĐỘNG của Mê Hạt Hoang (#3669): `docs/canh-quan/me_hat_hoang.md`, gói `map-me_hat_hoang`.
 // Khung theo luật tờ cảnh quan: cây rộng Chân x 32 và cao Cao x 16, đá đúng bội ô, thảm một ô. Vật lớn đặt tay (tháp, cổng, lều, hang...) ở `me-hat-hoang.mjs`.
 import { bam, tong, Tranh } from "../net.mjs";
-import { BAC, bong, catDon, daVan, DOC, GO, HINH as DO_CANH, LUC, SON, VAN, XUONG } from "./me-hat-hoang.mjs"; // prettier-ignore
+import { BAC, bong, CAT, catDon, daToOng, daVan, DOC, GO, HINH as DO_CANH, LUC, SON, VAN, XUONG } from "./me-hat-hoang.mjs"; // prettier-ignore
 import { phan } from "./u-hung-linh.mjs";
 
-const { abs, cos, hypot, max, min, PI, sin } = Math;
+const { abs, cos, floor, hypot, max, min, PI, round, sin } = Math;
 const o16 = () => new Tranh(16, 16);
 const CO = [0x7c6034, 0xa08044, 0xc4a458, 0xe0c878, 0xf4e4a4]; // cỏ kim khô
 const VAI_DO = [0x8c2c2c, 0xc04838, 0xe07850];
@@ -149,25 +149,54 @@ function diaY(m, d) {
 }
 
 // ------------------------------------------------------------------ ĐÁ
-const da = (w, h, khoi, to, cat = 2) => {
+/**
+ * Chân đá: mỗi khung vài vệt cát ngắn dồn một bên, chỗ khác để hở viền đá. Đá rải theo lưới nên một gờ cát kẻ ngang cả ô là lộ hàng gạch.
+ */
+function chanDa(v, hat) {
+  const day = Array.from({ length: v.w }, (_, x) => {
+    for (let y = v.h - 1; y >= 0; y--) if (v.dac(x, y)) return y;
+    return -1;
+  });
+  const n = v.w > 16 ? 3 : 2;
+  for (let i = 0; i < n; i++) {
+    const dai = 4 + floor(bam(i, hat, 31) * 5);
+    const x0 = floor(((i + bam(i, hat, 32) * 0.7) / n) * v.w);
+    for (let x = x0; x < min(v.w, x0 + dai); x++) {
+      if (day[x] < v.h - 6) continue;
+      const k = sin(((x - x0 + 0.5) / dai) * PI);
+      for (let q = 0; q < 1 + k * 1.6; q++) v.px(x, min(v.h - 1, day[x] + 1) - q, CAT[q ? 4 : 3]);
+    }
+  }
+  return v;
+}
+const da = (w, h, khoi, to) => {
   const v = new Tranh(w, h);
   phan(v, (t) => t.khoi(khoi, to, { dinh: 0.8, day: 4 }));
-  catDon(v, 0, w - 1, cat, { hat: khoi.length + khoi[0][0] });
-  return v;
+  return chanDa(v, khoi.length * 7 + round(khoi[0][0] * 3));
 };
-/** Đá son thấp, vằn lớp. */
-const daSon = (_m, d) => da(16, 16, [[[6, 11, 4, 10, 11, 3.6]], [[5, 11, 3.4], [10, 9, 4.4]], [[8, 10, 4.6, 7, 11, 4.4]], [[5, 9, 3.8, 6, 12, 3], [11, 12, 2.8]]][d], daVan(d + 1)); // prettier-ignore
+/** Đá son thấp, vằn lớp. Chân cao thấp khác nhau, vài tảng chạm mép khung để khối liền kề dính nhau. */
+const daSon = (_m, d) => da(16, 16, [[[6, 9, 5, 11, 11, 3.6]], [[4.4, 11, 3.6], [10.6, 7.4, 5.2]], [[8.6, 9, 5.6, 5, 11, 3.6]], [[5, 7, 4.8, 6, 11, 3.4], [12, 11.4, 3.2]]][d], daVan(d + 1)); // prettier-ignore
 /** Đá nhạt vát cạnh vì gió. */
-const daGio = (_m, d) => da(16, 16, [[[4, 12, 2.6, 11, 8, 3.2]], [[11, 12, 2.6, 5, 7, 3]], [[4, 12, 2, 8, 9, 3.4], [12, 12, 2]]][d], (x, y, s) => tong(VAN, s * 0.95 - (abs(y + x * (d === 1 ? -0.5 : 0.5)) % 3 < 1 ? 0.16 : 0))); // prettier-ignore
+const daGio = (_m, d) => da(16, 16, [[[4, 12, 2.8, 11, 7, 4]], [[11.6, 11.4, 3.2, 5, 6, 3.8]], [[3.6, 12, 2.4, 8.6, 8, 4.4], [12.6, 12, 2.4]]][d], (x, y, s) => tong(VAN, s * 0.95 - (abs(y + x * (d === 1 ? -0.5 : 0.5)) % 3 < 1 ? 0.16 : 0))); // prettier-ignore
 const cuoiSon = (_m, d) => {
   const v = o16();
-  for (const [x, y, r] of [[[4, 12, 2.6], [10, 10, 3.2], [8, 13, 2]], [[5, 9, 3], [11, 12, 2.8], [5, 13, 1.8]], [[8, 9, 3], [4, 12.4, 2.4], [12, 12.6, 2.2]]][d]) phan(v, (t) => t.khoi([[x, y, r]], (_x, _y, s) => tong(x > 7 ? SON : VAN, s), { dinh: 0.4, day: 3 })); // prettier-ignore
-  catDon(v, 1, 14, 1, { hat: d });
-  return v;
+  for (const [x, y, r] of [[[4, 11, 3], [10.6, 8.6, 3.8], [8, 13, 1.8]], [[5, 7.6, 3.6], [11.6, 11.4, 3.2], [5, 13, 1.8]], [[8.6, 7, 3.6], [3.8, 12, 2.6], [12.4, 12.4, 2.4]]][d]) phan(v, (t) => t.khoi([[x, y, r]], (_x, _y, s) => tong(x > 7 ? SON : VAN, s), { dinh: 0.4, day: 3 })); // prettier-ignore
+  return chanDa(v, d + 40);
 };
-const phienDa = (_m, d) => da(32, 16, [[[6, 11, 4, 25, 10, 4.2]], [[7, 9, 4.4, 15, 11, 4], [24, 12, 3.2]], [[5, 12, 2.6, 18, 9, 4.6], [26, 11, 3.6]]][d], daVan(d + 6)); // prettier-ignore
+const phienDa = (_m, d) => da(32, 16, [[[5, 10.6, 4.4, 25, 8, 5]], [[6, 7, 5.4, 16, 10, 4.6], [25, 10.6, 4.4]], [[5, 11.6, 3.2, 18, 7.4, 5.4], [27, 11, 4]]][d], daVan(d + 6)); // prettier-ignore
 /** Trụ non: chồng đá thót eo, mũ đá đội lệch. */
-const truNon = (_m, d) => da(16, 32, [[[8, 27, 4.6, 8, 15, 2.6], [7, 8, 4.4, 10, 8, 4]], [[8, 27, 4.8, 9, 17, 3], [8, 10, 3.6, 7, 6, 3.4]], [[7, 27, 4.4, 8, 16, 2.4], [6, 9, 3.6, 10, 7, 3.6]]][d], daVan(d + 3)); // prettier-ignore
+const truNon = (_m, d) => da(16, 32, [[[8, 27, 4.6, 8, 15, 2.6], [7, 8, 4.4, 10, 8, 4]], [[8, 26, 5, 9, 17, 3], [8, 10, 3.6, 7, 6, 3.4]], [[7, 26.6, 4.6, 8, 16, 2.4], [6, 9, 3.6, 10, 7, 3.6]]][d], daVan(d + 3)); // prettier-ignore
+/** Đá tổ ong rải thành gò: bốn dáng chiếm gần kín khung, tảng thấp đứng lệch trước tảng cao. */
+const toOng = (_m, d) =>
+  chanDa(
+    daToOng(0, d, [
+      [[10, 17, 10, 23, 24, 7.4], [10, 9, 6.4]],
+      [[9, 24, 7, 22, 19, 9.4], [21, 9, 6.6]],
+      [[8, 13, 8, 12, 23, 7.6], [25, 24.6, 6.6]],
+      [[24, 12, 7.6, 20, 21, 9], [6, 25, 5.6]],
+    ][d]), // prettier-ignore
+    d + 50,
+  );
 
 /** Mốc đá xếp: đá dẹt chồng so le, trên nhỏ dưới to, dải vải đỏ buộc ngang bay theo gió. */
 function mocDa(_m, d) {
@@ -212,7 +241,7 @@ export const HINH = {
   da_son: { dang: 4, ve: daSon },
   da_gio: { dang: 3, ve: daGio },
   cuoi_son: { dang: 3, ve: cuoiSon },
-  da_to_ong: { dang: 2, ve: lai("da_to_ong", 32) },
+  da_to_ong: { dang: 4, ve: toOng },
   phien_da: { dang: 3, ve: phienDa },
   tru_non: { dang: 3, ve: truNon },
   // đồ cảnh nhỏ, đi qua được, rải thưa ven đường

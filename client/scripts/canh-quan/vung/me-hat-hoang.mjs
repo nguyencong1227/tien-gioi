@@ -246,10 +246,10 @@ function vomDa() {
   bong(v, 79, 61.4, 16, 2.4);
   return v;
 }
-/** Đá tổ ong: khối thấp gió khoét lỗ chỗ. */
-function daToOng(_m, d) {
+/** Đá tổ ong: khối thấp gió khoét lỗ chỗ. `khoi` thay dáng và bỏ gờ cát (loài rải tự vẽ chân riêng). */
+export function daToOng(_m, d, khoi = null) {
   const v = new Tranh(32, 32);
-  const ong = d ? [[9, 23, 7, 22, 22, 8], [18, 14, 6]] : [[10, 20, 8.6, 21, 24, 6.4], [9, 12, 5.4]]; // prettier-ignore
+  const ong = khoi ?? (d ? [[9, 23, 7, 22, 22, 8], [18, 14, 6]] : [[10, 20, 8.6, 21, 24, 6.4], [9, 12, 5.4]]); // prettier-ignore
   phan(v, (t) => t.khoi(ong, daVan(d + 6), { dinh: 1.4, day: 6 }));
   for (let j = 0; j < 5; j++)
     for (let i = 0; i < 6; i++) {
@@ -262,6 +262,7 @@ function daToOng(_m, d) {
       v.px(x, y + 2, VAN[4]);
       v.px(x + 1, y + 2, VAN[4]);
     }
+  if (khoi) return v;
   catDon(v, 1, 31, 2.6, { hat: d + 7 });
   bong(v, 16, 30, 15, 1.8);
   return v;
