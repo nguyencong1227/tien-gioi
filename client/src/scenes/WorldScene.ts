@@ -1329,6 +1329,8 @@ export class WorldScene extends Phaser.Scene {
       anchor: (by, mine) => this.persistAnchor(by, mine),
       huOn: (id) => this.hu.persistActive(id),
       huDrop: (id) => this.hu.dropPersist(id),
+      huMove: (id, x, y) => this.hu.movePersist(id, x, y),
+      huEnd: (id, now) => this.hu.endPersist(id, "gone", now),
     });
     this.huTex = new HuTextures({
       io: createHuTextureIo(browserHuIoDeps(this.textures, (key) => this.hu?.dropKey(key))),
@@ -7504,8 +7506,8 @@ export class WorldScene extends Phaser.Scene {
           skill: def.id,
           kind: p.kind,
           id: p.id,
-          x: p.x,
-          y: p.y,
+          x: near.x, // hào quang: chỗ người dùng đứng LÚC NÀY; loại khác: tâm của tin
+          y: near.y,
           r: p.r,
           ms: p.ms,
           mine: plan.mine,

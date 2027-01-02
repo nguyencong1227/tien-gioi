@@ -10,6 +10,7 @@
 
 ### Người chơi
 
+- **Mỗi chiêu một biểu tượng riêng (N, mục 150.3, #3875):** ô chiêu và bảng Công pháp hiện đúng hình của chiêu trên nền màu hệ, 128 chiêu; bốn kiểu khung phẩm giữ nguyên, chỉ áp sát mép hơn. Chiêu chưa có hình riêng vẫn dùng biểu tượng theo phong cách.
 - **Hình riêng cho sáu chiêu Băng và Phong chưa có hình (I, mục 150.3, #3848; chờ duyệt, CHƯA vào game):** Hàn Thi Tỏa Mạch, Băng Tiễn Vũ, Hàn Tiêm Phục, Phong Lâm Phục, Cuồng Phong Vũ, Phong Huyền Hào. Mỗi chiêu một hình theo đúng mô tả, thẻ HU-129 đến HU-134 ở trang duyệt.
 - **Hình nền Mê Hạt Hoang (J, N, #3746; bản đồ CHƯA mở cổng nên người chơi chưa vào được):** bộ ô đất cát son, cây cỏ và đá riêng của vùng, bảng màu, nắng gắt và cát bay thưa.
 - **Bản vẽ ba người ở Sa Ổ Trạm, Mê Hạt Hoang (N, #3871; chờ duyệt, CHƯA vào game):** lái buôn sa mạc lắc chuông lạc đà, cô gái giữ giếng rót nước cho cát nảy mầm, kẻ đào mộ xúc cát tìm cổ vật; thẻ NPC-77..79.
@@ -40,6 +41,8 @@
 - **Mẫu đòn đánh thường của trùm (M, #3809; mục 139; thẻ VQ-23, VQ-24, chờ duyệt, CHƯA nối vào game):** Xích Mãng và Thanh Xà phóng đầu rắn linh khí ngoạm tới; Hắc Giao bổ bàn vuốt nước, nước toé thành vương miện. Hiện cả 34 trùm đánh thường vẫn là một cung vẽ bằng nét.
 - **Mẫu đòn đánh thường của trùm, lô 2 (M, #3809; mục 139; thẻ VQ-25, VQ-26, chờ duyệt, CHƯA nối vào game):** Thính Pháp Viên Vương ấn bàn tay vàng có pháp luân; Thiên Lang Vương và Lang Vương phóng lưỡi trăng khuyết, lưỡi thứ hai chém chéo đuổi theo.
 - **Mẫu đòn riêng cho Độc Giác Trùng (I, mục 139.3; thẻ DQ-11, chờ duyệt, CHƯA nối vào game):** hai tuyến dịch phụt ra, xoắn vào nhau khi bay, trúng thì khoét đất thành hố mép cháy sáng và phụt hơi; 22 khung, vẽ bằng mã.
+- **Sáu chiêu Băng / Phong có hình riêng (I, mục 153, #3848; thẻ HU-129..134 đã duyệt):** Hàn Thi Tỏa Mạch, Băng Tiễn Vũ, Hàn Tiêm Phục, Phong Lâm Phục, Cuồng Phong Vũ và Phong Huyền Hào thôi dùng hình vẽ tạm. Hào quang của Phong Huyền Hào xoay quanh thân và đi theo người dùng.
+- **Biểu tượng cho bảng Menu mới (I, #3889; thẻ UI-11, chờ duyệt, CHƯA vào game):** 17 hình màu 24x24 cho thanh thẻ đáy (Đạo thể, Công pháp, Túi đồ, Nhiệm vụ, Đóng) và các ô của Menu; mỗi hình một dáng riêng, nhận ra được ở 24 và 48 px.
 - **Sáu kinh quyển Phong / Băng có gáy khâu chỉ như các quyển khác (I; thẻ VP-308..313, chờ duyệt, CHƯA vào game):** Phong Lâm Quyết, Hàn Tiêm Kinh, Băng Tiễn Quyết, Cuồng Phong Quyết, Hàn Thi Chưởng, Phong Huyền Kinh; trước nay là bìa trơn không viền.
 - **Icon vẽ mới cho 26 món hài, ngọc bội, pháp bảo (I, #3861; phương án U ở 26 thẻ cũ VP-084..223, chờ duyệt, CHƯA vào game):** mười đôi hài khác nhau ở cổ, mũi và đế thay vì một chiếc ủng đổi màu; ngọc bội có dây đỏ và tua, mỗi món một mặt ngọc; ấn, châu, chuông có khối.
 - **Icon 18 nguyên liệu của năm tộc yêu vẽ lại (I, #3848; thẻ VP-290..307, chờ duyệt, CHƯA vào game):** da, mật, xương, nanh, châu của Hồ, Xà, Hổ, Viên, Hùng; mỗi món một dáng riêng, bốn túi mật và ba tấm da không còn giống nhau.

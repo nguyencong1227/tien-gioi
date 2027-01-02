@@ -13,6 +13,9 @@ import {
   huTrapBlastMs,
   isHuPersist,
   planHuPersist,
+  HU_AURA_TAM,
+  HU_AURA_SCALE_MIN,
+  HU_AURA_SCALE_MAX,
 } from "./hu-persist";
 import { PERSIST_FADE_IN_MS, PERSIST_POP_MS } from "./persist-fx";
 import type { HuSheetInfo } from "./hu-store";
@@ -40,9 +43,9 @@ const LIET_DIEM: HuSheetInfo = {
 };
 
 describe("isHuPersist", () => {
-  it("vùng, bẫy, tượng có hình HU; hào quang chưa có tờ; kiểu lạ không đi qua", () => {
-    for (const k of ["zone", "trap", "totem"]) expect(isHuPersist(k), k).toBe(true);
-    for (const k of ["aura", "", "constructor", null, undefined, 3])
+  it("vùng, bẫy, tượng, hào quang có hình HU; kiểu lạ không đi qua", () => {
+    for (const k of ["zone", "trap", "totem", "aura"]) expect(isHuPersist(k), k).toBe(true);
+    for (const k of ["bolt", "", "constructor", null, undefined, 3])
       expect(isHuPersist(k), String(k)).toBe(false);
   });
 });
@@ -87,6 +90,15 @@ describe("planHuPersist", () => {
     expect([a.intro, a.loopA, a.loopB, a.outro]).toEqual([2, 2, 5, 2]);
     const b = planHuPersist({ info: LIET_DIEM, kind: "zone", r: 100, half: false })!;
     expect([b.intro, b.loopA, b.loopB, b.outro]).toEqual([0, 0, 3, 0]);
+  });
+
+  it("hào quang: tỉ lệ theo bán kính tờ được vẽ cho (50), không theo nửa khung; kẹp để hình vẫn ôm thân người", () => {
+    const info = { ...AM_HOA, shape: "aura" };
+    const sc = (r: number, half = false) => planHuPersist({ info, kind: "aura", r, half })!.scale;
+    expect(sc(HU_AURA_TAM)).toBe(1);
+    expect(sc(60)).toBeCloseTo(1.2, 10);
+    expect(sc(HU_AURA_TAM, true)).toBeCloseTo(2, 10); // tờ nửa cỡ: cỡ trên màn không đổi
+    expect([sc(5), sc(500)]).toEqual([HU_AURA_SCALE_MIN, HU_AURA_SCALE_MAX]);
   });
 
   it("từ chối: loại chưa có hình, tờ không phải tờ vùng, số liệu hỏng / không dương", () => {
