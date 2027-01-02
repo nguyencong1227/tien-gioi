@@ -297,3 +297,20 @@ describe("ngự kiếm (`ngu_*`)", () => {
     expect(avatarStateFor("ngu_dap", new Set<AvatarState>(["walk"]))).toBeNull();
   });
 });
+
+describe("carryStride: bước chân nối tiếp khi rẽ (#3924)", () => {
+  it("đi / chạy sang hướng khác giữ nguyên khung chân; hàng ngắn hơn thì quay vòng", async () => {
+    const { carryStride } = await import("./avatar-state");
+    expect(carryStride("walk", "walk", 5, 8)).toBe(4);
+    expect(carryStride("walk", "run", 8, 8)).toBe(7);
+    expect(carryStride("run", "walk", 8, 6)).toBe(1);
+  });
+  it("vào đi từ đứng, ra đòn từ đi, chưa có khung: từ đầu", async () => {
+    const { carryStride } = await import("./avatar-state");
+    expect(carryStride("idle", "walk", 5, 8)).toBe(0);
+    expect(carryStride("walk", "slash", 5, 7)).toBe(0);
+    expect(carryStride(undefined, "walk", 5, 8)).toBe(0);
+    expect(carryStride("walk", "walk", undefined, 8)).toBe(0);
+    expect(carryStride("walk", "walk", 5, 0)).toBe(0);
+  });
+});

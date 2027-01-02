@@ -20,7 +20,12 @@ export interface FloatSpec {
   color: number;
   size: number;
   priority: FxPriority;
+  /** Mục tiêu: chữ mới đẩy các chữ đang bay cùng `key` lên để không đè nhau; thiếu = không xếp. */
+  key?: string;
 }
+
+/** Số chữ giữ trên một mục tiêu; chữ không phải của mình bị đẩy quá hàng này thì tắt. */
+export const FLOAT_ROWS = 4;
 
 export interface FloatHooks<T> {
   create(): T;
@@ -38,6 +43,8 @@ interface Active<T> {
   y0: number;
   start: number;
   priority: FxPriority;
+  key?: string;
+  row: number;
 }
 
 export class FloatSet<T> {
@@ -92,8 +99,22 @@ export class FloatSet<T> {
         this.created++;
       }
     }
+    // chữ mới nằm DƯỚI: chữ cũ vốn đang bay lên nên khoảng cách không bao giờ hẹp hơn một dòng (đặt chữ mới lên trên thì chữ cũ bay trúng nó)
+    if (spec.key !== undefined)
+      for (const a of this.active)
+        if (a.key === spec.key) {
+          a.y0 -= spec.size;
+          if (++a.row >= FLOAT_ROWS && a.priority < 2) a.start = -Infinity; // `step` kế tiếp trả về pool
+        }
     this.hooks.show(item, spec);
-    this.active.push({ item, y0: spec.y, start: now, priority: spec.priority });
+    this.active.push({
+      item,
+      y0: spec.y,
+      start: now,
+      priority: spec.priority,
+      key: spec.key,
+      row: 0,
+    });
     return true;
   }
 
@@ -113,7 +134,10 @@ export class FloatSet<T> {
       } else {
         const inv = 1 - p;
         const ease = 1 - inv * inv * inv; // Cubic.easeOut
-        this.hooks.place(a.item, a.y0 - FLOAT_RISE * ease, 1 - ease);
+        // rõ hẳn nửa đầu rồi mới tan: mờ theo `ease` thì sau 0,25 giây chỉ còn 1/3, không kịp đọc (#3969).
+        // Số đã bị số mới đẩy lên thì nhạt theo hàng, để đánh dồn không thành một cột số đậm phủ kín quái
+        const alpha = Math.min(1, (2 * inv) / (1 + a.row));
+        this.hooks.place(a.item, a.y0 - FLOAT_RISE * ease, alpha);
       }
     }
   }

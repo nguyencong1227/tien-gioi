@@ -72,6 +72,28 @@ describe("gói NPC nhiều khung", () => {
     }
   });
 
+  it("quầng sáng không bị ô xén: sáu người có quầng vượt ô 36 cột được nới đúng phần thiếu (#3924)", () => {
+    const rong = {
+      thu_mon: 38,
+      tram_truong: 38,
+      tram_truong_han: 38,
+      minh_do: 38,
+      nguoi_giu_den_ben: 40,
+      the_an_tram_truong: 38,
+    };
+    for (const [id, w] of Object.entries(rong)) {
+      const s = sheets[id]!;
+      expect(s.w, id).toBe(w);
+      const to = png(path.join(DICH, s.tep));
+      const cot = Array.from({ length: s.frames }, (_, i) =>
+        cat(to, i * w + 36, 0, w - 36, s.h)
+          .split(",")
+          .some((c) => c !== "0"),
+      );
+      expect(cot.includes(true), `${id}: cột nới thêm phải có hình`).toBe(true);
+    }
+  });
+
   it("đặt theo `neo` thì khung 0 của cả hai động tác trùng hình đứng trong atlas: đổi hình không nhảy", () => {
     const atlas = png(path.join(ASSETS, "atlas.png"));
     const frames = doc(path.join(ASSETS, "atlas.json")).frames;

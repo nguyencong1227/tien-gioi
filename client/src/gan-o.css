@@ -1,0 +1,65 @@
+/* Hộp "Gắn vào ô nào" sau khi học kinh quyển (gan-o.ts, #3884): nằm nửa dưới màn, vừa tầm ngón cái */
+#gan-o {
+  box-sizing: border-box;
+  width: min(94vw, 380px);
+  max-height: 94vh;
+  margin: auto auto max(16px, env(safe-area-inset-bottom));
+  padding: 12px;
+  border: 1.5px solid var(--gold);
+  border-radius: 12px;
+  background: rgba(24, 21, 18, 0.98);
+  color: var(--paper);
+  font-family: inherit;
+  text-align: center;
+}
+#gan-o::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+#gan-o p {
+  margin: 0 0 10px;
+  font-size: var(--fs-15, 15px);
+  font-weight: 700;
+}
+#gan-o > div {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+#gan-o button {
+  min-height: 48px;
+  box-sizing: border-box;
+  border: 2px solid rgba(201, 162, 74, 0.45);
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+#gan-o > div button {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 120px;
+  padding: 6px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+#gan-o button:is(:active, :focus-visible) {
+  border-color: #ffe08a;
+  background: rgba(201, 162, 74, 0.4);
+}
+#gan-o small {
+  font-size: var(--fs-12, 12px);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+#gan-o .go-hinh,
+#gan-o .go-hinh svg {
+  width: 34px;
+  height: 34px;
+}
+#gan-o .de-sau {
+  width: 100%;
+  margin-top: 8px;
+}

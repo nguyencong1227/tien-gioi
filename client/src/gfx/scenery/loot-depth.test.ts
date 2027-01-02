@@ -1,6 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { GOC_BAO_DON, laNguonBaoDon, LootDepth } from "./loot-depth";
+import {
+  GOC_BAO_DON,
+  laNguonBaoDon,
+  LootDepth,
+  nguoiTruocQuai,
+  TEN_CAO,
+  chonNhan,
+} from "./loot-depth";
 
 const cay = (x: number, baseY: number, h = 64, w = 64) => ({ x, baseY, w, h });
 
@@ -92,5 +99,61 @@ describe("laNguonBaoDon: tìm con đang gồng theo gốc vùng báo (#2938)", (
     expect(laNguonBaoDon(100, 100, 100 + GOC_BAO_DON, 100 - GOC_BAO_DON)).toBe(true);
     expect(laNguonBaoDon(100, 100, 101 + GOC_BAO_DON, 100)).toBe(false);
     expect(laNguonBaoDon(100, 100, 100, 101 + GOC_BAO_DON)).toBe(false);
+  });
+});
+
+describe("người đứng trước quái đã được nâng (#3919)", () => {
+  const quai = { x: 100, y: 100, z: 150.5 };
+  const z = (x: number, y: number, me = y) => nguoiTruocQuai(me, x, y, quai, 20, 16);
+  it("đứng trước và chồng hình: ngay trên quái", () => {
+    expect(z(110, 112)).toBeCloseTo(150.51);
+    expect(z(100, 100)).toBeCloseTo(150.51);
+  });
+  it("đứng sau quái, hoặc không chồng hình: giữ nguyên", () => {
+    expect(z(110, 99)).toBe(99);
+    expect(z(136, 112)).toBe(112);
+    expect(z(100, 148)).toBe(148);
+  });
+  it("vốn đã ở trên quái: không hạ xuống", () => {
+    expect(z(110, 112, 200)).toBe(200);
+  });
+});
+
+describe("chonNhan: tên đồ rơi chồng nhau (#3969)", () => {
+  const mon = (x: number, y: number, bac: number, width = 60) => {
+    const m = {
+      root: { x, y },
+      bac,
+      hien: false,
+      label: { width, setVisible: (v: boolean) => (m.hien = v) },
+    };
+    return m;
+  };
+  it("đè nhau thì chỉ món hiếm hơn còn tên, bất kể thứ tự rơi", () => {
+    const [thuong, cam] = [mon(0, 0, 0), mon(10, 5, 4)];
+    for (const ds of [
+      [thuong, cam],
+      [cam, thuong],
+    ]) {
+      chonNhan(ds);
+      expect([thuong.hien, cam.hien]).toEqual([false, true]);
+    }
+  });
+  it("món sắp nhặt luôn có tên, kể cả cạnh món hiếm hơn", () => {
+    const [thuong, cam] = [mon(0, 0, 0), mon(10, 5, 4)];
+    chonNhan([cam, thuong], thuong);
+    expect([thuong.hien, cam.hien]).toEqual([true, false]);
+    chonNhan([cam, thuong]); // đi xa ra: trả tên cho món hiếm
+    expect([thuong.hien, cam.hien]).toEqual([false, true]);
+  });
+  it("không chạm nhau theo một trục thì cả hai đều hiện", () => {
+    const ds = [mon(0, 0, 0), mon(60, 0, 1), mon(0, TEN_CAO, 2)];
+    chonNhan(ds);
+    expect(ds.map((m) => m.hien)).toEqual([true, true, true]);
+  });
+  it("tên đã ẩn không làm ẩn tên khác", () => {
+    const ds = [mon(0, 0, 3), mon(40, 0, 2), mon(80, 0, 1)];
+    chonNhan(ds);
+    expect(ds.map((m) => m.hien)).toEqual([true, false, true]);
   });
 });

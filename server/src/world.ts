@@ -149,6 +149,8 @@ export interface PlayerCtrl {
   hiddenWarned?: boolean;
   /** Túi đồ: chỉ chủ túi nhận được qua tin nhắn `inv`, không nằm trong state chung */
   inv: Inventory;
+  /** Loại món đang khoá (itemId): không vứt / bán / đổi / nộp / làm nguyên liệu / cất kho */
+  locked: string[];
   /** Thời điểm hết hồi chiêu theo itemId */
   itemCd: Map<string, number>;
   /** Sổ nhiệm vụ: chỉ gửi cho chủ qua tin nhắn `quests` */

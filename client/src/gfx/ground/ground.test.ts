@@ -128,6 +128,33 @@ describe("GroundPainter", () => {
     expect(Math.min(...width)).toBeGreaterThan(TILE); // đường hai ô không bị thắt mất
   });
 
+  it("mép giữa đường, cát và đá lát cũng có răng như mép cỏ, không trơn như cắt (#3970)", () => {
+    const W = 16;
+    const H = 16;
+    /** Độ gãy của mép dọc giữa hai loại nền: trung bình |sai phân bậc hai| của số điểm ảnh loại `l` theo hàng (đường cong trơn ~ 0). */
+    const jagged = (l: number, r: number, mat: Mat) => {
+      const tiles = Array.from({ length: W * H }, (_, i) => (i % W < W / 2 ? l : r));
+      const S = W * TILE;
+      const m = make(tiles, W, H).materials(0, 0, S);
+      const edge = Array.from({ length: S }, (_, y) => {
+        let n = 0;
+        for (let x = 0; x < S; x++) if (m[y * S + x] === mat) n++;
+        return n;
+      });
+      let sum = 0;
+      for (let y = 1; y < S - 1; y++) sum += Math.abs(edge[y - 1]! - 2 * edge[y]! + edge[y + 1]!);
+      return sum / (S - 2);
+    };
+    const grass = jagged(T.Dirt, T.Grass, Mat.Dirt);
+    const got = {
+      "đường / cát": jagged(T.Dirt, T.Sand, Mat.Dirt),
+      "đường / đá lát": jagged(T.Dirt, T.Stone, Mat.Dirt),
+      "cát / đá lát": jagged(T.Sand, T.Stone, Mat.Sand),
+    };
+    for (const [k, v] of Object.entries(got))
+      expect(v, `${k} ${v.toFixed(2)}, mép cỏ ${grass.toFixed(2)}`).toBeGreaterThan(grass * 0.6);
+  });
+
   it("hình bám va chạm: giữa ô nước vẽ là nước, giữa ô cạn vẽ là cạn ở >= 97 % số ô sát bờ", () => {
     const S = 1024;
     const ox = 32 * 40;
@@ -148,6 +175,44 @@ describe("GroundPainter", () => {
       }
     expect(shore).toBeGreaterThan(100);
     expect(off / shore).toBeLessThan(0.03);
+  });
+
+  it("vũng nước 1-2 ô (#3910) ở mọi bản đồ: vẽ gần đủ cỡ ô chặn, không còn là đốm mờ, không tràn quá nửa ô", () => {
+    let vung = 0;
+    for (const id of Object.keys(GROUND_PALETTES)) {
+      const g = getMap(id);
+      if (!g) continue;
+      const { w, h, seed } = g.def;
+      const wet = (x: number, y: number) =>
+        x >= 0 && y >= 0 && x < w && y < h && g.tiles[y * w + x] === T.Water;
+      const quanh = (x: number, y: number) =>
+        [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].filter(([a, b]) => wet(a!, b!)); // prettier-ignore
+      let p: GroundPainter | undefined;
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) {
+          if (!wet(x, y)) continue;
+          const ke = quanh(x, y);
+          if (ke.length > 1 || (ke[0] && quanh(ke[0][0]!, ke[0][1]!).length > 1)) continue;
+          // ô kề chéo nước khác thì mép hai vũng nhập nhau, không đo được cỡ riêng
+          if ([-1, 1].some((i) => wet(x + i, y - 1) || wet(x + i, y + 1))) continue;
+          vung++;
+          p ??= new GroundPainter(g.tiles, w, h, seed, GROUND_PALETTES[id]!);
+          const S = TILE * 2;
+          const m = p.materials(x * TILE - TILE / 2, y * TILE - TILE / 2, S);
+          let trong = 0;
+          let vien = 0;
+          for (let i = 0; i < S * S; i++) {
+            if (m[i] !== Mat.Water) continue;
+            const [px, py] = [i % S, Math.floor(i / S)];
+            if (px >= S / 4 && px < (S * 3) / 4 && py >= S / 4 && py < (S * 3) / 4) trong++;
+            else if (ke.length === 0 && (px === 0 || py === 0 || px === S - 1 || py === S - 1))
+              vien++;
+          }
+          expect(trong / TILE ** 2, `${id} ô ${x},${y}`).toBeGreaterThan(0.45);
+          expect(vien, `${id} ô ${x},${y}`).toBe(0);
+        }
+    }
+    expect(vung).toBeGreaterThan(20);
   });
 });
 

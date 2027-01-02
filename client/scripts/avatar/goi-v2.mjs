@@ -58,6 +58,8 @@ function vetCua(anim, f, dir, J) {
   const goc = gocCua(anim);
   const v = goc === "slash" || NIEM.includes(goc) ? lechVet(anim, f, dir) : null;
   if (!v) return null;
+  // kết ấn quay lưng: hai tay khuất trước ngực, quầng vẽ trên thân thành đốm sáng giữa gáy (#3924)
+  if (goc === "cast_channel" && dir === "up") return null;
   if (DON_LEN.includes(goc) && (dir === "up" || laCheo(dir)))
     return [`${goc}-len`, v.cu, dau.x - DAU_VET.x, dau.y - DAU_VET.y];
   if (laCheo(dir)) return [`${goc}-cheo`, v.cu, ...lechCheo(S, goc, v.cu, dir, J)];

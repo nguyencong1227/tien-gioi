@@ -1,0 +1,114 @@
+/*
+ * Bảng TÚI ĐỒ KIỂU MỚI (`panels/tui-moi.ts`, QUYET_DINH_M3 mục 150 / 151.5): chỉ khi bật `?menu=moi`. Nạp cùng chunk `menu-moi-dao-the` và MỌI luật bắt đầu bằng `html.menu-moi` (cờ tắt thì không luật nào khớp,
+ * không byte CSS nào tải). Chỉ thêm thanh công cụ (sắp xếp + chip lọc) trên lưới ô có sẵn và dấu ▲ ở góc ô; lưới, chi tiết, nút Dùng / Mặc / Vứt giữ nguyên kiểu cũ.
+ * Đích chạm >= 48 px (mục 151.3). Chip và nút có CHỮ; "tốt hơn" không chỉ bằng màu (chữ "▲ Tốt hơn" ở chip, dấu ▲ ở ô kèm câu đọc "tốt hơn món đang mặc").
+ */
+html.menu-moi #inv-modal.tui-moi .tui-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+html.menu-moi #inv-modal.tui-moi .tui-sort,
+html.menu-moi #inv-modal.tui-moi .tui-chip {
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid rgba(201, 162, 74, 0.6);
+  border-radius: 10px;
+  background: rgba(40, 32, 20, 0.75);
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-12, 12px);
+  white-space: nowrap;
+  cursor: pointer;
+}
+html.menu-moi #inv-modal.tui-moi .tui-sort {
+  flex: 0 0 auto;
+  font-weight: 700;
+}
+html.menu-moi #inv-modal.tui-moi .tui-chips {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+html.menu-moi #inv-modal.tui-moi .tui-chip {
+  flex: 0 0 auto;
+}
+html.menu-moi #inv-modal.tui-moi .tui-chip[hidden] {
+  display: none;
+}
+html.menu-moi #inv-modal.tui-moi .tui-chip[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: rgba(120, 90, 30, 0.85);
+  color: #fff3c8;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+html.menu-moi #inv-modal.tui-moi .tui-chip.f-better {
+  color: #ffe08a;
+}
+html.menu-moi #inv-modal.tui-moi .tui-sort:active,
+html.menu-moi #inv-modal.tui-moi .tui-chip:active {
+  transform: scale(0.97);
+  filter: brightness(1.25);
+}
+html.menu-moi #inv-modal.tui-moi .tui-sort:focus-visible,
+html.menu-moi #inv-modal.tui-moi .tui-chip:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+/* `.inv-slot { display: flex }` thắng thuộc tính `hidden` của trình duyệt: ô bị lọc phải tự ẩn */
+html.menu-moi #inv-modal.tui-moi .inv-slot[hidden] {
+  display: none;
+}
+html.menu-moi #inv-modal.tui-moi .tui-up {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: rgba(20, 16, 8, 0.85);
+  color: #ffe08a;
+  font-size: var(--fs-10, 10px);
+  font-weight: 700;
+  line-height: 1.3;
+  pointer-events: none;
+}
+
+/* khoá món (#3880): biểu tượng khoá ở góc phải trên của ô (câu đọc "đã khoá" nằm ở nhãn của ô), nút Khoá / Mở khoá trong phần chi tiết */
+html.menu-moi #inv-modal.tui-moi .tui-lock {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  width: 18px;
+  height: 18px;
+  padding: 2px;
+  box-sizing: border-box;
+  border-radius: 4px;
+  background: rgba(20, 16, 8, 0.85);
+  color: var(--gold);
+  pointer-events: none;
+}
+html.menu-moi #inv-modal.tui-moi .tui-lock[hidden] {
+  display: none;
+}
+html.menu-moi #inv-modal.tui-moi .tui-lock svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+html.menu-moi #inv-modal.tui-moi .tui-lock-btn {
+  min-height: 48px;
+}
+html.menu-moi #inv-modal.tui-moi .tui-lock-btn[aria-pressed="true"] {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+html.menu-moi #inv-modal.tui-moi #inv-actions .act-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

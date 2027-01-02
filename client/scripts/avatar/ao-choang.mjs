@@ -10,6 +10,7 @@ import {
   lerp,
   PART,
   RAMP,
+  taySauLung,
 } from "./layers.mjs";
 import { CHOANG_SHOP } from "./shop.mjs";
 import { CHOANG_TP2 } from "./trang-phuc-2.mjs";
@@ -185,6 +186,7 @@ export function choangLayer(S, J, ma) {
     [-1, J.armL],
   ]) {
     if ((ngang || J.dir === "up_right") && side < 0) continue; // tay phía xa khuất sau choàng
+    if (taySauLung(J, A)) continue;
     if (J.dir !== "up")
       L.capsule(lech(A), A.hand, J.G.rArm + 1.4 * k, J.G.rArm + 2 * k, HOLE, 0, 60);
     drawHand(L, S, J, side, HOLE, 60);

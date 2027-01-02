@@ -74,7 +74,7 @@ export interface FxSystem {
     text: string,
     x: number,
     y: number,
-    o: { color: number; size: number; priority?: FxPriority },
+    o: { color: number; size: number; priority?: FxPriority; key?: string },
   ): boolean;
   /** Gọi mỗi khung (chuyển động chữ bay). */
   update(nowMs: number): void;
@@ -266,7 +266,7 @@ export function createFxSystem(scene: Phaser.Scene, deps: FxDeps): FxSystem {
     floatNumber(text, x, y, o) {
       if (destroyed) return false;
       return floats.spawn(
-        { text, x, y, color: o.color, size: o.size, priority: o.priority ?? 1 },
+        { text, x, y, color: o.color, size: o.size, priority: o.priority ?? 1, key: o.key },
         scene.time.now,
       );
     },

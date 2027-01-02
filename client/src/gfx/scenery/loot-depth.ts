@@ -3,7 +3,7 @@
  * (chỉ vật cao >= 3 ô, và không theo dõi đồ rơi), nên món bị che được nâng lên NGAY TRÊN vật che nó; món ở chỗ trống giữ độ sâu cũ.
  * Thuần, không Phaser: cây đứng yên nên cảnh chỉ tính một lần cho mỗi món (tính lại khi đồ dời chỗ hoặc bộ cây đổi).
  *
- * QUÁI (#2938): trùm và quái đang gồng đòn cũng không được khuất sau cây (`unit`); quái di chuyển nên tính mỗi khung, nhưng chỉ cho các con đó.
+ * QUÁI (#2938, #3919): trùm, quái đang gồng đòn và con đang bị nhắm cũng không được khuất sau cây, nhà (`unit`); quái di chuyển nên tính mỗi khung, nhưng chỉ cho các con đó.
  */
 import { OccluderGrid, type Occluder } from "./occlusion";
 
@@ -22,6 +22,51 @@ export const GOC_BAO_DON = 16;
 /** Quái ở (`qx`, `qy`) có phải nguồn của vùng báo gốc (`x`, `y`) không. */
 export function laNguonBaoDon(qx: number, qy: number, x: number, y: number): boolean {
   return Math.abs(qx - x) <= GOC_BAO_DON && Math.abs(qy - y) <= GOC_BAO_DON;
+}
+
+/** Hình nhân vật quanh gốc (px): nửa rộng và phần trên gốc. */
+const NGUOI_NUA_RONG = 16;
+const NGUOI_TREN = 32;
+
+/**
+ * Độ sâu cho nhân vật của mình khi đứng cạnh con quái đã được nâng lên trên vật che (#3919): người ở TRƯỚC quái (`y` lớn hơn) và hai hình chồng nhau thì nằm ngay trên quái; còn lại giữ `z`.
+ */
+export function nguoiTruocQuai(
+  z: number,
+  x: number,
+  y: number,
+  quai: { x: number; y: number; z: number },
+  quaiNuaRong: number,
+  quaiNuaCao: number,
+): number {
+  if (quai.z <= z || y < quai.y) return z;
+  if (Math.abs(x - quai.x) >= quaiNuaRong + NGUOI_NUA_RONG) return z;
+  return y - NGUOI_TREN < quai.y + quaiNuaCao ? quai.z + 0.01 : z;
+}
+
+/** Một món đồ rơi, phần cần để chọn tên hiện. */
+interface MonCoTen {
+  root: { x: number; y: number };
+  label: { width: number; setVisible(v: boolean): unknown };
+  bac: number;
+}
+
+/** Hai tên cách nhau ít hơn chừng này (px) theo chiều dọc là đè nhau. */
+export const TEN_CAO = 14;
+
+/** Nhiều món rơi chồng một chỗ: tên nào đè lên tên được ưu tiên hơn thì ẩn (#3969). Ưu tiên món sắp nhặt (`gan`), rồi món hiếm hơn. Chỉ gọi khi bộ đồ hoặc món sắp nhặt đổi. */
+export function chonNhan<T extends MonCoTen>(ds: Iterable<T>, gan?: T): void {
+  const giu: T[] = [];
+  const uu = (m: T) => (m === gan ? 9 : m.bac);
+  for (const m of [...ds].sort((a, b) => uu(b) - uu(a))) {
+    const hien = !giu.some(
+      (g) =>
+        Math.abs(g.root.y - m.root.y) < TEN_CAO &&
+        Math.abs(g.root.x - m.root.x) < (g.label.width + m.label.width) / 2,
+    );
+    m.label.setVisible(hien);
+    if (hien) giu.push(m);
+  }
 }
 
 export class LootDepth {

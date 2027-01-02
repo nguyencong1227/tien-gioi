@@ -96,9 +96,9 @@ export const SCRIPT_TIMEOUT_SEC: Readonly<Record<string, number>> = {
   "e2e:warn-bolt-fx": 420, // runner Chrome 159 đo tới 139,8 s (50729153384): 3 x = 419 s > 300; sàn 420 s
   "e2e:hud": 360,
   "e2e:skill-touch": 420,
+  "e2e:hud-cung": 540, // một lõi cục bộ 169 s: 3 x 169 = 507 s > 300; chỉnh theo số đo CI
   "e2e:shop-qty": 540,
   "e2e:tu-do": 600, // CI đo tới 182,2 s (5 lượt, B 17/12): 3 x = 547 s > 300; sàn 600 s <= 600 s (còn thử lại được)
-  "e2e:skills-panel": 360,
   "e2e:sell-confirm": 420,
   "e2e:sheet-swipe": 900,
   "e2e:ai-playtest-chuong": 420,

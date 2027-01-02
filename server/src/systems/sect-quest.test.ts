@@ -319,6 +319,29 @@ describe("trả nhiệm vụ: thứ tự và phần thưởng", () => {
     expect(c.inv.reduce((s, x) => s + (x?.itemId === "nanh_soi" ? x.qty : 0), 0)).toBe(2);
   });
 
+  it("nộp đồ đã khoá (#3880): từ chối trước khi đánh dấu; khoá giữa lúc chờ thì giữ đồ", async () => {
+    await seed();
+    await join(A);
+    const c = lh.w.ctrl.get(A)!;
+    const have = () => c.inv.reduce((s, x) => s + (x?.itemId === "nanh_soi" ? x.qty : 0), 0);
+    addToInventory(c.inv, "nanh_soi", 8);
+    await accept(A, NANH);
+    c.locked.push("nanh_soi");
+    await turnIn(A, NANH);
+    expect((await meOf(A)).contrib ?? 0).toBe(0);
+    expect(active(A)).toHaveLength(1);
+    c.locked.length = 0;
+    const real = svc.award.bind(svc);
+    svc.award = (async (...args: Parameters<typeof real>) => {
+      c.locked.push("nanh_soi"); // khoá đúng lúc `award` đang chạy
+      return real(...args);
+    }) as typeof svc.award;
+    await turnIn(A, NANH);
+    svc.award = real;
+    expect((await meOf(A)).contrib).toBe(30);
+    expect(have()).toBe(8);
+  });
+
   it("thưởng đồ (2 Hồi Huyết Đan) vào túi; túi ĐẦY thì từ chối TRƯỚC khi đánh dấu: không mất cống hiến, nhiệm vụ còn nguyên, trả được sau khi dọn túi", async () => {
     await seed();
     await join(A);

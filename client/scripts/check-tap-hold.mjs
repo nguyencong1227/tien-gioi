@@ -204,6 +204,9 @@ try {
         `${kind} giữ ${hold} ms trên "Nhiệm vụ": đổi MỘT lần (aria-expanded ${before} -> ${after}${arrived ? "" : "; click không tới"})`,
       );
       // túi đồ: nút mở rồi nút đóng (hai nút `bindTap` khác nhau, cùng một `fn` bật / tắt)
+      // điện thoại: nút Túi nằm trong menu ☰ (#3868), mở menu trước nếu nó đang đóng
+      if (!(await evalJs(`document.getElementById("btn-bag").checkVisibility()`)))
+        await press("btn-menu", 60, kind);
       await press("btn-bag", hold, kind);
       const opened = await bagOpen();
       check(opened === true, `${kind} giữ ${hold} ms trên nút Túi: túi MỞ và ở lại mở (${opened})`);

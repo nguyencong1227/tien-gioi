@@ -1,0 +1,243 @@
+/*
+ * Bảng NHIỆM VỤ KIỂU MỚI (`panels/nhiem-vu-moi.ts`, QUYET_DINH_M3 mục 150 / 151.5 / 152): chỉ khi bật `?menu=moi`. Nạp cùng chunk `menu-moi-nhiem-vu` và MỌI luật bắt đầu bằng `html.menu-moi` (cờ tắt thì không luật
+ * nào khớp, không byte CSS nào tải). Thẻ xếp MỘT cột ở mọi màn (tấm bảng chỉ rộng ~460 px, hai cột thì thẻ quá hẹp để đọc câu mô tả bước). Đích chạm >= 48 px; "đã đủ" có CHỮ "✓ Đã đủ" (không chỉ màu); tiến độ luôn có số bằng chữ.
+ */
+html.menu-moi #nhiem-vu-moi {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-bottom: 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+html.menu-moi #nhiem-vu-moi[hidden] {
+  display: none;
+}
+html.menu-moi .nvm-sum {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--gold);
+  background: rgba(120, 90, 30, 0.35);
+  color: #ffe08a;
+  font-weight: 700;
+}
+html.menu-moi .nvm-empty {
+  margin: 16px 8px;
+  text-align: center;
+  opacity: 0.8;
+}
+html.menu-moi .nvm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+html.menu-moi .nvm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 2px solid rgba(243, 220, 160, 0.28);
+  background: rgba(34, 28, 18, 0.8);
+}
+html.menu-moi .nvm-card.ready {
+  border-color: var(--gold);
+  background: rgba(60, 46, 20, 0.85);
+}
+html.menu-moi .nvm-card.tracked {
+  box-shadow: inset 0 0 0 2px rgba(255, 224, 138, 0.5);
+}
+html.menu-moi .nvm-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+html.menu-moi .nvm-face {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  background: rgba(0, 0, 0, 0.4);
+}
+html.menu-moi .nvm-face[hidden],
+html.menu-moi .nvm-aim[hidden] {
+  display: none;
+}
+html.menu-moi .nvm-titles {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+html.menu-moi .nvm-title {
+  font-size: var(--fs-14, 14px);
+  color: #ffe08a;
+}
+html.menu-moi .nvm-sub {
+  opacity: 0.75;
+}
+html.menu-moi .nvm-badge {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(243, 220, 160, 0.5);
+  font-size: var(--fs-12, 12px);
+  white-space: nowrap;
+}
+html.menu-moi .nvm-badge.ready {
+  border-color: var(--gold);
+  background: rgba(230, 190, 80, 0.25);
+  color: #ffe08a;
+  font-weight: 700;
+}
+html.menu-moi .nvm-goal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+html.menu-moi .nvm-aim {
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  border: 1px solid rgba(243, 220, 160, 0.4);
+  background: rgba(0, 0, 0, 0.35);
+}
+html.menu-moi .nvm-aim-item {
+  border-radius: 10px;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+html.menu-moi .nvm-goal-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+html.menu-moi .nvm-bar {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+html.menu-moi .nvm-bar-fill {
+  display: block;
+  height: 100%;
+  width: calc(var(--fill, 0) * 100%);
+  background: linear-gradient(90deg, #8a6a2c, #e0b95c);
+}
+html.menu-moi .nvm-rewards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+html.menu-moi .nvm-rw {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px 2px 4px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(243, 220, 160, 0.25);
+  font-size: var(--fs-12, 12px);
+}
+html.menu-moi .nvm-rw.exp {
+  padding-left: 8px;
+  color: #9be29b;
+}
+html.menu-moi .nvm-rw-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+html.menu-moi .nvm-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+html.menu-moi .nvm-go {
+  flex: 1 1 auto;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 2px solid var(--gold);
+  border-radius: 10px;
+  background: rgba(120, 90, 30, 0.85);
+  color: #fff3c8;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+html.menu-moi .nvm-go:active {
+  transform: scale(0.97);
+  filter: brightness(1.25);
+}
+html.menu-moi .nvm-go:focus-visible,
+html.menu-moi .nvm-more-sum:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+html.menu-moi .nvm-nonav {
+  opacity: 0.75;
+}
+html.menu-moi .nvm-more-sum {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  opacity: 0.85;
+}
+html.menu-moi .nvm-more-sum::before {
+  content: "▸ ";
+  margin-right: 4px;
+}
+html.menu-moi .nvm-more[open] > .nvm-more-sum::before {
+  content: "▾ ";
+}
+html.menu-moi .nvm-desc {
+  margin: 0 0 4px;
+  opacity: 0.85;
+}
+html.menu-moi .nvm-turnin {
+  flex: 0 0 auto;
+  min-height: 52px;
+  border: 2px solid var(--gold);
+  border-radius: 10px;
+  background: rgba(120, 90, 30, 0.9);
+  color: #fff3c8;
+  font: inherit;
+  font-size: var(--fs-14, 14px);
+  font-weight: 700;
+  cursor: pointer;
+}
+html.menu-moi .nvm-turnin:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+html.menu-moi .nvm-turnin:active:not(:disabled) {
+  transform: scale(0.97);
+  filter: brightness(1.25);
+}
+html.menu-moi .nvm-turnin:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+html.menu-moi .nvm-lockednote {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px dashed rgba(200, 120, 100, 0.7);
+  font-size: var(--fs-12, 12px);
+}

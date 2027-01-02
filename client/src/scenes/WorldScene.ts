@@ -43,6 +43,7 @@ import { PersistLayer, type PersistAnchor } from "../gfx/fx/persist-layer";
 import { browserHuIoDeps, createHuTextureIo } from "../gfx/fx/hu-io";
 import { CtLayer } from "../gfx/fx/ct-layer";
 import { CtTextures } from "../gfx/fx/ct-textures";
+import { mauVienChieu } from "../gfx/fx/hu-vien";
 import { HuLayer } from "../gfx/fx/hu-layer";
 import { NpcDtLayer } from "../gfx/npc/npc-dt-layer";
 import { HuTextures } from "../gfx/fx/hu-textures";
@@ -72,18 +73,18 @@ import {
   rarityTint,
 } from "../gfx/fx/world-fx";
 import {
-  FloatLanes,
   healAmount,
   healNumber,
   isMonsterDeath,
   isMyHit,
   planHitFx,
   planHitNumber,
+  PLAYER_NUMBER_DY,
   planMonsterDeath,
   type HitInput,
   type MyAttack,
 } from "../gfx/fx/combat-fx";
-import { PORTAL_ANCHOR, PORTAL_FRAME, portalPlace } from "../gfx/portal/portal-art";
+import { PORTAL_ANCHOR, PORTAL_FRAME, depthByPortal, portalPlace } from "../gfx/portal/portal-art";
 import { loadPortalSheet } from "../gfx/portal/portal-sheet";
 import { DungeonGate } from "../gfx/dungeon-gate/dungeon-gate";
 import type { BossMoments } from "../gfx/boss-moment/boss-moments";
@@ -101,6 +102,7 @@ import { HALO_Y, haloArt, QUEST_ART, QUEST_MARK_Y, type MarkArt } from "../gfx/m
 import { loadMarkSheets, markKey, wearMark } from "../gfx/mark/mark-sheet";
 import { nuaKhung } from "../gfx/strip-sheet";
 import { getQuality, onQualityChange } from "../gfx/quality";
+import { QUAI_CHIM_NEN, VienQuai } from "../gfx/anim/vien-quai";
 import { MonMotionTracker, monFrameName, type MonMotionDef } from "../gfx/anim/mon-motion";
 import {
   MOTION,
@@ -125,7 +127,7 @@ import {
   type OccSubject,
   type Occluder,
 } from "../gfx/scenery/occlusion";
-import { LootDepth, laNguonBaoDon } from "../gfx/scenery/loot-depth";
+import { LootDepth, chonNhan, laNguonBaoDon, nguoiTruocQuai } from "../gfx/scenery/loot-depth";
 import { SceneryJob } from "../gfx/scenery/scenery-job";
 import { sceneryFromPackJson, sceneryPackPath } from "../gfx/scenery/scenery-pack";
 import { npcSpotsOf } from "../gfx/scenery/scenery-place";
@@ -250,9 +252,14 @@ import {
   fitZoom,
   hudInsets,
   toCssPoint,
+  type HudBox,
   type Insets,
 } from "../gfx/scale";
 import { readHudBoxes } from "../hud-boxes";
+import { dimPanelsOver } from "../hud-mo";
+import { refuseButton } from "../cham-nut";
+import { bindHoldSlot, noteSkillUsed, readRecentSkills, recentFirst } from "../giu-o";
+import { clearReach, coveredByHud, NAV_REACH } from "../nhan-nhiem-vu";
 import Phaser from "phaser";
 import type { Room } from "colyseus.js";
 import {
@@ -281,9 +288,12 @@ import {
   type MonsterKind,
   type StatusMsg,
   SKILL_MSG,
+  INV_LOCK_MSG,
   type CastMsg,
   type SkillDef,
   skillOf,
+  skillDamageMult,
+  displayLook,
   statusMask,
   statusOf,
   type SkillSlot,
@@ -350,11 +360,14 @@ import {
   type AvatarDir,
   type Element as SkillElement, // tên khác để không che kiểu `Element` của DOM dùng ở nơi khác trong tệp
   avatarAnimOf,
+  type AvatarState,
   castStateOf,
   WAYPOINT_MSG,
   type WaypointDef,
   type WaypointListMsg,
   THAN_THUC_MSG,
+  slotOpen,
+  skillReqMet,
 } from "@tien-gioi/shared";
 import { preloadAssets, makeTextures, dirFromAngle, TILESET_KEY, ATLAS_KEY } from "../textures";
 import { mapHint } from "../map-hint";
@@ -384,6 +397,7 @@ import {
   breakAnimActive,
   breakFxDue,
   breakFxStale,
+  carryStride,
   markBreakShown,
   newBreakAnim,
   type BreakAnim,
@@ -439,7 +453,15 @@ import {
 import { socialEnabled } from "../social-tabs";
 import { RecoveryHint } from "../recovery-hint";
 import { StatusTracker } from "../status-track";
-import { BAR_SLOTS, SkillTracker, aimMode, blockedToast, slotView } from "../skill-bar";
+import {
+  BAR_SLOTS,
+  SkillTracker,
+  aimMode,
+  blockedToast,
+  elementColor,
+  slotView,
+} from "../skill-bar";
+import { skillIconSvg } from "../skill-icon";
 import { SkillBarDom } from "../skill-bar-dom";
 import { StatusBadgesDom, badgeViews } from "../status-badges";
 import { craftBuffNames, travelConfirmText, useSuccessText } from "../craft-buff";
@@ -467,7 +489,14 @@ import {
 import { towerFallenDeathText } from "../tower";
 import { MOCK_SESSION_ID } from "../mock-map";
 import { respawnDeathText } from "../death-text";
-import { dropSourceIn, hopLabel, nextHop, questGoal, type NavHop } from "../quest-nav";
+import {
+  dropSourceIn,
+  hopLabel,
+  navLabelText,
+  nextHop,
+  questGoal,
+  type NavHop,
+} from "../quest-nav";
 import { npcMarkerStyle, type NpcMarkerKind } from "../npc-marker";
 import { clientCanChallenge } from "../duel";
 import { replayEarlyMessages } from "../early-messages";
@@ -518,6 +547,7 @@ import {
   cameraView,
   canvasPixelSize,
   drawDiamond,
+  drawTargetMark,
   drawDot,
   drawHaloText,
   drawMapBase,
@@ -549,6 +579,7 @@ import { FLY_LIFT_PX, FlightClient, predictStep } from "../flight-client";
 import { absorbJump, decayCorr } from "../move-smooth";
 import { IME_HINT_TEXT, ImeSniffer } from "../ime-hint";
 import { isTypingElement, isReducedMotion } from "../a11y";
+import { describeStep } from "../ui-quest-tracker";
 import { perfFrameMs, perfPercentile } from "../perf-frame";
 import {
   markMonAttack,
@@ -557,6 +588,7 @@ import {
   monAnimMs,
   monAnimState,
   newMonAnimClock,
+  quayTrai,
   type MonAnimClock,
   type MonAnimState,
 } from "../gfx/anim/mon-anim";
@@ -592,11 +624,15 @@ import {
 } from "../gfx/anim/tween";
 import {
   PLAYER_DIE_FRAMES,
+  actAngle,
   animReducedMotion,
+  deadAlpha,
   markPlayerHurt,
   newPlayerAnimClock,
   playerAnimKey,
+  playerAnimMs,
   playerAnimState,
+  type PlayerAct,
   type PlayerAnimClock,
   type PlayerAnimState,
 } from "../gfx/anim/player-anim";
@@ -659,6 +695,10 @@ interface Entity {
   ty: number;
   lastLabel?: string;
   slashUntil?: number;
+  /** Đòn đánh / niệm gần nhất: hướng và mốc hết động tác của thân. */
+  act?: PlayerAct;
+  /** Trạng thái hình ghép đang phát (nối bước chân khi đổi hướng). */
+  avatarState?: AvatarState;
   /** Hoạt ảnh yêu thú (M5.2 #328): loại quái, cờ thời gian đánh / bị đánh, trạng thái đang phát. */
   monKind?: string;
   monAnim?: MonAnimClock;
@@ -678,6 +718,8 @@ interface Entity {
   /** Bóng đốm dưới chân (hiện theo `blobShadows` của hồ sơ chất lượng) và trạng thái đã áp dụng. */
   shadow?: Phaser.GameObjects.Image;
   shadowOn?: boolean;
+  /** Viền tối của quái cùng màu nền (#3919); chỉ loài trong `QUAI_CHIM_NEN` có. */
+  vien?: VienQuai;
   /** Tween nhẹ (M5.2 #328 2b đợt 3): vị trí dọc gốc của sprite, lệch pha nhịp nảy riêng, đang áp tween (để trả về trung tính đúng một lần). */
   spriteBaseY?: number;
   /** Độ nhấc khi ngự kiếm (px, âm là lên): chỉ khi hình KHÔNG tự có độ cao (bản dựng sẵn, giảm chuyển động, tờ bay chưa tải xong). */
@@ -732,7 +774,7 @@ interface SwordFxItem {
 
 interface LootEntity {
   root: Phaser.GameObjects.Container;
-  /** Vòng màu độ hiếm: chỉ còn dùng khi chưa có tờ quầng. */
+  /** Vòng màu độ hiếm: khi chưa có tờ quầng, và cho đồ từ lam trở lên ở bậc Thấp (bậc này không nạp quầng). */
   ring: Phaser.GameObjects.Arc;
   /** Quầng nhiều khung theo độ hiếm (VT-10..14); có nó thì `ring` ẩn. */
   halo?: Phaser.GameObjects.Sprite;
@@ -740,6 +782,8 @@ interface LootEntity {
   label: Phaser.GameObjects.Text;
   itemId: string;
   qty: number;
+  /** Độ hiếm 0..4. */
+  bac: number;
   /** Mốc lấp lánh kế tiếp (ms, đồng hồ cảnh) cho đồ từ lam trở lên (M5.2 #329). */
   nextGlintAt?: number;
   /** Độ sâu đã tính cho chỗ (`zx`, `zy`) với bộ vật che `zOf` (`LootDepth`): cây đứng yên nên không tính lại mỗi khung. */
@@ -896,13 +940,13 @@ export class WorldScene extends Phaser.Scene {
   private targetBtnIdle?: boolean;
   private nextSword = 0;
   private nearestLootId: string | null = null;
+  /** Có đồ mới, mất hay đổi số lượng: chọn lại tên nào được hiện. */
+  private lootDirty = false;
   private closestNpcId: string | null = null;
   public lastCombatAt = 0;
   private prevHp = 0;
   /** Đòn gần nhất của chính mình (suy "đòn trúng này của mình" cho hiệu ứng; xem gfx/fx/combat-fx.ts). */
   private lastAttack: MyAttack | null = null;
-  /** Hàng chữ bay theo mục tiêu: dồn đòn không đè chữ lên nhau (gfx/fx/combat-fx.ts). */
-  private floatLanes = new FloatLanes();
 
   /** Đánh dấu người chơi vừa tham gia giao tranh (tấn công hoặc bị tấn công) */
   public recordCombat() {
@@ -1351,6 +1395,7 @@ export class WorldScene extends Phaser.Scene {
       tier: () => getQuality().tier,
       reduced: () => getQuality().reducedMotion,
       alive: (key) => this.textures.exists(key),
+      vien: (skill) => mauVienChieu(skill, this.map.def.id),
     });
     this.ctTex = new CtTextures({
       io: createHuTextureIo(browserHuIoDeps(this.textures, (key) => this.ctLayer?.dropKey(key))),
@@ -1464,6 +1509,13 @@ export class WorldScene extends Phaser.Scene {
       onSkillSlot: (slot, skillId) =>
         !this.isReconnecting && this.room.send(SKILL_MSG.slot, slotMessage(slot, skillId)),
       onSkillsOpen: () => this.refreshSkillsPanel(),
+      // Túi đồ kiểu mới: khoá / mở khoá một loại món (`invLock`); máy chủ kiểm id + trần + giới hạn tần suất rồi trả `inv` kèm cả danh sách khoá
+      onInvLock: (itemId, locked) =>
+        !this.isReconnecting && this.room.send(INV_LOCK_MSG, { itemId, locked }),
+      isFighting: () => this.isFighting(),
+      inCombat: () => this.isInCombat(),
+      // Bảng Công pháp kiểu mới (`?menu=moi`, #3879): khung xem trước chiêu. `import()` PHẢI nằm ở đây (đầu `xem-truoc-chieu.ts` giải thích), chunk chỉ nạp lúc người chơi chọn xem một chiêu
+      onSkillPreview: (host, skillId, level) => this.mountSkillPreview(host, skillId, level),
       onDialogAction: (action) => {
         if (this.isReconnecting) return;
         if (action.kind === "accept") {
@@ -1480,9 +1532,8 @@ export class WorldScene extends Phaser.Scene {
           }
         }
       },
-      onTrackQuest: () => {
-        // Tracker được cập nhật tự động trong update()
-      },
+      onTrackQuest: (id) => this.showQuestNav(id),
+      drawQuestAim: (canvas, art) => this.drawQuestAim(canvas, art),
       onPartyLeave: () => !this.isReconnecting && this.room.send("partyLeave"),
       onPartyKick: (name) => !this.isReconnecting && this.room.send("partyKick", { name }),
       onPartyInvite: (name) => !this.isReconnecting && this.room.send("partyInvite", { name }),
@@ -1532,6 +1583,8 @@ export class WorldScene extends Phaser.Scene {
       onLookSalon: (msg) => !this.isReconnecting && this.room.send(LOOK_MSG.salon, msg),
       // Hộp thoại cửa hàng phục sức (#2658 d): máy chủ kiểm tầm NPC + vai `shop` + mục bán + ví (trừ ví -> lưu -> cấp kho), rồi gửi toast + `wardrobe` + ví mới
       onLookBuy: (msg) => !this.isReconnecting && this.room.send(LOOK_MSG.buy, msg),
+      // vị trí ĐOÁN TRƯỚC (cùng cái cảnh dùng để vẽ); máy chủ vẫn kiểm tầm NPC bằng vị trí THẬT của nó
+      getMyPos: () => ({ x: this.predX, y: this.predY, mapId: this.map.def.id }),
       getMyAppearance: () => {
         const me = this.me();
         return me
@@ -2732,8 +2785,14 @@ export class WorldScene extends Phaser.Scene {
         .image(x + dx, y + dy, key, frame)
         .setOrigin(spriteOriginX(sp.originX, p.flip), sp.originY)
         .setScale((TILE / VISUAL_TILE) * sp.scale)
-        .setFlipX(p.flip)
-        .setDepth(flat ? -7.9 : y + dy);
+        .setFlipX(p.flip);
+      const left = im.x - im.displayWidth * im.originX;
+      const top = im.y - im.displayHeight * im.originY;
+      im.setDepth(
+        flat
+          ? -7.9
+          : depthByPortal({ left, right: left + im.displayWidth, top, y: im.y }, this.map.portals),
+      );
       out.push(im);
       if (sp.tint !== undefined) im.setTint(sp.tint);
     };
@@ -3087,6 +3146,31 @@ export class WorldScene extends Phaser.Scene {
   private hudSize = "";
   private hudKey = "";
 
+  /** Hộp trên màn (CSS px) của mục tiêu đang nhắm, trùm đang thấy và vật phẩm sắp nhặt: bảng HUD nằm trên chúng sẽ mờ đi (mục 149.4). */
+  private aimedBoxes(): HudBox[] {
+    const cam = this.cameras.main;
+    const view = cam.worldView;
+    const out: HudBox[] = [];
+    const add = (x: number, y: number, r: number, up: number) => {
+      const at = (wx: number, wy: number) =>
+        toCssPoint((wx - view.x) * cam.zoom, (wy - view.y) * cam.zoom, this.scale.displayScale);
+      const a = at(x - r, y - up);
+      const b = at(x + r, y + r);
+      out.push({ left: a.x, top: a.y, right: b.x, bottom: b.y });
+    };
+    const aimed = this.lockedTargetId ? this.targetEntity(this.lockedTargetId) : undefined;
+    const addEntity = (e: Entity) => {
+      const r = MONSTER_BY_ID[e.monKind ?? ""]?.radius ?? 16;
+      add(e.root.x, e.root.y, r, Math.max(r, e.headR ?? 0));
+    };
+    if (aimed) addEntity(aimed);
+    for (const e of this.monsters.values())
+      if (e !== aimed && e.root.visible && MONSTER_BY_ID[e.monKind ?? ""]?.boss) addEntity(e);
+    const loot = this.nearestLootId ? this.loots.get(this.nearestLootId) : undefined;
+    if (loot) add(loot.root.x, loot.root.y, 12, 16);
+    return out;
+  }
+
   /** Đo hộp HUD 4 lần/giây (mở / thu bảng, hiện nút), rồi trượt lề về đích để camera không giật. */
   private stepHudPad(now: number, deltaMs: number): void {
     if (typeof document === "undefined") return;
@@ -3099,6 +3183,7 @@ export class WorldScene extends Phaser.Scene {
         this.hudKey = key;
         this.hudGoal = hudInsets(d.cssW, d.cssH, boxes);
       }
+      dimPanelsOver(document, this.aimedBoxes());
     }
     const k = this.hudSnap ? 1 : 1 - Math.exp(-8 * (deltaMs / 1000));
     this.hudSnap = false;
@@ -3389,6 +3474,7 @@ export class WorldScene extends Phaser.Scene {
     bind("sk-med", () => this.toggleMeditate());
     bind("sk-fly", () => this.toggleFly());
     bind("sk-break", () => this.requestBreakthrough(document.getElementById("sk-break")));
+    for (const n of BAR_SLOTS) this.setupSlotHold(n);
     for (const n of [2, 3, 4, 5] as const)
       bind(`sk-slot${n}`, () => this.runAction(`skill.slot${n}`));
 
@@ -3645,6 +3731,8 @@ export class WorldScene extends Phaser.Scene {
    * Bảng nút GM (mục 141, #3707): mã nằm ở chunk nạp THEO NHU CẦU (`gm-panel-ui`, khai ở `static.lazyOnDemand`): người thường KHÔNG BAO GIỜ tải nó; chỉ nạp khi máy chủ gửi `gmState` đầu tiên.
    * Lệnh đi qua `sendAmbush` (không gửi khi đang nối lại). `gmLatest` giữ tin mới nhất nhận trước khi chunk về để áp lại ngay khi bảng dựng xong.
    */
+  /** Hộp "Gắn vào ô nào" đang mở hoặc đang đợi đánh xong */
+  private askingSlot = false;
   private gmPanel?: InstanceType<(typeof import("../gm-panel-ui"))["GmPanel"]>;
   private gmLoading = false;
   private gmClosed = false;
@@ -4058,8 +4146,7 @@ export class WorldScene extends Phaser.Scene {
     this.lastAttack = { at: this.time.now, range: SKILLS.slash.range };
     const a = angle ?? this.pickAim("basic", SKILLS.slash.range + 60);
     this.facing = a;
-    const myEntity = this.players.get(this.sid);
-    if (myEntity) myEntity.slashUntil = this.time.now + SLASH_MS;
+    this.markAttack(this.players.get(this.sid), a);
     this.room.send("attack", { angle: a });
     sound.slash();
     this.fxSlash(this.predX, this.predY, a, this.weaponColorFor(me, 0xffffff), 1, true);
@@ -4068,15 +4155,23 @@ export class WorldScene extends Phaser.Scene {
   private sword() {
     if (this.isReconnecting || ui.isLimboOpen()) return;
     const me = this.me();
-    if (!me || me.dead || this.time.now < this.nextSword || this.airBlocked()) return;
-    if (me.mp < SKILLS.sword.mp) return ui.toast({ text: "Linh lực không đủ.", tone: "bad" });
+    if (!me || me.dead) return;
+    if (this.time.now < this.nextSword) {
+      // chỉ cảm ứng: giữ phím K thì lặp liên tục
+      if (getDisplay().touch) refuseButton(document.getElementById("sk-sword"), true);
+      return;
+    }
+    if (this.airBlocked()) return;
+    if (me.mp < SKILLS.sword.mp) {
+      refuseButton(document.getElementById("sk-sword"), getDisplay().touch);
+      return ui.toast({ text: "Linh lực không đủ.", tone: "bad" });
+    }
     this.recordCombat();
     this.nextSword = this.time.now + SKILLS.sword.cooldown;
     this.lastAttack = { at: this.time.now, range: SKILLS.sword.range };
     const a = this.pickAim("basic", SKILLS.sword.range);
     this.facing = a;
-    const myEntity = this.players.get(this.sid);
-    if (myEntity) myEntity.slashUntil = this.time.now + SLASH_MS;
+    this.markAttack(this.players.get(this.sid), a);
     this.room.send("skill", { id: "sword", angle: a });
     sound.sword();
     this.fxSword(
@@ -4697,9 +4792,86 @@ export class WorldScene extends Phaser.Scene {
     this.skills.set(m, performance.now());
     this.nextSkillBarAt = 0; // vẽ lại ngay khung hình sau
     this.refreshSkillsPanel();
+    this.askNewSkill();
+  }
+
+  /** Vừa học chiêu mà hết ô trống: hỏi gắn vào ô nào (#3884). Đang đánh thì đợi đánh xong; học nhiều quyển liền thì hỏi lần lượt. */
+  private askNewSkill() {
+    if (this.askingSlot || !this.skills.hasFresh) return;
+    this.askingSlot = true;
+    const again = () => {
+      this.askingSlot = false;
+      this.askNewSkill();
+    };
+    // `isInCombat`, không phải `isFighting`: khoá mục tiêu đứng yên thì không được đợi mãi
+    if (this.isInCombat()) {
+      window.setTimeout(again, 1000);
+      return;
+    }
+    const me = this.me();
+    const def = this.skills.takeUnslotted();
+    const open = BAR_SLOTS.filter((n) => me && slotOpen(n, me.realm));
+    if (!def || !open.length) {
+      this.askingSlot = false;
+      return;
+    }
+    import("../gan-o").then(
+      (m) =>
+        m.askSlot(
+          def.name,
+          open.map((slot) => {
+            const d = skillOf(this.skills.skillAt(slot));
+            return {
+              slot,
+              name: d?.name ?? "",
+              paint: (icon: HTMLElement) => d && this.paintSkillIcon(icon, d),
+            };
+          }),
+          () => this.isInCombat(),
+          (slot) => {
+            if (slot !== null && !this.isReconnecting)
+              this.room.send(SKILL_MSG.slot, slotMessage(slot as SkillSlot, def.id));
+            again();
+          },
+        ),
+      again, // tải chunk lỗi: bỏ câu hỏi này, người chơi vẫn gắn được ở bảng Công pháp
+    );
+  }
+
+  private paintSkillIcon(icon: HTMLElement, d: SkillDef) {
+    icon.classList.add("skico");
+    icon.innerHTML = skillIconSvg(d);
+    icon.style.setProperty("--si-c", elementColor(d.element));
   }
 
   /** Dựng lại mô hình bảng Công pháp từ sổ chiêu + cảnh giới hiện tại (khi nhận `skills`, khi mở bảng, khi cảnh giới / linh lực tối đa đổi lúc đang mở). */
+  /**
+   * Gắn khung xem trước chiêu: nhân vật ĐANG MẶC ra chiêu vào một con quái, lặp lại. Số bay lên = công của người chơi x hệ số chiêu x hệ số tầng (chưa trừ phòng thủ quái, như số nhảy trong trận khi quái không có giáp);
+   * chiêu không gây sát thương (`mult` = 0) thì không hiện số.
+   */
+  private mountSkillPreview(host: HTMLElement, skillId: string, level: number) {
+    const me = this.me();
+    if (!me) return undefined;
+    const def = skillOf(skillId);
+    const damage = def
+      ? Math.round(statsFor(me.realm, me.tier, me).atk * def.mult * skillDamageMult(level))
+      : 0;
+    return import("../xem-truoc-chieu").then((m) =>
+      m.mountSkillPreview(host, {
+        skillId,
+        // `me.look` là CHUỖI công khai (`encodeLook`); khung cần `Look` đã đưa về giá trị vẽ được, như mọi nơi vẽ người
+        look: {
+          look: displayLook(me.look, me.gender),
+          gender: me.gender,
+          robe: me.robe,
+          weapon: me.weapon,
+        },
+        damage,
+        reducedMotion: getQuality().reducedMotion,
+      }),
+    );
+  }
+
   private refreshSkillsPanel() {
     const me = this.me();
     if (!me) return;
@@ -4783,7 +4955,7 @@ export class WorldScene extends Phaser.Scene {
     if (!v.canCast || !v.def) {
       const text = blockedToast(v);
       if (text) ui.toast({ text, tone: v.kind === "noMp" ? "bad" : "info" });
-      this.shakeSlot(slot);
+      refuseButton(document.getElementById(`sk-slot${slot}`), getDisplay().touch);
       return;
     }
     // bàn phím không chuột: tự khoá quái gần nhất như Kiếm khí (vòng đánh dấu hiện ra)
@@ -4792,21 +4964,45 @@ export class WorldScene extends Phaser.Scene {
     this.facing = angle;
     const msg: CastMsg = { slot, angle };
     this.room.send(SKILL_MSG.cast, msg);
+    noteSkillUsed(v.def.id);
   }
 
-  /** Rung nhẹ ô vừa bấm mà không dùng được (không rung khi người dùng bật giảm chuyển động). */
-  private shakeSlot(slot: SkillSlot) {
-    const el = document.getElementById(`sk-slot${slot}`);
-    if (!el || isReducedMotion() || typeof el.animate !== "function") return;
-    el.animate(
-      [
-        { transform: "translateX(0)" },
-        { transform: "translateX(-3px)" },
-        { transform: "translateX(3px)" },
-        { transform: "translateX(0)" },
-      ],
-      { duration: 160, iterations: 1 },
-    );
+  /** Đang đánh: vừa ra đòn / trúng đòn, hoặc đang khoá mục tiêu. */
+  private isFighting(): boolean {
+    return this.isInCombat() || this.lockedTargetId !== null;
+  }
+
+  /** Chạm ô chiêu = tung; giữ = đổi sang chiêu đã học chưa gắn, dùng gần nhất trước (#3884). Máy chủ quyết việc gắn như ở bảng Công pháp. */
+  private setupSlotHold(slot: SkillSlot) {
+    bindHoldSlot(document.getElementById(`sk-slot${slot}`)!, {
+      fire: () => this.runAction(`skill.slot${slot}`),
+      fireOnPress: () => this.isFighting(),
+      choices: () => {
+        const me = this.me();
+        if (!me || !slotOpen(slot, me.realm)) return [];
+        const worn = this.skills.equipped();
+        const defs = this.skills
+          .learnedList()
+          .map((x) => x.def)
+          .filter((d) => !worn.includes(d) && skillReqMet(d, me.realm, me.tier));
+        const ids = recentFirst(
+          readRecentSkills(),
+          defs.map((d) => d.id),
+        );
+        return ids.map((id) => {
+          const d = defs.find((x) => x.id === id)!;
+          return {
+            id,
+            name: d.name,
+            paint: (icon: HTMLElement) => this.paintSkillIcon(icon, d),
+          };
+        });
+      },
+      pick: (id) => {
+        if (!this.isReconnecting) this.room.send(SKILL_MSG.slot, slotMessage(slot, id));
+      },
+      onEmpty: () => ui.toast({ text: "Chưa có chiêu nào khác để đổi vào ô này.", tone: "info" }),
+    });
   }
 
   private onLimbo(m: LimboMsg) {
@@ -5214,13 +5410,11 @@ export class WorldScene extends Phaser.Scene {
       if (healed > 0) {
         // Hồi máu bằng đan dược...: chữ xanh + ánh sáng (hồi tự nhiên từng số nguyên không qua ngưỡng nên không ồn)
         const n = healNumber(healed);
-        this.fx.play("heal-glow", this.predX, this.predY - 8);
-        this.fx.floatNumber(
-          n.text,
-          this.predX,
-          this.predY - 24 + this.floatLanes.offset("heal", this.time.now),
-          n,
-        );
+        this.fx.play("heal-glow", this.predX, this.predY + 12);
+        this.fx.floatNumber(n.text, this.predX, this.predY + PLAYER_NUMBER_DY, {
+          ...n,
+          key: this.sid,
+        });
       }
       this.prevHp = me.hp;
       ui.hud(me, this.state.online ?? this.state.players.size);
@@ -5728,6 +5922,68 @@ export class WorldScene extends Phaser.Scene {
     return null;
   }
 
+  /** Người chơi chạm "chỉ đường": mũi tên hiện ngay và nảy một nhịp; không có mũi tên thì nói vì sao. Nhân vật không tự đi (mục 152). */
+  private showQuestNav(questId: string | null) {
+    if (!questId) return;
+    this.syncQuestNav();
+    if (this.navArrow.visible) {
+      if (isReducedMotion()) return;
+      this.tweens.killTweensOf(this.navArrow);
+      this.navArrow.setScale(1);
+      this.tweens.add({ targets: this.navArrow, scale: 1.7, duration: 160, yoyo: true, repeat: 1 });
+      return;
+    }
+    const def = questDefAny(questId);
+    const prog = ui.getQuestLog().active.find((a) => a.id === questId);
+    if (!def || !prog) return;
+    const text = this.resolveQuestTarget(questId)
+      ? "Mục tiêu ở ngay gần đây"
+      : describeStep(def, prog, ui.getQuestContext()).text;
+    ui.toast({ text, tone: "info" });
+  }
+
+  /** Mũi tên cách người bao xa: 44 px, gần hơn khi chỗ đó nằm dưới nút / bảng (chỉ bố cục nút điện thoại mới sát người tới vậy). */
+  private navReach(angle: number): number {
+    if (!document.documentElement.classList.contains("hud-cung")) return NAV_REACH[0];
+    const cam = this.cameras.main;
+    const view = cam.worldView;
+    return clearReach(NAV_REACH, (reach) => {
+      const p = toCssPoint(
+        (this.predX + Math.cos(angle) * reach - view.x) * cam.zoom,
+        (this.predY - 8 + Math.sin(angle) * reach - view.y) * cam.zoom,
+        this.scale.displayScale,
+      );
+      return coveredByHud(document, p.x, p.y);
+    });
+  }
+
+  /** Hình mục tiêu cho nhãn Nhiệm vụ, lấy từ texture đang có (không tải thêm). */
+  private drawQuestAim(canvas: HTMLCanvasElement, art: { kind: string; id: string }): boolean {
+    const key =
+      art.kind === "npc"
+        ? npcTextureKey(art.id, (k) => this.textures.exists(k))
+        : `${art.kind}-${art.id}`;
+    const ctx = canvas.getContext("2d");
+    if (!ctx || !this.textures.exists(key)) return false;
+    const f = this.textures.getFrame(key);
+    const k = Math.min(canvas.width / f.cutWidth, canvas.height / f.cutHeight);
+    const w = f.cutWidth * k;
+    const h = f.cutHeight * k;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(
+      f.source.image as CanvasImageSource,
+      f.cutX,
+      f.cutY,
+      f.cutWidth,
+      f.cutHeight,
+      (canvas.width - w) / 2,
+      (canvas.height - h) / 2,
+      w,
+      h,
+    );
+    return true;
+  }
+
   private syncQuestNav() {
     const trackId = ui.getTrackingQuestId();
     if (!trackId) {
@@ -5751,23 +6007,21 @@ export class WorldScene extends Phaser.Scene {
     }
 
     const angle = Math.atan2(dy, dx);
+    const reach = this.navReach(angle);
     this.navArrow.setPosition(
-      this.predX + Math.cos(angle) * 44,
-      this.predY - 8 + Math.sin(angle) * 44,
+      this.predX + Math.cos(angle) * reach,
+      this.predY - 8 + Math.sin(angle) * reach,
     );
     this.navArrow.setRotation(angle);
     this.navArrow.setVisible(true);
-    if (target.hop) {
-      const text = hopLabel(target.hop);
-      if (text !== this.navLabelText) {
-        this.navLabel.setText(text);
-        this.navLabelText = text;
-      }
-      // Dưới mũi tên (phía trên là tên nhân vật, dễ chồng chữ)
-      this.navLabel.setPosition(this.navArrow.x, this.navArrow.y + 16).setVisible(true);
-    } else {
-      this.navLabel.setVisible(false);
+    // nhãn LUÔN có (mục 152.2): khoảng cách, thêm cổng phải qua khi đích ở bản đồ khác
+    const text = navLabelText(target.hop, dist);
+    if (text !== this.navLabelText) {
+      this.navLabel.setText(text);
+      this.navLabelText = text;
     }
+    // Dưới mũi tên (phía trên là tên nhân vật, dễ chồng chữ)
+    this.navLabel.setPosition(this.navArrow.x, this.navArrow.y + 16).setVisible(text !== "");
   }
 
   // ---------------- Bản đồ nhỏ & Bản đồ lớn ----------------
@@ -5951,13 +6205,14 @@ export class WorldScene extends Phaser.Scene {
     const avoid: { x: number; y: number; r: number }[] = [];
     const pins: { x: number; y: number; text: string }[] = [];
     let questTarget: { x: number; y: number } | null = null;
+    // đích Dẫn đường có dấu ở CẢ bản đồ nhỏ lẫn lớn (mục 152.2); ghim + nhãn chỉ ở bản đồ lớn
+    const trackId = ui.getTrackingQuestId();
+    const target = here && trackId ? this.resolveQuestTarget(trackId) : null;
+    if (target) questTarget = target;
     if (big) {
       if (here) avoid.push({ x: this.predX, y: this.predY, r: 10 * u });
       for (const pm of sameMapParty) avoid.push({ x: pm.x, y: pm.y, r: 8 * u });
-      const trackId = ui.getTrackingQuestId();
-      const target = here && trackId ? this.resolveQuestTarget(trackId) : null;
-      if (target) {
-        questTarget = target;
+      if (target && trackId) {
         // ghim đích nhiệm vụ: ở bản đồ KHÁC thì đích là cổng kế tiếp trên đường tới đó ("Qua <cổng>")
         const name = questDefAny(trackId)?.title ?? "Nhiệm vụ";
         pins.push({ x: target.x, y: target.y, text: target.hop ? hopLabel(target.hop) : name });
@@ -6030,6 +6285,16 @@ export class WorldScene extends Phaser.Scene {
         ctx.setLineDash([]);
       }
     }
+    // Dấu đích Dẫn đường (mục 152.2), vẽ SAU cùng để không bị chấm người / quái đè: vòng + vạch ngắm, ở bản đồ nhỏ lẫn lớn
+    if (here && questTarget) {
+      drawTargetMark(
+        ctx,
+        v.ox + questTarget.x * v.scale,
+        v.oy + questTarget.y * v.scale,
+        (big ? 5 : 3.6) * u,
+        u,
+      );
+    }
 
     // Chính mình: mũi tên theo hướng nhìn (chỉ trên bản đồ mình đứng)
     if (here)
@@ -6051,12 +6316,13 @@ export class WorldScene extends Phaser.Scene {
     /** `base`: tốc độ cơ bản của người này (px / giây, `statsFor`); `meditating`: đang đả tọa. Chỉ dùng cho hình ghép. */
     ext?: { base: number; meditating: boolean },
   ) {
+    angle = actAngle(e.act, this.time.now, angle);
     const dir = dirFromAngle(angle);
     // Máy trạng thái thuần (gfx/anim/player-anim.ts): gục > bị đánh > đánh > đi > đứng
     const clock = (e.playerAnim ??= newPlayerAnimClock());
     const state = playerAnimState(clock, this.time.now, {
       dead,
-      slashUntil: e.slashUntil ?? 0,
+      slashUntil: Math.max(e.slashUntil ?? 0, e.act?.until ?? 0),
       moving: isMoving,
     });
     e.playerAnimState = state;
@@ -6112,7 +6378,16 @@ export class WorldScene extends Phaser.Scene {
             }
           }
         }
-        if (e.sprite.anims.currentAnim?.key !== f.anim.key) e.sprite.play(f.anim.key, true);
+        const st = f.state ?? avState;
+        if (e.act?.fresh && (st === "slash" || st.startsWith("cast_"))) {
+          e.act.fresh = false;
+          e.sprite.play(f.anim.key);
+        } else if (e.sprite.anims.currentAnim?.key !== f.anim.key) {
+          const n = this.anims.get(f.anim.key)?.frames.length ?? 0;
+          const startFrame = carryStride(e.avatarState, st, e.sprite.anims.currentFrame?.index, n);
+          e.sprite.play({ key: f.anim.key, startFrame });
+        }
+        e.avatarState = st;
         e.sprite.setFlipX(f.anim.flip);
         // vệt theo ĐÚNG hoạt ảnh thân đang phát (gói thiếu thân niệm chiêu thì thân lùi về `slash`, vệt cũng vậy)
         // dời hình theo khung (`doi`: lao tới, nhảy) TRƯỚC vệt: vệt đặt theo vị trí sprite đã dời nên bám theo thân
@@ -6532,18 +6807,19 @@ export class WorldScene extends Phaser.Scene {
             e.root.setAlpha(fadeAlpha);
             if (fadeAlpha <= 0) e.root.setVisible(false);
           } else {
-            e.root.setAlpha(0.35);
+            e.root.setAlpha(this.corpseAlpha(e));
           }
         } else {
           (e as any).deadSince = 0;
           e.root.setAlpha(1);
         }
       }
-      e.root.setDepth(e.root.y);
+      // đang ngự kiếm thì bay TRÊN cây và nhà (#3969); đi bộ theo `y` như thường
+      e.root.setDepth(this.monsterDepth(e, e.flying === true, false));
       this.syncLifeMoment(e, id, Boolean(p.dead), Boolean(p.duel));
       const veil = isMe ? this.playerMoments?.veil(e.root) : undefined;
       if (isMe) {
-        e.root.setAlpha(veil?.body ? 0 : p.dead ? 0.35 : 1);
+        e.root.setAlpha(veil?.body ? 0 : p.dead ? this.corpseAlpha(e) : 1);
         // Dấu hiệu trạng thái của chính mình (TR, cả có lợi): máy chủ chỉ gửi danh sách cho chủ (`StatusMsg`), người khác không có `fx` công khai nên chỉ mình thấy hình.
         // Không dính gì thì `sync(..., 0)` chỉ tra một WeakMap (không cấp phát); huy hiệu DOM của mình vẫn là kênh chính, hình chỉ là dấu thêm trên thân.
         let mask = 0;
@@ -6566,7 +6842,9 @@ export class WorldScene extends Phaser.Scene {
         if (nextAt !== null) {
           e.nextMoteAt = nextAt;
           if (this.inView(e.root.x, e.root.y, 32))
-            this.fx.play("meditate-mote", e.root.x, e.root.y - 6, { priority: motePriority(isMe) });
+            this.fx.play("meditate-mote", e.root.x, e.root.y + 10, {
+              priority: motePriority(isMe),
+            });
         }
       }
       if (e.talismanRing) {
@@ -6631,9 +6909,9 @@ export class WorldScene extends Phaser.Scene {
       if (laNguonBaoDon(e.tx, e.ty, m.x, m.y)) e.warnUntil = Math.max(e.warnUntil ?? 0, until);
   }
 
-  /** Xếp lớp theo `y`; trùm và quái đang gồng đòn thì nâng lên trên cây che nó (#2938, `LootDepth.unit`). */
-  private monsterDepth(e: Entity, boss: boolean): number {
-    const seeThrough = boss || (e.warnUntil !== undefined && this.time.now < e.warnUntil);
+  /** Xếp lớp theo `y`; trùm, quái đang gồng đòn (#2938) và con đang bị nhắm (#3919) thì nâng lên trên cây, nhà che nó (`LootDepth.unit`). Người đang ngự kiếm cũng đi đường này (`boss`). */
+  private monsterDepth(e: Entity, boss: boolean, locked: boolean): number {
+    const seeThrough = boss || locked || (e.warnUntil !== undefined && this.time.now < e.warnUntil);
     if (!seeThrough || !this.lootDepth) return e.root.y;
     // hình quái phủ phía trên chân như ở `stepOcclusion`: sprite đặt ở y = -12 so với gốc
     return this.lootDepth.unit(
@@ -6642,6 +6920,23 @@ export class WorldScene extends Phaser.Scene {
       e.sprite.displayWidth / 2,
       12 + e.sprite.displayHeight / 2,
     );
+  }
+
+  /** Quái `e` vừa được nâng lên trên vật che: nhân vật của mình đứng trước nó thì nâng theo (#3919). Gọi sau `syncPlayers`, nơi đặt lại độ sâu mỗi khung. */
+  private keepMeInFront(e: Entity): void {
+    const q = e.root;
+    if (q.depth <= q.y) return;
+    const me = this.players.get(this.sid)?.root;
+    if (!me) return;
+    const z = nguoiTruocQuai(
+      me.depth,
+      me.x,
+      me.y,
+      { x: q.x, y: q.y, z: q.depth },
+      e.sprite.displayWidth / 2,
+      e.sprite.displayHeight / 2,
+    );
+    if (z !== me.depth) me.setDepth(z);
   }
 
   private syncMonsters(k: number) {
@@ -6675,6 +6970,7 @@ export class WorldScene extends Phaser.Scene {
         const motionPack = MOTION.packOfKind(m.kind);
         if (motionPack) this.wantMotionPack(motionPack); // loài có gói chuyển động ở bản đồ khác (vd trùm thế giới): xin gói
         this.attachMotion(e, id);
+        if (QUAI_CHIM_NEN.has(m.kind)) e.vien = new VienQuai(this, e.root, e.sprite, m.kind);
         if (def.boss) {
           e.label = this.add
             .text(0, -(e.headR ?? def.radius) - 22, def.name, {
@@ -6723,8 +7019,10 @@ export class WorldScene extends Phaser.Scene {
         pose,
       );
       this.syncShadow(e);
-      e.root.setDepth(this.monsterDepth(e, !!def.boss));
-      e.sprite.setFlipX(Math.cos(m.angle) < 0);
+      e.root.setDepth(this.monsterDepth(e, !!def.boss, this.lockedTargetId === id));
+      this.keepMeInFront(e);
+      e.sprite.setFlipX(quayTrai(m.angle, e.sprite.flipX));
+      e.vien?.sync(!!e.shadowOn); // sau mọi thay đổi của sprite; bậc Thấp tắt cùng bóng
       if (e.eliteAura) {
         // Nhịp chung của cảnh (không tween riêng từng con); giảm chuyển động thì đứng yên
         const pulse = eliteAuraPulse(this.auraWave, animReducedMotion());
@@ -6750,12 +7048,16 @@ export class WorldScene extends Phaser.Scene {
     for (const [id, e] of this.monsters) {
       if (seen.has(id)) continue;
       this.trLayer.release(e.root); // hình trạng thái của quái này: huỷ + trả sổ (không để sót bản ghi khi `root` bị huỷ)
+      e.vien?.sync(false); // gục: hình đổ rồi tan, không kéo theo viền
       this.stepTween(e, false, false, true, -1, -1); // gục: trả sprite về tỉ lệ gốc (nhát chí mạng đang nén dở thì không kẹt tỉ lệ lệch)
       if (e.bossGlow) {
         e.bossGlow = 0;
         this.resetMonTint(e); // trùm gục giữa lúc vận chiêu: không giữ ánh đỏ cam lên hình đổ (quái mượn hình thì về màu nhuộm riêng)
       }
       if (e.root.visible) {
+        // gục: thanh máu và tên trùm ẩn ngay, không treo lơ lửng trên xác (#3970)
+        e.bar.setVisible(false);
+        e.label?.setVisible(false);
         // Quái biến khỏi state khi đang hiện trong màn hình = gục: tan thành điểm sáng (ngoài camera thì root ẩn, không vào đây)
         // Chỉ khi còn gần mình: quái rời vùng nhìn của server (xa hơn 1100 px) cũng biến khỏi state nhưng KHÔNG gục
         if (isMonsterDeath(Math.hypot(e.root.x - this.predX, e.root.y - this.predY))) {
@@ -6772,11 +7074,10 @@ export class WorldScene extends Phaser.Scene {
         }
         const dieKey = e.monKind ? monAnimKey(e.monKind, "die") : "";
         if (e.motion?.has("die") && !animReducedMotion()) {
-          // quái nhiều khung: chơi chuỗi chết của chính loài (theo giờ, giữ khung cuối) rồi mờ dần; thanh máu ẩn ngay
+          // quái nhiều khung: chơi chuỗi chết của chính loài (theo giờ, giữ khung cuối) rồi mờ dần
           const m = e.motion;
           const dieMs = m.dieMs();
           m.markDie(this.time.now);
-          e.bar.setVisible(false);
           const draw = () => this.updateMotionFrame(e, this.time.now, e.root.x, e.root.y);
           draw();
           this.trackDying(e, [
@@ -6790,10 +7091,9 @@ export class WorldScene extends Phaser.Scene {
             }),
           ]);
         } else if (dieKey && e.monAnim && !animReducedMotion() && this.anims.exists(dieKey)) {
-          // Gục: 4 khung (đổ bẹp, tan thành điểm sáng) rồi mờ dần; thanh máu ẩn ngay
+          // Gục: 4 khung (đổ bẹp, tan thành điểm sáng) rồi mờ dần
           e.monAnim.dying = true;
           e.monAnimState = "die";
-          e.bar.setVisible(false);
           e.sprite.play(dieKey, true);
           this.trackDying(e, [
             this.tweens.add({
@@ -6896,7 +7196,7 @@ export class WorldScene extends Phaser.Scene {
           })
           .setOrigin(0.5);
         root.add([ring, icon, label]);
-        le = { root, ring, icon, label, itemId: l.itemId, qty: 0 };
+        le = { root, ring, icon, label, itemId: l.itemId, qty: 0, bac: def?.rarity ?? 0 };
         this.loots.set(id, le);
         if (this.time.now >= this.lootFxFrom && this.inView(l.x, l.y, 48)) {
           // Đồ xuất hiện: hạt màu theo độ hiếm (gfx/fx/world-fx.ts)
@@ -6928,16 +7228,13 @@ export class WorldScene extends Phaser.Scene {
         le.zx = l.x;
         le.zy = l.y;
         le.zOf = this.lootDepth;
-        le.z = this.lootDepth?.at(l.x, l.y) ?? l.y - 2;
+        // chồng nhau thì món hiếm hơn nằm trên
+        le.z = (this.lootDepth?.at(l.x, l.y) ?? l.y - 2) + 2 * le.bac;
       }
       le.root.setDepth(le.z);
       if (!le.halo && !lowFx) this.addLootHalo(le);
       le.halo?.setVisible(!lowFx);
-      le.ring.setVisible(!lowFx && !le.halo);
-      if (le.ring.visible) {
-        const s = 1 + 0.3 * this.lootWave;
-        le.ring.setScale(s, s).setAlpha(0.18 + 0.17 * this.lootWave);
-      }
+      le.ring.setVisible(lowFx ? le.bac > 1 : !le.halo);
       le.icon.y = -3 - 3 * this.lootWave;
       if (!lowFx && def && lootGlints(def.rarity)) {
         const due = nextDueAt(
@@ -6958,6 +7255,7 @@ export class WorldScene extends Phaser.Scene {
         le.qty = l.qty;
         const name = def?.name ?? l.itemId;
         le.label.setText(l.qty > 1 ? `${name} ×${l.qty}` : name);
+        this.lootDirty = true;
       }
       // Đồ của người khác (trong 30 giây đầu) hiện mờ đi; đồ của mình hoặc đồng đội hiện rõ
       le.root.setAlpha(canPickup ? 1 : 0.35);
@@ -6976,8 +7274,13 @@ export class WorldScene extends Phaser.Scene {
       }
       le.root.destroy();
       this.loots.delete(id);
+      this.lootDirty = true;
     }
 
+    if (this.lootDirty || bestId !== this.nearestLootId) {
+      this.lootDirty = false;
+      chonNhan(this.loots.values(), bestId ? this.loots.get(bestId) : undefined);
+    }
     this.nearestLootId = bestId;
     ui.pickupPrompt(bestLabel);
   }
@@ -7072,11 +7375,16 @@ export class WorldScene extends Phaser.Scene {
     e.sprite.y += e.flyLift ?? 0;
   }
 
+  /** Độ đục của người đang gục (mình và người khác), theo mốc `deadSince`. */
+  private corpseAlpha(e: Entity): number {
+    return deadAlpha(this.time.now - ((e as any).deadSince || this.time.now), animReducedMotion());
+  }
+
   /** Đã bao lâu kể từ lúc người chơi bắt đầu bị đánh (tween), -1 nếu không (mốc 0 = chưa từng, không tính từ đầu cảnh). */
   private playerHurtSince(e: Entity): number {
     const c = e.playerAnim;
-    return c && c.hurtFrom > 0
-      ? sinceStart(this.time.now, c.hurtFrom + HURT_PULSE_MS, HURT_PULSE_MS)
+    return c && c.pulseFrom > 0
+      ? sinceStart(this.time.now, c.pulseFrom + HURT_PULSE_MS, HURT_PULSE_MS)
       : -1;
   }
 
@@ -7358,7 +7666,11 @@ export class WorldScene extends Phaser.Scene {
           markPlayerHurt(
             (pe.playerAnim ??= newPlayerAnimClock()),
             this.time.now,
-            pe.slashUntil ?? 0,
+            Math.max(pe.slashUntil ?? 0, pe.act?.until ?? 0),
+            // đang niệm thì chỉ co giãn: tư thế giật lùi chen vào sẽ làm động tác niệm chạy lại từ đầu
+            pe.cast && this.time.now < pe.cast.until
+              ? 0
+              : this.bodyMs(pe, "hurt", playerAnimMs("hurt")),
           );
       } else {
         const mon = this.monsters.get(m.target);
@@ -7388,15 +7700,13 @@ export class WorldScene extends Phaser.Scene {
     if ((m.kind === "slash" || m.kind === "sword") && m.by === this.sid) return; // đã vẽ ngay khi bấm
     switch (m.kind) {
       case "slash": {
-        const other = this.players.get(m.by);
-        if (other) other.slashUntil = this.time.now + SLASH_MS;
+        this.markAttack(this.players.get(m.by), m.angle);
         if (!this.inView(m.x, m.y, 110)) return;
         const attacker = this.state?.players?.get(m.by);
         return this.fxSlash(m.x, m.y, m.angle, this.weaponColorFor(attacker, 0xdfe8f0));
       }
       case "sword": {
-        const other = this.players.get(m.by);
-        if (other) other.slashUntil = this.time.now + SLASH_MS;
+        this.markAttack(this.players.get(m.by), m.angle);
         if (!this.inView(m.x, m.y, m.range + 96)) return;
         const attacker = this.state?.players?.get(m.by);
         return this.fxSword(m.x, m.y, m.angle, m.range, this.weaponColorFor(attacker, 0xffffff));
@@ -7656,7 +7966,26 @@ export class WorldScene extends Phaser.Scene {
     this.activeSlashes.push({ g, start: this.time.now });
   }
 
-  /** Phát các điểm hạt của một kế hoạch (có trễ thì hẹn giờ theo đồng hồ cảnh; đóng cảnh thì tự huỷ). */
+  /** Thời lượng MỘT lượt của động tác `st` ở hình ghép (gói bản 2 có số khung và nhịp riêng, gói bản 1 theo `AVATAR_ANIMS`); không có hình ghép thì `old`. */
+  private bodyMs(e: Entity, st: AvatarState, old: number): number {
+    if (!this.avatar || !e.avatarLook) return old;
+    const a = avatarAnimOf(st);
+    const ms = this.avatar?.animMs(e.avatarLook, st);
+    return ms ?? (a ? Math.round((a.frames * 1000) / a.fps) : old);
+  }
+
+  /** Người `e` vừa đánh (hoặc niệm `def`) về hướng `angle`: thân quay theo đòn và chạy đủ một lượt, đòn mới thay động tác của đòn trước. */
+  private markAttack(e: Entity | undefined, angle: number, def?: SkillDef) {
+    if (!e) return;
+    const now = this.time.now;
+    e.slashUntil = now + SLASH_MS;
+    e.cast = undefined;
+    if (def) this.markCast(e, def);
+    const cast = e.cast as CastInfo | undefined;
+    const until = cast?.until ?? now + this.bodyMs(e, "slash", SLASH_MS);
+    e.act = { angle, until, fresh: true };
+  }
+
   /**
    * Đánh dấu người `e` vừa niệm chiêu `def` để đường hình ghép (cờ `?avatar=lop`) vẽ tư thế `cast_<tư thế>` đủ một hoạt ảnh (nhịp của gói hình, `AvatarSystem.animMs`; gói bản 1 theo `AVATAR_ANIMS`) và nhuộm vệt theo hệ
    * (#2365 PR 4). Cờ tắt thì KHÔNG làm gì (không đổi trạng thái thực thể): đường bản dựng sẵn vẫn chỉ dùng `slashUntil`.
@@ -7664,14 +7993,7 @@ export class WorldScene extends Phaser.Scene {
   private markCast(e: Entity | undefined, def: SkillDef) {
     if (!this.avatar || !e) return;
     const pose = castPoseOf(def);
-    const st = castStateOf(pose);
-    const a = avatarAnimOf(st);
-    // gói bản 2 có số khung và nhịp riêng: giữ tư thế đủ một lượt của gói, không cắt giữa đòn
-    const ms = e.avatarLook ? this.avatar?.animMs(e.avatarLook, st) : null;
-    e.cast = {
-      pose,
-      until: this.time.now + (ms ?? (a ? Math.round((a.frames * 1000) / a.fps) : SLASH_MS)),
-    };
+    e.cast = { pose, until: this.time.now + this.bodyMs(e, castStateOf(pose), SLASH_MS) };
     e.castElement = def.element;
   }
 
@@ -7692,13 +8014,8 @@ export class WorldScene extends Phaser.Scene {
     if (mine) {
       // đòn của mình: số sát thương trúng quái trong tầm được tô như đòn của mình (như chém / kiếm khí)
       this.lastAttack = { at: this.time.now, range };
-      const me = this.players.get(this.sid);
-      if (me) me.slashUntil = this.time.now + SLASH_MS;
-    } else {
-      const other = this.players.get(by);
-      if (other) other.slashUntil = this.time.now + SLASH_MS;
     }
-    this.markCast(this.players.get(by), def);
+    this.markAttack(this.players.get(by), angle, def);
     // Tiếng chiêu (#508 (a), tổng hợp bằng mã): của mình luôn nghe; của người khác chỉ khi trong tầm nhìn (nhỏ hơn)
     if (mine || this.inView(x, y, range + 96)) sound.cast(def, mine, this.hearing(x, y));
     if (!this.inView(x, y, range + 96)) return;
@@ -7782,6 +8099,7 @@ export class WorldScene extends Phaser.Scene {
     if (def) this.castVisuals(def, plan.by, x, y, plan.angle, plan.range, plan.lv);
   }
 
+  /** Phát các điểm hạt của một kế hoạch (có trễ thì hẹn giờ theo đồng hồ cảnh; đóng cảnh thì tự huỷ). */
   private playFxPoints(points: FxPoint[]) {
     for (const p of points) {
       const play = () =>
@@ -7887,8 +8205,8 @@ export class WorldScene extends Phaser.Scene {
     this.fx.floatNumber(
       n.text,
       m.x + Phaser.Math.Between(-8, 8),
-      m.y + this.floatLanes.offset(m.target, this.time.now),
-      n,
+      m.toPlayer ? m.y + 20 + PLAYER_NUMBER_DY : m.y, // máy chủ gửi y cao hơn chân người chơi 20 px
+      { ...n, key: m.target },
     );
   }
 
@@ -7900,6 +8218,10 @@ export class WorldScene extends Phaser.Scene {
         ? this.state?.players?.get(m.target)
         : this.state?.monsters?.get(m.target);
     const maxHp = target?.maxHp ?? 0;
+    const mine =
+      !targetIsMe &&
+      !m.toPlayer &&
+      isMyHit(this.lastAttack, this.time.now, { x: this.predX, y: this.predY }, m);
     return {
       amount: m.amount,
       crit: Boolean(m.crit),
@@ -7910,10 +8232,9 @@ export class WorldScene extends Phaser.Scene {
       kind: m.toPlayer ? undefined : (target as { kind?: string } | undefined)?.kind,
       // Trùm đang có giáp: số bay xanh nhạt, nhỏ hơn (người đánh biết sát thương đang bị giảm)
       armored: !m.toPlayer && this.bossFx.armorOf(m.target, this.time.now) !== null,
-      mine:
-        !targetIsMe &&
-        !m.toPlayer &&
-        isMyHit(this.lastAttack, this.time.now, { x: this.predX, y: this.predY }, m),
+      mine,
+      // `mine` là suy đoán (độc, vùng chiêu của mình tới trễ thì trượt): không thấy ai khác thì chắc chắn là của mình
+      others: !mine && !m.toPlayer && this.players.size > 1,
     };
   }
 }

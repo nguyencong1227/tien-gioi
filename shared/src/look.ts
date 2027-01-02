@@ -128,7 +128,7 @@ function firstStartCode(slot: CosmeticSlot, gender: Gender, table: readonly Cosm
 
 /**
  * Bộ ngoại hình khởi đầu của giới: da / mắt / tóc màu đầu bảng, mặt và tóc là mục khởi đầu có mã nhỏ nhất, ngoại trang trống (theo trang bị).
- * Hồ sơ cũ (không có `look`) và client cũ dùng bộ này: không ai bị đổi hình bất ngờ.
+ * Hồ sơ cũ (không có `look`) và client cũ dùng bộ này: không ai bị đổi hình bất ngờ. Nhân vật TẠO MỚI dùng `newLook`.
  */
 export function defaultLook(
   gender: Gender = DEFAULT_GENDER,
@@ -138,6 +138,35 @@ export function defaultLook(
   for (const k of LOOK_KEYS) l[k] = 0;
   l.face = firstStartCode("face", gender, table);
   l.hair = firstStartCode("hair", gender, table);
+  return l;
+}
+
+/** Mặt / tóc riêng của nhân vật tạo mới, đè lên `defaultLook` (hai giới ở `defaultLook` trùng mặt 1 + tóc 1 nên gần như một hình, #3985). */
+const NEW_LOOK_CODES: Readonly<Record<Gender, Partial<Record<"face" | "hair", number>>>> = {
+  nam: {},
+  nu: { face: 4, hair: 11 },
+};
+
+/**
+ * Bộ ngoại hình mặc định CHỈ cho nhân vật TẠO MỚI. Không dùng ở chỗ nạp hồ sơ, đọc chuỗi hay vẽ người khác: những chỗ đó giữ `defaultLook`, nếu không nhân vật cũ bị đổi hình.
+ * Mã không còn là mục khởi đầu dùng được cho giới (gỡ khỏi bảng, đổi nguồn) thì ô đó về `defaultLook`.
+ */
+export function newLook(
+  gender: Gender = DEFAULT_GENDER,
+  table: readonly CosmeticDef[] = COSMETICS,
+): Look {
+  const l = defaultLook(gender, table);
+  for (const k of ["face", "hair"] as const) {
+    const code = NEW_LOOK_CODES[gender][k];
+    const def = code === undefined ? undefined : cosmeticAt(k, code, table);
+    if (
+      def &&
+      def.retired !== true &&
+      def.source.kind === "start" &&
+      cosmeticFitsGender(def, gender)
+    )
+      l[k] = def.code;
+  }
   return l;
 }
 

@@ -43,6 +43,7 @@
     <link rel="stylesheet" href="/src/sheet.css" />
     <link rel="stylesheet" href="/src/text-scale.css" />
     <link rel="stylesheet" href="/src/gd-tulam.css" />
+    <link rel="stylesheet" href="/src/hud-cung.css" />
   </head>
   <body>
     <!-- Biểu tượng nút HUD / hành động: vẽ bằng SVG (thay chữ Hán, QUYET_DINH_M3 mục 12). Dùng <use href="#i-...">; màu / nét do CSS (.ico svg). -->
@@ -792,7 +793,8 @@
             aria-controls="quest-tracker-list"
             title="Thu gọn / mở bảng nhiệm vụ"
           >
-            <b>Nhiệm vụ<span id="qt-count"></span></b>
+            <canvas id="qt-hinh" width="64" height="64" aria-hidden="true" hidden></canvas>
+            <b>Nhiệm vụ<span id="qt-count"></span><span id="qt-tien-do"></span></b>
             <span class="qt-caret" aria-hidden="true">▾</span>
           </button>
           <small id="qt-hint" class="qt-hint" hidden
@@ -1109,7 +1111,7 @@
           <span class="qkey">1</span>
           <b class="qqty" id="quick-1-qty"></b>
           <small id="quick-1-name">Đan 1</small>
-          <em class="cd"></em>
+          <em class="cd"></em><b class="cdn" aria-hidden="true"></b>
         </button>
         <button
           type="button"
@@ -1122,7 +1124,7 @@
           <span class="qkey">2</span>
           <b class="qqty" id="quick-2-qty"></b>
           <small id="quick-2-name">Đan 2</small>
-          <em class="cd"></em>
+          <em class="cd"></em><b class="cdn" aria-hidden="true"></b>
         </button>
       </div>
 
@@ -1230,7 +1232,7 @@
         >
           <span class="ico"
             ><svg aria-hidden="true" focusable="false"><use href="#i-aura" /></svg></span
-          ><small>Kiếm khí</small><em class="cd"></em>
+          ><small>Kiếm khí</small><em class="cd"></em><b class="cdn" aria-hidden="true"></b>
         </button>
         <button
           class="sk big"

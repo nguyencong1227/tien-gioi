@@ -57,10 +57,9 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       expect(scripts.length).toBeGreaterThanOrEqual(72);
     });
 
-    it("server/package.json thật nối đủ các check-* (lô đầu + act-confirm + sect-confirm + sect-vault nối lại ở #1477 + map-zoom + map-card + map-style + map-visual + minimap-zone + chat-title + quick-labels + bag-names + rarity + chuot-thap + newbie-guide + book-bag + status-speed + tap-hold + hud + equip-six + skill-book + skill-touch + pwa + net-slow + sell-confirm + craft-ui + npc-portrait + skill-bar + limbo-dream + limbo-engrave + limbo-confirm + limbo-fx + boss-card + atlas-hoa-than + net-shield + boss-bar + ambush + monster-status + status-badges + elite-badge + move-stop + anim + aim-cursor + transition + aim-mode + sfx + lod + tween + sheet-swipe + cast-fx + windup-fx + world-fx + ct2-fx + skill-fx + pbolt-fx + cultivation-fx + persist-fx + combat-fx + warn-bolt-fx + forced-colors + prefers-contrast + dialog-focus + reduced-motion + party-panel + player-menu + duel-hud-ngang + modal-ket-thuc-ngang + moi-nam-ngang + sect-confirm-touch + dhud-thu-gon + hide-ghost-click-a + hide-ghost-click-b) vào nightly (#1458), mỗi dòng trỏ tới tệp check-<tên>.mjs có thật", () => {
+    it("server/package.json thật nối đủ các check-* (lô đầu + act-confirm + sect-confirm + sect-vault nối lại ở #1477 + map-zoom + map-card + map-style + map-visual + minimap-zone + chat-title + quick-labels + bag-names + rarity + chuot-thap + newbie-guide + book-bag + status-speed + tap-hold + hud + skill-book + skill-touch + pwa + net-slow + sell-confirm + craft-ui + npc-portrait + skill-bar + limbo-dream + limbo-engrave + limbo-confirm + limbo-fx + boss-card + atlas-hoa-than + net-shield + boss-bar + ambush + monster-status + status-badges + elite-badge + move-stop + anim + aim-cursor + transition + aim-mode + sfx + lod + tween + sheet-swipe + cast-fx + windup-fx + world-fx + ct2-fx + skill-fx + pbolt-fx + cultivation-fx + persist-fx + combat-fx + warn-bolt-fx + forced-colors + prefers-contrast + dialog-focus + reduced-motion + party-panel + player-menu + duel-hud-ngang + modal-ket-thuc-ngang + moi-nam-ngang + sect-confirm-touch + dhud-thu-gon + hide-ghost-click-a + hide-ghost-click-b) vào nightly (#1458), mỗi dòng trỏ tới tệp check-<tên>.mjs có thật", () => {
       const realPkg = JSON.parse(readFileSync(path.resolve(__dirname, "../package.json"), "utf-8"));
       const batch = [
-        "skills-panel",
         "social-shell",
         "sect-hall",
         "shop-qty",
@@ -89,7 +88,6 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
         "status-speed",
         "tap-hold",
         "hud",
-        "equip-six",
         "skill-book",
         "pwa",
         "net-slow",
@@ -251,8 +249,6 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
       expect(retryAllowed("e2e:shop-qty", 300)).toBe(true); // sàn 540 s <= 600 s
       expect(timeoutSecFor("e2e:tu-do", 300)).toBe(600); // CI đo tới 182,2 s: 3 x = 547 s > 300 (B, 17/12)
       expect(retryAllowed("e2e:tu-do", 300)).toBe(true); // sàn 600 s <= 600 s
-      expect(timeoutSecFor("e2e:skills-panel", 300)).toBe(360); // CI đo tới 106,7 s: 3 x = 320 s > 300 (#1532)
-      expect(retryAllowed("e2e:skills-panel", 300)).toBe(true); // sàn 360 s <= 600 s
       expect(timeoutSecFor("e2e:sell-confirm", 300)).toBe(420); // CI đo tới 125,7 s: 3 x = 377 s > 300 (#1541)
       expect(retryAllowed("e2e:sell-confirm", 300)).toBe(true); // sàn 420 s <= 600 s
       expect(timeoutSecFor("e2e:forced-colors", 300)).toBe(420); // CI đo tới 121,9 s: 3 x = 366 s > 300 (#1968)

@@ -3,6 +3,7 @@
 import {
   INVENTORY_SLOTS,
   ITEM_BY_ID,
+  MAX_LOCKED_ITEMS,
   REALMS,
   addToInventory,
   canAttemptBreakthrough,
@@ -41,9 +42,34 @@ export function sendInv(w: World, sid: string, gained?: InvSlot[]) {
   w.events.inv(sid, {
     slots: c.inv.map((s) => (s ? { ...s } : null)),
     cd,
+    locked: [...c.locked],
     ...(gained?.length ? { gained } : {}),
   });
   refreshQuests(w, sid); // bước "collect" phụ thuộc túi đồ
+}
+
+/** Khoá / mở khoá một loại món (`invLock`). Luôn trả lại túi kèm cả danh sách để client khớp với máy chủ. */
+export function setItemLock(w: World, sid: string, itemId: unknown, locked: unknown) {
+  const c = w.ctrl.get(sid);
+  const def = byId(ITEM_BY_ID, itemId);
+  if (!c || !def || typeof locked !== "boolean") return;
+  const has = c.locked.includes(def.id);
+  if (locked && !has) {
+    if (c.locked.length >= MAX_LOCKED_ITEMS)
+      w.events.toast(sid, { text: "Đã khoá tối đa số loại món.", tone: "bad" });
+    else c.locked.push(def.id);
+  } else if (!locked && has) c.locked.splice(c.locked.indexOf(def.id), 1);
+  sendInv(w, sid);
+}
+
+/** Thao tác sắp làm MẤT các món `ids`: có món đã khoá thì báo và trả true (bên gọi dừng, không trừ gì). */
+export function refuseLocked(w: World, sid: string, ids: readonly string[]): boolean {
+  const locked = w.ctrl.get(sid)?.locked;
+  const id = ids.find((x) => locked?.includes(x));
+  if (id === undefined) return false;
+  const name = byId(ITEM_BY_ID, id)?.name ?? id;
+  w.events.toast(sid, { text: `${name} đang khoá, mở khoá trong Túi đồ trước.`, tone: "bad" });
+  return true;
 }
 
 /** Cho vật phẩm vào túi người chơi. Trả về số còn thừa (túi đầy). */

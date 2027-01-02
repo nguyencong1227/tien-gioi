@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import {
   MON_ONE_SHOT,
@@ -8,6 +9,7 @@ import {
   monAnimMs,
   monAnimState,
   newMonAnimClock,
+  quayTrai,
 } from "./mon-anim";
 
 describe("gfx/anim/mon-anim: máy trạng thái hoạt ảnh yêu thú", () => {
@@ -69,5 +71,28 @@ describe("gfx/anim/mon-anim: máy trạng thái hoạt ảnh yêu thú", () => {
     expect(animTickDue(1033, 1000, 30)).toBe(false);
     expect(animTickDue(1034, 1000, 30)).toBe(true);
     for (const hz of [0, -5, NaN, Infinity]) expect(animTickDue(1, 1, hz)).toBe(true);
+  });
+});
+
+describe("quayTrai: chiều hình của quái (#3970)", () => {
+  /** Góc như máy chủ gửi: giữa nấc 11,25 độ (`quantAngle`, `server/src/world.ts`). */
+  const nac = (do_: number) => (Math.floor(do_ / 11.25) + 0.5) * ((11.25 * Math.PI) / 180);
+  it("mục tiêu lắc quanh trục dọc thì không lật, ở cả phía trên lẫn phía dưới", () => {
+    for (const truc of [90, -90])
+      for (const dau of [true, false]) {
+        let trai = dau;
+        for (const lech of [3, -3, 8, -8, 1, -1]) {
+          trai = quayTrai(nac(truc + lech), trai);
+          expect(trai, `trục ${truc}, lệch ${lech}`).toBe(dau);
+        }
+      }
+  });
+  it("lệch hẳn sang một bên (từ nấc thứ hai) thì quay ngay, không kẹt chiều cũ", () => {
+    for (const do_ of [0, 45, 78, -45, -78]) expect(quayTrai(nac(do_), true)).toBe(false);
+    for (const do_ of [179, 135, 102, -135, -102]) expect(quayTrai(nac(do_), false)).toBe(true);
+  });
+  it("cảnh dùng đúng hàm này và truyền chiều đang vẽ", () => {
+    const scene = readFileSync(new URL("../../scenes/WorldScene.ts", import.meta.url), "utf8");
+    expect(scene).toContain("e.sprite.setFlipX(quayTrai(m.angle, e.sprite.flipX));");
   });
 });

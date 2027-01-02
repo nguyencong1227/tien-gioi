@@ -3,7 +3,7 @@
  *
  * CHỈ là dữ liệu (xem `recipes-combat.ts` về vòng import). Màu theo độ hiếm truyền bằng `opts.tint` (`RARITY_COLORS`), nên
  * mỗi bậc chỉ cần khác SỐ hạt / cỡ: `loot-drop-low` (thường, lục), `loot-drop-mid` (lam, tím), `loot-drop-high` (cam: có vòng
- * sáng). Không truyền `opts.angle` cho công thức toả mọi hướng (lõi sẽ ép nón ±20°).
+ * sáng). Rơi và nhặt vẽ thường, không cộng sáng: trên cỏ sáng cộng sáng ra trắng, mất màu độ hiếm (#3969). Không truyền `opts.angle` cho công thức toả mọi hướng (lõi sẽ ép nón ±20°).
  */
 import type { FxRecipe } from "./recipes";
 
@@ -17,6 +17,7 @@ export const WORLD_RECIPES: readonly FxRecipe[] = [
     id: "loot-drop-low",
     priority: 1,
     particles: {
+      blend: "normal",
       frames: ["dot"],
       count: 5,
       lifespan: { min: 350, max: 600 },
@@ -30,6 +31,7 @@ export const WORLD_RECIPES: readonly FxRecipe[] = [
     id: "loot-drop-mid",
     priority: 1,
     particles: {
+      blend: "normal",
       frames: ["dot", "spark"],
       count: 9,
       lifespan: { min: 450, max: 800 },
@@ -43,6 +45,7 @@ export const WORLD_RECIPES: readonly FxRecipe[] = [
     id: "loot-drop-high",
     priority: 1,
     particles: {
+      blend: "normal",
       frames: ["spark", "ring", "ember"],
       count: 16,
       lifespan: { min: 500, max: 1000 },
@@ -70,6 +73,7 @@ export const WORLD_RECIPES: readonly FxRecipe[] = [
     id: "loot-pickup",
     priority: 2,
     particles: {
+      blend: "normal",
       frames: ["dot", "ember"],
       count: 8,
       lifespan: { min: 350, max: 650 },

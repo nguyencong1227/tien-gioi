@@ -9633,6 +9633,15 @@
           "co_goc": [164, 152],
           "so_khung": 8,
           "ngay": "2027-01-02"
+        },
+        {
+          "chu": "U",
+          "ten": "ngón quắp như vuốt",
+          "anh": "HU-129/U.png",
+          "chu_thich": "Cùng thiết kế với bản T: sáu bàn tay ở rìa quắp cả bốn ngón như vuốt, hết giống ký hiệu tay",
+          "co_goc": [164, 152],
+          "so_khung": 8,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -10569,6 +10578,38 @@
           "ten": "trạm lều buôn, thành vùi cát, ổ Hạt tím, rừng trụ đá, ốc đảo, gò tổ ong",
           "anh": "KC-69/U.webp",
           "chu_thich": "chụp trong game; bản đồ còn đóng, chưa có quái và NPC. Hàng dưới phóng to phần mới so với KC-49: bốn dáng đá tổ ong dùng để rải, mốc đá xếp ven đường",
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "KC-70": {
+      "doi_tuong": "Rìa bản đồ: cây, đá mọc tiếp ra ngoài biên",
+      "hien_tai": {
+        "anh": "KC-70/hien-tai.webp",
+        "chu_thich": "đang dùng: cây, đá soi gương qua vạch biên nên hai bên đối xứng. Từ trái: Lạc Hà, Hồ Lâm Hải, Thiên Môn Hạ; hàng trên mép tây rồi đông, hàng dưới mép bắc rồi nam"
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "cây, đá ngoài biên lấy từ chỗ khác dọc mép",
+          "anh": "KC-70/U.webp",
+          "chu_thich": "chụp trong game, cùng chỗ đứng. Hết hình đối xứng; nền đất, hồ nước vẫn liền qua biên; không tảng đá nào bị cắt ở vạch biên. Chưa bật cho tới khi được duyệt",
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "KC-71": {
+      "doi_tuong": "Mê Hạt Hoang: núi đá",
+      "hien_tai": {
+        "anh": "KC-71/hien-tai.webp",
+        "chu_thich": "đang dùng: đá rời xếp kín khối núi nên trông như lưới. Bản đồ chưa mở cổng"
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "núi sa thạch nhiều lớp",
+          "anh": "KC-71/U.webp",
+          "chu_thich": "chụp trong game, cùng chỗ đứng. Khối đá lớn thành vách sa thạch đỉnh phủ cát; đá rời chỉ còn ở chân và dải hẹp. Chỗ đi được không đổi. Chưa bật cho tới khi được duyệt",
           "ngay": "2027-01-02"
         }
       ]
@@ -13863,7 +13904,7 @@
           "ten": "nhiều khung",
           "anh": "NPC-07-DT/T.png",
           "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung soi đèn",
-          "co_goc": [36, 42],
+          "co_goc": [38, 42],
           "so_khung": 16,
           "dong_tac": [
             {
@@ -14007,7 +14048,7 @@
           "ten": "nhiều khung",
           "anh": "NPC-10-DT/T.png",
           "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung soi đèn",
-          "co_goc": [36, 42],
+          "co_goc": [38, 42],
           "so_khung": 16,
           "dong_tac": [
             {
@@ -14151,7 +14192,7 @@
           "ten": "nhiều khung",
           "anh": "NPC-13-DT/T.png",
           "chu_thich": "khung gốc là hình đã duyệt; 8 khung đứng thở (chớp mắt) + 8 khung soi đèn",
-          "co_goc": [36, 42],
+          "co_goc": [38, 42],
           "so_khung": 16,
           "dong_tac": [
             {
@@ -15431,7 +15472,7 @@
           "ten": "nhiều khung",
           "anh": "NPC-38-DT/T.png",
           "chu_thich": "khung gốc là thẻ NPC-38; 8 khung đứng thở (chớp mắt) + 8 khung lần chuỗi đếm triều",
-          "co_goc": [36, 46],
+          "co_goc": [38, 46],
           "so_khung": 16,
           "dong_tac": [
             {
@@ -15599,7 +15640,7 @@
           "ten": "nhiều khung",
           "anh": "NPC-41-DT/T.png",
           "chu_thich": "khung gốc là thẻ NPC-41; 8 khung đứng thở (chớp mắt) + 8 khung rót dầu đèn",
-          "co_goc": [36, 42],
+          "co_goc": [40, 42],
           "so_khung": 16,
           "dong_tac": [
             {
@@ -16887,7 +16928,7 @@
           "ten": "nhiều khung",
           "anh": "NPC-64-DT/T.png",
           "chu_thich": "khung gốc là thẻ NPC-64; 8 khung đứng thở (chớp mắt) + 8 khung đóng tay lên đá thề",
-          "co_goc": [36, 42],
+          "co_goc": [38, 42],
           "so_khung": 16,
           "dong_tac": [
             {
@@ -17544,7 +17585,7 @@
       ]
     },
     "NPC-77": {
-      "doi_tuong": "Lái buôn sa mạc — Sa Ổ Trạm",
+      "doi_tuong": "Cát Lão — Lái buôn Sa Ổ Trạm",
       "nhom": "NPC",
       "phuong_an": [
         {
@@ -17559,7 +17600,7 @@
       ]
     },
     "NPC-77-DT": {
-      "doi_tuong": "Lái buôn sa mạc: đứng thở + lắc chuông lạc đà",
+      "doi_tuong": "Cát Lão: đứng thở + lắc chuông lạc đà",
       "nhom": "NPC",
       "hien_tai": {
         "anh": "NPC-77-DT/hien-tai.png",
@@ -17594,7 +17635,7 @@
       ]
     },
     "NPC-78": {
-      "doi_tuong": "Người giữ giếng — Sa Ổ Trạm",
+      "doi_tuong": "Cam Nhi — Người giữ giếng Sa Ổ",
       "nhom": "NPC",
       "phuong_an": [
         {
@@ -17609,7 +17650,7 @@
       ]
     },
     "NPC-78-DT": {
-      "doi_tuong": "Người giữ giếng: đứng thở + rót nước gọi mầm",
+      "doi_tuong": "Cam Nhi: đứng thở + rót nước gọi mầm",
       "nhom": "NPC",
       "hien_tai": {
         "anh": "NPC-78-DT/hien-tai.png",
@@ -17644,7 +17685,7 @@
       ]
     },
     "NPC-79": {
-      "doi_tuong": "Kẻ đào mộ — Sa Ổ Trạm",
+      "doi_tuong": "Đào Lăng — Kẻ đào mộ Sa Ổ",
       "nhom": "NPC",
       "phuong_an": [
         {
@@ -17659,7 +17700,7 @@
       ]
     },
     "NPC-79-DT": {
-      "doi_tuong": "Kẻ đào mộ: đứng thở + xúc cát tìm cổ vật",
+      "doi_tuong": "Đào Lăng: đứng thở + xúc cát tìm cổ vật",
       "nhom": "NPC",
       "hien_tai": {
         "anh": "NPC-79-DT/hien-tai.png",
@@ -34707,6 +34748,21 @@
           "chu_thich": "12x12, khác nhau cả về dáng: tốt hơn, kém hơn, đã khoá, có việc mới",
           "co_goc": [12, 12],
           "so_khung": 4,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "UI-14": {
+      "doi_tuong": "Cờ hiệu tông môn",
+      "nhom": "UI",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "UI-14/T.png",
+          "chu_thich": "18 nền (son, lam, ngọc, tía, đồng, huyền; đuôi nhọn, én, hai chóp) rồi 6 hình thêu: song kiếm, núi, sét, sen, lửa, sóng nước. Game ghép một hình lên một nền",
+          "co_goc": [24, 32],
+          "so_khung": 24,
           "ngay": "2027-01-02"
         }
       ]

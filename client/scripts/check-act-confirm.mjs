@@ -23,6 +23,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 import WebSocket from "ws";
 import { freePort } from "./free-port.mjs";
+import { waitUntilTrue } from "./chrome-wait.mjs";
 import { launchChrome } from "./chrome-launch.mjs";
 import { slowFrameMs, slowFrameSource } from "./slow-frame.mjs";
 
@@ -221,6 +222,22 @@ async function main() {
           return { x, y, w: r.width, h: r.height, hit: !!top && (top === e || e.contains(top)), topId: top ? (top.id || top.className || top.tagName) : null };
         })()`);
 
+      /** Nút Đột phá: điện thoại đặt nó theo tu vi (đủ: dưới thanh tu vi, chưa đủ: mục trong menu ☰, #3868). Chờ nó về đúng chỗ rồi mở menu nếu cần. */
+      const breakAt = async () => {
+        await waitUntilTrue(
+          () =>
+            evalJs(`(() => {
+              const me = window.__scene.me(), b = document.getElementById("sk-break");
+              if (b.classList.contains("ready") !== (me.exp >= me.expMax)) return false;
+              if (b.parentElement.id === "hud-menu-items" && !b.checkVisibility()) document.getElementById("btn-menu").click();
+              return b.checkVisibility();
+            })()`),
+          10000,
+          50,
+        );
+        return center("#sk-break");
+      };
+
       // ---- dữ liệu: người chơi ở đỉnh bậc, đầy tu vi ----
       await evalJs(`(() => {
         window.__sent = [];
@@ -266,7 +283,7 @@ async function main() {
 
       console.log("  [1] chưa đủ điều kiện: gửi luôn, không hỏi");
       await setMe(false);
-      let b = await center("#sk-break");
+      let b = await breakAt();
       await tap(b.x, b.y);
       await sleep(200);
       check(
@@ -277,7 +294,7 @@ async function main() {
       console.log("  [2] đủ điều kiện: hộp xác nhận (nút HUD)");
       await evalJs(`window.__sent.length = 0`);
       await setMe(true);
-      b = await center("#sk-break");
+      b = await breakAt();
       check(b.hit, `nút Đột phá bấm được (không bị che bởi "${b.topId}")`);
       await tap(b.x, b.y);
       await sleep(120);
@@ -386,14 +403,14 @@ async function main() {
       console.log("  [4] đan hộ đạo, điều kiện đổi giữa chừng, nối lại mạng");
       await evalJs(`window.__sent.length = 0`);
       await setMe(true);
-      b = await center("#sk-break");
+      b = await breakAt();
       await tap(b.x, b.y);
       await sleep(150);
       const plain = (await box()).text;
       await press("Escape");
       await sleep(100);
       await evalJs(`window.__scene.onStatus({ list: [["dao_ho", 600000, 0.15]] })`);
-      b = await center("#sk-break");
+      b = await breakAt();
       await tap(b.x, b.y);
       await sleep(150);
       st = await box();
@@ -420,7 +437,7 @@ async function main() {
       );
       // nối lại mạng đóng hộp
       await setMe(true);
-      b = await center("#sk-break");
+      b = await breakAt();
       await tap(b.x, b.y);
       await sleep(150);
       check((await box()).open, "hộp mở trước khi nối lại");

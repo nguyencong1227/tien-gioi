@@ -306,11 +306,14 @@ export function mountSkillPreview(
     cv.height = nhin.h;
     batDau = mt.now();
     const spec = ngoaiHinh(o.look);
-    void mt.kho(spec).then((k) => {
-      if (!song) return;
-      source = k;
-      khoa = k.register(spec);
-    });
+    // kho hình nhân vật hỏng thì vẫn xem được chiêu, chỉ thiếu người
+    mt.kho(spec)
+      .then((k) => {
+        if (!song) return;
+        khoa = k.register(spec);
+        source = k;
+      })
+      .catch(() => {});
     bao("ready");
     chay();
     // quái về sau cũng được: thiếu nó thì chiêu vẫn xem được

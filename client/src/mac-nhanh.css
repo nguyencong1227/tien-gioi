@@ -1,0 +1,73 @@
+/* Thẻ "mặc nhanh" (panels/mac-nhanh.ts, #3884): chỗ đứng do `placeCard` tính, z-index dưới mọi bảng */
+#mac-nhanh {
+  position: fixed;
+  z-index: 12;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  width: 228px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1.5px solid var(--gold);
+  border-radius: 12px;
+  background: rgba(24, 21, 18, 0.94);
+  color: var(--paper);
+  /* chỉ nút nhận chạm: phần còn lại để lọt xuống cảnh */
+  pointer-events: none;
+}
+/* màn thấp: thẻ hẹp lại để lọt giữa mép màn và người đứng giữa */
+@media (max-height: 340px) {
+  #mac-nhanh {
+    width: 206px;
+  }
+}
+#mac-nhanh .mn-hinh {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background-position: center;
+  background-size: cover;
+}
+#mac-nhanh .mn-chu {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-12, 12px);
+  line-height: 1.25;
+}
+#mac-nhanh b,
+#mac-nhanh small {
+  display: block;
+  font-size: inherit;
+  overflow-wrap: anywhere;
+}
+#mac-nhanh small {
+  color: #a6e08a;
+}
+#mac-nhanh button {
+  flex: none;
+  min-width: 60px;
+  min-height: 48px;
+  padding: 0 6px;
+  border: 2px solid var(--gold);
+  border-radius: 10px;
+  background: rgba(201, 162, 74, 0.28);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+#mac-nhanh button:disabled {
+  opacity: 0.5;
+}
+#mac-nhanh button:is(:active, :focus-visible) {
+  border-color: #ffe08a;
+  background: rgba(201, 162, 74, 0.55);
+}
+body:is(.in-limbo, .ui-hidden) #mac-nhanh {
+  display: none;
+}
