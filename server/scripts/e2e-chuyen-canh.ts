@@ -310,6 +310,13 @@ async function main() {
 
     // Bản đồ đích đã dựng đủ lớp M5.3 + dấu cổng + tên vùng (dựng lại đúng khi đổi bản đồ thật)
     const checkDest = async (mapId: string) => {
+      // Gói hình tải sau khi vào phòng, runner chậm mất hơn 800 ms: chờ theo điều kiện rồi mới kiểm
+      if (VISUAL)
+        await T.waitFor(
+          `window.__scene.map.def.id === ${JSON.stringify(mapId)} && window.__scene.visualLayers.length === 3 && window.__scene.scenery?.state !== 'running'`,
+          `lớp hình và cây của ${mapId} vào chỗ`,
+          20000,
+        );
       await sleep(800);
       const dest =
         await ev(`(() => { try { const s = window.__scene; return { decor: !!s.decorLayer, vis: s.visualLayers.length, visFades: s.visualFades, visTex: s.textures.exists('map-visual:' + s.map.def.id), staleTex: ['lac_ha', 'hac_phong', 'am_suong', 'han_van', 'lang_hoang', 'uy_van'].filter((m) => m !== s.map.def.id && s.textures.exists('map-visual:' + m)), fog: s.fogImages.length, light: s.lightVignette ? 1 : 0, mapId: s.map.def.id,
@@ -382,6 +389,12 @@ async function main() {
         window.__baoMo?.disconnect(); window.__baoMo = new MutationObserver(() => {
           if (!b.hidden) R.banner++; if (document.body.classList.contains('reconnecting')) R.chan++; });
         window.__baoMo.observe(b, { attributes: true }); window.__baoMo.observe(document.body, { attributes: true, attributeFilter: ['class'] }); return 1; })()`);
+      // Lúc màn BẮT ĐẦU mở, cây thật phải đã thay cây mặc định (#3998; chỉ kiểm khi `E2E_VISUAL=1`, cảnh kiểu cũ không có gì để chờ); runner chậm thì màn mở khi hết hạn chờ 800 ms, nên ghi cả quãng đã chờ
+      await ev(`(() => { const o = document.getElementById('transition-overlay'), sc = window.__scene; window.__mo = null; let t = 0, che = false;
+        const doi = Object.getPrototypeOf(sc).changeMap; sc.changeMap = function (...a) { const v = doi.apply(this, a); t = performance.now(); delete this.changeMap; return v; };
+        const m = new MutationObserver(() => { const c = o.classList.contains('active'); if (c) che = true; else if (che) { m.disconnect();
+          window.__mo = { cho: Math.round(performance.now() - t), lop: sc.visualLayers.length, cay: sc.scenery?.state ?? null, tham: sc.pendingGridTiles.length }; } });
+        m.observe(o, { attributes: true, attributeFilter: ['class'] }); return 1; })()`);
       await ev(`window.__scene.travelPortal(${JSON.stringify(id)}); 1`);
       await T.waitFor(
         `document.getElementById('transition-overlay').classList.contains('active') && !document.getElementById('transition-overlay').hidden`,
@@ -424,6 +437,17 @@ async function main() {
         8000,
       );
       ok("màn chuyển cảnh ẩn lại sau khi tới nơi");
+      const mo = (await ev(`window.__mo`)) as {
+        cho: number;
+        lop: number;
+        cay: string | null;
+        tham: number;
+      };
+      must(
+        !VISUAL || (mo.lop > 0 && mo.cay !== "running" && mo.tham === 0) || mo.cho >= 750,
+        `màn mở khi cảnh đã vào chỗ hoặc đã hết hạn chờ: ${JSON.stringify(mo)}`,
+      );
+      if (VISUAL) ok(`lúc màn bắt đầu mở, cảnh: ${JSON.stringify(mo)}`);
       const bao = (await ev(
         `({ ...window.__bao, con: document.body.classList.contains('reconnecting') })`,
       )) as { banner: number; chan: number; con: boolean };
