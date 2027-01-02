@@ -303,6 +303,9 @@ function hatCovers(
   return false;
 }
 
+/** Các lớp vẽ theo ô đầu (`headTile`), đặt theo neo `head`. */
+const HEAD_LAYERS = ["hairBack", "hairFront", "face", "hat"] as const;
+
 /**
  * Ghép MỘT khung nhân vật vào `dst` tại `(ox, oy)` (góc trên-trái của khung trong đích; vùng đích nên được xoá trước: ghép là chồng lớp, không xoá).
  * `dir` có thể là `left` (lật `right`). Trả `false` (không ghi gì) nếu hoạt ảnh / số khung / hướng không có trong bảng neo: người gọi giữ bản dựng sẵn.
@@ -371,6 +374,8 @@ export function composeFrameInto(
   const layers: LayerName[] = [...order];
   if (anchor.weapon.z === "front") layers.push("weapon");
   else layers.unshift("weapon");
+  // Đáy khung là mặt đất: lúc gục, tóc dài và màn mũ thòng quá đáy. Không lề thì cửa sổ khung tự cắt, có lề (#3937) thì phải cắt ở đây, không thì thành mảng đen dưới đất
+  for (const name of HEAD_LAYERS) places[name].h = Math.min(places[name].h, fh - places[name].dy);
   // Có lề: dời chỗ đặt của MỌI lớp vào trong ô lớn (nguồn vẫn đọc theo lưới khung `fw x fh`), cửa sổ cắt là cả ô lớn
   const cw = fw + 2 * pad.x;
   const ch = fh + 2 * pad.y;

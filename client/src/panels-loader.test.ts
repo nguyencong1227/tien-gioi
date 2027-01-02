@@ -543,6 +543,8 @@ describe("chunk UI nạp lười KHÔNG lọt vào gói khởi động (#1702 P2
       "xem-truoc-chieu",
       "menu-moi-khung",
       "menu-moi-cong-phap",
+      "menu-moi-dao-the",
+      "menu-moi-nhiem-vu",
     ]);
     expect(budget.static.lazyOnDemand!["ui-sect-panel"]).toBeGreaterThan(0);
     // bảng nút GM (mục 141, #3707): tên tệp cửa vào `gm-panel-ui.ts` = khoá trần riêng (đổi tên một bên thì chunk rơi lại vào tổng MÃ)

@@ -15,3 +15,4 @@ export * as ambush from "./panels/ambush-modal";
 export * as lookPick from "./panels/look-pick-panel";
 export * as skills from "./panels/skills-modal";
 export * as char from "./panels/char-modal";
+export * as figure from "./panels/figure-mount";
