@@ -30,7 +30,14 @@ export interface TabDef {
 
 /** Thứ tự thẻ từ trái sang phải (đúng thứ tự mục 151.5: Đạo thể, Công pháp, Túi đồ, Nhiệm vụ, Đóng). */
 export const PANEL_TABS: readonly TabDef[] = [
-  { id: "char", panel: "char-modal", label: "Đạo thể", icon: "i-char", key: "C", scrollers: [""] },
+  {
+    id: "char",
+    panel: "char-modal",
+    label: "Đạo thể",
+    icon: "i-char",
+    key: "C",
+    scrollers: ["", ".dtm", ".dtm-a", ".dtm-b"],
+  },
   {
     id: "skills",
     panel: "skills-modal",

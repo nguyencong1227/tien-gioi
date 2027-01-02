@@ -367,3 +367,63 @@ html.hud-cung #quest-tracker.collapsed.co-dich .qt-head:active {
   filter: brightness(1.35);
   transform: translateY(1px);
 }
+
+/* --- giữ ô chiêu / ô đan để đổi (giu-o.ts, #3884) --- */
+html[data-input="touch"] :is(#skill-slots .sk.slot, .qslot) {
+  touch-action: none;
+}
+#giu-o {
+  position: fixed;
+  z-index: 13;
+  box-sizing: border-box;
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  background: rgba(24, 21, 18, 0.94);
+  pointer-events: none;
+}
+#giu-o > div {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  width: 72px;
+  height: 72px;
+  box-sizing: border-box;
+  border: 2px solid rgba(201, 162, 74, 0.45);
+  border-radius: 10px;
+  color: var(--paper);
+}
+#giu-o > .chon {
+  border-color: #ffe08a;
+  background: rgba(201, 162, 74, 0.4);
+  transform: scale(1.08);
+}
+#giu-o .go-hinh {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+#giu-o .go-hinh svg {
+  width: 30px;
+  height: 30px;
+}
+#giu-o small {
+  max-width: 66px;
+  overflow: hidden;
+  font-size: var(--fs-10);
+  line-height: 1.15;
+  text-align: center;
+}
+#giu-o b {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: var(--fs-10);
+}

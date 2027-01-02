@@ -84,6 +84,7 @@ import {
   type TowerEnterMsg,
   parseThanThucSyncMsg,
   type ThanThucSyncMsg,
+  SKILLS,
 } from "@tien-gioi/shared";
 import { chatPlaceholderText, chatSpeaker } from "./chat-view";
 import { sanitizeLifeInfo } from "./tho-nguyen-view";
@@ -189,6 +190,8 @@ import {
   uiPanelsLoader,
   menuMoiKhung,
   menuMoiCongPhap,
+  menuMoiDaoThe,
+  menuMoiNhiemVu,
 } from "./panels-loader";
 import {
   INITIAL_FINAL_CHOICE_FLOW,
@@ -207,10 +210,15 @@ import type { SkillsPanelDeps } from "./panels/skills-modal";
 import type { PanelTabsDeps, TabId } from "./panels/panel-tabs";
 import { menuMoiOn } from "./menu-moi-flag";
 import type { CharPanelDeps } from "./panels/char-modal";
+import type { DaoTheDeps } from "./panels/dao-the-moi";
+import type { TuiDeps } from "./panels/tui-moi";
+import type { NhiemVuDeps } from "./panels/nhiem-vu-moi";
 import { avatarLayersOn } from "./gfx/avatar/avatar-flag";
 import { transitionMs, waitOrSkip } from "./gfx/scene-transition";
 import { getDisplay, onDisplayChange } from "./gfx/display";
 import { placeBreak } from "./hud-cung";
+import { refuseButton } from "./cham-nut";
+import { bindHoldSlot, MAX_CHOICES } from "./giu-o";
 import { bindTapHold, renderQuestLabel, type DrawAim } from "./nhan-nhiem-vu";
 import { optionTag, skipHintText, skipTitleText } from "./dialog-opt";
 import { partyInviteState } from "./party-invite";
@@ -411,6 +419,8 @@ export interface UiCallbacks {
   isSectDown?: () => boolean;
   /** Bảng Công pháp: gắn chiêu vào ô 2-5 (`skillId` "" = gỡ); máy chủ trả `skills` (sổ đúng) */
   onSkillSlot?: (slot: SkillSlot, skillId: string) => void;
+  /** Đang đánh (ô đan dùng ngay lúc chạm) hay không (đợi nhấc ngón, để giữ đổi loại đan) */
+  isFighting?: () => boolean;
   /** Bảng Công pháp vừa mở: cảnh dựng mô hình mới từ sổ chiêu hiện tại (`ui.setSkillsModel`) */
   onSkillsOpen?: () => void;
   /**
@@ -429,6 +439,8 @@ const HIDE_NAMES_KEY = "tg_hide_names";
 
 let invSlots: Inventory = emptyInventory();
 const itemCdUntil = new Map<string, number>();
+/** Hồi đan còn dưới chừng này (ms) thì vẫn gửi: đồng hồ của mình chậm hơn máy chủ một chặng mạng. */
+const ITEM_CD_SLACK_MS = 200;
 let selectedSlot = 0;
 let invOpen = false;
 let charModalOpen = false;
@@ -801,9 +813,47 @@ function resolveQuickItems(): [string, string] {
     const alt = consumablesInBag.find((id) => id !== exclude);
     return alt ?? preferred;
   };
-  const q1 = pick("hoi_huyet_dan");
-  const q2 = pick("hoi_linh_dan", q1);
+  const q1 = pick(readPref(QUICK_PREF_KEYS[0]) ?? "hoi_huyet_dan");
+  const q2 = pick(readPref(QUICK_PREF_KEYS[1]) ?? "hoi_linh_dan", q1);
   return [q1, q2];
+}
+
+/** Đan người chơi tự chọn cho hai ô nhanh (giữ ô để đổi, #3884). Hết trong túi thì ô tạm lấy loại khác, có lại thì về đúng loại đã chọn. */
+const QUICK_PREF_KEYS = ["tg_o_dan_1", "tg_o_dan_2"] as const;
+
+/** Đặt loại đan cho ô `idx`; loại đó đang ở ô kia thì hai ô đổi chỗ. */
+function setQuickItem(idx: 1 | 2, itemId: string) {
+  const now = resolveQuickItems();
+  const mine = idx - 1;
+  const other = 1 - mine;
+  if (now[other] === itemId) writePref(QUICK_PREF_KEYS[other]!, now[mine]!);
+  writePref(QUICK_PREF_KEYS[mine]!, itemId);
+  renderQuickbar();
+}
+
+/** Chạm ô đan = dùng; giữ = chọn loại khác đang có trong túi. */
+function setupQuickHold(idx: 1 | 2) {
+  const count = (id: string) => invSlots.reduce((n, s) => n + (s?.itemId === id ? s.qty : 0), 0);
+  bindHoldSlot($(`quick-${idx}`), {
+    fire: () => ui.useQuick(idx),
+    fireOnPress: () => callbacks?.isFighting?.() ?? true,
+    choices: () => {
+      const current = resolveQuickItems()[idx - 1];
+      const ids = new Set(invSlots.map((s) => s?.itemId ?? ""));
+      return [...ids]
+        .map((id) => ITEM_BY_ID[id])
+        .filter((d): d is ItemDef => !!d && d.id !== current && isQuickCandidate(d))
+        .slice(0, MAX_CHOICES)
+        .map((d) => ({
+          id: d.id,
+          name: quickLabel(d.name),
+          note: String(count(d.id)),
+          paint: (icon) => applyItemVisual(icon, d),
+        }));
+    },
+    pick: (id) => setQuickItem(idx, id),
+    onEmpty: () => ui.toast({ text: "Trong túi không có loại đan nào khác.", tone: "info" }),
+  });
 }
 
 /** Điền so sánh statsFor khi mặc thử món `candidate` so với trang bị hiện tại vào phần tử DOM. */
@@ -1181,6 +1231,7 @@ function renderInventory() {
   $("inv-count").textContent = `${used} / ${INVENTORY_SLOTS} ô`;
   renderSlotDetail();
   renderQuickbar();
+  if (invOpen && menuMoiOn()) tuiMoiRunner.run((m) => m.tuiMoi.refresh()); // kiểu mới: dấu ▲ + bộ lọc + thứ tự xem
   if (charModalOpen) renderCharModal();
   if (forgeModalOpen) renderForgeModal();
 }
@@ -1627,6 +1678,23 @@ function showQuestReward(view: QuestRewardView, questId: string) {
 
 // ---------- Sổ nhiệm vụ (Quest Log Modal - Phím Q) ----------
 
+// Nhiệm vụ kiểu mới (`?menu=moi`): thẻ "Đang làm" ở chunk riêng `menu-moi-nhiem-vu` (thẻ "Đã hoàn thành" giữ danh sách cũ); cờ tắt thì KHÔNG bao giờ nạp
+const nhiemVuDeps: NhiemVuDeps = {
+  active: () => questLog.active,
+  ctx: () => getCtx(),
+  drawAim: () => callbacks?.drawQuestAim,
+  // "Dẫn đường": đặt nhiệm vụ làm mục tiêu theo dõi, hiện mũi tên (nhân vật KHÔNG tự đi, mục 152) và đóng bảng
+  track: (id) => {
+    trackingQuestId = id;
+    renderQuestTracker();
+    callbacks?.onTrackQuest?.(id);
+    ui.toggleQuestModal(false);
+  },
+  tracking: () => trackingQuestId,
+  applyItemVisual,
+};
+const nhiemVuMoiRunner = createPanelRunner(menuMoiNhiemVu, (m) => m.nhiemVuMoi.init(nhiemVuDeps));
+
 function renderQuestModal() {
   withFocusKept($("quest-modal"), renderQuestModalImpl);
 }
@@ -1635,6 +1703,15 @@ function renderQuestModalImpl() {
   $("quest-count").textContent = `${questLog.active.length} / 8 đang làm`;
   const container = $("quest-list");
   container.replaceChildren();
+  // kiểu mới: thẻ "Đang làm" do chunk `menu-moi-nhiem-vu` vẽ (danh sách cũ để trống và bị CSS ẩn); thẻ "Đã hoàn thành" và cờ tắt đi đường cũ bên dưới
+  if (menuMoiOn() && questTab === "active") {
+    nhiemVuMoiRunner.run((m) => m.nhiemVuMoi.render(), {
+      onFail: () =>
+        showToastLine({ text: "Chưa tải được sổ nhiệm vụ, hãy thử lại.", tone: "bad" }, 4000),
+    });
+    return;
+  }
+  nhiemVuMoiRunner.run((m) => m.nhiemVuMoi.hide(), { load: false });
 
   if (questTab === "active") {
     if (!questLog.active.length) {
@@ -1759,11 +1836,44 @@ const charDeps: CharPanelDeps = {
 };
 const charRunner = createPanelRunner(uiPanelsLoader, (m) => m.char.init(charDeps));
 
+// Kiểu mới (`?menu=moi`): bảng Đạo thể ở chunk riêng `menu-moi-dao-the`. Bảng CŨ vẫn chạy `render()` (ẩn phần của nó bằng CSS) vì còn đổ dòng Thọ nguyên / Thần thức vào `#char-life` / `#char-thuc-hai`;
+// khi bật mặc định và xoá bảng cũ thì chuyển hai dòng đó sang bảng mới. Cờ tắt thì KHÔNG bao giờ nạp chunk mới.
+const daoTheDeps: DaoTheDeps = {
+  equip: () => currentEquip,
+  realm: () => currentRealm,
+  tier: () => currentTier,
+  name: () => currentName,
+  invSlots: () => invSlots,
+  callbacks: () => callbacks,
+  toast: (m) => ui.toast(m),
+  applyItemVisual,
+  // hình nhân vật ở chunk `ui-panels` (đã có `LookPreview` của Ngoại trang): KHÔNG đặt `import()` ở cảnh, Rollup sẽ tách chunk chung (+2,4 KB tổng JS)
+  mountFigure: (host) => uiPanelsLoader.load().then((m) => m.figure.mount(host)),
+};
+const daoTheMoiRunner = createPanelRunner(menuMoiDaoThe, (m) => m.daoTheMoi.init(daoTheDeps));
+// Túi đồ kiểu mới (`?menu=moi`): CÙNG chunk `menu-moi-dao-the` (hai bảng dùng chung `equip-better`), chỉ gắn thêm dấu ▲ + lọc + sắp xếp lên lưới ô có sẵn; cờ tắt thì KHÔNG bao giờ nạp
+const tuiDeps: TuiDeps = {
+  equip: () => currentEquip,
+  realm: () => currentRealm,
+  tier: () => currentTier,
+  invSlots: () => invSlots,
+};
+const tuiMoiRunner = createPanelRunner(menuMoiDaoThe, (m) => m.tuiMoi.init(tuiDeps));
+// Menu kiểu mới (`?menu=moi`, điện thoại): nút ☰ mở tấm ô hình lớn ở chunk `menu-moi-dao-the` (bấm ô = bấm NÚT HUD THẬT); cờ tắt / máy tính thì ☰ mở hàng nút cũ
+const menuMoiSheetRunner = createPanelRunner(menuMoiDaoThe, (m) =>
+  m.menuMoi.init({
+    ...tuiDeps,
+    active: () => questLog.active,
+    ctx: () => getCtx(),
+    skillsBadge: () => panelTabBadges.skills ?? 0,
+  }),
+);
+
 function renderCharModal() {
-  charRunner.run((m) => m.char.render(), {
-    onFail: () =>
-      showToastLine({ text: "Chưa tải được bảng Nhân vật, hãy thử lại.", tone: "bad" }, 4000),
-  });
+  const onFail = () =>
+    showToastLine({ text: "Chưa tải được bảng Nhân vật, hãy thử lại.", tone: "bad" }, 4000);
+  if (menuMoiOn()) daoTheMoiRunner.run((m) => m.daoTheMoi.render(), { onFail });
+  charRunner.run((m) => m.char.render(), { onFail });
 }
 
 // ---------- Giao diện Cửa hàng Lão Dược Sư (#100) ----------
@@ -2206,6 +2316,7 @@ export const ui = {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "inv-slot";
+      btn.dataset.slot = String(i); // chỉ số ô THẬT: bảng Túi kiểu mới đổi thứ tự xem nhưng vẫn nhận ra ô (`panels/tui-moi.ts`)
       btn.setAttribute("role", "gridcell");
 
       const icon = document.createElement("i");
@@ -2395,6 +2506,8 @@ export const ui = {
       if (dropGuard.ignoreInside(performance.now())) return;
       closeDropConfirm(true);
     });
+    setupQuickHold(1);
+    setupQuickHold(2);
     bindTap("quick-1", () => this.useQuick(1));
     bindTap("quick-2", () => this.useQuick(2));
     bindTap("btn-pickup", () => callbacks?.onPickup());
@@ -3011,7 +3124,12 @@ export const ui = {
       $("btn-menu").setAttribute("aria-expanded", String(open));
       $("btn-menu").setAttribute("aria-label", open ? "Đóng menu" : "Mở menu");
     };
-    bindTap("btn-menu", () => setMenuOpen(!hudMenu.classList.contains("open")));
+    bindTap("btn-menu", () => {
+      const toggleOld = () => setMenuOpen(!hudMenu.classList.contains("open"));
+      if (!menuMoiOn() || document.documentElement.dataset.form !== "phone") return toggleOld();
+      // tấm mới: chunk chưa nạp được thì về hàng nút cũ (không để ☰ chết)
+      menuMoiSheetRunner.run((m) => m.menuMoi.toggle(), { onFail: toggleOld });
+    });
     $("hud-menu-items").addEventListener("click", () => setMenuOpen(false));
     document.addEventListener("pointerdown", (e) => {
       if (hudMenu.classList.contains("open") && !hudMenu.contains(e.target as Node))
@@ -3319,6 +3437,7 @@ export const ui = {
       showPanelTabs("inv-modal");
     } else {
       closeDropConfirm(false);
+      tuiMoiRunner.run((m) => m.tuiMoi.reset(), { load: false }); // kiểu mới: lần mở sau về đủ món, thứ tự theo ô
       modalStack.remove("inv-modal");
       returnFocus($("btn-bag"));
     }
@@ -3363,6 +3482,7 @@ export const ui = {
       showPanelTabs("char-modal");
     } else {
       modalStack.remove("char-modal");
+      daoTheMoiRunner.run((m) => m.daoTheMoi.reset(), { load: false }); // kiểu mới: bỏ ô đang chọn, dừng hình nhân vật
       returnFocus($("btn-char"));
     }
   },
@@ -3853,6 +3973,9 @@ export const ui = {
         return true;
       case "quest-modal":
         this.toggleQuestModal(false);
+        return true;
+      case "menu-moi":
+        menuMoiSheetRunner.run((m) => m.menuMoi.close(), { load: false });
         return true;
       case "skills-modal":
         this.toggleSkillsModal(false);
@@ -4535,6 +4658,9 @@ export const ui = {
       const def = ITEM_BY_ID[targetId];
       return this.toast({ text: `Trong túi không còn ${def?.name ?? "đan dược"}.`, tone: "info" });
     }
+    // đang hồi: lắc nút, số giây đã hiện trên nút; sắp hết thì cứ gửi, máy chủ quyết
+    if ((itemCdUntil.get(targetId) ?? 0) - performance.now() > ITEM_CD_SLACK_MS)
+      return refuseButton($(`quick-${idx}`), getDisplay().touch);
     callbacks?.onUse(slot, targetId);
   },
 
@@ -4552,6 +4678,9 @@ export const ui = {
         cachedCooldownFrac[cdKey] = rounded;
         (btn.querySelector(".cd") as HTMLElement).style.transform = `scaleY(${rounded})`;
       }
+      const sec = frac > 0 ? String(Math.ceil((until - now) / 1000)) : "";
+      const cdn = btn.querySelector(".cdn")!;
+      if (cdn.textContent !== sec) cdn.textContent = sec;
     }
     if (invOpen) {
       for (let i = 0; i < INVENTORY_SLOTS; i++) {
@@ -4595,6 +4724,8 @@ export const ui = {
     if (equipOrRealmChanged) {
       if (charModalOpen) renderCharModal();
       if (invOpen) renderSlotDetail();
+      // dấu ▲ của Túi kiểu mới so với đồ ĐANG MẶC: đồ mặc đổi (state tới sau tin `inv` một nhịp) hoặc lên cảnh giới thì phải tính lại
+      if (invOpen && menuMoiOn()) tuiMoiRunner.run((m) => m.tuiMoi.refresh(), { load: false });
       if (forgeModalOpen) renderForgeModal();
     }
 
@@ -4687,7 +4818,12 @@ export const ui = {
     const rounded = Math.round(clamped * 100) / 100;
     if (cachedCooldownFrac[id] === rounded) return;
     cachedCooldownFrac[id] = rounded;
-    ($(id).querySelector(".cd") as HTMLElement).style.transform = `scaleY(${rounded})`;
+    const btn = $(id);
+    (btn.querySelector(".cd") as HTMLElement).style.transform = `scaleY(${rounded})`;
+    const sec = btn.querySelector(".cdn"); // nút Chém hồi 0,4 giây nên không có số
+    if (sec)
+      sec.textContent =
+        rounded > 0 ? String(Math.ceil((clamped * SKILLS.sword.cooldown) / 1000)) : "";
   },
 
   chat(m: ChatOut) {
