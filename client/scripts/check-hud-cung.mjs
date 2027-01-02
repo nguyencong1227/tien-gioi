@@ -442,7 +442,7 @@ try {
         $('dungeon-hud').hidden = false; await wait(); look('bí cảnh', ['dungeon-hud']); $('dungeon-hud').hidden = true; document.body.classList.remove('in-dungeon');
         ui.onParty({ leader: '', members: [] });
         ui.onDuelState({ phase: 'fight', opponent: 'Dao Huu Hai Nguyet', startsInMs: 0, endsInMs: 90000 });
-        await wait(); look('quyết đấu', ['duel-hud']); $('duel-hud').hidden = true;
+        await wait(); look('quyết đấu', ['duel-hud']); $('duel-hud').hidden = true; document.body.classList.remove('in-duel');
         $('boss-bar').hidden = false; look('trùm', ['boss-bar']); $('boss-bar').hidden = true;
         // khung chat lâu không có tin thì nghỉ (chỉ còn nút mở): ép trạng thái đó, không chờ hẹn giờ
         for (const nghi of [true, false]) { $('chat').classList.toggle('idle', nghi); lat(nghi ? 'chat nghỉ' : 'chat vừa có tin', []); }
