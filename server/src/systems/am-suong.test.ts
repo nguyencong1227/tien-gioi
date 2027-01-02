@@ -39,6 +39,15 @@ function seeded(seed: number) {
 }
 afterEach(() => vi.restoreAllMocks());
 
+type TheGioi = ReturnType<typeof makeWorld>["w"];
+/** Quái của VÙNG LÕI (theo `monsterCap`); con của vùng mở rộng (`outerZones`, mục 144) đếm riêng. */
+const quaiLoi = (w: TheGioi) =>
+  [...w.state.monsters.entries()].filter(([id]) => w.mctrl.get(id)!.outer === undefined);
+const loi = (w: TheGioi, kind: string) => quaiLoi(w).filter(([, m]) => m.kind === kind);
+/** Số con mỗi vùng mở rộng, theo thứ tự khai. */
+const demNgoai = (w: TheGioi) =>
+  w.map.outerZones.map((_, i) => [...w.mctrl.values()].filter((c) => c.outer === i).length);
+
 describe("quái sinh ở Âm Sương Trạch", () => {
   it("20 hạt giống: đủ đúng số quái mỗi loại, ngoài khu an toàn, không đè ô cản, đủ nguy hiểm, và KHÔNG có quái cũ", () => {
     for (let seed = 1; seed <= 20; seed++) {
@@ -46,12 +55,15 @@ describe("quái sinh ở Âm Sương Trạch", () => {
       const { w } = makeWorld(AM_SUONG);
       spawnInitial(w);
       const count: Record<string, number> = {};
-      for (const m of w.state.monsters.values()) {
-        count[m.kind] = (count[m.kind] ?? 0) + 1;
+      for (const [id, m] of w.state.monsters.entries()) {
         const def = MONSTER_BY_ID[m.kind];
-        expect(AM_SUONG.dangerAt(m.x, m.y), `${m.kind} hạt ${seed}`).toBeGreaterThanOrEqual(
-          def.minDanger,
-        );
+        // vùng mở rộng khai loài theo khu, không theo độ nguy hiểm
+        if (w.mctrl.get(id)!.outer === undefined) {
+          count[m.kind] = (count[m.kind] ?? 0) + 1;
+          expect(AM_SUONG.dangerAt(m.x, m.y), `${m.kind} hạt ${seed}`).toBeGreaterThanOrEqual(
+            def.minDanger,
+          );
+        }
         expect(AM_SUONG.inSafe(m.x, m.y, 160), `${m.kind} trong khu an toàn`).toBe(false);
         expect(AM_SUONG.circleBlocked(m.x, m.y, def.radius), `${m.kind} đè ô cản`).toBe(false);
       }
@@ -59,7 +71,10 @@ describe("quái sinh ở Âm Sương Trạch", () => {
         expect(count[id] ?? 0, `${id} hạt ${seed}`).toBe(AM_SUONG.monsterCapOf(id));
       for (const old of ["tho", "lang", "ho", "mang", "yeu_vuong"])
         expect(count[old], old).toBeUndefined();
-      expect(w.state.monsters.size).toBe(66); // 24 + 18 + 18 + 6 (Hắc Giao 6 con: mục 54 / 56 QUYET_DINH_M3)
+      expect(demNgoai(w), `vùng mở rộng hạt ${seed}`).toEqual(
+        AM_SUONG.outerZones.map((z) => z.count),
+      );
+      expect(quaiLoi(w)).toHaveLength(66); // 24 + 18 + 18 + 6 (Hắc Giao 6 con: mục 54 / 56 QUYET_DINH_M3)
       // Hắc Giao RẢI ĐỀU: hai con bất kỳ cách nhau >= 700 px = SPAWN_SPREAD_PX.hac_giao (không dồn một chỗ / quanh cổng)
       const giao = [...w.state.monsters.values()].filter((m) => m.kind === "hac_giao");
       expect(giao).toHaveLength(6);
@@ -78,17 +93,16 @@ describe("quái sinh ở Âm Sương Trạch", () => {
     vi.spyOn(Math, "random").mockImplementation(seeded(7));
     const { w } = makeWorld(AM_SUONG);
     spawnInitial(w);
-    const ids = [...w.state.monsters.entries()]
-      .filter(([, m]) => m.kind === "suong_ho")
+    const ids = loi(w, "suong_ho")
       .slice(0, 5)
       .map(([id]) => id);
     for (const id of ids) {
       w.state.monsters.delete(id);
       w.mctrl.delete(id);
     }
-    expect([...w.state.monsters.values()].filter((m) => m.kind === "suong_ho")).toHaveLength(19);
+    expect(loi(w, "suong_ho")).toHaveLength(19);
     for (let i = 0; i < 6; i++) topUpMonsters(w);
-    expect([...w.state.monsters.values()].filter((m) => m.kind === "suong_ho")).toHaveLength(24);
+    expect(loi(w, "suong_ho")).toHaveLength(24);
   });
 
   it("không ai ở gần thì quái ngủ: tick không làm quái nhúc nhích", () => {
@@ -122,8 +136,8 @@ describe("sinh quái trên bản dựng từ tệp Tiled (mọi bản đồ có 
         const { w } = makeWorld(map);
         spawnInitial(w);
         const count: Record<string, number> = {};
-        for (const m of w.state.monsters.values()) {
-          count[m.kind] = (count[m.kind] ?? 0) + 1;
+        for (const [mid, m] of w.state.monsters.entries()) {
+          if (w.mctrl.get(mid)!.outer === undefined) count[m.kind] = (count[m.kind] ?? 0) + 1;
           const def = MONSTER_BY_ID[m.kind];
           expect(map.inSafe(m.x, m.y, 160), `${id} ${m.kind} hạt ${seed} trong khu an toàn`).toBe(
             false,

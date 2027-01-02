@@ -38,7 +38,7 @@
 |---|---|---|---|---|---|---|---|
 | `am_suong.tham.coi_dam_luc` | Cói đầm lục sẫm | co | 3: lục sẫm, lục xám, vàng ẩm | day | co | 1 | Chùm cói dày ngả theo gió biển, ba sắc lục xen nhau: nền chính, tối và ẩm hơn cỏ ở các vùng khô. |
 | `am_suong.tham.hoa_bac_ha_dai` | Hoa bạc hà dại | hoa | 2: bạc hà, tím nhạt | vua | co, co_cao | 1 | Đốm hoa nhỏ bạc hà và tím nhạt rải trong cói: điểm sáng duy nhất nhìn rõ ở cỡ 40 px, đúng bảng màu hoa của vùng. |
-| `am_suong.tham.sen_dam_ven_bo` | Sen đầm ven bờ | sen | 2: tím nhạt, bạc hà | vua | ven_nuoc | 2 | Lá sen tròn lớn và vài bông tím nhạt hé ở chỗ nước nông sát bờ: nhiều hơn ở Lạc Hà vì đầm rộng, tạo màu cho mặt nước. |
+| `am_suong.tham.sen_dam_ven_bo` | Sen đầm ven bờ | sen | 2: tím nhạt, bạc hà | vua | ven_nuoc, co, co_cao | 2 | Lá sen tròn lớn và vài bông tím nhạt hé ở chỗ nước nông sát bờ: nhiều hơn ở Lạc Hà vì đầm rộng, tạo màu cho mặt nước. |
 | `am_suong.tham.nam_vang_luc` | Nấm vàng lục ẩm | nam | 2: vàng lục, lục sẫm | vua | co_cao | 2 | Cụm nấm mũ vàng lục mọc dày ở chỗ cỏ cao ẩm, nhìn rõ trong sương: mật độ nấm của đầm cao hơn mọi vùng khác. |
 | `am_suong.tham.say_nuoc_cao` | Sậy nước cao | lau_so | 2: nâu xám, xám bạc | day | ven_nuoc | 2 | Khóm sậy cao quá thắt lưng, bông xám bạc rung theo gió biển: mọc sát mép nước, dày thành bờ lau dọc đầm. |
 | `am_suong.tham.bui_lau_sam` | Bụi lau sẫm | bui | 2: xanh đen, lục tối | vua | co | 2 | Bụi lau thấp tròn màu sẫm gần như đen trong sương: chỉ cao tới gối nên không che người đi, tối hơn bụi ở Lạc Hà. |

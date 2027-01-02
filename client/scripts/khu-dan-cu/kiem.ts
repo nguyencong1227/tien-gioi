@@ -126,6 +126,7 @@ export function kiemBoCuc(bc: BoCuc): string[] {
   ])
     if (oChan[dat(x, y)]) loi.push(`${ten} ở ${x},${y} không đứng trên đất`);
   for (const [ten, x, y] of bc.ngoai ?? []) {
+    if (ten === "kc_thac") continue; // tựa vách đá, chân lấn xuống vũng nước: `dat-do-rong.test.ts` canh
     const nuoc = map.tiles[dat(x, y)] === T.Water;
     if (DUOI_NUOC.includes(ten) !== nuoc && (nuoc ? LAN_DA : DUOI_NUOC).includes(ten))
       loi.push(`${ten} ở ${x},${y} ${nuoc ? "rơi xuống" : "không ở dưới"} nước`);
