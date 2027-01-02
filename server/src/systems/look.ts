@@ -23,12 +23,22 @@ import {
 } from "@tien-gioi/shared";
 import type { SoulStore } from "../soul";
 import type { PlayerCtrl, World } from "../world";
+import { isGmAccount } from "./gm-guard";
 import { nearNpc } from "./near-npc";
 import { changeCoin, trySpendCoin } from "./wallet";
 
 /** Tập id ngoại trang đang sở hữu (từ chân linh đang giữ trong bộ nhớ; chỉ máy chủ này ghi nó). */
 export function ownedOf(c: PlayerCtrl): ReadonlySet<string> {
   return new Set(c.soul.wardrobe?.owned ?? []);
+}
+
+/**
+ * Điều kiện NHẬN một món (mục 147, `THIET_KE_NGU_KIEM.md` mục 10.4): vật ngự theo cờ `NGU_KIEM` (tắt = không ai, `gm` = chỉ tài khoản GM; không biết
+ * người nhận là ai thì coi là không phải GM). Món khác luôn được. MỌI đường cấp phải hỏi hàm này.
+ */
+export function cosmeticAllowed(w: World, c: PlayerCtrl | undefined, def: CosmeticDef): boolean {
+  if (def.slot !== "mount") return true;
+  return w.flight !== undefined && (!w.flight.gmOnly || isGmAccount(w, c));
 }
 
 /**
@@ -115,12 +125,12 @@ export function lookSet(w: World, sid: string, raw: unknown): void {
   sendWardrobe(w, sid);
 }
 
-export type GrantResult = "added" | "owned" | "unknown" | "full" | "error" | "gone";
+export type GrantResult = "added" | "owned" | "unknown" | "off" | "full" | "error" | "gone";
 
 /**
  * CỔNG CẤP DUY NHẤT ngoại trang vào kho (theo LINH HỒN, giữ qua kiếp): thành tựu, nhiệm vụ, mua, Duyên đều đi qua đây. Idempotent (nhận hai lần = một): ghi chân linh TRONG
  * `SoulStore.update` (nguyên tử, xếp hàng theo chân linh) rồi mới báo. Kết quả: `added` (thêm MỚI), `owned` (đã có hoặc là mục khởi đầu), `unknown` (id lạ), `full` (kho đầy,
- * không gỡ mục nào), `error` (kho chân linh lỗi), `gone` (người chơi không còn trong phòng). Không ném lỗi. `via` là nguồn (kiểm toán, không dữ liệu cá nhân).
+ * không gỡ mục nào), `off` (`cosmeticAllowed` từ chối), `error` (kho chân linh lỗi), `gone` (người chơi không còn trong phòng). Không ném lỗi. `via` là nguồn (kiểm toán, không dữ liệu cá nhân).
  * `notify = false`: không toast "Nhận ngoại trang" (nơi gọi tự báo, vd mua).
  */
 export async function grantCosmeticResult(
@@ -135,6 +145,7 @@ export async function grantCosmeticResult(
   if (!c) return "gone";
   const def = cosmeticOf(id, w.cosmetics);
   if (!def) return "unknown";
+  if (!cosmeticAllowed(w, c, def)) return "off";
   let result = "owned" as GrantResult; // gán trong hàm gọi lại: ép kiểu để TS không thu hẹp về "owned"
   try {
     c.soul = await souls.update(c.identity.soulKey, (s) => {
@@ -239,6 +250,7 @@ export async function lookBuy(
     !def ||
     def.source.kind !== "shop" ||
     def.retired === true ||
+    !cosmeticAllowed(w, c, def) ||
     !cosmeticFitsGender(def, sanitizeGender(c.save.gender))
   ) {
     toast(w, sid, "Món này không bán.", "bad");
@@ -310,13 +322,15 @@ export function cosmeticsBySource(
 export function withAchievementCosmetics(
   soul: Soul,
   table: readonly CosmeticDef[],
+  /** Nơi gọi truyền `cosmeticAllowed`; bỏ trống thì KHÔNG cấp vật ngự (quên là đóng, không phải mở). */
+  allow: (d: CosmeticDef) => boolean = (d) => d.slot !== "mount",
 ): { soul: Soul; added: CosmeticDef[] } {
   const ach = soul.social?.ach;
   if (!ach) return { soul, added: [] };
   let wardrobe = soul.wardrobe;
   const added: CosmeticDef[] = [];
   for (const d of table) {
-    if (d.retired === true || d.source.kind !== "achievement") continue;
+    if (d.retired === true || d.source.kind !== "achievement" || !allow(d)) continue;
     if (!Object.prototype.hasOwnProperty.call(ach, d.source.id)) continue;
     const r = wardrobeWith(wardrobe, d.id, table);
     if (!r.ok || !r.added) continue;
