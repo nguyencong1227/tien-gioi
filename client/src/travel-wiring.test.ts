@@ -57,4 +57,15 @@ describe("canh nối mã: qua cổng không báo mất kết nối", () => {
     expect(cho).toMatch(/!this\.canhXong\(\) && performance\.now\(\) < het/);
     expect(cho).toMatch(/this\.manChe = false;/);
   });
+
+  it("đấu trường, bí cảnh không có khu an toàn: `choCanh` trả ngay, trước khi che", () => {
+    const cho = between(
+      read("./scenes/WorldScene.ts"),
+      "public async choCanh(",
+      "public attachRoom(",
+    );
+    const ve = cho.search(/if \(kind === "arena" \|\| kind === "dungeon"\) return;/);
+    expect(ve).toBeGreaterThan(0);
+    expect(ve).toBeLessThan(cho.indexOf("this.manChe = true;"));
+  });
 });

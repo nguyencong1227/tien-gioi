@@ -4607,6 +4607,9 @@ export class WorldScene extends Phaser.Scene {
 
   /** Gọi ngay sau `changeMap`, khi màn chuyển cảnh còn che: chờ cây thật thay cây mặc định để người chơi không thấy cây đổi hình (#3998). Luôn xong trong `CANH_CHO_MS`. */
   public async choCanh(): Promise<void> {
+    // đấu trường, bí cảnh không có khu an toàn: mở màn ngay để người chơi kịp đánh trả
+    const { kind } = this.map.def;
+    if (kind === "arena" || kind === "dungeon") return;
     this.manChe = true;
     const het = performance.now() + CANH_CHO_MS;
     while (!this.canhXong() && performance.now() < het) await new Promise((r) => setTimeout(r, 16));
