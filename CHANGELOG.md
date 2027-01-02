@@ -10,6 +10,7 @@
 
 ### Người chơi
 
+- **Mép đường, cát và đá lát tự nhiên hơn (M, #3970):** chỗ đường giáp cát hoặc đá lát trước đây là một nét cong trơn như cắt giấy, nay có răng và cát vương ra như mép cỏ. Chỗ chặn đường không đổi.
 - **Thẻ mặc nhanh (C, mục 151.4, #3884):** vừa nhận món tốt hơn hẳn món đang mặc thì hiện thẻ có hình món, chỉ số tăng thêm và nút Mặc; đang đánh thì đợi đánh xong, 8 giây không chạm thì tự mất. Mặc rồi có nút Hoàn tác trong 5 giây, món cũ về túi.
 - **Học xong kinh quyển được hỏi gắn vào ô nào (C, mục 151.4, #3884):** còn ô trống thì chiêu mới tự vào ô như trước. Hết ô trống thì hiện hộp các ô đang mở, chạm một ô là thay, hoặc chọn Để sau. Đang đánh thì đợi đánh xong mới hỏi.
 - **Hình chiêu trên nút điện thoại to hơn (I, #3919):** hình trong nút tăng từ 28 lên 36 px, chiêu màu tối dễ nhận ra hơn; cỡ nút không đổi.
