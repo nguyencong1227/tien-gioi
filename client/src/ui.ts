@@ -213,7 +213,7 @@ import { avatarLayersOn } from "./gfx/avatar/avatar-flag";
 import { transitionMs, waitOrSkip } from "./gfx/scene-transition";
 import { getDisplay, onDisplayChange } from "./gfx/display";
 import { placeBreak } from "./hud-cung";
-import { datChoNhanDo } from "./nhan-do-cho";
+import { datChoNhanDo, gopLinhThach } from "./nhan-do-cho";
 import { refuseButton } from "./cham-nut";
 import { bindHoldSlot, MAX_CHOICES } from "./giu-o";
 import { bindTapHold, renderQuestLabel, type DrawAim } from "./nhan-nhiem-vu";
@@ -1275,7 +1275,9 @@ function showGainFeed(itemId: string, qty: number) {
 function showCoinGainFeed(amount: number) {
   if (amount === 0) return;
   const feed = $("gain-feed");
+  const tong = gopLinhThach(feed, amount);
   const item = document.createElement("div");
+  item.dataset.linhThach = `${tong}`;
   item.className = "gain-item gain-coin";
   const isGain = amount > 0;
   item.style.borderLeftColor = isGain ? "#ffe08a" : "#ff7875";
@@ -1287,7 +1289,7 @@ function showCoinGainFeed(amount: number) {
   icon.style.fontStyle = "normal";
 
   const text = document.createElement("span");
-  text.textContent = `${isGain ? "+" : ""}${amount} ${CURRENCY_NAME}`;
+  text.textContent = `${isGain ? "+" : ""}${tong.toLocaleString("vi-VN")} ${CURRENCY_NAME}`;
   item.append(icon, text);
   feed.append(item);
   datChoNhanDo(document, feed);
