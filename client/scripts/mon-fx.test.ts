@@ -133,7 +133,7 @@ describe("đòn quái thường: dữ liệu (#2942)", () => {
       for (const [k, o] of cua) {
         expect([o.art.fly, o.art.hit], k).toEqual(khuon);
         expect([o.low.fly, o.low.hit], k).toEqual(b.phan.map((p: any) => p.thap));
-        expect([o.art.flat, he[o.row?.[0] ?? 0], o.row?.[1] ?? 1], k).toEqual([true, b.loai[k], he.length]); // prettier-ignore
+        expect([o.art.flat, he[o.row[0]], o.row[1]], k).toEqual([true, b.loai[k], he.length]); // prettier-ignore
       }
     }
     expect(Object.keys(BOLT_OWN)).toHaveLength(DAN_RIENG.length + Object.values(DAN_HO as Record<string, any>).reduce((n, b) => n + Object.keys(b.loai).length, 0)); // prettier-ignore
@@ -151,9 +151,8 @@ describe("đòn quái thường: dữ liệu (#2942)", () => {
   it("mọi quái thường có hình cho đòn của nó: bắn thì có đạn đúng hệ, đánh gần thì có vệt đúng hệ", () => {
     for (const d of MONSTERS) {
       const el = d.boltElement ?? d.element;
-      const bolts = Object.keys(BOLT_KINDS).filter((e) => BOLT_KINDS[e]!.includes(d.id));
       // mỗi loài bắn xa có đúng MỘT nguồn hình: riêng, hoặc theo hệ
-      expect(bolts, d.id).toEqual(isRanged(d) && !ownBolt(d.id) ? [el] : []);
+      expect(BOLT_KINDS.get(d.id), d.id).toBe(isRanged(d) && !ownBolt(d.id) ? el : undefined);
       for (const low of [false, true]) {
         const o = ownBolt(d.id, low) ?? (isRanged(d) ? elementBolt(el, low) : null);
         if (o) expect([isRanged(d), partsOfKind(d.id, low)], d.id).toEqual([true, [o.fly, o.hit]]);

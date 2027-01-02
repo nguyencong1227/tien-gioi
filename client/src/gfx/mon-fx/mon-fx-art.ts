@@ -29,102 +29,57 @@ export interface OwnBolt {
   sheet: string;
   art: BoltArt;
   low: BoltLow;
-  /** Hàng khung theo hệ màu của loài, trên tổng số hàng trong tờ; bỏ trống = tờ một màu */
-  row?: readonly [number, number];
+  /** Hàng khung theo hệ màu của loài, trên tổng số hàng trong tờ */
+  row: readonly [number, number];
 }
-/** Một pha đã cắt lề: ô rộng, cao, neo ngang, neo dọc, ms mỗi khung. */
-type Pha = readonly [number, number, number, number, number];
-/** Họ đạn #3807: bay 8 khung, trúng 9 khung nằm ở chân người trúng. `kinds` = loài -> hàng khung theo hệ đạn của nó. */
-function hoDan(
-  sheet: string,
-  kinds: Readonly<Record<string, number>>,
-  bay: Pha,
-  trung: Pha,
-  low: readonly number[] = [0, 2, 4, 7],
-): Record<string, OwnBolt> {
-  const pha = ([w, h, ax, ay, ms]: Pha, count: number): BoltPhase => ({ w, h, ax, ay, count, ms });
-  const art = { fly: pha(bay, 8), hit: pha(trung, 9), flat: true, hide: 14 };
-  const rows = Math.max(...Object.values(kinds)) + 1;
-  return Object.fromEntries(
-    Object.entries(kinds).map(([kind, row]) => [
-      kind,
-      {
-        sheet,
-        art,
-        low: { fly: [0, 4], hit: low },
-        ...(rows > 1 && { row: [row, rows] as const }),
-      },
-    ]),
-  );
-}
-export const BOLT_OWN: Readonly<Record<string, OwnBolt>> = {
+/** Một pha: ô rộng, cao, neo ngang, neo dọc, ms mỗi khung, số khung. */
+type Pha = readonly [number, number, number, number, number, number];
+const pha = ([w, h, ax, ay, ms, count]: Pha): BoltPhase => ({ w, h, ax, ay, count, ms });
+/** Mỗi họ: tờ, loài của từng hàng màu (mỗi chuỗi một hàng khung, các loài cách nhau dấu cách), pha bay, pha trúng (nằm ở chân người trúng), khung trúng giữ lại ở bậc Thấp. */
+const HO_DAN: readonly (readonly [string, readonly string[], Pha, Pha, number[]?])[] = [
   // Rắn phun độc: nọc lục, đọng vũng sủi
-  thanh_lan_xa: {
-    sheet: "dq-09",
-    art: {
-      fly: { w: 56, h: 36, ax: 42, ay: 18, count: 8, ms: 55 },
-      hit: { w: 54, h: 48, ax: 27, ay: 32, count: 9, ms: 70 },
-      flat: true,
-      hide: 14,
-    },
-    low: { fly: [0, 4], hit: [0, 2, 4, 7] },
-  },
+  ["09", ["thanh_lan_xa"], [56, 36, 42, 18, 55, 8], [54, 48, 27, 32, 70, 9]],
   // Hồ bắn hỏa: cầu lửa ba đuôi cáo
-  huyen_ho: {
-    sheet: "dq-10",
-    art: {
-      fly: { w: 64, h: 44, ax: 50, ay: 22, count: 8, ms: 55 },
-      hit: { w: 60, h: 64, ax: 30, ay: 42, count: 8, ms: 60 },
-      flat: true,
-      hide: 14,
-    },
-    low: { fly: [0, 4], hit: [0, 2, 5, 6] },
-  },
-  // Phun độc: bong bóng nọc
-  ...hoDan("dq-14", { doc_thiem: 0, doc_tuoc: 0 }, [50, 24, 38, 12, 55], [51, 44, 26, 30, 65]),
+  ["10", ["huyen_ho"], [64, 44, 50, 22, 55, 8], [60, 64, 30, 42, 60, 8], [0, 2, 5, 6]],
+  // Từ đây là chín họ #3807, ô đã cắt lề. Phun độc: bong bóng nọc
+  ["14", ["doc_thiem doc_tuoc"], [50, 24, 38, 12, 55, 8], [51, 44, 26, 30, 65, 9]],
   // Phi vũ: chùm lông dao
-  ...hoDan(
-    "dq-15",
-    { phong_nha: 0, liet_khong_ung: 0 },
-    [49, 32, 40, 17, 50],
-    [58, 47, 30, 33, 65],
-  ),
+  ["15", ["phong_nha liet_khong_ung"], [49, 32, 40, 17, 50, 8], [58, 47, 30, 33, 65, 9]],
   // Huyết pháp: bàn tay máu (hỏa, âm)
-  ...hoDan(
-    "dq-16",
-    { huyet_anh: 0, huyet_mi: 1, huyet_sat_chan_truyen: 1 },
-    [53, 26, 44, 13, 55],
-    [52, 46, 26, 32, 65],
-  ),
+  [
+    "16",
+    ["huyet_anh", "huyet_mi huyet_sat_chan_truyen"],
+    [53, 26, 44, 13, 55, 8],
+    [52, 46, 26, 32, 65, 9],
+  ],
   // Sói hú: đầu sói bằng gió (phong, âm)
-  ...hoDan(
-    "dq-17",
-    { hac_phong_lang: 0, tan_anh_lang: 1 },
-    [56, 22, 46, 12, 50],
-    [56, 49, 28, 36, 60],
-  ),
+  ["17", ["hac_phong_lang", "tan_anh_lang"], [56, 22, 46, 12, 50, 8], [56, 49, 28, 36, 60, 9]],
   // U hồn: lửa ma có mặt (âm, băng)
-  ...hoDan("dq-18", { hai_u_linh: 0, han_son_quy: 1 }, [53, 26, 40, 13, 55], [47, 54, 24, 38, 65]),
+  ["18", ["hai_u_linh", "han_son_quy"], [53, 26, 40, 13, 55, 8], [47, 54, 24, 38, 65, 9]],
   // Vượn ném linh thạch (mộc, kim, thổ)
-  ...hoDan(
-    "dq-19",
-    { vien_linh: 0, thong_ty_vien: 1, thinh_kinh_bach_vien: 2 },
-    [54, 24, 42, 12, 55],
-    [56, 49, 28, 33, 60],
-  ),
+  [
+    "19",
+    ["vien_linh", "thong_ty_vien", "thinh_kinh_bach_vien"],
+    [54, 24, 42, 12, 55, 8],
+    [56, 49, 28, 33, 60, 9],
+  ],
   // Kiếm khí
-  ...hoDan("dq-20", { kiem_linh: 0 }, [52, 32, 39, 16, 50], [48, 60, 24, 43, 60]),
+  ["20", ["kiem_linh"], [52, 32, 39, 16, 50, 8], [48, 60, 24, 43, 60, 9]],
   // Nhật luân: bánh xe nắng
-  ...hoDan(
-    "dq-21",
-    { hao_quang_linh: 0 },
-    [55, 28, 41, 14, 55],
-    [46, 55, 23, 40, 60],
-    [0, 1, 4, 7],
-  ),
+  ["21", ["hao_quang_linh"], [55, 28, 41, 14, 55, 8], [46, 55, 23, 40, 60, 9], [0, 1, 4, 7]],
   // Hồ băng: hoa tuyết ba đuôi
-  ...hoDan("dq-22", { suong_ho: 0 }, [58, 30, 45, 14, 55], [52, 39, 26, 24, 60]),
-};
+  ["22", ["suong_ho"], [58, 30, 45, 14, 55, 8], [52, 39, 26, 24, 60, 9]],
+];
+export const BOLT_OWN: Readonly<Record<string, OwnBolt>> = Object.fromEntries(
+  HO_DAN.flatMap(([so, hang, bay, trung, hit = [0, 2, 4, 7]]) => {
+    const art = { fly: pha(bay), hit: pha(trung), flat: true, hide: 14 };
+    const low = { fly: BOLT_LOW.fly, hit };
+    return hang.flatMap(
+      (loai, i) =>
+      loai.split(" ").map((k) => [k, { sheet: `dq-${so}`, art, low, row: [i, hang.length] }] as const), // prettier-ignore
+    );
+  }),
+);
 /** Khuôn của một tờ đòn gần: ô `w` x `h`, neo (`ax`, `ay`), `count` khung mỗi hệ, mỗi khung `ms`. */
 export interface MeleeArt {
   w: number;
@@ -143,19 +98,11 @@ export interface MeleeArt {
 /** Khuôn mặc định: ô 60x60, tâm quái (6, 30), hướng sang phải; 5 khung mỗi hệ, các hệ nối nhau trong một tờ. */
 export const MELEE_ART: MeleeArt = { w: 60, h: 60, ax: 6, ay: 30, count: 5, ms: 45, still: 1 };
 
-const BOLT_SHEET: Readonly<Record<string, string>> = {
-  kim: "dq-01",
-  moc: "dq-02",
-  thuy: "dq-03",
-  hoa: "dq-04",
-  tho: "dq-05",
-  phong: "dq-06",
-  bang: "dq-07",
-  am: "dq-08",
-};
+/** Hệ có đạn chung, theo thứ tự tờ `dq-01` .. `dq-08`. */
+const BOLT_ELEMENTS = ["kim", "moc", "thuy", "hoa", "tho", "phong", "bang", "am"];
 
-/** Hệ đạn -> loài bắn nó mà CHƯA có hình riêng ở `BOLT_OWN` (hiện không còn loài nào; quái mới chưa vẽ đạn thì thêm vào đây). Ghi tay vì gói client không có `behavior` / `boltElement` (`build/strip-server-fields.ts`); test đối chiếu với luật bắn của máy chủ. */
-export const BOLT_KINDS: Readonly<Record<string, readonly string[]>> = {};
+/** Loài bắn xa CHƯA có hình riêng ở `BOLT_OWN` -> hệ đạn của nó (hiện không còn loài nào; quái mới chưa vẽ đạn thì thêm vào đây). Ghi tay vì gói client không có `behavior` / `boltElement` (`build/strip-server-fields.ts`); test đối chiếu với luật bắn của máy chủ. */
+export const BOLT_KINDS: ReadonlyMap<string, string> = new Map();
 
 export interface MeleeSheet {
   /** Mỗi hệ một hàng khung trong tệp, theo thứ tự này; rỗng = một hàng dùng cho mọi hệ. */
@@ -308,9 +255,6 @@ export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
   },
 };
 
-const BOLT_OF = new Map<string, string>();
-for (const [element, kinds] of Object.entries(BOLT_KINDS))
-  for (const kind of kinds) BOLT_OF.set(kind, element);
 const MELEE_OF = new Map<string, string>();
 for (const [sheet, s] of Object.entries(MELEE_SHEETS))
   for (const kind of s.kinds) MELEE_OF.set(kind, sheet);
@@ -356,8 +300,9 @@ function boltSet(
 
 /** Đạn theo hệ; `null` = hệ lạ hoặc không có hệ. */
 export function elementBolt(element: unknown, low = false): BoltSet | null {
-  if (typeof element !== "string" || !Object.hasOwn(BOLT_SHEET, element)) return null;
-  const sheet = BOLT_SHEET[element]!;
+  const i = BOLT_ELEMENTS.indexOf(element as string);
+  if (i < 0) return null;
+  const sheet = `dq-0${i + 1}`;
   return boltSet([sheet, `${sheet}-trung`], BOLT_ART, low ? BOLT_LOW : null, BOLT_FILE);
 }
 
@@ -453,7 +398,7 @@ export function chargeHitShift(kind: string): number {
 /** Mọi phần hình một loài quái dùng tới; bậc Thấp thì bản rút gọn. */
 export function partsOfKind(kind: string, low = false): MonFxPart[] {
   const lao = (Object.keys(CHARGE_PIECES) as PieceId[]).map((id) => chargePart(kind, id, low));
-  const o = ownBolt(kind, low) ?? elementBolt(BOLT_OF.get(kind), low);
+  const o = ownBolt(kind, low) ?? elementBolt(BOLT_KINDS.get(kind), low);
   const dan = o ? [o.fly, o.hit] : [];
   return [meleePart(kind, low), ...dan, ...lao, bitePart(kind, low)].filter((p) => p !== null);
 }
