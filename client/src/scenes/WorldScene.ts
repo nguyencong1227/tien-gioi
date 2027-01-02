@@ -83,7 +83,7 @@ import {
   type HitInput,
   type MyAttack,
 } from "../gfx/fx/combat-fx";
-import { PORTAL_ANCHOR, PORTAL_FRAME, portalPlace } from "../gfx/portal/portal-art";
+import { PORTAL_ANCHOR, PORTAL_FRAME, depthByPortal, portalPlace } from "../gfx/portal/portal-art";
 import { loadPortalSheet } from "../gfx/portal/portal-sheet";
 import { DungeonGate } from "../gfx/dungeon-gate/dungeon-gate";
 import type { BossMoments } from "../gfx/boss-moment/boss-moments";
@@ -2746,8 +2746,14 @@ export class WorldScene extends Phaser.Scene {
         .image(x + dx, y + dy, key, frame)
         .setOrigin(spriteOriginX(sp.originX, p.flip), sp.originY)
         .setScale((TILE / VISUAL_TILE) * sp.scale)
-        .setFlipX(p.flip)
-        .setDepth(flat ? -7.9 : y + dy);
+        .setFlipX(p.flip);
+      const left = im.x - im.displayWidth * im.originX;
+      const top = im.y - im.displayHeight * im.originY;
+      im.setDepth(
+        flat
+          ? -7.9
+          : depthByPortal({ left, right: left + im.displayWidth, top, y: im.y }, this.map.portals),
+      );
       out.push(im);
       if (sp.tint !== undefined) im.setTint(sp.tint);
     };

@@ -42,3 +42,26 @@ export function portalPlace(p: { x: number; y: number; r: number }) {
   const foot = p.y + FOOT;
   return { x: p.x, y: foot, depth: p.y - p.r, labelY: foot + 14 };
 }
+
+/** Nửa bề ngang phần thấy được của cổng (khung 104x112 chừa lề cho tia sáng). */
+const BODY_HALF = 40;
+/** Cây có gốc thấp hơn chân cổng trong chừng này (một ô) vẫn bị đẩy ra sau: tán của nó trùm lên xoáy. */
+const FRONT = 32;
+
+/**
+ * Độ sâu của cây / đá có gốc ở `y`, hình phủ `left..right` và cao tới `top`: cái nào trùm lên cổng thì vẽ SAU cổng (#3910), còn lại giữ `y`.
+ * Cổng vẽ ở độ sâu thấp (`portalPlace`) để người luôn đứng trước nó, nên nếu để nguyên thì mọi cây quanh cổng cũng đè lên cổng. Thứ tự giữa các cây bị đẩy giữ như cũ.
+ */
+export function depthByPortal(
+  o: { left: number; right: number; top: number; y: number },
+  portals: readonly { x: number; y: number; r: number }[],
+): number {
+  for (const p of portals) {
+    const at = portalPlace(p);
+    const end = at.y + FRONT;
+    if (o.y < at.depth || o.y > end) continue;
+    if (o.right <= at.x - BODY_HALF || o.left >= at.x + BODY_HALF || o.top >= at.y) continue;
+    return at.depth - 1 + (0.9 * (o.y - at.depth)) / (end - at.depth);
+  }
+  return o.y;
+}
