@@ -18,7 +18,7 @@ export const KY_NGO_DOT4: SuKienKyNgo[] = [
     maxRealm: 3,
     weight: 3,
     cooldownPlayMs: 60 * 60_000,
-    text: "Chim trong rừng bỗng im bặt. Bụi gai bên đường rẽ ra, một con Rắn Con vọt tới, hơi thở hôi tanh phả vào mặt. Nó quấn nửa thân vào cành khô, cái đầu tam giác hướng thẳng về phía ngươi, lưỡi xé ra xé vào.",
+    text: "Chim trong rừng bỗng im bặt. Bụi gai bên đường rẽ ra, một con Rắn Con vọt tới, hơi thở hôi tanh phả vào mặt. Nó quấn nửa thân vào cành khô, cái đầu tam giác hướng thẳng về phía ngươi, lưỡi thè ra thụt vào.",
     choices: [
       {
         id: "danh",
@@ -30,7 +30,7 @@ export const KY_NGO_DOT4: SuKienKyNgo[] = [
           coin: 2,
         },
         fail: {
-          log: "Con rắn quá nhanh, cắn trúng một nhát trước khi ngươi hạ nó. Nọc độc tê rần cả cánh tay, ngươi phải mất một lúc mới tán hết. Thắng mà đau.",
+          log: "Con rắn nhanh hơn ngươi tưởng, cắn trúng một nhát vào cẳng tay ngay từ đầu. Nọc độc tê rần, ngươi chật vật vừa lùi vừa tán nọc mới thoát khỏi rừng, để con rắn còn đó. Đòn đầu tiên đã thua, nhớ đời.",
         },
       },
       {
@@ -63,7 +63,7 @@ export const KY_NGO_DOT4: SuKienKyNgo[] = [
           tuViPct: 1,
         },
         fail: {
-          log: "Bầy sói quá đông, ngươi bị cắn một nhát vào cánh tay trước khi đẩy chúng lùi. May còn kịp đốt đống lửa cho tàn lửa bay lên, sói sợ lửa mà tan. Thắng mà thương, phải băng vết thương trước khi tiếp tục lên đường.",
+          log: "Bầy sói quá đông, ngươi bị cắn một nhát vào cánh tay trước khi dựng nổi vòng phòng. May còn kịp đốt đống lửa cho tàn lửa bay lên, sói sợ lửa mà tản. Ngươi băng vết thương, tìm nơi khác nghỉ — đêm nay không yên ổn.",
         },
       },
       {
@@ -92,18 +92,18 @@ export const KY_NGO_DOT4: SuKienKyNgo[] = [
         label: "Đánh giành động phủ với chủ hang",
         fight: { monsterId: "hung_au" },
         ok: {
-          log: "Ngươi đỡ trọn một chưởng nặng như núi rồi đánh tan con Hùng Ấu. Thú trưởng ngã gục, động phủ lại thuộc về người ngồi. Ngươi vào động tiếp tục bế quan, lòng hiểu thêm chữ tranh ở chỗ đứng trước sức mạnh lớn hơn mình.",
+          log: "Ngươi đỡ trọn một chưởng nặng như núi rồi đánh tan con Hùng Ấu. Nó ngã gục, động phủ lại thuộc về người ngồi. Ngươi vào động tiếp tục bế quan, lòng hiểu thêm chữ tranh ở chỗ đứng trước sức mạnh lớn hơn mình.",
           tuViPct: 1,
         },
         fail: {
-          log: "Chưởng của Hùng Ấu quá nặng, ngươi bị bạt văng ra cửa hang, suýt rơi xuống vực. May còn kịp độn đi, để thú trưởng tiếp tục ngủ trong động của nó.",
+          log: "Chưởng của Hùng Ấu quá nặng, ngươi bị bạt văng ra cửa hang, suýt rơi xuống vực. May còn kịp độn đi, để con Hùng Ấu tiếp tục ngủ trong động của nó.",
         },
       },
       {
         id: "rut_hang",
         label: "Nhường hang, rút đi tìm nơi khác",
         ok: {
-          log: "Ngươi lặng lẽ lùi ra khỏi cửa hang, để con Hùng Ấu trở về ổ của nó. Đi tìm động khác mất công nhưng khỏi chảy máu. Ở đời, biết nhường chỗ cho kẻ ở đời lâu hơn.",
+          log: "Ngươi lặng lẽ lùi ra khỏi cửa hang, để con Hùng Ấu trở về ổ của nó. Đi tìm động khác mất công nhưng khỏi chảy máu. Biết nhường chỗ cho chủ nhà cũng là một cách sống.",
           tuViPct: 0.5,
         },
       },
@@ -125,12 +125,12 @@ export const KY_NGO_DOT4: SuKienKyNgo[] = [
         label: "Chặt cờ, đánh tan ma tu",
         fight: { monsterId: "huyet_anh" },
         ok: {
-          log: "Ngươi trỏ kiếm chặt gãy cán cờ, huyết ảnh trên mặt cờ la hét tan biến. Ma tu thất thần, bị ngươi đánh tan trước khi kịp rút thân. Ngươi nhận linh thạch nó dự phòng, lòng nhẹ vì đã dứt một mối họa cho kẻ lữ hành sau này.",
+          log: "Ngươi trỏ kiếm chặt gãy cán cờ, huyết ảnh trên mặt cờ la hét tan biến. Ma tu thất thần, bị ngươi đánh tan trước khi kịp rút thân. Ngươi nhặt được ít linh thạch nó đánh rơi, lòng nhẹ vì đã dứt một mối họa cho kẻ lữ hành sau này.",
           tuViPct: 1,
           coin: 4,
         },
         fail: {
-          log: "Huyết ảnh trên cờ lao ra quấn lấy thần thức ngươi, ma tu thừa cơ hút một phần tinh hoa. May ngươi dứt khoát độn đi, để lại lá cờ cắm chơ vơ giữa đêm.",
+          log: "Huyết ảnh trên cờ lao ra quấn lấy thần thức ngươi, choáng váng cả một hồi. May ngươi dứt khoát độn đi, để lại lá cờ cắm chơ vơ giữa đêm — lần này bỏ chạy còn hơn mất hồn.",
         },
       },
       {
@@ -164,14 +164,14 @@ export const KY_NGO_DOT4: SuKienKyNgo[] = [
           coin: 3,
         },
         fail: {
-          log: "Ngạ Quỷ túm lấy tay ngươi hút một hơi, ngươi cảm thấy sinh cơ bị kéo yếu đi. May còn kịp đánh bật nó ra rồi độn đi. Thắng dở, phải dưỡng thương một lúc.",
+          log: "Ngạ Quỷ túm lấy tay ngươi hút một hơi, ngươi hoa mắt chóng mặt, suýt gục. May còn kịp đánh bật nó ra rồi độn đi, tìm nơi dưỡng thương một lúc. Đòn này thua thiệt, nhớ tránh lão ma kiểu đó.",
         },
       },
       {
         id: "doan_tho",
-        label: "Đốt sinh cơ độn đi, khỏi đánh",
+        label: "Hóa khói độn đi, khỏi đánh",
         ok: {
-          log: "Ngươi cắn răng đốt một mẩu sinh cơ, hóa khói lặn mất trước mắt lão ma. Nó vươn tay tóm hụt, rủa một câu rồi tan vào mưa. Nhàn mà mất chút tuổi — nhưng còn mạng.",
+          log: "Ngươi niệm độn thuật hóa khói lặn mất trước mắt lão ma. Nó vươn tay tóm hụt, rủa một câu rồi tan vào mưa. Nhàn mà còn mạng, khỏi đụng vào thứ lão ma đó.",
           tuViPct: 0.5,
         },
       },
@@ -193,7 +193,7 @@ export const KY_NGO_DOT4: SuKienKyNgo[] = [
         label: "Dò thần thức trước khi lại gần",
         requires: { stat: "thanThuc", min: 2 },
         ok: {
-          log: "Thần thức ngươi quét qua, thấy rõ ba kẻ mai phục núp sau lùm cây, tay lăm lăm binh khí. Hóa ra gã ngã đường là mồi nhử. Ngươi lộ ra đã biết, mấy kẻ mai phục mất vía bỏ chạy. Đứng ngoài vòng lao đao mà thắng.",
+          log: "Thần thức ngươi quét qua, thấy rõ ba kẻ mai phục núp sau lùm cây, tay lăm lăm binh khí. Hóa ra gã ngã đường là mồi nhử. Ngươi lộ ra đã biết, mấy kẻ mai phục mất vía bỏ chạy. Không thèm đụng vào bẫy, ngươi bước tiếp như không có gì.",
           tuViPct: 1,
         },
       },
@@ -244,7 +244,7 @@ export const KY_NGO_DOT4: SuKienKyNgo[] = [
         },
       },
       {
-        id: "vượt",
+        id: "vuot",
         label: "Vượt lên đi trước, không dính chuyện",
         ok: {
           log: "Ngươi lướt lên trước, để lão gánh củi đi chậm theo lối mòn. Không biết lão là ai, cũng chẳng bận tâm. Có những người lạ nên để yên là người lạ.",
@@ -262,13 +262,13 @@ export const KY_NGO_DOT4: SuKienKyNgo[] = [
     maxRealm: 4,
     weight: 3,
     cooldownPlayMs: 60 * 60_000,
-    text: "Một con thú non lạc mẹ chui vào chỗ ngươi nghỉ, rúc dưới vạt áo kêu chiêm chiếp. Chưa kịp đuổi đi thì cây cối rạp xuống: con thú mẹ đã đánh hơi thấy con mình trên người ngươi, đứng mũi chịu sào, mắt đỏ ngầu.",
+    text: "Một con thú non lạc mẹ chui vào chỗ ngươi nghỉ, rúc dưới vạt áo kêu chiêm chiếp. Chưa kịp đuổi đi thì cây cối rạp xuống: con thú mẹ đã đánh hơi thấy con mình trên người ngươi, chắn trước mặt ngươi, mắt đỏ ngầu.",
     choices: [
       {
         id: "dat_con",
         label: "Đặt con non xuống, lùi lại tạ lỗi",
         ok: {
-          log: "Ngươi cẩn thận đặt thú non vào lòng thú mẹ, rồi lùi ba bước. Thú mẹ dụi đầu vào con, liếc ngươi một cái rồi dẫn đàn con đi. Ngươi học được rằng với vạn vật, nhường nhịn đôi khi mạnh hơn đao kiếm.",
+          log: "Ngươi cẩn thận đặt thú non vào lòng thú mẹ, rồi lùi ba bước. Thú mẹ dụi đầu vào con, liếc ngươi một cái rồi dẫn con đi. Ngươi học được rằng với vạn vật, nhường nhịn đôi khi mạnh hơn đao kiếm.",
           tuViPct: 1,
         },
       },
@@ -276,7 +276,7 @@ export const KY_NGO_DOT4: SuKienKyNgo[] = [
         id: "om_con",
         label: "Ôm con non dẫn về chỗ mẹ nó",
         ok: {
-          log: "Ngươi không bỏ con non, mà ôm nó đi thẳng tới chỗ thú mẹ đang chờ, đặt xuống nhẹ nhàng. Thú mẹ liếm con, rồi quay sang với ngươi một tiếng như cảm tạ. Một việc nhỏ mà lòng nhẹ cả buổi.",
+          log: "Ngươi không bỏ con non, mà ôm nó đi thẳng tới chỗ thú mẹ đang chờ, đặt xuống nhẹ nhàng. Thú mẹ liếm con, rồi quay sang nhìn ngươi một lúc như cảm tạ. Một việc nhỏ mà lòng nhẹ cả buổi.",
           tuViPct: 1,
         },
       },
