@@ -7,7 +7,7 @@
 
 - **Client tự suy động tác**, KHÔNG thêm trường state / tin nhắn: đứng / đi / chạy từ tốc độ đo được của vị trí (bản dựng client không có `speed` của quái, `client/build/strip-server-fields.ts`), đánh từ tin `fx` loại `mslash`, trúng đòn từ tin `dmg` có `target` là quái, chết từ việc quái biến khỏi state. Thiếu trạng thái nào thì ghi ở #2659 cho A quyết.
 - **Thiếu thì rơi về cũ:** loài không có manifest (hoặc manifest hỏng, `parseMonMotion` trả `null`) dùng nguyên `mon-anim.ts`. Loài có manifest nhưng thiếu một động tác tuỳ chọn thì động tác đó bị bỏ qua (`tracker.has(...)` cho người gọi quyết định dùng hoạt ảnh cũ).
-- **Chân không trượt:** đi / chạy chạy theo QUÃNG ĐƯỜNG: số chu kì = quãng đã đi / (`stride` x phóng hình). Bàn chân bám đất ở mọi tốc độ, kể cả khi quái chậm lại vì choáng / làm chậm.
+- **Chân không trượt:** đi / chạy chạy theo QUÃNG ĐƯỜNG: số chu kì = quãng đã đi / (`stride` x phóng hình). Bàn chân bám đất ở mọi tốc độ, kể cả khi quái chậm lại vì choáng / làm chậm. Trần 27 khung/giây (`MAX_GAIT_FPS`, #3970): loài bước ngắn đuổi nhanh hơn trần thì chân trượt một phần, đổi lại không nhấp nháy.
 - **Không đổi luật game:** giữ cỡ khung, neo chân, vùng va chạm; không đổi cân bằng. Tải theo bản đồ (lát sau).
 
 ## 2. Tên khung

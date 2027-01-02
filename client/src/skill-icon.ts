@@ -93,17 +93,20 @@ const O_CHIEU: ReadonlyMap<unknown, number> = new Map(TO.id.map((id, i) => [id, 
 /** Vùng đặt hình riêng trong khung 24 x 24: lọt trong nét khung trong cùng của mọi phẩm. */
 const HINH = { dau: 3, canh: 18 } as const;
 
+/** Phần màu hệ trong nền ô. Hệ Thổ: hình cũng nâu như màu hệ nên nền tối hơn, không thì hình chìm ở màn 1x (#3919). `nenHe` ở script dựng tờ phải cùng số. */
+export const phanNenHe = (he: unknown): number => (he === "tho" ? 0.1 : 0.28);
+
 /**
  * Nền màu hệ + ô của chiêu. Chỉ ghép SỐ và băm của tệp chỉ mục, không ghép id. Cỡ của `<svg>` trong ghi CẢ thuộc tính (Chrome không đọc cỡ CSS
  * của `<svg>` lồng, thiếu thì thành 100 %) LẪN `style` (trình duyệt có đọc thì `.ico svg { width }` đè mất thuộc tính).
  */
-function hinhRieng(o: number, mau: string): string {
+function hinhRieng(o: number, mau: string, phanNen: number): string {
   const { dau, canh } = HINH;
   const x = (o % TO.cot) * TO.o;
   const y = Math.floor(o / TO.cot) * TO.o;
   const nen = `x="1" y="1" width="22" height="22" rx="4" stroke="none"`;
   return (
-    `<rect ${nen} fill="#15120e" fill-opacity="1" /><rect ${nen} fill="${mau}" fill-opacity="0.28" />` +
+    `<rect ${nen} fill="#15120e" fill-opacity="1" /><rect ${nen} fill="${mau}" fill-opacity="${phanNen}" />` +
     `<svg x="${dau}" y="${dau}" width="${canh}" height="${canh}" style="width:${canh}px;height:${canh}px" viewBox="${x} ${y} ${TO.o} ${TO.o}">` +
     `<image href="/assets/bieu-tuong/chieu.png?v=${TO.v}" width="${TO.cot * TO.o}" height="${Math.ceil(TO.id.length / TO.cot) * TO.o}" /></svg>`
   );
@@ -121,7 +124,7 @@ export function skillIconSvg(def: SkillIconDef): string {
   const hinh =
     o === undefined
       ? `<g transform="${GLYPH_TRANSFORM}" stroke-width="2.2">${STYLE_PATH[style]}</g>`
-      : hinhRieng(o, c);
+      : hinhRieng(o, c, phanNenHe(def.element));
   // hình riêng nằm DƯỚI khung để nét phẩm luôn đọc được
   return (
     `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="${c}" fill-opacity="0.35" stroke="${c}" stroke-width="1.6">` +

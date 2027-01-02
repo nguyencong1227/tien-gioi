@@ -140,12 +140,10 @@ import {
   type QuestRewardView,
 } from "./quest-reward-view";
 import {
-  questCardSubtitle,
   dialogRewardOf,
   doneRows,
   doneSummary,
   QuestReadyWatcher,
-  questKind,
   questReadyToast,
   rewardParts,
 } from "./quest-log";
@@ -206,10 +204,8 @@ import type { AmbushDeps } from "./panels/ambush-modal";
 import { LEAVE_BUTTONS, pickPromptButton, pickVisible, type PromptAnswer } from "./prompts";
 import { dirOfArrowKey, moveFocus, ownsArrowKeys, withFocusKept } from "./panel-nav";
 import { skillsBadgeCount, type SkillsPanelModel } from "./skills-panel";
-import type { SkillsPanelDeps } from "./panels/skills-modal";
+import type { SkillsMoiDeps } from "./panels/skills-moi";
 import type { PanelTabsDeps, TabId } from "./panels/panel-tabs";
-import { menuMoiOn } from "./menu-moi-flag";
-import type { CharPanelDeps } from "./panels/char-modal";
 import type { DaoTheDeps } from "./panels/dao-the-moi";
 import type { TuiDeps } from "./panels/tui-moi";
 import type { NhiemVuDeps } from "./panels/nhiem-vu-moi";
@@ -217,6 +213,7 @@ import { avatarLayersOn } from "./gfx/avatar/avatar-flag";
 import { transitionMs, waitOrSkip } from "./gfx/scene-transition";
 import { getDisplay, onDisplayChange } from "./gfx/display";
 import { placeBreak } from "./hud-cung";
+import { datChoNhanDo } from "./nhan-do-cho";
 import { refuseButton } from "./cham-nut";
 import { bindHoldSlot, MAX_CHOICES } from "./giu-o";
 import { bindTapHold, renderQuestLabel, type DrawAim } from "./nhan-nhiem-vu";
@@ -280,14 +277,13 @@ import {
   shouldShowNewbieGuide,
   markNewbieGuideDismissed,
 } from "./a11y";
-import { $, buttonShown, fmt, hexColor, onPress, readPref, writePref } from "./ui-util";
+import { $, buttonShown, fmt, onPress, readPref, writePref } from "./ui-util";
 import { showMapCard } from "./art-image";
 import { NpcPortraitSlot } from "./npc-portrait";
 import { packs } from "./gfx/packs";
 import { renderPrivateCredits } from "./private-credits";
 import {
   BreakReadyWatcher,
-  describeStep,
   doingSitGuidance,
   doingTinhToa,
   renderQuestTrackerView,
@@ -423,6 +419,8 @@ export interface UiCallbacks {
   isFighting?: () => boolean;
   /** Vị trí người chơi trong bản đồ hiện tại (Nhiệm vụ kiểu mới: nút "Trả N nhiệm vụ ở đây" chỉ hiện khi người giao trong tầm); `undefined` khi chưa có cảnh */
   getMyPos?: () => { x: number; y: number; mapId: string } | undefined;
+  /** Đánh hoặc bị đánh trong 8 giây gần nhất (khác `isFighting`: khoá mục tiêu không tính) */
+  inCombat?: () => boolean;
   /** Túi đồ kiểu mới: khoá / mở khoá một LOẠI món (`invLock`); máy chủ trả lại `InvMsg.locked`, client không đoán trước */
   onInvLock?: (itemId: string, locked: boolean) => void;
   /** Bảng Công pháp vừa mở: cảnh dựng mô hình mới từ sổ chiêu hiện tại (`ui.setSkillsModel`) */
@@ -452,7 +450,6 @@ let invOpen = false;
 let charModalOpen = false;
 let forgeModalOpen = false;
 let lastForgedItemId: string | null = null;
-let previewEquipItemId: string | null = null;
 let questModalOpen = false;
 let skillsModalOpen = false;
 let skillsModel: SkillsPanelModel | null = null;
@@ -788,16 +785,10 @@ const slotNameEls: HTMLElement[] = [];
 const slotQtyEls: HTMLElement[] = [];
 const slotCdEls: HTMLElement[] = [];
 
-/** Áp biểu tượng vật phẩm (ảnh asset thật kèm màu nền dự phòng). */
+/** Áp biểu tượng vật phẩm. KHÔNG lót nền cùng màu món: hình chìm vào viên bi cùng màu (173 / 310 món, #3919); khung chung ở luật `.hinh-mon` của `style.css`. */
 function applyItemVisual(el: HTMLElement, def: ItemDef | undefined) {
-  if (!def) {
-    el.style.backgroundImage = "none";
-    el.style.backgroundColor = "transparent";
-    return;
-  }
-  const color = hexColor(def.color);
-  el.style.backgroundColor = color;
-  el.style.backgroundImage = `url("/assets/items/${def.id}.png"), radial-gradient(circle at 35% 30%, rgba(255,255,255,0.65), ${color} 70%)`;
+  el.classList.toggle("hinh-mon", !!def);
+  el.style.backgroundImage = def ? `url("/assets/items/${def.id}.png")` : "none";
 }
 
 function getCtx(): QuestCtx {
@@ -1237,7 +1228,7 @@ function renderInventory() {
   $("inv-count").textContent = `${used} / ${INVENTORY_SLOTS} ô`;
   renderSlotDetail();
   renderQuickbar();
-  if (invOpen && menuMoiOn()) tuiMoiRunner.run((m) => m.tuiMoi.refresh()); // kiểu mới: dấu ▲ + bộ lọc + thứ tự xem
+  if (invOpen) tuiMoiRunner.run((m) => m.tuiMoi.refresh()); // kiểu mới: dấu ▲ + bộ lọc + thứ tự xem
   if (charModalOpen) renderCharModal();
   if (forgeModalOpen) renderForgeModal();
 }
@@ -1271,6 +1262,7 @@ function showGainFeed(itemId: string, qty: number) {
   item.className = "gain-item";
   item.style.borderLeftColor = rarityStyle(def.rarity).color;
   applyRarityText(item, def.rarity);
+  item.dataset.bac = `${def.rarity}`;
 
   const icon = document.createElement("i");
   applyItemVisual(icon, def);
@@ -1278,7 +1270,7 @@ function showGainFeed(itemId: string, qty: number) {
   text.textContent = `+${qty} ${def.name}`;
   item.append(icon, text);
   feed.append(item);
-  while (feed.children.length > 6) feed.firstChild!.remove();
+  datChoNhanDo(document, feed);
   setTimeout(() => item.remove(), 2800);
 }
 
@@ -1300,7 +1292,7 @@ function showCoinGainFeed(amount: number) {
   text.textContent = `${isGain ? "+" : ""}${amount} ${CURRENCY_NAME}`;
   item.append(icon, text);
   feed.append(item);
-  while (feed.children.length > 6) feed.firstChild!.remove();
+  datChoNhanDo(document, feed);
   setTimeout(() => item.remove(), 2800);
 }
 
@@ -1713,7 +1705,7 @@ function renderQuestModalImpl() {
   const container = $("quest-list");
   container.replaceChildren();
   // kiểu mới: thẻ "Đang làm" do chunk `menu-moi-nhiem-vu` vẽ (danh sách cũ để trống và bị CSS ẩn); thẻ "Đã hoàn thành" và cờ tắt đi đường cũ bên dưới
-  if (menuMoiOn() && questTab === "active") {
+  if (questTab === "active") {
     nhiemVuMoiRunner.run((m) => m.nhiemVuMoi.render(), {
       onFail: () =>
         showToastLine({ text: "Chưa tải được sổ nhiệm vụ, hãy thử lại.", tone: "bad" }, 4000),
@@ -1721,129 +1713,60 @@ function renderQuestModalImpl() {
     return;
   }
   nhiemVuMoiRunner.run((m) => m.nhiemVuMoi.hide(), { load: false });
+  // Tab "Đã hoàn thành": mỗi nhiệm vụ MỘT hàng gọn (bấm mới mở mô tả) để chuỗi ~20 nhiệm vụ không dài hàng chục màn hình (M6 #409)
+  const rows = doneRows(questLog.done, questLog.dailyDone);
+  if (!rows.length) {
+    const p = document.createElement("p");
+    p.style.opacity = "0.7";
+    p.style.padding = "16px";
+    p.style.textAlign = "center";
+    p.textContent = "Chưa hoàn thành nhiệm vụ nào.";
+    container.append(p);
+    return;
+  }
+  const summary = document.createElement("p");
+  summary.className = "q-done-summary";
+  summary.textContent = doneSummary(rows);
+  container.append(summary);
+  for (const row of rows) {
+    const box = document.createElement("div");
+    box.className = "q-row";
 
-  if (questTab === "active") {
-    if (!questLog.active.length) {
-      const p = document.createElement("p");
-      p.style.opacity = "0.7";
-      p.style.padding = "16px";
-      p.style.textAlign = "center";
-      p.textContent = "Hiện không có nhiệm vụ nào đang làm.";
-      container.append(p);
-      return;
-    }
-    for (const a of questLog.active) {
-      const def = questDefAny(a.id);
-      if (!def) continue;
-      const { text, ready } = describeStep(def, a, getCtx());
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "q-row-btn";
+    btn.setAttribute("aria-expanded", "false");
 
-      const card = document.createElement("div");
-      const kind = questKind(def);
-      card.className = `q-card ${kind === "daily" || kind === "sect" ? "daily" : kind === "side" ? "side-q" : "main-q"}`;
+    const title = document.createElement("span");
+    title.className = "q-row-title";
+    title.textContent = row.title;
+    const badge = document.createElement("span");
+    badge.className = "qt-badge";
+    badge.textContent = row.daily ? "Xong hôm nay" : row.side ? "Việc phụ" : "Đã xong";
+    const chev = document.createElement("span");
+    chev.className = "q-row-chev";
+    chev.setAttribute("aria-hidden", "true");
+    chev.textContent = "▸";
+    btn.append(title, badge, chev);
 
-      const head = document.createElement("div");
-      head.className = "q-card-head";
+    const desc = document.createElement("div");
+    desc.className = "q-row-desc";
+    desc.textContent = row.desc;
+    desc.hidden = true;
 
-      const title = document.createElement("b");
-      title.className = "q-card-title";
-      title.textContent = def.title;
+    btn.addEventListener("click", () => {
+      const open = desc.hidden;
+      desc.hidden = !open;
+      box.classList.toggle("open", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
 
-      const giver = document.createElement("small");
-      giver.style.opacity = "0.75";
-      giver.textContent = questCardSubtitle(def);
-
-      head.append(title, giver);
-
-      const desc = document.createElement("div");
-      desc.className = "q-card-desc";
-      desc.textContent = def.desc;
-
-      const progEl = document.createElement("div");
-      progEl.className = "q-card-progress";
-      progEl.textContent = ready ? `✓ ${text}` : `▸ ${text}`;
-
-      const rew = document.createElement("div");
-      rew.className = "q-card-rewards";
-      fillRewardLine(rew, "Thưởng: ", def.rewards);
-
-      card.append(head, desc, progEl, rew);
-      container.append(card);
-    }
-  } else {
-    // Tab "Đã hoàn thành": mỗi nhiệm vụ MỘT hàng gọn (bấm mới mở mô tả) để chuỗi ~20 nhiệm vụ không dài hàng chục màn hình (M6 #409)
-    const rows = doneRows(questLog.done, questLog.dailyDone);
-    if (!rows.length) {
-      const p = document.createElement("p");
-      p.style.opacity = "0.7";
-      p.style.padding = "16px";
-      p.style.textAlign = "center";
-      p.textContent = "Chưa hoàn thành nhiệm vụ nào.";
-      container.append(p);
-      return;
-    }
-    const summary = document.createElement("p");
-    summary.className = "q-done-summary";
-    summary.textContent = doneSummary(rows);
-    container.append(summary);
-    for (const row of rows) {
-      const box = document.createElement("div");
-      box.className = "q-row";
-
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "q-row-btn";
-      btn.setAttribute("aria-expanded", "false");
-
-      const title = document.createElement("span");
-      title.className = "q-row-title";
-      title.textContent = row.title;
-      const badge = document.createElement("span");
-      badge.className = "qt-badge";
-      badge.textContent = row.daily ? "Xong hôm nay" : row.side ? "Việc phụ" : "Đã xong";
-      const chev = document.createElement("span");
-      chev.className = "q-row-chev";
-      chev.setAttribute("aria-hidden", "true");
-      chev.textContent = "▸";
-      btn.append(title, badge, chev);
-
-      const desc = document.createElement("div");
-      desc.className = "q-row-desc";
-      desc.textContent = row.desc;
-      desc.hidden = true;
-
-      btn.addEventListener("click", () => {
-        const open = desc.hidden;
-        desc.hidden = !open;
-        box.classList.toggle("open", open);
-        btn.setAttribute("aria-expanded", open ? "true" : "false");
-      });
-
-      box.append(btn, desc);
-      container.append(box);
-    }
+    box.append(btn, desc);
+    container.append(box);
   }
 }
 
 // ---------- Bảng nhân vật & Trang bị (Phím C - #31) ----------
-
-// Phần vẽ bảng Nhân vật ở `panels/char-modal.ts` (NẠP LƯỜI, #3030).
-const charDeps: CharPanelDeps = {
-  equip: () => currentEquip,
-  realm: () => currentRealm,
-  tier: () => currentTier,
-  name: () => currentName,
-  life: () => currentLife,
-  thanThuc: () => currentThanThuc,
-  invSlots: () => invSlots,
-  previewId: () => previewEquipItemId,
-  setPreviewId: (id) => {
-    previewEquipItemId = id;
-  },
-  callbacks: () => callbacks,
-  toast: (m) => ui.toast(m),
-  applyItemVisual,
-};
-const charRunner = createPanelRunner(uiPanelsLoader, (m) => m.char.init(charDeps));
 
 // Kiểu mới (`?menu=moi`): bảng Đạo thể ở chunk riêng `menu-moi-dao-the`. Bảng CŨ vẫn chạy `render()` (ẩn phần của nó bằng CSS) vì còn đổ dòng Thọ nguyên / Thần thức vào `#char-life` / `#char-thuc-hai`;
 // khi bật mặc định và xoá bảng cũ thì chuyển hai dòng đó sang bảng mới. Cờ tắt thì KHÔNG bao giờ nạp chunk mới.
@@ -1858,8 +1781,16 @@ const daoTheDeps: DaoTheDeps = {
   applyItemVisual,
   // hình nhân vật ở chunk `ui-panels` (đã có `LookPreview` của Ngoại trang): KHÔNG đặt `import()` ở cảnh, Rollup sẽ tách chunk chung (+2,4 KB tổng JS)
   mountFigure: (host) => uiPanelsLoader.load().then((m) => m.figure.mount(host)),
+  life: () => currentLife,
+  thanThuc: () => currentThanThuc,
 };
 const daoTheMoiRunner = createPanelRunner(menuMoiDaoThe, (m) => m.daoTheMoi.init(daoTheDeps));
+const macNhanhRunner = createPanelRunner(menuMoiDaoThe, (m) =>
+  m.macNhanh.init({
+    ...daoTheDeps,
+    busy: () => callbacks?.inCombat?.() || ui.isKeyboardCaptured(),
+  }),
+);
 // Túi đồ kiểu mới (`?menu=moi`): CÙNG chunk `menu-moi-dao-the` (hai bảng dùng chung `equip-better`), chỉ gắn thêm dấu ▲ + lọc + sắp xếp lên lưới ô có sẵn; cờ tắt thì KHÔNG bao giờ nạp
 const tuiDeps: TuiDeps = {
   equip: () => currentEquip,
@@ -1884,8 +1815,8 @@ const menuMoiSheetRunner = createPanelRunner(menuMoiDaoThe, (m) =>
 function renderCharModal() {
   const onFail = () =>
     showToastLine({ text: "Chưa tải được bảng Nhân vật, hãy thử lại.", tone: "bad" }, 4000);
-  if (menuMoiOn()) daoTheMoiRunner.run((m) => m.daoTheMoi.render(), { onFail });
-  charRunner.run((m) => m.char.render(), { onFail });
+  // kiểu mới tự đổ cả Thọ nguyên / Thần thức; bảng CŨ chỉ chạy khi cờ tắt (không nạp `ui-panels` chỉ để vẽ phần đã ẩn)
+  daoTheMoiRunner.run((m) => m.daoTheMoi.render(), { onFail });
 }
 
 // ---------- Giao diện Cửa hàng Lão Dược Sư (#100) ----------
@@ -2041,13 +1972,12 @@ function setPanelOpen(panel: string, open: boolean) {
 }
 
 function showPanelTabs(panel: string) {
-  if (!menuMoiOn()) return;
   panelTabsRunner.run((m) => m.panelTabs.show(panel));
 }
 
 /** Số việc làm được ngay của thẻ `id` đổi: nhớ số, rồi vẽ lại huy hiệu nếu chunk thanh đã nạp (chưa nạp thì lần `show` đầu đọc số mới qua `badgeOf`). */
 function setPanelTabBadge(id: TabId, n: number) {
-  if (!menuMoiOn() || panelTabBadges[id] === n) return;
+  if (panelTabBadges[id] === n) return;
   panelTabBadges[id] = n;
   panelTabsRunner.run((m) => m.panelTabs.refreshBadges(), { load: false });
 }
@@ -2056,7 +1986,7 @@ function setPanelTabBadge(id: TabId, n: number) {
 
 // ---- Bảng Công pháp: NẠP LƯỜI (`panels/skills-modal.ts`, #3030) ----
 // `ui.ts` giữ cờ ý định mở (`skillsModalOpen`), mô hình (`skillsModel`) và vỏ mỏng `toggleSkillsModal`; phần vẽ danh sách + bộ lọc ở panel.
-const skillsDeps: SkillsPanelDeps = {
+const skillsDeps: SkillsMoiDeps = {
   model: () => skillsModel,
   callbacks: () => callbacks,
   toast: (m) => ui.toast(m),
@@ -2065,15 +1995,13 @@ const skillsDeps: SkillsPanelDeps = {
     ui.toggleInventory(true);
   },
 };
-const skillsRunner = createPanelRunner(uiPanelsLoader, (m) => m.skills.init(skillsDeps));
 // Kiểu mới (`?menu=moi`): bảng Công pháp ở chunk riêng `menu-moi-cong-phap`, cùng `skillsDeps` (mô hình, callbacks, toast, mở Túi đồ); cờ tắt thì KHÔNG bao giờ nạp
 const skillsMoiRunner = createPanelRunner(menuMoiCongPhap, (m) => m.skillsMoi.init(skillsDeps));
 
 function renderSkillsModal() {
   const onFail = () =>
     showToastLine({ text: "Chưa tải được bảng Công pháp, hãy thử lại.", tone: "bad" }, 4000);
-  if (menuMoiOn()) skillsMoiRunner.run((m) => m.skillsMoi.render(), { onFail });
-  else skillsRunner.run((m) => m.skills.render(), { onFail });
+  skillsMoiRunner.run((m) => m.skillsMoi.render(), { onFail });
 }
 
 // ---------- Luân hồi (M3.2): phần vẽ + trạng thái màn Hoàng Tuyền nằm ở `panels/limbo.ts` (NẠP LƯỜI, #1702 P2 PR 3) ----------
@@ -3138,7 +3066,7 @@ export const ui = {
     };
     bindTap("btn-menu", () => {
       const toggleOld = () => setMenuOpen(!hudMenu.classList.contains("open"));
-      if (!menuMoiOn() || document.documentElement.dataset.form !== "phone") return toggleOld();
+      if (document.documentElement.dataset.form !== "phone") return toggleOld();
       // tấm mới: chunk chưa nạp được thì về hàng nút cũ (không để ☰ chết)
       menuMoiSheetRunner.run((m) => m.menuMoi.toggle(), { onFail: toggleOld });
     });
@@ -3489,7 +3417,6 @@ export const ui = {
     if (charModalOpen) {
       modalStack.push("char-modal", $("btn-char"));
       focusModal($("char-modal"));
-      previewEquipItemId = null;
       renderCharModal();
       showPanelTabs("char-modal");
     } else {
@@ -3788,7 +3715,6 @@ export const ui = {
       renderSkillsModal();
       showPanelTabs("skills-modal");
     } else {
-      skillsRunner.run((m) => m.skills.reset(), { load: false }); // lần mở sau luôn là danh sách gọn, không lọc
       skillsMoiRunner.run((m) => m.skillsMoi.reset(), { load: false }); // kiểu mới: về chiêu đang dùng, không lọc, mô tả gập
       modalStack.remove("skills-modal");
       returnFocus($("btn-skills"));
@@ -4233,7 +4159,8 @@ export const ui = {
       modalStack.size() > 0 ||
       this.isDialogOpen() ||
       this.isPlayerMenuOpen() ||
-      this.isActConfirmOpen()
+      this.isActConfirmOpen() ||
+      document.querySelector("dialog[open]") !== null // hộp "Gắn vào ô nào" (gan-o.ts)
     );
   },
 
@@ -4299,6 +4226,7 @@ export const ui = {
         const gDef = ITEM_BY_ID[g.itemId];
         if (gDef?.type === "consumable" && forgeModalOpen)
           crafted = g.itemId.startsWith("phu_") ? "phu_xong" : "dan_xong";
+        if (gDef?.type === "equip") macNhanhRunner.run((x) => x.macNhanh.gained(g.itemId));
         if (gDef?.type === "equip" && forgeModalOpen) {
           forgedEquip = true;
           lastForgedItemId = g.itemId;
@@ -4740,7 +4668,7 @@ export const ui = {
       if (charModalOpen) renderCharModal();
       if (invOpen) renderSlotDetail();
       // dấu ▲ của Túi kiểu mới so với đồ ĐANG MẶC: đồ mặc đổi (state tới sau tin `inv` một nhịp) hoặc lên cảnh giới thì phải tính lại
-      if (invOpen && menuMoiOn()) tuiMoiRunner.run((m) => m.tuiMoi.refresh(), { load: false });
+      if (invOpen) tuiMoiRunner.run((m) => m.tuiMoi.refresh(), { load: false });
       if (forgeModalOpen) renderForgeModal();
     }
 

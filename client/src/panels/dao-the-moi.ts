@@ -9,7 +9,7 @@
  *   4. Trang bị trong túi: cả hàng bấm được để mặc, ▲ / ▼ kèm số, chưa đủ cảnh giới thì nói rõ cần gì.
  * "Tốt hơn hẳn" (mũi tên, nút mặc) cùng MỘT hàm so ở `equip-better.ts`; phần thuần ở `dao-the-model.ts`. Client KHÔNG đoán trước kết quả: gửi `equip {slot}` / `unequip` rồi chờ state của máy chủ.
  *
- * Dòng Thọ nguyên / Thần thức vẫn do bảng cũ đổ vào `#char-life` / `#char-thuc-hai` (`ui.ts` còn chạy `char.render()` ở kiểu mới; CSS chỉ gỡ ẩn hai hộp đó). Khi bật mặc định và xoá bảng cũ thì chuyển hai dòng này sang đây.
+ * Dòng Thọ nguyên / Thần thức (tuổi, thọ tối đa, Thần thức, Đạo tâm) nay do CHÍNH bảng này đổ (`renderLife`, cùng `lifeLines` / `thanThucLines` với bảng cũ); bảng cũ không còn chạy ở kiểu mới.
  *
  * Mã nằm ở chunk NẠP THEO NHU CẦU `menu-moi-dao-the` (`menu-moi-dao-the.ts`, trần riêng `static.lazyOnDemand`), KHÔNG ở `ui-panels`. Chỉ import module LÁ đã nằm trong gói khởi động
  * (`equip-panel`, `equip-better`, `rarity`, `audio`, `ui-util`, `panel-nav`, `dialog-opt`) và KHÔNG import `char-modal` / thứ gì `ui-panels` dùng mà gói khởi động không có (Rollup sẽ tách phần chung thành chunk vô danh
@@ -25,10 +25,13 @@ import {
   type EquipSlot,
   type InvSlot,
   type ItemDef,
+  type LifeInfo,
+  type ThanThucSyncMsg,
 } from "@tien-gioi/shared";
 import { sound } from "../audio";
 import {
   bagPicks,
+  lifeSections,
   slotCards,
   splitSides,
   statBars,
@@ -84,6 +87,10 @@ export interface DaoTheDeps {
   applyItemVisual: (el: HTMLElement, def: ItemDef | undefined) => void;
   /** Gắn hình nhân vật vào khung (chunk `ui-panels`, xem `panels/figure-mount.ts`); không có thì bảng chỉ thiếu hình. */
   mountFigure?: DaoTheFigureMount;
+  /** Thọ nguyên (#3350 lát 3): tuổi / thọ tối đa đã dọn sẵn, `null` khi cờ tắt / chưa có tin (bảng không hiện gì). */
+  life: () => LifeInfo | null;
+  /** Đoạt xá X6: phần cộng Thần thức / Đạo tâm, `null` khi chưa có tin. */
+  thanThuc: () => ThanThucSyncMsg | null;
 }
 
 let deps: DaoTheDeps | null = null;
@@ -93,6 +100,7 @@ let dom: {
   stage: HTMLElement;
   detail: HTMLElement;
   bars: HTMLElement;
+  life: HTMLElement;
   bag: HTMLElement;
   wear: HTMLElement;
 } | null = null;
@@ -104,7 +112,7 @@ export function init(d: DaoTheDeps): void {
   if (!deps) deps = d;
 }
 
-const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: string) => {
+export const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: string) => {
   const e = document.createElement(tag);
   e.className = cls;
   if (text !== undefined) e.textContent = text;
@@ -170,6 +178,9 @@ function ensureDom(): NonNullable<typeof dom> {
   detail.setAttribute("aria-live", "polite");
   const bars = el("section", "dtm-bars");
   bars.setAttribute("aria-label", "Chỉ số");
+  const life = el("section", "dtm-life");
+  life.setAttribute("aria-label", "Thọ nguyên và Thần thức");
+  life.hidden = true;
   const bag = el("section", "dtm-bag");
   bag.setAttribute("aria-label", "Trang bị trong túi");
   const wear = el("div", "dtm-wear");
@@ -177,7 +188,7 @@ function ensureDom(): NonNullable<typeof dom> {
   const colA = el("div", "dtm-a");
   colA.append(head, stage, detail);
   const colB = el("div", "dtm-b");
-  colB.append(bars, bag);
+  colB.append(bars, life, bag);
   root.append(colA, colB, wear);
   // sau phần đầu bảng, trước thân cũ (còn nút Ngoại trang) và thanh thẻ
   const body = sheet.querySelector(":scope > .char-body");
@@ -187,7 +198,7 @@ function ensureDom(): NonNullable<typeof dom> {
     if (bar) sheet.insertBefore(root, bar);
     else sheet.append(root);
   }
-  dom = { root, stage, detail, bars, bag, wear };
+  dom = { root, stage, detail, bars, life, bag, wear };
   return dom;
 }
 
@@ -293,6 +304,23 @@ function renderDetail(cards: readonly SlotCard[]) {
   }
   if (acts.childElementCount > 0) lines.push(acts);
   d.detail.replaceChildren(...lines);
+}
+
+/** Thọ nguyên + Thần thức / Đạo tâm (trước đây do bảng cũ đổ vào `#char-life` / `#char-thuc-hai`): mỗi dòng một `<p>`, nhóm nào chưa có tin thì không có dòng, cả khung ẩn khi cả hai rỗng. */
+function renderLife() {
+  const d = ensureDom();
+  const { life, thuc } = lifeSections(deps!.life(), deps!.thanThuc(), deps!.realm());
+  const group = (lines: string[], cls: string): HTMLElement | null => {
+    if (lines.length === 0) return null;
+    const g = el("div", `dtm-life-group ${cls}`);
+    g.append(...lines.map((t) => el("p", "dtm-life-line", t)));
+    return g;
+  };
+  const groups = [group(life, "tho"), group(thuc, "thuc")].filter(
+    (g): g is HTMLElement => g !== null,
+  );
+  d.life.hidden = groups.length === 0;
+  d.life.replaceChildren(...groups);
 }
 
 function renderBars() {
@@ -441,6 +469,7 @@ function renderImpl() {
   renderStage(cards);
   renderDetail(cards);
   renderBars();
+  renderLife();
   renderBag();
   renderWear(bagPicks(eq, inv, realm, tier));
 }

@@ -137,3 +137,40 @@ describe("placeBreak", () => {
     expect(p.ids(p.skills)).toEqual(["sk-break", "sk-med"]);
   });
 });
+
+describe("hình chiêu trong nút vòng cung (#3919)", () => {
+  const khai = (sel: string, prop: string) =>
+    [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+      .filter((m) => m[1]!.split(",").some((s) => s.trim() === sel))
+      .map((m) => new RegExp(`(?:^|[;\\s])${prop}:\\s*([^;]+);`).exec(m[2]!)?.[1])
+      .filter((v) => v !== undefined)
+      .at(-1);
+  const O = "html.hud-cung #skill-slots .sk.slot";
+  it("hình 36 px, khung và svg cùng cỡ; chấm tầng nằm ngoài dòng chảy, sát đáy", () => {
+    for (const s of [`${O} .ico`, `${O} .ico svg`])
+      expect([khai(s, "width"), khai(s, "height")], s).toEqual(["36px", "36px"]);
+    expect(khai(`${O} .pips`, "position")).toBe("absolute");
+  });
+  it("bảng giữ ô để đổi: hình 36 px, hình món không bị bo góc cắt", () => {
+    for (const s of ["#giu-o .go-hinh", "#giu-o .go-hinh svg"])
+      expect([khai(s, "width"), khai(s, "height")], s).toEqual(["36px", "36px"]);
+    expect(khai("#giu-o .go-hinh.hinh-mon", "border-radius")).toBe("0");
+  });
+  it("bảng giữ ô để đổi: cỡ ô khớp giu-o.ts, đủ cao cho hình và ba dòng tên 12 px", () => {
+    const ts = fs.readFileSync(
+      path.join(path.dirname(fileURLToPath(import.meta.url)), "giu-o.ts"),
+      "utf8",
+    );
+    const so = (ten: string) => `${new RegExp(`const ${ten} = (\\d+);`).exec(ts)![1]}px`;
+    const o = "#giu-o > div";
+    expect([khai(o, "width"), khai(o, "height")]).toEqual([so("CELL"), so("CELL_H")]);
+    expect(Number.parseInt(khai(o, "height")!)).toBeGreaterThanOrEqual(4 + 36 + 2 + 3 * 12 * 1.15);
+  });
+  it("chấm tầng không đè hình: nút 56, viền 2, hình canh giữa rồi nhấc lên theo margin-top", () => {
+    const trong = 56 - 2 * 2;
+    const dayHinh = (trong - 36) / 2 - Number.parseFloat(khai(`${O} .ico`, "margin-top")!) / 2;
+    const day = Number(/^auto 0 (\d+)px$/.exec(khai(`${O} .pips`, "inset")!)![1]);
+    // chấm cao 7 px
+    expect(dayHinh).toBeGreaterThanOrEqual(day + 7);
+  });
+});

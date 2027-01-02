@@ -391,7 +391,9 @@ describe("nối vào ui.ts (canh MÃ NGUỒN: hành vi thật do check-quest-log
   it("ui.ts không còn bản sao của describeStep / vẽ thẻ (một nơi duy nhất) và sổ nhiệm vụ dùng describeStep với bối cảnh hiện tại", () => {
     expect(ui).not.toMatch(/function describeStep\(/);
     expect(ui).not.toMatch(/className = "qt-item/);
-    expect(ui).toMatch(/describeStep\(def, a, getCtx\(\)\)/);
+    // thẻ "Đang làm" của sổ nhiệm vụ do `nhiem-vu-model.ts` dựng, vẫn qua describeStep với bối cảnh hiện tại
+    const model = readFileSync(new URL("./nhiem-vu-model.ts", import.meta.url), "utf-8");
+    expect(model).toMatch(/describeStep\(def, prog, ctx\)/);
   });
 
   it("gắn SitInterruptWatcher vào HUD update: nhắc ngồi lại theo meditating + doingSitGuidance (mục 129 bước 3)", () => {
