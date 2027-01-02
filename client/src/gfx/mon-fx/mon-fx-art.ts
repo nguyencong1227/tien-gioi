@@ -41,8 +41,13 @@ const HO_DAN: readonly (readonly [string, readonly string[], Pha, Pha, number[]?
   ["09", ["thanh_lan_xa"], [52, 22, 41, 11, 55, 8], [52, 34, 26, 21, 70, 9]],
   // Hồ bắn hỏa: cầu lửa ba đuôi cáo
   ["10", ["huyen_ho"], [58, 34, 44, 17, 55, 8], [52, 57, 25, 36, 60, 8], [0, 2, 5, 6]],
-  // Từ đây là chín họ #3807. Phun độc: bong bóng nọc
-  ["14", ["doc_thiem doc_tuoc"], [50, 24, 38, 12, 55, 8], [51, 44, 26, 30, 65, 9]],
+  // Từ đây là chín họ #3807. Phun độc: bong bóng nọc (bốn loài Mê Hạt Hoang dùng chung tới khi có đạn riêng DQ-11..13)
+  [
+    "14",
+    ["doc_thiem doc_tuoc doc_giac_trung quy_dien_chu xuong_rong_tinh hu_cot_thuu"],
+    [50, 24, 38, 12, 55, 8],
+    [51, 44, 26, 30, 65, 9],
+  ],
   // Phi vũ: chùm lông dao
   ["15", ["phong_nha liet_khong_ung"], [49, 32, 40, 17, 50, 8], [58, 47, 30, 33, 65, 9]],
   // Huyết pháp: bàn tay máu (hỏa, âm)
@@ -101,14 +106,8 @@ export const MELEE_ART: MeleeArt = { w: 60, h: 60, ax: 6, ay: 30, count: 5, ms: 
 /** Hệ có đạn chung, theo thứ tự tờ `dq-01` .. `dq-08`. */
 const BOLT_ELEMENTS = ["kim", "moc", "thuy", "hoa", "tho", "phong", "bang", "am"];
 
-/** Loài bắn xa CHƯA có hình riêng ở `BOLT_OWN` -> hệ đạn của nó (quái mới chưa vẽ đạn riêng thì thêm vào đây, nối hình là việc của I/M/N). Ghi tay vì gói client không có `behavior` / `boltElement` (`build/strip-server-fields.ts`); test đối chiếu với luật bắn của máy chủ. */
-// Năm quái thường Mê Hạt Hoang (#3746 lát A): đạn độc tím chung hệ `am` (boltElement "am"), hình riêng DQ-11..13 chưa vẽ -> tạm theo hệ `am` (như Độc Tước/Độc Thiềm). Sa Giác Xà là charger, KHÔNG bắn đạn -> KHÔNG vào đây.
-export const BOLT_KINDS: ReadonlyMap<string, string> = new Map<string, string>([
-  ["doc_giac_trung", "am"],
-  ["quy_dien_chu", "am"],
-  ["xuong_rong_tinh", "am"],
-  ["hu_cot_thuu", "am"],
-]);
+/** Loài bắn xa CHƯA có hình riêng ở `BOLT_OWN` -> hệ đạn của nó (hiện không còn loài nào; quái mới chưa vẽ đạn thì thêm vào đây). Ghi tay vì gói client không có `behavior` / `boltElement` (`build/strip-server-fields.ts`); test đối chiếu với luật bắn của máy chủ. */
+export const BOLT_KINDS: ReadonlyMap<string, string> = new Map();
 
 export interface MeleeSheet {
   /** Mỗi hệ một hàng khung trong tệp, theo thứ tự này; rỗng = một hàng dùng cho mọi hệ. */
