@@ -19,6 +19,7 @@ import {
   huPersistAlpha,
   huPersistFrame,
   huPersistLifeEnd,
+  huPersistStands,
   isHuPersist,
   planHuPersist,
   type HuPersistPlan,
@@ -101,7 +102,7 @@ export interface HuChainArgs {
 
 export interface HuPersistArgs {
   skill: string;
-  /** `PersistKind` của tin (`zone` / `trap` / `totem`) */
+  /** `PersistKind` của tin (`zone` / `trap` / `totem` / `aura`) */
   kind: string;
   /** `id` máy chủ cấp: khoá để `endPersist` / `dropPersist` tìm đúng sprite */
   id: number;
@@ -392,7 +393,7 @@ export class HuLayer {
       .setOrigin(plan.originX, plan.originY)
       .setRotation(0)
       .setScale(plan.scale)
-      .setDepth(a.kind === "totem" ? a.y + HU_TOTEM_DEPTH_OFFSET : HU_PERSIST_DEPTH)
+      .setDepth(huPersistStands(a.kind) ? a.y + HU_TOTEM_DEPTH_OFFSET : HU_PERSIST_DEPTH)
       .setAlpha(0)
       .setVisible(true)
       .setActive(true);
@@ -416,6 +417,15 @@ export class HuLayer {
       const p = it.persist;
       if (!p || p.id !== id || p.end !== null) continue;
       p.end = { at: now - it.start, why };
+      return;
+    }
+  }
+
+  /** Dời sprite của hào quang `id` theo người dùng (`PersistLayer` gọi mỗi khung). Không có sprite mang `id` thì bỏ qua. */
+  movePersist(id: number, x: number, y: number): void {
+    for (const it of this.active) {
+      if (it.persist?.id !== id) continue;
+      it.s.setPosition(x, y).setDepth(y + HU_TOTEM_DEPTH_OFFSET);
       return;
     }
   }

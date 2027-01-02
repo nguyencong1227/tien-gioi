@@ -16,6 +16,7 @@
     "check:credits": "node scripts/check-credits.mjs",
     "cong": "node scripts/vat-the/dong-goi-cong.mjs",
     "don-quai": "node scripts/vat-the/dong-goi-don-quai.mjs",
+    "bieu-tuong-chieu": "node scripts/dung-bieu-tuong-chieu.mjs",
     "dong-phu": "node scripts/canh-quan/dong-goi-dong-phu.mjs",
     "check:hu-fx": "node scripts/check-hu-fx.mjs",
     "check:quai-cay": "node scripts/check-quai-cay.mjs",

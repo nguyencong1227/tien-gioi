@@ -239,10 +239,10 @@ export function manifestHu(sheets: readonly HuTo[], nguonDir: string = NGUON) {
 }
 
 /**
- * Mã HU cuối cùng NGƯỜI DÙNG ĐÃ TICK: HU-01..93 ở mục 102.2 (25/12/2026 08:29), HU-94..128 của N (#2870, lô 1-6) ở lần tick lớn 19:12 cùng ngày (QUYET_DINH_M3 mục 106.1: "mọi mã còn chờ").
+ * Mã HU cuối cùng NGƯỜI DÙNG ĐÃ TICK: HU-01..93 ở mục 102.2 (25/12/2026 08:29), HU-94..128 của N (#2870, lô 1-6) ở lần tick lớn 19:12 cùng ngày (QUYET_DINH_M3 mục 106.1: "mọi mã còn chờ"), HU-129..134 ngày 02/01/2027 (mục 153).
  * Người dùng tick thêm thì nâng số này cùng PR đưa các tờ đó vào game (test `hu-goi-game.test.ts` canh số tờ).
  */
-export const HU_DA_DUYET_DEN = 128;
+export const HU_DA_DUYET_DEN = 134;
 
 /**
  * Mã HU người dùng KHÔNG tick hoặc RÚT LẠI: tờ không vào game, chiêu giữ hạt. Sáu mã đầu rồng / rắn (11, 59, 62, 65, 109, 127) từng nằm ở đây (mục 106.1), bản vẽ lại đã DUYỆT 27/12/2026 (mục 115.4).

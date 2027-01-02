@@ -478,11 +478,13 @@ export function calculateStaticTextureMemory(assetsDir) {
         // Khe nứt của vùng báo đòn (`bao-truoc/`, #2942): bậc Thấp không nạp, tính ở `warnArtBytesByTier`.
         // Hoa văn trận của thang hào nhoáng (`fx-bac/`, #2842) tải lười, chỉ bậc Cao trở lên: tính ở `tranBytesByTier`.
         // Cảnh phòng Động phủ (`dong-phu/`, #3685) là ảnh DOM chỉ tải khi mở bảng (~0,3 MB sau giải mã), không phải texture GPU của Phaser.
+        // Biểu tượng chiêu (`bieu-tuong/`, #3875) là ảnh DOM (`<image>` trong SVG của `skill-icon.ts`), không phải texture của Phaser.
         if (
           ![
             "avatar",
             "avatar-v2",
             "bao-truoc",
+            "bieu-tuong",
             "fx-hu",
             "fx-tr",
             "fx-ct",
