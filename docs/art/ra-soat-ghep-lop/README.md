@@ -27,9 +27,19 @@ Ghép bằng `composeFrameInto` của game trên gói `client/public/assets/avat
 | Phụ kiện x y phục | 26 x 13 y phục khác dáng nhau, đứng nhìn xuống | Không lỗi |
 | Hài x y phục | 17 x 34, đi ngang (phần chân) | Không lỗi |
 | Kiếm x y phục | 12 kiếm khác dáng nhau x 34, chém ngang, cỡ thật | Không lỗi |
+| Tóc x phụ kiện | 14 kiểu tóc nhô nhiều x 14 phụ kiện ở đầu và lưng mỗi hướng, đứng, ba hướng (588 hình) | Không lỗi |
+| Đủ món cùng lúc | 120 bộ ngẫu nhiên (mặt, tóc, y phục, hài, áo choàng, kiếm, phụ kiện; hai phần ba có mũ), đứng nhìn xuống, đi ngang, đứng nhìn từ sau (360 hình, `bo-du-mon.webp` là hướng từ sau) | Không lỗi |
+
+## Màn tạo nhân vật
+
+Chạy `client/scripts/check-tao-nv.mjs` trên bản build của nhánh này: xanh. Xem ảnh chụp ở 390x844 (đầu trang và sau khi cuộn) và 1440x900: hình xem trước nằm gọn trong khung, không bị cắt mũ hay kiếm. Ảnh chụp chỉ có bộ món mặc định và một màu nhuộm; 70 mặt được xem bằng hình phóng từ bộ ghép, không chụp từng mặt ở màn này.
+
+## Ghi nhận, không sửa
+
+- Tóc 33 (đầu cạo) nhìn từ sau có hàng chấm xám sát gáy, thoạt nhìn giống miệng. Đây là nét "chân tóc mờ sát gáy" của bản đã duyệt, không phải lỗi ghép lớp, nên giữ nguyên.
+- Tóc 51 đội mũ còn hai tua vàng hai bên. Kiểu này chưa mở bán; cần sửa trước khi bán.
 
 ## Chưa xem
 
-- Tóc x phụ kiện, và bộ ba món trở lên. Các cặp ở bảng trên chỉ xem ở những tư thế đã ghi.
-- Tóc 51 đội mũ còn hai tua vàng hai bên. Kiểu này chưa mở bán; cần sửa trước khi bán.
-- Màn tạo nhân vật chưa chụp trong trình duyệt; chỉ xem hình phóng từ bộ ghép.
+- Các cặp ở bảng trên chỉ xem ở những tư thế và hướng đã ghi, không phải mọi khung hình.
+- Mũ, áo choàng, y phục, kiếm có trong gói nhưng chưa mở bán không nằm trong các cặp đã xem.
