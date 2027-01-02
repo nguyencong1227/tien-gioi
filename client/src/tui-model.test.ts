@@ -13,6 +13,9 @@ import {
   betterSlots,
   effectiveFilter,
   filterCounts,
+  lockUi,
+  slotAria,
+  stripSlotAria,
   tuiView,
   TUI_FILTERS,
   TUI_SORTS,
@@ -156,5 +159,49 @@ describe("effectiveFilter", () => {
     expect(effectiveFilter("consumable", base)).toBe("all");
     expect(effectiveFilter("book", base)).toBe("book");
     expect(effectiveFilter("all", { ...base, all: 0 })).toBe("all");
+  });
+});
+
+describe("khoá món: lockUi, slotAria", () => {
+  const a = () => item("t_a", "consumable");
+
+  it("ô trống / món lạ: nút mờ, không có loại món", () => {
+    for (const slot of [null, undefined, { itemId: "không_tồn_tại", qty: 1 }]) {
+      const u = lockUi(new Set(), slot);
+      expect(u).toMatchObject({ itemId: null, locked: false, disabled: true, dropNote: "" });
+    }
+  });
+
+  it("chưa khoá: nút 'Khoá', câu đọc nói khoá theo LOẠI và vẫn dùng / mặc được; đã khoá: 'Mở khoá' + lý do mờ Vứt", () => {
+    const id = a();
+    const off = lockUi(new Set(), { itemId: id, qty: 3 });
+    expect(off).toMatchObject({
+      itemId: id,
+      locked: false,
+      label: "Khoá",
+      disabled: false,
+      dropNote: "",
+    });
+    expect(off.aria).toContain("mọi ô cùng loại");
+    expect(off.aria).toContain("vẫn dùng và mặc được");
+    const on = lockUi(new Set([id, "khác"]), { itemId: id, qty: 1 });
+    expect(on).toMatchObject({ locked: true, label: "Mở khoá", disabled: false });
+    expect(on.dropNote).toBe("Món t_a đang khoá: mở khoá trước khi vứt.");
+    expect(on.aria).toContain("Mở khoá Món t_a");
+  });
+
+  it("khoá của LOẠI khác không làm món này khoá", () => {
+    const id = a();
+    expect(lockUi(new Set(["loại_khác"]), { itemId: id, qty: 1 }).locked).toBe(false);
+  });
+
+  it("nhãn đọc: gốc + tốt hơn + đã khoá; gắn lại nhiều lần không nhân đuôi; bỏ dấu thì về gốc", () => {
+    expect(slotAria("Kiếm", true, true)).toBe("Kiếm, tốt hơn món đang mặc, đã khoá");
+    expect(slotAria("Kiếm", false, true)).toBe("Kiếm, đã khoá");
+    expect(slotAria("Kiếm", false, false)).toBe("Kiếm");
+    const once = slotAria("Kiếm", true, true);
+    expect(slotAria(once, true, true)).toBe(once);
+    expect(slotAria(once, false, false)).toBe("Kiếm");
+    expect(stripSlotAria("Kiếm, đã khoá, tốt hơn món đang mặc")).toBe("Kiếm");
   });
 });
