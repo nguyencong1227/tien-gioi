@@ -10,6 +10,7 @@
 
 ### Người chơi
 
+- **Nút phản hồi ngay khi chạm (C, mục 151.3, #3884):** nút trên màn chơi sáng và lún từ lúc đặt ngón, máy rung nhẹ nếu có hỗ trợ (bật "giảm chuyển động" thì không rung). Ô đan và Kiếm khí đang hồi hiện số giây; chạm vào thì nút lắc và rung hai nhịp.
 - **Nhãn Nhiệm vụ trên điện thoại (C, mục 151.4, #3884):** bảng nhiệm vụ thu gọn nay hiện hình mục tiêu và tiến độ. Chạm để hiện mũi tên chỉ đường, giữ 0,4 giây để mở bảng Nhiệm vụ. Mũi tên tự lại gần nhân vật khi chỗ của nó nằm dưới nút.
 - **Bố cục nút điện thoại kiểu vòng cung (C, mục 150.1, #3868):** nút chiêu xếp quanh ngón cái phải ở cả màn dọc và màn ngang, các nút thành menu ☰. Camera chừa lề để tên nhân vật không bị bảng che ở góc bản đồ; bảng mờ đi khi nằm trên mục tiêu đang nhắm. Thêm `?hud=cu` vào địa chỉ để về bố cục cũ.
 - **Bảng menu kiểu mới, bước 1: thanh thẻ dưới đáy (B, mục 151, #3879; CHỈ khi thêm `?menu=moi`, mặc định TẮT nên người chơi chưa thấy):** Đạo thể, Công pháp, Túi đồ, Nhiệm vụ có chung một thanh ở đáy (Đạo thể, Công pháp, Túi đồ, Nhiệm vụ, Đóng); chạm một lần là đổi bảng, bảng cũ đóng và bảng mới mở ngay không trượt lại, mũi tên Trái / Phải đi giữa các thẻ; lần mở sau nhớ chỗ cuộn. Nút cao 52 px, có nhãn chữ; điện thoại thay nút Đóng nổi và dấu ✕ đầu bảng bằng nút Đóng của thanh. Mã và CSS nạp lười cùng chunk bảng, cờ tắt thì không tải gì.

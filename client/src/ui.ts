@@ -84,6 +84,7 @@ import {
   type TowerEnterMsg,
   parseThanThucSyncMsg,
   type ThanThucSyncMsg,
+  SKILLS,
 } from "@tien-gioi/shared";
 import { chatPlaceholderText, chatSpeaker } from "./chat-view";
 import { sanitizeLifeInfo } from "./tho-nguyen-view";
@@ -209,6 +210,7 @@ import { avatarLayersOn } from "./gfx/avatar/avatar-flag";
 import { transitionMs, waitOrSkip } from "./gfx/scene-transition";
 import { getDisplay, onDisplayChange } from "./gfx/display";
 import { placeBreak } from "./hud-cung";
+import { refuseButton } from "./cham-nut";
 import { bindTapHold, renderQuestLabel, type DrawAim } from "./nhan-nhiem-vu";
 import { optionTag, skipHintText, skipTitleText } from "./dialog-opt";
 import { partyInviteState } from "./party-invite";
@@ -418,6 +420,8 @@ const HIDE_NAMES_KEY = "tg_hide_names";
 
 let invSlots: Inventory = emptyInventory();
 const itemCdUntil = new Map<string, number>();
+/** Hồi đan còn dưới chừng này (ms) thì vẫn gửi: đồng hồ của mình chậm hơn máy chủ một chặng mạng. */
+const ITEM_CD_SLACK_MS = 200;
 let selectedSlot = 0;
 let invOpen = false;
 let charModalOpen = false;
@@ -4510,6 +4514,9 @@ export const ui = {
       const def = ITEM_BY_ID[targetId];
       return this.toast({ text: `Trong túi không còn ${def?.name ?? "đan dược"}.`, tone: "info" });
     }
+    // đang hồi: lắc nút, số giây đã hiện trên nút; sắp hết thì cứ gửi, máy chủ quyết
+    if ((itemCdUntil.get(targetId) ?? 0) - performance.now() > ITEM_CD_SLACK_MS)
+      return refuseButton($(`quick-${idx}`), getDisplay().touch);
     callbacks?.onUse(slot, targetId);
   },
 
@@ -4527,6 +4534,9 @@ export const ui = {
         cachedCooldownFrac[cdKey] = rounded;
         (btn.querySelector(".cd") as HTMLElement).style.transform = `scaleY(${rounded})`;
       }
+      const sec = frac > 0 ? String(Math.ceil((until - now) / 1000)) : "";
+      const cdn = btn.querySelector(".cdn")!;
+      if (cdn.textContent !== sec) cdn.textContent = sec;
     }
     if (invOpen) {
       for (let i = 0; i < INVENTORY_SLOTS; i++) {
@@ -4662,7 +4672,12 @@ export const ui = {
     const rounded = Math.round(clamped * 100) / 100;
     if (cachedCooldownFrac[id] === rounded) return;
     cachedCooldownFrac[id] = rounded;
-    ($(id).querySelector(".cd") as HTMLElement).style.transform = `scaleY(${rounded})`;
+    const btn = $(id);
+    (btn.querySelector(".cd") as HTMLElement).style.transform = `scaleY(${rounded})`;
+    const sec = btn.querySelector(".cdn"); // nút Chém hồi 0,4 giây nên không có số
+    if (sec)
+      sec.textContent =
+        rounded > 0 ? String(Math.ceil((clamped * SKILLS.sword.cooldown) / 1000)) : "";
   },
 
   chat(m: ChatOut) {
