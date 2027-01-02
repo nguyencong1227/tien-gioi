@@ -770,6 +770,8 @@ export const LIET_HO_HOANG_ID = "liet_ho_hoang";
 export const LINH_VIEN_SON_ID = "linh_vien_son";
 /** Hàn Giao Lĩnh (mục 121, #3665): quê nhà Giao tộc; CHƯA mở cổng (mục 127). */
 export const HAN_GIAO_LINH_ID = "han_giao_linh";
+/** Mê Hạt Hoang (mục 134, #3746): hoang mạc quê nhà của Hạt tộc; CHƯA mở cổng. */
+export const ME_HAT_HOANG_ID = "me_hat_hoang";
 /**
  * Bản đồ NHÁNH PHỤ ngoài mạch chính (mục 83 đợt 4: bản đồ yêu tộc): KHÔNG có dòng `CHAPTERS`, không có cổng `<id>_bac`, không nằm trên trục bắc-nam của mạch truyện; vào bằng cổng phụ ở một bản đồ của mạch chính.
  * Các test "trục bắc-nam / một dòng chương mỗi bản đồ" lọc bản đồ này ra; thêm bản đồ yêu tộc mới thì thêm id vào đây.
@@ -1705,6 +1707,28 @@ const closedDefs: MapDef[] = [
       { id: "han_giao_hem_bang", name: "Hẻm Băng Vọng", x: 784, y: 1520 },
       { id: "han_giao_thuy_phu", name: "Thuỷ Phủ Hoang Phế", x: 5392, y: 1392 },
       { id: "han_giao_san_ho", name: "Rừng San Hô Cổ", x: 5488, y: 3056 },
+    ],
+  },
+  {
+    id: ME_HAT_HOANG_ID,
+    fileOnly: true,
+    name: "Mê Hạt Hoang",
+    // Tệp Tiled dựng một lần từ bản phác 192 x 168 (`client/scripts/khu-dan-cu/tep-me-hat.ts`). Quái và vùng sinh thêm sau khi có dữ liệu (#3746). Chưa cổng nào tới.
+    seed: 20350002,
+    w: 192,
+    h: 168,
+    town: { cx: 28, cy: 62, r: 5 },
+    townName: "Sa Ổ Trạm",
+    wildName: "Mê Hạt Hoang",
+    monsterCap: {},
+    waypoints: [
+      { id: "me_hat_tram", name: "Sa Ổ Trạm", x: 912, y: 2000 },
+      { id: "me_hat_oc_dao", name: "Ốc Đảo Chà Là", x: 2384, y: 2000 },
+      { id: "me_hat_thanh", name: "Cổng Thành Vùi Cát", x: 3568, y: 1552 },
+      { id: "me_hat_tru_da", name: "Rừng Trụ Đá", x: 4048, y: 2160 },
+      { id: "me_hat_go", name: "Gò Tổ Ong", x: 1488, y: 2960 },
+      { id: "me_hat_duong_buon", name: "Đường Buôn Cũ", x: 2960, y: 3760 },
+      { id: "me_hat_o_hat", name: "Cửa Ổ Hạt", x: 5040, y: 3600 },
     ],
   },
 ];
