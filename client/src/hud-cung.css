@@ -141,7 +141,7 @@ html.hud-cung[data-orient="landscape"] #sk-fly {
   --dx: 264px;
   --dy: 5.2px;
 }
-/* Ngang rất thấp (568 x 320): bỏ tên vùng dưới bản đồ nhỏ để không chạm nút Mục tiêu; D-pad thì nhãn Nhiệm vụ sang cạnh bảng chỉ số vì bên dưới hết chỗ */
+/* Ngang rất thấp (568 x 320): bỏ tên vùng dưới bản đồ nhỏ để không chạm nút Mục tiêu */
 @media (max-height: 339px) {
   html.hud-cung[data-orient="landscape"] #minimap-wrap:not(.collapsed) .mm-foot {
     display: none;
@@ -149,9 +149,36 @@ html.hud-cung[data-orient="landscape"] #sk-fly {
   html.hud-cung[data-orient="landscape"] #ui #chat {
     width: 28vw;
   }
-  html.hud-cung[data-orient="landscape"][data-touch-scheme="dpad"] #ui #hud-col-left {
-    flex-flow: row wrap;
-  }
+}
+/* Ngang + D-pad: dưới bảng chỉ số chỉ còn vài chục px tới D-pad nên Tổ đội và Nhiệm vụ xếp thành cột thứ hai cạnh bảng chỉ số */
+html.hud-cung[data-orient="landscape"][data-touch-scheme="dpad"] #ui #hud-col-left {
+  flex-flow: column wrap;
+  align-content: flex-start;
+  /* cột gập không tự tính bề rộng cột hai: 150 + khe + nhãn Nhiệm vụ lúc mở 190 */
+  width: 348px;
+}
+
+/* Dọc: Tổ đội và Nhiệm vụ cùng mở thì cột trái dừng trên hàng nút ngữ cảnh rồi tự cuộn */
+html.hud-cung[data-orient="portrait"] #ui #hud-col-left {
+  max-height: calc(100dvh - 302px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+/* Ngang: thanh trùm nằm giữa bảng chỉ số và nút ☰ */
+html.hud-cung[data-orient="landscape"] #boss-bar {
+  width: min(440px, 100vw - 330px);
+}
+
+/* --- bảng Bí cảnh / Quyết đấu: nằm gọn trong chỗ trống bên trái, không đè nút nào; dài hơn thì cuộn trong bảng --- */
+html.hud-cung[data-orient="portrait"] :is(#dungeon-hud, #duel-hud) {
+  /* tới trên hàng nút ngữ cảnh: 162 đỉnh bảng + (56 tâm nút Chém + 204 + 26 nửa nút + 8 khe) */
+  max-height: calc(100dvh - 456px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+html.hud-cung[data-orient="landscape"] :is(#dungeon-hud, #duel-hud) {
+  width: min(218px, 100vw - 404px);
+}
+html.hud-cung[data-orient="landscape"][data-touch-scheme="dpad"] :is(#dungeon-hud, #duel-hud) {
+  top: max(6px, env(safe-area-inset-top));
+  left: calc(max(6px, env(safe-area-inset-left)) + 158px);
+  max-height: calc(50dvh - 75px);
 }
 
 /* D-pad màn DỌC: D-pad chiếm 152 x 152 ở góc dưới trái, hàng đan và ô 4 của cung sẽ đè lên nó: hai bình đan lên cạnh nút ngữ cảnh, ô 4 dịch lên */
@@ -231,7 +258,7 @@ html.hud-cung[data-orient="landscape"] #ui .hud-menu-items {
   flex-wrap: wrap;
   justify-content: flex-end;
   width: max-content;
-  max-width: 296px;
+  max-width: 212px;
   border: 1px solid var(--gold);
   background: rgba(24, 21, 18, 0.97);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);

@@ -2,7 +2,7 @@
 import { getDisplay, onDisplayChange } from "./gfx/display";
 
 /** Chưa có tham số `?hud=` thì dùng bố cục này. */
-const DEFAULT_ON = false;
+const DEFAULT_ON = true;
 
 /** `?hud=cung` bật, `?hud=cu` về bố cục cũ. */
 export function hudCungWanted(search: string): boolean {

@@ -153,7 +153,7 @@ try {
       if (cs.position !== 'fixed' && !el.closest('#hud-col-left, #hud-col-right, #chat, #skills, #quickbar')) continue;
       if (el.closest('.modal-box, .sheet, #joyzone, #game')) continue;
       const r = el.getBoundingClientRect();
-      out.push({ id: el.id || el.className || el.tagName, x: r.x, y: r.y, w: r.width, h: r.height });
+      out.push({ id: el.id || el.className || el.tagName, x: r.x, y: r.y, w: r.width, h: r.height, round: cs.borderTopLeftRadius === '50%' });
     }
     return out;
   })()`;
@@ -161,15 +161,25 @@ try {
     const out = [];
     for (const el of document.querySelectorAll('#skill-slots .sk.slot')) {
       const cs = getComputedStyle(el); const r = el.getBoundingClientRect();
-      out.push({ id: el.id, shown: cs.display !== 'none' && r.width > 0, cls: el.className, x: r.x, y: r.y, w: r.width, h: r.height });
+      out.push({ id: el.id, shown: cs.display !== 'none' && r.width > 0, cls: el.className, x: r.x, y: r.y, w: r.width, h: r.height, round: cs.borderTopLeftRadius === '50%' });
     }
     const t = document.getElementById('btn-target').getBoundingClientRect();
     const q = document.getElementById('quickbar').getBoundingClientRect();
     return { slots: out, target: { x: t.x, y: t.y, w: t.width, h: t.height }, quick: { x: q.x, y: q.y, w: q.width, h: q.height }, filled: document.getElementById('skill-slots').getAttribute('data-filled'),
-      input: document.documentElement.dataset.input, vw: innerWidth, vh: innerHeight };
+      input: document.documentElement.dataset.input, cung: document.documentElement.classList.contains('hud-cung'), vw: innerWidth, vh: innerHeight };
   })()`;
-  const gap = (a, b) =>
-    Math.max(a.x - (b.x + b.w), b.x - (a.x + a.w), a.y - (b.y + b.h), b.y - (a.y + a.h));
+  /** Khoảng trống giữa hai hộp (âm = đè nhau); hai nút TRÒN thì theo hình tròn (bố cục vòng cung, #3868). */
+  const gap = (a, b) => {
+    const box = Math.max(
+      a.x - (b.x + b.w),
+      b.x - (a.x + a.w),
+      a.y - (b.y + b.h),
+      b.y - (a.y + a.h),
+    );
+    if (!a.round || !b.round) return box;
+    const d = Math.hypot(a.x + a.w / 2 - b.x - b.w / 2, a.y + a.h / 2 - b.y - b.h / 2);
+    return Math.max(box, d - (a.w + b.w) / 2 + 0.1); // 0,1: sai số làm tròn điểm ảnh
+  };
   const shot = async (name) => {
     if (!SHOTS) return;
     const png = await send("Page.captureScreenshot", { format: "png" });
@@ -201,7 +211,9 @@ try {
       // bản đồ nhỏ) = bên trái nút Mục tiêu và cột nút ngữ cảnh, đáy ngang thanh đan dược (#727: nút Mục tiêu / ngữ cảnh nằm trên thanh đan dược, ô chiêu bên trái)
       const t = info.target;
       const phoneLandscape = vp.w > vp.h && vp.h < 520;
-      if (phoneLandscape) {
+      if (info.cung) {
+        // điện thoại: bố cục vòng cung, chỗ từng nút do `hud-cung.test.ts` và `check-hud-cung.mjs` kiểm; ở đây chỉ kiểm khe (bên dưới)
+      } else if (phoneLandscape) {
         check(
           shown.every(
             (s) => s.x + s.w <= t.x - 8 + 0.5 && s.y + s.h <= info.quick.y + info.quick.h + 0.5,

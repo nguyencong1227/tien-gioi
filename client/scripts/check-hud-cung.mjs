@@ -271,6 +271,55 @@ try {
         dim.mo && dim.ro,
         `bảng chỉ số mờ khi che mục tiêu rồi rõ lại (${JSON.stringify(dim)})`,
       );
+      // Các bảng ít gặp (đội bốn người + nhiệm vụ mở, bí cảnh, quyết đấu, thanh trùm): không bảng nào đè lên nút / D-pad, bảng nằm trong màn
+      const rare = JSON.parse(
+        await js(`(async () => {
+        const ui = window.__ui, $ = (id) => document.getElementById(id), out = [];
+        const wait = () => new Promise((r) => setTimeout(r, 150));
+        const keys = [...${JSON.stringify(ids)}, 'dpad'];
+        // cột trái tự cuộn khi dài: chỉ tính phần nhìn thấy
+        const boxOf = (e) => {
+          const p = e.getBoundingClientRect(), col = e.closest('#hud-col-left');
+          if (!col || getComputedStyle(col).overflowY === 'visible') return p;
+          const c = col.getBoundingClientRect();
+          return new DOMRect(p.x, p.y, Math.max(0, Math.min(p.right, c.right) - p.x), Math.max(0, Math.min(p.bottom, c.bottom) - p.y));
+        };
+        const look = (ten, panels) => {
+          const vis = panels.map($).filter((e) => e && e.checkVisibility() && e.getBoundingClientRect().width > 0);
+          const loi = [];
+          for (const e of vis) {
+            const p = boxOf(e);
+            if (p.left < 0 || p.top < 0 || p.right > innerWidth + 1 || p.bottom > innerHeight + 1) loi.push(e.id + ' ra ngoài màn');
+            for (const k of keys) {
+              const b = $(k), q = b.getBoundingClientRect();
+              if (b.checkVisibility() && q.width > 0 && Math.min(p.right, q.right) - Math.max(p.left, q.left) > 2 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 2) loi.push(e.id + ' đè ' + k);
+            }
+          }
+          out.push({ ten, hop: vis.map((e) => { const p = boxOf(e); return e.id + ' ' + [p.x, p.y, p.width, p.height].map(Math.round); }), loi });
+        };
+        const name = window.__scene.me().name;
+        const mem = (n, hp) => ({ name: n, realm: 1, tier: 1, hp, maxHp: 100, online: true, map: 'lac_ha' });
+        ui.onParty({ leader: name, members: [mem(name, 90), mem('Dao Huu Hai Nguyet', 70), mem('Dau Si Ha', 50), mem('Tieu Van', 20)] });
+        ui.onQuests({ active: [{ id: 'nhap_the', step: 0, count: 0 }, { id: 'tru_tho', step: 0, count: 2 }], done: [], dailyDone: [] });
+        const gap = ['quest-tracker', 'party-panel'].filter((id) => $(id).classList.contains('collapsed'));
+        const bam = () => gap.forEach((id) => $(id === 'quest-tracker' ? 'qt-toggle' : 'party-btn-toggle').click());
+        await wait(); look('đội + nhiệm vụ thu gọn', ['party-panel', 'quest-tracker', 'hud']);
+        bam(); await wait(); look('đội + nhiệm vụ mở', ['party-panel', 'quest-tracker', 'hud']);
+        bam();
+        ui.onDungeonState({ phase: 'running', deadlineInMs: 300000, mobsLeft: 7, boss: { hp: 800, maxHp: 1000 }, members: [1, 2, 3, 4].map((i) => ({ name: 'Dao Huu So ' + i, hp: 50, maxHp: 100, alive: true })) });
+        $('dungeon-hud').hidden = false; await wait(); look('bí cảnh', ['dungeon-hud']); $('dungeon-hud').hidden = true; document.body.classList.remove('in-dungeon');
+        ui.onParty({ leader: '', members: [] });
+        ui.onDuelState({ phase: 'fight', opponent: 'Dao Huu Hai Nguyet', startsInMs: 0, endsInMs: 90000 });
+        await wait(); look('quyết đấu', ['duel-hud']); $('duel-hud').hidden = true;
+        $('boss-bar').hidden = false; look('trùm', ['boss-bar']); $('boss-bar').hidden = true;
+        return JSON.stringify(out);
+      })()`),
+      );
+      for (const r of rare)
+        check(
+          r.hop.length > 0 && r.loi.length === 0,
+          `${r.ten}: ${r.hop.join(" | ")}${bad(r.loi)}`,
+        );
       if (HUD === "cung") {
         // đủ tu vi: nút Đột phá lên ngay dưới thanh tu vi; mở menu: hộp nằm trong màn
         const r = JSON.parse(

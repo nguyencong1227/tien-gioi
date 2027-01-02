@@ -58,7 +58,7 @@ const TOUCH_OVERLAP_EXCEPTIONS: readonly OverlapException[] = [];
 /** Điều khiển phải có trong MỌI phép đo (chống đo rỗng đạt giả khi bộ chọn hỏng hoặc phần tử đổi id); nút ngữ cảnh được thêm theo từng trạng thái. */
 const TOUCH_CORE_CONTROLS = [
   "btn-target",
-  "sk-break",
+  "sk-slash",
   "quick-1",
   "sk-slot2",
   "sk-slot5",
@@ -73,7 +73,7 @@ const MEASURE = `(() => {
   const hud = byId('hud');
   const chips = [...document.querySelectorAll('#hud .hud-chip')];
   const chipRow = byId('hud').querySelector('.hud-chips');
-  const items = [...document.querySelectorAll('#hud-menu-items > button')].filter((b) => shown(b)); // chỉ nút đang HIỆN: 'Cánh cửa' (#1749) ẩn tới khi máy chủ báo canChoose nên không tính vào tám nút của menu mặc định
+  const items = [...document.querySelectorAll('#hud-menu-items > button:not(#sk-break)')].filter((b) => shown(b)); // Đột phá (#3868) là mục thêm khi chưa đủ tu vi, không thuộc tám nút; chỉ nút đang HIỆN: 'Cánh cửa' (#1749) ẩn tới khi máy chủ báo canChoose nên không tính vào tám nút của menu mặc định
   const toggle = byId('btn-menu');
   const panels = ['hud', 'party-panel', 'quest-tracker', 'chat', 'minimap-wrap', 'hud-menu'].filter((id) => shown(byId(id))).map((id) => ({ id, ...rect(byId(id)) }));
   const itemsShown = items.length > 0 && shown(byId('hud-menu-items'));
@@ -248,7 +248,9 @@ async function main() {
           return "các hàng khác cỡ nút";
         return "";
       };
-      if (v.w >= MENU_COLLAPSE_BELOW) {
+      // điện thoại cảm ứng gộp vào ☰ ở CẢ hai chiều (bố cục vòng cung, #3868)
+      const phone = v.touch && Math.min(v.w, v.h) < 600;
+      if (v.w >= MENU_COLLAPSE_BELOW && !phone) {
         check(
           `${tag}: thanh menu hiện sẵn, không có nút ☰`,
           m.itemsShown && !m.toggleShown,
