@@ -191,6 +191,7 @@ import {
   menuMoiKhung,
   menuMoiCongPhap,
   menuMoiDaoThe,
+  menuMoiNhiemVu,
 } from "./panels-loader";
 import {
   INITIAL_FINAL_CHOICE_FLOW,
@@ -211,6 +212,7 @@ import { menuMoiOn } from "./menu-moi-flag";
 import type { CharPanelDeps } from "./panels/char-modal";
 import type { DaoTheDeps } from "./panels/dao-the-moi";
 import type { TuiDeps } from "./panels/tui-moi";
+import type { NhiemVuDeps } from "./panels/nhiem-vu-moi";
 import { avatarLayersOn } from "./gfx/avatar/avatar-flag";
 import { transitionMs, waitOrSkip } from "./gfx/scene-transition";
 import { getDisplay, onDisplayChange } from "./gfx/display";
@@ -1676,6 +1678,23 @@ function showQuestReward(view: QuestRewardView, questId: string) {
 
 // ---------- Sổ nhiệm vụ (Quest Log Modal - Phím Q) ----------
 
+// Nhiệm vụ kiểu mới (`?menu=moi`): thẻ "Đang làm" ở chunk riêng `menu-moi-nhiem-vu` (thẻ "Đã hoàn thành" giữ danh sách cũ); cờ tắt thì KHÔNG bao giờ nạp
+const nhiemVuDeps: NhiemVuDeps = {
+  active: () => questLog.active,
+  ctx: () => getCtx(),
+  drawAim: () => callbacks?.drawQuestAim,
+  // "Dẫn đường": đặt nhiệm vụ làm mục tiêu theo dõi, hiện mũi tên (nhân vật KHÔNG tự đi, mục 152) và đóng bảng
+  track: (id) => {
+    trackingQuestId = id;
+    renderQuestTracker();
+    callbacks?.onTrackQuest?.(id);
+    ui.toggleQuestModal(false);
+  },
+  tracking: () => trackingQuestId,
+  applyItemVisual,
+};
+const nhiemVuMoiRunner = createPanelRunner(menuMoiNhiemVu, (m) => m.nhiemVuMoi.init(nhiemVuDeps));
+
 function renderQuestModal() {
   withFocusKept($("quest-modal"), renderQuestModalImpl);
 }
@@ -1684,6 +1703,15 @@ function renderQuestModalImpl() {
   $("quest-count").textContent = `${questLog.active.length} / 8 đang làm`;
   const container = $("quest-list");
   container.replaceChildren();
+  // kiểu mới: thẻ "Đang làm" do chunk `menu-moi-nhiem-vu` vẽ (danh sách cũ để trống và bị CSS ẩn); thẻ "Đã hoàn thành" và cờ tắt đi đường cũ bên dưới
+  if (menuMoiOn() && questTab === "active") {
+    nhiemVuMoiRunner.run((m) => m.nhiemVuMoi.render(), {
+      onFail: () =>
+        showToastLine({ text: "Chưa tải được sổ nhiệm vụ, hãy thử lại.", tone: "bad" }, 4000),
+    });
+    return;
+  }
+  nhiemVuMoiRunner.run((m) => m.nhiemVuMoi.hide(), { load: false });
 
   if (questTab === "active") {
     if (!questLog.active.length) {
