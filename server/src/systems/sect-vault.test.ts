@@ -178,6 +178,21 @@ describe("góp đồ", () => {
     expect(lastToast(lh, C)).toMatch(/Đã góp 12 .* vào kho đồ tông môn/);
   });
 
+  it("món đã khoá (#3880): không góp được; khoá giữa lúc chờ cũng giữ lại", async () => {
+    await setup();
+    give(lh, C, MAT.id, 10);
+    const c = lh.w.ctrl.get(C)!;
+    c.locked.push(MAT.id);
+    await sectVaultDeposit(lh.w, C, { slot: slotOf(lh, C, MAT.id), qty: 5 });
+    c.locked.length = 0;
+    const p = sectVaultDeposit(lh.w, C, { slot: slotOf(lh, C, MAT.id), qty: 5 });
+    c.locked.push(MAT.id);
+    await p;
+    expect(held(lh, C, MAT.id)).toBe(10);
+    expect(await vaultQty(MAT.id)).toBe(0);
+    expect(lastToast(lh, C)).toContain("đang khoá");
+  });
+
   it("món chồng lên ô cũ trước rồi mới tới ô trống; góp thêm lần nữa cộng dồn đúng", async () => {
     await setup();
     give(lh, C, MAT.id, 40);
