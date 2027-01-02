@@ -321,7 +321,25 @@
     "trung_bach_hac": 286,
     "tran_ban_tu_linh": 287,
     "tran_ban_ho_tran": 288,
-    "tran_ban_khon_tran": 289
+    "tran_ban_khon_tran": 289,
+    "da_ho_lam_hai": 290,
+    "mat_ho": 291,
+    "chau_mi_ho": 292,
+    "van_tuong_ho_dien": 293,
+    "xa_thue": 294,
+    "xa_dam": 295,
+    "linh_xa_chau": 296,
+    "xa_quan_nghich_lan": 297,
+    "ho_bi": 298,
+    "ho_nha": 299,
+    "ho_cot": 300,
+    "vien_mao": 301,
+    "vien_tam_huyet": 302,
+    "xuyen_bich_giac": 303,
+    "hung_bi": 304,
+    "hung_dam": 305,
+    "hung_chuong": 306,
+    "thai_nhac_dam": 307
   },
   "hu": {
     "ung_trao": 1,
@@ -662,6 +680,9 @@
     "han_giao_giao_nhan": 70,
     "han_giao_lai_buon": 71,
     "dong_phu_quan_su": 72,
-    "han_giao_giao_nhan_tu_do": 73
+    "han_giao_giao_nhan_tu_do": 73,
+    "hue_nghiem": 74,
+    "to_kiem_thanh": 75,
+    "yen_bac_quy": 76
   }
 }

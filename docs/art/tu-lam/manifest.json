@@ -17246,6 +17246,174 @@
         }
       ]
     },
+    "NPC-74": {
+      "doi_tuong": "Huệ Nghiêm — Sứ giả Kim Cương",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-74/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game (mượn của NPC khác)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-74/T.png",
+          "chu_thich": "hoà thượng 36x42: đầu trọc ba chấm giới, áo vàng nghệ khoác cà sa đỏ ô chỉ vàng, tràng hạt gỗ; tay trái dựng chưởng, tay phải chống thiền trượng đầu vòng vàng; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "NPC-74-DT": {
+      "doi_tuong": "Sứ giả Kim Cương Huệ Nghiêm: đứng thở + dộng thiền trượng",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-74-DT/hien-tai.png",
+        "chu_thich": "bản một khung ở thẻ NPC-74 (cũng đang chờ duyệt)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-74-DT/T.png",
+          "chu_thich": "khung gốc là thẻ NPC-74; 8 khung đứng thở (chớp mắt) + 8 khung dộng thiền trượng",
+          "co_goc": [56, 52],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Dộng thiền trượng",
+              "khung": 8,
+              "ms": 170,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "NPC-75": {
+      "doi_tuong": "Tô Kiếm Thanh — Sứ giả Thanh Vân",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-75/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game (mượn của NPC khác)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-75/T.png",
+          "chu_thich": "kiếm khách trẻ 36x42: tóc đen buộc cao quan bạc, áo xanh trời viền mây, đai bạc ngọc lam; tay phải dựng kiếm trần sát vai, tay trái bắt kiếm chỉ; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "NPC-75-DT": {
+      "doi_tuong": "Sứ giả Thanh Vân Tô Kiếm Thanh: đứng thở + kiếm khí rạch mây",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-75-DT/hien-tai.png",
+        "chu_thich": "bản một khung ở thẻ NPC-75 (cũng đang chờ duyệt)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-75-DT/T.png",
+          "chu_thich": "khung gốc là thẻ NPC-75; 8 khung đứng thở (chớp mắt) + 8 khung kiếm khí rạch mây",
+          "co_goc": [64, 50],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Kiếm khí rạch mây",
+              "khung": 8,
+              "ms": 150,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "NPC-76": {
+      "doi_tuong": "Yến Bắc Quy — Kiếm khách Ngân Hạc",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-76/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game (mượn của NPC khác)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-76/T.png",
+          "chu_thich": "kiếm khách phong lưu 36x42: tóc nửa buông cài trâm hạc, áo đỏ lửa, khoác vai trắng như lông hạc; tay phải xoè quạt vẽ hạc, kiếm vỏ bạc gác ngang hông; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "NPC-76-DT": {
+      "doi_tuong": "Kiếm khách Ngân Hạc Yến Bắc Quy: đứng thở + phẩy quạt thả hạc lửa",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-76-DT/hien-tai.png",
+        "chu_thich": "bản một khung ở thẻ NPC-76 (cũng đang chờ duyệt)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-76-DT/T.png",
+          "chu_thich": "khung gốc là thẻ NPC-76; 8 khung đứng thở (chớp mắt) + 8 khung phẩy quạt thả hạc lửa",
+          "co_goc": [60, 48],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Phẩy quạt thả hạc lửa",
+              "khung": 8,
+              "ms": 170,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
     "NT-01": {
       "doi_tuong": "Tống Cẩm Nhi — Người bán phục sức (NPC mới)",
       "nhom": "NPC",
@@ -39391,6 +39559,348 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "VP-290": {
+      "doi_tuong": "Da Hồ Lâm Hải",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-290/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-290/T.png",
+          "chu_thich": "24x24: tấm da cáo bạc treo, đầu còn hai tai nhọn, sống lưng và chóp đuôi hồng",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "VP-291": {
+      "doi_tuong": "Mật Hồ",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-291/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-291/T.png",
+          "chu_thich": "24x24: túi mật vàng xanh thuôn dài treo dây, một chiếc đuôi cáo đỏ chóp trắng vắt phía sau",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "VP-292": {
+      "doi_tuong": "Châu Mị Hồ",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-292/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-292/T.png",
+          "chu_thich": "24x24: con ngươi cáo hoá châu hồng tía, khe mắt dọc, hai dải mị khí ôm hai bên",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "VP-293": {
+      "doi_tuong": "Vân Tương Hồ Điệp",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-293/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-293/T.png",
+          "chu_thich": "24x24: hai con cáo mây cuộn nối đuôi nhau quanh lõi sáng, một trắng một tím",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "VP-294": {
+      "doi_tuong": "Xà Thuế",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-294/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-294/T.png",
+          "chu_thich": "24x24: xác rắn lột rỗng uốn ba khúc, vân vảy mờ, hốc mắt rỗng",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "VP-295": {
+      "doi_tuong": "Xà Đảm",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-295/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-295/T.png",
+          "chu_thich": "24x24: túi mật rắn dài cong, xanh biếc, ống mật xoắn, một giọt sắp rơi",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "VP-296": {
+      "doi_tuong": "Linh Xà Châu",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-296/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-296/T.png",
+          "chu_thich": "24x24: châu ngọc xanh giữa một con rắn nhỏ cuộn khoanh, có khói hương",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "VP-297": {
+      "doi_tuong": "Xà Quân Nghịch Lân",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-297/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-297/T.png",
+          "chu_thich": "24x24: một chiếc vảy lớn mũi chĩa ngược lên, đen ánh rêu, mép sắc sáng, gốc dính máu",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "VP-298": {
+      "doi_tuong": "Hổ Bì",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-298/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-298/T.png",
+          "chu_thich": "24x24: da hổ trải đủ bốn chân và đầu, vằn đen, đuôi khoanh",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "VP-299": {
+      "doi_tuong": "Hổ Nha",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-299/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-299/T.png",
+          "chu_thich": "24x24: nanh cọp cong làm bùa, chụp đồng, dây đỏ thắt nút hai bên",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "VP-300": {
+      "doi_tuong": "Hổ Cốt",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-300/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-300/T.png",
+          "chu_thich": "24x24: khúc xương ống gãy lộ tuỷ vàng, vạch ngân quanh đầu xương",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "VP-301": {
+      "doi_tuong": "Viên Mao",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-301/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-301/T.png",
+          "chu_thich": "24x24: nắm lông vượn xám thắt dây gai ở giữa, hai đầu toè thành từng sợi",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "VP-302": {
+      "doi_tuong": "Viên Tâm Huyết",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-302/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-302/T.png",
+          "chu_thich": "24x24: giọt huyết đỏ trong, giữa lòng còn một đốm lửa vàng ấm",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "VP-303": {
+      "doi_tuong": "Xuyên Bích Giác",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-303/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-303/T.png",
+          "chu_thich": "24x24: sừng xoắn xanh xám, đầu mòn tù, vụn đá văng quanh",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "VP-304": {
+      "doi_tuong": "Tuyết Hùng Bì",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-304/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-304/T.png",
+          "chu_thich": "24x24: da gấu tuyết cuộn bó dây đỏ, đầu gấu gục phía trước, một bàn chân có móng thò xuống",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "VP-305": {
+      "doi_tuong": "Hùng Đảm",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-305/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-305/T.png",
+          "chu_thich": "24x24: hai túi mật gấu phơi khô nhăn, xâu chung một sợi dây",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "VP-306": {
+      "doi_tuong": "Hùng Chưởng",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-306/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-306/T.png",
+          "chu_thich": "24x24: bàn tay gấu nhìn lòng, bốn móng dài, đệm thịt chai",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "VP-307": {
+      "doi_tuong": "Thái Nhạc Hùng Đởm",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-307/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-307/T.png",
+          "chu_thich": "24x24: khối mật nặng như hòn núi ba đỉnh, cuống buộc dây đỏ, vỏ nứt lộ ruột vàng",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
         }
       ]
     },
