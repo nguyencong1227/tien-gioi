@@ -579,6 +579,13 @@ describe("a11y: getFocusableElements (Issue #280)", () => {
     const result = getFocusableElements(container);
     expect(result).toHaveLength(0);
   });
+
+  it("chỉ thẻ liên kết mới được chọn theo href: `<image href>` của biểu tượng chiêu không nhận focus (#3891)", () => {
+    const querySelectorAll = vi.fn().mockReturnValue([]);
+    getFocusableElements({ querySelectorAll } as unknown as HTMLElement);
+    const phan = (querySelectorAll.mock.calls[0][0] as string).split(",").map((s) => s.trim());
+    expect(phan.filter((s) => s.includes("[href]"))).toEqual(["a[href]", "area[href]"]);
+  });
 });
 
 describe("a11y: syncReducedMotionDom & motion-ok (Issue #280)", () => {
