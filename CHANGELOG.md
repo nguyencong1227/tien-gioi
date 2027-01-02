@@ -10,8 +10,8 @@
 
 ### Người chơi
 
-- **Năm loài quái dễ lẫn vào nền nay có viền tối quanh thân (I, #3919):** Thạch Quy, Linh Viên, Thủy Thi, Miếu Xà và Hổ Ấu. Cài đặt đồ hoạ Thấp thì không có viền.
-- **Quái đang bị nhắm không còn khuất sau cây, mái nhà (I, #3919):** trước đây quái thường đứng sau bụi cây hoặc nhà chỉ còn thấy vòng đỏ và tên; nay con đang nhắm hiện rõ phía trên, nhả nhắm thì về chỗ cũ.
+- **Sáu loài quái dễ lẫn vào nền nay có viền tối quanh thân (I, #3919):** Thạch Quy, Linh Viên, Thủy Thi, Miếu Xà, Hổ Ấu và Hào Quang Linh. Cài đặt đồ hoạ Thấp thì không có viền.
+- **Quái đang bị nhắm không còn khuất sau cây, mái nhà (I, #3919):** trước đây quái thường đứng sau bụi cây hoặc nhà chỉ còn thấy vòng đỏ và tên; nay con đang nhắm hiện rõ phía trên, nhả nhắm thì về chỗ cũ. Nhân vật đứng trước nó vẫn được vẽ phía trên.
 - **Nhãn Nhiệm vụ trên điện thoại (C, mục 151.4, #3884):** bảng nhiệm vụ thu gọn nay hiện hình mục tiêu và tiến độ. Chạm để hiện mũi tên chỉ đường, giữ 0,4 giây để mở bảng Nhiệm vụ. Mũi tên tự lại gần nhân vật khi chỗ của nó nằm dưới nút.
 - **Bố cục nút điện thoại kiểu vòng cung (C, mục 150.1, #3868):** nút chiêu xếp quanh ngón cái phải ở cả màn dọc và màn ngang, các nút thành menu ☰. Camera chừa lề để tên nhân vật không bị bảng che ở góc bản đồ; bảng mờ đi khi nằm trên mục tiêu đang nhắm. Thêm `?hud=cu` vào địa chỉ để về bố cục cũ.
 - **Bảng menu kiểu mới, bước 1: thanh thẻ dưới đáy (B, mục 151, #3879; CHỈ khi thêm `?menu=moi`, mặc định TẮT nên người chơi chưa thấy):** Đạo thể, Công pháp, Túi đồ, Nhiệm vụ có chung một thanh ở đáy (Đạo thể, Công pháp, Túi đồ, Nhiệm vụ, Đóng); chạm một lần là đổi bảng, bảng cũ đóng và bảng mới mở ngay không trượt lại, mũi tên Trái / Phải đi giữa các thẻ; lần mở sau nhớ chỗ cuộn. Nút cao 52 px, có nhãn chữ; điện thoại thay nút Đóng nổi và dấu ✕ đầu bảng bằng nút Đóng của thanh. Mã và CSS nạp lười ở chunk riêng `menu-moi-khung` (trần riêng 3 KB, không đụng trần `ui-panels`), cờ tắt thì không tải gì. Thẻ Công pháp có số nhỏ = số chiêu đã học mà chưa gắn, CHỈ khi còn ô chiêu mở trống (số báo chỉ hiện khi làm được ngay, mục 151.3).
