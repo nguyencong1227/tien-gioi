@@ -604,6 +604,7 @@ import {
 import {
   PLAYER_DIE_FRAMES,
   actAngle,
+  actStartFrame,
   animReducedMotion,
   deadAlpha,
   markPlayerHurt,
@@ -6307,12 +6308,17 @@ export class WorldScene extends Phaser.Scene {
           }
         }
         const st = f.state ?? avState;
+        const n = this.anims.get(f.anim.key)?.frames.length ?? 0;
         if (e.act?.fresh && (st === "slash" || st.startsWith("cast_"))) {
           e.act.fresh = false;
-          e.sprite.play(f.anim.key);
+          const startFrame = actStartFrame(e.act, this.time.now, n); // hàng tới muộn thì vào đúng nhịp đòn
+          e.sprite.play({ key: f.anim.key, startFrame });
         } else if (e.sprite.anims.currentAnim?.key !== f.anim.key) {
-          const n = this.anims.get(f.anim.key)?.frames.length ?? 0;
-          const startFrame = carryStride(e.avatarState, st, e.sprite.anims.currentFrame?.index, n);
+          // giảm chuyển động: gục thì hiện thẳng tư thế nằm như bản dựng sẵn bên dưới, không đổ xuống từng khung
+          const startFrame =
+            st === "die" && animReducedMotion()
+              ? Math.max(0, n - 1)
+              : carryStride(e.avatarState, st, e.sprite.anims.currentFrame?.index, n);
           e.sprite.play({ key: f.anim.key, startFrame });
         }
         e.avatarState = st;
@@ -7935,7 +7941,7 @@ export class WorldScene extends Phaser.Scene {
     if (def) this.markCast(e, def);
     const cast = e.cast as CastInfo | undefined;
     const until = cast?.until ?? now + this.bodyMs(e, "slash", SLASH_MS);
-    e.act = { angle, until, fresh: true };
+    e.act = { angle, from: now, until, fresh: true };
   }
 
   /**

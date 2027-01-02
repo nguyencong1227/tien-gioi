@@ -2,7 +2,9 @@ import { describe, it, expect } from "vitest";
 import {
   HURT_MAX_DEFER_MS,
   PLAYER_DIE_FRAMES,
+  ACT_LATE_MS,
   actAngle,
+  actStartFrame,
   CORPSE_ALPHA,
   deadAlpha,
   markPlayerHurt,
@@ -135,11 +137,23 @@ describe("gfx/anim: động tác chạy đủ lượt, thân quay theo đòn (#3
   });
 
   it("góc thân: của đòn tới hết động tác, rồi về hướng đi; góc hỏng thì bỏ qua", () => {
-    const a = { angle: 0, until: 1280, fresh: true };
+    const a = { angle: 0, from: 1000, until: 1280, fresh: true };
     expect(actAngle(a, 1279, 1.5)).toBe(0);
     expect(actAngle(a, 1280, 1.5)).toBe(1.5);
     expect(actAngle(undefined, 0, 1.5)).toBe(1.5);
     expect(actAngle({ ...a, angle: NaN }, 1000, 1.5)).toBe(1.5);
+  });
+
+  it("động tác tới muộn vào đúng nhịp (#4032): trễ ít thì từ khung đầu, trễ nhiều thì khung ứng với giờ đã trôi, không quá khung cuối", () => {
+    const a = { from: 1000, until: 1450 }; // 10 khung x 45 ms
+    expect(actStartFrame(a, 1000, 10)).toBe(0);
+    expect(actStartFrame(a, 1000 + ACT_LATE_MS, 10)).toBe(0);
+    expect(actStartFrame(a, 1216, 10)).toBe(4);
+    expect(actStartFrame(a, 1449, 10)).toBe(9);
+    expect(actStartFrame(a, 2000, 10)).toBe(9);
+    expect(actStartFrame(a, 1216, 0)).toBe(0); // hoạt ảnh chưa đăng ký
+    expect(actStartFrame({ from: 1000, until: 1000 }, 1216, 10)).toBe(0);
+    expect(actStartFrame(undefined, 1216, 10)).toBe(0);
   });
 
   it("gục: rõ tới khi ngã xong, rồi mờ dần về xác; giảm chuyển động thì mờ ngay", () => {
