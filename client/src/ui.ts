@@ -1326,8 +1326,6 @@ function setupPanelPref(
     toggleId: string;
     apply: (open: boolean) => void;
     legacyCollapsedKey?: string;
-    /** Chưa chọn thì mở / thu thế này, KHÔNG theo độ gọn của màn (HUD Bí cảnh: giữ mở như cũ); bỏ trống = theo `panelOpen` */
-    fallbackOpen?: boolean;
   },
   bindTap: (id: string, fn: () => void) => void,
 ): PanelPrefHandle {
@@ -1336,8 +1334,7 @@ function setupPanelPref(
     const legacy = readPref(opts.legacyCollapsedKey);
     pref = legacy === "1" ? false : legacy === "0" ? true : null;
   }
-  const isOpen = () =>
-    opts.fallbackOpen === undefined ? panelOpen(pref, getDisplay()) : (pref ?? opts.fallbackOpen);
+  const isOpen = () => panelOpen(pref, getDisplay());
   const apply = () => opts.apply(isOpen());
   apply();
   onDisplayChange(apply); // xoay máy / đổi cỡ cửa sổ: chưa chọn thì tự đổi theo độ gọn mới
@@ -2474,14 +2471,13 @@ export const ui = {
       },
       bindTap,
     );
-    // HUD Bí cảnh (điện thoại): nút thu gọn trong hàng thống kê, nhớ lựa chọn (`tg_dhud_open`), chưa chọn thì MỞ (giữ như cũ). CSS chỉ cho `collapsed` hiệu lực ở bố cục điện thoại.
+    // HUD Bí cảnh (điện thoại): nút thu gọn trong hàng thống kê, nhớ lựa chọn (`tg_dhud_open`), chưa chọn thì màn hẹp THU GỌN (bảng mở che thanh máu và cả con trùm, #4001). CSS chỉ cho `collapsed` hiệu lực ở bố cục điện thoại.
     const dhudEl = $("dungeon-hud");
     const dhudToggleBtn = $("dhud-btn-toggle");
     setupPanelPref(
       {
         key: DUNGEON_HUD_PREF_KEY,
         toggleId: "dhud-btn-toggle",
-        fallbackOpen: true,
         apply: (open) => {
           dhudEl.classList.toggle("collapsed", !open);
           dhudToggleBtn.textContent = open ? "▾" : "▸";
