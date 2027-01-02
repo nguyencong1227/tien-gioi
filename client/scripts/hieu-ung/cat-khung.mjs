@@ -75,6 +75,19 @@ export function tamHinh(png, w, h, frames, neo, ngang = false) {
 }
 
 /**
+ * Độ đậm từng khung: tổng độ đục của mọi điểm ảnh.
+ * @param {Buffer} png
+ * @returns {number[]}
+ */
+export function damKhung(png, w, h, frames) {
+  const { w: rongAnh, data } = decodePNG(png);
+  const dam = new Array(frames).fill(0);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w * frames; x++) dam[Math.floor(x / w)] += data[(y * rongAnh + x) * 4 + 3];
+  return dam;
+}
+
+/**
  * Nửa bề ngang của hình tính từ trục đánh (hàng ngang qua neo), gộp các khung [tu, den]; cùng ngưỡng với `tamHinh`.
  * @param {Buffer} png
  */

@@ -60,6 +60,8 @@ export interface HuSheetInfo {
   tam?: number;
   /** Tia, lao: thu chiều ngang chừng này lần; đạn: thu cả hình lúc bay. Để hình không rộng hơn bề ngang máy chủ xét (mục 128). Trong (0, 1). */
   dep?: number;
+  /** Khung đứng yên khi giảm chuyển động, chỉ có khi khung giữa tờ quá nhạt (`YEN_MIN` của bộ đóng gói). */
+  yen?: number;
   pha?: HuPha;
   /** Có thì bậc nguyên độ phân giải nạp tờ ĐÃ CẮT (ít VRAM, hình y như cũ); bậc Thấp vẫn nạp nửa cỡ cả khung. */
   cat?: HuCat;
@@ -161,6 +163,7 @@ export function parseHuManifest(raw: unknown, maxFrames = 16): HuManifest | unde
       ...(e.dung === true ? { dung: true as const } : {}),
       ...(isInt(e.tam, 1, 600) ? { tam: e.tam } : {}),
       ...(typeof e.dep === "number" && e.dep >= 0.3 && e.dep < 1 ? { dep: e.dep } : {}),
+      ...(isInt(e.yen, 1, e.frames - 1) ? { yen: e.yen } : {}),
       ...(pha ? { pha } : {}),
       ...(cat ? { cat } : {}),
     };

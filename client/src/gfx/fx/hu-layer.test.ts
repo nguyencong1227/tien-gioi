@@ -297,6 +297,20 @@ describe("HuLayer.play", () => {
     expect(layer.stats().limited).toBe(0);
   });
 
+  it("giảm chuyển động: tờ khai `yen` thì đứng ở khung đó, kể cả viền lót; không giảm thì vẫn chạy từ khung đầu", () => {
+    const info = { ...INFO, yen: 4 };
+    const { layer, sprites } = dung({ reduced: true, info, vien: () => 0x123456 });
+    layer.play(cast());
+    layer.update(1000 + DUR / 2);
+    expect(sprites.length).toBeGreaterThan(1);
+    for (const s of sprites) expect(s.last("frame") ?? s.last("tex")?.slice(1)).toEqual([4]);
+    const chay = dung({ info });
+    chay.layer.play(cast());
+    chay.layer.update(1000);
+    const s = chay.sprites[0]!;
+    expect(s.last("frame") ?? s.last("tex")?.slice(1) ?? [0]).toEqual([0]);
+  });
+
   it("giảm chuyển động: viền lót mờ cùng nhịp, không đậm hơn mức của nó", () => {
     const { layer, sprites } = dung({ reduced: true, vien: () => 0x123456 });
     layer.play(cast());
