@@ -190,6 +190,7 @@ Dựng bằng `python3 -I client/scripts/art/mau-huong-moi.py` (đọc gói ở 
 
 ## 11. Gói tài nguyên RIÊNG (mục 63): so khớp KỸ THUẬT để người dùng chọn gói thử (B, 22/11/2026)
 
+> **Phần client của gói riêng (`private-*.ts`, màn ghi công) đã gỡ ở #4016;** các bước dưới chỉ còn để tra lại.
 > Giấy phép từng gói: `docs/GIAY_PHEP_TAI_NGUYEN_RIENG.md` (PR #1275, A). Cơ chế phục vụ / nạp: `docs/THIET_KE_GOI_TAI_NGUYEN_RIENG.md`, `client/src/gfx/private-art.ts` (bảng khoá, hiện RỖNG). **Mục này chỉ nói điều KIỂM ĐƯỢC từ trang công khai và từ mã của repo (cỡ ô, mật độ điểm ảnh, nội dung nêu trên trang, đường ống kỹ thuật). B chưa tải và chưa xem ảnh của gói nào (quy tắc Asset nguồn 4: agent không tự tải), nên KHÔNG kết luận gì về thẩm mỹ hay độ hợp tông "tu tiên" (mục 4): đó là việc của người dùng sau khi xem ảnh trên trang gói. (Câu này đúng lúc viết; từ 22/11 người dùng đã tự tải hai gói và B đã xem: xem đoạn "Cập nhật 22/11" ở cuối mục.)**
 
 **Số liệu từ trang (đọc 22/11/2026 bằng tác tử đọc trang, chưa phải người đọc bằng mắt):**

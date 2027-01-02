@@ -457,7 +457,10 @@ try {
     await load(true);
     await showTower("cleared");
     p = await probe();
-    check(Boolean(p.hud) && !p.collapsed, "mặc định MỞ");
+    check(Boolean(p.hud) && p.collapsed, "mặc định THU GỌN (#4001)");
+    await tap("dhud-btn-toggle");
+    p = await probe();
+    check(!p.collapsed, "chạm -> mở");
     check(
       Boolean(p.next) && p.next.h >= 44 && p.next.w >= 44,
       `nút Lên tầng kế >= 44 px khi mở (${p.next ? `${Math.round(p.next.w)}x${Math.round(p.next.h)}` : "không hiện"})`,
