@@ -227,7 +227,7 @@ async function main() {
         check(i?.key === `npc-${c.npc}`, `${c.npc}: vẽ khung atlas chính npc-${c.npc} (${i?.key})`);
         check(i?.w === 36 && i?.h === 42, `${c.npc}: khung 36 x 42 (${i?.w}x${i?.h})`);
         check(
-          i?.y === -12 && i?.nameY === -42,
+          i?.y === -12 && i?.nameY === -49,
           `${c.npc}: vị trí sprite / tên không dời (sprite ${i?.y}, tên ${i?.nameY}, ${i?.name})`,
         );
         check(

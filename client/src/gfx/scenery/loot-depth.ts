@@ -14,8 +14,8 @@ const DUOI = 13;
 /** Phần dưới chân quái (px) còn coi là hình của nó. */
 const DUOI_QUAI = 4;
 /** Nhãn NPC chiếm khoảng này (px) phía trên chân: từ đáy chức danh tới đỉnh dấu nhiệm vụ. */
-const NHAN_DUOI = 22;
-const NHAN_TREN = 78;
+const NHAN_DUOI = 29;
+const NHAN_TREN = 85;
 /** `warn` không mang id quái: con đứng cách gốc vùng báo trong chừng này (px, mỗi trục) là con đang gồng (nó đứng yên lúc gồng, chỉ lệch tối đa một nhịp đồng bộ). */
 export const GOC_BAO_DON = 16;
 

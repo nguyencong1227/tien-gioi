@@ -46,6 +46,7 @@ import { CtTextures } from "../gfx/fx/ct-textures";
 import { mauVienChieu } from "../gfx/fx/hu-vien";
 import { HuLayer } from "../gfx/fx/hu-layer";
 import { NpcDtLayer } from "../gfx/npc/npc-dt-layer";
+import { DAU_CHU_Y, netChu, NHAN_HIEU_Y, NHAN_TEN_Y, QUEST_MARK_Y } from "../gfx/npc/npc-nhan";
 import { HuTextures } from "../gfx/fx/hu-textures";
 import { TrLayer, type TrOwn, type TrSceneLike } from "../gfx/fx/tr-layer";
 import { TrTextures } from "../gfx/fx/tr-textures";
@@ -98,7 +99,7 @@ import {
 import { MON_SLASH_SCALE, monSlash } from "../gfx/mon-fx/frames";
 import { MonFx } from "../gfx/mon-fx/mon-fx-gate";
 import { GATE_MAP, GATE_NPC } from "../gfx/dungeon-gate/gate-art";
-import { HALO_Y, haloArt, QUEST_ART, QUEST_MARK_Y, type MarkArt } from "../gfx/mark/mark-art";
+import { HALO_Y, haloArt, QUEST_ART, type MarkArt } from "../gfx/mark/mark-art";
 import { loadMarkSheets, markKey, wearMark } from "../gfx/mark/mark-sheet";
 import { nuaKhung } from "../gfx/strip-sheet";
 import { getQuality, onQualityChange } from "../gfx/quality";
@@ -3113,6 +3114,7 @@ export class WorldScene extends Phaser.Scene {
     const d = getDisplay();
     const zoom = fitZoom(d.cssW, d.cssH);
     cam.setZoom(zoom * d.renderScale);
+    this.netNhanNpc();
     const size = `${d.cssW}x${d.cssH}`;
     if (size !== this.hudSize) {
       // xoay máy / đổi cỡ: đo lại ngay, không trượt từ lề của cỡ cũ
@@ -3210,7 +3212,7 @@ export class WorldScene extends Phaser.Scene {
         : this.add.sprite(0, -12, "dot").setTint(npc.color);
 
       const nameLabel = this.add
-        .text(0, -42, npc.name, {
+        .text(0, NHAN_TEN_Y, npc.name, {
           fontFamily: '"Noto Serif", Georgia, serif',
           fontSize: "12px",
           fontStyle: "bold",
@@ -3221,7 +3223,7 @@ export class WorldScene extends Phaser.Scene {
         .setOrigin(0.5);
 
       const titleLabel = this.add
-        .text(0, -30, npc.title, {
+        .text(0, NHAN_HIEU_Y, npc.title, {
           fontFamily: '"Noto Serif", Georgia, serif',
           fontSize: "10px",
           color: "#f3ecda",
@@ -3231,12 +3233,12 @@ export class WorldScene extends Phaser.Scene {
         .setOrigin(0.5);
 
       const markerAura = this.add
-        .circle(0, -56, 12, 0xffd700, 0.25)
+        .circle(0, DAU_CHU_Y, 12, 0xffd700, 0.25)
         .setStrokeStyle(1.6, 0xffd700, 0.9)
         .setVisible(false);
 
       const markerText = this.add
-        .text(0, -56, "!", {
+        .text(0, DAU_CHU_Y, "!", {
           fontFamily: '"Noto Serif", Georgia, serif',
           fontSize: "17px",
           fontStyle: "bold",
@@ -3277,6 +3279,7 @@ export class WorldScene extends Phaser.Scene {
       });
     }
     this.xepNhanNpc();
+    this.netNhanNpc();
     // NPC nhiều khung (#3114): chỉ NPC đang dùng hình đứng `npc-<id>` của atlas chính (thân riêng / chấm màu thì giữ nguyên)
     this.npcDt.bind(
       mapNpcs.flatMap((n) => {
@@ -3286,6 +3289,14 @@ export class WorldScene extends Phaser.Scene {
           : [];
       }),
     );
+  }
+
+  /** Vẽ lại chữ trên đầu NPC theo zoom hiện tại; zoom không đổi thì thôi (`applyCameraFrame` chạy mỗi khung khi lề HUD trượt). */
+  private netNhanNpc() {
+    const net = netChu(this.cameras?.main?.zoom ?? 1);
+    for (const ne of this.npcs.values())
+      if (ne.nameLabel.style.resolution !== net)
+        for (const t of [ne.nameLabel, ne.titleLabel, ne.markerText]) t.setResolution(net);
   }
 
   /** Đưa nhãn NPC lên trên cảnh đứng trước nó. Cảnh tải sau NPC nên gọi lại mỗi lần dựng lại danh sách vật che. */
