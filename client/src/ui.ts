@@ -208,6 +208,7 @@ import type { CharPanelDeps } from "./panels/char-modal";
 import { avatarLayersOn } from "./gfx/avatar/avatar-flag";
 import { transitionMs, waitOrSkip } from "./gfx/scene-transition";
 import { getDisplay, onDisplayChange } from "./gfx/display";
+import { placeBreak } from "./hud-cung";
 import { optionTag, skipHintText, skipTitleText } from "./dialog-opt";
 import { partyInviteState } from "./party-invite";
 import {
@@ -4614,6 +4615,7 @@ export const ui = {
     if (canBreak !== cachedCanBreak) {
       cachedCanBreak = canBreak;
       $("sk-break").classList.toggle("ready", canBreak);
+      placeBreak(document);
       if (invOpen) renderSlotDetail(); // nút Dùng của đan hộ đạo mờ / sáng theo "đỉnh + đầy tu vi" (cùng điều kiện nút Đột phá)
     }
     // Hướng dẫn mục 129 (bước 3): thanh tu vi đầy (ở bậc cuối cảnh giới) vừa trở nên có thể Đột phá → nhắc MỘT lần cách lên cảnh giới.
