@@ -419,8 +419,9 @@ export class GroundPainter {
             const jag = f2 * 0.05 + f1 * 0.035;
             const vG = wt[Mat.Grass]!;
             const vD = dirt + L[2]! * 0.13 + jag;
-            const vS = wt[Mat.Sand]! + wt[Mat.Water]! * 0.6 - L[2]! * 0.1 + L[5]! * 0.06 + jag;
-            const vR = wt[Mat.Stone]! + L[5]! * 0.07 + jag;
+            // răng của cát và đá lát phải KHÁC của đường: cộng cùng `jag` thì đường / cát / đá so với nhau bị triệt tiêu, mép trơn như cắt (#3970)
+            const vS = wt[Mat.Sand]! + wt[Mat.Water]! * 0.6 - L[2]! * 0.1 + L[5]! * 0.06 - jag;
+            const vR = wt[Mat.Stone]! + L[5]! * 0.07 + f1 * 0.06 - f2 * 0.03;
             let best = vG;
             let second = -9;
             kind = Mat.Grass;
@@ -526,6 +527,9 @@ export class GroundPainter {
             if (f1 > 0.35) mix(cDl, (f1 - 0.35) * 0.45);
             else if (f1 < -0.3) mix(cDd, (-f1 - 0.3) * 0.6);
             if (near === Mat.Grass && m < 0.3) mix(cDd, (0.3 - m) * 1.5);
+            // cát vương lên mép đường, thưa dần
+            else if (near === Mat.Sand && m < 0.4)
+              mix(cS, clamp01((0.4 - m) * 1.4 + f2 * 0.5 - 0.1));
           } else if (kind === Mat.Sand) {
             set(cS);
             const t = mid * 0.55 + small * 0.4 + big * 0.4;

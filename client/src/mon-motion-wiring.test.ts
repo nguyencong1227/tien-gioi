@@ -176,9 +176,19 @@ describe("WorldScene: quái nhiều khung", () => {
     const die = d.slice(0, d.indexOf("} else if (dieKey"));
     expect(die).toContain("m.markDie(this.time.now)");
     expect(die).toContain("m.dieMs()");
-    expect(die).toContain("e.bar.setVisible(false)");
     expect(die).toContain("delay: dieMs");
     expect(d).toContain("} else if (dieKey && e.monAnim && !animReducedMotion()");
+  });
+
+  it("gục: thanh máu và tên trùm ẩn ngay ở MỌI nhánh gục, trước khi rẽ nhánh (#3970: tên treo lơ lửng trên xác)", () => {
+    const d = scene.slice(
+      scene.indexOf("if (seen.has(id)) continue;\n      this.trLayer.release("),
+    );
+    const dau = d.slice(0, d.indexOf('if (e.motion?.has("die")'));
+    const hien = dau.slice(dau.indexOf("if (e.root.visible) {"));
+    expect(hien.length).toBeGreaterThan(50);
+    expect(hien).toContain("e.bar.setVisible(false);");
+    expect(hien).toContain("e.label?.setVisible(false);");
   });
 
   it("gói chuyển động đăng ký RIÊNG gói thay thế (khoá texture khác, không đụng MONSTER_ATLAS_PACKS)", async () => {
