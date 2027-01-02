@@ -151,6 +151,11 @@ describe("hình chiêu trong nút vòng cung (#3919)", () => {
       expect([khai(s, "width"), khai(s, "height")], s).toEqual(["36px", "36px"]);
     expect(khai(`${O} .pips`, "position")).toBe("absolute");
   });
+  it("bảng giữ ô để đổi: hình 36 px, hình món không bị bo góc cắt", () => {
+    for (const s of ["#giu-o .go-hinh", "#giu-o .go-hinh svg"])
+      expect([khai(s, "width"), khai(s, "height")], s).toEqual(["36px", "36px"]);
+    expect(khai("#giu-o .go-hinh.hinh-mon", "border-radius")).toBe("0");
+  });
   it("chấm tầng không đè hình: nút 56, viền 2, hình canh giữa rồi nhấc lên theo margin-top", () => {
     const trong = 56 - 2 * 2;
     const dayHinh = (trong - 36) / 2 - Number.parseFloat(khai(`${O} .ico`, "margin-top")!) / 2;

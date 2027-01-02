@@ -403,16 +403,27 @@ html[data-input="touch"] :is(#skill-slots .sk.slot, .qslot) {
   transform: scale(1.08);
 }
 #giu-o .go-hinh {
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   border-radius: 8px;
   background-size: contain;
   background-position: center;
   background-repeat: no-repeat;
 }
 #giu-o .go-hinh svg {
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
+}
+/* hình món vẽ sát mép ô: không bo góc, màn 3x dùng 40 px (5 lần hình gốc) như các ô khác ở style.css */
+#giu-o .go-hinh.hinh-mon {
+  border-radius: 0;
+}
+@media (min-resolution: 3dppx) {
+  #giu-o .go-hinh.hinh-mon {
+    width: 40px;
+    height: 40px;
+    margin: -2px;
+  }
 }
 #giu-o small {
   max-width: 66px;
