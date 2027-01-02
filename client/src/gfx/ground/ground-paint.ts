@@ -403,7 +403,8 @@ export class GroundPainter {
               const ww = wy * (i === 0 ? wx0 : i === 1 ? wx1 : wx2);
               wt[mat[id]!]! += ww;
               dep += depth[id]! * ww;
-              rk += rock[id]! * ww;
+              // đất quanh tảng đá chỉ có trong bản đồ: ngoài biên đá đứng chỗ khác (`ngoai-bien.ts`)
+              if (xx === bx + i - 1 && yy === by + j - 1) rk += rock[id]! * ww;
               pud += puddle[id]! * ww;
             }
           }
