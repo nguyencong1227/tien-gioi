@@ -325,6 +325,8 @@ export const NPC_DONG_TAC_YEU_TOC = {
   the_an_tram_truong: {
     ma: "NPC-64-DT",
     ten: "Trạm trưởng Thệ Ấn Phùng Trọng Thạch",
+    // rộng thêm hai cột phải: vòng sáng toả từ đá thề (#3924)
+    co: [38, 42],
     nghe: {
       ten: "Đóng tay lên đá thề",
       ms: 180,
