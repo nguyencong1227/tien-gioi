@@ -404,6 +404,129 @@ try {
           "giữ nhãn: mở bảng Nhiệm vụ, nhả ra bảng vẫn mở",
         );
         await js("window.__ui.toggleQuestModal(false); 1");
+        // Phản hồi khi chạm (#3884): chạm thật = sáng + rung ngay khi còn giữ, nhả thì tắt; đan đang hồi = số giây + rung hai nhịp, không gửi
+        await js(`(() => {
+          window.__rung = []; Object.defineProperty(navigator, 'vibrate', { configurable: true, value: (p) => { window.__rung.push(p); return true; } });
+          const ui = window.__ui, sc = window.__scene, id = document.getElementById('quick-1').dataset.itemId;
+          window.__gui = []; sc.room.__gui ??= sc.room.send.bind(sc.room); sc.room.send = (t, m) => { window.__gui.push(t); return sc.room.__gui(t, m); };
+          ui.onInv({ slots: [{ itemId: id, qty: 5 }, ...Array(23).fill(null)], cd: { [id]: 30000 } });
+          return 1;
+        })()`);
+        const pressed = async (id) => {
+          const q = JSON.parse(
+            await js(
+              `(() => { const r = document.getElementById('${id}').getBoundingClientRect(); window.__rung.length = window.__gui.length = 0; window.__scene.recordCombat(); return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()`,
+            ),
+          );
+          const at = (type, touchPoints) => send("Input.dispatchTouchEvent", { type, touchPoints });
+          const look = `(() => { const e = document.getElementById('${id}'); return e.classList.contains('dang-an') && getComputedStyle(e).filter.includes('1.5'); })()`;
+          await at("touchStart", [{ id: 1, x: q[0], y: q[1] }]);
+          const on = await waitUntilTrue(() => js(look), 5000, 30);
+          await at("touchEnd", []);
+          const off = await waitUntilTrue(() => js(`!(${look})`), 5000, 30);
+          return {
+            on,
+            off,
+            ...JSON.parse(await js("JSON.stringify({ rung: window.__rung, gui: window.__gui })")),
+          };
+        };
+        const med = await pressed("btn-target");
+        check(
+          med.on && med.off && med.rung[0] === 10,
+          `chạm nút: sáng ngay, nhả thì tắt, rung (${JSON.stringify(med)})`,
+        );
+        const cdText = await waitUntilTrue(
+          () => js("/^(30|2\\d)$/.test(document.querySelector('#quick-1 .cdn').textContent)"),
+          5000,
+          50,
+        );
+        const pill = await pressed("quick-1");
+        check(
+          cdText &&
+            pill.on &&
+            pill.rung.length === 2 &&
+            pill.rung[1].length === 3 &&
+            !pill.gui.includes("useItem"),
+          `đan đang hồi: có số giây, rung hai nhịp, không gửi (${JSON.stringify(pill)})`,
+        );
+        // Giữ ô để đổi (#3884): giữ thật, trượt tới một ô rồi thả = gửi đổi; thả chỗ khác = huỷ; chạm nhanh = tung như cũ
+        const holdSlot = async (id, where) => {
+          const q = JSON.parse(
+            await js(
+              `(() => { const sc = window.__scene; sc.lastCombatAt = 0; sc.setLockedTarget(null); window.__tin = []; sc.room.__tin ??= sc.room.send; sc.room.send = function (t, m) { window.__tin.push([t, m]); if (t !== 'skillSlot') return sc.room.__tin.call(this, t, m); }; const r = document.getElementById('${id}').getBoundingClientRect(); return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()`,
+            ),
+          );
+          const at = (type, x, y) =>
+            send("Input.dispatchTouchEvent", {
+              type,
+              touchPoints: type === "touchEnd" ? [] : [{ id: 1, x, y }],
+            });
+          let box = null;
+          // gửi liền nhau, không chờ từng lệnh: máy chậm mà chờ thì cú chạm nhanh thành cú giữ
+          if (where === "chạm") await Promise.all([at("touchStart", q[0], q[1]), at("touchEnd")]);
+          else {
+            await at("touchStart", q[0], q[1]);
+            await waitUntilTrue(() => js("Boolean(document.getElementById('giu-o'))"), 5000, 40);
+            box = JSON.parse(
+              await js(
+                `(() => { const g = document.getElementById('giu-o'); if (!g) return 'null'; const r = g.getBoundingClientRect(); return JSON.stringify({ r: [r.left, r.top, r.right, r.bottom], o: [...g.children].map((e) => { const c = e.getBoundingClientRect(); return [c.x + c.width / 2, c.y + c.height / 2, e.textContent, e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight || e.querySelector('small').scrollWidth > e.querySelector('small').clientWidth]; }) }); })()`,
+              ),
+            );
+            if (SHOTS) await shot(`${name}-giu-${id}`);
+            const to = where === "chọn" && box ? box.o.at(-1) : [w / 2, 4];
+            await at("touchMove", to[0], to[1]);
+            await at("touchEnd");
+          }
+          await waitUntilTrue(() => js("!document.getElementById('giu-o')"), 5000, 40);
+          const gui = JSON.parse(
+            await js(
+              "JSON.stringify(window.__tin.filter(([t]) => t === 'skillSlot' || t === 'cast' || t === 'useItem'))",
+            ),
+          );
+          return { box, gui };
+        };
+        const inView = (b) => b && b.r[0] >= 0 && b.r[1] >= 0 && b.r[2] <= w && b.r[3] <= h;
+        // sổ thêm bảy chiêu chưa gắn, một chiêu vừa dùng: bảng đủ sáu ô, chiêu vừa dùng đứng đầu
+        await js(`(() => {
+          const sc = window.__scene, slots = [2, 3, 4, 5].map((n) => sc.skills.skillAt(n));
+          const them = ['bang_tien_vu', 'bon_thach_quyen', 'han_quang_tien', 'cuong_phong_vu', 'han_phach_chu', 'bang_hoa_loan', 'chu_canh_dao_hong'];
+          localStorage.setItem('tg_chieu_gan_day', JSON.stringify(['han_quang_tien']));
+          sc.onSkills({ learned: Object.fromEntries([...slots, ...them].map((id) => [id, 1])), slots, cd: [0, 0, 0, 0], cdMax: [0, 0, 0, 0] });
+        })()`);
+        const swap = await holdSlot("sk-slot3", "chọn");
+        check(
+          inView(swap.box) &&
+            swap.box.o.length === 6 &&
+            !swap.box.o.some((o) => o[3]) &&
+            swap.gui.length === 1 &&
+            swap.gui[0][0] === "skillSlot" &&
+            swap.gui[0][1].slot === 3,
+          `giữ ô chiêu rồi thả vào một chiêu: đủ sáu ô, không cắt chữ, đổi, không tung (${JSON.stringify(swap)})`,
+        );
+        const drop = await holdSlot("sk-slot3", "huỷ");
+        await js("window.__mockSkills.emit(); 1");
+        check(drop.box && drop.gui.length === 0, `thả ra ngoài: huỷ (${JSON.stringify(drop.gui)})`);
+        await js(`(() => {
+          localStorage.removeItem('tg_o_dan_1'); localStorage.removeItem('tg_o_dan_2');
+          const s = ['hoi_huyet_dan', 'hoi_linh_dan', 'tu_khi_dan'].map((itemId) => ({ itemId, qty: 3 }));
+          window.__ui.onInv({ slots: [...s, ...Array(21).fill(null)], cd: {} });
+        })()`);
+        const pillOf = () => js("document.getElementById('quick-1').dataset.itemId");
+        const before = await pillOf();
+        const dan = await holdSlot("quick-1", "chọn");
+        const after = await pillOf();
+        check(
+          inView(dan.box) &&
+            dan.gui.length === 0 &&
+            before === "hoi_huyet_dan" &&
+            after === "tu_khi_dan",
+          `giữ ô đan: đổi loại, không dùng (${before} -> ${after}, ${JSON.stringify(dan)})`,
+        );
+        const use = await holdSlot("quick-1", "chạm");
+        check(
+          use.gui.length === 1 && use.gui[0][0] === "useItem",
+          `chạm nhanh ô đan: dùng đúng một lần (${JSON.stringify(use.gui)})`,
+        );
         // đủ tu vi: nút Đột phá lên ngay dưới thanh tu vi; mở menu: hộp nằm trong màn
         const r = JSON.parse(
           await js(`(async () => {

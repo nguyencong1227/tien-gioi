@@ -2155,6 +2155,11 @@ html[data-form="phone"][data-orient="landscape"] #map-modal.sheet:not(.sheet-car
 #btn-bag:active {
   transform: scale(0.94);
 }
+/* Đang đặt ngón (cham-nut.ts): sáng và lún ngay, kể cả ô đang mờ vì hồi chiêu */
+:is(.sk, .qslot, .hud-btn, #btn-pickup, #btn-talk, #btn-portal).dang-an {
+  filter: brightness(1.5) !important;
+  transform: scale(0.92);
+}
 .sk .cd,
 .qslot .cd,
 .inv-slot .cd {
@@ -2433,7 +2438,7 @@ html[data-form="phone"][data-orient="landscape"] #map-modal.sheet:not(.sheet-car
   background: conic-gradient(rgba(0, 0, 0, 0.66) calc(var(--cd, 0) * 1turn), transparent 0);
   pointer-events: none;
 }
-.sk.slot .cdn {
+:is(.sk, .qslot) .cdn {
   position: absolute;
   inset: 0;
   display: grid;
