@@ -18,6 +18,7 @@ export const GROWS = [
   "dat",
   "cat",
   "ven_nuoc",
+  "xa_nuoc",
   "nuoc",
   "can_da",
   "bo_duong",
