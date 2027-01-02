@@ -467,7 +467,8 @@ html.hud-cung[data-tay="trai"] #ui #chat {
 html.hud-cung[data-tay="trai"][data-orient="landscape"] #ui #chat {
   left: calc(max(10px, env(safe-area-inset-left)) + 84px + 6px + 44px + 8px);
 }
-html.hud-cung[data-tay="trai"][data-orient="landscape"] #ui #chat.collapsed:not(.typing) {
+/* đang nghỉ thì chỉ còn nút mở, không đệm: giữ luật `.idle` ở trên */
+html.hud-cung[data-tay="trai"][data-orient="landscape"] #ui #chat.collapsed:not(.typing, .idle) {
   flex-direction: row;
   padding: 0 6px 0 0;
 }
