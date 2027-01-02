@@ -586,6 +586,7 @@ export const DAN = {
       "Huyết Sát Chân Truyền",
       "Hải U Linh",
       "Tàn Ảnh Lang",
+      "Hủ Cốt Thứu",
     ],
   },
 };

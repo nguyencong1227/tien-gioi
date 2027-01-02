@@ -121,6 +121,31 @@ export const SERVER_FIELD_TARGETS: readonly FieldTarget[] = [
   { file: "ky-ngo-dot4", decl: "KY_NGO_DOT4", optional: true, drop: { "": KY_NGO_SERVER_ONLY } },
 ];
 
+/**
+ * Bỏ các dòng `loài: 0` của bảng trần quái mặc định `MONSTER_CAP` (`shared/src/game.ts`): vắng mặt và 0 là như nhau với mọi chỗ đọc ở client (`monsterCapOf`, `WILD_MONSTERS`), mà mỗi loài
+ * mới lại thêm một dòng (#3746: bớt ~0,27 KB gzip). Dòng khác 0 và mọi bảng khác giữ nguyên; hình lạ hoặc không thấy bảng thì ném lỗi.
+ */
+export function pruneZeroCaps(code: string, fileName: string): PruneResult {
+  const sf = ts.createSourceFile(fileName, code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const decl = sf.statements
+    .filter(ts.isVariableStatement)
+    .flatMap((st) => [...st.declarationList.declarations])
+    .find((d) => ts.isIdentifier(d.name) && d.name.text === "MONSTER_CAP");
+  if (!decl?.initializer || !ts.isObjectLiteralExpression(decl.initializer))
+    throw new Error(`${fileName}: không thấy bảng \`MONSTER_CAP\` dạng object literal`);
+  const giu = decl.initializer.properties.filter((p) => {
+    if (!ts.isPropertyAssignment(p) || !ts.isNumericLiteral(p.initializer))
+      throw new Error(`${fileName}: MONSTER_CAP có dòng lạ (\`${p.getText(sf).slice(0, 40)}\`)`);
+    return Number(p.initializer.text) !== 0;
+  });
+  const { initializer } = decl;
+  const bang = `{ ${giu.map((p) => p.getText(sf)).join(", ")} }`;
+  return {
+    code: code.slice(0, initializer.getStart(sf)) + bang + code.slice(initializer.end),
+    cuts: initializer.properties.length - giu.length,
+  };
+}
+
 export interface PruneResult {
   code: string;
   /** Số thuộc tính đã bỏ */
@@ -259,6 +284,7 @@ export function stripServerFields(): Plugin {
       const target = fieldTargetOf(id);
       if (!target) return null;
       const r = pruneServerFields(code, id, target);
+      if (target.file === "game") r.code = pruneZeroCaps(r.code, id).code;
       seen.add(target.file);
       cuts.set(target.file, (cuts.get(target.file) ?? 0) + r.cuts);
       return { code: r.code, map: null };

@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import ts from "typescript";
-import { BOSSES, DROP_TABLES, KY_NGO_EVENTS, MONSTERS } from "@tien-gioi/shared";
+import { BOSSES, DROP_TABLES, KY_NGO_EVENTS, MONSTER_CAP, MONSTERS } from "@tien-gioi/shared";
 import {
   SERVER_FIELD_TARGETS,
   fieldTargetOf,
   pruneServerFields,
+  pruneZeroCaps,
   stripServerFields,
   type FieldTarget,
 } from "./strip-server-fields";
@@ -49,6 +50,51 @@ const child = (o: ts.ObjectLiteralExpression, key: string): ts.Expression | unde
   );
   return p?.initializer;
 };
+
+describe("pruneZeroCaps: bỏ dòng 0 của MONSTER_CAP", () => {
+  const bang = (code: string): Record<string, number> => {
+    const m = /export const MONSTER_CAP: Record<string, number> = (\{[^}]*\})/.exec(code)!;
+    return Object.fromEntries(
+      [...m[1]!.matchAll(/(\w+): (\d+)/g)].map((x) => [x[1]!, Number(x[2])] as const),
+    );
+  };
+
+  it("nguồn thật: còn đúng các loài có trần khác 0, phần còn lại của tệp không đổi, mã hợp lệ", () => {
+    const goc = read("game");
+    const r = pruneZeroCaps(goc, "game.ts");
+    const con = Object.entries(MONSTER_CAP).filter(([, n]) => n !== 0);
+    expect(con.length).toBeGreaterThan(0);
+    expect(bang(r.code)).toEqual(Object.fromEntries(con));
+    expect(r.cuts).toBe(Object.keys(MONSTER_CAP).length - con.length);
+    const dau = goc.indexOf("export const MONSTER_CAP");
+    const cuoi = goc.slice(goc.indexOf("\n};", dau) + 2);
+    expect(r.code.startsWith(goc.slice(0, dau))).toBe(true);
+    expect(r.code.endsWith(cuoi)).toBe(true);
+    expect((parse(r.code) as unknown as { parseDiagnostics: unknown[] }).parseDiagnostics).toEqual(
+      [],
+    );
+  });
+
+  it("plugin áp cả hai phép cắt cho game.ts", () => {
+    const p = stripServerFields() as unknown as {
+      transform(code: string, id: string): { code: string };
+    };
+    const { code } = p.transform(read("game"), join(SHARED_SRC, "game.ts"));
+    expect(Object.values(bang(code))).not.toContain(0);
+    expect(code).not.toMatch(/^ {4}attackCd:/m);
+  });
+
+  it("hình lạ thì ném lỗi, không đoán", () => {
+    for (const la of [
+      "const A = 1;",
+      "const MONSTER_CAP = [];",
+      "const MONSTER_CAP = { ...X };",
+      "const MONSTER_CAP = { a: N };",
+    ])
+      // prettier-ignore
+      expect(() => pruneZeroCaps(la, "x.ts"), la).toThrow("MONSTER_CAP");
+  });
+});
 
 describe("strip-server-fields: trên nguồn thật của shared/src", () => {
   const monsters = pruneServerFields(read("game"), "game.ts", target("game"));
@@ -506,7 +552,7 @@ describe("strip-server-fields: plugin (hook của Vite)", () => {
     expect(() => generate(p)).toThrow(/cắt được 0 trường ở shared\/src\/ky-ngo-dot4\.ts/);
     const q = stripServerFields();
     (q.transform as typeof transform)(
-      `export const MONSTERS = [{ id: "x" }];`,
+      `export const MONSTERS = [{ id: "x" }];\nexport const MONSTER_CAP = { x: 0 };`,
       join(SHARED_SRC, "game.ts"),
     );
     (q.transform as typeof transform)(read("bosses"), join(SHARED_SRC, "bosses.ts"));

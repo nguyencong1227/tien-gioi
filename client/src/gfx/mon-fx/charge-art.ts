@@ -103,6 +103,8 @@ export interface ChargeStyleDef {
   /** Mảnh -> tên tệp tờ hình */
   sheets: Readonly<Partial<Record<PieceId, string>>>;
   tinted: readonly PieceId[];
+  /** Loài không dùng mảnh này (rắn chui cát không có ngòi bọ cạp) */
+  bo?: Readonly<Partial<Record<string, PieceId>>>;
 }
 /** Mảnh -> tên tệp tờ hình của nó. */
 const to = (...ids: PieceId[]): Partial<Record<PieceId, string>> =>
@@ -146,9 +148,10 @@ export const CHARGE_STYLES: Readonly<Record<ChargeStyle, ChargeStyleDef>> = {
   },
   // Hạt chui xuống cát, chỉ thò ngòi đuôi, trồi lên ở cuối đường; cát và nọc một màu cho mọi loài
   hat: {
-    kinds: ["sa_hat", "me_hat_ve", "huyet_vi_hat", "thien_doc_hat", "tan_anh_hat"],
+    kinds: ["sa_hat", "me_hat_ve", "huyet_vi_hat", "thien_doc_hat", "tan_anh_hat", "sa_giac_xa"],
     elements: ["tho", "am"],
     sheets: to("mo", "duoi", "troi"),
+    bo: { sa_giac_xa: "duoi" },
     tinted: [],
   },
   // Giao cưỡi ngọn sóng, đất đóng băng và mọc gai sau lưng

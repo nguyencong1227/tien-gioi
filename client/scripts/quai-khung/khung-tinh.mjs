@@ -21,6 +21,15 @@ export const HAN_GIAO_TRUM = [
   "giao_thu_mo",
 ];
 
+/** Năm quái thường Mê Hạt Hoang (#3746). */
+export const ME_HAT_THUONG = [
+  "doc_giac_trung",
+  "xuong_rong_tinh",
+  "quy_dien_chu",
+  "sa_giac_xa",
+  "hu_cot_thuu",
+];
+
 /** Hậu tố khung tĩnh -> [động tác, khung, pha trắng 0..1, độ đục 0..1]. */
 const LAY = {
   0: ["di", 0, 0, 1],
