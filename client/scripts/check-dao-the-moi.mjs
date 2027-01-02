@@ -233,10 +233,9 @@ try {
       const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
       return { shown: !b.hidden && !b.closest('[hidden]') && r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden',
         w: Math.round(r.width), h: Math.round(r.height), inView: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth,
-        hit: !!at && (at === b || b.contains(at)), text: b.textContent.trim(),
-        land: document.documentElement.dataset.form === 'phone' && document.documentElement.dataset.orient === 'landscape' }; })()`);
+        hit: !!at && (at === b || b.contains(at)), text: b.textContent.trim() }; })()`);
     check(
-      wd && wd.shown && wd.inView && wd.hit && wd.h >= (wd.land ? 40 : 44) && wd.w >= 44, // điện thoại ngang: CSS cố ý 40 px để nhường chỗ cho nhân vật
+      wd && wd.shown && wd.inView && wd.hit && wd.h >= 44 && wd.w >= 44, // mọi khung kể cả điện thoại ngang (CSS `min-height: 44px`, C đo 112x44 ở main mới)
       `nút "${wd?.text}" (Ngoại trang) còn trong bảng Đạo thể mới: hiện, chạm được, không bị phủ (${wd?.w}x${wd?.h})`,
     );
     if (wd?.shown) {
