@@ -2,7 +2,8 @@
 // tải sẵn tờ vùng. Cảnh / sprite / kho texture là đối tượng giả (như `hu-layer.test.ts`).
 import { describe, expect, it } from "vitest";
 import { HU_FRAME_MS, HU_OTHERS_MAX } from "./hu-fx";
-import { HU_PIN_MARGIN_MS, HU_PERSIST_DEPTH, HuLayer } from "./hu-layer";
+import { CT_GROUND_DEPTH } from "./ct-layer";
+import { HU_GROUND_DEPTH, HU_PIN_MARGIN_MS, HU_PERSIST_DEPTH, HuLayer } from "./hu-layer";
 import { HU_TOTEM_DEPTH_OFFSET, planHuPersist } from "./hu-persist";
 import { HU_PRIO_OTHER, HU_PRIO_OWN, type HuSheetInfo } from "./hu-store";
 import type { HuTex } from "./hu-textures";
@@ -120,10 +121,11 @@ describe("HuLayer.playPersist", () => {
     expect(layer.stats().played).toBe(1);
   });
 
-  it("độ sâu = độ sâu mặt đất của PersistLayer, DƯỚI mọi thực thể và TRÊN vùng báo trước đòn một bậc", () => {
+  it("độ sâu = độ sâu mặt đất của PersistLayer, DƯỚI mọi thực thể và DƯỚI vùng báo trước đòn (#3919: vùng chiêu không được che tín hiệu nguy hiểm), trên hình mặt đất", () => {
     expect(HU_PERSIST_DEPTH).toBe(PERSIST_GROUND_DEPTH);
-    expect(HU_PERSIST_DEPTH).toBeGreaterThan(WARN_DEPTH);
-    expect(HU_PERSIST_DEPTH).toBeLessThan(0);
+    expect(HU_PERSIST_DEPTH).toBeLessThan(WARN_DEPTH);
+    expect(HU_PERSIST_DEPTH).toBeGreaterThan(HU_GROUND_DEPTH);
+    expect(HU_PERSIST_DEPTH).toBeLessThan(CT_GROUND_DEPTH);
     const { layer, sprites } = dung();
     layer.playPersist(zone());
     expect(sprites[0]!.depth).toBe(HU_PERSIST_DEPTH);
