@@ -205,9 +205,13 @@ async function main() {
         const goal = gy * W + gx; if (prev[goal] === -2) { window.__walkErr = 'không có đường tới cổng'; return 0; }
         const path = []; for (let c = goal; c !== -1; c = prev[c]) path.push([(c % W) * 32 + 16, Math.floor(c / W) * 32 + 16]); path.reverse();
         let i = 1; window.__walkLen = path.length;
-        const timerId = window.__walkTimer = setInterval(() => { if (Math.hypot(s.predX - p.x, s.predY - p.y) < 30 || i >= path.length) { J.x = 0; J.y = 0; J.active = false; clearInterval(timerId); if (window.__walkTimer === timerId) window.__walkTimer = 0; return; }
-          const [tx, ty] = path[i], dx = tx - s.predX, dy = ty - s.predY, d = Math.hypot(dx, dy);
-          if (d < 8) { i++; return; } J.x = dx / d; J.y = dy / d; J.active = true; }, 40); return 1; })()`);
+        const timerId = window.__walkTimer = setInterval(() => { if (Math.hypot(s.predX - p.x, s.predY - p.y) < 30) { J.x = 0; J.y = 0; J.active = false; clearInterval(timerId); if (window.__walkTimer === timerId) window.__walkTimer = 0; return; }
+          // Bỏ MỌI waypoint đã qua trong một nhịp, hết danh sách thì nhắm tâm cổng (runner chậm đi quá một ô mỗi nhịp; giải thích ở e2e-chuyen-canh)
+          const qua = () => { const [tx, ty] = path[i], [bx, by] = path[i - 1], sx = tx - bx, sy = ty - by;
+            return Math.hypot(tx - s.predX, ty - s.predY) < 8 || ((s.predX - bx) * sx + (s.predY - by) * sy) / (sx * sx + sy * sy || 1) >= 1; };
+          while (i < path.length && qua()) i++;
+          const [tx, ty] = i < path.length ? path[i] : [p.x, p.y], dx = tx - s.predX, dy = ty - s.predY, d = Math.hypot(dx, dy) || 1;
+          J.x = dx / d; J.y = dy / d; J.active = true; }, 40); return 1; })()`);
       must(!(await ev(`window.__walkErr`)), `có đường đi bộ tới cổng ${id}`);
       try {
         await T.waitFor(
