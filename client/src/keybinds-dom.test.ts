@@ -87,7 +87,7 @@ describe("nhãn phím HUD (#463)", () => {
     expect(els.get("sk-sword")!.attrs.title).toBe("Phóng kiếm khí (K / 3)");
     expect(els.get("sk-sword")!.attrs["aria-label"]).toBe("Phóng kiếm khí (Phím K hoặc 3)");
     expect(els.get("sk-slash")!.attrs.title).toBe("Kiếm chém tấn công (J / Cách)");
-    expect(els.get("btn-quest")!.attrs.title).toBe("Sổ nhiệm vụ (N / Q)");
+    expect(els.get("btn-quest")!.attrs.title).toBe("Nhiệm vụ (N / Q)");
   });
 
   it("bốn ô chiêu 2-5 có keycap L U I O và tên nói rõ chưa có chiêu (QUYET_DINH_M3 mục 17.1)", () => {
