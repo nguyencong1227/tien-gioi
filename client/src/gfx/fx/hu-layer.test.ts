@@ -10,12 +10,14 @@ import {
   HU_BOLT_DEPTH_OFFSET,
   HU_GHOST_ALPHA,
   HU_GROUND_DEPTH,
+  HU_SAU_NGUOI,
+  HU_SAU_NGUOI_LUI,
   HU_PIN_MARGIN_MS,
   HuLayer,
   huFrameAt,
 } from "./hu-layer";
 import { HU_CHIM_TUYET, mauVienChieu, NEN_TRANG } from "./hu-vien";
-import { getMap } from "@tien-gioi/shared";
+import { getMap, LEARNABLE_SKILLS } from "@tien-gioi/shared";
 import { WARN_DEPTH } from "./telegraph-layer";
 
 const INFO: HuSheetInfo = {
@@ -213,6 +215,22 @@ describe("HuLayer.play", () => {
     expect(lat("a", Math.PI)).toBe(true);
     layer.clear();
     expect(lat("a", Math.PI / 2)).toBe(false);
+  });
+
+  it("chiêu có hình là VẬT bên cạnh (lá, cánh tay) vẽ SAU người dùng, kể cả dư ảnh; áo giáp bọc thân vẫn ở trước", () => {
+    expect([...HU_SAU_NGUOI].sort()).toEqual(["ngu_phong_quyet", "thai_hoa_bo_nguyen"]);
+    for (const skill of HU_SAU_NGUOI) {
+      expect(LEARNABLE_SKILLS.find((s) => s.id === skill)?.shape, skill).toBe("self");
+      const d = dung();
+      d.alive.add(`hu-${skill}`);
+      expect(d.layer.play(cast({ skill, shape: "self", ghosts: 2 }))).toBe(true);
+      expect(d.sprites.length).toBe(3);
+      for (const s of d.sprites) expect(s.depth, skill).toBeLessThanOrEqual(200 - HU_SAU_NGUOI_LUI);
+    }
+    const g = dung();
+    g.alive.add("hu-ban_thach_ho_the");
+    g.layer.play(cast({ skill: "ban_thach_ho_the", shape: "self" }));
+    expect(g.sprites[0]!.depth).toBe(201);
   });
 
   it("`ground` nằm DƯỚI vùng báo trước đòn của quái; mọi hình khác sắp theo hàng y", () => {

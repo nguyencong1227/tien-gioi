@@ -4,7 +4,7 @@
  * KHÔNG tốn ngân sách emitter (không hạt), nhưng chịu `HuPlayLimiter` (số hình của người khác đồng thời theo bậc) và giảm chuyển động (không phát: hạt hiện có lo).
  *
  * Độ sâu: `ground` là hình MẶT ĐẤT nên nằm dưới mọi thực thể và dưới vùng báo trước đòn của quái (`HU_GROUND_DEPTH` < `WARN_DEPTH`): hình của người chơi không được che tín hiệu nguy hiểm.
- * Các hình còn lại sắp theo hàng y của chân người dùng (`y + 1`, như vệt chém `fxSlash`).
+ * Các hình còn lại sắp theo hàng y của chân người dùng (`y + 1`, như vệt chém `fxSlash`); riêng `HU_SAU_NGUOI` ở sau người (`y - HU_SAU_NGUOI_LUI`).
  *
  * Tờ chưa sẵn (chưa nạp xong / chiêu chưa có hình / lỗi) thì `play` trả `false` và xin nạp; mã gọi giữ hạt hiện có. Texture bị gỡ giữa chừng (đổi bậc) thì sprite dùng nó được thả TRƯỚC (`dropKey`).
  */
@@ -32,6 +32,11 @@ import type { HuTextures } from "./hu-textures";
 
 /** Dưới vùng báo trước đòn của quái (`WARN_DEPTH` = -4 ở telegraph-layer, test canh). */
 export const HU_GROUND_DEPTH = -4.5;
+
+/** Chiêu `self` mà tờ hình là VẬT bên cạnh người (chiếc lá để đứng lên, cánh tay hứng sương), không phải áo giáp bọc thân: vẽ SAU người dùng, không thì vật che mất người (#3919). */
+export const HU_SAU_NGUOI: ReadonlySet<string> = new Set(["ngu_phong_quyet", "thai_hoa_bo_nguyen"]);
+/** Lùi hàng y bao nhiêu px: vị trí chiêu đến từ máy chủ, người đang chạy lên đã đi trước vài px nên lùi 1 px là hình lại đè lên người. */
+export const HU_SAU_NGUOI_LUI = 12;
 /** Ghim tờ lâu hơn thời gian phát một chút (ms) để sprite không bao giờ chạm texture đã gỡ. */
 export const HU_PIN_MARGIN_MS = 250;
 /** Đạn HU vẽ trên thực thể cùng hàng, như đạn Graphics (`PBOLT_DEPTH_OFFSET` ở pbolt-layer). */
@@ -208,7 +213,10 @@ export class HuLayer {
     }
     const ghosts = Math.min(HU_GHOST_ALPHA.length, Math.max(0, a.ghosts ?? 0));
     this.d.textures.pin(a.skill, plan.durationMs + ghosts * plan.frameMs + HU_PIN_MARGIN_MS);
-    const depth = a.shape === "ground" ? HU_GROUND_DEPTH : a.y + 1;
+    const depth =
+      a.shape === "ground"
+        ? HU_GROUND_DEPTH
+        : a.y + (HU_SAU_NGUOI.has(a.skill) ? -HU_SAU_NGUOI_LUI : 1);
     const mauVien = this.d.vien?.(a.skill);
     if (mauVien !== undefined)
       for (const lech of HU_VIEN_LECH) {
