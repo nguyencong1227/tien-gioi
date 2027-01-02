@@ -78,7 +78,17 @@ describe("tư thế niệm chiêu + nhuộm vệt theo hệ (#2365 PR 4)", () =>
       scene.indexOf("private castVisuals("),
       scene.indexOf("private windupWatch("),
     );
-    expect(cv).toContain("this.markCast(this.players.get(by), def);");
+    expect(cv).toContain("this.markAttack(this.players.get(by), angle, def);");
+    // mọi đòn (chém, kiếm khí, chiêu; mình và người khác) đi qua `markAttack`: không chỗ nào khác tự đặt mốc đánh, nếu không thân lại quay theo hướng đi (#3924)
+    expect(scene.match(/\.slashUntil = /g)).toHaveLength(1);
+    expect(scene.match(/this\.markAttack\(/g)).toHaveLength(5);
+    const ma = scene.slice(
+      scene.indexOf("private markAttack("),
+      scene.indexOf("private markCast("),
+    );
+    expect(ma).toContain("if (def) this.markCast(e, def);");
+    expect(ma).toContain("e.act = { angle, until, fresh: true };");
+    expect(scene).toContain("angle = actAngle(e.act, this.time.now, angle);");
     const mc = scene.slice(
       scene.indexOf("private markCast("),
       scene.indexOf("private castVisuals("),
@@ -86,8 +96,8 @@ describe("tư thế niệm chiêu + nhuộm vệt theo hệ (#2365 PR 4)", () =>
     expect(mc).toContain("if (!this.avatar || !e) return;");
     expect(mc).toContain("castPoseOf(def)");
     // giữ tư thế đủ một lượt theo nhịp của gói hình (mục 122); gói không khai thì theo `AVATAR_ANIMS`
-    expect(mc).toContain("this.avatar?.animMs(e.avatarLook, st)");
-    expect(mc).toContain("until: this.time.now + (ms ??");
+    expect(scene).toContain("this.avatar?.animMs(e.avatarLook, st)");
+    expect(mc).toContain("this.bodyMs(e, castStateOf(pose), SLASH_MS)");
     expect(mc).toContain("e.castElement = def.element;");
   });
 

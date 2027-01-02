@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   HURT_MAX_DEFER_MS,
   PLAYER_DIE_FRAMES,
+  actAngle,
   markPlayerHurt,
   newPlayerAnimClock,
   playerAnimKey,
@@ -102,5 +103,40 @@ describe("gfx/anim: bị đánh KHÔNG cắt ngang đòn đánh (nit của A ở
     markPlayerHurt(c, 1100, 1200); // đòn thứ hai khi vẫn đang chờ
     expect(c.hurtFrom).toBe(1200);
     expect(playerAnimState(c, 1250, input())).toBe("hurt");
+  });
+});
+
+describe("gfx/anim: động tác chạy đủ lượt, thân quay theo đòn (#3924)", () => {
+  it("giật lùi theo nhịp của gói hình khi đứng, ngắn như cũ khi đang đi (chân không trượt)", () => {
+    const c = newPlayerAnimClock();
+    markPlayerHurt(c, 1000, 0, 340);
+    expect(playerAnimState(c, 1339, input())).toBe("hurt");
+    expect(playerAnimState(c, 1340, input())).toBe("idle");
+    expect(playerAnimState(c, 1166, input({ moving: true }))).toBe("hurt");
+    expect(playerAnimState(c, 1167, input({ moving: true }))).toBe("walk");
+  });
+
+  it("trúng thêm đòn khi đang giật lùi: không gia hạn tư thế, nhịp co giãn vẫn có; xong rồi thì đòn sau giật lùi lại", () => {
+    const c = newPlayerAnimClock();
+    markPlayerHurt(c, 1000, 0, 340);
+    markPlayerHurt(c, 1200, 0, 340);
+    expect(c).toEqual({ hurtFrom: 1000, hurtUntil: 1340, pulseFrom: 1200 });
+    markPlayerHurt(c, 1340, 0, 340);
+    expect(c.hurtFrom).toBe(1340);
+  });
+
+  it("đang niệm (ms = 0): không có tư thế giật lùi, nhịp co giãn ngay lúc trúng", () => {
+    const c = newPlayerAnimClock();
+    markPlayerHurt(c, 1000, 1220, 0);
+    expect(c.pulseFrom).toBe(1000);
+    for (const t of [1000, 1219, 1220, 1500]) expect(playerAnimState(c, t, input())).toBe("idle");
+  });
+
+  it("góc thân: của đòn tới hết động tác, rồi về hướng đi; góc hỏng thì bỏ qua", () => {
+    const a = { angle: 0, until: 1280, fresh: true };
+    expect(actAngle(a, 1279, 1.5)).toBe(0);
+    expect(actAngle(a, 1280, 1.5)).toBe(1.5);
+    expect(actAngle(undefined, 0, 1.5)).toBe(1.5);
+    expect(actAngle({ ...a, angle: NaN }, 1000, 1.5)).toBe(1.5);
   });
 });
