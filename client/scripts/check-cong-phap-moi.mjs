@@ -148,7 +148,7 @@ try {
       if (!root) return { root: false, oldListShown: getComputedStyle($('#skills-list')).display !== 'none' };
       const tiles = [...root.querySelectorAll('.skm-tile')].map((b) => ({ id: b.dataset.skill, pressed: b.getAttribute('aria-pressed') === 'true', tag: b.querySelector('.skm-tile-tag').textContent, ...r(b) }));
       const slots = [...root.querySelectorAll('.skm-slot')].map((b) => ({ slot: b.dataset.nav.split(':')[1], cls: b.className, sub: b.querySelector('.skm-slot-sub').textContent, aria: b.getAttribute('aria-label'), ...r(b) }));
-      const facts = [...root.querySelectorAll('.skm-fact')].map((f) => ({ label: f.querySelector('.skm-fact-l').textContent, value: f.querySelector('.skm-fact-v').textContent }));
+      const facts = [...root.querySelectorAll('.skm-fact')].map((f) => { const ic = f.querySelector('.skm-fact-ico .bt-menu'); const b = ic ? ic.getBoundingClientRect() : null; return { label: f.querySelector('.skm-fact-l').textContent, value: f.querySelector('.skm-fact-v').textContent, ico: !!ic, icoHidden: ic ? ic.getAttribute('aria-hidden') === 'true' : false, icoW: b ? Math.round(b.width) : 0, icoH: b ? Math.round(b.height) : 0, icoShown: ic ? getComputedStyle(ic).display !== 'none' && b.width > 0 : false }; });
       const detail = $('#skm-detail'), more = root.querySelector('.skm-more'), bar = modal.querySelector(':scope > .ptabs');
       const heroName = root.querySelector('.skm-name');
       return { root: true, oldListShown: getComputedStyle($('#skills-list')).display !== 'none', oldHintShown: getComputedStyle($('.skills-hint')).display !== 'none',
@@ -206,6 +206,11 @@ try {
       st.facts.map((x) => x.label).join("|") === "Sức|Tầm|Hồi|Linh lực" &&
         st.facts.every((x) => x.value !== ""),
       `bốn ô số: ${st.facts.map((x) => `${x.label} ${x.value}`).join(", ")}`,
+    );
+    check(
+      st.facts.length === 4 &&
+        st.facts.every((x) => x.ico && x.icoHidden && x.icoShown && x.icoW >= 24 && x.icoH >= 24),
+      "mỗi ô số có biểu tượng (aria-hidden, hiện, >= 24 px) VÀ vẫn còn nhãn chữ bên dưới",
     );
     check(st.detailOpen === false && st.moreExpanded === "false", "mô tả dài gập sau nút");
     check(!st.find, "5 chiêu (< 8): chưa hiện ô tìm");

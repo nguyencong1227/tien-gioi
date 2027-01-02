@@ -13,6 +13,7 @@
  */
 import "../skills-moi.css";
 import type { SkillSlot } from "@tien-gioi/shared";
+import { bieuTuongMenu, type BieuTuongMenu } from "../bieu-tuong-menu";
 import { withFocusKept } from "../panel-nav";
 import { BAR_SLOTS, elementColor } from "../skill-bar";
 import { skillIconSvg } from "../skill-icon";
@@ -270,6 +271,14 @@ function currentRow(model: SkillsPanelModel | null): SkillRow | null {
   return model.rows.find((r) => r.id === selectedId) ?? null;
 }
 
+/** Biểu tượng của từng ô số (bộ UI-12 của I, #3889). Hình chỉ trang trí (`aria-hidden`), nhãn chữ "Sức / Tầm / Hồi / Linh lực" vẫn hiện bên dưới. */
+export const FACT_ICON: Readonly<Record<FactKey, BieuTuongMenu>> = {
+  power: "suc",
+  range: "tam",
+  cooldown: "hoi_chieu",
+  mp: "linh_luc",
+};
+
 function factsEl(row: SkillRow): HTMLElement {
   const ul = el("ul", "skm-facts");
   for (const c of factCells(row.facts)) {
@@ -277,7 +286,9 @@ function factsEl(row: SkillRow): HTMLElement {
     li.setAttribute("aria-label", c.aria);
     const v = el("b", "skm-fact-v", c.value);
     const l = el("span", "skm-fact-l", c.label);
-    li.append(el("span", "skm-fact-ico"), v, l);
+    const ico = el("span", "skm-fact-ico");
+    ico.append(bieuTuongMenu(document, FACT_ICON[c.key], 24));
+    li.append(ico, v, l);
     ul.append(li);
   }
   return ul;

@@ -103,8 +103,15 @@ html.menu-moi .skm-fact {
   background: rgba(60, 46, 24, 0.45);
   text-align: center;
 }
+html.menu-moi .skm-fact-ico {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
 html.menu-moi .skm-fact-ico:empty {
-  display: none; /* chỗ của biểu tượng I (#3889) khi có; chưa có thì chỉ còn nhãn chữ */
+  display: none; /* hàm hình của I (#3889) luôn trả một phần tử; rỗng thì chỉ còn nhãn chữ */
 }
 html.menu-moi .skm-fact-v {
   font-size: var(--fs-16, 16px);

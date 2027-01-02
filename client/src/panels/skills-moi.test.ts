@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import { SkillTracker, type SlotMe } from "../skill-bar";
 import { buildSkillsPanel, skillFacts, type SkillRow } from "../skills-panel";
 import { SKILLS_M7, type SkillsMsg } from "@tien-gioi/shared";
+import { BIEU_TUONG_SO_LIEU } from "../bieu-tuong-menu";
 import {
+  FACT_ICON,
   FIND_MIN,
   factCells,
   foldQuery,
@@ -87,6 +89,20 @@ describe("bốn ô số chính", () => {
     expect(cells[0].value).toBe(f.power);
     expect(cells[0].aria).toMatch(/^Sức [\d,]+ lần công$/);
     expect(cells[2].aria).toBe(`Hồi chiêu ${f.cooldown}`);
+  });
+
+  it("mỗi ô số một biểu tượng UI-12 riêng (Sức / Tầm / Hồi / Linh lực), không trùng, đều có trong bộ hình", () => {
+    const keys = factCells(
+      skillFacts(
+        SKILLS_M7.find((s) => s.id === HOA)!,
+        1,
+        1000,
+      ),
+    ).map((c) => c.key);
+    const icons = keys.map((k) => FACT_ICON[k]);
+    expect(icons).toEqual(["suc", "tam", "hoi_chieu", "linh_luc"]);
+    expect(new Set(icons).size).toBe(4);
+    for (const i of icons) expect(BIEU_TUONG_SO_LIEU).toContain(i);
   });
 
   it("facts của hàng cùng công thức với dòng chữ đầy đủ (stats)", () => {
