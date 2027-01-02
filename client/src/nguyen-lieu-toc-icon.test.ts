@@ -22,8 +22,10 @@ const { Surface, decodePNG } = (await nap("../scripts/avatar/surface.mjs")) as {
   decodePNG: (b: Buffer) => Hinh;
 };
 const tep = (f: string) => fs.readFileSync(new URL(f, import.meta.url));
-/** Mặt nạ nét đặc. */
-const mat = (d: Uint8Array) => Array.from({ length: 576 }, (_, i) => d[i * 4 + 3] === 255);
+const mau = (d: Uint8Array, k: number) => (d[k]! << 16) | (d[k + 1]! << 8) | d[k + 2]!;
+/** Mặt nạ nét đặc; cho `vien` thì bỏ các điểm màu viền. */
+const mat = (d: Uint8Array, vien = -1) =>
+  Array.from({ length: 576 }, (_, i) => d[i * 4 + 3] === 255 && mau(d, i * 4) !== vien);
 
 /** Id của ba ô đồ riêng trong game: thêm món mới mà quên vẽ thì đỏ. */
 const O_RIENG = ITEMS.filter((t) => ["boots", "jade", "treasure"].includes(t.equip?.slot ?? "")).map((t) => t.id); // prettier-ignore
@@ -72,20 +74,20 @@ describe.each([
       for (let x = 0; x < 24; x++) {
         if (!dac(x, y)) continue;
         if (dac(x - 1, y) && dac(x + 1, y) && dac(x, y - 1) && dac(x, y + 1)) continue;
-        const k = (y * 24 + x) * 4;
-        if (((d[k]! << 16) | (d[k + 1]! << 8) | d[k + 2]!) !== bo[id]!.muc) ho.push(`${x},${y}`);
+        if (mau(d, (y * 24 + x) * 4) !== bo[id]!.muc) ho.push(`${x},${y}`);
       }
     expect(ho).toEqual([]);
     expect(m.filter(Boolean).length).toBeGreaterThan(150);
   });
 
   it("phân biệt được bằng DÁNG: hai món bất kỳ lệch nhau nhiều (bốn túi mật, ba tấm da từng gần như một hình)", () => {
-    const m = IDS.map((id) => mat(hinh(id)));
+    // phần ruột, không tính viền (viền lấp khe hẹp, làm bông tuyết thành hình tròn); icon cũ trong game chạm 0,90 (túi mật) và 1,00 (hai ấn)
+    const m = IDS.map((id) => mat(hinh(id), bo[id]!.muc));
     for (let i = 0; i < m.length; i++)
       for (let j = 0; j < i; j++) {
         const hop = m[i]!.filter((a, k) => a || m[j]![k]).length;
         const giao = m[i]!.filter((a, k) => a && m[j]![k]).length;
-        expect(giao / hop, `${IDS[i]} / ${IDS[j]}`).toBeLessThan(0.88);
+        expect(giao / hop, `${IDS[i]} / ${IDS[j]}`).toBeLessThan(0.87);
       }
   });
 
