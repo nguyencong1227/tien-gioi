@@ -10,6 +10,7 @@
 
 ### Người chơi
 
+- **Học xong kinh quyển được hỏi gắn vào ô nào (C, mục 151.4, #3884):** còn ô trống thì chiêu mới tự vào ô như trước. Hết ô trống thì hiện hộp các ô đang mở, chạm một ô là thay, hoặc chọn Để sau. Đang đánh thì đợi đánh xong mới hỏi.
 - **Hình chiêu trên nút điện thoại to hơn (I, #3919):** hình trong nút tăng từ 28 lên 36 px, chiêu màu tối dễ nhận ra hơn; cỡ nút không đổi.
 - **Thông báo nhận đồ không còn che nút trên điện thoại (I, #3919):** dòng "+1 ..." nay hiện dưới bảng bên trái, tối đa ba dòng; trước đây đè lên ô chiêu, nút Nói, nút ☰ và bản đồ nhỏ.
 - **Hình món đồ rõ hơn trong túi (I, #3919):** bỏ viên bi cùng màu nằm sau hình, hình to hơn và không còn bị cắt mũi kiếm, góc bùa. Áp dụng ở túi đồ, trang bị, lò rèn, cửa hàng, ô đan dược và thông báo nhận đồ. Cửa hàng nay hiện hình từng món (trước đây để trống). Danh sách "Trang bị trong túi" trên điện thoại không còn chồng chữ.

@@ -4224,7 +4224,8 @@ export const ui = {
       modalStack.size() > 0 ||
       this.isDialogOpen() ||
       this.isPlayerMenuOpen() ||
-      this.isActConfirmOpen()
+      this.isActConfirmOpen() ||
+      document.querySelector("dialog[open]") !== null // hộp "Gắn vào ô nào" (gan-o.ts)
     );
   },
 
