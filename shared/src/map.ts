@@ -1524,7 +1524,7 @@ export const MO_RONG_BAN_DO: Readonly<
       { monster: "lang", shape: "ellipse", x: 112, y: 3632, w: 1216, h: 1216, count: 6 },
     ],
     waypoints: [
-      { id: "lac_ha_tran", name: "Lạc Hà Trấn", x: 1520, y: 1840 },
+      { id: "lac_ha_tran", name: "Lạc Hà Trấn", x: 1520, y: 1712 },
       { id: "lac_ha_vuon_dao", name: "Vườn Đào", x: 3472, y: 880 },
       { id: "lac_ha_ben_ho_sen", name: "Bến Hồ Sen", x: 3472, y: 1872 },
       { id: "lac_ha_chan_doi_da", name: "Chân Đồi Đá", x: 3760, y: 3472 },
@@ -1581,7 +1581,7 @@ export const MO_RONG_BAN_DO: Readonly<
       { monster: "doc_thiem", shape: "ellipse", x: 272, y: 3792, w: 1536, h: 1152, count: 2 },
     ],
     waypoints: [
-      { id: "am_suong_tram", name: "Vọng Sương Trạm", x: 1968, y: 3280 },
+      { id: "am_suong_tram", name: "Vọng Sương Trạm", x: 1968, y: 3104 },
       { id: "am_suong_ghenh", name: "Ghềnh Sương", x: 4816, y: 1232 },
       { id: "am_suong_rung_duoc", name: "Rừng Đước", x: 4624, y: 2704 },
       { id: "am_suong_mo_rong", name: "Lối vào Mộ Rồng", x: 5136, y: 3504 },
@@ -1701,10 +1701,10 @@ const closedDefs: MapDef[] = [
       { monster: "liet_khong_ung", shape: "ellipse", x: 5248, y: 3296, w: 704, h: 960, count: 5 },
     ],
     waypoints: [
-      { id: "han_giao_trai", name: "Trại Giao tộc", x: 4368, y: 4912 },
+      { id: "han_giao_trai", name: "Trại Giao tộc", x: 4304, y: 4832 },
       { id: "han_giao_bo_ho_tay", name: "Bờ hồ tây", x: 752, y: 3632 },
       { id: "han_giao_cao_nguyen", name: "Cao nguyên Gọi Triều", x: 2896, y: 1712 },
-      { id: "han_giao_hem_bang", name: "Hẻm Băng Vọng", x: 784, y: 1520 },
+      { id: "han_giao_hem_bang", name: "Hẻm Băng Vọng", x: 848, y: 1728 },
       { id: "han_giao_thuy_phu", name: "Thuỷ Phủ Hoang Phế", x: 5392, y: 1392 },
       { id: "han_giao_san_ho", name: "Rừng San Hô Cổ", x: 5488, y: 3056 },
     ],
