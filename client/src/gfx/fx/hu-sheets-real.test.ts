@@ -31,7 +31,7 @@ const of = (shape: string) => sheets.filter(([, e]) => e.shape === shape);
 
 describe("tờ HU thật: vật bền (vùng / bẫy / trụ)", () => {
   it("có tờ cho mỗi loại (vùng, bẫy, trụ) và mọi tờ cho kế hoạch hợp lệ với bán kính thật của chiêu, ở cả hai độ phân giải", () => {
-    for (const kind of ["zone", "trap", "totem"]) {
+    for (const kind of ["zone", "trap", "totem", "aura"]) {
       expect(of(kind).length, kind).toBeGreaterThan(0);
       for (const [id, e] of of(kind)) {
         const def = byId.get(id)!;
@@ -48,14 +48,14 @@ describe("tờ HU thật: vật bền (vùng / bẫy / trụ)", () => {
           } else if (kind === "trap") {
             expect(sc, id).toBeGreaterThanOrEqual(HU_TRAP_SCALE_MIN - 1e-9);
             expect(sc, id).toBeLessThanOrEqual(HU_TRAP_SCALE_MAX + 1e-9);
-          } else expect(sc, id).toBe(1);
+          } else expect(sc, id).toBe(1); // tượng cỡ cố định; tờ hào quang vẽ đúng bán kính của chiêu
         }
       }
     }
   });
 
   it("khung phát ra LUÔN nằm trong tờ, ở mọi giờ, kể cả kết thúc sớm (`gone` / `pop`) và đời ngắn hơn pha ra", () => {
-    for (const kind of ["zone", "trap", "totem"])
+    for (const kind of ["zone", "trap", "totem", "aura"])
       for (const [id, e] of of(kind)) {
         const p = planHuPersist({ info: e, kind, r: byId.get(id)!.range ?? 100, half: false })!;
         for (const ms of [200, 3000, 12000])

@@ -1,8 +1,13 @@
 // `PersistLayer` khi vùng có sprite HU (#2869 L2b-3a): Graphics chỉ còn vòng biên đúng bán kính thật (không nền / sóng / cung quay / hoa văn trận), hình đầy đủ TRỞ LẠI nếu sprite bị thả giữa chừng;
-// bẫy / tượng / hào quang không bị ảnh hưởng; vùng bị thay chỗ (vượt trần) hoặc hết hạn thì báo thả sprite. Cảnh / Graphics là đối tượng giả ghi lại lệnh vẽ.
+// hào quang dời sprite theo người dùng và tắt cùng lúc; vùng bị thay chỗ (vượt trần) hoặc hết hạn thì báo thả sprite. Cảnh / Graphics là đối tượng giả ghi lại lệnh vẽ.
 import { describe, expect, it } from "vitest";
 import { persistPlan, type PersistMsgClean } from "./persist-fx";
-import { PERSIST_HU_RING_ALPHA, PERSIST_HU_RING_WIDTH, PersistLayer } from "./persist-layer";
+import {
+  PERSIST_HU_RING_ALPHA,
+  PERSIST_HU_RING_WIDTH,
+  PersistLayer,
+  type PersistDeps,
+} from "./persist-layer";
 
 interface Rec {
   lines: Array<{ width: number; alpha: number }>;
@@ -49,7 +54,7 @@ function fakeGraphics(): { g: any; rec: Rec } {
   return { g, rec };
 }
 
-function dung(deps: { huOn?: (id: number) => boolean; huDrop?: (id: number) => void } = {}) {
+function dung(deps: Partial<PersistDeps> = {}) {
   const made: Array<{ g: any; rec: Rec }> = [];
   const scene = {
     add: {
@@ -127,12 +132,44 @@ describe("PersistLayer: vùng có sprite HU", () => {
     expect(made[0]!.rec.fillCircles).toBeGreaterThan(0);
   });
 
-  it("hào quang KHÔNG đi theo đường vòng biên dù `huOn` luôn trả true (chưa có tờ HU)", () => {
-    const { layer, made } = dung({ huOn: () => true });
-    layer.add(plan({ kind: "aura" }), 0);
-    layer.update(1000);
-    const r = made[0]!.rec;
-    expect(r.fillCircles + r.arcs).toBeGreaterThan(0);
+  it("hào quang có sprite: chỉ vòng biên; không có sprite: hình đầy đủ như cũ", () => {
+    for (const co of [true, false]) {
+      const { layer, made } = dung({ huOn: () => co, anchor: () => ({ x: 1, y: 2, dead: false }) });
+      layer.add(plan({ kind: "aura" }), 0);
+      layer.update(1000);
+      expect(made[0]!.rec.fillCircles > 0).toBe(!co);
+      expect(made[0]!.rec.strokes).toBe(1);
+    }
+  });
+
+  it("hào quang: mỗi khung dời sprite tới chỗ người dùng; người dùng chết thì báo tắt MỘT lần và thôi dời", () => {
+    const nguoi = { x: 10, y: 20, dead: false };
+    const doi: number[][] = [];
+    const tat: number[][] = [];
+    const { layer } = dung({
+      huOn: () => true,
+      anchor: () => nguoi,
+      huMove: (...a) => doi.push(a),
+      huEnd: (...a) => tat.push(a),
+    });
+    layer.add(plan({ kind: "aura", id: 5 }), 0);
+    layer.update(100);
+    Object.assign(nguoi, { x: 50, y: 60 });
+    layer.update(150);
+    expect(doi).toEqual([[5, 10, 20], [5, 50, 60]]); // prettier-ignore
+    nguoi.dead = true;
+    layer.update(200);
+    layer.update(250);
+    expect(tat).toEqual([[5, 200]]);
+    expect(doi).toHaveLength(2);
+  });
+
+  it("vùng / bẫy / tượng đứng yên: không bao giờ xin dời sprite", () => {
+    let n = 0;
+    const { layer } = dung({ huMove: () => n++, anchor: () => ({ x: 1, y: 2, dead: false }) });
+    (["zone", "trap", "totem"] as const).forEach((kind, i) => layer.add(plan({ kind, id: i }), 0));
+    layer.update(100);
+    expect(n).toBe(0);
   });
 
   it("BẪY có sprite: chỉ vòng biên (không nền, không thoi); bẫy nổ thì KHÔNG vẽ vòng nổ / chớp trắng của Graphics (cảnh nổ do sprite)", () => {
