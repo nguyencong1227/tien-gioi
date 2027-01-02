@@ -5,6 +5,7 @@
  * bước cố định nên máy chậm vẫn ra cùng một đoạn phim.
  *
  * Chạy: npm run build -w client && node client/scripts/quay-don-quai.mjs --out <thư mục> [--ma VQ-08] [--loai <loài khác>] [--he <hệ của đạn>]
+ * Mẫu đòn của TRÙM (`don-trum.mjs`, #3809) chỉ quay khi gọi đúng mã: --ma VQ-23 [--loai thanh_xa] [--huong <độ, 0 = phải, 90 = xuống>].
  * Ra `<mã>-cu-NN.png`, `<mã>-moi-NN.png`, `<mã>-thap-NN.png` (mỗi khung `BUOC` ms); ghép thành ảnh động bằng `ghep-don-quai.py`.
  */
 import { Buffer } from "node:buffer";
@@ -18,6 +19,7 @@ import { Surface } from "./avatar/surface.mjs";
 import { launchChrome } from "./chrome-launch.mjs";
 import { freePort } from "./free-port.mjs";
 import { khungThap, veMau } from "./vat-the/don-quai-2.mjs";
+import { DON_TRUM, veDonTrum } from "./vat-the/don-trum.mjs";
 import { BO_DON } from "./vat-the/dong-goi-don-quai.mjs";
 
 const argOf = (n, d) => {
@@ -39,6 +41,8 @@ const CANH = {
   "DQ-09": { n: 34, don: 200, cach: 190, w: 310, h: 130 },
   "VQ-10": { n: 16, don: 200, cach: 40, w: 190, h: 130 },
   "VQ-11": { n: 18, don: 200, cach: 40, w: 190, h: 130 },
+  "VQ-23": { n: 18, don: 200, cach: 42, w: 200, h: 170 },
+  "VQ-24": { n: 18, don: 200, cach: 48, w: 200, h: 170 },
   "DQ-10": { n: 32, don: 200, cach: 190, w: 310, h: 130 },
 };
 
@@ -60,12 +64,21 @@ const dong = async () => {
 };
 for (const s of ["SIGINT", "SIGTERM"]) process.on(s, () => dong().then(() => process.exit(130)));
 
+/** Hướng đánh (rad); chỉ mẫu đòn trùm dùng. */
+const HUONG = (Number(argOf("--huong", "0")) * Math.PI) / 180;
+/** Loài đang quay của bộ `bo`. */
+const loaiCua = (bo) => argOf("--loai", bo.loai ?? Object.keys(bo.trum)[0]);
+/** Một khung của mẫu, đúng màu của loài đang quay. */
+const veKhung = (ma, p, k, thap) =>
+  DON_TRUM[ma]
+    ? veDonTrum(p, k, DON_TRUM[ma].trum[loaiCua(DON_TRUM[ma])])
+    : veMau(ma, p, k, thap, BO_DON[ma].he);
 /** Dải khung của một đoạn, dạng data URL. */
 const dai = (ma, p, thap) => {
   const o = new Surface(p.w * p.khung, p.h);
   for (let k = 0; k < p.khung; k++) {
     const s = new Surface(p.w, p.h);
-    s.data.set(veMau(ma, p, thap && p.thap ? khungThap(p, k) : k, thap, BO_DON[ma].he).data);
+    s.data.set(veKhung(ma, p, thap && p.thap ? khungThap(p, k) : k, thap).data);
     for (let y = 0; y < p.h; y++)
       o.data.set(s.data.subarray(y * p.w * 4, (y + 1) * p.w * 4), (y * o.w + k * p.w) * 4);
   }
@@ -105,7 +118,7 @@ try {
   await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false }); // prettier-ignore
 
   const chon = argOf("--ma", "");
-  for (const [ma, bo] of Object.entries(BO_DON)) {
+  for (const [ma, bo] of Object.entries(chon ? { ...BO_DON, ...DON_TRUM } : BO_DON)) {
     if (chon && chon !== ma) continue;
     // `cu`, `cu-thap`: hình do chính game vẽ ở bậc Cao, bậc Thấp (bộ đã nối thì là hình mới); `moi`, `thap`: dán bộ mẫu lên cảnh
     for (const ban of argOf("--ban", "cu,moi,thap").split(",")) {
@@ -135,12 +148,13 @@ try {
           if (ok) { gx = x; gy = y; break tim; }
         }
         if (!gx) throw new Error("không thấy bãi trống");
-        const mx = gx - (M ? M / 2 : D / 2), px = mx + D;
-        me.x = px; me.y = gy; sc.predX = px; sc.predY = gy; sc.hasMe = true; sc.pending.length = 0;
+        const mx = gx - (M ? M / 2 : (D / 2) * ${Math.cos(HUONG)}), px = mx + D * ${Math.cos(HUONG)};
+        const my = gy - (D / 2) * ${Math.sin(HUONG)}, py = my + D * ${Math.sin(HUONG)};
+        me.x = px; me.y = py; sc.predX = px; sc.predY = py; sc.hasMe = true; sc.pending.length = 0;
         sc.state.monsters.clear?.();
-        sc.state.monsters.set("mau", { kind: "${argOf("--loai", bo.loai)}", x: mx, y: gy, angle: 0, hp: 100, maxHp: 100, fx: 0, elite: 0 });
+        sc.state.monsters.set("mau", { kind: "${loaiCua(bo)}", x: mx, y: my, angle: ${HUONG}, hp: 100, maxHp: 100, fx: 0, elite: 0 });
         const cam = sc.cameras.main; cam.stopFollow(); cam.centerOn(gx, gy - 6);
-        window.__q = { mx, gx, gy, px };
+        window.__q = { mx, my, gx, gy, px, py };
         // chờ tờ hình quái và tờ đòn đang có nạp xong
         await new Promise((r) => setTimeout(r, 2500));
         for (let i = 0; i < 100 && sc.ground.missing > 0; i++) await new Promise((r) => setTimeout(r, 100));
@@ -156,7 +170,7 @@ try {
         g.loop.sleep();
         let T = sc.time.now + 50;
         const moi = ${!ban.startsWith("cu")}, ma = "${ma}", DON = ${c.don};
-        if (moi) { sc.melee.play = () => {}; sc.fxMonSlash = () => {}; if (ma.startsWith("DQ")) sc.telegraphs.bolt = () => true; }
+        if (moi) { sc.monFx.strike = () => true; sc.monFx.hitAt = () => {}; if (ma.startsWith("DQ")) sc.telegraphs.bolt = () => true; }
         const hinh = P.map((p, i) => sc.add.image(0, 0, "mau" + i).setOrigin(p.neo[0] / p.w, p.neo[1] / p.h).setVisible(false));
         const dat = (i, t, x, y, sau) => { // đoạn i sau t ms
           const p = P[i], k = Math.floor(t / p.ms), an = t < 0 || (!p.lap && k >= p.khung);
@@ -171,11 +185,11 @@ try {
         } else if (ma.startsWith("DQ")) {
           viec.push([DON, () => { if (ma0?.motion) ma0.motion.markAttack(sc.time.now); sc.room.emit("fx", { kind: "bolt", by: "mau", x: q.mx, y: q.gy, angle: 0, speed: V, range: 320, element: "${argOf("--he", bo.he === "hoa" ? "hoa" : "thuy")}" }); }]);
           viec.push([DON + XA / V * 1000, () => sc.telegraphs.boltHit(q.px, q.gy, sc.time.now)]);
-        } else viec.push([DON, () => sc.room.emit("fx", { kind: "mslash", by: "mau", x: q.mx, y: q.gy, angle: 0 })]);
+        } else viec.push([DON, () => sc.room.emit("fx", { kind: "mslash", by: "mau", x: q.mx, y: q.my, angle: ${HUONG} })]);
         window.__buoc = (f) => new Promise((xong) => {
           const t = f * ${BUOC};
           while (viec.length && viec[0][0] <= t) viec.shift()[1]();
-          sc.predX = q.px; sc.predY = q.gy; if (sc.targetRing) sc.targetRing.setAlpha(0).setScale(0);
+          sc.predX = q.px; sc.predY = q.py; if (sc.targetRing) sc.targetRing.setAlpha(0).setScale(0);
           g.step(T += ${BUOC / 2}, ${BUOC / 2});
           if (moi) {
             const s = t - DON;
@@ -192,6 +206,12 @@ try {
               const d = s / 1000 * V;
               if (d >= 14 && d < XA) dat(0, s, q.mx + d, q.gy - 4, q.gy + 2); else hinh[0].setVisible(false);
               dat(1, s - XA / V * 1000, q.px, q.gy, q.gy + 2);
+            } else if (${Boolean(DON_TRUM[ma])}) {
+              // đúng chỗ MeleeLayer sẽ đặt: đòn trên đất không quay, chỉ soi gương; đòn kia quay và lật khi đánh sang trái
+              const G = ${HUONG}, c = P[0].cach ?? 0, trai = Math.cos(G) < -0.001;
+              dat(0, s, q.mx + Math.cos(G) * c, q.my + Math.sin(G) * c + (c ? 8 : -8), q.my + 1);
+              if (c) hinh[0].setFlipX(trai).setOrigin(trai ? 1 - P[0].neo[0] / P[0].w : P[0].neo[0] / P[0].w, P[0].neo[1] / P[0].h);
+              else hinh[0].setRotation(G).setFlipY(trai);
             } else if (P[0].cach) dat(0, s, q.mx + P[0].cach + 6, q.gy + 8, q.gy + 1);
             else dat(0, s, q.mx, q.gy - 8, q.gy + 1);
           }

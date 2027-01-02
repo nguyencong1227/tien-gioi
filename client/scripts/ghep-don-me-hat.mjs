@@ -1,5 +1,5 @@
 /* global process, console */
-// Dựng thẻ duyệt cho đòn quái Mê Hạt Hoang (mục 139.3): cảnh động "quái ra đòn -> đạn bay -> trúng người" ghép từ hình quái nhiều khung, hình đòn và tu sĩ trong atlas.
+// Dựng thẻ duyệt cho đòn quái Mê Hạt Hoang (mục 139.3): cảnh động "quái ra đòn -> đạn bay -> trúng người" (quái đánh gần thì hình mọc thẳng dưới chân người) ghép từ hình quái nhiều khung, hình đòn và tu sĩ trong atlas.
 // Loài này CHƯA có trong `MONSTERS` nên chưa quay được trong game; nền cát ở đây là nền giả để xem hình, tốc độ đạn lấy mặc định của máy chủ (240 px/giây).
 // Chạy: node client/scripts/ghep-don-me-hat.mjs   -> docs/art/tu-lam/<mã>/U.png + mục trong manifest.json
 import fs from "node:fs";
@@ -12,14 +12,14 @@ import { DON_ME_HAT, veDon } from "./vat-the/don-quai-me-hat.mjs";
 const ROOT = path.resolve(import.meta.dirname, "../..");
 export const BUOC = 50; // ms mỗi khung cảnh
 const TOC = 240; // px / giây, `DEFAULT_BOLT_SPEED`
-const [W, H, DAT] = [300, 116, 92];
+export const [W, H, DAT] = [300, 116, 92];
 const QUAI_X = 46;
 const NGUOI_X = 236;
 const MS_QUAI = 100;
 const PHUN = 300; // ms: lúc đạn rời thân (khung thứ tư của động tác riêng)
 
 /** Dán màn RGBA `a` (rộng `w`) lên cảnh, góc trái trên ở (x0, y0). */
-function dan(s, a, w, h, x0, y0) {
+export function dan(s, a, w, h, x0, y0) {
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4;
@@ -43,7 +43,7 @@ function nenCat() {
   return s;
 }
 /** Tu sĩ trong atlas, đủ ô gốc (bù phần đã xén). */
-function layNguoi() {
+export function layNguoi() {
   const thu = path.join(ROOT, "client/public/assets");
   const j = JSON.parse(fs.readFileSync(path.join(thu, "atlas.json"), "utf8"));
   const ds = j.textures ? j.textures[0].frames : j.frames;
@@ -61,14 +61,20 @@ function layNguoi() {
     return { a, w, h };
   };
 }
-/** Mọi khung cảnh của một bộ đòn đạn. */
+/** Mọi khung cảnh của một bộ đòn: có đạn thì người đứng xa, đánh gần (`dat`) thì người đứng sát trước mặt quái. */
 function canh(bo, nguoi) {
   const loai = LOAI_XUONG_RIENG[bo.loai];
   const phan = Object.fromEntries(bo.phan.map((p) => [p.kieu, p]));
   const Y = DAT - 24;
-  const x0 = QUAI_X + 34; // chỗ đạn rời thân
-  const bay = ((NGUOI_X - 6 - x0) / TOC) * 1000;
-  const het = PHUN + bay + phan.trung.khung * phan.trung.ms;
+  const gan = phan.dat;
+  const qx = gan ? 118 : QUAI_X;
+  const nx = gan ? qx + 52 : NGUOI_X;
+  const no = phan.trung ?? gan; // hình nổ ở chỗ người đứng
+  const x0 = qx + 34; // chỗ đạn rời thân
+  const bay = gan ? 0 : ((nx - 6 - x0) / TOC) * 1000;
+  // đòn gần: hình hiện sớm hai khung cho đỉnh rơi đúng nhịp quái ra đòn
+  const som = gan ? 2 * gan.ms : 0;
+  const het = PHUN + bay - som + no.khung * no.ms;
   const nen = nenCat();
   const ra = [];
   for (let t = 0; t < het + 150; t += BUOC) {
@@ -76,19 +82,28 @@ function canh(bo, nguoi) {
     const dat = (p, k, x, y) => dan(s, veDon(p, k).data, p.w, p.h, x - p.neo[0], y - p.neo[1]);
     const kq = Math.floor(t / MS_QUAI);
     const q = kq < 6 ? loai.ve("rieng", kq) : loai.ve("tho", Math.floor((t - 600) / 180) % 4);
-    dan(s, q.data, loai.w, loai.h, QUAI_X - loai.w / 2, DAT - loai.soDo.dat);
+    dan(s, q.data, loai.w, loai.h, qx - loai.w / 2, DAT - loai.soDo.dat);
     const tr = t - PHUN - bay;
     const n = nguoi(tr >= 0 && tr < 250 ? "me-hurt-down" : "me-idle-down");
-    dan(s, n.a, n.w, n.h, NGUOI_X - n.w / 2 + (tr >= 0 && tr < 150 ? 2 : 0), DAT - n.h + 3);
+    dan(s, n.a, n.w, n.h, nx - n.w / 2 + (tr >= 0 && tr < 150 ? 2 : 0), DAT - n.h + 3);
     const b = t - PHUN;
-    if (b >= 0 && b < phan.phut.khung * phan.phut.ms)
+    if (phan.phut && b >= 0 && b < phan.phut.khung * phan.phut.ms)
       dat(phan.phut, Math.floor(b / phan.phut.ms), x0, Y);
-    if (b >= 0 && tr < 0)
+    if (phan.dan && b >= 0 && tr < 0)
       dat(phan.dan, Math.floor(b / phan.dan.ms) % phan.dan.khung, x0 + (b * TOC) / 1000, Y);
-    if (tr >= 0 && t < het) dat(phan.trung, Math.floor(tr / phan.trung.ms), NGUOI_X, DAT - 8);
+    if (tr + som >= 0 && t < het) dat(no, Math.floor((tr + som) / no.ms), nx, gan ? DAT : DAT - 8);
     ra.push(s);
   }
   return ra;
+}
+/** Các khung cảnh nối nhau thành một dải ngang. */
+export function daiCanh(ds) {
+  const s = new Surface(W * ds.length, H);
+  ds.forEach((a, i) => {
+    for (let y = 0; y < H; y++)
+      s.data.set(a.subarray(y * W * 4, (y + 1) * W * 4), (y * s.w + i * W) * 4);
+  });
+  return s;
 }
 /** Thẻ duyệt: `{ ma: { png, muc } }`. */
 export function dungThe() {
@@ -96,11 +111,6 @@ export function dungThe() {
   return Object.fromEntries(
     Object.entries(DON_ME_HAT).map(([ma, bo]) => {
       const ds = canh(bo, nguoi);
-      const s = new Surface(W * ds.length, H);
-      ds.forEach((a, i) => {
-        for (let y = 0; y < H; y++)
-          s.data.set(a.subarray(y * W * 4, (y + 1) * W * 4), (y * s.w + i * W) * 4);
-      });
       const ten = LOAI_XUONG_RIENG[bo.loai].the.doi_tuong;
       const muc = {
         doi_tuong: `Đòn quái mới: ${bo.ten} (${ten})`,
@@ -118,23 +128,29 @@ export function dungThe() {
           },
         ],
       };
-      return [ma, { png: s.toPNG(), muc }];
+      return [ma, { png: daiCanh(ds).toPNG(), muc }];
     }),
   );
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
+/** Ghi thẻ vào `docs/art/tu-lam`: tờ `U.png` và mục trong manifest. */
+export function ghiThe(the) {
   const thu = path.join(ROOT, "docs/art/tu-lam");
   const tep = path.join(thu, "manifest.json");
   const mf = JSON.parse(fs.readFileSync(tep, "utf8"));
-  for (const [ma, { png, muc }] of Object.entries(dungThe())) {
+  const xep = Object.entries(mf.ma);
+  for (const [ma, { png, muc }] of Object.entries(the)) {
     fs.mkdirSync(path.join(thu, ma), { recursive: true });
     fs.writeFileSync(path.join(thu, ma, "U.png"), png);
-    mf.ma[ma] = muc;
+    // giữ nguyên thứ tự đang có, mã mới chèn ngay sau mã cùng nhóm đứng trước nó: diff chỉ gồm thẻ của mình
+    const cu = xep.findIndex(([m]) => m === ma);
+    if (cu >= 0) xep[cu][1] = muc;
+    else xep.splice(xep.findLastIndex(([m]) => m.slice(0, 2) === ma.slice(0, 2) && m < ma) + 1, 0, [ma, muc]); // prettier-ignore
     console.log(ma, png.length, muc.phuong_an[0].so_khung, "khung");
   }
-  // cùng cách xếp và cách viết với `gen-quai.mjs`: chạy bộ nào trước thì tệp cũng như nhau
-  mf.ma = Object.fromEntries(Object.entries(mf.ma).sort(([a], [b]) => (a < b ? -1 : 1)));
+  mf.ma = Object.fromEntries(xep);
   const chu = JSON.stringify(mf, null, 2).replace(/\[\n\s+(\d+),\n\s+(\d+)\n\s+\]/g, "[$1, $2]");
   fs.writeFileSync(tep, `${chu}\n`);
 }
+
+if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) ghiThe(dungThe());

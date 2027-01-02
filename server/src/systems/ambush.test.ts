@@ -553,6 +553,40 @@ describe("quãng đi THẬT (trackAmbushWalk)", () => {
     }
   }
 
+  it("ngự kiếm: tính nửa quãng; trúng thì đáp rồi mới mở hộp thoại", () => {
+    const s = setup();
+    trackAmbushWalk(s.w, s.sid, s.p, s.c); // đặt mốc
+    s.p.fly = true;
+    walk(s, 200);
+    expect(s.c.ambush!.walked).toBeCloseTo(100, 5);
+    // chỗ dưới chân không đáp được thì giữ quãng, chưa tung
+    s.c.ambush!.walked = AMBUSH_STRIDE_PX - 3;
+    const blocked = s.w.map.circleBlocked.bind(s.w.map);
+    s.w.map.circleBlocked = () => true;
+    walk(s, 20);
+    expect(s.c.ambush!.offer).toBeUndefined();
+    expect(s.p.fly).toBe(true);
+    s.w.map.circleBlocked = blocked;
+    walk(s, 10);
+    expect(s.c.ambush!.offer).toBeDefined();
+    expect(s.p.fly).toBe(false);
+  });
+
+  it("ngự kiếm: vòng tick thật vẫn tính quãng của người bay; lệnh GM gọi phục kích bị từ chối", () => {
+    const s = setup({ rolls: [0.99] });
+    s.p.fly = true;
+    tickWorld(s.w, 50); // đặt mốc
+    s.p.x += 20;
+    tickWorld(s.w, 50);
+    expect(s.c.ambush!.walked).toBeCloseTo(10, 5);
+    expect(forceAmbush(s.w, s.sid)).toContain("ngự kiếm");
+    expect(s.c.ambush!.offer).toBeUndefined();
+    s.p.fly = false;
+    s.c.flyAt = s.w.now + 500; // đang vận cất cánh cũng từ chối
+    expect(forceAmbush(s.w, s.sid)).toContain("ngự kiếm");
+    expect(s.c.ambush!.offer).toBeUndefined();
+  });
+
   it("chỉ cộng quãng thật (px); tung đúng MỘT lần mỗi AMBUSH_STRIDE_PX", () => {
     const s = setup({ rolls: [0.99, 0.99, 0.99, 0.99, 0.99, 0.99] });
     trackAmbushWalk(s.w, s.sid, s.p, s.c); // mốc đầu

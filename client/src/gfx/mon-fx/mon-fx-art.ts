@@ -3,46 +3,24 @@
  * Tờ đạn theo hệ ở `assets/mon-fx/` là bản sao byte-giống `docs/art/tu-lam/<mã>/T.png` (`npm run cong -w client`; test canh). Trùm, hệ chưa có hình, tờ chưa về: giữ hình vẽ bằng nét cũ.
  * Bộ vẽ lại (mục 139, 144) xuất từ mã vẽ bằng `npm run don-quai -w client`, có bộ khung rút gọn cho bậc Thấp.
  */
-import { MONSTER_BY_ID, PLAYER_RADIUS, SKILLS } from "@tien-gioi/shared";
+import { MONSTER_BY_ID } from "@tien-gioi/shared";
 import {
   BITE_ART,
   BITE_ART_LOW,
-  CHARGE_ELEMENTS,
-  CHARGE_KINDS,
   CHARGE_PIECES,
-  LOW_PIECES,
+  CHARGE_STYLES,
+  chargeStyle,
+  HIGH_ONLY,
   type PieceId,
 } from "./charge-art";
+import { BOLT_ART, meleeReach, picked, type BoltArt, type BoltPhase } from "./frames";
+export * from "./frames";
 
-/** Một pha của viên đạn (bay, hoặc vỡ): ô `w` x `h`, neo (`ax`, `ay`), `count` khung, mỗi khung `ms`. */
-export interface BoltPhase {
-  w: number;
-  h: number;
-  ax: number;
-  ay: number;
-  count: number;
-  ms: number;
-  /** Chỉ các khung này có trong texture (bậc Thấp) */
-  pick?: readonly number[];
-}
-export interface BoltArt {
-  fly: BoltPhase;
-  hit: BoltPhase;
-  /** Hình vỡ nằm trên MẶT ĐẤT: đặt ở chân người trúng, không quay, không lật */
-  flat?: boolean;
-  /** Chưa hiện khi mới bay được ít hơn bấy nhiêu px (còn trong miệng con thú) */
-  hide?: number;
-}
 /** Các khung giữ lại ở bậc Thấp của mỗi pha. */
 interface BoltLow {
   fly: readonly number[];
   hit: readonly number[];
 }
-/** Đạn theo hệ: bay ở 8 khung đầu của tờ `<sheet>` (ô 64x40, tâm đạn (40, 20)), vỡ ở tờ `<sheet>-trung` (mục 144), văng tới theo đà nên quay theo hướng bay. */
-export const BOLT_ART: BoltArt = {
-  fly: { w: 64, h: 40, ax: 40, ay: 20, count: 8, ms: 60 },
-  hit: { w: 48, h: 58, ax: 12, ay: 29, count: 8, ms: 45 },
-};
 export const BOLT_LOW: BoltLow = { fly: [0, 4], hit: [0, 2, 4, 6] };
 /** Số khung trong tệp tờ đạn theo hệ: 6 khung sau là cảnh vỡ cũ, không nạp. */
 export const BOLT_FILE = 14;
@@ -350,58 +328,57 @@ export function meleePart(kind: string | undefined, low = false): MonFxPart | nu
   return low ? { ...part, key: `${key}:thap`, count: pick!.length, pick } : { ...part, key, count };
 }
 
-/** Tầm đánh gần của loài, tính tới TÂM người chơi (như `monsters.ts` của máy chủ); loài lạ: `undefined`. */
-export function meleeReach(kind: string | undefined): number | undefined {
-  if (kind === undefined || !Object.hasOwn(MONSTER_BY_ID, kind)) return undefined;
-  return MONSTER_BY_ID[kind]!.attackRange + PLAYER_RADIUS;
-}
-
 /** Dời hình ra trước (âm = lùi về) bấy nhiêu px theo hướng đánh để mép hình dừng đúng tầm của loài (mục 128). */
 export function meleeShift(kind: string | undefined): number {
   const sheet = kind === undefined ? undefined : MELEE_OF.get(kind);
   return sheet ? meleeReach(kind)! - MELEE_SHEETS[sheet]!.reach : 0;
 }
 
-/** Cung vẽ bằng nét của trùm / quái chưa có tờ: nét dày 0,6 lần nhát chém của người. */
-export const MON_SLASH_SCALE = 0.6;
-/**
- * Cung dừng ở đúng tầm đánh của loài (trước đây luôn 38 px, với trùm là nằm gọn trong thân). Bề dài cung giữ nguyên nên tầm càng dài góc càng hẹp: đòn chỉ trúng MỘT người,
- * không vẽ thành vùng quét rộng. `range` chưa nhân `MON_SLASH_SCALE`, đúng cách `veVetChemGoc` nhận.
- */
-export function monSlash(kind: string | undefined): { range: number; arc: number } {
-  const { range, arc } = SKILLS.slash;
-  const r = meleeReach(kind);
-  if (r === undefined) return { range, arc };
-  const goc = range * MON_SLASH_SCALE;
-  return { range: r / MON_SLASH_SCALE, arc: Math.min(arc, (arc * goc) / r) };
-}
-
-/** Hàng màu của loài trong tờ gió và tờ táp; -1 = loài không có hình lao. */
-const chargeRow = (kind: string | undefined): number =>
-  kind !== undefined && CHARGE_KINDS.includes(kind)
-    ? CHARGE_ELEMENTS.indexOf(MONSTER_BY_ID[kind]?.element ?? "none")
-    : -1;
-/** Một mảnh đường lao của loài: gió theo hệ, bụi và vết cào dùng chung; bậc Thấp không dùng cụm bụi to. */
+const elementOf = (kind: string): string => MONSTER_BY_ID[kind]?.element ?? "none";
+/** Một mảnh đường lao của loài: mảnh `tinted` theo hệ, mảnh khác dùng chung một màu; `null` khi kiểu lao của loài không có mảnh này hoặc bậc Thấp bỏ nó. */
 export function chargePart(kind: string | undefined, id: PieceId, low = false): MonFxPart | null {
-  const row = chargeRow(kind);
-  if (row < 0 || (low && !LOW_PIECES.includes(id))) return null;
+  const style = chargeStyle(kind);
+  if (!style || (low && HIGH_ONLY.includes(id))) return null;
+  const { sheets, tinted, elements } = CHARGE_STYLES[style];
+  const sheet = sheets[id];
+  if (!sheet) return null;
   const { w, h, count } = CHARGE_PIECES[id];
-  const sheet = `vq-09-${id.replace("_", "-")}`;
   const part = { key: `mf:${sheet}`, sheet, w, h, from: 0, count, total: count };
-  if (id !== "gio") return part;
-  const total = CHARGE_ELEMENTS.length * count;
-  return { ...part, key: `${part.key}:${CHARGE_ELEMENTS[row]}`, from: row * count, total };
+  if (!tinted.includes(id)) return part;
+  const element = elementOf(kind!);
+  const row = elements.indexOf(element);
+  if (row < 0) return null;
+  const key = `${part.key}:${element}`;
+  return { ...part, key, from: row * count, total: elements.length * count };
 }
-/** Hàm sói táp vào người trúng cú lao. */
+/** Mảnh chính của đường lao: chưa nạp xong thì quái đánh bằng hình đòn gần như thường. */
+export function chargeMain(kind: string | undefined): MonFxPart | null {
+  const style = chargeStyle(kind);
+  if (!style) return null;
+  const { tinted, sheets } = CHARGE_STYLES[style];
+  const id = [...tinted, ...(Object.keys(sheets) as PieceId[])].find((t) => !HIGH_ONLY.includes(t));
+  return id ? chargePart(kind, id) : null;
+}
+/** Hàm sói táp vào người trúng cú lao; họ khác dùng lại tờ đòn gần (`chargeHitShift`). */
 export function bitePart(kind: string | undefined, low = false): MonFxPart | null {
-  const row = chargeRow(kind);
+  if (chargeStyle(kind) !== "soi") return null;
+  const { elements } = CHARGE_STYLES.soi;
+  const element = elementOf(kind!);
+  const row = elements.indexOf(element);
   if (row < 0) return null;
   const { w, h, count } = BITE_ART;
-  const key = `mf:vq-09:${CHARGE_ELEMENTS[row]}`;
-  const total = CHARGE_ELEMENTS.length * count;
+  const key = `mf:vq-09:${element}`;
+  const total = elements.length * count;
   const part = { key, sheet: "vq-09", w, h, from: row * count, count, total };
   const pick = BITE_ART_LOW.pick!;
   return low ? { ...part, key: `${key}:thap`, count: pick.length, pick } : part;
+}
+/** Mép tờ đòn gần vượt tâm người trúng cú lao bấy nhiêu px: nét chính của tờ nằm đúng giữa người. */
+const HIT_EDGE = 20;
+/** Dời tờ đòn gần của loài khi vẽ ngay trên người TRÚNG cú lao (neo ở tâm người). */
+export function chargeHitShift(kind: string): number {
+  const sheet = MELEE_OF.get(kind);
+  return sheet ? HIT_EDGE - MELEE_SHEETS[sheet]!.reach : 0;
 }
 
 /** Mọi phần hình một loài quái dùng tới; bậc Thấp thì bản rút gọn. */
@@ -413,30 +390,6 @@ export function partsOfKind(kind: string, low = false): MonFxPart[] {
 }
 
 export const partBytes = (p: MonFxPart): number => p.w * p.h * p.count * 4;
-
-/** Hình vẽ hướng sang phải; hướng sang trái thì lật dọc để mặt sáng vẫn ở trên. */
-export const facesLeft = (angle: number): boolean => Math.cos(angle) < 0;
-/** Tỉ lệ dọc của tờ vẽ hướng PHẢI khi xoay theo `rotation`: âm (soi gương qua neo) khi đánh sang trái, không thì đầu thú nằm ngửa. */
-export const uprightScale = (rotation: number, scale: number): number =>
-  facesLeft(rotation) ? -scale : scale;
-
-/** Số thứ tự trong texture của khung `f`: bậc Thấp lấy khung giữ lại gần nhất không muộn hơn `f`. */
-function picked(f: number, pick: readonly number[] | undefined): number {
-  if (!pick) return f;
-  let i = pick.length - 1;
-  while (i > 0 && pick[i]! > f) i--;
-  return i;
-}
-
-/** Khung bay của đạn sau `elapsed` ms (lặp). */
-export const flyFrame = (elapsed: number, { fly }: BoltArt = BOLT_ART): number =>
-  picked(Math.floor(Math.max(0, elapsed) / fly.ms) % fly.count, fly.pick);
-
-/** Khung trúng sau `since` ms kể từ lúc trúng; `null` khi đã hết. */
-export function hitFrame(since: number, { hit }: BoltArt = BOLT_ART): number | null {
-  const k = Math.floor(Math.max(0, since) / hit.ms);
-  return k < hit.count ? picked(k, hit.pick) : null;
-}
 
 /** Khung đòn gần; giảm chuyển động thì đứng ở khung vung hết tầm. `null` khi đã hết. */
 export function meleeFrame(

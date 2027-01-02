@@ -204,6 +204,53 @@ describe("báo trước và đáp đòn", () => {
     expect(p.hp).toBeLessThan(hp0);
   });
 
+  it("đang ngự kiếm: không bị nhắm, nhưng đòn vùng đáp trúng thì rớt xuống và mất khí huyết", () => {
+    const { p, tick, untilCast, w } = scene(
+      def([ab("roi", { t: "circleAt", at: "target", r: 60 })]),
+    );
+    const t = untilCast(); // trùm khoá vùng vào người dưới đất
+    const { p: q, c } = addPlayer(w, "b", 4, 0);
+    q.x = p.x;
+    q.y = p.y;
+    q.hp = q.maxHp = 1_000_000_000;
+    q.fly = true;
+    c.flyLast = { x: q.x, y: q.y };
+    const hp0 = q.hp;
+    while (w.now < t + 900 + 3 * TICK_MS) tick();
+    expect(q.fly).toBe(false);
+    expect(q.hp).toBeLessThan(hp0);
+  });
+
+  it("vũng nằm dưới đất: người bay qua không rớt, không mất khí huyết", () => {
+    const { p, tick, untilCast, w } = scene(
+      def([ab("vung", { t: "pool", r: 60, ttlMs: 4000, tickMs: 500 })]),
+    );
+    const t = untilCast();
+    const { p: q } = addPlayer(w, "b", 4, 0);
+    q.x = p.x;
+    q.y = p.y;
+    q.hp = q.maxHp = 1_000_000_000;
+    q.fly = true;
+    const hp0 = q.hp;
+    const hpA = p.hp;
+    while (w.now < t + 900 + 2000) tick();
+    expect(p.hp).toBeLessThan(hpA); // vũng có gây sát thương người dưới đất
+    expect([q.fly, q.hp]).toEqual([true, hp0]);
+  });
+
+  it("đang ngự kiếm ngoài vùng đòn thì vẫn bay", () => {
+    const { p, tick, untilCast, w } = scene(
+      def([ab("roi", { t: "circleAt", at: "target", r: 60 })]),
+    );
+    const t = untilCast();
+    const { p: q } = addPlayer(w, "b", 4, 0);
+    q.x = p.x + 150;
+    q.y = p.y;
+    q.fly = true;
+    while (w.now < t + 900 + 3 * TICK_MS) tick();
+    expect(q.fly).toBe(true);
+  });
+
   it("trúng thật thì gắn trạng thái của chiêu; né thì không gắn", () => {
     const eff = { status: "burn", ms: 3000, ratio: 0.05, chance: 1 } as const;
     const a = scene(def([ab("roi", { t: "circleAt", at: "target", r: 60 }, { effect: eff })]));

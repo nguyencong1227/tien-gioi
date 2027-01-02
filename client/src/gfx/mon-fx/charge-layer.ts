@@ -4,10 +4,13 @@ import {
   BITE_WAIT_MS,
   CHARGE_MS,
   CHARGE_PIECES,
+  chargeBody,
   chargeGhosts,
   chargePieces,
-  LOW_PIECES,
+  chargeStyle,
+  HIGH_ONLY,
   onChargePath,
+  WITH_BODY,
   type ChargePath,
   type PieceId,
 } from "./charge-art";
@@ -28,10 +31,17 @@ export interface GhostOf {
   /** Sprite nằm cao hơn chân quái bấy nhiêu px (âm = lên trên) */
   dy: number;
 }
+/** Chỗ con quái đang được vẽ; `active` tắt khi nó đã bị gỡ. */
+export interface BodyAt {
+  x: number;
+  y: number;
+  active?: boolean;
+}
 interface Item {
   kind: string;
   path: ChargePath;
   ghost: GhostOf | null;
+  body: BodyAt | null;
   start: number;
   imgs: Phaser.GameObjects.Image[];
 }
@@ -50,10 +60,17 @@ export class ChargeLayer {
     },
   ) {}
 
-  play(kind: string, path: ChargePath, ghost: GhostOf | null, now: number): void {
+  play(
+    kind: string,
+    path: ChargePath,
+    ghost: GhostOf | null,
+    now: number,
+    body: BodyAt | null = null,
+  ): void {
+    // prettier-ignore
     if (this.deps.reduced()) return;
     if (this.live.length >= CHARGE_LIVE_MAX) this.release(this.live.shift()!);
-    this.live.push({ kind, path, ghost, start: now, imgs: [] });
+    this.live.push({ kind, path, ghost, body, start: now, imgs: [] });
   }
 
   /** Có người trúng đòn ở (`x`, `y`): trả loài và hướng lao nếu đó là cú lao vừa vẽ, không thì `null`. */
@@ -82,21 +99,31 @@ export class ChargeLayer {
     const { x, y, angle, len } = it.path;
     const [c, s] = [Math.cos(angle), Math.sin(angle)];
     const low = this.deps.low();
+    const style = chargeStyle(it.kind) ?? "soi";
+    // lao sang trái: soi gương qua đường lao để vệt vồ vẫn từ TRÊN bổ xuống; đường của sói vốn vẽ không phân trên dưới
+    const mat = style !== "soi" && c < 0 ? -1 : 1;
+    // chỗ thân đang đứng trên đường lao; quái đã bị gỡ thì các mảnh theo đầu sóng như cũ
+    const q = it.body;
+    const at = q && q.active !== false ? (q.x - x) * c + (q.y - y) * s : NaN;
     let n = 0;
-    for (const p of chargePieces(ms, len)) {
-      if (low && !LOW_PIECES.includes(p.id)) continue;
+    for (const p of chargePieces(ms, len, style)) {
+      if (low && HIGH_ONLY.includes(p.id)) continue;
       const key = this.deps.piece(it.kind, p.id);
       if (!key) continue;
       const a = CHARGE_PIECES[p.id];
+      // bụi của sói, hổ bốc LÊN màn hình dù lao hướng nào; gió, vết cào quay theo đường; lửa và nước đứng thẳng ngay trên đường uốn
       const bui = p.id === "bui_to" || p.id === "bui_nho";
-      // lệch ngang: bụi luôn bốc LÊN màn hình dù lao hướng nào; gió và vết cào quay theo đường
-      const [ox, oy] = bui ? [p.x * c, p.x * s + p.y] : [p.x * c - p.y * s, p.x * s + p.y * c];
+      const truoc = WITH_BODY[p.id];
+      const px =
+        truoc === undefined || Number.isNaN(at) ? p.x : Math.max(0, Math.min(len, at + truoc));
+      const ngang = p.y * mat;
+      const [ox, oy] = bui ? [px * c, px * s + p.y] : [px * c - ngang * s, px * s + ngang * c];
       this.take(it, n++, key, p.frame)
         .setOrigin(a.ax / a.w, a.ay / a.h)
         .setPosition(x + ox, y + oy)
-        .setRotation(bui ? 0 : angle)
-        .setFlipX(false)
-        .setScale(1)
+        .setRotation(p.up ? 0 : angle + p.rot * mat)
+        .setFlipX(p.up && p.flip && mat < 0)
+        .setScale(p.sx, !p.up && p.flip !== mat < 0 ? -1 : 1)
         .setAlpha(p.alpha)
         .setTint(0xffffff)
         .setDepth(y + oy - 2)
@@ -105,14 +132,16 @@ export class ChargeLayer {
     if (it.ghost) {
       const g = it.ghost;
       for (const b of chargeGhosts(ms)) {
-        const oy = b.q * len * s;
+        const than = chargeBody(style, b.q, len);
+        const ngang = than.side * mat;
+        const oy = b.q * len * s + ngang * c;
         this.take(it, n++, g.key, g.frame)
           .setOrigin(g.originX, g.originY)
-          .setPosition(x + b.q * len * c, y + oy + g.dy)
+          .setPosition(x + b.q * len * c - ngang * s, y + oy - than.lift + g.dy)
           .setRotation(0)
           .setFlipX(g.flipX)
           .setScale(g.scaleX, g.scaleY)
-          .setAlpha(b.alpha)
+          .setAlpha(b.alpha * (than.show ?? 1))
           .setTint(g.tint)
           .setDepth(y + oy - 1)
           .setCrop();

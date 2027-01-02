@@ -189,6 +189,7 @@ export function kyNgoBusy(w: World, sid: string, p: Player, c: PlayerCtrl): bool
     w.runId !== null ||
     w.arena !== null ||
     p.dead ||
+    p.fly ||
     !!c.limbo ||
     w.ghosts.has(sid) ||
     c.silent === true ||

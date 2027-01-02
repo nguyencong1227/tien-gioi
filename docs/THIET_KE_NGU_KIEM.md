@@ -38,7 +38,8 @@ Hình (N phác ở #3691): cất cánh 0,96 giây, khớp vận 1 giây. Đáp d
 - Client không gửi tốc độ hay toạ độ, nên không khai khống được. Ngân sách bước theo thời gian thật giữ nguyên.
 - Gửi dồn hiện cho nhảy tối đa 10 bước. Khi bay là khoảng 200 px, đủ vượt tường vùng cấm: hạ còn 5 bước và kiểm vùng cấm từng bước.
 - Test: đo quãng bay trong N giây với client gửi dồn; thử cất cánh khi giao chiến, trong trấn, dưới Nguyên Anh; đáp giữa biển.
-- Đổi hợp đồng `shared/` nên tăng `PROTOCOL_VERSION`.
+- Hợp đồng `shared/` chỉ THÊM (hai phía cũ bỏ qua được) nên không tăng `PROTOCOL_VERSION`.
+- Vũng của trùm nằm dưới đất: không trúng và không đánh rớt người bay; "đòn vùng" ở mục 5 là đòn đáp xuống một lần.
 
 ## 5. Chặn đường, PK, quái, trùm
 
