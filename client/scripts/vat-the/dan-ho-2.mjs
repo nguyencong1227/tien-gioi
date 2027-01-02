@@ -166,12 +166,10 @@ function daTrung(m, k, { X, Y, P }) {
   // phiến đá bật dựng quanh hố, nghiêng ra ngoài; cái sau vẽ trước
   const len = [0, 0.7, 1, 1.04, 1, 0.98, 0.9, 0.74, 0.5][k];
   for (const [e, s, H, be] of [
-    [-0.45, -1, 17, 5],
-    [0.5, -1, 15, 5],
-    [-0.98, 0.1, 19, 5.6],
-    [0.95, 0.2, 21, 6],
-    [-0.5, 1, 9, 5],
-    [0.42, 1, 8, 4.6],
+    [-0.5, -1, 12, 4.4],
+    [0.56, -1, 10, 4.4],
+    [-1.08, -0.1, 9, 4.6],
+    [1.06, 0, 12, 5],
   ]) {
     // prettier-ignore
     if (!len) break;
@@ -188,6 +186,25 @@ function daTrung(m, k, { X, Y, P }) {
     const o = moi(m.w, m.h);
     vien(o, n, NUI[4]);
     dan(m, o, () => mo);
+  }
+  // chính tảng đá cắm nửa thân xuống đất trước chân, rồi nứt đôi: nhìn là biết bị ném đá, khác vành gai của họ khác
+  if (k > 0) {
+    const ho = [0, 0, 0, 0.8, 1.8, 2.8, 3.6, 4.2, 4.6][k];
+    const n = moi(m.w, m.h);
+    const yd = y0 + 6;
+    for (const s of [-1, 1]) {
+      const t = moi(m.w, m.h);
+      tang(t, X + s * ho, yd - 3 + ho * 0.5, 12.5, 0.5 + s * ho * 0.07, P);
+      n.to((u, v) => {
+        const i = (floor(v) * m.w + floor(u)) * 4;
+        const a = t.data[i + 3];
+        const khe = X + sin(v * 1.3) * 1.1 + s * ho;
+        if (!a || v > yd + 1.5 || (u - khe) * s < 0) return null;
+        if (ho && (u - khe) * s < 1.1) return [nong > 0.3 ? P[1] : NUI[4], a];
+        return [(t.data[i] << 16) | (t.data[i + 1] << 8) | t.data[i + 2], a];
+      });
+    }
+    dan(m, n, () => mo);
   }
   if (k < 2) chop(m, X, Y - 1, [15, 18][k], 8, P, 0.15);
   // mảnh vỡ của tảng đá văng theo đường ném, lẫn mảnh linh khí
@@ -380,12 +397,13 @@ function nhatTrung(m, k, { X, Y, P }) {
         Math.abs(u - X + sin(v * 0.5 + k) * 0.5) / (rong * (0.75 + 0.25 * kep((y0 - v) / 30)));
       const mep = kep((v - 3) / 10);
       if (e > 1) return null;
-      return [e < 0.4 ? 0xffffff : e < 0.74 ? P[0] : P[1], a * mep * (e > 0.74 ? 0.7 : 1)];
+      // rìa vàng sẫm: lõi trắng chìm hẳn trên nền tuyết nếu không có viền
+      return [e < 0.3 ? 0xffffff : e < 0.55 ? P[0] : e < 0.8 ? P[1] : P[2], a * mep];
     });
     for (let i = 0; i < 4; i++) {
       const x = X + (i - 1.5) * rong * 1.15;
       const h = 14 + bam(i, k, 103) * 18;
-      if (k < 4) net(m, [[x, y0 - 4], [x, y0 - 4 - h]], (t) => 1.1 * (1 - t), [[0.3, P[0], 230], [0, P[1], 200]]); // prettier-ignore
+      if (k < 4) net(m, [[x, y0 - 4], [x, y0 - 4 - h]], (t) => 1.1 * (1 - t), [[0.3, P[1], 230], [0, P[2], 200]]); // prettier-ignore
     }
   }
   if (k < 2) chop(m, X, y0 - 3, [15, 20][k], 12, P, 0.1);
@@ -507,7 +525,7 @@ export const DAN_HO_2 = {
   "DQ-19": {
     ten: "Vượn ném",
     loai: { vien_linh: "moc", thong_ty_vien: "kim", thinh_kinh_bach_vien: "tho" },
-    chu_thich: "tảng linh thạch lăn tít, vết nứt phát sáng theo hệ; trúng thì đất lún nứt, phiến đá bật dựng, bụi cuộn vành",
+    chu_thich: "tảng linh thạch lăn tít, vết nứt phát sáng theo hệ; trúng thì tảng đá cắm xuống đất nứt đôi, phiến đá bật quanh, bụi cuộn vành",
     phan: [
       { ten: "bay", kieu: "dan", ve: daBay, thap: [0, 4], w: 56, h: 32, neo: [44, 16], khung: 8, ms: 55, lap: true },
       { ten: "trúng, bật đá", kieu: "trung", ve: daTrung, thap: [0, 2, 4, 7], w: 62, h: 58, neo: [31, 42], khung: 9, ms: 60 },

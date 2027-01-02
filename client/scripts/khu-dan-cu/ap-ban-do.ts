@@ -38,7 +38,7 @@ export function khuCua(bc: BoCuc) {
       ...bc.nha.flatMap((c) => c.chan ?? []).map((o) => [...o]),
       ...bc.cay.map(([, x, y]) => [x, y, 1, 1]),
       ...chanDo(bc).map((o) => [...o]),
-      ...(bc.ngoai ?? []).map(chanCua).flatMap((o) => (o ? [[...o]] : [])),
+      ...(bc.ngoai ?? []).flatMap(chanCua).map((o) => [...o]),
     ],
     npcs: Object.fromEntries(
       Object.entries(bc.npc).map(([id, [x, y]]) => [

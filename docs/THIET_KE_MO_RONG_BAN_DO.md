@@ -50,4 +50,4 @@ Hệ số `k(n)` với `n` là số người đang ở NGOÀI khu an toàn của
 1. `shared/`: `core`, `outerZones`, `waypoints`, `crowdFactor(n)` kèm kiểm và test (chưa bản đồ nào dùng, hành vi y nguyên).
 2. Máy chủ: sinh / bổ sung theo `outerZones` và `crowdFactor`.
 3. Máy chủ + client: dịch chuyển, Sơn Hà Đồ.
-4. Lạc Hà 160x160 (mục 132; `MO_RONG_BAN_DO` ở `shared/src/map.ts`, bố cục `client/scripts/khu-dan-cu/phac-lac-ha-rong.ts`), rồi Hàn Giao, rồi các bản đồ còn lại.
+4. Lạc Hà 160x160 (mục 132), Hắc Phong và Âm Sương 192x168 (mục 144; `tep-mo-rong.ts`) (`MO_RONG_BAN_DO` ở `shared/src/map.ts`, bố cục `client/scripts/khu-dan-cu/phac-lac-ha-rong.ts`), rồi Hàn Giao, rồi các bản đồ còn lại.

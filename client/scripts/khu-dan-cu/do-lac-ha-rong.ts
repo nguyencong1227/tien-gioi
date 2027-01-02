@@ -7,6 +7,7 @@ import { vachBang } from "./vach-bang.mjs";
 import { HINH } from "../canh-quan/vung/lac-ha-rong.mjs";
 import { bam } from "../canh-quan/net.mjs";
 import type { Hop } from "./bo-cuc";
+import { LOAI as LOAI_RONG } from "./dat-do-rong";
 import * as G from "./do-giao.mjs";
 import * as M from "./do-mieu.mjs";
 import { congGiao, raoGiaoDoc, raoGiaoNgang } from "./giao-toc.mjs";
@@ -14,6 +15,8 @@ import { congGiao, raoGiaoDoc, raoGiaoNgang } from "./giao-toc.mjs";
 interface Loai {
   readonly ve: (m: number, d: number) => { s: Surface };
   readonly chan: readonly [number, number];
+  /** Chân rời hoặc lệch tâm (thay `chan`): [lệch trái so với giữa chân, rộng, sâu]. */
+  readonly chanRoi?: readonly (readonly [lech: number, rong: number, sau: number])[];
 }
 const mieu = (ve: () => unknown, w: number, h: number): Loai => ({ ve: ve as Loai["ve"], chan: [w, h] }); // prettier-ignore
 /**
@@ -35,8 +38,18 @@ const GIAO: Readonly<Record<string, Loai>> = {
   giao_gayDoc: giao(raoGiaoDoc),
   giao_suonRong: giao((n: number, vo: number) => G.suonRong(n, vo > 0)),
 };
+/** Đồ cảnh Hắc Phong, Âm Sương mở rộng (`dat-do-rong.ts`, KC-58, 59): tên thêm `kc_` để không trùng đồ Lạc Hà. */
+const RONG = Object.fromEntries(
+  Object.entries(LOAI_RONG).map(([ten, l]): [string, Loai] => [`kc_${ten}`, { ve: (_m, d) => l.ve(d), chan: [0, 0], chanRoi: l.chan }]),
+); // prettier-ignore
+const tenRong = (...nen: string[]) =>
+  Object.entries(LOAI_RONG).flatMap(([ten, l]) => (nen.includes(l.nen) ? [`kc_${ten}`] : []));
+/** Đứng dưới nước; dựa vào vách hoặc đứng lẫn trong đá. */
+export const DUOI_NUOC: readonly string[] = tenRong("nuoc", "bo");
+export const LAN_DA: readonly string[] = tenRong("da", "moi");
 export const LOAI: Readonly<Record<string, Loai>> = {
   ...GIAO,
+  ...RONG,
   ...(HINH as unknown as Record<string, Loai>),
   dien_do: mieu(() => M.mieuDo(), 9, 3),
   lu_huong: mieu(() => M.luHuong(), 3, 1),
@@ -130,9 +143,11 @@ export const DO: readonly Do[] = [
 ];
 
 /** Ô chặn của một món: [x, y, rộng, sâu]. */
-export function chanCua([ten, x, y]: Do): Hop | null {
-  const [w, h] = LOAI[ten]!.chan;
-  return w ? [x - w / 2, y - h, w, h] : null;
+export function chanCua([ten, x, y]: Do): Hop[] {
+  const { chan, chanRoi } = LOAI[ten]!;
+  if (chanRoi) return chanRoi.map(([l, r, s]): Hop => [Math.round(x + l), y - s, r, s]);
+  const [w, h] = chan;
+  return w ? [[x - w / 2, y - h, w, h]] : [];
 }
 /** Hình của một món. */
 export const hinhCua = ([ten, , , m = 0, d = 0]: Do) => LOAI[ten]!.ve(m, d).s;

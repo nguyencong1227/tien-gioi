@@ -6162,7 +6162,7 @@
           "chu": "U",
           "ten": "đạn riêng của họ",
           "anh": "DQ-19/U.png",
-          "chu_thich": "cảnh ghép thử, chưa nối vào game: tảng linh thạch lăn tít, vết nứt phát sáng theo hệ; trúng thì đất lún nứt, phiến đá bật dựng, bụi cuộn vành",
+          "chu_thich": "cảnh ghép thử, chưa nối vào game: tảng linh thạch lăn tít, vết nứt phát sáng theo hệ; trúng thì tảng đá cắm xuống đất nứt đôi, phiến đá bật quanh, bụi cuộn vành",
           "co_goc": [300, 116],
           "so_khung": 52,
           "dong_tac": [
@@ -10345,6 +10345,42 @@
           "anh": "KC-60/U.webp",
           "chu_thich": "ảnh mẫu, chưa có trong game. Trên: đặt thử trên nền KC-47 đã duyệt. Dưới: tờ hình 15 loài. Mọi thứ to quá khổ vì người sống trên cành cây khổng lồ; không đá, không nhà gỗ",
           "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "KC-61": {
+      "doi_tuong": "Hồ Lâm Hải mở rộng 192 x 168: toàn cảnh",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "mở sang đông và nam, phần cũ giữ nguyên",
+          "anh": "KC-61/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game. Nét đứt là bản đồ hiện nay. Năm khu mới: rừng phong, hồ có cầu, chín hang, phủ hoang, chợ đêm. D: điểm dịch chuyển. Đồ cảnh riêng từng khu vẽ sau khi duyệt",
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "KC-62": {
+      "doi_tuong": "Hồ Lâm Hải mở rộng: sáu khung nhìn trong game",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "năm khu mới và hồ nối ở cổng nam",
+          "anh": "KC-62/U.webp",
+          "chu_thich": "chụp trong game với bản đồ thử, mới có nền, cây, đá sẵn có: rừng phong, cầu qua hồ, chín hang, phủ hoang, chợ đêm, hồ nối",
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "KC-63": {
+      "doi_tuong": "Hồ Lâm Hải mở rộng: đồ cảnh riêng cho năm khu",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "phong mẹ, cổng trăng, cửa động, phủ hoang, chợ đêm",
+          "anh": "KC-63/U.webp",
+          "chu_thich": "mỗi hàng một khu, người đứng cạnh để so cỡ; chưa đặt vào bản đồ",
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -39582,6 +39618,134 @@
             },
             {
               "ten": "đánh lên",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "bậc đồ hoạ Thấp",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "VQ-25": {
+      "doi_tuong": "Đòn đánh thường của trùm: Kim chưởng (Thính Pháp Viên Vương)",
+      "nhom": "VQ",
+      "hien_tai": {
+        "anh": "VQ-25/hien-tai.webp",
+        "chu_thich": "đòn đang có (cung vẽ bằng nét), quay trong game",
+        "co_goc": [225, 191],
+        "so_khung": 12,
+        "dong_tac": [
+          {
+            "ten": "Thính Pháp Viên Vương",
+            "khung": 12,
+            "ms": 50,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "đòn mới",
+          "anh": "VQ-25/T.webp",
+          "chu_thich": "mẫu dán vào cảnh game thật: bàn tay vàng dựng đứng ấn tới, lòng tay có pháp luân, ấn xong vỡ thành vảy vàng; chưa nối vào game",
+          "co_goc": [225, 191],
+          "so_khung": 60,
+          "dong_tac": [
+            {
+              "ten": "đánh sang phải",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "đánh sang trái",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "đánh xuống",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "đánh lên",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "bậc đồ hoạ Thấp",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "VQ-26": {
+      "doi_tuong": "Đòn đánh thường của trùm: Nguyệt nha (Thiên Lang Vương, Lang Vương)",
+      "nhom": "VQ",
+      "hien_tai": {
+        "anh": "VQ-26/hien-tai.webp",
+        "chu_thich": "đòn đang có (cung vẽ bằng nét), quay trong game",
+        "co_goc": [225, 191],
+        "so_khung": 24,
+        "dong_tac": [
+          {
+            "ten": "Thiên Lang Vương",
+            "khung": 12,
+            "ms": 50,
+            "lap": true
+          },
+          {
+            "ten": "Lang Vương",
+            "khung": 12,
+            "ms": 50,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "đòn mới",
+          "anh": "VQ-26/T.webp",
+          "chu_thich": "mẫu dán vào cảnh game thật: lưỡi trăng khuyết phóng tới, lưỡi thứ hai chém chéo đuổi theo, trăng vỡ thành mảnh; chưa nối vào game",
+          "co_goc": [225, 191],
+          "so_khung": 60,
+          "dong_tac": [
+            {
+              "ten": "Thiên Lang Vương, đánh sang phải",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "Lang Vương, đánh sang trái",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "Thiên Lang Vương, đánh xuống",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "Lang Vương, đánh lên",
               "khung": 12,
               "ms": 50,
               "lap": true

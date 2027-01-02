@@ -27,7 +27,10 @@ describe("hồ sơ cũ đứng trong nhà, tường của khu dân cư", () => {
           const cho = safeSpot(map, (x + 0.5) * TILE, (y + 0.5) * TILE);
           const o = `ô ${x},${y}`;
           expect(cho.moved?.to, o).toBe("near");
-          expect(cho.moved!.dist, o).toBeLessThanOrEqual(4 * TILE);
+          // ngoài vùng lõi chưa từng có hồ sơ cũ; sườn khe ở đó rộng tám ô
+          const c = map.def.core;
+          const moi = c && (x >= c.x + c.w || y >= c.y + c.h);
+          expect(cho.moved!.dist, o).toBeLessThanOrEqual((moi ? 6 : 4) * TILE);
           expect(map.circleBlocked(cho.x, cho.y, PLAYER_RADIUS), o).toBe(false);
           expect(reachableFromTown(map, cho.x, cho.y), o).toBe(true);
           so++;

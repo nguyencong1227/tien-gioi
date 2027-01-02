@@ -214,8 +214,8 @@ describe("kích thước ảnh tileset đùn mép", () => {
 describe("gói bản đồ thật trong repo (client/public/packs/map-<id>/visual.json)", () => {
   const sizes: Record<string, [number, number]> = {
     lac_ha: [160, 160],
-    hac_phong: [128, 96],
-    am_suong: [128, 112],
+    hac_phong: [192, 168],
+    am_suong: [192, 168],
     han_van: [128, 128],
   };
   it("cả bốn bản đồ qua kiểm; ảnh tileset_world 396 rộng đúng (22 cột, margin 1, spacing 2)", () => {
