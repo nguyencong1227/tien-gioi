@@ -5,8 +5,8 @@
 // Luật chọn (CHỈ gợi ý chọn sẵn: người chơi xem lại và bỏ chọn được; máy chủ vẫn kiểm giá, khoá món, tầm NPC, ví đầy khi nhận tin `sell`):
 //  - chỉ món BÁN ĐƯỢC (`sellPrice` > 0), KHÔNG khoá (`lockedItems`), độ hiếm <= phàm / linh phẩm (`SURPLUS_MAX_RARITY`): bảo phẩm trở lên
 //    không bao giờ được chọn sẵn;
-//  - nguyên liệu (`material`) CÓ công thức rèn dùng nó: phần VƯỢT mức cần giữ = max(số các nhiệm vụ đang làm còn đòi nộp, số một lần rèn
-//    cần nhiều nhất của công thức nào dùng nó). Vật liệu KHÔNG thuộc công thức nào (trứng linh thú, hạt giống...: hệ thống khác dùng) và
+//  - nguyên liệu (`material`) CÓ công thức rèn dùng nó: phần VƯỢT mức cần giữ = số các nhiệm vụ đang làm còn đòi nộp CỘNG số một lần rèn
+//    cần nhiều nhất của công thức nào dùng nó (nộp nhiệm vụ tiêu thật vật phẩm, nên trả xong vẫn còn đủ một lần rèn). Vật liệu KHÔNG thuộc công thức nào (trứng linh thú, hạt giống...: hệ thống khác dùng) và
 //    đan dược, kinh quyển không bao giờ được chọn sẵn, vì đoán "dư" ở đó dễ bán nhầm đồ còn cần;
 //  - trang bị (`equip`): món KÉM HƠN hoặc KHÔNG KHÁC món đang mặc ở cùng ô (`compareGear`: `worse` / `same`); ô trống, món hơn, vừa hơn vừa
 //    kém, hoặc chưa đủ cảnh giới để mặc thì GIỮ.
@@ -102,7 +102,8 @@ export function surplusRows(ctx: SurplusCtx): SurplusRow[] {
     const def = ITEM_BY_ID[id];
     const unit = sellPrice(id);
     const have = slots.reduce((n, i) => n + ctx.inv[i]!.qty, 0);
-    const keep = Math.max(questKeep(id, ctx.active), ctx.recipeKeep(id));
+    // CỘNG, không lấy số lớn hơn: nộp nhiệm vụ (`npc.ts`) tiêu thật vật phẩm bước `collect`, còn một lần rèn vẫn cần đủ sau đó (A review #4030)
+    const keep = questKeep(id, ctx.active) + ctx.recipeKeep(id);
     let extra = have - keep;
     // lấy từ ô CUỐI trước: các ô đầu giữ nguyên chỗ quen thuộc của người chơi
     for (let k = slots.length - 1; k >= 0 && extra > 0; k--) {

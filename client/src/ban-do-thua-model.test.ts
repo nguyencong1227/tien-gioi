@@ -95,12 +95,29 @@ describe("nguyên liệu dư", () => {
     expect(SURPLUS_MAX_RARITY).toBe(1);
   });
 
-  it("nhiệm vụ đang làm đòi nộp: mức giữ lấy số lớn hơn giữa nhiệm vụ và công thức; id nhiệm vụ lạ bị bỏ", () => {
+  it("nhiệm vụ đang làm đòi nộp: số nhiệm vụ đòi; id nhiệm vụ lạ bị bỏ", () => {
     const active: QuestProgress[] = [{ id: "tru_tho", step: 0, count: 0 }];
     expect(questKeep("long_tho", active)).toBe(3);
     expect(questKeep("nanh_soi", active)).toBe(0);
     expect(questKeep("long_tho", [{ id: "constructor", step: 0, count: 0 }])).toBe(0);
     expect(questKeep("long_tho", [])).toBe(0);
+  });
+
+  it("mức giữ là nhiệm vụ CỘNG một lần rèn (nộp nhiệm vụ tiêu thật vật phẩm, trả xong vẫn còn đủ một lần rèn), không phải số lớn hơn", () => {
+    const active: QuestProgress[] = [{ id: "tru_tho", step: 0, count: 0 }];
+    const need = questKeep("long_tho", active);
+    const forge = recipeKeep("long_tho");
+    expect(need).toBeGreaterThan(0);
+    expect(forge).toBeGreaterThan(0);
+    const keep = need + forge; // 3 + 12
+    // đúng mức giữ: không dư (nếu lấy max thì đã bán 3 cái)
+    expect(surplusRows(ctx({ inv: bag({ 3: ["long_tho", keep] }), active }))).toEqual([]);
+    // vượt mức giữ 5 cái: chỉ bán 5, ghi rõ mức giữ đã cộng
+    const rows = surplusRows(ctx({ inv: bag({ 3: ["long_tho", keep + 5] }), active }));
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ slot: 3, qty: 5, whyText: `Giữ ${keep}, dư 5` });
+    // không có nhiệm vụ: quay về chỉ một lần rèn
+    expect(surplusRows(ctx({ inv: bag({ 3: ["long_tho", keep] }) }))).toHaveLength(1);
   });
 });
 
