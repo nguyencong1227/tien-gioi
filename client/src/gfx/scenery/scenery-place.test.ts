@@ -435,6 +435,15 @@ describe("`growsOk`: ánh xạ cột `Mọc ở` sang ô logic", () => {
     expect(growsOk(m, z, 5, 0, ["co", "trong_tran"])).toBe(false); // nêu loại ô thì loại ô thắng: đá lát không phải cỏ
     expect(ok(5, ["moi_noi"])).toBe(false); // trong trấn mà không có `trong_tran`
   });
+  it("`xa_nuoc` VÀ với mọi nhóm (không phải HOẶC): kề nước thì loại, xa nước vẫn phải hợp loại ô", () => {
+    expect(ok(4, ["cat"])).toBe(true); // cát (4) kề nước (3)
+    expect(ok(4, ["cat", "xa_nuoc"])).toBe(false);
+    expect(ok(4, ["moi_noi", "xa_nuoc"])).toBe(false);
+    expect(ok(2, ["dat", "bo_duong", "xa_nuoc"])).toBe(false);
+    expect(ok(0, ["co", "xa_nuoc"])).toBe(true);
+    expect(ok(0, ["cat", "xa_nuoc"])).toBe(false); // xa nước không thay được loại ô
+    expect(ok(1, ["co_cao", "bo_duong", "xa_nuoc"])).toBe(true); // kề đường, cách nước hai ô
+  });
   it("chế độ vật CHẶN (`blocker`): nhóm loại ô bị bỏ qua (ô đã là cây / đá), nhóm kề ô và vị trí áp như thường", () => {
     // hàng 1: ".T~..R.." ; cây ở cột 1 kề nước (cột 2); đá ở cột 5 xa nước
     const mm = mkMap([".T~..R..", "........"]);
@@ -552,6 +561,30 @@ describe("lượt vật chặn tôn trọng `Mọc ở` (nhóm kề ô / vị tr
       );
     });
     expect(any).toBe(true);
+  });
+
+  it("`xa_nuoc` là điều kiện cấm: mọi ô chân cách nước, kể cả khuôn 2x2 và khi có thêm giá trị kề ô khác", () => {
+    const dry = withKinds("synthetic", (ks) => [
+      ...ks.map((k) =>
+        String(k.id).includes(".cay.") && !String(k.id).endsWith("lieu_nuoc")
+          ? { ...k, grows: [...(k.grows as string[]), "xa_nuoc"] }
+          : k,
+      ),
+    ]);
+    let big = 0;
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const m = forest();
+      const m2 = { ...m, def: { ...m.def, seed } } as SceneryMap;
+      const set = place(m2, "ultra", dry);
+      for (const p of [...set.objects, ...set.floor]) {
+        if (!p.kind.grows.includes("xa_nuoc")) continue;
+        if (p.kind.w > 1) big++;
+        for (const [x, y] of cellsOf(p))
+          expect(nearWater(m2, x, y), `seed ${seed}: ${p.kind.id} ô (${x},${y})`).toBe(false);
+      }
+      expect(sceneryViolations(m2, set, dry, "ultra", [])).toEqual([]);
+    }
+    expect(big).toBeGreaterThan(0);
   });
 
   it("lọc theo `Mọc ở` không đổi vị trí khuôn chặn giữa các bậc (V8)", () => {

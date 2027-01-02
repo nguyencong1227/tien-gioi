@@ -10444,6 +10444,18 @@
         }
       ]
     },
+    "KC-69": {
+      "doi_tuong": "Mê Hạt Hoang: cảnh trong game và mốc đá xếp",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "trạm lều buôn, thành vùi cát, ổ Hạt tím, rừng trụ đá, ốc đảo, gò tổ ong",
+          "anh": "KC-69/U.webp",
+          "chu_thich": "chụp trong game; bản đồ còn đóng, chưa có quái và NPC. Hàng dưới phóng to phần mới so với KC-49: bốn dáng đá tổ ong dùng để rải, mốc đá xếp ven đường",
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {
@@ -36400,6 +36412,15 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ mới, dáng riêng",
+          "anh": "VP-084/U.png",
+          "chu_thich": "24x24: hài thấp cổ da hổ vằn, cổ lông trắng, mũi là bàn chân cọp ba vuốt",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -36426,6 +36447,15 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ mới, dáng riêng",
+          "anh": "VP-086/U.png",
+          "chu_thich": "24x24: trăng khuyết ngọc ngà, con thỏ bé ngồi trên sừng dưới",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -36439,6 +36469,15 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ mới, dáng riêng",
+          "anh": "VP-087/U.png",
+          "chu_thich": "24x24: hài ống cao vảy mãng, mũi là đầu mãng mắt vàng thè lưỡi",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -36452,6 +36491,15 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ mới, dáng riêng",
+          "anh": "VP-088/U.png",
+          "chu_thich": "24x24: bài ngọc xanh, con mãng đắp nổi bò ngoằn ngoèo ra khỏi mép",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -36517,6 +36565,15 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ mới, dáng riêng",
+          "anh": "VP-093/U.png",
+          "chu_thich": "24x24: ấn vuông băng xanh, núm là cụm tinh thể băng, mặt khắc hoa tuyết",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -36530,6 +36587,15 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ mới, dáng riêng",
+          "anh": "VP-094/U.png",
+          "chu_thich": "24x24: châu tím có xoáy sáng đang hút linh khí, đế vuốt đồng",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -36556,6 +36622,15 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ mới, dáng riêng",
+          "anh": "VP-096/U.png",
+          "chu_thich": "24x24: ấn hình khiên mai rùa viền đồng",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -36608,6 +36683,15 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ mới, dáng riêng",
+          "anh": "VP-100/U.png",
+          "chu_thich": "24x24: bông tuyết sáu nhánh bằng ngọc trong, lõi sương",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -36621,6 +36705,15 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ mới, dáng riêng",
+          "anh": "VP-101/U.png",
+          "chu_thich": "24x24: hài vải mềm cổ chéo đứng trên một cụm mây",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -36647,6 +36740,15 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ mới, dáng riêng",
+          "anh": "VP-103/U.png",
+          "chu_thich": "24x24: ấn vuông đá đỏ, núm là ngọn lửa đang cháy, mặt khắc lửa",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -36660,6 +36762,15 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ mới, dáng riêng",
+          "anh": "VP-104/U.png",
+          "chu_thich": "24x24: châu xanh sẫm nước cuộn, giữ trong vuốt giao bằng vàng",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -36699,6 +36810,15 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ mới, dáng riêng",
+          "anh": "VP-107/U.png",
+          "chu_thich": "24x24: hài vảy giao, gót dựng ba vây, mũi cong vểnh",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -36725,6 +36845,15 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ mới, dáng riêng",
+          "anh": "VP-109/U.png",
+          "chu_thich": "24x24: ngôi sao đặc tám cánh xanh chàm mài giác, lõi trắng",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -36764,6 +36893,15 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ mới, dáng riêng",
+          "anh": "VP-112/U.png",
+          "chu_thich": "24x24: ba luồng gió ngọc bích cuộn quanh tâm vàng, xoè thành lông vũ",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -36790,6 +36928,15 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ mới, dáng riêng",
+          "anh": "VP-114/U.png",
+          "chu_thich": "24x24: ủng tuyết to bản, cổ lông dày, dây quấn chéo, đế móc băng",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -36803,6 +36950,15 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ mới, dáng riêng",
+          "anh": "VP-115/U.png",
+          "chu_thich": "24x24: chuông đồng có quai và hai hàng núm, hai bên vọng làn âm",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -38120,6 +38276,15 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ mới, dáng riêng",
+          "anh": "VP-202/U.png",
+          "chu_thich": "24x24: hài thon đỏ thêu chỉ vàng, sau gót kéo hai tàn ảnh",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -38139,6 +38304,15 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ mới, dáng riêng",
+          "anh": "VP-203/U.png",
+          "chu_thich": "24x24: tinh thể máu mài giác đai vàng, sợi tơ cuộn bên trong, một giọt đang rơi",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -38215,6 +38389,15 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ mới, dáng riêng",
+          "anh": "VP-207/U.png",
+          "chu_thich": "24x24: hài bện gân giao, mũi cuộn như ngọn sóng, dưới đế nước toé",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -38234,6 +38417,15 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ mới, dáng riêng",
+          "anh": "VP-208/U.png",
+          "chu_thich": "24x24: vảy giao lục giác viền bạc, trong lòng sông đêm ba lớp sóng dưới trăng",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -38310,6 +38502,15 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ mới, dáng riêng",
+          "anh": "VP-212/U.png",
+          "chu_thich": "24x24: hài da cát, mũi vểnh thành đuôi bọ cạp ngòi tím, gót mọc gai",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -38329,6 +38530,15 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ mới, dáng riêng",
+          "anh": "VP-213/U.png",
+          "chu_thich": "24x24: đồng hồ cát khung vàng, cát tím đang chảy",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -38405,6 +38615,15 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ mới, dáng riêng",
+          "anh": "VP-217/U.png",
+          "chu_thich": "24x24: giày trận thép xếp lớp, ốp ống chân nhọn, treo lệnh bài, đế đinh",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -38424,6 +38643,15 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ mới, dáng riêng",
+          "anh": "VP-218/U.png",
+          "chu_thich": "24x24: lệnh bài ngọc hình khiên viền thép, giữa khảm lõi khôi lỗi sáng",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -38500,6 +38728,15 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ mới, dáng riêng",
+          "anh": "VP-222/U.png",
+          "chu_thich": "24x24: hài ngà quấn xích vàng, gót mọc cánh, vòng hào quang, đứng trên bậc đá",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -38519,6 +38756,15 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2026-12-05"
+        },
+        {
+          "chu": "U",
+          "ten": "vẽ mới, dáng riêng",
+          "anh": "VP-223/U.png",
+          "chu_thich": "24x24: cổng trời mái vàng bằng ngọc băng, cửa hé một khe sáng",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -40051,6 +40297,120 @@
           "co_goc": [24, 24],
           "so_khung": 1,
           "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "VP-308": {
+      "doi_tuong": "Phong Lâm Quyết",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-308/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-308/T.png",
+          "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-309": {
+      "doi_tuong": "Hàn Tiêm Kinh",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-309/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-309/T.png",
+          "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-310": {
+      "doi_tuong": "Băng Tiễn Quyết",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-310/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-310/T.png",
+          "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-311": {
+      "doi_tuong": "Cuồng Phong Quyết",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-311/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-311/T.png",
+          "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-312": {
+      "doi_tuong": "Hàn Thi Chưởng",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-312/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-312/T.png",
+          "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
+        }
+      ]
+    },
+    "VP-313": {
+      "doi_tuong": "Phong Huyền Kinh",
+      "nhom": "VP",
+      "hien_tai": {
+        "anh": "VP-313/hien-tai.png",
+        "chu_thich": "hiện tại (hình đang dùng trong game)"
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "VP-313/T.png",
+          "chu_thich": "kinh quyển 24x24: GIỮ bìa màu hệ + dấu riêng của hình đang dùng, thêm khối (mép trên-trái sáng, dưới-phải tối), gáy khâu chỉ (đường chỉ dọc + bốn mũi chỉ), ruột giấy ló dưới đáy; viền tối 1 px",
+          "co_goc": [24, 24],
+          "so_khung": 1,
+          "ngay": "2026-12-05"
         }
       ]
     },
