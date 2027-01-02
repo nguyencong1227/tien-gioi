@@ -12,6 +12,7 @@ import { sigilRows } from "./book-marks.mjs";
 import { NPC_CHO_DUYET } from "./npc-tu-lam/an-gia.mjs";
 import { DONG_PHU_NGAY, NPC_DONG_PHU } from "./npc-tu-lam/dong-phu.mjs";
 import { HAN_GIAO_NGAY, NPC_HAN_GIAO } from "./npc-tu-lam/han-giao.mjs";
+import { NPC_SU_GIA, SU_GIA_NGAY } from "./npc-tu-lam/su-gia.mjs";
 import {
   VAT_PHAM_HAN_GIAO,
   veVatPhamHanGiao,
@@ -25,6 +26,7 @@ import {
   NPC_DONG_TAC_CHO_DUYET,
   NPC_DONG_TAC_DONG_PHU,
   NPC_DONG_TAC_HAN_GIAO,
+  NPC_DONG_TAC_SU_GIA,
   NPC_DT_NGAY,
   theNpcDongTac,
   THO_MS,
@@ -5423,7 +5425,8 @@ function drawNpcSpriteTuLam(id, P = {}) {
     NPC_NGOAI_TRANG[id] ??
     NPC_CHO_DUYET[id] ??
     NPC_HAN_GIAO[id] ??
-    NPC_DONG_PHU[id];
+    NPC_DONG_PHU[id] ??
+    NPC_SU_GIA[id];
   if (!cfg) throw new Error(`drawNpcSpriteTuLam: chưa có bản tự làm cho '${id}'`);
   if (cfg.vat) return drawCaoThiTuLam();
   const mat = new Surface(...(P.co ?? [36, 42]));
@@ -14586,13 +14589,14 @@ if (tuLam >= 0) {
       ],
     };
   }
-  // NPC MỚI chờ duyệt (#2902): mỗi người hai thẻ, hình một khung (cạnh hình đang dùng trong game) + nhiều khung (cạnh hình một khung)
+  // NPC MỚI chờ duyệt (#2902; ba sứ giả #3853): mỗi người hai thẻ, hình một khung (cạnh hình đang dùng trong game) + nhiều khung (cạnh hình một khung)
   for (const { id, v, dai, w, h, so } of theNpcDongTac(
     drawNpcSpriteTuLam,
     (rong, cao) => new Surface(rong, cao),
-    NPC_DONG_TAC_CHO_DUYET,
+    { ...NPC_DONG_TAC_CHO_DUYET, ...NPC_DONG_TAC_SU_GIA },
   )) {
-    const c = NPC_CHO_DUYET[id];
+    const c = NPC_CHO_DUYET[id] ?? NPC_SU_GIA[id];
+    const ngay = NPC_SU_GIA[id] ? SU_GIA_NGAY : NPC_DT_NGAY;
     const tinh = drawNpcSpriteTuLam(id);
     const cu = hinhNpcDangDung(c.muon ?? id);
     const ghi = (ma, ten, s) => {
@@ -14625,7 +14629,7 @@ if (tuLam >= 0) {
           chu_thich: c.chu_thich,
           co_goc: [tinh.w, tinh.h],
           so_khung: 1,
-          ngay: NPC_DT_NGAY,
+          ngay,
         },
       ],
     };
@@ -14645,7 +14649,7 @@ if (tuLam >= 0) {
             { ten: "Đứng thở", khung: so / 2, ms: THO_MS, lap: true },
             { ten: v.nghe.ten, khung: so / 2, ms: v.nghe.ms, lap: true },
           ],
-          ngay: NPC_DT_NGAY,
+          ngay,
         },
       ],
     };
@@ -15252,6 +15256,7 @@ if (xemThu >= 0) {
     ...Object.keys(NPC_CHO_DUYET),
     ...Object.keys(NPC_HAN_GIAO),
     ...Object.keys(NPC_DONG_PHU),
+    ...Object.keys(NPC_SU_GIA),
   ])
     fs.writeFileSync(path.join(dir, `npc-moi-${id}.png`), drawNpcSpriteTuLam(id).toPNG());
   // Hạt tộc tự làm chờ duyệt: khung thô 1x (`cu` = đang dùng trong gói, `moi` = tự làm), hai nhịp: `client/src/hat-toc-tu-lam.test.ts` giải mã

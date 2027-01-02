@@ -141,6 +141,12 @@ const HAN_GIAO_CASES = [
 ] as const;
 /** NPC-72 (#3496, người giữ sổ động phủ): CHỜ DUYỆT, chưa vào game; cấu hình ở `npc-tu-lam/dong-phu.mjs`. */
 const DONG_PHU_CASES = [["dong_phu_quan_su", "NPC-72"]] as const;
+/** NPC-74..76 (#3853): đã có trong game nhưng đang mượn khung người khác, chờ duyệt: `npc-tu-lam/su-gia.mjs`. */
+const SU_GIA_CASES = [
+  ["hue_nghiem", "NPC-74", "quan_uy_vong_quan"],
+  ["to_kiem_thanh", "NPC-75", "kiem_nhan_gia"],
+  ["yen_bac_quy", "NPC-76", "kiem_nhan_gia"],
+] as const;
 /** Người chờ duyệt chưa có trong game: thẻ một khung không có hình hiện tại. */
 const CHUA_VAO_GAME = [...HAN_GIAO_CASES, ...DONG_PHU_CASES];
 /** NPC-21..28: cấu hình ở `npc-tu-lam/uy-van.mjs`. */
@@ -1025,14 +1031,27 @@ describe("NPC ngoại trang tự làm (NPC_NGOAI_TRANG): thẻ ở trang duyệt
 // NPC nhiều khung CHỜ DUYỆT (#2864): thẻ `NPC-xx-DT` = dải 8 khung đứng thở + 8 khung theo nghề, khung gốc là hình đã duyệt.
 type DongTacNpc = Record<string, { ma: string; goc?: number[] }>;
 const DONG_TAC_URL = new URL("../scripts/npc-tu-lam/dong-tac-npc.mjs", import.meta.url).href;
-const { NPC_DONG_TAC, NPC_DONG_TAC_CHO_DUYET, NPC_DONG_TAC_HAN_GIAO, NPC_DONG_TAC_DONG_PHU } =
-  (await import(DONG_TAC_URL)) as Record<
-    "NPC_DONG_TAC" | "NPC_DONG_TAC_CHO_DUYET" | "NPC_DONG_TAC_HAN_GIAO" | "NPC_DONG_TAC_DONG_PHU",
-    DongTacNpc
-  >;
+const {
+  NPC_DONG_TAC,
+  NPC_DONG_TAC_CHO_DUYET,
+  NPC_DONG_TAC_HAN_GIAO,
+  NPC_DONG_TAC_DONG_PHU,
+  NPC_DONG_TAC_SU_GIA,
+} = (await import(DONG_TAC_URL)) as Record<
+  | "NPC_DONG_TAC"
+  | "NPC_DONG_TAC_CHO_DUYET"
+  | "NPC_DONG_TAC_HAN_GIAO"
+  | "NPC_DONG_TAC_DONG_PHU"
+  | "NPC_DONG_TAC_SU_GIA",
+  DongTacNpc
+>;
 const DONG_PHU_URL = new URL("../scripts/npc-tu-lam/dong-phu.mjs", import.meta.url).href;
 const { NPC_DONG_PHU } = (await import(DONG_PHU_URL)) as {
   NPC_DONG_PHU: Record<string, { ma: string }>;
+};
+const SU_GIA_URL = new URL("../scripts/npc-tu-lam/su-gia.mjs", import.meta.url).href;
+const { NPC_SU_GIA } = (await import(SU_GIA_URL)) as {
+  NPC_SU_GIA: Record<string, { ma: string; muon: string }>;
 };
 const HAN_GIAO_URL = new URL("../scripts/npc-tu-lam/han-giao.mjs", import.meta.url).href;
 const { NPC_HAN_GIAO } = (await import(HAN_GIAO_URL)) as {
@@ -1048,7 +1067,8 @@ describe("NPC nhiều khung (#2864)", () => {
   const MA_CHO = Object.entries(NPC_DONG_TAC_CHO_DUYET);
   const MA_DONG_PHU = Object.entries(NPC_DONG_TAC_DONG_PHU);
   const MA_HAN_GIAO = Object.entries(NPC_DONG_TAC_HAN_GIAO);
-  const MA_HET = [...MA, ...MA_CHO, ...MA_HAN_GIAO, ...MA_DONG_PHU];
+  const MA_SU_GIA = Object.entries(NPC_DONG_TAC_SU_GIA);
+  const MA_HET = [...MA, ...MA_CHO, ...MA_HAN_GIAO, ...MA_DONG_PHU, ...MA_SU_GIA];
   const manifest = () =>
     JSON.parse(fs.readFileSync(path.join(outDir, "manifest.json"), "utf-8")).ma as Record<
       string,
@@ -1301,7 +1321,11 @@ describe("NPC nhiều khung (#2864)", () => {
     },
   );
 
-  it.each([...CHO_DUYET_CASES, ...CHUA_VAO_GAME])(
+  it.each([
+    ...CHO_DUYET_CASES,
+    ...CHUA_VAO_GAME,
+    ...SU_GIA_CASES.map(([id, ma]) => [id, ma] as const),
+  ])(
     "%s: 36x42, đường chân ngang NPC-01, không chạm mép, viền mực, dáng khác mọi NPC khác",
     (id) => {
       const p = moi(id);
@@ -1312,7 +1336,13 @@ describe("NPC nhiều khung (#2864)", () => {
       expect(count(p, OUT)).toBeGreaterThan(100);
       expect(tones(p)).toBeGreaterThanOrEqual(20);
       const a = maskOf(p);
-      for (const [o] of [...CASES, ...NGOAI_TRANG_CASES, ...CHO_DUYET_CASES, ...CHUA_VAO_GAME]) {
+      for (const [o] of [
+        ...CASES,
+        ...NGOAI_TRANG_CASES,
+        ...CHO_DUYET_CASES,
+        ...CHUA_VAO_GAME,
+        ...SU_GIA_CASES,
+      ]) {
         if (o === id) continue;
         const b = maskOf(moi(o));
         let d = 0;
@@ -1841,6 +1871,66 @@ describe("NPC nhiều khung (#2864)", () => {
     const dao = (f: number) => vung("NPC-67-DT", NGHE0 + f, [0xe4ecf2], 23).y0;
     for (const f of [3, 6]) expect(dao(f), `miết ${f}`).toBeGreaterThan(dao(f - 1) + 3);
     expect(dao(4)).toBeLessThan(dao(3) - 4);
+  });
+
+  // ---------- ba sứ giả tông môn (#3853), chờ duyệt ----------
+  it("ba sứ giả: các bảng khớp danh sách ở đây, KHÔNG lẫn vào bảng dựng atlas; game vẫn dùng khung mượn", () => {
+    expect(Object.entries(NPC_SU_GIA).map(([id, c]) => [id, c.ma, c.muon])).toEqual(
+      SU_GIA_CASES.map((c) => [...c]),
+    );
+    expect(MA_SU_GIA.map(([id, v]) => [id, v.ma])).toEqual(
+      SU_GIA_CASES.map(([id, ma]) => [id, `${ma}-DT`]),
+    );
+    for (const [id, , muon] of SU_GIA_CASES) {
+      expect(NPC_CHO_DUYET, id).not.toHaveProperty(id);
+      expect(NPC_DONG_TAC_CHO_DUYET, id).not.toHaveProperty(id);
+      expect(shaHien(khungAtlas(id)), id).toBe(shaHien(khungAtlas(muon)));
+      expect(shaHien(khungAtlas(id)), id).not.toBe(shaHien(moi(id)));
+    }
+  });
+
+  it.each(SU_GIA_CASES)("%s: hai thẻ khai đủ và khớp bản sinh trong repo", (id, ma) => {
+    const repo = JSON.parse(fs.readFileSync(path.join(REPO_TU_LAM, "manifest.json"), "utf-8")).ma;
+    const tinh = manifest()[ma];
+    expect(tinh.hien_tai.chu_thich).toContain("mượn");
+    expect(tinh.phuong_an[0].chu_thich.length).toBeLessThanOrEqual(200);
+    expect(sha(decode(fs.readFileSync(path.join(outDir, ma, "T.png"))))).toBe(sha(moi(id)));
+    for (const m of [ma, `${ma}-DT`]) {
+      expect(repo[m], m).toEqual(manifest()[m]);
+      for (const f of ["T.png", "hien-tai.png"])
+        expect(
+          fs
+            .readFileSync(path.join(REPO_TU_LAM, m, f))
+            .equals(fs.readFileSync(path.join(outDir, m, f))),
+          `${m}/${f}`,
+        ).toBe(true);
+    }
+  });
+
+  it("NPC-74 dộng trượng: đầu trượng nhấc lên rồi giáng xuống, chạm đất mới bật cánh sen và sen lan xa dần", () => {
+    // chóp trượng: hàng vàng cao nhất ở cột trượng (x = 28 của khung gốc, ô lệch 10)
+    const chop = (f: number) => vung("NPC-74-DT", NGHE0 + f, [0xe0b040], 38).y0;
+    expect(chop(3)).toBeLessThan(chop(0) - 5);
+    expect(chop(4)).toBe(chop(0));
+    const xa = (f: number) => vung("NPC-74-DT", NGHE0 + f, [0xfff0a8], 42).x1;
+    for (const f of [5, 6]) expect(xa(f), `sen ${f}`).toBeGreaterThan(xa(f - 1));
+  });
+
+  it("NPC-75 rạch mây: mây liền một cụm tới lúc kiếm chém, sau đó tách đôi và trôi xa nhau", () => {
+    const rong = (f: number) => {
+      const v = vung("NPC-75-DT", NGHE0 + f, [0xf4faff], 38);
+      return v.x1 - v.x0;
+    };
+    expect(rong(3)).toBe(rong(2));
+    expect(rong(4)).toBeGreaterThan(rong(3));
+    expect(rong(5)).toBeGreaterThan(rong(4));
+  });
+
+  it("NPC-76 phẩy quạt: hạc lửa chỉ bay ra sau cú phẩy, mỗi khung một xa và cuối cùng bay lên", () => {
+    const hac = (f: number) => vung("NPC-76-DT", NGHE0 + f, [0xffc850], 38);
+    for (const f of [0, 1, 2, 3, 7]) expect(hac(f).n, `khung ${f}`).toBe(0);
+    for (const f of [5, 6]) expect(hac(f).x1, `khung ${f}`).toBeGreaterThan(hac(f - 1).x1);
+    expect(hac(6).y0).toBeLessThan(hac(4).y0 - 5);
   });
 
   // ---------- trại Hàn Giao Lĩnh (#3426) và động phủ (#3496), chờ duyệt ----------
