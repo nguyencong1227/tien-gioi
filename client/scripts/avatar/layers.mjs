@@ -293,6 +293,16 @@ function drawArm(L, S, J, side, ramp, grow = 0, bias = 0) {
   L.capsule(A.sh, A.elbow, r + 0.2, r, ramp, part, 0.5 + bias, far);
   L.capsule(A.elbow, A.hand, r, r - 0.2, ramp, part, 0.5 + bias, far);
 }
+/**
+ * Nhìn từ SAU, tay `A` ở phía trước thân thì lưng che kín: món phủ lưng (áo choàng, dải lụa) không khoét chỗ cho tay, kẻo thủng hai lỗ giữa lưng (#3937).
+ * Tay đưa hẳn ra trước (quá 8 điểm) thì luôn khuất; gần thân hơn thì chỉ khuất khi nằm trong bề ngang vai (đứng, đi: tay buông bên hông vẫn lộ).
+ * Chỉ áp cho bộ động tác mới (`J.moi`, `frameLayers` đặt); gói bản 1 giữ nguyên hình cũ.
+ */
+export const taySauLung = (J, A) =>
+  J.moi === true &&
+  J.dir === "up" &&
+  !J.cheo &&
+  (A.hand.d < -8 || (A.hand.d < -4 && Math.abs(A.hand.x - J.shC.x) < 1.05 * J.G.shHW));
 export function drawHand(L, S, J, side, ramp, bias = 0) {
   const A = side > 0 ? J.armR : J.armL;
   const far = xa(J, side);

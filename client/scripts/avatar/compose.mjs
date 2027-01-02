@@ -240,6 +240,7 @@ export function phuDinh(mu, T, cat) {
  */
 export function frameLayers(S, look, dir, anim, f, P) {
   const J = skeleton(S, look.gender, dir, anim, f, P);
+  J.moi = P !== undefined; // tư thế đưa vào = bộ động tác bản 2
   const T = headTileSize(S);
   const hx = J.headAnchor.x - T.ox;
   const hy = J.headAnchor.y - T.oy;
