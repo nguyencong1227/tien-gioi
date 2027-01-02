@@ -398,7 +398,7 @@ describe("MonFxStore: nạp theo loài đang có mặt", () => {
     expect(g.store.melee("huyet_anh")).toBeNull();
     g.store.want("huyet_nguyet_lang"); // hệ hoả: hàng thứ ba của tờ táp và tờ gió
     await xong();
-    expect(g.tex.get("mf:vq-09:hoa:thap")).toEqual([14, 15, 19].map((f) => f * 62));
+    expect(g.tex.get("mf:vq-09:hoa:thap")).toEqual([14, 15, 19].map((f) => f * BITE_ART.w));
     expect(g.tex.get("mf:vq-09-gio:hoa")).toEqual([2 * 122]);
     g.st.low = false;
     expect(g.store.melee("ho_van")).toBeNull();
