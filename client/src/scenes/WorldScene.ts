@@ -256,6 +256,7 @@ import {
 import { readHudBoxes } from "../hud-boxes";
 import { dimPanelsOver } from "../hud-mo";
 import { refuseButton } from "../cham-nut";
+import { bindHoldSlot, noteSkillUsed, readRecentSkills, recentFirst } from "../giu-o";
 import { clearReach, coveredByHud, NAV_REACH } from "../nhan-nhiem-vu";
 import Phaser from "phaser";
 import type { Room } from "colyseus.js";
@@ -359,6 +360,8 @@ import {
   type WaypointDef,
   type WaypointListMsg,
   THAN_THUC_MSG,
+  slotOpen,
+  skillReqMet,
 } from "@tien-gioi/shared";
 import { preloadAssets, makeTextures, dirFromAngle, TILESET_KEY, ATLAS_KEY } from "../textures";
 import { mapHint } from "../map-hint";
@@ -443,7 +446,15 @@ import {
 import { socialEnabled } from "../social-tabs";
 import { RecoveryHint } from "../recovery-hint";
 import { StatusTracker } from "../status-track";
-import { BAR_SLOTS, SkillTracker, aimMode, blockedToast, slotView } from "../skill-bar";
+import {
+  BAR_SLOTS,
+  SkillTracker,
+  aimMode,
+  blockedToast,
+  elementColor,
+  slotView,
+} from "../skill-bar";
+import { skillIconSvg } from "../skill-icon";
 import { SkillBarDom } from "../skill-bar-dom";
 import { StatusBadgesDom, badgeViews } from "../status-badges";
 import { craftBuffNames, travelConfirmText, useSuccessText } from "../craft-buff";
@@ -1477,6 +1488,7 @@ export class WorldScene extends Phaser.Scene {
       onSkillSlot: (slot, skillId) =>
         !this.isReconnecting && this.room.send(SKILL_MSG.slot, slotMessage(slot, skillId)),
       onSkillsOpen: () => this.refreshSkillsPanel(),
+      isFighting: () => this.isFighting(),
       onDialogAction: (action) => {
         if (this.isReconnecting) return;
         if (action.kind === "accept") {
@@ -3427,6 +3439,7 @@ export class WorldScene extends Phaser.Scene {
     bind("sk-med", () => this.toggleMeditate());
     bind("sk-fly", () => this.toggleFly());
     bind("sk-break", () => this.requestBreakthrough(document.getElementById("sk-break")));
+    for (const n of BAR_SLOTS) this.setupSlotHold(n);
     for (const n of [2, 3, 4, 5] as const)
       bind(`sk-slot${n}`, () => this.runAction(`skill.slot${n}`));
 
@@ -4839,6 +4852,49 @@ export class WorldScene extends Phaser.Scene {
     this.facing = angle;
     const msg: CastMsg = { slot, angle };
     this.room.send(SKILL_MSG.cast, msg);
+    noteSkillUsed(v.def.id);
+  }
+
+  /** Đang đánh: vừa ra đòn / trúng đòn, hoặc đang khoá mục tiêu. */
+  private isFighting(): boolean {
+    return this.isInCombat() || this.lockedTargetId !== null;
+  }
+
+  /** Chạm ô chiêu = tung; giữ = đổi sang chiêu đã học chưa gắn, dùng gần nhất trước (#3884). Máy chủ quyết việc gắn như ở bảng Công pháp. */
+  private setupSlotHold(slot: SkillSlot) {
+    bindHoldSlot(document.getElementById(`sk-slot${slot}`)!, {
+      fire: () => this.runAction(`skill.slot${slot}`),
+      fireOnPress: () => this.isFighting(),
+      choices: () => {
+        const me = this.me();
+        if (!me || !slotOpen(slot, me.realm)) return [];
+        const worn = this.skills.equipped();
+        const defs = this.skills
+          .learnedList()
+          .map((x) => x.def)
+          .filter((d) => !worn.includes(d) && skillReqMet(d, me.realm, me.tier));
+        const ids = recentFirst(
+          readRecentSkills(),
+          defs.map((d) => d.id),
+        );
+        return ids.map((id) => {
+          const d = defs.find((x) => x.id === id)!;
+          return {
+            id,
+            name: d.name,
+            paint: (icon: HTMLElement) => {
+              icon.classList.add("skico");
+              icon.innerHTML = skillIconSvg(d);
+              icon.style.setProperty("--si-c", elementColor(d.element));
+            },
+          };
+        });
+      },
+      pick: (id) => {
+        if (!this.isReconnecting) this.room.send(SKILL_MSG.slot, slotMessage(slot, id));
+      },
+      onEmpty: () => ui.toast({ text: "Chưa có chiêu nào khác để đổi vào ô này.", tone: "info" }),
+    });
   }
 
   private onLimbo(m: LimboMsg) {

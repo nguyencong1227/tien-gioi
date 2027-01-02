@@ -449,6 +449,80 @@ try {
             !pill.gui.includes("useItem"),
           `đan đang hồi: có số giây, rung hai nhịp, không gửi (${JSON.stringify(pill)})`,
         );
+        // Giữ ô để đổi (#3884): giữ thật, trượt tới một ô rồi thả = gửi đổi; thả chỗ khác = huỷ; chạm nhanh = tung như cũ
+        const holdSlot = async (id, where) => {
+          const q = JSON.parse(
+            await js(
+              `(() => { const sc = window.__scene; sc.lastCombatAt = 0; sc.setLockedTarget(null); window.__tin = []; sc.room.__tin ??= sc.room.send; sc.room.send = function (t, m) { window.__tin.push([t, m]); if (t !== 'skillSlot') return sc.room.__tin.call(this, t, m); }; const r = document.getElementById('${id}').getBoundingClientRect(); return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()`,
+            ),
+          );
+          const at = (type, x, y) =>
+            send("Input.dispatchTouchEvent", {
+              type,
+              touchPoints: type === "touchEnd" ? [] : [{ id: 1, x, y }],
+            });
+          await at("touchStart", q[0], q[1]);
+          let box = null;
+          if (where !== "chạm") {
+            await waitUntilTrue(() => js("Boolean(document.getElementById('giu-o'))"), 5000, 40);
+            box = JSON.parse(
+              await js(
+                `(() => { const g = document.getElementById('giu-o'); if (!g) return 'null'; const r = g.getBoundingClientRect(); return JSON.stringify({ r: [r.left, r.top, r.right, r.bottom], o: [...g.children].map((e) => { const c = e.getBoundingClientRect(); return [c.x + c.width / 2, c.y + c.height / 2, e.textContent, e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight || e.querySelector('small').scrollWidth > e.querySelector('small').clientWidth]; }) }); })()`,
+              ),
+            );
+            if (SHOTS) await shot(`${name}-giu-${id}`);
+            const to = where === "chọn" && box ? box.o.at(-1) : [w / 2, 4];
+            await at("touchMove", to[0], to[1]);
+          }
+          await at("touchEnd");
+          await waitUntilTrue(() => js("!document.getElementById('giu-o')"), 5000, 40);
+          const gui = JSON.parse(
+            await js(
+              "JSON.stringify(window.__tin.filter(([t]) => t === 'skillSlot' || t === 'cast' || t === 'useItem'))",
+            ),
+          );
+          return { box, gui };
+        };
+        const inView = (b) => b && b.r[0] >= 0 && b.r[1] >= 0 && b.r[2] <= w && b.r[3] <= h;
+        // sổ thêm bảy chiêu chưa gắn, một chiêu vừa dùng: bảng đủ sáu ô, chiêu vừa dùng đứng đầu
+        await js(`(() => {
+          const sc = window.__scene, slots = [2, 3, 4, 5].map((n) => sc.skills.skillAt(n));
+          const them = ['bang_tien_vu', 'bon_thach_quyen', 'han_quang_tien', 'cuong_phong_vu', 'han_phach_chu', 'bang_hoa_loan', 'chu_canh_dao_hong'];
+          localStorage.setItem('tg_chieu_gan_day', JSON.stringify(['han_quang_tien']));
+          sc.onSkills({ learned: Object.fromEntries([...slots, ...them].map((id) => [id, 1])), slots, cd: [0, 0, 0, 0], cdMax: [0, 0, 0, 0] });
+        })()`);
+        const swap = await holdSlot("sk-slot3", "chọn");
+        check(
+          inView(swap.box) &&
+            swap.gui.length === 1 &&
+            swap.gui[0][0] === "skillSlot" &&
+            swap.gui[0][1].slot === 3,
+          `giữ ô chiêu rồi thả vào một chiêu: đổi, không tung (${JSON.stringify(swap)})`,
+        );
+        const drop = await holdSlot("sk-slot3", "huỷ");
+        await js("window.__mockSkills.emit(); 1");
+        check(drop.box && drop.gui.length === 0, `thả ra ngoài: huỷ (${JSON.stringify(drop.gui)})`);
+        await js(`(() => {
+          localStorage.removeItem('tg_o_dan_1'); localStorage.removeItem('tg_o_dan_2');
+          const s = ['hoi_huyet_dan', 'hoi_linh_dan', 'tu_khi_dan'].map((itemId) => ({ itemId, qty: 3 }));
+          window.__ui.onInv({ slots: [...s, ...Array(21).fill(null)], cd: {} });
+        })()`);
+        const pillOf = () => js("document.getElementById('quick-1').dataset.itemId");
+        const before = await pillOf();
+        const dan = await holdSlot("quick-1", "chọn");
+        const after = await pillOf();
+        check(
+          inView(dan.box) &&
+            dan.gui.length === 0 &&
+            before === "hoi_huyet_dan" &&
+            after === "tu_khi_dan",
+          `giữ ô đan: đổi loại, không dùng (${before} -> ${after}, ${JSON.stringify(dan)})`,
+        );
+        const use = await holdSlot("quick-1", "chạm");
+        check(
+          use.gui.length === 1 && use.gui[0][0] === "useItem",
+          `chạm nhanh ô đan: dùng đúng một lần (${JSON.stringify(use.gui)})`,
+        );
         // đủ tu vi: nút Đột phá lên ngay dưới thanh tu vi; mở menu: hộp nằm trong màn
         const r = JSON.parse(
           await js(`(async () => {
