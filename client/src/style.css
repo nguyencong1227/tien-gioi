@@ -3002,7 +3002,7 @@ html[data-input="touch"] #skill-slots .sk.slot .keycap {
 @keyframes gainSlide {
   0% {
     opacity: 0;
-    transform: translateX(18px);
+    transform: translateX(var(--gain-dx, 18px));
   }
   12%,
   78% {

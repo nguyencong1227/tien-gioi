@@ -65,6 +65,13 @@ const hopNeuThay = (e: HTMLElement | null): Hop | null => {
   return r && r.width > 0 && r.height > 0 ? r : null;
 };
 
+/** Dòng bỏ đi khi hết chỗ: cũ nhất; ở bố cục vòng cung (ít dòng) thì bậc thấp nhất trước, để món hiếm không bị món thường đẩy mất. */
+function dongBo(feed: HTMLElement, theoBac: boolean): HTMLElement {
+  const bac = (e: HTMLElement) => Number(e.dataset.bac) || 0;
+  const ds = [...feed.children] as HTMLElement[];
+  return theoBac ? ds.reduce((a, b) => (bac(b) < bac(a) ? b : a)) : ds[0]!;
+}
+
 /** Đặt chỗ cho `feed` theo màn hiện tại, bỏ bớt dòng cũ. Gọi sau khi thêm một dòng. */
 export function datChoNhanDo(doc: Document, feed: HTMLElement): void {
   const s = feed.style;
@@ -98,5 +105,5 @@ export function datChoNhanDo(doc: Document, feed: HTMLElement): void {
     s.alignItems = "flex-start";
     dong = c.dong;
   }
-  while (feed.children.length > dong) feed.firstElementChild!.remove();
+  while (feed.children.length > dong) dongBo(feed, bang.length > 0).remove();
 }

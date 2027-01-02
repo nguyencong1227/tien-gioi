@@ -427,3 +427,8 @@ html[data-input="touch"] :is(#skill-slots .sk.slot, .qslot) {
   right: 4px;
   font-size: var(--fs-10);
 }
+
+/* thông báo nhận đồ nằm ở mép trái (`nhan-do-cho.ts`) nên trượt vào từ bên trái */
+html.hud-cung .gain-item {
+  --gain-dx: -18px;
+}

@@ -63,21 +63,43 @@ describe("chỗ của thông báo nhận đồ ở bố cục vòng cung (#3919)
     expect(css).toMatch(/--cx: calc\(max\(14px, [^;]*\+ 42px\)/);
   });
 
-  it("ngoài bố cục vòng cung: trả chỗ về style.css, giữ tối đa sáu dòng", () => {
-    const con = Array.from({ length: 8 }, () => ({ remove: () => void con.shift() }));
-    const feed = {
-      style: { left: "6px", top: "182px", maxWidth: "100px" } as Record<string, string>,
-      children: con,
-      get firstElementChild() {
-        return con[0];
+  /** `feed` giả: mỗi dòng mang bậc hiếm, `remove` gỡ chính nó. */
+  function dung(bac: number[], cung: boolean) {
+    const con: { ten: string; dataset: { bac: string }; remove(): void }[] = [];
+    bac.forEach((b, i) => {
+      const e = {
+        ten: `${i}:${b}`,
+        dataset: { bac: `${b}` },
+        remove: () => void con.splice(con.indexOf(e), 1),
+      };
+      con.push(e);
+    });
+    const style: Record<string, string> = { left: "6px", top: "182px", maxWidth: "100px" };
+    const hopCua: Record<string, ReturnType<typeof hop>> = { hud: HUD, "quest-tracker": NHIEM_VU };
+    const doc = {
+      documentElement: {
+        classList: { contains: () => cung },
+        clientWidth: 844,
+        clientHeight: 390,
+      },
+      getElementById: (id: string) => {
+        const h = hopCua[id];
+        if (!h) return null;
+        const r = { ...h, width: h.right - h.left, height: h.bottom - h.top };
+        return { getBoundingClientRect: () => r };
       },
     };
-    const doc = {
-      documentElement: { classList: { contains: () => false } },
-      getElementById: () => null,
-    };
-    datChoNhanDo(doc as unknown as Document, feed as unknown as HTMLElement);
-    expect([feed.style.left, feed.style.top, feed.style.maxWidth]).toEqual(["", "", ""]);
-    expect(con.length).toBe(6);
+    datChoNhanDo(doc as unknown as Document, { style, children: con } as unknown as HTMLElement);
+    return { style, con: con.map((e) => e.ten) };
+  }
+
+  it("hết chỗ thì bỏ bậc thấp nhất trước, cùng bậc thì bỏ dòng cũ", () => {
+    expect(dung([0, 2, 1, 3, 1], true).con).toEqual(["1:2", "3:3", "4:1"]);
+  });
+
+  it("ngoài bố cục vòng cung: trả chỗ về style.css, giữ sáu dòng mới nhất", () => {
+    const r = dung([4, 0, 0, 0, 0, 0, 0, 0], false);
+    expect([r.style.left, r.style.top, r.style.maxWidth]).toEqual(["", "", ""]);
+    expect(r.con).toEqual(["2:0", "3:0", "4:0", "5:0", "6:0", "7:0"]);
   });
 });
