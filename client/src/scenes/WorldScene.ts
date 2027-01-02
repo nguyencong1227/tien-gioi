@@ -6809,7 +6809,7 @@ export class WorldScene extends Phaser.Scene {
         const motionPack = MOTION.packOfKind(m.kind);
         if (motionPack) this.wantMotionPack(motionPack); // loài có gói chuyển động ở bản đồ khác (vd trùm thế giới): xin gói
         this.attachMotion(e, id);
-        if (QUAI_CHIM_NEN.has(m.kind)) e.vien = new VienQuai(this, e.root, e.sprite);
+        if (QUAI_CHIM_NEN.has(m.kind)) e.vien = new VienQuai(this, e.root, e.sprite, m.kind);
         if (def.boss) {
           e.label = this.add
             .text(0, -(e.headR ?? def.radius) - 22, def.name, {

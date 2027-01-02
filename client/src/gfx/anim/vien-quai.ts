@@ -1,7 +1,7 @@
 import type Phaser from "phaser";
 
 /**
- * Viền tối quanh thân cho quái CÙNG MÀU với nền bản đồ của nó (#3919): bốn bản sao tô một màu của chính khung hình đang vẽ, lệch một điểm về bốn phía, nằm dưới sprite.
+ * Viền tối quanh thân cho quái CÙNG MÀU với nền bản đồ của nó (#3919): các bản sao tô một màu của chính khung hình đang vẽ, lệch một điểm về các phía, nằm dưới sprite.
  * Không dùng bộ lọc (`preFX`): bản sao cùng texture với sprite nên vẽ chung một lượt, không thêm lượt vẽ hay khung đệm cho GPU điện thoại.
  */
 export const QUAI_CHIM_NEN: ReadonlySet<string> = new Set([
@@ -10,11 +10,20 @@ export const QUAI_CHIM_NEN: ReadonlySet<string> = new Set([
   "thuy_thi", // Triều Khư: da xanh xám trên nền xanh xám
   "xa_tram", // Ma Xà Hoang: vảy vàng lục trên cỏ vàng lục
   "ho_au", // Liệt Hổ Hoang: lông cam trên cát cam
+  "hao_quang_linh", // Thiên Môn Hạ: vàng nhạt trên nền trắng
+]);
+
+/** Loài có bóng nửa trong suốt VẼ SẴN trong khung hình: bốn bản chồng nhau làm bóng thành mảng đen, nên bỏ bản lệch xuống và tô nhạt hơn. */
+export const CO_BONG_VE_SAN: ReadonlySet<string> = new Set([
+  "thach_quy",
+  "xa_tram",
+  "hao_quang_linh",
 ]);
 
 export const VIEN_MAU = 0x120c08;
 export const VIEN_ALPHA = 0.75;
-/** Độ lệch của bốn bản sao (px thế giới = một điểm ảnh của hình quái). */
+export const VIEN_ALPHA_BONG = 0.5;
+/** Độ lệch của các bản sao (px thế giới = một điểm ảnh của hình quái); bản lệch xuống đứng CUỐI để `CO_BONG_VE_SAN` bỏ được. */
 export const VIEN_LECH: readonly (readonly [number, number])[] = [
   [-1, 0],
   [1, 0],
@@ -30,13 +39,15 @@ export class VienQuai {
     scene: Phaser.Scene,
     root: Phaser.GameObjects.Container,
     private readonly sprite: Phaser.GameObjects.Sprite,
+    kind: string,
   ) {
+    const coBong = CO_BONG_VE_SAN.has(kind);
     const duoi = root.getIndex(sprite);
-    this.ban = VIEN_LECH.map(() =>
+    this.ban = VIEN_LECH.slice(0, coBong ? 3 : 4).map(() =>
       scene.add
         .image(0, 0, sprite.texture.key, sprite.frame.name)
         .setTintFill(VIEN_MAU)
-        .setAlpha(VIEN_ALPHA),
+        .setAlpha(coBong ? VIEN_ALPHA_BONG : VIEN_ALPHA),
     );
     root.addAt(this.ban, duoi);
   }
