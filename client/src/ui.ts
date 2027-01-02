@@ -422,6 +422,8 @@ export interface UiCallbacks {
   onSkillSlot?: (slot: SkillSlot, skillId: string) => void;
   /** Đang đánh (ô đan dùng ngay lúc chạm) hay không (đợi nhấc ngón, để giữ đổi loại đan) */
   isFighting?: () => boolean;
+  /** Đánh hoặc bị đánh trong 8 giây gần nhất (khác `isFighting`: khoá mục tiêu không tính) */
+  inCombat?: () => boolean;
   /** Túi đồ kiểu mới: khoá / mở khoá một LOẠI món (`invLock`); máy chủ trả lại `InvMsg.locked`, client không đoán trước */
   onInvLock?: (itemId: string, locked: boolean) => void;
   /** Bảng Công pháp vừa mở: cảnh dựng mô hình mới từ sổ chiêu hiện tại (`ui.setSkillsModel`) */
@@ -1853,6 +1855,12 @@ const daoTheDeps: DaoTheDeps = {
   thanThuc: () => currentThanThuc,
 };
 const daoTheMoiRunner = createPanelRunner(menuMoiDaoThe, (m) => m.daoTheMoi.init(daoTheDeps));
+const macNhanhRunner = createPanelRunner(menuMoiDaoThe, (m) =>
+  m.macNhanh.init({
+    ...daoTheDeps,
+    busy: () => callbacks?.inCombat?.() || ui.isKeyboardCaptured(),
+  }),
+);
 // Túi đồ kiểu mới (`?menu=moi`): CÙNG chunk `menu-moi-dao-the` (hai bảng dùng chung `equip-better`), chỉ gắn thêm dấu ▲ + lọc + sắp xếp lên lưới ô có sẵn; cờ tắt thì KHÔNG bao giờ nạp
 const tuiDeps: TuiDeps = {
   equip: () => currentEquip,
@@ -4294,6 +4302,7 @@ export const ui = {
         const gDef = ITEM_BY_ID[g.itemId];
         if (gDef?.type === "consumable" && forgeModalOpen)
           crafted = g.itemId.startsWith("phu_") ? "phu_xong" : "dan_xong";
+        if (gDef?.type === "equip") macNhanhRunner.run((x) => x.macNhanh.gained(g.itemId));
         if (gDef?.type === "equip" && forgeModalOpen) {
           forgedEquip = true;
           lastForgedItemId = g.itemId;
