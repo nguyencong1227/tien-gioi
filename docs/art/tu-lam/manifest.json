@@ -10614,6 +10614,22 @@
         }
       ]
     },
+    "KC-72": {
+      "doi_tuong": "Lạc Hà: núi đá",
+      "hien_tai": {
+        "anh": "KC-72/hien-tai.webp",
+        "chu_thich": "đang dùng: đá rời xếp kín khối núi nên trông như lưới. Ba khung đầu là Đồi Đá Vân Mộng, khung cuối là cửa bí cảnh trong trấn"
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "vách đá phủ cỏ",
+          "anh": "KC-72/U.webp",
+          "chu_thich": "chụp trong game, cùng chỗ đứng. Khối đá lớn thành vách đá đỉnh phủ cỏ, chỗ đi được không đổi. Duyệt thì các bản đồ khác có lỗi này làm theo, màu đá riêng từng vùng. Chưa bật cho tới khi duyệt",
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {
