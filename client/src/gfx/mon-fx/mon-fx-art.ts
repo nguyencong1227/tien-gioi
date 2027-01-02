@@ -1,5 +1,5 @@
 /**
- * Hình đòn của quái THƯỜNG (#2942; người dùng duyệt 25/12, mục 106): đạn theo hệ (DQ-01..08) hoặc riêng loài (DQ-09, 10), đòn gần theo họ loài + hệ (VQ-08, 10..20). Phần THUẦN: loài nào dùng tờ nào, khung nào.
+ * Hình đòn của quái THƯỜNG (#2942; người dùng duyệt 25/12, mục 106): đạn riêng theo họ loài (DQ-09, 10, 14..22) hoặc theo hệ (DQ-01..08, cho loài chưa có hình riêng), đòn gần theo họ loài + hệ (VQ-08, 10..20). Phần THUẦN: loài nào dùng tờ nào, khung nào.
  * Tờ đạn theo hệ ở `assets/mon-fx/` là bản sao byte-giống `docs/art/tu-lam/<mã>/T.png` (`npm run cong -w client`; test canh). Trùm, hệ chưa có hình, tờ chưa về: giữ hình vẽ bằng nét cũ.
  * Bộ vẽ lại (mục 139, 144) xuất từ mã vẽ bằng `npm run don-quai -w client`, có bộ khung rút gọn cho bậc Thấp.
  */
@@ -25,7 +25,39 @@ export const BOLT_LOW: BoltLow = { fly: [0, 4], hit: [0, 2, 4, 6] };
 /** Số khung trong tệp tờ đạn theo hệ: 6 khung sau là cảnh vỡ cũ, không nạp. */
 export const BOLT_FILE = 14;
 /** Đạn riêng của loài (mục 139, 144): hai tờ `<sheet>-bay`, `<sheet>-trung`; `low` = các khung giữ lại ở bậc Thấp. */
-export const BOLT_OWN: Readonly<Record<string, { sheet: string; art: BoltArt; low: BoltLow }>> = {
+export interface OwnBolt {
+  sheet: string;
+  art: BoltArt;
+  low: BoltLow;
+  /** Hàng khung theo hệ màu của loài, trên tổng số hàng trong tờ; bỏ trống = tờ một màu */
+  row?: readonly [number, number];
+}
+/** Một pha đã cắt lề: ô rộng, cao, neo ngang, neo dọc, ms mỗi khung. */
+type Pha = readonly [number, number, number, number, number];
+/** Họ đạn #3807: bay 8 khung, trúng 9 khung nằm ở chân người trúng. `kinds` = loài -> hàng khung theo hệ đạn của nó. */
+function hoDan(
+  sheet: string,
+  kinds: Readonly<Record<string, number>>,
+  bay: Pha,
+  trung: Pha,
+  low: readonly number[] = [0, 2, 4, 7],
+): Record<string, OwnBolt> {
+  const pha = ([w, h, ax, ay, ms]: Pha, count: number): BoltPhase => ({ w, h, ax, ay, count, ms });
+  const art = { fly: pha(bay, 8), hit: pha(trung, 9), flat: true, hide: 14 };
+  const rows = Math.max(...Object.values(kinds)) + 1;
+  return Object.fromEntries(
+    Object.entries(kinds).map(([kind, row]) => [
+      kind,
+      {
+        sheet,
+        art,
+        low: { fly: [0, 4], hit: low },
+        ...(rows > 1 && { row: [row, rows] as const }),
+      },
+    ]),
+  );
+}
+export const BOLT_OWN: Readonly<Record<string, OwnBolt>> = {
   // Rắn phun độc: nọc lục, đọng vũng sủi
   thanh_lan_xa: {
     sheet: "dq-09",
@@ -48,6 +80,50 @@ export const BOLT_OWN: Readonly<Record<string, { sheet: string; art: BoltArt; lo
     },
     low: { fly: [0, 4], hit: [0, 2, 5, 6] },
   },
+  // Phun độc: bong bóng nọc
+  ...hoDan("dq-14", { doc_thiem: 0, doc_tuoc: 0 }, [50, 24, 38, 12, 55], [51, 44, 26, 30, 65]),
+  // Phi vũ: chùm lông dao
+  ...hoDan(
+    "dq-15",
+    { phong_nha: 0, liet_khong_ung: 0 },
+    [49, 32, 40, 17, 50],
+    [58, 47, 30, 33, 65],
+  ),
+  // Huyết pháp: bàn tay máu (hỏa, âm)
+  ...hoDan(
+    "dq-16",
+    { huyet_anh: 0, huyet_mi: 1, huyet_sat_chan_truyen: 1 },
+    [53, 26, 44, 13, 55],
+    [52, 46, 26, 32, 65],
+  ),
+  // Sói hú: đầu sói bằng gió (phong, âm)
+  ...hoDan(
+    "dq-17",
+    { hac_phong_lang: 0, tan_anh_lang: 1 },
+    [56, 22, 46, 12, 50],
+    [56, 49, 28, 36, 60],
+  ),
+  // U hồn: lửa ma có mặt (âm, băng)
+  ...hoDan("dq-18", { hai_u_linh: 0, han_son_quy: 1 }, [53, 26, 40, 13, 55], [47, 54, 24, 38, 65]),
+  // Vượn ném linh thạch (mộc, kim, thổ)
+  ...hoDan(
+    "dq-19",
+    { vien_linh: 0, thong_ty_vien: 1, thinh_kinh_bach_vien: 2 },
+    [54, 24, 42, 12, 55],
+    [56, 49, 28, 33, 60],
+  ),
+  // Kiếm khí
+  ...hoDan("dq-20", { kiem_linh: 0 }, [52, 32, 39, 16, 50], [48, 60, 24, 43, 60]),
+  // Nhật luân: bánh xe nắng
+  ...hoDan(
+    "dq-21",
+    { hao_quang_linh: 0 },
+    [55, 28, 41, 14, 55],
+    [46, 55, 23, 40, 60],
+    [0, 1, 4, 7],
+  ),
+  // Hồ băng: hoa tuyết ba đuôi
+  ...hoDan("dq-22", { suong_ho: 0 }, [58, 30, 45, 14, 55], [52, 39, 26, 24, 60]),
 };
 /** Khuôn của một tờ đòn gần: ô `w` x `h`, neo (`ax`, `ay`), `count` khung mỗi hệ, mỗi khung `ms`. */
 export interface MeleeArt {
@@ -78,17 +154,8 @@ const BOLT_SHEET: Readonly<Record<string, string>> = {
   am: "dq-08",
 };
 
-/** Hệ đạn -> loài bắn nó. Ghi tay vì gói client không có `behavior` / `boltElement` (`build/strip-server-fields.ts`); test đối chiếu với luật bắn của máy chủ. */
-export const BOLT_KINDS: Readonly<Record<string, readonly string[]>> = {
-  kim: ["phong_nha", "kiem_linh", "hao_quang_linh", "thong_ty_vien", "liet_khong_ung"],
-  moc: ["vien_linh"],
-  thuy: ["thanh_lan_xa"],
-  hoa: ["huyet_anh", "huyen_ho"],
-  tho: ["thinh_kinh_bach_vien"],
-  phong: ["hac_phong_lang"],
-  bang: ["suong_ho", "han_son_quy"],
-  am: ["doc_thiem", "doc_tuoc", "huyet_mi", "huyet_sat_chan_truyen", "hai_u_linh", "tan_anh_lang"],
-};
+/** Hệ đạn -> loài bắn nó mà CHƯA có hình riêng ở `BOLT_OWN` (hiện không còn loài nào; quái mới chưa vẽ đạn thì thêm vào đây). Ghi tay vì gói client không có `behavior` / `boltElement` (`build/strip-server-fields.ts`); test đối chiếu với luật bắn của máy chủ. */
+export const BOLT_KINDS: Readonly<Record<string, readonly string[]>> = {};
 
 export interface MeleeSheet {
   /** Mỗi hệ một hàng khung trong tệp, theo thứ tự này; rỗng = một hàng dùng cho mọi hệ. */
@@ -272,10 +339,12 @@ function boltSet(
   art: BoltArt,
   low: BoltLow | null,
   flyFile: number,
+  [row, rows]: readonly [number, number] = [0, 1],
 ): BoltSet {
   const { fly, hit } = art;
   const to = (p: BoltPhase, sheet: string, total: number, pick?: readonly number[]): MonFxPart => {
-    const part = { key: `mf:${sheet}`, sheet, w: p.w, h: p.h, from: 0, count: p.count, total };
+    const key = `mf:${sheet}${rows > 1 ? `:${row}` : ""}`;
+    const part = { key, sheet, w: p.w, h: p.h, from: row * p.count, count: p.count, total: total * rows }; // prettier-ignore
     return pick ? { ...part, key: `${part.key}:thap`, count: pick.length, pick } : part;
   };
   return {
@@ -295,8 +364,8 @@ export function elementBolt(element: unknown, low = false): BoltSet | null {
 /** Đạn riêng của loài; `null` = loài dùng đạn theo hệ. */
 export function ownBolt(kind: string | undefined, low = false): BoltSet | null {
   if (kind === undefined || !Object.hasOwn(BOLT_OWN, kind)) return null;
-  const { sheet, art, low: rut } = BOLT_OWN[kind]!;
-  return boltSet([`${sheet}-bay`, `${sheet}-trung`], art, low ? rut : null, art.fly.count);
+  const { sheet, art, low: rut, row } = BOLT_OWN[kind]!;
+  return boltSet([`${sheet}-bay`, `${sheet}-trung`], art, low ? rut : null, art.fly.count, row);
 }
 
 /** Khuôn ở bậc Thấp của các tờ có bản rút gọn. */
