@@ -231,6 +231,7 @@ describe("nền tự nhiên vẽ ở luồng nền", () => {
     walk("./ground-worker");
     expect([...seen].sort()).toEqual([
       "./ground-chunk",
+      "./ground-mirror",
       "./ground-paint",
       "./ground-tile",
       "./ground-waves",
