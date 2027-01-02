@@ -181,6 +181,16 @@ describe("fallbackSelection: ô đang chọn bị bộ lọc ẩn", () => {
     expect(fallbackSelection(tuiView(i, "equip", "rarity", none), i, 1)).toBe(2); // ô trống đang chọn cũng bị ẩn
   });
 
+  it("thứ tự XEM quyết định, không phải số ô: phẩm cao ở ô sau vẫn được chọn trước khi sắp xếp theo phẩm", () => {
+    const a = item("t_a", "consumable");
+    const b = item("t_b", "equip", 0, { slot: "robe", stats: { hp: 5 } });
+    const c = item("t_c", "equip", 3, { slot: "boots", stats: { speed: 1 } });
+    const i = bag(a, null, b, c);
+    expect(tuiView(i, "equip", "rarity", none).order.slice(0, 2)).toEqual([3, 2]);
+    expect(fallbackSelection(tuiView(i, "equip", "rarity", none), i, 0)).toBe(3);
+    expect(fallbackSelection(tuiView(i, "equip", "slot", none), i, 0)).toBe(2);
+  });
+
   it("không còn ô nào hiện có món: null (không có chỗ để chuyển tới)", () => {
     const i = bag(null, null);
     expect(fallbackSelection(tuiView(i, "equip", "slot", none), i, 0)).toBeNull();
