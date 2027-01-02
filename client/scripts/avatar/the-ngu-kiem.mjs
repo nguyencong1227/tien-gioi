@@ -7,7 +7,8 @@ import { fileURLToPath, URL } from "node:url";
 import { composeFrame, LOOKS, rampOf } from "./compose.mjs";
 import { laCheo, TAM_HUONG } from "./goc-cheo.mjs";
 import { MARKER, RAMP } from "./layers.mjs";
-import { CAO_BAY, choKiem, NGU_KIEM, O_KIEM, phiKiem, tuTheNguKiem } from "./ngu-kiem.mjs";
+import { CAO_BAY, choKiem, NGU_KIEM, O_KIEM, tuTheNguKiem } from "./ngu-kiem.mjs";
+import { kiemVien, truocMat, vetKhi } from "./phi-kiem.mjs";
 import { pose, SIZES } from "./rig.mjs";
 import { Surface } from "./surface.mjs";
 
@@ -15,7 +16,6 @@ const S = SIZES.S;
 const NEN = 0x6f8f5a;
 const BONG = 0x55703f;
 const BONG_XA = 0x607c49; // bóng nhạt khi đang ở trên cao
-const KHI = 0xbfeaff;
 const NGAY = "2027-01-01";
 const TEN = {
   down: "xuống",
@@ -61,51 +61,8 @@ export const soKhung = (a, cu = false) => (cu ? CU.khung : NGU_KIEM[a].khung);
 /** Phi kiếm đã tô màu, viền khí nhạt quanh lưỡi; khi bay tới thì thêm vệt khí ở đuôi. */
 function veKiem(o, x, y, dir, k, look, vet) {
   const pal = { ...MARKER, [RAMP.MAIN]: look.sub, [RAMP.SUB]: rampOf(0x9fdcff) };
-  const im = phiKiem(dir, k).paint(pal);
-  const khi = new Surface(im.w, im.h);
-  for (let j = 0; j < im.h; j++)
-    for (let i = 0; i < im.w; i++) {
-      if (im.alpha(i, j)) continue;
-      const gan =
-        im.alpha(i - 1, j) || im.alpha(i + 1, j) || im.alpha(i, j - 1) || im.alpha(i, j + 1);
-      if (gan) khi.set(i, j, KHI, 120);
-    }
-  const [ox, oy] = [x - O_KIEM / 2, y - O_KIEM / 2];
-  if (vet !== undefined) vetKhi(o, x, y, dir, vet);
-  o.blit(khi, ox, oy).blit(im, ox, oy);
-}
-/** Ba vệt khí sau đuôi kiếm, chạy lùi dần theo khung. */
-function vetKhi(o, x, y, dir, f) {
-  const [a, b] = [
-    choKiem({ toi: 1000, ben: 0, cao: 0 }, dir),
-    choKiem({ toi: 0, ben: 1000, cao: 0 }, dir),
-  ];
-  const net = new Surface(o.w, o.h);
-  // gió lướt ngược qua hai bên người, mỗi sợi chạy một quãng rồi lặp
-  const L = Math.hypot(a.x, a.y);
-  const [ux, uy] = [a.x / L, a.y / L];
-  for (let i = 0; i < 4; i++) {
-    const ngang = [-15, 14, -11, 17][i];
-    const dau = 20 - ((f * 5 + i * 13) % 40);
-    for (let t = 0; t < 10; t += 0.5)
-      net.set(
-        Math.round(x + ux * (dau - t) - uy * ngang),
-        Math.round(y - 20 + uy * (dau - t) * 0.8 + ux * ngang),
-        KHI,
-        Math.round(190 * (1 - t / 10)),
-      );
-  }
-  [-3.4, 0, 3.4].forEach((s, i) => {
-    const dau = 20 + ((f * 3 + i * 5) % 8);
-    const dai = i === 1 ? 9 : 7;
-    for (let t = 0; t < dai; t += 0.5) {
-      const l = -(dau + t);
-      const X = Math.round(x + (a.x * l + b.x * s) / 1000);
-      const Y = Math.round(y + (a.y * l + b.y * s) / 1000);
-      net.set(X, Y, KHI, Math.round(255 * (1 - t / dai) ** 0.7));
-    }
-  });
-  o.blit(net, 0, 0);
+  if (vet !== undefined) o.blit(vetKhi(o.w, o.h, x, y, dir, vet), 0, 0);
+  o.blit(kiemVien(dir, k, pal), x - O_KIEM / 2, y - O_KIEM / 2);
 }
 
 /** Một khung `[giới, đoạn, hướng]` trong ô có lề: bóng trên đất, phi kiếm, rồi người. `look` = đổi trang phục; `cu` = cách game đang vẽ. */
@@ -130,7 +87,7 @@ export function khungNK([g, a, d], f, cu = false, look = {}) {
     veKiem(o, cx + c.x, dat + c.y, ve, k, mac, a === "bay" ? f : undefined);
   };
   // kiếm lượn phía trước mặt thì nằm TRÊN người, dưới chân hay sau lưng thì nằm dưới
-  const truoc = k && k.toi > 5 && (ve === "down" || ve === "down_right");
+  const truoc = k && truocMat(k, ve);
   if (k && !truoc) kiem();
   const than = composeFrame(S, P.tayKhong ? { ...mac, kiem: null } : mac, ve, "idle", f, P);
   o.blit(than, le, tren - cao);
