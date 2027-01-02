@@ -8,6 +8,7 @@
  *
  * Cảnh vẽ theo MẢNH (`GroundPainter.paint`), mỗi mảnh `GROUND_CHUNK` điểm ảnh; hai mảnh kề nhau khớp tuyệt đối vì mọi thứ chỉ phụ thuộc toạ độ bản đồ.
  */
+import { mirror } from "./ground-mirror";
 import { TILE, TILE_CODE as T } from "./ground-tile";
 import type { GroundPalette } from "./ground-palette";
 
@@ -145,9 +146,7 @@ export class GroundPainter {
             const o = this.at(x + i, y + j);
             if (o !== m) mix |= 1;
             if (o === Mat.Dirt) mix |= 4;
-            const xx = Math.min(w - 1, Math.max(0, x + i));
-            const yy = Math.min(h - 1, Math.max(0, y + j));
-            if (this.rock[yy * w + xx]) mix |= 2;
+            if (this.rock[mirror(y + j, h) * w + mirror(x + i, w)]) mix |= 2;
           }
         this.mixed[y * w + x] = mix;
       }
@@ -155,9 +154,7 @@ export class GroundPainter {
   }
 
   private at(x: number, y: number): Mat {
-    const cx = x < 0 ? 0 : x >= this.w ? this.w - 1 : x;
-    const cy = y < 0 ? 0 : y >= this.h ? this.h - 1 : y;
-    return this.mat[cy * this.w + cx]!;
+    return this.mat[mirror(y, this.h) * this.w + mirror(x, this.w)]!;
   }
 
   /** Khoảng cách tới bờ bằng loang hai chiều (chamfer), đủ mịn sau khi nội suy B-spline. */
@@ -341,8 +338,8 @@ export class GroundPainter {
         }
         const f1 = fine[((Y & 255) << 8) | (X & 255)]!;
         const f2 = fine[(((Y >> 1) & 255) << 8) | ((X >> 1) & 255)]!;
-        const cxT = u < 0 ? 0 : u >= w ? w - 1 : Math.floor(u);
-        const cyT = v < 0 ? 0 : v >= h ? h - 1 : Math.floor(v);
+        const cxT = mirror(Math.floor(u), w);
+        const cyT = mirror(Math.floor(v), h);
         let kind: Mat = mat[cyT * w + cxT]!;
         let m = 1; // cách ranh giới, tính theo trường (1 ~ một nửa ô)
         let near: Mat = kind; // loại kề bên
@@ -368,11 +365,9 @@ export class GroundPainter {
         if (flags !== 0 || kind === Mat.Water)
           for (let j = 0; j < 3; j++) {
             const wy = j === 0 ? wy0 : j === 1 ? wy1 : wy2;
-            let yy = by + j - 1;
-            yy = yy < 0 ? 0 : yy >= h ? h - 1 : yy;
+            const yy = mirror(by + j - 1, h);
             for (let i = 0; i < 3; i++) {
-              let xx = bx + i - 1;
-              xx = xx < 0 ? 0 : xx >= w ? w - 1 : xx;
+              const xx = mirror(bx + i - 1, w);
               const id = yy * w + xx;
               const ww = wy * (i === 0 ? wx0 : i === 1 ? wx1 : wx2);
               wt[mat[id]!]! += ww;
