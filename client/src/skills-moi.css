@@ -317,6 +317,146 @@ html.menu-moi .skm-nomatch {
   opacity: 0.8;
 }
 
+/* ---- mục gập "Chưa học": cuối lưới (cuộn cùng lưới), hoặc dưới nút "Mở Túi đồ" khi sổ chiêu trống ---- */
+html.menu-moi .skm-tiles {
+  display: contents;
+}
+html.menu-moi .skm-fold {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+}
+html.menu-moi .skm-fold[hidden] {
+  display: none;
+}
+html.menu-moi .skm-empty .skm-fold {
+  align-self: stretch;
+  text-align: left;
+}
+html.menu-moi .skm-fold-head {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  background: rgba(60, 46, 24, 0.55);
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-14, 14px);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+html.menu-moi .skm-fold-chev {
+  transition: transform 0.15s;
+}
+html.menu-moi .skm-fold.open .skm-fold-chev {
+  transform: rotate(180deg);
+}
+html.menu-moi .skm-fold-body {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+html.menu-moi .skm-fold-body[hidden] {
+  display: none;
+}
+html.menu-moi .skm-fold-find {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.35);
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-14, 14px);
+}
+html.menu-moi .skm-fold-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+html.menu-moi .skm-fold-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px;
+  border: 1px solid rgba(201, 162, 74, 0.25);
+  border-radius: 10px;
+  background: rgba(30, 26, 20, 0.85);
+}
+html.menu-moi .skm-fold-row.ready {
+  border-color: rgba(201, 162, 74, 0.7);
+}
+html.menu-moi .skm-fold-ico,
+html.menu-moi .skm-fold-ico svg {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+}
+html.menu-moi .skm-fold-row:not(.ready) .skm-fold-ico {
+  opacity: 0.6;
+}
+html.menu-moi .skm-fold-text {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+html.menu-moi .skm-fold-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+html.menu-moi .skm-fold-name {
+  font-size: var(--fs-14, 14px);
+  overflow-wrap: anywhere;
+}
+html.menu-moi .skm-fold-tag {
+  font-size: var(--fs-11, 11px);
+  padding: 0 6px;
+  border-radius: 8px;
+  background: rgba(201, 162, 74, 0.22);
+}
+html.menu-moi .skm-fold-row:not(.ready) .skm-fold-tag {
+  background: transparent;
+  border: 1px dashed rgba(201, 162, 74, 0.5);
+}
+html.menu-moi .skm-fold-sub,
+html.menu-moi .skm-fold-src {
+  font-size: var(--fs-12, 12px);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+html.menu-moi .skm-fold-sub {
+  opacity: 0.8;
+}
+html.menu-moi .skm-fold-more {
+  min-height: 48px;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  background: rgba(60, 46, 24, 0.8);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+html.menu-moi .skm-fold-more[hidden] {
+  display: none;
+}
+html.menu-moi .skm-fold-head:focus-visible,
+html.menu-moi .skm-fold-find:focus-visible,
+html.menu-moi .skm-fold-more:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
 /* ---- hàng ô chiêu thức (dưới, sát ngón cái): chạm ô là gắn ---- */
 html.menu-moi .skm-slots {
   flex: 0 0 auto;
