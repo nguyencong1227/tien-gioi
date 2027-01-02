@@ -948,7 +948,8 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
         // #3381: dọn SẠCH quái gây hấn gần bot TRƯỚC khi thả sói, để fleeAngle chỉ bị 4 sói ta thả chi phối (xem FLEE_ISO_RADIUS).
         const isoIds: string[] = [];
         w.state.monsters.forEach((m: any, id: string) => {
-          if (isFleeThreat(m.kind) && Math.hypot(m.x - p.x, m.y - p.y) <= FLEE_ISO_RADIUS) isoIds.push(id);
+          if (isFleeThreat(m.kind) && Math.hypot(m.x - p.x, m.y - p.y) <= FLEE_ISO_RADIUS)
+            isoIds.push(id);
         });
         for (const id of isoIds) {
           w.state.monsters.delete(id);
@@ -980,7 +981,8 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
         const isoMidIds: string[] = [];
         w.state.monsters.forEach((m: any, id: string) => {
           if (injectedWolfIds.has(id)) return;
-          if (isFleeThreat(m.kind) && Math.hypot(m.x - p.x, m.y - p.y) <= FLEE_ISO_RADIUS) isoMidIds.push(id);
+          if (isFleeThreat(m.kind) && Math.hypot(m.x - p.x, m.y - p.y) <= FLEE_ISO_RADIUS)
+            isoMidIds.push(id);
         });
         for (const id of isoMidIds) {
           w.state.monsters.delete(id);
