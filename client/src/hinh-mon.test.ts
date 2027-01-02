@@ -47,6 +47,7 @@ describe("khung hình món đồ (.hinh-mon)", () => {
       ".equip-slot-card .slot-icon",
       ".char-bag-left .slot-icon",
       ".forge-item-info .slot-icon",
+      ".shop-card-left .slot-icon",
       ".gain-item i.hinh-mon",
     ]) {
       const l = luat(sel);

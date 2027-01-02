@@ -5056,6 +5056,12 @@ html[data-form="phone"][data-orient="landscape"] .gm-box {
   flex: 1 1 200px;
   min-width: 0;
 }
+/* thiếu luật cỡ thì ô rộng 0 px: cửa hàng từng không hiện hình món nào (#3919) */
+.shop-card-left .slot-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
 .shop-item-info {
   display: flex;
   flex-direction: column;
