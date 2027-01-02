@@ -49,21 +49,35 @@ describe("ô phi kiếm", () => {
 
 /** Cảnh giả: đủ để đếm texture và thứ tự con. */
 function canh() {
-  const tex = new Set<string>();
+  // như Phaser: gỡ thì đối tượng cũ GIỮ khoá nhưng mất `manager`, dựng lại cùng khoá là đối tượng mới
+  const tex = new Map<string, any>();
   const anh = (key: string, frame: number) => {
-    const o: any = { scene: {}, visible: true, texture: { key }, frame: { name: String(frame) } };
+    const o: any = {
+      scene: {},
+      visible: true,
+      texture: tex.get(key),
+      frame: { name: String(frame) },
+    };
     for (const k of ["setOrigin", "setPosition", "setFlipX"])
       o[k] = (...v: unknown[]) => ((o[k.slice(3).toLowerCase()] = v), o);
     o.setVisible = (v: boolean) => ((o.visible = v), o);
-    o.setTexture = (k: string, f: number) => ((o.texture = { key: k }), (o.frame = { name: String(f) }), o); // prettier-ignore
+    o.setTexture = (k: string, f: number) => ((o.texture = tex.get(k)), (o.frame = { name: String(f) }), o); // prettier-ignore
     return o;
   };
   const scene: any = {
     add: { image: (_x: number, _y: number, k: string, f: number) => anh(k, f) },
     textures: {
       exists: (k: string) => tex.has(k),
-      remove: (k: string) => tex.delete(k),
-      addCanvas: (k: string) => (tex.add(k), { add: () => undefined }),
+      get: (k: string) => tex.get(k),
+      remove: (k: string) => {
+        const t = tex.get(k);
+        if (t) t.manager = null;
+        tex.delete(k);
+      },
+      addCanvas: (k: string) => {
+        tex.set(k, { key: k, manager: {}, add: () => undefined });
+        return tex.get(k);
+      },
     },
   };
   const nguoi = () => {
@@ -122,6 +136,21 @@ describe("lớp vẽ phi kiếm", () => {
     expect(tex.has(khoa)).toBe(true);
     s.destroy();
     expect(tex.size).toBe(0);
+  });
+
+  it("đáp, màu bị bỏ khỏi kho, rồi bay lại cùng màu cùng khung: hình dùng texture mới, không cầm cái đã huỷ", async () => {
+    const { s, tex, nguoi } = await dung();
+    const { e } = nguoi();
+    const bay = (x: any, n: number) => s.sync(x, "ngu_lo_lung", "down", 0, 0, 0, mau(n), 0);
+    bay(e, 1000);
+    const cu = e.flySword.texture;
+    s.hide(e);
+    for (let i = 1; i <= MAX_COLORS; i++) bay(nguoi().e, i);
+    expect(tex.has(cu.key)).toBe(false); // đúng là đã bị bỏ
+    bay(e, 1000);
+    expect(e.flySword.texture.key).toBe(cu.key);
+    expect(e.flySword.texture.manager).not.toBeNull();
+    expect(e.flySword.texture).toBe(tex.get(cu.key));
   });
 
   it("người đã rời (hình bị huỷ) không giữ màu mãi", async () => {

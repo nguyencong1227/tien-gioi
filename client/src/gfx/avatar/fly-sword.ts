@@ -154,7 +154,10 @@ export class FlySwords {
     if (!img) {
       img = this.scene.add.image(0, 0, key, frame);
       e.root.addAt(img, e.root.getIndex(e.flySword ?? e.sprite)); // kiếm ngay dưới thân, gió ngay dưới kiếm
-    } else if (img.texture.key !== key || img.frame.name !== String(frame))
+    } else if (
+      img.texture !== this.scene.textures.get(key) || // so ĐỐI TƯỢNG: màu bị bỏ rồi dựng lại thì khoá vẫn trùng mà ảnh cũ đã huỷ
+      img.frame.name !== String(frame)
+    )
       img.setTexture(key, frame);
     const [w, h] = c.o;
     return img
