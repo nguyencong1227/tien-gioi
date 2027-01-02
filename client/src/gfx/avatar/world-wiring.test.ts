@@ -88,7 +88,7 @@ describe("tư thế niệm chiêu + nhuộm vệt theo hệ (#2365 PR 4)", () =>
     );
     expect(ma).toContain("if (def) this.markCast(e, def);");
     expect(ma).toContain("e.act = { angle, until, fresh: true };");
-    expect(scene.match(/deadAlpha\(/g)).toHaveLength(2); // gục: mình và người khác đều rõ tới khi ngã xong
+    expect(scene.match(/this\.corpseAlpha\(e\)/g)).toHaveLength(2); // gục: mình và người khác đều rõ tới khi ngã xong
     expect(scene).toContain("angle = actAngle(e.act, this.time.now, angle);");
     const mc = scene.slice(
       scene.indexOf("private markCast("),

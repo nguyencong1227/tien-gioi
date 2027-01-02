@@ -6658,7 +6658,7 @@ export class WorldScene extends Phaser.Scene {
             e.root.setAlpha(fadeAlpha);
             if (fadeAlpha <= 0) e.root.setVisible(false);
           } else {
-            e.root.setAlpha(deadAlpha(deadAgeMs, animReducedMotion()));
+            e.root.setAlpha(this.corpseAlpha(e));
           }
         } else {
           (e as any).deadSince = 0;
@@ -6669,8 +6669,7 @@ export class WorldScene extends Phaser.Scene {
       this.syncLifeMoment(e, id, Boolean(p.dead), Boolean(p.duel));
       const veil = isMe ? this.playerMoments?.veil(e.root) : undefined;
       if (isMe) {
-        const age = this.time.now - ((e as any).deadSince || this.time.now);
-        e.root.setAlpha(veil?.body ? 0 : p.dead ? deadAlpha(age, animReducedMotion()) : 1);
+        e.root.setAlpha(veil?.body ? 0 : p.dead ? this.corpseAlpha(e) : 1);
         // Dấu hiệu trạng thái của chính mình (TR, cả có lợi): máy chủ chỉ gửi danh sách cho chủ (`StatusMsg`), người khác không có `fx` công khai nên chỉ mình thấy hình.
         // Không dính gì thì `sync(..., 0)` chỉ tra một WeakMap (không cấp phát); huy hiệu DOM của mình vẫn là kênh chính, hình chỉ là dấu thêm trên thân.
         let mask = 0;
@@ -7197,6 +7196,11 @@ export class WorldScene extends Phaser.Scene {
     e.sprite.setScale(t.sx, t.sy);
     e.sprite.y = (e.spriteBaseY ?? 0) + t.dy + footPlant(e.sprite.height, t.sy) + (e.doiY ?? 0);
     e.sprite.y += e.flyLift ?? 0;
+  }
+
+  /** Độ đục của người đang gục (mình và người khác), theo mốc `deadSince`. */
+  private corpseAlpha(e: Entity): number {
+    return deadAlpha(this.time.now - ((e as any).deadSince || this.time.now), animReducedMotion());
   }
 
   /** Đã bao lâu kể từ lúc người chơi bắt đầu bị đánh (tween), -1 nếu không (mốc 0 = chưa từng, không tính từ đầu cảnh). */
