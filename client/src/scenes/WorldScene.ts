@@ -205,6 +205,7 @@ import {
 } from "../gfx/private-tileset";
 import { groundHalf, groundWanted, wavesWanted } from "../gfx/ground/ground-gate";
 import type { GroundLayer } from "../gfx/ground/ground-layer";
+import type { NgoaiBien } from "../gfx/ngoai-bien/ngoai-bien";
 import { khuDanCuWanted, taiLai } from "../gfx/khu-dan-cu/khu-dan-cu-gate";
 import type { KhuDanCuLayer } from "../gfx/khu-dan-cu/khu-dan-cu-layer";
 import { kyCanhWanted } from "../gfx/ky-canh/ky-canh-gate";
@@ -1039,6 +1040,9 @@ export class WorldScene extends Phaser.Scene {
   ground?: GroundLayer;
   /** Chống đua: chunk nền về sau khi đã gỡ / đổi bản đồ thì bị bỏ. */
   private groundSeq = 0;
+  /** Phần lộ ra ngoài biên bản đồ (mục 149.2): cây, đá soi gương và sương; công khai cho script chụp. */
+  ngoaiBien?: NgoaiBien;
+  private ngoaiBienSeq = 0;
   /** Kỳ cảnh (đảo bay... mục 104.3; `?kycanh=1` tới khi được duyệt); công khai cho script chụp. */
   kyCanh?: KyCanhLayer;
   /** Đồ trấn (#2943) của vùng đã có kỳ cảnh: tờ riêng `<vùng>-tran`. */
@@ -1902,6 +1906,9 @@ export class WorldScene extends Phaser.Scene {
     this.groundSeq++;
     this.ground?.destroy();
     this.ground = undefined;
+    this.ngoaiBienSeq++;
+    this.ngoaiBien?.destroy();
+    this.ngoaiBien = undefined;
     this.kyCanh?.destroy();
     this.kyCanh = undefined;
     this.doTran?.destroy();
@@ -2226,6 +2233,32 @@ export class WorldScene extends Phaser.Scene {
           undefined;
       })
       .catch(() => {});
+  }
+
+  /** Ngoài biên bản đồ (mục 149.2): nạp lười, dựng lại theo từng lần dựng nền (cả nền kiểu cũ). */
+  private startNgoaiBien() {
+    const seq = ++this.ngoaiBienSeq;
+    void import("../gfx/ngoai-bien/ngoai-bien")
+      .then(({ NgoaiBien }) => {
+        if (seq !== this.ngoaiBienSeq || !this.sys.isActive()) return;
+        this.ngoaiBien = new NgoaiBien(this, this.map, styleOf(this.styleId()).fog.color);
+      })
+      .catch(() => {});
+  }
+
+  private stepNgoaiBien() {
+    if (!this.ngoaiBien) return;
+    const [nen, decor] = this.visualLayers as Phaser.Tilemaps.TilemapLayer[];
+    this.ngoaiBien.step(
+      this.cameras.main.worldView,
+      {
+        trees: this.visualTrees,
+        decor: decor ?? this.decorLayer,
+        ground: this.ground ? undefined : (nen ?? this.mapLayer),
+      },
+      // đổi khi cảnh quan ghi thêm ô, nền tự nhiên về, kỳ cảnh xin tỉa cây
+      `${this.pendingGridTiles.length}|${!!this.ground}|${!!this.kyCanh}|${this.scenery?.state}`,
+    );
   }
 
   /** Đổi bậc đồ hoạ giữa chừng: xuống bậc Thấp thì gỡ kỳ cảnh ngay (bộ nhớ hình bậc này sát trần), lên lại thì dựng. */
@@ -2900,6 +2933,8 @@ export class WorldScene extends Phaser.Scene {
         this.waterLayer.setDepth(-8);
       }
     }
+
+    this.startNgoaiBien();
 
     // 2c. Ánh sáng môi trường + vignette theo kiểu bản đồ (hiện theo hồ sơ chất lượng)
     this.applyLight();
@@ -5144,6 +5179,7 @@ export class WorldScene extends Phaser.Scene {
     this.stepTilePool();
     this.ground?.step();
     this.ground?.stepWaves(this.time.now, wavesWanted(window.location.search, getQuality()));
+    this.stepNgoaiBien();
     this.dungeonGate?.step(this.predX, this.predY, this.time.now, getQuality().reducedMotion);
     this.kyCanh?.step(this.time.now, getQuality().reducedMotion);
     this.doTran?.step(this.time.now, getQuality().reducedMotion);
