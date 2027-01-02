@@ -122,7 +122,6 @@ try {
     await send("Input.dispatchKeyEvent", { type: "keyUp", ...base });
     await sleep(200);
   };
-  let lastHit = "";
   /** Chạm thật (chuột) vào tâm phần tử khớp `selector`; trả false nếu không có hoặc không nhìn thấy. */
   const tap = async (selector) => {
     await evalJs(
@@ -133,9 +132,6 @@ try {
       if (!e) return null; const b = e.getBoundingClientRect();
       return b.width > 0 && b.height > 0 ? { x: b.left + b.width / 2, y: b.top + b.height / 2 } : null; })()`);
     if (!c) return false;
-    lastHit = await evalJs(
-      `(() => { const e = document.elementFromPoint(${c.x}, ${c.y}); return e ? e.tagName + '#' + e.id + '.' + e.className : 'null'; })()`,
-    );
     const base = { x: c.x, y: c.y, button: "left", clickCount: 1 };
     await send("Input.dispatchMouseEvent", { type: "mouseMoved", ...base });
     await send("Input.dispatchMouseEvent", { type: "mousePressed", ...base });
