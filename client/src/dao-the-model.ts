@@ -9,9 +9,13 @@ import {
   statsFor,
   type EquipSlot,
   type InvSlot,
+  type LifeInfo,
   type Stats,
+  type ThanThucSyncMsg,
 } from "@tien-gioi/shared";
 import { betterPicks } from "./equip-better";
+import { thanThucLines } from "./than-thuc-view";
+import { lifeLines } from "./tho-nguyen-view";
 import { itemOf, slotViews, type FullEquip, type SlotView } from "./equip-panel";
 
 /** Một món trong túi sẽ được mặc khi bấm "Mặc N món tốt hơn": `index` là ô của túi (tin `equip {slot}` đi theo chỉ số này). */
@@ -133,4 +137,16 @@ export function statBars(realm: number, tier: number, eq: FullEquip): StatBar[] 
 /** Nhãn nút "Mặc N món tốt hơn"; `null` khi không có món nào (nút ẩn: số báo chỉ hiện khi làm được ngay, mục 151.3). */
 export function wearAllLabel(n: number): string | null {
   return Number.isInteger(n) && n > 0 ? `Mặc ${n} món tốt hơn` : null;
+}
+
+/**
+ * Hai nhóm dòng chữ cuối bảng Đạo thể: Thọ nguyên (tuổi / thọ tối đa + ghi chú) và Thần thức / Đạo tâm (đoạt xá). Cùng hàm với bảng cũ (`lifeLines`, `thanThucLines`), chỉ gom lại để bảng mới đổ chữ.
+ * Tin chưa về hoặc cờ tắt (`null`) thì nhóm rỗng: bảng không chừa khung trống.
+ */
+export function lifeSections(
+  life: LifeInfo | null,
+  thanThuc: ThanThucSyncMsg | null,
+  realm: number,
+): { life: string[]; thuc: string[] } {
+  return { life: lifeLines(life), thuc: thanThucLines(thanThuc, realm) };
 }

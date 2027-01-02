@@ -443,6 +443,121 @@ try {
   await evalJs("window.__scene.me().mp = 1200; 1");
   check(await waitReady(3), "đủ linh lực lại: sẵn sàng");
 
+  // ---------------------------------------------------------------- học sách khi hết ô trống (#3884)
+  for (const [w, h] of [
+    [1280, 720],
+    [360, 640],
+    [640, 360],
+  ]) {
+    console.log(`--- học chiêu mới khi đủ bốn ô (${w}x${h}): hỏi "Gắn vào ô nào" ---`);
+    await open("skills=mock&n=4", w, h);
+    // sổ giả phải tới TRƯỚC khi bơm: sổ đầu tiên không tính là vừa học
+    await waitUntilTrue(() => evalJs("window.__scene.skills.received"), 20000, 50);
+    // sổ của máy chủ sau khi đọc sách: thêm chiêu `id`, bốn ô giữ nguyên
+    const learn = (id) =>
+      evalJs(`(() => {
+        const sc = window.__scene, slots = [2, 3, 4, 5].map((n) => sc.skills.skillAt(n));
+        if (!window.__slotMsgs) {
+          window.__slotMsgs = [];
+          const orig = sc.room.send;
+          sc.room.send = (t, d) => (t === "skillSlot" ? window.__slotMsgs.push(d) : orig(t, d));
+        }
+        window.__slotMsgs.length = 0;
+        const learned = Object.fromEntries(sc.skills.learnedList().map((x) => [x.def.id, x.level]));
+        learned.${id} = 1;
+        sc.onSkills({ learned, slots, cd: [0, 0, 0, 0], cdMax: [0, 0, 0, 0] });
+        return 1;
+      })()`);
+    const shown = (ms = 10000) =>
+      waitUntilTrue(() => evalJs("Boolean(document.querySelector('#gan-o[open]'))"), ms, 50);
+    const gone = () => waitUntilTrue(() => evalJs("!document.getElementById('gan-o')"), 5000, 50);
+    const slotMsgs = () => evalJs("JSON.stringify(window.__slotMsgs)").then(JSON.parse);
+    /** Bấm bằng chuột thật vào phần tử trong hộp; chờ qua khoảng chặn cú chạm lặp */
+    const clickIn = async (sel) => {
+      await evalJs("new Promise((r) => setTimeout(r, 450))");
+      const [x, y] = JSON.parse(
+        await evalJs(
+          `(() => { const b = document.querySelector('${sel}').getBoundingClientRect(); return JSON.stringify([b.x + b.width / 2, b.y + b.height / 2]); })()`,
+        ),
+      );
+      for (const type of ["mousePressed", "mouseReleased"])
+        await send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
+    };
+    await learn("bang_tien_vu");
+    const open1 = await shown();
+    const box = JSON.parse(
+      await evalJs(`(() => {
+        const g = document.getElementById('gan-o'); if (!g) return 'null';
+        const r = g.getBoundingClientRect();
+        return JSON.stringify({
+          r: [r.left, r.top, r.right, r.bottom],
+          q: g.querySelector('p').textContent,
+          o: [...g.querySelectorAll('button')].map((b) => { const c = b.getBoundingClientRect(); return [b.dataset.slot ?? '', Math.round(c.width), Math.round(c.height), b.scrollWidth > b.clientWidth]; }),
+          bi: window.__ui.isKeyboardCaptured(),
+        });
+      })()`),
+    );
+    if (SHOTS) {
+      fs.mkdirSync(SHOTS, { recursive: true });
+      const png = await send("Page.captureScreenshot", { format: "png" });
+      fs.writeFileSync(
+        path.join(SHOTS, `gan-o-${w}x${h}.png`),
+        Buffer.from(png.result.data, "base64"),
+      );
+    }
+    check(
+      open1 &&
+        box.r[0] >= 0 &&
+        box.r[1] >= 0 &&
+        box.r[2] <= w &&
+        box.r[3] <= h &&
+        box.o.map((o) => o[0]).join() === "2,3,4,5," &&
+        box.o.every((o) => o[1] >= 48 && o[2] >= 48 && !o[3]) &&
+        box.bi,
+      `hộp nằm trọn màn, đủ bốn ô, nút >= 48 px, phím thế giới bị giữ (${JSON.stringify(box)})`,
+    );
+    await clearCasts();
+    await press(3);
+    check((await casts()).length === 0, "phím U khi hộp đang mở: không tung chiêu");
+    await clickIn('#gan-o [data-slot="4"]');
+    check(
+      (await gone()) &&
+        JSON.stringify(await slotMsgs()) === JSON.stringify([{ slot: 4, skillId: "bang_tien_vu" }]),
+      `chọn ô 4: gửi đúng một tin gắn (${JSON.stringify(await slotMsgs())})`,
+    );
+    // học hai quyển liền: hỏi lần lượt; "Để sau" và Esc không gửi gì
+    await learn("han_quang_tien");
+    await learn("han_phach_chu");
+    const q1 = (await shown()) && (await evalJs("document.querySelector('#gan-o p').textContent"));
+    await clickIn("#gan-o .de-sau");
+    await waitUntilTrue(
+      () =>
+        evalJs(
+          `(document.querySelector('#gan-o p')?.textContent ?? '') !== '' && document.querySelector('#gan-o p').textContent !== ${JSON.stringify(q1)}`,
+        ),
+      5000,
+      50,
+    );
+    const q2 = await evalJs("document.querySelector('#gan-o p')?.textContent ?? ''");
+    for (const type of ["rawKeyDown", "keyUp"])
+      await send("Input.dispatchKeyEvent", {
+        type,
+        key: "Escape",
+        code: "Escape",
+        windowsVirtualKeyCode: 27,
+      });
+    check(
+      q2 !== "" && q1 !== q2 && (await gone()) && (await slotMsgs()).length === 0,
+      `hai quyển liền: hỏi lần lượt, Để sau / Esc không gửi ("${q1}", "${q2}")`,
+    );
+    // đang đánh: đợi đánh xong mới hỏi
+    await evalJs("window.__scene.isInCombat = () => true; 1");
+    await learn("cuong_phong_vu");
+    const early = await shown(1500);
+    await evalJs("delete window.__scene.isInCombat; 1");
+    check(!early && (await shown()), "đang đánh thì chưa hỏi, đánh xong mới hỏi");
+  }
+
   // ---------------------------------------------------------------- 2 chiêu: ô 4, 5 khoá
   console.log("--- 2 chiêu, Trúc Cơ (?n=2): ô 4, 5 khoá ---");
   await open("skills=mock&n=2");

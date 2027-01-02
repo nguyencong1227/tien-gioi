@@ -72,6 +72,33 @@ describe("SkillTracker: nhận sổ chiêu (không tin tin nhắn)", () => {
     expect(t.learnedList().map((x) => x.def.id)).toEqual([HOA, BANG]);
   });
 
+  it("chiêu vừa học mà không được gắn ô thì đợi hỏi, mỗi chiêu một lần (#3884)", () => {
+    const t = tracker({ learned: { [HOA]: 1 }, slots: [HOA, "", "", ""] });
+    expect(t.hasFresh).toBe(false); // sổ đầu tiên không phải "vừa học"
+    t.set(msg({ learned: { [HOA]: 2 }, slots: [HOA, "", "", ""] }), 1); // lên tầng: không hỏi
+    expect(t.hasFresh).toBe(false);
+    t.set(msg({ learned: { [HOA]: 2, [BANG]: 1 }, slots: [HOA, "", "", ""] }), 2);
+    t.set(msg({ learned: { [HOA]: 2, [BANG]: 1 }, slots: [HOA, "", "", ""] }), 3);
+    expect(t.takeUnslotted()?.id).toBe(BANG);
+    expect(t.takeUnslotted()).toBeNull();
+  });
+
+  it("máy chủ đã tự gắn chiêu mới thì không hỏi; nối lại không hỏi lại chiêu cũ (#3884)", () => {
+    const t = tracker({ learned: { [HOA]: 1 }, slots: [HOA, "", "", ""] });
+    const both = msg({ learned: { [HOA]: 1, [BANG]: 1 }, slots: [HOA, BANG, "", ""] });
+    t.set(both, 1);
+    expect(t.takeUnslotted()).toBeNull();
+    t.clear();
+    t.set(msg({ learned: { [HOA]: 1, [BANG]: 1 }, slots: [HOA, "", "", ""] }), 2);
+    expect(t.hasFresh).toBe(false);
+  });
+
+  it("một tin thêm nhiều chiêu (lệnh GM học mọi chiêu) thì không hỏi (#3884)", () => {
+    const t = tracker({ learned: {}, slots: ["", "", "", ""] });
+    t.set(msg({ learned: { [HOA]: 1, [BANG]: 1 }, slots: ["", "", "", ""] }), 1);
+    expect(t.hasFresh).toBe(false);
+  });
+
   it("tăng `version` mỗi lần nhận và khi xoá (người vẽ dựng lại danh sách)", () => {
     const t = new SkillTracker();
     const v0 = t.version;

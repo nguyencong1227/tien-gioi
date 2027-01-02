@@ -23,7 +23,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:move-keys": 130,
   "e2e:text-size": 209, // đo CI trung vị 08/12 (170 -> 209; trung vị CI 208.8 s (3 lượt))
   "e2e:skill-touch": 141, // 11/12 trung vị 3 lượt 7 shard: 120 -> 141
-  "e2e:hud-cung": 170, // TẠM: đo ở một lõi cục bộ 169 s (02/01); thay bằng trung vị CI của 5 lượt only=hud-cung
+  "e2e:hud-cung": 245, // 02/01/2027 trung vị 3 lượt CI only=hud-cung có ca giữ ô: 242,6 / 245,4 / 279,0 s
   "e2e:sell-confirm": 98, // trung vị CI 97,5 s (4 lượt)
   "e2e:shop-qty": 111, // 01/01 trung vị 3 lượt 9-shard: 152 -> 111 (110,1 s)
   "e2e:limbo-confirm": 132, // đo CI trung vị 08/12 (109 -> 132; trung vị CI 132 s (3 lượt))
@@ -83,7 +83,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:khac-nguon": 27, // 01/01 trung vị 3 lượt 9-shard: 40 -> 27 (26,9 s)
   "e2e:net-shield": 26,
   "e2e:tai-khoan": 11, // đo CI trung vị 08/12 (26 -> 11; trung vị CI 10.8 s (3 lượt))
-  "e2e:skill-bar": 30, // 18/12 trung vị 5 lượt nightly: 43 -> 30 (29,7 s)
+  "e2e:skill-bar": 61, // 02/01/2027 một lượt CI 60,8 s sau khi thêm ca hỏi gắn ô (#3884); trước đó 30
   "e2e:bi-canh": 14, // đo CI trung vị 08/12 (24 -> 14; trung vị CI 13.8 s (3 lượt))
   "e2e:limbo-engrave": 38, // đo CI trung vị 08/12 (24 -> 38; trung vị CI 37.2 s (3 lượt))
   "e2e:map-zoom": 23,
