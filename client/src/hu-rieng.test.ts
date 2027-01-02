@@ -2607,3 +2607,72 @@ describe("bản cho game (phương án U) và pha của bẫy / trụ", () => {
     }
   });
 });
+
+describe("bản U của ba chiêu Phong: nổi trên cỏ (QUYET_DINH_M3 mục 153.2)", () => {
+  type Ve = { so_khung: number; w: number; h: number; ve: (k: number) => Img; u: { ve: (k: number) => Img } }; // prettier-ignore
+  type Img = { data: Uint8ClampedArray };
+  const the = (ma: string) => HU_RIENG[ma] as unknown as Ve;
+  const sang = (d: ArrayLike<number>, i: number) =>
+    d[i]! * 0.3 + d[i + 1]! * 0.59 + d[i + 2]! * 0.11;
+  const MA = ["HU-132", "HU-133", "HU-134"];
+  /** Phần nét sáng (đặc, sáng) có điểm tối đặc kề bên: nét có viền thì không chìm vào cỏ. */
+  const coVien = (img: Img, w: number) => {
+    const d = img.data;
+    let net = 0;
+    let vien = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3]! < 200 || sang(d, i) < 180) continue;
+      net++;
+      const toi = [-4, 4, -w * 4, w * 4].some((o) => d[i + o + 3]! > 200 && sang(d, i + o) < 75);
+      if (toi) vien++;
+    }
+    return vien / net;
+  };
+
+  it.each(MA)(
+    "%s: nét sáng có viền tối sát cạnh, gấp rưỡi bản T trở lên ở mọi khung rõ nét",
+    (ma) => {
+      const v = the(ma);
+      for (let k = 1; k < v.so_khung - 2; k++) {
+        const [t, u] = [coVien(v.ve(k), v.w), coVien(v.u.ve(k), v.w)];
+        expect(u, `khung ${k}`).toBeGreaterThan(0.4);
+        expect(u, `khung ${k}: T ${t}`).toBeGreaterThan(t * 1.5);
+      }
+    },
+  );
+
+  it.each(MA)(
+    "%s: cùng thiết kế: bóng hình chỉ nở quanh nét, không mất điểm nào của bản T",
+    (ma) => {
+      const v = the(ma);
+      for (let k = 0; k < v.so_khung; k++) {
+        const [t, u] = [v.ve(k).data, v.u.ve(k).data];
+        for (let i = 3; i < t.length; i += 4) {
+          expect(u[i]! >= t[i]!).toBe(true);
+          if (t[i]! > 0 || u[i] === 0) continue;
+          // điểm mới phải kề nét của T (kể cả chéo)
+          const w = v.w * 4;
+          const ke = [-4, 4, -w, w, -w - 4, -w + 4, w - 4, w + 4].some((o) => t[i + o]! > 100);
+          expect(ke, `khung ${k} điểm ${(i - 3) / 4}`).toBe(true);
+        }
+      }
+    },
+  );
+
+  it("máu và vảy giáp giữ nguyên màu (không bị nhuộm sắc gió, không bị viền đè)", () => {
+    for (const ma of ["HU-132", "HU-133"]) {
+      const v = the(ma);
+      let n = 0;
+      for (let k = 0; k < v.so_khung; k++) {
+        const [t, u] = [v.ve(k).data, v.u.ve(k).data];
+        for (let i = 0; i < t.length; i += 4) {
+          const la = t[i]! > t[i + 1]! + 20 || t[i + 2]! > t[i + 1]! + 3;
+          if (t[i + 3]! < 200 || !la) continue;
+          n++;
+          expect([...u.subarray(i, i + 4)]).toEqual([...t.subarray(i, i + 4)]);
+        }
+      }
+      expect(n, ma).toBeGreaterThan(20);
+    }
+  });
+});

@@ -9678,6 +9678,15 @@
           "co_goc": [164, 152],
           "so_khung": 8,
           "ngay": "2027-01-02"
+        },
+        {
+          "chu": "U",
+          "ten": "viền đậm, nổi trên cỏ",
+          "anh": "HU-132/U.png",
+          "chu_thich": "Cùng thiết kế với bản T: nét gió sáng hơn, viền lam thẫm quanh từng nét để nổi trên nền cỏ",
+          "co_goc": [164, 152],
+          "so_khung": 8,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -9693,6 +9702,15 @@
           "co_goc": [160, 112],
           "so_khung": 9,
           "ngay": "2027-01-02"
+        },
+        {
+          "chu": "U",
+          "ten": "viền đậm, nổi trên cỏ",
+          "anh": "HU-133/U.png",
+          "chu_thich": "Cùng thiết kế với bản T: nét gió sáng hơn, viền lam thẫm quanh từng nét để nổi trên nền cỏ",
+          "co_goc": [160, 112],
+          "so_khung": 9,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -9705,6 +9723,15 @@
           "ten": "tự làm v1",
           "anh": "HU-134/T.png",
           "chu_thich": "Phong Huyền Hào (Phong, aura): VẼ RIÊNG, khung 2-5 lặp: sáu lưỡi gió đuổi nhau quanh eo, ba lưỡi nhỏ quay ngược trên vai, vòng bụi dưới chân; giữa trống",
+          "co_goc": [128, 124],
+          "so_khung": 8,
+          "ngay": "2027-01-02"
+        },
+        {
+          "chu": "U",
+          "ten": "viền đậm, nổi trên cỏ",
+          "anh": "HU-134/U.png",
+          "chu_thich": "Cùng thiết kế với bản T: nét gió sáng hơn, viền lam thẫm quanh từng nét để nổi trên nền cỏ",
           "co_goc": [128, 124],
           "so_khung": 8,
           "ngay": "2027-01-02"
