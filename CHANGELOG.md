@@ -112,6 +112,7 @@ Giao thức giữ nguyên **9** (`PROTOCOL_VERSION` 9 → 9, `MIN_PROTOCOL_VERSI
 - **Linh thú đi theo chủ trên bản đồ (M, #3504; chỉ khi bật `LINH_THU`, mặc định tắt):** con đang chọn bám sau lưng khi đi, ra đứng cạnh khi dừng; thấy cả linh thú của người khác. Mười tám loài có hình, mỗi loài ba hướng; game chỉ tải hình loài đang thấy. Mười hai loài sau (LT-07..18) chờ dữ liệu nên chưa nuôi được.
 - **Thế cục có hình (M, #3495; chỉ khi bật `THE_CUC`, mặc định tắt):** sát khí quanh quái và bóng trăng máu trên hồ lúc huyết nguyệt, đèn lồng và hoa đăng lúc lễ hội, đài lửa và cờ báo ở cổng trấn trước thú triều; huy hiệu ở góc bản đồ nhỏ cho biết sự kiện gì, ở đâu, lúc nào.
 - **Động tác nhân vật đúng hướng, đủ nhịp (N, #3924):** đánh hoặc niệm chiêu khi đang đi thì người quay theo đòn; chém, niệm, giật lùi không còn bị cắt giữa chừng; rẽ không làm chân giật; gục thì thấy rõ động tác ngã rồi mới mờ.
+- Lúc gục, tóc dài không còn lòi thành mảng đen dưới mặt đất (N, #3937).
 - Quầng sáng của sáu NPC không còn bị cắt thẳng ở mép (N, #3924): người giữ đèn Tào Đăng, ba người soi đèn (Huyền Cơ, Tống Vân Hạc, Thôi Tuyết Phong), tăng nhân Minh Độ, Phùng Trọng Thạch.
 - **Trụ dịch chuyển trong bản đồ có hình (M, #3527; người chơi CHƯA thấy đổi vì chưa bản đồ nào đặt điểm):** trụ chưa mở, đã mở và đang dùng khác nhau rõ; Sơn Hà Đồ và bản đồ nhỏ có dấu riêng.
 - **Đồ hoạ bậc Vừa (M, #3508):** cổng, dấu nhiệm vụ và quầng đồ rơi dùng nửa số khung hình để nhường bộ nhớ cho hình đợt 5; tốc độ không đổi, chuyển động kém mượt hơn một chút.
