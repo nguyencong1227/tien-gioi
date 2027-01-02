@@ -1,0 +1,194 @@
+import fs from "node:fs";
+import { describe, expect, it } from "vitest";
+import { TILE } from "@tien-gioi/shared";
+import { VIEW_MAX_W } from "../scale";
+import { mirror } from "../ground/ground-mirror";
+import { GROUND_OUT, wantedChunks } from "../ground/ground-layer";
+import { GROUND_CHUNK } from "../ground/ground-paint";
+import { BAND, FAR, NgoaiBien, OUT_TINT, mistAt, mistColor, outCells } from "./ngoai-bien";
+
+describe("ngoài biên bản đồ (mục 149.2)", () => {
+  it("soi quanh ô mép: không lặp hàng đá chặn biên, trong bản đồ giữ nguyên", () => {
+    expect([-3, -2, -1, 0, 1].map((i) => mirror(i, 8))).toEqual([3, 2, 1, 0, 1]);
+    expect([6, 7, 8, 9, 10].map((i) => mirror(i, 8))).toEqual([6, 7, 6, 5, 4]);
+    expect(mirror(-99, 8)).toBe(7);
+    expect(mirror(99, 8)).toBe(0);
+  });
+
+  it("chỉ dựng ô NGOÀI biên, trong dải, và không dựng gì khi khung nằm gọn giữa bản đồ", () => {
+    const [w, h] = [40, 30];
+    const v = { x: -900, y: -900, width: 1200, height: 1200 };
+    const cells = outCells(v, w, h);
+    expect(cells.length).toBeGreaterThan(100);
+    for (const c of cells) {
+      expect(c.x < 0 || c.y < 0 || c.x >= w || c.y >= h).toBe(true);
+      expect(Math.min(c.x, c.y)).toBeGreaterThanOrEqual(-BAND);
+      expect([c.mx, c.my]).toEqual([Math.abs(c.x), Math.abs(c.y)]);
+      expect(c.flip).toBe(c.x < 0);
+    }
+    expect(new Set(cells.map((c) => `${c.x},${c.y}`)).size).toBe(cells.length);
+    expect(outCells({ x: 320, y: 320, width: 300, height: 200 }, w, h)).toEqual([]);
+  });
+
+  it("góc đông nam: đủ ô cả hai phía, không quá dải", () => {
+    const [w, h] = [40, 30];
+    const cells = outCells(
+      { x: w * TILE - 200, y: h * TILE - 200, width: 1200, height: 1200 },
+      w,
+      h,
+    );
+    expect(Math.max(...cells.map((c) => c.x))).toBe(w + BAND - 1);
+    expect(Math.max(...cells.map((c) => c.y))).toBe(h + BAND - 1);
+    expect(cells.some((c) => c.x >= w && c.y < h)).toBe(true);
+    expect(cells.some((c) => c.x < w && c.y >= h)).toBe(true);
+  });
+
+  it("bản đồ hẹp hơn dải: không lặp mép", () => {
+    for (const c of outCells({ x: -900, y: -900, width: 2000, height: 2000 }, 5, 5))
+      expect(Math.max(Math.abs(c.x - 2), Math.abs(c.y - 2))).toBeLessThanOrEqual(6);
+  });
+
+  it("sương: trong suốt ở mép, tăng đều, đặc ở cuối dải; nền vẽ đủ tới chỗ sương đặc", () => {
+    expect(mistAt(0)).toBe(0);
+    expect(mistAt(1)).toBe(1);
+    for (let t = 0.1; t <= 1; t += 0.1) expect(mistAt(t)).toBeGreaterThan(mistAt(t - 0.1));
+    expect(GROUND_OUT * GROUND_CHUNK).toBeGreaterThanOrEqual(BAND * TILE);
+    expect(BAND * TILE + FAR).toBeGreaterThan(VIEW_MAX_W / 2);
+    const c = mistColor(0xffffff);
+    expect(c >> 16).toBeLessThan(0x80);
+  });
+
+  it("mảnh nền: thêm đúng vành ngoài biên khi được phép, giữa bản đồ không thêm mảnh nào", () => {
+    const W = 20 * GROUND_CHUNK;
+    const goc = { x: -600, y: -600, width: 1000, height: 1000 };
+    const g = wantedChunks(goc, W, W, 1, GROUND_OUT);
+    expect(Math.min(...g.map((c) => c.cx))).toBe(-GROUND_OUT);
+    expect(Math.min(...g.map((c) => c.cy))).toBe(-GROUND_OUT);
+    expect(Math.min(...wantedChunks(goc, W, W).map((c) => c.cx))).toBe(0);
+    const giua = { x: W / 2, y: W / 2, width: 1000, height: 1000 };
+    expect(wantedChunks(giua, W, W, 1, GROUND_OUT)).toEqual(wantedChunks(giua, W, W));
+  });
+});
+
+/** Cảnh giả: `image` / `rectangle` ghi lại thuộc tính, mọi hàm đặt trả về chính nó. */
+function gia() {
+  const made: any[] = [];
+  const obj = (x: number, y: number, key: string, frame?: string) => {
+    const o: any = { x, y, key, frame, visible: true, dead: false };
+    o.setTexture = (k: string, f: string) => ((o.key = k), (o.frame = f), o);
+    o.setPosition = (a: number, b: number) => ((o.x = a), (o.y = b), o);
+    o.setVisible = (v: boolean) => ((o.visible = v), o);
+    o.setTint = (t: number) => ((o.tint = t), o);
+    o.setFlipX = (v: boolean) => ((o.flipX = v), o);
+    o.setDepth = (d: number) => ((o.depth = d), o);
+    for (const k of ["setOrigin", "setDisplaySize", "setAngle", "setScale"]) o[k] = () => o;
+    o.destroy = () => (o.dead = true);
+    made.push(o);
+    return o;
+  };
+  const scene: any = {
+    textures: { exists: () => true },
+    add: { image: obj, rectangle: (x: number, y: number) => obj(x, y, "") },
+  };
+  return { scene, made };
+}
+const [W, H] = [40, 30];
+const map: any = { def: { w: W, h: H }, worldW: W * TILE, worldH: H * TILE };
+const cay = (cx: number, cy: number, cao = 96, visible = true): any => ({
+  x: (cx + 0.5) * TILE,
+  y: (cy + 1) * TILE,
+  originX: 0.5,
+  originY: 1,
+  displayHeight: cao,
+  scaleX: 1,
+  scaleY: 1,
+  flipX: false,
+  visible,
+  texture: { key: "cay" },
+  frame: { name: "f" },
+});
+const khung = (x: number, y: number): any => ({
+  x,
+  y,
+  width: 800,
+  height: 600,
+  right: x + 800,
+  bottom: y + 600,
+});
+
+describe("lớp ngoài biên", () => {
+  const dung = (trees: any[], v: any) => {
+    const { scene, made } = gia();
+    const nb = new NgoaiBien(scene, map, 0xffffff);
+    nb.step(v, { trees }, "");
+    const thay = () => made.filter((o) => o.key === "cay" && o.visible && !o.dead);
+    return { nb, made, thay };
+  };
+
+  it("cây sát mép tây soi sang ngoài, lật, nhuộm xỉn, nằm dưới mọi thực thể", () => {
+    const { thay } = dung([cay(2, 8), cay(5, 8, 96, false), cay(20, 15)], khung(-300, 0));
+    expect(thay()).toHaveLength(1);
+    const t = thay()[0];
+    expect([t.x, t.y]).toEqual([-1.5 * TILE, 9 * TILE]);
+    expect(t.flipX).toBe(true);
+    expect(t.tint).toBe(OUT_TINT);
+    expect(t.depth).toBeLessThan(-6);
+  });
+
+  it("vật rộng hai ô sát mép đông và mép tây đều soi ra ngoài, liền với vật gốc", () => {
+    const rong = (x: number) => ({ ...cay(0, 8), x: x * TILE });
+    const dong = dung([rong(W - 1)], khung(W * TILE - 500, 0)).thay();
+    expect(dong.map((t) => t.x)).toEqual([W * TILE]);
+    expect(
+      dung([rong(1)], khung(-300, 0))
+        .thay()
+        .map((t) => t.x),
+    ).toEqual([0]);
+  });
+
+  it("đường vẽ cũ: ô nền ngoài biên giữ nguyên màu, ô trang trí mới nhuộm xỉn", () => {
+    const { scene, made } = gia();
+    const lop = (key: string): any => ({
+      getTileAt: () => ({
+        index: 0,
+        flipX: false,
+        tileset: { image: { key, has: () => true }, tileWidth: TILE, tileHeight: TILE },
+      }),
+    });
+    const nb = new NgoaiBien(scene, map, 0xffffff);
+    nb.step(khung(-300, 64), { trees: [], ground: lop("nen"), decor: lop("do") }, "");
+    const mau = (k: string) => [...new Set(made.filter((o) => o.key === k).map((o) => o.tint))];
+    expect(mau("nen")).toEqual([0xffffff]);
+    expect(mau("do")).toEqual([OUT_TINT]);
+  });
+
+  it("dưới mép nam: cây thấp vẫn mọc, cây cao lấn vào trong bản đồ thì bỏ", () => {
+    const v = khung(200, H * TILE - 300);
+    expect(
+      dung([cay(10, H - 3, 40)], v)
+        .thay()
+        .map((t) => t.y),
+    ).toEqual([(H + 2) * TILE]);
+    expect(dung([cay(10, H - 3, 200)], v).thay()).toHaveLength(0);
+  });
+
+  it("vào giữa bản đồ thì ẩn hết; quay lại dùng lại hình cũ; huỷ thì sạch", () => {
+    const { nb, made, thay } = dung([cay(2, 8)], khung(-300, 0));
+    const trees = [cay(2, 8)];
+    const n = made.length;
+    nb.step(khung(300, 200), { trees }, "");
+    expect(thay()).toHaveLength(0);
+    nb.step(khung(-300, 0), { trees }, "");
+    expect(thay()).toHaveLength(1);
+    expect(made.length).toBe(n);
+    nb.destroy();
+    expect(made.every((o) => o.dead)).toBe(true);
+  });
+
+  it("cảnh nối đủ: dựng theo mỗi lần dựng nền, gỡ cùng nền, chạy mỗi khung", () => {
+    const s = fs.readFileSync("client/src/scenes/WorldScene.ts", "utf8");
+    expect(s.match(/^ {4}this\.startNgoaiBien\(\);/gm)).toHaveLength(1);
+    expect(s.match(/^ {4}this\.stepNgoaiBien\(\);/gm)).toHaveLength(1);
+    expect(s).toMatch(/destroyTiledVisual\(\) \{[^}]*this\.ngoaiBien\?\.destroy\(\)/);
+  });
+});

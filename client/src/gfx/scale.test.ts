@@ -10,6 +10,11 @@ import {
   VIEW_MAX_W,
   attachScale,
   cameraBoundsFor,
+  hudInsets,
+  PERSON_DOWN,
+  PERSON_HALF_W,
+  PERSON_UP,
+  type HudBox,
   canvasSizeFor,
   computeRenderScale,
   fitZoom,
@@ -392,8 +397,73 @@ describe("gfx/scale: cameraBoundsFor (bản đồ hẹp hơn vùng nhìn nằm G
     expect(body.indexOf("setZoom")).toBeGreaterThanOrEqual(0);
     expect(body.indexOf("setZoom")).toBeLessThan(body.indexOf("cameraBoundsFor("));
     // gọi ở ba chỗ: tạo cảnh, đổi cỡ cửa sổ, đổi bản đồ; gỡ listener khi tắt cảnh
-    expect(src.match(/this\.applyCameraFrame\(\)/g)?.length).toBe(2);
+    expect(src.match(/this\.applyCameraFrame\(\)/g)?.length).toBe(3); // tạo cảnh, đổi bản đồ, lề HUD đổi
+    expect(src).toMatch(/this\.stepHudPad\(/);
     expect(src).toContain('this.scale.on("resize", this.applyCameraFrame, this)');
     expect(src).toContain('this.scale.off("resize", this.applyCameraFrame, this)');
+  });
+});
+
+describe("gfx/scale: lề camera theo HUD (mục 149)", () => {
+  const box = (left: number, top: number, w: number, h: number): HudBox => ({
+    left,
+    top,
+    right: left + w,
+    bottom: top + h,
+  });
+  const hit = (a: HudBox, b: HudBox) =>
+    a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  // bố cục giống thật: bảng trái, bản đồ nhỏ phải, khung chat, cụm nút
+  const LAYOUTS: [number, number, HudBox[]][] = [
+    [390, 844, [box(8, 8, 190, 120), box(300, 8, 82, 100), box(318, 560, 64, 270), box(8, 700, 60, 60), box(180, 650, 130, 180)]], // prettier-ignore
+    [844, 390, [box(8, 8, 185, 150), box(700, 8, 136, 110), box(8, 250, 180, 130), box(610, 190, 226, 190)]], // prettier-ignore
+    [1280, 720, [box(12, 12, 250, 200), box(1120, 12, 148, 170), box(12, 520, 380, 188), box(980, 560, 288, 148)]], // prettier-ignore
+  ];
+
+  it.each(LAYOUTS)(
+    "%ix%i: ở bốn góc, giữa bốn cạnh và giữa màn, không hộp nào che người",
+    (w, h, boxes) => {
+      const m = hudInsets(w, h, boxes);
+      for (const x of [m.left, w / 2, w - m.right])
+        for (const y of [m.top, h / 2, h - m.bottom]) {
+          const person = box(
+            x - PERSON_HALF_W,
+            y - PERSON_UP,
+            2 * PERSON_HALF_W,
+            PERSON_UP + PERSON_DOWN,
+          );
+          expect(boxes.filter((b) => hit(person, b))).toEqual([]);
+          expect(person.left).toBeGreaterThanOrEqual(0);
+          expect(person.top).toBeGreaterThanOrEqual(0);
+          expect(person.right).toBeLessThanOrEqual(w);
+          expect(person.bottom).toBeLessThanOrEqual(h);
+        }
+    },
+  );
+
+  it("HUD giữa màn không tránh nổi thì không đổi lấy lề to hơn; lề không bao giờ quá tâm màn", () => {
+    const cot = box(0, 0, 190, 390);
+    // thanh nút đè cả chỗ giữa màn: lề trái vẫn theo cột, lề phải không phình
+    const m = hudInsets(844, 390, [cot, box(400, 180, 60, 30)]);
+    expect(m.left).toBe(190 + PERSON_HALF_W);
+    expect(m.right).toBeLessThan(200);
+    const full = hudInsets(844, 390, [box(0, 0, 844, 150)]);
+    expect(full.top).toBeLessThanOrEqual(195);
+  });
+
+  it("không HUD thì chỉ chừa đúng nửa hộp người; hộp thoại giữa màn không đẩy camera", () => {
+    const bare = { left: PERSON_HALF_W, right: PERSON_HALF_W, top: PERSON_UP, bottom: PERSON_DOWN };
+    expect(hudInsets(1280, 720, [])).toEqual(bare);
+    expect(hudInsets(1280, 720, [box(340, 160, 600, 400)])).toEqual(bare);
+  });
+
+  it("nới giới hạn cuộn đúng lề từng phía; bản đồ hẹp nằm giữa VÙNG TRỐNG", () => {
+    const m = { top: 100, right: 40, bottom: 200, left: 10 };
+    expect(cameraBoundsFor(3000, 2000, 800, 600, m)).toEqual({ x: -10, y: -100, width: 3050, height: 2300 }); // prettier-ignore
+    const b = cameraBoundsFor(300, 200, 800, 900, m);
+    expect([b.width, b.height]).toEqual([800, 900]);
+    // khoảng từ mép màn tới bản đồ = lề + phần dư chia đều
+    expect(0 - b.x - m.left).toBeCloseTo(b.x + b.width - 300 - m.right, 9);
+    expect(0 - b.y - m.top).toBeCloseTo(b.y + b.height - 200 - m.bottom, 9);
   });
 });

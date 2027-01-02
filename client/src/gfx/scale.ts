@@ -40,23 +40,115 @@ export interface CameraBounds {
   height: number;
 }
 
+/** Lề bốn phía (mục 149): khoảng cách nhỏ nhất từ người chơi tới mép màn hình. Đơn vị do nơi dùng quyết (CSS px hoặc px thế giới). */
+export interface Insets {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+export const NO_INSETS: Readonly<Insets> = { top: 0, right: 0, bottom: 0, left: 0 };
+
+/** Hộp một phần HUD trên màn hình (CSS px, gốc trên trái). */
+export interface HudBox {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/** Vùng phải trống quanh người chơi (CSS px): rộng 120, cao 90 tính cả tên trên đầu, quanh điểm chân. */
+export const PERSON_HALF_W = 60;
+export const PERSON_UP = 65;
+export const PERSON_DOWN = 25;
+
+/** Hộp phủ tâm màn hình và rộng hơn tỉ lệ này là hộp thoại / lớp phủ: không đẩy camera vì nó. */
+const OVERLAY_SHARE = 0.15;
+/** Chồng lấn không quá số px này coi như không che. */
+const SLACK = 2;
+/** Số đoạn chia mỗi cạnh khi xét chỗ đứng. */
+const EDGE_STEPS = 4;
+
+/**
+ * Lề camera từ các hộp HUD thật. Xét 16 chỗ người đứng trên màn khi ở góc / mép bản đồ (năm chỗ mỗi cạnh của hình chữ nhật lề); chọn bốn lề sao cho
+ * số chỗ bị HUD che ÍT nhất, rồi lề nhỏ nhất (lộ ít ngoài biên). Đếm chỗ chứ không đo diện tích: HUD nằm giữa màn thì không lề nào tránh nổi, khi đó
+ * không đổi lấy lề to hơn chỉ để bớt vài px. Lề không bao giờ quá tâm màn: giới hạn cuộn chỉ kéo người từ mép VỀ tâm, giữa bản đồ người luôn ở tâm.
+ */
+export function hudInsets(cssW: number, cssH: number, boxes: readonly HudBox[]): Insets {
+  const cx = cssW / 2;
+  const cy = cssH / 2;
+  const obs = boxes.filter((b) => {
+    const w = b.right - b.left;
+    const h = b.bottom - b.top;
+    if (w <= 0 || h <= 0) return false;
+    const coversCenter = b.left < cx && b.right > cx && b.top < cy && b.bottom > cy;
+    return !(coversCenter && w * h > OVERLAY_SHARE * cssW * cssH);
+  });
+  /** Các giá trị đáng thử của một lề: sát mép, hoặc vừa qua khỏi một hộp; không quá `max`. */
+  const options = (min: number, max: number, past: number[]) =>
+    [...new Set([min, ...past.map((v) => Math.ceil(v) + min), max])].filter(
+      (v) => v >= min && v <= max,
+    );
+  const ls = options(PERSON_HALF_W, cx, obs.map((b) => b.right)); // prettier-ignore
+  const rs = options(PERSON_HALF_W, cssW - cx, obs.map((b) => cssW - b.left)); // prettier-ignore
+  const ts = options(PERSON_UP, cy, obs.map((b) => b.bottom)); // prettier-ignore
+  const bs = options(PERSON_DOWN, cssH - cy, obs.map((b) => cssH - b.top)); // prettier-ignore
+  /** Người đứng ở điểm chân (x, y) có bị hộp nào che quá `SLACK` px ở cả hai chiều không. */
+  const blocked = (x: number, y: number) =>
+    obs.some(
+      (o) =>
+        Math.min(x + PERSON_HALF_W, o.right) - Math.max(x - PERSON_HALF_W, o.left) > SLACK &&
+        Math.min(y + PERSON_DOWN, o.bottom) - Math.max(y - PERSON_UP, o.top) > SLACK,
+    );
+  let best: Insets = { ...NO_INSETS };
+  let bestHit = Infinity;
+  let bestCost = Infinity;
+  for (const left of ls)
+    for (const right of rs)
+      for (const top of ts)
+        for (const bottom of bs) {
+          const cost = (left + right) / cssW + (top + bottom) / cssH;
+          if (bestHit === 0 && cost >= bestCost) continue;
+          const dx = (cssW - right - left) / EDGE_STEPS;
+          const dy = (cssH - bottom - top) / EDGE_STEPS;
+          let hit = 0;
+          for (let i = 0; i < EDGE_STEPS && hit <= bestHit; i++) {
+            if (blocked(left + i * dx, top)) hit++;
+            if (blocked(cssW - right, top + i * dy)) hit++;
+            if (blocked(cssW - right - i * dx, cssH - bottom)) hit++;
+            if (blocked(left, cssH - bottom - i * dy)) hit++;
+          }
+          if (hit < bestHit || (hit === bestHit && cost < bestCost)) {
+            bestHit = hit;
+            bestCost = cost;
+            best = { left, right, top, bottom };
+          }
+        }
+  return best;
+}
+
 /**
  * Giới hạn cuộn của camera cho bản đồ `worldW x worldH` khi vùng nhìn là `viewW x viewH` (px thế giới = canvas / zoom).
  *
- * Phaser kẹp camera vào `bounds`; bản đồ HẸP hơn vùng nhìn (đấu trường chặn đường 1152 px, vùng ẩn, bí cảnh nhỏ trên màn
- * 1280 px trở lên) thì bị kẹp vào mép TRÁI / TRÊN và hở một dải nền ở mép phải / dưới. Nới `bounds` ra đúng bằng vùng nhìn
- * và đặt ĐỐI XỨNG quanh bản đồ: camera chỉ còn một vị trí cuộn, bản đồ nằm giữa màn hình, dải nền chia đều hai bên.
- * Chiều nào bản đồ đủ rộng thì giữ nguyên `(0, 0, worldW, worldH)` (không đổi hành vi cũ ở bản đồ thường).
+ * Phaser kẹp camera vào `bounds`. Nới `bounds` thêm lề `m` (px thế giới, mục 149) để ở góc bản đồ người chơi không chui xuống dưới HUD; phần lộ ra ngoài
+ * biên chỉ là hình. Bản đồ (kể cả lề) HẸP hơn vùng nhìn thì nới ra đúng bằng vùng nhìn, chia đều hai bên: camera chỉ còn một vị trí cuộn và bản đồ nằm
+ * giữa VÙNG TRỐNG, thay vì dính mép trái / trên.
  */
 export function cameraBoundsFor(
   worldW: number,
   worldH: number,
   viewW: number,
   viewH: number,
+  m: Readonly<Insets> = NO_INSETS,
 ): CameraBounds {
-  const width = Math.max(worldW, viewW);
-  const height = Math.max(worldH, viewH);
-  return { x: (worldW - width) / 2, y: (worldH - height) / 2, width, height };
+  const width = Math.max(worldW + m.left + m.right, viewW);
+  const height = Math.max(worldH + m.top + m.bottom, viewH);
+  return {
+    x: (worldW + m.right - m.left - width) / 2,
+    y: (worldH + m.bottom - m.top - height) / 2,
+    width,
+    height,
+  };
 }
 
 export interface RenderScaleProfile {

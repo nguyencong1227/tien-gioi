@@ -147,8 +147,14 @@ const SU_GIA_CASES = [
   ["to_kiem_thanh", "NPC-75", "kiem_nhan_gia"],
   ["yen_bac_quy", "NPC-76", "kiem_nhan_gia"],
 ] as const;
+/** NPC-77..79 (#3871, Sa Ổ Trạm): CHỜ DUYỆT, chưa vào game, id tạm tới khi `shared/` có; cấu hình ở `npc-tu-lam/sa-o.mjs`. */
+const SA_O_CASES = [
+  ["sa_o_lai_buon", "NPC-77"],
+  ["sa_o_giu_gieng", "NPC-78"],
+  ["sa_o_dao_mo", "NPC-79"],
+] as const;
 /** Người chờ duyệt chưa có trong game: thẻ một khung không có hình hiện tại. */
-const CHUA_VAO_GAME = [...HAN_GIAO_CASES, ...DONG_PHU_CASES];
+const CHUA_VAO_GAME = [...HAN_GIAO_CASES, ...DONG_PHU_CASES, ...SA_O_CASES];
 /** NPC-21..28: cấu hình ở `npc-tu-lam/uy-van.mjs`. */
 const UY_VAN_CASES = CASES.filter(([, ma]) => /^NPC-2[1-8]$/.test(ma));
 
@@ -1037,18 +1043,22 @@ const {
   NPC_DONG_TAC_HAN_GIAO,
   NPC_DONG_TAC_DONG_PHU,
   NPC_DONG_TAC_SU_GIA,
+  NPC_DONG_TAC_SA_O,
 } = (await import(DONG_TAC_URL)) as Record<
   | "NPC_DONG_TAC"
   | "NPC_DONG_TAC_CHO_DUYET"
   | "NPC_DONG_TAC_HAN_GIAO"
   | "NPC_DONG_TAC_DONG_PHU"
-  | "NPC_DONG_TAC_SU_GIA",
+  | "NPC_DONG_TAC_SU_GIA"
+  | "NPC_DONG_TAC_SA_O",
   DongTacNpc
 >;
 const DONG_PHU_URL = new URL("../scripts/npc-tu-lam/dong-phu.mjs", import.meta.url).href;
 const { NPC_DONG_PHU } = (await import(DONG_PHU_URL)) as {
   NPC_DONG_PHU: Record<string, { ma: string }>;
 };
+const SA_O_URL = new URL("../scripts/npc-tu-lam/sa-o.mjs", import.meta.url).href;
+const { NPC_SA_O } = (await import(SA_O_URL)) as { NPC_SA_O: Record<string, { ma: string }> };
 const SU_GIA_URL = new URL("../scripts/npc-tu-lam/su-gia.mjs", import.meta.url).href;
 const { NPC_SU_GIA } = (await import(SU_GIA_URL)) as {
   NPC_SU_GIA: Record<string, { ma: string; muon: string }>;
@@ -1068,7 +1078,8 @@ describe("NPC nhiều khung (#2864)", () => {
   const MA_DONG_PHU = Object.entries(NPC_DONG_TAC_DONG_PHU);
   const MA_HAN_GIAO = Object.entries(NPC_DONG_TAC_HAN_GIAO);
   const MA_SU_GIA = Object.entries(NPC_DONG_TAC_SU_GIA);
-  const MA_HET = [...MA, ...MA_CHO, ...MA_HAN_GIAO, ...MA_DONG_PHU, ...MA_SU_GIA];
+  const MA_SA_O = Object.entries(NPC_DONG_TAC_SA_O);
+  const MA_HET = [...MA, ...MA_CHO, ...MA_HAN_GIAO, ...MA_DONG_PHU, ...MA_SU_GIA, ...MA_SA_O];
   const manifest = () =>
     JSON.parse(fs.readFileSync(path.join(outDir, "manifest.json"), "utf-8")).ma as Record<
       string,
@@ -1943,13 +1954,17 @@ describe("NPC nhiều khung (#2864)", () => {
   });
 
   // ---------- trại Hàn Giao Lĩnh (#3426) và động phủ (#3496), chờ duyệt ----------
-  it("Hàn Giao Lĩnh, động phủ: các bảng khớp danh sách ở đây, KHÔNG lẫn vào bảng dựng atlas, atlas và gói NPC động không có hình của họ", () => {
+  it("Hàn Giao Lĩnh, động phủ, Sa Ổ Trạm: các bảng khớp danh sách ở đây, KHÔNG lẫn vào bảng dựng atlas, atlas và gói NPC động không có hình của họ", () => {
     const cap = (b: Record<string, { ma: string }>) =>
       Object.entries(b).map(([id, c]) => [id, c.ma]);
     expect(cap(NPC_HAN_GIAO)).toEqual(HAN_GIAO_CASES.map((c) => [...c]));
     expect(cap(NPC_DONG_PHU)).toEqual(DONG_PHU_CASES.map((c) => [...c]));
     expect(MA_DONG_PHU.map(([id, v]) => [id, v.ma])).toEqual(
       DONG_PHU_CASES.map(([id, ma]) => [id, `${ma}-DT`]),
+    );
+    expect(cap(NPC_SA_O)).toEqual(SA_O_CASES.map((c) => [...c]));
+    expect(MA_SA_O.map(([id, v]) => [id, v.ma])).toEqual(
+      SA_O_CASES.map(([id, ma]) => [id, `${ma}-DT`]),
     );
     expect(MA_HAN_GIAO.map(([id, v]) => [id, v.ma])).toEqual(
       HAN_GIAO_CASES.map(([id, ma]) => [id, `${ma}-DT`]),
@@ -2077,6 +2092,43 @@ describe("NPC nhiều khung (#2864)", () => {
     const bai = (f: number) => vung(DT, NGHE0 + f, [0x5fd0a4], 27, 37).y0;
     expect(bai(3)).toBeLessThan(bai(0) - 8);
     expect(bai(7)).toBeGreaterThan(bai(5) + 5);
+  });
+
+  it("NPC-77 lắc chuông: hai chuông văng qua văng lại, chuột cát trong gùi nhô lên nghe rồi thụt xuống; đứng thở không thấy chuột", () => {
+    const DT = "NPC-77-DT";
+    const chuong = (f: number) => vung(DT, NGHE0 + f, [0xe0b040], 30);
+    for (const f of [3, 5]) {
+      expect(chuong(f).x0, `khung ${f}`).toBeLessThan(chuong(f - 1).x0);
+      expect(chuong(f - 1).y0, `khung ${f - 1}`).toBeLessThan(chuong(0).y0);
+    }
+    const chuot = (i: number) => vung(DT, i, [0xc8a078], 0, 14);
+    for (const f of tam) expect(chuot(f).n, `thở ${f}`).toBe(0);
+    expect(tam.map((f) => chuot(NGHE0 + f).n > 0)).toEqual(tam.map((f) => f >= 2));
+    expect(chuot(NGHE0 + 4).y0).toBeLessThan(chuot(NGHE0 + 2).y0);
+    expect(chuot(NGHE0 + 7).y0).toBeGreaterThan(chuot(NGHE0 + 5).y0 + 3);
+  });
+
+  it("NPC-78 rót nước: nước chạm đất mới có vũng, có vũng mới có mầm, mầm cao dần và nở hoa ở khung cuối", () => {
+    const DT = "NPC-78-DT";
+    const nuoc = (f: number) => vung(DT, NGHE0 + f, [0x58c4e8], 36);
+    expect(tam.map((f) => nuoc(f).n > 0)).toEqual(tam.map((f) => f >= 3));
+    expect(nuoc(4).y1).toBeGreaterThan(nuoc(3).y1 + 4);
+    const mam = (f: number) => vung(DT, NGHE0 + f, [0x3c8c3c, 0x6cc850, 0x8ce068], 36);
+    expect(tam.map((f) => mam(f).n > 0)).toEqual(tam.map((f) => f >= 5));
+    for (const f of [6, 7]) expect(mam(f).y0, `khung ${f}`).toBeLessThan(mam(f - 1).y0);
+    const hoa = (f: number) => vung(DT, NGHE0 + f, [0xff8aa8], 36).n;
+    expect(tam.map((f) => hoa(f) > 0)).toEqual(tam.map((f) => f === 7));
+  });
+
+  it("NPC-79 xúc cát: xẻng cắm xuống mới có đống cát, cổ vật nhô cao dần sau khi xúc và không lòi ra dưới đống cát", () => {
+    const DT = "NPC-79-DT";
+    const cat = (f: number) => vung(DT, NGHE0 + f, [0xe8c47c], 38);
+    expect(cat(1).n).toBe(0);
+    expect(cat(2).n).toBeGreaterThan(5);
+    const co = (f: number) => vung(DT, NGHE0 + f, [0x4c9c84], 38);
+    expect(tam.map((f) => co(f).n > 0)).toEqual(tam.map((f) => f >= 4 && f <= 6));
+    for (const f of [5, 6]) expect(co(f).y0, `khung ${f}`).toBeLessThan(co(f - 1).y0);
+    for (const f of [4, 5, 6]) expect(co(f).y1, `khung ${f}`).toBeLessThanOrEqual(cat(f).y1);
   });
 
   it("chưa vào game: atlas không có khung NPC động", () => {

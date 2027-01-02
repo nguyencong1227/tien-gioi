@@ -205,6 +205,7 @@ import {
 } from "../gfx/private-tileset";
 import { groundHalf, groundWanted, wavesWanted } from "../gfx/ground/ground-gate";
 import type { GroundLayer } from "../gfx/ground/ground-layer";
+import type { NgoaiBien } from "../gfx/ngoai-bien/ngoai-bien";
 import { khuDanCuWanted, taiLai } from "../gfx/khu-dan-cu/khu-dan-cu-gate";
 import type { KhuDanCuLayer } from "../gfx/khu-dan-cu/khu-dan-cu-layer";
 import { kyCanhWanted } from "../gfx/ky-canh/ky-canh-gate";
@@ -243,7 +244,15 @@ import {
   lightRect,
   planLight,
 } from "../gfx/map-light";
-import { cameraBoundsFor, fitZoom, toCssPoint } from "../gfx/scale";
+import {
+  NO_INSETS,
+  cameraBoundsFor,
+  fitZoom,
+  hudInsets,
+  toCssPoint,
+  type Insets,
+} from "../gfx/scale";
+import { readHudBoxes } from "../hud-boxes";
 import Phaser from "phaser";
 import type { Room } from "colyseus.js";
 import {
@@ -1029,6 +1038,9 @@ export class WorldScene extends Phaser.Scene {
   ground?: GroundLayer;
   /** Chống đua: chunk nền về sau khi đã gỡ / đổi bản đồ thì bị bỏ. */
   private groundSeq = 0;
+  /** Phần lộ ra ngoài biên bản đồ (mục 149.2): cây, đá soi gương và sương; công khai cho script chụp. */
+  ngoaiBien?: NgoaiBien;
+  private ngoaiBienSeq = 0;
   /** Kỳ cảnh (đảo bay... mục 104.3; `?kycanh=1` tới khi được duyệt); công khai cho script chụp. */
   kyCanh?: KyCanhLayer;
   /** Đồ trấn (#2943) của vùng đã có kỳ cảnh: tờ riêng `<vùng>-tran`. */
@@ -1419,6 +1431,8 @@ export class WorldScene extends Phaser.Scene {
     // Mũi tên chỉ hướng nhiệm vụ xoay quanh người chơi
     this.createNavArrow();
 
+    this.hudNextAt = 0;
+    this.hudSnap = true;
     this.applyCameraFrame();
     this.scale.on("resize", this.applyCameraFrame, this);
 
@@ -1890,6 +1904,9 @@ export class WorldScene extends Phaser.Scene {
     this.groundSeq++;
     this.ground?.destroy();
     this.ground = undefined;
+    this.ngoaiBienSeq++;
+    this.ngoaiBien?.destroy();
+    this.ngoaiBien = undefined;
     this.kyCanh?.destroy();
     this.kyCanh = undefined;
     this.doTran?.destroy();
@@ -2214,6 +2231,32 @@ export class WorldScene extends Phaser.Scene {
           undefined;
       })
       .catch(() => {});
+  }
+
+  /** Ngoài biên bản đồ (mục 149.2): nạp lười, dựng lại theo từng lần dựng nền (cả nền kiểu cũ). */
+  private startNgoaiBien() {
+    const seq = ++this.ngoaiBienSeq;
+    void import("../gfx/ngoai-bien/ngoai-bien")
+      .then(({ NgoaiBien }) => {
+        if (seq !== this.ngoaiBienSeq || !this.sys.isActive()) return;
+        this.ngoaiBien = new NgoaiBien(this, this.map, styleOf(this.styleId()).fog.color);
+      })
+      .catch(() => {});
+  }
+
+  private stepNgoaiBien() {
+    if (!this.ngoaiBien) return;
+    const [nen, decor] = this.visualLayers as Phaser.Tilemaps.TilemapLayer[];
+    this.ngoaiBien.step(
+      this.cameras.main.worldView,
+      {
+        trees: this.visualTrees,
+        decor: decor ?? this.decorLayer,
+        ground: this.ground ? undefined : (nen ?? this.mapLayer),
+      },
+      // đổi khi cảnh quan ghi thêm ô, nền tự nhiên về, kỳ cảnh xin tỉa cây
+      `${this.pendingGridTiles.length}|${!!this.ground}|${!!this.kyCanh}|${this.scenery?.state}`,
+    );
   }
 
   /** Đổi bậc đồ hoạ giữa chừng: xuống bậc Thấp thì gỡ kỳ cảnh ngay (bộ nhớ hình bậc này sát trần), lên lại thì dựng. */
@@ -2889,6 +2932,8 @@ export class WorldScene extends Phaser.Scene {
       }
     }
 
+    this.startNgoaiBien();
+
     // 2c. Ánh sáng môi trường + vignette theo kiểu bản đồ (hiện theo hồ sơ chất lượng)
     this.applyLight();
     this.applyFog();
@@ -3012,14 +3057,58 @@ export class WorldScene extends Phaser.Scene {
   private applyCameraFrame(): void {
     const cam = this.cameras.main;
     const d = getDisplay();
-    cam.setZoom(fitZoom(d.cssW, d.cssH) * d.renderScale);
+    const zoom = fitZoom(d.cssW, d.cssH);
+    cam.setZoom(zoom * d.renderScale);
+    const size = `${d.cssW}x${d.cssH}`;
+    if (size !== this.hudSize) {
+      // xoay máy / đổi cỡ: đo lại ngay, không trượt từ lề của cỡ cũ
+      this.hudSize = size;
+      this.hudSnap = true;
+      this.hudNextAt = 0;
+    }
+    const h = this.hudPad;
     const b = cameraBoundsFor(
       this.map.worldW,
       this.map.worldH,
       cam.displayWidth,
       cam.displayHeight,
+      { top: h.top / zoom, right: h.right / zoom, bottom: h.bottom / zoom, left: h.left / zoom },
     );
     cam.setBounds(b.x, b.y, b.width, b.height);
+  }
+
+  /** Lề camera theo HUD thật (CSS px, mục 149): giá trị đang dùng, đích vừa đo, lúc đo kế, và cỡ màn lúc đo. */
+  private hudPad: Insets = { ...NO_INSETS };
+  private hudGoal: Insets = { ...NO_INSETS };
+  private hudNextAt = 0;
+  private hudSnap = true;
+  private hudSize = "";
+  private hudKey = "";
+
+  /** Đo hộp HUD 4 lần/giây (mở / thu bảng, hiện nút), rồi trượt lề về đích để camera không giật. */
+  private stepHudPad(now: number, deltaMs: number): void {
+    if (typeof document === "undefined") return;
+    if (now >= this.hudNextAt) {
+      this.hudNextAt = now + 250;
+      const d = getDisplay();
+      const boxes = readHudBoxes(document, d.cssW, d.cssH);
+      const key = `${d.cssW}x${d.cssH}:${JSON.stringify(boxes)}`;
+      if (key !== this.hudKey) {
+        this.hudKey = key;
+        this.hudGoal = hudInsets(d.cssW, d.cssH, boxes);
+      }
+    }
+    const k = this.hudSnap ? 1 : 1 - Math.exp(-8 * (deltaMs / 1000));
+    this.hudSnap = false;
+    let changed = false;
+    for (const side of ["top", "right", "bottom", "left"] as const) {
+      const gap = this.hudGoal[side] - this.hudPad[side];
+      if (gap === 0) continue;
+      this.hudPad[side] =
+        Math.abs(gap * (1 - k)) < 0.5 ? this.hudGoal[side] : this.hudPad[side] + gap * k;
+      changed = true;
+    }
+    if (changed) this.applyCameraFrame();
   }
 
   private spawnNpcs() {
@@ -5033,6 +5122,7 @@ export class WorldScene extends Phaser.Scene {
     const t0 = this.perfEnabled ? performance.now() : 0;
     this.acc = Math.min(this.acc + deltaMs, 250);
     this.stepMoveStop();
+    this.stepHudPad(performance.now(), deltaMs);
     while (this.acc >= TICK_MS) {
       this.acc -= TICK_MS;
       this.fixedStep();
@@ -5061,6 +5151,7 @@ export class WorldScene extends Phaser.Scene {
     this.stepTilePool();
     this.ground?.step();
     this.ground?.stepWaves(this.time.now, wavesWanted(window.location.search, getQuality()));
+    this.stepNgoaiBien();
     this.dungeonGate?.step(this.predX, this.predY, this.time.now, getQuality().reducedMotion);
     this.kyCanh?.step(this.time.now, getQuality().reducedMotion);
     this.doTran?.step(this.time.now, getQuality().reducedMotion);
