@@ -35,6 +35,7 @@
 - **Mẫu đòn riêng cho Độc Giác Trùng (I, mục 139.3; thẻ DQ-11, chờ duyệt, CHƯA nối vào game):** hai tuyến dịch phụt ra, xoắn vào nhau khi bay, trúng thì khoét đất thành hố mép cháy sáng và phụt hơi; 22 khung, vẽ bằng mã.
 - **Mẫu ba vật để bay ngoài phi kiếm (I, mục 147, 148; thẻ NV-37..39, chờ duyệt, CHƯA nối vào game):** đứng trên hồ lô phun khói, ngồi xếp bằng trên đài sen, cưỡi bạch hạc đập cánh; đủ các hướng bay, có cất cánh và đáp, nam và nữ.
 - **Mười bảy quái bắn xa có đạn riêng (I, #3807, mục 139, 146; thẻ DQ-14..22, đã duyệt, ĐÃ vào game ở mọi bậc đồ hoạ):** cóc và chim độc nhả bong bóng nọc, chim ưng phóng lông dao, huyết tu vươn bàn tay máu, sói hú ra đầu sói bằng gió, hồn ma thả lửa có mặt, vượn ném linh thạch, Kiếm Linh phóng kiếm, Hào Quang Linh ném bánh xe nắng, Sương Hồ bắn hoa tuyết ba đuôi; trước nay các con này dùng chung đạn theo hệ.
+- **Đạn bay sang trái đúng đường bay (I, #3807):** đạn lông dao, sói hú và hoa tuyết bay sang trái từng bị lệch 2 px so với khi bay sang phải.
 - **Máy cấu hình thấp thấy đúng con vật ở năm bản đồ yêu tộc (I, #3720):** 41 loài từng mượn hình con khác ở mức đồ hoạ Thấp (Kim Cương Viên hiện thành hổ...) nay có hình riêng; mức Vừa và Cao không đổi.
 - **Vệt đòn không còn bị cắt thẳng ở mép (I, góp ý của M):** tia vuốt của Cửu Vĩ Thiên Hồ, mảnh đá của Đại Thánh Viên, hơi sương của Thanh Lân Xà; dáng con vật giữ nguyên.
 

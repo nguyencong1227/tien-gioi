@@ -850,6 +850,22 @@ describe("TelegraphLayer: đạn có hình nhiều khung (#2942)", () => {
     expect(imgs.every((i) => i.destroyed)).toBe(true);
   });
 
+  it("tờ đạn có neo không nằm giữa ô: bay sang trái là ảnh gương đúng của bay sang phải, không bị dời dọc", () => {
+    const soi = ownBolt("hac_phong_lang")!;
+    const { h, ay } = soi.art.fly;
+    expect(ay * 2).not.toBe(h);
+    const tam = (angle: number) => {
+      const mac = { fly: soi.fly.key, hit: soi.hit.key, art: soi.art };
+      const { layer, imgs } = make(24, { value: true }, undefined, undefined, () => mac);
+      layer.bolt(bolt({ angle }), 0);
+      // Phaser lật TRONG ô: hàng `ay` của tờ hiện ở hàng `h - ay`; lệch bao nhiêu so với đường bay?
+      const { flipY, origin } = imgs[0]!;
+      return [flipY, (flipY ? h - ay : ay) - origin[1]! * h];
+    };
+    expect(tam(0)).toEqual([false, 0]);
+    expect(tam(Math.PI)).toEqual([true, 0]);
+  });
+
   it("gỡ tờ giữa chừng (xuống bậc Thấp): đạn bay tiếp bằng nét, đạn đang vỡ thì bỏ, vùng báo trước còn nguyên", () => {
     const { layer, imgs, made } = co();
     layer.warn(warn(), 0);
