@@ -897,6 +897,16 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
     let injected = false;
     let ended = false;
     let observeFrom = 0;
+    // #3381: fleeAngle (quest-walk.ts) tránh TỔNG mọi quái gây hấn trong tầm bot (foeList), KHÔNG chỉ 4 sói ta thả. Quái ngẫu
+    // nhiên trong phòng gần bot phía +D có thể nặng hơn sói => fleeAngle lệch / ngược => bot chạy sai hướng, fleeProgress ~0 hoặc
+    // âm (mẫu đỏ CI: -553px vào sói; frames=160 vẫn đỏ). Sửa: dọn SẠCH quái gây hấn quanh bot — TRƯỚC khi thả sói VÀ giữ sạch mỗi
+    // nhịp (TRỪ 4 sói ta thả) => fleeAngle chỉ về +D (xa sói), bot chạy thẳng thoát, deterministik. KHÔNG đổi cửa sổ sang đếm khung /
+    // nới hạn: mẫu frames=160 mà vẫn đỏ chứng tỏ KHÔNG phải thiếu khung do tải.
+    // Bán kính = DEATH_FOE_RADIUS (400): bot's foeList (quest-walk.ts) chỉ quái trong bán kính này => dọn SẠCH hết trong này thì
+    // fleeAngle CHỈ còn bị 4 sói ta thả chi phối. (260 thiếu: quái 260-400 vẫn lệch fleeAngle ra khỏi hành lang +D => bot xoay vào
+    // tường đứng yên — mẫu đỏ 1/12: sentFleeProgress=85.5 mà fleeProgress=4.5.)
+    const FLEE_ISO_RADIUS = DEATH_FOE_RADIUS;
+    const injectedWolfIds = new Set<string>();
     // Đo chỉ trong các khoảng 50 ms bot ĐANG rút (có thêm input rút): ngoài khoảng đó bot có thể vào / ra chế độ rút (khí huyết, đàn sói đổi chỗ) và đi săn, đo cả lúc đó thì đỏ oan
     // dưới tải (đã gặp: bot đuổi con thỏ về phía đông 235 px giữa hai đợt rút). Hướng rút = tổng dịch chuyển trục x của các khoảng rút; "không bấm chiêu khi rút" đo thẳng bằng
     // `botFleeStats.castsWhileFleeing` (bộ đếm trong chính mã bot), không phụ thuộc nhịp.
@@ -935,6 +945,15 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
         // `injected` vẫn false và ca đỏ ở dưới.
         const fleeDir = findOpenDirection(w.map, p.x, p.y);
         if (!fleeDir) return;
+        // #3381: dọn SẠCH quái gây hấn gần bot TRƯỚC khi thả sói, để fleeAngle chỉ bị 4 sói ta thả chi phối (xem FLEE_ISO_RADIUS).
+        const isoIds: string[] = [];
+        w.state.monsters.forEach((m: any, id: string) => {
+          if (isFleeThreat(m.kind) && Math.hypot(m.x - p.x, m.y - p.y) <= FLEE_ISO_RADIUS) isoIds.push(id);
+        });
+        for (const id of isoIds) {
+          w.state.monsters.delete(id);
+          w.mctrl.delete(id);
+        }
         injected = true;
         p.maxHp = FLEE_TEST_MAX_HP;
         p.hp = Math.floor(FLEE_TEST_MAX_HP * 0.65);
@@ -943,8 +962,10 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
         fleeDirY = fleeDirXy.dy;
         const sx = p.x - fleeDirXy.dx * 120;
         const sy = p.y - fleeDirXy.dy * 120;
-        for (let i = 0; i < 4; i++)
-          addMonster(w, "lang", sx + fleeDirXy.dx * (i * 20), sy + (i - 1.5) * 25);
+        for (let i = 0; i < 4; i++) {
+          const wid = addMonster(w, "lang", sx + fleeDirXy.dx * (i * 20), sy + (i - 1.5) * 25);
+          injectedWolfIds.add(wid.id); // TRỪ sói ta thả khỏi đợt dọn mỗi nhịp dưới
+        }
         // Ép ô chiêu SẴN SÀNG và đặt một con thỏ (mục tiêu săn) sát bot phía -D: nếu bot KHÔNG đang rút thì nó sẽ bấm chiêu ngay
         botKitStats.ready?.clear();
         addMonster(w, "tho", p.x - fleeDirXy.dx * 40, p.y - fleeDirXy.dy * 40);
@@ -954,6 +975,17 @@ describe("quest-walk: rút lui khi nguy (#1757 việc 1)", () => {
         // trang bị) có thể ghi maxHp về mức Luyện Khí ~176 — ghim lại để đệm máu lớn luôn giữ, bot KHÔNG chết trong cửa sổ (#2031).
         p.maxHp = FLEE_TEST_MAX_HP;
         p.hp = Math.floor(FLEE_TEST_MAX_HP * 0.65);
+        // #3381: giữ sạch quái gây hấn lọt gần bot mỗi nhịp (TRỪ 4 sói ta thả) để quái ngẫu nhiên KHÔNG xen vào fleeAngle giữa chừng
+        // (mẫu đỏ frames=160: bot xoay flee tránh quái xen => net ~0). Sói ta thả được giữ bởi injectedWolfIds nên bầy vẫn >= 4 => bot ở flee.
+        const isoMidIds: string[] = [];
+        w.state.monsters.forEach((m: any, id: string) => {
+          if (injectedWolfIds.has(id)) return;
+          if (isFleeThreat(m.kind) && Math.hypot(m.x - p.x, m.y - p.y) <= FLEE_ISO_RADIUS) isoMidIds.push(id);
+        });
+        for (const id of isoMidIds) {
+          w.state.monsters.delete(id);
+          w.mctrl.delete(id);
+        }
         // Ghi lại nếu bot VẪN chết thật (p.dead do beginLimbo) — không nên xảy ra với đệm máu lớn; assert botDied===false dưới để ca đỏ có chẩn đoán.
         if (p.dead) botDied = true;
         if (botFleeStats.frames > 0 && observeFrom === 0) {
