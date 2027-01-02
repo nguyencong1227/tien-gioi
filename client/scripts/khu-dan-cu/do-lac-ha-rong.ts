@@ -6,6 +6,7 @@ import type { Surface } from "../avatar/surface.mjs";
 import { vachBang } from "./vach-bang.mjs";
 import { HINH } from "../canh-quan/vung/lac-ha-rong.mjs";
 import { bam } from "../canh-quan/net.mjs";
+import { HINH as HAT } from "../canh-quan/vung/me-hat-hoang.mjs";
 import type { Hop } from "./bo-cuc";
 import { LOAI as LOAI_RONG } from "./dat-do-rong";
 import * as G from "./do-giao.mjs";
@@ -17,6 +18,8 @@ interface Loai {
   readonly chan: readonly [number, number];
   /** Chân rời hoặc lệch tâm (thay `chan`): [lệch trái so với giữa chân, rộng, sâu]. */
   readonly chanRoi?: readonly (readonly [lech: number, rong: number, sau: number])[];
+  /** Cột giữa chân hình của từng dáng, khi chân không ở giữa khung. */
+  readonly tam?: readonly number[];
 }
 const mieu = (ve: () => unknown, w: number, h: number): Loai => ({ ve: ve as Loai["ve"], chan: [w, h] }); // prettier-ignore
 /**
@@ -44,12 +47,17 @@ const RONG = Object.fromEntries(
 ); // prettier-ignore
 const tenRong = (...nen: string[]) =>
   Object.entries(LOAI_RONG).flatMap(([ten, l]) => (nen.includes(l.nen) ? [`kc_${ten}`] : []));
+/** Đồ cảnh Mê Hạt Hoang (`bo-cuc-me-hat.ts`): tên thêm `hat_`. */
+const ME_HAT = Object.fromEntries(
+  Object.entries(HAT as unknown as Record<string, Loai>).map(([ten, l]) => [`hat_${ten}`, l]),
+);
 /** Đứng dưới nước; dựa vào vách hoặc đứng lẫn trong đá. */
 export const DUOI_NUOC: readonly string[] = tenRong("nuoc", "bo");
 export const LAN_DA: readonly string[] = tenRong("da", "moi");
 export const LOAI: Readonly<Record<string, Loai>> = {
   ...GIAO,
   ...RONG,
+  ...ME_HAT,
   ...(HINH as unknown as Record<string, Loai>),
   dien_do: mieu(() => M.mieuDo(), 9, 3),
   lu_huong: mieu(() => M.luHuong(), 3, 1),
@@ -68,6 +76,7 @@ export const SAT_DAT: readonly string[] = [
   "ngoi_vo",
   "giao_senLanh",
   "giao_cauXuong",
+  "hat_vung_doc",
 ];
 /** Đồ miếu chưa có bóng vẽ sẵn trong hình. */
 export const DEN_MIEU: readonly string[] = ["dien_do", "lu_huong", "tuong_gay", "den_da_mieu", "den_da_nga"]; // prettier-ignore
@@ -147,7 +156,7 @@ export function chanCua([ten, x, y]: Do): Hop[] {
   const { chan, chanRoi } = LOAI[ten]!;
   if (chanRoi) return chanRoi.map(([l, r, s]): Hop => [Math.round(x + l), y - s, r, s]);
   const [w, h] = chan;
-  return w ? [[x - w / 2, y - h, w, h]] : [];
+  return w ? [[Math.round(x - w / 2), Math.round(y) - h, w, h]] : [];
 }
 /** Hình của một món. */
 export const hinhCua = ([ten, , , m = 0, d = 0]: Do) => LOAI[ten]!.ve(m, d).s;

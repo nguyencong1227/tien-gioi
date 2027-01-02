@@ -1777,11 +1777,11 @@
         },
         {
           "path": "map-me_hat_hoang/visual.json",
-          "bytes": 273783,
-          "sha256": "b89b2eb4195c2fb8c2ce31cc1590de7c331b97a6cdeca3f92b421031b73981c2"
+          "bytes": 273747,
+          "sha256": "77a7fd6e0494607f486c233971d6a38a2a5f6b3d91fe2ec09bc17a025d9de104"
         }
       ],
-      "bytes": 324080
+      "bytes": 324044
     },
     {
       "id": "map:thien_mon_ha",

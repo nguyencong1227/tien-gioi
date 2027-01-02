@@ -203,6 +203,16 @@ export function luoi(): Uint8Array {
     for (const i of chanDo(d))
       for (const k of [0, 1, -1, W, W + 1, W - 1, -W])
         if (g[i + k] === T.Rock || g[i + k] === T.Tree) g[i + k] = T.Grass;
+  // cây cao ba ô: mọc ngay trước mặt đồ cảnh hay vũng độc là che mất hình
+  for (const d of DO)
+    for (const i of chanDo(d))
+      for (const k of [2 * W, 3 * W]) if (g[i + k] === T.Tree) g[i + k] = T.Grass;
+  for (const [, [x, y]] of vungDoc(g as unknown as readonly T[]))
+    for (let b = 0; b < 3; b++)
+      for (let a = -1; a <= 1; a++) {
+        const i = (Math.floor(y - 0.4) + b) * W + Math.floor(x) + a;
+        if (g[i] === T.Tree) g[i] = T.Grass;
+      }
   // chà là và liễu hồng chỉ mọc ở ô CHẠM nước (luật `ven_nuoc` của bộ rải): rặng cây đứng ngay mép hồ, chừa lối xuống nước ở chỗ đường tới gần
   const nuoc = g.slice();
   for (let y = 2; y < H - 2; y++)

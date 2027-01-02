@@ -13,7 +13,7 @@ import { gopO } from "./tep-han-giao";
 /** Điểm ảnh mỗi ô trong tệp Tiled (nửa `TILE` của game). */
 const O = 16;
 /** Vùng trấn Sa Ổ Trạm (ô: x, y, rộng, cao): ôm bốn lều buôn và giếng. */
-const TRAM: readonly (readonly [number, number, number, number])[] = [[18, 55, 20, 16]];
+export const TRAM: readonly (readonly [number, number, number, number])[] = [[18, 55, 20, 16]];
 
 export function tepBanDo(): TiledMap {
   const g = P.luoi();
