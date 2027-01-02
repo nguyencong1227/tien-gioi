@@ -95,6 +95,7 @@
     "e2e:cong-phap-moi": "node ../client/scripts/check-cong-phap-moi.mjs",
     "e2e:dao-the-moi": "node ../client/scripts/check-dao-the-moi.mjs",
     "e2e:tui-moi": "node ../client/scripts/check-tui-moi.mjs",
+    "e2e:nhiem-vu-moi": "node ../client/scripts/check-nhiem-vu-moi.mjs",
     "e2e:social-shell": "node ../client/scripts/check-social-shell.mjs",
     "e2e:sect-hall": "node ../client/scripts/check-sect-hall.mjs",
     "e2e:shop-qty": "node ../client/scripts/check-shop-qty.mjs",

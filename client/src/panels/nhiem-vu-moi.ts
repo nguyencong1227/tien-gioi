@@ -110,7 +110,7 @@ function cardEl(c: QuestCard): HTMLElement {
 
   const goal = el("div", "nvm-goal");
   const art = c.aim.art;
-  let pic: HTMLElement | null = null;
+  let pic: HTMLElement | null;
   if (art?.kind === "item") {
     const def = Object.hasOwn(ITEM_BY_ID, art.id) ? ITEM_BY_ID[art.id] : undefined;
     pic = el("i", "nvm-aim nvm-aim-item slot-icon");
