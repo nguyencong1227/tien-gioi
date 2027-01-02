@@ -367,6 +367,17 @@ try {
           `nhãn Nhiệm vụ có hình và tiến độ (${JSON.stringify(a)})`,
         );
         await shot(`${name}-nhan`);
+        await js(
+          "window.__ui.onQuests({ active: [{ id: 'nhap_the', step: 0, count: 0 }], done: [], dailyDone: [] }); 1",
+        );
+        const npc = await label();
+        check(
+          npc.hinh && npc.chu === "Tới gặp",
+          `bước nói chuyện: hình NPC (${npc.chu}, rộng ${Math.round(npc.w)})`,
+        );
+        await js(
+          "window.__ui.onQuests({ active: [{ id: 'tru_tho', step: 0, count: 2 }], done: [], dailyDone: [] }); 1",
+        );
         const touch = (type) =>
           send("Input.dispatchTouchEvent", {
             type,

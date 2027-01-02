@@ -10,6 +10,7 @@
 
 ### Người chơi
 
+- **Nhãn Nhiệm vụ trên điện thoại (C, mục 151.4, #3884):** bảng nhiệm vụ thu gọn nay hiện hình mục tiêu và tiến độ. Chạm để hiện mũi tên chỉ đường, giữ 0,4 giây để mở bảng Nhiệm vụ. Mũi tên tự lại gần nhân vật khi chỗ của nó nằm dưới nút.
 - **Mỗi chiêu một biểu tượng riêng (N, mục 150.3, #3875):** ô chiêu và bảng Công pháp hiện đúng hình của chiêu trên nền màu hệ, đủ 134 chiêu; bốn kiểu khung phẩm giữ nguyên, chỉ áp sát mép hơn.
 - **Hình riêng cho sáu chiêu Băng và Phong chưa có hình (I, mục 150.3, #3848; chờ duyệt, CHƯA vào game):** Hàn Thi Tỏa Mạch, Băng Tiễn Vũ, Hàn Tiêm Phục, Phong Lâm Phục, Cuồng Phong Vũ, Phong Huyền Hào. Mỗi chiêu một hình theo đúng mô tả, thẻ HU-129 đến HU-134 ở trang duyệt.
 - **Hình nền Mê Hạt Hoang (J, N, #3746; bản đồ CHƯA mở cổng nên người chơi chưa vào được):** bộ ô đất cát son, cây cỏ và đá riêng của vùng, bảng màu, nắng gắt và cát bay thưa.

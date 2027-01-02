@@ -294,7 +294,12 @@ try {
   await calm(state);
   s = await state();
   const before = s.colH;
-  await tap();
+  // Điện thoại đang có nhiệm vụ: CHẠM tiêu đề là chỉ đường (#3884, `check-hud-cung.mjs` kiểm), mở / thu danh sách còn bàn phím và `click` của trình đọc màn hình
+  const flip = async () => {
+    await evalJs('document.getElementById("qt-toggle").click();0');
+    await calm(state);
+  };
+  await flip();
   s = await state();
   check(
     !s.collapsed && s.aria === "true" && s.listShown && s.pref === "1",
@@ -307,7 +312,7 @@ try {
     !s.collapsed && s.pref === "1",
     "nạp lại trang: lựa chọn MỞ được nhớ (thắng mặc định thu gọn của điện thoại ngang)",
   );
-  await tap();
+  await flip();
   s = await state();
   check(
     s.collapsed && s.aria === "false" && s.pref === "0",
