@@ -12,6 +12,10 @@ html.hud-cung {
 html.hud-cung[data-co-nut="nho"] {
   --z: 0.88;
 }
+/* ba nút có chữ dưới hình: thu nữa thì chữ chạm viền */
+html.hud-cung[data-co-nut="nho"] :is(#btn-pickup, #btn-talk, #btn-portal) {
+  --z: 1;
+}
 /* Lớn: màn đủ chỗ thì 1,15; màn nhỏ nới tới mức nút chưa chạm người đứng giữa, bản đồ nhỏ hay D-pad */
 html.hud-cung[data-co-nut="lon"] {
   --k: 1.15;
@@ -26,7 +30,9 @@ html.hud-cung[data-co-nut="lon"] {
     --k: 1.05;
   }
 }
-@media (orientation: landscape) and (max-height: 339px) {
+/* dọc: đỉnh nút bay (380 trên lề) không chạm thanh trùm (đáy 244) */
+@media (orientation: portrait) and (max-height: 664px),
+  (orientation: landscape) and (max-height: 339px) {
   html.hud-cung[data-co-nut="lon"] {
     --k: 1;
   }

@@ -10,6 +10,7 @@
 
 ### Người chơi
 
+- **Cỡ nút Nhỏ / Vừa / Lớn (C, mục 151.7, #3884):** trên điện thoại, Cài đặt có mục "Cỡ nút trên màn chơi", đổi là thấy ngay và được nhớ. Màn nhỏ thì Lớn chỉ nới ít hoặc giữ như Vừa, để nút không che nhân vật và thanh trùm.
 - **Đổi bên nút cho người thuận tay trái (C, mục 151.7, #3884):** trên điện thoại, Cài đặt có ô "Đổi bên nút". Bật lên thì nút đánh sang trái, điều khiển di chuyển sang phải, các bảng trên màn chơi cũng đổi bên theo.
 - **Thẻ mặc nhanh (C, mục 151.4, #3884):** vừa nhận món tốt hơn hẳn món đang mặc thì hiện thẻ có hình món, chỉ số tăng thêm và nút Mặc; đang đánh thì đợi đánh xong, 8 giây không chạm thì tự mất. Mặc rồi có nút Hoàn tác trong 5 giây, món cũ về túi.
 - **Học xong kinh quyển được hỏi gắn vào ô nào (C, mục 151.4, #3884):** còn ô trống thì chiêu mới tự vào ô như trước. Hết ô trống thì hiện hộp các ô đang mở, chạm một ô là thay, hoặc chọn Để sau. Đang đánh thì đợi đánh xong mới hỏi.

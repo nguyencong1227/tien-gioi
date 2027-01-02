@@ -2,7 +2,7 @@
 // Kiểm BỐ CỤC NÚT VÒNG CUNG (`?hud=cung`, #3868, QUYET_DINH_M3 mục 149.3) bằng Chrome THẬT giả lập cảm ứng, không cần máy chủ (`?skills=mock`).
 // Ở mỗi khung điện thoại và mỗi kiểu điều khiển, với MỌI nút ngữ cảnh ép hiện cùng lúc: nút nằm trọn trong màn, đích chạm >= 44 (ô chiêu >= 56),
 // khe giữa hai nút tròn >= 8 px (đo theo hình tròn), không nút nào đè bảng / bản đồ nhỏ / D-pad, chạm giữa nút trúng chính nó.
-//   node client/scripts/check-hud-cung.mjs [--url <client đang chạy>] [--only 390x844] [--scheme joystick|dpad] [--shots <thư mục>] [--hud cu]
+//   node client/scripts/check-hud-cung.mjs [--url <client đang chạy>] [--only 390x844] [--scheme joystick|dpad] [--shots <thư mục>] [--hud cu] [--co nho|lon: chạy trọn bài ở cỡ nút đó]
 import fs from "node:fs";
 import path from "node:path";
 import WebSocket from "ws";
@@ -18,6 +18,7 @@ const argOf = (name, dflt) => {
 const ONLY = argOf("--only", "");
 const SHOTS = argOf("--shots", "");
 const HUD = argOf("--hud", "cung");
+const CO = argOf("--co", "");
 const VIEWPORTS = [
   [360, 640],
   [390, 844],
@@ -118,7 +119,7 @@ try {
         if (preload)
           await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: preload });
         const added = await send("Page.addScriptToEvaluateOnNewDocument", {
-          source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');localStorage.setItem('tg_touch_scheme','${scheme}')}catch(e){}${slowFrameSource(slowFrameMs())}`,
+          source: `try{localStorage.setItem('tg_newbie_guide_dismissed','1');localStorage.setItem('tg_quality','high');localStorage.setItem('tg_touch_scheme','${scheme}');localStorage.setItem('tg_co_nut','${CO || "vua"}')}catch(e){}${slowFrameSource(slowFrameMs())}`,
         });
         preload = added.result.identifier;
         await js("window.__old = true");
@@ -234,10 +235,11 @@ try {
         }
         return m;
       };
-      const m = await doNut("");
+      const m = await doNut(CO);
       check(m.cung === (HUD === "cung"), `lớp hud-cung = ${m.cung}, form = ${m.form}`);
-      if (HUD === "cung") {
+      if (HUD === "cung" && !CO) {
         const rong = [m.btn[0].w];
+        const kin = h < (w < h ? 665 : 340); // mức chặn ở `hud-cung.css`
         for (const co of ["nho", "lon"]) {
           console.log(`  cỡ nút ${co}:`);
           await js(
@@ -255,8 +257,8 @@ try {
           "{ const e = document.getElementById('set-co-nut'); e.value = 'vua'; e.onchange(); } 1",
         );
         check(
-          rong[1] < rong[0] && (h < 340 ? rong[2] === rong[0] : rong[2] > rong[0]),
-          `Nhỏ nhỏ hơn Vừa, Lớn lớn hơn (màn cao dưới 340 px thì bằng): ${rong.map((x) => x.toFixed(1))}`,
+          rong[1] < rong[0] && (kin ? rong[2] === rong[0] : rong[2] > rong[0]),
+          `Nhỏ nhỏ hơn Vừa, Lớn lớn hơn (màn hết chỗ thì bằng): ${rong.map((x) => x.toFixed(1))}`,
         );
       }
       if (HUD === "cung") check(m.brk !== "skills", `nút Đột phá nằm ở ${m.brk}`);
