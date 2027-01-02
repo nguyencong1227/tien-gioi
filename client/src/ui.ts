@@ -202,6 +202,8 @@ import { LEAVE_BUTTONS, pickPromptButton, pickVisible, type PromptAnswer } from 
 import { dirOfArrowKey, moveFocus, ownsArrowKeys, withFocusKept } from "./panel-nav";
 import type { SkillsPanelModel } from "./skills-panel";
 import type { SkillsPanelDeps } from "./panels/skills-modal";
+import type { PanelTabsDeps } from "./panels/panel-tabs";
+import { menuMoiOn } from "./menu-moi-flag";
 import type { CharPanelDeps } from "./panels/char-modal";
 import { avatarLayersOn } from "./gfx/avatar/avatar-flag";
 import { transitionMs, waitOrSkip } from "./gfx/scene-transition";
@@ -1863,6 +1865,32 @@ const cachedBarPct: Record<string, number> = {};
 const cachedBarText: Record<string, string> = {};
 const cachedCooldownFrac: Record<string, number> = {};
 
+// ---------- Thanh thẻ dưới đáy của bốn bảng chính (mục 151.5, cờ `?menu=moi`): NẠP LƯỜI (`panels/panel-tabs.ts`) ----------
+// `ui.ts` chỉ gọi `showPanelTabs` SAU khi bảng mở (cờ tắt = không làm gì, không kéo chunk); đổi bảng là đóng bảng này rồi mở bảng kia bằng chính `toggle...` (phím tắt, modalStack, Esc, id nút cũ giữ nguyên).
+const panelTabsDeps: PanelTabsDeps = {
+  open: (panel) => setPanelOpen(panel, true),
+  close: (panel) => setPanelOpen(panel, false),
+};
+const panelTabsRunner = createPanelRunner(uiPanelsLoader, (m) => m.panelTabs.init(panelTabsDeps));
+
+function setPanelOpen(panel: string, open: boolean) {
+  switch (panel) {
+    case "char-modal":
+      return ui.toggleCharModal(open);
+    case "skills-modal":
+      return ui.toggleSkillsModal(open);
+    case "inv-modal":
+      return ui.toggleInventory(open);
+    case "quest-modal":
+      return ui.toggleQuestModal(open);
+  }
+}
+
+function showPanelTabs(panel: string) {
+  if (!menuMoiOn()) return;
+  panelTabsRunner.run((m) => m.panelTabs.show(panel));
+}
+
 // ---------- Bảng Công pháp (M7.6, #507) ----------
 
 // ---- Bảng Công pháp: NẠP LƯỜI (`panels/skills-modal.ts`, #3030) ----
@@ -3247,6 +3275,7 @@ export const ui = {
       modalStack.push("inv-modal", $("btn-bag"));
       focusModal($("inv-modal"));
       renderInventory();
+      showPanelTabs("inv-modal");
     } else {
       closeDropConfirm(false);
       modalStack.remove("inv-modal");
@@ -3290,6 +3319,7 @@ export const ui = {
       focusModal($("char-modal"));
       previewEquipItemId = null;
       renderCharModal();
+      showPanelTabs("char-modal");
     } else {
       modalStack.remove("char-modal");
       returnFocus($("btn-char"));
@@ -3561,6 +3591,7 @@ export const ui = {
       modalStack.push("quest-modal", $("btn-quest"));
       focusModal($("quest-modal"));
       renderQuestModal();
+      showPanelTabs("quest-modal");
     } else {
       modalStack.remove("quest-modal");
       returnFocus($("btn-quest"));
@@ -3582,6 +3613,7 @@ export const ui = {
       focusModal($("skills-modal"));
       callbacks?.onSkillsOpen?.(); // cảnh dựng mô hình mới ngay (setSkillsModel) rồi vẽ ở dưới
       renderSkillsModal();
+      showPanelTabs("skills-modal");
     } else {
       skillsRunner.run((m) => m.skills.reset(), { load: false }); // lần mở sau luôn là danh sách gọn, không lọc
       modalStack.remove("skills-modal");
