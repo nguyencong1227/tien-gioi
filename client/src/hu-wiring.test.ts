@@ -83,8 +83,8 @@ describe("canh nối mã: hình chiêu HU ở WorldScene.ts", () => {
       "skill: def.id,",
       "kind: p.kind,",
       "id: p.id,",
-      "x: p.x,",
-      "y: p.y,",
+      "x: near.x,",
+      "y: near.y,",
       "r: p.r,",
       "ms: p.ms,",
       "mine: plan.mine,",
@@ -99,6 +99,8 @@ describe("canh nối mã: hình chiêu HU ở WorldScene.ts", () => {
     const ctor = scene.slice(i, i + 700);
     expect(ctor).toContain("huOn: (id) => this.hu.persistActive(id)");
     expect(ctor).toContain("huDrop: (id) => this.hu.dropPersist(id)");
+    expect(ctor).toContain("huMove: (id, x, y) => this.hu.movePersist(id, x, y)");
+    expect(ctor).toContain('huEnd: (id, now) => this.hu.endPersist(id, "gone", now)');
   });
 
   it("chuỗi sét (`fx chain`): xin sprite HU cho từng đoạn TRƯỚC khi đẩy hạt, truyền chiêu / điểm / của mình / giờ cảnh (hạt hiện có vẫn phát)", () => {

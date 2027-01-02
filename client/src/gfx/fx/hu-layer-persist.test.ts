@@ -140,9 +140,9 @@ describe("HuLayer.playPersist", () => {
     );
   });
 
-  it("không phát (và trả false): loại không có tờ HU (hào quang) hoặc tờ không khớp loại, tờ chưa sẵn (xin nạp theo ưu tiên), tờ có mà texture đã gỡ, giảm chuyển động (không xin tải)", () => {
+  it("không phát (và trả false): loại lạ hoặc tờ không khớp loại, tờ chưa sẵn (xin nạp theo ưu tiên), tờ có mà texture đã gỡ, giảm chuyển động (không xin tải)", () => {
     const a = dung();
-    expect(a.layer.playPersist(zone({ kind: "aura" }))).toBe(false);
+    expect(a.layer.playPersist(zone({ kind: "aura" }))).toBe(false); // như trên
     expect(a.layer.playPersist(zone({ kind: "trap" }))).toBe(false); // tờ của dựng giả là tờ vùng
     expect(a.layer.playPersist(zone({ kind: "totem" }))).toBe(false);
     expect(a.sprites).toHaveLength(0);
@@ -281,7 +281,7 @@ describe("HuLayer.dropPersist / dropKey / clear với vùng", () => {
 });
 
 describe("HuLayer.prefetch với vùng", () => {
-  it("chiêu hình `zone` / `trap` / `totem` trên thanh được tải sẵn (ưu tiên của mình); hào quang thì không", () => {
+  it("chiêu hình `zone` / `trap` / `totem` / `aura` trên thanh được tải sẵn (ưu tiên của mình)", () => {
     const { layer, asked } = dung();
     layer.prefetch("a", "zone");
     layer.prefetch("b", "trap");
@@ -291,7 +291,24 @@ describe("HuLayer.prefetch với vùng", () => {
       ["a", HU_PRIO_OWN],
       ["b", HU_PRIO_OWN],
       ["c", HU_PRIO_OWN],
+      ["d", HU_PRIO_OWN],
     ]);
+  });
+});
+
+describe("HuLayer: hào quang bám người dùng (#3848)", () => {
+  const QUANG: HuSheetInfo = { ma: "HU-134", w: 128, h: 124, frames: 8, shape: "aura", element: "phong", neo: [64, 96], pha: { lap: [2, 5] } }; // prettier-ignore
+  it("vẽ ngay trên thân người (y + 1), `movePersist` dời cả chỗ lẫn độ sâu, chỉ đúng `id`", () => {
+    const { layer, sprites } = dung({ info: QUANG });
+    expect(layer.playPersist(zone({ kind: "aura", r: 50, id: 1 }))).toBe(true);
+    expect(layer.playPersist(zone({ kind: "aura", r: 50, id: 2 }))).toBe(true);
+    expect(sprites[0]!.depth).toBe(200 + HU_TOTEM_DEPTH_OFFSET);
+    layer.movePersist(1, 340, 260);
+    expect(sprites[0]!.last("pos")).toEqual([340, 260]);
+    expect(sprites[0]!.depth).toBe(260 + HU_TOTEM_DEPTH_OFFSET);
+    expect(sprites[1]!.last("pos")).toEqual([300, 200]);
+    layer.movePersist(99, 0, 0); // id lạ: bỏ qua
+    expect(sprites[0]!.last("pos")).toEqual([340, 260]);
   });
 });
 
