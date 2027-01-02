@@ -4,9 +4,9 @@
 >
 > **Trạng thái:** BẢN THẢO tài liệu, **CHƯA vào game**. Hai phụ thuộc chưa xong — nên đây là đề xuất để lắp sau:
 > - Bản đồ `me_hat_hoang` vẫn **ĐÓNG** (#3860 mới chỉ đăng ký, CHƯA mở cổng). Đặt nhiệm vụ gắn NPC bản đồ đóng sẽ đỏ `travel.test.ts` (tổng NPC trên bản đồ mở phải === `NPCS.length`).
-> - Quái / trùm **#3746 CHƯA nhập `shared/`** (grep 10 id = 0 trong `shared/src/`; D chưa xong dữ liệu mục 134/144). Mọi `id` quái / trùm / rơi đồ dưới đây là **id đề xuất của #3746**, chờ D chốt + A mở cổng mới hiện thực.
+> - Quái / trùm **#3746 dữ liệu đã chốt ở PR #4012** (năm quái + rơi đồ bộ VII, PR đang mở CHƯA merge vào `main`). Mọi `id` quái / rơi đồ dưới đây **lấy đúng #4012** (`doc_giac_trung` / `xuong_rong_tinh` / `quy_dien_chu`; nguyên liệu `nang_doc_hat` / `duoi_cuu_tiet` / `gai_doc_hat_vuong`); chờ #4012 merge + A mở cổng mới hiện thực.
 >
-> **Đã xử lý review A (comment #4006, 02/01):** (1) `quy_dien_chu` = **Quỷ Diện Chu** (NHỆN mặt quỷ bắn tơ, ranged) — KHÔNG phải "Quỉ Điện Chủ"; viết lại desc + lời thoại Q3. (2) Lời dặn đánh đúng hành vi quái (`doc_giac_trung` phun độc, `xuong_rong_tinh` phóng gai từ xa). (3) Bước `collect` dùng **nguyên liệu D đã chốt** trong `docs/QUAI_ME_HAT_HOANG_DE_XUAT.md` mục 5 (`doc_giac_cham`, `quy_dien_tu`) — KHÔNG đặt thêm sừng / hạt / bản đồ da dê mới. (4) **KHÔNG nới trần exp** — chỉ hiện thực **Q1 + Q2** như việc phụ (trong trần 5 %); **Q3 ghi trạng thái "hoãn"**, KHÔNG chuyển chuỗi chính / KHÔNG đổi tiền tố desc né trần, KHÔNG cắt việc phụ U Hồn Điện.
+> **Đã xử lý review A (comment #4006 + thư A 02/01):** (1) `quy_dien_chu` = **Quỷ Diện Chu** (NHỆN mặt quỷ bắn tơ, ranged) — KHÔNG phải "Quỉ Điện Chủ"; viết lại desc + lời thoại Q3. (2) Lời dặn đánh đúng hành vi quái (`doc_giac_trung` phun độc, `xuong_rong_tinh` phóng gai từ xa). (3) **Collect dùng NGUYÊN LIỆU BỘ VII SẴN CÓ đã chốt ở #4012** (`nang_doc_hat` / `duoi_cuu_tiet` / `gai_doc_hat_vuong`) — KHÔNG dùng `doc_giac_cham` / `quy_dien_tu` trong bản đề xuất của D (#3887), KHÔNG đặt sừng / hạt / bản đồ da dê mới. (4) **KHÔNG nới trần exp** — chỉ hiện thực **Q1 + Q2** như việc phụ (trong trần 5 %); **Q3 ghi trạng thái "hoãn"**, KHÔNG chuyển chuỗi chính / KHÔNG đổi tiền tố desc né trần, KHÔNG cắt việc phụ U Hồn Điện.
 >
 > **KHÔNG** đụng `shared/` / `server/` / `client/`, **KHÔNG** mở cổng, **KHÔNG** nới bộ kiểm. Xong khi prettier + `check:content` xanh; PR chỉ tài liệu, C / F / H LGTM.
 
@@ -55,43 +55,43 @@ Chuỗi **một arc nối ba NPC** ở trại dân cư **Sa Ổ Trạm** (townNa
 
 > **Trạng thái hiện thực (theo quyết định A #4006):** **Q1 + Q2** = sẵn hiện thực khi hết phụ thuộc (trong trần 5 %). **Q3 = HOÃN** (vượt trần việc phụ 5 %, KHÔNG nới; giữ trong tài liệu chờ A + người dùng chốt hướng sau).
 >
-> `id` nhiệm vụ là **đề xuất** (theo lối `hc_*` của U Hồn Điện → `sa_o_*` của Sa Ổ Trạm). `giver` = ba NPC đã chốt #3871. `monster` / `itemId` trong bước `kill` / `collect` là **id đã chốt của #3746** (D, `docs/QUAI_ME_HAT_HOANG_DE_XUAT.md`): quái `doc_giac_trung` / `xuong_rong_tinh` / `quy_dien_chu`; nguyên liệu rơi `doc_giac_cham` / `quy_dien_tu` — CHƯA nhập `shared/`, chờ D lát dữ liệu + cân bằng (`huntRate` / `dangerFraction`, `docs/CAN_BANG.md`).
+> `id` nhiệm vụ là **đề xuất** (theo lối `hc_*` của U Hồn Điện → `sa_o_*` của Sa Ổ Trạm). `giver` = ba NPC đã chốt #3871. `monster` / `itemId` trong bước `kill` / `collect` **lấy đúng PR #4012** (năm quái + rơi đồ bộ VII): quái `doc_giac_trung` / `xuong_rong_tinh` / `quy_dien_chu`; **nguyên liệu collect là đồ VII SẴN CÓ** (`nang_doc_hat` / `duoi_cuu_tiet` / `gai_doc_hat_vuong`, chung nguồn với U Hồn Điện #1663) — KHÔNG phải `doc_giac_cham` / `quy_dien_tu` trong bản đề xuất #3887. Dữ liệu đã chốt ở #4012 (PR mở, CHƯA merge); chờ merge + A mở cổng + cân bằng (`huntRate` / `dangerFraction`, `docs/CAN_BANG.md`).
 
 ### Q1 — Cát Lão, "Gánh nước đầu tiên" (`sa_o_dan_duong`, tier 0 Hợp Thể sơ kỳ) — SẴN HIỆN THỰC
 
-- **desc:** "Việc phụ (không bắt buộc): Cát Lão nhờ ngươi mở đường qua cồn độc giác — hạ 20 Độc Giác Trùng và mang về 8 Độc Giác Châm."
-- **steps:** `[{ kind: "kill", monster: "doc_giac_trung", count: 20 }, { kind: "collect", itemId: "doc_giac_cham", count: 8 }]`
+- **desc:** "Việc phụ (không bắt buộc): Cát Lão nhờ ngươi mở đường qua cồn độc giác — hạ 20 Độc Giác Trùng và mang về 8 Nang Độc Hạt."
+- **steps:** `[{ kind: "kill", monster: "doc_giac_trung", count: 20 }, { kind: "collect", itemId: "nang_doc_hat", count: 8 }]`
   - `doc_giac_trung` (Độc Giác Trùng) — quái thường bậc thấp nhất #3746, **behavior `ranged`**: bọ cánh cứng vỏ xanh đen, cúi sừng húc rồi **bật cánh cứng phun vòi độc qua lưng ra trước** (đạn độc `boltElement: am`). An toàn solo (chờ D xác nhận bằng `huntRate`).
-  - `doc_giac_cham` (Độc Giác Châm) — nguyên liệu rơi từ `doc_giac_trung` (+ `sa_giac_xa`), D đã chốt trong `QUAI_ME_HAT_HOANG_DE_XUAT.md` mục 5.1 — dùng bào VII / phù VII.
+  - `nang_doc_hat` (Nang Độc Hạt) — **nguyên liệu bộ VII SẴN CÓ** (#1663 lát 8-B1, dùng rèn bộ VII ở thợ rèn Sa Lão Thiết), rơi từ `doc_giac_trung` (chance 0,5, `min 1 max 2`) theo DROP_TABLES #4012 — KHÔNG phải vật phẩm mới.
 - **rewards:** `{ exp: 1250000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 5 }] }`
 - **minRealm:** `{ realm: 7, tier: 0 }` — **next:** `sa_o_giu_nuoc`
 - **Lớp `chinh_thong`** (bề nổi: lái buôn dẫn đường). **Manh mối** ám chỉ Cam Nhi + giếng cổ (dùng lời thoại nháp SO_LORE mục 2).
 - **talk:**
-  - offer: *"Chào khách. Sa mạc này chết người nếu đi sai lối — nhưng với ta, từng cồn cát là bạn cũ."* / *"Muốn qua Mê Hạt Hoang an toàn? Theo tiếng chuông lạc đà. Chuông vang, nước gần; chuông im, cát chết."* / *"Đoàn ta đỗ ở Sa Ổ Trạm, nhưng Độc Giác Trùng bò đầy đường phía bắc. Hạ hai mươi con, mang về tám Độc Giác Châm, ta chỉ cho lối tới giếng cổ — và có quà cho khách."*
+  - offer: *"Chào khách. Sa mạc này chết người nếu đi sai lối — nhưng với ta, từng cồn cát là bạn cũ."* / *"Muốn qua Mê Hạt Hoang an toàn? Theo tiếng chuông lạc đà. Chuông vang, nước gần; chuông im, cát chết."* / *"Đoàn ta đỗ ở Sa Ổ Trạm, nhưng Độc Giác Trùng bò đầy đường phía bắc. Hạ hai mươi con, mang về tám Nang Độc Hạt, ta chỉ cho lối tới giếng cổ — và có quà cho khách."*
   - progress: *"Độc Giác Trùng cúi sừng húc, rồi bật cánh cứng phun vòi độc qua lưng ra trước. Lùi xa một bước trước khi nó phun — đừng đứng ngay trước mặt nó."*
-  - complete: *"Khá lắm. Độc Giác Châm đổi được nước cả chuyến. Giếng cổ phía bắc còn nước — nhưng giữ giếng là một cô gái tính kỹ; nói tiếng cười thì nàng mới rót."*
+  - complete: *"Khá lắm. Nang Độc Hạt đổi được nước cả chuyến. Giếng cổ phía bắc còn nước — nhưng giữ giếng là một cô gái tính kỹ; nói tiếng cười thì nàng mới rót."*
 
 ### Q2 — Cam Nhi, "Giếng biết đi" (`sa_o_giu_nuoc`, tier 1 Hợp Thể trung kỳ) — SẴN HIỆN THỰC
 
-- **desc:** "Việc phụ (không bắt buộc): nguồn nước ở giếng cổ đang cạn — hạ 20 Xương Rồng Tinh và mang về 6 Quỷ Diện Tơ."
-- **steps:** `[{ kind: "kill", monster: "xuong_rong_tinh", count: 20 }, { kind: "collect", itemId: "quy_dien_tu", count: 6 }]`
+- **desc:** "Việc phụ (không bắt buộc): nguồn nước ở giếng cổ đang cạn — hạ 20 Xương Rồng Tinh và mang về 6 Đuôi Cửu Tiết."
+- **steps:** `[{ kind: "kill", monster: "xuong_rong_tinh", count: 20 }, { kind: "collect", itemId: "duoi_cuu_tiet", count: 6 }]`
   - `xuong_rong_tinh` (Xương Rồng Tinh) — quái thường #3746, **behavior `ranged`**: cây xương rồng cổ thụ, nở hoa phóng gai độc toả quanh thân (đạn gai `boltElement: am`); máu dày hơn quái bắn đạn thường. Chờ D xác nhận an toàn solo.
-  - `quy_dien_tu` (Quỷ Diện Tơ) — nguyên liệu rơi từ `xuong_rong_tinh` (+ `quy_dien_chu`), D đã chốt trong `QUAI_ME_HAT_HOANG_DE_XUAT.md` mục 5.1 — dùng bào VII / phù VII. (Tơ vướng trên gai xương rồng khi nở hoa.)
+  - `duoi_cuu_tiet` (Đuôi Cửu Tiết) — **nguyên liệu bộ VII SẴN CÓ** (#1663 lát 8-B1, dùng rèn bộ VII ở thợ rèn Sa Lão Thiết), rơi từ `xuong_rong_tinh` (chance 0,3, `min 1 max 2`) theo DROP_TABLES #4012 — KHÔNG phải vật phẩm mới.
 - **rewards:** `{ exp: 1450000, items: [{ itemId: "thuong_hoi_linh_dan", qty: 5 }] }`
 - **minRealm:** `{ realm: 7, tier: 1 }` — **next:** `sa_o_phat_tich`
 - **Lớp `da_su`** (truyền miệng: nguồn nước thần, ốc đảo biết đi). **Manh mối** `ev.hd_mac_doan_lac_da_ma` (đoàn lạc đà ma dẫn vào chỗ không nước).
 - **talk:**
-  - offer: *"Dừng lại. Nước ở đây không của riêng ai, cũng không của riêng ta — ta chỉ giữ thay cát."* / *"Giếng cổ cạn vì Xương Rồng Tinh hút mạch. Chúng mọc đầy quanh bờ giếng, hạ hai mươi con rồi mang về sáu Quỷ Diện Tơ — tơ này tẩm vào mạch nước, cát sẽ nhớ nước."*
+  - offer: *"Dừng lại. Nước ở đây không của riêng ai, cũng không của riêng ta — ta chỉ giữ thay cát."* / *"Giếng cổ cạn vì Xương Rồng Tinh hút mạch. Chúng mọc đầy quanh bờ giếng, hạ hai mươi con rồi mang về sáu Đuôi Cửu Tiết — tẩm vào mạch nước, cát sẽ nhớ nước."*
   - progress: *"Xương Rồng Tinh da gỗ dày, máu nhiều. Nó nở hoa phóng gai độc toả quanh thân từ xa — giữ khoảng cách, đừng để nó dồn bạn vào góc rồi mới đớp."*
   - complete: *"Giếng đầy lại. Đoàn lạc đà ma đêm nay lại lạc về — đừng theo tiếng chân chúng, chúng dẫn vào chỗ không có nước. Cầm lấy đan này, coi như nước ta chia lại."*
 
 ### Q3 — Đào Lăng, "Bia Hoàng chặn cửa" (`sa_o_phat_tich`, tier 2 Hợp Thể hậu kỳ) — **HOÃN** (vượt trần việc phụ 5 %)
 
-- **desc:** "Việc phụ (không bắt buộc, **hiện HOÃN**): mở cửa phế tích — hạ 12 Quỷ Diện Chu và mang về 6 Quỷ Diện Tơ."
-- **steps:** `[{ kind: "kill", monster: "quy_dien_chu", count: 12 }, { kind: "collect", itemId: "quy_dien_tu", count: 6 }]`
+- **desc:** "Việc phụ (không bắt buộc, **hiện HOÃN**): mở cửa phế tích — hạ 12 Quỷ Diện Chu và mang về 6 Gai Độc Hạt Vương."
+- **steps:** `[{ kind: "kill", monster: "quy_dien_chu", count: 12 }, { kind: "collect", itemId: "gai_doc_hat_vuong", count: 6 }]`
   - `quy_dien_chu` (**Quỷ Diện Chu**) — quái thường #3746, **behavior `ranged`**: **NHỆN sa mạc chân dài, bụng đỏ sẫm vằn hình MẶT QUỶ** (KHÔNG phải rùa, KHÔNG giáp dày), giăng lưới tơ ra trước (đạn tơ/độc `boltElement: am`). Chờ D xác nhận an toàn solo.
-  - `quy_dien_tu` (Quỷ Diện Tơ) — nguyên liệu rơi từ `quy_dien_chu` (+ `xuong_rong_tinh`), D đã chốt trong `QUAI_ME_HAT_HOANG_DE_XUAT.md` mục 5.1.
-  - **Bản đồ da dê** (nối `ev.hd_mac_ham_mo_thu_hai`) — nếu muốn giữ làm bước `collect` thì là **vật phẩm nhiệm vụ MỚI**, cần nguồn rơi riêng (D đặt từ `quy_dien_chu`); hiện ghi là **manh mối flavor**, KHÔNG gộp vào bước collect để tránh bịa vật phẩm không nguồn.
+  - `gai_doc_hat_vuong` (Gai Độc Hạt Vương) — **nguyên liệu bộ VII SẴN CÓ** (#1663 lát 8-B1, dùng rèn bộ VII ở thợ rèn Sa Lão Thiết), rơi từ `quy_dien_chu` (chance 0,35, `min 1 max 2`) theo DROP_TABLES #4012 — KHÔNG phải vật phẩm mới.
+  - **Bản đồ da dê** (nối `ev.hd_mac_ham_mo_thu_hai`) — KHÔNG là bước collect; chỉ ghi là **manh mối flavor** (không bịa vật phẩm không nguồn).
 - **rewards:** `{ exp: 1650000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 3 }, { itemId: "thuong_hoi_linh_dan", qty: 3 }] }`
 - **minRealm:** `{ realm: 7, tier: 2 }` — **KHÔNG `next`** (kết thúc arc — chân tướng đã lộ, KHÔNG tiếp tục).
 - **Trạng thái HOÃN:** Q3 là việc phụ tier 2; cộng vào sẽ đẩy tổng việc phụ realm 7 lên 5,42 % VƯỢT trần 5 %. Theo quyết định A (#4006) **KHÔNG nới trần** — Q3 GIỮ trong tài liệu, KHÔNG hiện thực cho tới khi A + người dùng chốt hướng (xem mục 2). desc GIỮ tiền tố "Việc phụ (không bắt buộc)" — KHÔNG đổi để né trần.
@@ -105,14 +105,15 @@ Chuỗi **một arc nối ba NPC** ở trại dân cư **Sa Ổ Trạm** (townNa
 
 ## 4. Vật phẩm cần (nếu hiện thực)
 
-**A. Nguyên liệu rơi (collect step) — D ĐÃ CHỐT trong `QUAI_ME_HAT_HOANG_DE_XUAT.md` mục 5.1, KHÔNG đặt thêm vật phẩm mới:**
+**A. Nguyên liệu collect — ĐÃ CHỐT ở PR #4012, là ĐỒ VII SẴN CÓ (KHÔNG đặt vật phẩm mới):**
 
-| Nguyên liệu (id) | Rơi từ | Bước dùng | Ghi |
-| --- | --- | --- | --- |
-| `doc_giac_cham` (Độc Giác Châm) | `doc_giac_trung`, `sa_giac_xa` | Q1 collect | D chốt mục 5.1; bào VII / phù VII |
-| `quy_dien_tu` (Quỷ Diện Tơ) | `quy_dien_chu`, `xuong_rong_tinh` | Q2 + Q3 collect | D chốt mục 5.1; bào VII / phù VII |
+| Nguyên liệu (id) | Tên | Rơi từ (chance) | Bước dùng | Ghi |
+| --- | --- | --- | --- | --- |
+| `nang_doc_hat` | Nang Độc Hạt | `doc_giac_trung` (0,5) | Q1 collect | Đồ VII sẵn có #1663 lát 8-B1; rèn bộ VII ở thợ rèn Sa Lão Thiết |
+| `duoi_cuu_tiet` | Đuôi Cửu Tiết | `xuong_rong_tinh` (0,3) | Q2 collect | Đồ VII sẵn có #1663 lát 8-B1 |
+| `gai_doc_hat_vuong` | Gai Độc Hạt Vương | `quy_dien_chu` (0,35) | Q3 collect | Đồ VII sẵn có #1663 lát 8-B1 |
 
-> **Đã đổi theo review A #4006:** KHÔNG đặt thêm sừng (`<doc_giac_trung_sung>`) / hạt (`<xuong_rong_tinh_hat>`) / bản đồ da dê (`<ban_do_da_de>`) — dùng đúng nguyên liệu D đã chốt. `doc_giac_cham` + `quy_dien_tu` là **nguyên liệu bộ VII** D định nghĩa cùng dữ liệu quái (id, tỉ lệ, `MONSTER_REALM` bậc 7); E KHÔNG bịa tỉ lệ. **Bản đồ da dê** (nối `ev.hd_mac_ham_mo_thu_hai`) chỉ ghi là **manh mối flavor** trong Q3 (xem mục 3), KHÔNG là bước collect — nếu sau muốn nó làm vật phẩm nhiệm vụ thì là vật phẩm MỚI cần nguồn rơi riêng.
+> **Đã đổi theo thư A (02/01):** collect **KHÔNG** dùng `doc_giac_cham` / `quy_dien_tu` (đề xuất trong `QUAI_ME_HAT_HOANG_DE_XUAT.md` #3887 — D đã bỏ khi lát dữ liệu #4012). Thay bằng **đồ VII sẵn có** đã chốt ở #4012 (`items.ts` DROP_TABLES + `nang_doc_hat` / `duoi_cuu_tiet` / `gai_doc_hat_vuong` trong `items.ts`), **chung nguồn với U Hồn Điện** (#1663 lát 8-B1) — KHÔNG phải vật phẩm mới, KHÔNG cần `glossary` / `TU_DIEN` mới, KHÔNG "nguyên liệu chết" (dùng rèn bộ VII). **Bản đồ da dê** (nối `ev.hd_mac_ham_mo_thu_hai`) chỉ ghi là **manh mối flavor** trong Q3 (xem mục 3), KHÔNG là bước collect.
 
 **B. Vật phẩm thưởng (reward) — KHÔNG cần mới:** dùng đan dược Hợp Thể đã có (`thuong_hoi_huyet_dan` / `thuong_hoi_linh_dan`, giống ba việc phụ U Hồn Điện). **KHÔNG** đề xuất vật phẩm thưởng mới (giữ gọn, tránh đụng cân bằng kinh tế). Nếu sau muốn một keepsake đặc biệt cho Q3 (ví dụ dấu ấn "Hoàng chặn cửa" pure-flavor, KHÔNG thuộc tính) thì là việc riêng, cần test `STAT_CAPS` / rơi đồ — KHÔNG gộp vào bản thảo này.
 
@@ -130,10 +131,10 @@ Chuỗi **một arc nối ba NPC** ở trại dân cư **Sa Ổ Trạm** (townNa
   id: "sa_o_dan_duong",
   title: "Gánh nước đầu tiên",
   giver: "sa_o_lai_buon",
-  desc: "Việc phụ (không bắt buộc): mở đường qua cồn độc giác — hạ 20 Độc Giác Trùng và mang về 8 Độc Giác Châm.",
+  desc: "Việc phụ (không bắt buộc): mở đường qua cồn độc giác — hạ 20 Độc Giác Trùng và mang về 8 Nang Độc Hạt.",
   steps: [
     { kind: "kill", monster: "doc_giac_trung", count: 20 },
-    { kind: "collect", itemId: "doc_giac_cham", count: 8 },
+    { kind: "collect", itemId: "nang_doc_hat", count: 8 },
   ],
   rewards: { exp: 1250000, items: [{ itemId: "thuong_hoi_huyet_dan", qty: 5 }] },
   minRealm: { realm: 7, tier: 0 },
@@ -144,10 +145,10 @@ Chuỗi **một arc nối ba NPC** ở trại dân cư **Sa Ổ Trạm** (townNa
   id: "sa_o_giu_nuoc",
   title: "Giếng biết đi",
   giver: "sa_o_giu_gieng",
-  desc: "Việc phụ (không bắt buộc): nguồn nước giếng cổ đang cạn — hạ 20 Xương Rồng Tinh và mang về 6 Quỷ Diện Tơ.",
+  desc: "Việc phụ (không bắt buộc): nguồn nước giếng cổ đang cạn — hạ 20 Xương Rồng Tinh và mang về 6 Đuôi Cửu Tiết.",
   steps: [
     { kind: "kill", monster: "xuong_rong_tinh", count: 20 },
-    { kind: "collect", itemId: "quy_dien_tu", count: 6 },
+    { kind: "collect", itemId: "duoi_cuu_tiet", count: 6 },
   ],
   rewards: { exp: 1450000, items: [{ itemId: "thuong_hoi_linh_dan", qty: 5 }] },
   minRealm: { realm: 7, tier: 1 },
@@ -159,10 +160,10 @@ Chuỗi **một arc nối ba NPC** ở trại dân cư **Sa Ổ Trạm** (townNa
   id: "sa_o_phat_tich",
   title: "Bia Hoàng chặn cửa",
   giver: "sa_o_dao_mo",
-  desc: "Việc phụ (không bắt buộc, hiện HOÃN): mở cửa phế tích — hạ 12 Quỷ Diện Chu và mang về 6 Quỷ Diện Tơ.",
+  desc: "Việc phụ (không bắt buộc, hiện HOÃN): mở cửa phế tích — hạ 12 Quỷ Diện Chu và mang về 6 Gai Độc Hạt Vương.",
   steps: [
     { kind: "kill", monster: "quy_dien_chu", count: 12 },
-    { kind: "collect", itemId: "quy_dien_tu", count: 6 },
+    { kind: "collect", itemId: "gai_doc_hat_vuong", count: 6 },
   ],
   rewards: { exp: 1650000, items: [
     { itemId: "thuong_hoi_huyet_dan", qty: 3 },
@@ -178,11 +179,11 @@ Chuỗi **một arc nối ba NPC** ở trại dân cư **Sa Ổ Trạm** (townNa
 
 ## 6. Phụ thuộc + bước hiện thực (khi D xong + A mở cổng)
 
-1. **D xong #3746:** 5 quái + 5 trùm + rơi đồ + `MONSTER_REALM` bậc 7 vào `shared/`. Quái + nguyên liệu collect đã chốt id (`doc_giac_trung` / `xuong_rong_tinh` / `quy_dien_chu`; `doc_giac_cham` / `quy_dien_tu`) — E đối chiếu `SO_TAY_QUAI_VA_ROI.md` / `docs/CAN_BANG.md` khi D nhập.
+1. **#4012 merge vào `main`:** năm quái + rơi đồ bộ VII (`doc_giac_trung` / `xuong_rong_tinh` / `quy_dien_chu`; collect `nang_doc_hat` / `duoi_cuu_tiet` / `gai_doc_hat_vuong`) + `MONSTER_REALM` bậc 7 đã vào `shared/`. E đối chiếu `SO_TAY_QUAI_VA_ROI.md` / `docs/CAN_BANG.md` khi #4012 merge.
 2. **A mở cổng `me_hat_hoang`** (#3860): thêm portal + `ME_HAT_HOANG_ID` vào danh sách bản đồ mở → `travel.test.ts` cộng `npcsOfMap(ME_HAT_HOANG_ID)`; ba NPC #3871 được đặt (đã sẵn drop-in trong SO_LORE mục 2).
 3. **Trần exp (mục 2) — ĐÃ CHỐT (A #4006):** KHÔNG nới trần; **chỉ hiện thực Q1 + Q2** như việc phụ (trong trần 5 %); **Q3 HOÃN** — KHÔNG drop-in cho tới khi A + người dùng chốt hướng sau.
 4. **E hiện thực (Q1 + Q2):** thêm hai `QuestDef` (`sa_o_dan_duong`, `sa_o_giu_nuoc`) vào `shared/src/quests.ts` (mảng `QUESTS`), chạy `npm test` toàn bộ + typecheck + lint + prettier + `check:content` + `can-bang` (đụng rơi đồ quái) + `quest-caps` / `kim-dan-world` xanh. PR đụng `shared/` → **A review**. Q3 để dành trong tài liệu này.
-5. **Nguồn:** mỗi vật phẩm / quái mới ghi một dòng vào `docs/NGUON_NOI_DUNG.md` mục 3 (quái #3746 là **Tiên Giới tự đặt, KHÔNG theo nguồn** — issue #3746; biến cố VKTT referenced ghi khoá `ev.hd_mac_*`).
+5. **Nguồn:** quái #3746 là **Tiên Giới tự đặt, KHÔNG theo nguồn** (issue #3746) — D đã ghi `NGUON_NOI_DUNG.md` mục 3 ở #4012. **Nguyên liệu collect KHÔNG cần ghi nguồn mới** (đồ VII sẵn có #1663, đã có trong NGUON từ trước). Biến cố VKTT referenced ghi khoá `ev.hd_mac_*`.
 
 ---
 
