@@ -215,6 +215,6 @@ Hình dùng phi chu của Vạn Kiếp (được phép, mục 147.2) nếu hợp
 3. **Đã làm (#4045):** sáu màu phi kiếm (`MAX_COLORS`) là trần cứng. Hết chỗ thì người khác mượn một màu đang có, kiếm của mình luôn đúng màu, có chỗ trống thì người mượn lấy lại màu của họ. `check:budget` đếm đủ sáu màu.
 4. Thẻ duyệt chưa có đoạn lơ lửng của ba vật; số trên đã tính đoạn này.
 
-Chưa tính: mã client (tổng JS đang sát trần 624 KB), bảng chỗ đặt từng ô, và phần `anchors.json` cho hai dáng mới (phần ngự kiếm hiện chiếm khoảng 2,7 KB nén).
+Chưa tính: mã client (tổng JS khoảng 610 / 624 KB từ #4036), bảng chỗ đặt từng ô, và phần `anchors.json` cho hai dáng mới (phần ngự kiếm hiện chiếm khoảng 2,7 KB nén).
 
 **Lệnh đo:** `node client/scripts/avatar/do-ngu-vat.mjs vat` (hình của vật) và `... nguoi kiem|thien|cuoi` (tờ lớp của người), mỗi lệnh dưới một phút. Đối chiếu cách đo: dựng lại tờ ngự kiếm thì 364 / 366 tờ trùng từng byte với tệp trong game; hai tờ còn lại là áo 49, có nét vẽ tuỳ tên động tác.
