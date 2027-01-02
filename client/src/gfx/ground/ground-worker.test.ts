@@ -7,6 +7,8 @@ import { GROUND_ASK_MAX, GroundLayer, type GroundThread } from "./ground-layer";
 import { GroundPainter } from "./ground-paint";
 import { GROUND_PALETTES } from "./ground-palette";
 import * as tile from "./ground-tile";
+import { listenInWorker } from "./ground-worker";
+import { groundCoreChunk } from "../../../vite.config";
 
 const map = getMap("trieu_khu")!;
 const pal = GROUND_PALETTES.trieu_khu!;
@@ -237,8 +239,32 @@ describe("nền tự nhiên vẽ ở luồng nền", () => {
       "./ground-waves",
       "./ground-worker",
     ]);
+    // mỗi tệp đó phải nằm trong chunk chung mà luồng nền mở (thiếu một tệp thì nó trôi về gói chính, luồng nền kéo theo cả gói)
+    for (const f of seen)
+      expect(groundCoreChunk(`/x/client/src/gfx/ground/${f.slice(2)}.ts`), f).toBe(
+        f === "./ground-mirror" ? "ground-mirror" : "ground-core",
+      );
+    expect(groundCoreChunk("/x/client/src/gfx/ground/ground-layer.ts")).toBeUndefined();
     expect(tile.TILE).toBe(TILE);
     for (const [name, code] of Object.entries(tile.TILE_CODE))
       expect(code, name).toBe(T[name as keyof typeof T]);
+  });
+
+  it("tệp luồng nền: chỉ nối cổng tin khi đang ở luồng nền, luồng chính import thì không đụng gì", () => {
+    const main: { onmessage: unknown } = { onmessage: null };
+    expect(listenInWorker(main)).toBe(false);
+    expect(main.onmessage).toBeNull();
+
+    const sent: GroundReply[] = [];
+    const worker = {
+      WorkerGlobalScope: class {},
+      onmessage: null as ((e: { data: GroundAsk }) => void) | null,
+      postMessage: (msg: GroundReply) => void sent.push(msg),
+    };
+    expect(listenInWorker(worker)).toBe(true);
+    const pal = GROUND_PALETTES["lac_ha"]!;
+    worker.onmessage!({ data: { init: { tiles: new Uint8Array(64), w: 8, h: 8, seed: 1, pal } } });
+    worker.onmessage!({ data: { id: 7, cx: 0, cy: 0, half: true } });
+    expect(sent.map((m) => m.id)).toEqual([7]);
   });
 });
