@@ -217,6 +217,7 @@ import { avatarLayersOn } from "./gfx/avatar/avatar-flag";
 import { transitionMs, waitOrSkip } from "./gfx/scene-transition";
 import { getDisplay, onDisplayChange } from "./gfx/display";
 import { placeBreak } from "./hud-cung";
+import { datChoNhanDo } from "./nhan-do-cho";
 import { refuseButton } from "./cham-nut";
 import { bindHoldSlot, MAX_CHOICES } from "./giu-o";
 import { bindTapHold, renderQuestLabel, type DrawAim } from "./nhan-nhiem-vu";
@@ -280,7 +281,7 @@ import {
   shouldShowNewbieGuide,
   markNewbieGuideDismissed,
 } from "./a11y";
-import { $, buttonShown, fmt, hexColor, onPress, readPref, writePref } from "./ui-util";
+import { $, buttonShown, fmt, onPress, readPref, writePref } from "./ui-util";
 import { showMapCard } from "./art-image";
 import { NpcPortraitSlot } from "./npc-portrait";
 import { packs } from "./gfx/packs";
@@ -784,16 +785,10 @@ const slotNameEls: HTMLElement[] = [];
 const slotQtyEls: HTMLElement[] = [];
 const slotCdEls: HTMLElement[] = [];
 
-/** Áp biểu tượng vật phẩm (ảnh asset thật kèm màu nền dự phòng). */
+/** Áp biểu tượng vật phẩm. KHÔNG lót nền cùng màu món: hình chìm vào viên bi cùng màu (173 / 310 món, #3919); khung chung ở luật `.hinh-mon` của `style.css`. */
 function applyItemVisual(el: HTMLElement, def: ItemDef | undefined) {
-  if (!def) {
-    el.style.backgroundImage = "none";
-    el.style.backgroundColor = "transparent";
-    return;
-  }
-  const color = hexColor(def.color);
-  el.style.backgroundColor = color;
-  el.style.backgroundImage = `url("/assets/items/${def.id}.png"), radial-gradient(circle at 35% 30%, rgba(255,255,255,0.65), ${color} 70%)`;
+  el.classList.toggle("hinh-mon", !!def);
+  el.style.backgroundImage = def ? `url("/assets/items/${def.id}.png")` : "none";
 }
 
 function getCtx(): QuestCtx {
@@ -1267,6 +1262,7 @@ function showGainFeed(itemId: string, qty: number) {
   item.className = "gain-item";
   item.style.borderLeftColor = rarityStyle(def.rarity).color;
   applyRarityText(item, def.rarity);
+  item.dataset.bac = `${def.rarity}`;
 
   const icon = document.createElement("i");
   applyItemVisual(icon, def);
@@ -1274,7 +1270,7 @@ function showGainFeed(itemId: string, qty: number) {
   text.textContent = `+${qty} ${def.name}`;
   item.append(icon, text);
   feed.append(item);
-  while (feed.children.length > 6) feed.firstChild!.remove();
+  datChoNhanDo(document, feed);
   setTimeout(() => item.remove(), 2800);
 }
 
@@ -1296,7 +1292,7 @@ function showCoinGainFeed(amount: number) {
   text.textContent = `${isGain ? "+" : ""}${amount} ${CURRENCY_NAME}`;
   item.append(icon, text);
   feed.append(item);
-  while (feed.children.length > 6) feed.firstChild!.remove();
+  datChoNhanDo(document, feed);
   setTimeout(() => item.remove(), 2800);
 }
 
@@ -4229,7 +4225,8 @@ export const ui = {
       modalStack.size() > 0 ||
       this.isDialogOpen() ||
       this.isPlayerMenuOpen() ||
-      this.isActConfirmOpen()
+      this.isActConfirmOpen() ||
+      document.querySelector("dialog[open]") !== null // hộp "Gắn vào ô nào" (gan-o.ts)
     );
   },
 
