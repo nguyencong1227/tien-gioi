@@ -549,7 +549,7 @@ export function tuongDoc(hat = 1) {
   for (let j = 0; j <= 47; j++) {
     const day = y - 47 + j;
     for (let p = 2; p <= 15; p++) {
-      const c = hat === 1 ? 31 : round(min(31, 3 + abs(j - 24) * 1.5 + bam(p >> 1, j >> 2, 40) * 9)); // prettier-ignore
+      const c = hat === 1 ? 31 : round(min(31, 13 + abs(j - 24) * 1.2 + bam(p >> 1, j >> 2, 40) * 6)); // prettier-ignore
       for (let q = day - c; q <= day; q++) {
         const d = day - q;
         if (c === 31 && d > 25)
@@ -632,16 +632,16 @@ export function congPhu() {
   return vien(t, MUC);
 }
 
-/** Tường phủ 3 ô: 1 = còn nguyên, 2 = vỡ giữa lộ gạch, 3 = sụp nửa phải, 4 = sụp nửa trái. Hai đoạn nguyên đặt liền thì khít nhau. */
+/** Tường phủ 3 ô, chỗ vỡ vẫn cao ngang hông để nhìn là biết không bước qua được: 1 = còn nguyên, 2 = vỡ giữa lộ gạch, 3 = sụp nửa phải, 4 = sụp nửa trái. Hai đoạn nguyên đặt liền thì khít nhau. */
 export function tuongPhu(hat = 1) {
   const t = to(3 * O + 2, 44);
   const y = t.h - 4;
   const cao = (p) => {
     if (hat === 1) return 31;
     if (hat === 2)
-      return 31 - max(0, 12 - abs(p - 25)) * 1.5 - (abs(p - 25) < 12 ? bam(p >> 1, 2, 40) * 5 : 0);
+      return 31 - max(0, 12 - abs(p - 25)) * 1.05 - (abs(p - 25) < 12 ? bam(p >> 1, 2, 40) * 4 : 0);
     const k = hat === 3 ? p : 49 - p;
-    return k < 20 ? 31 : max(5, 31 - (k - 20) * 1.3 - bam(k >> 1, 3, 40) * 6);
+    return k < 20 ? 31 : max(15, 31 - (k - 20) * 0.9 - bam(k >> 1, 3, 40) * 5);
   };
   for (let p = 1; p <= 48; p++) {
     const c = cao(p);
@@ -666,7 +666,7 @@ export function tuongPhu(hat = 1) {
         );
     }
   }
-  if (hat > 1) daLo(t, hat === 2 ? [[22, 2.8], [30, 2.2]] : hat === 3 ? [[36, 3], [43, 2.2]] : [[13, 3], [6, 2.2]], y); // prettier-ignore
+  if (hat > 1) daLo(t, hat === 2 ? [[22, 2.8], [30, 2.2]] : hat === 3 ? [[31, 2.4], [37, 3.4], [44, 2.8]] : [[18, 2.4], [12, 3.4], [5, 2.8]], y); // prettier-ignore
   if (hat !== 2) dayLeo(t, hat === 4 ? 40 : 9, y - 26, 15);
   reu(t, hat + 1, 0.18);
   return vien(t, MUC);

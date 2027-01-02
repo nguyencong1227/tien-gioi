@@ -76,6 +76,11 @@ describe("đồ cảnh Hồ Lâm Hải mở rộng (KC-63)", () => {
     expect(dinh(1)).toBe(dinh(t.w - 2));
   });
 
+  it("tường vỡ vẫn chắn lối: không cột nào thấp hơn 12 điểm (ngang hông người)", () => {
+    const thap = (t: Hinh, x0: number, x1: number) => Math.min(...Array.from({ length: x1 - x0 }, (_, i) => Array.from({ length: t.h }, (_, y) => y).filter((y) => t.dac(x0 + i, y)).length)); // prettier-ignore
+    for (const h of [2, 3, 4]) expect(thap(D.tuongPhu(h), 1, 49), `dáng ${h}`).toBeGreaterThanOrEqual(12); // prettier-ignore
+  });
+
   it("tường dọc: cao bằng tường ngang, hai khúc đặt liền phủ kín không hở hàng nào", () => {
     const t: Hinh = D.tuongDoc(1);
     const cot = Array.from({ length: t.h }, (_, y) => y).filter((y) => t.dac(8, y));

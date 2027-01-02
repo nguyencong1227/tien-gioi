@@ -10432,6 +10432,18 @@
         }
       ]
     },
+    "KC-68": {
+      "doi_tuong": "Ma Xà Hoang mở rộng: đồ cảnh đặt đúng chỗ trên bản đồ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "rắn đá cuộn liền thân, làng thờ rắn, miếu cháy, rừng tơ",
+          "anh": "KC-68/U.webp",
+          "chu_thich": "ảnh mẫu, chưa có trong game, chưa có quái và ánh sáng. So với KC-65: rắn đá liền một thân, lối vào chui dưới cằm rắn; đường làng đi qua cổng; cây tơ vẽ lại tán lệch",
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {

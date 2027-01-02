@@ -37,7 +37,7 @@ const quang = (t, x, y, r, mau, dam = 0.45) => {
  * Thân rắn có vảy qua các nút `[x, y, r]` (nối cong mềm): vảy so le chạy dọc thân, sống lưng sáng, bụng khía ngang.
  * `R` là dải màu, `co` là cỡ vảy, `phia` = 1 thì bụng nằm bên phải chiều đi, -1 bên trái, 0 không thấy bụng; `vo` là phần vảy bong.
  */
-const than = (t, nut, R, { co = 4, phia = 0, vo = 0, hat = 1, mau = null } = {}) => {
+const than = (t, nut, R, { co = 4, phia = 0, vo = 0, hat = 1, ghi = null } = {}) => {
   const mau_ = [];
   const lay = (i) => nut[max(0, min(nut.length - 1, i))];
   let dai = 0;
@@ -54,13 +54,20 @@ const than = (t, nut, R, { co = 4, phia = 0, vo = 0, hat = 1, mau = null } = {})
   }
   mau_.push([...nut.at(-1), dai + 1]);
   const [x0, y0, x1, y1] = t.hop(mau_, max(...nut.map((m) => m[2])) + 1);
+  // mỗi điểm thuộc mẫu gần nhất (tính theo bán kính); chỉ quét quanh từng mẫu nên thân dài vẫn nhanh
+  const rong = x1 - x0 + 1;
+  const gan = new Float64Array(rong * (y1 - y0 + 1)).fill(9);
+  const cua = new Int32Array(gan.length);
+  for (const [i, [a, b, r]] of mau_.entries())
+    for (let y = max(y0, ceil(b - r)); y <= min(y1, b + r); y++)
+      for (let x = max(x0, ceil(a - r)); x <= min(x1, a + r); x++) {
+        const o = (y - y0) * rong + x - x0;
+        const k = hypot(x - a, y - b) / r;
+        if (k < gan[o]) [gan[o], cua[o]] = [k, i];
+      }
   for (let y = y0; y <= y1; y++)
     for (let x = x0; x <= x1; x++) {
-      let [tot, j] = [9, 0];
-      for (let i = 0; i < mau_.length; i++) {
-        const k = hypot(x - mau_[i][0], y - mau_[i][1]) / mau_[i][2];
-        if (k < tot) [tot, j] = [k, i];
-      }
+      const [tot, j] = [gan[(y - y0) * rong + x - x0], cua[(y - y0) * rong + x - x0]];
       if (tot > 1) continue;
       const [cx, cy, r, l] = mau_[j];
       const [p, q] = [mau_[max(0, j - 1)], mau_[min(mau_.length - 1, j + 1)]];
@@ -77,7 +84,8 @@ const than = (t, nut, R, { co = 4, phia = 0, vo = 0, hat = 1, mau = null } = {})
         m = 0.3 + sang * 4.6 + (o < 1 || v < 0.8 ? -1.15 : o < 2.1 ? 0.7 : 0);
         if (bam(hang, floor((l + (hang % 2) * co * 0.5) / co), hat) < vo) m = sang * 2.4;
       }
-      t.px(x, y, mau ? mau(x, y, m) : chon(R, m));
+      t.px(x, y, chon(R, m));
+      ghi?.(x, y, l);
     }
 };
 /** Đầu rắn nhìn nghiêng ở (x, y), dài `c`, quay về phía `n`; `mat` = màu mắt. */
@@ -501,6 +509,60 @@ export function khucRan(hat = 1) {
   return vien(t, MUC);
 }
 
+/** Thân rắn đá cuộn quanh Cổ Miếu (ô): tâm, bán kính vòng trong, độ giãn mỗi vòng, số vòng, góc bắt đầu, độ dẹt. Miệng vòng ở phía tây, mở lên bắc. Bản phác và hình dùng chung. */
+export const CUON = { tam: [97, 145], trong: 5.2, buoc: 6.4, dau: 0.3, vong: 2.073, goc: 2.639, dep: 1.1 }; // prettier-ignore
+/** Nửa bề dày thân ở vòng thứ `k`: chóp đuôi trong cùng thon lại. */
+export const dayCuon = (k) => 1.25 * min(1, 0.4 + (k - CUON.dau) * 2.6);
+const diemCuon = (k) => {
+  const [r, g] = [CUON.trong + CUON.buoc * k, CUON.goc + k * 2 * PI];
+  return [CUON.tam[0] + cos(g) * r, CUON.tam[1] + (sin(g) * r) / CUON.dep];
+};
+let cuonDung = null;
+/** Cả con rắn đá vẽ MỘT lần rồi cắt thành khúc dài chừng 5 ô, để ghép lại không lộ mối nối mà người đi trong vòng vẫn đứng đúng trước sau. Trả `[hình, [x, y] giữa chân (ô)][]`. */
+export function khucCuon() {
+  if (cuonDung) return cuonDung;
+  const [X0, Y0, NHO] = [75, 124, 11]; // NHO: thân tròn nên lưng nhô lên trên vạch đất
+  const t = to(44 * O, 42 * O);
+  const nut = [];
+  for (let i = 0; i <= 90; i++) {
+    const k = CUON.dau + ((CUON.vong - 0.009 - CUON.dau) * i) / 90; // chót đuôi dừng ngay dưới bệ chân đầu rắn
+    const [x, y] = diemCuon(k);
+    nut.push([(x - X0) * O, (y - Y0) * O - NHO, dayCuon(k) * O + 1]);
+  }
+  const khuc = new Int16Array(t.w * t.h).fill(-1);
+  than(t, nut, DA_XA, { co: 8, vo: 0.06, hat: 3, ghi: (x, y, l) => (khuc[y * t.w + x] = floor(l / 80)) }); // prettier-ignore
+  // khúc lẻ ở chót đuôi nhập vào khúc trước
+  const cuoi = khuc.reduce((a, b) => max(a, b), 0);
+  for (let i = 0; i < khuc.length; i++) if (khuc[i] === cuoi) khuc[i] = cuoi - 1;
+  reu(t, 9, 0.3);
+  vien(t, MUC);
+  for (let y = 1; y < t.h - 1; y++)
+    for (let x = 1; x < t.w - 1; x++) {
+      const i = y * t.w + x;
+      if (!t.dac(x, y) || khuc[i] >= 0) continue;
+      khuc[i] = -2 - max(...[-t.w, -1, 1, t.w].map((d) => khuc[i + d])); // nét viền theo ruột kề bên
+    }
+  const hop_ = new Map();
+  for (const [i, k0] of khuc.entries()) {
+    if (k0 === -1) continue;
+    const k = k0 < 0 ? -2 - k0 : k0;
+    const [x, y] = [i % t.w, floor(i / t.w)];
+    const h = hop_.get(k) ?? [x, y, x, y];
+    hop_.set(k, [min(h[0], x), min(h[1], y), max(h[2], x), max(h[3], y)]);
+  }
+  cuonDung = [...hop_].sort((a, b) => a[0] - b[0]).map(([k, [x0, y0, x1, y1]]) => {
+    const w = x1 - x0 + 1 + ((x1 - x0 + 1) % 2); // bề ngang chẵn: giữa chân rơi đúng mép điểm
+    const s = to(w, y1 - y0 + 1);
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) {
+        const c = khuc[y * t.w + x];
+        if (c !== -1 && (c < 0 ? -2 - c : c) === k) s.px(x - x0, y - y0, t.mau(x, y));
+      }
+    return [s, [X0 + (x0 + w / 2) / O, Y0 + (y1 + 1) / O]];
+  }); // prettier-ignore
+  return cuonDung;
+}
+
 /** Cột rắn: trụ đá có rắn đá quấn, đầu ngậm ngọc phát sáng (1) hoặc trụ gãy, rắn mất đầu (2). */
 export function cotRan(hat = 1) {
   const t = to(44, hat === 1 ? 94 : 62);
@@ -614,8 +676,8 @@ export function cayTo(hat = 1) {
   const c = hat === 1 ? 52 : 34;
   for (const [a, r] of [[-22, 3], [-12, 4], [14, 4], [25, 3]]) ong(t, [[x, y - 9, 5], [x + a, y, r * 0.6]], go, 3); // prettier-ignore
   ong(t, [[x, y - 3, 9], [x - 3, y - c * 0.5, 6.4], [x, y - c, 5.4]], go, 6); // prettier-ignore
-  // cành: góc (độ, 90 là thẳng lên) và chiều dài
-  const CANH = hat === 1 ? [[166, 48], [140, 56], [112, 56], [82, 59], [54, 58], [30, 54], [8, 46]] : [[170, 40], [138, 44], [104, 42], [68, 43], [38, 45], [10, 39]]; // prettier-ignore
+  // cành: góc (độ, 90 là thẳng lên) và chiều dài; dài ngắn xen nhau để tán không tròn đều
+  const CANH = hat === 1 ? [[166, 50], [143, 37], [114, 60], [80, 45], [55, 62], [32, 35], [7, 49]] : [[170, 41], [140, 29], [106, 47], [70, 33], [40, 46], [10, 30]]; // prettier-ignore
   const diem = (i, k) => {
     const [g, l] = CANH[i];
     const a = (g / 180) * PI;
@@ -633,10 +695,16 @@ export function cayTo(hat = 1) {
   // tơ quấn thân
   for (let q = y - c + 2; q < y - 10; q++) for (let p = 0; p < t.w; p++) if (t.dac(p, q) && (q * 2 + p + floor(sin(q * 0.3) * 2)) % 11 < 3 && bam(q >> 3, 2, hat) > 0.25) t.px(p, q, TO[(q * 2 + p) % 11 === 0 ? 1 : p > x ? 2 : 3]); // prettier-ignore
   const v = vien(t, MUC);
+  const RACH = hat === 1 ? 3 : 2; // mảng tơ rách toạc, chỉ còn sợi rủ
+  for (const [k, d] of [[0.5, 13], [0.68, 8], [0.86, 16]]) {
+    const [a, b] = diem(RACH + 1, k);
+    v.net([[a, b], [a - 2, b + d * 0.6], [a - 1, b + d]], TO[2]);
+  } // prettier-ignore
   for (let i = 0; i + 1 < CANH.length; i++) {
     for (let m = 1; m <= 7; m++) {
       const k = 0.24 + m * 0.103;
       if (bam(i, m, hat) > 0.9) continue;
+      if (i === RACH && m > 2) continue;
       const [a, b] = [diem(i, k), diem(i + 1, k)];
       const giua = [(a[0] + b[0]) / 2 * 0.84 + x * 0.16, (a[1] + b[1]) / 2 * 0.84 + (y - c) * 0.16]; // prettier-ignore
       v.net([a, giua, b], TO[m % 2 ? 3 : 2]);
