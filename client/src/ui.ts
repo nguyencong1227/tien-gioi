@@ -1830,7 +1830,7 @@ const tuiDeps: TuiDeps = {
   tier: () => currentTier,
   invSlots: () => invSlots,
   selected: () => selectedSlot,
-  select: (slot) => selectSlot(slot), // gọi từ chunk Túi sau khi bộ lọc ẩn ô đang chọn (không phải rê chuột; `inv-select.test.ts` chỉ đếm `selectSlot(i)` của pointerdown / focus)
+  select: (slot) => selectSlot(slot), // chunk Túi gọi sau khi bộ lọc ẩn ô đang chọn (không phải rê chuột)
 };
 const tuiMoiRunner = createPanelRunner(menuMoiDaoThe, (m) => m.tuiMoi.init(tuiDeps));
 
