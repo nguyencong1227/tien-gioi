@@ -2119,6 +2119,7 @@ export class WorldScene extends Phaser.Scene {
       }
       const tm = this.make.tilemap({
         data: visualRows(data, vm.width, vm.height),
+        insertNull: true, // ô trống không dựng `Tile` (heap, danh sách vẽ): xem `visualRows`
         tileWidth: VISUAL_TILE,
         tileHeight: VISUAL_TILE,
       });
