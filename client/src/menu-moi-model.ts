@@ -22,6 +22,10 @@ export const MENU_TILES: readonly MenuTileDef[] = [
   { btn: "btn-quest", label: "Nhiệm vụ", icon: "i-quest", badge: "quest" },
   { btn: "btn-sect", label: "Tông môn", icon: "i-sect" },
   { btn: "btn-social", label: "Xã hội", icon: "i-social" },
+  // hai nút này KHÔNG có sẵn trong `index.html`: `dong-phu-ui.ts` / `linh-thu-ui.ts` gắn vào `#hud-menu-items` lúc chạy khi tính năng bật
+  // (`shown()` ẩn ô khi nút vắng); hàng nút đó không mở trên điện thoại nên thiếu ô thì không có đường vào
+  { btn: "btn-dong-phu", label: "Động phủ", icon: "i-dongphu" },
+  { btn: "btn-linh-thu", label: "Linh thú", icon: "i-linhthu" },
   { btn: "btn-final-choice", label: "Cánh cửa", icon: "i-portal" },
   { btn: "btn-mute", label: "Âm thanh", glyph: "🔊", keepOpen: true },
   { btn: "btn-settings", label: "Cài đặt", glyph: "⚙" },
