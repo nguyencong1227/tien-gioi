@@ -573,7 +573,9 @@ try {
           waitUntilTrue(() => js("Boolean(document.querySelector('#mac-nhanh button'))"), ms, 50);
         const cardGone = (ms) =>
           waitUntilTrue(() => js("!document.getElementById('mac-nhanh')"), ms, 50);
-        const inFight = await cardUp(1200);
+        // chỗ đứng kiểm ở mọi khung; luồng đợi / mặc / hoàn tác không phụ thuộc khung nên chỉ chạy ở một khung dọc và một khung ngang
+        const full = scheme === SCHEMES[0] && (w === 390 || w === 844);
+        const inFight = full && (await cardUp(1200));
         await js("window.__scene.lastCombatAt = 0; 1");
         const offered = await cardUp(8000);
         // chờ thẻ được đặt chỗ rồi mới đo
@@ -636,36 +638,37 @@ try {
             50,
           );
         const macOf = () => js("JSON.stringify([window.__mac, window.__scene.me().weapon])");
-        // ô trống -> mặc -> hoàn tác = tháo; đang mặc món kém -> mặc -> hoàn tác = mặc lại món cũ
-        await tapCard();
-        const undo1 = await undoUp();
-        await tapCard();
-        const gone1 = await cardGone(5000);
-        const mac1 = await macOf();
-        check(
-          undo1 && gone1 && mac1 === '[[["equip",5],["unequip","weapon"]],""]',
-          `mặc rồi hoàn tác khi ô trống: tháo ra (${mac1})`,
-        );
-        await js(
-          "window.__mac.length = 0; window.__scene.me().weapon = 'lang_nha_kiem'; window.__scene.me().realm = Math.max(3, window.__scene.me().realm); 1",
-        );
-        await js(
-          "new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => { window.__nhan(7, 'hac_ho_kiem'); r(1); })))",
-        );
-        const up2 = await cardUp(8000);
-        await tapCard();
-        const undo2 = await undoUp();
-        await tapCard();
-        const gone2 = await cardGone(5000);
-        const mac2 = await macOf();
-        check(
-          up2 && undo2 && gone2 && mac2 === '[[["equip",7],["equip",7]],"lang_nha_kiem"]',
-          `mặc rồi hoàn tác khi đang mặc món khác: mặc lại món cũ (${mac2})`,
-        );
-        // không chạm thì 8 giây sau tự mất, không gửi gì (một khung là đủ)
-        if (w === 844) {
-          const song = JSON.parse(
-            await js(`(async () => {
+        if (full) {
+          // ô trống -> mặc -> hoàn tác = tháo; đang mặc món kém -> mặc -> hoàn tác = mặc lại món cũ
+          await tapCard();
+          const undo1 = await undoUp();
+          await tapCard();
+          const gone1 = await cardGone(5000);
+          const mac1 = await macOf();
+          check(
+            undo1 && gone1 && mac1 === '[[["equip",5],["unequip","weapon"]],""]',
+            `mặc rồi hoàn tác khi ô trống: tháo ra (${mac1})`,
+          );
+          await js(
+            "window.__mac.length = 0; window.__scene.me().weapon = 'lang_nha_kiem'; window.__scene.me().realm = Math.max(3, window.__scene.me().realm); 1",
+          );
+          await js(
+            "new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => { window.__nhan(7, 'hac_ho_kiem'); r(1); })))",
+          );
+          const up2 = await cardUp(8000);
+          await tapCard();
+          const undo2 = await undoUp();
+          await tapCard();
+          const gone2 = await cardGone(5000);
+          const mac2 = await macOf();
+          check(
+            up2 && undo2 && gone2 && mac2 === '[[["equip",7],["equip",7]],"lang_nha_kiem"]',
+            `mặc rồi hoàn tác khi đang mặc món khác: mặc lại món cũ (${mac2})`,
+          );
+          // không chạm thì 8 giây sau tự mất, không gửi gì (một khung là đủ)
+          if (w === 844) {
+            const song = JSON.parse(
+              await js(`(async () => {
             const until = async (f, ms) => { const end = performance.now() + ms; while (performance.now() < end && !f()) await new Promise((r) => setTimeout(r, 30)); return f(); };
             window.__mac.length = 0; window.__nhan(7, 'hac_ho_kiem');
             const the = () => document.getElementById('mac-nhanh');
@@ -673,11 +676,15 @@ try {
             const mat = await until(() => !the(), 15000);
             return JSON.stringify({ len, mat, ms: Math.round(performance.now() - t), gui: window.__mac.length });
           })()`),
-          );
-          check(
-            song.len && song.mat && song.ms > 7000 && song.gui === 0,
-            `thẻ không ai chạm: khoảng 8 giây tự mất (${JSON.stringify(song)})`,
-          );
+            );
+            check(
+              song.len && song.mat && song.ms > 7000 && song.gui === 0,
+              `thẻ không ai chạm: khoảng 8 giây tự mất (${JSON.stringify(song)})`,
+            );
+          }
+        } else {
+          await js("window.__ui.onInv({ slots: Array(24).fill(null), cd: {} }); 1"); // món rời túi: thẻ tự đóng
+          check(await cardGone(5000), "món rời túi: thẻ tự đóng");
         }
         await js(
           "window.__scene.room.send = window.__scene.room.__mac; window.__scene.room.__mac = undefined; 1",
