@@ -32,6 +32,7 @@
 - **Số sát thương dễ đọc hơn khi đánh dồn (I, #3961):** số mới đẩy số cũ lên thay vì đè lên nhau; số của người chơi khác nhỏ và nhạt hơn số của mình; số máu mình mất hoặc hồi hiện dưới chân, không còn đè lên tên.
 - **Biểu tượng chiêu hệ Thổ dễ nhìn hơn (I, #3919):** nền ô tối hơn nên hình màu nâu không còn lẫn vào nền. Hình trong bảng giữ ô để đổi chiêu và đan cũng to hơn.
 - **Giữ ô để đổi chiêu và đan (C, mục 151.4, #3884):** trên cảm ứng, giữ ô chiêu 0,4 giây hiện tối đa sáu chiêu đã học chưa gắn (vừa dùng đứng trước), trượt ngón tới rồi thả để đổi, thả chỗ khác là huỷ. Giữ ô đan để chọn loại đan khác, máy nhớ lựa chọn. Lúc không đánh, chiêu và đan dùng khi nhấc ngón; đang đánh thì vẫn dùng ngay khi chạm.
+- **Nhân vật nữ tạo mới có kiểu tóc và khuôn mặt riêng (N, #3985):** trước đây nam và nữ mới tạo gần như một hình. Nhân vật đã có giữ nguyên hình.
 - **Đồ rơi chồng nhau đọc được tên (I, #3969):** nhiều món rơi một chỗ thì chỉ hiện tên món sắp nhặt và món hiếm hơn, không còn đè chữ lên nhau. Cài đặt đồ hoạ Thấp có vòng màu dưới đồ từ bậc lam trở lên.
 - **Ngự kiếm không còn bị tán cây, mái nhà che mất người (I, #3969):** đang bay thì nhân vật hiện trên cây và nhà.
 - **Số sát thương và hồi máu hiện rõ lâu hơn; đốm sáng hồi máu, đả tọa không còn che mặt nhân vật (I, #3969).** Đốm sáng khi đồ rơi và khi nhặt giữ đúng màu độ hiếm trên nền cỏ sáng.
