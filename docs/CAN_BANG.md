@@ -1339,7 +1339,7 @@ Thời gian thật = giây mô phỏng / 0.6 (né làm đánh chậm đi; `ASSUM
 | Bạch Sát Hổ Vương | bậc 21 (khí huyết 6.825) | không hạ nổi | không hạ nổi | 2 phút, 20,5 chiêu (100% thắng, 0,8 chết) | 1,4 phút, 14,5 chiêu (100% thắng, 0 chết) |
 | Ngư Nhân Thống Lĩnh | bậc 24 (khí huyết 12.174) | không hạ nổi | không hạ nổi | 1,4 phút, 9 chiêu (100% thắng, 1 chết) | 1 phút, 6 chiêu (100% thắng, 0 chết) |
 | Trấn Uyên Giao | bậc 24 (khí huyết 12.174) | không hạ nổi | 2,2 phút, 22,5 chiêu (100% thắng, 0,9 chết) | 1,3 phút, 13 chiêu (100% thắng, 0 chết) | 1 phút, 10 chiêu (100% thắng, 0 chết) |
-| Hải Ca Ngư Cơ | bậc 24 (khí huyết 12.174) | không hạ nổi | không hạ nổi | không hạ nổi | 1,1 phút, 11 chiêu (100% thắng, 1 chết) |
+| Hải Ca Ngư Cơ | bậc 24 (khí huyết 12.174) | không hạ nổi | không hạ nổi | 1,5 phút, 14,4 chiêu (100% thắng, 1 chết) | 1 phút, 10 chiêu (100% thắng, 0 chết) |
 | Phúc Hải Giao | bậc 24 (khí huyết 12.174) | không hạ nổi | 2,1 phút, 21,1 chiêu (100% thắng, 0,4 chết) | 1,4 phút, 14,1 chiêu (100% thắng, 0 chết) | 1,1 phút, 10 chiêu (100% thắng, 0 chết) |
 | Giao Thủ Mộ | bậc 24 (khí huyết 12.174) | không hạ nổi | 2,2 phút, 17,3 chiêu (100% thắng, 0,8 chết) | 1,4 phút, 12 chiêu (100% thắng, 0 chết) | 1,1 phút, 9 chiêu (100% thắng, 0 chết) |
 
@@ -1380,7 +1380,7 @@ Mỗi đòn / khí huyết tối đa của người đúng bậc, hệ số côn
 | Bạch Sát Hổ Vương | 6 chiêu / 3 giai đoạn | 3 | phac_sat 42% (2.835) | 5 phút (công x1.5) | 0% / 0% / 0% / 0% |
 | Ngư Nhân Thống Lĩnh | 3 chiêu / 2 giai đoạn | 3 | manh_phac 27% (3.294) | không có | 0% / 0% / 0% / 0% |
 | Trấn Uyên Giao | 4 chiêu / 2 giai đoạn | 4 | han_trieu 27% (3.294) | không có | 0% / 0% / 0% / 0% |
-| Hải Ca Ngư Cơ | 3 chiêu / 2 giai đoạn | 3 | tho_tuc 27% (3.294) | không có | 0% / 0% / 0% / 0% |
+| Hải Ca Ngư Cơ | 3 chiêu / 2 giai đoạn | 3 | me_hon 27% (3.294) | không có | 0% / 0% / 0% / 0% |
 | Phúc Hải Giao | 5 chiêu / 2 giai đoạn | 4 | han_trieu 27% (3.294) | không có | 0% / 0% / 0% / 0% |
 | Giao Thủ Mộ | 4 chiêu / 2 giai đoạn | 3 | huc_mo 27% (3.294) | không có | 0% / 0% / 0% / 0% |
 

@@ -2703,7 +2703,7 @@ export const BOSSES: readonly BossDef[] = [
         recoverMs: 900,
         cooldownMs: 12000,
         weight: 2,
-        dmgMult: 3.6,
+        dmgMult: 4.5,
         element: "thuy",
       },
       {
@@ -2714,7 +2714,7 @@ export const BOSSES: readonly BossDef[] = [
         recoverMs: 700,
         cooldownMs: 8000,
         weight: 3,
-        dmgMult: 4.5,
+        dmgMult: 2.2,
         element: "thuy",
       },
       {
