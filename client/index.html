@@ -1650,6 +1650,11 @@
           <button type="button" class="q-tab active" id="tab-shop-buy">Mua Đan Dược</button>
           <button type="button" class="q-tab" id="tab-shop-sell">Thu Mua Vật Phẩm</button>
         </div>
+        <!-- "Bán đồ thừa" (#3883): chỉ ở tab Bán; mở tấm xem lại ở chunk lười (`panels/ban-do-thua.ts`), chọn sẵn nguyên liệu dư + đồ thường kém hơn -->
+        <div id="shop-surplus-bar" class="shop-surplus-bar" hidden>
+          <button type="button" id="shop-surplus" class="shop-surplus-btn">Bán đồ thừa</button>
+          <small>Chọn sẵn nguyên liệu dư và đồ thường kém hơn, xem lại rồi mới bán.</small>
+        </div>
         <!-- Tìm món ở tab Mua (rà giao diện 25/11): chỉ hiện khi cửa hàng bán từ SHOP_FILTER_MIN món trở lên (ui.ts). Trên điện thoại cả tấm cuộn nên thanh này dính đầu tấm. -->
         <div
           id="shop-filter"

@@ -1,0 +1,159 @@
+/*
+ * TẤM "BÁN ĐỒ THỪA" của cửa hàng (`panels/ban-do-thua.ts`, #3883): hộp giữa màn nổi LÊN TRÊN cửa hàng (`.modal-box` z 22) và DƯỚI hộp xác
+ * nhận (`.act-confirm` 10010). Chạy với cửa hàng hiện tại, không phụ thuộc `?menu=moi`. Đích chạm >= 44 (hàng 56, nút 48), chọn / bỏ chọn
+ * bằng ô đánh dấu thật (bàn phím + trình đọc màn hình), giá KÈM chữ "+N", không dùng riêng màu để báo chọn (hàng bỏ chọn nhạt + viền đứt).
+ */
+.bdt {
+  position: fixed;
+  inset: 0;
+  z-index: 10005;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.55);
+}
+.bdt[hidden] {
+  display: none;
+}
+.bdt-box {
+  box-sizing: border-box;
+  width: min(94vw, 440px);
+  max-height: min(88vh, 640px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: rgba(24, 21, 18, 0.98);
+  border: 1.5px solid #e0a93b;
+  border-radius: 10px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.85);
+  color: #fff6dc;
+}
+.bdt-title {
+  margin: 0;
+  font-size: var(--fs-16, 16px);
+  color: #ffe08a;
+}
+.bdt-help,
+.bdt-empty {
+  margin: 0;
+  font-size: var(--fs-12, 12px);
+  line-height: 1.4;
+  opacity: 0.85;
+}
+.bdt-empty {
+  font-size: var(--fs-14, 14px);
+  opacity: 1;
+  padding: 8px 0;
+}
+.bdt-empty[hidden],
+.bdt-list[hidden],
+.bdt-sum[hidden],
+.bdt-ok[hidden] {
+  display: none;
+}
+.bdt-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.bdt-pick {
+  min-height: 56px;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid rgba(201, 162, 74, 0.5);
+  border-radius: 10px;
+  background: rgba(30, 26, 20, 0.9);
+  cursor: pointer;
+}
+.bdt-row.off .bdt-pick {
+  opacity: 0.55;
+  border-style: dashed;
+}
+.bdt-pick input {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: #e0a93b;
+}
+.bdt-ico,
+.bdt-ico .slot-icon {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+}
+.bdt-text {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.bdt-name {
+  font-size: var(--fs-14, 14px);
+  overflow-wrap: anywhere;
+}
+.bdt-why {
+  font-size: var(--fs-12, 12px);
+  opacity: 0.8;
+}
+.bdt-price {
+  flex: 0 0 auto;
+  font-size: var(--fs-14, 14px);
+  font-weight: 700;
+  color: #ffd27a;
+  white-space: nowrap;
+}
+.bdt-sum {
+  margin: 0;
+  font-size: var(--fs-14, 14px);
+  color: #ffd27a;
+}
+.bdt-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bdt-ok,
+.bdt-later {
+  flex: 1 1 140px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--gold, #e0a93b);
+  border-radius: 8px;
+  background: rgba(60, 46, 24, 0.8);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.bdt-ok:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.bdt-ok:focus-visible,
+.bdt-later:focus-visible,
+.bdt-pick:focus-within {
+  outline: 2px solid var(--gold, #e0a93b);
+  outline-offset: 1px;
+}
+/* màn thấp (điện thoại ngang): bỏ dòng hướng dẫn để danh sách còn chỗ */
+@media (max-height: 460px) {
+  .bdt-help {
+    display: none;
+  }
+  .bdt-box {
+    max-height: 94vh;
+  }
+}

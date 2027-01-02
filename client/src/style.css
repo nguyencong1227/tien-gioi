@@ -4987,6 +4987,37 @@ html[data-form="phone"][data-orient="landscape"] .gm-box {
 }
 /* Tìm món ở tab Mua (rà giao diện 25/11): ô tìm + "Bỏ lọc" một hàng, dòng đếm "Hiện X / Y món" ở hàng riêng dưới (màn thấp: cùng hàng, đỡ tốn chỗ). Điều khiển cao >= 44 px.
    Trên điện thoại cả tấm cuộn (xem `.shop-list` ở khối data-form="phone") nên thanh này dính đầu tấm, không thì ô tìm trôi mất giữa 22 thẻ cao 190-270 px. */
+/* "Bán đồ thừa" (#3883): hàng nút ở tab Bán; tấm xem lại ở chunk lười (`ban-do-thua.css`) */
+.shop-surplus-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 6px 12px 0;
+  margin-bottom: 8px;
+}
+.shop-surplus-bar[hidden] {
+  display: none;
+}
+.shop-surplus-btn {
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--gold, #e0a93b);
+  border-radius: 8px;
+  background: rgba(60, 46, 24, 0.8);
+  color: inherit;
+  font: inherit;
+  cursor: var(--con-tro-bam, pointer);
+}
+.shop-surplus-btn:focus-visible {
+  outline: 2px solid var(--gold, #e0a93b);
+  outline-offset: 1px;
+}
+.shop-surplus-bar small {
+  flex: 1 1 200px;
+  font-size: var(--fs-12, 12px);
+  opacity: 0.8;
+}
 .shop-filter {
   display: flex;
   flex-wrap: wrap;

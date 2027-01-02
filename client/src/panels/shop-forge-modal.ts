@@ -16,6 +16,7 @@ import { canAffordFee, feeChipText, recipeFee } from "../forge-fee";
 import { setGdText } from "../gd-icon";
 import { withFocusKept } from "../panel-nav";
 import { createQtyStepper, type QtyStepper } from "../qty-stepper";
+import { recipeKeepOf } from "../recipe-keep";
 import { applyRarityText, rarityStyle } from "../rarity";
 import {
   SHOP_FILTER_MIN,
@@ -70,8 +71,12 @@ export interface ShopForgeDeps {
   applyItemVisual: (el: HTMLElement, def: ItemDef | undefined) => void;
   /** Hộp xác nhận vừa mở do nút Bán ở cửa hàng: cửa hàng đóng thì hộp đóng theo (`actConfirmFromShop` của `ui.ts`). */
   markConfirmFromShop: () => void;
+  /** Mở tấm "Bán đồ thừa" (chunk lười `menu-moi-dao-the`, #3883) cho cửa hàng của NPC `npcId`. */
+  openSurplus: (npcId: string, recipeKeep: (itemId: string) => number) => void;
 }
 
+/** Mức nguyên liệu giữ lại cho "Bán đồ thừa" (tính từ `RECIPES` ở chunk này, không để chunk kia import lại `RECIPES`). */
+const recipeKeep = recipeKeepOf(RECIPES);
 let deps: ShopForgeDeps | null = null;
 let wired = false;
 function d(): ShopForgeDeps {
@@ -270,6 +275,7 @@ function renderShopModal() {
     $("shop-nomatch").hidden = true;
     renderShopSell();
   }
+  $("shop-surplus-bar").hidden = shopTab !== "sell";
 }
 
 /** Thanh tìm món (không đụng danh sách, để ô tìm giữ nguyên con trỏ khi gõ): hiện / ẩn, dòng đếm "Hiện X / Y món", nút Bỏ lọc, dòng "không khớp". */
@@ -606,6 +612,7 @@ export function init(next: ShopForgeDeps): void {
   if (wired) return;
   wired = true;
   bindShopFilter();
+  $("shop-surplus").addEventListener("click", () => d().openSurplus(shopNpcId, recipeKeep));
 }
 
 export function setForgeNpc(npcId: string): void {

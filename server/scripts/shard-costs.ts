@@ -45,6 +45,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:cong-phap-moi": 129, // 02/01/2027 trung vị 5 lượt CI only=cong-phap-moi no_retry: 118,1 / 119,3 / 128,9 / 130,9 / 143,7 s (ước cũ 180)
   "e2e:dao-the-moi": 118, // 02/01/2027 trung vị 5 lượt CI only=... no_retry: 117,8 / 102,4 / 116,5 / 135,7 / 117,9 s (ước cũ 160; đo trước khi thêm mục khoá món / Trả N nhiệm vụ vào kịch bản)
   "e2e:tui-moi": 74, // 02/01/2027 trung vị 5 lượt CI only=... no_retry: 78,1 / 74,3 / 69,5 / 73,6 / 106,4 s (ước cũ 115; đo trước khi thêm mục khoá món / Trả N nhiệm vụ vào kịch bản)
+  "e2e:ban-do-thua": 90, // ƯỚC (B, 02/01/2027, #3883): ~60-90 s cục bộ (năm khung, Vite tự dựng); thay bằng trung vị CI của >= 5 lượt `only=ban-do-thua` `no_retry` khi nối nightly
   "e2e:nhiem-vu-moi": 58, // 02/01/2027 trung vị 5 lượt CI only=... no_retry: 53,6 / 63,2 / 54,4 / 65,2 / 58,4 s (ước cũ 90; đo trước khi thêm mục khoá món / Trả N nhiệm vụ vào kịch bản)
   "e2e:menu-moi": 52, // 02/01/2027 trung vị 5 lượt CI only=... no_retry: 58,6 / 51,9 / 44,1 / 48,1 / 51,7 s (ước cũ 90; đo trước khi thêm mục khoá món / Trả N nhiệm vụ vào kịch bản)
   "e2e:act-confirm": 64, // 01/01 trung vị 3 lượt 9-shard: 76 -> 64 (63,4 s)
