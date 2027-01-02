@@ -7364,6 +7364,13 @@ const KINH_QUYEN_2_TU_LAM = {
   kinh_huyen_hon_tru_mo: ["VP-271", "Huyền Hồn Kinh"],
   kinh_vong_xuyen_hu_mo: ["VP-272", "Hư Mộ Kinh"],
   kinh_minh_khong_miet_hon: ["VP-273", "Minh Không Quyết"],
+  // đợt 11 (02/01; sáu sách chiêu Phong / Băng Trúc Cơ -> Nguyên Anh thêm sau đợt 10, game còn bìa trơn): cùng khung tự làm CHỜ tick
+  kinh_phong_lam_phuc: ["VP-308", "Phong Lâm Quyết"],
+  kinh_han_tiem_phuc: ["VP-309", "Hàn Tiêm Kinh"],
+  kinh_bang_tien_vu: ["VP-310", "Băng Tiễn Quyết"],
+  kinh_cuong_phong_vu: ["VP-311", "Cuồng Phong Quyết"],
+  kinh_han_thi_chuong: ["VP-312", "Hàn Thi Chưởng"],
+  kinh_phong_huyen_hao: ["VP-313", "Phong Huyền Kinh"],
 };
 for (const [id, [ma, ten]] of Object.entries(KINH_QUYEN_2_TU_LAM))
   VAT_PHAM_TU_LAM[id] = {
@@ -7405,9 +7412,16 @@ for (const [id, [ma, , ten]] of Object.entries(DAN_PHU_3_TU_LAM))
 /**
  * Mã CHƯA được người dùng tick ở trang duyệt (`DUYET_DO_HOA.json`): bản tự làm CHỈ vào trang duyệt (`docs/art/tu-lam/<mã>/T.png`),
  * `buildAtlas` vẫn dùng hình nền `drawItemIcon` cho các id này (`docs/THIET_KE_DO_HOA_TU_LAM.md` mục 2). Người dùng tick xong thì XOÁ id khỏi đây ở MỘT PR riêng (atlas + `items/` đổi theo).
- * Hiện KHÔNG còn mã nào chờ tick: VP-265..273 (9 kinh quyển đợt 8 + đợt 9 + đợt 10) được người dùng duyệt 25/12 (mục 102.2, #2840) và đã vào game. VP-001..236 duyệt 14/12 (mục 81), VP-237..264 duyệt 21/12 (mục 86, #2366; tiền lệ #2006) đều đã vào game. Đợt icon mới chưa tick thì thêm id vào đây (test `vat-pham-tu-lam.test.ts` canh bảng khớp danh sách CHỜ tick).
+ * Hiện chờ tick: VP-308..313 (sáu kinh quyển đợt 11). VP-265..273 (9 kinh quyển đợt 8 + đợt 9 + đợt 10) được người dùng duyệt 25/12 (mục 102.2, #2840) và đã vào game. VP-001..236 duyệt 14/12 (mục 81), VP-237..264 duyệt 21/12 (mục 86, #2366; tiền lệ #2006) đều đã vào game. Đợt icon mới chưa tick thì thêm id vào đây (test `vat-pham-tu-lam.test.ts` canh bảng khớp danh sách CHỜ tick).
  */
-const VAT_PHAM_CHO_TICK = new Set([]);
+const VAT_PHAM_CHO_TICK = new Set([
+  "kinh_phong_lam_phuc",
+  "kinh_han_tiem_phuc",
+  "kinh_bang_tien_vu",
+  "kinh_cuong_phong_vu",
+  "kinh_han_thi_chuong",
+  "kinh_phong_huyen_hao",
+]);
 
 /** Sách khâu chỉ: thân lấy từ hình đang dùng (bìa + dấu), thêm đường chỉ dọc sát gáy, bốn mũi chỉ ngắn nhú về phía gáy, và một hàng ruột giấy ló dưới đáy bìa. */
 function sachTuLam(id) {

@@ -339,7 +339,13 @@
     "hung_bi": 304,
     "hung_dam": 305,
     "hung_chuong": 306,
-    "thai_nhac_dam": 307
+    "thai_nhac_dam": 307,
+    "kinh_phong_lam_phuc": 308,
+    "kinh_han_tiem_phuc": 309,
+    "kinh_bang_tien_vu": 310,
+    "kinh_cuong_phong_vu": 311,
+    "kinh_han_thi_chuong": 312,
+    "kinh_phong_huyen_hao": 313
   },
   "hu": {
     "ung_trao": 1,
