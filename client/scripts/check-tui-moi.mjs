@@ -107,27 +107,6 @@ try {
     fs.mkdirSync(SHOTS, { recursive: true });
     fs.writeFileSync(path.join(SHOTS, `${name}.png`), Buffer.from(png.result.data, "base64"));
   };
-  const key = async (name, modifiers = 0) => {
-    const k = {
-      Escape: { code: "Escape", key: "Escape", vk: 27 },
-      Enter: { code: "Enter", key: "Enter", vk: 13 },
-      ArrowRight: { code: "ArrowRight", key: "ArrowRight", vk: 39 },
-      ArrowLeft: { code: "ArrowLeft", key: "ArrowLeft", vk: 37 },
-      Delete: { code: "Delete", key: "Delete", vk: 46 },
-    }[name];
-    const base = {
-      code: k.code,
-      key: k.key,
-      windowsVirtualKeyCode: k.vk,
-      nativeVirtualKeyCode: k.vk,
-      modifiers,
-    };
-    if (name === "Enter")
-      await send("Input.dispatchKeyEvent", { type: "keyDown", text: "\r", ...base });
-    else await send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...base });
-    await send("Input.dispatchKeyEvent", { type: "keyUp", ...base });
-    await sleep(200);
-  };
   /** Chạm thật (chuột) vào tâm phần tử khớp `selector`; trả false nếu không có hoặc không nhìn thấy. */
   const tap = async (selector) => {
     await evalJs(
