@@ -10,7 +10,7 @@
 
 ### Người chơi
 
-- **Vũng nước nhỏ nhìn ra là nước (J, #3910):** vũng chỉ một, hai ô trước đây hiện thành đốm mờ dù vẫn chặn đường; nay vẽ gần đúng cỡ ô bị chặn.
+- **Bảng menu kiểu mới, bước 1: thanh thẻ dưới đáy (B, mục 151, #3879; CHỈ khi thêm `?menu=moi`, mặc định TẮT nên người chơi chưa thấy):** Đạo thể, Công pháp, Túi đồ, Nhiệm vụ có chung một thanh ở đáy (Đạo thể, Công pháp, Túi đồ, Nhiệm vụ, Đóng); chạm một lần là đổi bảng, bảng cũ đóng và bảng mới mở ngay không trượt lại, mũi tên Trái / Phải đi giữa các thẻ; lần mở sau nhớ chỗ cuộn. Nút cao 52 px, có nhãn chữ; điện thoại thay nút Đóng nổi và dấu ✕ đầu bảng bằng nút Đóng của thanh. Mã và CSS nạp lười cùng chunk bảng, cờ tắt thì không tải gì.
 - **Mỗi chiêu một biểu tượng riêng (N, mục 150.3, #3875):** ô chiêu và bảng Công pháp hiện đúng hình của chiêu trên nền màu hệ, đủ 134 chiêu; bốn kiểu khung phẩm giữ nguyên, chỉ áp sát mép hơn. Chiêu có hình tối hoặc gần màu nền được thêm viền sáng.
 - **Hình riêng cho sáu chiêu Băng và Phong chưa có hình (I, mục 150.3, #3848; chờ duyệt, CHƯA vào game):** Hàn Thi Tỏa Mạch, Băng Tiễn Vũ, Hàn Tiêm Phục, Phong Lâm Phục, Cuồng Phong Vũ, Phong Huyền Hào. Mỗi chiêu một hình theo đúng mô tả, thẻ HU-129 đến HU-134 ở trang duyệt.
 - **Hình Dẫn đường (J, #3896, mục 152; thẻ UI-20, chờ duyệt, CHƯA nối vào game):** mũi tên vàng lõi son quanh người kèm biển số khoảng cách, dấu dưới chân đích, ghim trên bản đồ nhỏ và lớn; đích còn phải qua cổng có dáng riêng (mũi tên kép, khung thoi, hình cổng).
@@ -18,6 +18,7 @@
 - **Bản vẽ ba người ở Sa Ổ Trạm, Mê Hạt Hoang (N, #3871; chờ duyệt, CHƯA vào game):** lái buôn sa mạc lắc chuông lạc đà, cô gái giữ giếng rót nước cho cát nảy mầm, kẻ đào mộ xúc cát tìm cổ vật; thẻ NPC-77..79.
 - **Đồ cảnh Mê Hạt Hoang (J, N, #3746; bản đồ CHƯA mở cổng nên người chơi chưa vào được):** bốn lều buôn và giếng ở Sa Ổ Trạm, thành vùi cát, rừng trụ và vòm đá, ổ Hạt tím có vũng độc, xương lạc đà và xe hỏng dọc đường buôn, gò tổ ong; ô chặn khớp đúng chân hình.
 - **Ốc đảo Mê Hạt Hoang (J, #3746; bản đồ CHƯA mở cổng):** xương rồng và gai khô không mọc sát mép nước nữa, chỗ đó chỉ còn chà là và liễu hồng. Bộ rải cảnh quan có thêm giá trị `xa_nuoc` cho cột Mọc ở; các bản đồ khác không đổi.
+- **Vũng nước nhỏ nhìn ra là nước (J, #3910):** vũng chỉ một, hai ô trước đây hiện thành đốm mờ dù vẫn chặn đường; nay vẽ gần đúng cỡ ô bị chặn.
 - **Bản vẽ riêng cho ba sứ giả tông môn (N, #3853; chờ duyệt, CHƯA vào game):** Huệ Nghiêm, Tô Kiếm Thanh, Yến Bắc Quy thôi dùng chung hình với người khác; mỗi người đứng thở và một động tác riêng (dộng thiền trượng, rạch mây, phẩy quạt thả hạc lửa); thẻ NPC-74..76.
 - **Hình đòn của quái tốn ít bộ nhớ hơn (M, #3834):** cắt phần trống quanh hình đòn gần, hàm sói táp và đạn của Thanh Lân Xà, Huyễn Hồ. Hình không đổi, trừ một lỗi cũ được sửa: đòn gần đánh sang trái nay là ảnh gương đúng của bên phải, không còn lệch dọc (rõ nhất ở bọ cạp).
 - **Bản đồ lớn nhẹ máy hơn (C, #3820):** ô trống của lớp hình không còn chiếm bộ nhớ và không vào danh sách vẽ mỗi khung; rõ nhất ở Lạc Hà mới. Hình không đổi.

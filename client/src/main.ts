@@ -1,5 +1,6 @@
 import { isMockAmbushEnabled, mockAmbushOutcome } from "./ambush-mock-flag";
 import { applyGdVariant } from "./gd-variant";
+import { applyMenuMoi } from "./menu-moi-flag";
 import type { Client, Room } from "colyseus.js";
 import {
   DEFAULT_GENDER,
@@ -99,6 +100,7 @@ import { bindHdGate, createHdGate } from "./gfx/hd-gate";
 import { gameCanvasEl, isReducedMotion } from "./a11y";
 
 // Lõi hiển thị M5 (#322): đặt data-form / data-orient / data-input và --safe-*, --vw, --vh lên <html> SỚM, trước khi dựng giao diện.
+applyMenuMoi(document.documentElement, location.search); // bảng menu kiểu mới (mục 151): lớp `menu-moi`, MẶC ĐỊNH TẮT, `?menu=moi` bật
 applyGdVariant(document.documentElement, location.search); // giao diện bản tự làm (#1830) BẬT mặc định (mục 90); `?gd=cu` gỡ lớp quay về bản cũ
 initDisplay();
 // Chặn cử chỉ mặc định của trình duyệt trên cảm ứng (phóng to hai ngón / chạm đúp, trình đơn nhấn giữ) (#327)
