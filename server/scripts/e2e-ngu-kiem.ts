@@ -187,11 +187,11 @@ async function main() {
     p.x = shore.x;
     p.y = shore.y;
     syncPublicPos(p);
-    /** Độ cao hình đang vẽ (px, âm là lên: độ nhấc cố định hoặc độ dời khung của gói hình) và hướng mũi phi kiếm ("" = không có). */
+    /** Độ cao hình đang vẽ (px, âm là lên: độ nhấc cố định hoặc độ dời khung của gói hình) và phi kiếm: "" = không có; "bay <hướng>" khi có vệt gió, không thì "đứng <hướng>"; thêm " lật" nếu tờ kiếm đang lật gương. */
     const me = () =>
       ev(
         `(() => { const e = window.__scene.players.get(window.__scene.sid), k = e.flySword;
-          return { lift: (e.flyLift ?? 0) + (e.doiY ?? 0), sword: !k?.visible ? "" : k.flipX ? "trái" : "phải" }; })()`,
+          return { lift: (e.flyLift ?? 0) + (e.doiY ?? 0), sword: !k?.visible ? "" : (e.flyWind?.visible ? "bay " : "đứng ") + e.dir8 + (k.flipX ? " lật" : "") }; })()`,
       ) as Promise<{ lift: number; sword: string }>;
     const pred = () => ev(`window.__scene.predX`) as Promise<number>;
     await until(async () => Math.abs((await pred()) - shore.x) < 2, "client tới bờ nước");
@@ -216,8 +216,7 @@ async function main() {
     must(moved.server < 1 && moved.client < 1, `đang vận mà vẫn đi: ${JSON.stringify(moved)}`);
     await until(() => p.fly, "cất cánh");
     await until(async () => (await me()).lift < -8, "hình nhấc lên");
-    await until(async () => (await me()).sword === "phải", "phi kiếm dưới chân, mũi sang phải");
-    await T.shot("bay-phai");
+    await until(async () => (await me()).sword !== "", "phi kiếm dưới chân");
     ok("đứng yên khi vận, rồi bay, hình nhấc lên, kiếm dưới chân");
 
     out("\n--- 3. Bay qua nước ---");
@@ -227,6 +226,8 @@ async function main() {
     );
     calm();
     await key(T, KEY_D, "rawKeyDown");
+    await until(async () => (await me()).sword === "bay right", "mũi kiếm sang phải, có vệt gió");
+    await T.shot("bay-phai");
     await until(() => p.x > shore.water + TILE, "bay ra giữa nước");
     await key(T, KEY_D, "keyUp");
     const back = (await ev(`window.__back`)) as number;
@@ -245,7 +246,10 @@ async function main() {
     out("\n--- 4. Về bờ và đáp ---");
     calm();
     await key(T, KEY_A, "rawKeyDown");
-    await until(async () => (await me()).sword === "trái", "phi kiếm lật khi bay sang trái");
+    await until(
+      async () => (await me()).sword === "bay left lật",
+      "mũi kiếm sang trái, có vệt gió",
+    );
     await T.shot("bay-trai");
     await until(() => p.x < shore.x + TILE, "bay về bờ");
     await key(T, KEY_A, "keyUp");
