@@ -33,7 +33,10 @@ export type PieceId =
   | "song"
   | "gai"
   | "bang"
-  | "xoay";
+  | "xoay"
+  | "cay"
+  | "tia"
+  | "giao";
 export const CHARGE_PIECES: Readonly<Record<PieceId, ChargePiece>> = {
   bui_to: { w: 32, h: 30, ax: 17, ay: 17, count: 8 },
   bui_nho: { w: 20, h: 22, ax: 11, ay: 13, count: 8 },
@@ -63,11 +66,19 @@ export const CHARGE_PIECES: Readonly<Record<PieceId, ChargePiece>> = {
   bang: { w: 50, h: 22, ax: 25, ay: 11, count: 1 },
   // quy xoay mai: dải nước quấn quanh mai
   xoay: { w: 103, h: 47, ax: 52, ay: 25, count: 3 },
+  // binh tướng: rãnh đao cày, tia lửa, mũi giáo
+  cay: { w: 50, h: 15, ax: 2, ay: 7, count: 1 },
+  tia: { w: 34, h: 30, ax: 26, ay: 25, count: 5 },
+  giao: { w: 100, h: 36, ax: 76, ay: 18, count: 1 },
 };
 /** Mảnh nặng hoặc phụ, bậc Thấp bỏ. */
-export const HIGH_ONLY: readonly PieceId[] = ["bui_to", "dap", "nuoc", "da", "troi", "gai"];
+export const HIGH_ONLY: readonly PieceId[] = ["bui_to", "dap", "nuoc", "da", "troi", "gai", "tia"];
 /** Mảnh đi CÙNG thân: bám chỗ con quái đang được vẽ (hình trôi theo sau đầu sóng), nằm trước nó bấy nhiêu px. */
-export const WITH_BODY: Readonly<Partial<Record<PieceId, number>>> = { xoay: 0, song: 14 };
+export const WITH_BODY: Readonly<Partial<Record<PieceId, number>>> = {
+  xoay: 0,
+  song: 14,
+  giao: 18,
+};
 /** Quãng lao dài nhất của máy chủ (`CHARGE_LEN`, test canh) và quãng ngắn nhất còn đáng vẽ: dưới mức này là bước đánh gần. */
 export const CHARGE_MAX = 280;
 export const CHARGE_MIN = 60;
@@ -76,7 +87,7 @@ export const CHARGE_MS = 600;
 /** Nhiều nhất bấy nhiêu mảnh một lúc cho một đường lao. */
 export const CHARGE_PIECE_MAX = 32;
 
-export type ChargeStyle = "soi" | "ho" | "cao" | "man" | "gau" | "hat" | "giao" | "quy";
+export type ChargeStyle = "soi" | "ho" | "cao" | "man" | "gau" | "hat" | "giao" | "quy" | "binh";
 export interface ChargeStyleDef {
   kinds: readonly string[];
   /** Hệ có màu riêng, theo thứ tự hàng khung trong các tờ `tinted` (và tờ táp của sói) */
@@ -143,6 +154,13 @@ export const CHARGE_STYLES: Readonly<Record<ChargeStyle, ChargeStyleDef>> = {
     elements: ["thuy"],
     sheets: { xoay: "lao-quy-xoay", nuoc: "lao-man-nuoc" },
     tinted: ["xoay", "nuoc"],
+  },
+  // Binh tướng kéo đao toé lửa, mũi giáo lao trước thân
+  binh: {
+    kinds: ["luyen_huyet_de_tu", "am_binh", "am_tuong", "tan_anh_am_binh", "co_chien_khoi_binh"],
+    elements: ["kim", "hoa", "am"],
+    sheets: { cay: "lao-binh-cay", tia: "lao-binh-tia", giao: "lao-binh-giao" },
+    tinted: ["cay", "giao", "tia"],
   },
 };
 const STYLE_OF = new Map<string, ChargeStyle>();
@@ -356,6 +374,18 @@ export function chargePieces(ms: number, len: number, style: ChargeStyle = "soi"
         ...up,
         alpha: kep((8 - k) / 3),
       });
+  } else if (style === "binh") {
+    const n = Math.max(2, Math.round(len / 45));
+    const nhip = len / n;
+    for (let i = 0; i < n; i++) {
+      if (age((i + 1) * nhip) >= 0)
+        add("cay", 0, i * nhip, 0, { alpha: kep((12 - k) / 5), sx: nhip / 45, flip: i % 2 === 1 });
+      const x = (i + 0.6) * nhip;
+      const t = age(x);
+      if (t >= 0 && t < 5) add("tia", Math.floor(t), x, 1, { ...up, flip: true });
+    }
+    if (k < 5)
+      add("giao", 0, Math.min(len, Math.max(50, head)), 0, { alpha: [0.85, 1, 1, 0.7, 0.35][Math.floor(k)]! }); // prettier-ignore
   } else if (style === "hat") {
     const n = Math.max(3, Math.round(len / 17));
     for (let i = 0; i < n; i++) {
