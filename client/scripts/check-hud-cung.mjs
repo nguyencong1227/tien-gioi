@@ -420,6 +420,22 @@ try {
           out.push({ ten: 'chat vừa có tin', hop: [[c.left, c.top, c.width, c.height].map(Math.round).join()], loi: de.map((id) => 'đè ' + id) });
           chat.classList.toggle('idle', nghi);
         }
+        if (innerHeight > innerWidth && ${HUD === "cung"}) {
+          // Dòng báo (#3998): thường thì nằm dưới chat và nhãn Nhiệm vụ; có thanh trùm / chữ gục / bí cảnh thì về chỗ cũ, không đè thanh trùm và chữ gục. Đo đồng bộ: vòng cập nhật tự ẩn lại thanh trùm
+          const t = $('toast');
+          t.style.top = ''; t.innerHTML = '<p class="bad">Túi đồ đã đầy, không nhặt được</p>';
+          const cham = (ids) => ids.filter((id) => { const e = typeof id === 'string' ? $(id) : id, r = e.getBoundingClientRect(), b = t.firstElementChild.getBoundingClientRect(); return e.checkVisibility() && r.width > 0 && Math.min(b.right, r.right) > Math.max(b.left, r.left) && Math.min(b.bottom, r.bottom) > Math.max(b.top, r.top); }).map((id) => 'đè ' + (id.id || id));
+          const do1 = (ten, ids) => { const b = t.firstElementChild.getBoundingClientRect(); out.push({ ten: 'dòng báo: ' + ten, hop: [[b.left, b.top, b.width, b.height].map(Math.round).join()], loi: cham(ids) }); return b.top; };
+          $('party-panel').hidden = true;
+          const duoi = do1('ngoài cảnh', ['hud', 'minimap-wrap', 'chat', 'qt-toggle']);
+          $('party-panel').hidden = false;
+          const ve = (ten, lam, tra, ids) => { lam(); const y = do1(ten, ids); if (y >= duoi) out.at(-1).loi.push('không về chỗ cũ'); tra(); };
+          ve('có thanh trùm', () => { $('boss-bar').hidden = false; }, () => { $('boss-bar').hidden = true; }, ['boss-bar']);
+          ve('đang gục', () => { $('death').hidden = false; }, () => { $('death').hidden = true; }, [$('death').firstElementChild]);
+          ve('bí cảnh', () => document.body.classList.add('in-dungeon'), () => document.body.classList.remove('in-dungeon'), []);
+          ve('quyết đấu', () => document.body.classList.add('in-duel'), () => document.body.classList.remove('in-duel'), []);
+          t.innerHTML = '';
+        }
         bam(); await wait(); look('đội + nhiệm vụ mở', ['party-panel', 'quest-tracker', 'hud']);
         bam();
         ui.onDungeonState({ phase: 'running', deadlineInMs: 300000, mobsLeft: 7, boss: { hp: 800, maxHp: 1000 }, members: [1, 2, 3, 4].map((i) => ({ name: 'Dao Huu So ' + i, hp: 50, maxHp: 100, alive: true })) });
