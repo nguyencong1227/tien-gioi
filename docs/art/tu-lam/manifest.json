@@ -39621,6 +39621,134 @@
         }
       ]
     },
+    "VQ-25": {
+      "doi_tuong": "Đòn đánh thường của trùm: Kim chưởng (Thính Pháp Viên Vương)",
+      "nhom": "VQ",
+      "hien_tai": {
+        "anh": "VQ-25/hien-tai.webp",
+        "chu_thich": "đòn đang có (cung vẽ bằng nét), quay trong game",
+        "co_goc": [225, 191],
+        "so_khung": 12,
+        "dong_tac": [
+          {
+            "ten": "Thính Pháp Viên Vương",
+            "khung": 12,
+            "ms": 50,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "đòn mới",
+          "anh": "VQ-25/T.webp",
+          "chu_thich": "mẫu dán vào cảnh game thật: bàn tay vàng dựng đứng ấn tới, lòng tay có pháp luân, ấn xong vỡ thành vảy vàng; chưa nối vào game",
+          "co_goc": [225, 191],
+          "so_khung": 60,
+          "dong_tac": [
+            {
+              "ten": "đánh sang phải",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "đánh sang trái",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "đánh xuống",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "đánh lên",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "bậc đồ hoạ Thấp",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "VQ-26": {
+      "doi_tuong": "Đòn đánh thường của trùm: Nguyệt nha (Thiên Lang Vương, Lang Vương)",
+      "nhom": "VQ",
+      "hien_tai": {
+        "anh": "VQ-26/hien-tai.webp",
+        "chu_thich": "đòn đang có (cung vẽ bằng nét), quay trong game",
+        "co_goc": [225, 191],
+        "so_khung": 24,
+        "dong_tac": [
+          {
+            "ten": "Thiên Lang Vương",
+            "khung": 12,
+            "ms": 50,
+            "lap": true
+          },
+          {
+            "ten": "Lang Vương",
+            "khung": 12,
+            "ms": 50,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "đòn mới",
+          "anh": "VQ-26/T.webp",
+          "chu_thich": "mẫu dán vào cảnh game thật: lưỡi trăng khuyết phóng tới, lưỡi thứ hai chém chéo đuổi theo, trăng vỡ thành mảnh; chưa nối vào game",
+          "co_goc": [225, 191],
+          "so_khung": 60,
+          "dong_tac": [
+            {
+              "ten": "Thiên Lang Vương, đánh sang phải",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "Lang Vương, đánh sang trái",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "Thiên Lang Vương, đánh xuống",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "Lang Vương, đánh lên",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "bậc đồ hoạ Thấp",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
     "VT-01": {
       "doi_tuong": "Cổng dịch chuyển: nguyệt môn đá rêu",
       "hien_tai": {

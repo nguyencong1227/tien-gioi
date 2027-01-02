@@ -1,6 +1,6 @@
 """Ghép khung quay của `quay-don-quai.mjs` thành thẻ duyệt đòn đánh thường của trùm (#3809): dải webp cũ / mới + mục manifest, và ảnh động so sánh.
 
-Khung nằm ở `<thư mục>/<loài>_<hướng>/<mã>-<bản>-NN.png`. Chạy: python3 client/scripts/ghep-don-trum.py <thư mục>   (cần Pillow)
+Khung nằm ở `<thư mục>/<loài>_<hướng>/<mã>-<bản>-NN.png`. Chạy: python3 client/scripts/ghep-don-trum.py <thư mục> [mã...]   (cần Pillow; không ghi mã thì ghép mọi thẻ)
 """
 import glob
 import json
@@ -29,6 +29,22 @@ THE = {
         [("hac_giao_0", "moi", "đánh sang phải"), ("hac_giao_180", "moi", "đánh sang trái"),
          ("hac_giao_90", "moi", "đánh xuống"), ("hac_giao_-90", "moi", "đánh lên"), ("hac_giao_0", "thap", "bậc đồ hoạ Thấp")],
     ),
+    "VQ-25": (
+        "Kim chưởng (Thính Pháp Viên Vương)",
+        "bàn tay vàng dựng đứng ấn tới, lòng tay có pháp luân, ấn xong vỡ thành vảy vàng",
+        [("thinh_phap_vien_vuong_0", "cu", "Thính Pháp Viên Vương")],
+        [("thinh_phap_vien_vuong_0", "moi", "đánh sang phải"), ("thinh_phap_vien_vuong_180", "moi", "đánh sang trái"),
+         ("thinh_phap_vien_vuong_90", "moi", "đánh xuống"), ("thinh_phap_vien_vuong_-90", "moi", "đánh lên"),
+         ("thinh_phap_vien_vuong_0", "thap", "bậc đồ hoạ Thấp")],
+    ),
+    "VQ-26": (
+        "Nguyệt nha (Thiên Lang Vương, Lang Vương)",
+        "lưỡi trăng khuyết phóng tới, lưỡi thứ hai chém chéo đuổi theo, trăng vỡ thành mảnh",
+        [("thien_lang_vuong_0", "cu", "Thiên Lang Vương"), ("lang_vuong_180", "cu", "Lang Vương")],
+        [("thien_lang_vuong_0", "moi", "Thiên Lang Vương, đánh sang phải"), ("lang_vuong_180", "moi", "Lang Vương, đánh sang trái"),
+         ("thien_lang_vuong_90", "moi", "Thiên Lang Vương, đánh xuống"), ("lang_vuong_-90", "moi", "Lang Vương, đánh lên"),
+         ("thien_lang_vuong_0", "thap", "bậc đồ hoạ Thấp")],
+    ),
 }
 
 
@@ -46,11 +62,12 @@ def ghi(mf):
 
 
 def main():
-    nguon = sys.argv[1]
+    nguon, chon = sys.argv[1], sys.argv[2:] or list(THE)
     goc = ROOT / "docs/art/tu-lam"
     tep = goc / "manifest.json"
     mf = json.loads(tep.read_text(encoding="utf-8"))
-    for ma, (ten, mo_ta, cu, moi) in THE.items():
+    for ma in chon:
+        ten, mo_ta, cu, moi = THE[ma]
         (goc / ma).mkdir(exist_ok=True)
         muc = {}
         for canh, ra in ((cu, "hien-tai.webp"), (moi, "T.webp")):
