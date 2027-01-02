@@ -39475,6 +39475,128 @@
         }
       ]
     },
+    "VQ-23": {
+      "doi_tuong": "Đòn đánh thường của trùm: Xà vương ngoạm (Xích Mãng, Thanh Xà)",
+      "nhom": "VQ",
+      "hien_tai": {
+        "anh": "VQ-23/hien-tai.webp",
+        "chu_thich": "đòn đang có (cung vẽ bằng nét), quay trong game",
+        "co_goc": [225, 191],
+        "so_khung": 24,
+        "dong_tac": [
+          {
+            "ten": "Xích Mãng",
+            "khung": 12,
+            "ms": 50,
+            "lap": true
+          },
+          {
+            "ten": "Thanh Xà",
+            "khung": 12,
+            "ms": 50,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "đòn mới",
+          "anh": "VQ-23/T.webp",
+          "chu_thich": "mẫu dán vào cảnh game thật: đầu rắn linh khí vọt ra, há toác rồi sập hàm, vỡ thành vảy, để lại vết nanh; chưa nối vào game",
+          "co_goc": [225, 191],
+          "so_khung": 48,
+          "dong_tac": [
+            {
+              "ten": "Xích Mãng, đánh sang phải",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "Thanh Xà, đánh sang trái",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "Xích Mãng, đánh lên",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "bậc đồ hoạ Thấp",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "VQ-24": {
+      "doi_tuong": "Đòn đánh thường của trùm: Giao vương bổ vuốt (Hắc Giao)",
+      "nhom": "VQ",
+      "hien_tai": {
+        "anh": "VQ-24/hien-tai.webp",
+        "chu_thich": "đòn đang có (cung vẽ bằng nét), quay trong game",
+        "co_goc": [225, 191],
+        "so_khung": 12,
+        "dong_tac": [
+          {
+            "ten": "Hắc Giao",
+            "khung": 12,
+            "ms": 50,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "đòn mới",
+          "anh": "VQ-24/T.webp",
+          "chu_thich": "mẫu dán vào cảnh game thật: bàn vuốt nước nhấc cao rồi bổ xuống, cày bốn rãnh, nước toé thành vương miện; chưa nối vào game",
+          "co_goc": [225, 191],
+          "so_khung": 60,
+          "dong_tac": [
+            {
+              "ten": "đánh sang phải",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "đánh sang trái",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "đánh xuống",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "đánh lên",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "bậc đồ hoạ Thấp",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
     "VT-01": {
       "doi_tuong": "Cổng dịch chuyển: nguyệt môn đá rêu",
       "hien_tai": {
