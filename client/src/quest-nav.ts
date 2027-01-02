@@ -7,6 +7,7 @@ import {
   MAPS,
   MONSTER_BY_ID,
   NPC_BY_ID,
+  TILE,
   getMap,
   isSectQuest,
   questReady,
@@ -129,4 +130,21 @@ export function nextHop(fromMapId: string, targetMapIds: readonly string[]): Nav
 /** Chữ ngắn hiện cạnh mũi tên khi đang chỉ tới cổng, vd "Qua Vọng Trạch Quan". */
 export function hopLabel(hop: NavHop): string {
   return `Qua ${hop.portal.name}`;
+}
+
+/** Khoảng cách tới đích bằng chữ ngắn theo Ô ("12 ô"); dưới nửa ô là "sát bên"; số rác / âm -> "" (mũi tên không đoán). */
+export function navDistanceText(distPx: number): string {
+  if (!Number.isFinite(distPx) || distPx < 0) return "";
+  const tiles = Math.round(distPx / TILE);
+  return tiles < 1 ? "sát bên" : `${tiles} ô`;
+}
+
+/**
+ * Chữ hiện dưới mũi tên Dẫn đường (mục 152.2): luôn kèm KHOẢNG CÁCH; đích ở bản đồ khác thì nêu cổng phải qua ("Qua Vọng Trạch Quan · 12 ô"), vì người chơi tự đi (mục 152.1)
+ * nên mũi tên phải cho biết còn xa bao nhiêu và đang chỉ tới cổng hay tới đích.
+ */
+export function navLabelText(hop: NavHop | undefined, distPx: number): string {
+  const d = navDistanceText(distPx);
+  const head = hop ? hopLabel(hop) : "";
+  return [head, d].filter((t) => t !== "").join(" · ");
 }

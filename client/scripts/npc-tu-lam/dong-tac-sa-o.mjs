@@ -32,13 +32,13 @@ const XUC_CAT = [
   [[33, 21, -12, 1], [30, 24], 4, 1, 0, [1, 0]],
   [[32, 19, -40, 0], [30, 23.6], 5, 3, 1, [0, -1]],
   [[31, 22, 70, 0], [29.6, 24.6], 5, 5, 0, [1, 1]],
-  [[30, 23, 86, 0], [28.8, 25], 3, 0, 0, [0, 1]],
+  [[30, 23, 86, 0], [28.8, 25], 3, 2, 0, [0, 1]],
 ];
 
 export const NPC_DONG_TAC_SA_O = {
   sa_o_lai_buon: {
     ma: "NPC-77-DT",
-    ten: "Lái buôn sa mạc",
+    ten: "Cát Lão",
     // thêm phía trên và hai bên cho gậy giơ lên, tiếng chuông
     co: [54, 50],
     goc: [4, 8],
@@ -56,7 +56,7 @@ export const NPC_DONG_TAC_SA_O = {
   },
   sa_o_giu_gieng: {
     ma: "NPC-78-DT",
-    ten: "Người giữ giếng",
+    ten: "Cam Nhi",
     // ô rộng bên phải cho vũng nước và mầm cây
     co: [56, 46],
     goc: [1, 4],
@@ -72,7 +72,7 @@ export const NPC_DONG_TAC_SA_O = {
   },
   sa_o_dao_mo: {
     ma: "NPC-79-DT",
-    ten: "Kẻ đào mộ",
+    ten: "Đào Lăng",
     // ô rộng bên phải cho hố cát và cát hất lên
     co: [62, 46],
     goc: [1, 4],
