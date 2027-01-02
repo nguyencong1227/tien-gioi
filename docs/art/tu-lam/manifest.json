@@ -20447,6 +20447,333 @@
         }
       ]
     },
+    "NV-37": {
+      "doi_tuong": "Ngự vật: hồ lô (mẫu một bộ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-37/hien-tai.png",
+        "chu_thich": "đang có: phi kiếm, cùng các động tác",
+        "co_goc": [92, 112],
+        "so_khung": 62,
+        "dong_tac": [
+          {
+            "ten": "Nam, bay, xuống",
+            "khung": 8,
+            "ms": 90,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, bay, chéo xuống phải",
+            "khung": 8,
+            "ms": 90,
+            "lap": true
+          },
+          {
+            "ten": "Nam, bay, phải",
+            "khung": 8,
+            "ms": 90,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, bay, chéo lên phải",
+            "khung": 8,
+            "ms": 90,
+            "lap": true
+          },
+          {
+            "ten": "Nam, bay, lên",
+            "khung": 8,
+            "ms": 90,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, cất cánh, phải",
+            "khung": 12,
+            "ms": 80,
+            "lap": false
+          },
+          {
+            "ten": "Nam, đáp xuống, phải",
+            "khung": 10,
+            "ms": 75,
+            "lap": false
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "hồ lô",
+          "anh": "NV-37/T.png",
+          "chu_thich": "đứng trên bầu hồ lô, miệng quay về sau phun khí đẩy đi, dải lụa đỏ ở eo bay theo; mẫu đạo bào + tóc 1",
+          "co_goc": [92, 112],
+          "so_khung": 62,
+          "dong_tac": [
+            {
+              "ten": "Nam, bay, xuống",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, bay, chéo xuống phải",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Nam, bay, phải",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, bay, chéo lên phải",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Nam, bay, lên",
+              "khung": 8,
+              "ms": 90,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, cất cánh, phải",
+              "khung": 12,
+              "ms": 80,
+              "lap": false
+            },
+            {
+              "ten": "Nam, đáp xuống, phải",
+              "khung": 10,
+              "ms": 75,
+              "lap": false
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "NV-38": {
+      "doi_tuong": "Ngự vật: đài sen (mẫu một bộ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-38/hien-tai.png",
+        "chu_thich": "đang có: phi kiếm, cùng các động tác",
+        "co_goc": [92, 112],
+        "so_khung": 62,
+        "dong_tac": [
+          {
+            "ten": "Nam, bay, xuống",
+            "khung": 8,
+            "ms": 90,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, bay, chéo xuống phải",
+            "khung": 8,
+            "ms": 90,
+            "lap": true
+          },
+          {
+            "ten": "Nam, bay, phải",
+            "khung": 8,
+            "ms": 90,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, bay, chéo lên phải",
+            "khung": 8,
+            "ms": 90,
+            "lap": true
+          },
+          {
+            "ten": "Nam, bay, lên",
+            "khung": 8,
+            "ms": 90,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, cất cánh, phải",
+            "khung": 12,
+            "ms": 80,
+            "lap": false
+          },
+          {
+            "ten": "Nam, đáp xuống, phải",
+            "khung": 10,
+            "ms": 75,
+            "lap": false
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "đài sen",
+          "anh": "NV-38/T.png",
+          "chu_thich": "ngồi xếp bằng giữa đài sen, cánh trước khum lên che gối, cánh hoa và đốm sáng rơi lại phía sau; mẫu đạo bào + tóc 1",
+          "co_goc": [92, 112],
+          "so_khung": 62,
+          "dong_tac": [
+            {
+              "ten": "Nam, bay, xuống",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, bay, chéo xuống phải",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            },
+            {
+              "ten": "Nam, bay, phải",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, bay, chéo lên phải",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            },
+            {
+              "ten": "Nam, bay, lên",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, cất cánh, phải",
+              "khung": 12,
+              "ms": 80,
+              "lap": false
+            },
+            {
+              "ten": "Nam, đáp xuống, phải",
+              "khung": 10,
+              "ms": 75,
+              "lap": false
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "NV-39": {
+      "doi_tuong": "Ngự vật: bạch hạc (mẫu một bộ)",
+      "nhom": "NV",
+      "hien_tai": {
+        "anh": "NV-39/hien-tai.png",
+        "chu_thich": "đang có: phi kiếm, cùng các động tác",
+        "co_goc": [92, 112],
+        "so_khung": 62,
+        "dong_tac": [
+          {
+            "ten": "Nam, bay, xuống",
+            "khung": 8,
+            "ms": 90,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, bay, chéo xuống phải",
+            "khung": 8,
+            "ms": 90,
+            "lap": true
+          },
+          {
+            "ten": "Nam, bay, phải",
+            "khung": 8,
+            "ms": 90,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, bay, chéo lên phải",
+            "khung": 8,
+            "ms": 90,
+            "lap": true
+          },
+          {
+            "ten": "Nam, bay, lên",
+            "khung": 8,
+            "ms": 90,
+            "lap": true
+          },
+          {
+            "ten": "Nữ, cất cánh, phải",
+            "khung": 12,
+            "ms": 80,
+            "lap": false
+          },
+          {
+            "ten": "Nam, đáp xuống, phải",
+            "khung": 10,
+            "ms": 75,
+            "lap": false
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "bạch hạc",
+          "anh": "NV-39/T.png",
+          "chu_thich": "cưỡi trên lưng hạc đập cánh, cổ vươn tới, chân duỗi sau; lúc dưới đất hạc nằm phục, sải cánh dần khi cất lên; mẫu đạo bào + tóc 1",
+          "co_goc": [92, 112],
+          "so_khung": 62,
+          "dong_tac": [
+            {
+              "ten": "Nam, bay, xuống",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, bay, chéo xuống phải",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            },
+            {
+              "ten": "Nam, bay, phải",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, bay, chéo lên phải",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            },
+            {
+              "ten": "Nam, bay, lên",
+              "khung": 8,
+              "ms": 110,
+              "lap": true
+            },
+            {
+              "ten": "Nữ, cất cánh, phải",
+              "khung": 12,
+              "ms": 80,
+              "lap": false
+            },
+            {
+              "ten": "Nam, đáp xuống, phải",
+              "khung": 10,
+              "ms": 75,
+              "lap": false
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
     "PK-07": {
       "doi_tuong": "Phụ kiện Linh hồ tai đuôi (nam và nữ)",
       "nhom": "NV",
