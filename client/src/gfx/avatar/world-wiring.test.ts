@@ -154,4 +154,10 @@ describe("ngự kiếm (mục 138.6)", () => {
     expect(scene).toContain('kind === "cancel") e.flyAnim = undefined;');
     expect(scene).toMatch(/this\.flySwords\?\.destroy\(\);\s*this\.flySwords = undefined;/);
   });
+
+  it("hết hàng bay thì cất kiếm; giảm chuyển động giữ kiếm ở khung đầu; đứng trên kiếm không nhún theo bước chân", () => {
+    expect(scene).toContain("if (!a || !pal) return swords.hide(e);");
+    expect(scene).toContain("still ? 0 : (s.anims.currentFrame?.index ?? 1) - 1,");
+    expect(scene).toContain("moving: moving && !e.flyAnim,");
+  });
 });
