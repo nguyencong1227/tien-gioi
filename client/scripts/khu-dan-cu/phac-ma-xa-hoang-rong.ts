@@ -40,7 +40,7 @@ const VUNG: readonly (readonly [Diem, number, number])[] = [
 ];
 /** Làng Thờ Xà: sân đất, miếu ở đầu bắc, ruộng bậc ở phía nam. */
 export const LANG: readonly [Diem, number, number] = [[166, 80], 12.5, 9];
-const RUONG = { x: 157, y: 91, w: 22, h: 13 };
+export const RUONG = { x: 157, y: 91, w: 22, h: 13 };
 /** Nền nhà và nền miếu làng (ô): x, y, rộng, cao. */
 const NEN: readonly (readonly [number, number, number, number])[] = [
   [162, 71, 8, 5],
@@ -113,6 +113,8 @@ function o(x: number, y: number): T {
   const lang = bau(a, b, ...LANG) + n * 0.08;
   if (lang < 1) return n > 0.62 ? T.Grass : T.Dirt;
   if (lang < 1.35 || duong < 2.3) return T.Grass;
+  // quanh ruộng quang cây
+  if (ux > -4 && uy > -2 && ux < RUONG.w + 3 && uy < RUONG.h + 4) return n > 0.6 ? T.TallGrass : T.Grass; // prettier-ignore
   // đất cháy quanh chín miếu
   const gan = Math.min(...MIEU.map(([p, q]) => Math.hypot(a - p - 0.5, (b - q - 0.5) * 1.2)));
   if (gan < 5.2 + n * 1.2) return T.Dirt;

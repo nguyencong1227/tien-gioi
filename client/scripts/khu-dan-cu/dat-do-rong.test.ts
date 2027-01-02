@@ -10,7 +10,7 @@ import { HAC_PHONG_RONG } from "./phac-hac-phong-rong";
 import { bau } from "./phac-han-giao";
 import { CAU, CHO, HO_LAM_HAI_RONG, PHU } from "./phac-ho-lam-hai-rong";
 import { CUON } from "./do-ma-xa-hoang.mjs";
-import { DUONG, LANG, MA_XA_HOANG_RONG } from "./phac-ma-xa-hoang-rong";
+import { DUONG, LANG, MA_XA_HOANG_RONG, RUONG } from "./phac-ma-xa-hoang-rong";
 import { buocTuTram, luoi, toiDuong } from "./phac-rong";
 import { vatKhu } from "./vat-khu";
 
@@ -147,6 +147,9 @@ describe("Hồ Lâm Hải: cầu, phủ, động (KC-67)", () => {
       for (const [i, t] of g.entries()) if (t === T.Dirt && buoc[i]! > 0) gan = Math.min(gan, Math.hypot((i % 192) - x, Math.floor(i / 192) - y)); // prettier-ignore
       expect(gan, ten).toBeLessThan(5);
     }
+    // đường dừng trước mặt đài, không phải sau lưng
+    const [, , [dx, dy]] = ds.find(([t]) => t === "dai_cuu_vi")!;
+    expect([2, 3].map((b) => g[o(dx, dy + b)])).toEqual([T.Dirt, T.Dirt]);
     const cua = ds.filter(([t]) => t === "cua_dong");
     expect(cua).toHaveLength(5);
     for (const [, , [x, y]] of cua)
@@ -190,6 +193,14 @@ describe("Ma Xà Hoang: rắn cuộn, làng, cầu cụt (KC-68)", () => {
     const [tx, ty] = CUON.tam;
     const ho = [...g.keys()].filter((i) => g[i] === T.Rock && Math.hypot((i % 192) - tx!, Math.floor(i / 192) - ty!) < 21 && !phu.has(i)); // prettier-ignore
     expect(ho.map((i) => `${i % 192},${Math.floor(i / 192)}`)).toEqual([]);
+  });
+
+  it("ruộng làng và một ô quanh ruộng không có cây", () => {
+    const cay: string[] = [];
+    for (let y = RUONG.y - 1; y <= RUONG.y + RUONG.h; y++)
+      for (let x = RUONG.x - 1; x <= RUONG.x + RUONG.w; x++)
+        if (g[o(x, y)] === T.Tree) cay.push(`${x},${y}`);
+    expect(cay).toEqual([]);
   });
 
   it("đi qua được lòng cổng làng; đủ bốn nhà và miếu trong làng; cầu cụt một đầu bờ, một đầu nước", () => {
