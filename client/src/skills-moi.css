@@ -1,0 +1,393 @@
+/*
+ * Bảng Công pháp KIỂU MỚI (`panels/skills-moi.ts`, QUYET_DINH_M3 mục 150.3 / 151.5): chỉ khi bật `?menu=moi`. Nạp cùng chunk `menu-moi-cong-phap` và MỌI luật bắt đầu bằng `html.menu-moi`
+ * (cờ tắt thì không luật nào khớp, không byte CSS nào tải). Cỡ chữ theo `--fs-N` của tấm (điện thoại >= 14 px, `text-scale.css`): không đặt cỡ px riêng.
+ * Bố cục: dọc một cột (chiêu đang chọn, lưới chiêu cuộn riêng, hàng ô chiêu, thanh thẻ); điện thoại ngang hai cột (chiêu đang chọn | lưới + ô chiêu).
+ * Đích chạm >= 44 px (ô chiêu >= 56 px, nút >= 48 px); ô đang chọn có viền trong dày + `aria-pressed`, ô đang gắn có nhãn "Ô n" (không chỉ màu).
+ */
+
+/* Phần cũ của bảng (mô tả, ô lọc, danh sách hàng) nhường chỗ: vẫn nằm trong DOM (id cũ giữ nguyên) nhưng không hiện */
+html.menu-moi
+  #skills-modal.sk-moi
+  > :is(.skills-hint, #skills-empty, #skills-filter, #skills-nomatch, #skills-list) {
+  display: none;
+}
+
+html.menu-moi #skills-modal.sk-moi > .skm {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ---- chiêu đang chọn ---- */
+html.menu-moi .skm-hero {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 8px 12px;
+  align-items: center;
+}
+html.menu-moi .skm-hero[hidden] {
+  display: none;
+}
+html.menu-moi .skm-preview {
+  grid-row: 1;
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  border: 1px solid var(--gold);
+  background: radial-gradient(circle at 50% 40%, rgba(201, 162, 74, 0.22), rgba(0, 0, 0, 0.35));
+}
+html.menu-moi .skm-preview svg {
+  width: 56px;
+  height: 56px;
+}
+html.menu-moi .skm-head {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+html.menu-moi .skm-name {
+  margin: 0;
+  font-size: var(--fs-18, 18px);
+  line-height: 1.2;
+  color: var(--gold);
+  overflow-wrap: anywhere;
+}
+html.menu-moi .skm-sub,
+html.menu-moi .skm-need {
+  margin: 0;
+  font-size: var(--fs-12, 12px);
+  opacity: 0.85;
+}
+html.menu-moi .skm-need {
+  opacity: 1;
+  color: #f0b3a8;
+}
+html.menu-moi .skm-unequip {
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid rgba(240, 179, 168, 0.6);
+  border-radius: 8px;
+  background: rgba(90, 36, 28, 0.5);
+  color: #f7d4cc;
+  font: inherit;
+  font-size: var(--fs-14, 14px);
+  cursor: pointer;
+}
+
+/* ---- bốn ô số chính ---- */
+html.menu-moi .skm-facts {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+html.menu-moi .skm-fact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 2px;
+  border: 1px solid rgba(201, 162, 74, 0.35);
+  border-radius: 8px;
+  background: rgba(60, 46, 24, 0.45);
+  text-align: center;
+}
+html.menu-moi .skm-fact-ico:empty {
+  display: none; /* chỗ của biểu tượng I (#3889) khi có; chưa có thì chỉ còn nhãn chữ */
+}
+html.menu-moi .skm-fact-v {
+  font-size: var(--fs-16, 16px);
+  line-height: 1.15;
+  color: #fff3d0;
+  overflow-wrap: anywhere;
+}
+html.menu-moi .skm-fact-l {
+  font-size: var(--fs-12, 12px);
+  opacity: 0.85;
+}
+
+/* ---- mô tả dài gập sau nút (bấm mới mở) ---- */
+html.menu-moi .skm-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+}
+html.menu-moi .skm-more {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid rgba(201, 162, 74, 0.35);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-14, 14px);
+  text-align: left;
+  cursor: pointer;
+}
+html.menu-moi .skm-more::after {
+  content: " ▾";
+}
+html.menu-moi .skm-more[aria-expanded="true"]::after {
+  content: " ▴";
+}
+html.menu-moi .skm-detail {
+  grid-column: 1 / -1;
+  max-height: 30vh;
+  overflow-y: auto;
+  font-size: var(--fs-13, 13px);
+}
+html.menu-moi .skm-detail[hidden] {
+  display: none;
+}
+html.menu-moi .skm-lines {
+  margin: 0 0 6px;
+  padding-left: 18px;
+}
+html.menu-moi .skm-desc {
+  margin: 0 0 4px;
+}
+
+/* ---- lưới chiêu ---- */
+html.menu-moi .skm-list {
+  flex: 1 1 0;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+html.menu-moi .skm-list[hidden] {
+  display: none;
+}
+html.menu-moi .skm-find {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.35);
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-14, 14px);
+}
+html.menu-moi .skm-find[hidden] {
+  display: none;
+}
+html.menu-moi .skm-grid {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 8px;
+  align-content: start;
+}
+html.menu-moi .skm-tile {
+  min-height: 92px;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  border: 1px solid rgba(201, 162, 74, 0.3);
+  border-radius: 10px;
+  background: rgba(30, 26, 20, 0.9);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+html.menu-moi .skm-tile-ico,
+html.menu-moi .skm-tile-ico svg {
+  width: 40px;
+  height: 40px;
+}
+html.menu-moi .skm-tile-name {
+  max-width: 100%;
+  max-height: 2.4em;
+  overflow: hidden;
+  font-size: var(--fs-12, 12px);
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+html.menu-moi .skm-tile-tag {
+  font-size: var(--fs-11, 11px);
+  padding: 0 6px;
+  border-radius: 8px;
+  background: rgba(201, 162, 74, 0.22);
+}
+html.menu-moi .skm-tile-tag.none {
+  background: transparent;
+  opacity: 0.75;
+}
+html.menu-moi .skm-tile.needs {
+  border-style: dashed;
+}
+html.menu-moi .skm-tile[aria-pressed="true"] {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 2px var(--gold);
+  background: rgba(201, 162, 74, 0.16);
+}
+html.menu-moi .skm-tile:active,
+html.menu-moi .skm-slot:active,
+html.menu-moi .skm-more:active,
+html.menu-moi .skm-unequip:active {
+  transform: scale(0.96);
+  filter: brightness(1.3);
+}
+html.menu-moi .skm-tile:focus-visible,
+html.menu-moi .skm-slot:focus-visible,
+html.menu-moi .skm-more:focus-visible,
+html.menu-moi .skm-unequip:focus-visible,
+html.menu-moi .skm-find:focus-visible,
+html.menu-moi .skm-empty-go:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+html.menu-moi .skm-nomatch {
+  grid-column: 1 / -1;
+  margin: 8px 0;
+  text-align: center;
+  opacity: 0.8;
+}
+
+/* ---- hàng ô chiêu thức (dưới, sát ngón cái): chạm ô là gắn ---- */
+html.menu-moi .skm-slots {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+html.menu-moi .skm-slots[hidden] {
+  display: none;
+}
+html.menu-moi .skm-slot {
+  min-height: 60px;
+  padding: 4px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  background: rgba(60, 46, 24, 0.7);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+html.menu-moi .skm-slot-n {
+  font-size: var(--fs-13, 13px);
+  font-weight: 700;
+}
+html.menu-moi .skm-slot-sub {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-12, 12px);
+}
+html.menu-moi .skm-slot.s-empty {
+  border-style: dashed;
+  background: rgba(0, 0, 0, 0.3);
+}
+html.menu-moi .skm-slot.s-here {
+  box-shadow: inset 0 0 0 2px var(--gold);
+  background: rgba(201, 162, 74, 0.22);
+}
+html.menu-moi .skm-slot.s-here .skm-slot-sub::before {
+  content: "✓ ";
+}
+html.menu-moi .skm-slot.s-locked {
+  opacity: 0.6;
+  border-color: rgba(201, 162, 74, 0.3);
+}
+
+/* ---- sổ chiêu trống ---- */
+html.menu-moi .skm-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 8px;
+  text-align: center;
+}
+html.menu-moi .skm-empty[hidden] {
+  display: none;
+}
+html.menu-moi .skm-empty-go {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  background: rgba(60, 46, 24, 0.8);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* ---- điện thoại ngang: hai cột, chiêu đang chọn bên trái, lưới + ô chiêu bên phải ---- */
+html.menu-moi[data-form="phone"][data-orient="landscape"] #skills-modal.sk-moi > .skm {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "hero list"
+    "hero slots";
+  gap: 8px 12px;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .skm-hero {
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 6px 10px;
+  grid-area: hero;
+  align-content: start;
+  overflow-y: auto;
+  min-height: 0;
+}
+/* ngang: cả cột trái tự cuộn nên mô tả dài KHÔNG tự cuộn riêng (nếu không ô lưới co về 0 và nội dung đè lên nút) */
+html.menu-moi[data-form="phone"][data-orient="landscape"] .skm-detail {
+  max-height: none;
+  overflow: visible;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .skm-preview {
+  width: 64px;
+  height: 64px;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .skm-preview svg {
+  width: 48px;
+  height: 48px;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .skm-list {
+  grid-area: list;
+  min-height: 0;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .skm-slots {
+  grid-area: slots;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .skm-empty {
+  grid-column: 1 / -1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.menu-moi .skm-tile:active,
+  html.menu-moi .skm-slot:active {
+    transform: none;
+  }
+}

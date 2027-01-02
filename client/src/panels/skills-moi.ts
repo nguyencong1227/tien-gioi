@@ -1,0 +1,439 @@
+/**
+ * Bảng CÔNG PHÁP kiểu mới (QUYET_DINH_M3 mục 150.3 / 151.5, `docs/THIET_KE_MENU_TRUC_QUAN.md`), chỉ khi bật `?menu=moi`: hình trước, chữ sau.
+ *
+ * Bố cục (dọc một cột, ngang điện thoại hai cột: chiêu đang chọn bên trái, lưới + ô chiêu bên phải):
+ *   1. Chiêu đang chọn: hình lớn (chỗ của khung xem trước, module của N #3875), tên / phẩm / hệ / tầng, BỐN Ô số chính (Sức, Tầm, Hồi, Linh lực), mô tả dài gập sau nút (bấm mới mở).
+ *   2. Lưới chiêu đã học: mỗi chiêu một ô hình + tên + ô đang giữ; cả ô bấm được; chọn một chiêu.
+ *   3. Hàng ô chiêu thức (Ô 2-5) Ở DƯỚI, sát ngón cái: chọn chiêu rồi CHẠM MỘT Ô là gắn (chạm ô đang giữ chính chiêu đó thì gỡ): đổi chiêu = mở bảng + chọn + chạm ô (<= 3 chạm, mục 151.6).
+ * Client KHÔNG đoán trước kết quả gắn ô: gửi `skillSlot {slot, skillId}` (skillId "" = gỡ) rồi chờ `skills` của máy chủ (`skills-panel.ts`); luật đổi chiêu giữ nguyên ở máy chủ.
+ *
+ * Mã nằm ở chunk NẠP THEO NHU CẦU `menu-moi-cong-phap` (`menu-moi-cong-phap.ts`, trần riêng `static.lazyOnDemand`), KHÔNG ở `ui-panels`. Chỉ import module LÁ đã nằm trong gói khởi động
+ * (`skill-icon`, `skill-bar`, `panel-nav`, `ui-util`) và KHÔNG import `skill-filter` / bất kỳ thứ gì `ui-panels` cũng dùng mà gói khởi động không có (Rollup sẽ tách phần chung thành
+ * chunk vô danh tính vào tổng JS); tìm chiêu dùng hàm gấp chữ riêng ở đây. Phần THUẦN (chọn chiêu, bốn ô, ô chiêu, hành động khi chạm ô) tách riêng để test ở môi trường node.
+ */
+import "../skills-moi.css";
+import type { SkillSlot } from "@tien-gioi/shared";
+import { withFocusKept } from "../panel-nav";
+import { BAR_SLOTS, elementColor } from "../skill-bar";
+import { skillIconSvg } from "../skill-icon";
+import type { SkillFacts, SkillRow, SkillsPanelModel } from "../skills-panel";
+import { $ } from "../ui-util";
+
+/** Từ bằng này chiêu trở lên mới hiện ô tìm (người mới 3-7 chiêu không bị rối thêm). */
+export const FIND_MIN = 8;
+
+// ------------------------------------------------------------------ phần thuần
+
+/** Gấp chữ để tìm không cần dấu / hoa thường ("Hoả" khớp "hoa", "đ" khớp "d"). */
+export function foldQuery(s: unknown): string {
+  if (typeof s !== "string") return "";
+  // hạ chữ TRƯỚC khi đổi đ: "Đ" hoa không khớp /đ/
+  return s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/đ/g, "d").trim();
+}
+
+/** Chiêu khớp ô tìm (tên, hệ, kinh quyển). Ô tìm rỗng thì khớp hết. */
+export function matchRows<T extends Pick<SkillRow, "name" | "element" | "book">>(
+  rows: readonly T[],
+  query: string,
+): T[] {
+  const q = foldQuery(query);
+  if (q === "") return [...rows];
+  return rows.filter((r) => foldQuery(`${r.name} ${r.element} ${r.book}`).includes(q));
+}
+
+/**
+ * Chiêu đang chọn: giữ chiêu hiện tại nếu còn trong sổ; không thì chiêu đang gắn ở ô thấp nhất (người chơi hay muốn đổi chiêu đang dùng); không có chiêu gắn thì chiêu đầu; sổ trống thì `null`.
+ */
+export function pickSelected(
+  rows: readonly Pick<SkillRow, "id" | "slotNow">[],
+  current: string | null,
+): string | null {
+  if (current !== null && rows.some((r) => r.id === current)) return current;
+  let best: Pick<SkillRow, "id" | "slotNow"> | null = null;
+  for (const r of rows) {
+    if (r.slotNow !== null && (best === null || r.slotNow < (best.slotNow as SkillSlot))) best = r;
+  }
+  return (best ?? rows[0])?.id ?? null;
+}
+
+export type FactKey = keyof SkillFacts;
+export interface FactCell {
+  key: FactKey;
+  label: string;
+  value: string;
+  aria: string;
+}
+
+/** Bốn ô số chính: nhãn chữ ngắn + giá trị + câu đọc cho trình đọc màn hình. */
+export function factCells(f: SkillFacts): FactCell[] {
+  return [
+    {
+      key: "power",
+      label: "Sức",
+      value: f.power,
+      aria: f.power === "—" ? "Không gây sát thương" : `Sức ${f.power.replace("×", "")} lần công`,
+    },
+    { key: "range", label: "Tầm", value: f.range, aria: `Tầm ${f.range}` },
+    { key: "cooldown", label: "Hồi", value: f.cooldown, aria: `Hồi chiêu ${f.cooldown}` },
+    { key: "mp", label: "Linh lực", value: f.mp, aria: `Linh lực ${f.mp}` },
+  ];
+}
+
+export type SlotState = "here" | "other" | "empty" | "locked";
+export interface SlotTile {
+  slot: SkillSlot;
+  state: SlotState;
+  /** Nhãn "Ô 2" */
+  label: string;
+  /** Dòng phụ: tên chiêu đang giữ, "Trống" hoặc "Khoá" */
+  sub: string;
+  /** Chiêu đang giữ ô (rỗng nếu trống / khoá) */
+  heldId: string;
+  /** Câu đọc đầy đủ, kể cả việc chạm sẽ làm gì */
+  aria: string;
+  /** Thông báo khi chạm ô CHƯA MỞ, không thì null */
+  blocked: string | null;
+}
+
+/** Bốn ô chiêu thức (Ô 2-5) theo sổ chiêu và chiêu đang chọn. Sổ trống thì không có ô nào. */
+export function slotTiles(
+  model: Pick<SkillsPanelModel, "rows">,
+  selected: SkillRow | null,
+): SlotTile[] {
+  const rows = model.rows;
+  if (rows.length === 0) return [];
+  return BAR_SLOTS.map((slot) => {
+    const info = rows[0].slots.find((s) => s.slot === slot);
+    const label = `Ô ${slot}`;
+    if (!info || !info.open) {
+      const why = info?.blocked ?? `Ô chiêu thức ${slot} chưa mở.`;
+      return {
+        slot,
+        state: "locked",
+        label,
+        sub: "Khoá",
+        heldId: "",
+        aria: `${label} chưa mở. ${why}`,
+        blocked: why,
+      };
+    }
+    const held = rows.find((r) => r.slotNow === slot);
+    if (!held) {
+      const act = selected ? `Chạm để gắn ${selected.name}` : "Chọn một chiêu rồi chạm để gắn";
+      return {
+        slot,
+        state: "empty",
+        label,
+        sub: "Trống",
+        heldId: "",
+        aria: `${label} trống. ${act}`,
+        blocked: null,
+      };
+    }
+    if (selected && held.id === selected.id) {
+      return {
+        slot,
+        state: "here",
+        label,
+        sub: held.name,
+        heldId: held.id,
+        aria: `${label} đang giữ ${held.name}. Chạm để gỡ`,
+        blocked: null,
+      };
+    }
+    const act = selected ? `Chạm để thay bằng ${selected.name}` : "Chọn một chiêu rồi chạm để thay";
+    return {
+      slot,
+      state: "other",
+      label,
+      sub: held.name,
+      heldId: held.id,
+      aria: `${label} đang giữ ${held.name}. ${act}`,
+      blocked: null,
+    };
+  });
+}
+
+export type SlotAction =
+  { kind: "send"; slot: SkillSlot; skillId: string } | { kind: "toast"; text: string };
+
+/** Việc làm khi chạm một ô: khoá -> báo lý do; chưa chọn chiêu -> nhắc; ô đang giữ chính chiêu đang chọn -> gỡ (`skillId` ""); còn lại gắn (thay chiêu cũ nếu có). */
+export function slotAction(tile: SlotTile, selected: Pick<SkillRow, "id"> | null): SlotAction {
+  if (tile.state === "locked") return { kind: "toast", text: tile.blocked ?? "Ô này chưa mở." };
+  if (!selected) return { kind: "toast", text: "Chọn một chiêu ở trên rồi chạm ô để gắn." };
+  if (tile.state === "here") return { kind: "send", slot: tile.slot, skillId: "" };
+  return { kind: "send", slot: tile.slot, skillId: selected.id };
+}
+
+// ------------------------------------------------------------------ phần DOM
+
+export interface SkillsMoiDeps {
+  /** Mô hình hiện tại do cảnh dựng (`setSkillsModel`). */
+  model: () => SkillsPanelModel | null;
+  callbacks: () => { onSkillSlot?: (slot: SkillSlot, skillId: string) => void } | null | undefined;
+  toast: (m: { text: string; tone: "info" }) => void;
+  /** Sổ chiêu trống: đóng bảng Công pháp, mở Túi đồ. */
+  openBag: () => void;
+}
+
+let deps: SkillsMoiDeps | null = null;
+let selectedId: string | null = null;
+let query = "";
+let detailOpen = false;
+let dom: {
+  root: HTMLElement;
+  hero: HTMLElement;
+  find: HTMLInputElement;
+  grid: HTMLElement;
+  slots: HTMLElement;
+  empty: HTMLElement;
+} | null = null;
+
+/** Gắn một lần (idempotent). */
+export function init(d: SkillsMoiDeps): void {
+  if (!deps) deps = d;
+}
+
+const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: string) => {
+  const e = document.createElement(tag);
+  e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+
+function iconBox(row: Pick<SkillRow, "style" | "grade" | "elementId">, cls: string): HTMLElement {
+  const b = el("span", `${cls} skico`);
+  b.setAttribute("aria-hidden", "true");
+  // hình vẽ từ DỮ LIỆU CỦA HÀNG (phong cách / phẩm / hệ đã suy ở `skills-panel.ts`), chuỗi hằng của `skill-icon.ts`: không chứa dữ liệu từ tin nhắn
+  b.innerHTML = skillIconSvg({
+    shape: undefined,
+    style: row.style,
+    grade: row.grade,
+    element: row.elementId,
+  });
+  b.style.setProperty("--si-c", elementColor(row.elementId));
+  return b;
+}
+
+function ensureDom(): NonNullable<typeof dom> {
+  if (dom && dom.root.isConnected) return dom;
+  const sheet = $("skills-modal");
+  sheet.classList.add("sk-moi");
+  const root = el("div", "skm");
+  root.id = "skills-moi";
+  const hero = el("section", "skm-hero");
+  hero.setAttribute("aria-label", "Chiêu đang chọn");
+  const list = el("div", "skm-list");
+  const find = document.createElement("input");
+  find.type = "search";
+  find.className = "skm-find";
+  find.maxLength = 64;
+  find.autocomplete = "off";
+  find.spellcheck = false;
+  find.placeholder = "Tìm chiêu…";
+  find.setAttribute("aria-label", "Tìm chiêu theo tên, kinh quyển hoặc hệ (không cần gõ dấu)");
+  find.hidden = true;
+  find.addEventListener("input", () => {
+    query = find.value;
+    renderGrid();
+  });
+  const grid = el("div", "skm-grid");
+  grid.setAttribute("role", "group");
+  grid.setAttribute("aria-label", "Chiêu đã học");
+  list.append(find, grid);
+  const slots = el("div", "skm-slots");
+  slots.setAttribute("role", "group");
+  slots.setAttribute("aria-label", "Ô chiêu thức: chạm để gắn chiêu đang chọn");
+  const empty = el("div", "skm-empty");
+  empty.hidden = true;
+  root.append(hero, list, slots, empty);
+  // Delete / Backspace (ngoài ô tìm): gỡ chiêu đang chọn khỏi ô đang giữ, như bảng cũ
+  root.addEventListener("keydown", (e) => {
+    if ((e.key !== "Delete" && e.key !== "Backspace") || e.repeat) return;
+    if ((e.target as HTMLElement | null)?.tagName === "INPUT") return;
+    const row = currentRow(deps?.model() ?? null);
+    if (!row || row.slotNow === null) return;
+    e.preventDefault();
+    deps?.callbacks()?.onSkillSlot?.(row.slotNow, "");
+  });
+  // trước thanh thẻ nếu thanh đã dựng (`panel-tabs.ts` chèn thanh làm con cuối)
+  const bar = sheet.querySelector(":scope > .ptabs");
+  if (bar) sheet.insertBefore(root, bar);
+  else sheet.append(root);
+  dom = { root, hero, find, grid, slots, empty };
+  return dom;
+}
+
+function currentRow(model: SkillsPanelModel | null): SkillRow | null {
+  if (!model) return null;
+  selectedId = pickSelected(model.rows, selectedId);
+  return model.rows.find((r) => r.id === selectedId) ?? null;
+}
+
+function factsEl(row: SkillRow): HTMLElement {
+  const ul = el("ul", "skm-facts");
+  for (const c of factCells(row.facts)) {
+    const li = el("li", `skm-fact f-${c.key}`);
+    li.setAttribute("aria-label", c.aria);
+    const v = el("b", "skm-fact-v", c.value);
+    const l = el("span", "skm-fact-l", c.label);
+    li.append(el("span", "skm-fact-ico"), v, l);
+    ul.append(li);
+  }
+  return ul;
+}
+
+function detailEl(row: SkillRow): HTMLElement {
+  const box = el("div", "skm-detail");
+  box.id = "skm-detail";
+  box.hidden = !detailOpen;
+  const lines = el("ul", "skm-lines");
+  for (const t of [...row.stats, ...row.effects]) lines.append(el("li", "", t));
+  box.append(lines);
+  if (row.mastery !== null) box.append(el("p", "skm-mastery", row.mastery.text));
+  box.append(el("p", "skm-desc", row.desc), el("small", "skm-book", `Kinh quyển: ${row.book}`));
+  return box;
+}
+
+function renderHero(row: SkillRow | null) {
+  const d = ensureDom();
+  if (!row) {
+    d.hero.replaceChildren();
+    return;
+  }
+  const preview = iconBox(row, "skm-preview");
+  preview.dataset.skill = row.id; // chỗ gắn khung xem trước (module của N) khi có
+  const head = el("div", "skm-head");
+  const name = el("h3", "skm-name", row.name);
+  const grade = el("span", `sk-grade g${row.grade}`, row.gradeName);
+  name.append(" ", grade);
+  const sub = el(
+    "p",
+    "skm-sub",
+    [row.element && `Hệ ${row.element}`, `tầng ${row.level}/${row.maxLevel}`, row.shape]
+      .filter(Boolean)
+      .join(" · "),
+  );
+  head.append(name, sub);
+  if (row.need) head.append(el("p", "skm-need", row.need));
+  // hàng nút: mô tả dài (gập, bấm mới mở) + Gỡ khi chiêu đang ở một ô
+  const actions = el("div", "skm-actions");
+  const more = el("button", "skm-more", "Mô tả và hiệu ứng");
+  more.type = "button";
+  more.dataset.nav = "skm-more";
+  more.setAttribute("aria-expanded", String(detailOpen));
+  more.setAttribute("aria-controls", "skm-detail");
+  const detail = detailEl(row);
+  more.addEventListener("click", () => {
+    detailOpen = !detailOpen;
+    more.setAttribute("aria-expanded", String(detailOpen));
+    detail.hidden = !detailOpen;
+  });
+  actions.append(more);
+  if (row.unequip !== null && row.slotNow !== null) {
+    const slot = row.slotNow;
+    const u = el("button", "skm-unequip", "Gỡ");
+    u.type = "button";
+    u.dataset.nav = "skm-unequip";
+    u.title = row.unequip;
+    u.setAttribute("aria-label", `${row.unequip} (Phím Delete)`);
+    u.addEventListener("click", () => deps?.callbacks()?.onSkillSlot?.(slot, ""));
+    actions.append(u);
+  }
+  d.hero.replaceChildren(preview, head, factsEl(row), actions, detail);
+}
+
+function renderGrid() {
+  const model = deps?.model() ?? null;
+  const d = ensureDom();
+  const rows = model?.rows ?? [];
+  const shown = matchRows(rows, query);
+  const tiles = shown.map((r) => {
+    const b = el(
+      "button",
+      `skm-tile${r.slotNow !== null ? " equipped" : ""}${r.need ? " needs" : ""}`,
+    );
+    b.type = "button";
+    b.dataset.nav = `skm-tile:${r.id}`;
+    b.dataset.skill = r.id;
+    b.setAttribute("aria-pressed", String(r.id === selectedId));
+    b.setAttribute("aria-label", r.aria);
+    b.append(iconBox(r, "skm-tile-ico"));
+    b.append(el("span", "skm-tile-name", r.name));
+    b.append(
+      el(
+        "span",
+        `skm-tile-tag${r.slotNow === null ? " none" : ""}`,
+        r.need ? "Thiếu cảnh giới" : r.slotLabel,
+      ),
+    );
+    b.addEventListener("click", () => {
+      selectedId = r.id;
+      render();
+    });
+    return b;
+  });
+  d.grid.replaceChildren(...tiles);
+  if (rows.length > 0 && shown.length === 0)
+    d.grid.append(el("p", "skm-nomatch", "Không có chiêu nào khớp."));
+}
+
+function renderSlots(model: SkillsPanelModel | null, row: SkillRow | null) {
+  const d = ensureDom();
+  const tiles = model ? slotTiles(model, row) : [];
+  d.slots.hidden = tiles.length === 0;
+  d.slots.replaceChildren(
+    ...tiles.map((t) => {
+      const b = el("button", `skm-slot s-${t.state}`);
+      b.type = "button";
+      b.dataset.nav = `skm-slot:${t.slot}`;
+      b.setAttribute("aria-label", t.aria);
+      if (t.state === "locked") b.setAttribute("aria-disabled", "true"); // vẫn focus được để nghe lý do; chạm chỉ báo, không gửi
+      b.append(el("span", "skm-slot-n", t.label), el("span", "skm-slot-sub", t.sub));
+      b.addEventListener("click", () => {
+        const act = slotAction(t, row);
+        if (act.kind === "toast") deps?.toast({ text: act.text, tone: "info" });
+        else deps?.callbacks()?.onSkillSlot?.(act.slot, act.skillId);
+      });
+      return b;
+    }),
+  );
+}
+
+function renderImpl() {
+  const model = deps?.model() ?? null;
+  const d = ensureDom();
+  const count = document.getElementById("skills-count");
+  if (count && model) count.textContent = model.count;
+  const has = !!model && model.rows.length > 0;
+  d.empty.hidden = has;
+  d.hero.hidden = !has;
+  d.grid.parentElement!.hidden = !has;
+  if (!has) {
+    const msg = el("p", "skm-empty-msg", model?.empty ?? "Chưa có sổ chiêu.");
+    const go = el("button", "skm-empty-go", "Mở Túi đồ");
+    go.type = "button";
+    go.addEventListener("click", () => deps?.openBag());
+    d.empty.replaceChildren(msg, go);
+    d.slots.hidden = true;
+    return;
+  }
+  const row = currentRow(model);
+  d.find.hidden = model.rows.length < FIND_MIN;
+  renderHero(row);
+  renderGrid();
+  renderSlots(model, row);
+}
+
+/** Vẽ bảng từ mô hình hiện tại, giữ focus bàn phím (`withFocusKept`). */
+export function render(): void {
+  withFocusKept($("skills-modal"), renderImpl);
+}
+
+/** Đóng bảng: lần mở sau luôn về chiêu đang dùng, danh sách không lọc, mô tả gập. */
+export function reset(): void {
+  selectedId = null;
+  query = "";
+  detailOpen = false;
+  if (dom) dom.find.value = "";
+}
