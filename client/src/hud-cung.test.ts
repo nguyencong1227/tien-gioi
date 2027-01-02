@@ -156,6 +156,16 @@ describe("hình chiêu trong nút vòng cung (#3919)", () => {
       expect([khai(s, "width"), khai(s, "height")], s).toEqual(["36px", "36px"]);
     expect(khai("#giu-o .go-hinh.hinh-mon", "border-radius")).toBe("0");
   });
+  it("bảng giữ ô để đổi: cỡ ô khớp giu-o.ts, đủ cao cho hình và ba dòng tên 12 px", () => {
+    const ts = fs.readFileSync(
+      path.join(path.dirname(fileURLToPath(import.meta.url)), "giu-o.ts"),
+      "utf8",
+    );
+    const so = (ten: string) => `${new RegExp(`const ${ten} = (\\d+);`).exec(ts)![1]}px`;
+    const o = "#giu-o > div";
+    expect([khai(o, "width"), khai(o, "height")]).toEqual([so("CELL"), so("CELL_H")]);
+    expect(Number.parseInt(khai(o, "height")!)).toBeGreaterThanOrEqual(4 + 36 + 2 + 3 * 12 * 1.15);
+  });
   it("chấm tầng không đè hình: nút 56, viền 2, hình canh giữa rồi nhấc lên theo margin-top", () => {
     const trong = 56 - 2 * 2;
     const dayHinh = (trong - 36) / 2 - Number.parseFloat(khai(`${O} .ico`, "margin-top")!) / 2;

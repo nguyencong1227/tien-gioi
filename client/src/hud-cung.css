@@ -391,7 +391,7 @@ html[data-input="touch"] :is(#skill-slots .sk.slot, .qslot) {
   justify-items: center;
   gap: 2px;
   width: 72px;
-  height: 72px;
+  height: 86px;
   box-sizing: border-box;
   border: 2px solid rgba(201, 162, 74, 0.45);
   border-radius: 10px;

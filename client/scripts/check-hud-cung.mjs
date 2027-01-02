@@ -494,7 +494,7 @@ try {
             await waitUntilTrue(() => js("Boolean(document.getElementById('giu-o'))"), 5000, 40);
             box = JSON.parse(
               await js(
-                `(() => { const g = document.getElementById('giu-o'); if (!g) return 'null'; const r = g.getBoundingClientRect(); return JSON.stringify({ r: [r.left, r.top, r.right, r.bottom], o: [...g.children].map((e) => { const c = e.getBoundingClientRect(); return [c.x + c.width / 2, c.y + c.height / 2, e.textContent, e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight || e.querySelector('small').scrollWidth > e.querySelector('small').clientWidth]; }) }); })()`,
+                `(() => { const g = document.getElementById('giu-o'); if (!g) return 'null'; const r = g.getBoundingClientRect(); return JSON.stringify({ r: [r.left, r.top, r.right, r.bottom], o: [...g.children].map((e) => { const c = e.getBoundingClientRect(); return [c.x + c.width / 2, c.y + c.height / 2, e.textContent, e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight || e.querySelector('small').scrollWidth > e.querySelector('small').clientWidth || e.querySelector('small').scrollHeight > e.querySelector('small').clientHeight + 3]; }) }); })()`,
               ),
             );
             if (SHOTS) await shot(`${name}-giu-${id}`);
@@ -511,11 +511,12 @@ try {
           return { box, gui };
         };
         const inView = (b) => b && b.r[0] >= 0 && b.r[1] >= 0 && b.r[2] <= w && b.r[3] <= h;
-        // sổ thêm bảy chiêu chưa gắn, một chiêu vừa dùng: bảng đủ sáu ô, chiêu vừa dùng đứng đầu
+        // ngưỡng 3 px: tên ba dòng đủ chỗ vẫn dư 2 px (làm tròn + đệm của phông), thiếu chỗ thì dư 13 px
+        // sổ thêm tám chiêu chưa gắn, hai chiêu vừa dùng (một chiêu tên ba dòng): bảng đủ sáu ô, chiêu vừa dùng đứng đầu
         await js(`(() => {
           const sc = window.__scene, slots = [2, 3, 4, 5].map((n) => sc.skills.skillAt(n));
-          const them = ['bang_tien_vu', 'bon_thach_quyen', 'han_quang_tien', 'cuong_phong_vu', 'han_phach_chu', 'bang_hoa_loan', 'chu_canh_dao_hong'];
-          localStorage.setItem('tg_chieu_gan_day', JSON.stringify(['han_quang_tien']));
+          const them = ['liet_dia_nhat_quyen', 'bang_tien_vu', 'bon_thach_quyen', 'han_quang_tien', 'cuong_phong_vu', 'han_phach_chu', 'bang_hoa_loan', 'chu_canh_dao_hong'];
+          localStorage.setItem('tg_chieu_gan_day', JSON.stringify(['han_quang_tien', 'liet_dia_nhat_quyen']));
           sc.onSkills({ learned: Object.fromEntries([...slots, ...them].map((id) => [id, 1])), slots, cd: [0, 0, 0, 0], cdMax: [0, 0, 0, 0] });
         })()`);
         const swap = await holdSlot("sk-slot3", "chọn");
