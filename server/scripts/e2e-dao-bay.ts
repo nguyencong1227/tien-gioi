@@ -220,6 +220,9 @@ async function main() {
       30000,
     );
     ok("kỳ cảnh hiện mặc định, không cần tham số địa chỉ");
+    // luồng nền mở thẳng chunk `ground-core` của bản đã dựng (`ground-worker.ts`): hỏng thì lớp nền lùi về vẽ trên luồng chính, hình vẫn đúng mà máy giật
+    must((await ev(`window.__scene.ground.threaded`)) === true, "nền vẽ ở luồng nền");
+    ok("nền vẽ ở luồng nền (chunk ground-core)");
     for (const [ten, x, y] of DUONG) {
       await di(ten, x, y);
       // tới được mốc là đã đi qua các ô trước nó. Đứng yên thì chỉ kiểm từ đảo A trở đi: trên cầu xích, nhả phím trễ có thể trôi ngược về bờ
