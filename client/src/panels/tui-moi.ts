@@ -12,13 +12,15 @@
 import "../tui-moi.css";
 import { INVENTORY_SLOTS, type InvSlot } from "@tien-gioi/shared";
 import type { FullEquip } from "../equip-panel";
+import { lockIconSvg } from "../skill-icon";
 import {
-  BETTER_ARIA,
   TUI_FILTERS,
   TUI_SORTS,
   betterSlots,
   effectiveFilter,
   filterCounts,
+  lockUi,
+  slotAria,
   tuiView,
   type TuiFilter,
   type TuiSort,
@@ -30,6 +32,12 @@ export interface TuiDeps {
   realm: () => number;
   tier: () => number;
   invSlots: () => readonly (InvSlot | null)[];
+  /** Ô đang chọn (chi tiết đang hiện món của ô này) */
+  selected: () => number;
+  /** Các LOẠI món đang khoá (`InvMsg.locked` của máy chủ) */
+  locked: () => ReadonlySet<string>;
+  /** Gửi ý định khoá / mở khoá (`invLock`); KHÔNG đoán trước kết quả */
+  onLock: (itemId: string, locked: boolean) => void;
 }
 
 let deps: TuiDeps | null = null;
@@ -45,8 +53,6 @@ let dom: {
 export function init(d: TuiDeps): void {
   if (!deps) deps = d;
 }
-
-const ARIA_SUFFIX = `, ${BETTER_ARIA}`;
 
 function ensureDom(): NonNullable<typeof dom> {
   if (dom && dom.bar.isConnected) return dom;
@@ -98,20 +104,52 @@ function slotButtons(): (HTMLButtonElement | undefined)[] {
   return out;
 }
 
-function setBadge(btn: HTMLButtonElement, on: boolean): void {
-  let mark = btn.querySelector<HTMLElement>(":scope > .tui-up");
-  if (on && !mark) {
-    mark = document.createElement("span");
-    mark.className = "tui-up";
-    mark.setAttribute("aria-hidden", "true");
-    mark.textContent = "▲";
-    btn.append(mark);
+/** Dấu phụ của ô: ▲ (có món tốt hơn hẳn) ở góc trái trên, khoá ở góc phải trên; nhãn đọc có thêm câu tương ứng (dấu không phải cách báo duy nhất). */
+function setMarks(btn: HTMLButtonElement, better: boolean, locked: boolean): void {
+  const mark = (cls: string, on: boolean, fill: (e: HTMLElement) => void): void => {
+    let m = btn.querySelector<HTMLElement>(`:scope > .${cls}`);
+    if (on && !m) {
+      m = document.createElement("span");
+      m.className = cls;
+      m.setAttribute("aria-hidden", "true");
+      fill(m);
+      btn.append(m);
+    }
+    if (m) m.hidden = !on;
+  };
+  mark("tui-up", better, (m) => (m.textContent = "▲"));
+  mark("tui-lock", locked, (m) => (m.innerHTML = lockIconSvg())); // SVG tĩnh của mình (không có dữ liệu người dùng)
+  // `ui.ts` ghi lại `aria-label` gốc mỗi lần vẽ túi; ở đây gắn lại các câu đuôi đúng một lần
+  btn.setAttribute("aria-label", slotAria(btn.getAttribute("aria-label") ?? "", better, locked));
+}
+
+/** Nút Khoá / Mở khoá trong phần chi tiết (`#inv-actions`) cho ô đang chọn; nút Vứt / Vứt hết mờ đi kèm lý do khi món đang khoá (máy chủ vẫn từ chối nếu ai đó bỏ qua nút). */
+function syncLockControls(inv: readonly (InvSlot | null)[], locked: ReadonlySet<string>): void {
+  let btn = document.getElementById("tui-lock-btn") as HTMLButtonElement | null;
+  if (!btn) {
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "tui-lock-btn";
+    btn.className = "act-btn tui-lock-btn";
+    btn.dataset.nav = "tui-lock";
+    btn.addEventListener("click", () => {
+      const u = lockUi(deps!.locked(), deps!.invSlots()[deps!.selected()]);
+      if (u.itemId !== null) deps!.onLock(u.itemId, !u.locked);
+    });
+    document.getElementById("inv-actions")?.append(btn);
   }
-  if (mark) mark.hidden = !on;
-  // `ui.ts` ghi lại `aria-label` mỗi lần vẽ túi; ở đây chỉ thêm / bỏ câu "tốt hơn" đúng một lần
-  const label = btn.getAttribute("aria-label") ?? "";
-  const base = label.endsWith(ARIA_SUFFIX) ? label.slice(0, -ARIA_SUFFIX.length) : label;
-  btn.setAttribute("aria-label", on ? `${base}${ARIA_SUFFIX}` : base);
+  const u = lockUi(locked, inv[deps!.selected()]);
+  btn.textContent = u.label;
+  btn.disabled = u.disabled;
+  btn.setAttribute("aria-label", u.aria);
+  btn.setAttribute("aria-pressed", String(u.locked));
+  for (const id of ["inv-btn-drop1", "inv-btn-dropall"]) {
+    const drop = document.getElementById(id) as HTMLButtonElement | null;
+    if (!drop) continue;
+    drop.disabled = u.locked;
+    if (u.locked) drop.title = u.dropNote;
+    else drop.removeAttribute("title");
+  }
 }
 
 /** Gắn dấu ▲, bộ lọc và thứ tự xem lên lưới túi hiện tại. Gọi sau mỗi lần `ui.ts` vẽ lại túi và mỗi lần đổi bộ lọc / cách sắp xếp. */
@@ -123,17 +161,20 @@ export function refresh(): void {
   const counts = filterCounts(inv, better);
   filter = effectiveFilter(filter, counts);
   const view = tuiView(inv, filter, sort, better);
+  const locked = deps.locked();
   const btns = slotButtons();
   btns.forEach((b, i) => {
     if (!b) return;
     b.hidden = !view.visible.has(i);
-    setBadge(b, better.has(i));
+    const slot = inv[i];
+    setMarks(b, better.has(i), !!slot && locked.has(slot.itemId));
   });
   // đổi thứ tự DOM CHỈ khi khác (mỗi lần gắn lại nút là mất focus bàn phím)
   const grid = $("inv-grid");
   const want = view.order.map((i) => btns[i]).filter((b): b is HTMLButtonElement => !!b);
   const have = [...grid.children];
   if (want.length === have.length && want.some((b, k) => b !== have[k])) grid.append(...want);
+  syncLockControls(inv, locked);
   // thanh công cụ
   const sortDef = TUI_SORTS.find((s) => s.id === sort)!;
   d.sortBtn.textContent = `⇅ ${sortDef.label}`;

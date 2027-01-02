@@ -78,3 +78,37 @@ html.menu-moi #inv-modal.tui-moi .tui-up {
   line-height: 1.3;
   pointer-events: none;
 }
+
+/* khoá món (#3880): biểu tượng khoá ở góc phải trên của ô (câu đọc "đã khoá" nằm ở nhãn của ô), nút Khoá / Mở khoá trong phần chi tiết */
+html.menu-moi #inv-modal.tui-moi .tui-lock {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  width: 18px;
+  height: 18px;
+  padding: 2px;
+  box-sizing: border-box;
+  border-radius: 4px;
+  background: rgba(20, 16, 8, 0.85);
+  color: var(--gold);
+  pointer-events: none;
+}
+html.menu-moi #inv-modal.tui-moi .tui-lock[hidden] {
+  display: none;
+}
+html.menu-moi #inv-modal.tui-moi .tui-lock svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+html.menu-moi #inv-modal.tui-moi .tui-lock-btn {
+  min-height: 48px;
+}
+html.menu-moi #inv-modal.tui-moi .tui-lock-btn[aria-pressed="true"] {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+html.menu-moi #inv-modal.tui-moi #inv-actions .act-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
