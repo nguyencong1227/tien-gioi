@@ -179,6 +179,29 @@ async function main() {
     await until("Boolean(window.__scene.monsters.get('trum'))", "trùm hiện");
     check((await depthAt("trum")) > tree.y, "trùm sau cây: luôn nằm trên cây, không cần vùng báo");
 
+    // #3919: đánh cận chiến sau cây. Người đứng trước quái (y lớn hơn) mà cũng sau cây: quái được nâng thì người phải vẫn vẽ trên quái
+    const canChien = JSON.parse(
+      await evalJs(`(() => { const sc = window.__scene, M = sc.state.monsters, now = sc.time.now, me = sc.players.get(sc.sid).root;
+        const cu = [sc.predX, sc.predY];
+        M.clear(); sc.update(now, 16);
+        M.set("cc", { kind: "lang", x: ${tree.x}, y: ${tree.y - 24}, hp: 30, maxHp: 40, angle: 0 });
+        const do_ = (dx, dy, nham) => { sc.setLockedTarget(nham ? "cc" : null);
+          const p = sc.state.players.get(sc.sid); sc.predX = p.x = p.px = ${tree.x} + dx; sc.predY = p.y = p.py = ${tree.y - 24} + dy;
+          sc.snapMe = true; sc.update(now, 16); const q = sc.monsters.get("cc").root; return { nguoi: me.depth, y: me.y, quai: q.depth, quaiY: q.y }; };
+        const r = { truoc: do_(6, 12, true), sau: do_(6, -12, true), xa: do_(200, 12, true), tha: do_(6, 12, false) };
+        sc.setLockedTarget(null); M.clear(); sc.predX = cu[0]; sc.predY = cu[1]; sc.snapMe = true; sc.update(now, 16);
+        return JSON.stringify(r); })()`),
+    );
+    check(
+      canChien.truoc.quai > tree.y && canChien.truoc.nguoi > canChien.truoc.quai,
+      `đánh sau cây: người đứng trước quái vẫn vẽ trên quái (${JSON.stringify(canChien.truoc)})`,
+    );
+    check(canChien.sau.nguoi < canChien.sau.quai, "người đứng sau quái: vẽ dưới quái");
+    check(
+      canChien.xa.nguoi === canChien.xa.y && canChien.tha.nguoi === canChien.tha.y,
+      "không chồng quái hoặc nhả nhắm: người xếp theo y",
+    );
+
     // #3919: quái cùng màu nền có viền tối bám đúng khung hình; một lượt `evaluate`, vòng `sc.update` thật
     const vien = JSON.parse(
       await evalJs(`(() => { const sc = window.__scene, M = sc.state.monsters, now = sc.time.now;
