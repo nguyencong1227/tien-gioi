@@ -127,8 +127,11 @@ export const MAU_HE = {
 };
 const sang = (r, g, b) => r * 0.299 + g * 0.587 + b * 0.114;
 const sangHex = (m) => sang((m >> 16) & 255, (m >> 8) & 255, m & 255);
-/** Độ sáng nền ô: 28 % màu hệ trên nền #15120e. */
-const nenHe = (he) => 0.28 * sangHex(MAU_HE[he] ?? MAU_HE.none) + 0.72 * sangHex(0x15120e);
+/** Phần màu hệ trong nền ô, như `phanNenHe` của `client/src/skill-icon.ts` (test canh). */
+export const phanNenHe = (he) => (he === "tho" ? 0.1 : 0.28);
+/** Độ sáng nền ô: màu hệ phủ trên nền #15120e. */
+const nenHe = (he) =>
+  phanNenHe(he) * sangHex(MAU_HE[he] ?? MAU_HE.none) + (1 - phanNenHe(he)) * sangHex(0x15120e);
 /** Điểm lệch sáng với nền quá ngần này thì mắt tách được; dưới `RO_MIN` phần ô như vậy thì coi là chìm. */
 const LECH = 40;
 const RO_MIN = 0.065;

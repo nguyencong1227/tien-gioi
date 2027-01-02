@@ -205,7 +205,7 @@ try {
           js(`(() => {
           document.documentElement.dataset.tay = '${tay}';
           const feed = document.getElementById('gain-feed'); feed.replaceChildren();
-          window.__ui.onInv({ slots: [], cd: {}, gained: ['nanh_soi', 'xich_mang_kiem', 'phu_hoa_dan', 'thuong_hoi_linh_dan', 'kinh_bich_thuy_hoi_xuan'].map((itemId) => ({ itemId, qty: 1 })) });
+          window.__ui.onInv({ slots: [], cd: {}, gained: ['nanh_soi', 'xich_mang_kiem', 'phu_hoa_dan', 'thuong_hoi_huyet_dan', 'kinh_bich_thuy_hoi_xuan'].map((itemId) => ({ itemId, qty: 1 })) });
           const out = [...feed.children].map((e) => { e.style.animation = 'none'; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
           document.documentElement.dataset.tay = 'phai';
           return JSON.stringify(out);
@@ -227,6 +227,9 @@ try {
           feed.length >= 1 && feed.length <= 3 && hitFeed.length === 0 && offFeed.length === 0,
           `thông báo nhận đồ (${feed.length} dòng) không đè gì${bad(hitFeed.map((t) => t.id))}`,
         );
+        // `CAO_DONG_HEP` ở nhan-do-cho.ts tính tối đa hai hàng chữ
+        const cao = Math.max(...feed.map((f) => f.h));
+        check(cao <= 46, `dòng nhận đồ tối đa hai hàng chữ (cao ${Math.round(cao)} px)`);
         await shot(`${name}-nhan-do`);
       }
       if (HUD === "cung") check(m.brk !== "skills", `nút Đột phá nằm ở ${m.brk}`);
@@ -374,6 +377,15 @@ try {
         const gap = ['quest-tracker', 'party-panel'].filter((id) => $(id).classList.contains('collapsed'));
         const bam = () => gap.forEach((id) => $(id === 'quest-tracker' ? 'qt-toggle' : 'party-btn-toggle').click());
         await wait(); look('đội + nhiệm vụ thu gọn', ['party-panel', 'quest-tracker', 'hud']);
+        {
+          // khung chat vừa có tin (rộng nhất lúc thu gọn) không đè cột trái; ép trạng thái, không chờ hẹn giờ
+          const chat = $('chat'), nghi = chat.classList.contains('idle');
+          chat.classList.remove('idle');
+          const c = chat.getBoundingClientRect();
+          const de = ['hud', 'party-panel', 'quest-tracker'].filter((id) => { const r = boxOf($(id)); return Math.min(c.right, r.right) - Math.max(c.left, r.left) > -4 && Math.min(c.bottom, r.bottom) - Math.max(c.top, r.top) > -4; });
+          out.push({ ten: 'chat vừa có tin', hop: [[c.left, c.top, c.width, c.height].map(Math.round).join()], loi: de.map((id) => 'đè ' + id) });
+          chat.classList.toggle('idle', nghi);
+        }
         bam(); await wait(); look('đội + nhiệm vụ mở', ['party-panel', 'quest-tracker', 'hud']);
         bam();
         ui.onDungeonState({ phase: 'running', deadlineInMs: 300000, mobsLeft: 7, boss: { hp: 800, maxHp: 1000 }, members: [1, 2, 3, 4].map((i) => ({ name: 'Dao Huu So ' + i, hp: 50, maxHp: 100, alive: true })) });
@@ -514,7 +526,7 @@ try {
             await waitUntilTrue(() => js("Boolean(document.getElementById('giu-o'))"), 5000, 40);
             box = JSON.parse(
               await js(
-                `(() => { const g = document.getElementById('giu-o'); if (!g) return 'null'; const r = g.getBoundingClientRect(); return JSON.stringify({ r: [r.left, r.top, r.right, r.bottom], o: [...g.children].map((e) => { const c = e.getBoundingClientRect(); return [c.x + c.width / 2, c.y + c.height / 2, e.textContent, e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight || e.querySelector('small').scrollWidth > e.querySelector('small').clientWidth]; }) }); })()`,
+                `(() => { const g = document.getElementById('giu-o'); if (!g) return 'null'; const r = g.getBoundingClientRect(); return JSON.stringify({ r: [r.left, r.top, r.right, r.bottom], o: [...g.children].map((e) => { const c = e.getBoundingClientRect(); return [c.x + c.width / 2, c.y + c.height / 2, e.textContent, e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight || e.querySelector('small').scrollWidth > e.querySelector('small').clientWidth || e.querySelector('small').scrollHeight > e.querySelector('small').clientHeight + 3]; }) }); })()`,
               ),
             );
             if (SHOTS) await shot(`${name}-giu-${id}`);
@@ -531,11 +543,12 @@ try {
           return { box, gui };
         };
         const inView = (b) => b && b.r[0] >= 0 && b.r[1] >= 0 && b.r[2] <= w && b.r[3] <= h;
-        // sổ thêm bảy chiêu chưa gắn, một chiêu vừa dùng: bảng đủ sáu ô, chiêu vừa dùng đứng đầu
+        // ngưỡng 3 px: tên ba dòng đủ chỗ vẫn dư 2 px (làm tròn + đệm của phông), thiếu chỗ thì dư 13 px
+        // sổ thêm tám chiêu chưa gắn, hai chiêu vừa dùng (một chiêu tên ba dòng): bảng đủ sáu ô, chiêu vừa dùng đứng đầu
         await js(`(() => {
           const sc = window.__scene, slots = [2, 3, 4, 5].map((n) => sc.skills.skillAt(n));
-          const them = ['bang_tien_vu', 'bon_thach_quyen', 'han_quang_tien', 'cuong_phong_vu', 'han_phach_chu', 'bang_hoa_loan', 'chu_canh_dao_hong'];
-          localStorage.setItem('tg_chieu_gan_day', JSON.stringify(['han_quang_tien']));
+          const them = ['liet_dia_nhat_quyen', 'bang_tien_vu', 'bon_thach_quyen', 'han_quang_tien', 'cuong_phong_vu', 'han_phach_chu', 'bang_hoa_loan', 'chu_canh_dao_hong'];
+          localStorage.setItem('tg_chieu_gan_day', JSON.stringify(['han_quang_tien', 'liet_dia_nhat_quyen']));
           // giữ cả chiêu đã học: bỏ bớt rồi trả lại thì sổ sau bị coi là vừa học, hộp hỏi gắn ô bật lên
           const cu = sc.skills.learnedList().map((x) => x.def.id);
           sc.onSkills({ learned: Object.fromEntries([...cu, ...slots, ...them].map((id) => [id, 1])), slots, cd: [0, 0, 0, 0], cdMax: [0, 0, 0, 0] });

@@ -5,13 +5,12 @@ import { describe, expect, it } from "vitest";
 import { LEARNABLE_SKILLS } from "@tien-gioi/shared";
 import TO from "./bieu-tuong-chieu.json";
 import { ELEMENT_COLOR } from "./skill-bar";
-import { GRADE_GOLD, STYLE_PATH, skillIconSvg } from "./skill-icon";
+import { GRADE_GOLD, STYLE_PATH, phanNenHe, skillIconSvg } from "./skill-icon";
 
 const nap = (duong: string) => import(/* @vite-ignore */ new URL(duong, import.meta.url).href);
 const tep = (duong: string) => new URL(duong, import.meta.url);
-const { dung, veO, vienSang, khungDucNhat, phanRo, MAU_HE, O } = await nap(
-  "../scripts/dung-bieu-tuong-chieu.mjs",
-);
+const script = await nap("../scripts/dung-bieu-tuong-chieu.mjs");
+const { dung, veO, vienSang, khungDucNhat, phanRo, MAU_HE, O } = script;
 const { Surface, decodePNG } = await nap("../scripts/avatar/surface.mjs");
 const sheets = JSON.parse(readFileSync(tep("../public/assets/fx-hu/manifest.json"), "utf8")).sheets;
 
@@ -73,6 +72,15 @@ describe("kịch bản dựng tờ", () => {
       Object.entries(MAU_HE as Record<string, number>).map(([k, v]) => [k, `#${v.toString(16)}`]),
     );
     expect(hex).toEqual(ELEMENT_COLOR);
+  });
+
+  it("nền ô của kịch bản khớp `skillIconSvg`; hệ Thổ tối hơn vì hình cũng nâu (#3919)", () => {
+    for (const he of Object.keys(ELEMENT_COLOR)) {
+      expect(script.phanNenHe(he), he).toBe(phanNenHe(he));
+      const s = skillIconSvg({ id: TO.id[0], shape: "nova", element: he });
+      expect(s, he).toContain(`fill-opacity="${phanNenHe(he)}" /><svg`);
+    }
+    expect(phanNenHe("tho")).toBeLessThan(phanNenHe("moc") / 2);
   });
 
   it("không ô nào chìm vào nền màu hệ (sáu ô J đo ở #3891 từng dưới 5,5 %)", () => {

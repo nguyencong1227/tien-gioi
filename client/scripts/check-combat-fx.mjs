@@ -410,7 +410,7 @@ try {
     );
     await settle();
 
-    // 1b) Dồn đòn lên CÙNG mục tiêu: các chữ bay xếp hàng lệch lên, không đè lên nhau
+    // 1b) Dồn đòn lên CÙNG mục tiêu: chữ mới đẩy chữ cũ lên một hàng, không đè lên nhau (#3961). `fx.update` đặt vị trí thật ngay trong lượt này
     await settle();
     const ys = await J(`(() => {
       const sc = window.__scene;
@@ -420,6 +420,7 @@ try {
       sc.onHitFx({ ...base, amount: 22, crit: true });
       sc.onHitFx({ ...base, amount: 33 });
       sc.onHitFx({ ...base, amount: 44, crit: true });
+      sc.fx.update(sc.time.now);
       return sc.children.list.filter((c) => c.type === "BitmapText" && c.visible).map((c) => ({ t: c.text, y: Math.round(c.y) }));
     })()`);
     const sortedY = ys.map((f) => f.y).sort((a, b) => a - b);
@@ -436,16 +437,30 @@ try {
     const ys2 = await J(`(() => {
       const sc = window.__scene;
       sc.lastAttack = null;
-      const at = (id, amount) => {
-        const before = new Set(sc.children.list.filter((c) => c.type === "BitmapText" && c.visible));
-        sc.onHitFx({ target: id, x: sc.predX + 30, y: sc.predY, amount });
-        return sc.children.list.filter((c) => c.type === "BitmapText" && c.visible && !before.has(c)).map((c) => Math.round(c.y))[0];
-      };
-      return { a1: at("quai-a", 1), a2: at("quai-a", 2), b1: at("quai-b", 3) };
+      const at = { x: sc.predX + 30, y: sc.predY };
+      sc.onHitFx({ ...at, target: "quai-a", amount: 1 });
+      sc.onHitFx({ ...at, target: "quai-a", amount: 2 });
+      sc.onHitFx({ ...at, target: "quai-b", amount: 3 });
+      sc.fx.update(sc.time.now);
+      const y = (t) => Math.round(sc.children.list.find((c) => c.type === "BitmapText" && c.visible && c.text === t).y);
+      return { a1: y("1"), a2: y("2"), b1: y("3") };
     })()`);
     check(
-      ys2.a2 < ys2.a1 && ys2.b1 === ys2.a1,
-      `[${vp.name}] mục tiêu khác ở hàng 0: A ${ys2.a1} -> ${ys2.a2} (lên một hàng), B ${ys2.b1} (= hàng 0 của A)`,
+      ys2.a1 <= ys2.a2 - 10 && ys2.b1 === ys2.a2,
+      `[${vp.name}] chữ mới đẩy chữ cũ cùng mục tiêu: A ${ys2.a1} nằm trên ${ys2.a2}; mục tiêu khác không bị đẩy: B ${ys2.b1}`,
+    );
+
+    // Số mất máu của mình bắt đầu DƯỚI chân (trên đầu là tên): máy chủ gửi y cao hơn chân 20 px
+    await settle();
+    const chan = await J(`(() => {
+      const sc = window.__scene;
+      sc.onHitFx({ target: sc.sid, x: sc.predX, y: sc.predY - 20, amount: 7, toPlayer: true });
+      sc.fx.update(sc.time.now);
+      return Math.round(sc.children.list.find((c) => c.type === "BitmapText" && c.visible && c.text === "7").y - sc.predY);
+    })()`);
+    check(
+      chan >= 36,
+      `[${vp.name}] số mất máu của mình bắt đầu dưới chân ${chan} px (>= 36 = quãng bay)`,
     );
 
     // 1c) Vòng cảnh thật (bài học (6) AGENTS.md): phát đòn rồi chờ chữ bay tự tắt qua dòng nối
