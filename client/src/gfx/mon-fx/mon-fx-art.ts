@@ -101,8 +101,14 @@ export const MELEE_ART: MeleeArt = { w: 60, h: 60, ax: 6, ay: 30, count: 5, ms: 
 /** Hệ có đạn chung, theo thứ tự tờ `dq-01` .. `dq-08`. */
 const BOLT_ELEMENTS = ["kim", "moc", "thuy", "hoa", "tho", "phong", "bang", "am"];
 
-/** Loài bắn xa CHƯA có hình riêng ở `BOLT_OWN` -> hệ đạn của nó (hiện không còn loài nào; quái mới chưa vẽ đạn thì thêm vào đây). Ghi tay vì gói client không có `behavior` / `boltElement` (`build/strip-server-fields.ts`); test đối chiếu với luật bắn của máy chủ. */
-export const BOLT_KINDS: ReadonlyMap<string, string> = new Map();
+/** Loài bắn xa CHƯA có hình riêng ở `BOLT_OWN` -> hệ đạn của nó (quái mới chưa vẽ đạn riêng thì thêm vào đây, nối hình là việc của I/M/N). Ghi tay vì gói client không có `behavior` / `boltElement` (`build/strip-server-fields.ts`); test đối chiếu với luật bắn của máy chủ. */
+// Năm quái thường Mê Hạt Hoang (#3746 lát A): đạn độc tím chung hệ `am` (boltElement "am"), hình riêng DQ-11..13 chưa vẽ -> tạm theo hệ `am` (như Độc Tước/Độc Thiềm). Sa Giác Xà là charger, KHÔNG bắn đạn -> KHÔNG vào đây.
+export const BOLT_KINDS: ReadonlyMap<string, string> = new Map<string, string>([
+  ["doc_giac_trung", "am"],
+  ["quy_dien_chu", "am"],
+  ["xuong_rong_tinh", "am"],
+  ["hu_cot_thuu", "am"],
+]);
 
 export interface MeleeSheet {
   /** Mỗi hệ một hàng khung trong tệp, theo thứ tự này; rỗng = một hàng dùng cho mọi hệ. */
