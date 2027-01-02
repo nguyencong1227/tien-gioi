@@ -148,29 +148,97 @@ describe("lớp ngoài biên", () => {
     const { thay } = dung([cay(2, 8), cay(5, 8, 96, false), cay(20, 15)], khung(-300, 0));
     expect(thay()).toHaveLength(1);
     const t = thay()[0];
-    expect([t.x, t.y]).toEqual([-1.5 * TILE, (sang(8, H) + 1) * TILE]);
+    // cột 2 của mảng BAND cột sát mép, dời nguyên ra ngoài
+    expect([t.x, t.y]).toEqual([(1.5 - BAND) * TILE, (sang(8, H) + 1) * TILE]);
     expect(t.y).not.toBe(9 * TILE);
-    expect(t.tint).toBe(outTint(1.5 * TILE));
+    expect(t.tint).toBe(outTint((BAND - 1.5) * TILE));
     expect(t.tint).not.toBe(0xffffff);
     expect(t.depth).toBeLessThan(-6);
   });
 
   it("vật rộng hai ô sát mép: hiện ngoài biên, không đè lên vạch biên", () => {
     const rong = (x: number) => ({ ...cay(0, 8), x: x * TILE });
-    const dong = dung([rong(W - 1)], khung(W * TILE - 500, 0)).thay();
-    expect(dong.map((t) => t.x)).toEqual([(W + 1) * TILE]);
-    const tay = dung([rong(1)], khung(-300, 0)).thay();
-    expect(tay.map((t) => t.x)).toEqual([-TILE]);
+    const dong = dung(
+      [rong(W - 1 - BAND), rong(W - BAND), rong(W - 1)],
+      khung(W * TILE - 500, 0),
+    ).thay();
+    expect(dong.map((t) => t.x / TILE).sort((a, b) => a - b)).toEqual([W + 1, W + BAND]);
+    const tay = dung([rong(1), rong(BAND), rong(BAND + 1)], khung(-300, 0)).thay();
+    expect(tay.map((t) => t.x / TILE).sort((a, b) => a - b)).toEqual([-BAND, -1]);
   });
 
-  it("ô mượn: cùng khoảng cách tới mép, lệch dọc mép, không lấy vành đá, mỗi hàng đúng một lần", () => {
-    const tay = Array.from({ length: H - 2 }, (_, i) =>
-      muonO({ x: -3, y: i + 1, mx: 3, my: i + 1, flip: true }, W, H),
+  it("ô mượn: dời nguyên mảng sát mép, lệch dọc mép, không lấy vành đá, mỗi hàng đúng một lần", () => {
+    const tay = Array.from({ length: H - 2 }, (_, i) => muonO({ x: -3, y: i + 1 }, W, H));
+    expect(tay.every((m, i) => m.x === BAND - 2 && m.y !== i + 1 && m.y > 0 && m.y < H - 1)).toBe(
+      true,
     );
-    expect(tay.every((m, i) => m.x === 3 && m.y !== i + 1 && m.y > 0 && m.y < H - 1)).toBe(true);
     expect(new Set(tay.map((m) => m.y)).size).toBe(H - 2);
-    const bac = muonO({ x: 5, y: -2, mx: 5, my: 2, flip: false }, W, H);
-    expect(bac).toEqual({ x: 5 + LECH, y: 2 });
+    expect(muonO({ x: 5, y: -2 }, W, H)).toEqual({ x: 5 + LECH, y: BAND - 1 });
+    for (let i = 0; i < BAND; i++) {
+      expect(muonO({ x: W + i, y: 5 }, W, H).x).toBe(W - 1 - BAND + i);
+      expect(muonO({ x: 5, y: H + i }, W, H).y).toBe(H - 1 - BAND + i);
+    }
+  });
+
+  /** Lớp đá giả: mỗi tảng `[x, y, rộng, cao, lật?]` mang các số ô liền nhau, hàng trước. */
+  const lopDa = (...tang: [number, number, number, number, boolean?][]) => {
+    const o = new Map<string, any>();
+    const tiles = new Uint8Array(W * H).fill(T.Grass);
+    tang.forEach(([x, y, r, c, flipX = false], n) => {
+      for (let k = 0; k < r * c; k++) {
+        const cx = x + (flipX ? r - 1 - (k % r) : k % r);
+        const cy = y + Math.floor(k / r);
+        tiles[cy * W + cx] = T.Rock;
+        o.set(`${cx},${cy}`, {
+          index: n * 100 + k,
+          flipX,
+          tileset: { image: { key: "da", has: () => true }, tileWidth: 16, tileHeight: 16 },
+        });
+      }
+    });
+    return { tiles, decor: { getTileAt: (x: number, y: number) => o.get(`${x},${y}`) } as any };
+  };
+  const veDa = (v: any, ...tang: Parameters<typeof lopDa>) => {
+    const { tiles, decor } = lopDa(...tang);
+    const { scene, made } = gia();
+    new NgoaiBien(scene, { ...map, tiles }, 0xffffff).step(v, { trees: [], decor }, "");
+    return made
+      .filter((o) => o.key === "da" && o.visible)
+      .map((o) => [o.frame, o.x / TILE, o.y / TILE]);
+  };
+  const [tayV, bacV] = [khung(-300, 0), khung(0, -300)];
+
+  it("đá nhiều ô ra ngoài biên đủ mảnh, đúng thứ tự, kể cả tảng lật", () => {
+    const y = sang(8, H);
+    expect(veDa(tayV, [4, 8, 2, 2])).toEqual([
+      ["o0", 3 - BAND, y],
+      ["o1", 4 - BAND, y],
+      ["o2", 3 - BAND, y + 1],
+      ["o3", 4 - BAND, y + 1],
+    ]);
+    expect(veDa(tayV, [4, 8, 2, 1, true]).map((o) => o[0])).toEqual(["o1", "o0"]);
+    // mép bắc: nửa trên vẫn ở trên
+    const bac = veDa(bacV, [LECH + 3, 4, 1, 2]);
+    expect(bac).toEqual([
+      ["o0", 3, 3 - BAND],
+      ["o1", 3, 4 - BAND],
+    ]);
+  });
+
+  it("tảng bị vạch biên hay vành đá cắt thì bỏ cả tảng, không để nửa tảng cạnh thẳng (#3935)", () => {
+    for (const lat of [false, true]) {
+      expect(veDa(tayV, [BAND, 8, 2, 2, lat])).toEqual([]);
+      expect(veDa(tayV, [0, 8, 2, 2, lat])).toEqual([]);
+    }
+    expect(veDa(bacV, [LECH + 3, BAND - 1, 2, 3])).toEqual([]);
+    // chỉ góc chéo chạm nước ngoài biên: vẫn bỏ cả bốn mảnh
+    const { tiles, decor } = lopDa([4, 8, 2, 2]);
+    tiles[(sang(8, H) + 1) * W + (BAND - 4)] = T.Water;
+    const { scene, made } = gia();
+    new NgoaiBien(scene, { ...map, tiles }, 0xffffff).step(tayV, { trees: [], decor }, "");
+    expect(made.filter((o) => o.key === "da")).toEqual([]);
+    // hai hòn một ô đứng sát nhau không phải một tảng
+    expect(veDa(tayV, [BAND, 8, 1, 1], [BAND + 1, 8, 1, 1])).toHaveLength(1);
   });
 
   it("chỗ nền soi sang là nước, đường, cát, sân thì không mọc cây; cổ thụ không lặp ra ngoài", () => {
@@ -237,8 +305,9 @@ describe("lớp ngoài biên", () => {
       dung([cay(10, H - 3, 40)], v)
         .thay()
         .map((t) => t.y),
-    ).toEqual([(H + 2) * TILE]);
-    expect(dung([cay(10, H - 3, 200)], v).thay()).toHaveLength(0);
+    ).toEqual([(H + BAND - 1) * TILE]);
+    expect(dung([cay(10, H - 1 - BAND, 40)], v).thay()).toHaveLength(1);
+    expect(dung([cay(10, H - 1 - BAND, 200)], v).thay()).toHaveLength(0);
   });
 
   it("vào giữa bản đồ thì ẩn hết; quay lại dùng lại hình cũ; huỷ thì sạch", () => {

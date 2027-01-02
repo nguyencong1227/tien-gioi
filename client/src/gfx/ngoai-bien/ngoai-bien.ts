@@ -23,6 +23,12 @@ const PEEK = 20;
 export const LECH = 17;
 /** Vật rộng hơn chừng này px (cổ thụ, tảng lớn) chỉ có một, không lặp ra ngoài biên. */
 const LON = 3 * TILE;
+const KE = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+] as const;
 const KEY = "ngoai-bien-suong";
 const G = 64;
 /** Bề ngang tờ sương: góc, hai cột đệm, dải cạnh tám cột. */
@@ -55,11 +61,13 @@ export interface OutCell {
   flip: boolean;
 }
 
-/** Ô trong bản đồ cho mượn cây, đá, cỏ: cùng độ sâu tính từ mép như ô soi gương nhưng lệch `LECH` ô DỌC mép; quá đầu kia thì vòng lại, chừa vành đá. */
-export function muonO(o: OutCell, w: number, h: number): { x: number; y: number } {
-  const vong = (i: number, n: number) => (n > 2 ? ((i - 1 + LECH) % (n - 2)) + 1 : i);
+/** Ô trong bản đồ cho mượn cây, đá, cỏ: DỜI nguyên mảng sát mép ra ngoài (không lật, kẻo đá nhiều ô bị đảo mảnh) và lệch `LECH` ô dọc mép; quá đầu kia thì vòng lại, chừa vành đá. */
+export function muonO(o: { x: number; y: number }, w: number, h: number): { x: number; y: number } {
+  const doi = (i: number, n: number, d: number) =>
+    ((((i - 1 + d) % (n - 2)) + n - 2) % (n - 2)) + 1;
+  const sau = (i: number) => (i < 0 ? BAND + 1 : -BAND - 1);
   const ngang = o.x < 0 || o.x >= w;
-  return ngang ? { x: o.mx, y: vong(o.my, h) } : { x: vong(o.mx, w), y: o.my };
+  return { x: doi(o.x, w, ngang ? sau(o.x) : LECH), y: doi(o.y, h, ngang ? LECH : sau(o.y)) };
 }
 
 /** Chỗ cắm được cây, đá ngoài biên: nền soi sang là cỏ / rừng / đá, không phải nước, đường, cát, sân lát. */
@@ -186,7 +194,7 @@ export class NgoaiBien {
     for (let i = this.used; i < this.pool.length; i++) this.pool[i]!.setVisible(false);
   }
 
-  /** Cây theo ô chứa gốc, chỉ giữ cây trong dải soi được. */
+  /** Cây theo ô chứa gốc, chỉ giữ cây trong dải cho mượn. */
   private index(trees: readonly Img[]): void {
     this.trees = trees;
     this.byCell = new Map();
@@ -195,7 +203,7 @@ export class NgoaiBien {
       // vật rộng chẵn ô có tâm đúng ranh hai ô: nửa đông tính về ô bên tây, kẻo vật sát mép đông rơi vào ô mép và không được soi
       const x = t.x > this.map.worldW / 2 ? Math.ceil(t.x / TILE) - 1 : Math.floor(t.x / TILE);
       const y = Math.floor((t.y - 1) / TILE);
-      if (x >= BAND && y >= BAND && x < w - BAND && y < h - BAND) continue;
+      if (x > BAND && y > BAND && x < w - 1 - BAND && y < h - 1 - BAND) continue;
       const k = y * w + x;
       const l = this.byCell.get(k);
       if (l) l.push(t);
@@ -203,19 +211,47 @@ export class NgoaiBien {
     }
   }
 
+  /** Ô (x, y) ngoài biên cắm được cây, đá. */
+  private cam(x: number, y: number): boolean {
+    const { w, h } = this.map.def;
+    return camDuoc(this.map.tiles[mirror(y, h) * w + mirror(x, w)]);
+  }
+
+  /** Đá nhiều ô chỉ hiện khi MỌI mảnh cùng hiện ngoài biên, kẻo bị xén thẳng ở vạch biên, bờ nước. Mảnh của một tảng mang số ô liền nhau, hàng trước (`cells` của gói cảnh, rộng nhất hai ô). */
+  private du(o: OutCell, decor: OutSource["decor"]): boolean {
+    const { w, h } = this.map.def;
+    const xem = [{ x: o.x, y: o.y }];
+    for (const c of xem) {
+      const m = muonO(c, w, h);
+      const t = decor?.getTileAt?.(m.x, m.y);
+      if (!t) continue;
+      for (const [dx, dy] of KE) {
+        const k = decor!.getTileAt(m.x + dx, m.y + dy);
+        if (!k || k.flipX !== t.flipX || this.map.tiles[(m.y + dy) * w + m.x + dx] !== T.Rock)
+          continue;
+        const d = (k.index - t.index) * (dy || (t.flipX ? -dx : dx));
+        if (d !== 1 && !(dy && d === 2)) continue;
+        const [x, y] = [c.x + dx, c.y + dy];
+        const n = muonO({ x, y }, w, h);
+        const trong = x >= 0 && y >= 0 && x < w && y < h;
+        if (trong || n.x !== m.x + dx || n.y !== m.y + dy || !this.cam(x, y)) return false;
+        if (!xem.some((e) => e.x === x && e.y === y)) xem.push({ x, y });
+      }
+    }
+    return true;
+  }
+
   private fill(o: OutCell, src: OutSource): void {
     const { w, h } = this.map.def;
     const { worldW: W, worldH: H } = this.map;
     const xa = (x: number, y: number) => Math.hypot(Math.max(0, -x, x - W), Math.max(0, -y, y - H));
-    // ô soi từ vành đá chặn biên: bỏ, kẻo hàng đá chạy thẳng ra ngoài ở góc bản đồ
     const m = muonO(o, w, h);
-    const cam = camDuoc(this.map.tiles[o.my * w + o.mx]);
-    const ring = o.mx === 0 || o.my === 0 || o.mx === w - 1 || o.my === h - 1;
+    const cam = this.cam(o.x, o.y);
     for (const [layer, lift] of [
       [src.ground, 0],
       [src.decor, 1],
     ] as const) {
-      if (lift && (ring || !cam)) continue;
+      if (lift && (!cam || !this.du(o, src.decor))) continue;
       const t = lift ? layer?.getTileAt?.(m.x, m.y) : layer?.getTileAt?.(o.mx, o.my);
       const set = t?.tileset;
       if (!t || !set || t.index < 0) continue;
@@ -229,7 +265,7 @@ export class NgoaiBien {
       this.take(tex.key, frame, o.x * TILE, o.y * TILE)
         .setOrigin(0, 0)
         .setDisplaySize(TILE, TILE)
-        .setFlipX(t.flipX !== o.flip)
+        .setFlipX(lift ? t.flipX : t.flipX !== o.flip)
         .setTint(lift ? outTint(xa((o.x + 0.5) * TILE, (o.y + 0.5) * TILE)) : 0xffffff) // nền giữ nguyên màu: liền với nền trong bản đồ, chỉ tối dần theo sương
         .setDepth(OUT_DEPTH - 0.2 + lift * 0.1);
     }
