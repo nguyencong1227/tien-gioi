@@ -1081,6 +1081,29 @@ export const GLOSSARY: readonly GlossaryTerm[] = [
     wrong: ["Giao Thu Mo", "giao thu mo"],
     note: "Trùm chương Hàn Giao Lĩnh (HG-05), Luyện Hư, giao canh Mộ Rồng, hệ băng+thủy; tên do A chốt (mục 121, #3478).",
   },
+  // --- Mê Hạt Hoang (Sa Ổ Trạm, Đợt 5; #3871): ba NPC gốc do E đặt theo Từ điển, KHÔNG theo nguồn VKTT.
+  // Bước 1 chốt id + tên + ngoại hình (comment #3871); bước 2 nhập dữ liệu NPC + lời thoại ở npcs.ts. ---
+  {
+    id: "nhan-vat.cat-lao",
+    group: "nhan-vat",
+    canonical: "Cát Lão",
+    wrong: ["Cat Lao", "cat lao"],
+    note: "Lái buôn sa mạc ở Sa Ổ Trạm (Mê Hạt Hoang); râu bạc, gùi tre chuột cát, gậy chuông lạc đà (NPC gốc, #3871).",
+  },
+  {
+    id: "nhan-vat.cam-nhi",
+    group: "nhan-vat",
+    canonical: "Cam Nhi",
+    wrong: ["Cam Nhi"],
+    note: "Người giữ giếng / ốc đảo ở Sa Ổ Trạm (Mê Hạt Hoang); khăn voan san hô, rót nước xuống cát thì mầm mọc (NPC gốc, #3871).",
+  },
+  {
+    id: "nhan-vat.dao-lang",
+    group: "nhan-vat",
+    canonical: "Đào Lăng",
+    wrong: ["Dao Lang", "dao lang"],
+    note: "Kẻ đào mộ cải táng ở Sa Ổ Trạm (Mê Hạt Hoang); nam gầy bịt mặt, bản đồ da dê, xẻng (NPC gốc, #3871).",
+  },
 ];
 
 /** Là chữ (Unicode letter, kể cả tiếng Việt có dấu) — dùng kiểm ranh giới từ. */
