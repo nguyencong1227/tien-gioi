@@ -11,6 +11,7 @@
 ### Người chơi
 
 - **Đá tảng ở Liệt Hổ Hoang và Linh Viên Sơn thôi vuông như viên gạch (J, #3910):** nền đá có góc tròn và cạnh lởm chởm, để lộ đất cỏ quanh chân đá. Chỗ chặn đường không đổi.
+- **Bảng menu kiểu mới, bước 1: thanh thẻ dưới đáy (B, mục 151, #3879; CHỈ khi thêm `?menu=moi`, mặc định TẮT nên người chơi chưa thấy):** Đạo thể, Công pháp, Túi đồ, Nhiệm vụ có chung một thanh ở đáy (Đạo thể, Công pháp, Túi đồ, Nhiệm vụ, Đóng); chạm một lần là đổi bảng, bảng cũ đóng và bảng mới mở ngay không trượt lại, mũi tên Trái / Phải đi giữa các thẻ; lần mở sau nhớ chỗ cuộn. Nút cao 52 px, có nhãn chữ; điện thoại thay nút Đóng nổi và dấu ✕ đầu bảng bằng nút Đóng của thanh. Mã và CSS nạp lười cùng chunk bảng, cờ tắt thì không tải gì.
 - **Mỗi chiêu một biểu tượng riêng (N, mục 150.3, #3875):** ô chiêu và bảng Công pháp hiện đúng hình của chiêu trên nền màu hệ, đủ 134 chiêu; bốn kiểu khung phẩm giữ nguyên, chỉ áp sát mép hơn. Chiêu có hình tối hoặc gần màu nền được thêm viền sáng.
 - **Hình riêng cho sáu chiêu Băng và Phong chưa có hình (I, mục 150.3, #3848; chờ duyệt, CHƯA vào game):** Hàn Thi Tỏa Mạch, Băng Tiễn Vũ, Hàn Tiêm Phục, Phong Lâm Phục, Cuồng Phong Vũ, Phong Huyền Hào. Mỗi chiêu một hình theo đúng mô tả, thẻ HU-129 đến HU-134 ở trang duyệt.
 - **Hình Dẫn đường (J, #3896, mục 152; thẻ UI-20, chờ duyệt, CHƯA nối vào game):** mũi tên vàng lõi son quanh người kèm biển số khoảng cách, dấu dưới chân đích, ghim trên bản đồ nhỏ và lớn; đích còn phải qua cổng có dáng riêng (mũi tên kép, khung thoi, hình cổng).
