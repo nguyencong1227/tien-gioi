@@ -41,7 +41,7 @@ export const KHU: readonly (readonly [ten: string, tam: Diem, rx: number, ry: nu
 ]; // prettier-ignore
 /** Điểm dịch chuyển; `id` là `WaypointDef.id`: lưu trong nhân vật, đã vào game thì KHÔNG đổi. */
 export const DICH_CHUYEN: readonly (readonly [ten: string, cho: Diem, id: string])[] = [
-  ["Lạc Hà Trấn", [47.5, 57.5], "lac_ha_tran"],
+  ["Lạc Hà Trấn", [47.5, 53.5], "lac_ha_tran"],
   ["Vườn Đào", [108.5, 27.5], "lac_ha_vuon_dao"],
   ["Bến Hồ Sen", [108.5, 58.5], "lac_ha_ben_ho_sen"],
   ["Chân Đồi Đá", [117.5, 108.5], "lac_ha_chan_doi_da"],

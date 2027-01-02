@@ -21,11 +21,13 @@
 - **Hình riêng cho sáu chiêu Băng và Phong chưa có hình (I, mục 150.3, #3848; chờ duyệt, CHƯA vào game):** Hàn Thi Tỏa Mạch, Băng Tiễn Vũ, Hàn Tiêm Phục, Phong Lâm Phục, Cuồng Phong Vũ, Phong Huyền Hào. Mỗi chiêu một hình theo đúng mô tả, thẻ HU-129 đến HU-134 ở trang duyệt.
 - **Hình Dẫn đường (J, #3896, mục 152; thẻ UI-20, chờ duyệt, CHƯA nối vào game):** mũi tên vàng lõi son quanh người kèm biển số khoảng cách, dấu dưới chân đích, ghim trên bản đồ nhỏ và lớn; đích còn phải qua cổng có dáng riêng (mũi tên kép, khung thoi, hình cổng).
 - **Cây không còn đè lên cổng dịch chuyển (J, #3910):** ở Hắc Phong, Âm Sương, Hàn Vân, Triều Khư và U Hồn Điện, cây và đá quanh cổng nay nằm sau cổng nên xoáy luôn lộ trọn; va chạm giữ nguyên.
+- **Trụ dịch chuyển không còn khuất sau cổng (J, #3910):** dời trụ ở Lạc Hà Trấn, Vọng Sương Trạm, Trại Giao tộc và Hẻm Băng Vọng ra chỗ thoáng gần đó. Điểm đã mở vẫn giữ.
 - **Hình nền Mê Hạt Hoang (J, N, #3746; bản đồ CHƯA mở cổng nên người chơi chưa vào được):** bộ ô đất cát son, cây cỏ và đá riêng của vùng, bảng màu, nắng gắt và cát bay thưa.
 - **Bản vẽ ba người ở Sa Ổ Trạm, Mê Hạt Hoang (N, #3871; chờ duyệt, CHƯA vào game):** lái buôn sa mạc lắc chuông lạc đà, cô gái giữ giếng rót nước cho cát nảy mầm, kẻ đào mộ xúc cát tìm cổ vật; thẻ NPC-77..79.
 - **Đồ cảnh Mê Hạt Hoang (J, N, #3746; bản đồ CHƯA mở cổng nên người chơi chưa vào được):** bốn lều buôn và giếng ở Sa Ổ Trạm, thành vùi cát, rừng trụ và vòm đá, ổ Hạt tím có vũng độc, xương lạc đà và xe hỏng dọc đường buôn, gò tổ ong; ô chặn khớp đúng chân hình.
 - **Ốc đảo Mê Hạt Hoang (J, #3746; bản đồ CHƯA mở cổng):** xương rồng và gai khô không mọc sát mép nước nữa, chỗ đó chỉ còn chà là và liễu hồng. Bộ rải cảnh quan có thêm giá trị `xa_nuoc` cho cột Mọc ở; các bản đồ khác không đổi.
 - **Vũng nước nhỏ nhìn ra là nước (J, #3910):** vũng chỉ một, hai ô trước đây hiện thành đốm mờ dù vẫn chặn đường; nay vẽ gần đúng cỡ ô bị chặn.
+- **Đá tảng ở Liệt Hổ Hoang và Linh Viên Sơn thôi vuông như viên gạch (J, #3910):** nền đá có góc tròn và cạnh lởm chởm, để lộ đất cỏ quanh chân đá. Chỗ chặn đường không đổi.
 - **Bản vẽ riêng cho ba sứ giả tông môn (N, #3853; chờ duyệt, CHƯA vào game):** Huệ Nghiêm, Tô Kiếm Thanh, Yến Bắc Quy thôi dùng chung hình với người khác; mỗi người đứng thở và một động tác riêng (dộng thiền trượng, rạch mây, phẩy quạt thả hạc lửa); thẻ NPC-74..76.
 - **Hình đòn của quái tốn ít bộ nhớ hơn (M, #3834):** cắt phần trống quanh hình đòn gần, hàm sói táp và đạn của Thanh Lân Xà, Huyễn Hồ. Hình không đổi, trừ một lỗi cũ được sửa: đòn gần đánh sang trái nay là ảnh gương đúng của bên phải, không còn lệch dọc (rõ nhất ở bọ cạp).
 - **Bản đồ lớn nhẹ máy hơn (C, #3820):** ô trống của lớp hình không còn chiếm bộ nhớ và không vào danh sách vẽ mỗi khung; rõ nhất ở Lạc Hà mới. Hình không đổi.
@@ -62,6 +64,7 @@
 - **Đạn bay sang trái đúng đường bay (I, #3807):** đạn lông dao, sói hú và hoa tuyết bay sang trái từng bị lệch 2 px so với khi bay sang phải.
 - **Máy cấu hình thấp thấy đúng con vật ở năm bản đồ yêu tộc (I, #3720):** 41 loài từng mượn hình con khác ở mức đồ hoạ Thấp (Kim Cương Viên hiện thành hổ...) nay có hình riêng; mức Vừa và Cao không đổi.
 - **Vệt đòn không còn bị cắt thẳng ở mép (I, góp ý của M):** tia vuốt của Cửu Vĩ Thiên Hồ, mảnh đá của Đại Thánh Viên, hơi sương của Thanh Lân Xà; dáng con vật giữ nguyên.
+- **Vòng báo đòn ở cài đặt đồ hoạ Thấp rõ hơn trên nền tuyết, đá trắng (I, #3919):** viền có thêm nét đỏ thẫm lót dưới; trước đây viền trắng gần như biến mất ở Thiên Môn Hạ và Hàn Vân.
 
 ### Máy chủ
 

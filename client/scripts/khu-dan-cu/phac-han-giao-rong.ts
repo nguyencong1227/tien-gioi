@@ -64,10 +64,10 @@ export const VUNG_QUAI: readonly (readonly [ten: string, tam: Diem, rx: number, 
 
 /** Điểm dịch chuyển trong bản đồ, mở khi đã tới (mục 131.5). `id` là `WaypointDef.id`: lưu trong nhân vật, đã vào game thì KHÔNG đổi. */
 export const DICH_CHUYEN: readonly (readonly [ten: string, cho: Diem, id: string])[] = [
-  ["Trại Giao tộc", doi([104.5, 97.5]), "han_giao_trai"],
+  ["Trại Giao tộc", doi([102.5, 95]), "han_giao_trai"],
   ["Bờ hồ tây", doi([-8.5, 57.5]), "han_giao_bo_ho_tay"],
   ["Cao nguyên Gọi Triều", doi([58.5, -2.5]), "han_giao_cao_nguyen"],
-  ["Hẻm Băng Vọng", doi([-7.5, -8.5]), "han_giao_hem_bang"],
+  ["Hẻm Băng Vọng", doi([-5.5, -2]), "han_giao_hem_bang"],
   ["Thuỷ Phủ Hoang Phế", doi([136.5, -12.5]), "han_giao_thuy_phu"],
   ["Rừng San Hô Cổ", doi([139.5, 39.5]), "han_giao_san_ho"],
 ];

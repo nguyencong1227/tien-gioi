@@ -116,7 +116,7 @@ export const AM_SUONG_RONG: BanPhac = {
     ["Xóm Chài Bỏ Hoang", [32.5, 136.5], 24, 18, "như phần cũ"],
   ],
   dichChuyen: [
-    ["Vọng Sương Trạm", [61.5, 102.5], "am_suong_tram"],
+    ["Vọng Sương Trạm", [61.5, 97], "am_suong_tram"],
     ["Ghềnh Sương", [150.5, 38.5], "am_suong_ghenh"],
     ["Rừng Đước", [144.5, 84.5], "am_suong_rung_duoc"],
     ["Lối vào Mộ Rồng", [160.5, 109.5], "am_suong_mo_rong"],
