@@ -111,6 +111,9 @@ export const AVATAR_V2_SEATS_PER_PAGE = 3;
 /** Người chưa có chỗ chỉ cướp được chỗ khi gần hơn người yếu nhất quá chừng này (px; `priority` của cảnh là -khoảng cách tới mình): 3 ô, chống đổi chỗ liên tục (45 -> 13 lần / phút ở mô phỏng). */
 export const AVATAR_SEAT_HYSTERESIS_PX = 96;
 
+/** Đứng / đi yên một động tác chừng này (ms) thì nạp trước tờ chiêu của mình (`AvatarSystem.warmCast`). */
+export const CAST_WARM_MS = 1000;
+
 export interface AvatarSystemOptions {
   scene: AvatarControllerScene;
   /** Bậc chất lượng LÚC DỰNG (số trang cố định từ đó; đổi bậc giữa chừng không dựng lại). */
@@ -183,6 +186,8 @@ export class AvatarSystem {
   /** Bảng kê v2 đang tải: chưa quyết gói cho ai (#3569). */
   private v2Loading = false;
   private readonly specs = new Map<string, AvatarLookSpec>();
+  /** Ngoại hình của CHÍNH MÌNH đã nạp trước tờ chiêu (`warmCast`). */
+  private warmed = "";
   private readonly swordPalettes = new Map<string, DyePalette>();
   /** Khoá bản 1 -> khoá v2 (có `V2_KEY_PREFIX`) hoặc `null` (không đủ tờ ở v2, ở lại bản 1). Chỉ ghi sau khi v2 sẵn sàng. */
   private readonly upgraded = new Map<string, string | null>();
@@ -369,8 +374,26 @@ export class AvatarSystem {
       return { step: avatarStep(shown, false, null), anim: null, state: null };
     }
     const anim = this.controller.bind(user, lookKey, want, dir, now, priority);
+    if (anim && priority === 0) this.warmCast(user, lookKey, have, now);
     // `keep` (cảnh giữ hoạt ảnh cũ) CHỈ khi controller còn giữ hàng đang hiện: đã thả (chờ quá hạn / đã unbind) thì hoạt ảnh cũ có thể đã bị gỡ khỏi trang, phải về bản dựng sẵn (#2134)
     return { step: avatarStep(shown && user.shown !== undefined, true, anim), anim, state: want };
+  }
+
+  /**
+   * Nạp trước tờ nhóm chiêu của CHÍNH MÌNH (ưu tiên 0), một lần mỗi ngoại hình, khi hình đã lên và giữ nguyên một động tác đủ `CAST_WARM_MS` (đã qua lúc vào cảnh): đợi tới lần niệm đầu
+   * mới nạp thì thân đứng yên trong khi hiệu ứng chiêu đã nổ (#4032). Chỉ tải tờ vào kho, không ghép hàng, không chiếm trang. Người khác vẫn nạp khi họ niệm.
+   */
+  private warmCast(
+    user: AvatarUser,
+    lookKey: string,
+    have: ReadonlySet<AvatarState>,
+    now: number,
+  ): void {
+    if (this.warmed === lookKey || !(now - (user.waitSince ?? now) >= CAST_WARM_MS)) return;
+    this.warmed = lookKey;
+    if (!have.has("cast_thrust")) return;
+    if (isV2Key(lookKey)) this.v2?.store.assets(stripV2Key(lookKey), "cast_thrust");
+    else this.store.assets(lookKey, "cast_thrust");
   }
 
   /**
