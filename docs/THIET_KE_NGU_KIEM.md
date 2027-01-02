@@ -203,17 +203,16 @@ Hình dùng phi chu của Vạn Kiếp (được phép, mục 147.2) nếu hợp
 
 | Trường hợp | Thấp (trần 48 MB) | Vừa (trần 80 MB) |
 | --- | --- | --- |
-| Đang có (chỉ tính một màu kiếm) | 37,3 | 68,6 |
-| 1 người, bạch hạc | 39,1 | 70,4 |
-| 10 người, mười màu kiếm, chưa có vật mới | 44,3 | 75,6 |
-| 10 người: bảy màu kiếm + ba vật, xếp khít | 45,2 | 76,6 |
-| Như trên, bậc Thấp nửa số khung, bỏ vệt | 43,4 | không áp dụng |
+| Trước #4045 (bộ kiểm chỉ đếm một màu kiếm) | 37,3 | 68,6 |
+| Từ #4045: đủ sáu màu kiếm, là mức cao nhất khi chưa có vật mới | 41,2 | 72,5 |
+| Sáu màu kiếm + ba vật mẫu, xếp khít | 44,4 | 75,8 |
+| Như trên, bậc Thấp nửa số khung, bỏ vệt | 42,6 | không áp dụng |
 
-**Đề xuất khi nối** (A quyết, chưa sửa mã):
+**Khi nối vật bay vào game:**
 
 1. Xếp khít tờ của vật, mỗi vật một tờ, chỉ tải khi có người ngự nó. Bậc Thấp lấy tờ nửa số khung, bỏ vệt: cánh hạc còn 4 khung nên phải xem lại hình trước khi chốt.
-2. Khi đủ 12 vật (10.2) phải có trần số vật giữ cùng lúc. Mười người mười vật nặng như hạc là khoảng 18 MB, vượt trần ở cả hai bậc.
-3. Trần sáu màu của phi kiếm (`MAX_COLORS` ở `fly-sword.ts`) chỉ bỏ màu không ai dùng, nên mười người mười màu vẫn giữ mười tờ; `check:budget` thì chỉ đếm một màu. Hôm nay còn vừa trần, nhưng nên cho bộ kiểm đếm đúng.
+2. **A đã chốt (#4045):** giữ tối đa **3 tờ vật** (ngoài phi kiếm) cùng lúc, vật của chính mình được ưu tiên; quá trần thì người đó vẽ bằng phi kiếm với dáng đứng ngự kiếm. Số 3 xét lại nếu số đo lúc nối cho phép. Ba vật nặng như hạc là khoảng 5,4 MB: Thấp 46,6, Vừa 77,9, vẫn trong trần.
+3. **Đã làm (#4045):** sáu màu phi kiếm (`MAX_COLORS`) là trần cứng. Hết chỗ thì người khác mượn một màu đang có, kiếm của mình luôn đúng màu, có chỗ trống thì người mượn lấy lại màu của họ. `check:budget` đếm đủ sáu màu.
 4. Thẻ duyệt chưa có đoạn lơ lửng của ba vật; số trên đã tính đoạn này.
 
 Chưa tính: mã client (tổng JS đang sát trần 624 KB), bảng chỗ đặt từng ô, và phần `anchors.json` cho hai dáng mới (phần ngự kiếm hiện chiếm khoảng 2,7 KB nén).
