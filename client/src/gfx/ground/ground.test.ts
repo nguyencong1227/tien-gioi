@@ -128,6 +128,33 @@ describe("GroundPainter", () => {
     expect(Math.min(...width)).toBeGreaterThan(TILE); // đường hai ô không bị thắt mất
   });
 
+  it("mép giữa đường, cát và đá lát cũng có răng như mép cỏ, không trơn như cắt (#3970)", () => {
+    const W = 16;
+    const H = 16;
+    /** Độ gãy của mép dọc giữa hai loại nền: trung bình |sai phân bậc hai| của số điểm ảnh loại `l` theo hàng (đường cong trơn ~ 0). */
+    const jagged = (l: number, r: number, mat: Mat) => {
+      const tiles = Array.from({ length: W * H }, (_, i) => (i % W < W / 2 ? l : r));
+      const S = W * TILE;
+      const m = make(tiles, W, H).materials(0, 0, S);
+      const edge = Array.from({ length: S }, (_, y) => {
+        let n = 0;
+        for (let x = 0; x < S; x++) if (m[y * S + x] === mat) n++;
+        return n;
+      });
+      let sum = 0;
+      for (let y = 1; y < S - 1; y++) sum += Math.abs(edge[y - 1]! - 2 * edge[y]! + edge[y + 1]!);
+      return sum / (S - 2);
+    };
+    const grass = jagged(T.Dirt, T.Grass, Mat.Dirt);
+    const got = {
+      "đường / cát": jagged(T.Dirt, T.Sand, Mat.Dirt),
+      "đường / đá lát": jagged(T.Dirt, T.Stone, Mat.Dirt),
+      "cát / đá lát": jagged(T.Sand, T.Stone, Mat.Sand),
+    };
+    for (const [k, v] of Object.entries(got))
+      expect(v, `${k} ${v.toFixed(2)}, mép cỏ ${grass.toFixed(2)}`).toBeGreaterThan(grass * 0.6);
+  });
+
   it("hình bám va chạm: giữa ô nước vẽ là nước, giữa ô cạn vẽ là cạn ở >= 97 % số ô sát bờ", () => {
     const S = 1024;
     const ox = 32 * 40;
