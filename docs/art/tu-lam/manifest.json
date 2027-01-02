@@ -17246,6 +17246,174 @@
         }
       ]
     },
+    "NPC-74": {
+      "doi_tuong": "Huệ Nghiêm — Sứ giả Kim Cương",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-74/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game (mượn của NPC khác)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-74/T.png",
+          "chu_thich": "hoà thượng 36x42: đầu trọc ba chấm giới, áo vàng nghệ khoác cà sa đỏ ô chỉ vàng, tràng hạt gỗ; tay trái dựng chưởng, tay phải chống thiền trượng đầu vòng vàng; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "NPC-74-DT": {
+      "doi_tuong": "Sứ giả Kim Cương Huệ Nghiêm: đứng thở + dộng thiền trượng",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-74-DT/hien-tai.png",
+        "chu_thich": "bản một khung ở thẻ NPC-74 (cũng đang chờ duyệt)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-74-DT/T.png",
+          "chu_thich": "khung gốc là thẻ NPC-74; 8 khung đứng thở (chớp mắt) + 8 khung dộng thiền trượng",
+          "co_goc": [56, 52],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Dộng thiền trượng",
+              "khung": 8,
+              "ms": 170,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "NPC-75": {
+      "doi_tuong": "Tô Kiếm Thanh — Sứ giả Thanh Vân",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-75/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game (mượn của NPC khác)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-75/T.png",
+          "chu_thich": "kiếm khách trẻ 36x42: tóc đen buộc cao quan bạc, áo xanh trời viền mây, đai bạc ngọc lam; tay phải dựng kiếm trần sát vai, tay trái bắt kiếm chỉ; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "NPC-75-DT": {
+      "doi_tuong": "Sứ giả Thanh Vân Tô Kiếm Thanh: đứng thở + kiếm khí rạch mây",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-75-DT/hien-tai.png",
+        "chu_thich": "bản một khung ở thẻ NPC-75 (cũng đang chờ duyệt)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-75-DT/T.png",
+          "chu_thich": "khung gốc là thẻ NPC-75; 8 khung đứng thở (chớp mắt) + 8 khung kiếm khí rạch mây",
+          "co_goc": [64, 50],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Kiếm khí rạch mây",
+              "khung": 8,
+              "ms": 150,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "NPC-76": {
+      "doi_tuong": "Yến Bắc Quy — Kiếm khách Ngân Hạc",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-76/hien-tai.png",
+        "chu_thich": "hình đang dùng trong game (mượn của NPC khác)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-76/T.png",
+          "chu_thich": "kiếm khách phong lưu 36x42: tóc nửa buông cài trâm hạc, áo đỏ lửa, khoác vai trắng như lông hạc; tay phải xoè quạt vẽ hạc, kiếm vỏ bạc gác ngang hông; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "NPC-76-DT": {
+      "doi_tuong": "Kiếm khách Ngân Hạc Yến Bắc Quy: đứng thở + phẩy quạt thả hạc lửa",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-76-DT/hien-tai.png",
+        "chu_thich": "bản một khung ở thẻ NPC-76 (cũng đang chờ duyệt)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-76-DT/T.png",
+          "chu_thich": "khung gốc là thẻ NPC-76; 8 khung đứng thở (chớp mắt) + 8 khung phẩy quạt thả hạc lửa",
+          "co_goc": [60, 48],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Phẩy quạt thả hạc lửa",
+              "khung": 8,
+              "ms": 170,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
     "NT-01": {
       "doi_tuong": "Tống Cẩm Nhi — Người bán phục sức (NPC mới)",
       "nhom": "NPC",

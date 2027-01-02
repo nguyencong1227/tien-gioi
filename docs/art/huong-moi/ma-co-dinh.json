@@ -662,6 +662,9 @@
     "han_giao_giao_nhan": 70,
     "han_giao_lai_buon": 71,
     "dong_phu_quan_su": 72,
-    "han_giao_giao_nhan_tu_do": 73
+    "han_giao_giao_nhan_tu_do": 73,
+    "hue_nghiem": 74,
+    "to_kiem_thanh": 75,
+    "yen_bac_quy": 76
   }
 }
