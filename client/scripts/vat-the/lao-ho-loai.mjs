@@ -388,7 +388,7 @@ function binhMui(m, _k, { X, Y, P }) {
 // ---- VƯỢN NHẢY CHẶNG
 /** Vành chấn động chỗ vượn nện xuống: sóng bụi đất sát mặt đất, mép ngoài sắc, trong tan dần; nhịp sau nở rộng và đứt khúc. */
 function vuonVong(m, k, { X, Y }) {
-  const [rx, ry, day] = k ? [23, 9.5, 0.26] : [17, 7, 0.42];
+  const [rx, ry, day] = k ? [22, 8.4, 0.26] : [17, 6.8, 0.42];
   m.to((u, v) => {
     const [i, j] = [(u - X) / rx, (v - Y) / ry];
     const g = atan2(j, i);
