@@ -44,7 +44,7 @@ export const PARTY_PREF_KEY = "tg_party_open";
 export const CHAT_PREF_KEY = "tg_chat_open";
 /**
  * Bảng HUD Bí cảnh trên điện thoại (218 x 288 px = 19 % màn 390 x 844, 34 % màn 320 x 568: che nửa trên-trái màn chơi giữa trận): nút thu gọn, nhớ lựa chọn ("1" = mở, "0" = thu gọn).
- * KHÁC ba bảng trên: chưa chọn thì MỞ (giữ hành vi cũ, không giấu nút Rời Bí Cảnh khỏi người mới) dù màn hẹp.
+ * Chưa chọn thì như ba bảng trên: màn hẹp thu gọn. Trước #4001 mặc định mở, ở màn dọc bảng che thanh máu và cả con trùm suốt trận.
  */
 export const DUNGEON_HUD_PREF_KEY = "tg_dhud_open";
 

@@ -9,7 +9,7 @@ import {
 } from "./gfx/hud-compact";
 
 // Chơi thử người mới 06/12 (điện thoại): HUD Bí cảnh chiếm 218 x 288 px (19 % màn 390 x 844, 34 % màn 320 x 568) ngay trên-trái màn chơi, che quái / đồng đội giữa trận và không gập lại được.
-// Nay có nút thu gọn trong hàng "Yêu thú hộ vệ còn lại" (chỉ ở bố cục điện thoại), nhớ lựa chọn, chưa chọn thì MỞ như cũ.
+// Nay có nút thu gọn trong hàng "Yêu thú hộ vệ còn lại" (chỉ ở bố cục điện thoại), nhớ lựa chọn; từ #4001 chưa chọn thì màn hẹp THU GỌN (bảng mở che thanh máu và cả con trùm ở màn dọc).
 describe("HUD Bí cảnh trên điện thoại: nút thu gọn", () => {
   const css = readFileSync(new URL("./style.css", import.meta.url), "utf-8");
   const html = readFileSync(new URL("../index.html", import.meta.url), "utf-8");
@@ -45,12 +45,13 @@ describe("HUD Bí cảnh trên điện thoại: nút thu gọn", () => {
     expect(row).toMatch(/aria-expanded="true"/);
   });
 
-  it("ui.ts nối nút với khoá riêng và chưa chọn thì MỞ (fallbackOpen: true), không theo độ gọn của màn", () => {
+  it("ui.ts nối nút với khoá riêng và chưa chọn thì theo độ gọn của màn như các bảng khác (#4001)", () => {
     const i = ui.indexOf("key: DUNGEON_HUD_PREF_KEY");
     expect(i, "thiếu setupPanelPref cho HUD Bí cảnh").toBeGreaterThan(0);
     const block = ui.slice(i, i + 400);
     expect(block).toMatch(/toggleId: "dhud-btn-toggle"/);
-    expect(block).toMatch(/fallbackOpen: true/);
+    expect(ui).not.toMatch(/fallbackOpen/);
+    expect(ui).toMatch(/const isOpen = \(\) => panelOpen\(pref, getDisplay\(\)\);/);
     expect(block).toMatch(/classList\.toggle\("collapsed", !open\)/);
     expect(block).toMatch(/aria-expanded/);
   });

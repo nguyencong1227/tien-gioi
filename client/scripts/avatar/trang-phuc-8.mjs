@@ -1,6 +1,6 @@
 // Trang phục đợt tám (QUYET_DINH_M3 mục 100.4 + 102.4, #2831): y phục 47-50, mũ 30, áo choàng 17-18. Đã duyệt (mục 116), nằm trong gói game.
 // Cùng dạng bảng và cùng dải màu quy ước với `trang-phuc-7.mjs`.
-import { qua } from "./do-khoi-dau.mjs";
+import { qua, quan } from "./do-khoi-dau.mjs";
 import { lerp, PART, RAMP } from "./layers.mjs";
 import { du, vat, vatNu } from "./trang-phuc-2.mjs";
 
@@ -88,6 +88,8 @@ export const OUTFITS_TP8 = {
     nam: { sleeve: { len: 0.6, flare: 1.2 }, skirt: { len: 0.9, flare: 2.1 } },
     nu: { sleeve: { len: 0.62, flare: 1.3 }, skirt: { len: 0.9, flare: 2.5 } },
     ve(L, S, J, { yW, bottom }) {
+      // thân của bộ động tác mới không có ống chân: áo ngắn phải tự vẽ quần, kẻo hài rời khỏi người (#4007)
+      if (J.moi) quan(L, S, J);
       const cx = J.hipC.x;
       const van = (parts, goc, nua) =>
         qua(L, parts, (x, y, p, r) => {
