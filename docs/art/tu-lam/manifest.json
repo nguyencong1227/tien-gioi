@@ -9678,6 +9678,15 @@
           "co_goc": [164, 152],
           "so_khung": 8,
           "ngay": "2027-01-02"
+        },
+        {
+          "chu": "U",
+          "ten": "viền đậm, nổi trên cỏ",
+          "anh": "HU-132/U.png",
+          "chu_thich": "Cùng thiết kế với bản T: nét gió sáng hơn, viền lam thẫm quanh từng nét để nổi trên nền cỏ",
+          "co_goc": [164, 152],
+          "so_khung": 8,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -9693,6 +9702,15 @@
           "co_goc": [160, 112],
           "so_khung": 9,
           "ngay": "2027-01-02"
+        },
+        {
+          "chu": "U",
+          "ten": "viền đậm, nổi trên cỏ",
+          "anh": "HU-133/U.png",
+          "chu_thich": "Cùng thiết kế với bản T: nét gió sáng hơn, viền lam thẫm quanh từng nét để nổi trên nền cỏ",
+          "co_goc": [160, 112],
+          "so_khung": 9,
+          "ngay": "2027-01-02"
         }
       ]
     },
@@ -9705,6 +9723,15 @@
           "ten": "tự làm v1",
           "anh": "HU-134/T.png",
           "chu_thich": "Phong Huyền Hào (Phong, aura): VẼ RIÊNG, khung 2-5 lặp: sáu lưỡi gió đuổi nhau quanh eo, ba lưỡi nhỏ quay ngược trên vai, vòng bụi dưới chân; giữa trống",
+          "co_goc": [128, 124],
+          "so_khung": 8,
+          "ngay": "2027-01-02"
+        },
+        {
+          "chu": "U",
+          "ten": "viền đậm, nổi trên cỏ",
+          "anh": "HU-134/U.png",
+          "chu_thich": "Cùng thiết kế với bản T: nét gió sáng hơn, viền lam thẫm quanh từng nét để nổi trên nền cỏ",
           "co_goc": [128, 124],
           "so_khung": 8,
           "ngay": "2027-01-02"
@@ -34680,6 +34707,21 @@
           "chu_thich": "12x12, khác nhau cả về dáng: tốt hơn, kém hơn, đã khoá, có việc mới",
           "co_goc": [12, 12],
           "so_khung": 4,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "UI-20": {
+      "doi_tuong": "Hình Dẫn đường: mũi tên, dấu đích, ghim bản đồ",
+      "nhom": "UI",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "UI-20/T.png",
+          "chu_thich": "từng cặp: tới nơi / còn phải qua cổng. Mũi tên quanh người, dấu dưới chân đích, ghim bản đồ lớn, ghim bản đồ nhỏ; khác nhau ở dáng, không chỉ ở màu",
+          "co_goc": [80, 80],
+          "so_khung": 8,
           "ngay": "2027-01-02"
         }
       ]
