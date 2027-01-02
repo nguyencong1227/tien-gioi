@@ -175,6 +175,7 @@ const NEAR_PORTAL_TILES = 8;
  * (`ven_nuoc` / `can_da` / `bo_duong`, ô lân cận 8 hướng), nhóm vị trí (`trong_tran` / `ngoai_tran` / `gan_cong`); nhóm nào không được nêu thì không ràng buộc. `moi_noi` = không kén loại ô (mọi
  * ô đi được, kể cả đường đất; chỉ trừ nước). Ô chặn (`Tree` / `Rock`) KHÔNG BAO GIỜ nhận; `Water` chỉ khi có `nuoc`. Lòng trấn chỉ nhận loại có `trong_tran`; không nêu loại ô mà có `trong_tran` thì nền mặc
  * định là ĐÁ LÁT (`T.Stone`: mọi ô trong trấn là đá lát, `shared/src/map.ts`), còn lại nền mặc định là cỏ / cỏ cao / cát (KHÔNG đường đất / đá lát).
+ * `xa_nuoc` là điều kiện HẠN CHẾ, VÀ với mọi nhóm (#3746): ô liền kề nước (8 hướng) thì không nhận, dù các giá trị khác đều hợp.
  *
  * `blocker = true` (vật CHẶN, lượt 1 của `placeScenery`): ô đã là `T.Tree` / `T.Rock` nên nhóm LOẠI Ô và các luật loại ô chặn / lòng trấn bị bỏ qua; nhóm KỀ Ô và nhóm VỊ TRÍ áp như bình thường
  * (cùng luật HOẶC / VÀ). Chốt của A ở #2158: cột `Mọc ở` của bảng Cây / đá chặn phải có tác dụng (liễu `ven_nuoc` không mọc giữa rừng).
@@ -189,6 +190,7 @@ export function growsOk(
 ): boolean {
   const { w } = map.def;
   const t = map.tiles[y * w + x]!;
+  if (grows.includes("xa_nuoc") && nearAny8(map, x, y, (n) => n === T.Water)) return false;
   if (!blocker && (t === T.Tree || t === T.Rock)) return false;
   const inTownCell = (zones[y * w + x]! & ZONE_TOWN) !== 0;
   if (!blocker && inTownCell && !grows.includes("trong_tran")) return false;

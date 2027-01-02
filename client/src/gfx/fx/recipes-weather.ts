@@ -316,4 +316,22 @@ export const WEATHER_RECIPES: readonly FxRecipe[] = [
       zone: { w: 1200, h: 700 },
     },
   },
+  {
+    // Cát son lướt ngang từng cơn dưới nắng (Mê Hạt Hoang, #3746): chậm và thưa hơn cát đêm của U Hồn Điện, thổi NGƯỢC chiều (về phía đông), màu sẫm hơn nền để đọc được trên cát sáng; không cộng sáng; <= 3,2 s
+    id: "weather-redsand",
+    priority: 0,
+    particles: {
+      frames: ["dot"],
+      count: WEATHER_COUNT,
+      lifespan: { min: 2000, max: 3200 },
+      speed: { min: 55, max: 110 },
+      angle: { min: -10, max: 12 },
+      scale: { start: 0.24, end: 0.12 },
+      alpha: { start: 0.7, end: 0 },
+      tint: 0xa8603c,
+      blend: "normal",
+      gravityY: 2,
+      zone: { w: 1200, h: 700 },
+    },
+  },
 ];

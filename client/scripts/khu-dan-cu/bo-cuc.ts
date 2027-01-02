@@ -4,6 +4,7 @@
  */
 import { T, getMap, type GameMap } from "@tien-gioi/shared";
 import { HAN_GIAO_LINH } from "./bo-cuc-giao";
+import { ME_HAT_HOANG } from "./bo-cuc-me-hat";
 import { NAM_TRAM } from "./bo-cuc-tram";
 import { xepDo } from "./dat-do-rong";
 import type { Do } from "./do-lac-ha-rong";
@@ -29,6 +30,8 @@ export interface BoCuc {
   readonly kieu: string;
   /** Ô nền, tường, vùng trấn đã có sẵn trong tệp bản đồ: bố cục chỉ cho hình, `ap-ban-do.ts` không được ghi đè. */
   readonly chiHinh?: true;
+  /** Trại để ngỏ giữa bãi trống, không tường: ranh giới vùng an toàn không cần kín. */
+  readonly ngo?: true;
   /** Vùng an toàn mới: hợp của các chữ nhật (thay cho vòng tròn `town.r`). */
   readonly vung: readonly Hop[];
   /** Đổi nền theo thứ tự. */
@@ -1162,6 +1165,7 @@ export const BO_CUC = [
   HAC_PHONG,
   ...NAM_TRAM,
   HAN_GIAO_LINH,
+  ME_HAT_HOANG,
 ] as const;
 
 /** Mảnh bắc trên nước mà người đi được. */

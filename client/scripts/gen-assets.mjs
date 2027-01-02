@@ -19,6 +19,7 @@ import {
   VP_HAN_GIAO_NGAY,
 } from "./vat-pham-tu-lam/han-giao.mjs";
 import { ICON_LINH_DUOC, LINH_DUOC_NGAY, veLinhDuoc } from "./vat-pham-tu-lam/linh-duoc.mjs";
+import { DO_RIENG, DO_RIENG_NGAY, veDoRieng } from "./vat-pham-tu-lam/do-rieng.mjs"; // prettier-ignore
 import { NGUYEN_LIEU_TOC, NGUYEN_LIEU_TOC_NGAY, veNguyenLieuToc } from "./vat-pham-tu-lam/nguyen-lieu-toc.mjs"; // prettier-ignore
 import { ICON_TRAN_BAN, TRAN_BAN_NGAY, veTranBan } from "./vat-pham-tu-lam/tran-ban.mjs";
 import { ICON_TRUNG, TRUNG_NGAY, veTrungLinhThu } from "./vat-pham-tu-lam/trung-linh-thu.mjs";
@@ -15156,6 +15157,19 @@ if (tuLam >= 0) {
         },
       ],
     };
+  }
+  // hài, ngọc bội, pháp bảo vẽ mới (#3861): phương án U ở thẻ cũ; T là bản đang dùng, người dùng tick U rồi mới cho `drawItemIconTuLam` dùng
+  for (const [id, v] of Object.entries(DO_RIENG)) {
+    fs.writeFileSync(path.join(dir, v.ma, "U.png"), veDoRieng(new Surface(24, 24), id).toPNG());
+    manifest.ma[v.ma].phuong_an.push({
+      chu: "U",
+      ten: "vẽ mới, dáng riêng",
+      anh: `${v.ma}/U.png`,
+      chu_thich: v.chu_thich,
+      co_goc: [24, 24],
+      so_khung: 1,
+      ngay: DO_RIENG_NGAY,
+    });
   }
   for (const [ma, ds] of khacT)
     for (const p of ds)

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { BLOCKING, T } from "@tien-gioi/shared";
 import { describe, expect, it } from "vitest";
 import {
@@ -58,6 +59,19 @@ describe("bản phác Mê Hạt Hoang 192 x 168 (mục 134)", () => {
         const cua = DO.some(([l, , [a, b]]) => ["hang_hat", "gieng_co", "thap_vui"].includes(l) && Math.abs(x - a) < 1.5 && y > b && y - b < 4.5); // prettier-ignore
         expect(khac < 1.5 || cong < 3 || bo < 3 || cua, `đầu đường ${x},${y}`).toBe(true);
       }
+  });
+
+  it("hồ nào cũng có cây CHẠM nước (luật `ven_nuoc`: xa hơn một ô thì bộ rải không đặt chà là, liễu hồng)", () => {
+    const cham = (i: number) => [1, -1, W, -W, W + 1, W - 1, 1 - W, -1 - W].some((k) => g[i + k] === T.Water); // prettier-ignore
+    const cay = [...g.keys()].filter((i) => g[i] === T.Tree && cham(i));
+    // hồ lớn (ba vũng liền nhau), vũng rừng trụ, hai vũng giếng cũ ở rìa nam
+    for (const [x, y, r] of [[68, 47, 18], [126, 94, 9], [18, 142, 9], [112, 150, 8]] as const) // prettier-ignore
+      expect(cay.filter((i) => Math.hypot((i % W) - x, Math.floor(i / W) - y) < r).length, `hồ ${x},${y}`).toBeGreaterThanOrEqual(5); // prettier-ignore
+  });
+
+  it("tệp bản đồ trong `shared/maps` đúng lưới của bản phác này", () => {
+    const tep = JSON.parse(readFileSync(new URL("../../../shared/maps/me_hat_hoang.json", import.meta.url), "utf8")) as { layers: { name: string; data: number[] }[] }; // prettier-ignore
+    expect(tep.layers.find((l) => l.name === "logic")!.data).toEqual(Array.from(g, (t) => t + 1));
   });
 
   it("vũng độc gom quanh hang Hạt: mỗi hang một cụm, không lên đường, chừa lối vào", () => {
