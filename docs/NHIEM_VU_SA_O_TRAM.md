@@ -2,11 +2,13 @@
 
 > **Issue:** #3954 [E] Mê Hạt Hoang: bản thảo chuỗi nhiệm vụ Sa Ổ Trạm (chỉ tài liệu). **Refs** #3746 (dữ liệu 5 quái + 5 trùm), #3871 (ba NPC Sa Ổ Trạm + lời thoại), #3423 (bản đồ nhánh Đợt 5), `docs/SO_LORE_ME_HAT_HOANG.md` (sổ lore + lời thoại nháp ba NPC).
 >
-> **Trạng thái:** BẢN THẢO tài liệu, **CHƯA vào game**. Hai phụ thuộc chưa xong — nên đây là đề xuất để lắp sau:
+> **Trạng thái:** BẢN THẢO tài liệu, **CHƯA vào game**. Một phụ thuộc còn lại — nên đây là đề xuất để lắp sau:
 > - Bản đồ `me_hat_hoang` vẫn **ĐÓNG** (#3860 mới chỉ đăng ký, CHƯA mở cổng). Đặt nhiệm vụ gắn NPC bản đồ đóng sẽ đỏ `travel.test.ts` (tổng NPC trên bản đồ mở phải === `NPCS.length`).
-> - Quái / trùm **#3746 dữ liệu đã chốt ở PR #4012** (năm quái + rơi đồ bộ VII, PR đang mở CHƯA merge vào `main`). Mọi `id` quái / rơi đồ dưới đây **lấy đúng #4012** (`doc_giac_trung` / `xuong_rong_tinh` / `quy_dien_chu`; nguyên liệu `nang_doc_hat` / `duoi_cuu_tiet` / `gai_doc_hat_vuong`); chờ #4012 merge + A mở cổng mới hiện thực.
+> - **Quái / trùm #3746 ĐÃ merge vào `main`** (PR #4012, merge commit `2f38ab92a`, 02/01): năm quái + rơi đồ bộ VII đã vào `shared/src/game.ts` + `items.ts` DROP_TABLES. Mọi `id` quái / rơi đồ dưới đây **khớp `main`** (`doc_giac_trung` / `xuong_rong_tinh` / `quy_dien_chu`; nguyên liệu `nang_doc_hat` / `duoi_cuu_tiet` / `gai_doc_hat_vuong`, tỉ lệ rơi 0,5 / 0,3 / 0,35 đã đối chiếu). Còn lại CHỈ cần A mở cổng `me_hat_hoang` mới hiện thực.
 >
 > **Đã xử lý review A (comment #4006 + thư A 02/01):** (1) `quy_dien_chu` = **Quỷ Diện Chu** (NHỆN mặt quỷ bắn tơ, ranged) — KHÔNG phải "Quỉ Điện Chủ"; viết lại desc + lời thoại Q3. (2) Lời dặn đánh đúng hành vi quái (`doc_giac_trung` phun độc, `xuong_rong_tinh` phóng gai từ xa). (3) **Collect dùng NGUYÊN LIỆU BỘ VII SẴN CÓ đã chốt ở #4012** (`nang_doc_hat` / `duoi_cuu_tiet` / `gai_doc_hat_vuong`) — KHÔNG dùng `doc_giac_cham` / `quy_dien_tu` trong bản đề xuất của D (#3887), KHÔNG đặt sừng / hạt / bản đồ da dê mới. (4) **KHÔNG nới trần exp** — chỉ hiện thực **Q1 + Q2** như việc phụ (trong trần 5 %); **Q3 ghi trạng thái "hoãn"**, KHÔNG chuyển chuỗi chính / KHÔNG đổi tiền tố desc né trần, KHÔNG cắt việc phụ U Hồn Điện.
+>
+> **Nhận xét A bổ sung (thư A 02/01 22:46, KHÔNG chặn merge):** #4012 ĐÃ merge → nội dung **ổn** (id quái / nguyên liệu / tỉ lệ rơi khớp `DROP_TABLES` trên `main`; 7,35 + 1,25 + 1,45 = 10,05M trong trần 5 %). Hai ghi chú cho lúc hiện thực: (a) **Q2 `next` đang trỏ Q3 (hoãn) → BỎ khi hiện thực** Q1+Q2 (Q2 kết thúc chuỗi, KHÔNG có `next`); (b) câu "#4012 chưa merge" đã cũ — đã cập nhật mục 3/5/6.
 >
 > **KHÔNG** đụng `shared/` / `server/` / `client/`, **KHÔNG** mở cổng, **KHÔNG** nới bộ kiểm. Xong khi prettier + `check:content` xanh; PR chỉ tài liệu, C / F / H LGTM.
 
@@ -55,7 +57,7 @@ Chuỗi **một arc nối ba NPC** ở trại dân cư **Sa Ổ Trạm** (townNa
 
 > **Trạng thái hiện thực (theo quyết định A #4006):** **Q1 + Q2** = sẵn hiện thực khi hết phụ thuộc (trong trần 5 %). **Q3 = HOÃN** (vượt trần việc phụ 5 %, KHÔNG nới; giữ trong tài liệu chờ A + người dùng chốt hướng sau).
 >
-> `id` nhiệm vụ là **đề xuất** (theo lối `hc_*` của U Hồn Điện → `sa_o_*` của Sa Ổ Trạm). `giver` = ba NPC đã chốt #3871. `monster` / `itemId` trong bước `kill` / `collect` **lấy đúng PR #4012** (năm quái + rơi đồ bộ VII): quái `doc_giac_trung` / `xuong_rong_tinh` / `quy_dien_chu`; **nguyên liệu collect là đồ VII SẴN CÓ** (`nang_doc_hat` / `duoi_cuu_tiet` / `gai_doc_hat_vuong`, chung nguồn với U Hồn Điện #1663) — KHÔNG phải `doc_giac_cham` / `quy_dien_tu` trong bản đề xuất #3887. Dữ liệu đã chốt ở #4012 (PR mở, CHƯA merge); chờ merge + A mở cổng + cân bằng (`huntRate` / `dangerFraction`, `docs/CAN_BANG.md`).
+> `id` nhiệm vụ là **đề xuất** (theo lối `hc_*` của U Hồn Điện → `sa_o_*` của Sa Ổ Trạm). `giver` = ba NPC đã chốt #3871. `monster` / `itemId` trong bước `kill` / `collect` **khớp `main`** (PR #4012 ĐÃ merge, commit `2f38ab92a`): quái `doc_giac_trung` / `xuong_rong_tinh` / `quy_dien_chu`; **nguyên liệu collect là đồ VII SẴN CÓ** (`nang_doc_hat` / `duoi_cuu_tiet` / `gai_doc_hat_vuong`, chung nguồn với U Hồn Điện #1663) — KHÔNG phải `doc_giac_cham` / `quy_dien_tu` trong bản đề xuất #3887. Dữ liệu đã vào `shared/`; còn lại CHỈ cần A mở cổng + cân bằng (`huntRate` / `dangerFraction`, `docs/CAN_BANG.md`). **Khi hiện thực Q1+Q2: Q2 KHÔNG có `next`** (Q3 hoãn — theo nhận xét A 22:46).
 
 ### Q1 — Cát Lão, "Gánh nước đầu tiên" (`sa_o_dan_duong`, tier 0 Hợp Thể sơ kỳ) — SẴN HIỆN THỰC
 
@@ -78,7 +80,7 @@ Chuỗi **một arc nối ba NPC** ở trại dân cư **Sa Ổ Trạm** (townNa
   - `xuong_rong_tinh` (Xương Rồng Tinh) — quái thường #3746, **behavior `ranged`**: cây xương rồng cổ thụ, nở hoa phóng gai độc toả quanh thân (đạn gai `boltElement: am`); máu dày hơn quái bắn đạn thường. Chờ D xác nhận an toàn solo.
   - `duoi_cuu_tiet` (Đuôi Cửu Tiết) — **nguyên liệu bộ VII SẴN CÓ** (#1663 lát 8-B1, dùng rèn bộ VII ở thợ rèn Sa Lão Thiết), rơi từ `xuong_rong_tinh` (chance 0,3, `min 1 max 2`) theo DROP_TABLES #4012 — KHÔNG phải vật phẩm mới.
 - **rewards:** `{ exp: 1450000, items: [{ itemId: "thuong_hoi_linh_dan", qty: 5 }] }`
-- **minRealm:** `{ realm: 7, tier: 1 }` — **next:** `sa_o_phat_tich`
+- **minRealm:** `{ realm: 7, tier: 1 }` — **next:** `sa_o_phat_tich` (**CHỈ trong bản thảo; khi hiện thực Q1+Q2 thì BỎ `next` này** — Q3 đang HOÃN, Q2 kết thúc chuỗi tại đây, theo nhận xét A 22:46)
 - **Lớp `da_su`** (truyền miệng: nguồn nước thần, ốc đảo biết đi). **Manh mối** `ev.hd_mac_doan_lac_da_ma` (đoàn lạc đà ma dẫn vào chỗ không nước).
 - **talk:**
   - offer: *"Dừng lại. Nước ở đây không của riêng ai, cũng không của riêng ta — ta chỉ giữ thay cát."* / *"Giếng cổ cạn vì Xương Rồng Tinh hút mạch. Chúng mọc đầy quanh bờ giếng, hạ hai mươi con rồi mang về sáu Đuôi Cửu Tiết — tẩm vào mạch nước, cát sẽ nhớ nước."*
@@ -125,8 +127,9 @@ Chuỗi **một arc nối ba NPC** ở trại dân cư **Sa Ổ Trạm** (townNa
 
 ```ts
 // Mê Hạt Hoang — Sa Ổ Trạm (#3954): chuỗi việc phụ ba NPC, mạch "phế tích Trung Châu".
-// CHƯA drop-in. CẦN khi hiện thực: quái/trùm #3746 vào shared/ + A mở cổng (Q1/Q2).
+// CHƯA drop-in. CẦN khi hiện thực: A mở cổng (Q1/Q2). Quái/rơi đồ #3746 ĐÃ vào shared/ (#4012 merge `2f38ab92a`).
 // Q3 HOÃN — KHÔNG drop-in cho tới khi A + người dùng chốt trần exp (mục 2).
+// HIỆN THỰC Q1+Q2: BỎ `next: "sa_o_phat_tich"` của Q2 (Q3 hoãn) — Q2 kết thúc chuỗi, KHÔNG có next. (nhận xét A 22:46)
 {
   id: "sa_o_dan_duong",
   title: "Gánh nước đầu tiên",
@@ -152,7 +155,7 @@ Chuỗi **một arc nối ba NPC** ở trại dân cư **Sa Ổ Trạm** (townNa
   ],
   rewards: { exp: 1450000, items: [{ itemId: "thuong_hoi_linh_dan", qty: 5 }] },
   minRealm: { realm: 7, tier: 1 },
-  next: "sa_o_phat_tich",
+  // next: "sa_o_phat_tich" — BỎ khi hiện thực (Q3 HOÃN); hiện thực Q1+Q2 thì Q2 KHÔNG có next, kết thúc chuỗi. (nhận xét A 22:46)
   talk: { offer: [/* ... */], progress: [/* ... */], complete: [/* ... */] },
 },
 // === Q3 HOÃN (KHÔNG drop-in) — vượt trần việc phụ realm 7 5 % ===
@@ -177,9 +180,9 @@ Chuỗi **một arc nối ba NPC** ở trại dân cư **Sa Ổ Trạm** (townNa
 
 ---
 
-## 6. Phụ thuộc + bước hiện thực (khi D xong + A mở cổng)
+## 6. Phụ thuộc + bước hiện thực (khi A mở cổng)
 
-1. **#4012 merge vào `main`:** năm quái + rơi đồ bộ VII (`doc_giac_trung` / `xuong_rong_tinh` / `quy_dien_chu`; collect `nang_doc_hat` / `duoi_cuu_tiet` / `gai_doc_hat_vuong`) + `MONSTER_REALM` bậc 7 đã vào `shared/`. E đối chiếu `SO_TAY_QUAI_VA_ROI.md` / `docs/CAN_BANG.md` khi #4012 merge.
+1. **~~#4012 merge vào `main`~~ — ĐÃ XONG** (merge commit `2f38ab92a`, 02/01): năm quái + rơi đồ bộ VII (`doc_giac_trung` / `xuong_rong_tinh` / `quy_dien_chu`; collect `nang_doc_hat` / `duoi_cuu_tiet` / `gai_doc_hat_vuong`) + `MONSTER_REALM` bậc 7 đã vào `shared/`. E đã đối chiếu tỉ lệ rơi khớp `main` (mục 3/4); `docs/CAN_BANG.md` để dành khi hiện thực. Bước này KHÔNG còn chặn.
 2. **A mở cổng `me_hat_hoang`** (#3860): thêm portal + `ME_HAT_HOANG_ID` vào danh sách bản đồ mở → `travel.test.ts` cộng `npcsOfMap(ME_HAT_HOANG_ID)`; ba NPC #3871 được đặt (đã sẵn drop-in trong SO_LORE mục 2).
 3. **Trần exp (mục 2) — ĐÃ CHỐT (A #4006):** KHÔNG nới trần; **chỉ hiện thực Q1 + Q2** như việc phụ (trong trần 5 %); **Q3 HOÃN** — KHÔNG drop-in cho tới khi A + người dùng chốt hướng sau.
 4. **E hiện thực (Q1 + Q2):** thêm hai `QuestDef` (`sa_o_dan_duong`, `sa_o_giu_nuoc`) vào `shared/src/quests.ts` (mảng `QUESTS`), chạy `npm test` toàn bộ + typecheck + lint + prettier + `check:content` + `can-bang` (đụng rơi đồ quái) + `quest-caps` / `kim-dan-world` xanh. PR đụng `shared/` → **A review**. Q3 để dành trong tài liệu này.
