@@ -13,8 +13,8 @@ import { MAX_TRACKED_TYPES, MESSAGE_TYPE_HEADROOM } from "../src/rate-limit";
 import { EXPECTED_MESSAGE_TYPES, buildBadPayloads, runRedTeam } from "./red-team";
 
 describe("Red Team Server Messages (#252)", () => {
-  it("danh sách EXPECTED_MESSAGE_TYPES bao phủ đủ 78 loại tin nhắn hợp lệ của WorldRoom", () => {
-    expect(EXPECTED_MESSAGE_TYPES.length).toBe(78);
+  it("danh sách EXPECTED_MESSAGE_TYPES bao phủ đủ 79 loại tin nhắn hợp lệ của WorldRoom", () => {
+    expect(EXPECTED_MESSAGE_TYPES.length).toBe(79);
   });
 
   it("#1250: số loại tin đã đăng ký còn dư địa dưới trần theo dõi của RateLimiter (thêm loại tin mới không làm phiên dùng đủ loại thấy loại cuối bị bỏ như spam)", () => {

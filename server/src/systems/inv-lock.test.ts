@@ -114,7 +114,7 @@ describe("khoá món trong túi", () => {
     const { w, c, lock, toast } = at(q.giver);
     const need = q.steps.flatMap((s) => (s.kind === "collect" ? [s] : []));
     for (const s of need) giveItem(w, "a", s.itemId, s.count);
-    c.quests.active.push({ id: q.id, progress: need.map((s) => s.count) });
+    c.quests.active.push({ id: q.id, step: q.steps.length, count: 0 });
     lock(need[0]!.itemId);
     turnInQuest(w, "a", q.id);
     expect(c.quests.active).toHaveLength(1);
