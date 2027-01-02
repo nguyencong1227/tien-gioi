@@ -11,6 +11,8 @@ export interface ChargePiece {
   ax: number;
   ay: number;
   count: number;
+  /** Đầu tên tệp tờ hình; tên đủ = `<file>-<mảnh>` (`to`) */
+  file: string;
 }
 export type PieceId =
   | "bui_to"
@@ -38,43 +40,43 @@ export type PieceId =
   | "tia"
   | "giao"
   | "vong";
-/** Ô `w` x `h`, neo (`ax`, `ay`), số khung mỗi hệ. */
-const o = (w: number, h: number, ax: number, ay: number, count: number): ChargePiece => ({ w, h, ax, ay, count }); // prettier-ignore
+/** Ô `w` x `h`, neo (`ax`, `ay`), số khung mỗi hệ, đầu tên tệp tờ hình. */
+const o = (w: number, h: number, ax: number, ay: number, count: number, file: string): ChargePiece => ({ w, h, ax, ay, count, file }); // prettier-ignore
 export const CHARGE_PIECES: Readonly<Record<PieceId, ChargePiece>> = {
-  bui_to: o(32, 30, 17, 17, 8),
-  bui_nho: o(20, 22, 11, 13, 8),
-  gio: o(122, 42, 119, 21, 1),
-  cao: o(26, 9, 1, 4, 1),
+  bui_to: o(32, 30, 17, 17, 8, "vq-09"),
+  bui_nho: o(20, 22, 11, 13, 8, "vq-09"),
+  gio: o(122, 42, 119, 21, 1, "vq-09"),
+  cao: o(26, 9, 1, 4, 1, "vq-09"),
   // hổ vồ: vệt vuốt, chỗ đáp
-  vet: o(88, 48, 83, 34, 1),
-  dap: o(43, 28, 22, 16, 4),
+  vet: o(88, 48, 83, 34, 1, "lao-ho"),
+  dap: o(43, 28, 22, 16, 4, "lao-ho"),
   // hồ lướt: nét chữ chi, lửa hồn
-  luot: o(93, 15, 86, 8, 1),
-  lua: o(19, 29, 9, 23, 6),
+  luot: o(93, 15, 86, 8, 1, "lao-cao"),
+  lua: o(19, 29, 9, 23, 6, "lao-cao"),
   // mãng trườn: rãnh, nước bắn, mũi nước
-  ranh: o(40, 21, 0, 14, 1),
-  nuoc: o(46, 28, 23, 23, 6),
-  mui: o(53, 40, 47, 20, 1),
+  ranh: o(40, 21, 0, 14, 1, "lao-man"),
+  nuoc: o(46, 28, 23, 23, 6, "lao-man"),
+  mui: o(53, 40, 47, 20, 1, "lao-man"),
   // gấu dậm: hố chân, đá hất, tường đất trước đầu
-  nen: o(45, 28, 25, 14, 1),
-  da: o(48, 38, 23, 31, 6),
-  u: o(41, 47, 39, 24, 1),
+  nen: o(45, 28, 25, 14, 1, "lao-gau"),
+  da: o(48, 38, 23, 31, 6, "lao-gau"),
+  u: o(41, 47, 39, 24, 1, "lao-gau"),
   // hạt chui cát: mô cát, ngòi đuôi, cú trồi lên
-  mo: o(32, 34, 16, 29, 6),
-  duoi: o(29, 34, 14, 29, 1),
-  troi: o(55, 44, 28, 35, 5),
+  mo: o(32, 34, 16, 29, 6, "lao-hat"),
+  duoi: o(29, 34, 14, 29, 1, "lao-hat"),
+  troi: o(55, 44, 28, 35, 5, "lao-hat"),
   // giao cưỡi sóng: ngọn sóng, gai băng, vạt đất đóng băng
-  song: o(61, 43, 46, 39, 1),
-  gai: o(35, 27, 17, 25, 6),
-  bang: o(50, 22, 25, 11, 1),
+  song: o(61, 43, 46, 39, 1, "lao-giao"),
+  gai: o(35, 27, 17, 25, 6, "lao-giao"),
+  bang: o(50, 22, 25, 11, 1, "lao-giao"),
   // quy xoay mai: dải nước quấn quanh mai
-  xoay: o(103, 47, 52, 25, 3),
+  xoay: o(103, 47, 52, 25, 3, "lao-quy"),
   // binh tướng: rãnh đao cày, tia lửa, mũi giáo
-  cay: o(54, 15, 4, 7, 1),
-  tia: o(34, 30, 26, 25, 5),
-  giao: o(100, 36, 76, 18, 1),
+  cay: o(54, 15, 4, 7, 1, "lao-binh"),
+  tia: o(34, 30, 26, 25, 5, "lao-binh"),
+  giao: o(100, 36, 76, 18, 1, "lao-binh"),
   // vượn: vành chấn động chỗ nện xuống
-  vong: o(48, 21, 24, 10, 2),
+  vong: o(48, 21, 24, 10, 2, "lao-vuon"),
 };
 /** Mảnh nặng hoặc phụ, bậc Thấp bỏ. */
 export const HIGH_ONLY: readonly PieceId[] = ["bui_to", "dap", "nuoc", "da", "troi", "gai", "tia"];
@@ -102,77 +104,79 @@ export interface ChargeStyleDef {
   sheets: Readonly<Partial<Record<PieceId, string>>>;
   tinted: readonly PieceId[];
 }
-const BUI = { bui_to: "vq-09-bui-to", bui_nho: "vq-09-bui-nho" };
+/** Mảnh -> tên tệp tờ hình của nó. */
+const to = (...ids: PieceId[]): Partial<Record<PieceId, string>> =>
+  Object.fromEntries(ids.map((id) => [id, `${CHARGE_PIECES[id].file}-${id.replace("_", "-")}`]));
 /** Kiểu lao của từng họ quái THƯỜNG (mục 139, #3779). Loài ghi tay vì gói client không có `behavior`; test đối chiếu với máy chủ. */
 export const CHARGE_STYLES: Readonly<Record<ChargeStyle, ChargeStyleDef>> = {
   // Sói (và ngạ quỷ, cũng cắn) chạy thẳng: bụi, gió, vết cào
   soi: {
     kinds: ["lang", "da_lang", "han_lang", "huyet_nguyet_lang", "nga_quy"],
     elements: ["none", "thuy", "hoa"],
-    sheets: { ...BUI, gio: "vq-09-gio", cao: "vq-09-cao" },
+    sheets: to("bui_to", "bui_nho", "gio", "cao"),
     tinted: ["gio"],
   },
   // Hổ vồ: bật lên rồi bổ xuống
   ho: {
     kinds: ["ho", "ho_au", "ho_van", "ho_liet_vuong", "bach_van_thieu_ho"],
     elements: ["none", "kim"],
-    sheets: { ...BUI, vet: "lao-ho-vet", dap: "lao-ho-dap" },
+    sheets: to("bui_to", "bui_nho", "vet", "dap"),
     tinted: ["vet"],
   },
   // Hồ (và nịch hồn) lướt chữ chi, lửa hồn bùng sau lưng
   cao: {
     kinds: ["ngan_ho", "nhi_vi_linh_ho", "nich_hon"],
     elements: ["moc", "hoa", "am"],
-    sheets: { luot: "lao-cao-luot", lua: "lao-cao-lua" },
+    sheets: to("luot", "lua"),
     tinted: ["luot", "lua"],
   },
   // Mãng trườn uốn sóng, nước bắn hai bên
   man: {
     kinds: ["thanh_lan_mang"],
     elements: ["thuy"],
-    sheets: { ranh: "lao-man-ranh", nuoc: "lao-man-nuoc", mui: "lao-man-mui" },
+    sheets: to("ranh", "nuoc", "mui"),
     tinted: ["nuoc", "mui"],
   },
   // Gấu (và tượng ấn đá) dậm từng bước nứt đất, ủi đất đá trước đầu
   gau: {
     kinds: ["hung_au", "hung_non", "hung_u_lanh", "co_an_linh"],
     elements: ["tho", "bang", "kim"],
-    sheets: { ...BUI, nen: "lao-gau-nen", da: "lao-gau-da", u: "lao-gau-u" },
+    sheets: to("bui_to", "bui_nho", "nen", "da", "u"),
     tinted: ["da", "u"],
   },
   // Hạt chui xuống cát, chỉ thò ngòi đuôi, trồi lên ở cuối đường; cát và nọc một màu cho mọi loài
   hat: {
     kinds: ["sa_hat", "me_hat_ve", "huyet_vi_hat", "thien_doc_hat", "tan_anh_hat"],
     elements: ["tho", "am"],
-    sheets: { mo: "lao-hat-mo", duoi: "lao-hat-duoi", troi: "lao-hat-troi" },
+    sheets: to("mo", "duoi", "troi"),
     tinted: [],
   },
   // Giao cưỡi ngọn sóng, đất đóng băng và mọc gai sau lưng
   giao: {
     kinds: ["han_giao_au", "huyen_bang_giao", "tan_anh_giao"],
     elements: ["bang"],
-    sheets: { song: "lao-giao-song", gai: "lao-giao-gai", bang: "lao-giao-bang" },
+    sheets: to("song", "gai", "bang"),
     tinted: ["song", "gai", "bang"],
   },
   // Quy rụt vào mai, xoay tròn mà trượt; nước bắn mượn tờ của mãng (cùng hệ)
   quy: {
     kinds: ["boi_son_quy"],
     elements: ["thuy"],
-    sheets: { xoay: "lao-quy-xoay", nuoc: "lao-man-nuoc" },
+    sheets: to("xoay", "nuoc"),
     tinted: ["xoay", "nuoc"],
   },
   // Binh tướng kéo đao toé lửa, mũi giáo lao trước thân
   binh: {
     kinds: ["luyen_huyet_de_tu", "am_binh", "am_tuong", "tan_anh_am_binh", "co_chien_khoi_binh"],
     elements: ["kim", "hoa", "am"],
-    sheets: { cay: "lao-binh-cay", tia: "lao-binh-tia", giao: "lao-binh-giao" },
+    sheets: to("cay", "tia", "giao"),
     tinted: ["cay", "giao", "tia"],
   },
   // Vượn nhảy từng chặng, mỗi lần đáp nứt đất; hố mượn tờ của gấu (bộ nhớ Linh Viên Sơn sát trần)
   vuon: {
     kinds: ["da_vien", "vien_con"],
     elements: ["tho", "moc"],
-    sheets: { nen: "lao-gau-nen", vong: "lao-vuon-vong", bui_nho: BUI.bui_nho },
+    sheets: to("nen", "vong", "bui_nho"),
     tinted: [],
   },
 };

@@ -47,6 +47,7 @@ describe("đường lao: khớp bản vẽ và máy chủ", () => {
         ax: m.neo[0],
         ay: m.neo[1],
         count: m.khung,
+        file: expect.stringMatching(/^(vq-09|lao-[a-z]+)$/),
       });
     for (const len of [70, 151, 280])
       for (let ms = 0; ms <= 700; ms += 17) {
