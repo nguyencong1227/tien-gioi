@@ -97,6 +97,44 @@ export function detectGpu() {
 }
 
 /**
+ * Hỏi `nvidia-smi` xem driver NVIDIA có THẬT SỰ dùng được không. `detectGpu` chỉ nhìn tệp thiết bị và tệp ICD,
+ * hai thứ vẫn còn nguyên khi thư viện đã nâng mà nhân chưa nạp lại ("Driver/library version mismatch", tới khi
+ * khởi động lại máy): lúc đó Chrome lặng lẽ rơi về card Intel hoặc mất WebGL.
+ *
+ * - `ok`: driver trả lời bình thường, `detail` là phiên bản và VRAM còn trống.
+ * - `broken`: `nvidia-smi` chạy được và tự báo lỗi (mã thoát khác 0): lỗi của máy, không phải của mã.
+ * - `unknown`: không có `nvidia-smi` hoặc quá hạn: không kết luận được gì.
+ */
+export function probeNvidiaDriver() {
+  const res = childProcess.spawnSync(
+    "nvidia-smi",
+    ["--query-gpu=driver_version,memory.free", "--format=csv,noheader"],
+    { encoding: "utf-8", timeout: 5000, stdio: ["ignore", "pipe", "pipe"] },
+  );
+  if (res.error || res.status === null) {
+    return { state: "unknown", detail: String(res.error?.message ?? `tín hiệu ${res.signal}`) };
+  }
+  const detail = `${res.stdout}${res.stderr}`.trim().replace(/\s*\n\s*/g, " | ");
+  return { state: res.status === 0 ? "ok" : "broken", detail };
+}
+
+/** VRAM trống dưới mức này (MiB) thì coi là card đang bị tiến trình khác chiếm: Chrome có thể mất WebGL hoặc treo (02/01/2027: nhân ghi `NV_ERR_NO_MEMORY`). */
+export const LOW_VRAM_MIB = 1024;
+
+/**
+ * Chrome KHÔNG vẽ được bằng card NVIDIA: có phải do máy không? Trả lý do (chữ) nếu do máy (driver hỏng, VRAM cạn), `null` nếu máy vẫn tốt hoặc không rõ
+ * (lúc đó phải coi là lỗi mã). `driver` là kết quả `probeNvidiaDriver`.
+ */
+export function machineGpuFault(driver) {
+  if (driver.state === "broken")
+    return `driver NVIDIA của máy không dùng được, thường phải khởi động lại máy: ${driver.detail}`;
+  const free = /,\s*(\d+) MiB/.exec(driver.detail);
+  if (driver.state === "ok" && free && Number(free[1]) < LOW_VRAM_MIB)
+    return `VRAM gần cạn, tiến trình khác đang chiếm card: còn ${free[1]} MiB`;
+  return null;
+}
+
+/**
  * Trả về danh sách cờ Chrome headless thích hợp cho GPU hoặc fallback phần mềm (SwiftShader WebGL).
  * Từ Chrome 159 (ảnh runner `20261214.36.1`, #2130), chỉ `--disable-gpu` làm mất WebGL (`getContext("webgl") === null`),
  * nên cần kèm `--enable-unsafe-swiftshader` để giữ WebGL phần mềm khớp hợp đồng `chrome-gpu.test.ts`.

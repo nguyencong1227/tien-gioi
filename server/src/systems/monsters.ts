@@ -343,6 +343,7 @@ function updateMonster(w: World, id: string, m: Monster, mc: MonsterCtrl, dt: nu
   if (
     target &&
     (target.dead ||
+      target.fly || // ngự kiếm: ngoài tầm quái thường
       (w.ghosts.size > 0 && w.ghosts.has(mc.target!)) ||
       (w.shielded.size > 0 && w.shielded.has(mc.target!)) || // hộ thể sau nối lại: quái bỏ mục tiêu (mục 33)
       (w.duels.active && w.duels.has(mc.target!)) ||
@@ -358,7 +359,7 @@ function updateMonster(w: World, id: string, m: Monster, mc: MonsterCtrl, dt: nu
   if (!target && !evading) {
     let best = def.aggro; // aggro 0 (quái hiền) thì không bao giờ chọn mục tiêu
     w.state.players.forEach((p, sid) => {
-      if (p.dead) return;
+      if (p.dead || p.fly) return; // đang bay thì quái không thấy
       if (mc.only !== undefined && sid !== mc.only) return; // quái riêng chỉ nhắm chủ
       if (mc.nav !== undefined && isShunned(w, mc, sid)) return; // vừa kẹt vì người này (đứng chỗ không tới được): không nhắm lại ngay (mục 48)
       if (w.ghosts.size > 0 && w.ghosts.has(sid)) return; // hồn lìa xác: quái không thấy

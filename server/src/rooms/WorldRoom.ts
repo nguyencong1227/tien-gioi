@@ -39,6 +39,8 @@ import {
   DONG_PHU_MSG,
   LINH_THU_MSG,
   LINH_THU,
+  FLY_MIN_REALM,
+  FLY_MSG,
   TRAN_PHAP,
   TRAN_PHAP_DELTA_MSG,
   TRAN_PHAP_MSG,
@@ -274,6 +276,7 @@ import { applyLinhThu, onLinhThu } from "../systems/linh-thu";
 import { linhThuRuntimeOf } from "../systems/linh-thu-config";
 import { onTranPhap, sendTranZones } from "../systems/tran-phap";
 import { tranPhapRuntimeOf } from "../systems/tran-phap-config";
+import { flightGate, flightRuntimeOf, onFly } from "../systems/flight";
 import { sendTheCuc } from "../systems/the-cuc";
 import { theCucOn } from "../systems/the-cuc-config";
 import { kyNgoLeave, kyNgoResend, onKyNgoChoose } from "../systems/ky-ngo";
@@ -432,6 +435,7 @@ export class WorldRoom extends Room<WorldState> {
         chat: (from, text, titleId) =>
           this.hub.chat({ from, text, ...(titleId ? { titleId } : {}) } satisfies ChatOut),
         toast: (sid, msg) => this.sendTo(sid, "toast", msg),
+        fly: (sid, msg) => this.sendTo(sid, FLY_MSG, msg),
         recovery: (sid, msg) => this.sendTo(sid, "recovery", msg),
         waypoints: (sid, msg) => this.sendTo(sid, WAYPOINT_MSG.list, msg),
         inv: (sid, msg) => this.sendTo(sid, "inv", msg),
@@ -508,6 +512,7 @@ export class WorldRoom extends Room<WorldState> {
     // Bảng loài còn rỗng thì linh thú tắt dù đặt cờ
     w.linhThu = linhThuRuntimeOf(process.env, LINH_THU);
     w.tranPhap = tranPhapRuntimeOf(process.env, TRAN_PHAP);
+    w.flight = flightRuntimeOf(process.env);
     // Thế cục (mục 121 B2): mặc định TẮT
     if (theCucOn(process.env)) w.theCuc = { events: THE_CUC_EVENTS };
     w.onArenaExit = (sid) => void this.exitArenaRoom(sid);
@@ -692,6 +697,7 @@ export class WorldRoom extends Room<WorldState> {
     this.on(AMBUSH_MSG.choose, (sid, m) => void onAmbushChoose(w, sid, m));
     this.on(AMBUSH_MSG.flee, (sid, m) => void onAmbushFlee(w, sid, m)); // bỏ chạy giữa trận (đấu trường)
     this.on(KY_NGO_MSG.choose, (sid, m) => onKyNgoChoose(w, sid, m));
+    this.on(FLY_MSG, (sid, m) => onFly(w, sid, m));
     this.on(DONG_PHU_MSG, (sid, m) => onDongPhu(w, sid, m));
     this.on(LINH_THU_MSG, (sid, m) => onLinhThu(w, sid, m));
     this.on(TRAN_PHAP_MSG, (sid, m) => onTranPhap(w, sid, m));
@@ -760,7 +766,8 @@ export class WorldRoom extends Room<WorldState> {
       const v = lim.check(type, Date.now());
       if (v === "kick") return this.kick(c);
       // Tin nhắn hợp lệ luôn là object (hoặc không có, vd "breakthrough"); m có thể là bất cứ gì
-      if (v === "ok") fn(c.sessionId, m !== null && typeof m === "object" ? (m as T) : undefined);
+      if (v === "ok" && !flightGate(this.world, c.sessionId, type))
+        fn(c.sessionId, m !== null && typeof m === "object" ? (m as T) : undefined);
     });
   }
 
@@ -1008,7 +1015,14 @@ export class WorldRoom extends Room<WorldState> {
     p.exp = progress.exp;
     // Phòng bí cảnh: luôn xuất hiện ở cổng vào (toạ độ trong file là của Lạc Hà, vô nghĩa ở đây)
     const inRun = this.world.runId !== null || this.world.arena !== null;
-    const spot = inRun ? safeSpot(this.world.map) : safeSpot(this.world.map, save.x, save.y);
+    const spot = inRun
+      ? safeSpot(this.world.map)
+      : safeSpot(
+          this.world.map,
+          save.x,
+          save.y,
+          this.world.flight !== undefined && p.realm >= FLY_MIN_REALM,
+        );
     // Vị trí đã lưu không dùng được (bản đồ đổi, hồ sơ rơi vào tường): ghi nhật ký kiểm toán (không có dữ liệu cá nhân: chỉ bản đồ, khoảng dời, về đâu)
     if (spot.moved)
       audit("map.relocate", { map: this.mapId, dist: spot.moved.dist, to: spot.moved.to });
@@ -2033,7 +2047,11 @@ export class WorldRoom extends Room<WorldState> {
         : { x: Math.round(at.x), y: Math.round(at.y) }
       : p.dead || inRun || this.world.map.inTown(p.x, p.y)
         ? {}
-        : savePos(this.world.map, p.x, p.y);
+        : p.fly // đang bay: lưu điểm đáp cuối, vào lại đứng trên đất
+          ? c.flyLast
+            ? savePos(this.world.map, c.flyLast.x, c.flyLast.y)
+            : {}
+          : savePos(this.world.map, p.x, p.y);
     c.save = {
       ...c.save,
       realm: p.realm,

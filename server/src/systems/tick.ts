@@ -1,4 +1,5 @@
 // Một tick của thế giới (TICK_MS). WorldRoom gọi mỗi tick; benchmark (server/src/perf) gọi y hệt.
+import { tickFlight } from "./flight";
 import type { World } from "../world";
 import { INPUT_BACKLOG_WARN, POS_SYNC_EVERY_TICKS, applyInputs, syncPublicPos } from "./movement";
 import { tickRespawn } from "./combat";
@@ -60,8 +61,9 @@ export function tickWorld(w: World, dtMs: number) {
       const stage = ages ? greyLevelOf(ageFromMy(c.life.ageMy ?? 0), p.realm) : 0;
       if (p.grey !== stage) p.grey = stage;
     }
+    if (w.flight !== undefined) tickFlight(w, sid, p, c);
     w.inputStats.dropped += applyInputs(w.map, p, c, dtMs); // ngân sách bước theo thời gian thật (`dtMs` đồng hồ phòng), không +1 mỗi tick; input cũ vượt backlog bị bỏ (mục 41)
-    if (w.map.waypoints.length > 0) discoverWaypoints(w, sid, p, c); // mục 131: tới gần thì mở điểm dịch chuyển
+    if (w.map.waypoints.length > 0 && !p.fly) discoverWaypoints(w, sid, p, c); // mục 131: tới gần thì mở điểm dịch chuyển
     if (w.ambush !== null) trackAmbushWalk(w, sid, p, c); // chặn đường (mục 52): cộng quãng đi THẬT sau khi áp input; tính năng tắt thì không tốn gì
     if (c.inputs.length >= INPUT_BACKLOG_WARN) w.inputStats.backlogTicks++;
     if ((w.tick + c.posPhase) % POS_SYNC_EVERY_TICKS === 0) syncPublicPos(p);

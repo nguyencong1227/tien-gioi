@@ -23,13 +23,13 @@ const diem = (p: any, k: number) => {
 const luong = (p: any, k: number) => diem(p, k).reduce((a, d) => a + d[2]!, 0);
 
 describe("đòn riêng quái Mê Hạt Hoang", () => {
-  it("mỗi bộ thuộc một loài có hình, đủ phụt, bay, trúng", () => {
+  it("mỗi bộ thuộc một loài có hình, đủ phụt, bay, trúng; đánh gần thì một đoạn mọc từ đất", () => {
     for (const [ma, b] of BO) {
       expect(LOAI_XUONG_RIENG, ma).toHaveProperty(b.loai);
       expect(
         b.phan.map((p: any) => p.kieu),
         ma,
-      ).toEqual(["phut", "dan", "trung"]);
+      ).toEqual(ma.startsWith("DQ-") ? ["phut", "dan", "trung"] : ["dat"]);
     }
   });
 
@@ -38,6 +38,33 @@ describe("đòn riêng quái Mê Hạt Hoang", () => {
       for (let k = 0; k < p.khung; k++)
         for (const [x] of diem(p, k).filter((d) => d[2]! > 200))
           expect(x!, `${ten} ${k}`).toBeLessThanOrEqual(BOLT_RADIUS + 2);
+  });
+
+  it("đòn gần: vùng dưới đất nằm trọn trong tầm đánh, tâm hình đứng giữa vùng", () => {
+    const gan = DOAN.filter(([, e]) => e.kieu === "dat");
+    expect(gan.length).toBe(2);
+    for (const [ten, p] of gan) {
+      expect(p.cach + p.R, ten).toBeLessThanOrEqual(p.tam);
+      for (let k = 0; k < p.khung; k++) {
+        // phần đặc dưới tâm là hình nằm trên đất: bề ngang không quá bán kính vùng cộng vết nứt
+        const dat = diem(p, k).filter(([, y, a]) => y! > 1 && a! > 120);
+        for (const [x] of dat) expect(Math.abs(x!), `${ten} ${k}`).toBeLessThanOrEqual(p.R * 1.25);
+      }
+    }
+  });
+
+  it("đòn gần: người bị đánh chỉ khuất quá nửa thân trong nhiều nhất ba khung", () => {
+    for (const [ten, p] of DOAN.filter(([, e]) => e.kieu === "dat")) {
+      // thân người 16 x 30 px, chân ở tâm hình
+      const che = Array.from(
+        { length: p.khung },
+        (_, k) =>
+          diem(p, k).filter(([x, y, a]) => Math.abs(x!) < 8 && y! < 0 && y! > -30 && a! > 160)
+            .length / 480,
+      );
+      const so = che.map((c) => Math.round(c * 100)).join(" ");
+      expect(che.filter((c) => c > 0.5).length, `${ten}: ${so}`).toBeLessThanOrEqual(3);
+    }
   });
 
   it("không điểm nào chạm mép ô, kể cả hơi mờ", () => {

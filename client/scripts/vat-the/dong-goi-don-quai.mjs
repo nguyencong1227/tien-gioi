@@ -8,6 +8,7 @@ import { Surface } from "../avatar/surface.mjs";
 import { LAO_MANH, MAU, MAU_DON, veMau } from "./don-quai-2.mjs";
 import { TRUNG_HE, VE_TRUNG, veTrung } from "./dan-trung.mjs";
 import { DON_3 } from "./don-quai-3.mjs";
+import { LAO_HO } from "./lao-ho-loai.mjs";
 import { MON_FX_DIR } from "./dong-goi-cong.mjs";
 import { moi } from "./vt-but.mjs";
 
@@ -62,23 +63,28 @@ export function toDan() {
 
 /** Hệ của các loài sói, theo thứ tự hàng khung trong tờ gió và tờ táp; bụi, vết cào dùng chung một màu. */
 export const HE_LAO = ["none", "thuy", "hoa"];
-/** Các tờ của cú LAO (VQ-09): bốn mảnh ghép đường lao và hàm sói táp. Trả tên tệp (không đuôi) -> hình. */
+/** Dải khung của một mảnh đường lao, mỗi hệ một hàng nối nhau. */
+function toManh(p, he) {
+  const o = new Surface(p.w * p.khung * he.length, p.h);
+  he.forEach((h, j) => {
+    for (let k = 0; k < p.khung; k++) {
+      const s = new Surface(p.w, p.h);
+      const m = moi(p.w, p.h);
+      p.ve(m, k, { X: p.neo[0], Y: p.neo[1], P: MAU[h] });
+      s.data.set(m.data);
+      o.blit(s, (j * p.khung + k) * p.w, 0);
+    }
+  });
+  return o;
+}
+/** Các tờ của cú LAO: bốn mảnh của sói (VQ-09) và hàm táp, rồi mảnh riêng của từng họ (#3779). Trả tên tệp (không đuôi) -> hình. */
 export function toLao() {
   const ra = {};
-  for (const [ten, p] of Object.entries(LAO_MANH)) {
-    const he = ten === "gio" ? HE_LAO : ["none"];
-    const o = new Surface(p.w * p.khung * he.length, p.h);
-    he.forEach((h, j) => {
-      for (let k = 0; k < p.khung; k++) {
-        const s = new Surface(p.w, p.h);
-        const m = moi(p.w, p.h);
-        p.ve(m, k, { X: p.neo[0], Y: p.neo[1], P: MAU[h] });
-        s.data.set(m.data);
-        o.blit(s, (j * p.khung + k) * p.w, 0);
-      }
-    });
-    ra[`vq-09-${ten.replace("_", "-")}`] = o;
-  }
+  for (const [ten, p] of Object.entries(LAO_MANH))
+    ra[`vq-09-${ten.replace("_", "-")}`] = toManh(p, ten === "gio" ? HE_LAO : ["none"]);
+  for (const [kieu, b] of Object.entries(LAO_HO))
+    for (const [ten, p] of Object.entries(b.manh))
+      ra[`lao-${kieu}-${ten}`] = toManh(p, p.mau ? b.cac_he : [b.cac_he[0]]);
   const tap = MAU_DON["VQ-09"].phan[1];
   const o = new Surface(tap.w * tap.khung * HE_LAO.length, tap.h);
   HE_LAO.forEach((h, j) => {

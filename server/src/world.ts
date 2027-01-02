@@ -1,6 +1,7 @@
 // Trạng thái thế giới dùng chung cho các system. Không phụ thuộc Colyseus Room,
 // nên các system có thể test riêng bằng một World giả.
 import type { DongPhuRuntime } from "./systems/dong-phu";
+import type { FlightRuntime } from "./systems/flight";
 import type { DongPhuView, LinhThuPerk, LinhThuView } from "@tien-gioi/shared";
 import type { LinhThuRuntime } from "./systems/linh-thu";
 import type { TranPhapRuntime } from "./systems/tran-phap";
@@ -10,6 +11,7 @@ import type {
   InputMsg,
   FxMsg,
   DmgMsg,
+  FlyNotice,
   ToastMsg,
   RecoveryMsg,
   MonsterKind,
@@ -111,6 +113,14 @@ export interface PlayerCtrl {
   /** Lệch pha ghi px, py giữa các người chơi (0..POS_SYNC_EVERY_TICKS-1) để không cùng ghi một tick */
   posPhase: number;
   lastHitAt: number;
+  /** Ngự kiếm: lúc vận cất cánh xong (ms); đang vận thì đứng yên */
+  flyAt?: number;
+  /** Ngự kiếm: khựng sau khi đáp tới mốc này (ms) */
+  flyLandUntil?: number;
+  /** Ngự kiếm: lần cuối ra đòn (ms), khoá cất cánh */
+  flyActAt?: number;
+  /** Ngự kiếm: điểm đáp được cuối cùng đã bay qua (dùng khi lưu) */
+  flyLast?: { x: number; y: number };
   /**
    * Đang gục sau khi thua thách đấu (`p.dead` nhưng KHÔNG phải chết thật): lúc đứng dậy TẠI CHỖ (ms). `tickRespawn` thấy cờ này
    * thì đứng dậy tại chỗ thay vì hồi sinh ở trấn.
@@ -322,6 +332,8 @@ export interface WorldEvents {
   /** Chat toàn server. `titleId` = danh hiệu đang đeo của người nói (M9, `titleOf`), bỏ trống nếu không đeo; hệ thống không có người nói thì không truyền. */
   chat(from: string, text: string, titleId?: string): void;
   toast(sessionId: string, msg: ToastMsg): void;
+  /** Ngự kiếm (mục 138): chỉ gửi cho chủ */
+  fly(sessionId: string, msg: FlyNotice): void;
   /** Tin riêng `recovery` (mục 130): còn bao lâu nữa mới hồi */
   recovery(sessionId: string, msg: RecoveryMsg): void;
   /** Gửi túi đồ cho đúng chủ túi. */
@@ -423,6 +435,8 @@ export class World {
    * chơi chỉ phải tra tập này khi nó khác rỗng (hầu hết thời gian là rỗng).
    */
   readonly ghosts = new Set<string>();
+  /** Ngự kiếm (mục 138.2): chỉ có khi cờ `NGU_KIEM` bật. */
+  flight?: FlightRuntime;
   /** Động phủ (mục 121 B3): chỉ có khi cờ `DONG_PHU` bật. */
   dongPhu?: DongPhuRuntime;
   /** Linh thú (mục 121 B4): chỉ có khi cờ `LINH_THU` bật. */
