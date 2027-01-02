@@ -320,7 +320,9 @@ Bộ vẽ `client/scripts/avatar/dot-pha.mjs`, thẻ `the-dot-pha.mjs` (NV-27 na
 
 Tóc, mặt, mũ dùng lại cột đang có, không thêm tờ. Chưa đo trang ghép trên GPU: phải đo trên Chrome khi nối.
 
-## 13. Ngự kiếm (mục 138.6): mẫu NV-30 .. NV-36, CHỜ DUYỆT, chưa nối vào game
+## 13. Ngự kiếm (mục 138.6): NV-30 .. NV-36, đã duyệt bản U (mục 144), chưa phát trong game
+
+Trong gói v2 là nhóm tờ riêng `ngu_kiem` (36 khung: `ngu_cat_canh` 12, `ngu_bay` 8, `ngu_lo_lung` 6, `ngu_dap` 10). Bảng neo đã khai; tờ cho mọi món CHƯA ghi vào gói vì client chưa phát (chờ trần JS). Số đo khi ghi đủ (`goi-v2-du.mjs`): 366 tờ, 4,3 MB trên đĩa; một ngoại hình tải thêm tối đa ~75 KB và giữ thêm ~0,6 MiB RAM, chỉ khi có người đang bay. Khung đã phóng kiếm đặt ô vũ khí ở (-96, -96): client tự cắt bỏ nên không cần mã ẩn kiếm. Độ cao nằm sẵn trong `doi` của từng khung, nên lúc nối phải BỎ phần nhấc `FLY_LIFT_PX` (không thì người bay cao gấp đôi).
 
 Bộ vẽ `client/scripts/avatar/ngu-kiem.mjs`, thẻ `the-ngu-kiem.mjs`. Mẫu một bộ: đạo bào, tóc 1, nam và nữ. Năm hướng vẽ, ba hướng trái lật từ phải.
 
