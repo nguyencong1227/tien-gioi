@@ -19,6 +19,7 @@ import {
   VP_HAN_GIAO_NGAY,
 } from "./vat-pham-tu-lam/han-giao.mjs";
 import { ICON_LINH_DUOC, LINH_DUOC_NGAY, veLinhDuoc } from "./vat-pham-tu-lam/linh-duoc.mjs";
+import { NGUYEN_LIEU_TOC, NGUYEN_LIEU_TOC_NGAY, veNguyenLieuToc } from "./vat-pham-tu-lam/nguyen-lieu-toc.mjs"; // prettier-ignore
 import { ICON_TRAN_BAN, TRAN_BAN_NGAY, veTranBan } from "./vat-pham-tu-lam/tran-ban.mjs";
 import { ICON_TRUNG, TRUNG_NGAY, veTrungLinhThu } from "./vat-pham-tu-lam/trung-linh-thu.mjs";
 import {
@@ -15130,6 +15131,28 @@ if (tuLam >= 0) {
           co_goc: [24, 24],
           so_khung: 1,
           ngay,
+        },
+      ],
+    };
+  }
+  // nguyên liệu năm tộc yêu (#3848): thay icon tạm đang có trong game; người dùng tick rồi mới cho `drawItemIcon` dùng
+  for (const [id, v] of Object.entries(NGUYEN_LIEU_TOC)) {
+    fs.mkdirSync(path.join(dir, v.ma), { recursive: true });
+    fs.writeFileSync(path.join(dir, v.ma, "hien-tai.png"), drawItemIcon(id).toPNG());
+    fs.writeFileSync(path.join(dir, v.ma, "T.png"), veNguyenLieuToc(new Surface(24, 24), id).toPNG()); // prettier-ignore
+    manifest.ma[v.ma] = {
+      doi_tuong: v.ten,
+      nhom: "VP",
+      hien_tai: { anh: `${v.ma}/hien-tai.png`, chu_thich: "hiện tại (hình đang dùng trong game)" },
+      phuong_an: [
+        {
+          chu: "T",
+          ten: "tự làm v1",
+          anh: `${v.ma}/T.png`,
+          chu_thich: v.chu_thich,
+          co_goc: [24, 24],
+          so_khung: 1,
+          ngay: NGUYEN_LIEU_TOC_NGAY,
         },
       ],
     };
