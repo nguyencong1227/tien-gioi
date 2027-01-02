@@ -902,9 +902,7 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
     it("mọi client/scripts/check-*.mjs được NỐI vào một lệnh npm (e2e:* ở server, hoặc lệnh riêng ở gốc / client) trừ danh sách ngoại lệ đóng băng: viết kịch bản mà quên nối thì hồi quy không ai thấy (A phát hiện ở check-dialog-focus, 07/12)", () => {
       // Ngoại lệ ĐÃ CÓ khi ca này ra đời (07/12): kịch bản UI chưa nối nightly (chờ >= 5 lượt CI + đo thời gian + đột biến từng cái). KHÔNG thêm tên mới vào đây:
       // nối bằng một dòng `e2e:<tên>` ở server/package.json (thủ tục docs/VAN_HANH.md mục 10.3) rồi gỡ tên khỏi danh sách.
-      const UNWIRED = new Set([
-        "check-npc-wuxia.mjs", // cần gói tài nguyên riêng (không có trong repo / CI)
-      ]);
+      const UNWIRED = new Set<string>();
       const repoRoot = path.resolve(__dirname, "../..");
       const wiredText = ["package.json", "client/package.json", "server/package.json"]
         .map((f) => {
@@ -935,7 +933,6 @@ describe("e2e:all - Bộ chạy toàn diện E2E (M7.16, Issue #694)", () => {
         "check-credits.mjs":
           "kiểm tĩnh, không Chrome: chạy bằng `check:credits` (test client credits)",
         "check-perf-budget.mjs": "kiểm tĩnh, không Chrome: CI chạy `check:budget`",
-        "check-npc-wuxia.mjs": "cần gói tài nguyên riêng (không có trong repo / CI)",
         "snap-ban-do-cay.mjs": "chỉ chụp ảnh ghép trước / sau cho PR, không khẳng định gì",
         "snap-duel.mjs": "chỉ chụp ảnh nghiệm thu, ghi đè docs/screenshots",
         "snap-dungeon.mjs": "chỉ chụp ảnh nghiệm thu, ghi đè docs/screenshots",

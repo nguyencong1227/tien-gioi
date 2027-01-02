@@ -3364,7 +3364,9 @@ body.in-duel #toast {
   z-index: 10;
   inset: 0;
   display: grid;
-  place-items: center;
+  place-items: start center;
+  /* trên bảng tên của mình: giữa màn là chỗ xác nằm và hồn lìa (#3998) */
+  padding-top: 27vh;
   background: rgba(40, 10, 10, 0.45);
   pointer-events: none;
 }
@@ -3394,6 +3396,10 @@ body.in-duel #toast {
   font-weight: 600;
   letter-spacing: 0.3px;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+/* Gục trong bí cảnh / tháp (#4001): bảng và thanh trùm nằm trên lớp tối, che mất chữ đầu câu báo ở màn ngang. Vài giây nữa là ra ngoài nên cất đi */
+body.in-dungeon:has(#death:not([hidden])) :is(.dungeon-hud, .boss-bar) {
+  visibility: hidden;
 }
 
 /* Gợi ý phím (máy tính). Dòng dài 878 px neo mép phải (`right: 12px`) nằm ĐÈ LÊN bản đồ nhỏ (rộng 122 px, đo 06/12 ở 1280 / 1366 / 1920 / 1024: 122 x 15 = 1800 px2 ở MỌI cỡ, mất "... M bản đồ · E cài đặt · Enter chat"),
@@ -5461,6 +5467,20 @@ body.in-limbo #chat {
   transition: opacity 0.2s ease;
 }
 
+/* thu gọn thì chỉ còn nút chat ở góc dưới trái, không đè chữ của màn Hoàng Tuyền (#3998) */
+html body.in-limbo #ui #chat.collapsed:not(.typing) {
+  top: auto;
+  right: auto;
+  left: max(6px, env(safe-area-inset-left));
+  bottom: max(6px, env(safe-area-inset-bottom));
+  transform: none;
+  width: auto;
+  padding: 0;
+}
+body.in-limbo #chat.collapsed:not(.typing) #chat-log {
+  display: none;
+}
+
 body.in-limbo #chat:hover,
 body.in-limbo #chat:focus-within {
   opacity: 1;
@@ -6331,6 +6351,9 @@ body.low-fx.in-limbo .stone-item {
     left: 8px !important;
     bottom: 8px !important;
     width: min(240px, 75vw) !important;
+  }
+  body.in-limbo #chat.collapsed:not(.typing) {
+    width: auto !important;
   }
   body.in-limbo #chat-log {
     height: 60px;
@@ -7626,11 +7649,34 @@ html[data-input="touch"][data-form="phone"][data-orient="landscape"]
   position: fixed;
   inset: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
+  /* phía trên hai đấu thủ, không đè lên họ (#3998) */
+  padding-top: 24vh;
   z-index: 95;
   pointer-events: none;
-  background: radial-gradient(circle, rgba(0, 0, 0, 0.4) 0%, transparent 70%);
+  background: radial-gradient(circle at 50% 28%, rgba(0, 0, 0, 0.4) 0%, transparent 45%);
+}
+@media (max-height: 480px) {
+  #death {
+    padding-top: 16vh;
+  }
+  #death b {
+    font-size: 28px;
+  }
+  .duel-countdown-overlay {
+    padding-top: 13vh;
+  }
+  .duel-countdown-overlay .dco-wrap {
+    gap: 2px;
+  }
+  .duel-countdown-overlay .dco-number {
+    font-size: 44px;
+  }
+  /* chạm bảng tên của mình; đối thủ đã có tên trên đầu */
+  .duel-countdown-overlay .dco-vs {
+    display: none;
+  }
 }
 .dco-wrap {
   display: flex;
@@ -7926,6 +7972,28 @@ html[data-input="touch"][data-form="phone"][data-orient="landscape"]
     max-height: calc(100dvh - (max(8px, env(safe-area-inset-top)) + 154px) - 8px);
     overflow-y: auto;
     overscroll-behavior: contain;
+  }
+  /* đầu bảng: nhãn + đồng hồ một dòng, đạo hiệu đối thủ dòng dưới; bỏ chữ "Khí huyết đối thủ:" cho số máu đủ một dòng (#3998) */
+  .duel-hud-head {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .duel-hud-title-wrap {
+    display: contents;
+  }
+  .duel-hud-badge {
+    white-space: nowrap;
+  }
+  #duel-hud-opponent {
+    order: 1;
+    flex-basis: 100%;
+  }
+  .duel-hud-hp-label {
+    display: none;
+  }
+  /* bảng quyết đấu đứng đúng chỗ của Tổ đội và Nhiệm vụ */
+  body:has(#duel-hud:not([hidden])) :is(#party-panel, #quest-tracker) {
+    display: none;
   }
 }
 
@@ -9638,6 +9706,41 @@ body.in-hidden #minimap {
   .boss-bar {
     top: calc(max(8px, env(safe-area-inset-top)) + 186px + var(--wb-h, 0px));
   }
+  /* Bí cảnh ở điện thoại: nằm dưới bảng bí cảnh đã thu gọn (#4001) */
+  html[data-input="touch"] body.in-dungeon .boss-bar {
+    top: calc(max(8px, env(safe-area-inset-top)) + 250px + var(--wb-h, 0px));
+  }
+  /* Vô Nhai Uyên: bảng thu gọn còn thêm thanh tiến độ tầng */
+  html[data-input="touch"] body.in-dungeon:has(#dhud-extra:not([hidden])) .boss-bar {
+    top: calc(max(8px, env(safe-area-inset-top)) + 296px + var(--wb-h, 0px));
+  }
+}
+/* Cảm ứng: số máu nằm trong thanh, ảnh nhỏ lại: thanh thấp bớt ~30 px vì trùm hay đứng ngay dưới nó (#4001) */
+html[data-input="touch"] .boss-bar-hp {
+  position: relative;
+  /* sát phải: vạch giai đoạn hay nằm ở giữa thanh */
+  margin: -14px 8px 0 0;
+  line-height: 14px;
+  color: #fff;
+  text-align: right;
+  text-shadow:
+    0 0 2px #000,
+    0 1px 2px #000;
+}
+html[data-input="touch"] .boss-bar-art {
+  width: 24px;
+  height: 24px;
+}
+/* Màn ngang nhỏ (568x320): thanh chỉ rộng ~238 px, câu nhắc cắt hồi máu gập dòng chứ không mất số % */
+html[data-input="touch"] .boss-bar-notes > .boss-bar-heal {
+  white-space: normal;
+}
+/* Thanh trùm đã hiện đủ tên và máu: bảng bí cảnh bỏ khung trùm trùng lặp (thanh của Vô Nhai Uyên là tiến độ tầng nên giữ) */
+html[data-input="touch"]
+  #boss-bar:not([hidden])
+  ~ #dungeon-hud:has(#dhud-extra[hidden])
+  .dhud-boss-wrap {
+  display: none;
 }
 
 /* Ô nhập SỐ LƯỢNG dùng chung (qty-stepper.ts, QUYET_DINH_M3 mục 47): gõ số + − / + + ×10 / ×100 + Tối đa; nút >= 44 px để chạm bằng ngón cái */
@@ -9983,6 +10086,12 @@ body.in-hidden #minimap {
   .wb-banner {
     top: calc(max(8px, env(safe-area-inset-top)) + 186px);
     z-index: 9;
+  }
+  /* Đang đánh trùm: còn một dòng như màn ngang, nếu không banner cộng thanh trùm cao ~320 px che luôn con trùm (#4001) */
+  html[data-input="touch"]
+    .wb-banner:has(~ #boss-bar:not([hidden]))
+    :is(.wb-mine, .wb-toggle, .wb-top) {
+    display: none;
   }
 }
 /* Điện thoại NGANG (khung thấp): banner thu thành MỘT dòng (tên · máu · đồng hồ) để không che khung thông tin của mình; phần đóng góp xem ở tab Sự kiện. */

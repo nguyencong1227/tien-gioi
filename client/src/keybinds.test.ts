@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PANEL_TABS } from "./panels/panel-tabs";
 import {
   ACTIONS,
   ACTION_BY_ID,
@@ -451,5 +452,22 @@ describe("lưu / đổi phím", () => {
     expect(getKeymap()).toEqual(DEFAULT_KEYMAP);
     expect(rebind("attack", "KeyV")).toBe(true);
     expect(getKeymap().attack[0]).toBe("KeyV");
+  });
+});
+
+describe("nhãn phím mở bảng khớp tên trên thanh thẻ (sau khi bật menu kiểu mới, #3973)", () => {
+  // Cài đặt -> phím tắt và tài liệu hướng dẫn gọi bảng bằng tên trên thanh thẻ; để nhãn cũ ("Nhân vật và trang bị", "Sổ nhiệm vụ")
+  // thì người chơi tìm "Đạo thể" / "Nhiệm vụ" trong bảng phím không thấy.
+  it("panel.char nhắc Đạo thể, panel.quest là Nhiệm vụ, panel.skills / panel.inventory giữ tên thẻ", () => {
+    const tab = (id: string) => PANEL_TABS.find((t) => t.id === id)!.label;
+    expect(ACTION_BY_ID["panel.char"].label).toContain(tab("char"));
+    expect(ACTION_BY_ID["panel.quest"].label).toBe(tab("quest"));
+    expect(ACTION_BY_ID["panel.skills"].label).toContain(tab("skills"));
+    expect(ACTION_BY_ID["panel.inventory"].label).toBe(tab("bag"));
+  });
+
+  it("không còn tên bảng cũ ở nhãn phím", () => {
+    const labels = ACTIONS.map((a) => a.label).join("|");
+    expect(labels).not.toMatch(/Nhân vật và trang bị|Sổ nhiệm vụ/);
   });
 });

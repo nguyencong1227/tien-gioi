@@ -482,8 +482,8 @@ async function main() {
     // ---- 5. Mở / đóng bảng ----
     const panels: Array<[string, Key, string]> = [
       ["Túi đồ", K.b, "inv-modal"],
-      ["Nhân vật", K.c, "char-modal"],
-      ["Sổ nhiệm vụ (N)", K.n, "quest-modal"],
+      ["Đạo thể", K.c, "char-modal"],
+      ["Nhiệm vụ (N)", K.n, "quest-modal"],
       ["Tông môn", K.g, "sect-modal"],
       ["Bản đồ lớn", K.m, "map-modal"],
       ["Cài đặt", K.e, "settings-modal"],

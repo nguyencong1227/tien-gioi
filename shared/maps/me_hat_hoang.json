@@ -33,7 +33,7 @@
   },
   {
    "name": "monsterCap",
-   "value": "{}"
+   "value": "{\"doc_giac_trung\":16,\"sa_giac_xa\":12,\"xuong_rong_tinh\":10,\"quy_dien_chu\":8,\"hu_cot_thuu\":6}"
   },
   {
    "name": "townZone",
