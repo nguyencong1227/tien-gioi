@@ -288,6 +288,7 @@ import {
   type MonsterKind,
   type StatusMsg,
   SKILL_MSG,
+  INV_LOCK_MSG,
   type CastMsg,
   type SkillDef,
   skillOf,
@@ -1505,6 +1506,9 @@ export class WorldScene extends Phaser.Scene {
       onSkillSlot: (slot, skillId) =>
         !this.isReconnecting && this.room.send(SKILL_MSG.slot, slotMessage(slot, skillId)),
       onSkillsOpen: () => this.refreshSkillsPanel(),
+      // Túi đồ kiểu mới: khoá / mở khoá một loại món (`invLock`); máy chủ kiểm id + trần + giới hạn tần suất rồi trả `inv` kèm cả danh sách khoá
+      onInvLock: (itemId, locked) =>
+        !this.isReconnecting && this.room.send(INV_LOCK_MSG, { itemId, locked }),
       isFighting: () => this.isFighting(),
       // Bảng Công pháp kiểu mới (`?menu=moi`, #3879): khung xem trước chiêu. `import()` PHẢI nằm ở đây (đầu `xem-truoc-chieu.ts` giải thích), chunk chỉ nạp lúc người chơi chọn xem một chiêu
       onSkillPreview: (host, skillId, level) => this.mountSkillPreview(host, skillId, level),

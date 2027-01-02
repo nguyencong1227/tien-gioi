@@ -125,3 +125,69 @@ export function fallbackSelection(view: TuiView, inv: Inv, selected: number): nu
   const next = view.order.find((i) => view.visible.has(i) && inv[i] && itemOf(inv[i]!.itemId));
   return next ?? null;
 }
+
+// ---------------------------------------------------------------- Khoá món (mục 151.5, #3880; hợp đồng `shared/` #3944, máy chủ #3949)
+
+/** Câu thêm vào nhãn đọc của ô có món đã khoá (biểu tượng khoá không phải cách báo duy nhất). */
+export const LOCKED_ARIA = "đã khoá";
+
+export interface LockUi {
+  /** Loại món của ô đang chọn; `null` khi ô trống / món lạ */
+  itemId: string | null;
+  locked: boolean;
+  /** Chữ nút: "Khoá" / "Mở khoá" */
+  label: string;
+  aria: string;
+  /** Nút không dùng được (ô trống) */
+  disabled: boolean;
+  /** Lý do Vứt / Vứt hết bị mờ khi món đang khoá; rỗng khi không khoá */
+  dropNote: string;
+}
+
+/**
+ * Trạng thái nút Khoá của ô đang chọn. Khoá theo LOẠI món (mọi ô cùng loại đều được giữ), nên câu đọc nói rõ điều đó. Client KHÔNG đoán trước: `locked` là danh sách máy chủ gửi
+ * (`InvMsg.locked`), bấm nút chỉ gửi ý định `invLock`, chữ nút đổi khi tin `inv` kế tiếp về.
+ */
+export function lockUi(locked: ReadonlySet<string>, slot: InvSlot | null | undefined): LockUi {
+  const def = slot ? itemOf(slot.itemId) : undefined;
+  if (!slot || !def)
+    return {
+      itemId: null,
+      locked: false,
+      label: "Khoá",
+      aria: "Khoá món: chọn một món trước",
+      disabled: true,
+      dropNote: "",
+    };
+  const on = locked.has(def.id);
+  return {
+    itemId: def.id,
+    locked: on,
+    label: on ? "Mở khoá" : "Khoá",
+    aria: on
+      ? `Mở khoá ${def.name}: mọi ô cùng loại sẽ vứt, bán, đổi được lại`
+      : `Khoá ${def.name}: giữ mọi ô cùng loại, không vứt, bán, đổi, nộp hay làm nguyên liệu (vẫn dùng và mặc được)`,
+    disabled: false,
+    dropNote: on ? `${def.name} đang khoá: mở khoá trước khi vứt.` : "",
+  };
+}
+
+/** Bỏ các câu đuôi "tốt hơn món đang mặc" / "đã khoá" khỏi nhãn đọc của ô (`ui.ts` ghi lại nhãn gốc mỗi lần vẽ túi; ở đây chỉ gắn lại đúng một lần). */
+export function stripSlotAria(label: string): string {
+  let out = label;
+  for (let again = true; again;) {
+    again = false;
+    for (const suffix of [`, ${LOCKED_ARIA}`, `, ${BETTER_ARIA}`]) {
+      if (out.endsWith(suffix)) {
+        out = out.slice(0, -suffix.length);
+        again = true;
+      }
+    }
+  }
+  return out;
+}
+
+/** Nhãn đọc của ô sau khi gắn dấu: gốc + (tốt hơn) + (đã khoá). */
+export function slotAria(base: string, better: boolean, locked: boolean): string {
+  return `${stripSlotAria(base)}${better ? `, ${BETTER_ARIA}` : ""}${locked ? `, ${LOCKED_ARIA}` : ""}`;
+}
