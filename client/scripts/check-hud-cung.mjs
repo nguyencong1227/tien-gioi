@@ -415,7 +415,7 @@ try {
         const pressed = async (id) => {
           const q = JSON.parse(
             await js(
-              `(() => { const r = document.getElementById('${id}').getBoundingClientRect(); window.__rung.length = window.__gui.length = 0; return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()`,
+              `(() => { const r = document.getElementById('${id}').getBoundingClientRect(); window.__rung.length = window.__gui.length = 0; window.__scene.recordCombat(); return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()`,
             ),
           );
           const at = (type, touchPoints) => send("Input.dispatchTouchEvent", { type, touchPoints });
@@ -461,9 +461,11 @@ try {
               type,
               touchPoints: type === "touchEnd" ? [] : [{ id: 1, x, y }],
             });
-          await at("touchStart", q[0], q[1]);
           let box = null;
-          if (where !== "chạm") {
+          // gửi liền nhau, không chờ từng lệnh: máy chậm mà chờ thì cú chạm nhanh thành cú giữ
+          if (where === "chạm") await Promise.all([at("touchStart", q[0], q[1]), at("touchEnd")]);
+          else {
+            await at("touchStart", q[0], q[1]);
             await waitUntilTrue(() => js("Boolean(document.getElementById('giu-o'))"), 5000, 40);
             box = JSON.parse(
               await js(
@@ -473,8 +475,8 @@ try {
             if (SHOTS) await shot(`${name}-giu-${id}`);
             const to = where === "chọn" && box ? box.o.at(-1) : [w / 2, 4];
             await at("touchMove", to[0], to[1]);
+            await at("touchEnd");
           }
-          await at("touchEnd");
           await waitUntilTrue(() => js("!document.getElementById('giu-o')"), 5000, 40);
           const gui = JSON.parse(
             await js(
@@ -494,10 +496,12 @@ try {
         const swap = await holdSlot("sk-slot3", "chọn");
         check(
           inView(swap.box) &&
+            swap.box.o.length === 6 &&
+            !swap.box.o.some((o) => o[3]) &&
             swap.gui.length === 1 &&
             swap.gui[0][0] === "skillSlot" &&
             swap.gui[0][1].slot === 3,
-          `giữ ô chiêu rồi thả vào một chiêu: đổi, không tung (${JSON.stringify(swap)})`,
+          `giữ ô chiêu rồi thả vào một chiêu: đủ sáu ô, không cắt chữ, đổi, không tung (${JSON.stringify(swap)})`,
         );
         const drop = await holdSlot("sk-slot3", "huỷ");
         await js("window.__mockSkills.emit(); 1");
