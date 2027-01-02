@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { bacThem, CAU, cauVan, DAY, LE, sanDai, THEM } from "./loi-di-vung.mjs";
+import { getMap } from "@tien-gioi/shared";
+import { BO_CUC } from "./bo-cuc";
+import { bacThem, CAU, cauVan, CUM, DAY, LE, LOI_CU, loiCu, sanDai, THEM } from "./loi-di-vung.mjs";
 
 const O = 16;
 interface Hinh {
@@ -60,3 +62,37 @@ describe.each(Object.keys(THEM))("thềm và sân vùng %s (mục 114)", (v) => 
     for (const k of Object.keys(THEM)) if (k !== v) expect(dau(sanDai(k, 9, 6))).not.toBe(s);
   });
 });
+
+describe.each(Object.keys(LOI_CU))("lối lát cũ ở cổng phụ %s (#3989)", (v) => {
+  const bc = BO_CUC.find((b) => b.map === v)!;
+  const loi = bc.nha.filter((c) => c.v === "loi_cu");
+  const map = getMap(v)!;
+  it("bắt đầu sát cổng phụ, liền mạch, sát đất, không chặn, mọi cụm có tâm ở ô đi được", () => {
+    expect(loi.length).toBeGreaterThanOrEqual(6);
+    const tam = loi.map((c) => [c.o[0] + CUM / 2, c.o[1] + CUM / 2] as const);
+    const xa = map.portals.map((p) => Math.hypot(p.x / 32 - tam[0]![0], p.y / 32 - tam[0]![1]));
+    expect(Math.min(...xa)).toBeLessThan(2.5);
+    tam.forEach(([x, y], i) => {
+      expect(loi[i]!.dat, loi[i]!.ten).toBe(true);
+      expect(loi[i]!.chan, loi[i]!.ten).toBeUndefined();
+      expect(map.circleBlocked(x * 32, y * 32, 14), loi[i]!.ten).toBe(false);
+      if (i) expect(Math.hypot(x - tam[i - 1]![0], y - tam[i - 1]![1])).toBeLessThan(3);
+    });
+  });
+  it("thưa dần khi xa cổng; phiến rời nhau, không thành ô vuông phủ kín", () => {
+    const d = loi.map((c) => phuCum(loiCu(v, c.p!.n, c.p!.hat)));
+    expect(d[0]).toBeGreaterThan(d.at(-1)! * 2);
+    for (const x of d) {
+      expect(x).toBeGreaterThan(0.06);
+      expect(x).toBeLessThan(0.7);
+    }
+  });
+});
+function phuCum(t: Hinh) {
+  let d = 0;
+  for (let y = 0; y < t.h; y++) for (let x = 0; x < t.w; x++) if (t.dac(x, y)) d++;
+  // viền khung luôn hở: cụm cạnh nhau không dính thành mảng
+  for (let k = 0; k < t.w; k++)
+    for (const [x, y] of [[k, 0], [k, t.h - 1], [0, k], [t.w - 1, k]] as const) expect(t.dac(x, y)).toBe(false); // prettier-ignore
+  return d / (t.w * t.h);
+}
