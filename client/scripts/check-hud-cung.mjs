@@ -713,10 +713,14 @@ try {
           b.classList.add('ready'); document.querySelector('.bar.exp').after(b); await wait();
           const up = { btn: box(b), exp: box(document.querySelector('.bar.exp')), dpad: box(document.getElementById('dpad')) };
           b.classList.toggle('ready', had); home.append(b);
-          document.getElementById('btn-menu').click(); await wait();
-          const menu = box(document.getElementById('hud-menu-items'));
-          const inMenu = home.id === 'hud-menu-items' ? box(b) : null;
-          return JSON.stringify({ up, menu, inMenu });
+          // ☰ mở tấm Menu kiểu mới (chunk nạp lúc bấm); ô và nút Đóng đủ cỡ chạm
+          document.getElementById('btn-menu').click();
+          const tam = () => document.querySelector('#menu-moi:not([hidden]) .mmoi-sheet');
+          for (const end = performance.now() + 15000; !tam() && performance.now() < end; ) await wait();
+          await Promise.all((tam()?.getAnimations() ?? []).map((a) => a.finished)); // tấm trượt lên 24 px
+          const nut = [...(tam()?.querySelectorAll('button') ?? [])].map(box);
+          const o = { up, menu: tam() && box(tam()), nut: nut.length, be: nut.filter((n) => n.w < 44 || n.h < 44).length };
+          return JSON.stringify(o);
         })()`),
         );
         check(
@@ -724,12 +728,15 @@ try {
           `đủ tu vi: Đột phá dưới thanh tu vi, cao ${r.up.btn.h}`,
         );
         check(
-          r.menu.w > 0 && r.menu.x >= 0 && r.menu.x + r.menu.w <= w && r.menu.y + r.menu.h <= h,
-          `menu mở nằm trong màn (${[r.menu.x, r.menu.y, r.menu.w, r.menu.h].map(Math.round)})`,
+          r.menu?.w > 0 && r.menu.x >= 0 && r.menu.x + r.menu.w <= w && r.menu.y + r.menu.h <= h,
+          `menu mở nằm trong màn (${r.menu && Object.values(r.menu).map(Math.round)})`,
         );
-        check(!r.inMenu || (r.inMenu.w >= 44 && r.inMenu.h >= 44), "mục Đột phá trong menu >= 44");
+        check(r.nut >= 6 && r.be === 0, `tấm Menu: ${r.nut} nút, ${r.be} nút dưới 44 px`);
         await shot(`${name}-menu`);
-        await js("document.getElementById('btn-menu').click(); 1");
+        const dong = await js(
+          "document.querySelector('#menu-moi .mmoi-close')?.click(); Boolean(document.querySelector('#menu-moi')?.hidden)",
+        );
+        check(dong, "nút Đóng của tấm Menu");
       }
     }
   }
