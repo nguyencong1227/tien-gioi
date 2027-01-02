@@ -201,13 +201,21 @@ try {
       check(miss.length === 0, `chạm trúng nút${bad(miss.map((b) => `${b.id} -> ${b.hit}`))}`);
       if (HUD === "cung") {
         // Thông báo nhận đồ (#3919): năm món tên dài một lúc, không dòng nào đè nút, bảng hay người
-        const feed = JSON.parse(
-          await js(`(() => {
+        const readFeed = (tay) =>
+          js(`(() => {
+          document.documentElement.dataset.tay = '${tay}';
           const feed = document.getElementById('gain-feed'); feed.replaceChildren();
           window.__ui.onInv({ slots: [], cd: {}, gained: ['nanh_soi', 'xich_mang_kiem', 'phu_hoa_dan', 'thuong_hoi_huyet_dan', 'kinh_bich_thuy_hoi_xuan'].map((itemId) => ({ itemId, qty: 1 })) });
           const out = [...feed.children].map((e) => { e.style.animation = 'none'; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
+          document.documentElement.dataset.tay = 'phai';
           return JSON.stringify(out);
-        })()`),
+        })()`).then(JSON.parse);
+        const feedL = await readFeed("trai");
+        const feed = await readFeed("phai");
+        check(
+          feed.length === feedL.length &&
+            feed.every((f, i) => Math.abs(w - f.x - f.w - feedL[i].x) <= 1 && f.y === feedL[i].y),
+          `thông báo nhận đồ lật gương khi đổi bên nút (${feedL.map((f) => Math.round(f.x))})`,
         );
         const hitFeed = [
           ...list.map((b) => ({ ...b, round: false })),
@@ -338,6 +346,7 @@ try {
           return new DOMRect(p.x, p.y, Math.max(0, Math.min(p.right, c.right) - p.x), Math.max(0, Math.min(p.bottom, c.bottom) - p.y));
         };
         const look = (ten, panels) => {
+          lat(ten, panels);
           const vis = panels.map($).filter((e) => e && e.checkVisibility() && e.getBoundingClientRect().width > 0);
           const loi = [];
           for (const e of vis) {
@@ -349,6 +358,17 @@ try {
             }
           }
           out.push({ ten, hop: vis.map((e) => { const p = boxOf(e); return e.id + ' ' + [p.x, p.y, p.width, p.height].map(Math.round); }), loi });
+        };
+        // "Đổi bên nút" (#3884): bật lên thì mỗi hộp phải nằm đúng chỗ ảnh gương của nó qua trục dọc, nên mọi kiểm khe / đè ở trên đúng cho cả hai bên
+        const root = document.documentElement;
+        const lat = (ten, them) => {
+          const list = [...new Set([...keys, ...them, 'hud', 'minimap-wrap', 'chat', 'btn-menu', 'joyzone'])].map($).filter((e) => e && e.checkVisibility() && e.getBoundingClientRect().width > 0);
+          const at = () => list.map((e) => { const r = e.getBoundingClientRect(); const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return [r.left, r.right, r.top, r.width, r.height, e.tagName !== 'BUTTON' || e.contains(t)]; });
+          root.dataset.tay = 'phai'; const a = at();
+          root.dataset.tay = 'trai'; const b = at();
+          root.dataset.tay = 'phai';
+          const loi = list.flatMap((e, i) => Math.abs(innerWidth - a[i][1] - b[i][0]) > 1 || [2, 3, 4].some((k) => Math.abs(a[i][k] - b[i][k]) > 1) || a[i][5] !== b[i][5] ? [e.id + ' ' + b[i].map(Number).map(Math.round) + ' thay vì ' + [innerWidth - a[i][1], innerWidth - a[i][0], ...a[i].slice(2)].map(Number).map(Math.round)] : []);
+          out.push({ ten: 'đổi bên: ' + ten, hop: [list.length + ' hộp lật gương'], loi });
         };
         const name = window.__scene.me().name;
         const mem = (n, hp) => ({ name: n, realm: 1, tier: 1, hp, maxHp: 100, online: true, map: 'lac_ha' });
@@ -374,6 +394,8 @@ try {
         ui.onDuelState({ phase: 'fight', opponent: 'Dao Huu Hai Nguyet', startsInMs: 0, endsInMs: 90000 });
         await wait(); look('quyết đấu', ['duel-hud']); $('duel-hud').hidden = true;
         $('boss-bar').hidden = false; look('trùm', ['boss-bar']); $('boss-bar').hidden = true;
+        // khung chat lâu không có tin thì nghỉ (chỉ còn nút mở): ép trạng thái đó, không chờ hẹn giờ
+        for (const nghi of [true, false]) { $('chat').classList.toggle('idle', nghi); lat(nghi ? 'chat nghỉ' : 'chat vừa có tin', []); }
         return JSON.stringify(out);
       })()`),
       );
@@ -702,6 +724,37 @@ try {
         await js(
           "window.__scene.room.send = window.__scene.room.__mac; window.__scene.room.__mac = undefined; 1",
         );
+        // Ô "Đổi bên nút" ở Cài đặt: bấm là đổi ngay và nhớ; chạm vào nửa phải thì cần nổi chạy, chạm nửa trái thì không
+        if (w === 844 && scheme === "joystick") {
+          const tay = () =>
+            js(
+              "JSON.stringify([document.documentElement.dataset.tay, localStorage.getItem('tg_tay')])",
+            );
+          const stick = async (x) => {
+            await send("Input.dispatchTouchEvent", {
+              type: "touchStart",
+              touchPoints: [{ id: 1, x, y: h - 30 }],
+            });
+            await send("Input.dispatchTouchEvent", {
+              type: "touchMove",
+              touchPoints: [{ id: 1, x: x - 40, y: h - 30 }],
+            });
+            const on = await js("window.__joystick.active && window.__joystick.x < -0.5");
+            await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+            return on;
+          };
+          const right0 = await stick(w - 300);
+          await js("document.getElementById('set-tay-trai').click(); 1");
+          const on = await tay();
+          const right = await stick(w - 300);
+          await shot(`${name}-tay-trai`);
+          await js("document.getElementById('set-tay-trai').click(); 1");
+          const off = await tay();
+          check(
+            on === '["trai","trai"]' && off === '["phai","phai"]' && right && !right0,
+            `ô Đổi bên nút: đổi ngay, nhớ, cần nổi sang nửa phải (${on} ${off} ${right0} ${right})`,
+          );
+        }
         // đủ tu vi: nút Đột phá lên ngay dưới thanh tu vi; mở menu: hộp nằm trong màn
         const r = JSON.parse(
           await js(`(async () => {
@@ -719,7 +772,9 @@ try {
           for (const end = performance.now() + 15000; !tam() && performance.now() < end; ) await wait();
           await Promise.all((tam()?.getAnimations() ?? []).map((a) => a.finished)); // tấm trượt lên 24 px
           const nut = [...(tam()?.querySelectorAll('button') ?? [])].map(box);
-          const o = { up, menu: tam() && box(tam()), nut: nut.length, be: nut.filter((n) => n.w < 44 || n.h < 44).length };
+          const root = document.documentElement;
+          root.dataset.tay = 'trai'; const trai = tam() && box(tam()); root.dataset.tay = 'phai';
+          const o = { up, trai, menu: tam() && box(tam()), nut: nut.length, be: nut.filter((n) => n.w < 44 || n.h < 44).length };
           return JSON.stringify(o);
         })()`),
         );
@@ -730,6 +785,10 @@ try {
         check(
           r.menu?.w > 0 && r.menu.x >= 0 && r.menu.x + r.menu.w <= w && r.menu.y + r.menu.h <= h,
           `menu mở nằm trong màn (${r.menu && Object.values(r.menu).map(Math.round)})`,
+        );
+        check(
+          r.menu && Math.abs(w - r.menu.x - r.menu.w - r.trai.x) <= 1 && r.trai.y === r.menu.y,
+          `đổi bên: tấm Menu lật gương (${r.trai && Object.values(r.trai).map(Math.round)})`,
         );
         check(r.nut >= 6 && r.be === 0, `tấm Menu: ${r.nut} nút, ${r.be} nút dưới 44 px`);
         await shot(`${name}-menu`);
