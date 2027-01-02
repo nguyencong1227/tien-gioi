@@ -15,6 +15,7 @@ import {
   defaultLook,
   displayLook,
   encodeLook,
+  newLook,
   sanitizeLook,
   type CosmeticDef,
   type Gender,
@@ -212,6 +213,57 @@ describe("defaultLook (bảng thật)", () => {
 
   it("bảng không có mục khởi đầu thì mã 0 (bộ kiểm dữ liệu báo, không ném lỗi)", () => {
     expect(defaultLook("nam", [])).toMatchObject({ face: 0, hair: 0 });
+  });
+});
+
+describe("newLook (chỉ nhân vật tạo mới, #3985)", () => {
+  const thay = (code: number, slot: string, over: Partial<CosmeticDef>) =>
+    COSMETICS.map((d) => (d.slot === slot && d.code === code ? { ...d, ...over } : d));
+
+  it("nam = defaultLook; nữ = tóc 11 + mặt 4, các ô khác như defaultLook", () => {
+    expect(newLook("nam")).toEqual(defaultLook("nam"));
+    expect(newLook("nu")).toEqual({ ...defaultLook("nu"), hair: 11, face: 4 });
+    expect(newLook()).toEqual(newLook("nam"));
+  });
+
+  it("hai giới mới tạo khác cả tóc lẫn mặt", () => {
+    expect(newLook("nu").hair).not.toBe(newLook("nam").hair);
+    expect(newLook("nu").face).not.toBe(newLook("nam").face);
+  });
+
+  it("qua được luật tạo nhân vật: gửi bộ này lên từ defaultLook thì nhận nguyên", () => {
+    for (const gender of ["nam", "nu"] as const)
+      expect(
+        sanitizeLook(encodeLook(newLook(gender)), {
+          gender,
+          owned: new Set(),
+          prev: defaultLook(gender),
+          mode: "create",
+        }),
+      ).toEqual(newLook(gender));
+  });
+
+  it("mã không còn là mục khởi đầu dùng được (gỡ, đổi nguồn, sai giới, vắng) thì riêng ô đó về defaultLook", () => {
+    const cu = defaultLook("nu").hair;
+    for (const over of [
+      { retired: true },
+      { source: { kind: "shop", price: 10 } },
+      { for: "nam" },
+    ] as const)
+      expect(newLook("nu", thay(11, "hair", over))).toEqual({ ...newLook("nu"), hair: cu });
+    const vang = COSMETICS.filter((d) => !(d.slot === "face" && d.code === 4));
+    expect(newLook("nu", vang)).toEqual({ ...newLook("nu"), face: defaultLook("nu").face });
+  });
+
+  it("hồ sơ cũ KHÔNG đổi hình: không có look / look rác / thiếu ô vẫn ra mặt 1 + tóc 1", () => {
+    for (const gender of ["nam", "nu"] as const) {
+      expect(defaultLook(gender)).toMatchObject({ face: 1, hair: 1 });
+      for (const s of [undefined, "", "!!"]) {
+        expect(decodeLook(s, gender)).toEqual(defaultLook(gender));
+        expect(displayLook(s, gender)).toEqual(defaultLook(gender));
+      }
+      expect(decodeLook("3", gender)).toEqual({ ...defaultLook(gender), skin: 3 });
+    }
   });
 });
 

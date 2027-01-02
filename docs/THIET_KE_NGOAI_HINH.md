@@ -85,6 +85,7 @@ Năm tư thế (`thrust` kiếm chỉ / đâm, `sweep` vung ngang, `raise` giơ 
 export const LOOK_KEYS = ["skin","face","eyeColor","hair","hairColor","outfit","legs","boots","hat","cloak","accessory","weaponSkin","dyeA","dyeB"] as const; // THỨ TỰ cố định: chỉ thêm ở cuối
 export type Look = Record<(typeof LOOK_KEYS)[number], number>; // mỗi giá trị là số nguyên >= 0; 0 = mặc định / theo trang bị / không đeo
 export function defaultLook(g?: Gender): Look;       // bộ khởi đầu của giới (mọi giá trị trong tập MIỄN PHÍ)
+export function newLook(g?: Gender): Look;           // CHỈ nhân vật TẠO MỚI: nam = defaultLook, nữ = tóc 11 + mặt 4 (#3985); nạp hồ sơ / đọc chuỗi giữ defaultLook
 export function encodeLook(l: Look): string;         // chuỗi công khai: các số hệ 36 nối bằng ".", theo LOOK_KEYS
 export function decodeLook(s: unknown, g?: Gender): Look; // KHÔNG tin: ô thiếu / hỏng = giá trị KHỞI ĐẦU của ô, thừa ô bỏ, chuỗi rác hoặc > LOOK_STR_MAX = defaultLook; không ném lỗi
 export function displayLook(s: unknown, g?: Gender): Look; // cho CLIENT vẽ người bất kỳ: màu ngoài bảng -> 0, mã lạ -> 0 (riêng mặt / tóc -> khởi đầu); KHÔNG kiểm sở hữu
