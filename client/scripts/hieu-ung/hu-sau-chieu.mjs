@@ -54,7 +54,7 @@ function mungTen(m, x, y, g, L, r, a = 255) {
 }
 
 /** HU-129 Hàn Thi Tỏa Mạch (khung 2..5 lặp): đất đóng băng in một BÀN TAY XÁC khổng lồ, KINH MẠCH sáng chạy từ lòng bàn tay ra năm ngón, huyệt nhấp nháy; hàn khí bốn phía bị HÚT vào lòng tay; quanh rìa là những bàn tay cứng đờ nhô khỏi băng. */
-function hanThiToaMach(k) {
+function hanThiToaMach(k, vuot = false) {
   const m = new Man(164, 152);
   const [cx, cy, RX, RY] = [82, 104, 75, 40];
   const lan = [0.38, 0.76, 1, 1, 1, 1, 1, 1][k];
@@ -141,7 +141,15 @@ function hanThiToaMach(k) {
       // ngón dài ngắn khác nhau, mỗi tay một ngón gập; ngón cái tách thấp ở bên trong
       const h = x < cx ? 1 : -1;
       const gap = i % 3;
-      for (let j = 0; j < 3; j++) {
+      // bản U: bốn ngón CÙNG quắp như vuốt, không ngón nào giơ thẳng một mình nên không thành ký hiệu tay
+      if (vuot)
+        for (let j = 0; j < 4; j++) {
+          const o = [co[0] + (j - 1.5) * 2.9 * s + nga * 5 * s, co[1] - 5.5 * s];
+          const L = [9, 12.5, 11.5, 8.5][h > 0 ? j : 3 - j] * s * (1 + 0.06 * ((i + j) % 3));
+          const dinh = [o[0] + (j - 1.5) * 2 * s, o[1] - L];
+          net(m, cong(o, dinh, [dinh[0] + h * 3.6 * s, o[1] - L * 0.42]), (t) => (1.5 - 0.7 * t) * s, da, mo); // prettier-ignore
+        }
+      for (let j = 0; j < 3 && !vuot; j++) {
         const o = [co[0] + (j - 1) * 3.3 * s + nga * 5 * s, co[1] - 6 * s];
         const L = [8.5, 11.5, 9.5][j] * s;
         const xoe = (j - 1) * 2.6 * s;
@@ -627,7 +635,7 @@ const banU = (ve, tru = () => null) => ({
 
 const NGAY = "2027-01-02";
 export const HU_SAU_CHIEU = {
-  "HU-129": muc(164, 152, [82, 104], hanThiToaMach, "Hàn Thi Tỏa Mạch (Băng, zone)", ", khung 2-5 lặp: bàn tay xác in dưới băng, kinh mạch sáng chạy ra năm ngón, hàn khí bị hút vào lòng tay; tay cứng đờ nhô ở rìa", { pha: { lap: [2, 5] }, ngay: NGAY }), // prettier-ignore
+  "HU-129": muc(164, 152, [82, 104], hanThiToaMach, "Hàn Thi Tỏa Mạch (Băng, zone)", ", khung 2-5 lặp: bàn tay xác in dưới băng, kinh mạch sáng chạy ra năm ngón, hàn khí bị hút vào lòng tay; tay cứng đờ nhô ở rìa", { pha: { lap: [2, 5] }, ngay: NGAY, u: { ten: "ngón quắp như vuốt", ngay: NGAY, ve: (k) => hanThiToaMach(k, true), chu_thich: "Cùng thiết kế với bản T: sáu bàn tay ở rìa quắp cả bốn ngón như vuốt, hết giống ký hiệu tay" } }), // prettier-ignore
   "HU-130": muc(160, 104, [108, 52], bangTienVu, "Băng Tiễn Vũ (Băng, bolt)", ", 4 khung bay + 5 khung trúng: nắm mảnh băng dáng đầu tên lao so le; trúng thì bung khóm tinh thể rồi vỡ thành mưa vụn", { so_khung: 9, pha: { bay: [0, 3], trung: [4, 8] }, ngay: NGAY }), // prettier-ignore
   "HU-131": muc(160, 152, [80, 108], hanTiemPhuc, "Hàn Tiêm Phục (Băng, trap)", ": ụ tuyết phủ tro lấm tấm đầu kim; dẫm phải thì kim băng bật thẳng lên từng vòng, tro tung, băng nở từ trong ra", { pha: { lap: [0, 0] }, ngay: NGAY }), // prettier-ignore
   "HU-132": muc(164, 152, [82, 112], phongLamPhuc, "Phong Lâm Phục (Phong, trap)", ": vòng trận xoáy chìm dưới đất; dẫm phải thì rừng dao gió trong suốt mọc quanh như trúc, nghiêng quét rồi tan", { pha: { lap: [0, 0] }, ngay: NGAY, u: banU(phongLamPhuc, (k) => chemNgang(new Man(164, 152), k)) }), // prettier-ignore
