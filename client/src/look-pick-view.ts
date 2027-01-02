@@ -58,7 +58,10 @@ export function initialLookView(
   };
 }
 
-/** Ngoại hình `look` của giới `from` chuyển sang giới `to`: đang nguyên bộ mặc định của `from` thì lấy bộ mặc định của `to` (chưa chọn gì vẫn là chưa chọn gì), đã chọn thì giữ ô còn hợp lệ. */
+/**
+ * Ngoại hình `look` của giới `from` chuyển sang giới `to`: tóc / mặt nào còn bằng mặc định của `from` thì sang mặc định của `to` (xét TỪNG ô: chỉnh màu da trước rồi mới đổi giới vẫn ra hình của
+ * giới mới); ô khác giữ nếu còn hợp lệ.
+ */
 function lookForGender(
   look: unknown,
   from: Gender,
@@ -66,12 +69,14 @@ function lookForGender(
   table: readonly CosmeticDef[],
 ): Look {
   const l = normalizeCreateLook(look, from, table);
-  return encodeLook(l) === encodeLook(newLook(from, table))
-    ? newLook(to, table)
-    : normalizeCreateLook(look, to, table);
+  const cu = newLook(from, table);
+  const moi = newLook(to, table);
+  const doi = { ...l };
+  for (const k of ["hair", "face"] as const) if (l[k] === cu[k]) doi[k] = moi[k];
+  return normalizeCreateLook(doi, to, table);
 }
 
-/** Áp một thao tác lên trạng thái, trả trạng thái MỚI (không sửa đầu vào). Đổi giới: giữ ô còn hợp lệ (màu...), ô không còn hợp giới về bộ mặc định của giới mới; chưa chọn gì thì sang hẳn bộ của giới mới. */
+/** Áp một thao tác lên trạng thái, trả trạng thái MỚI (không sửa đầu vào). Đổi giới: giữ ô còn hợp lệ (màu...), ô không còn hợp giới về bộ mặc định của giới mới; tóc / mặt chưa chọn thì theo giới mới. */
 export function reduceLookView(
   view: LookPickView,
   action: LookPickAction,
@@ -89,7 +94,7 @@ export function reduceLookView(
 }
 
 /**
- * Nhận ngoại hình do bảng Ở MÀN KHÁC vừa chọn (cùng `tg.pendingLook`): giữ giới của bảng này, làm sạch lại theo giới đó (ô không hợp giới về bộ mặc định); `from` là giới của bảng kia, bảng kia chưa chọn gì thì bảng này cũng về bộ mặc định. KHÔNG ghi bộ nhớ (bảng nguồn đã ghi),
+ * Nhận ngoại hình do bảng Ở MÀN KHÁC vừa chọn (cùng `tg.pendingLook`): giữ giới của bảng này, làm sạch lại theo giới đó (ô không hợp giới về bộ mặc định); `from` là giới của bảng kia, tóc / mặt bảng kia chưa chọn thì bảng này cũng lấy mặc định của giới mình. KHÔNG ghi bộ nhớ (bảng nguồn đã ghi),
  * nên người chơi thấy trên màn đang mở đúng cái sẽ gửi đi. Rác (không phải đối tượng ngoại hình) thì giữ nguyên.
  */
 export function adoptLook(

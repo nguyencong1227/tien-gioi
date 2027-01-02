@@ -197,7 +197,14 @@ describe("bộ mặc định của nhân vật tạo mới (bảng thật, #3985
   it("đã chọn thì đổi giới giữ lựa chọn", () => {
     const v = reduceLookView(goc("nam"), { type: "set", key: "hair", value: 2 });
     const nu = reduceLookView(v, { type: "gender", gender: "nu" });
-    expect(nu.look).toMatchObject({ hair: 2, face: defaultLook("nam").face });
+    expect(nu.look).toMatchObject({ hair: 2, face: newLook("nu").face }); // mặt chưa chọn thì theo giới mới
+  });
+
+  it("chỉnh màu da trước rồi mới đổi giới: da giữ, tóc + mặt theo giới mới, hai chiều", () => {
+    const v = reduceLookView(goc("nam"), { type: "set", key: "skin", value: 5 });
+    const nu = reduceLookView(v, { type: "gender", gender: "nu" });
+    expect(nu.look).toEqual({ ...newLook("nu"), skin: 5 });
+    expect(reduceLookView(nu, { type: "gender", gender: "nam" }).look).toEqual(v.look);
   });
 
   it("nữ chủ động chọn tóc 1 + mặt 1: được ghi để gửi đi và đọc lại nguyên vẹn", () => {
