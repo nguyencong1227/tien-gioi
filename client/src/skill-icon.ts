@@ -90,6 +90,19 @@ export interface SkillIconDef {
 /** Vị trí từng chiêu trong tờ; `Map` nên id độc ("constructor") không khớp gì. */
 const O_CHIEU: ReadonlyMap<unknown, number> = new Map(TO.id.map((id, i) => [id, i]));
 
+/**
+ * Nền CSS của kinh quyển (#3876): hình riêng của chiêu đầy ô, hình quyển sách nhỏ ở góc dưới phải. Ô phải vuông: lớp dưới phóng cả tờ sao cho đúng một ô của tờ vừa
+ * khung. Chiêu chưa có ô trong tờ thì null (giữ hình sách).
+ */
+export function nenKinhQuyen(skillId: unknown, sach: string): string | null {
+  const o = O_CHIEU.get(skillId);
+  if (o === undefined) return null;
+  const hang = Math.ceil(TO.id.length / TO.cot);
+  const x = ((o % TO.cot) / (TO.cot - 1)) * 100;
+  const y = (Math.floor(o / TO.cot) / (hang - 1)) * 100;
+  return `${sach} 100% 100%/46% no-repeat,url("/assets/bieu-tuong/chieu.png?v=${TO.v}") ${x}% ${y}%/${TO.cot * 100}% ${hang * 100}%`;
+}
+
 /** Vùng đặt hình riêng trong khung 24 x 24: lọt trong nét khung trong cùng của mọi phẩm. */
 const HINH = { dau: 3, canh: 18 } as const;
 

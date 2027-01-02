@@ -10,6 +10,7 @@
 
 ### Người chơi
 
+- **Kinh quyển hiện hình của chiêu nó dạy (C, mục 150.3, #3876):** ở túi đồ, cửa hàng, thưởng nhiệm vụ và thông báo nhận đồ, mỗi quyển nay mang đúng hình như ở ô chiêu, kèm quyển sách nhỏ ở góc. Trước đây các quyển chỉ khác nhau ở màu bìa và dấu nhỏ.
 - **Cỡ nút Nhỏ / Vừa / Lớn (C, mục 151.7, #3884):** trên điện thoại, Cài đặt có mục "Cỡ nút trên màn chơi", đổi là thấy ngay và được nhớ. Màn nhỏ thì Lớn chỉ nới ít hoặc giữ như Vừa, để nút không che nhân vật và thanh trùm.
 - **Đổi bên nút cho người thuận tay trái (C, mục 151.7, #3884):** trên điện thoại, Cài đặt có ô "Đổi bên nút". Bật lên thì nút đánh sang trái, điều khiển di chuyển sang phải, các bảng trên màn chơi cũng đổi bên theo.
 - **Âm Sương Trạch: bãi cát ven biển có đồ triều bỏ lại (J, #3989):** vỏ sò, ốc, sao biển, rong dạt nằm rải rác, không chặn đường.

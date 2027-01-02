@@ -10768,6 +10768,10 @@ html[data-input="touch"][data-orient="portrait"] .ky-ngo-box {
     image-rendering: pixelated;
   }
 }
+/* kinh quyển: hình chiêu là tờ 48 px đã làm mịn, không phải điểm ảnh 24 px */
+.hinh-mon.hinh-kinh {
+  image-rendering: auto;
+}
 /* Màn 3x: 36 px = 4,5 lần hình gốc nên điểm ảnh xen kẽ 4 và 5; 40 px = đúng 5 lần. Lề âm giữ nguyên chỗ chiếm trong ô (ô túi ở máy rộng 360 chỉ còn 37 px bên trong) */
 @media (min-resolution: 3dppx) {
   .slot-icon.hinh-mon.hinh-mon.hinh-mon.hinh-mon {
