@@ -24,9 +24,12 @@ Ghép bằng `composeFrameInto` của game trên gói `client/public/assets/avat
 | Mũ x phụ kiện đeo ở đầu, cổ | 20 mũ x 8 phụ kiện, nhìn xuống và ngang | Không lỗi |
 | Áo choàng x phụ kiện | 11 x 26, đứng nhìn xuống, đi ngang, đứng nhìn từ sau | Không lỗi |
 | Áo choàng x y phục | 11 x 34, đứng nhìn xuống, đi ngang, chém nhìn từ sau | Không lỗi |
+| Phụ kiện x y phục | 26 x 13 y phục khác dáng nhau, đứng nhìn xuống | Không lỗi |
+| Hài x y phục | 17 x 34, đi ngang (phần chân) | Không lỗi |
+| Kiếm x y phục | 12 kiếm khác dáng nhau x 34, chém ngang, cỡ thật | Không lỗi |
 
 ## Chưa xem
 
-- Y phục x kiếm, y phục x phụ kiện, y phục x hài, tóc x phụ kiện, và bộ ba món trở lên.
+- Tóc x phụ kiện, và bộ ba món trở lên. Các cặp ở bảng trên chỉ xem ở những tư thế đã ghi.
 - Tóc 51 đội mũ còn hai tua vàng hai bên. Kiểu này chưa mở bán; cần sửa trước khi bán.
 - Màn tạo nhân vật chưa chụp trong trình duyệt; chỉ xem hình phóng từ bộ ghép.
