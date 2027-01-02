@@ -434,6 +434,17 @@ try {
           ve('đang gục', () => { $('death').hidden = false; }, () => { $('death').hidden = true; }, [$('death').firstElementChild]);
           ve('bí cảnh', () => document.body.classList.add('in-dungeon'), () => document.body.classList.remove('in-dungeon'), []);
           ve('quyết đấu', () => document.body.classList.add('in-duel'), () => document.body.classList.remove('in-duel'), []);
+          {
+            // biểu ngữ trùm thế giới lúc báo trước (chưa có thanh trùm): dòng báo xuống dưới nó; --wb-h do ResizeObserver của ui.ts ghi sau khi vẽ
+            const wb = $('wb-banner');
+            $('wb-title').textContent = 'Trùm thế giới: Hàn Phách Cổ Long'; $('wb-timer-label').textContent = 'Xuất hiện sau'; $('wb-timer').textContent = '05:00';
+            wb.hidden = false; await wait();
+            if (!wb.checkVisibility()) out.push({ ten: 'biểu ngữ trùm thế giới', hop: [], loi: ['không hiện'] });
+            do1('có biểu ngữ trùm thế giới', ['wb-banner', 'hud', 'minimap-wrap', 'chat', 'qt-toggle']);
+            wb.hidden = true; await wait();
+            const y = do1('biểu ngữ đã tắt', ['chat']);
+            if (Math.abs(y - duoi) > 1) out.at(-1).loi.push('không về dưới chat');
+          }
           t.innerHTML = '';
         }
         bam(); await wait(); look('đội + nhiệm vụ mở', ['party-panel', 'quest-tracker', 'hud']);
