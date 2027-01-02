@@ -782,11 +782,11 @@ describe("TelegraphLayer: đạn có hình nhiều khung (#2942)", () => {
     expect(imgs[0]!.visible).toBe(false);
     layer.update(60);
     expect(imgs[0]).toMatchObject({ visible: true, key: "mf:dq-09-bay", rotation: Math.PI });
-    expect(imgs[0]).toMatchObject({ flipY: true, origin: [42 / 56, 0.5], frame: { name: "1" } });
+    expect(imgs[0]).toMatchObject({ flipY: true, origin: [41 / 52, 0.5], frame: { name: "1" } });
     layer.boltHit(70, 210, 120); // đạn ở (64, 200)
     layer.update(330);
     expect(imgs[0]).toMatchObject({ x: 70, y: 210, key: "mf:dq-09-trung", rotation: 0 });
-    expect(imgs[0]).toMatchObject({ flipY: false, origin: [0.5, 32 / 48], frame: { name: "3" } });
+    expect(imgs[0]).toMatchObject({ flipY: false, origin: [0.5, 21 / 34], frame: { name: "3" } });
     layer.update(120 + 629);
     expect(layer.stats().bolts).toBe(1);
     layer.update(120 + 630);
