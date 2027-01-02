@@ -10,6 +10,7 @@
 
 ### Người chơi
 
+- **Âm Sương Trạch: bãi cát ven biển có đồ triều bỏ lại (J, #3989):** vỏ sò, ốc, sao biển, rong dạt nằm rải rác, không chặn đường.
 - **U Hùng Lĩnh: đá nhỏ ven đường có dáng đá (J, #3989):** trước đây mỗi viên nằm trên một miếng nền vuông như bị dán vào đất; va chạm không đổi.
 - **Menu kiểu mới thành MẶC ĐỊNH, bảng cũ được gỡ (B, mục 150 / 151, Refs #3880 #3881 #3882; A chốt bật mặc định):** Đạo thể (sáu ô hai bên nhân vật, dấu ▲ tốt hơn, nút Mặc N món, Thọ nguyên / Thần thức), Túi đồ (▲, lọc, sắp xếp, khoá món), Công pháp (khung xem trước chiêu, gắn ô bằng một chạm), Nhiệm vụ (thẻ có mặt người giao, hình mục tiêu, tiến độ, Dẫn đường một chạm) và Menu ☰ ô hình lớn trên điện thoại nay hiện cho MỌI người chơi, không cần `?menu=moi`. Không còn `?menu=cu`: các bảng Nhân vật, Công pháp và thẻ "Đang làm" của Sổ nhiệm vụ kiểu cũ đã xoá khỏi mã (gói tải lười `ui-panels` nhẹ đi ~4,7 KB, tổng JS khởi động ~1 KB); thẻ "Đã hoàn thành", lưới Túi, hộp xác nhận vứt và hàng nút HUD trên máy tính giữ nguyên. Id nút cũ (`#btn-char`, `#btn-skills`...) và phím tắt giữ nguyên.
 - **Quái và trùm đuổi theo không còn quẫy chân như nhấp nháy (M, #3970):** rõ nhất ở rắn, vượn con, cóc; tốc độ di chuyển không đổi.
