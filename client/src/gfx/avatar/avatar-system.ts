@@ -259,7 +259,7 @@ export class AvatarSystem {
     );
   }
 
-  /** Khoá ngoại hình (cũng bắt đầu nạp các tệp lớp còn thiếu). Gọi khi trang bị / ngoại hình đổi, KHÔNG mỗi khung. */
+  /** Khoá ngoại hình (tệp lớp nạp khi người đó có chỗ ngồi và xin hàng đầu tiên). Gọi khi trang bị / ngoại hình đổi, KHÔNG mỗi khung. */
   lookKeyFor(p: AvatarPlayerView): string {
     const spec: AvatarLookSpec = {
       gender: p.gender,
@@ -270,10 +270,10 @@ export class AvatarSystem {
       weapon: typeof p.weapon === "string" ? p.weapon : "",
       grey: greyStageOf(p.grey),
     };
-    if (!this.v2Enabled) return this.store.register(spec); // không bật tám hướng: y như trước
+    if (!this.v2Enabled) return this.store.register(spec, true); // không bật tám hướng: y như trước
     const key = avatarLookKey(spec, this.manifest);
     this.specs.set(key, spec);
-    this.keyOf(key); // bắt đầu nạp tờ; cảnh vẫn giữ khoá GỐC để gói được chọn lại mỗi khung (tờ v2 lỗi thì lùi về bản 1)
+    this.keyOf(key); // ghi vào kho của gói được chọn; cảnh vẫn giữ khoá GỐC để gói được chọn lại mỗi khung (tờ v2 lỗi thì lùi về bản 1)
     return key;
   }
 
@@ -292,8 +292,10 @@ export class AvatarSystem {
       const spec = this.specs.get(lookKey);
       if (!spec) return this.store.latest(lookKey);
       up =
-        v2 && eligibleForV2(spec, this.manifest, v2.pack.manifest) ? v2.store.register(spec) : null;
-      if (up === null) this.store.register(spec);
+        v2 && eligibleForV2(spec, this.manifest, v2.pack.manifest)
+          ? v2.store.register(spec, true)
+          : null;
+      if (up === null) this.store.register(spec, true);
       this.upgraded.set(lookKey, up);
     }
     if (up === null || !v2) return this.store.latest(lookKey);
@@ -302,7 +304,7 @@ export class AvatarSystem {
     if (v2.store.broken(k)) {
       v2.store.assets(k, "idle"); // hết hạn chờ thì thử tải lại
       const spec = this.specs.get(lookKey);
-      return spec ? this.store.register(spec) : this.store.latest(lookKey);
+      return spec ? this.store.register(spec, true) : this.store.latest(lookKey);
     }
     return V2_KEY_PREFIX + k;
   }

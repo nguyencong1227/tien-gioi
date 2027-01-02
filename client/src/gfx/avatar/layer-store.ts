@@ -71,6 +71,8 @@ export class AvatarLayerStore {
   private readonly renamed = new Map<string, string>();
   /** Tệp lớp của từng khoá (tính một lần ở `register`): chạm / bỏ tờ tra ở đây, khỏi dựng lại bảng mỗi lần gọi. */
   private readonly filesOf = new Map<string, readonly string[]>();
+  /** Khoá `register(spec, true)` chưa ai xin hàng: chưa nạp tờ nào (#4028). */
+  private readonly unasked = new Set<string>();
   /** Lượt chạm gần nhất của từng tờ (số thứ tự tăng dần): nhỏ nhất = dùng lâu nhất = bỏ trước. */
   private readonly touched = new Map<string, number>();
   private anchors: Slot<AvatarAnchors> | null = null;
@@ -87,12 +89,20 @@ export class AvatarLayerStore {
     this.capBytes = o.capBytes ?? AVATAR_STORE_CAP_MB * 1024 * 1024;
   }
 
-  /** Khoá nhận dạng chung hàng của ngoại hình này (đồng thời ghi nhớ để `assets(khoá)` dựng được) và bắt đầu nạp các tệp còn thiếu. */
-  register(spec: AvatarLookSpec): string {
+  /**
+   * Khoá nhận dạng chung hàng của ngoại hình này (đồng thời ghi nhớ để `assets(khoá)` dựng được) và bắt đầu nạp các tệp còn thiếu.
+   * `lazy`: chỉ nạp bảng neo, tờ lớp chờ tới lần `assets` đầu. Cảnh dùng cách này vì đám đông phần lớn không có chỗ ngồi (vẽ bản dựng sẵn): giải mã tờ của họ làm đứng hình lúc vào trấn (#4028).
+   */
+  register(spec: AvatarLookSpec, lazy = false): string {
     const key = this.latest(avatarLookKey(spec, this.o.manifest));
     if (!this.specs.has(key)) {
       this.specs.set(key, spec);
       this.filesOf.set(key, Object.values(layerFilesOf(spec, this.o.manifest)));
+    }
+    if (lazy) {
+      this.unasked.add(key);
+      this.loadAnchors();
+      return key;
     }
     this.touch(key);
     this.ensureLoading(key);
@@ -122,6 +132,7 @@ export class AvatarLayerStore {
   assets(lookKey: string, state?: AvatarState): LookAssets | null {
     const group = this.groupOfState(state);
     const ck = group ? `${lookKey}#${group}` : lookKey;
+    if (this.unasked.delete(lookKey)) this.ensureLoading(lookKey); // tờ gốc luôn nạp, kể cả khi hàng đầu tiên là hàng chiêu (nhóm khác)
     this.touch(ck);
     const have = this.built.get(ck);
     if (have) return have;

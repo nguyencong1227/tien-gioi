@@ -203,6 +203,7 @@ import type { SocialDeps } from "./panels/social-modal";
 import type { AmbushDeps } from "./panels/ambush-modal";
 import { LEAVE_BUTTONS, pickPromptButton, pickVisible, type PromptAnswer } from "./prompts";
 import { dirOfArrowKey, moveFocus, ownsArrowKeys, withFocusKept } from "./panel-nav";
+import { nenKinhQuyen } from "./skill-icon";
 import { skillsBadgeCount, type SkillsPanelModel } from "./skills-panel";
 import type { SkillsMoiDeps } from "./panels/skills-moi";
 import type { PanelTabsDeps, TabId } from "./panels/panel-tabs";
@@ -783,10 +784,15 @@ const slotNameEls: HTMLElement[] = [];
 const slotQtyEls: HTMLElement[] = [];
 const slotCdEls: HTMLElement[] = [];
 
-/** Áp biểu tượng vật phẩm. KHÔNG lót nền cùng màu món: hình chìm vào viên bi cùng màu (173 / 310 món, #3919); khung chung ở luật `.hinh-mon` của `style.css`. */
+/** Áp biểu tượng vật phẩm. KHÔNG lót nền cùng màu món: hình chìm vào viên bi cùng màu (173 / 310 món, #3919); khung chung ở luật `.hinh-mon` của `style.css`. Kinh quyển hiện hình của chiêu nó dạy (`nenKinhQuyen`). */
 function applyItemVisual(el: HTMLElement, def: ItemDef | undefined) {
   el.classList.toggle("hinh-mon", !!def);
-  el.style.backgroundImage = def ? `url("/assets/items/${def.id}.png")` : "none";
+  const hinh = def ? `url("/assets/items/${def.id}.png")` : "none";
+  const kinh = nenKinhQuyen(def?.teaches, hinh);
+  el.classList.toggle("hinh-kinh", !!kinh);
+  // gán `background` trước để xoá cỡ / vị trí của kinh quyển lúc ô đổi sang món khác
+  el.style.background = kinh ?? "";
+  if (!kinh) el.style.backgroundImage = hinh;
 }
 
 function getCtx(): QuestCtx {
