@@ -2,7 +2,7 @@
 // `HINH[slug] = { dang, ve(màu, dáng) -> Tranh }`, `màu` theo cột `Biến thể` của docs/canh-quan/u_hung_linh.md; mọi điểm ảnh đặc hẳn.
 // Tuyết là một BƯỚC VẼ riêng (`phuTuyet`: đọng trên mặt ngửa của từng lớp cành / tảng đá), không phải đổi màu cả khối.
 import { coBong, cucDai, hoaChuong, hoaLiTi } from "../bai-hoa.mjs";
-import { bam, tong, Tranh, tron } from "../net.mjs";
+import { bam, tong, Tranh, trongBai, tron } from "../net.mjs";
 import { kho, khoiDa } from "./ho-lam-hai.mjs";
 
 const TUYET = [0x7f97ac, 0xa9bfcf, 0xcfdfe8, 0xe9f2f7, 0xffffff];
@@ -1290,6 +1290,7 @@ function nenDa(v, y0, hat) {
     const tren =
       y0 + Math.round(Math.sin((x / v.w) * Math.PI * 4 + hat) * 1.4 + bam(x >> 1, hat, 7) * 2);
     for (let y = tren; y < v.h; y++) {
+      if (!trongBai(x, y, v.w, v.h, hat)) continue;
       const h = bam(x >> 1, y >> 1, hat);
       v.px(
         x,
@@ -1298,6 +1299,11 @@ function nenDa(v, y0, hat) {
       );
     }
   }
+}
+/** Xén góc và mép của mảnh đá thấp theo cùng dáng với `nenDa`, gọi TRƯỚC khi viền: khối đá, tuyết chạm mép ô không còn thành vạch cắt thẳng. */
+function xenMep(v, hat) {
+  for (let y = 0; y < v.h; y++)
+    for (let x = 0; x < v.w; x++) if (!trongBai(x, y, v.w, v.h, hat)) v.s.set(x, y, 0, 0);
 }
 function daXam(_m, d) {
   const v = o16();
@@ -1320,8 +1326,9 @@ function daXam(_m, d) {
       ],
     ][d],
   );
+  xenMep(v, 601 + d);
   v.vien(VIEN);
-  chanTuyet(v, [[1, 10], [0, 9], [3], [1, 10]][d], 15, d % 2 === 0);
+  chanTuyet(v, [[3, 8], [2, 8], [4], [3, 8]][d], 15, d % 2 === 0);
   return v;
 }
 function daPhuGia(_m, d) {
@@ -1344,6 +1351,7 @@ function daPhuGia(_m, d) {
     ][d],
   );
   phuTuyet(v, { day: 2, ti: 1, hat: 341 + d });
+  xenMep(v, 611 + d);
   v.vien(VIEN);
   // nhũ băng ở mép tuyết
   for (const [x, y] of [
@@ -1361,7 +1369,7 @@ function daPhuGia(_m, d) {
     v.px(x, y, 0xffffff);
     v.px(x, y + 1, 0xbfe2f0);
   }
-  chanTuyet(v, [[0, 11], [2], [6], [8]][d], 15, false);
+  chanTuyet(v, [[3, 8], [3], [6], [7]][d], 15, false);
   return v;
 }
 function soi(_m, d) {
@@ -1514,14 +1522,15 @@ function daDai(_m, d) {
     ][d],
   );
   phuTuyet(v, { day: 2, ti: 0.7, hat: 399 + d });
+  xenMep(v, 621 + d);
   v.vien(VIEN);
   chanTuyet(
     v,
     [
-      [1, 14, 25],
+      [3, 14, 23],
       [5, 21],
       [10, 19],
-      [14, 26],
+      [14, 24],
       [3, 22],
     ][d],
     15,

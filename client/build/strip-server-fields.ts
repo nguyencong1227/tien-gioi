@@ -118,6 +118,7 @@ export const SERVER_FIELD_TARGETS: readonly FieldTarget[] = [
   { file: "ky-ngo-data", decl: "KY_NGO_EVENTS", spread: true, drop: { "": KY_NGO_SERVER_ONLY } },
   { file: "ky-ngo-dot2", decl: "KY_NGO_DOT2", optional: true, drop: { "": KY_NGO_SERVER_ONLY } },
   { file: "ky-ngo-dot3", decl: "KY_NGO_DOT3", optional: true, drop: { "": KY_NGO_SERVER_ONLY } },
+  { file: "ky-ngo-dot4", decl: "KY_NGO_DOT4", optional: true, drop: { "": KY_NGO_SERVER_ONLY } },
 ];
 
 export interface PruneResult {
