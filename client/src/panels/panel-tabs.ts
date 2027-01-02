@@ -1,6 +1,6 @@
 /**
  * Thanh thẻ DƯỚI ĐÁY của bốn bảng chính (Đạo thể, Công pháp, Túi đồ, Nhiệm vụ) + nút Đóng: đổi bảng bằng MỘT chạm, nhớ thẻ và chỗ cuộn lần trước
- * (QUYET_DINH_M3 mục 151.5, `docs/THIET_KE_MENU_TRUC_QUAN.md`). Chỉ chạy khi bật `?menu=moi` (`menu-moi-flag.ts`); NẠP LƯỜI (chunk `ui-panels`, xem `panels-loader.ts`).
+ * (QUYET_DINH_M3 mục 151.5, `docs/THIET_KE_MENU_TRUC_QUAN.md`). Bật mặc định (lớp `menu-moi`, `menu-moi-flag.ts`); NẠP LƯỜI (chunk `ui-panels`, xem `panels-loader.ts`).
  *
  * Vì sao nằm TRONG từng tấm (không phải một thanh nổi riêng): thanh là con cuối của `.sheet`, dính đáy (`position: sticky`, `sheet.css`), nên chung khung `role="dialog"` (focus
  * bàn phím / trình đọc màn hình không ra ngoài bảng), chung vùng an toàn, và mũi tên đi giữa các nút theo hình học (`panel-nav.ts`) mà không viết thêm gì.

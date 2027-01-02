@@ -44,6 +44,31 @@ export function nguoiTruocQuai(
   return y - NGUOI_TREN < quai.y + quaiNuaCao ? quai.z + 0.01 : z;
 }
 
+/** Một món đồ rơi, phần cần để chọn tên hiện. */
+interface MonCoTen {
+  root: { x: number; y: number };
+  label: { width: number; setVisible(v: boolean): unknown };
+  bac: number;
+}
+
+/** Hai tên cách nhau ít hơn chừng này (px) theo chiều dọc là đè nhau. */
+export const TEN_CAO = 14;
+
+/** Nhiều món rơi chồng một chỗ: tên nào đè lên tên được ưu tiên hơn thì ẩn (#3969). Ưu tiên món sắp nhặt (`gan`), rồi món hiếm hơn. Chỉ gọi khi bộ đồ hoặc món sắp nhặt đổi. */
+export function chonNhan<T extends MonCoTen>(ds: Iterable<T>, gan?: T): void {
+  const giu: T[] = [];
+  const uu = (m: T) => (m === gan ? 9 : m.bac);
+  for (const m of [...ds].sort((a, b) => uu(b) - uu(a))) {
+    const hien = !giu.some(
+      (g) =>
+        Math.abs(g.root.y - m.root.y) < TEN_CAO &&
+        Math.abs(g.root.x - m.root.x) < (g.label.width + m.label.width) / 2,
+    );
+    m.label.setVisible(hien);
+    if (hien) giu.push(m);
+  }
+}
+
 export class LootDepth {
   private readonly grid: OccluderGrid;
   private readonly cand: Int32Array;

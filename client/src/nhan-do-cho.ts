@@ -117,3 +117,18 @@ export function datChoNhanDo(doc: Document, feed: HTMLElement): void {
   }
   while (feed.children.length > dong) dongBo(feed, bang.length > 0).remove();
 }
+
+/**
+ * Linh thạch đến dồn (hạ nhiều quái, bán nhiều món) thì cộng vào một dòng, không thì chúng đẩy mất dòng món đồ (#3969). Nhận và tiêu đi hai dòng riêng. Gỡ dòng cũ cùng
+ * dấu, trả về số để ghi lên dòng mới.
+ */
+export function gopLinhThach(feed: HTMLElement, them: number): number {
+  for (const e of [...feed.children] as HTMLElement[]) {
+    const cu = Number(e.dataset.linhThach);
+    if (cu * them > 0) {
+      e.remove();
+      return cu + them;
+    }
+  }
+  return them;
+}
