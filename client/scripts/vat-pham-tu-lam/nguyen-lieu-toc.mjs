@@ -1,7 +1,7 @@
 // Mười tám nguyên liệu của năm tộc yêu (#3848): Hồ, Xà, Hổ, Viên, Hùng. Thay "icon tạm bằng mã" ở nhánh `drawItemIcon`. CHỜ NGƯỜI DÙNG TICK thì mới vào game.
 // Khung 24x24, sáng từ trên-trái, bóng đổ dưới chân, viền tối 1 px như các icon tự làm khác. Bốn túi mật và ba tấm da phải khác nhau ngay ở DÁNG, không chỉ ở màu.
 
-const { abs, atan2, cos, floor, hypot, max, min, PI, round, sin, sqrt } = Math;
+const { abs, cos, floor, hypot, max, min, PI, round, sin, sqrt } = Math;
 /** Dải màu năm bậc từ tối tới sáng; `l` trong khoảng -1..1. */
 const bac = (l) => (l > 0.86 ? 4 : l > 0.48 ? 3 : l > 0.06 ? 2 : l > -0.38 ? 1 : 0);
 
@@ -93,13 +93,12 @@ const HINH = {
   },
   mat_ho: {
     muc: 0x2c3010,
-    // túi mật vàng xanh thuôn dài treo trên sợi dây, lót một chiếc lá phong đỏ phía sau
+    // túi mật vàng xanh thuôn dài treo trên sợi dây, một chiếc đuôi cáo đỏ chóp trắng vắt phía sau
     ve(s) {
       const M = [0x54601c, 0x788428, 0xa0ac38, 0xccd458, 0xf4f8a8];
-      // lá phong năm thuỳ, gân sáng
-      const P = [[17, 4.4], [20.6, 9], [20.4, 14.6], [17, 19.4]]; // prettier-ignore
-      for (const [x, y] of P) ong(s, [[12.6, 12.4, 4.4], [x, y, 0.6]], [0x781c24, 0xa02c28, 0xc83c2c, 0xe85c38, 0xf88c58]); // prettier-ignore
-      for (const [x, y] of P) for (let k = 0.3; k < 0.85; k += 0.08) s.set(round(12.6 + (x - 12.6) * k), round(12.4 + (y - 12.4) * k), 0xf8a468); // prettier-ignore
+      const C = [0x842c18, 0xb4441c, 0xdc6428, 0xf48c40, 0xffbc78];
+      const W = [0xb8a8a0, 0xd8ccc4, 0xf0e8e0, 0xffffff, 0xffffff];
+      ong(s, [[9, 19.4, 1.6], [14, 19, 2.6], [18, 15.4, 3.4], [18.6, 10.4, 3.2], [17.4, 6.4, 2.2], [15.4, 3.4, 0.8]], (t, k) => (t > 0.74 + 0.05 * cos(k * 6) ? W : C)); // prettier-ignore
       to(s, (x, y) => (hypot((x - 8.4) / 6.1, (y - 13.4) / 7.6) < 1 && y > 6 ? [[0x2c3010, 0x2c3010, 0x2c3010, 0x2c3010, 0x2c3010], 0] : null)); // prettier-ignore
       cau(s, 8.4, 14, 5.2, 6.4, M, 0.42);
       ong(s, [[8.4, 8, 1.2], [8.8, 5, 1]], M); // prettier-ignore
@@ -289,17 +288,16 @@ const HINH = {
   // ---- Viên tộc ----
   vien_mao: {
     muc: 0x2c2a30,
-    // bó lông vượn buộc dây, ngọn túm nhọn cong như đầu bút
+    // nắm lông vượn thắt dây ở giữa, hai đầu toè thành từng sợi rời
     ve(s) {
       const L = [0x5c5a60, 0x807e84, 0xa8a4a8, 0xccc8c8, 0xf0ecec];
       const L2 = [0x48464c, 0x68666c, 0x8c888c, 0xaca8ac, 0xd0cccc];
-      const soi = (x, y) => ((x * 2 + floor(y / 3)) % 5 < 2 ? L2 : L);
-      // ngọn: phình rồi túm nhọn về bên trái
-      ong(s, [[13, 9, 2.6], [12.6, 12.4, 4.8], [10.6, 16, 4], [7.4, 19.4, 2], [4.2, 21, 0.7]], (t, k, x, y) => soi(x, y)); // prettier-ignore
-      // gốc lông toè ngắn phía trên dây
-      for (const [x, y] of [[9, 3], [12, 2], [15, 2], [18, 4]]) ong(s, [[13.4, 8, 1.6], [x, y, 0.8]], x % 2 ? L : L2); // prettier-ignore
-      ong(s, [[10.2, 7.6, 1.5], [16.8, 8.4, 1.5]], THUNG); // prettier-ignore
-      ong(s, [[16.6, 8.6, 0.9], [19, 12, 0.7], [18.6, 14.6, 0.6]], THUNG); // prettier-ignore
+      // ngọn dài phía dưới: sợi ngoài vẽ trước, sợi giữa đè lên
+      for (const [x, y, c, u] of [[2.6, 17, L2, -1], [20.6, 17.4, L2, 1], [5.6, 20.4, L, -1], [18, 20.6, L2, 1], [14.4, 21, L, 0.4], [10, 21, L, -0.5]]) ong(s, [[11.5, 8.6, 1.8], [11.5 + (x - 11.5) * 0.62 + u * 0.8, 13.4, 2], [x, y, 0.6]], c); // prettier-ignore
+      // gốc toè ngắn phía trên
+      for (const [x, y, c] of [[5.6, 3.6, L2], [17.4, 3.6, L2], [9.4, 2.2, L], [13.8, 2.2, L]]) ong(s, [[11.5, 8, 1.8], [x, y, 0.7]], c); // prettier-ignore
+      ong(s, [[8.8, 8.4, 1.4], [14.4, 8.4, 1.4]], THUNG); // prettier-ignore
+      ong(s, [[14.6, 9, 0.8], [17.4, 10.6, 0.7]], THUNG); // prettier-ignore
     },
   },
   vien_tam_huyet: {
@@ -337,23 +335,26 @@ const HINH = {
   // ---- Hùng tộc ----
   hung_bi: {
     muc: 0x343c4c,
-    // cuộn da gấu tuyết dày bó dây, mép lông xù, mặt cắt cuộn tròn ở đầu
+    // da gấu tuyết cuộn bó dây, đầu gấu hai tai tròn gục phía trước, một bàn chân có móng thò xuống
     ve(s) {
       const T = [0x7c8ca4, 0xa4b4c8, 0xccd8e4, 0xe8f0f8, 0xffffff];
       const X = [0x8494ac, 0x98a8bc, 0xb4c4d4, 0xd4e0ec, 0xf0f8ff];
-      ong(s, [[8.2, 13, 6.2], [15.4, 13, 6.2]], (t, k, x, y) => ((x * 3 + y * 2) % 7 < 2 ? X : T)); // prettier-ignore
-      // lông xù ở mép trên và dưới
-      for (const x of [5, 8, 11, 14, 17, 19]) diem(s, x < 12 ? 0xffffff : 0xe8f0f8, [[x, 6], [x + 1, 7]]); // prettier-ignore
-      for (const x of [4, 7, 10, 13, 16, 19]) diem(s, 0x7c8ca4, [[x, 20], [x - 1, 19]]); // prettier-ignore
-      // mặt cắt: da thuộc nâu cuộn xoắn giữa lớp lông
-      const cx = 7.4;
-      to(s, (x, y) => {
-        const d = hypot((x - cx) / 4.6, (y - 13) / 5.6);
-        if (d > 1) return null;
-        const v = (d * 2.6 + atan2(y - 13, x - cx) / (2 * PI) + 2) % 1;
-        return [v < 0.42 ? THUNG : T, 0.5 - (y - 13) * 0.08];
-      });
-      for (const x of [13, 18]) ong(s, [[x, 7, 0.8], [x + 0.8, 13, 0.8], [x, 19, 0.8]], DAY); // prettier-ignore
+      const xu = (t, k, x, y) => ((x * 3 + y * 2) % 7 < 2 ? X : T);
+      ong(s, [[7, 9.6, 5.4], [16.6, 9.6, 5.4]], xu); // prettier-ignore
+      for (const x of [6, 9, 12, 15, 18]) diem(s, x < 12 ? 0xffffff : 0xe8f0f8, [[x, 3], [x + 1, 4]]); // prettier-ignore
+      ong(s, [[14, 4.4, 0.8], [14.8, 9.6, 0.8], [14, 15, 0.8]], DAY); // prettier-ignore
+      // bàn chân thò xuống, móng sẫm
+      ong(s, [[18.4, 12, 2.6], [18.8, 18, 2.4]], xu); // prettier-ignore
+      diem(s, 0x343c4c, [[17, 20], [19, 20], [21, 19]]); // prettier-ignore
+      // khe tối quanh đầu rồi tới tai, đầu, mõm
+      to(s, (x, y) => (hypot((x - 7.6) / 6.6, (y - 14.2) / 6) < 1 ? [[0x5c6c84, 0x5c6c84, 0x5c6c84, 0x5c6c84, 0x5c6c84], 0] : null)); // prettier-ignore
+      for (const x of [3.4, 11.8]) {
+        cau(s, x, 10, 2.2, 2.2, T);
+        diem(s, 0xa08c94, [[round(x), 10]]); // prettier-ignore
+      }
+      cau(s, 7.6, 15, 5.6, 5.2, T);
+      cau(s, 7.6, 17.4, 2.8, 2.2, [0xa4b4c8, 0xccd8e4, 0xe8f0f8, 0xffffff, 0xffffff]);
+      diem(s, 0x343c4c, [[7, 16], [8, 16], [4, 14], [5, 14], [10, 14], [11, 14], [7, 18], [8, 18]]); // prettier-ignore
     },
   },
   hung_dam: {
@@ -418,7 +419,7 @@ const HINH = {
 
 const TEN = [
   ["da_ho_lam_hai", "Da Hồ Lâm Hải", "tấm da cáo bạc treo, đầu còn hai tai nhọn, sống lưng và chóp đuôi hồng"],
-  ["mat_ho", "Mật Hồ", "túi mật vàng xanh thuôn dài treo dây, lót một chiếc lá phong đỏ"],
+  ["mat_ho", "Mật Hồ", "túi mật vàng xanh thuôn dài treo dây, một chiếc đuôi cáo đỏ chóp trắng vắt phía sau"],
   ["chau_mi_ho", "Châu Mị Hồ", "con ngươi cáo hoá châu hồng tía, khe mắt dọc, hai dải mị khí ôm hai bên"],
   ["van_tuong_ho_dien", "Vân Tương Hồ Điệp", "hai con cáo mây cuộn nối đuôi nhau quanh lõi sáng, một trắng một tím"],
   ["xa_thue", "Xà Thuế", "xác rắn lột rỗng uốn ba khúc, vân vảy mờ, hốc mắt rỗng"],
@@ -428,10 +429,10 @@ const TEN = [
   ["ho_bi", "Hổ Bì", "da hổ trải đủ bốn chân và đầu, vằn đen, đuôi khoanh"],
   ["ho_nha", "Hổ Nha", "nanh cọp cong làm bùa, chụp đồng, dây đỏ thắt nút hai bên"],
   ["ho_cot", "Hổ Cốt", "khúc xương ống gãy lộ tuỷ vàng, vạch ngân quanh đầu xương"],
-  ["vien_mao", "Viên Mao", "bó lông vượn xám buộc dây gai, ngọn túm nhọn như đầu bút"],
+  ["vien_mao", "Viên Mao", "nắm lông vượn xám thắt dây gai ở giữa, hai đầu toè thành từng sợi"],
   ["vien_tam_huyet", "Viên Tâm Huyết", "giọt huyết đỏ trong, giữa lòng còn một đốm lửa vàng ấm"],
   ["xuyen_bich_giac", "Xuyên Bích Giác", "sừng xoắn xanh xám, đầu mòn tù, vụn đá văng quanh"],
-  ["hung_bi", "Tuyết Hùng Bì", "cuộn da gấu tuyết dày bó dây đỏ, mép lông xù"],
+  ["hung_bi", "Tuyết Hùng Bì", "da gấu tuyết cuộn bó dây đỏ, đầu gấu gục phía trước, một bàn chân có móng thò xuống"],
   ["hung_dam", "Hùng Đảm", "hai túi mật gấu phơi khô nhăn, xâu chung một sợi dây"],
   ["hung_chuong", "Hùng Chưởng", "bàn tay gấu nhìn lòng, bốn móng dài, đệm thịt chai"],
   ["thai_nhac_dam", "Thái Nhạc Hùng Đởm", "khối mật nặng như hòn núi ba đỉnh, cuống buộc dây đỏ, vỏ nứt lộ ruột vàng"],
