@@ -13,6 +13,7 @@ import { BLOCKING, T, TILE, formatTiledJson, type TiledMap } from "@tien-gioi/sh
 import { bam } from "../canh-quan/net.mjs";
 import { bau, hop, loangO, nhieu, trong, xa, type Diem } from "./phac-han-giao";
 import type { Hop } from "./bo-cuc";
+import { opVach } from "./op-vach";
 import { chanCua, DO as DO_TAY, senHo } from "./do-lac-ha-rong";
 
 export const CU = 96;
@@ -197,6 +198,26 @@ const O_CHAN = new Set(
     Array.from({ length: w * h }, (_, i) => (y + Math.floor(i / w)) * W + x + (i % w)),
   ),
 );
+/** Khối đá lớn ốp vách (#3989, KC-72); chừa chân đồ cảnh đứng trong đá. */
+export function vachLacHa(): Do[] {
+  const g = luoi();
+  const con = Uint8Array.from(g, (t, i) => Number(t === T.Rock && !O_CHAN.has(i)));
+  const ra: Do[] = [];
+  const trong = (x: number, y: number) =>
+    x >= 0 && y >= 0 && x < W && y < H && con[y * W + x] === 1;
+  opVach(
+    W,
+    H,
+    trong,
+    () => false,
+    ([x, y, w, h], hat) => {
+      for (let j = 0; j < h; j++) con.fill(0, (y + j) * W + x, (y + j) * W + x + w);
+      if (w > 2) ra.push(["vach_lac_ha", x + w / 2, y + h, w, hat]); // hốc hai ô chỉ có vài chỗ: để đá rời
+    },
+    3,
+  );
+  return ra;
+}
 /** Số bước đi bộ từ sân trấn; -1 là không tới được. Chân đồ cảnh có tính, tường nhà trấn thì không (đất mới ở ngoài trấn). */
 export const buocTuTran = (g: Uint8Array) =>
   loangO(W, H, [48, 48], (x, y) => {

@@ -4,6 +4,7 @@
  */
 import type { Surface } from "../avatar/surface.mjs";
 import { vachBang } from "./vach-bang.mjs";
+import { vachDa } from "./vach-da.mjs";
 import { vachSon } from "./vach-son.mjs";
 import { HINH } from "../canh-quan/vung/lac-ha-rong.mjs";
 import { bam } from "../canh-quan/net.mjs";
@@ -60,6 +61,7 @@ export const LOAI: Readonly<Record<string, Loai>> = {
   ...RONG,
   ...ME_HAT,
   hat_vach: giao(vachSon),
+  vach_lac_ha: giao((n: number, hat: number) => vachDa("lac_ha", n, hat)),
   ...(HINH as unknown as Record<string, Loai>),
   dien_do: mieu(() => M.mieuDo(), 9, 3),
   lu_huong: mieu(() => M.luHuong(), 3, 1),
@@ -71,7 +73,13 @@ export const LOAI: Readonly<Record<string, Loai>> = {
 /** Nổi trên mặt nước: mọi ô dưới hình phải là nước. */
 export const NOI: readonly string[] = ["sen_ho", "thuyen_sen", "giao_senLanh", "giao_cauXuong"];
 /** Mảnh phủ lên ô đá có sẵn của bản đồ (vách băng, tường gãy Hàn Giao Lĩnh): chân phải ở đúng ô đá. */
-export const PHU_DA: readonly string[] = ["giao_vach", "giao_gayNgang", "giao_gayDoc", "hat_vach"];
+export const PHU_DA: readonly string[] = [
+  "giao_vach",
+  "giao_gayNgang",
+  "giao_gayDoc",
+  "hat_vach",
+  "vach_lac_ha",
+];
 /** Nằm bẹt: vẽ dưới mọi thứ đứng. */
 export const SAT_DAT: readonly string[] = [
   "hoa_hoe_rung",

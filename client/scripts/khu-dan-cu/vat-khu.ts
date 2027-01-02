@@ -318,7 +318,20 @@ export function vatKhu(bc: BoCuc): VatKhu[] {
       bong: tron((x + 0.5) * TILE, (y + 0.9) * TILE, 22, 9),
     });
   }
-  return [...ra, ...treo];
+  const het = [...ra, ...treo];
+  return bc.catDinh ? het.map(catDinh) : het;
+}
+
+/** Bỏ các hàng trống trên đỉnh, dời neo theo nên chỗ vẽ trong game không đổi. Đồ chuyển động giữ nguyên khung. */
+function catDinh(m: VatKhu): VatKhu {
+  if (m.khung.length !== 1) return m;
+  const s = m.khung[0]!;
+  let bo = 0;
+  while (bo < s.h - 1 && !s.data.subarray(bo * s.w * 4, (bo + 1) * s.w * 4).some((v) => v)) bo++;
+  if (!bo) return m;
+  const moi = new Surface(s.w, s.h - bo);
+  moi.data.set(s.data.subarray(bo * s.w * 4));
+  return { ...m, khung: [moi], neo: [m.neo[0], m.neo[1] - bo] };
 }
 
 /** Cây cỡ thường trong tờ cảnh quan của vùng. */

@@ -10,7 +10,7 @@ import { xepDo } from "./dat-do-rong";
 import type { Do } from "./do-lac-ha-rong";
 import { AM_SUONG_RONG } from "./phac-am-suong-rong";
 import { HAC_PHONG_RONG } from "./phac-hac-phong-rong";
-import { DAO_VUON, DO as DO_LAC_HA, HOE_RUNG } from "./phac-lac-ha-rong";
+import { DAO_VUON, DO as DO_LAC_HA, HOE_RUNG, vachLacHa } from "./phac-lac-ha-rong";
 import type { BanPhac } from "./phac-rong";
 
 export type Hop = readonly [x: number, y: number, w: number, h: number];
@@ -32,6 +32,8 @@ export interface BoCuc {
   readonly chiHinh?: true;
   /** Trại để ngỏ giữa bãi trống, không tường: ranh giới vùng an toàn không cần kín. */
   readonly ngo?: true;
+  /** Tờ hình sát trần bộ nhớ: bỏ các hàng trống trên đỉnh hình đứng yên. */
+  readonly catDinh?: true;
   /** Vùng an toàn mới: hợp của các chữ nhật (thay cho vòng tròn `town.r`). */
   readonly vung: readonly Hop[];
   /** Đổi nền theo thứ tự. */
@@ -96,6 +98,7 @@ const doRong = (p: BanPhac) =>
 export const LAC_HA: BoCuc = {
   map: "lac_ha",
   kieu: "lac_ha",
+  catDinh: true,
   vung: [
     [40, 31, 27, 29],
     [28, 46, 12, 14],
@@ -214,7 +217,7 @@ export const LAC_HA: BoCuc = {
     ...DAO_VUON.map(([x, y]) => ["dao_hoa", x, y] as const),
     ...HOE_RUNG.map(([x, y]) => ["hoe_xanh", x, y] as const),
   ],
-  ngoai: DO_LAC_HA,
+  ngoai: [...vachLacHa(), ...DO_LAC_HA],
   npc: {
     truong_tran: [43, 37.2],
     an_gia_van_mong: [54.5, 37.6],

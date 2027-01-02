@@ -162,7 +162,7 @@ describe("Lạc Hà 160 x 160", () => {
       const to = dongTo(LAC_HA);
       expect(to.chinh.mb).toBeLessThanOrEqual(TRAN_MB);
       const trong = { ...LAC_HA, ngoai: [], cay: LAC_HA.cay.filter(([, x, y]) => x < P.CU && y < P.CU) }; // prettier-ignore
-      expect(to.soVat - dongTo(trong).soVat).toBe(P.DO.length + P.DAO_VUON.length + P.HOE_RUNG.length); // prettier-ignore
+      expect(to.soVat - dongTo(trong).soVat).toBe(P.DO.length + P.vachLacHa().length + P.DAO_VUON.length + P.HOE_RUNG.length); // prettier-ignore
       const ngoi = to.data.vat.filter((v) => v.v.startsWith("ngoi_vo"));
       expect(ngoi.length).toBe(5);
       for (const v of ngoi) expect(v.z).toBe("dat");

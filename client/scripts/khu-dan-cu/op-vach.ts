@@ -5,8 +5,6 @@
 import { bam } from "../canh-quan/net.mjs";
 import { SAU } from "./vach-bang.mjs";
 
-/** Số dáng vách mỗi bề rộng: giữ tờ hình dưới trần bộ nhớ. */
-const SO_DANG = 4;
 /** Khối đặc ít nhất `DAY` x `DAY` ô thì ốp vách. */
 const DAY = 4;
 
@@ -29,28 +27,29 @@ function khoiDay(W: number, H: number, da: HoiO): Uint8Array {
   return ra;
 }
 
-/** `trong`: ô đá chưa có mảnh nào phủ (sai khi ra ngoài bản đồ). `hep`: chỗ ốp cả mảnh hai ô dù khối nhỏ. `them` nhận từng mảnh và phải làm `trong` của các ô đó thành sai. */
+/** `trong`: ô đá chưa có mảnh nào phủ (sai khi ra ngoài bản đồ). `hep`: chỗ ốp cả mảnh hai ô dù khối nhỏ. `them` nhận từng mảnh và phải làm `trong` của các ô đó thành sai. `soDang`: số dáng mỗi bề rộng, ít đi khi tờ hình sát trần bộ nhớ. */
 export function opVach(
   W: number,
   H: number,
   trong: HoiO,
   hep: HoiO,
   them: (o: O4, hat: number) => void,
+  soDang = 4,
 ) {
   /** Dáng vách đã xếp theo ô, để hai mảnh kề nhau không cùng dáng. */
   const dang = new Uint8Array(W * H);
   const chonDang = (x: number, y: number, a: number) => {
-    const ke = new Array<number>(SO_DANG + 1).fill(0);
+    const ke = new Array<number>(soDang + 1).fill(0);
     // trùng với mảnh bên cạnh lộ hơn trùng với mảnh trên, dưới
     const dem = (u: number, v: number, nang = 1) => {
       if (u >= 0 && u < W && v >= 0 && v < H) ke[dang[v * W + u]!]! += nang;
     };
     for (let j = 0; j < SAU; j++) for (const u of [x - 1, x + a]) dem(u, y - j, 9);
     for (let i = 0; i < a; i++) for (const v of [y + 1, y - SAU]) dem(x + i, v);
-    const dau = Math.floor(bam(x, y, 72) * SO_DANG);
+    const dau = Math.floor(bam(x, y, 72) * soDang);
     let tot = 1 + dau;
-    for (let k = 1; k < SO_DANG; k++) {
-      const h = 1 + ((dau + k) % SO_DANG);
+    for (let k = 1; k < soDang; k++) {
+      const h = 1 + ((dau + k) % soDang);
       if (ke[h]! < ke[tot]!) tot = h;
     }
     for (let j = 0; j < SAU; j++) dang.fill(tot, (y - j) * W + x, (y - j) * W + x + a);
