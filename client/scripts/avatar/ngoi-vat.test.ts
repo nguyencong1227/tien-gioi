@@ -1,7 +1,7 @@
 // Dáng NGỒI trên vật bay (mục 147, 148): ngồi sát mặt vật, không cắt mép, không cầm kiếm, cùng nhịp và nối liền với ngự kiếm.
 import { describe, expect, it } from "vitest";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
-import { frameLayers, LOOKS } from "./compose.mjs";
+import { frameLayers, LOOKS, OUTFITS } from "./compose.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { DONG_TAC } from "./dong-tac.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
@@ -46,6 +46,27 @@ describe("dáng ngồi trên vật bay", () => {
             if (!ngoi(a, f, dang)) continue;
             if (Math.abs(duoi - (S.ground - 1)) > 2) loi.add(`${ten} hở mặt vật ${duoi}`);
             if (duoi - tren > (dang === "cuoi" ? 38 : 34)) loi.add(`${ten} chưa ngồi ${duoi - tren}`);
+          }
+    expect([...loi]).toEqual([]);
+  }); // prettier-ignore
+
+  it("trang phục khác, có áo choàng: áo không bị khung cắt, lúc ngồi vẫn phủ tới mặt vật", () => {
+    const loi = new Set<string>();
+    for (const outfit of Object.keys(OUTFITS))
+      for (const dang of DANG)
+        for (const d of HUONG)
+          for (const f of [0, 3, 6]) {
+            const P = tuTheNgoi(dang, "bay", f, d);
+            const mac = { ...LOOKS.nu, outfit, choang: 2, kiem: null };
+            const L = frameLayers(S, mac, d, "idle", f, P).parts.outfit.layer;
+            let duoi = 0;
+            for (let i = 0; i < L.ramp.length; i++) {
+              if (L.ramp[i] < 0) continue;
+              const [x, y] = [i % S.W, Math.floor(i / S.W)];
+              duoi = Math.max(duoi, y);
+              if (L.tone[i] !== 3 && (x === 0 || x === S.W - 1)) loi.add(`${outfit} ${dang} ${d} mép`);
+            }
+            if (dang !== "cuoi" && S.ground - duoi > 5) loi.add(`${outfit} ${dang} ${d} hở ${duoi}`);
           }
     expect([...loi]).toEqual([]);
   }); // prettier-ignore
