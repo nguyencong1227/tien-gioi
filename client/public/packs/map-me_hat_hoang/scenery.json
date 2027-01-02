@@ -826,7 +826,8 @@
       ],
       "density": "day",
       "grows": [
-        "co"
+        "co",
+        "xa_nuoc"
       ],
       "priority": 1,
       "shapes": 2
@@ -847,7 +848,8 @@
       ],
       "density": "hiem",
       "grows": [
-        "co"
+        "co",
+        "xa_nuoc"
       ],
       "priority": 1,
       "shapes": 3
@@ -864,7 +866,8 @@
       ],
       "density": "vua",
       "grows": [
-        "bo_duong"
+        "bo_duong",
+        "xa_nuoc"
       ],
       "priority": 2,
       "shapes": 2
@@ -887,7 +890,7 @@
       "grows": [
         "ven_nuoc"
       ],
-      "priority": 2,
+      "priority": 1,
       "shapes": 3
     },
     {
