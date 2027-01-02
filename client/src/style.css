@@ -9661,6 +9661,10 @@ html[data-input="touch"] .boss-bar-art {
   width: 24px;
   height: 24px;
 }
+/* Màn ngang nhỏ (568x320): thanh chỉ rộng ~238 px, câu nhắc cắt hồi máu gập dòng chứ không mất số % */
+html[data-input="touch"] .boss-bar-notes > .boss-bar-heal {
+  white-space: normal;
+}
 /* Thanh trùm đã hiện đủ tên và máu: bảng bí cảnh bỏ khung trùm trùng lặp (thanh của Vô Nhai Uyên là tiến độ tầng nên giữ) */
 html[data-input="touch"]
   #boss-bar:not([hidden])
