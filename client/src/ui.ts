@@ -211,6 +211,7 @@ import { avatarLayersOn } from "./gfx/avatar/avatar-flag";
 import { transitionMs, waitOrSkip } from "./gfx/scene-transition";
 import { getDisplay, onDisplayChange } from "./gfx/display";
 import { placeBreak } from "./hud-cung";
+import { datChoNhanDo } from "./nhan-do-cho";
 import { bindTapHold, renderQuestLabel, type DrawAim } from "./nhan-nhiem-vu";
 import { optionTag, skipHintText, skipTitleText } from "./dialog-opt";
 import { partyInviteState } from "./party-invite";
@@ -1221,7 +1222,7 @@ function showGainFeed(itemId: string, qty: number) {
   text.textContent = `+${qty} ${def.name}`;
   item.append(icon, text);
   feed.append(item);
-  while (feed.children.length > 6) feed.firstChild!.remove();
+  datChoNhanDo(document, feed);
   setTimeout(() => item.remove(), 2800);
 }
 
@@ -1243,7 +1244,7 @@ function showCoinGainFeed(amount: number) {
   text.textContent = `${isGain ? "+" : ""}${amount} ${CURRENCY_NAME}`;
   item.append(icon, text);
   feed.append(item);
-  while (feed.children.length > 6) feed.firstChild!.remove();
+  datChoNhanDo(document, feed);
   setTimeout(() => item.remove(), 2800);
 }
 

@@ -10,6 +10,7 @@
 
 ### Người chơi
 
+- **Thông báo nhận đồ không còn che nút trên điện thoại (I, #3919):** dòng "+1 ..." nay hiện dưới bảng bên trái, tối đa ba dòng; trước đây đè lên ô chiêu, nút Nói, nút ☰ và bản đồ nhỏ.
 - **Ngự Phong Quyết và Thái Hoa Bổ Nguyên không còn che mất nhân vật (I, #3919):** chiếc lá và cánh tay hứng sương nay nằm sau người dùng chiêu.
 - **Ba chiêu màu nhạt dễ thấy hơn trên nền tuyết (I, #3919):** Lạc Tuyết Phân Phi, Thu Thủy Kiếm Ảnh và Mạn Đà Hoa Vũ có viền tối khi dùng ở Hàn Vân, Hàn Mai Lư và Thiên Môn Hạ.
 - **Sáu loài quái dễ lẫn vào nền nay có viền tối quanh thân (I, #3919):** Thạch Quy, Linh Viên, Thủy Thi, Miếu Xà, Hổ Ấu và Hào Quang Linh. Cài đặt đồ hoạ Thấp thì không có viền.
