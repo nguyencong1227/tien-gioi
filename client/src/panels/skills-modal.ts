@@ -140,6 +140,7 @@ function skillRowEl(row: SkillRow): HTMLElement {
   ico.setAttribute("aria-hidden", "true");
   // vẽ từ DỮ LIỆU CỦA HÀNG (phong cách / phẩm đã suy bằng hàm của shared, hệ), không tra lại bảng chiêu: chiêu giả của chế độ mock và chiêu mới chưa vào bảng vẫn có hình
   ico.innerHTML = skillIconSvg({
+    id: row.id,
     shape: undefined,
     style: row.style,
     grade: row.grade,
