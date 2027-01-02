@@ -8,10 +8,10 @@
  *
  * Tờ chưa sẵn (chưa nạp xong / chiêu chưa có hình / lỗi) thì `play` trả `false` và xin nạp; mã gọi giữ hạt hiện có. Texture bị gỡ giữa chừng (đổi bậc) thì sprite dùng nó được thả TRƯỚC (`dropKey`).
  */
-import { HU_VIEN_ALPHA, HU_VIEN_LECH, HU_VIEN_MAU } from "./hu-vien";
+import { HU_VIEN_ALPHA, HU_VIEN_LECH } from "./hu-vien";
 import { uprightScale } from "../mon-fx/frames";
 import type Phaser from "phaser";
-import { castFacesLeft, HuPlayLimiter, isHuImmediate, planHuCast } from "./hu-fx";
+import { castFacesLeft, HU_LOW_LINEAR, HuPlayLimiter, isHuImmediate, planHuCast } from "./hu-fx";
 import { huBoltAt, planHuBolt, type HuBoltPlan, type HuBoltState } from "./hu-bolt";
 import { isHuChain, planHuChain } from "./hu-chain";
 import type { ChainPt } from "./ct2-fx";
@@ -58,8 +58,8 @@ export interface HuLayerDeps {
   reduced: () => boolean;
   /** Texture còn trong bộ nhớ không (đề phòng gỡ ngoài ý muốn) */
   alive: (key: string) => boolean;
-  /** Chiêu này có cần lót viền tối trên bản đồ đang đứng không (`hu-vien.ts`); bỏ trống = không */
-  vien?: (skill: string) => boolean;
+  /** Màu viền lót cho chiêu này trên bản đồ đang đứng (`hu-vien.ts`); `undefined` / bỏ trống = không lót */
+  vien?: (skill: string) => number | undefined;
 }
 
 export interface HuPlayArgs {
@@ -209,10 +209,12 @@ export class HuLayer {
     const ghosts = Math.min(HU_GHOST_ALPHA.length, Math.max(0, a.ghosts ?? 0));
     this.d.textures.pin(a.skill, plan.durationMs + ghosts * plan.frameMs + HU_PIN_MARGIN_MS);
     const depth = a.shape === "ground" ? HU_GROUND_DEPTH : a.y + 1;
-    if (this.d.vien?.(a.skill))
+    const mauVien = this.d.vien?.(a.skill);
+    if (mauVien !== undefined)
       for (const lech of HU_VIEN_LECH) {
         const s = this.take(tex.key);
-        s.setPosition(plan.x + lech * plan.scale, plan.y)
+        const px = lech * plan.scale * (tex.half ? HU_LOW_LINEAR : 1);
+        s.setPosition(plan.x + Math.cos(plan.rotation) * px, plan.y + Math.sin(plan.rotation) * px)
           .setOrigin(plan.originX, plan.originY)
           .setRotation(plan.rotation)
           .setScale(
@@ -220,7 +222,7 @@ export class HuLayer {
             uprightScale(plan.rotation, plan.scale * plan.dep),
           )
           .setDepth(depth - 0.005) // trên dư ảnh, dưới hình chính
-          .setTintFill(HU_VIEN_MAU)
+          .setTintFill(mauVien)
           .setAlpha(HU_VIEN_ALPHA)
           .setVisible(true)
           .setActive(true);

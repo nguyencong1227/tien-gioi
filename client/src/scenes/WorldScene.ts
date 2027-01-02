@@ -43,7 +43,7 @@ import { PersistLayer, type PersistAnchor } from "../gfx/fx/persist-layer";
 import { browserHuIoDeps, createHuTextureIo } from "../gfx/fx/hu-io";
 import { CtLayer } from "../gfx/fx/ct-layer";
 import { CtTextures } from "../gfx/fx/ct-textures";
-import { canVienChieu } from "../gfx/fx/hu-vien";
+import { mauVienChieu } from "../gfx/fx/hu-vien";
 import { HuLayer } from "../gfx/fx/hu-layer";
 import { NpcDtLayer } from "../gfx/npc/npc-dt-layer";
 import { HuTextures } from "../gfx/fx/hu-textures";
@@ -1367,7 +1367,7 @@ export class WorldScene extends Phaser.Scene {
       tier: () => getQuality().tier,
       reduced: () => getQuality().reducedMotion,
       alive: (key) => this.textures.exists(key),
-      vien: (skill) => canVienChieu(skill, this.map.def.id),
+      vien: (skill) => mauVienChieu(skill, this.map.def.id),
     });
     this.ctTex = new CtTextures({
       io: createHuTextureIo(browserHuIoDeps(this.textures, (key) => this.ctLayer?.dropKey(key))),

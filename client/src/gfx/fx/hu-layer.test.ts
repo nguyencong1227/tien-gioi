@@ -14,7 +14,7 @@ import {
   HuLayer,
   huFrameAt,
 } from "./hu-layer";
-import { canVienChieu, HU_CHIM_TUYET, HU_VIEN_MAU, NEN_TRANG } from "./hu-vien";
+import { HU_CHIM_TUYET, mauVienChieu, NEN_TRANG } from "./hu-vien";
 import { getMap } from "@tien-gioi/shared";
 import { WARN_DEPTH } from "./telegraph-layer";
 
@@ -74,7 +74,7 @@ function dung(
     ready?: boolean;
     half?: boolean;
     info?: HuSheetInfo;
-    vien?: (skill: string) => boolean;
+    vien?: (skill: string) => number | undefined;
   } = {},
 ) {
   const sprites: FakeSprite[] = [];
@@ -568,14 +568,14 @@ describe("viền tối cho chiêu nhạt trên nền trắng (#3919)", () => {
     const tam = JSON.parse(
       readFileSync(new URL("../../../public/assets/fx-hu/manifest.json", import.meta.url), "utf8"),
     ).sheets;
-    for (const id of HU_CHIM_TUYET) expect(isHuImmediate(tam[id]?.shape), id).toBe(true);
+    for (const id of HU_CHIM_TUYET.keys()) expect(isHuImmediate(tam[id]?.shape), id).toBe(true);
     for (const id of NEN_TRANG) expect(getMap(id), id).toBeDefined();
-    expect(canVienChieu("lac_tuyet_phan_phi", "han_van")).toBe(true);
-    expect(canVienChieu("lac_tuyet_phan_phi", "lac_ha")).toBe(false);
-    expect(canVienChieu("kim_chung_trao", "han_van")).toBe(false);
+    expect(mauVienChieu("lac_tuyet_phan_phi", "han_van")).toBe(0x14325a);
+    expect(mauVienChieu("lac_tuyet_phan_phi", "lac_ha")).toBeUndefined();
+    expect(mauVienChieu("kim_chung_trao", "han_van")).toBeUndefined();
   });
   it("hai bản sao tô màu lệch hai bên, dưới hình chính, chạy cùng khung; trả pool thì bỏ nhuộm", () => {
-    const { layer, sprites } = dung({ vien: (s) => s === "a" });
+    const { layer, sprites } = dung({ vien: (s) => (s === "a" ? 0x123456 : undefined) });
     layer.play(cast());
     expect(sprites).toHaveLength(3);
     const [trai, phai, chinh] = sprites as [FakeSprite, FakeSprite, FakeSprite];
@@ -583,7 +583,7 @@ describe("viền tối cho chiêu nhạt trên nền trắng (#3919)", () => {
     expect(x(trai)).toBeLessThan(x(chinh));
     expect(x(phai)).toBeGreaterThan(x(chinh));
     for (const s of [trai, phai]) {
-      expect(s.last("tint")).toEqual([HU_VIEN_MAU]);
+      expect(s.last("tint")).toEqual([0x123456]);
       expect(s.last("scale")).toEqual(chinh.last("scale"));
       expect(s.last("rot")).toEqual(chinh.last("rot"));
       expect(s.depth).toBeLessThan(chinh.depth);
@@ -597,8 +597,25 @@ describe("viền tối cho chiêu nhạt trên nền trắng (#3919)", () => {
     expect(trai.count("clearTint")).toBe(1);
     expect(phai.count("clearTint")).toBe(1);
   });
+  it.each([0, Math.PI / 2, -Math.PI / 2, Math.PI])(
+    "lệch theo hướng đánh %f: đánh lên, xuống vẫn đủ viền; nửa độ phân giải cũng lệch đúng bấy nhiêu",
+    (angle) => {
+      for (const half of [false, true]) {
+        const { layer, sprites } = dung({ half, vien: () => 1 });
+        layer.play(cast({ angle }));
+        const [a, b, chinh] = sprites.map((s) => s.last("pos") as [number, number]);
+        const px = Math.hypot(b![0] - chinh![0], b![1] - chinh![1]);
+        const tiLe = planHuCast({ info: INFO, ...cast({ angle }), half: false })!.scale;
+        expect(px).toBeCloseTo(tiLe);
+        expect(b![0] - chinh![0]).toBeCloseTo(Math.cos(angle) * px);
+        expect(b![1] - chinh![1]).toBeCloseTo(Math.sin(angle) * px);
+        expect(a![0] + b![0]).toBeCloseTo(2 * chinh![0]);
+        expect(a![1] + b![1]).toBeCloseTo(2 * chinh![1]);
+      }
+    },
+  );
   it("chiêu khác không có bản sao", () => {
-    const { layer, sprites } = dung({ vien: (s) => s === "a" });
+    const { layer, sprites } = dung({ vien: (s) => (s === "a" ? 0x123456 : undefined) });
     layer.play(cast({ skill: "b" }));
     expect(sprites).toHaveLength(1);
   });
