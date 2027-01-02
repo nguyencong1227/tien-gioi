@@ -196,6 +196,12 @@ html.hud-cung[data-orient="landscape"][data-touch-scheme="dpad"] #ui #hud-col-le
   /* cột gập không tự tính bề rộng cột hai: 150 + khe + nhãn Nhiệm vụ lúc mở 190 */
   width: 348px;
 }
+/* ... nên khung chat thu gọn phải dừng trước cột đó: 468 = 310 (mép phải Tổ đội) + khe 6 + 152 (mép phải khung chat tới mép màn) */
+html.hud-cung[data-orient="landscape"][data-touch-scheme="dpad"]
+  #ui
+  #chat.collapsed:not(.idle, .typing) {
+  width: min(340px, 34vw, 100vw - 468px);
+}
 
 /* Dọc: Tổ đội và Nhiệm vụ cùng mở thì cột trái dừng trên hàng nút ngữ cảnh rồi tự cuộn */
 html.hud-cung[data-orient="portrait"] #ui #hud-col-left {
@@ -368,6 +374,93 @@ html.hud-cung #quest-tracker.collapsed.co-dich .qt-head:active {
   transform: translateY(1px);
 }
 
+/* --- "Đổi bên nút" cho người thuận tay trái (mục 151.7): LẬT GƯƠNG cả màn qua trục dọc, nên khe giữa các nút y như bản thuận tay phải.
+   Thêm luật neo trái / phải nào ở trên (hoặc ở style.css cho điện thoại) thì thêm bản gương ở đây; `check-hud-cung.mjs` so từng hộp với ảnh gương của nó. --- */
+html.hud-cung[data-tay="trai"] {
+  --cx: calc(max(14px, var(--safe-l, env(safe-area-inset-left, 0px))) + 42px);
+}
+html.hud-cung[data-tay="trai"]
+  #ui
+  :is(
+    #sk-slash,
+    #sk-sword,
+    #sk-med,
+    #sk-fly,
+    #sk-slot2,
+    #sk-slot3,
+    #sk-slot4,
+    #sk-slot5,
+    #quick-1,
+    #quick-2,
+    #btn-target,
+    #btn-pickup,
+    #btn-talk,
+    #btn-portal
+  ),
+html.hud-cung[data-tay="trai"][data-orient="portrait"] #ui #btn-menu {
+  left: calc(var(--cx) + var(--dx) - var(--s) / 2) !important;
+  right: auto !important;
+}
+html.hud-cung[data-tay="trai"] #dpad {
+  left: auto;
+  right: max(14px, var(--safe-r, env(safe-area-inset-right, 0px)));
+}
+html.hud-cung[data-tay="trai"] #joyzone {
+  left: auto;
+  right: 0;
+}
+html.hud-cung[data-tay="trai"] #ui #hud-col-left {
+  left: auto;
+  right: max(8px, env(safe-area-inset-right));
+  align-items: flex-end;
+}
+html.hud-cung[data-tay="trai"][data-orient="landscape"] #ui #hud-col-left {
+  right: max(6px, env(safe-area-inset-right));
+}
+html.hud-cung[data-tay="trai"][data-orient="landscape"][data-touch-scheme="dpad"]
+  #ui
+  #hud-col-left {
+  flex-wrap: wrap-reverse;
+  align-items: flex-start; /* `wrap-reverse` đảo luôn hai đầu: đây là mép phải */
+}
+html.hud-cung[data-tay="trai"] #ui #hud-col-right {
+  right: auto;
+  left: max(10px, env(safe-area-inset-left));
+  align-items: flex-start;
+}
+html.hud-cung[data-tay="trai"][data-orient="landscape"] #ui #hud-col-right {
+  flex-direction: row;
+}
+html.hud-cung[data-tay="trai"][data-orient="landscape"] #ui .hud-menu-items {
+  right: auto;
+  left: 0;
+  justify-content: flex-start;
+}
+html.hud-cung[data-tay="trai"] #ui #chat {
+  right: auto;
+  left: max(8px, env(safe-area-inset-left));
+}
+html.hud-cung[data-tay="trai"][data-orient="landscape"] #ui #chat {
+  left: calc(max(10px, env(safe-area-inset-left)) + 84px + 6px + 44px + 8px);
+}
+/* đang nghỉ thì chỉ còn nút mở, không đệm: giữ luật `.idle` ở trên */
+html.hud-cung[data-tay="trai"][data-orient="landscape"] #ui #chat.collapsed:not(.typing, .idle) {
+  flex-direction: row;
+  padding: 0 6px 0 0;
+}
+html.hud-cung[data-tay="trai"] :is(#dungeon-hud, #duel-hud) {
+  left: auto;
+  right: max(8px, env(safe-area-inset-right));
+}
+html.hud-cung[data-tay="trai"][data-orient="landscape"][data-touch-scheme="dpad"]
+  :is(#dungeon-hud, #duel-hud) {
+  left: auto;
+  right: calc(max(6px, env(safe-area-inset-right)) + 158px);
+}
+html:not(.hud-cung) #set-tay-row {
+  display: none;
+}
+
 /* --- giữ ô chiêu / ô đan để đổi (giu-o.ts, #3884) --- */
 html[data-input="touch"] :is(#skill-slots .sk.slot, .qslot) {
   touch-action: none;
@@ -445,6 +538,9 @@ html.hud-cung .gain-item {
   /* khe và lề hẹp để tên dài ở cột 164 px (màn 568x320) không xuống ba dòng */
   gap: 4px;
   padding: 4px 6px 4px 8px;
+}
+html.hud-cung[data-tay="trai"] .gain-item {
+  --gain-dx: 18px;
 }
 
 /* ô chiêu: hình 36 px trong nút 56 (28 px thì hình chiêu chỉ còn ~21 px, chiêu tối màu không đọc được ở màn 1x); chấm tầng nằm sát đáy nút */

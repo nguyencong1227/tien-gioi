@@ -1,5 +1,8 @@
 // Bố cục nút điện thoại kiểu vòng cung (mục 149.3, #3868): bật / tắt lớp `hud-cung` trên <html> và chỗ của nút Đột phá. Vị trí các nút ở `hud-cung.css`.
 import { getDisplay, onDisplayChange } from "./gfx/display";
+import { readPref, writePref } from "./ui-util";
+
+const TAY_KEY = "tg_tay";
 
 /** Chưa có tham số `?hud=` thì dùng bố cục này. */
 const DEFAULT_ON = true;
@@ -35,4 +38,10 @@ export function setupHudCung(doc: Document, search: string): void {
   };
   onDisplayChange(sync);
   sync();
+  // "Đổi bên nút" (mục 151.7): cả màn lật gương, phần việc nằm ở `hud-cung.css` (`data-tay`)
+  const box = doc.getElementById("set-tay-trai") as HTMLInputElement;
+  const apply = () => (doc.documentElement.dataset.tay = box.checked ? "trai" : "phai");
+  box.checked = readPref(TAY_KEY) === "trai";
+  box.onchange = () => writePref(TAY_KEY, apply());
+  apply();
 }

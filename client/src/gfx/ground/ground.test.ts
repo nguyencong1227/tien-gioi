@@ -128,6 +128,84 @@ describe("GroundPainter", () => {
     expect(Math.min(...width)).toBeGreaterThan(TILE); // đường hai ô không bị thắt mất
   });
 
+  it("mép giữa đường, cát và đá lát cũng có răng như mép cỏ, không trơn như cắt (#3970)", () => {
+    const W = 16;
+    const H = 16;
+    /** Độ gãy của mép dọc giữa hai loại nền: trung bình |sai phân bậc hai| của số điểm ảnh loại `l` theo hàng (đường cong trơn ~ 0). */
+    const jagged = (l: number, r: number, mat: Mat) => {
+      const tiles = Array.from({ length: W * H }, (_, i) => (i % W < W / 2 ? l : r));
+      const S = W * TILE;
+      const m = make(tiles, W, H).materials(0, 0, S);
+      const edge = Array.from({ length: S }, (_, y) => {
+        let n = 0;
+        for (let x = 0; x < S; x++) if (m[y * S + x] === mat) n++;
+        return n;
+      });
+      let sum = 0;
+      for (let y = 1; y < S - 1; y++) sum += Math.abs(edge[y - 1]! - 2 * edge[y]! + edge[y + 1]!);
+      return sum / (S - 2);
+    };
+    const grass = jagged(T.Dirt, T.Grass, Mat.Dirt);
+    const got = {
+      "đường / cát": jagged(T.Dirt, T.Sand, Mat.Dirt),
+      "đường / đá lát": jagged(T.Dirt, T.Stone, Mat.Dirt),
+      "cát / đá lát": jagged(T.Sand, T.Stone, Mat.Sand),
+    };
+    for (const [k, v] of Object.entries(got))
+      expect(v, `${k} ${v.toFixed(2)}, mép cỏ ${grass.toFixed(2)}`).toBeGreaterThan(grass * 0.6);
+  });
+
+  it("mép cát và đá lát tự uốn thêm, không chỉ lượn theo xê dịch chung (hết cung tròn)", () => {
+    const W = 32;
+    const S = W * TILE;
+    /** Vị trí mép dọc theo từng hàng, san phẳng 8 điểm ảnh cho mất răng nhỏ. */
+    const edge = (l: number, r: number, mat: Mat) => {
+      const tiles = Array.from({ length: W * W }, (_, i) => (i % W < W / 2 ? l : r));
+      const m = make(tiles, W, W).materials(0, 0, S);
+      return Array.from({ length: S / 8 }, (_, j) => {
+        let n = 0;
+        for (let i = j * 8 * S; i < (j + 1) * 8 * S; i++) if (m[i] === mat) n++;
+        return n / 8;
+      });
+    };
+    /** Độ uốn riêng: độ lệch chuẩn của hiệu với mép cỏ / đường (cùng xê dịch chung), px. */
+    const ref = edge(T.Dirt, T.Grass, Mat.Dirt);
+    const own = (l: number, r: number, mat: Mat) => {
+      const d = edge(l, r, mat).map((v, i) => v - ref[i]!);
+      const tb = d.reduce((a, b) => a + b) / d.length;
+      return Math.sqrt(d.reduce((a, b) => a + (b - tb) ** 2, 0) / d.length);
+    };
+    const got = {
+      "đường / cát": own(T.Dirt, T.Sand, Mat.Dirt),
+      "đường / đá lát": own(T.Dirt, T.Stone, Mat.Dirt),
+      "cát / cỏ": own(T.Sand, T.Grass, Mat.Sand),
+    };
+    for (const [k, v] of Object.entries(got)) {
+      expect(v, k).toBeGreaterThan(3);
+      expect(v, k).toBeLessThan(TILE / 4);
+    }
+  });
+
+  it("dải cát / đá lát rộng một ô không bị uốn đứt", () => {
+    const W = 48;
+    const S = W * TILE;
+    for (const [t, mat] of [
+      [T.Sand, Mat.Sand],
+      [T.Stone, Mat.Stone],
+    ] as const) {
+      const tiles = Array.from({ length: W * W }, (_, i) => (i % 8 === 4 ? t : T.Grass));
+      const m = make(tiles, W, W).materials(0, 0, S);
+      let cut = 0;
+      for (let y = 0; y < S; y++)
+        for (let c = 0; c < W / 8; c++) {
+          let n = 0;
+          for (let x = c * 8 * TILE; x < (c + 1) * 8 * TILE; x++) if (m[y * S + x] === mat) n++;
+          if (n < 4) cut++;
+        }
+      expect(cut / (S * (W / 8)), `loại ${mat}`).toBeLessThan(0.02);
+    }
+  });
+
   it("hình bám va chạm: giữa ô nước vẽ là nước, giữa ô cạn vẽ là cạn ở >= 97 % số ô sát bờ", () => {
     const S = 1024;
     const ox = 32 * 40;

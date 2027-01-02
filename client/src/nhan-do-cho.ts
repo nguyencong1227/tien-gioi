@@ -60,9 +60,11 @@ export function choNhanDo(
   return { left, top, rong, dong: Math.max(1, Math.min(3, dong)) };
 }
 
-const hopNeuThay = (e: HTMLElement | null): Hop | null => {
+/** Hộp đang hiện; `vw` > 0 thì trả ảnh gương qua trục dọc của màn rộng `vw` ("Đổi bên nút"). */
+const hopNeuThay = (e: HTMLElement | null, vw: number): Hop | null => {
   const r = e?.getBoundingClientRect();
-  return r && r.width > 0 && r.height > 0 ? r : null;
+  if (!r || !r.width || !r.height) return null;
+  return vw ? { left: vw - r.right, right: vw - r.left, top: r.top, bottom: r.bottom } : r;
 };
 
 /**
@@ -78,11 +80,13 @@ function dongBo(feed: HTMLElement, theoBac: boolean): HTMLElement {
 /** Đặt chỗ cho `feed` theo màn hiện tại, bỏ bớt dòng cũ. Gọi sau khi thêm một dòng. */
 export function datChoNhanDo(doc: Document, feed: HTMLElement): void {
   const s = feed.style;
-  const hud = hopNeuThay(doc.getElementById("hud"));
+  const root = doc.documentElement;
+  const lat = root.dataset?.tay === "trai" ? root.clientWidth : 0;
+  const hud = hopNeuThay(doc.getElementById("hud"), lat);
   const bang =
-    hud && doc.documentElement.classList.contains("hud-cung")
+    hud && root.classList.contains("hud-cung")
       ? ["hud", "party-panel", "quest-tracker", "dungeon-hud", "duel-hud"]
-          .map((id) => hopNeuThay(doc.getElementById(id)))
+          .map((id) => hopNeuThay(doc.getElementById(id), lat))
           .filter((h) => h !== null)
       : [];
   let dong = 6;
@@ -93,20 +97,34 @@ export function datChoNhanDo(doc: Document, feed: HTMLElement): void {
     const cuoi = bang.reduce((a, b) =>
       b.left > a.left + 20 || (b.left > a.left - 20 && b.bottom > a.bottom) ? b : a,
     );
-    const root = doc.documentElement;
     const c = choNhanDo(
       root.clientWidth,
       root.clientHeight,
       hud,
       cuoi,
-      hopNeuThay(doc.getElementById("dpad")),
+      hopNeuThay(doc.getElementById("dpad"), lat),
     );
-    s.left = `${c.left}px`;
+    s[lat ? "right" : "left"] = `${c.left}px`;
     s.top = `${c.top}px`;
-    s.right = s.bottom = "auto";
+    s[lat ? "left" : "right"] = s.bottom = "auto";
     s.maxWidth = `${c.rong}px`;
-    s.alignItems = "flex-start";
+    s.alignItems = lat ? "flex-end" : "flex-start";
     dong = c.dong;
   }
   while (feed.children.length > dong) dongBo(feed, bang.length > 0).remove();
+}
+
+/**
+ * Linh thạch đến dồn (hạ nhiều quái, bán nhiều món) thì cộng vào một dòng, không thì chúng đẩy mất dòng món đồ (#3969). Nhận và tiêu đi hai dòng riêng. Gỡ dòng cũ cùng
+ * dấu, trả về số để ghi lên dòng mới.
+ */
+export function gopLinhThach(feed: HTMLElement, them: number): number {
+  for (const e of [...feed.children] as HTMLElement[]) {
+    const cu = Number(e.dataset.linhThach);
+    if (cu * them > 0) {
+      e.remove();
+      return cu + them;
+    }
+  }
+  return them;
 }

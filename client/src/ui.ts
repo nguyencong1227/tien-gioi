@@ -213,7 +213,7 @@ import { avatarLayersOn } from "./gfx/avatar/avatar-flag";
 import { transitionMs, waitOrSkip } from "./gfx/scene-transition";
 import { getDisplay, onDisplayChange } from "./gfx/display";
 import { placeBreak } from "./hud-cung";
-import { datChoNhanDo } from "./nhan-do-cho";
+import { datChoNhanDo, gopLinhThach } from "./nhan-do-cho";
 import { refuseButton } from "./cham-nut";
 import { bindHoldSlot, MAX_CHOICES } from "./giu-o";
 import { bindTapHold, renderQuestLabel, type DrawAim } from "./nhan-nhiem-vu";
@@ -417,6 +417,8 @@ export interface UiCallbacks {
   onSkillSlot?: (slot: SkillSlot, skillId: string) => void;
   /** Đang đánh (ô đan dùng ngay lúc chạm) hay không (đợi nhấc ngón, để giữ đổi loại đan) */
   isFighting?: () => boolean;
+  /** Vị trí người chơi trong bản đồ hiện tại (Nhiệm vụ kiểu mới: nút "Trả N nhiệm vụ ở đây" chỉ hiện khi người giao trong tầm); `undefined` khi chưa có cảnh */
+  getMyPos?: () => { x: number; y: number; mapId: string } | undefined;
   /** Đánh hoặc bị đánh trong 8 giây gần nhất (khác `isFighting`: khoá mục tiêu không tính) */
   inCombat?: () => boolean;
   /** Túi đồ kiểu mới: khoá / mở khoá một LOẠI món (`invLock`); máy chủ trả lại `InvMsg.locked`, client không đoán trước */
@@ -1275,7 +1277,9 @@ function showGainFeed(itemId: string, qty: number) {
 function showCoinGainFeed(amount: number) {
   if (amount === 0) return;
   const feed = $("gain-feed");
+  const tong = gopLinhThach(feed, amount);
   const item = document.createElement("div");
+  item.dataset.linhThach = `${tong}`;
   item.className = "gain-item gain-coin";
   const isGain = amount > 0;
   item.style.borderLeftColor = isGain ? "#ffe08a" : "#ff7875";
@@ -1287,7 +1291,7 @@ function showCoinGainFeed(amount: number) {
   icon.style.fontStyle = "normal";
 
   const text = document.createElement("span");
-  text.textContent = `${isGain ? "+" : ""}${amount} ${CURRENCY_NAME}`;
+  text.textContent = `${isGain ? "+" : ""}${tong.toLocaleString("vi-VN")} ${CURRENCY_NAME}`;
   item.append(icon, text);
   feed.append(item);
   datChoNhanDo(document, feed);
@@ -1688,6 +1692,9 @@ const nhiemVuDeps: NhiemVuDeps = {
   },
   tracking: () => trackingQuestId,
   applyItemVisual,
+  pos: () => callbacks?.getMyPos?.(),
+  locked: () => lockedItems,
+  turnIn: (questId) => callbacks?.onDialogAction({ kind: "turnIn", questId }),
 };
 const nhiemVuMoiRunner = createPanelRunner(menuMoiNhiemVu, (m) => m.nhiemVuMoi.init(nhiemVuDeps));
 
@@ -1793,6 +1800,7 @@ const tuiDeps: TuiDeps = {
   tier: () => currentTier,
   invSlots: () => invSlots,
   selected: () => selectedSlot,
+  select: (slot) => selectSlot(slot), // chunk Túi gọi sau khi bộ lọc ẩn ô đang chọn (không phải rê chuột)
   locked: () => lockedItems,
   onLock: (itemId, locked) => callbacks?.onInvLock?.(itemId, locked),
 };

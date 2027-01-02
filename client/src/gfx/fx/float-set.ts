@@ -134,7 +134,10 @@ export class FloatSet<T> {
       } else {
         const inv = 1 - p;
         const ease = 1 - inv * inv * inv; // Cubic.easeOut
-        this.hooks.place(a.item, a.y0 - FLOAT_RISE * ease, 1 - ease);
+        // rõ hẳn nửa đầu rồi mới tan: mờ theo `ease` thì sau 0,25 giây chỉ còn 1/3, không kịp đọc (#3969).
+        // Số đã bị số mới đẩy lên thì nhạt theo hàng, để đánh dồn không thành một cột số đậm phủ kín quái
+        const alpha = Math.min(1, (2 * inv) / (1 + a.row));
+        this.hooks.place(a.item, a.y0 - FLOAT_RISE * ease, alpha);
       }
     }
   }

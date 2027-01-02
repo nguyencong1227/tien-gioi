@@ -241,7 +241,39 @@ try {
       st.cells.filter((c) => c.hidden).length === 20,
       `20 ô còn lại ẩn hẳn (không chiếm chỗ): ${st.cells.filter((c) => c.hidden).length}`,
     );
+    {
+      // ô đang chọn (mặc định ô 0: Hồi Huyết Đan) bị lọc ẩn: chi tiết chuyển sang món HIỆN đầu tiên, không còn nút Vứt của món đã ẩn
+      const sel = st.cells.find((c) => c.sel);
+      check(
+        sel && !sel.hidden && sel.slot === 2 && /Sương Vũ Kiếm/.test(st.name),
+        `ô đang chọn bị lọc ẩn: chuyển sang ô hiện đầu tiên (ô ${sel?.slot}, chi tiết "${st.name}")`,
+      );
+    }
     await shot(`tui-moi-loc-${f.id}`);
+    {
+      // A (#3951): túi đổi vì lý do khác bộ lọc (món ô 2 đang chọn vừa biến mất) thì KHÔNG nhảy sang món khác
+      await tap('#inv-grid .inv-slot[data-slot="2"]');
+      await seed(WEAR, [
+        "hoi_huyet_dan",
+        null,
+        null,
+        "hac_ho_kiem",
+        "kinh_hoa_van_kiem",
+        "vay_mang",
+        "suong_ho_bao",
+        "giao_lan_bao",
+        "tu_khi_dan",
+        "long_tho",
+      ]);
+      const after = await state();
+      const selAfter = after.cells.find((c) => c.sel);
+      check(
+        selAfter && selAfter.slot === 2 && selAfter.hidden,
+        `món đang chọn vừa biến mất (ô 2 trống, đang lọc 'Trang bị'): KHÔNG nhảy sang món khác (ô ${selAfter?.slot})`,
+      );
+      await seed(WEAR, BAG);
+      await tap('#inv-grid .inv-slot[data-slot="6"]');
+    }
 
     // chạm món SAU KHI LỌC: chọn đúng món (ô thật 6), Mặc gửi đúng chỉ số ô thật
     await evalJs("window.__sent.length = 0; 1");

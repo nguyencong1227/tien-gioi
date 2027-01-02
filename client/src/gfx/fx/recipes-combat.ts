@@ -88,6 +88,7 @@ export const COMBAT_RECIPES: readonly FxRecipe[] = [
       alpha: { start: 0.9, end: 0 },
       tint: FX_COLOR.heal,
       gravityY: -20,
+      zone: { w: 34, h: 8 }, // rải quanh chân: dồn một điểm thì cộng sáng thành mảng trắng (#3969)
     },
   },
   // Trùm (M6 #409): đòn thường lên trùm nổi hơn quái thường (12 hạt + vòng, không rung: đòn nặng / chí mạng vẫn dùng hit-heavy / hit-crit),

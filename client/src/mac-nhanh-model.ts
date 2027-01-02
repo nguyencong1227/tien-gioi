@@ -34,7 +34,7 @@ export const hitsButton = (card: Box, buttons: readonly Box[]) =>
   buttons.some((b) => overlap(card, b, GAP) > 0);
 
 /**
- * Chỗ đặt thẻ cỡ `width` x `height`: gần góc dưới phải (ngón cái phải) nhất mà không đè nút, người, bảng. Hết chỗ trống thì hi sinh theo thứ tự: bảng chỉ để xem, rồi người, cuối cùng mới tới nút.
+ * Chỗ đặt thẻ cỡ `width` x `height`: gần góc dưới phải (ngón cái bấm nút; `trai`: góc dưới trái, khi bật "Đổi bên nút") nhất mà không đè nút, người, bảng. Hết chỗ trống thì hi sinh theo thứ tự: bảng chỉ để xem, rồi người, cuối cùng mới tới nút.
  */
 export function placeCard(
   vw: number,
@@ -43,6 +43,7 @@ export function placeCard(
   height: number,
   buttons: readonly Box[],
   panels: readonly Box[],
+  trai = false,
 ): Box {
   // người đứng giữa màn: rộng 120, cao 65 trên / 25 dưới điểm chân, cùng số với `check-hud-cung`
   const me = { x: vw / 2 - 60, y: vh / 2 - 65, width: 120, height: 90 };
@@ -51,7 +52,7 @@ export function placeCard(
   for (let y = vh - GAP - height; y >= GAP; y -= GAP)
     for (let x = vw - GAP - width; x >= GAP; x -= GAP) {
       const c = { x, y, width, height };
-      let cost = Math.hypot(vw - x - width, vh - y - height) + overlap(c, me) * 100;
+      let cost = Math.hypot(trai ? x : vw - x - width, vh - y - height) + overlap(c, me) * 100;
       for (const p of panels) cost += overlap(c, p) * 10;
       for (const b of buttons) cost += overlap(c, b, GAP) * 1000;
       if (cost < bestCost) {

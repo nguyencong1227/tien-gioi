@@ -18,6 +18,7 @@ import {
   TUI_SORTS,
   betterSlots,
   effectiveFilter,
+  fallbackSelection,
   filterCounts,
   lockUi,
   slotAria,
@@ -38,9 +39,13 @@ export interface TuiDeps {
   locked: () => ReadonlySet<string>;
   /** Gửi ý định khoá / mở khoá (`invLock`); KHÔNG đoán trước kết quả */
   onLock: (itemId: string, locked: boolean) => void;
+  /** Đổi ô chọn: bộ lọc ẩn mất ô đang chọn thì chuyển tới ô hiện đầu tiên, để chi tiết (kèm Vứt / Dùng) không nói về món đã ẩn */
+  select: (i: number) => void;
 }
 
 let deps: TuiDeps | null = null;
+/** Khoá xem (bộ lọc + cách sắp xếp) của lần `refresh` trước: đổi thì mới chọn lại ô khi ô đang chọn bị ẩn. */
+let lastViewKey = "all|slot";
 let filter: TuiFilter = "all";
 let sort: TuiSort = "slot";
 let dom: {
@@ -190,6 +195,14 @@ export function refresh(): void {
       `${f.label.replace("▲ ", "")}: ${n} món${filter === f.id ? ", đang lọc" : ""}`,
     );
   }
+  // Chỉ chọn lại khi NGƯỜI CHƠI đổi bộ lọc / cách sắp xếp (A, nit ở #3951): túi đổi vì lý do khác (vừa vứt món đang chọn, nhặt đồ) thì KHÔNG nhảy sang món khác.
+  // Ở CUỐI (sau khi lưới và thanh đã đúng): `select` vẽ lại túi và gọi `refresh` lồng, lần đó khoá xem không đổi nên không chọn nữa.
+  const viewKey = `${filter}|${sort}`;
+  const changed = viewKey !== lastViewKey;
+  lastViewKey = viewKey;
+  if (!changed) return;
+  const next = fallbackSelection(view, inv, deps.selected());
+  if (next !== null) deps.select(next);
 }
 
 /** Đóng bảng: lần mở sau về đủ món, thứ tự theo ô (trả lưới về nguyên trạng). */
