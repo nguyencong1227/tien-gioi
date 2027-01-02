@@ -335,6 +335,41 @@ try {
     check(leftEsc.length === 0, `Esc vẫn đóng bảng (phím cũ giữ nguyên; còn mở [${leftEsc}])`);
   }
 
+  // ---------------------------------------------------------------- 3. huy hiệu "việc làm được ngay" trên thẻ Công pháp (mục 151.3)
+  console.log("--- huy hiệu thẻ Công pháp: chỉ khi có chiêu gắn được ngay ---");
+  const badgeOf = () =>
+    J(`(() => { const b = document.querySelector('.sheet:not([hidden]) > .ptabs .ptab[data-tab="skills"]');
+      const n = b.querySelector('.ptab-badge'); return { hidden: n.hidden, text: n.textContent, aria: b.getAttribute('aria-label') }; })()`);
+  // n=0: chưa gắn chiêu nào, Trúc Cơ mở ô 2, 3 -> 2 việc; đang ở Túi đồ mà thẻ Công pháp vẫn báo (số do ui.ts giữ, thanh nạp sau)
+  await open("skills=mock&n=0&menu=moi", 1280, 720, false);
+  await evalJs("window.__ui.toggleInventory(true); 1");
+  for (let k = 0; k < 20 && !(await bar()); k++) await sleep(150);
+  await sleep(300);
+  let bd = await badgeOf();
+  check(
+    !bd.hidden && bd.text === "2" && bd.aria === "Công pháp, 2 việc làm được ngay",
+    `chưa gắn chiêu nào, hai ô mở: thẻ Công pháp báo 2 (${JSON.stringify(bd)})`,
+  );
+  // gắn một chiêu (máy chủ giả đáp `skills`): còn 1 ô trống -> 1
+  await evalJs("window.__ui.toggleInventory(false); window.__ui.toggleSkillsModal(true); 1");
+  await sleep(500);
+  await evalJs(`document.querySelector('#skills-list .sk-line').click(); 1`);
+  await sleep(200);
+  await evalJs(`document.querySelector('#skills-list .sk-slot-btn:not(.locked)').click(); 1`);
+  await sleep(800);
+  bd = await badgeOf();
+  check(
+    !bd.hidden && bd.text === "1",
+    `gắn một chiêu vào ô 2: thẻ Công pháp báo 1 (${JSON.stringify(bd)})`,
+  );
+  // n=2: hai ô đã gắn đủ -> không báo (không báo đỏ khi không có việc làm được ngay)
+  await open("skills=mock&n=2&menu=moi", 1280, 720, false);
+  await evalJs("window.__ui.toggleInventory(true); 1");
+  for (let k = 0; k < 20 && !(await bar()); k++) await sleep(150);
+  await sleep(300);
+  bd = await badgeOf();
+  check(bd.hidden && bd.text === "", `hai ô đã gắn đủ: không huy hiệu (${JSON.stringify(bd)})`);
+
   check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
   ws.close();
 } catch (err) {

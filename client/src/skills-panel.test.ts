@@ -21,6 +21,7 @@ import {
   nextOpenSkill,
   resolveOpenSkill,
   rowAria,
+  skillsBadgeCount,
   slotMessage,
   statLines,
 } from "./skills-panel";
@@ -424,5 +425,43 @@ describe("hàng gọn: rowAria / mở một chi tiết mỗi lúc", () => {
     expect(resolveOpenSkill("khong_co", rows)).toBeNull();
     expect(resolveOpenSkill(null, rows)).toBeNull();
     expect(resolveOpenSkill(HOA, [])).toBeNull();
+  });
+});
+
+describe("skillsBadgeCount: số chiêu gắn được ngay (huy hiệu thẻ Công pháp, mục 151.3)", () => {
+  it("không sổ chiêu / sổ trống -> 0 (không báo đỏ khi chưa có việc)", () => {
+    expect(skillsBadgeCount(null)).toBe(0);
+    expect(skillsBadgeCount(buildSkillsPanel(new SkillTracker(), ME))).toBe(0);
+  });
+
+  it("Kim Đan mở ô 2-4 (ô 5 khoá), ô 2 đã gắn Hỏa Vân Kiếm: còn 2 ô trống, 1 chiêu chưa gắn -> 1", () => {
+    expect(skillsBadgeCount(buildSkillsPanel(tracker(), ME))).toBe(1);
+  });
+
+  it("mọi chiêu đã gắn -> 0", () => {
+    const t = tracker({ slots: [HOA, BANG, "", ""] });
+    expect(skillsBadgeCount(buildSkillsPanel(t, ME))).toBe(0);
+  });
+
+  it("không còn ô trống đã mở -> 0 dù còn chiêu chưa gắn (Luyện Khí mở mỗi ô 2)", () => {
+    const t = tracker({ slots: [HOA, "", "", ""] });
+    expect(skillsBadgeCount(buildSkillsPanel(t, { ...ME, realm: 1 }))).toBe(0);
+  });
+
+  it("chiêu thiếu cảnh giới không tính (chưa dùng được)", () => {
+    const t = new SkillTracker();
+    t.set(
+      { learned: { [TUNG]: 1 }, slots: ["", "", "", ""], cd: [0, 0, 0, 0], cdMax: [0, 0, 0, 0] },
+      0,
+    );
+    const m = buildSkillsPanel(t, { ...ME, realm: 1 });
+    expect(m.rows[0].need).not.toBeNull();
+    expect(skillsBadgeCount(m)).toBe(0);
+  });
+
+  it("nhiều ô trống hơn chiêu chưa gắn thì theo số chiêu; nhiều chiêu hơn ô trống thì theo số ô", () => {
+    const t = tracker({ learned: { [HOA]: 1, [BANG]: 1, [TUNG]: 1 }, slots: ["", "", "", ""] });
+    expect(skillsBadgeCount(buildSkillsPanel(t, ME))).toBe(3); // 3 ô mở (2, 3, 4), 3 chiêu chưa gắn, đủ cảnh giới Kim Đan
+    expect(skillsBadgeCount(buildSkillsPanel(t, { ...ME, realm: 2 }))).toBe(2); // Trúc Cơ mở ô 2-3: 2 ô trống
   });
 });
