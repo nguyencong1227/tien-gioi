@@ -370,7 +370,8 @@ export function boltAlpha(plan: BoltPlan, elapsed: number): number {
   return clamp(1 - (elapsed - plan.flightMs) / BOLT_FADE_MS, 0, 1);
 }
 
-/** Trần số vùng báo / đạn sống cùng lúc theo ngân sách emitter của bậc chất lượng (Thấp 4 -> 4 / 8, Vừa 10 -> 7 / 10, Cao 24 -> 14 / 24, Rất cao 40 -> 16 / 32). */
+/** Trần số vùng báo / đạn sống cùng lúc theo ngân sách emitter của bậc chất lượng (Thấp 4, Vừa 10 -> 10 / 16, Cao 24 -> 14 / 24, Rất cao 40 -> 16 / 32).
+ * Sàn 10 / 16: vượt trần thì vùng SẮP ĐÁP mất hình, nên bậc Thấp cũng phải đủ chỗ cho cả bầy quái ra đòn một lúc (#3984); các hình này chỉ là nét, không tốn texture. */
 export interface TelegraphLimits {
   warns: number;
   bolts: number;
@@ -380,8 +381,8 @@ export interface TelegraphLimits {
 export function telegraphLimits(emitterBudget: number): TelegraphLimits {
   const b = Number.isFinite(emitterBudget) ? emitterBudget : 4;
   return {
-    warns: clamp(Math.round(b / 2) + 2, 4, 16),
-    bolts: clamp(Math.round(b), 8, 32),
+    warns: clamp(Math.round(b / 2) + 2, 10, 16),
+    bolts: clamp(Math.round(b), 16, 32),
     detail: b >= 10,
   };
 }
