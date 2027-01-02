@@ -73,10 +73,14 @@ export function vachSon(rong = 3, hat = 1) {
     t.da(da(1), SON[0]);
     t.da(da(0), (p, q) => (q < cy - r * 0.4 ? VAN[4] : chon(SON, p < cx + r * 0.2 ? 3.6 : 2)));
   }
-  // cát dồn ở chân vách
-  for (let p = trai + 2; p < phai - 2; p++) {
-    const c = floor(bam(p >> 3, hat, 11) * 4.4 + bam(p >> 1, hat, 12) * 1.4 - 0.6);
-    for (let q = 0; q < c; q++) t.px(p, y - q, CAT[q === c - 1 ? 3 : q ? 2 : 1]);
+  const ra = vien(t, SON[0]); // viền son thẫm, nhẹ hơn viền đồ cảnh: mảnh kề nhau liền thành một khối núi
+  // cát dồn ở chân, rải SAU viền: chân vách tan vào nền cát, không lộ vạch thẫm thẳng
+  for (let p = 0; p < ra.s.w; p++) {
+    let day = ra.s.h - 1;
+    while (day >= 0 && !ra.s.alpha(p, day)) day--;
+    const c = 1 + floor(bam(p >> 3, hat, 11) * 4.4 + bam(p >> 1, hat, 12) * 1.4);
+    if (day > y - 7)
+      for (let q = 0; q < c; q++) ra.s.set(p, day - q, CAT[q === c - 1 ? 3 : q ? 2 : 1]);
   }
-  return vien(t, SON[0]); // viền son thẫm, nhẹ hơn viền đồ cảnh: mảnh kề nhau liền thành một khối núi
+  return ra;
 }

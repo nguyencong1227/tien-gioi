@@ -57,6 +57,17 @@ export function opVach(
     return tot;
   };
   const day = khoiDay(W, H, trong);
+  /** Ô là mép trái của một mảnh. */
+  const mep = new Uint8Array(W * H);
+  const vua = (x: number, y: number, a: number) => {
+    for (let j = 0; j < SAU; j++)
+      for (let i = 0; i < a; i++) if (!trong(x + i, y - j)) return false;
+    return true;
+  };
+  const dat = (x: number, y: number, a: number) => {
+    them([x, y - SAU + 1, a, SAU], chonDang(x, y, a));
+    for (let j = 0; j < SAU; j++) mep[(y - j) * W + x] = 1;
+  };
   // ốp từ mép khối lùi vào trong núi; chỗ hẹp không đủ khối thì để đá rời
   for (let y = H - 1; y >= SAU; y--)
     for (let x = 0; x < W; x++) {
@@ -64,14 +75,18 @@ export function opVach(
       if (!h && !day[y * W + x]) continue;
       // ngoài chỗ hẹp chỉ dùng mảnh rộng: ít hình hơn cho cùng một mặt núi
       const it = h ? 2 : 3;
+      // mép trái thẳng hàng với tầng dưới thì thỉnh thoảng thụt vào một ô, kẻo núi giống chồng gạch
+      if (!h && mep[(y + 1) * W + x] && vua(x, y, it + 1) && bam(x, y, 73) < 0.6) continue;
       const muon = it + Math.floor(bam(x, y, 71) * (5 - it));
       for (let a = muon; a >= it; a--) {
-        let du = true;
-        for (let j = 0; du && j < SAU; j++)
-          for (let i = 0; du && i < a; i++) du = trong(x + i, y - j);
-        if (!du) continue;
-        them([x, y - SAU + 1, a, SAU], chonDang(x, y, a));
+        if (!vua(x, y, a)) continue;
+        dat(x, y, a);
         break;
       }
     }
+  // hốc hai ô lọt giữa các mảnh: lấp nốt, kẻo hở nền đất thành ô chữ nhật
+  const coMang = (x: number, y: number) => x >= 0 && x < W && dang[y * W + x]! > 0;
+  for (let y = H - 1; y >= SAU; y--)
+    for (let x = 0; x < W; x++)
+      if (day[y * W + x] && vua(x, y, 2) && (coMang(x - 1, y) || coMang(x + 2, y))) dat(x, y, 2);
 }
