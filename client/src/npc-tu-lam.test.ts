@@ -1917,7 +1917,7 @@ describe("NPC nhiều khung (#2864)", () => {
   });
 
   it("NPC-75 rạch mây: mây liền một cụm tới lúc kiếm chém, sau đó tách đôi và trôi xa nhau", () => {
-    const may = (f: number) => vung("NPC-75-DT", NGHE0 + f, [0xf4faff], 38);
+    const may = (f: number) => vung("NPC-75-DT", NGHE0 + f, [0xf4faff], 30);
     const rong = (f: number) => may(f).x1 - may(f).x0;
     expect(rong(3)).toBe(rong(2));
     // khung 4: lưỡi kiếm đang che nửa mây trái nên chỉ đo nửa phải
