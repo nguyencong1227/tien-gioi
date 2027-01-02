@@ -72,6 +72,9 @@ const smooth = (a: number, b: number, v: number) => {
   return t * t * (3 - 2 * t);
 };
 
+/** Phần cộng vào trường `s` (0..1) của cát / đá lát để uốn mép theo nhiễu `n`. */
+const bend = (s: number, n: number) => s * Math.max(-0.5, n * (1 - s) ** 2);
+
 /** Cạnh bảng nhiễu mịn lát kín (dùng thẳng theo điểm ảnh, rẻ). */
 const FINE = 256;
 /** Bảng nhiễu mịn đã làm mềm 3 x 3, -1..1 (hạt cỡ 2 px). */
@@ -384,6 +387,9 @@ export class GroundPainter {
         const wy1 = 1 - wy0 - wy2;
         const flags = this.mixed[cyT * w + cxT]!;
         const isMixed = (flags & 1) !== 0;
+        const big = L[3]!;
+        const mid = L[4]!;
+        const small = L[5]!;
         let dep = 0;
         let pud = 0;
         wt.fill(0);
@@ -420,8 +426,12 @@ export class GroundPainter {
             const vG = wt[Mat.Grass]!;
             const vD = dirt + L[2]! * 0.13 + jag;
             // răng của cát và đá lát phải KHÁC của đường: cộng cùng `jag` thì đường / cát / đá so với nhau bị triệt tiêu, mép trơn như cắt (#3970)
-            const vS = wt[Mat.Sand]! + wt[Mat.Water]! * 0.6 - L[2]! * 0.1 + L[5]! * 0.06 - jag;
-            const vR = wt[Mat.Stone]! + L[5]! * 0.07 + f1 * 0.06 - f2 * 0.03;
+            // `wob` uốn dáng mép cho hết cung tròn: chỉ tác dụng ngay tại mép, và bớt không quá nửa phần sẵn có (bớt nữa thì dải hẹp bị đứt, mép cát lẫn vụn đất)
+            const s = wt[Mat.Sand]!;
+            const t = wt[Mat.Stone]!;
+            const wob = mid * 4.4 + small * 5.2;
+            const vS = s + wt[Mat.Water]! * 0.6 - L[2]! * 0.1 + small * 0.06 - jag + bend(s, -wob);
+            const vR = t + small * 0.07 + f1 * 0.06 - f2 * 0.03 + bend(t, wob);
             let best = vG;
             let second = -9;
             kind = Mat.Grass;
@@ -457,9 +467,6 @@ export class GroundPainter {
           }
         }
         // --- màu
-        const big = L[3]!;
-        const mid = L[4]!;
-        const small = L[5]!;
         if (kind === Mat.Water) {
           // độ sâu: sát bờ theo chính đường bờ đã uốn, ra xa theo khoảng cách tới bờ
           let d = dep;
