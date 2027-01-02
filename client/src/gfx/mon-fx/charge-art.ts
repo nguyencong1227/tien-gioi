@@ -36,7 +36,8 @@ export type PieceId =
   | "xoay"
   | "cay"
   | "tia"
-  | "giao";
+  | "giao"
+  | "vong";
 export const CHARGE_PIECES: Readonly<Record<PieceId, ChargePiece>> = {
   bui_to: { w: 32, h: 30, ax: 17, ay: 17, count: 8 },
   bui_nho: { w: 20, h: 22, ax: 11, ay: 13, count: 8 },
@@ -67,9 +68,11 @@ export const CHARGE_PIECES: Readonly<Record<PieceId, ChargePiece>> = {
   // quy xoay mai: dải nước quấn quanh mai
   xoay: { w: 103, h: 47, ax: 52, ay: 25, count: 3 },
   // binh tướng: rãnh đao cày, tia lửa, mũi giáo
-  cay: { w: 50, h: 15, ax: 2, ay: 7, count: 1 },
+  cay: { w: 54, h: 15, ax: 4, ay: 7, count: 1 },
   tia: { w: 34, h: 30, ax: 26, ay: 25, count: 5 },
   giao: { w: 100, h: 36, ax: 76, ay: 18, count: 1 },
+  // vượn: vành chấn động chỗ nện xuống
+  vong: { w: 48, h: 21, ax: 24, ay: 10, count: 2 },
 };
 /** Mảnh nặng hoặc phụ, bậc Thấp bỏ. */
 export const HIGH_ONLY: readonly PieceId[] = ["bui_to", "dap", "nuoc", "da", "troi", "gai", "tia"];
@@ -87,7 +90,8 @@ export const CHARGE_MS = 600;
 /** Nhiều nhất bấy nhiêu mảnh một lúc cho một đường lao. */
 export const CHARGE_PIECE_MAX = 32;
 
-export type ChargeStyle = "soi" | "ho" | "cao" | "man" | "gau" | "hat" | "giao" | "quy" | "binh";
+export type ChargeStyle =
+  "soi" | "ho" | "cao" | "man" | "gau" | "hat" | "giao" | "quy" | "binh" | "vuon";
 export interface ChargeStyleDef {
   kinds: readonly string[];
   /** Hệ có màu riêng, theo thứ tự hàng khung trong các tờ `tinted` (và tờ táp của sói) */
@@ -99,9 +103,9 @@ export interface ChargeStyleDef {
 const BUI = { bui_to: "vq-09-bui-to", bui_nho: "vq-09-bui-nho" };
 /** Kiểu lao của từng họ quái THƯỜNG (mục 139, #3779). Loài ghi tay vì gói client không có `behavior`; test đối chiếu với máy chủ. */
 export const CHARGE_STYLES: Readonly<Record<ChargeStyle, ChargeStyleDef>> = {
-  // Sói chạy thẳng: bụi, gió, vết cào
+  // Sói (và ngạ quỷ, cũng cắn) chạy thẳng: bụi, gió, vết cào
   soi: {
-    kinds: ["lang", "da_lang", "han_lang", "huyet_nguyet_lang"],
+    kinds: ["lang", "da_lang", "han_lang", "huyet_nguyet_lang", "nga_quy"],
     elements: ["none", "thuy", "hoa"],
     sheets: { ...BUI, gio: "vq-09-gio", cao: "vq-09-cao" },
     tinted: ["gio"],
@@ -113,10 +117,10 @@ export const CHARGE_STYLES: Readonly<Record<ChargeStyle, ChargeStyleDef>> = {
     sheets: { ...BUI, vet: "lao-ho-vet", dap: "lao-ho-dap" },
     tinted: ["vet"],
   },
-  // Hồ lướt chữ chi, lửa hồn bùng sau lưng
+  // Hồ (và nịch hồn) lướt chữ chi, lửa hồn bùng sau lưng
   cao: {
-    kinds: ["ngan_ho", "nhi_vi_linh_ho"],
-    elements: ["moc", "hoa"],
+    kinds: ["ngan_ho", "nhi_vi_linh_ho", "nich_hon"],
+    elements: ["moc", "hoa", "am"],
     sheets: { luot: "lao-cao-luot", lua: "lao-cao-lua" },
     tinted: ["luot", "lua"],
   },
@@ -127,10 +131,10 @@ export const CHARGE_STYLES: Readonly<Record<ChargeStyle, ChargeStyleDef>> = {
     sheets: { ranh: "lao-man-ranh", nuoc: "lao-man-nuoc", mui: "lao-man-mui" },
     tinted: ["nuoc", "mui"],
   },
-  // Gấu dậm từng bước nứt đất, ủi đất đá trước đầu
+  // Gấu (và tượng ấn đá) dậm từng bước nứt đất, ủi đất đá trước đầu
   gau: {
-    kinds: ["hung_au", "hung_non", "hung_u_lanh"],
-    elements: ["tho", "bang"],
+    kinds: ["hung_au", "hung_non", "hung_u_lanh", "co_an_linh"],
+    elements: ["tho", "bang", "kim"],
     sheets: { ...BUI, nen: "lao-gau-nen", da: "lao-gau-da", u: "lao-gau-u" },
     tinted: ["da", "u"],
   },
@@ -161,6 +165,13 @@ export const CHARGE_STYLES: Readonly<Record<ChargeStyle, ChargeStyleDef>> = {
     elements: ["kim", "hoa", "am"],
     sheets: { cay: "lao-binh-cay", tia: "lao-binh-tia", giao: "lao-binh-giao" },
     tinted: ["cay", "giao", "tia"],
+  },
+  // Vượn nhảy từng chặng, mỗi lần đáp nứt đất; hố mượn tờ của gấu (bộ nhớ Linh Viên Sơn sát trần)
+  vuon: {
+    kinds: ["da_vien", "vien_con"],
+    elements: ["tho", "moc"],
+    sheets: { nen: "lao-gau-nen", vong: "lao-vuon-vong", bui_nho: BUI.bui_nho },
+    tinted: [],
   },
 };
 const STYLE_OF = new Map<string, ChargeStyle>();
@@ -259,6 +270,8 @@ const nhipTruon = (len: number): number => len / Math.max(1, Math.round(len / 40
 
 /** Gấu: số bước dậm, mỗi bước quanh 70 px, bước cuối rơi đúng chỗ dừng. */
 const soBuoc = (len: number): number => Math.max(1, Math.round(len / 70));
+/** Vượn: số chặng nhảy, mỗi chặng quanh 95 px. */
+const soNhay = (len: number): number => Math.max(1, Math.round(len / 95));
 
 /** Độ lệch của THÂN quái khỏi đường thẳng ở chỗ `q` (0..1): `lift` lên trên màn hình, `side` vuông góc đường lao, `show` độ rõ (hạt chìm dưới cát). Bóng mờ đi theo đây. */
 export function chargeBody(
@@ -271,6 +284,8 @@ export function chargeBody(
   if (style === "man")
     return { lift: 0, side: -9 * Math.sin((q * len * Math.PI) / nhipTruon(len)) };
   if (style === "gau") return { lift: 12 * Math.abs(Math.sin(Math.PI * soBuoc(len) * q)), side: 0 };
+  if (style === "vuon")
+    return { lift: 28 * Math.abs(Math.sin(Math.PI * soNhay(len) * q)), side: 0 };
   if (style === "giao") return { lift: 0.09 * len * Math.abs(Math.sin(2 * Math.PI * q)), side: 0 };
   if (style === "hat") {
     const chim = Math.sin(Math.PI * kep(q));
@@ -379,13 +394,24 @@ export function chargePieces(ms: number, len: number, style: ChargeStyle = "soi"
     const nhip = len / n;
     for (let i = 0; i < n; i++) {
       if (age((i + 1) * nhip) >= 0)
-        add("cay", 0, i * nhip, 0, { alpha: kep((12 - k) / 5), sx: nhip / 45, flip: i % 2 === 1 });
+        add("cay", 0, i * nhip, 0, { alpha: kep((12 - k) / 5), sx: nhip / 45 });
       const x = (i + 0.6) * nhip;
       const t = age(x);
       if (t >= 0 && t < 5) add("tia", Math.floor(t), x, 1, { ...up, flip: true });
     }
     if (k < 5)
       add("giao", 0, Math.min(len, Math.max(50, head)), 0, { alpha: [0.85, 1, 1, 0.7, 0.35][Math.floor(k)]! }); // prettier-ignore
+  } else if (style === "vuon") {
+    const n = soNhay(len);
+    for (let i = 1; i <= n; i++) {
+      const x = (i / n) * len;
+      const t = age(x) - 1; // thân tới sau đầu sóng chừng một nhịp: đáp rồi đất mới nứt
+      if (t < 0) continue;
+      add("nen", 0, x, 0, { alpha: kep((12 - k) / 5) });
+      if (t < 4) add("vong", Math.floor(t / 2), x, 1, { ...up, alpha: t < 3 ? 1 : 0.5 });
+      if (t < 8)
+        for (const s of [-1, 1]) add("bui_nho", Math.floor(t), x - 3 + s * (7 + t * 0.85), 5, up);
+    }
   } else if (style === "hat") {
     const n = Math.max(3, Math.round(len / 17));
     for (let i = 0; i < n; i++) {

@@ -1,4 +1,4 @@
-// ĐƯỜNG LAO RIÊNG CỦA TỪNG HỌ QUÁI THƯỜNG (QUYET_DINH_M3 mục 139.3, #3779), nối tiếp mẫu sói VQ-09. Mỗi họ một kiểu tới: hổ VỒ (bật lên rồi bổ xuống), hồ LƯỚT chữ chi kéo lửa hồn, mãng TRƯỜN uốn sóng, gấu DẬM từng bước nứt đất, hạt CHUI cát rồi trồi lên, giao CƯỠI sóng băng, quy XOAY mai, binh tướng KÉO đao xung trận.
+// ĐƯỜNG LAO RIÊNG CỦA TỪNG HỌ QUÁI THƯỜNG (QUYET_DINH_M3 mục 139.3, #3779), nối tiếp mẫu sói VQ-09. Mỗi họ một kiểu tới: hổ VỒ (bật lên rồi bổ xuống), hồ LƯỚT chữ chi kéo lửa hồn, mãng TRƯỜN uốn sóng, gấu DẬM từng bước nứt đất, hạt CHUI cát rồi trồi lên, giao CƯỠI sóng băng, quy XOAY mai, binh tướng KÉO đao xung trận, vượn NHẢY từng chặng.
 // Như sói: chỉ vẽ vài MẢNH nhỏ, lúc chạy `xepLaoHo` đặt dọc đường nên nhẹ và co theo quãng lao thật. Bụi dùng lại hai mảnh của sói. Mảnh vẽ hướng sang phải.
 import { bam, cong, cung, doi, em, gay, kep, khuc, mang, net, nhieu } from "../hieu-ung/but.mjs";
 import { bui, chop, giotDoc, hon, luc, manh, MAU, quang } from "./don-quai-2.mjs";
@@ -132,8 +132,12 @@ function gauNen(m, _k, { X, Y }) {
     hon(m, X + Math.cos(g) * 10.5, Y + sin(g) * 6.5, 1.5 + bam(i, 54) * 1.3, i, 255, [RANH[2], 0xa08058, 0x745434, RANH[0]]); // prettier-ignore
   }
 }
+/** Hệ kim của tượng ấn: đá xám ánh vàng, màu vàng ròng trông như hạt ngô. */
+const DA_KIM = [0xffffff, 0xffe8a8, 0xb4a48c, 0x746860, 0x2c2624];
+const mauDa = (P) => (P === MAU.kim ? DA_KIM : P);
 /** Đá (hoặc băng) hất lên quanh hố rồi rơi xuống. */
-function gauDa(m, k, { X, Y, P }) {
+function gauDa(m, k, { X, Y, P: he }) {
+  const P = mauDa(he);
   const q = (k + 0.7) / 6;
   const a = 255 * kep((1 - q) * 2.6);
   if (k === 0) chop(m, X, Y - 3, 13, 9, P, 0.2);
@@ -147,7 +151,8 @@ function gauDa(m, k, { X, Y, P }) {
   }
 }
 /** Tường đất (hoặc băng) bị đầu con gấu ủi dồn lên: đá tảng chồng thành hình cung, bụi lùa phía sau. */
-function gauU(m, _k, { X, Y, P }) {
+function gauU(m, _k, { X, Y, P: he }) {
+  const P = mauDa(he);
   const C = [P[1], P[2], P[3], P[4]];
   for (let i = 0; i < 6; i++) bui(m, X - 27 - bam(i, 72) * 7, Y - 15 + i * 6, 5.5, 120, i, [P[0], P[1], P[2]]); // prettier-ignore
   for (const [vong, n, r] of [
@@ -329,37 +334,36 @@ function quyXoay(m, k, { X, Y, P }) {
 }
 
 // ---- BINH TƯỚNG XUNG TRẬN
-/** Rãnh đao kéo lê trên đất: khe sẫm đứt khúc, đáy còn than hồng màu hệ, mép đất bật lên lởm chởm. */
+/** Rãnh đao kéo lê trên đất: khe sẫm dày đều để các đoạn nối liền, một bên đất bị hất thành gờ sáng, đáy thưa vài chỗ còn hồng. */
 function binhRanh(m, _k, { X, Y, P }) {
-  const ds = Array.from({ length: 44 }, (_, i) => [
-    X + i + 1,
-    Y + (nhieu(i / 7, 2, 141) - 0.5) * 2.4,
-  ]);
-  const r = (t) => (0.6 + 2.2 * sin(PI * t) ** 0.6) * (0.75 + nhieu(t * 9, 1, 142) * 0.5);
-  net(m, ds, r, [[0.4, RANH[0], 235], [0, RANH[1], 190]]); // prettier-ignore
-  for (const [a, b] of [[0.14, 0.4], [0.5, 0.66], [0.76, 0.9]]) // prettier-ignore
+  const ds = Array.from({ length: 47 }, (_, i) => [X + i - 1, Y + (nhieu(i / 6, 2, 141) - 0.5) * 2.6 * sin((PI * i) / 46)]); // prettier-ignore
+  const r = (t) => 2.1 + (nhieu(t * 12, 1, 142) - 0.5) * 1.3 * sin(PI * t);
+  net(m, ds.map(([u, v]) => [u, v - 2.6]), (t) => 1.2 + (nhieu(t * 15, 3, 145) - 0.5) * 1.5, [[0.35, RANH[2], 215], [0, 0xa08058, 190]]); // prettier-ignore
+  net(m, ds, r, [[0.35, RANH[0], 235], [0, RANH[1], 205]]); // prettier-ignore
+  for (const [a, b] of [[0.1, 0.34], [0.72, 0.84]]) // prettier-ignore
     net(m, khuc(ds, a, b), (t) => 1.1 * sin(PI * (0.15 + t * 0.7)), [[0.6, P[1], 240], [0, P[2], 215]]); // prettier-ignore
-  for (let i = 0; i < 7; i++) {
-    const s = i % 2 ? 1 : -1;
-    hon(m, X + 5 + i * 5.8, Y + s * (3.2 + bam(i, 143)), 1 + bam(i, 144), i, 235, [RANH[2], 0xa08058, 0x745434, RANH[0]]); // prettier-ignore
-  }
+  for (const [x, y, c] of [[9, 4, 1.4], [27, 4.6, 1], [31, -5, 1.6]]) hon(m, X + x, Y + y, c, x, 235, [RANH[2], 0xa08058, 0x745434, RANH[0]]); // prettier-ignore
 }
-/** Tia lửa toé ngược từ lưỡi đao cày đất: chùm vệt nhọn xoè ra sau rồi rụng thành đốm. */
+/** Tia lửa văng ngược từ lưỡi đao cày đất: vài hạt rời, xa gần khác nhau, mỗi hạt một đuôi ngắn rồi rơi. */
 function binhTia(m, k, { X, Y, P }) {
-  const q = (k + 0.4) / 5;
+  const q = (k + 0.5) / 5;
   const a = 255 * kep((1 - q) * 2.6);
-  if (k === 0) chop(m, X, Y - 2, 9, 8, P, 0.2);
-  for (let i = 0; i < 7; i++) {
-    const g = PI + 0.2 + (i / 6) * 1.25; // ra sau, lên trên
-    const L = (11 + bam(i, 152) * 10) * em(0, 0.75, q + 0.25);
-    const dai = (11 - (i % 3) * 2) * (1 - q * 0.8);
-    const [u, v] = doi(X, Y, g, L);
-    const [x, y] = doi(X, Y, g, max(0, L - dai));
-    const roi = q * q * 10;
-    const ds = cong([x, min(Y, y + roi * 0.5)], [(x + u) / 2, min(Y, (y + v) / 2 + roi * 0.6)], [u, min(Y, v + roi)], null, 14); // prettier-ignore
-    const r = (t) => (0.4 + 1.5 * t) * (1 - q * 0.45);
-    net(m, ds, (t) => r(t) + 0.9, [[0, P[3], a * 0.8]]);
-    net(m, ds, r, [[0.5, P[0], a], [0, P[1], a]]); // prettier-ignore
+  if (k === 0) chop(m, X, Y - 2, 8, 7, P, 0.2);
+  for (const [g, L, r, d] of [
+    [3.35, 23, 1.5, 6],
+    [3.75, 17, 1.9, 4],
+    [4.2, 20, 1.3, 7],
+    [3.55, 11, 1.2, 2],
+    [4.5, 12, 1.1, 3],
+  ]) {
+    const xa = L * em(0, 0.9, q + 0.3);
+    const roi = (l) => 12 * q * q * (l / L);
+    const [u, v] = doi(X, Y, g, xa);
+    const [x, y] = doi(X, Y, g, max(0, xa - d * (1.2 - q)));
+    const ds = [[x, min(Y, y + roi(xa - d))], [u, min(Y, v + roi(xa))]]; // prettier-ignore
+    const day = (t) => (0.35 + r * t * t) * (1 - q * 0.4);
+    net(m, ds, (t) => day(t) + 0.8, [[0, P[3], a * 0.8]]);
+    net(m, ds, day, [[0.5, P[0], a], [0, P[1], a]]); // prettier-ignore
   }
 }
 /** Mũi xung trận: hai lớp khí đao cong như mũi thuyền rẽ trước thân, ở giữa một mũi thương thuôn. */
@@ -381,6 +385,21 @@ function binhMui(m, _k, { X, Y, P }) {
   luc(m, giao, (t) => 0.3 + 2.9 * sin(PI * (0.03 + t * 0.94)) ** 1.6 * (0.4 + t * 0.6), P);
 }
 
+// ---- VƯỢN NHẢY CHẶNG
+/** Vành chấn động chỗ vượn nện xuống: sóng bụi đất sát mặt đất, mép ngoài sắc, trong tan dần; nhịp sau nở rộng và đứt khúc. */
+function vuonVong(m, k, { X, Y }) {
+  const [rx, ry, day] = k ? [23, 9.5, 0.26] : [17, 7, 0.42];
+  m.to((u, v) => {
+    const [i, j] = [(u - X) / rx, (v - Y) / ry];
+    const g = atan2(j, i);
+    const d = hypot(i, j) + (nhieu(Math.cos(g) * 3 + 9, sin(g) * 3 + 9, 163) - 0.5) * 0.16;
+    if (d > 1 || d < 1 - day) return null;
+    if (k && nhieu(Math.cos(g) * 2.4 + 5, sin(g) * 2.4 + 5, 164) < 0.42) return null;
+    const t = (d - 1 + day) / day; // 0 mép trong, 1 mép ngoài
+    return [t > 0.72 ? BUI[1] : t > 0.38 ? BUI[2] : BUI[3], (k ? 200 : 240) * kep(t * 1.6 + 0.15)];
+  });
+}
+
 /** Mỗi họ: mảnh (ô, neo, số khung, `mau` = tô theo hệ), `muon` mảnh tô theo hệ mượn của họ khác, các hệ của loài trong họ. */
 export const LAO_HO = {
   ho: {
@@ -391,7 +410,7 @@ export const LAO_HO = {
     },
   },
   cao: {
-    ten: "Hồ lướt", loai: "ngan_ho", cac_he: ["moc", "hoa"],
+    ten: "Hồ lướt", loai: "ngan_ho", cac_he: ["moc", "hoa", "am"],
     manh: {
       luot: { w: 93, h: 15, neo: [86, 8], khung: 1, mau: true, ve: hoLuot },
       lua: { w: 19, h: 29, neo: [9, 23], khung: 6, mau: true, ve: hoLua },
@@ -406,7 +425,7 @@ export const LAO_HO = {
     },
   },
   gau: {
-    ten: "Gấu dậm", loai: "hung_au", cac_he: ["tho", "bang"],
+    ten: "Gấu dậm", loai: "hung_au", cac_he: ["tho", "bang", "kim"],
     manh: {
       nen: { w: 45, h: 28, neo: [25, 14], khung: 1, ve: gauNen },
       da: { w: 48, h: 38, neo: [23, 31], khung: 6, mau: true, ve: gauDa },
@@ -436,10 +455,14 @@ export const LAO_HO = {
   binh: {
     ten: "Binh tướng xung trận", loai: "am_binh", cac_he: ["kim", "hoa", "am"],
     manh: {
-      cay: { w: 50, h: 15, neo: [2, 7], khung: 1, mau: true, ve: binhRanh },
+      cay: { w: 54, h: 15, neo: [4, 7], khung: 1, mau: true, ve: binhRanh },
       tia: { w: 34, h: 30, neo: [26, 25], khung: 5, mau: true, ve: binhTia },
       giao: { w: 100, h: 36, neo: [76, 18], khung: 1, mau: true, ve: binhMui },
     },
+  },
+  vuon: {
+    ten: "Vượn nhảy chặng", loai: "da_vien", cac_he: ["tho", "moc"],
+    manh: { vong: { w: 48, h: 21, neo: [24, 10], khung: 2, ve: vuonVong } },
   },
 }; // prettier-ignore
 
@@ -457,11 +480,14 @@ const chi = (q) => {
 const nhipTruon = (dai) => dai / max(1, round(dai / 40));
 /** Số bước dậm của gấu: mỗi bước quanh 70 px, bước cuối rơi đúng chỗ dừng. */
 const soBuoc = (dai) => max(1, round(dai / 70));
+/** Số chặng nhảy của vượn: mỗi chặng quanh 95 px, chặng cuối đáp đúng chỗ dừng. */
+const soNhay = (dai) => max(1, round(dai / 95));
 /** Độ lệch của THÂN quái khỏi đường thẳng ở chỗ `q` (0..1): `cao` lên trên màn hình, `ngang` vuông góc đường lao, `hien` độ rõ (hạt chìm dưới cát). Bóng mờ đi theo đây. */
 export function thanLao(kieu, q, dai) {
   if (kieu === "ho") return { cao: 0.17 * dai * sin(PI * kep(q)) ** 0.9, ngang: 0 };
   if (kieu === "cao") return { cao: 0, ngang: chi(q) };
   if (kieu === "gau") return { cao: 12 * abs(sin(PI * soBuoc(dai) * q)), ngang: 0 };
+  if (kieu === "vuon") return { cao: 28 * abs(sin(PI * soNhay(dai) * q)), ngang: 0 };
   if (kieu === "hat") {
     const chim = sin(PI * kep(q));
     return { cao: -5 * chim, ngang: 0, hien: 1 - 0.85 * kep(chim * 2) };
@@ -546,11 +572,21 @@ export function xepLaoHo(kieu, ms, dai) {
     const n = max(2, round(dai / 45));
     const nhip = dai / n;
     for (let i = 0; i < n; i++) {
-      if (luc0((i + 1) * nhip) >= 0) them("cay", 0, i * nhip, 0, kep((12 - k) / 5), 0, false, nhip / 45, i % 2 === 1); // prettier-ignore
+      if (luc0((i + 1) * nhip) >= 0) them("cay", 0, i * nhip, 0, kep((12 - k) / 5), 0, false, nhip / 45); // prettier-ignore
       const t = luc0((i + 0.6) * nhip);
       if (t >= 0 && t < 5) them("tia", floor(t), (i + 0.6) * nhip, 1, 1, 0, true, 1, true);
     }
     if (k < 5) them("giao", 0, min(dai, max(50, dau)), 0, [0.85, 1, 1, 0.7, 0.35][floor(k)]);
+  } else if (kieu === "vuon") {
+    const n = soNhay(dai);
+    for (let i = 1; i <= n; i++) {
+      const x = (i / n) * dai;
+      const t = luc0(x) - 1; // thân tới sau đầu sóng chừng một nhịp: đáp rồi đất mới nứt
+      if (t < 0) continue;
+      them("nen", 0, x, 0, kep((12 - k) / 5));
+      if (t < 4) them("vong", floor(t / 2), x, 1, t < 3 ? 1 : 0.5, 0, true);
+      if (t < 8) for (const s of [-1, 1]) them("bui_nho", floor(t), x - 3 + s * (7 + t * 0.85), 5, 1, 0, true); // prettier-ignore
+    }
   } else if (kieu === "hat") {
     const n = max(3, round(dai / 17));
     for (let i = 0; i < n; i++) {
