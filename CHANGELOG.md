@@ -11,6 +11,7 @@
 ### Người chơi
 
 - **Số sát thương dễ đọc hơn khi đánh dồn (I, #3961):** số mới đẩy số cũ lên thay vì đè lên nhau; số của người chơi khác nhỏ và nhạt hơn số của mình; số máu mình mất hoặc hồi hiện dưới chân, không còn đè lên tên.
+- **Biểu tượng chiêu hệ Thổ dễ nhìn hơn (I, #3919):** nền ô tối hơn nên hình màu nâu không còn lẫn vào nền. Hình trong bảng giữ ô để đổi chiêu và đan cũng to hơn.
 - **Học xong kinh quyển được hỏi gắn vào ô nào (C, mục 151.4, #3884):** còn ô trống thì chiêu mới tự vào ô như trước. Hết ô trống thì hiện hộp các ô đang mở, chạm một ô là thay, hoặc chọn Để sau. Đang đánh thì đợi đánh xong mới hỏi.
 - **Hình chiêu trên nút điện thoại to hơn (I, #3919):** hình trong nút tăng từ 28 lên 36 px, chiêu màu tối dễ nhận ra hơn; cỡ nút không đổi.
 - **Thông báo nhận đồ không còn che nút trên điện thoại (I, #3919):** dòng "+1 ..." nay hiện dưới bảng bên trái, tối đa ba dòng; trước đây đè lên ô chiêu, nút Nói, nút ☰ và bản đồ nhỏ.
