@@ -1,6 +1,6 @@
 /* global console */
 /**
- * Dựng tệp Tiled của Mê Hạt Hoang từ bản phác 192 x 168 (`phac-me-hat-rong.ts`, #3746) để đăng ký vào `CLOSED_MAPS`. Chưa có cổng, quái để trống (dữ liệu ở #3746).
+ * Dựng tệp Tiled của Mê Hạt Hoang từ bản phác 192 x 168 (`phac-me-hat-rong.ts`, #3746) để đăng ký vào `CLOSED_MAPS`. Chưa có cổng; năm quái thường sinh theo `monsterCap`, trùm thêm sau (#3746).
  * Đã dựng MỘT lần vào `shared/maps/me_hat_hoang.json`; từ đó tệp Tiled là nguồn duy nhất, sửa phác không đổi bản đồ.
  *   npx tsx client/scripts/khu-dan-cu/tep-me-hat.ts <tệp ra .json> && npm run map:build -w server me_hat_hoang
  */
@@ -35,7 +35,16 @@ export function tepBanDo(): TiledMap {
       chu("townName", "Sa Ổ Trạm"),
       chu("wildName", "Mê Hạt Hoang"),
       chu("seed", 20350002),
-      chu("monsterCap", "{}"),
+      chu(
+        "monsterCap",
+        JSON.stringify({
+          doc_giac_trung: 16,
+          sa_giac_xa: 12,
+          xuong_rong_tinh: 10,
+          quy_dien_chu: 8,
+          hu_cot_thuu: 6,
+        }),
+      ),
       { name: "townZone", type: "string", value: JSON.stringify(TRAM) },
       { name: "walls", type: "string", value: JSON.stringify(gopO((x, y) => nen.has(y * P.W + x), P.W, P.H)) }, // prettier-ignore
       { name: "handEdited", type: "bool", value: true },
