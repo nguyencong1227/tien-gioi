@@ -6,9 +6,12 @@
 // Thêm tờ `fx-hu` mới thì chạy lại là chiêu đó có biểu tượng; chiêu chưa có tờ giữ hình vẽ bằng mã.
 //
 // Chạy: `npm run bieu-tuong-chieu -w client` (`-- --check`: chỉ so, lệch thì thoát mã 1). Cùng đầu vào cho cùng tệp từng byte.
+import { Buffer } from "node:buffer";
+import console from "node:console";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { decodePNG, Surface } from "./avatar/surface.mjs";
 
