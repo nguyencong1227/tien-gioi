@@ -5,9 +5,13 @@ import { describe, expect, it } from "vitest";
 import {
   BIEU_TUONG_MENU,
   BIEU_TUONG_SO_LIEU,
+  CO_SO_HINH,
+  CO_SO_NEN,
   DA_DUYET,
   DAU_NHO,
   bieuTuongMenu,
+  coCuaTong,
+  coHieuTong,
   dauNho,
 } from "./bieu-tuong-menu";
 
@@ -97,4 +101,60 @@ describe("biểu tượng menu (#3889)", () => {
       expect(ve(ten[0]!).style.cssText.includes("url(")).toBe(co);
     },
   );
+});
+
+describe("cờ hiệu tông môn (UI-14)", () => {
+  const ve = (ten: string, lan?: 1 | 2 | 3, duyet?: boolean) =>
+    coHieuTong(gia, ten, lan, duyet) as unknown as Gia;
+  const TEN = Array.from({ length: 600 }, (_, i) => `T${i.toString(36)}`);
+
+  it("số nền, số hình khớp mã vẽ", async () => {
+    const m = (await import(/* @vite-ignore */ new URL("../scripts/giao-dien/co-hieu.mjs", import.meta.url).href)) as { CO_NEN: unknown[]; CO_HINH: unknown[] }; // prettier-ignore
+    expect([m.CO_NEN.length, m.CO_HINH.length]).toEqual([CO_SO_NEN, CO_SO_HINH]);
+  });
+
+  it("một biệt hiệu luôn ra một cờ, không kể hoa thường hay cách gõ dấu; giá trị ghim để bản sau không lỡ đổi cờ của mọi tông", () => {
+    expect(coCuaTong("Kiếm")).toEqual(coCuaTong("KIẾM"));
+    expect(coCuaTong("Kiếm".normalize("NFD"))).toEqual(coCuaTong("Kiếm"));
+    expect(["Kiếm", "LHM", "abc"].map(coCuaTong)).toEqual([[7, 2], [3, 3], [6, 0]]); // prettier-ignore
+  });
+
+  it("chia đều: dùng hết 108 kiểu, không kiểu nào gom quá 3 lần mức trung bình", () => {
+    const dem = new Map<string, number>();
+    for (const t of TEN) {
+      const [n, h] = coCuaTong(t);
+      expect(n >= 0 && n < CO_SO_NEN && h >= 0 && h < CO_SO_HINH).toBe(true);
+      dem.set(`${n}/${h}`, (dem.get(`${n}/${h}`) ?? 0) + 1);
+    }
+    expect(dem.size).toBeGreaterThanOrEqual(104);
+    expect(Math.max(...dem.values())).toBeLessThanOrEqual((3 * TEN.length) / 108);
+  });
+
+  it("đã duyệt: hình thêu nằm TRÊN nền, đúng khung ở mọi cỡ; chưa duyệt: hình nét, không tải dải", () => {
+    const [n, h] = coCuaTong("LHM");
+    for (const lan of [1, 2, 3] as const) {
+      const css = ve("LHM", lan, true).style.cssText;
+      const o = [...css.matchAll(/co-hieu\.png"\) (-?\d+)px 0\/auto (\d+)px/g)].map((m) => [+m[1]!, +m[2]!]); // prettier-ignore
+      expect(o).toEqual([[-(CO_SO_NEN + h) * 24 * lan, 32 * lan], [-n * 24 * lan + 0, 32 * lan]]); // prettier-ignore
+      expect(css).toContain(`width:${24 * lan}px;height:${32 * lan}px`);
+    }
+    const cu = ve("LHM", 2, false);
+    expect(cu.innerHTML).toContain("#i-sect");
+    expect(cu.style.cssText).not.toContain("url(");
+    expect(cu.attrs["aria-hidden"]).toBe("true");
+  });
+
+  it("biệt hiệu lạ không lọt vào HTML hay CSS", () => {
+    const xau = '"><img src=x>;url(//a)';
+    for (const d of [false, true]) {
+      const el = ve(xau, 2, d);
+      expect(el.innerHTML + el.style.cssText).not.toMatch(/img|\/\/a/);
+    }
+  });
+
+  it("cờ duyệt chỉ bật khi dải đã nằm trong tài sản của game", () => {
+    const co = fs.existsSync(fileURLToPath(new URL("../public/assets/menu/co-hieu.png", import.meta.url))); // prettier-ignore
+    expect(DA_DUYET["co-hieu"]).toBe(co);
+    expect(ve("LHM").style.cssText.includes("url(")).toBe(co);
+  });
 });
