@@ -442,6 +442,9 @@ html[data-input="touch"] :is(#skill-slots .sk.slot, .qslot) {
 /* thông báo nhận đồ nằm ở mép trái (`nhan-do-cho.ts`) nên trượt vào từ bên trái */
 html.hud-cung .gain-item {
   --gain-dx: -18px;
+  /* khe và lề hẹp để tên dài ở cột 164 px (màn 568x320) không xuống ba dòng */
+  gap: 4px;
+  padding: 4px 6px 4px 8px;
 }
 
 /* ô chiêu: hình 36 px trong nút 56 (28 px thì hình chiêu chỉ còn ~21 px, chiêu tối màu không đọc được ở màn 1x); chấm tầng nằm sát đáy nút */

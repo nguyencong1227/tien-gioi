@@ -204,7 +204,7 @@ try {
         const feed = JSON.parse(
           await js(`(() => {
           const feed = document.getElementById('gain-feed'); feed.replaceChildren();
-          window.__ui.onInv({ slots: [], cd: {}, gained: ['nanh_soi', 'xich_mang_kiem', 'phu_hoa_dan', 'thuong_hoi_linh_dan', 'kinh_bich_thuy_hoi_xuan'].map((itemId) => ({ itemId, qty: 1 })) });
+          window.__ui.onInv({ slots: [], cd: {}, gained: ['nanh_soi', 'xich_mang_kiem', 'phu_hoa_dan', 'thuong_hoi_huyet_dan', 'kinh_bich_thuy_hoi_xuan'].map((itemId) => ({ itemId, qty: 1 })) });
           const out = [...feed.children].map((e) => { e.style.animation = 'none'; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
           return JSON.stringify(out);
         })()`),
@@ -219,6 +219,9 @@ try {
           feed.length >= 1 && feed.length <= 3 && hitFeed.length === 0 && offFeed.length === 0,
           `thông báo nhận đồ (${feed.length} dòng) không đè gì${bad(hitFeed.map((t) => t.id))}`,
         );
+        // `CAO_DONG_HEP` ở nhan-do-cho.ts tính tối đa hai hàng chữ
+        const cao = Math.max(...feed.map((f) => f.h));
+        check(cao <= 46, `dòng nhận đồ tối đa hai hàng chữ (cao ${Math.round(cao)} px)`);
         await shot(`${name}-nhan-do`);
       }
       if (HUD === "cung") check(m.brk !== "skills", `nút Đột phá nằm ở ${m.brk}`);
