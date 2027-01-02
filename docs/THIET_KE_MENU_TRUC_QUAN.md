@@ -1,8 +1,8 @@
 # Thiết kế: bảng menu trực quan (hình trước, chữ sau)
 
-Nguồn: `~/TT/orchestra/QUYET_DINH_M3.md` mục 150 (người dùng, 02/01/2027). **Mục 150.4: đây CHỈ là thiết kế. Không gộp, không viết mã cho tới khi người dùng duyệt bản phác `menu-truc-quan.webp`.** Bản phác khác tài liệu này ở đâu thì lấy ý người dùng và sửa tài liệu.
+Nguồn: `~/TT/orchestra/QUYET_DINH_M3.md` mục 150 và 151. **Người dùng đã duyệt (02/01/2027): làm theo bản phác 2 `menu-truc-quan-v2.webp`.** Chỗ nào tài liệu này khác bản phác hoặc mục 151 thì theo mục 151.
 
-Phần chiêu (150.3) làm ngay, không thuộc tài liệu này: #3875 (biểu tượng + khung xem trước), #3876 (nối vào bảng Công pháp).
+Issue: Công pháp #3879, Đạo thể + Túi #3880, Nhiệm vụ #3881, Menu #3882, các bảng còn lại #3883, màn chơi #3884, đếm số lần chạm #3885, chơi thử #3886. Phần biểu tượng chiêu + xem trước: #3875, #3876.
 
 ## 1. Luật chung (150.5)
 
@@ -10,6 +10,14 @@ Phần chiêu (150.3) làm ngay, không thuộc tài liệu này: #3875 (biểu 
 - Đích chạm >= 44 px. Biểu tượng lạ có nhãn, hoặc nhãn hiện khi giữ. Bàn phím và trình đọc màn hình dùng được như hiện nay; id nút cũ giữ nguyên (phím tắt và E2E dựa vào).
 - Không thêm gói hình khi game đã có hình. Không nâng trần `client/perf-budget.json`: mã bảng mới nằm ở chunk nạp lười (`panels/`, `ui-panels`).
 - Dữ liệu riêng và luật giữ nguyên: đây chỉ là cách hiển thị, không thêm tin nhắn hay trường state. Mọi số lấy từ `statsFor` / `equipBonus` / mô hình hiện có, client không tự tính.
+
+### Luật thao tác (151.3, mọi bảng)
+
+- Việc hay làm nhất nằm nửa dưới màn hình. Nút đóng ở dưới; vuốt xuống cũng đóng.
+- Thanh thẻ dưới đáy (Đạo thể, Công pháp, Túi đồ, Nhiệm vụ, Đóng); nhớ thẻ và chỗ cuộn.
+- Nút bảng cao >= 48 px, cả hàng / ô bấm được; biểu tượng nào cũng có nhãn chữ ngắn; không dùng riêng màu để báo tốt / xấu (kèm ▲▼).
+- Việc không quay lại được (vứt, bán, nộp) nằm trong "⋯" hoặc hàng riêng, có Hoàn tác 5 giây.
+- Số báo đỏ chỉ khi có việc làm được ngay.
 
 ## 2. Mảnh dùng chung (làm trước)
 
@@ -36,17 +44,18 @@ Mảnh nào cũng là module lá (không import `ui.ts`), có test riêng.
 
 Điều cần kiểm khi làm: chỉ số nào hiện "tốt hơn" phải dùng đúng phép so hiện có (hai món lệch chỉ số khác nhau thì không đánh mũi tên); chân dung NPC còn thiếu thì lùi về hình trên bản đồ, không để ô trống.
 
-## 4. Thứ tự làm (sau khi duyệt)
+## 4. Thứ tự làm (151, mỗi bảng một PR, sau cờ `?menu=moi`)
 
-1. Mảnh dùng chung (mục 2).
-2. Đạo Thể, Ngoại trang (dùng chung nhân vật xem trước).
-3. Nhiệm vụ, Menu (đụng HUD: làm sau khi bố cục nút 149.3 đã vào `main`).
-4. Cửa hàng, Rèn, Luyện đan.
-5. Tông môn, Xã hội.
+1. Khung thanh thẻ + Công pháp (#3879).
+2. Đạo thể + Túi (#3880).
+3. Nhiệm vụ (#3881).
+4. Menu (#3882). Xong bốn bảng này thì bật mặc định.
+5. Ngoại trang, Cửa hàng, Rèn, Luyện đan, Tông môn, Xã hội, Nhận hết (#3883).
 
-Mỗi bước một PR nhỏ, có ảnh trước / sau ở 360x640, 390x844, 844x390, 1280x720 (`visual=1`), E2E của bảng đó còn xanh, số đo gói tải trong mô tả PR. Trước bước 1 phải đo: tổng JS đang sát trần 616 KB, nên bước nào đưa thêm mã thì phải nằm trong `lazyUiGzipKb` (45 KB, đo lại còn trống bao nhiêu).
+Mảnh dùng chung ở mục 2 được tách ra khi bảng đầu tiên cần tới. Ảnh 360x640, 390x844, 844x390, 1280x720 (`visual=1`), E2E của bảng còn xanh, số đo gói tải: tổng JS đang sát trần 616 KB nên mã mới nạp lười (`lazyUiGzipKb`).
 
-## 5. Câu hỏi cho người dùng
+## 5. Câu còn chờ người dùng
 
-1. Ngoại trang: chọn là mặc thử rồi mới xác nhận (đề xuất), hay chọn là đổi ngay như hiện nay?
-2. Menu ô hình lớn dùng cả trên máy tính, hay máy tính giữ hàng nút hiện nay?
+1. Ngoại trang: mặc thử rồi xác nhận (đề xuất), hay chọn là đổi ngay như nay? Chưa trả lời thì giữ đổi ngay.
+2. Menu ô hình lớn dùng cả trên máy tính, hay chỉ điện thoại? Chưa trả lời thì chỉ điện thoại.
+3. "Dẫn đường": tự đi tới nơi hay chỉ mũi tên (151.8)? Chưa trả lời thì giữ mũi tên.
