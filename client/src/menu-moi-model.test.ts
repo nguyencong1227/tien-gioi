@@ -1,14 +1,16 @@
 // Mô hình Menu kiểu mới (`menu-moi-model.ts`).
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { MENU_TILES, badgeLabel, isSwipeDown, menuTiles } from "./menu-moi-model";
 
 const all = () => true;
 
 describe("menuTiles", () => {
-  it("đủ chín ô theo thứ tự cố định khi mọi nút đều hiện; chỉ ô Âm thanh giữ tấm mở", () => {
+  it("đủ mười một ô theo thứ tự cố định khi mọi nút đều hiện; chỉ ô Âm thanh giữ tấm mở", () => {
     const t = menuTiles({ shown: all, counts: {}, muted: false });
     expect(t.map((x) => x.btn)).toEqual(MENU_TILES.map((x) => x.btn));
-    expect(t).toHaveLength(9);
+    expect(t).toHaveLength(11);
     expect(t.filter((x) => x.keepOpen).map((x) => x.btn)).toEqual(["btn-mute"]);
     expect(t.every((x) => x.label !== "" && (x.icon || x.glyph))).toBe(true);
   });
@@ -21,7 +23,31 @@ describe("menuTiles", () => {
     });
     expect(t.map((x) => x.btn)).not.toContain("btn-social");
     expect(t.map((x) => x.btn)).not.toContain("btn-final-choice");
-    expect(t).toHaveLength(7);
+    expect(t).toHaveLength(9);
+  });
+
+  it("Động phủ và Linh thú: ô chỉ hiện khi nút HUD do tính năng gắn lúc chạy có mặt (tính năng tắt thì không có ô)", () => {
+    const off = menuTiles({
+      shown: (id) => id !== "btn-dong-phu" && id !== "btn-linh-thu",
+      counts: {},
+      muted: false,
+    });
+    expect(off.map((x) => x.btn)).not.toContain("btn-dong-phu");
+    expect(off.map((x) => x.btn)).not.toContain("btn-linh-thu");
+    const on = menuTiles({ shown: all, counts: {}, muted: false });
+    const dp = on.find((x) => x.btn === "btn-dong-phu");
+    const lt = on.find((x) => x.btn === "btn-linh-thu");
+    expect(dp).toMatchObject({ label: "Động phủ", icon: "i-dongphu", badge: "", keepOpen: false });
+    expect(lt).toMatchObject({ label: "Linh thú", icon: "i-linhthu", badge: "", keepOpen: false });
+    // đứng liền sau Xã hội, trước Cánh cửa
+    const order = on.map((x) => x.btn);
+    expect(order.indexOf("btn-dong-phu")).toBe(order.indexOf("btn-social") + 1);
+    expect(order.indexOf("btn-linh-thu")).toBe(order.indexOf("btn-social") + 2);
+  });
+
+  it("biểu tượng của mọi ô có symbol trong index.html (ô không hình trống)", () => {
+    const html = readFileSync(resolve(__dirname, "../index.html"), "utf8");
+    for (const d of MENU_TILES) if (d.icon) expect(html, d.icon).toContain(`id="${d.icon}"`);
   });
 
   it("số báo chỉ ở ô có loại báo và chỉ khi > 0; câu đọc nói rõ là việc gì", () => {

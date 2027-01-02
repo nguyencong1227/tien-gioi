@@ -1165,6 +1165,108 @@ export const MONSTERS: MonsterKind[] = [
     windupMs: 1000,
     slam: { windupMs: 1300, radius: 160, mult: 1.8, cdMs: 7000 },
   },
+  // ---- Năm quái thường Mê Hạt Hoang (#3746, nhánh Hợp Thể bậc 7, `docs/QUAI_ME_HAT_HOANG_DE_XUAT.md` mục 3): Tự đặt, KHÔNG theo nguồn. `MONSTER_CAP` 0 ở bản đồ mặc định, SINH ở `me_hat_hoang` (A đăng ký sau).
+  // Vai/số theo `docs/KHUNG_HOA_THAN.md` mục 4.1 x hệ số vai (cùng cách U Hồn Điện); `minDanger` TĂNG CÙNG `exp` (đáp A điểm 1). Thứ tự `exp`: doc_giac_trung 242.352 < quy_dien_chu 328.320 < xuong_rong_tinh 557.280 < sa_giac_xa 596.160 < hu_cot_thuu 655.776 → minDanger 0,15 < 0,35 < 0,50 < 0,68 < 0,85.
+  // Mỗi loài một `element` (thổ, Hạt tộc sa mạc); màu ĐỘC đặt riêng bằng `boltElement: am` (tím, như Độc Tước/Độc Thiềm) — KHÔNG đổi `elementMult`. behavior KHỚP hình đã duyệt (Q-89..93):
+  // doc_giac_trung/xuong_rong_tinh/quy_dien_chu = Bắn đạn (ranged), sa_giac_xa = Gồng lao (charger), hu_cot_thuu = Đòn nặng + độc (poisoner). KHÔNG khiên/giảm sát thương/khiêu khích/ẩn nấp (đáp A).
+  {
+    id: "doc_giac_trung",
+    name: "Độc Giác Trùng",
+    minDanger: 0.15,
+    hp: 21010, // Gồng lao (Hàn Lang) x0,85: 24.717 x0,85
+    atk: 1182, // = Sa Hạt (Gồng lao) — giữ nhất quán vai
+    speed: 150,
+    radius: 14,
+    aggro: 260,
+    attackRange: 38,
+    attackCd: 1100,
+    exp: 242352, // = Sa Hạt (Gồng lao vai)
+    level: 25,
+    color: 0x3a5a3a,
+    element: "tho",
+    // Bọ cánh cứng sa mạc vỏ xanh đen, sừng xương chẻ đôi, túi độc lục: cúi sừng húc rồi BẬT CÁNH CỨNG PHUN VÒI ĐỘC qua lưng ra trước (ranged); đạn độc tím boltElement am
+    behavior: "ranged",
+    boltElement: "am",
+  },
+  {
+    id: "sa_giac_xa",
+    name: "Sa Giác Xà",
+    minDanger: 0.68, // exp 596.160 (đáp A điểm 1: minDanger tăng cùng exp)
+    hp: 40058, // Đòn nặng (Độc Tước) x1,0
+    atk: 2698,
+    speed: 130,
+    radius: 16,
+    aggro: 240,
+    attackRange: 44,
+    attackCd: 1500,
+    exp: 596160, // = Thiên Độc Hạt (Đòn nặng vai)
+    level: 27,
+    color: 0x4a8a3a,
+    element: "tho",
+    // Rắn lục sừng sa mạc, yên ngựa vàng cam, đuôi lục lạc xương: VÙI CÁT rồi bật lên ĐỌP trong cột cát (charger); slam cột cát, KHÔNG bắn đạn
+    behavior: "charger",
+    windupMs: 900,
+    slam: { windupMs: 900, radius: 90, mult: 1.5, cdMs: 7000 },
+  },
+  {
+    id: "quy_dien_chu",
+    name: "Quỷ Diện Chu",
+    minDanger: 0.35, // exp 328.320 (đáp A điểm 1: minDanger tăng cùng exp)
+    hp: 23864, // Bắn đạn (Phong Nha) x1,0
+    atk: 1628,
+    speed: 140,
+    radius: 15,
+    aggro: 230,
+    attackRange: 40,
+    attackCd: 1200,
+    exp: 328320, // = Phong Nha (Bắn đạn vai)
+    level: 26,
+    color: 0x8a2a2a,
+    element: "tho",
+    // NHỆN sa mạc chân dài, bụng đỏ sẫm vằn HÌNH MẶT QUỶ (KHÔNG phải rùa, KHÔNG giáp dày): GIĂNG LƯỚI TƠ ra trước (ranged); đạn tơ/độc tím boltElement am
+    behavior: "ranged",
+    boltElement: "am",
+  },
+  {
+    id: "xuong_rong_tinh",
+    name: "Xương Rồng Tinh",
+    minDanger: 0.5,
+    hp: 100571, // Dày (Cốt Tượng): máu dày nhất bãi (giữ vai Dày), behavior ranged
+    atk: 648,
+    speed: 80,
+    radius: 22,
+    aggro: 150,
+    attackRange: 44,
+    attackCd: 1800,
+    exp: 557280, // = Cửu Tiết Hạt (Dày vai)
+    level: 26,
+    color: 0x3a7a2a,
+    element: "tho",
+    // Cây xương rồng cổ thụ thành tinh, hoa đỏ trên đỉnh, chân rễ bện: NỞ HOA PHÓNG GAI ĐỘC toả quanh thân (ranged); máu dày hơn quái bắn đạn thường; đạn gai tím boltElement am
+    behavior: "ranged",
+    boltElement: "am",
+  },
+  {
+    id: "hu_cot_thuu",
+    name: "Hủ Cốt Thứu",
+    minDanger: 0.85,
+    hp: 44064, // Đòn nặng (Độc Tước) x1,1: mạnh nhất quái thường
+    atk: 2968,
+    speed: 130,
+    radius: 16,
+    aggro: 240,
+    attackRange: 44,
+    attackCd: 1500,
+    exp: 655776, // = Thiên Độc Hạt (Đòn nặng vai) x1,1 (~656k)
+    level: 27,
+    color: 0x6a4a3a,
+    element: "tho",
+    // Kền kền lưng gù, cánh rách, cổ trụi võng, mặt sọ xương mỏ quặp dãi độc: rụt cổ phóng mỏ MỔ + QUẠT HAI CÁNH DỰNG CUỘN CÁT ĐỘC trước mặt (poisoner); đạn độc tím boltElement am (cần boltRange nên poisoner mới khai được đạn, như doc_thiem/huyet_mi)
+    behavior: "poisoner",
+    boltSpeed: 230,
+    boltRange: 270,
+    boltElement: "am",
+  },
   // Trùm của bí cảnh Linh Hư (docs/THIET_KE_BI_CANH.md). Không sinh ngoài hoang: `MONSTER_CAP.yeu_vuong = 0` và các bản đồ
   // thường không khai báo loại này. Số liệu cân bằng ở 4c-2 (`server/src/balance/dungeon.ts`, docs/CAN_BANG.md mục "Bí cảnh"):
   // đội 3 người ở ngưỡng `minStep` hạ trùm trong ~6 phút (không ai chết ở ca mô phỏng khó: đứng yên, không né), đội 2 người
@@ -2622,6 +2724,12 @@ export const MONSTER_CAP: Record<string, number> = {
   thien_doc_hat: 0,
   tu_sa_hat_vuong: 0,
   hat_hoang_thu_lang: 0,
+  // Năm quái thường Mê Hạt Hoang (#3746 lát A): mặc định 0, chỉ sinh ở `me_hat_hoang` (A đăng ký bản đồ khai `monsterCap`). Năm TRÙM (song_vi_cot_hat, luu_sa_nghi_su, thoi_nhat_giap_trung, doc_hoa_tien_chuong, me_hat_te_tu) thêm ở lát trùm, khi dựng base stats trong `MONSTERS` (trùm phải có trong `MONSTER_BY_ID` thì `checkMonsterCap` mới qua)
+  doc_giac_trung: 0,
+  sa_giac_xa: 0,
+  quy_dien_chu: 0,
+  xuong_rong_tinh: 0,
+  hu_cot_thuu: 0,
   // Quái Đại Thừa của Kiếm Trạch (#1703 lát 9-A1): mặc định 0, chỉ sinh ở bản đồ `kiem_trach` (`monsterCap` khai ở lát 9-D)
   am_binh: 0,
   co_chien_khoi_binh: 0,

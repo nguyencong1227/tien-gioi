@@ -192,7 +192,8 @@ describe("đòn quái thường: dữ liệu (#2942)", () => {
     const tap = bo["VQ-09"].phan[1];
     so("táp", (toLao() as Record<string, any>)["vq-09"], BITE_ART, tap, HE_LAO, (k, h) => veMau("VQ-09", tap, k, false, h)); // prettier-ignore
     expect(BITE_ART.h).toBe(catTap().h);
-  });
+    // so hàng triệu điểm ảnh: máy đông việc mất hơn 5 giây
+  }, 20_000);
 
   it("mọi quái thường có hình cho đòn của nó: bắn thì có đạn đúng hệ, đánh gần thì có vệt đúng hệ", () => {
     for (const d of MONSTERS) {
