@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
-import { GOI_V2 } from "./goi-v2-du.mjs";
+import { GOI_V2, sinhPhan } from "./goi-v2-du.mjs";
 // @ts-expect-error mô-đun .mjs không có khai báo kiểu
 import { decodePNG } from "./surface.mjs";
 
@@ -64,4 +64,23 @@ describe("áo choàng quay lưng", () => {
         ).toBe(0);
     }
   });
+  it("mã vẽ hôm nay ra đúng tờ áo choàng và dải lụa đang trong game", () => {
+    const khac: Record<string, number> = {};
+    sinhPhan(
+      ["cloak-3-nam.png", "accessory-2-nam.png"],
+      "nam",
+      (ten: string, _goc: string, _nhom: string, to: { w: number; data: Uint8Array }) => {
+        const im = decodePNG(doc(ten));
+        khac[ten] = to.w === im.w ? 0 : -1;
+        for (let i = 3; i < im.data.length; i += 4) if (!to.data[i] !== !im.data[i]) khac[ten]++;
+      },
+      ["co_ban", "chieu"],
+    );
+    expect(khac).toEqual({
+      "cloak-3-nam.png": 0,
+      "cloak-3-nam-chieu.png": 0,
+      "accessory-2-nam.png": 0,
+      "accessory-2-nam-chieu.png": 0,
+    });
+  }, 30000);
 });
