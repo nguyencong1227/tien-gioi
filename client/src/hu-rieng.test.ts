@@ -2427,7 +2427,7 @@ describe("bản cho game (phương án U) và pha của bẫy / trụ", () => {
     const out = await banSinh();
     const m = JSON.parse(fs.readFileSync(path.join(REPO, "manifest.json"), "utf-8")).ma;
     const co = MA.filter((ma) => m[ma].phuong_an.some((p: any) => p.chu === "U"));
-    expect(co.sort()).toEqual(["HU-09", "HU-11", "HU-48", "HU-57", "HU-59", "HU-62", "HU-63", "HU-65", "HU-66", "HU-68", "HU-75", "HU-78", "HU-84", "HU-85", "HU-91", "HU-103", "HU-104", "HU-109", "HU-115", "HU-127", "HU-132", "HU-133", "HU-134"].sort()); // prettier-ignore
+    expect(co.sort()).toEqual(["HU-09", "HU-11", "HU-48", "HU-57", "HU-59", "HU-62", "HU-63", "HU-65", "HU-66", "HU-68", "HU-75", "HU-78", "HU-84", "HU-85", "HU-91", "HU-103", "HU-104", "HU-109", "HU-115", "HU-127", "HU-129", "HU-132", "HU-133", "HU-134"].sort()); // prettier-ignore
     for (const ma of co) {
       const a = fs.readFileSync(path.join(REPO, ma, "U.png"));
       expect(a.equals(fs.readFileSync(path.join(out, ma, "U.png"))), ma).toBe(true);
@@ -2604,6 +2604,46 @@ describe("bản cho game (phương án U) và pha của bẫy / trụ", () => {
       }
       if (khung0Giong)
         expect(Buffer.from(u(ma).ve(0).data).equals(Buffer.from(khung(ma, 0).data)), ma).toBe(true);
+    }
+  });
+});
+
+describe("HU-129 bản U: bàn tay quắp như vuốt (góp ý M ở #3888)", () => {
+  type Ve = { so_khung: number; w: number; h: number; ve: (k: number) => { data: Uint8ClampedArray } }; // prettier-ignore
+  const v = HU_RIENG["HU-129"] as unknown as Ve & { u: Pick<Ve, "ve"> };
+  const dacO = (d: Uint8ClampedArray, x: number, y: number) => d[(y * v.w + x) * 4 + 3]! > 200;
+
+  it("chỉ đổi phần ngón của sáu bàn tay: mọi điểm khác T nằm gần một cổ tay, mảng băng và kinh mạch giữ nguyên", () => {
+    const TAY = [[-2.6, 1], [-2.0, 1.1], [-0.95, 1.1], [-0.42, 1], [0.85, 1.25], [2.62, 1.25]] as const; // prettier-ignore
+    for (let k = 0; k < v.so_khung; k++) {
+      const [t, u] = [v.ve(k).data, v.u.ve(k).data];
+      let khac = 0;
+      for (let j = 0; j < v.w * v.h; j++) {
+        if ([0, 1, 2, 3].every((c) => t[j * 4 + c] === u[j * 4 + c])) continue;
+        khac++;
+        const [x, y] = [j % v.w, Math.floor(j / v.w)];
+        const gan = TAY.some(([g, s]) => {
+          const lan = [0.38, 0.76, 1, 1, 1, 1, 1, 1][k]!;
+          const [tx, ty] = [82 + Math.cos(g) * 0.9 * 75 * lan, 104 + Math.sin(g) * 0.9 * 40 * lan];
+          return Math.abs(x - tx) < 17 * s && y < ty - 12 * s * 0.5 && y > ty - 42 * s;
+        });
+        expect(gan, `khung ${k}: điểm ${x},${y}`).toBe(true);
+      }
+      if (k >= 2 && k <= 5) expect(khac).toBeGreaterThan(200);
+    }
+  });
+
+  it("không ngón nào giơ thẳng một mình: bốn ngón của tay sau bên trái cao gần bằng nhau (T thì hai ngón vọt lên)", () => {
+    // tay thứ ba (góc -0,95): cột 42..66, tìm hàng cao nhất của từng cụm cột
+    const dinh = (d: Uint8ClampedArray) =>
+      Array.from({ length: 15 }, (_, i) => {
+        for (let y = 20; y < 70; y++) if (dacO(d, 50 + i, y)) return y;
+        return 70;
+      });
+    const lech = (d: Uint8ClampedArray) => Math.max(...dinh(d)) - Math.min(...dinh(d));
+    for (let k = 2; k <= 5; k++) {
+      expect(lech(v.u.ve(k).data), `khung ${k}`).toBeLessThanOrEqual(8);
+      expect(lech(v.ve(k).data), `khung ${k}: T`).toBeGreaterThan(8);
     }
   });
 });
