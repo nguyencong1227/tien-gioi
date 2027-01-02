@@ -1591,11 +1591,8 @@ describe("gd-tulam.css", () => {
     expect(card.get("box-shadow")).toMatch(
       /, inset 0 -\d+px \d+px -\d+px var\(--gd-quang, transparent\)$/,
     );
-    // nối thật: thẻ có đồ được gắn dấu + `--rar` bằng applyRarityBadge, và rarity.ts đặt đúng hai thứ đó
-    const ui = read("./panels/char-modal.ts");
-    expect(ui).toMatch(
-      /btn\.className = `equip-slot-card\$\{def \? " filled" : v\.locked \? " locked" : " empty"\}`;[\s\S]{0,200}applyRarityBadge\(btn, def\.rarity\);/,
-    );
+    // nối thật: rarity.ts đặt đúng hai thứ (dấu + `--rar`) mà CSS này dựa vào; bảng trang bị kiểu mới gọi applyRarityBadge ở dao-the-moi.ts
+    expect(read("./panels/dao-the-moi.ts")).toContain("applyRarityBadge(b, c.def.rarity);");
     const rar = read("./rarity.ts");
     expect(rar).toContain('el.style.setProperty("--rar", s.color);');
     expect(rar).toContain("el.dataset.rbadge = s.mark;");

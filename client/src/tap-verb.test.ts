@@ -22,7 +22,7 @@ describe("chữ tĩnh của index.html và chữ động của ui.ts không còn
   const css = readFileSync(new URL("./style.css", import.meta.url), "utf-8");
   const ui =
     readFileSync(new URL("./ui.ts", import.meta.url), "utf-8") +
-    readFileSync(new URL("./panels/char-modal.ts", import.meta.url), "utf-8");
+    readFileSync(new URL("./panels/dao-the-moi.ts", import.meta.url), "utf-8");
   const T = '<span class="tap-t">Chạm</span><span class="tap-m">Nhấp</span>';
   const t = '<span class="tap-t">chạm</span><span class="tap-m">nhấp</span>';
 
@@ -42,8 +42,7 @@ describe("chữ tĩnh của index.html và chữ động của ui.ts không còn
       '$("dlg-body").title = skipTitleText(document.documentElement.dataset.input);',
     );
   });
-  it("gợi ý tháo trang bị đi qua tapVerb, không còn 'Chạm tháo' viết cứng", () => {
-    expect(ui).toContain("${tapVerb(document.documentElement.dataset.input)} tháo`");
+  it("bảng trang bị kiểu mới: chạm ô chỉ mở chi tiết (nút Tháo), không còn 'Chạm tháo' viết cứng", () => {
     expect(ui).not.toContain("· Chạm tháo");
   });
 });

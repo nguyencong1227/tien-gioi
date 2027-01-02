@@ -184,24 +184,13 @@ try {
   const shownOrder = (st) => st.cells.filter((c) => !c.hidden).map((c) => c.slot);
   const chipOf = (st, id) => st.chips.find((c) => c.id === id);
 
-  // ---------------------------------------------------------------- 1. cờ TẮT = túi cũ nguyên vẹn
-  console.log("--- cờ TẮT (mặc định): túi cũ, không có thanh công cụ ---");
-  await openWith("skills=mock&n=2&realm=3", { w: 1280, h: 720, mobile: false });
-  await seed(WEAR, BAG);
-  await evalJs("window.__ui.toggleInventory(true); 1");
-  await sleep(600);
-  let st = await state();
-  check(
-    !st.bar && st.cells.length === 24 && st.cells.every((c, i) => c.slot === i && !c.up),
-    "không có #tui-bar, 24 ô đúng thứ tự, không ô nào có dấu ▲",
-  );
-
+  let st;
   // ---------------------------------------------------------------- 2. cờ BẬT ở mọi khung
   for (const f of FRAMES.filter((x) => !ONLY || x.id === ONLY)) {
     console.log(
       `--- ?menu=moi ở ${f.w}x${f.h} (${f.id}), Kim Đan: túi có 10 món, 3 món tốt hơn ---`,
     );
-    await openWith("skills=mock&n=2&realm=3&menu=moi", f);
+    await openWith("skills=mock&n=2&realm=3", f);
     await seed(WEAR, BAG);
     await openBag();
     st = await state();
@@ -350,7 +339,7 @@ try {
   console.log(
     "--- lọc 'Đan dược' rồi dùng hết đan: tự về Tất cả (không kẹt ở danh sách trống) ---",
   );
-  await openWith("skills=mock&n=2&realm=3&menu=moi", { w: 390, h: 844, mobile: true });
+  await openWith("skills=mock&n=2&realm=3", { w: 390, h: 844, mobile: true });
   await seed(WEAR, BAG);
   await openBag();
   await tap('.tui-chip[data-filter="consumable"]');
@@ -366,7 +355,7 @@ try {
   console.log(
     "--- khoá món, 390x844: biểu tượng khoá, nút Khoá / Mở khoá, Vứt mờ; KHÔNG đoán trước ---",
   );
-  await openWith("skills=mock&n=2&realm=3&menu=moi", { w: 390, h: 844, mobile: true });
+  await openWith("skills=mock&n=2&realm=3", { w: 390, h: 844, mobile: true });
   await seed(WEAR, BAG, ["hoi_huyet_dan"]);
   await openBag();
   await shot("tui-moi-khoa");
