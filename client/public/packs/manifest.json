@@ -1864,8 +1864,8 @@
         },
         {
           "path": "map-u_hung_linh/tileset_world.png",
-          "bytes": 52261,
-          "sha256": "63b79d57d3fc4822228050b1e52ecdc0a69d890f7a05b986a06bef6313ef46c8"
+          "bytes": 52347,
+          "sha256": "1440b6ca1ff5f25050713192f274c095709c629106a39bd18e421b2cd2da0dce"
         },
         {
           "path": "map-u_hung_linh/visual.json",
@@ -1873,7 +1873,7 @@
           "sha256": "779c716c2d9bf4fc1401aa8d6c50b607f5791eeb9d2ba546a9465439cf59e5b9"
         }
       ],
-      "bytes": 225459
+      "bytes": 225545
     },
     {
       "id": "map:uy_van",
