@@ -49,6 +49,8 @@ export interface SavedPlayer {
   lookFreeUsed?: boolean;
   /** Túi đồ; file cũ không có thì coi như túi trống */
   inventory?: Inventory;
+  /** Loại món đang khoá; nạp bằng `sanitizeLocks`, không tin giá trị trong file */
+  lockedItems?: string[];
   /** Sổ nhiệm vụ; file cũ không có thì coi như chưa làm gì */
   quests?: QuestSave;
   /** Sổ chiêu (M7.2): chiêu đã học + ô L U I O; file cũ không có thì coi như chưa học gì. Đọc bằng `sanitizeSkillBook`, không tin giá trị trong file. */

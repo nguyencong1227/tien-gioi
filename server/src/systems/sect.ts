@@ -71,7 +71,7 @@ import {
 } from "../sect-service";
 import { titleField } from "./chat-title";
 import type { World } from "../world";
-import { exchangeItems, sendInv, takeFromSlot } from "./inventory";
+import { exchangeItems, refuseLocked, sendInv, takeFromSlot } from "./inventory";
 import { gainExp } from "./progression";
 import { questCtx, refreshQuests, sendQuests } from "./quests";
 import { spawnLoot } from "./loot";
@@ -854,6 +854,7 @@ export async function sectVaultDeposit(w: World, sid: string, raw: unknown) {
     const slot = c.inv[msg.slot];
     if (!slot || msg.qty > slot.qty) return toastFail(w, sid, "item_invalid");
     const itemId = slot.itemId;
+    if (refuseLocked(w, sid, [itemId])) return;
     if (!sectVaultAccepts(itemId)) return toastFail(w, sid, "vault_denied");
     const cur = await svc.sectOf(a.soulKey);
     if (!cur) return toastFail(w, sid, "not_in_sect"); // khỏi trừ rồi hoàn
@@ -865,6 +866,7 @@ export async function sectVaultDeposit(w: World, sid: string, raw: unknown) {
     if (c2.travelling || c2.limbo) return toastFail(w, sid, "error");
     const s2 = c2.inv[msg.slot];
     if (!s2 || s2.itemId !== itemId || msg.qty > s2.qty) return toastFail(w, sid, "item_invalid");
+    if (refuseLocked(w, sid, [itemId])) return; // khoá trong lúc chờ
     takeFromSlot(c2.inv, msg.slot, msg.qty);
     sendInv(w, sid);
     // Túi đã trừ phải xuống đĩa TRƯỚC khi kho được cộng; lưu không được thì huỷ, trả túi (kho chưa đụng tới)
@@ -1101,6 +1103,14 @@ export async function sectQuestTurnIn(w: World, sid: string, raw: unknown) {
       s.kind === "collect" ? [{ itemId: s.itemId, qty: s.count }] : [],
     );
     const add = def.rewards.items ?? [];
+    if (
+      refuseLocked(
+        w,
+        sid,
+        remove.map((x) => x.itemId),
+      )
+    )
+      return;
     // Thử trên BẢN SAO túi: không nhận được phần thưởng thì từ chối TRƯỚC khi đánh dấu "đã trả"
     if (!exchangeItems(c1.inv.map((x) => (x ? { ...x } : x)) as typeof c1.inv, remove, add))
       return w.events.toast(sid, {
@@ -1121,7 +1131,15 @@ export async function sectQuestTurnIn(w: World, sid: string, raw: unknown) {
     if (c2 && p2 && stillHere(w, sid, a.soulKey) && !isDown(w, sid)) {
       const idx = c2.quests.active.findIndex((x) => x.id === def.id);
       if (idx >= 0) {
-        if (exchangeItems(c2.inv, remove, add)) {
+        // khoá trong lúc chờ: giữ món, mất phần thưởng (sổ ngày đã đánh dấu)
+        if (
+          !refuseLocked(
+            w,
+            sid,
+            remove.map((x) => x.itemId),
+          ) &&
+          exchangeItems(c2.inv, remove, add)
+        ) {
           if (remove.length || add.length)
             sendInv(
               w,
