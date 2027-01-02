@@ -176,3 +176,46 @@ Hình dùng phi chu của Vạn Kiếp (được phép, mục 147.2) nếu hợp
 3. I vẽ mẫu hồ lô, đài sen, bạch hạc; người dùng duyệt.
 4. Client: vẽ vật theo `mountOf` (cả dáng ngồi, cưỡi), ô "Vật ngự" ở tủ đồ.
 5. D / E thêm dòng `COSMETICS` cho từng vật đã duyệt hình.
+
+### 10.7 Số đo ba vật mẫu NV-37..39 (#4041, 02/01/2027; chưa nối vào game)
+
+**Kết luận: vừa trần ở bậc Thấp và Vừa, không phải nâng trần, nếu tờ của vật được xếp khít.** Xếp lưới như phi kiếm thì tờ bạch hạc rộng 4.745 px, quá cỡ hình 4.096 px mà nhiều điện thoại nhận. Ô 92x112 chỉ là ô của thẻ duyệt, game không dùng.
+
+**Hình của vật** (bộ nhớ hình; hai lớp trước / sau, đủ bốn đoạn, năm hướng). Mười người cùng ngự một loại vật vẫn chỉ tốn một tờ, vì vật không nhuộm theo kiếm.
+
+| Vật | Lưới như phi kiếm + vệt | Xếp khít + vệt | Tải (xếp khít + vệt) | Xếp khít, nửa số khung, bỏ vệt |
+| --- | --- | --- | --- | --- |
+| Hồ lô (đứng) | 1,44 MB | 0,52 MB | 11,0 KB | 0,30 MB |
+| Đài sen (ngồi) | 2,01 MB | 0,96 MB | 16,9 KB | 0,40 MB |
+| Bạch hạc (cưỡi) | 5,79 MB | 1,81 MB | 40,4 KB | 0,75 MB |
+| Cả ba | 9,25 MB | 3,29 MB | 68,3 KB | 1,46 MB |
+| Phi kiếm đang chạy | 0,78 MB mỗi màu kiếm + 0,67 MB vệt gió dùng chung | | 14,7 KB | |
+
+**Tờ lớp của người** (bộ nhớ thường, kho giữ tối đa 24 MB, không phải bộ nhớ hình). Dáng đứng trên hồ lô dùng lại nguyên tờ ngự kiếm. Ngồi và cưỡi cần tờ mới cho mọi món đồ. Số trang ghép trên GPU cố định theo bậc nên không tăng.
+
+| Dáng | Một người: tải / bộ nhớ (trung bình) | Mười người không trùng món, nặng nhất | Gói tăng (đủ 366 tờ) |
+| --- | --- | --- | --- |
+| Ngự kiếm (đang có) | 52,5 KB / 0,39 MB | 448 KB / 4,50 MB | đang có, 4,3 MB |
+| Ngồi (đài sen) | 46,3 KB / 0,35 MB | 391 KB / 3,98 MB | +3,6 MB |
+| Cưỡi (bạch hạc) | 48,7 KB / 0,40 MB | 411 KB / 4,47 MB | +3,8 MB |
+
+**Ca xấu nhất của bộ nhớ hình** (`check:budget` trên `main` 3c7ef9336, cộng thêm số ở trên; là phép cộng, chưa đo trên máy thật):
+
+| Trường hợp | Thấp (trần 48 MB) | Vừa (trần 80 MB) |
+| --- | --- | --- |
+| Đang có (chỉ tính một màu kiếm) | 37,3 | 68,6 |
+| 1 người, bạch hạc | 39,1 | 70,4 |
+| 10 người, mười màu kiếm, chưa có vật mới | 44,3 | 75,6 |
+| 10 người: bảy màu kiếm + ba vật, xếp khít | 45,2 | 76,6 |
+| Như trên, bậc Thấp nửa số khung, bỏ vệt | 43,4 | không áp dụng |
+
+**Đề xuất khi nối** (A quyết, chưa sửa mã):
+
+1. Xếp khít tờ của vật, mỗi vật một tờ, chỉ tải khi có người ngự nó. Bậc Thấp lấy tờ nửa số khung, bỏ vệt: cánh hạc còn 4 khung nên phải xem lại hình trước khi chốt.
+2. Khi đủ 12 vật (10.2) phải có trần số vật giữ cùng lúc. Mười người mười vật nặng như hạc là khoảng 18 MB, vượt trần ở cả hai bậc.
+3. Trần sáu màu của phi kiếm (`MAX_COLORS` ở `fly-sword.ts`) chỉ bỏ màu không ai dùng, nên mười người mười màu vẫn giữ mười tờ; `check:budget` thì chỉ đếm một màu. Hôm nay còn vừa trần, nhưng nên cho bộ kiểm đếm đúng.
+4. Thẻ duyệt chưa có đoạn lơ lửng của ba vật; số trên đã tính đoạn này.
+
+Chưa tính: mã client (tổng JS đang sát trần 624 KB), bảng chỗ đặt từng ô, và phần `anchors.json` cho hai dáng mới (phần ngự kiếm hiện chiếm khoảng 2,7 KB nén).
+
+**Lệnh đo:** `node client/scripts/avatar/do-ngu-vat.mjs vat` (hình của vật) và `... nguoi kiem|thien|cuoi` (tờ lớp của người), mỗi lệnh dưới một phút. Đối chiếu cách đo: dựng lại tờ ngự kiếm thì 364 / 366 tờ trùng từng byte với tệp trong game; hai tờ còn lại là áo 49, có nét vẽ tuỳ tên động tác.

@@ -51,7 +51,7 @@ export const THE_NV = {
 };
 
 /** Vệt theo sau khi bay tới, vẽ dưới người. */
-function vet(o, ma, x, y, dir, f) {
+export function vet(o, ma, x, y, dir, f) {
   const t = choKiem({ toi: 100, ben: 0, cao: 0 }, dir);
   const b = choKiem({ toi: 0, ben: 100, cao: 0 }, dir);
   const cho = (toi, ben, cao) => [
