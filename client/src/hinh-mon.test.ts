@@ -56,6 +56,14 @@ describe("khung hình món đồ (.hinh-mon)", () => {
     }
   });
 
+  it("màn 3x: 40 px = đúng 5 lần hình gốc, chỗ chiếm trong ô vẫn là 36 px", () => {
+    const i = CSS.indexOf("@media (min-resolution: 3dppx)");
+    expect(i).toBeGreaterThan(-1);
+    const l = luat(".slot-icon.hinh-mon.hinh-mon.hinh-mon.hinh-mon");
+    expect([l.width, l.height, l.margin]).toEqual(["40px", "40px", "-2px"]);
+    expect((Number.parseInt(l.width!) * 3) % 24).toBe(0);
+  });
+
   it("dấu độ hiếm nổi trên hình nhưng không lọt ra ngoài ô", () => {
     const dau = luat(".inv-slot[data-rbadge]::before, .equip-slot-card[data-rbadge]::before");
     expect(dau["z-index"]).toBe("1");
