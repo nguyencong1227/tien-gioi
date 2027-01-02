@@ -44,7 +44,7 @@ describe("dáng ngồi trên vật bay", () => {
             }
             if (!ngoi(a, f)) continue;
             if (Math.abs(duoi - (S.ground - 1)) > 2) loi.add(`${ten} hở mặt vật ${duoi}`);
-            if (duoi - tren > 37) loi.add(`${ten} chưa ngồi ${duoi - tren}`);
+            if (duoi - tren > 34) loi.add(`${ten} chưa ngồi ${duoi - tren}`);
           }
     expect([...loi]).toEqual([]);
   }); // prettier-ignore
