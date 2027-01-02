@@ -14,6 +14,7 @@
  */
 import type * as UiPanels from "./ui-panels";
 import type * as UiSectPanel from "./ui-sect-panel";
+import type * as MenuMoiKhung from "./menu-moi-khung";
 import { schedulePrefetch, type PrefetchEnv } from "./game-modules";
 
 export interface PanelLoader<T> {
@@ -124,3 +125,10 @@ export function prefetchUiPanelsWhenIdle(prefetch: () => void = prefetchUiPanels
 export function prefetchSectPanelWhenIdle(prefetch: () => void = prefetchSectPanel): boolean {
   return prefetchUiPanelsWhenIdle(prefetch);
 }
+
+const menuMoiKhungLoader = createPanelLoader<typeof MenuMoiKhung>(() => import("./menu-moi-khung"));
+/**
+ * Chunk thanh thẻ dưới đáy của bảng KIỂU MỚI (`menu-moi-khung`, #3879): NẠP THEO NHU CẦU, chỉ khi cờ `?menu=moi` bật và người chơi mở một bảng chính. KHÔNG có `prefetch...WhenIdle`
+ * (cờ tắt thì không ai tải nó). Trần RIÊNG theo tên ở `static.lazyOnDemand` (A chốt: KHÔNG nâng `lazyUiGzipKb`).
+ */
+export const menuMoiKhung: PanelLoader<typeof MenuMoiKhung> = menuMoiKhungLoader;
