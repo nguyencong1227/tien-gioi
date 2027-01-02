@@ -49,6 +49,9 @@ export const WARN_LINE = 0xffb090;
 export const BURST_FLASH = 0xffd27a;
 export const BURST_CORE = 0xfff4dc;
 export const BURST_EDGE = 0x8a1c10;
+/** Nét lót đỏ thẫm (`BURST_EDGE`) dưới viền vùng báo: rộng hơn viền bấy nhiêu px (chia đều hai bên) và độ đậm. */
+export const OUTLINE_EDGE_EXTRA = 3;
+export const OUTLINE_EDGE_ALPHA = 0.7;
 /** Bước vệt đuôi đạn (px) và bán kính lõi / quầng sáng. */
 const TRAIL_STEP = 8;
 const BOLT_CORE = 4;
@@ -440,7 +443,9 @@ export class TelegraphLayer {
       const n = warnPolygon(this.scratch, plan, p, steps);
       g.fillPoints(this.scratch, true, true, n);
     }
-    // nét viền: ranh giới thật của vùng; bậc thấp vẽ nét đứng yên một lớp
+    // nét viền: ranh giới thật của vùng; bậc thấp vẽ nét đứng yên. Lót nét đỏ thẫm rộng hơn: nền tuyết, đá trắng nuốt mất nét sáng (#3919)
+    g.lineStyle((it.danger ? 3 : 2) + OUTLINE_EDGE_EXTRA, BURST_EDGE, OUTLINE_EDGE_ALPHA * fade);
+    this.strokeOutline(g, plan, steps);
     if (it.danger) g.lineStyle(3, 0xffffff, Math.max(0.9, a) * fade);
     else g.lineStyle(2, WARN_LINE, a * fade);
     this.strokeOutline(g, plan, steps);
