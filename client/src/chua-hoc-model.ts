@@ -38,8 +38,8 @@ export interface UnlearnedRow {
 export const SOURCE_SHOWN = 2;
 
 /**
- * Chiêu học được trong game mà người chơi CHƯA học: chiêu đủ cảnh giới lên trước (học ngay được), rồi theo bậc cảnh giới thấp -> cao,
- * cùng bậc thì phẩm thấp -> cao, cuối cùng theo tên (tiếng Việt).
+ * Chiêu học được trong game mà người chơi CHƯA học, xếp theo cảnh giới yêu cầu thấp -> cao (bậc rồi tầng): chiêu đủ cảnh giới của mình
+ * (học ngay được) tự đứng đầu vì yêu cầu của chúng <= cảnh giới hiện tại; cùng yêu cầu thì phẩm thấp -> cao, cuối cùng theo tên (tiếng Việt).
  */
 export function unlearnedRows(
   learned: ReadonlySet<string>,
@@ -69,7 +69,6 @@ export function unlearnedRows(
   }
   out.sort(
     (a, b) =>
-      Number(b.row.reachable) - Number(a.row.reachable) ||
       a.realm - b.realm ||
       a.tier - b.tier ||
       a.row.grade - b.row.grade ||
