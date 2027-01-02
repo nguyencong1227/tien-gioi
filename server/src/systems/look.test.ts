@@ -1031,7 +1031,10 @@ describe("vật ngự chỉ được cấp theo cờ NGU_KIEM (mục 147, cả h
     t.p.x = npc.x + 10;
     t.p.y = npc.y;
     t.c.coin = 1000;
+    let saves = 0; // lưu hồ sơ chỉ xảy ra SAU khi đã trừ ví: bị chặn thì không được trừ rồi hoàn
+    t.w.onSaveNow = async () => (saves++, true);
     await lookBuy(t.w, memorySouls(t.c), "a", { npcId: npc.id, id: "ngu_quat" });
+    expect(saves).toBe(ok ? 1 : 0);
     expect(t.c.coin).toBe(ok ? 500 : 1000);
     expect(t.c.soul.wardrobe?.owned ?? []).toEqual(ok ? ["ngu_quat"] : []);
   });
