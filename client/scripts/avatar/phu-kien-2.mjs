@@ -39,6 +39,12 @@ const SAU_LUNG = new Set([
   7, 8, 11, 13, 14, 17, 21, 22, 23, 25, 27, 30, 33, 34, 36, 37, 40, 43, 46, 48, 50, 56, 58,
 ]);
 
+/**
+ * Món HAI TẦNG (`haiTang: true` trong bảng, #4007): mảng đặc sau lưng, khoét sẵn chỗ cho người thì hở với áo tay hẹp, đè lên áo tay rộng.
+ * Ở bộ động tác mới (`J.tang`) món vẽ nguyên, không khoét: tầng "sau" là cả món, vẽ dưới mọi lớp; tầng "truoc" chỉ giữ phần mang `PHAN_TRUOC`, vẽ ở chỗ thường của phụ kiện.
+ */
+export const PHAN_TRUOC = 73;
+export const laHaiTang = (ma) => PHU_KIEN_12[ma]?.haiTang === true;
 export function phuKienLayer2(S, J0, ma) {
   const J = { ...khungNet(J0, SAU_LUNG.has(+ma)), sauDau: false };
   const cheo = !!J.cheo;
@@ -128,7 +134,7 @@ export function phuKienLayer2(S, J0, ma) {
     PHU_KIEN_14[ma] ??
     PHU_KIEN_15[ma];
   if (moi)
-    dauCao = moi.ve({ cheo, be, nguc, L, S, J, k, G, vai, hong, ngang, sau, truoc, phat, buoc, kep, khep, uon, khoetThan, khoetTay, cham }); // prettier-ignore
+    dauCao = moi.ve({ cheo, be, nguc, L, S, J, k, G, vai, hong, ngang, sau, truoc, phat, buoc, kep, khep, uon, khoetThan, khoetTay, cham, tang: J0.tang }); // prettier-ignore
 
   if (ma === "7") {
     // đuôi xù cong lên phía sau, chót trắng; hai tai nhọn lòng hồng nhô khỏi tóc
@@ -264,8 +270,10 @@ export function phuKienLayer2(S, J0, ma) {
     cham(x - 2, y + 1.6 * k, WHITE, 0, d + 1);
     if (ngang) khoetTay(-0.2);
   }
-  drawHead(L, S, { ...J, head: { ...J.head, d: J.head.d + dauCao } }, HOLE);
+  if (!J0.tang) drawHead(L, S, { ...J, head: { ...J.head, d: J.head.d + dauCao } }, HOLE);
   L.finish();
+  // tách sau khi đã viền cả món, kẻo phần mỏng thành toàn nét viền
+  if (J0.tang === "truoc") L.ramp.forEach((_, i) => L.part[i] !== PHAN_TRUOC && (L.ramp[i] = -1));
   for (const [x, y, ramp, tone, d] of nho)
     if (x > 0 && y > 0 && x < S.W - 1 && y < S.H - 1) L.put(x, y, ramp, tone, 76, d);
   return L;

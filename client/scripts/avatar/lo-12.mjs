@@ -221,11 +221,12 @@ export const PHU_KIEN_12 = {
   47: {
     ten: "Kim chung hộ thể",
     id: "acc_kim_chung",
-    ve({ L, S, J, k, hong, phat, khoetThan }) {
+    haiTang: true,
+    ve({ L, S, J, k, hong, phat, khoetThan, tang }) {
       const cx = Math.max(S.W / 2 - 1, Math.min(S.W / 2 + 1, hong.x));
       const [y0, y1] = [3, S.ground - 4];
       const W = S.W / 2 - 3.5;
-      const mat = (x, y) => Math.hypot(x + 0.5 - J.headAnchor.x, y + 0.5 - J.headAnchor.y) < S.headR * 0.7; // prettier-ignore
+      const mat = (x, y) => !tang && Math.hypot(x + 0.5 - J.headAnchor.x, y + 0.5 - J.headAnchor.y) < S.headR * 0.7; // prettier-ignore
       const nua = (t) => W * (0.26 + 0.54 * Math.sqrt(Math.min(1, t * 3.2)) + 0.2 * Math.max(0, (t - 0.7) / 0.3)); // prettier-ignore
       for (let y = y0; y <= y1; y++) {
         const t = (y - y0) / (y1 - y0);
@@ -239,12 +240,12 @@ export const PHU_KIEN_12 = {
           L.put(x, y, dai ? SUB : num ? GOLD : MAIN, dai ? (u < 0 ? 1 : 2) : num ? 0 : u < -0.62 ? 0 : u < 0.3 ? 1 : 2, 71, 40); // prettier-ignore
         }
       }
-      khoetThan(0.4 * k);
+      if (!tang) khoetThan(0.4 * k);
       // vành miệng chuông vòng ra trước chân, tia sáng chạy theo nhịp
       for (let g = 0; g < 6.283; g += 0.04) {
         const [a, b] = [Math.cos(g), Math.sin(g)];
         const loe = Math.abs(a - phat / 2) < 0.16;
-        for (const j of [0, 1]) L.put(Math.floor(cx + a * (W - 0.6)), Math.round(y1 - 1 + b * 2.2 * k) + j, loe ? WHITE : MAIN, j, 72, b > 0 ? 300 : 41); // prettier-ignore
+        for (const j of [0, 1]) L.put(Math.floor(cx + a * (W - 0.6)), Math.round(y1 - 1 + b * 2.2 * k) + j, loe ? WHITE : MAIN, j, tang && b > 0 ? 73 : 72, b > 0 ? 300 : 41); // prettier-ignore
       }
       return 0;
     },
