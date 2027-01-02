@@ -5,7 +5,7 @@
 
 ## 1. Cách dùng
 
-Prompt đầy đủ = **khuôn chung** + một dấu cách + **lời tả** của NPC. Khuôn chung là nguyên văn phần đầu prompt của 27 ảnh đang dùng (`docs/art/nguon/npc_*.json`), giữ nguyên để hai đợt cùng phong cách:
+Prompt đầy đủ = **khuôn chung** + một dấu cách + **lời tả** của NPC. Khuôn chung là nguyên văn phần đầu prompt của 26 trong 27 ảnh đang dùng (`docs/art/nguon/npc_*.json`; riêng `npc_duoc_su` dùng bản hơi khác, không có câu "Ancient Chinese fantasy setting."), giữ nguyên để hai đợt cùng phong cách:
 
 ```text
 Detailed pixel art character portrait for a 2D fantasy cultivation RPG dialogue box, 16-bit style with crisp clean pixels, dark outlines, soft hand-shaded volumes, natural realistic human facial proportions, expressive eyes, muted elegant colours, soft light from the upper left. Ancient Chinese fantasy setting. Bust view from the chest up, three-quarter view facing right, head and headwear fully visible with a little space above, centred. Plain flat solid dark slate-grey background, no text, no frame.
@@ -464,7 +464,7 @@ A charismatic old male leader of a secret star-gazing society, deep indigo hoode
 - **id:** `nguoi_dem_nam`
 - **Vai:** Hội viên Tầm Thiên Hội
 - **Hình đứng:** NPC-46
-- **Ghi chú:** Thẻ tre tả trơn; nếu ảnh ra nét giống chữ thì đổi hạt giống hoặc làm phẳng như CD-11.
+- **Ghi chú:** Cố ý bỏ vạch đếm năm trên quạt (hình đứng và lời thoại có) để không sinh chữ. Nếu ảnh ra nét giống chữ thì đổi hạt giống hoặc làm phẳng như CD-11.
 
 ```text
 A weary obsessive male scholar in his fifties, dark scholar's cap with a grey-blue band, grey hair and grey goatee, tired eyes with dark circles, ash-purple robe with gold trim, holding a fan made of plain smooth bamboo slips in one hand and a small carving knife in the other.
