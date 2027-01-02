@@ -3402,6 +3402,13 @@ body.in-dungeon:has(#death:not([hidden])) :is(.dungeon-hud, .boss-bar) {
   visibility: hidden;
 }
 
+/* Màn ngang nhỏ (568x320): câu báo trong bí cảnh xuống dòng giữa hai cột HUD (#3998) */
+@media (max-height: 480px) and (max-width: 680px) {
+  body.in-dungeon #death div {
+    max-width: 270px;
+  }
+}
+
 /* Gợi ý phím (máy tính). Dòng dài 878 px neo mép phải (`right: 12px`) nằm ĐÈ LÊN bản đồ nhỏ (rộng 122 px, đo 06/12 ở 1280 / 1366 / 1920 / 1024: 122 x 15 = 1800 px2 ở MỌI cỡ, mất "... M bản đồ · E cài đặt · Enter chat"),
    và từ ~1160 px trở xuống còn bị cột HUD trái (rộng 260) che đầu dòng ("WASD / mũi tên đi ..."). Nay nằm trong KHOẢNG GIỮA hai khối (khe 12 px mỗi bên) và tự xuống dòng khi hẹp; ẩn hẳn ở <= 760 px và trên cảm ứng (có sẵn).
    #help là NÚT (bấm mở chỉ dẫn, có tooltip): KHÔNG đặt `left` (hộp `position: fixed` sẽ giãn kín khoảng giữa, thêm ~620 px vùng trống bấm được ở 1920 px; A bắt ở review #1911). Chỉ neo `right` + trần `max-width` để hộp co theo chữ. */
@@ -9066,6 +9073,15 @@ body.reduced-motion *::after {
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
+}
+/* Dòng báo và dòng nhận đồ có hoạt ảnh kết thúc ở opacity 0: ép 0,01 ms là tắt hẳn ngay khi hiện. Bỏ hoạt ảnh, chữ đứng yên tới khi mã gỡ (#3998) */
+body.reduced-motion :is(#toast p, .gain-item) {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  body:not(.motion-ok) :is(#toast p, .gain-item) {
+    animation: none;
+  }
 }
 
 /* Sổ nhiệm vụ trong tấm trên điện thoại: tấm tự cuộn nên danh sách không cần khung cuộn riêng (tránh hai thanh cuộn lồng nhau) */

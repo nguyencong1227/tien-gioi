@@ -122,6 +122,15 @@ try {
     const sec = (v) => { const x = String(v).split(',')[0].trim(); return x.endsWith('ms') ? parseFloat(x) / 1000 : parseFloat(x); };
     return { anim: sec(cs.animationDuration), iter: cs.animationIterationCount, trans: sec(cs.transitionDuration) };
   })()`;
+  /** Độ đậm của một dòng báo THẬT (`ui.toast`) và một dòng `.gain-item` ở giây thứ 1. */
+  const DONG_BAO_JS = `(() => {
+    window.__ui.toast({ text: 'Túi đồ đã đầy', tone: 'bad' });
+    const g = document.createElement('div'); g.className = 'gain-item'; g.textContent = '+1'; document.getElementById('gain-feed').append(g);
+    const dam = (el) => { for (const a of el.getAnimations()) { a.pause(); a.currentTime = 1000; } return Number(getComputedStyle(el).opacity); };
+    const r = { toast: dam(document.querySelector('#toast p:last-child')), gain: dam(g) };
+    g.remove();
+    return r;
+  })()`;
   const probe = () => J(PROBE_JS);
   const isFast = (p) => p.anim < 0.01 && p.iter === "1" && p.trans < 0.01;
   const isNormal = (p) =>
@@ -171,6 +180,12 @@ try {
         want ? d.n >= 1 && d.full > 20 : d.n === 0 && d.full === 0,
         `hộp thoại NPC vừa mở: ${d.n} nút lựa chọn, ${d.full} ký tự đã hiện (${want ? "giảm chuyển động: hiện hết ngay" : "máy gõ chữ: chưa có nút"})`,
       );
+      // Dòng báo + dòng nhận đồ (#3998): hoạt ảnh kết thúc ở opacity 0, bị ép 0,01 ms thì tắt hẳn ngay khi hiện. Tua hoạt ảnh tới 1 s (không phụ thuộc tốc độ khung) rồi đo
+      const t = await J(DONG_BAO_JS);
+      check(
+        t.toast === 1 && t.gain === 1,
+        `sau 1 s dòng báo đậm ${t.toast}, dòng nhận đồ đậm ${t.gain} (cả hai phải là 1)`,
+      );
       // Luật `@media` tự đủ: OS bật và game không ép "0" thì gỡ class `reduced-motion` bằng tay vẫn bị ép (đường CSS thuần: trước khi giao diện khởi động, hoặc khi mã chưa chạy)
       if (os === "reduce" && user !== "0") {
         await evalJs("document.body.classList.remove('reduced-motion'); 1");
@@ -178,6 +193,11 @@ try {
         check(
           isFast(q),
           `luật @media tự đủ (gỡ class tay): hoạt ảnh ${q.anim.toFixed(4)} s x ${q.iter} (phải vẫn bị ép)`,
+        );
+        const m = await J(DONG_BAO_JS);
+        check(
+          m.toast === 1 && m.gain === 1,
+          `luật @media tự đủ: dòng báo đậm ${m.toast}, dòng nhận đồ đậm ${m.gain} (phải là 1)`,
         );
       }
     }
