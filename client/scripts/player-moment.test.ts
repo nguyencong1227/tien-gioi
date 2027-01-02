@@ -268,7 +268,7 @@ describe("chỗ nối ở WorldScene", () => {
     for (const d of [
       /private startPlayerMoments\(\) \{\s*void import\("\.\.\/gfx\/player-moment\/player-moments"\)/,
       /const doiThu = ui\.isDuelActive\(\) \? ui\.getDuelOpponent\(\) : "";\s*const doi = ui\.getParty\(\)\.members;/,
-      /MAU_QUAN_HE\[quanHeCua\(isMe, p\.name, doiThu, doi\)\]/,
+      /e\.quanHe = quanHeCua\(isMe, p\.name, doiThu, doi\);\s*const \[mauTen, mauMau\] = MAU_QUAN_HE\[e\.quanHe\]/,
       /if \(e\.label!\.style\.color !== mauTen\) e\.label!\.setColor\(mauTen\);/,
       /p\.hp \/ p\.maxHp,\s*mauMau,/,
     ])

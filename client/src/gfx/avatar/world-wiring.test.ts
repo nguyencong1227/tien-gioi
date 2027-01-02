@@ -70,7 +70,8 @@ describe("WorldScene nối ngoại hình theo lớp (cờ ?avatar=lop)", () => {
     expect(scene).toContain("e.sprite.y = e.spriteBaseY ?? -12;");
     expect(scene).toContain("e.lastEquipKey = undefined;\n    this.applyPlayerEquip(");
     expect(scene).toContain(
-      "if (avatar && e.label) e.label.y = layered ? layered.labelY : PLAYER_LABEL_Y;",
+      "e.nhanY = layered ? layered.labelY : PLAYER_LABEL_Y;",
+      "e.label.y = e.nhanY - (e.nhanLen ?? 0);",
     );
   });
 });

@@ -5285,8 +5285,8 @@ export class WorldScene extends Phaser.Scene {
     );
     this.syncMonsters(k);
     this.xepNhanMinh();
-    this.xepNhanNguoi(deltaMs);
     this.stepOcclusion(deltaMs);
+    this.xepNhanNguoi(deltaMs);
     this.stepScenery();
     this.stepTilePool();
     this.ground?.step();
