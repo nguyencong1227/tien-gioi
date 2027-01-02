@@ -25,6 +25,8 @@ export interface AvatarExtra {
   running?: boolean;
   /** Vừa đột phá thành công (`breakAnimActive`): đứng yên thì phát `dot_pha` một lượt. */
   breaking?: boolean;
+  /** Đang ngự kiếm (`fly-anim.ts`): động tác bay thắng mọi thứ trừ gục và trúng đòn. */
+  fly?: AvatarState;
 }
 
 /**
@@ -70,6 +72,7 @@ export function avatarWantedState(
   now: number,
   extra?: AvatarExtra,
 ): AvatarState {
+  if (extra?.fly && state !== "die" && state !== "hurt") return extra.fly;
   if (cast !== undefined && now < cast.until && state !== "die" && state !== "hurt")
     return castStateOf(cast.pose);
   if (state === "idle" && extra?.breaking === true) return "dot_pha";
@@ -145,6 +148,8 @@ export function avatarStateFor(
   const thuong = castBaseStateOf(state);
   if (thuong !== state && have.has(thuong)) return thuong;
   if ((state === "hurt" || state === "dot_pha") && have.has("idle")) return "idle"; // `dot_pha` chỉ gói bản 2 có tờ
+  if (state === "ngu_bay" && have.has("walk")) return "walk"; // gói không có tờ ngự kiếm: như trước khi có động tác bay
+  if (state.startsWith("ngu_") && have.has("idle")) return "idle";
   // gói cũ chưa có thân niệm chiêu (trước #2430): niệm chiêu lùi về đòn đánh, như trước khi có tư thế riêng
   if (state.startsWith("cast_") && have.has("slash")) return "slash";
   return null;

@@ -278,3 +278,22 @@ describe("hiệu ứng đột phá của người ở ngoài màn hình", () => 
     expect(breakFxStale(b, b.until! + 1001)).toBe(true);
   });
 });
+
+describe("ngự kiếm (`ngu_*`)", () => {
+  it("đang bay thì thắng niệm chiêu, đi, đả tọa; gục và trúng đòn vẫn thắng", () => {
+    const x = { fly: "ngu_bay" as const, meditating: true, running: true, breaking: true };
+    const cast = { pose: "raise" as const, until: 10 };
+    for (const s of ["idle", "walk", "slash"] as const)
+      expect(avatarWantedState(s, cast, 0, x), s).toBe("ngu_bay");
+    expect(avatarWantedState("die", cast, 0, x)).toBe("die");
+    expect(avatarWantedState("hurt", cast, 0, x)).toBe("hurt");
+  });
+
+  it("gói không có tờ bay: bay tới lùi về đi, còn lại về đứng; có tờ thì giữ", () => {
+    expect(avatarStateFor("ngu_bay", ALL)).toBe("ngu_bay");
+    expect(avatarStateFor("ngu_bay", L0)).toBe("walk");
+    for (const s of ["ngu_cat_canh", "ngu_lo_lung", "ngu_dap"] as const)
+      expect(avatarStateFor(s, L0), s).toBe("idle");
+    expect(avatarStateFor("ngu_dap", new Set<AvatarState>(["walk"]))).toBeNull();
+  });
+});

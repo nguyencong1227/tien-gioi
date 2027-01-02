@@ -315,6 +315,7 @@ import {
   GM_MSG,
   DONG_PHU_MSG,
   FLY_MSG,
+  parseFlyNotice,
   TRAN_PHAP_DELTA_MSG,
   TRAN_PHAP_MSG,
   LINH_THU_MSG,
@@ -384,6 +385,14 @@ import {
   type SpeedTrack,
 } from "../gfx/avatar/avatar-state";
 import { castPoseOf } from "../gfx/avatar/cast-pose";
+import {
+  flyStateOf,
+  isFlyState,
+  newTakeoff,
+  stepFlyAnim,
+  type FlyAnim,
+} from "../gfx/avatar/fly-anim";
+import { FlySwords } from "../gfx/avatar/fly-sword";
 import { avatarDirFor, type Dir8 } from "../gfx/avatar/dir8";
 import {
   VET_V2_BASE_URL,
@@ -662,8 +671,16 @@ interface Entity {
   shadowOn?: boolean;
   /** Tween nhẹ (M5.2 #328 2b đợt 3): vị trí dọc gốc của sprite, lệch pha nhịp nảy riêng, đang áp tween (để trả về trung tính đúng một lần). */
   spriteBaseY?: number;
-  /** Độ nhấc khi ngự kiếm (px, âm là lên) */
+  /** Độ nhấc khi ngự kiếm (px, âm là lên): chỉ khi hình KHÔNG tự có độ cao (bản dựng sẵn, giảm chuyển động, tờ bay chưa tải xong). */
   flyLift?: number;
+  /** `Player.fly` lần cập nhật gần nhất. */
+  flying?: boolean;
+  /** Pha động tác ngự kiếm đang phát. */
+  flyAnim?: FlyAnim;
+  /** Hàng đang phát tự có độ cao trong bảng neo (`doi`). */
+  flyRow?: boolean;
+  flySword?: Phaser.GameObjects.Image;
+  flyWind?: Phaser.GameObjects.Image;
   tweenPhase?: number;
   tweenActive?: boolean;
   /** Độ dời hình theo khung của gói v2 (`doi`, `frameShiftInto`) ĐANG áp lên sprite (x, y) và bóng (x, y), px: mỗi khung chỉ áp phần chênh; hết động tác thì về 0 đúng một lần. */
@@ -921,6 +938,7 @@ export class WorldScene extends Phaser.Scene {
   private avatar?: AvatarSystem;
   /** Kho tờ vệt chiêu bám neo (#2365 PR 3): cùng điều kiện với `avatar` (cờ `?avatar=lop`). */
   private fxStore?: FxTrailStore;
+  private flySwords?: FlySwords;
   /** Kho tờ vệt MỚI của gói v2 (`<đòn>-len` / `<đòn>-cheo`, chỉ PNG): chỉ dựng khi `?avatar8=1` bật (`vetFrameV2`). */
   private vetStore?: VetPlainStore;
   /** Những người đang hiện vệt (để đếm trần `FX_TRAIL_MAX`). Thực thể bị gỡ / huỷ phải RA khỏi tập này ngay (`syncPlayers`, `clearEntities`); vòng đếm vẫn lọc `root.active` cho chắc. */
@@ -1236,6 +1254,7 @@ export class WorldScene extends Phaser.Scene {
         store: sharedLayerStore(), // dùng chung kho ảnh với màn tạo nhân vật: gói hình chỉ giải mã một lần cho cả phiên
         v2: avatar8On() ? { shared: sharedV2 } : undefined, // gói tám hướng cho ngoại hình đủ tờ (mặc định BẬT, `?avatar8=0` tắt)
       });
+    if (this.avatar && avatar8On()) this.flySwords = new FlySwords(this);
     // `?fx=goc` (mục 94.4): quay về hiệu ứng cũ thì KHÔNG dựng kho vệt (không tải, không vẽ); hình nhân vật theo lớp vẫn giữ
     if (this.avatar && fxTuLam())
       this.fxStore = new FxTrailStore({
@@ -1378,6 +1397,8 @@ export class WorldScene extends Phaser.Scene {
       this.avatar = undefined;
       this.fxStore = undefined;
       this.vetStore = undefined;
+      this.flySwords?.destroy();
+      this.flySwords = undefined;
       this.fx.destroy();
       this.bossMoments?.clear(true);
       this.bossMoments = undefined;
@@ -3997,9 +4018,10 @@ export class WorldScene extends Phaser.Scene {
     btn.classList.toggle("on", flying);
   }
 
-  /** Người đang bay vẽ nhấc lên, bóng ở lại đất. */
+  /** Người đang bay vẽ nhấc lên, bóng ở lại đất; hàng ngự kiếm của gói hình đã có độ cao thì thôi. */
   private setFlyLift(e: Entity, flying: boolean) {
-    const lift = flying ? -FLY_LIFT_PX : 0;
+    e.flying = flying;
+    const lift = flying && !e.flyRow ? -FLY_LIFT_PX : 0;
     const old = e.flyLift ?? 0;
     if (lift === old) return;
     e.sprite.y += lift - old;
@@ -4818,7 +4840,15 @@ export class WorldScene extends Phaser.Scene {
     this.room.send(DONG_PHU_MSG, { op: "state" });
     // Ngự kiếm: hỏi mỗi lần vào phòng; cờ tắt thì máy chủ im lặng, nút không hiện
     this.flight.reset();
-    reg(FLY_MSG, (m: unknown) => this.flight.onNotice(m, performance.now()));
+    reg(FLY_MSG, (m: unknown) => {
+      this.flight.onNotice(m, performance.now());
+      const kind = parseFlyNotice(m)?.kind;
+      const e = this.players.get(this.sid);
+      if (e && kind === "takeoff" && !getQuality().reducedMotion) {
+        e.flyAnim = newTakeoff(this.time.now);
+        this.flySwords?.want(this.time.now);
+      } else if (e && kind === "cancel") e.flyAnim = undefined;
+    });
     this.room.send(FLY_MSG, { ask: true });
     // Linh thú (mục 121 B4): cũng hỏi một lần; cờ `LINH_THU` tắt thì nút không hiện
     setTranLive(false);
@@ -5950,7 +5980,15 @@ export class WorldScene extends Phaser.Scene {
         (state !== "idle" || casting || !breakAnimActive(e.breakAnim, this.time.now))
       )
         this.dropBreakAnim(e); // bị ngắt là thôi hẳn, không phát lại từ đầu khi đứng yên
+      e.flyAnim = stepFlyAnim(
+        e.flyAnim,
+        e.flying === true,
+        isMoving,
+        getQuality().reducedMotion,
+        this.time.now,
+      );
       const avState = avatarWantedState(state, e.cast, this.time.now, {
+        fly: e.flyAnim && flyStateOf(e.flyAnim, isMoving),
         breaking: e.breakAnim !== undefined,
         meditating: ext?.meditating === true,
         running: tr.running,
@@ -5987,11 +6025,13 @@ export class WorldScene extends Phaser.Scene {
         // dời hình theo khung (`doi`: lao tới, nhảy) TRƯỚC vệt: vệt đặt theo vị trí sprite đã dời nên bám theo thân
         this.syncFrameShift(e, f.state ?? avState, av.dir);
         this.syncFxTrail(e, who === "me", f.state ?? avState, dir, av.dir);
+        this.syncFlight(e, f.state ?? avState, av.dir);
         return;
       }
       if (f.step === "keep") return;
       this.setAvatarShown(e, false);
       this.hideFxTrail(e);
+      this.syncFlight(e, "", dir);
     }
     const prefix = e.animPrefix ?? who;
     const animKey = playerAnimKey(prefix, state, dir);
@@ -6141,6 +6181,29 @@ export class WorldScene extends Phaser.Scene {
     e.doiY = y;
     e.doiBX = bx;
     e.doiBY = by;
+  }
+
+  /** Độ cao và phi kiếm của hàng vừa phát. Gọi SAU `syncFrameShift` (chỗ đứng dưới đất = chỗ sprite trừ độ dời khung và độ nhấc). */
+  private syncFlight(e: Entity, state: string, dirAv: AvatarDir | Dir8) {
+    const a = isFlyState(state) && e.avatarLook ? this.avatar?.v2Anchors(e.avatarLook) : null;
+    const still = getQuality().reducedMotion; // `syncFrameShift` không dời khung: giữ độ nhấc cố định, kiếm đứng ở khung đầu
+    e.flyRow = !!a && !still;
+    this.setFlyLift(e, e.flying === true);
+    const swords = this.flySwords;
+    if (!swords) return;
+    const pal = a && e.avatarLook ? this.avatar?.flySwordPalette(e.avatarLook) : null;
+    if (!a || !pal) return swords.hide(e);
+    const s = e.sprite;
+    swords.sync(
+      e,
+      state,
+      dirAv,
+      still ? 0 : (s.anims.currentFrame?.index ?? 1) - 1,
+      s.x - (e.doiX ?? 0) + a.foot[0] - s.originX * a.frame.w,
+      s.y - (e.doiY ?? 0) - (e.flyLift ?? 0) + a.foot[1] - 1 - s.originY * a.frame.h,
+      pal,
+      this.time.now,
+    );
   }
 
   private resetFrameShift(e: Entity) {
@@ -6899,7 +6962,7 @@ export class WorldScene extends Phaser.Scene {
     const base = spriteTween({
       enabled: tweenEnabled(getQuality(), near),
       nowMs: this.time.now,
-      moving,
+      moving: moving && !e.flyAnim, // đứng trên kiếm: không nhún theo bước chân
       dead,
       strikeSince,
       hurtSince,
