@@ -12,6 +12,7 @@ import { sigilRows } from "./book-marks.mjs";
 import { NPC_CHO_DUYET } from "./npc-tu-lam/an-gia.mjs";
 import { DONG_PHU_NGAY, NPC_DONG_PHU } from "./npc-tu-lam/dong-phu.mjs";
 import { HAN_GIAO_NGAY, NPC_HAN_GIAO } from "./npc-tu-lam/han-giao.mjs";
+import { NPC_SA_O, SA_O_NGAY } from "./npc-tu-lam/sa-o.mjs";
 import { NPC_SU_GIA, SU_GIA_NGAY } from "./npc-tu-lam/su-gia.mjs";
 import {
   VAT_PHAM_HAN_GIAO,
@@ -28,6 +29,7 @@ import {
   NPC_DONG_TAC_CHO_DUYET,
   NPC_DONG_TAC_DONG_PHU,
   NPC_DONG_TAC_HAN_GIAO,
+  NPC_DONG_TAC_SA_O,
   NPC_DONG_TAC_SU_GIA,
   NPC_DT_NGAY,
   theNpcDongTac,
@@ -5428,7 +5430,8 @@ function drawNpcSpriteTuLam(id, P = {}) {
     NPC_CHO_DUYET[id] ??
     NPC_HAN_GIAO[id] ??
     NPC_DONG_PHU[id] ??
-    NPC_SU_GIA[id];
+    NPC_SU_GIA[id] ??
+    NPC_SA_O[id];
   if (!cfg) throw new Error(`drawNpcSpriteTuLam: chưa có bản tự làm cho '${id}'`);
   if (cfg.vat) return drawCaoThiTuLam();
   const mat = new Surface(...(P.co ?? [36, 42]));
@@ -14670,14 +14673,14 @@ if (tuLam >= 0) {
       ],
     };
   }
-  // NPC của bản đồ mới Hàn Giao Lĩnh (#3426) và người giữ sổ động phủ (#3496): chưa có hình nào trong game nên thẻ một khung không có `hien_tai`; thẻ nhiều khung đặt cạnh bản một khung
+  // NPC của bản đồ mới Hàn Giao Lĩnh (#3426), Sa Ổ Trạm (#3871) và người giữ sổ động phủ (#3496): chưa có hình nào trong game nên thẻ một khung không có `hien_tai`; thẻ nhiều khung đặt cạnh bản một khung
   for (const { id, v, dai, w, h, so } of theNpcDongTac(
     drawNpcSpriteTuLam,
     (rong, cao) => new Surface(rong, cao),
-    { ...NPC_DONG_TAC_HAN_GIAO, ...NPC_DONG_TAC_DONG_PHU },
+    { ...NPC_DONG_TAC_HAN_GIAO, ...NPC_DONG_TAC_DONG_PHU, ...NPC_DONG_TAC_SA_O },
   )) {
-    const c = NPC_HAN_GIAO[id] ?? NPC_DONG_PHU[id];
-    const ngay = NPC_HAN_GIAO[id] ? HAN_GIAO_NGAY : DONG_PHU_NGAY;
+    const c = NPC_HAN_GIAO[id] ?? NPC_DONG_PHU[id] ?? NPC_SA_O[id];
+    const ngay = NPC_HAN_GIAO[id] ? HAN_GIAO_NGAY : NPC_SA_O[id] ? SA_O_NGAY : DONG_PHU_NGAY;
     const tinh = drawNpcSpriteTuLam(id);
     for (const [ma, ten, s] of [
       [c.ma, "T.png", tinh],
@@ -15308,6 +15311,7 @@ if (xemThu >= 0) {
     ...Object.keys(NPC_HAN_GIAO),
     ...Object.keys(NPC_DONG_PHU),
     ...Object.keys(NPC_SU_GIA),
+    ...Object.keys(NPC_SA_O),
   ])
     fs.writeFileSync(path.join(dir, `npc-moi-${id}.png`), drawNpcSpriteTuLam(id).toPNG());
   // Hạt tộc tự làm chờ duyệt: khung thô 1x (`cu` = đang dùng trong gói, `moi` = tự làm), hai nhịp: `client/src/hat-toc-tu-lam.test.ts` giải mã

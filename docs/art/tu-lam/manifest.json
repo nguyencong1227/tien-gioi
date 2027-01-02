@@ -17426,6 +17426,156 @@
         }
       ]
     },
+    "NPC-77": {
+      "doi_tuong": "Lái buôn sa mạc — Sa Ổ Trạm",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-77/T.png",
+          "chu_thich": "lão lái buôn 36x42: khăn quấn đầu kem đính ngọc lam, râu bạc, áo choàng màu đất nung; gùi tre đầy hàng sau vai, tay phải chống gậy treo hai chuông lạc đà; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "NPC-77-DT": {
+      "doi_tuong": "Lái buôn sa mạc: đứng thở + lắc chuông lạc đà",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-77-DT/hien-tai.png",
+        "chu_thich": "bản một khung ở thẻ NPC-77 (cũng đang chờ duyệt)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-77-DT/T.png",
+          "chu_thich": "khung gốc là thẻ NPC-77; 8 khung đứng thở (chớp mắt) + 8 khung lắc chuông lạc đà",
+          "co_goc": [54, 50],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Lắc chuông lạc đà",
+              "khung": 8,
+              "ms": 150,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "NPC-78": {
+      "doi_tuong": "Người giữ giếng — Sa Ổ Trạm",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-78/T.png",
+          "chu_thich": "cô gái giữ giếng 36x42: khăn voan san hô phủ tóc, dây trán vàng ngọc lam, áo xanh nước viền kem; tay phải ôm vò đất nung vẽ men lam, gáo dừa giắt đai; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "NPC-78-DT": {
+      "doi_tuong": "Người giữ giếng: đứng thở + rót nước gọi mầm",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-78-DT/hien-tai.png",
+        "chu_thich": "bản một khung ở thẻ NPC-78 (cũng đang chờ duyệt)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-78-DT/T.png",
+          "chu_thich": "khung gốc là thẻ NPC-78; 8 khung đứng thở (chớp mắt) + 8 khung rót nước gọi mầm",
+          "co_goc": [56, 46],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Rót nước gọi mầm",
+              "khung": 8,
+              "ms": 180,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "NPC-79": {
+      "doi_tuong": "Kẻ đào mộ — Sa Ổ Trạm",
+      "nhom": "NPC",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "NPC-79/T.png",
+          "chu_thich": "kẻ đào mộ 36x42: tóc rối buộc khăn, vải đỏ sẫm bịt nửa mặt, áo xám tím bạc màu; cuộn dây thừng chéo vai, bản đồ da dê giắt đai, tay phải chống xẻng sắt; cùng phong cách NPC-01",
+          "co_goc": [36, 42],
+          "so_khung": 1,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "NPC-79-DT": {
+      "doi_tuong": "Kẻ đào mộ: đứng thở + xúc cát tìm cổ vật",
+      "nhom": "NPC",
+      "hien_tai": {
+        "anh": "NPC-79-DT/hien-tai.png",
+        "chu_thich": "bản một khung ở thẻ NPC-79 (cũng đang chờ duyệt)",
+        "co_goc": [36, 42],
+        "so_khung": 1
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "nhiều khung",
+          "anh": "NPC-79-DT/T.png",
+          "chu_thich": "khung gốc là thẻ NPC-79; 8 khung đứng thở (chớp mắt) + 8 khung xúc cát tìm cổ vật",
+          "co_goc": [62, 46],
+          "so_khung": 16,
+          "dong_tac": [
+            {
+              "ten": "Đứng thở",
+              "khung": 8,
+              "ms": 190,
+              "lap": true
+            },
+            {
+              "ten": "Xúc cát tìm cổ vật",
+              "khung": 8,
+              "ms": 170,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
     "NT-01": {
       "doi_tuong": "Tống Cẩm Nhi — Người bán phục sức (NPC mới)",
       "nhom": "NPC",
