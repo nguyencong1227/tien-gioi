@@ -553,6 +553,24 @@ describe("MeleeLayer", () => {
     expect(l.count).toBe(0);
   });
 
+  it("đánh sang trái là ảnh gương của đánh sang phải, dù neo không ở giữa ô (#3834)", () => {
+    // chỗ hiện của hàng `v` trong ô: Phaser lật trong ô (`MultiPipeline.batchSprite`), rồi mới quay quanh neo
+    const hang = (o: Record<string, unknown>, h: number, v: number) => {
+      const goc = (o.Origin as number[])[1]! * h;
+      const y = (o.FlipY as boolean[])[0] ? h - v - goc : v - goc;
+      return y * Math.cos((o.Rotation as number[])[0]!);
+    };
+    const to = Object.entries(MELEE_SHEETS).map(([ten, s]) => [ten, s.art ?? MELEE_ART] as const);
+    expect(to.some(([, a]) => a.ground === undefined && Math.abs(a.h - 2 * a.ay) > 10)).toBe(true);
+    for (const [ten, art] of [...to, ["vq-09", BITE_ART] as const]) {
+      const { l, made } = gia();
+      l.play("a", 0, 0, 0, 0, 0, art);
+      l.play("a", 0, 0, Math.PI, 0, 0, art);
+      for (const v of [0, art.ay, art.h])
+        expect(hang(made[1]!, art.h, v), `${ten} hàng ${v}`).toBeCloseTo(hang(made[0]!, art.h, v));
+    }
+  });
+
   it("đòn nằm trên mặt đất: đặt ở chỗ rơi theo hướng đánh, không quay, không lật", () => {
     const { l, made } = gia();
     l.play("a", 100, 200, Math.PI, 0, 5, { ...MELEE_ART, ground: 29 });
