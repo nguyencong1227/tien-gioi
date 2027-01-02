@@ -297,8 +297,8 @@ export const NPC_DONG_TAC_BEN_DO = {
   minh_do: {
     ma: "NPC-38-DT",
     ten: "Tăng nhân Minh Độ",
-    // ô cao thêm bốn hàng trên cho tích trượng nhấc lên
-    co: [36, 46],
+    // ô cao thêm bốn hàng trên cho tích trượng nhấc lên, rộng thêm hai cột phải cho vòng rung ở chân trượng
+    co: [38, 46],
     goc: [0, 4],
     tho: () => ({ tayP: [0, 0] }),
     nghe: {
@@ -358,6 +358,8 @@ export const NPC_DONG_TAC_BEN_DO = {
   nguoi_giu_den_ben: {
     ma: "NPC-41-DT",
     ten: "Người giữ đèn Tào Đăng",
+    // rộng thêm bốn cột phải: quầng đèn lúc lửa bùng (#3924)
+    co: [40, 42],
     tho: (f) => ({ rieng: { lua: 1 + 0.08 * Math.abs(LUA[f]), lay: LUA[f] } }),
     nghe: {
       ten: "Rót dầu đèn",
