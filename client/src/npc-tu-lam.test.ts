@@ -1917,13 +1917,22 @@ describe("NPC nhiều khung (#2864)", () => {
   });
 
   it("NPC-75 rạch mây: mây liền một cụm tới lúc kiếm chém, sau đó tách đôi và trôi xa nhau", () => {
-    const rong = (f: number) => {
-      const v = vung("NPC-75-DT", NGHE0 + f, [0xf4faff], 38);
-      return v.x1 - v.x0;
-    };
+    const may = (f: number) => vung("NPC-75-DT", NGHE0 + f, [0xf4faff], 38);
+    const rong = (f: number) => may(f).x1 - may(f).x0;
     expect(rong(3)).toBe(rong(2));
-    expect(rong(4)).toBeGreaterThan(rong(3));
-    expect(rong(5)).toBeGreaterThan(rong(4));
+    // khung 4: lưỡi kiếm đang che nửa mây trái nên chỉ đo nửa phải
+    expect(may(4).x1).toBeGreaterThan(may(3).x1);
+    expect(may(5).x1).toBeGreaterThan(may(4).x1);
+    expect(rong(5)).toBeGreaterThan(rong(3) + 5);
+  });
+
+  it("NPC-75 vết kiếm: liền nét từ trên xuống, không bị viền mực cắt vằn", () => {
+    const k = khung(the("NPC-75-DT"), NGHE0 + 5);
+    for (let y = 12; y <= 26; y++) {
+      const x = 1 + Math.round(50 - (y - 8) * 0.54);
+      for (const c of [x - 1, x]) expect(hexAt(k, c, y), `${c},${y}`).toBe(0xffffff);
+      for (const c of [x - 2, x + 1]) expect(hexAt(k, c, y), `${c},${y}`).not.toBe(OUT);
+    }
   });
 
   it("NPC-76 phẩy quạt: hạc lửa chỉ bay ra sau cú phẩy, mỗi khung một xa và cuối cùng bay lên", () => {

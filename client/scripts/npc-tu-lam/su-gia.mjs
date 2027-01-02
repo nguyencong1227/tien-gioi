@@ -254,8 +254,14 @@ export const NPC_SU_GIA = {
         const { kiem, khuyu, khoi, vet } = P.rieng ?? {};
         if (khoi) may(s, 43, 13, ...khoi);
         if (vet) {
-          s.line(36, 27 - vet * 2, 50, 1 + vet, 0xbfeaff, 3.4, 90);
-          s.line(37, 25, 49.6, 2, 0xffffff, 1);
+          // mỗi điểm tô một lần, độ đục dưới 255 để bước viền mực bỏ qua: vết sáng liền nét, không bị viền cắt vằn
+          for (let y = vet; y <= 26; y++) {
+            const x = Math.round(50 - y * 0.54);
+            const ria = y < 4 || y > 23;
+            if (!ria) s.rect(x - 2, y, 1, 1, 0x9fdcff, 130);
+            s.rect(x - 1, y, ria ? 1 : 2, 1, 0xffffff, vet > 1 ? 200 : 250);
+            if (!ria) s.rect(x + 1, y, 1, 1, 0x9fdcff, 130);
+          }
         }
         if (!kiem) return;
         kiemThanh(s, K, ...kiem);
@@ -280,7 +286,10 @@ export const NPC_SU_GIA = {
       sau(s, K, P) {
         // tóc buông sau lưng
         const d = P.dau?.[0] ?? 0;
-        K.quad(s, 11 + d, 9, 25 + d, 9, 26 + d, 24, 10 + d, 24, 0x35221c);
+        K.quad(s, 11 + d, 9, 25 + d, 9, 23 + d, 19, 12 + d, 19, 0x35221c);
+        // phần dài gom về sau vai trái, lộ cằm và cổ
+        s.line(12 + d, 16, 8 + d, 20, 0x35221c, 2);
+        s.line(8 + d, 19, 6.6 + d, 24, 0x35221c, 2);
         // kiếm vỏ bạc gác sau hông: chuôi chếch lên bên trái, đuôi vỏ thò bên phải
         s.line(5, 26, 30, 35, 0x8c9cb0, 3);
         s.line(5, 25.4, 30, 34.4, 0xe4ecf4, 1);
@@ -334,21 +343,13 @@ export const NPC_SU_GIA = {
         s.ellipse(18, 7.8, 7, 4, 0x35221c);
         s.circle(18.6, 4.4, 2.2, 0x35221c);
         s.line(13, 7.4, 17.6, 5, 0x7a5040, 1);
-        s.tri(13, 8, 19, 8, 12.6, 13.4, 0x35221c);
-        s.tri(19, 8, 24, 9, 24, 12.6, 0x35221c);
-        cham(s, [
-          [18, 10, K.SKIN],
-          [19, 10, K.SKIN],
-          [17, 11, K.SKIN],
-          [18, 11, K.SKIN],
-          [19, 11, K.SKIN],
-          [20, 11, K.SKIN],
-          [17, 12, K.SKIN],
-          [18, 12, K.SKIN],
-          [19, 12, K.SKIN],
-        ]);
-        s.rect(11, 9, 2, 11, 0x35221c);
-        s.rect(23, 9, 2, 11, 0x2a1a16);
+        // trán cao, mày rậm; một lọn mái rủ bên trái
+        s.rect(14, 10, 8, 3, K.SKIN);
+        s.tri(13, 9, 17, 9, 13, 13, 0x35221c);
+        s.rect(11, 9, 2, 5, 0x35221c);
+        s.rect(23, 9, 2, 5, 0x2a1a16);
+        s.rect(11, 14, 1, 2, 0x35221c);
+        s.rect(24, 14, 1, 2, 0x2a1a16);
         s.line(14, 5, 23.4, 3.8, 0xe4ecf4, 1);
         s.tri(22.6, 3, 26.4, 2.2, 23.6, 5, 0xe4ecf4);
         s.set(26, 2, 0xd8402c);
