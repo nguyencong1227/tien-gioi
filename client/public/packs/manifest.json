@@ -656,6 +656,23 @@
       "bytes": 84406
     },
     {
+      "id": "atlas:me_hat",
+      "kind": "atlas",
+      "files": [
+        {
+          "path": "atlas-me_hat/atlas.json",
+          "bytes": 17484,
+          "sha256": "8bbbad6e0b22f53a890feee9593dfcd24c760cd8fa3d2879c9e20828ecab442c"
+        },
+        {
+          "path": "atlas-me_hat/atlas.png",
+          "bytes": 74611,
+          "sha256": "a2d28fd117bf17ccd8eb419072c3a7db8038b8f5d24677817b200291fc5490dd"
+        }
+      ],
+      "bytes": 92095
+    },
+    {
       "id": "atlas:mot_am_suong",
       "kind": "atlas",
       "files": [

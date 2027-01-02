@@ -190,10 +190,18 @@ export const MELEE_SHEETS: Readonly<Record<string, MeleeSheet>> = {
   // Rắn đớp
   "vq-14": {
     reach: 39,
-    elements: ["none", "moc", "thuy"],
+    elements: ["none", "moc", "thuy", "tho"],
     art: { w: 44, h: 44, ax: 4, ay: 22, count: 8, ms: 45, still: 2 },
     low: [1, 2, 4, 6],
-    kinds: ["ran_con", "thanh_lan_mang", "xa_tram", "bich_lan_xa", "xa_ma_mang", "kim_lan_mang"],
+    kinds: [
+      "ran_con",
+      "thanh_lan_mang",
+      "xa_tram",
+      "bich_lan_xa",
+      "xa_ma_mang",
+      "kim_lan_mang",
+      "sa_giac_xa",
+    ],
   },
   // Sói cắn giật
   "vq-15": {
@@ -359,9 +367,9 @@ const elementOf = (kind: string): string => MONSTER_BY_ID[kind]?.element ?? "non
 export function chargePart(kind: string | undefined, id: PieceId, low = false): MonFxPart | null {
   const style = chargeStyle(kind);
   if (!style || (low && HIGH_ONLY.includes(id))) return null;
-  const { sheets, tinted, elements } = CHARGE_STYLES[style];
+  const { sheets, tinted, elements, bo } = CHARGE_STYLES[style];
   const sheet = sheets[id];
-  if (!sheet) return null;
+  if (!sheet || bo?.[kind!] === id) return null;
   const { w, h, count } = CHARGE_PIECES[id];
   const part = { key: `mf:${sheet}`, sheet, w, h, from: 0, count, total: count };
   if (!tinted.includes(id)) return part;
