@@ -165,6 +165,7 @@ async function run(w: World, sid: string, c: PlayerCtrl, cmd: GmCommand) {
       if (map.def.id === w.map.def.id) {
         // đích có thể là trấn (cấm bay, không đáp được): tới nơi thì đứng đất. Sang bản đồ khác thì nhân vật được dựng lại, và chuyển hỏng thì giữ nguyên đang bay
         r.p.fly = false;
+        if (c.flyAt !== undefined) w.events.fly(sid, { kind: "cancel" });
         c.flyAt = undefined;
         r.p.x = to.x;
         r.p.y = to.y;

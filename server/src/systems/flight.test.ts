@@ -416,6 +416,19 @@ describe("tin báo chủ", () => {
     expect(c.flyAt).toBeUndefined(); // hỏi không phải lệnh cất cánh
   });
 
+  it("đang trọng thương vẫn được trả lời; cờ `gm` trả lời tài khoản GM", () => {
+    const { w, p, c, flies } = setup();
+    p.dead = true;
+    ask(w);
+    expect(flies.map((f) => f.msg)).toEqual([{ kind: "ready" }]);
+    flies.length = 0;
+    w.flight = { gmOnly: true };
+    w.gm = { accounts: new Set(["gm"]) } as unknown as NonNullable<typeof w.gm>;
+    c.identity = { ...c.identity, accountId: "gm" };
+    ask(w);
+    expect(flies.map((f) => f.msg)).toEqual([{ kind: "ready" }]);
+  });
+
   it("cất, huỷ, bị cắt ngang, đáp, đánh rớt đều báo để client đoán trước đứng yên", () => {
     const { w, p, c, flies, wait } = setup();
     const got = () => flies.splice(0).map((f) => f.msg);
