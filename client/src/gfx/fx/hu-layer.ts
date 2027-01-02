@@ -217,7 +217,7 @@ export class HuLayer {
     }
     const still = this.d.reduced();
     const ghosts = still ? 0 : Math.min(HU_GHOST_ALPHA.length, Math.max(0, a.ghosts ?? 0));
-    const first = still ? huStill(plan.frames) : 0;
+    const first = still ? (tex.info.yen ?? huStill(plan.frames)) : 0;
     this.d.textures.pin(a.skill, plan.durationMs + ghosts * plan.frameMs + HU_PIN_MARGIN_MS);
     const depth =
       a.shape === "ground"
