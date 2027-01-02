@@ -1,11 +1,14 @@
 // Biểu tượng chiêu thức vẽ bằng mã (M7.6 #507, CT11a #1056): hình theo PHONG CÁCH (`skillStyleOf`: kiếm, đao, quyền... 12 loại) tô màu theo `element` (hệ), trong một
-// KHUNG theo PHẨM (`skillGradeOf`). Không chữ Hán, không tài sản ngoài. Khi có ảnh `vktt/` thì thay MỘT chỗ này (`skillIconSvg`), ô chiêu vẫn đúng.
+// KHUNG theo PHẨM (`skillGradeOf`). Không chữ Hán, không tài sản ngoài.
+// Từ #3875 (mục 150.3): chiêu có ô trong tờ `assets/bieu-tuong/chieu.png` thì giữa khung là HÌNH RIÊNG của chiêu đó trên nền màu hệ; chiêu chưa có ô giữ hình theo phong cách.
+// `skillIconSvg` là hàm tra DUY NHẤT: ô chiêu, sổ chiêu, kinh quyển, cửa hàng... đều gọi hàm này. Tờ và chỉ mục sinh bằng `npm run bieu-tuong-chieu -w client`.
 // Chuỗi trả về là hằng cố định ghép với màu lấy từ bảng `ELEMENT_COLOR` / `GRADE_GOLD` (không bao giờ chứa dữ liệu từ tin nhắn) nên gán `innerHTML` an toàn.
 //
 // Phẩm KHÔNG chỉ nói bằng màu (người mù màu, màn nhỏ): mỗi bậc là một CẤU TRÚC khung khác nhau, đếm được ở 24 px:
 //   Hoàng = một nét mảnh; Huyền = một nét đậm; Địa = hai nét mảnh lồng nhau; Thiên = hai nét (đậm + mảnh) và bốn chấm vàng ở góc.
 // Chữ phẩm vẫn hiện cạnh tên ở sổ chiêu, aria đọc phẩm (`skills-panel.ts`).
 import { skillGradeOf, skillStyleOf, type SkillDef, type SkillStyle } from "@tien-gioi/shared";
+import TO from "./bieu-tuong-chieu.json";
 import { elementColor } from "./skill-bar";
 
 /** Vàng của bốn chấm góc phẩm Thiên (khác nét hệ, kể cả hệ Kim vàng, ở chỗ nó là CHẤM, không phải nét). */
@@ -67,6 +70,8 @@ const FRAME_BY_GRADE: readonly string[] = [
 
 /** Dữ liệu chiêu đủ để vẽ: `shape` / `element` như cũ, thêm `style` / `grade` / `rarity` (thiếu thì `shared/` suy). */
 export interface SkillIconDef {
+  /** Id chiêu: có thì dùng hình riêng của chiêu (nếu tờ đã có), thiếu hay lạ thì vẽ theo phong cách. */
+  id?: unknown;
   shape: unknown;
   element: unknown;
   style?: unknown;
@@ -74,18 +79,44 @@ export interface SkillIconDef {
   rarity?: unknown;
 }
 
+/** Vị trí từng chiêu trong tờ; `Map` nên id độc ("constructor") không khớp gì. */
+const O_CHIEU: ReadonlyMap<unknown, number> = new Map(TO.id.map((id, i) => [id, i]));
+
+/** Vùng đặt hình riêng trong khung 24 x 24: sát mép trong của nét khung ngoài. */
+const HINH = { dau: 2, canh: 20 } as const;
+
 /**
- * `<svg>` của chiêu: hình theo phong cách, màu theo `element` (hệ lạ -> xám), khung theo phẩm. Giá trị lạ / độc ('constructor', '__proto__') rơi về `khac` / Hoàng,
+ * Nền màu hệ + ô của chiêu. Chỉ ghép SỐ và băm của tệp chỉ mục, không ghép id. Cỡ của `<svg>` trong đặt bằng `style` vì CSS `.ico svg { width }` đè được thuộc tính.
+ */
+function hinhRieng(o: number, mau: string): string {
+  const { dau, canh } = HINH;
+  const x = (o % TO.cot) * TO.o;
+  const y = Math.floor(o / TO.cot) * TO.o;
+  const nen = `x="${dau}" y="${dau}" width="${canh}" height="${canh}" rx="3.6" stroke="none"`;
+  return (
+    `<rect ${nen} fill="#15120e" fill-opacity="1" /><rect ${nen} fill="${mau}" fill-opacity="0.28" />` +
+    `<svg x="${dau}" y="${dau}" style="width:${canh}px;height:${canh}px" viewBox="${x} ${y} ${TO.o} ${TO.o}">` +
+    `<image href="/assets/bieu-tuong/chieu.png?v=${TO.v}" width="${TO.cot * TO.o}" height="${Math.ceil(TO.id.length / TO.cot) * TO.o}" /></svg>`
+  );
+}
+
+/**
+ * `<svg>` của chiêu: hình riêng theo `id` (không có thì hình theo phong cách), màu theo `element` (hệ lạ -> xám), khung theo phẩm. Giá trị lạ / độc ('constructor', '__proto__') rơi về `khac` / Hoàng,
  * không bao giờ ném lỗi và không đưa chuỗi của dữ liệu vào mã.
  */
 export function skillIconSvg(def: SkillIconDef): string {
   const style = skillStyleOf(def);
   const grade = skillGradeOf({ rarity: def.rarity as SkillDef["rarity"], grade: def.grade });
   const c = elementColor(def.element);
+  const o = O_CHIEU.get(def.id);
+  const hinh =
+    o === undefined
+      ? `<g transform="${GLYPH_TRANSFORM}" stroke-width="2.2">${STYLE_PATH[style]}</g>`
+      : hinhRieng(o, c);
+  // hình riêng nằm DƯỚI khung để nét phẩm luôn đọc được
   return (
     `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="${c}" fill-opacity="0.35" stroke="${c}" stroke-width="1.6">` +
-    `${FRAME_BY_GRADE[grade]}` +
-    `<g transform="${GLYPH_TRANSFORM}" stroke-width="2.2">${STYLE_PATH[style]}</g></svg>`
+    `${o === undefined ? FRAME_BY_GRADE[grade] + hinh : hinh + FRAME_BY_GRADE[grade]}</svg>`
   );
 }
 
