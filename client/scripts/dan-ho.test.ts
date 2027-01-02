@@ -43,6 +43,15 @@ describe("đạn quái thường theo họ", () => {
     }
   });
 
+  it("không sót loài nào: quái thường bắn đạn thì có hình của họ hoặc đã có hình riêng", () => {
+    const ban = Object.entries(MONSTER_BY_ID as Record<string, MonsterKind>)
+      .filter(([, d]) => isRanged(d) && !d.boss)
+      .map(([l]) => l);
+    const co = new Set([...LOAI.map((e) => e.l), ...Object.keys(BOLT_OWN)]);
+    expect(ban.length).toBeGreaterThan(15);
+    expect(ban.filter((l) => !co.has(l))).toEqual([]);
+  });
+
   it("phần đặc phía trước đầu đạn không quá bán kính trúng cộng 2 px viền", () => {
     for (const [ten, p, he] of DOAN.filter(([, e]) => e.kieu === "dan"))
       for (let k = 0; k < p.khung; k++) {

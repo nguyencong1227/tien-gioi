@@ -1,6 +1,7 @@
 // ĐẠN QUÁI THƯỜNG theo HỌ (#3807; QUYET_DINH_M3 mục 139, 144), MẪU chờ duyệt, chưa nối vào game. Thay cho tám tờ đạn theo hệ mà 17 loài đang dùng chung.
 // Cùng khuôn với `don-quai-2.mjs`: đoạn `dan` vẽ bay sang phải (quay theo hướng bắn), đoạn `trung` nằm trên mặt đất nên không quay; `thap` = khung giữ lại ở bậc Thấp. Màu lấy theo hệ đạn của từng loài.
 import { bam, cong, doi, em, kep, mang, net, nhieu } from "../hieu-ung/but.mjs";
+import { DAN_HO_2 } from "./dan-ho-2.mjs";
 import { bui, chop, giotDoc, hon, luc, manh, MAU, quang } from "./don-quai-2.mjs";
 import { moi, TAU, vien } from "./vt-but.mjs";
 
@@ -434,6 +435,7 @@ export const DAN_HO = {
       { ten: "trúng, lưỡi gió", kieu: "trung", ve: soiTrung, thap: [0, 2, 4, 7], w: 62, h: 58, neo: [31, 42], khung: 9, ms: 60 },
     ],
   },
+  ...DAN_HO_2,
 }; // prettier-ignore
 
 /** Một khung của đoạn `p`, tô theo hệ `he`; `mau` = bảng màu riêng của họ nếu có. */
