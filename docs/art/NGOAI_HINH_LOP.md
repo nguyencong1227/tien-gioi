@@ -320,7 +320,9 @@ Bộ vẽ `client/scripts/avatar/dot-pha.mjs`, thẻ `the-dot-pha.mjs` (NV-27 na
 
 Tóc, mặt, mũ dùng lại cột đang có, không thêm tờ. Chưa đo trang ghép trên GPU: phải đo trên Chrome khi nối.
 
-## 13. Ngự kiếm (mục 138.6): mẫu NV-30 .. NV-36, CHỜ DUYỆT, chưa nối vào game
+## 13. Ngự kiếm (mục 138.6): NV-30 .. NV-36, đã duyệt bản U (mục 144), chưa phát trong game
+
+Trong gói v2 là nhóm tờ riêng `ngu_kiem` (36 khung: `ngu_cat_canh` 12, `ngu_bay` 8, `ngu_lo_lung` 6, `ngu_dap` 10). Bảng neo đã khai; tờ cho mọi món CHƯA ghi vào gói vì client chưa phát (chờ trần JS). Số đo khi ghi đủ (`goi-v2-du.mjs`): 366 tờ, 4,3 MB trên đĩa; một ngoại hình tải thêm tối đa ~75 KB và giữ thêm ~0,6 MiB RAM, chỉ khi có người đang bay. Khung đã phóng kiếm đặt ô vũ khí ở (-96, -96): client tự cắt bỏ nên không cần mã ẩn kiếm. Độ cao nằm sẵn trong `doi` của từng khung, nên lúc nối phải BỎ phần nhấc `FLY_LIFT_PX` (không thì người bay cao gấp đôi).
 
 Bộ vẽ `client/scripts/avatar/ngu-kiem.mjs`, thẻ `the-ngu-kiem.mjs`. Mẫu một bộ: đạo bào, tóc 1, nam và nữ. Năm hướng vẽ, ba hướng trái lật từ phải.
 
@@ -339,3 +341,21 @@ Bộ vẽ `client/scripts/avatar/ngu-kiem.mjs`, thẻ `the-ngu-kiem.mjs`. Mẫu 
 - Gió lướt hai bên người lúc bay tới cũng vẽ riêng như vệt khí.
 - Tóc bay ra sau tối đa 4 px, là nấc lớn nhất của các tờ tóc đang có.
 - Chưa làm: phi kiếm riêng cho từng kiếm, gói tờ cho mọi trang phục, đo dung lượng khi nhân ra.
+
+## 14. Ngồi trên vật bay (mục 147, 148): dáng người, CHỜ hình vật, chưa nối vào game
+
+Bộ vẽ `client/scripts/avatar/ngoi-vat.mjs`, hàm `tuTheNgoi(dang, doan, khung, huong)`. Chỉ lo NGƯỜI; hình vật do Dev I vẽ và ghép thẻ duyệt.
+
+| Dáng (`dang`) | Mô tả                          | Hợp với              |
+| ------------- | ------------------------------ | -------------------- |
+| `thien`       | xếp bằng, hai tay kết ấn       | đài sen, cuộn tranh  |
+| `tua`         | một gối co, một tay chống hông | mây lành, cuộn tranh |
+| `dan`         | xếp bằng gảy đàn               | cổ cầm               |
+| `cuoi`        | hai chân kẹp lưng thú, tay vịn cổ | bạch hạc, hổ có cánh, giao long |
+
+- Bốn đoạn: `cat_canh` 12 khung 80 ms, `bay` 8 khung 110 ms, `lo_lung` 8 khung 200 ms, `dap` 10 khung 75 ms. Cất cánh và đáp **cùng số khung, cùng mốc với ngự kiếm**, nên bộ phát không cần biết đang ngự vật gì.
+- **Mặt ngồi:** đường chân của khung 40x52 (`S.ground - 1`) nằm trên mặt vật; người rộng khoảng 26 px, nên mặt ngồi nên rộng từ 28 px, dày 6 đến 8 px theo chiều dọc.
+- **Chỗ của vật** là `vatBay`: `{ toi, ben, cao, to }` thì đổi ra px bằng `choKiem` của `ngu-kiem.mjs`; `{ tay: true, to }` là vật thu nhỏ trong tay phải (khớp `armR.hand` của `skeleton`); `null` là đã cất.
+- Vật nằm DƯỚI người, trừ lúc ở trong tay hoặc lượn trước mặt (`toi > 5`) khi nhìn `down`, `down_right`.
+- Cổ cầm có phần nhô lên trước bụng thì phải tách thành hai lớp, lớp trước vẽ đè lên vạt áo.
+- **Cưỡi (`cuoi`):** `vatBay.cao` là mặt LƯNG thú, cao hơn bàn chân người 12 px (`YEN`). Người trùm lên lưng khoảng 24 px khi nhìn thẳng, 16 px khi nhìn ngang. Mình thú vẽ DƯỚI người; cổ và đầu thú vẽ TRÊN người ở `down`, `down_right`, vẽ dưới ở ba hướng còn lại. Lúc dưới đất lưng thú cũng cao 12 px.
