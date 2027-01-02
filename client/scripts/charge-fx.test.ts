@@ -32,7 +32,7 @@ import { catTap, HE_LAO, toLao } from "./vat-the/dong-goi-don-quai.mjs";
 import { LAO_HO, thanLao, xepLaoHo } from "./vat-the/lao-ho-loai.mjs";
 import { LAO_MANH, LAO_THAP, MAU_DON, xepLao } from "./vat-the/don-quai-2.mjs";
 
-const HO = ["ho", "cao", "man", "gau", "hat", "giao", "quy", "binh"] as const;
+const HO = ["ho", "cao", "man", "gau", "hat", "giao", "quy", "binh", "vuon"] as const;
 describe("đường lao: khớp bản vẽ và máy chủ", () => {
   it("bảng mảnh, bậc Thấp, quãng lao và chỗ đặt từng mảnh giống hệt `xepLao`", () => {
     expect(CHARGE_MAX).toBe(CHARGE_LEN);
@@ -47,6 +47,7 @@ describe("đường lao: khớp bản vẽ và máy chủ", () => {
         ax: m.neo[0],
         ay: m.neo[1],
         count: m.khung,
+        file: expect.stringMatching(/^(vq-09|lao-[a-z]+)$/),
       });
     for (const len of [70, 151, 280])
       for (let ms = 0; ms <= 700; ms += 17) {
@@ -89,7 +90,7 @@ describe("đường lao: khớp bản vẽ và máy chủ", () => {
           expect(chargeBody(h, q, len).lift).toBeCloseTo(0, 6);
           expect(chargeBody(h, q, len).side).toBeCloseTo(0, 6);
         }
-        expect(chargePieces(150, len, h).length).toBeGreaterThan(2);
+        expect(chargePieces(220, len, h).length).toBeGreaterThan(2);
       }
   });
 
@@ -121,26 +122,17 @@ it("loài có hình lao: đúng quái THƯỜNG mà máy chủ cho lao, mỗi lo
     expect([...d.elements].sort(), style).toEqual([...new Set(he)].sort());
     for (const e of he) expect(GHOST_TINT, e).toHaveProperty(e);
   }
-  // cả họ cùng kiểu: loài dùng chung tờ đòn gần với hổ, hồ, mãng mà biết lao thì phải có hình lao
-  for (const [sheet, style] of [
-    ["vq-08", ["ho"]],
-    ["vq-13", ["cao"]],
-    ["vq-14", ["man"]],
-    ["vq-12", ["gau"]],
-    ["vq-10", ["hat"]],
-    ["vq-16", ["giao", "quy"]],
-    ["vq-18", ["binh"]],
-  ] as const)
-    // prettier-ignore
-    expect(style.flatMap((s) => [...CHARGE_STYLES[s].kinds]).sort()).toEqual(
-      lao.map((m) => m.id).filter((k) => MELEE_SHEETS[sheet]!.kinds.includes(k)).sort(), // prettier-ignore
-    );
+  // không sót loài nào: quái thường biết lao thì phải có hình lao
+  expect([...co].sort()).toEqual(lao.map((m) => m.id).sort());
   expect(CHARGE_STYLES.soi.elements).toEqual(HE_LAO);
   for (const h of HO) {
     expect(CHARGE_STYLES[h].elements).toEqual(LAO_HO[h].cac_he);
     const mau = Object.entries(LAO_HO[h].manh as Record<string, any>).filter(([, m]) => m.mau);
     expect([...CHARGE_STYLES[h].tinted].sort()).toEqual([...mau.map(([id]) => id), ...((LAO_HO[h] as { muon?: string[] }).muon ?? [])].sort()); // prettier-ignore
   }
+  // vượn mượn nguyên tờ một màu của gấu và bụi của sói
+  expect(CHARGE_STYLES.vuon.sheets.nen).toBe(CHARGE_STYLES.gau.sheets.nen);
+  expect(CHARGE_STYLES.gau.tinted).not.toContain("nen");
   // mảnh mượn: cùng tờ với họ chủ và cùng thứ tự hệ, không thì lấy nhầm hàng màu
   expect(CHARGE_STYLES.quy.sheets.nuoc).toBe(CHARGE_STYLES.man.sheets.nuoc);
   expect(CHARGE_STYLES.quy.elements).toEqual(CHARGE_STYLES.man.elements);
@@ -180,7 +172,8 @@ it("bậc Thấp: vẫn có mảnh chính, bỏ mảnh nặng nên nhẹ hơn í
           .reduce((t, p) => t + (p ? partBytes(p) : 0), 0);
       expect(chargeMain(k), k).not.toBeNull();
       expect(nang(true), k).toBeGreaterThan(0);
-      if (chargeStyle(k) !== "cao") expect(nang(true), k).toBeLessThan(nang(false) * 0.67);
+      // kiểu vốn đã nhẹ (hồ lướt, vượn nhảy) thì giữ nguyên
+      if (nang(false) > 32 * 1024) expect(nang(true), k).toBeLessThan(nang(false) * 0.67);
     }
 });
 
@@ -188,10 +181,13 @@ it("trúng cú lao của họ khác sói: tờ đòn gần dời về đúng ng�
   for (const h of HO)
     for (const k of CHARGE_STYLES[h].kinds) {
       const s = Object.values(MELEE_SHEETS).find((x) => x.kinds.includes(k))!;
+      if (s.art?.ground !== undefined) {
+        expect(chargeHitShift(k) + s.art.ground, k).toBe(0); // hình trên mặt đất: ngay dưới người trúng
+        continue;
+      }
       const mep = s.reach + chargeHitShift(k);
       expect(mep, k).toBeGreaterThanOrEqual(PLAYER_RADIUS);
       expect(mep, k).toBeLessThanOrEqual(PLAYER_RADIUS * 2);
-      expect(s.art?.ground, k).toBeUndefined();
     }
 });
 
@@ -419,6 +415,40 @@ describe("ChargeLayer", () => {
       expect(d.length, id).toBeGreaterThan(0);
       for (const x of d) expect(tren ? x > NGANG.y : x < NGANG.y, `${id} ${x}`).toBe(true);
     }
+  });
+
+  it("lao dọc: hố chân vẫn nằm bẹt trên đất, ngọn sóng canh giữa thân; lao ngang thì sóng giữ neo cũ", () => {
+    for (const [kind, id] of [
+      ["hung_au", "nen"],
+      ["da_vien", "nen"],
+      ["han_giao_au", "song"],
+    ] as const)
+      for (const goc of [0, Math.PI / 2, -Math.PI / 2]) {
+        const { l, made } = gia();
+        l.play(kind, { x: 0, y: 0, angle: goc, len: 280 }, null, 0);
+        l.update(150);
+        const o = made.filter((x) => x.Visible[0] && x.Texture[0] === `lao:${id}`);
+        expect(o.length, kind).toBeGreaterThan(0);
+        const { ax, w } = CHARGE_PIECES[id];
+        for (const x of o) expect([x.Rotation[0], x.Origin[0]], `${kind} ${goc}`).toEqual([0, goc ? 0.5 : ax / w]); // prettier-ignore
+      }
+  });
+
+  it("vượn nhảy chặng: thân đang trên không ở giữa chặng, chạm đất rồi hố mới nứt; hố cuối ở chỗ dừng; bậc Thấp vẫn đủ hình", () => {
+    const { l, made, st, hien } = gia();
+    st.low = true;
+    l.play("da_vien", NGANG, { ...GHOST, dy: 0 }, 0);
+    const ho = () => made.filter((o) => o.Visible[0] && o.Texture[0] === "lao:nen").map((o) => Math.round(o.Position[0])); // prettier-ignore
+    let cao = 0;
+    for (let t = 0; t <= 260; t += 10) {
+      l.update(t);
+      const than = (280 * Math.min(190, t)) / 190; // thân trôi tới cuối đường trong 190 ms
+      for (const x of ho()) expect(x, `${t}`).toBeLessThanOrEqual(than + 16);
+      for (const o of made) if (o.Visible[0] && o.Texture[0] === "soi") cao = Math.min(cao, o.Position[1]); // prettier-ignore
+    }
+    expect(cao).toBeLessThan(-22);
+    expect(ho()).toEqual([93, 187, 280]);
+    expect(new Set(hien())).toEqual(new Set(["soi", "lao:nen", "lao:vong", "lao:bui_nho"]));
   });
 
   it("binh tướng kéo đao: mũi khí đi trước thân và dừng ở cuối đường, rãnh nối liền từ đầu tới cuối, tia lửa soi gương khi lao sang trái; bậc Thấp bỏ tia", () => {

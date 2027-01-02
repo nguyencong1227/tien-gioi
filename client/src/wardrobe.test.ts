@@ -25,6 +25,7 @@ import {
   SENT_LOOK_HOLD_MS,
   WARDROBE_FEE_MAX,
   WARDROBE_SLOTS,
+  HIDDEN_WEAR_SLOTS,
   ROOT_PALETTE_KEYS,
   WARDROBE_PALETTE_KEYS,
   clickedCode,
@@ -225,7 +226,7 @@ describe("wardrobeView", () => {
   it("tủ đồ phủ ĐỦ chế độ wear của shared: ô mã (WARDROBE_SLOTS) + ba ô màu diện mạo + hai màu nhuộm = LOOK_MODE_KEYS.wear, không ô nào hai lần (thêm ô mới ở shared/ mà quên giao diện thì đỏ)", () => {
     const v = wardrobeView(base(), "nam", NONE, T);
     expect(v.map((s) => s.slot)).toEqual([...WARDROBE_SLOTS]);
-    const all = [...WARDROBE_SLOTS, ...ROOT_PALETTE_KEYS, "dyeA", "dyeB"];
+    const all = [...WARDROBE_SLOTS, ...HIDDEN_WEAR_SLOTS, ...ROOT_PALETTE_KEYS, "dyeA", "dyeB"];
     expect(new Set(all).size).toBe(all.length);
     expect([...all].sort()).toEqual([...LOOK_MODE_KEYS.wear].sort());
     // bảy ô ngoại trang đứng trước (ô mặc định cũ không đổi), hai ô gốc đứng sau

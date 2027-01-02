@@ -65,6 +65,7 @@ export const LOOK_KEY_LABELS: Readonly<Record<LookKey, string>> = {
   weaponSkin: COSMETIC_SLOT_NAMES.weaponSkin,
   dyeA: "Màu nhuộm thứ nhất",
   dyeB: "Màu nhuộm thứ hai",
+  mount: COSMETIC_SLOT_NAMES.mount,
 };
 
 export interface LookOption {
@@ -154,7 +155,7 @@ export const LOOK_TAB_DEFS: readonly LookTabDef[] = [
   { id: "than", label: "Thân hình", keys: ["skin", "face", "eyeColor"] },
   { id: "toc", label: "Tóc", keys: ["hair", "hairColor"] },
   { id: "y-phuc", label: "Y phục", keys: ["outfit", "legs", "boots", "cloak"] },
-  { id: "phu-kien", label: "Phụ kiện", keys: ["hat", "accessory", "weaponSkin"] },
+  { id: "phu-kien", label: "Phụ kiện", keys: ["hat", "accessory", "weaponSkin", "mount"] },
   { id: "nhuom", label: "Nhuộm màu", keys: ["dyeA", "dyeB"] },
 ];
 

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   FLY_LAND_MS,
@@ -9,7 +10,7 @@ import {
   TILE,
   flySpeed,
 } from "@tien-gioi/shared";
-import { FlightClient, predictStep } from "./flight-client";
+import { FLY_BLOCKED_TEXT, FlightClient, predictStep } from "./flight-client";
 
 const W = 40;
 const H = 30;
@@ -61,5 +62,39 @@ describe("predictStep", () => {
       predictStep(map, flying, x, y, 1, 0, 180, 0.05, PLAYER_RADIUS);
     expect(step(false).x).toBeLessThan(x + 180 * 0.05);
     expect(step(true).x).toBeCloseTo(x + flySpeed(180) * 0.05);
+  });
+});
+
+describe("chặn hành động khi ngự kiếm", () => {
+  it("dưới đất thì làm được; đang bay thì chặn, lời nhắc không dồn", () => {
+    const f = new FlightClient();
+    expect(f.refusal(false, 10_000)).toBeNull();
+    expect(f.refusal(true, 10_000)).toBe(FLY_BLOCKED_TEXT);
+    expect(f.refusal(true, 10_100)).toBe("");
+    expect(f.refusal(true, 11_500)).toBe(FLY_BLOCKED_TEXT);
+  });
+
+  it("đang vận cất cánh / khựng đáp cũng chặn", () => {
+    const f = new FlightClient();
+    f.onNotice({ kind: "takeoff", ms: FLY_TAKEOFF_MS }, 1000);
+    expect(f.refusal(false, 1001)).toBe(FLY_BLOCKED_TEXT);
+    expect(f.refusal(false, 1000 + FLY_TAKEOFF_MS)).toBeNull();
+  });
+
+  it("cảnh gọi chốt chặn ở MỌI hành động dưới đất có nút / phím", () => {
+    const scene = readFileSync(new URL("./scenes/WorldScene.ts", import.meta.url), "utf8");
+    for (const name of [
+      "slash",
+      "sword",
+      "castSlot",
+      "toggleMeditate",
+      "pickupNearest",
+      "talkClosestNpc",
+      "requestBreakthrough",
+    ]) {
+      const start = scene.indexOf(`  private ${name}(`);
+      const body = scene.slice(start, scene.indexOf("\n  }\n", start));
+      expect(body, name).toContain("this.airBlocked()");
+    }
   });
 });

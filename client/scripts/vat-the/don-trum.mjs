@@ -3,6 +3,7 @@
 import { bam, cong, doi, em, kep, khuc, mang, net } from "../hieu-ung/but.mjs";
 import { chop, giotDoc, luc, MAU, manh, quang } from "./don-quai-2.mjs";
 import { dan } from "./don-quai-3.mjs";
+import { BANG_2, DON_TRUM_2 } from "./don-trum-2.mjs";
 import { moi, vien } from "./vt-but.mjs";
 
 const { PI, abs, sin, cos, atan2, floor, hypot, max, min } = Math;
@@ -251,6 +252,7 @@ function giaoVuot(m, k, { X, Y, P, tam }) {
 /** Bảng màu riêng của trùm: trùm không hệ thì theo màu thân. */
 const BANG = {
   ...MAU,
+  ...BANG_2,
   xich: [0xfff8d8, 0xffc860, 0xf0582c, 0xa01c1c, 0x38080c],
   thanh: [0xfaffd8, 0xc4ec6c, 0x58a83c, 0x286830, 0x0c2814],
   hac: [0xffffff, 0xa8f0f0, 0x30a4b8, 0x205870, 0x0c1c30],
@@ -270,11 +272,12 @@ export const DON_TRUM = {
     chu_thich: "bàn vuốt rồng bằng nước nhấc cao rồi bổ xuống, cày bốn rãnh, sóng vỡ hai bên",
     phan: [{ ten: "bổ vuốt", kieu: "dat", ve: giaoVuot, thap: [1, 2, 4, 6], w: 76, h: 92, goc: [6, 54], neo: [52, 75], khung: 9, ms: 50, R: 20, cach: 46, tam: 67, lat: true }],
   },
+  ...DON_TRUM_2,
 }; // prettier-ignore
 
 /** Một khung của đoạn `p`, màu `mau`. */
 export function veDonTrum(p, k, mau) {
   const m = moi(p.w, p.h);
-  p.ve(m, k, { X: (p.goc ?? p.neo)[0], Y: (p.goc ?? p.neo)[1], P: BANG[mau], tam: p.tam });
+  p.ve(m, k, { X: (p.goc ?? p.neo)[0], Y: (p.goc ?? p.neo)[1], P: BANG[mau], tam: p.tam, R: p.R });
   return m;
 }
