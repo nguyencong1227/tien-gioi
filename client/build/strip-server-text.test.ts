@@ -95,9 +95,9 @@ describe("strip-server-text: trên nguồn thật của shared/src", () => {
     });
   }
 
-  it("cắt giữ NGUYÊN HÌNH (khung rỗng, không `undefined`): nhiệm vụ đầu có `talk` đủ ba khoá, NPC đầu có `dialog` là mảng", () => {
+  it("cắt để lại khung rỗng, không `undefined`: nhiệm vụ đầu có `talk` là object, NPC đầu có `dialog` là mảng", () => {
     const q = cutServerText(read("quests"), "quests.ts", "talk").code;
-    expect(q).toContain("talk: { offer: [], progress: [], complete: [] }");
+    expect(q).toContain("talk: {}");
     const n = cutServerText(read("npcs"), "npcs.ts", "dialog").code;
     expect(n).toContain("dialog: []");
   });
@@ -141,7 +141,7 @@ describe("strip-server-text: nguồn giả (đột biến cách viết)", () => 
     const r = cutServerText(src, "x.ts", "talk");
     expect(r.cuts).toBe(1);
     expect(r.code).toContain("interface Q { talk: { offer: string[] } }");
-    expect(r.code).toContain("{ talk: { offer: [] } }");
+    expect(r.code).toContain("{ talk: {} }");
   });
 
   it("giá trị không phải literal (`talk: t.talk`) giữ nguyên, không tính là đã cắt", () => {
@@ -154,9 +154,7 @@ describe("strip-server-text: nguồn giả (đột biến cách viết)", () => 
     const src = `const a = { talk: { offer: ["gặp ta: talk: { ] [ } ngoài trấn", 'còn \\'}\\' nữa'], progress: [], complete: [\`ok\`] }, id: "giữ" };`;
     const r = cutServerText(src, "x.ts", "talk");
     expect(r.cuts).toBe(1);
-    expect(r.code).toBe(
-      `const a = { talk: { offer: [], progress: [], complete: [] }, id: "giữ" };`,
-    );
+    expect(r.code).toBe(`const a = { talk: {}, id: "giữ" };`);
     expect(r.texts).toContain("gặp ta: talk: { ] [ } ngoài trấn");
   });
 
