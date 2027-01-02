@@ -103,6 +103,11 @@ describe("AvatarLayerStore", () => {
     expect(a).not.toBeNull();
     const n = calls.length;
     expect(n).toBe(8); // bảng neo + bảy tờ
+    // hình y hệt cách nạp ngay: cùng tờ, cùng điểm ảnh, cùng bảng nhuộm
+    const ngay = harness().store;
+    const k = ngay.register(spec());
+    await flush();
+    expect(ngay.assets(k)).toEqual(a);
     store.register(spec(), true);
     expect(store.assets(key)).toBe(a);
     await flush();
