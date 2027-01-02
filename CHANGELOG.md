@@ -10,6 +10,7 @@
 
 ### Người chơi
 
+- **Qua cổng không còn thấy cây đổi hình (J, #3998):** màn chuyển cảnh chờ thêm một nhịp (chậm nhất 0,8 giây) để cây, đá, hoa cỏ của vùng mới vào chỗ rồi mới mở.
 - **Động tác niệm chiêu khớp với hiệu ứng trên điện thoại (N, #4032):** lần niệm đầu sau khi vào game, nhân vật không còn đứng yên một nhịp rồi vung dở. Khi bật giảm chuyển động, người gục nằm xuống luôn.
 - **Kinh quyển hiện hình của chiêu nó dạy (C, mục 150.3, #3876):** ở túi đồ, cửa hàng, thưởng nhiệm vụ và thông báo nhận đồ, mỗi quyển nay mang đúng hình như ở ô chiêu, kèm quyển sách nhỏ ở góc. Trước đây các quyển chỉ khác nhau ở màu bìa và dấu nhỏ.
 - **Đột phá, gục, hồi sinh, luân hồi, qua cổng có hình ở mọi mức đồ hoạ (I, #3998):** mức Thấp và chế độ giảm chuyển động trước đây không hiện hình nào; nay hiện một hình đứng yên rồi mờ đi.
