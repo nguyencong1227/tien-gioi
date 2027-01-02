@@ -500,6 +500,10 @@ describe("strip-server-fields: plugin (hook của Vite)", () => {
     t(read("ky-ngo-dot2"), join(SHARED_SRC, "ky-ngo-dot2.ts"));
     t(`export const KY_NGO_DOT3 = [{ id: "x", title: "y" }];`, join(SHARED_SRC, "ky-ngo-dot3.ts"));
     expect(() => generate(p)).toThrow(/cắt được 0 trường ở shared\/src\/ky-ngo-dot3\.ts/);
+    // dot4 cũng TUỲ CHỌN: cho dot2 + dot3 cắt đủ (dữ liệu thật) trước rồi mới kiểm dot4 cắt 0 riêng
+    t(read("ky-ngo-dot3"), join(SHARED_SRC, "ky-ngo-dot3.ts"));
+    t(`export const KY_NGO_DOT4 = [{ id: "x", title: "y" }];`, join(SHARED_SRC, "ky-ngo-dot4.ts"));
+    expect(() => generate(p)).toThrow(/cắt được 0 trường ở shared\/src\/ky-ngo-dot4\.ts/);
     const q = stripServerFields();
     (q.transform as typeof transform)(
       `export const MONSTERS = [{ id: "x" }];`,
@@ -518,6 +522,7 @@ describe("strip-server-fields: plugin (hook của Vite)", () => {
       "ky-ngo-data:KY_NGO_EVENTS",
       "ky-ngo-dot2:KY_NGO_DOT2",
       "ky-ngo-dot3:KY_NGO_DOT3",
+      "ky-ngo-dot4:KY_NGO_DOT4",
     ]);
   });
 });
