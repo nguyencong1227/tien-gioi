@@ -43,6 +43,7 @@ import { PersistLayer, type PersistAnchor } from "../gfx/fx/persist-layer";
 import { browserHuIoDeps, createHuTextureIo } from "../gfx/fx/hu-io";
 import { CtLayer } from "../gfx/fx/ct-layer";
 import { CtTextures } from "../gfx/fx/ct-textures";
+import { mauVienChieu } from "../gfx/fx/hu-vien";
 import { HuLayer } from "../gfx/fx/hu-layer";
 import { NpcDtLayer } from "../gfx/npc/npc-dt-layer";
 import { HuTextures } from "../gfx/fx/hu-textures";
@@ -289,6 +290,8 @@ import {
   type CastMsg,
   type SkillDef,
   skillOf,
+  skillDamageMult,
+  displayLook,
   statusMask,
   statusOf,
   type SkillSlot,
@@ -1377,6 +1380,7 @@ export class WorldScene extends Phaser.Scene {
       tier: () => getQuality().tier,
       reduced: () => getQuality().reducedMotion,
       alive: (key) => this.textures.exists(key),
+      vien: (skill) => mauVienChieu(skill, this.map.def.id),
     });
     this.ctTex = new CtTextures({
       io: createHuTextureIo(browserHuIoDeps(this.textures, (key) => this.ctLayer?.dropKey(key))),
@@ -1490,6 +1494,8 @@ export class WorldScene extends Phaser.Scene {
       onSkillSlot: (slot, skillId) =>
         !this.isReconnecting && this.room.send(SKILL_MSG.slot, slotMessage(slot, skillId)),
       onSkillsOpen: () => this.refreshSkillsPanel(),
+      // Bảng Công pháp kiểu mới (`?menu=moi`, #3879): khung xem trước chiêu. `import()` PHẢI nằm ở đây (đầu `xem-truoc-chieu.ts` giải thích), chunk chỉ nạp lúc người chơi chọn xem một chiêu
+      onSkillPreview: (host, skillId, level) => this.mountSkillPreview(host, skillId, level),
       onDialogAction: (action) => {
         if (this.isReconnecting) return;
         if (action.kind === "accept") {
@@ -4764,6 +4770,33 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** Dựng lại mô hình bảng Công pháp từ sổ chiêu + cảnh giới hiện tại (khi nhận `skills`, khi mở bảng, khi cảnh giới / linh lực tối đa đổi lúc đang mở). */
+  /**
+   * Gắn khung xem trước chiêu: nhân vật ĐANG MẶC ra chiêu vào một con quái, lặp lại. Số bay lên = công của người chơi x hệ số chiêu x hệ số tầng (chưa trừ phòng thủ quái, như số nhảy trong trận khi quái không có giáp);
+   * chiêu không gây sát thương (`mult` = 0) thì không hiện số.
+   */
+  private mountSkillPreview(host: HTMLElement, skillId: string, level: number) {
+    const me = this.me();
+    if (!me) return undefined;
+    const def = skillOf(skillId);
+    const damage = def
+      ? Math.round(statsFor(me.realm, me.tier, me).atk * def.mult * skillDamageMult(level))
+      : 0;
+    return import("../xem-truoc-chieu").then((m) =>
+      m.mountSkillPreview(host, {
+        skillId,
+        // `me.look` là CHUỖI công khai (`encodeLook`); khung cần `Look` đã đưa về giá trị vẽ được, như mọi nơi vẽ người
+        look: {
+          look: displayLook(me.look, me.gender),
+          gender: me.gender,
+          robe: me.robe,
+          weapon: me.weapon,
+        },
+        damage,
+        reducedMotion: getQuality().reducedMotion,
+      }),
+    );
+  }
+
   private refreshSkillsPanel() {
     const me = this.me();
     if (!me) return;
