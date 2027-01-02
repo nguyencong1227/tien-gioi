@@ -1,4 +1,4 @@
-/* global console, process, Buffer */
+/* global console, process, Buffer, setTimeout */
 // Kiểm BỐ CỤC NÚT VÒNG CUNG (`?hud=cung`, #3868, QUYET_DINH_M3 mục 149.3) bằng Chrome THẬT giả lập cảm ứng, không cần máy chủ (`?skills=mock`).
 // Ở mỗi khung điện thoại và mỗi kiểu điều khiển, với MỌI nút ngữ cảnh ép hiện cùng lúc: nút nằm trọn trong màn, đích chạm >= 44 (ô chiêu >= 56),
 // khe giữa hai nút tròn >= 8 px (đo theo hình tròn), không nút nào đè bảng / bản đồ nhỏ / D-pad, chạm giữa nút trúng chính nó.
@@ -236,7 +236,30 @@ try {
             .filter((e) => !e.closest('[role="dialog"], dialog, .modal') && seen(e))
             .filter((e) => { const q = e.getBoundingClientRect(); return q.width > 0 && Math.min(r, q.right) - Math.max(l, q.left) > 2 && Math.min(d, q.bottom) - Math.max(t, q.top) > 2; })
             .map((e) => e.id || e.className);
-          out.push({ ten, hop: [l, t, r, d].map(Math.round), hit, ngoai: l < 0 || t < 0 || r > innerWidth || d > innerHeight });
+          // Mũi tên Dẫn đường (mục 152.2) về tám phía, chỉ tính đích nằm trong bản đồ: không nút / bảng nào che đầu mũi tên
+          const kin = [], cu = sc.resolveQuestTarget, cuId = window.__ui.getTrackingQuestId;
+          window.__ui.getTrackingQuestId = () => 'nhap_the';
+          for (let i = 0; i < 8; i++) {
+            const tx = x + Math.cos(i * Math.PI / 4) * 300, ty = y + Math.sin(i * Math.PI / 4) * 300;
+            if (tx < 0 || ty < 0 || tx > W || ty > H) continue;
+            sc.resolveQuestTarget = () => ({ x: tx, y: ty });
+            sc.syncQuestNav();
+            const [ax, ay] = at(sc.navArrow.x, sc.navArrow.y);
+            const tron = ${JSON.stringify(Object.keys(ROUND))};
+            const de = [...document.querySelectorAll('#ui .panel, #ui button, #minimap-wrap, #dpad')]
+              .filter((e) => !e.closest('[role="dialog"], dialog, .modal') && seen(e))
+              .filter((e) => {
+                const q = e.getBoundingClientRect();
+                if (!q.width) return false;
+                // nút tròn đo theo hình tròn, còn lại theo hộp; đầu mũi tên coi là hình tròn bán kính 8
+                if (tron.includes(e.id)) return Math.hypot(ax - q.left - q.width / 2, ay - q.top - q.height / 2) < q.width / 2 + 8;
+                return Math.hypot(Math.max(0, q.left - ax, ax - q.right), Math.max(0, q.top - ay, ay - q.bottom)) < 8;
+              });
+            if (!sc.navArrow.visible) kin.push(i * 45 + ' độ không hiện');
+            else if (de.length) kin.push(i * 45 + ' độ cách ' + Math.round(Math.hypot(sc.navArrow.x - x, sc.navArrow.y - y + 8)) + ' dưới ' + de.map((e) => e.id || e.className).join('+'));
+          }
+          sc.resolveQuestTarget = cu; window.__ui.getTrackingQuestId = cuId;
+          out.push({ ten, kin, hop: [l, t, r, d].map(Math.round), hit, ngoai: l < 0 || t < 0 || r > innerWidth || d > innerHeight });
         }
         await go(keep.x, keep.y);
         return JSON.stringify(out);
@@ -246,6 +269,11 @@ try {
       check(
         covered.length === 0,
         `tên người không bị che ở góc / mép bản đồ${bad(covered.map((s) => `${s.ten} [${s.hop}] ${s.hit.join("+") || "ngoài màn"}`))}`,
+      );
+      const arrows = spots.filter((s) => s.kin.length);
+      check(
+        arrows.length === 0,
+        `mũi tên Dẫn đường không bị nút / bảng che${bad(arrows.map((s) => `${s.ten}: ${s.kin.join(", ")}`))}`,
       );
       // Mục tiêu đang khoá nằm dưới bảng chỉ số: bảng mờ; mục tiêu đi chỗ khác: rõ lại (mục 149.4)
       const dim = JSON.parse(
@@ -321,6 +349,61 @@ try {
           `${r.ten}: ${r.hop.join(" | ")}${bad(r.loi)}`,
         );
       if (HUD === "cung") {
+        // Nhãn Nhiệm vụ (#3884): hình + tiến độ; chạm thật = mũi tên, không mở bảng; giữ thật = mở bảng
+        const label = () =>
+          js(`(() => {
+          const e = document.getElementById('qt-toggle'), q = e.getBoundingClientRect(), c = document.getElementById('qt-hinh');
+          const px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+          return JSON.stringify({ x: q.x + q.width / 2, y: q.y + q.height / 2, w: q.width, h: q.height, chu: document.getElementById('qt-tien-do').textContent,
+            hinh: c.checkVisibility() && px.some((v, i) => i % 4 === 3 && v > 200), thu: e.getAttribute('aria-expanded'), hit: e.contains(document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2)) });
+        })()`).then(JSON.parse);
+        await js(
+          `window.__dan = 0; { const sc = window.__scene; sc.__goc ??= sc.showQuestNav; sc.showQuestNav = function (id) { window.__dan++; return sc.__goc.call(this, id); }; } window.__ui.onQuests({ active: [{ id: 'tru_tho', step: 0, count: 2 }], done: [], dailyDone: [] }); 1`,
+        );
+        await new Promise((r) => setTimeout(r, 200));
+        const a = await label();
+        check(
+          a.hinh && /^2\/\d+$/.test(a.chu) && a.h >= 44 && a.hit,
+          `nhãn Nhiệm vụ có hình và tiến độ (${JSON.stringify(a)})`,
+        );
+        await shot(`${name}-nhan`);
+        await js(
+          "window.__ui.onQuests({ active: [{ id: 'nhap_the', step: 0, count: 0 }], done: [], dailyDone: [] }); 1",
+        );
+        const npc = await label();
+        check(
+          npc.hinh && npc.chu === "Tới gặp",
+          `bước nói chuyện: hình NPC (${npc.chu}, rộng ${Math.round(npc.w)})`,
+        );
+        await js(
+          "window.__ui.onQuests({ active: [{ id: 'tru_tho', step: 0, count: 2 }], done: [], dailyDone: [] }); 1",
+        );
+        const touch = (type) =>
+          send("Input.dispatchTouchEvent", {
+            type,
+            touchPoints: type === "touchStart" ? [{ id: 1, x: a.x, y: a.y }] : [],
+          });
+        const open = () => js("window.__ui.isQuestModalOpen()");
+        await touch("touchStart");
+        await touch("touchEnd");
+        const led = await waitUntilTrue(() => js("window.__dan === 1"), 5000, 50);
+        const b = await label();
+        check(
+          led &&
+            !(await open()) &&
+            b.thu === a.thu &&
+            (await js("window.__scene.navArrow.visible")),
+          "chạm nhãn: hiện mũi tên, không mở bảng",
+        );
+        await touch("touchStart");
+        const held = await waitUntilTrue(open, 5000, 50);
+        await touch("touchEnd");
+        await new Promise((r) => setTimeout(r, 300));
+        check(
+          held && (await open()) && (await js("window.__dan === 1")),
+          "giữ nhãn: mở bảng Nhiệm vụ, nhả ra bảng vẫn mở",
+        );
+        await js("window.__ui.toggleQuestModal(false); 1");
         // đủ tu vi: nút Đột phá lên ngay dưới thanh tu vi; mở menu: hộp nằm trong màn
         const r = JSON.parse(
           await js(`(async () => {
