@@ -22,6 +22,15 @@ export function esmEntry(rel: string): string {
   return file;
 }
 
+/**
+ * Chunk `ground-core` PHẢI không import gì từ gói chính (luồng nền không có `window` / Phaser): chỉ gồm các tệp vẽ thuần dưới đây. `ground-mirror` để riêng vì `ngoai-bien` cũng dùng.
+ */
+export function groundCoreChunk(id: string): string | undefined {
+  const m = /\/gfx\/ground\/ground-(worker|chunk|paint|waves|tile|mirror)\.ts$/.exec(id);
+  if (!m) return undefined;
+  return m[1] === "mirror" ? "ground-mirror" : "ground-core";
+}
+
 // Cổng đọc từ .env.local ở gốc repo, để 2 dev chạy song song trên cùng một máy
 // mà không đụng cổng nhau (xem docs/LAM_CHUNG_MAY.md).
 export default defineConfig(({ command, mode }) => {
@@ -98,6 +107,8 @@ export default defineConfig(({ command, mode }) => {
       chunkSizeWarningLimit: 2000,
       // `phaser-entry.js` viết bằng `require` và nằm ngoài node_modules
       commonjsOptions: { include: [/node_modules/, /phaser-entry/] },
+      // Mã vẽ nền thành MỘT chunk mà luồng chính import và luồng nền mở thẳng (`ground-worker.ts`); trước đây bị đóng gói hai lần
+      rollupOptions: { output: { manualChunks: groundCoreChunk } },
       minify: "terser",
       // `passes: 3` + `ecma: 2020` (#1702, A chốt 30/11): -0,5 KiB tổng JS (đo 549,31 -> 548,8). KHÔNG dùng `pure_getters` / `unsafe_*` (gỡ lần đọc getter có hiệu ứng phụ, rủi ro với Phaser).
       terserOptions: { ecma: 2020, compress: { passes: 3 }, format: { comments: false } },
