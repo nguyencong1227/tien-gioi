@@ -26,6 +26,8 @@ html.menu-moi #char-modal.dt-moi > .dtm {
   gap: 10px;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* nút "Mặc N món" dính đáy che phần cuối: cuộn tới một hàng (chạm, bàn phím Tab) phải dừng TRÊN nút, không nằm dưới nó */
+  scroll-padding-bottom: 76px;
 }
 
 /* ---- đầu: tên + cảnh giới ---- */
@@ -107,7 +109,11 @@ html.menu-moi .dtm-slot.empty {
   border-style: dashed;
 }
 html.menu-moi .dtm-slot.locked {
-  opacity: 0.6;
+  opacity: 0.7;
+}
+html.menu-moi .dtm-slot.locked .dtm-slot-ico {
+  background: none;
+  color: var(--gold);
 }
 html.menu-moi .dtm-slot[aria-pressed="true"] {
   box-shadow: inset 0 0 0 2px var(--gold);
@@ -119,6 +125,14 @@ html.menu-moi .dtm-slot-ico {
   height: 40px;
   display: grid;
   place-items: center;
+}
+/* hình món là nền của phần tử (`applyItemVisual`): một lần, vừa khung, không lặp (như `.equip-slot-card .slot-icon` của bảng cũ) */
+html.menu-moi .dtm-slot-ico,
+html.menu-moi .dtm-bag-ico {
+  border-radius: 50%;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 html.menu-moi .dtm-slot-ico svg {
   width: 28px;
@@ -293,6 +307,7 @@ html.menu-moi .dtm-bag-ico {
   height: 40px;
   display: grid;
   place-items: center;
+  color: var(--gold);
 }
 html.menu-moi .dtm-bag-meta {
   display: flex;
@@ -340,40 +355,68 @@ html.menu-moi .dtm-wear-btn {
   cursor: pointer;
 }
 
-/* ---- điện thoại ngang: hai cột (nhân vật + ô | chỉ số + túi) ---- */
+/* ---- hai cột: xếp dọc một cột thì vỏ cột không tạo hộp ---- */
+html.menu-moi .dtm-a,
+html.menu-moi .dtm-b {
+  display: contents;
+}
+
+/* ---- điện thoại ngang: hai cột cuộn riêng (nhân vật + ô + chi tiết | chỉ số + túi), nút "Mặc N món" nằm dưới cột phải (không dính, không che hàng nào); chiều cao chỉ còn ~190 px nên nút Ngoại trang của thân cũ thu gọn ---- */
 html.menu-moi[data-form="phone"][data-orient="landscape"] #char-modal.dt-moi > .dtm {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto;
   grid-template-areas:
-    "head head"
-    "stage bars"
-    "detail bag"
-    "wear wear";
+    "a b"
+    "a wear";
   gap: 6px 12px;
-  align-content: start;
+  overflow: hidden;
 }
-html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-head {
-  grid-area: head;
-}
-html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-stage {
-  grid-area: stage;
-}
-html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-detail {
-  grid-area: detail;
-}
-html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-bars {
-  grid-area: bars;
-}
-html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-bag {
-  grid-area: bag;
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-a,
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-b {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-a {
+  grid-area: a;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-b {
+  grid-area: b;
 }
 html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-wear {
   grid-area: wear;
+  position: static;
+  padding: 0;
+  background: none;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-wear-btn {
+  min-height: 48px;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-stage {
+  grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
+  gap: 6px;
 }
 html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-mid,
 html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-figure {
-  min-height: 110px;
+  min-height: 0;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-figure canvas {
+  max-height: 200px;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .dtm-bar {
+  grid-template-columns: 76px auto minmax(0, 1fr);
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"]
+  #char-modal.dt-moi
+  > .char-body
+  #btn-wardrobe {
+  min-height: 40px;
+  padding-block: 2px;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] #char-modal.dt-moi #char-subtitle {
+  display: none;
 }

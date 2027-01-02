@@ -3,7 +3,7 @@
  *
  * Bố cục (dọc một cột, cuộn trong bảng; nút "Mặc N món tốt hơn" dính đáy, ngay trên thanh thẻ, sát ngón cái):
  *   1. Tên + cảnh giới.
- *   2. Nhân vật ở giữa (hình đang mặc, do CẢNH gắn qua `onFigure`), sáu ô trang bị chia hai bên: ô có hình món, khung phẩm, nhãn ô; ô có món trong túi TỐT HƠN HẲN mang dấu "▲ Tốt hơn"
+ *   2. Nhân vật ở giữa (hình đang mặc, do `mountFigure` gắn), sáu ô trang bị chia hai bên: ô có hình món, khung phẩm, nhãn ô; ô có món trong túi TỐT HƠN HẲN mang dấu "▲ Tốt hơn"
  *      (chữ kèm dấu, không chỉ màu); ô chưa mở hiện khoá + "Mở ở Kim Đan". Chạm một ô: hiện chi tiết bên dưới (tên, chỉ số, Tháo / Mặc món tốt hơn), chạm lại thì gập.
  *   3. Bốn thanh chỉ số (Khí huyết, Linh lực, Công kích, Tốc độ), phần do trang bị cộng tách màu; số luôn hiện bằng chữ.
  *   4. Trang bị trong túi: cả hàng bấm được để mặc, ▲ / ▼ kèm số, chưa đủ cảnh giới thì nói rõ cần gì.
@@ -13,7 +13,7 @@
  *
  * Mã nằm ở chunk NẠP THEO NHU CẦU `menu-moi-dao-the` (`menu-moi-dao-the.ts`, trần riêng `static.lazyOnDemand`), KHÔNG ở `ui-panels`. Chỉ import module LÁ đã nằm trong gói khởi động
  * (`equip-panel`, `equip-better`, `rarity`, `audio`, `ui-util`, `panel-nav`, `dialog-opt`) và KHÔNG import `char-modal` / thứ gì `ui-panels` dùng mà gói khởi động không có (Rollup sẽ tách phần chung thành chunk vô danh
- * tính vào tổng JS); hình nhân vật đến từ CẢNH (`onFigure`, cùng lý do với khung xem trước chiêu).
+ * tính vào tổng JS); hình nhân vật do `ui-panels` cấp (`mountFigure` ở `DaoTheDeps`, `panels/figure-mount.ts`: module đã nằm sẵn ở đó).
  */
 import "../dao-the-moi.css";
 import {
@@ -76,13 +76,14 @@ export interface DaoTheDeps {
     | {
         onUnequip: (slot: EquipSlot) => void;
         onEquip: (index: number) => void;
-        onFigure?: DaoTheFigureMount;
         getMyAppearance?: () => DaoTheLook | undefined;
       }
     | null
     | undefined;
   toast: (m: { text: string; tone: "info" }) => void;
   applyItemVisual: (el: HTMLElement, def: ItemDef | undefined) => void;
+  /** Gắn hình nhân vật vào khung (chunk `ui-panels`, xem `panels/figure-mount.ts`); không có thì bảng chỉ thiếu hình. */
+  mountFigure?: DaoTheFigureMount;
 }
 
 let deps: DaoTheDeps | null = null;
@@ -120,16 +121,16 @@ function stopFigure(): void {
   void handle.then((f) => f?.destroy());
 }
 
-/** Host hình nhân vật (dựng lần đầu khi cảnh cung cấp `onFigure`), luôn cập nhật ngoại hình hiện tại. `null` khi cảnh không có hình. */
+/** Host hình nhân vật (dựng lần đầu khi có `mountFigure`), luôn cập nhật ngoại hình hiện tại. `null` khi không có hình. */
 function figureHost(): HTMLElement | null {
   const cb = deps?.callbacks();
   if (!figure) {
-    if (!cb?.onFigure) return null;
+    if (!deps?.mountFigure) return null;
     const host = el("div", "dtm-figure");
     host.dataset.hinh = "loading";
     let started: Promise<DaoTheFigure> | undefined;
     try {
-      started = cb.onFigure(host);
+      started = deps.mountFigure(host);
     } catch {
       started = undefined;
     }
@@ -154,6 +155,11 @@ function ensureDom(): NonNullable<typeof dom> {
   if (dom && dom.root.isConnected) return dom;
   const sheet = $("char-modal");
   sheet.classList.add("dt-moi");
+  // dòng phụ của đầu bảng nói "chạm trang bị để mặc hoặc tháo": ở kiểu mới chạm ô chỉ mở chi tiết, nên sửa phần chữ thường (các ô Chạm / Nhấp và số Linh thạch giữ nguyên)
+  const tail = [...($("char-subtitle").childNodes as NodeListOf<ChildNode>)].find(
+    (n) => n.nodeType === 3 && /mặc hoặc tháo/.test(n.textContent ?? ""),
+  );
+  if (tail) tail.textContent = " ô để xem, tháo hoặc mặc · Linh thạch: ";
   const root = el("div", "dtm");
   root.id = "dao-the-moi";
   const head = el("header", "dtm-head");
@@ -167,7 +173,12 @@ function ensureDom(): NonNullable<typeof dom> {
   const bag = el("section", "dtm-bag");
   bag.setAttribute("aria-label", "Trang bị trong túi");
   const wear = el("div", "dtm-wear");
-  root.append(head, stage, detail, bars, bag, wear);
+  // hai cột (điện thoại ngang: mỗi cột cuộn riêng; còn lại `display: contents` nên xếp dọc một cột)
+  const colA = el("div", "dtm-a");
+  colA.append(head, stage, detail);
+  const colB = el("div", "dtm-b");
+  colB.append(bars, bag);
+  root.append(colA, colB, wear);
   // sau phần đầu bảng, trước thân cũ (còn nút Ngoại trang) và thanh thẻ
   const body = sheet.querySelector(":scope > .char-body");
   if (body) sheet.insertBefore(root, body);

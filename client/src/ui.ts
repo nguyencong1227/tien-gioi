@@ -424,16 +424,6 @@ export interface UiCallbacks {
     skillId: string,
     level: number,
   ) => Promise<{ destroy(): void }> | undefined;
-  /**
-   * Bảng Đạo thể KIỂU MỚI (`?menu=moi`): gắn hình nhân vật đang mặc vào `host`. Lời gọi `import()` lười nằm ở CẢNH (cùng lý do với `onSkillPreview`), bảng chỉ nhận hàm này. Trả `undefined` khi chưa dựng được;
-   * lời hứa trả tay cầm (`setLook` đổi ngoại hình, `destroy` dừng vòng vẽ), bị từ chối thì bảng chỉ ẩn khung hình.
-   */
-  onFigure?: (host: HTMLElement) =>
-    | Promise<{
-        setLook(look: { look: unknown; gender: unknown; robe?: unknown; weapon?: unknown }): void;
-        destroy(): void;
-      }>
-    | undefined;
 }
 
 // ---------- Trạng thái Client ----------
@@ -1782,6 +1772,8 @@ const daoTheDeps: DaoTheDeps = {
   callbacks: () => callbacks,
   toast: (m) => ui.toast(m),
   applyItemVisual,
+  // hình nhân vật ở chunk `ui-panels` (đã có `LookPreview` của Ngoại trang): KHÔNG đặt `import()` ở cảnh, Rollup sẽ tách chunk chung (+2,4 KB tổng JS)
+  mountFigure: (host) => uiPanelsLoader.load().then((m) => m.figure.mount(host)),
 };
 const daoTheMoiRunner = createPanelRunner(menuMoiDaoThe, (m) => m.daoTheMoi.init(daoTheDeps));
 
