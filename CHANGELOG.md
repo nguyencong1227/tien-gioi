@@ -11,6 +11,7 @@
 ### Người chơi
 
 - **Hổ, hồ, mãng lao tới mỗi loài một kiểu (N, mục 139, #3779):** hổ bật lên rồi vồ xuống, cày ba rãnh vuốt; hồ lướt chữ chi kéo lửa hồn; mãng trườn uốn sóng, nước bắn hai bên. Ai trúng thì thấy vệt cào, vệt cắn ngay trên người mình. Áp cho tám loài; bậc đồ hoạ Thấp có bản rút gọn. Sát thương, tầm và vùng báo không đổi.
+- **Giao và rùa cũng có kiểu lao riêng (N, mục 139, #3779):** Hàn Giao Ấu, Huyền Băng Giao và Tàn Ảnh Giao cưỡi ngọn sóng lao tới, mặt đất đóng băng và mọc gai sau lưng; Bối Sơn Quy rụt vào mai, xoay tròn mà trượt, nước bắn hai bên. Bậc đồ hoạ Thấp có bản rút gọn. Sát thương, tầm và vùng báo không đổi.
 - **Gấu và Hạt tộc cũng có kiểu lao riêng (N, mục 139, #3779):** gấu dậm từng bước nứt đất, ủi đất đá trước đầu; hạt chui xuống cát, chỉ thò ngòi đuôi, rồi trồi lên ở cuối đường. Áp cho tám loài; bậc đồ hoạ Thấp có bản rút gọn. Sát thương, tầm và vùng báo không đổi.
 - **Đòn gần của hổ, bọ cạp và vượn vẽ lại (N, mục 139, 144):** hổ xé ba vệt toạc không khí, bọ cạp chích để lại nọc tím, vượn giáng nứt đất và bật đá; màu theo hệ của con quái. Bậc đồ hoạ Thấp nay cũng thấy các đòn này bằng hình, trước chỉ có nét vẽ. Sát thương, tầm và nhịp đòn không đổi.
 - Sói lao tới nay cuốn bụi, xé gió và để lại bóng mờ dọc đường chạy; ai trúng thì thấy hàm sói táp vào đúng mình. Hàn Lang màu lam, Huyết Nguyệt Lang màu lửa. Máy bậc Thấp có bản rút gọn. (mục 139, 144)
@@ -23,7 +24,9 @@
 - **Quái và trùm Hàn Giao Lĩnh cử động đủ khung (M, #3434; người chơi CHƯA thấy vì bản đồ chưa mở cổng):** năm quái thường, năm trùm, mỗi loài 39 khung ở bậc Vừa trở lên; bậc Thấp giữ hình ít khung.
 - **Bản vẽ năm quái thường Mê Hạt Hoang (I, mục 134, 144; CHƯA vào game, chờ dữ liệu và bản đồ):** Độc Giác Trùng, Xương Rồng Tinh, Quỷ Diện Chu, Sa Giác Xà, Hủ Cốt Thứu (thẻ Q-89..93, đã duyệt), mỗi con 39 khung; loài của Tiên Giới, không theo nguồn.
 - **Bản vẽ 19 chiêu của năm trùm Mê Hạt Hoang (M, #3683; mục 134; chờ duyệt, CHƯA vào game):** Song Vĩ Cốt Hạt, Lưu Sa Nghĩ Sư, Thôi Nhật Giáp Trùng, Độc Hoa Tiên Chưởng và trùm chính Mê Hạt Tế Tư (thẻ CT-143..161), vẽ theo ba nhịp vận đòn, nổ, dư chấn.
+- **Mẫu đòn đánh thường của trùm (M, #3809; mục 139; thẻ VQ-23, VQ-24, chờ duyệt, CHƯA nối vào game):** Xích Mãng và Thanh Xà phóng đầu rắn linh khí ngoạm tới; Hắc Giao bổ bàn vuốt nước, nước toé thành vương miện. Hiện cả 34 trùm đánh thường vẫn là một cung vẽ bằng nét.
 - **Mẫu đòn riêng cho Độc Giác Trùng (I, mục 139.3; thẻ DQ-11, chờ duyệt, CHƯA nối vào game):** hai tuyến dịch phụt ra, xoắn vào nhau khi bay, trúng thì khoét đất thành hố mép cháy sáng và phụt hơi; 22 khung, vẽ bằng mã.
+- **Bản vẽ đạn riêng cho mười bảy quái bắn xa (I, #3807, mục 139; thẻ DQ-14..22, chờ duyệt, CHƯA nối vào game):** cóc và chim độc nhả bong bóng nọc, chim ưng phóng lông dao, huyết tu vươn bàn tay máu, sói hú ra đầu sói bằng gió, hồn ma thả lửa có mặt, vượn ném linh thạch, Kiếm Linh phóng kiếm, Hào Quang Linh ném bánh xe nắng, Sương Hồ bắn hoa tuyết ba đuôi; trước nay các con này dùng chung đạn theo hệ.
 - **Máy cấu hình thấp thấy đúng con vật ở năm bản đồ yêu tộc (I, #3720):** 41 loài từng mượn hình con khác ở mức đồ hoạ Thấp (Kim Cương Viên hiện thành hổ...) nay có hình riêng; mức Vừa và Cao không đổi.
 - **Vệt đòn không còn bị cắt thẳng ở mép (I, góp ý của M):** tia vuốt của Cửu Vĩ Thiên Hồ, mảnh đá của Đại Thánh Viên, hơi sương của Thanh Lân Xà; dáng con vật giữ nguyên.
 

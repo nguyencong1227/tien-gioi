@@ -64,6 +64,7 @@ export class MonFxPack {
         dy: s.y,
       },
       now,
+      e.root,
     );
     return true;
   }

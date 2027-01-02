@@ -12,14 +12,14 @@ import { DON_ME_HAT, veDon } from "./vat-the/don-quai-me-hat.mjs";
 const ROOT = path.resolve(import.meta.dirname, "../..");
 export const BUOC = 50; // ms mỗi khung cảnh
 const TOC = 240; // px / giây, `DEFAULT_BOLT_SPEED`
-const [W, H, DAT] = [300, 116, 92];
+export const [W, H, DAT] = [300, 116, 92];
 const QUAI_X = 46;
 const NGUOI_X = 236;
 const MS_QUAI = 100;
 const PHUN = 300; // ms: lúc đạn rời thân (khung thứ tư của động tác riêng)
 
 /** Dán màn RGBA `a` (rộng `w`) lên cảnh, góc trái trên ở (x0, y0). */
-function dan(s, a, w, h, x0, y0) {
+export function dan(s, a, w, h, x0, y0) {
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4;
@@ -43,7 +43,7 @@ function nenCat() {
   return s;
 }
 /** Tu sĩ trong atlas, đủ ô gốc (bù phần đã xén). */
-function layNguoi() {
+export function layNguoi() {
   const thu = path.join(ROOT, "client/public/assets");
   const j = JSON.parse(fs.readFileSync(path.join(thu, "atlas.json"), "utf8"));
   const ds = j.textures ? j.textures[0].frames : j.frames;
@@ -96,17 +96,21 @@ function canh(bo, nguoi) {
   }
   return ra;
 }
+/** Các khung cảnh nối nhau thành một dải ngang. */
+export function daiCanh(ds) {
+  const s = new Surface(W * ds.length, H);
+  ds.forEach((a, i) => {
+    for (let y = 0; y < H; y++)
+      s.data.set(a.subarray(y * W * 4, (y + 1) * W * 4), (y * s.w + i * W) * 4);
+  });
+  return s;
+}
 /** Thẻ duyệt: `{ ma: { png, muc } }`. */
 export function dungThe() {
   const nguoi = layNguoi();
   return Object.fromEntries(
     Object.entries(DON_ME_HAT).map(([ma, bo]) => {
       const ds = canh(bo, nguoi);
-      const s = new Surface(W * ds.length, H);
-      ds.forEach((a, i) => {
-        for (let y = 0; y < H; y++)
-          s.data.set(a.subarray(y * W * 4, (y + 1) * W * 4), (y * s.w + i * W) * 4);
-      });
       const ten = LOAI_XUONG_RIENG[bo.loai].the.doi_tuong;
       const muc = {
         doi_tuong: `Đòn quái mới: ${bo.ten} (${ten})`,
@@ -124,23 +128,29 @@ export function dungThe() {
           },
         ],
       };
-      return [ma, { png: s.toPNG(), muc }];
+      return [ma, { png: daiCanh(ds).toPNG(), muc }];
     }),
   );
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
+/** Ghi thẻ vào `docs/art/tu-lam`: tờ `U.png` và mục trong manifest. */
+export function ghiThe(the) {
   const thu = path.join(ROOT, "docs/art/tu-lam");
   const tep = path.join(thu, "manifest.json");
   const mf = JSON.parse(fs.readFileSync(tep, "utf8"));
-  for (const [ma, { png, muc }] of Object.entries(dungThe())) {
+  const xep = Object.entries(mf.ma);
+  for (const [ma, { png, muc }] of Object.entries(the)) {
     fs.mkdirSync(path.join(thu, ma), { recursive: true });
     fs.writeFileSync(path.join(thu, ma, "U.png"), png);
-    mf.ma[ma] = muc;
+    // giữ nguyên thứ tự đang có, mã mới chèn ngay sau mã cùng nhóm đứng trước nó: diff chỉ gồm thẻ của mình
+    const cu = xep.findIndex(([m]) => m === ma);
+    if (cu >= 0) xep[cu][1] = muc;
+    else xep.splice(xep.findLastIndex(([m]) => m.slice(0, 2) === ma.slice(0, 2) && m < ma) + 1, 0, [ma, muc]); // prettier-ignore
     console.log(ma, png.length, muc.phuong_an[0].so_khung, "khung");
   }
-  // cùng cách xếp và cách viết với `gen-quai.mjs`: chạy bộ nào trước thì tệp cũng như nhau
-  mf.ma = Object.fromEntries(Object.entries(mf.ma).sort(([a], [b]) => (a < b ? -1 : 1)));
+  mf.ma = Object.fromEntries(xep);
   const chu = JSON.stringify(mf, null, 2).replace(/\[\n\s+(\d+),\n\s+(\d+)\n\s+\]/g, "[$1, $2]");
   fs.writeFileSync(tep, `${chu}\n`);
 }
+
+if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) ghiThe(dungThe());

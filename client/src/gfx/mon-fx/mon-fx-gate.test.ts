@@ -96,7 +96,9 @@ describe("MonFxPack: chọn hình cho một đòn", () => {
 
   it("nhảy xa đúng hướng thì vẽ đường lao từ chỗ hình đang đứng; đánh tại chỗ thì tờ đòn gần; chưa có tờ thì báo chưa có", () => {
     const { p, gan, lao, e } = gia([GAN, LAO]);
-    expect(p.strike(e("ho"), 200, 0, 0, 5)).toBe(true);
+    const ho = e("ho");
+    expect(p.strike(ho, 200, 0, 0, 5)).toBe(true);
+    expect(lao.mock.calls[0]![4]).toBe(ho.root); // mảnh đi cùng thân cần chỗ con quái
     expect(lao.mock.calls[0]!.slice(0, 2)).toEqual(["ho", { x: 0, y: 0, angle: 0, len: 200 }]);
     expect(lao.mock.calls[0]![2]).toMatchObject({ key: "s", frame: 1, flipX: true, dy: -3 });
     expect(gan).not.toHaveBeenCalled();

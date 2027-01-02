@@ -6039,6 +6039,213 @@
         }
       ]
     },
+    "DQ-14": {
+      "doi_tuong": "Đạn quái theo họ: Phun độc (Độc Thiềm, Độc Tước)",
+      "nhom": "DQ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đạn riêng của họ",
+          "anh": "DQ-14/U.png",
+          "chu_thich": "cảnh ghép thử, chưa nối vào game: bong bóng nọc căng phồng, dịch sóng sánh; trúng thì màng rách, sương độc cuộn ra, bọt con nổi lên",
+          "co_goc": [300, 116],
+          "so_khung": 59,
+          "dong_tac": [
+            {
+              "ten": "Phun độc",
+              "khung": 59,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "DQ-15": {
+      "doi_tuong": "Đạn quái theo họ: Phi vũ (Phong Nha, Liệt Không Ưng)",
+      "nhom": "DQ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đạn riêng của họ",
+          "anh": "DQ-15/U.png",
+          "chu_thich": "cảnh ghép thử, chưa nối vào game: ba lông cứng như dao bay so le; trúng thì cắm nghiêng xuống đất, lông tơ bung ra rồi lả tả rơi",
+          "co_goc": [300, 116],
+          "so_khung": 52,
+          "dong_tac": [
+            {
+              "ten": "Phi vũ",
+              "khung": 52,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "DQ-16": {
+      "doi_tuong": "Đạn quái theo họ: Huyết pháp (Huyết Ảnh, Huyết Mị, Huyết Sát Chân Truyền)",
+      "nhom": "DQ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đạn riêng của họ",
+          "anh": "DQ-16/U.png",
+          "chu_thich": "cảnh ghép thử, chưa nối vào game: bàn tay máu quơ tới, cánh tay là hai dải huyết xoắn; trúng thì năm vuốt trồi quanh chân, khép lại rồi vỡ thành mưa máu",
+          "co_goc": [300, 116],
+          "so_khung": 55,
+          "dong_tac": [
+            {
+              "ten": "Huyết pháp",
+              "khung": 55,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "DQ-17": {
+      "doi_tuong": "Đạn quái theo họ: Sói hú phong (Hắc Phong Lang, Tàn Ảnh Lang)",
+      "nhom": "DQ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đạn riêng của họ",
+          "anh": "DQ-17/U.png",
+          "chu_thich": "cảnh ghép thử, chưa nối vào game: đầu sói bằng gió há hàm, bờm là dải gió; trúng thì vỡ thành các lưỡi gió cong quay tít, xén đất rồi bốc lên tan",
+          "co_goc": [300, 116],
+          "so_khung": 50,
+          "dong_tac": [
+            {
+              "ten": "Sói hú phong",
+              "khung": 50,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "DQ-18": {
+      "doi_tuong": "Đạn quái theo họ: U hồn (Hải U Linh, Hàn Sơn Quỷ)",
+      "nhom": "DQ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đạn riêng của họ",
+          "anh": "DQ-18/U.png",
+          "chu_thich": "cảnh ghép thử, chưa nối vào game: đốm lửa ma có mặt, đuôi lửa liếm về sau; trúng thì mặt quỷ phình to gào lên rồi rã, lửa nhỏ chạy quanh chân",
+          "co_goc": [300, 116],
+          "so_khung": 52,
+          "dong_tac": [
+            {
+              "ten": "U hồn",
+              "khung": 52,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "DQ-19": {
+      "doi_tuong": "Đạn quái theo họ: Vượn ném (Linh Viên, Thông Tý Viên, Thính Kinh Bạch Viên)",
+      "nhom": "DQ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đạn riêng của họ",
+          "anh": "DQ-19/U.png",
+          "chu_thich": "cảnh ghép thử, chưa nối vào game: tảng linh thạch lăn tít, vết nứt phát sáng theo hệ; trúng thì đất lún nứt, phiến đá bật dựng, bụi cuộn vành",
+          "co_goc": [300, 116],
+          "so_khung": 52,
+          "dong_tac": [
+            {
+              "ten": "Vượn ném",
+              "khung": 52,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "DQ-20": {
+      "doi_tuong": "Đạn quái theo họ: Kiếm khí (Kiếm Linh)",
+      "nhom": "DQ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đạn riêng của họ",
+          "anh": "DQ-20/U.png",
+          "chu_thich": "cảnh ghép thử, chưa nối vào game: kiếm cổ bay thẳng, hai bóng kiếm trễ nhịp hai bên; trúng thì chém chéo hai nhát, kiếm cắm xuống đất rồi rã",
+          "co_goc": [300, 116],
+          "so_khung": 25,
+          "dong_tac": [
+            {
+              "ten": "Kiếm khí",
+              "khung": 25,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "DQ-21": {
+      "doi_tuong": "Đạn quái theo họ: Nhật luân (Hào Quang Linh)",
+      "nhom": "DQ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đạn riêng của họ",
+          "anh": "DQ-21/U.png",
+          "chu_thich": "cảnh ghép thử, chưa nối vào game: bánh xe nắng mười hai nan xoay tít; trúng thì cột nắng giáng xuống, vành nan trải trên đất rồi nguội dần",
+          "co_goc": [300, 116],
+          "so_khung": 27,
+          "dong_tac": [
+            {
+              "ten": "Nhật luân",
+              "khung": 27,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "DQ-22": {
+      "doi_tuong": "Đạn quái theo họ: Hồ băng (Sương Hồ)",
+      "nhom": "DQ",
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "đạn riêng của họ",
+          "anh": "DQ-22/U.png",
+          "chu_thich": "cảnh ghép thử, chưa nối vào game: hoa tuyết sắc cạnh kéo ba đuôi cáo bằng sương; trúng thì gai băng mọc thành chùm, đuôi sương quét vòng rồi băng vỡ",
+          "co_goc": [300, 116],
+          "so_khung": 26,
+          "dong_tac": [
+            {
+              "ten": "Hồ băng",
+              "khung": 26,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
     "FX-01": {
       "doi_tuong": "Vệt chém (đòn đánh thường)",
       "nhom": "HU",
@@ -39265,6 +39472,128 @@
             }
           ],
           "ngay": "2027-01-01"
+        }
+      ]
+    },
+    "VQ-23": {
+      "doi_tuong": "Đòn đánh thường của trùm: Xà vương ngoạm (Xích Mãng, Thanh Xà)",
+      "nhom": "VQ",
+      "hien_tai": {
+        "anh": "VQ-23/hien-tai.webp",
+        "chu_thich": "đòn đang có (cung vẽ bằng nét), quay trong game",
+        "co_goc": [225, 191],
+        "so_khung": 24,
+        "dong_tac": [
+          {
+            "ten": "Xích Mãng",
+            "khung": 12,
+            "ms": 50,
+            "lap": true
+          },
+          {
+            "ten": "Thanh Xà",
+            "khung": 12,
+            "ms": 50,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "đòn mới",
+          "anh": "VQ-23/T.webp",
+          "chu_thich": "mẫu dán vào cảnh game thật: đầu rắn linh khí vọt ra, há toác rồi sập hàm, vỡ thành vảy, để lại vết nanh; chưa nối vào game",
+          "co_goc": [225, 191],
+          "so_khung": 48,
+          "dong_tac": [
+            {
+              "ten": "Xích Mãng, đánh sang phải",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "Thanh Xà, đánh sang trái",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "Xích Mãng, đánh lên",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "bậc đồ hoạ Thấp",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "VQ-24": {
+      "doi_tuong": "Đòn đánh thường của trùm: Giao vương bổ vuốt (Hắc Giao)",
+      "nhom": "VQ",
+      "hien_tai": {
+        "anh": "VQ-24/hien-tai.webp",
+        "chu_thich": "đòn đang có (cung vẽ bằng nét), quay trong game",
+        "co_goc": [225, 191],
+        "so_khung": 12,
+        "dong_tac": [
+          {
+            "ten": "Hắc Giao",
+            "khung": 12,
+            "ms": 50,
+            "lap": true
+          }
+        ]
+      },
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "đòn mới",
+          "anh": "VQ-24/T.webp",
+          "chu_thich": "mẫu dán vào cảnh game thật: bàn vuốt nước nhấc cao rồi bổ xuống, cày bốn rãnh, nước toé thành vương miện; chưa nối vào game",
+          "co_goc": [225, 191],
+          "so_khung": 60,
+          "dong_tac": [
+            {
+              "ten": "đánh sang phải",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "đánh sang trái",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "đánh xuống",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "đánh lên",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            },
+            {
+              "ten": "bậc đồ hoạ Thấp",
+              "khung": 12,
+              "ms": 50,
+              "lap": true
+            }
+          ],
+          "ngay": "2027-01-02"
         }
       ]
     },
