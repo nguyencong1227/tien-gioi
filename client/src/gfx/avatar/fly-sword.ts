@@ -8,7 +8,7 @@ import { decodePngUrl, fetchJsonUrl } from "./layer-store";
 
 const BASE = "/assets/avatar-v2-fx/40x52/";
 export const SWORD_RETRY_MS = 30_000;
-/** Số màu kiếm giữ cùng lúc; quá thì bỏ màu không ai đang dùng. */
+/** Trần CỨNG số màu kiếm giữ cùng lúc (`check:budget` đếm đủ số này, `avatar-budget.test.ts` canh): hết chỗ thì người khác mượn màu đang có, kiếm của mình luôn đúng màu. */
 export const MAX_COLORS = 6;
 
 interface Cell {
@@ -71,8 +71,8 @@ export interface FlySwordDeps {
 export class FlySwords {
   private art: { table: SwordTable; sword: RawImage; wind: RawImage } | null = null;
   private retryAt = 0;
-  /** Khoá texture -> các hình đang dùng màu đó. */
-  private readonly colors = new Map<string, Set<Phaser.GameObjects.Image>>();
+  /** Khoá texture -> các hình đang vẽ bằng màu đó; `true` = đúng màu của họ, `false` = đang mượn (không giữ chỗ). */
+  private readonly colors = new Map<string, Map<Phaser.GameObjects.Image, boolean>>();
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -98,7 +98,7 @@ export class FlySwords {
     return false;
   }
 
-  /** Đặt kiếm cho `e` ở khung này. (`gx`, `gy`) = chỗ đứng dưới đất trong `e.root`. */
+  /** Đặt kiếm cho `e` ở khung này. (`gx`, `gy`) = chỗ đứng dưới đất trong `e.root`; `own` = kiếm của chính người chơi. */
   sync(
     e: Flyer,
     state: string,
@@ -108,13 +108,15 @@ export class FlySwords {
     gy: number,
     palette: DyePalette,
     now: number,
+    own = false,
   ): void {
     const a = this.want(now) ? this.art : null;
     const s = a && swordSpot(a.table, state, dir, idx);
     if (!a || !s) return this.hide(e);
-    const key = this.texture(a, palette);
+    const want = `phi-kiem-${palette.main?.[1]}-${palette.sub?.[1]}`;
+    const key = this.texture(a, palette, want, e.flySword, own);
     e.flySword = this.place(e, e.flySword, key, s.frame, a.table.kiem, gx + s.x, gy + s.y, s.flip);
-    this.use(e.flySword, key);
+    this.use(e.flySword, key, key === want);
     const at = e.root.getIndex(e.flySword);
     if (at > e.root.getIndex(e.sprite) !== s.front)
       e.root[s.front ? "moveAbove" : "moveBelow"](e.flySword, e.sprite);
@@ -167,28 +169,47 @@ export class FlySwords {
       .setVisible(true);
   }
 
-  private texture(a: NonNullable<FlySwords["art"]>, p: DyePalette): string {
-    const key = `phi-kiem-${p.main?.[1]}-${p.sub?.[1]}`;
+  /** Khoá texture để vẽ màu `p` cho `img`. Hết chỗ: bỏ màu không còn chủ nào khác; không có thì trả màu đang có, riêng `own` lấy chỗ của màu ít chủ nhất. */
+  private texture(
+    a: NonNullable<FlySwords["art"]>,
+    p: DyePalette,
+    key: string,
+    img: Phaser.GameObjects.Image | undefined,
+    own: boolean,
+  ): string {
     if (this.colors.has(key)) return key;
-    if (this.colors.size >= MAX_COLORS)
+    const moved = new Map<Phaser.GameObjects.Image, boolean>();
+    if (this.colors.size >= MAX_COLORS) {
+      let drop = "";
+      let least = Infinity;
+      let cur = ""; // màu `img` đang mượn: giữ nguyên để kiếm không đổi màu liên tục
       for (const [k, users] of this.colors) {
-        for (const u of users) if (!u.scene) users.delete(u); // người đã rời: hình đã huỷ
-        if (users.size > 0) continue;
-        this.scene.textures.remove(k);
-        this.colors.delete(k);
-        break;
+        let n = 0;
+        for (const [u, owner] of users)
+          if (!u.scene)
+            users.delete(u); // người đã rời: hình đã huỷ
+          else if (u === img) cur = k;
+          else if (owner) n++;
+        if (n < least) [drop, least] = [k, n];
       }
+      if (least > 0 && !own) return cur || drop;
+      for (const u of this.colors.get(drop)!.keys()) if (u !== img) moved.set(u, false);
+      this.scene.textures.remove(drop);
+      this.colors.delete(drop);
+    }
     const data = new Uint8ClampedArray(a.sword.data);
     recolor(data, p);
-    this.colors.set(key, new Set());
-    return this.add(key, { ...a.sword, data }, a.table.kiem);
+    this.colors.set(key, moved);
+    this.add(key, { ...a.sword, data }, a.table.kiem);
+    for (const u of moved.keys()) u.setTexture(key, u.frame.name); // texture cũ đã huỷ: đổi ngay, không đợi lượt của họ
+    return key;
   }
 
   /** Ghi người dùng của màu `key`, thôi dùng màu cũ. */
-  private use(img: Phaser.GameObjects.Image, key: string): void {
-    if (this.colors.get(key)!.has(img)) return;
+  private use(img: Phaser.GameObjects.Image, key: string, owner: boolean): void {
+    if (this.colors.get(key)!.get(img) === owner) return;
     for (const u of this.colors.values()) u.delete(img);
-    this.colors.get(key)!.add(img);
+    this.colors.get(key)!.set(img, owner);
   }
 
   private add(key: string, im: RawImage, c: Cell): string {
