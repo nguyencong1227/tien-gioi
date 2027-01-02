@@ -1,4 +1,4 @@
-/* global console, process, Buffer */
+/* global console, process, Buffer, setTimeout */
 // Kiểm BỐ CỤC NÚT VÒNG CUNG (`?hud=cung`, #3868, QUYET_DINH_M3 mục 149.3) bằng Chrome THẬT giả lập cảm ứng, không cần máy chủ (`?skills=mock`).
 // Ở mỗi khung điện thoại và mỗi kiểu điều khiển, với MỌI nút ngữ cảnh ép hiện cùng lúc: nút nằm trọn trong màn, đích chạm >= 44 (ô chiêu >= 56),
 // khe giữa hai nút tròn >= 8 px (đo theo hình tròn), không nút nào đè bảng / bản đồ nhỏ / D-pad, chạm giữa nút trúng chính nó.
