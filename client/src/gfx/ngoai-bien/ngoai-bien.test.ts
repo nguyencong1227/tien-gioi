@@ -204,24 +204,27 @@ describe("lớp ngoài biên", () => {
     new NgoaiBien(scene, { ...map, tiles }, 0xffffff).step(v, { trees: [], decor }, "");
     return made
       .filter((o) => o.key === "da" && o.visible)
-      .map((o) => [o.frame, o.x / TILE, o.y / TILE]);
+      .map((o) => [o.frame, o.x / TILE, o.y / TILE, o.flipX]);
   };
   const [tayV, bacV] = [khung(-300, 0), khung(0, -300)];
 
   it("đá nhiều ô ra ngoài biên đủ mảnh, đúng thứ tự, kể cả tảng lật", () => {
     const y = sang(8, H);
     expect(veDa(tayV, [4, 8, 2, 2])).toEqual([
-      ["o0", 3 - BAND, y],
-      ["o1", 4 - BAND, y],
-      ["o2", 3 - BAND, y + 1],
-      ["o3", 4 - BAND, y + 1],
+      ["o0", 3 - BAND, y, false],
+      ["o1", 4 - BAND, y, false],
+      ["o2", 3 - BAND, y + 1, false],
+      ["o3", 4 - BAND, y + 1, false],
     ]);
-    expect(veDa(tayV, [4, 8, 2, 1, true]).map((o) => o[0])).toEqual(["o1", "o0"]);
+    expect(veDa(tayV, [4, 8, 2, 1, true]).map((o) => [o[0], o[3]])).toEqual([
+      ["o1", true],
+      ["o0", true],
+    ]);
     // mép bắc: nửa trên vẫn ở trên
     const bac = veDa(bacV, [LECH + 3, 4, 1, 2]);
     expect(bac).toEqual([
-      ["o0", 3, 3 - BAND],
-      ["o1", 3, 4 - BAND],
+      ["o0", 3, 3 - BAND, false],
+      ["o1", 3, 4 - BAND, false],
     ]);
   });
 
@@ -237,6 +240,12 @@ describe("lớp ngoài biên", () => {
     const { scene, made } = gia();
     new NgoaiBien(scene, { ...map, tiles }, 0xffffff).step(tayV, { trees: [], decor }, "");
     expect(made.filter((o) => o.key === "da")).toEqual([]);
+    // bản đồ cao 24 ô: phép vòng trùng khớp qua mép bắc, vẫn phải bỏ
+    const thap = lopDa([LECH + 3, BAND, 1, 2]);
+    const g = gia();
+    const m24 = { ...map, def: { w: W, h: 24 }, worldH: 24 * TILE, tiles: thap.tiles };
+    new NgoaiBien(g.scene, m24, 0xffffff).step(bacV, { trees: [], decor: thap.decor }, "");
+    expect(g.made.filter((o) => o.key === "da" && o.y < 0)).toEqual([]);
     // hai hòn một ô đứng sát nhau không phải một tảng
     expect(veDa(tayV, [BAND, 8, 1, 1], [BAND + 1, 8, 1, 1])).toHaveLength(1);
   });
