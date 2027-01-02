@@ -139,11 +139,14 @@ export function visualPackPaths(
 /** Khoá texture Phaser của ảnh tileset hình của MỘT bản đồ (mỗi bản đồ một ảnh: bảng màu theo vùng khác nhau). */
 export const visualTextureKey = (mapId: string): string => `map-visual:${mapId}`;
 
-/** Hàng gid (mảng số thường) của một lớp để đưa vào `make.tilemap({ data })`. */
+/**
+ * Hàng gid (mảng số thường) của một lớp để đưa vào `make.tilemap({ data, insertNull: true })`. Ô trống (gid 0) thành -1: Phaser chỉ coi -1 là trống, còn 0 thì vẫn dựng một `Tile`
+ * (~240 byte) và đưa vào danh sách vẽ mỗi khung. Lạc Hà 160x160 có ~42.000 ô trống ở hai lớp decor / over. Ghi ô sau này (`putTileAt`) vẫn được: Phaser tự dựng `Tile` ở ô `null`.
+ */
 export function visualRows(layer: Uint16Array, width: number, height: number): number[][] {
   const rows: number[][] = [];
   for (let y = 0; y < height; y++)
-    rows.push(Array.from(layer.subarray(y * width, (y + 1) * width)));
+    rows.push(Array.from(layer.subarray(y * width, (y + 1) * width), (gid) => gid || -1));
   return rows;
 }
 
