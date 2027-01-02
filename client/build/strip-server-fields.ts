@@ -117,6 +117,7 @@ export const SERVER_FIELD_TARGETS: readonly FieldTarget[] = [
   // `KY_NGO_EVENTS` gộp lô 2 bằng `...KY_NGO_DOT2` (spread ở gốc mảng): lô 2 có đích riêng, chưa có trên main nên `optional`
   { file: "ky-ngo-data", decl: "KY_NGO_EVENTS", spread: true, drop: { "": KY_NGO_SERVER_ONLY } },
   { file: "ky-ngo-dot2", decl: "KY_NGO_DOT2", optional: true, drop: { "": KY_NGO_SERVER_ONLY } },
+  { file: "ky-ngo-dot3", decl: "KY_NGO_DOT3", optional: true, drop: { "": KY_NGO_SERVER_ONLY } },
 ];
 
 export interface PruneResult {
