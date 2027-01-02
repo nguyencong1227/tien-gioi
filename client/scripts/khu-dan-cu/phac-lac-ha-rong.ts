@@ -198,10 +198,10 @@ const O_CHAN = new Set(
     Array.from({ length: w * h }, (_, i) => (y + Math.floor(i / w)) * W + x + (i % w)),
   ),
 );
-/** Khối đá lớn ốp vách (#3989, KC-72); chừa chân đồ cảnh đứng trong đá. */
+/** Khối đá lớn ốp vách (#3989, KC-72). */
 export function vachLacHa(): Do[] {
   const g = luoi();
-  const con = Uint8Array.from(g, (t, i) => Number(t === T.Rock && !O_CHAN.has(i)));
+  const con = Uint8Array.from(g, (t) => Number(t === T.Rock));
   const ra: Do[] = [];
   const trong = (x: number, y: number) =>
     x >= 0 && y >= 0 && x < W && y < H && con[y * W + x] === 1;
