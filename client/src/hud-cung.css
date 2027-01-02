@@ -93,7 +93,8 @@ html.hud-cung #ui #skill-slots > .sk.slot {
   border-radius: 50%;
 }
 /* nút 48-56 px không đủ chỗ cho chữ (bị cắt): chỉ còn biểu tượng, tên vẫn ở aria-label / title như các ô chiêu */
-html.hud-cung #ui :is(#sk-sword, #sk-med, #sk-fly, #btn-target) small {
+html.hud-cung #ui :is(#sk-sword, #sk-med, #sk-fly, #btn-target) small,
+html.hud-cung #ui #hud-menu-items > #sk-break small {
   display: none;
 }
 
