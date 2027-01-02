@@ -209,6 +209,7 @@ import type { PanelTabsDeps, TabId } from "./panels/panel-tabs";
 import { menuMoiOn } from "./menu-moi-flag";
 import type { CharPanelDeps } from "./panels/char-modal";
 import type { DaoTheDeps } from "./panels/dao-the-moi";
+import type { TuiDeps } from "./panels/tui-moi";
 import { avatarLayersOn } from "./gfx/avatar/avatar-flag";
 import { transitionMs, waitOrSkip } from "./gfx/scene-transition";
 import { getDisplay, onDisplayChange } from "./gfx/display";
@@ -1183,6 +1184,7 @@ function renderInventory() {
   $("inv-count").textContent = `${used} / ${INVENTORY_SLOTS} ô`;
   renderSlotDetail();
   renderQuickbar();
+  if (invOpen && menuMoiOn()) tuiMoiRunner.run((m) => m.tuiMoi.refresh()); // kiểu mới: dấu ▲ + bộ lọc + thứ tự xem
   if (charModalOpen) renderCharModal();
   if (forgeModalOpen) renderForgeModal();
 }
@@ -1776,6 +1778,14 @@ const daoTheDeps: DaoTheDeps = {
   mountFigure: (host) => uiPanelsLoader.load().then((m) => m.figure.mount(host)),
 };
 const daoTheMoiRunner = createPanelRunner(menuMoiDaoThe, (m) => m.daoTheMoi.init(daoTheDeps));
+// Túi đồ kiểu mới (`?menu=moi`): CÙNG chunk `menu-moi-dao-the` (hai bảng dùng chung `equip-better`), chỉ gắn thêm dấu ▲ + lọc + sắp xếp lên lưới ô có sẵn; cờ tắt thì KHÔNG bao giờ nạp
+const tuiDeps: TuiDeps = {
+  equip: () => currentEquip,
+  realm: () => currentRealm,
+  tier: () => currentTier,
+  invSlots: () => invSlots,
+};
+const tuiMoiRunner = createPanelRunner(menuMoiDaoThe, (m) => m.tuiMoi.init(tuiDeps));
 
 function renderCharModal() {
   const onFail = () =>
@@ -2224,6 +2234,7 @@ export const ui = {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "inv-slot";
+      btn.dataset.slot = String(i); // chỉ số ô THẬT: bảng Túi kiểu mới đổi thứ tự xem nhưng vẫn nhận ra ô (`panels/tui-moi.ts`)
       btn.setAttribute("role", "gridcell");
 
       const icon = document.createElement("i");
@@ -3337,6 +3348,7 @@ export const ui = {
       showPanelTabs("inv-modal");
     } else {
       closeDropConfirm(false);
+      tuiMoiRunner.run((m) => m.tuiMoi.reset(), { load: false }); // kiểu mới: lần mở sau về đủ món, thứ tự theo ô
       modalStack.remove("inv-modal");
       returnFocus($("btn-bag"));
     }
