@@ -28,7 +28,7 @@ import { placeMonster } from "./monster-place";
 import { addPlayer, makeWorld } from "./test-helpers";
 
 function setup() {
-  const { w } = makeWorld(getMap(DEFAULT_MAP_ID)!);
+  const { w, flies } = makeWorld(getMap(DEFAULT_MAP_ID)!);
   const p = addPlayer(w, "gm", 1, 0).p;
   const c = w.ctrl.get("gm")!;
   c.identity = { ...c.identity, accountId: "id-gm" };
@@ -50,7 +50,7 @@ function setup() {
   const travels: Array<{ mapId: string; x: number; y: number }> = [];
   const last = () => sent.filter((m) => m.type === GM_MSG.result).at(-1)?.msg;
   const run = (cmd: object) => gmHandle(w, "gm", cmd);
-  return { w, p, c, sent, last, run, travels };
+  return { w, p, c, sent, last, run, travels, flies };
 }
 
 describe("lệnh GM đổi nhân vật", () => {
@@ -121,13 +121,14 @@ describe("lệnh GM đổi nhân vật", () => {
   });
 
   it("goto khi đang ngự kiếm: tới nơi thì đứng đất (đích có thể là trấn, không đáp được)", async () => {
-    const { w, p, c, run } = setup();
+    const { w, p, c, run, flies } = setup();
     p.fly = true;
     c.flyAt = 1;
     const npc = npcsOfMap(w.map.def.id)[0]!;
     await run({ op: "goto", mapId: w.map.def.id, at: { kind: "npc", id: npc.id } });
     expect(p.fly).toBe(false);
     expect(c.flyAt).toBeUndefined();
+    expect(flies.map((f) => f.msg)).toContainEqual({ kind: "cancel" });
   });
 
   it("goto bản đồ khác mà chuyển hỏng thì vẫn đang bay (không đứng bộ giữa nước)", async () => {
