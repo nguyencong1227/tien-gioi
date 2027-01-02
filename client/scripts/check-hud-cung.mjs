@@ -662,6 +662,23 @@ try {
           up2 && undo2 && gone2 && mac2 === '[[["equip",7],["equip",7]],"lang_nha_kiem"]',
           `mặc rồi hoàn tác khi đang mặc món khác: mặc lại món cũ (${mac2})`,
         );
+        // không chạm thì 8 giây sau tự mất, không gửi gì (một khung là đủ)
+        if (w === 844) {
+          const song = JSON.parse(
+            await js(`(async () => {
+            const until = async (f, ms) => { const end = performance.now() + ms; while (performance.now() < end && !f()) await new Promise((r) => setTimeout(r, 30)); return f(); };
+            window.__mac.length = 0; window.__nhan(7, 'hac_ho_kiem');
+            const the = () => document.getElementById('mac-nhanh');
+            const len = await until(() => Boolean(the()), 8000), t = performance.now();
+            const mat = await until(() => !the(), 15000);
+            return JSON.stringify({ len, mat, ms: Math.round(performance.now() - t), gui: window.__mac.length });
+          })()`),
+          );
+          check(
+            song.len && song.mat && song.ms > 7000 && song.gui === 0,
+            `thẻ không ai chạm: khoảng 8 giây tự mất (${JSON.stringify(song)})`,
+          );
+        }
         await js(
           "window.__scene.room.send = window.__scene.room.__mac; window.__scene.room.__mac = undefined; 1",
         );
