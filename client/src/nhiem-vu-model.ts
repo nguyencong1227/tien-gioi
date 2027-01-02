@@ -41,6 +41,8 @@ export interface QuestCard {
   ready: boolean;
   /** Tiến độ 0..1 của bước đếm được (hạ quái, thu thập, đả tọa); `null` với bước không đếm (gặp NPC, lên cảnh giới). Sẵn sàng trả thì 1. */
   frac: number | null;
+  /** Các vật phẩm phải NỘP khi trả nhiệm vụ (bước thu thập): món đang khoá thì máy chủ từ chối trả */
+  collectIds: string[];
   /** Có chỗ để chỉ đường tới không (NPC có toạ độ): nhiệm vụ tông môn thì không */
   canNav: boolean;
   rewards: RewardPart[];
@@ -92,6 +94,7 @@ export function questCards(active: readonly QuestProgress[], ctx: QuestCtx): Que
       step: text,
       ready,
       frac: cardFrac(def, prog, ctx),
+      collectIds: def.steps.flatMap((st) => (st.kind === "collect" ? [st.itemId] : [])),
       canNav: giver !== null,
       rewards,
       aria: `${def.title}, ${QUEST_KIND_LABEL[kind]}${giver ? `, người giao ${giver.name}` : ""}. ${text}.${ready ? " Đã đủ, về trả." : ""}${rewards.length ? ` Thưởng: ${rewards.map((r) => r.text).join(", ")}.` : ""}`,
@@ -117,4 +120,47 @@ export function readyCardCount(cards: readonly QuestCard[]): number {
 export function nhiemVuSummary(cards: readonly QuestCard[]): string | null {
   const n = readyCardCount(cards);
   return n > 0 ? `✓ ${n} nhiệm vụ đã đủ, về trả` : null;
+}
+
+/** Vị trí người chơi / NPC để kiểm "đứng gần người giao". */
+export interface Spot {
+  x: number;
+  y: number;
+  mapId: string;
+}
+
+/**
+ * Các nhiệm vụ ĐÃ ĐỦ mà người giao đang đứng trong tầm (cùng bản đồ, cách <= `range`): nút "Trả N nhiệm vụ ở đây". Máy chủ VẪN kiểm từng tin `questTurnIn` (`nearNpc`); hàm này chỉ để biết khi nào có việc làm được
+ * ngay (số báo chỉ khi làm được ngay, mục 151.3) và để không gửi tin chắc chắn bị từ chối. Nhiệm vụ cần nộp món ĐANG KHOÁ bị loại (máy chủ từ chối trả), tên món khoá ghi ở `lockedNames` để bảng nói MỘT lần
+ * thay vì N thông báo. Thứ tự theo thẻ (đã xếp: chính tuyến trước).
+ */
+export function turnInHere(
+  cards: readonly QuestCard[],
+  me: Spot | undefined,
+  spotOf: (npcId: string) => Spot | undefined,
+  range: number,
+  locked: ReadonlySet<string>,
+  nameOf: (itemId: string) => string,
+): { ids: string[]; lockedNames: string[] } {
+  const ids: string[] = [];
+  const lockedNames: string[] = [];
+  if (!me || !Number.isFinite(me.x) || !Number.isFinite(me.y)) return { ids, lockedNames };
+  for (const c of cards) {
+    if (!c.ready || !c.giver) continue;
+    const at = spotOf(c.giver.id);
+    if (!at || at.mapId !== me.mapId || Math.hypot(at.x - me.x, at.y - me.y) > range) continue;
+    const hit = c.collectIds.find((id) => locked.has(id));
+    if (hit !== undefined) {
+      const n = nameOf(hit);
+      if (!lockedNames.includes(n)) lockedNames.push(n);
+      continue;
+    }
+    ids.push(c.id);
+  }
+  return { ids, lockedNames };
+}
+
+/** Nhãn nút "Trả N nhiệm vụ ở đây"; `null` khi không có việc (nút ẩn). */
+export function turnInLabel(n: number): string | null {
+  return Number.isInteger(n) && n > 0 ? `Trả ${n} nhiệm vụ ở đây` : null;
 }

@@ -48,6 +48,7 @@
 | `am_suong.tham.beo_xanh_bo_nuoc` | Bèo xanh bờ nước | khac | 2: xanh non, vàng xanh | vua | ven_nuoc, cat | 3 | Mảng bèo tấm xanh non phủ bãi bùn sát nước: điểm màu tươi duy nhất trong đầm, chỉ ở ô cát kề nước. |
 | `am_suong.tham.cuc_chuong_dam` | Cúc đầm chuông tím | hoa | 4: cúc trắng, cúc tím, chuông tím, chuông lam | vua | co | 2 | Cúc nhỏ và cành hoa chuông màu tím, bạc hà mọc từng đám ở bãi trống: mảng sáng dịu giữa đầm tối. |
 | `am_suong.tham.co_bong_dam` | Cỏ bông hoa li ti | co | 3: cỏ bông vàng, hoa trắng, hoa vàng | hiem | co | 2 | Khóm cỏ ẩm trổ bông bạc xen hoa li ti sát đất, đốm vàng lục như ma trơi đậu: lấp chỗ thưa giữa các đám cúc. |
+| `am_suong.tham.do_trieu_bo` | Đồ triều bỏ lại | khac | 1: trắng ngà | hiem | cat | 2 | Vỏ sò, ốc xoắn, sao biển và dải rong dạt nằm rải rác: bãi cát rộng không còn trơ, gợi chuyện "đêm triều rút". |
 
 ## Cảnh
 | id | Tên | Loại | Chân | Cao | Chặn | Mật độ | Mọc ở | Ưu tiên | Ghi chú |

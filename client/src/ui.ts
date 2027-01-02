@@ -417,6 +417,8 @@ export interface UiCallbacks {
   onSkillSlot?: (slot: SkillSlot, skillId: string) => void;
   /** Đang đánh (ô đan dùng ngay lúc chạm) hay không (đợi nhấc ngón, để giữ đổi loại đan) */
   isFighting?: () => boolean;
+  /** Vị trí người chơi trong bản đồ hiện tại (Nhiệm vụ kiểu mới: nút "Trả N nhiệm vụ ở đây" chỉ hiện khi người giao trong tầm); `undefined` khi chưa có cảnh */
+  getMyPos?: () => { x: number; y: number; mapId: string } | undefined;
   /** Đánh hoặc bị đánh trong 8 giây gần nhất (khác `isFighting`: khoá mục tiêu không tính) */
   inCombat?: () => boolean;
   /** Túi đồ kiểu mới: khoá / mở khoá một LOẠI món (`invLock`); máy chủ trả lại `InvMsg.locked`, client không đoán trước */
@@ -1690,6 +1692,9 @@ const nhiemVuDeps: NhiemVuDeps = {
   },
   tracking: () => trackingQuestId,
   applyItemVisual,
+  pos: () => callbacks?.getMyPos?.(),
+  locked: () => lockedItems,
+  turnIn: (questId) => callbacks?.onDialogAction({ kind: "turnIn", questId }),
 };
 const nhiemVuMoiRunner = createPanelRunner(menuMoiNhiemVu, (m) => m.nhiemVuMoi.init(nhiemVuDeps));
 
@@ -1795,6 +1800,7 @@ const tuiDeps: TuiDeps = {
   tier: () => currentTier,
   invSlots: () => invSlots,
   selected: () => selectedSlot,
+  select: (slot) => selectSlot(slot), // chunk Túi gọi sau khi bộ lọc ẩn ô đang chọn (không phải rê chuột)
   locked: () => lockedItems,
   onLock: (itemId, locked) => callbacks?.onInvLock?.(itemId, locked),
 };

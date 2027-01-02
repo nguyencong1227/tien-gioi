@@ -12,6 +12,7 @@ import { equipmentOf } from "./equip-panel";
 import {
   betterSlots,
   effectiveFilter,
+  fallbackSelection,
   filterCounts,
   lockUi,
   slotAria,
@@ -159,6 +160,43 @@ describe("effectiveFilter", () => {
     expect(effectiveFilter("consumable", base)).toBe("all");
     expect(effectiveFilter("book", base)).toBe("book");
     expect(effectiveFilter("all", { ...base, all: 0 })).toBe("all");
+  });
+});
+
+describe("fallbackSelection: ô đang chọn bị bộ lọc ẩn", () => {
+  const inv = () => {
+    const a = item("t_a", "consumable");
+    const b = item("t_b", "equip", 2, { slot: "robe", stats: { hp: 5 } });
+    const c = item("t_c", "equip", 1, { slot: "boots", stats: { speed: 1 } });
+    return bag(a, null, b, c);
+  };
+
+  it("ô đang chọn còn hiện thì giữ nguyên (null)", () => {
+    const i = inv();
+    expect(fallbackSelection(tuiView(i, "all", "slot", none), i, 0)).toBeNull();
+    expect(fallbackSelection(tuiView(i, "equip", "slot", none), i, 2)).toBeNull();
+  });
+
+  it("ô đang chọn bị ẩn thì chuyển tới ô hiện ĐẦU TIÊN có món theo thứ tự XEM (sau sắp xếp)", () => {
+    const i = inv();
+    expect(fallbackSelection(tuiView(i, "equip", "slot", none), i, 0)).toBe(2);
+    expect(fallbackSelection(tuiView(i, "equip", "rarity", none), i, 0)).toBe(2); // phẩm 2 trước phẩm 1
+    expect(fallbackSelection(tuiView(i, "equip", "rarity", none), i, 1)).toBe(2); // ô trống đang chọn cũng bị ẩn
+  });
+
+  it("thứ tự XEM quyết định, không phải số ô: phẩm cao ở ô sau vẫn được chọn trước khi sắp xếp theo phẩm", () => {
+    const a = item("t_a", "consumable");
+    const b = item("t_b", "equip", 0, { slot: "robe", stats: { hp: 5 } });
+    const c = item("t_c", "equip", 3, { slot: "boots", stats: { speed: 1 } });
+    const i = bag(a, null, b, c);
+    expect(tuiView(i, "equip", "rarity", none).order.slice(0, 2)).toEqual([3, 2]);
+    expect(fallbackSelection(tuiView(i, "equip", "rarity", none), i, 0)).toBe(3);
+    expect(fallbackSelection(tuiView(i, "equip", "slot", none), i, 0)).toBe(2);
+  });
+
+  it("không còn ô nào hiện có món: null (không có chỗ để chuyển tới)", () => {
+    const i = bag(null, null);
+    expect(fallbackSelection(tuiView(i, "equip", "slot", none), i, 0)).toBeNull();
   });
 });
 
