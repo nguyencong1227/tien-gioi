@@ -84,6 +84,7 @@ import {
   type TowerEnterMsg,
   parseThanThucSyncMsg,
   type ThanThucSyncMsg,
+  SKILLS,
 } from "@tien-gioi/shared";
 import { chatPlaceholderText, chatSpeaker } from "./chat-view";
 import { sanitizeLifeInfo } from "./tho-nguyen-view";
@@ -212,6 +213,8 @@ import { transitionMs, waitOrSkip } from "./gfx/scene-transition";
 import { getDisplay, onDisplayChange } from "./gfx/display";
 import { placeBreak } from "./hud-cung";
 import { datChoNhanDo } from "./nhan-do-cho";
+import { refuseButton } from "./cham-nut";
+import { bindHoldSlot, MAX_CHOICES } from "./giu-o";
 import { bindTapHold, renderQuestLabel, type DrawAim } from "./nhan-nhiem-vu";
 import { optionTag, skipHintText, skipTitleText } from "./dialog-opt";
 import { partyInviteState } from "./party-invite";
@@ -412,6 +415,8 @@ export interface UiCallbacks {
   isSectDown?: () => boolean;
   /** Bảng Công pháp: gắn chiêu vào ô 2-5 (`skillId` "" = gỡ); máy chủ trả `skills` (sổ đúng) */
   onSkillSlot?: (slot: SkillSlot, skillId: string) => void;
+  /** Đang đánh (ô đan dùng ngay lúc chạm) hay không (đợi nhấc ngón, để giữ đổi loại đan) */
+  isFighting?: () => boolean;
   /** Bảng Công pháp vừa mở: cảnh dựng mô hình mới từ sổ chiêu hiện tại (`ui.setSkillsModel`) */
   onSkillsOpen?: () => void;
   /**
@@ -430,6 +435,8 @@ const HIDE_NAMES_KEY = "tg_hide_names";
 
 let invSlots: Inventory = emptyInventory();
 const itemCdUntil = new Map<string, number>();
+/** Hồi đan còn dưới chừng này (ms) thì vẫn gửi: đồng hồ của mình chậm hơn máy chủ một chặng mạng. */
+const ITEM_CD_SLACK_MS = 200;
 let selectedSlot = 0;
 let invOpen = false;
 let charModalOpen = false;
@@ -802,9 +809,47 @@ function resolveQuickItems(): [string, string] {
     const alt = consumablesInBag.find((id) => id !== exclude);
     return alt ?? preferred;
   };
-  const q1 = pick("hoi_huyet_dan");
-  const q2 = pick("hoi_linh_dan", q1);
+  const q1 = pick(readPref(QUICK_PREF_KEYS[0]) ?? "hoi_huyet_dan");
+  const q2 = pick(readPref(QUICK_PREF_KEYS[1]) ?? "hoi_linh_dan", q1);
   return [q1, q2];
+}
+
+/** Đan người chơi tự chọn cho hai ô nhanh (giữ ô để đổi, #3884). Hết trong túi thì ô tạm lấy loại khác, có lại thì về đúng loại đã chọn. */
+const QUICK_PREF_KEYS = ["tg_o_dan_1", "tg_o_dan_2"] as const;
+
+/** Đặt loại đan cho ô `idx`; loại đó đang ở ô kia thì hai ô đổi chỗ. */
+function setQuickItem(idx: 1 | 2, itemId: string) {
+  const now = resolveQuickItems();
+  const mine = idx - 1;
+  const other = 1 - mine;
+  if (now[other] === itemId) writePref(QUICK_PREF_KEYS[other]!, now[mine]!);
+  writePref(QUICK_PREF_KEYS[mine]!, itemId);
+  renderQuickbar();
+}
+
+/** Chạm ô đan = dùng; giữ = chọn loại khác đang có trong túi. */
+function setupQuickHold(idx: 1 | 2) {
+  const count = (id: string) => invSlots.reduce((n, s) => n + (s?.itemId === id ? s.qty : 0), 0);
+  bindHoldSlot($(`quick-${idx}`), {
+    fire: () => ui.useQuick(idx),
+    fireOnPress: () => callbacks?.isFighting?.() ?? true,
+    choices: () => {
+      const current = resolveQuickItems()[idx - 1];
+      const ids = new Set(invSlots.map((s) => s?.itemId ?? ""));
+      return [...ids]
+        .map((id) => ITEM_BY_ID[id])
+        .filter((d): d is ItemDef => !!d && d.id !== current && isQuickCandidate(d))
+        .slice(0, MAX_CHOICES)
+        .map((d) => ({
+          id: d.id,
+          name: quickLabel(d.name),
+          note: String(count(d.id)),
+          paint: (icon) => applyItemVisual(icon, d),
+        }));
+    },
+    pick: (id) => setQuickItem(idx, id),
+    onEmpty: () => ui.toast({ text: "Trong túi không có loại đan nào khác.", tone: "info" }),
+  });
 }
 
 /** Điền so sánh statsFor khi mặc thử món `candidate` so với trang bị hiện tại vào phần tử DOM. */
@@ -2396,6 +2441,8 @@ export const ui = {
       if (dropGuard.ignoreInside(performance.now())) return;
       closeDropConfirm(true);
     });
+    setupQuickHold(1);
+    setupQuickHold(2);
     bindTap("quick-1", () => this.useQuick(1));
     bindTap("quick-2", () => this.useQuick(2));
     bindTap("btn-pickup", () => callbacks?.onPickup());
@@ -4536,6 +4583,9 @@ export const ui = {
       const def = ITEM_BY_ID[targetId];
       return this.toast({ text: `Trong túi không còn ${def?.name ?? "đan dược"}.`, tone: "info" });
     }
+    // đang hồi: lắc nút, số giây đã hiện trên nút; sắp hết thì cứ gửi, máy chủ quyết
+    if ((itemCdUntil.get(targetId) ?? 0) - performance.now() > ITEM_CD_SLACK_MS)
+      return refuseButton($(`quick-${idx}`), getDisplay().touch);
     callbacks?.onUse(slot, targetId);
   },
 
@@ -4553,6 +4603,9 @@ export const ui = {
         cachedCooldownFrac[cdKey] = rounded;
         (btn.querySelector(".cd") as HTMLElement).style.transform = `scaleY(${rounded})`;
       }
+      const sec = frac > 0 ? String(Math.ceil((until - now) / 1000)) : "";
+      const cdn = btn.querySelector(".cdn")!;
+      if (cdn.textContent !== sec) cdn.textContent = sec;
     }
     if (invOpen) {
       for (let i = 0; i < INVENTORY_SLOTS; i++) {
@@ -4688,7 +4741,12 @@ export const ui = {
     const rounded = Math.round(clamped * 100) / 100;
     if (cachedCooldownFrac[id] === rounded) return;
     cachedCooldownFrac[id] = rounded;
-    ($(id).querySelector(".cd") as HTMLElement).style.transform = `scaleY(${rounded})`;
+    const btn = $(id);
+    (btn.querySelector(".cd") as HTMLElement).style.transform = `scaleY(${rounded})`;
+    const sec = btn.querySelector(".cdn"); // nút Chém hồi 0,4 giây nên không có số
+    if (sec)
+      sec.textContent =
+        rounded > 0 ? String(Math.ceil((clamped * SKILLS.sword.cooldown) / 1000)) : "";
   },
 
   chat(m: ChatOut) {
