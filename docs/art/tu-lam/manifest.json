@@ -9621,6 +9621,96 @@
         }
       ]
     },
+    "HU-129": {
+      "doi_tuong": "Hàn Thi Tỏa Mạch (Băng, zone)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-129/T.png",
+          "chu_thich": "Hàn Thi Tỏa Mạch (Băng, zone): VẼ RIÊNG, khung 2-5 lặp: bàn tay xác in dưới băng, kinh mạch sáng chạy ra năm ngón, hàn khí bị hút vào lòng tay; tay cứng đờ nhô ở rìa",
+          "co_goc": [164, 152],
+          "so_khung": 8,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "HU-130": {
+      "doi_tuong": "Băng Tiễn Vũ (Băng, bolt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-130/T.png",
+          "chu_thich": "Băng Tiễn Vũ (Băng, bolt): VẼ RIÊNG, 4 khung bay + 5 khung trúng: nắm mảnh băng dáng đầu tên lao so le; trúng thì bung khóm tinh thể rồi vỡ thành mưa vụn",
+          "co_goc": [160, 104],
+          "so_khung": 9,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "HU-131": {
+      "doi_tuong": "Hàn Tiêm Phục (Băng, trap)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-131/T.png",
+          "chu_thich": "Hàn Tiêm Phục (Băng, trap): VẼ RIÊNG: ụ tuyết phủ tro lấm tấm đầu kim; dẫm phải thì kim băng bật thẳng lên từng vòng, tro tung, băng nở từ trong ra",
+          "co_goc": [160, 152],
+          "so_khung": 8,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "HU-132": {
+      "doi_tuong": "Phong Lâm Phục (Phong, trap)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-132/T.png",
+          "chu_thich": "Phong Lâm Phục (Phong, trap): VẼ RIÊNG: vòng trận xoáy chìm dưới đất; dẫm phải thì rừng dao gió trong suốt mọc quanh như trúc, nghiêng quét rồi tan",
+          "co_goc": [164, 152],
+          "so_khung": 8,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "HU-133": {
+      "doi_tuong": "Cuồng Phong Vũ (Phong, bolt)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-133/T.png",
+          "chu_thich": "Cuồng Phong Vũ (Phong, bolt): VẼ RIÊNG, 4 khung bay + 5 khung trúng: chuỗi lưỡi liềm gió xoay quanh trục; trúng thì năm nhát chém chéo, vảy giáp bị xé văng",
+          "co_goc": [160, 112],
+          "so_khung": 9,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
+    "HU-134": {
+      "doi_tuong": "Phong Huyền Hào (Phong, aura)",
+      "nhom": "HU",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "HU-134/T.png",
+          "chu_thich": "Phong Huyền Hào (Phong, aura): VẼ RIÊNG, khung 2-5 lặp: sáu lưỡi gió đuổi nhau quanh eo, ba lưỡi nhỏ quay ngược trên vai, vòng bụi dưới chân; giữa trống",
+          "co_goc": [128, 124],
+          "so_khung": 8,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
     "KC-01": {
       "doi_tuong": "Kỳ cảnh Thiên Môn Hạ: đảo bay và cổng trời",
       "phuong_an": [

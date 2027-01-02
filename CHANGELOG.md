@@ -10,6 +10,7 @@
 
 ### Người chơi
 
+- **Hình riêng cho sáu chiêu Băng và Phong chưa có hình (I, mục 150.3, #3848; chờ duyệt, CHƯA vào game):** Hàn Thi Tỏa Mạch, Băng Tiễn Vũ, Hàn Tiêm Phục, Phong Lâm Phục, Cuồng Phong Vũ, Phong Huyền Hào. Mỗi chiêu một hình theo đúng mô tả, thẻ HU-129 đến HU-134 ở trang duyệt.
 - **Hình nền Mê Hạt Hoang (J, N, #3746; bản đồ CHƯA mở cổng nên người chơi chưa vào được):** bộ ô đất cát son, cây cỏ và đá riêng của vùng, bảng màu, nắng gắt và cát bay thưa.
 - **Đồ cảnh Mê Hạt Hoang (J, N, #3746; bản đồ CHƯA mở cổng nên người chơi chưa vào được):** bốn lều buôn và giếng ở Sa Ổ Trạm, thành vùi cát, rừng trụ và vòm đá, ổ Hạt tím có vũng độc, xương lạc đà và xe hỏng dọc đường buôn, gò tổ ong; ô chặn khớp đúng chân hình.
 - **Ốc đảo Mê Hạt Hoang (J, #3746; bản đồ CHƯA mở cổng):** xương rồng và gai khô không mọc sát mép nước nữa, chỗ đó chỉ còn chà là và liễu hồng. Bộ rải cảnh quan có thêm giá trị `xa_nuoc` cho cột Mọc ở; các bản đồ khác không đổi.

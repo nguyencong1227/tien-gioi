@@ -475,7 +475,13 @@
     "xich_phong_an_toa": 125,
     "hao_quang_chieu_the": 126,
     "loi_kiep_giang_the": 127,
-    "minh_khong_miet_hon": 128
+    "minh_khong_miet_hon": 128,
+    "han_thi_chuong": 129,
+    "bang_tien_vu": 130,
+    "han_tiem_phuc": 131,
+    "phong_lam_phuc": 132,
+    "cuong_phong_vu": 133,
+    "phong_huyen_hao": 134
   },
   "t": {
     "mang": 1,
