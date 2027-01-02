@@ -1,4 +1,4 @@
-// Đạn quái thường theo họ (#3807, MẪU): đúng loài, đúng hệ màu và tốc độ của máy chủ, đạn vừa bán kính trúng, đủ nhịp rồi tan, thẻ duyệt khớp bộ sinh.
+// Đạn quái thường theo họ (#3807): đúng loài, đúng hệ màu và tốc độ của máy chủ, đạn vừa bán kính trúng, đủ nhịp rồi tan, thẻ duyệt khớp bộ sinh.
 import fs from "node:fs";
 import path from "node:path";
 import { MONSTER_BY_ID, type MonsterKind } from "@tien-gioi/shared";
@@ -31,23 +31,23 @@ const luong = (p: any, he: string) =>
   Array.from({ length: p.khung }, (_, k) => diem(p, k, he).reduce((a, d) => a + d[2]!, 0));
 
 describe("đạn quái thường theo họ", () => {
-  it("loài nào cũng bắn đạn thật, đúng hệ màu và tốc độ của máy chủ, mỗi loài một họ, chưa có hình riêng", () => {
+  it("loài nào cũng bắn đạn thật, đúng hệ màu và tốc độ của máy chủ, mỗi loài một họ, đã nối vào game", () => {
     expect(new Set(LOAI.map((e) => e.l)).size).toBe(LOAI.length);
     expect(Object.keys(CANH_LOAI).sort()).toEqual(LOAI.map((e) => e.l).sort());
-    for (const { l, he } of LOAI) {
+    for (const { ma, l, he } of LOAI) {
       const d = def(l);
       expect(isRanged(d), l).toBe(true);
       expect(d.boltElement ?? d.element, l).toBe(he);
       expect((CANH_LOAI as Record<string, any>)[l], l).toMatchObject({ ten: d.name, toc: boltSpeedOf(d) }); // prettier-ignore
-      expect(BOLT_OWN, l).not.toHaveProperty(l);
+      expect(BOLT_OWN[l]?.sheet, l).toBe(ma.toLowerCase());
     }
   });
 
-  it("không sót loài nào: quái thường bắn đạn thì có hình của họ hoặc đã có hình riêng", () => {
+  it("không sót loài nào: quái thường bắn đạn thì có hình riêng trong game", () => {
     const ban = Object.entries(MONSTER_BY_ID as Record<string, MonsterKind>)
       .filter(([, d]) => isRanged(d) && !d.boss)
       .map(([l]) => l);
-    const co = new Set([...LOAI.map((e) => e.l), ...Object.keys(BOLT_OWN)]);
+    const co = new Set(Object.keys(BOLT_OWN));
     expect(ban.length).toBeGreaterThan(15);
     expect(ban.filter((l) => !co.has(l))).toEqual([]);
   });

@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { Surface } from "../avatar/surface.mjs";
 import { LAO_MANH, MAU, MAU_DON, veMau } from "./don-quai-2.mjs";
 import { TRUNG_HE, VE_TRUNG, veTrung } from "./dan-trung.mjs";
+import { DAN_HO, veDanHo } from "./dan-ho.mjs";
 import { DON_3 } from "./don-quai-3.mjs";
 import { LAO_HO } from "./lao-ho-loai.mjs";
 import { MON_FX_DIR } from "./dong-goi-cong.mjs";
@@ -31,6 +32,48 @@ export function toDon(ma) {
     }
   });
   return o;
+}
+
+/** Các hệ màu của một họ đạn (#3807), theo thứ tự hàng khung trong tờ. */
+export const heHo = (ma) => [...new Set(Object.values(DAN_HO[ma].loai))];
+/** Khung cắt chung của đoạn `p` cho mọi khung hình, mọi hệ: bỏ lề trong suốt, chừa 1 px. Nhờ vậy bản đồ đông loài vẫn dưới trần bộ nhớ của kho. */
+export function catHo(ma, p) {
+  let [x0, y0, x1, y1] = [p.w, p.h, -1, -1];
+  for (const he of heHo(ma))
+    for (let k = 0; k < p.khung; k++) {
+      const { data } = veDanHo(p, k, he, DAN_HO[ma].mau);
+      for (let i = 0; i < p.w * p.h; i++) {
+        if (data[i * 4 + 3] === 0) continue;
+        const [x, y] = [i % p.w, Math.floor(i / p.w)];
+        [x0, y0, x1, y1] = [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x), Math.max(y1, y)];
+      }
+    }
+  const [x, y] = [Math.max(0, x0 - 1), Math.max(0, y0 - 1)];
+  const [w, h] = [Math.min(p.w, x1 + 2) - x, Math.min(p.h, y1 + 2) - y];
+  return { x, y, w, h, neo: [p.neo[0] - x, p.neo[1] - y] };
+}
+/** Hai tờ `-bay`, `-trung` của mỗi họ đạn, mỗi hệ một hàng khung nối nhau. Trả tên tệp (không đuôi) -> hình. */
+export function toHo() {
+  const ra = {};
+  for (const [ma, b] of Object.entries(DAN_HO))
+    b.phan.forEach((p, i) => {
+      const c = catHo(ma, p);
+      const he = heHo(ma);
+      const o = new Surface(c.w * p.khung * he.length, c.h);
+      he.forEach((h, j) => {
+        for (let k = 0; k < p.khung; k++) {
+          const { data } = veDanHo(p, k, h, b.mau);
+          const s = new Surface(c.w, c.h);
+          for (let y = 0; y < c.h; y++) {
+            const tu = ((y + c.y) * p.w + c.x) * 4;
+            s.data.set(data.subarray(tu, tu + c.w * 4), y * c.w * 4);
+          }
+          o.blit(s, (j * p.khung + k) * c.w, 0);
+        }
+      });
+      ra[`${ma.toLowerCase()}-${["bay", "trung"][i]}`] = o;
+    });
+  return ra;
 }
 
 /** Đạn riêng của loài: mỗi bộ hai tờ, `-bay` và `-trung`; kèm tờ `-trung` của đạn theo hệ. Trả tên tệp (không đuôi) -> hình. */
@@ -100,7 +143,7 @@ export function toLao() {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const to = Object.fromEntries(Object.keys(HE_DON_2).map((ma) => [ma.toLowerCase(), toDon(ma)]));
-  for (const [ten, s] of Object.entries({ ...to, ...toLao(), ...toDan() })) {
+  for (const [ten, s] of Object.entries({ ...to, ...toLao(), ...toDan(), ...toHo() })) {
     const png = s.toPNG();
     fs.writeFileSync(path.join(MON_FX_DIR, `${ten}.png`), png);
     console.log(`${ten}.png ${s.w}x${s.h} ${png.length} byte`);

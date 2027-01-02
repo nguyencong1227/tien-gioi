@@ -32,7 +32,7 @@ import {
   ensureClientDist,
 } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
-import { getMap, SKY_ISLAND_BLOCKED, SKY_ISLAND_TILES } from "@tien-gioi/shared";
+import { CLOSED_MAPS, getMap, SKY_ISLAND_BLOCKED, SKY_ISLAND_TILES } from "@tien-gioi/shared";
 import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -426,9 +426,13 @@ async function main() {
       ) as {
         packs: { mapId?: string; files: { path: string }[] }[];
       };
+      // Bản đồ chưa mở cổng: client không tải tệp địa hình (`map-files-closed.ts`), `?map=` dựng địa hình tạm theo `seed` dưới hình vẽ tay nên số đo vô nghĩa (#3835).
+      // `dung-canh-quan-to.test.ts` kiểm chúng trên tệp thật; chuyển khỏi `CLOSED_MAPS` là tự vào lại đây.
+      const dong = new Set(CLOSED_MAPS.map((m) => m.id));
       const realPackMaps = distManifest.packs
         .filter((p) => p.mapId && p.files.some((f) => f.path.endsWith("/scenery.json")))
-        .map((p) => p.mapId!);
+        .map((p) => p.mapId!)
+        .filter((id) => !dong.has(id));
       must(
         realPackMaps.includes("lac_ha"),
         `manifest gói không có scenery.json của lac_ha (có: ${realPackMaps.join(", ")})`,
