@@ -472,6 +472,7 @@ try {
       waitUntilTrue(() => evalJs("Boolean(document.querySelector('#gan-o[open]'))"), ms, 50);
     const gone = () => waitUntilTrue(() => evalJs("!document.getElementById('gan-o')"), 5000, 50);
     const slotMsgs = () => evalJs("JSON.stringify(window.__slotMsgs)").then(JSON.parse);
+    const captured = () => evalJs("window.__ui.isKeyboardCaptured()");
     /** Bấm bằng chuột thật vào phần tử trong hộp; chờ qua khoảng chặn cú chạm lặp */
     const clickIn = async (sel) => {
       await evalJs("new Promise((r) => setTimeout(r, 450))");
@@ -516,6 +517,39 @@ try {
         box.bi,
       `hộp nằm trọn màn, đủ bốn ô, nút >= 48 px, phím thế giới bị giữ (${JSON.stringify(box)})`,
     );
+    // #4027: `isKeyboardCaptured()` chạy MỖI KHUNG (`moveDir`): hỏi hộp đang mở nhưng KHÔNG được quét DOM tìm `dialog[open]` (1,2-2,2 ms mỗi khung ở CPU 4x)
+    const scan = JSON.parse(
+      await evalJs(`(() => {
+        let scans = 0;
+        const wrap = (name) => {
+          const orig = document[name].bind(document);
+          document[name] = (sel) => { if (String(sel).includes('dialog')) scans++; return orig(sel); };
+          return () => { document[name] = orig; };
+        };
+        const undo = [wrap('querySelector'), wrap('querySelectorAll')];
+        let all = true;
+        for (let i = 0; i < 200; i++) all = all && window.__ui.isKeyboardCaptured();
+        undo.forEach((u) => u());
+        return JSON.stringify({ scans, all });
+      })()`),
+    );
+    check(
+      scan.all && scan.scans === 0,
+      `isKeyboardCaptured khi hộp mở: luôn true, 0 lần quét DOM tìm dialog (${JSON.stringify(scan)})`,
+    );
+    // số đo tham khảo (không ngưỡng: máy tải thay đổi): micro giây mỗi lần gọi, cách mới so với cú quét cũ trên CÙNG trang
+    const cost = JSON.parse(
+      await evalJs(`(() => {
+        const N = 3000, time = (fn) => { const t = performance.now(); for (let i = 0; i < N; i++) fn(); return ((performance.now() - t) * 1000) / N; };
+        return JSON.stringify({
+          moi: +time(() => window.__ui.isKeyboardCaptured()).toFixed(2),
+          cuQuet: +time(() => document.querySelector('dialog[open]')).toFixed(2),
+        });
+      })()`),
+    );
+    console.log(
+      `  (đo: isKeyboardCaptured ${cost.moi} us/lần, quét cũ dialog[open] ${cost.cuQuet} us/lần)`,
+    );
     await clearCasts();
     await press(3);
     check((await casts()).length === 0, "phím U khi hộp đang mở: không tung chiêu");
@@ -525,6 +559,7 @@ try {
         JSON.stringify(await slotMsgs()) === JSON.stringify([{ slot: 4, skillId: "bang_tien_vu" }]),
       `chọn ô 4: gửi đúng một tin gắn (${JSON.stringify(await slotMsgs())})`,
     );
+    check(!(await captured()), "hộp đóng (chọn ô): phím thế giới chạy lại, không kẹt");
     // học hai quyển liền: hỏi lần lượt; "Để sau" và Esc không gửi gì
     await learn("han_quang_tien");
     await learn("han_phach_chu");
@@ -550,6 +585,7 @@ try {
       q2 !== "" && q1 !== q2 && (await gone()) && (await slotMsgs()).length === 0,
       `hai quyển liền: hỏi lần lượt, Để sau / Esc không gửi ("${q1}", "${q2}")`,
     );
+    check(!(await captured()), "hộp đóng (Esc): phím thế giới chạy lại, không kẹt");
     // đang đánh: đợi đánh xong mới hỏi
     await evalJs("window.__scene.isInCombat = () => true; 1");
     await learn("cuong_phong_vu");
@@ -561,6 +597,7 @@ try {
       (await gone()) && (await slotMsgs()).length === 0,
       "bị đánh lúc hộp đang mở: hộp tự đóng, không gửi gì",
     );
+    check(!(await captured()), "hộp tự đóng (bị đánh): phím thế giới chạy lại, không kẹt");
   }
 
   // ---------------------------------------------------------------- 2 chiêu: ô 4, 5 khoá

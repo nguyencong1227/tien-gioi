@@ -26,9 +26,10 @@ import {
   type HuNguon,
 } from "../scripts/hieu-ung/dong-goi-hu";
 // @ts-expect-error mô-đun .mjs không có tệp khai báo kiểu
-import { tamHinh } from "../scripts/hieu-ung/cat-khung.mjs";
+import { damKhung, tamHinh } from "../scripts/hieu-ung/cat-khung.mjs";
 // @ts-expect-error mô-đun .mjs không có tệp khai báo kiểu
 import { decodePNG } from "../scripts/avatar/surface.mjs";
+import { huStill } from "./gfx/fx/hu-layer";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const DICH = path.join(ROOT, "client/public/assets/fx-hu");
@@ -194,6 +195,24 @@ describe("hình chiêu HU vào game: gói thật", () => {
     const ids = new Set(LEARNABLE_SKILLS.map((s) => s.id));
     for (const id of Object.keys(manifest.sheets)) expect(ids.has(id), id).toBe(true);
     expect(Object.keys(manifest.sheets)).toEqual([...Object.keys(manifest.sheets)].sort());
+  });
+
+  it("giảm chuyển động: khung đứng yên của mọi tờ phát một lần đậm ít nhất nửa khung đậm nhất; chỉ ghi `yen` khi cần", () => {
+    const co: string[] = [];
+    for (const [id, e] of Object.entries(manifest.sheets)) {
+      if (e.pha) {
+        expect(e.yen, id).toBeUndefined();
+        continue;
+      }
+      const dam = damKhung(fs.readFileSync(path.join(DICH, `${id}.png`)), e.w, e.h, e.frames) as number[]; // prettier-ignore
+      const nua = Math.max(...dam) / 2;
+      expect(dam[e.yen ?? huStill(e.frames)], id).toBeGreaterThanOrEqual(nua);
+      if (e.yen !== undefined) {
+        expect(dam[huStill(e.frames)], id).toBeLessThan(nua);
+        co.push(id);
+      }
+    }
+    expect(co).toContain("chuong_tam_loi_bao");
   });
 
   it("cỡ ảnh = cỡ một khung x số khung (dải ngang), 4-10 khung (bốn mẫu đầu 4-5 khung), mọi khung <= 300 px", () => {

@@ -61,7 +61,8 @@ export function markPlayerHurt(
 /** Đòn đánh / niệm gần nhất của một người: thân quay theo hướng ĐÁNH tới hết động tác, dù chân đang đi hướng khác. */
 export interface PlayerAct {
   angle: number;
-  /** Mốc hết động tác (ms). */
+  /** Mốc bắt đầu và mốc hết động tác (ms). */
+  from: number;
   until: number;
   /** Chưa phát: động tác phải chạy từ khung đầu, kể cả khi đòn trước cùng hoạt ảnh chưa xong. */
   fresh: boolean;
@@ -70,6 +71,24 @@ export interface PlayerAct {
 /** Góc nhìn để vẽ thân: đang đánh thì góc của đòn, còn lại là `angle` (hướng đi / hướng ngắm). */
 export const actAngle = (a: PlayerAct | undefined, now: number, angle: number): number =>
   a !== undefined && now < a.until && Number.isFinite(a.angle) ? a.angle : angle;
+
+/** Trễ tới mức này (ms) thì động tác vẫn chạy từ khung đầu: vài khung hình chậm không đáng mất nhịp lấy đà. */
+export const ACT_LATE_MS = 80;
+
+/**
+ * Khung bắt đầu (từ 0) của động tác đánh / niệm khi hàng hình tới muộn `now - from` ms (tờ hình còn đang tải): vào đúng khung đang lẽ phải hiện, để nhát đánh khớp hiệu ứng
+ * và động tác chạy trọn phần cuối thay vì bị cắt ngang. `frames` = số khung của hàng.
+ */
+export function actStartFrame(
+  a: Pick<PlayerAct, "from" | "until"> | undefined,
+  now: number,
+  frames: number,
+): number {
+  if (!a || !(frames > 1) || !(a.until > a.from)) return 0;
+  const late = now - a.from;
+  if (!(late > ACT_LATE_MS)) return 0;
+  return Math.min(frames - 1, Math.floor((late / (a.until - a.from)) * frames));
+}
 
 export interface PlayerAnimInput {
   dead: boolean;

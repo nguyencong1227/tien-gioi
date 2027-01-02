@@ -277,6 +277,7 @@ import {
   syncReducedMotionDom,
   shouldShowNewbieGuide,
   markNewbieGuideDismissed,
+  hasOpenNativeDialog,
 } from "./a11y";
 import { $, buttonShown, fmt, onPress, readPref, writePref } from "./ui-util";
 import { showMapCard } from "./art-image";
@@ -1583,6 +1584,11 @@ const shopForgeDeps: ShopForgeDeps = {
   markConfirmFromShop: () => {
     actConfirmFromShop = true;
   },
+  openSurplus: (npcId, recipeKeep) =>
+    banDoThuaRunner.run((m) => m.banDoThua.open(npcId, recipeKeep), {
+      onFail: () =>
+        showToastLine({ text: "Chưa tải được danh sách đồ thừa, hãy thử lại.", tone: "bad" }, 4000),
+    }),
 };
 const shopForgeRunner = createPanelRunner(uiPanelsLoader, (m) => m.shopForge.init(shopForgeDeps));
 type ShopForgeApi = Awaited<ReturnType<typeof loadUiPanels>>["shopForge"];
@@ -1806,6 +1812,20 @@ const tuiDeps: TuiDeps = {
   onLock: (itemId, locked) => callbacks?.onInvLock?.(itemId, locked),
 };
 const tuiMoiRunner = createPanelRunner(menuMoiDaoThe, (m) => m.tuiMoi.init(tuiDeps));
+// "Bán đồ thừa" của cửa hàng (#3883): CÙNG chunk `menu-moi-dao-the` (dùng `equip-better`), KHÔNG phụ thuộc cờ `?menu=moi`; nạp khi bấm nút ở tab Bán
+const banDoThuaRunner = createPanelRunner(menuMoiDaoThe, (m) =>
+  m.banDoThua.init({
+    invSlots: () => invSlots,
+    equip: () => currentEquip,
+    realm: () => currentRealm,
+    tier: () => currentTier,
+    locked: () => lockedItems,
+    active: () => questLog.active,
+    sell: (npcId, slot, qty) => callbacks?.onSell?.(npcId, slot, qty),
+    toast: (m2) => ui.toast(m2),
+    applyItemVisual,
+  }),
+);
 // Menu kiểu mới (`?menu=moi`, điện thoại): nút ☰ mở tấm ô hình lớn ở chunk `menu-moi-dao-the` (bấm ô = bấm NÚT HUD THẬT); cờ tắt / máy tính thì ☰ mở hàng nút cũ
 const menuMoiSheetRunner = createPanelRunner(menuMoiDaoThe, (m) =>
   m.menuMoi.init({
@@ -3469,6 +3489,7 @@ export const ui = {
       renderShopModal();
     } else {
       if (actConfirmFromShop) closeActConfirm(false);
+      banDoThuaRunner.run((m) => m.banDoThua.close(false), { load: false }); // cửa hàng đóng thì tấm "Bán đồ thừa" đóng theo
       modalStack.remove("shop-modal");
       returnFocus();
     }
@@ -4156,7 +4177,7 @@ export const ui = {
       this.isDialogOpen() ||
       this.isPlayerMenuOpen() ||
       this.isActConfirmOpen() ||
-      document.querySelector("dialog[open]") !== null // hộp "Gắn vào ô nào" (gan-o.ts)
+      hasOpenNativeDialog() // hộp "Gắn vào ô nào" (gan-o.ts): bộ theo dõi, KHÔNG quét DOM mỗi khung (#4027)
     );
   },
 

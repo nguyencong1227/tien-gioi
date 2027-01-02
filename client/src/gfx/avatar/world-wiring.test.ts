@@ -55,6 +55,17 @@ describe("WorldScene nối ngoại hình theo lớp (cờ ?avatar=lop)", () => {
     expect(scene).toContain("this.setAvatarShown(e, false);");
   });
 
+  it("giảm chuyển động: gục ở hình ghép vào thẳng khung cuối, như bản dựng sẵn (#4032)", () => {
+    expect(scene).toMatch(
+      /st === "die" && animReducedMotion\(\)\s*\? Math\.max\(0, n - 1\)\s*: carryStride\(/,
+    );
+  });
+
+  it("đòn tới muộn (hàng hình vừa xong) vào đúng khung theo giờ đã trôi (#4032)", () => {
+    expect(scene).toContain("const startFrame = actStartFrame(e.act, this.time.now, n);");
+    expect(scene).toContain("e.act = { angle, from: now, until, fresh: true };");
+  });
+
   it("đổi giữa hình ghép / bản dựng sẵn làm mới ngay độ lệch, nhãn và y của sprite (đứng yên thì stepTween không ghi y)", () => {
     expect(scene).toContain("e.sprite.y = e.spriteBaseY ?? -12;");
     expect(scene).toContain("e.lastEquipKey = undefined;\n    this.applyPlayerEquip(");
@@ -87,7 +98,7 @@ describe("tư thế niệm chiêu + nhuộm vệt theo hệ (#2365 PR 4)", () =>
       scene.indexOf("private markCast("),
     );
     expect(ma).toContain("if (def) this.markCast(e, def);");
-    expect(ma).toContain("e.act = { angle, until, fresh: true };");
+    expect(ma).toContain("e.act = { angle, from: now, until, fresh: true };");
     expect(scene.match(/this\.corpseAlpha\(e\)/g)).toHaveLength(2); // gục: mình và người khác đều rõ tới khi ngã xong
     expect(scene).toContain("angle = actAngle(e.act, this.time.now, angle);");
     const mc = scene.slice(

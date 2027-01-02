@@ -14,8 +14,9 @@ import { ELEMENT_BY_ID, LEARNABLE_SKILLS, type SkillDef } from "@tien-gioi/share
 // @ts-expect-error mô-đun .mjs của kịch bản vẽ không có tệp khai báo kiểu
 import { HU_TAT_CA } from "./hu.mjs";
 // @ts-expect-error mô-đun .mjs không có tệp khai báo kiểu
-import { catKhung, nuaNgang, tamHinh } from "./cat-khung.mjs";
+import { catKhung, damKhung, nuaNgang, tamHinh } from "./cat-khung.mjs";
 import { planHuCast } from "../../src/gfx/fx/hu-fx";
+import { huStill } from "../../src/gfx/fx/hu-layer";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(here, "../../..");
@@ -171,6 +172,9 @@ export function lapKeHoach(
 /** Hình phủ ít hơn chừng này lần bề rộng khung (tính từ neo) thì mới ghi `tam`: lệch vài px không đáng phóng. */
 export const PHU_MIN = 0.95;
 
+/** Giảm chuyển động hiện một khung giữa tờ (`huStill`). Khung đó nhạt hơn chừng này lần khung đậm nhất (tờ loé tắt giữa chừng) thì ghi `yen` = khung đậm nhất. */
+export const YEN_MIN = 0.5;
+
 /** Bảng cắt khoảng trống của một tờ (`cat-khung.mjs`, #3112). */
 export type HuCatGhi = { w: number; h: number; o: number[][] };
 
@@ -209,6 +213,14 @@ export function manifestHu(sheets: readonly HuTo[], nguonDir: string = NGUON) {
     const dep = Math.floor((100 * (rong / 2 + QUANG_LO)) / (nua * tiLe)) / 100;
     return dep < 1 ? Math.max(DEP_MIN, dep) : undefined;
   };
+  /** Chỉ tờ phát một lần: đạn, vùng, bẫy chọn khung đứng yên trong từng pha. */
+  const yenCua = (s: HuTo): number | undefined => {
+    if (s.pha) return undefined;
+    const png = fs.readFileSync(path.join(nguonDir, s.ma, `${s.phuongAn}.png`));
+    const dam = damKhung(png, s.w, s.h, s.frames) as number[];
+    const nhat = Math.max(...dam);
+    return dam[huStill(s.frames)]! < nhat * YEN_MIN ? dam.indexOf(nhat) : undefined;
+  };
   return {
     version: 1,
     sheets: Object.fromEntries(
@@ -216,6 +228,7 @@ export function manifestHu(sheets: readonly HuTo[], nguonDir: string = NGUON) {
         const cat = catCua(s);
         const tam = tamCua(s);
         const dep = depCua(s, tam);
+        const yen = yenCua(s);
         return [
           s.skillId,
           {
@@ -230,6 +243,7 @@ export function manifestHu(sheets: readonly HuTo[], nguonDir: string = NGUON) {
             ...(s.dung ? { dung: true } : {}),
             ...(tam ? { tam } : {}),
             ...(dep ? { dep } : {}),
+            ...(yen ? { yen } : {}),
             ...(cat ? { cat } : {}),
           },
         ];
