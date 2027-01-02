@@ -10,6 +10,7 @@ import {
   AVATAR_PAGE_LINES,
   AVATAR_TIER_BUDGET,
   AvatarSystem,
+  CAST_WARM_MS,
   type AvatarPlayerView,
 } from "./avatar-system";
 import { readPerfExtras } from "../perf-overlay";
@@ -759,6 +760,35 @@ describe("gói v2 cạnh gói bản 1 (#2987)", () => {
     const tep = urls.map((u) => u.slice(u.lastIndexOf("/") + 1));
     expect(tep).toContain("outfit-dao_bao-nam-chieu.png");
     expect(tep).toContain("outfit-dao_bao-nam.png");
+  });
+
+  it("tờ chiêu của CHÍNH MÌNH nạp trước khi niệm lần đầu, sau khi hình đã lên và giữ một động tác đủ `CAST_WARM_MS`; người khác thì không (#4032)", async () => {
+    for (const [prio, co] of [
+      [0, true],
+      [-50, false],
+    ] as const) {
+      const { sys, urls } = makeV2();
+      await flush();
+      const chieu = () => urls.filter((u) => u.endsWith("-chieu.png"));
+      const k = sys.lookKeyFor(eligible());
+      const u: AvatarUser = {};
+      let buoc = "";
+      const khung = async (now: number) => {
+        buoc = sys.frame(u, k, "idle", "down", buoc === "use", now, prio).step;
+        sys.tick(now);
+        await flush();
+      };
+      for (let t = 0; t <= 800; t += 100) await khung(t);
+      expect(buoc).toBe("use");
+      expect(chieu(), "chưa đủ hạn").toEqual([]);
+      for (let t = 900; t <= 900 + CAST_WARM_MS; t += 100) await khung(t);
+      expect(chieu().some((f) => f.includes("outfit-dao_bao-nam-chieu"))).toBe(co);
+      const n = urls.length;
+      const hang = sys.controller.stats().composed;
+      for (let t = 3000; t <= 5000; t += 100) await khung(t);
+      expect(urls.length, "một lần mỗi ngoại hình").toBe(n);
+      expect(sys.controller.stats().composed, "chỉ nạp tờ, không ghép hàng").toBe(hang);
+    }
   });
 
   it("tờ v2 tải lỗi: người đó vẽ bằng bản 1 chứ không mất hình; tờ về được thì quay lại v2 (#3569)", async () => {

@@ -2,6 +2,7 @@
 // Chunk nạp lười (`WorldScene.askNewSkill`): phần lúc nào cũng chạy chỉ là `SkillTracker.takeUnslotted`.
 // `<dialog>` của trình duyệt lo sẵn lớp trên cùng, giữ focus trong hộp và phím Esc.
 import "./gan-o.css";
+import { trackNativeDialog } from "./a11y";
 
 /** Cú chạm đọc sách có thể kèm một cú chạm nữa rơi đúng hộp vừa hiện: bỏ qua mọi cú bấm trong khoảng này. */
 const GUARD_MS = 400;
@@ -69,4 +70,5 @@ export function askSlot(
   });
   document.body.append(box);
   box.showModal();
+  trackNativeDialog(box); // `ui.isKeyboardCaptured()` hỏi bộ theo dõi này, không quét DOM mỗi khung (#4027)
 }
