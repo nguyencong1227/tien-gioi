@@ -1,4 +1,4 @@
-// Hình chiêu HU TRONG GAME (HU-01..128), hạ tầng (#2869 L1): `npm run hu:dong-goi -w server` sao BYTE-GIỐNG tờ đã duyệt (`docs/art/tu-lam/HU-xx/T.png`) sang `client/public/assets/fx-hu/<idChiêu>.png`
+// Hình chiêu HU TRONG GAME (HU-01..134), hạ tầng (#2869 L1): `npm run hu:dong-goi -w server` sao BYTE-GIỐNG tờ đã duyệt (`docs/art/tu-lam/HU-xx/T.png`) sang `client/public/assets/fx-hu/<idChiêu>.png`
 // + `manifest.json`. Test này canh: từng byte khớp bản đã duyệt, manifest khớp công cụ, ánh xạ theo TÊN khớp `LEARNABLE_SKILLS` (hệ + hình cùng khớp), cỡ ảnh = cỡ khung x số khung,
 // mọi chiêu có tờ, CREDITS liệt kê đủ; và bộ lập kế hoạch từ chối từng kiểu ánh xạ sai (tên không có / trùng, hệ hoặc hình lệch, hai tờ một chiêu, chú thích hỏng).
 import fs from "node:fs";
@@ -48,7 +48,7 @@ const kichCo = (f: string) => {
 
 describe("hình chiêu HU vào game: chỉ tờ ĐÃ TICK", () => {
   it("`docNguon` bỏ thẻ HU sau `HU_DA_DUYET_DEN` (còn chờ người dùng tick) (không mã nào còn rút lại từ mục 115.4), giữ đủ các thẻ còn lại", () => {
-    expect(HU_DA_DUYET_DEN).toBe(128);
+    expect(HU_DA_DUYET_DEN).toBe(134);
     expect([...HU_RUT_LAI]).toEqual([]);
     const that = JSON.parse(fs.readFileSync(path.join(NGUON, "manifest.json"), "utf8")) as {
       ma: Record<string, unknown>;
@@ -59,7 +59,7 @@ describe("hình chiêu HU vào game: chỉ tờ ĐÃ TICK", () => {
       // thẻ "chưa tick": bản sao của thẻ cuối nhưng mã vượt `HU_DA_DUYET_DEN` (không bị kiểm cỡ vì bị lọc trước)
       const gia = {
         [cuoi]: that.ma[cuoi],
-        "HU-129": that.ma[cuoi],
+        "HU-135": that.ma[cuoi],
         "HU-200": that.ma[cuoi],
       };
       fs.writeFileSync(path.join(dir, "manifest.json"), JSON.stringify({ phien_ban: 1, ma: gia }));

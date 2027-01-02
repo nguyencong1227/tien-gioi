@@ -10,14 +10,15 @@
  *  - Tỉ lệ: VÙNG theo BÁN KÍNH THẬT máy chủ gửi (`r` = `range`) so với nửa cạnh nhỏ của khung (như hình `ground` của L2a), kẹp `HU_PERSIST_SCALE_MIN..MAX` (`liet_diem_tran` vẽ 96 px cho bán kính 100 nên cho phóng tới
  *    2,2); BẪY cũng theo `r` nhưng kẹp hẹp (`HU_TRAP_SCALE_*`: cảnh nổ là hình người / lồng cỡ cố định, tờ vẽ gần đúng tầm); TƯỢNG cỡ CỐ ĐỊNH 1 (`r` của tượng là tầm đánh 220 px, không phải cỡ cột phiên).
  *    Bậc Thấp nạp nửa độ phân giải nên phóng thêm gấp đôi để cỡ trên màn không đổi.
+ *  - HÀO QUANG (`aura`, #3848): khung như vùng; `neo` = CHÂN người dùng, vòng bụi của tờ vẽ cho bán kính `HU_AURA_TAM`; bám người dùng (`PersistLayer` dời sprite qua `huMove`), vẽ ngay trên thân người đó.
  * Chỗ đặt: tâm / chân đúng (x, y) của tin (không nâng lên như hình tức thời: vật nằm dưới chân).
  */
 import { HU_FRAME_MS, HU_LOW_LINEAR } from "./hu-fx";
 import type { HuSheetInfo } from "./hu-store";
 import { persistAlpha, persistLifeEnd, PERSIST_FADE_IN_MS, type PersistEnd } from "./persist-fx";
 
-/** Loại vật bền đã có hình HU (hào quang `aura` chưa có tờ). */
-export const HU_PERSIST_KINDS: ReadonlySet<string> = new Set(["zone", "trap", "totem"]);
+/** Loại vật bền đã có hình HU. */
+export const HU_PERSIST_KINDS: ReadonlySet<string> = new Set(["zone", "trap", "totem", "aura"]);
 export const isHuPersist = (kind: unknown): boolean =>
   typeof kind === "string" && HU_PERSIST_KINDS.has(kind);
 
@@ -30,6 +31,12 @@ export const HU_TRAP_SCALE_MAX = 1.4;
 export const HU_TOTEM_SCALE = 1;
 /** Tượng đứng như một thực thể: vẽ theo hàng y của chân (+ chừng này), như `PERSIST_TOTEM_DEPTH_OFFSET` ở persist-layer (test canh). */
 export const HU_TOTEM_DEPTH_OFFSET = 1;
+/** Hào quang: bán kính mà tờ được vẽ cho (vòng bụi quanh chân của HU-134), và khung kẹp tỉ lệ (hình ôm thân người nên không phóng thu mạnh). */
+export const HU_AURA_TAM = 50;
+export const HU_AURA_SCALE_MIN = 0.7;
+export const HU_AURA_SCALE_MAX = 1.4;
+/** Vật đứng ngang hàng thực thể (vẽ theo y của chân), khác vùng / bẫy nằm trên mặt đất. */
+export const huPersistStands = (kind: string): boolean => kind === "totem" || kind === "aura";
 
 export interface HuPersistInput {
   info: HuSheetInfo;
@@ -73,7 +80,9 @@ export function planHuPersist(input: HuPersistInput): HuPersistPlan | undefined 
       ? HU_TOTEM_SCALE
       : kind === "trap"
         ? Math.min(HU_TRAP_SCALE_MAX, Math.max(HU_TRAP_SCALE_MIN, raw))
-        : Math.min(HU_PERSIST_SCALE_MAX, Math.max(HU_PERSIST_SCALE_MIN, raw));
+        : kind === "aura"
+          ? Math.min(HU_AURA_SCALE_MAX, Math.max(HU_AURA_SCALE_MIN, r / HU_AURA_TAM))
+          : Math.min(HU_PERSIST_SCALE_MAX, Math.max(HU_PERSIST_SCALE_MIN, raw));
   const lap = info.pha?.lap ?? defaultLap(kind, info.frames);
   return {
     kind,
