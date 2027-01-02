@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parseAnchors } from "./anchors";
 import { rampOf } from "./dye";
+import { FLY_LIFT_PX } from "../../flight-client";
 import { FlySwords, MAX_COLORS, swordSpot, SWORD_RETRY_MS, type SwordTable } from "./fly-sword";
 import { AVATAR_V2_PAD } from "./avatar-system";
 
@@ -148,5 +149,16 @@ describe("lớp vẽ phi kiếm", () => {
     expect([lan, e.flySword]).toEqual([1, undefined]);
     s.sync(e, "ngu_bay", "down", 0, 0, 0, mau(1), SWORD_RETRY_MS);
     expect(lan).toBe(2);
+  });
+});
+
+describe("giảm chuyển động", () => {
+  it("khung đầu của hai thế bay: kiếm và thân cùng cao đúng FLY_LIFT_PX (thân nhấc cố định, kiếm đứng ở khung đầu)", () => {
+    const body = json("avatar-v2/40x52/anchors.json").khung_hinh;
+    for (const st of ["ngu_bay", "ngu_lo_lung"])
+      for (const h of T.huong) {
+        expect(T.khung[st]![h]![0]![2], `${st} ${h}: kiếm`).toBe(-FLY_LIFT_PX);
+        expect(body[h][st][0].doi[2], `${st} ${h}: thân`).toBe(FLY_LIFT_PX);
+      }
   });
 });
