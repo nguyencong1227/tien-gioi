@@ -918,7 +918,12 @@ body.reduced-motion .st-badge.urgent {
   line-height: 1;
   letter-spacing: -1px;
   color: var(--rar, currentColor);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  /* hình món có `filter` nên thành lớp riêng (#3919): dấu phải đứng trên hình, viền tối dày để đọc được trên lá bùa giấy vàng */
+  z-index: 1;
+  text-shadow:
+    0 0 1px #000,
+    0 0 2px #000,
+    0 1px 2px #000;
   pointer-events: none;
 }
 @supports (content: "a" / "") {
@@ -929,6 +934,7 @@ body.reduced-motion .st-badge.urgent {
 }
 .equip-slot-card {
   position: relative;
+  isolation: isolate;
 }
 .hud-chip b {
   font-weight: 700;
@@ -2216,8 +2222,8 @@ html[data-form="phone"][data-orient="landscape"] #map-modal.sheet:not(.sheet-car
   border-style: dashed;
 }
 .qslot .qicon {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.15);
   background-size: contain;
@@ -3131,6 +3137,7 @@ html[data-input="touch"] #skill-slots .sk.slot .keycap {
 }
 .inv-slot {
   position: relative;
+  isolation: isolate; /* dấu độ hiếm (z-index 1) chỉ nổi TRONG ô, không lọt lên nút Đóng */
   aspect-ratio: 1;
   min-height: 48px;
   border-radius: 7px;
@@ -3196,8 +3203,9 @@ html[data-input="touch"] #skill-slots .sk.slot .keycap {
   background: rgba(201, 162, 74, 0.22);
 }
 .inv-slot .slot-icon {
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
+  margin: -6px 0 -1px; /* lề trong suốt của hình: tên món bên dưới giữ chỗ cũ */
   border-radius: 50%;
   background-size: contain;
   background-position: center;
@@ -3220,8 +3228,9 @@ html[data-form="phone"][data-orient="portrait"] .inv-slot .slot-name {
   display: none;
 }
 html[data-form="phone"][data-orient="portrait"] .inv-slot .slot-icon {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
+  margin: 0;
 }
 .inv-slot .slot-qty {
   position: absolute;
@@ -3528,8 +3537,8 @@ body.low-fx #btn-talk {
   letter-spacing: 0.04em;
 }
 .equip-slot-card .slot-icon {
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background-size: contain;
   background-position: center;
@@ -3666,6 +3675,7 @@ body.low-fx #btn-talk {
   gap: 6px;
 }
 .char-bag-item {
+  flex-shrink: 0; /* danh sách cuộn: hàng bị ép về 48 px thì chữ hàng này đè hàng kia */
   min-height: 48px;
   padding: 7px 10px;
   border-radius: 6px;
@@ -3688,8 +3698,8 @@ body.low-fx #btn-talk {
   min-width: 0;
 }
 .char-bag-left .slot-icon {
-  width: 26px;
-  height: 26px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
   border-radius: 50%;
   background-size: contain;
@@ -3772,8 +3782,8 @@ body.low-fx #btn-talk {
   min-width: 0;
 }
 .forge-item-info .slot-icon {
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   flex-shrink: 0;
   background-size: contain;
@@ -10721,4 +10731,26 @@ html[data-input="touch"][data-orient="portrait"] .ky-ngo-box {
 }
 #ui .mo-vi-che:not(:focus-within) {
   opacity: 0.35 !important;
+}
+
+/* HÌNH MÓN ĐỒ (#3919; lớp do `applyItemVisual` của ui.ts gắn). Hình gốc 24 x 24 nên ô để hình là 24 hoặc 36 px (36 = đúng 3 lần ở màn 2x). Không bo tròn (cắt mũi kiếm, góc bùa), không bóng
+   trong, không nền riêng: hình nằm thẳng trên nền tối của ô. Quầng giấy mảnh ôm theo dáng để món tối màu không chìm. Lớp viết hai lần để thắng `.inv-slot .slot-icon` và các ô khác. */
+.hinh-mon.hinh-mon {
+  border-radius: 0;
+  background-color: transparent;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  box-shadow: none;
+  filter: drop-shadow(0 0 1px rgba(255, 243, 214, 0.6));
+}
+.gain-item i.hinh-mon {
+  width: 24px;
+  height: 24px;
+  margin: -3px 0;
+}
+@media (min-resolution: 2dppx) {
+  .hinh-mon {
+    image-rendering: pixelated;
+  }
 }

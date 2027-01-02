@@ -10,6 +10,7 @@
 
 ### Người chơi
 
+- **Hình món đồ rõ hơn trong túi (I, #3919):** bỏ viên bi cùng màu nằm sau hình, hình to hơn và không còn bị cắt mũi kiếm, góc bùa. Áp dụng ở túi đồ, trang bị, lò rèn, cửa hàng, ô đan dược và thông báo nhận đồ. Danh sách "Trang bị trong túi" trên điện thoại không còn chồng chữ.
 - **Ba chiêu màu nhạt dễ thấy hơn trên nền tuyết (I, #3919):** Lạc Tuyết Phân Phi, Thu Thủy Kiếm Ảnh và Mạn Đà Hoa Vũ có viền tối khi dùng ở Hàn Vân, Hàn Mai Lư và Thiên Môn Hạ.
 - **Sáu loài quái dễ lẫn vào nền nay có viền tối quanh thân (I, #3919):** Thạch Quy, Linh Viên, Thủy Thi, Miếu Xà, Hổ Ấu và Hào Quang Linh. Cài đặt đồ hoạ Thấp thì không có viền.
 - **Quái đang bị nhắm không còn khuất sau cây, mái nhà (I, #3919):** trước đây quái thường đứng sau bụi cây hoặc nhà chỉ còn thấy vòng đỏ và tên; nay con đang nhắm hiện rõ phía trên, nhả nhắm thì về chỗ cũ. Nhân vật đứng trước nó vẫn được vẽ phía trên.
