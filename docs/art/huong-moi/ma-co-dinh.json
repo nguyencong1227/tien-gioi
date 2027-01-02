@@ -25,6 +25,9 @@
     "vp:manh_bia_mo": "GIỮ CHỖ, không phải mã bỏ: vật phẩm nhiệm vụ Hàn Giao Lĩnh (#3538) chờ `items.ts` có id; nối xong thì gỡ dòng này",
     "vp:ngoc_lam_le": "GIỮ CHỖ, không phải mã bỏ: vật phẩm nhiệm vụ Hàn Giao Lĩnh (#3538) chờ `items.ts` có id; nối xong thì gỡ dòng này",
     "vp:vay_giao_non": "GIỮ CHỖ, không phải mã bỏ: vật phẩm nhiệm vụ Hàn Giao Lĩnh (#3538) chờ `items.ts` có id; nối xong thì gỡ dòng này",
+    "n:sa_o_lai_buon": "GIỮ CHỖ, không phải mã bỏ: NPC Sa Ổ Trạm ở Mê Hạt Hoang (#3871) chờ người dùng duyệt và chờ `shared/` có NPC (id tạm, đổi theo id E chốt ở #3871); nối xong thì gỡ dòng này",
+    "n:sa_o_giu_gieng": "GIỮ CHỖ, không phải mã bỏ: NPC Sa Ổ Trạm ở Mê Hạt Hoang (#3871) chờ người dùng duyệt và chờ `shared/` có NPC (id tạm, đổi theo id E chốt ở #3871); nối xong thì gỡ dòng này",
+    "n:sa_o_dao_mo": "GIỮ CHỖ, không phải mã bỏ: NPC Sa Ổ Trạm ở Mê Hạt Hoang (#3871) chờ người dùng duyệt và chờ `shared/` có NPC (id tạm, đổi theo id E chốt ở #3871); nối xong thì gỡ dòng này",
     "n:dong_phu_quan_su": "GIỮ CHỖ, không phải mã bỏ: NPC dẫn vào Động phủ (#3496, mục 121 B3) chờ `shared/` có tính năng; nối xong thì gỡ dòng này",
     "t:song_vi_cot_hat": "GIỮ CHỖ, không phải mã bỏ: trùm bản đồ mới Mê Hạt Hoang (mục 134) chờ người dùng duyệt và chờ `shared/` có dữ liệu; nối xong thì gỡ dòng này",
     "t:luu_sa_nghi_su": "GIỮ CHỖ, không phải mã bỏ: trùm bản đồ mới Mê Hạt Hoang (mục 134) chờ người dùng duyệt và chờ `shared/` có dữ liệu; nối xong thì gỡ dòng này",
@@ -689,6 +692,9 @@
     "han_giao_giao_nhan_tu_do": 73,
     "hue_nghiem": 74,
     "to_kiem_thanh": 75,
-    "yen_bac_quy": 76
+    "yen_bac_quy": 76,
+    "sa_o_lai_buon": 77,
+    "sa_o_giu_gieng": 78,
+    "sa_o_dao_mo": 79
   }
 }

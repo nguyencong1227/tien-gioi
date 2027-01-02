@@ -11,6 +11,7 @@
 ### Người chơi
 
 - **Hình nền Mê Hạt Hoang (J, N, #3746; bản đồ CHƯA mở cổng nên người chơi chưa vào được):** bộ ô đất cát son, cây cỏ và đá riêng của vùng, bảng màu, nắng gắt và cát bay thưa.
+- **Bản vẽ ba người ở Sa Ổ Trạm, Mê Hạt Hoang (N, #3871; chờ duyệt, CHƯA vào game):** lái buôn sa mạc lắc chuông lạc đà, cô gái giữ giếng rót nước cho cát nảy mầm, kẻ đào mộ xúc cát tìm cổ vật; thẻ NPC-77..79.
 - **Đồ cảnh Mê Hạt Hoang (J, N, #3746; bản đồ CHƯA mở cổng nên người chơi chưa vào được):** bốn lều buôn và giếng ở Sa Ổ Trạm, thành vùi cát, rừng trụ và vòm đá, ổ Hạt tím có vũng độc, xương lạc đà và xe hỏng dọc đường buôn, gò tổ ong; ô chặn khớp đúng chân hình.
 - **Ốc đảo Mê Hạt Hoang (J, #3746; bản đồ CHƯA mở cổng):** xương rồng và gai khô không mọc sát mép nước nữa, chỗ đó chỉ còn chà là và liễu hồng. Bộ rải cảnh quan có thêm giá trị `xa_nuoc` cho cột Mọc ở; các bản đồ khác không đổi.
 - **Bản vẽ riêng cho ba sứ giả tông môn (N, #3853; chờ duyệt, CHƯA vào game):** Huệ Nghiêm, Tô Kiếm Thanh, Yến Bắc Quy thôi dùng chung hình với người khác; mỗi người đứng thở và một động tác riêng (dộng thiền trượng, rạch mây, phẩy quạt thả hạc lửa); thẻ NPC-74..76.
