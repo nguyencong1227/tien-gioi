@@ -92,4 +92,13 @@ describe("chỗ đặt trụ dịch chuyển trên mọi bản đồ (#3910)", (
         });
     }
   });
+
+  it("phép đo có răng: bốn chỗ đặt cũ đều bị cổng che ít nhất 40 % thân trụ", () => {
+    const cu = [["lac_ha", 1520, 1840], ["am_suong", 1968, 3280], ["han_giao_linh", 4368, 4912], ["han_giao_linh", 784, 1520]] as const; // prettier-ignore
+    const anh = doc("dich-chuyen/tru-mo.png");
+    for (const [id, x, y] of cu) {
+      const d = JSON.parse(fs.readFileSync(path.join(GOC, `khu-dan-cu/${id}.json`), "utf8")) as KhuDanCuData; // prettier-ignore
+      expect(khuat(anh, "tru-mo", d, doc(`khu-dan-cu/${id}.png`), x, y), `${id} ${x},${y}`).toBeGreaterThan(0.4); // prettier-ignore
+    }
+  });
 });
