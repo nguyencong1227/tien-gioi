@@ -23,13 +23,13 @@ const KHE = 6;
 /** Đáy khung chat thu gọn ở `hud-cung.css`: màn dọc nằm dưới bản đồ nhỏ, màn ngang nằm ở hàng trên cùng. */
 const DAY_CHAT_DOC = 194;
 const DAY_CHAT_NGANG = 52;
-/** Màn ngang: mép trái nút Cổng cách mép phải màn (tâm 14 + 42 + 310, bán kính 26). */
-const MEP_CONG = 392;
+/** Màn ngang: mép trái nút Cổng cách mép phải màn: lề 14, rồi 42 + 310 + bán kính 26 nhân hệ số cỡ nút. */
+const MEP_CONG = 378;
 
 /**
  * `hud`: bảng chỉ số; `bang`: bảng thấp nhất của cột trái; `dpad`: null khi dùng cần nổi. Người chơi đứng giữa màn, tên ở trên đầu (cùng khung 120 px / 65 px với
  * `check-hud-cung.mjs`). Màn dọc: dưới cột trái, dừng trên đầu người. Màn ngang: bên trái người; có D-pad thì góc đó đã kín nên sang phải bảng chỉ số.
- * Lúc nào cũng hiện ít nhất một dòng, kể cả khi bảng mở dài (dòng đó nằm đè lên đuôi bảng).
+ * `co`: hệ số khoảng cách giữa các nút (cỡ Lớn > 1). Lúc nào cũng hiện ít nhất một dòng, kể cả khi bảng mở dài (dòng đó nằm đè lên đuôi bảng).
  */
 export function choNhanDo(
   vw: number,
@@ -37,6 +37,7 @@ export function choNhanDo(
   hud: Hop,
   bang: Hop,
   dpad: Hop | null,
+  co = 1,
 ): ChoNhanDo {
   const trenDau = vh / 2 - 65;
   let left = bang.left;
@@ -52,7 +53,7 @@ export function choNhanDo(
     rong = vw - left - 100;
   } else {
     tran = vh - 14;
-    rong = Math.min(vw / 2 - 60, vw - MEP_CONG) - KHE - left;
+    rong = Math.min(vw / 2 - 60, vw - 14 - MEP_CONG * co) - KHE - left;
   }
   rong = Math.min(260, rong);
   top = Math.max(0, Math.min(top, tran - (CAO_DONG - 4)));
@@ -97,12 +98,15 @@ export function datChoNhanDo(doc: Document, feed: HTMLElement): void {
     const cuoi = bang.reduce((a, b) =>
       b.left > a.left + 20 || (b.left > a.left - 20 && b.bottom > a.bottom) ? b : a,
     );
+    const chem = hopNeuThay(doc.getElementById("sk-slash"), 0);
     const c = choNhanDo(
       root.clientWidth,
       root.clientHeight,
       hud,
       cuoi,
       hopNeuThay(doc.getElementById("dpad"), lat),
+      // nút Chém cỡ Vừa rộng 84; cỡ Nhỏ giữ nguyên khoảng cách
+      chem ? Math.max(1, (chem.right - chem.left) / 84) : 1,
     );
     s[lat ? "right" : "left"] = `${c.left}px`;
     s.top = `${c.top}px`;

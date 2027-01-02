@@ -3,6 +3,7 @@ import { getDisplay, onDisplayChange } from "./gfx/display";
 import { readPref, writePref } from "./ui-util";
 
 const TAY_KEY = "tg_tay";
+const CO_KEY = "tg_co_nut";
 
 /** Chưa có tham số `?hud=` thì dùng bố cục này. */
 const DEFAULT_ON = true;
@@ -44,4 +45,10 @@ export function setupHudCung(doc: Document, search: string): void {
   box.checked = readPref(TAY_KEY) === "trai";
   box.onchange = () => writePref(TAY_KEY, apply());
   apply();
+  // cỡ nút: hệ số `--k` ở `hud-cung.css`; giá trị lạ thì ô chọn rỗng, quay về Vừa
+  const size = doc.getElementById("set-co-nut") as HTMLSelectElement;
+  const resize = () => (doc.documentElement.dataset.coNut = size.value ||= "vua");
+  size.value = readPref(CO_KEY) ?? "vua";
+  size.onchange = () => writePref(CO_KEY, resize());
+  resize();
 }

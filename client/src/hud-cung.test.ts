@@ -65,6 +65,26 @@ describe("hud-cung.css: các nút không chạm nhau", () => {
   });
 });
 
+describe("cỡ nút Nhỏ / Vừa / Lớn (mục 151.7)", () => {
+  // mọi khối khai hệ số: chọn lọc theo `data-co-nut`, kể cả khối trong @media
+  const khoi = [...css.matchAll(/html\.hud-cung(\[data-co-nut="(\w+)"\])? \{([^{}]*)\}/g)];
+  const so = (co: string, k: string) =>
+    khoi
+      .filter((m) => m[2] === co)
+      .flatMap((m) => [...m[3]!.matchAll(new RegExp(`--${k}: ([\\d.]+);`, "g"))])
+      .map((m) => Number(m[1]));
+  it("Nhỏ chỉ thu cỡ nên khe không hẹp đi; Lớn không màn nào nhỏ hơn Vừa", () => {
+    expect(so("nho", "k")).toEqual([]);
+    expect(so("nho", "z")).toEqual([0.88]);
+    expect(so("lon", "z")).toEqual([]);
+    expect(Math.max(...so("lon", "k"))).toBeGreaterThan(1.1);
+    expect(Math.min(...so("lon", "k"))).toBeGreaterThanOrEqual(1);
+  });
+  it("cỡ nút có sàn 44 px", () => {
+    expect(css).toContain("--w: max(44px, var(--s) * var(--z));");
+  });
+});
+
 describe("cờ ?hud=", () => {
   it("cung bật, cu tắt", () => {
     expect(hudCungWanted("?hud=cung")).toBe(true);
@@ -146,9 +166,10 @@ describe("hình chiêu trong nút vòng cung (#3919)", () => {
       .filter((v) => v !== undefined)
       .at(-1);
   const O = "html.hud-cung #skill-slots .sk.slot";
-  it("hình 36 px, khung và svg cùng cỡ; chấm tầng nằm ngoài dòng chảy, sát đáy", () => {
+  const CO = "calc(36px * var(--z))"; // theo cỡ nút, cỡ Vừa là 36
+  it("hình 36 px nhân cỡ nút, khung và svg cùng cỡ; chấm tầng nằm ngoài dòng chảy, sát đáy", () => {
     for (const s of [`${O} .ico`, `${O} .ico svg`])
-      expect([khai(s, "width"), khai(s, "height")], s).toEqual(["36px", "36px"]);
+      expect([khai(s, "width"), khai(s, "height")], s).toEqual([CO, CO]);
     expect(khai(`${O} .pips`, "position")).toBe("absolute");
   });
   it("chấm tầng không đè hình: nút 56, viền 2, hình canh giữa rồi nhấc lên theo margin-top", () => {

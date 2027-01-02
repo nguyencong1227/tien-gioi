@@ -58,9 +58,16 @@ describe("chỗ của thông báo nhận đồ ở bố cục vòng cung (#3919)
     expect(n.top + 26).toBeLessThanOrEqual(320 - 14);
   });
 
+  it("màn ngang, cần nổi, cỡ nút Lớn: dòng hẹp lại theo nút Cổng dịch vào trong", () => {
+    const vua = choNhanDo(640, 360, HUD, NHIEM_VU, null);
+    const lon = choNhanDo(640, 360, HUD, NHIEM_VU, null, 1.15);
+    expect(vua.left + vua.rong + 6).toBe(640 - 392);
+    expect(lon.left + lon.rong + 6).toBeCloseTo(640 - 14 - 378 * 1.15);
+  });
+
   it("số đo nút Cổng trong hud-cung.css còn đúng với hằng MEP_CONG", () => {
     expect(css).toMatch(/\[data-orient="landscape"\] #btn-portal \{\s*--dx: 310px;/);
-    expect(css).toMatch(/--cx: calc\(max\(14px, [^;]*\+ 42px\)/);
+    expect(css).toMatch(/--cx: calc\(max\(14px, [^;]*\+ 42px \* var\(--k\)\)/);
   });
 
   /** `feed` giả: mỗi dòng mang bậc hiếm, `remove` gỡ chính nó. */
