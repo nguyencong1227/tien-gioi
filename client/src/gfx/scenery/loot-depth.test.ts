@@ -40,11 +40,11 @@ describe("LootDepth: đồ rơi sau vật cảnh (#2777)", () => {
     expect(new LootDepth([...a].reverse()).at(100, 200)).toBe(250.5);
   });
   it("nhãn NPC (#3363): mái, quầy hàng đứng trước chạm vào chữ thì nhãn nổi lên trên; vật sau lưng, vật chỉ chạm thân dưới hay ở ngoài bề rộng chữ thì giữ `y`", () => {
-    const quay = [{ x: 180, baseY: 210, w: 100, h: 50 }]; // hộp: x 130..230, y 160..210; chữ: y 122..178
+    const quay = [{ x: 180, baseY: 210, w: 100, h: 50 }]; // hộp: x 130..230, y 160..210; chữ: y 115..171
     expect(new LootDepth(quay).nhan(100, 200, 40)).toBe(210.5);
     expect(new LootDepth(quay).nhan(100, 200, 30)).toBe(200);
     expect(new LootDepth([{ ...quay[0]!, baseY: 199 }]).nhan(100, 200, 40)).toBe(200);
-    expect(new LootDepth([{ ...quay[0]!, h: 32 }]).nhan(100, 200, 40)).toBe(200);
+    expect(new LootDepth([{ ...quay[0]!, h: 39 }]).nhan(100, 200, 40)).toBe(200);
   });
   it("tên của mình (#3989): khung riêng, theo thân mỗi khung SAU khi quái đã nâng độ sâu, mất cùng thân", () => {
     const s = readFileSync(new URL("../../scenes/WorldScene.ts", import.meta.url), "utf8");
