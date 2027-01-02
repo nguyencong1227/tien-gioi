@@ -30,8 +30,9 @@ const gia = {
 type Gia = { attrs: Record<string, string>; innerHTML: string; textContent: string; style: { cssText: string } }; // prettier-ignore
 /** Ba dải: [tệp, tên theo thứ tự khung, hai cỡ, hàm vẽ]. */
 type Ve = (id: string, co?: number, duyet?: boolean) => Gia;
-const menu = ((id, co, d) => bieuTuongMenu(gia, id as "suc", co as 24, d)) as unknown as Ve;
-const dau = ((id, co, d) => dauNho(gia, id as "moi", co as 12, d)) as unknown as Ve;
+const menu: Ve = (id, co, d) =>
+  bieuTuongMenu(gia, id as "suc", co as 24 | undefined, d) as unknown as Gia;
+const dau: Ve = (id, co, d) => dauNho(gia, id as "moi", co as 12 | undefined, d) as unknown as Gia;
 const DAI: [keyof typeof DA_DUYET, string[], [number, number], Ve][] = [
   ["bieu-tuong", BIEU_TUONG_MENU, [24, 48], menu],
   ["so-lieu", BIEU_TUONG_SO_LIEU, [24, 48], menu],
