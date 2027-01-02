@@ -1,7 +1,7 @@
 /* global console, process, setTimeout, Buffer */
 // Kiểm nút THU GỌN của HUD Bí cảnh trên điện thoại (B, chơi thử người mới 06/12: bảng 218 x 288 px = 19 % màn 390 x 844, 34 % màn 320 x 568 che màn chơi giữa trận).
 // Chrome thật, giả lập CHẠM (390x844 và 320x568, DPR 2) + chạm thật qua CDP (`Input.dispatchTouchEvent`) vào nút; HUD dựng bằng `window.__ui.onDungeonState` (cảnh `?skills=mock`).
-//   Điện thoại: mặc định MỞ (nút >= 40 px, chưa lưu lựa chọn); chạm -> thu gọn (cao <= 55 % bảng mở, còn thanh máu trùm + đồng hồ + số yêu thú, ẩn đồng đội / nút Rời), `aria-expanded`, lưu `tg_dhud_open=0`;
+//   Điện thoại: mặc định THU GỌN (#4001), chạm -> mở (nút >= 40 px); chạm -> thu gọn (cao <= 55 % bảng mở, còn thanh máu trùm + đồng hồ + số yêu thú, ẩn đồng đội / nút Rời), `aria-expanded`, lưu `tg_dhud_open=0`;
 //   tải lại vẫn thu gọn; chạm lại -> mở; đang chờ xác nhận rời thì hộp xác nhận vẫn hiện dù thu gọn.
 //   Máy tính (chuột 1280x720): KHÔNG có nút, và lựa chọn "thu gọn" lưu từ điện thoại không làm bảng mất nội dung.
 //   node client/scripts/check-dhud-thu-gon.mjs [--url <client đang chạy sẵn, tuỳ chọn>] [--shots <thư mục ảnh>]
@@ -198,10 +198,16 @@ try {
     });
     await send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
     await load(true);
+    const first = await probe();
+    check(first.input === "touch", `data-input = touch (${first.input})`);
+    check(
+      Boolean(first.hud) && first.collapsedClass && first.expanded === "false",
+      "mặc định THU GỌN (#4001: bảng mở che trùm)",
+    );
+    check(first.pref === null, `chưa lưu lựa chọn (pref = ${first.pref})`);
+    await tap("dhud-btn-toggle");
     const open = await probe();
-    check(open.input === "touch", `data-input = touch (${open.input})`);
-    check(Boolean(open.hud) && !open.collapsedClass, "mặc định MỞ (chưa chọn thì giữ như cũ)");
-    check(open.pref === null, `chưa lưu lựa chọn (pref = ${open.pref})`);
+    check(!open.collapsedClass && open.pref === "1", "chạm -> mở");
     check(
       Boolean(open.toggle) && open.toggle.w >= 39.5 && open.toggle.h >= 39.5,
       `có nút thu gọn >= 40 px (${open.toggle ? `${Math.round(open.toggle.w)}x${Math.round(open.toggle.h)}` : "không hiện"})`,
@@ -281,6 +287,23 @@ try {
       `bảng THU GỌN: dòng báo nằm TRÊN bảng (${tShut.overlap} điểm mẫu chồng, ${tShut.hidden} bị bảng che)`,
     );
     await shot(`dhud-${w}x${h}-thu.png`);
+
+    // có trùm (#4001): thanh trùm không chồng lên bảng đã thu gọn, máu trùm chỉ hiện một nơi
+    const trum = await evalJs(`(async () => {
+      const sc = window.__scene, $ = (id) => document.getElementById(id);
+      sc.state.monsters.set("trum-thu", { kind: "mang", x: sc.predX + 80, y: sc.predY, hp: 64, maxHp: 100, angle: 0, fx: 0, elite: 0 });
+      for (let i = 0; i < 100 && $("boss-bar").hidden; i++) await new Promise((r) => setTimeout(r, 50));
+      const a = $("boss-bar").getBoundingClientRect(), b = $("dungeon-hud").getBoundingClientRect();
+      const ra = { hien: a.height > 0, chong: a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom, khung: $("dhud-boss-wrap").getBoundingClientRect().height, tren: a.top, day: b.bottom };
+      sc.state.monsters.delete("trum-thu");
+      for (let i = 0; i < 100 && !$("boss-bar").hidden; i++) await new Promise((r) => setTimeout(r, 50));
+      return ra;
+    })()`);
+    check(
+      trum.hien && !trum.chong,
+      `có trùm: thanh trùm (đỉnh ${Math.round(trum.tren)}) không chồng bảng thu gọn (đáy ${Math.round(trum.day)})`,
+    );
+    check(trum.hien && trum.khung === 0, "có trùm: bảng bí cảnh bỏ khung trùm trùng lặp");
 
     // đang chờ xác nhận rời (phím R / bàn phím vật lý): hộp xác nhận vẫn hiện dù thu gọn
     await evalJs(
