@@ -58,4 +58,7 @@ Mảnh dùng chung ở mục 2 được tách ra khi bảng đầu tiên cần t
 
 1. Ngoại trang: mặc thử rồi xác nhận (đề xuất), hay chọn là đổi ngay như nay? Chưa trả lời thì giữ đổi ngay.
 2. Menu ô hình lớn dùng cả trên máy tính, hay chỉ điện thoại? Chưa trả lời thì chỉ điện thoại.
-3. "Dẫn đường": tự đi tới nơi hay chỉ mũi tên (151.8)? Chưa trả lời thì giữ mũi tên.
+
+## 6. "Dẫn đường" (đã chốt, mục 152)
+
+Chạm "Dẫn đường" (bảng Nhiệm vụ, nhãn Nhiệm vụ ở màn chơi): đóng bảng, hiện mũi tên chỉ hướng. Nhân vật KHÔNG tự đi, không tự tìm đường. Mũi tên không bị nút / bảng che, kèm khoảng cách; đích đánh dấu trên bản đồ nhỏ và bản đồ lớn; đích ở bản đồ khác thì chỉ tới cổng phải qua; tới nơi thì tự tắt.
