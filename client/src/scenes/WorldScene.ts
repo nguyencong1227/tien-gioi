@@ -257,6 +257,7 @@ import {
 } from "../gfx/scale";
 import { readHudBoxes } from "../hud-boxes";
 import { dimPanelsOver } from "../hud-mo";
+import { refuseButton } from "../cham-nut";
 import { clearReach, coveredByHud, NAV_REACH } from "../nhan-nhiem-vu";
 import Phaser from "phaser";
 import type { Room } from "colyseus.js";
@@ -4129,8 +4130,17 @@ export class WorldScene extends Phaser.Scene {
   private sword() {
     if (this.isReconnecting || ui.isLimboOpen()) return;
     const me = this.me();
-    if (!me || me.dead || this.time.now < this.nextSword || this.airBlocked()) return;
-    if (me.mp < SKILLS.sword.mp) return ui.toast({ text: "Linh lực không đủ.", tone: "bad" });
+    if (!me || me.dead) return;
+    if (this.time.now < this.nextSword) {
+      // chỉ cảm ứng: giữ phím K thì lặp liên tục
+      if (getDisplay().touch) refuseButton(document.getElementById("sk-sword"), true);
+      return;
+    }
+    if (this.airBlocked()) return;
+    if (me.mp < SKILLS.sword.mp) {
+      refuseButton(document.getElementById("sk-sword"), getDisplay().touch);
+      return ui.toast({ text: "Linh lực không đủ.", tone: "bad" });
+    }
     this.recordCombat();
     this.nextSword = this.time.now + SKILLS.sword.cooldown;
     this.lastAttack = { at: this.time.now, range: SKILLS.sword.range };
@@ -4870,7 +4880,7 @@ export class WorldScene extends Phaser.Scene {
     if (!v.canCast || !v.def) {
       const text = blockedToast(v);
       if (text) ui.toast({ text, tone: v.kind === "noMp" ? "bad" : "info" });
-      this.shakeSlot(slot);
+      refuseButton(document.getElementById(`sk-slot${slot}`), getDisplay().touch);
       return;
     }
     // bàn phím không chuột: tự khoá quái gần nhất như Kiếm khí (vòng đánh dấu hiện ra)
@@ -4879,21 +4889,6 @@ export class WorldScene extends Phaser.Scene {
     this.facing = angle;
     const msg: CastMsg = { slot, angle };
     this.room.send(SKILL_MSG.cast, msg);
-  }
-
-  /** Rung nhẹ ô vừa bấm mà không dùng được (không rung khi người dùng bật giảm chuyển động). */
-  private shakeSlot(slot: SkillSlot) {
-    const el = document.getElementById(`sk-slot${slot}`);
-    if (!el || isReducedMotion() || typeof el.animate !== "function") return;
-    el.animate(
-      [
-        { transform: "translateX(0)" },
-        { transform: "translateX(-3px)" },
-        { transform: "translateX(3px)" },
-        { transform: "translateX(0)" },
-      ],
-      { duration: 160, iterations: 1 },
-    );
   }
 
   private onLimbo(m: LimboMsg) {

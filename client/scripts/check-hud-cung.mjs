@@ -404,6 +404,51 @@ try {
           "giữ nhãn: mở bảng Nhiệm vụ, nhả ra bảng vẫn mở",
         );
         await js("window.__ui.toggleQuestModal(false); 1");
+        // Phản hồi khi chạm (#3884): chạm thật = sáng + rung ngay khi còn giữ, nhả thì tắt; đan đang hồi = số giây + rung hai nhịp, không gửi
+        await js(`(() => {
+          window.__rung = []; Object.defineProperty(navigator, 'vibrate', { configurable: true, value: (p) => { window.__rung.push(p); return true; } });
+          const ui = window.__ui, sc = window.__scene, id = document.getElementById('quick-1').dataset.itemId;
+          window.__gui = []; sc.room.__gui ??= sc.room.send.bind(sc.room); sc.room.send = (t, m) => { window.__gui.push(t); return sc.room.__gui(t, m); };
+          ui.onInv({ slots: [{ itemId: id, qty: 5 }, ...Array(23).fill(null)], cd: { [id]: 30000 } });
+          return 1;
+        })()`);
+        const pressed = async (id) => {
+          const q = JSON.parse(
+            await js(
+              `(() => { const r = document.getElementById('${id}').getBoundingClientRect(); window.__rung.length = window.__gui.length = 0; return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()`,
+            ),
+          );
+          const at = (type, touchPoints) => send("Input.dispatchTouchEvent", { type, touchPoints });
+          const look = `(() => { const e = document.getElementById('${id}'); return e.classList.contains('dang-an') && getComputedStyle(e).filter.includes('1.5'); })()`;
+          await at("touchStart", [{ id: 1, x: q[0], y: q[1] }]);
+          const on = await waitUntilTrue(() => js(look), 5000, 30);
+          await at("touchEnd", []);
+          const off = await waitUntilTrue(() => js(`!(${look})`), 5000, 30);
+          return {
+            on,
+            off,
+            ...JSON.parse(await js("JSON.stringify({ rung: window.__rung, gui: window.__gui })")),
+          };
+        };
+        const med = await pressed("btn-target");
+        check(
+          med.on && med.off && med.rung[0] === 10,
+          `chạm nút: sáng ngay, nhả thì tắt, rung (${JSON.stringify(med)})`,
+        );
+        const cdText = await waitUntilTrue(
+          () => js("/^(30|2\\d)$/.test(document.querySelector('#quick-1 .cdn').textContent)"),
+          5000,
+          50,
+        );
+        const pill = await pressed("quick-1");
+        check(
+          cdText &&
+            pill.on &&
+            pill.rung.length === 2 &&
+            pill.rung[1].length === 3 &&
+            !pill.gui.includes("useItem"),
+          `đan đang hồi: có số giây, rung hai nhịp, không gửi (${JSON.stringify(pill)})`,
+        );
         // đủ tu vi: nút Đột phá lên ngay dưới thanh tu vi; mở menu: hộp nằm trong màn
         const r = JSON.parse(
           await js(`(async () => {
