@@ -1866,6 +1866,15 @@ const tuiDeps: TuiDeps = {
   onLock: (itemId, locked) => callbacks?.onInvLock?.(itemId, locked),
 };
 const tuiMoiRunner = createPanelRunner(menuMoiDaoThe, (m) => m.tuiMoi.init(tuiDeps));
+// Menu kiểu mới (`?menu=moi`, điện thoại): nút ☰ mở tấm ô hình lớn ở chunk `menu-moi-dao-the` (bấm ô = bấm NÚT HUD THẬT); cờ tắt / máy tính thì ☰ mở hàng nút cũ
+const menuMoiSheetRunner = createPanelRunner(menuMoiDaoThe, (m) =>
+  m.menuMoi.init({
+    ...tuiDeps,
+    active: () => questLog.active,
+    ctx: () => getCtx(),
+    skillsBadge: () => panelTabBadges.skills ?? 0,
+  }),
+);
 
 function renderCharModal() {
   const onFail = () =>
@@ -3122,7 +3131,12 @@ export const ui = {
       $("btn-menu").setAttribute("aria-expanded", String(open));
       $("btn-menu").setAttribute("aria-label", open ? "Đóng menu" : "Mở menu");
     };
-    bindTap("btn-menu", () => setMenuOpen(!hudMenu.classList.contains("open")));
+    bindTap("btn-menu", () => {
+      const toggleOld = () => setMenuOpen(!hudMenu.classList.contains("open"));
+      if (!menuMoiOn() || document.documentElement.dataset.form !== "phone") return toggleOld();
+      // tấm mới: chunk chưa nạp được thì về hàng nút cũ (không để ☰ chết)
+      menuMoiSheetRunner.run((m) => m.menuMoi.toggle(), { onFail: toggleOld });
+    });
     $("hud-menu-items").addEventListener("click", () => setMenuOpen(false));
     document.addEventListener("pointerdown", (e) => {
       if (hudMenu.classList.contains("open") && !hudMenu.contains(e.target as Node))
@@ -3966,6 +3980,9 @@ export const ui = {
         return true;
       case "quest-modal":
         this.toggleQuestModal(false);
+        return true;
+      case "menu-moi":
+        menuMoiSheetRunner.run((m) => m.menuMoi.close(), { load: false });
         return true;
       case "skills-modal":
         this.toggleSkillsModal(false);
