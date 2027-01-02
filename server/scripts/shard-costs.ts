@@ -41,6 +41,7 @@ export const SCRIPT_COST_SEC: Readonly<Record<string, number>> = {
   "e2e:doc-duoc": 82, // 18/12 trung vị 4 lượt nightly XANH: 64 -> 82 (81,7 s)
   "e2e:skills-panel": 71, // đo CI trung vị 08/12 (61 -> 96; trung vị CI 95.1 s (3 lượt)); 11/12 trung vị 3 lượt 7 shard: 96 -> 71
   "e2e:thanh-the": 90, // ước (B, 02/01/2027, #3879): 39 s cục bộ x ~2,3 (5 khung, Chrome không GPU); thay bằng trung vị CI của >= 5 lượt only=e2e:thanh-the
+  "e2e:cong-phap-moi": 130, // ước (B, 02/01/2027, #3879): 56 s cục bộ x ~2,3 (5 khung + ca đổi chiêu 3 chạm + ô tìm); thay bằng trung vị CI của >= 5 lượt only=e2e:cong-phap-moi
   "e2e:act-confirm": 64, // 01/01 trung vị 3 lượt 9-shard: 76 -> 64 (63,4 s)
   "e2e:giao-dien": 59,
   "e2e:equip-six": 82, // 01/01 trung vị 3 lượt 9-shard: 97 -> 82 (82,0 s)
