@@ -36,15 +36,16 @@ const SCRIPT = fileURLToPath(new URL("../scripts/giao-dien/gen-ui.mjs", import.m
 const UI = fileURLToPath(new URL("../scripts/giao-dien/ui.mjs", import.meta.url));
 const REPO_TU_LAM = fileURLToPath(new URL("../../docs/art/tu-lam/", import.meta.url));
 
-/** Mã -> [cỡ khung, số khung]. */
-const CASES = [
+/** Mã -> [bề rộng khung, số khung, bề cao nếu không vuông]. */
+const CASES: [ma: string, n: number, so: number, cao?: number][] = [
   ["UI-05", 32, 3],
   ["UI-09", 20, 16],
   ["UI-10", 20, 16],
   ["UI-11", 24, 17],
   ["UI-12", 24, 4],
   ["UI-13", 12, 4],
-] as const;
+  ["UI-14", 24, 24, 32],
+];
 
 let outA: string;
 let outB: string;
@@ -79,18 +80,18 @@ const trangThai = () =>
 describe("giao diện tự làm: khung chung (UI-05 / UI-09)", () => {
   it.each(CASES)(
     "%s: dải khung đúng cỡ, tất định, tệp trong repo khớp bản sinh, manifest đúng hợp đồng",
-    (ma, n, so) => {
+    (ma, n, so, cao = n) => {
       const a = fs.readFileSync(path.join(outA, ma, "T.png"));
       expect(a.equals(fs.readFileSync(path.join(outB, ma, "T.png")))).toBe(true);
       expect(a.equals(fs.readFileSync(path.join(REPO_TU_LAM, ma, "T.png")))).toBe(true);
       const t = decode(a);
-      expect([t.w, t.h]).toEqual([n * so, n]);
+      expect([t.w, t.h]).toEqual([n * so, cao]);
       const e = manifest(outA).ma[ma]!;
       expect(e.phuong_an).toHaveLength(1);
       expect(e.phuong_an[0]).toMatchObject({
         chu: "T",
         anh: `${ma}/T.png`,
-        co_goc: [n, n],
+        co_goc: [n, cao],
         so_khung: so,
       });
       expect(String(e.phuong_an[0]!.chu_thich).length).toBeLessThanOrEqual(200);
@@ -438,5 +439,59 @@ describe("UI-12 ô số liệu và UI-13 dấu nhỏ (#3889 lô 2)", () => {
     };
     expect(TEN.slice(4, 6)).toEqual(["Tốt hơn", "Kém hơn"]);
     expect([rong(0), rong(1)]).toEqual([5, 6]);
+  });
+});
+
+describe("UI-14 cờ hiệu tông môn (#3889 lô 2)", () => {
+  const [W, H, NEN, HINH] = [24, 32, 18, 6];
+  let t: Img;
+  beforeAll(() => {
+    t = decode(fs.readFileSync(path.join(outA, "UI-14", "T.png")));
+  });
+  const diem = (k: number, x: number, y: number) => [...px(t, k * W + x, y)];
+  const dac = (k: number) =>
+    Array.from({ length: W * H }, (_, i) => diem(k, i % W, Math.floor(i / W))[3] === 255);
+  /** Phần chỉ sáng của hình thêu (bỏ bóng mực: khe giữa các cánh sen là bóng, tính vào thì sen thành một khối). */
+  const theu = (h: number) =>
+    dac(NEN + h).map((v, i) => v && diem(NEN + h, i % W, Math.floor(i / W))[0]! > 200);
+  const sang = (c: number[]) => {
+    const [r, g, b] = c.slice(0, 3).map((v) => {
+      const u = v / 255;
+      return u <= 0.03928 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+  };
+
+  it("hình thêu nằm trọn trong vải của MỌI nền, tương phản với vải >= 3:1", () => {
+    for (let h = 0; h < HINH; h++)
+      for (let n = 0; n < NEN; n++) {
+        const vai = dac(n);
+        dac(NEN + h).forEach((v, i) => {
+          if (!v) return;
+          const [x, y] = [i % W, Math.floor(i / W)];
+          expect(vai[i], `hình ${h} lọt ra ngoài nền ${n} ở ${x},${y}`).toBe(true);
+          const c = diem(NEN + h, x, y);
+          if (c[0]! > 200)
+            expect((sang(c) + 0.05) / (sang(diem(n, x, y)) + 0.05), `${h}/${n}`).toBeGreaterThanOrEqual(3); // prettier-ignore
+        });
+      }
+  });
+
+  it("sáu hình thêu khác DÁNG (phần chỉ sáng lệch >= 40 điểm); ba kiểu đuôi cờ của cùng một màu cũng khác dáng", () => {
+    const khac = (a: boolean[], b: boolean[]) => a.filter((v, i) => v !== b[i]).length;
+    for (let a = 0; a < HINH; a++)
+      for (let b = a + 1; b < HINH; b++)
+        expect(khac(theu(a), theu(b)), `${a}/${b}`).toBeGreaterThanOrEqual(40);
+    for (const [a, b] of [[0, 1], [0, 2], [1, 2]]) expect(khac(dac(a!), dac(b!)), `đuôi ${a}/${b}`).toBeGreaterThanOrEqual(20); // prettier-ignore
+  });
+
+  it("sáu màu vải phân biệt được: màu giữa vải của hai màu bất kỳ lệch >= 60", () => {
+    const mau = Array.from({ length: 6 }, (_, i) => diem(i * 3, 11, 5));
+    for (let a = 0; a < 6; a++)
+      for (let b = a + 1; b < 6; b++)
+        expect(
+          Math.hypot(...[0, 1, 2].map((k) => mau[a]![k]! - mau[b]![k]!)),
+          `${a}/${b}`,
+        ).toBeGreaterThanOrEqual(60);
   });
 });
