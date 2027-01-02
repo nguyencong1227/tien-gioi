@@ -138,6 +138,45 @@ describe("lớp vẽ phi kiếm", () => {
     expect(tex.size).toBe(0);
   });
 
+  /** Một khung vẽ: `so` người, mỗi người một màu, mình là người thứ `minh` (sync sau cùng, khi kho đã đầy). */
+  const muoi = async (minh: number, so = 10) => {
+    const c = await dung();
+    const ds = Array.from({ length: so }, (_, i) => ({ i, e: c.nguoi().e }));
+    const khung = (bo: number[] = []) => {
+      for (const { i, e } of ds)
+        if (bo.includes(i)) c.s.hide(e);
+        else c.s.sync(e, "ngu_lo_lung", "down", 0, 0, 0, mau(1000 + i), 0, i === minh);
+      // không lúc nào vượt trần, không hình nào cầm texture đã huỷ
+      expect(c.tex.size).toBeLessThanOrEqual(MAX_COLORS);
+      for (const { i, e } of ds)
+        if (!bo.includes(i)) expect(e.flySword.texture, `người ${i}`).toBe(c.tex.get(e.flySword.texture.key)); // prettier-ignore
+    };
+    const mauCua = (i: number) => `phi-kiem-${mau(1000 + i).main[1]}-${mau(0).sub[1]}`;
+    const dungMau = () => ds.filter(({ i, e }) => e.flySword.texture.key === mauCua(i)).map(({ i }) => i); // prettier-ignore
+    return { ...c, ds, khung, dungMau };
+  };
+
+  it.each([0, 9])("mười người mười màu: kho không quá trần, mình (thứ %i) luôn đúng màu, màu không đổi qua lại", async (minh) => {
+    const { khung, dungMau, ds } = await muoi(minh);
+    khung();
+    expect(dungMau()).toHaveLength(MAX_COLORS);
+    expect(dungMau()).toContain(minh);
+    const truoc = ds.map(({ e }) => e.flySword.texture);
+    for (let k = 0; k < 5; k++) khung();
+    expect(ds.map(({ e }) => e.flySword.texture)).toEqual(truoc);
+  }); // prettier-ignore
+
+  it("có chỗ trống thì người đang mượn lấy lại màu của mình, kể cả khi màu trống còn người khác mượn", async () => {
+    // mười sáu người: mười người mượn sáu màu, nên có màu bị hai người mượn chung
+    const { khung, dungMau } = await muoi(0, 16);
+    khung();
+    const chu = dungMau().filter((i) => i !== 0);
+    expect(chu).toHaveLength(MAX_COLORS - 1);
+    khung(chu); // mọi chủ màu trừ mình đáp xuống
+    khung(chu);
+    expect(dungMau().filter((i) => !chu.includes(i))).toHaveLength(MAX_COLORS);
+  });
+
   it("đáp, màu bị bỏ khỏi kho, rồi bay lại cùng màu cùng khung: hình dùng texture mới, không cầm cái đã huỷ", async () => {
     const { s, tex, nguoi } = await dung();
     const { e } = nguoi();
@@ -145,8 +184,10 @@ describe("lớp vẽ phi kiếm", () => {
     bay(e, 1000);
     const cu = e.flySword.texture;
     s.hide(e);
-    for (let i = 1; i <= MAX_COLORS; i++) bay(nguoi().e, i);
+    const khac = Array.from({ length: MAX_COLORS }, () => nguoi().e);
+    khac.forEach((x, i) => bay(x, i + 1));
     expect(tex.has(cu.key)).toBe(false); // đúng là đã bị bỏ
+    s.hide(khac[0]); // có chỗ trống lại
     bay(e, 1000);
     expect(e.flySword.texture.key).toBe(cu.key);
     expect(e.flySword.texture.manager).not.toBeNull();

@@ -174,6 +174,8 @@ describe("ngự kiếm (mục 138.6)", () => {
       /kind === "takeoff"[^{]*\{\s*e\.flyAnim = newTakeoff\(this\.time\.now\);/,
     );
     expect(scene).toContain('kind === "cancel") e.flyAnim = undefined;');
+    // kiếm của chính mình được giữ đúng màu khi kho màu đầy (#4045)
+    expect(scene).toMatch(/swords\.sync\([\s\S]{0,500}?e\.pid === this\.sid,\s*\);/);
     expect(scene).toMatch(/this\.flySwords\?\.destroy\(\);\s*this\.flySwords = undefined;/);
   });
 

@@ -1,7 +1,13 @@
 // Ngân sách bộ nhớ ngoại hình ở `perf-budget.json` phải khớp cỡ trang và số trang client thật sự dùng.
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_AVATAR_LIMITS } from "./check-perf-budget.mjs";
+import {
+  calculateStaticTextureMemory,
+  DEFAULT_AVATAR_LIMITS,
+  FLY_SWORD_COLORS,
+} from "./check-perf-budget.mjs";
+import { MAX_COLORS } from "../src/gfx/avatar/fly-sword";
 import { AVATAR_STORE_CAP_MB } from "../src/gfx/avatar/layer-store";
 import {
   AVATAR_PAGE_LINES,
@@ -32,6 +38,17 @@ describe("ngân sách bộ nhớ ngoại hình", () => {
   ])("%s: trần kho lớp bằng hằng của client và không vượt trần RAM (#2542)", (_ten, cfg) => {
     expect(cfg.storeCapMb).toBe(AVATAR_STORE_CAP_MB);
     expect(cfg.storeCapMb).toBeLessThan(cfg.decodedMaxMb); // còn chỗ cho tờ đang giải mã dở
+  });
+
+  it("phi kiếm tính đủ trần màu của client, không phải một màu (#4045)", () => {
+    expect(FLY_SWORD_COLORS).toBe(MAX_COLORS);
+    const { items } = calculateStaticTextureMemory(
+      fileURLToPath(new URL("../public/assets", import.meta.url)),
+    );
+    const kiem = items.filter((i) => i.name.includes("phi-kiem.png"));
+    const mot = Math.min(...kiem.map((i) => i.bytes));
+    expect(mot).toBeGreaterThan(500_000);
+    expect(kiem.reduce((n, i) => n + i.bytes, 0)).toBe(mot * MAX_COLORS);
   });
 
   it("A chốt 23/12 (#2528) trần RAM 32 MB, KHÔNG nới: đừng sửa số này để cho gói vừa, hãy giảm trần kho", () => {

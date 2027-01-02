@@ -547,6 +547,19 @@ export function calculateStaticTextureMemory(assetsDir) {
     items.push({ ...largestCard, name: `${largestCard.name} (một thẻ lớn nhất, DOM)` });
   }
 
+  // Phi kiếm: mỗi màu một texture nhuộm từ cùng một tờ, tờ gốc ở trên mới tính một màu
+  const sword = items.find((i) => i.name === path.join("avatar-v2-fx", "40x52", "phi-kiem.png"));
+  if (sword) {
+    const bytes = sword.bytes * (FLY_SWORD_COLORS - 1);
+    totalBytes += bytes;
+    items.push({
+      ...sword,
+      name: `phi-kiem.png (thêm ${FLY_SWORD_COLORS - 1} màu)`,
+      bytes,
+      mb: Number((bytes / (1024 * 1024)).toFixed(3)),
+    });
+  }
+
   // 2. Texture sinh bằng mã lúc chạy (từ gfx/fx và gfx/decor-tileset)
   const codeGenerated = [
     { name: "fx-font (sinh bằng mã)", width: 576, height: 1008 },
@@ -1003,6 +1016,9 @@ export function linhThuBytesByTier(assetsDir) {
   const { low, mid, high, ultra } = LINH_THU_MAX;
   return { low: (tong(low) * 5) / 12, mid: (tong(mid) * 5) / 12, high: tong(high), ultra: tong(ultra) }; // prettier-ignore
 }
+
+/** Số màu phi kiếm nằm cùng lúc trong VRAM (ca xấu nhất): khớp `MAX_COLORS` ở `gfx/avatar/fly-sword.ts` (`scripts/avatar-budget.test.ts` canh). */
+export const FLY_SWORD_COLORS = 6;
 
 /**
  * Mặc định khi `perf-budget.json` không khai `static.avatar`. Cỡ trang là trang của gói v2 (tám hướng, bật mặc định), số trang và trần kho phải khớp `AVATAR_V2_PAGE_COLS` / `AVATAR_V2_PAD` / `AVATAR_PAGE_LINES` /

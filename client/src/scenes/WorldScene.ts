@@ -6532,6 +6532,7 @@ export class WorldScene extends Phaser.Scene {
       s.y - (e.doiY ?? 0) - (e.flyLift ?? 0) + a.foot[1] - 1 - s.originY * a.frame.h,
       pal,
       this.time.now,
+      e.pid === this.sid,
     );
   }
 
