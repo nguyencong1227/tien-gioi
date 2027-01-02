@@ -1,6 +1,5 @@
 // Nguồn hình của các khung xem thử (tạo nhân vật, tủ ngoại trang, tiệm, Thợ Tóc): cùng luật chọn gói như trong game (ngoại hình ĐỦ tờ thì gói bản 2, còn lại bản 1), để dáng đứng / đi xem thử là
 // dáng thật trong game (mục 122, NV-06, NV-07). Khác game một điểm: chờ gói bản 2 tối đa `V2_WAIT_MS` rồi mới tải bản 1, nên bình thường không tải hai bộ và không nháy từ dáng cũ sang dáng mới.
-import type { AvatarState } from "@tien-gioi/shared";
 import type { PreviewAssetSource } from "../../look-preview";
 import { avatar8On } from "./avatar-flag";
 import {
@@ -60,10 +59,10 @@ export class PreviewSource implements PreviewAssetSource {
     return key;
   }
 
-  assets(lookKey: string, state?: AvatarState): LookAssets | null {
+  assets(lookKey: string): LookAssets | null {
     return isV2Key(lookKey)
-      ? (this.v2?.store.assets(stripV2Key(lookKey), state) ?? null)
-      : this.o.v1.assets(lookKey, state);
+      ? (this.v2?.store.assets(stripV2Key(lookKey)) ?? null)
+      : this.o.v1.assets(lookKey);
   }
 
   private pick(id: string, e: Entry): string {

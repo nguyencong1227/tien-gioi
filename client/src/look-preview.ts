@@ -4,7 +4,7 @@
 // Chia hai tầng để test được bằng Node: `LookPreviewCore` (logic, nhận `assets` / `draw` / `now` được TIÊM VÀO, gọi `tick()` mỗi khung) và `LookPreview` (vỏ trình duyệt:
 // canvas + `requestAnimationFrame`). Thiếu gói hình (hoặc lỗi mạng) thì trạng thái là `missing` sau `PREVIEW_MISSING_MS`: giao diện hiện chữ thay hình, các nút chọn vẫn dùng được
 // (client luôn chạy đủ khi thiếu gói, như quy tắc gói tài nguyên).
-import { type AvatarDir, type AvatarState, type Gender, type Look } from "@tien-gioi/shared";
+import { type AvatarDir, type Gender, type Look } from "@tien-gioi/shared";
 import { composeFrame, type RawImage } from "./gfx/avatar/compose";
 import { rowFrameCount } from "./gfx/avatar/row-compose";
 import {
@@ -77,8 +77,7 @@ export function previewSpec(
 /** Phần của kho ảnh mà lõi xem trước dùng (`AvatarLayerStore` khớp cấu trúc này). */
 export interface PreviewAssetSource {
   register(spec: AvatarLookSpec): string;
-  /** `state`: hoạt ảnh sắp ghép, để kho nạp đúng nhóm tờ của nó (thiếu = nhóm gốc: đứng, đi). */
-  assets(lookKey: string, state?: AvatarState): LookAssets | null;
+  assets(lookKey: string): LookAssets | null;
   /** Khoá nên dùng bây giờ (đổi khi tờ áo từng lỗi nay tải lại được); bình thường là chính `lookKey`. */
   latest(lookKey: string): string;
 }

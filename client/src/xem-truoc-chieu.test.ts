@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LEARNABLE_SKILLS, SKILL_BY_ID } from "@tien-gioi/shared";
 import { BODY_FOOT_Y } from "./gfx/body-pack";
 import { parseHuManifest } from "./gfx/fx/hu-store";
-import { CHAN_Y, mountSkillPreview, type MoiTruong } from "./xem-truoc-chieu";
+import { previewSpec } from "./look-preview";
+import { CHAN_Y, mountSkillPreview, ngoaiHinh, type MoiTruong } from "./xem-truoc-chieu";
 import {
   NGHI_SAU_MS,
   TI_LE_KHUNG,
@@ -146,7 +147,7 @@ function gia(id: string) {
       cvs.push(c);
       return c as never;
     },
-    source: () => ({ register: () => "k", latest: (k) => k, assets: () => null }),
+    kho: async () => ({ register: () => "k", latest: (k) => k, assets: () => null }),
     now: () => gio,
     raf: (f) => hang.push(f),
     caf,
@@ -251,7 +252,11 @@ describe("mountSkillPreview", () => {
     expect(h.host.dataset.xemTruoc).toBe("missing");
   });
 
-  it("đường chân khớp game", () => {
+  it("đường chân và yêu cầu ngoại hình khớp phần còn lại của game", () => {
     expect(CHAN_Y).toBe(BODY_FOOT_Y);
+    for (const robe of [undefined, "", "ao_la", 5])
+      expect(ngoaiHinh({ gender: "nam", look: {} as never, robe, weapon: robe })).toEqual(
+        previewSpec("nam", {} as never, robe, robe),
+      );
   });
 });
