@@ -20,6 +20,7 @@
 - **Hình riêng cho sáu chiêu Băng và Phong chưa có hình (I, mục 150.3, #3848; chờ duyệt, CHƯA vào game):** Hàn Thi Tỏa Mạch, Băng Tiễn Vũ, Hàn Tiêm Phục, Phong Lâm Phục, Cuồng Phong Vũ, Phong Huyền Hào. Mỗi chiêu một hình theo đúng mô tả, thẻ HU-129 đến HU-134 ở trang duyệt.
 - **Hình Dẫn đường (J, #3896, mục 152; thẻ UI-20, chờ duyệt, CHƯA nối vào game):** mũi tên vàng lõi son quanh người kèm biển số khoảng cách, dấu dưới chân đích, ghim trên bản đồ nhỏ và lớn; đích còn phải qua cổng có dáng riêng (mũi tên kép, khung thoi, hình cổng).
 - **Cây không còn đè lên cổng dịch chuyển (J, #3910):** ở Hắc Phong, Âm Sương, Hàn Vân, Triều Khư và U Hồn Điện, cây và đá quanh cổng nay nằm sau cổng nên xoáy luôn lộ trọn; va chạm giữ nguyên.
+- **Trụ dịch chuyển không còn khuất sau cổng (J, #3910):** dời trụ ở Lạc Hà Trấn, Vọng Sương Trạm, Trại Giao tộc và Hẻm Băng Vọng ra chỗ thoáng gần đó. Điểm đã mở vẫn giữ.
 - **Hình nền Mê Hạt Hoang (J, N, #3746; bản đồ CHƯA mở cổng nên người chơi chưa vào được):** bộ ô đất cát son, cây cỏ và đá riêng của vùng, bảng màu, nắng gắt và cát bay thưa.
 - **Bản vẽ ba người ở Sa Ổ Trạm, Mê Hạt Hoang (N, #3871; chờ duyệt, CHƯA vào game):** lái buôn sa mạc lắc chuông lạc đà, cô gái giữ giếng rót nước cho cát nảy mầm, kẻ đào mộ xúc cát tìm cổ vật; thẻ NPC-77..79.
 - **Đồ cảnh Mê Hạt Hoang (J, N, #3746; bản đồ CHƯA mở cổng nên người chơi chưa vào được):** bốn lều buôn và giếng ở Sa Ổ Trạm, thành vùi cát, rừng trụ và vòm đá, ổ Hạt tím có vũng độc, xương lạc đà và xe hỏng dọc đường buôn, gò tổ ong; ô chặn khớp đúng chân hình.
