@@ -50,7 +50,9 @@ Mảnh nào cũng là module lá (không import `ui.ts`), có test riêng.
 2. Đạo thể + Túi (#3880).
 3. Nhiệm vụ (#3881).
 4. Menu (#3882). Xong bốn bảng này thì bật mặc định.
-5. Ngoại trang, Cửa hàng, Rèn, Luyện đan, Tông môn, Xã hội, Nhận hết (#3883).
+5. Ngoại trang, Cửa hàng, Rèn, Luyện đan, Tông môn, Xã hội, Nhận hết (#3883). Thứ tự A chốt 02/01: Cửa hàng -> Ngoại trang -> Rèn / Luyện đan -> Tông môn -> Xã hội -> Nhận hết; Cửa hàng CHỌN rồi bấm Mua, Ngoại trang giữ đổi ngay.
+   - Đã xong: bốn bảng đầu (bật mặc định, bảng cũ đã gỡ); Cửa hàng: "Bán đồ thừa" (tấm xem lại, `panels/ban-do-thua.ts`) và lưới ô + thẻ chi tiết (`panels/shop-forge-modal.ts`, `cua-hang-luoi.css`: `.shop-tile` / `.shop-detail`; chọn ô đổi thẻ, số lượng nhớ theo món, thiếu tiền = ô mờ + chữ "thiếu", điện thoại ngang hai cột; Chrome `check-shop-qty.mjs` ca "[lưới]").
+   - Chưa làm: Ngoại trang, Rèn, Luyện đan, Tông môn, Xã hội, Nhận hết; bản đồ nhỏ của Nhiệm vụ (#3881).
 
 Mảnh dùng chung ở mục 2 được tách ra khi bảng đầu tiên cần tới. Ảnh 360x640, 390x844, 844x390, 1280x720 (`visual=1`), E2E của bảng còn xanh, số đo gói tải: tổng JS đang sát trần 616 KB nên mã mới nạp lười (`lazyUiGzipKb`).
 

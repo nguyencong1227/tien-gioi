@@ -1,0 +1,108 @@
+/*
+ * CỬA HÀNG dạng LƯỚI Ô + thẻ chi tiết (#3883, QUYET_DINH_M3 mục 151.5: "chọn một món thì hiện hình lớn, giá, nút hành động"; A chốt 02/01: Cửa hàng CHỌN rồi bấm Mua).
+ * `panels/shop-forge-modal.ts` dựng `.shop-grid` (các `.shop-tile` là nút, `aria-pressed`) và MỘT `.shop-detail` chứa thẻ `.shop-card` của món đang chọn
+ * (thẻ giữ nguyên lớp / `data-nav` cũ: ô số lượng, nút `.shop-act-btn`). Đích chạm >= 44 px (ô 72x76, nút 44+); ô đang chọn KHÔNG chỉ đổi màu: viền dày + dấu ✓;
+ * thiếu Linh thạch: giá kèm chữ "thiếu" (không dùng riêng màu). Điện thoại dọc: lưới ở trên, thẻ chi tiết DÍNH đáy tấm (việc hay làm nhất nằm nửa dưới, 151.3);
+ * điện thoại ngang: hai cột (lưới trái, thẻ phải, dính đỉnh).
+ */
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 8px;
+  padding: 2px;
+}
+.shop-tile {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 4px;
+  font: inherit;
+  color: #fff6dc;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(201, 162, 74, 0.35);
+  border-radius: 8px;
+  cursor: var(--con-tro-bam, pointer);
+}
+.shop-tile:hover {
+  background: rgba(60, 46, 20, 0.6);
+}
+.shop-tile.chon {
+  border: 3px solid #e0a93b;
+  padding: 4px 2px; /* viền dày hơn 2 px: giữ cỡ ô */
+  background: rgba(90, 64, 18, 0.55);
+}
+.shop-tile.chon::after {
+  content: "✓";
+  position: absolute;
+  top: 1px;
+  right: 3px;
+  font-size: var(--fs-11);
+  font-weight: 700;
+  color: #ffe08a;
+}
+/* `<i>` là inline: không khai `display` thì hình món không có kích thước (bài học #3919) */
+.shop-tile .slot-icon {
+  display: block;
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+.shop-tile-price {
+  font-size: var(--fs-11);
+  color: #ffe08a;
+  white-space: nowrap;
+}
+.shop-tile.dim .shop-tile-price::before {
+  content: "thiếu ";
+  color: #ff9c8a;
+}
+.shop-tile-n {
+  position: absolute;
+  bottom: 2px;
+  right: 4px;
+  font-size: var(--fs-11);
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 0 3px #000;
+}
+.shop-detail {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin-top: 8px;
+  padding-top: 6px;
+  background: #181512; /* nền đặc: ô cuộn qua phía dưới không lộ ra sau thẻ */
+  box-shadow: 0 -10px 0 #181512;
+}
+.shop-detail .shop-card {
+  border: 2px solid #e0a93b;
+}
+.shop-detail .shop-card-left .slot-icon {
+  display: block;
+  width: 56px;
+  height: 56px;
+}
+.shop-detail .shop-item-desc {
+  -webkit-line-clamp: 4;
+}
+html[data-form="phone"][data-orient="landscape"] :is(#shop-buy-list, #shop-sell-list) {
+  flex-direction: row;
+  align-items: flex-start;
+}
+html[data-form="phone"][data-orient="landscape"] .shop-grid {
+  flex: 1 1 0;
+  min-width: 0;
+}
+html[data-form="phone"][data-orient="landscape"] .shop-detail {
+  flex: 0 0 min(60%, 400px); /* cột phải đủ rộng cho ô số lượng trên MỘT hàng (>= 250 px, check-shop-qty) */
+  top: 0;
+  bottom: auto;
+  margin-top: 0;
+  padding-top: 0;
+  box-shadow: none;
+}

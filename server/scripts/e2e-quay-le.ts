@@ -90,6 +90,15 @@ export interface RenderedStallCard {
   plusDisabledAtMax: boolean;
 }
 
+/**
+ * Cửa hàng dạng LƯỚI (#3883): mỗi món một ô `.shop-tile[data-item]`, chỉ MỘT thẻ `.shop-card` (của ô đang chọn) nên muốn thao tác thẻ của món nào thì chọn ô đó trước
+ * (đã chọn thì thôi, không vẽ lại). Chuỗi này chèn vào đầu mỗi đoạn mã chạy trong trang.
+ */
+const PICK_TILE_JS = `const pickTile = (id) => {
+  const t = document.querySelector('#shop-buy-list .shop-tile[data-item="' + id + '"]');
+  if (t && t.getAttribute('aria-pressed') !== 'true') t.click();
+};`;
+
 /** Kiểm thuần danh sách thẻ món lễ đã vẽ trong `#shop-buy-list` khớp với bảng `expectedWares`. */
 export function findStallCardIssues(
   cards: readonly RenderedStallCard[],
@@ -387,7 +396,12 @@ async function main() {
     );
 
     const renderedCards = (await ev(`(() => {
-      return [...document.querySelectorAll('#shop-buy-list .shop-card')].map((card) => {
+      const count = document.querySelectorAll('#shop-buy-list .shop-tile').length;
+      return Array.from({ length: count }, (_, i) => {
+        // chọn ô thứ i: thẻ chi tiết được vẽ lại (DOM mới), nên hỏi lại thẻ SAU khi chọn
+        const tile = document.querySelectorAll('#shop-buy-list .shop-tile')[i];
+        if (tile.getAttribute('aria-pressed') !== 'true') tile.click();
+        const card = document.querySelector('#shop-buy-list .shop-card');
         const input = card.querySelector('input.qty-input');
         const nav = input?.dataset.nav || '';
         const itemId = nav.replace(/^buy:/, '').replace(/:input$/, '');
@@ -427,6 +441,8 @@ async function main() {
 
     // Bấm Tối đa trên thẻ TARGET_WARE rồi bấm nút Mua thật
     await ev(`(() => {
+      ${PICK_TILE_JS}
+      pickTile('${TARGET_WARE.itemId}');
       const inp = document.querySelector('input[data-nav="buy:${TARGET_WARE.itemId}:input"]');
       const card = inp.closest('.shop-card');
       const maxBtn = [...card.querySelectorAll('.qty-row button')].find((b) => b.textContent?.trim() === 'Tối đa');
@@ -459,6 +475,8 @@ async function main() {
     // Xoá toast cũ, đưa số lượng về 1 và bấm Mua thêm -> PHẢI bị từ chối
     await ev(`(() => {
       document.getElementById('toast')?.replaceChildren();
+      ${PICK_TILE_JS}
+      pickTile('${TARGET_WARE.itemId}');
       const inp = document.querySelector('input[data-nav="buy:${TARGET_WARE.itemId}:input"]');
       const card = inp.closest('.shop-card');
       const minusBtn = card.querySelector('button[data-nav$=":minus"]');
@@ -483,6 +501,8 @@ async function main() {
     // Mua 1 món khác (hạn mức độc lập) và thử gửi sell trực tiếp tới NPC chỉ có quầy lễ
     const coinAfterOther = coinAfterTarget - OTHER_WARE.price;
     await ev(`(() => {
+      ${PICK_TILE_JS}
+      pickTile('${OTHER_WARE.itemId}');
       const inp = document.querySelector('input[data-nav="buy:${OTHER_WARE.itemId}:input"]');
       const card = inp.closest('.shop-card');
       card.querySelector('.shop-act-btn.buy').click();

@@ -8,6 +8,8 @@
  *   nút Mua đổi theo số; chữ / 0 / "2.5" / trống rồi bấm Mua (hoặc Enter): KHÔNG gửi gì, focus về ô; Enter / Mua gửi đúng MỘT `buy {npcId, itemId, qty}`;
  *   ví đổi (vẽ lại cả danh sách) KHÔNG làm mất số đã chọn / focus; ví không đủ cả một cái: nút Mua mờ "Thiếu N".
  * BÁN: giới hạn = số đang có (trần 99); đồ thường gửi `sell {npcId, slot, qty}` ngay, đồ quý có hộp xác nhận với đúng số đã gõ; số sai thì không bán, không mở hộp.
+ * LƯỚI Ô (#3883): mỗi tab là lưới `.shop-tile` + MỘT thẻ chi tiết của ô đang chọn: mặc định ô đầu, chọn ô đổi thẻ, số lượng nhớ theo món, ví đổi giữ ô đang chọn, bấm Mua / Bán gửi
+ *   đúng món / ô túi ĐANG CHỌN, ô mờ + chữ "thiếu" khi thiếu Linh thạch, ô >= 44 px, mở lại cửa hàng về ô đầu, món đang chọn biến mất thì chọn lại ô đầu.
  * `--shots`: lưu ảnh tab Mua và tab Bán mỗi khung nhìn (chụp ngay sau khi mở, chưa cuộn).
  */
 import http from "node:http";
@@ -260,10 +262,22 @@ async function main() {
         }
       };
       const LIST = (tab) => (tab === "buy" ? "#shop-buy-list" : "#shop-sell-list");
-      /** Thẻ thứ `n` (0..) của danh sách: tên, giá một cái (đọc từ nhãn giá), ô số lượng, nút hành động */
-      const cardInfo = (tab, n) =>
-        evalJs(`(() => {
-          const c = document.querySelectorAll("${LIST(tab)} .shop-card")[${n}];
+      /** Cửa hàng dạng LƯỚI (#3883): mỗi tab có các ô `.shop-tile` và MỘT thẻ chi tiết `.shop-card` của ô đang chọn. Chọn ô thứ `n` (0..) bằng cú bấm thật của trình duyệt (`click()`), đã chọn thì thôi (không vẽ lại: giữ focus). */
+      const selectTile = async (tab, n) => {
+        const ok = await evalJs(`(() => {
+          const t = document.querySelectorAll("${LIST(tab)} .shop-tile")[${n}];
+          if (!t) return false;
+          if (t.getAttribute("aria-pressed") !== "true") t.click();
+          return true;
+        })()`);
+        await settle();
+        return ok;
+      };
+      /** Thẻ chi tiết của ô thứ `n` (0..): tên, giá một cái (đọc từ nhãn giá), ô số lượng, nút hành động */
+      const cardInfo = async (tab, n) => {
+        await selectTile(tab, n);
+        return evalJs(`(() => {
+          const c = document.querySelector("${LIST(tab)} .shop-card");
           if (!c) return null;
           const inp = c.querySelector(".qty-input");
           const act = c.querySelector(".shop-act-btn");
@@ -277,9 +291,11 @@ async function main() {
             inputId: inp ? inp.id : null,
           };
         })()`);
+      };
       const typeInto = async (tab, n, text) => {
+        await selectTile(tab, n);
         await evalJs(
-          `(() => { const i = document.querySelectorAll("${LIST(tab)} .shop-card")[${n}].querySelector(".qty-input"); i.focus(); i.select(); return 1; })()`,
+          `(() => { const i = document.querySelector("${LIST(tab)} .shop-card .qty-input"); i.focus(); i.select(); return 1; })()`,
         );
         if (text === "") {
           await evalJs(
@@ -305,7 +321,8 @@ async function main() {
         await settle();
       };
       const clickAct = async (tab, n) => {
-        const c = await center(`${LIST(tab)} .shop-card:nth-child(${n + 1}) .shop-act-btn`);
+        await selectTile(tab, n);
+        const c = await center(`${LIST(tab)} .shop-card .shop-act-btn`);
         await tap(c.x, c.y);
         await settle();
       };
@@ -325,21 +342,31 @@ async function main() {
       await setCoin(1000);
       await openShop("buy");
       await shot("cua-hang-npc-mua");
-      const nCards = await evalJs(`document.querySelectorAll("#shop-buy-list .shop-card").length`);
-      const noStep = await evalJs(
-        `[...document.querySelectorAll("#shop-buy-list .shop-card")].filter((c) => !c.querySelector(".qty-input") || c.querySelectorAll(".qty-btn").length !== 5).length`,
-      );
+      const nCards = await evalJs(`document.querySelectorAll("#shop-buy-list .shop-tile").length`);
       check(
-        nCards >= 2 && noStep === 0,
-        `${nCards} thẻ mua, thẻ nào cũng có ô gõ số + 5 nút (thiếu ở ${noStep})`,
+        nCards >= 2 &&
+          (await evalJs(`document.querySelectorAll("#shop-buy-list .shop-card").length`)) === 1,
+        `${nCards} ô mua trong lưới, MỘT thẻ chi tiết`,
       );
-      const ids = await evalJs(
-        `[...document.querySelectorAll("#shop-buy-list .qty-input")].map((i) => i.id)`,
-      );
+      // chọn lần lượt từng ô: thẻ nào cũng có ô gõ số + 5 nút, id ô số lượng duy nhất
+      const ids = [];
+      let noStep = 0;
+      for (let n = 0; n < nCards; n++) {
+        await selectTile("buy", n);
+        const one = await evalJs(`(() => {
+          const c = document.querySelector("#shop-buy-list .shop-card");
+          const i = c && c.querySelector(".qty-input");
+          return { id: i ? i.id : "", btns: c ? c.querySelectorAll(".qty-btn").length : 0, name: c ? c.querySelector(".shop-item-name")?.textContent : "" };
+        })()`);
+        ids.push(one.id);
+        if (!one.id || one.btns !== 5) noStep++;
+      }
+      check(noStep === 0, `chọn từng ô, thẻ nào cũng có ô gõ số + 5 nút (thiếu ở ${noStep})`);
       check(
         new Set(ids).size === ids.length && ids.every(Boolean),
         `id ô số lượng duy nhất (${ids.length})`,
       );
+      await selectTile("buy", 0);
       let c0 = await cardInfo("buy", 0);
       const unit = c0.price;
       const afford = Math.floor(1000 / unit);
@@ -565,11 +592,146 @@ async function main() {
         s0.value === "99",
         `ngăn xếp 150: gõ 9999 kẹp về 99 (trần một lần của máy chủ) (${s0.value})`,
       );
-      // đồ khoá (không bán được): không có ô
-      const locked = await evalJs(
-        `[...document.querySelectorAll("#shop-sell-list .shop-card.unsellable")].every((c) => !c.querySelector(".qty-input"))`,
+      // đồ không bán được (nguyên liệu không có giá thu mua): ô mờ "Đồ khóa", chọn thì thẻ KHÔNG có ô số lượng / nút Bán, và mặc định vẫn chọn món BÁN ĐƯỢC
+      await setBag([
+        { itemId: "nam_chi_do", qty: 4 },
+        { itemId: "hoi_huyet_dan", qty: 9 },
+      ]);
+      await openShop("sell");
+      const lockedInfo = await evalJs(`(() => {
+        const tiles = [...document.querySelectorAll("#shop-sell-list .shop-tile")];
+        const card = () => document.querySelector("#shop-sell-list .shop-card");
+        const before = card()?.querySelector(".shop-item-name")?.textContent ?? "";
+        tiles[0].click();
+        const c = card();
+        return { n: tiles.length, dim: tiles[0].classList.contains("dim"), tag: tiles[0].textContent, before,
+          unsellable: !!c && c.classList.contains("unsellable"), noQty: !!c && !c.querySelector(".qty-input") && !c.querySelector(".shop-act-btn") };
+      })()`);
+      check(
+        lockedInfo.n === 2 &&
+          lockedInfo.dim &&
+          /Đồ khóa/.test(lockedInfo.tag) &&
+          /Hồi Huyết Đan/.test(lockedInfo.before) &&
+          lockedInfo.unsellable &&
+          lockedInfo.noQty,
+        `đồ không bán được: ô mờ "Đồ khóa", mặc định chọn món bán được, chọn nó thì không có ô số lượng / nút Bán ${JSON.stringify(lockedInfo)}`,
       );
-      check(locked, "đồ không bán được: không có ô số lượng");
+      // =================== CHỌN Ô (lưới ô + thẻ chi tiết, #3883) ===================
+      console.log("  [lưới] chọn ô rồi bấm Mua / Bán");
+      await setBag(BAG);
+      await setCoin(1000);
+      await openShop("buy");
+      const tileState = (tab) =>
+        evalJs(`(() => {
+          const ts = [...document.querySelectorAll("${LIST(tab)} .shop-tile")];
+          const c = document.querySelector("${LIST(tab)} .shop-card");
+          return {
+            items: ts.map((t) => t.dataset.item),
+            pressed: ts.map((t) => t.getAttribute("aria-pressed") === "true"),
+            chon: ts.map((t) => t.classList.contains("chon")),
+            dim: ts.map((t) => t.classList.contains("dim")),
+            sizes: ts.map((t) => { const r = t.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }),
+            cards: document.querySelectorAll("${LIST(tab)} .shop-card").length,
+            cardName: c?.querySelector(".shop-item-name")?.textContent ?? "",
+            cardNav: c?.querySelector(".qty-input")?.dataset.nav ?? "",
+          };
+        })()`);
+      const onlyAt = (v, n) => v.length > n && v.every((x, i) => x === (i === n));
+      let t0 = await tileState("buy");
+      check(
+        t0.items.length >= 3 && onlyAt(t0.pressed, 0) && onlyAt(t0.chon, 0) && t0.cards === 1,
+        `mở cửa hàng: ${t0.items.length} ô, ô đầu đang chọn (aria-pressed + dấu ✓), MỘT thẻ chi tiết`,
+      );
+      check(t0.cardNav === `buy:${t0.items[0]}:input`, `thẻ chi tiết là của ô đầu (${t0.cardNav})`);
+      if (vp.mobile)
+        check(
+          t0.sizes.every(([w, h]) => w >= MIN_TAP_PX - 0.5 && h >= MIN_TAP_PX - 0.5),
+          `mọi ô mua >= ${MIN_TAP_PX} px (${JSON.stringify(t0.sizes)})`,
+        );
+      await selectTile("buy", 2);
+      let t2 = await tileState("buy");
+      check(
+        onlyAt(t2.pressed, 2) &&
+          t2.cardNav === `buy:${t0.items[2]}:input` &&
+          t2.cardName !== t0.cardName,
+        `chọn ô 3: chỉ ô 3 sáng, thẻ đổi sang "${t2.cardName}" (trước: "${t0.cardName}")`,
+      );
+      // số lượng nhớ THEO MÓN: gõ 7 ở món 3, sang món 1 rồi về, vẫn 7
+      await typeInto("buy", 2, "7");
+      await selectTile("buy", 0);
+      const back = await cardInfo("buy", 2);
+      check(back.value === "7", `số lượng nhớ theo món: về ô 3 vẫn "${back.value}" (kỳ vọng 7)`);
+      // ví đổi: vẽ lại mà KHÔNG đổi ô đang chọn
+      await setCoin(900);
+      await settle();
+      t2 = await tileState("buy");
+      check(
+        onlyAt(t2.pressed, 2) && t2.cardNav === `buy:${t0.items[2]}:input`,
+        "ví đổi: ô đang chọn giữ nguyên",
+      );
+      // chọn rồi bấm Mua: gửi đúng MỘT tin mua của món ĐANG CHỌN (không phải món đầu)
+      await clearSent();
+      await clickAct("buy", 2);
+      let buys3 = await sent("buy");
+      check(
+        buys3.length === 1 && buys3[0].itemId === t0.items[2] && buys3[0].qty === 7,
+        `chọn ô 3 rồi bấm Mua: đúng MỘT buy {itemId: ${t0.items[2]}, qty: 7} ${JSON.stringify(buys3)}`,
+      );
+      // thiếu Linh thạch: ô mờ + chữ "thiếu" (không dùng riêng màu)
+      await setCoin(30);
+      await settle();
+      const poor =
+        await evalJs(`(() => [...document.querySelectorAll("#shop-buy-list .shop-tile")].map((t) => ({
+        price: Number((t.textContent.match(/(\\d+)/) ?? [])[1] ?? 0), dim: t.classList.contains("dim"),
+        mark: getComputedStyle(t.querySelector(".shop-tile-price"), "::before").content,
+      })))()`);
+      check(
+        poor.length >= 3 &&
+          poor.every(
+            (x) => x.price > 0 && x.dim === x.price > 30 && /thiếu/.test(x.mark) === x.dim,
+          ),
+        `ví 30: ô giá > 30 mờ kèm chữ "thiếu" (${JSON.stringify(poor)})`,
+      );
+      await setCoin(1000);
+      // mở lại cửa hàng: về ô đầu
+      await selectTile("buy", 3);
+      await openShop("buy");
+      t0 = await tileState("buy");
+      check(onlyAt(t0.pressed, 0), "đóng rồi mở lại cửa hàng: về ô đầu");
+
+      // tab Bán: ô theo ô túi; mặc định món BÁN ĐƯỢC đầu tiên; chọn ô rồi bán đúng ô túi đó
+      const BAG2 = [
+        { itemId: "dai_hoi_huyet_dan", qty: 5 },
+        { itemId: "hoi_huyet_dan", qty: 20 },
+      ];
+      await setBag(BAG2);
+      await openShop("sell");
+      let sl = await tileState("sell");
+      check(
+        sl.items.length === 2 && onlyAt(sl.pressed, 0) && sl.cards === 1,
+        `tab Bán: 2 ô theo túi, ô đầu đang chọn (${sl.items.join(", ")})`,
+      );
+      if (vp.mobile)
+        check(
+          sl.sizes.every(([w, h]) => w >= MIN_TAP_PX - 0.5 && h >= MIN_TAP_PX - 0.5),
+          `mọi ô bán >= ${MIN_TAP_PX} px (${JSON.stringify(sl.sizes)})`,
+        );
+      await typeInto("sell", 1, "4");
+      await clearSent();
+      await clickAct("sell", 1);
+      const sold = await sent("sell");
+      check(
+        sold.length === 1 && sold[0].npcId === NPC && sold[0].slot === 1 && sold[0].qty === 4,
+        `chọn ô 2 (ô túi 1) rồi bấm Bán: đúng MỘT sell {slot: 1, qty: 4} ${JSON.stringify(sold)}`,
+      );
+      // ô đang chọn hết món (bán hết / dùng hết): rơi về món bán được đầu tiên, không để thẻ trống
+      await setBag([{ itemId: "dai_hoi_huyet_dan", qty: 5 }]);
+      await settle();
+      sl = await tileState("sell");
+      check(
+        sl.items.length === 1 && onlyAt(sl.pressed, 0) && sl.cards === 1,
+        "món đang chọn biến mất khỏi túi: chọn lại ô đầu, vẫn có thẻ chi tiết",
+      );
       await evalJs(`window.__ui.closeAllModals()`);
     }
   } finally {

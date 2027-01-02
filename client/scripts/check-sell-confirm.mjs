@@ -264,16 +264,17 @@ async function main() {
           no: document.getElementById("act-btn-no-label").textContent,
           active: document.activeElement?.id ?? "",
         }))()`);
-      /** Chỉ số thẻ trong danh sách Bán của món có tên chứa `name` */
-      const cardOf = (name) =>
-        evalJs(
-          `(() => { const cs = [...document.querySelectorAll("#shop-sell-list .shop-card")]; return cs.findIndex((c) => c.querySelector(".shop-item-name")?.textContent.includes(${JSON.stringify(name)})); })()`,
+      /** Cửa hàng dạng LƯỚI (#3883): chọn ô của món tên `name` (nhãn ô bắt đầu bằng "tên,", nên "Hồi Huyết Đan" không khớp nhầm "Đại Hồi Huyết Đan") rồi thẻ chi tiết hiện ra; trả chỉ số ô (-1 nếu không có) */
+      const selectCard = async (name) => {
+        const i = await evalJs(
+          `(() => { const ts = [...document.querySelectorAll("#shop-sell-list .shop-tile")]; const i = ts.findIndex((t) => (t.getAttribute("aria-label") ?? "").startsWith(${JSON.stringify(name + ",")})); if (i >= 0 && ts[i].getAttribute("aria-pressed") !== "true") ts[i].click(); return i; })()`,
         );
+        await settle();
+        return i;
+      };
       const sellBtnOf = async (name) => {
-        const i = await cardOf(name);
-        return i < 0
-          ? null
-          : center(`#shop-sell-list .shop-card:nth-child(${i + 1}) .shop-act-btn.sell`);
+        const i = await selectCard(name);
+        return i < 0 ? null : center(`#shop-sell-list .shop-card .shop-act-btn.sell`);
       };
       const openShop = async () => {
         await evalJs(`window.__ui.closeAllModals()`);
@@ -306,12 +307,10 @@ async function main() {
       await evalJs(`window.__sent.length = 0`);
       await openShop();
       // tăng số lượng lên 3 bằng nút + của ô số lượng dùng chung (mục 47)
-      const iq = await cardOf("Đại Hồi Huyết Đan");
+      await selectCard("Đại Hồi Huyết Đan");
       for (let k = 0; k < 2; k++) {
         // nút "+" tăng số lượng ở pointerdown (giữ để tăng nhanh): chạm / bấm THẬT
-        const plus = await center(
-          `#shop-sell-list .shop-card:nth-child(${iq + 1}) [data-nav$=":plus"]`,
-        );
+        const plus = await center(`#shop-sell-list .shop-card [data-nav$=":plus"]`);
         await tap(plus.x, plus.y);
         await settle();
       }
@@ -321,7 +320,7 @@ async function main() {
       // nên luôn nằm trong cửa sổ chống click ma 450 ms dù runner chậm (trước đây center() + tap() CDP chạy SAU khi mở hộp: ở khung chậm cú bấm trễ quá 450 ms nên được tính là thật).
       // Mở hộp bằng cú chạm THẬT vẫn được kiểm ở ca [1] (đồ thường) và các ca [3]-[5] dưới.
       await evalJs(
-        `(() => { const btn = document.querySelectorAll("#shop-sell-list .shop-card")[${iq}].querySelector(".shop-act-btn.sell"); btn.click(); document.getElementById("act-btn-yes").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerType: "mouse", button: 0 })); return 1; })()`,
+        `(() => { const btn = document.querySelector("#shop-sell-list .shop-card .shop-act-btn.sell"); btn.click(); document.getElementById("act-btn-yes").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerType: "mouse", button: 0 })); return 1; })()`,
       );
       await settle();
       let st = await box();

@@ -323,23 +323,43 @@ async function main() {
           await standAt("lai_buon_suong");
           await evalJs(`window.__ui.openShopModal(${JSON.stringify(shopNpc)})`);
           await sleep(300);
-          const m = await evalJs(
-            measure("shop-modal", "shop-buy-list", {
-              card: ".shop-card",
-              tap: ".shop-act-btn, .qty-btn",
-              actionOnly: ".shop-act-btn",
-              text: ".shop-item-name, .shop-price-tag",
-              inner: ".shop-item-name, .shop-price-tag, .shop-act-btn",
-              missing: ".shop-act-btn.buy:disabled",
-              fee: ".never-exists",
-            }),
-          );
-          // Ca "thiếu": nút Mua tắt VÀ hiện "Thiếu N" (chip thiếu = nút Mua tắt); ca "đủ": nút Mua bật
-          report(`cửa hàng ${shopNpc} (mua) / ${state}`, m, {
-            expectedCards: shopItems.length,
-            state,
-            expectFee: false,
-          });
+          // Cửa hàng dạng LƯỚI (#3883): mỗi món một ô (đích chạm >= 44 px), MỘT thẻ chi tiết của ô đang chọn; chọn LẦN LƯỢT từng ô rồi đo thẻ như cũ
+          const tiles = await evalJs(`(() => {
+            const ts = [...document.querySelectorAll("#shop-buy-list .shop-tile")];
+            return ts.map((t) => { const r = t.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });
+          })()`);
+          const MIN_TILE = 44;
+          if (
+            tiles.length !== shopItems.length ||
+            tiles.some(([w, h]) => w < MIN_TILE || h < MIN_TILE)
+          ) {
+            console.log(
+              `  ✗ cửa hàng ${shopNpc} (mua) / ${state}: ${tiles.length}/${shopItems.length} ô, ô nhỏ nhất ${Math.min(...tiles.flat(), 999)} px (cần >= ${MIN_TILE})`,
+            );
+            failures++;
+          }
+          for (let n = 0; n < tiles.length; n++) {
+            await evalJs(
+              `(() => { const t = document.querySelectorAll("#shop-buy-list .shop-tile")[${n}]; if (t.getAttribute("aria-pressed") !== "true") t.click(); return 1; })()`,
+            );
+            const m = await evalJs(
+              measure("shop-modal", "shop-buy-list", {
+                card: ".shop-card",
+                tap: ".shop-act-btn, .qty-btn",
+                actionOnly: ".shop-act-btn",
+                text: ".shop-item-name, .shop-price-tag",
+                inner: ".shop-item-name, .shop-price-tag, .shop-act-btn",
+                missing: ".shop-act-btn.buy:disabled",
+                fee: ".never-exists",
+              }),
+            );
+            // Ca "thiếu": nút Mua tắt VÀ hiện "Thiếu N" (chip thiếu = nút Mua tắt); ca "đủ": nút Mua bật
+            report(`cửa hàng ${shopNpc} (mua) / ${state} / ô ${n + 1}`, m, {
+              expectedCards: 1,
+              state,
+              expectFee: false,
+            });
+          }
           if (state === "du")
             await shot(shopNpc === "lai_buon_han" ? "cua-hang-han-van" : "cua-hang-vong-suong");
         }

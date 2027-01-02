@@ -14,6 +14,7 @@ import { craftButtonText, craftFeeHint, craftSubtitle, craftTitle } from "../cra
 import { describeEquipStats } from "../equip-panel";
 import { canAffordFee, feeChipText, recipeFee } from "../forge-fee";
 import { setGdText } from "../gd-icon";
+import "../cua-hang-luoi.css";
 import { withFocusKept } from "../panel-nav";
 import { createQtyStepper, type QtyStepper } from "../qty-stepper";
 import { recipeKeepOf } from "../recipe-keep";
@@ -202,6 +203,10 @@ let shopTab: "buy" | "sell" = "buy";
 /** Chuỗi tìm ở tab Mua (rà giao diện 25/11: cửa hàng 22 món); trống = không lọc. Về trống mỗi lần mở cửa hàng. */
 let shopQuery = "";
 const shopBuyQuantities: Record<string, number> = {};
+/** Món đang chọn ở tab Mua (id món); `null` = chưa chọn, vẽ lại thì lấy món đầu. Về `null` mỗi lần mở cửa hàng. */
+let buySel: string | null = null;
+/** Ô đang chọn ở tab Bán (`ô:món`, cùng khoá với `shopSellQuantities`); `null` = vẽ lại thì lấy món bán được đầu tiên. Về `null` mỗi lần mở cửa hàng. */
+let sellSel: string | null = null;
 /** Số lượng định bán theo `ô:món` (không chỉ theo ô: ô đổi sang món khác thì không thừa kế số lượng của món cũ) */
 const shopSellQuantities: Record<string, number> = {};
 
@@ -316,6 +321,150 @@ function bindShopFilter() {
   });
 }
 
+/** Thẻ CHI TIẾT của món đang chọn ở tab Mua: hình, tên, giá, mô tả, ô số lượng và nút Mua (#3883: chọn ô trong lưới rồi bấm Mua). */
+function buildBuyCard(
+  itemId: string,
+  def: ItemDef,
+  unitPrice: number,
+  limit: number | undefined,
+): HTMLElement {
+  // giới hạn = trần một lần của máy chủ, kẹp theo ví (tối thiểu 1: ví không đủ cả một cái thì nút Mua báo "Thiếu N")
+  const maxBuyQty = Math.min(buyQtyMax(coin(), unitPrice), limit ?? Infinity);
+
+  const card = document.createElement("div");
+  card.className = "shop-card";
+
+  // Cột trái: Icon + Thông tin
+  const left = document.createElement("div");
+  left.className = "shop-card-left";
+
+  const icon = document.createElement("i");
+  icon.className = "slot-icon";
+  d().applyItemVisual(icon, def);
+
+  const info = document.createElement("div");
+  info.className = "shop-item-info";
+
+  const nameRow = document.createElement("div");
+  nameRow.className = "shop-item-name-row";
+
+  const name = document.createElement("b");
+  name.className = "shop-item-name";
+  name.textContent = def.name;
+  applyRarityText(name, def.rarity);
+
+  const priceTag = document.createElement("span");
+  priceTag.className = "shop-price-tag";
+  setGdText(priceTag, `${unitPrice} 💎 / cái`, "linh-thach");
+
+  nameRow.append(name, priceTag);
+
+  const desc = document.createElement("div");
+  desc.className = "shop-item-desc";
+  desc.textContent = limit ? `Món lễ, tối đa ${limit} mỗi người. ${def.desc}` : def.desc;
+
+  info.append(nameRow, desc);
+  left.append(icon, info);
+
+  // Cột phải: ô số lượng + nút mua
+  const right = document.createElement("div");
+  right.className = "shop-card-right";
+
+  const buyBtn = document.createElement("button");
+  buyBtn.type = "button";
+  buyBtn.className = "shop-act-btn buy";
+  const buyBtnText = document.createElement("span");
+  buyBtn.append(buyBtnText);
+
+  const qtyStepper = createShopQty({
+    idKey: `mua-${itemId}`,
+    nav: `buy:${itemId}`,
+    store: shopBuyQuantities,
+    key: itemId,
+    max: maxBuyQty,
+    label: `Số lượng ${def.name} muốn mua`,
+    preview: (q) =>
+      `Tổng ${(unitPrice * q).toLocaleString("vi-VN")} 💎, ví còn ${Math.max(0, coin() - unitPrice * q).toLocaleString("vi-VN")}.`,
+    onQty: () => refreshBuyBtn(),
+    onConfirm: () => buyBtn.click(),
+  });
+  /** Nút Mua theo số đang chọn: ô đang trống / sai thì mờ ("Nhập số lượng"), ví không đủ thì mờ kèm "Thiếu N 💎" */
+  const refreshBuyBtn = () => {
+    const q = qtyStepper.getQty();
+    if (q === null) {
+      buyBtn.disabled = true;
+      buyBtnText.textContent = "Nhập số lượng";
+      return;
+    }
+    const total = unitPrice * q;
+    const canAfford = coin() >= total;
+    buyBtn.disabled = !canAfford;
+    setGdText(
+      buyBtnText,
+      canAfford ? `Mua (${total} 💎)` : `Thiếu ${total - coin()} 💎`,
+      "linh-thach",
+    );
+  };
+  refreshBuyBtn();
+
+  buyBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    // đọc lại chữ ĐANG có trong ô (không tin số cũ); trống / sai thì không mua, đưa focus về ô
+    const qty = qtyStepper.read();
+    if (qty === null) {
+      d().toast({ text: "Nhập số lượng từ 1 trở lên.", tone: "bad" });
+      qtyStepper.focus();
+      return;
+    }
+    if (coin() < unitPrice * qty) return;
+    sound.pickup();
+    d().callbacks()?.onBuy?.(shopNpcId, itemId, qty);
+  });
+
+  right.append(qtyStepper.el, buyBtn);
+  card.append(left, right);
+  return card;
+}
+
+/** Một ô của lưới cửa hàng: hình món (khung phẩm), giá nhỏ bên dưới; bấm là CHỌN (nút chung `aria-pressed`, `data-nav` giữ focus khi vẽ lại). */
+function buildTile(a: {
+  key: string;
+  def: ItemDef;
+  selected: boolean;
+  price: string;
+  aria: string;
+  dim?: boolean;
+  count?: number;
+  onPick: () => void;
+}): HTMLButtonElement {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = `shop-tile${a.selected ? " chon" : ""}${a.dim ? " dim" : ""}`;
+  b.dataset.nav = `tile:${a.key}`;
+  b.dataset.item = a.def.id;
+  b.setAttribute("aria-pressed", a.selected ? "true" : "false");
+  b.setAttribute("aria-label", a.aria);
+  const icon = document.createElement("i");
+  icon.className = "slot-icon";
+  d().applyItemVisual(icon, a.def);
+  const price = document.createElement("small");
+  price.className = "shop-tile-price";
+  price.textContent = a.price;
+  b.append(icon, price);
+  if (a.count !== undefined && a.count > 1) {
+    const n = document.createElement("span");
+    n.className = "shop-tile-n";
+    n.textContent = `×${a.count}`;
+    b.append(n);
+  }
+  b.addEventListener("click", (e) => {
+    e.preventDefault();
+    a.onPick();
+  });
+  return b;
+}
+
 function renderShopBuy() {
   withFocusKept($("shop-modal"), renderShopBuyImpl);
 }
@@ -340,109 +489,178 @@ function renderShopBuyImpl() {
   const shownIds = showBar ? filterShopIds(ids, shopQuery, (id) => ITEM_BY_ID[id]) : ids;
   renderShopFilterBar(showBar, shownIds.length, ids.length);
 
+  // ô chọn: giữ món đang chọn nếu còn hiện, không thì món đầu tiên (lưới ô + MỘT thẻ chi tiết, #3883)
+  if (buySel === null || !shownIds.includes(buySel))
+    buySel = shownIds.find((id) => ITEM_BY_ID[id]) ?? null;
+  const grid = document.createElement("div");
+  grid.className = "shop-grid";
+  grid.setAttribute("role", "group");
+  grid.setAttribute("aria-label", "Món cửa hàng đang bán");
   for (const itemId of shownIds) {
     const def = ITEM_BY_ID[itemId];
     if (!def) continue;
+    const { price: unitPrice } = entries.get(itemId)!;
+    grid.append(
+      buildTile({
+        key: itemId,
+        def,
+        selected: itemId === buySel,
+        dim: coin() < unitPrice,
+        price: `${unitPrice.toLocaleString("vi-VN")} 💎`,
+        aria: `${def.name}, giá ${unitPrice} linh thạch`,
+        onPick: () => {
+          buySel = itemId;
+          renderShopBuy();
+        },
+      }),
+    );
+  }
+  const detail = document.createElement("div");
+  detail.className = "shop-detail";
+  const cur = buySel ? ITEM_BY_ID[buySel] : undefined;
+  if (buySel && cur) {
+    const { price, limit } = entries.get(buySel)!;
+    detail.append(buildBuyCard(buySel, cur, price, limit));
+  }
+  list.append(grid, detail);
+}
 
-    const { price: unitPrice, limit } = entries.get(itemId)!;
-    // giới hạn = trần một lần của máy chủ, kẹp theo ví (tối thiểu 1: ví không đủ cả một cái thì nút Mua báo "Thiếu N")
-    const maxBuyQty = Math.min(buyQtyMax(coin(), unitPrice), limit ?? Infinity);
+/** Thẻ CHI TIẾT của ô túi đang chọn ở tab Bán: hình, tên ×số lượng, giá thu mua, ô số lượng và nút Bán (hoặc "Đồ khóa"). */
+function buildSellCard(
+  i: number,
+  slot: { itemId: string; qty: number },
+  def: ItemDef,
+): HTMLElement {
+  const unitPrice = sellPrice(slot.itemId);
+  const canSell = unitPrice > 0;
+  // trần một lần của máy chủ (`SHOP_MAX_QTY`): ngăn xếp lớn hơn thì bán từng đợt
+  const maxQty = sellQtyMax(slot.qty);
+  const sellKey = `${i}:${slot.itemId}`;
 
-    const card = document.createElement("div");
-    card.className = "shop-card";
+  const card = document.createElement("div");
+  card.className = `shop-card${canSell ? "" : " unsellable"}`;
 
-    // Cột trái: Icon + Thông tin
-    const left = document.createElement("div");
-    left.className = "shop-card-left";
+  // Cột trái: Icon + Thông tin
+  const left = document.createElement("div");
+  left.className = "shop-card-left";
 
-    const icon = document.createElement("i");
-    icon.className = "slot-icon";
-    d().applyItemVisual(icon, def);
+  const icon = document.createElement("i");
+  icon.className = "slot-icon";
+  d().applyItemVisual(icon, def);
 
-    const info = document.createElement("div");
-    info.className = "shop-item-info";
+  const info = document.createElement("div");
+  info.className = "shop-item-info";
 
-    const nameRow = document.createElement("div");
-    nameRow.className = "shop-item-name-row";
+  const nameRow = document.createElement("div");
+  nameRow.className = "shop-item-name-row";
 
-    const name = document.createElement("b");
-    name.className = "shop-item-name";
-    name.textContent = def.name;
-    applyRarityText(name, def.rarity);
+  const name = document.createElement("b");
+  name.className = "shop-item-name";
+  name.textContent = `${def.name} ×${slot.qty}`;
+  applyRarityText(name, def.rarity);
 
-    const priceTag = document.createElement("span");
-    priceTag.className = "shop-price-tag";
-    setGdText(priceTag, `${unitPrice} 💎 / cái`, "linh-thach");
+  const priceTag = document.createElement("span");
+  priceTag.className = "shop-price-tag";
+  setGdText(priceTag, canSell ? `Thu mua: ${unitPrice} 💎 / cái` : "Không thể bán", "linh-thach");
 
-    nameRow.append(name, priceTag);
+  nameRow.append(name, priceTag);
 
-    const desc = document.createElement("div");
-    desc.className = "shop-item-desc";
-    desc.textContent = limit ? `Món lễ, tối đa ${limit} mỗi người. ${def.desc}` : def.desc;
+  const desc = document.createElement("div");
+  desc.className = "shop-item-desc";
+  desc.textContent = canSell
+    ? def.desc
+    : "Vật phẩm đặc biệt hoặc đồ nhiệm vụ không thể bán cho NPC.";
 
-    info.append(nameRow, desc);
-    left.append(icon, info);
+  info.append(nameRow, desc);
+  left.append(icon, info);
 
-    // Cột phải: ô số lượng + nút mua
-    const right = document.createElement("div");
-    right.className = "shop-card-right";
+  // Cột phải: ô số lượng + nút bán
+  const right = document.createElement("div");
+  right.className = "shop-card-right";
 
-    const buyBtn = document.createElement("button");
-    buyBtn.type = "button";
-    buyBtn.className = "shop-act-btn buy";
-    const buyBtnText = document.createElement("span");
-    buyBtn.append(buyBtnText);
+  if (canSell) {
+    const sellBtn = document.createElement("button");
+    sellBtn.type = "button";
+    sellBtn.className = "shop-act-btn sell";
+    const sellBtnText = document.createElement("span");
+    sellBtn.append(sellBtnText);
 
     const qtyStepper = createShopQty({
-      idKey: `mua-${itemId}`,
-      nav: `buy:${itemId}`,
-      store: shopBuyQuantities,
-      key: itemId,
-      max: maxBuyQty,
-      label: `Số lượng ${def.name} muốn mua`,
+      idKey: `ban-${i}`,
+      nav: `sell:${i}`,
+      store: shopSellQuantities,
+      key: sellKey,
+      max: maxQty,
+      label: `Số lượng ${def.name} muốn bán`,
       preview: (q) =>
-        `Tổng ${(unitPrice * q).toLocaleString("vi-VN")} 💎, ví còn ${Math.max(0, coin() - unitPrice * q).toLocaleString("vi-VN")}.`,
-      onQty: () => refreshBuyBtn(),
-      onConfirm: () => buyBtn.click(),
+        `Nhận ${(unitPrice * q).toLocaleString("vi-VN")} 💎, ví lên ${(coin() + unitPrice * q).toLocaleString("vi-VN")}.`,
+      onQty: () => refreshSellBtn(),
+      onConfirm: () => sellBtn.click(),
     });
-    /** Nút Mua theo số đang chọn: ô đang trống / sai thì mờ ("Nhập số lượng"), ví không đủ thì mờ kèm "Thiếu N 💎" */
-    const refreshBuyBtn = () => {
+    /** Nút Bán theo số đang chọn: ô đang trống / sai thì mờ ("Nhập số lượng") */
+    const refreshSellBtn = () => {
       const q = qtyStepper.getQty();
-      if (q === null) {
-        buyBtn.disabled = true;
-        buyBtnText.textContent = "Nhập số lượng";
-        return;
-      }
-      const total = unitPrice * q;
-      const canAfford = coin() >= total;
-      buyBtn.disabled = !canAfford;
+      sellBtn.disabled = q === null;
       setGdText(
-        buyBtnText,
-        canAfford ? `Mua (${total} 💎)` : `Thiếu ${total - coin()} 💎`,
+        sellBtnText,
+        q === null ? "Nhập số lượng" : `Bán (+${unitPrice * q} 💎)`,
         "linh-thach",
       );
     };
-    refreshBuyBtn();
+    refreshSellBtn();
 
-    buyBtn.addEventListener("click", (e) => {
+    sellBtn.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
-      // đọc lại chữ ĐANG có trong ô (không tin số cũ); trống / sai thì không mua, đưa focus về ô
+      // click "ma" sau khi vừa xác nhận / giữ lại ở hộp (cảm ứng): không mở lại hộp, không bán lần nữa
+      if (d().ghostClick(e)) return;
+      // đọc lại chữ ĐANG có trong ô (không tin số cũ); trống / sai thì không bán, đưa focus về ô
       const qty = qtyStepper.read();
       if (qty === null) {
         d().toast({ text: "Nhập số lượng từ 1 trở lên.", tone: "bad" });
         qtyStepper.focus();
         return;
       }
-      if (coin() < unitPrice * qty) return;
-      sound.pickup();
-      d().callbacks()?.onBuy?.(shopNpcId, itemId, qty);
+      // Đồ quý / trang bị: hộp xác nhận (issue #779); đồ thường bán thẳng
+      const plan = sellPlan(d().invSlots(), i, qty, unitPrice, {
+        name: def.name,
+        type: def.type,
+        rarity: def.rarity,
+        rarityName: rarityStyle(def.rarity).name,
+      });
+      if (!plan) {
+        sound.pickup();
+        d().callbacks()?.onSell?.(shopNpcId, i, qty);
+        return;
+      }
+      const npc = shopNpcId;
+      d().askActConfirm(
+        plan.spec,
+        () => {
+          // túi có thể đổi trong lúc hộp mở (nhặt, dùng, máy chủ gửi lại): kiểm lại ĐÚNG món + số lượng, không bán món khác
+          if (!sellStillValid(d().invSlots(), plan)) {
+            d().toast({ text: "Túi vừa đổi, chưa bán gì. Hãy chọn lại món.", tone: "info" });
+            renderShopSell();
+            return;
+          }
+          sound.pickup();
+          d().callbacks()?.onSell?.(npc, plan.index, plan.qty);
+        },
+        sellBtn,
+      );
+      d().markConfirmFromShop();
     });
 
-    right.append(qtyStepper.el, buyBtn);
-    card.append(left, right);
-    list.append(card);
+    right.append(qtyStepper.el, sellBtn);
+  } else {
+    const lockLabel = document.createElement("span");
+    lockLabel.className = "shop-lock-label";
+    lockLabel.textContent = "Đồ khóa";
+    right.append(lockLabel);
   }
+
+  card.append(left, right);
+  return card;
 }
 
 function renderShopSell() {
@@ -453,155 +671,61 @@ function renderShopSellImpl() {
   const list = $("shop-sell-list");
   list.replaceChildren();
 
-  let sellableCount = 0;
-
   const inv = d().invSlots();
+  const rows: { i: number; slot: { itemId: string; qty: number }; def: ItemDef; unit: number }[] =
+    [];
   for (let i = 0; i < inv.length; i++) {
     const slot = inv[i];
     if (!slot) continue;
     const def = ITEM_BY_ID[slot.itemId];
     if (!def) continue;
-
-    const unitPrice = sellPrice(slot.itemId);
-    const canSell = unitPrice > 0;
-    if (canSell) sellableCount++;
-
-    // trần một lần của máy chủ (`SHOP_MAX_QTY`): ngăn xếp lớn hơn thì bán từng đợt
-    const maxQty = sellQtyMax(slot.qty);
-    const sellKey = `${i}:${slot.itemId}`;
-
-    const card = document.createElement("div");
-    card.className = `shop-card${canSell ? "" : " unsellable"}`;
-
-    // Cột trái: Icon + Thông tin
-    const left = document.createElement("div");
-    left.className = "shop-card-left";
-
-    const icon = document.createElement("i");
-    icon.className = "slot-icon";
-    d().applyItemVisual(icon, def);
-
-    const info = document.createElement("div");
-    info.className = "shop-item-info";
-
-    const nameRow = document.createElement("div");
-    nameRow.className = "shop-item-name-row";
-
-    const name = document.createElement("b");
-    name.className = "shop-item-name";
-    name.textContent = `${def.name} ×${slot.qty}`;
-    applyRarityText(name, def.rarity);
-
-    const priceTag = document.createElement("span");
-    priceTag.className = "shop-price-tag";
-    setGdText(priceTag, canSell ? `Thu mua: ${unitPrice} 💎 / cái` : "Không thể bán", "linh-thach");
-
-    nameRow.append(name, priceTag);
-
-    const desc = document.createElement("div");
-    desc.className = "shop-item-desc";
-    desc.textContent = canSell
-      ? def.desc
-      : "Vật phẩm đặc biệt hoặc đồ nhiệm vụ không thể bán cho NPC.";
-
-    info.append(nameRow, desc);
-    left.append(icon, info);
-
-    // Cột phải: ô số lượng + nút bán
-    const right = document.createElement("div");
-    right.className = "shop-card-right";
-
-    if (canSell) {
-      const sellBtn = document.createElement("button");
-      sellBtn.type = "button";
-      sellBtn.className = "shop-act-btn sell";
-      const sellBtnText = document.createElement("span");
-      sellBtn.append(sellBtnText);
-
-      const qtyStepper = createShopQty({
-        idKey: `ban-${i}`,
-        nav: `sell:${i}`,
-        store: shopSellQuantities,
-        key: sellKey,
-        max: maxQty,
-        label: `Số lượng ${def.name} muốn bán`,
-        preview: (q) =>
-          `Nhận ${(unitPrice * q).toLocaleString("vi-VN")} 💎, ví lên ${(coin() + unitPrice * q).toLocaleString("vi-VN")}.`,
-        onQty: () => refreshSellBtn(),
-        onConfirm: () => sellBtn.click(),
-      });
-      /** Nút Bán theo số đang chọn: ô đang trống / sai thì mờ ("Nhập số lượng") */
-      const refreshSellBtn = () => {
-        const q = qtyStepper.getQty();
-        sellBtn.disabled = q === null;
-        setGdText(
-          sellBtnText,
-          q === null ? "Nhập số lượng" : `Bán (+${unitPrice * q} 💎)`,
-          "linh-thach",
-        );
-      };
-      refreshSellBtn();
-
-      sellBtn.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        // click "ma" sau khi vừa xác nhận / giữ lại ở hộp (cảm ứng): không mở lại hộp, không bán lần nữa
-        if (d().ghostClick(e)) return;
-        // đọc lại chữ ĐANG có trong ô (không tin số cũ); trống / sai thì không bán, đưa focus về ô
-        const qty = qtyStepper.read();
-        if (qty === null) {
-          d().toast({ text: "Nhập số lượng từ 1 trở lên.", tone: "bad" });
-          qtyStepper.focus();
-          return;
-        }
-        // Đồ quý / trang bị: hộp xác nhận (issue #779); đồ thường bán thẳng
-        const plan = sellPlan(d().invSlots(), i, qty, unitPrice, {
-          name: def.name,
-          type: def.type,
-          rarity: def.rarity,
-          rarityName: rarityStyle(def.rarity).name,
-        });
-        if (!plan) {
-          sound.pickup();
-          d().callbacks()?.onSell?.(shopNpcId, i, qty);
-          return;
-        }
-        const npc = shopNpcId;
-        d().askActConfirm(
-          plan.spec,
-          () => {
-            // túi có thể đổi trong lúc hộp mở (nhặt, dùng, máy chủ gửi lại): kiểm lại ĐÚNG món + số lượng, không bán món khác
-            if (!sellStillValid(d().invSlots(), plan)) {
-              d().toast({ text: "Túi vừa đổi, chưa bán gì. Hãy chọn lại món.", tone: "info" });
-              renderShopSell();
-              return;
-            }
-            sound.pickup();
-            d().callbacks()?.onSell?.(npc, plan.index, plan.qty);
-          },
-          sellBtn,
-        );
-        d().markConfirmFromShop();
-      });
-
-      right.append(qtyStepper.el, sellBtn);
-    } else {
-      const lockLabel = document.createElement("span");
-      lockLabel.className = "shop-lock-label";
-      lockLabel.textContent = "Đồ khóa";
-      right.append(lockLabel);
-    }
-
-    card.append(left, right);
-    list.append(card);
+    rows.push({ i, slot, def, unit: sellPrice(slot.itemId) });
   }
+  const sellableCount = rows.filter((r) => r.unit > 0).length;
+  const keyOf = (r: (typeof rows)[number]) => `${r.i}:${r.slot.itemId}`;
 
   if (sellableCount === 0) {
     const emptyP = document.createElement("p");
     emptyP.className = "shop-empty";
     emptyP.textContent = "Túi đồ hiện không có vật phẩm nào có thể bán.";
-    list.prepend(emptyP);
+    list.append(emptyP);
   }
+
+  // ô chọn: giữ ô đang chọn nếu còn đúng món đó ở đúng ô, không thì món BÁN ĐƯỢC đầu tiên (rồi tới ô đầu tiên)
+  if (sellSel === null || !rows.some((r) => keyOf(r) === sellSel)) {
+    const first = rows.find((r) => r.unit > 0) ?? rows[0];
+    sellSel = first ? keyOf(first) : null;
+  }
+  const grid = document.createElement("div");
+  grid.className = "shop-grid";
+  grid.setAttribute("role", "group");
+  grid.setAttribute("aria-label", "Vật phẩm trong túi");
+  for (const r of rows) {
+    const key = keyOf(r);
+    grid.append(
+      buildTile({
+        key: `b${key}`,
+        def: r.def,
+        selected: key === sellSel,
+        dim: r.unit <= 0,
+        count: r.slot.qty,
+        price: r.unit > 0 ? `+${r.unit.toLocaleString("vi-VN")} 💎` : "Đồ khóa",
+        aria:
+          r.unit > 0
+            ? `${r.def.name}, có ${r.slot.qty}, thu mua ${r.unit} linh thạch một cái`
+            : `${r.def.name}, có ${r.slot.qty}, không thể bán`,
+        onPick: () => {
+          sellSel = key;
+          renderShopSell();
+        },
+      }),
+    );
+  }
+  const detail = document.createElement("div");
+  detail.className = "shop-detail";
+  const cur = rows.find((r) => keyOf(r) === sellSel);
+  if (cur) detail.append(buildSellCard(cur.i, cur.slot, cur.def));
+  list.append(grid, detail);
 }
 
 // ---------- Cửa vào cho `ui.ts` (qua `createPanelRunner`) ----------
@@ -630,6 +754,8 @@ export function setShopNpc(npcId: string): void {
 /** Mở cửa hàng nào cũng bắt đầu không lọc (chuỗi tìm của lần trước không được giấu món của cửa hàng này). */
 export function resetShopQuery(): void {
   shopQuery = "";
+  buySel = null;
+  sellSel = null;
   const q = document.getElementById("shop-q") as HTMLInputElement | null;
   if (q) q.value = "";
 }
