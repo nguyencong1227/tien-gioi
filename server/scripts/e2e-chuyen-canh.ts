@@ -440,7 +440,15 @@ async function main() {
         !VISUAL || (mo.lop > 0 && mo.cay !== "running" && mo.tham === 0) || mo.cho >= 750,
         `màn mở khi cảnh đã vào chỗ hoặc đã hết hạn chờ: ${JSON.stringify(mo)}`,
       );
-      if (VISUAL) ok(`lúc màn bắt đầu mở, cảnh: ${JSON.stringify(mo)}`);
+      if (VISUAL) {
+        ok(`lúc màn bắt đầu mở, cảnh: ${JSON.stringify(mo)}`);
+        // Runner chậm: màn mở vì hết hạn chờ, lớp hình và cây vào chỗ sau đó. Chờ theo điều kiện rồi mới kiểm bản đồ đích
+        await T.waitFor(
+          `window.__scene.visualLayers.length === 3 && !!window.__scene.scenery && window.__scene.scenery.state !== 'running'`,
+          "lớp hình và cây của bản đồ đích vào chỗ",
+          20000,
+        );
+      }
       const bao = (await ev(
         `({ ...window.__bao, con: document.body.classList.contains('reconnecting') })`,
       )) as { banner: number; chan: number; con: boolean };
