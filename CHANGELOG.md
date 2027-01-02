@@ -10,12 +10,14 @@
 
 ### Người chơi
 
+- **Cỡ nút Nhỏ / Vừa / Lớn (C, mục 151.7, #3884):** trên điện thoại, Cài đặt có mục "Cỡ nút trên màn chơi", đổi là thấy ngay và được nhớ. Màn nhỏ thì Lớn chỉ nới ít hoặc giữ như Vừa, để nút không che nhân vật và thanh trùm.
 - **Đổi bên nút cho người thuận tay trái (C, mục 151.7, #3884):** trên điện thoại, Cài đặt có ô "Đổi bên nút". Bật lên thì nút đánh sang trái, điều khiển di chuyển sang phải, các bảng trên màn chơi cũng đổi bên theo.
 - **Âm Sương Trạch: bãi cát ven biển có đồ triều bỏ lại (J, #3989):** vỏ sò, ốc, sao biển, rong dạt nằm rải rác, không chặn đường.
 - **Tên của bạn không còn bị tán cây, mái nhà che mất một góc (J, #3989):** chữ nổi lên trên khi cây đứng chếch phía trước chạm vào tên.
 - **U Hùng Lĩnh: đá nhỏ ven đường có dáng đá (J, #3989):** trước đây mỗi viên nằm trên một miếng nền vuông như bị dán vào đất; va chạm không đổi.
 - **Cổng phụ có lối lát cũ dẫn vào trong (J, #3989):** ở Hắc Phong, Hàn Vân, Lang Hoang và Uy Vân, cổng ở mép bản đồ trước đây đứng trơ giữa bãi; nay có phiến đá cũ lát từ chân cổng, thưa dần vào trong. Đường đi được không đổi.
 - **Khung chat không còn đè bảng Tổ đội và nhãn Nhiệm vụ (C, #3884):** trên điện thoại nhỏ nằm ngang dùng D-pad, khung chat vừa có tin nay ngắn lại vừa chỗ trống.
+- **Công pháp có mục gập "Chưa học" (B, A giao 02/01/2027, Refs #3879):** cuối danh sách chiêu có mục "Chưa học (N)", gập sẵn. Mở ra thấy từng chiêu chưa học kèm kinh quyển và nơi lấy ("Bán ở Hà lão (Lạc Hà Trấn)", "Rơi từ Xích Mãng (trùm) · Lạc Hà Trấn / Hắc Phong Cốc"): chiêu đủ cảnh giới (ghi "Học được ngay") đứng trước, chiêu còn thiếu ghi "Cần đạt ..." theo bậc tăng dần; hiện 12 chiêu mỗi lần, có ô tìm riêng (không cần gõ dấu). Sổ chiêu còn trống thì mục này nằm ngay dưới nút "Mở Túi đồ" để người mới biết cần sách nào. Chỉ đọc dữ liệu cửa hàng / bảng rơi sẵn có, không đổi số liệu.
 - **Menu kiểu mới thành MẶC ĐỊNH, bảng cũ được gỡ (B, mục 150 / 151, Refs #3880 #3881 #3882; A chốt bật mặc định):** Đạo thể (sáu ô hai bên nhân vật, dấu ▲ tốt hơn, nút Mặc N món, Thọ nguyên / Thần thức), Túi đồ (▲, lọc, sắp xếp, khoá món), Công pháp (khung xem trước chiêu, gắn ô bằng một chạm), Nhiệm vụ (thẻ có mặt người giao, hình mục tiêu, tiến độ, Dẫn đường một chạm) và Menu ☰ ô hình lớn trên điện thoại nay hiện cho MỌI người chơi, không cần `?menu=moi`. Không còn `?menu=cu`: các bảng Nhân vật, Công pháp và thẻ "Đang làm" của Sổ nhiệm vụ kiểu cũ đã xoá khỏi mã (gói tải lười `ui-panels` nhẹ đi ~4,7 KB, tổng JS khởi động ~1 KB); thẻ "Đã hoàn thành", lưới Túi, hộp xác nhận vứt và hàng nút HUD trên máy tính giữ nguyên. Id nút cũ (`#btn-char`, `#btn-skills`...) và phím tắt giữ nguyên.
 - **Tên và chức danh NPC rõ hơn trên điện thoại (N, #3985):** chữ vẽ đúng theo điểm màn hình nên hết nhoè (bậc đồ hoạ Thấp giữ như cũ), và nâng lên để chức danh không còn đè đỉnh đầu NPC.
 - **Quái và trùm đuổi theo không còn quẫy chân như nhấp nháy (M, #3970):** rõ nhất ở rắn, vượn con, cóc; tốc độ di chuyển không đổi.
@@ -30,6 +32,7 @@
 - **Số sát thương dễ đọc hơn khi đánh dồn (I, #3961):** số mới đẩy số cũ lên thay vì đè lên nhau; số của người chơi khác nhỏ và nhạt hơn số của mình; số máu mình mất hoặc hồi hiện dưới chân, không còn đè lên tên.
 - **Biểu tượng chiêu hệ Thổ dễ nhìn hơn (I, #3919):** nền ô tối hơn nên hình màu nâu không còn lẫn vào nền. Hình trong bảng giữ ô để đổi chiêu và đan cũng to hơn.
 - **Giữ ô để đổi chiêu và đan (C, mục 151.4, #3884):** trên cảm ứng, giữ ô chiêu 0,4 giây hiện tối đa sáu chiêu đã học chưa gắn (vừa dùng đứng trước), trượt ngón tới rồi thả để đổi, thả chỗ khác là huỷ. Giữ ô đan để chọn loại đan khác, máy nhớ lựa chọn. Lúc không đánh, chiêu và đan dùng khi nhấc ngón; đang đánh thì vẫn dùng ngay khi chạm.
+- **Nhân vật nữ tạo mới có kiểu tóc và khuôn mặt riêng (N, #3985):** trước đây nam và nữ mới tạo gần như một hình. Nhân vật đã có giữ nguyên hình.
 - **Đồ rơi chồng nhau đọc được tên (I, #3969):** nhiều món rơi một chỗ thì chỉ hiện tên món sắp nhặt và món hiếm hơn, không còn đè chữ lên nhau. Cài đặt đồ hoạ Thấp có vòng màu dưới đồ từ bậc lam trở lên.
 - **Ngự kiếm không còn bị tán cây, mái nhà che mất người (I, #3969):** đang bay thì nhân vật hiện trên cây và nhà.
 - **Số sát thương và hồi máu hiện rõ lâu hơn; đốm sáng hồi máu, đả tọa không còn che mặt nhân vật (I, #3969).** Đốm sáng khi đồ rơi và khi nhặt giữ đúng màu độ hiếm trên nền cỏ sáng.

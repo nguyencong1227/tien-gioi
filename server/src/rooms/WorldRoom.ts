@@ -73,11 +73,11 @@ import {
   LIFE_MSG,
   cosmeticOf,
   type CosmeticDef,
-  defaultLook,
   encodeLook,
   genderCode,
   realmLabel,
   sanitizeGender,
+  newLook,
   sanitizeLook,
   type InputMsg,
   type AttackMsg,
@@ -974,12 +974,12 @@ export class WorldRoom extends Room<WorldState> {
       name,
       secretHash,
       gender,
-      // Ngoại hình ban đầu (mục 81): CHỈ mục khởi đầu (chưa có kho ngoại trang), ô sai về bộ khởi đầu của giới; client cũ không gửi = bộ khởi đầu
+      // Ngoại hình ban đầu (mục 81): CHỈ mục khởi đầu (chưa có kho ngoại trang), ô sai / không gửi = bộ của nhân vật TẠO MỚI (`newLook`, #3985). Hồ sơ đã có đi đường `loadLook`, vẫn `defaultLook`
       look: encodeLook(
         sanitizeLook(look, {
           gender,
           owned: new Set(),
-          prev: defaultLook(gender, this.world.cosmetics),
+          prev: newLook(gender, this.world.cosmetics),
           mode: "create",
           table: this.world.cosmetics,
         }),

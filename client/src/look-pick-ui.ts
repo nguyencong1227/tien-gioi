@@ -76,14 +76,16 @@ export function mountLookPick(host: HTMLElement, groupId: string): MountedLookPi
     persistLookView(localStorage, view);
     // bảng ở MÀN KHÁC (tạo đạo hiệu <-> chế độ cũ) dùng chung `tg.pendingLook`: báo để nó hiện đúng thứ sẽ gửi đi
     document.dispatchEvent(
-      new CustomEvent(LOOK_SYNC_EVENT, { detail: { source: groupId, look: view.look } }),
+      new CustomEvent(LOOK_SYNC_EVENT, {
+        detail: { source: groupId, gender: view.gender, look: view.look },
+      }),
     );
   };
 
   const onSync = (e: Event) => {
-    const d = (e as CustomEvent<{ source?: unknown; look?: unknown }>).detail;
+    const d = (e as CustomEvent<{ source?: unknown; gender?: unknown; look?: unknown }>).detail;
     if (!d || d.source === groupId) return; // chính mình phát thì bỏ qua
-    view = adoptLook(view, d.look);
+    view = adoptLook(view, d.look, sanitizeGender(d.gender));
     renderEdit();
     preview.core.setLook(view.gender, view.look);
   };

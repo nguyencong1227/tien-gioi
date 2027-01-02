@@ -16,6 +16,7 @@ import {
   decodeLook,
   defaultLook,
   encodeLook,
+  newLook,
   type CosmeticDef,
   type Look,
   type WardrobeMsg,
@@ -157,6 +158,33 @@ describe("ngoại hình theo lớp ở phòng thật (bảng thật: mặt + tó
     const room = await join(name, encodeLook(l), "nu");
     expect(decodeLook(publicLook(room), "nu")).toEqual(l);
     expect((await loadPlayer(name))?.look).toBe(encodeLook(l));
+  });
+
+  it("nữ tạo mới không gửi look: bộ của nhân vật tạo mới, lưu vào hồ sơ; vào lại giữ nguyên (#3985)", async () => {
+    const name = newName();
+    const room = await join(name, undefined, "nu");
+    expect(publicLook(room)).toBe(encodeLook(newLook("nu")));
+    expect((await loadPlayer(name))?.look).toBe(encodeLook(newLook("nu")));
+    await leave(room);
+    expect(publicLook(await join(name))).toBe(encodeLook(newLook("nu")));
+  });
+
+  it("nữ chủ động chọn tóc 1 + mặt 1 lúc tạo: được giữ (#3985)", async () => {
+    const name = newName();
+    const room = await join(name, encodeLook(defaultLook("nu")), "nu");
+    expect(decodeLook(publicLook(room), "nu")).toMatchObject({ hair: 1, face: 1 });
+    expect((await loadPlayer(name))?.look).toBe(encodeLook(defaultLook("nu")));
+  });
+
+  it("hồ sơ NỮ cũ không có look: vẫn tóc 1 + mặt 1, kể cả khi client gửi look (#3985)", async () => {
+    const name = newName();
+    await leave(await join(name, undefined, "nu"));
+    const rec = (await loadPlayer(name))!;
+    expect(rec.gender).toBe("nu");
+    delete rec.look;
+    await savePlayer(rec);
+    const again = await join(name, encodeLook(newLook("nu")), "nu");
+    expect(publicLook(again)).toBe(encodeLook(defaultLook("nu")));
   });
 
   it("CHỈ lần tạo hồ sơ được chọn: vào lại gửi look khác thì BỎ QUA", async () => {
