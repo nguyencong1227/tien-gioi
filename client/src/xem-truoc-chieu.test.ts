@@ -12,6 +12,7 @@ import {
   dungCanh,
   lucDungYen,
   tamHinh,
+  RONG_TOI_DA,
   vungNhin,
 } from "./xem-truoc-chieu-canh";
 
@@ -58,14 +59,18 @@ describe("kịch bản: mọi chiêu học được", () => {
     }
   });
 
-  it("vùng nhìn 16:9 ôm trọn người, quái, và không rộng quá mức canvas nhỏ", () => {
+  it("vùng nhìn 16:9 ôm trọn người, quái, và không rộng quá cỡ khung điện thoại", () => {
     for (const d of LEARNABLE_SKILLS) {
       const c = canhCua(d.id);
       const n = vungNhin(c, to[d.id]!);
       expect(Math.abs(n.w / n.h - TI_LE_KHUNG), d.id).toBeLessThan(0.03);
       expect(n.x <= -20 && n.x + n.w >= c.quai.x + 20, d.id).toBe(true);
       expect(n.y <= -55 && n.y + n.h >= 12, d.id).toBe(true);
-      expect(n.w, d.id).toBeLessThan(640);
+      expect(n.w, d.id).toBeLessThanOrEqual(RONG_TOI_DA);
+      for (let t = 0; t < c.vong; t += 50) {
+        const x = c.nguoiX(t);
+        expect(x - 20 >= n.x && x + 20 <= n.x + n.w, `${d.id} lúc ${t}`).toBe(true);
+      }
     }
   });
 
@@ -250,6 +255,21 @@ describe("mountSkillPreview", () => {
     h.mo();
     await cho();
     expect(h.host.dataset.xemTruoc).toBe("missing");
+  });
+
+  it("kho hình nhân vật hỏng: vẫn xem được chiêu, không để lỗi trôi ra ngoài", async () => {
+    const troi = vi.fn();
+    process.on("unhandledRejection", troi);
+    g.mt.kho = () => Promise.reject(new Error("kho"));
+    g.mo();
+    g.hien(true);
+    await cho();
+    await new Promise((ok) => setTimeout(ok, 0));
+    process.off("unhandledRejection", troi);
+    expect(troi).not.toHaveBeenCalled();
+    g.buoc(16);
+    expect(g.host.dataset.xemTruoc).toBe("ready");
+    expect(g.cvs[0]!.ve).toBeGreaterThan(0);
   });
 
   it("đường chân và yêu cầu ngoại hình khớp phần còn lại của game", () => {
