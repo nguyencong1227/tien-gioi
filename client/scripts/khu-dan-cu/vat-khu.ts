@@ -29,7 +29,7 @@ import { VAT_DAT as DAT_VUON } from "../ky-canh/bo-cuc-linh-vien-son";
 import type { BoCuc } from "./bo-cuc";
 import { DEN_MIEU, type Do, DUOI_NUOC, hinhCua, LOAI, SAT_DAT } from "./do-lac-ha-rong";
 import { congPhuong } from "./cong-phuong.mjs";
-import { cauVan, sanDai } from "./loi-di-vung.mjs";
+import { cauVan, loiCu, sanDai } from "./loi-di-vung.mjs";
 import { congAi, leuLinh, soaiPhu, vongLauAi } from "./nha-ai.mjs";
 import { leuDa, nhaSan, nhaTuyet, nhaVan, thuyenQuan } from "./nha-vung.mjs";
 import { leuQuy, nhaAi, nhaKiem } from "./nha-vung-2.mjs";
@@ -232,8 +232,9 @@ function bongRong([ten, x, y]: Do, rong: number): Pick<VatKhu, "bong" | "bong2">
 
 export function vatKhu(bc: BoCuc): VatKhu[] {
   const K = (N.KIEU as Record<string, unknown>)[bc.kieu];
-  const bo = {
+  const bo: typeof ve = {
     ...ve,
+    loi_cu: (_, p) => loiCu(bc.map, p.n, p.hat),
     ...(NHA_VUNG[bc.map] ? veVung(bc.map) : TRAM[bc.map] ? veTram(bc.map) : {}),
     ...(bc.map === "han_giao_linh" ? VE_GIAO : {}),
   };
@@ -245,7 +246,8 @@ export function vatKhu(bc: BoCuc): VatKhu[] {
     const cx = (x + a / 2) * TILE;
     const day = (y + b) * TILE;
     const doc = c.v === "tuong_doc";
-    const lech = doc || c.v === "tran" ? 0 : !c.dat ? 2 : c.v === "cau" ? 20 : 16;
+    const lech =
+      doc || c.v === "tran" || c.v === "loi_cu" ? 0 : !c.dat ? 2 : c.v === "cau" ? 20 : 16;
     ra.push({
       v: c.v,
       khung: [s],

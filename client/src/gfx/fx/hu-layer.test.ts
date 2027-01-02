@@ -15,8 +15,10 @@ import {
   HU_PIN_MARGIN_MS,
   HuLayer,
   huFrameAt,
+  huStill,
+  huStillAlpha,
 } from "./hu-layer";
-import { HU_CHIM_TUYET, mauVienChieu, NEN_TRANG } from "./hu-vien";
+import { HU_VIEN_ALPHA, HU_CHIM_TUYET, mauVienChieu, NEN_TRANG } from "./hu-vien";
 import { getMap, LEARNABLE_SKILLS } from "@tien-gioi/shared";
 import { WARN_DEPTH } from "./telegraph-layer";
 
@@ -279,19 +281,46 @@ describe("HuLayer.play", () => {
     expect(sprites).toHaveLength(0);
   });
 
-  it("giảm chuyển động: không phát (hạt hiện có lo), kể cả chiêu của mình", () => {
+  it("giảm chuyển động (#3984): MỘT khung đứng yên ở giữa tờ, không dư ảnh, rõ nửa đầu rồi mờ tới hết; hết giờ thì trả về pool", () => {
     const { layer, sprites } = dung({ reduced: true });
-    expect(layer.play(cast())).toBe(false);
-    expect(sprites).toHaveLength(0);
-    expect(layer.stats().limited).toBe(1);
+    expect(layer.play(cast({ ghosts: 3 }))).toBe(true);
+    expect(sprites).toHaveLength(1);
+    const s = sprites[0]!;
+    expect(s.visible).toBe(true);
+    for (let t = 0; t < DUR; t += 20) {
+      layer.update(1000 + t);
+      expect(s.last("frame"), `t=${t}`).toEqual([huStill(INFO.frames)]);
+      expect((s.last("alpha") as number[])[0], `t=${t}`).toBeCloseTo(huStillAlpha(t / DUR), 10);
+    }
+    layer.update(1000 + DUR);
+    expect(layer.stats().active).toBe(0);
+    expect(layer.stats().limited).toBe(0);
   });
 
-  it("giảm chuyển động: KHÔNG xin tải tờ chưa nạp (tải một tờ không bao giờ phát chỉ tốn băng thông), không tính notReady, tính limited (A góp ý ở #2918)", () => {
+  it("giảm chuyển động: viền lót mờ cùng nhịp, không đậm hơn mức của nó", () => {
+    const { layer, sprites } = dung({ reduced: true, vien: () => 0x123456 });
+    layer.play(cast());
+    expect(sprites.length).toBeGreaterThan(1);
+    layer.update(1000 + DUR * 0.25);
+    expect(sprites[0]!.last("alpha")).toEqual([HU_VIEN_ALPHA]);
+    layer.update(1000 + DUR * 0.75);
+    expect((sprites[0]!.last("alpha") as number[])[0]).toBeCloseTo(HU_VIEN_ALPHA / 2, 10);
+  });
+
+  it("giảm chuyển động: tờ chưa nạp thì xin tải như thường (lần sau có hình)", () => {
     const g = dung({ reduced: true, ready: false });
     expect(g.layer.play(cast())).toBe(false);
-    expect(g.layer.play(cast({ mine: false }))).toBe(false);
-    expect(g.asked).toEqual([]);
-    expect(g.layer.stats()).toMatchObject({ limited: 2, notReady: 0, played: 0 });
+    expect(g.asked).toEqual([["a", HU_PRIO_OWN]]);
+    expect(g.layer.stats()).toMatchObject({ limited: 0, notReady: 1, played: 0 });
+  });
+
+  it("`huStill` nằm trong tờ và không phải khung đầu / cuối khi tờ từ ba khung; `huStillAlpha` trong 0..1", () => {
+    expect(huStill(1)).toBe(0);
+    for (let n = 3; n <= 16; n++) {
+      expect(huStill(n)).toBeGreaterThan(0);
+      expect(huStill(n)).toBeLessThan(n - 1);
+    }
+    expect([-1, 0, 0.5, 0.75, 1, 2].map(huStillAlpha)).toEqual([1, 1, 1, 0.5, 0, 0]);
   });
 
   it("dữ liệu hỏng (tầm không dương, toạ độ NaN): không phát", () => {
@@ -382,15 +411,26 @@ describe("HuLayer.playBolt", () => {
     expect(h.layer.playBolt(bolt())).toBe(false);
   });
 
-  it("giảm chuyển động: playBolt KHÔNG xin tải tờ chưa nạp, tính limited", () => {
-    const g = dung({ info: BOLT_INFO, reduced: true, ready: false });
-    expect(g.layer.playBolt(bolt())).toBe(false);
-    expect(g.asked).toEqual([]);
-    expect(g.layer.stats()).toMatchObject({ limited: 1, notReady: 0, played: 0 });
+  it("giảm chuyển động (#3984): đạn VẪN bay đúng đường nhưng đứng một khung; trúng thì một khung rồi mờ đi", () => {
+    const g = dung({ info: BOLT_INFO, reduced: true });
+    expect(g.layer.playBolt(bolt())).toBe(true);
+    const plan = planHuBolt(BOLT_INFO, seg, false)!;
+    const s = g.sprites[0]!;
+    const st = { phase: "fly" as const, x: 0, y: 0, frame: 0 };
+    for (let t = 0; t < plan.flyMs; t += 40) {
+      g.layer.update(1000 + t);
+      const o = huBoltAt(plan, t, { ...st });
+      expect(s.last("pos"), `t=${t}`).toEqual([o.x, o.y]);
+      expect(s.last("frame"), `t=${t}`).toEqual([plan.flyFrom]);
+    }
+    g.layer.update(1000 + plan.flyMs + plan.hitMs * 0.75);
+    expect(s.last("frame")).toEqual([plan.hitFrom + huStill(plan.hitTo - plan.hitFrom + 1)]);
+    expect((s.last("alpha") as number[])[0]).toBeCloseTo(0.5, 10);
+    g.layer.update(1000 + plan.totalMs);
+    expect(g.layer.stats().active).toBe(0);
   });
 
-  it("giảm chuyển động: không phát; bậc Thấp: của mình luôn phát, người khác tối đa HU_OTHERS_MAX.low", () => {
-    expect(dung({ info: BOLT_INFO, reduced: true }).layer.playBolt(bolt())).toBe(false);
+  it("bậc Thấp: của mình luôn phát, người khác tối đa HU_OTHERS_MAX.low", () => {
     const { layer } = dung({ info: BOLT_INFO, tier: "low" });
     for (let i = 0; i < HU_OTHERS_MAX.low; i++)
       expect(layer.playBolt(bolt({ mine: false })), `người ${i}`).toBe(true);
@@ -452,13 +492,13 @@ describe("HuLayer.prefetch", () => {
     expect(mid.asked).toHaveLength(4);
   });
 
-  it("hình chưa có hình HU (bolt đi đường riêng, vùng / bẫy / tượng / hào quang và xích đã tải sẵn: xem hu-layer-persist / hu-layer-chain.test.ts) và giảm chuyển động thì không tải sẵn", () => {
+  it("hình chưa có hình HU (bolt đi đường riêng, vùng / bẫy / tượng / hào quang và xích đã tải sẵn: xem hu-layer-persist / hu-layer-chain.test.ts) thì không tải sẵn; giảm chuyển động vẫn tải sẵn (#3984)", () => {
     const g = dung({ ready: false });
     for (const shape of ["bolt", "lạ"]) g.layer.prefetch("a", shape);
     expect(g.asked).toEqual([]);
     const r = dung({ ready: false, reduced: true });
     r.layer.prefetch("a", "cone");
-    expect(r.asked).toEqual([]);
+    expect(r.asked).toEqual([["a", HU_PRIO_OWN]]);
   });
 
   it("đổi bậc đồ hoạ thì xin lại (kho đã dọn)", () => {

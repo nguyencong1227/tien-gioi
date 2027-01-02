@@ -264,21 +264,18 @@ try {
   await click("auth-recovery-continue-btn");
   await waitFor(visible("character"), 3000, "màn đạo hiệu");
   step("3a", `đăng ký ok, mã khôi phục ${code1}, bắt tick xác nhận mới cho đi tiếp`);
-  // Ảnh xem trước ở ô chọn giới tính (nit A ở #1786): hai ô, mỗi ô một ảnh cắt từ atlas THẬT (nữ: gói `atlas:than_xianxia`; nam: chibi ở atlas chính), URL tải được
+  // Ảnh xem trước ở ô chọn giới tính (#3985): hai ô, mỗi ô một khung của tờ `gioi-tinh.png` (nhân vật đang dùng trong game), ảnh tải được
   await waitFor(
-    `(() => { const els = [...document.querySelectorAll('#auth-char-gender .gender-preview')]; const nu = els.find((e) => e.dataset.gender === 'nu'); const nam = els.find((e) => e.dataset.gender === 'nam'); return els.length === 2 && !!nu && !!nam && !nu.hidden && !nam.hidden && nu.getBoundingClientRect().width > 0 && nam.getBoundingClientRect().width > 0 && nu.style.backgroundImage.includes('atlas-than_xianxia/atlas.png') && nam.style.backgroundImage.includes('/assets/atlas.png'); })()`,
+    `(() => { const els = [...document.querySelectorAll('#auth-char-gender .gender-preview')]; const nu = els.find((e) => e.dataset.gender === 'nu'); const nam = els.find((e) => e.dataset.gender === 'nam'); if (els.length !== 2 || !nu || !nam) return false; const [a, b] = [getComputedStyle(nam), getComputedStyle(nu)]; return [nam, nu].every((e) => e.getBoundingClientRect().width === 40 && e.getBoundingClientRect().height === 52) && [a, b].every((s) => s.backgroundImage.includes('/assets/bieu-tuong/gioi-tinh.png')) && a.backgroundPositionX !== b.backgroundPositionX; })()`,
     10000,
     "hai ảnh xem trước thân Nam / Nữ ở ô chọn giới tính",
   );
-  const previewLoads = await ev(
-    `Promise.all([...document.querySelectorAll('#auth-char-gender .gender-preview')].map((e) => new Promise((r) => { const m = /url\\("([^"]+)"\\)/.exec(e.style.backgroundImage); if (!m) return r(false); const i = new Image(); i.onload = () => r(i.naturalWidth > 0); i.onerror = () => r(false); i.src = m[1]; }))).then((a) => JSON.stringify(a))`,
+  const previewSize = await ev(
+    `new Promise((r) => { const i = new Image(); i.onload = () => r(i.naturalWidth + 'x' + i.naturalHeight); i.onerror = () => r('lỗi'); i.src = '/assets/bieu-tuong/gioi-tinh.png'; })`,
   );
-  if (previewLoads !== "[true,true]")
-    throw new Error("URL ảnh xem trước KHÔNG tải được ảnh thật: " + previewLoads);
-  step(
-    "3a'",
-    "ô chọn giới tính có ảnh xem trước thân Nam (chibi) / Nữ (Xianxia), URL tải được ảnh",
-  );
+  if (previewSize !== "80x52")
+    throw new Error("ảnh xem trước Nam / Nữ KHÔNG tải được đúng cỡ: " + previewSize);
+  step("3a'", "ô chọn giới tính có ảnh xem trước thân Nam / Nữ, ảnh tải được");
   await shot("1b-chon-gioi-tinh.png");
   // Ô chọn giới tính (NV-02): hai ô Nam / Nữ, mặc định Nam; chọn Nữ rồi kiểm lần vào phòng đầu MANG `gender: "nu"` và `tg.pendingGender` bị xoá sau đó
   const genderValues = await ev(

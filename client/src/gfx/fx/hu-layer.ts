@@ -1,7 +1,7 @@
 /**
  * Lớp phát hình chiêu HU (#2869 L2a): MỖI lần dùng chiêu tức thời (cone / line / fan / self / ground / dash) có tờ SẴN thì một Sprite lấy từ POOL phát hết các khung rồi trả lại pool.
  * Việc tính (vị trí, góc, tỉ lệ, nhịp khung, cổng số lượng) ở `hu-fx.ts` (thuần, có test); texture ở `hu-textures.ts`; ở đây chỉ có Sprite và vòng cập nhật mỗi khung (như `PersistLayer`).
- * KHÔNG tốn ngân sách emitter (không hạt), nhưng chịu `HuPlayLimiter` (số hình của người khác đồng thời theo bậc) và giảm chuyển động (không phát: hạt hiện có lo).
+ * KHÔNG tốn ngân sách emitter (không hạt), nhưng chịu `HuPlayLimiter` (số hình của người khác đồng thời theo bậc); giảm chuyển động thì hiện MỘT khung đứng yên (`huStill`) rồi mờ đi, không dư ảnh (#3984).
  *
  * Độ sâu: `ground` là hình MẶT ĐẤT nên nằm dưới mọi thực thể và dưới vùng báo trước đòn của quái (`HU_GROUND_DEPTH` < `WARN_DEPTH`): hình của người chơi không được che tín hiệu nguy hiểm.
  * Các hình còn lại sắp theo hàng y của chân người dùng (`y + 1`, như vệt chém `fxSlash`); riêng `HU_SAU_NGUOI` ở sau người (`y - HU_SAU_NGUOI_LUI`).
@@ -57,6 +57,14 @@ export function huFrameAt(elapsed: number, frames: number, frameMs: number): num
   return f >= frames ? -1 : f;
 }
 
+/**
+ * Giảm chuyển động: khung đứng yên trong `n` khung. Mốc 45 % đo trên 105 tờ tức thời: trung bình còn 89 % độ đậm của khung đậm nhất (khung đầu / cuối gần như trống).
+ */
+export const huStill = (n: number): number => Math.floor((n - 1) * 0.45 + 0.5);
+
+/** Giảm chuyển động: độ đục của khung đứng yên sau `k` phần (0..1) thời gian: rõ nửa đầu rồi mờ đi, không tắt phụt. */
+export const huStillAlpha = (k: number): number => Math.min(1, Math.max(0, 2 - 2 * k));
+
 export interface HuLayerDeps {
   textures: HuTextures;
   tier: () => HuTier;
@@ -92,6 +100,8 @@ interface Item {
   frames: number;
   frameMs: number;
   frame: number;
+  /** Giảm chuyển động lúc bắt đầu phát: đứng yên ở `huStill` */
+  still: boolean;
   /** Có = sprite của ĐẠN BAY (đường bay + khung bay / trúng theo `hu-bolt.ts`) thay vì hình tức thời */
   bolt?: HuBoltPlan;
   /** Đoạn của CHUỖI trễ: ẩn tới `start` (`playChain`), tới giờ thì hiện và phát khung 0 */
@@ -137,7 +147,7 @@ export interface HuLayerStats {
   active: number;
   pooled: number;
   played: number;
-  /** Bị cổng từ chối (đủ hình của người khác / giảm chuyển động) */
+  /** Bị cổng từ chối (đủ hình của người khác) */
   limited: number;
   /** Tờ chưa sẵn nên chỉ có hạt */
   notReady: number;
@@ -171,11 +181,6 @@ export class HuLayer {
     const left = castFacesLeft(a.angle, this.left.has(by));
     if (left) this.left.add(by);
     else this.left.delete(by);
-    // giảm chuyển động: KHÔNG phát và KHÔNG xin tải tờ (tải một tờ không bao giờ được phát chỉ tốn băng thông và chỗ trong kho), như `prefetch` (A góp ý ở #2918)
-    if (this.d.reduced()) {
-      this.limited++;
-      return false;
-    }
     const tex = this.d.textures.get(a.skill);
     if (!tex) {
       // chưa nạp (hoặc chưa biết có hình không): xin, của mình ưu tiên hơn; lần dùng SAU mới có hình. `request` tự bỏ qua chiêu không có tờ và tự tải manifest lười
@@ -203,7 +208,6 @@ export class HuLayer {
       !this.limiter.tryStart({
         mine: a.mine,
         tier: this.d.tier(),
-        reducedMotion: this.d.reduced(),
         now: a.now,
         durationMs: plan.durationMs,
       })
@@ -211,7 +215,9 @@ export class HuLayer {
       this.limited++;
       return false;
     }
-    const ghosts = Math.min(HU_GHOST_ALPHA.length, Math.max(0, a.ghosts ?? 0));
+    const still = this.d.reduced();
+    const ghosts = still ? 0 : Math.min(HU_GHOST_ALPHA.length, Math.max(0, a.ghosts ?? 0));
+    const first = still ? huStill(plan.frames) : 0;
     this.d.textures.pin(a.skill, plan.durationMs + ghosts * plan.frameMs + HU_PIN_MARGIN_MS);
     const depth =
       a.shape === "ground"
@@ -234,14 +240,15 @@ export class HuLayer {
           .setAlpha(HU_VIEN_ALPHA)
           .setVisible(true)
           .setActive(true);
-        s.setFrame(0);
+        s.setFrame(first);
         this.active.push({
           s,
           key: tex.key,
           start: a.now,
           frames: plan.frames,
           frameMs: plan.frameMs,
-          frame: 0,
+          frame: first,
+          still,
           vien: true,
         });
       }
@@ -259,14 +266,15 @@ export class HuLayer {
         .setAlpha(i ? HU_GHOST_ALPHA[i - 1]! : 1)
         .setVisible(i === 0)
         .setActive(true);
-      s.setFrame(0);
+      s.setFrame(first);
       this.active.push({
         s,
         key: tex.key,
         start: a.now + i * plan.frameMs,
         frames: plan.frames,
         frameMs: plan.frameMs,
-        frame: 0,
+        frame: first,
+        still,
         pending: i > 0,
       });
     }
@@ -276,13 +284,9 @@ export class HuLayer {
 
   /**
    * Phát hình cho MỘT đoạn đạn bay của người chơi (`pbolt`): sprite bay theo đường máy chủ tính (khung `bay` lặp), tới cuối đoạn thì phát khung `trung` một lần tại điểm cuối (`hu-bolt.ts`).
-   * `true` = đã phát: mã gọi KHÔNG vẽ đạn bằng Graphics nữa. `false` (tờ chưa sẵn, thiếu pha bay / trúng, giảm chuyển động, đủ hình của người khác) thì mã gọi giữ đạn hiện có.
+   * `true` = đã phát: mã gọi KHÔNG vẽ đạn bằng Graphics nữa. `false` (tờ chưa sẵn, thiếu pha bay / trúng, đủ hình của người khác) thì mã gọi giữ đạn hiện có.
    */
   playBolt(a: HuBoltArgs): boolean {
-    if (this.d.reduced()) {
-      this.limited++;
-      return false;
-    }
     const tex = this.d.textures.get(a.skill);
     if (!tex) {
       this.d.textures.request(a.skill, a.mine ? HU_PRIO_OWN : HU_PRIO_OTHER);
@@ -299,7 +303,6 @@ export class HuLayer {
       !this.limiter.tryStart({
         mine: a.mine,
         tier: this.d.tier(),
-        reducedMotion: this.d.reduced(),
         now: a.now,
         durationMs: plan.totalMs,
       })
@@ -326,6 +329,7 @@ export class HuLayer {
       frames: 0,
       frameMs: plan.frameMs,
       frame: st.frame,
+      still: this.d.reduced(),
       bolt: plan,
     });
     this.played++;
@@ -334,14 +338,10 @@ export class HuLayer {
 
   /**
    * Phát hình cho MỘT chuỗi sét (`fx chain`): mỗi đoạn nối hai điểm liền kề là một sprite (xoay theo đoạn, dài đúng đoạn), phát MỘT lần, đoạn `i` trễ `i * CHAIN_SEG_MS` (`hu-chain.ts`).
-   * Cả chuỗi tính MỘT hình trong cổng số lượng của người khác. `true` = đã phát (hạt hiện có VẪN phát, như hình tức thời); `false` (tờ chưa sẵn / không có hình / giảm chuyển động / đủ hình của
+   * Cả chuỗi tính MỘT hình trong cổng số lượng của người khác. `true` = đã phát (hạt hiện có VẪN phát, như hình tức thời); `false` (tờ chưa sẵn / không có hình / đủ hình của
    * người khác / không đoạn nào đủ dài) thì chỉ có hạt.
    */
   playChain(a: HuChainArgs): boolean {
-    if (this.d.reduced()) {
-      this.limited++;
-      return false;
-    }
     const tex = this.d.textures.get(a.skill);
     if (!tex) {
       this.d.textures.request(a.skill, a.mine ? HU_PRIO_OWN : HU_PRIO_OTHER);
@@ -358,7 +358,6 @@ export class HuLayer {
       !this.limiter.tryStart({
         mine: a.mine,
         tier: this.d.tier(),
-        reducedMotion: this.d.reduced(),
         now: a.now,
         durationMs: plan.totalMs,
       })
@@ -367,6 +366,8 @@ export class HuLayer {
       return false;
     }
     this.d.textures.pin(a.skill, plan.totalMs + HU_PIN_MARGIN_MS);
+    const still = this.d.reduced();
+    const first = still ? huStill(plan.frames) : 0;
     for (const g of plan.segs) {
       const s = this.take(tex.key);
       s.setPosition(g.x, g.y)
@@ -377,14 +378,15 @@ export class HuLayer {
         .setAlpha(1)
         .setVisible(g.delayMs <= 0)
         .setActive(true);
-      s.setFrame(0);
+      s.setFrame(first);
       this.active.push({
         s,
         key: tex.key,
         start: a.now + g.delayMs,
         frames: plan.frames,
         frameMs: plan.frameMs,
-        frame: 0,
+        frame: first,
+        still,
         pending: g.delayMs > 0,
       });
     }
@@ -395,14 +397,10 @@ export class HuLayer {
   /**
    * Phát hình cho MỘT vật bền (`zone` / `trap` / `totem`) vừa dựng: sprite đứng yên ở tâm / chân vật, khung theo `pha.lap` (vào, lặp, ra; bẫy: chờ rồi cảnh nổ lúc `endPersist` `pop`), tồn tại như vật (`ms`, hoặc sớm hơn nếu `endPersist`).
    * Cùng `id` đã có sprite (tin gửi lại) thì thay. `true` = đã phát: `PersistLayer` chỉ còn vẽ vòng biên đúng bán kính thật (hỏi `persistActive`). `false` (tờ chưa sẵn / không phải hình có tờ /
-   * giảm chuyển động / đủ hình của người khác) thì mã gọi giữ hình Graphics đầy đủ hiện có. Tờ chưa nạp được xin nạp (lần dựng SAU mới có hình).
+   * đủ hình của người khác) thì mã gọi giữ hình Graphics đầy đủ hiện có. Tờ chưa nạp được xin nạp (lần dựng SAU mới có hình).
    */
   playPersist(a: HuPersistArgs): boolean {
     if (!isHuPersist(a.kind)) return false;
-    if (this.d.reduced()) {
-      this.limited++;
-      return false;
-    }
     const tex = this.d.textures.get(a.skill);
     if (!tex) {
       this.d.textures.request(a.skill, a.mine ? HU_PRIO_OWN : HU_PRIO_OTHER);
@@ -420,7 +418,6 @@ export class HuLayer {
       !this.limiter.tryStart({
         mine: a.mine,
         tier: this.d.tier(),
-        reducedMotion: this.d.reduced(),
         now: a.now,
         durationMs: a.ms,
       })
@@ -438,14 +435,19 @@ export class HuLayer {
       .setAlpha(0)
       .setVisible(true)
       .setActive(true);
-    s.setFrame(huPersistFrame(plan, 0, a.ms, null));
+    const still = this.d.reduced();
+    const first = still
+      ? plan.loopA + huStill(plan.loopB - plan.loopA + 1)
+      : huPersistFrame(plan, 0, a.ms, null);
+    s.setFrame(first);
     this.active.push({
       s,
       key: tex.key,
       start: a.now,
       frames: plan.frames,
       frameMs: plan.frameMs,
-      frame: 0,
+      frame: first,
+      still,
       persist: { id: a.id, plan, ms: a.ms, end: null },
     });
     this.played++;
@@ -484,12 +486,11 @@ export class HuLayer {
   }
 
   /**
-   * Tải sẵn tờ của chiêu trên thanh kỹ năng của MÌNH (ưu tiên cao nhất, mỗi chiêu một lần mỗi bậc) để lần dùng ĐẦU TIÊN đã có hình. Hình không thuộc L2a và giảm chuyển động (không bao giờ phát)
+   * Tải sẵn tờ của chiêu trên thanh kỹ năng của MÌNH (ưu tiên cao nhất, mỗi chiêu một lần mỗi bậc) để lần dùng ĐẦU TIÊN đã có hình. Hình không thuộc L2a
    * thì bỏ qua, khỏi tốn băng thông. Gọi mỗi khung cũng được: chỉ lần đầu mới đụng tới kho.
    */
   prefetch(skill: string, shape: string): void {
-    if (!(isHuImmediate(shape) || isHuPersist(shape) || isHuChain(shape)) || this.d.reduced())
-      return;
+    if (!(isHuImmediate(shape) || isHuPersist(shape) || isHuChain(shape))) return;
     const tier = this.d.tier();
     if (tier !== this.prefetchTier) {
       this.prefetchTier = tier;
@@ -514,8 +515,17 @@ export class HuLayer {
           this.release(i);
           continue;
         }
-        it.s.setAlpha(huPersistAlpha(p.plan, p.ms, elapsed, p.end));
-        const f = huPersistFrame(p.plan, elapsed, p.ms, p.end);
+        let alpha = huPersistAlpha(p.plan, p.ms, elapsed, p.end);
+        let f = huPersistFrame(p.plan, elapsed, p.ms, p.end);
+        if (it.still) {
+          // bẫy nổ: một khung của cảnh nổ rồi mờ đi; còn lại giữ nguyên khung của vòng lặp
+          const { kind, loopA, loopB, outro, frameMs } = p.plan;
+          if (kind === "trap" && p.end?.why === "pop" && outro > 0) {
+            f = loopB + 1 + huStill(outro);
+            alpha *= huStillAlpha((elapsed - p.end.at) / (outro * frameMs));
+          } else f = loopA + huStill(loopB - loopA + 1);
+        }
+        it.s.setAlpha(alpha);
         if (f !== it.frame) {
           it.frame = f;
           it.s.setFrame(f);
@@ -533,6 +543,12 @@ export class HuLayer {
           it.s
             .setRotation(it.bolt.hitRotation)
             .setScale(it.bolt.hitScale, uprightScale(it.bolt.hitRotation, it.bolt.hitScale));
+        if (it.still) {
+          const { flyFrom, hitFrom, hitTo, flyMs, hitMs } = it.bolt;
+          const hit = st.phase === "hit";
+          st.frame = hit ? hitFrom + huStill(hitTo - hitFrom + 1) : flyFrom;
+          if (hit) it.s.setAlpha(huStillAlpha((now - it.start - flyMs) / hitMs));
+        }
         if (st.frame !== it.frame) {
           it.frame = st.frame;
           it.s.setFrame(st.frame);
@@ -545,10 +561,15 @@ export class HuLayer {
         it.pending = false;
         it.s.setVisible(true);
       }
-      const f = huFrameAt(now - it.start, it.frames, it.frameMs);
+      let f = huFrameAt(now - it.start, it.frames, it.frameMs);
       if (f < 0 || !this.d.alive(it.key)) {
         this.release(i);
         continue;
+      }
+      if (it.still) {
+        f = it.frame;
+        const k = (now - it.start) / (it.frames * it.frameMs);
+        it.s.setAlpha(huStillAlpha(k) * (it.vien ? HU_VIEN_ALPHA : 1));
       }
       if (f !== it.frame) {
         it.frame = f;

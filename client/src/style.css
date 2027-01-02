@@ -574,15 +574,17 @@ body:has(#login:not([hidden])) {
   background: #fffaf0;
   cursor: var(--con-tro-bam, pointer);
 }
-/* Ảnh xem trước thân Nam / Nữ (cắt từ atlas, cỡ thật 1:1, điểm ảnh vuông); ẩn tới khi gói về, thiếu gói thì ô chỉ còn chữ */
+/* Ảnh xem trước Nam / Nữ: hai khung 40x52 của nhân vật đang dùng trong game (`scripts/gioi-tinh/gen-gioi-tinh.ts`), cỡ thật 1:1; ảnh không tải được thì ô còn chữ */
 .gender-preview {
   display: inline-block;
   flex: none;
-  background-repeat: no-repeat;
+  width: 40px;
+  height: 52px;
+  background: url("/assets/bieu-tuong/gioi-tinh.png") no-repeat 0 0;
   image-rendering: pixelated;
 }
-.gender-preview[hidden] {
-  display: none;
+.gender-preview[data-gender="nu"] {
+  background-position: -40px 0;
 }
 #login .gender-opt input {
   width: auto;

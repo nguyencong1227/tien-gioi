@@ -15,6 +15,7 @@ import "../skills-moi.css";
 import type { SkillSlot } from "@tien-gioi/shared";
 import { bieuTuongMenu, type BieuTuongMenu } from "../bieu-tuong-menu";
 import { withFocusKept } from "../panel-nav";
+import { unlearnedRows, sourceLine, type UnlearnedRow } from "../chua-hoc-model";
 import { BAR_SLOTS, elementColor } from "../skill-bar";
 import { skillIconSvg } from "../skill-icon";
 import type { SkillFacts, SkillRow, SkillsPanelModel } from "../skills-panel";
@@ -194,14 +195,33 @@ let deps: SkillsMoiDeps | null = null;
 let selectedId: string | null = null;
 let query = "";
 let detailOpen = false;
+/** Mục gập "Chưa học": mở / gập, ô tìm riêng, số hàng đang hiện (hiện thêm từng `FOLD_PAGE`). */
+let foldOpen = false;
+let foldText = "";
+let foldShown = 0;
+/** Số hàng "Chưa học" hiện mỗi lần (danh sách tới hơn trăm chiêu: vẽ hết một lượt là nặng trên máy yếu). */
+export const FOLD_PAGE = 12;
 let dom: {
   root: HTMLElement;
   hero: HTMLElement;
   find: HTMLInputElement;
   grid: HTMLElement;
+  /** Hộp chứa các ô chiêu (`display: contents`: ô vẫn là con của lưới); mục "Chưa học" nằm cạnh, cuối lưới */
+  tiles: HTMLElement;
   slots: HTMLElement;
   empty: HTMLElement;
+  fold: FoldDom;
 } | null = null;
+
+interface FoldDom {
+  root: HTMLElement;
+  head: HTMLButtonElement;
+  title: HTMLElement;
+  body: HTMLElement;
+  find: HTMLInputElement;
+  list: HTMLElement;
+  more: HTMLButtonElement;
+}
 
 /** Phần của phần tử DOM mà bộ giữ khung cần (để test chạy bằng Node với vật giả). */
 export interface StageHost {
@@ -290,6 +310,98 @@ function iconBox(row: Pick<SkillRow, "style" | "grade" | "elementId">, cls: stri
   return b;
 }
 
+function buildFold(): FoldDom {
+  const root = el("section", "skm-fold");
+  root.setAttribute("aria-label", "Chiêu chưa học");
+  const head = el("button", "skm-fold-head");
+  head.type = "button";
+  head.dataset.nav = "skm-fold";
+  head.setAttribute("aria-expanded", "false");
+  head.setAttribute("aria-controls", "skm-fold-body");
+  const title = el("span", "skm-fold-title");
+  head.append(title, el("span", "skm-fold-chev", "▾"));
+  head.addEventListener("click", () => {
+    foldOpen = !foldOpen;
+    if (foldOpen) foldShown = FOLD_PAGE;
+    renderFold();
+    if (foldOpen) head.scrollIntoView({ block: "nearest" });
+  });
+  const body = el("div", "skm-fold-body");
+  body.id = "skm-fold-body";
+  body.hidden = true;
+  const find = document.createElement("input");
+  find.type = "search";
+  find.className = "skm-fold-find";
+  find.maxLength = 64;
+  find.autocomplete = "off";
+  find.spellcheck = false;
+  find.placeholder = "Tìm chiêu chưa học…";
+  find.setAttribute(
+    "aria-label",
+    "Tìm chiêu chưa học theo tên, kinh quyển hoặc hệ (không cần gõ dấu)",
+  );
+  find.addEventListener("input", () => {
+    foldText = find.value;
+    foldShown = FOLD_PAGE;
+    renderFold();
+  });
+  const list = el("ul", "skm-fold-list");
+  const more = el("button", "skm-fold-more");
+  more.type = "button";
+  more.addEventListener("click", () => {
+    foldShown += FOLD_PAGE;
+    renderFold();
+  });
+  body.append(find, list, more);
+  root.append(head, body);
+  return { root, head, title, body, find, list, more };
+}
+
+function foldRowEl(r: UnlearnedRow): HTMLElement {
+  const li = el("li", `skm-fold-row${r.reachable ? " ready" : ""}`);
+  li.dataset.skill = r.id;
+  li.append(iconBox({ style: r.style, grade: r.grade, elementId: r.elementId }, "skm-fold-ico"));
+  const text = el("div", "skm-fold-text");
+  const top = el("div", "skm-fold-top");
+  top.append(el("b", "skm-fold-name", r.name));
+  top.append(el("span", "skm-fold-tag", r.reachable ? "Học được ngay" : (r.need ?? "")));
+  text.append(
+    top,
+    el(
+      "small",
+      "skm-fold-sub",
+      [r.element && `Hệ ${r.element}`, r.gradeName].filter(Boolean).join(" · "),
+    ),
+    el("small", "skm-fold-src", `Kinh quyển ${r.book}: ${sourceLine(r.id) || "chưa rõ nơi lấy"}`),
+  );
+  li.append(text);
+  return li;
+}
+
+/** Vẽ mục "Chưa học" (đếm ở tiêu đề luôn đúng; hàng chỉ dựng khi mở). Không vẽ lại lưới nên không lấy mất focus của ô tìm. */
+function renderFold(): void {
+  const model = deps?.model() ?? null;
+  const f = ensureDom().fold;
+  const learned = new Set((model?.rows ?? []).map((r) => r.id));
+  const rows = unlearnedRows(learned, { realm: model?.realm ?? 0, tier: model?.tier ?? 0 });
+  f.root.hidden = rows.length === 0;
+  f.title.textContent = `Chưa học (${rows.length})`;
+  f.head.setAttribute("aria-expanded", String(foldOpen));
+  f.root.classList.toggle("open", foldOpen);
+  f.body.hidden = !foldOpen;
+  if (!foldOpen) {
+    f.list.replaceChildren(); // gập thì bỏ hàng khỏi DOM (trăm chiêu: không giữ thừa)
+    return;
+  }
+  const shown = matchRows(rows, foldText);
+  const page = shown.slice(0, foldShown);
+  f.list.replaceChildren(...page.map(foldRowEl));
+  if (shown.length === 0) f.list.append(el("li", "skm-nomatch", "Không có chiêu nào khớp."));
+  const left = shown.length - page.length;
+  f.more.hidden = left <= 0;
+  f.more.textContent = `Hiện thêm ${Math.min(FOLD_PAGE, left)} chiêu (còn ${left})`;
+}
+
 function ensureDom(): NonNullable<typeof dom> {
   if (dom && dom.root.isConnected) return dom;
   const sheet = $("skills-modal");
@@ -315,6 +427,9 @@ function ensureDom(): NonNullable<typeof dom> {
   const grid = el("div", "skm-grid");
   grid.setAttribute("role", "group");
   grid.setAttribute("aria-label", "Chiêu đã học");
+  const tiles = el("div", "skm-tiles");
+  const fold = buildFold();
+  grid.append(tiles, fold.root);
   list.append(find, grid);
   const slots = el("div", "skm-slots");
   slots.setAttribute("role", "group");
@@ -335,7 +450,7 @@ function ensureDom(): NonNullable<typeof dom> {
   const bar = sheet.querySelector(":scope > .ptabs");
   if (bar) sheet.insertBefore(root, bar);
   else sheet.append(root);
-  dom = { root, hero, find, grid, slots, empty };
+  dom = { root, hero, find, grid, tiles, slots, empty, fold };
   return dom;
 }
 
@@ -467,9 +582,9 @@ function renderGrid() {
     });
     return b;
   });
-  d.grid.replaceChildren(...tiles);
+  d.tiles.replaceChildren(...tiles);
   if (rows.length > 0 && shown.length === 0)
-    d.grid.append(el("p", "skm-nomatch", "Không có chiêu nào khớp."));
+    d.tiles.append(el("p", "skm-nomatch", "Không có chiêu nào khớp."));
 }
 
 function renderSlots(model: SkillsPanelModel | null, row: SkillRow | null) {
@@ -508,15 +623,18 @@ function renderImpl() {
     const go = el("button", "skm-empty-go", "Mở Túi đồ");
     go.type = "button";
     go.addEventListener("click", () => deps?.openBag());
-    d.empty.replaceChildren(msg, go);
+    d.empty.replaceChildren(msg, go, d.fold.root);
     d.slots.hidden = true;
     stage.stop();
+    renderFold();
     return;
   }
+  if (d.fold.root.parentElement !== d.grid) d.grid.append(d.fold.root);
   const row = currentRow(model);
   d.find.hidden = model.rows.length < FIND_MIN;
   renderHero(row);
   renderGrid();
+  renderFold();
   renderSlots(model, row);
 }
 
@@ -530,6 +648,12 @@ export function reset(): void {
   selectedId = null;
   query = "";
   detailOpen = false;
+  foldOpen = false;
+  foldText = "";
+  foldShown = 0;
   stage.stop();
-  if (dom) dom.find.value = "";
+  if (dom) {
+    dom.find.value = "";
+    dom.fold.find.value = "";
+  }
 }

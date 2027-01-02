@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { HU_FRAME_MS, HU_OTHERS_MAX } from "./hu-fx";
 import { CT_GROUND_DEPTH } from "./ct-layer";
-import { HU_GROUND_DEPTH, HU_PIN_MARGIN_MS, HU_PERSIST_DEPTH, HuLayer } from "./hu-layer";
+import { HU_GROUND_DEPTH, HU_PIN_MARGIN_MS, HU_PERSIST_DEPTH, HuLayer, huStill } from "./hu-layer";
 import { HU_TOTEM_DEPTH_OFFSET, planHuPersist } from "./hu-persist";
 import { HU_PRIO_OTHER, HU_PRIO_OWN, type HuSheetInfo } from "./hu-store";
 import type { HuTex } from "./hu-textures";
@@ -142,7 +142,7 @@ describe("HuLayer.playPersist", () => {
     );
   });
 
-  it("không phát (và trả false): loại lạ hoặc tờ không khớp loại, tờ chưa sẵn (xin nạp theo ưu tiên), tờ có mà texture đã gỡ, giảm chuyển động (không xin tải)", () => {
+  it("không phát (và trả false): loại lạ hoặc tờ không khớp loại, tờ chưa sẵn (xin nạp theo ưu tiên), tờ có mà texture đã gỡ", () => {
     const a = dung();
     expect(a.layer.playPersist(zone({ kind: "aura" }))).toBe(false); // như trên
     expect(a.layer.playPersist(zone({ kind: "trap" }))).toBe(false); // tờ của dựng giả là tờ vùng
@@ -163,11 +163,40 @@ describe("HuLayer.playPersist", () => {
     c.alive.delete("hu-a");
     expect(c.layer.playPersist(zone())).toBe(false);
     expect(c.layer.stats().notReady).toBe(1);
+  });
 
-    const d = dung({ reduced: true });
-    expect(d.layer.playPersist(zone())).toBe(false);
-    expect(d.asked).toEqual([]);
-    expect(d.layer.stats().limited).toBe(1);
+  it("giảm chuyển động (#3984): vùng đứng một khung của vòng lặp, chỉ hiện dần / mờ dần; `persistActive` thật", () => {
+    const { layer, sprites } = dung({ reduced: true });
+    expect(layer.playPersist(zone())).toBe(true);
+    expect(layer.persistActive(7)).toBe(true);
+    for (let t = 0; t < 5000; t += 70) {
+      layer.update(1000 + t);
+      expect(sprites[0]!.frame, `t=${t}`).toBe(2 + huStill(4));
+    }
+    layer.update(1000 + 2500);
+    expect(sprites[0]!.alpha).toBe(1);
+    layer.update(1000 + 5001);
+    expect(layer.persistActive(7)).toBe(false);
+  });
+
+  it("giảm chuyển động: bẫy giữ khung chờ; nổ thì một khung của cảnh nổ rồi mờ đi", () => {
+    const { layer, sprites } = dung({
+      reduced: true,
+      info: { ...ZONE, shape: "trap", pha: undefined },
+    });
+    expect(layer.playPersist(zone({ kind: "trap" }))).toBe(true);
+    layer.update(2000);
+    expect(sprites[0]!.frame).toBe(0);
+    layer.endPersist(7, "pop", 2000);
+    const no = 7 * HU_FRAME_MS;
+    layer.update(2000);
+    expect(sprites[0]!.frame).toBe(1 + huStill(7));
+    expect(sprites[0]!.alpha).toBe(1);
+    layer.update(2000 + no * 0.75);
+    expect(sprites[0]!.frame).toBe(1 + huStill(7));
+    expect(sprites[0]!.alpha).toBeCloseTo(0.5, 10);
+    layer.update(2000 + no + 1);
+    expect(layer.persistActive(7)).toBe(false);
   });
 
   it("cổng số lượng: vùng của người khác chỉ tới `HU_OTHERS_MAX[bậc]`, của MÌNH luôn được", () => {
