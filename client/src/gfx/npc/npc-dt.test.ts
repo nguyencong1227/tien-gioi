@@ -46,7 +46,7 @@ const sheet = (over: Partial<NpcDtSheet> = {}): NpcDtSheet => ({
 describe("manifest THẬT của gói npc-dt", () => {
   it("đọc đủ 71 NPC, mỗi mục hợp lệ (tên tệp đúng dạng, neo trong khung, 8 khung mỗi động tác trong dải)", () => {
     expect(Object.keys(RAW.sheets)).toHaveLength(71);
-    expect(REAL.size).toBe(68); // không mục nào bị bỏ
+    expect(REAL.size).toBe(71); // không mục nào bị bỏ
     for (const s of REAL.values()) {
       expect(npcDtUrl(s.tep), s.id).toBe(`/assets/npc-dt/${s.tep}`);
       expect(s.neo[0]).toBeLessThanOrEqual(s.w);
