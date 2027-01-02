@@ -10,6 +10,7 @@
 
 ### Người chơi
 
+- **Đổi bên nút cho người thuận tay trái (C, mục 151.7, #3884):** trên điện thoại, Cài đặt có ô "Đổi bên nút". Bật lên thì nút đánh sang trái, điều khiển di chuyển sang phải, các bảng trên màn chơi cũng đổi bên theo.
 - **Âm Sương Trạch: bãi cát ven biển có đồ triều bỏ lại (J, #3989):** vỏ sò, ốc, sao biển, rong dạt nằm rải rác, không chặn đường.
 - **U Hùng Lĩnh: đá nhỏ ven đường có dáng đá (J, #3989):** trước đây mỗi viên nằm trên một miếng nền vuông như bị dán vào đất; va chạm không đổi.
 - **Khung chat không còn đè bảng Tổ đội và nhãn Nhiệm vụ (C, #3884):** trên điện thoại nhỏ nằm ngang dùng D-pad, khung chat vừa có tin nay ngắn lại vừa chỗ trống.

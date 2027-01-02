@@ -51,6 +51,10 @@ describe("placeCard: gần ngón cái phải, không đè nút / người", () =
     expect(placeCard(390, 844, W, H, [], [])).toMatchObject({ x: 390 - 8 - W, y: 844 - 8 - H });
   });
 
+  it("đổi bên nút: sát góc dưới trái", () => {
+    expect(placeCard(390, 844, W, H, [], [], true).x).toBeLessThan(16);
+  });
+
   it("né cụm nút góc dưới phải (giữ khe) và né người đứng giữa màn", () => {
     const btns = [{ x: 190, y: 560, width: 190, height: 270 }];
     const c = at(placeCard(390, 844, W, H, btns, []));
