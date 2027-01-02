@@ -93,7 +93,7 @@ describe("tư thế niệm chiêu + nhuộm vệt theo hệ (#2365 PR 4)", () =>
 
   it("đường hình ghép hỏi hàng theo `avatarWantedState(state, e.cast, now)` (không đè gục / bị đánh) và vệt theo trạng thái thân THẬT SỰ phát (`f.state`)", () => {
     expect(scene).toMatch(
-      /avatarWantedState\(state, e\.cast, this\.time\.now, \{\s*breaking: e\.breakAnim !== undefined,\s*meditating: ext\?\.meditating === true,\s*running: tr\.running,\s*\}\)/,
+      /avatarWantedState\(state, e\.cast, this\.time\.now, \{\s*fly: e\.flyAnim && flyStateOf\(e\.flyAnim, isMoving\),\s*breaking: e\.breakAnim !== undefined,\s*meditating: ext\?\.meditating === true,\s*running: tr\.running,\s*\}\)/,
     );
     // vận tốc đo từ vị trí vẽ, có độ trễ vào / ra; tốc độ cơ bản = `statsFor` (cùng công thức với dự đoán di chuyển), đả tọa = `p.meditating`, ở CẢ hai chỗ gọi (mình + người khác)
     expect(scene).toContain(
@@ -133,5 +133,31 @@ describe("tư thế niệm chiêu + nhuộm vệt theo hệ (#2365 PR 4)", () =>
     );
     expect(scene).toContain("const key = fxTextureKey(anim, element);");
     expect(scene).toContain("tintedFxImage(ready, element)");
+  });
+});
+
+describe("ngự kiếm (mục 138.6)", () => {
+  it("độ cao chỉ tính MỘT lần: hàng bay tự có độ cao thì thôi nhấc 24 px; kiếm đặt sau khi đã dời khung", () => {
+    expect(scene).toContain("const lift = flying && !e.flyRow ? -FLY_LIFT_PX : 0;");
+    expect(scene).toContain("e.flyRow = !!a && !still;");
+    expect(scene).toMatch(
+      /this\.syncFrameShift\(e, f\.state \?\? avState, av\.dir\);\s*this\.syncFxTrail\([^;]+;\s*this\.syncFlight\(e, f\.state \?\? avState, av\.dir\);/,
+    );
+    // về bản dựng sẵn: gỡ kiếm, trả lại độ nhấc
+    expect(scene).toMatch(/this\.hideFxTrail\(e\);\s*this\.syncFlight\(e, "", dir\);/);
+  });
+
+  it("cất cánh bắt đầu khi máy chủ báo vận, huỷ thì bỏ; đóng cảnh thì gỡ texture kiếm", () => {
+    expect(scene).toMatch(
+      /kind === "takeoff"[^{]*\{\s*e\.flyAnim = newTakeoff\(this\.time\.now\);/,
+    );
+    expect(scene).toContain('kind === "cancel") e.flyAnim = undefined;');
+    expect(scene).toMatch(/this\.flySwords\?\.destroy\(\);\s*this\.flySwords = undefined;/);
+  });
+
+  it("hết hàng bay thì cất kiếm; giảm chuyển động giữ kiếm ở khung đầu; đứng trên kiếm không nhún theo bước chân", () => {
+    expect(scene).toContain("if (!a || !pal) return swords.hide(e);");
+    expect(scene).toContain("still ? 0 : (s.anims.currentFrame?.index ?? 1) - 1,");
+    expect(scene).toContain("moving: moving && !e.flyAnim,");
   });
 });
