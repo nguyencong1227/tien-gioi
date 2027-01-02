@@ -3,7 +3,7 @@
 import { Surface } from "../avatar/surface.mjs";
 import { LAM, MUC, NAU, NGOC, SON, VANG } from "./menu.mjs";
 
-const { abs, floor, min } = Math;
+const { abs, floor } = Math;
 export const CO_RONG = 24;
 export const CO_CAO = 32;
 const THEU = 0xfff4d0;
@@ -17,15 +17,11 @@ const VAI = [
   { id: "dong", nhan: "đồng", mau: [0x54400c, 0x866816, 0x9c7c20] },
   { id: "huyen", nhan: "huyền", mau: [0x1c1c28, 0x383848, 0x606078] },
 ];
-/** Hàng cuối của vải ở cột cách giữa `k`: đuôi nhọn, đuôi én, đuôi răng cưa. */
+/** Hàng cuối của vải ở cột cách giữa `k`: đuôi nhọn, đuôi én, đuôi hai chóp. */
 const DUOI = [
   { id: "nhon", nhan: "nhọn", day: (k) => 30 - floor(k * 0.75) },
   { id: "en", nhan: "én", day: (k) => 23 + floor(k * 0.9) },
-  {
-    id: "rang",
-    nhan: "răng cưa",
-    day: (k, x) => 26 + floor(min((x - 3) % 6, 5 - ((x - 3) % 6)) * 1.5),
-  },
+  { id: "chop", nhan: "hai chóp", day: (k, x) => 24 + floor((4 - abs(((x - 3) % 9) - 4)) * 1.5) },
 ];
 /** Hình thêu 12x12, đặt giữa thân cờ. */
 const HINH = [
@@ -44,19 +40,19 @@ const HINH = [
 "w...w..w...w",
 ] },
   { id: "nui", nhan: "núi", hinh: [
-"............",
-"............",
-"............",
-"...w........",
-"..www....w..",
-"..www...www.",
-".wwwww..www.",
-".wwwwwwwwwww",
-"wwwwwwwwwwww",
-"............",
-"wwwwwwwwwwww",
-"............",
-] },
+    "......w.....",
+    ".....ww.....",
+    ".....www....",
+    "....wwww....",
+    "....wwwww...",
+    ".w.wwwwww...",
+    ".wwwwwwwwww.",
+    "wwwwwwwwwwww",
+    "wwwwwwwwwwww",
+    "............",
+    "www...www...",
+    "...ww...www.",
+  ] },
   { id: "set", nhan: "sét", hinh: [
 "......wwwww.",
 ".....wwwww..",
@@ -72,18 +68,18 @@ const HINH = [
 "..w.........",
 ] },
   { id: "sen", nhan: "sen", hinh: [
+    "............",
+    "............",
     ".....ww.....",
     "....wwww....",
-    ".w..wwww..w.",
     ".ww.wwww.ww.",
-    ".ww.wwww.ww.",
+    ".www.ww.www.",
     "w.ww.ww.ww.w",
     "ww.w.ww.w.ww",
-    "www.wwww.www",
+    "www.w..w.www",
     ".wwwwwwwwww.",
-    "..wwwwwwww..",
+    "...wwwwww...",
     "............",
-    ".wwww..wwww.",
   ] },
   { id: "lua", nhan: "lửa", hinh: [
     ".....w......",

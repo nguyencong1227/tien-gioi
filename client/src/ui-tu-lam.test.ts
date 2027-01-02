@@ -451,6 +451,15 @@ describe("UI-14 cờ hiệu tông môn (#3889 lô 2)", () => {
   const diem = (k: number, x: number, y: number) => [...px(t, k * W + x, y)];
   const dac = (k: number) =>
     Array.from({ length: W * H }, (_, i) => diem(k, i % W, Math.floor(i / W))[3] === 255);
+  /** Vải và viền vàng, bỏ viền mực: trên nền tối viền mực chìm mất, đuôi cờ chỉ có mực thì coi như không có. */
+  const vai = (k: number) =>
+    dac(k).map(
+      (v, i) =>
+        v &&
+        diem(k, i % W, Math.floor(i / W))
+          .slice(0, 3)
+          .join() !== "20,16,12",
+    );
   /** Phần chỉ sáng của hình thêu (bỏ bóng mực: khe giữa các cánh sen là bóng, tính vào thì sen thành một khối). */
   const theu = (h: number) =>
     dac(NEN + h).map((v, i) => v && diem(NEN + h, i % W, Math.floor(i / W))[0]! > 200);
@@ -482,7 +491,7 @@ describe("UI-14 cờ hiệu tông môn (#3889 lô 2)", () => {
     for (let a = 0; a < HINH; a++)
       for (let b = a + 1; b < HINH; b++)
         expect(khac(theu(a), theu(b)), `${a}/${b}`).toBeGreaterThanOrEqual(40);
-    for (const [a, b] of [[0, 1], [0, 2], [1, 2]]) expect(khac(dac(a!), dac(b!)), `đuôi ${a}/${b}`).toBeGreaterThanOrEqual(20); // prettier-ignore
+    for (const [a, b] of [[0, 1], [0, 2], [1, 2]]) expect(khac(vai(a!), vai(b!)), `đuôi ${a}/${b}`).toBeGreaterThanOrEqual(20); // prettier-ignore
   });
 
   it("sáu màu vải phân biệt được: màu giữa vải của hai màu bất kỳ lệch >= 60", () => {
