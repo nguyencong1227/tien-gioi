@@ -155,6 +155,21 @@ export function avatarStateFor(
   return null;
 }
 
+/**
+ * Khung bắt đầu (từ 0) khi đổi sang hàng mới. Đổi hướng, hay đổi đi <-> chạy, thì bước chân nối tiếp: phát lại từ khung đầu làm chân giật mỗi lần rẽ.
+ * `index` = `currentFrame.index` của Phaser (từ 1); `frames` = số khung của hàng mới. Hàng khác (đòn, ngã...) luôn từ 0.
+ */
+export function carryStride(
+  prev: AvatarState | undefined,
+  next: AvatarState,
+  index: number | undefined,
+  frames: number,
+): number {
+  const buoc = (s: AvatarState | undefined) => s === "walk" || s === "run";
+  if (!buoc(prev) || !buoc(next) || !index || !(frames > 0)) return 0;
+  return (index - 1) % frames;
+}
+
 export type AvatarStep =
   /** Phát hàng ghép `anim`. */
   | "use"

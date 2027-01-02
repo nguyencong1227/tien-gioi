@@ -426,9 +426,34 @@ describe("tờ cảnh quan đã ghi + nối vào gói bản đồ", () => {
     }
   });
 
+  it("đá không thành ô vuông: không khung đá nào đặc kín khung, và đá tảng 2 x 2 hở hai góc trên (#3910)", () => {
+    for (const id of TO_BAN_DO as string[]) {
+      const { frames } = JSON.parse(
+        fs.readFileSync(path.join(TO_DIR, `to-${id}.json`), "utf8"),
+      ) as {
+        frames: Record<string, Frame>;
+      };
+      const to = decodePNG(fs.readFileSync(path.join(TO_DIR, `to-${id}.png`))) as {
+        w: number;
+        data: Uint8Array;
+      };
+      const da = Object.entries(frames).filter(([ten]) => ten.includes(".canh.da_"));
+      expect(da.length, id).toBeGreaterThan(0);
+      for (const [ten, f] of da) {
+        const dac = (x: number, y: number) => to.data[((f.y + y) * to.w + f.x + x) * 4 + 3]! > 0;
+        let so = 0;
+        for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) if (dac(x, y)) so++;
+        expect(so / (f.w * f.h), ten).toBeLessThan(0.97);
+        if (!ten.includes(".da_tang_lon#")) continue;
+        // góc dưới có thể dính cỏ chân đá nên chỉ đòi hai góc trên
+        for (const x of [0, f.w - 1]) expect(dac(x, 0), `${ten} góc ${x},0`).toBe(false);
+      }
+    }
+  });
+
   it("tệp trong docs/art/tu-lam/canh-quan == bản vẽ lại (đổi bộ vẽ / md mà quên chạy dung-to.mjs thì đỏ)", () => {
     expect(run({ check: true })).toEqual([]);
-  });
+  }, 30_000);
 
   it.each(TO_BAN_DO as string[])(
     "%s: tileset_world.png của gói = ảnh nền 396 x 504 + ĐÚNG tờ đã ghi (phần đầu ở dưới, `dai` ở dải trống); tờ chỉ có điểm đặc / trong suốt",

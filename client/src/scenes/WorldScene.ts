@@ -355,6 +355,7 @@ import {
   type AvatarDir,
   type Element as SkillElement, // tên khác để không che kiểu `Element` của DOM dùng ở nơi khác trong tệp
   avatarAnimOf,
+  type AvatarState,
   castStateOf,
   WAYPOINT_MSG,
   type WaypointDef,
@@ -389,6 +390,7 @@ import {
   breakAnimActive,
   breakFxDue,
   breakFxStale,
+  carryStride,
   markBreakShown,
   newBreakAnim,
   type BreakAnim,
@@ -606,11 +608,15 @@ import {
 } from "../gfx/anim/tween";
 import {
   PLAYER_DIE_FRAMES,
+  actAngle,
   animReducedMotion,
+  deadAlpha,
   markPlayerHurt,
   newPlayerAnimClock,
   playerAnimKey,
+  playerAnimMs,
   playerAnimState,
+  type PlayerAct,
   type PlayerAnimClock,
   type PlayerAnimState,
 } from "../gfx/anim/player-anim";
@@ -673,6 +679,10 @@ interface Entity {
   ty: number;
   lastLabel?: string;
   slashUntil?: number;
+  /** Đòn đánh / niệm gần nhất: hướng và mốc hết động tác của thân. */
+  act?: PlayerAct;
+  /** Trạng thái hình ghép đang phát (nối bước chân khi đổi hướng). */
+  avatarState?: AvatarState;
   /** Hoạt ảnh yêu thú (M5.2 #328): loại quái, cờ thời gian đánh / bị đánh, trạng thái đang phát. */
   monKind?: string;
   monAnim?: MonAnimClock;
@@ -4105,8 +4115,7 @@ export class WorldScene extends Phaser.Scene {
     this.lastAttack = { at: this.time.now, range: SKILLS.slash.range };
     const a = angle ?? this.pickAim("basic", SKILLS.slash.range + 60);
     this.facing = a;
-    const myEntity = this.players.get(this.sid);
-    if (myEntity) myEntity.slashUntil = this.time.now + SLASH_MS;
+    this.markAttack(this.players.get(this.sid), a);
     this.room.send("attack", { angle: a });
     sound.slash();
     this.fxSlash(this.predX, this.predY, a, this.weaponColorFor(me, 0xffffff), 1, true);
@@ -4131,8 +4140,7 @@ export class WorldScene extends Phaser.Scene {
     this.lastAttack = { at: this.time.now, range: SKILLS.sword.range };
     const a = this.pickAim("basic", SKILLS.sword.range);
     this.facing = a;
-    const myEntity = this.players.get(this.sid);
-    if (myEntity) myEntity.slashUntil = this.time.now + SLASH_MS;
+    this.markAttack(this.players.get(this.sid), a);
     this.room.send("skill", { id: "sword", angle: a });
     sound.sword();
     this.fxSword(
@@ -6163,12 +6171,13 @@ export class WorldScene extends Phaser.Scene {
     /** `base`: tốc độ cơ bản của người này (px / giây, `statsFor`); `meditating`: đang đả tọa. Chỉ dùng cho hình ghép. */
     ext?: { base: number; meditating: boolean },
   ) {
+    angle = actAngle(e.act, this.time.now, angle);
     const dir = dirFromAngle(angle);
     // Máy trạng thái thuần (gfx/anim/player-anim.ts): gục > bị đánh > đánh > đi > đứng
     const clock = (e.playerAnim ??= newPlayerAnimClock());
     const state = playerAnimState(clock, this.time.now, {
       dead,
-      slashUntil: e.slashUntil ?? 0,
+      slashUntil: Math.max(e.slashUntil ?? 0, e.act?.until ?? 0),
       moving: isMoving,
     });
     e.playerAnimState = state;
@@ -6224,7 +6233,16 @@ export class WorldScene extends Phaser.Scene {
             }
           }
         }
-        if (e.sprite.anims.currentAnim?.key !== f.anim.key) e.sprite.play(f.anim.key, true);
+        const st = f.state ?? avState;
+        if (e.act?.fresh && (st === "slash" || st.startsWith("cast_"))) {
+          e.act.fresh = false;
+          e.sprite.play(f.anim.key);
+        } else if (e.sprite.anims.currentAnim?.key !== f.anim.key) {
+          const n = this.anims.get(f.anim.key)?.frames.length ?? 0;
+          const startFrame = carryStride(e.avatarState, st, e.sprite.anims.currentFrame?.index, n);
+          e.sprite.play({ key: f.anim.key, startFrame });
+        }
+        e.avatarState = st;
         e.sprite.setFlipX(f.anim.flip);
         // vệt theo ĐÚNG hoạt ảnh thân đang phát (gói thiếu thân niệm chiêu thì thân lùi về `slash`, vệt cũng vậy)
         // dời hình theo khung (`doi`: lao tới, nhảy) TRƯỚC vệt: vệt đặt theo vị trí sprite đã dời nên bám theo thân
@@ -6644,7 +6662,7 @@ export class WorldScene extends Phaser.Scene {
             e.root.setAlpha(fadeAlpha);
             if (fadeAlpha <= 0) e.root.setVisible(false);
           } else {
-            e.root.setAlpha(0.35);
+            e.root.setAlpha(this.corpseAlpha(e));
           }
         } else {
           (e as any).deadSince = 0;
@@ -6655,7 +6673,7 @@ export class WorldScene extends Phaser.Scene {
       this.syncLifeMoment(e, id, Boolean(p.dead), Boolean(p.duel));
       const veil = isMe ? this.playerMoments?.veil(e.root) : undefined;
       if (isMe) {
-        e.root.setAlpha(veil?.body ? 0 : p.dead ? 0.35 : 1);
+        e.root.setAlpha(veil?.body ? 0 : p.dead ? this.corpseAlpha(e) : 1);
         // Dấu hiệu trạng thái của chính mình (TR, cả có lợi): máy chủ chỉ gửi danh sách cho chủ (`StatusMsg`), người khác không có `fx` công khai nên chỉ mình thấy hình.
         // Không dính gì thì `sync(..., 0)` chỉ tra một WeakMap (không cấp phát); huy hiệu DOM của mình vẫn là kênh chính, hình chỉ là dấu thêm trên thân.
         let mask = 0;
@@ -7205,11 +7223,16 @@ export class WorldScene extends Phaser.Scene {
     e.sprite.y += e.flyLift ?? 0;
   }
 
+  /** Độ đục của người đang gục (mình và người khác), theo mốc `deadSince`. */
+  private corpseAlpha(e: Entity): number {
+    return deadAlpha(this.time.now - ((e as any).deadSince || this.time.now), animReducedMotion());
+  }
+
   /** Đã bao lâu kể từ lúc người chơi bắt đầu bị đánh (tween), -1 nếu không (mốc 0 = chưa từng, không tính từ đầu cảnh). */
   private playerHurtSince(e: Entity): number {
     const c = e.playerAnim;
-    return c && c.hurtFrom > 0
-      ? sinceStart(this.time.now, c.hurtFrom + HURT_PULSE_MS, HURT_PULSE_MS)
+    return c && c.pulseFrom > 0
+      ? sinceStart(this.time.now, c.pulseFrom + HURT_PULSE_MS, HURT_PULSE_MS)
       : -1;
   }
 
@@ -7491,7 +7514,11 @@ export class WorldScene extends Phaser.Scene {
           markPlayerHurt(
             (pe.playerAnim ??= newPlayerAnimClock()),
             this.time.now,
-            pe.slashUntil ?? 0,
+            Math.max(pe.slashUntil ?? 0, pe.act?.until ?? 0),
+            // đang niệm thì chỉ co giãn: tư thế giật lùi chen vào sẽ làm động tác niệm chạy lại từ đầu
+            pe.cast && this.time.now < pe.cast.until
+              ? 0
+              : this.bodyMs(pe, "hurt", playerAnimMs("hurt")),
           );
       } else {
         const mon = this.monsters.get(m.target);
@@ -7521,15 +7548,13 @@ export class WorldScene extends Phaser.Scene {
     if ((m.kind === "slash" || m.kind === "sword") && m.by === this.sid) return; // đã vẽ ngay khi bấm
     switch (m.kind) {
       case "slash": {
-        const other = this.players.get(m.by);
-        if (other) other.slashUntil = this.time.now + SLASH_MS;
+        this.markAttack(this.players.get(m.by), m.angle);
         if (!this.inView(m.x, m.y, 110)) return;
         const attacker = this.state?.players?.get(m.by);
         return this.fxSlash(m.x, m.y, m.angle, this.weaponColorFor(attacker, 0xdfe8f0));
       }
       case "sword": {
-        const other = this.players.get(m.by);
-        if (other) other.slashUntil = this.time.now + SLASH_MS;
+        this.markAttack(this.players.get(m.by), m.angle);
         if (!this.inView(m.x, m.y, m.range + 96)) return;
         const attacker = this.state?.players?.get(m.by);
         return this.fxSword(m.x, m.y, m.angle, m.range, this.weaponColorFor(attacker, 0xffffff));
@@ -7789,7 +7814,26 @@ export class WorldScene extends Phaser.Scene {
     this.activeSlashes.push({ g, start: this.time.now });
   }
 
-  /** Phát các điểm hạt của một kế hoạch (có trễ thì hẹn giờ theo đồng hồ cảnh; đóng cảnh thì tự huỷ). */
+  /** Thời lượng MỘT lượt của động tác `st` ở hình ghép (gói bản 2 có số khung và nhịp riêng, gói bản 1 theo `AVATAR_ANIMS`); không có hình ghép thì `old`. */
+  private bodyMs(e: Entity, st: AvatarState, old: number): number {
+    if (!this.avatar || !e.avatarLook) return old;
+    const a = avatarAnimOf(st);
+    const ms = this.avatar?.animMs(e.avatarLook, st);
+    return ms ?? (a ? Math.round((a.frames * 1000) / a.fps) : old);
+  }
+
+  /** Người `e` vừa đánh (hoặc niệm `def`) về hướng `angle`: thân quay theo đòn và chạy đủ một lượt, đòn mới thay động tác của đòn trước. */
+  private markAttack(e: Entity | undefined, angle: number, def?: SkillDef) {
+    if (!e) return;
+    const now = this.time.now;
+    e.slashUntil = now + SLASH_MS;
+    e.cast = undefined;
+    if (def) this.markCast(e, def);
+    const cast = e.cast as CastInfo | undefined;
+    const until = cast?.until ?? now + this.bodyMs(e, "slash", SLASH_MS);
+    e.act = { angle, until, fresh: true };
+  }
+
   /**
    * Đánh dấu người `e` vừa niệm chiêu `def` để đường hình ghép (cờ `?avatar=lop`) vẽ tư thế `cast_<tư thế>` đủ một hoạt ảnh (nhịp của gói hình, `AvatarSystem.animMs`; gói bản 1 theo `AVATAR_ANIMS`) và nhuộm vệt theo hệ
    * (#2365 PR 4). Cờ tắt thì KHÔNG làm gì (không đổi trạng thái thực thể): đường bản dựng sẵn vẫn chỉ dùng `slashUntil`.
@@ -7797,14 +7841,7 @@ export class WorldScene extends Phaser.Scene {
   private markCast(e: Entity | undefined, def: SkillDef) {
     if (!this.avatar || !e) return;
     const pose = castPoseOf(def);
-    const st = castStateOf(pose);
-    const a = avatarAnimOf(st);
-    // gói bản 2 có số khung và nhịp riêng: giữ tư thế đủ một lượt của gói, không cắt giữa đòn
-    const ms = e.avatarLook ? this.avatar?.animMs(e.avatarLook, st) : null;
-    e.cast = {
-      pose,
-      until: this.time.now + (ms ?? (a ? Math.round((a.frames * 1000) / a.fps) : SLASH_MS)),
-    };
+    e.cast = { pose, until: this.time.now + this.bodyMs(e, castStateOf(pose), SLASH_MS) };
     e.castElement = def.element;
   }
 
@@ -7825,13 +7862,8 @@ export class WorldScene extends Phaser.Scene {
     if (mine) {
       // đòn của mình: số sát thương trúng quái trong tầm được tô như đòn của mình (như chém / kiếm khí)
       this.lastAttack = { at: this.time.now, range };
-      const me = this.players.get(this.sid);
-      if (me) me.slashUntil = this.time.now + SLASH_MS;
-    } else {
-      const other = this.players.get(by);
-      if (other) other.slashUntil = this.time.now + SLASH_MS;
     }
-    this.markCast(this.players.get(by), def);
+    this.markAttack(this.players.get(by), angle, def);
     // Tiếng chiêu (#508 (a), tổng hợp bằng mã): của mình luôn nghe; của người khác chỉ khi trong tầm nhìn (nhỏ hơn)
     if (mine || this.inView(x, y, range + 96)) sound.cast(def, mine, this.hearing(x, y));
     if (!this.inView(x, y, range + 96)) return;
@@ -7915,6 +7947,7 @@ export class WorldScene extends Phaser.Scene {
     if (def) this.castVisuals(def, plan.by, x, y, plan.angle, plan.range, plan.lv);
   }
 
+  /** Phát các điểm hạt của một kế hoạch (có trễ thì hẹn giờ theo đồng hồ cảnh; đóng cảnh thì tự huỷ). */
   private playFxPoints(points: FxPoint[]) {
     for (const p of points) {
       const play = () =>

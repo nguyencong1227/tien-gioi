@@ -10582,6 +10582,22 @@
         }
       ]
     },
+    "KC-70": {
+      "doi_tuong": "Rìa bản đồ: cây, đá mọc tiếp ra ngoài biên",
+      "hien_tai": {
+        "anh": "KC-70/hien-tai.webp",
+        "chu_thich": "đang dùng: cây, đá soi gương qua vạch biên nên hai bên đối xứng. Từ trái: Lạc Hà, Hồ Lâm Hải, Thiên Môn Hạ, mỗi nơi mép tây rồi mép đông"
+      },
+      "phuong_an": [
+        {
+          "chu": "U",
+          "ten": "cây, đá ngoài biên lấy từ chỗ khác dọc mép",
+          "anh": "KC-70/U.webp",
+          "chu_thich": "chụp trong game, cùng chỗ đứng. Hết hình đối xứng; nền đất, hồ nước vẫn liền qua biên; cổ thụ và tảng lớn không lặp. Chưa bật cho tới khi được duyệt",
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
     "KK-01": {
       "doi_tuong": "Kiếm khí (đòn Ngự Kiếm cơ bản)",
       "hien_tai": {
