@@ -99,7 +99,7 @@ const CHAIN = "loi_lien_chau";
 /** Khớp `CHAIN_SEG_MS` (ct2-fx.ts, test đơn vị canh số gốc). */
 const CHAIN_SEG_MS = 70;
 /** Khớp `HU_PERSIST_DEPTH` (hu-layer.ts = `PERSIST_GROUND_DEPTH` của persist-layer.ts; test đơn vị canh). */
-const HU_PERSIST_DEPTH = -3;
+const HU_PERSIST_DEPTH = -4.2;
 /**
  * Hàm dùng TRONG trang (cần `sc` đã khai): `until(pred)` chờ THEO ĐIỀU KIỆN bằng đồng hồ tường (tới 30 s), `watch(fn)` ghi `fn()` mỗi khung (sự kiện `postupdate`) để biết đã TỪNG thấy khung / hình nào.
  * Vật thể dựng với `ms` rất dài (60 000) và kết thúc bằng `fxEnd`: giờ hết hạn tính theo `time.now` thật còn `sc.time.delayedCall` chạy theo delta đã kẹp, nên ở một lõi / khung chậm

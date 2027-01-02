@@ -196,6 +196,14 @@ describe("gói hình phiên bản 2", () => {
     expect(cheo).toBe(4 * 2 * 2 * 2);
   });
 
+  it("kết ấn quay lưng không có quầng (tay khuất trước ngực, quầng thành đốm giữa gáy); bốn hướng vẽ còn lại vẫn đủ hai khung (#3924)", () => {
+    for (const anim of ["cast_channel", "cast_channel_cao"])
+      for (const h of Object.keys(A.khung_hinh)) {
+        const co = A.khung_hinh[h][anim].filter((k: { vet?: unknown }) => k.vet).length;
+        expect(co, `${h} ${anim}`).toBe(h === "up" ? 0 : 2);
+      }
+  });
+
   it("client bản 1 TỪ CHỐI gọn bảng phiên bản 2 (không ném lỗi, không vẽ sai)", () => {
     const r = parseAnchors(A);
     if (!r.ok) expect(r.error).toContain("phien_ban 2");
