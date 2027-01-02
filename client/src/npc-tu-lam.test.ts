@@ -89,7 +89,13 @@ const CASES = [
   ["tho_ren_uy_van", "NPC-27"],
   ["tho_ren_ben_vong_xuyen", "NPC-28"],
 ] as const;
-/** NPC mới CHỜ DUYỆT (#2902): có thẻ ở trang duyệt, game vẫn dùng hình cũ. */
+/** NPC-74..76 (#3853, `npc-tu-lam/su-gia.mjs`): mục ba là người từng cho mượn khung. Nằm cả trong `CHO_DUYET_CASES`. */
+const SU_GIA_CASES = [
+  ["hue_nghiem", "NPC-74", "quan_uy_vong_quan"],
+  ["to_kiem_thanh", "NPC-75", "kiem_nhan_gia"],
+  ["yen_bac_quy", "NPC-76", "kiem_nhan_gia"],
+] as const;
+/** NPC ở `NPC_CHO_DUYET` (#2902, #3853): đã vào game. */
 const CHO_DUYET_CASES = [
   ["an_gia_van_mong", "NPC-29"],
   ["an_gia_ho_dan", "NPC-30"],
@@ -130,6 +136,9 @@ const CHO_DUYET_CASES = [
   ["the_an_giu_so", "NPC-65"],
   ["tram_truong_tranh_cuong", "NPC-66"],
   ["tho_san_tranh_cuong", "NPC-67"],
+  ["hue_nghiem", "NPC-74"],
+  ["to_kiem_thanh", "NPC-75"],
+  ["yen_bac_quy", "NPC-76"],
 ] as const;
 /** NPC-68..71 (#3426, trại Hàn Giao Lĩnh), NPC-73 (dáng đã tháo xích của NPC-70, #3538): CHỜ DUYỆT, chưa vào game; cấu hình ở `npc-tu-lam/han-giao.mjs`. */
 const HAN_GIAO_CASES = [
@@ -141,12 +150,6 @@ const HAN_GIAO_CASES = [
 ] as const;
 /** NPC-72 (#3496, người giữ sổ động phủ): CHỜ DUYỆT, chưa vào game; cấu hình ở `npc-tu-lam/dong-phu.mjs`. */
 const DONG_PHU_CASES = [["dong_phu_quan_su", "NPC-72"]] as const;
-/** NPC-74..76 (#3853): đã có trong game nhưng đang mượn khung người khác, chờ duyệt: `npc-tu-lam/su-gia.mjs`. */
-const SU_GIA_CASES = [
-  ["hue_nghiem", "NPC-74", "quan_uy_vong_quan"],
-  ["to_kiem_thanh", "NPC-75", "kiem_nhan_gia"],
-  ["yen_bac_quy", "NPC-76", "kiem_nhan_gia"],
-] as const;
 /** NPC-77..79 (#3871, Sa Ổ Trạm): CHỜ DUYỆT, chưa vào game, id tạm tới khi `shared/` có; cấu hình ở `npc-tu-lam/sa-o.mjs`. */
 const SA_O_CASES = [
   ["sa_o_lai_buon", "NPC-77"],
@@ -1079,7 +1082,7 @@ describe("NPC nhiều khung (#2864)", () => {
   const MA_HAN_GIAO = Object.entries(NPC_DONG_TAC_HAN_GIAO);
   const MA_SU_GIA = Object.entries(NPC_DONG_TAC_SU_GIA);
   const MA_SA_O = Object.entries(NPC_DONG_TAC_SA_O);
-  const MA_HET = [...MA, ...MA_CHO, ...MA_HAN_GIAO, ...MA_DONG_PHU, ...MA_SU_GIA, ...MA_SA_O];
+  const MA_HET = [...MA, ...MA_CHO, ...MA_HAN_GIAO, ...MA_DONG_PHU, ...MA_SA_O];
   const manifest = () =>
     JSON.parse(fs.readFileSync(path.join(outDir, "manifest.json"), "utf-8")).ma as Record<
       string,
@@ -1332,11 +1335,7 @@ describe("NPC nhiều khung (#2864)", () => {
     },
   );
 
-  it.each([
-    ...CHO_DUYET_CASES,
-    ...CHUA_VAO_GAME,
-    ...SU_GIA_CASES.map(([id, ma]) => [id, ma] as const),
-  ])(
+  it.each([...CHO_DUYET_CASES, ...CHUA_VAO_GAME])(
     "%s: 36x42, đường chân ngang NPC-01, không chạm mép, viền mực, dáng khác mọi NPC khác",
     (id) => {
       const p = moi(id);
@@ -1347,13 +1346,7 @@ describe("NPC nhiều khung (#2864)", () => {
       expect(count(p, OUT)).toBeGreaterThan(100);
       expect(tones(p)).toBeGreaterThanOrEqual(20);
       const a = maskOf(p);
-      for (const [o] of [
-        ...CASES,
-        ...NGOAI_TRANG_CASES,
-        ...CHO_DUYET_CASES,
-        ...CHUA_VAO_GAME,
-        ...SU_GIA_CASES,
-      ]) {
+      for (const [o] of [...CASES, ...NGOAI_TRANG_CASES, ...CHO_DUYET_CASES, ...CHUA_VAO_GAME]) {
         if (o === id) continue;
         const b = maskOf(moi(o));
         let d = 0;
@@ -1884,8 +1877,8 @@ describe("NPC nhiều khung (#2864)", () => {
     expect(dao(4)).toBeLessThan(dao(3) - 4);
   });
 
-  // ---------- ba sứ giả tông môn (#3853), chờ duyệt ----------
-  it("ba sứ giả: các bảng khớp danh sách ở đây, KHÔNG lẫn vào bảng dựng atlas; game vẫn dùng khung mượn", () => {
+  // ---------- ba sứ giả tông môn (#3853) ----------
+  it("ba sứ giả: các bảng khớp danh sách ở đây; game dùng khung RIÊNG, không còn mượn", () => {
     expect(Object.entries(NPC_SU_GIA).map(([id, c]) => [id, c.ma, c.muon])).toEqual(
       SU_GIA_CASES.map((c) => [...c]),
     );
@@ -1893,10 +1886,10 @@ describe("NPC nhiều khung (#2864)", () => {
       SU_GIA_CASES.map(([id, ma]) => [id, `${ma}-DT`]),
     );
     for (const [id, , muon] of SU_GIA_CASES) {
-      expect(NPC_CHO_DUYET, id).not.toHaveProperty(id);
-      expect(NPC_DONG_TAC_CHO_DUYET, id).not.toHaveProperty(id);
-      expect(shaHien(khungAtlas(id)), id).toBe(shaHien(khungAtlas(muon)));
-      expect(shaHien(khungAtlas(id)), id).not.toBe(shaHien(moi(id)));
+      expect(NPC_CHO_DUYET, id).toHaveProperty(id);
+      expect(NPC_DONG_TAC_CHO_DUYET, id).toHaveProperty(id);
+      expect(shaHien(khungAtlas(id)), id).toBe(shaHien(moi(id)));
+      expect(shaHien(khungAtlas(id)), id).not.toBe(shaHien(khungAtlas(muon)));
     }
   });
 

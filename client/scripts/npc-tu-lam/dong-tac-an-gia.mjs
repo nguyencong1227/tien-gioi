@@ -3,6 +3,7 @@
 
 import { NPC_DONG_TAC_BEN_DO } from "./dong-tac-ben-do.mjs";
 import { NPC_DONG_TAC_KIEM_TRACH } from "./dong-tac-kiem-trach.mjs";
+import { NPC_DONG_TAC_SU_GIA } from "./dong-tac-su-gia.mjs";
 import { NPC_DONG_TAC_YEU_TOC } from "./dong-tac-yeu-toc.mjs";
 
 const TAY = [0, 0, 0, 0, 1, 1, 1, 0];
@@ -356,4 +357,5 @@ export const NPC_DONG_TAC_CHO_DUYET = {
   ...NPC_DONG_TAC_BEN_DO,
   ...NPC_DONG_TAC_KIEM_TRACH,
   ...NPC_DONG_TAC_YEU_TOC,
+  ...NPC_DONG_TAC_SU_GIA,
 };

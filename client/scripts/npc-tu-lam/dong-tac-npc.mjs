@@ -692,7 +692,6 @@ export function tuTheNpc(id, kieu, f) {
     NPC_DONG_TAC_CHO_DUYET[id] ??
     NPC_DONG_TAC_HAN_GIAO[id] ??
     NPC_DONG_TAC_DONG_PHU[id] ??
-    NPC_DONG_TAC_SU_GIA[id] ??
     NPC_DONG_TAC_SA_O[id];
   const P = kieu === "tho" ? { ...tho(f), ...v.tho?.(f) } : v.nghe.khung(f);
   return { co: v.co, goc: v.goc, ...P };

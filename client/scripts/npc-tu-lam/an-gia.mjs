@@ -5,6 +5,7 @@
 import { NPC_BEN_DO } from "./ben-do.mjs";
 import { canhTay, diem, lech } from "./dong-tac-npc.mjs";
 import { NPC_KIEM_TRACH } from "./kiem-trach.mjs";
+import { NPC_SU_GIA } from "./su-gia.mjs";
 import { tayPhai, theo } from "./uy-van.mjs";
 import { NPC_YEU_TOC } from "./yeu-toc.mjs";
 
@@ -669,4 +670,5 @@ export const NPC_CHO_DUYET = {
   ...NPC_BEN_DO,
   ...NPC_KIEM_TRACH,
   ...NPC_YEU_TOC,
+  ...NPC_SU_GIA,
 };
