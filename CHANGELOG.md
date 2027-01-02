@@ -11,6 +11,7 @@
 ### Người chơi
 
 - **Nút phản hồi ngay khi chạm (C, mục 151.3, #3884):** nút trên màn chơi sáng và lún từ lúc đặt ngón, máy rung nhẹ nếu có hỗ trợ (bật "giảm chuyển động" thì không rung). Ô đan và Kiếm khí đang hồi hiện số giây; chạm vào thì nút lắc và rung hai nhịp.
+- **Quái đang bị nhắm không còn khuất sau cây, mái nhà (I, #3919):** trước đây quái thường đứng sau bụi cây hoặc nhà chỉ còn thấy vòng đỏ và tên; nay con đang nhắm hiện rõ phía trên, nhả nhắm thì về chỗ cũ.
 - **Nhãn Nhiệm vụ trên điện thoại (C, mục 151.4, #3884):** bảng nhiệm vụ thu gọn nay hiện hình mục tiêu và tiến độ. Chạm để hiện mũi tên chỉ đường, giữ 0,4 giây để mở bảng Nhiệm vụ. Mũi tên tự lại gần nhân vật khi chỗ của nó nằm dưới nút.
 - **Bố cục nút điện thoại kiểu vòng cung (C, mục 150.1, #3868):** nút chiêu xếp quanh ngón cái phải ở cả màn dọc và màn ngang, các nút thành menu ☰. Camera chừa lề để tên nhân vật không bị bảng che ở góc bản đồ; bảng mờ đi khi nằm trên mục tiêu đang nhắm. Thêm `?hud=cu` vào địa chỉ để về bố cục cũ.
 - **Mũi tên "Dẫn đường" rõ hơn (B, mục 152.2):** mũi tên chỉ hướng nay luôn kèm khoảng cách theo ô ("55 ô"; đích ở bản đồ khác thì "Qua Bắc Môn Quan · 48 ô"), và đích có dấu riêng (vòng vàng có bốn vạch ngắm) trên bản đồ nhỏ lẫn bản đồ lớn; trước đây bản đồ nhỏ không đánh dấu gì. Nhân vật vẫn tự đi bằng tay người chơi, mũi tên tắt khi tới nơi. Hình dấu là hình tạm bằng mã, chờ hình của J (#3896).

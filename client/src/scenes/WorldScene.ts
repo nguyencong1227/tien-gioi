@@ -6734,9 +6734,9 @@ export class WorldScene extends Phaser.Scene {
       if (laNguonBaoDon(e.tx, e.ty, m.x, m.y)) e.warnUntil = Math.max(e.warnUntil ?? 0, until);
   }
 
-  /** Xếp lớp theo `y`; trùm và quái đang gồng đòn thì nâng lên trên cây che nó (#2938, `LootDepth.unit`). */
-  private monsterDepth(e: Entity, boss: boolean): number {
-    const seeThrough = boss || (e.warnUntil !== undefined && this.time.now < e.warnUntil);
+  /** Xếp lớp theo `y`; trùm, quái đang gồng đòn (#2938) và con đang bị nhắm (#3919) thì nâng lên trên cây, nhà che nó (`LootDepth.unit`). */
+  private monsterDepth(e: Entity, boss: boolean, locked: boolean): number {
+    const seeThrough = boss || locked || (e.warnUntil !== undefined && this.time.now < e.warnUntil);
     if (!seeThrough || !this.lootDepth) return e.root.y;
     // hình quái phủ phía trên chân như ở `stepOcclusion`: sprite đặt ở y = -12 so với gốc
     return this.lootDepth.unit(
@@ -6826,7 +6826,7 @@ export class WorldScene extends Phaser.Scene {
         pose,
       );
       this.syncShadow(e);
-      e.root.setDepth(this.monsterDepth(e, !!def.boss));
+      e.root.setDepth(this.monsterDepth(e, !!def.boss, this.lockedTargetId === id));
       e.sprite.setFlipX(Math.cos(m.angle) < 0);
       if (e.eliteAura) {
         // Nhịp chung của cảnh (không tween riêng từng con); giảm chuyển động thì đứng yên
