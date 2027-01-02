@@ -111,12 +111,12 @@ Vật ngự chỉ là hình thức, đúng định nghĩa ngoại trang (mục 8
 | --- | --- | --- |
 | Một vật = một dòng | `CosmeticDef` ở ô `mount`, thêm trường `ride: { pose, minRealm? }`; `pose` là `dung` / `ngoi` / `cuoi` | `id` bền, `code` không dùng lại |
 | Phi kiếm | mã `0`, không cần dòng nào; hồ sơ cũ đọc ra `0` | luật "0 = trống" |
-| Đang chọn vật nào | thêm `mount` vào CUỐI `LOOK_KEYS`; người khác thấy qua `Player.look` | không thêm trường state; chỉ tốn thêm khoảng 2 byte mỗi lần chuỗi được gửi |
-| Đổi vật | `lookSet` (tủ đồ, miễn phí); Thợ Tóc không đụng ô này | kiểm sở hữu ở máy chủ |
+| Đang chọn vật nào | thêm `mount` vào CUỐI `LOOK_KEYS`, vào `CODE_LOOK_KEYS` và chế độ `wear` của `LOOK_MODE_KEYS` (thiếu `wear` thì `lookSet` bỏ qua im lặng); người khác thấy qua `Player.look` | không thêm trường state; chỉ tốn thêm khoảng 2 byte mỗi lần chuỗi được gửi |
+| Đổi vật | `lookSet` (tủ đồ, miễn phí), đổi được cả khi đang bay và thấy ngay; Thợ Tóc không đụng ô này | kiểm sở hữu ở máy chủ |
 | Sở hữu | `Soul.wardrobe` | giữ qua luân hồi |
-| Cấp | cổng `grantCosmetic`; nguồn thành tựu tự cấp bù | `/gm cosmetic` |
+| Cấp | cổng `grantCosmetic`; nguồn thành tựu đi đường riêng `withAchievementCosmetics` (10.4) | `/gm cosmetic` |
 
-Hàm chung `mountOf(look, realm)` trong `shared/` trả vật cần VẼ: mã lạ, vật đã gỡ khỏi bảng hoặc cảnh giới chưa đủ `minRealm` thì trả phi kiếm. Chỉ ảnh hưởng hình, nên máy chủ bay (`flight.ts`) không đọc ô này.
+Hàm chung `mountOf(look, realm)` trong `shared/` trả vật cần VẼ: mã lạ (bên vẽ không có dòng đó) hoặc cảnh giới chưa đủ `minRealm` thì trả phi kiếm. Gỡ một vật là đặt `retired: true` như mọi ngoại trang: không ai nhận thêm, người đang dùng vẫn thấy. Chỉ ảnh hưởng hình, nên máy chủ bay (`flight.ts`) không đọc ô này.
 
 Thêm vật mới: một dòng `COSMETICS` + một bộ hình theo `id`. Client chỉ nạp hình của vật đang thấy trên màn hình; chưa có hình thì vẽ phi kiếm. Chỉ thêm dòng khi hình đã được duyệt, để không ai nhận một vật vô hình. `PROTOCOL_VERSION` không đổi: client cũ bỏ phần thừa của chuỗi ngoại hình.
 
@@ -144,11 +144,12 @@ Nguồn **kỳ ngộ** và chế tạo thẳng ra vật (mục 147.3) cần thê
 ### 10.3 Lưu qua luân hồi
 
 - Sở hữu nằm ở linh hồn: đầu thai vẫn còn.
-- Vật đang chọn nằm ở hồ sơ nhân vật như phần còn lại của ngoại hình: kiếp mới về phi kiếm, chọn lại ở tủ đồ. Kiếp mới còn phải tu tới Nguyên Anh mới bay được nên không mất gì.
+- Vật đang chọn nằm ở hồ sơ nhân vật như phần còn lại của ngoại hình: ngoại hình sống qua luân hồi (`applyRebirth` không đụng `look`), nên vật đang chọn giữ nguyên; kiếp mới tu tới Nguyên Anh bay lại thì dùng tiếp.
 
 ### 10.4 Cờ `NGU_KIEM`
 
 - Cờ tắt: không cấp vật ngự nào (kể cả cấp bù), tủ đồ không hiện ô này. Bật cờ sau thì lần vào game kế tiếp cấp bù đủ.
+- Phải chặn ở CẢ HAI đường cấp: `grantCosmetic` và `withAchievementCosmetics` (ghi thẳng vào kho, không qua cổng). Trong `WorldRoom` hai chỗ gọi hàm sau (dò trước, rồi cấp) dùng chung một điều kiện, nếu lệch thì mỗi lần cập nhật đều ghi kho thừa. Hàm chỉ nhận chân linh, nên chế độ `gm` phải truyền thêm "có phải GM không". Test ba ca: cờ tắt, `gm` với người thường, `gm` với GM.
 - Cờ `gm`: chỉ tài khoản GM được cấp.
 
 ### 10.5 Phi chu (chỉ thiết kế, làm sau cùng)
