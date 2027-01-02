@@ -1,0 +1,149 @@
+/*
+ * Thanh thẻ dưới đáy của bốn bảng chính (Đạo thể, Công pháp, Túi đồ, Nhiệm vụ) + nút Đóng (QUYET_DINH_M3 mục 151.5; `panels/panel-tabs.ts`).
+ * Nạp LƯỜI cùng chunk `ui-panels` (CSS được import từ `panels/panel-tabs.ts`), và MỌI luật bắt đầu bằng `html.menu-moi`: cờ `?menu=moi` tắt thì không luật nào khớp,
+ * không byte CSS nào tải và giao diện giống hệt bản trước.
+ *
+ * Thanh là con cuối của `.sheet` (cột flex), dính đáy bằng `position: sticky`: nằm trong khung `role="dialog"` của bảng (focus / trình đọc màn hình không ra ngoài),
+ * đi theo vùng an toàn, và cuộn nội dung chạy DƯỚI thanh. Tấm bỏ `padding-bottom` (điện thoại: chỗ chừa cho nút Đóng nổi) để `bottom: 0` dính đúng mép; thanh tự chừa vùng an toàn.
+ * Đích chạm: cao 52 px (>= 48, mục 151.3), rộng >= 52 px; nút rộng theo chữ rồi chia đều phần dư. Chữ theo `--fs-12` của tấm: điện thoại >= 14 px (text-scale.css), nên không đặt cỡ chữ riêng.
+ * Không dùng riêng màu để báo: thẻ đang xem có vạch trên 3 px + chữ đậm + `aria-current`, huy hiệu việc làm được ngay là SỐ.
+ */
+html.menu-moi .sheet.has-ptabs {
+  padding-bottom: 0;
+  scroll-padding-bottom: 72px;
+}
+
+html.menu-moi .sheet.has-ptabs > .ptabs {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  flex: 0 0 auto;
+  margin: auto -14px 0;
+  padding: 6px 8px max(6px, var(--safe-b, env(safe-area-inset-bottom, 0px)));
+  display: flex;
+  gap: 4px;
+  background: #181512;
+  border-top: 1px solid var(--gold);
+  box-shadow: 0 -6px 14px rgba(0, 0, 0, 0.5);
+}
+
+/* Điện thoại: tấm toàn màn hình có đệm ngang theo vùng an toàn; thanh tràn hết bề ngang và nút Đóng nổi + ✕ trên đầu nhường chỗ cho nút Đóng của thanh */
+html.menu-moi[data-form="phone"] .sheet.has-ptabs:not(.sheet-card) {
+  padding-bottom: 0;
+}
+html.menu-moi[data-form="phone"] .sheet.has-ptabs:not(.sheet-card) > .ptabs {
+  margin-left: calc(-1 * max(12px, var(--safe-l, env(safe-area-inset-left, 0px))));
+  margin-right: calc(-1 * max(12px, var(--safe-r, env(safe-area-inset-right, 0px))));
+}
+html.menu-moi[data-form="phone"] .sheet.has-ptabs:not(.sheet-card) .modal-close {
+  display: none;
+}
+
+html.menu-moi .ptab {
+  position: relative;
+  flex: 1 1 auto; /* rộng theo chữ rồi chia đều phần dư: "Công pháp" đậm 14 px (điện thoại, chữ nội dung >= 14 px) vẫn nằm trọn một dòng ở 360 px */
+  min-width: 0;
+  min-height: 52px;
+  padding: 6px 2px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: #d9cfbc;
+  background: rgba(60, 46, 24, 0.55);
+  border: 1px solid rgba(201, 162, 74, 0.35);
+  border-radius: 8px;
+  font: inherit;
+  font-size: var(--fs-12, 12px);
+  line-height: 1.15;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    transform 0.06s ease-out,
+    filter 0.06s ease-out;
+}
+html.menu-moi .ptab svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+html.menu-moi .ptab-x {
+  font-size: 18px;
+  line-height: 22px;
+}
+/* Nhãn KHÔNG cắt bằng dấu ba chấm (nút nào cũng phải đọc được tên): chật thì xuống dòng (chữ to theo cài đặt cũng vậy) */
+html.menu-moi .ptab-label {
+  max-width: 100%;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+/* Đổi trạng thái NGAY khi chạm (sáng + lún), không chờ thả tay (mục 151.3) */
+html.menu-moi .ptab:active,
+html.menu-moi .ptab.pressed {
+  transform: scale(0.94);
+  filter: brightness(1.35);
+}
+@media (hover: hover) {
+  html.menu-moi .ptab:hover {
+    filter: brightness(1.2);
+  }
+}
+html.menu-moi .ptab:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+/* Thẻ đang xem: vạch trên + chữ đậm + nền sáng (không chỉ đổi màu) */
+html.menu-moi .ptab.active {
+  color: var(--gold);
+  font-weight: 700;
+  background: rgba(201, 162, 74, 0.18);
+  border-color: var(--gold);
+  box-shadow: inset 0 3px 0 var(--gold);
+}
+html.menu-moi .ptab-close {
+  flex: 0 0 auto;
+  min-width: 52px;
+  color: #f0c9c0;
+}
+
+/* Huy hiệu số: CHỈ hiện khi có việc làm được ngay (mục 151.3), luôn là số (không chỉ chấm đỏ) */
+html.menu-moi .ptab-badge {
+  position: absolute;
+  top: 2px;
+  right: 6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  background: #c0392b;
+  color: #fff;
+  font-size: var(--fs-11, 11px);
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+html.menu-moi .ptab-badge[hidden] {
+  display: none;
+}
+
+/* Đổi bảng bằng thanh thẻ: tấm mới hiện ngay, không trượt lại từ đáy */
+html.menu-moi .sheet[data-ptab-switch] {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.menu-moi .ptab {
+    transition: none;
+  }
+}
+html[data-reduce-motion="1"].menu-moi .ptab {
+  transition: none;
+}
