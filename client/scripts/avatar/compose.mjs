@@ -236,14 +236,14 @@ export function phuDinh(mu, T, cat) {
 
 /**
  * Bỏ phần tóc trên hàng `cat`, và mẩu vụn của đồ cài tóc xoè rộng hơn mũ (#3955): cột ngoài bề ngang đầu (6 điểm mỗi bên `ox`) bị hàng cắt xén ngang mà phần sót lại
- * hết trong 3 hàng. Đuôi tóc, tóc mai dài hơn nên giữ. Phải khớp `hairStarts` ở `client/src/gfx/avatar/compose.ts`.
+ * hết trong 5 hàng. Đuôi tóc, tóc mai dài hơn nên giữ. Phải khớp `hairStarts` ở `client/src/gfx/avatar/compose.ts`.
  */
 export function catTocDuoiMu(im, ox, cat) {
   for (let x = 0; x < im.w; x++) {
     if ((x >= ox - 6 && x < ox + 6) || !im.alpha(x, cat - 1) || !im.alpha(x, cat)) continue;
     let y = cat + 1;
-    while (y - cat <= 3 && im.alpha(x, y)) y++;
-    if (y - cat <= 3) for (let i = cat; i < y; i++) im.set(x, i, 0, 0);
+    while (y - cat <= 5 && im.alpha(x, y)) y++;
+    if (y - cat <= 5) for (let i = cat; i < y; i++) im.set(x, i, 0, 0);
   }
   im.data.fill(0, 0, cat * im.w * 4);
 }

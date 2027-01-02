@@ -1290,8 +1290,8 @@ describe("mũ (lớp `hat`) == khung của bản tham chiếu (từng byte), t�
 
 describe("tóc dưới mũ (#2830): mũ phủ đỉnh đầu giấu búi / quai / trâm, từng byte như bản tham chiếu", () => {
   const size = "40x52";
-  // búi cao, song kế, phi tiên (quai), búi cài: những kiểu từng lòi ra ngoài mũ; 34 (lông chim), 42 (quạt): còn mẩu vụn cạnh mũ (#3955)
-  const TOC = [5, 9, 11, 14, 34, 42];
+  // búi cao, song kế, phi tiên (quai), búi cài: những kiểu từng lòi ra ngoài mũ; 34 (lông chim), 42 (quạt), 51 (tua trâm): còn mẩu vụn cạnh mũ (#3955)
+  const TOC = [5, 9, 11, 14, 34, 42, 51];
   const tocCua = (ma: number) => {
     const d =
       ma <= 8
@@ -1322,7 +1322,7 @@ describe("tóc dưới mũ (#2830): mũ phủ đỉnh đầu giấu búi / quai 
     ) as LayerImages;
 
   it.each([1, 2, 3, 4])(
-    "mũ %i x sáu kiểu tóc x 4 hướng: RGBA, dạng chỉ số và dạng cắt lề cùng kết quả với `composeFrame` tham chiếu",
+    "mũ %i x bảy kiểu tóc x 4 hướng: RGBA, dạng chỉ số và dạng cắt lề cùng kết quả với `composeFrame` tham chiếu",
     async (ma) => {
       const { MU_MAU } = await import(script("mu.mjs"));
       const a = anchorsOf(size);
@@ -1351,7 +1351,7 @@ describe("tóc dưới mũ (#2830): mũ phủ đỉnh đầu giấu búi / quai 
     30_000,
   );
 
-  it("đồ cài tóc bị mũ xén (#3955): lông chim, quạt không sót mẩu vụn cạnh đầu; hai bím dài, và tóc không đội mũ thì giữ nguyên", () => {
+  it("đồ cài tóc bị mũ xén (#3955): lông chim, quạt, tua trâm không sót mẩu vụn cạnh đầu; hai bím dài, và tóc không đội mũ thì giữ nguyên", () => {
     const a = anchorsOf(size);
     const T = a.headTile;
     const [hx, hy] = a.frames.get("down")!.get("idle")![0]!.head;
@@ -1368,7 +1368,7 @@ describe("tóc dưới mũ (#2830): mũ phủ đỉnh đầu giấu búi / quai 
             if (b.data[((hy - T.cy + y) * b.w + hx - T.cx + x) * 4 + 3]) n++;
       return n;
     };
-    for (const ma of [34, 42]) {
+    for (const ma of [34, 42, 51]) {
       expect(ria(ma, false), `tóc ${ma} không mũ`).toBeGreaterThan(5);
       expect(ria(ma, true), `tóc ${ma} đội mũ`).toBe(0);
     }

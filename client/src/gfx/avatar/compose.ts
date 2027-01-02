@@ -304,7 +304,7 @@ function hatCovers(
 }
 
 /** Mẩu đồ cài tóc còn lại dưới hàng cắt ngắn tới chừng này hàng thì bỏ nốt; đuôi tóc, tóc mai dài hơn nên giữ. */
-const STUB_ROWS = 3;
+const STUB_ROWS = 5;
 /** Nửa bề ngang đầu (điểm ảnh) quanh `cx`: trong khoảng này là tóc trên đầu, không bao giờ coi là mẩu vụn. */
 const HEAD_HALF = 6;
 const stubCache = new WeakMap<LayerImage, Map<number, Uint8Array | null>>();

@@ -9,6 +9,7 @@ Ghép bằng `composeFrameInto` của game trên gói `client/public/assets/avat
 | Áo choàng, dải lụa nhìn từ sau thủng hai lỗ ở lưng | `tay-sau-lung.webp` | #3950 |
 | Lúc gục, tóc dài thành mảng đen dưới mặt đất | `toc-luc-guc.webp` | #3953 |
 | Đội mũ kín, lông chim (tóc 34) và quạt (tóc 42) cài tóc còn sót mẩu vụn cạnh mũ | `vun-do-cai-toc.webp` | PR của #3955 |
+| Đội mũ kín, tua vàng của tóc 51 (chưa mở bán) và mẩu nơ, rèm, lông vũ của tóc 37, 46, 65 còn lơ lửng cạnh mũ | `vun-tua-tram.webp` (trên: trước, dưới: sau; hàng: tóc 24, 29, 37, 46, 51, 65; cột: mũ 1, 3, 11, 15) | PR của #3955 |
 
 ## Khuôn mặt (70 mặt)
 
@@ -37,7 +38,6 @@ Chạy `client/scripts/check-tao-nv.mjs` trên bản build của nhánh này: xa
 ## Ghi nhận, không sửa
 
 - Tóc 33 (đầu cạo) nhìn từ sau có hàng chấm xám sát gáy, thoạt nhìn giống miệng. Đây là nét "chân tóc mờ sát gáy" của bản đã duyệt, không phải lỗi ghép lớp, nên giữ nguyên.
-- Tóc 51 đội mũ còn hai tua vàng hai bên. Kiểu này chưa mở bán; cần sửa trước khi bán.
 
 ## Chưa xem
 
