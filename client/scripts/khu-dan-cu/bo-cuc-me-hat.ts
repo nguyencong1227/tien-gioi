@@ -10,13 +10,12 @@ import { T } from "@tien-gioi/shared";
 import { opVach } from "./op-vach";
 import { TRAM } from "./tep-me-hat";
 
-/** Khối đá lớn ốp vách sa thạch; chừa ô có chân đồ cảnh và hàng đá sát trên nó, kẻo vách che mất. */
+/** Khối đá lớn ốp vách sa thạch. */
 export function vachMeHat(): Do[] {
   const { W, H } = P;
   const g = P.luoi();
   const con = new Uint8Array(W * H);
   for (let k = 0; k < W * H; k++) con[k] = Number(g[k] === T.Rock);
-  for (const d of P.DO) for (const k of P.chanDo(d)) con[k] = 0;
   const ra: Do[] = [];
   const trong = (x: number, y: number) =>
     x >= 0 && y >= 0 && x < W && y < H && con[y * W + x] === 1;
