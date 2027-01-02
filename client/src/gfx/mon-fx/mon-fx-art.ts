@@ -377,8 +377,9 @@ export function bitePart(kind: string | undefined, low = false): MonFxPart | nul
 const HIT_EDGE = 20;
 /** Dời tờ đòn gần của loài khi vẽ ngay trên người TRÚNG cú lao (neo ở tâm người). */
 export function chargeHitShift(kind: string): number {
-  const sheet = MELEE_OF.get(kind);
-  return sheet ? HIT_EDGE - MELEE_SHEETS[sheet]!.reach : 0;
+  const sheet = MELEE_SHEETS[MELEE_OF.get(kind) ?? ""];
+  // tờ nằm trên mặt đất: đặt ngay dưới người trúng
+  return sheet ? -(sheet.art?.ground ?? sheet.reach - HIT_EDGE) : 0;
 }
 
 /** Mọi phần hình một loài quái dùng tới; bậc Thấp thì bản rút gọn. */

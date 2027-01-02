@@ -119,7 +119,8 @@ export class ChargeLayer {
       const ngang = p.y * mat;
       const [ox, oy] = bui ? [px * c, px * s + p.y] : [px * c - ngang * s, px * s + ngang * c];
       this.take(it, n++, key, p.frame)
-        .setOrigin(a.ax / a.w, a.ay / a.h)
+        // lao dọc: mảnh đứng thẳng có trước có sau (ngọn sóng) canh giữa thân, không thì nằm lệch sang bên
+        .setOrigin(p.up && Math.abs(c) < 0.4 ? 0.5 : a.ax / a.w, a.ay / a.h)
         .setPosition(x + ox, y + oy)
         .setRotation(p.up ? 0 : angle + p.rot * mat)
         .setFlipX(p.up && p.flip && mat < 0)
