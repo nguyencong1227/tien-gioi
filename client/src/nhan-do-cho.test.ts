@@ -52,6 +52,10 @@ describe("chỗ của thông báo nhận đồ ở bố cục vòng cung (#3919)
     const c = choNhanDo(390, 844, HUD, hop(8, 131, 190, 420), null);
     expect(c.dong).toBe(1);
     expect(c.top).toBeLessThan(844 / 2);
+    // cột hẹp, màn thấp: chỗ còn lại thấp hơn một dòng hai hàng chữ
+    const n = choNhanDo(568, 320, HUD, hop(6, 130, 190, 180), null);
+    expect(n.dong).toBe(1);
+    expect(n.top + 26).toBeLessThanOrEqual(320 - 14);
   });
 
   it("số đo nút Cổng trong hud-cung.css còn đúng với hằng MEP_CONG", () => {
