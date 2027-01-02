@@ -154,6 +154,11 @@ html.menu-moi[data-orient="landscape"] .mmoi-sheet {
   left: auto;
   width: min(560px, 100%);
 }
+/* "Đổi bên nút" (#3884): ☰ sang trái thì tấm cũng sang trái */
+html.menu-moi.hud-cung[data-tay="trai"][data-orient="landscape"] .mmoi-sheet {
+  left: 0;
+  right: auto;
+}
 html.menu-moi[data-orient="landscape"] .mmoi-grid {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }

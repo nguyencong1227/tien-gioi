@@ -118,6 +118,7 @@ function place(c: NonNullable<typeof card>): void {
     cur.height,
     buttons,
     seen("#ui .panel, #gain-feed"),
+    document.documentElement.dataset.tay === "trai",
   );
   c.box.style.left = `${p.x}px`;
   c.box.style.top = `${p.y}px`;
