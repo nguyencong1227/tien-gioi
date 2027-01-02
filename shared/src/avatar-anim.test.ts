@@ -7,6 +7,7 @@ import {
   AVATAR_FRAME,
   AVATAR_STATES,
   CAST_POSES,
+  FLY_TAKEOFF_MS,
   avatarAnimOf,
   avatarFrameName,
   avatarRowKey,
@@ -18,7 +19,10 @@ import {
   bakedDirOf,
   castStateOf,
   isAvatarState,
+  type AvatarState,
 } from "./index";
+
+const NGU = ["ngu_cat_canh", "ngu_bay", "ngu_lo_lung", "ngu_dap"];
 
 describe("bảng hoạt ảnh", () => {
   it("trạng thái không trùng; mỗi dòng có số khung, nhịp dương và nguyên", () => {
@@ -51,6 +55,8 @@ describe("bảng hoạt ảnh", () => {
       "cast_channel_cao",
       // mục 116: đột phá
       "dot_pha",
+      // mục 138.6: ngự kiếm
+      ...NGU,
     ]);
   });
 
@@ -97,7 +103,7 @@ describe("bảng hoạt ảnh", () => {
     }
   });
 
-  it("gục và đả tọa không hướng; còn lại có hướng; chỉ ba trạng thái lặp ngoài đả tọa là đứng / đi / chạy", () => {
+  it("gục và đả tọa không hướng; còn lại có hướng; chỉ đứng / đi / chạy, đả tọa và hai trạng thái đang bay là lặp", () => {
     expect(AVATAR_ANIMS.filter((a) => !a.directional).map((a) => a.state)).toEqual([
       "die",
       "meditate",
@@ -107,16 +113,20 @@ describe("bảng hoạt ảnh", () => {
       "walk",
       "run",
       "meditate",
+      "ngu_bay",
+      "ngu_lo_lung",
     ]);
   });
 
-  it("tổng 445 khung cho ngoại hình đủ hướng: 181 của các trạng thái cũ (số của thiết kế mục 4.1 / 7) + 200 của năm hàng bậc cao (5 x 10 khung x 4 hướng) + 64 của đột phá (16 x 4)", () => {
-    expect(avatarTotalFrames()).toBe(445);
-    const cu = AVATAR_ANIMS.filter((a) => !isHighCastState(a.state) && a.state !== "dot_pha");
+  it("tổng 589 khung cho ngoại hình đủ hướng: 181 của các trạng thái cũ (số của thiết kế mục 4.1 / 7) + 200 của năm hàng bậc cao (5 x 10 khung x 4 hướng) + 64 của đột phá (16 x 4) + 144 của ngự kiếm (36 x 4)", () => {
+    expect(avatarTotalFrames()).toBe(589);
+    const cu = AVATAR_ANIMS.filter(
+      (a) => !isHighCastState(a.state) && a.state !== "dot_pha" && !NGU.includes(a.state),
+    );
     expect(cu.reduce((n, a) => n + a.frames * (a.directional ? 4 : 1), 0)).toBe(181);
   });
 
-  it("dòng cũ KHÔNG đổi số khung / nhịp (gói bản 1 đang phát hành đọc theo đó); dòng bậc cao rồi đột phá nằm ở CUỐI bảng", () => {
+  it("dòng cũ KHÔNG đổi số khung / nhịp (gói bản 1 đang phát hành đọc theo đó); dòng bậc cao, đột phá rồi ngự kiếm nằm ở CUỐI bảng", () => {
     const want: Record<string, [number, number]> = {
       idle: [4, 6],
       walk: [6, 10],
@@ -136,7 +146,7 @@ describe("bảng hoạt ảnh", () => {
     const order = AVATAR_ANIMS.map((a) => a.state);
     expect(order.slice(0, 12)).toEqual(Object.keys(want));
     expect(order.slice(12, 17).every((s) => isHighCastState(s))).toBe(true);
-    expect(order.slice(17)).toEqual(["dot_pha"]);
+    expect(order.slice(17)).toEqual(["dot_pha", ...NGU]);
   });
 
   it("đột phá: có hướng, 16 khung phát một lần, dài 1,7-1,8 giây; không phải trạng thái niệm chiêu nên không tự lùi về bậc thường", () => {
@@ -146,6 +156,16 @@ describe("bảng hoạt ảnh", () => {
     expect(a.frames / a.fps).toBeLessThan(1.8);
     expect(isHighCastState("dot_pha")).toBe(false);
     expect(castBaseStateOf("dot_pha")).toBe("dot_pha");
+  });
+
+  it("ngự kiếm: có hướng; cất cánh vừa khít quãng máy chủ bắt đứng yên; không phải niệm chiêu nên không tự lùi về bậc thường", () => {
+    for (const s of NGU) {
+      expect(avatarAnimOf(s)?.directional, s).toBe(true);
+      expect(isHighCastState(s), s).toBe(false);
+      expect(castBaseStateOf(s as AvatarState), s).toBe(s);
+    }
+    const a = avatarAnimOf("ngu_cat_canh")!;
+    expect(Math.abs((a.frames * 1000) / a.fps - FLY_TAKEOFF_MS)).toBeLessThanOrEqual(50);
   });
 
   it("cỡ khung là số nguyên dương", () => {
@@ -163,12 +183,12 @@ describe("hướng và hàng", () => {
       expect(bakedDirOf(d)).toEqual({ dir: d, flip: false });
   });
 
-  it("hàng cần vẽ: 16 trạng thái có hướng x 3 hướng + 2 không hướng = 50 hàng, khoá duy nhất, tổng khung 445 - (left)", () => {
+  it("hàng cần vẽ: 20 trạng thái có hướng x 3 hướng + 2 không hướng = 62 hàng, khoá duy nhất, tổng khung 589 - (left)", () => {
     const rows = avatarRows();
-    expect(rows).toHaveLength(50);
+    expect(rows).toHaveLength(62);
     expect(new Set(rows.map((r) => r.key)).size).toBe(rows.length);
     expect(rows.every((r) => r.dir !== ("left" as never))).toBe(true);
-    // 445 khung đủ hướng = khung các hàng cần vẽ + khung hướng trái (lật từ phải)
+    // 589 khung đủ hướng = khung các hàng cần vẽ + khung hướng trái (lật từ phải)
     const left = AVATAR_ANIMS.filter((a) => a.directional).reduce((n, a) => n + a.frames, 0);
     expect(rows.reduce((n, r) => n + r.frames, 0) + left).toBe(avatarTotalFrames());
   });
