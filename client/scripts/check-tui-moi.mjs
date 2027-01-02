@@ -131,19 +131,19 @@ try {
       const r = (e) => { const b = e.getBoundingClientRect(); return { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom), w: Math.round(b.width), h: Math.round(b.height) }; };
       const modal = $('#inv-modal'), bar = $('#tui-bar');
       const grid = $('#inv-grid');
-      const cells = [...grid.children].map((b) => ({ slot: Number(b.dataset.slot), hidden: b.hidden || getComputedStyle(b).display === 'none', up: !!b.querySelector('.tui-up') && !b.querySelector('.tui-up').hidden, aria: b.getAttribute('aria-label') || '', empty: b.classList.contains('empty'), sel: b.classList.contains('selected'), ...r(b) }));
+      const cells = [...grid.children].map((b) => ({ slot: Number(b.dataset.slot), lock: !!b.querySelector('.tui-lock') && !b.querySelector('.tui-lock').hidden, hidden: b.hidden || getComputedStyle(b).display === 'none', up: !!b.querySelector('.tui-up') && !b.querySelector('.tui-up').hidden, aria: b.getAttribute('aria-label') || '', empty: b.classList.contains('empty'), sel: b.classList.contains('selected'), ...r(b) }));
       if (!bar) return { bar: false, cells, ow: document.documentElement.scrollWidth, vw: innerWidth };
       const chips = [...bar.querySelectorAll('.tui-chip')].map((b) => ({ id: b.dataset.filter, text: b.textContent, pressed: b.getAttribute('aria-pressed') === 'true', hidden: b.hidden, ...r(b) }));
       const sort = bar.querySelector('.tui-sort');
       const tabs = modal.querySelector(':scope > .ptabs');
       return { bar: true, cells, chips, sort: sort.textContent, sortH: r(sort).h, barBox: r(bar), gridBox: r($('#inv-grid')), tabs: tabs ? r(tabs) : null,
-        name: $('#inv-item-name').textContent, vh: innerHeight, vw: innerWidth, ow: document.documentElement.scrollWidth, mw: modal.scrollWidth, mc: modal.clientWidth };
+        name: $('#inv-item-name').textContent, lockBtn: $('#tui-lock-btn') ? { text: $('#tui-lock-btn').textContent, pressed: $('#tui-lock-btn').getAttribute('aria-pressed'), disabled: $('#tui-lock-btn').disabled, h: r($('#tui-lock-btn')).h, aria: $('#tui-lock-btn').getAttribute('aria-label') } : null, drop1: { disabled: $('#inv-btn-drop1').disabled, title: $('#inv-btn-drop1').title }, dropAll: { disabled: $('#inv-btn-dropall').disabled }, vh: innerHeight, vw: innerWidth, ow: document.documentElement.scrollWidth, mw: modal.scrollWidth, mc: modal.clientWidth };
     })()`);
   const openWith = async (query, f) => {
     await open(query, f.w, f.h, f.mobile);
     await evalJs(`(() => { const sc = window.__scene; window.__sent = [];
       const orig = sc.room.send.bind(sc.room);
-      sc.room.send = (t, d) => { if (t === "equip" || t === "unequip" || t === "use" || t === "drop") window.__sent.push({ t, d }); return orig(t, d); };
+      sc.room.send = (t, d) => { if (t === "equip" || t === "unequip" || t === "use" || t === "drop" || t === "invLock") window.__sent.push({ t, d }); return orig(t, d); };
       return 1; })()`);
   };
   // Đồ thật: đang mặc Lang Nha Kiếm (atk 4) + Tố Nhung Bào; túi có 2 kiếm tốt hơn (ô 2, 3), 1 áo tốt hơn (ô 6), đan, kinh quyển, nguyên liệu, một món chưa đủ cảnh giới
@@ -166,11 +166,11 @@ try {
     "tu_khi_dan", // 8 đan phẩm 1
     "long_tho", // 9 nguyên liệu phẩm 0
   ];
-  const seed = async (wear, bag) => {
+  const seed = async (wear, bag, locked) => {
     await evalJs(`(() => { const me = window.__scene.me(); me.tier = 0; Object.assign(me, ${JSON.stringify(wear)});
       const slots = ${JSON.stringify(bag)}.map((id) => (id ? { itemId: id, qty: 1 } : null));
       while (slots.length < 24) slots.push(null);
-      window.__ui.onInv({ slots, cd: {} }); return 1; })()`);
+      window.__ui.onInv({ slots, cd: {}${locked ? `, locked: ${JSON.stringify(locked)}` : ""} }); return 1; })()`);
     await sleep(400);
   };
   const openBag = async () => {
@@ -361,6 +361,90 @@ try {
     chipOf(st, "all").pressed && chipOf(st, "consumable").hidden && shownOrder(st).length === 24,
     "hết đan dược: chip ẩn, bộ lọc tự về 'Tất cả', đủ ô hiện",
   );
+
+  // ---------------------------------------------------------------- 4. khoá món (#3880): client chỉ gửi ý định, máy chủ quyết
+  console.log(
+    "--- khoá món, 390x844: biểu tượng khoá, nút Khoá / Mở khoá, Vứt mờ; KHÔNG đoán trước ---",
+  );
+  await openWith("skills=mock&n=2&realm=3&menu=moi", { w: 390, h: 844, mobile: true });
+  await seed(WEAR, BAG, ["hoi_huyet_dan"]);
+  await openBag();
+  await shot("tui-moi-khoa");
+  st = await state();
+  check(
+    st.cells[0].lock &&
+      /đã khoá/.test(st.cells[0].aria) &&
+      st.cells.filter((c) => c.lock).length === 1,
+    "ô Hồi Huyết Đan (máy chủ báo đã khoá): có biểu tượng khoá và nhãn đọc 'đã khoá'; ô khác không",
+  );
+  check(
+    st.name === "Hồi Huyết Đan" &&
+      st.lockBtn.text === "Mở khoá" &&
+      st.lockBtn.pressed === "true" &&
+      st.lockBtn.h >= 48 &&
+      st.drop1.disabled &&
+      /đang khoá/.test(st.drop1.title) &&
+      st.dropAll.disabled,
+    `ô đang chọn là món khoá: nút "${st.lockBtn.text}" (cao ${st.lockBtn.h}), Vứt / Vứt hết mờ kèm lý do "${st.drop1.title}"`,
+  );
+  await tap('#inv-grid .inv-slot[data-slot="2"]');
+  st = await state();
+  check(
+    /Sương Vũ Kiếm/.test(st.name) &&
+      st.lockBtn.text === "Khoá" &&
+      st.lockBtn.pressed === "false" &&
+      !st.dropAll.disabled,
+    `chọn món chưa khoá: nút "${st.lockBtn.text}", Vứt dùng được (${!st.dropAll.disabled})`,
+  );
+  await evalJs("window.__sent.length = 0; 1");
+  await tap("#tui-lock-btn");
+  let sentLock = await sentLog();
+  st = await state();
+  check(
+    sentLock.length === 1 &&
+      sentLock[0].t === "invLock" &&
+      sentLock[0].d.itemId === "suong_vu_kiem" &&
+      sentLock[0].d.locked === true,
+    `bấm Khoá: đúng một tin invLock {itemId, locked: true} (${JSON.stringify(sentLock)})`,
+  );
+  check(
+    !st.cells[2].lock && st.lockBtn.text === "Khoá",
+    "máy chủ giả chưa đáp: KHÔNG đoán trước (chưa có biểu tượng khoá, nút vẫn 'Khoá')",
+  );
+  await seed(WEAR, BAG, ["hoi_huyet_dan", "suong_vu_kiem"]);
+  st = await state();
+  check(
+    st.cells[2].lock && st.lockBtn.text === "Mở khoá" && st.drop1.disabled,
+    "máy chủ đáp (danh sách khoá mới): ô có khoá, nút 'Mở khoá', Vứt mờ",
+  );
+  await evalJs("window.__sent.length = 0; 1");
+  await tap("#tui-lock-btn");
+  sentLock = await sentLog();
+  check(
+    sentLock.length === 1 &&
+      sentLock[0].d.itemId === "suong_vu_kiem" &&
+      sentLock[0].d.locked === false,
+    `bấm Mở khoá: đúng một tin invLock {locked: false} (${JSON.stringify(sentLock)})`,
+  );
+  // tin inv KHÔNG kèm danh sách khoá (máy chủ cũ): giữ nguyên khoá đang có
+  await evalJs(
+    `(() => { const slots = [{ itemId: "hoi_huyet_dan", qty: 1 }, null, { itemId: "suong_vu_kiem", qty: 1 }]; while (slots.length < 24) slots.push(null); window.__ui.onInv({ slots, cd: {} }); return 1; })()`,
+  );
+  await sleep(300);
+  st = await state();
+  check(
+    st.cells[0].lock && st.cells[2].lock,
+    "tin inv không có `locked`: danh sách khoá GIỮ NGUYÊN (không xoá oan)",
+  );
+  await seed(WEAR, BAG, []);
+  st = await state();
+  check(
+    st.cells.every((c) => !c.lock),
+    "tin inv có `locked: []`: gỡ hết khoá",
+  );
+  await tap('#inv-grid .inv-slot[data-slot="1"]');
+  st = await state();
+  check(st.lockBtn.disabled, "ô trống được chọn: nút Khoá mờ (không có món để khoá)");
 
   check(pageErrors === 0, `không có lỗi JS trên trang (${pageErrors})`);
   ws.close();

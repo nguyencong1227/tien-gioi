@@ -432,3 +432,19 @@ html[data-input="touch"] :is(#skill-slots .sk.slot, .qslot) {
 html.hud-cung .gain-item {
   --gain-dx: -18px;
 }
+
+/* ô chiêu: hình 36 px trong nút 56 (28 px thì hình chiêu chỉ còn ~21 px, chiêu tối màu không đọc được ở màn 1x); chấm tầng nằm sát đáy nút */
+html.hud-cung #skill-slots .sk.slot .ico,
+html.hud-cung #skill-slots .sk.slot .ico svg {
+  width: 36px;
+  height: 36px;
+}
+html.hud-cung #skill-slots .sk.slot .ico {
+  margin-top: -5px;
+}
+html.hud-cung #skill-slots .sk.slot .pips {
+  position: absolute;
+  inset: auto 0 3px;
+  margin: 0;
+  line-height: 1;
+}
