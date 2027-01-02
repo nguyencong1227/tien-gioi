@@ -330,8 +330,15 @@ const CASES = [
   ["kinh_huyen_hon_tru_mo", "VP-271", 0x241a12],
   ["kinh_vong_xuyen_hu_mo", "VP-272", 0x241a12],
   ["kinh_minh_khong_miet_hon", "VP-273", 0x241a12],
+  // Đợt 11 (02/01; sáu sách chiêu Phong / Băng thêm sau đợt 10, CHỜ tick): cùng khung sách khâu chỉ
+  ["kinh_phong_lam_phuc", "VP-308", 0x241a12],
+  ["kinh_han_tiem_phuc", "VP-309", 0x241a12],
+  ["kinh_bang_tien_vu", "VP-310", 0x241a12],
+  ["kinh_cuong_phong_vu", "VP-311", 0x241a12],
+  ["kinh_han_thi_chuong", "VP-312", 0x241a12],
+  ["kinh_phong_huyen_hao", "VP-313", 0x241a12],
 ] as const;
-/** Lần duyệt 14/12 (QUYET_DINH_M3 mục 81) gồm VP-001..236 và lần duyệt 21/12 (mục 86, #2366) gồm VP-237..264, lần duyệt 25/12 (mục 102.2, #2840) gồm VP-265..273: các mã này ĐÃ vào game. `CHO_TICK` = mã CHỜ người dùng tick (chỉ ở trang duyệt, `VAT_PHAM_CHO_TICK` trong gen-assets.mjs): VP-265..273 (đợt 8 + đợt 9 + đợt 10, #2039). */
+/** Lần duyệt 14/12 (QUYET_DINH_M3 mục 81) gồm VP-001..236 và lần duyệt 21/12 (mục 86, #2366) gồm VP-237..264, lần duyệt 25/12 (mục 102.2, #2840) gồm VP-265..273: các mã này ĐÃ vào game. `CHO_TICK` = mã CHỜ người dùng tick (chỉ ở trang duyệt, `VAT_PHAM_CHO_TICK` trong gen-assets.mjs): VP-308..313 (kinh quyển đợt 11). */
 const MA_DA_DUYET_TOI = 273;
 const DA_TICK = CASES.filter(([, ma]) => Number(ma.slice(3)) <= MA_DA_DUYET_TOI);
 const CHO_TICK = CASES.filter(([, ma]) => Number(ma.slice(3)) > MA_DA_DUYET_TOI);
@@ -517,13 +524,15 @@ describe("icon vật phẩm tự làm: khung chung", () => {
       expect(build![0]).not.toMatch(/const icon = drawItemIcon\(id\)/);
     },
   );
-  it("bảng `VAT_PHAM_CHO_TICK` của gen-assets.mjs khớp đúng các dòng `CASES` chưa tick (VP-001..273 đã duyệt, đã vào game; hiện KHÔNG còn mã nào chờ tick)", () => {
+  it("bảng `VAT_PHAM_CHO_TICK` của gen-assets.mjs khớp đúng các dòng `CASES` chưa tick (VP-001..273 đã duyệt, đã vào game; sáu kinh quyển đợt 11 VP-308..313 chờ tick)", () => {
     const m = /const VAT_PHAM_CHO_TICK = new Set\(\[([\s\S]*?)\]\);/.exec(SCRIPT_TEXT);
     expect(m, "không thấy VAT_PHAM_CHO_TICK").not.toBeNull();
     expect([...m![1]!.matchAll(/"([a-z_]+)"/g)].map((x) => x[1])).toEqual(
       CHO_TICK.map(([id]) => id),
     );
-    expect(CHO_TICK).toEqual([]);
+    expect(CHO_TICK.map(([, ma]) => ma)).toEqual(
+      Array.from({ length: 6 }, (_, i) => `VP-${308 + i}`),
+    );
     expect(DA_TICK.length).toBe(273);
   });
   it("lần duyệt 25/12 (mục 102.2, #2840): đủ 9 mã VP-265..273 ĐÃ vào game", () => {
@@ -1193,7 +1202,7 @@ describe("kinh quyển tự làm: một khung SÁCH KHÂU CHỈ chung, giữ bì
       x[1],
       x[2],
     ]);
-    expect(rows2.length).toBe(35);
+    expect(rows2.length).toBe(41);
     expect([...rows, ...rows2]).toEqual(SACH.map(([id, ma]) => [id, ma]));
   });
   it("đợt 4: đủ 13 quyển Luyện Hư -> Độ Kiếp, mã liền nhau VP-224..236, tên sách ở trang duyệt không trùng và đúng `bookName` của chiêu", () => {
@@ -1208,6 +1217,17 @@ describe("kinh quyển tự làm: một khung SÁCH KHÂU CHỈ chung, giữ bì
       expect(skill, id).toBeDefined();
       expect(mf.ma[ma]!.doi_tuong, id).toBe(skill!.bookName);
     }
+  });
+  it("đợt 11: đủ 6 quyển Phong / Băng thêm sau, tên sách ở trang duyệt đúng `bookName` của chiêu", () => {
+    const mf = JSON.parse(fs.readFileSync(path.join(outDir, "manifest.json"), "utf-8")) as {
+      ma: Record<string, { doi_tuong?: string }>;
+    };
+    const kq = SACH.filter(([, ma]) => Number(ma.slice(3)) >= 308);
+    expect(kq).toHaveLength(6);
+    for (const [id, ma] of kq)
+      expect(mf.ma[ma]!.doi_tuong, id).toBe(
+        LEARNABLE_SKILLS.find((s) => `kinh_${s.id}` === id)?.bookName,
+      );
   });
   it("đợt 5: đủ 6 quyển mới (Luyện Khí hệ Phong / Băng, Trúc Cơ hệ Băng), mã liền nhau VP-237..242, tên sách ở trang duyệt không trùng và đúng `bookName` của chiêu", () => {
     expect(KQ5.map(([, ma]) => ma)).toEqual(Array.from({ length: 6 }, (_, i) => `VP-${237 + i}`));
