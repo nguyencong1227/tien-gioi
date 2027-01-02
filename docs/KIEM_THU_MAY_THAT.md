@@ -57,11 +57,13 @@
      - Đi ra ngoài hoang dã đánh quái, bấm phím Đánh và Kỹ năng, quan sát số nhảy sát thương, thanh tu vi tăng, nhặt vật phẩm rơi.
      - Bấm nút mở bảng **Túi Đồ**, **Nhân Vật**, **Nhiệm Vụ**.
      - Bấm vào khung **Trò Chuyện** (Chat), chạm vào ô nhập văn bản để bàn phím ảo hệ điều hành bật lên, gõ thử vài câu và bấm Gửi.
+   - **Nền vẽ ở luồng nền (#4026, chưa kiểm trên APK / Safari):** đi một mạch từ trấn ra xa chừng 30 giây, nhìn nền đất ở mép màn hình. Nối máy tính, mở `chrome://inspect` > Inspect > tab Sources (iPhone / Mac: Web Inspector của Safari): phải thấy một luồng tên `ground-core-….js`.
    - Vuốt đa nhiệm đóng hẳn ứng dụng (Kill App), sau đó nhấn mở lại Tiên Giới từ màn hình chính.
 2. **Kết quả đúng:**
    - Đăng ký/đăng nhập mượt mà qua giao thức HTTPS/WSS công khai, không báo lỗi kết nối mạng (CORS hoặc SSL).
    - Cần ảo joystick và các nút cảm ứng nhạy bén, không bị trễ hoặc lệch vị trí chạm.
    - Di chuyển mượt mà, kỹ năng và sát thương hiển thị đúng.
+   - Nền đất hiện dần ở mép khi đi, không khựng từng nhịp. Có luồng `ground-core-….js`; không có nghĩa là game đã lùi về vẽ nền trên luồng chính: hình vẫn đúng nhưng máy yếu sẽ giật, ghi vào báo cáo kèm đời máy và phiên bản trình duyệt.
    - **Bàn phím ảo (`adjustResize`):** Khi bàn phím ảo bật lên, giao diện co giãn hợp lý; ô nhập chữ và nút gửi tin được đẩy lên phía trên bàn phím, **không bị bàn phím che khuất tầm nhìn**.
    - **Lưu phiên đăng nhập:** Khi tắt hẳn ứng dụng rồi mở lại, người chơi được tự động nhận diện phiên (`token` lưu trong RAM/bộ nhớ ứng dụng) và đưa thẳng vào trò chơi mà không bắt đăng nhập lại từ đầu.
 
