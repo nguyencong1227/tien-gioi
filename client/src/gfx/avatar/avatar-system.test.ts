@@ -747,6 +747,20 @@ describe("gói v2 cạnh gói bản 1 (#2987)", () => {
     expect(stepFar(1600, -50).step).toBe("use");
   });
 
+  it("hàng ĐẦU TIÊN được xin là hàng chiêu: vẫn nạp cả tờ gốc (để biết tờ gốc lỗi mà lùi gói, và khỏi chờ khi thôi niệm) (#4028)", async () => {
+    const { sys, urls } = makeV2();
+    await flush();
+    const k = sys.lookKeyFor(eligible());
+    sys.diagonals(k); // ghi vào kho v2 + tải bảng neo
+    await flush();
+    sys.frame({}, k, "cast_slam", "down", false, 0);
+    ticks(sys, 0);
+    await flush();
+    const tep = urls.map((u) => u.slice(u.lastIndexOf("/") + 1));
+    expect(tep).toContain("outfit-dao_bao-nam-chieu.png");
+    expect(tep).toContain("outfit-dao_bao-nam.png");
+  });
+
   it("tờ v2 tải lỗi: người đó vẽ bằng bản 1 chứ không mất hình; tờ về được thì quay lại v2 (#3569)", async () => {
     const { sys } = makeV2();
     await flush();

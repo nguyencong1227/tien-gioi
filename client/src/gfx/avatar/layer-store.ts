@@ -132,7 +132,7 @@ export class AvatarLayerStore {
   assets(lookKey: string, state?: AvatarState): LookAssets | null {
     const group = this.groupOfState(state);
     const ck = group ? `${lookKey}#${group}` : lookKey;
-    if (this.unasked.delete(lookKey)) this.ensureLoading(lookKey);
+    if (this.unasked.delete(lookKey)) this.ensureLoading(lookKey); // tờ gốc luôn nạp, kể cả khi hàng đầu tiên là hàng chiêu (nhóm khác)
     this.touch(ck);
     const have = this.built.get(ck);
     if (have) return have;
