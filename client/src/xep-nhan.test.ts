@@ -50,7 +50,8 @@ describe("xếp tên người chơi", () => {
   });
 
   it("nhãn đã ẩn không chiếm chỗ của người sau", () => {
-    const ds = [n(0, 0, "minh"), n(0, 0), n(0, 0), n(0, 0), n(70, -90)];
+    // người ở x = 60 chạm chồng ba tên nên bị ẩn; người ở x = 120 chỉ chạm người đã ẩn
+    const ds = [n(0, 0, "minh"), n(0, 0), n(0, 0), n(60, 0), n(120, 0)];
     const cuoi = ds[4]!;
     xepNhan(ds);
     expect(ds[3]!.len).toBe(-1);
