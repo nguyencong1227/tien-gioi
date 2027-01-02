@@ -31,8 +31,52 @@ html.menu-moi .skm-hero {
 html.menu-moi .skm-hero[hidden] {
   display: none;
 }
+/*
+ * Khung xem trước chiêu (`xem-truoc-chieu.ts`, N #3875), 16:9. Màn thấp (mặc định): nhỏ, THAY chỗ ô biểu tượng cạnh tên chiêu (không thêm chiều cao: 360x640 đã chật). Màn cao (>= 780 px): hàng riêng
+ * rộng cả bảng ở đầu phần "chiêu đang chọn", ô biểu tượng trở lại cạnh tên. `loading` giữ chỗ (bố cục không nhảy lúc hình về); `missing` ẩn hẳn, ô biểu tượng hiện lại.
+ */
+html.menu-moi .skm-hero {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+html.menu-moi .skm-stage {
+  box-sizing: border-box;
+  width: 128px;
+  height: 72px;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid var(--gold);
+  background: radial-gradient(circle at 50% 60%, rgba(201, 162, 74, 0.16), rgba(0, 0, 0, 0.45));
+}
+html.menu-moi .skm-stage[data-xem-truoc="missing"] {
+  display: none;
+}
+html.menu-moi .skm-stage:not([data-xem-truoc="missing"]) + .skm-preview {
+  display: none;
+}
+html.menu-moi .skm-stage .xem-truoc-chieu {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+@media (min-height: 780px) {
+  html.menu-moi .skm-hero {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+  html.menu-moi .skm-stage {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: auto;
+    max-width: 100%;
+    height: clamp(120px, 22vh, 190px);
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+  }
+  html.menu-moi .skm-stage:not([data-xem-truoc="missing"]) + .skm-preview {
+    display: grid;
+  }
+}
 html.menu-moi .skm-preview {
-  grid-row: 1;
   width: 76px;
   height: 76px;
   display: grid;
@@ -361,7 +405,7 @@ html.menu-moi[data-form="phone"][data-orient="landscape"] #skills-modal.sk-moi >
   gap: 8px 12px;
 }
 html.menu-moi[data-form="phone"][data-orient="landscape"] .skm-hero {
-  grid-template-columns: 64px minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 6px 10px;
   grid-area: hero;
   align-content: start;
@@ -372,6 +416,10 @@ html.menu-moi[data-form="phone"][data-orient="landscape"] .skm-hero {
 html.menu-moi[data-form="phone"][data-orient="landscape"] .skm-detail {
   max-height: none;
   overflow: visible;
+}
+html.menu-moi[data-form="phone"][data-orient="landscape"] .skm-stage {
+  width: 114px;
+  height: 64px;
 }
 html.menu-moi[data-form="phone"][data-orient="landscape"] .skm-preview {
   width: 64px;

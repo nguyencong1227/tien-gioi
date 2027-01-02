@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { SkillTracker, type SlotMe } from "../skill-bar";
 import { buildSkillsPanel, skillFacts, type SkillRow } from "../skills-panel";
 import { SKILLS_M7, type SkillsMsg } from "@tien-gioi/shared";
@@ -13,6 +13,8 @@ import {
   pickSelected,
   slotAction,
   slotTiles,
+  StageKeeper,
+  type StageHost,
 } from "./skills-moi";
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf-8");
@@ -241,5 +243,145 @@ describe("nối vào ui.ts, chunk riêng và CSS (chỉ khi bật ?menu=moi)", (
     expect(min("html.menu-moi .skm-slot")).toBeGreaterThanOrEqual(56);
     expect(min("html.menu-moi .skm-more")).toBeGreaterThanOrEqual(48);
     expect(min("html.menu-moi .skm-unequip")).toBeGreaterThanOrEqual(48);
+  });
+});
+
+// ---------------------------------------------------------------- khung xem trước chiêu (#3875 / #3879)
+
+describe("StageKeeper: khung xem trước chiêu của bảng Công pháp", () => {
+  class Host implements StageHost {
+    dataset: Record<string, string | undefined> = {};
+    removed = 0;
+    remove() {
+      this.removed++;
+    }
+  }
+  const settle = () => new Promise((r) => setTimeout(r, 0));
+  function dung(
+    mount?: (h: Host, id: string, level: number) => Promise<{ destroy(): void }> | undefined,
+  ) {
+    const hosts: Host[] = [];
+    const destroys: string[] = [];
+    const m =
+      mount ??
+      ((h: Host, id: string) => {
+        h.dataset.xemTruoc = "ready";
+        return Promise.resolve({ destroy: () => destroys.push(id) });
+      });
+    const spy = vi.fn(m);
+    const keeper = new StageKeeper<Host>(() => {
+      const h = new Host();
+      hosts.push(h);
+      return h;
+    }, spy);
+    return { keeper, hosts, destroys, spy };
+  }
+
+  it("cùng chiêu + cùng tầng: dùng lại MỘT khung, không nạp lại (hoạt ảnh không khựng khi bảng vẽ lại)", async () => {
+    const { keeper, hosts, spy } = dung();
+    const a = keeper.get(HOA, 2);
+    expect(keeper.get(HOA, 2)).toBe(a);
+    expect(keeper.get(HOA, 2)).toBe(a);
+    await settle();
+    expect(hosts).toHaveLength(1);
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy).toHaveBeenCalledWith(a, HOA, 2);
+  });
+
+  it("đổi chiêu hoặc đổi tầng: khung cũ bị gỡ + huỷ, khung mới được dựng", async () => {
+    const { keeper, hosts, destroys } = dung();
+    const a = keeper.get(HOA, 2)!;
+    await settle();
+    const b = keeper.get(BANG, 1)!;
+    await settle();
+    expect(b).not.toBe(a);
+    expect(hosts[0].removed).toBe(1);
+    expect(destroys).toEqual([HOA]);
+    const c = keeper.get(BANG, 2)!; // cùng chiêu nhưng lên tầng: số bay lên đổi nên dựng lại
+    await settle();
+    expect(c).not.toBe(b);
+    expect(destroys).toEqual([HOA, BANG]);
+  });
+
+  it("stop(): gỡ khung và huỷ đúng một lần; gọi lại không làm gì; sau đó get dựng khung mới", async () => {
+    const { keeper, hosts, destroys } = dung();
+    keeper.get(HOA, 1);
+    await settle();
+    keeper.stop();
+    keeper.stop();
+    await settle();
+    expect(hosts[0].removed).toBe(1);
+    expect(destroys).toEqual([HOA]);
+    keeper.get(HOA, 1);
+    expect(hosts).toHaveLength(2);
+  });
+
+  it("huỷ khi lời hứa nạp CHƯA xong: tay cầm về sau vẫn bị huỷ (không rò canvas / vòng vẽ)", async () => {
+    let xong!: (h: { destroy(): void }) => void;
+    const destroy = vi.fn();
+    const { keeper } = dung(
+      () =>
+        new Promise((ok) => {
+          xong = ok;
+        }),
+    );
+    keeper.get(HOA, 1);
+    keeper.stop(); // đổi chiêu / đóng bảng khi chunk còn đang tải
+    expect(destroy).not.toHaveBeenCalled();
+    xong({ destroy });
+    await settle();
+    expect(destroy).toHaveBeenCalledTimes(1);
+  });
+
+  it("không nạp được (lời hứa bị từ chối): khung đánh dấu `missing`, bảng vẫn chạy, stop() không ném", async () => {
+    const { keeper } = dung(() => Promise.reject(new Error("chunk không tải được")));
+    const host = keeper.get(HOA, 1)!;
+    expect(host.dataset.xemTruoc).toBe("loading"); // giữ chỗ ngay từ đầu
+    await settle();
+    expect(host.dataset.xemTruoc).toBe("missing");
+    expect(() => keeper.stop()).not.toThrow();
+  });
+
+  it("cảnh chưa có hàm gắn, hàm trả undefined hoặc ném: không có khung (còn hình biểu tượng), không ném", () => {
+    const vo = new StageKeeper<Host>(() => new Host(), undefined);
+    expect(vo.get(HOA, 1)).toBeNull();
+    const { keeper: chua } = dung(() => undefined);
+    expect(chua.get(HOA, 1)).toBeNull();
+    const { keeper: nem } = dung(() => {
+      throw new Error("chưa có người chơi");
+    });
+    expect(nem.get(HOA, 1)).toBeNull();
+    expect(() => nem.stop()).not.toThrow();
+  });
+});
+
+describe("nối khung xem trước: lời gọi import() nằm ở cảnh, chunk bảng không import tĩnh", () => {
+  it("WorldScene gắn onSkillPreview bằng import lười của xem-truoc-chieu; skills-moi.ts không import module đó", () => {
+    const scene = read("../scenes/WorldScene.ts");
+    expect(scene).toContain("onSkillPreview: (host, skillId, level) => this.mountSkillPreview(");
+    expect(scene).toContain('import("../xem-truoc-chieu")');
+    expect(read("../ui.ts")).toContain("onSkillPreview?: (");
+    const src = read("./skills-moi.ts");
+    expect(src).not.toMatch(/from "\.\.\/xem-truoc-chieu/);
+    expect(src).not.toMatch(/import\("\.\.\/xem-truoc-chieu/);
+  });
+
+  it("số bay lên = công x hệ số chiêu x hệ số tầng; chiêu không sát thương thì 0 (không hiện số)", () => {
+    const fn = read("../scenes/WorldScene.ts");
+    const at = fn.indexOf("private mountSkillPreview(");
+    const body = fn.slice(at, fn.indexOf("\n  }\n", at));
+    expect(body).toContain(
+      "statsFor(me.realm, me.tier, me).atk * def.mult * skillDamageMult(level)",
+    );
+    expect(body).toContain("reducedMotion: getQuality().reducedMotion");
+    expect(body).toContain("if (!me) return undefined");
+  });
+
+  it("CSS: khung ẩn khi `missing` và chỉ thay ô biểu tượng khi KHÔNG `missing`", () => {
+    const css = read("../skills-moi.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(css).toMatch(/\.skm-stage\[data-xem-truoc="missing"\] \{\s*display: none;/);
+    expect(css).toMatch(
+      /\.skm-stage:not\(\[data-xem-truoc="missing"\]\) \+ \.skm-preview \{\s*display: none;/,
+    );
   });
 });

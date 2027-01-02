@@ -168,10 +168,23 @@ export function slotAction(tile: SlotTile, selected: Pick<SkillRow, "id"> | null
 
 // ------------------------------------------------------------------ phần DOM
 
+/** Cửa vào khung xem trước chiêu (`xem-truoc-chieu.ts` của N): do CẢNH giữ lời gọi `import()` lười (xem đầu tệp đó), bảng chỉ nhận hàm gắn. */
+export type SkillPreviewMount<H = HTMLElement> = (
+  host: H,
+  skillId: string,
+  level: number,
+) => Promise<{ destroy(): void }> | undefined;
+
 export interface SkillsMoiDeps {
   /** Mô hình hiện tại do cảnh dựng (`setSkillsModel`). */
   model: () => SkillsPanelModel | null;
-  callbacks: () => { onSkillSlot?: (slot: SkillSlot, skillId: string) => void } | null | undefined;
+  callbacks: () =>
+    | {
+        onSkillSlot?: (slot: SkillSlot, skillId: string) => void;
+        onSkillPreview?: SkillPreviewMount;
+      }
+    | null
+    | undefined;
   toast: (m: { text: string; tone: "info" }) => void;
   /** Sổ chiêu trống: đóng bảng Công pháp, mở Túi đồ. */
   openBag: () => void;
@@ -189,6 +202,67 @@ let dom: {
   slots: HTMLElement;
   empty: HTMLElement;
 } | null = null;
+
+/** Phần của phần tử DOM mà bộ giữ khung cần (để test chạy bằng Node với vật giả). */
+export interface StageHost {
+  dataset: Record<string, string | undefined>;
+  remove(): void;
+}
+
+/**
+ * Bộ giữ khung xem trước chiêu: MỘT khung (của chiêu đang chọn). `host` sống qua các lần vẽ lại bảng (chỉ dời sang phần "chiêu đang chọn" mới) nên hoạt ảnh không khựng mỗi lần máy chủ gửi lại
+ * sổ chiêu; đổi chiêu / đổi tầng / đóng bảng thì huỷ (`destroy` dừng vòng vẽ, trả bộ nhớ canvas), kể cả khi lời hứa nạp chưa xong lúc huỷ.
+ * Trạng thái ở `host.dataset.xemTruoc`: `loading` (giữ chỗ, bố cục không nhảy lúc hình về), `ready`, `missing` (CSS ẩn khung, hình biểu tượng vẫn còn).
+ */
+export class StageKeeper<H extends StageHost> {
+  private cur: {
+    id: string;
+    level: number;
+    host: H;
+    handle: Promise<{ destroy(): void } | null>;
+  } | null = null;
+
+  constructor(
+    private readonly makeHost: () => H,
+    private readonly mount: SkillPreviewMount<H> | undefined,
+  ) {}
+
+  /** Khung của chiêu `id` tầng `level`, hoặc `null` khi cảnh không cung cấp / chưa dựng được. Cùng chiêu + cùng tầng thì dùng lại khung đang chạy. */
+  get(id: string, level: number): H | null {
+    if (this.cur && this.cur.id === id && this.cur.level === level) return this.cur.host;
+    this.stop();
+    if (!this.mount) return null;
+    const host = this.makeHost();
+    host.dataset.xemTruoc = "loading";
+    let started: ReturnType<SkillPreviewMount<H>>;
+    try {
+      started = this.mount(host, id, level);
+    } catch {
+      started = undefined;
+    }
+    if (!started) return null;
+    const handle = started.catch(() => {
+      host.dataset.xemTruoc = "missing"; // không nạp được chunk / hình: thôi, bảng vẫn dùng được
+      return null;
+    });
+    this.cur = { id, level, host, handle };
+    return host;
+  }
+
+  /** Dừng và bỏ khung hiện tại (nếu có). Lời hứa chưa xong thì huỷ ngay khi xong. */
+  stop(): void {
+    if (!this.cur) return;
+    const { host, handle } = this.cur;
+    this.cur = null;
+    host.remove();
+    void handle.then((h) => h?.destroy());
+  }
+}
+
+const stage = new StageKeeper<HTMLElement>(
+  () => el("div", "skm-stage"),
+  (host, id, level) => deps?.callbacks()?.onSkillPreview?.(host, id, level),
+);
 
 /** Gắn một lần (idempotent). */
 export function init(d: SkillsMoiDeps): void {
@@ -309,11 +383,13 @@ function detailEl(row: SkillRow): HTMLElement {
 function renderHero(row: SkillRow | null) {
   const d = ensureDom();
   if (!row) {
+    stage.stop();
     d.hero.replaceChildren();
     return;
   }
   const preview = iconBox(row, "skm-preview");
-  preview.dataset.skill = row.id; // chỗ gắn khung xem trước (module của N) khi có
+  preview.dataset.skill = row.id;
+  const stageEl = stage.get(row.id, row.level); // khung xem trước chiêu (N #3875): hình lớn ở đầu phần "chiêu đang chọn"; thiếu thì còn hình biểu tượng bên dưới
   const head = el("div", "skm-head");
   const name = el("h3", "skm-name", row.name);
   const grade = el("span", `sk-grade g${row.grade}`, row.gradeName);
@@ -351,7 +427,14 @@ function renderHero(row: SkillRow | null) {
     u.addEventListener("click", () => deps?.callbacks()?.onSkillSlot?.(slot, ""));
     actions.append(u);
   }
-  d.hero.replaceChildren(preview, head, factsEl(row), actions, detail);
+  d.hero.replaceChildren(
+    ...(stageEl ? [stageEl] : []),
+    preview,
+    head,
+    factsEl(row),
+    actions,
+    detail,
+  );
 }
 
 function renderGrid() {
@@ -427,6 +510,7 @@ function renderImpl() {
     go.addEventListener("click", () => deps?.openBag());
     d.empty.replaceChildren(msg, go);
     d.slots.hidden = true;
+    stage.stop();
     return;
   }
   const row = currentRow(model);
@@ -446,5 +530,6 @@ export function reset(): void {
   selectedId = null;
   query = "";
   detailOpen = false;
+  stage.stop();
   if (dom) dom.find.value = "";
 }

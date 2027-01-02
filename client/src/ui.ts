@@ -409,6 +409,15 @@ export interface UiCallbacks {
   onSkillSlot?: (slot: SkillSlot, skillId: string) => void;
   /** Bảng Công pháp vừa mở: cảnh dựng mô hình mới từ sổ chiêu hiện tại (`ui.setSkillsModel`) */
   onSkillsOpen?: () => void;
+  /**
+   * Bảng Công pháp KIỂU MỚI (`?menu=moi`): gắn khung xem trước chiêu (`xem-truoc-chieu.ts`, N #3875) vào `host`. Lời gọi `import()` lười nằm ở CẢNH (luật đặt hình dùng chung của Rollup, xem đầu tệp đó),
+   * bảng chỉ nhận hàm này. Trả `undefined` khi chưa dựng được (chưa vào thế giới); lời hứa trả tay cầm `destroy`, bị từ chối (chunk / hình không nạp được) thì bảng chỉ ẩn khung.
+   */
+  onSkillPreview?: (
+    host: HTMLElement,
+    skillId: string,
+    level: number,
+  ) => Promise<{ destroy(): void }> | undefined;
 }
 
 // ---------- Trạng thái Client ----------
