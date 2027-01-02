@@ -359,7 +359,7 @@ import {
 import { preloadAssets, makeTextures, dirFromAngle, TILESET_KEY, ATLAS_KEY } from "../textures";
 import { mapHint } from "../map-hint";
 import { ui } from "../ui";
-import { playerLabelText } from "../player-label";
+import { MAU_QUAN_HE, playerLabelText, quanHeCua } from "../player-label";
 import { genderOfPlayer, playerLook } from "../gender-pick";
 import { avatar8On, avatarLayersOn } from "../gfx/avatar/avatar-flag";
 import { isCosShopNpc } from "../cosshop-npc";
@@ -5612,11 +5612,9 @@ export class WorldScene extends Phaser.Scene {
     for (const e of this.monsters.values()) if (e.monKind) this.monFx.want(e.monKind);
     if (low) {
       this.bossMoments?.clear(true);
-      this.playerMoments?.clear();
       return;
     }
     this.startBossMoments();
-    this.startPlayerMoments();
   }
 
   /** Bản đồ có trùm sinh sẵn: tải trước tờ xuất hiện để lần sinh đầu tiên đã có; trùm đang có mặt thì tải đủ. */
@@ -5633,8 +5631,6 @@ export class WorldScene extends Phaser.Scene {
 
   /** Bộ hình khoảnh khắc của nhân vật (#2895): nhẹ, dùng ở mọi bản đồ nên tải sẵn một lần khi vào cảnh. */
   private startPlayerMoments() {
-    const q = getQuality();
-    if (q.tier === "low" || q.reducedMotion) return;
     void import("../gfx/player-moment/player-moments")
       .then(({ PlayerMoments, lifeMoment }) => {
         if (!this.sys.isActive()) return;
@@ -6609,6 +6605,8 @@ export class WorldScene extends Phaser.Scene {
     seen.clear();
     const lowFx = ui.isLowFx();
     const hideNames = ui.isHideNames();
+    const doiThu = ui.isDuelActive() ? ui.getDuelOpponent() : "";
+    const doi = ui.getParty().members;
     this.state.players.forEach((p: any, id: string) => {
       seen.add(id);
       const isMe = id === this.sid;
@@ -6793,6 +6791,7 @@ export class WorldScene extends Phaser.Scene {
       const distToMe = isMe ? 0 : Math.hypot(e.root.x - this.predX, e.root.y - this.predY);
       const showLabel =
         !veil?.label && labelVisible(isMe, hideNames, distToMe, getQuality().nameLabelRadius);
+      const [mauTen, mauMau] = MAU_QUAN_HE[quanHeCua(isMe, p.name, doiThu, doi)];
       this.syncShadow(e);
       e.label!.setVisible(showLabel);
       if (showLabel) {
@@ -6804,6 +6803,7 @@ export class WorldScene extends Phaser.Scene {
           duel: Boolean((p as any).duel),
           showTitle: this.socialOn,
         });
+        if (e.label!.style.color !== mauTen) e.label!.setColor(mauTen); // đặt màu là vẽ lại chữ
         if (label !== e.lastLabel) {
           e.label!.setText(label);
           e.lastLabel = label;
@@ -6812,7 +6812,7 @@ export class WorldScene extends Phaser.Scene {
       this.drawBar(
         e,
         p.hp / p.maxHp,
-        isMe ? 0x6ad06a : 0xd0a040,
+        mauMau,
         -PLAYER_BAR_Y - (e.bodyExtraH ?? 0),
         28,
         p.hp < p.maxHp || this.lockedTargetId === WorldScene.PLAYER_TARGET + id,

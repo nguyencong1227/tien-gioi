@@ -3364,7 +3364,9 @@ body.in-duel #toast {
   z-index: 10;
   inset: 0;
   display: grid;
-  place-items: center;
+  place-items: start center;
+  /* trên bảng tên của mình: giữa màn là chỗ xác nằm và hồn lìa (#3998) */
+  padding-top: 27vh;
   background: rgba(40, 10, 10, 0.45);
   pointer-events: none;
 }
@@ -5496,6 +5498,20 @@ body.in-limbo #chat {
   transition: opacity 0.2s ease;
 }
 
+/* thu gọn thì chỉ còn nút chat ở góc dưới trái, không đè chữ của màn Hoàng Tuyền (#3998) */
+html body.in-limbo #ui #chat.collapsed:not(.typing) {
+  top: auto;
+  right: auto;
+  left: max(6px, env(safe-area-inset-left));
+  bottom: max(6px, env(safe-area-inset-bottom));
+  transform: none;
+  width: auto;
+  padding: 0;
+}
+body.in-limbo #chat.collapsed:not(.typing) #chat-log {
+  display: none;
+}
+
 body.in-limbo #chat:hover,
 body.in-limbo #chat:focus-within {
   opacity: 1;
@@ -6366,6 +6382,9 @@ body.low-fx.in-limbo .stone-item {
     left: 8px !important;
     bottom: 8px !important;
     width: min(240px, 75vw) !important;
+  }
+  body.in-limbo #chat.collapsed:not(.typing) {
+    width: auto !important;
   }
   body.in-limbo #chat-log {
     height: 60px;
@@ -7661,11 +7680,34 @@ html[data-input="touch"][data-form="phone"][data-orient="landscape"]
   position: fixed;
   inset: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
+  /* phía trên hai đấu thủ, không đè lên họ (#3998) */
+  padding-top: 24vh;
   z-index: 95;
   pointer-events: none;
-  background: radial-gradient(circle, rgba(0, 0, 0, 0.4) 0%, transparent 70%);
+  background: radial-gradient(circle at 50% 28%, rgba(0, 0, 0, 0.4) 0%, transparent 45%);
+}
+@media (max-height: 480px) {
+  #death {
+    padding-top: 16vh;
+  }
+  #death b {
+    font-size: 28px;
+  }
+  .duel-countdown-overlay {
+    padding-top: 13vh;
+  }
+  .duel-countdown-overlay .dco-wrap {
+    gap: 2px;
+  }
+  .duel-countdown-overlay .dco-number {
+    font-size: 44px;
+  }
+  /* chạm bảng tên của mình; đối thủ đã có tên trên đầu */
+  .duel-countdown-overlay .dco-vs {
+    display: none;
+  }
 }
 .dco-wrap {
   display: flex;
@@ -7961,6 +8003,28 @@ html[data-input="touch"][data-form="phone"][data-orient="landscape"]
     max-height: calc(100dvh - (max(8px, env(safe-area-inset-top)) + 154px) - 8px);
     overflow-y: auto;
     overscroll-behavior: contain;
+  }
+  /* đầu bảng: nhãn + đồng hồ một dòng, đạo hiệu đối thủ dòng dưới; bỏ chữ "Khí huyết đối thủ:" cho số máu đủ một dòng (#3998) */
+  .duel-hud-head {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .duel-hud-title-wrap {
+    display: contents;
+  }
+  .duel-hud-badge {
+    white-space: nowrap;
+  }
+  #duel-hud-opponent {
+    order: 1;
+    flex-basis: 100%;
+  }
+  .duel-hud-hp-label {
+    display: none;
+  }
+  /* bảng quyết đấu đứng đúng chỗ của Tổ đội và Nhiệm vụ */
+  body:has(#duel-hud:not([hidden])) :is(#party-panel, #quest-tracker) {
+    display: none;
   }
 }
 
@@ -10843,6 +10907,10 @@ html[data-input="touch"][data-orient="portrait"] .ky-ngo-box {
   .hinh-mon {
     image-rendering: pixelated;
   }
+}
+/* kinh quyển: hình chiêu là tờ 48 px đã làm mịn, không phải điểm ảnh 24 px */
+.hinh-mon.hinh-kinh {
+  image-rendering: auto;
 }
 /* Màn 3x: 36 px = 4,5 lần hình gốc nên điểm ảnh xen kẽ 4 và 5; 40 px = đúng 5 lần. Lề âm giữ nguyên chỗ chiếm trong ô (ô túi ở máy rộng 360 chỉ còn 37 px bên trong) */
 @media (min-resolution: 3dppx) {

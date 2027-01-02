@@ -29,6 +29,15 @@ describe("khung hình món đồ (.hinh-mon)", () => {
     expect(than).not.toMatch(/gradient|backgroundColor|def\.color/);
   });
 
+  it("kinh quyển hiện hình của chiêu nó dạy (#3876); đổi sang món khác thì xoá cỡ và vị trí nền cũ", () => {
+    const than = UI.slice(UI.indexOf("function applyItemVisual"), UI.indexOf("function getCtx"));
+    expect(than).toContain("nenKinhQuyen(def?.teaches, hinh)");
+    const xoa = than.indexOf('el.style.background = kinh ?? ""');
+    expect(xoa).toBeGreaterThan(-1);
+    expect(than.indexOf("el.style.backgroundImage = hinh")).toBeGreaterThan(xoa);
+    expect(luat(".hinh-mon.hinh-kinh")["image-rendering"]).toBe("auto");
+  });
+
   it("không bo tròn, không nền riêng, không bóng trong; đứng SAU mọi luật ô cùng độ ưu tiên", () => {
     const l = luat(".hinh-mon.hinh-mon");
     expect(l["border-radius"]).toBe("0");

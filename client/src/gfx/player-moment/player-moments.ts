@@ -1,7 +1,8 @@
 /**
  * Khoảnh khắc của NHÂN VẬT (#2895; người dùng duyệt ở mục 116): lên tầng, đột phá, đột phá thất bại, hồn lìa xác, hồi sinh. Tờ ở `assets/kn/` là bản sao byte-giống
  * `docs/art/tu-lam/<mã>/T.png` (`npm run cong -w client`). Cùng cách với khoảnh khắc trùm (`gfx/boss-moment`): texture chỉ rộng MỘT khung, vẽ lại khi sang khung và gỡ ngay khi xong.
- * Mô-đun nạp lười. Chưa tải xong, bậc Thấp, giảm chuyển động, hết chỗ: `play` trả `false`, chỗ gọi giữ hiệu ứng hạt cũ.
+ * Bậc Thấp và giảm chuyển động (#3998): một khung đứng yên rồi mờ đi.
+ * Mô-đun nạp lười. Chưa tải xong, hết chỗ: `play` trả `false`, chỗ gọi giữ hiệu ứng hạt cũ.
  */
 import type Phaser from "phaser";
 
@@ -37,13 +38,17 @@ export const KN = {
 export type PlayerMoment = keyof typeof KN;
 
 /** Số khoảnh khắc phát cùng lúc theo bậc (`check-perf-budget.mjs` giữ bản sao, test canh). */
-export const KN_LIVE = { low: 0, mid: 3, high: 5, ultra: 5 } as const;
+export const KN_LIVE = { low: 1, mid: 3, high: 5, ultra: 5 } as const;
 
 /** Khung sau `since` ms; `null` khi đã hết. */
 export function knFrame(s: KnSheet, since: number): number | null {
   const k = Math.floor(Math.max(0, since) / s.ms);
   return k < s.count ? k : null;
 }
+
+/** Độ đậm của khung đứng yên sau `since` ms: nửa đầu rõ hẳn, nửa sau mờ dần. */
+export const knStillAlpha = (s: KnSheet, since: number): number =>
+  Math.min(1, Math.max(0, 2 - (2 * since) / (s.ms * s.count)));
 
 /**
  * Người chơi vừa gục / vừa sống lại? `prev` = lần trước thấy người này gục hay chưa (`undefined` = mới thấy lần đầu: người vào vùng nhìn khi đang nằm thì không phát).
@@ -58,6 +63,13 @@ export function lifeMoment(
   return dead ? "death" : "revive";
 }
 
+/** Gốc thân người: hình xếp lớp theo `depth` (đang ngự kiếm thì cao hơn `y`). */
+export interface KnBody {
+  x: number;
+  y: number;
+  depth: number;
+}
+
 interface Item {
   key: string;
   sheet: KnSheet;
@@ -65,7 +77,7 @@ interface Item {
   tex: Phaser.Textures.CanvasTexture;
   frame: number;
   img: Phaser.GameObjects.Image;
-  body: { x: number; y: number };
+  body: KnBody;
   mine: boolean;
   start: number;
   behind?: () => boolean;
@@ -83,14 +95,8 @@ export class PlayerMoments {
     private readonly footY: number,
   ) {}
 
-  private limit(): number {
-    const q = this.quality();
-    return q.reducedMotion ? 0 : KN_LIVE[q.tier];
-  }
-
   /** Tải sẵn cả bộ (~110 KB). Gọi nhiều lần không sao; tệp hỏng thì lần gọi sau tải lại. */
   want(): void {
-    if (this.limit() <= 0) return;
     for (const { file } of Object.values(KN)) {
       const old = this.files.get(file);
       if (old && !(old.complete && old.naturalWidth === 0)) continue;
@@ -103,15 +109,15 @@ export class PlayerMoments {
   /** `behind`: đang đúng thì hình nằm SAU người (người ngồi / bay của động tác đột phá lệch khỏi chỗ khoét thân trong hình). */
   play(
     id: PlayerMoment,
-    body: { x: number; y: number },
+    body: KnBody,
     mine: boolean,
     now: number,
     behind?: () => boolean,
   ): boolean {
     const s: KnSheet = KN[id];
     const file = this.files.get(s.file);
-    const limit = this.limit();
-    if (limit <= 0 || !file?.complete || file.naturalWidth !== s.w * s.count) return false;
+    const limit = KN_LIVE[this.quality().tier];
+    if (!file?.complete || file.naturalWidth !== s.w * s.count) return false;
     // mỗi người một khoảnh khắc: cái mới thay cái đang chạy
     const cu = this.live.findIndex((it) => it.body === body);
     if (cu >= 0) this.end(cu);
@@ -127,16 +133,17 @@ export class PlayerMoments {
     const img = this.scene.add.image(body.x, body.y, key).setOrigin(s.ax / s.w, s.ay / s.h);
     const it: Item = { key, sheet: s, file, tex, frame: -1, img, body, mine, start: now, behind };
     this.live.push(it);
-    this.step(it, 0);
+    this.step(it, 0, 0);
     return true;
   }
 
   update(now: number): void {
     for (let i = this.live.length - 1; i >= 0; i--) {
       const it = this.live[i]!;
-      const f = knFrame(it.sheet, now - it.start);
+      const since = now - it.start;
+      const f = knFrame(it.sheet, since);
       if (f === null) this.end(i);
-      else this.step(it, f);
+      else this.step(it, f, since);
     }
   }
 
@@ -163,10 +170,14 @@ export class PlayerMoments {
     while (this.live.length) this.end(0);
   }
 
-  private step(it: Item, frame: number): void {
+  private step(it: Item, frame: number, since: number): void {
+    const q = this.quality();
+    const still = q.reducedMotion || q.tier === "low";
+    if (still) frame = it.sheet.count >> 1;
     it.img
       .setPosition(it.body.x, it.body.y + this.footY)
-      .setDepth(it.body.y + (it.behind?.() ? -1 : 1));
+      .setDepth(it.body.depth + (it.behind?.() ? -1 : 1))
+      .setAlpha(still ? knStillAlpha(it.sheet, since) : 1);
     if (it.frame === frame) return;
     it.frame = frame;
     const { w, h } = it.sheet;

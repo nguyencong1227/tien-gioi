@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TITLES } from "@tien-gioi/shared";
-import { playerLabelText, titleTextOf } from "./player-label";
+import { MAU_QUAN_HE, playerLabelText, quanHeCua, titleTextOf } from "./player-label";
 
 describe("titleTextOf", () => {
   it("id có thật ra chữ; rỗng / lạ / khoá nguyên mẫu / không phải chuỗi -> rỗng", () => {
@@ -51,5 +51,24 @@ describe("playerLabelText", () => {
 
   it("đạo hiệu có ký tự đặc biệt giữ NGUYÊN (Phaser Text không hiểu HTML)", () => {
     expect(playerLabelText({ name: "<b>x</b>", realm: "R" })).toBe("<b>x</b>\nR");
+  });
+});
+
+describe("quanHeCua (#3998)", () => {
+  const doi = [{ name: "Ta" }, { name: "Lý Mộc" }];
+  it("mình, đối thủ, đồng đội, người lạ; đối thủ cùng đội vẫn là đối thủ", () => {
+    expect(quanHeCua(true, "Ta", "Ta", doi)).toBe("minh");
+    expect(quanHeCua(false, "Lý Mộc", "", doi)).toBe("dong_doi");
+    expect(quanHeCua(false, "Lý Mộc", "lý mộc", doi)).toBe("doi_thu");
+    expect(quanHeCua(false, "Người Lạ", "Lý Mộc", doi)).toBe("khac");
+    expect(quanHeCua(false, "", "", [])).toBe("khac");
+  });
+
+  it("thanh máu bốn bên bốn màu; tên đối thủ và đồng đội khác màu người lạ", () => {
+    const m = Object.values(MAU_QUAN_HE);
+    expect(new Set(m.map((x) => x[1])).size).toBe(4);
+    expect(
+      new Set([MAU_QUAN_HE.khac[0], MAU_QUAN_HE.doi_thu[0], MAU_QUAN_HE.dong_doi[0]]).size,
+    ).toBe(3);
   });
 });
