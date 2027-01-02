@@ -7819,7 +7819,6 @@ export class WorldScene extends Phaser.Scene {
     this.activeSlashes.push({ g, start: this.time.now });
   }
 
-  /** Phát các điểm hạt của một kế hoạch (có trễ thì hẹn giờ theo đồng hồ cảnh; đóng cảnh thì tự huỷ). */
   /** Thời lượng MỘT lượt của động tác `st` ở hình ghép (gói bản 2 có số khung và nhịp riêng, gói bản 1 theo `AVATAR_ANIMS`); không có hình ghép thì `old`. */
   private bodyMs(e: Entity, st: AvatarState, old: number): number {
     if (!this.avatar || !e.avatarLook) return old;
@@ -7953,6 +7952,7 @@ export class WorldScene extends Phaser.Scene {
     if (def) this.castVisuals(def, plan.by, x, y, plan.angle, plan.range, plan.lv);
   }
 
+  /** Phát các điểm hạt của một kế hoạch (có trễ thì hẹn giờ theo đồng hồ cảnh; đóng cảnh thì tự huỷ). */
   private playFxPoints(points: FxPoint[]) {
     for (const p of points) {
       const play = () =>
