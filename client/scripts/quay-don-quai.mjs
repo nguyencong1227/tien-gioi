@@ -5,8 +5,9 @@
  * bước cố định nên máy chậm vẫn ra cùng một đoạn phim.
  *
  * Chạy: npm run build -w client && node client/scripts/quay-don-quai.mjs --out <thư mục> [--ma VQ-08] [--loai <loài khác>] [--he <hệ của đạn>]
- * `--huong <độ>` đổi hướng đòn (0 = phải, 90 = xuống); cú lao VQ-09 lao dọc thì khung hình dựng đứng theo.
- * Mẫu đòn của TRÙM (`don-trum.mjs`, #3809) chỉ quay khi gọi đúng mã: --ma VQ-23 [--loai thanh_xa].
+      const doc = laoDoc(ma);
+ * Mẫu đòn của TRÙM (`don-trum.mjs`, #3809) chỉ quay khi gọi đúng mã: --ma VQ-23 [--loai thanh_xa] [--huong <độ, 0 = phải, 90 = xuống>].
+ * Họ đạn (`dan-ho.mjs`, #3807, đã nối vào game) cũng chỉ quay khi gọi đúng mã: --ma DQ-16 [--loai huyet_mi] --ban cu,cu-thap; hệ màu lấy theo loài.
  * Ra `<mã>-cu-NN.png`, `<mã>-moi-NN.png`, `<mã>-thap-NN.png` (mỗi khung `BUOC` ms); ghép thành ảnh động bằng `ghep-don-quai.py`.
  */
 import { Buffer } from "node:buffer";
@@ -19,6 +20,7 @@ import WebSocket from "ws";
 import { Surface } from "./avatar/surface.mjs";
 import { launchChrome } from "./chrome-launch.mjs";
 import { freePort } from "./free-port.mjs";
+import { DAN_HO, veDanHo } from "./vat-the/dan-ho.mjs";
 import { khungThap, veMau } from "./vat-the/don-quai-2.mjs";
 import { DON_TRUM, veDonTrum } from "./vat-the/don-trum.mjs";
 import { BO_DON } from "./vat-the/dong-goi-don-quai.mjs";
@@ -72,12 +74,18 @@ const HUONG = (Number(argOf("--huong", "0")) * Math.PI) / 180;
 /** Cú lao (VQ-09) lao dọc: khung hình dựng đứng. */
 const laoDoc = (ma) => ma === "VQ-09" && Math.abs(Math.sin(HUONG)) > 0.5;
 /** Loài đang quay của bộ `bo`. */
-const loaiCua = (bo) => argOf("--loai", bo.loai ?? Object.keys(bo.trum)[0]);
+const loaiCua = (bo) =>
+  argOf("--loai", typeof bo.loai === "string" ? bo.loai : Object.keys(bo.loai ?? bo.trum)[0]);
+/** Hệ của viên đạn mà bộ `bo` bắn. */
+const heDan = (bo) =>
+  argOf("--he", typeof bo.loai === "object" ? bo.loai[loaiCua(bo)] : bo.he === "hoa" ? "hoa" : "thuy"); // prettier-ignore
 /** Một khung của mẫu, đúng màu của loài đang quay. */
 const veKhung = (ma, p, k, thap) =>
-  DON_TRUM[ma]
-    ? veDonTrum(p, k, DON_TRUM[ma].trum[loaiCua(DON_TRUM[ma])])
-    : veMau(ma, p, k, thap, BO_DON[ma].he);
+  DAN_HO[ma]
+    ? veDanHo(p, k, heDan(DAN_HO[ma]), DAN_HO[ma].mau)
+    : DON_TRUM[ma]
+      ? veDonTrum(p, k, DON_TRUM[ma].trum[loaiCua(DON_TRUM[ma])])
+      : veMau(ma, p, k, thap, BO_DON[ma].he);
 /** Dải khung của một đoạn, dạng data URL. */
 const dai = (ma, p, thap) => {
   const o = new Surface(p.w * p.khung, p.h);
@@ -123,7 +131,7 @@ try {
   await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false }); // prettier-ignore
 
   const chon = argOf("--ma", "");
-  for (const [ma, bo] of Object.entries(chon ? { ...BO_DON, ...DON_TRUM } : BO_DON)) {
+  for (const [ma, bo] of Object.entries(chon ? { ...BO_DON, ...DON_TRUM, ...DAN_HO } : BO_DON)) {
     if (chon && chon !== ma) continue;
     // `cu`, `cu-thap`: hình do chính game vẽ ở bậc Cao, bậc Thấp (bộ đã nối thì là hình mới); `moi`, `thap`: dán bộ mẫu lên cảnh
     for (const ban of argOf("--ban", "cu,moi,thap").split(",")) {
@@ -138,7 +146,7 @@ try {
       }
       const phan = bo.phan.map((p) => ({ ...p, ve: undefined, url: dai(ma, p, ban === "thap") }));
       const doc = laoDoc(ma);
-      const canh = CANH[ma] ?? CANH["VQ-08"];
+      const canh = CANH[ma] ?? CANH[DAN_HO[ma] ? "DQ-10" : "VQ-08"];
       const c = doc ? { ...canh, w: 200, h: 400 } : canh;
       const [cx, cy] = [Math.cos(HUONG), Math.sin(HUONG)];
       await js(`(async () => {
@@ -190,7 +198,7 @@ try {
           viec.push([DON - 700, () => sc.room.emit("fx", { kind: "warn", shape: "line", x: q.mx, y: q.my, r: 280, w: 56, angle: ${HUONG}, ms: 700 })]);
           viec.push([DON, () => { const m = sc.state.monsters.get("mau"); m.x = q.mx + 280 * ${cx}; m.y = q.my + 280 * ${cy}; sc.room.emit("fx", { kind: "mslash", by: "mau", x: m.x, y: m.y, angle: ${HUONG} }); if (!moi) sc.room.emit("dmg", { target: sc.sid, toPlayer: true, x: q.px, y: q.py - 20, amount: 21, crit: false }); }]);
         } else if (ma.startsWith("DQ")) {
-          viec.push([DON, () => { if (ma0?.motion) ma0.motion.markAttack(sc.time.now); sc.room.emit("fx", { kind: "bolt", by: "mau", x: q.mx, y: q.gy, angle: 0, speed: V, range: 320, element: "${argOf("--he", bo.he === "hoa" ? "hoa" : "thuy")}" }); }]);
+          viec.push([DON, () => { if (ma0?.motion) ma0.motion.markAttack(sc.time.now); sc.room.emit("fx", { kind: "bolt", by: "mau", x: q.mx, y: q.gy, angle: 0, speed: V, range: 320, element: "${heDan(bo)}" }); }]);
           viec.push([DON + XA / V * 1000, () => sc.telegraphs.boltHit(q.px, q.gy, sc.time.now)]);
         } else viec.push([DON, () => sc.room.emit("fx", { kind: "mslash", by: "mau", x: q.mx, y: q.my, angle: ${HUONG} })]);
         window.__buoc = (f) => new Promise((xong) => {

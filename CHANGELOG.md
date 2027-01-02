@@ -10,6 +10,7 @@
 
 ### Người chơi
 
+- **Bản đồ lớn nhẹ máy hơn (C, #3820):** ô trống của lớp hình không còn chiếm bộ nhớ và không vào danh sách vẽ mỗi khung; rõ nhất ở Lạc Hà mới. Hình không đổi.
 - **Hổ, hồ, mãng lao tới mỗi loài một kiểu (N, mục 139, #3779):** hổ bật lên rồi vồ xuống, cày ba rãnh vuốt; hồ lướt chữ chi kéo lửa hồn; mãng trườn uốn sóng, nước bắn hai bên. Ai trúng thì thấy vệt cào, vệt cắn ngay trên người mình. Áp cho tám loài; bậc đồ hoạ Thấp có bản rút gọn. Sát thương, tầm và vùng báo không đổi.
 - **Quái lao theo hướng dọc đã đúng hình (N, #3779):** hố chân của gấu, vượn và Cổ Ấn Linh luôn nằm bẹt trên mặt đất, ngọn sóng của giao nằm giữa thân. Rãnh của binh tướng tan dần từ đầu đường.
 - **Mọi quái thường biết lao đều đã có hình lao (N, mục 139, #3779):** Dã Viên và Bạch Viên nhảy từng chặng, mỗi lần đáp nứt đất; Nịch Hồn lướt chữ chi kéo lửa hồn tím; Cổ Ấn Linh dậm vỡ đất, ủi đá trước thân; Ngạ Quỷ xông tới cắn. Rãnh và tia lửa của binh tướng vẽ lại cho giống đất bị cày. Sát thương, tầm và vùng báo không đổi.
@@ -32,7 +33,7 @@
 - **Mẫu đòn đánh thường của trùm (M, #3809; mục 139; thẻ VQ-23, VQ-24, chờ duyệt, CHƯA nối vào game):** Xích Mãng và Thanh Xà phóng đầu rắn linh khí ngoạm tới; Hắc Giao bổ bàn vuốt nước, nước toé thành vương miện. Hiện cả 34 trùm đánh thường vẫn là một cung vẽ bằng nét.
 - **Mẫu đòn đánh thường của trùm, lô 2 (M, #3809; mục 139; thẻ VQ-25, VQ-26, chờ duyệt, CHƯA nối vào game):** Thính Pháp Viên Vương ấn bàn tay vàng có pháp luân; Thiên Lang Vương và Lang Vương phóng lưỡi trăng khuyết, lưỡi thứ hai chém chéo đuổi theo.
 - **Mẫu đòn riêng cho Độc Giác Trùng (I, mục 139.3; thẻ DQ-11, chờ duyệt, CHƯA nối vào game):** hai tuyến dịch phụt ra, xoắn vào nhau khi bay, trúng thì khoét đất thành hố mép cháy sáng và phụt hơi; 22 khung, vẽ bằng mã.
-- **Bản vẽ đạn riêng cho mười bảy quái bắn xa (I, #3807, mục 139; thẻ DQ-14..22, chờ duyệt, CHƯA nối vào game):** cóc và chim độc nhả bong bóng nọc, chim ưng phóng lông dao, huyết tu vươn bàn tay máu, sói hú ra đầu sói bằng gió, hồn ma thả lửa có mặt, vượn ném linh thạch, Kiếm Linh phóng kiếm, Hào Quang Linh ném bánh xe nắng, Sương Hồ bắn hoa tuyết ba đuôi; trước nay các con này dùng chung đạn theo hệ.
+- **Mười bảy quái bắn xa có đạn riêng (I, #3807, mục 139, 146; thẻ DQ-14..22, đã duyệt, ĐÃ vào game ở mọi bậc đồ hoạ):** cóc và chim độc nhả bong bóng nọc, chim ưng phóng lông dao, huyết tu vươn bàn tay máu, sói hú ra đầu sói bằng gió, hồn ma thả lửa có mặt, vượn ném linh thạch, Kiếm Linh phóng kiếm, Hào Quang Linh ném bánh xe nắng, Sương Hồ bắn hoa tuyết ba đuôi; trước nay các con này dùng chung đạn theo hệ.
 - **Máy cấu hình thấp thấy đúng con vật ở năm bản đồ yêu tộc (I, #3720):** 41 loài từng mượn hình con khác ở mức đồ hoạ Thấp (Kim Cương Viên hiện thành hổ...) nay có hình riêng; mức Vừa và Cao không đổi.
 - **Vệt đòn không còn bị cắt thẳng ở mép (I, góp ý của M):** tia vuốt của Cửu Vĩ Thiên Hồ, mảnh đá của Đại Thánh Viên, hơi sương của Thanh Lân Xà; dáng con vật giữ nguyên.
 

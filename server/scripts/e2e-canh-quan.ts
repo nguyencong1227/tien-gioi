@@ -32,7 +32,7 @@ import {
   ensureClientDist,
 } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
-import { getMap, SKY_ISLAND_BLOCKED, SKY_ISLAND_TILES } from "@tien-gioi/shared";
+import { CLOSED_MAPS, getMap, SKY_ISLAND_BLOCKED, SKY_ISLAND_TILES } from "@tien-gioi/shared";
 import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -214,9 +214,9 @@ async function main() {
     const DECOR_ROCK_TILES = `(() => { const sc = window.__scene; const skip = new Set(${DAO}); const l = sc.visualLayers[1]; return l.getTilesWithin(0, 0, l.tilemap.width, l.tilemap.height).filter((t) => t.index === 622 && !skip.has(sc.map.def.id + ':' + t.x + ',' + t.y)).length; })()`;
     const ROCK_CELLS = `window.__scene.map.tiles.reduce((n, t) => n + (t === 5 ? 1 : 0), 0)`;
     // lát 3b: đá 1x1 vẽ bằng Ô gid của tờ cảnh quan (hàng >= 28 của ảnh đã nối: gid >= firstgid 10 + 28 x 22 = 626) thay GID 622 trong lớp \`decor\`. Trả [số ô, số ô lật ngang, số ô KHÔNG nằm trên ô T.Rock]
-    // A (#2261, c): bật `?scenery=1` thì lớp `decor` CHỈ đổi đúng các ô thay thế (đá, thảm). Trả danh sách MỌI ô mà gid của lớp KHÁC dữ liệu `visual.json` (đã bỏ ô thân / tán cây: 0 = ô trống khi Phaser dựng từ mảng):
+    // A (#2261, c): bật `?scenery=1` thì lớp `decor` CHỈ đổi đúng các ô thay thế (đá, thảm). Trả danh sách MỌI ô mà gid của lớp KHÁC dữ liệu `visual.json` (đã bỏ ô thân / tán cây: 0 = ô trống, trong lớp là `null` nên đọc ra -1):
     // [x, y, gid đang vẽ (-1 = đã gỡ), gid nguồn, loại ô logic T, lật ngang]. Lát 3b: đá 1x1 thành ô gid tờ cảnh quan (hàng >= 28 của ảnh đã nối: gid >= firstgid 10 + 28 x 22 = 626) thay GID 622; đá tảng bị gỡ (-1); lát 3b-2: thảm vào ô nguồn trống.
-    const DECOR_CHANGES = `(() => { const sc = window.__scene; const l = sc.visualLayers[1]; const vm = sc.visualMap; const w = vm.width; const out = []; const skip = new Set(${DAO}); for (let y = 0; y < vm.height; y++) for (let x = 0; x < w; x++) { const t = l.getTileAt(x, y, true); const idx = t ? t.index : -1; const src = vm.decor[y * w + x]; const want = src === 620 || src === 621 ? 0 : src; if (idx !== want && (idx >= 626 || !skip.has(sc.map.def.id + ':' + x + ',' + y))) out.push([x, y, idx, src, sc.map.tiles[y * sc.map.def.w + x], t && t.flipX ? 1 : 0]); } return out; })()`;
+    const DECOR_CHANGES = `(() => { const sc = window.__scene; const l = sc.visualLayers[1]; const vm = sc.visualMap; const w = vm.width; const out = []; const skip = new Set(${DAO}); for (let y = 0; y < vm.height; y++) for (let x = 0; x < w; x++) { const t = l.getTileAt(x, y, true); const idx = t ? t.index : -1; const src = vm.decor[y * w + x]; const want = src === 620 || src === 621 ? 0 : src; if (idx !== (want || -1) && (idx >= 626 || !skip.has(sc.map.def.id + ':' + x + ',' + y))) out.push([x, y, idx, src, sc.map.tiles[y * sc.map.def.w + x], t && t.flipX ? 1 : 0]); } return out; })()`;
     /** Gid đầu tiên của tờ cảnh quan: hàng 28 (số hàng của tileset gốc 396 x 504) của ảnh đã nối, \`firstgid\` 10, 22 cột. */
     const SCENERY_GID_BASE = 10 + 28 * 22;
     const T_TALL = 1; // T.TallGrass (shared/src/map.ts)
@@ -426,9 +426,13 @@ async function main() {
       ) as {
         packs: { mapId?: string; files: { path: string }[] }[];
       };
+      // Bản đồ chưa mở cổng: client không tải tệp địa hình (`map-files-closed.ts`), `?map=` dựng địa hình tạm theo `seed` dưới hình vẽ tay nên số đo vô nghĩa (#3835).
+      // `dung-canh-quan-to.test.ts` kiểm chúng trên tệp thật; chuyển khỏi `CLOSED_MAPS` là tự vào lại đây.
+      const dong = new Set(CLOSED_MAPS.map((m) => m.id));
       const realPackMaps = distManifest.packs
         .filter((p) => p.mapId && p.files.some((f) => f.path.endsWith("/scenery.json")))
-        .map((p) => p.mapId!);
+        .map((p) => p.mapId!)
+        .filter((id) => !dong.has(id));
       must(
         realPackMaps.includes("lac_ha"),
         `manifest gói không có scenery.json của lac_ha (có: ${realPackMaps.join(", ")})`,
