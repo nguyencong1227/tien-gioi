@@ -18,6 +18,7 @@ import {
   TUI_SORTS,
   betterSlots,
   effectiveFilter,
+  fallbackSelection,
   filterCounts,
   tuiView,
   type TuiFilter,
@@ -30,6 +31,9 @@ export interface TuiDeps {
   realm: () => number;
   tier: () => number;
   invSlots: () => readonly (InvSlot | null)[];
+  /** Ô đang chọn (chi tiết đang hiện món của ô này) và đổi ô chọn: bộ lọc ẩn mất ô đang chọn thì chuyển tới ô hiện đầu tiên, để chi tiết (kèm Vứt / Dùng) không nói về món đã ẩn */
+  selected: () => number;
+  select: (i: number) => void;
 }
 
 let deps: TuiDeps | null = null;
@@ -149,6 +153,9 @@ export function refresh(): void {
       `${f.label.replace("▲ ", "")}: ${n} món${filter === f.id ? ", đang lọc" : ""}`,
     );
   }
+  // Ở CUỐI (sau khi lưới và thanh đã đúng): `select` vẽ lại túi và gọi `refresh` lồng, lần đó ô đang chọn đã hiện nên không chọn nữa
+  const next = fallbackSelection(view, inv, deps.selected());
+  if (next !== null) deps.select(next);
 }
 
 /** Đóng bảng: lần mở sau về đủ món, thứ tự theo ô (trả lưới về nguyên trạng). */

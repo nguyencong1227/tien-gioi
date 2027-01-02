@@ -252,6 +252,14 @@ try {
       st.cells.filter((c) => c.hidden).length === 20,
       `20 ô còn lại ẩn hẳn (không chiếm chỗ): ${st.cells.filter((c) => c.hidden).length}`,
     );
+    {
+      // ô đang chọn (mặc định ô 0: Hồi Huyết Đan) bị lọc ẩn: chi tiết chuyển sang món HIỆN đầu tiên, không còn nút Vứt của món đã ẩn
+      const sel = st.cells.find((c) => c.sel);
+      check(
+        sel && !sel.hidden && sel.slot === 2 && /Sương Vũ Kiếm/.test(st.name),
+        `ô đang chọn bị lọc ẩn: chuyển sang ô hiện đầu tiên (ô ${sel?.slot}, chi tiết "${st.name}")`,
+      );
+    }
     await shot(`tui-moi-loc-${f.id}`);
 
     // chạm món SAU KHI LỌC: chọn đúng món (ô thật 6), Mặc gửi đúng chỉ số ô thật

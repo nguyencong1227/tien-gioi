@@ -1829,6 +1829,8 @@ const tuiDeps: TuiDeps = {
   realm: () => currentRealm,
   tier: () => currentTier,
   invSlots: () => invSlots,
+  selected: () => selectedSlot,
+  select: (i) => selectSlot(i),
 };
 const tuiMoiRunner = createPanelRunner(menuMoiDaoThe, (m) => m.tuiMoi.init(tuiDeps));
 
