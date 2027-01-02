@@ -23,6 +23,7 @@ import {
   ensureClientDist,
 } from "./e2e-kit";
 import { launchChrome } from "./e2e-chrome";
+import { slowFrameMs, slowFrameSource } from "./chrome-slow-frame";
 import { freePort } from "../src/test-port.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -135,7 +136,8 @@ async function main() {
         `if (location.protocol.startsWith("http")) {` +
         `localStorage.setItem("tg_newbie_guide_dismissed", "1");` +
         `localStorage.setItem("tien-gioi:name", ${JSON.stringify(NAME)});` +
-        `localStorage.setItem("tien-gioi:secret", ${JSON.stringify(SECRET)});}`,
+        `localStorage.setItem("tien-gioi:secret", ${JSON.stringify(SECRET)});}` +
+        slowFrameSource(slowFrameMs()),
     });
 
     const enter = async (phase: string) => {
