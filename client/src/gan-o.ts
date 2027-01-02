@@ -13,10 +13,11 @@ export interface AskSlot {
   paint(icon: HTMLElement): void;
 }
 
-/** Mở hộp; `done` gọi đúng một lần khi hộp đóng, kèm ô đã chọn hoặc `null` (để sau). */
+/** Mở hộp; `done` gọi đúng một lần khi hộp đóng, kèm ô đã chọn hoặc `null` (để sau). Bị đánh lúc hộp đang mở thì hộp tự đóng (coi như để sau): nó chặn mọi nút đánh. */
 export function askSlot(
   skillName: string,
   slots: readonly AskSlot[],
+  inCombat: () => boolean,
   done: (slot: number | null) => void,
 ): void {
   const box = document.createElement("dialog");
@@ -60,7 +61,9 @@ export function askSlot(
   box.append(title, row, later);
   // phím bấm trong hộp không lọt ra phím tắt của trò chơi, Esc không đóng luôn bảng bên dưới
   box.addEventListener("keydown", (e) => e.stopPropagation());
+  const watch = window.setInterval(() => inCombat() && box.close(), 200);
   box.addEventListener("close", () => {
+    window.clearInterval(watch);
     box.remove();
     done(chosen);
   });

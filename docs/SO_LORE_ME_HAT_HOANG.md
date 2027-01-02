@@ -187,6 +187,70 @@ Nguồn **biến cố hoang mạc KHÔNG thuộc hoang_mac** (các tệp `hoang_
 
 - **Ghi chú cho E:** (a) ba NPC trên là **đề xuất**, E tự đặt lại theo Từ điển nếu muốn; (b) các NPC nối trực tiếp biến cố hoang mạc đã có trong nguồn — E có thể để chúng xuất hiện ở trại dân cư HOẶC phát triển từ biến cố ngoài trời; (c) tên NPC được chọn phải thêm vào `docs/TU_DIEN_TIEN_GIOI.md` trước khi vào game; (d) KHÔNG có NPC Hạt sống lẫn người trong nguồn — nếu E muốn có Hạt sống lẫn người, đặt theo danh xưng Hạt tộc, KHÔNG dùng tên nhân tộc.
 
+### Lời thoại nháp + dữ liệu sẵn đặt (cho khi mở cổng — issue #3871)
+
+> **Trạng thái:** lời thoại nháp của Dev E (vừa với hình Dev N đã vẽ + không khí hoang mạc Mê Hạt Hoang). **Chưa vào game** — bản đồ `me_hat_hoang` vẫn **đóng** (không có cổng nào tới), nên đặt NPC sẽ làm đỏ `travel.test.ts` (tổng NPC trên các bản đồ mở phải === `NPCS.length`). Dữ liệu dưới đây **sẵn sàng drop-in** ngay khi Dev A mở cổng; toạ độ đã kiểm (trong trấn, không đè cản, cách nhau > 64px). Lớp sự thật ghi kèm để E sau này lắp mạch "lộ chân tướng".
+
+- **Cát Lão** (lái buôn sa mạc — râu bạc quấn khăn, gùi tre chuột cát, gậy chuông lạc đà): *"Chào khách. Sa mạc này chết người nếu đi sai lối — nhưng với ta, từng cồn cát là bạn cũ."* / *"Muốn qua Mê Hạt Hoang an toàn? Theo tiếng chuông lạc đà. Chuông vang, nước gần; chuông im, cát chết."* / *"Ta buôn nước, buôn lối, buôn cả chuyện của kẻ chết khát. Khách cần gì, cứ hỏi."* / *"Giếng cổ phía bắc còn nước — nhưng giữ giếng là một cô gái tính kỹ; nói tiếng cười thì nàng mới rót."* — Lớp `chinh_thong` (bề nổi: lái buôn dẫn đường). Manh mối: ám chỉ Cam Nhi + giếng cổ.
+- **Cam Nhi** (người giữ giếng / ốc đảo — khăn voan san hô, ôm vò nước, rót xuống cát mầm mọc): *"Dừng lại. Nước ở đây không của riêng ai, cũng không của riêng ta — ta chỉ giữ thay cát."* / *"Đoàn lạc đà ma lại lạc về đêm nay. Đừng theo tiếng chân chúng; chúng dẫn vào chỗ không có nước."* / *"Mỗi giọt ta rót xuống cát, cát nhớ. Có ngày cát mọc mầm — rồi ốc đảo này biết đi, tìm chỗ khác sống."* / *"Khách khát? Uống trước, hỏi sau. Nhưng đừng hỏi nguồn — nguồn là miệng của sa mạc."* — Lớp `da_su` (lời truyền về nguồn nước thần). Manh mối: `ev.hd_mac_doan_lac_da_ma` (đoàn lạc đà ma) + `ev.hd_mac_oc_dao_di` (đã dùng ở U Hồn Điện — KHÔNG lặp).
+- **Đào Lăng** (kẻ đào mộ cải táng — nam gầy bịt mặt, bản đồ da dê, xẻng): *"Ta không trộm. Ta cải táng — đưa kẻ chết phế tích Trung Châu về nơi chúng đáng lẽ được chôn yên."* / *"Hạt tộc coi ta là trộm mộ. Có lẽ chúng đúng. Nhưng thà làm trộm mộ còn hơn để người chết nằm nghiêng giữa cát."* / *"Bia đá kia khắc chữ 'Hoàng chặn cửa'. Cửa gì? Ta đào cả đời cũng chưa mở nổi."* / *"Khách muốn vào phế tích? Có bản đồ da dê — nhưng nó chỉ vẽ đường cho kẻ dám trả giá bằng nước của chính mình."* — Lớp `chan_tuong` (lộ "phế tích Trung Châu" là mộ / nơi phong ấn). Manh mối: `chain.hd_mac_dao_mo` (kẻ trộm mộ) + `ev.hd_mac_ham_mo_thu_hai` (bản đồ da dê) + bia "Hoàng chặn cửa" (`COT_TRUYEN.md`).
+
+**Dữ liệu sẵn đặt (drop-in — khi Dev A mở cổng `me_hat_hoang`).** Toạ độ px = tâm ô (tile×32+16), đã kiểm bằng `data-integrity` (trong trấn, `circleBlocked(11)` false, cách nhau > 64px). **`id` là ba khoá đã chốt Bước 1** (`sa_o_lai_buon` / `sa_o_giu_gieng` / `sa_o_dao_mo` — khớp sprite Dev N vẽ `npc-sa_o_*`); **tên hiển thị** đúng ba khoá từ điển `nhan-vat.cat-lao` / `cam-nhi` / `dao-lang` (đã thêm lượt trước — khoá từ điển khác với `id` NPC). **Chưa vào `shared/`** — đặt vào sẽ đỏ `travel.test.ts` cho tới khi mở cổng.
+
+```ts
+// Mê Hạt Hoang — Sa Ổ Trạm (#3871): ba NPC trại dân cư, CHỈ lời thoại + móc truyện mạch "phế tích Trung Châu".
+// CẦN ĐỔI MỚI KHI DROP-IN (do Dev A mở cổng, hoặc Dev E sau khi cổng mở):
+//   1) npcs.ts: thêm ME_HAT_HOANG_ID vào danh sách import từ "./map".
+//   2) travel.test.ts: thêm npcsOfMap(ME_HAT_HOANG_ID) vào tổng kiểm (để tổng === NPCS.length).
+//   3) Mở cổng me_hat_hoang (PORTALS bản đồ cha + file map-files.ts) — KHÔNG làm bước này thì KHÔNG đặt NPC.
+// Thêm vào mảng NPC_GOC (hoặc mảng riêng theo bản đồ), kèm comment nguồn như các trạm Đợt 4/5.
+{
+  id: "sa_o_lai_buon", // id chốt (#3871 Bước 1) — khớp sprite Dev N vẽ (npc-sa_o_lai_buon, NPC-77)
+  mapId: ME_HAT_HOANG_ID,
+  name: "Cát Lão",
+  title: "Lái buôn Sa Ổ",
+  x: 720,
+  y: 1968,
+  dialog: [
+    "Chào khách. Sa mạc này chết người nếu đi sai lối — nhưng với ta, từng cồn cát là bạn cũ.",
+    "Muốn qua Mê Hạt Hoang an toàn? Theo tiếng chuông lạc đà. Chuông vang, nước gần; chuông im, cát chết.",
+    "Ta buôn nước, buôn lối, buôn cả chuyện của kẻ chết khát. Khách cần gì, cứ hỏi.",
+    "Giếng cổ phía bắc còn nước — nhưng giữ giếng là một cô gái tính kỹ; nói tiếng cười thì nàng mới rót.",
+  ],
+  color: 0x8a7a5a,
+},
+{
+  id: "sa_o_giu_gieng", // id chốt (#3871 Bước 1) — khớp sprite Dev N vẽ (npc-sa_o_giu_gieng, NPC-78)
+  mapId: ME_HAT_HOANG_ID,
+  name: "Cam Nhi",
+  title: "Người giữ giếng",
+  x: 912,
+  y: 2032,
+  dialog: [
+    "Dừng lại. Nước ở đây không của riêng ai, cũng không của riêng ta — ta chỉ giữ thay cát.",
+    "Đoàn lạc đà ma lại lạc về đêm nay. Đừng theo tiếng chân chúng; chúng dẫn vào chỗ không có nước.",
+    "Mỗi giọt ta rót xuống cát, cát nhớ. Có ngày cát mọc mầm — rồi ốc đảo này biết đi, tìm chỗ khác sống.",
+    "Khách khát? Uống trước, hỏi sau. Nhưng đừng hỏi nguồn — nguồn là miệng của sa mạc.",
+  ],
+  color: 0x7a8a9a,
+},
+{
+  id: "sa_o_dao_mo", // id chốt (#3871 Bước 1) — khớp sprite Dev N vẽ (npc-sa_o_dao_mo, NPC-79)
+  mapId: ME_HAT_HOANG_ID,
+  name: "Đào Lăng",
+  title: "Kẻ cải táng",
+  x: 1104,
+  y: 2128,
+  dialog: [
+    "Ta không trộm. Ta cải táng — đưa kẻ chết phế tích Trung Châu về nơi chúng đáng lẽ được chôn yên.",
+    "Hạt tộc coi ta là trộm mộ. Có lẽ chúng đúng. Nhưng thà làm trộm mộ còn hơn để người chết nằm nghiêng giữa cát.",
+    "Bia đá kia khắc chữ 'Hoàng chặn cửa'. Cửa gì? Ta đào cả đời cũng chưa mở nổi.",
+    "Khách muốn vào phế tích? Có bản đồ da dê — nhưng nó chỉ vẽ đường cho kẻ dám trả giá bằng nước của chính mình.",
+  ],
+  color: 0x6a5a4a,
+},
+```
+
 ---
 
 ## Ghi chú chung (cho D / E / A)

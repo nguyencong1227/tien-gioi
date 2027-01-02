@@ -226,6 +226,9 @@ Tên trùm (boss-level, có chữ "Vương") và nhân vật / nhóm nhân vật
 | Hải Ca Ngư Cơ | Hai Ca Ngu Co, hai ca ngu co | Trùm chương Hàn Giao Lĩnh (HG-03), Luyện Hư, Ngư Nhân, hệ thủy+băng; Hải Ca Mê Hồn mê (mục 121, #3478). |
 | Phúc Hải Giao | Phuc Hai Giao, phuc hai giao | Trùm chương Hàn Giao Lĩnh (HG-04), Luyện Hư, VUA Giao tộc, hệ thủy+băng; 'vảy tổ tiên rồng' phòng thủ (mục 121, #3478). |
 | Giao Thủ Mộ | Giao Thu Mo, giao thu mo | Trùm chương Hàn Giao Lĩnh (HG-05), Luyện Hư, giao canh Mộ Rồng, hệ băng+thủy; tên do A chốt (mục 121, #3478). |
+| Cát Lão | Cat Lao, cat lao | Lái buôn sa mạc ở Sa Ổ Trạm (Mê Hạt Hoang); râu bạc, gùi tre chuột cát, gậy chuông lạc đà (NPC gốc, #3871). |
+| Cam Nhi | Cam Nhi | Người giữ giếng / ốc đảo ở Sa Ổ Trạm (Mê Hạt Hoang); khăn voan san hô, rót nước xuống cát thì mầm mọc (NPC gốc, #3871). |
+| Đào Lăng | Dao Lang, dao lang | Kẻ đào mộ cải táng ở Sa Ổ Trạm (Mê Hạt Hoang); nam gầy bịt mặt, bản đồ da dê, xẻng (NPC gốc, #3871). |
 
 ---
 

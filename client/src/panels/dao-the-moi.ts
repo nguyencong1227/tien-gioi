@@ -112,7 +112,7 @@ export function init(d: DaoTheDeps): void {
   if (!deps) deps = d;
 }
 
-const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: string) => {
+export const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: string) => {
   const e = document.createElement(tag);
   e.className = cls;
   if (text !== undefined) e.textContent = text;

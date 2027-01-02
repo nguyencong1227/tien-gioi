@@ -1508,6 +1508,7 @@ export class WorldScene extends Phaser.Scene {
       onInvLock: (itemId, locked) =>
         !this.isReconnecting && this.room.send(INV_LOCK_MSG, { itemId, locked }),
       isFighting: () => this.isFighting(),
+      inCombat: () => this.isInCombat(),
       // Bảng Công pháp kiểu mới (`?menu=moi`, #3879): khung xem trước chiêu. `import()` PHẢI nằm ở đây (đầu `xem-truoc-chieu.ts` giải thích), chunk chỉ nạp lúc người chơi chọn xem một chiêu
       onSkillPreview: (host, skillId, level) => this.mountSkillPreview(host, skillId, level),
       onDialogAction: (action) => {
@@ -4819,6 +4820,7 @@ export class WorldScene extends Phaser.Scene {
               paint: (icon: HTMLElement) => d && this.paintSkillIcon(icon, d),
             };
           }),
+          () => this.isInCombat(),
           (slot) => {
             if (slot !== null && !this.isReconnecting)
               this.room.send(SKILL_MSG.slot, slotMessage(slot as SkillSlot, def.id));
