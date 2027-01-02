@@ -537,7 +537,11 @@ describe("chunk UI nạp lười KHÔNG lọt vào gói khởi động (#1702 P2
         totalJsGzipKb: number;
       };
     };
-    expect(Object.keys(budget.static.lazyOnDemand ?? {})).toEqual(["ui-sect-panel", "gm-panel-ui"]);
+    expect(Object.keys(budget.static.lazyOnDemand ?? {})).toEqual([
+      "ui-sect-panel",
+      "gm-panel-ui",
+      "xem-truoc-chieu",
+    ]);
     expect(budget.static.lazyOnDemand!["ui-sect-panel"]).toBeGreaterThan(0);
     // bảng nút GM (mục 141, #3707): tên tệp cửa vào `gm-panel-ui.ts` = khoá trần riêng (đổi tên một bên thì chunk rơi lại vào tổng MÃ)
     expect(budget.static.lazyOnDemand!["gm-panel-ui"]).toBeGreaterThan(0);

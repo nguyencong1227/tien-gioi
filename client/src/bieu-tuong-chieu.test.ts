@@ -4,11 +4,14 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { LEARNABLE_SKILLS } from "@tien-gioi/shared";
 import TO from "./bieu-tuong-chieu.json";
+import { ELEMENT_COLOR } from "./skill-bar";
 import { GRADE_GOLD, STYLE_PATH, skillIconSvg } from "./skill-icon";
 
 const nap = (duong: string) => import(/* @vite-ignore */ new URL(duong, import.meta.url).href);
 const tep = (duong: string) => new URL(duong, import.meta.url);
-const { dung, veO, vienSang, khungDucNhat, O } = await nap("../scripts/dung-bieu-tuong-chieu.mjs");
+const { dung, veO, vienSang, khungDucNhat, phanRo, MAU_HE, O } = await nap(
+  "../scripts/dung-bieu-tuong-chieu.mjs",
+);
 const { Surface, decodePNG } = await nap("../scripts/avatar/surface.mjs");
 const sheets = JSON.parse(readFileSync(tep("../public/assets/fx-hu/manifest.json"), "utf8")).sheets;
 
@@ -65,10 +68,29 @@ describe("kịch bản dựng tờ", () => {
     expect(thang.alpha(O - 6, 6)).toBe(0);
   });
 
-  it("chỉ hình tối mới thêm viền sáng", () => {
+  it("bảng màu hệ của kịch bản khớp `ELEMENT_COLOR`", () => {
+    const hex = Object.fromEntries(
+      Object.entries(MAU_HE as Record<string, number>).map(([k, v]) => [k, `#${v.toString(16)}`]),
+    );
+    expect(hex).toEqual(ELEMENT_COLOR);
+  });
+
+  it("không ô nào chìm vào nền màu hệ (sáu ô J đo ở #3891 từng dưới 5,5 %)", () => {
+    const anh = decodePNG(readFileSync(tep("../public/assets/bieu-tuong/chieu.png")));
+    TO.id.forEach((id, i) => {
+      const o = new Surface(TO.o, TO.o);
+      for (let y = 0; y < TO.o; y++) {
+        const d = ((Math.floor(i / TO.cot) * TO.o + y) * anh.w + (i % TO.cot) * TO.o) * 4;
+        o.data.set(anh.data.subarray(d, d + TO.o * 4), y * TO.o * 4);
+      }
+      expect(phanRo(o, sheets[id].element), id).toBeGreaterThan(0.055);
+    });
+  });
+
+  it("chỉ hình tối hoặc chìm vào nền mới thêm viền sáng", () => {
     const o = (mau: number) => {
       const s = new Surface(9, 9);
-      s.set(4, 4, mau, 255);
+      for (let y = 3; y < 6; y++) for (let x = 2; x < 5; x++) s.set(x, y, mau, 255);
       return vienSang(s);
     };
     expect(o(0x100c18).alpha(5, 4)).toBeGreaterThan(100);
