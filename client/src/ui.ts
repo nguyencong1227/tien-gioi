@@ -1795,6 +1795,7 @@ const tuiDeps: TuiDeps = {
   tier: () => currentTier,
   invSlots: () => invSlots,
   selected: () => selectedSlot,
+  select: (slot) => selectSlot(slot), // chunk Túi gọi sau khi bộ lọc ẩn ô đang chọn (không phải rê chuột)
   locked: () => lockedItems,
   onLock: (itemId, locked) => callbacks?.onInvLock?.(itemId, locked),
 };
