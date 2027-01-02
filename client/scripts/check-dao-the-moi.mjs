@@ -141,7 +141,7 @@ try {
       const fig = root.querySelector('.dtm-figure'), cv = fig && fig.querySelector('canvas');
       const wear = root.querySelector('.dtm-wear-btn'), bar = modal.querySelector(':scope > .ptabs'), detail = root.querySelector('.dtm-detail');
       return { root: true, oldSlotsShown: shown('#char-equip-slots'), oldStatsShown: shown('#char-stats'), oldBagShown: shown('.char-bag-section'),
-        left, right, bars, rows, fig: fig ? fig.dataset.hinh : null, cvW: cv ? cv.width : 0, cvH: cv ? cv.height : 0, figBox: fig ? r(fig) : null,
+        left, right, bars, rows, fig: fig ? fig.dataset.hinh : null, cvW: cv ? cv.width : 0, cvH: cv ? cv.height : 0, figBox: fig ? r(fig) : null, cvBox: cv ? r(cv) : null, aBox: r(root.querySelector('.dtm-a')), tran: [...root.querySelectorAll('.dtm-a, .dtm-b, .dtm-slot')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.className + ":" + (e.dataset.slot ?? [...e.querySelectorAll('*')].filter((c) => c.getBoundingClientRect().right > e.getBoundingClientRect().left + e.clientWidth + 1).map((c) => c.className).slice(0, 4)) + ":" + e.scrollWidth + "/" + e.clientWidth), cosBox: r(modal.querySelector('#btn-wardrobe')),
         wear: wear ? { text: wear.textContent, aria: wear.getAttribute('aria-label'), ...r(wear) } : null, wearHidden: root.querySelector('.dtm-wear').hidden,
         detailShown: detail ? !detail.hidden : false, detailName: detail && !detail.hidden ? detail.querySelector('.dtm-detail-name').textContent : '',
         detailActs: detail ? [...detail.querySelectorAll('.dtm-act')].map((b) => ({ text: b.textContent, h: r(b).h })) : [],
@@ -239,6 +239,24 @@ try {
       figSt.figBox.l >= Math.min(...all.map((s) => s.r)) - 2 || f.w < 500 || figSt.figBox.w > 0,
       "khung nhân vật nằm giữa hai cột ô",
     );
+    if (f.w > f.h && f.mobile) {
+      const a = figSt.aBox;
+      const cos = figSt.cosBox;
+      check(
+        figSt.cvBox.t >= a.t - 1 && figSt.cvBox.b <= a.b + 1 && figSt.cvBox.w >= 80,
+        `điện thoại ngang: thấy TRỌN nhân vật khi chưa cuộn, phóng >= 2 lần (hình ${figSt.cvBox.t}-${figSt.cvBox.b}, rộng ${figSt.cvBox.w}; cột ${a.t}-${a.b})`,
+      );
+      const low = Math.max(...sides(figSt).map((s) => s.b));
+      check(low <= a.b + 1, `điện thoại ngang: cả sáu ô lọt cột trái (đáy ô ${low}, cột ${a.b})`);
+      check(
+        figSt.tran.length === 0,
+        `điện thoại ngang: không cột / ô nào tràn ngang (nhãn không cụt chữ) ${figSt.tran.join(" ; ")}`,
+      );
+      check(
+        cos.h >= 44 && cos.t >= 0 && cos.b <= a.t + 1 && cos.r <= f.w,
+        `điện thoại ngang: nút Ngoại trang ở hàng tiêu đề, không đè hai cột (${cos.t}-${cos.b})`,
+      );
+    }
     const up = all
       .filter((s) => s.up !== "")
       .map((s) => s.slot)
