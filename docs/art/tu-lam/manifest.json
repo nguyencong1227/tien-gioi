@@ -34639,6 +34639,21 @@
         }
       ]
     },
+    "UI-11": {
+      "doi_tuong": "Biểu tượng thanh thẻ đáy và các ô của bảng Menu",
+      "nhom": "UI",
+      "phuong_an": [
+        {
+          "chu": "T",
+          "ten": "tự làm v1",
+          "anh": "UI-11/T.png",
+          "chu_thich": "24x24, trong game luôn có nhãn chữ: đạo thể, công pháp, túi đồ, nhiệm vụ, đóng, tông môn, xã hội, linh thú, động phủ, ngoại trang, đột phá, cánh cửa, bản đồ, truyền âm, âm thanh, đã tắt tiếng, cài đặt",
+          "co_goc": [24, 24],
+          "so_khung": 17,
+          "ngay": "2027-01-02"
+        }
+      ]
+    },
     "UI-20": {
       "doi_tuong": "Hình Dẫn đường: mũi tên, dấu đích, ghim bản đồ",
       "nhom": "UI",
