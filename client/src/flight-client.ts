@@ -1,10 +1,15 @@
 // Ngự kiếm phía client (mục 138.2, 140): chỉ giữ điều máy chủ báo (`FlyNotice`) để hiện nút và để đoán trước đứng yên đúng lúc. Luật bay ở `shared/flight.ts`.
-import { FLY_MIN_REALM, flyMove, flySpeed, parseFlyNotice, type GameMap } from "@tien-gioi/shared";
+import {
+  FLY_BUSY_TEXT,
+  FLY_MIN_REALM,
+  flyMove,
+  flySpeed,
+  parseFlyNotice,
+  type GameMap,
+} from "@tien-gioi/shared";
 
 /** Nhân vật đang bay vẽ cao hơn chỗ đứng bấy nhiêu px (bóng ở lại dưới đất). */
 export const FLY_LIFT_PX = 24;
-/** Máy chủ bỏ im lặng các tin của người đang bay (`GROUNDED_ONLY`, `server/src/systems/flight.ts`): client không gửi, không vẽ, và nhắc. */
-export const FLY_BLOCKED_TEXT = "Đáp xuống mới làm được việc này.";
 const BLOCKED_WARN_GAP_MS = 1500;
 
 export class FlightClient {
@@ -32,12 +37,13 @@ export class FlightClient {
     return now < this.holdUntil;
   }
 
-  /** Hành động dưới đất: `null` = làm được; đang bay / vận / khựng thì trả lời nhắc, chuỗi rỗng khi vừa nhắc xong (giữ phím không dồn lời). */
+  /** Máy chủ bỏ các tin này (`GROUNDED_ONLY`, `server/src/systems/flight.ts`): client không gửi, không vẽ, và nhắc cùng một câu với máy chủ.
+   * Hành động dưới đất: `null` = làm được; đang bay / vận / khựng thì trả lời nhắc, chuỗi rỗng khi vừa nhắc xong (giữ phím không dồn lời). */
   refusal(flying: boolean, now: number): string | null {
     if (!flying && !this.holding(now)) return null;
     if (now < this.warnAfter) return "";
     this.warnAfter = now + BLOCKED_WARN_GAP_MS;
-    return FLY_BLOCKED_TEXT;
+    return FLY_BUSY_TEXT;
   }
 
   offered(realm: number): boolean {
