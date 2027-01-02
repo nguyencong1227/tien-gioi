@@ -203,6 +203,19 @@ describe("Ma Xà Hoang: rắn cuộn, làng, cầu cụt (KC-68)", () => {
     expect(cay).toEqual([]);
   });
 
+  it("thân rắn liền vào cổ: mút ngoài nằm gọn dưới bệ chân trái của đầu rắn, không hở hàng nào", () => {
+    const [dx, dy] = CUON.dau_ran;
+    const giap = ds.filter(([t, i, [x, y]]) => t === "khuc_cuon" && x < dx! && Math.abs(y - LOAI[t].ve(i).h / 16 - dy!) < 0.5); // prettier-ignore
+    expect(giap).toHaveLength(1);
+    const [, i, [x]] = giap[0]!;
+    const h = LOAI.khuc_cuon.ve(i);
+    const cot = Array.from({ length: h.w }, (_, a) => a).filter((a) => h.dac(a, 0));
+    const giua = x + ((cot[0]! + cot.at(-1)! + 1) / 2 - h.w / 2) / 16;
+    expect(Math.abs(giua - (dx! - 46 / 16))).toBeLessThan(0.25);
+    expect(cot.length / 16).toBeGreaterThan(2);
+    expect(cot.length / 16).toBeLessThan(3.1);
+  });
+
   it("đi qua được lòng cổng làng; đủ bốn nhà và miếu trong làng; cầu cụt một đầu bờ, một đầu nước", () => {
     const [, , [x, y]] = ds.find(([t]) => t === "cong_lang")!;
     for (let a = -2; a < 2; a++) expect(buoc[o(x + a, y - 1)], `${a}`).toBeGreaterThan(0);
