@@ -2891,6 +2891,32 @@ export interface DropItemMsg {
   qty?: number;
 }
 
+// ---------- Khoá món (mục 151.5, #3880) ----------
+/**
+ * Khoá theo LOẠI món (itemId), không theo ô: khoá đi cùng món khi mặc / tháo / tách chồng / cất rồi lấy lại.
+ * Máy chủ từ chối làm MẤT món đã khoá (vứt, bán, đổi, nộp nhiệm vụ, làm nguyên liệu, cất kho tông môn).
+ * Dùng (đan, kinh quyển) và mặc vẫn được: đó là người chơi cố ý dùng món đó.
+ */
+export const INV_LOCK_MSG = "invLock";
+export interface InvLockMsg {
+  itemId: string;
+  locked: boolean;
+}
+/** Số loại món khoá tối đa của một nhân vật. */
+export const MAX_LOCKED_ITEMS = 64;
+
+/** Làm sạch danh sách khoá từ file lưu: chỉ id vật phẩm còn tồn tại, không trùng, không quá trần. */
+export function sanitizeLocks(raw: unknown): string[] {
+  const out = new Set<string>();
+  if (Array.isArray(raw))
+    for (const id of raw) {
+      if (out.size >= MAX_LOCKED_ITEMS) break;
+      if (typeof id === "string" && Object.prototype.hasOwnProperty.call(ITEM_BY_ID, id))
+        out.add(id);
+    }
+  return [...out];
+}
+
 // ---------- Tin nhắn server -> client (chỉ gửi cho chủ túi) ----------
 export interface InvMsg {
   slots: Inventory;
@@ -2898,4 +2924,6 @@ export interface InvMsg {
   cd: Record<string, number>;
   /** Vừa nhận thêm (để hiện "+1 Nanh sói"); không có khi chỉ đồng bộ lại */
   gained?: InvSlot[];
+  /** Loại món đang khoá (luôn là cả danh sách). Máy chủ cũ không gửi: coi như không khoá gì */
+  locked?: string[];
 }
