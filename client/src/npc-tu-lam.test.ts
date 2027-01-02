@@ -2120,15 +2120,16 @@ describe("NPC nhiều khung (#2864)", () => {
     expect(tam.map((f) => hoa(f) > 0)).toEqual(tam.map((f) => f === 7));
   });
 
-  it("NPC-79 xúc cát: xẻng cắm xuống mới có đống cát, cổ vật nhô cao dần sau khi xúc và không lòi ra dưới đống cát", () => {
+  it("NPC-79 xúc cát: xẻng cắm xuống mới có đống cát, cổ vật nhô cao dần sau khi xúc, lún lại một nhịp ở khung cuối và không lòi ra dưới đống cát", () => {
     const DT = "NPC-79-DT";
     const cat = (f: number) => vung(DT, NGHE0 + f, [0xe8c47c], 38);
     expect(cat(1).n).toBe(0);
     expect(cat(2).n).toBeGreaterThan(5);
     const co = (f: number) => vung(DT, NGHE0 + f, [0x4c9c84], 38);
-    expect(tam.map((f) => co(f).n > 0)).toEqual(tam.map((f) => f >= 4 && f <= 6));
+    expect(tam.map((f) => co(f).n > 0)).toEqual(tam.map((f) => f >= 4));
+    expect(co(7).y0).toBeGreaterThan(co(6).y0);
     for (const f of [5, 6]) expect(co(f).y0, `khung ${f}`).toBeLessThan(co(f - 1).y0);
-    for (const f of [4, 5, 6]) expect(co(f).y1, `khung ${f}`).toBeLessThanOrEqual(cat(f).y1);
+    for (const f of [4, 5, 6, 7]) expect(co(f).y1, `khung ${f}`).toBeLessThanOrEqual(cat(f).y1);
   });
 
   it("chưa vào game: atlas không có khung NPC động", () => {
