@@ -1761,6 +1761,29 @@
       "bytes": 205151
     },
     {
+      "id": "map:me_hat_hoang",
+      "kind": "map",
+      "mapId": "me_hat_hoang",
+      "files": [
+        {
+          "path": "map-me_hat_hoang/scenery.json",
+          "bytes": 23872,
+          "sha256": "f3abdd3a058645ccda77b69b10735208b069e133e22517711c64d4bf9c49c8d3"
+        },
+        {
+          "path": "map-me_hat_hoang/tileset_world.png",
+          "bytes": 26425,
+          "sha256": "894dea46082e162fb150b3ca5c0ca5d7648c17223b9ccd95320b89ef71a1410f"
+        },
+        {
+          "path": "map-me_hat_hoang/visual.json",
+          "bytes": 273783,
+          "sha256": "b89b2eb4195c2fb8c2ce31cc1590de7c331b97a6cdeca3f92b421031b73981c2"
+        }
+      ],
+      "bytes": 324080
+    },
+    {
       "id": "map:thien_mon_ha",
       "kind": "map",
       "mapId": "thien_mon_ha",

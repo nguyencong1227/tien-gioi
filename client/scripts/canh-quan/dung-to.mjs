@@ -35,12 +35,13 @@ export const TO_BAN_DO = [
   "linh_vien_son",
   "bi_canh_linh_hu",
   "han_giao_linh",
+  "me_hat_hoang",
 ];
 /**
  * Vùng người dùng ĐÃ DUYỆT hình nhưng bản đồ chưa có trong `shared/` nên chưa có gói: tờ ghi sẵn để người nối bản đồ dùng ngay.
  * Nối bản đồ thì chuyển id lên `TO_BAN_DO` (kèm `CANH_QUAN_TU_LAM`) và chuyển md khỏi `docs/canh-quan-cho/`.
  */
-export const TO_CHO = ["me_hat_hoang"];
+export const TO_CHO = [];
 /** Chiều cao `tileset_world.png` trước khi nối tờ (28 hàng ô 16 px đùn mép: 28 x 18) và trần ảnh sau khi nối (THIET_KE_CANH_DA_DANG mục 6.2). */
 export const TILESET_CAO = 504;
 export const ANH_CAO_TOI_DA = 1008;

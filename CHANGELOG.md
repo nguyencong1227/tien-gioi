@@ -10,6 +10,7 @@
 
 ### Người chơi
 
+- **Hình nền Mê Hạt Hoang (J, N, #3746; bản đồ CHƯA mở cổng nên người chơi chưa vào được):** bộ ô đất cát son, cây cỏ và đá riêng của vùng, bảng màu, nắng gắt và cát bay thưa.
 - **Bản vẽ riêng cho ba sứ giả tông môn (N, #3853; chờ duyệt, CHƯA vào game):** Huệ Nghiêm, Tô Kiếm Thanh, Yến Bắc Quy thôi dùng chung hình với người khác; mỗi người đứng thở và một động tác riêng (dộng thiền trượng, rạch mây, phẩy quạt thả hạc lửa); thẻ NPC-74..76.
 - **Hình đòn của quái tốn ít bộ nhớ hơn (M, #3834):** cắt phần trống quanh hình đòn gần, hàm sói táp và đạn của Thanh Lân Xà, Huyễn Hồ. Hình không đổi, trừ một lỗi cũ được sửa: đòn gần đánh sang trái nay là ảnh gương đúng của bên phải, không còn lệch dọc (rõ nhất ở bọ cạp).
 - **Bản đồ lớn nhẹ máy hơn (C, #3820):** ô trống của lớp hình không còn chiếm bộ nhớ và không vào danh sách vẽ mỗi khung; rõ nhất ở Lạc Hà mới. Hình không đổi.

@@ -145,7 +145,7 @@ function o(x: number, y: number): T {
   if (ho < 1 || bien < 0) return T.Water;
   if (ho < 1.22 || bien < 2.6) return T.Sand;
   if (duong < 2.3) return T.Grass;
-  if (ho < 1.75) return bam(x, y, 118) < 0.26 ? T.Tree : n > 0.1 ? T.TallGrass : T.Grass;
+  if (ho < 1.75) return bam(x, y, 118) < 0.02 ? T.Tree : n > 0.1 ? T.TallGrass : T.Grass;
   if (Math.min(...NUI.map(([p, q, d]) => xa(x + l * 1.6, y - l, p, q) / d)) + n * 0.6 < 1)
     return T.Rock;
   const thanh = trong(a, b, THANH) + n * 0.12;
@@ -203,6 +203,17 @@ export function luoi(): Uint8Array {
     for (const i of chanDo(d))
       for (const k of [0, 1, -1, W, W + 1, W - 1, -W])
         if (g[i + k] === T.Rock || g[i + k] === T.Tree) g[i + k] = T.Grass;
+  // chà là và liễu hồng chỉ mọc ở ô CHẠM nước (luật `ven_nuoc` của bộ rải): rặng cây đứng ngay mép hồ, chừa lối xuống nước ở chỗ đường tới gần
+  const nuoc = g.slice();
+  for (let y = 2; y < H - 2; y++)
+    for (let x = 2; x < W - 2; x++) {
+      const i = y * W + x;
+      if (nuoc[i] !== T.Sand || hop(x + 0.5, y + 0.5, HO) > 2 || bam(x >> 1, y >> 1, 133) < 0.25)
+        continue;
+      if (toiDuong(x + 0.5, y + 0.5, DUONG) < 3) continue;
+      const cham = [1, -1, W, -W, W + 1, W - 1, 1 - W, -1 - W].some((k) => nuoc[i + k] === T.Water);
+      if (cham && bam(x, y, 134) < 0.62) g[i] = T.Tree;
+    }
   return g;
 }
 

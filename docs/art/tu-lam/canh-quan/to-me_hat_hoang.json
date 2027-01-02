@@ -757,30 +757,48 @@
         }
       ]
     },
-    "me_hat_hoang.cay.xuong_rong_tai#0": {
+    "me_hat_hoang.canh.da_to_ong#2": {
       "x": 206,
       "y": 74,
       "w": 32,
       "h": 32,
       "ax": 16,
-      "ay": 32
+      "ay": 32,
+      "cells": [
+        {
+          "col": 16,
+          "row": 30
+        },
+        {
+          "col": 17,
+          "row": 30
+        },
+        {
+          "col": 18,
+          "row": 30
+        },
+        {
+          "col": 19,
+          "row": 30
+        }
+      ]
     },
-    "me_hat_hoang.cay.xuong_rong_tai#1": {
+    "me_hat_hoang.canh.da_to_ong#3": {
       "x": 240,
       "y": 74,
       "w": 32,
       "h": 32,
       "ax": 16,
-      "ay": 32
-    },
-    "me_hat_hoang.canh.tru_non#0": {
-      "x": 376,
-      "y": 142,
-      "w": 16,
-      "h": 32,
-      "ax": 8,
       "ay": 32,
       "cells": [
+        {
+          "col": 20,
+          "row": 30
+        },
+        {
+          "col": 21,
+          "row": 30
+        },
         {
           "col": 0,
           "row": 31
@@ -791,13 +809,155 @@
         }
       ]
     },
-    "me_hat_hoang.canh.tru_non#1": {
+    "me_hat_hoang.cay.xuong_rong_tai#0": {
+      "x": 274,
+      "y": 74,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "me_hat_hoang.cay.xuong_rong_tai#1": {
+      "x": 308,
+      "y": 74,
+      "w": 32,
+      "h": 32,
+      "ax": 16,
+      "ay": 32
+    },
+    "me_hat_hoang.canh.moc_da#0": {
+      "x": 376,
+      "y": 142,
+      "w": 16,
+      "h": 32,
+      "ax": 8,
+      "ay": 32,
+      "cells": [
+        {
+          "col": 18,
+          "row": 31
+        },
+        {
+          "col": 19,
+          "row": 31
+        }
+      ]
+    },
+    "me_hat_hoang.canh.moc_da#1": {
       "x": 376,
       "y": 176,
       "w": 16,
       "h": 32,
       "ax": 8,
       "ay": 32,
+      "cells": [
+        {
+          "col": 20,
+          "row": 31
+        },
+        {
+          "col": 21,
+          "row": 31
+        }
+      ]
+    },
+    "me_hat_hoang.canh.tru_non#0": {
+      "x": 376,
+      "y": 210,
+      "w": 16,
+      "h": 32,
+      "ax": 8,
+      "ay": 32,
+      "cells": [
+        {
+          "col": 8,
+          "row": 31
+        },
+        {
+          "col": 9,
+          "row": 31
+        }
+      ]
+    },
+    "me_hat_hoang.canh.tru_non#1": {
+      "x": 342,
+      "y": 74,
+      "w": 16,
+      "h": 32,
+      "ax": 8,
+      "ay": 32,
+      "cells": [
+        {
+          "col": 10,
+          "row": 31
+        },
+        {
+          "col": 11,
+          "row": 31
+        }
+      ]
+    },
+    "me_hat_hoang.canh.tru_non#2": {
+      "x": 360,
+      "y": 74,
+      "w": 16,
+      "h": 32,
+      "ax": 8,
+      "ay": 32,
+      "cells": [
+        {
+          "col": 12,
+          "row": 31
+        },
+        {
+          "col": 13,
+          "row": 31
+        }
+      ]
+    },
+    "me_hat_hoang.canh.chum_vo#0": {
+      "x": 138,
+      "y": 108,
+      "w": 32,
+      "h": 16,
+      "ax": 16,
+      "ay": 16,
+      "cells": [
+        {
+          "col": 14,
+          "row": 31
+        },
+        {
+          "col": 15,
+          "row": 31
+        }
+      ]
+    },
+    "me_hat_hoang.canh.chum_vo#1": {
+      "x": 172,
+      "y": 108,
+      "w": 32,
+      "h": 16,
+      "ax": 16,
+      "ay": 16,
+      "cells": [
+        {
+          "col": 16,
+          "row": 31
+        },
+        {
+          "col": 17,
+          "row": 31
+        }
+      ]
+    },
+    "me_hat_hoang.canh.phien_da#0": {
+      "x": 206,
+      "y": 108,
+      "w": 32,
+      "h": 16,
+      "ax": 16,
+      "ay": 16,
       "cells": [
         {
           "col": 2,
@@ -809,13 +969,13 @@
         }
       ]
     },
-    "me_hat_hoang.canh.tru_non#2": {
-      "x": 376,
-      "y": 210,
-      "w": 16,
-      "h": 32,
-      "ax": 8,
-      "ay": 32,
+    "me_hat_hoang.canh.phien_da#1": {
+      "x": 240,
+      "y": 108,
+      "w": 32,
+      "h": 16,
+      "ax": 16,
+      "ay": 16,
       "cells": [
         {
           "col": 4,
@@ -827,57 +987,21 @@
         }
       ]
     },
-    "me_hat_hoang.canh.phien_da#0": {
-      "x": 274,
-      "y": 74,
-      "w": 32,
-      "h": 16,
-      "ax": 16,
-      "ay": 16,
-      "cells": [
-        {
-          "col": 16,
-          "row": 30
-        },
-        {
-          "col": 17,
-          "row": 30
-        }
-      ]
-    },
-    "me_hat_hoang.canh.phien_da#1": {
-      "x": 308,
-      "y": 74,
-      "w": 32,
-      "h": 16,
-      "ax": 16,
-      "ay": 16,
-      "cells": [
-        {
-          "col": 18,
-          "row": 30
-        },
-        {
-          "col": 19,
-          "row": 30
-        }
-      ]
-    },
     "me_hat_hoang.canh.phien_da#2": {
-      "x": 342,
-      "y": 74,
+      "x": 274,
+      "y": 108,
       "w": 32,
       "h": 16,
       "ax": 16,
       "ay": 16,
       "cells": [
         {
-          "col": 20,
-          "row": 30
+          "col": 6,
+          "row": 31
         },
         {
-          "col": 21,
-          "row": 30
+          "col": 7,
+          "row": 31
         }
       ]
     }
@@ -999,7 +1123,9 @@
     ],
     "me_hat_hoang.canh.da_to_ong": [
       "me_hat_hoang.canh.da_to_ong#0",
-      "me_hat_hoang.canh.da_to_ong#1"
+      "me_hat_hoang.canh.da_to_ong#1",
+      "me_hat_hoang.canh.da_to_ong#2",
+      "me_hat_hoang.canh.da_to_ong#3"
     ],
     "me_hat_hoang.canh.phien_da": [
       "me_hat_hoang.canh.phien_da#0",
@@ -1010,6 +1136,14 @@
       "me_hat_hoang.canh.tru_non#0",
       "me_hat_hoang.canh.tru_non#1",
       "me_hat_hoang.canh.tru_non#2"
+    ],
+    "me_hat_hoang.canh.chum_vo": [
+      "me_hat_hoang.canh.chum_vo#0",
+      "me_hat_hoang.canh.chum_vo#1"
+    ],
+    "me_hat_hoang.canh.moc_da": [
+      "me_hat_hoang.canh.moc_da#0",
+      "me_hat_hoang.canh.moc_da#1"
     ]
   },
   "shapes": {
@@ -1031,10 +1165,12 @@
     "me_hat_hoang.canh.da_son": 4,
     "me_hat_hoang.canh.da_gio": 3,
     "me_hat_hoang.canh.cuoi_son": 3,
-    "me_hat_hoang.canh.da_to_ong": 2,
+    "me_hat_hoang.canh.da_to_ong": 4,
     "me_hat_hoang.canh.phien_da": 3,
-    "me_hat_hoang.canh.tru_non": 3
+    "me_hat_hoang.canh.tru_non": 3,
+    "me_hat_hoang.canh.chum_vo": 2,
+    "me_hat_hoang.canh.moc_da": 2
   },
   "tall": "me_hat_hoang.tham.o_co_cao",
-  "colors": 121
+  "colors": 124
 }

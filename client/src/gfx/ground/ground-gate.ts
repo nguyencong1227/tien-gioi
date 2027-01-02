@@ -24,6 +24,7 @@ export const GROUND_APPROVED_MAPS: readonly string[] = [
   "linh_vien_son",
   "bi_canh_linh_hu",
   "han_giao_linh",
+  "me_hat_hoang",
 ];
 
 /**
