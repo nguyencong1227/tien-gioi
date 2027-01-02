@@ -17,6 +17,13 @@ export const VACH = {
   },
 };
 
+/** Cách xếp khối, mỗi hàng là [bề rộng tương đối, thấp xuống bao nhiêu điểm]: kiểu nào cũng có một khối rộng gấp đôi và một khối thấp, kẻo vách giống hàng cọc. */
+const KIEU = [
+  [[[1, 7], [2.3, 0]], [[1.9, 6], [0.7, 22], [1, 0]]],
+  [[[2.4, 2], [0.8, 11]], [[0.7, 18], [1, 2], [1.7, 12]]],
+  [[[0.9, 12], [1.5, 0], [0.8, 6]], [[2.2, 14], [0.9, 24]]],
+]; // prettier-ignore
+
 /** Mảnh vách rộng `rong` ô (2 tới 4); `hat` đổi cách chia khối nên cùng bề rộng vẫn ra nhiều dáng. */
 export function vachDa(vung, rong = 3, hat = 1) {
   const { da: DA, phu: CO } = VACH[vung];
@@ -26,29 +33,33 @@ export function vachDa(vung, rong = 3, hat = 1) {
   const [trai, phai] = [1, w + 2 * LAN + 1];
   // khối đá: [tâm, nửa rộng, đỉnh, chân]; hàng sau cao, hàng trước thấp chen vào kẽ hàng sau. Mỗi hàng chia trọn bề rộng nên không khối nào bị mép khung cắt
   const KHOI = [];
-  const xep = (n, dinh, nhap, lech) => {
-    // bề rộng to nhỏ chen nhau, kẻo thành hàng răng đều
-    const nang = Array.from({ length: n }, (_, i) => 0.45 + bam(i, hat, lech) * 1.3);
-    const tong = nang.reduce((c, v) => c + v, 0);
+  const xep = (hang, dinh, lech) => {
+    const tong = hang.reduce((c, [v]) => c + v, 0);
     let x = trai;
-    nang.forEach((v, i) => {
+    hang.forEach(([v, thap], i) => {
       const r = ((phai - trai) * v) / tong;
-      const dau = i === 0 || i === n - 1 ? 1 : 0; // hai đầu thấp xuống: mảnh kề nhau thành nhịp nhấp nhô
-      const thap = bam(i, hat, lech + 1) * nhap + dau * 4 + (r < 11 ? 5 : 0);
-      KHOI.push([x + r / 2, r / 2 + (dau ? 0 : 2), dinh + thap, y - floor(bam(i, hat, lech + 2) * 3 + dau * 2)]); // prettier-ignore
+      const dau = i === 0 || i === hang.length - 1 ? 1 : 0;
+      KHOI.push([x + r / 2, r / 2 + (dau ? 0 : 2), dinh + thap + bam(i, hat, lech) * 4, y - floor(bam(i, hat, lech + 1) * 3 + dau * 2)]); // prettier-ignore
       x += r;
     });
   };
-  const nSau = max(2, rong - (hat % 2));
-  xep(nSau, 4, 10, 31);
-  xep(max(2, rong - ((hat + 1) % 2)), 22, 24, 41);
+  // mảnh hai ô hẹp: chỉ hai khối mỗi hàng
+  const [hangSau, hangTruoc] = KIEU[(hat - 1) % KIEU.length].map((h) => h.slice(0, max(2, rong)));
+  // mảnh bốn ô có thêm một khối ở mỗi hàng, kẻo khối nào cũng bè ra
+  const them = rong > 3 ? 1 : 0;
+  const dsSau = hangSau.concat(them ? [[0.9, 9]] : []);
+  xep(dsSau, 4, 31);
+  xep(them ? [[0.8, 20], ...hangTruoc] : hangTruoc, 22, 41);
+  const nSau = dsSau.length;
   KHOI.forEach(([cx, rx, dinh, chan], i) => {
     const sau = i < nSau;
     for (let p = max(trai, floor(cx - rx)); p < min(phai, cx + rx); p++) {
       const u = (p + 0.5 - cx) / rx;
       if (abs(u) >= 1) continue;
       const vom = (1 - (1 - abs(u) ** 2.6) ** 0.5) * 11; // vai khối bo tròn
-      const tren = round(dinh + vom + sin(p / 2.7 + hat + i) * 0.7);
+      const tren = round(
+        dinh + vom + sin(p / 2.7 + hat + i) * 0.7 + sin(p / 6.5 + i * 2 + hat) * min(2.4, rx / 9),
+      );
       const day = chan - round(vom * 0.35);
       const co = tren + (sau ? 8 : 5) + sin(p / 3.1 + i * 2 + hat) * 1.6 + bam(p >> 1, hat, i + 50) * 4 - abs(u) * 3; // prettier-ignore
       for (let q = tren; q <= day; q++) {
@@ -58,7 +69,12 @@ export function vachDa(vung, rong = 3, hat = 1) {
           continue;
         }
         const v = (q - tren) / (day - tren + 1);
-        let m = 3.3 - u * 1.7 - v * 1.2 + (bam(p >> 1, q >> 1, hat + i) - 0.5) * 0.8;
+        let m =
+          3.3 -
+          u * 1.7 -
+          v * 1.2 +
+          sin(p / 4.6 + i * 3 + hat) * min(0.7, rx / 30) +
+          (bam(p >> 1, q >> 1, hat + i) - 0.5) * 0.8;
         if (q < co + 2) m -= 1.1; // bóng cỏ rủ
         if (abs(u) > 0.9) m = u > 0 ? 0 : m - 1; // kẽ giữa hai khối
         // mặt gãy: nét ngang xiên, đứt quãng

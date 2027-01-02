@@ -26,7 +26,10 @@ describe("mảnh vách đá phủ cỏ", () => {
       while (!s.alpha(x, y)) y++;
       return y;
     };
-    for (const [mep, trong] of [[2, 7], [s.w - 3, s.w - 8]] as const) expect(dinh(mep) - dinh(trong)).toBeGreaterThan(0); // prettier-ignore
+    // góc thấp hơn chỗ cao nhất gần nó; khối đầu mảnh có thể chỉ rộng 9 điểm
+    const gan = [3, 4, 5, 6, 7];
+    expect(dinh(2)).toBeGreaterThan(Math.min(...gan.map((a) => dinh(a))));
+    expect(dinh(s.w - 3)).toBeGreaterThan(Math.min(...gan.map((a) => dinh(s.w - 1 - a))));
   }); // prettier-ignore
   it("tất định, mỗi cỡ và hạt một dáng", () => {
     const khoa = MAU.map(([v, r, h]) => `${v}:${r}:${Buffer.from(ve(v, r, h).data).toString("base64")}`); // prettier-ignore
