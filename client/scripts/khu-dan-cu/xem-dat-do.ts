@@ -1,6 +1,6 @@
 /* global console */
 /**
- * Khung nhìn bản phác Hắc Phong / Âm Sương / Hồ Lâm Hải mở rộng có đồ cảnh riêng đặt đúng chỗ (KC-58, KC-59, KC-67): `npx tsx client/scripts/khu-dan-cu/xem-dat-do.ts <hac_phong|am_suong|ho_lam_hai> <thư mục ra>`.
+ * Khung nhìn bản phác Hắc Phong / Âm Sương / Hồ Lâm Hải / Ma Xà Hoang mở rộng có đồ cảnh riêng đặt đúng chỗ (KC-58, KC-59, KC-67, KC-68): `npx tsx client/scripts/khu-dan-cu/xem-dat-do.ts <hac_phong|am_suong|ho_lam_hai|ma_xa_hoang> <thư mục ra>`.
  * Ra `<id>-<số>.png` 1366 x 768, đúng độ phóng trên máy tính. Nền bằng bộ vẽ nền của game, cây cỏ là hình đang dùng của vùng; chưa có quái, ánh sáng, thời tiết.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -19,15 +19,19 @@ import { AM_SUONG_RONG } from "./phac-am-suong-rong";
 import { HAC_PHONG_RONG } from "./phac-hac-phong-rong";
 import type { Diem } from "./phac-han-giao";
 import { HO_LAM_HAI_RONG } from "./phac-ho-lam-hai-rong";
+import { MA_XA_HOANG_RONG } from "./phac-ma-xa-hoang-rong";
 import { luoi } from "./phac-rong";
 import { khungNhin } from "./phoi-canh";
 
 const NHIN: Record<string, readonly Diem[]> = {
   hac_phong: [[161, 16], [158, 51], [161, 133], [93, 140], [34, 135], [158, 69]],
   ho_lam_hai: [[161, 21], [167, 76], [167, 140], [96, 146], [32, 141], [96, 155]],
+  ma_xa_hoang: [[170, 27], [166, 81], [165, 138], [90, 142], [31, 142], [100, 153]],
   am_suong: [[166, 12], [166, 67], [173, 129], [107, 151], [43, 141], [172, 32]],
 }; // prettier-ignore
-const p = [HAC_PHONG_RONG, AM_SUONG_RONG, HO_LAM_HAI_RONG].find((b) => b.id === process.argv[2])!;
+const p = [HAC_PHONG_RONG, AM_SUONG_RONG, HO_LAM_HAI_RONG, MA_XA_HOANG_RONG].find(
+  (b) => b.id === process.argv[2],
+)!;
 const ra = process.argv[3] ?? "/var/tmp/dat-do";
 mkdirSync(ra, { recursive: true });
 const [W, H] = p.moi;
@@ -40,9 +44,11 @@ const CAY = loc(/\.cay\./, (s) => s.w <= 40);
 const DA_LON = loc(/canh\.da_/, (s) => s.w === 32 && s.h === 32);
 const DA_NHO = loc(/canh\.da_/, (s) => s.w === 16 && s.h === 16);
 const CO_CAO = loc(/o_co_cao/);
-const CO = loc(/\.tham\.(?!o_co_cao)(?!.*(sen|cat|reu|lau|nuoc|beo|say))/);
-const VEN = loc(/\.tham\..*(lau_tro|say_nuoc|lau_long_cao)/);
+const CO = loc(/\.tham\.(?!o_co_cao)(?!.*(sen|cat|reu|lau|nuoc|beo|say|lau_so))/);
+const VEN = loc(/\.tham\..*(lau_tro|say_nuoc|lau_long_cao|lau_so)/);
 const DO = dsDo.map(([ten, hat, [x, y]]) => ({ s: (LOAI[ten].ve(hat) as unknown as { s: Surface }).s.scale(2) as Surface, x, y, nuoc: LOAI[ten].nen === "nuoc" })); // prettier-ignore
+/** Ô đá nằm dưới thân rắn cuộn: hình đã che, không vẽ đá cuội. */
+const phu = (x: number, y: number) => p.id === "ma_xa_hoang" && Math.hypot(x - 97, y - 145) < 23 && dsDo.some(([t]) => t === "khuc_cuon") && g[y * W + x] === T.Rock; // prettier-ignore
 const nguoi = composeFrame(SIZES.S, LOOKS.nam, "down", "idle", 0) as Surface;
 
 const R = 24; // nửa bề ngang mảnh vẽ (ô), đủ trùm khung 1366 x 768
@@ -82,6 +88,7 @@ for (const [n, [cx, cy]] of NHIN[p.id]!.entries()) {
         bong(lx, ly - 3, 20, 8);
         dat(chon(CAY, x, y, 5), lx, ly);
       } else if (t === T.Rock) {
+        if (phu(x, y)) continue;
         const o = [0, 1, W, W + 1].map((d) => i + d);
         if (
           x + 1 < W &&

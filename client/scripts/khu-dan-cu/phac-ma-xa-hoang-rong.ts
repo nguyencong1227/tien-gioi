@@ -5,6 +5,7 @@
  */
 import { T } from "@tien-gioi/shared";
 import { bam } from "../canh-quan/net.mjs";
+import { CUON, dayCuon } from "./do-ma-xa-hoang.mjs";
 import { bau, hop, nhieu, xa, type Diem } from "./phac-han-giao";
 import { chayPhac, toiDuong, type BanPhac } from "./phac-rong";
 
@@ -12,15 +13,15 @@ const W = 192;
 const H = 168;
 
 /** Đường đất mới: nối đầu đường đông (hàng 101) và chân cổng nam của phần cũ. */
-const DUONG: readonly (readonly Diem[])[] = [
-  [[124, 101.8], [134, 101], [143, 96], [150, 87], [157, 83], [166, 82]],
-  [[150, 87], [147, 74], [150, 61], [146, 50], [149, 41]],
+export const DUONG: readonly (readonly Diem[])[] = [
+  [[124, 101.8], [134, 101], [143, 96], [150, 87], [156, 89.6], [164, 89.6], [164, 82]],
+  [[150, 87], [147, 74], [150, 61], [146, 50], [148.5, 44]],
   [[143, 96], [147, 107], [153, 117], [158, 125]],
   [[153, 117], [141, 121], [126, 119], [112, 123], [99, 122], [82, 124], [66, 121], [52, 125], [43, 131], [36, 139]],
   [[158, 125], [157, 134], [159, 144], [160, 154]],
   [[159, 144], [171, 143.5]],
   [[62.5, 109], [63, 115], [66, 121]],
-  [[99, 122], [100, 130]],
+  [[82, 124], [80.5, 132], [82, 141]],
 ]; // prettier-ignore
 
 /** Đầm Xà Quật: lạch nước uốn từng nếp như rắn bò, mỗi dải đất chỉ sang dải kế ở một đầu. */
@@ -38,7 +39,7 @@ const VUNG: readonly (readonly [Diem, number, number])[] = [
   [[10, 119], 5, 3],
 ];
 /** Làng Thờ Xà: sân đất, miếu ở đầu bắc, ruộng bậc ở phía nam. */
-const LANG: readonly [Diem, number, number] = [[166, 80], 12.5, 9];
+export const LANG: readonly [Diem, number, number] = [[166, 80], 12.5, 9];
 const RUONG = { x: 157, y: 91, w: 22, h: 13 };
 /** Nền nhà và nền miếu làng (ô): x, y, rộng, cao. */
 const NEN: readonly (readonly [number, number, number, number])[] = [
@@ -48,12 +49,10 @@ const NEN: readonly (readonly [number, number, number, number])[] = [
   [155, 85, 5, 3],
   [171, 84, 5, 3],
 ];
-/** Chín Miếu Tro: ba hàng so le, mỗi nền miếu còn vách sau và hai góc tường. */
-const MIEU: readonly Diem[] = [-1, 0, 1].flatMap((j) =>
+/** Chín Miếu Tro: ba hàng so le. */
+export const MIEU: readonly Diem[] = [-1, 0, 1].flatMap((j) =>
   [-1, 0, 1].map((i): Diem => [164 + i * 12 + j * 2, 138 + j * 10 + Math.abs(i) * 2]),
 );
-/** Bàn Xà Cổ Miếu: thân rắn đá cuộn hai vòng rưỡi, đầu ngóc ở miệng lối vào phía bắc. */
-const CUON = { tam: [97, 145] as Diem, trong: 5.2, buoc: 6.4, vong: 2.08, dau: -2.35 };
 /** Rừng Tơ của Chu tộc: lối đi toả ra và vòng lại như mạng nhện. */
 const TO: readonly [Diem, number, number] = [[32, 142], 22, 17];
 
@@ -71,35 +70,19 @@ const NUI: readonly (readonly [Diem, Diem, number])[] = [
 
 /** Thân rắn cuộn: trả ô của khu, `null` nếu ngoài vòng. */
 function cuon(a: number, b: number, n: number): T | null {
-  const [dx, dy] = [a - CUON.tam[0], (b - CUON.tam[1]) * 1.1];
+  const [dx, dy] = [a - CUON.tam[0]!, (b - CUON.tam[1]!) * CUON.dep];
   const r = Math.hypot(dx, dy);
-  const q = Math.atan2(dy, dx) - CUON.dau;
-  const goc = (q / (2 * Math.PI) + 2) % 1;
+  const goc = ((Math.atan2(dy, dx) - CUON.goc) / (2 * Math.PI) + 2) % 1;
   const t = (r - CUON.trong) / CUON.buoc;
-  // vòng gần nhất có cùng góc; cuối thân là chỗ `vong`
-  const k = Math.round(t - goc) + goc;
-  const day = 1.25 - 0.5 * Math.max(0, 0.5 - k); // đuôi ở trong thon lại
-  const cuoi = CUON.dau + CUON.vong * 2 * Math.PI;
-  const ban = CUON.trong + CUON.buoc * CUON.vong + 1.6; // đầu ngóc ra ngoài, lối vào luồn dưới cằm
-  const xaDau = Math.hypot(dx - Math.cos(cuoi) * ban, (dy - Math.sin(cuoi) * ban) * 1.25);
-  if (xaDau < 3.3) return T.Rock;
-  if (k >= 0.3 && k <= CUON.vong && Math.abs(t - k) * CUON.buoc < day) return T.Rock;
+  const k = Math.round(t - goc) + goc; // vòng gần nhất có cùng góc
+  if (k >= CUON.dau && k <= CUON.vong && Math.abs(t - k) * CUON.buoc < dayCuon(k)) return T.Rock;
   if (r < 3.4) return T.Stone; // nền miếu cổ
   if (t > Math.floor(CUON.vong - goc) + goc) return null; // ngoài vòng cuối
   return n > 0.45 ? T.Stone : n < -0.75 ? T.TallGrass : T.Grass;
 }
 
-/** Nền miếu cháy: vách sau và mẩu tường hai góc trước. */
-function mieuTro(x: number, y: number): T | null {
-  for (const [mx, my] of MIEU) {
-    const [i, j] = [x - mx, y - my];
-    if (Math.abs(i) > 3 || Math.abs(j) > 2) continue;
-    if (j === -2) return bam(x, y, 311) < 0.16 ? T.Stone : T.Rock;
-    if (Math.abs(i) === 3) return j < 1 && bam(x, y, 312) < 0.72 ? T.Rock : T.Stone;
-    return T.Stone;
-  }
-  return null;
-}
+/** Nền miếu cháy; vách và cột là hình đặt lên. */
+const mieuTro = (x: number, y: number) => MIEU.some(([p, q]) => Math.abs(x - p) <= 3 && Math.abs(y - q) <= 2); // prettier-ignore
 
 function o(x: number, y: number): T {
   if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) return T.Rock;
@@ -108,9 +91,7 @@ function o(x: number, y: number): T {
   const [a, b] = [x + 0.5, y + 0.5];
   const duong = toiDuong(a, b, DUONG);
   const nen = NEN.some(([p, q, w, h]) => x >= p && x < p + w && y >= q && y < q + h);
-  const tro = mieuTro(x, y);
-  if (nen) return T.Stone;
-  if (tro !== null) return tro;
+  if (nen || mieuTro(x, y)) return T.Stone;
   if (duong < 1.35) return T.Dirt;
   const [ux, uy] = [x - RUONG.x, y - RUONG.y];
   if (ux >= 0 && uy >= 0 && ux < RUONG.w && uy < RUONG.h && !(ux > 17 && uy > 7))
@@ -170,9 +151,9 @@ export const MA_XA_HOANG_RONG: BanPhac = {
   dichChuyen: [
     ["Hương Hỏa Trạm", [63.5, 95.5], "ma_xa_hoang_tram"],
     ["Đầu Đầm Xà Quật", [147.5, 47.5], "ma_xa_hoang_xa_quat"],
-    ["Làng Thờ Xà", [155.5, 82.5], "ma_xa_hoang_lang"],
+    ["Làng Thờ Xà", [153.5, 88.5], "ma_xa_hoang_lang"],
     ["Chín Miếu Tro", [156.5, 122.5], "ma_xa_hoang_mieu_tro"],
-    ["Miệng Cổ Miếu", [99.5, 125.5], "ma_xa_hoang_co_mieu"],
+    ["Miệng Cổ Miếu", [83.5, 126.5], "ma_xa_hoang_co_mieu"],
     ["Rừng Tơ", [44.5, 129.5], "ma_xa_hoang_rung_to"],
   ],
   o,
