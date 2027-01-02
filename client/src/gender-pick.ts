@@ -119,6 +119,6 @@ export function genderPickHtml(groupName: string, selected: unknown): string {
     (g) =>
       `<label class="gender-opt"><input type="radio" name="${groupName}" value="${g}"${
         g === sel ? " checked" : ""
-      } /><span class="gender-preview" data-gender="${g}" aria-hidden="true" hidden></span><span>${GENDER_NAMES[g]}</span></label>`,
+      } /><span class="gender-preview" data-gender="${g}" aria-hidden="true"></span><span>${GENDER_NAMES[g]}</span></label>`,
   ).join("");
 }

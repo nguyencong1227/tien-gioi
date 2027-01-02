@@ -29,6 +29,7 @@
     "vat-dat-tay": "tsx scripts/canh-quan/dung-vat.mjs",
     "ky-canh": "tsx scripts/ky-canh/gen-ky-canh.ts",
     "khu-dan-cu": "tsx scripts/khu-dan-cu/gen-khu-dan-cu.ts",
+    "gioi-tinh": "tsx scripts/gioi-tinh/gen-gioi-tinh.ts",
     "assets:sync": "node scripts/sync-asset-docs.mjs",
     "assets:merge-fix": "node scripts/merge-fix.mjs",
     "tr:dong-goi": "node scripts/tr-dong-goi.mjs",
