@@ -137,3 +137,25 @@ describe("placeBreak", () => {
     expect(p.ids(p.skills)).toEqual(["sk-break", "sk-med"]);
   });
 });
+
+describe("hình chiêu trong nút vòng cung (#3919)", () => {
+  const khai = (sel: string, prop: string) =>
+    [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+      .filter((m) => m[1]!.split(",").some((s) => s.trim() === sel))
+      .map((m) => new RegExp(`(?:^|[;\\s])${prop}:\\s*([^;]+);`).exec(m[2]!)?.[1])
+      .filter((v) => v !== undefined)
+      .at(-1);
+  const O = "html.hud-cung #skill-slots .sk.slot";
+  it("hình 36 px, khung và svg cùng cỡ; chấm tầng nằm ngoài dòng chảy, sát đáy", () => {
+    for (const s of [`${O} .ico`, `${O} .ico svg`])
+      expect([khai(s, "width"), khai(s, "height")], s).toEqual(["36px", "36px"]);
+    expect(khai(`${O} .pips`, "position")).toBe("absolute");
+  });
+  it("chấm tầng không đè hình: nút 56, viền 2, hình canh giữa rồi nhấc lên theo margin-top", () => {
+    const trong = 56 - 2 * 2;
+    const dayHinh = (trong - 36) / 2 - Number.parseFloat(khai(`${O} .ico`, "margin-top")!) / 2;
+    const day = Number(/^auto 0 (\d+)px$/.exec(khai(`${O} .pips`, "inset")!)![1]);
+    // chấm cao 7 px
+    expect(dayHinh).toBeGreaterThanOrEqual(day + 7);
+  });
+});

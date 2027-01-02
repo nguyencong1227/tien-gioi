@@ -10756,6 +10756,7 @@ html[data-input="touch"][data-orient="portrait"] .ky-ngo-box {
   filter: drop-shadow(0 0 1px rgba(255, 243, 214, 0.6));
 }
 .gain-item i.hinh-mon {
+  flex: none; /* tên xuống hai dòng thì hình vẫn đủ 24 px */
   width: 24px;
   height: 24px;
   margin: -3px 0;
