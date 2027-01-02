@@ -1293,7 +1293,12 @@ describe("tóc dưới mũ (#2830): mũ phủ đỉnh đầu giấu búi / quai 
   // búi cao, song kế, phi tiên (quai), búi cài: những kiểu từng lòi ra ngoài mũ; 34 (lông chim), 42 (quạt): còn mẩu vụn cạnh mũ (#3955)
   const TOC = [5, 9, 11, 14, 34, 42];
   const tocCua = (ma: number) => {
-    const d = ma <= 8 ? dirOf(size) : repo(`docs/art/ngoai-hinh/dau/${size}`);
+    const d =
+      ma <= 8
+        ? dirOf(size)
+        : repo(
+            ma <= 14 ? `docs/art/ngoai-hinh/dau/${size}` : `client/public/assets/avatar/${size}`,
+          );
     return {
       hairBack: loadPng(`${d}/hair-${ma}-back.png`),
       hairFront: loadPng(`${d}/hair-${ma}-front.png`),
